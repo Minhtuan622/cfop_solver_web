@@ -7,7 +7,7 @@ import superjson from "superjson";
 import { trpc } from "./trpc";
 
 function setup(respond: (url: string) => unknown) {
-  const fetchMock = vi.fn(async (input: RequestInfo | URL) => new Response(JSON.stringify(respond(String(input)))));
+  const fetchMock = vi.fn(async (input: RequestInfo | URL, _init?: RequestInit) => new Response(JSON.stringify(respond(String(input)))));
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const client = trpc.createClient({
     links: [httpBatchLink({ url: "http://localhost/api/trpc", transformer: superjson, fetch: fetchMock as unknown as typeof fetch })],
