@@ -22,7 +22,7 @@ export function Checkbox({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-2",
+        "inline-flex items-center gap-2 coarse:min-h-11",
         disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer",
         className
       )}
@@ -33,7 +33,7 @@ export function Checkbox({
         disabled={disabled}
         aria-label={ariaLabel}
         onCheckedChange={value => onChange(value === true)}
-        className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-surface-3 transition focus-visible:ring-4 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-60 data-[state=checked]:bg-primary"
+        className="inline-flex h-6 w-6 shrink-0 coarse:h-7 coarse:w-7 items-center justify-center rounded-lg bg-surface-3 transition focus-visible:ring-4 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-60 data-[state=checked]:bg-primary"
       >
         <CheckboxPrimitive.Indicator asChild>
           <svg

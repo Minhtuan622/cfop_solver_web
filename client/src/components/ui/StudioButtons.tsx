@@ -27,7 +27,7 @@ export function IconButton({
       aria-label={label}
       title={title ?? label}
       className={cn(
-        "inline-grid place-items-center rounded-full transition focus-visible:ring-4 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50",
+        "inline-grid place-items-center rounded-full transition coarse:min-h-11 coarse:min-w-11 focus-visible:ring-4 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50",
         className
       )}
       {...rest}

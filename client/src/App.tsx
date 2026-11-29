@@ -110,22 +110,22 @@ function AppFooter() {
           className="flex flex-wrap gap-x-4 gap-y-1 text-xs font-medium text-muted"
           aria-label={t("footer.links")}
         >
-          <a className="inline-flex min-h-6 min-w-6 items-center justify-center py-1 transition hover:text-primary" href="/">
+          <a className="inline-flex min-h-6 min-w-6 items-center justify-center py-1 transition hover:text-primary coarse:min-h-11 coarse:px-2" href="/">
             {t("nav.solve")}
           </a>
-          <a className="inline-flex min-h-6 min-w-6 items-center justify-center py-1 transition hover:text-primary" href="/timer">
+          <a className="inline-flex min-h-6 min-w-6 items-center justify-center py-1 transition hover:text-primary coarse:min-h-11 coarse:px-2" href="/timer">
             {t("nav.timer")}
           </a>
-          <a className="inline-flex min-h-6 min-w-6 items-center justify-center py-1 transition hover:text-primary" href="/play">
+          <a className="inline-flex min-h-6 min-w-6 items-center justify-center py-1 transition hover:text-primary coarse:min-h-11 coarse:px-2" href="/play">
             {t("nav.play")}
           </a>
-          <a className="inline-flex min-h-6 min-w-6 items-center justify-center py-1 transition hover:text-primary" href="/study">
+          <a className="inline-flex min-h-6 min-w-6 items-center justify-center py-1 transition hover:text-primary coarse:min-h-11 coarse:px-2" href="/study">
             {t("nav.study")}
           </a>
-          <a className="inline-flex min-h-6 min-w-6 items-center justify-center py-1 transition hover:text-primary" href="/history">
+          <a className="inline-flex min-h-6 min-w-6 items-center justify-center py-1 transition hover:text-primary coarse:min-h-11 coarse:px-2" href="/history">
             {t("nav.history")}
           </a>
-          <a className="inline-flex min-h-6 min-w-6 items-center justify-center py-1 transition hover:text-primary" href="/settings">
+          <a className="inline-flex min-h-6 min-w-6 items-center justify-center py-1 transition hover:text-primary coarse:min-h-11 coarse:px-2" href="/settings">
             {t("nav.settings")}
           </a>
         </nav>

@@ -249,6 +249,64 @@
   font-family: var(--font-sans);
 }
 
+/* ---- Cảm ứng ----
+ * Vùng chạm tối thiểu 44px, không trễ khi chạm đúp, không zoom khi nhập chữ trên iOS.
+ * `coarse:` là biến thể Tailwind cho thiết bị chạm (pointer: coarse). */
+@custom-variant coarse (@media (pointer: coarse));
+
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+a,
+button,
+[role="button"],
+[role="tab"],
+[role="menuitem"],
+[role="menuitemradio"],
+[role="switch"],
+summary,
+label,
+select,
+input {
+  touch-action: manipulation;
+}
+
+@media (pointer: coarse) {
+  button,
+  [role="button"],
+  [role="tab"],
+  [role="menuitem"],
+  [role="menuitemradio"],
+  summary {
+    min-height: 44px;
+  }
+  button,
+  [role="button"],
+  [role="tab"] {
+    min-width: 44px;
+  }
+  select,
+  textarea,
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]) {
+    min-height: 44px;
+    font-size: max(16px, 1em);
+  }
+  [role="menuitem"],
+  [role="menuitemradio"] {
+    padding-block: 0.65rem;
+  }
+  /* Phản hồi khi chạm thay cho hover. */
+  button:not(:disabled):active,
+  [role="button"]:active,
+  [role="tab"]:active,
+  [role="menuitem"]:active {
+    transform: scale(0.97);
+  }
+}
+
 .scroll-fade-x {
   mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
 }
