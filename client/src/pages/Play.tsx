@@ -356,7 +356,10 @@ export default function PlayPage() {
                 onCancel={onEscape}
               />
             ) : (
-              <p className="mb-0 mt-2 text-center text-xs text-muted">{t("play.freeHint")}</p>
+              <>
+                <p className="mb-0 mt-2 text-center text-xs text-muted coarse:hidden">{t("play.freeHint")}</p>
+                <p className="mb-0 mt-2 hidden text-center text-xs text-muted coarse:block">{t("play.freeHintTouch")}</p>
+              </>
             )}
 
             <div className={cn("mt-4", padOpen ? "" : "lg:hidden")}>
