@@ -5,8 +5,30 @@ self.addEventListener("push", event => {
   } catch {
     data = {};
   }
-  if (data.kind !== "review-due") return;
   const vi = String(self.navigator.language || "").toLowerCase().startsWith("vi");
+  const safeUrl = typeof data.url === "string" && data.url.startsWith("/") ? data.url : "/";
+  if (data.kind === "daily-due") {
+    const streak = Number(data.streak) || 0;
+    const dailyTitle = vi ? "Thử thách hôm nay đang chờ" : "Today's challenge is waiting";
+    const dailyBody = vi
+      ? streak > 0
+        ? `Giải ngay để giữ chuỗi ${streak} ngày.`
+        : "Giải một lượt để bắt đầu chuỗi ngày của bạn."
+      : streak > 0
+        ? `Solve now to keep your ${streak}-day streak.`
+        : "Solve once to start your streak.";
+    event.waitUntil(
+      self.registration.showNotification(dailyTitle, {
+        body: dailyBody,
+        icon: "/icon-192.png",
+        badge: "/icon-192.png",
+        tag: "daily-due",
+        data: { url: safeUrl },
+      })
+    );
+    return;
+  }
+  if (data.kind !== "review-due") return;
   const count = Number(data.count) || 0;
   const title = vi ? "Đến giờ ôn tập" : "Time to review";
   const body = vi

@@ -62,6 +62,7 @@ export function useReviewReminders() {
   const sync = trpc.push.sync.useMutation();
   const unsubscribe = trpc.push.unsubscribe.useMutation();
   const [subscribed, setSubscribed] = useState<boolean | null>(null);
+  const [endpoint, setEndpoint] = useState<string | null>(null);
   const [denied, setDenied] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const supported = pushSupported();
@@ -74,7 +75,9 @@ export function useReviewReminders() {
     setDenied(Notification.permission === "denied");
     currentSubscription()
       .then(sub => {
-        if (!cancelled) setSubscribed(Boolean(sub));
+        if (cancelled) return;
+        setSubscribed(Boolean(sub));
+        setEndpoint(sub?.endpoint ?? null);
       })
       .catch(() => {
         if (!cancelled) setSubscribed(false);
@@ -122,6 +125,7 @@ export function useReviewReminders() {
         tzOffsetMinutes: new Date().getTimezoneOffset(),
       });
       setSubscribed(true);
+      setEndpoint(sub.endpoint);
       await syncSchedule();
     } catch (next) {
       setError(next);
@@ -139,10 +143,32 @@ export function useReviewReminders() {
         await sub.unsubscribe();
       }
       setSubscribed(false);
+      setEndpoint(null);
     } catch (next) {
       setError(next);
     }
   }, [unsubscribe]);
+
+  const utils = trpc.useUtils();
+  const dailyStatus = trpc.push.dailyStatus.useQuery(
+    { endpoint: endpoint ?? "https://fcm.googleapis.com/placeholder" },
+    { enabled: Boolean(endpoint) && subscribed === true, retry: false, staleTime: 60_000 }
+  );
+  const setDailyMutation = trpc.push.setDaily.useMutation({
+    onSuccess: () => utils.push.dailyStatus.invalidate(),
+  });
+  const setDaily = useCallback(
+    async (enabled: boolean) => {
+      if (!endpoint) return;
+      setError(null);
+      try {
+        await setDailyMutation.mutateAsync({ endpoint, enabled });
+      } catch (next) {
+        setError(next);
+      }
+    },
+    [endpoint, setDailyMutation]
+  );
 
   const status: ReminderStatus = !supported
     ? "unsupported"
@@ -167,6 +193,9 @@ export function useReviewReminders() {
     enable,
     disable,
     syncSchedule,
+    daily: dailyStatus.data?.daily ?? false,
+    dailyBusy: setDailyMutation.isPending,
+    setDaily,
     subscribed: status === "on",
   };
 }

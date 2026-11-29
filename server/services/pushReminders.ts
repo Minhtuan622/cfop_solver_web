@@ -1,4 +1,5 @@
 import { sendNotification, setVapidDetails } from "web-push";
+import { runDailyReminderSweep, type DailyPushSender } from "./dailyReminders";
 import {
   deletePushSubscriptionById,
   listDuePushSubscriptions,
@@ -118,17 +119,30 @@ export function createWebPushSender(config: VapidConfig): PushSender {
   };
 }
 
+export function createDailyPushSender(config: VapidConfig): DailyPushSender {
+  setVapidDetails(config.subject, config.publicKey, config.privateKey);
+  return async target => {
+    await sendNotification(
+      { endpoint: target.endpoint, keys: { p256dh: target.p256dh, auth: target.auth } },
+      JSON.stringify({ kind: "daily-due", streak: target.streak, url: "/daily" }),
+      { TTL: 3 * 3600, urgency: "low" }
+    );
+  };
+}
+
 export function startReminderScheduler(
   config = readVapidConfig(),
   intervalMs = SWEEP_INTERVAL_MS
 ): (() => void) | null {
   if (!config) return null;
   const send = createWebPushSender(config);
+  const sendDaily = createDailyPushSender(config);
   let running = false;
   const timer = setInterval(() => {
     if (running) return;
     running = true;
     runReminderSweep(send)
+      .then(() => runDailyReminderSweep(sendDaily))
       .catch(error => console.warn("[Push] Sweep failed:", error))
       .finally(() => {
         running = false;

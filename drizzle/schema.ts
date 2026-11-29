@@ -1,4 +1,4 @@
-import { bigint, index, int, json, mysqlEnum, mysqlTable, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/mysql-core";
+import { bigint, boolean, index, int, json, mysqlEnum, mysqlTable, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/mysql-core";
 
 export const cfopAccounts = mysqlTable("cfop_accounts", {
   id: int("id").autoincrement().primaryKey(),
@@ -136,6 +136,8 @@ export const cfopPushSubscriptions = mysqlTable("cfop_push_subscriptions", {
   nextDueAt: bigint("nextDueAt", { mode: "number" }),
   dueCount: int("dueCount").default(0).notNull(),
   lastNotifiedAt: bigint("lastNotifiedAt", { mode: "number" }),
+  dailyReminder: boolean("dailyReminder").default(false).notNull(),
+  lastDailyKey: varchar("lastDailyKey", { length: 10 }),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 }, (table) => [uniqueIndex("cfop_push_subscriptions_endpoint_idx").on(table.endpoint), index("cfop_push_subscriptions_account_idx").on(table.accountId), index("cfop_push_subscriptions_due_idx").on(table.nextDueAt)]);
 

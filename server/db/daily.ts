@@ -89,3 +89,15 @@ export async function listDailyResultsBetween(fromKey: string, toKey: string, ev
     .where(and(gte(cfopDailyResults.dateKey, fromKey), lte(cfopDailyResults.dateKey, toKey), eq(cfopDailyResults.eventId, eventId)))
     .limit(limit);
 }
+
+/** Các ngày (khoá ngày thử thách) tài khoản đã nộp kết quả, gần nhất trước, không trùng. */
+export async function listAccountDailyDateKeys(accountId: number, limit = 400) {
+  const db = await requireDb();
+  const rows = await db
+    .selectDistinct({ dateKey: cfopDailyResults.dateKey })
+    .from(cfopDailyResults)
+    .where(eq(cfopDailyResults.accountId, accountId))
+    .orderBy(desc(cfopDailyResults.dateKey))
+    .limit(limit);
+  return rows.map(row => row.dateKey);
+}

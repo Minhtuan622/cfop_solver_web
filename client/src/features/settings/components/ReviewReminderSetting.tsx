@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/Button";
+import { Switch } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useReviewReminders } from "../lib/useReviewReminders";
 import { SettingRow } from "./SettingRow";
@@ -19,6 +20,7 @@ export function ReviewReminderSetting() {
             : t("settings.reminders.help");
   const interactive = status === "on" || status === "off";
   return (
+    <>
     <SettingRow label={t("settings.reminders")} help={help}>
       <div className="flex flex-col items-start gap-1 sm:items-end">
         <Button
@@ -40,5 +42,16 @@ export function ReviewReminderSetting() {
         ) : null}
       </div>
     </SettingRow>
+    {status === "on" ? (
+      <Switch
+        id="setting-daily-reminder"
+        checked={reminders.daily}
+        disabled={reminders.dailyBusy}
+        onChange={next => void reminders.setDaily(next)}
+        label={t("settings.dailyReminder")}
+        help={t("settings.dailyReminderHelp")}
+      />
+    ) : null}
+    </>
   );
 }

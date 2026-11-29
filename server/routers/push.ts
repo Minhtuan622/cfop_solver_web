@@ -5,6 +5,7 @@ import {
   countPushSubscriptions,
   deletePushSubscription,
   findPushSubscription,
+  setPushDailyReminder,
   updatePushSchedule,
   upsertPushSubscription,
 } from "../db";
@@ -70,6 +71,20 @@ export const pushRouter = router({
     });
     return { subscribed: true } as const;
   }),
+  dailyStatus: cfopAccountProcedure
+    .input(z.object({ endpoint: endpointInput }))
+    .query(async ({ ctx, input }) => {
+      const known = await findPushSubscription(ctx.cfopAccount.id, input.endpoint);
+      return { subscribed: Boolean(known), daily: Boolean(known?.dailyReminder) } as const;
+    }),
+  setDaily: cfopAccountProcedure
+    .input(z.object({ endpoint: endpointInput, enabled: z.boolean() }))
+    .mutation(async ({ ctx, input }) => {
+      const known = await findPushSubscription(ctx.cfopAccount.id, input.endpoint);
+      if (!known) return { subscribed: false, daily: false } as const;
+      await setPushDailyReminder(ctx.cfopAccount.id, input.endpoint, input.enabled);
+      return { subscribed: true, daily: input.enabled } as const;
+    }),
   unsubscribe: cfopAccountProcedure
     .input(z.object({ endpoint: endpointInput }))
     .mutation(async ({ ctx, input }) => {

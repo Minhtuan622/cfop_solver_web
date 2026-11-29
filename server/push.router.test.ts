@@ -5,6 +5,7 @@ vi.mock("./db", () => ({
   countPushSubscriptions: vi.fn(),
   deletePushSubscription: vi.fn(),
   findPushSubscription: vi.fn(),
+  setPushDailyReminder: vi.fn(),
   updatePushSchedule: vi.fn(),
   upsertPushSubscription: vi.fn(),
 }));
@@ -15,6 +16,7 @@ import {
   countPushSubscriptions,
   deletePushSubscription,
   findPushSubscription,
+  setPushDailyReminder,
   updatePushSchedule,
   upsertPushSubscription,
 } from "./db";
@@ -139,5 +141,20 @@ describe("push router", () => {
       .createCaller(ctx)
       .push.unsubscribe({ endpoint: subscription.endpoint });
     expect(deletePushSubscription).toHaveBeenCalledWith(7, subscription.endpoint);
+  });
+
+  it("bật nhắc hằng ngày chỉ cho thiết bị đã đăng ký của chính tài khoản", async () => {
+    vi.mocked(findPushSubscription).mockResolvedValueOnce(null);
+    const caller = appRouter.createCaller(ctx);
+    expect(await caller.push.setDaily({ endpoint: subscription.endpoint, enabled: true })).toEqual({ subscribed: false, daily: false });
+    expect(setPushDailyReminder).not.toHaveBeenCalled();
+
+    vi.mocked(findPushSubscription).mockResolvedValueOnce({ dailyReminder: false } as never);
+    expect(await caller.push.setDaily({ endpoint: subscription.endpoint, enabled: true })).toEqual({ subscribed: true, daily: true });
+    expect(setPushDailyReminder).toHaveBeenCalledWith(7, subscription.endpoint, true);
+
+    vi.mocked(findPushSubscription).mockResolvedValueOnce({ dailyReminder: true } as never);
+    expect(await caller.push.dailyStatus({ endpoint: subscription.endpoint })).toEqual({ subscribed: true, daily: true });
+    await expect(appRouter.createCaller(anonymous).push.setDaily({ endpoint: subscription.endpoint, enabled: true })).rejects.toThrow();
   });
 });
