@@ -64,10 +64,6 @@ const navEntries: Array<NavLinkEntry | NavGroupEntry> = [
     ],
   },
   {
-    kind: "link",
-    item: { href: "/settings", labelKey: "nav.settings", active: exact("/settings") },
-  },
-  {
     kind: "group",
     id: "cfop-info-menu",
     labelKey: "nav.info",

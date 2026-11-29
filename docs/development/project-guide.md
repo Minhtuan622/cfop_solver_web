@@ -159,20 +159,20 @@ Một convention duy nhất: **`t("namespace.key")`**.
 Navbar theo phong cách **tối giản**: chỉ những gì cần để biết "mình đang ở đâu" và "chuyển sang đâu".
 
 - **4 route dùng hằng ngày** nằm trực tiếp trên thanh: Giải · Bấm giờ · Kết quả · Học thêm.
-- **4 route còn lại** (Thi đấu, Xếp hạng, Giải WCA, Cài đặt) nằm trong menu **“Thêm”** ngay trên thanh — không giấu sau avatar, nên vẫn tới được khi chưa đăng nhập.
+- Các route còn lại nằm trong các nhóm dropdown trên thanh (Luyện tập, Cạnh tranh, WCA, Thông tin). **Cài đặt không còn là tab trên thanh**: nó nằm trong menu tài khoản (avatar), kể cả khi chưa đăng nhập.
 - Nút **ngôn ngữ** và **giao diện** chỉ còn **một biểu tượng** (`aria-label` vẫn đầy đủ cho screen reader); tên hiện tại hiện ở dạng đầy đủ trong trang Cài đặt.
 - Nút tài khoản hiện avatar, chỉ hiện **tên bị cắt 10 ký tự** từ `xl` trở lên; `aria-label` là tên đầy đủ nên locator E2E `getByRole("button", { name: displayName })` vẫn khớp.
-- Menu nào cũng dùng chung primitive `Dropdown` (`components/ui/Dropdown.tsx`) — `role="menu"`, `menuitem`/`menuitemradio`, đóng bằng Escape và bấm ra ngoài.
+- Menu nào cũng dùng chung primitive `Dropdown` (`components/ui/Dropdown.tsx`) — `role="menu"`, `menuitem`/`menuitemradio`, đóng bằng Escape và bấm ra ngoài. **Rê chuột là mở** (trễ 80 ms, đóng sau 150 ms khi rời; chỉ với chuột, cảm ứng và bàn phím vẫn bấm để mở; tắt bằng `openOnHover={false}`). Ô chọn trong form (`Select`) không mở khi rê. Trong menu tài khoản, đổi ngôn ngữ hoặc giao diện **không đóng menu** (`onSelect` gọi `preventDefault`).
 
 ### Trang cài đặt
 
 Trang Cài đặt chia theo **nhóm** thay vì một dải cài đặt dài:
 
 - Danh sách nhóm là `role="tablist"` (`features/settings/components/SettingsGroupTabs.tsx`), mỗi nhóm một `role="tabpanel"`; **chỉ một panel hiện tại một lúc**, điều hướng bằng phím mũi tên.
-- Bốn nhóm: **Lời giải** (solver) · **Bấm giờ** (timer) · **Học tập** (study) · **Giao diện** (appearance).
+- Năm nhóm: **Lời giải** (solver) · **Bấm giờ** (timer) · **Học tập** (study) · **Giao diện** (appearance) · **Tài khoản liên kết** (chỉ khi đã đăng nhập, `visibleSettingsGroups`). Danh sách nhóm có icon, dính khi cuộn trên màn rộng và thành hàng chip cuộn ngang trên điện thoại.
 - Mọi thay đổi vẫn **tự lưu** (debounce 350 ms) — xem `features/settings/lib/useSettingsState.ts`; trạng thái lưu nằm ở `actions` của `PageHeader`.
 - Giải thích dài được **gập lại** trong `<details class="cfop-settings-note">` thay vì để nguyên một khối màu xanh.
-- Nút “Khôi phục mặc định” hạ xuống thành **link** dưới danh sách nhóm, không còn nút lớn ở giữa trang.
+- Nút “Khôi phục mặc định” nằm dưới panel, canh phải.
 
 ### Trang lịch giải WCA
 

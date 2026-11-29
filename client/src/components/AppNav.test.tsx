@@ -39,11 +39,11 @@ describe("AppNav", () => {
     cleanup();
   });
 
-  it("chỉ hiện Giải, Cài đặt và các nhóm trên thanh điều hướng", () => {
+  it("chỉ hiện Giải và các nhóm trên thanh điều hướng; Cài đặt nằm trong menu tài khoản", () => {
     renderNav();
 
     expect(screen.getByRole("link", { name: "Giải" }).getAttribute("href")).toBe("/");
-    expect(screen.getByRole("link", { name: "Cài đặt" }).getAttribute("href")).toBe("/settings");
+    expect(screen.queryByRole("link", { name: "Cài đặt" })).toBeNull();
     for (const group of ["Luyện tập", "Cạnh tranh", "WCA", "Thông tin"]) {
       expect(screen.getByRole("button", { name: group })).toBeTruthy();
     }
@@ -83,9 +83,6 @@ describe("AppNav", () => {
     expect(
       screen.getByRole("link", { name: "Giải" }).getAttribute("aria-current")
     ).toBe("page");
-    expect(
-      screen.getByRole("link", { name: "Cài đặt" }).getAttribute("aria-current")
-    ).toBeNull();
   });
 
   it("gộp ngôn ngữ, giao diện và tài khoản vào một menu", async () => {
@@ -108,10 +105,24 @@ describe("AppNav", () => {
     expect(screen.getByText("Đăng nhập để đồng bộ và thi đấu")).toBeTruthy();
     expect(screen.getByRole("menuitem", { name: "Đăng nhập" })).toBeTruthy();
     expect(screen.getByRole("menuitem", { name: "Đăng ký" })).toBeTruthy();
+    expect(screen.getByRole("menuitem", { name: "Cài đặt" }).getAttribute("href")).toBe("/settings");
     expect(screen.getByRole("menuitemradio", { name: "Tiếng Việt" })).toBeTruthy();
     expect(screen.getByRole("menuitemradio", { name: "English" })).toBeTruthy();
     expect(screen.getByRole("menuitemradio", { name: "Sáng" })).toBeTruthy();
     expect(screen.getByRole("menuitemradio", { name: "Tối" })).toBeTruthy();
     expect(screen.getByRole("menuitemradio", { name: "Hệ thống" })).toBeTruthy();
+  });
+
+  it("đổi ngôn ngữ hoặc giao diện trong menu tài khoản thì menu không đóng", async () => {
+    const user = userEvent.setup();
+    renderNav();
+    await user.click(screen.getByRole("button", { name: "Tài khoản và tuỳ chọn" }));
+
+    await user.click(screen.getByRole("menuitemradio", { name: "Tối" }));
+    expect(screen.getByRole("menu")).toBeTruthy();
+    expect(screen.getByRole("menuitemradio", { name: "Tối" }).getAttribute("aria-checked")).toBe("true");
+
+    await user.click(screen.getByRole("menuitemradio", { name: "English" }));
+    expect(screen.getByRole("menu")).toBeTruthy();
   });
 });

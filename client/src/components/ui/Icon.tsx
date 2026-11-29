@@ -8,6 +8,8 @@ import {
   LogIn as LogInGlyph,
   Target as TargetGlyph,
   Unlink as UnlinkGlyph,
+  Calculator as CalculatorGlyph,
+  Palette as PaletteGlyph,
   ArrowDown as ArrowDownGlyph,
   ArrowUp as ArrowUpGlyph,
   Layers as LayersGlyph,
@@ -192,6 +194,8 @@ export const Link2Off = icon(Link2OffGlyph);
 export const LogIn = icon(LogInGlyph);
 export const Target = icon(TargetGlyph);
 export const Unlink = icon(UnlinkGlyph);
+export const Calculator = icon(CalculatorGlyph);
+export const Palette = icon(PaletteGlyph);
 export const ArrowDown = icon(ArrowDownGlyph);
 export const ArrowUp = icon(ArrowUpGlyph);
 export const Layers = icon(LayersGlyph);
