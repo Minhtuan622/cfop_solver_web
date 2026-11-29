@@ -1,0 +1,37 @@
+import { describe, expect, it } from "vitest";
+import { buildReplayPath, parseReplayLink } from "./replayLink";
+
+const entry = { eventId: "222", input: "R U F'", solution: "F U' R'", elapsedMs: 4321, penalty: "+2" as const };
+
+describe("link chia sẻ replay", () => {
+  it("đi vòng event, scramble, solution, thời gian và phạt", () => {
+    const path = buildReplayPath(entry);
+    expect(path.startsWith("/replay?")).toBe(true);
+    expect(parseReplayLink(path.slice(path.indexOf("?")))).toEqual({
+      eventId: "222",
+      scramble: "R U F'",
+      solution: "F U' R'",
+      elapsedMs: 4321,
+      penalty: "+2",
+    });
+  });
+
+  it("đi vòng Square-1 và Clock", () => {
+    for (const [eventId, input, solution] of [
+      ["sq1", "(1,0)/ (3,0)/", "/ (-3,0)/ (-1,0)"],
+      ["clock", "UR2+ DR3- ALL1+ y2", "y2 ALL1- DR3+ UR2-"],
+    ] as const) {
+      const path = buildReplayPath({ ...entry, eventId, input, solution, penalty: "none" });
+      expect(parseReplayLink(path.slice(path.indexOf("?")))).toMatchObject({ eventId, scramble: input, solution, penalty: "none" });
+    }
+  });
+
+  it("từ chối link thiếu solution, event lạ, ký tự lạ hoặc quá dài; bỏ qua thời gian không hợp lệ", () => {
+    expect(parseReplayLink("?event=333&scramble=R")).toBeNull();
+    expect(parseReplayLink("?event=zzz&scramble=R&solution=R")).toBeNull();
+    expect(parseReplayLink("?event=333&scramble=" + encodeURIComponent("R <img>") + "&solution=R")).toBeNull();
+    expect(parseReplayLink("?event=333&scramble=R&solution=" + "R ".repeat(1500))).toBeNull();
+    expect(parseReplayLink("?event=333&scramble=R&solution=R&ms=abc&pen=xx")).toMatchObject({ elapsedMs: null, penalty: "none" });
+    expect(parseReplayLink("")).toBeNull();
+  });
+});

@@ -1,4 +1,6 @@
-import { Play, Timer } from "@/components/ui/Icon";
+import { useState } from "react";
+import { Link2, Play, Timer } from "@/components/ui/Icon";
+import { buildReplayPath } from "@/lib/replayLink";
 import {
   Bar,
   BarChart,
@@ -42,6 +44,18 @@ export function TimerReplayDialog({
   onAnalyze?: (entry: SolveHistoryEntry) => void;
 }) {
   const { language, t } = useLanguage();
+  const [linkCopied, setLinkCopied] = useState(false);
+  const shareLink = () => {
+    if (!replay) return;
+    const url = `${window.location.origin}${buildReplayPath(replay)}`;
+    void navigator.clipboard
+      ?.writeText(url)
+      .then(() => {
+        setLinkCopied(true);
+        window.setTimeout(() => setLinkCopied(false), 1800);
+      })
+      .catch(() => undefined);
+  };
   return (
     <Dialog
       open={Boolean(replay)}
@@ -194,6 +208,12 @@ export function TimerReplayDialog({
           )}
         </div>
         <DialogFooter>
+          {replay?.inputKind === "scramble" && replayText.trim() ? (
+            <Button variant="secondary" size="md" type="button" className="gap-1" onClick={shareLink}>
+              <Link2 className="text-base" aria-hidden="true" />
+              {linkCopied ? t("replay.linkCopied") : t("replay.share")}
+            </Button>
+          ) : null}
           <Button
             variant="secondary"
             size="md"
