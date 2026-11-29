@@ -41,7 +41,8 @@ function HexField({
         aria-label={label}
         value={value}
         onChange={event => onCommit(field, event.target.value)}
-        className="h-10 w-14 shrink-0 cursor-pointer p-1"
+        style={{ width: 56, height: 40 }}
+        className="shrink-0 cursor-pointer p-1"
       />
       <div className="min-w-0">
         <p className="mb-1 text-sm font-medium text-ink">{label}</p>

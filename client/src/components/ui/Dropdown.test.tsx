@@ -1,6 +1,6 @@
 import "@testing-library/jest-dom/vitest";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Dropdown, DropdownItem } from "./Dropdown";
 
@@ -102,5 +102,40 @@ describe("Dropdown", () => {
     await user.keyboard("{ArrowDown}");
     await user.keyboard("{Enter}");
     expect(screen.queryByRole("menu")).toBeNull();
+  });
+
+  it("rê chuột vào nút thì mở, rời đi thì đóng sau một nhịp", async () => {
+    const user = userEvent.setup();
+    renderDropdown();
+    const trigger = screen.getByRole("button", { name: "Chọn một mục" });
+
+    await user.hover(trigger);
+    await waitFor(() => expect(screen.getByRole("menu")).toBeTruthy());
+
+    await user.unhover(trigger);
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+  });
+
+  it("rê từ nút sang menu thì menu không đóng", async () => {
+    const user = userEvent.setup();
+    renderDropdown();
+    await user.hover(screen.getByRole("button", { name: "Chọn một mục" }));
+    const menu = await screen.findByRole("menu");
+
+    await user.unhover(screen.getByRole("button", { name: "Chọn một mục" }));
+    await user.hover(menu);
+    await new Promise(resolve => setTimeout(resolve, 300));
+    expect(screen.getByRole("menu")).toBeTruthy();
+  });
+
+  it("bấm vào nút khi menu đang mở nhờ rê chuột thì giữ nguyên, không đóng", async () => {
+    const user = userEvent.setup();
+    renderDropdown();
+    const trigger = screen.getByRole("button", { name: "Chọn một mục" });
+    await user.hover(trigger);
+    await screen.findByRole("menu");
+
+    await user.click(trigger);
+    expect(screen.getByRole("menu")).toBeTruthy();
   });
 });

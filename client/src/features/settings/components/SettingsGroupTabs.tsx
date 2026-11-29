@@ -1,7 +1,16 @@
 import { useRef, type KeyboardEvent } from "react";
+import { Calculator, GraduationCap, Link2 as LinkIcon, Palette, Timer } from "@/components/ui/Icon";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
 import type { SettingsGroup, SettingsGroupId } from "../lib/settingsGroups";
+
+const GROUP_ICONS: Record<SettingsGroupId, typeof Timer> = {
+  solver: Calculator,
+  timer: Timer,
+  study: GraduationCap,
+  appearance: Palette,
+  account: LinkIcon,
+};
 
 export function SettingsGroupTabs({
   groups,
@@ -31,10 +40,11 @@ export function SettingsGroupTabs({
     <div
       role="tablist"
       aria-label={label}
-      className="scroll-fade-x flex gap-1.5 overflow-x-auto pb-2 lg:flex-col lg:overflow-visible lg:pb-0 lg:[mask-image:none]"
+      className="scroll-fade-x-narrow flex gap-1.5 overflow-x-auto pb-2 lg:sticky lg:top-24 lg:flex-col lg:self-start lg:overflow-visible lg:pb-0"
     >
       {groups.map((group, index) => {
         const active = group.id === activeId;
+        const GroupIcon = GROUP_ICONS[group.id];
         return (
           <button
             key={group.id}
@@ -48,14 +58,15 @@ export function SettingsGroupTabs({
             aria-controls={`settings-panel-${group.id}`}
             tabIndex={active ? 0 : -1}
             className={cn(
-              "shrink-0 rounded-full px-4 py-2 text-left text-sm font-medium transition-colors lg:w-full",
+              "inline-flex shrink-0 items-center gap-3 whitespace-nowrap rounded-full px-4 py-2.5 text-left text-sm font-medium transition-colors lg:w-full",
               active
-                ? "bg-surface font-semibold text-primary"
+                ? "bg-surface font-semibold text-ink"
                 : "text-muted hover:bg-surface-2 hover:text-ink"
             )}
             onClick={() => onSelect(group.id)}
             onKeyDown={event => move(event, index)}
           >
+            <GroupIcon aria-hidden="true" className="text-base" />
             {t(group.labelKey)}
           </button>
         );

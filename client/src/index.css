@@ -253,6 +253,13 @@
   mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
 }
 
+/* Chỉ làm mờ mép phải khi danh sách cuộn ngang (màn hẹp). */
+@media (max-width: 1023px) {
+  .scroll-fade-x-narrow {
+    mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
+  }
+}
+
 * {
   scrollbar-width: thin;
   scrollbar-color: color-mix(in srgb, var(--primary) 28%, var(--muted)) transparent;

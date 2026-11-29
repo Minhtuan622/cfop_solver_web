@@ -8,12 +8,12 @@ import { Button } from "@/components/ui/Button";
 import {
   AppearanceSettingsGroup,
   DEFAULT_SETTINGS_GROUP,
-  SETTINGS_GROUPS,
   SettingsGroupTabs,
   SolverSettingsGroup,
   StudySettingsGroup,
   TimerSettingsGroup,
   useSettingsState,
+  visibleSettingsGroups,
   type SettingsGroupId,
 } from "@/features/settings";
 
@@ -28,6 +28,7 @@ export default function Settings() {
     retry: false,
   });
 
+  const groups = visibleSettingsGroups(Boolean(signedInAccount));
   const saveLabel =
     state.saveState === "saving"
       ? t("settings.saving")
@@ -56,24 +57,14 @@ export default function Settings() {
       <div className="grid grid-cols-12 gap-6">
         <div className="col-span-12 lg:col-span-3">
           <SettingsGroupTabs
-            groups={SETTINGS_GROUPS}
+            groups={groups}
             activeId={activeGroup}
             onSelect={setActiveGroup}
             label={t("settings.groups")}
           />
-          <Button
-            variant="link"
-            size="sm"
-            className="bg-transparent p-0 text-primary hover:underline px-3 py-1.5 text-xs text-muted px-0 mt-4"
-            type="button"
-            onClick={state.reset}
-          >
-            <RotateCcw className="text-base mr-1" />
-            {t("settings.restoreDefaults")}
-          </Button>
         </div>
         <div className="col-span-12 lg:col-span-9">
-          {SETTINGS_GROUPS.map(group => (
+          {groups.map(group => (
             <div
               key={group.id}
               role="tabpanel"
@@ -111,11 +102,23 @@ export default function Settings() {
                 />
               ) : null}
               {group.id === "appearance" ? <AppearanceSettingsGroup /> : null}
+              {group.id === "account" ? <AccountIdentitiesCard /> : null}
             </div>
           ))}
+          <div className="mt-3 flex justify-end">
+          <Button
+            variant="link"
+            size="sm"
+            className="bg-transparent p-0 text-primary hover:underline px-3 py-1.5 text-xs text-muted "
+            type="button"
+            onClick={state.reset}
+          >
+            <RotateCcw className="text-base mr-1" />
+            {t("settings.restoreDefaults")}
+          </Button>
+          </div>
         </div>
       </div>
-      {signedInAccount ? <AccountIdentitiesCard /> : null}
     </div>
   );
 }

@@ -14,6 +14,7 @@ import {
   CircleHalf,
   MoonStars,
   PersonCircle,
+  Settings,
   SunFill,
   Trophy,
 } from "@/components/ui/Icon";
@@ -64,6 +65,9 @@ function AccountAvatar({ name, avatarUrl }: { name: string | null; avatarUrl: st
     </span>
   );
 }
+
+// Đổi ngôn ngữ hoặc giao diện xong thì menu vẫn mở để người dùng chỉnh tiếp.
+const keepMenuOpen = (event: Event) => event.preventDefault();
 
 const LANGUAGES = [
   { value: "vi" as const, label: "Tiếng Việt" },
@@ -183,6 +187,14 @@ export function NavUtilityMenu() {
             </DropdownItem>
           </div>
         )}
+        <div className="mt-0.5 flex flex-col gap-0.5">
+          <DropdownItem asChild>
+            <Link href="/settings" className={MENU_ITEM_CLASS}>
+              <Settings className="text-base text-muted" />
+              {t("nav.settings")}
+            </Link>
+          </DropdownItem>
+        </div>
         <div className="mt-2 flex flex-col gap-3 px-3 py-2">
           <div>
             <p className={cn(MENU_LABEL_CLASS, "px-0 pt-0")}>{t("language.label")}</p>
@@ -197,6 +209,7 @@ export function NavUtilityMenu() {
                   key={option.value}
                   value={option.value}
                   className={SEGMENT_ITEM_CLASS}
+                  onSelect={keepMenuOpen}
                 >
                   {option.label}
                 </DropdownRadioItem>
@@ -218,6 +231,7 @@ export function NavUtilityMenu() {
                     key={option.value}
                     value={option.value}
                     className={SEGMENT_ITEM_CLASS}
+                    onSelect={keepMenuOpen}
                   >
                     <OptionIcon className="text-sm" />
                     {themeLabels[option.value]}
