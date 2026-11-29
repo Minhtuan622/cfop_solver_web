@@ -1,5 +1,5 @@
 /** Thử thách hằng ngày: mọi người cùng một scramble mỗi ngày (giờ Việt Nam), mỗi tài khoản một lượt chính thức cho mỗi event. */
-export const DAILY_EVENTS = ["222", "333", "333oh", "444", "pyram", "skewb"] as const;
+export const DAILY_EVENTS = ["222", "333", "333oh", "444", "555", "666", "777", "pyram", "skewb", "minx", "sq1", "clock", "fto"] as const;
 export type DailyEventId = (typeof DAILY_EVENTS)[number];
 
 export function isDailyEvent(value: string): value is DailyEventId {
@@ -47,3 +47,12 @@ export function longestDailyStreak(dateKeys: readonly string[]) {
   }
   return best;
 }
+
+/** Ngày thứ Hai của tuần chứa `dateKey` (tuần tính từ thứ Hai đến Chủ nhật, theo lịch của ngày thử thách). */
+export function weekStartKey(dateKey: string) {
+  const day = new Date(`${dateKey}T00:00:00Z`).getUTCDay();
+  const sinceMonday = (day + 6) % 7;
+  return new Date(Date.parse(`${dateKey}T00:00:00Z`) - sinceMonday * 86_400_000).toISOString().slice(0, 10);
+}
+
+export type DailyPeriod = "day" | "week";
