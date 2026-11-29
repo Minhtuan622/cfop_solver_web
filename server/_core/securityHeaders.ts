@@ -26,7 +26,9 @@ export function securityHeaders() {
           "https://www.worldcubeassociation.org",
         ],
         workerSrc: ["blob:", "'self'"],
-        upgradeInsecureRequests: [],
+        // Helmet tự thêm `upgrade-insecure-requests`; trình duyệt bỏ qua và báo cảnh báo ở mỗi
+        // phản hồi khi chính sách ở chế độ report-only, nên tắt hẳn.
+        upgradeInsecureRequests: null,
       },
     }),
   ];
