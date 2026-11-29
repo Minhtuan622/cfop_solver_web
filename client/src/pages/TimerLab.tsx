@@ -72,6 +72,15 @@ import {
   renameSession,
   sessionsForEvent,
 } from "@/lib/solveSessions";
+import { PracticeBar } from "@/features/timer/components/PracticeBar";
+import {
+  drawPractice,
+  isPracticeKind,
+  loadPracticeCases,
+  practiceTag,
+  type PracticeDraw,
+  type PracticeSelection,
+} from "@/features/timer/lib/practiceScrambles";
 import { SessionBar } from "@/features/timer/components/SessionBar";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { CrossLengthStrip } from "@/features/timer/components/CrossLengthStrip";
@@ -135,6 +144,11 @@ export default function TimerLab() {
   const [sessionId, setSessionId] = useState(() =>
     readStoredValue(`cfop-timer-session-${normalizeTimerEventId(readStoredValue("cfop-timer-event"))}`) ?? DEFAULT_SESSION_ID
   );
+  const [practiceKind, setPracticeKind] = useState<PracticeSelection>(() => {
+    const stored = readStoredValue("cfop-timer-practice");
+    return isPracticeKind(stored) ? stored : "standard";
+  });
+  const [practiceDraw, setPracticeDraw] = useState<PracticeDraw | null>(null);
   const digest = useMemo(() => dailyDigest(entries), [entries]);
   const editor = useTimerSolveEditor({
     onSaved: setEntries,
@@ -187,6 +201,7 @@ export default function TimerLab() {
   }, [timerRunning]);
   const isThreeByThree = isThreeByThreeEvent(eventId);
   const isMultiBlind = eventId === "333mbf";
+  const practiceEvent = eventId === "333" || eventId === "333oh";
   const multiBlindReady =
     multiBlindScrambles.length === multiBlindAttempted &&
     multiBlindScrambles.length > 0;
@@ -308,7 +323,7 @@ export default function TimerLab() {
     }
     if (clearSaved) setSaved(false);
   };
-  const nextScramble = async (clearSaved = true, selectedEvent = eventId) => {
+  const nextScramble = async (clearSaved = true, selectedEvent = eventId, selectedPractice: PracticeSelection = practiceKind) => {
     if (selectedEvent === "333mbf") {
       await generateMultiBlindScrambles(multiBlindAttempted, clearSaved);
       return;
@@ -321,8 +336,20 @@ export default function TimerLab() {
       setScrambleLoading(true);
     }
     try {
-      const next = await generateTimerScramble(selectedEvent);
-      if (request === scrambleRequest.current) setScramble(next);
+      if (selectedPractice !== "standard" && (selectedEvent === "333" || selectedEvent === "333oh")) {
+        const cases = await loadPracticeCases(selectedPractice);
+        const draw = drawPractice(selectedPractice, cases, { avoidId: practiceDraw?.caseId });
+        if (request === scrambleRequest.current) {
+          setScramble(draw.scramble);
+          setPracticeDraw(draw);
+        }
+      } else {
+        const next = await generateTimerScramble(selectedEvent);
+        if (request === scrambleRequest.current) {
+          setScramble(next);
+          setPracticeDraw(null);
+        }
+      }
     } catch {
       if (request === scrambleRequest.current)
         setScrambleError(t("timer.scrambleFailed"));
@@ -331,6 +358,21 @@ export default function TimerLab() {
         setScrambleLoading(false);
     }
     if (clearSaved) setSaved(false);
+  };
+  const choosePractice = (selection: PracticeSelection) => {
+    setPracticeKind(selection);
+    writeStoredValue("cfop-timer-practice", selection);
+    if (selection === "standard") {
+      chooseSession(DEFAULT_SESSION_ID);
+    } else {
+      const name = t(`timer.practice.kind.${selection}`).replace(/^Luyện |^Practise /, "").replace(/ \(.*\)$/, "");
+      const label = `${language === "vi" ? "Luyện" : "Practice"} ${name}`;
+      const existing = eventSessions.find(session => session.kind === "practice" && session.name === label);
+      const session = existing ?? createSession({ name: label, eventId, kind: "practice" });
+      if (!existing) setAllSessions(readSessions());
+      chooseSession(session.id);
+    }
+    void nextScramble(true, eventId, selection);
   };
   const selectTimerEvent = (nextEventId: TimerEventId) => {
     setEventId(nextEventId);
@@ -409,7 +451,7 @@ export default function TimerLab() {
       ...(completion.solution
         ? { solution: completion.solution, moveTimes: completion.moveTimes }
         : {}),
-      tags: [],
+      tags: practiceDraw && practiceKind !== "standard" && practiceEvent ? [practiceTag(practiceDraw)] : [],
       eventId,
       source,
       ...(activeSessionId !== DEFAULT_SESSION_ID ? { sessionId: activeSessionId } : {}),
@@ -582,6 +624,11 @@ export default function TimerLab() {
                   />
                 </div>
               </div>
+              {practiceEvent ? (
+                <div data-focus-hide>
+                  <PracticeBar selection={practiceKind} draw={practiceKind === "standard" ? null : practiceDraw} loading={scrambleLoading} onSelect={choosePractice} />
+                </div>
+              ) : null}
               <div
                 data-focus-hide
                 className="mx-auto mt-6 max-w-4xl text-center"
