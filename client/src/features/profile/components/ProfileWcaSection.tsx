@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { ExternalLink, GeoAlt, Globe, LogIn, PersonCircle, Unlink } from "@/components/ui/Icon";
-import { Button, buttonClass } from "@/components/ui/Button";
+import { ExternalLink, GeoAlt, Globe, LogIn, Settings, Unlink } from "@/components/ui/Icon";
+import { Button } from "@/components/ui/Button";
+import { Dropdown, DropdownItem, MENU_ITEM_CLASS } from "@/components/ui/Dropdown";
 import {
   Dialog,
   DialogContent,
@@ -56,23 +57,9 @@ export function ProfileWcaSection({
       <div className="p-5 sm:p-6">
         {wcaId ? (
           <>
-            <div className="flex flex-wrap items-center gap-4">
-              <span className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-full bg-surface-3 text-muted sm:size-20">
-                {wcaProfile?.avatarUrl ? (
-                  <img
-                    src={wcaProfile.avatarUrl}
-                    alt={t("profile.wcaAvatarAlt", { name: wcaProfile.name })}
-                    className="size-full object-cover"
-                    referrerPolicy="no-referrer"
-                  />
-                ) : (
-                  <PersonCircle aria-hidden="true" className="text-3xl" />
-                )}
-              </span>
-              <div className="min-w-0 flex-1">
-                <h2 className="m-0 break-words text-lg font-semibold tracking-tight text-ink">
-                  {wcaProfile?.name ?? t("profile.wcaTitle")}
-                </h2>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="min-w-0">
+                <h2 className="m-0 text-lg font-semibold tracking-tight text-ink">{t("profile.wcaTitle")}</h2>
                 <p className="m-0 mt-1 flex flex-wrap items-center gap-2 text-sm text-muted">
                   <span className="inline-flex items-center rounded-full bg-primary-soft px-2.5 py-1 text-xs font-semibold text-primary">
                     {wcaId}
@@ -85,20 +72,35 @@ export function ProfileWcaSection({
                   ) : null}
                 </p>
               </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <a
-                  className={buttonClass("outline", "md")}
-                  href={wcaProfile?.profileUrl ?? `https://www.worldcubeassociation.org/persons/${wcaId}`}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  {t("profile.wcaOpen")} <ExternalLink aria-hidden="true" />
-                </a>
-                <Button variant="danger" type="button" disabled={unlinkPending} onClick={() => setConfirmUnlink(true)}>
-                  <Unlink aria-hidden="true" />
-                  {unlinkPending ? t("profile.wcaUnlinkPending") : t("profile.wcaUnlink")}
-                </Button>
-              </div>
+              <Dropdown
+                id="wca-menu"
+                variant="soft"
+                label={t("profile.menu")}
+                button={
+                  <>
+                    <Settings aria-hidden="true" />
+                    {t("profile.menu")}
+                  </>
+                }
+              >
+                <DropdownItem asChild>
+                  <a
+                    className={MENU_ITEM_CLASS}
+                    href={wcaProfile?.profileUrl ?? `https://www.worldcubeassociation.org/persons/${wcaId}`}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    <ExternalLink aria-hidden="true" />
+                    {t("profile.wcaOpen")}
+                  </a>
+                </DropdownItem>
+                <DropdownItem asChild disabled={unlinkPending} onSelect={() => setConfirmUnlink(true)}>
+                  <button type="button" className={`${MENU_ITEM_CLASS} text-danger`}>
+                    <Unlink aria-hidden="true" />
+                    {unlinkPending ? t("profile.wcaUnlinkPending") : t("profile.wcaUnlink")}
+                  </button>
+                </DropdownItem>
+              </Dropdown>
             </div>
             {refreshing ? (
               <div className="mt-4">

@@ -1,6 +1,7 @@
 import { Link } from "wouter";
-import { KeyRound, Pencil, Target, Timer } from "@/components/ui/Icon";
-import { Button, buttonClass } from "@/components/ui/Button";
+import { KeyRound, Pencil, Settings, Target, Timer } from "@/components/ui/Icon";
+import { buttonClass } from "@/components/ui/Button";
+import { Dropdown, DropdownItem, MENU_ITEM_CLASS } from "@/components/ui/Dropdown";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { initials } from "../lib/profilePresentation";
 
@@ -50,14 +51,30 @@ export function ProfileHero({
             <Timer aria-hidden="true" />
             {t("profile.openTimer")}
           </Link>
-          <Button variant="outline" onClick={onEdit}>
-            <Pencil aria-hidden="true" />
-            {t("profile.editProfile")}
-          </Button>
-          <Button variant="soft" onClick={onChangePassword}>
-            <KeyRound aria-hidden="true" />
-            {t("profile.changePassword")}
-          </Button>
+          <Dropdown
+            id="profile-menu"
+            variant="soft"
+            label={t("profile.menu")}
+            button={
+              <>
+                <Settings aria-hidden="true" />
+                {t("profile.menu")}
+              </>
+            }
+          >
+            <DropdownItem asChild onSelect={onEdit}>
+              <button type="button" className={MENU_ITEM_CLASS}>
+                <Pencil aria-hidden="true" />
+                {t("profile.editProfile")}
+              </button>
+            </DropdownItem>
+            <DropdownItem asChild onSelect={onChangePassword}>
+              <button type="button" className={MENU_ITEM_CLASS}>
+                <KeyRound aria-hidden="true" />
+                {t("profile.changePassword")}
+              </button>
+            </DropdownItem>
+          </Dropdown>
         </div>
       </div>
     </section>

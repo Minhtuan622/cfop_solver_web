@@ -87,6 +87,7 @@ export const profileWords: Dictionary = {
   ],
   "profile.wcaOauthOffTitle": ["Tạm thời chưa liên kết WCA được.", "Linking WCA is temporarily unavailable."],
   "profile.goalChip": ["Mục tiêu Ao5 · {goal}", "Ao5 goal · {goal}"],
+  "profile.menu": ["Tùy chọn", "Options"],
   "profile.editProfile": ["Chỉnh sửa hồ sơ", "Edit profile"],
   "profile.editProfileHint": ["Tên, tiểu sử, mục tiêu và ảnh đại diện.", "Name, bio, goal and profile picture."],
   "profile.cancel": ["Hủy", "Cancel"],
@@ -150,7 +151,6 @@ export const profileWords: Dictionary = {
   "profile.compare.timerFaster": ["Timer nhanh hơn {value}", "Timer faster by {value}"],
   "profile.compare.wcaFaster": ["WCA nhanh hơn {value}", "WCA faster by {value}"],
 
-  "profile.wcaAvatarAlt": ["Ảnh WCA của {name}", "WCA picture of {name}"],
   "profile.wcaCountryUnknown": ["Quốc gia chưa rõ", "Unknown country"],
   "profile.wcaSolves": ["Lượt giải", "Solves"],
   "profile.wcaCompetitions": ["Giải", "Competitions"],

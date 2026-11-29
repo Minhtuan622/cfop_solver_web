@@ -1,6 +1,7 @@
 import "@testing-library/jest-dom/vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { ProfileWcaSection } from "./ProfileWcaSection";
 
 vi.mock("@/contexts/LanguageContext", async () => {
@@ -13,7 +14,18 @@ vi.mock("@/contexts/LanguageContext", async () => {
   };
 });
 
+beforeAll(() => {
+  Element.prototype.scrollIntoView = () => {};
+  Element.prototype.hasPointerCapture = () => false;
+  Element.prototype.setPointerCapture = () => {};
+  Element.prototype.releasePointerCapture = () => {};
+});
+
 afterEach(cleanup);
+
+async function openMenu(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(screen.getByRole("button", { name: "Tùy chọn" }));
+}
 
 const baseProps = {
   wcaProfile: undefined,
@@ -27,30 +39,36 @@ const baseProps = {
 };
 
 describe("ProfileWcaSection: gỡ liên kết WCA", () => {
-  it("chỉ hiện nút gỡ khi tài khoản đã liên kết WCA", () => {
+  it("chưa liên kết WCA thì không có menu gỡ liên kết", () => {
     render(<ProfileWcaSection {...baseProps} wcaId={null} onUnlink={() => undefined} />);
-    expect(screen.queryByRole("button", { name: "Gỡ liên kết" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Tùy chọn" })).toBeNull();
+    expect(screen.queryByRole("menuitem", { name: "Gỡ liên kết" })).toBeNull();
   });
 
-  it("hỏi xác nhận trước khi gỡ; Hủy thì không gỡ", () => {
+  it("hỏi xác nhận trước khi gỡ; Hủy thì không gỡ", async () => {
+    const user = userEvent.setup();
     const onUnlink = vi.fn();
     render(<ProfileWcaSection {...baseProps} wcaId="2016ABCD01" onUnlink={onUnlink} />);
-    fireEvent.click(screen.getByRole("button", { name: "Gỡ liên kết" }));
+    await openMenu(user);
+    await user.click(screen.getByRole("menuitem", { name: "Gỡ liên kết" }));
     expect(screen.getByText("Gỡ liên kết WCA?")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Hủy" }));
     expect(onUnlink).not.toHaveBeenCalled();
     expect(screen.queryByText("Gỡ liên kết WCA?")).toBeNull();
 
-    fireEvent.click(screen.getByRole("button", { name: "Gỡ liên kết" }));
+    await openMenu(user);
+    await user.click(screen.getByRole("menuitem", { name: "Gỡ liên kết" }));
     const dialog = screen.getByRole("dialog");
     const confirm = Array.from(dialog.querySelectorAll("button")).find(button => button.textContent === "Gỡ liên kết");
     fireEvent.click(confirm!);
     expect(onUnlink).toHaveBeenCalledTimes(1);
   });
 
-  it("khoá nút trong lúc đang gỡ", () => {
+  it("khoá mục gỡ trong lúc đang gỡ", async () => {
+    const user = userEvent.setup();
     render(<ProfileWcaSection {...baseProps} wcaId="2016ABCD01" unlinkPending onUnlink={() => undefined} />);
-    expect(screen.getByRole("button", { name: "Đang gỡ…" })).toBeDisabled();
+    await openMenu(user);
+    expect(screen.getByRole("menuitem", { name: "Đang gỡ…" })).toHaveAttribute("aria-disabled", "true");
   });
 });
 
@@ -78,9 +96,11 @@ describe("ProfileWcaSection: liên kết WCA", () => {
     expect(screen.queryByText("Tạm thời chưa liên kết WCA được.")).toBeNull();
   });
 
-  it("đã liên kết thì không còn nút Liên kết", () => {
+  it("đã liên kết thì không còn nút Liên kết, Mở WCA nằm trong menu", async () => {
+    const user = userEvent.setup();
     render(<ProfileWcaSection {...baseProps} wcaId="2016ABCD01" onUnlink={() => undefined} />);
     expect(screen.queryByRole("button", { name: "Liên kết bằng WCA" })).toBeNull();
-    expect(screen.getByRole("link", { name: /Mở WCA/ })).toHaveAttribute("href", expect.stringContaining("2016ABCD01"));
+    await openMenu(user);
+    expect(screen.getByRole("menuitem", { name: /Mở WCA/ })).toHaveAttribute("href", expect.stringContaining("2016ABCD01"));
   });
 });
