@@ -60,7 +60,19 @@ import {
   type SolveHistoryEntry,
   type SolvePenalty,
   type SolveSource,
+  reassignSolveSession,
 } from "@/lib/solveHistory";
+import {
+  DEFAULT_SESSION_ID,
+  createSession,
+  entrySessionId,
+  filterBySession,
+  readSessions,
+  removeSession,
+  renameSession,
+  sessionsForEvent,
+} from "@/lib/solveSessions";
+import { SessionBar } from "@/features/timer/components/SessionBar";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { CrossLengthStrip } from "@/features/timer/components/CrossLengthStrip";
 import { MultiBlindAttemptPanel } from "@/features/timer/components/MultiBlindAttemptPanel";
@@ -119,6 +131,10 @@ export default function TimerLab() {
   const [entries, setEntries] = useState<SolveHistoryEntry[]>(() =>
     readSolveHistory()
   );
+  const [allSessions, setAllSessions] = useState(() => readSessions());
+  const [sessionId, setSessionId] = useState(() =>
+    readStoredValue(`cfop-timer-session-${normalizeTimerEventId(readStoredValue("cfop-timer-event"))}`) ?? DEFAULT_SESSION_ID
+  );
   const digest = useMemo(() => dailyDigest(entries), [entries]);
   const editor = useTimerSolveEditor({
     onSaved: setEntries,
@@ -175,10 +191,26 @@ export default function TimerLab() {
     multiBlindScrambles.length === multiBlindAttempted &&
     multiBlindScrambles.length > 0;
   const eventLabel = timerEventLabel(eventId, language);
+  const eventSessions = useMemo(() => sessionsForEvent(allSessions, eventId), [allSessions, eventId]);
+  const activeSessionId = eventSessions.some(session => session.id === sessionId) ? sessionId : DEFAULT_SESSION_ID;
   const eventEntries = useMemo(
-    () => filterTimerEventEntries(entries, eventId),
-    [entries, eventId]
+    () => filterBySession(filterTimerEventEntries(entries, eventId), activeSessionId, eventSessions),
+    [entries, eventId, activeSessionId, eventSessions]
   );
+  const sessionCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const entry of filterTimerEventEntries(entries, eventId)) {
+      const id = entrySessionId(entry, eventSessions);
+      counts[id] = (counts[id] ?? 0) + 1;
+    }
+    return counts;
+  }, [entries, eventId, eventSessions]);
+  const chooseSession = (nextId: string, forEvent: TimerEventId = eventId) => {
+    setSessionId(nextId);
+    writeStoredValue(`cfop-timer-session-${forEvent}`, nextId);
+    setLatestRecorded(null);
+    setSaved(false);
+  };
   const visibleEntries = useMemo(() => {
     const needle = noteQuery.trim().toLocaleLowerCase();
     return eventEntries.filter(
@@ -303,6 +335,7 @@ export default function TimerLab() {
   const selectTimerEvent = (nextEventId: TimerEventId) => {
     setEventId(nextEventId);
     writeStoredValue("cfop-timer-event", nextEventId);
+    setSessionId(readStoredValue(`cfop-timer-session-${nextEventId}`) ?? DEFAULT_SESSION_ID);
     setPendingMultiBlind(null);
     setMultiBlindScrambles([]);
     setSelectedMetric(null);
@@ -379,6 +412,7 @@ export default function TimerLab() {
       tags: [],
       eventId,
       source,
+      ...(activeSessionId !== DEFAULT_SESSION_ID ? { sessionId: activeSessionId } : {}),
     });
     announceRecords(detectPersonalRecords(eventEntries, item));
     setEntries(previous => [item, ...previous].slice(0, 500));
@@ -409,6 +443,7 @@ export default function TimerLab() {
       eventId,
       multiBlind,
       multiBlindScrambles,
+      ...(activeSessionId !== DEFAULT_SESSION_ID ? { sessionId: activeSessionId } : {}),
     });
     announceRecords(detectPersonalRecords(eventEntries, item));
     setEntries(previous => [item, ...previous].slice(0, 500));
@@ -499,6 +534,25 @@ export default function TimerLab() {
                     ))}
                   </Select>
                 </label>
+                <SessionBar
+                  sessions={eventSessions}
+                  sessionId={activeSessionId}
+                  counts={sessionCounts}
+                  actions={{
+                    onSelect: id => chooseSession(id),
+                    onCreate: name => {
+                      const created = createSession({ name, eventId });
+                      setAllSessions(readSessions());
+                      chooseSession(created.id);
+                    },
+                    onRename: (id, name) => setAllSessions(renameSession(id, name)),
+                    onMergeInto: (fromId, targetId) => {
+                      setEntries(reassignSolveSession(fromId, targetId === DEFAULT_SESSION_ID ? undefined : targetId));
+                      setAllSessions(removeSession(fromId));
+                      chooseSession(targetId);
+                    },
+                  }}
+                />
                 <div className="flex items-center gap-2">
                   <RoundButton
                     label={t("timer.newCase")}

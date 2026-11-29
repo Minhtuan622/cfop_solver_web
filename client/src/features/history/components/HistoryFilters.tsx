@@ -7,15 +7,18 @@ import {
   timerEventLabel,
   type TimerEventId,
 } from "@/lib/timerEvents";
+import { DEFAULT_SESSION_ID, type SolveSession } from "@/lib/solveSessions";
 import type { HistoryFilter } from "../lib/historyView";
 
 export function HistoryFilters({
   filter,
   tags,
+  sessions = [],
   onChange,
 }: {
   filter: HistoryFilter;
   tags: string[];
+  sessions?: SolveSession[];
   onChange: (patch: Partial<HistoryFilter>) => void;
 }) {
   const { language, t } = useLanguage();
@@ -56,6 +59,27 @@ export function HistoryFilters({
           ))}
         </Select>
       </div>
+      {sessions.length ? (
+        <div className="col-span-6 lg:col-span-3">
+          <label className="sr-only" htmlFor="history-session-filter">
+            {t("history.sessionFilterLabel")}
+          </label>
+          <Select
+            id="history-session-filter"
+            value={filter.sessionFilter ?? "all"}
+            onChange={event => onChange({ sessionFilter: event.target.value })}
+          >
+            <option value="all">{t("history.allSessions")}</option>
+            <option value={DEFAULT_SESSION_ID}>{t("timer.session.default")}</option>
+            {sessions.map(session => (
+              <option key={session.id} value={session.id}>
+                {session.kind === "practice" ? "◎ " : ""}
+                {session.name}
+              </option>
+            ))}
+          </Select>
+        </div>
+      ) : null}
       <div className="col-span-6 lg:col-span-3">
         <label className="sr-only" htmlFor="history-tag-filter">
           {t("history.tagFilterLabel")}
