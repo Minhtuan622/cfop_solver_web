@@ -20,8 +20,9 @@ describe("thử thách hằng ngày", () => {
     expect(dailyScramble("2026-01-01", "skewb")).toMatch(/^[URLB]'?( [URLB]'?)*$/);
   });
 
-  it("ngày UTC và chuỗi ngày liên tiếp", () => {
-    expect(dailyDateKey(Date.parse("2026-11-29T23:59:59Z"))).toBe("2026-11-29");
+  it("ngày giờ Việt Nam và chuỗi ngày liên tiếp", () => {
+    expect(dailyDateKey(Date.parse("2026-11-29T16:59:59Z"))).toBe("2026-11-29");
+    expect(dailyDateKey(Date.parse("2026-11-29T17:00:00Z"))).toBe("2026-11-30");
     expect(previousDateKey("2026-03-01")).toBe("2026-02-28");
     expect(isDateKey("2026-02-30")).toBe(false);
     expect(dailyStreak(["2026-11-27", "2026-11-28", "2026-11-29"], "2026-11-29")).toBe(3);
