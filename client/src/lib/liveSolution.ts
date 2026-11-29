@@ -1,4 +1,5 @@
-const MOVE_PATTERN = /(?:[URFDLBMESxyz](?:w)?(?:2|')?)/g;
+// Mặt (R, Rw), nước rộng viết thường (r), lát cắt (M E S) và xoay khối (x y z).
+const MOVE_PATTERN = /(?:[URFDLB]w?|[urfdlbMESxyz])(?:2|')?/g;
 
 /** Tách chuỗi solution thành từng nước (cùng quy ước với MoveComposer). */
 export function readMoves(value: string): string[] {
