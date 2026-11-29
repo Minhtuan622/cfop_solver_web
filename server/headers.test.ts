@@ -68,6 +68,11 @@ describe("the production header stack", () => {
     expect(response.headers.get("content-security-policy-report-only")).not.toBeNull();
   });
 
+  it("does not put upgrade-insecure-requests in the report-only policy (browsers ignore it and warn on every response)", async () => {
+    const response = await fetch(`http://127.0.0.1:${port}/assets/x/main.a1b2.js`);
+    expect(response.headers.get("content-security-policy-report-only")).not.toContain("upgrade-insecure-requests");
+  });
+
   it("lets hashed assets live in the cache for a year", async () => {
     const response = await fetch(`http://127.0.0.1:${port}/assets/x/main.a1b2.js`);
     expect(response.headers.get("cache-control")).toBe(
