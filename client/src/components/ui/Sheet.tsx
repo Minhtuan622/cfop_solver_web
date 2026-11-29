@@ -26,7 +26,7 @@ export function Sheet({
         <DialogPrimitive.Content
           aria-describedby={undefined}
           className={cn(
-            "animate-sheet-up fixed inset-x-0 bottom-0 z-50 flex max-h-[85dvh] flex-col rounded-t-[1.6rem] bg-surface pb-[env(safe-area-inset-bottom)]",
+            "animate-sheet-up fixed inset-x-0 bottom-0 z-50 flex max-h-[85dvh] flex-col rounded-t-[1.6rem] bg-surface pb-safe",
             className
           )}
         >

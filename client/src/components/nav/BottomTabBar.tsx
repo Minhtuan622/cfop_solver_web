@@ -22,7 +22,7 @@ export function BottomTabBar() {
       <nav
         data-focus-hide
         aria-label={t("nav.main")}
-        className="fixed inset-x-0 bottom-0 z-40 flex items-stretch gap-1 bg-surface px-2 pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 flex items-stretch gap-1 bg-surface px-2 pt-1.5 pb-tabbar-bar md:hidden"
       >
         {PRIMARY_TABS.map(tab => (
           <TabLink key={tab.href} tab={tab} active={tab.active(path)} />

@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import { type PointerEvent as ReactPointerEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
 import { Check, ChevronDown } from "@/components/ui/Icon";
@@ -87,6 +88,17 @@ export function Dropdown({
 
   return (
     <div className={cn("relative", className)}>
+      {sheet && open
+        ? createPortal(
+            <div
+              className="fixed inset-0 z-[45] bg-ink/40"
+              aria-hidden="true"
+              data-testid="dropdown-sheet-backdrop"
+              onClick={() => setOpen(false)}
+            />,
+            document.body
+          )
+        : null}
       <DropdownMenuPrimitive.Root
         modal={false}
         open={open}
@@ -130,14 +142,6 @@ export function Dropdown({
           </button>
         </DropdownMenuPrimitive.Trigger>
         <DropdownMenuPrimitive.Portal>
-          {sheet && open ? (
-            <div
-              className="fixed inset-0 z-[45] bg-ink/40"
-              aria-hidden="true"
-              data-testid="dropdown-sheet-backdrop"
-              onClick={() => setOpen(false)}
-            />
-          ) : null}
           <DropdownMenuPrimitive.Content
             data-dropdown-sheet={sheet ? "true" : undefined}
             id={id}
@@ -164,7 +168,7 @@ export function Dropdown({
             className={cn(
               "z-50 min-w-52 overflow-y-auto rounded-2xl bg-menu p-1.5",
               sheet &&
-                "animate-sheet-up max-h-[75dvh] w-full min-w-0 rounded-b-none rounded-t-[1.6rem] p-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]",
+                "animate-sheet-up max-h-[75dvh] w-full min-w-0 rounded-b-none rounded-t-[1.6rem] p-2 pb-sheet",
               menuClassName
             )}
           >
