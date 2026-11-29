@@ -1,30 +1,43 @@
+import type { ReactNode } from "react";
 import { Link } from "wouter";
-import { KeyRound, Pencil, Settings, Target, Timer } from "@/components/ui/Icon";
-import { buttonClass } from "@/components/ui/Button";
+import { ExternalLink, GeoAlt, KeyRound, Pencil, Settings, Target, Timer, Unlink } from "@/components/ui/Icon";
 import { Dropdown, DropdownItem, MENU_ITEM_CLASS } from "@/components/ui/Dropdown";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { initials } from "../lib/profilePresentation";
 
 const chipClass = "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold";
 
+export type ProfileHeroWca = {
+  id: string;
+  country?: string;
+  profileUrl: string;
+  unlinkPending: boolean;
+  onUnlink: () => void;
+};
+
+/** Một card duy nhất cho danh tính, mọi nút chức năng (gom trong một menu) và phần WCA (children). */
 export function ProfileHero({
   account,
   goalLabel,
+  wca,
   onEdit,
   onChangePassword,
+  children,
 }: {
   account: { displayName: string; bio?: string | null; avatarUrl?: string | null };
   goalLabel: string;
+  wca: ProfileHeroWca | null;
   onEdit: () => void;
   onChangePassword: () => void;
+  children?: ReactNode;
 }) {
   const { t } = useLanguage();
   return (
     <section className="rounded-card bg-surface p-5 sm:p-6">
-      <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-        <div className="flex min-w-0 items-center gap-4">
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3 sm:gap-4">
           <div
-            className="grid size-[72px] shrink-0 place-items-center overflow-hidden rounded-full bg-surface-3 text-2xl font-semibold text-ink"
+            className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-full bg-surface-3 text-xl font-semibold text-ink sm:size-[72px] sm:text-2xl"
             aria-label={t("profile.avatarAlt")}
           >
             {account.avatarUrl ? (
@@ -34,49 +47,74 @@ export function ProfileHero({
             )}
           </div>
           <div className="min-w-0">
-            <h1 className="m-0 break-words text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+            <h1 className="m-0 break-words text-xl font-bold tracking-tight text-ink sm:text-3xl">
               {account.displayName}
             </h1>
             {account.bio ? <p className="m-0 mt-1 text-sm text-muted">{account.bio}</p> : null}
-            <div className="mt-3 flex flex-wrap gap-2">
-              <span className={`${chipClass} bg-surface-2 text-muted`}>
-                <Target className="text-sm" aria-hidden="true" />
-                {t("profile.goalChip", { goal: goalLabel })}
-              </span>
-            </div>
           </div>
         </div>
-        <div className="flex flex-wrap items-center gap-2 md:justify-end">
-          <Link href="/timer" className={buttonClass("primary", "md")}>
-            <Timer aria-hidden="true" />
-            {t("profile.openTimer")}
-          </Link>
-          <Dropdown
-            id="profile-menu"
-            variant="soft"
-            label={t("profile.menu")}
-            button={
-              <>
-                <Settings aria-hidden="true" />
-                {t("profile.menu")}
-              </>
-            }
-          >
-            <DropdownItem asChild onSelect={onEdit}>
-              <button type="button" className={MENU_ITEM_CLASS}>
-                <Pencil aria-hidden="true" />
-                {t("profile.editProfile")}
-              </button>
-            </DropdownItem>
-            <DropdownItem asChild onSelect={onChangePassword}>
-              <button type="button" className={MENU_ITEM_CLASS}>
-                <KeyRound aria-hidden="true" />
-                {t("profile.changePassword")}
-              </button>
-            </DropdownItem>
-          </Dropdown>
-        </div>
+        <Dropdown
+          id="profile-menu"
+          variant="soft"
+          label={t("profile.menu")}
+          className="shrink-0"
+          button={
+            <>
+              <Settings aria-hidden="true" />
+              <span className="hidden sm:inline">{t("profile.menu")}</span>
+            </>
+          }
+        >
+          <DropdownItem asChild>
+            <Link href="/timer" className={MENU_ITEM_CLASS}>
+              <Timer aria-hidden="true" />
+              {t("profile.openTimer")}
+            </Link>
+          </DropdownItem>
+          <DropdownItem asChild onSelect={onEdit}>
+            <button type="button" className={MENU_ITEM_CLASS}>
+              <Pencil aria-hidden="true" />
+              {t("profile.editProfile")}
+            </button>
+          </DropdownItem>
+          <DropdownItem asChild onSelect={onChangePassword}>
+            <button type="button" className={MENU_ITEM_CLASS}>
+              <KeyRound aria-hidden="true" />
+              {t("profile.changePassword")}
+            </button>
+          </DropdownItem>
+          {wca ? (
+            <>
+              <DropdownItem asChild>
+                <a className={MENU_ITEM_CLASS} href={wca.profileUrl} target="_blank" rel="noreferrer">
+                  <ExternalLink aria-hidden="true" />
+                  {t("profile.wcaOpen")}
+                </a>
+              </DropdownItem>
+              <DropdownItem asChild disabled={wca.unlinkPending} onSelect={wca.onUnlink}>
+                <button type="button" className={`${MENU_ITEM_CLASS} text-danger`}>
+                  <Unlink aria-hidden="true" />
+                  {wca.unlinkPending ? t("profile.wcaUnlinkPending") : t("profile.wcaUnlink")}
+                </button>
+              </DropdownItem>
+            </>
+          ) : null}
+        </Dropdown>
       </div>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <span className={`${chipClass} bg-surface-2 text-muted`}>
+          <Target className="text-sm" aria-hidden="true" />
+          {t("profile.goalChip", { goal: goalLabel })}
+        </span>
+        {wca ? <span className={`${chipClass} bg-primary-soft text-primary`}>{wca.id}</span> : null}
+        {wca?.country ? (
+          <span className={`${chipClass} bg-surface-2 text-muted`}>
+            <GeoAlt className="text-sm" aria-hidden="true" />
+            {wca.country}
+          </span>
+        ) : null}
+      </div>
+      {children}
     </section>
   );
 }

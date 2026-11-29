@@ -7,7 +7,7 @@ import { ProfileProgressCard } from "@/features/profile/components/ProfileProgre
 import { ProfileStudySummary } from "@/features/profile/components/ProfileStudySummary";
 import { ProfileSyncCard } from "@/features/profile/components/ProfileSyncCard";
 import { ProfileTimerStats } from "@/features/profile/components/ProfileTimerStats";
-import { ProfileWcaSection } from "@/features/profile/components/ProfileWcaSection";
+import { ProfileWcaSection, WcaUnlinkDialog } from "@/features/profile/components/ProfileWcaSection";
 import {
   applyCfopCloudState,
   createCfopCloudState,
@@ -53,6 +53,7 @@ export default function Profile() {
   const [lastLayer] = useState(() => readLastLayerStudy());
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [confirmUnlink, setConfirmUnlink] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [passwordOpen, setPasswordOpen] = useState(false);
   const [progressRange, setProgressRange] =
@@ -244,9 +245,37 @@ export default function Profile() {
       <ProfileHero
         account={account}
         goalLabel={goalLabel}
+        wca={
+          account.wcaId
+            ? {
+                id: account.wcaId,
+                country: wcaProfile?.countryName || wcaProfile?.countryIso2 || undefined,
+                profileUrl:
+                  wcaProfile?.profileUrl ??
+                  `https://www.worldcubeassociation.org/persons/${account.wcaId}`,
+                unlinkPending: unlinkWca.isPending,
+                onUnlink: () => setConfirmUnlink(true),
+              }
+            : null
+        }
         onEdit={openEdit}
         onChangePassword={openPassword}
-      />
+      >
+        <ProfileWcaSection
+          wcaId={account.wcaId}
+          wcaProfile={wcaProfile}
+          refreshing={wcaProfileQuery.isFetching && Boolean(wcaProfileQuery.data)}
+          loading={wcaProfileQuery.isLoading}
+          entries={entries}
+          oauthConfigured={wcaOauthStatusQuery.data?.configured}
+          oauthPending={startWcaOAuth.isPending}
+          onStartOAuth={() => {
+            setError("");
+            setMessage("");
+            startWcaOAuth.mutate();
+          }}
+        />
+      </ProfileHero>
 
       {message ? (
         <div
@@ -266,27 +295,6 @@ export default function Profile() {
           <span>{error}</span>
         </div>
       ) : null}
-
-      <ProfileWcaSection
-        wcaId={account.wcaId}
-        wcaProfile={wcaProfile}
-        refreshing={wcaProfileQuery.isFetching && Boolean(wcaProfileQuery.data)}
-        loading={wcaProfileQuery.isLoading}
-        entries={entries}
-        oauthConfigured={wcaOauthStatusQuery.data?.configured}
-        oauthPending={startWcaOAuth.isPending}
-        onStartOAuth={() => {
-          setError("");
-          setMessage("");
-          startWcaOAuth.mutate();
-        }}
-        unlinkPending={unlinkWca.isPending}
-        onUnlink={() => {
-          setError("");
-          setMessage("");
-          unlinkWca.mutate();
-        }}
-      />
 
       <ProfileTimerStats
         solveCount={timerEntries.length}
@@ -333,6 +341,15 @@ export default function Profile() {
         savePending={updateProfile.isPending}
         error={error}
         onSubmit={submitProfile}
+      />
+      <WcaUnlinkDialog
+        open={confirmUnlink}
+        onOpenChange={setConfirmUnlink}
+        onConfirm={() => {
+          setError("");
+          setMessage("");
+          unlinkWca.mutate();
+        }}
       />
       <ProfilePasswordDialog
         open={passwordOpen}

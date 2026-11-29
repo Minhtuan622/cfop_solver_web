@@ -58,7 +58,6 @@ export const profileWords: Dictionary = {
   ],
   "profile.syncConflict": ["Dữ liệu trên cloud liên tục thay đổi ở thiết bị khác. Hãy thử đồng bộ lại.", "The cloud data keeps changing on another device. Please sync again."],
 
-  "profile.wcaTitle": ["Hồ sơ WCA", "WCA profile"],
   "profile.wcaOpen": ["Mở WCA", "Open WCA"],
   "profile.wcaIdLabel": ["WCA ID", "WCA ID"],
   "profile.wcaIdPlaceholder": ["Ví dụ: 2016ABCD01", "For example: 2016ABCD01"],
@@ -151,7 +150,6 @@ export const profileWords: Dictionary = {
   "profile.compare.timerFaster": ["Timer nhanh hơn {value}", "Timer faster by {value}"],
   "profile.compare.wcaFaster": ["WCA nhanh hơn {value}", "WCA faster by {value}"],
 
-  "profile.wcaCountryUnknown": ["Quốc gia chưa rõ", "Unknown country"],
   "profile.wcaSolves": ["Lượt giải", "Solves"],
   "profile.wcaCompetitions": ["Giải", "Competitions"],
   "profile.wcaMedals": ["Huy chương", "Medals"],
