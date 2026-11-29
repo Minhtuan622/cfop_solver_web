@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PuzzleScramblePreview } from "@/components/common/PuzzleScramblePreview";
-import { readMoves } from "@/components/common/MoveComposer";
-import { liveSolutionFrame } from "@/lib/liveSolution";
+import { liveSolutionFrame, readMoves } from "@/lib/liveSolution";
 import type { TimerEventId } from "@/lib/timerEvents";
 
 /**

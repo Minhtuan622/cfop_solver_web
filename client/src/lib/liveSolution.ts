@@ -1,3 +1,10 @@
+const MOVE_PATTERN = /(?:[URFDLBMESxyz](?:w)?(?:2|')?)/g;
+
+/** Tách chuỗi solution thành từng nước (cùng quy ước với MoveComposer). */
+export function readMoves(value: string): string[] {
+  return value.match(MOVE_PATTERN) ?? [];
+}
+
 export type LiveSolutionFrame = {
   /** Các nước áp dụng ngay, không hoạt ảnh. */
   setupMoves: string[];

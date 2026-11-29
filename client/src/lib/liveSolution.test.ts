@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { liveSolutionFrame } from "./liveSolution";
+import { liveSolutionFrame, readMoves } from "./liveSolution";
 
 describe("liveSolutionFrame", () => {
   it("thêm một nước vào cuối: chỉ nước đó xoay", () => {
@@ -14,5 +14,12 @@ describe("liveSolutionFrame", () => {
   });
   it("không đổi: giữ trạng thái, không xoay", () => {
     expect(liveSolutionFrame(["R"], ["R"])).toEqual({ setupMoves: ["R"], animateMoves: [] });
+  });
+});
+
+describe("readMoves", () => {
+  it("tách các nước, bỏ qua ký tự lạ", () => {
+    expect(readMoves("R U2 F' Rw y")).toEqual(["R", "U2", "F'", "Rw", "y"]);
+    expect(readMoves("")).toEqual([]);
   });
 });
