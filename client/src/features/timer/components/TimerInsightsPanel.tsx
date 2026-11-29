@@ -11,6 +11,7 @@ import { PillGroup } from "@/components/ui/DesignSystem";
 import { StatTile } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { formatSolveTime, type SolveHistoryEntry } from "@/lib/solveHistory";
+import { WeakCasesCard } from "./WeakCasesCard";
 import {
   dailyHeatmap,
   monthComparison,
@@ -119,6 +120,7 @@ export function TimerInsightsPanel({
 
   return (
     <div className="flex flex-col gap-6">
+      <WeakCasesCard entries={entries} />
       <section className="rounded-card bg-surface p-5 sm:p-6">
         <h3 className="text-sm font-semibold tracking-tight">
           {t("timer.insights.distribution")}
