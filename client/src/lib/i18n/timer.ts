@@ -135,6 +135,28 @@ export const timerWords: Dictionary = {
     "The timer can't see your turns; add the moves for an exact replay.",
   ],
   "timer.addSolution": ["Nhập solution", "Add solution"],
+  "timer.live.title": ["Nhận diện tự động", "Auto-detect"],
+  "timer.live.cross": ["Cross", "Cross"],
+  "timer.live.f2l": ["F2L {n}/4", "F2L {n}/4"],
+  "timer.live.oll": ["OLL", "OLL"],
+  "timer.live.pll": ["PLL", "PLL"],
+  "timer.live.skip": ["skip", "skip"],
+  "timer.live.unknown": ["chưa nhận ra", "not recognised"],
+  "timer.live.waitCross": [
+    "Giải xong cross để bắt đầu nhận diện F2L, OLL và PLL.",
+    "Finish the cross to start detecting F2L, OLL and PLL.",
+  ],
+  "timer.live.waitF2l": [
+    "Xong 4 cặp F2L để nhận diện OLL.",
+    "Finish all four F2L pairs to detect the OLL.",
+  ],
+  "timer.live.solved": ["Cube đã giải xong.", "The cube is solved."],
+  "timer.live.suggest": ["Công thức gợi ý cho {name}", "Suggested algorithm for {name}"],
+  "timer.live.suggestHint": [
+    "Là công thức chuẩn trong danh mục; sửa lại nếu bạn đã giải theo cách khác.",
+    "The standard algorithm from the catalog; edit it if you solved it another way.",
+  ],
+  "timer.live.append": ["Thêm vào solution", "Add to solution"],
   "timer.recentTitle": ["Solve {event} gần nhất", "Recent {event} solves"],
   "timer.recentHint": [
     "Chỉnh sửa, export và quản lý lịch sử nằm trong History.",

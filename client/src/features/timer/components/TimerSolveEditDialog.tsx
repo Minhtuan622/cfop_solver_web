@@ -1,4 +1,5 @@
 import { LiveSolutionPreview } from "@/components/common/LiveSolutionPreview";
+import { LiveCaseHints } from "./LiveCaseHints";
 import { MoveComposer } from "@/components/common/MoveComposer";
 import { Button } from "@/components/ui/Button";
 import { Input, Textarea } from "@/components/ui/FormControls";
@@ -77,12 +78,20 @@ export function TimerSolveEditDialog({ editor }: { editor: TimerSolveEditor }) {
                 />
               </div>
               {showCube && editing ? (
-                <div className="sticky top-0 z-10 order-first self-start bg-surface lg:order-none">
-                  <LiveSolutionPreview
-                    eventId={normalizeTimerEventId(editing.eventId)}
+                <div className="contents lg:sticky lg:top-0 lg:z-10 lg:block lg:self-start lg:bg-surface">
+                  <div className="sticky top-0 z-10 order-first self-start bg-surface lg:static lg:order-none">
+                    <LiveSolutionPreview
+                      eventId={normalizeTimerEventId(editing.eventId)}
+                      scramble={editing.input}
+                      solution={editor.editSolution}
+                      language={language}
+                    />
+                  </div>
+                  <LiveCaseHints
+                    className="order-first lg:order-none"
                     scramble={editing.input}
                     solution={editor.editSolution}
-                    language={language}
+                    onAppend={moves => editor.changeSolution(`${editor.editSolution} ${moves}`.trim())}
                   />
                 </div>
               ) : null}
