@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AlertTriangle, ExternalLink, Globe, LogIn, Unlink } from "@/components/ui/Icon";
+import { ExternalLink, Globe, LogIn, Unlink } from "@/components/ui/Icon";
 import { Button, buttonClass } from "@/components/ui/Button";
 import {
   Dialog,
@@ -97,20 +97,11 @@ export function ProfileWcaSection({
           </>
         ) : (
           <div className="mt-4 flex flex-col gap-4">
-            {oauthConfigured === false ? (
-              <div role="status" className="flex items-start gap-3 rounded-panel bg-warning-soft p-4">
-                <AlertTriangle className="mt-0.5 shrink-0 text-lg text-warning" aria-hidden="true" />
-                <div className="min-w-0">
-                  <p className="m-0 text-sm font-semibold text-ink">{t("profile.wcaOauthOffTitle")}</p>
-                  <p className="m-0 mt-1 text-sm text-ink">{t("profile.wcaOauthOffDetail")}</p>
-                </div>
-              </div>
-            ) : null}
             <div className="flex flex-wrap items-center gap-3">
               {linkButton}
-              {oauthConfigured === false ? null : (
-                <span className="text-xs text-muted">{t("profile.wcaLinkPrivacy")}</span>
-              )}
+              <span className="text-xs text-muted">
+                {oauthConfigured === false ? t("profile.wcaOauthOffTitle") : t("profile.wcaLinkPrivacy")}
+              </span>
             </div>
           </div>
         )}

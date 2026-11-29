@@ -62,20 +62,20 @@ describe("ProfileWcaSection: liên kết WCA", () => {
     expect(button).toBeEnabled();
     fireEvent.click(button);
     expect(onStartOAuth).toHaveBeenCalledTimes(1);
-    expect(screen.queryByText("Chưa bật đăng nhập WCA trên máy chủ")).toBeNull();
+    expect(screen.queryByText("Tạm thời chưa liên kết WCA được.")).toBeNull();
   });
 
-  it("máy chủ chưa cấu hình: nút khoá và nói rõ cần làm gì", () => {
+  it("máy chủ chưa cấu hình: nút khoá, chỉ báo ngắn và không lộ hướng dẫn cấu hình", () => {
     render(<ProfileWcaSection {...baseProps} wcaId={null} oauthConfigured={false} onUnlink={() => undefined} />);
     expect(screen.getByRole("button", { name: "Liên kết bằng WCA" })).toBeDisabled();
-    expect(screen.getByText("Chưa bật đăng nhập WCA trên máy chủ")).toBeInTheDocument();
-    expect(screen.getByText(/WCA_CLIENT_ID/)).toBeInTheDocument();
+    expect(screen.getByText("Tạm thời chưa liên kết WCA được.")).toBeInTheDocument();
+    expect(screen.queryByText(/WCA_CLIENT_ID|biến môi trường/)).toBeNull();
   });
 
   it("đang kiểm tra cấu hình thì nút khoá nhưng chưa kêu lỗi", () => {
     render(<ProfileWcaSection {...baseProps} wcaId={null} oauthConfigured={undefined} onUnlink={() => undefined} />);
     expect(screen.getByRole("button", { name: "Liên kết bằng WCA" })).toBeDisabled();
-    expect(screen.queryByText("Chưa bật đăng nhập WCA trên máy chủ")).toBeNull();
+    expect(screen.queryByText("Tạm thời chưa liên kết WCA được.")).toBeNull();
   });
 
   it("đã liên kết thì không còn nút Liên kết", () => {

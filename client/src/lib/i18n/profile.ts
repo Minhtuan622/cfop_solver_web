@@ -85,11 +85,7 @@ export const profileWords: Dictionary = {
     "Chỉ đọc hồ sơ công khai, không đăng gì thay bạn.",
     "Reads your public profile only and never posts for you.",
   ],
-  "profile.wcaOauthOffTitle": ["Chưa bật đăng nhập WCA trên máy chủ", "WCA sign-in is not enabled on the server"],
-  "profile.wcaOauthOffDetail": [
-    "Quản trị viên cần thêm WCA_CLIENT_ID và WCA_CLIENT_SECRET vào biến môi trường rồi triển khai lại. Xong là nút này bấm được.",
-    "An administrator needs to add WCA_CLIENT_ID and WCA_CLIENT_SECRET to the environment and redeploy. The button works after that.",
-  ],
+  "profile.wcaOauthOffTitle": ["Tạm thời chưa liên kết WCA được.", "Linking WCA is temporarily unavailable."],
   "profile.goalChip": ["Mục tiêu Ao5 · {goal}", "Ao5 goal · {goal}"],
   "profile.editProfile": ["Chỉnh sửa hồ sơ", "Edit profile"],
   "profile.editProfileHint": ["Tên, tiểu sử, mục tiêu và ảnh đại diện.", "Name, bio, goal and profile picture."],

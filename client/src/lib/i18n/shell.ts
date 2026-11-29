@@ -54,16 +54,8 @@ export const shellWords: Dictionary = {
   "account.avatarAlt": ["Ảnh đại diện của {name}", "Avatar of {name}"],
   "account.initialsLabel": ["Chữ cái đầu của {name}", "Initials of {name}"],
   "account.googleSignIn": ["Đăng nhập nhanh với Google", "Continue with Google"],
-  "account.googleUnconfigured": [
-    "Chưa cấu hình đăng nhập Google (VITE_GOOGLE_CLIENT_ID).",
-    "Google sign-in is not configured (VITE_GOOGLE_CLIENT_ID).",
-  ],
   "account.googleError": ["Không thể xác thực tài khoản Google.", "Could not verify your Google account."],
   "account.facebookSignIn": ["Đăng nhập nhanh với Facebook", "Continue with Facebook"],
-  "account.facebookUnconfigured": [
-    "Chưa cấu hình đăng nhập Facebook (VITE_FACEBOOK_APP_ID, FACEBOOK_APP_SECRET).",
-    "Facebook sign-in is not configured (VITE_FACEBOOK_APP_ID, FACEBOOK_APP_SECRET).",
-  ],
   "account.facebookError": ["Không thể xác thực tài khoản Facebook.", "Could not verify your Facebook account."],
   "account.linkError": ["Không thể xác thực tài khoản liên kết.", "Could not verify the account to link."],
   "account.linkConflict": ["Liên kết này đã thuộc tài khoản khác.", "This sign-in is already linked to another account."],

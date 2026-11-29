@@ -83,9 +83,6 @@ export function GoogleSignInButton({
       >
         {label ?? t("account.googleSignIn")}
       </Button>
-      {!ready ? (
-        <p className="mt-2 mb-0 text-xs text-muted">{t("account.googleUnconfigured")}</p>
-      ) : null}
     </div>
   );
 }
