@@ -22,4 +22,10 @@ describe("readMoves", () => {
     expect(readMoves("R U2 F' Rw y")).toEqual(["R", "U2", "F'", "Rw", "y"]);
     expect(readMoves("")).toEqual([]);
   });
+
+  it("nhận nước rộng viết thường (u r f d l b), kể cả có ' và 2", () => {
+    expect(readMoves("r U r' u2 f' B l2 d b")).toEqual(["r", "U", "r'", "u2", "f'", "B", "l2", "d", "b"]);
+    // Rw vẫn là một nước, không bị tách thành R và w.
+    expect(readMoves("Rw' Uw2")).toEqual(["Rw'", "Uw2"]);
+  });
 });
