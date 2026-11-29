@@ -5,6 +5,7 @@ import { BoxSeam } from "@/components/ui/Icon";
 import {
   ABOUT,
   DONATE,
+  DAILY,
   GUIDE,
   HISTORY,
   PLAY,
@@ -44,7 +45,7 @@ const navEntries: Array<NavLinkEntry | NavGroupEntry> = [
     id: "cfop-compete-menu",
     labelKey: "nav.group.compete",
     menuLabelKey: "nav.group.competeLabel",
-    items: [ROOMS, RANKINGS],
+    items: [DAILY, ROOMS, RANKINGS],
   },
   {
     kind: "group",

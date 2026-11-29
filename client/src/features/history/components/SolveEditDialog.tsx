@@ -1,6 +1,7 @@
 import { Check } from "@/components/ui/Icon";
 import { LiveSolutionPreview } from "@/components/common/LiveSolutionPreview";
 import { LiveCaseHints } from "@/features/timer";
+import { hasSolutionPreview } from "@/lib/solutionNotation";
 import { MoveComposer } from "@/components/common/MoveComposer";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { Input, Textarea } from "@/components/ui/FormControls";
@@ -74,9 +75,10 @@ export function SolveEditDialog({ editor }: { editor: SolveEditor }) {
                     onChange={editor.setEditSolution}
                     label={t("history.recordedSolution")}
                     pasteLabel={t("history.replayHint")}
+                    eventId={normalizeTimerEventId(editing?.eventId)}
                   />
                 </div>
-                {editing?.inputKind === "scramble" ? (
+                {editing?.inputKind === "scramble" && hasSolutionPreview(normalizeTimerEventId(editing.eventId)) ? (
                   <div className="contents lg:sticky lg:top-0 lg:z-10 lg:block lg:self-start lg:bg-surface">
                     <div className="sticky top-0 z-10 order-first self-start bg-surface lg:static lg:order-none">
                       <LiveSolutionPreview
@@ -86,12 +88,14 @@ export function SolveEditDialog({ editor }: { editor: SolveEditor }) {
                         language={language}
                       />
                     </div>
-                    <LiveCaseHints
-                      className="order-first lg:order-none"
-                      scramble={editing.input}
-                      solution={editor.editSolution}
-                      onAppend={moves => editor.setEditSolution(`${editor.editSolution} ${moves}`.trim())}
-                    />
+                    {["333", "333oh"].includes(normalizeTimerEventId(editing.eventId)) ? (
+                      <LiveCaseHints
+                        className="order-first lg:order-none"
+                        scramble={editing.input}
+                        solution={editor.editSolution}
+                        onAppend={moves => editor.setEditSolution(`${editor.editSolution} ${moves}`.trim())}
+                      />
+                    ) : null}
                   </div>
                 ) : null}
               </div>

@@ -1,7 +1,6 @@
 import { useState } from "react";
-import { validateRecordedSolution } from "@/lib/fastCube";
+import { validateEntrySolution } from "@/lib/entrySolution";
 import {
-  initialStateFor,
   updateSolveHistory,
   type SolveHistoryEntry,
   type SolvePenalty,
@@ -38,18 +37,13 @@ export function useTimerSolveEditor({
     setEditSolution(value);
     if (solutionError) setSolutionError("");
   };
-  const save = () => {
+  const save = async () => {
     if (!editing) return;
     const seconds = Number(editSeconds);
     if (!Number.isFinite(seconds) || seconds < 0) return;
-    const validation = validateRecordedSolution(
-      initialStateFor(editing),
-      editSolution
-    );
-    if (!validation.valid && validation.error !== "empty") {
-      setSolutionError(
-        validation.error === "unfinished" ? unfinishedMessage : unsupportedMessage
-      );
+    const validation = await validateEntrySolution(editing, editSolution);
+    if (!validation.ok) {
+      setSolutionError(validation.error === "unfinished" ? unfinishedMessage : unsupportedMessage);
       return;
     }
     onSaved(
@@ -57,7 +51,7 @@ export function useTimerSolveEditor({
         elapsedMs: Math.round(seconds * 1000),
         penalty: editPenalty,
         solution: validation.normalized,
-        moves: validation.moves.length,
+        moves: validation.moveCount,
         note: editNote.trim(),
         tags: editTags
           .split(",")

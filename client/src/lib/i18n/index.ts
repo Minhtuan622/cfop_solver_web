@@ -1,3 +1,4 @@
+import { dailyWords } from "./daily";
 import { competitionWords } from "./competition";
 import { commonWords } from "./common";
 import { historyWords } from "./history";
@@ -28,6 +29,7 @@ export const words: Dictionary = {
   ...historyWords,
   ...settingsWords,
   ...roomsWords,
+  ...dailyWords,
   ...profileWords,
   ...competitionWords,
   ...wcaWords,

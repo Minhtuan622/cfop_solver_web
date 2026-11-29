@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { validateRecordedSolution } from "@/lib/fastCube";
+import { validateEntrySolution } from "@/lib/entrySolution";
+import { supportsSolutionInput } from "@/lib/solutionNotation";
 import {
-  initialStateFor,
   updateSolveHistory,
   type SolveHistoryEntry,
   type SolvePenalty,
@@ -33,19 +33,12 @@ export function useSolveEditor({
     setSolutionError("");
   };
   const close = () => setEditing(null);
-  const save = () => {
+  const save = async () => {
     if (!editing) return;
     const seconds = Number(editSeconds);
     if (!Number.isFinite(seconds) || seconds < 0) return;
-    const supportsReplay = normalizeTimerEventId(editing.eventId) === "333";
-    const validation = supportsReplay
-      ? validateRecordedSolution(initialStateFor(editing), editSolution)
-      : {
-          valid: true,
-          normalized: editing.solution,
-          moves: editing.moves ? [editing.solution] : ([] as string[]),
-        };
-    if (!validation.valid && validation.error !== "empty") {
+    const validation = await validateEntrySolution(editing, editSolution);
+    if (!validation.ok) {
       setSolutionError(invalidSolutionMessage);
       return;
     }
@@ -54,7 +47,7 @@ export function useSolveEditor({
         elapsedMs: Math.round(seconds * 1000),
         penalty: editPenalty,
         solution: validation.normalized,
-        moves: supportsReplay ? validation.moves.length : editing.moves,
+        moves: validation.moveCount,
         note: editNote.trim(),
         tags: editTags
           .split(",")
@@ -68,7 +61,7 @@ export function useSolveEditor({
   return {
     editing,
     supportsReplay: editing
-      ? normalizeTimerEventId(editing.eventId) === "333"
+      ? supportsSolutionInput(normalizeTimerEventId(editing.eventId))
       : false,
     editSeconds,
     setEditSeconds,
