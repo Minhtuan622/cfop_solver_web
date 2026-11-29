@@ -34,6 +34,8 @@ type Props = {
   onGoogleCredential?: (credential: string) => void;
   facebookEnabled?: boolean;
   onFacebookToken?: (accessToken: string) => void;
+  wcaEnabled?: boolean;
+  onWcaSignIn?: () => void;
 };
 
 export function CfopAuthDialog({
@@ -54,6 +56,8 @@ export function CfopAuthDialog({
   onGoogleCredential,
   facebookEnabled = false,
   onFacebookToken,
+  wcaEnabled = false,
+  onWcaSignIn,
 }: Props) {
   const { t } = useLanguage();
   return (
@@ -169,6 +173,20 @@ export function CfopAuthDialog({
                 pending={pending}
                 onAccessToken={onFacebookToken}
               />
+            ) : null}
+            {onWcaSignIn ? (
+              <div className="mt-3">
+                <Button
+                  type="button"
+                  variant="soft"
+                  size="md"
+                  className="w-full"
+                  disabled={!wcaEnabled || pending}
+                  onClick={onWcaSignIn}
+                >
+                  {t("account.wcaSignIn")}
+                </Button>
+              </div>
             ) : null}
             {error ? (
               <div

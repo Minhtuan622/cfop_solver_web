@@ -306,6 +306,8 @@ WCA_OAUTH_REDIRECT_URI=https://your-domain.example/api/wca/oauth/callback
 
 Chỉ điền các giá trị này sau khi đã đăng ký OAuth application tương ứng. Redirect URI phải trùng với domain đang chạy; local và production thường cần hai cấu hình riêng.
 
+Cặp này là của **ứng dụng** (một cặp cho cả website), không phải của từng người dùng. Cùng một Redirect URI phục vụ hai luồng: *liên kết WCA ID* (đã đăng nhập, scope `public`) và *đăng nhập bằng WCA* (scope `public email`, nonce nằm trong cookie `cfop_wca_login_state`). Đăng nhập chỉ khớp tài khoản theo WCA ID đã xác minh; nếu email WCA trùng một tài khoản CFOP có sẵn thì từ chối (không gộp theo email), tài khoản WCA chưa có WCA ID cũng bị từ chối. Ứng dụng OAuth trên WCA cần cho phép scope `email`.
+
 ### 5.3. Quên mật khẩu tùy chọn
 
 ```dotenv

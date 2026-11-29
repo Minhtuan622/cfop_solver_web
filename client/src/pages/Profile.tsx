@@ -157,6 +157,13 @@ export default function Profile() {
       setMessage(t("profile.wcaOauthLinked"));
     }
     if (state === "error") setError(t("profile.wcaOauthFailed"));
+    if (state === "login") {
+      void utils.cfopAccount.me.invalidate();
+      setMessage(t("profile.wcaLoggedIn"));
+    }
+    if (state === "loginError") setError(t("profile.wcaLoginFailed"));
+    if (state === "loginEmail") setError(t("profile.wcaLoginEmail"));
+    if (state === "loginNoId") setError(t("profile.wcaLoginNoId"));
   }, [location, utils]);
 
   const timerEntries = entries.filter(
@@ -251,6 +258,11 @@ export default function Profile() {
             {t("profile.guestTitle")}
           </h1>
           <p className="mb-4">{t("profile.guestDetail")}</p>
+          {error ? (
+            <p className="mb-4" role="alert">
+              {error}
+            </p>
+          ) : null}
           <Link
             href="/"
             className={`${buttonClass("primary", "md")}`}

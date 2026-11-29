@@ -33,10 +33,12 @@ describe("domain router composition", () => {
       "uploadAvatar",
       "wca.competitionAgenda",
       "wca.competitionDetail",
+      "wca.loginStatus",
       "wca.myCompetitions",
       "wca.oauthStatus",
       "wca.profile",
       "wca.setId",
+      "wca.startLogin",
       "wca.startOAuth",
       "wca.unlink",
     ]);

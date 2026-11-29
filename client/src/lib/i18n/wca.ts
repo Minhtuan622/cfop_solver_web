@@ -183,6 +183,18 @@ export const wcaWords: Dictionary = {
     "Không thể xác minh tài khoản WCA. Hãy thử liên kết lại.",
     "The WCA account could not be verified. Please link it again.",
   ],
+  "wca.errorOAuthNoWcaId": [
+    "Tài khoản WCA này chưa có WCA ID.",
+    "This WCA account has no WCA ID yet.",
+  ],
+  "wca.errorOAuthNoEmail": [
+    "WCA không trả về email.",
+    "WCA did not return an email address.",
+  ],
+  "wca.errorOAuthCreateFailed": [
+    "Không thể tạo tài khoản từ WCA. Hãy thử lại.",
+    "Could not create an account from WCA. Please try again.",
+  ],
   "wca.errorRateLimited": [
     "Yêu cầu WCA quá nhiều. Hãy thử lại sau.",
     "Too many WCA requests. Please try again later.",

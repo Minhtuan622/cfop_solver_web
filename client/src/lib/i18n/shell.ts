@@ -56,6 +56,8 @@ export const shellWords: Dictionary = {
   "account.googleSignIn": ["Đăng nhập nhanh với Google", "Continue with Google"],
   "account.googleError": ["Không thể xác thực tài khoản Google.", "Could not verify your Google account."],
   "account.facebookSignIn": ["Đăng nhập nhanh với Facebook", "Continue with Facebook"],
+  "account.wcaSignIn": ["Đăng nhập bằng WCA", "Continue with WCA"],
+  "account.wcaSignInPending": ["Đang mở WCA…", "Opening WCA…"],
   "account.facebookError": ["Không thể xác thực tài khoản Facebook.", "Could not verify your Facebook account."],
   "account.linkError": ["Không thể xác thực tài khoản liên kết.", "Could not verify the account to link."],
   "account.linkConflict": ["Liên kết này đã thuộc tài khoản khác.", "This sign-in is already linked to another account."],

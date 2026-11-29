@@ -1,5 +1,5 @@
 import { TRPCError } from "@trpc/server";
-import { cfopAccountProcedure, publicProcedure, router } from "../_core/trpc";
+import { cfopAccountProcedure, publicProcedure, rateLimitMiddleware, router } from "../_core/trpc";
 import {
   getWcaCommunity,
   getWcaCompetitionDetail,
@@ -20,6 +20,7 @@ import {
   WcaApiError,
 } from "../services/wcaApi";
 import {
+  beginWcaLogin,
   beginWcaOAuth,
   wcaOAuthConfigured,
   WcaOAuthError,
@@ -73,6 +74,18 @@ function callerKey(req: {
 }
 
 export const accountWcaRouter = router({
+  loginStatus: publicProcedure.query(() => ({
+    configured: wcaOAuthConfigured(),
+  })),
+  startLogin: publicProcedure
+    .use(rateLimitMiddleware("login", () => "wca-oauth-start"))
+    .mutation(({ ctx }) => {
+      try {
+        return { url: beginWcaLogin(ctx.req, ctx.res) };
+      } catch (error) {
+        return wcaError(error);
+      }
+    }),
   profile: cfopAccountProcedure.query(async ({ ctx }) => {
     const account = await findCfopAccountWcaById(ctx.cfopAccount.id);
     if (!account?.wcaId) return null;
