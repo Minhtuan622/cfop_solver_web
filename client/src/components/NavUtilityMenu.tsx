@@ -256,6 +256,8 @@ export function NavUtilityMenu() {
         onGoogleCredential={session.signInWithGoogle}
         facebookEnabled={session.facebookEnabled}
         onFacebookToken={session.signInWithFacebook}
+        wcaEnabled={session.wcaEnabled}
+        onWcaSignIn={session.signInWithWca}
       />
     </>
   );

@@ -127,6 +127,19 @@ export const profileWords: Dictionary = {
   "profile.wcaLinked": ["Đã liên kết WCA ID và tải thành tích mới nhất.", "WCA ID linked and results refreshed."],
   "profile.wcaUnlinked": ["Đã gỡ liên kết WCA khỏi Hồ sơ CFOP.", "WCA unlinked from your CFOP profile."],
   "profile.wcaOauthLinked": ["Đã xác minh và liên kết tài khoản WCA.", "WCA account verified and linked."],
+  "profile.wcaLoggedIn": ["Đã đăng nhập bằng tài khoản WCA.", "Signed in with your WCA account."],
+  "profile.wcaLoginFailed": [
+    "Không thể đăng nhập bằng WCA. Hãy thử lại.",
+    "Could not sign in with WCA. Please try again.",
+  ],
+  "profile.wcaLoginEmail": [
+    "Email của tài khoản WCA đã có tài khoản CFOP. Hãy đăng nhập bằng cách quen thuộc, rồi liên kết WCA trong Hồ sơ.",
+    "That WCA email already has a CFOP account. Sign in the usual way, then link WCA from your profile.",
+  ],
+  "profile.wcaLoginNoId": [
+    "Tài khoản WCA này chưa có WCA ID (chưa tham gia giải nào) nên chưa đăng nhập được.",
+    "This WCA account has no WCA ID yet (no competition attended), so it can't be used to sign in.",
+  ],
   "profile.wcaOauthFailed": [
     "Không thể liên kết WCA. Hãy thử lại hoặc nhập WCA ID thủ công.",
     "Could not link WCA. Try again, or enter the WCA ID manually.",

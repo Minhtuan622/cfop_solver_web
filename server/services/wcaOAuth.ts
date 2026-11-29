@@ -1,16 +1,21 @@
-import { createHash, randomBytes } from "node:crypto";
-import type { Request } from "express";
-import { consumeCfopWcaOauthState, createCfopWcaOauthState, updateCfopAccountWcaId } from "../db";
+import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+import { parseCookie } from "cookie";
+import type { Request, Response } from "express";
+import { consumeCfopWcaOauthState, createCfopAccount, createCfopWcaOauthState, findCfopAccountByEmail, findCfopAccountByWcaId, updateCfopAccountWcaId } from "../db";
+import { hashPassword, normalizeEmail } from "./cfopAccountAuth";
+import { isSecureRequest } from "../_core/cookies";
 
 const WCA_AUTHORIZE_URL = "https://www.worldcubeassociation.org/oauth/authorize";
 const WCA_TOKEN_URL = "https://www.worldcubeassociation.org/oauth/token";
 const WCA_ME_URL = "https://www.worldcubeassociation.org/api/v0/me";
 const STATE_TTL_MS = 10 * 60 * 1000;
+const WCA_LOGIN_COOKIE = "cfop_wca_login_state";
+const WCA_LOGIN_COOKIE_PATH = "/api/wca/oauth";
 
 type WcaOauthConfig = { clientId: string; clientSecret: string; redirectUri: string };
 
 export class WcaOAuthError extends Error {
-  constructor(message: string, public readonly code: "NOT_CONFIGURED" | "INVALID_STATE" | "LINK_FAILED" | "ACCOUNT_MISMATCH") {
+  constructor(message: string, public readonly code: "NOT_CONFIGURED" | "INVALID_STATE" | "LINK_FAILED" | "ACCOUNT_MISMATCH" | "EMAIL_TAKEN" | "NO_WCA_ID") {
     super(message);
   }
 }
@@ -68,7 +73,20 @@ export async function completeWcaOAuth(input: { code: string; state: string; act
   if (!savedState) throw new WcaOAuthError("Liên kết WCA đã hết hạn hoặc không hợp lệ.", "INVALID_STATE");
   if (savedState.accountId !== input.activeAccountId) throw new WcaOAuthError("Phiên tài khoản CFOP không khớp với yêu cầu liên kết WCA.", "ACCOUNT_MISMATCH");
 
-  const payload = new URLSearchParams({ grant_type: "authorization_code", code: input.code, client_id: config.clientId, client_secret: config.clientSecret, redirect_uri: config.redirectUri });
+  const me = await fetchWcaMe(config, input.code);
+  const wcaId = normalizeWcaId(me.wcaId);
+  try {
+    const account = await updateCfopAccountWcaId(input.activeAccountId, wcaId);
+    return { wcaId, account };
+  } catch {
+    throw new WcaOAuthError("Không thể xác minh tài khoản WCA. Hãy thử liên kết lại.", "LINK_FAILED");
+  }
+}
+
+type WcaMe = { userId: string; wcaId: unknown; email: string; name: string };
+
+async function fetchWcaMe(config: WcaOauthConfig, code: string): Promise<WcaMe> {
+  const payload = new URLSearchParams({ grant_type: "authorization_code", code, client_id: config.clientId, client_secret: config.clientSecret, redirect_uri: config.redirectUri });
   let accessToken = "";
   try {
     const tokenResponse = await fetch(WCA_TOKEN_URL, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json" }, body: payload });
@@ -78,19 +96,87 @@ export async function completeWcaOAuth(input: { code: string; state: string; act
     if (!accessToken) throw new Error("token");
     const meResponse = await fetch(WCA_ME_URL, { headers: { Authorization: `Bearer ${accessToken}`, Accept: "application/json" } });
     if (!meResponse.ok) throw new Error("me");
-    const me = await meResponse.json() as { me?: { wca_id?: unknown } };
-    const wcaId = normalizeWcaId(me.me?.wca_id);
-    const account = await updateCfopAccountWcaId(input.activeAccountId, wcaId);
-    return { wcaId, account };
-  } catch (error) {
-    if (error instanceof WcaOAuthError) throw error;
+    const body = await meResponse.json() as { me?: { id?: unknown; wca_id?: unknown; email?: unknown; name?: unknown } };
+    const me = body.me ?? {};
+    return {
+      userId: typeof me.id === "number" || typeof me.id === "string" ? String(me.id) : "",
+      wcaId: me.wca_id,
+      email: typeof me.email === "string" ? normalizeEmail(me.email) : "",
+      name: typeof me.name === "string" ? me.name.trim() : "",
+    };
+  } catch {
     throw new WcaOAuthError("Không thể xác minh tài khoản WCA. Hãy thử liên kết lại.", "LINK_FAILED");
   } finally {
     accessToken = "";
   }
 }
 
-export function wcaOAuthCallbackReturnPath(req: Request, outcome: "linked" | "error") {
+function loginCookieOptions(req: Request, maxAge: number) {
+  return { httpOnly: true, path: WCA_LOGIN_COOKIE_PATH, sameSite: "lax" as const, secure: isSecureRequest(req), maxAge };
+}
+
+/** Bắt đầu đăng nhập bằng WCA: nonce nằm trong cookie httpOnly và trong `state`, callback so khớp hai giá trị. */
+export function beginWcaLogin(req: Request, res: Response) {
+  const config = getConfig();
+  if (!config) throw new WcaOAuthError("WCA OAuth chưa được cấu hình trên máy chủ.", "NOT_CONFIGURED");
+  const state = randomBytes(32).toString("base64url");
+  res.cookie(WCA_LOGIN_COOKIE, state, loginCookieOptions(req, STATE_TTL_MS));
+  const url = new URL(WCA_AUTHORIZE_URL);
+  url.searchParams.set("client_id", config.clientId);
+  url.searchParams.set("redirect_uri", config.redirectUri);
+  url.searchParams.set("response_type", "code");
+  url.searchParams.set("scope", "public email");
+  url.searchParams.set("state", state);
+  return url.toString();
+}
+
+/** Trả `true` khi `state` khớp nonce đăng nhập trong cookie (tức callback này thuộc luồng đăng nhập, không phải liên kết). */
+export function isWcaLoginCallback(req: Request, state: string) {
+  const nonce = parseCookie(req.headers.cookie ?? "")[WCA_LOGIN_COOKIE];
+  if (!nonce || !state) return false;
+  const a = Buffer.from(nonce);
+  const b = Buffer.from(state);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+export function clearWcaLoginCookie(req: Request, res: Response) {
+  res.clearCookie(WCA_LOGIN_COOKIE, { ...loginCookieOptions(req, 0), maxAge: undefined });
+}
+
+/**
+ * Đổi `code` lấy tài khoản WCA rồi tìm hoặc tạo tài khoản CFOP tương ứng.
+ * Chỉ khớp theo WCA ID đã xác minh; không bao giờ gộp theo email để người khác
+ * không chiếm được tài khoản có sẵn.
+ */
+export async function completeWcaLogin(code: string) {
+  const config = getConfig();
+  if (!config) throw new WcaOAuthError("WCA OAuth chưa được cấu hình trên máy chủ.", "NOT_CONFIGURED");
+  const me = await fetchWcaMe(config, code);
+  let wcaId: string;
+  try {
+    wcaId = normalizeWcaId(me.wcaId);
+  } catch {
+    throw new WcaOAuthError("Tài khoản WCA này chưa có WCA ID.", "NO_WCA_ID");
+  }
+  const existing = await findCfopAccountByWcaId(wcaId);
+  if (existing) return existing;
+  if (!me.email || !me.email.includes("@")) throw new WcaOAuthError("WCA không trả về email.", "LINK_FAILED");
+  if (await findCfopAccountByEmail(me.email)) {
+    throw new WcaOAuthError("Email này đã có tài khoản CFOP.", "EMAIL_TAKEN");
+  }
+  try {
+    const account = await createCfopAccount({
+      email: me.email,
+      displayName: (me.name || me.email.split("@")[0]!).slice(0, 80),
+      passwordHash: await hashPassword(randomBytes(32).toString("base64url")),
+    });
+    return (await updateCfopAccountWcaId(account.id, wcaId)) ?? account;
+  } catch {
+    throw new WcaOAuthError("Không thể tạo tài khoản từ WCA. Hãy thử lại.", "LINK_FAILED");
+  }
+}
+
+export function wcaOAuthCallbackReturnPath(req: Request, outcome: "linked" | "error" | "login" | "loginError" | "loginEmail" | "loginNoId") {
   const baseUrl = new URL(req.originalUrl, `${req.protocol}://${req.get("host")}`);
   return `${baseUrl.origin}/profile?wca=${outcome}`;
 }

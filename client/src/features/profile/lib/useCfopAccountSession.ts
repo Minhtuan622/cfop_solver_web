@@ -27,6 +27,11 @@ export function useCfopAccountSession() {
     retry: false,
   });
 
+  const wcaStatus = trpc.cfopAccount.wca.loginStatus.useQuery(undefined, {
+    staleTime: 5 * 60_000,
+    retry: false,
+  });
+
   const complete = async () => {
     await utils.cfopAccount.me.invalidate();
     setOpen(false);
@@ -61,7 +66,16 @@ export function useCfopAccountSession() {
     facebookLogin.mutate({ accessToken });
   };
 
-  const pending = register.isPending || login.isPending || googleLogin.isPending || facebookLogin.isPending;
+  const wcaLogin = trpc.cfopAccount.wca.startLogin.useMutation({
+    onSuccess: result => window.location.assign(result.url),
+    onError: next => setError(errorMessage(next, t)),
+  });
+  const signInWithWca = () => {
+    setError("");
+    wcaLogin.mutate();
+  };
+
+  const pending = wcaLogin.isPending || register.isPending || login.isPending || googleLogin.isPending || facebookLogin.isPending;
   const submit = (event: FormEvent) => {
     event.preventDefault();
     setError("");
@@ -84,6 +98,8 @@ export function useCfopAccountSession() {
     facebookEnabled: Boolean(facebookConfigured.data),
     signInWithGoogle,
     signInWithFacebook,
+    wcaEnabled: Boolean(wcaStatus.data?.configured),
+    signInWithWca,
     open,
     mode,
     email,

@@ -12,6 +12,10 @@ vi.mock("@/lib/trpc", () => ({
       googleLogin: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
       facebookConfigured: { useQuery: () => ({ data: false }) },
       facebookLogin: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
+      wca: {
+        loginStatus: { useQuery: () => ({ data: { configured: false } }) },
+        startLogin: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
+      },
       register: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
       login: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
       logout: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },

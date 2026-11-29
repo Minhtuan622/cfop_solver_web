@@ -8,6 +8,11 @@ export async function findCfopAccountByEmail(email: string) {
   return (await db.select().from(cfopAccounts).where(eq(cfopAccounts.email, email)).limit(1))[0];
 }
 
+export async function findCfopAccountByWcaId(wcaId: string) {
+  const db = await requireDb();
+  return (await db.select().from(cfopAccounts).where(eq(cfopAccounts.wcaId, wcaId)).limit(1))[0];
+}
+
 export async function findCfopAccountById(id: number) {
   const db = await requireDb();
   return (await db.select().from(cfopAccounts).where(eq(cfopAccounts.id, id)).limit(1))[0];
