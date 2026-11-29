@@ -94,7 +94,7 @@ export function Dropdown({
               className="fixed inset-0 z-[45] bg-ink/40"
               aria-hidden="true"
               data-testid="dropdown-sheet-backdrop"
-              onClick={() => setOpen(false)}
+              onPointerDown={() => setOpen(false)}
             />,
             document.body
           )
