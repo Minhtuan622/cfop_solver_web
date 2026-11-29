@@ -135,6 +135,9 @@ export const timerWords: Dictionary = {
     "The timer can't see your turns; add the moves for an exact replay.",
   ],
   "timer.addSolution": ["Nhập solution", "Add solution"],
+  "timer.latest.label": ["Lượt vừa giải", "Latest solve"],
+  "timer.latest.swipeHint": ["Vuốt phải để +2, vuốt trái để DNF.", "Swipe right for +2, left for DNF."],
+  "timer.latest.remove": ["Xoá lượt vừa giải", "Delete latest solve"],
   "timer.weak.title": ["Case yếu cần luyện", "Weak cases to practise"],
   "timer.weak.hint": [
     "Tự quét các lượt giải 3×3 có ghi thời gian từng nước (Smart Cube) để tìm OLL/PLL bạn làm chậm nhất.",

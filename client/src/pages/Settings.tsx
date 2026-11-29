@@ -86,12 +86,16 @@ export default function Settings() {
                   metronome={state.metronome}
                   metronomeBpm={state.metronomeBpm}
                   hideRunningTime={state.hideRunningTime}
+                  haptics={state.haptics}
+                  keepAwake={state.keepAwake}
                   scrambleSize={state.scrambleSize}
                   onSoundChange={state.setSound}
                   onVoiceChange={state.setVoice}
                   onMetronomeChange={state.setMetronome}
                   onMetronomeBpmChange={state.setMetronomeBpm}
                   onHideRunningTimeChange={state.setHideRunningTime}
+                  onHapticsChange={state.setHaptics}
+                  onKeepAwakeChange={state.setKeepAwake}
                   onScrambleSizeChange={state.setScrambleSize}
                 />
               ) : null}

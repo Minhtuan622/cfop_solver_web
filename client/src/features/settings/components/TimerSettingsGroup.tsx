@@ -9,12 +9,16 @@ export function TimerSettingsGroup({
   metronome,
   metronomeBpm,
   hideRunningTime,
+  haptics,
+  keepAwake,
   scrambleSize,
   onSoundChange,
   onVoiceChange,
   onMetronomeChange,
   onMetronomeBpmChange,
   onHideRunningTimeChange,
+  onHapticsChange,
+  onKeepAwakeChange,
   onScrambleSizeChange,
 }: {
   sound: boolean;
@@ -22,12 +26,16 @@ export function TimerSettingsGroup({
   metronome: boolean;
   metronomeBpm: number;
   hideRunningTime: boolean;
+  haptics: boolean;
+  keepAwake: boolean;
   scrambleSize: "sm" | "md" | "lg";
   onSoundChange: (next: boolean) => void;
   onVoiceChange: (next: boolean) => void;
   onMetronomeChange: (next: boolean) => void;
   onMetronomeBpmChange: (next: number) => void;
   onHideRunningTimeChange: (next: boolean) => void;
+  onHapticsChange: (next: boolean) => void;
+  onKeepAwakeChange: (next: boolean) => void;
   onScrambleSizeChange: (next: "sm" | "md" | "lg") => void;
 }) {
   const { language, t } = useLanguage();
@@ -82,6 +90,20 @@ export function TimerSettingsGroup({
           onChange={onHideRunningTimeChange}
           label={t("settings.hideRunningTime")}
           help={t("settings.hideRunningTimeHelp")}
+        />
+        <Switch
+          id="setting-timer-haptics"
+          checked={haptics}
+          onChange={onHapticsChange}
+          label={t("settings.timerHaptics")}
+          help={t("settings.timerHapticsHelp")}
+        />
+        <Switch
+          id="setting-timer-keep-awake"
+          checked={keepAwake}
+          onChange={onKeepAwakeChange}
+          label={t("settings.timerKeepAwake")}
+          help={t("settings.timerKeepAwakeHelp")}
         />
         <SettingRow
           label={language === "vi" ? "Cỡ scramble" : "Scramble size"}

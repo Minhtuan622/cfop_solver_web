@@ -91,6 +91,16 @@ export const settingsWords: Dictionary = {
     "Beeps at the chosen BPM while you solve.",
   ],
   "settings.metronomeBpm": ["Nhịp độ (BPM)", "Metronome BPM"],
+  "settings.timerHaptics": ["Rung khi bắt đầu và dừng", "Vibrate on start and stop"],
+  "settings.timerHapticsHelp": [
+    "Rung nhẹ trên thiết bị hỗ trợ (Android). iPhone chưa cho web rung nên tuỳ chọn này không có tác dụng.",
+    "A short vibration on supported devices (Android). iPhone does not let web pages vibrate, so this has no effect there.",
+  ],
+  "settings.timerKeepAwake": ["Giữ màn hình sáng khi bấm giờ", "Keep the screen awake while timing"],
+  "settings.timerKeepAwakeHelp": [
+    "Màn hình không tự tắt trong lúc quan sát và giải, nếu trình duyệt hỗ trợ.",
+    "The screen will not dim during inspection and solving, when the browser supports it.",
+  ],
   "settings.hideRunningTime": ["Ẩn thời gian khi đang giải", "Hide the time while solving"],
   "settings.hideRunningTimeHelp": [
     "Trong lúc giải, đồng hồ chỉ hiện \"Đang giải…\"; dừng lại thì hiện thời gian thật.",

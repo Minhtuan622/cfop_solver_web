@@ -15,6 +15,8 @@ export type SolverSettings = {
 const SOLVER_SETTINGS_KEY = "cfop-app-solver-settings-v1";
 
 export const HIDE_RUNNING_TIME_KEY = "cfop-hide-running-time";
+export const TIMER_HAPTICS_KEY = "cfop-timer-haptics";
+export const TIMER_KEEP_AWAKE_KEY = "cfop-timer-keep-awake";
 export const DEFAULT_SOLVER_SETTINGS: SolverSettings = {
   crossColor: "D",
   opening: "cross",
