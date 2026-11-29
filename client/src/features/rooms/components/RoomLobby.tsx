@@ -102,7 +102,7 @@ export function RoomLobby({
                   <Field
                     id="room-event"
                     label={t("rooms.lobby.eventLabel")}
-                    className="md:col-span-4"
+                    className="col-span-12 md:col-span-4"
                   >
                     <Select
                       id="room-event"
@@ -122,7 +122,7 @@ export function RoomLobby({
                   <Field
                     id="room-format"
                     label={t("rooms.lobby.formatLabel")}
-                    className="md:col-span-4"
+                    className="col-span-12 md:col-span-4"
                   >
                     <Select
                       id="room-format"
@@ -142,7 +142,7 @@ export function RoomLobby({
                   <Field
                     id="room-max-players"
                     label={t("rooms.lobby.maxPlayersLabel")}
-                    className="md:col-span-4"
+                    className="col-span-12 md:col-span-4"
                   >
                     <Select
                       id="room-max-players"
@@ -162,7 +162,7 @@ export function RoomLobby({
                     <Field
                       id="room-blind-cubes"
                       label={t("rooms.lobby.mbldLabel")}
-                      className="md:col-span-4"
+                      className="col-span-12 md:col-span-4"
                     >
                       <Input
                         id="room-blind-cubes"

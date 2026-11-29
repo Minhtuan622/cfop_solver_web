@@ -156,13 +156,27 @@ Một convention duy nhất: **`t("namespace.key")`**.
 
 ### Điều hướng
 
-Navbar theo phong cách **tối giản**: chỉ những gì cần để biết "mình đang ở đâu" và "chuyển sang đâu".
+Điều hướng đổi theo cỡ màn hình, đích đến dùng chung ở `components/nav/navDestinations.ts`:
 
-- **4 route dùng hằng ngày** nằm trực tiếp trên thanh: Giải · Bấm giờ · Kết quả · Học thêm.
-- Các route còn lại nằm trong các nhóm dropdown trên thanh (Luyện tập, Cạnh tranh, WCA, Thông tin). **Cài đặt không còn là tab trên thanh**: nó nằm trong menu tài khoản (avatar), kể cả khi chưa đăng nhập.
-- Nút **ngôn ngữ** và **giao diện** chỉ còn **một biểu tượng** (`aria-label` vẫn đầy đủ cho screen reader); tên hiện tại hiện ở dạng đầy đủ trong trang Cài đặt.
-- Nút tài khoản hiện avatar, chỉ hiện **tên bị cắt 10 ký tự** từ `xl` trở lên; `aria-label` là tên đầy đủ nên locator E2E `getByRole("button", { name: displayName })` vẫn khớp.
-- Menu nào cũng dùng chung primitive `Dropdown` (`components/ui/Dropdown.tsx`) — `role="menu"`, `menuitem`/`menuitemradio`, đóng bằng Escape và bấm ra ngoài. **Rê chuột là mở** (trễ 80 ms, đóng sau 150 ms khi rời; chỉ với chuột, cảm ứng và bàn phím vẫn bấm để mở; tắt bằng `openOnHover={false}`). Ô chọn trong form (`Select`) không mở khi rê. Trong menu tài khoản, đổi ngôn ngữ hoặc giao diện **không đóng menu** (`onSelect` gọi `preventDefault`).
+| Màn hình | Điều hướng |
+|---|---|
+| Dưới 768px (điện thoại) | **Thanh tab dưới** (`BottomTabBar`): Giải · Bấm giờ · Kết quả · Học thêm · Thêm. "Thêm" mở sheet các mục còn lại (Rubik ảo, Thi đấu, Xếp hạng, Giải WCA, Kỷ lục, Thông tin). Có tính vùng an toàn (`pb-safe`). |
+| 768–1279px (tablet) | **Thanh dọc gọn bên trái** (`SideRail`): icon trên, chữ dưới, cuộn được. |
+| Từ 1280px (máy tính) | Thanh trên với các nhóm dropdown (Luyện tập, Cạnh tranh, WCA, Thông tin). |
+
+Ở mọi cỡ, đầu trang chỉ còn logo và **menu tài khoản** (avatar). **Cài đặt không còn là tab trên thanh**: nó nằm trong menu tài khoản, kể cả khi chưa đăng nhập. Thanh tab và thanh dọc có `data-focus-hide` nên tự ẩn khi bấm giờ ở chế độ tập trung.
+
+- Nút tài khoản hiện avatar; `aria-label` là "Tài khoản và tuỳ chọn".
+- Menu nào cũng dùng chung primitive `Dropdown` (`components/ui/Dropdown.tsx`) — `role="menu"`, `menuitem`/`menuitemradio`, đóng bằng Escape và bấm ra ngoài. **Rê chuột là mở** (trễ 80 ms, đóng sau 150 ms khi rời; chỉ với chuột; tắt bằng `openOnHover={false}`). Ô chọn trong form (`Select`) không mở khi rê. Trong menu tài khoản, đổi ngôn ngữ hoặc giao diện **không đóng menu** (`onSelect` gọi `preventDefault`).
+
+### Giao diện cảm ứng (điện thoại và tablet)
+
+- **Vùng chạm tối thiểu 44px** cho mọi điều khiển trên thiết bị chạm (`pointer: coarse`): luật CSS trong `index.css` cho `button`, tab, menu item, ô nhập, và `coarse:` (biến thể Tailwind) trong `Button`, `IconButton`, `Checkbox`, `Switch`. `e2e/touch-layout.spec.ts` kiểm bốn trang chính. Điều khiển mới phải đạt 44px; không dùng `hover:` làm cách duy nhất để lộ nội dung.
+- Ô nhập luôn **16px trên cảm ứng** để iOS không tự phóng to; `touch-action: manipulation` bỏ trễ chạm đúp.
+- **Bottom sheet**: `Sheet` (`components/ui/Sheet.tsx`), `Dialog` (từ dưới lên trên điện thoại) và `Dropdown` (khi `useSheetMode()` = cảm ứng + dưới 768px) đều trượt từ đáy, có tay nắm và vùng an toàn. Từ `sm` trở lên hộp thoại vẫn nằm giữa.
+- Đệm vùng an toàn dùng utility `pb-safe`, `pb-sheet`, `pb-tabbar` (khai báo trong `index.css`), không viết giá trị tuỳ ý.
+- Toast nổi phía trên thanh tab dưới (`mobileOffset` trong `AppToaster`).
+- Bấm giờ: chạm giữ rồi thả để bắt đầu, chạm lần nữa để dừng; vùng bấm cao tối thiểu 18rem trên cảm ứng.
 
 ### Trang cài đặt
 

@@ -5,6 +5,8 @@ import ErrorBoundary from "./components/ui/ErrorBoundary";
 import { LanguageProvider } from "./contexts/LanguageContext";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { AppNav } from "./components/AppNav";
+import { BottomTabBar } from "./components/nav/BottomTabBar";
+import { SideRail } from "./components/nav/SideRail";
 import { SkeletonCard } from "./components/ui/StudioUI";
 import { AppToaster } from "./components/ui/AppToaster";
 import { useLanguage } from "./contexts/LanguageContext";
@@ -110,22 +112,22 @@ function AppFooter() {
           className="flex flex-wrap gap-x-4 gap-y-1 text-xs font-medium text-muted"
           aria-label={t("footer.links")}
         >
-          <a className="inline-flex min-h-6 min-w-6 items-center justify-center py-1 transition hover:text-primary" href="/">
+          <a className="inline-flex min-h-6 min-w-6 items-center justify-center py-1 transition hover:text-primary coarse:min-h-11 coarse:min-w-11 coarse:px-2" href="/">
             {t("nav.solve")}
           </a>
-          <a className="inline-flex min-h-6 min-w-6 items-center justify-center py-1 transition hover:text-primary" href="/timer">
+          <a className="inline-flex min-h-6 min-w-6 items-center justify-center py-1 transition hover:text-primary coarse:min-h-11 coarse:min-w-11 coarse:px-2" href="/timer">
             {t("nav.timer")}
           </a>
-          <a className="inline-flex min-h-6 min-w-6 items-center justify-center py-1 transition hover:text-primary" href="/play">
+          <a className="inline-flex min-h-6 min-w-6 items-center justify-center py-1 transition hover:text-primary coarse:min-h-11 coarse:min-w-11 coarse:px-2" href="/play">
             {t("nav.play")}
           </a>
-          <a className="inline-flex min-h-6 min-w-6 items-center justify-center py-1 transition hover:text-primary" href="/study">
+          <a className="inline-flex min-h-6 min-w-6 items-center justify-center py-1 transition hover:text-primary coarse:min-h-11 coarse:min-w-11 coarse:px-2" href="/study">
             {t("nav.study")}
           </a>
-          <a className="inline-flex min-h-6 min-w-6 items-center justify-center py-1 transition hover:text-primary" href="/history">
+          <a className="inline-flex min-h-6 min-w-6 items-center justify-center py-1 transition hover:text-primary coarse:min-h-11 coarse:min-w-11 coarse:px-2" href="/history">
             {t("nav.history")}
           </a>
-          <a className="inline-flex min-h-6 min-w-6 items-center justify-center py-1 transition hover:text-primary" href="/settings">
+          <a className="inline-flex min-h-6 min-w-6 items-center justify-center py-1 transition hover:text-primary coarse:min-h-11 coarse:min-w-11 coarse:px-2" href="/settings">
             {t("nav.settings")}
           </a>
         </nav>
@@ -150,10 +152,16 @@ function AppShell() {
         {t("nav.skip")}
       </a>
       <AppNav />
-      <main id="main-content" className="flex-1 py-5 lg:py-7">
-        <Router />
-      </main>
-      <AppFooter />
+      <div className="flex flex-1 gap-3 md:px-3 xl:block xl:px-0">
+        <SideRail className="hidden md:flex xl:hidden" />
+        <div className="flex min-w-0 flex-1 flex-col pb-tabbar md:pb-0">
+          <main id="main-content" className="flex-1 py-5 lg:py-7">
+            <Router />
+          </main>
+          <AppFooter />
+        </div>
+      </div>
+      <BottomTabBar />
       <AppToaster />
     </div>
   );

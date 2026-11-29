@@ -1,7 +1,9 @@
+import { createPortal } from "react-dom";
 import { type PointerEvent as ReactPointerEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
 import { Check, ChevronDown } from "@/components/ui/Icon";
 import { cn } from "@/lib/utils";
+import { useSheetMode } from "@/lib/useSheetMode";
 
 export type DropdownProps = {
   button: ReactNode;
@@ -54,6 +56,7 @@ export function Dropdown({
   openOnHover = true,
   children,
 }: DropdownProps) {
+  const sheet = useSheetMode();
   const [open, setOpen] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
@@ -67,7 +70,7 @@ export function Dropdown({
   useEffect(() => clearTimer, [clearTimer]);
 
   const schedule = (next: boolean) => (event: ReactPointerEvent) => {
-    if (!openOnHover || event.pointerType !== "mouse") return;
+    if (!openOnHover || sheet || event.pointerType !== "mouse") return;
     clearTimer();
     timer.current = setTimeout(
       () => {
@@ -79,12 +82,23 @@ export function Dropdown({
     );
   };
   const cancel = (event: ReactPointerEvent) => {
-    if (!openOnHover || event.pointerType !== "mouse") return;
+    if (!openOnHover || sheet || event.pointerType !== "mouse") return;
     clearTimer();
   };
 
   return (
     <div className={cn("relative", className)}>
+      {sheet && open
+        ? createPortal(
+            <div
+              className="fixed inset-0 z-[45] bg-ink/40"
+              aria-hidden="true"
+              data-testid="dropdown-sheet-backdrop"
+              onPointerDown={() => setOpen(false)}
+            />,
+            document.body
+          )
+        : null}
       <DropdownMenuPrimitive.Root
         modal={false}
         open={open}
@@ -129,6 +143,7 @@ export function Dropdown({
         </DropdownMenuPrimitive.Trigger>
         <DropdownMenuPrimitive.Portal>
           <DropdownMenuPrimitive.Content
+            data-dropdown-sheet={sheet ? "true" : undefined}
             id={id}
             align={align}
             sideOffset={6}
@@ -152,7 +167,9 @@ export function Dropdown({
             }}
             className={cn(
               "z-50 min-w-52 overflow-y-auto rounded-2xl bg-menu p-1.5",
-              menuClassName
+              menuClassName,
+              sheet &&
+                "animate-sheet-up max-h-[75dvh] w-full min-w-0 max-w-none rounded-b-none rounded-t-[1.6rem] p-2 pb-sheet"
             )}
           >
             {children}

@@ -9,6 +9,8 @@ import {
   Target as TargetGlyph,
   Unlink as UnlinkGlyph,
   Calculator as CalculatorGlyph,
+  Heart as HeartGlyph,
+  MoreHorizontal as MoreHorizontalGlyph,
   Palette as PaletteGlyph,
   ArrowDown as ArrowDownGlyph,
   ArrowUp as ArrowUpGlyph,
@@ -195,6 +197,8 @@ export const LogIn = icon(LogInGlyph);
 export const Target = icon(TargetGlyph);
 export const Unlink = icon(UnlinkGlyph);
 export const Calculator = icon(CalculatorGlyph);
+export const Heart = icon(HeartGlyph);
+export const MoreHorizontal = icon(MoreHorizontalGlyph);
 export const Palette = icon(PaletteGlyph);
 export const ArrowDown = icon(ArrowDownGlyph);
 export const ArrowUp = icon(ArrowUpGlyph);

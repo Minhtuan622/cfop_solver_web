@@ -67,7 +67,7 @@ export function Switch({
   disabled?: boolean;
 }) {
   return (
-    <div className="flex items-center justify-between gap-4">
+    <div className="flex items-center justify-between gap-4 coarse:min-h-11">
       <label
         className="relative order-2 inline-flex h-6 w-11 shrink-0 cursor-pointer items-center"
         htmlFor={id}

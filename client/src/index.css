@@ -249,6 +249,108 @@
   font-family: var(--font-sans);
 }
 
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+.animate-sheet-up {
+  animation: sheet-up 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-sheet-up {
+    animation: none;
+  }
+}
+
+/* Dropdown trên điện thoại cảm ứng: neo vào đáy màn hình như bottom sheet. */
+[data-radix-popper-content-wrapper]:has(> [data-dropdown-sheet="true"]) {
+  position: fixed !important;
+  inset: auto 0 0 0 !important;
+  transform: none !important;
+  min-width: 0 !important;
+  width: 100% !important;
+}
+
+/* Đệm đáy theo vùng an toàn (thanh home của điện thoại). */
+@utility pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+@utility pb-sheet {
+  padding-bottom: calc(0.5rem + env(safe-area-inset-bottom));
+}
+@utility pb-tabbar {
+  padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+}
+@utility pb-tabbar-bar {
+  padding-bottom: calc(0.375rem + env(safe-area-inset-bottom));
+}
+
+/* ---- Cảm ứng ----
+ * Vùng chạm tối thiểu 44px, không trễ khi chạm đúp, không zoom khi nhập chữ trên iOS.
+ * `coarse:` là biến thể Tailwind cho thiết bị chạm (pointer: coarse). */
+@custom-variant coarse (@media (pointer: coarse));
+
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+a,
+button,
+[role="button"],
+[role="tab"],
+[role="menuitem"],
+[role="menuitemradio"],
+[role="switch"],
+summary,
+label,
+select,
+input {
+  touch-action: manipulation;
+}
+
+@media (pointer: coarse) {
+  button,
+  [role="button"],
+  [role="tab"],
+  [role="menuitem"],
+  [role="menuitemradio"],
+  summary {
+    min-height: 44px;
+  }
+  button,
+  [role="button"],
+  [role="tab"] {
+    min-width: 44px;
+  }
+  select,
+  textarea,
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]) {
+    min-height: 44px;
+    font-size: max(16px, 1em);
+  }
+  [role="menuitem"],
+  [role="menuitemradio"] {
+    padding-block: 0.65rem;
+  }
+  /* Link dạng nút (bo tròn) cũng đủ cao để chạm. */
+  a[class*="rounded-"] {
+    min-height: 44px;
+  }
+  /* Phản hồi khi chạm thay cho hover. */
+  button:not(:disabled):active,
+  [role="button"]:active,
+  [role="tab"]:active,
+  [role="menuitem"]:active {
+    transform: scale(0.97);
+  }
+}
+
 .scroll-fade-x {
   mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
 }

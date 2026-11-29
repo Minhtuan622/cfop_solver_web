@@ -33,6 +33,10 @@ export const playWords: Dictionary = {
     "Bấm phím bất kỳ để xoay. Kéo chuột để xoay góc nhìn, lăn chuột để thu phóng.",
     "Press any mapped key to turn. Drag to orbit the view, scroll to zoom.",
   ],
+  "play.freeHintTouch": [
+    "Chạm nút bên dưới để xoay. Kéo một ngón để xoay góc nhìn, chụm hai ngón để thu phóng.",
+    "Tap the buttons below to turn. Drag with one finger to orbit, pinch to zoom.",
+  ],
   "play.resetCube": ["Về khối giải được", "Reset to solved"],
 
   "play.inspectionLabel": ["15 giây kiểm tra (WCA)", "15s inspection (WCA)"],

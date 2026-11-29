@@ -342,7 +342,7 @@ export function SolveTimer({
         isRunning
           ? "fixed inset-0 z-50 flex flex-col items-center justify-center rounded-none bg-surface"
           : cn(
-              "relative",
+              "relative coarse:flex coarse:min-h-72 coarse:flex-col coarse:items-center coarse:justify-center",
               isInspection
                 ? "bg-warning-soft/40"
                 : armed
@@ -382,6 +382,13 @@ export function SolveTimer({
           </Button>
         )}
       </div>
+      {(mode === "ready" || mode === "completed") && !armed ? (
+        <p className="mt-4 mb-0 hidden text-sm text-muted coarse:block">
+          {language === "vi"
+            ? "Chạm giữ vào vùng này, thả tay để bắt đầu. Chạm lần nữa để dừng."
+            : "Touch and hold here, release to start. Tap again to stop."}
+        </p>
+      ) : null}
       {armed && (
         <div className="mt-4 text-sm font-semibold text-primary">
           {labels.armed}
