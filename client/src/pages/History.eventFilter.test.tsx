@@ -25,6 +25,7 @@ vi.mock("@/components/ui/StudioDialog", () => ({ Dialog: ({ open, children }: { 
 vi.mock("recharts", () => ({ Line: () => null, LineChart: ({ children }: { children: React.ReactNode }) => <>{children}</>, ResponsiveContainer: ({ children }: { children: React.ReactNode }) => <>{children}</>, Tooltip: () => null, XAxis: () => null, YAxis: () => null }));
 vi.mock("@/lib/fastCube", () => ({ SOLVED_FAST_STATE: "", stateFromScramble: () => "", validateRecordedSolution: () => ({ valid: true, normalized: "", moves: [] }) }));
 vi.mock("@/lib/timerEvents", () => ({ TIMER_EVENTS: [{ id: "333", labelVi: "3×3×3" }, { id: "333oh", labelVi: "3×3 OH" }, { id: "fto", labelVi: "FTO" }], normalizeTimerEventId: (id: string | undefined) => id === "fto" ? "fto" : id === "333oh" ? "333oh" : "333", timerEventLabel: (id: string) => id === "fto" ? "FTO" : id === "333oh" ? "3×3 OH" : "3×3×3" }));
+vi.mock("@/lib/solutionNotation", () => ({ hasSolutionPreview: () => false, supportsSolutionInput: () => true, tokenizeSolution: (_: string, s: string) => s.split(/\s+/).filter(Boolean), solutionNotationFor: () => ({ kind: "none" }) }));
 vi.mock("@/lib/solveHistory", () => ({ readSolveHistory: () => entries, effectiveTime: (entry: { elapsedMs: number; penalty: string }) => entry.penalty === "DNF" ? null : entry.elapsedMs, exportSolveHistory: () => entries, importSolveHistory: () => entries, formatSolveResult: (entry: { elapsedMs: number }) => `${entry.elapsedMs / 1000}s`, formatSolveTime: (value: number) => `${value / 1000}s`, updateSolveHistory: () => entries, deleteSolveHistory: () => entries, deleteSolveHistoryMany: () => entries }));
 
 describe("History theo loại Rubik", () => {
@@ -42,7 +43,7 @@ describe("History theo loại Rubik", () => {
     expect(screen.getByText("U R F'")) .toBeTruthy();
   });
 
-  it("only shows the solution editor for the exact 3×3×3 event, including in All mode", () => {
+  it("shows the solution editor for every event with solution input, including in All mode", () => {
     render(<History />);
     fireEvent.click(screen.getByLabelText("Loại khối"));
     fireEvent.click(screen.getByRole("option", { name: "Mọi loại Rubik" }));
@@ -53,6 +54,6 @@ describe("History theo loại Rubik", () => {
     fireEvent.click(screen.getByText("Hủy"));
 
     fireEvent.click(screen.getAllByLabelText("Chỉnh sửa solve")[2]);
-    expect(screen.queryByText("Solution thực tế")).toBeNull();
+    expect(screen.getByText("Solution thực tế")).toBeTruthy();
   });
 });

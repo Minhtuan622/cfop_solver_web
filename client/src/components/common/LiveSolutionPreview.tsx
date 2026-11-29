@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { PuzzleScramblePreview } from "@/components/common/PuzzleScramblePreview";
-import { liveSolutionFrame, readMoves } from "@/lib/liveSolution";
+import { liveSolutionFrame } from "@/lib/liveSolution";
+import { tokenizeSolution } from "@/lib/solutionNotation";
 import type { TimerEventId } from "@/lib/timerEvents";
 
 /**
@@ -18,7 +19,7 @@ export function LiveSolutionPreview({
   solution: string;
   language: "vi" | "en";
 }) {
-  const moves = useMemo(() => readMoves(solution), [solution]);
+  const moves = useMemo(() => tokenizeSolution(eventId, solution), [eventId, solution]);
   const previous = useRef<string[]>(moves);
   // Mở hộp thoại với solution đã lưu thì hiện luôn trạng thái cuối, không chạy lại từ đầu.
   const [frame, setFrame] = useState({ setup: moves.join(" "), animate: "", run: 0 });

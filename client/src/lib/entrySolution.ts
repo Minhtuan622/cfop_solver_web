@@ -1,0 +1,23 @@
+import { validateRecordedSolution } from "@/lib/fastCube";
+import { initialStateFor, type SolveHistoryEntry } from "@/lib/solveHistory";
+import { usesFastCubeValidation, supportsSolutionInput } from "@/lib/solutionNotation";
+import { validateSolutionForEvent } from "@/lib/solutionValidation";
+import { normalizeTimerEventId } from "@/lib/timerEvents";
+
+export type EntrySolutionResult =
+  | { ok: true; normalized: string; moveCount: number }
+  | { ok: false; error: "unfinished" | "unsupported" };
+
+/** Kiểm tra solution của một lượt giải theo đúng event (3x3 dùng bộ kiểm nhanh, event khác dùng cubing.js). */
+export async function validateEntrySolution(entry: SolveHistoryEntry, solution: string): Promise<EntrySolutionResult> {
+  const eventId = normalizeTimerEventId(entry.eventId);
+  if (!supportsSolutionInput(eventId)) return { ok: true, normalized: entry.solution, moveCount: entry.moves };
+  if (usesFastCubeValidation(eventId)) {
+    const result = validateRecordedSolution(initialStateFor(entry), solution);
+    if (!result.valid && result.error !== "empty") return { ok: false, error: result.error === "unfinished" ? "unfinished" : "unsupported" };
+    return { ok: true, normalized: result.normalized, moveCount: typeof result.moves === "number" ? result.moves : result.moves.length };
+  }
+  const result = await validateSolutionForEvent(eventId, entry.input, solution);
+  if (!result.ok) return { ok: false, error: result.error };
+  return { ok: true, normalized: result.normalized, moveCount: result.moves };
+}

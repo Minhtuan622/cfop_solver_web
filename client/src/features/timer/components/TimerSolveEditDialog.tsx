@@ -13,6 +13,7 @@ import {
   DialogTitle,
 } from "@/components/ui/StudioDialog";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { hasSolutionPreview, supportsSolutionInput } from "@/lib/solutionNotation";
 import { normalizeTimerEventId } from "@/lib/timerEvents";
 import type { SolvePenalty } from "@/lib/solveHistory";
 import type { TimerSolveEditor } from "../lib/useTimerSolveEditor";
@@ -20,8 +21,9 @@ import type { TimerSolveEditor } from "../lib/useTimerSolveEditor";
 export function TimerSolveEditDialog({ editor }: { editor: TimerSolveEditor }) {
   const { language, t } = useLanguage();
   const editing = editor.editing;
-  const showCube =
-    editing?.inputKind === "scramble" && normalizeTimerEventId(editing.eventId) === "333";
+  const eventId = normalizeTimerEventId(editing?.eventId);
+  const showCube = editing?.inputKind === "scramble" && hasSolutionPreview(eventId);
+  const showHints = showCube && (eventId === "333" || eventId === "333oh");
   return (
     <Dialog
       open={Boolean(editor.editing)}
@@ -75,9 +77,10 @@ export function TimerSolveEditDialog({ editor }: { editor: TimerSolveEditor }) {
                   onChange={editor.changeSolution}
                   label={t("timer.solution")}
                   pasteLabel={t("timer.solutionHint")}
+                  eventId={eventId}
                 />
               </div>
-              {showCube && editing ? (
+              {supportsSolutionInput(eventId) && showCube && editing ? (
                 <div className="contents lg:sticky lg:top-0 lg:z-10 lg:block lg:self-start lg:bg-surface">
                   <div className="sticky top-0 z-10 order-first self-start bg-surface lg:static lg:order-none">
                     <LiveSolutionPreview
@@ -87,12 +90,14 @@ export function TimerSolveEditDialog({ editor }: { editor: TimerSolveEditor }) {
                       language={language}
                     />
                   </div>
-                  <LiveCaseHints
-                    className="order-first lg:order-none"
-                    scramble={editing.input}
-                    solution={editor.editSolution}
-                    onAppend={moves => editor.changeSolution(`${editor.editSolution} ${moves}`.trim())}
-                  />
+                  {showHints ? (
+                    <LiveCaseHints
+                      className="order-first lg:order-none"
+                      scramble={editing.input}
+                      solution={editor.editSolution}
+                      onAppend={moves => editor.changeSolution(`${editor.editSolution} ${moves}`.trim())}
+                    />
+                  ) : null}
                 </div>
               ) : null}
             </div>

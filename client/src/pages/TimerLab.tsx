@@ -1,3 +1,4 @@
+import { supportsSolutionInput } from "@/lib/solutionNotation";
 import {
   BookOpenCheck,
   ClipboardCheck,
@@ -672,8 +673,7 @@ export default function TimerLab() {
                       </Button>
                     </div>
                   ) : null}
-                  {isThreeByThree &&
-                    !isMultiBlind &&
+                  {supportsSolutionInput(eventId) &&
                     saved &&
                     latestRecorded &&
                     !latestRecorded.solution.trim() && (
