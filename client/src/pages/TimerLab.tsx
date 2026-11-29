@@ -48,8 +48,12 @@ import { wcaTimerComparison } from "@/features/wca/lib/wcaTimerComparison";
 import { trpc } from "@/lib/trpc";
 import { readStoredValue, writeStoredValue } from "@/lib/browserStorage";
 import { randomThreeByThreeScramble } from "@/lib/cubeScramble";
+import { LatestSolveBar } from "@/features/timer/components/LatestSolveBar";
+import { haptic, useWakeLock } from "@/lib/touchFeedback";
 import {
   addSolveHistory,
+  deleteSolveHistory,
+  updateSolveHistory,
   formatSolveTime,
   initialStateFor,
   readSolveHistory,
@@ -136,6 +140,8 @@ export default function TimerLab() {
     metronomeEnabled,
     metronomeBpm,
     hideRunningTime,
+    haptics,
+    keepAwake,
     scrambleSize,
   } = useTimerPreferences();
   const [multiBlindAttempted, setMultiBlindAttempted] = useState(2);
@@ -154,6 +160,8 @@ export default function TimerLab() {
   const scrambleRequest = useRef(0);
 
   const [timerRunning, setTimerRunning] = useState(false);
+  const [timerMode, setTimerMode] = useState<"ready" | "inspection" | "running" | "completed">("ready");
+  useWakeLock(keepAwake && (timerMode === "inspection" || timerMode === "running"));
   useEffect(() => {
     if (timerRunning) document.body.dataset.timerFocus = "true";
     else delete document.body.dataset.timerFocus;
@@ -639,7 +647,12 @@ export default function TimerLab() {
                     <SolveTimer
                       key={timerVersion}
                       onComplete={recordSolve}
-                      onModeChange={mode => setTimerRunning(mode === "running")}
+                      onModeChange={mode => {
+                        setTimerRunning(mode === "running");
+                        setTimerMode(mode);
+                        if (mode === "running") haptic("start", haptics);
+                        if (mode === "completed") haptic("stop", haptics);
+                      }}
                       soundEnabled={inspectionSound}
                       voiceEnabled={inspectionVoice}
                       metronomeEnabled={metronomeEnabled}
@@ -661,6 +674,22 @@ export default function TimerLab() {
                       {t("timer.saved")}
                     </div>
                   )}
+                  {saved && latestRecorded ? (
+                    <LatestSolveBar
+                      entry={latestRecorded}
+                      onPenalty={penalty => {
+                        haptic("penalty", haptics);
+                        setEntries(updateSolveHistory(latestRecorded.id, { penalty }));
+                        setLatestRecorded({ ...latestRecorded, penalty });
+                      }}
+                      onRemove={() => {
+                        haptic("remove", haptics);
+                        setEntries(deleteSolveHistory(latestRecorded.id));
+                        setLatestRecorded(null);
+                        setSaved(false);
+                      }}
+                    />
+                  ) : null}
                   {saved && latestRecorded?.moveTimes ? (
                     <div className="mt-3 flex justify-end">
                       <Button

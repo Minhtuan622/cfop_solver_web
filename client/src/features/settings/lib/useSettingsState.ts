@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { readLastLayerStudy, writeLastLayerStudy } from "@/features/last-layer/lib";
-import { DEFAULT_SOLVER_SETTINGS, HIDE_RUNNING_TIME_KEY, readSolverSettings, writeSolverSettings, type SolverSettings } from "@/lib/appSettings";
+import { DEFAULT_SOLVER_SETTINGS, HIDE_RUNNING_TIME_KEY, TIMER_HAPTICS_KEY, TIMER_KEEP_AWAKE_KEY, readSolverSettings, writeSolverSettings, type SolverSettings } from "@/lib/appSettings";
 import { readStoredValue, writeStoredValue } from "@/lib/browserStorage";
 
 export type F2LSlot = NonNullable<SolverSettings["preferredSlot"]>;
@@ -19,6 +19,8 @@ export function useSettingsState() {
     return Number.isFinite(stored) && stored >= 30 && stored <= 240 ? Math.round(stored) : 60;
   });
   const [hideRunningTime, setHideRunningTime] = useState(() => readStoredValue(HIDE_RUNNING_TIME_KEY) === "on");
+  const [haptics, setHaptics] = useState(() => readStoredValue(TIMER_HAPTICS_KEY) !== "off");
+  const [keepAwake, setKeepAwake] = useState(() => readStoredValue(TIMER_KEEP_AWAKE_KEY) !== "off");
 const [scrambleSize, setScrambleSize] = useState<"sm" | "md" | "lg">(() => {
   const stored = readStoredValue("cfop-scramble-size");
   return stored === "sm" || stored === "lg" ? stored : "md";
@@ -38,12 +40,14 @@ const [scrambleSize, setScrambleSize] = useState<"sm" | "md" | "lg">(() => {
       writeStoredValue("cfop-metronome", metronome ? "on" : "off");
       writeStoredValue("cfop-metronome-bpm", String(metronomeBpm));
       writeStoredValue(HIDE_RUNNING_TIME_KEY, hideRunningTime ? "on" : "off");
+      writeStoredValue(TIMER_HAPTICS_KEY, haptics ? "on" : "off");
+      writeStoredValue(TIMER_KEEP_AWAKE_KEY, keepAwake ? "on" : "off");
       writeStoredValue("cfop-scramble-size", scrambleSize);
       writeLastLayerStudy({ ...readLastLayerStudy(), dailyGoal });
       setSaveState("saved");
     }, 350);
     return () => window.clearTimeout(id);
-  }, [solver, sound, voice, metronome, metronomeBpm, hideRunningTime, dailyGoal, scrambleSize, language]);
+  }, [solver, sound, voice, metronome, metronomeBpm, hideRunningTime, haptics, keepAwake, dailyGoal, scrambleSize, language]);
 
   useEffect(() => {
     if (saveState !== "saved") return;
@@ -56,7 +60,7 @@ const [scrambleSize, setScrambleSize] = useState<"sm" | "md" | "lg">(() => {
     const excludedSlots = current.excludedSlots.includes(slot) ? current.excludedSlots.filter((value) => value !== slot) : [...current.excludedSlots, slot];
     return { ...current, excludedSlots, preferredSlot: current.preferredSlot === slot ? undefined : current.preferredSlot };
   });
-  const reset = () => { setSolver(DEFAULT_SOLVER_SETTINGS); setSound(true); setVoice(true); setMetronome(false); setMetronomeBpm(60); setHideRunningTime(false); setScrambleSize("md"); setDailyGoal(12); };
+  const reset = () => { setSolver(DEFAULT_SOLVER_SETTINGS); setSound(true); setVoice(true); setMetronome(false); setMetronomeBpm(60); setHideRunningTime(false); setHaptics(true); setKeepAwake(true); setScrambleSize("md"); setDailyGoal(12); };
 
   return {
     solver,
@@ -65,11 +69,15 @@ const [scrambleSize, setScrambleSize] = useState<"sm" | "md" | "lg">(() => {
     metronome,
     metronomeBpm,
     hideRunningTime,
+    haptics,
+    keepAwake,
     scrambleSize,
     dailyGoal,
     saveState,
     updateSolver,
     toggleExcluded,
+    setHaptics,
+    setKeepAwake,
     setSound,
     setVoice,
     setMetronome,
