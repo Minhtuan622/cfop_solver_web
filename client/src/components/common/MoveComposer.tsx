@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/FormControls";
 import { buttonClass } from "@/components/ui/Button";
 import { readMoves } from "@/lib/liveSolution";
 
-const BASE_MOVES = ["U", "R", "F", "D", "L", "B", "M", "E", "S", "x", "y", "z"];
+const BASE_MOVES = ["U", "R", "F", "D", "L", "B", "u", "r", "f", "d", "l", "b", "M", "E", "S", "x", "y", "z"];
 
 export function MoveComposer({
   value,
