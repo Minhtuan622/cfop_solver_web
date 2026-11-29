@@ -3,8 +3,8 @@ import type { Dictionary } from "./index";
 export const dailyWords: Dictionary = {
   "daily.title": ["Thử thách hằng ngày", "Daily challenge"],
   "daily.description": [
-    "Mọi người cùng giải một scramble mỗi ngày ({date}, giờ UTC). Mỗi tài khoản có một lượt chính thức cho mỗi nội dung.",
-    "Everyone solves the same scramble each day ({date}, UTC). Each account gets one official attempt per event.",
+    "Mọi người cùng giải một scramble mỗi ngày ({date}, đổi ngày lúc nửa đêm theo giờ Việt Nam). Mỗi tài khoản có một lượt chính thức cho mỗi nội dung.",
+    "Everyone solves the same scramble each day ({date}, the day changes at midnight Vietnam time). Each account gets one official attempt per event.",
   ],
   "daily.events": ["Chọn nội dung", "Choose an event"],
   "daily.scramble": ["Scramble hôm nay", "Today's scramble"],

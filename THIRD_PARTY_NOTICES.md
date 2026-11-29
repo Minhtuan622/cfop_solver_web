@@ -39,7 +39,7 @@ Dự án CFOP Solver Studio sử dụng các thư viện và tài nguyên bên t
 | @testing-library/* | MIT | Các tiện ích kiểm thử |
 | @playwright/test | MIT | Kiểm thử trình duyệt (Playwright) |
 | @trpc/client | MIT | Client tRPC |
-| @trpc/react-query | MIT | Kết nối tRPC + React Query |
+| @trpc/tanstack-react-query | MIT | Kết nối tRPC + React Query |
 | @tanstack/react-query | MIT | Quản lý trạng thái server |
 | @react-buddy/ide-toolbox | MIT | |
 | @builder.io/vite-plugin-jsx-loc | MIT | Dịch thuật Vite |
