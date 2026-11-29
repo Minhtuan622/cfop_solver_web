@@ -28,6 +28,7 @@ import {
 import {
   findCfopAccountPublicById,
   findCfopAccountWcaById,
+  updateCfopAccountAvatar,
   updateCfopAccountWcaId,
 } from "../db";
 import { clientAddress } from "../infrastructure/rateLimit";
@@ -90,7 +91,12 @@ export const accountWcaRouter = router({
     const account = await findCfopAccountWcaById(ctx.cfopAccount.id);
     if (!account?.wcaId) return null;
     try {
-      return await getWcaProfile(account.wcaId, callerKey(ctx.req));
+      const profile = await getWcaProfile(account.wcaId, callerKey(ctx.req));
+      // Ảnh WCA là avatar duy nhất của tài khoản: đồng bộ mỗi khi tải hồ sơ.
+      if ((account.avatarUrl || null) !== profile.avatarUrl) {
+        await updateCfopAccountAvatar(ctx.cfopAccount.id, profile.avatarUrl);
+      }
+      return profile;
     } catch (error) {
       return wcaError(error);
     }
@@ -139,6 +145,7 @@ export const accountWcaRouter = router({
     .mutation(async ({ ctx, input }) => {
       if (!input.wcaId) {
         await updateCfopAccountWcaId(ctx.cfopAccount.id, null);
+        await updateCfopAccountAvatar(ctx.cfopAccount.id, null);
         return findCfopAccountPublicById(ctx.cfopAccount.id);
       }
       try {
@@ -148,6 +155,7 @@ export const accountWcaRouter = router({
         );
         try {
           await updateCfopAccountWcaId(ctx.cfopAccount.id, profile.wcaId);
+          await updateCfopAccountAvatar(ctx.cfopAccount.id, profile.avatarUrl);
         } catch (error) {
           if (error instanceof Error && /duplicate/i.test(error.message)) {
             throw new TRPCError({
@@ -174,6 +182,7 @@ export const accountWcaRouter = router({
   }),
   unlink: cfopAccountProcedure.mutation(async ({ ctx }) => {
     await updateCfopAccountWcaId(ctx.cfopAccount.id, null);
+    await updateCfopAccountAvatar(ctx.cfopAccount.id, null);
     return findCfopAccountPublicById(ctx.cfopAccount.id);
   }),
 });

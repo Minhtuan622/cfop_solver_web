@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "wouter";
-import { AvatarCropDialog } from "@/features/profile/components/AvatarCropDialog";
 import { ProfileEditDialog, type ProfileDetailsValues } from "@/features/profile/components/ProfileEditDialog";
 import { ProfileHero } from "@/features/profile/components/ProfileHero";
 import { ProfilePasswordDialog } from "@/features/profile/components/ProfilePasswordDialog";
@@ -54,7 +53,6 @@ export default function Profile() {
   const [lastLayer] = useState(() => readLastLayerStudy());
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const [avatarFile, setAvatarFile] = useState<File | null>(null);
   const [editOpen, setEditOpen] = useState(false);
   const [passwordOpen, setPasswordOpen] = useState(false);
   const [progressRange, setProgressRange] =
@@ -78,21 +76,6 @@ export default function Profile() {
       await utils.cfopAccount.me.invalidate();
       setEditOpen(false);
       setMessage(t("profile.profileSaved"));
-    },
-    onError: next => setError(errorMessage(next, t)),
-  });
-  const storageStatusQuery = trpc.cfopAccount.storageStatus.useQuery(
-    undefined,
-    {
-      enabled: Boolean(account),
-      staleTime: 10 * 60 * 1000,
-      retry: false,
-    }
-  );
-  const uploadAvatar = trpc.cfopAccount.uploadAvatar.useMutation({
-    onSuccess: async () => {
-      await utils.cfopAccount.me.invalidate();
-      setMessage(t("profile.avatarSaved"));
     },
     onError: next => setError(errorMessage(next, t)),
   });
@@ -211,39 +194,6 @@ export default function Profile() {
     setMessage("");
     changePassword.mutate(values, { onSuccess: clear });
   };
-  const chooseAvatar = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    event.currentTarget.value = "";
-    if (!file) return;
-    if (
-      !(["image/jpeg", "image/png", "image/webp"] as string[]).includes(
-        file.type
-      ) ||
-      file.size > 2 * 1024 * 1024
-    ) {
-      setError(t("profile.avatarTypeError"));
-      return;
-    }
-    setError("");
-    setAvatarFile(file);
-  };
-  const uploadCroppedAvatar = (
-    blob: Blob,
-    contentType: "image/jpeg" | "image/png" | "image/webp"
-  ) => {
-    const reader = new FileReader();
-    reader.onerror = () => setError(t("profile.avatarReadError"));
-    reader.onload = () => {
-      const base64 =
-        typeof reader.result === "string" ? reader.result.split(",")[1] : "";
-      if (base64) {
-        setAvatarFile(null);
-        uploadAvatar.mutate({ data: base64, contentType });
-      }
-    };
-    reader.readAsDataURL(blob);
-  };
-
   if (accountQuery.isLoading)
     return (
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -380,9 +330,6 @@ export default function Profile() {
         open={editOpen}
         onOpenChange={setEditOpen}
         account={account}
-        avatarUploadEnabled={storageStatusQuery.data?.enabled ?? true}
-        avatarPending={uploadAvatar.isPending}
-        onChooseAvatar={chooseAvatar}
         savePending={updateProfile.isPending}
         error={error}
         onSubmit={submitProfile}
@@ -393,11 +340,6 @@ export default function Profile() {
         pending={changePassword.isPending}
         error={error}
         onSubmit={submitPassword}
-      />
-      <AvatarCropDialog
-        file={avatarFile}
-        onClose={() => setAvatarFile(null)}
-        onConfirm={uploadCroppedAvatar}
       />
     </div>
   );

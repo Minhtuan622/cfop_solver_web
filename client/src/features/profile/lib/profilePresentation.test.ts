@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { comparisonMessage, errorMessage, formatWcaTime, initials, rankSummary, wcaEventName } from "@/features/profile/lib/profilePresentation";
+import { compareBarWidths, comparisonMessage, errorMessage, formatWcaTime, initials, rankParts, rankSummary, wcaEventName } from "@/features/profile/lib/profilePresentation";
 import { translate } from "@/lib/i18n";
 
 const t = (key: string, params?: Record<string, string | number>) => translate("vi", key, params);
@@ -70,5 +70,17 @@ describe("profilePresentation", () => {
     expect(rankSummary({ world: 10, continental: null, country: 1234 }, "vi")).toBe("TG #10 · QG #1.234");
     expect(comparisonMessage(-500, t)).toBe("Timer nhanh hơn 00:00.50");
     expect(comparisonMessage(null, t)).toContain("cả hai nguồn");
+  });
+
+  it("rankParts chỉ giữ các hạng có số", () => {
+    expect(rankParts({ world: 2418, continental: null, country: 9 }, "vi")).toEqual(["TG #2.418", "QG #9"]);
+    expect(rankParts({ world: null, continental: null, country: null }, "vi")).toEqual([]);
+  });
+
+  it("compareBarWidths: thanh dài nhất là 100%, thiếu dữ liệu thì không vẽ thanh", () => {
+    expect(compareBarWidths(8100, 8420)).toEqual({ timer: 96, wca: 100 });
+    expect(compareBarWidths(10850, 10310)).toEqual({ timer: 100, wca: 95 });
+    expect(compareBarWidths(null, 8420)).toBeNull();
+    expect(compareBarWidths(0, 0)).toBeNull();
   });
 });

@@ -8,6 +8,10 @@ import {
   LogIn as LogInGlyph,
   Target as TargetGlyph,
   Unlink as UnlinkGlyph,
+  ArrowDown as ArrowDownGlyph,
+  ArrowUp as ArrowUpGlyph,
+  Layers as LayersGlyph,
+  Medal as MedalGlyph,
   ArrowLeft as ArrowLeftGlyph,
   ArrowRight as ArrowRightGlyph,
   Bluetooth as BluetoothGlyph,
@@ -188,3 +192,7 @@ export const Link2Off = icon(Link2OffGlyph);
 export const LogIn = icon(LogInGlyph);
 export const Target = icon(TargetGlyph);
 export const Unlink = icon(UnlinkGlyph);
+export const ArrowDown = icon(ArrowDownGlyph);
+export const ArrowUp = icon(ArrowUpGlyph);
+export const Layers = icon(LayersGlyph);
+export const Medal = icon(MedalGlyph);

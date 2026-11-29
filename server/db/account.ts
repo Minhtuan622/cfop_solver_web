@@ -88,9 +88,9 @@ export async function updateCfopAccountWcaId(accountId: number, wcaId: string | 
   return account;
 }
 
-export async function updateCfopAccountAvatar(accountId: number, avatarUrl: string) {
+export async function updateCfopAccountAvatar(accountId: number, avatarUrl: string | null) {
   const db = await requireDb();
-  await db.update(cfopAccounts).set({ avatarUrl, updatedAt: new Date() }).where(eq(cfopAccounts.id, accountId));
+  await db.update(cfopAccounts).set({ avatarUrl: avatarUrl ?? "", updatedAt: new Date() }).where(eq(cfopAccounts.id, accountId));
   const account = await findCfopAccountById(accountId);
   if (!account) throw new Error("Account not found after avatar update");
   return account;

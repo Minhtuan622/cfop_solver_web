@@ -6,7 +6,7 @@ export const DEFAULT_BODY_LIMIT = "100kb";
 
 export const LARGE_BODY_LIMIT = "4mb";
 
-const LARGE_BODY_PROCEDURES = ["cfopAccount.uploadAvatar", "cfopAccount.cloudState.save"] as const;
+const LARGE_BODY_PROCEDURES = ["cfopAccount.cloudState.save"] as const;
 
 const TRPC_PROCEDURES_PREFIX = "/api/trpc/";
 

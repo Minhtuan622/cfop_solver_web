@@ -6,6 +6,7 @@ const db = vi.hoisted(() => ({
   findCfopAccountByEmail: vi.fn(),
   createCfopAccount: vi.fn(),
   updateCfopAccountWcaId: vi.fn(),
+  updateCfopAccountAvatar: vi.fn(),
 }));
 vi.mock("./db", () => ({
   ...db,
@@ -49,20 +50,23 @@ describe("WCA login", () => {
   });
 
   it("signs in the account that already owns the verified WCA ID", async () => {
-    mockWca({ id: 7, wca_id: "2016ABCD01", email: "a@b.c", name: "A" });
-    const account = { id: 3 };
+    mockWca({ id: 7, wca_id: "2016ABCD01", email: "a@b.c", name: "A", avatar: { thumb_url: "https://img.wca/a.jpg" } });
+    const account = { id: 3, avatarUrl: "" };
     db.findCfopAccountByWcaId.mockResolvedValue(account);
-    await expect(completeWcaLogin("code")).resolves.toBe(account);
+    db.updateCfopAccountAvatar.mockResolvedValue({ ...account, avatarUrl: "https://img.wca/a.jpg" });
+    await expect(completeWcaLogin("code")).resolves.toMatchObject({ id: 3, avatarUrl: "https://img.wca/a.jpg" });
+    expect(db.updateCfopAccountAvatar).toHaveBeenCalledWith(3, "https://img.wca/a.jpg");
     expect(db.createCfopAccount).not.toHaveBeenCalled();
   });
 
   it("creates a new account with the WCA ID when nothing matches", async () => {
-    mockWca({ id: 7, wca_id: "2016ABCD01", email: "New@B.c", name: "Tuan" });
+    mockWca({ id: 7, wca_id: "2016ABCD01", email: "New@B.c", name: "Tuan", avatar: { url: "https://img.wca/n.jpg" } });
     db.findCfopAccountByWcaId.mockResolvedValue(undefined);
     db.findCfopAccountByEmail.mockResolvedValue(undefined);
     db.createCfopAccount.mockResolvedValue({ id: 9 });
-    db.updateCfopAccountWcaId.mockResolvedValue({ id: 9, wcaId: "2016ABCD01" });
-    await expect(completeWcaLogin("code")).resolves.toEqual({ id: 9, wcaId: "2016ABCD01" });
+    db.updateCfopAccountAvatar.mockResolvedValue({ id: 9, avatarUrl: "https://img.wca/n.jpg" });
+    await expect(completeWcaLogin("code")).resolves.toEqual({ id: 9, avatarUrl: "https://img.wca/n.jpg" });
+    expect(db.updateCfopAccountAvatar).toHaveBeenCalledWith(9, "https://img.wca/n.jpg");
     expect(db.createCfopAccount).toHaveBeenCalledWith(expect.objectContaining({ email: "new@b.c", displayName: "Tuan" }));
     expect(db.updateCfopAccountWcaId).toHaveBeenCalledWith(9, "2016ABCD01");
   });
