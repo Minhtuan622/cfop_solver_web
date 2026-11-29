@@ -1,3 +1,4 @@
+import { LiveSolutionPreview } from "@/components/common/LiveSolutionPreview";
 import { MoveComposer } from "@/components/common/MoveComposer";
 import { Button } from "@/components/ui/Button";
 import { Input, Textarea } from "@/components/ui/FormControls";
@@ -11,15 +12,20 @@ import {
   DialogTitle,
 } from "@/components/ui/StudioDialog";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { normalizeTimerEventId } from "@/lib/timerEvents";
 import type { SolvePenalty } from "@/lib/solveHistory";
 import type { TimerSolveEditor } from "../lib/useTimerSolveEditor";
 
 export function TimerSolveEditDialog({ editor }: { editor: TimerSolveEditor }) {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
+  const editing = editor.editing;
+  const showCube =
+    editing?.inputKind === "scramble" && normalizeTimerEventId(editing.eventId) === "333";
   return (
     <Dialog
       open={Boolean(editor.editing)}
       onOpenChange={open => !open && editor.close()}
+      dialogClassName="sm:max-w-4xl"
     >
       <DialogContent>
         <DialogHeader>
@@ -61,13 +67,25 @@ export function TimerSolveEditDialog({ editor }: { editor: TimerSolveEditor }) {
                 <option value="DNF">{t("timer.dnf")}</option>
               </Select>
             </label>
-            <div className="col-span-12">
-              <MoveComposer
-                value={editor.editSolution}
-                onChange={editor.changeSolution}
-                label={t("timer.solution")}
-                pasteLabel={t("timer.solutionHint")}
-              />
+            <div className="col-span-12 grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+              <div className="min-w-0">
+                <MoveComposer
+                  value={editor.editSolution}
+                  onChange={editor.changeSolution}
+                  label={t("timer.solution")}
+                  pasteLabel={t("timer.solutionHint")}
+                />
+              </div>
+              {showCube && editing ? (
+                <div className="sticky top-0 z-10 order-first self-start bg-surface lg:order-none">
+                  <LiveSolutionPreview
+                    eventId={normalizeTimerEventId(editing.eventId)}
+                    scramble={editing.input}
+                    solution={editor.editSolution}
+                    language={language}
+                  />
+                </div>
+              ) : null}
             </div>
             {editor.solutionError && (
               <div className="col-span-12">

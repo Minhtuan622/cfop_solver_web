@@ -8,7 +8,7 @@ import { buttonClass } from "@/components/ui/Button";
 const BASE_MOVES = ["U", "R", "F", "D", "L", "B", "M", "E", "S", "x", "y", "z"];
 const MOVE_PATTERN = /(?:[URFDLBMESxyz](?:w)?(?:2|')?)/g;
 
-function readMoves(value: string) {
+export function readMoves(value: string) {
   return value.match(MOVE_PATTERN) ?? [];
 }
 

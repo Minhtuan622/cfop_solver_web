@@ -1,0 +1,18 @@
+import { describe, expect, it } from "vitest";
+import { liveSolutionFrame } from "./liveSolution";
+
+describe("liveSolutionFrame", () => {
+  it("thêm một nước vào cuối: chỉ nước đó xoay", () => {
+    expect(liveSolutionFrame(["R", "U"], ["R", "U", "R'"])).toEqual({ setupMoves: ["R", "U"], animateMoves: ["R'"] });
+  });
+  it("dán nhiều nước: xoay lần lượt các nước mới", () => {
+    expect(liveSolutionFrame([], ["R", "U", "F"])).toEqual({ setupMoves: [], animateMoves: ["R", "U", "F"] });
+  });
+  it("xoá nước hoặc sửa giữa chừng: nhảy thẳng, không hoạt ảnh", () => {
+    expect(liveSolutionFrame(["R", "U", "F"], ["R", "U"])).toEqual({ setupMoves: ["R", "U"], animateMoves: [] });
+    expect(liveSolutionFrame(["R", "U", "F"], ["R", "F", "F2"])).toEqual({ setupMoves: ["R", "F", "F2"], animateMoves: [] });
+  });
+  it("không đổi: giữ trạng thái, không xoay", () => {
+    expect(liveSolutionFrame(["R"], ["R"])).toEqual({ setupMoves: ["R"], animateMoves: [] });
+  });
+});
