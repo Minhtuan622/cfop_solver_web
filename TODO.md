@@ -12,6 +12,13 @@ file; những ghi chú nghiên cứu cũ nằm trong `docs/archive/`.
       sử/Phòng thi, biểu đồ quá cao, ô số liệu xếp dọc, tương phản chữ trên
       nền tím. Vẫn cần người xem bằng mắt trên thiết bị thật, và ở kích thước
       điện thoại thật.)*
+- [ ] Thử bằng tay trên điện thoại thật (Android và iPhone) các tính năng mới
+      chỉ được kiểm bằng test tự động: rung và giữ màn hình sáng khi bấm giờ,
+      vuốt +2/DNF, bảng nhập solution Square-1 và Clock, phiên và chế độ luyện,
+      trang `/replay`, thông báo nhắc thử thách hằng ngày (cần cấu hình VAPID).
+      iPhone không có Vibration API nên rung chỉ chạy trên Android.
+- [ ] Lên kế hoạch bỏ dần lớp tương thích tRPC (`client/src/lib/trpc.ts`) để
+      dùng thẳng `useTRPC()` của `@trpc/tanstack-react-query`; chưa gấp.
 
 ## Đã hoàn thành
 
