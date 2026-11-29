@@ -1,4 +1,5 @@
 import { Check } from "@/components/ui/Icon";
+import { LiveSolutionPreview } from "@/components/common/LiveSolutionPreview";
 import { MoveComposer } from "@/components/common/MoveComposer";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { Input, Textarea } from "@/components/ui/FormControls";
@@ -13,16 +14,18 @@ import {
 } from "@/components/ui/StudioDialog";
 import { IconButton } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { normalizeTimerEventId } from "@/lib/timerEvents";
 import type { SolvePenalty } from "@/lib/solveHistory";
 import type { SolveEditor } from "../lib/useSolveEditor";
 
 export function SolveEditDialog({ editor }: { editor: SolveEditor }) {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const { editing } = editor;
   return (
     <Dialog
       open={Boolean(editing)}
       onOpenChange={open => !open && editor.close()}
+      dialogClassName="sm:max-w-4xl"
     >
       <DialogContent>
         <DialogHeader>
@@ -63,13 +66,25 @@ export function SolveEditDialog({ editor }: { editor: SolveEditor }) {
               </Select>
             </label>
             {editor.supportsReplay ? (
-              <div className="col-span-12">
-                <MoveComposer
-                  value={editor.editSolution}
-                  onChange={editor.setEditSolution}
-                  label={t("history.recordedSolution")}
-                  pasteLabel={t("history.replayHint")}
-                />
+              <div className="col-span-12 grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+                <div className="min-w-0">
+                  <MoveComposer
+                    value={editor.editSolution}
+                    onChange={editor.setEditSolution}
+                    label={t("history.recordedSolution")}
+                    pasteLabel={t("history.replayHint")}
+                  />
+                </div>
+                {editing?.inputKind === "scramble" ? (
+                  <div className="sticky top-0 z-10 order-first self-start bg-surface lg:order-none">
+                    <LiveSolutionPreview
+                      eventId={normalizeTimerEventId(editing.eventId)}
+                      scramble={editing.input}
+                      solution={editor.editSolution}
+                      language={language}
+                    />
+                  </div>
+                ) : null}
               </div>
             ) : null}
             {editor.solutionError ? (

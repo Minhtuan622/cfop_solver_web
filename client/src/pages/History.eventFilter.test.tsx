@@ -18,6 +18,7 @@ vi.mock("@/contexts/LanguageContext", async () => {
     }),
   };
 });
+vi.mock("@/components/common/LiveSolutionPreview", () => ({ LiveSolutionPreview: () => null }));
 vi.mock("@/components/common/MoveComposer", () => ({ MoveComposer: ({ label }: { label: string }) => <div>{label}</div> }));
 vi.mock("@/components/ui/StudioDialog", () => ({ Dialog: ({ open, children }: { open: boolean; children: React.ReactNode }) => open ? <>{children}</> : null, DialogContent: ({ children }: { children: React.ReactNode }) => <>{children}</>, DialogDescription: ({ children }: { children: React.ReactNode }) => <>{children}</>, DialogFooter: ({ children }: { children: React.ReactNode }) => <>{children}</>, DialogHeader: ({ children }: { children: React.ReactNode }) => <>{children}</>, DialogTitle: ({ children }: { children: React.ReactNode }) => <>{children}</> }));
 vi.mock("recharts", () => ({ Line: () => null, LineChart: ({ children }: { children: React.ReactNode }) => <>{children}</>, ResponsiveContainer: ({ children }: { children: React.ReactNode }) => <>{children}</>, Tooltip: () => null, XAxis: () => null, YAxis: () => null }));

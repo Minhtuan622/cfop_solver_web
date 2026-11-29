@@ -52,6 +52,8 @@ export function PuzzleScramblePreview({
   animationRunId,
   focusFtoWhiteFace,
   focusFtoFace,
+  setupAlg = "",
+  tempoScale,
 }: {
   eventId: TimerEventId;
   scramble: string;
@@ -60,6 +62,9 @@ export function PuzzleScramblePreview({
   animationRunId?: number;
   focusFtoWhiteFace?: boolean;
   focusFtoFace?: "white" | "orange";
+  /** Các nước đã áp dụng ngay (không hoạt ảnh) sau scramble, trước `animationAlg`. */
+  setupAlg?: string;
+  tempoScale?: number;
 }) {
   const config = useMemo(
     () => puzzleScramblePreviewConfig(eventId, scramble),
@@ -88,7 +93,8 @@ export function PuzzleScramblePreview({
       <Puzzle3DCanvas
         eventId={eventId}
         puzzle={config.puzzle}
-        scramble={preview.setup}
+        scramble={setupAlg.trim() ? `${preview.setup} ${setupAlg.trim()}` : preview.setup}
+        tempoScale={tempoScale}
         nativeColors={preview.nativeColors}
         language={language}
         animationAlg={animationAlg}
