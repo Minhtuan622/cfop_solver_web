@@ -48,6 +48,7 @@ import { wcaTimerComparison } from "@/features/wca/lib/wcaTimerComparison";
 import { trpc } from "@/lib/trpc";
 import { readStoredValue, writeStoredValue } from "@/lib/browserStorage";
 import { randomThreeByThreeScramble } from "@/lib/cubeScramble";
+import { validateEntrySolution } from "@/lib/entrySolution";
 import { LatestSolveBar } from "@/features/timer/components/LatestSolveBar";
 import { haptic, useWakeLock } from "@/lib/touchFeedback";
 import {
@@ -519,13 +520,10 @@ export default function TimerLab() {
     setSaved(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [timerLinkSearch, labTab]);
-  const openReplay = (entry: SolveHistoryEntry) => {
-    const validation = validateRecordedSolution(
-      initialStateFor(entry),
-      entry.solution
-    );
-    if (!validation.valid || !validation.moves.length) return;
-    setReplay({ ...entry, solution: validation.normalized });
+  const openReplay = async (entry: SolveHistoryEntry) => {
+    const validation = await validateEntrySolution(entry, entry.solution);
+    if (!validation.ok || validation.moveCount === 0) return;
+    setReplay({ ...entry, solution: validation.normalized, moves: validation.moveCount });
     setReplayRunId(0);
   };
 
@@ -891,7 +889,7 @@ export default function TimerLab() {
               formatMetric={metric}
               onClose={() => setSelectedMetric(null)}
               onExpandCube={setExpandedMetricCube}
-              onReplay={openReplay}
+              onReplay={entry => void openReplay(entry)}
               onAnalyze={setAnalysisEntry}
             />
             <TimerCubeNetDialog

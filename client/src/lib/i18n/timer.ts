@@ -309,7 +309,6 @@ export const timerWords: Dictionary = {
   "timer.copyScramble": ["Sao chép scramble", "Copy scramble"],
   "timer.playSolution": ["Phát solution", "Play solution"],
   "timer.noSavedSolution": ["Chưa lưu solution thực tế", "No saved solution"],
-  "timer.replayOnlyThree": ["Phát lại chỉ hỗ trợ khối 3×3", "Replay is available for 3×3 puzzles only"],
   "timer.previousMove": ["Nước trước", "Previous move"],
   "timer.nextMove": ["Nước sau", "Next move"],
 
