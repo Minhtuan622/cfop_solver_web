@@ -139,6 +139,17 @@ export const cfopPushSubscriptions = mysqlTable("cfop_push_subscriptions", {
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 }, (table) => [uniqueIndex("cfop_push_subscriptions_endpoint_idx").on(table.endpoint), index("cfop_push_subscriptions_account_idx").on(table.accountId), index("cfop_push_subscriptions_due_idx").on(table.nextDueAt)]);
 
+export const cfopDailyResults = mysqlTable("cfop_daily_results", {
+  id: int("id").autoincrement().primaryKey(),
+  accountId: int("accountId").notNull().references(() => cfopAccounts.id, { onDelete: "cascade" }),
+  dateKey: varchar("dateKey", { length: 10 }).notNull(),
+  eventId: varchar("eventId", { length: 16 }).notNull(),
+  elapsedMs: int("elapsedMs").notNull(),
+  penalty: mysqlEnum("penalty", ["none", "+2", "DNF"]).notNull().default("none"),
+  flags: varchar("flags", { length: 80 }).notNull().default(""),
+  submittedAt: timestamp("submittedAt").defaultNow().notNull(),
+}, (table) => [uniqueIndex("cfop_daily_results_account_day_event_unique").on(table.accountId, table.dateKey, table.eventId), index("cfop_daily_results_day_event_idx").on(table.dateKey, table.eventId, table.elapsedMs)]);
+
 export type CfopAccount = typeof cfopAccounts.$inferSelect;
 export type InsertCfopAccount = typeof cfopAccounts.$inferInsert;
 export type CfopAccountCloudState = typeof cfopAccountCloudStates.$inferSelect;

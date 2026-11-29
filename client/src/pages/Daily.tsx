@@ -1,0 +1,186 @@
+import { useState } from "react";
+import { PuzzleScramblePreview } from "@/components/common/PuzzleScramblePreview";
+import { SolveTimer, type TimerCompletion } from "@/components/common/SolveTimer";
+import { Button, buttonClass } from "@/components/ui/Button";
+import { Flame, Trophy } from "@/components/ui/Icon";
+import { EmptyState, PageHeader, PendingButton, SectionCard, SkeletonList } from "@/components/ui/StudioUI";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { errorMessage } from "@/lib/apiError";
+import { formatSolveTime } from "@/lib/solveHistory";
+import { requestSignIn } from "@/lib/signInRequest";
+import { timerEventLabel, type TimerEventId } from "@/lib/timerEvents";
+import { trpc } from "@/lib/trpc";
+import { DAILY_EVENTS, type DailyEventId } from "@shared/dailyChallenge";
+import { cn } from "@/lib/utils";
+
+type Penalty = "none" | "+2" | "DNF";
+
+function resultLabel(elapsedMs: number, penalty: Penalty) {
+  if (penalty === "DNF") return "DNF";
+  return penalty === "+2" ? `${formatSolveTime(elapsedMs + 2_000)}+` : formatSolveTime(elapsedMs);
+}
+
+export default function Daily() {
+  const { language, t } = useLanguage();
+  const utils = trpc.useUtils();
+  const [eventId, setEventId] = useState<DailyEventId>("333");
+  const [pending, setPending] = useState<(TimerCompletion & { penalty: Penalty }) | null>(null);
+  const [error, setError] = useState("");
+  const account = trpc.cfopAccount.me.useQuery(undefined, { staleTime: 30_000, retry: false });
+  const today = trpc.daily.today.useQuery(undefined, { staleTime: 60_000 });
+  const board = trpc.daily.leaderboard.useQuery({ eventId }, { staleTime: 15_000 });
+  const stats = trpc.daily.me.useQuery(undefined, { enabled: Boolean(account.data), retry: false });
+  const submit = trpc.daily.submit.useMutation({
+    onSuccess: async () => {
+      setPending(null);
+      setError("");
+      await Promise.all([utils.daily.today.invalidate(), utils.daily.leaderboard.invalidate(), utils.daily.me.invalidate()]);
+    },
+    onError: failure => setError(errorMessage(failure, t)),
+  });
+
+  const entry = today.data?.events.find(item => item.eventId === eventId);
+  const signedIn = Boolean(account.data);
+
+  const onComplete = (completion: TimerCompletion) => setPending({ ...completion, penalty: completion.automaticPenalty });
+
+  return (
+    <div className="mx-auto w-full max-w-5xl px-4 py-4 sm:px-6 lg:px-8 lg:py-6">
+      <PageHeader title={t("daily.title")} description={t("daily.description", { date: today.data?.dateKey ?? "" })} />
+
+      <div role="tablist" aria-label={t("daily.events")} className="mb-4 flex flex-wrap gap-2">
+        {DAILY_EVENTS.map(id => (
+          <Button
+            key={id}
+            role="tab"
+            aria-selected={id === eventId}
+            variant={id === eventId ? "primary" : "secondary"}
+            size="sm"
+            type="button"
+            onClick={() => {
+              setEventId(id);
+              setPending(null);
+              setError("");
+            }}
+          >
+            {timerEventLabel(id as TimerEventId, language)}
+          </Button>
+        ))}
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="flex min-w-0 flex-col gap-4">
+          <SectionCard title={t("daily.scramble")}>
+            {entry ? (
+              <>
+                <p className="m-0 break-words font-mono text-base leading-relaxed text-ink">{entry.scramble}</p>
+                <p className="m-0 mt-2 text-xs text-muted">{t("daily.scrambleNote")}</p>
+                <div className="mt-4 h-56 sm:h-64">
+                  <PuzzleScramblePreview eventId={eventId as TimerEventId} scramble={entry.scramble} language={language} />
+                </div>
+              </>
+            ) : (
+              <SkeletonList rows={2} />
+            )}
+          </SectionCard>
+
+          <SectionCard title={t("daily.attempt")}>
+            {!signedIn ? (
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="m-0 text-sm text-muted">{t("daily.signInHint")}</p>
+                <Button variant="primary" size="md" type="button" onClick={requestSignIn}>
+                  {t("daily.signIn")}
+                </Button>
+              </div>
+            ) : entry?.mine ? (
+              <div className="rounded-panel bg-success-soft px-4 py-3 text-sm text-ink">
+                {t("daily.submitted", { result: resultLabel(entry.mine.elapsedMs, entry.mine.penalty) })}
+              </div>
+            ) : pending ? (
+              <div className="flex flex-col gap-3">
+                <p className="m-0 text-3xl font-semibold tabular-nums text-ink">{resultLabel(pending.elapsedMs, pending.penalty)}</p>
+                <p className="m-0 text-xs text-muted">{t("daily.oneAttempt")}</p>
+                <div className="flex flex-wrap gap-2">
+                  {(["none", "+2", "DNF"] as const).map(option => (
+                    <Button key={option} variant={pending.penalty === option ? "primary" : "secondary"} size="sm" type="button" onClick={() => setPending({ ...pending, penalty: option })}>
+                      {option === "none" ? t("timer.noPenalty") : option}
+                    </Button>
+                  ))}
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <PendingButton
+                    className={buttonClass("primary", "md")}
+                    pending={submit.isPending}
+                    onClick={() => submit.mutate({ eventId, elapsedMs: pending.elapsedMs, inspectionMs: pending.inspectionMs, penalty: pending.penalty })}
+                  >
+                    {t("daily.submit")}
+                  </PendingButton>
+                  <Button variant="secondary" size="md" type="button" onClick={() => setPending(null)}>
+                    {t("daily.discard")}
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <SolveTimer key={eventId} onComplete={onComplete} />
+            )}
+            {error ? (
+              <div role="alert" className="mt-3 rounded-panel bg-danger-soft px-4 py-3 text-sm text-ink">
+                {error}
+              </div>
+            ) : null}
+          </SectionCard>
+        </div>
+
+        <div className="flex min-w-0 flex-col gap-4">
+          <SectionCard title={t("daily.streak")}>
+            {signedIn ? (
+              <div className="grid grid-cols-3 gap-2 text-center">
+                {[
+                  [t("daily.streakCurrent"), stats.data?.streak ?? 0, true],
+                  [t("daily.streakBest"), stats.data?.bestStreak ?? 0, false],
+                  [t("daily.daysPlayed"), stats.data?.totalDays ?? 0, false],
+                ].map(([label, value, hot]) => (
+                  <div key={String(label)} className="rounded-panel bg-surface-2 px-2 py-3">
+                    <p className={cn("m-0 flex items-center justify-center gap-1 text-2xl font-semibold tabular-nums", hot ? "text-primary" : "text-ink")}>
+                      {hot ? <Flame className="text-xl" aria-hidden="true" /> : null}
+                      {value}
+                    </p>
+                    <p className="m-0 mt-1 text-[11px] text-muted">{label}</p>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="m-0 text-sm text-muted">{t("daily.streakSignedOut")}</p>
+            )}
+          </SectionCard>
+
+          <SectionCard title={t("daily.leaderboard")}>
+            {board.isLoading ? (
+              <SkeletonList rows={5} />
+            ) : board.data?.top.length ? (
+              <ol className="m-0 flex list-none flex-col gap-1 p-0">
+                {board.data.top.map(row => (
+                  <li
+                    key={row.accountId}
+                    className={cn("flex items-center gap-3 rounded-panel px-3 py-2 text-sm", row.accountId === account.data?.id ? "bg-primary-soft" : "bg-surface-2")}
+                  >
+                    <span className="w-6 shrink-0 text-center font-semibold tabular-nums text-muted">
+                      {row.rank === 1 ? <Trophy className="inline text-base text-primary" aria-label="1" /> : row.rank}
+                    </span>
+                    <span className="min-w-0 flex-1 truncate font-medium text-ink">{row.displayName}</span>
+                    <b className="shrink-0 tabular-nums text-ink">{resultLabel(row.elapsedMs, row.penalty)}</b>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <EmptyState title={t("daily.emptyBoard")} />
+            )}
+            {board.data?.myRank && board.data.myRank > board.data.top.length ? (
+              <p className="m-0 mt-2 text-xs text-muted">{t("daily.myRank", { rank: board.data.myRank, total: board.data.total })}</p>
+            ) : null}
+          </SectionCard>
+        </div>
+      </div>
+    </div>
+  );
+}

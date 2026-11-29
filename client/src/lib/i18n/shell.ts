@@ -9,6 +9,7 @@ export const shellWords: Dictionary = {
   "nav.timer": ["Bấm giờ", "Timer"],
   "nav.history": ["Kết quả", "History"],
   "nav.study": ["Học thêm", "Study"],
+  "nav.daily": ["Hằng ngày", "Daily"],
   "nav.rooms": ["Thi đấu", "Rooms"],
   "nav.rankings": ["Xếp hạng", "Rankings"],
   "nav.wca": ["Giải WCA", "WCA"],

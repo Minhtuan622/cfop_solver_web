@@ -80,6 +80,7 @@ import {
   Trophy as TrophyGlyph,
   Undo2 as Undo2Glyph,
   X as XGlyph,
+  Flame as FlameGlyph,
   Minus as MinusGlyph,
   Plus as PlusGlyph,
   ArrowUpRight as ArrowUpRightGlyph,
@@ -180,6 +181,7 @@ export const Trash2 = icon(Trash2Glyph);
 export const Trophy = icon(TrophyGlyph);
 export const Undo2 = icon(Undo2Glyph);
 export const X = icon(XGlyph);
+export const Flame = icon(FlameGlyph);
 export const Minus = icon(MinusGlyph);
 export const Plus = icon(PlusGlyph);
 export const ArrowUpRight = icon(ArrowUpRightGlyph);

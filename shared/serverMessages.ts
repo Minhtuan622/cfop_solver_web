@@ -108,4 +108,5 @@ export const serverMessageKeys: Record<string, string> = {
   "Thông báo ôn tập chưa được bật trên máy chủ.": "push.errorNotConfigured",
   "Địa chỉ nhận thông báo không hợp lệ.": "push.errorEndpoint",
   "Bạn đã bật thông báo trên quá nhiều trình duyệt.": "push.errorTooMany",
+  "Bạn đã nộp kết quả hằng ngày cho nội dung này.": "daily.errorAlreadySubmitted",
 };
