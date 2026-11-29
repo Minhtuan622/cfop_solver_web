@@ -86,9 +86,6 @@ export function FacebookSignInButton({
       >
         {label ?? t("account.facebookSignIn")}
       </Button>
-      {!ready ? (
-        <p className="mt-2 mb-0 text-xs text-muted">{t("account.facebookUnconfigured")}</p>
-      ) : null}
     </div>
   );
 }
