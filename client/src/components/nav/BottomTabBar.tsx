@@ -1,0 +1,90 @@
+import { useState } from "react";
+import { Link, useLocation } from "wouter";
+import { MoreHorizontal } from "@/components/ui/Icon";
+import { Sheet } from "@/components/ui/Sheet";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { cn } from "@/lib/utils";
+import { MORE_GROUPS, PRIMARY_TABS, type NavDestination } from "./navDestinations";
+
+const TAB_CLASS =
+  "flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 text-[11px] font-semibold leading-tight transition-colors";
+
+/** Thanh tab dưới cho điện thoại: bốn đích dùng nhiều nhất, còn lại trong sheet "Thêm". */
+export function BottomTabBar() {
+  const [location] = useLocation();
+  const path = location.split("?")[0];
+  const { t } = useLanguage();
+  const [moreOpen, setMoreOpen] = useState(false);
+  const moreActive = MORE_GROUPS.some(group => group.items.some(item => item.active(path)));
+
+  return (
+    <>
+      <nav
+        data-focus-hide
+        aria-label={t("nav.main")}
+        className="fixed inset-x-0 bottom-0 z-40 flex items-stretch gap-1 bg-surface px-2 pt-1.5 pb-[calc(0.375rem+env(safe-area-inset-bottom))] md:hidden"
+      >
+        {PRIMARY_TABS.map(tab => (
+          <TabLink key={tab.href} tab={tab} active={tab.active(path)} />
+        ))}
+        <button
+          type="button"
+          className={cn(TAB_CLASS, moreActive ? "bg-primary-soft text-primary" : "text-muted")}
+          aria-haspopup="dialog"
+          aria-expanded={moreOpen}
+          onClick={() => setMoreOpen(true)}
+        >
+          <MoreHorizontal aria-hidden="true" className="text-xl" />
+          {t("nav.more")}
+        </button>
+      </nav>
+      <Sheet open={moreOpen} onOpenChange={setMoreOpen} title={t("nav.moreLabel")}>
+        <div className="flex flex-col gap-4">
+          {MORE_GROUPS.map(group => (
+            <section key={group.id} aria-label={t(group.labelKey)}>
+              <p className="m-0 px-2 pb-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">
+                {t(group.labelKey)}
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                {group.items.map(item => {
+                  const Icon = item.icon;
+                  const active = item.active(path);
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => setMoreOpen(false)}
+                      aria-current={active ? "page" : undefined}
+                      className={cn(
+                        "flex min-h-14 items-center gap-3 rounded-2xl px-4 text-sm font-semibold",
+                        active ? "bg-primary-soft text-primary" : "bg-surface-2 text-ink"
+                      )}
+                    >
+                      <Icon aria-hidden="true" className="text-xl" />
+                      {t(item.labelKey)}
+                    </Link>
+                  );
+                })}
+              </div>
+            </section>
+          ))}
+        </div>
+      </Sheet>
+    </>
+  );
+}
+
+function TabLink({ tab, active }: { tab: NavDestination; active: boolean }) {
+  const { t } = useLanguage();
+  const Icon = tab.icon;
+  return (
+    <Link
+      href={tab.href}
+      aria-current={active ? "page" : undefined}
+      className={cn(TAB_CLASS, active ? "bg-primary-soft text-primary" : "text-muted")}
+    >
+      <Icon aria-hidden="true" className="text-xl" />
+      {t(tab.labelKey)}
+    </Link>
+  );
+}

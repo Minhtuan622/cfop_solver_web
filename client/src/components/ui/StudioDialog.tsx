@@ -37,7 +37,7 @@ export function Dialog({
         />
         <DialogPrimitive.Content
           className={cn(
-            "fixed inset-x-3 top-3 z-50 flex max-h-[calc(100dvh-1.5rem)] flex-col overflow-hidden rounded-[1.6rem] bg-surface sm:inset-x-auto sm:left-1/2 sm:top-1/2 sm:max-h-[min(88vh,56rem)] sm:w-full sm:max-w-2xl sm:-translate-x-1/2 sm:-translate-y-1/2",
+            "animate-sheet-up fixed inset-x-0 bottom-0 z-50 flex max-h-[92dvh] flex-col overflow-hidden rounded-b-none rounded-t-[1.6rem] bg-surface pb-[env(safe-area-inset-bottom)] sm:animate-none sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:max-h-[min(88vh,56rem)] sm:w-full sm:max-w-2xl sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-[1.6rem] sm:pb-0",
             dialogClassName
           )}
           onCloseAutoFocus={event => {

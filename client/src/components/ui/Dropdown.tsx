@@ -2,6 +2,7 @@ import { type PointerEvent as ReactPointerEvent, type ReactNode, useCallback, us
 import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
 import { Check, ChevronDown } from "@/components/ui/Icon";
 import { cn } from "@/lib/utils";
+import { useSheetMode } from "@/lib/useSheetMode";
 
 export type DropdownProps = {
   button: ReactNode;
@@ -54,6 +55,7 @@ export function Dropdown({
   openOnHover = true,
   children,
 }: DropdownProps) {
+  const sheet = useSheetMode();
   const [open, setOpen] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
@@ -67,7 +69,7 @@ export function Dropdown({
   useEffect(() => clearTimer, [clearTimer]);
 
   const schedule = (next: boolean) => (event: ReactPointerEvent) => {
-    if (!openOnHover || event.pointerType !== "mouse") return;
+    if (!openOnHover || sheet || event.pointerType !== "mouse") return;
     clearTimer();
     timer.current = setTimeout(
       () => {
@@ -79,7 +81,7 @@ export function Dropdown({
     );
   };
   const cancel = (event: ReactPointerEvent) => {
-    if (!openOnHover || event.pointerType !== "mouse") return;
+    if (!openOnHover || sheet || event.pointerType !== "mouse") return;
     clearTimer();
   };
 
@@ -128,7 +130,16 @@ export function Dropdown({
           </button>
         </DropdownMenuPrimitive.Trigger>
         <DropdownMenuPrimitive.Portal>
+          {sheet && open ? (
+            <div
+              className="fixed inset-0 z-[45] bg-ink/40"
+              aria-hidden="true"
+              data-testid="dropdown-sheet-backdrop"
+              onClick={() => setOpen(false)}
+            />
+          ) : null}
           <DropdownMenuPrimitive.Content
+            data-dropdown-sheet={sheet ? "true" : undefined}
             id={id}
             align={align}
             sideOffset={6}
@@ -152,6 +163,8 @@ export function Dropdown({
             }}
             className={cn(
               "z-50 min-w-52 overflow-y-auto rounded-2xl bg-menu p-1.5",
+              sheet &&
+                "animate-sheet-up max-h-[75dvh] w-full min-w-0 rounded-b-none rounded-t-[1.6rem] p-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]",
               menuClassName
             )}
           >

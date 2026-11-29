@@ -5,6 +5,8 @@ import ErrorBoundary from "./components/ui/ErrorBoundary";
 import { LanguageProvider } from "./contexts/LanguageContext";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { AppNav } from "./components/AppNav";
+import { BottomTabBar } from "./components/nav/BottomTabBar";
+import { SideRail } from "./components/nav/SideRail";
 import { SkeletonCard } from "./components/ui/StudioUI";
 import { AppToaster } from "./components/ui/AppToaster";
 import { useLanguage } from "./contexts/LanguageContext";
@@ -150,10 +152,16 @@ function AppShell() {
         {t("nav.skip")}
       </a>
       <AppNav />
-      <main id="main-content" className="flex-1 py-5 lg:py-7">
-        <Router />
-      </main>
-      <AppFooter />
+      <div className="flex flex-1 gap-3 md:px-3 xl:block xl:px-0">
+        <SideRail className="hidden md:flex xl:hidden" />
+        <div className="flex min-w-0 flex-1 flex-col pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0">
+          <main id="main-content" className="flex-1 py-5 lg:py-7">
+            <Router />
+          </main>
+          <AppFooter />
+        </div>
+      </div>
+      <BottomTabBar />
       <AppToaster />
     </div>
   );
