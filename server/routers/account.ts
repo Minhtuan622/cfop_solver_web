@@ -5,13 +5,12 @@ import { configuredGoogleClientId, verifyGoogleIdToken } from "../services/googl
 import { configuredFacebookApp, verifyFacebookAccessToken } from "../services/facebookAuth";
 import { clearCfopAccountBrowserSession, createCfopAccountBrowserSession, currentSessionTokenHash, hashPassword, hashSessionToken, normalizeEmail, verifyPassword } from "../services/cfopAccountAuth";
 import { passwordResetEmailConfigured, sendCfopPasswordResetEmail } from "../services/cfopPasswordResetMail";
-import { createCfopAccount, createCfopPasswordResetToken, consumeCfopPasswordResetToken, findCfopAccountByEmail, findCfopAccountPublicById, getCfopAccountCloudState, markCfopAccountSignedIn, saveCfopAccountCloudState, updateCfopAccountAvatar, updateCfopAccountPassword, updateCfopAccountProfile, findCfopIdentity, linkCfopIdentity, unlinkCfopIdentity, listCfopIdentities, type OAuthProvider } from "../db";
+import { createCfopAccount, createCfopPasswordResetToken, consumeCfopPasswordResetToken, findCfopAccountByEmail, findCfopAccountPublicById, getCfopAccountCloudState, markCfopAccountSignedIn, saveCfopAccountCloudState, updateCfopAccountPassword, updateCfopAccountProfile, findCfopIdentity, linkCfopIdentity, unlinkCfopIdentity, listCfopIdentities, type OAuthProvider } from "../db";
 import type { GoogleIdentity } from "../services/googleAuth";
 import type { FacebookIdentity } from "../services/facebookAuth";
 import { cfopAccountProcedure, publicProcedure, rateLimitMiddleware, router } from "../_core/trpc";
-import { storagePut, isStorageEnabled } from "../services/storage";
 import { accountWcaRouter } from "./wca";
-import { avatarInput, cloudStateInput, credentialsInput, passwordInput, profileInput } from "./inputs";
+import { cloudStateInput, credentialsInput, passwordInput, profileInput } from "./inputs";
 
 function emailSubject(input: unknown) {
   const email = (input as { email?: unknown } | null)?.email;
@@ -28,17 +27,6 @@ function validateCloudPayload(payload: unknown) {
 function normalizeCloudPayload(input: { schemaVersion?: 1 | 2; version?: 1 | 2; baseVersion?: number | null } & Record<string, unknown>) {
   const { schemaVersion, version, baseVersion: _baseVersion, ...rest } = input;
   return { ...rest, schema: "cfop-account-cloud-state", schemaVersion: schemaVersion ?? version };
-}
-
-function validateAvatarBytes(data: string, contentType: "image/jpeg" | "image/png" | "image/webp") {
-  if (!/^[A-Za-z0-9+/=]+$/.test(data)) throw new TRPCError({ code: "BAD_REQUEST", message: "Ảnh đại diện không đúng định dạng." });
-  const bytes = Buffer.from(data, "base64");
-  if (!bytes.length || bytes.length > 2 * 1024 * 1024) throw new TRPCError({ code: "PAYLOAD_TOO_LARGE", message: "Ảnh đại diện phải nhỏ hơn 2 MB." });
-  const png = bytes.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]));
-  const jpeg = bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
-  const webp = bytes.subarray(0, 4).toString("ascii") === "RIFF" && bytes.subarray(8, 12).toString("ascii") === "WEBP";
-  if ((contentType === "image/png" && !png) || (contentType === "image/jpeg" && !jpeg) || (contentType === "image/webp" && !webp)) throw new TRPCError({ code: "BAD_REQUEST", message: "Nội dung ảnh không khớp định dạng đã chọn." });
-  return bytes;
 }
 
 async function resolveOAuthAccount(provider: OAuthProvider, identity: GoogleIdentity | FacebookIdentity) {
@@ -58,7 +46,6 @@ async function resolveOAuthAccount(provider: OAuthProvider, identity: GoogleIden
 
 export const accountRouter = router({
   me: publicProcedure.query(async ({ ctx }) => ctx.cfopAccount ? findCfopAccountPublicById(ctx.cfopAccount.id) : null),
-  storageStatus: publicProcedure.query(() => ({ enabled: isStorageEnabled() })),
   googleConfigured: publicProcedure.query(() => Boolean(configuredGoogleClientId())),
   googleLogin: publicProcedure
     .input(z.object({ idToken: z.string().min(1).max(4096) }))
@@ -129,20 +116,6 @@ export const accountRouter = router({
       return listCfopIdentities(ctx.cfopAccount.id);
     }),
   updateProfile: cfopAccountProcedure.input(profileInput).mutation(async ({ ctx, input }) => { await updateCfopAccountProfile(ctx.cfopAccount.id, input); return findCfopAccountPublicById(ctx.cfopAccount.id); }),
-  uploadAvatar: cfopAccountProcedure.input(avatarInput).mutation(async ({ ctx, input }) => {
-    const bytes = validateAvatarBytes(input.data, input.contentType);
-    const extension = input.contentType === "image/jpeg" ? "jpg" : input.contentType.slice("image/".length);
-    try {
-      const stored = await storagePut(`cfop-accounts/${ctx.cfopAccount.id}/avatar.${extension}`, bytes, input.contentType);
-      await updateCfopAccountAvatar(ctx.cfopAccount.id, stored.url);
-      return findCfopAccountPublicById(ctx.cfopAccount.id);
-    } catch (error) {
-      if ((error as { code?: string })?.code === "PRECONDITION_FAILED") {
-        throw new TRPCError({ code: "PRECONDITION_FAILED", message: (error as Error).message });
-      }
-      throw error;
-    }
-  }),
   cloudState: router({
     get: cfopAccountProcedure.query(async ({ ctx }) => { const state = await getCfopAccountCloudState(ctx.cfopAccount.id); return state ? { payload: state.payload, updatedAt: state.updatedAt, revision: state.version } : null; }),
     save: cfopAccountProcedure.input(cloudStateInput).mutation(async ({ ctx, input }) => {

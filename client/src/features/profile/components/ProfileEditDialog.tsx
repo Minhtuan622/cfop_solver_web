@@ -1,9 +1,8 @@
-import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { Input, Textarea } from "@/components/ui/FormControls";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/StudioDialog";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { initials } from "../lib/profilePresentation";
 
 export type ProfileDetailsValues = { displayName: string; bio: string; goalSeconds: string };
 
@@ -11,19 +10,13 @@ export function ProfileEditDialog({
   open,
   onOpenChange,
   account,
-  avatarUploadEnabled,
-  avatarPending,
-  onChooseAvatar,
   savePending,
   error,
   onSubmit,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  account: { displayName: string; bio?: string | null; avatarUrl?: string | null; goalMs?: number | null };
-  avatarUploadEnabled: boolean;
-  avatarPending: boolean;
-  onChooseAvatar: (event: ChangeEvent<HTMLInputElement>) => void;
+  account: { displayName: string; bio?: string | null; goalMs?: number | null };
   savePending: boolean;
   error: string;
   onSubmit: (values: ProfileDetailsValues) => void;
@@ -51,30 +44,6 @@ export function ProfileEditDialog({
           <DialogDescription>{t("profile.editProfileHint")}</DialogDescription>
         </DialogHeader>
         <form id="profile-edit-form" onSubmit={submit} className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-6 pb-2">
-          <div className="flex items-center gap-4">
-            <div className="grid size-14 shrink-0 place-items-center overflow-hidden rounded-full bg-surface-3 text-lg font-semibold text-ink">
-              {account.avatarUrl ? (
-                <img src={account.avatarUrl} alt={t("profile.avatarAlt")} className="h-full w-full object-cover" />
-              ) : (
-                initials(account.displayName)
-              )}
-            </div>
-            {avatarUploadEnabled ? (
-              <div className="flex flex-col items-start gap-1.5">
-                <label className="inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full bg-transparent px-3 py-1.5 text-xs font-semibold leading-none text-primary transition focus-within:ring-4 focus-within:ring-primary/20 hover:bg-primary-soft">
-                  {avatarPending ? t("profile.avatarUploadPending") : t("profile.avatarUpload")}
-                  <input
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    className="sr-only"
-                    onChange={onChooseAvatar}
-                    disabled={avatarPending}
-                  />
-                </label>
-                <span className="text-xs text-muted">{t("profile.avatarHint")}</span>
-              </div>
-            ) : null}
-          </div>
           <label className="block text-sm font-medium text-ink">
             {t("profile.displayName")}
             <Input

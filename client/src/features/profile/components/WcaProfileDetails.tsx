@@ -1,73 +1,86 @@
 import { useState } from "react";
-import { PersonCircle } from "@/components/ui/Icon";
-import { Button } from "@/components/ui/Button";
+import { ArrowDown, ArrowUp, Calendar3, ChevronDown, Layers, Medal, Trophy } from "@/components/ui/Icon";
 import { LoadingTransition } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { formatSolveTime, type SolveHistoryEntry } from "@/lib/solveHistory";
 import { wcaTimerComparison } from "@/features/wca/lib/wcaTimerComparison";
 import {
+  compareBarWidths,
   comparisonMessage,
   formatWcaTime,
+  rankParts,
   rankSummary,
   wcaEventName,
   type WcaProfileData,
   type WcaRecordRow,
 } from "../lib/profilePresentation";
 
-function WcaTimerComparison({
-  entries,
-  record,
-}: {
-  entries: SolveHistoryEntry[];
-  record: Pick<WcaRecordRow, "singleCentiseconds" | "averageCentiseconds">;
-}) {
-  const { t } = useLanguage();
-  const rows = wcaTimerComparison(entries, record);
+const chipClass = "inline-flex items-center gap-1 rounded-full bg-surface px-2.5 py-1 text-xs font-semibold text-muted";
+const NO_RANKS = { world: null, continental: null, country: null };
+
+function PrTile({ label, time, ranks }: { label: string; time: number | null | undefined; ranks: WcaRecordRow["singleRanks"] }) {
+  const { language } = useLanguage();
   return (
-    <div className="mt-4">
-      <h3 className="text-sm font-semibold tracking-tight mb-1">
-        {t("profile.compare.title")}
-      </h3>
-      <p className="text-sm text-muted mb-2">{t("profile.compare.hint")}</p>
-      <div className="w-full overflow-x-auto">
-        <table className="w-full text-left text-sm [&_th]:px-3 [&_th]:py-2.5 [&_th]:align-middle [&_th]:font-semibold [&_th]:text-muted [&_td]:px-3 [&_td]:py-2.5 [&_td]:align-middle [&_th]:py-1.5 [&_td]:py-1.5 align-middle mb-0">
-          <thead>
-            <tr>
-              <th scope="col">{t("profile.compare.metric")}</th>
-              <th scope="col">{t("profile.compare.timer")}</th>
-              <th scope="col">{t("profile.compare.wca")}</th>
-              <th scope="col">{t("profile.compare.delta")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map(row => (
-              <tr key={row.key}>
-                <th scope="row">{row.label}</th>
-                <td>
-                  {row.timerMs === null ? "—" : formatSolveTime(row.timerMs)}
-                </td>
-                <td>{row.wcaMs === null ? "—" : formatSolveTime(row.wcaMs)}</td>
-                <td
-                  className={
-                    row.deltaMs === null
-                      ? "text-muted"
-                      : row.deltaMs < 0
-                        ? "text-success"
-                        : row.deltaMs > 0
-                          ? "text-primary"
-                          : "text-muted"
-                  }
-                >
-                  {comparisonMessage(row.deltaMs, t)}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+    <div className="rounded-panel bg-surface-2 p-4">
+      <p className="m-0 text-sm text-muted">{label}</p>
+      <p className="m-0 mt-1 text-4xl font-semibold tabular-nums tracking-tight text-ink">{formatWcaTime(time)}</p>
+      <div className="mt-3 flex flex-wrap gap-1.5">
+        {rankParts(ranks, language).map(part => (
+          <span key={part} className={chipClass}>
+            {part}
+          </span>
+        ))}
       </div>
-      <p className="text-sm text-muted mb-0 mt-2">
-        {t("profile.compare.footer")}
-      </p>
+    </div>
+  );
+}
+
+function CompareRow({ row }: { row: ReturnType<typeof wcaTimerComparison>[number] }) {
+  const { t } = useLanguage();
+  const widths = compareBarWidths(row.timerMs, row.wcaMs);
+  const timerFaster = row.deltaMs !== null && row.deltaMs < 0;
+  const wcaFaster = row.deltaMs !== null && row.deltaMs > 0;
+  return (
+    <div>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <p className="m-0 text-sm font-medium text-ink">{row.label}</p>
+        <span
+          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${timerFaster ? "bg-success-soft text-success" : wcaFaster ? "bg-warning-soft text-ink" : "bg-surface-2 text-muted"}`}
+        >
+          {timerFaster ? <ArrowDown className="text-xs" aria-hidden="true" /> : null}
+          {wcaFaster ? <ArrowUp className="text-xs" aria-hidden="true" /> : null}
+          {comparisonMessage(row.deltaMs, t)}
+        </span>
+      </div>
+      <div className="mt-2 space-y-1.5">
+        {([
+          ["profile.compare.timer", row.timerMs, widths?.timer, "bg-primary"],
+          ["profile.compare.wca", row.wcaMs, widths?.wca, "bg-surface-3"],
+        ] as const).map(([key, ms, width, tone]) => (
+          <div key={key} className="flex items-center gap-3 text-xs">
+            <span className="w-12 shrink-0 text-muted">{t(key)}</span>
+            <span className="flex min-w-0 flex-1 items-center">
+              {width ? <span className={`h-2 rounded-full ${tone}`} style={{ width: `${width}%` }} /> : null}
+            </span>
+            <b className="w-16 shrink-0 text-right font-semibold tabular-nums text-ink">{ms === null ? "—" : formatSolveTime(ms)}</b>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Counter({ icon, label, value, detail }: { icon: React.ReactNode; label: string; value: string; detail?: string }) {
+  return (
+    <div className="flex min-w-0 items-center gap-3 rounded-panel bg-surface-2 p-3">
+      <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-surface text-muted">{icon}</span>
+      <div className="min-w-0">
+        <p className="m-0 text-xs text-muted">{label}</p>
+        <p className="m-0 text-base font-semibold text-ink">
+          {value}
+          {detail ? <span className="ml-1.5 text-sm font-normal text-muted">{detail}</span> : null}
+        </p>
+      </div>
     </div>
   );
 }
@@ -81,152 +94,92 @@ export function WcaProfileDetails({
 }) {
   const { language, t } = useLanguage();
   const [showAllRecords, setShowAllRecords] = useState(false);
-  const threeByThree = profile.personalRecords.find(
-    record => record.eventId === "333"
-  );
+  const threeByThree = profile.personalRecords.find(record => record.eventId === "333");
   const locale = language === "vi" ? "vi-VN" : "en-US";
+  const rows = wcaTimerComparison(
+    entries,
+    threeByThree ?? { singleCentiseconds: null, averageCentiseconds: null }
+  );
   return (
-    <LoadingTransition className="mt-4">
-      <div className="flex flex-wrap items-center gap-4">
-        <div
-          className="rounded-full bg-surface-2 overflow-hidden shrink-0 flex items-center justify-center"
-          style={{ width: 58, height: 58 }}
-        >
-          {profile.avatarUrl ? (
-            <img
-              src={profile.avatarUrl}
-              alt={t("profile.wcaAvatarAlt", { name: profile.name })}
-              className="w-full h-full object-cover"
-              referrerPolicy="no-referrer"
-            />
-          ) : (
-            <PersonCircle className="text-2xl" />
-          )}
-        </div>
-        <div>
-          <p className="font-semibold mb-0">{profile.name}</p>
-          <p className="text-sm text-muted mb-0">
-            {profile.wcaId} ·{" "}
-            {profile.countryName ||
-              profile.countryIso2 ||
-              t("profile.wcaCountryUnknown")}
-          </p>
-        </div>
+    <LoadingTransition className="mt-5 space-y-5">
+      <div className="grid gap-3 sm:grid-cols-2">
+        <PrTile label={t("profile.compare.single")} time={threeByThree?.singleCentiseconds} ranks={threeByThree?.singleRanks ?? NO_RANKS} />
+        <PrTile label={t("profile.compare.average")} time={threeByThree?.averageCentiseconds} ranks={threeByThree?.averageRanks ?? NO_RANKS} />
       </div>
-      <div className="grid grid-cols-12 gap-2 text-sm mt-2">
-        <div className="col-span-6">
-          <p className="text-muted mb-0">{t("profile.compare.single")}</p>
-          <p className="mb-0 font-semibold">
-            {formatWcaTime(threeByThree?.singleCentiseconds)}
-          </p>
-        </div>
-        <div className="col-span-6">
-          <p className="text-muted mb-0">{t("profile.compare.average")}</p>
-          <p className="mb-0 font-semibold">
-            {formatWcaTime(threeByThree?.averageCentiseconds)}
-          </p>
-        </div>
-        <div className="col-span-6">
-          <p className="text-muted mb-0">{t("profile.wcaSolves")}</p>
-          <p className="mb-0 font-semibold">
-            {profile.competitionCount.toLocaleString(locale)} /{" "}
-            {profile.totalSolves.toLocaleString(locale)}
-          </p>
-        </div>
-        <div className="col-span-6">
-          <p className="text-muted mb-0">{t("profile.wcaMedals")}</p>
-          <p className="mb-0 font-semibold">
-            {profile.medals.total.toLocaleString(locale)}{" "}
-            <span className="text-muted font-normal">
-              {t("profile.wcaMedalsBreakdown", {
-                gold: profile.medals.gold,
-                silver: profile.medals.silver,
-                bronze: profile.medals.bronze,
-              })}
-            </span>
-          </p>
-        </div>
-        <div className="col-span-6">
-          <p className="text-muted mb-0">{t("profile.wcaRecords")}</p>
-          <p className="mb-0 font-semibold">
-            {profile.records.total.toLocaleString(locale)}{" "}
-            <span className="text-muted font-normal">
-              {t("profile.wcaRecordsBreakdown", {
-                world: profile.records.world,
-                continental: profile.records.continental,
-                national: profile.records.national,
-              })}
-            </span>
-          </p>
-        </div>
-        <div className="col-span-6">
-          <p className="text-muted mb-0">{t("profile.wcaRank")}</p>
-          <p className="mb-0 font-semibold">
-            {rankSummary(
-              threeByThree?.averageRanks ?? {
-                world: null,
-                continental: null,
-                country: null,
-              },
-              language
-            )}
-          </p>
-        </div>
-      </div>
-      <WcaTimerComparison
-        entries={entries}
-        record={
-          threeByThree ?? {
-            singleCentiseconds: null,
-            averageCentiseconds: null,
-          }
-        }
-      />
-      <Button
-        variant="secondary"
-        size="sm"
-        className="mt-4"
-        type="button"
 
-        aria-expanded={showAllRecords}
-        onClick={() => setShowAllRecords(value => !value)}
-      >
-        {showAllRecords
-          ? t("profile.wcaRecordsHide")
-          : t("profile.wcaRecordsToggle", {
-              count: profile.personalRecords.length,
-            })}
-      </Button>
-      {showAllRecords ? (
-        <div className="w-full overflow-x-auto mt-4">
-          <table className="w-full text-left text-sm [&_th]:px-3 [&_th]:py-2.5 [&_th]:align-middle [&_th]:font-semibold [&_th]:text-muted [&_td]:px-3 [&_td]:py-2.5 [&_td]:align-middle [&_th]:py-1.5 [&_td]:py-1.5 align-middle mb-0">
-            <thead>
-              <tr>
-                <th scope="col">{t("profile.wcaEvent")}</th>
-                <th scope="col">{t("profile.wcaSingle")}</th>
-                <th scope="col">{t("profile.wcaAverage")}</th>
-                <th scope="col">{t("profile.wcaRankSingle")}</th>
-                <th scope="col">{t("profile.wcaRankAverage")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {profile.personalRecords.map(record => (
-                <tr key={record.eventId}>
-                  <th scope="row">{wcaEventName(record.eventId, language)}</th>
-                  <td>{formatWcaTime(record.singleCentiseconds)}</td>
-                  <td>{formatWcaTime(record.averageCentiseconds)}</td>
-                  <td className="text-sm">
-                    {rankSummary(record.singleRanks, language)}
-                  </td>
-                  <td className="text-sm">
-                    {rankSummary(record.averageRanks, language)}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      <div>
+        <h3 className="m-0 text-sm font-semibold text-ink">{t("profile.compare.title")}</h3>
+        <p className="m-0 mt-0.5 text-xs text-muted">{t("profile.compare.hint")}</p>
+        <div className="mt-4 space-y-5">
+          {rows.map(row => (
+            <CompareRow key={row.key} row={row} />
+          ))}
         </div>
-      ) : null}
+      </div>
+
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Counter icon={<Calendar3 aria-hidden="true" />} label={t("profile.wcaCompetitions")} value={profile.competitionCount.toLocaleString(locale)} />
+        <Counter icon={<Layers aria-hidden="true" />} label={t("profile.wcaSolves")} value={profile.totalSolves.toLocaleString(locale)} />
+        <Counter
+          icon={<Medal aria-hidden="true" />}
+          label={t("profile.wcaMedals")}
+          value={profile.medals.total.toLocaleString(locale)}
+          detail={t("profile.wcaMedalsBreakdown", { gold: profile.medals.gold, silver: profile.medals.silver, bronze: profile.medals.bronze })}
+        />
+        <Counter
+          icon={<Trophy aria-hidden="true" />}
+          label={t("profile.wcaRecords")}
+          value={profile.records.total.toLocaleString(locale)}
+          detail={t("profile.wcaRecordsBreakdown", { world: profile.records.world, continental: profile.records.continental, national: profile.records.national })}
+        />
+      </div>
+
+      <div>
+        <button
+          type="button"
+          aria-expanded={showAllRecords}
+          onClick={() => setShowAllRecords(value => !value)}
+          className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-panel bg-surface-2 px-4 py-3 text-left text-sm font-semibold text-ink transition-colors hover:bg-surface-3"
+        >
+          {showAllRecords
+            ? t("profile.wcaRecordsHide")
+            : t("profile.wcaRecordsToggle", { count: profile.personalRecords.length })}
+          <ChevronDown aria-hidden="true" className={showAllRecords ? "rotate-180" : ""} />
+        </button>
+        {showAllRecords ? (
+          <div className="mt-3 w-full overflow-x-auto">
+            <table className="w-full text-left text-sm [&_td]:px-3 [&_td]:py-2 [&_td]:align-middle [&_th]:px-3 [&_th]:py-2 [&_th]:align-middle [&_th]:font-semibold [&_th]:text-muted">
+              <thead>
+                <tr>
+                  <th scope="col">{t("profile.wcaEvent")}</th>
+                  <th scope="col">{t("profile.wcaSingle")}</th>
+                  <th scope="col">{t("profile.wcaAverage")}</th>
+                  <th scope="col">{t("profile.wcaRankSingle")}</th>
+                  <th scope="col">{t("profile.wcaRankAverage")}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {profile.personalRecords.map(record => (
+                  <tr key={record.eventId}>
+                    <th scope="row" className="!font-medium !text-ink">
+                      <span className="flex items-center gap-2.5">
+                        <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-surface-2 text-[10px] font-bold uppercase text-muted">
+                          {record.eventId.slice(0, 3)}
+                        </span>
+                        {wcaEventName(record.eventId, language)}
+                      </span>
+                    </th>
+                    <td className="tabular-nums">{formatWcaTime(record.singleCentiseconds)}</td>
+                    <td className="tabular-nums">{formatWcaTime(record.averageCentiseconds)}</td>
+                    <td className="text-muted">{rankSummary(record.singleRanks, language)}</td>
+                    <td className="text-muted">{rankSummary(record.averageRanks, language)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : null}
+      </div>
     </LoadingTransition>
   );
 }

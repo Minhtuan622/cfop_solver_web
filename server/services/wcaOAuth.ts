@@ -1,7 +1,7 @@
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { parseCookie } from "cookie";
 import type { Request, Response } from "express";
-import { consumeCfopWcaOauthState, createCfopAccount, createCfopWcaOauthState, findCfopAccountByEmail, findCfopAccountByWcaId, updateCfopAccountWcaId } from "../db";
+import { consumeCfopWcaOauthState, createCfopAccount, updateCfopAccountAvatar, createCfopWcaOauthState, findCfopAccountByEmail, findCfopAccountByWcaId, updateCfopAccountWcaId } from "../db";
 import { hashPassword, normalizeEmail } from "./cfopAccountAuth";
 import { isSecureRequest } from "../_core/cookies";
 
@@ -76,14 +76,22 @@ export async function completeWcaOAuth(input: { code: string; state: string; act
   const me = await fetchWcaMe(config, input.code);
   const wcaId = normalizeWcaId(me.wcaId);
   try {
-    const account = await updateCfopAccountWcaId(input.activeAccountId, wcaId);
+    await updateCfopAccountWcaId(input.activeAccountId, wcaId);
+    const account = await updateCfopAccountAvatar(input.activeAccountId, me.avatarUrl);
     return { wcaId, account };
   } catch {
     throw new WcaOAuthError("Không thể xác minh tài khoản WCA. Hãy thử liên kết lại.", "LINK_FAILED");
   }
 }
 
-type WcaMe = { userId: string; wcaId: unknown; email: string; name: string };
+type WcaMe = { userId: string; wcaId: unknown; email: string; name: string; avatarUrl: string | null };
+
+/** Ảnh WCA là avatar duy nhất của tài khoản; chỉ nhận URL https. */
+export function wcaAvatarUrl(avatar: unknown): string | null {
+  const a = (avatar ?? {}) as { thumb_url?: unknown; url?: unknown };
+  const url = typeof a.thumb_url === "string" && a.thumb_url ? a.thumb_url : typeof a.url === "string" ? a.url : "";
+  return /^https:\/\//.test(url) && url.length <= 500 ? url : null;
+}
 
 async function fetchWcaMe(config: WcaOauthConfig, code: string): Promise<WcaMe> {
   const payload = new URLSearchParams({ grant_type: "authorization_code", code, client_id: config.clientId, client_secret: config.clientSecret, redirect_uri: config.redirectUri });
@@ -96,13 +104,14 @@ async function fetchWcaMe(config: WcaOauthConfig, code: string): Promise<WcaMe> 
     if (!accessToken) throw new Error("token");
     const meResponse = await fetch(WCA_ME_URL, { headers: { Authorization: `Bearer ${accessToken}`, Accept: "application/json" } });
     if (!meResponse.ok) throw new Error("me");
-    const body = await meResponse.json() as { me?: { id?: unknown; wca_id?: unknown; email?: unknown; name?: unknown } };
+    const body = await meResponse.json() as { me?: { id?: unknown; wca_id?: unknown; email?: unknown; name?: unknown; avatar?: unknown } };
     const me = body.me ?? {};
     return {
       userId: typeof me.id === "number" || typeof me.id === "string" ? String(me.id) : "",
       wcaId: me.wca_id,
       email: typeof me.email === "string" ? normalizeEmail(me.email) : "",
       name: typeof me.name === "string" ? me.name.trim() : "",
+      avatarUrl: wcaAvatarUrl(me.avatar),
     };
   } catch {
     throw new WcaOAuthError("Không thể xác minh tài khoản WCA. Hãy thử liên kết lại.", "LINK_FAILED");
@@ -159,7 +168,7 @@ export async function completeWcaLogin(code: string) {
     throw new WcaOAuthError("Tài khoản WCA này chưa có WCA ID.", "NO_WCA_ID");
   }
   const existing = await findCfopAccountByWcaId(wcaId);
-  if (existing) return existing;
+  if (existing) return (existing.avatarUrl || null) === me.avatarUrl ? existing : await updateCfopAccountAvatar(existing.id, me.avatarUrl);
   if (!me.email || !me.email.includes("@")) throw new WcaOAuthError("WCA không trả về email.", "LINK_FAILED");
   if (await findCfopAccountByEmail(me.email)) {
     throw new WcaOAuthError("Email này đã có tài khoản CFOP.", "EMAIL_TAKEN");
@@ -170,7 +179,8 @@ export async function completeWcaLogin(code: string) {
       displayName: (me.name || me.email.split("@")[0]!).slice(0, 80),
       passwordHash: await hashPassword(randomBytes(32).toString("base64url")),
     });
-    return (await updateCfopAccountWcaId(account.id, wcaId)) ?? account;
+    await updateCfopAccountWcaId(account.id, wcaId);
+    return await updateCfopAccountAvatar(account.id, me.avatarUrl);
   } catch {
     throw new WcaOAuthError("Không thể tạo tài khoản từ WCA. Hãy thử lại.", "LINK_FAILED");
   }

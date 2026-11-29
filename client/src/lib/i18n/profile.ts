@@ -89,13 +89,10 @@ export const profileWords: Dictionary = {
   "profile.goalChip": ["Mục tiêu Ao5 · {goal}", "Ao5 goal · {goal}"],
   "profile.editProfile": ["Chỉnh sửa hồ sơ", "Edit profile"],
   "profile.editProfileHint": ["Tên, tiểu sử, mục tiêu và ảnh đại diện.", "Name, bio, goal and profile picture."],
-  "profile.avatarHint": ["JPG, PNG hoặc WebP, tối đa 2 MB", "JPG, PNG or WebP, up to 2 MB"],
   "profile.cancel": ["Hủy", "Cancel"],
   "profile.wcaOauthLinkPending": ["Đang mở WCA…", "Opening WCA…"],
 
   "profile.avatarAlt": ["Ảnh đại diện", "Profile picture"],
-  "profile.avatarUpload": ["Cắt và tải ảnh", "Crop and upload"],
-  "profile.avatarUploadPending": ["Đang tải…", "Uploading…"],
   "profile.displayName": ["Tên hiển thị", "Display name"],
   "profile.bio": ["Giới thiệu ngắn", "Short bio"],
   "profile.bioPlaceholder": ["Ví dụ: 3×3 speedcuber, đang học CFOP", "For example: 3×3 speedcuber learning CFOP"],
@@ -106,9 +103,6 @@ export const profileWords: Dictionary = {
   "profile.saveProfile": ["Lưu thay đổi", "Save changes"],
   "profile.saveProfilePending": ["Đang lưu…", "Saving…"],
   "profile.profileSaved": ["Đã cập nhật hồ sơ và mục tiêu.", "Profile and goal updated."],
-  "profile.avatarSaved": ["Đã cập nhật ảnh đại diện.", "Profile picture updated."],
-  "profile.avatarTypeError": ["Chọn ảnh JPG, PNG hoặc WebP nhỏ hơn 2 MB.", "Choose a JPG, PNG or WebP image under 2 MB."],
-  "profile.avatarReadError": ["Không đọc được ảnh đại diện đã cắt.", "The cropped picture could not be read."],
 
   "profile.passwordTitle": ["Đổi mật khẩu", "Change password"],
   "profile.passwordHint": [
@@ -145,19 +139,10 @@ export const profileWords: Dictionary = {
     "Could not link WCA. Try again, or enter the WCA ID manually.",
   ],
 
-  "profile.compare.title": ["So sánh WCA và Timer", "WCA vs Timer"],
-  "profile.compare.hint": [
-    "Đối chiếu personal best 3×3: dữ liệu WCA chính thức và lịch sử Timer lưu trên ứng dụng.",
-    "Matches the 3×3 personal best: the official WCA data against the Timer history stored in the app.",
-  ],
-  "profile.compare.metric": ["Chỉ số", "Metric"],
+  "profile.compare.title": ["So với Timer của bạn", "Against your Timer"],
+  "profile.compare.hint": ["3×3 · thanh ngắn hơn là nhanh hơn", "3×3 · a shorter bar is faster"],
   "profile.compare.timer": ["Timer", "Timer"],
   "profile.compare.wca": ["WCA", "WCA"],
-  "profile.compare.delta": ["Chênh lệch", "Difference"],
-  "profile.compare.footer": [
-    "Ao5 Timer dùng PB Ao5 trong lịch sử hiện có, loại lượt tốt nhất và chậm nhất. Đây là so sánh tham khảo; chỉ thành tích WCA là kết quả thi đấu chính thức.",
-    "Timer Ao5 uses the Ao5 PB in your existing history, dropping the fastest and slowest solves. This is a reference; only WCA results count as official competition results.",
-  ],
   "profile.compare.single": ["3×3 single", "3×3 single"],
   "profile.compare.average": ["3×3 average", "3×3 average"],
   "profile.compare.deltaMissing": ["Cần dữ liệu ở cả hai nguồn", "Both sources need data"],
@@ -167,7 +152,8 @@ export const profileWords: Dictionary = {
 
   "profile.wcaAvatarAlt": ["Ảnh WCA của {name}", "WCA picture of {name}"],
   "profile.wcaCountryUnknown": ["Quốc gia chưa rõ", "Unknown country"],
-  "profile.wcaSolves": ["Số giải / tổng solve", "Competitions / total solves"],
+  "profile.wcaSolves": ["Lượt giải", "Solves"],
+  "profile.wcaCompetitions": ["Giải", "Competitions"],
   "profile.wcaMedals": ["Huy chương", "Medals"],
   "profile.wcaMedalsBreakdown": ["({gold} V · {silver} B · {bronze} Đ)", "({gold} G · {silver} S · {bronze} B)"],
   "profile.wcaRecords": ["Kỷ lục WCA", "WCA records"],
@@ -175,32 +161,14 @@ export const profileWords: Dictionary = {
     "({world} TG · {continental} CL · {national} QG)",
     "({world} WR · {continental} CR · {national} NR)",
   ],
-  "profile.wcaRank": ["Rank 3×3 average", "3×3 average rank"],
-  "profile.wcaRecordsToggle": ["Xem {count} event", "See {count} events"],
-  "profile.wcaRecordsHide": ["Ẩn thành tích theo event", "Hide event results"],
-  "profile.wcaEvent": ["Event", "Event"],
+  "profile.wcaRecordsToggle": ["Tất cả thành tích ({count} nội dung)", "All results ({count} events)"],
+  "profile.wcaRecordsHide": ["Ẩn thành tích theo nội dung", "Hide event results"],
+  "profile.wcaEvent": ["Nội dung", "Event"],
   "profile.wcaSingle": ["Single", "Single"],
   "profile.wcaAverage": ["Average", "Average"],
   "profile.wcaRankSingle": ["Rank single", "Single rank"],
   "profile.wcaRankAverage": ["Rank average", "Average rank"],
 
-  "profile.crop.title": ["Căn chỉnh ảnh đại diện", "Align your profile picture"],
-  "profile.crop.description": [
-    "Kéo ảnh để chọn vùng hiển thị và dùng thanh trượt để phóng to. Ảnh được cắt vuông ngay trên thiết bị của bạn trước khi tải lên.",
-    "Drag the picture to pick the visible area and use the slider to zoom. The square crop happens on your device before anything is uploaded.",
-  ],
-  "profile.crop.dragLabel": ["Kéo để căn chỉnh ảnh đại diện", "Drag to align the profile picture"],
-  "profile.crop.previewAlt": ["Xem trước vùng cắt ảnh đại diện", "Preview of the avatar crop area"],
-  "profile.crop.zoom": ["Phóng to", "Zoom"],
-  "profile.crop.preparing": ["Đang chuẩn bị ảnh…", "Preparing the picture…"],
-  "profile.crop.cancel": ["Hủy", "Cancel"],
-  "profile.crop.confirm": ["Dùng ảnh này", "Use this picture"],
-  "profile.crop.pending": ["Đang cắt…", "Cropping…"],
-  "profile.crop.tooLarge": [
-    "Ảnh sau khi cắt vẫn lớn hơn 2 MB. Hãy chọn ảnh khác.",
-    "The cropped picture is still over 2 MB. Choose another one.",
-  ],
-  "profile.crop.failed": ["Không thể cắt ảnh đại diện.", "The profile picture could not be cropped."],
 
   "profile.error": ["Không thể hoàn tất. Hãy thử lại.", "Something went wrong. Please try again."],
   "profile.errorServer": [
@@ -210,18 +178,6 @@ export const profileWords: Dictionary = {
   "profile.errorCurrentPassword": [
     "Mật khẩu hiện tại không đúng.",
     "The current password is wrong.",
-  ],
-  "profile.errorAvatarFormat": [
-    "Ảnh đại diện không đúng định dạng.",
-    "That avatar file is not in a supported format.",
-  ],
-  "profile.errorAvatarTooLarge": [
-    "Ảnh đại diện phải nhỏ hơn 2 MB.",
-    "The avatar must be smaller than 2 MB.",
-  ],
-  "profile.errorAvatarMismatch": [
-    "Nội dung ảnh không khớp định dạng đã chọn.",
-    "The image content does not match the chosen format.",
   ],
   "profile.errorSyncTooLarge": [
     "Dữ liệu đồng bộ quá lớn. Hãy xuất backup cục bộ trước.",

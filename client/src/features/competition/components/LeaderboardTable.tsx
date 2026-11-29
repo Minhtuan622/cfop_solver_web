@@ -20,7 +20,7 @@ function PlayerAvatar({ player, size }: { player: LeaderboardPlayer; size: numbe
       style={{ width: size, height: size }}
     >
       {player.avatarUrl ? (
-        <img src={player.avatarUrl} alt="" className="h-full w-full object-cover" />
+        <img src={player.avatarUrl} alt="" referrerPolicy="no-referrer" className="h-full w-full object-cover" />
       ) : (
         <PersonCircle className="text-muted" />
       )}

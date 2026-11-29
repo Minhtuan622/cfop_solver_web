@@ -12,7 +12,7 @@ CFOP Solver Studio là ứng dụng web hỗ trợ giải, luyện tập và thi
 | **Timer** | Inspection, solve, +2/DNF, split, thành tích cá nhân, nhiều loại Rubik, scramble preview, replay solution và thống kê theo event, gồm phân bố thời gian, bản đồ nhiệt luyện tập, chuỗi sub-X và so sánh tuần/tháng. |
 | **History** | Lọc theo loại Rubik, analytics, chọn nhiều solve, export/import và quản lý dữ liệu solve tập trung. |
 | **Study** | Last Layer và 3-Style BLD, catalog công thức, SRS, drill, streak, learning path, profile học tập và tự kiểm tra bằng scramble. FTO Study không còn trong sản phẩm. |
-| **Profile / Account** | Đăng ký, đăng nhập, đổi mật khẩu, quên mật khẩu, avatar, mục tiêu cá nhân, đồng bộ Timer/Study và liên kết WCA. |
+| **Profile / Account** | Đăng ký, đăng nhập, đổi mật khẩu, quên mật khẩu, avatar (luôn là ảnh WCA, tự đồng bộ khi liên kết hoặc tải hồ sơ WCA), mục tiêu cá nhân, đồng bộ Timer/Study và liên kết WCA. |
 | **Rooms** | Tạo/tham gia phòng, Best of 3/Ao5/Ao12, MBLD, chat, spectator, moderator, moderation log, rematch, lịch sử phòng và leaderboard. Cập nhật tức thì qua SSE; chủ phòng/moderator thấy cờ cảnh báo kết quả đáng ngờ. |
 | **Khối khác** | Trang Giải có bộ chọn khối: 2×2×2, Pyraminx, Skewb, Megaminx và 3×3 FM giải bằng `cubing/search`; với 3×3 có thêm tab 3×3 FM tìm lời giải ngắn nhất. |
 | **WCA** | Lịch thi đấu, lọc quốc gia, hồ sơ WCA, OAuth WCA khi đủ cấu hình và so sánh thành tích. |
@@ -40,7 +40,7 @@ Frontend được tổ chức theo hai lớp. `client/src/pages` giữ routing, 
 |---|---|
 | `features/timer/` | Metric card của Timer, phân tích phiên giải (`lib/timerAnalysis.ts`), smart cube và đồng hồ Bluetooth, ảnh export (`lib/timerImageExport.ts`), thẻ tiến bộ/so sánh WCA/chi tiết chỉ số, Multi-Blind, hộp thoại sửa và phát lại lượt giải. |
 | `features/rooms/` | Lobby, danh sách thành viên, panel lượt thi, sidebar và hộp thoại xoá spectator. |
-| `features/profile/` | Điều khiển tài khoản, dropdown, hộp thoại đăng nhập/đăng ký, biểu đồ tiến bộ, cloud sync, cắt ảnh đại diện (`AvatarCropDialog`, `lib/avatarCrop.ts`), các khối của trang Hồ sơ (`ProfileHero`, `ProfileTimerStats`, `ProfileProgressCard`, `ProfileStudySummary`, `ProfileSyncCard`, `ProfileWcaSection`, `WcaProfileDetails`, `ProfileDetailsForm`, `ProfilePasswordForm`). |
+| `features/profile/` | Điều khiển tài khoản, dropdown, hộp thoại đăng nhập/đăng ký, biểu đồ tiến bộ, cloud sync, các khối của trang Hồ sơ (`ProfileHero`, `ProfileTimerStats`, `ProfileProgressCard`, `ProfileStudySummary`, `ProfileSyncCard`, `ProfileWcaSection`, `WcaProfileDetails`, `ProfileEditDialog`, `ProfilePasswordDialog`). |
 | `features/puzzle-3d/` | Canvas 3D, toán camera, framing theo puzzle, hình học Square-1/Clock, phần thuần của renderer khối (`lib/cubeGuideFacelets.ts`, không import Three.js). |
 | `features/solver/` | Thanh công cụ, panel nhập khối (kèm quét camera `CameraScanner` và tô màu `CubeStateEditor`), panel lời giải, tuỳ chọn F2L, state gần đây, báo cáo CFOP và nhãn/xuất kết quả (`lib/solverPresentation.ts`), đọc phase theo con trỏ (`lib/solutionView.ts`), hook phát lại/tuỳ chọn/kiểm trạng thái, cột lời giải và banner kết quả của trang Giải Rubik. |
 | `features/settings/` | Nhóm cài đặt, panel theo nhóm và state tự lưu của trang Cài đặt. |

@@ -19,9 +19,6 @@ export const serverMessageKeys: Record<string, string> = {
   "Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.": "account.error.resetLinkInvalid",
   "CFOP_ACCOUNT_REQUIRED": "account.error.required",
 
-  "Ảnh đại diện không đúng định dạng.": "profile.errorAvatarFormat",
-  "Ảnh đại diện phải nhỏ hơn 2 MB.": "profile.errorAvatarTooLarge",
-  "Nội dung ảnh không khớp định dạng đã chọn.": "profile.errorAvatarMismatch",
   "Dữ liệu đồng bộ quá lớn. Hãy xuất backup cục bộ trước.": "profile.errorSyncTooLarge",
 
   "Mật khẩu cần ít nhất 10 ký tự.": "common.error.passwordTooShort",
@@ -102,7 +99,6 @@ export const serverMessageKeys: Record<string, string> = {
 
   "Trạng thái đám mây đã được cập nhật ở thiết bị khác. Hãy tải lại và đồng bộ lại.": "cloud.errorConflict",
   "Ứng dụng đã được cập nhật. Hãy tải lại trang để đồng bộ dữ liệu.": "profile.syncReloadRequired",
-  "Tính năng tải ảnh chưa được cấu hình trên máy chủ.": "cloud.errorStorageNotConfigured",
 
   "Yêu cầu WCA quá nhiều. Hãy thử lại sau.": "wca.errorRateLimited",
   "Dịch vụ WCA đang bận. Hãy thử lại sau.": "wca.errorBusy",

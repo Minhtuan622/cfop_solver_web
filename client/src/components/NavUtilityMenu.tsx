@@ -51,6 +51,7 @@ function AccountAvatar({ name, avatarUrl }: { name: string | null; avatarUrl: st
       src={avatarUrl}
       alt={t("account.avatarAlt", { name })}
       width={44}
+      referrerPolicy="no-referrer"
       height={44}
       className="size-11 shrink-0 rounded-full object-cover"
     />
@@ -108,6 +109,7 @@ export function NavUtilityMenu() {
                   name: session.account.displayName,
                 })}
                 width={24}
+                referrerPolicy="no-referrer"
                 height={24}
                 className="h-6 w-6 shrink-0 rounded-full object-cover"
               />

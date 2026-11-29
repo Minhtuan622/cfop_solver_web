@@ -27,7 +27,7 @@ export function ProfileHero({
             aria-label={t("profile.avatarAlt")}
           >
             {account.avatarUrl ? (
-              <img src={account.avatarUrl} alt={t("profile.avatarAlt")} className="h-full w-full object-cover" />
+              <img src={account.avatarUrl} alt={t("profile.avatarAlt")} referrerPolicy="no-referrer" className="h-full w-full object-cover" />
             ) : (
               initials(account.displayName)
             )}

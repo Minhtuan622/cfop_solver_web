@@ -40,6 +40,20 @@ export function rankSummary(ranks: WcaRecordRow["singleRanks"], language: Langua
   return parts.length ? parts.map(([label, rank]) => `${label} #${rank.toLocaleString(locale)}`).join(" · ") : "—";
 }
 
+export function rankParts(ranks: WcaRecordRow["singleRanks"], language: Language) {
+  const locale = language === "vi" ? "vi-VN" : "en-US";
+  const items: [string, number | null][] = [["TG", ranks.world], ["CL", ranks.continental], ["QG", ranks.country]];
+  return items.flatMap(([label, rank]) => (typeof rank === "number" ? [`${label} #${rank.toLocaleString(locale)}`] : []));
+}
+
+/** Độ dài hai thanh so sánh theo %, thanh ngắn hơn là kết quả nhanh hơn. */
+export function compareBarWidths(timerMs: number | null, wcaMs: number | null) {
+  if (timerMs === null || wcaMs === null) return null;
+  const max = Math.max(timerMs, wcaMs);
+  if (max <= 0) return null;
+  return { timer: Math.round((timerMs / max) * 100), wca: Math.round((wcaMs / max) * 100) };
+}
+
 export function comparisonMessage(deltaMs: number | null, t: Translate) {
   if (deltaMs === null) return t("profile.compare.deltaMissing");
   if (deltaMs === 0) return t("profile.compare.deltaEqual");
