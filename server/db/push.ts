@@ -116,3 +116,31 @@ export async function markPushNotified(id: number, now: number) {
     .set({ lastNotifiedAt: now })
     .where(eq(cfopPushSubscriptions.id, id));
 }
+
+export async function setPushDailyReminder(accountId: number, endpoint: string, enabled: boolean) {
+  const db = await requireDb();
+  await db
+    .update(cfopPushSubscriptions)
+    .set({ dailyReminder: enabled })
+    .where(and(eq(cfopPushSubscriptions.accountId, accountId), eq(cfopPushSubscriptions.endpoint, endpoint)));
+}
+
+/** Đăng ký đã bật nhắc thử thách hằng ngày và hôm nay (theo ngày thử thách) chưa được nhắc. */
+export async function listDailyReminderSubscriptions(todayKey: string, limit = 500) {
+  const db = await requireDb();
+  return db
+    .select()
+    .from(cfopPushSubscriptions)
+    .where(
+      and(
+        eq(cfopPushSubscriptions.dailyReminder, true),
+        or(isNull(cfopPushSubscriptions.lastDailyKey), sql`${cfopPushSubscriptions.lastDailyKey} <> ${todayKey}`)
+      )
+    )
+    .limit(limit);
+}
+
+export async function markDailyReminderSent(id: number, dateKey: string) {
+  const db = await requireDb();
+  await db.update(cfopPushSubscriptions).set({ lastDailyKey: dateKey }).where(eq(cfopPushSubscriptions.id, id));
+}

@@ -28,7 +28,9 @@ export default function Daily() {
   const [error, setError] = useState("");
   const account = trpc.cfopAccount.me.useQuery(undefined, { staleTime: 30_000, retry: false });
   const today = trpc.daily.today.useQuery(undefined, { staleTime: 60_000 });
-  const board = trpc.daily.leaderboard.useQuery({ eventId }, { staleTime: 15_000 });
+  const scrambleQuery = trpc.daily.scramble.useQuery({ eventId }, { staleTime: 5 * 60_000 });
+  const [period, setPeriod] = useState<"day" | "week">("day");
+  const board = trpc.daily.leaderboard.useQuery({ eventId, period }, { staleTime: 15_000 });
   const stats = trpc.daily.me.useQuery(undefined, { enabled: Boolean(account.data), retry: false });
   const submit = trpc.daily.submit.useMutation({
     onSuccess: async () => {
@@ -71,14 +73,16 @@ export default function Daily() {
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="flex min-w-0 flex-col gap-4">
           <SectionCard title={t("daily.scramble")}>
-            {entry ? (
+            {scrambleQuery.data ? (
               <>
-                <p className="m-0 break-words font-mono text-base leading-relaxed text-ink">{entry.scramble}</p>
+                <p className="m-0 break-words font-mono text-base leading-relaxed text-ink">{scrambleQuery.data.scramble}</p>
                 <p className="m-0 mt-2 text-xs text-muted">{t("daily.scrambleNote")}</p>
                 <div className="mt-4 h-56 sm:h-64">
-                  <PuzzleScramblePreview eventId={eventId as TimerEventId} scramble={entry.scramble} language={language} />
+                  <PuzzleScramblePreview eventId={eventId as TimerEventId} scramble={scrambleQuery.data.scramble} language={language} />
                 </div>
               </>
+            ) : scrambleQuery.isError ? (
+              <p role="alert" className="m-0 text-sm text-ink">{t("daily.scrambleFailed")}</p>
             ) : (
               <SkeletonList rows={2} />
             )}
@@ -154,7 +158,14 @@ export default function Daily() {
             )}
           </SectionCard>
 
-          <SectionCard title={t("daily.leaderboard")}>
+          <SectionCard title={t(period === "week" ? "daily.leaderboardWeek" : "daily.leaderboard")}>
+            <div role="tablist" aria-label={t("daily.period")} className="mb-3 flex gap-2">
+              {(["day", "week"] as const).map(option => (
+                <Button key={option} role="tab" aria-selected={period === option} variant={period === option ? "primary" : "secondary"} size="sm" type="button" onClick={() => setPeriod(option)}>
+                  {t(option === "day" ? "daily.periodDay" : "daily.periodWeek")}
+                </Button>
+              ))}
+            </div>
             {board.isLoading ? (
               <SkeletonList rows={5} />
             ) : board.data?.top.length ? (
@@ -168,12 +179,13 @@ export default function Daily() {
                       {row.rank === 1 ? <Trophy className="inline text-base text-primary" aria-label="1" /> : row.rank}
                     </span>
                     <span className="min-w-0 flex-1 truncate font-medium text-ink">{row.displayName}</span>
+                    {period === "week" ? <span className="shrink-0 text-xs text-muted">{t("daily.daysCount", { count: row.days })}</span> : null}
                     <b className="shrink-0 tabular-nums text-ink">{resultLabel(row.elapsedMs, row.penalty)}</b>
                   </li>
                 ))}
               </ol>
             ) : (
-              <EmptyState title={t("daily.emptyBoard")} />
+              <EmptyState title={t(period === "week" ? "daily.emptyBoardWeek" : "daily.emptyBoard")} />
             )}
             {board.data?.myRank && board.data.myRank > board.data.top.length ? (
               <p className="m-0 mt-2 text-xs text-muted">{t("daily.myRank", { rank: board.data.myRank, total: board.data.total })}</p>

@@ -16,6 +16,7 @@ export const cloudStateInput = z.object({
   baseVersion: z.number().int().nonnegative().nullable().optional(),
   capturedAt: z.number().int().nonnegative(),
   timer: z.array(z.unknown()).max(MAX_CLOUD_TIMER_ENTRIES + MAX_CLOUD_TIMER_TOMBSTONES),
+  sessions: z.array(z.unknown()).max(250).optional(),
   lastLayer: z.object({ study: z.unknown(), masteredCaseKeys: z.array(z.string().max(120)).max(1800) }),
   bldProfile: z.unknown(),
   bldLearningPath: z.unknown(),

@@ -12,12 +12,14 @@ import { readFtoL3tStudy, readMasteredFtoL3tCaseKeys, type FtoL3tStudyState, wri
 import { readFto2LookL3tStudy, readMasteredFto2LookL3tCaseKeys, type Fto2LookL3tStudyState, writeFto2LookL3tStudy, writeMasteredFto2LookL3tCaseKeys } from "@/features/fto2LookL3t/lib/l2tStudy";
 import { readStoredSolveHistory, SolveHistoryEntry, importSolveHistory, MAX_SOLVE_TOMBSTONES } from "./solveHistory";
 import { readCfopCloudChangeAt } from "./cloudSyncSignal";
+import { mergeSessions, normalizeSessions, readStoredSessions, writeSessions, type SolveSession } from "./solveSessions";
 
 export type CfopCloudState = {
   schema: "cfop-account-cloud-state";
   schemaVersion: 1 | 2;
   capturedAt: number;
   timer: SolveHistoryEntry[];
+  sessions?: SolveSession[];
   lastLayer: { study: StudyState; masteredCaseKeys: string[] };
   bldProfile: BldProfile;
   bldLearningPath: BldLearningPathProgress;
@@ -66,6 +68,7 @@ export function createCfopCloudState(now = Date.now()): CfopCloudState {
     schemaVersion: 2,
     capturedAt: readCfopCloudChangeAt() || 0,
     timer: capTimerEntries(readStoredSolveHistory()),
+    sessions: readStoredSessions(),
     lastLayer: { study: readLastLayerStudy(), masteredCaseKeys: Array.from(readMasteredCaseKeys()) },
     bldProfile: readBldProfile(),
     bldLearningPath: readBldLearningPath(),
@@ -216,6 +219,7 @@ export function mergeCfopCloudStates(local: CfopCloudState, remote: CfopCloudSta
     schemaVersion: 2,
     capturedAt: now,
     timer: mergeTimer(local.timer, remote.timer, preferLocal),
+    sessions: mergeSessions(normalizeSessions(local.sessions), normalizeSessions(remote.sessions), preferLocal),
     lastLayer: mergeLastLayer(local.lastLayer, remote.lastLayer, preferLocal),
     bldProfile: mergeBldProfile(local.bldProfile, remote.bldProfile, preferLocal),
     bldLearningPath: {
@@ -241,6 +245,7 @@ export function mergeCfopCloudStates(local: CfopCloudState, remote: CfopCloudSta
 
 export function applyCfopCloudState(state: CfopCloudState) {
   importSolveHistory(state.timer);
+  if (state.sessions) writeSessions(normalizeSessions(state.sessions));
   writeLastLayerStudy(state.lastLayer.study);
   writeMasteredCaseKeys(new Set(state.lastLayer.masteredCaseKeys));
   writeBldProfile(state.bldProfile);

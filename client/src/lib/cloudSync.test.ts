@@ -224,6 +224,22 @@ describe("B3: cloud sync tombstones and merge", () => {
     expect(parsed?.l3t2?.study.records["l3t2:TCP-A1"]?.intervalDays).toBe(9);
   });
 
+  it("phiên bấm giờ đi theo payload cloud: gộp hai máy, tombstone thắng, payload cũ không có sessions vẫn hợp lệ", () => {
+    const base = { eventId: "333" as const, kind: "normal" as const, createdAt: 1 };
+    const local = { ...createCfopCloudState(), sessions: [{ ...base, id: "a", name: "A" }, { ...base, id: "gone", name: "Cũ", deletedAt: 9 }] };
+    const remote = { ...createCfopCloudState(), sessions: [{ ...base, id: "gone", name: "Cũ" }, { ...base, id: "b", name: "B", kind: "practice" as const }] };
+    const merged = mergeCfopCloudStates(local, remote);
+    expect(merged.sessions?.map(session => session.id).sort()).toEqual(["a", "b", "gone"]);
+    expect(merged.sessions?.find(session => session.id === "gone")?.deletedAt).toBe(9);
+    applyCfopCloudState(merged);
+    expect(createCfopCloudState().sessions?.some(session => session.id === "b" && session.kind === "practice")).toBe(true);
+    const legacy = { ...createCfopCloudState() } as Record<string, unknown>;
+    delete legacy.sessions;
+    const parsed = parseCfopCloudState(legacy);
+    expect(parsed).not.toBeNull();
+    expect(mergeCfopCloudStates(createCfopCloudState(), parsed).sessions).toBeDefined();
+  });
+
   it("payload cũ không có twoByTwo vẫn hợp lệ và merge giữ nguyên", () => {
     const local = createCfopCloudState();
     const parsed = parseCfopCloudState({

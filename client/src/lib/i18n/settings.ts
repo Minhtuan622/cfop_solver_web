@@ -91,6 +91,11 @@ export const settingsWords: Dictionary = {
     "Beeps at the chosen BPM while you solve.",
   ],
   "settings.metronomeBpm": ["Nhịp độ (BPM)", "Metronome BPM"],
+  "settings.dailyReminder": ["Nhắc thử thách hằng ngày", "Daily challenge reminder"],
+  "settings.dailyReminderHelp": [
+    "Mỗi ngày một thông báo vào buổi tối (19:00–22:00 giờ trên thiết bị) nếu bạn chưa nộp kết quả thử thách, kèm chuỗi ngày đang giữ. Cần đã bật thông báo ở mục trên.",
+    "One evening notification a day (19:00–22:00 device time) if you have not submitted the challenge yet, with your current streak. Requires notifications to be on above.",
+  ],
   "settings.timerHaptics": ["Rung khi bắt đầu và dừng", "Vibrate on start and stop"],
   "settings.timerHapticsHelp": [
     "Rung nhẹ trên thiết bị hỗ trợ (Android). iPhone chưa cho web rung nên tuỳ chọn này không có tác dụng.",

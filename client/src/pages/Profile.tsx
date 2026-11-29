@@ -21,6 +21,7 @@ import {
 } from "@/features/profile/lib/profileProgress";
 import { SkeletonCard } from "@/components/ui/StudioUI";
 import { trpc } from "@/lib/trpc";
+import { competitiveEntries, readSessions } from "@/lib/solveSessions";
 import { readSolveHistory, effectiveTime } from "@/lib/solveHistory";
 import { rollingAverage } from "@/lib/timerRecords";
 import { DEFAULT_TIMER_EVENT, normalizeTimerEventId } from "@/lib/timerEvents";
@@ -48,7 +49,7 @@ export default function Profile() {
     retry: false,
   });
   const account = accountQuery.data;
-  const [entries] = useState(() => readSolveHistory());
+  const [entries] = useState(() => competitiveEntries(readSolveHistory(), readSessions()));
   const [bld] = useState(() => readBldProfile());
   const [lastLayer] = useState(() => readLastLayerStudy());
   const [message, setMessage] = useState("");

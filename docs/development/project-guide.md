@@ -217,6 +217,20 @@ Trang `/` là một **không gian làm việc** hai cột, không phải một c
 - **Giải từ smart cube**: ở chế độ Trạng thái của trang Giải, nút "Đọc từ smart cube" (`SmartCubeStateButton`) kết nối, đọc `getPattern()`, điền 54 sticker rồi ngắt (không giữ kết nối với Timer).
 - `moveTimes` dài tối đa 400 phần tử, không giảm dần, và phải cùng số nước với `solution` (sửa lời giải thì bị bỏ). Khi đồng bộ cloud chỉ **200 solve mới nhất** giữ `moveTimes` (`MAX_CLOUD_MOVE_TRACES`, ~0,5 KB mỗi solve, để payload không vượt 1,5 MB).
 
+### Phiên, chế độ luyện và nhập solution theo event
+
+- **Phiên** (`lib/solveSessions.ts`): key `cfop-solve-sessions-v1`, mỗi phiên `{id, name, eventId, kind: "normal" | "practice", createdAt, deletedAt?}`. Lượt giải có `sessionId` tùy chọn; thiếu hoặc trỏ tới phiên đã xoá nghĩa là phiên **Mặc định** (id `default`, không lưu). Xoá phiên là tombstone và **không xoá lượt giải**: gộp phiên chuyển lượt sang phiên đích (`reassignSolveSession`). Danh sách phiên đi cùng payload cloud (`sessions?` tùy chọn, `mergeSessions` theo id, tombstone thắng); payload cũ không có `sessions` vẫn hợp lệ.
+- **Phiên luyện** (`kind: "practice"`) bị loại khỏi Hồ sơ và Kỷ lục bằng `competitiveEntries`; Timer chỉ tính thống kê cho phiên đang chọn, Lịch sử lọc theo phiên.
+- **Chế độ luyện** (`features/timer/lib/practiceScrambles.ts`): F2L, OLL, PLL, COLL, OLLCP, ZBLL, 1LLL. Scramble = nghịch đảo công thức của case rồi thêm AUF ngẫu nhiên; không lặp case liền nhau; ZBLL/1LLL nạp lười từ `directCaseCatalogData`. Mỗi lượt gắn tag là id case (ví dụ `OLL-21`).
+- **Nhập solution theo event** (`lib/solutionNotation.ts` + `solutionValidation.ts` + `entrySolution.ts`): bảng ký hiệu theo event; 3×3 dùng bộ kiểm nhanh `fastCube`, event khác kiểm bằng cubing.js (`validateSolutionForEvent`, Square-1 bằng mô hình riêng). 333mbf không nhập solution.
+- **Link xem lại** (`lib/replayLink.ts`, trang `/replay`): toàn bộ dữ liệu nằm trong URL (event, scramble, solution, `ms`, `pen`), được kiểm ký tự, độ dài và kiểm lại solution có giải xong scramble.
+
+### Thử thách hằng ngày
+
+- Ngày đổi lúc 0 giờ **giờ Việt Nam** (`shared/dailyChallenge.ts`, `DAILY_UTC_OFFSET_HOURS = 7`); tuần tính từ thứ Hai.
+- Bảng `cfop_daily_scrambles` lưu scramble chuẩn WCA tạo bởi cubing.js một lần cho mỗi (ngày, event); ràng buộc duy nhất giải quyết hai máy chủ tạo cùng lúc (bản lưu trước thắng). Không tạo được thì dùng scramble dự phòng có hạt giống (`seededDailyScramble`). Bảng `cfop_daily_results` có ràng buộc một lượt cho mỗi (tài khoản, ngày, event); chặn thời gian dưới ngưỡng cứng `HARD_MIN_MS`.
+- Nhắc bằng Web Push là **tùy chọn từng thiết bị** (cột `dailyReminder`): `runDailyReminderSweep` chỉ nhắc trong khung 19:00–22:00 giờ địa phương của thiết bị, nếu hôm nay chưa nộp kết quả, mỗi ngày một lần (`lastDailyKey`). Migration `0017` đến `0019` chỉ **thêm** bảng/cột nên áp an toàn trước khi deploy code.
+
 ### Roux (lane Học thêm và bộ giải)
 
 - **Lane Roux** (`features/roux`, `/study?lane=roux`): 42 case CMLL (O, H, Pi, U, T, Sune, Antisune, L) và 16 công thức LSE (EO, UL/UR, L4E). Dữ liệu ở `lib/rouxData.ts`, nguồn ghi trong đầu file; `rouxData.test.ts` chạy cubing.js thật kiểm từng công thức (chỉ đổi 4 góc U, giữ hai khối và tâm; 42 case phân biệt nhau). Chưa có EOLR/EOLRb vì nguồn không liệt kê công thức.

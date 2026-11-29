@@ -1,10 +1,10 @@
 import { ClipboardCheck, ImageDown, Play } from "@/components/ui/Icon";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { CubeNet } from "@/components/common/CubeNet";
-import { validateRecordedSolution } from "@/lib/fastCube";
+import { validateEntrySolution } from "@/lib/entrySolution";
 import { isThreeByThreeEvent, normalizeTimerEventId } from "@/lib/timerEvents";
 import { splitSummary } from "../lib/timerAnalysis";
-import { formatSolveResult, initialStateFor, type SolveHistoryEntry } from "@/lib/solveHistory";
+import { formatSolveResult, type SolveHistoryEntry } from "@/lib/solveHistory";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { IconButton } from "@/components/ui/StudioUI";
 import { Button } from "@/components/ui/Button";
@@ -41,14 +41,20 @@ export function MetricDetailCard({
     () => safeScrambleState(entry.input, entry.eventId),
     [entry.input, entry.eventId]
   );
-  const solution = useMemo(
-    () =>
-      isThreeByThree
-        ? validateRecordedSolution(initialStateFor(entry), entry.solution)
-        : null,
-    [entry, isThreeByThree]
-  );
-  const canReplay = Boolean(solution?.valid && solution.moves.length > 0);
+  const [canReplay, setCanReplay] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    setCanReplay(false);
+    if (!entry.solution.trim()) return;
+    void validateEntrySolution(entry, entry.solution)
+      .then(result => {
+        if (!cancelled) setCanReplay(result.ok && result.moveCount > 0);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [entry]);
   return (
     <article className="block px-4 py-3 text-sm">
       <div className="grid grid-cols-12 gap-4 items-center">
@@ -138,9 +144,7 @@ export function MetricDetailCard({
               />
             ) : (
               <span className="text-sm text-muted">
-                {isThreeByThree
-                  ? t("timer.noSavedSolution")
-                  : t("timer.replayOnlyThree")}
+                {t("timer.noSavedSolution")}
               </span>
             )}
             {entry.moveTimes && onAnalyze ? (

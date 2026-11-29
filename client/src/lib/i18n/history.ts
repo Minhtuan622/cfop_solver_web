@@ -48,6 +48,8 @@ export const historyWords: Dictionary = {
   ],
   "history.searchLabel": ["Tìm scramble, ghi chú hoặc tag", "Search scramble, note, or tag"],
   "history.eventFilterLabel": ["Loại khối", "Puzzle type"],
+  "history.sessionFilterLabel": ["Lọc theo phiên", "Filter by session"],
+  "history.allSessions": ["Mọi phiên", "All sessions"],
   "history.allEvents": ["Mọi loại Rubik", "All Rubik types"],
   "history.tagFilterLabel": ["Lọc theo tag", "Filter by tag"],
   "history.allTags": ["Mọi tag", "All tags"],

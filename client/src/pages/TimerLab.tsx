@@ -48,6 +48,7 @@ import { wcaTimerComparison } from "@/features/wca/lib/wcaTimerComparison";
 import { trpc } from "@/lib/trpc";
 import { readStoredValue, writeStoredValue } from "@/lib/browserStorage";
 import { randomThreeByThreeScramble } from "@/lib/cubeScramble";
+import { validateEntrySolution } from "@/lib/entrySolution";
 import { LatestSolveBar } from "@/features/timer/components/LatestSolveBar";
 import { haptic, useWakeLock } from "@/lib/touchFeedback";
 import {
@@ -60,7 +61,28 @@ import {
   type SolveHistoryEntry,
   type SolvePenalty,
   type SolveSource,
+  reassignSolveSession,
 } from "@/lib/solveHistory";
+import {
+  DEFAULT_SESSION_ID,
+  createSession,
+  entrySessionId,
+  filterBySession,
+  readSessions,
+  removeSession,
+  renameSession,
+  sessionsForEvent,
+} from "@/lib/solveSessions";
+import { PracticeBar } from "@/features/timer/components/PracticeBar";
+import {
+  drawPractice,
+  isPracticeKind,
+  loadPracticeCases,
+  practiceTag,
+  type PracticeDraw,
+  type PracticeSelection,
+} from "@/features/timer/lib/practiceScrambles";
+import { SessionBar } from "@/features/timer/components/SessionBar";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { CrossLengthStrip } from "@/features/timer/components/CrossLengthStrip";
 import { MultiBlindAttemptPanel } from "@/features/timer/components/MultiBlindAttemptPanel";
@@ -119,6 +141,15 @@ export default function TimerLab() {
   const [entries, setEntries] = useState<SolveHistoryEntry[]>(() =>
     readSolveHistory()
   );
+  const [allSessions, setAllSessions] = useState(() => readSessions());
+  const [sessionId, setSessionId] = useState(() =>
+    readStoredValue(`cfop-timer-session-${normalizeTimerEventId(readStoredValue("cfop-timer-event"))}`) ?? DEFAULT_SESSION_ID
+  );
+  const [practiceKind, setPracticeKind] = useState<PracticeSelection>(() => {
+    const stored = readStoredValue("cfop-timer-practice");
+    return isPracticeKind(stored) ? stored : "standard";
+  });
+  const [practiceDraw, setPracticeDraw] = useState<PracticeDraw | null>(null);
   const digest = useMemo(() => dailyDigest(entries), [entries]);
   const editor = useTimerSolveEditor({
     onSaved: setEntries,
@@ -171,14 +202,31 @@ export default function TimerLab() {
   }, [timerRunning]);
   const isThreeByThree = isThreeByThreeEvent(eventId);
   const isMultiBlind = eventId === "333mbf";
+  const practiceEvent = eventId === "333" || eventId === "333oh";
   const multiBlindReady =
     multiBlindScrambles.length === multiBlindAttempted &&
     multiBlindScrambles.length > 0;
   const eventLabel = timerEventLabel(eventId, language);
+  const eventSessions = useMemo(() => sessionsForEvent(allSessions, eventId), [allSessions, eventId]);
+  const activeSessionId = eventSessions.some(session => session.id === sessionId) ? sessionId : DEFAULT_SESSION_ID;
   const eventEntries = useMemo(
-    () => filterTimerEventEntries(entries, eventId),
-    [entries, eventId]
+    () => filterBySession(filterTimerEventEntries(entries, eventId), activeSessionId, eventSessions),
+    [entries, eventId, activeSessionId, eventSessions]
   );
+  const sessionCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    for (const entry of filterTimerEventEntries(entries, eventId)) {
+      const id = entrySessionId(entry, eventSessions);
+      counts[id] = (counts[id] ?? 0) + 1;
+    }
+    return counts;
+  }, [entries, eventId, eventSessions]);
+  const chooseSession = (nextId: string, forEvent: TimerEventId = eventId) => {
+    setSessionId(nextId);
+    writeStoredValue(`cfop-timer-session-${forEvent}`, nextId);
+    setLatestRecorded(null);
+    setSaved(false);
+  };
   const visibleEntries = useMemo(() => {
     const needle = noteQuery.trim().toLocaleLowerCase();
     return eventEntries.filter(
@@ -276,7 +324,7 @@ export default function TimerLab() {
     }
     if (clearSaved) setSaved(false);
   };
-  const nextScramble = async (clearSaved = true, selectedEvent = eventId) => {
+  const nextScramble = async (clearSaved = true, selectedEvent = eventId, selectedPractice: PracticeSelection = practiceKind) => {
     if (selectedEvent === "333mbf") {
       await generateMultiBlindScrambles(multiBlindAttempted, clearSaved);
       return;
@@ -289,8 +337,20 @@ export default function TimerLab() {
       setScrambleLoading(true);
     }
     try {
-      const next = await generateTimerScramble(selectedEvent);
-      if (request === scrambleRequest.current) setScramble(next);
+      if (selectedPractice !== "standard" && (selectedEvent === "333" || selectedEvent === "333oh")) {
+        const cases = await loadPracticeCases(selectedPractice);
+        const draw = drawPractice(selectedPractice, cases, { avoidId: practiceDraw?.caseId });
+        if (request === scrambleRequest.current) {
+          setScramble(draw.scramble);
+          setPracticeDraw(draw);
+        }
+      } else {
+        const next = await generateTimerScramble(selectedEvent);
+        if (request === scrambleRequest.current) {
+          setScramble(next);
+          setPracticeDraw(null);
+        }
+      }
     } catch {
       if (request === scrambleRequest.current)
         setScrambleError(t("timer.scrambleFailed"));
@@ -300,9 +360,25 @@ export default function TimerLab() {
     }
     if (clearSaved) setSaved(false);
   };
+  const choosePractice = (selection: PracticeSelection) => {
+    setPracticeKind(selection);
+    writeStoredValue("cfop-timer-practice", selection);
+    if (selection === "standard") {
+      chooseSession(DEFAULT_SESSION_ID);
+    } else {
+      const name = t(`timer.practice.kind.${selection}`).replace(/^Luyện |^Practise /, "").replace(/ \(.*\)$/, "");
+      const label = `${language === "vi" ? "Luyện" : "Practice"} ${name}`;
+      const existing = eventSessions.find(session => session.kind === "practice" && session.name === label);
+      const session = existing ?? createSession({ name: label, eventId, kind: "practice" });
+      if (!existing) setAllSessions(readSessions());
+      chooseSession(session.id);
+    }
+    void nextScramble(true, eventId, selection);
+  };
   const selectTimerEvent = (nextEventId: TimerEventId) => {
     setEventId(nextEventId);
     writeStoredValue("cfop-timer-event", nextEventId);
+    setSessionId(readStoredValue(`cfop-timer-session-${nextEventId}`) ?? DEFAULT_SESSION_ID);
     setPendingMultiBlind(null);
     setMultiBlindScrambles([]);
     setSelectedMetric(null);
@@ -376,9 +452,10 @@ export default function TimerLab() {
       ...(completion.solution
         ? { solution: completion.solution, moveTimes: completion.moveTimes }
         : {}),
-      tags: [],
+      tags: practiceDraw && practiceKind !== "standard" && practiceEvent ? [practiceTag(practiceDraw)] : [],
       eventId,
       source,
+      ...(activeSessionId !== DEFAULT_SESSION_ID ? { sessionId: activeSessionId } : {}),
     });
     announceRecords(detectPersonalRecords(eventEntries, item));
     setEntries(previous => [item, ...previous].slice(0, 500));
@@ -409,6 +486,7 @@ export default function TimerLab() {
       eventId,
       multiBlind,
       multiBlindScrambles,
+      ...(activeSessionId !== DEFAULT_SESSION_ID ? { sessionId: activeSessionId } : {}),
     });
     announceRecords(detectPersonalRecords(eventEntries, item));
     setEntries(previous => [item, ...previous].slice(0, 500));
@@ -442,13 +520,10 @@ export default function TimerLab() {
     setSaved(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [timerLinkSearch, labTab]);
-  const openReplay = (entry: SolveHistoryEntry) => {
-    const validation = validateRecordedSolution(
-      initialStateFor(entry),
-      entry.solution
-    );
-    if (!validation.valid || !validation.moves.length) return;
-    setReplay({ ...entry, solution: validation.normalized });
+  const openReplay = async (entry: SolveHistoryEntry) => {
+    const validation = await validateEntrySolution(entry, entry.solution);
+    if (!validation.ok || validation.moveCount === 0) return;
+    setReplay({ ...entry, solution: validation.normalized, moves: validation.moveCount });
     setReplayRunId(0);
   };
 
@@ -499,6 +574,25 @@ export default function TimerLab() {
                     ))}
                   </Select>
                 </label>
+                <SessionBar
+                  sessions={eventSessions}
+                  sessionId={activeSessionId}
+                  counts={sessionCounts}
+                  actions={{
+                    onSelect: id => chooseSession(id),
+                    onCreate: name => {
+                      const created = createSession({ name, eventId });
+                      setAllSessions(readSessions());
+                      chooseSession(created.id);
+                    },
+                    onRename: (id, name) => setAllSessions(renameSession(id, name)),
+                    onMergeInto: (fromId, targetId) => {
+                      setEntries(reassignSolveSession(fromId, targetId === DEFAULT_SESSION_ID ? undefined : targetId));
+                      setAllSessions(removeSession(fromId));
+                      chooseSession(targetId);
+                    },
+                  }}
+                />
                 <div className="flex items-center gap-2">
                   <RoundButton
                     label={t("timer.newCase")}
@@ -528,6 +622,11 @@ export default function TimerLab() {
                   />
                 </div>
               </div>
+              {practiceEvent ? (
+                <div data-focus-hide>
+                  <PracticeBar selection={practiceKind} draw={practiceKind === "standard" ? null : practiceDraw} loading={scrambleLoading} onSelect={choosePractice} />
+                </div>
+              ) : null}
               <div
                 data-focus-hide
                 className="mx-auto mt-6 max-w-4xl text-center"
@@ -790,7 +889,7 @@ export default function TimerLab() {
               formatMetric={metric}
               onClose={() => setSelectedMetric(null)}
               onExpandCube={setExpandedMetricCube}
-              onReplay={openReplay}
+              onReplay={entry => void openReplay(entry)}
               onAnalyze={setAnalysisEntry}
             />
             <TimerCubeNetDialog

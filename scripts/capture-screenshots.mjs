@@ -40,7 +40,8 @@ const PAGES = [
 
 mkdirSync(OUT, { recursive: true });
 
-const browser = await chromium.launch();
+const executablePath = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH;
+const browser = await chromium.launch(executablePath ? { executablePath, args: ["--no-sandbox"] } : undefined);
 
 function mockAccount(target) {
   return target.route("**/api/trpc/cfopAccount.me**", route =>

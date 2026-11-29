@@ -6,6 +6,7 @@ import { Select } from "@/components/ui/Select";
 import { EmptyState, PageHeader, RefreshIndicator, SectionCard, SkeletonList, StatusFeedback } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
+import { competitiveEntries, readSessions } from "@/lib/solveSessions";
 import { readSolveHistory } from "@/lib/solveHistory";
 import { trpc } from "@/lib/trpc";
 import { RecentRecordsList } from "@/features/wca/components/RecentRecordsList";
@@ -22,7 +23,7 @@ export default function Records() {
   const [kind, setKind] = useState<RegionKind>("world");
   const [continent, setContinent] = useState("");
   const [country, setCountry] = useState("");
-  const [history] = useState(() => readSolveHistory());
+  const [history] = useState(() => competitiveEntries(readSolveHistory(), readSessions()));
 
   const recordsQuery = trpc.wca.records.useQuery(undefined, { staleTime: 60 * 60 * 1000, retry: 1 });
   const recentQuery = trpc.wca.recentRecords.useQuery(undefined, { staleTime: 5 * 60 * 1000, retry: 0 });

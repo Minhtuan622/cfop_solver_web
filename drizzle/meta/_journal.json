@@ -127,6 +127,20 @@
       "when": 1795700000000,
       "tag": "0017_daily_challenge",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "5",
+      "when": 1795962871818,
+      "tag": "0018_peaceful_radioactive_man",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "5",
+      "when": 1795963076939,
+      "tag": "0019_slow_robin_chapel",
+      "breakpoints": true
     }
   ]
 }

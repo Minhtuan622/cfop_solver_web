@@ -42,8 +42,8 @@ function turnMoves(random: () => number, faces: readonly string[], length: numbe
   return moves;
 }
 
-/** Scramble cố định theo (ngày, event). Dùng chuỗi nước ngẫu nhiên có hạt giống, không phải trạng thái ngẫu nhiên chuẩn WCA. */
-export function dailyScramble(dateKey: string, eventId: DailyEventId): string {
+/** Scramble dự phòng cố định theo (ngày, event): chuỗi nước ngẫu nhiên có hạt giống, chỉ dùng khi không tạo được scramble chuẩn WCA. */
+export function seededDailyScramble(dateKey: string, eventId: DailyEventId): string {
   const random = seededRandom(`cfop-daily:${dateKey}:${eventId}`);
   switch (eventId) {
     case "222":
@@ -60,5 +60,40 @@ export function dailyScramble(dateKey: string, eventId: DailyEventId): string {
     }
     case "skewb":
       return turnMoves(random, ["U", "R", "L", "B"], 11).join(" ");
+    default:
+      return cubeMoves(random, ["U", "R", "F", "D", "L", "B"], 20, false);
   }
+}
+
+type ScrambleStore = {
+  find: (dateKey: string, eventId: string) => Promise<string | null>;
+  insertIfAbsent: (dateKey: string, eventId: string, scramble: string) => Promise<void>;
+  generate: (eventId: DailyEventId) => Promise<string>;
+};
+
+const inFlight = new Map<string, Promise<string>>();
+
+/**
+ * Scramble chuẩn WCA (trạng thái ngẫu nhiên) của một ngày và event: tạo một lần rồi lưu vào DB,
+ * nên mọi người và mọi máy chủ đều thấy cùng một scramble. Các yêu cầu đồng thời dùng chung một lần tạo;
+ * nếu hai máy chủ tạo cùng lúc thì bản được lưu trước thắng. Không tạo được thì dùng scramble dự phòng có hạt giống.
+ */
+export async function dailyScramble(dateKey: string, eventId: DailyEventId, store: ScrambleStore): Promise<string> {
+  const key = `${dateKey}:${eventId}`;
+  const running = inFlight.get(key);
+  if (running) return running;
+  const task = (async () => {
+    const existing = await store.find(dateKey, eventId);
+    if (existing) return existing;
+    let generated: string;
+    try {
+      generated = await store.generate(eventId);
+    } catch {
+      generated = seededDailyScramble(dateKey, eventId);
+    }
+    await store.insertIfAbsent(dateKey, eventId, generated);
+    return (await store.find(dateKey, eventId)) ?? generated;
+  })().finally(() => inFlight.delete(key));
+  inFlight.set(key, task);
+  return task;
 }

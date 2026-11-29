@@ -1,3 +1,4 @@
+import { entrySessionId, type SolveSession } from "@/lib/solveSessions";
 import Papa from "papaparse";
 import {
   effectiveTime,
@@ -14,6 +15,8 @@ export type HistoryFilter = {
   query: string;
   tag: string;
   eventFilter: "all" | TimerEventId;
+  /** "all" hoặc id phiên (kể cả "default"). Thiếu nghĩa là mọi phiên. */
+  sessionFilter?: string;
 };
 
 export function average(values: number[]) {
@@ -30,7 +33,8 @@ export function historyTags(entries: SolveHistoryEntry[]) {
 
 export function filterHistory(
   entries: SolveHistoryEntry[],
-  { query, tag, eventFilter }: HistoryFilter
+  { query, tag, eventFilter, sessionFilter = "all" }: HistoryFilter,
+  sessions: readonly SolveSession[] = []
 ) {
   return entries.filter(item => {
     const haystack =
@@ -39,6 +43,7 @@ export function filterHistory(
       (eventFilter === "all" ||
         normalizeTimerEventId(item.eventId) === eventFilter) &&
       (tag === "all" || item.tags.includes(tag)) &&
+      (sessionFilter === "all" || entrySessionId(item, sessions) === sessionFilter) &&
       (!query.trim() || haystack.includes(query.trim().toLocaleLowerCase()))
     );
   });

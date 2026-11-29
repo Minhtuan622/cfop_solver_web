@@ -25,6 +25,17 @@ const solve = (id: string, elapsedMs: number, extra: Partial<SolveHistoryEntry> 
   ...extra,
 });
 
+describe("historyView: lọc theo phiên", () => {
+  it("lọc theo phiên, phiên đã xoá hoặc không tồn tại tính là Mặc định", () => {
+    const sessions = [{ id: "s1", name: "Sáng", eventId: "333" as const, kind: "normal" as const, createdAt: 1 }];
+    const entries = [solve("a", 1000, { sessionId: "s1" }), solve("b", 2000), solve("c", 3000, { sessionId: "ma" })];
+    const base = { query: "", tag: "all", eventFilter: "all" as const };
+    expect(filterHistory(entries, { ...base, sessionFilter: "s1" }, sessions).map(item => item.id)).toEqual(["a"]);
+    expect(filterHistory(entries, { ...base, sessionFilter: "default" }, sessions).map(item => item.id)).toEqual(["b", "c"]);
+    expect(filterHistory(entries, base, sessions)).toHaveLength(3);
+  });
+});
+
 describe("historyView", () => {
   it("lọc theo loại khối, tag và từ khoá (không phân biệt hoa thường)", () => {
     const entries = [

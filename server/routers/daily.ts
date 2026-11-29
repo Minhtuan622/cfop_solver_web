@@ -1,18 +1,60 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { cfopAccountProcedure, publicProcedure, router } from "../_core/trpc";
-import { findDailyResult, insertDailyResult, listAccountDailyResults, listDailyResults } from "../db";
-import { DAILY_EVENTS, dailyDateKey, dailyStreak, isDateKey, longestDailyStreak } from "../../shared/dailyChallenge";
+import {
+  findDailyResult,
+  findDailyScramble,
+  insertDailyResult,
+  insertDailyScrambleIfAbsent,
+  listAccountDailyResults,
+  listDailyResults,
+  listDailyResultsBetween,
+} from "../db";
+import { DAILY_EVENTS, dailyDateKey, dailyStreak, isDateKey, longestDailyStreak, weekStartKey } from "../../shared/dailyChallenge";
 import { competitionIntegrityFlags, isBelowHardFloor, serializeIntegrityFlags } from "../services/competitionIntegrity";
+import { createCompetitionScramble } from "../services/competition";
 import { dailyScramble } from "../services/dailyScramble";
 
 const eventInput = z.enum(DAILY_EVENTS);
 const LEADERBOARD_SIZE = 20;
 
-type Row = { elapsedMs: number; penalty: "none" | "+2" | "DNF" };
+type Penalty = "none" | "+2" | "DNF";
+type Row = { elapsedMs: number; penalty: Penalty };
 export function dailyEffectiveMs(row: Row) {
   return row.penalty === "DNF" ? Number.POSITIVE_INFINITY : row.elapsedMs + (row.penalty === "+2" ? 2_000 : 0);
 }
+
+type RankInput = Row & { accountId: number; displayName: string; avatarUrl: string | null };
+
+/** Mỗi tài khoản giữ kết quả tốt nhất (DNF xếp cuối), đếm số lượt đã nộp, rồi đánh hạng từ 1. */
+export function rankDailyResults<T extends RankInput>(rows: readonly T[]) {
+  const best = new Map<number, { row: T; count: number }>();
+  for (const row of rows) {
+    const current = best.get(row.accountId);
+    if (!current) best.set(row.accountId, { row, count: 1 });
+    else {
+      current.count += 1;
+      if (dailyEffectiveMs(row) < dailyEffectiveMs(current.row)) current.row = row;
+    }
+  }
+  return Array.from(best.values())
+    .sort((left, right) => dailyEffectiveMs(left.row) - dailyEffectiveMs(right.row) || left.row.accountId - right.row.accountId)
+    .map(({ row, count }, index) => ({
+      accountId: row.accountId,
+      displayName: row.displayName,
+      avatarUrl: row.avatarUrl,
+      elapsedMs: row.elapsedMs,
+      penalty: row.penalty,
+      days: count,
+      rank: index + 1,
+    }));
+}
+
+const scrambleStore = {
+  find: (dateKey: string, eventId: string) => findDailyScramble(dateKey, eventId),
+  insertIfAbsent: (dateKey: string, eventId: string, scramble: string) => insertDailyScrambleIfAbsent(dateKey, eventId, scramble),
+  generate: (eventId: (typeof DAILY_EVENTS)[number]) => createCompetitionScramble(eventId),
+};
 
 export const dailyRouter = router({
   today: publicProcedure.query(async ({ ctx }) => {
@@ -20,28 +62,30 @@ export const dailyRouter = router({
     const events = await Promise.all(
       DAILY_EVENTS.map(async eventId => {
         const mine = ctx.cfopAccount ? await findDailyResult(ctx.cfopAccount.id, dateKey, eventId) : null;
-        return {
-          eventId,
-          scramble: dailyScramble(dateKey, eventId),
-          mine: mine ? { elapsedMs: mine.elapsedMs, penalty: mine.penalty } : null,
-        };
+        return { eventId, mine: mine ? { elapsedMs: mine.elapsedMs, penalty: mine.penalty } : null };
       })
     );
-    return { dateKey, events };
+    return { dateKey, weekStart: weekStartKey(dateKey), events };
+  }),
+  scramble: publicProcedure.input(z.object({ eventId: eventInput })).query(async ({ input }) => {
+    const dateKey = dailyDateKey();
+    return { dateKey, scramble: await dailyScramble(dateKey, input.eventId, scrambleStore) };
   }),
   leaderboard: publicProcedure
-    .input(z.object({ eventId: eventInput, dateKey: z.string().refine(isDateKey).optional() }))
+    .input(z.object({ eventId: eventInput, period: z.enum(["day", "week"]).default("day"), dateKey: z.string().refine(isDateKey).optional() }))
     .query(async ({ ctx, input }) => {
       const dateKey = input.dateKey ?? dailyDateKey();
-      const rows = (await listDailyResults(dateKey, input.eventId))
-        .map(row => ({ ...row, effectiveMs: dailyEffectiveMs(row) }))
-        .sort((left, right) => left.effectiveMs - right.effectiveMs);
-      const ranked = rows.map((row, index) => ({ ...row, rank: index + 1 }));
+      const rows: RankInput[] =
+        input.period === "week"
+          ? await listDailyResultsBetween(weekStartKey(dateKey), dateKey, input.eventId)
+          : await listDailyResults(dateKey, input.eventId);
+      const ranked = rankDailyResults(rows);
       const mine = ctx.cfopAccount ? ranked.find(row => row.accountId === ctx.cfopAccount!.id) ?? null : null;
       return {
         dateKey,
+        period: input.period,
         total: ranked.length,
-        top: ranked.slice(0, LEADERBOARD_SIZE).map(({ accountId, displayName, avatarUrl, elapsedMs, penalty, rank }) => ({ accountId, displayName, avatarUrl, elapsedMs, penalty, rank })),
+        top: ranked.slice(0, LEADERBOARD_SIZE),
         myRank: mine?.rank ?? null,
       };
     }),

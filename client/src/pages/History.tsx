@@ -14,6 +14,7 @@ import {
 } from "@/lib/solveHistory";
 import { EmptyState, IconButton } from "@/components/ui/StudioUI";
 import { Checkbox } from "@/components/ui/Checkbox";
+import { readSessions } from "@/lib/solveSessions";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { downloadFile as saveFile } from "@/lib/browserDownload";
 import { useMemo, useRef, useState, type ChangeEvent } from "react";
@@ -64,9 +65,10 @@ export default function History() {
   const fileRef = useRef<HTMLInputElement>(null);
   const cstimerFileRef = useRef<HTMLInputElement>(null);
   const tags = useMemo(() => historyTags(entries), [entries]);
+  const [sessions] = useState(() => readSessions());
   const filtered = useMemo(
-    () => filterHistory(entries, filter),
-    [entries, filter]
+    () => filterHistory(entries, filter, sessions),
+    [entries, filter, sessions]
   );
   const valid = useMemo(() => validTimes(filtered), [filtered]);
   const chart = useMemo(() => historyTrend(filtered), [filtered]);
@@ -244,7 +246,7 @@ export default function History() {
                 </div>
               ) : null}
             </div>
-            <HistoryFilters filter={filter} tags={tags} onChange={changeFilter} />
+            <HistoryFilters filter={filter} tags={tags} sessions={sessions} onChange={changeFilter} />
 
             {filtered.length ? (
               <>
