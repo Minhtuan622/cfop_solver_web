@@ -1,0 +1,235 @@
+import { lazy, Suspense, useState } from "react";
+import { ArrowLeft, Check, Dices, Eye, EyeOff, MoreHorizontal } from "@/components/ui/Icon";
+import { CubeNet } from "@/components/common/CubeNet";
+import { SolveTimer, type TimerCompletion } from "@/components/common/SolveTimer";
+import { Button } from "@/components/ui/Button";
+import { PillGroup } from "@/components/ui/DesignSystem";
+import { Dropdown, DropdownItem, MENU_ITEM_CLASS } from "@/components/ui/Dropdown";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { CaseScrambleRow } from "@/features/case-study";
+import { invertAlgorithm } from "@/lib/fastCube";
+import { formatTimerReadout } from "@/lib/solveHistory";
+import type { CaseStudyGrade } from "@/lib/caseStudy";
+import type { LastLayerCatalogCase } from "@/lib/solverRuntime";
+import { CaseDiagramImage } from "./CaseDiagramImage";
+
+const Puzzle3DCanvas = lazy(async () => ({
+  default: (await import("@/features/puzzle-3d/components/Puzzle3DCanvas")).Puzzle3DCanvas,
+}));
+
+export type StudyPracticeCardProps = {
+  activeCase: (LastLayerCatalogCase & { name?: string }) | null;
+  /** Nhãn bộ đang luyện, ví dụ "PLL". */
+  setLabel: string;
+  setMastered: number;
+  setTotal: number;
+  mastered: boolean;
+  showAlgorithm: boolean;
+  onToggleAlgorithm: () => void;
+  onToggleMastered: () => void;
+  lastElapsed: number | null;
+  onTimerComplete: (completion: TimerCompletion) => void;
+  timerVersion: number;
+  onGrade: (grade: CaseStudyGrade) => void;
+  onChooseNext: () => void;
+  canChooseNext: boolean;
+  reviewedToday: number;
+  dailyGoal: number;
+  onExit: () => void;
+};
+
+export function StudyPracticeCard({
+  activeCase,
+  setLabel,
+  setMastered,
+  setTotal,
+  mastered,
+  showAlgorithm,
+  onToggleAlgorithm,
+  onToggleMastered,
+  lastElapsed,
+  onTimerComplete,
+  timerVersion,
+  onGrade,
+  onChooseNext,
+  canChooseNext,
+  reviewedToday,
+  dailyGoal,
+  onExit,
+}: StudyPracticeCardProps) {
+  const { t, language } = useLanguage();
+  const [view, setView] = useState<"2d" | "3d">("2d");
+  const percent = Math.min(100, Math.round((reviewedToday / Math.max(1, dailyGoal)) * 100));
+
+  const topBar = (
+    <div className="flex items-center justify-between gap-3 pb-4">
+      <Button type="button" variant="ghost" size="md" icon={<ArrowLeft className="text-base" />} onClick={onExit}>
+        {t("study.practice.exit")}
+      </Button>
+      <div className="flex max-w-xs flex-1 items-center gap-3">
+        <div
+          className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-3"
+          role="progressbar"
+          aria-label={t("study.goalProgress")}
+          aria-valuenow={percent}
+          aria-valuemin={0}
+          aria-valuemax={100}
+        >
+          <div className="h-full rounded-full bg-primary" style={{ width: `${percent}%` }} />
+        </div>
+        <span className="whitespace-nowrap text-sm tabular-nums text-muted">
+          {t("study.practice.today", { done: reviewedToday, goal: dailyGoal })}
+        </span>
+      </div>
+      <Dropdown
+        id="study-practice-menu"
+        label={t("study.practice.options")}
+        variant="soft"
+        align="end"
+        button={<MoreHorizontal className="text-base" aria-hidden="true" />}
+      >
+        <DropdownItem className={MENU_ITEM_CLASS} disabled={!canChooseNext} onSelect={onChooseNext}>
+          <Dices className="text-base" aria-hidden="true" />
+          {t("study.chooseNext")}
+        </DropdownItem>
+        <DropdownItem className={MENU_ITEM_CLASS} onSelect={onToggleMastered}>
+          <Check className="text-base" aria-hidden="true" />
+          {mastered ? t("study.unmarkMastered") : t("study.markMastered")}
+        </DropdownItem>
+      </Dropdown>
+    </div>
+  );
+
+  if (!activeCase) return <div>{topBar}</div>;
+
+  const name = activeCase.name ?? `${activeCase.family.toUpperCase()} · ${activeCase.id}`;
+
+  return (
+    <div>
+      {topBar}
+      <section className="rounded-card bg-surface p-5 sm:p-6" aria-label={t("study.caseLabel")}>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="mb-1 text-xs font-semibold tracking-[0.12em] text-muted uppercase">
+              {t("study.practice.progress", { set: setLabel, mastered: setMastered, total: setTotal })}
+            </p>
+            <h2 className="text-2xl font-semibold tracking-tight text-ink">{name}</h2>
+          </div>
+          <span
+            className={
+              mastered
+                ? "inline-flex items-center rounded-full bg-success-soft px-2.5 py-1 text-xs font-semibold text-success"
+                : "inline-flex items-center rounded-full bg-primary-soft px-2.5 py-1 text-xs font-semibold text-primary"
+            }
+          >
+            {mastered ? t("study.mastered") : t("study.learning")}
+          </span>
+        </div>
+
+        <div className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-2">
+          <div className="flex min-w-0 flex-col gap-3">
+            <div className="flex items-center justify-center rounded-card bg-surface-2 p-5">
+              {view === "2d" ? (
+                <div className="w-full max-w-64">
+                  <CaseDiagramImage
+                    lane="cfop"
+                    state={`cfop:${activeCase.id}`}
+                    label={name}
+                    fallback={
+                      <CubeNet
+                        state={activeCase.state}
+                        lastLayerOnly={activeCase.family === "oll" || activeCase.family === "pll"}
+                      />
+                    }
+                  />
+                </div>
+              ) : (
+                <div className="relative h-64 w-full overflow-hidden rounded-xl">
+                  <Suspense
+                    fallback={
+                      <div className="flex h-64 items-center justify-center text-sm text-muted">
+                        {t("twoByTwo.loading3d")}
+                      </div>
+                    }
+                  >
+                    <Puzzle3DCanvas
+                      eventId="333"
+                      puzzle="3x3x3"
+                      scramble={invertAlgorithm(activeCase.algorithm)}
+                      language={language}
+                    />
+                  </Suspense>
+                </div>
+              )}
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <PillGroup<"2d" | "3d">
+                value={view}
+                onChange={setView}
+                label={t("study.viewLabel")}
+                size="sm"
+                options={[
+                  { value: "2d", label: "2D" },
+                  { value: "3d", label: "3D" },
+                ]}
+              />
+              <Button
+                type="button"
+                variant="soft"
+                size="sm"
+                aria-pressed={showAlgorithm}
+                icon={showAlgorithm ? <EyeOff className="text-base" /> : <Eye className="text-base" />}
+                onClick={onToggleAlgorithm}
+              >
+                {showAlgorithm ? t("study.hideAlgorithm") : t("study.showAlgorithm")}
+              </Button>
+            </div>
+            {showAlgorithm ? (
+              <pre className="rounded-xl bg-surface-2 p-4 font-mono text-wrap" data-testid="study-algorithm">
+                {activeCase.algorithm}
+              </pre>
+            ) : null}
+          </div>
+
+          <div className="flex min-w-0 flex-col gap-3">
+            <CaseScrambleRow eventId="333" scramble={invertAlgorithm(activeCase.algorithm)} />
+            <div className="rounded-card bg-surface-2 p-5">
+              <SolveTimer
+                key={timerVersion}
+                onComplete={onTimerComplete}
+                soundEnabled={false}
+                inspectionEnabled={false}
+              />
+            </div>
+            <div className="flex flex-col gap-2">
+              <p className="text-center text-sm text-muted" aria-live="polite">
+                {lastElapsed === null
+                  ? t("study.practice.stopToGrade")
+                  : `${t("study.result")} · ${formatTimerReadout(lastElapsed)}`}
+              </p>
+              <div className="grid grid-cols-2 gap-2">
+                <Button type="button" variant="soft" size="lg" disabled={lastElapsed === null} onClick={() => onGrade("again")}>
+                  {t("study.practice.notYet")}
+                </Button>
+                <Button type="button" variant="primary" size="lg" disabled={lastElapsed === null} onClick={() => onGrade("good")}>
+                  {t("study.practice.remembered")}
+                </Button>
+              </div>
+              {lastElapsed !== null ? (
+                <div className="flex items-center justify-center gap-2 text-xs text-muted" role="group" aria-label={t("study.practice.hardEasy")}>
+                  <Button type="button" variant="ghost" size="xs" onClick={() => onGrade("hard")}>
+                    {t("study.gradeHard")}
+                  </Button>
+                  <Button type="button" variant="ghost" size="xs" onClick={() => onGrade("easy")}>
+                    {t("study.gradeEasy")}
+                  </Button>
+                </div>
+              ) : null}
+            </div>
+          </div>
+        </div>
+      </section>
+      <p className="mt-3 text-center text-sm text-muted">{t("study.practice.nextHint")}</p>
+    </div>
+  );
+}

@@ -12,24 +12,7 @@ import {
   CFOP_COUNTS,
   type CfopCatalogCase,
 } from "../lib/cfopCatalog";
-import {
-  exportCfopStudy,
-  gradeCfopCase,
-  importCfopStudy,
-  readCfopStudy,
-  readMasteredCfopCaseKeys,
-  writeCfopStudy,
-  writeMasteredCfopCaseKeys,
-} from "../lib/cfopStudy";
-
-const STORE = {
-  read: readCfopStudy,
-  write: writeCfopStudy,
-  readMasteredKeys: readMasteredCfopCaseKeys,
-  writeMasteredKeys: writeMasteredCfopCaseKeys,
-  grade: gradeCfopCase,
-  importStudy: importCfopStudy,
-};
+import { cfopLaneStore as STORE, exportCfopStudy } from "../lib/cfopStudy";
 
 const CATALOG: CfopCatalogCase[] = [...CFOP_CATALOG];
 
@@ -43,7 +26,7 @@ export function CfopStudyLab({
   const { t } = useLanguage();
   const [caseView, setCaseView] = useState<"2d" | "3d">("2d");
   const catalog = CATALOG;
-  const lane = useCaseStudyLane<CfopCatalogCase, ReturnType<typeof gradeCfopCase>>({
+  const lane = useCaseStudyLane<CfopCatalogCase, ReturnType<typeof STORE.grade>>({
     store: STORE,
     catalog,
     onStatsChange,
