@@ -45,7 +45,7 @@ export function CaseDiagramImage({
   return (
     <div
       aria-label={t("study.previewOf", { label })}
-      role={interactive ? "button" : undefined}
+      role={interactive ? "button" : "img"}
       tabIndex={interactive ? 0 : undefined}
       onClick={onClick}
       onKeyDown={handleKeyDown}

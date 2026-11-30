@@ -39,6 +39,8 @@ import {
 import { StudyCasePanel } from "./StudyCasePanel";
 import { StudySchedulePanel } from "./StudySchedulePanel";
 import { StudyToolbar, type StudyLane } from "./StudyToolbar";
+import { StudyHome } from "./StudyHome";
+import { PillTabs } from "@/components/ui/DesignSystem";
 import { Dropdown, DropdownItem, MENU_ITEM_CLASS } from "@/components/ui/Dropdown";
 import {
   readLaneProgress,
@@ -84,6 +86,16 @@ export const studyLaneForQuery = (lane: string | null): StudyLane =>
                     ? "l3t"
                     : "lastLayer";
 
+type StudyView = "train" | "library";
+
+function opensLibrary(params: URLSearchParams) {
+  return params.has("lane") || params.has("case") || params.get("tab") === "library";
+}
+const initialStudyView = (): StudyView =>
+  typeof window !== "undefined" && opensLibrary(new URLSearchParams(window.location.search))
+    ? "library"
+    : "train";
+
 export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
   const { t } = useLanguage();
   const [location] = useLocation();
@@ -104,6 +116,8 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
   const [celebrated, setCelebrated] = useState(false);
   const [importError, setImportError] = useState("");
   const [studyLane, setStudyLane] = useState<StudyLane>("lastLayer");
+  // Vào /study là phần Luyện; link có ?lane=, ?case= hoặc ?tab=library mở thẳng Thư viện.
+  const [studyView, setStudyView] = useState<StudyView>(initialStudyView);
   const [cfopStats, setCfopStats] = useState({
     reviewedToday: 0,
     dailyGoal: 12,
@@ -244,7 +258,11 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
   }, [catalog, requestedCase]);
   useEffect(() => {
     setStudyLane(studyLaneForQuery(requestedLane));
+    if (requestedLane !== null) setStudyView("library");
   }, [requestedLane]);
+  useEffect(() => {
+    if (requestedCase) setStudyView("library");
+  }, [requestedCase]);
   useEffect(() => {
     writeLastLayerStudy(study);
   }, [study]);
@@ -385,7 +403,9 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
       <PageHeader
         title={t("study.title")}
         description={
-          studyLane === "lastLayer"
+          studyView === "train"
+            ? t("study.home.subtitle")
+            : studyLane === "lastLayer"
             ? t("study.description.lastLayer")
             : studyLane === "bld"
               ? t("study.description.bld")
@@ -410,7 +430,19 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
                               : t("study.description.cfop")
         }
         actions={
-          studyLane === "lastLayer" ? (
+          <>
+            <PillTabs<StudyView>
+              variant="soft"
+              size="sm"
+              label={t("study.tabLabel")}
+              value={studyView}
+              onChange={setStudyView}
+              options={[
+                { value: "train", label: t("study.tab.train") },
+                { value: "library", label: t("study.tab.library") },
+              ]}
+            />
+            {studyView === "library" && studyLane === "lastLayer" ? (
             <>
               <input
                 ref={backupRef}
@@ -451,9 +483,17 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
                 </DropdownItem>
               </Dropdown>
             </>
-          ) : undefined
+            ) : null}
+          </>
         }
       />
+
+      {studyView === "train" ? (
+        <div className="mt-6">
+          <StudyHome onOpenLibrary={() => setStudyView("library")} />
+        </div>
+      ) : (
+        <>
 
       <StudyToolbar
         lane={studyLane}
@@ -567,6 +607,8 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
         <div className="mt-6">
           <BldStudyLab language={language} onStatsChange={setBldStats} />
         </div>
+      )}
+        </>
       )}
     </div>
   );

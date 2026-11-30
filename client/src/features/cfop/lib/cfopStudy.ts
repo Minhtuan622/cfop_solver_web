@@ -30,6 +30,15 @@ export const writeMasteredCfopCaseKeys = store.writeMasteredKeys;
 export const gradeCfopCase = store.grade;
 export const exportCfopStudy = store.exportStudy;
 export const importCfopStudy = store.importStudy;
+/** Bộ lưu dùng chung cho lane CFOP trong Thư viện và cho phần Luyện của trang Học thêm. */
+export const cfopLaneStore = {
+  read: store.read,
+  write: store.write,
+  readMasteredKeys: store.readMasteredKeys,
+  writeMasteredKeys: store.writeMasteredKeys,
+  grade: store.grade,
+  importStudy: store.importStudy,
+};
 export {
   dueAndWeakCases,
   prioritizeStudyQueue,

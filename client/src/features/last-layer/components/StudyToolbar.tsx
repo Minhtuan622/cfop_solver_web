@@ -1,20 +1,16 @@
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
+import { PillTabs } from "@/components/ui/DesignSystem";
 import type { LaneProgressMap } from "../lib/studyLaneProgress";
+import {
+  STUDY_LANE_GROUPS,
+  STUDY_LANE_LABEL_KEYS,
+  groupOfLane,
+  groupProgress,
+  type StudyLane,
+} from "../lib/studyLaneGroups";
 
-export type StudyLane =
-  | "lastLayer"
-  | "bld"
-  | "cfop"
-  | "twoByTwo"
-  | "pyraminx"
-  | "skewb"
-  | "roux"
-  | "sq1"
-  | "parity"
-  | "l2e"
-  | "l3t"
-  | "l3t2";
+export type { StudyLane } from "../lib/studyLaneGroups";
 
 export type StudyToolbarProps = {
   lane: StudyLane;
@@ -29,21 +25,6 @@ export type StudyToolbarProps = {
   progress?: LaneProgressMap;
 };
 
-const LANES: ReadonlyArray<{ id: StudyLane; labelKey: string }> = [
-  { id: "lastLayer", labelKey: "study.laneLastLayer" },
-  { id: "bld", labelKey: "study.laneBld" },
-  { id: "cfop", labelKey: "study.laneCfop" },
-  { id: "twoByTwo", labelKey: "study.laneTwoByTwo" },
-  { id: "pyraminx", labelKey: "study.lanePyraminx" },
-  { id: "skewb", labelKey: "study.laneSkewb" },
-  { id: "roux", labelKey: "study.laneRoux" },
-  { id: "sq1", labelKey: "study.laneSq1" },
-  { id: "parity", labelKey: "study.laneParity" },
-  { id: "l2e", labelKey: "study.laneL2E" },
-  { id: "l3t", labelKey: "study.laneL3T" },
-  { id: "l3t2", labelKey: "study.laneL3T2" },
-];
-
 export function StudyToolbar({
   lane,
   onLaneChange,
@@ -57,28 +38,33 @@ export function StudyToolbar({
 }: StudyToolbarProps) {
   const { t } = useLanguage();
 
+  const activeGroup = groupOfLane(lane);
+  const live =
+    catalogCount > 0
+      ? { lane, progress: { mastered: masteredCount, total: catalogCount } }
+      : undefined;
+
   return (
     <div>
       <div
-        className="scroll-fade-x -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 scrollbar-none sm:mx-0 sm:[mask-image:none] sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-6"
+        className="scroll-fade-x -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 scrollbar-none sm:mx-0 sm:[mask-image:none] sm:grid sm:grid-cols-4 sm:overflow-visible sm:px-0 sm:pb-0"
         role="group"
-        aria-label={t("study.laneLabel")}
+        aria-label={t("study.groupLabel")}
       >
-        {LANES.map(({ id, labelKey }) => {
-          const active = lane === id;
-          const known =
-            active && catalogCount > 0
-              ? { mastered: masteredCount, total: catalogCount }
-              : progress[id];
+        {STUDY_LANE_GROUPS.map(group => {
+          const active = group.id === activeGroup.id;
+          const known = groupProgress(group, progress, live);
           const percent = known?.total
             ? Math.round((known.mastered / known.total) * 100)
             : 0;
           return (
             <button
-              key={id}
+              key={group.id}
               type="button"
               aria-pressed={active}
-              onClick={() => onLaneChange(id)}
+              onClick={() => {
+                if (!active) onLaneChange(group.lanes[0]!);
+              }}
               className={cn(
                 "flex w-40 shrink-0 flex-col gap-1.5 rounded-panel px-4 py-3 text-left transition-colors focus-visible:ring-4 focus-visible:ring-primary/20 sm:w-auto",
                 active
@@ -92,7 +78,7 @@ export function StudyToolbar({
                   active && "text-primary"
                 )}
               >
-                {t(labelKey)}
+                {t(group.labelKey)}
               </span>
               <span className="text-xs tabular-nums text-muted">
                 {known
@@ -115,6 +101,21 @@ export function StudyToolbar({
           );
         })}
       </div>
+
+      {(
+        <PillTabs<StudyLane>
+          className="mt-3 max-w-full"
+          variant="soft"
+          size="sm"
+          label={t("study.laneLabel")}
+          value={lane}
+          onChange={onLaneChange}
+          options={activeGroup.lanes.map(id => ({
+            value: id,
+            label: t(STUDY_LANE_LABEL_KEYS[id]),
+          }))}
+        />
+      )}
 
       <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
         <p className="mb-0 whitespace-nowrap text-sm tabular-nums text-muted">

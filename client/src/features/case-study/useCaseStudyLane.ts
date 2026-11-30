@@ -36,6 +36,8 @@ export type UseCaseStudyLaneOptions<Case extends LastLayerCatalogCase, StudyReco
   store: CaseStudyLaneStore<StudyRecord>;
   catalog: Case[];
   family?: string;
+  /** Ôn các case đã đến hạn trước, rồi mới tới case chưa học (mặc định: case chưa học trước). */
+  reviewFirst?: boolean;
   onStatsChange?: (stats: CaseStudyLaneStats) => void;
 };
 
@@ -43,6 +45,7 @@ export function useCaseStudyLane<Case extends LastLayerCatalogCase, StudyRecord 
   store,
   catalog,
   family,
+  reviewFirst = false,
   onStatsChange,
 }: UseCaseStudyLaneOptions<Case, StudyRecord>) {
   type State = CaseStudyState<StudyRecord["family"]>;
@@ -66,10 +69,13 @@ export function useCaseStudyLane<Case extends LastLayerCatalogCase, StudyRecord 
     store.writeMasteredKeys(masteredKeys);
   }, [masteredKeys]);
 
-  const queue = useMemo(
-    () => dueAndWeakCases(catalog, study.records, masteredKeys),
-    [catalog, study.records, masteredKeys]
-  );
+  const queue = useMemo(() => {
+    const base = dueAndWeakCases(catalog, study.records, masteredKeys);
+    if (!reviewFirst) return base;
+    const learned = base.filter(item => masteredKeys.has(caseStudyKey(item)));
+    const fresh = base.filter(item => !masteredKeys.has(caseStudyKey(item)));
+    return [...learned, ...fresh];
+  }, [catalog, study.records, masteredKeys, reviewFirst]);
   const ranked = useMemo(
     () => prioritizeStudyQueue(catalog, study.records, masteredKeys),
     [catalog, study.records, masteredKeys]
@@ -224,6 +230,7 @@ export function useCaseStudyLane<Case extends LastLayerCatalogCase, StudyRecord 
     masteredKeys,
     weeklySchedule,
     weeklyTotal,
+    queue,
     weakCaseCount: weakest.length,
     reviewWeakest: () => chooseNext(true),
     celebrated,

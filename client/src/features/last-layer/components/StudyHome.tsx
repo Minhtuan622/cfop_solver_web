@@ -1,0 +1,254 @@
+import { useMemo, useState } from "react";
+import { CubeNet } from "@/components/common/CubeNet";
+import { Button } from "@/components/ui/Button";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { useCaseStudyLane } from "@/features/case-study";
+import { cfopLaneStore } from "@/features/cfop/lib/cfopStudy";
+import { caseStudyKey, todayReviewCount } from "@/lib/caseStudy";
+import { cn } from "@/lib/utils";
+import {
+  STUDY_PATH,
+  pathProgress,
+  startStepId,
+  stepCases,
+  todayPlan,
+  type StudyPathStepId,
+} from "../lib/studyPath";
+import { CaseDiagramImage } from "./CaseDiagramImage";
+import { StudyPracticeCard } from "./StudyPracticeCard";
+
+export type StudyHomeProps = {
+  onOpenLibrary: () => void;
+};
+
+/** Phần Luyện của trang Học thêm: một việc tiếp theo, một nút, kèm lộ trình PLL → OLL → F2L. */
+export function StudyHome({ onOpenLibrary }: StudyHomeProps) {
+  const [stepId, setStepId] = useState<StudyPathStepId>(() => {
+    const study = cfopLaneStore.read();
+    return startStepId(pathProgress(cfopLaneStore.readMasteredKeys(), study.records));
+  });
+  return (
+    <StudyStepSession
+      key={stepId}
+      stepId={stepId}
+      onStepChange={setStepId}
+      onOpenLibrary={onOpenLibrary}
+    />
+  );
+}
+
+function StudyStepSession({
+  stepId,
+  onStepChange,
+  onOpenLibrary,
+}: StudyHomeProps & { stepId: StudyPathStepId; onStepChange: (id: StudyPathStepId) => void }) {
+  const { t } = useLanguage();
+  const step = STUDY_PATH.find(item => item.id === stepId)!;
+  const catalog = useMemo(() => stepCases(stepId), [stepId]);
+  const lane = useCaseStudyLane({
+    store: cfopLaneStore,
+    catalog,
+    family: step.family ?? undefined,
+    reviewFirst: true,
+  });
+  const [practicing, setPracticing] = useState(false);
+
+  const progress = useMemo(
+    () => pathProgress(lane.masteredKeys, lane.study.records),
+    [lane.masteredKeys, lane.study.records]
+  );
+  const current = progress.find(item => item.id === stepId)!;
+  const plan = useMemo(
+    () => todayPlan(catalog, lane.study.records, lane.masteredKeys),
+    [catalog, lane.study.records, lane.masteredKeys]
+  );
+  const props = lane.casePanelProps;
+  const activeCase = props.activeCase as (typeof catalog)[number] | null;
+  const nextIsReview = Boolean(activeCase && lane.masteredKeys.has(caseStudyKey(activeCase)));
+  const setLabel = t(step.labelKey);
+
+  const exitPractice = () => {
+    setPracticing(false);
+    const next = startStepId(pathProgress(lane.masteredKeys, lane.study.records));
+    if (next !== stepId) onStepChange(next);
+  };
+
+  if (practicing && step.family) {
+    return (
+      <StudyPracticeCard
+        activeCase={activeCase}
+        setLabel={setLabel}
+        setMastered={current.mastered}
+        setTotal={current.total}
+        mastered={props.mastered}
+        showAlgorithm={props.showAlgorithm}
+        onToggleAlgorithm={props.onToggleAlgorithm}
+        onToggleMastered={props.onToggleMastered}
+        lastElapsed={props.lastElapsed}
+        onTimerComplete={props.onTimerComplete}
+        timerVersion={props.timerVersion}
+        onGrade={props.onGrade}
+        onChooseNext={props.onChooseNext}
+        canChooseNext={props.canChooseNext}
+        reviewedToday={todayReviewCount(lane.study.records)}
+        dailyGoal={lane.study.dailyGoal}
+        onExit={exitPractice}
+      />
+    );
+  }
+
+  const fresh = current.mastered === 0 && current.due === 0;
+  const todayLine =
+    plan.due > 0
+      ? t("study.home.today", { due: plan.due, fresh: plan.fresh })
+      : t("study.home.todayNew", { fresh: plan.fresh });
+  const why = !activeCase
+    ? ""
+    : nextIsReview
+      ? plan.overdueDays >= 1
+        ? t("study.home.whyOverdue", { days: plan.overdueDays })
+        : t("study.home.whyReview")
+      : t("study.home.whyNew", { set: setLabel });
+  const caseName =
+    activeCase && "name" in activeCase && typeof activeCase.name === "string"
+      ? activeCase.name
+      : activeCase?.id;
+
+  return (
+    <div className="flex flex-col gap-4">
+      {step.family && activeCase ? (
+        <section
+          className="grid grid-cols-1 items-center gap-6 rounded-card bg-surface p-5 sm:grid-cols-[minmax(0,13.75rem)_minmax(0,1fr)] sm:gap-8 sm:p-6"
+          aria-label={t("study.home.nextLabel")}
+        >
+          <div className="mx-auto w-full max-w-56 rounded-card bg-surface-2 p-4">
+            <CaseDiagramImage
+              lane="cfop"
+              state={`cfop:${activeCase.id}`}
+              label={caseName ?? ""}
+              compact={false}
+              fallback={
+                <CubeNet
+                  state={activeCase.state}
+                  lastLayerOnly={activeCase.family === "oll" || activeCase.family === "pll"}
+                />
+              }
+            />
+          </div>
+          <div className="flex min-w-0 flex-col gap-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-semibold tracking-[0.12em] text-muted uppercase">
+                {fresh ? t("study.home.startLabel") : t("study.home.nextLabel")}
+              </span>
+              {nextIsReview ? (
+                <span className="inline-flex items-center rounded-full bg-warning-soft px-2.5 py-0.5 text-xs font-semibold text-warning">
+                  {plan.overdueDays >= 1
+                    ? t("study.home.overdue", { days: plan.overdueDays })
+                    : t("study.home.dueToday")}
+                </span>
+              ) : (
+                <span className="inline-flex items-center rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-semibold text-primary">
+                  {t("study.home.new")}
+                </span>
+              )}
+            </div>
+            <h2 className="text-3xl font-semibold leading-tight tracking-tight text-ink">
+              {setLabel} · {caseName}
+            </h2>
+            <p className="text-muted">{why}</p>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1">
+              <Button type="button" variant="primary" size="lg" className="max-sm:w-full" onClick={() => setPracticing(true)}>
+                {fresh ? t("study.home.start") : t("study.home.continue")}
+              </Button>
+              <span className="text-sm text-muted">{todayLine}</span>
+            </div>
+          </div>
+        </section>
+      ) : (
+        <section className="flex flex-col gap-3 rounded-card bg-surface p-5 sm:p-6">
+          <h2 className="text-xl font-semibold tracking-tight text-ink">{t("study.home.doneTitle")}</h2>
+          <p className="text-muted">{t("study.home.doneHint")}</p>
+          <div>
+            <Button type="button" variant="primary" size="lg" onClick={onOpenLibrary}>
+              {t("study.home.openLibrary")}
+            </Button>
+          </div>
+        </section>
+      )}
+
+      <section className="rounded-card bg-surface p-5 sm:p-6" aria-label={t("study.path.label")}>
+        <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-lg font-semibold tracking-tight text-ink">{t("study.path.title")}</h2>
+          <p className="text-sm text-muted">{t("study.path.hint")}</p>
+        </div>
+        <ol className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {STUDY_PATH.map((item, index) => {
+            const info = progress.find(entry => entry.id === item.id)!;
+            const active = item.id === stepId;
+            const percent = info.total ? Math.round((info.mastered / info.total) * 100) : 0;
+            return (
+              <li key={item.id}>
+                <button
+                  type="button"
+                  aria-current={active ? "step" : undefined}
+                  onClick={() => (item.family ? onStepChange(item.id) : onOpenLibrary())}
+                  className={cn(
+                    "flex w-full items-start gap-3 rounded-panel p-4 text-left transition-colors focus-visible:ring-4 focus-visible:ring-primary/20",
+                    active ? "bg-primary-soft" : "bg-surface-2 hover:bg-surface-3"
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "grid size-7 shrink-0 place-items-center rounded-full text-sm font-semibold",
+                      active ? "bg-primary text-on-primary" : "bg-surface-3 text-ink"
+                    )}
+                    aria-hidden="true"
+                  >
+                    {index + 1}
+                  </span>
+                  <span className="flex min-w-0 flex-1 flex-col gap-1">
+                    <span className="text-sm font-semibold text-ink">
+                      {t(item.labelKey)}
+                      {item.family ? (
+                        <span className="font-normal text-muted">
+                          {" · "}
+                          {t("study.path.cases", { count: info.total })}
+                        </span>
+                      ) : null}
+                    </span>
+                    <span className="text-xs text-muted">{t(item.descKey)}</span>
+                    {item.family ? (
+                      <>
+                        <span className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-surface-3" aria-hidden="true">
+                          <span className="block h-full rounded-full bg-primary" style={{ width: `${percent}%` }} />
+                        </span>
+                        <span className="text-xs tabular-nums text-muted">
+                          {t("study.laneProgress", { mastered: info.mastered, total: info.total })}
+                          {info.due > 0 ? (
+                            <span className="ml-2 font-semibold text-warning">
+                              {t("study.path.dueBadge", { count: info.due })}
+                            </span>
+                          ) : null}
+                        </span>
+                      </>
+                    ) : null}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+
+      <section className="flex flex-wrap items-center justify-between gap-3 rounded-card bg-surface p-5 sm:p-6">
+        <div className="min-w-0">
+          <h2 className="text-base font-semibold tracking-tight text-ink">{t("study.home.libraryTitle")}</h2>
+          <p className="text-sm text-muted">{t("study.home.libraryHint")}</p>
+        </div>
+        <Button type="button" variant="soft" size="md" onClick={onOpenLibrary}>
+          {t("study.home.openLibrary")}
+        </Button>
+      </section>
+    </div>
+  );
+}

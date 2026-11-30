@@ -35,7 +35,7 @@ test("/study?lane=bld không có card tràn qua footer", async ({ page }) => {
 });
 
 test("/study card Lịch ôn ôm nội dung, không bị kéo giãn đáy trống", async ({ page }) => {
-  await page.goto("/study");
+  await page.goto("/study?tab=library");
   await page.locator("main aside.rounded-card").first().waitFor();
 
   const slack = await page.evaluate(() => {
