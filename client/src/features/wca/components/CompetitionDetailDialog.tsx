@@ -49,20 +49,24 @@ export function CompetitionDetailDialog({
         <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-6 sm:px-8">
           <MyCompetitionDetailView competitionId={competition.id} />
         </div>
-        <DialogFooter className="px-6 sm:px-8">
+        <DialogFooter className="flex-col items-stretch gap-3 px-6 pb-5 sm:flex-row sm:items-center sm:justify-between sm:px-8">
           {map ? (
-            <a href={map} target="_blank" rel="noopener noreferrer" className={buttonClass("secondary", "md")}>
-              <GeoAlt className="text-xs" aria-hidden="true" />
+            <a href={map} target="_blank" rel="noopener noreferrer" className={buttonClass("soft", "md")}>
+              <GeoAlt className="text-base" aria-hidden="true" />
               {t("wca.mine.openMap")}
             </a>
-          ) : null}
-          <a href={competition.wcaUrl} target="_blank" rel="noopener noreferrer" className={buttonClass("secondary", "md")}>
-            {t("wca.mine.openOnWca")}
-            <ExternalLink className="text-xs" aria-hidden="true" />
-          </a>
-          <Button variant="primary" size="md" type="button" onClick={() => onOpenChange(false)}>
-            {t("wca.mine.close")}
-          </Button>
+          ) : (
+            <span />
+          )}
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            <a href={competition.wcaUrl} target="_blank" rel="noopener noreferrer" className={buttonClass("secondary", "md")}>
+              {t("wca.mine.openOnWca")}
+              <ExternalLink className="text-xs" aria-hidden="true" />
+            </a>
+            <Button variant="primary" size="md" type="button" onClick={() => onOpenChange(false)}>
+              {t("wca.mine.close")}
+            </Button>
+          </div>
         </DialogFooter>
       </DialogContent>
     </Dialog>
