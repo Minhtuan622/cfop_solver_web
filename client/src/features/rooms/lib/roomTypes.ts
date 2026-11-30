@@ -21,6 +21,8 @@ export type RoomSummary = {
   code: string;
   name: string;
   eventId: string;
+  status?: "waiting" | "active" | "finished";
+  format?: string;
 };
 
 export type RoomResult = {
@@ -44,6 +46,11 @@ export type RoomStanding = {
   accountId: number;
   displayName: string;
   lastResult: RoomResult | null;
+  /** Điểm theo thể thức (ms): Ao5 với phòng Multiplayer. Thiếu khi chưa đủ lượt, null khi DNF. */
+  score?: number | null;
+  solves?: number;
+  /** Single tốt nhất hợp lệ (ms). */
+  best?: number | null;
 };
 
 export type RoomMessage = {

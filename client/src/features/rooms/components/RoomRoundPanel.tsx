@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { PuzzleScramblePreview } from "@/components/common/PuzzleScramblePreview";
 import {
   SolveTimer,
@@ -16,13 +16,19 @@ import type { TimerEventId } from "@/lib/timerEvents";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { PendingSolve, RoomActiveRound } from "../lib/roomTypes";
 import { Input } from "@/components/ui/FormControls";
-import { buttonClass } from "@/components/ui/Button";
+import { Button, buttonClass } from "@/components/ui/Button";
+import { Bluetooth, Check, Users } from "@/components/ui/Icon";
 
 type Props = {
   status: "waiting" | "active" | "finished";
   isHost: boolean;
   isSpectator: boolean;
-  roundLimit: number;
+  /** `null` = không giới hạn lượt (Multiplayer). */
+  roundLimit: number | null;
+  /** Phòng Multiplayer: chơi tự do, không có nút hoàn tất thể thức. */
+  freePlay: boolean;
+  /** Server cho phép người đang xem mở scramble mới (chủ phòng, hoặc Multiplayer khi mọi người đã nộp). */
+  canStart: boolean;
   currentRound: number;
   eventId: TimerEventId;
   multiBlindCubes: number;
@@ -39,6 +45,9 @@ type Props = {
   startPending: boolean;
   finishPending: boolean;
   submitPending: boolean;
+  /** Số người đã nộp ở lượt này và tổng số người thi (để báo "3/5 đã nộp"). */
+  submittedCount: number;
+  playerCount: number;
 };
 
 export function RoomRoundPanel({
@@ -46,6 +55,8 @@ export function RoomRoundPanel({
   isHost,
   isSpectator,
   roundLimit,
+  freePlay,
+  canStart,
   currentRound,
   eventId,
   multiBlindCubes,
@@ -62,7 +73,10 @@ export function RoomRoundPanel({
   startPending,
   finishPending,
   submitPending,
+  submittedCount,
+  playerCount,
 }: Props) {
+  const [devicesOpen, setDevicesOpen] = useState(false);
   const { language, t } = useLanguage();
   const isMultiBlind = eventId === "333mbf";
   const bluetooth = useBluetoothTimer();
@@ -160,191 +174,177 @@ export function RoomRoundPanel({
         pendingMultiBlind.elapsedMs
       )
     : null;
-  const liveContent = activeRound ? (
-    <>
-      {isMultiBlind ? (
-        <div>
-          <p>
-            {t("rooms.round.bundle", {
-              count: activeRound.scrambleBundle.length,
-              limit: formatMultiBlindTime(
-                multiBlindResult({ attempted: multiBlindCubes, solved: 0 }, 0)
-                  .timeLimitMs
-              ),
-            })}
-          </p>
-          <ol className="overflow-hidden rounded-panel bg-surface list-decimal pl-6">
-            {activeRound.scrambleBundle.map((scramble, index) => (
-              <li
-                key={`${index}-${scramble}`}
-                className="block px-4 py-3 text-sm font-mono break-words"
-              >
-                {scramble}
-              </li>
-            ))}
-          </ol>
-        </div>
-      ) : (
-        <>
-          <p className="text-xl font-bold break-words">
-            {activeRound.scramble}
-          </p>
-          <div className="h-[18rem]">
-            <PuzzleScramblePreview
-              eventId={eventId}
-              scramble={activeRound.scramble}
-              language={language}
-            />
-          </div>
-        </>
-      )}
-    </>
-  ) : (
-    <p className="text-muted mb-0">{t("rooms.round.waitingHost")}</p>
+  const submittedBox = (
+    <div className="rounded-card bg-success-soft px-6 py-8 text-center">
+      <span className="mx-auto grid size-12 place-items-center rounded-full bg-surface text-success">
+        <Check className="text-2xl" aria-hidden="true" />
+      </span>
+      <p className="mb-0 mt-3 text-xl font-semibold tabular-nums text-ink">
+        {t("rooms.round.submitted", { result: myResultLabel })}
+      </p>
+      <p className="mb-0 mt-1 text-sm text-muted">
+        {t("rooms.round.submittedWait", { done: submittedCount, total: playerCount })}
+      </p>
+      {freePlay && canStart ? (
+        <PendingButton
+          type="button"
+          className={`${buttonClass("primary", "md")} mt-4`}
+          pending={startPending}
+          onClick={onStartRound}
+        >
+          {t("rooms.round.newScramble")}
+        </PendingButton>
+      ) : null}
+    </div>
   );
+  const preview =
+    activeRound && !isMultiBlind ? (
+      <div className="mx-auto h-64 w-full max-w-xs">
+        <PuzzleScramblePreview eventId={eventId} scramble={activeRound.scramble} language={language} />
+      </div>
+    ) : null;
 
-  return (
-    <div className="rounded-card bg-surface">
-      <div className="p-5 sm:p-6">
-        {status === "finished" ? (
-          <div className="rounded-panel px-4 py-3 text-sm bg-success-soft text-ink mb-0">
-            {t("rooms.round.finished")}{" "}
-            {isHost ? t("rooms.round.finishedHost") : ""}
+  if (status === "finished")
+    return (
+      <div className="rounded-panel bg-success-soft px-4 py-3 text-sm text-ink">
+        {freePlay
+          ? t("rooms.round.finishedFree")
+          : `${t("rooms.round.finished")} ${isHost ? t("rooms.round.finishedHost") : ""}`}
+      </div>
+    );
+
+  if (!activeRound)
+    return (
+      <div className="rounded-card bg-surface px-6 py-10 text-center">
+        <span className="mx-auto grid size-12 place-items-center rounded-full bg-primary-soft text-primary">
+          <Users className="text-2xl" aria-hidden="true" />
+        </span>
+        <h2 className="mt-3 text-base font-semibold tracking-tight">{t("rooms.round.waitingTitle")}</h2>
+        {isHost || (freePlay && canStart) ? (
+          <div className="mt-4 flex flex-wrap justify-center gap-2">
+            <PendingButton
+              type="button"
+              className={buttonClass("primary", "md")}
+              pending={startPending}
+              onClick={onStartRound}
+            >
+              {freePlay ? t("rooms.round.startFree") : t("rooms.round.start")}
+            </PendingButton>
+            {currentRound && !freePlay ? (
+              <PendingButton
+                type="button"
+                className={buttonClass("success", "md")}
+                pending={finishPending}
+                onClick={onFinish}
+              >
+                {t("rooms.round.finish")}
+              </PendingButton>
+            ) : null}
           </div>
-        ) : activeRound ? (
-          <>
-            <div className="flex justify-between gap-4">
-              <div>
-                <p className="text-muted text-sm">
-                  {t("rooms.round.counter", {
-                    current: activeRound.sequence,
-                    limit: roundLimit,
-                  })}
-                </p>
-                {liveContent}
-              </div>
-              {isHost && activeRound.sequence < roundLimit ? (
-                <PendingButton
-                  type="button"
-                  className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold leading-none transition focus-visible:ring-4 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50 bg-transparent text-primary hover:bg-primary-soft self-start"
-                  pending={startPending}
-                  onClick={onStartRound}
-                >
-                  {t("rooms.round.next")}
-                </PendingButton>
-              ) : null}
-            </div>
-            {isSpectator ? (
-              <div className="rounded-panel px-4 py-3 text-sm bg-surface-2 text-ink mb-0">
-                {t("rooms.round.spectating")}
-              </div>
-            ) : isMultiBlind ? (
-              submitted ? (
-                <div className="rounded-panel px-4 py-3 text-sm bg-success-soft text-ink">
-                  {t("rooms.round.submitted", { result: myResultLabel })}
-                </div>
-              ) : pendingMultiBlind ? (
-                <div className="rounded-card bg-surface bg-surface-2">
-                  <div className="p-5 sm:p-6">
-                    <h2 className="text-sm font-semibold tracking-tight">
-                      {t("rooms.round.mbldTitle")}
-                    </h2>
-                    <label className="mb-1.5 block text-sm font-medium text-ink">
-                      {t("rooms.round.mbldSolved")}
-                      <Input
-                        className="mt-1"
-                        type="number"
-
-                        min={0}
-                        max={multiBlindCubes}
-                        value={multiBlindSolved}
-                        onChange={input =>
-                          onMultiBlindSolvedChange(
-                            Math.max(
-                              0,
-                              Math.min(
-                                multiBlindCubes,
-                                Number(input.target.value) || 0
-                              )
-                            )
-                          )
-                        }
-                      />
-                    </label>
-                    <p>
-                      {t("rooms.round.mbldScore", {
-                        score: mbState?.score ?? 0,
-                        unsolved: mbState?.unsolved ?? multiBlindCubes,
-                      })}
-                    </p>
-                    <PendingButton
-                      type="button"
-                      className={`${buttonClass("primary", "md")}`}
-                      pending={submitPending}
-                      onClick={onSubmitMultiBlind}
-                    >
-                      {t("rooms.round.mbldSubmit")}
-                    </PendingButton>
-                  </div>
-                </div>
-              ) : (
-                <SolveTimer
-                  key={activeRound.id}
-                  onComplete={onComplete}
-                  soundEnabled
-                />
-              )
-            ) : submitted ? (
-              <div className="rounded-panel px-4 py-3 text-sm bg-success-soft text-ink">
-                {t("rooms.round.submitted", { result: myResultLabel })}
-              </div>
-            ) : (
-              <>
-                {smartCubeBar}
-                {bleBar}
-                {smartCubeHero ??
-                  bleHero ?? (
-                    <SolveTimer
-                      key={activeRound.id}
-                      onComplete={onComplete}
-                      soundEnabled
-                    />
-                  )}
-              </>
-            )}
-          </>
         ) : (
-          <div className="rounded-panel px-4 py-3 text-sm bg-surface-2 text-ink mb-0">
-            <h2 className="text-base font-semibold tracking-tight">
-              {t("rooms.round.waitingTitle")}
-            </h2>
-            {isHost ? (
-              <div className="flex gap-2">
-                <PendingButton
-                  type="button"
-                  className={`${buttonClass("primary", "md")}`}
-                  pending={startPending}
-                  onClick={onStartRound}
-                >
-                  {t("rooms.round.start")}
-                </PendingButton>
-                {currentRound ? (
-                  <PendingButton
-                    type="button"
-                    className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold leading-none transition focus-visible:ring-4 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50 bg-transparent text-success hover:bg-success-soft"
-                    pending={finishPending}
-                    onClick={onFinish}
-                  >
-                    {t("rooms.round.finish")}
-                  </PendingButton>
-                ) : null}
-              </div>
-            ) : (
-              <p className="mb-0">{t("rooms.round.waitingHostShort")}</p>
-            )}
-          </div>
+          <p className="mb-0 mt-1 text-sm text-muted">{freePlay ? t("rooms.round.waitingFree") : t("rooms.round.waitingHostShort")}</p>
         )}
       </div>
+    );
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="text-center">
+        <p className="mb-0 text-xs text-muted">
+          {roundLimit === null
+            ? t("rooms.round.counterFree", { current: activeRound.sequence })
+            : t("rooms.round.counter", { current: activeRound.sequence, limit: roundLimit })}
+        </p>
+        {isMultiBlind ? (
+          <div className="mt-2 text-left">
+            <p>
+              {t("rooms.round.bundle", {
+                count: activeRound.scrambleBundle.length,
+                limit: formatMultiBlindTime(
+                  multiBlindResult({ attempted: multiBlindCubes, solved: 0 }, 0).timeLimitMs
+                ),
+              })}
+            </p>
+            <ol className="list-decimal overflow-hidden rounded-panel bg-surface pl-6">
+              {activeRound.scrambleBundle.map((scramble, index) => (
+                <li key={`${index}-${scramble}`} className="block break-words px-4 py-3 font-mono text-sm">
+                  {scramble}
+                </li>
+              ))}
+            </ol>
+          </div>
+        ) : (
+          <p className="mb-0 mt-1 break-words text-xl font-semibold leading-snug tracking-wide sm:text-3xl">
+            {activeRound.scramble}
+          </p>
+        )}
+      </div>
+      {isSpectator ? (
+        <div className="rounded-panel bg-surface-2 px-4 py-3 text-sm text-ink">{t("rooms.round.spectating")}</div>
+      ) : isMultiBlind ? (
+        submitted ? (
+          submittedBox
+        ) : pendingMultiBlind ? (
+          <div className="rounded-card bg-surface p-5 sm:p-6">
+            <h2 className="text-sm font-semibold tracking-tight">{t("rooms.round.mbldTitle")}</h2>
+            <label className="mb-1.5 block text-sm font-medium text-ink">
+              {t("rooms.round.mbldSolved")}
+              <Input
+                className="mt-1"
+                type="number"
+                min={0}
+                max={multiBlindCubes}
+                value={multiBlindSolved}
+                onChange={input =>
+                  onMultiBlindSolvedChange(Math.max(0, Math.min(multiBlindCubes, Number(input.target.value) || 0)))
+                }
+              />
+            </label>
+            <p>
+              {t("rooms.round.mbldScore", {
+                score: mbState?.score ?? 0,
+                unsolved: mbState?.unsolved ?? multiBlindCubes,
+              })}
+            </p>
+            <PendingButton
+              type="button"
+              className={buttonClass("primary", "md")}
+              pending={submitPending}
+              onClick={onSubmitMultiBlind}
+            >
+              {t("rooms.round.mbldSubmit")}
+            </PendingButton>
+          </div>
+        ) : (
+          <SolveTimer key={activeRound.id} onComplete={onComplete} soundEnabled />
+        )
+      ) : submitted ? (
+        submittedBox
+      ) : (
+        <>
+          <div className="flex justify-end">
+            <Button
+              variant="ghost"
+              size="md"
+              aria-expanded={devicesOpen}
+              aria-controls="room-devices"
+              onClick={() => setDevicesOpen(open => !open)}
+              icon={<Bluetooth aria-hidden="true" />}
+            >
+              {t("rooms.round.devices")}
+            </Button>
+          </div>
+          {devicesOpen ? (
+            <div id="room-devices">
+              {smartCubeBar}
+              {bleBar}
+            </div>
+          ) : null}
+          {smartCubeHero ??
+            bleHero ?? <SolveTimer key={activeRound.id} onComplete={onComplete} soundEnabled />}
+        </>
+      )}
+      {preview}
     </div>
   );
 }

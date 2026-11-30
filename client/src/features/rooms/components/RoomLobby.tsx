@@ -1,27 +1,21 @@
 import { Link } from "wouter";
-import {
-  EmptyState,
-  Field,
-  LoadingTransition,
-  PendingButton,
-  SkeletonList,
-} from "@/components/ui/StudioUI";
+import { ChevronDown, ChevronRight, Swords } from "@/components/ui/Icon";
+import { Field, LoadingTransition, PendingButton, SkeletonList } from "@/components/ui/StudioUI";
 import {
   competitionEventLabel,
   formatLabels,
+  roundFormats,
   type RoomFormat,
 } from "@/features/competition";
-import {
-  TIMER_EVENTS,
-  timerEventLabel,
-  type TimerEventId,
-} from "@/lib/timerEvents";
+import { PillGroup } from "@/components/ui/DesignSystem";
+import { TIMER_EVENTS, timerEventLabel, type TimerEventId } from "@/lib/timerEvents";
 import { LeaderboardTeaser } from "@/features/competition/components/LeaderboardTeaser";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { RoomSummary } from "../lib/roomTypes";
 import { Input } from "@/components/ui/FormControls";
 import { Select } from "@/components/ui/Select";
 import { buttonClass } from "@/components/ui/Button";
+import { cn } from "@/lib/utils";
 
 type Props = {
   name: string;
@@ -45,6 +39,7 @@ type Props = {
   error: string;
 };
 
+/** Sảnh Thi đấu: phòng của bạn trước, rồi tạo phòng và nhập mã, cuối cùng là top 3 tuần này. */
 export function RoomLobby({
   name,
   onNameChange,
@@ -67,213 +62,201 @@ export function RoomLobby({
   error,
 }: Props) {
   const { language, t } = useLanguage();
+  const statusLabel = (status: RoomSummary["status"]) =>
+    status ? t(`rooms.lobby.status.${status}`) : null;
   return (
-    <div>
-      <div className="grid grid-cols-12 gap-6">
-        <section className="col-span-12 xl:col-span-7">
-          <div className="rounded-card bg-surface">
-            <div className="p-5 sm:p-6">
-              <h2 className="text-base font-semibold tracking-tight">
-                {t("rooms.lobby.createTitle")}
-              </h2>
-              <p className="text-sm text-muted">{t("rooms.lobby.intro")}</p>
-              <form
-                onSubmit={form => {
-                  form.preventDefault();
-                  onCreate();
-                }}
-              >
-                <Field
-                  id="room-name"
-                  label={t("rooms.lobby.nameLabel")}
-                  required
-                >
-                  <Input
-                    id="room-name"
-                    required
-                    minLength={2}
-                    maxLength={80}
+    <div className="flex flex-col gap-4">
+      <section aria-labelledby="rooms-mine-heading" className="rounded-card bg-surface p-4 sm:p-5">
+        <h2 id="rooms-mine-heading" className="mb-1 px-3 text-base font-semibold tracking-tight">
+          {t("rooms.lobby.myRooms")}
+        </h2>
+        {myRoomsPending ? (
+          <SkeletonList rows={3} label={t("rooms.lobby.loadingRooms")} />
+        ) : myRooms.length ? (
+          <LoadingTransition>
+            <ul className="m-0 list-none p-0">
+              {myRooms.map(room => {
+                const status = statusLabel(room.status);
+                const formatLabel = room.format && room.format in formatLabels ? formatLabels[room.format as RoomFormat] : null;
+                return (
+                  <li key={room.id}>
+                    <Link
+                      href={`/rooms/${room.code}`}
+                      className="flex items-center gap-3 rounded-panel px-3 py-3 text-sm no-underline transition-colors hover:bg-surface-2"
+                    >
+                      <span
+                        className={cn(
+                          "grid size-10 shrink-0 place-items-center rounded-full",
+                          room.status === "active" ? "bg-primary-soft text-primary" : "bg-surface-2 text-muted"
+                        )}
+                      >
+                        <Swords aria-hidden="true" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <strong className="block truncate text-ink">{room.name}</strong>
+                        <small className="block truncate text-muted">
+                          {[competitionEventLabel(room.eventId, language), formatLabel, room.status !== "active" ? status : null]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </small>
+                      </span>
+                      {room.status === "active" ? (
+                        <span className="shrink-0 rounded-full bg-primary-soft px-2 py-0.5 text-[11px] font-semibold text-primary">
+                          {status}
+                        </span>
+                      ) : null}
+                      <span className="hidden shrink-0 rounded-full bg-surface-2 px-2.5 py-1 font-mono text-xs font-semibold text-muted sm:inline">
+                        {room.code}
+                      </span>
+                      <ChevronRight className="shrink-0 text-base text-muted" aria-hidden="true" />
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </LoadingTransition>
+        ) : (
+          <p className="mb-0 px-3 py-6 text-center text-sm text-muted">
+            {t("rooms.lobby.emptyTitle")} {t("rooms.lobby.emptyDetail")}
+          </p>
+        )}
+      </section>
 
-                    value={name}
-                    onChange={input => onNameChange(input.target.value)}
+      <div className="grid grid-cols-12 gap-4">
+        <section className="col-span-12 rounded-card bg-surface p-5 lg:col-span-7">
+          <h2 className="mb-3 text-base font-semibold tracking-tight">{t("rooms.lobby.createTitle")}</h2>
+          <form
+            onSubmit={form => {
+              form.preventDefault();
+              onCreate();
+            }}
+          >
+            <div className="mb-4">
+              <span className="mb-1 block text-xs font-semibold text-muted">{t("rooms.lobby.mode")}</span>
+              <div className="inline-flex rounded-full bg-surface-2 p-1">
+                <PillGroup<"round" | "free">
+                  value={format === "free" ? "free" : "round"}
+                  onChange={mode => onFormatChange(mode === "free" ? "free" : "ao5")}
+                  label={t("rooms.lobby.mode")}
+                  options={[
+                    { value: "round", label: t("rooms.lobby.mode.round") },
+                    { value: "free", label: t("rooms.lobby.mode.free") },
+                  ]}
+                />
+              </div>
+              {format === "free" ? <p className="mb-0 mt-2 text-xs text-muted">{t("rooms.lobby.mode.freeHint")}</p> : null}
+            </div>
+            <div className="grid grid-cols-12 gap-x-4">
+              <Field id="room-name" label={t("rooms.lobby.nameLabel")} required className="col-span-12 sm:col-span-6">
+                <Input
+                  id="room-name"
+                  required
+                  minLength={2}
+                  maxLength={80}
+                  value={name}
+                  onChange={input => onNameChange(input.target.value)}
+                />
+              </Field>
+              <Field id="room-event" label={t("rooms.lobby.eventLabel")} className="col-span-12 sm:col-span-6">
+                <Select
+                  id="room-event"
+                  value={eventId}
+                  onChange={input => onEventIdChange(input.target.value as TimerEventId)}
+                >
+                  {TIMER_EVENTS.map(item => (
+                    <option key={item.id} value={item.id}>
+                      {timerEventLabel(item.id, language)}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+              {eventId === "333mbf" ? (
+                <Field id="room-blind-cubes" label={t("rooms.lobby.mbldLabel")} className="col-span-12 sm:col-span-6">
+                  <Input
+                    id="room-blind-cubes"
+                    type="number"
+                    min={2}
+                    max={99}
+                    value={multiBlindCubes}
+                    onChange={input =>
+                      onMultiBlindCubesChange(Math.max(2, Math.min(99, Number(input.target.value) || 2)))
+                    }
                   />
                 </Field>
-                <div className="grid grid-cols-12 gap-4 mt-0">
-                  <Field
-                    id="room-event"
-                    label={t("rooms.lobby.eventLabel")}
-                    className="col-span-12 md:col-span-4"
-                  >
-                    <Select
-                      id="room-event"
-
-                      value={eventId}
-                      onChange={input =>
-                        onEventIdChange(input.target.value as TimerEventId)
-                      }
-                    >
-                      {TIMER_EVENTS.map(item => (
-                        <option key={item.id} value={item.id}>
-                          {timerEventLabel(item.id, language)}
-                        </option>
-                      ))}
-                    </Select>
-                  </Field>
-                  <Field
-                    id="room-format"
-                    label={t("rooms.lobby.formatLabel")}
-                    className="col-span-12 md:col-span-4"
-                  >
+              ) : null}
+            </div>
+            <details className="group mt-1">
+              <summary className="inline-flex cursor-pointer list-none items-center gap-1 text-xs font-semibold text-muted transition-colors hover:text-ink">
+                {format === "free" ? t("rooms.lobby.optionsFree") : t("rooms.lobby.options")}
+                <ChevronDown aria-hidden="true" className="text-sm transition-transform group-open:rotate-180" />
+              </summary>
+              <div className="mt-3 grid grid-cols-12 gap-x-4">
+                {format !== "free" ? (
+                  <Field id="room-format" label={t("rooms.lobby.formatLabel")} className="col-span-12 sm:col-span-6">
                     <Select
                       id="room-format"
-
                       value={format}
-                      onChange={input =>
-                        onFormatChange(input.target.value as RoomFormat)
-                      }
+                      onChange={input => onFormatChange(input.target.value as RoomFormat)}
                     >
-                      {Object.entries(formatLabels).map(([value, label]) => (
+                      {roundFormats.map(value => (
                         <option key={value} value={value}>
-                          {label}
+                          {formatLabels[value]}
                         </option>
                       ))}
                     </Select>
                   </Field>
-                  <Field
+                ) : null}
+                <Field id="room-max-players" label={t("rooms.lobby.maxPlayersLabel")} className="col-span-12 sm:col-span-6">
+                  <Select
                     id="room-max-players"
-                    label={t("rooms.lobby.maxPlayersLabel")}
-                    className="col-span-12 md:col-span-4"
+                    value={String(maxPlayers)}
+                    onChange={input => onMaxPlayersChange(Number(input.target.value))}
                   >
-                    <Select
-                      id="room-max-players"
-                      value={String(maxPlayers)}
-                      onChange={input =>
-                        onMaxPlayersChange(Number(input.target.value))
-                      }
-                    >
-                      {[2, 4, 6, 8, 12, 16].map(value => (
-                        <option key={value} value={String(value)}>
-                          {t("rooms.lobby.playerCount", { count: value })}
-                        </option>
-                      ))}
-                    </Select>
-                  </Field>
-                  {eventId === "333mbf" ? (
-                    <Field
-                      id="room-blind-cubes"
-                      label={t("rooms.lobby.mbldLabel")}
-                      className="col-span-12 md:col-span-4"
-                    >
-                      <Input
-                        id="room-blind-cubes"
-                        type="number"
-                        min={2}
-                        max={99}
-
-                        value={multiBlindCubes}
-                        onChange={input =>
-                          onMultiBlindCubesChange(
-                            Math.max(
-                              2,
-                              Math.min(99, Number(input.target.value) || 2)
-                            )
-                          )
-                        }
-                      />
-                    </Field>
-                  ) : null}
-                </div>
-                <PendingButton
-                  className={`${buttonClass("primary", "md")} mt-4`}
-                  pending={createPending}
-                >
-                  {t("rooms.lobby.create")}
-                </PendingButton>
-              </form>
-            </div>
-          </div>
-        </section>
-        <aside className="col-span-12 xl:col-span-5">
-          <div className="rounded-card bg-surface">
-            <div className="p-5 sm:p-6">
-              <h2 className="text-base font-semibold tracking-tight">
-                {t("rooms.lobby.joinByCode")}
-              </h2>
-              <form
-                onSubmit={form => {
-                  form.preventDefault();
-                  onJoin();
-                }}
-              >
-                <Field
-                  id="room-join-code"
-                  label={t("rooms.lobby.codeLabel")}
-                  required
-                >
-                  <Input
-                    className="uppercase tracking-wide"
-                    id="room-join-code"
-
-                    required
-                    minLength={4}
-                    maxLength={10}
-                    value={joinCode}
-                    onChange={input =>
-                      onJoinCodeChange(input.target.value.toUpperCase())
-                    }
-                    placeholder="ABC123"
-                  />
-                </Field>
-                <PendingButton
-                  className={`${buttonClass("soft", "md")} mt-4`}
-                  pending={joinPending}
-                >
-                  {t("rooms.lobby.join")}
-                </PendingButton>
-              </form>
-              <h2 className="text-sm font-semibold tracking-tight mt-6">
-                {t("rooms.lobby.myRooms")}
-              </h2>
-              {myRoomsPending ? (
-                <SkeletonList rows={3} label={t("rooms.lobby.loadingRooms")} />
-              ) : myRooms.length ? (
-                <LoadingTransition>
-                  <div className="bg-transparent">
-                    {myRooms.map(room => (
-                      <Link
-                        key={room.id}
-                        href={`/rooms/${room.code}`}
-                        className="-mx-3 flex items-center justify-between gap-3 rounded-panel px-3 py-2.5 text-sm no-underline transition-colors hover:bg-surface-2"
-                      >
-                        <span className="min-w-0">
-                          <strong className="block truncate text-ink">{room.name}</strong>
-                          <small className="text-muted">
-                            {competitionEventLabel(room.eventId, language)}
-                          </small>
-                        </span>
-                        <span className="shrink-0 rounded-full bg-surface-2 px-2.5 py-1 font-mono text-xs font-semibold text-muted">
-                          {room.code}
-                        </span>
-                      </Link>
+                    {[2, 4, 6, 8, 12, 16].map(value => (
+                      <option key={value} value={String(value)}>
+                        {t("rooms.lobby.playerCount", { count: value })}
+                      </option>
                     ))}
-                  </div>
-                </LoadingTransition>
-              ) : (
-                <EmptyState
-                  title={t("rooms.lobby.emptyTitle")}
-                  description={t("rooms.lobby.emptyDetail")}
-                />
-              )}
-            </div>
-          </div>
-        </aside>
+                  </Select>
+                </Field>
+              </div>
+            </details>
+            <PendingButton className={`${buttonClass("primary", "md")} mt-4`} pending={createPending}>
+              {t("rooms.lobby.create")}
+            </PendingButton>
+          </form>
+        </section>
+
+        <section className="col-span-12 rounded-card bg-surface p-5 lg:col-span-5">
+          <h2 className="mb-3 text-base font-semibold tracking-tight">{t("rooms.lobby.joinByCode")}</h2>
+          <form
+            onSubmit={form => {
+              form.preventDefault();
+              onJoin();
+            }}
+          >
+            <Field id="room-join-code" label={t("rooms.lobby.codeLabel")} required>
+              <Input
+                className="uppercase tracking-wide"
+                id="room-join-code"
+                required
+                minLength={4}
+                maxLength={10}
+                value={joinCode}
+                onChange={input => onJoinCodeChange(input.target.value.toUpperCase())}
+                placeholder="ABC123"
+              />
+            </Field>
+            <PendingButton className={`${buttonClass("soft", "md")} mt-4`} pending={joinPending}>
+              {t("rooms.lobby.join")}
+            </PendingButton>
+          </form>
+          <p className="mb-0 mt-3 text-xs text-muted">{t("rooms.lobby.joinHint")}</p>
+        </section>
       </div>
-      <LeaderboardTeaser className="mt-6" />
-      {error ? (
-        <div className="rounded-panel px-4 py-3 text-sm bg-danger-soft text-ink mt-6">
-          {error}
-        </div>
-      ) : null}
+
+      <LeaderboardTeaser />
+      {error ? <div className="rounded-panel bg-danger-soft px-4 py-3 text-sm text-ink">{error}</div> : null}
     </div>
   );
 }

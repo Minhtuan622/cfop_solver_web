@@ -1,11 +1,11 @@
-import { and, asc, desc, eq, gte, inArray, isNull, lt } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, isNull, lt, ne, notExists, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/mysql-core";
 import { cfopAccounts, cfopCompetitionMembers, cfopCompetitionMessages, cfopCompetitionModerationLogs, cfopCompetitionResults, cfopCompetitionRooms, cfopCompetitionRounds } from "../../drizzle/schema";
 import type { TimerEventId } from "../../shared/timerEvents";
 import { requireDb } from "./core";
 import { competitionMemberSelect, competitionMessageSelect, competitionResultSelect, competitionRoomMembershipSelect, finishedCompetitionResultSelect } from "./selectors";
 
-export async function createCompetitionRoom(values: { code: string; name: string; hostAccountId: number; maxPlayers: number; format: "best_of_3" | "ao5" | "ao12"; eventId: TimerEventId; multiBlindCubes: number }) {
+export async function createCompetitionRoom(values: { code: string; name: string; hostAccountId: number; maxPlayers: number; format: "best_of_3" | "ao5" | "ao12" | "free"; eventId: TimerEventId; multiBlindCubes: number }) {
   const db = await requireDb();
   await db.insert(cfopCompetitionRooms).values(values);
   const room = (await db.select().from(cfopCompetitionRooms).where(eq(cfopCompetitionRooms.code, values.code)).limit(1))[0];
@@ -73,3 +73,24 @@ export async function listFinishedCompetitionResultsBetween(startAt: Date, endAt
 }
 export async function createCompetitionMessage(values: { roomId: number; accountId: number; content: string }) { const db = await requireDb(); await db.insert(cfopCompetitionMessages).values(values); }
 export async function listCompetitionMessages(roomId: number, limit = 60) { const db = await requireDb(); const rows = await db.select(competitionMessageSelect).from(cfopCompetitionMessages).innerJoin(cfopAccounts, eq(cfopCompetitionMessages.accountId, cfopAccounts.id)).where(eq(cfopCompetitionMessages.roomId, roomId)).orderBy(desc(cfopCompetitionMessages.createdAt)).limit(limit); return rows.reverse(); }
+
+/** Chuyển quyền chủ phòng sang người khác (Multiplayer: chủ phòng được phép rời đi). */
+export async function setCompetitionRoomHost(roomId: number, accountId: number) { const db = await requireDb(); await db.update(cfopCompetitionRooms).set({ hostAccountId: accountId }).where(eq(cfopCompetitionRooms.id, roomId)); }
+
+/**
+ * Kết thúc các phòng Multiplayer mà không còn ai ở trong: không thành viên nào (chưa bị loại) có nhịp tim
+ * từ `cutoff` trở lại đây. Trả về id các phòng vừa kết thúc.
+ */
+export async function finishAbandonedFreeRooms(cutoff: Date): Promise<number[]> {
+  const db = await requireDb();
+  const stale = await db.select({ id: cfopCompetitionRooms.id }).from(cfopCompetitionRooms).where(and(
+    eq(cfopCompetitionRooms.format, "free"),
+    ne(cfopCompetitionRooms.status, "finished"),
+    notExists(db.select({ one: sql`1` }).from(cfopCompetitionMembers).where(and(eq(cfopCompetitionMembers.roomId, cfopCompetitionRooms.id), isNull(cfopCompetitionMembers.removedAt), gte(cfopCompetitionMembers.lastSeen, cutoff)))),
+  )).limit(200);
+  const ids = stale.map((row) => row.id);
+  if (!ids.length) return [];
+  await db.update(cfopCompetitionRounds).set({ status: "finished", completedAt: new Date() }).where(and(inArray(cfopCompetitionRounds.roomId, ids), eq(cfopCompetitionRounds.status, "active")));
+  await db.update(cfopCompetitionRooms).set({ status: "finished", updatedAt: new Date() }).where(inArray(cfopCompetitionRooms.id, ids));
+  return ids;
+}

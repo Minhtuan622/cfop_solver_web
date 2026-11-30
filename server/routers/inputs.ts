@@ -31,7 +31,7 @@ export const cloudStateInput = z.object({
   l3t2: z.object({ study: z.unknown(), masteredCaseKeys: z.array(z.string().max(120)).max(1800) }).optional(),
 });
 export const roomCodeInput = z.object({ code: z.string().trim().min(4).max(10) });
-export const createRoomInput = z.object({ name: z.string().trim().min(2, "Tên phòng cần ít nhất 2 ký tự.").max(80), maxPlayers: z.number().int().min(2).max(16).default(8), format: z.enum(["best_of_3", "ao5", "ao12"]).default("ao5"), eventId: z.enum(TIMER_EVENT_IDS).default(DEFAULT_TIMER_EVENT), multiBlindCubes: z.number().int().min(2).max(99).default(2) });
+export const createRoomInput = z.object({ name: z.string().trim().min(2, "Tên phòng cần ít nhất 2 ký tự.").max(80), maxPlayers: z.number().int().min(2).max(16).default(8), format: z.enum(["best_of_3", "ao5", "ao12", "free"]).default("ao5"), eventId: z.enum(TIMER_EVENT_IDS).default(DEFAULT_TIMER_EVENT), multiBlindCubes: z.number().int().min(2).max(99).default(2) });
 export const resultInput = roomCodeInput.extend({ roundId: z.number().int().positive(), elapsedMs: z.number().int().min(0).max(3_600_000), inspectionMs: z.number().int().min(0).max(60_000), penalty: z.enum(["none", "+2", "DNF"]), multiBlind: z.object({ attempted: z.number().int().min(2).max(99), solved: z.number().int().min(0).max(99) }).optional() })
   .refine((input) => input.elapsedMs >= MIN_ELAPSED_MS, { message: "Thời gian giải quá ngắn để có thể thật." })
   .refine((input) => input.elapsedMs >= input.inspectionMs, { message: "Thời gian giải không thể ngắn hơn thời gian quan sát." });

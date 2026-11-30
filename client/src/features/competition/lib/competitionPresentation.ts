@@ -4,15 +4,19 @@ import { DEFAULT_TIMER_EVENT, isTimerEventId, timerEventLabel } from "@/lib/time
 import { errorMessage } from "@/lib/apiError";
 import type { Language, Translate } from "@/lib/i18n";
 
-export type RoomFormat = "best_of_3" | "ao5" | "ao12";
+export type RoomFormat = "best_of_3" | "ao5" | "ao12" | "free";
 export type CompetitionPenalty = "none" | "+2" | "DNF";
 
-export const formatLabels: Record<RoomFormat, string> = { best_of_3: "Best of 3", ao5: "Ao5", ao12: "Ao12" };
+export const formatLabels: Record<RoomFormat, string> = { best_of_3: "Best of 3", ao5: "Ao5", ao12: "Ao12", free: "Multiplayer" };
+
+/** Thể thức có giới hạn lượt (dùng cho ô chọn thể thức khi tạo phòng thi đấu). */
+export const roundFormats = ["ao5", "ao12", "best_of_3"] as const satisfies readonly RoomFormat[];
 
 export const formatDescriptionKey: Record<RoomFormat, string> = {
   best_of_3: "competition.format.bestOf3Description",
   ao5: "competition.format.ao5Description",
   ao12: "competition.format.ao12Description",
+  free: "competition.format.freeDescription",
 };
 
 export function competitionErrorText(error: unknown, t: Translate) {

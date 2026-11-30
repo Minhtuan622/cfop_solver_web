@@ -1,0 +1,39 @@
+import { useState, type ReactNode } from "react";
+import { ChevronUp } from "@/components/ui/Icon";
+import { Sheet } from "@/components/ui/Sheet";
+import { useLanguage } from "@/contexts/LanguageContext";
+
+/** Dưới lg: thanh dính đáy "Bảng điểm · Chat", bấm thì mở bottom sheet chứa cột phải của phòng. */
+export function RoomSidebarSheet({
+  submittedCount,
+  playerCount,
+  children,
+}: {
+  submittedCount: number;
+  playerCount: number;
+  children: ReactNode;
+}) {
+  const { t } = useLanguage();
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <div className="fixed inset-x-0 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-30 px-4 md:bottom-4 lg:hidden">
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          aria-label={t("rooms.sheet.open")}
+          className="flex w-full items-center justify-between gap-3 rounded-panel bg-surface-3 px-4 py-3 text-sm transition-colors hover:bg-surface-3/80 focus-visible:ring-4 focus-visible:ring-primary/20 coarse:min-h-11"
+        >
+          <span className="whitespace-nowrap font-semibold">{t("rooms.sheet.label")}</span>
+          <span className="ml-auto truncate tabular-nums text-muted">
+            {t("rooms.sheet.summary", { done: submittedCount, total: playerCount })}
+          </span>
+          <ChevronUp className="shrink-0 text-base text-muted" aria-hidden="true" />
+        </button>
+      </div>
+      <Sheet open={open} onOpenChange={setOpen} title={t("rooms.sheet.title")}>
+        <div className="px-1 pb-2">{children}</div>
+      </Sheet>
+    </>
+  );
+}

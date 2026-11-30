@@ -32,6 +32,7 @@ import {
   ChevronUp as ChevronUpGlyph,
   CircleGauge as CircleGaugeGlyph,
   CircleUserRound as PersonCircleGlyph,
+  Users as UsersGlyph,
   ClipboardCheck as ClipboardCheckGlyph,
   ClipboardCopy as ClipboardCopyGlyph,
   Clock3 as Clock3Glyph,
@@ -159,6 +160,7 @@ export const Pause = icon(PauseGlyph);
 export const Pencil = icon(PencilGlyph);
 export const PencilSquare = icon(PencilSquareGlyph);
 export const PersonCircle = icon(PersonCircleGlyph);
+export const Users = icon(UsersGlyph);
 export const Play = icon(PlayGlyph);
 export const Puzzle = icon(PuzzleGlyph);
 export const Redo2 = icon(Redo2Glyph);
