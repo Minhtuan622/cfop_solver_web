@@ -11,6 +11,8 @@
  * 2. Thêm một dòng vào `SOLVE_METHODS` dưới đây.
  * 3. Thêm chuỗi `solveMethod.<id>.label`, `.hint`, `.badge` (nếu có) vào `lib/i18n/solver.ts`.
  *
+ * Mọi phương pháp trong bảng đều có thẻ ở màn Chọn phương pháp, kể cả `flow: "legacy"` (BLD).
+ *
  * `engine: "cfop"` là bộ giải CFOP tích hợp (báo cáo OLL/PLL, cài đặt F2L...) và `engine: "bld"`
  * là giao diện memo 3-Style; hai loại này có phần hiển thị riêng nên chỉ dùng cho phương pháp đó.
  */
@@ -21,7 +23,7 @@ export type SolveMethod = {
   engine: SolveEngineKind;
   /** `engine: "puzzle"`: mã bộ giải trong `OTHER_PUZZLES` (ví dụ "333roux"). */
   puzzleId?: string;
-  /** `wizard`: ba màn Chọn, Nhập, Làm theo. `legacy`: giao diện riêng (hiện chỉ BLD). */
+  /** `wizard`: ba màn Chọn, Nhập, Làm theo. `legacy`: chọn ở màn Chọn rồi dùng giao diện riêng (hiện chỉ BLD). */
   flow: "wizard" | "legacy";
   labelKey: string;
   hintKey: string;

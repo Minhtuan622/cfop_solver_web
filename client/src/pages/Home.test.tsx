@@ -142,6 +142,7 @@ describe("the Rubik solver workspace", () => {
     expect(choices.getByRole("button", { name: /^CFOP/ })).toHaveAttribute("aria-pressed", "true");
     expect(choices.getByRole("button", { name: /^Roux/ })).toHaveAttribute("aria-pressed", "false");
     expect(choices.getByRole("button", { name: /^FM/ })).toHaveAttribute("aria-pressed", "false");
+    expect(choices.getByRole("button", { name: /^3×3 BLD/ })).toHaveAttribute("aria-pressed", "false");
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
   });
 
@@ -243,12 +244,14 @@ describe("the Rubik solver workspace", () => {
     expect(all.queryByText(/CMLL/)).not.toBeInTheDocument();
   });
 
-  it("builds a 3-Style memo and renders the BLD report from the other methods list", async () => {
+  it("builds a 3-Style memo and renders the BLD report from the BLD method card", async () => {
     mocks.bld.mockResolvedValue(bldResult());
     render(<Home />);
 
-    fireEvent.click(screen.getByText("Khối khác hoặc phương pháp khác?"));
-    fireEvent.click(screen.getByRole("button", { name: "3×3 BLD (bịt mắt)" }));
+    fireEvent.click(screen.getByRole("button", { name: /^3×3 BLD/ }));
+    // Chọn thẻ chưa đổi trang: vẫn ở màn chọn cho tới khi bấm Tiếp tục.
+    expect(screen.getByRole("button", { name: "Tiếp tục" })).toBeInTheDocument();
+    goToInput();
     await waitFor(() => expect(screen.getByRole("button", { name: /TẠO MEMO 3-STYLE/ })).toBeEnabled());
     fireEvent.click(screen.getByRole("button", { name: /TẠO MEMO 3-STYLE/ }));
 

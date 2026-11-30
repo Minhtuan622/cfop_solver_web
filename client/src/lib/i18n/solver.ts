@@ -200,8 +200,8 @@ export const solverWords: Dictionary = {
   ],
   "solveMethod.bld.label": ["3×3 BLD (bịt mắt)", "3×3 BLD (blindfolded)"],
   "solveMethod.bld.hint": [
-    "Tạo memo 3-Style từ trạng thái khối.",
-    "Build a 3-Style memo from the cube state.",
+    "Bịt mắt: tạo memo 3-Style (Speffz) và công thức thực hiện từ trạng thái khối của bạn. Dùng giao diện memo riêng, không chia từng bước.",
+    "Blindfolded: builds a 3-Style (Speffz) memo and execution algorithms from your cube state. Uses its own memo view, not step by step.",
   ],
   "home.title.solve": ["Giải Rubik", "Rubik Solver"],
   "home.title.bld": ["Luyện ghi nhớ", "Memory practice"],

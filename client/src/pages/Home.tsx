@@ -32,11 +32,10 @@ import {
   type SolverKind,
   DEFAULT_SOLVE_METHOD_ID,
   isMethodPuzzle,
-  legacyMethods,
   solveMethodByChoice,
   solveMethodById,
   solveMethodByShareKind,
-  wizardMethods,
+  SOLVE_METHODS,
   useSolverPlayback,
   useSolverSettingsState,
   useStateValidation,
@@ -462,7 +461,8 @@ export default function Home() {
     setError("");
   };
   const usesOtherSolver = puzzleKind !== "333";
-  const legacy = puzzleKind !== "333" || method.flow === "legacy";
+  // Giao diện riêng (BLD, khối khác) chỉ hiện sau màn chọn; màn chọn luôn là bước 1 của luồng chung.
+  const legacy = (puzzleKind !== "333" || method.flow === "legacy") && step !== "choose";
   const selectMethod = (id: string) => {
     if (id === methodId) return;
     setMethodId(id);
@@ -547,11 +547,7 @@ export default function Home() {
     setStep("choose");
   };
   const pickOther = (id: string) => {
-    const picked = legacyMethods().find(item => item.id === id);
-    if (picked) {
-      setPuzzleKind("333");
-      selectMethod(picked.id);
-    } else setPuzzleKind(id as Exclude<OtherPuzzleId, "333fm">);
+    setPuzzleKind(id as Exclude<OtherPuzzleId, "333fm">);
     setStep("input");
   };
   const tryRandomCube = () => applyCameraState(scrambledState(randomThreeByThreeScramble()));
@@ -844,16 +840,13 @@ export default function Home() {
   const wizardBody =
     step === "choose" ? (
       <SolverChooseStep
-        methods={wizardMethods()}
+        methods={SOLVE_METHODS}
         selectedId={methodId}
         onSelect={selectMethod}
-        otherOptions={[
-          ...legacyMethods().map(item => ({ id: item.id, label: t(item.labelKey) })),
-          ...OTHER_PUZZLE_IDS.filter(id => !isMethodPuzzle(id)).map(id => ({
-            id,
-            label: t(OTHER_PUZZLES[id].labelKey),
-          })),
-        ]}
+        otherOptions={OTHER_PUZZLE_IDS.filter(id => !isMethodPuzzle(id)).map(id => ({
+          id,
+          label: t(OTHER_PUZZLES[id].labelKey),
+        }))}
         onPickOther={pickOther}
         onContinue={() => setStep("input")}
       />
