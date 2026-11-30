@@ -24,7 +24,7 @@ export function HistoryTransferMenu({
       button={
         <>
           <FileDown className="text-base" aria-hidden="true" />
-          <span>{t("history.transferMenu")}</span>
+          <span className="hidden sm:inline">{t("history.transferMenu")}</span>
         </>
       }
     >

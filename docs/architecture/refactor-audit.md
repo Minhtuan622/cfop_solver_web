@@ -293,7 +293,7 @@ Hành vi, route, định dạng CSV/JSON và locator không đổi. `pages/Histo
 
 - `features/history/lib/historyView.ts`: lọc lượt giải, danh sách tag, thời gian hợp lệ, dữ liệu biểu đồ xu hướng (30 lượt, ao5) và nội dung CSV — hàm thuần, có test riêng `historyView.test.ts`.
 - `features/history/lib/useSolveEditor.ts`: state và logic lưu của hộp thoại sửa lượt giải; hook chạy trong trang nên state vẫn nằm đúng chỗ cũ.
-- `features/history/components/`: `SolveCard`, `HistoryStatTiles`, `HistoryTrendChart`, `HistoryTransferMenu`, `HistoryFilters`, `HistoryEmptyState`, `SolveEditDialog` và `ConfirmDeleteDialog` (gộp hai hộp thoại xoá một lượt / xoá các lượt đã chọn vốn giống hệt nhau). Markup và class giữ nguyên.
+- `features/history/components/`: `HistorySolveRow`, `HistorySolveDetail`, `HistoryStats`, `HistoryTrendChart`, `HistoryTransferMenu`, `HistoryFilters`, `HistoryEmptyState`, `SolveEditDialog` và `ConfirmDeleteDialog` (gộp hai hộp thoại xoá một lượt / xoá các lượt đã chọn vốn giống hệt nhau). Markup và class giữ nguyên.
 
 ## Đợt 12: tách các file lớn còn lại
 
@@ -325,7 +325,7 @@ Người dùng đã duyệt từng mục.
 `pages/TimerLab.tsx` từ **1347 → 737 dòng** (bản đầu 2454). JSX chép nguyên văn; chỉ kiểm bằng `tsc --noEmit --noUnusedLocals` theo yêu cầu (chưa chạy Vitest/E2E cho đợt này).
 
 - Hook `features/timer/lib/useTimerPreferences.ts` (tuỳ chọn âm thanh, metronome, cỡ scramble — đọc một lần) và `useTimerMetrics.ts` (chuỗi tiến bộ, PB, ao5…ao100).
-- Component `TimerDigestChips`, `MultiBlindAttemptPanel`, `TimerSummaryMetrics`, `TimerAnalyticsPanel`, `TimerMetricDialog` (giữ luôn state sao chép scramble và bật/tắt sơ đồ khối, vốn chỉ hộp thoại này dùng), `TimerCubeNetDialog`.
+- Component `MultiBlindAttemptPanel`, `TimerRecentPanel`, `TimerAnalyticsPanel`, `TimerMetricDialog` (giữ luôn state sao chép scramble và bật/tắt sơ đồ khối, vốn chỉ hộp thoại này dùng), `TimerCubeNetDialog`.
 - Các file trong `features/timer` (gồm cả file tách ở Đợt 12) đổi import `@/features/timer/...` sang đường dẫn tương đối theo quy ước bên trong feature.
 
 ## Đợt 15: tách `Play`, `CompetitionLeaderboard`, `CatalogExplorer`

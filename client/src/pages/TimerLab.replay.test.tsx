@@ -87,7 +87,8 @@ describe("Timer replay với solution đã lưu", () => {
     expect(screen.getAllByText("Pyraminx").length).toBeGreaterThan(0);
     expect(screen.getByTestId("puzzle-preview")).toHaveTextContent("pyram preview");
     expect(screen.queryByText(/Các công cụ CFOP\/3D chỉ áp dụng cho 3×3/i)).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Mở History" })).toHaveAttribute("href", "/history");
+    expect(screen.getByRole("link", { name: "Mở Kết quả →" })).toHaveAttribute("href", "/history");
+    expect(screen.getByRole("link", { name: "Kết quả" })).toHaveAttribute("href", "/history");
     expect(screen.getByText("Liên kết WCA ID")).toBeInTheDocument();
 
     fireEvent.click(eventSelect);

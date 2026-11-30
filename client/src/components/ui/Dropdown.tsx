@@ -18,6 +18,8 @@ export type DropdownProps = {
   menuClassName?: string;
   /** Mở khi rê chuột (chỉ với chuột; cảm ứng và bàn phím giữ cách mở bằng bấm). Mặc định bật. */
   openOnHover?: boolean;
+  /** Mũi tên cạnh nút. Tắt cho nút chỉ có icon (menu ⋯). Mặc định bật. */
+  showChevron?: boolean;
   children: ReactNode;
 };
 
@@ -54,6 +56,7 @@ export function Dropdown({
   buttonClassName,
   menuClassName,
   openOnHover = true,
+  showChevron = true,
   children,
 }: DropdownProps) {
   const sheet = useSheetMode();
@@ -135,10 +138,12 @@ export function Dropdown({
             title={title}
           >
             {button}
-            <ChevronDown
-              className="text-sm transition-transform duration-200 group-aria-expanded:rotate-180"
-              aria-hidden="true"
-            />
+            {showChevron ? (
+              <ChevronDown
+                className="text-sm transition-transform duration-200 group-aria-expanded:rotate-180"
+                aria-hidden="true"
+              />
+            ) : null}
           </button>
         </DropdownMenuPrimitive.Trigger>
         <DropdownMenuPrimitive.Portal>

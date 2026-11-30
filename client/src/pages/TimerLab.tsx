@@ -1,14 +1,12 @@
 import { supportsSolutionInput } from "@/lib/solutionNotation";
 import {
-  BookOpenCheck,
+  Bluetooth,
   ClipboardCheck,
   Dices,
   Timer,
 } from "@/components/ui/Icon";
-import { Link, useLocation, useSearch } from "wouter";
+import { useLocation, useSearch } from "wouter";
 import {
-  lazy,
-  Suspense,
   useEffect,
   useMemo,
   useRef,
@@ -43,12 +41,11 @@ import {
 } from "@/lib/timerEvents";
 import { parseTimerLink } from "@/lib/timerLink";
 import { multiBlindResult } from "@/lib/multiBlind";
-import { phaseTpsFromSolution, solutionEfficiency } from "@/features/timer/lib/timerAnalysis";
+import { solutionEfficiency } from "@/features/timer/lib/timerAnalysis";
 import { wcaTimerComparison } from "@/features/wca/lib/wcaTimerComparison";
 import { trpc } from "@/lib/trpc";
 import { readStoredValue, writeStoredValue } from "@/lib/browserStorage";
 import { randomThreeByThreeScramble } from "@/lib/cubeScramble";
-import { validateEntrySolution } from "@/lib/entrySolution";
 import { LatestSolveBar } from "@/features/timer/components/LatestSolveBar";
 import { haptic, useWakeLock } from "@/lib/touchFeedback";
 import {
@@ -88,15 +85,15 @@ import { CrossLengthStrip } from "@/features/timer/components/CrossLengthStrip";
 import { MultiBlindAttemptPanel } from "@/features/timer/components/MultiBlindAttemptPanel";
 import { TimerAnalyticsPanel } from "@/features/timer/components/TimerAnalyticsPanel";
 import { TimerCubeNetDialog } from "@/features/timer/components/TimerCubeNetDialog";
-import { TimerDigestChips } from "@/features/timer/components/TimerDigestChips";
 import { TimerMetricDialog } from "@/features/timer/components/TimerMetricDialog";
-import { TimerSummaryMetrics } from "@/features/timer/components/TimerSummaryMetrics";
+import { TimerRecentAside, TimerRecentSheet } from "@/features/timer/components/TimerRecentPanel";
+import { useSolveReplay } from "@/features/timer/lib/useSolveReplay";
+import { TimerResultsTabs } from "@/components/common/TimerResultsTabs";
+import { ConfirmDeleteDialog } from "@/features/history";
 import { useTimerMetrics } from "@/features/timer/lib/useTimerMetrics";
 import { useTimerPreferences } from "@/features/timer/lib/useTimerPreferences";
-import { TimerReplayDialog } from "@/features/timer/components/TimerReplayDialog";
 import { TimerSolveEditDialog } from "@/features/timer/components/TimerSolveEditDialog";
 import { useTimerSolveEditor } from "@/features/timer/lib/useTimerSolveEditor";
-import { PageHeader } from "@/components/ui/StudioUI";
 import { RoundButton } from "@/components/ui/DesignSystem";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
@@ -105,11 +102,6 @@ import { Select } from "@/components/ui/Select";
 
 import type { TimerWcaRecord } from "@/features/timer/lib/timerLabTypes";
 import { MultiBlindResultCard, MultiBlindScrambleList } from "@/features/timer/components/MultiBlindCards";
-
-const SolveAnalysisDialog = lazy(async () => ({
-  default: (await import("@/features/timer/components/SolveAnalysisDialog"))
-    .SolveAnalysisDialog,
-}));
 
 export default function TimerLab() {
   const { language, t } = useLanguage();
@@ -182,9 +174,9 @@ export default function TimerLab() {
     useState<TimerCompletion | null>(null);
   const [tagFilter, setTagFilter] = useState("all");
   const [noteQuery, setNoteQuery] = useState("");
-  const [replay, setReplay] = useState<SolveHistoryEntry | null>(null);
-  const [analysisEntry, setAnalysisEntry] = useState<SolveHistoryEntry | null>(null);
-  const [replayRunId, setReplayRunId] = useState(0);
+  const { openReplay, openAnalysis, dialogs: replayDialogs } = useSolveReplay();
+  const [devicesOpen, setDevicesOpen] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<SolveHistoryEntry | null>(null);
   const [location] = useLocation();
   const labTab: "timer" | "study" =
     location.split("?")[0] === "/study" ? "study" : "timer";
@@ -250,15 +242,6 @@ export default function TimerLab() {
   const latestEfficiency = useMemo(
     () => (latestSolution ? solutionEfficiency(latestSolution) : null),
     [latestSolution]
-  );
-  const replayText = replay?.solution ?? "";
-  const replayTps =
-    replay && replay.elapsedMs > 0
-      ? replay.moves / (replay.elapsedMs / 1000)
-      : 0;
-  const phaseTps = useMemo(
-    () => (replay ? phaseTpsFromSolution(replay.solution) : []),
-    [replay]
   );
   const timerWcaProfile = wcaProfileQuery.data as
     { personalRecords?: TimerWcaRecord[] } | undefined;
@@ -520,45 +503,71 @@ export default function TimerLab() {
     setSaved(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [timerLinkSearch, labTab]);
-  const openReplay = async (entry: SolveHistoryEntry) => {
-    const validation = await validateEntrySolution(entry, entry.solution);
-    if (!validation.ok || validation.moveCount === 0) return;
-    setReplay({ ...entry, solution: validation.normalized, moves: validation.moveCount });
-    setReplayRunId(0);
+  const recentPenalty = (entry: SolveHistoryEntry, penalty: Exclude<SolvePenalty, "none">) => {
+    const next: SolvePenalty = entry.penalty === penalty ? "none" : penalty;
+    haptic("penalty", haptics);
+    setEntries(updateSolveHistory(entry.id, { penalty: next }));
+    if (latestRecorded?.id === entry.id) setLatestRecorded({ ...latestRecorded, penalty: next });
   };
-
   return (
     <div>
-      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-4 lg:py-6 pb-12">
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-4 lg:py-6 pb-24 lg:pb-12">
         {labTab === "study" ? (
           <LastLayerStudyLab language={language} />
         ) : (
           <>
-            <div data-focus-hide>
-              <PageHeader
-                title={t("timer.title")}
-                actions={
-                  <Link
-                    href="/study"
-                    className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold leading-none transition focus-visible:ring-4 focus-visible:ring-primary/20 bg-surface-2 text-ink hover:bg-surface-3"
-                  >
-                    <BookOpenCheck className="mr-2" />
-                    {t("timer.openStudy")}
-                  </Link>
-                }
-              />
-            </div>
-            <TimerDigestChips digest={digest} ao5Text={metric(averages.ao5)} />
-
-            <section
-              aria-label={t("timer.title")}
-              className="mt-5 rounded-card bg-surface p-4 sm:p-6 lg:p-8"
+            <h1 className="sr-only">{t("timer.title")}</h1>
+            <div
+              data-focus-hide
+              className="flex flex-wrap items-center justify-between gap-3"
             >
+              <TimerResultsTabs active="timer" />
+              {!isMultiBlind ? (
+                <Button
+                  variant="ghost"
+                  size="md"
+                  aria-expanded={devicesOpen}
+                  aria-controls="timer-devices"
+                  onClick={() => setDevicesOpen(open => !open)}
+                  icon={<Bluetooth aria-hidden="true" />}
+                >
+                  {smartCube.status === "connected" || bluetooth.status === "connected"
+                    ? t("timer.devicesConnected")
+                    : t("timer.devices")}
+                </Button>
+              ) : null}
+            </div>
+            {devicesOpen && !isMultiBlind ? (
+              <div id="timer-devices" data-focus-hide className="mt-3">
+                <SmartCubeBar
+                  status={smartCube.status}
+                  cubeName={smartCube.cubeName}
+                  batteryPercent={smartCube.batteryPercent}
+                  errorKey={smartCube.errorKey}
+                  onConnect={() => void smartCube.connect()}
+                  onDisconnect={smartCube.disconnect}
+                />
+                <BluetoothTimerBar
+                  status={bluetooth.status}
+                  deviceName={bluetooth.deviceName}
+                  errorKey={bluetooth.errorKey}
+                  lostConnection={bluetooth.lostConnection}
+                  onConnect={() => void bluetooth.connect()}
+                  onDisconnect={bluetooth.disconnect}
+                />
+              </div>
+            ) : null}
+
+            <div className="mt-4 grid grid-cols-12 items-start gap-4">
+              <section
+                aria-label={t("timer.title")}
+                className="col-span-12 lg:col-span-8"
+              >
               <div
                 data-focus-hide
                 className="flex flex-wrap items-center justify-between gap-3"
               >
-                <label className="w-full sm:w-64">
+                <label className="order-1 min-w-0 flex-1 sm:w-64 sm:flex-none">
                   <span className="sr-only">{t("timer.puzzle")}</span>
                   <Select
                     className="rounded-full px-3.5 py-2.5"
@@ -575,6 +584,7 @@ export default function TimerLab() {
                   </Select>
                 </label>
                 <SessionBar
+                  className="order-3 w-full sm:order-2 sm:w-auto"
                   sessions={eventSessions}
                   sessionId={activeSessionId}
                   counts={sessionCounts}
@@ -593,7 +603,7 @@ export default function TimerLab() {
                     },
                   }}
                 />
-                <div className="flex items-center gap-2">
+                <div className="order-2 flex items-center gap-2 sm:order-3">
                   <RoundButton
                     label={t("timer.newCase")}
                     icon={<Dices />}
@@ -619,6 +629,7 @@ export default function TimerLab() {
                       )
                     }
                     title={t("timer.copy")}
+                    className="max-sm:hidden"
                   />
                 </div>
               </div>
@@ -667,8 +678,8 @@ export default function TimerLab() {
                   </div>
                 ) : null}
               </div>
-              <div className="mt-2 grid grid-cols-12 gap-6 items-stretch">
-                <div className="col-span-12 lg:col-span-8">
+              <div className="mt-5">
+                <div>
                   <div data-focus-hide>
                     {isMultiBlind && (
                       <MultiBlindAttemptPanel
@@ -680,26 +691,6 @@ export default function TimerLab() {
                         }}
                         loading={scrambleLoading}
                         onGenerate={() => void generateMultiBlindScrambles()}
-                      />
-                    )}
-                    {!isMultiBlind && (
-                      <SmartCubeBar
-                        status={smartCube.status}
-                        cubeName={smartCube.cubeName}
-                        batteryPercent={smartCube.batteryPercent}
-                        errorKey={smartCube.errorKey}
-                        onConnect={() => void smartCube.connect()}
-                        onDisconnect={smartCube.disconnect}
-                      />
-                    )}
-                    {!isMultiBlind && (
-                      <BluetoothTimerBar
-                        status={bluetooth.status}
-                        deviceName={bluetooth.deviceName}
-                        errorKey={bluetooth.errorKey}
-                        lostConnection={bluetooth.lostConnection}
-                        onConnect={() => void bluetooth.connect()}
-                        onDisconnect={bluetooth.disconnect}
                       />
                     )}
                   </div>
@@ -795,7 +786,7 @@ export default function TimerLab() {
                         variant="soft"
                         size="sm"
                         type="button"
-                        onClick={() => setAnalysisEntry(latestRecorded)}
+                        onClick={() => openAnalysis(latestRecorded)}
                       >
                         {t("analysis.open")}
                       </Button>
@@ -819,7 +810,7 @@ export default function TimerLab() {
                       </div>
                     )}
                 </div>
-                <div data-focus-hide className="col-span-12 lg:col-span-4">
+                <div data-focus-hide className="mt-4">
                   {!isMultiBlind &&
                   timerPreviewPuzzleId(eventId) &&
                   scramble &&
@@ -827,10 +818,10 @@ export default function TimerLab() {
                     <div
                       className={
                         scrambleSize === "sm"
-                          ? "h-full min-h-[12rem]"
+                          ? "h-48"
                           : scrambleSize === "lg"
-                            ? "h-full min-h-[24rem]"
-                            : "h-full min-h-[18rem]"
+                            ? "h-96"
+                            : "h-64"
                       }
                     >
                       <PuzzleScramblePreview
@@ -840,7 +831,7 @@ export default function TimerLab() {
                       />
                     </div>
                   ) : (
-                    <div className="rounded-card bg-surface p-5 sm:p-6 h-full flex justify-center text-center">
+                    <div className="rounded-card bg-surface p-5 sm:p-6 flex flex-col items-center justify-center text-center">
                       <Timer className="text-4xl text-muted mb-4" />
                       <p className="font-semibold mb-1">{eventLabel}</p>
                       <p className="text-sm text-muted mb-0">
@@ -852,15 +843,31 @@ export default function TimerLab() {
                   )}
                 </div>
               </div>
-            </section>
-
-            <TimerSummaryMetrics
+              </section>
+              <TimerRecentAside
+                entries={visibleEntries}
+                isMultiBlind={isMultiBlind}
+                pb={pb}
+                averages={averages}
+                formatMetric={metric}
+                digest={digest}
+                onSelectMetric={setSelectedMetric}
+                onPenalty={recentPenalty}
+                onEdit={entry => editor.open(entry)}
+                onDelete={setDeleteTarget}
+              />
+            </div>
+            <TimerRecentSheet
+              entries={visibleEntries}
               isMultiBlind={isMultiBlind}
               pb={pb}
               averages={averages}
-              totalCount={visibleEntries.length}
               formatMetric={metric}
+              digest={digest}
               onSelectMetric={setSelectedMetric}
+              onPenalty={recentPenalty}
+              onEdit={entry => editor.open(entry)}
+              onDelete={setDeleteTarget}
             />
 
             <TimerAnalyticsPanel
@@ -890,7 +897,7 @@ export default function TimerLab() {
               onClose={() => setSelectedMetric(null)}
               onExpandCube={setExpandedMetricCube}
               onReplay={entry => void openReplay(entry)}
-              onAnalyze={setAnalysisEntry}
+              onAnalyze={openAnalysis}
             />
             <TimerCubeNetDialog
               entry={expandedMetricCube}
@@ -898,27 +905,25 @@ export default function TimerLab() {
             />
             <TimerSolveEditDialog editor={editor} />
 
-            <TimerReplayDialog
-              replay={replay}
-              replayText={replayText}
-              replayTps={replayTps}
-              phaseTps={phaseTps}
-              replayRunId={replayRunId}
-              onPlay={() => setReplayRunId(value => value + 1)}
-              onClose={() => setReplay(null)}
-              onAnalyze={entry => {
-                setReplay(null);
-                setAnalysisEntry(entry);
+            {replayDialogs}
+            <ConfirmDeleteDialog
+              open={Boolean(deleteTarget)}
+              onOpenChange={open => !open && setDeleteTarget(null)}
+              title={t("timer.recent.deleteTitle")}
+              description={t("timer.recent.deleteDetail")}
+              confirmLabel={t("timer.recent.delete")}
+              onConfirm={() => {
+                if (deleteTarget) {
+                  haptic("remove", haptics);
+                  setEntries(deleteSolveHistory(deleteTarget.id));
+                  if (latestRecorded?.id === deleteTarget.id) {
+                    setLatestRecorded(null);
+                    setSaved(false);
+                  }
+                }
+                setDeleteTarget(null);
               }}
             />
-            {analysisEntry ? (
-              <Suspense fallback={null}>
-                <SolveAnalysisDialog
-                  entry={analysisEntry}
-                  onClose={() => setAnalysisEntry(null)}
-                />
-              </Suspense>
-            ) : null}
           </>
         )}
       </div>

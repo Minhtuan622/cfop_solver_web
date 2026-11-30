@@ -1,0 +1,152 @@
+import { Pencil, Play, Trash2, BarChart3 } from "@/components/ui/Icon";
+import { Button } from "@/components/ui/Button";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { formatSolveResult, type SolveHistoryEntry, type SolvePenalty } from "@/lib/solveHistory";
+import { normalizeTimerEventId, timerEventLabel } from "@/lib/timerEvents";
+import { cn } from "@/lib/utils";
+
+const PHASE_COLOR: Record<string, string> = {
+  Cross: "var(--chart-2)",
+  F2L: "var(--chart-1)",
+  OLL: "var(--chart-4)",
+  PLL: "var(--chart-6)",
+};
+const phaseColor = (phase: string) => PHASE_COLOR[phase] ?? "var(--chart-3)";
+
+/** Chi tiết một lượt giải: thời gian, scramble, thao tác và (nếu có) thời gian từng giai đoạn. */
+export function HistorySolveDetail({
+  item,
+  onPenalty,
+  onEdit,
+  onDelete,
+  onReplay,
+  onAnalyze,
+}: {
+  item: SolveHistoryEntry;
+  onPenalty: (item: SolveHistoryEntry, penalty: Exclude<SolvePenalty, "none">) => void;
+  onEdit: (item: SolveHistoryEntry) => void;
+  onDelete: (item: SolveHistoryEntry) => void;
+  onReplay: (item: SolveHistoryEntry) => void;
+  onAnalyze: (item: SolveHistoryEntry) => void;
+}) {
+  const { language, t } = useLanguage();
+  const when = new Date(item.createdAt).toLocaleString(language === "vi" ? "vi-VN" : "en-US", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+  const bundle = item.multiBlindScrambles;
+  const phases = item.phaseSplits.filter(split => split.elapsedMs > 0);
+  const phaseTotal = phases.reduce((sum, split) => sum + split.elapsedMs, 0);
+  const meta = [
+    item.inspectionMs ? `Inspection ${(item.inspectionMs / 1000).toFixed(1)}s` : null,
+    item.moves ? t("history.moveCount", { count: item.moves }) : null,
+    item.note || null,
+  ].filter(Boolean);
+  const penaltyButton = (penalty: Exclude<SolvePenalty, "none">, activeClass: string) => (
+    <button
+      type="button"
+      aria-pressed={item.penalty === penalty}
+      onClick={() => onPenalty(item, penalty)}
+      className={cn(
+        "rounded-full px-3 py-1.5 text-xs font-semibold transition focus-visible:ring-4 focus-visible:ring-primary/20 coarse:min-h-11",
+        item.penalty === penalty ? activeClass : "bg-surface-2 text-ink hover:bg-surface-3"
+      )}
+    >
+      {penalty}
+    </button>
+  );
+  return (
+    <article aria-label={t("history.detail.title")}>
+      <p className="mb-0 text-xs text-muted">
+        {when} · {timerEventLabel(normalizeTimerEventId(item.eventId), language)}
+      </p>
+      <strong
+        className={cn(
+          "mt-1 block text-4xl font-semibold tabular-nums tracking-tight sm:text-5xl",
+          item.penalty === "DNF" ? "text-danger" : "text-ink"
+        )}
+      >
+        {formatSolveResult(item)}
+      </strong>
+      {meta.length ? <p className="mb-0 mt-1 text-xs text-muted">{meta.join(" · ")}</p> : null}
+
+      {bundle?.length ? (
+        <details className="mt-4 text-sm">
+          <summary className="cursor-pointer font-mono text-muted">
+            {t("history.multiBlindBundle", { count: bundle.length })}
+          </summary>
+          <ol className="mb-0 mt-2 pl-5 font-mono text-xs">
+            {bundle.map((scramble, index) => (
+              <li key={`${index}-${scramble}`} className="break-words">
+                {scramble}
+              </li>
+            ))}
+          </ol>
+        </details>
+      ) : (
+        <p className="mb-0 mt-4 break-words font-mono text-sm leading-relaxed">
+          {item.inputKind === "scramble" ? item.input : t("history.sixFaceState")}
+        </p>
+      )}
+
+      {item.tags.length ? (
+        <div className="mt-3 flex flex-wrap gap-1">
+          {item.tags.map(tag => (
+            <span key={tag} className="inline-flex items-center rounded-full bg-surface-3 px-2 py-0.5 text-[11px] font-semibold leading-none text-ink">
+              {tag}
+            </span>
+          ))}
+        </div>
+      ) : null}
+
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        {penaltyButton("+2", "bg-warning-soft text-ink")}
+        {penaltyButton("DNF", "bg-danger-soft text-danger")}
+        <Button variant="soft" size="sm" icon={<Pencil aria-hidden="true" />} onClick={() => onEdit(item)}>
+          {t("history.editSolve")}
+        </Button>
+        <Button variant="danger" size="sm" icon={<Trash2 aria-hidden="true" />} onClick={() => onDelete(item)}>
+          {t("history.deleteRow")}
+        </Button>
+      </div>
+
+      {phases.length && phaseTotal > 0 ? (
+        <div className="mt-5">
+          <h3 className="mb-2 text-xs font-semibold uppercase tracking-[0.12em] text-muted">{t("history.detail.phases")}</h3>
+          <div className="flex h-3 overflow-hidden rounded-full bg-surface-2" role="img" aria-label={t("history.detail.phases")}>
+            {phases.map(split => (
+              <span key={split.phase} style={{ width: `${(split.elapsedMs / phaseTotal) * 100}%`, background: phaseColor(split.phase) }} />
+            ))}
+          </div>
+          <dl className="m-0 mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-xs text-muted sm:grid-cols-4">
+            {phases.map(split => (
+              <div key={split.phase} className="flex items-center gap-1.5">
+                <span className="size-2 shrink-0 rounded-full" style={{ background: phaseColor(split.phase) }} aria-hidden="true" />
+                <dt className="font-semibold text-ink">{split.phase}</dt>
+                <dd className="m-0 tabular-nums">{(split.elapsedMs / 1000).toFixed(2)}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      ) : null}
+
+      {item.solution.trim() || item.moveTimes ? (
+        <div className="mt-5 flex flex-wrap gap-2">
+          {item.solution.trim() ? (
+            <Button variant="primary" size="sm" icon={<Play aria-hidden="true" />} onClick={() => onReplay(item)}>
+              {t("history.detail.replay")}
+            </Button>
+          ) : null}
+          {item.moveTimes ? (
+            <Button variant="soft" size="sm" icon={<BarChart3 aria-hidden="true" />} onClick={() => onAnalyze(item)}>
+              {t("analysis.open")}
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
+    </article>
+  );
+}
