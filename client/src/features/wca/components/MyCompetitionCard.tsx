@@ -13,7 +13,7 @@ import {
   type CompetitionInfo,
   type MyCompetition,
 } from "../lib/myCompetitions";
-import { MyCompetitionDetailView } from "./MyCompetitionDetail";
+import { CompetitionDetailDialog } from "./CompetitionDetailDialog";
 
 type Tone = "success" | "primary" | "danger" | "muted" | "warning";
 
@@ -111,7 +111,6 @@ export function MyCompetitionCard({ entry }: { entry: MyCompetition }) {
   const flag = flagEmoji(competition.countryIso2);
   const days = daysUntil(competition.startDate, todayIso);
   const reg = registrationState(competition, now, todayIso);
-  const detailId = `my-competition-${competition.id}`;
   const isPast = status === "past";
   const fee = formatEntryFee(competition.entryFee, language);
   const map = mapsUrl(competition);
@@ -119,16 +118,12 @@ export function MyCompetitionCard({ entry }: { entry: MyCompetition }) {
   const venueLine = [competition.venue, competition.city].filter(Boolean).join(" · ");
 
   const toggle = (
-    <Button type="button" variant="soft" size="xs" aria-expanded={open} aria-controls={detailId} onClick={() => setOpen(value => !value)}>
-      {open ? t("wca.mine.hideDetails") : t("wca.mine.details")}
+    <Button type="button" variant="soft" size="xs" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+      {t("wca.mine.details")}
       <span className="sr-only"> — {competition.name}</span>
     </Button>
   );
-  const panel = open ? (
-    <div id={detailId} className="mt-3 rounded-xl bg-canvas p-3 sm:p-4">
-      <MyCompetitionDetailView competitionId={competition.id} />
-    </div>
-  ) : null;
+  const panel = <CompetitionDetailDialog competition={competition} open={open} onOpenChange={setOpen} />;
 
   if (isPast) {
     return (

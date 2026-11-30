@@ -243,7 +243,7 @@ export const wcaWords: Dictionary = {
   "wca.mine.loadingMore": ["Đang tải…", "Loading…"],
   "wca.mine.showing": ["Hiển thị {shown} / {total}", "Showing {shown} of {total}"],
   "wca.mine.details": ["Xem chi tiết", "Show details"],
-  "wca.mine.hideDetails": ["Ẩn chi tiết", "Hide details"],
+  "wca.mine.close": ["Đóng", "Close"],
   "wca.mine.today": ["Hôm nay", "Today"],
   "wca.mine.tomorrow": ["Ngày mai", "Tomorrow"],
   "wca.mine.inDays": ["Còn {count} ngày", "In {count} days"],
