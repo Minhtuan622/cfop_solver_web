@@ -23,7 +23,7 @@ import { Button } from "@/components/ui/Button";
 const COLLAPSED_PHASES = 4;
 type Phase = SolverResult["phases"][number];
 
-const CROSS_COLOR_KEY: Record<string, string> = {
+export const CROSS_COLOR_KEY: Record<string, string> = {
   U: "settings.color.yellow",
   R: "settings.color.orange",
   F: "settings.color.green",

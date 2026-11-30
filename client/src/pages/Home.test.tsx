@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom/vitest";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Home from "./Home";
 import type { BldResult } from "@/lib/solverRuntime";
@@ -8,7 +8,18 @@ const mocks = vi.hoisted(() => ({
   solve: vi.fn(),
   validate: vi.fn(),
   bld: vi.fn(),
+  short: vi.fn(),
 }));
+
+vi.mock("@/features/puzzle-solver", async importOriginal => {
+  const original = await importOriginal<typeof import("@/features/puzzle-solver")>();
+  // Khung 3D cần IntersectionObserver và animate của trình duyệt thật; test chỉ cần biết nó có mặt.
+  return {
+    ...original,
+    solveOtherPuzzle: mocks.short,
+    SolutionStage: () => <div data-testid="solution-stage" />,
+  };
+});
 
 vi.mock("@/lib/solverRuntime", async (importOriginal) => {
   const original = await importOriginal<typeof import("@/lib/solverRuntime")>();
@@ -104,59 +115,147 @@ beforeEach(() => {
   mocks.solve.mockReset().mockResolvedValue(solverResult());
   mocks.validate.mockReset().mockResolvedValue({ valid: true, message: "Trạng thái hợp lệ." });
   mocks.bld.mockReset();
+  mocks.short.mockReset().mockResolvedValue({
+    scramble: "R U R'",
+    solution: "R U' R'",
+    moves: 3,
+  });
   localStorage.clear();
+  window.history.replaceState(null, "", "/");
 });
 
 afterEach(() => cleanup());
 
+const goToInput = () => fireEvent.click(screen.getByRole("button", { name: "Tiếp tục" }));
+
 describe("the Rubik solver workspace", () => {
-  it("gives the page a single heading and a quiet toolbar", () => {
+  it("opens on the method step with one heading, a three-step path and every registered method", () => {
     render(<Home />);
 
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
-    expect(screen.getByRole("combobox", { name: "Loại khối" })).toHaveTextContent("3×3 CFOP");
-    expect(screen.getByRole("button", { name: "Xáo trộn" })).toHaveAttribute("aria-pressed", "true");
+    const steps = within(screen.getByRole("navigation", { name: "Các bước giải" }));
+    expect(steps.getByRole("button", { name: /Chọn phương pháp/ })).toHaveAttribute("aria-current", "step");
+    expect(steps.getByRole("button", { name: /Nhập khối/ })).toBeDisabled();
+    expect(steps.getByRole("button", { name: /Làm theo/ })).toBeDisabled();
+
+    const choices = within(screen.getByRole("group", { name: "Phương pháp giải" }));
+    expect(choices.getByRole("button", { name: /^CFOP/ })).toHaveAttribute("aria-pressed", "true");
+    expect(choices.getByRole("button", { name: /^Roux/ })).toHaveAttribute("aria-pressed", "false");
+    expect(choices.getByRole("button", { name: /^FM/ })).toHaveAttribute("aria-pressed", "false");
+    expect(choices.getByRole("button", { name: /^3×3 BLD/ })).toHaveAttribute("aria-pressed", "false");
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
   });
 
-  it("keeps the playback controls out of the way until there is a solution", () => {
+  it("asks for the cube itself by default (painting colours), not a scramble", () => {
     render(<Home />);
+    goToInput();
 
-    expect(screen.queryByRole("button", { name: "Phát" })).not.toBeInTheDocument();
-    expect(screen.getByText(/Bấm “Tìm cách giải”/)).toBeInTheDocument();
-  });
-
-  it("switches to the painted cube and shows the recent states", () => {
-    render(<Home />);
-
-    fireEvent.click(screen.getByRole("button", { name: "Trạng thái cube" }));
-
+    expect(screen.getByRole("button", { name: "Tô màu" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Ký hiệu scramble" })).toHaveAttribute("aria-pressed", "false");
     expect(screen.getByLabelText("Chuỗi 54 sticker")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Giải khối của tôi/ })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Phát" })).not.toBeInTheDocument();
   });
 
-  it("runs the solver and unfolds the solution report", async () => {
+  it("starts the scramble tab empty instead of pre-filling a random scramble", () => {
     render(<Home />);
+    goToInput();
 
-    fireEvent.click(screen.getByRole("button", { name: /Tìm cách giải/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Ký hiệu scramble" }));
+
+    expect(screen.getByRole("textbox")).toHaveValue("");
+  });
+
+  it("solves the cube and moves on to the follow-along step", async () => {
+    render(<Home />);
+    goToInput();
+
+    await waitFor(() => expect(screen.getByRole("button", { name: /Giải khối của tôi/ })).toBeEnabled());
+    fireEvent.click(screen.getByRole("button", { name: /Giải khối của tôi/ }));
 
     await waitFor(() => expect(mocks.solve).toHaveBeenCalled());
     await waitFor(() => expect(screen.getByRole("button", { name: "Phát" })).toBeInTheDocument());
+    expect(screen.getByRole("navigation", { name: "Các bước giải" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Tiếp" })).toBeEnabled();
+    expect(screen.getByTestId("follow-moves")).toHaveTextContent("D");
     expect(screen.getAllByText(/1 nước/).length).toBeGreaterThan(0);
+    // Cách cầm khối nằm ngay trên các nước, không bị gập vào phần cả lời giải.
+    const notice = within(screen.getByRole("region", { name: "Làm theo" })).getAllByText("Xoay trước khi giải")[0]!;
+    expect(
+      notice.compareDocumentPosition(screen.getByTestId("follow-moves")) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
   });
 
-  it("builds a 3-Style memo and renders the BLD report", async () => {
+  it("steps through the moves one at a time and marks the move to do now", async () => {
+    render(<Home />);
+    goToInput();
+    await waitFor(() => expect(screen.getByRole("button", { name: /Giải khối của tôi/ })).toBeEnabled());
+    fireEvent.click(screen.getByRole("button", { name: /Giải khối của tôi/ }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Tiếp" })).toBeInTheDocument());
+
+    const moves = within(screen.getByTestId("follow-moves"));
+    expect(moves.getByRole("button", { name: "D" })).not.toHaveAttribute("aria-current");
+    fireEvent.click(screen.getByRole("button", { name: "Tiếp" }));
+
+    await waitFor(() => expect(moves.getByRole("button", { name: "D" })).toHaveAttribute("aria-current", "step"));
+    expect(screen.getByText("Khối đã giải xong")).toBeInTheDocument();
+  });
+
+  it("solves with Fewest Moves (FM) through the same cube input", async () => {
+    render(<Home />);
+    fireEvent.click(screen.getByRole("button", { name: /^FM/ }));
+    goToInput();
+    fireEvent.click(screen.getByRole("button", { name: "Ký hiệu scramble" }));
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "R U R'" } });
+    fireEvent.click(screen.getByRole("button", { name: /Giải khối của tôi/ }));
+
+    await waitFor(() => expect(mocks.short).toHaveBeenCalledWith("333fm", "R U R'"));
+    expect((await screen.findAllByText(/FM \(Fewest Moves\) · 3 nước/)).length).toBeGreaterThan(0);
+    expect(screen.getByTestId("solution-stage")).toBeInTheDocument();
+    expect(mocks.solve).not.toHaveBeenCalled();
+    expect(within(screen.getByTestId("follow-moves")).getAllByRole("button")).toHaveLength(3);
+  });
+
+  it("solves with Roux through the same steps and shows its own stages", async () => {
+    mocks.short.mockResolvedValue({
+      scramble: "R U R'",
+      solution: "L U L' R U R' M U M'",
+      moves: 9,
+      phases: [
+        { name: "First Block", moves: ["L", "U", "L'"] },
+        { name: "Second Block", moves: ["R", "U", "R'"] },
+        { name: "CMLL", moves: [] },
+        { name: "LSE", moves: ["M", "U", "M'"] },
+      ],
+    });
+    render(<Home />);
+    fireEvent.click(screen.getByRole("button", { name: /^Roux/ }));
+    goToInput();
+    fireEvent.click(screen.getByRole("button", { name: "Ký hiệu scramble" }));
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "R U R'" } });
+    fireEvent.click(screen.getByRole("button", { name: /Giải khối của tôi/ }));
+
+    await waitFor(() => expect(mocks.short).toHaveBeenCalledWith("333roux", "R U R'"));
+    expect(await screen.findByText(/^Bước 1 \/ 3 · 3 nước$/)).toBeInTheDocument();
+    expect(screen.getAllByText("Khối đầu (FB)").length).toBeGreaterThan(0);
+    const all = within(screen.getByTestId("full-solution"));
+    for (const stage of ["Khối đầu (FB)", "Khối thứ hai (SB)", "LSE (sáu cạnh cuối)"])
+      expect(all.getByText(stage)).toBeInTheDocument();
+    expect(all.queryByText(/CMLL/)).not.toBeInTheDocument();
+  });
+
+  it("builds a 3-Style memo and renders the BLD report from the BLD method card", async () => {
     mocks.bld.mockResolvedValue(bldResult());
     render(<Home />);
 
-    fireEvent.click(screen.getByRole("combobox", { name: "Loại khối" }));
-    fireEvent.click(screen.getByRole("option", { name: "3×3 BLD" }));
-    fireEvent.click(
-      screen.getByRole("button", { name: /TẠO MEMO 3-STYLE/ })
-    );
+    fireEvent.click(screen.getByRole("button", { name: /^3×3 BLD/ }));
+    // Chọn thẻ chưa đổi trang: vẫn ở màn chọn cho tới khi bấm Tiếp tục.
+    expect(screen.getByRole("button", { name: "Tiếp tục" })).toBeInTheDocument();
+    goToInput();
+    await waitFor(() => expect(screen.getByRole("button", { name: /TẠO MEMO 3-STYLE/ })).toBeEnabled());
+    fireEvent.click(screen.getByRole("button", { name: /TẠO MEMO 3-STYLE/ }));
 
-    await waitFor(() =>
-      expect(mocks.bld).toHaveBeenCalledWith("scramble", expect.any(String))
-    );
+    await waitFor(() => expect(mocks.bld).toHaveBeenCalledWith("state", expect.any(String)));
     expect(await screen.findByText("Memo và execution")).toBeInTheDocument();
     expect(screen.getByText("3-Style BLD · Speffz")).toBeInTheDocument();
     expect(
@@ -167,8 +266,10 @@ describe("the Rubik solver workspace", () => {
   it("lets the user stop a solver that is still running", async () => {
     mocks.solve.mockReturnValue(new Promise(() => undefined));
     render(<Home />);
+    goToInput();
 
-    fireEvent.click(screen.getByRole("button", { name: /Tìm cách giải/ }));
+    await waitFor(() => expect(screen.getByRole("button", { name: /Giải khối của tôi/ })).toBeEnabled());
+    fireEvent.click(screen.getByRole("button", { name: /Giải khối của tôi/ }));
     await waitFor(() => expect(screen.getByRole("button", { name: "Dừng" })).toBeInTheDocument());
     fireEvent.click(screen.getByRole("button", { name: "Dừng" }));
 

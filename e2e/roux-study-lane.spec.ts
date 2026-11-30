@@ -13,19 +13,23 @@ test("lane Roux: mở, thấy 42 case CMLL, chọn bộ LSE", async ({ page }) =
   await expect(page.locator('svg[role="img"][aria-label^="CMLL-Pi"]').first()).toBeVisible({ timeout: 30_000 });
 });
 
-test("trang Giải: 3×3 Roux giải theo giai đoạn FB, SB, CMLL, LSE", async ({ page }) => {
+test("trang Giải: Roux là một phương pháp ở màn chọn và giải theo giai đoạn FB, SB, CMLL, LSE", async ({ page }) => {
   await page.route("**/api/trpc/cfopAccount.me**", route =>
     route.fulfill({ contentType: "application/json", body: JSON.stringify([{ result: { data: { json: null } } }]) })
   );
   await page.goto("/");
-  await page.getByLabel("Loại khối").click();
-  await page.getByRole("option", { name: "3×3 Roux" }).click();
-  await expect(page.locator("#home-scramble")).not.toHaveValue("", { timeout: 30_000 });
+  await page.getByRole("button", { name: /^Roux/ }).click();
+  await page.getByRole("button", { name: "Tiếp tục" }).click();
+  await page.getByRole("button", { name: "Ký hiệu scramble" }).click();
   await page.locator("#home-scramble").fill("R U R' F2 D L B' U2 R F' D2 L' U");
-  await page.getByRole("button", { name: "Tìm cách giải" }).click();
-  const solution = page.getByTestId("other-puzzle-solution");
-  await expect(solution).toBeVisible({ timeout: 120_000 });
+  await page.getByRole("button", { name: /Giải khối của tôi/ }).click();
+
+  // Thẻ Làm theo chia lời giải theo giai đoạn của Roux, giống cách CFOP chia Cross, F2L, OLL, PLL.
+  await expect(page.getByTestId("follow-moves")).toBeVisible({ timeout: 120_000 });
+  await expect(page.getByText(/^Bước 1 \/ \d+ · \d+ nước$/)).toBeVisible();
+  await page.getByText("Xem cả lời giải").click();
+  const solution = page.getByTestId("full-solution");
   for (const phase of [/Khối đầu \(FB\)/, /Khối thứ hai \(SB\)/, /CMLL/, /LSE/])
-    await expect(solution.getByRole("heading", { name: phase })).toBeVisible();
+    await expect(solution.getByText(phase).first()).toBeVisible();
   await expect(page.getByRole("alert")).toHaveCount(0);
 });

@@ -31,8 +31,10 @@ test("hủy giải bộ giải không làm gián đoạn giao diện", async ({ 
 
   await page.goto("/");
 
+  await page.getByRole("button", { name: "Tiếp tục" }).click();
+  await page.getByRole("button", { name: "Ký hiệu scramble" }).click();
   await page.locator("#home-scramble").fill("R U R' U'");
-  await page.getByRole("button", { name: /Tìm cách giải/ }).click();
+  await page.getByRole("button", { name: /Giải khối của tôi/ }).click();
 
   const cancel = page.getByRole("button", { name: "Dừng" });
   await expect(cancel).toBeVisible();
@@ -40,5 +42,5 @@ test("hủy giải bộ giải không làm gián đoạn giao diện", async ({ 
   await cancel.click();
 
   await expect(page.getByText("Đã dừng solver theo yêu cầu.")).toBeVisible();
-  await expect(page.getByRole("button", { name: /Tìm cách giải/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Giải khối của tôi/ })).toBeVisible();
 });

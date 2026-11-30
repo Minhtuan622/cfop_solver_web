@@ -44,6 +44,12 @@ export type SolverInputPanelProps = {
   stateExtras?: ReactNode;
   statePainter?: ReactNode;
   scramblePlaceholder?: string;
+  /** Chữ trên nút giải (mặc định "Tìm cách giải"). */
+  solveLabel?: string;
+  /** Gợi ý dưới bảng tô màu (mặc định "Tô đủ sáu mặt rồi bấm Tìm cách giải"). */
+  stateHint?: string;
+  /** Nút quét camera nổi bật hơn (dùng ở luồng người mới). */
+  cameraProminent?: boolean;
 };
 
 export function SolverInputPanel({
@@ -69,10 +75,14 @@ export function SolverInputPanel({
   stateExtras,
   statePainter,
   scramblePlaceholder,
+  solveLabel,
+  stateHint,
+  cameraProminent = false,
 }: SolverInputPanelProps) {
   const { t } = useLanguage();
   const [cameraOpen, setCameraOpen] = useState(false);
   const solving = solverKind === "bld";
+  const solveText = solveLabel ?? t("input.solve");
 
   return (
     <Surface>
@@ -146,7 +156,7 @@ export function SolverInputPanel({
                 onClick={onSolve}
               >
                 <Play className="text-lg mr-1" aria-hidden="true" />
-                {solving ? t("home.buildMemo") : t("input.solve")}
+                {solving ? t("home.buildMemo") : solveText}
               </Button>
             )}
           </div>
@@ -211,11 +221,11 @@ export function SolverInputPanel({
           </div>
         ) : (
           <div className="flex flex-wrap items-center gap-2 mt-3">
-            <span className="text-sm text-muted">{t("home.stateHint")}</span>
+            <span className="text-sm text-muted">{stateHint ?? t("home.stateHint")}</span>
             <Button
-              variant="link"
+              variant={cameraProminent ? "soft" : "link"}
               size="sm"
-              className="p-0 no-underline"
+              className={cameraProminent ? undefined : "p-0 no-underline"}
               type="button"
               onClick={() => setCameraOpen(true)}
             >
@@ -319,7 +329,7 @@ export function SolverInputPanel({
             )}
           >
             <Play className="text-lg mr-1" aria-hidden="true" />
-            {solving ? t("home.buildMemo") : t("input.solve")}
+            {solving ? t("home.buildMemo") : solveText}
           </button>
         ) : null}
       </div>

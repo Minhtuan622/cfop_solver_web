@@ -2,7 +2,8 @@ import { expect, test } from "@playwright/test";
 
 test("thanh điều hướng phẳng và dính trên cùng khi cuộn", async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 });
-  await page.goto("/");
+  // Trang Học thêm (Thư viện) đủ dài để cuộn ở khung 1080px; trang Giải giờ ngắn hơn.
+  await page.goto("/study?lane=cfop");
 
   const bar = page.locator("header > div").first();
   await expect(bar).toBeVisible();
