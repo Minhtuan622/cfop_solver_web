@@ -1,12 +1,23 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Button } from "@/components/ui/Button";
+import { PillTabs } from "@/components/ui/DesignSystem";
+import { StatusFeedback } from "@/components/ui/StudioUI";
 import { CubeNet, SOLVED_STATE } from "@/components/common/CubeNet";
 import { BldReport } from "@/features/bld";
 import {
   CfopReport,
   LastLayerOutcomeBanner,
   OpeningOutcomeBanner,
+  SolverChooseStep,
+  SolverDetails,
   SolverF2LOptions,
+  SolverFollowGuide,
   SolverInputPanel,
+  SolverWizardStepper,
+  activeFollowStep,
+  cfopFollowSteps,
+  chunkFollowSteps,
+  type SolverWizardStep,
   SolverSolutionPanel,
   SolverSolutionSidebar,
   SolverToolbar,
@@ -44,6 +55,14 @@ import {
   buildShareUrl,
   parseShareParams,
   isCubeSolveMode,
+  OTHER_PUZZLES,
+  OTHER_PUZZLE_IDS,
+  PuzzleSolveError,
+  faceletsToPainting,
+  loadStateModel,
+  solveFromPainting,
+  solveOtherPuzzle,
+  type PuzzleSolveResult,
   type SolveChoice,
   type OtherPuzzleId,
 } from "@/features/puzzle-solver";
@@ -68,9 +87,16 @@ export default function Home() {
     shared && (shared.kind === "cfop" || shared.kind === "bld")
       ? shared
       : null;
+  const sharedFm = shared?.kind === "fm" ? shared : null;
+  const sharedCubeScramble = sharedThreeByThree?.scramble ?? sharedFm?.scramble;
   const [mode, setMode] = useState<SolverInputMode>(
-    sharedThreeByThree?.facelets ? "state" : "scramble"
+    sharedThreeByThree?.facelets ? "state" : sharedCubeScramble ? "scramble" : "state"
   );
+  // Luồng ba màn: chọn cách giải, nhập khối, làm theo. Link chia sẻ vào thẳng màn Làm theo.
+  const [step, setStep] = useState<SolverWizardStep>(() =>
+    shared ? (shared.kind === "cfop" || shared.kind === "fm" ? "follow" : "input") : "choose"
+  );
+  const [fmResult, setFmResult] = useState<PuzzleSolveResult | null>(null);
   const [solverKind, setSolverKind] = useState<SolverKind>(
     shared?.kind === "fm" ? "fm" : ((sharedThreeByThree?.kind as SolverKind | undefined) ?? "cfop")
   );
@@ -96,13 +122,21 @@ export default function Home() {
     setExcludedSlots,
     resetDefaults,
   } = useSolverSettingsState();
-  const [initialScramble] = useState(
-    () => sharedThreeByThree?.scramble ?? randomThreeByThreeScramble()
+  const [initialScramble] = useState(() => sharedCubeScramble ?? "");
+  const [value, setValue] = useState(
+    sharedThreeByThree?.facelets ?? (mode === "state" ? SOLVED_STATE : initialScramble)
   );
-  const [value, setValue] = useState(sharedThreeByThree?.facelets ?? initialScramble);
   const [savedScramble, setSavedScramble] = useState(initialScramble);
   const [savedState, setSavedState] = useState(sharedThreeByThree?.facelets ?? SOLVED_STATE);
   const [result, setResult] = useState<SolverResult | null>(null);
+  const fmMoves = useMemo(
+    () => (fmResult?.solution ? fmResult.solution.split(" ") : []),
+    [fmResult]
+  );
+  const playbackSource = useMemo(
+    () => result ?? (fmResult ? { trace: fmMoves } : null),
+    [result, fmResult, fmMoves]
+  );
   const [bldResult, setBldResult] = useState<BldResult | null>(null);
   const [bldProfile, setBldProfile] = useState(() => readBldProfile());
   const {
@@ -115,7 +149,7 @@ export default function Home() {
     cubeMotion,
     selectCursor,
     resetToStart,
-  } = useSolverPlayback(result);
+  } = useSolverPlayback(playbackSource);
   const [loading, setLoading] = useState(false);
   const [solverStatus, setSolverStatus] = useState("");
   const [cubeView, setCubeView] = useState<"2d" | "3d">("3d");
@@ -221,8 +255,10 @@ export default function Home() {
       );
       setResult(next);
       setBldResult(null);
+      setFmResult(null);
       resetToStart();
       if (mode === "state") saveRecentState(value.trim(), crossColor);
+      setStep("follow");
     } catch (reason) {
       if (reason instanceof SolverCancelledError)
         setError(t("home.solverCancelled"));
@@ -242,7 +278,51 @@ export default function Home() {
     }
   }
 
-  const usesOtherSolverNow = puzzleKind !== "333" || solverKind === "fm";
+  /** Lời giải ngắn (bộ giải 3×3 FM) dùng chung bước nhập với CFOP. */
+  async function runShort() {
+    if (mode === "state" && !stateValidation?.valid) {
+      setError(stateValidation?.message ?? t("home.validatingState"));
+      return;
+    }
+    setLoading(true);
+    setPlaying(false);
+    setError("");
+    setSolverStatus(t("otherPuzzles.solving"));
+    try {
+      await new Promise<void>(resolve => {
+        window.requestAnimationFrame(() => resolve());
+        window.setTimeout(resolve, 50);
+      });
+      let found: PuzzleSolveResult;
+      if (mode === "state") {
+        const model = await loadStateModel("3x3x3");
+        const solved = await solveFromPainting("333fm", faceletsToPainting(model, value.trim()));
+        found = {
+          scramble: solved.setup,
+          solution: solved.solution,
+          moves: solved.solution ? solved.solution.split(" ").length : 0,
+          ...(solved.phases ? { phases: solved.phases } : {}),
+        };
+      } else {
+        found = await solveOtherPuzzle("333fm", value.trim());
+      }
+      setFmResult(found);
+      setResult(null);
+      setBldResult(null);
+      resetToStart();
+      if (mode === "state") saveRecentState(value.trim(), crossColor);
+      setStep("follow");
+    } catch (reason) {
+      const code = reason instanceof PuzzleSolveError ? reason.code : "solver-failed";
+      setError(t(`otherPuzzles.error.${code}`));
+    } finally {
+      setLoading(false);
+      setSolverStatus("");
+    }
+  }
+  const solveNow = () => void (solverKind === "fm" ? runShort() : runSolver());
+
+  const usesOtherSolverNow = puzzleKind !== "333";
   useEffect(() => {
     if (!autoSolveShared.current) return;
     if (usesOtherSolverNow) {
@@ -253,19 +333,25 @@ export default function Home() {
       if (!stateValidation) return;
       if (!stateValidation.valid) {
         autoSolveShared.current = false;
+        setStep("input");
         return;
       }
     }
     autoSolveShared.current = false;
-    void runSolver();
+    if (solverKind === "fm") void runShort();
+    else void runSolver();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, stateValidation, usesOtherSolverNow]);
 
   const shareUrl = useMemo(() => {
     const origin = typeof window === "undefined" ? "" : window.location.origin;
-    if (puzzleKind !== "333" || solverKind === "fm") {
-      const kind = puzzleKind === "333" ? "fm" : puzzleKind;
-      return otherShare ? buildShareUrl(origin, { kind, scramble: otherShare }) : null;
+    if (puzzleKind !== "333") {
+      return otherShare ? buildShareUrl(origin, { kind: puzzleKind, scramble: otherShare }) : null;
+    }
+    if (solverKind === "fm") {
+      return fmResult?.scramble
+        ? buildShareUrl(origin, { kind: "fm", scramble: fmResult.scramble })
+        : null;
     }
     if (mode === "state")
       return stateValidation?.valid
@@ -274,7 +360,7 @@ export default function Home() {
     return value.trim()
       ? buildShareUrl(origin, { kind: solverKind, scramble: value.trim() })
       : null;
-  }, [mode, otherShare, puzzleKind, solverKind, stateValidation, value]);
+  }, [fmResult, mode, otherShare, puzzleKind, solverKind, stateValidation, value]);
 
   const cancelSolver = () => {
     cancelSolverInBrowser();
@@ -297,6 +383,7 @@ export default function Home() {
     setCrossColor(item.crossColor);
     setResult(null);
     setBldResult(null);
+    setFmResult(null);
     setCursor(0);
     setError("");
   };
@@ -317,6 +404,7 @@ export default function Home() {
     setStateHistoryVersion(version => version + 1);
     setResult(null);
     setBldResult(null);
+    setFmResult(null);
     setCursor(0);
     setError("");
   };
@@ -332,6 +420,7 @@ export default function Home() {
     setValue(previous);
     setSavedState(previous);
     setBldResult(null);
+    setFmResult(null);
     setStateHistoryVersion(version => version + 1);
   };
   const redoStateEdit = () => {
@@ -345,6 +434,7 @@ export default function Home() {
     setValue(next);
     setSavedState(next);
     setBldResult(null);
+    setFmResult(null);
     setStateHistoryVersion(version => version + 1);
   };
   const switchInputMode = (next: SolverInputMode) => {
@@ -355,16 +445,19 @@ export default function Home() {
     setValue(next === "scramble" ? savedScramble : savedState);
     setResult(null);
     setBldResult(null);
+    setFmResult(null);
     setCursor(0);
     setPlaying(false);
     setError("");
   };
-  const usesOtherSolver = puzzleKind !== "333" || solverKind === "fm";
+  const usesOtherSolver = puzzleKind !== "333";
+  const legacy = puzzleKind !== "333" || solverKind === "bld";
   const switchSolverKind = (next: SolverKind) => {
     if (next === solverKind) return;
     setSolverKind(next);
     setResult(null);
     setBldResult(null);
+    setFmResult(null);
     setCursor(0);
     setPlaying(false);
     setError("");
@@ -375,6 +468,7 @@ export default function Home() {
     setSavedScramble(next);
     setResult(null);
     setBldResult(null);
+    setFmResult(null);
     setCursor(0);
     setError("");
   };
@@ -386,6 +480,7 @@ export default function Home() {
     setSavedState(state);
     setResult(null);
     setBldResult(null);
+    setFmResult(null);
     setCursor(0);
     setError("");
   };
@@ -435,11 +530,285 @@ export default function Home() {
       <OpeningOutcomeBanner outcome={openingOutcome} telemetry={openingTelemetry} />
     ) : null;
 
+  const goChoose = () => {
+    setPuzzleKind("333");
+    if (solverKind === "bld") switchSolverKind("cfop");
+    setStep("choose");
+  };
+  const pickOther = (id: string) => {
+    if (id === "bld") {
+      setPuzzleKind("333");
+      switchSolverKind("bld");
+    } else setPuzzleKind(id as Exclude<OtherPuzzleId, "333fm">);
+    setStep("input");
+  };
+  const tryRandomCube = () => applyCameraState(scrambledState(randomThreeByThreeScramble()));
+  const hasFollowResult = solverKind === "fm" ? Boolean(fmResult) : Boolean(result);
+  const followTotal = solverKind === "fm" ? fmMoves.length : totalMoves;
+  const guideSteps = useMemo(
+    () =>
+      solverKind === "fm"
+        ? fmResult
+          ? chunkFollowSteps(fmMoves, (index, total) =>
+              t("solverWizard.follow.group", { index, total })
+            )
+          : []
+        : displayResult
+          ? cfopFollowSteps(displayResult.phases, name => simplePhase(name, language))
+          : [],
+    [solverKind, fmResult, fmMoves, displayResult, language, t]
+  );
+  const activeGuide = activeFollowStep(guideSteps, cursor);
+  const copyShortSolution = async () => {
+    try {
+      await navigator.clipboard?.writeText(fmResult?.solution ?? "");
+    } catch {
+      /* clipboard không khả dụng: bỏ qua */
+    }
+  };
+  const solveLabel = t("solverWizard.solve");
+
+  const inputStep = (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <PillTabs<SolverInputMode>
+          variant="soft"
+          size="sm"
+          label={t("solverWizard.inputTabs")}
+          value={mode}
+          onChange={switchInputMode}
+          options={[
+            { value: "state", label: t("solverWizard.tab.state") },
+            { value: "scramble", label: t("solverWizard.tab.scramble") },
+          ]}
+        />
+        {mode === "state" ? (
+          <Button type="button" variant="ghost" size="sm" disabled={loading} onClick={tryRandomCube}>
+            {t("solverWizard.tryRandom")}
+          </Button>
+        ) : null}
+      </div>
+      <SolverInputPanel
+        solverKind={solverKind}
+        mode={mode}
+        value={value}
+        loading={loading}
+        status={solverStatus}
+        error={error}
+        stateValidation={stateValidation}
+        recentStates={recentStates}
+        solveLabel={solveLabel}
+        stateHint={t("solverWizard.holdHint")}
+        cameraProminent
+        onValueChange={next => {
+          setValue(next);
+          setSavedScramble(next);
+          setBldResult(null);
+          setFmResult(null);
+        }}
+        statePainter={
+          <FaceletStatePainter
+            value={value}
+            onChange={applyStateEdit}
+            canUndo={stateHistory.current.past.length > 0}
+            canRedo={stateHistory.current.future.length > 0}
+            onUndo={undoStateEdit}
+            onRedo={redoStateEdit}
+            disabled={loading}
+          />
+        }
+        onStateEdit={applyStateEdit}
+        onRandomScramble={randomScramble}
+        onSolve={solveNow}
+        onCancel={cancelSolver}
+        onSelectRecentState={loadRecentState}
+        onRemoveRecentState={removeRecentState}
+        onCameraState={applyCameraState}
+        stateExtras={<SmartCubeStateButton disabled={loading} onState={applyCameraState} />}
+        onResetDefaults={resetDefaults}
+        advancedOptions={
+          solverKind === "cfop" && opening !== "cross" && opening !== "xxxxcross" ? (
+            <SolverF2LOptions
+              preferredSlot={preferredSlot}
+              excludedSlots={excludedSlots}
+              onPreferredSlotChange={setPreferredSlot}
+              onExcludedSlotsChange={setExcludedSlots}
+            />
+          ) : null
+        }
+      />
+    </div>
+  );
+
+  const followStep = !hasFollowResult ? (
+    <div className="flex flex-col items-start gap-4 rounded-card bg-surface p-6 sm:p-8" role="status" aria-live="polite">
+      {loading ? (
+        <>
+          <span className="inline-block size-6 animate-spin rounded-full" aria-hidden="true" />
+          <strong>{t("solverWizard.follow.loading")}</strong>
+          <p className="mb-0 text-muted">{t("solverWizard.follow.loadingHint")}</p>
+          <Button type="button" variant="danger" size="md" onClick={cancelSolver}>
+            {t("home.cancelSolver")}
+          </Button>
+        </>
+      ) : (
+        <>
+          {error ? (
+            <StatusFeedback tone="danger" title={t("home.solverFailed")}>
+              {error}
+            </StatusFeedback>
+          ) : null}
+          <Button type="button" variant="primary" size="md" onClick={() => setStep("input")}>
+            {t("solverWizard.step.input")}
+          </Button>
+        </>
+      )}
+    </div>
+  ) : (
+    <div className="grid grid-cols-12 items-start gap-6">
+      <div className="col-span-12 lg:sticky lg:top-20 lg:col-span-6">
+        <SolverSolutionPanel
+          view="3d"
+          onViewChange={() => undefined}
+          hideViewSwitch
+          title={solverKind === "fm" ? t("solverWizard.short.title") : solutionTitle}
+          subtitle={
+            solverKind === "fm"
+              ? fmMoves[cursor - 1]
+                ? `${t("guide.move")}: ${fmMoves[cursor - 1]}`
+                : t("home.solutionReady")
+              : solutionSubtitle
+          }
+          eyebrow={`${t("guide.step")} · ${String(cursor).padStart(2, "0")} / ${String(followTotal).padStart(2, "0")}`}
+          move={solverKind === "fm" ? (fmMoves[cursor - 1] ?? "—") : solutionMove}
+          moveLabel={t("guide.move")}
+          turnCount={followTotal}
+          hasResult
+          cursor={cursor}
+          playing={playing}
+          playbackSpeed={playbackSpeed}
+          onTogglePlay={() => {
+            if (!playing && cursor >= followTotal) selectCursor(0, "reset");
+            setPlaying(value => !value);
+          }}
+          onStep={delta => selectCursor(cursor + delta, "step")}
+          onReset={() => selectCursor(0, "reset")}
+          onSeek={next => selectCursor(next, "seek")}
+          onPlaybackSpeedChange={setPlaybackSpeed}
+          footer={solverKind === "fm" ? null : firstStepsBanner}
+        >
+          <SolutionStage
+            eventId="333"
+            puzzle="3x3x3"
+            setup={solverKind === "fm" ? (fmResult?.scramble ?? "") : stageSetup}
+            moves={solverKind === "fm" ? fmMoves : stageMoves}
+            cursor={cursor}
+            direction={cubeMotion.direction}
+            motionId={cubeMotion.id}
+            speed={playbackSpeed}
+            language={language}
+            placeholder={t("home.stagePlaceholder")}
+          />
+        </SolverSolutionPanel>
+        {solverKind === "cfop" && lastLayerTelemetry ? (
+          <LastLayerOutcomeBanner telemetry={lastLayerTelemetry} />
+        ) : null}
+      </div>
+      <div className="col-span-12 flex flex-col gap-4 lg:col-span-6">
+        <SolverFollowGuide
+          steps={guideSteps}
+          activeIndex={activeGuide}
+          cursor={cursor}
+          total={followTotal}
+          shortSolution={solverKind === "fm"}
+          onSeek={next => selectCursor(next, "seek")}
+          onStep={delta => selectCursor(cursor + delta, "step")}
+          onRestart={() => setStep("input")}
+        >
+          <SolverDetails summary={t("solverWizard.follow.all")}>
+            {solverKind === "fm" ? (
+              <div className="flex flex-col gap-3">
+                <p className="mb-0 text-sm text-muted">
+                  {t("solverWizard.follow.shortOf", { count: fmMoves.length })}
+                </p>
+                <p className="mb-0 font-mono text-sm break-words text-ink" data-testid="short-solution">
+                  {fmResult?.solution}
+                </p>
+                <div>
+                  <Button type="button" variant="soft" size="sm" onClick={() => void copyShortSolution()}>
+                    {t("otherPuzzles.copy")}
+                  </Button>
+                </div>
+              </div>
+            ) : displayResult ? (
+              <CfopReport
+                result={displayResult}
+                setupRotation={setupRotation}
+                crossColor={crossColor}
+                language={language}
+                activePhase={activePhase?.name ?? null}
+                cursor={cursor}
+                onSelectPhase={phase => selectCursor(phase.end, "phase")}
+                onSelectMove={moveIndex => selectCursor(moveIndex, "seek")}
+              />
+            ) : null}
+          </SolverDetails>
+          <div>
+            <ShareLinkButton url={shareUrl} />
+          </div>
+        </SolverFollowGuide>
+      </div>
+    </div>
+  );
+
+  const wizardHeader = (
+    <section className="my-8">
+      <div className="flex flex-col gap-5">
+        <div>
+          <h1 className="mb-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+            {t("home.title.solve")}
+          </h1>
+          <p className="mb-0 text-muted">{t(`solverWizard.sub.${step}`)}</p>
+        </div>
+        <SolverWizardStepper
+          step={step}
+          canFollow={hasFollowResult}
+          onStepChange={next => {
+            if (next === "follow" && !hasFollowResult) return;
+            setStep(next);
+          }}
+        />
+      </div>
+    </section>
+  );
+  const wizardBody =
+    step === "choose" ? (
+      <SolverChooseStep
+        choice={solverKind === "fm" ? "fm" : "cfop"}
+        onChoiceChange={switchSolverKind}
+        otherOptions={[
+          { id: "bld", label: t("home.tab.bld") },
+          ...OTHER_PUZZLE_IDS.map(id => ({ id, label: t(OTHER_PUZZLES[id].labelKey) })),
+        ]}
+        onPickOther={pickOther}
+        onContinue={() => setStep("input")}
+      />
+    ) : step === "input" ? (
+      inputStep
+    ) : (
+      followStep
+    );
+
   return (
     <div className="mx-auto w-full max-w-[88rem] px-4 sm:px-6 lg:px-8 lg:px-6 pb-6 lg:pb-12">
+      {legacy ? (
+        <>
       <section className="my-8">
         <div className="flex flex-col gap-5">
           <div>
+            <Button type="button" variant="ghost" size="sm" className="mb-3 -ml-3" onClick={goChoose}>
+              ← {t("solverWizard.backToChoose")}
+            </Button>
             <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl mb-2">
               {solverKind === "bld" && puzzleKind === "333"
                 ? t("home.title.bld")
@@ -462,6 +831,7 @@ export default function Home() {
                 if (isCubeSolveMode(next)) {
                   setPuzzleKind("333");
                   switchSolverKind(next);
+                  if (next !== "bld") setStep("input");
                 } else setPuzzleKind(next);
               }}
             />
@@ -482,8 +852,8 @@ export default function Home() {
 
       {usesOtherSolver ? (
         <OtherPuzzleSolver
-          key={puzzleKind === "333" ? "333fm" : puzzleKind}
-          puzzle={puzzleKind === "333" ? "333fm" : puzzleKind}
+          key={puzzleKind}
+          puzzle={puzzleKind}
           mode={puzzleKind === "sq1" ? "scramble" : otherMode}
           initialScramble={shared?.scramble ?? ""}
           autoSolve={Boolean(shared?.scramble)}
@@ -505,6 +875,7 @@ export default function Home() {
               setValue(next);
               setSavedScramble(next);
               setBldResult(null);
+              setFmResult(null);
             }}
             statePainter={
               <FaceletStatePainter
@@ -628,6 +999,13 @@ export default function Home() {
           ) : null}
         </SolverSolutionSidebar>
       </div>
+      )}
+        </>
+      ) : (
+        <>
+          {wizardHeader}
+          {wizardBody}
+        </>
       )}
     </div>
   );

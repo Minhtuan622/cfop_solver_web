@@ -10,3 +10,5 @@ export {
 } from "./components/PuzzleKindPicker";
 export * from "./lib/puzzleSolve";
 export * from "./lib/shareLink";
+export { loadStateModel, solveFromPainting } from "./lib/stateSolve";
+export { faceletsToPainting } from "./lib/faceletMap";

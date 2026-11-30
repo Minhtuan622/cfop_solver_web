@@ -1,0 +1,66 @@
+import { Check } from "@/components/ui/Icon";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { cn } from "@/lib/utils";
+
+export type SolverWizardStep = "choose" | "input" | "follow";
+
+const STEPS: ReadonlyArray<{ id: SolverWizardStep; labelKey: string }> = [
+  { id: "choose", labelKey: "solverWizard.step.choose" },
+  { id: "input", labelKey: "solverWizard.step.input" },
+  { id: "follow", labelKey: "solverWizard.step.follow" },
+];
+
+export function SolverWizardStepper({
+  step,
+  canFollow,
+  onStepChange,
+}: {
+  step: SolverWizardStep;
+  /** Chỉ được quay lại bước Làm theo khi đã có lời giải. */
+  canFollow: boolean;
+  onStepChange: (step: SolverWizardStep) => void;
+}) {
+  const { t } = useLanguage();
+  const current = STEPS.findIndex(item => item.id === step);
+  return (
+    <nav aria-label={t("solverWizard.nav")}>
+      <ol className="m-0 flex list-none flex-wrap items-center gap-2 p-0">
+        {STEPS.map((item, index) => {
+          const done = index < current;
+          const active = index === current;
+          const reachable = index <= current || (item.id === "follow" && canFollow);
+          return (
+            <li key={item.id}>
+              <button
+                type="button"
+                disabled={!reachable || active}
+                aria-current={active ? "step" : undefined}
+                onClick={() => onStepChange(item.id)}
+                className={cn(
+                  "inline-flex items-center gap-2 rounded-full py-1.5 pr-4 pl-1.5 text-sm font-medium transition-colors focus-visible:ring-4 focus-visible:ring-primary/20 disabled:cursor-default",
+                  active ? "bg-primary-soft text-ink" : "bg-surface-2 text-muted",
+                  reachable && !active && "hover:bg-surface-3 hover:text-ink"
+                )}
+              >
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "grid size-7 place-items-center rounded-full text-xs font-semibold",
+                    active
+                      ? "bg-primary text-on-primary"
+                      : done
+                        ? "bg-success text-on-success"
+                        : "bg-surface-3 text-ink"
+                  )}
+                >
+                  {done ? <Check className="text-sm" aria-hidden="true" /> : index + 1}
+                </span>
+                {t(item.labelKey)}
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
+  );
+}

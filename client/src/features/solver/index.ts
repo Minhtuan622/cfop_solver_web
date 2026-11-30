@@ -12,3 +12,7 @@ export * from './lib/solutionView';
 export * from './lib/useSolverPlayback';
 export * from './lib/useSolverSettingsState';
 export * from './lib/useStateValidation';
+export * from './components/SolverWizardStepper';
+export * from './components/SolverChooseStep';
+export * from './components/SolverFollowGuide';
+export * from './lib/followSteps';
