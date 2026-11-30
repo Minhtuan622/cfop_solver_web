@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { cn } from "@/lib/utils";
+import { Settings } from "@/components/ui/Icon";
 import { Input } from "@/components/ui/FormControls";
 import { Select } from "@/components/ui/Select";
 import {
@@ -27,7 +29,9 @@ export function SessionBar({
   sessionId,
   counts,
   actions,
+  className,
 }: {
+  className?: string;
   sessions: SolveSession[];
   sessionId: string;
   counts: Record<string, number>;
@@ -51,10 +55,10 @@ export function SessionBar({
 
   return (
     <>
-      <div className="flex items-center gap-2">
+      <div className={cn("flex min-w-0 items-center gap-2", className)}>
         <label className="min-w-0 flex-1 sm:w-56 sm:flex-none">
           <span className="sr-only">{t("timer.session.label")}</span>
-          <Select className="rounded-full px-3.5 py-2.5" value={sessionId} onChange={event => actions.onSelect(event.target.value)}>
+          <Select className="rounded-full px-3.5 py-2.5" buttonClassName="whitespace-nowrap [&>span:first-child]:truncate" value={sessionId} onChange={event => actions.onSelect(event.target.value)}>
             <option value={DEFAULT_SESSION_ID}>{t("timer.session.default")} ({countOf(DEFAULT_SESSION_ID)})</option>
             {sessions.map(session => (
               <option key={session.id} value={session.id}>
@@ -64,8 +68,8 @@ export function SessionBar({
             ))}
           </Select>
         </label>
-        <Button variant="secondary" size="md" type="button" onClick={openDialog}>
-          {t("timer.session.manage")}
+        <Button variant="secondary" size="md" type="button" onClick={openDialog} icon={<Settings aria-hidden="true" />}>
+          <span className="max-sm:sr-only">{t("timer.session.manage")}</span>
         </Button>
       </div>
 

@@ -1,0 +1,76 @@
+import { SolveActionsMenu } from "@/components/common/SolveActionsMenu";
+import { Checkbox } from "@/components/ui/Checkbox";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { formatSolveResult, type SolveHistoryEntry, type SolvePenalty } from "@/lib/solveHistory";
+import { normalizeTimerEventId, timerEventLabel } from "@/lib/timerEvents";
+import { cn } from "@/lib/utils";
+
+/** Một dòng trong danh sách Kết quả. Bấm dòng để xem chi tiết, tick để chọn xóa hàng loạt. */
+export function HistorySolveRow({
+  item,
+  showEvent,
+  active,
+  checked,
+  onOpen,
+  onCheck,
+  onPenalty,
+  onEdit,
+  onDelete,
+}: {
+  item: SolveHistoryEntry;
+  /** Hiện nhãn loại Rubik khi đang xem mọi loại. */
+  showEvent: boolean;
+  active: boolean;
+  checked: boolean;
+  onOpen: () => void;
+  onCheck: () => void;
+  onPenalty: (item: SolveHistoryEntry, penalty: Exclude<SolvePenalty, "none">) => void;
+  onEdit: (item: SolveHistoryEntry) => void;
+  onDelete: (item: SolveHistoryEntry) => void;
+}) {
+  const { language, t } = useLanguage();
+  const clock = new Date(item.createdAt).toLocaleTimeString(language === "vi" ? "vi-VN" : "en-US", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+  const scramble = item.inputKind === "scramble" && !item.multiBlind ? item.input : "";
+  return (
+    <li
+      className={cn(
+        "flex items-center gap-1 rounded-panel pl-2 pr-1 transition-colors",
+        active ? "bg-primary-soft" : checked ? "bg-surface-2" : "hover:bg-surface-2"
+      )}
+    >
+      <Checkbox checked={checked} onChange={onCheck} ariaLabel={t("history.selectSolve")} />
+      <button
+        type="button"
+        onClick={onOpen}
+        aria-current={active ? "true" : undefined}
+        className="flex min-w-0 flex-1 items-center gap-3 rounded-panel px-2 py-2.5 text-left focus-visible:ring-4 focus-visible:ring-primary/20"
+      >
+        <strong
+          className={cn(
+            "min-w-[4.5rem] shrink-0 text-base font-semibold tabular-nums",
+            item.penalty === "DNF" ? "text-danger" : "text-ink"
+          )}
+        >
+          {formatSolveResult(item)}
+        </strong>
+        <span className="shrink-0 text-xs tabular-nums text-muted">{clock}</span>
+        <span className="hidden min-w-0 flex-1 truncate font-mono text-xs text-muted md:block" title={scramble || undefined}>
+          {scramble}
+        </span>
+        <span className="flex-1 md:hidden" />
+        {showEvent ? (
+          <span className="hidden shrink-0 rounded-full bg-surface-2 px-2 py-0.5 text-[11px] font-semibold leading-none text-muted sm:inline">
+            {timerEventLabel(normalizeTimerEventId(item.eventId), language)}
+          </span>
+        ) : null}
+        {item.penalty === "+2" ? (
+          <span className="shrink-0 rounded-full bg-warning-soft px-2 py-0.5 text-[11px] font-semibold leading-none text-ink">+2</span>
+        ) : null}
+      </button>
+      <SolveActionsMenu entry={item} onPenalty={onPenalty} onEdit={onEdit} onDelete={onDelete} />
+    </li>
+  );
+}

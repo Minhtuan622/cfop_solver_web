@@ -3,9 +3,11 @@ import type { SolveHistoryEntry } from "@/lib/solveHistory";
 import {
   average,
   filterHistory,
+  groupSolvesByDay,
   historyCsv,
   historyTags,
   historyTrend,
+  isSameDay,
   validTimes,
 } from "./historyView";
 
@@ -80,5 +82,30 @@ describe("historyView", () => {
     expect(row).toContain('"R\nU"');
     expect(row).toContain('"nói ""hay"""');
     expect(row.endsWith('"x|y"')).toBe(true);
+  });
+});
+
+describe("groupSolvesByDay", () => {
+  const day = (offset: number, hour = 12) => new Date(2026, 5, 10 - offset, hour).getTime();
+  it("gom theo ngày giữ thứ tự và lấy lượt tốt nhất hợp lệ của từng ngày", () => {
+    const groups = groupSolvesByDay([
+      solve("a", 14_000, { createdAt: day(0, 20) }),
+      solve("b", 11_000, { createdAt: day(0, 10), penalty: "DNF" }),
+      solve("c", 13_000, { createdAt: day(0, 9), penalty: "+2" }),
+      solve("d", 12_500, { createdAt: day(1) }),
+    ]);
+    expect(groups.map(group => group.entries.map(item => item.id))).toEqual([["a", "b", "c"], ["d"]]);
+    expect(groups[0]?.best).toBe(14_000);
+    expect(groups[1]?.best).toBe(12_500);
+  });
+
+  it("ngày không có lượt hợp lệ thì best là null", () => {
+    const groups = groupSolvesByDay([solve("x", 9_000, { createdAt: day(0), penalty: "DNF" })]);
+    expect(groups[0]?.best).toBeNull();
+  });
+
+  it("isSameDay so theo lịch địa phương", () => {
+    expect(isSameDay(day(0, 1), day(0, 23))).toBe(true);
+    expect(isSameDay(day(0), day(1))).toBe(false);
   });
 });

@@ -109,3 +109,31 @@ export function historyCsv(entries: SolveHistoryEntry[]) {
   ];
   return Papa.unparse(rows, { quotes: true, newline: "\n" });
 }
+
+export type SolveDayGroup = { key: string; createdAt: number; entries: SolveHistoryEntry[]; best: number | null };
+
+const dayKey = (time: number) => {
+  const date = new Date(time);
+  return `${date.getFullYear()}-${date.getMonth()}-${date.getDate()}`;
+};
+
+/** Gom lượt giải theo ngày (giữ thứ tự đầu vào, mới nhất trước) kèm thời gian tốt nhất của ngày. */
+export function groupSolvesByDay(entries: SolveHistoryEntry[]): SolveDayGroup[] {
+  const groups: SolveDayGroup[] = [];
+  for (const entry of entries) {
+    const key = dayKey(entry.createdAt);
+    let group = groups[groups.length - 1];
+    if (!group || group.key !== key) {
+      group = { key, createdAt: entry.createdAt, entries: [], best: null };
+      groups.push(group);
+    }
+    group.entries.push(entry);
+    const time = effectiveTime(entry);
+    if (time !== null && !entry.multiBlind && (group.best === null || time < group.best)) group.best = time;
+  }
+  return groups;
+}
+
+export function isSameDay(a: number, b: number) {
+  return dayKey(a) === dayKey(b);
+}

@@ -1,12 +1,12 @@
-import { render } from "@testing-library/react";
-import { fireEvent, screen } from "@testing-library/dom";
-import { describe, expect, it, vi } from "vitest";
+import { cleanup, render } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/dom";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import History from "./History";
 
 const entries = [
-  { id: "three", createdAt: 1_700_000_000_000, eventId: "333", input: "R U R' U'", inputKind: "scramble" as const, elapsedMs: 12_340, inspectionMs: 0, penalty: "none" as const, solution: "", moves: 0, note: "", tags: [] },
-  { id: "fto", createdAt: 1_700_000_010_000, eventId: "fto", input: "U R F'", inputKind: "scramble" as const, elapsedMs: 18_760, inspectionMs: 0, penalty: "none" as const, solution: "", moves: 0, note: "", tags: [] },
-  { id: "three-oh", createdAt: 1_700_000_020_000, eventId: "333oh", input: "R U", inputKind: "scramble" as const, elapsedMs: 15_000, inspectionMs: 0, penalty: "none" as const, solution: "", moves: 0, note: "", tags: [] },
+  { id: "three", createdAt: 1_700_000_000_000, eventId: "333", input: "R U R' U'", inputKind: "scramble" as const, elapsedMs: 12_340, inspectionMs: 0, penalty: "none" as const, solution: "", moves: 0, note: "", tags: [], phaseSplits: [] },
+  { id: "fto", createdAt: 1_700_000_010_000, eventId: "fto", input: "U R F'", inputKind: "scramble" as const, elapsedMs: 18_760, inspectionMs: 0, penalty: "none" as const, solution: "", moves: 0, note: "", tags: [], phaseSplits: [] },
+  { id: "three-oh", createdAt: 1_700_000_020_000, eventId: "333oh", input: "R U", inputKind: "scramble" as const, elapsedMs: 15_000, inspectionMs: 0, penalty: "none" as const, solution: "", moves: 0, note: "", tags: [], phaseSplits: [] },
 ];
 
 vi.mock("@/contexts/LanguageContext", async () => {
@@ -28,6 +28,8 @@ vi.mock("@/lib/timerEvents", () => ({ TIMER_EVENTS: [{ id: "333", labelVi: "3×3
 vi.mock("@/lib/solutionNotation", () => ({ hasSolutionPreview: () => false, supportsSolutionInput: () => true, tokenizeSolution: (_: string, s: string) => s.split(/\s+/).filter(Boolean), solutionNotationFor: () => ({ kind: "none" }) }));
 vi.mock("@/lib/solveHistory", () => ({ readSolveHistory: () => entries, effectiveTime: (entry: { elapsedMs: number; penalty: string }) => entry.penalty === "DNF" ? null : entry.elapsedMs, exportSolveHistory: () => entries, importSolveHistory: () => entries, formatSolveResult: (entry: { elapsedMs: number }) => `${entry.elapsedMs / 1000}s`, formatSolveTime: (value: number) => `${value / 1000}s`, updateSolveHistory: () => entries, deleteSolveHistory: () => entries, deleteSolveHistoryMany: () => entries }));
 
+afterEach(cleanup);
+
 describe("History theo loại Rubik", () => {
   it("labels every solve and filters the mixed history by event", () => {
     render(<History />);
@@ -48,12 +50,24 @@ describe("History theo loại Rubik", () => {
     fireEvent.click(screen.getByLabelText("Loại khối"));
     fireEvent.click(screen.getByRole("option", { name: "Mọi loại Rubik" }));
 
-    const editButtons = screen.getAllByLabelText("Chỉnh sửa solve");
-    fireEvent.click(editButtons[0]);
+    const openEditor = (index: number) => {
+      fireEvent.keyDown(screen.getAllByLabelText("Tuỳ chọn lượt giải")[index], { key: "Enter" });
+      fireEvent.click(screen.getByRole("menuitem", { name: "Chỉnh sửa lượt" }));
+    };
+    openEditor(0);
     expect(screen.getByText("Solution thực tế")).toBeTruthy();
     fireEvent.click(screen.getByText("Hủy"));
 
-    fireEvent.click(screen.getAllByLabelText("Chỉnh sửa solve")[2]);
+    openEditor(2);
     expect(screen.getByText("Solution thực tế")).toBeTruthy();
+  });
+
+  it("nhóm theo ngày và bấm một dòng mở chi tiết lượt giải", () => {
+    render(<History />);
+    expect(screen.getByText(/lượt · tốt nhất/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /12.34s/ }));
+    const detail = screen.getByRole("article", { name: "Chi tiết lượt giải" });
+    expect(detail).toBeTruthy();
+    expect(within(detail).getByText("R U R' U'")).toBeTruthy();
   });
 });

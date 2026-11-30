@@ -1,5 +1,4 @@
-import { ArrowLeft, Trash2 } from "@/components/ui/Icon";
-import { Link } from "wouter";
+import { Trash2 } from "@/components/ui/Icon";
 import {
   deleteSolveHistory,
   deleteSolveHistoryMany,
@@ -7,29 +6,37 @@ import {
   exportCstimerSolveHistory,
   importSolveHistory,
   importCstimerSolveHistory,
+  formatSolveTime,
   readSolveHistory,
   type SolveHistoryEntry,
   type SolvePenalty,
   updateSolveHistory,
 } from "@/lib/solveHistory";
 import { EmptyState, IconButton } from "@/components/ui/StudioUI";
+import { Sheet } from "@/components/ui/Sheet";
+import { TimerResultsTabs } from "@/components/common/TimerResultsTabs";
+import { normalizeTimerEventId } from "@/lib/timerEvents";
+import { useMediaQuery } from "@/lib/useMediaQuery";
+import { useSolveReplay } from "@/features/timer/lib/useSolveReplay";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { readSessions } from "@/lib/solveSessions";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { downloadFile as saveFile } from "@/lib/browserDownload";
 import { useMemo, useRef, useState, type ChangeEvent } from "react";
 import { Button } from "@/components/ui/Button";
-import { PageHeader } from "@/components/ui/StudioUI";
 import {
   ConfirmDeleteDialog,
   HISTORY_PAGE_SIZE,
   HistoryEmptyState,
   HistoryFilters,
   HistoryPhaseTrendChart,
-  HistoryStatTiles,
+  HistoryStats,
+  HistorySolveDetail,
+  HistorySolveRow,
+  groupSolvesByDay,
+  isSameDay,
   HistoryTransferMenu,
   HistoryTrendChart,
-  SolveCard,
   SolveEditDialog,
   filterHistory,
   historyCsv,
@@ -75,13 +82,37 @@ export default function History() {
   const phaseChart = useMemo(() => phaseTrend(filtered), [filtered]);
   const [visibleCount, setVisibleCount] = useState(HISTORY_PAGE_SIZE);
   const visibleEntries = filtered.slice(0, visibleCount);
+  const desktop = useMediaQuery("(min-width: 1024px)");
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const { openReplay, openAnalysis, dialogs: replayDialogs } = useSolveReplay();
+  const groups = useMemo(() => groupSolvesByDay(visibleEntries), [visibleEntries]);
+  const activeItem =
+    filtered.find(item => item.id === activeId) ?? (desktop ? filtered[0] : undefined);
+  const openSolve = (item: SolveHistoryEntry) => {
+    setActiveId(item.id);
+    if (!desktop) setSheetOpen(true);
+  };
+  const groupLabel = (time: number) => {
+    const now = Date.now();
+    if (isSameDay(time, now)) return t("history.today");
+    if (isSameDay(time, now - 86_400_000)) return t("history.yesterday");
+    return new Date(time).toLocaleDateString(language === "vi" ? "vi-VN" : "en-US", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+    });
+  };
+  const showEvent =
+    filter.eventFilter === "all" &&
+    new Set(filtered.map(item => normalizeTimerEventId(item.eventId))).size > 1;
   const allSelected =
     filtered.length > 0 && filtered.every(item => selectedIds.has(item.id));
   const changeFilter = (patch: Partial<HistoryFilter>) => {
     setFilter(current => ({ ...current, ...patch }));
     setVisibleCount(HISTORY_PAGE_SIZE);
   };
-  const updatePenalty = (entry: SolveHistoryEntry, penalty: SolvePenalty) =>
+  const updatePenalty = (entry: SolveHistoryEntry, penalty: Exclude<SolvePenalty, "none">) =>
     setEntries(
       updateSolveHistory(entry.id, {
         penalty: entry.penalty === penalty ? "none" : penalty,
@@ -161,30 +192,32 @@ export default function History() {
     );
   };
 
+  const detail = activeItem ? (
+    <HistorySolveDetail
+      item={activeItem}
+      onPenalty={updatePenalty}
+      onEdit={item => editor.open(item)}
+      onDelete={setDeleteTarget}
+      onReplay={item => void openReplay(item)}
+      onAnalyze={openAnalysis}
+    />
+  ) : (
+    <p className="mb-0 text-sm text-muted">{t("history.detail.empty")}</p>
+  );
+
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-4 lg:py-6">
-      <PageHeader
-        title={t("history.title")}
-        description={t("history.subtitle")}
-        actions={
-          <div className="flex flex-wrap items-center gap-2">
-            <HistoryTransferMenu
-              onImportJson={() => fileRef.current?.click()}
-              onImportCstimer={() => cstimerFileRef.current?.click()}
-              onExportJson={onExportJson}
-              onExportCstimer={onExportCstimer}
-              onExportCsv={exportCsv}
-            />
-            <Link
-              href="/timer"
-              className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-surface px-3.5 py-2 text-sm font-semibold text-ink transition hover:bg-surface-2 focus-visible:ring-4 focus-visible:ring-primary/20"
-            >
-              <ArrowLeft className="text-base" aria-hidden="true" />
-              {t("history.backToTimer")}
-            </Link>
-          </div>
-        }
-      />
+    <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-4 lg:py-6 pb-24 lg:pb-12">
+      <h1 className="sr-only">{t("history.title")}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <TimerResultsTabs active="results" />
+        <HistoryTransferMenu
+          onImportJson={() => fileRef.current?.click()}
+          onImportCstimer={() => cstimerFileRef.current?.click()}
+          onExportJson={onExportJson}
+          onExportCstimer={onExportCstimer}
+          onExportCsv={exportCsv}
+        />
+      </div>
       <input
         ref={fileRef}
         onChange={onImport}
@@ -204,38 +237,35 @@ export default function History() {
         tabIndex={-1}
       />
       {importError ? (
-        <div className="rounded-card bg-danger-soft px-4 py-3 text-sm text-ink mb-3">
-          {importError}
-        </div>
+        <div className="mt-3 rounded-card bg-danger-soft px-4 py-3 text-sm text-ink">{importError}</div>
       ) : null}
       {cstimerMessage ? (
-        <div className="rounded-card bg-success-soft px-4 py-3 text-sm text-ink mb-3">
-          {cstimerMessage}
-        </div>
+        <div className="mt-3 rounded-card bg-success-soft px-4 py-3 text-sm text-ink">{cstimerMessage}</div>
       ) : null}
       {entries.length ? (
-        <div className="flex flex-col gap-6">
-          <HistoryStatTiles filtered={filtered} valid={valid} />
-
-          <HistoryTrendChart chart={chart} />
-
-          <HistoryPhaseTrendChart rows={phaseChart} />
-
-          <section className="rounded-card bg-surface p-5 sm:p-6">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-base font-semibold tracking-tight mb-0">
-                {t("history.manageTitle")}
+        <>
+          <div className="mt-4 grid grid-cols-12 items-start gap-4">
+            <section
+              aria-labelledby="history-list-heading"
+              className="col-span-12 rounded-card bg-surface p-4 sm:p-5 lg:col-span-7"
+            >
+              <h2 id="history-list-heading" className="sr-only">
+                {t("history.listLabel")}
               </h2>
+              <HistoryStats filtered={filtered} valid={valid} />
+              <HistoryFilters filter={filter} tags={tags} sessions={sessions} onChange={changeFilter} />
               {filtered.length ? (
-                <div className="flex items-center gap-2">
-                  <Checkbox
-                    checked={allSelected}
-                    onChange={toggleVisible}
-                    ariaLabel={t("history.selectFiltered")}
-                  />
-                  <span className="text-sm text-muted">
-                    {t("history.selectedCount", { count: selectedIds.size })}
-                  </span>
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 px-2">
+                  <div className="flex items-center gap-2">
+                    <Checkbox
+                      checked={allSelected}
+                      onChange={toggleVisible}
+                      ariaLabel={t("history.selectFiltered")}
+                    />
+                    <span className="text-sm text-muted">
+                      {t("history.selectedCount", { count: selectedIds.size })}
+                    </span>
+                  </div>
                   <IconButton
                     label={t("history.deleteSelected")}
                     icon={<Trash2 className="text-base" />}
@@ -245,55 +275,93 @@ export default function History() {
                   />
                 </div>
               ) : null}
-            </div>
-            <HistoryFilters filter={filter} tags={tags} sessions={sessions} onChange={changeFilter} />
 
-            {filtered.length ? (
-              <>
-                <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                  {visibleEntries.map(item => (
-                    <SolveCard
-                      key={item.id}
-                      item={item}
-                      language={language}
-                      selected={selectedIds.has(item.id)}
-                      onSelect={() => toggleSelected(item.id)}
-                      onPenalty={updatePenalty}
-                      onEdit={() => editor.open(item)}
-                      onDelete={() => setDeleteTarget(item)}
-                    />
+              {filtered.length ? (
+                <>
+                  {groups.map(group => (
+                    <section key={group.key}>
+                      <h3 className="mb-1 mt-4 flex flex-wrap items-baseline justify-between gap-x-3 px-3 text-xs font-semibold uppercase tracking-[0.12em] text-muted">
+                        <span>{groupLabel(group.createdAt)}</span>
+                        <span className="font-normal normal-case tracking-normal">
+                          {t("history.groupSummary", {
+                            count: group.entries.length,
+                            best: group.best === null ? "—" : formatSolveTime(group.best),
+                          })}
+                        </span>
+                      </h3>
+                      <ul className="m-0 list-none p-0">
+                        {group.entries.map(item => (
+                          <HistorySolveRow
+                            key={item.id}
+                            item={item}
+                            showEvent={showEvent}
+                            active={activeItem?.id === item.id && (desktop || sheetOpen)}
+                            checked={selectedIds.has(item.id)}
+                            onOpen={() => openSolve(item)}
+                            onCheck={() => toggleSelected(item.id)}
+                            onPenalty={updatePenalty}
+                            onEdit={item => editor.open(item)}
+                            onDelete={setDeleteTarget}
+                          />
+                        ))}
+                      </ul>
+                    </section>
                   ))}
+                  {filtered.length > visibleCount ? (
+                    <div className="mt-5 flex justify-center">
+                      <Button
+                        variant="soft"
+                        size="sm"
+                        type="button"
+                        onClick={() => setVisibleCount(count => count + HISTORY_PAGE_SIZE)}
+                      >
+                        {t("history.showMore", {
+                          count: Math.min(HISTORY_PAGE_SIZE, filtered.length - visibleCount),
+                          remaining: filtered.length - visibleCount,
+                        })}
+                      </Button>
+                    </div>
+                  ) : null}
+                </>
+              ) : (
+                <div className="mt-5">
+                  <EmptyState title={t("history.emptyFiltered")} />
                 </div>
-                {filtered.length > visibleCount ? (
-                  <div className="mt-5 flex justify-center">
-                    <Button
-                      variant="soft"
-                      size="sm"
-                      type="button"
-                      onClick={() => setVisibleCount(count => count + HISTORY_PAGE_SIZE)}
-                    >
-                      {t("history.showMore", {
-                        count: Math.min(HISTORY_PAGE_SIZE, filtered.length - visibleCount),
-                        remaining: filtered.length - visibleCount,
-                      })}
-                    </Button>
-                  </div>
-                ) : null}
-              </>
-            ) : (
-              <div className="mt-5">
-                <EmptyState title={t("history.emptyFiltered")} />
+              )}
+            </section>
+
+            <div className="col-span-12 hidden lg:col-span-5 lg:block">
+              <div className="sticky top-4 flex flex-col gap-4">
+                <section className="rounded-card bg-surface p-5 sm:p-6" aria-label={t("history.detail.title")}>
+                  {detail}
+                </section>
+                <HistoryTrendChart chart={chart} />
               </div>
-            )}
-          </section>
-        </div>
+            </div>
+          </div>
+
+          <div className="mt-4 lg:hidden">
+            <HistoryTrendChart chart={chart} />
+          </div>
+          <div className="mt-4">
+            <HistoryPhaseTrendChart rows={phaseChart} />
+          </div>
+        </>
       ) : (
-        <HistoryEmptyState
-          onImportCstimer={() => cstimerFileRef.current?.click()}
-          onImportJson={() => fileRef.current?.click()}
-        />
+        <div className="mt-4">
+          <HistoryEmptyState
+            onImportCstimer={() => cstimerFileRef.current?.click()}
+            onImportJson={() => fileRef.current?.click()}
+          />
+        </div>
       )}
+      {!desktop ? (
+        <Sheet open={sheetOpen && Boolean(activeItem)} onOpenChange={setSheetOpen} title={t("history.detail.title")}>
+          <div className="px-2 pb-2">{detail}</div>
+        </Sheet>
+      ) : null}
       <SolveEditDialog editor={editor} />
+      {replayDialogs}
       <ConfirmDeleteDialog
         open={Boolean(deleteTarget)}
         onOpenChange={open => !open && setDeleteTarget(null)}
@@ -301,8 +369,7 @@ export default function History() {
         description={t("history.deleteDetail")}
         confirmLabel={t("history.deleteSolve")}
         onConfirm={() => {
-          if (deleteTarget)
-            setEntries(deleteSolveHistory(deleteTarget.id));
+          if (deleteTarget) setEntries(deleteSolveHistory(deleteTarget.id));
           setDeleteTarget(null);
         }}
       />
