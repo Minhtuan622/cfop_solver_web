@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom/vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MyCompetitionsPanel } from "./MyCompetitionsPanel";
 
@@ -195,13 +195,19 @@ describe("my WCA competitions", () => {
     };
     render(<MyCompetitionsPanel />);
     expect(screen.queryByText("3x3x3 Cube, Round 1")).not.toBeInTheDocument();
+    // Thẻ giải sắp tới hiện sẵn chỗ còn lại, lệ phí, hạn đăng ký và các nút hành động.
+    expect(screen.getByText("Còn 12 chỗ")).toBeInTheDocument();
+    expect(screen.getByText("88/100")).toBeInTheDocument();
+    expect(screen.getByText("ngày nữa")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Đăng ký trên WCA/ })).toHaveAttribute("href", "https://www.worldcubeassociation.org/competitions/SapToi");
+    expect(screen.getByRole("link", { name: /Mở bản đồ/ })).toHaveAttribute("href", expect.stringContaining("google.com/maps"));
     fireEvent.click(screen.getByRole("button", { name: /Xem chi tiết/ }));
     expect(screen.getByText("3x3x3 Cube, Round 1")).toBeInTheDocument();
     expect(screen.getByText(/10:00–11:00/)).toBeInTheDocument();
     expect(screen.getByText(/Bạn đã đăng ký 1 môn/)).toBeInTheDocument();
     expect(screen.getByText("Delegate A")).toBeInTheDocument();
     expect(screen.getByText(/40 người đăng ký công khai/)).toBeInTheDocument();
-    expect(screen.getByText(/Còn 12 chỗ/)).toBeInTheDocument();
+    expect(within(document.getElementById("my-competition-SapToi")!).getByText(/Còn 12 chỗ/)).toBeInTheDocument();
     expect(screen.getByText("Mang theo cube của bạn.")).toBeInTheDocument();
     expect(screen.getByText(/50% đến/)).toBeInTheDocument();
     expect(screen.getByText("Trung bình của 5")).toBeInTheDocument();
