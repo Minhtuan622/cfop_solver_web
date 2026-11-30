@@ -147,7 +147,7 @@ export function PlayerHistory({ accountId }: { accountId: number }) {
                       {t("competition.player.roundCount")}
                     </p>
                     <p className="mb-0 font-semibold">
-                      {mine.length}/{entry.roundLimit}
+                      {entry.roundLimit === null ? mine.length : `${mine.length}/${entry.roundLimit}`}
                     </p>
                   </div>
                   <div className="col-span-6 lg:col-span-3">

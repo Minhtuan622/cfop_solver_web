@@ -1,6 +1,6 @@
 import { TRPCError } from "@trpc/server";
 import { cfopAccountProcedure } from "../_core/trpc";
-import { createCompetitionCode } from "../services/competition";
+import { createCompetitionCode, isFreePlayFormat } from "../services/competition";
 import {
   createCompetitionRematch,
   createCompetitionRoom,
@@ -14,6 +14,7 @@ import {
   leaveCompetitionRoom,
   listCompetitionMembers,
   listCompetitionRoomsForAccount,
+  setCompetitionRoomHost,
 } from "../db";
 import { publishCompetitionEvent } from "../services/competitionEventBus";
 import { createRoomInput, roomCodeInput } from "./inputs";
@@ -79,7 +80,14 @@ export const roomProcedures = {
       const room = await requireCompetitionRoom(input.code);
       if (await findCompetitionMember(room.id, ctx.cfopAccount.id))
         return { code: room.code };
-      if (room.status !== "waiting")
+      if (isFreePlayFormat(room.format)) {
+        // Multiplayer: vào được bất cứ lúc nào cho tới khi phòng kết thúc.
+        if (room.status === "finished")
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "Phòng Multiplayer đã kết thúc vì không còn ai trong phòng.",
+          });
+      } else if (room.status !== "waiting")
         throw new TRPCError({
           code: "BAD_REQUEST",
           message: "Phòng đã bắt đầu; không thể tham gia lượt này.",
@@ -121,13 +129,28 @@ export const roomProcedures = {
     .input(roomCodeInput)
     .mutation(async ({ ctx, input }) => {
       const room = await requireCompetitionRoom(input.code);
-      if (room.hostAccountId === ctx.cfopAccount.id)
+      const free = isFreePlayFormat(room.format);
+      if (room.hostAccountId === ctx.cfopAccount.id && !free)
         throw new TRPCError({
           code: "BAD_REQUEST",
           message: "Chủ phòng không thể rời phòng. Hãy tạo phòng mới nếu cần.",
         });
       await requireCompetitionMember(room.id, ctx.cfopAccount.id);
       await leaveCompetitionRoom(room.id, ctx.cfopAccount.id);
+      if (free && room.status !== "finished") {
+        const remaining = await listCompetitionMembers(room.id);
+        const players = remaining.filter(member => member.role === "player");
+        if (!players.length) {
+          // Không còn ai chơi trong phòng: Multiplayer kết thúc.
+          const open = await getCompetitionActiveRound(room.id);
+          if (open) await finishCompetitionRound(open.id);
+          await finishCompetitionRoom(room.id);
+          publishCompetitionEvent(room.id, "room");
+        } else if (room.hostAccountId === ctx.cfopAccount.id) {
+          const next = [...players].sort((left, right) => right.lastSeen.getTime() - left.lastSeen.getTime())[0]!;
+          await setCompetitionRoomHost(room.id, next.accountId);
+        }
+      }
       publishCompetitionEvent(room.id, "member");
       return { success: true } as const;
     }),
@@ -158,6 +181,11 @@ export const roomProcedures = {
         throw new TRPCError({
           code: "FORBIDDEN",
           message: "Chỉ chủ phòng được hoàn tất thể thức.",
+        });
+      if (isFreePlayFormat(room.format))
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "Phòng Multiplayer chỉ kết thúc khi không còn ai trong phòng.",
         });
       const activeRound = await getCompetitionActiveRound(room.id);
       if (activeRound) await finishCompetitionRound(activeRound.id);

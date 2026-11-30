@@ -892,3 +892,13 @@ Giữ license hiện có của repository khi phát hành hoặc fork dự án. 
 - **Sảnh** (`RoomLobby`): "Phòng của bạn" đứng đầu (tên, loại khối, thể thức, trạng thái, mã), rồi form tạo phòng gọn (tên và loại khối; thể thức và số người nằm trong "Tuỳ chọn") và ô nhập mã, cuối cùng là top 3 tuần này kèm hạng của bạn (`LeaderboardTeaser`). Chưa đăng nhập thì chỉ có thẻ mời đăng nhập và nút xem xếp hạng.
 - **Trong phòng** (`/rooms/<mã>`): scramble, đồng hồ (hoặc hộp "Đã nộp" kèm số người đã nộp) và hình xem trước ở cột chính; cột phải (từ `lg`) gồm bảng điểm, chat, thành viên và các nhật ký thu gọn. Dưới `lg` cột phải thành bottom sheet mở từ thanh dính đáy. Hai thanh kết nối thiết bị nằm sau nút "Thiết bị". Nút "Lượt tiếp" của chủ phòng nằm ở đầu trang.
 - **Xếp hạng** (`LeaderboardHome`): thẻ hạng của bạn, bảng dạng hàng (dòng của bạn được tô), bộ lọc kỳ và môn một hàng; lịch sử của tôi và cách tính điểm ở cột phải. Server không đổi.
+
+### Phòng Multiplayer (`format = "free"`)
+
+Chế độ chơi tự do cho nhiều người, tạo ở sảnh bằng nút chế độ "Multiplayer".
+
+- **Luật**: không giới hạn scramble (`roundLimit` là `null`), vào phòng được cả khi đang chơi, chủ phòng được rời đi (quyền chủ phòng chuyển cho người chơi online gần nhất), không có nút "Hoàn tất" hay "Đấu lại".
+- **Mở scramble mới**: chủ phòng bất cứ lúc nào; người chơi khác chỉ khi chính họ đã nộp và mọi người đang online (nhịp tim trong 20 giây) cũng đã nộp. Server báo qua `canStartRound` trong `competition.state`. Tối thiểu 3 giây giữa hai scramble của một phòng.
+- **Kết thúc**: khi người chơi cuối cùng rời đi, hoặc khi không thành viên nào có nhịp tim trong 2 phút (kiểm tra lúc có người mở phòng, `competitionRoomState`). Phòng đã kết thúc không vào lại được.
+- **Xếp hạng trong phòng**: theo Ao5 của 5 lượt gần nhất (người chưa đủ 5 lượt hoặc Ao5 là DNF đứng sau), hòa thì lấy single tốt nhất. Phòng Multiplayer **không cộng điểm** vào bảng Xếp hạng.
+- **Dữ liệu**: migration `0020_competition_free_format` thêm giá trị `free` vào enum `format` (chỉ thêm, code cũ vẫn chạy với schema mới). Chạy `pnpm drizzle-kit migrate` trước khi deploy code mới.

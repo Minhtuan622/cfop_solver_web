@@ -351,10 +351,12 @@ export default function Rooms() {
             <p className="text-muted text-sm mb-2">
               {competitionEventLabel(event, language)} ·{" "}
               {formatLabels[room.room.format]} ·{" "}
-              {t("rooms.round", {
-                current: room.room.currentRound,
-                limit: room.roundLimit,
-              })}
+              {room.roundLimit === null
+                ? t("rooms.roundFree", { current: room.room.currentRound })
+                : t("rooms.round", {
+                    current: room.room.currentRound,
+                    limit: room.roundLimit,
+                  })}
             </p>
             <h1 className="mb-2 text-2xl font-semibold tracking-tight sm:text-3xl">
               {room.room.name}
@@ -367,14 +369,14 @@ export default function Rooms() {
             </span>
           </div>
           <div className="flex flex-wrap gap-2">
-            {room.isHost && active && active.sequence < room.roundLimit ? (
+            {active && room.canStartRound && (room.roundLimit === null || active.sequence < room.roundLimit) ? (
               <PendingButton
                 type="button"
                 className={buttonClass("soft", "sm")}
                 pending={start.isPending}
                 onClick={() => start.mutate({ code })}
               >
-                {t("rooms.round.next")}
+                {room.roundLimit === null ? t("rooms.round.newScramble") : t("rooms.round.next")}
               </PendingButton>
             ) : null}
             <PendingButton
@@ -385,7 +387,7 @@ export default function Rooms() {
             >
               {t("rooms.copyInvite")}
             </PendingButton>
-            {room.isHost && room.room.status === "finished" ? (
+            {room.isHost && room.room.status === "finished" && room.room.format !== "free" ? (
               <PendingButton
                 type="button"
                 className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold leading-none transition focus-visible:ring-4 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50 bg-success text-on-success hover:brightness-95 px-3 py-1.5 text-xs"
@@ -406,7 +408,7 @@ export default function Rooms() {
                 {t("rooms.delete")}
               </Button>
             ) : null}
-            {!room.isHost ? (
+            {!room.isHost || room.room.format === "free" ? (
               <PendingButton
                 type="button"
                 className={`${buttonClass("secondary", "sm")}`}
@@ -439,6 +441,8 @@ export default function Rooms() {
               isHost={room.isHost}
               isSpectator={room.isSpectator}
               roundLimit={room.roundLimit}
+              freePlay={room.room.format === "free"}
+              canStart={room.canStartRound}
               currentRound={room.room.currentRound}
               eventId={event}
               multiBlindCubes={room.room.multiBlindCubes}

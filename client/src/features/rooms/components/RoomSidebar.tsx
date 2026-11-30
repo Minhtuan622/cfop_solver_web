@@ -6,6 +6,7 @@ import {
 } from "@/features/competition";
 import { PendingButton } from "@/components/ui/StudioUI";
 import { translateServerText } from "@/lib/apiError";
+import { formatSolveTime } from "@/lib/solveHistory";
 import type { TimerEventId } from "@/lib/timerEvents";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -105,9 +106,27 @@ export function RoomSidebar({
                   {index + 1}
                 </span>
                 <span className="min-w-0 flex-1 truncate font-semibold text-ink">{player.displayName}</span>
-                <strong className="tabular-nums text-ink">
-                  {competitionResultLabel(player.lastResult, eventId, t)}
-                </strong>
+                {format === "free" ? (
+                  <span className="shrink-0 text-right">
+                    <strong className="block tabular-nums text-ink">
+                      {typeof player.score === "number"
+                        ? formatSolveTime(player.score)
+                        : player.score === null
+                          ? "DNF"
+                          : "—"}
+                    </strong>
+                    <small className="block text-xs text-muted">
+                      {t("rooms.sidebar.freeStanding", {
+                        solves: player.solves ?? 0,
+                        best: player.best ? formatSolveTime(player.best) : "—",
+                      })}
+                    </small>
+                  </span>
+                ) : (
+                  <strong className="tabular-nums text-ink">
+                    {competitionResultLabel(player.lastResult, eventId, t)}
+                  </strong>
+                )}
               </li>
             ))}
           </ol>

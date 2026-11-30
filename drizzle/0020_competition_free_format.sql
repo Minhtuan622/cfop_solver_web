@@ -1,0 +1,1 @@
+ALTER TABLE `cfop_competition_rooms` MODIFY COLUMN `format` enum('best_of_3','ao5','ao12','free') NOT NULL DEFAULT 'ao5';

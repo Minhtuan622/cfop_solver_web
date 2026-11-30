@@ -7,6 +7,8 @@ const t = (key: string, params?: Record<string, string | number>) => translate("
 describe("competitionPresentation", () => {
   it("keeps competition format labels and legacy event fallback", () => {
     expect(formatLabels.best_of_3).toBe("Best of 3");
+    expect(formatLabels.free).toBe("Multiplayer");
+    expect(formatDescriptionKey.free).toBe("competition.format.freeDescription");
     expect(t(formatDescriptionKey.ao12)).toContain("12 lượt");
     expect(competitionEventLabel("333oh", "vi")).toBe("3×3 OH");
     expect(competitionEventLabel("unknown", "vi")).toBe("3×3×3");

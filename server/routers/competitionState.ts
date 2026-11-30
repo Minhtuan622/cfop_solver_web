@@ -16,6 +16,7 @@ export const leaderboardCache = new TtlCache<LeaderboardResponse>({
 
 export const chatLimiter = new RateLimiter();
 export const roomCreateLimiter = new RateLimiter();
+export const roundStartLimiter = new RateLimiter();
 export const playerHistoryLimiter = new RateLimiter();
 export const MAX_SPECTATORS_PER_ROOM = 50;
 export const LATEST_MESSAGES_LIMIT = 50;
@@ -29,4 +30,8 @@ export function chatRateKey(accountId: number, roomId: number) {
 
 export function roomCreateRateKey(accountId: number) {
   return `room:create:${accountId}`;
+}
+
+export function roundStartRateKey(roomId: number) {
+  return `round:start:${roomId}`;
 }

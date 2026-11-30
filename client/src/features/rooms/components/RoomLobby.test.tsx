@@ -25,7 +25,7 @@ const base = () => ({
   onNameChange: vi.fn(),
   eventId: "333" as const,
   onEventIdChange: vi.fn(),
-  format: "ao5" as const,
+  format: "ao5" as "ao5" | "free",
   onFormatChange: vi.fn(),
   maxPlayers: 8,
   onMaxPlayersChange: vi.fn(),
@@ -86,5 +86,19 @@ describe("RoomLobby", () => {
   it("top 3 tuần này kèm hạng của bạn", () => {
     view();
     expect(screen.getByText("Bạn đứng hạng 1 · 111 điểm")).toBeInTheDocument();
+  });
+
+  it("chọn chế độ Multiplayer gọi onFormatChange('free') và ẩn thể thức; quay lại thi đấu theo thể thức", () => {
+    const props = view();
+    fireEvent.click(screen.getByRole("button", { name: "Multiplayer" }));
+    expect(props.onFormatChange).toHaveBeenCalledWith("free");
+    cleanup();
+    const free = { ...base(), format: "free" as const };
+    view(free);
+    expect(screen.getByText(/không giới hạn scramble/)).toBeInTheDocument();
+    expect(screen.queryByLabelText("Thể thức")).not.toBeInTheDocument();
+    expect(screen.getByText("Tuỳ chọn: số người")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Thi đấu theo thể thức" }));
+    expect(free.onFormatChange).toHaveBeenCalledWith("ao5");
   });
 });

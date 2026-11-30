@@ -8,7 +8,17 @@ const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
 export type CompetitionPenalty = "none" | "+2" | "DNF";
 export type CompetitionResultValue = { elapsedMs: number; penalty: CompetitionPenalty; multiBlindScore?: number | null; multiBlindAttempted?: number | null; multiBlindSolved?: number | null };
-export type CompetitionFormat = "best_of_3" | "ao5" | "ao12";
+export type CompetitionFormat = "best_of_3" | "ao5" | "ao12" | "free";
+
+/** Phòng Multiplayer: chơi tự do, không giới hạn lượt, chỉ kết thúc khi không còn ai trong phòng. */
+export const FREE_PLAY_FORMAT = "free" as const;
+export const isFreePlayFormat = (format: string): boolean => format === FREE_PLAY_FORMAT;
+/** Một thành viên được coi là còn trong phòng nếu có nhịp tim trong khoảng này (heartbeat 15 giây). */
+export const FREE_PLAY_PRESENCE_MS = 2 * 60_000;
+/** Dùng để quyết định mọi người đang online đã nộp hay chưa trước khi cho người khác mở scramble mới. */
+export const ONLINE_WINDOW_MS = 20_000;
+/** Khoảng cách tối thiểu giữa hai scramble của cùng một phòng. */
+export const MIN_ROUND_INTERVAL_MS = 3_000;
 export type CompetitionLeaderboardResult = CompetitionResultValue & { roomId: number; roomFormat: CompetitionFormat; roomEventId: string; accountId: number; displayName: string; avatarUrl: string | null; roundSequence: number };
 
 function sameAxis(first: string, second: string) { const axis = (face: string) => face === "U" || face === "D" ? 0 : face === "R" || face === "L" ? 1 : 2; return axis(first) === axis(second); }
@@ -59,7 +69,26 @@ export function competitionFormatScore(format: CompetitionFormat, results: Compe
   if (eventId === "333mbf") return results.at(-1)?.penalty === "DNF" ? null : results.at(-1)?.multiBlindScore ?? null;
   return format === "best_of_3" ? competitionBestOf3(results) : format === "ao12" ? competitionAo12(results) : competitionAo5(results);
 }
-export function competitionRoundLimit(format: CompetitionFormat, eventId = "333") { return eventId === "333mbf" ? 1 : format === "best_of_3" ? 3 : format === "ao12" ? 12 : 5; }
+/** Số lượt tối đa của thể thức; `null` nghĩa là không giới hạn (Multiplayer). */
+export function competitionRoundLimit(format: CompetitionFormat, eventId = "333"): number | null { return isFreePlayFormat(format) ? null : eventId === "333mbf" ? 1 : format === "best_of_3" ? 3 : format === "ao12" ? 12 : 5; }
+
+/** Thời gian tốt nhất (single) hợp lệ của một người, bỏ DNF. */
+export function competitionBestSingle(results: CompetitionResultValue[]) {
+  const values = results.map(effectiveCompetitionTime).filter((value): value is number => value !== null);
+  return values.length ? Math.min(...values) : null;
+}
+
+type FreePlayRankInput = { score: number | null | undefined; best: number | null };
+/**
+ * Thứ tự xếp hạng trong phòng Multiplayer: Ao5 của 5 lượt gần nhất là chính; người chưa đủ 5 lượt
+ * (score undefined) và người có Ao5 là DNF (null) xếp sau; hòa thì lấy single tốt nhất.
+ */
+export function compareFreePlayStandings(left: FreePlayRankInput, right: FreePlayRankInput) {
+  const tier = (value: FreePlayRankInput) => (typeof value.score === "number" ? 0 : value.score === null ? 1 : 2);
+  if (tier(left) !== tier(right)) return tier(left) - tier(right);
+  if (typeof left.score === "number" && typeof right.score === "number" && left.score !== right.score) return left.score - right.score;
+  return (left.best ?? Number.POSITIVE_INFINITY) - (right.best ?? Number.POSITIVE_INFINITY);
+}
 
 function multiBlindData(result: CompetitionResultValue): MultiBlindResult | null {
   if (typeof result.multiBlindAttempted !== "number" || typeof result.multiBlindSolved !== "number") return null;
@@ -82,6 +111,7 @@ export function buildCompetitionLeaderboard(results: CompetitionLeaderboardResul
   for (const result of results) roomResults.set(result.roomId, [...(roomResults.get(result.roomId) ?? []), result]);
   const totals = new Map<number, { accountId: number; displayName: string; avatarUrl: string | null; points: number; wins: number; rooms: number }>();
   for (const room of Array.from(roomResults.values())) {
+    if (isFreePlayFormat(room[0]?.roomFormat ?? "")) continue; // phòng Multiplayer không cộng điểm xếp hạng
     const players = new Map<number, CompetitionLeaderboardResult[]>();
     for (const result of room) players.set(result.accountId, [...(players.get(result.accountId) ?? []), result]);
     const scored = Array.from(players.entries()).map(([accountId, history]) => {

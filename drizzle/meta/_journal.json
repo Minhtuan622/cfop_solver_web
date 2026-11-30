@@ -141,6 +141,13 @@
       "when": 1795963076939,
       "tag": "0019_slow_robin_chapel",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "5",
+      "when": 1796025814321,
+      "tag": "0020_competition_free_format",
+      "breakpoints": true
     }
   ]
 }

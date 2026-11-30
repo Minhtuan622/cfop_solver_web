@@ -4,8 +4,10 @@ import { Field, LoadingTransition, PendingButton, SkeletonList } from "@/compone
 import {
   competitionEventLabel,
   formatLabels,
+  roundFormats,
   type RoomFormat,
 } from "@/features/competition";
+import { PillGroup } from "@/components/ui/DesignSystem";
 import { TIMER_EVENTS, timerEventLabel, type TimerEventId } from "@/lib/timerEvents";
 import { LeaderboardTeaser } from "@/features/competition/components/LeaderboardTeaser";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -129,6 +131,21 @@ export function RoomLobby({
               onCreate();
             }}
           >
+            <div className="mb-4">
+              <span className="mb-1 block text-xs font-semibold text-muted">{t("rooms.lobby.mode")}</span>
+              <div className="inline-flex rounded-full bg-surface-2 p-1">
+                <PillGroup<"round" | "free">
+                  value={format === "free" ? "free" : "round"}
+                  onChange={mode => onFormatChange(mode === "free" ? "free" : "ao5")}
+                  label={t("rooms.lobby.mode")}
+                  options={[
+                    { value: "round", label: t("rooms.lobby.mode.round") },
+                    { value: "free", label: t("rooms.lobby.mode.free") },
+                  ]}
+                />
+              </div>
+              {format === "free" ? <p className="mb-0 mt-2 text-xs text-muted">{t("rooms.lobby.mode.freeHint")}</p> : null}
+            </div>
             <div className="grid grid-cols-12 gap-x-4">
               <Field id="room-name" label={t("rooms.lobby.nameLabel")} required className="col-span-12 sm:col-span-6">
                 <Input
@@ -170,23 +187,25 @@ export function RoomLobby({
             </div>
             <details className="group mt-1">
               <summary className="inline-flex cursor-pointer list-none items-center gap-1 text-xs font-semibold text-muted transition-colors hover:text-ink">
-                {t("rooms.lobby.options")}
+                {format === "free" ? t("rooms.lobby.optionsFree") : t("rooms.lobby.options")}
                 <ChevronDown aria-hidden="true" className="text-sm transition-transform group-open:rotate-180" />
               </summary>
               <div className="mt-3 grid grid-cols-12 gap-x-4">
-                <Field id="room-format" label={t("rooms.lobby.formatLabel")} className="col-span-12 sm:col-span-6">
-                  <Select
-                    id="room-format"
-                    value={format}
-                    onChange={input => onFormatChange(input.target.value as RoomFormat)}
-                  >
-                    {Object.entries(formatLabels).map(([value, label]) => (
-                      <option key={value} value={value}>
-                        {label}
-                      </option>
-                    ))}
-                  </Select>
-                </Field>
+                {format !== "free" ? (
+                  <Field id="room-format" label={t("rooms.lobby.formatLabel")} className="col-span-12 sm:col-span-6">
+                    <Select
+                      id="room-format"
+                      value={format}
+                      onChange={input => onFormatChange(input.target.value as RoomFormat)}
+                    >
+                      {roundFormats.map(value => (
+                        <option key={value} value={value}>
+                          {formatLabels[value]}
+                        </option>
+                      ))}
+                    </Select>
+                  </Field>
+                ) : null}
                 <Field id="room-max-players" label={t("rooms.lobby.maxPlayersLabel")} className="col-span-12 sm:col-span-6">
                   <Select
                     id="room-max-players"

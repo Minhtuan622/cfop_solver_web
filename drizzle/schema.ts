@@ -64,7 +64,7 @@ export const cfopCompetitionRooms = mysqlTable("cfop_competition_rooms", {
   name: varchar("name", { length: 80 }).notNull(),
   hostAccountId: int("hostAccountId").notNull().references(() => cfopAccounts.id, { onDelete: "cascade" }),
   status: mysqlEnum("status", ["waiting", "active", "finished"]).notNull().default("waiting"),
-  format: mysqlEnum("format", ["best_of_3", "ao5", "ao12"]).notNull().default("ao5"),
+  format: mysqlEnum("format", ["best_of_3", "ao5", "ao12", "free"]).notNull().default("ao5"),
   eventId: varchar("eventId", { length: 10 }).notNull().default("333"),
   multiBlindCubes: int("multiBlindCubes").notNull().default(2),
   maxPlayers: int("maxPlayers").notNull().default(8),

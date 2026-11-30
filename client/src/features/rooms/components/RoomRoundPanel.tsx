@@ -23,7 +23,12 @@ type Props = {
   status: "waiting" | "active" | "finished";
   isHost: boolean;
   isSpectator: boolean;
-  roundLimit: number;
+  /** `null` = không giới hạn lượt (Multiplayer). */
+  roundLimit: number | null;
+  /** Phòng Multiplayer: chơi tự do, không có nút hoàn tất thể thức. */
+  freePlay: boolean;
+  /** Server cho phép người đang xem mở scramble mới (chủ phòng, hoặc Multiplayer khi mọi người đã nộp). */
+  canStart: boolean;
   currentRound: number;
   eventId: TimerEventId;
   multiBlindCubes: number;
@@ -50,6 +55,8 @@ export function RoomRoundPanel({
   isHost,
   isSpectator,
   roundLimit,
+  freePlay,
+  canStart,
   currentRound,
   eventId,
   multiBlindCubes,
@@ -178,6 +185,16 @@ export function RoomRoundPanel({
       <p className="mb-0 mt-1 text-sm text-muted">
         {t("rooms.round.submittedWait", { done: submittedCount, total: playerCount })}
       </p>
+      {freePlay && canStart ? (
+        <PendingButton
+          type="button"
+          className={`${buttonClass("primary", "md")} mt-4`}
+          pending={startPending}
+          onClick={onStartRound}
+        >
+          {t("rooms.round.newScramble")}
+        </PendingButton>
+      ) : null}
     </div>
   );
   const preview =
@@ -190,7 +207,9 @@ export function RoomRoundPanel({
   if (status === "finished")
     return (
       <div className="rounded-panel bg-success-soft px-4 py-3 text-sm text-ink">
-        {t("rooms.round.finished")} {isHost ? t("rooms.round.finishedHost") : ""}
+        {freePlay
+          ? t("rooms.round.finishedFree")
+          : `${t("rooms.round.finished")} ${isHost ? t("rooms.round.finishedHost") : ""}`}
       </div>
     );
 
@@ -201,7 +220,7 @@ export function RoomRoundPanel({
           <Users className="text-2xl" aria-hidden="true" />
         </span>
         <h2 className="mt-3 text-base font-semibold tracking-tight">{t("rooms.round.waitingTitle")}</h2>
-        {isHost ? (
+        {isHost || (freePlay && canStart) ? (
           <div className="mt-4 flex flex-wrap justify-center gap-2">
             <PendingButton
               type="button"
@@ -209,9 +228,9 @@ export function RoomRoundPanel({
               pending={startPending}
               onClick={onStartRound}
             >
-              {t("rooms.round.start")}
+              {freePlay ? t("rooms.round.startFree") : t("rooms.round.start")}
             </PendingButton>
-            {currentRound ? (
+            {currentRound && !freePlay ? (
               <PendingButton
                 type="button"
                 className={buttonClass("success", "md")}
@@ -223,7 +242,7 @@ export function RoomRoundPanel({
             ) : null}
           </div>
         ) : (
-          <p className="mb-0 mt-1 text-sm text-muted">{t("rooms.round.waitingHostShort")}</p>
+          <p className="mb-0 mt-1 text-sm text-muted">{freePlay ? t("rooms.round.waitingFree") : t("rooms.round.waitingHostShort")}</p>
         )}
       </div>
     );
@@ -232,7 +251,9 @@ export function RoomRoundPanel({
     <div className="flex flex-col gap-4">
       <div className="text-center">
         <p className="mb-0 text-xs text-muted">
-          {t("rooms.round.counter", { current: activeRound.sequence, limit: roundLimit })}
+          {roundLimit === null
+            ? t("rooms.round.counterFree", { current: activeRound.sequence })
+            : t("rooms.round.counter", { current: activeRound.sequence, limit: roundLimit })}
         </p>
         {isMultiBlind ? (
           <div className="mt-2 text-left">

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildCompetitionLeaderboard, compareCompetitionResults, competitionAo5, competitionAo12, competitionBestOf3, competitionFormatScore, competitionRoundLimit, createCompetitionCode, createCompetitionScramble, createCompetitionScrambleBundle, createSharedScramble, effectiveCompetitionTime } from "./services/competition";
+import { buildCompetitionLeaderboard, compareCompetitionResults, competitionAo5, competitionAo12, competitionBestOf3, competitionBestSingle, compareFreePlayStandings, competitionFormatScore, competitionRoundLimit, createCompetitionCode, createCompetitionScramble, createCompetitionScrambleBundle, createSharedScramble, effectiveCompetitionTime } from "./services/competition";
 
 describe("competition helpers", () => {
   it("tạo mã phòng dễ đọc và scramble 3×3 không lặp mặt liền nhau", () => {
@@ -58,5 +58,30 @@ describe("competition helpers", () => {
       { rank: 2, accountId: 2, points: 6, wins: 0, rooms: 1 },
       { rank: 3, accountId: 3, points: 6, wins: 0, rooms: 1 },
     ]);
+  });
+
+  it("Multiplayer không giới hạn lượt, điểm là Ao5 gần nhất và xếp theo Ao5 rồi single tốt nhất", () => {
+    expect(competitionRoundLimit("free", "333")).toBeNull();
+    expect(competitionRoundLimit("free", "333mbf")).toBeNull();
+    const ms = (...seconds: number[]) => seconds.map((value) => ({ elapsedMs: value * 1_000, penalty: "none" as const }));
+    expect(competitionFormatScore("free", ms(30, 10, 11, 12, 13, 14))).toBe(12_000);
+    expect(competitionFormatScore("free", ms(10, 11, 12))).toBeUndefined();
+    expect(competitionBestSingle([...ms(12, 9), { elapsedMs: 1_000, penalty: "DNF" as const }])).toBe(9_000);
+    const ranked = [
+      { name: "chưa đủ 5 lượt", score: undefined, best: 8_000 },
+      { name: "Ao5 chậm", score: 13_000, best: 11_000 },
+      { name: "Ao5 DNF", score: null, best: 9_000 },
+      { name: "Ao5 nhanh", score: 12_000, best: 10_500 },
+      { name: "hòa Ao5, single tốt hơn", score: 12_000, best: 9_500 },
+    ].sort(compareFreePlayStandings).map((player) => player.name);
+    expect(ranked).toEqual(["hòa Ao5, single tốt hơn", "Ao5 nhanh", "Ao5 chậm", "Ao5 DNF", "chưa đủ 5 lượt"]);
+  });
+
+  it("phòng Multiplayer không cộng điểm vào bảng xếp hạng", () => {
+    const results = [
+      ...[10, 11, 12].map((seconds, index) => ({ roomId: 1, roomFormat: "free" as const, accountId: 1, displayName: "An", avatarUrl: null, roundSequence: index + 1, elapsedMs: seconds * 1_000, penalty: "none" as const })),
+      ...[13, 14, 15].map((seconds, index) => ({ roomId: 1, roomFormat: "free" as const, accountId: 2, displayName: "Bình", avatarUrl: null, roundSequence: index + 1, elapsedMs: seconds * 1_000, penalty: "none" as const })),
+    ];
+    expect(buildCompetitionLeaderboard(results)).toEqual([]);
   });
 });

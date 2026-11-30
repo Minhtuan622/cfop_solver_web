@@ -160,4 +160,6 @@ export const competitionWords: Dictionary = {
   "competition.myRank.none": ["Bạn chưa có điểm trong kỳ này. Hoàn tất một phòng để lên bảng.", "You have no points in this period yet. Finish a room to get on the board."],
   "competition.you": ["(bạn)", "(you)"],
   "competition.teaser.myRank": ["Bạn đứng hạng {rank} · {points} điểm", "You are rank {rank} · {points} points"],
+  "competition.format.freeDescription": ["Chơi tự do · không giới hạn scramble · xếp theo Ao5 của 5 lượt gần nhất", "Free play · unlimited scrambles · ranked by the Ao5 of the last 5 solves"],
+  "competition.scoring.free": ["Phòng Multiplayer chơi tự do nên không cộng điểm xếp hạng.", "Multiplayer rooms are free play and do not award ranking points."],
 };

@@ -1,6 +1,6 @@
 import { TRPCError } from "@trpc/server";
 import { cfopAccountProcedure } from "../_core/trpc";
-import { competitionRoundLimit, createCompetitionScrambleBundle } from "../services/competition";
+import { competitionRoundLimit, createCompetitionScrambleBundle, isFreePlayFormat, MIN_ROUND_INTERVAL_MS, ONLINE_WINDOW_MS } from "../services/competition";
 import {
   createCompetitionMessage,
   findCompetitionResult,
@@ -30,6 +30,8 @@ import {
   leaderboardCache,
   chatLimiter,
   chatRateKey,
+  roundStartLimiter,
+  roundStartRateKey,
 } from "./competitionState";
 
 export const roundProcedures = {
@@ -37,31 +39,67 @@ export const roundProcedures = {
     .input(roomCodeInput)
     .mutation(async ({ ctx, input }) => {
       const room = await requireCompetitionRoom(input.code);
-      if (room.hostAccountId !== ctx.cfopAccount.id)
+      const free = isFreePlayFormat(room.format);
+      if (room.status === "finished")
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: free
+            ? "Phòng Multiplayer đã kết thúc vì không còn ai trong phòng."
+            : "Thể thức này đã kết thúc. Hãy tạo phòng mới để thi tiếp.",
+        });
+      const isHost = room.hostAccountId === ctx.cfopAccount.id;
+      if (!isHost && !free)
         throw new TRPCError({
           code: "FORBIDDEN",
           message: "Chỉ chủ phòng được bắt đầu lượt mới.",
         });
-      if (room.status === "finished")
-        throw new TRPCError({
-          code: "BAD_REQUEST",
-          message: "Thể thức này đã kết thúc. Hãy tạo phòng mới để thi tiếp.",
-        });
-      if (
-        (await listCompetitionMembers(room.id)).filter(
-          member => member.role === "player"
-        ).length < 2
-      )
+      const members = await listCompetitionMembers(room.id);
+      if (!isHost) {
+        // Multiplayer: người thi nào cũng mở được scramble mới, nhưng chỉ khi mọi người đang online đã nộp.
+        const me = members.find(member => member.accountId === ctx.cfopAccount.id);
+        if (!me || me.role !== "player")
+          throw new TRPCError({
+            code: "FORBIDDEN",
+            message: "Người xem không thể mở scramble mới.",
+          });
+        const open = await getCompetitionActiveRound(room.id);
+        if (open) {
+          const results = await listCompetitionResults(room.id);
+          const waiting = members.some(
+            member =>
+              member.role === "player" &&
+              member.accountId !== ctx.cfopAccount.id &&
+              member.lastSeen.getTime() >= Date.now() - ONLINE_WINDOW_MS &&
+              !results.some(result => result.roundId === open.id && result.accountId === member.accountId)
+          );
+          const submitted = results.some(result => result.roundId === open.id && result.accountId === ctx.cfopAccount.id);
+          if (waiting || !submitted)
+            throw new TRPCError({
+              code: "CONFLICT",
+              message: "Còn người chưa nộp kết quả lượt này. Hãy chờ họ nộp xong.",
+            });
+        }
+      }
+      if (members.filter(member => member.role === "player").length < (free ? 1 : 2))
         throw new TRPCError({
           code: "BAD_REQUEST",
           message: "Cần ít nhất 2 người thi trong phòng để bắt đầu thi đấu.",
         });
-      if (room.currentRound >= competitionRoundLimit(room.format, room.eventId))
+      const limit = competitionRoundLimit(room.format, room.eventId);
+      if (limit !== null && room.currentRound >= limit)
         throw new TRPCError({
           code: "BAD_REQUEST",
           message:
             "Đã đủ số lượt của thể thức này. Hãy hoàn tất phòng để chốt bảng xếp hạng.",
         });
+      if (free) {
+        const rate = roundStartLimiter.consume(roundStartRateKey(room.id), { limit: 1, windowMs: MIN_ROUND_INTERVAL_MS });
+        if (!rate.allowed)
+          throw new TRPCError({
+            code: "TOO_MANY_REQUESTS",
+            message: "Vừa có scramble mới. Hãy chờ vài giây rồi mở tiếp.",
+          });
+      }
       const activeRound = await getCompetitionActiveRound(room.id);
       if (activeRound) await finishCompetitionRound(activeRound.id);
       const eventId = isTimerEventId(room.eventId)
@@ -76,7 +114,13 @@ export const roundProcedures = {
         room.currentRound + 1,
         scrambleBundle[0] ?? "",
         eventId === "333mbf" ? scrambleBundle : undefined
-      );
+      ).catch(() => {
+        // Hai người cùng bấm một lúc: chỉ có một lượt mang số thứ tự này.
+        throw new TRPCError({
+          code: "CONFLICT",
+          message: "Scramble mới đã được mở rồi.",
+        });
+      });
       publishCompetitionEvent(room.id, "round");
       return {
         sequence: round.sequence,
@@ -163,9 +207,8 @@ export const roundProcedures = {
             }
           : {}),
       });
-      if (
-        activeRound.sequence >= competitionRoundLimit(room.format, room.eventId)
-      ) {
+      const roundLimit = competitionRoundLimit(room.format, room.eventId);
+      if (roundLimit !== null && activeRound.sequence >= roundLimit) {
         const [members, results] = await Promise.all([
           listCompetitionMembers(room.id),
           listCompetitionResults(room.id),
