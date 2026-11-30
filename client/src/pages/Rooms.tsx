@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
-import { useLocation } from "wouter";
+import { Link, useLocation } from "wouter";
 import type { TimerCompletion } from "@/components/common/SolveTimer";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import {
-  PageHeader,
   PendingButton,
   RefreshIndicator,
   SkeletonCard,
@@ -20,6 +19,7 @@ import {
   RoomLobby,
   RoomRoundPanel,
   RoomSidebar,
+  RoomSidebarSheet,
   roomPollInterval,
   useRoomEvents,
   type PendingSolve,
@@ -37,6 +37,8 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { Button } from "@/components/ui/Button";
 import { buttonClass } from "@/components/ui/Button";
 import { requestSignIn } from "@/lib/signInRequest";
+import { CompetitionTabs } from "@/components/common/CompetitionTabs";
+import { Swords } from "@/components/ui/Icon";
 
 export default function Rooms() {
   const { language, t } = useLanguage();
@@ -174,16 +176,22 @@ export default function Rooms() {
   if (!account.data)
     return (
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-4 lg:py-6">
-        <PageHeader title={t("rooms.title")} description={t("rooms.subtitle")} />
-        <div className="rounded-card bg-surface px-5 py-6 text-center sm:px-6">
-          <p className="mb-0 text-sm text-ink">{t("rooms.signInHint")}</p>
-          <button
-            type="button"
-            onClick={requestSignIn}
-            className={`${buttonClass("primary", "md")} mt-4`}
-          >
-            {t("account.signIn")}
-          </button>
+        <h1 className="sr-only">{t("rooms.title")}</h1>
+        <CompetitionTabs active="rooms" />
+        <div className="mt-4 rounded-card bg-surface px-5 py-8 text-center sm:px-6">
+          <span className="mx-auto grid size-12 place-items-center rounded-full bg-primary-soft text-primary">
+            <Swords className="text-2xl" aria-hidden="true" />
+          </span>
+          <h2 className="mt-3 text-lg font-semibold tracking-tight">{t("rooms.signIn.title")}</h2>
+          <p className="mx-auto mb-0 mt-1 max-w-sm text-sm text-muted">{t("rooms.signInHint")}</p>
+          <div className="mt-4 flex flex-wrap justify-center gap-2">
+            <button type="button" onClick={requestSignIn} className={buttonClass("primary", "md")}>
+              {t("account.signIn")}
+            </button>
+            <Link href="/competition" className={buttonClass("soft", "md")}>
+              {t("rooms.signIn.viewRankings")}
+            </Link>
+          </div>
         </div>
         <LeaderboardTeaser className="mt-6" />
       </div>
@@ -191,10 +199,9 @@ export default function Rooms() {
   if (!code)
     return (
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-4 lg:py-6">
-        <PageHeader
-          title={t("rooms.title")}
-          description={t("rooms.subtitle")}
-        />
+        <h1 className="sr-only">{t("rooms.title")}</h1>
+        <CompetitionTabs active="rooms" />
+        <div className="mt-4">
         <RoomLobby
           name={name}
           onNameChange={setName}
@@ -216,6 +223,8 @@ export default function Rooms() {
               code: room.code,
               name: room.name,
               eventId: room.eventId,
+              status: room.status,
+              format: room.format,
             })) ?? []
           }
           myRoomsPending={mine.isLoading}
@@ -231,6 +240,7 @@ export default function Rooms() {
           onJoin={() => join.mutate({ code: joinCode })}
           error={error}
         />
+        </div>
       </div>
     );
 
@@ -302,11 +312,41 @@ export default function Rooms() {
       })
     : null;
   const deleteCurrentRoom = () => setConfirmDelete(true);
+  const playerCount = room.members.filter(member => member.role === "player").length;
+  const submittedCount = room.players.filter(player => player.currentResult).length;
+  const sidebar = (
+    <RoomSidebar
+      eventId={event}
+      format={room.room.format}
+      standings={room.standings}
+      canManageSpectators={canManageSpectators}
+      isHost={room.isHost}
+      isModerator={room.isModerator}
+      members={room.members}
+      onlineSpectators={room.onlineSpectators}
+      moderationNotice={moderationNotice}
+      moderationLogs={room.moderationLogs}
+      integrityFlags={room.integrityFlags}
+      isSpectator={room.isSpectator}
+      messages={room.messages}
+      chat={chat}
+      onChatChange={setChat}
+      onSend={() => send.mutate({ code, content: chat })}
+      sendPending={send.isPending}
+      moderationPending={grantModerator.isPending || revokeModerator.isPending}
+      onGrantModerator={accountId => grantModerator.mutate({ code, accountId })}
+      onRevokeModerator={accountId => revokeModerator.mutate({ code, accountId })}
+      onRemoveSpectator={setRemovalTarget}
+      submittedCount={submittedCount}
+      playerCount={playerCount}
+    />
+  );
 
   return (
     <>
-      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-4 lg:py-6">
-        <div className="flex flex-wrap justify-between items-end gap-4 mb-6">
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-4 lg:py-6 pb-24 lg:pb-12">
+        <CompetitionTabs active="rooms" />
+        <div className="mb-4 mt-4 flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-muted text-sm mb-2">
               {competitionEventLabel(event, language)} ·{" "}
@@ -316,7 +356,7 @@ export default function Rooms() {
                 limit: room.roundLimit,
               })}
             </p>
-            <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl mb-2">
+            <h1 className="mb-2 text-2xl font-semibold tracking-tight sm:text-3xl">
               {room.room.name}
             </h1>
             {roomQuery.isFetching ? (
@@ -327,6 +367,16 @@ export default function Rooms() {
             </span>
           </div>
           <div className="flex flex-wrap gap-2">
+            {room.isHost && active && active.sequence < room.roundLimit ? (
+              <PendingButton
+                type="button"
+                className={buttonClass("soft", "sm")}
+                pending={start.isPending}
+                onClick={() => start.mutate({ code })}
+              >
+                {t("rooms.round.next")}
+              </PendingButton>
+            ) : null}
             <PendingButton
               type="button"
               className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold leading-none transition focus-visible:ring-4 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50 bg-transparent text-primary hover:bg-primary-soft px-3 py-1.5 text-xs"
@@ -382,8 +432,8 @@ export default function Rooms() {
               : t("rooms.ability.spectator")}
           </div>
         ) : null}
-        <div className="grid grid-cols-12 gap-6">
-          <section className="col-span-12 xl:col-span-8">
+        <div className="grid grid-cols-12 items-start gap-4">
+          <section className="col-span-12 lg:col-span-8">
             <RoomRoundPanel
               status={room.room.status}
               isHost={room.isHost}
@@ -421,38 +471,15 @@ export default function Rooms() {
               startPending={start.isPending}
               finishPending={finish.isPending}
               submitPending={submit.isPending}
+              submittedCount={submittedCount}
+              playerCount={playerCount}
             />
           </section>
-          <RoomSidebar
-            eventId={event}
-            format={room.room.format}
-            standings={room.standings}
-            canManageSpectators={canManageSpectators}
-            isHost={room.isHost}
-            isModerator={room.isModerator}
-            members={room.members}
-            onlineSpectators={room.onlineSpectators}
-            moderationNotice={moderationNotice}
-            moderationLogs={room.moderationLogs}
-            integrityFlags={room.integrityFlags}
-            isSpectator={room.isSpectator}
-            messages={room.messages}
-            chat={chat}
-            onChatChange={setChat}
-            onSend={() => send.mutate({ code, content: chat })}
-            sendPending={send.isPending}
-            moderationPending={
-              grantModerator.isPending || revokeModerator.isPending
-            }
-            onGrantModerator={accountId =>
-              grantModerator.mutate({ code, accountId })
-            }
-            onRevokeModerator={accountId =>
-              revokeModerator.mutate({ code, accountId })
-            }
-            onRemoveSpectator={setRemovalTarget}
-          />
+          <aside className="col-span-12 hidden lg:col-span-4 lg:block">{sidebar}</aside>
         </div>
+        <RoomSidebarSheet submittedCount={submittedCount} playerCount={playerCount}>
+          {sidebar}
+        </RoomSidebarSheet>
         {message ? (
           <div className="rounded-panel px-4 py-3 text-sm bg-success-soft text-ink mt-6">
             {message}

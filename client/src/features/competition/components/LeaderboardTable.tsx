@@ -28,79 +28,53 @@ function PlayerAvatar({ player, size }: { player: LeaderboardPlayer; size: numbe
   );
 }
 
-export function LeaderboardTable({ players }: { players: LeaderboardPlayer[] }) {
+export function LeaderboardTable({
+  players,
+  myAccountId,
+}: {
+  players: LeaderboardPlayer[];
+  /** Tô sáng dòng của người đang đăng nhập. */
+  myAccountId?: number | null;
+}) {
   const { t } = useLanguage();
-  const podium = players.slice(0, 3);
-  const rest = players.slice(3);
   return (
     <LoadingTransition>
-      <ol
-        className="grid grid-cols-1 gap-3 sm:grid-cols-3"
-        aria-label={t("competition.podium.label")}
-      >
-        {podium.map(player => (
-          <li key={player.accountId}>
-            <Link
-              href={`/competition/player/${player.accountId}`}
-              className={
-                "flex h-full flex-col gap-3 rounded-panel p-4 no-underline transition-colors " +
-                (player.rank === 1
-                  ? "bg-primary-soft hover:bg-surface-3"
-                  : "bg-surface-2 hover:bg-surface-3")
-              }
-            >
-              <div className="flex items-center justify-between gap-2">
+      <ol className="m-0 flex list-none flex-col gap-0.5 p-0" aria-label={t("competition.podium.label")}>
+        {players.map(player => {
+          const mine = player.accountId === myAccountId;
+          return (
+            <li key={player.accountId}>
+              <Link
+                href={`/competition/player/${player.accountId}`}
+                className={
+                  "flex items-center gap-3 rounded-panel px-3 py-2.5 text-sm no-underline transition-colors " +
+                  (mine ? "bg-primary-soft" : "hover:bg-surface-2")
+                }
+              >
                 <span
                   className={
-                    "inline-flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold " +
-                    (player.rank === 1 ? "bg-primary text-on-primary" : "bg-surface text-ink")
+                    "w-7 shrink-0 text-center font-semibold tabular-nums " +
+                    (player.rank <= 3 ? "text-primary" : "text-muted")
                   }
                 >
                   {player.rank}
                 </span>
-                <span className="text-xs text-muted">
-                  {t("competition.filter.winsRooms", { wins: player.wins, rooms: player.rooms })}
-                </span>
-              </div>
-              <div className="flex min-w-0 items-center gap-2">
-                <PlayerAvatar player={player} size={36} />
-                <span className="truncate text-base font-semibold text-ink">
-                  {player.displayName}
-                </span>
-              </div>
-              <span className="text-2xl font-semibold tabular-nums tracking-tight text-ink">
-                {t("competition.filter.points", { points: player.points })}
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ol>
-      {rest.length ? (
-        <ol className="mt-4 flex flex-col gap-1" start={4}>
-          {rest.map(player => (
-            <li key={player.accountId}>
-              <Link
-                href={`/competition/player/${player.accountId}`}
-                className="flex items-center gap-3 rounded-panel px-3 py-2.5 text-sm no-underline transition-colors hover:bg-surface-2"
-              >
-                <span className="w-6 text-center font-semibold tabular-nums text-muted">
-                  {player.rank}
-                </span>
-                <PlayerAvatar player={player} size={28} />
+                <PlayerAvatar player={player} size={32} />
                 <span className="min-w-0 flex-1 truncate font-semibold text-ink">
                   {player.displayName}
+                  {mine ? <span className="ml-1 font-normal text-muted">{t("competition.you")}</span> : null}
                 </span>
                 <span className="hidden text-xs text-muted sm:inline">
                   {t("competition.filter.winsRooms", { wins: player.wins, rooms: player.rooms })}
                 </span>
-                <span className="w-20 text-right font-semibold tabular-nums text-ink">
+                <span className="w-20 shrink-0 text-right font-semibold tabular-nums text-ink">
                   {t("competition.filter.points", { points: player.points })}
                 </span>
               </Link>
             </li>
-          ))}
-        </ol>
-      ) : null}
+          );
+        })}
+      </ol>
     </LoadingTransition>
   );
 }

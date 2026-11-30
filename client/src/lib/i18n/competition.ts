@@ -2,18 +2,8 @@ import type { Dictionary } from "./index";
 
 export const competitionWords: Dictionary = {
   "competition.leaderboard.title": ["Xếp hạng", "Rankings"],
-  "competition.leaderboard.description": ["Điểm số và lịch sử thi đấu của cộng đồng.", "Points and match history of the community."],
   "competition.leaderboard.cta": ["Vào phòng thi", "Enter a room"],
-  "competition.leaderboard.viewRooms": ["Xem phòng thi", "See the rooms"],
 
-  "competition.stat.players": ["Người chơi", "Players"],
-  "competition.stat.playersDetail": ["Top 50 theo bộ lọc", "Top 50 for the current filter"],
-  "competition.stat.wins": ["Tổng chiến thắng", "Total wins"],
-  "competition.stat.winsDetail": ["Trong khoảng thời gian đã chọn", "Within the selected period"],
-  "competition.stat.rooms": ["Phòng được tính", "Rooms counted"],
-  "competition.stat.roomsDetail": ["Từ các trận đã hoàn tất", "From completed rooms"],
-  "competition.stat.leader": ["Dẫn đầu", "Leader"],
-  "competition.stat.leaderDetail": ["{points} điểm", "{points} points"],
 
   "competition.table.caption": ["Bảng xếp hạng người chơi", "Player leaderboard"],
   "competition.table.rank": ["Hạng", "Rank"],
@@ -22,11 +12,6 @@ export const competitionWords: Dictionary = {
   "competition.table.rooms": ["Phòng", "Rooms"],
   "competition.table.points": ["Điểm", "Points"],
 
-  "competition.section.title": ["Bảng xếp hạng toàn hệ thống", "System-wide leaderboard"],
-  "competition.section.description": [
-    "Điểm được cộng theo thứ hạng ở các phòng đã kết thúc.",
-    "Points are awarded by placement in finished rooms.",
-  ],
   "competition.refreshing": ["Đang cập nhật bảng xếp hạng", "Updating the leaderboard"],
   "competition.loading": ["Đang tải bảng xếp hạng", "Loading the leaderboard"],
   "competition.loadFailedTitle": ["Không thể tải bảng xếp hạng", "Could not load the leaderboard"],
@@ -170,4 +155,9 @@ export const competitionWords: Dictionary = {
   ],
   "competition.outcome.closeLabel": ["Chúc mừng", "Congratulations"],
   "competition.outcome.dismiss": ["Tuyệt vời", "Great"],
+  "competition.myRank.week": ["Hạng của bạn tuần này", "Your rank this week"],
+  "competition.myRank.month": ["Hạng của bạn tháng này", "Your rank this month"],
+  "competition.myRank.none": ["Bạn chưa có điểm trong kỳ này. Hoàn tất một phòng để lên bảng.", "You have no points in this period yet. Finish a room to get on the board."],
+  "competition.you": ["(bạn)", "(you)"],
+  "competition.teaser.myRank": ["Bạn đứng hạng {rank} · {points} điểm", "You are rank {rank} · {points} points"],
 };

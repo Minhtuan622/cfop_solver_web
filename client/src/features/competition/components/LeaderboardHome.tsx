@@ -1,12 +1,12 @@
 import { useMemo, useState } from "react";
 import { Link } from "wouter";
+import { ChevronDown } from "@/components/ui/Icon";
+import { CompetitionTabs } from "@/components/common/CompetitionTabs";
 import {
-  PageHeader,
   RefreshIndicator,
   SectionCard,
   SkeletonList,
   SkeletonTable,
-  StatTile,
   StatusFeedback,
 } from "@/components/ui/StudioUI";
 import { buttonClass } from "@/components/ui/Button";
@@ -43,123 +43,82 @@ export function LeaderboardHome() {
     retry: false,
   });
   const players = leaderboardQuery.data?.players ?? [];
-  const leader = players[0];
-  const totalWins = players.reduce((total, player) => total + player.wins, 0);
-  const totalRooms = players.reduce((total, player) => total + player.rooms, 0);
+  const mine = account ? players.find(player => player.accountId === account.id) : undefined;
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-      <PageHeader
-        title={t("competition.leaderboard.title")}
-        description={t("competition.leaderboard.description")}
-        actions={
-          <Link
-            href="/rooms"
-            className={`${buttonClass("primary", "md")}`}
-          >
-            {t("competition.leaderboard.cta")}
-          </Link>
-        }
-      />
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4 mb-6">
-        <div>
-          <StatTile
-            label={t("competition.stat.players")}
-            value={leaderboardQuery.isLoading ? "—" : players.length}
-            detail={t("competition.stat.playersDetail")}
-          />
-        </div>
-        <div>
-          <StatTile
-            label={t("competition.stat.wins")}
-            value={leaderboardQuery.isLoading ? "—" : totalWins}
-            detail={t("competition.stat.winsDetail")}
-          />
-        </div>
-        <div>
-          <StatTile
-            label={t("competition.stat.rooms")}
-            value={leaderboardQuery.isLoading ? "—" : totalRooms}
-            detail={t("competition.stat.roomsDetail")}
-          />
-        </div>
-        <div>
-          <StatTile
-            label={t("competition.stat.leader")}
-            value={
-              <span className="truncate block">
-                {leader?.displayName ?? "—"}
-              </span>
-            }
-            detail={
-              leader
-                ? t("competition.stat.leaderDetail", { points: leader.points })
-                : t("competition.emptyTitle")
-            }
-          />
-        </div>
+    <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-4 lg:py-6 pb-12">
+      <h1 className="sr-only">{t("competition.leaderboard.title")}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <CompetitionTabs active="rankings" />
+        <Link href="/rooms" className={buttonClass("primary", "md")}>
+          {t("competition.leaderboard.cta")}
+        </Link>
       </div>
-      <div className="grid grid-cols-12 gap-6">
-        <div className="col-span-12 xl:col-span-8">
-          <SectionCard
-            title={t("competition.section.title")}
-            description={t("competition.section.description")}
-            actions={
-              <CompetitionLeaderboardFilters
-                period={period}
-                onPeriodChange={setPeriod}
-                eventId={eventId}
-                onEventChange={setEventId}
-                idPrefix="page-leaderboard"
-              />
-            }
+      {account && !leaderboardQuery.isLoading && !leaderboardQuery.isError ? (
+        mine ? (
+          <section
+            aria-label={t(period === "week" ? "competition.myRank.week" : "competition.myRank.month")}
+            className="mt-4 flex items-center gap-4 rounded-card bg-primary-soft px-5 py-4"
           >
-            {leaderboardQuery.isFetching && leaderboardQuery.data ? (
-              <div className="mb-2 text-right">
+            <span className="grid size-12 shrink-0 place-items-center rounded-full bg-primary text-lg font-bold text-on-primary">
+              {mine.rank}
+            </span>
+            <div className="min-w-0">
+              <p className="mb-0 text-xs text-muted">
+                {t(period === "week" ? "competition.myRank.week" : "competition.myRank.month")}
+              </p>
+              <p className="mb-0 text-xl font-semibold tabular-nums text-ink">
+                {t("competition.filter.points", { points: mine.points })}
+              </p>
+            </div>
+          </section>
+        ) : (
+          <p className="mb-0 mt-4 rounded-card bg-surface px-5 py-4 text-sm text-muted">{t("competition.myRank.none")}</p>
+        )
+      ) : null}
+      <div className="mt-4 grid grid-cols-12 items-start gap-4">
+        <section className="col-span-12 rounded-card bg-surface p-4 sm:p-5 lg:col-span-8">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <CompetitionLeaderboardFilters
+              period={period}
+              onPeriodChange={setPeriod}
+              eventId={eventId}
+              onEventChange={setEventId}
+              idPrefix="page-leaderboard"
+            />
+            <span className="text-xs text-muted">
+              {leaderboardQuery.isFetching && leaderboardQuery.data ? (
                 <RefreshIndicator label={t("competition.refreshing")} />
-              </div>
-            ) : null}
-            {leaderboardQuery.isLoading ? (
-              <SkeletonTable
-                rows={6}
-                columns={5}
-                label={t("competition.loading")}
-              />
-            ) : leaderboardQuery.isError ? (
-              <StatusFeedback
-                tone="danger"
-                title={t("competition.loadFailedTitle")}
-              >
-                {t("competition.loadFailedDetail")}
-              </StatusFeedback>
-            ) : players.length ? (
-              <LeaderboardTable players={players} />
-            ) : (
-              <StatusFeedback
-                tone="secondary"
-                title={t("competition.emptyTitle")}
-              >
-                {t("competition.emptyDetail")}
-              </StatusFeedback>
-            )}
-          </SectionCard>
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-            <p className="text-sm text-muted mb-0">
-              {leaderboardQuery.data
-                ? t("competition.period", {
-                    start: formatDate(leaderboardQuery.data.startAt, language),
-                    end: formatDate(leaderboardQuery.data.endAt, language),
-                  })
-                : ""}
-            </p>
-            <Link
-              href="/rooms"
-              className={`${buttonClass("secondary", "sm")}`}
-            >
-              {t("competition.leaderboard.viewRooms")}
-            </Link>
+              ) : leaderboardQuery.data ? (
+                t("competition.period", {
+                  start: formatDate(leaderboardQuery.data.startAt, language),
+                  end: formatDate(leaderboardQuery.data.endAt, language),
+                })
+              ) : null}
+            </span>
           </div>
-        </div>
-        <div className="col-span-12 flex flex-col gap-6 xl:col-span-4">
+          {leaderboardQuery.isLoading ? (
+            <SkeletonTable rows={6} columns={5} label={t("competition.loading")} />
+          ) : leaderboardQuery.isError ? (
+            <StatusFeedback tone="danger" title={t("competition.loadFailedTitle")}>
+              {t("competition.loadFailedDetail")}
+            </StatusFeedback>
+          ) : players.length ? (
+            <LeaderboardTable players={players} myAccountId={account?.id} />
+          ) : (
+            <StatusFeedback
+              tone="secondary"
+              title={t("competition.emptyTitle")}
+              action={
+                <Link href="/rooms" className={buttonClass("primary", "sm")}>
+                  {t("competition.leaderboard.cta")}
+                </Link>
+              }
+            >
+              {t("competition.emptyDetail")}
+            </StatusFeedback>
+          )}
+        </section>
+        <div className="col-span-12 flex flex-col gap-4 lg:col-span-4">
           <SectionCard
             title={t("competition.myHistory.title")}
             description={t("competition.myHistory.description")}
@@ -237,15 +196,16 @@ export function LeaderboardHome() {
               </Link>
             ) : null}
           </SectionCard>
-          <SectionCard
-            title={t("competition.scoring.title")}
-            description={t("competition.scoring.description")}
-          >
-            <p className="text-sm mb-2">{t("competition.scoring.intro")}</p>
-            <p className="text-sm text-muted mb-0">
-              {t("competition.scoring.table")}
-            </p>
-          </SectionCard>
+          <details className="group rounded-card bg-surface">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 text-base font-semibold tracking-tight">
+              {t("competition.scoring.title")}
+              <ChevronDown aria-hidden="true" className="text-base text-muted transition-transform group-open:rotate-180" />
+            </summary>
+            <div className="px-5 pb-5">
+              <p className="text-sm mb-2">{t("competition.scoring.intro")}</p>
+              <p className="text-sm text-muted mb-0">{t("competition.scoring.table")}</p>
+            </div>
+          </details>
         </div>
       </div>
     </div>

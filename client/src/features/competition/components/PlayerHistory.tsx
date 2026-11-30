@@ -7,6 +7,7 @@ import {
   StatusFeedback,
 } from "@/components/ui/StudioUI";
 import { buttonClass } from "@/components/ui/Button";
+import { CompetitionTabs } from "@/components/common/CompetitionTabs";
 import { trpc } from "@/lib/trpc";
 import { useLanguage } from "@/contexts/LanguageContext";
 import {
@@ -57,7 +58,10 @@ export function PlayerHistory({ accountId }: { accountId: number }) {
     0
   );
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-4 lg:py-6 pb-12">
+      <div className="mb-4">
+        <CompetitionTabs active="rankings" />
+      </div>
       <PageHeader
         title={t("competition.player.title", { name: displayName })}
         description={t("competition.player.description")}

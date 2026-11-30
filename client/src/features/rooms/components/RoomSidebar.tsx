@@ -43,6 +43,8 @@ type Props = {
   onGrantModerator: (accountId: number) => void;
   onRevokeModerator: (accountId: number) => void;
   onRemoveSpectator: (target: RemovalTarget) => void;
+  submittedCount: number;
+  playerCount: number;
 };
 
 export function RoomSidebar({
@@ -67,64 +69,115 @@ export function RoomSidebar({
   onGrantModerator,
   onRevokeModerator,
   onRemoveSpectator,
+  submittedCount,
+  playerCount,
 }: Props) {
   const { language, t } = useLanguage();
   const isMultiBlind = eventId === "333mbf";
   return (
-    <aside className="col-span-12 xl:col-span-4">
-      <div className="rounded-card bg-surface mb-6">
-        <div className="p-5 sm:p-6">
-          <h2 className="text-base font-semibold tracking-tight">
-            {t("rooms.sidebar.standings")}
-          </h2>
-          <p className="text-muted text-sm">
-            {isMultiBlind
-              ? t("rooms.sidebar.standingsRule")
-              : t(formatDescriptionKey[format])}
-          </p>
-          {standings.length ? (
-            <ol className="mt-3 flex flex-col gap-1">
-              {standings.map((player, index) => (
-                <li
-                  key={player.accountId}
+    <div className="flex flex-col gap-4">
+      <section className="rounded-card bg-surface p-5">
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 className="mb-0 text-base font-semibold tracking-tight">{t("rooms.sidebar.standings")}</h2>
+          <span className="text-xs text-muted">
+            {t("rooms.sheet.summary", { done: submittedCount, total: playerCount })}
+          </span>
+        </div>
+        <p className="mb-0 mt-1 text-xs text-muted">
+          {isMultiBlind ? t("rooms.sidebar.standingsRule") : t(formatDescriptionKey[format])}
+        </p>
+        {standings.length ? (
+          <ol className="m-0 mt-3 flex list-none flex-col gap-1 p-0">
+            {standings.map((player, index) => (
+              <li
+                key={player.accountId}
+                className={cn(
+                  "flex items-center gap-3 rounded-panel px-3 py-2.5 text-sm",
+                  index === 0 ? "bg-primary-soft" : "bg-surface-2"
+                )}
+              >
+                <span
                   className={cn(
-                    "flex items-center gap-3 rounded-panel px-3 py-2.5 text-sm",
-                    index === 0 ? "bg-primary-soft" : "bg-surface-2"
+                    "inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold",
+                    index === 0 ? "bg-primary text-on-primary" : "bg-surface text-muted"
                   )}
                 >
-                  <span
-                    className={cn(
-                      "inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold",
-                      index === 0 ? "bg-primary text-on-primary" : "bg-surface text-muted"
-                    )}
-                  >
-                    {index + 1}
-                  </span>
-                  <span className="min-w-0 flex-1 truncate font-semibold text-ink">
-                    {player.displayName}
-                  </span>
-                  <strong className="tabular-nums text-ink">
-                    {competitionResultLabel(player.lastResult, eventId, t)}
-                  </strong>
-                </li>
-              ))}
-            </ol>
-          ) : (
-            <p className="text-muted mb-0">{t("rooms.sidebar.noResults")}</p>
-          )}
+                  {index + 1}
+                </span>
+                <span className="min-w-0 flex-1 truncate font-semibold text-ink">{player.displayName}</span>
+                <strong className="tabular-nums text-ink">
+                  {competitionResultLabel(player.lastResult, eventId, t)}
+                </strong>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p className="mb-0 mt-3 text-sm text-muted">{t("rooms.sidebar.noResults")}</p>
+        )}
+      </section>
+      {isSpectator ? (
+        <div className="rounded-card bg-surface">
+          <div className="p-5 sm:p-6 text-muted text-sm">
+            {t("rooms.sidebar.spectatorNote")}
+          </div>
         </div>
-      </div>
-      <div className="rounded-card bg-surface mb-6">
-        <div className="p-5 sm:p-6">
-          <h2 className="text-base font-semibold tracking-tight">
-            {t("rooms.sidebar.members")}
-          </h2>
+      ) : (
+        <div className="rounded-card bg-surface">
+          <div className="p-5 sm:p-6">
+            <h2 className="text-base font-semibold tracking-tight">
+              {t("rooms.sidebar.chat")}
+            </h2>
+            <div className="mb-4 max-h-56 overflow-y-auto bg-transparent">
+              {messages.map(chatItem => (
+                <div key={chatItem.id} className="block px-4 py-3 text-sm px-0">
+                  <strong className="text-sm">{chatItem.displayName}</strong>
+                  <p className="mb-0 break-words">
+                    {translateServerText(chatItem.content, t) ??
+                      chatItem.content}
+                  </p>
+                </div>
+              ))}
+            </div>
+            <form
+              onSubmit={form => {
+                form.preventDefault();
+                onSend();
+              }}
+            >
+              <Textarea
+                rows={2}
+                value={chat}
+                maxLength={500}
+                onChange={input => onChatChange(input.target.value)}
+                placeholder={t("rooms.sidebar.chatPlaceholder")}
+              />
+              <div className="text-right mt-2">
+                <PendingButton
+                  className={`${buttonClass("primary", "sm")}`}
+                  disabled={!chat.trim()}
+                  pending={sendPending}
+                >
+                  {t("rooms.sidebar.send")}
+                </PendingButton>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+      <details className="group rounded-card bg-surface">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 text-base font-semibold tracking-tight">
+          {t("rooms.sidebar.membersSummary", {
+            players: members.filter(member => member.role !== "spectator").length,
+            spectators: onlineSpectators.length,
+          })}
+          <ChevronDown
+            aria-hidden="true"
+            className="shrink-0 text-base text-muted transition-transform group-open:rotate-180"
+          />
+        </summary>
+        <div className="px-5 pb-5">
           {canManageSpectators ? (
-            <p className="text-muted text-sm">
-              {isHost
-                ? t("rooms.sidebar.manageHint")
-                : t("rooms.sidebar.supportHint")}
-            </p>
+            <p className="text-sm text-muted">{isHost ? t("rooms.sidebar.manageHint") : t("rooms.sidebar.supportHint")}</p>
           ) : null}
           <RoomMemberRoster
             members={members}
@@ -138,9 +191,9 @@ export function RoomSidebar({
             moderationPending={moderationPending}
           />
         </div>
-      </div>
+      </details>
       {canManageSpectators ? (
-        <details className="group rounded-card bg-surface mb-6">
+        <details className="group rounded-card bg-surface ">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 text-base font-semibold tracking-tight sm:px-6">
             {t("rooms.sidebar.moderationLog")}
             <ChevronDown
@@ -180,7 +233,7 @@ export function RoomSidebar({
         </details>
       ) : null}
       {canManageSpectators ? (
-        <details className="group rounded-card bg-surface mb-6">
+        <details className="group rounded-card bg-surface ">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 text-base font-semibold tracking-tight sm:px-6">
             {t("rooms.integrity.title")}
             {integrityFlags.length ? (
@@ -223,55 +276,6 @@ export function RoomSidebar({
           </div>
         </details>
       ) : null}
-      {isSpectator ? (
-        <div className="rounded-card bg-surface">
-          <div className="p-5 sm:p-6 text-muted text-sm">
-            {t("rooms.sidebar.spectatorNote")}
-          </div>
-        </div>
-      ) : (
-        <div className="rounded-card bg-surface">
-          <div className="p-5 sm:p-6">
-            <h2 className="text-base font-semibold tracking-tight">
-              {t("rooms.sidebar.chat")}
-            </h2>
-            <div className="bg-transparent mb-4">
-              {messages.map(chatItem => (
-                <div key={chatItem.id} className="block px-4 py-3 text-sm px-0">
-                  <strong className="text-sm">{chatItem.displayName}</strong>
-                  <p className="mb-0 break-words">
-                    {translateServerText(chatItem.content, t) ??
-                      chatItem.content}
-                  </p>
-                </div>
-              ))}
-            </div>
-            <form
-              onSubmit={form => {
-                form.preventDefault();
-                onSend();
-              }}
-            >
-              <Textarea
-                rows={2}
-                value={chat}
-                maxLength={500}
-                onChange={input => onChatChange(input.target.value)}
-                placeholder={t("rooms.sidebar.chatPlaceholder")}
-              />
-              <div className="text-right mt-2">
-                <PendingButton
-                  className={`${buttonClass("primary", "sm")}`}
-                  disabled={!chat.trim()}
-                  pending={sendPending}
-                >
-                  {t("rooms.sidebar.send")}
-                </PendingButton>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-    </aside>
+    </div>
   );
 }

@@ -1,12 +1,7 @@
-import {
-  TIMER_EVENTS,
-  timerEventLabel,
-  type TimerEventId,
-} from "@/lib/timerEvents";
+import { TIMER_EVENTS, timerEventLabel, type TimerEventId } from "@/lib/timerEvents";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { Button } from "@/components/ui/Button";
+import { PillGroup } from "@/components/ui/DesignSystem";
 import { Select } from "@/components/ui/Select";
-
 
 export type CompetitionPeriod = "week" | "month";
 
@@ -27,41 +22,26 @@ export function CompetitionLeaderboardFilters({
 }: Props) {
   const { language, t } = useLanguage();
   return (
-    <div className="flex flex-wrap gap-2">
-      <div
-        className="inline-flex flex-wrap items-center gap-1"
-        role="group"
-        aria-label={t("competition.filter.periodLabel")}
-      >
-        <Button
-          type="button"
-          variant={period === "week" ? "primary" : "outline"}
-          size="plain"
-          className="px-4 py-2 text-xs leading-none"
-          onClick={() => onPeriodChange("week")}
-        >
-          {t("competition.filter.week")}
-        </Button>
-        <Button
-          type="button"
-          variant={period === "month" ? "primary" : "outline"}
-          size="plain"
-          className="px-4 py-2 text-xs leading-none"
-          onClick={() => onPeriodChange("month")}
-        >
-          {t("competition.filter.month")}
-        </Button>
+    <div className="flex flex-wrap items-center gap-2">
+      <div className="rounded-full bg-surface-2 p-1">
+        <PillGroup<CompetitionPeriod>
+          value={period}
+          onChange={onPeriodChange}
+          label={t("competition.filter.periodLabel")}
+          options={[
+            { value: "week", label: t("competition.filter.week") },
+            { value: "month", label: t("competition.filter.month") },
+          ]}
+        />
       </div>
       <label className="sr-only" htmlFor={`${idPrefix}-event`}>
         {t("competition.filter.eventLabel")}
       </label>
       <Select
         id={`${idPrefix}-event`}
-        className="rounded-lg px-3 py-1.5 pr-8 text-xs"
+        className="w-44"
         value={eventId}
-        onChange={event =>
-          onEventChange(event.target.value as TimerEventId | "all")
-        }
+        onChange={event => onEventChange(event.target.value as TimerEventId | "all")}
       >
         <option value="all">{t("competition.filter.allEvents")}</option>
         {TIMER_EVENTS.map(item => (

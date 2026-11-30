@@ -21,6 +21,8 @@ export type RoomSummary = {
   code: string;
   name: string;
   eventId: string;
+  status?: "waiting" | "active" | "finished";
+  format?: string;
 };
 
 export type RoomResult = {

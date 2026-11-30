@@ -2,10 +2,6 @@ import type { Dictionary } from "./index";
 
 export const roomsWords: Dictionary = {
   "rooms.title": ["Phòng thi đấu", "Competition rooms"],
-  "rooms.subtitle": [
-    "Tạo phòng, mời người khác hoặc theo dõi một phòng đang thi.",
-    "Create a room, invite others or watch a room in progress.",
-  ],
   "rooms.roomTitle": ["Phòng {code}", "Room {code}"],
   "rooms.loadingAccount": ["Đang tải tài khoản", "Loading your account"],
   "rooms.loadingRoom": ["Đang tải phòng thi đấu", "Loading the competition room"],
@@ -50,10 +46,6 @@ export const roomsWords: Dictionary = {
 
   "rooms.lobby.title": ["Phòng thi đấu", "Competition rooms"],
   "rooms.lobby.createTitle": ["Tạo phòng mới", "Create a room"],
-  "rooms.lobby.intro": [
-    "Chọn event, tạo scramble chung hoặc chia sẻ link để người khác thi và theo dõi.",
-    "Pick an event, create a shared scramble or share a link so others can compete and follow along.",
-  ],
   "rooms.lobby.nameLabel": ["Tên phòng", "Room name"],
   "rooms.lobby.eventLabel": ["Loại khối", "Puzzle type"],
   "rooms.lobby.formatLabel": ["Thể thức", "Format"],
@@ -277,4 +269,21 @@ export const roomsWords: Dictionary = {
     "[system] Moderator đã loại một người xem khỏi phòng.",
     "[system] A moderator removed a spectator from the room.",
   ],
+  "rooms.tabs.label": ["Thi đấu và Xếp hạng", "Rooms and Rankings"],
+  "rooms.tabs.rooms": ["Thi đấu", "Rooms"],
+  "rooms.tabs.rankings": ["Xếp hạng", "Rankings"],
+  "rooms.lobby.options": ["Tuỳ chọn: thể thức, số người", "Options: format, players"],
+  "rooms.lobby.status.waiting": ["Đang chờ", "Waiting"],
+  "rooms.lobby.status.active": ["Đang thi", "Live"],
+  "rooms.lobby.status.finished": ["Đã kết thúc", "Finished"],
+  "rooms.lobby.joinHint": ["Nhận mã từ bạn bè hoặc mở link mời họ gửi.", "Get a code from a friend or open the invite link they sent."],
+  "rooms.signIn.title": ["Đăng nhập để thi đấu", "Sign in to compete"],
+  "rooms.signIn.viewRankings": ["Xem xếp hạng", "View rankings"],
+  "rooms.sheet.open": ["Mở bảng điểm và chat", "Open standings and chat"],
+  "rooms.sheet.title": ["Bảng điểm và chat", "Standings and chat"],
+  "rooms.sheet.label": ["Bảng điểm · Chat", "Standings · Chat"],
+  "rooms.sheet.summary": ["{done}/{total} đã nộp", "{done}/{total} submitted"],
+  "rooms.round.submittedWait": ["{done}/{total} người đã nộp, đợi những người còn lại", "{done}/{total} submitted, waiting for the rest"],
+  "rooms.round.devices": ["Thiết bị", "Devices"],
+  "rooms.sidebar.membersSummary": ["Thành viên · {players} người thi · {spectators} khán giả", "Members · {players} players · {spectators} spectators"],
 };
