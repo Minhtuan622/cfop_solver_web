@@ -192,11 +192,11 @@ export const solverWords: Dictionary = {
     "Chia thành bốn giai đoạn: khối đầu (FB), khối thứ hai (SB), CMLL và LSE. Ít xoay khối hơn CFOP nhưng cần quen các nước ở lớp giữa.",
     "Four stages: first block (FB), second block (SB), CMLL and LSE. Fewer cube rotations than CFOP but you need to be comfortable with middle-layer moves.",
   ],
-  "solveMethod.fm.label": ["Lời giải ngắn", "Short solution"],
+  "solveMethod.fm.label": ["FM (Fewest Moves)", "FM (Fewest Moves)"],
   "solveMethod.fm.badge": ["Ít nước", "Fewer moves"],
   "solveMethod.fm.hint": [
-    "Lời giải rất ngắn, thường khoảng 20 nước, không đảm bảo là ngắn nhất tuyệt đối. Khó làm theo hơn vì không chia thành các bước quen thuộc.",
-    "A very short solution, usually around 20 moves, not guaranteed to be the absolute shortest. Harder to follow because it is not split into familiar steps.",
+    "Phương pháp Fewest Moves: tìm lời giải với số nước ít nhất có thể, thường khoảng 20 nước. Bộ giải của app không đảm bảo ngắn nhất tuyệt đối. Khó làm theo hơn vì không chia thành các bước quen thuộc.",
+    "The Fewest Moves method: find a solution with as few moves as possible, usually around 20. The app's solver does not guarantee the absolute shortest. Harder to follow because it is not split into familiar steps.",
   ],
   "solveMethod.bld.label": ["3×3 BLD (bịt mắt)", "3×3 BLD (blindfolded)"],
   "solveMethod.bld.hint": [

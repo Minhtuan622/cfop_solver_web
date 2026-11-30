@@ -45,23 +45,23 @@ test("scramble sai ký hiệu báo lỗi dễ hiểu thay vì treo", async ({ pa
   await expect(page.getByRole("alert")).toBeVisible({ timeout: 60_000 });
 });
 
-test("lời giải ngắn (3×3 FM) giải scramble và hiện từng nhóm nước", async ({ page }) => {
+test("FM (Fewest Moves) giải scramble và hiện từng nhóm nước", async ({ page }) => {
   await signedOut(page);
   await page.goto("/");
-  await page.getByRole("button", { name: /^Lời giải ngắn/ }).click();
+  await page.getByRole("button", { name: /^FM/ }).click();
   await page.getByRole("button", { name: "Tiếp tục" }).click();
   await page.getByRole("button", { name: "Ký hiệu scramble" }).click();
   await page.locator("#home-scramble").fill("R U R' U' F2 R");
   await page.getByRole("button", { name: /Giải khối của tôi/ }).click();
   await expect(page.getByTestId("follow-moves")).toBeVisible({ timeout: 120_000 });
-  await expect(page.getByText(/Lời giải ngắn · \d+ nước/).first()).toBeVisible();
+  await expect(page.getByText(/FM \(Fewest Moves\) · \d+ nước/).first()).toBeVisible();
   await expect(page.getByRole("alert")).toHaveCount(0);
 });
 
-test("lời giải ngắn: khối tô màu đã giải sẵn thì báo không cần xoay", async ({ page }) => {
+test("FM: khối tô màu đã giải sẵn thì báo không cần xoay", async ({ page }) => {
   await signedOut(page);
   await page.goto("/");
-  await page.getByRole("button", { name: /^Lời giải ngắn/ }).click();
+  await page.getByRole("button", { name: /^FM/ }).click();
   await page.getByRole("button", { name: "Tiếp tục" }).click();
   await expect(page.getByRole("button", { name: "Tô màu" })).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("button", { name: /Giải khối của tôi/ })).toBeEnabled({ timeout: 60_000 });

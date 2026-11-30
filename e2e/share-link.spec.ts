@@ -38,10 +38,10 @@ test("mở link Roux thì tự giải và chia theo giai đoạn", async ({ page
   await expect(page.getByText(/^Bước 1 \/ \d+ · \d+ nước$/)).toBeVisible();
 });
 
-test("mở link lời giải ngắn thì tự giải và hiện từng nhóm nước", async ({ page }) => {
+test("mở link FM thì tự giải và hiện từng nhóm nước", async ({ page }) => {
   await signedOut(page);
   await page.goto("/?k=fm&s=" + encodeURIComponent("R U R' U'"));
-  await expect(page.getByText(/Lời giải ngắn · \d+ nước/).first()).toBeVisible({ timeout: 180_000 });
+  await expect(page.getByText(/FM \(Fewest Moves\) · \d+ nước/).first()).toBeVisible({ timeout: 180_000 });
   await expect(page.getByTestId("follow-moves")).toBeVisible();
 });
 

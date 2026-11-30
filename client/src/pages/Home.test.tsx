@@ -141,7 +141,7 @@ describe("the Rubik solver workspace", () => {
     const choices = within(screen.getByRole("group", { name: "Phương pháp giải" }));
     expect(choices.getByRole("button", { name: /^CFOP/ })).toHaveAttribute("aria-pressed", "true");
     expect(choices.getByRole("button", { name: /^Roux/ })).toHaveAttribute("aria-pressed", "false");
-    expect(choices.getByRole("button", { name: /^Lời giải ngắn/ })).toHaveAttribute("aria-pressed", "false");
+    expect(choices.getByRole("button", { name: /^FM/ })).toHaveAttribute("aria-pressed", "false");
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
   });
 
@@ -200,16 +200,16 @@ describe("the Rubik solver workspace", () => {
     expect(screen.getByText("Khối đã giải xong")).toBeInTheDocument();
   });
 
-  it("finds a short solution through the same cube input", async () => {
+  it("solves with Fewest Moves (FM) through the same cube input", async () => {
     render(<Home />);
-    fireEvent.click(screen.getByRole("button", { name: /^Lời giải ngắn/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^FM/ }));
     goToInput();
     fireEvent.click(screen.getByRole("button", { name: "Ký hiệu scramble" }));
     fireEvent.change(screen.getByRole("textbox"), { target: { value: "R U R'" } });
     fireEvent.click(screen.getByRole("button", { name: /Giải khối của tôi/ }));
 
     await waitFor(() => expect(mocks.short).toHaveBeenCalledWith("333fm", "R U R'"));
-    expect((await screen.findAllByText(/Lời giải ngắn · 3 nước/)).length).toBeGreaterThan(0);
+    expect((await screen.findAllByText(/FM \(Fewest Moves\) · 3 nước/)).length).toBeGreaterThan(0);
     expect(screen.getByTestId("solution-stage")).toBeInTheDocument();
     expect(mocks.solve).not.toHaveBeenCalled();
     expect(within(screen.getByTestId("follow-moves")).getAllByRole("button")).toHaveLength(3);

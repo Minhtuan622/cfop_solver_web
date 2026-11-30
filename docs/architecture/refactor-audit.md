@@ -367,7 +367,7 @@ Thêm tính năng, không đổi key `localStorage`, ID event, format export hay
 | Chống gian lận phòng thi | Cột `cfop_competition_results.flags` (migration `0014`), `services/competitionIntegrity.ts`: `impossible_time`, `too_fast`, `repeated_time`. **Chỉ gắn cờ**, kết quả vẫn được tính; chỉ chủ phòng và moderator thấy (mục "Cảnh báo kết quả"). |
 | Roux | Lane Roux trong Học thêm (42 CMLL + 16 LSE, đã kiểm chứng bằng mô phỏng) và bộ giải Roux từng giai đoạn (FB, SB, CMLL, LSE) trong trang Giải; xem project-guide. |
 | Giải 2×2 / Pyraminx / Skewb / Megaminx | Bộ chọn khối ở đầu trang Giải (`PuzzleKindPicker`: 3×3, 2×2, Pyraminx, Skewb; `features/puzzle-solver`), dùng `cubing/search` (`experimentalSolve2x2x2`, `solvePyraminx`, `solveSkewb`) nạp lười khi bấm Giải; xem lại bằng `CubeAlgorithmReplay`. |
-| Lời giải ngắn nhất (3×3 FM) | Tab **3×3 FM** cạnh CFOP/BLD của trang Giải: nhập hoặc tạo scramble, chạy `experimentalSolve3x3x3IgnoringCenters` (hai pha), xem lại trên khối 3D như các khối khác. Dùng chung `OtherPuzzleSolver` với 2×2/Pyraminx/Skewb. |
+| FM (Fewest Moves) | Phương pháp **FM** ở màn Chọn phương pháp của trang Giải (cạnh CFOP và Roux), không đảm bảo ngắn nhất tuyệt đối: nhập hoặc tạo scramble, chạy `experimentalSolve3x3x3IgnoringCenters` (hai pha), xem lại trên khối 3D như các khối khác. Dùng chung `OtherPuzzleSolver` với 2×2/Pyraminx/Skewb. |
 
 **Đợt dọn sau đó.** Gỡ tính năng tô sáng XCross/lớp cuối và căn Cross trên khối 3D cũ (`highlightedIndexes`, `alignPermFor`, `alignQuaternionFor`, `CubeStateEditor`); khối cũ chỉ còn dùng ở `/play`. Thêm sơ đồ nhìn từ trên (`RouxTopView`) cho các case Roux, bộ giải Clock (`puzzle-solver/lib/clockSolver.ts`), `playwright.config.ts` dùng 2 worker và timeout dài hơn để E2E ổn định.
 

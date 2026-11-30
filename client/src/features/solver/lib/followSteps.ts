@@ -34,7 +34,7 @@ export function phaseFollowSteps(
   return steps;
 }
 
-/** Chia một chuỗi nước dài, không có giai đoạn (ví dụ lời giải ngắn), thành các nhóm nhỏ để làm theo từng nhóm. */
+/** Chia một chuỗi nước dài, không có giai đoạn (ví dụ FM), thành các nhóm nhỏ để làm theo từng nhóm. */
 export function chunkFollowSteps(
   moves: readonly string[],
   titleFor: (index: number, total: number) => string,

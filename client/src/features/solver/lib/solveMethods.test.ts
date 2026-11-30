@@ -21,7 +21,7 @@ describe("bảng đăng ký phương pháp giải", () => {
     }
   });
 
-  it("có CFOP, Roux, lời giải ngắn (FM) ở màn Chọn phương pháp và BLD ở giao diện riêng", () => {
+  it("có CFOP, Roux, FM (Fewest Moves) ở màn Chọn phương pháp và BLD ở giao diện riêng", () => {
     expect(wizardMethods().map(method => method.id)).toEqual(["cfop", "roux", "fm"]);
     expect(legacyMethods().map(method => method.id)).toEqual(["bld"]);
     expect(DEFAULT_SOLVE_METHOD_ID).toBe("cfop");

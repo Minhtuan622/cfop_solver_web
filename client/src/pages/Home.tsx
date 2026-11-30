@@ -288,7 +288,7 @@ export default function Home() {
     }
   }
 
-  /** Phương pháp dùng bộ giải puzzle (Roux, lời giải ngắn...) dùng chung bước nhập với CFOP. */
+  /** Phương pháp dùng bộ giải puzzle (Roux, FM...) dùng chung bước nhập với CFOP. */
   async function runPuzzleMethod() {
     if (mode === "state" && !stateValidation?.valid) {
       setError(stateValidation?.message ?? t("home.validatingState"));

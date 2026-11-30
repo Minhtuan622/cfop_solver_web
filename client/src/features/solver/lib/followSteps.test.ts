@@ -16,7 +16,7 @@ describe("các bước làm theo", () => {
     expect(steps[1]!.title).toBe("F2L_BR");
   });
 
-  it("lời giải ngắn chia nhóm 7 nước, nhóm cuối có thể ít hơn", () => {
+  it("lời giải FM chia nhóm 7 nước, nhóm cuối có thể ít hơn", () => {
     const moves = Array.from({ length: 21 }, (_, i) => `M${i}`);
     const steps = chunkFollowSteps(moves, (i, n) => `${i}/${n}`);
     expect(steps).toHaveLength(3);
