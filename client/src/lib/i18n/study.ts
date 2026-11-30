@@ -70,8 +70,8 @@ export const studyWords: Dictionary = {
     "Pick a case to see the 3D cube and its algorithm.",
   ],
   "cfop.laneSummary": [
-    "F2L {f2l} (41 × 4 hướng) · OLL {oll} · PLL {pll} · COLL {coll} · OLLCP {ollcp} case",
-    "F2L {f2l} (41 × 4-way) · OLL {oll} · PLL {pll} · COLL {coll} · OLLCP {ollcp} cases",
+    "F2L {f2l} (41 × 4 hướng) · OLL {oll} · PLL {pll} · COLL {coll} · OLLCP {ollcp} · OH OLL {ohOll} · OH PLL {ohPll} case",
+    "F2L {f2l} (41 × 4-way) · OLL {oll} · PLL {pll} · COLL {coll} · OLLCP {ollcp} · OH OLL {ohOll} · OH PLL {ohPll} cases",
   ],
   "cfop.catalogTitle": ["Danh mục CFOP 3×3", "CFOP 3×3 catalog"],
   "cfop.catalogHint": [

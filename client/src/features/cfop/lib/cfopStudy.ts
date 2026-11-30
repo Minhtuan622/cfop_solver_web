@@ -7,7 +7,7 @@ import {
   type CaseStudyWeeklyReviewDay,
 } from "@/lib/caseStudy";
 
-const FAMILIES = ["f2l", "oll", "pll", "coll", "ollcp"] as const;
+const FAMILIES = ["f2l", "oll", "pll", "coll", "ollcp", "oh-oll", "oh-pll"] as const;
 
 export type CfopGrade = CaseStudyGrade;
 export type CfopRecord = CaseStudyRecord<(typeof FAMILIES)[number]>;

@@ -58,6 +58,8 @@ export function CfopStudyLab({
         pll: CFOP_COUNTS.pll,
         coll: CFOP_COUNTS.coll,
         ollcp: CFOP_COUNTS.ollcp,
+        ohOll: CFOP_COUNTS.ohOll,
+        ohPll: CFOP_COUNTS.ohPll,
       })}
       backupFileName="cfop-cfop-study-backup.json"
       exportBackup={() => exportCfopStudy(lane.study, lane.masteredKeys)}

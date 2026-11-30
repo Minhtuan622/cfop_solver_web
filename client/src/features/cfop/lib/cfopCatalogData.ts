@@ -1,8 +1,9 @@
 import { F2L_4ANGLES_ROWS } from "./f2l4AnglesData";
 import { COLL_CASES } from "./cfopCollData";
 import { OLLCP_CASES } from "./cfopOLLCPData";
+import { OH_OLL_CASES, OH_PLL_CASES } from "./cfopOHData";
 
-export type CfopFamily = "f2l" | "oll" | "pll" | "coll" | "ollcp";
+export type CfopFamily = "f2l" | "oll" | "pll" | "coll" | "ollcp" | "oh-oll" | "oh-pll";
 
 export type CfopCaseRow = {
   id: string;
@@ -13,7 +14,7 @@ export type CfopCaseRow = {
 };
 
 export const F2L_4WAY_CASES: readonly CfopCaseRow[] = F2L_4ANGLES_ROWS;
-export { COLL_CASES, OLLCP_CASES };
+export { COLL_CASES, OLLCP_CASES, OH_OLL_CASES, OH_PLL_CASES };
 
 export const OLL_CASES: readonly CfopCaseRow[] = [
   { id: "OLL-01", family: "oll", group: "oll", name: "OLL 1", algorithm: "R U2 R2 F R F' U2 R' F R F'" },
@@ -105,4 +106,6 @@ export const CFOP_CASES: readonly CfopCaseRow[] = [
   ...PLL_CASES,
   ...COLL_CASES,
   ...OLLCP_CASES,
+  ...OH_OLL_CASES,
+  ...OH_PLL_CASES,
 ];

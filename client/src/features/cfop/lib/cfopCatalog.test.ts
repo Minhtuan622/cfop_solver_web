@@ -12,19 +12,21 @@ import {
   cfopCaseState,
   listCfopCases,
 } from "./cfopCatalog";
-import { F2L_4WAY_CASES, OLL_CASES, PLL_CASES, COLL_CASES, OLLCP_CASES } from "./cfopCatalogData";
+import { F2L_4WAY_CASES, OLL_CASES, PLL_CASES, COLL_CASES, OLLCP_CASES, OH_OLL_CASES, OH_PLL_CASES } from "./cfopCatalogData";
 
 
 describe("CFOP catalog data", () => {
-  it("ships 41 F2L × 4 slots + 57 OLL + 21 PLL + 40 COLL + 342 OLLCP = 624 cases", () => {
+  it("ships 41 F2L × 4 slots + 57 OLL + 21 PLL + 40 COLL + 342 OLLCP + 57 OH OLL + 21 OH PLL = 702 cases", () => {
     expect(F2L_4WAY_CASES).toHaveLength(164);
     expect(OLL_CASES).toHaveLength(57);
     expect(PLL_CASES).toHaveLength(21);
     expect(COLL_CASES).toHaveLength(40);
     expect(OLLCP_CASES).toHaveLength(342);
-    expect(CFOP_CASES).toHaveLength(624);
-    expect(CFOP_COUNTS).toEqual({ f2l: 164, oll: 57, pll: 21, coll: 40, ollcp: 342, all: 624 });
-    expect(CFOP_CATALOG).toHaveLength(624);
+    expect(OH_OLL_CASES).toHaveLength(57);
+    expect(OH_PLL_CASES).toHaveLength(21);
+    expect(CFOP_CASES).toHaveLength(702);
+    expect(CFOP_COUNTS).toEqual({ f2l: 164, oll: 57, pll: 21, coll: 40, ollcp: 342, ohOll: 57, ohPll: 21, all: 702 });
+    expect(CFOP_CATALOG).toHaveLength(702);
   });
 
   it("has unique ids", () => {
@@ -89,10 +91,12 @@ describe("F2L 4-way slot variants", () => {
 
 describe("listCfopCases", () => {
   it("lists everything by default and respects the family filter", () => {
-    expect(listCfopCases({ family: "all", limit: 1000 })).toHaveLength(624);
+    expect(listCfopCases({ family: "all", limit: 1000 })).toHaveLength(702);
     expect(listCfopCases({ family: "f2l", limit: 1000 })).toHaveLength(164);
     expect(listCfopCases({ family: "oll", limit: 1000 })).toHaveLength(57);
     expect(listCfopCases({ family: "pll", limit: 1000 })).toHaveLength(21);
+    expect(listCfopCases({ family: "oh-oll", limit: 1000 })).toHaveLength(57);
+    expect(listCfopCases({ family: "oh-pll", limit: 1000 })).toHaveLength(21);
   });
 
   it("matches case-insensitively against id, name and algorithm", () => {
@@ -103,12 +107,12 @@ describe("listCfopCases", () => {
       "F2L-01-BR",
       "F2L-01-BL",
     ]);
-    expect(listCfopCases({ query: "t perm" })).toHaveLength(1);
+    expect(listCfopCases({ query: "t perm" }).map(row => row.id)).toEqual(["PLL-T", "OH-PLL-T"]);
   });
 
   it("clamps the limit to [1, 1000]", () => {
     expect(listCfopCases({ limit: 0 })).toHaveLength(1);
     expect(listCfopCases({ limit: 5 })).toHaveLength(5);
-    expect(listCfopCases({ limit: 5000 })).toHaveLength(624);
+    expect(listCfopCases({ limit: 5000 })).toHaveLength(702);
   });
 });
