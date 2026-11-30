@@ -14,6 +14,8 @@ export function playerScoreLabel(
   eventId: string,
   t: Translate
 ) {
+  // undefined: chưa đủ lượt để có điểm; null: điểm là DNF.
+  if (score === undefined) return "—";
   if (eventId === "333mbf")
     return typeof score === "number"
       ? t("competition.points", { points: score })

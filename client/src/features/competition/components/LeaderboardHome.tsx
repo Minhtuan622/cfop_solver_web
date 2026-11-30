@@ -203,6 +203,7 @@ export function LeaderboardHome() {
             </summary>
             <div className="px-5 pb-5">
               <p className="text-sm mb-2">{t("competition.scoring.intro")}</p>
+              <p className="text-sm text-muted mb-2">{t("competition.scoring.rank")}</p>
               <p className="text-sm text-muted mb-2">{t("competition.scoring.table")}</p>
               <p className="text-sm text-muted mb-0">{t("competition.scoring.free")}</p>
             </div>

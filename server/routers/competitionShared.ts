@@ -1,5 +1,5 @@
 import { TRPCError } from "@trpc/server";
-import { compareCompetitionResults, compareFreePlayStandings, competitionBestSingle, competitionFormatScore, competitionRoundLimit, FREE_PLAY_PRESENCE_MS, isFreePlayFormat, ONLINE_WINDOW_MS, type CompetitionFormat } from "../services/competition";
+import { compareRoomStandings, competitionBestSingle, competitionFormatScore, competitionRoundLimit, FREE_PLAY_PRESENCE_MS, isFreePlayFormat, ONLINE_WINDOW_MS, type CompetitionFormat } from "../services/competition";
 import { publishCompetitionEvent } from "../services/competitionEventBus";
 import { finishCompetitionRound, finishCompetitionRoom, findCompetitionMember, findCompetitionRoomByCode, findLatestCompetitionModerationLog, getCompetitionActiveRound, listCompetitionMembers, listCompetitionMessages, listCompetitionModerationLogs, listCompetitionResults, listFinishedCompetitionRoomsForAccount, touchCompetitionMember } from "../db";
 import { parseIntegrityFlags } from "../services/competitionIntegrity";
@@ -43,7 +43,7 @@ export async function competitionRoomState(code: string, accountId: number, opti
     const best = competitionBestSingle(history.map((result) => ({ elapsedMs: result.elapsedMs, penalty: result.penalty })));
     return { ...member, solves: history.length, score, best, lastResult: lastResult ? { elapsedMs: lastResult.elapsedMs, penalty: lastResult.penalty, multiBlindAttempted: lastResult.multiBlindAttempted, multiBlindSolved: lastResult.multiBlindSolved, multiBlindScore: lastResult.multiBlindScore, roundSequence: lastResult.roundSequence } : null, currentResult: currentResult ? { elapsedMs: currentResult.elapsedMs, inspectionMs: currentResult.inspectionMs, penalty: currentResult.penalty, multiBlindAttempted: currentResult.multiBlindAttempted, multiBlindSolved: currentResult.multiBlindSolved, multiBlindScore: currentResult.multiBlindScore, submittedAt: currentResult.submittedAt } : null };
   });
-  const standings = [...players].filter((player) => player.lastResult).sort((left, right) => isFreePlayFormat(room.format) ? compareFreePlayStandings(left, right) : compareCompetitionResults(room.eventId, left.lastResult!, right.lastResult!)).map((player, index) => ({ ...player, rank: index + 1 }));
+  const standings = [...players].filter((player) => player.lastResult).sort((left, right) => compareRoomStandings(room.eventId, { score: left.score, best: left.best, last: left.lastResult }, { score: right.score, best: right.best, last: right.lastResult })).map((player, index) => ({ ...player, rank: index + 1 }));
   const scrambleBundle = activeRound && Array.isArray(activeRound.scrambleBundle) ? activeRound.scrambleBundle.filter((value): value is string => typeof value === "string") : [];
   const isStaff = room.hostAccountId === accountId || membership.role === "moderator";
   const integrityFlags = isStaff
@@ -78,7 +78,7 @@ export function standingsFromResults(format: CompetitionFormat, eventId: string,
     const score = competitionFormatScore(format, history.map((result) => ({ elapsedMs: result.elapsedMs, penalty: result.penalty, multiBlindScore: result.multiBlindScore, multiBlindAttempted: result.multiBlindAttempted, multiBlindSolved: result.multiBlindSolved })), eventId);
     const best = competitionBestSingle(history.map((result) => ({ elapsedMs: result.elapsedMs, penalty: result.penalty })));
     return { accountId, displayName: history[0].displayName, avatarUrl: history[0].avatarUrl, solves: history.length, score, best, lastResult: lastResult ? { elapsedMs: lastResult.elapsedMs, inspectionMs: lastResult.inspectionMs, penalty: lastResult.penalty, multiBlindAttempted: lastResult.multiBlindAttempted, multiBlindSolved: lastResult.multiBlindSolved, multiBlindScore: lastResult.multiBlindScore, submittedAt: lastResult.submittedAt, roundSequence: lastResult.roundSequence } : null, history };
-  }).filter((player) => player.lastResult).sort((left, right) => isFreePlayFormat(format) ? compareFreePlayStandings(left, right) : compareCompetitionResults(eventId, left.lastResult!, right.lastResult!)).map((player, index) => ({ ...player, rank: index + 1 }));
+  }).filter((player) => player.lastResult).sort((left, right) => compareRoomStandings(eventId, { score: left.score, best: left.best, last: left.lastResult }, { score: right.score, best: right.best, last: right.lastResult })).map((player, index) => ({ ...player, rank: index + 1 }));
 }
 
 export function leaderboardRange(period: "week" | "month", now = new Date()) {

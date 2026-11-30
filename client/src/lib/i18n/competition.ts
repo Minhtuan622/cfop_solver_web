@@ -118,9 +118,9 @@ export const competitionWords: Dictionary = {
   "competition.podium.label": ["Ba người dẫn đầu", "Top three"],
   "competition.filter.fullBoard": ["Xem bảng đầy đủ", "See the full leaderboard"],
 
-  "competition.format.bestOf3Description": ["3 lượt · lấy single tốt nhất", "3 attempts · the best single counts"],
-  "competition.format.ao5Description": ["5 lượt · bỏ nhanh nhất và chậm nhất", "5 rounds · drop the fastest and the slowest"],
-  "competition.format.ao12Description": ["12 lượt · bỏ nhanh nhất và chậm nhất", "12 rounds · drop the fastest and the slowest"],
+  "competition.format.bestOf3Description": ["3 lượt · xếp theo single tốt nhất", "3 attempts · ranked by the best single"],
+  "competition.format.ao5Description": ["5 lượt · xếp theo Ao5 (bỏ nhanh nhất và chậm nhất)", "5 rounds · ranked by Ao5 (drop the fastest and the slowest)"],
+  "competition.format.ao12Description": ["12 lượt · xếp theo Ao12 (bỏ nhanh nhất và chậm nhất)", "12 rounds · ranked by Ao12 (drop the fastest and the slowest)"],
   "competition.points": ["{points} điểm", "{points} points"],
   "competition.score": ["{score} điểm · {time}", "{score} points · {time}"],
   "competition.error": ["Không thể hoàn tất thao tác.", "The action could not be completed."],
@@ -162,4 +162,5 @@ export const competitionWords: Dictionary = {
   "competition.teaser.myRank": ["Bạn đứng hạng {rank} · {points} điểm", "You are rank {rank} · {points} points"],
   "competition.format.freeDescription": ["Chơi tự do · không giới hạn scramble · xếp theo Ao5 của 5 lượt gần nhất", "Free play · unlimited scrambles · ranked by the Ao5 of the last 5 solves"],
   "competition.scoring.free": ["Phòng Multiplayer chơi tự do nên không cộng điểm xếp hạng.", "Multiplayer rooms are free play and do not award ranking points."],
+  "competition.scoring.rank": ["Hạng trong phòng tính theo thể thức: Ao5 hoặc Ao12 là chính, single tốt nhất để phân hòa; Best of 3 lấy single tốt nhất. Người chưa đủ lượt xếp sau.", "Placement in a room follows its format: Ao5 or Ao12 is the main score and the best single breaks ties; Best of 3 uses the best single. Players with too few solves rank behind."],
 };

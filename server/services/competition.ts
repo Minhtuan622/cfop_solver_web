@@ -78,18 +78,6 @@ export function competitionBestSingle(results: CompetitionResultValue[]) {
   return values.length ? Math.min(...values) : null;
 }
 
-type FreePlayRankInput = { score: number | null | undefined; best: number | null };
-/**
- * Thứ tự xếp hạng trong phòng Multiplayer: Ao5 của 5 lượt gần nhất là chính; người chưa đủ 5 lượt
- * (score undefined) và người có Ao5 là DNF (null) xếp sau; hòa thì lấy single tốt nhất.
- */
-export function compareFreePlayStandings(left: FreePlayRankInput, right: FreePlayRankInput) {
-  const tier = (value: FreePlayRankInput) => (typeof value.score === "number" ? 0 : value.score === null ? 1 : 2);
-  if (tier(left) !== tier(right)) return tier(left) - tier(right);
-  if (typeof left.score === "number" && typeof right.score === "number" && left.score !== right.score) return left.score - right.score;
-  return (left.best ?? Number.POSITIVE_INFINITY) - (right.best ?? Number.POSITIVE_INFINITY);
-}
-
 function multiBlindData(result: CompetitionResultValue): MultiBlindResult | null {
   if (typeof result.multiBlindAttempted !== "number" || typeof result.multiBlindSolved !== "number") return null;
   return multiBlindResult({ attempted: result.multiBlindAttempted, solved: result.multiBlindSolved }, result.elapsedMs);
@@ -106,6 +94,26 @@ export function compareCompetitionResults(eventId: string, left: CompetitionResu
   return (effectiveCompetitionTime(left) ?? Number.POSITIVE_INFINITY) - (effectiveCompetitionTime(right) ?? Number.POSITIVE_INFINITY);
 }
 
+type StandingScore = { score: number | null | undefined; best: number | null };
+/**
+ * So hai người theo điểm thể thức (Ao5, Ao12 hoặc single tốt nhất của Best of 3): điểm nhỏ hơn xếp trước.
+ * Người có điểm là DNF (null) đứng sau người có số, người chưa đủ lượt (undefined) đứng cuối.
+ * Hòa thì lấy single tốt nhất.
+ */
+export function compareStandingsByScore(left: StandingScore, right: StandingScore) {
+  const tier = (value: StandingScore) => (typeof value.score === "number" ? 0 : value.score === null ? 1 : 2);
+  if (tier(left) !== tier(right)) return tier(left) - tier(right);
+  if (typeof left.score === "number" && typeof right.score === "number" && left.score !== right.score) return left.score - right.score;
+  return (left.best ?? Number.POSITIVE_INFINITY) - (right.best ?? Number.POSITIVE_INFINITY);
+}
+
+export type RoomStandingInput = StandingScore & { last: CompetitionResultValue | null };
+/** Thứ tự trong phòng: theo điểm thể thức; Multi-Blind vẫn xếp theo kết quả Multi-Blind của lượt cuối. */
+export function compareRoomStandings(eventId: string, left: RoomStandingInput, right: RoomStandingInput) {
+  if (eventId === "333mbf") return left.last && right.last ? compareCompetitionResults(eventId, left.last, right.last) : 0;
+  return compareStandingsByScore(left, right);
+}
+
 export function buildCompetitionLeaderboard(results: CompetitionLeaderboardResult[]) {
   const roomResults = new Map<number, CompetitionLeaderboardResult[]>();
   for (const result of results) roomResults.set(result.roomId, [...(roomResults.get(result.roomId) ?? []), result]);
@@ -117,11 +125,10 @@ export function buildCompetitionLeaderboard(results: CompetitionLeaderboardResul
     const scored = Array.from(players.entries()).map(([accountId, history]) => {
       const format = history[0].roomFormat;
       const eventId = history[0].roomEventId;
-      const metric = competitionFormatScore(format, history, eventId);
-      const last = history.at(-1);
-      const score = metric === undefined ? (last ? effectiveCompetitionTime(last) : null) : metric;
-      return { accountId, displayName: history[0].displayName, avatarUrl: history[0].avatarUrl, score, last, eventId };
-    }).sort((left, right) => left.last && right.last ? compareCompetitionResults(left.eventId, left.last, right.last) : 0);
+      const score = competitionFormatScore(format, history, eventId);
+      const last = history.at(-1) ?? null;
+      return { accountId, displayName: history[0].displayName, avatarUrl: history[0].avatarUrl, score, best: competitionBestSingle(history), last, eventId };
+    }).sort((left, right) => compareRoomStandings(left.eventId, left, right));
     if (scored.length < 2) continue;
     const roomPoints = [10, 6, 4, 3, 2, 1];
     scored.forEach((player, index) => {
