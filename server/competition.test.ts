@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildCompetitionLeaderboard, compareCompetitionResults, competitionAo5, competitionAo12, competitionBestOf3, competitionBestSingle, compareFreePlayStandings, competitionFormatScore, competitionRoundLimit, createCompetitionCode, createCompetitionScramble, createCompetitionScrambleBundle, createSharedScramble, effectiveCompetitionTime } from "./services/competition";
+import { buildCompetitionLeaderboard, compareCompetitionResults, competitionAo5, competitionAo12, competitionBestOf3, competitionBestSingle, compareStandingsByScore, competitionFormatScore, competitionRoundLimit, createCompetitionCode, createCompetitionScramble, createCompetitionScrambleBundle, createSharedScramble, effectiveCompetitionTime } from "./services/competition";
 
 describe("competition helpers", () => {
   it("tạo mã phòng dễ đọc và scramble 3×3 không lặp mặt liền nhau", () => {
@@ -73,7 +73,7 @@ describe("competition helpers", () => {
       { name: "Ao5 DNF", score: null, best: 9_000 },
       { name: "Ao5 nhanh", score: 12_000, best: 10_500 },
       { name: "hòa Ao5, single tốt hơn", score: 12_000, best: 9_500 },
-    ].sort(compareFreePlayStandings).map((player) => player.name);
+    ].sort(compareStandingsByScore).map((player) => player.name);
     expect(ranked).toEqual(["hòa Ao5, single tốt hơn", "Ao5 nhanh", "Ao5 chậm", "Ao5 DNF", "chưa đủ 5 lượt"]);
   });
 
@@ -83,5 +83,30 @@ describe("competition helpers", () => {
       ...[13, 14, 15].map((seconds, index) => ({ roomId: 1, roomFormat: "free" as const, accountId: 2, displayName: "Bình", avatarUrl: null, roundSequence: index + 1, elapsedMs: seconds * 1_000, penalty: "none" as const })),
     ];
     expect(buildCompetitionLeaderboard(results)).toEqual([]);
+  });
+
+  it("bảng xếp hạng chung tính điểm theo Ao5 của phòng, không theo lượt giải cuối", () => {
+    const rows = (roomId: number, accountId: number, displayName: string, seconds: number[], roomFormat: "ao5" | "best_of_3" = "ao5") =>
+      seconds.map((value, index) => ({ roomId, roomFormat, accountId, displayName, avatarUrl: null, roundSequence: index + 1, elapsedMs: value * 1_000, penalty: "none" as const }));
+    // An: Ao5 12.00, lượt cuối 9.00. Bình: Ao5 11.00, lượt cuối 13.00. Chi: mới 3 lượt, lượt cuối rất nhanh.
+    const board = buildCompetitionLeaderboard([
+      ...rows(1, 1, "An", [12, 12, 12, 12, 9]),
+      ...rows(1, 2, "Bình", [11, 11, 11, 11, 13]),
+      ...rows(1, 3, "Chi", [20, 20, 5]),
+    ]);
+    expect(board).toMatchObject([
+      { rank: 1, accountId: 2, points: 10, wins: 1 },
+      { rank: 2, accountId: 1, points: 6, wins: 0 },
+      { rank: 3, accountId: 3, points: 4, wins: 0 },
+    ]);
+  });
+
+  it("Ao5 là DNF xếp sau người có Ao5; Best of 3 lấy single tốt nhất làm điểm", () => {
+    const dnf = (accountId: number, displayName: string) => [1, 2, 3, 4, 5].map((round) => ({ roomId: 1, roomFormat: "ao5" as const, accountId, displayName, avatarUrl: null, roundSequence: round, elapsedMs: 10_000, penalty: round <= 2 ? ("DNF" as const) : ("none" as const) }));
+    const ok = [1, 2, 3, 4, 5].map((round) => ({ roomId: 1, roomFormat: "ao5" as const, accountId: 2, displayName: "Bình", avatarUrl: null, roundSequence: round, elapsedMs: 30_000, penalty: "none" as const }));
+    expect(buildCompetitionLeaderboard([...dnf(1, "An"), ...ok])).toMatchObject([{ accountId: 2, points: 10 }, { accountId: 1, points: 6 }]);
+    const bo3 = (accountId: number, displayName: string, seconds: number[]) => seconds.map((value, index) => ({ roomId: 2, roomFormat: "best_of_3" as const, accountId, displayName, avatarUrl: null, roundSequence: index + 1, elapsedMs: value * 1_000, penalty: "none" as const }));
+    // An có single tốt nhất 9.00 dù lượt cuối chậm; Bình lượt cuối nhanh hơn nhưng best 10.00.
+    expect(buildCompetitionLeaderboard([...bo3(1, "An", [9, 15, 15]), ...bo3(2, "Bình", [14, 14, 10])])).toMatchObject([{ accountId: 1, points: 10 }, { accountId: 2, points: 6 }]);
   });
 });

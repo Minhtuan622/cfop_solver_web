@@ -305,4 +305,5 @@ export const roomsWords: Dictionary = {
   "rooms.sidebar.freeNoAverage": ["Chưa đủ 5 lượt", "Fewer than 5 solves"],
   "rooms.round.finishedFree": ["Phòng Multiplayer đã kết thúc vì không còn ai ở trong phòng.", "The multiplayer room ended because nobody is left in it."],
   "rooms.lobby.optionsFree": ["Tuỳ chọn: số người", "Options: players"],
+  "rooms.sidebar.formatStanding": ["{solves}/{limit} lượt · tốt nhất {best}", "{solves}/{limit} solves · best {best}"],
 };

@@ -130,7 +130,7 @@ describe("competition router", () => {
       { roomId: room.id, roundSequence: 2, roundId: 12, accountId: 1, displayName: "Host", avatarUrl: "", elapsedMs: 11_000, inspectionMs: 6_000, penalty: "+2", submittedAt: new Date("2026-08-28T10:02:00Z") },
     ]);
     const history = await appRouter.createCaller(ctx).competition.playerHistory({ accountId: 1 });
-    expect(history[0]).toMatchObject({ room: { code: room.code }, myRank: 2, results: [expect.objectContaining({ roundSequence: 1, accountId: 1, inspectionMs: 8_000 }), expect.objectContaining({ roundSequence: 1, accountId: 2 }), expect.objectContaining({ roundSequence: 2, penalty: "+2" })] });
+    expect(history[0]).toMatchObject({ room: { code: room.code }, myRank: 1, results: [expect.objectContaining({ roundSequence: 1, accountId: 1, inspectionMs: 8_000 }), expect.objectContaining({ roundSequence: 1, accountId: 2 }), expect.objectContaining({ roundSequence: 2, penalty: "+2" })] });
   });
 
   it("cho khán giả vào phòng nhưng cấm nộp kết quả", async () => {
@@ -211,6 +211,22 @@ describe("competition router", () => {
     expect(result.players[0]).toMatchObject({ rank: 1, accountId: 1, points: 10 });
     expect(cachedResult).toEqual(result);
     expect(listFinishedCompetitionResultsBetween).toHaveBeenCalledTimes(1);
+  });
+
+  it("xếp hạng trong phòng Ao5 theo Ao5, không theo lượt giải cuối", async () => {
+    const live = { ...room, status: "active" as const, currentRound: 5 };
+    vi.mocked(findCompetitionRoomByCode).mockResolvedValue(live);
+    vi.mocked(findCompetitionMember).mockResolvedValue({ id: 3, roomId: room.id, accountId: 1, role: "player", joinedAt: new Date(), lastSeen: new Date() });
+    vi.mocked(listCompetitionMembers).mockResolvedValue([{ accountId: 1, displayName: "Host", avatarUrl: "", role: "player", joinedAt: new Date(), lastSeen: new Date() }, { accountId: 2, displayName: "Cuber", avatarUrl: "", role: "player", joinedAt: new Date(), lastSeen: new Date() }]);
+    vi.mocked(getCompetitionActiveRound).mockResolvedValue(null);
+    vi.mocked(listCompetitionMessages).mockResolvedValue([]);
+    vi.mocked(listCompetitionModerationLogs).mockResolvedValue([]);
+    const rows = (accountId: number, name: string, seconds: number[]) => seconds.map((value, index) => ({ roomId: room.id, roundSequence: index + 1, roundId: 100 + index, accountId, displayName: name, avatarUrl: "", elapsedMs: value * 1_000, inspectionMs: 0, penalty: "none" as const, integrityFlags: "", submittedAt: new Date() }));
+    // Host: Ao5 12.00 nhưng lượt cuối 9.00. Cuber: Ao5 11.00 nhưng lượt cuối 13.00.
+    vi.mocked(listCompetitionResults).mockResolvedValue([...rows(1, "Host", [12, 12, 12, 12, 9]), ...rows(2, "Cuber", [11, 11, 11, 11, 13])] as never);
+    const state = await appRouter.createCaller(ctx).competition.state({ code: room.code });
+    expect(state.standings.map((player) => player.accountId)).toEqual([2, 1]);
+    expect(state.standings[0]).toMatchObject({ rank: 1, score: 11_000, best: 11_000, solves: 5 });
   });
 
   describe("Multiplayer (format free)", () => {

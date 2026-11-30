@@ -229,11 +229,9 @@ export function PlayerHistory({ accountId }: { accountId: number }) {
                         >
                           <span className="truncate">{player.displayName}</span>
                           <span className="whitespace-nowrap">
-                            {competitionResultLabel(
-                              player.lastResult,
-                              entry.room.eventId,
-                              t
-                            )}
+                            {entry.room.eventId === "333mbf"
+                              ? competitionResultLabel(player.lastResult, entry.room.eventId, t)
+                              : playerScoreLabel(player.score, entry.room.eventId, t)}
                           </span>
                         </li>
                       ))}

@@ -36,6 +36,7 @@ const props = () => ({
   onRemoveSpectator: vi.fn(),
   submittedCount: 1,
   playerCount: 2,
+  roundLimit: null as number | null,
 });
 
 afterEach(() => {
@@ -54,9 +55,18 @@ describe("RoomSidebar", () => {
     expect(screen.getByText("1/2 đã nộp")).toBeInTheDocument();
   });
 
-  it("thể thức thường vẫn hiện thời gian lượt cuối", () => {
+  it("thể thức thường cũng lấy Ao5 làm số chính, kèm tiến độ lượt và single tốt nhất", () => {
     localStorage.setItem("cfop-language", "vi");
-    render(<LanguageProvider><RoomSidebar {...props()} format="ao5" /></LanguageProvider>);
+    render(<LanguageProvider><RoomSidebar {...props()} format="ao5" roundLimit={5} /></LanguageProvider>);
+    const rows = screen.getAllByRole("listitem");
+    expect(within(rows[0]!).getByText("00:12.50")).toBeInTheDocument();
+    expect(within(rows[0]!).getByText("7/5 lượt · tốt nhất 00:10.30")).toBeInTheDocument();
+    expect(within(rows[1]!).getByText("—")).toBeInTheDocument();
+  });
+
+  it("Multi-Blind vẫn hiện kết quả lượt cuối", () => {
+    localStorage.setItem("cfop-language", "vi");
+    render(<LanguageProvider><RoomSidebar {...props()} eventId="333mbf" format="ao5" roundLimit={1} /></LanguageProvider>);
     const rows = screen.getAllByRole("listitem");
     expect(within(rows[0]!).getByText("00:12.00")).toBeInTheDocument();
   });

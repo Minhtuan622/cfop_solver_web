@@ -46,6 +46,8 @@ type Props = {
   onRemoveSpectator: (target: RemovalTarget) => void;
   submittedCount: number;
   playerCount: number;
+  /** Số lượt tối đa của thể thức, `null` với Multiplayer. */
+  roundLimit: number | null;
 };
 
 export function RoomSidebar({
@@ -72,6 +74,7 @@ export function RoomSidebar({
   onRemoveSpectator,
   submittedCount,
   playerCount,
+  roundLimit,
 }: Props) {
   const { language, t } = useLanguage();
   const isMultiBlind = eventId === "333mbf";
@@ -106,7 +109,7 @@ export function RoomSidebar({
                   {index + 1}
                 </span>
                 <span className="min-w-0 flex-1 truncate font-semibold text-ink">{player.displayName}</span>
-                {format === "free" ? (
+                {eventId !== "333mbf" ? (
                   <span className="shrink-0 text-right">
                     <strong className="block tabular-nums text-ink">
                       {typeof player.score === "number"
@@ -116,10 +119,16 @@ export function RoomSidebar({
                           : "—"}
                     </strong>
                     <small className="block text-xs text-muted">
-                      {t("rooms.sidebar.freeStanding", {
-                        solves: player.solves ?? 0,
-                        best: player.best ? formatSolveTime(player.best) : "—",
-                      })}
+                      {roundLimit === null
+                        ? t("rooms.sidebar.freeStanding", {
+                            solves: player.solves ?? 0,
+                            best: player.best ? formatSolveTime(player.best) : "—",
+                          })
+                        : t("rooms.sidebar.formatStanding", {
+                            solves: player.solves ?? 0,
+                            limit: roundLimit,
+                            best: player.best ? formatSolveTime(player.best) : "—",
+                          })}
                     </small>
                   </span>
                 ) : (

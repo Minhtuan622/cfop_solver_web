@@ -902,3 +902,7 @@ Chế độ chơi tự do cho nhiều người, tạo ở sảnh bằng nút ch�
 - **Kết thúc**: khi người chơi cuối cùng rời đi, hoặc khi không thành viên nào có nhịp tim trong 2 phút (kiểm tra lúc có người mở phòng, `competitionRoomState`). Phòng đã kết thúc không vào lại được.
 - **Xếp hạng trong phòng**: theo Ao5 của 5 lượt gần nhất (người chưa đủ 5 lượt hoặc Ao5 là DNF đứng sau), hòa thì lấy single tốt nhất. Phòng Multiplayer **không cộng điểm** vào bảng Xếp hạng.
 - **Dữ liệu**: migration `0020_competition_free_format` thêm giá trị `free` vào enum `format` (chỉ thêm, code cũ vẫn chạy với schema mới). Chạy `pnpm drizzle-kit migrate` trước khi deploy code mới.
+
+### Cách xếp hạng trong phòng và điểm xếp hạng
+
+Hạng của mỗi người trong một phòng tính theo **điểm thể thức**, không theo lượt giải cuối: Ao5 (phòng Ao5), Ao12 (phòng Ao12) hoặc single tốt nhất (Best of 3). Hòa thì lấy single tốt nhất. Người có điểm là DNF đứng sau người có điểm, người chưa đủ lượt đứng cuối (trong phòng đang chơi thì đây là xếp tạm). Multi-Blind giữ cách xếp riêng. Phép so sánh là `compareRoomStandings` ở `server/services/competition.ts`, dùng chung cho trạng thái phòng (`competitionRoomState`), lịch sử (`standingsFromResults`) và bảng Xếp hạng toàn hệ thống (`buildCompetitionLeaderboard`, cộng 10, 6, 4, 3, 2, 1 điểm theo hạng này). Hạng của các phòng cũ được tính lại theo luật mới khi mở trang vì không lưu sẵn.

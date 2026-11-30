@@ -339,6 +339,7 @@ export default function Rooms() {
       onRemoveSpectator={setRemovalTarget}
       submittedCount={submittedCount}
       playerCount={playerCount}
+      roundLimit={room.roundLimit}
     />
   );
 
