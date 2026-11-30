@@ -7,6 +7,8 @@ import {
   PLL_CASES,
   COLL_CASES,
   OLLCP_CASES,
+  OH_OLL_CASES,
+  OH_PLL_CASES,
   type CfopFamily,
 } from "./cfopCatalogData";
 
@@ -73,5 +75,7 @@ export const CFOP_COUNTS = {
   pll: PLL_CASES.length,
   coll: COLL_CASES.length,
   ollcp: OLLCP_CASES.length,
+  ohOll: OH_OLL_CASES.length,
+  ohPll: OH_PLL_CASES.length,
   all: CFOP_CASES.length,
 } as const;

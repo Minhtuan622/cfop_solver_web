@@ -26,6 +26,8 @@ export type LastLayerCatalogCase = {
     | "eg2"
     | "coll"
     | "ollcp"
+    | "oh-oll"
+    | "oh-pll"
     | "ll"
     | "l4e"
     | "sarah-intermediate"

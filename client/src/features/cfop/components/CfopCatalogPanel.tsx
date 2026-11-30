@@ -11,7 +11,7 @@ import {
 } from "@/features/last-layer/components/CatalogExplorer";
 import type { CfopCatalogCase } from "../lib/cfopCatalog";
 
-const LAST_LAYER_FAMILIES = new Set(["oll", "pll", "coll", "ollcp"]);
+const LAST_LAYER_FAMILIES = new Set(["oll", "pll", "coll", "ollcp", "oh-oll", "oh-pll"]);
 
 function CfopInlinePreview({
   state,
@@ -88,12 +88,14 @@ function CfopReplayPreview({
 }
 
 const FAMILY_OPTIONS = [
-  { value: "all", label: "ALL · F2L + OLL + PLL + COLL + OLLCP" },
+  { value: "all", label: "ALL · F2L + OLL + PLL + COLL + OLLCP + OH" },
   { value: "f2l", label: "F2L" },
   { value: "oll", label: "OLL" },
   { value: "pll", label: "PLL" },
   { value: "coll", label: "COLL" },
   { value: "ollcp", label: "OLLCP" },
+  { value: "oh-oll", label: "OH · OLL" },
+  { value: "oh-pll", label: "OH · PLL" },
 ] as const;
 
 export function CfopCatalogPanel({
