@@ -26,7 +26,7 @@ export type StudyLaneGroupId =
 
 export type StudyLaneGroup = {
   id: StudyLaneGroupId;
-  /** Khóa i18n của nhãn nhóm (nhóm một loại dùng nhãn của chính loại đó). */
+  /** Khóa i18n của nhãn nhóm: luôn là tên event (3×3×3, 5×5...), phương pháp nằm ở loại bên trong. */
   labelKey: string;
   /** Các loại luyện tập trong nhóm; phần tử đầu là loại mở khi bấm nhóm. */
   lanes: readonly StudyLane[];
@@ -49,12 +49,12 @@ export const STUDY_LANE_LABEL_KEYS: Readonly<Record<StudyLane, string>> = {
 
 export const STUDY_LANE_GROUPS: readonly StudyLaneGroup[] = [
   { id: "333", labelKey: "study.group333", lanes: ["lastLayer", "bld", "cfop", "roux"] },
-  { id: "twoByTwo", labelKey: STUDY_LANE_LABEL_KEYS.twoByTwo, lanes: ["twoByTwo"] },
-  { id: "pyraminx", labelKey: STUDY_LANE_LABEL_KEYS.pyraminx, lanes: ["pyraminx"] },
-  { id: "skewb", labelKey: STUDY_LANE_LABEL_KEYS.skewb, lanes: ["skewb"] },
-  { id: "sq1", labelKey: STUDY_LANE_LABEL_KEYS.sq1, lanes: ["sq1"] },
-  { id: "parity", labelKey: STUDY_LANE_LABEL_KEYS.parity, lanes: ["parity"] },
-  { id: "l2e", labelKey: STUDY_LANE_LABEL_KEYS.l2e, lanes: ["l2e"] },
+  { id: "twoByTwo", labelKey: "study.group222", lanes: ["twoByTwo"] },
+  { id: "pyraminx", labelKey: "study.groupPyraminx", lanes: ["pyraminx"] },
+  { id: "skewb", labelKey: "study.groupSkewb", lanes: ["skewb"] },
+  { id: "sq1", labelKey: "study.groupSq1", lanes: ["sq1"] },
+  { id: "parity", labelKey: "study.group444", lanes: ["parity"] },
+  { id: "l2e", labelKey: "study.group555", lanes: ["l2e"] },
   { id: "fto", labelKey: "study.groupFto", lanes: ["l3t", "l3t2"] },
 ];
 

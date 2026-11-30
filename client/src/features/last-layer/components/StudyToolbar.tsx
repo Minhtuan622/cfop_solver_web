@@ -102,7 +102,7 @@ export function StudyToolbar({
         })}
       </div>
 
-      {activeGroup.lanes.length > 1 ? (
+      {(
         <PillTabs<StudyLane>
           className="mt-3 max-w-full"
           variant="soft"
@@ -115,7 +115,7 @@ export function StudyToolbar({
             label: t(STUDY_LANE_LABEL_KEYS[id]),
           }))}
         />
-      ) : null}
+      )}
 
       <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
         <p className="mb-0 whitespace-nowrap text-sm tabular-nums text-muted">

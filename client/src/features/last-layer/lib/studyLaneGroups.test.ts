@@ -25,6 +25,19 @@ describe("Nhóm loại luyện tập", () => {
     expect(groupOfLane("twoByTwo").id).toBe("twoByTwo");
   });
 
+  it("nhãn nhóm luôn là tên event, không kèm phương pháp", () => {
+    expect(STUDY_LANE_GROUPS.map(group => group.labelKey)).toEqual([
+      "study.group333",
+      "study.group222",
+      "study.groupPyraminx",
+      "study.groupSkewb",
+      "study.groupSq1",
+      "study.group444",
+      "study.group555",
+      "study.groupFto",
+    ]);
+  });
+
   it("tiến độ nhóm cộng các loại đã biết và ưu tiên số của loại đang mở", () => {
     const group = STUDY_LANE_GROUPS.find(g => g.id === "333")!;
     const stored = {
