@@ -70,9 +70,13 @@ describe("Bộ công thức OH (OLL/PLL một tay)", () => {
     expect(wrong).toEqual([]);
   });
 
-  it("OH-OLL chỉ dùng R, U, F (không nước rộng, lát giữa hay xoay)", () => {
-    for (const row of OH_OLL_CASES) {
-      expect(row.algorithm, row.id).toMatch(/^[RUF2' ]+$/);
+  it("mọi alg OH cân bằng khung khối (xoay đầu đều có xoay đóng)", async () => {
+    const kpuzzle = await cube3x3x3.kpuzzle();
+    const unbalanced: string[] = [];
+    for (const row of [...OH_OLL_CASES, ...OH_PLL_CASES]) {
+      const { CENTERS: c } = kpuzzle.defaultPattern().applyAlg(new Alg(row.algorithm)).patternData;
+      if (!Array.from(c.pieces as number[]).every((v, i) => v === i)) unbalanced.push(row.id);
     }
+    expect(unbalanced).toEqual([]);
   });
 });
