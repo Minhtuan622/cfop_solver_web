@@ -6,7 +6,6 @@ import { trpc } from "@/lib/trpc";
 import { wcaEventName, wcaEventShortName } from "@/lib/wcaEvents";
 import { cn } from "@/lib/utils";
 import { CompetitionExplorer } from "./CompetitionExplorer";
-import { formatDayRange } from "../lib/wcaCalendar";
 import {
   formatAttempt,
   formatClock,
@@ -35,7 +34,12 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
 }
 
 function Heading({ children }: { children: React.ReactNode }) {
-  return <h4 className="mb-2 mt-0 text-sm font-semibold tracking-tight text-ink">{children}</h4>;
+  return <h4 className="mb-3 mt-0 text-base font-semibold tracking-tight text-ink">{children}</h4>;
+}
+
+/** Khối nội dung trong hộp thoại chi tiết; tự ẩn khi phần bên trong không có gì để hiện. */
+function Panel({ children, className }: { children: React.ReactNode; className?: string }) {
+  return <div className={cn("rounded-2xl bg-canvas p-5 empty:hidden sm:p-6", className)}>{children}</div>;
 }
 
 function Overview({ info }: { info: CompetitionInfo }) {
@@ -45,15 +49,16 @@ function Overview({ info }: { info: CompetitionInfo }) {
   const fee = formatEntryFee(info.entryFee, language);
   const open = formatDateTime(info.registrationOpen, language);
   const close = formatDateTime(info.registrationClose, language);
-  const range = formatDayRange(info.startDate, info.endDate, language);
   const map = mapsUrl(info);
   return (
     <section>
       <Heading>{t("wca.mine.info")}</Heading>
-      <dl className="m-0 grid gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
+      <dl className="m-0 grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
         <Fact label={t("wca.mine.dates")}>
-          {info.startDate === info.endDate ? info.startDate : `${info.startDate} → ${info.endDate}`}
-          <span className="text-muted"> · {range.days} {range.months}</span>
+          {info.startDate === info.endDate
+            ? formatDayHeading(info.startDate, language)
+            : `${formatDayHeading(info.startDate, language)} → ${formatDayHeading(info.endDate, language)}`}
+          <span className="block text-muted">{info.startDate.slice(0, 4)}</span>
         </Fact>
         <Fact label={t("wca.mine.venue")}>
           {[info.venue, info.venueAddress, info.venueDetails].filter(Boolean).join(" · ") || info.city}
@@ -122,11 +127,11 @@ function Rounds({ detail }: { detail: MyCompetitionDetail }) {
         <table className="w-full min-w-[34rem] text-left text-sm">
           <thead>
             <tr className="text-xs uppercase tracking-wide text-muted">
-              <th scope="col" className="py-1 pr-3 font-semibold">{t("wca.mine.round.col.round")}</th>
-              <th scope="col" className="py-1 pr-3 font-semibold">{t("wca.mine.round.col.format")}</th>
-              <th scope="col" className="py-1 pr-3 font-semibold">{t("wca.mine.round.col.limit")}</th>
-              <th scope="col" className="py-1 pr-3 font-semibold">{t("wca.mine.round.col.cutoff")}</th>
-              <th scope="col" className="py-1 font-semibold">{t("wca.mine.round.col.advance")}</th>
+              <th scope="col" className="py-2 pr-4 font-semibold">{t("wca.mine.round.col.round")}</th>
+              <th scope="col" className="py-2 pr-4 font-semibold">{t("wca.mine.round.col.format")}</th>
+              <th scope="col" className="py-2 pr-4 font-semibold">{t("wca.mine.round.col.limit")}</th>
+              <th scope="col" className="py-2 pr-4 font-semibold">{t("wca.mine.round.col.cutoff")}</th>
+              <th scope="col" className="py-2 font-semibold">{t("wca.mine.round.col.advance")}</th>
             </tr>
           </thead>
           <tbody>
@@ -140,13 +145,13 @@ function Rounds({ detail }: { detail: MyCompetitionDetail }) {
                       : formatRoundTime(round.eventId, round.timeLimitCentiseconds);
                 return (
                   <tr key={round.id} className="align-top odd:bg-surface-2/60">
-                    <td className="py-1.5 pr-3">
+                    <td className="py-2.5 pr-4">
                       <span className="font-semibold">{wcaEventShortName(group.eventId, language)}</span>{" "}
                       <span className="text-muted">#{round.round}</span>
                     </td>
-                    <td className="py-1.5 pr-3">{round.format ? t(`wca.mine.format.${round.format}`) : "—"}</td>
-                    <td className="py-1.5 pr-3 tabular-nums">{limit}</td>
-                    <td className="py-1.5 pr-3 tabular-nums">
+                    <td className="py-2.5 pr-4">{round.format ? t(`wca.mine.format.${round.format}`) : "—"}</td>
+                    <td className="py-2.5 pr-4 tabular-nums">{limit}</td>
+                    <td className="py-2.5 pr-4 tabular-nums">
                       {round.cutoff
                         ? t("wca.mine.cutoffValue", {
                             time: formatRoundTime(round.eventId, round.cutoff.centiseconds),
@@ -154,7 +159,7 @@ function Rounds({ detail }: { detail: MyCompetitionDetail }) {
                           })
                         : "—"}
                     </td>
-                    <td className="py-1.5">{advancementLabel(round, index === group.rounds.length - 1, t)}</td>
+                    <td className="py-2.5">{advancementLabel(round, index === group.rounds.length - 1, t)}</td>
                   </tr>
                 );
               })
@@ -194,7 +199,7 @@ function Counts({ detail }: { detail: MyCompetitionDetail }) {
   );
 }
 
-function Policies({ info }: { info: CompetitionInfo }) {
+function Policies({ info, compact = false }: { info: CompetitionInfo; compact?: boolean }) {
   const { language, t } = useLanguage();
   const yesNo = (value: boolean | null) => (value === null ? null : value ? t("wca.mine.yes") : t("wca.mine.no"));
   const date = (iso: string | null) => formatDateTime(iso, language);
@@ -225,7 +230,7 @@ function Policies({ info }: { info: CompetitionInfo }) {
     <section>
       <Heading>{t("wca.mine.policy")}</Heading>
       {shown.length ? (
-        <dl className="m-0 grid gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
+        <dl className={cn("m-0 grid gap-x-6 gap-y-4 sm:grid-cols-2", !compact && "lg:grid-cols-3")}>
           {shown.map(([label, value]) => (
             <Fact key={label} label={label}>
               {value}
@@ -296,20 +301,20 @@ function Schedule({ detail }: { detail: MyCompetitionDetail }) {
           <p className="mb-3 mt-0 text-xs text-muted">
             {t("wca.mine.scheduleNote", { zone: detail.schedule[0].timezone })}
           </p>
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-5">
             {days.map(day => (
               <div key={day.date}>
                 <h5 className="mb-1.5 mt-0 text-xs font-semibold uppercase tracking-wide text-muted">
                   {formatDayHeading(day.date, language)}
                 </h5>
-                <ul className="m-0 flex list-none flex-col gap-1 p-0">
+                <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
                   {day.items.map(item => {
                     const highlighted = item.eventId !== null && mine.has(item.eventId);
                     return (
                       <li
                         key={`${item.code}-${item.startTime}-${item.room}`}
                         className={cn(
-                          "grid grid-cols-[6.5rem_1fr] gap-x-3 rounded-lg px-3 py-1.5 text-sm sm:grid-cols-[6.5rem_1fr_auto]",
+                          "grid grid-cols-[6.5rem_1fr] gap-x-4 rounded-xl px-4 py-2.5 text-sm sm:grid-cols-[6.5rem_1fr_auto]",
                           highlighted ? "bg-primary-soft text-ink" : "bg-surface-2 text-ink"
                         )}
                       >
@@ -345,30 +350,30 @@ function Results({ detail }: { detail: MyCompetitionDetail }) {
           <table className="w-full min-w-[34rem] text-left text-sm">
             <thead>
               <tr className="text-xs uppercase tracking-wide text-muted">
-                <th scope="col" className="py-1 pr-3 font-semibold">{t("wca.mine.col.round")}</th>
-                <th scope="col" className="py-1 pr-3 font-semibold">{t("wca.mine.col.pos")}</th>
-                <th scope="col" className="py-1 pr-3 font-semibold">{t("wca.mine.col.best")}</th>
-                <th scope="col" className="py-1 pr-3 font-semibold">{t("wca.mine.col.average")}</th>
-                <th scope="col" className="py-1 font-semibold">{t("wca.mine.col.attempts")}</th>
+                <th scope="col" className="py-2 pr-4 font-semibold">{t("wca.mine.col.round")}</th>
+                <th scope="col" className="py-2 pr-4 font-semibold">{t("wca.mine.col.pos")}</th>
+                <th scope="col" className="py-2 pr-4 font-semibold">{t("wca.mine.col.best")}</th>
+                <th scope="col" className="py-2 pr-4 font-semibold">{t("wca.mine.col.average")}</th>
+                <th scope="col" className="py-2 font-semibold">{t("wca.mine.col.attempts")}</th>
               </tr>
             </thead>
             <tbody>
               {detail.results.map(row => (
                 <tr key={`${row.eventId}-${row.roundTypeId}`} className="align-top odd:bg-surface-2/60">
-                  <td className="py-1.5 pr-3">
+                  <td className="py-2.5 pr-4">
                     <span className="font-semibold">{wcaEventShortName(row.eventId, language)}</span>{" "}
                     <span className="text-muted">{t(`wca.mine.round.${row.roundTypeId}`)}</span>
                   </td>
-                  <td className="py-1.5 pr-3 tabular-nums">{row.position ?? "—"}</td>
-                  <td className="py-1.5 pr-3 tabular-nums">
+                  <td className="py-2.5 pr-4 tabular-nums">{row.position ?? "—"}</td>
+                  <td className="py-2.5 pr-4 tabular-nums">
                     {formatResultCell(row.eventId, "single", row.best)}
                     {row.singleRecord ? <span className="ml-1 text-xs font-semibold text-success">{row.singleRecord}</span> : null}
                   </td>
-                  <td className="py-1.5 pr-3 tabular-nums">
+                  <td className="py-2.5 pr-4 tabular-nums">
                     {formatResultCell(row.eventId, "average", row.average)}
                     {row.averageRecord ? <span className="ml-1 text-xs font-semibold text-success">{row.averageRecord}</span> : null}
                   </td>
-                  <td className="py-1.5 text-xs tabular-nums text-muted">
+                  <td className="py-2.5 text-xs tabular-nums text-muted">
                     {row.attempts.map(value => formatAttempt(row.eventId, value)).join(" · ")}
                   </td>
                 </tr>
@@ -450,21 +455,43 @@ export function MyCompetitionDetailView({ competitionId }: { competitionId: stri
   const detail = query.data;
   if (!detail) return null;
   return (
-    <div className="flex flex-col gap-5">
-      <Overview info={detail.competition} />
-      <Events detail={detail} />
-      <Counts detail={detail} />
-      <Rounds detail={detail} />
-      <Schedule detail={detail} />
-      <Results detail={detail} />
-      <Policies info={detail.competition} />
-      <Team info={detail.competition} />
-      <Links info={detail.competition} />
-      <CompetitionExplorer
-        competitionId={detail.competition.id}
-        eventIds={detail.competition.eventIds}
-        personal
-      />
+    <div className="flex flex-col gap-6">
+      <Panel>
+        <Overview info={detail.competition} />
+      </Panel>
+      <div className="grid gap-6 lg:grid-cols-12">
+        <div className="flex min-w-0 flex-col gap-6 lg:col-span-7">
+          <Panel>
+            <Events detail={detail} />
+          </Panel>
+          <Panel>
+            <Schedule detail={detail} />
+          </Panel>
+          <Panel>
+            <Rounds detail={detail} />
+          </Panel>
+          <Panel>
+            <Results detail={detail} />
+          </Panel>
+        </div>
+        <div className="flex min-w-0 flex-col gap-6 lg:col-span-5">
+          <Panel>
+            <Counts detail={detail} />
+          </Panel>
+          <Panel>
+            <Policies info={detail.competition} compact />
+          </Panel>
+          <Panel>
+            <Team info={detail.competition} />
+          </Panel>
+          <Panel>
+            <Links info={detail.competition} />
+          </Panel>
+        </div>
+      </div>
+      <Panel>
+        <CompetitionExplorer competitionId={detail.competition.id} eventIds={detail.competition.eventIds} personal />
+      </Panel>
     </div>
   );
 }
