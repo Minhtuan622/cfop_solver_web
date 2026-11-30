@@ -57,7 +57,6 @@ RUN corepack enable && corepack prepare pnpm@10.34.5 --activate
 
 # Dependencies first, so a source change does not reinstall them.
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-COPY patches ./patches
 RUN --mount=type=cache,id=s/eb7ab89b-d1f4-4cd1-a08c-40976b5b2ae9-/root/.local/share/pnpm/store,target=/root/.local/share/pnpm/store \
   pnpm install --frozen-lockfile
 
@@ -77,7 +76,6 @@ WORKDIR /app
 RUN corepack enable && corepack prepare pnpm@10.34.5 --activate
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-COPY patches ./patches
 RUN pnpm install --frozen-lockfile --prod
 
 # Only the build products travel into the runtime image. `.dockerignore`
