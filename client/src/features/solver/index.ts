@@ -16,3 +16,4 @@ export * from './components/SolverWizardStepper';
 export * from './components/SolverChooseStep';
 export * from './components/SolverFollowGuide';
 export * from './lib/followSteps';
+export * from './lib/solveMethods';

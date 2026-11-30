@@ -31,6 +31,13 @@ test("mở link 3×3 CFOP thì tự giải và vào thẳng màn Làm theo", asy
   ).toHaveAttribute("aria-current", "step");
 });
 
+test("mở link Roux thì tự giải và chia theo giai đoạn", async ({ page }) => {
+  await signedOut(page);
+  await page.goto("/?k=333roux&s=" + encodeURIComponent("R U R' U' F2 R"));
+  await expect(page.getByTestId("follow-moves")).toBeVisible({ timeout: 180_000 });
+  await expect(page.getByText(/^Bước 1 \/ \d+ · \d+ nước$/)).toBeVisible();
+});
+
 test("mở link lời giải ngắn thì tự giải và hiện từng nhóm nước", async ({ page }) => {
   await signedOut(page);
   await page.goto("/?k=fm&s=" + encodeURIComponent("R U R' U'"));

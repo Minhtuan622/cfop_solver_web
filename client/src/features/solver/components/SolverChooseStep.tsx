@@ -1,79 +1,68 @@
 import { Button } from "@/components/ui/Button";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
+import type { SolveMethod } from "../lib/solveMethods";
 import { SolverDetails } from "./SolverDetails";
-
-export type SolverMethodChoice = "cfop" | "fm";
 
 export type SolverOtherOption = { id: string; label: string };
 
-/** Màn 1: chọn dạy từng bước hay lời giải ngắn; khối và phương pháp khác nằm ở phần mở rộng. */
+/**
+ * Màn 1: chọn phương pháp giải. Thẻ phương pháp lấy từ `SOLVE_METHODS` (thêm phương pháp mới
+ * không cần sửa màn này); khối khác và phương pháp có giao diện riêng nằm ở phần mở rộng.
+ */
 export function SolverChooseStep({
-  choice,
-  onChoiceChange,
+  methods,
+  selectedId,
+  onSelect,
   otherOptions,
   onPickOther,
   onContinue,
 }: {
-  choice: SolverMethodChoice;
-  onChoiceChange: (next: SolverMethodChoice) => void;
+  methods: readonly SolveMethod[];
+  selectedId: string;
+  onSelect: (id: string) => void;
   otherOptions: readonly SolverOtherOption[];
   onPickOther: (id: string) => void;
   onContinue: () => void;
 }) {
   const { t } = useLanguage();
-  const cards: ReadonlyArray<{
-    id: SolverMethodChoice;
-    title: string;
-    badge: string;
-    hint: string;
-  }> = [
-    {
-      id: "cfop",
-      title: t("solverWizard.teach.title"),
-      badge: t("solverWizard.teach.badge"),
-      hint: t("solverWizard.teach.hint"),
-    },
-    {
-      id: "fm",
-      title: t("solverWizard.short.title"),
-      badge: t("solverWizard.short.badge"),
-      hint: t("solverWizard.short.hint"),
-    },
-  ];
 
   return (
     <div className="flex flex-col gap-4">
       <div
-        className="grid grid-cols-1 gap-4 md:grid-cols-2"
+        className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3"
         role="group"
         aria-label={t("solverWizard.choiceLabel")}
       >
-        {cards.map(card => {
-          const active = choice === card.id;
+        {methods.map(method => {
+          const active = selectedId === method.id;
           return (
             <button
-              key={card.id}
+              key={method.id}
               type="button"
               aria-pressed={active}
-              onClick={() => onChoiceChange(card.id)}
+              onClick={() => onSelect(method.id)}
               className={cn(
                 "flex flex-col gap-2 rounded-card p-5 text-left transition-colors focus-visible:ring-4 focus-visible:ring-primary/20 sm:p-6",
                 active ? "bg-primary-soft" : "bg-surface hover:bg-surface-2"
               )}
             >
               <span className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-lg font-semibold tracking-tight text-ink">{card.title}</span>
-                <span
-                  className={cn(
-                    "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold",
-                    active ? "bg-primary text-on-primary" : "bg-surface-2 text-muted"
-                  )}
-                >
-                  {card.badge}
+                <span className="text-lg font-semibold tracking-tight text-ink">
+                  {t(method.labelKey)}
                 </span>
+                {method.badgeKey ? (
+                  <span
+                    className={cn(
+                      "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold",
+                      active ? "bg-primary text-on-primary" : "bg-surface-2 text-muted"
+                    )}
+                  >
+                    {t(method.badgeKey)}
+                  </span>
+                ) : null}
               </span>
-              <span className="text-sm text-muted">{card.hint}</span>
+              <span className="text-sm text-muted">{t(method.hintKey)}</span>
             </button>
           );
         })}

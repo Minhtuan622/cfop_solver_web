@@ -15,7 +15,7 @@ export function SolverFollowGuide({
   activeIndex,
   cursor,
   total,
-  shortSolution = false,
+  chunkedSummary,
   onSeek,
   onStep,
   onRestart,
@@ -26,8 +26,8 @@ export function SolverFollowGuide({
   activeIndex: number;
   cursor: number;
   total: number;
-  /** Lời giải ngắn (chia nhóm) thay vì các bước CFOP. */
-  shortSolution?: boolean;
+  /** Lời giải chia nhóm nước (không có giai đoạn): dòng tóm tắt thay cho "Bước i / n". */
+  chunkedSummary?: string;
   onSeek: (cursor: number) => void;
   onStep: (delta: number) => void;
   onRestart: () => void;
@@ -49,8 +49,8 @@ export function SolverFollowGuide({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="mb-1 text-xs font-semibold tracking-[0.12em] text-muted uppercase">
-            {shortSolution
-              ? t("solverWizard.follow.shortOf", { count: total })
+            {chunkedSummary
+              ? chunkedSummary
               : t("solverWizard.follow.stepOf", {
                   index: activeIndex + 1,
                   total: steps.length,

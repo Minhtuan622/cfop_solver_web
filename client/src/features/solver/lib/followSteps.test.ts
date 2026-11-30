@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { activeFollowStep, cfopFollowSteps, chunkFollowSteps } from "./followSteps";
+import { activeFollowStep, phaseFollowSteps, chunkFollowSteps } from "./followSteps";
 
 const PHASES = [
   { name: "cross", moves: ["U2", "F2", "U2", "D'", "B'", "R"] },
@@ -9,8 +9,8 @@ const PHASES = [
 ];
 
 describe("các bước làm theo", () => {
-  it("lời giải CFOP chia theo giai đoạn, bỏ giai đoạn trống và cộng dồn vị trí", () => {
-    const steps = cfopFollowSteps(PHASES, name => name.toUpperCase());
+  it("lời giải chia theo giai đoạn của phương pháp, bỏ giai đoạn trống và cộng dồn vị trí", () => {
+    const steps = phaseFollowSteps(PHASES, name => name.toUpperCase());
     expect(steps.map(step => step.key)).toEqual(["cross", "f2l_BR", "oll"]);
     expect(steps.map(step => [step.start, step.end])).toEqual([[0, 6], [6, 11], [11, 14]]);
     expect(steps[1]!.title).toBe("F2L_BR");
@@ -33,7 +33,7 @@ describe("các bước làm theo", () => {
   });
 
   it("bước hiện tại theo con trỏ: 0 thuộc bước đầu, biên thuộc bước vừa xong", () => {
-    const steps = cfopFollowSteps(PHASES, name => name);
+    const steps = phaseFollowSteps(PHASES, name => name);
     expect(activeFollowStep(steps, 0)).toBe(0);
     expect(activeFollowStep(steps, 1)).toBe(0);
     expect(activeFollowStep(steps, 6)).toBe(0);

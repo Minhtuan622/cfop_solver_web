@@ -48,7 +48,7 @@ test("scramble sai ký hiệu báo lỗi dễ hiểu thay vì treo", async ({ pa
 test("lời giải ngắn (3×3 FM) giải scramble và hiện từng nhóm nước", async ({ page }) => {
   await signedOut(page);
   await page.goto("/");
-  await page.getByRole("button", { name: /Tìm lời giải ngắn/ }).click();
+  await page.getByRole("button", { name: /^Lời giải ngắn/ }).click();
   await page.getByRole("button", { name: "Tiếp tục" }).click();
   await page.getByRole("button", { name: "Ký hiệu scramble" }).click();
   await page.locator("#home-scramble").fill("R U R' U' F2 R");
@@ -61,7 +61,7 @@ test("lời giải ngắn (3×3 FM) giải scramble và hiện từng nhóm nư�
 test("lời giải ngắn: khối tô màu đã giải sẵn thì báo không cần xoay", async ({ page }) => {
   await signedOut(page);
   await page.goto("/");
-  await page.getByRole("button", { name: /Tìm lời giải ngắn/ }).click();
+  await page.getByRole("button", { name: /^Lời giải ngắn/ }).click();
   await page.getByRole("button", { name: "Tiếp tục" }).click();
   await expect(page.getByRole("button", { name: "Tô màu" })).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("button", { name: /Giải khối của tôi/ })).toBeEnabled({ timeout: 60_000 });

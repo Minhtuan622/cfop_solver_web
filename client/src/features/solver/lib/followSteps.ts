@@ -13,8 +13,8 @@ export type FollowStep = {
 
 type PhaseLike = { name: string; moves: readonly string[] };
 
-/** Chia lời giải CFOP theo giai đoạn (Cross, F2L, OLL, PLL...), bỏ giai đoạn không có nước. */
-export function cfopFollowSteps(
+/** Chia lời giải theo giai đoạn của phương pháp (CFOP: Cross, F2L, OLL, PLL; Roux: FB, SB, CMLL, LSE...), bỏ giai đoạn không có nước. */
+export function phaseFollowSteps(
   phases: readonly PhaseLike[],
   titleFor: (name: string) => string
 ): FollowStep[] {
@@ -34,7 +34,7 @@ export function cfopFollowSteps(
   return steps;
 }
 
-/** Chia một chuỗi nước dài (lời giải ngắn) thành các nhóm nhỏ để làm theo từng nhóm. */
+/** Chia một chuỗi nước dài, không có giai đoạn (ví dụ lời giải ngắn), thành các nhóm nhỏ để làm theo từng nhóm. */
 export function chunkFollowSteps(
   moves: readonly string[],
   titleFor: (index: number, total: number) => string,

@@ -129,18 +129,19 @@ afterEach(() => cleanup());
 const goToInput = () => fireEvent.click(screen.getByRole("button", { name: "Tiếp tục" }));
 
 describe("the Rubik solver workspace", () => {
-  it("opens on the method step with one heading, a three-step path and two clear choices", () => {
+  it("opens on the method step with one heading, a three-step path and every registered method", () => {
     render(<Home />);
 
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     const steps = within(screen.getByRole("navigation", { name: "Các bước giải" }));
-    expect(steps.getByRole("button", { name: /Chọn cách giải/ })).toHaveAttribute("aria-current", "step");
+    expect(steps.getByRole("button", { name: /Chọn phương pháp/ })).toHaveAttribute("aria-current", "step");
     expect(steps.getByRole("button", { name: /Nhập khối/ })).toBeDisabled();
     expect(steps.getByRole("button", { name: /Làm theo/ })).toBeDisabled();
 
-    const choices = within(screen.getByRole("group", { name: "Cách giải" }));
-    expect(choices.getByRole("button", { name: /Dạy tôi giải từng bước/ })).toHaveAttribute("aria-pressed", "true");
-    expect(choices.getByRole("button", { name: /Tìm lời giải ngắn/ })).toHaveAttribute("aria-pressed", "false");
+    const choices = within(screen.getByRole("group", { name: "Phương pháp giải" }));
+    expect(choices.getByRole("button", { name: /^CFOP/ })).toHaveAttribute("aria-pressed", "true");
+    expect(choices.getByRole("button", { name: /^Roux/ })).toHaveAttribute("aria-pressed", "false");
+    expect(choices.getByRole("button", { name: /^Lời giải ngắn/ })).toHaveAttribute("aria-pressed", "false");
     expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
   });
 
@@ -201,7 +202,7 @@ describe("the Rubik solver workspace", () => {
 
   it("finds a short solution through the same cube input", async () => {
     render(<Home />);
-    fireEvent.click(screen.getByRole("button", { name: /Tìm lời giải ngắn/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^Lời giải ngắn/ }));
     goToInput();
     fireEvent.click(screen.getByRole("button", { name: "Ký hiệu scramble" }));
     fireEvent.change(screen.getByRole("textbox"), { target: { value: "R U R'" } });
@@ -214,12 +215,40 @@ describe("the Rubik solver workspace", () => {
     expect(within(screen.getByTestId("follow-moves")).getAllByRole("button")).toHaveLength(3);
   });
 
+  it("solves with Roux through the same steps and shows its own stages", async () => {
+    mocks.short.mockResolvedValue({
+      scramble: "R U R'",
+      solution: "L U L' R U R' M U M'",
+      moves: 9,
+      phases: [
+        { name: "First Block", moves: ["L", "U", "L'"] },
+        { name: "Second Block", moves: ["R", "U", "R'"] },
+        { name: "CMLL", moves: [] },
+        { name: "LSE", moves: ["M", "U", "M'"] },
+      ],
+    });
+    render(<Home />);
+    fireEvent.click(screen.getByRole("button", { name: /^Roux/ }));
+    goToInput();
+    fireEvent.click(screen.getByRole("button", { name: "Ký hiệu scramble" }));
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "R U R'" } });
+    fireEvent.click(screen.getByRole("button", { name: /Giải khối của tôi/ }));
+
+    await waitFor(() => expect(mocks.short).toHaveBeenCalledWith("333roux", "R U R'"));
+    expect(await screen.findByText(/^Bước 1 \/ 3 · 3 nước$/)).toBeInTheDocument();
+    expect(screen.getAllByText("Khối đầu (FB)").length).toBeGreaterThan(0);
+    const all = within(screen.getByTestId("full-solution"));
+    for (const stage of ["Khối đầu (FB)", "Khối thứ hai (SB)", "LSE (sáu cạnh cuối)"])
+      expect(all.getByText(stage)).toBeInTheDocument();
+    expect(all.queryByText(/CMLL/)).not.toBeInTheDocument();
+  });
+
   it("builds a 3-Style memo and renders the BLD report from the other methods list", async () => {
     mocks.bld.mockResolvedValue(bldResult());
     render(<Home />);
 
     fireEvent.click(screen.getByText("Khối khác hoặc phương pháp khác?"));
-    fireEvent.click(screen.getByRole("button", { name: "3×3 BLD" }));
+    fireEvent.click(screen.getByRole("button", { name: "3×3 BLD (bịt mắt)" }));
     await waitFor(() => expect(screen.getByRole("button", { name: /TẠO MEMO 3-STYLE/ })).toBeEnabled());
     fireEvent.click(screen.getByRole("button", { name: /TẠO MEMO 3-STYLE/ }));
 
