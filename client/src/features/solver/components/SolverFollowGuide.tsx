@@ -19,6 +19,7 @@ export function SolverFollowGuide({
   onSeek,
   onStep,
   onRestart,
+  notice,
   children,
 }: {
   steps: readonly FollowStep[];
@@ -30,6 +31,8 @@ export function SolverFollowGuide({
   onSeek: (cursor: number) => void;
   onStep: (delta: number) => void;
   onRestart: () => void;
+  /** Lưu ý đặt ngay trên các nước (ví dụ xoay khối trước khi giải). */
+  notice?: ReactNode;
   /** Phần mở rộng bên dưới (cả lời giải, báo cáo chi tiết). */
   children?: ReactNode;
 }) {
@@ -79,6 +82,8 @@ export function SolverFollowGuide({
           </Button>
         </div>
       </div>
+
+      {notice}
 
       <div
         className="h-1.5 w-full overflow-hidden rounded-full bg-surface-3"

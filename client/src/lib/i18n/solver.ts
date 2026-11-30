@@ -176,6 +176,10 @@ export const solverWords: Dictionary = {
   "solverWizard.follow.prevStep": ["Bước trước", "Previous step"],
   "solverWizard.follow.nextStep": ["Bước sau", "Next step"],
   "solverWizard.follow.done": ["Khối đã giải xong", "The cube is solved"],
+  "solverWizard.follow.alreadySolved": [
+    "Khối này đã được giải sẵn, không cần xoay nước nào.",
+    "This cube is already solved, no moves are needed.",
+  ],
   "solverWizard.follow.again": ["Giải khối khác", "Solve another cube"],
   "solverWizard.follow.all": ["Xem cả lời giải", "See the whole solution"],
   "solverWizard.follow.legend": ["Cách đọc ký hiệu", "How to read the notation"],

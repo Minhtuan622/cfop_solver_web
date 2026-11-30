@@ -14,12 +14,12 @@ test("bộ giải không gọi CDN ngoài và vẫn giải được khi offline"
   });
 
   await page.goto("/");
+  await page.getByRole("button", { name: "Tiếp tục" }).click();
+  await page.getByRole("button", { name: "Ký hiệu scramble" }).click();
   await page.locator("#home-scramble").fill("R U R' U'");
-  await page.getByRole("button", { name: /Tìm cách giải/ }).click();
+  await page.getByRole("button", { name: /Giải khối của tôi/ }).click();
 
-  await expect(page.getByText(/^\d+ nước · \d+ bước$/)).toBeVisible({
-    timeout: 60_000,
-  });
+  await expect(page.getByTestId("follow-moves")).toBeVisible({ timeout: 60_000 });
 
   expect(cdnRequests).toEqual([]);
   expect(solverWasm.length).toBeGreaterThan(0);
@@ -27,15 +27,17 @@ test("bộ giải không gọi CDN ngoài và vẫn giải được khi offline"
   for (const url of solverWasm) expect(new URL(url).origin).toBe(origin);
 
   await context.setOffline(true);
-  await expect(page.getByRole("button", { name: /Tìm cách giải/ })).toBeVisible({
+  await page
+    .getByRole("navigation", { name: "Các bước giải" })
+    .getByRole("button", { name: /Nhập khối/ })
+    .click();
+  await expect(page.getByRole("button", { name: /Giải khối của tôi/ })).toBeVisible({
     timeout: 60_000,
   });
   await page.locator("#home-scramble").fill("F R U R' U' F'");
-  await page.getByRole("button", { name: /Tìm cách giải/ }).click();
+  await page.getByRole("button", { name: /Giải khối của tôi/ }).click();
 
-  await expect(page.getByText(/^\d+ nước · \d+ bước$/)).toBeVisible({
-    timeout: 60_000,
-  });
+  await expect(page.getByTestId("follow-moves")).toBeVisible({ timeout: 60_000 });
   await expect(page.getByText("Không thể chạy solver")).toHaveCount(0);
   expect(cdnRequests).toEqual([]);
 

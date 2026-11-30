@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { openOtherSolver } from "./helpers/solverNav";
 
 async function signedOut(page: Page) {
   await page.route("**/api/trpc/cfopAccount.me**", route =>
@@ -23,10 +24,7 @@ for (const { name, scramble } of CASES) {
     const errors: string[] = [];
     page.on("pageerror", error => errors.push(String(error).slice(0, 200)));
     await signedOut(page);
-    await page.goto("/");
-
-    await page.getByLabel("Loại khối").click();
-    await page.getByRole("option", { name }).click();
+    await openOtherSolver(page, name);
     await expect(page.locator("#home-scramble")).not.toHaveValue("", { timeout: 30_000 });
     await page.locator("#home-scramble").fill(scramble);
     await page.getByRole("button", { name: "Tìm cách giải" }).click();
@@ -41,32 +39,40 @@ for (const { name, scramble } of CASES) {
 
 test("scramble sai ký hiệu báo lỗi dễ hiểu thay vì treo", async ({ page }) => {
   await signedOut(page);
-  await page.goto("/");
-  await page.getByLabel("Loại khối").click();
-  await page.getByRole("option", { name: "2×2×2" }).click();
+  await openOtherSolver(page, "2×2×2");
   await page.locator("#home-scramble").fill("Q Q Q");
   await page.getByRole("button", { name: "Tìm cách giải" }).click();
   await expect(page.getByRole("alert")).toBeVisible({ timeout: 60_000 });
 });
 
-test("tab 3×3 FM tìm lời giải ngắn cho scramble có sẵn", async ({ page }) => {
+test("lời giải ngắn (3×3 FM) giải scramble và hiện từng nhóm nước", async ({ page }) => {
   await signedOut(page);
   await page.goto("/");
-  await page.getByLabel("Loại khối").click();
-  await page.getByRole("option", { name: "3×3 FM" }).click();
-  await expect(page.locator("#home-scramble")).not.toHaveValue("", { timeout: 30_000 });
-  await page.getByRole("button", { name: "Tìm cách giải" }).click();
-  const solution = page.getByTestId("other-puzzle-solution");
-  await expect(solution).toBeVisible({ timeout: 120_000 });
-  await expect(solution).not.toHaveText("");
+  await page.getByRole("button", { name: /Tìm lời giải ngắn/ }).click();
+  await page.getByRole("button", { name: "Tiếp tục" }).click();
+  await page.getByRole("button", { name: "Ký hiệu scramble" }).click();
+  await page.locator("#home-scramble").fill("R U R' U' F2 R");
+  await page.getByRole("button", { name: /Giải khối của tôi/ }).click();
+  await expect(page.getByTestId("follow-moves")).toBeVisible({ timeout: 120_000 });
+  await expect(page.getByText(/Lời giải ngắn · \d+ nước/).first()).toBeVisible();
+  await expect(page.getByRole("alert")).toHaveCount(0);
 });
 
-for (const [id, name] of [["222", "2×2×2"], ["pyram", "Pyraminx"], ["skewb", "Skewb"], ["minx", "Megaminx"], ["333fm", "3×3 FM"]] as const) {
+test("lời giải ngắn: khối tô màu đã giải sẵn thì báo không cần xoay", async ({ page }) => {
+  await signedOut(page);
+  await page.goto("/");
+  await page.getByRole("button", { name: /Tìm lời giải ngắn/ }).click();
+  await page.getByRole("button", { name: "Tiếp tục" }).click();
+  await expect(page.getByRole("button", { name: "Tô màu" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: /Giải khối của tôi/ })).toBeEnabled({ timeout: 60_000 });
+  await page.getByRole("button", { name: /Giải khối của tôi/ }).click();
+  await expect(page.getByText("Khối này đã được giải sẵn")).toBeVisible({ timeout: 120_000 });
+});
+
+for (const [id, name] of [["222", "2×2×2"], ["pyram", "Pyraminx"], ["skewb", "Skewb"], ["minx", "Megaminx"]] as const) {
   test(`${name}: nhóm Xáo trộn / Trạng thái có mặt và tô màu giải được`, async ({ page }) => {
     await signedOut(page);
-    await page.goto("/");
-    await page.getByLabel("Loại khối").click();
-    await page.getByRole("option", { name }).click();
+    await openOtherSolver(page, name);
     await expect(page.getByRole("button", { name: "Xáo trộn" })).toBeVisible();
     await page.getByRole("button", { name: "Trạng thái cube" }).click();
 
@@ -86,9 +92,7 @@ for (const [id, name] of [["222", "2×2×2"], ["pyram", "Pyraminx"], ["skewb", "
 
 test("Clock: nhập trạng thái bằng mặt số rồi giải", async ({ page }) => {
   await signedOut(page);
-  await page.goto("/");
-  await page.getByLabel("Loại khối").click();
-  await page.getByRole("option", { name: "Clock" }).click();
+  await openOtherSolver(page, "Clock");
   await page.getByRole("button", { name: "Trạng thái" }).click();
   for (const dial of [2, 3, 5, 6]) await page.locator(`[data-dial="${dial - 1}"]`).click();
   await page.locator('[data-dial="9"]').click({ button: "right" });

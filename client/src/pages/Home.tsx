@@ -5,6 +5,7 @@ import { StatusFeedback } from "@/components/ui/StudioUI";
 import { CubeNet, SOLVED_STATE } from "@/components/common/CubeNet";
 import { BldReport } from "@/features/bld";
 import {
+  CROSS_COLOR_KEY,
   CfopReport,
   LastLayerOutcomeBanner,
   OpeningOutcomeBanner,
@@ -567,6 +568,22 @@ export default function Home() {
     }
   };
   const solveLabel = t("solverWizard.solve");
+  const setupNotice =
+    solverKind === "cfop" && result ? (
+      <div className="flex flex-wrap items-center gap-2 rounded-xl bg-surface-2 px-3 py-2 text-sm text-ink">
+        <span className="font-semibold">{t("home.setupRotationLabel")}</span>
+        {setupRotation ? (
+          <code className="rounded-md bg-surface px-2 py-0.5 font-mono font-semibold">
+            {setupRotation}
+          </code>
+        ) : null}
+        <span className="text-muted">
+          {setupRotation
+            ? t("home.setupRotationHint", { color: t(CROSS_COLOR_KEY[crossColor] ?? "") })
+            : t("home.setupRotationNone", { color: t(CROSS_COLOR_KEY[crossColor] ?? "") })}
+        </span>
+      </div>
+    ) : null;
 
   const inputStep = (
     <div className="flex flex-col gap-4">
@@ -666,7 +683,7 @@ export default function Home() {
     </div>
   ) : (
     <div className="grid grid-cols-12 items-start gap-6">
-      <div className="col-span-12 lg:sticky lg:top-20 lg:col-span-6">
+      <div className="order-2 col-span-12 lg:sticky lg:top-20 lg:order-1 lg:col-span-6">
         <SolverSolutionPanel
           view="3d"
           onViewChange={() => undefined}
@@ -714,7 +731,17 @@ export default function Home() {
           <LastLayerOutcomeBanner telemetry={lastLayerTelemetry} />
         ) : null}
       </div>
-      <div className="col-span-12 flex flex-col gap-4 lg:col-span-6">
+      <div className="order-1 col-span-12 flex flex-col gap-4 lg:order-2 lg:col-span-6">
+        {guideSteps.length === 0 ? (
+          <section className="flex flex-col items-start gap-3 rounded-card bg-surface p-5 sm:p-6">
+            <h2 className="text-xl font-semibold tracking-tight text-ink">
+              {t("solverWizard.follow.alreadySolved")}
+            </h2>
+            <Button type="button" variant="soft" size="md" onClick={() => setStep("input")}>
+              {t("solverWizard.follow.again")}
+            </Button>
+          </section>
+        ) : (
         <SolverFollowGuide
           steps={guideSteps}
           activeIndex={activeGuide}
@@ -724,6 +751,7 @@ export default function Home() {
           onSeek={next => selectCursor(next, "seek")}
           onStep={delta => selectCursor(cursor + delta, "step")}
           onRestart={() => setStep("input")}
+          notice={setupNotice}
         >
           <SolverDetails summary={t("solverWizard.follow.all")}>
             {solverKind === "fm" ? (
@@ -757,6 +785,7 @@ export default function Home() {
             <ShareLinkButton url={shareUrl} />
           </div>
         </SolverFollowGuide>
+        )}
       </div>
     </div>
   );

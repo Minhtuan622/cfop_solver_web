@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openOtherSolver } from "./helpers/solverNav";
 
 test("lane Roux: mở, thấy 42 case CMLL, chọn bộ LSE", async ({ page }) => {
   await page.goto("/study?lane=roux");
@@ -17,9 +18,7 @@ test("trang Giải: 3×3 Roux giải theo giai đoạn FB, SB, CMLL, LSE", async
   await page.route("**/api/trpc/cfopAccount.me**", route =>
     route.fulfill({ contentType: "application/json", body: JSON.stringify([{ result: { data: { json: null } } }]) })
   );
-  await page.goto("/");
-  await page.getByLabel("Loại khối").click();
-  await page.getByRole("option", { name: "3×3 Roux" }).click();
+  await openOtherSolver(page, "3×3 Roux");
   await expect(page.locator("#home-scramble")).not.toHaveValue("", { timeout: 30_000 });
   await page.locator("#home-scramble").fill("R U R' F2 D L B' U2 R F' D2 L' U");
   await page.getByRole("button", { name: "Tìm cách giải" }).click();
