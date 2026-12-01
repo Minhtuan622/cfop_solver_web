@@ -25,6 +25,8 @@ export default function Replay() {
   const link = useMemo(() => parseReplayLink(search), [search]);
   const [checked, setChecked] = useState<Checked>({ status: "checking" });
   const [runId, setRunId] = useState(0);
+  // Link xem lại cũ không mang các giai đoạn: tìm lại từ dữ liệu kỷ lục để vẫn hiện từng giai đoạn.
+  const [recoveredSteps, setRecoveredSteps] = useState<string | null>(null);
 
   useEffect(() => {
     if (!link) return;
@@ -47,6 +49,18 @@ export default function Replay() {
       .catch(() => {
         if (!cancelled) setChecked({ status: "invalid" });
       });
+    return () => {
+      cancelled = true;
+    };
+  }, [link]);
+
+  useEffect(() => {
+    setRecoveredSteps(null);
+    if (!link || link.steps) return;
+    let cancelled = false;
+    void import("@/features/wca/lib/wrReconstructions").then(({ wrStepsForLink }) => {
+      if (!cancelled) setRecoveredSteps(wrStepsForLink(link.eventId, link.scramble, link.solution));
+    });
     return () => {
       cancelled = true;
     };
@@ -101,7 +115,7 @@ export default function Replay() {
         </div>
         {/* Cả hàng dưới: lời giải dài (4×4, 5×5 hơn 15 giai đoạn) chảy hai cột thay vì kéo cột phải dài hơn khối 3D. */}
         <SectionCard title={t("replay.solution")} className="lg:col-span-2">
-          <SolutionSteps text={link.steps ?? link.solution} ariaLabel={t("replay.solution")} columns />
+          <SolutionSteps text={link.steps ?? recoveredSteps ?? link.solution} ariaLabel={t("replay.solution")} columns />
         </SectionCard>
       </div>
     </div>

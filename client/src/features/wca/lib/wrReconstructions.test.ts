@@ -11,6 +11,7 @@ import {
   practiceHref,
   replayHref,
   squareOneSolution,
+  wrStepsForLink,
   videoHref,
   wrEntriesFor,
   type WrAttempt,
@@ -147,4 +148,26 @@ describe("xem lại 3D: lời giải chạy nguyên trong khung WCA", () => {
       expect(result.ok, "khối giải xong").toBe(true);
     });
   }
+});
+
+describe("wrStepsForLink: link xem lại cũ không có tham số steps", () => {
+  const withSolution = WR_RECONSTRUCTIONS.flatMap(entry =>
+    entry.attempts.filter(attempt => attempt.solution && ["333", "444", "555", "sq1", "333oh"].includes(entry.eventId)).map(attempt => ({ entry, attempt }))
+  );
+
+  it("tìm lại lời giải kèm chú thích từ event, scramble và lời giải trong link", () => {
+    expect(withSolution.length).toBeGreaterThan(0);
+    for (const { entry, attempt } of withSolution) {
+      const params = new URLSearchParams(replayHref(entry.eventId, attempt)!.split("?")[1]);
+      const found = wrStepsForLink(entry.eventId, params.get("scramble")!, params.get("solution")!);
+      expect(found, `${entry.eventId} ${entry.kind} lượt ${attempt.n}`).toBe(attempt.solution);
+    }
+  });
+
+  it("không trả về gì khi lời giải hay scramble không phải của lượt kỷ lục", () => {
+    const { entry, attempt } = withSolution[0]!;
+    expect(wrStepsForLink(entry.eventId, attempt.scramble!, "R U R' U'")).toBeNull();
+    expect(wrStepsForLink(entry.eventId, "R U", plainSolution(attempt.solution!))).toBeNull();
+    expect(wrStepsForLink("666", attempt.scramble!, plainSolution(attempt.solution!))).toBeNull();
+  });
 });
