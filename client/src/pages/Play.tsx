@@ -8,6 +8,7 @@ import { PlayCubeOverlay } from "@/features/play/components/PlayCubeOverlay";
 import { PlayHistoryPanel } from "@/features/play/components/PlayHistoryPanel";
 import { PlayKeysPanel } from "@/features/play/components/PlayKeysPanel";
 import { PlayModeTabs } from "@/features/play/components/PlayModeTabs";
+import { PlayPuzzleTabs } from "@/features/play/components/PlayPuzzleTabs";
 import { PlayRacePanel } from "@/features/play/components/PlayRacePanel";
 import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
 import type { PlayMode, RaceStatus } from "@/features/play/lib/playTypes";
@@ -17,10 +18,19 @@ import { cn } from "@/lib/utils";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Cube3DGuide } from "@/components/common/Cube3DGuide";
 import { applyFastMoves, SOLVED_FAST_STATE, stateFromScramble } from "@/lib/fastCube";
-import { randomThreeByThreeScramble } from "@/lib/cubeScramble";
+import {
+  isPlayMoveAllowed,
+  isPlaySolved,
+  playDimension,
+  playPuzzleLabel,
+  randomPlayScramble,
+  readPlayPuzzle,
+  usesLayerSelection,
+  writePlayPuzzle,
+  type PlayPuzzle,
+} from "@/features/play/lib/playPuzzles";
 import {
   DEFAULT_LAYER_SELECTION,
-  facesUniform,
   inspectionPenalty,
   normalizePlayKey,
   playActionForKey,
@@ -31,6 +41,7 @@ import {
   clearPlayHistory,
   deletePlayHistory,
   formatPlayTime,
+  playEntryPuzzle,
   readPlayHistory,
   type PlayHistoryEntry,
 } from "@/features/play/lib/playHistory";
@@ -38,6 +49,7 @@ import {
 export default function PlayPage() {
   const { t } = useLanguage();
   const [mode, setMode] = useState<PlayMode>("free");
+  const [puzzle, setPuzzle] = useState<PlayPuzzle>(readPlayPuzzle);
   const [state, setState] = useState(SOLVED_FAST_STATE);
   const stateRef = useRef(SOLVED_FAST_STATE);
   const prevStateRef = useRef(SOLVED_FAST_STATE);
@@ -49,7 +61,7 @@ export default function PlayPage() {
   const [moveCount, setMoveCount] = useState(0);
   const moveCountRef = useRef(0);
   const movesRef = useRef<string[]>([]);
-  const [scramble, setScramble] = useState(() => randomThreeByThreeScramble());
+  const [scramble, setScramble] = useState(() => randomPlayScramble(puzzle));
   const [status, setStatus] = useState<RaceStatus>("idle");
   const statusRef = useRef<RaceStatus>(status);
   const [inspectionLeft, setInspectionLeft] = useState(15);
@@ -86,7 +98,7 @@ export default function PlayPage() {
     setSelection(DEFAULT_LAYER_SELECTION);
   };
 
-  const resetCube = (freshScramble: boolean) => {
+  const resetCube = (freshScramble: boolean, nextPuzzle: PlayPuzzle = puzzle) => {
     stateRef.current = SOLVED_FAST_STATE;
     prevStateRef.current = SOLVED_FAST_STATE;
     setState(SOLVED_FAST_STATE);
@@ -96,7 +108,7 @@ export default function PlayPage() {
     moveCountRef.current = 0;
     setMoveCount(0);
     resetSelection();
-    if (freshScramble) setScramble(randomThreeByThreeScramble());
+    if (freshScramble) setScramble(randomPlayScramble(nextPuzzle));
     setStatus("idle");
     setElapsedMs(0);
     setInspectionLeft(15);
@@ -111,12 +123,13 @@ export default function PlayPage() {
         scramble,
         solution: movesRef.current.join(" "),
         moves: moveCountRef.current,
+        puzzle,
       }),
     );
   };
 
   const finishIfSolved = () => {
-    if (!facesUniform(stateRef.current)) return;
+    if (!isPlaySolved(puzzle, stateRef.current)) return;
     const elapsed = performance.now() - startRef.current;
     recordSolve(penaltyRef.current, elapsed);
     toast.success(t("play.solveRecorded", { time: formatPlayTime(elapsed) }));
@@ -135,6 +148,7 @@ export default function PlayPage() {
   };
 
   const dispatchMove = (token: string, rotation: boolean) => {
+    if (!isPlayMoveAllowed(puzzle, token, rotation)) return;
     if (mode === "race") {
       const cur = statusRef.current;
       if (cur === "armed") {
@@ -262,6 +276,7 @@ export default function PlayPage() {
         return;
       case "layer":
         event.preventDefault();
+        if (!usesLayerSelection(puzzle)) return;
         selectionRef.current = action.selection;
         setSelection(action.selection);
         return;
@@ -282,13 +297,21 @@ export default function PlayPage() {
     resetCube(false);
   };
 
+  const switchPuzzle = (next: PlayPuzzle) => {
+    if (next === puzzle || (mode === "race" && status !== "idle")) return;
+    writePlayPuzzle(next);
+    setPuzzle(next);
+    resetCube(true, next);
+  };
+
   const newScramble = () => {
     if (status !== "idle") return;
-    setScramble(randomThreeByThreeScramble());
+    setScramble(randomPlayScramble(puzzle));
     resetCube(false);
   };
 
   const raceBusy = mode === "race" && status !== "idle";
+  const puzzleEntries = entries.filter(entry => playEntryPuzzle(entry) === puzzle);
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -310,20 +333,26 @@ export default function PlayPage() {
         <section className="col-span-12 xl:col-span-8">
           <div className="rounded-card bg-surface p-4 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <PlayModeTabs mode={mode} onChange={switchMode} />
+              <div className="flex flex-wrap items-center gap-2">
+                <PlayModeTabs mode={mode} onChange={switchMode} />
+                <PlayPuzzleTabs puzzle={puzzle} onChange={switchPuzzle} disabled={raceBusy} />
+              </div>
               <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-muted">
                 <span className="rounded-full bg-surface-2 px-3 py-1.5">
                   {t("play.movesLabel", { count: moveCount })}
                 </span>
-                <span className="rounded-full bg-surface-2 px-3 py-1.5">
-                  {t("play.layersLabel", { oSl: selection.oSl, oSr: selection.oSr })}
-                </span>
+                {usesLayerSelection(puzzle) ? (
+                  <span className="rounded-full bg-surface-2 px-3 py-1.5">
+                    {t("play.layersLabel", { oSl: selection.oSl, oSr: selection.oSr })}
+                  </span>
+                ) : null}
               </div>
             </div>
 
             <div className="relative mt-2">
               <Cube3DGuide
                 state={state}
+                dimension={playDimension(puzzle)}
                 previousState={prevStateRef.current}
                 move={move}
                 step={transitionId}
@@ -401,12 +430,13 @@ export default function PlayPage() {
 
         <aside className="col-span-12 flex flex-col gap-6 xl:col-span-4">
           <PlayHistoryPanel
-            entries={entries}
+            entries={puzzleEntries}
+            puzzleLabel={playPuzzleLabel(puzzle)}
             onDelete={id => setEntries(deletePlayHistory(id))}
             onClear={() => setClearOpen(true)}
           />
 
-          <PlayKeysPanel open={keysOpen} onToggle={() => setKeysOpen(open => !open)} />
+          <PlayKeysPanel open={keysOpen} onToggle={() => setKeysOpen(open => !open)} puzzle={puzzle} />
         </aside>
       </div>
 

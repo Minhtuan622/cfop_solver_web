@@ -13,10 +13,13 @@ export function PlayHistoryPanel({
   entries,
   onDelete,
   onClear,
+  puzzleLabel,
 }: {
   entries: PlayHistoryEntry[];
   onDelete: (id: string) => void;
   onClear: () => void;
+  /** Tên loại khối đang xem (2×2, 3×3): thống kê và danh sách chỉ của khối này. */
+  puzzleLabel?: string;
 }) {
   const { t } = useLanguage();
   const stats = playStats(entries);
@@ -27,6 +30,7 @@ export function PlayHistoryPanel({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="mb-0 text-base font-semibold tracking-tight text-ink">
           {t("play.historyTitle")}
+          {puzzleLabel ? <span className="ml-2 text-muted">{puzzleLabel}</span> : null}
         </h2>
         {entries.length > 0 ? (
           <button

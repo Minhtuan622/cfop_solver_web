@@ -39,6 +39,19 @@ export const BODY = 0.66;
 export const CELL_3 = 0.7;
 export const CELL_2 = 0.95;
 
+/**
+ * Khoảng cách giữa hai khối con liền nhau theo mỗi đơn vị toạ độ. 3×3 dùng toạ độ -1, 0, 1 cách nhau một ô;
+ * 2×2 dùng toạ độ -1, 1 (hai lớp) nên mỗi đơn vị chỉ cách nửa ô để hai lớp chạm nhau.
+ */
+export function cellStep(dimension: 2 | 3) {
+  return dimension === 2 ? CELL_2 / 2 : CELL_3;
+}
+
+/** Cạnh của một khối con, dùng để đặt nhãn dán nằm ngay trên mặt khối. */
+export function bodySize(dimension: 2 | 3) {
+  return dimension === 2 ? CELL_2 * 0.94 : BODY;
+}
+
 export function indexFor(face: string, x: number, y: number, z: number) {
   switch (face) {
     case "U":

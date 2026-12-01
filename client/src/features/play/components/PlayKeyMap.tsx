@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { DEFAULT_LAYER_SELECTION, playActionForKey } from "../lib/playCube";
+import { isPlayMoveAllowed, usesLayerSelection, type PlayPuzzle } from "../lib/playPuzzles";
 
 type GroupId = "faces" | "wide" | "slice" | "rotate";
 type Row = { move: string; keys: string[] };
@@ -22,7 +23,7 @@ function moveRank(move: string) {
   return (index < 0 ? 99 : index) * 2 + (move.includes("'") ? 1 : 0);
 }
 
-export function buildPlayKeyGroups(): Record<GroupId, Row[]> {
+export function buildPlayKeyGroups(puzzle: PlayPuzzle = "333"): Record<GroupId, Row[]> {
   const groups: Record<GroupId, Map<string, string[]>> = {
     faces: new Map(),
     wide: new Map(),
@@ -31,7 +32,7 @@ export function buildPlayKeyGroups(): Record<GroupId, Row[]> {
   };
   for (const key of KEYS) {
     const action = playActionForKey(key, DEFAULT_LAYER_SELECTION);
-    if (action?.kind !== "move") continue;
+    if (action?.kind !== "move" || !isPlayMoveAllowed(puzzle, action.move, action.rotation)) continue;
     const group = groups[groupOf(action.move, action.rotation)];
     group.set(action.move, [...(group.get(action.move) ?? []), key]);
   }
@@ -55,20 +56,25 @@ function KeyChip({ children }: { children: string }) {
   );
 }
 
-export function PlayKeyMap() {
+export function PlayKeyMap({ puzzle = "333" }: { puzzle?: PlayPuzzle }) {
   const { t } = useLanguage();
-  const groups = useMemo(buildPlayKeyGroups, []);
-  const sections: { id: GroupId; titleKey: string }[] = [
+  const groups = useMemo(() => buildPlayKeyGroups(puzzle), [puzzle]);
+  const allSections: { id: GroupId; titleKey: string }[] = [
     { id: "faces", titleKey: "play.keyGroupFaces" },
     { id: "wide", titleKey: "play.keyGroupWide" },
     { id: "slice", titleKey: "play.keyGroupSlice" },
     { id: "rotate", titleKey: "play.keyGroupRotate" },
   ];
+  const sections = allSections.filter(section => groups[section.id].length > 0);
   const controls: { keys: string[]; labelKey: string }[] = [
     { keys: ["Space"], labelKey: "play.keyControlSpace" },
     { keys: ["Esc"], labelKey: "play.keyControlEscape" },
-    { keys: ["3", "4"], labelKey: "play.keyControlLeftLayer" },
-    { keys: ["7", "8"], labelKey: "play.keyControlRightLayer" },
+    ...(usesLayerSelection(puzzle)
+      ? [
+          { keys: ["3", "4"], labelKey: "play.keyControlLeftLayer" },
+          { keys: ["7", "8"], labelKey: "play.keyControlRightLayer" },
+        ]
+      : []),
     { keys: ["←", "→", "↑", "↓"], labelKey: "play.keyControlCamera" },
   ];
 

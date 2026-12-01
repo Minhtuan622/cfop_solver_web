@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { CUBE_COLORS, CUBE_FALLBACK_COLOR } from "./cubeColors";
-import { BODY, CELL_2, CELL_3, FACE_ORDER, indexFor } from "./cubeGuideFacelets";
+import { CELL_2, CELL_3, FACE_ORDER, bodySize, cellStep, indexFor } from "./cubeGuideFacelets";
 
 const _geoSticker3 = new RoundedBoxGeometry(CELL_3 * 0.88, CELL_3 * 0.88, 0.052, 4, 0.075);
 const _geoBody3 = new RoundedBoxGeometry(CELL_3 * 0.94, CELL_3 * 0.94, CELL_3 * 0.94, 4, 0.09);
@@ -43,7 +43,7 @@ export function buildCubies(
   dimension: 2 | 3
 ): Cubie[] {
   const cubies: Cubie[] = [];
-  const cell = dimension === 2 ? CELL_2 : CELL_3;
+  const cell = cellStep(dimension);
   const coords = dimension === 2 ? [-1, 1] : [-1, 0, 1];
 
   const stickerGeometry = dimension === 2 ? _geoSticker2 : _geoSticker3;
@@ -73,7 +73,7 @@ export function buildCubies(
           const color = CUBE_COLORS[letter] ?? CUBE_FALLBACK_COLOR;
           const material = new THREE.MeshLambertMaterial({ color });
           const sticker = new THREE.Mesh(stickerGeometry, material);
-          const offset = BODY / 2 + 0.026;
+          const offset = bodySize(dimension) / 2 + 0.026;
           switch (face) {
             case "U":
               sticker.position.set(0, offset, 0);

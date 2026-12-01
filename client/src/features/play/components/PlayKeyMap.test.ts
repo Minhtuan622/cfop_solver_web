@@ -28,3 +28,14 @@ describe("buildPlayKeyGroups", () => {
     expect(new Set(all).size).toBe(all.length);
   });
 });
+
+describe("buildPlayKeyGroups cho 2×2", () => {
+  const groups = buildPlayKeyGroups("222");
+
+  it("chỉ còn phím xoay mặt và xoay cả khối", () => {
+    expect(groups.faces).toHaveLength(12);
+    expect(groups.wide).toEqual([]);
+    expect(groups.slice).toEqual([]);
+    expect(groups.rotate.map(row => row.move).sort()).toEqual(["x", "x'", "y", "y'", "z", "z'"].sort());
+  });
+});

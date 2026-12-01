@@ -1,6 +1,7 @@
 import { readStoredJson, writeStoredValue } from "@/lib/browserStorage";
 import type { SolvePenalty, SolveHistoryEntry } from "@/lib/solveHistory";
 import { rollingAverage } from "@/lib/timerRecords";
+import type { PlayPuzzle } from "./playPuzzles";
 
 const KEY = "cfop-play-history-v1";
 const MAX_ENTRIES = 500;
@@ -14,6 +15,8 @@ export type PlayHistoryEntry = {
   scramble: string;
   solution: string;
   moves: number;
+  /** Loại khối; lượt cũ không có trường này là 3×3. */
+  puzzle?: PlayPuzzle;
 };
 
 export type PlayHistoryInput = Omit<PlayHistoryEntry, "id" | "createdAt">;
@@ -29,6 +32,10 @@ export function readPlayHistory(): PlayHistoryEntry[] {
     )
     .sort((a, b) => b.createdAt - a.createdAt)
     .slice(0, MAX_ENTRIES);
+}
+
+export function playEntryPuzzle(entry: PlayHistoryEntry): PlayPuzzle {
+  return entry.puzzle ?? "333";
 }
 
 export function addPlayHistory(
