@@ -1,3 +1,4 @@
+import { parseNxnMove } from "@/lib/nxnCube";
 export const FACE_ORDER: Array<"U" | "R" | "F" | "D" | "L" | "B"> = [
   "U",
   "R",
@@ -38,18 +39,54 @@ export const ORBIT_LIMIT = 1.1;
 export const BODY = 0.66;
 export const CELL_3 = 0.7;
 export const CELL_2 = 0.95;
+export const CELL_4 = 0.55;
 
 /**
  * Khoảng cách giữa hai khối con liền nhau theo mỗi đơn vị toạ độ. 3×3 dùng toạ độ -1, 0, 1 cách nhau một ô;
  * 2×2 dùng toạ độ -1, 1 (hai lớp) nên mỗi đơn vị chỉ cách nửa ô để hai lớp chạm nhau.
  */
-export function cellStep(dimension: 2 | 3) {
-  return dimension === 2 ? CELL_2 / 2 : CELL_3;
+export function cellStep(dimension: 2 | 3 | 4) {
+  return dimension === 2 ? CELL_2 / 2 : dimension === 4 ? CELL_4 / 2 : CELL_3;
 }
 
 /** Cạnh của một khối con, dùng để đặt nhãn dán nằm ngay trên mặt khối. */
-export function bodySize(dimension: 2 | 3) {
-  return dimension === 2 ? CELL_2 * 0.94 : BODY;
+export function bodySize(dimension: 2 | 3 | 4) {
+  return dimension === 2 ? CELL_2 * 0.94 : dimension === 4 ? CELL_4 * 0.94 : BODY;
+}
+
+/** Số nhãn dán mỗi mặt trong chuỗi trạng thái (2×2 dùng chuỗi của 3×3 và chỉ vẽ các góc). */
+export function stickersPerFace(dimension: 2 | 3 | 4) {
+  return dimension === 4 ? 16 : 9;
+}
+
+/** Khoảng cách camera ban đầu và giới hạn thu phóng theo số lớp. */
+export function cameraDistances(dimension: 2 | 3 | 4) {
+  if (dimension === 2) return { start: 5.3, min: 4.2, max: 7 };
+  if (dimension === 4) return { start: 7.8, min: 6, max: 11 };
+  return { start: 6.0, min: 4.8, max: 8 };
+}
+
+/**
+ * Chỉ số nhãn dán trong chuỗi trạng thái 4×4 (16 nhãn mỗi mặt) theo toạ độ nhân đôi -3, -1, 1, 3.
+ * Cùng quy ước hàng/cột với `indexFor` của 3×3.
+ */
+export function indexFor4(face: string, x: number, y: number, z: number) {
+  const along = (c: number) => (c + 3) / 2;
+  const reverse = (c: number) => (3 - c) / 2;
+  switch (face) {
+    case "U":
+      return 0 * 16 + along(z) * 4 + along(x);
+    case "D":
+      return 3 * 16 + reverse(z) * 4 + along(x);
+    case "F":
+      return 2 * 16 + reverse(y) * 4 + along(x);
+    case "B":
+      return 5 * 16 + reverse(y) * 4 + reverse(x);
+    case "R":
+      return 1 * 16 + reverse(y) * 4 + reverse(z);
+    default:
+      return 4 * 16 + reverse(y) * 4 + along(z);
+  }
 }
 
 export function indexFor(face: string, x: number, y: number, z: number) {
@@ -67,6 +104,18 @@ export function indexFor(face: string, x: number, y: number, z: number) {
     default:
       return FACE_OFFSET.L + (1 - y) * 3 + (z + 1);
   }
+}
+
+/** Nước đi cho cảnh 3D theo số lớp; 4×4 đọc bằng bộ phân tích N lớp, toạ độ lớp nhân đôi (-3, -1, 1, 3). */
+export function parseMoveFor(dimension: 2 | 3 | 4, move: string) {
+  if (dimension !== 4) return parseMove(move);
+  const parsed = parseNxnMove(4, move);
+  if (!parsed) return null;
+  return {
+    axis: parsed.axis,
+    layers: parsed.layers.map(layer => 2 * layer - 3),
+    angle: (Math.PI / 2) * parsed.quarters,
+  };
 }
 
 export function parseMove(move: string) {

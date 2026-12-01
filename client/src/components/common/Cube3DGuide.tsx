@@ -24,7 +24,7 @@ export function Cube3DGuide({
   previousState?: string;
   move?: string;
   step: number;
-  dimension?: 2 | 3;
+  dimension?: 2 | 3 | 4;
   transition?: "idle" | "move" | "seek" | "phase" | "reset";
   transitionDirection?: "forward" | "backward";
   transitionId?: number;
