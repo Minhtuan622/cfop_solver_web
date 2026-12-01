@@ -1,13 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { Alg } from "cubing/alg";
 import { cube3x3x3 } from "cubing/puzzles";
-import { applyFastMoves, validateRecordedSolution } from "@/lib/fastCube";
-import { orientForCross, scrambledState, wcaSolutionToStudio } from "@/lib/scrambleOrientation";
+import { isSquareOneAlgorithm } from "@/lib/squareOneModel";
+import { parseReplayLink } from "@/lib/replayLink";
+import { validateSolutionForEvent } from "@/lib/solutionValidation";
+import type { TimerEventId } from "@/lib/timerEvents";
 import { WR_RECONSTRUCTIONS } from "./wrReconstructions.data";
 import {
   plainSolution,
   practiceHref,
   replayHref,
+  squareOneSolution,
   videoHref,
   wrEntriesFor,
   type WrAttempt,
@@ -83,17 +86,26 @@ describe("đường dẫn từ một lượt giải kỷ lục", () => {
     source: { name: "reco.nz", url: "https://reco.nz/solve/1", by: "A", videoId: "abc_DEF-123" },
   };
 
-  it("bỏ chú thích khi tạo link xem lại 3D và chỉ cho 3×3, 3×3 một tay", () => {
+  it("bỏ chú thích khi tạo link xem lại 3D và chỉ cho event đã kiểm (3×3, 3×3 một tay, 4×4, 5×5, Square-1)", () => {
     expect(plainSolution(attempt.solution!)).toBe("x' r' U F");
-    const href = replayHref("333", attempt, "D")!;
+    const href = replayHref("333", attempt)!;
     expect(href.startsWith("/replay?")).toBe(true);
     const params = new URLSearchParams(href.split("?")[1]);
-    // Khung WCA đổi sang khung của khối 3D (x2 mở đầu, liên hợp từng nước), cross mặc định ở D.
-    expect(params.get("solution")).toBe("x2 x l' U B");
+    expect(params.get("solution")).toBe("x' r' U F");
     expect(params.get("ms")).toBe("2760");
     expect(replayHref("333oh", attempt)).not.toBeNull();
-    expect(replayHref("444", attempt)).toBeNull();
+    expect(replayHref("444", attempt)).not.toBeNull();
+    expect(replayHref("666", attempt)).toBeNull();
+    expect(replayHref("pyram", attempt)).toBeNull();
     expect(replayHref("333", { ...attempt, solution: undefined })).toBeNull();
+  });
+
+  it("Square-1: đổi ký hiệu reco.nz và thay xoay inspection bằng nước tương đương", () => {
+    expect(squareOneSolution("y2 // inspection\n-12/0-1/ / /06 // x")).toBe("(6,6) (-1,2)/ (0,-1)/ (0,0)/ (0,0)/ (0,6)");
+    expect(squareOneSolution("z2 // inspection\n20/")).toBe("(0,0)/ (6,6)/ (2,0)/");
+    expect(squareOneSolution("-20/-30/")).toBe("(-2,0)/ (-3,0)/");
+    expect(squareOneSolution("w // x\n20/")).toBeNull();
+    expect(squareOneSolution("x'\n20/")).toBeNull();
   });
 
   it("link giải thử mở trang Bấm giờ với scramble của kỷ lục, và link video YouTube", () => {
@@ -106,56 +118,31 @@ describe("đường dẫn từ một lượt giải kỷ lục", () => {
   });
 });
 
-describe("xem lại 3D: lời giải phải giải được khối 3D của app với mọi màu cross", () => {
-  const crossColors = ["U", "R", "F", "D", "L", "B"] as const;
-  for (const entry of WR_RECONSTRUCTIONS) {
-    if (entry.eventId !== "333" && entry.eventId !== "333oh") continue;
-    for (const attempt of entry.attempts) {
-      if (!attempt.solution) continue;
-      it(`${entry.eventId} ${entry.kind} lượt ${attempt.n}`, () => {
-        for (const crossColor of crossColors) {
-          const href = replayHref(entry.eventId, attempt, crossColor)!;
-          const params = new URLSearchParams(href.split("?")[1]);
-          // Cùng cách trang Xem lại dựng khối: scramble bọc z2 rồi xoay theo màu cross.
-          const start = orientForCross(scrambledState(params.get("scramble")!), crossColor);
-          const result = validateRecordedSolution(start, params.get("solution")!);
-          expect(result.valid, `cross ${crossColor}`).toBe(true);
-        }
-      });
-    }
-  }
-});
+describe("xem lại 3D: lời giải chạy nguyên trong khung WCA", () => {
+  const REPLAY = ["333", "333oh", "444", "555", "sq1"];
+  const attempts = WR_RECONSTRUCTIONS.flatMap(entry =>
+    REPLAY.includes(entry.eventId)
+      ? entry.attempts.filter(attempt => attempt.solution).map(attempt => ({ entry, attempt }))
+      : []
+  );
 
-describe("xem lại 3D: cross được dựng ở mặt dưới như người giải làm", () => {
-  const FACES = ["U", "R", "F", "D", "L", "B"];
-  // Hai nhãn dán của mỗi cạnh theo bố cục U R F D L B (9 nhãn mỗi mặt).
-  const EDGES: [number, number][] = [[7, 19], [5, 10], [1, 46], [3, 37], [28, 25], [32, 16], [34, 52], [30, 43], [23, 12], [21, 41], [48, 14], [50, 39]];
-  const faceOf = (index: number) => Math.floor(index / 9);
-  const crossFaces = (state: string) =>
-    FACES.filter((_, face) =>
-      EDGES.filter(([a, b]) => faceOf(a) === face || faceOf(b) === face).every(
-        ([a, b]) => state[a] === state[faceOf(a) * 9 + 4] && state[b] === state[faceOf(b) * 9 + 4]
-      )
-    );
-  const WCA_SOLVED = "UUUUUUUUURRRRRRRRRFFFFFFFFFDDDDDDDDDLLLLLLLLLBBBBBBBBB";
+  it("có lời giải cho 4×4, 5×5 và Square-1", () => {
+    for (const eventId of ["444", "555", "sq1"]) expect(attempts.some(({ entry }) => entry.eventId === eventId), eventId).toBe(true);
+  });
 
-  for (const entry of WR_RECONSTRUCTIONS) {
-    if (entry.eventId !== "333") continue;
-    for (const attempt of entry.attempts) {
-      if (!attempt.solution) continue;
-      it(`3×3 ${entry.kind} lượt ${attempt.n}: cross ở mặt D với mọi màu cross`, () => {
-        const lines = attempt.solution!.split("\n");
-        const crossLine = lines.findIndex((line, index) => index > 0 && /cross/i.test(line));
-        const upToCross = plainSolution(lines.slice(0, crossLine + 1).join("\n")).replace(/2'/g, "2");
-        // Khung WCA: cross của người giải nằm ở mặt D. Khối 3D phải cho thấy đúng như vậy.
-        const wca = applyFastMoves(applyFastMoves(WCA_SOLVED, attempt.scramble!), upToCross);
-        if (!crossFaces(wca).includes("D")) return;
-        for (const crossColor of ["U", "R", "F", "D", "L", "B"] as const) {
-          const moves = wcaSolutionToStudio(upToCross, crossColor)!;
-          const start = orientForCross(scrambledState(attempt.scramble!), crossColor);
-          expect(crossFaces(applyFastMoves(start, moves)), `cross ${crossColor}`).toContain("D");
-        }
-      });
-    }
+  for (const { entry, attempt } of attempts) {
+    it(`${entry.eventId} ${entry.kind} lượt ${attempt.n}: link giữ nguyên lời giải và khối 3D giải xong`, async () => {
+      const href = replayHref(entry.eventId, attempt)!;
+      expect(href, "link").not.toBeNull();
+      const params = new URLSearchParams(href.split("?")[1]);
+      // Không thêm xoay nào: nước đầu tiên là chính xoay inspection của người giải.
+      if (entry.eventId === "sq1") expect(isSquareOneAlgorithm(params.get("solution")!)).toBe(true);
+      else expect(params.get("solution")).toBe(plainSolution(attempt.solution!).replace(/\s+/g, " "));
+      expect(params.get("frame")).toBe("wca");
+      const link = parseReplayLink("?" + href.split("?")[1])!;
+      expect(link.frame).toBe("wca");
+      const result = await validateSolutionForEvent(entry.eventId as TimerEventId, link.scramble, link.solution);
+      expect(result.ok, "khối giải xong").toBe(true);
+    });
   }
 });

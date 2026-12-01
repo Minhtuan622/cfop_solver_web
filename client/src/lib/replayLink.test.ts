@@ -13,7 +13,13 @@ describe("link chia sẻ replay", () => {
       solution: "F U' R'",
       elapsedMs: 4321,
       penalty: "+2",
+      frame: null,
     });
+  });
+
+  it("mang theo khung WCA khi được yêu cầu", () => {
+    const path = buildReplayPath({ ...entry, frame: "wca" });
+    expect(parseReplayLink(path.slice(path.indexOf("?")))).toMatchObject({ frame: "wca" });
   });
 
   it("đi vòng Square-1 và Clock", () => {
