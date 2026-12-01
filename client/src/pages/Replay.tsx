@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearch } from "wouter";
+import { SolutionSteps } from "@/components/common/SolutionSteps";
 import { PuzzleScramblePreview } from "@/components/common/PuzzleScramblePreview";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { Play } from "@/components/ui/Icon";
@@ -97,10 +98,11 @@ export default function Replay() {
               {t("replay.tryScramble")}
             </Link>
           </SectionCard>
-          <SectionCard title={t("replay.solution")}>
-            <p className="m-0 whitespace-pre-wrap break-words font-mono text-sm leading-relaxed text-ink">{link.steps ?? link.solution}</p>
-          </SectionCard>
         </div>
+        {/* Cả hàng dưới: lời giải dài (4×4, 5×5 hơn 15 giai đoạn) chảy hai cột thay vì kéo cột phải dài hơn khối 3D. */}
+        <SectionCard title={t("replay.solution")} className="lg:col-span-2">
+          <SolutionSteps text={link.steps ?? link.solution} ariaLabel={t("replay.solution")} columns />
+        </SectionCard>
       </div>
     </div>
   );

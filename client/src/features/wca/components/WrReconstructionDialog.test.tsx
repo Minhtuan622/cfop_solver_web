@@ -45,7 +45,13 @@ describe("WrReconstructionDialog", () => {
     const dialog = screen.getByRole("dialog");
     expect(within(dialog).getByText("Người Giữ Kỷ Lục")).toBeInTheDocument();
     expect(within(dialog).getByText("L B R2 B'")).toBeInTheDocument();
-    expect(within(dialog).getByText(/x' \/\/ inspection/)).toBeInTheDocument();
+    // Lời giải tách thành từng giai đoạn riêng, không còn nguyên dòng `nước đi // chú thích`.
+    const steps = within(within(dialog).getByRole("list", { name: /Lời giải|Solution/ })).getAllByRole("listitem");
+    expect(steps).toHaveLength(2);
+    expect(steps[0]!.textContent).toContain("inspection");
+    expect(steps[0]!.textContent).toContain("x'");
+    expect(steps[1]!.textContent).toContain("cross");
+    expect(steps[1]!.textContent).toContain("r' U F");
     expect(within(dialog).getAllByRole("link", { name: "reco.nz" }).map(link => link.getAttribute("href"))).toContain("https://reco.nz/solve/12564");
     expect(within(dialog).getByRole("link", { name: "Xem video" })).toHaveAttribute("href", "https://www.youtube.com/watch?v=vid123");
     expect(within(dialog).getByRole("link", { name: /Giải thử scramble này/ }).getAttribute("href")).toContain("/timer?");
