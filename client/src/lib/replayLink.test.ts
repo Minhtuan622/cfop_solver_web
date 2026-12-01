@@ -14,7 +14,17 @@ describe("link chia sẻ replay", () => {
       elapsedMs: 4321,
       penalty: "+2",
       frame: null,
+      steps: null,
     });
+  });
+
+  it("giữ xuống dòng và chú thích từng bước để hiển thị, bỏ ký tự lạ", () => {
+    const path = buildReplayPath({ ...entry, steps: "x' z' // inspection\nU' r' R2 // cross <b>\n" });
+    const link = parseReplayLink(path.slice(path.indexOf("?")))!;
+    expect(link.steps).toBe("x' z' // inspection\nU' r' R2 // cross b");
+    // Chú thích không đổi lời giải dùng để chạy.
+    expect(link.solution).toBe("F U' R'");
+    expect(parseReplayLink("?event=333&scramble=R&solution=R&steps=" + encodeURIComponent("R <img>"))!.steps).toBeNull();
   });
 
   it("mang theo khung WCA khi được yêu cầu", () => {

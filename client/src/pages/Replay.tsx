@@ -98,7 +98,7 @@ export default function Replay() {
             </Link>
           </SectionCard>
           <SectionCard title={t("replay.solution")}>
-            <p className="m-0 break-words font-mono text-sm text-ink">{link.solution}</p>
+            <p className="m-0 whitespace-pre-wrap break-words font-mono text-sm leading-relaxed text-ink">{link.steps ?? link.solution}</p>
           </SectionCard>
         </div>
       </div>

@@ -93,6 +93,8 @@ describe("đường dẫn từ một lượt giải kỷ lục", () => {
     const params = new URLSearchParams(href.split("?")[1]);
     expect(params.get("solution")).toBe("x' r' U F");
     expect(params.get("ms")).toBe("2760");
+    // Giữ chú thích từng bước (inspection, cross...) giống phần lời giải trong hộp thoại WR.
+    expect(params.get("steps")).toBe("x' // inspection\nr' U F // cross");
     expect(replayHref("333oh", attempt)).not.toBeNull();
     expect(replayHref("444", attempt)).not.toBeNull();
     expect(replayHref("666", attempt)).toBeNull();
