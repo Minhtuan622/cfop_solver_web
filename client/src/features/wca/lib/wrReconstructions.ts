@@ -1,6 +1,9 @@
 import { buildReplayPath } from "@/lib/replayLink";
 import { buildTimerPath } from "@/lib/timerLink";
 import { isTimerEventId } from "@/lib/timerEvents";
+import { readSolverSettings } from "@/lib/appSettings";
+import { wcaSolutionToStudio } from "@/lib/scrambleOrientation";
+import type { CrossColor } from "@/lib/solverRuntime";
 import { WR_RECONSTRUCTIONS } from "./wrReconstructions.data";
 
 export type WrKind = "single" | "average";
@@ -63,9 +66,14 @@ export function plainSolution(solution: string): string {
 const REPLAY_EVENTS = new Set(["333", "333oh"]);
 
 /** Link xem lại 3D: chỉ cho 3×3 và 3×3 một tay, nơi trang Xem lại đọc được ký hiệu của reco.nz. */
-export function replayHref(eventId: string, attempt: WrAttempt): string | null {
+export function replayHref(
+  eventId: string,
+  attempt: WrAttempt,
+  crossColor: CrossColor = readSolverSettings().crossColor
+): string | null {
   if (!REPLAY_EVENTS.has(eventId) || !attempt.scramble || !attempt.solution || attempt.timeCs <= 0) return null;
-  const solution = plainSolution(attempt.solution);
+  // Lời giải reco.nz ở khung WCA; khối 3D của app dựng theo khung riêng nên phải đổi nước đi cho khớp.
+  const solution = wcaSolutionToStudio(plainSolution(attempt.solution), crossColor);
   if (!solution) return null;
   return buildReplayPath({ eventId, input: attempt.scramble, solution, elapsedMs: attempt.timeCs * 10, penalty: "none" });
 }

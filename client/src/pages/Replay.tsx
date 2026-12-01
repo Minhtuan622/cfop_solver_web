@@ -7,6 +7,10 @@ import { EmptyState, PageHeader, SectionCard } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { parseReplayLink } from "@/lib/replayLink";
 import { formatSolveTime } from "@/lib/solveHistory";
+import { validateRecordedSolution } from "@/lib/fastCube";
+import { readSolverSettings } from "@/lib/appSettings";
+import { orientForCross, scrambledState } from "@/lib/scrambleOrientation";
+import { usesFastCubeValidation } from "@/lib/solutionNotation";
 import { validateSolutionForEvent } from "@/lib/solutionValidation";
 import { timerEventLabel } from "@/lib/timerEvents";
 import { buildTimerPath } from "@/lib/timerLink";
@@ -26,7 +30,16 @@ export default function Replay() {
     let cancelled = false;
     setChecked({ status: "checking" });
     setRunId(0);
-    validateSolutionForEvent(link.eventId, link.scramble, link.solution)
+    // 3×3 kiểm theo đúng khung của khối 3D (như lúc lưu lượt giải ở trang Bấm giờ), event khác kiểm bằng cubing.js.
+    const validation = usesFastCubeValidation(link.eventId)
+      ? Promise.resolve().then(() => {
+          const result = validateRecordedSolution(orientForCross(scrambledState(link.scramble), readSolverSettings().crossColor), link.solution);
+          return result.valid
+            ? { ok: true as const, normalized: result.normalized, moves: result.moves.length }
+            : { ok: false as const, normalized: result.normalized, moves: 0 };
+        })
+      : validateSolutionForEvent(link.eventId, link.scramble, link.solution);
+    validation
       .then(result => {
         if (!cancelled) setChecked(result.ok && result.moves > 0 ? { status: "ok", normalized: result.normalized, moves: result.moves } : { status: "invalid" });
       })

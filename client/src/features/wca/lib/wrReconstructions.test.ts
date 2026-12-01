@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { Alg } from "cubing/alg";
 import { cube3x3x3 } from "cubing/puzzles";
+import { validateRecordedSolution } from "@/lib/fastCube";
+import { orientForCross, scrambledState } from "@/lib/scrambleOrientation";
 import { WR_RECONSTRUCTIONS } from "./wrReconstructions.data";
 import {
   plainSolution,
@@ -83,10 +85,11 @@ describe("đường dẫn từ một lượt giải kỷ lục", () => {
 
   it("bỏ chú thích khi tạo link xem lại 3D và chỉ cho 3×3, 3×3 một tay", () => {
     expect(plainSolution(attempt.solution!)).toBe("x' r' U F");
-    const href = replayHref("333", attempt)!;
+    const href = replayHref("333", attempt, "D")!;
     expect(href.startsWith("/replay?")).toBe(true);
     const params = new URLSearchParams(href.split("?")[1]);
-    expect(params.get("solution")).toBe("x' r' U F");
+    // Khung WCA đổi sang khung của khối 3D (U↔D, R↔L, x↔x'), cross mặc định ở D.
+    expect(params.get("solution")).toBe("x l' D F");
     expect(params.get("ms")).toBe("2760");
     expect(replayHref("333oh", attempt)).not.toBeNull();
     expect(replayHref("444", attempt)).toBeNull();
@@ -101,4 +104,24 @@ describe("đường dẫn từ một lượt giải kỷ lục", () => {
     expect(videoHref(attempt.source)).toBe("https://www.youtube.com/watch?v=abc_DEF-123");
     expect(videoHref(undefined)).toBeNull();
   });
+});
+
+describe("xem lại 3D: lời giải phải giải được khối 3D của app với mọi màu cross", () => {
+  const crossColors = ["U", "R", "F", "D", "L", "B"] as const;
+  for (const entry of WR_RECONSTRUCTIONS) {
+    if (entry.eventId !== "333" && entry.eventId !== "333oh") continue;
+    for (const attempt of entry.attempts) {
+      if (!attempt.solution) continue;
+      it(`${entry.eventId} ${entry.kind} lượt ${attempt.n}`, () => {
+        for (const crossColor of crossColors) {
+          const href = replayHref(entry.eventId, attempt, crossColor)!;
+          const params = new URLSearchParams(href.split("?")[1]);
+          // Cùng cách trang Xem lại dựng khối: scramble bọc z2 rồi xoay theo màu cross.
+          const start = orientForCross(scrambledState(params.get("scramble")!), crossColor);
+          const result = validateRecordedSolution(start, params.get("solution")!);
+          expect(result.valid, `cross ${crossColor}`).toBe(true);
+        }
+      });
+    }
+  }
 });

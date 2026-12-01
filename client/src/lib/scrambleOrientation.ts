@@ -138,3 +138,36 @@ export function heldNotationResult(
     })),
   };
 }
+
+const conjugationCache = new Map<string, string | null>();
+
+/**
+ * Đổi lời giải viết ở khung WCA (scramble gốc, mặt U ở trên) sang khung của khối 3D trong app:
+ * 3D dựng scramble dưới dạng `z2 scramble z2` rồi xoay theo màu cross của người dùng, nên mỗi nước
+ * phải đổi sang mặt tương ứng (vd U thành D, x thành x'). Trả về null nếu có nước không đổi được.
+ */
+export function wcaSolutionToStudio(solution: string, crossColor: CrossColor): string | null {
+  const rotation = CROSS_TO_D_ROTATION[crossColor];
+  // Khối 3D đang ở trạng thái `z2 S z2 R`; cần `R·sol' = z2·sol·z2`, tức sol' = (R' z2)·sol·z2.
+  // Nước cuối chỉ là xoay cả khối nên bỏ đi; còn lại là lấy liên hợp từng nước theo (R' z2).
+  const frame = [rotation ? invertAlgorithm(rotation) : "", WCA_SCRAMBLE_FRAME].filter(Boolean).join(" ");
+  const frameInverse = invertAlgorithm(frame);
+  const out: string[] = [];
+  for (const raw of parseFastMoves(solution)) {
+    const move = raw.replace(/2'$/, "2");
+    const key = `${frame}|${move}`;
+    let mapped = conjugationCache.get(key);
+    if (mapped === undefined) {
+      try {
+        const target = effect(`${frame} ${move} ${frameInverse}`);
+        mapped = FAST_MOVE_NAMES.find(name => effect(name) === target) ?? null;
+      } catch {
+        mapped = null;
+      }
+      conjugationCache.set(key, mapped);
+    }
+    if (mapped === null) return null;
+    out.push(mapped);
+  }
+  return out.join(" ");
+}
