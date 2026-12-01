@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { Button } from "@/components/ui/Button";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { formatSolveTime } from "@/lib/solveHistory";
 import { wcaEventName } from "@/lib/wcaEvents";
@@ -9,6 +11,8 @@ import {
   type RecordRow,
 } from "../lib/recordsView";
 import { formatWcaRecordValue } from "../lib/wcaRecords";
+import { wrEntriesFor } from "../lib/wrReconstructions";
+import { WrReconstructionDialog } from "./WrReconstructionDialog";
 
 type Props = {
   rows: readonly RecordRow[];
@@ -60,15 +64,31 @@ function Cell({
 
 export function RecordsTable({ rows, world, isWorld, ownBests }: Props) {
   const { language, t } = useLanguage();
+  const [openEvent, setOpenEvent] = useState<string | null>(null);
+  const reconstructions = (eventId: string) => {
+    if (!isWorld) return [];
+    const row = rows.find(item => item.eventId === eventId);
+    return [...wrEntriesFor(eventId, "single", row?.single), ...wrEntriesFor(eventId, "average", row?.average)];
+  };
+  const dialogEntries = openEvent ? reconstructions(openEvent) : [];
   return (
+    <>
     <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2 xl:grid-cols-3">
       {rows.map(row => {
         const own = ownBests[row.eventId] ?? null;
+        const hasWr = reconstructions(row.eventId).length > 0;
         return (
           <li key={row.eventId} className="rounded-2xl bg-surface p-4">
-            <h3 className="mb-3 mt-0 text-sm font-semibold tracking-tight text-ink">
-              {wcaEventName(row.eventId, language)}
-            </h3>
+            <div className="mb-3 flex min-h-8 items-center justify-between gap-2">
+              <h3 className="m-0 text-sm font-semibold tracking-tight text-ink">
+                {wcaEventName(row.eventId, language)}
+              </h3>
+              {hasWr ? (
+                <Button variant="soft" size="xs" onClick={() => setOpenEvent(row.eventId)}>
+                  {t("records.wr.open")}
+                </Button>
+              ) : null}
+            </div>
             <dl className="m-0 grid grid-cols-2 gap-4">
               <div>
                 <dt className="mb-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-muted">
@@ -105,5 +125,17 @@ export function RecordsTable({ rows, world, isWorld, ownBests }: Props) {
         );
       })}
     </ul>
+    {openEvent ? (
+      <WrReconstructionDialog
+        eventId={openEvent}
+        eventName={wcaEventName(openEvent, language)}
+        entries={dialogEntries}
+        open
+        onOpenChange={open => {
+          if (!open) setOpenEvent(null);
+        }}
+      />
+    ) : null}
+    </>
   );
 }
