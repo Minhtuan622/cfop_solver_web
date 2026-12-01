@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { Alg } from "cubing/alg";
 import { cube3x3x3 } from "cubing/puzzles";
-import { validateRecordedSolution } from "@/lib/fastCube";
-import { orientForCross, scrambledState } from "@/lib/scrambleOrientation";
+import { applyFastMoves, validateRecordedSolution } from "@/lib/fastCube";
+import { orientForCross, scrambledState, wcaSolutionToStudio } from "@/lib/scrambleOrientation";
 import { WR_RECONSTRUCTIONS } from "./wrReconstructions.data";
 import {
   plainSolution,
@@ -88,8 +88,8 @@ describe("đường dẫn từ một lượt giải kỷ lục", () => {
     const href = replayHref("333", attempt, "D")!;
     expect(href.startsWith("/replay?")).toBe(true);
     const params = new URLSearchParams(href.split("?")[1]);
-    // Khung WCA đổi sang khung của khối 3D (U↔D, R↔L, x↔x'), cross mặc định ở D.
-    expect(params.get("solution")).toBe("x l' D F");
+    // Khung WCA đổi sang khung của khối 3D (x2 mở đầu, liên hợp từng nước), cross mặc định ở D.
+    expect(params.get("solution")).toBe("x2 x l' U B");
     expect(params.get("ms")).toBe("2760");
     expect(replayHref("333oh", attempt)).not.toBeNull();
     expect(replayHref("444", attempt)).toBeNull();
@@ -120,6 +120,40 @@ describe("xem lại 3D: lời giải phải giải được khối 3D của app 
           const start = orientForCross(scrambledState(params.get("scramble")!), crossColor);
           const result = validateRecordedSolution(start, params.get("solution")!);
           expect(result.valid, `cross ${crossColor}`).toBe(true);
+        }
+      });
+    }
+  }
+});
+
+describe("xem lại 3D: cross được dựng ở mặt dưới như người giải làm", () => {
+  const FACES = ["U", "R", "F", "D", "L", "B"];
+  // Hai nhãn dán của mỗi cạnh theo bố cục U R F D L B (9 nhãn mỗi mặt).
+  const EDGES: [number, number][] = [[7, 19], [5, 10], [1, 46], [3, 37], [28, 25], [32, 16], [34, 52], [30, 43], [23, 12], [21, 41], [48, 14], [50, 39]];
+  const faceOf = (index: number) => Math.floor(index / 9);
+  const crossFaces = (state: string) =>
+    FACES.filter((_, face) =>
+      EDGES.filter(([a, b]) => faceOf(a) === face || faceOf(b) === face).every(
+        ([a, b]) => state[a] === state[faceOf(a) * 9 + 4] && state[b] === state[faceOf(b) * 9 + 4]
+      )
+    );
+  const WCA_SOLVED = "UUUUUUUUURRRRRRRRRFFFFFFFFFDDDDDDDDDLLLLLLLLLBBBBBBBBB";
+
+  for (const entry of WR_RECONSTRUCTIONS) {
+    if (entry.eventId !== "333") continue;
+    for (const attempt of entry.attempts) {
+      if (!attempt.solution) continue;
+      it(`3×3 ${entry.kind} lượt ${attempt.n}: cross ở mặt D với mọi màu cross`, () => {
+        const lines = attempt.solution!.split("\n");
+        const crossLine = lines.findIndex((line, index) => index > 0 && /cross/i.test(line));
+        const upToCross = plainSolution(lines.slice(0, crossLine + 1).join("\n")).replace(/2'/g, "2");
+        // Khung WCA: cross của người giải nằm ở mặt D. Khối 3D phải cho thấy đúng như vậy.
+        const wca = applyFastMoves(applyFastMoves(WCA_SOLVED, attempt.scramble!), upToCross);
+        if (!crossFaces(wca).includes("D")) return;
+        for (const crossColor of ["U", "R", "F", "D", "L", "B"] as const) {
+          const moves = wcaSolutionToStudio(upToCross, crossColor)!;
+          const start = orientForCross(scrambledState(attempt.scramble!), crossColor);
+          expect(crossFaces(applyFastMoves(start, moves)), `cross ${crossColor}`).toContain("D");
         }
       });
     }
