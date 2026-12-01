@@ -45,6 +45,8 @@ type Puzzle3DCanvasProps = {
   tempoScale?: number;
   // Square-1 is drawn as the 3D model; pass false to get the flat diagram.
   model3d?: boolean;
+  // Chỉ vẽ mô hình 3D: không có nút chuyển 2D và bỏ qua lựa chọn 2D đã lưu.
+  only3d?: boolean;
 };
 
 export function Puzzle3DCanvas(props: Puzzle3DCanvasProps) {
@@ -52,7 +54,7 @@ export function Puzzle3DCanvas(props: Puzzle3DCanvasProps) {
   // Clock only has a flat diagram, and a Square-1 case that cannot be drawn on
   // the 3D model asks for the diagram; neither has a choice to offer.
   const fixedFlat = props.puzzle === "clock" || (props.puzzle === "square1" && props.model3d === false);
-  const flat = fixedFlat || view === "2d";
+  const flat = fixedFlat || (!props.only3d && view === "2d");
   const canvas =
     !flat && props.puzzle === "square1" ? (
       <SquareOneCanvas
@@ -66,7 +68,7 @@ export function Puzzle3DCanvas(props: Puzzle3DCanvasProps) {
     ) : (
       <TwistyPuzzleCanvas {...props} force2d={flat} />
     );
-  if (fixedFlat) return canvas;
+  if (fixedFlat || props.only3d) return canvas;
   return (
     <div className="relative h-full">
       {canvas}

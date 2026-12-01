@@ -72,7 +72,7 @@ export default function Replay() {
         <SectionCard title={t("replay.cube")}>
           <div className="h-72 sm:h-96">
             {checked.status === "ok" ? (
-              <PuzzleScramblePreview eventId={link.eventId} scramble={link.scramble} language={language} animationAlg={checked.normalized} animationRunId={runId} wcaFrame={link.frame === "wca"} />
+              <PuzzleScramblePreview eventId={link.eventId} scramble={link.scramble} language={language} animationAlg={checked.normalized} animationRunId={runId} wcaFrame={link.frame === "wca"} only3d />
             ) : null}
           </div>
           <Button variant="primary" size="md" type="button" className="mt-4 w-full gap-1" disabled={checked.status !== "ok"} onClick={() => setRunId(value => value + 1)}>

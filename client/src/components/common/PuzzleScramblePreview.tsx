@@ -56,6 +56,7 @@ export function PuzzleScramblePreview({
   setupAlg = "",
   tempoScale,
   wcaFrame = false,
+  only3d = false,
 }: {
   eventId: TimerEventId;
   scramble: string;
@@ -69,6 +70,8 @@ export function PuzzleScramblePreview({
   tempoScale?: number;
   /** Dựng đúng khung WCA (không lật khung theo màu cross) để chạy lời giải viết theo khung WCA, kể cả xoay inspection. */
   wcaFrame?: boolean;
+  /** Bỏ nút chuyển 2D, luôn vẽ mô hình 3D. */
+  only3d?: boolean;
 }) {
   const config = useMemo(
     () => puzzleScramblePreviewConfig(eventId, scramble),
@@ -103,6 +106,7 @@ export function PuzzleScramblePreview({
         language={language}
         animationAlg={animationAlg}
         animationRunId={animationRunId}
+        only3d={only3d}
         focusFtoWhiteFace={focusFtoWhiteFace}
         focusFtoFace={focusFtoFace}
       />
