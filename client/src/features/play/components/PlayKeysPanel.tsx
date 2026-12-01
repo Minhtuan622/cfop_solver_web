@@ -1,14 +1,17 @@
 import { ChevronDown } from "@/components/ui/Icon";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
+import type { PlayPuzzle } from "../lib/playPuzzles";
 import { PlayKeyMap } from "./PlayKeyMap";
 
 export function PlayKeysPanel({
   open,
   onToggle,
+  puzzle = "333",
 }: {
   open: boolean;
   onToggle: () => void;
+  puzzle?: PlayPuzzle;
 }) {
   const { t } = useLanguage();
   return (
@@ -27,7 +30,7 @@ export function PlayKeysPanel({
       </button>
       {open ? (
         <div className="mt-4">
-          <PlayKeyMap />
+          <PlayKeyMap puzzle={puzzle} />
         </div>
       ) : null}
     </div>

@@ -7,8 +7,7 @@ import {
 } from "react";
 import * as THREE from "three";
 import {
-  CELL_2,
-  CELL_3,
+  cellStep,
   ORBIT_LIMIT,
   parseMove,
 } from "../lib/cubeGuideFacelets";
@@ -68,7 +67,7 @@ export function CubeGuide3D({
     }
     const pivot = pivotRef.current;
     if (pivot && sceneRef.current) {
-      const cell = dimension === 2 ? CELL_2 : CELL_3;
+      const cell = cellStep(dimension);
       for (const cubie of cubiesRef.current) {
         if (cubie.group.parent === pivot) {
           pivot.remove(cubie.group);
@@ -225,7 +224,7 @@ export function CubeGuide3D({
     if (builtStateRef.current !== previousState) {
       buildFromState(bundle, previousState);
     }
-    const cell = dimension === 2 ? CELL_2 : CELL_3;
+    const cell = cellStep(dimension);
     const { axis, layers, angle } = parsed;
     const pivot = new THREE.Group();
     pivot.position.set(
