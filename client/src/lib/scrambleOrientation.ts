@@ -148,11 +148,15 @@ const conjugationCache = new Map<string, string | null>();
  */
 export function wcaSolutionToStudio(solution: string, crossColor: CrossColor): string | null {
   const rotation = CROSS_TO_D_ROTATION[crossColor];
-  // Khối 3D đang ở trạng thái `z2 S z2 R`; cần `R·sol' = z2·sol·z2`, tức sol' = (R' z2)·sol·z2.
-  // Nước cuối chỉ là xoay cả khối nên bỏ đi; còn lại là lấy liên hợp từng nước theo (R' z2).
-  const frame = [rotation ? invertAlgorithm(rotation) : "", WCA_SCRAMBLE_FRAME].filter(Boolean).join(" ");
+  // Khối 3D đang ở trạng thái `z2 S z2 R` (R là xoay theo màu cross). Với R rỗng cần sol' = z2·sol·z2:
+  // lấy liên hợp từng nước theo z2 và bỏ xoay cuối (chỉ đổi hướng cả khối). Với R khác rỗng, mở đầu
+  // bằng R' để về lại trạng thái R rỗng rồi dùng đúng lời giải đó.
+  // Liên hợp theo z2 đẩy cross của người giải từ mặt D lên mặt U, nên mở đầu thêm x2 và liên hợp thêm
+  // theo x2: cùng các mảnh được xoay nhưng cross nằm ở mặt D như người giải thật sự làm.
+  const flip = "x2";
+  const frame = [invertAlgorithm(flip), WCA_SCRAMBLE_FRAME].join(" ");
   const frameInverse = invertAlgorithm(frame);
-  const out: string[] = [];
+  const out: string[] = [...(rotation ? parseFastMoves(invertAlgorithm(rotation)) : []), flip];
   for (const raw of parseFastMoves(solution)) {
     const move = raw.replace(/2'$/, "2");
     const key = `${frame}|${move}`;
