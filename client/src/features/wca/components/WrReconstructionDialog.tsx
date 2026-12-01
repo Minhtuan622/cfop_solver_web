@@ -43,7 +43,7 @@ function CopyBlock({ label, text, mono = true, steps = false }: { label: string;
         />
       </div>
       {steps ? (
-        <SolutionSteps text={text} ariaLabel={label} stepClassName="bg-surface" />
+        <SolutionSteps text={text} ariaLabel={label} inset />
       ) : (
         <p className={`m-0 whitespace-pre-wrap break-words text-sm leading-relaxed ${mono ? "font-mono" : ""}`}>{text}</p>
       )}

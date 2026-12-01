@@ -98,10 +98,11 @@ export default function Replay() {
               {t("replay.tryScramble")}
             </Link>
           </SectionCard>
-          <SectionCard title={t("replay.solution")}>
-            <SolutionSteps text={link.steps ?? link.solution} ariaLabel={t("replay.solution")} />
-          </SectionCard>
         </div>
+        {/* Cả hàng dưới: lời giải dài (4×4, 5×5 hơn 15 giai đoạn) chảy hai cột thay vì kéo cột phải dài hơn khối 3D. */}
+        <SectionCard title={t("replay.solution")} className="lg:col-span-2">
+          <SolutionSteps text={link.steps ?? link.solution} ariaLabel={t("replay.solution")} columns />
+        </SectionCard>
       </div>
     </div>
   );
