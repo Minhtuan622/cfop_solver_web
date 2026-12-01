@@ -115,6 +115,26 @@ export function replayHref(eventId: string, attempt: WrAttempt): string | null {
   return buildReplayPath({ eventId, input: attempt.scramble, solution, elapsedMs: attempt.timeCs * 10, penalty: "none", frame: "wca", steps: attempt.solution });
 }
 
+const squashSpaces = (value: string) => value.replace(/\s+/g, " ").trim();
+
+/**
+ * Tìm lại lời giải kèm chú thích từng giai đoạn của một lượt kỷ lục từ event, scramble và lời giải trong link xem lại.
+ * Dùng cho link cũ không mang tham số `steps`. Chỉ trả về khi lời giải trong link đúng là lời giải của lượt đó.
+ */
+export function wrStepsForLink(eventId: string, scramble: string, solution: string): string | null {
+  if (!REPLAY_EVENTS.has(eventId)) return null;
+  const wanted = squashSpaces(solution);
+  for (const entry of WR_RECONSTRUCTIONS) {
+    if (entry.eventId !== eventId) continue;
+    for (const attempt of entry.attempts) {
+      if (!attempt.solution || !attempt.scramble || squashSpaces(attempt.scramble) !== squashSpaces(scramble)) continue;
+      const mine = eventId === "sq1" ? squareOneSolution(attempt.solution) : plainSolution(attempt.solution);
+      if (mine && squashSpaces(mine) === wanted) return attempt.solution;
+    }
+  }
+  return null;
+}
+
 /** Link mở scramble này ở trang Bấm giờ để tự giải thử. */
 export function practiceHref(eventId: string, attempt: WrAttempt): string | null {
   if (!attempt.scramble || !isTimerEventId(eventId)) return null;
