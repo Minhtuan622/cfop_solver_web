@@ -146,3 +146,25 @@ describe("inspectionPenalty", () => {
     expect(inspectionPenalty(17_001)).toBe("DNF");
   });
 });
+
+describe("bộ phím cho 4×4", () => {
+  const options = { maxLayer: 3, innerSlices: true };
+
+  it("cho chọn tới 3 tầng và đổi nước rộng thành 3Rw, 3Lw", () => {
+    expect(playActionForKey("7", sel(1, 2), options)).toEqual({ kind: "layer", selection: sel(1, 3) });
+    // 3×3 vẫn dừng ở 2 tầng.
+    expect(playActionForKey("7", sel(1, 2))).toEqual({ kind: "layer", selection: sel(1, 2) });
+    expect(playActionForKey("i", sel(1, 3), options)).toEqual({ kind: "move", move: "3Rw", rotation: false });
+    expect(playActionForKey("k", sel(3, 1), options)).toEqual({ kind: "move", move: "R'", rotation: false });
+    expect(playActionForKey("e", sel(3, 1), options)).toEqual({ kind: "move", move: "3Lw'", rotation: false });
+    expect(playActionForKey("i", sel(1, 2), options)).toEqual({ kind: "move", move: "r", rotation: false });
+  });
+
+  it("phím slice chạy lớp trong thứ hai của 4×4 thay cho M, E, S", () => {
+    expect(playActionForKey("5", sel(1, 1), options)).toEqual({ kind: "move", move: "2L", rotation: false });
+    expect(playActionForKey(".", sel(1, 1), options)).toEqual({ kind: "move", move: "2L'", rotation: false });
+    expect(playActionForKey("2", sel(1, 1), options)).toEqual({ kind: "move", move: "2D", rotation: false });
+    expect(playActionForKey("0", sel(1, 1), options)).toEqual({ kind: "move", move: "2F", rotation: false });
+    expect(playActionForKey("5", sel(1, 1))).toEqual({ kind: "move", move: "M", rotation: false });
+  });
+});

@@ -17,12 +17,15 @@ import { buttonClass } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Cube3DGuide } from "@/components/common/Cube3DGuide";
-import { applyFastMoves, SOLVED_FAST_STATE, stateFromScramble } from "@/lib/fastCube";
 import {
   isPlayMoveAllowed,
   isPlaySolved,
+  playApplyMoves,
   playDimension,
+  playKeyOptions,
   playPuzzleLabel,
+  playSolvedState,
+  playStateFromScramble,
   randomPlayScramble,
   readPlayPuzzle,
   usesLayerSelection,
@@ -50,9 +53,9 @@ export default function PlayPage() {
   const { t } = useLanguage();
   const [mode, setMode] = useState<PlayMode>("free");
   const [puzzle, setPuzzle] = useState<PlayPuzzle>(readPlayPuzzle);
-  const [state, setState] = useState(SOLVED_FAST_STATE);
-  const stateRef = useRef(SOLVED_FAST_STATE);
-  const prevStateRef = useRef(SOLVED_FAST_STATE);
+  const [state, setState] = useState(() => playSolvedState(puzzle));
+  const stateRef = useRef(state);
+  const prevStateRef = useRef(state);
   const [move, setMove] = useState<string | undefined>(undefined);
   const [transition, setTransition] = useState<"idle" | "move">("idle");
   const [transitionId, setTransitionId] = useState(0);
@@ -99,9 +102,10 @@ export default function PlayPage() {
   };
 
   const resetCube = (freshScramble: boolean, nextPuzzle: PlayPuzzle = puzzle) => {
-    stateRef.current = SOLVED_FAST_STATE;
-    prevStateRef.current = SOLVED_FAST_STATE;
-    setState(SOLVED_FAST_STATE);
+    const solved = playSolvedState(nextPuzzle);
+    stateRef.current = solved;
+    prevStateRef.current = solved;
+    setState(solved);
     setMove(undefined);
     setTransition("idle");
     movesRef.current = [];
@@ -138,7 +142,7 @@ export default function PlayPage() {
 
   const applyMoveToken = (token: string, rotation: boolean) => {
     const prev = stateRef.current;
-    const next = applyFastMoves(prev, token);
+    const next = playApplyMoves(puzzle, prev, token);
     commitCube(prev, next, token);
     movesRef.current = [...movesRef.current, token];
     if (!rotation) {
@@ -189,9 +193,9 @@ export default function PlayPage() {
 
   const onSpace = () => {
     if (mode !== "race" || status !== "idle") return;
-    const scrambled = stateFromScramble(scramble);
+    const scrambled = playStateFromScramble(puzzle, scramble);
     stateRef.current = scrambled;
-    prevStateRef.current = SOLVED_FAST_STATE;
+    prevStateRef.current = playSolvedState(puzzle);
     setState(scrambled);
     setMove(undefined);
     setTransition("idle");
@@ -254,7 +258,7 @@ export default function PlayPage() {
     }
     const key = normalizePlayKey(event);
     if (!key) return;
-    const action = playActionForKey(key, selectionRef.current);
+    const action = playActionForKey(key, selectionRef.current, playKeyOptions(puzzle));
     if (!action) return;
     if (
       key === " " &&
@@ -393,6 +397,7 @@ export default function PlayPage() {
 
             <div className={cn("mt-4", padOpen ? "" : "lg:hidden")}>
               <PlayMovePad
+                puzzle={puzzle}
                 onMove={dispatchMove}
                 disabled={mode === "race" && status === "idle"}
               />

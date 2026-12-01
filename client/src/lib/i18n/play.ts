@@ -4,8 +4,8 @@ export const playWords: Dictionary = {
   "play.eyebrow": ["Rubik ảo", "Virtual cube"],
   "play.title": ["Rubik ảo", "Virtual cube"],
   "play.subtitle": [
-    "Xoay khối 3×3 hoặc 2×2 bằng bàn phím hoặc bàn nút trên màn hình; chơi tự do hoặc giải có giờ.",
-    "Turn a 3×3 or 2×2 with the keyboard or the on-screen pad; play freely or time a solve.",
+    "Xoay khối 3×3, 2×2 hoặc 4×4 bằng bàn phím hoặc bàn nút trên màn hình; chơi tự do hoặc giải có giờ.",
+    "Turn a 3×3, 2×2 or 4×4 with the keyboard or the on-screen pad; play freely or time a solve.",
   ],
   "nav.play": ["Rubik ảo", "Virtual cube"],
   "play.modeLabel": ["Chế độ", "Mode"],

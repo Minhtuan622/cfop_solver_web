@@ -39,3 +39,14 @@ describe("buildPlayKeyGroups cho 2×2", () => {
     expect(groups.rotate.map(row => row.move).sort()).toEqual(["x", "x'", "y", "y'", "z", "z'"].sort());
   });
 });
+
+describe("buildPlayKeyGroups cho 4×4", () => {
+  const groups = buildPlayKeyGroups("444");
+
+  it("slice là lớp trong 2L, 2D, 2F; không còn M, E, S", () => {
+    expect(groups.slice.map(row => row.move).sort()).toEqual(["2D", "2D'", "2F", "2F'", "2L", "2L'"].sort());
+    expect(keysFor(groups.slice, "2L")).toEqual(["5", "6"]);
+    expect(groups.faces).toHaveLength(12);
+    expect(groups.wide.length).toBeGreaterThan(0);
+  });
+});

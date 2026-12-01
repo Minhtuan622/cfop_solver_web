@@ -1,18 +1,30 @@
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
+import type { PlayPuzzle } from "../lib/playPuzzles";
 
 const FACE_ROWS = [
   ["U", "R", "F", "D", "L", "B"],
   ["U'", "R'", "F'", "D'", "L'", "B'"],
 ];
 const ROTATIONS = ["x", "x'", "y", "y'", "z", "z'"];
+// 4×4: nước rộng (hai lớp ngoài) và lớp trong thứ hai.
+const WIDE_ROWS = [
+  ["Uw", "Rw", "Fw", "Dw", "Lw", "Bw"],
+  ["Uw'", "Rw'", "Fw'", "Dw'", "Lw'", "Bw'"],
+];
+const INNER_ROWS = [
+  ["2U", "2R", "2F", "2D", "2L", "2B"],
+  ["2U'", "2R'", "2F'", "2D'", "2L'", "2B'"],
+];
 
 export function PlayMovePad({
   onMove,
   disabled = false,
+  puzzle = "333",
 }: {
   onMove: (move: string, rotation: boolean) => void;
   disabled?: boolean;
+  puzzle?: PlayPuzzle;
 }) {
   const { t } = useLanguage();
   const button = (move: string, rotation: boolean) => (
@@ -35,7 +47,7 @@ export function PlayMovePad({
   );
   return (
     <div className="flex flex-col gap-2" role="group" aria-label={t("play.padLabel")}>
-      {FACE_ROWS.map(row => (
+      {[...FACE_ROWS, ...(puzzle === "444" ? [...WIDE_ROWS, ...INNER_ROWS] : [])].map(row => (
         <div key={row[0]} className="grid grid-cols-6 gap-2">
           {row.map(move => button(move, false))}
         </div>

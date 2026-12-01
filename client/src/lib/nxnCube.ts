@@ -60,6 +60,12 @@ function stickersOf(n: number): Sticker[] {
   return cached;
 }
 
+/** Vị trí (toạ độ nhân đôi) và mặt của nhãn dán thứ `index` trong chuỗi trạng thái. */
+export function nxnStickerAt(n: number, index: number): { position: Vec; face: NxnFace } {
+  const sticker = stickersOf(n)[index]!;
+  return { position: sticker.position, face: sticker.face };
+}
+
 const key = (position: Vec, normal: Vec) => `${position.join(",")}|${normal.join(",")}`;
 
 export type NxnAxis = "x" | "y" | "z";

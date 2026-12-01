@@ -7,9 +7,10 @@ import {
 } from "react";
 import * as THREE from "three";
 import {
+  cameraDistances,
   cellStep,
   ORBIT_LIMIT,
-  parseMove,
+  parseMoveFor,
 } from "../lib/cubeGuideFacelets";
 import { IconButton } from "@/components/ui/StudioUI";
 import { CubeGuide3DFallback } from "./CubeGuide3DFallback";
@@ -29,7 +30,7 @@ export type CubeGuide3DProps = {
   move?: string;
   transition?: "idle" | "move" | "seek" | "phase" | "reset";
   turnDurationMs?: number;
-  dimension?: 2 | 3;
+  dimension?: 2 | 3 | 4;
   surface?: "dark" | "light";
   initialYaw?: number;
   initialPitch?: number;
@@ -57,7 +58,7 @@ export function CubeGuide3D({
   const builtStateRef = useRef<string>(state);
   const animFrameRef = useRef<number | null>(null);
   const pivotRef = useRef<THREE.Group | null>(null);
-  const orbitRef = useRef({ yaw: initialYaw, pitch: initialPitch, distance: dimension === 2 ? 5.3 : 6.0 });
+  const orbitRef = useRef({ yaw: initialYaw, pitch: initialPitch, distance: cameraDistances(dimension).start });
   const [status, setStatus] = useState<"loading" | "ready" | "fallback" | "error">("loading");
 
   const cancelAnimation = () => {
@@ -106,6 +107,8 @@ export function CubeGuide3D({
   useEffect(() => {
     const host = hostRef.current;
     if (!host) return;
+    // Đổi loại khối thì đặt lại khoảng cách camera cho vừa cỡ khối mới.
+    orbitRef.current.distance = cameraDistances(dimension).start;
     let renderer: THREE.WebGLRenderer | null = null;
     try {
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -215,7 +218,7 @@ export function CubeGuide3D({
       return;
     }
 
-    const parsed = parseMove(move);
+    const parsed = parseMoveFor(dimension, move);
     if (!parsed) {
       rebuild();
       return;
@@ -296,8 +299,7 @@ export function CubeGuide3D({
   const wheel = (event: WheelEvent<HTMLDivElement>) => {
     event.preventDefault();
     const orbit = orbitRef.current;
-    const min = dimension === 2 ? 4.2 : 4.8;
-    const max = dimension === 2 ? 7 : 8;
+    const { min, max } = cameraDistances(dimension);
     orbit.distance = Math.max(min, Math.min(max, orbit.distance + (event.deltaY > 0 ? 0.5 : -0.5)));
     renderNow();
   };
@@ -350,7 +352,7 @@ export function CubeGuide3D({
         label={language === "vi" ? "Đặt lại góc nhìn 3D" : "Reset 3D view"}
         icon={<Rotate3D className="text-base" />}
         onClick={() => {
-          orbitRef.current = { yaw: initialYaw, pitch: initialPitch, distance: dimension === 2 ? 5.3 : 6.0 };
+          orbitRef.current = { yaw: initialYaw, pitch: initialPitch, distance: cameraDistances(dimension).start };
           renderNow();
         }}
         className={

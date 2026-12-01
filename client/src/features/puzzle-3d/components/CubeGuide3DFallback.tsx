@@ -1,6 +1,6 @@
 import { useLanguage } from "@/contexts/LanguageContext";
 import { CUBE_COLORS, CUBE_FALLBACK_COLOR } from "../lib/cubeColors";
-import { FACE_OFFSET, FACE_ORDER } from "../lib/cubeGuideFacelets";
+import { FACE_ORDER, stickersPerFace } from "../lib/cubeGuideFacelets";
 
 export function CubeGuide3DFallback({
   state,
@@ -9,12 +9,14 @@ export function CubeGuide3DFallback({
   stageBackground,
 }: {
   state: string;
-  dimension: 2 | 3;
+  dimension: 2 | 3 | 4;
   surface: "dark" | "light";
   stageBackground: string;
 }) {
   const { language } = useLanguage();
-  const stickerIndexes = dimension === 2 ? [0, 2, 6, 8] : [0, 1, 2, 3, 4, 5, 6, 7, 8];
+  const perFace = stickersPerFace(dimension);
+  const stickerIndexes =
+    dimension === 2 ? [0, 2, 6, 8] : Array.from({ length: perFace }, (_, index) => index);
   return (
       <div
         className="grid min-h-84 w-full place-items-center rounded-card"
@@ -30,7 +32,7 @@ export function CubeGuide3DFallback({
               style={{ gridTemplateColumns: `repeat(${dimension}, 1fr)` }}
             >
               {stickerIndexes.map(index => {
-                const letter = state[FACE_OFFSET[face] + index] ?? "?";
+                const letter = state[FACE_ORDER.indexOf(face) * perFace + index] ?? "?";
                 return (
                   <span
                     key={index}

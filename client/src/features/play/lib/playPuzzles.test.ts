@@ -2,6 +2,10 @@ import { describe, expect, it } from "vitest";
 import { applyFastMoves, SOLVED_FAST_STATE, stateFromScramble } from "@/lib/fastCube";
 import {
   isPlayMoveAllowed,
+  maxLayerFor,
+  playApplyMoves,
+  playSolvedState,
+  playStateFromScramble,
   isPlayPuzzle,
   isPlaySolved,
   playDimension,
@@ -14,7 +18,7 @@ describe("loại khối của Rubik ảo", () => {
   it("nhận diện loại khối và tên hiển thị", () => {
     expect(isPlayPuzzle("222")).toBe(true);
     expect(isPlayPuzzle("333")).toBe(true);
-    expect(isPlayPuzzle("444")).toBe(false);
+    expect(isPlayPuzzle("555")).toBe(false);
     expect(isPlayPuzzle(null)).toBe(false);
     expect(playPuzzleLabel("222")).toBe("2×2");
     expect(playDimension("222")).toBe(2);
@@ -55,5 +59,41 @@ describe("loại khối của Rubik ảo", () => {
 
   it("scramble 3×3 vẫn dùng bộ xáo 3×3", () => {
     expect(randomPlayScramble("333").split(" ").length).toBeGreaterThanOrEqual(15);
+  });
+});
+
+describe("4×4 trong Rubik ảo", () => {
+  it("nhận diện 4×4 và các thông số riêng", () => {
+    expect(isPlayPuzzle("444")).toBe(true);
+    expect(playPuzzleLabel("444")).toBe("4×4");
+    expect(playDimension("444")).toBe(4);
+    expect(usesLayerSelection("444")).toBe(true);
+    expect(maxLayerFor("444")).toBe(3);
+    expect(maxLayerFor("333")).toBe(2);
+    expect(playSolvedState("444")).toHaveLength(96);
+    expect(playSolvedState("333")).toHaveLength(54);
+  });
+
+  it("nhận nước mặt, nước rộng, lớp trong; bỏ M, E, S của khối lẻ", () => {
+    for (const move of ["R", "Uw'", "3Rw", "2L'", "r", "u2"]) expect(isPlayMoveAllowed("444", move, false), move).toBe(true);
+    for (const move of ["M", "E'", "S", "5R"]) expect(isPlayMoveAllowed("444", move, false), move).toBe(false);
+    for (const move of ["x", "y'", "z2"]) expect(isPlayMoveAllowed("444", move, true), move).toBe(true);
+  });
+
+  it("giải xong khi mỗi mặt một màu, kể cả sau xoay cả khối; xoay một lớp thì chưa", () => {
+    const solved = playSolvedState("444");
+    expect(isPlaySolved("444", solved)).toBe(true);
+    expect(isPlaySolved("444", playApplyMoves("444", solved, "x y z'"))).toBe(true);
+    expect(isPlaySolved("444", playApplyMoves("444", solved, "Rw"))).toBe(false);
+    expect(isPlaySolved("444", playApplyMoves("444", solved, "2R 2R' 3Lw 3Lw'"))).toBe(true);
+    expect(isPlaySolved("333", solved)).toBe(false); // chuỗi 96 nhãn không phải trạng thái 3×3
+  });
+
+  it("scramble 4×4 dùng được cho engine và đưa khối ra khỏi trạng thái đã giải", () => {
+    for (let i = 0; i < 3; i += 1) {
+      const scramble = randomPlayScramble("444");
+      expect(scramble.split(" ").length).toBeGreaterThanOrEqual(30);
+      expect(isPlaySolved("444", playStateFromScramble("444", scramble))).toBe(false);
+    }
   });
 });

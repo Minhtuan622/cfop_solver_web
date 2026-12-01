@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { DEFAULT_LAYER_SELECTION, playActionForKey } from "../lib/playCube";
-import { isPlayMoveAllowed, usesLayerSelection, type PlayPuzzle } from "../lib/playPuzzles";
+import { isPlayMoveAllowed, playKeyOptions, usesLayerSelection, type PlayPuzzle } from "../lib/playPuzzles";
 
 type GroupId = "faces" | "wide" | "slice" | "rotate";
 type Row = { move: string; keys: string[] };
@@ -12,12 +12,14 @@ const FACE_ORDER = "RUFLDB";
 function groupOf(move: string, rotation: boolean): GroupId {
   if (rotation) return "rotate";
   if (/^[MES]/.test(move)) return "slice";
-  if (/^[a-z]/.test(move)) return "wide";
+  // Lớp trong của 4×4 (2L, 2D, 2F) là slice; nước rộng (r, Rw, 3Rw) là nhóm rộng.
+  if (/^\d[A-Z]'?$/.test(move)) return "slice";
+  if (/^[a-z]/.test(move) || /^\d?[A-Z]w/.test(move)) return "wide";
   return "faces";
 }
 
 function moveRank(move: string) {
-  const base = move.replace(/['2]/g, "");
+  const base = move.replace(/['2]/g, "").replace(/^\d/, "");
   const order = `${FACE_ORDER}${FACE_ORDER.toLowerCase()}MESxyz`;
   const index = order.indexOf(base[0]);
   return (index < 0 ? 99 : index) * 2 + (move.includes("'") ? 1 : 0);
@@ -31,7 +33,7 @@ export function buildPlayKeyGroups(puzzle: PlayPuzzle = "333"): Record<GroupId, 
     rotate: new Map(),
   };
   for (const key of KEYS) {
-    const action = playActionForKey(key, DEFAULT_LAYER_SELECTION);
+    const action = playActionForKey(key, DEFAULT_LAYER_SELECTION, playKeyOptions(puzzle));
     if (action?.kind !== "move" || !isPlayMoveAllowed(puzzle, action.move, action.rotation)) continue;
     const group = groups[groupOf(action.move, action.rotation)];
     group.set(action.move, [...(group.get(action.move) ?? []), key]);
