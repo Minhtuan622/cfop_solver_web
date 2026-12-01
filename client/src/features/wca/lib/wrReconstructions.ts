@@ -1,9 +1,6 @@
 import { buildReplayPath } from "@/lib/replayLink";
 import { buildTimerPath } from "@/lib/timerLink";
 import { isTimerEventId } from "@/lib/timerEvents";
-import { readSolverSettings } from "@/lib/appSettings";
-import { wcaSolutionToStudio } from "@/lib/scrambleOrientation";
-import type { CrossColor } from "@/lib/solverRuntime";
 import { WR_RECONSTRUCTIONS } from "./wrReconstructions.data";
 
 export type WrKind = "single" | "average";
@@ -63,19 +60,59 @@ export function plainSolution(solution: string): string {
     .join(" ");
 }
 
-const REPLAY_EVENTS = new Set(["333", "333oh"]);
+const REPLAY_EVENTS = new Set(["333", "333oh", "444", "555", "sq1"]);
 
-/** Link xem lại 3D: chỉ cho 3×3 và 3×3 một tay, nơi trang Xem lại đọc được ký hiệu của reco.nz. */
-export function replayHref(
-  eventId: string,
-  attempt: WrAttempt,
-  crossColor: CrossColor = readSolverSettings().crossColor
-): string | null {
+/** Xoay cả khối của Square-1 viết bằng nước của chính nó: y xoay hai lớp cùng nhau, z (lật) là hai lần xoay nửa bên. */
+const SQ1_ROTATIONS: Record<string, string> = {
+  y: "(3,3)",
+  "y'": "(-3,-3)",
+  y2: "(6,6)",
+  z2: "(0,0)/ (6,6)/",
+  x2: "(0,0)/ (6,6)/ (6,6)",
+};
+
+/**
+ * Đổi lời giải Square-1 của reco.nz (`-20/0-1/ / /-30/`, kèm xoay inspection như `z2`, `y2`) sang ký hiệu
+ * `(a,b)/` của app. Xoay inspection được thay bằng các nước tương đương để khối đi đúng khung của người giải.
+ * Trả về null nếu có xoay hoặc ký tự lạ mà app chưa hiểu.
+ */
+export function squareOneSolution(solution: string): string | null {
+  const lines = solution.split("\n").map(line => line.replace(/\/\/.*$/, "").trim());
+  const first = lines[0]?.split(/\s+/).filter(Boolean) ?? [];
+  const rotations = first.length > 0 && first.every(token => /^[xyz](?:'|2)?$/.test(token)) ? first : [];
+  const parts: string[] = [];
+  for (const token of rotations) {
+    const nodes = SQ1_ROTATIONS[token];
+    if (!nodes) return null;
+    parts.push(nodes);
+  }
+  const body = lines.slice(rotations.length ? 1 : 0).join(" ").replace(/\s+/g, " ").trim();
+  if (/[^\d\s/-]/.test(body)) return null;
+  let pending: string | null = null;
+  const flush = (slash: boolean) => {
+    parts.push(`${pending ?? "(0,0)"}${slash ? "/" : ""}`);
+    pending = null;
+  };
+  for (const match of body.matchAll(/(-?\d)(-?\d)|\//g)) {
+    if (match[0] === "/") flush(true);
+    else {
+      if (pending) flush(false);
+      pending = `(${match[1]},${match[2]})`;
+    }
+  }
+  if (pending) flush(false);
+  return parts.join(" ");
+}
+
+/**
+ * Link xem lại 3D. Lời giải reco.nz viết theo khung WCA và có xoay inspection ở đầu (vd `x2`, `x' z'`),
+ * nên trang Xem lại dựng khối đúng khung WCA (`frame=wca`) và chạy nguyên lời giải, không thêm xoay nào.
+ */
+export function replayHref(eventId: string, attempt: WrAttempt): string | null {
   if (!REPLAY_EVENTS.has(eventId) || !attempt.scramble || !attempt.solution || attempt.timeCs <= 0) return null;
-  // Lời giải reco.nz ở khung WCA; khối 3D của app dựng theo khung riêng nên phải đổi nước đi cho khớp.
-  const solution = wcaSolutionToStudio(plainSolution(attempt.solution), crossColor);
+  const solution = eventId === "sq1" ? squareOneSolution(attempt.solution) : plainSolution(attempt.solution);
   if (!solution) return null;
-  return buildReplayPath({ eventId, input: attempt.scramble, solution, elapsedMs: attempt.timeCs * 10, penalty: "none" });
+  return buildReplayPath({ eventId, input: attempt.scramble, solution, elapsedMs: attempt.timeCs * 10, penalty: "none", frame: "wca" });
 }
 
 /** Link mở scramble này ở trang Bấm giờ để tự giải thử. */

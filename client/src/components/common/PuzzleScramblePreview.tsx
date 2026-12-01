@@ -9,9 +9,10 @@ const CFOP_FLIP_EVENTS = new Set<TimerEventId>(["333", "333oh", "333fm"]);
 export function scramblePreviewSetup(
   eventId: TimerEventId,
   scramble: string,
-  crossColor: CrossColor
+  crossColor: CrossColor,
+  wcaFrame = false
 ) {
-  return CFOP_FLIP_EVENTS.has(eventId)
+  return CFOP_FLIP_EVENTS.has(eventId) && !wcaFrame
     ? { setup: previewSetupAlg(scramble, crossColor), nativeColors: false }
     : { setup: scramble, nativeColors: true };
 }
@@ -54,6 +55,8 @@ export function PuzzleScramblePreview({
   focusFtoFace,
   setupAlg = "",
   tempoScale,
+  wcaFrame = false,
+  only3d = false,
 }: {
   eventId: TimerEventId;
   scramble: string;
@@ -65,6 +68,10 @@ export function PuzzleScramblePreview({
   /** Các nước đã áp dụng ngay (không hoạt ảnh) sau scramble, trước `animationAlg`. */
   setupAlg?: string;
   tempoScale?: number;
+  /** Dựng đúng khung WCA (không lật khung theo màu cross) để chạy lời giải viết theo khung WCA, kể cả xoay inspection. */
+  wcaFrame?: boolean;
+  /** Bỏ nút chuyển 2D, luôn vẽ mô hình 3D. */
+  only3d?: boolean;
 }) {
   const config = useMemo(
     () => puzzleScramblePreviewConfig(eventId, scramble),
@@ -72,8 +79,8 @@ export function PuzzleScramblePreview({
   );
   const preview = useMemo(
     () =>
-      scramblePreviewSetup(eventId, scramble, readSolverSettings().crossColor),
-    [eventId, scramble]
+      scramblePreviewSetup(eventId, scramble, readSolverSettings().crossColor, wcaFrame),
+    [eventId, scramble, wcaFrame]
   );
 
   if (!config) return null;
@@ -99,6 +106,7 @@ export function PuzzleScramblePreview({
         language={language}
         animationAlg={animationAlg}
         animationRunId={animationRunId}
+        only3d={only3d}
         focusFtoWhiteFace={focusFtoWhiteFace}
         focusFtoFace={focusFtoFace}
       />

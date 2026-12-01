@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { previewNeedsExternal3DModule, puzzleScramblePreviewConfig } from "./PuzzleScramblePreview";
+import { previewNeedsExternal3DModule, puzzleScramblePreviewConfig, scramblePreviewSetup } from "./PuzzleScramblePreview";
 
 describe("puzzleScramblePreviewConfig", () => {
   it("builds a static scrambled preview config for each supported puzzle", () => {
@@ -25,5 +25,20 @@ describe("puzzleScramblePreviewConfig", () => {
     expect(previewNeedsExternal3DModule("444")).toBe(true);
     expect(previewNeedsExternal3DModule("sq1")).toBe(true);
     expect(previewNeedsExternal3DModule("clock")).toBe(true);
+  });
+});
+
+describe("scramblePreviewSetup", () => {
+  it("khung WCA (xem lại lượt giải của người khác) dựng đúng scramble và bỏ qua màu cross đang chọn", () => {
+    for (const eventId of ["333", "333oh"] as const)
+      for (const crossColor of ["U", "R", "F", "D", "L", "B"] as const)
+        expect(scramblePreviewSetup(eventId, "R U F'", crossColor, true)).toEqual({ setup: "R U F'", nativeColors: true });
+  });
+
+  it("khung của app vẫn xoay theo màu cross cho 3×3", () => {
+    const flipped = scramblePreviewSetup("333", "R U F'", "R");
+    expect(flipped.nativeColors).toBe(false);
+    expect(flipped.setup).toContain("z2");
+    expect(scramblePreviewSetup("444", "Rw U", "R")).toEqual({ setup: "Rw U", nativeColors: true });
   });
 });

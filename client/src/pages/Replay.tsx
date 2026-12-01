@@ -31,7 +31,7 @@ export default function Replay() {
     setChecked({ status: "checking" });
     setRunId(0);
     // 3×3 kiểm theo đúng khung của khối 3D (như lúc lưu lượt giải ở trang Bấm giờ), event khác kiểm bằng cubing.js.
-    const validation = usesFastCubeValidation(link.eventId)
+    const validation = usesFastCubeValidation(link.eventId) && link.frame !== "wca"
       ? Promise.resolve().then(() => {
           const result = validateRecordedSolution(orientForCross(scrambledState(link.scramble), readSolverSettings().crossColor), link.solution);
           return result.valid
@@ -72,7 +72,7 @@ export default function Replay() {
         <SectionCard title={t("replay.cube")}>
           <div className="h-72 sm:h-96">
             {checked.status === "ok" ? (
-              <PuzzleScramblePreview eventId={link.eventId} scramble={link.scramble} language={language} animationAlg={checked.normalized} animationRunId={runId} />
+              <PuzzleScramblePreview eventId={link.eventId} scramble={link.scramble} language={language} animationAlg={checked.normalized} animationRunId={runId} wcaFrame={link.frame === "wca"} only3d />
             ) : null}
           </div>
           <Button variant="primary" size="md" type="button" className="mt-4 w-full gap-1" disabled={checked.status !== "ok"} onClick={() => setRunId(value => value + 1)}>
