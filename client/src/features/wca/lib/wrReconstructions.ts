@@ -112,7 +112,7 @@ export function replayHref(eventId: string, attempt: WrAttempt): string | null {
   if (!REPLAY_EVENTS.has(eventId) || !attempt.scramble || !attempt.solution || attempt.timeCs <= 0) return null;
   const solution = eventId === "sq1" ? squareOneSolution(attempt.solution) : plainSolution(attempt.solution);
   if (!solution) return null;
-  return buildReplayPath({ eventId, input: attempt.scramble, solution, elapsedMs: attempt.timeCs * 10, penalty: "none", frame: "wca" });
+  return buildReplayPath({ eventId, input: attempt.scramble, solution, elapsedMs: attempt.timeCs * 10, penalty: "none", frame: "wca", steps: attempt.solution });
 }
 
 /** Link mở scramble này ở trang Bấm giờ để tự giải thử. */
