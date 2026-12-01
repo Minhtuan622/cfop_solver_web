@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "wouter";
+import { SolutionSteps } from "@/components/common/SolutionSteps";
 import { buttonClass } from "@/components/ui/Button";
 import { Check, ClipboardCopy, ExternalLink, Play, Timer } from "@/components/ui/Icon";
 import {
@@ -22,7 +23,7 @@ import {
   type WrKind,
 } from "../lib/wrReconstructions";
 
-function CopyBlock({ label, text, mono = true }: { label: string; text: string; mono?: boolean }) {
+function CopyBlock({ label, text, mono = true, steps = false }: { label: string; text: string; mono?: boolean; steps?: boolean }) {
   const { t } = useLanguage();
   const [done, setDone] = useState(false);
   const copy = () => {
@@ -41,7 +42,11 @@ function CopyBlock({ label, text, mono = true }: { label: string; text: string; 
           className="size-8 text-muted hover:bg-surface-3 hover:text-ink"
         />
       </div>
-      <p className={`m-0 whitespace-pre-wrap break-words text-sm leading-relaxed ${mono ? "font-mono" : ""}`}>{text}</p>
+      {steps ? (
+        <SolutionSteps text={text} ariaLabel={label} stepClassName="bg-surface" />
+      ) : (
+        <p className={`m-0 whitespace-pre-wrap break-words text-sm leading-relaxed ${mono ? "font-mono" : ""}`}>{text}</p>
+      )}
     </div>
   );
 }
@@ -67,7 +72,7 @@ function Attempt({ eventId, kind, attempt }: { eventId: string; kind: WrKind; at
       ) : null}
       {attempt.solution ? (
         <>
-          <CopyBlock label={t("records.wr.solution")} text={attempt.solution} />
+          <CopyBlock label={t("records.wr.solution")} text={attempt.solution} steps />
           {attempt.source ? (
             <p className="m-0 text-xs text-muted">
               {t("records.wr.reconstructedBy", { by: attempt.source.by ?? "—" })} ·{" "}

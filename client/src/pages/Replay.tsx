@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearch } from "wouter";
+import { SolutionSteps } from "@/components/common/SolutionSteps";
 import { PuzzleScramblePreview } from "@/components/common/PuzzleScramblePreview";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { Play } from "@/components/ui/Icon";
@@ -98,7 +99,7 @@ export default function Replay() {
             </Link>
           </SectionCard>
           <SectionCard title={t("replay.solution")}>
-            <p className="m-0 whitespace-pre-wrap break-words font-mono text-sm leading-relaxed text-ink">{link.steps ?? link.solution}</p>
+            <SolutionSteps text={link.steps ?? link.solution} ariaLabel={t("replay.solution")} />
           </SectionCard>
         </div>
       </div>
