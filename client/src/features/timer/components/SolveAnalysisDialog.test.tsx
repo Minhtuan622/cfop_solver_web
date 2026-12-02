@@ -63,7 +63,7 @@ describe("SolveAnalysisDialog", () => {
     expect(within(pauses).getByText("1.55s")).toBeTruthy();
     await waitFor(() => expect(screen.queryByText("Đang tải…")).toBeNull(), { timeout: 10_000 });
     const link = (await screen.findAllByRole("link", { name: "Luyện case" }))[0];
-    expect(link.getAttribute("href")).toMatch(/^\/study\?lane=cfop&case=OLL-(26|27)$/);
+    expect(link.getAttribute("href")).toMatch(/^\/learn\/review\?lane=cfop&case=OLL-(26|27)$/);
   });
 
   it("so với bộ giải bằng bộ giải thật khi bấm nút", async () => {

@@ -11,7 +11,7 @@ async function signedOut(page: Page) {
 
 test("lane Roux: case có scramble thật và mở được trong Timer", async ({ page }) => {
   await signedOut(page);
-  await page.goto("/study?lane=roux");
+  await page.goto("/learn/review?lane=roux");
   const text = page.getByTestId("case-scramble-text");
   await expect(text).toBeVisible({ timeout: 30_000 });
   const scramble = ((await text.textContent()) ?? "").trim();
@@ -29,7 +29,7 @@ test("lane Roux: case có scramble thật và mở được trong Timer", async 
 
 test("lane 2×2: cũng có scramble của case", async ({ page }) => {
   await signedOut(page);
-  await page.goto("/study?lane=twoByTwo");
+  await page.goto("/learn/review?lane=twoByTwo");
   await expect(page.getByTestId("case-scramble-text")).toBeVisible({ timeout: 30_000 });
 });
 

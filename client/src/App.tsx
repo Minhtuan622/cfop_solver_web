@@ -23,7 +23,7 @@ const ReviewReminderSync = lazy(() =>
 );
 const WcaCompetitionPage = lazy(() => import("./pages/WcaCompetitionPage"));
 const WcaPersonPage = lazy(() => import("./pages/WcaPersonPage"));
-const Home = lazy(() => import("./pages/Home"));
+const Learn = lazy(() => import("./pages/Learn"));
 const History = lazy(() => import("./pages/History"));
 const Profile = lazy(() => import("./pages/Profile"));
 const Replay = lazy(() => import("./pages/Replay"));
@@ -64,9 +64,15 @@ function Router() {
   return (
     <Suspense fallback={<RouteLoading />}>
       <Switch>
-        <Route path="/" component={Home} />
+        <Route path="/">
+          <Redirect to={`${window.location.search ? "/learn/solve" : "/learn"}${window.location.search}`} replace />
+        </Route>
+        <Route path="/learn" component={Learn} />
+        <Route path="/learn/:tab" component={Learn} />
         <Route path="/timer" component={TimerLab} />
-        <Route path="/study" component={TimerLab} />
+        <Route path="/study">
+          <Redirect to={`/learn/review${window.location.search}`} replace />
+        </Route>
         <Route path="/play" component={Play} />
         <Route path="/about-us">
           <Redirect to="/about" replace />
@@ -116,8 +122,8 @@ function AppFooter() {
           className="flex flex-wrap gap-x-4 gap-y-1 text-xs font-medium text-muted"
           aria-label={t("footer.links")}
         >
-          <a className="inline-flex min-h-6 min-w-6 items-center justify-center py-1 transition hover:text-primary coarse:min-h-11 coarse:min-w-11 coarse:px-2" href="/">
-            {t("nav.solve")}
+          <a className="inline-flex min-h-6 min-w-6 items-center justify-center py-1 transition hover:text-primary coarse:min-h-11 coarse:min-w-11 coarse:px-2" href="/learn">
+            {t("nav.learn")}
           </a>
           <a className="inline-flex min-h-6 min-w-6 items-center justify-center py-1 transition hover:text-primary coarse:min-h-11 coarse:min-w-11 coarse:px-2" href="/timer">
             {t("nav.timer")}
@@ -125,10 +131,7 @@ function AppFooter() {
           <a className="inline-flex min-h-6 min-w-6 items-center justify-center py-1 transition hover:text-primary coarse:min-h-11 coarse:min-w-11 coarse:px-2" href="/play">
             {t("nav.play")}
           </a>
-          <a className="inline-flex min-h-6 min-w-6 items-center justify-center py-1 transition hover:text-primary coarse:min-h-11 coarse:min-w-11 coarse:px-2" href="/study">
-            {t("nav.study")}
-          </a>
-          <a className="inline-flex min-h-6 min-w-6 items-center justify-center py-1 transition hover:text-primary coarse:min-h-11 coarse:min-w-11 coarse:px-2" href="/history">
+<a className="inline-flex min-h-6 min-w-6 items-center justify-center py-1 transition hover:text-primary coarse:min-h-11 coarse:min-w-11 coarse:px-2" href="/history">
             {t("nav.history")}
           </a>
           <a className="inline-flex min-h-6 min-w-6 items-center justify-center py-1 transition hover:text-primary coarse:min-h-11 coarse:min-w-11 coarse:px-2" href="/settings">

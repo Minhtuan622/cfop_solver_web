@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("lane Roux: mở, thấy 42 case CMLL, chọn bộ LSE", async ({ page }) => {
-  await page.goto("/study?lane=roux");
+  await page.goto("/learn/review?lane=roux");
   await expect(page.getByRole("button", { name: /^Roux(\s|$)/ })).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByText(/42 case CMLL/).first()).toBeVisible();
   await page.getByRole("button", { name: /^LSE/ }).click();

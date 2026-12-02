@@ -12,8 +12,7 @@ import {
   RANKINGS,
   RECORDS,
   ROOMS,
-  SOLVE,
-  STUDY,
+  LEARN,
   TIMER,
   WCA,
 } from "@/components/nav/navDestinations";
@@ -32,13 +31,13 @@ type NavGroupEntry = {
 
 // Tabs that belong together share one dropdown so the bar stays short.
 const navEntries: Array<NavLinkEntry | NavGroupEntry> = [
-  { kind: "link", item: SOLVE },
+  { kind: "link", item: LEARN },
   {
     kind: "group",
     id: "cfop-practice-menu",
     labelKey: "nav.group.practice",
     menuLabelKey: "nav.group.practiceLabel",
-    items: [TIMER, HISTORY, STUDY, PLAY],
+    items: [TIMER, HISTORY, PLAY],
   },
   {
     kind: "group",

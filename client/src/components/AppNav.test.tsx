@@ -42,18 +42,18 @@ describe("AppNav", () => {
   it("chỉ hiện Giải và các nhóm trên thanh điều hướng; Cài đặt nằm trong menu tài khoản", () => {
     renderNav();
 
-    expect(screen.getByRole("link", { name: "Giải" }).getAttribute("href")).toBe("/");
+    expect(screen.getByRole("link", { name: "Giải Rubik" }).getAttribute("href")).toBe("/learn");
     expect(screen.queryByRole("link", { name: "Cài đặt" })).toBeNull();
     for (const group of ["Luyện tập", "Cạnh tranh", "WCA", "Thông tin"]) {
       expect(screen.getByRole("button", { name: group })).toBeTruthy();
     }
-    for (const hidden of ["Bấm giờ", "Kết quả", "Học thêm", "Rubik ảo", "Thi đấu", "Xếp hạng", "Giải WCA", "Ủng hộ"]) {
+    for (const hidden of ["Bấm giờ", "Kết quả", "Rubik ảo", "Thi đấu", "Xếp hạng", "Giải WCA", "Ủng hộ"]) {
       expect(screen.queryByRole("link", { name: hidden })).toBeNull();
     }
   });
 
   it.each([
-    ["Luyện tập", [["Bấm giờ", "/timer"], ["Kết quả", "/history"], ["Học thêm", "/study"], ["Rubik ảo", "/play"]]],
+    ["Luyện tập", [["Bấm giờ", "/timer"], ["Kết quả", "/history"], ["Rubik ảo", "/play"]]],
     ["Cạnh tranh", [["Thi đấu", "/rooms"], ["Xếp hạng", "/competition"]]],
     ["WCA", [["Giải WCA", "/wca"], ["Kỷ lục WCA", "/records"]]],
     ["Thông tin", [["Về chúng tôi", "/about"], ["Ủng hộ", "/donate"], ["Hướng dẫn sử dụng", "/guide"]]],
@@ -78,10 +78,11 @@ describe("AppNav", () => {
   });
 
   it("đánh dấu route đang mở bằng aria-current", () => {
+    window.history.pushState({}, "", "/learn/review");
     renderNav();
 
     expect(
-      screen.getByRole("link", { name: "Giải" }).getAttribute("aria-current")
+      screen.getByRole("link", { name: "Giải Rubik" }).getAttribute("aria-current")
     ).toBe("page");
   });
 

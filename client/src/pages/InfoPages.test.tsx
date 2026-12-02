@@ -16,10 +16,10 @@ describe("trang thông tin", () => {
   it("Về chúng tôi: tiêu đề, nút hành động và bốn tính năng dẫn vào đúng trang", () => {
     renderPage(<About />);
     expect(screen.getByRole("heading", { level: 1 }).textContent).toContain("Rubik");
-    expect(screen.getByRole("link", { name: /Thử giải khối/ }).getAttribute("href")).toBe("/");
+    expect(screen.getByRole("link", { name: /Thử giải khối/ }).getAttribute("href")).toBe("/learn");
     const features = screen.getByRole("region", { name: "Bạn có thể làm gì" });
     const hrefs = within(features).getAllByRole("link").map(link => link.getAttribute("href"));
-    expect(hrefs).toEqual(["/", "/timer", "/study", "/rooms"]);
+    expect(hrefs).toEqual(["/learn/solve", "/timer", "/learn/review", "/rooms"]);
     expect(screen.getAllByRole("link", { name: /Mở trên GitHub/ })).toHaveLength(2);
   });
 
@@ -29,7 +29,7 @@ describe("trang thông tin", () => {
     expect(within(toc).getAllByRole("link")).toHaveLength(4);
     const openLinks = screen.getAllByRole("link", { name: "Mở trang" });
     expect(openLinks.map(link => link.getAttribute("href"))).toEqual([
-      "/", "/study", "/play", "/timer", "/history", "/rooms", "/competition", "/wca", "/settings",
+      "/learn/solve", "/learn/review", "/play", "/timer", "/history", "/rooms", "/competition", "/wca", "/settings",
     ]);
     expect(screen.getByRole("heading", { name: "Tài khoản và đồng bộ" })).toBeTruthy();
   });

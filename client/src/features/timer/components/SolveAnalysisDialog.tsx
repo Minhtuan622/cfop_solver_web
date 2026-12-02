@@ -57,7 +57,7 @@ function CaseLine({
         <span className="flex items-center gap-2">
           <strong>{value.name}</strong>
           <Link
-            href={`/study?lane=cfop&case=${encodeURIComponent(value.id)}`}
+            href={`/learn/review?lane=cfop&case=${encodeURIComponent(value.id)}`}
             className="text-primary underline underline-offset-2"
           >
             {t("analysis.practice")}

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("lane 4×4 Parity trong tab Học thêm: mở, nhóm, chọn case", async ({ page }) => {
-  await page.goto("/study?lane=parity");
+  await page.goto("/learn/review?lane=parity");
 
   await expect(page.getByRole("button", { name: /^4×4 Parity(\s|$)/ })).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByText(/22 PLL Parity case/)).toBeVisible();

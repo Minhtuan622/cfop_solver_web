@@ -24,8 +24,8 @@ const GROUPS: ReadonlyArray<{ id: string; sections: readonly Section[] }> = [
   {
     id: "learn",
     sections: [
-      { id: "solve", icon: Puzzle, href: "/" },
-      { id: "study", icon: BookOpenCheck, href: "/study" },
+      { id: "solve", icon: Puzzle, href: "/learn/solve" },
+      { id: "study", icon: BookOpenCheck, href: "/learn/review" },
       { id: "play", icon: Rotate3D, href: "/play" },
     ],
   },

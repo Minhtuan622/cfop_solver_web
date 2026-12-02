@@ -90,7 +90,7 @@ export function WeakCasesCard({ entries }: { entries: SolveHistoryEntry[] }) {
             <Button variant="primary" size="md" type="button" disabled={!waiting.length} onClick={addAll}>
               {t("timer.weak.addAll", { count: waiting.length })}
             </Button>
-            <Link href="/study" className={buttonClass("secondary", "md")}>
+            <Link href="/learn/review" className={buttonClass("secondary", "md")}>
               {t("timer.weak.openStudy")}
             </Link>
             {justAdded !== null ? (

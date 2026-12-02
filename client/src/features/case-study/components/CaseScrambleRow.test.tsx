@@ -13,7 +13,7 @@ vi.mock("@/contexts/LanguageContext", async () => {
   };
 });
 const navigate = vi.fn();
-vi.mock("wouter", () => ({ useLocation: () => ["/study", navigate] }));
+vi.mock("wouter", () => ({ useLocation: () => ["/learn/review", navigate] }));
 
 import { CaseScrambleRow, withRandomAuf } from "./CaseScrambleRow";
 
