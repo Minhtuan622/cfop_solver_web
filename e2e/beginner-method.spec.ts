@@ -15,7 +15,7 @@ test("phương pháp cơ bản giải scramble theo giai đoạn", async ({ page
   await expect(page.getByTestId("follow-moves")).toBeVisible({ timeout: 120_000 });
   await page.getByText("Xem cả lời giải").click();
   const solution = page.getByTestId("full-solution");
-  for (const phase of [/Hoa cúc/, /Cross tầng 1/, /Bốn góc tầng 1/, /Tầng giữa/, /Hoán vị cạnh tầng 3/])
+  for (const phase of [/Daisy/, /Cross \(layer 1\)/, /Corners \(layer 1\)/, /Middle layer/, /Permute edges/])
     await expect(solution.getByText(phase).first()).toBeVisible();
   await expect(page.getByRole("alert")).toHaveCount(0);
   expect(errors).toEqual([]);
