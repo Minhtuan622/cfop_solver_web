@@ -5,6 +5,22 @@
 
 export type StageId = 0 | 1 | 2 | 3;
 
+/** Loại khối có lộ trình riêng: 3×3 (mặc định), 2×2 và 4×4. */
+export type TrackId = "333" | "222" | "444";
+export const TRACKS: readonly TrackId[] = ["333", "222", "444"];
+
+/** Mốc qua chặng. `lessons`: học hết các bài của chặng; còn lại đo bằng dữ liệu Bấm giờ. */
+export type MilestoneKind =
+  | "quiz"
+  | "layerByLayer"
+  | "transition"
+  | "cfop"
+  | "lessons"
+  | "twoBasic"
+  | "twoSpeed"
+  | "fourBasic"
+  | "fourSpeed";
+
 export type LearnAlg = {
   /** Tên hiển thị (tên công thức quốc tế, không dịch). */
   name: string;
@@ -27,12 +43,14 @@ export type LearnLesson = {
   action?: LessonAction;
   /** Bài đặc biệt có phần tương tác riêng. */
   kind?: "notation" | "glossary" | "quiz";
+  /** Khối dùng cho các alg minh hoạ; mặc định 3×3. */
+  demo?: "222" | "444";
 };
 
 export type LearnStage = {
   id: StageId;
   /** Mốc đo được để sang chặng sau. */
-  milestone: "quiz" | "layerByLayer" | "transition" | "cfop";
+  milestone: MilestoneKind;
 };
 
 export const STAGES: readonly LearnStage[] = [
@@ -46,6 +64,14 @@ const SOLVE_TAB: LessonAction = { href: "/learn/solve", labelKey: "learn.action.
 const PLAY: LessonAction = { href: "/play", labelKey: "learn.action.play" };
 const TIMER: LessonAction = { href: "/timer", labelKey: "learn.action.timer" };
 const REVIEW: LessonAction = { href: "/learn/review", labelKey: "learn.action.review" };
+const solveSample = (kind: string, scramble: string, labelKey: string): LessonAction => ({
+  href: `/learn/solve?k=${kind}&s=${encodeURIComponent(scramble)}`,
+  labelKey,
+});
+const REVIEW_TWO: LessonAction = { href: "/learn/review?lane=2x2", labelKey: "learn.action.review" };
+const REVIEW_FOUR: LessonAction = { href: "/learn/review?lane=4x4", labelKey: "learn.action.review" };
+const SOLVE_TWO = solveSample("222lbl", "R U2 R' F2 U R U' R2 F U2", "learn.action.solveTwo");
+const SOLVE_FOUR = solveSample("444red", "R U R' F2 Rw U2 Fw' D L2 Uw B' Rw2 U F'", "learn.action.solveFour");
 
 export const LESSONS: readonly LearnLesson[] = [
   // Chặng 0: làm quen
@@ -172,8 +198,146 @@ export const LESSONS: readonly LearnLesson[] = [
   { id: "s3-advanced", stage: 3, steps: 3, action: REVIEW },
 ];
 
-export const lessonsOfStage = (stage: StageId): LearnLesson[] =>
-  LESSONS.filter(lesson => lesson.stage === stage);
+// Lộ trình 2×2: chỉ có góc, giữ một góc làm mốc nên chỉ cần R, U, F.
+export const TWO_LESSONS: readonly LearnLesson[] = [
+  // Chặng 0: làm quen
+  { id: "p2-intro", stage: 0, steps: 4, action: { href: "/play", labelKey: "learn.action.play" } },
+  {
+    id: "p2-notation",
+    stage: 0,
+    steps: 3,
+    demo: "222",
+    algs: [
+      { name: "R", alg: "R" },
+      { name: "U", alg: "U" },
+      { name: "F", alg: "F" },
+    ],
+  },
+
+  // Chặng 1: phương pháp cơ bản, ba bước
+  {
+    id: "p2-layer1",
+    stage: 1,
+    steps: 4,
+    demo: "222",
+    algs: [{ name: "Sexy move", alg: "R U R' U'", noteKey: "learn.alg.trigger" }],
+    action: SOLVE_TWO,
+  },
+  {
+    id: "p2-orient",
+    stage: 1,
+    steps: 3,
+    demo: "222",
+    algs: [
+      { name: "Sune", alg: "R U R' U R U2 R'", noteKey: "learn.alg.sune" },
+      { name: "Anti-Sune", alg: "R U2 R' U' R U' R'", noteKey: "learn.alg.antiSune" },
+    ],
+    action: SOLVE_TWO,
+  },
+  {
+    id: "p2-permute",
+    stage: 1,
+    steps: 4,
+    demo: "222",
+    algs: [
+      { name: "T-perm", alg: "R U R' U' R' F R2 U' R' U' R U R' F'", noteKey: "learn.alg.twoAdjacent" },
+      { name: "Y-perm", alg: "F R U' R' U' R U R' F' R U R' U' R' F R F'", noteKey: "learn.alg.twoDiagonal" },
+      { name: "A-perm", alg: "R' F R' B2 R F' R' B2 R2", noteKey: "learn.alg.aPerm" },
+    ],
+    action: SOLVE_TWO,
+  },
+
+  // Chặng 2: nâng cao
+  { id: "p2-ortega", stage: 2, steps: 4, action: { href: "/timer", labelKey: "learn.action.timer" } },
+  { id: "p2-cll", stage: 2, steps: 4, action: REVIEW_TWO },
+  { id: "p2-eg", stage: 2, steps: 3, action: REVIEW_TWO },
+];
+
+// Lộ trình 4×4: Reduction (tâm, ghép cạnh, giải như 3×3, parity), rồi các hướng nâng cao.
+export const FOUR_LESSONS: readonly LearnLesson[] = [
+  // Chặng 0: làm quen
+  { id: "p4-intro", stage: 0, steps: 4, action: { href: "/play", labelKey: "learn.action.play" } },
+  {
+    id: "p4-notation",
+    stage: 0,
+    steps: 4,
+    demo: "444",
+    algs: [
+      { name: "Rw", alg: "Rw", noteKey: "learn.alg.wide" },
+      { name: "2R", alg: "2R", noteKey: "learn.alg.inner" },
+      { name: "3R", alg: "3R", noteKey: "learn.alg.inner3" },
+      { name: "Uw'", alg: "Uw'", noteKey: "learn.alg.wide" },
+    ],
+  },
+
+  // Chặng 1: Reduction
+  {
+    id: "p4-centers",
+    stage: 1,
+    steps: 4,
+    demo: "444",
+    algs: [
+      { name: "Center 3-cycle", alg: "2R U 2R' 2U 2R U' 2R' 2U'", noteKey: "learn.alg.centerCycle" },
+      { name: "Center 3-cycle (F)", alg: "2R U 2R' 2F 2R U' 2R' 2F'", noteKey: "learn.alg.centerCycle" },
+    ],
+    action: SOLVE_FOUR,
+  },
+  {
+    id: "p4-edges",
+    stage: 1,
+    steps: 4,
+    demo: "444",
+    algs: [
+      { name: "Wing 3-cycle", alg: "R U 2R U' R' U 2R' U'", noteKey: "learn.alg.wingCycle" },
+      { name: "Wing 3-cycle (U)", alg: "R U R' 2U R U' R' 2U'", noteKey: "learn.alg.wingCycle" },
+    ],
+    action: SOLVE_FOUR,
+  },
+  { id: "p4-three", stage: 1, steps: 3, action: SOLVE_FOUR },
+  {
+    id: "p4-parity",
+    stage: 1,
+    steps: 4,
+    demo: "444",
+    algs: [
+      { name: "OLL parity", alg: "Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'", noteKey: "learn.alg.ollParity" },
+      { name: "PLL parity", alg: "R2 U2 2R2 U2 2R2 Uw2 2R2 2U2", noteKey: "learn.alg.pllParity" },
+    ],
+    action: SOLVE_FOUR,
+  },
+
+  // Chặng 2: nâng cao
+  { id: "p4-advanced", stage: 2, steps: 4, action: { href: "/timer", labelKey: "learn.action.timer" } },
+  { id: "p4-parity-review", stage: 2, steps: 3, action: REVIEW_FOUR },
+  { id: "p4-speed", stage: 2, steps: 4, action: { href: "/timer", labelKey: "learn.action.timer" } },
+];
+
+export const TRACK_STAGES: Record<TrackId, readonly LearnStage[]> = {
+  "333": STAGES,
+  "222": [
+    { id: 0, milestone: "lessons" },
+    { id: 1, milestone: "twoBasic" },
+    { id: 2, milestone: "twoSpeed" },
+  ],
+  "444": [
+    { id: 0, milestone: "lessons" },
+    { id: 1, milestone: "fourBasic" },
+    { id: 2, milestone: "fourSpeed" },
+  ],
+};
+
+/** Mọi bài của mọi loại khối (id không trùng nhau). */
+export const ALL_LESSONS: readonly LearnLesson[] = [...LESSONS, ...TWO_LESSONS, ...FOUR_LESSONS];
+
+export const lessonsOfTrack = (track: TrackId): readonly LearnLesson[] =>
+  track === "222" ? TWO_LESSONS : track === "444" ? FOUR_LESSONS : LESSONS;
+
+export const lessonsOfStage = (stage: StageId, track: TrackId = "333"): LearnLesson[] =>
+  lessonsOfTrack(track).filter(lesson => lesson.stage === stage);
+
+/** Khoá i18n tiền tố của chặng: 3×3 giữ `learn.stage.<n>`, loại khối khác dùng `learn.stage.<loại>.<n>`. */
+export const stageKey = (track: TrackId, stage: StageId) =>
+  track === "333" ? `learn.stage.${stage}` : `learn.stage.${track}.${stage}`;
 
 /** Thuật ngữ trong bài "Thuật ngữ cần biết". Chữ: `learn.term.<id>.name|desc`. */
 export const GLOSSARY: readonly string[] = [

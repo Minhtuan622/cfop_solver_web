@@ -1,5 +1,5 @@
 import type { SolveHistoryEntry } from "@/lib/solveHistory";
-import { LESSONS, type LearnLesson, type StageId } from "./curriculum";
+import { ALL_LESSONS, lessonsOfTrack, type LearnLesson, type MilestoneKind, type StageId, type TrackId } from "./curriculum";
 
 export const LEARN_PROGRESS_KEY = "cfop-learn-progress-v1";
 
@@ -17,7 +17,7 @@ export function readLearnProgress(): LearnProgress {
     const raw = window.localStorage.getItem(LEARN_PROGRESS_KEY);
     if (!raw) return EMPTY_PROGRESS;
     const value = JSON.parse(raw) as Partial<LearnProgress>;
-    const known = new Set(LESSONS.map(lesson => lesson.id));
+    const known = new Set(ALL_LESSONS.map(lesson => lesson.id));
     return {
       done: Array.isArray(value.done) ? value.done.filter(id => known.has(id)) : [],
       quizBest: Number.isFinite(value.quizBest) ? Math.min(10, Math.max(0, Number(value.quizBest))) : 0,
@@ -50,12 +50,12 @@ export const QUIZ_LENGTH = 10;
 export const QUIZ_PASS = 8;
 
 /** Bài đầu tiên chưa xong, theo thứ tự lộ trình; null khi đã xong hết. */
-export function nextLesson(progress: LearnProgress): LearnLesson | null {
-  return LESSONS.find(lesson => !progress.done.includes(lesson.id)) ?? null;
+export function nextLesson(progress: LearnProgress, track: TrackId = "333"): LearnLesson | null {
+  return lessonsOfTrack(track).find(lesson => !progress.done.includes(lesson.id)) ?? null;
 }
 
-export function stageProgress(progress: LearnProgress, stage: StageId) {
-  const lessons = LESSONS.filter(lesson => lesson.stage === stage);
+export function stageProgress(progress: LearnProgress, stage: StageId, track: TrackId = "333") {
+  const lessons = lessonsOfTrack(track).filter(lesson => lesson.stage === stage);
   return { done: lessons.filter(lesson => progress.done.includes(lesson.id)).length, total: lessons.length };
 }
 
@@ -64,18 +64,18 @@ export type Milestone = { met: boolean; have: number; need: number };
 const solveMs = (entry: SolveHistoryEntry): number | null =>
   entry.penalty === "DNF" ? null : entry.elapsedMs + (entry.penalty === "+2" ? 2000 : 0);
 
-/** Các lượt 3×3 gần nhất, mới trước. */
-function recentThreeByThree(history: readonly SolveHistoryEntry[], count: number): SolveHistoryEntry[] {
+/** Các lượt gần nhất của một event (mặc định 3×3), mới trước. */
+function recentSolves(history: readonly SolveHistoryEntry[], count: number, eventId = "333"): SolveHistoryEntry[] {
   return history
-    .filter(entry => !entry.eventId || entry.eventId === "333")
+    .filter(entry => (eventId === "333" ? !entry.eventId || entry.eventId === "333" : entry.eventId === eventId))
     .sort((a, b) => b.createdAt - a.createdAt)
     .slice(0, count);
 }
 
 /** Số lượt gần nhất liên tiếp (tối đa `need`) nhanh hơn `limitMs`, không DNF. */
-function streakUnder(history: readonly SolveHistoryEntry[], limitMs: number, need: number): Milestone {
+function streakUnder(history: readonly SolveHistoryEntry[], limitMs: number, need: number, eventId = "333"): Milestone {
   let have = 0;
-  for (const entry of recentThreeByThree(history, need)) {
+  for (const entry of recentSolves(history, need, eventId)) {
     const time = solveMs(entry);
     if (time === null || time >= limitMs) break;
     have += 1;
@@ -84,8 +84,8 @@ function streakUnder(history: readonly SolveHistoryEntry[], limitMs: number, nee
 }
 
 /** Ao5: bỏ nhanh nhất và chậm nhất, trung bình ba lượt còn lại (một DNF được tính là lượt chậm nhất). */
-export function averageOfFive(history: readonly SolveHistoryEntry[]): number | null {
-  const recent = recentThreeByThree(history, 5);
+export function averageOfFive(history: readonly SolveHistoryEntry[], eventId = "333"): number | null {
+  const recent = recentSolves(history, 5, eventId);
   if (recent.length < 5) return null;
   const times = recent.map(solveMs);
   if (times.filter(time => time === null).length > 1) return null;
@@ -94,10 +94,16 @@ export function averageOfFive(history: readonly SolveHistoryEntry[]): number | n
   return middle.reduce((sum, time) => sum + time, 0) / 3;
 }
 
+const averageUnder = (history: readonly SolveHistoryEntry[], limitMs: number, eventId: string): Milestone => {
+  const average = averageOfFive(history, eventId);
+  return { met: average !== null && average < limitMs, have: average === null ? 0 : 1, need: 1 };
+};
+
 export function milestoneFor(
-  kind: "quiz" | "layerByLayer" | "transition" | "cfop",
+  kind: MilestoneKind,
   progress: LearnProgress,
   history: readonly SolveHistoryEntry[],
+  lessons: { done: number; total: number } = { done: 0, total: 0 },
 ): Milestone {
   switch (kind) {
     case "quiz":
@@ -106,9 +112,17 @@ export function milestoneFor(
       return streakUnder(history, 120_000, 5);
     case "transition":
       return streakUnder(history, 60_000, 5);
-    case "cfop": {
-      const average = averageOfFive(history);
-      return { met: average !== null && average < 30_000, have: average === null ? 0 : 1, need: 1 };
-    }
+    case "cfop":
+      return averageUnder(history, 30_000, "333");
+    case "lessons":
+      return { met: lessons.total > 0 && lessons.done >= lessons.total, have: lessons.done, need: lessons.total };
+    case "twoBasic":
+      return streakUnder(history, 60_000, 5, "222");
+    case "twoSpeed":
+      return averageUnder(history, 10_000, "222");
+    case "fourBasic":
+      return streakUnder(history, 600_000, 3, "444");
+    case "fourSpeed":
+      return averageUnder(history, 120_000, "444");
   }
 }

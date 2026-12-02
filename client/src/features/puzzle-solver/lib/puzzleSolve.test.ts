@@ -105,3 +105,38 @@ describe("333lbl (phương pháp cơ bản)", () => {
     await expect(solveOtherPuzzle("333lbl", "R Q U")).rejects.toMatchObject({ code: "invalid-scramble" });
   });
 });
+
+describe("222lbl (2×2 cơ bản)", () => {
+  it("giải theo ba giai đoạn", async () => {
+    const { applyFastMoves, stateFromScramble } = await import("@/lib/fastCube");
+    const scramble = "R U R' U' F2 R U2 F' R2 U'";
+    const result = await solveOtherPuzzle("222lbl", scramble);
+    expect(result.phases?.map(phase => phase.name)).toEqual(
+      expect.arrayContaining(["twoLayer1", "twoOrient", "twoPermute"])
+    );
+    const solved = applyFastMoves(stateFromScramble(scramble), result.solution);
+    for (const face of [0, 1, 2, 3, 4, 5])
+      for (const index of [0, 2, 6, 8]) expect(solved[face * 9 + index]).toBe("URFDLB"[face]);
+  });
+
+  it("scramble sai báo invalid-scramble", async () => {
+    await expect(solveOtherPuzzle("222lbl", "R Q U")).rejects.toMatchObject({ code: "invalid-scramble" });
+  });
+});
+
+describe("444red (4×4 Reduction)", () => {
+  it("giải theo center, cạnh rồi như 3×3", async () => {
+    const { applyNxnMoves, nxnSolvedState } = await import("@/lib/nxnCube");
+    const scramble = "R U R' F2 Rw U2 Fw' D L2 Uw B' Rw2 U F'";
+    const result = await solveOtherPuzzle("444red", scramble);
+    expect(result.phases?.map(phase => phase.name)).toEqual(
+      expect.arrayContaining(["redCenters", "redEdges", "lblCorners"])
+    );
+    const solved = applyNxnMoves(4, applyNxnMoves(4, nxnSolvedState(4), scramble), result.solution);
+    expect(solved).toBe(nxnSolvedState(4));
+  }, 60_000);
+
+  it("scramble sai báo invalid-scramble", async () => {
+    await expect(solveOtherPuzzle("444red", "R Q U")).rejects.toMatchObject({ code: "invalid-scramble" });
+  });
+});

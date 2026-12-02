@@ -34,14 +34,14 @@ export class LblUnsolvableError extends Error {
 }
 
 const FACES = "URFDLB";
-const faceOf = (index: number) => FACES[Math.floor(index / 9)]!;
+export const faceOf = (index: number) => FACES[Math.floor(index / 9)]!;
 
 // Facelet của từng góc (URF UFL ULB UBR DFR DLF DBL DRB) và cạnh (UR UF UL UB DR DF DL DB FR FL BL BR).
-const CORNERS: readonly (readonly number[])[] = [
+export const CORNERS: readonly (readonly number[])[] = [
   [8, 9, 20], [6, 18, 38], [0, 36, 47], [2, 45, 11],
   [29, 26, 15], [27, 44, 24], [33, 53, 42], [35, 17, 51],
 ];
-const EDGES: readonly (readonly number[])[] = [
+export const EDGES: readonly (readonly number[])[] = [
   [5, 10], [7, 19], [3, 37], [1, 46], [32, 16], [28, 25],
   [30, 43], [34, 52], [23, 12], [21, 41], [50, 39], [48, 14],
 ];
@@ -50,7 +50,7 @@ const FACE_MOVES = ["U", "R", "F", "D", "L", "B"].flatMap(face => [face, `${face
 const OPPOSITE: Record<string, string> = { U: "D", D: "U", R: "L", L: "R", F: "B", B: "F" };
 
 /** Quay công thức quanh trục dọc: `k` = số bước F→R→B→L. */
-function turnFrame(alg: string, k: number): string {
+export function turnFrame(alg: string, k: number): string {
   const ring = ["F", "R", "B", "L"];
   return parseFastMoves(alg)
     .map(move => {
@@ -71,9 +71,9 @@ const A_PERM = "R' F R' B2 R F' R' B2 R2";
 const U_PERM_A = "R U' R U R U R U' R' U' R2";
 const U_PERM_B = "R2 U R U R' U' R' U' R' U R'";
 
-const TURN_U = ["", "U", "U2", "U'"];
+export const TURN_U = ["", "U", "U2", "U'"];
 
-class Cube {
+export class Cube {
   state: string;
   moves: string[] = [];
   constructor(state: string) {
@@ -90,7 +90,7 @@ class Cube {
 const slotSolved = (state: string, facelets: readonly number[]) =>
   facelets.every(index => state[index] === faceOf(index));
 
-const cornerSolved = (state: string, slot: number) => slotSolved(state, CORNERS[slot]!);
+export const cornerSolved = (state: string, slot: number) => slotSolved(state, CORNERS[slot]!);
 const edgeSolved = (state: string, slot: number) => slotSolved(state, EDGES[slot]!);
 
 const sorted = (letters: string[]) => [...letters].sort().join("");
@@ -106,7 +106,7 @@ function locate(state: string, kind: "corner" | "edge", home: number) {
 }
 
 /** Bước U (U, U2, U') đưa một mảnh vào ô thoả `accept`; null nếu không có. */
-function turnUntil(state: string, accept: (state: string) => boolean): string | null {
+export function turnUntil(state: string, accept: (state: string) => boolean): string | null {
   for (const turn of TURN_U) {
     if (accept(turn ? applyFastMoves(state, turn) : state)) return turn;
   }
@@ -184,7 +184,7 @@ const CORNER_FRAME: Record<number, { frame: number; above: number }> = {
   5: { frame: 3, above: 1 },
 };
 
-function solveCorners(cube: Cube) {
+export function solveCorners(cube: Cube) {
   for (let guard = 0; guard < 60; guard += 1) {
     const slot = [4, 5, 6, 7].find(candidate => !cornerSolved(cube.state, candidate));
     if (slot === undefined) return;
@@ -271,10 +271,10 @@ function solveTopCross(cube: Cube) {
   throw new LblUnsolvableError();
 }
 
-type Op = { turn: string; alg: string };
+export type Op = { turn: string; alg: string };
 
 /** Duyệt tổ hợp tối đa `depth` thao tác (xoay U + công thức), trả về chuỗi ngắn nhất đạt `goal`. */
-function searchOps(start: string, ops: readonly Op[], goal: (state: string) => boolean, depth: number): Op[] {
+export function searchOps(start: string, ops: readonly Op[], goal: (state: string) => boolean, depth: number): Op[] {
   if (goal(start)) return [];
   let frontier: { state: string; path: Op[] }[] = [{ state: start, path: [] }];
   const seen = new Set([start]);
@@ -295,22 +295,22 @@ function searchOps(start: string, ops: readonly Op[], goal: (state: string) => b
   throw new LblUnsolvableError();
 }
 
-function applyOps(cube: Cube, ops: readonly Op[]) {
+export function applyOps(cube: Cube, ops: readonly Op[]) {
   for (const op of ops) {
     cube.apply(op.turn);
     cube.apply(op.alg);
   }
 }
 
-function solveTopOrient(cube: Cube) {
+export function solveTopOrient(cube: Cube) {
   const ops = TURN_U.flatMap(turn => [SUNE, ANTI_SUNE].map(alg => ({ turn, alg })));
   applyOps(cube, searchOps(cube.state, ops, state => topCornerCount(state) === 4, 4));
 }
 
-const alignedAfter = (state: string, accept: (aligned: string) => boolean) =>
+export const alignedAfter = (state: string, accept: (aligned: string) => boolean) =>
   TURN_U.some(turn => accept(turn ? applyFastMoves(state, turn) : state));
 
-const topCornersSolved = (state: string) => [0, 1, 2, 3].every(slot => cornerSolved(state, slot));
+export const topCornersSolved = (state: string) => [0, 1, 2, 3].every(slot => cornerSolved(state, slot));
 
 function solveTopCorners(cube: Cube) {
   const ops = TURN_U.flatMap(turn => [0, 1, 2, 3].map(frame => ({ turn, alg: turnFrame(A_PERM, frame) })));
@@ -355,6 +355,7 @@ export function simplifyMoves(moves: readonly string[]): string[] {
  */
 export function solveBeginner(facelets: string): LblSolution {
   if (facelets.length !== 54) throw new LblUnsolvableError();
+  if (facelets === SOLVED_FAST_STATE) return { moves: [], phases: [] };
   // Sau x2 các tâm đổi chỗ (U↔D, F↔B); đổi tên lại sticker để tâm vẫn nằm đúng mặt như khối đã giải.
   const swap: Record<string, string> = { U: "D", D: "U", F: "B", B: "F", R: "R", L: "L" };
   const flipped = [...applyFastMoves(facelets, "x2")].map(letter => swap[letter]!).join("");

@@ -13,6 +13,7 @@ import type { OtherPuzzleId } from "./puzzleSolve";
 
 const CASES: Array<[OtherPuzzleId, KPuzzleId, string]> = [
   ["222", "2x2x2", "R U R' U' F2 R"],
+  ["222lbl", "2x2x2", "R U R' U' F2 R F' U2 R2 F"],
   ["pyram", "pyraminx", "R U L' B' u l'"],
   ["skewb", "skewb", "R L' B R' L D"],
   ["333fm", "3x3x3", "R U R' F2 D L B' U2 R"],

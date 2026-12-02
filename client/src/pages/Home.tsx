@@ -461,6 +461,7 @@ export default function Home() {
     setError("");
   };
   const usesOtherSolver = puzzleKind !== "333";
+  const scrambleOnly = puzzleKind !== "333" && Boolean(OTHER_PUZZLES[puzzleKind].scrambleOnly);
   // Giao diện riêng (BLD, khối khác) chỉ hiện sau màn chọn; màn chọn luôn là bước 1 của luồng chung.
   const legacy = (puzzleKind !== "333" || method.flow === "legacy") && step !== "choose";
   const selectMethod = (id: string) => {
@@ -895,7 +896,7 @@ export default function Home() {
             />
             <SolverToolbar
               hideKind
-              hideMode={puzzleKind === "sq1"}
+              hideMode={scrambleOnly}
               solverKind={solverKind}
               onSolverKindChange={() => undefined}
               mode={usesOtherSolver ? otherMode : mode}
@@ -912,7 +913,7 @@ export default function Home() {
         <OtherPuzzleSolver
           key={puzzleKind}
           puzzle={puzzleKind}
-          mode={puzzleKind === "sq1" ? "scramble" : otherMode}
+          mode={scrambleOnly ? "scramble" : otherMode}
           initialScramble={shared?.scramble ?? ""}
           autoSolve={Boolean(shared?.scramble)}
           onShareScramble={setOtherShare}
