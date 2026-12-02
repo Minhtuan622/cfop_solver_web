@@ -437,13 +437,19 @@ Schema nằm trong `drizzle/schema.ts`; migration SQL nằm trong `drizzle/`. Da
 | `cfop_competition_rooms`, `members`, `rounds`, `results`, `messages` | Phòng thi, thành viên, lượt thi, kết quả và chat. |
 | `cfop_competition_moderation_logs` | Nhật ký moderator loại spectator. |
 
-Với môi trường self-host có quyền chạy migration:
+Với máy dev hoặc CI đã cài đủ dependency (có `drizzle-kit`):
 
 ```bash
 pnpm drizzle-kit migrate
 ```
 
-Đây là lệnh nên dùng khi triển khai production: nó chỉ áp dụng các file SQL trong `drizzle/` (đã được review) lên database.
+Trong image production (và container Railway) **không có** `drizzle-kit` vì image chỉ cài dependency production, nên lệnh trên báo `Command "drizzle-kit" not found`. Ở đó migration đã chạy tự động mỗi lần khởi động qua `scripts/start.mjs`; muốn chạy tay thì dùng cùng script (cần `DATABASE_URL` trong môi trường):
+
+```bash
+node scripts/migrate.mjs
+```
+
+Cả hai cách chỉ áp dụng các file SQL trong `drizzle/` (đã được review) lên database.
 
 Không dùng `pnpm db:push` trong deploy: script này chạy `drizzle-kit generate` trước, tức là vừa sinh lại SQL mới trong lúc deploy, vừa có thể ghi đè nội dung file migration đang track trong repository. `db:push` chỉ dành cho máy dev khi đang thử nghiệm schema.
 
@@ -905,7 +911,7 @@ Chế độ chơi tự do cho nhiều người, tạo ở sảnh bằng nút ch�
 - **Mở scramble mới**: chủ phòng bất cứ lúc nào; người chơi khác chỉ khi chính họ đã nộp và mọi người đang online (nhịp tim trong 20 giây) cũng đã nộp. Server báo qua `canStartRound` trong `competition.state`. Tối thiểu 3 giây giữa hai scramble của một phòng.
 - **Kết thúc**: khi người chơi cuối cùng rời đi, hoặc khi không thành viên nào có nhịp tim trong 2 phút (kiểm tra lúc có người mở phòng, `competitionRoomState`). Phòng đã kết thúc không vào lại được.
 - **Xếp hạng trong phòng**: theo Ao5 của 5 lượt gần nhất (người chưa đủ 5 lượt hoặc Ao5 là DNF đứng sau), hòa thì lấy single tốt nhất. Phòng Multiplayer **không cộng điểm** vào bảng Xếp hạng.
-- **Dữ liệu**: migration `0020_competition_free_format` thêm giá trị `free` vào enum `format` (chỉ thêm, code cũ vẫn chạy với schema mới). Chạy `pnpm drizzle-kit migrate` trước khi deploy code mới.
+- **Dữ liệu**: migration `0020_competition_free_format` thêm giá trị `free` vào enum `format` (chỉ thêm, code cũ vẫn chạy với schema mới). Migration tự chạy khi khởi động (`scripts/start.mjs`); chạy tay trong container bằng `node scripts/migrate.mjs`, trên máy dev bằng `pnpm drizzle-kit migrate`.
 
 ### Cách xếp hạng trong phòng và điểm xếp hạng
 

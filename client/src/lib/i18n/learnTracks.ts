@@ -92,8 +92,8 @@ export const learnTrackWords: Dictionary = {
     "Because the reference corner stays still, three faces are enough: R, U and F. L, D and B are just whole-cube rotations.",
   ],
   "learn.p2-intro.step4": [
-    "Giải xong khi mỗi mặt cùng một màu. Chỉ có khoảng 3,6 triệu trạng thái, nên bộ giải tối ưu luôn giải được trong tối đa 11 nước.",
-    "It is solved when every face is one colour. There are only about 3.6 million states, so an optimal solver always finishes in at most 11 moves.",
+    "Giải xong khi mỗi mặt cùng một màu. Chỉ có 3.674.160 trạng thái, nên mọi trạng thái đều giải được trong tối đa 11 nước (tính cả nửa vòng).",
+    "It is solved when every face is one colour. There are only 3,674,160 states, so every state can be solved in at most 11 moves (counting half turns).",
   ],
   "learn.p2-notation.title": ["Ký hiệu cho 2×2", "Notation for the 2×2"],
   "learn.p2-notation.summary": ["R, U, F là đủ; scramble 2×2 cũng chỉ dùng ba mặt này.", "R, U and F are enough; 2×2 scrambles use just these faces."],
@@ -166,20 +166,20 @@ export const learnTrackWords: Dictionary = {
   "learn.p2-ortega.title": ["Phương pháp Ortega", "The Ortega method"],
   "learn.p2-ortega.summary": ["Làm một mặt bất kỳ, orient mặt đối diện, rồi permute cả hai layer.", "Build any face, orient the opposite face, then permute both layers."],
   "learn.p2-ortega.step1": [
-    "Bước 1: làm một mặt bất kỳ (không cần đúng màu hông), không cần chọn trước màu.",
-    "Step 1: build any face; the side colours do not matter and you need not pick the colour in advance.",
+    "Bước 1: làm một mặt bất kỳ (không cần đúng màu hông), không cần chọn trước màu. Ortega chỉ cần 12 alg: 7 cho bước 2 và 5 cho bước 3.",
+    "Step 1: build any face; the side colours do not matter and you need not pick the colour in advance. Ortega needs only 12 algorithms: 7 for step 2 and 5 for step 3.",
   ],
   "learn.p2-ortega.step2": [
-    "Bước 2: orient mặt đối diện (cả mặt cùng màu) bằng Sune, Anti-Sune và các alg ngắn như Pi, H, U, T, L.",
-    "Step 2: orient the opposite face (make it one colour) with Sune, Anti-Sune and short algorithms such as Pi, H, U, T and L.",
+    "Bước 2: orient mặt đối diện (OLL, cả mặt cùng màu) bằng 7 alg: Sune, Anti-Sune, Pi, H, U, T và L.",
+    "Step 2: orient the opposite face (OLL, make it one colour) with seven algorithms: Sune, Anti-Sune, Pi, H, U, T and L.",
   ],
   "learn.p2-ortega.step3": [
-    "Bước 3: permute cả hai layer cùng lúc (PBL). Bắt đầu bằng T-perm, Y-perm và A-perm bạn đã biết rồi học thêm các alg PBL.",
-    "Step 3: permute both layers at once (PBL). Start with the T-perm, Y-perm and A-perm you already know, then learn the PBL algorithms.",
+    "Bước 3: permute cả hai layer cùng lúc (PBL) bằng 5 alg. Một số case bạn đã biết từ T-perm, Y-perm và A-perm.",
+    "Step 3: permute both layers at once (PBL) with five algorithms. Some cases you already know from the T-perm, Y-perm and A-perm.",
   ],
   "learn.p2-ortega.step4": [
-    "Ortega thường dưới 10 nước cho mỗi bước nên tốc độ nhanh hơn phương pháp cơ bản. Luyện bằng Bấm giờ sự kiện 2×2.",
-    "Ortega needs only a handful of moves per step so it is faster than the beginner method. Practise with the 2×2 event in the Timer.",
+    "Ortega nhanh hơn phương pháp cơ bản nhưng chậm hơn CLL và EG. Luyện bằng Bấm giờ sự kiện 2×2 rồi chuyển sang CLL khi đã thuộc 12 alg.",
+    "Ortega is faster than the beginner method but slower than CLL and EG. Practise with the 2×2 event in the Timer, then move on to CLL once you know the 12 algorithms.",
   ],
   "learn.p2-cll.title": ["CLL: một alg cho cả layer cuối", "CLL: one algorithm for the last layer"],
   "learn.p2-cll.summary": ["Làm layer 1 rồi giải cả layer cuối trong một bước.", "Build layer 1 then solve the whole last layer in one step."],
@@ -188,8 +188,8 @@ export const learnTrackWords: Dictionary = {
     "Build layer 1 (intuitively in about 8 moves), then use a single CLL algorithm for the entire last layer.",
   ],
   "learn.p2-cll.step2": [
-    "Có 40 case CLL, chia thành bảy nhóm theo cách các góc đang orient: Sune, Anti-Sune, H, Pi, U, T, L.",
-    "There are 40 CLL cases in seven groups by how the corners are oriented: Sune, Anti-Sune, H, Pi, U, T and L.",
+    "CLL có 42 alg, chia thành bảy nhóm theo cách các góc đang orient: Sune, Anti-Sune, H, Pi, U, T, L. (Thư viện trong app liệt kê 40 case.)",
+    "CLL has 42 algorithms in seven groups by how the corners are oriented: Sune, Anti-Sune, H, Pi, U, T and L. (The library in this app lists 40 cases.)",
   ],
   "learn.p2-cll.step3": [
     "Học theo nhóm: trước hết các case có alg ngắn và dễ nhận dạng (Sune, Anti-Sune), rồi mới đến các nhóm còn lại.",
@@ -202,16 +202,16 @@ export const learnTrackWords: Dictionary = {
   "learn.p2-eg.title": ["EG1 và EG2", "EG1 and EG2"],
   "learn.p2-eg.summary": ["Làm layer 1 kèm orient sẵn góc layer cuối rồi chỉ cần permute.", "Build layer 1 with the last layer's corners already oriented."],
   "learn.p2-eg.step1": [
-    "EG là phương pháp nhanh nhất của 2×2: làm layer 1 theo cách mà layer cuối đã orient hoặc gần orient sẵn.",
-    "EG is the fastest 2×2 method: build layer 1 in a way that the last layer is already oriented or nearly oriented.",
+    "EG chỉ có hai bước: làm một mặt, rồi giải phần còn lại của khối bằng đúng một alg.",
+    "EG has only two steps: build one face, then solve the rest of the puzzle with a single algorithm.",
   ],
   "learn.p2-eg.step2": [
-    "EG gồm hai bộ alg riêng, EG-1 và EG-2. Cả hai đã có trong tab Ôn tập (loại 2×2) để xem khối 3D và ôn lặp lại.",
-    "EG has two algorithm sets, EG-1 and EG-2. Both are in the Review tab (the 2×2 lane) with a 3D cube and spaced review.",
+    "EG gồm hai bộ alg: EG-1 khi layer còn lại cần đổi chỗ hai góc cạnh nhau (như T-perm), EG-2 khi cần đổi chỗ hai góc chéo nhau (như Y-perm). Cả hai đã có trong tab Ôn tập (loại 2×2).",
+    "EG has two algorithm sets: EG-1 when the other layer needs two adjacent corners swapped (like a T-perm) and EG-2 when it needs two diagonal corners swapped (like a Y-perm). Both are in the Review tab (the 2×2 lane).",
   ],
   "learn.p2-eg.step3": [
-    "Chỉ học EG khi bạn đã thuộc phần lớn CLL và nhìn trước được lời giải khi inspection.",
-    "Learn EG only after you know most of CLL and can plan the solution during inspection.",
+    "Học CLL trước (sau Ortega), rồi mới học EG. Tổng cộng EG và CLL cần khoảng 128 alg, trong đó 42 alg là CLL.",
+    "Learn CLL first (after Ortega) and only then EG. Together EG and CLL take about 128 algorithms, 42 of which are CLL.",
   ],
 
   // 4×4 · chặng 0
@@ -256,8 +256,8 @@ export const learnTrackWords: Dictionary = {
   "learn.p4-centers.title": ["Bước 1: ghép tâm", "Step 1: build the centres"],
   "learn.p4-centers.summary": ["Ghép đủ bốn mảnh cùng màu cho mỗi mặt.", "Collect all four pieces of the same colour on every face."],
   "learn.p4-centers.step1": [
-    "Ghép từng mặt một: hai mặt đối diện trước (ví dụ trắng rồi vàng), sau đó các mặt còn lại. Layer ngoài có thể xoay tuỳ ý trong lúc này.",
-    "Build one face at a time: two opposite faces first (for example white then yellow), then the rest. The outer layers may be turned freely for now.",
+    "Ghép hai tâm trước (ví dụ trắng và vàng), sau đó bốn tâm còn lại, mỗi lần một khối. Layer ngoài có thể xoay tuỳ ý trong lúc này.",
+    "Build two centres first (for example white and yellow), then the other four, one block at a time. The outer layers may be turned freely for now.",
   ],
   "learn.p4-centers.step2": [
     "Đưa mảnh còn thiếu vào cùng hàng với chỗ trống bằng cách xoay layer ngoài, rồi dùng Rw, 2R để đưa nó vào.",
@@ -326,8 +326,8 @@ export const learnTrackWords: Dictionary = {
   "learn.p4-advanced.title": ["Các hướng nâng cao", "Advanced directions"],
   "learn.p4-advanced.summary": ["Yau và cách xử lý parity sớm.", "Yau and dealing with parity early."],
   "learn.p4-advanced.step1": [
-    "Yau: sau khi ghép hai tâm đối diện, làm luôn cross của layer 1, rồi mới ghép các tâm và cạnh còn lại. Nhanh hơn Reduction nhưng khó hơn.",
-    "Yau: after building two opposite centres, build the first-layer cross straight away, then the remaining centres and edges. Faster than Reduction but harder.",
+    "Yau: ghép hai tâm đối diện, làm ba cạnh cross, ghép bốn tâm còn lại, hoàn thành cạnh cross cuối, rồi ghép tám cạnh còn lại và giải như 3×3. Đây là phương pháp phổ biến nhất ở 4×4 hiện nay.",
+    "Yau: build two opposite centres and three cross edges, then the last four centres, finish the last cross edge, pair the remaining eight edges and solve it like a 3×3. It is the most popular 4×4 method today.",
   ],
   "learn.p4-advanced.step2": [
     "Hãy nắm chắc Reduction rồi mới đổi sang Yau: bạn không cần học alg mới, chỉ đổi thứ tự các bước.",
