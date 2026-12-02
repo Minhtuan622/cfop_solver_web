@@ -8,7 +8,7 @@ export const shellWords: Dictionary = {
   "nav.learn": ["Giải Rubik", "Learn Rubik"],
   "learn.title": ["Giải Rubik", "Learn Rubik"],
   "learn.tabs.label": ["Các phần của Giải Rubik", "Learn Rubik sections"],
-  "learn.tabs.solve": ["Giải khối của tôi", "Solve my cube"],
+  "learn.tabs.solve": ["Giải khối", "Solver"],
   "learn.tabs.review": ["Ôn tập", "Review"],
   "nav.timer": ["Bấm giờ", "Timer"],
   "nav.history": ["Kết quả", "History"],

@@ -31,7 +31,7 @@ Thử ứng dụng trực tiếp: [cfop-solver.studio](https://cfop-solver.studi
 
 ### Giao diện mobile
 
-Toàn bộ ứng dụng responsive trên màn hình nhỏ (ảnh dưới đây chụp ở khung 390×844px, tương đương iPhone): thanh điều hướng dưới cùng với 4 tab chính (Giải, Bấm giờ, Kết quả, Học thêm) và nút **Thêm** mở bảng chọn các trang còn lại, vùng chạm tối thiểu 44px, bấm giờ có rung và giữ màn hình sáng. Máy tính bảng dùng thanh điều hướng dọc bên trái. Các lưới nội dung gom thành một cột và Timer, bộ giải vẫn dùng được đầy đủ trên điện thoại.
+Toàn bộ ứng dụng responsive trên màn hình nhỏ (ảnh dưới đây chụp ở khung 390×844px, tương đương iPhone): thanh điều hướng dưới cùng với 4 tab chính (Giải Rubik, Bấm giờ, Kết quả, Rubik ảo) và nút **Thêm** mở bảng chọn các trang còn lại, vùng chạm tối thiểu 44px, bấm giờ có rung và giữ màn hình sáng. Máy tính bảng dùng thanh điều hướng dọc bên trái. Các lưới nội dung gom thành một cột và Timer, bộ giải vẫn dùng được đầy đủ trên điện thoại.
 
 | Trang chủ | Bấm giờ |
 |-----------|---------|
@@ -44,7 +44,8 @@ Toàn bộ ứng dụng responsive trên màn hình nhỏ (ảnh dưới đây c
 - **Phiên và chế độ luyện:** gom lượt giải theo phiên như csTimer (tạo, đổi tên, gộp, đồng bộ giữa thiết bị); chế độ luyện cho 3×3 chọn loại F2L, OLL, PLL, COLL, OLLCP, ZBLL hoặc 1LLL rồi app random một case để bấm giờ, kết quả vào phiên luyện riêng và không tính vào hồ sơ hay so sánh WCA.
 - **Nhập solution mọi event:** bảng ký hiệu riêng cho từng event (3×3 có nước rộng chữ thường, M/E/S; 4×4–7×7 có Rw/3Rw; Pyraminx có tip; Megaminx có R++/D--; Square-1 và Clock có bảng nút riêng), kiểm tra solution giải xong scramble, xem trước và phát lại 3D, chia sẻ lượt giải bằng link `/replay`.
 - **Kết quả:** lịch sử lượt giải, chỉ số (PB, Ao5, Ao12…), biểu đồ xu hướng, lọc theo event, nhập từ csTimer và nhập/xuất JSON, CSV.
-- **Học thêm (SRS):** Last Layer (OLL, PLL, ZBLL, 1LLL), CFOP, 3-Style BLD, 2×2, Pyraminx, Skewb, Square-1, 4×4 Parity, 5×5 L2E, FTO L3T và FTO 2-Look; lịch ôn 7 ngày và mục tiêu mỗi ngày.
+- **Giải Rubik (học từ con số 0):** lộ trình bốn chặng (ký hiệu và thuật ngữ, phương pháp cơ bản theo ba tầng, chuyển tiếp, CFOP đầy đủ) kèm bộ giải phương pháp cơ bản, CFOP và Roux ở cùng một trang.
+- **Ôn tập (SRS):** Last Layer (OLL, PLL, ZBLL, 1LLL), CFOP, 3-Style BLD, 2×2, Pyraminx, Skewb, Square-1, 4×4 Parity, 5×5 L2E, FTO L3T và FTO 2-Look; lịch ôn 7 ngày và mục tiêu mỗi ngày.
 - **Rubik ảo:** xoay khối 3×3 bằng bàn phím (bộ phím giống csTimer) hoặc nút trên màn hình, chơi tự do hoặc giải có giờ.
 - **Thử thách hằng ngày:** mỗi ngày (đổi lúc 0 giờ giờ Việt Nam) một scramble chuẩn WCA chung cho 13 event, mỗi tài khoản một lượt chính thức, bảng xếp hạng ngày và tuần, chuỗi ngày liên tiếp, nhắc bằng thông báo đẩy (tuỳ chọn).
 - **Thi đấu:** tài khoản, đồng bộ dữ liệu giữa thiết bị, phòng thi đấu, bảng xếp hạng tuần/tháng, lịch giải WCA kèm kỷ lục thế giới.

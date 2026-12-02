@@ -25,7 +25,7 @@ test.describe("điện thoại cảm ứng", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
   test("thanh tab dưới thay cho thanh điều hướng, Thêm mở sheet", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/learn/solve");
     const tabs = page.getByRole("navigation", { name: "Điều hướng chính" });
     await expect(tabs).toBeVisible();
     for (const name of ["Giải Rubik", "Bấm giờ", "Kết quả", "Rubik ảo", "Thêm"]) {
@@ -43,7 +43,7 @@ test.describe("điện thoại cảm ứng", () => {
   });
 
   test("menu tài khoản là bottom sheet và đổi giao diện không đóng menu", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/learn/solve");
     await page.getByRole("button", { name: "Tài khoản và tuỳ chọn" }).tap();
     const menu = page.getByRole("menu");
     await expect(menu).toBeVisible();
@@ -69,7 +69,7 @@ test.describe("tablet cảm ứng", () => {
   test.use({ viewport: { width: 820, height: 1180 }, hasTouch: true, isMobile: true });
 
   test("thanh dọc bên trái, không có thanh tab dưới", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/learn/solve");
     const rail = page.getByRole("navigation", { name: "Điều hướng chính" });
     await expect(rail).toBeVisible();
     const box = await rail.boundingBox();

@@ -91,3 +91,17 @@ describe("Square-1", () => {
     });
   });
 });
+
+describe("333lbl (phương pháp cơ bản)", () => {
+  it("giải scramble theo giai đoạn và trả khối về trạng thái đã giải", async () => {
+    const { applyFastMoves, SOLVED_FAST_STATE } = await import("@/lib/fastCube");
+    const scramble = "R U R' U' F2 L D2 B' R2 U L' F";
+    const result = await solveOtherPuzzle("333lbl", scramble);
+    expect(result.phases?.map(phase => phase.name)[0]).toBe("lblFlip");
+    expect(applyFastMoves(applyFastMoves(SOLVED_FAST_STATE, scramble), result.solution)).toBe(SOLVED_FAST_STATE);
+  });
+
+  it("scramble sai báo invalid-scramble", async () => {
+    await expect(solveOtherPuzzle("333lbl", "R Q U")).rejects.toMatchObject({ code: "invalid-scramble" });
+  });
+});

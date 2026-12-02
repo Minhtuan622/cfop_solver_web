@@ -4,7 +4,7 @@ test("bộ giải giải được khối CFOP trong trình duyệt", async ({ pa
   const errors: string[] = [];
   page.on("pageerror", error => errors.push(String(error).slice(0, 200)));
 
-  await page.goto("/");
+  await page.goto("/learn/solve");
   await page.getByRole("button", { name: "Tiếp tục" }).click();
   await page.getByRole("button", { name: "Ký hiệu scramble" }).click();
   await page.locator("#home-scramble").fill("R U R' U'");

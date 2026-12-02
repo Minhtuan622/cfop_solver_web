@@ -47,7 +47,7 @@ test("scramble sai ký hiệu báo lỗi dễ hiểu thay vì treo", async ({ pa
 
 test("FM (Fewest Moves) giải scramble và hiện từng nhóm nước", async ({ page }) => {
   await signedOut(page);
-  await page.goto("/");
+  await page.goto("/learn/solve");
   await page.getByRole("button", { name: /^FM/ }).click();
   await page.getByRole("button", { name: "Tiếp tục" }).click();
   await page.getByRole("button", { name: "Ký hiệu scramble" }).click();
@@ -60,7 +60,7 @@ test("FM (Fewest Moves) giải scramble và hiện từng nhóm nước", async 
 
 test("FM: khối tô màu đã giải sẵn thì báo không cần xoay", async ({ page }) => {
   await signedOut(page);
-  await page.goto("/");
+  await page.goto("/learn/solve");
   await page.getByRole("button", { name: /^FM/ }).click();
   await page.getByRole("button", { name: "Tiếp tục" }).click();
   await expect(page.getByRole("button", { name: "Tô màu" })).toHaveAttribute("aria-pressed", "true");

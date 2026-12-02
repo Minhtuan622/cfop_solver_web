@@ -17,7 +17,7 @@ test("trang Giải: Roux là một phương pháp ở màn chọn và giải the
   await page.route("**/api/trpc/cfopAccount.me**", route =>
     route.fulfill({ contentType: "application/json", body: JSON.stringify([{ result: { data: { json: null } } }]) })
   );
-  await page.goto("/");
+  await page.goto("/learn/solve");
   await page.getByRole("button", { name: /^Roux/ }).click();
   await page.getByRole("button", { name: "Tiếp tục" }).click();
   await page.getByRole("button", { name: "Ký hiệu scramble" }).click();

@@ -1,0 +1,63 @@
+import { useState } from "react";
+import { CubeAlgorithmReplay } from "@/components/common/CubeAlgorithmReplay";
+import { Button } from "@/components/ui/Button";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { invertAlgorithm } from "@/lib/fastCube";
+import { cn } from "@/lib/utils";
+
+export type DemoItem = { key: string; label: string; alg: string; note?: string };
+
+/**
+ * Khối 3D cho một bài: chọn một công thức hoặc một nước, khối dựng lại tình huống rồi quay.
+ * Khối bắt đầu ở tình huống trước công thức (đảo ngược công thức từ khối đã giải).
+ */
+export function LessonDemo({ items }: { items: readonly DemoItem[] }) {
+  const { language, t } = useLanguage();
+  const [selected, setSelected] = useState(0);
+  const [token, setToken] = useState(1);
+  const item = items[selected] ?? items[0];
+  if (!item) return null;
+  const choose = (index: number) => {
+    setSelected(index);
+    setToken(value => value + 1);
+  };
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex flex-wrap gap-2" role="group" aria-label={t("learn.demo.label")}>
+        {items.map((entry, index) => (
+          <button
+            key={entry.key}
+            type="button"
+            aria-pressed={index === selected}
+            onClick={() => choose(index)}
+            className={cn(
+              "min-h-9 rounded-full px-3 text-sm font-semibold transition focus-visible:ring-4 focus-visible:ring-primary/20",
+              index === selected ? "bg-primary text-on-primary" : "bg-surface-2 text-ink hover:bg-surface-3"
+            )}
+          >
+            {entry.label}
+          </button>
+        ))}
+      </div>
+      <div className="h-64 w-full overflow-hidden rounded-card bg-surface-2 sm:h-72">
+        <CubeAlgorithmReplay
+          eventId="333"
+          puzzle="3x3x3"
+          scramble={invertAlgorithm(item.alg)}
+          algorithm={item.alg}
+          language={language}
+          replayToken={token}
+        />
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
+          <p className="m-0 break-words font-mono text-sm font-semibold text-ink">{item.alg}</p>
+          {item.note ? <p className="m-0 mt-1 text-sm text-muted">{item.note}</p> : null}
+        </div>
+        <Button type="button" variant="secondary" size="sm" onClick={() => setToken(value => value + 1)}>
+          {t("learn.demo.replay")}
+        </Button>
+      </div>
+    </div>
+  );
+}

@@ -13,7 +13,7 @@ test("bộ giải không gọi CDN ngoài và vẫn giải được khi offline"
     if (url.includes("solver_wasm_bg") && url.includes(".wasm")) solverWasm.push(url);
   });
 
-  await page.goto("/");
+  await page.goto("/learn/solve");
   await page.getByRole("button", { name: "Tiếp tục" }).click();
   await page.getByRole("button", { name: "Ký hiệu scramble" }).click();
   await page.locator("#home-scramble").fill("R U R' U'");

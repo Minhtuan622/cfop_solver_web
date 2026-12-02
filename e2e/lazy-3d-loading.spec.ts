@@ -11,7 +11,7 @@ test("chỉ tải Cubing khi mở Timer và Three.js khi event cần canvas 3D",
   await page.route("**/api/trpc/cfopAccount.me**", (route) => route.fulfill({ contentType: "application/json", body: JSON.stringify([{ result: { data: { json: null } } }]) }));
 
   // Màn chọn cách giải chưa có khối 3D nên chưa cần tải Three.js.
-  await page.goto("/");
+  await page.goto("/learn/solve");
   await page.waitForLoadState("networkidle");
   expect(threeRequests).toEqual([]);
 
