@@ -6,7 +6,7 @@ export default async function globalSetup(config: FullConfig) {
   const browser = await chromium.launch(launchOptions);
   try {
     const page = await browser.newPage();
-    for (const route of ["/", "/timer", "/study?lane=cfop", "/history", "/play"]) {
+    for (const route of ["/", "/timer", "/learn/review?lane=cfop", "/history", "/play"]) {
       await page.goto(new URL(route, baseURL).toString(), {
         timeout: 180_000,
         waitUntil: "load",

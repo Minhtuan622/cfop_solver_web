@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("Học thêm gom Last Layer, 3-Style BLD, CFOP, Roux vào nhóm 3×3×3", async ({ page }) => {
-  await page.goto("/study?lane=cfop");
+  await page.goto("/learn/review?lane=cfop");
 
   const groups = page.getByRole("group", { name: "Môn luyện tập" });
   const types = page.getByRole("group", { name: "Loại luyện tập" });

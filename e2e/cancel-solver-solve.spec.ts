@@ -29,7 +29,7 @@ test("hủy giải bộ giải không làm gián đoạn giao diện", async ({ 
     }),
   );
 
-  await page.goto("/");
+  await page.goto("/learn/solve");
 
   await page.getByRole("button", { name: "Tiếp tục" }).click();
   await page.getByRole("button", { name: "Ký hiệu scramble" }).click();

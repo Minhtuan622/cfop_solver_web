@@ -133,6 +133,17 @@ export async function solveFromPainting(
             return (await pickSolver(search, puzzle)(value as never)).toString();
           }
         }
+      : puzzle === "333lbl"
+      ? async () => {
+          const [{ paintingToFacelets }, { SOLVED_FAST_STATE }, { solveBeginner }] = await Promise.all([
+            import("./faceletMap"),
+            import("@/lib/fastCube"),
+            import("@/features/beginner/lib/lblSolver"),
+          ]);
+          const found = solveBeginner(paintingToFacelets(model, painting, SOLVED_FAST_STATE));
+          phases = found.phases;
+          return found.moves.join(" ");
+        }
       : puzzle === "333roux"
       ? async (value: unknown) => {
           const { solveRouxPattern } = await import("@/features/roux/lib/rouxEngine");

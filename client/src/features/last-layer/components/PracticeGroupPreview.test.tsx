@@ -12,7 +12,7 @@ describe("PracticeGroupPreview", () => {
       />
     );
 
-    expect(screen.getByRole("img", { name: "Sune: tầng 3 đầy đủ" })).toBeTruthy();
+    expect(screen.getByRole("img", { name: "Sune: layer 3 đầy đủ" })).toBeTruthy();
     expect(
       screen.getByLabelText("Xem trước Sune").querySelectorAll("span")
     ).toHaveLength(25);
@@ -22,7 +22,7 @@ describe("PracticeGroupPreview", () => {
     render(<PracticeGroupPreview state="invalid" label="Fallback" />);
 
     expect(
-      screen.getByRole("img", { name: "Fallback: tầng 3 đầy đủ" })
+      screen.getByRole("img", { name: "Fallback: layer 3 đầy đủ" })
     ).toBeTruthy();
   });
 

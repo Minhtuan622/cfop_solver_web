@@ -1,11 +1,11 @@
 import { expect, test } from "@playwright/test";
 
 test("lane Roux: mở, thấy 42 case CMLL, chọn bộ LSE", async ({ page }) => {
-  await page.goto("/study?lane=roux");
+  await page.goto("/learn/review?lane=roux");
   await expect(page.getByRole("button", { name: /^Roux(\s|$)/ })).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByText(/42 case CMLL/).first()).toBeVisible();
   await page.getByRole("button", { name: /^LSE/ }).click();
-  await expect(page.getByText(/công thức LSE/).first()).toBeVisible();
+  await expect(page.getByText(/alg LSE/).first()).toBeVisible();
 
   await page.getByRole("button", { name: /^CMLL/ }).click();
   await page.getByText("Danh mục Roux").click();
@@ -17,7 +17,7 @@ test("trang Giải: Roux là một phương pháp ở màn chọn và giải the
   await page.route("**/api/trpc/cfopAccount.me**", route =>
     route.fulfill({ contentType: "application/json", body: JSON.stringify([{ result: { data: { json: null } } }]) })
   );
-  await page.goto("/");
+  await page.goto("/learn/solve");
   await page.getByRole("button", { name: /^Roux/ }).click();
   await page.getByRole("button", { name: "Tiếp tục" }).click();
   await page.getByRole("button", { name: "Ký hiệu scramble" }).click();
@@ -29,7 +29,7 @@ test("trang Giải: Roux là một phương pháp ở màn chọn và giải the
   await expect(page.getByText(/^Bước 1 \/ \d+ · \d+ nước$/)).toBeVisible();
   await page.getByText("Xem cả lời giải").click();
   const solution = page.getByTestId("full-solution");
-  for (const phase of [/Khối đầu \(FB\)/, /Khối thứ hai \(SB\)/, /CMLL/, /LSE/])
+  for (const phase of [/First Block \(FB\)/, /Second Block \(SB\)/, /CMLL/, /LSE/])
     await expect(solution.getByText(phase).first()).toBeVisible();
   await expect(page.getByRole("alert")).toHaveCount(0);
 });

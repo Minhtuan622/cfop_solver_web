@@ -8,9 +8,9 @@ import { InfoIconBox } from "@/features/info/components/InfoIconBox";
 import { REPOSITORY_URL } from "@/features/info/lib/links";
 
 const FEATURES = [
-  { id: "solve", icon: Puzzle, href: "/" },
+  { id: "solve", icon: Puzzle, href: "/learn/solve" },
   { id: "timer", icon: Timer, href: "/timer" },
-  { id: "study", icon: BookOpenCheck, href: "/study" },
+  { id: "study", icon: BookOpenCheck, href: "/learn/review" },
   { id: "compete", icon: Trophy, href: "/rooms" },
 ] as const;
 
@@ -29,7 +29,7 @@ export default function About() {
           {t("about.subtitle")}
         </p>
         <div className="mt-6 flex flex-col gap-2 sm:flex-row">
-          <Link href="/" className={cn(buttonClass("primary", "md"), "w-full sm:w-auto")}>
+          <Link href="/learn" className={cn(buttonClass("primary", "md"), "w-full sm:w-auto")}>
             {t("about.hero.cta")}
             <ArrowRight aria-hidden="true" />
           </Link>

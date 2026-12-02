@@ -5,7 +5,7 @@ import {
   Dices,
   Timer,
 } from "@/components/ui/Icon";
-import { useLocation, useSearch } from "wouter";
+import { useSearch } from "wouter";
 import {
   useEffect,
   useMemo,
@@ -13,7 +13,6 @@ import {
   useState,
 } from "react";
 import { PuzzleScramblePreview } from "@/components/common/PuzzleScramblePreview";
-import { LastLayerStudyLab } from "@/features/last-layer";
 import { dailyDigest } from "@/features/timer/lib/dailyDigest";
 import { SolveTimer, type TimerCompletion } from "@/components/common/SolveTimer";
 import { useBluetoothTimer } from "@/features/timer/useBluetoothTimer";
@@ -177,9 +176,6 @@ export default function TimerLab() {
   const { openReplay, openAnalysis, dialogs: replayDialogs } = useSolveReplay();
   const [devicesOpen, setDevicesOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<SolveHistoryEntry | null>(null);
-  const [location] = useLocation();
-  const labTab: "timer" | "study" =
-    location.split("?")[0] === "/study" ? "study" : "timer";
   const scrambleRequest = useRef(0);
 
   const [timerRunning, setTimerRunning] = useState(false);
@@ -484,7 +480,6 @@ export default function TimerLab() {
   }, []);
   const appliedLink = useRef(timerLink ? `${timerLink.eventId}|${timerLink.scramble}` : "");
   useEffect(() => {
-    if (labTab !== "timer") return;
     const link = parseTimerLink(timerLinkSearch);
     if (!link) return;
     const key = `${link.eventId}|${link.scramble}`;
@@ -502,7 +497,7 @@ export default function TimerLab() {
     setTimerVersion(value => value + 1);
     setSaved(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [timerLinkSearch, labTab]);
+  }, [timerLinkSearch]);
   const recentPenalty = (entry: SolveHistoryEntry, penalty: Exclude<SolvePenalty, "none">) => {
     const next: SolvePenalty = entry.penalty === penalty ? "none" : penalty;
     haptic("penalty", haptics);
@@ -512,9 +507,7 @@ export default function TimerLab() {
   return (
     <div>
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-4 lg:py-6 pb-24 lg:pb-12">
-        {labTab === "study" ? (
-          <LastLayerStudyLab language={language} />
-        ) : (
+        {
           <>
             <h1 className="sr-only">{t("timer.title")}</h1>
             <div
@@ -925,7 +918,7 @@ export default function TimerLab() {
               }}
             />
           </>
-        )}
+        }
       </div>
     </div>
   );

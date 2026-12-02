@@ -9,7 +9,7 @@ test("trang đầu không tải .wasm của bộ giải; chỉ tải sau khi b�
     if (url.includes("solver_wasm_bg") && url.includes(".wasm")) solverWasm.push(url);
   });
 
-  await page.goto("/");
+  await page.goto("/learn/solve");
   await page.waitForLoadState("networkidle");
   await page.getByRole("button", { name: "Tiếp tục" }).click();
   await page.getByRole("button", { name: "Ký hiệu scramble" }).click();

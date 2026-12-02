@@ -21,8 +21,8 @@ async function cardsBeyondFooter(page: import("@playwright/test").Page) {
   });
 }
 
-test("/study?lane=bld không có card tràn qua footer", async ({ page }) => {
-  await page.goto("/study?lane=bld");
+test("/learn/review?lane=bld không có card tràn qua footer", async ({ page }) => {
+  await page.goto("/learn/review?lane=bld");
   await page.waitForTimeout(2500);
 
   const beyond = await cardsBeyondFooter(page);
@@ -34,8 +34,8 @@ test("/study?lane=bld không có card tràn qua footer", async ({ page }) => {
   ).toEqual([]);
 });
 
-test("/study card Lịch ôn ôm nội dung, không bị kéo giãn đáy trống", async ({ page }) => {
-  await page.goto("/study?tab=library");
+test("/learn/review card Lịch ôn ôm nội dung, không bị kéo giãn đáy trống", async ({ page }) => {
+  await page.goto("/learn/review?tab=library");
   await page.locator("main aside.rounded-card").first().waitFor();
 
   const slack = await page.evaluate(() => {

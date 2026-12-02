@@ -70,7 +70,7 @@ describe("the solver input panel", () => {
       />
     );
 
-    expect(screen.getByLabelText("Các nước xáo trộn")).toHaveValue("R U");
+    expect(screen.getByLabelText("Các nước scramble")).toHaveValue("R U");
     expect(
       screen.getByRole("button", { name: /Scramble ngẫu nhiên/ })
     ).toBeInTheDocument();

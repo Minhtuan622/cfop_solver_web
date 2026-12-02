@@ -79,7 +79,7 @@ export const LSE_CASES_SOURCE: readonly RouxCaseRow[] = [
   lse("EO", "F Arrow", "M' U M'"),
   lse("EO", "Cross", "M' U2 M' U2 M' U M'"),
   lse("EO", "6 Flip", "M' U M' U M U M U2 M' U M'"),
-  lse("ULUR", "Đưa một cạnh xuống D", "M2"),
+  lse("ULUR", "Đưa một edge xuống D", "M2"),
   lse("ULUR", "UL/UR chéo (DF và UB)", "M' U2 M'"),
   lse("ULUR", "UL/UR chéo (DB và UF)", "M' U2 M"),
   lse("L4E", "3-cycle thuận", "U2 M' U2 M"),

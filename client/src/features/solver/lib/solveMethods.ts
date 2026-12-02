@@ -38,6 +38,17 @@ export type SolveMethod = {
 
 export const SOLVE_METHODS: readonly SolveMethod[] = [
   {
+    id: "lbl",
+    engine: "puzzle",
+    puzzleId: "333lbl",
+    flow: "wizard",
+    labelKey: "solveMethod.lbl.label",
+    hintKey: "solveMethod.lbl.hint",
+    badgeKey: "solveMethod.lbl.badge",
+    shareKind: "333lbl",
+    choice: "333lbl",
+  },
+  {
     id: "cfop",
     engine: "cfop",
     flow: "wizard",

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("Học thêm mở thẳng phần Luyện: học ngay trong 2 thao tác, lộ trình PLL → OLL → F2L", async ({ page }) => {
-  await page.goto("/study");
+  await page.goto("/learn/review");
 
   const tabs = page.getByRole("group", { name: "Chế độ xem Học thêm" });
   await expect(tabs.getByRole("button", { name: "Luyện" })).toHaveAttribute("aria-pressed", "true");
@@ -40,7 +40,7 @@ test("Học thêm mở thẳng phần Luyện: học ngay trong 2 thao tác, l�
 });
 
 test("từ Luyện mở Thư viện thì thấy nhóm event; link ?lane= vào thẳng Thư viện", async ({ page }) => {
-  await page.goto("/study");
+  await page.goto("/learn/review");
   await page.getByRole("button", { name: "Mở Thư viện" }).click();
   const tabs = page.getByRole("group", { name: "Chế độ xem Học thêm" });
   await expect(tabs.getByRole("button", { name: "Thư viện" })).toHaveAttribute("aria-pressed", "true");
@@ -49,7 +49,7 @@ test("từ Luyện mở Thư viện thì thấy nhóm event; link ?lane= vào th
   await tabs.getByRole("button", { name: "Luyện" }).click();
   await expect(page.getByRole("region", { name: "Lộ trình học" })).toBeVisible();
 
-  await page.goto("/study?lane=cfop");
+  await page.goto("/learn/review?lane=cfop");
   await expect(tabs.getByRole("button", { name: "Thư viện" })).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("group", { name: "Môn luyện tập" })).toBeVisible();
 });

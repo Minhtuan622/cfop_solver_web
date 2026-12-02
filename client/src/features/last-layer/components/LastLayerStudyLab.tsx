@@ -116,7 +116,7 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
   const [celebrated, setCelebrated] = useState(false);
   const [importError, setImportError] = useState("");
   const [studyLane, setStudyLane] = useState<StudyLane>("lastLayer");
-  // Vào /study là phần Luyện; link có ?lane=, ?case= hoặc ?tab=library mở thẳng Thư viện.
+  // Vào /learn/review là phần Luyện; link có ?lane=, ?case= hoặc ?tab=library mở thẳng Thư viện.
   const [studyView, setStudyView] = useState<StudyView>(initialStudyView);
   const [cfopStats, setCfopStats] = useState({
     reviewedToday: 0,

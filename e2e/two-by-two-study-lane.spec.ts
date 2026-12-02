@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("lane 2×2 trong tab Học thêm: mở, nhóm, chọn case (CLL + PBL)", async ({ page }) => {
-  await page.goto("/study?lane=2x2");
+  await page.goto("/learn/review?lane=2x2");
 
   await expect(page.getByRole("button", { name: /^2×2(\s|$)/ })).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByText(/40 CLL case/)).toBeVisible();
@@ -19,7 +19,7 @@ test("lane 2×2 trong tab Học thêm: mở, nhóm, chọn case (CLL + PBL)", as
   await page.getByRole("dialog").getByRole("button", { name: "Học case này" }).click();
   await expect(page.getByRole("heading", { name: "CLL Antisune 1" })).toBeVisible();
 
-  await page.getByRole("button", { name: /Xem công thức|Show algorithm/i }).click();
+  await page.getByRole("button", { name: /Xem alg|Show algorithm/i }).click();
   await expect(page.locator("pre")).toContainText("U R U2 R' U' R U' R'");
 
   await page.getByRole("button", { name: /3D/, exact: true }).click();

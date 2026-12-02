@@ -65,7 +65,7 @@ async function mockSignedInAccount(page: Page) {
   });
 }
 
-for (const route of ["/timer", "/study", "/history"]) {
+for (const route of ["/timer", "/learn/review", "/history"]) {
   test(`${route} không tràn nội dung ra ngoài khối`, async ({ page }) => {
     await page.addInitScript(entries => {
       window.localStorage.setItem("cfop-solve-history-v1", JSON.stringify(entries));

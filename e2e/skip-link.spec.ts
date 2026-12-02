@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("nút Bỏ qua điều hướng chỉ hiện khi dùng bàn phím", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/learn/solve");
   const link = page.getByRole("link", { name: "Bỏ qua điều hướng" });
   const width = async () => (await link.boundingBox())?.width ?? 0;
 

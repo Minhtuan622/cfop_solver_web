@@ -10,7 +10,7 @@ export const playWords: Dictionary = {
   "nav.play": ["Rubik ảo", "Virtual cube"],
   "play.modeLabel": ["Chế độ", "Mode"],
   "play.puzzleLabel": ["Loại khối", "Puzzle"],
-  "play.startButton": ["Xáo trộn & bắt đầu", "Scramble & start"],
+  "play.startButton": ["Scramble & bắt đầu", "Scramble & start"],
   "play.stopDnf": ["Dừng (DNF)", "Stop (DNF)"],
   "play.cancelAttempt": ["Huỷ ván", "Cancel attempt"],
   "play.showPad": ["Hiện bàn nút xoay", "Show move pad"],
@@ -22,10 +22,10 @@ export const playWords: Dictionary = {
   "play.keyGroupSlice": ["Slice", "Slices"],
   "play.keyGroupRotate": ["Xoay cả khối", "Rotations"],
   "play.keyGroupControl": ["Điều khiển", "Controls"],
-  "play.keyControlSpace": ["Xáo trộn / bắt đầu · về tầng 1/1", "Scramble / start · reset layers to 1/1"],
+  "play.keyControlSpace": ["Scramble / bắt đầu · về layer 1/1", "Scramble / start · reset layers to 1/1"],
   "play.keyControlEscape": ["Huỷ ván (đang giải thì DNF)", "Cancel (DNF while solving)"],
-  "play.keyControlLeftLayer": ["Thu / giãn tầng trái", "Shrink / extend left layer"],
-  "play.keyControlRightLayer": ["Thu / giãn tầng phải", "Shrink / extend right layer"],
+  "play.keyControlLeftLayer": ["Thu / giãn layer trái", "Shrink / extend left layer"],
+  "play.keyControlRightLayer": ["Thu / giãn layer phải", "Shrink / extend right layer"],
   "play.keyControlCamera": ["Xoay góc nhìn", "Orbit the view"],
 
   "play.modeFree": ["Tự do", "Free play"],
@@ -42,7 +42,7 @@ export const playWords: Dictionary = {
 
   "play.inspectionLabel": ["15 giây kiểm tra (WCA)", "15s inspection (WCA)"],
   "play.startHint": [
-    "Bấm Space hoặc nút Xáo trộn & bắt đầu",
+    "Bấm Space hoặc nút Scramble & bắt đầu",
     "Press Space or Scramble & start",
   ],
   "play.readyHint": [
@@ -53,10 +53,10 @@ export const playWords: Dictionary = {
   "play.solving": ["Đang giải", "Solving"],
   "play.idleDnfHint": ["Esc để hủy ván", "Esc to cancel the attempt"],
   "play.scramble": ["Scramble", "Scramble"],
-  "play.newScramble": ["Xáo trộn mới", "New scramble"],
+  "play.newScramble": ["Scramble mới", "New scramble"],
   "play.movesLabel": ["{count} nước", "{count} moves"],
   "play.layersLabel": [
-    "Tầng trái {oSl} · Tầng phải {oSr}",
+    "Layer trái {oSl} · Layer phải {oSr}",
     "Left layer {oSl} · Right layer {oSr}",
   ],
 
@@ -78,11 +78,11 @@ export const playWords: Dictionary = {
     "Rotations: T/Y = x · N/B = x' · ; = y · A = y' · P = z · Q = z'",
   ],
   "play.keyLayers": [
-    "Chọn tầng: 3/4 thu/giãn tầng trái · 7/8 thu/giãn tầng phải · Space = về 1/1",
+    "Chọn layer: 3/4 thu/giãn layer trái · 7/8 thu/giãn layer phải · Space = về 1/1",
     "Layers: 3/4 shrink/extend left · 7/8 shrink/extend right · Space = reset 1/1",
   ],
   "play.keyCamera": [
-    "Mũi tên = xoay góc nhìn · Space = xáo trộn / bắt đầu · Esc = hủy",
+    "Mũi tên = xoay góc nhìn · Space = scramble / bắt đầu · Esc = hủy",
     "Arrows = orbit camera · Space = scramble / start · Esc = cancel",
   ],
 
@@ -92,7 +92,7 @@ export const playWords: Dictionary = {
     "Completely separate — never counted into your real 3×3×3 solves.",
   ],
   "play.historyEmpty": [
-    "Chưa có lần giải nào. Chuyển sang Giải có giờ rồi bấm Xáo trộn & bắt đầu.",
+    "Chưa có lần giải nào. Chuyển sang Giải có giờ rồi bấm Scramble & bắt đầu.",
     "No solves yet. Switch to Timed solve, then Scramble & start.",
   ],
   "play.clearAll": ["Xóa toàn bộ", "Clear all"],

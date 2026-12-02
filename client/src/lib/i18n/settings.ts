@@ -165,7 +165,7 @@ export const settingsWords: Dictionary = {
   "settings.autoSave": ["Tự động lưu", "Saves automatically"],
   "settings.directNote": ["Ghi chú về direct Opening", "Direct Opening note"],
   "settings.directNoteDetail": [
-    "XCross đến XXXXCross là một opening nguyên tử: Cross và các cặp F2L mục tiêu phải hoàn tất trong cùng một chuỗi. Nếu không có kết quả direct trong budget, Solver hiển thị fallback thực tế thay vì gắn nhãn tier cao sai.",
+    "XCross đến XXXXCross là một opening nguyên tử: Cross và các pair F2L mục tiêu phải hoàn tất trong cùng một chuỗi. Nếu không có kết quả direct trong budget, Solver hiển thị fallback thực tế thay vì gắn nhãn tier cao sai.",
     "XCross through XXXXCross are atomic openings: Cross and target F2L pairs must finish in the same sequence. If no direct result fits the budget, the Solver shows the actual fallback instead of a false higher tier.",
   ],
 };

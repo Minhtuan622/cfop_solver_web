@@ -20,9 +20,9 @@ test("chế độ luyện OLL random case, lưu vào phiên luyện riêng và �
   await page.getByRole("button", { name: "Tạo case mới" }).first().click();
   await expect(chip).not.toHaveText(first);
 
-  // Công thức ẩn cho tới khi bấm xem.
-  await page.getByRole("button", { name: "Xem công thức" }).click();
-  await expect(page.getByRole("button", { name: "Ẩn công thức" })).toBeVisible();
+  // Alg ẩn cho tới khi bấm xem.
+  await page.getByRole("button", { name: "Xem alg" }).click();
+  await expect(page.getByRole("button", { name: "Ẩn alg" })).toBeVisible();
 
   // Quay về chuẩn thì chip biến mất và về phiên Mặc định.
   await choose(page, "Chế độ luyện", /Scramble ngẫu nhiên/);

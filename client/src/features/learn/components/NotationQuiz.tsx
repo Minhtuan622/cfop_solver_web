@@ -1,0 +1,101 @@
+import { useMemo, useState } from "react";
+import { Button } from "@/components/ui/Button";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { cn } from "@/lib/utils";
+import { buildQuiz, type MoveSpec } from "../lib/notationQuiz";
+import { QUIZ_LENGTH, QUIZ_PASS } from "../lib/progress";
+
+/** Bài kiểm tra ký hiệu: 10 câu, chọn mô tả đúng cho từng nước. */
+export function NotationQuiz({ best, onFinish }: { best: number; onFinish: (score: number) => void }) {
+  const { t } = useLanguage();
+  const [round, setRound] = useState(0);
+  const [started, setStarted] = useState(false);
+  const [index, setIndex] = useState(0);
+  const [score, setScore] = useState(0);
+  const [picked, setPicked] = useState<number | null>(null);
+  const questions = useMemo(() => buildQuiz(Math.random, QUIZ_LENGTH), [round]);
+  const finished = started && index >= questions.length;
+  const question = questions[index];
+
+  const describe = (spec: MoveSpec) =>
+    t("learn.notation.turn", {
+      face: t(`learn.notation.face.${spec.face}`),
+      dir: t(`learn.notation.${spec.turn}`),
+    });
+
+  const restart = () => {
+    setRound(value => value + 1);
+    setIndex(0);
+    setScore(0);
+    setPicked(null);
+    setStarted(true);
+  };
+
+  const choose = (option: number) => {
+    if (picked !== null || !question) return;
+    setPicked(option);
+    const correct = option === question.answer;
+    const next = score + (correct ? 1 : 0);
+    window.setTimeout(() => {
+      setScore(next);
+      setPicked(null);
+      setIndex(value => value + 1);
+      if (index + 1 >= questions.length) onFinish(next);
+    }, 700);
+  };
+
+  if (!started) {
+    return (
+      <div className="flex flex-wrap items-center gap-3">
+        <Button type="button" onClick={restart}>
+          {t("learn.quiz.start")}
+        </Button>
+        {best > 0 ? <span className="text-sm text-muted">{t("learn.quiz.best", { best, total: QUIZ_LENGTH })}</span> : null}
+      </div>
+    );
+  }
+
+  if (finished) {
+    return (
+      <div className="flex flex-col gap-3" role="status">
+        <p className="m-0 text-lg font-semibold text-ink">{t("learn.quiz.result", { score, total: QUIZ_LENGTH })}</p>
+        <p className="m-0 text-sm text-muted">{score >= QUIZ_PASS ? t("learn.quiz.passed") : t("learn.quiz.failed")}</p>
+        <div>
+          <Button type="button" variant="secondary" onClick={restart}>
+            {t("learn.quiz.again")}
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-3">
+      <p className="m-0 text-lg font-semibold text-ink">
+        {t("learn.quiz.question", { n: index + 1, total: QUIZ_LENGTH, move: question!.move })}
+      </p>
+      <div className="grid gap-2 sm:grid-cols-2">
+        {question!.options.map((option, optionIndex) => {
+          const isAnswer = optionIndex === question!.answer;
+          const state = picked === null ? "idle" : isAnswer ? "right" : optionIndex === picked ? "wrong" : "idle";
+          return (
+            <button
+              key={`${option.face}-${option.turn}`}
+              type="button"
+              disabled={picked !== null}
+              onClick={() => choose(optionIndex)}
+              className={cn(
+                "min-h-11 rounded-field px-4 py-2 text-left text-sm font-medium transition focus-visible:ring-4 focus-visible:ring-primary/20",
+                state === "right" && "bg-success-soft text-success",
+                state === "wrong" && "bg-danger-soft text-danger",
+                state === "idle" && "bg-surface-2 text-ink hover:bg-surface-3"
+              )}
+            >
+              {describe(option)}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

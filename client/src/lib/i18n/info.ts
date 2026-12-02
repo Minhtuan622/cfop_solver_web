@@ -21,7 +21,7 @@ export const infoWords: Dictionary = {
   "about.hero.cta": ["Thử giải khối", "Try the solver"],
   "about.featureTitle.solve": ["Giải khối", "Solve"],
   "about.featureTitle.timer": ["Bấm giờ", "Timer"],
-  "about.featureTitle.study": ["Học thuật toán", "Learn algorithms"],
+  "about.featureTitle.study": ["Học alg", "Learn algorithms"],
   "about.featureTitle.compete": ["Thi đấu", "Compete"],
   "about.mission.title": ["Mục tiêu", "Our goal"],
   "about.mission.body": [
@@ -38,7 +38,7 @@ export const infoWords: Dictionary = {
     "Time many events with WCA-style scrambles, statistics and a solve history.",
   ],
   "about.features.study": [
-    "Học thuật toán (OLL, PLL, ZBLL, BLD…) với lịch ôn tập lặp lại ngắt quãng.",
+    "Học alg (OLL, PLL, ZBLL, BLD…) với lịch ôn tập lặp lại ngắt quãng.",
     "Learn algorithms (OLL, PLL, ZBLL, BLD…) with a spaced-repetition review schedule.",
   ],
   "about.features.compete": [
@@ -121,11 +121,11 @@ export const infoWords: Dictionary = {
   "guide.group.wca": ["WCA và tài khoản", "WCA and account"],
   "guide.toc": ["Mục lục", "Contents"],
   "guide.solve.summary": [
-    "Nhập scramble hoặc tô trạng thái sáu mặt, chọn opening rồi bấm giải; xem lời giải từng phase.",
-    "Enter a scramble or paint the six faces, pick an opening and solve; read the solution phase by phase.",
+    "Học từ con số 0 ở tab Lộ trình, rồi nhập scramble hoặc tô trạng thái sáu mặt để được chỉ cách giải từng giai đoạn (cơ bản, CFOP, Roux).",
+    "Learn from zero in the Roadmap tab, then enter a scramble or paint the six faces to see how to solve it stage by stage (beginner, CFOP, Roux).",
   ],
   "guide.study.summary": [
-    "Học các bộ thuật toán OLL, PLL, ZBLL, BLD với lịch ôn 7 ngày.",
+    "Học các bộ alg OLL, PLL, ZBLL, BLD với lịch ôn 7 ngày.",
     "Learn OLL, PLL, ZBLL and BLD sets with a 7-day review schedule.",
   ],
   "guide.play.summary": [
@@ -175,9 +175,9 @@ export const infoWords: Dictionary = {
     "Xem lịch sử lượt giải, các chỉ số như PB, Ao5, Ao12 và biểu đồ xu hướng. Lọc theo event, nhập từ csTimer hoặc xuất JSON/CSV.",
     "Browse past solves, stats such as PB, Ao5 and Ao12, and the trend chart. Filter by event, import from csTimer or export JSON/CSV.",
   ],
-  "guide.study.title": ["Học thêm", "Study"],
+  "guide.study.title": ["Ôn tập", "Review"],
   "guide.study.body": [
-    "Học các bộ thuật toán (OLL, PLL, ZBLL, 3-Style BLD và các khối khác). Hệ thống lên lịch ôn 7 ngày và theo dõi mục tiêu mỗi ngày.",
+    "Học các bộ alg (OLL, PLL, ZBLL, 3-Style BLD và các khối khác). Hệ thống lên lịch ôn 7 ngày và theo dõi mục tiêu mỗi ngày.",
     "Learn algorithm sets (OLL, PLL, ZBLL, 3-Style BLD and other puzzles). A 7-day review schedule and a daily goal keep you on track.",
   ],
   "guide.play.title": ["Rubik ảo", "Virtual cube"],

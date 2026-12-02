@@ -56,7 +56,7 @@ test("mở phân tích: bảng giai đoạn, quãng dừng và case OLL", async 
   await expect(page.getByTestId("analysis-pauses")).toContainText("1.55s");
   await expect(page.getByRole("link", { name: "Luyện case" }).first()).toHaveAttribute(
     "href",
-    /\/study\?lane=cfop&case=OLL-(26|27)$/,
+    /\/learn\/review\?lane=cfop&case=OLL-(26|27)$/,
     { timeout: 30_000 }
   );
   expect(errors).toEqual([]);

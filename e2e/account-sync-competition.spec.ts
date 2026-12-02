@@ -79,7 +79,7 @@ test("đăng ký, đồng bộ và hoàn tất lượt thi trong phòng bằng d
   page.on("pageerror", (error) => errors.push(error.message));
   const state = await mockAccountSyncAndCompetition(page);
 
-  await page.goto("/");
+  await page.goto("/learn/solve");
   await page.getByRole("button", { name: "Tài khoản và tuỳ chọn" }).click();
   await page.getByRole("menuitem", { name: "Đăng ký", exact: true }).click();
   await page.getByLabel("Tên hiển thị").fill(account.displayName);
