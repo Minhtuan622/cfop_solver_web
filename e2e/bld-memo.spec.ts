@@ -7,7 +7,7 @@ test("tạo memo 3-Style và hiện báo cáo BLD", async ({ page }) => {
   await page.goto("/learn/solve");
   await page.getByRole("button", { name: /^3×3 BLD/ }).click();
   await page.getByRole("button", { name: "Tiếp tục" }).click();
-  await page.getByRole("button", { name: "Xáo trộn" }).click();
+  await page.getByRole("button", { name: "Scramble", exact: true }).click();
   await page.locator("#home-scramble").fill("R U R' U'");
   await page.getByRole("button", { name: /TẠO MEMO 3-STYLE/ }).click();
 

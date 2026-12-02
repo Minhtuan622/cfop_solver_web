@@ -21,7 +21,7 @@ export const infoWords: Dictionary = {
   "about.hero.cta": ["Thử giải khối", "Try the solver"],
   "about.featureTitle.solve": ["Giải khối", "Solve"],
   "about.featureTitle.timer": ["Bấm giờ", "Timer"],
-  "about.featureTitle.study": ["Học thuật toán", "Learn algorithms"],
+  "about.featureTitle.study": ["Học alg", "Learn algorithms"],
   "about.featureTitle.compete": ["Thi đấu", "Compete"],
   "about.mission.title": ["Mục tiêu", "Our goal"],
   "about.mission.body": [
@@ -38,7 +38,7 @@ export const infoWords: Dictionary = {
     "Time many events with WCA-style scrambles, statistics and a solve history.",
   ],
   "about.features.study": [
-    "Học thuật toán (OLL, PLL, ZBLL, BLD…) với lịch ôn tập lặp lại ngắt quãng.",
+    "Học alg (OLL, PLL, ZBLL, BLD…) với lịch ôn tập lặp lại ngắt quãng.",
     "Learn algorithms (OLL, PLL, ZBLL, BLD…) with a spaced-repetition review schedule.",
   ],
   "about.features.compete": [
@@ -125,7 +125,7 @@ export const infoWords: Dictionary = {
     "Learn from zero in the Roadmap tab, then enter a scramble or paint the six faces to see how to solve it stage by stage (beginner, CFOP, Roux).",
   ],
   "guide.study.summary": [
-    "Học các bộ thuật toán OLL, PLL, ZBLL, BLD với lịch ôn 7 ngày.",
+    "Học các bộ alg OLL, PLL, ZBLL, BLD với lịch ôn 7 ngày.",
     "Learn OLL, PLL, ZBLL and BLD sets with a 7-day review schedule.",
   ],
   "guide.play.summary": [
@@ -177,7 +177,7 @@ export const infoWords: Dictionary = {
   ],
   "guide.study.title": ["Ôn tập", "Review"],
   "guide.study.body": [
-    "Học các bộ thuật toán (OLL, PLL, ZBLL, 3-Style BLD và các khối khác). Hệ thống lên lịch ôn 7 ngày và theo dõi mục tiêu mỗi ngày.",
+    "Học các bộ alg (OLL, PLL, ZBLL, 3-Style BLD và các khối khác). Hệ thống lên lịch ôn 7 ngày và theo dõi mục tiêu mỗi ngày.",
     "Learn algorithm sets (OLL, PLL, ZBLL, 3-Style BLD and other puzzles). A 7-day review schedule and a daily goal keep you on track.",
   ],
   "guide.play.title": ["Rubik ảo", "Virtual cube"],

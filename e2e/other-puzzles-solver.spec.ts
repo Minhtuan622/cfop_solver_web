@@ -70,10 +70,10 @@ test("FM: khối tô màu đã giải sẵn thì báo không cần xoay", async 
 });
 
 for (const [id, name] of [["222", "2×2×2"], ["pyram", "Pyraminx"], ["skewb", "Skewb"], ["minx", "Megaminx"]] as const) {
-  test(`${name}: nhóm Xáo trộn / Trạng thái có mặt và tô màu giải được`, async ({ page }) => {
+  test(`${name}: nhóm Scramble / Trạng thái có mặt và tô màu giải được`, async ({ page }) => {
     await signedOut(page);
     await openOtherSolver(page, name);
-    await expect(page.getByRole("button", { name: "Xáo trộn" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Scramble", exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Trạng thái cube" }).click();
 
     await expect(page.locator("[data-sticker]").first()).toBeVisible({ timeout: 60_000 });

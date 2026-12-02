@@ -40,7 +40,7 @@ export const wcaExploreWords: Dictionary = {
   ],
   "wcax.role.competitor": ["Thi đấu", "Competing"],
   "wcax.role.staff-judge": ["Giám khảo", "Judge"],
-  "wcax.role.staff-scrambler": ["Xáo trộn", "Scrambler"],
+  "wcax.role.staff-scrambler": ["Scramble", "Scrambler"],
   "wcax.role.staff-runner": ["Runner", "Runner"],
   "wcax.role.staff-dataentry": ["Nhập điểm", "Data entry"],
   "wcax.role.staff-announcer": ["MC", "Announcer"],

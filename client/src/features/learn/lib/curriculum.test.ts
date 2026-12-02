@@ -58,7 +58,7 @@ describe("lộ trình học", () => {
     expect(upSet(before(algOf("s2-oll", "Pi").alg), [0, 2, 6, 8])).toEqual([]);
     expect(upSet(before(algOf("s2-oll", "U").alg), [0, 2, 6, 8])).toEqual([0, 2]);
     expect(upSet(before(algOf("s2-oll", "T").alg), [0, 2, 6, 8])).toEqual([2, 8]);
-    expect(upSet(before(algOf("s2-oll", "L (góc)").alg), [0, 2, 6, 8])).toEqual([0, 8]);
+    expect(upSet(before(algOf("s2-oll", "L (corners)").alg), [0, 2, 6, 8])).toEqual([0, 8]);
   });
 
   it("đèn pha ở phía sau với A-perm, cạnh đúng ở phía sau với U-perm", () => {

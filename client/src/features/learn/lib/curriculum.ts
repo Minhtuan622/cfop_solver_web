@@ -144,7 +144,7 @@ export const LESSONS: readonly LearnLesson[] = [
       { name: "Pi", alg: "R U2 R2 U' R2 U' R2 U2 R", noteKey: "learn.alg.ollPi" },
       { name: "U", alg: "R2 D R' U2 R D' R' U2 R'", noteKey: "learn.alg.ollU" },
       { name: "T", alg: "r U R' U' r' F R F'", noteKey: "learn.alg.ollT" },
-      { name: "L (góc)", alg: "F R' F' r U R U' r'", noteKey: "learn.alg.ollL" },
+      { name: "L (corners)", alg: "F R' F' r U R U' r'", noteKey: "learn.alg.ollL" },
     ],
     action: REVIEW,
   },

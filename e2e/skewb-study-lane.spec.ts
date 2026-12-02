@@ -16,7 +16,7 @@ test("lane Skewb trong tab Học thêm: mở, nhóm, chọn case (Sarah Int + Ad
   await page.getByRole("dialog").getByRole("button", { name: "Học case này" }).click();
   await expect(page.getByRole("heading", { name: "Sarah Int · Sledgehammer" })).toBeVisible();
 
-  await page.getByRole("button", { name: /Xem công thức|Show algorithm/i }).click();
+  await page.getByRole("button", { name: /Xem alg|Show algorithm/i }).click();
   await expect(page.locator("pre")).toContainText("R' F R F'");
 
   await page.getByRole("button", { name: /Sarah Adv · 93/, exact: true }).click();

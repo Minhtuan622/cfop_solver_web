@@ -20,6 +20,6 @@ test("lane FTO 2-Look L3T trong tab Học thêm: mở, nhóm, chọn case", asyn
   await page.getByRole("dialog").getByRole("button", { name: "Học case này" }).click();
   await expect(page.getByRole("heading", { name: "TCP A1" })).toBeVisible();
 
-  await page.getByRole("button", { name: /Xem công thức|Show algorithm/i }).click();
+  await page.getByRole("button", { name: /Xem alg|Show algorithm/i }).click();
   await expect(page.locator("pre")).toContainText("R U' R' U");
 });

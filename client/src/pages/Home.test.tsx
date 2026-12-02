@@ -237,9 +237,9 @@ describe("the Rubik solver workspace", () => {
 
     await waitFor(() => expect(mocks.short).toHaveBeenCalledWith("333roux", "R U R'"));
     expect(await screen.findByText(/^Bước 1 \/ 3 · 3 nước$/)).toBeInTheDocument();
-    expect(screen.getAllByText("Khối đầu (FB)").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("First Block (FB)").length).toBeGreaterThan(0);
     const all = within(screen.getByTestId("full-solution"));
-    for (const stage of ["Khối đầu (FB)", "Khối thứ hai (SB)", "LSE (sáu cạnh cuối)"])
+    for (const stage of ["First Block (FB)", "Second Block (SB)", "LSE (sáu edge cuối)"])
       expect(all.getByText(stage)).toBeInTheDocument();
     expect(all.queryByText(/CMLL/)).not.toBeInTheDocument();
   });

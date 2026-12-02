@@ -16,7 +16,7 @@ test("lane Pyraminx trong tab Học thêm: mở, nhóm, chọn case (LL + L4E)",
   await page.getByRole("dialog").getByRole("button", { name: "Học case này" }).click();
   await expect(page.getByRole("heading", { name: "Down Edge Solved Sune" })).toBeVisible();
 
-  await page.getByRole("button", { name: /Xem công thức|Show algorithm/i }).click();
+  await page.getByRole("button", { name: /Xem alg|Show algorithm/i }).click();
   await expect(page.locator("pre")).toContainText("(R U R') U (R U R')");
 
   await page.getByRole("button", { name: /Last Layer · 5/, exact: true }).click();
