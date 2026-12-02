@@ -133,6 +133,16 @@ export async function solveFromPainting(
             return (await pickSolver(search, puzzle)(value as never)).toString();
           }
         }
+      : puzzle === "222lbl"
+      ? async (value: unknown) => {
+          const { cornersToFacelets, solveTwoByTwoBeginner } = await import(
+            "@/features/beginner/lib/twoByTwoBeginner"
+          );
+          const corners = (value as { patternData: PatternData }).patternData.CORNERS;
+          const found = solveTwoByTwoBeginner(cornersToFacelets(corners));
+          phases = found.phases;
+          return found.moves.join(" ");
+        }
       : puzzle === "333lbl"
       ? async () => {
           const [{ paintingToFacelets }, { SOLVED_FAST_STATE }, { solveBeginner }] = await Promise.all([

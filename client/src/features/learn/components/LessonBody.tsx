@@ -58,7 +58,7 @@ export function LessonBody({
         <NotationExplorer mode={lesson.id === "s0-rotations" ? "rotations" : "faces"} />
       ) : null}
       {lesson.kind === "quiz" ? <NotationQuiz best={quizBest} onFinish={onQuizFinish} /> : null}
-      {demoItems.length ? <LessonDemo items={demoItems} /> : null}
+      {demoItems.length ? <LessonDemo items={demoItems} puzzle={lesson.demo ?? "333"} /> : null}
 
       <div className="flex flex-wrap items-center gap-3">
         {lesson.action ? (

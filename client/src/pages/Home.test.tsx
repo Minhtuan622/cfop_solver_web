@@ -239,7 +239,7 @@ describe("the Rubik solver workspace", () => {
     expect(await screen.findByText(/^Bước 1 \/ 3 · 3 nước$/)).toBeInTheDocument();
     expect(screen.getAllByText("First Block (FB)").length).toBeGreaterThan(0);
     const all = within(screen.getByTestId("full-solution"));
-    for (const stage of ["First Block (FB)", "Second Block (SB)", "LSE (sáu edge cuối)"])
+    for (const stage of ["First Block (FB)", "Second Block (SB)", "LSE (sáu cạnh cuối)"])
       expect(all.getByText(stage)).toBeInTheDocument();
     expect(all.queryByText(/CMLL/)).not.toBeInTheDocument();
   });

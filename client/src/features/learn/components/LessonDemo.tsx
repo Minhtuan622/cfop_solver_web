@@ -7,11 +7,17 @@ import { cn } from "@/lib/utils";
 
 export type DemoItem = { key: string; label: string; alg: string; note?: string };
 
+const DEMO_PUZZLES = {
+  "333": { eventId: "333", puzzle: "3x3x3" },
+  "222": { eventId: "222", puzzle: "2x2x2" },
+  "444": { eventId: "444", puzzle: "4x4x4" },
+} as const;
+
 /**
  * Khối 3D cho một bài: chọn một công thức hoặc một nước, khối dựng lại tình huống rồi quay.
  * Khối bắt đầu ở tình huống trước công thức (đảo ngược công thức từ khối đã giải).
  */
-export function LessonDemo({ items }: { items: readonly DemoItem[] }) {
+export function LessonDemo({ items, puzzle = "333" }: { items: readonly DemoItem[]; puzzle?: keyof typeof DEMO_PUZZLES }) {
   const { language, t } = useLanguage();
   const [selected, setSelected] = useState(0);
   const [token, setToken] = useState(1);
@@ -41,8 +47,8 @@ export function LessonDemo({ items }: { items: readonly DemoItem[] }) {
       </div>
       <div className="h-64 w-full overflow-hidden rounded-card bg-surface-2 sm:h-72">
         <CubeAlgorithmReplay
-          eventId="333"
-          puzzle="3x3x3"
+          eventId={DEMO_PUZZLES[puzzle].eventId}
+          puzzle={DEMO_PUZZLES[puzzle].puzzle}
           scramble={invertAlgorithm(item.alg)}
           algorithm={item.alg}
           language={language}

@@ -5,7 +5,7 @@ export const studyWords: Dictionary = {
   "study.title": ["Học thêm", "Study"],
   "study.description.lastLayer": ["Ôn Last Layer theo từng case.", "Review Last Layer case by case."],
   "study.description.bld": [
-    "Alg 3-Style: edge, corner và các case đặc biệt.",
+    "Alg 3-Style: cạnh, góc và các case đặc biệt.",
     "3-Style algorithms: edges, corners and special cases.",
   ],
   "study.description.twoByTwo": ["2×2 CLL, PBL, EG-1 và EG-2.", "2×2 CLL, PBL, EG-1 and EG-2."],
@@ -77,7 +77,7 @@ export const studyWords: Dictionary = {
   "study.path.oll": ["OLL", "OLL"],
   "study.path.ollDesc": ["Orient layer cuối", "Orient the last layer"],
   "study.path.f2l": ["F2L", "F2L"],
-  "study.path.f2lDesc": ["Ghép pair corner và edge", "Pair corners with edges"],
+  "study.path.f2lDesc": ["Ghép pair góc và cạnh", "Pair corners with edges"],
   "study.path.advanced": ["Nâng cao", "Advanced"],
   "study.path.advancedDesc": ["COLL, OLLCP, ZBLL, 1LLL, OH", "COLL, OLLCP, ZBLL, 1LLL, OH"],
   "study.path.cases": ["{count} case", "{count} cases"],
@@ -196,7 +196,7 @@ export const studyWords: Dictionary = {
   "pyraminx.setLl": ["Last Layer · {count}", "Last Layer · {count}"],
   "pyraminx.setL4e": ["L4E · {count}", "L4E · {count}"],
   "pyraminx.laneSummaryLl": [
-    "{count} Last Layer case (down edge solved)",
+    "{count} Last Layer case (down cạnh solved)",
     "{count} Last Layer cases (down edge solved)",
   ],
   "pyraminx.laneSummaryL4e": [
@@ -248,11 +248,11 @@ export const studyWords: Dictionary = {
     "{count} CSP cases (1–7 Slashes)",
   ],
   "sq1.laneSummaryEo": [
-    "{count} EO case (edge orientation)",
+    "{count} EO case (cạnh orientation)",
     "{count} EO cases (edge orientation)",
   ],
   "sq1.laneSummaryEp": [
-    "{count} EP case (edge permutation)",
+    "{count} EP case (cạnh permutation)",
     "{count} EP cases (edge permutation)",
   ],
   "sq1.laneSummaryObl": [
@@ -264,14 +264,14 @@ export const studyWords: Dictionary = {
   "parity.caseLabel": ["Case 4×4 PLL Parity đang học", "Active 4×4 PLL parity case"],
   "parity.loading3d": ["Đang tải 3D…", "Loading 3D…"],
   "parity.laneSummary": [
-    "{count} PLL Parity case (2 edge layer cuối cần hoán đổi)",
+    "{count} PLL Parity case (2 cạnh layer cuối cần hoán đổi)",
     "{count} PLL parity cases (the two last-layer edges to swap)",
   ],
   "parity.catalogTitle": ["Danh mục 4×4 Parity", "4×4 parity catalog"],
   "l2e.caseLabel": ["Case 5×5 L2E đang học", "Active 5×5 L2E case"],
   "l2e.loading3d": ["Đang tải 3D…", "Loading 3D…"],
   "l2e.laneSummary": [
-    "{count} case Last Two Edges (2 edge cuối chưa ghép)",
+    "{count} case Last Two Edges (2 cạnh cuối chưa ghép)",
     "{count} Last Two Edges cases (the final two unpaired edges)",
   ],
   "l2e.catalogTitle": ["Danh mục 5×5 L2E", "5×5 L2E catalog"],
@@ -282,7 +282,7 @@ export const studyWords: Dictionary = {
     "{count} 3-Look L3T cases for FTO (PF → TL → LT)",
   ],
   "l3t.gripHint": [
-    "Mở theo sheet (yellow trên U, edge U hướng về phía bạn). {A,B} = xoay cả khối: mặt A lên U, mặt B ra trước · S = R' L R L', S' = L R' L' R.",
+    "Mở theo sheet (yellow trên U, cạnh U hướng về phía bạn). {A,B} = xoay cả khối: mặt A lên U, mặt B ra trước · S = R' L R L', S' = L R' L' R.",
     "Start as the sheet (yellow on U, a U edge facing you). {A,B} = puzzle rotation: A to U, B to front · S = R' L R L', S' = L R' L' R.",
   ],
   "l3t.catalogTitle": ["Danh mục FTO L3T", "FTO L3T catalog"],
@@ -292,7 +292,7 @@ export const studyWords: Dictionary = {
     "{count} 2-Look L3T cases for FTO (PF → TCP A/B/C)",
   ],
   "l2t.gripHint": [
-    "Mở theo sheet (yellow trên U, edge U hướng về phía bạn). {A,B} = xoay cả khối: mặt A lên U, mặt B ra trước · S = R' L R L', S' = L R' L' R.",
+    "Mở theo sheet (yellow trên U, cạnh U hướng về phía bạn). {A,B} = xoay cả khối: mặt A lên U, mặt B ra trước · S = R' L R L', S' = L R' L' R.",
     "Start as the sheet (yellow on U, a U edge facing you). {A,B} = puzzle rotation: A to U, B to front · S = R' L R L', S' = L R' L' R.",
   ],
   "l2t.catalogTitle": ["Danh mục FTO 2-Look L3T", "FTO 2-Look L3T catalog"],
@@ -423,7 +423,7 @@ export const studyWords: Dictionary = {
   ],
   "study.previewFace": ["{label}: layer 3 đầy đủ", "{label}: full last layer"],
   "study.previewHint": [
-    "Đây là toàn bộ layer 3 của case (mặt U + 4 hàng edge).",
+    "Đây là toàn bộ layer 3 của case (mặt U + 4 hàng cạnh).",
     "This shows the full last layer of the case (U face and the four side rows).",
   ],
   "study.previewHint2x2": [
@@ -464,12 +464,12 @@ export const studyWords: Dictionary = {
   ],
   "study.bldCatalogTitle": ["Danh mục 3-Style", "3-Style library"],
   "study.bldLaneSummary": [
-    "{edge} edge · {corner} corner · {special} case đặc biệt",
+    "{edge} cạnh · {corner} góc · {special} case đặc biệt",
     "{edge} edge · {corner} corner · {special} special cases",
   ],
-  "study.bldFilterAll": ["Tất cả · Edge + Corner + Đặc biệt", "All · Edge + Corner + Special"],
-  "study.bldFilterEdge": ["Edge", "Edges"],
-  "study.bldFilterCorner": ["Corner", "Corners"],
+  "study.bldFilterAll": ["Tất cả · Cạnh + Góc + Đặc biệt", "All · Edge + Corner + Special"],
+  "study.bldFilterEdge": ["Cạnh", "Edges"],
+  "study.bldFilterCorner": ["Góc", "Corners"],
   "study.bldFilterSpecial": ["Đặc biệt", "Special"],
   "study.closePreview": ["Đóng preview", "Close preview"],
   "study.close": ["Đóng", "Close"],

@@ -4,7 +4,16 @@ import { Check, ChevronDown, ChevronUp, Target } from "@/components/ui/Icon";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { readSolveHistory } from "@/lib/solveHistory";
 import { cn } from "@/lib/utils";
-import { LESSONS, STAGES, lessonsOfStage, type LearnLesson } from "../lib/curriculum";
+import { PillTabs } from "@/components/ui/DesignSystem";
+import {
+  TRACKS,
+  TRACK_STAGES,
+  lessonsOfStage,
+  lessonsOfTrack,
+  stageKey,
+  type LearnLesson,
+  type TrackId,
+} from "../lib/curriculum";
 import {
   milestoneFor,
   nextLesson,
@@ -17,13 +26,40 @@ import {
 } from "../lib/progress";
 import { LessonBody } from "./LessonBody";
 
+const LEARN_TRACK_KEY = "cfop-learn-track-v1";
+
+function readLearnTrack(): TrackId {
+  try {
+    const value = window.localStorage.getItem(LEARN_TRACK_KEY);
+    return TRACKS.find(id => id === value) ?? "333";
+  } catch {
+    return "333";
+  }
+}
+
+function writeLearnTrack(track: TrackId) {
+  try {
+    window.localStorage.setItem(LEARN_TRACK_KEY, track);
+  } catch {
+    // Bộ nhớ trình duyệt bị chặn: lựa chọn chỉ giữ trong phiên này.
+  }
+}
+
 /** Tab Lộ trình: bốn chặng, mỗi chặng vài bài ngắn, mốc qua chặng đo bằng dữ liệu Bấm giờ. */
 export function LearnPath() {
   const { t } = useLanguage();
   const [progress, setProgress] = useState<LearnProgress>(() => readLearnProgress());
+  const [track, setTrack] = useState<TrackId>(() => readLearnTrack());
   const history = useMemo(() => readSolveHistory(), []);
-  const upNext = nextLesson(progress);
+  const upNext = nextLesson(progress, track);
+  const trackLessons = lessonsOfTrack(track);
   const [openId, setOpenId] = useState<string | null>(upNext?.id ?? null);
+
+  const chooseTrack = (next: TrackId) => {
+    setTrack(next);
+    writeLearnTrack(next);
+    setOpenId(nextLesson(progress, next)?.id ?? null);
+  };
 
   useEffect(() => {
     writeLearnProgress(progress);
@@ -40,8 +76,20 @@ export function LearnPath() {
     <div className="mx-auto w-full max-w-[88rem] px-4 py-6 pb-24 sm:px-6 lg:px-8 lg:pb-12">
       <div className="flex max-w-4xl flex-col gap-6">
       <header className="flex flex-col gap-2">
-        <h2 className="m-0 text-2xl font-semibold tracking-tight text-ink">{t("learn.path.title")}</h2>
-        <p className="m-0 text-sm text-muted">{t("learn.path.subtitle")}</p>
+        <PillTabs<TrackId>
+          variant="soft"
+          size="sm"
+          label={t("learn.track.label")}
+          value={track}
+          onChange={chooseTrack}
+          options={TRACKS.map(id => ({ value: id, label: t(`learn.track.${id}`) }))}
+        />
+        <h2 className="m-0 text-2xl font-semibold tracking-tight text-ink">
+          {t(track === "333" ? "learn.path.title" : `learn.path.title.${track}`)}
+        </h2>
+        <p className="m-0 text-sm text-muted">
+          {t(track === "333" ? "learn.path.subtitle" : `learn.path.subtitle.${track}`)}
+        </p>
       </header>
 
       <section className="flex flex-wrap items-center justify-between gap-4 rounded-card bg-primary-soft p-5" aria-label={t("learn.path.next")}>
@@ -61,9 +109,9 @@ export function LearnPath() {
         )}
       </section>
 
-      {STAGES.map(stage => {
-        const counts = stageProgress(progress, stage.id);
-        const milestone = milestoneFor(stage.milestone, progress, history);
+      {TRACK_STAGES[track].map(stage => {
+        const counts = stageProgress(progress, stage.id, track);
+        const milestone = milestoneFor(stage.milestone, progress, history, counts);
         return (
           <section key={stage.id} className="rounded-card bg-surface" aria-labelledby={`stage-${stage.id}`}>
             <div className="flex flex-col gap-2 p-5 sm:p-6">
@@ -71,9 +119,9 @@ export function LearnPath() {
                 {t("learn.path.stageLabel", { n: stage.id })} · {t("learn.path.lessonsDone", counts)}
               </p>
               <h3 id={`stage-${stage.id}`} className="m-0 text-xl font-semibold tracking-tight text-ink">
-                {t(`learn.stage.${stage.id}.title`)}
+                {t(`${stageKey(track, stage.id)}.title`)}
               </h3>
-              <p className="m-0 text-sm text-muted">{t(`learn.stage.${stage.id}.summary`)}</p>
+              <p className="m-0 text-sm text-muted">{t(`${stageKey(track, stage.id)}.summary`)}</p>
               <p
                 className={cn(
                   "m-0 mt-1 inline-flex w-fit max-w-full items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium",
@@ -85,7 +133,7 @@ export function LearnPath() {
                   {t("learn.path.milestone")}: {t(`learn.milestone.${stage.milestone}`)}
                   {milestone.met
                     ? ` · ${t("learn.path.milestoneMet")}`
-                    : stage.milestone === "cfop"
+                    : stage.milestone === "cfop" || stage.milestone === "twoSpeed" || stage.milestone === "fourSpeed"
                       ? ""
                       : ` · ${t("learn.path.milestoneProgress", {
                           have: milestone.have,
@@ -95,7 +143,7 @@ export function LearnPath() {
               </p>
             </div>
             <ul className="m-0 flex list-none flex-col p-0">
-              {lessonsOfStage(stage.id).map(lesson => {
+              {lessonsOfStage(stage.id, track).map(lesson => {
                 const done = progress.done.includes(lesson.id);
                 const open = openId === lesson.id;
                 return (
@@ -113,7 +161,7 @@ export function LearnPath() {
                           done ? "bg-success text-on-primary" : "bg-surface-2 text-muted"
                         )}
                       >
-                        {done ? <Check aria-hidden="true" /> : LESSONS.indexOf(lesson) + 1}
+                        {done ? <Check aria-hidden="true" /> : trackLessons.indexOf(lesson) + 1}
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block font-semibold text-ink">{t(`learn.${lesson.id}.title`)}</span>
