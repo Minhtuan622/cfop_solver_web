@@ -138,6 +138,7 @@ export const cfopPushSubscriptions = mysqlTable("cfop_push_subscriptions", {
   lastNotifiedAt: bigint("lastNotifiedAt", { mode: "number" }),
   dailyReminder: boolean("dailyReminder").default(false).notNull(),
   lastDailyKey: varchar("lastDailyKey", { length: 10 }),
+  locale: varchar("locale", { length: 5 }).default("vi").notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 }, (table) => [uniqueIndex("cfop_push_subscriptions_endpoint_idx").on(table.endpoint), index("cfop_push_subscriptions_account_idx").on(table.accountId), index("cfop_push_subscriptions_due_idx").on(table.nextDueAt)]);
 

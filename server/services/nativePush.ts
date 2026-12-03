@@ -62,19 +62,34 @@ export type NativeMessage = { title: string; body: string; url: string; tag: str
 
 export type NativeKind = { kind: "review-due"; count: number; url: string } | { kind: "daily-due"; streak: number; url: string };
 
-/** Nội dung thông báo; app không có service worker nên server phải tự dựng chữ (mặc định tiếng Việt). */
-export function buildNativeMessage(payload: NativeKind): NativeMessage {
+export type NativeLocale = "vi" | "en";
+
+/** Nội dung thông báo; app không có service worker nên server tự dựng chữ theo ngôn ngữ người dùng đã chọn. */
+export function buildNativeMessage(payload: NativeKind, locale: NativeLocale = "vi"): NativeMessage {
+  const en = locale === "en";
   if (payload.kind === "daily-due") {
     return {
-      title: "Thử thách hôm nay đang chờ",
-      body: payload.streak > 0 ? `Giải ngay để giữ chuỗi ${payload.streak} ngày.` : "Giải một lượt để bắt đầu chuỗi ngày của bạn.",
+      title: en ? "Today's challenge is waiting" : "Thử thách hôm nay đang chờ",
+      body: en
+        ? payload.streak > 0
+          ? `Solve now to keep your ${payload.streak}-day streak.`
+          : "Solve once to start your streak."
+        : payload.streak > 0
+          ? `Giải ngay để giữ chuỗi ${payload.streak} ngày.`
+          : "Giải một lượt để bắt đầu chuỗi ngày của bạn.",
       url: payload.url,
       tag: "daily-due",
     };
   }
   return {
-    title: "Đến giờ ôn tập",
-    body: payload.count > 0 ? `Có ${payload.count} case đang chờ bạn ôn lại.` : "Có case đang chờ bạn ôn lại.",
+    title: en ? "Time to review" : "Đến giờ ôn tập",
+    body: en
+      ? payload.count > 0
+        ? `${payload.count} cases are waiting for review.`
+        : "Some cases are waiting for review."
+      : payload.count > 0
+        ? `Có ${payload.count} case đang chờ bạn ôn lại.`
+        : "Có case đang chờ bạn ôn lại.",
     url: payload.url,
     tag: "review-due",
   };
@@ -174,10 +189,10 @@ export function sendApns(config: ApnsConfig, deviceToken: string, message: Nativ
 }
 
 /** Gửi tới thiết bị native theo endpoint; ném lỗi có `statusCode` 404/410 khi token không còn dùng được. */
-export async function sendNative(endpoint: string, payload: NativeKind, env: Env = process.env): Promise<boolean> {
+export async function sendNative(endpoint: string, payload: NativeKind, env: Env = process.env, locale: NativeLocale = "vi"): Promise<boolean> {
   const device = parseNativeEndpoint(endpoint);
   if (!device) return false;
-  const message = buildNativeMessage(payload);
+  const message = buildNativeMessage(payload, locale);
   if (device.platform === "android") {
     const config = readFcmConfig(env);
     if (!config) throw new NativePushError("fcm not configured", 503);

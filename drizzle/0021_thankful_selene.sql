@@ -1,0 +1,1 @@
+ALTER TABLE `cfop_push_subscriptions` ADD `locale` varchar(5) DEFAULT 'vi' NOT NULL;

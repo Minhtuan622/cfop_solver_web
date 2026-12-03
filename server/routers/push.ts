@@ -25,6 +25,7 @@ const nativeSubscribeInput = z.object({
   platform: z.enum(["android", "ios"]),
   token: z.string().min(20).max(400).regex(/^[A-Za-z0-9:_.\-]+$/),
   tzOffsetMinutes: timezoneInput,
+  locale: z.enum(["vi", "en"]).default("vi"),
 });
 
 const subscribeInput = z.object({
@@ -39,6 +40,7 @@ const syncInput = z.object({
   nextDueAt: z.number().int().nonnegative().nullable(),
   dueCount: z.number().int().min(0).max(100_000),
   tzOffsetMinutes: timezoneInput,
+  locale: z.enum(["vi", "en"]).optional(),
 });
 
 export const pushRouter = router({
@@ -71,6 +73,7 @@ export const pushRouter = router({
         p256dh: "native",
         auth: input.platform,
         tzOffsetMinutes: input.tzOffsetMinutes,
+        locale: input.locale,
       });
       return { endpoint } as const;
     }),
@@ -107,6 +110,7 @@ export const pushRouter = router({
       nextDueAt: input.nextDueAt,
       dueCount: input.dueCount,
       tzOffsetMinutes: input.tzOffsetMinutes,
+      ...(input.locale ? { locale: input.locale } : {}),
     });
     return { subscribed: true } as const;
   }),

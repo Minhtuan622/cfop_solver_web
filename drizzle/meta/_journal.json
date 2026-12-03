@@ -148,6 +148,13 @@
       "when": 1796025814321,
       "tag": "0020_competition_free_format",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "5",
+      "when": 1796288731476,
+      "tag": "0021_thankful_selene",
+      "breakpoints": true
     }
   ]
 }
