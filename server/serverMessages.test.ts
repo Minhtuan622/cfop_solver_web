@@ -14,6 +14,13 @@ const NOT_INTERFACE_TEXT = [
   // Meta chia sẻ mặc định (og:title/og:description) cho crawler, không phải lỗi gửi cho client.
   "CFOP Solver Studio — Giải Rubik CFOP",
   "Giải khối Rubik 3x3 trực tuyến miễn phí",
+  // Nội dung thông báo đẩy native: hệ điều hành hiển thị, không đi qua giao diện client (giống nội dung email).
+  "Thử thách hôm nay đang chờ",
+  "Giải ngay để giữ chuỗi",
+  "Giải một lượt để bắt đầu chuỗi",
+  "Đến giờ ôn tập",
+  "Có ${payload.count} case",
+  "Có case đang chờ",
   // Trang 404 khi chưa build, chỉ người phát triển thấy.
   "Chưa xây dựng ứng dụng",
 ];
