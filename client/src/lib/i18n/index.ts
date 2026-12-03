@@ -6,6 +6,7 @@ import { infoWords } from "./info";
 import { learnWords } from "./learn";
 import { learnTrackWords } from "./learnTracks";
 import { playWords } from "./play";
+import { privacyWords } from "./privacy";
 import { profileWords } from "./profile";
 import { roomsWords } from "./rooms";
 import { settingsWords } from "./settings";
@@ -38,6 +39,7 @@ export const words: Dictionary = {
   ...wcaExploreWords,
   ...playWords,
   ...infoWords,
+  ...privacyWords,
   ...learnWords,
   ...learnTrackWords,
 };

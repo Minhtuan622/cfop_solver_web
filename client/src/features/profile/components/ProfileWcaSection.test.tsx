@@ -36,16 +36,16 @@ const baseSection = {
 };
 
 function renderHero(wca: Parameters<typeof ProfileHero>[0]["wca"]) {
-  render(<ProfileHero account={account} goalLabel="15s" wca={wca} onEdit={() => undefined} onChangePassword={() => undefined} />);
+  render(<ProfileHero account={account} goalLabel="15s" wca={wca} onEdit={() => undefined} onChangePassword={() => undefined} onDelete={() => undefined} />);
 }
 const linked = { id: "2016ABCD01", country: "Việt Nam", profileUrl: "https://www.worldcubeassociation.org/persons/2016ABCD01", unlinkPending: false, onUnlink: () => undefined };
 
 describe("ProfileHero: một menu cho mọi nút chức năng", () => {
-  it("chưa liên kết WCA: menu chỉ có Bấm giờ, Chỉnh sửa hồ sơ, Đổi mật khẩu", async () => {
+  it("chưa liên kết WCA: menu có Bấm giờ, Chỉnh sửa hồ sơ, Đổi mật khẩu, Quyền riêng tư, Xóa tài khoản", async () => {
     const user = userEvent.setup();
     renderHero(null);
     await user.click(screen.getByRole("button", { name: "Tùy chọn" }));
-    expect(screen.getAllByRole("menuitem").map(item => item.textContent)).toEqual(["Bấm giờ", "Chỉnh sửa hồ sơ", "Đổi mật khẩu"]);
+    expect(screen.getAllByRole("menuitem").map(item => item.textContent)).toEqual(["Bấm giờ", "Chỉnh sửa hồ sơ", "Đổi mật khẩu", "Chính sách quyền riêng tư", "Xóa tài khoản"]);
   });
 
   it("đã liên kết: thêm Mở WCA và Gỡ liên kết, hiện WCA ID và quốc gia ngay trên card", async () => {

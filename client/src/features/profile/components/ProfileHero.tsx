@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "wouter";
-import { ExternalLink, GeoAlt, KeyRound, Pencil, Settings, Target, Timer, Unlink } from "@/components/ui/Icon";
+import { ExternalLink, GeoAlt, KeyRound, Pencil, Settings, ShieldCheck, Target, Timer, Trash2, Unlink } from "@/components/ui/Icon";
 import { Dropdown, DropdownItem, MENU_ITEM_CLASS } from "@/components/ui/Dropdown";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { initials } from "../lib/profilePresentation";
@@ -22,6 +22,7 @@ export function ProfileHero({
   wca,
   onEdit,
   onChangePassword,
+  onDelete,
   children,
 }: {
   account: { displayName: string; bio?: string | null; avatarUrl?: string | null };
@@ -29,6 +30,7 @@ export function ProfileHero({
   wca: ProfileHeroWca | null;
   onEdit: () => void;
   onChangePassword: () => void;
+  onDelete: () => void;
   children?: ReactNode;
 }) {
   const { t } = useLanguage();
@@ -81,6 +83,18 @@ export function ProfileHero({
             <button type="button" className={MENU_ITEM_CLASS}>
               <KeyRound aria-hidden="true" />
               {t("profile.changePassword")}
+            </button>
+          </DropdownItem>
+          <DropdownItem asChild>
+            <Link href="/privacy" className={MENU_ITEM_CLASS}>
+              <ShieldCheck aria-hidden="true" />
+              {t("privacy.link")}
+            </Link>
+          </DropdownItem>
+          <DropdownItem asChild onSelect={onDelete}>
+            <button type="button" className={`${MENU_ITEM_CLASS} text-danger`}>
+              <Trash2 aria-hidden="true" />
+              {t("profile.deleteAccount")}
             </button>
           </DropdownItem>
           {wca ? (

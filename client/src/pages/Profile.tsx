@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "wouter";
 import { ProfileEditDialog, type ProfileDetailsValues } from "@/features/profile/components/ProfileEditDialog";
 import { ProfileHero } from "@/features/profile/components/ProfileHero";
+import { ProfileDeleteDialog } from "@/features/profile/components/ProfileDeleteDialog";
+import { clearNativeSession } from "@/lib/nativeApp";
 import { ProfilePasswordDialog } from "@/features/profile/components/ProfilePasswordDialog";
 import { ProfileProgressCard } from "@/features/profile/components/ProfileProgressCard";
 import { ProfileStudySummary } from "@/features/profile/components/ProfileStudySummary";
@@ -57,6 +59,7 @@ export default function Profile() {
   const [confirmUnlink, setConfirmUnlink] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [passwordOpen, setPasswordOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const [progressRange, setProgressRange] =
     useState<ProfileProgressRange>("30d");
   const [location] = useLocation();
@@ -84,6 +87,14 @@ export default function Profile() {
   const changePassword = trpc.cfopAccount.changePassword.useMutation({
     onSuccess: () => {
       setMessage(t("profile.passwordChanged"));
+    },
+    onError: next => setError(errorMessage(next, t)),
+  });
+  const deleteAccount = trpc.cfopAccount.deleteAccount.useMutation({
+    onSuccess: async () => {
+      clearNativeSession();
+      setDeleteOpen(false);
+      await utils.cfopAccount.me.invalidate();
     },
     onError: next => setError(errorMessage(next, t)),
   });
@@ -239,7 +250,12 @@ export default function Profile() {
     setMessage("");
     setPasswordOpen(true);
   };
-  const dialogOpen = editOpen || passwordOpen;
+  const openDelete = () => {
+    setError("");
+    setMessage("");
+    setDeleteOpen(true);
+  };
+  const dialogOpen = editOpen || passwordOpen || deleteOpen;
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-4 py-6 sm:px-6 lg:px-8">
@@ -261,6 +277,7 @@ export default function Profile() {
         }
         onEdit={openEdit}
         onChangePassword={openPassword}
+        onDelete={openDelete}
       >
         <ProfileWcaSection
           wcaId={account.wcaId}
@@ -351,6 +368,13 @@ export default function Profile() {
           setMessage("");
           unlinkWca.mutate();
         }}
+      />
+      <ProfileDeleteDialog
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
+        pending={deleteAccount.isPending}
+        error={error}
+        onSubmit={confirmEmail => deleteAccount.mutate({ confirmEmail })}
       />
       <ProfilePasswordDialog
         open={passwordOpen}

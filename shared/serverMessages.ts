@@ -17,6 +17,7 @@ export const serverMessageKeys: Record<string, string> = {
   "Mật khẩu hiện tại không đúng.": "profile.errorCurrentPassword",
   "Bạn đã thử quá nhiều lần. Vui lòng thử lại sau.": "account.error.rateLimited",
   "Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.": "account.error.resetLinkInvalid",
+  "Email xác nhận không khớp.": "profile.errorDeleteMismatch",
   "CFOP_ACCOUNT_REQUIRED": "account.error.required",
 
   "Dữ liệu đồng bộ quá lớn. Hãy xuất backup cục bộ trước.": "profile.errorSyncTooLarge",
