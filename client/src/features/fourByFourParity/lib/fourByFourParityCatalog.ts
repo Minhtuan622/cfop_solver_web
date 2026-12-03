@@ -19,7 +19,8 @@ export const PARITY_CATALOGS: Record<
   FourByFourParityFamily,
   readonly FourByFourParityCatalogCase[]
 > = {
-  "pll-parity": PARITY_CATALOG,
+  "oll-parity": PARITY_CATALOG.filter(item => item.family === "oll-parity"),
+  "pll-parity": PARITY_CATALOG.filter(item => item.family === "pll-parity"),
 };
 
 export { FOUR_BY_FOUR_PARITY_COUNTS };

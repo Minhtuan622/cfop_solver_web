@@ -49,7 +49,7 @@ export function FourByFourParityStudyLab({
   return (
     <CaseStudyLaneShell
       lane={lane}
-      summary={t("parity.laneSummary", { count: FOUR_BY_FOUR_PARITY_COUNTS["pll-parity"] })}
+      summary={t("parity.laneSummary", { count: FOUR_BY_FOUR_PARITY_COUNTS.all })}
       backupFileName="cfop-4x4parity-study-backup.json"
       exportBackup={() => exportFourByFourParityStudy(lane.study, lane.masteredKeys)}
       casePanel={
