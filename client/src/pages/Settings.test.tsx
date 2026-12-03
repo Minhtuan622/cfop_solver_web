@@ -8,6 +8,7 @@ vi.mock("@/lib/trpc", () => ({
     push: {
       config: { useQuery: () => ({ data: { enabled: false, publicKey: null }, isLoading: false }) },
       subscribe: { useMutation: () => ({ mutateAsync: vi.fn(), isPending: false }) },
+      subscribeNative: { useMutation: () => ({ mutateAsync: vi.fn(), isPending: false }) },
       sync: { useMutation: () => ({ mutateAsync: vi.fn(), isPending: false }) },
       unsubscribe: { useMutation: () => ({ mutateAsync: vi.fn(), isPending: false }) },
       dailyStatus: { useQuery: () => ({ data: undefined }) },
