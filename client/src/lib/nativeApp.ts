@@ -89,3 +89,18 @@ export async function listenForNativeSignIn(onSignedIn: () => void) {
     }
   });
 }
+
+/** Đổi màu chữ/biểu tượng thanh trạng thái theo giao diện sáng/tối của app (chỉ trong app native). */
+export async function syncNativeStatusBar(): Promise<void> {
+  if (!isNativeApp()) return;
+  const { StatusBar, Style } = await import("@capacitor/status-bar");
+  const apply = () => {
+    const dark = document.documentElement.dataset.theme === "dark";
+    void StatusBar.setStyle({ style: dark ? Style.Dark : Style.Light }).catch(() => undefined);
+  };
+  apply();
+  new MutationObserver(apply).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["data-theme"],
+  });
+}

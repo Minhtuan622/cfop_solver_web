@@ -68,7 +68,7 @@ export function AppNav() {
   const [path] = location.split("?");
 
   return (
-    <header data-focus-hide className="sticky top-0 z-40 px-3 pt-3 sm:px-4 lg:px-6">
+    <header data-focus-hide className="sticky top-0 z-40 px-3 pt-nav sm:px-4 lg:px-6">
       <div className="mx-auto flex w-full max-w-[88rem] items-center gap-2 rounded-card bg-surface px-3 py-2 sm:px-4">
         <Link
           href="/"
