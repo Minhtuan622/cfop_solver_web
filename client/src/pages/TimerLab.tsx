@@ -794,7 +794,7 @@ export default function TimerLab() {
                     />
                   )}
                   {saved && (
-                    <div className="rounded-panel px-4 py-3 text-sm bg-success-soft text-ink mt-4 mb-0">
+                    <div className="rounded-panel px-4 py-3 text-sm bg-success-soft text-ink mt-4 mb-0 max-sm:hidden">
                       {t("timer.saved")}
                     </div>
                   )}
@@ -815,7 +815,7 @@ export default function TimerLab() {
                     />
                   ) : null}
                   {saved && latestRecorded?.moveTimes ? (
-                    <div className="mt-3 flex justify-end">
+                    <div className="mt-3 flex justify-end max-sm:hidden">
                       <Button
                         variant="soft"
                         size="sm"
@@ -830,7 +830,7 @@ export default function TimerLab() {
                     saved &&
                     latestRecorded &&
                     !latestRecorded.solution.trim() && (
-                      <div className="rounded-panel px-4 py-3 text-sm bg-surface-2 text-ink mt-4 mb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <div className="rounded-panel px-4 py-3 text-sm bg-surface-2 text-ink mt-4 mb-0 max-sm:hidden flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <span>{t("timer.addSolutionHint")}</span>
                         <Button
                           variant="outline"
@@ -891,6 +891,7 @@ export default function TimerLab() {
                 onDelete={setDeleteTarget}
               />
             </div>
+            <div className={cn(!moreOpen && "max-sm:hidden")}>
             <TimerRecentSheet
               entries={visibleEntries}
               isMultiBlind={isMultiBlind}
@@ -903,7 +904,9 @@ export default function TimerLab() {
               onEdit={entry => editor.open(entry)}
               onDelete={setDeleteTarget}
             />
+            </div>
 
+            <div className={cn(!moreOpen && "max-sm:hidden")}>
             <TimerAnalyticsPanel
               isMultiBlind={isMultiBlind}
               eventId={eventId}
@@ -922,6 +925,7 @@ export default function TimerLab() {
               latestSolution={latestSolution}
               latestEfficiency={latestEfficiency}
             />
+            </div>
 
             <TimerMetricDialog
               selectedMetric={selectedMetric}
