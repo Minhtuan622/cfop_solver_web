@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { createCfopCloudState } from "@/lib/cloudSync";
 import { reviewSchedule } from "@/lib/reviewSchedule";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { trpc } from "@/lib/trpc";
 import {
   forgetNativePush,
@@ -64,6 +65,7 @@ async function currentSubscription() {
 }
 
 export function useReviewReminders() {
+  const { language } = useLanguage();
   const account = trpc.cfopAccount.me.useQuery(undefined, {
     staleTime: 60_000,
     retry: false,
@@ -117,9 +119,10 @@ export function useReviewReminders() {
       nextDueAt: schedule.nextDueAt,
       dueCount: schedule.dueCount,
       tzOffsetMinutes: new Date().getTimezoneOffset(),
+      locale: language,
     });
     if (!result.subscribed) setSubscribed(false);
-  }, [sync]);
+  }, [sync, language]);
 
   const enable = useCallback(async () => {
     setError(null);
@@ -134,6 +137,7 @@ export function useReviewReminders() {
           platform: nativePlatform,
           token: registered.token,
           tzOffsetMinutes: new Date().getTimezoneOffset(),
+          locale: language,
         });
         setSubscribed(true);
         setEndpoint(saved.endpoint);
@@ -167,7 +171,7 @@ export function useReviewReminders() {
     } catch (next) {
       setError(next);
     }
-  }, [config.data?.publicKey, nativePlatform, subscribe, subscribeNative, syncSchedule]);
+  }, [config.data?.publicKey, language, nativePlatform, subscribe, subscribeNative, syncSchedule]);
 
   const disable = useCallback(async () => {
     setError(null);

@@ -8,6 +8,7 @@ export type PushSubscriptionInput = {
   p256dh: string;
   auth: string;
   tzOffsetMinutes: number;
+  locale?: "vi" | "en";
 };
 
 export async function upsertPushSubscription(input: PushSubscriptionInput) {
@@ -21,6 +22,7 @@ export async function upsertPushSubscription(input: PushSubscriptionInput) {
         p256dh: input.p256dh,
         auth: input.auth,
         tzOffsetMinutes: input.tzOffsetMinutes,
+        ...(input.locale ? { locale: input.locale } : {}),
         nextDueAt: null,
         dueCount: 0,
         lastNotifiedAt: null,
@@ -75,7 +77,7 @@ export async function deletePushSubscriptionById(id: number) {
 export async function updatePushSchedule(
   accountId: number,
   endpoint: string,
-  schedule: { nextDueAt: number | null; dueCount: number; tzOffsetMinutes: number }
+  schedule: { nextDueAt: number | null; dueCount: number; tzOffsetMinutes: number; locale?: "vi" | "en" }
 ) {
   const db = await requireDb();
   await db

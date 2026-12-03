@@ -12,6 +12,7 @@ export type DailyPushTarget = {
   auth: string;
   /** Chuỗi ngày đang giữ (tính đến hôm qua), 0 nếu chưa có. */
   streak: number;
+  locale?: "vi" | "en";
 };
 export type DailyPushSender = (target: DailyPushTarget) => Promise<void>;
 export type DailySweepResult = { sent: number; skipped: number; removed: number };
@@ -43,7 +44,7 @@ export async function runDailyReminderSweep(send: DailyPushSender, now = Date.no
       continue;
     }
     try {
-      await send({ id: row.id, endpoint: row.endpoint, p256dh: row.p256dh, auth: row.auth, streak: dailyStreak(played, today) });
+      await send({ id: row.id, endpoint: row.endpoint, p256dh: row.p256dh, auth: row.auth, streak: dailyStreak(played, today), locale: row.locale === "en" ? "en" : "vi" });
       await markDailyReminderSent(row.id, today);
       result.sent += 1;
     } catch (error) {

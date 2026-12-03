@@ -174,7 +174,7 @@ describe("push native", () => {
     vi.mocked(countPushSubscriptions).mockResolvedValue(0);
     const result = await appRouter.createCaller(ctx).push.subscribeNative({ platform: "android", token, tzOffsetMinutes: -420 });
     expect(result.endpoint).toBe(`native:android:${token}`);
-    expect(upsertPushSubscription).toHaveBeenCalledWith(expect.objectContaining({ accountId: 7, endpoint: `native:android:${token}`, p256dh: "native", auth: "android" }));
+    expect(upsertPushSubscription).toHaveBeenCalledWith(expect.objectContaining({ accountId: 7, endpoint: `native:android:${token}`, p256dh: "native", auth: "android", locale: "vi" }));
   });
 
   it("sync nhận endpoint native", async () => {

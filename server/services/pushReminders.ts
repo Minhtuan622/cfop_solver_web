@@ -60,6 +60,7 @@ export type PushTarget = {
   tzOffsetMinutes: number;
   dueCount: number;
   lastNotifiedAt: number | null;
+  locale?: "vi" | "en";
 };
 
 export type PushSender = (target: PushTarget) => Promise<void>;
@@ -80,6 +81,7 @@ export async function runReminderSweep(
       tzOffsetMinutes: row.tzOffsetMinutes,
       dueCount: row.dueCount,
       lastNotifiedAt: row.lastNotifiedAt,
+      locale: row.locale === "en" ? "en" : "vi",
     };
     if (
       isQuietHour(now, target.tzOffsetMinutes) ||
@@ -109,7 +111,7 @@ export async function runReminderSweep(
 export function createWebPushSender(config: VapidConfig | null): PushSender {
   if (config) setVapidDetails(config.subject, config.publicKey, config.privateKey);
   return async target => {
-    if (await sendNative(target.endpoint, { kind: "review-due", count: target.dueCount, url: "/study" })) return;
+    if (await sendNative(target.endpoint, { kind: "review-due", count: target.dueCount, url: "/study" }, process.env, target.locale)) return;
     await sendNotification(
       {
         endpoint: target.endpoint,
@@ -124,7 +126,7 @@ export function createWebPushSender(config: VapidConfig | null): PushSender {
 export function createDailyPushSender(config: VapidConfig | null): DailyPushSender {
   if (config) setVapidDetails(config.subject, config.publicKey, config.privateKey);
   return async target => {
-    if (await sendNative(target.endpoint, { kind: "daily-due", streak: target.streak, url: "/daily" })) return;
+    if (await sendNative(target.endpoint, { kind: "daily-due", streak: target.streak, url: "/daily" }, process.env, target.locale)) return;
     await sendNotification(
       { endpoint: target.endpoint, keys: { p256dh: target.p256dh, auth: target.auth } },
       JSON.stringify({ kind: "daily-due", streak: target.streak, url: "/daily" }),

@@ -73,6 +73,14 @@ describe("nội dung thông báo", () => {
   });
 });
 
+describe("thông báo tiếng Anh", () => {
+  it("dùng đúng ngôn ngữ đã lưu cho thiết bị", () => {
+    expect(buildNativeMessage({ kind: "review-due", count: 3, url: "/study" }, "en")).toMatchObject({ title: "Time to review", body: "3 cases are waiting for review." });
+    expect(buildNativeMessage({ kind: "daily-due", streak: 4, url: "/daily" }, "en").body).toBe("Solve now to keep your 4-day streak.");
+    expect(buildNativeMessage({ kind: "daily-due", streak: 0, url: "/daily" }, "en").body).toBe("Solve once to start your streak.");
+  });
+});
+
 describe("sendNative", () => {
   it("endpoint web thì trả false để dùng Web Push", async () => {
     expect(await sendNative("https://fcm.googleapis.com/fcm/send/abc", { kind: "review-due", count: 1, url: "/study" }, {})).toBe(false);
