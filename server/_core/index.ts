@@ -6,6 +6,7 @@ import { createExpressMiddleware } from "@trpc/server/adapters/express";
 import compression from "compression";
 import { registerStorageProxy } from "./storageProxy";
 import { registerWcaOAuthRoutes } from "../services/wcaOAuthRoutes";
+import { registerNativeAuthRoutes } from "../services/nativeAuth";
 import { registerCompetitionEventRoutes } from "../services/competitionEvents";
 import { startReminderScheduler } from "../services/pushReminders";
 import { appRouter } from "../routers";
@@ -59,6 +60,7 @@ async function startServer() {
   });
   registerStorageProxy(app);
   registerWcaOAuthRoutes(app);
+  registerNativeAuthRoutes(app);
   registerCompetitionEventRoutes(app);
   app.use(
     "/api/trpc",

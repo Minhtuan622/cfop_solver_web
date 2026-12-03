@@ -29,7 +29,7 @@ function normalizeCloudPayload(input: { schemaVersion?: 1 | 2; version?: 1 | 2; 
   return { ...rest, schema: "cfop-account-cloud-state", schemaVersion: schemaVersion ?? version };
 }
 
-async function resolveOAuthAccount(provider: OAuthProvider, identity: GoogleIdentity | FacebookIdentity) {
+export async function resolveOAuthAccount(provider: OAuthProvider, identity: GoogleIdentity | FacebookIdentity) {
   const linked = await findCfopIdentity(provider, identity.subject);
   if (linked) return linked.accountId;
   let account = await findCfopAccountByEmail(identity.email);

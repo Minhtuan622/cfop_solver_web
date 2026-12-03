@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { isNativeApp, startNativeSignIn } from "@/lib/nativeApp";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 type Gis = {
@@ -54,6 +55,10 @@ export function GoogleSignInButton({
 
   const start = useCallback(async () => {
     if (!ready) return;
+    if (isNativeApp()) {
+      void startNativeSignIn("google");
+      return;
+    }
     setLoading(true);
     try {
       await loadGoogleScript();

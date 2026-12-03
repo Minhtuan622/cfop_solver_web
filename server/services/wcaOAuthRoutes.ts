@@ -5,6 +5,7 @@ import { rateLimit } from "express-rate-limit";
 import { AUTH_RATE_LIMITS } from "../_core/trpc";
 import { clientAddress } from "../infrastructure/rateLimit";
 import { createCfopAccountBrowserSession, getCfopAccountFromRequest } from "./cfopAccountAuth";
+import { finishNativeLogin, nativeLoginNonce } from "./nativeAuth";
 import { clearWcaLoginCookie, completeWcaLogin, completeWcaOAuth, isWcaLoginCallback, WcaOAuthError, wcaOAuthCallbackReturnPath } from "./wcaOAuth";
 
 function firstQueryValue(value: unknown) {
@@ -31,16 +32,20 @@ export function registerWcaOAuthRoutes(app: Express) {
 
     if (isWcaLoginCallback(req, state)) {
       clearWcaLoginCookie(req, res);
+      const native = Boolean(nativeLoginNonce(req));
       if (!code) {
+        if (native) return finishNativeLogin(req, res, null);
         res.redirect(wcaOAuthCallbackReturnPath(req, "loginError"));
         return;
       }
       try {
         const account = await completeWcaLogin(code);
         await markCfopAccountSignedIn(account.id);
-        await createCfopAccountBrowserSession(req, res, account.id);
+        const sessionToken = await createCfopAccountBrowserSession(req, res, account.id);
+        if (native) return finishNativeLogin(req, res, sessionToken);
         res.redirect(wcaOAuthCallbackReturnPath(req, "login"));
       } catch (error) {
+        if (native) return finishNativeLogin(req, res, null);
         const reason = error instanceof WcaOAuthError ? error.code : "";
         res.redirect(wcaOAuthCallbackReturnPath(req, reason === "EMAIL_TAKEN" ? "loginEmail" : reason === "NO_WCA_ID" ? "loginNoId" : "loginError"));
       }

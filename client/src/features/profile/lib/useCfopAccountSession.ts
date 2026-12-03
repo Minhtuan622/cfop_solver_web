@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { trpc } from "@/lib/trpc";
-import { clearNativeSession } from "@/lib/nativeApp";
+import { clearNativeSession, isNativeApp, startNativeSignIn } from "@/lib/nativeApp";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
 import type { AuthMode } from "../components/CfopAuthDialog";
@@ -76,6 +76,10 @@ export function useCfopAccountSession() {
   });
   const signInWithWca = () => {
     setError("");
+    if (isNativeApp()) {
+      void startNativeSignIn("wca");
+      return;
+    }
     wcaLogin.mutate();
   };
 

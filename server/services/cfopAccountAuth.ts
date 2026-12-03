@@ -66,12 +66,13 @@ function readSessionToken(req: Request): string | undefined {
   return parseCookie(req.headers.cookie ?? "")[CFOP_ACCOUNT_COOKIE];
 }
 
-export async function createCfopAccountBrowserSession(req: Request, res: Response, accountId: number) {
+export async function createCfopAccountBrowserSession(req: Request, res: Response, accountId: number): Promise<string> {
   const rawToken = randomBytes(32).toString("base64url");
   const expiresAt = new Date(Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000);
   await createCfopAccountSession(accountId, hashSessionToken(rawToken), expiresAt);
   res.cookie(CFOP_ACCOUNT_COOKIE, rawToken, cfopAccountCookieOptions(req));
   if (req.headers[NATIVE_CLIENT_HEADER] === "native") res.setHeader(NATIVE_SESSION_HEADER, rawToken);
+  return rawToken;
 }
 
 export async function getCfopAccountFromRequest(req: Request) {

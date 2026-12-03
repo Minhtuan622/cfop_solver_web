@@ -1,3 +1,5 @@
+import { App } from "@capacitor/app";
+import { Browser } from "@capacitor/browser";
 import { Capacitor } from "@capacitor/core";
 
 /** Chạy trong app Capacitor (Android/iOS) thay vì trình duyệt. */
@@ -48,3 +50,42 @@ export function apiFetch(input: RequestInfo | URL, init?: RequestInit): Promise<
 
 /** Sau khi đăng xuất hoặc phiên bị thu hồi thì bỏ token đã lưu. */
 export const clearNativeSession = () => writeNativeToken(null);
+
+export type NativeProvider = "google" | "facebook" | "wca";
+
+/** Mở trang đăng nhập OAuth trong trình duyệt hệ thống; kết quả quay về app qua deep link. */
+export async function startNativeSignIn(provider: NativeProvider) {
+  await Browser.open({ url: `${apiBaseUrl()}/api/native-auth/start?provider=${provider}` });
+}
+
+/** Nhận deep link `com.minhtuan622.cfopsolver://auth?code=…`, đổi mã lấy token phiên rồi gọi `onSignedIn`. */
+export async function listenForNativeSignIn(onSignedIn: () => void) {
+  if (!isNativeApp()) return;
+  await App.addListener("appUrlOpen", async ({ url }) => {
+    let parsed: URL;
+    try {
+      parsed = new URL(url);
+    } catch {
+      return;
+    }
+    if (parsed.protocol !== "com.minhtuan622.cfopsolver:" || parsed.hostname !== "auth") return;
+    await Browser.close().catch(() => undefined);
+    const code = parsed.searchParams.get("code");
+    if (!code) return;
+    try {
+      const response = await globalThis.fetch(`${apiBaseUrl()}/api/native-auth/exchange`, {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-cfop-client": "native" },
+        body: JSON.stringify({ code }),
+        credentials: "omit",
+      });
+      if (!response.ok) return;
+      const body = (await response.json()) as { token?: unknown };
+      if (typeof body.token !== "string") return;
+      writeNativeToken(body.token);
+      onSignedIn();
+    } catch {
+      /* mạng lỗi: người dùng bấm đăng nhập lại */
+    }
+  });
+}

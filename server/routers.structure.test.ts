@@ -14,6 +14,7 @@ describe("domain router composition", () => {
       "changePassword",
       "cloudState.get",
       "cloudState.save",
+      "deleteAccount",
       "facebookConfigured",
       "facebookLogin",
       "googleConfigured",

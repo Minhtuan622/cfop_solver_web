@@ -33,11 +33,30 @@ iOS (cần máy Mac, Xcode và tài khoản Apple Developer):
 pnpm exec cap open ios
 ```
 
+## Đăng nhập OAuth trong app
+
+Google chặn OAuth trong WebView, nên app mở trình duyệt hệ thống (`@capacitor/browser`) tới
+`/api/native-auth/start?provider=google|facebook|wca`. Xong, server chuyển về deep link
+`com.minhtuan622.cfopsolver://auth?code=…` (mã dùng một lần, sống 60 giây, nằm trong bộ nhớ server). App đổi mã ở
+`/api/native-auth/exchange` lấy token phiên. Mã nguồn: `server/services/nativeAuth.ts`, `client/src/lib/nativeApp.ts`.
+Server giữ mã trong bộ nhớ nên chỉ đúng khi chạy một instance (như Railway hiện tại).
+
+Cần cấu hình thêm ở nhà cung cấp:
+
+- **Google** (Web client đang dùng cho `VITE_GOOGLE_CLIENT_ID`): thêm Authorized redirect URI
+  `https://cfopsolverweb-production.up.railway.app/api/native-auth/callback` (đổi host nếu dùng domain riêng).
+- **Facebook**: thêm cùng URL vào Valid OAuth Redirect URIs, bật Client OAuth Login (luồng implicit `response_type=token`).
+- **WCA**: dùng lại `WCA_OAUTH_REDIRECT_URI` sẵn có, không cần thêm.
+
+## Xóa tài khoản và quyền riêng tư
+
+Trang `/privacy` và mục **Hồ sơ → Menu → Xóa tài khoản** (`account.deleteAccount`, xác nhận bằng email) đáp ứng yêu cầu của
+App Store và Google Play. Khi nộp store, dùng `https://<domain>/privacy` làm Privacy Policy URL và làm URL hướng dẫn
+xóa tài khoản trong biểu mẫu Data safety.
+
 ## Chưa làm / cần quyết định trước khi lên store
 
-- Đăng nhập Google, Facebook, WCA trong WebView: Google chặn OAuth trong WebView nhúng, WCA/Facebook cần redirect về app.
-  Cần chuyển sang trình duyệt hệ thống (`@capacitor/browser`) + deep link/universal link. Hiện app native dùng được email + mật khẩu.
 - Icon và splash screen gốc (đang là mặc định của Capacitor): tạo từ `client/public/icon-512.png`.
 - Ký app: keystore Android (AAB), signing certificate và provisioning iOS.
-- Chính sách quyền riêng tư (URL công khai), khai báo Data safety / App Privacy, tính năng xóa tài khoản trong app.
+- Khai báo Data safety (Google Play) và App Privacy (Apple) trong console của store.
 - Push: `push-sw.js` là Web Push, không chạy trong WebView; cần `@capacitor/push-notifications` (FCM/APNs) nếu muốn nhắc ôn tập trên app.
