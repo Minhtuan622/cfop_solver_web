@@ -64,11 +64,11 @@ export function SolverSolutionPanel({
   const speedLabel = t("home.speedValue", { speed: playbackSpeed.toFixed(1) });
 
   return (
-    <Surface className="p-4 lg:p-6">
-      <div className="relative rounded-panel px-3 pb-3 pt-14">
+    <Surface className="p-3 sm:p-4 lg:p-6">
+      <div className="relative rounded-panel px-3 pb-3 pt-14 max-sm:px-0 max-sm:pt-12">
         {hasResult ? (
           <div
-            className="absolute left-4 top-3 z-10 flex max-w-[calc(100%-13rem)] flex-wrap items-center gap-x-2 rounded-full bg-surface px-3.5 py-1.5 text-sm"
+            className="absolute left-4 top-3 z-10 flex max-w-[calc(100%-13rem)] flex-wrap max-sm:hidden items-center gap-x-2 rounded-full bg-surface px-3.5 py-1.5 text-sm"
             title={typeof subtitle === "string" ? subtitle : undefined}
           >
             {eyebrow ? (

@@ -24,7 +24,7 @@ export function SolverWizardStepper({
   const current = STEPS.findIndex(item => item.id === step);
   return (
     <nav aria-label={t("solverWizard.nav")}>
-      <ol className="m-0 flex list-none flex-wrap items-center gap-2 p-0">
+      <ol className="m-0 flex list-none items-center gap-2 p-0">
         {STEPS.map((item, index) => {
           const done = index < current;
           const active = index === current;
@@ -37,9 +37,11 @@ export function SolverWizardStepper({
                 aria-current={active ? "step" : undefined}
                 onClick={() => onStepChange(item.id)}
                 className={cn(
-                  "inline-flex items-center gap-2 rounded-full py-1.5 pr-4 pl-1.5 text-sm font-medium transition-colors focus-visible:ring-4 focus-visible:ring-primary/20 disabled:cursor-default",
+                  "inline-flex items-center gap-2 rounded-full py-1.5 pr-4 pl-1.5 max-sm:py-1 max-sm:pl-1 text-sm font-medium transition-colors focus-visible:ring-4 focus-visible:ring-primary/20 disabled:cursor-default",
                   active ? "bg-primary-soft text-ink" : "bg-surface-2 text-muted",
-                  reachable && !active && "hover:bg-surface-3 hover:text-ink"
+                  reachable && !active && "hover:bg-surface-3 hover:text-ink",
+                  // Điện thoại: chỉ bước hiện tại hiện chữ, các bước khác chỉ còn số cho gọn một hàng.
+                  !active && "max-sm:pr-1"
                 )}
               >
                 <span
@@ -55,7 +57,7 @@ export function SolverWizardStepper({
                 >
                   {done ? <Check className="text-sm" aria-hidden="true" /> : index + 1}
                 </span>
-                {t(item.labelKey)}
+                <span className={cn(!active && "max-sm:sr-only")}>{t(item.labelKey)}</span>
               </button>
             </li>
           );

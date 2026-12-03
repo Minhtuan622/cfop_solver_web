@@ -30,7 +30,7 @@ export function SolverChooseStep({
   return (
     <div className="flex flex-col gap-4">
       <div
-        className="grid grid-cols-[repeat(auto-fit,minmax(16rem,1fr))] gap-4"
+        className="grid grid-cols-[repeat(auto-fit,minmax(16rem,1fr))] gap-3 sm:gap-4"
         role="group"
         aria-label={t("solverWizard.choiceLabel")}
       >
@@ -43,7 +43,7 @@ export function SolverChooseStep({
               aria-pressed={active}
               onClick={() => onSelect(method.id)}
               className={cn(
-                "flex flex-col gap-2 rounded-card p-5 text-left transition-colors focus-visible:ring-4 focus-visible:ring-primary/20 sm:p-6",
+                "flex flex-col gap-2 rounded-card p-4 text-left transition-colors focus-visible:ring-4 focus-visible:ring-primary/20 sm:p-6",
                 active ? "bg-primary-soft" : "bg-surface hover:bg-surface-2"
               )}
             >
@@ -62,7 +62,7 @@ export function SolverChooseStep({
                   </span>
                 ) : null}
               </span>
-              <span className="text-sm text-muted">{t(method.hintKey)}</span>
+              <span className="text-sm text-muted max-sm:line-clamp-2">{t(method.hintKey)}</span>
             </button>
           );
         })}
