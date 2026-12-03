@@ -342,10 +342,10 @@ export const learnTrackWords: Dictionary = {
     "Use CFOP for the 3×3 stage (see the 3×3 roadmap, stages 2 and 3) instead of the beginner method to cut the move count.",
   ],
   "learn.p4-parity-review.title": ["Luyện parity", "Drill parity"],
-  "learn.p4-parity-review.summary": ["Học thuộc các công thức PLL parity trong tab Ôn tập.", "Memorise the PLL parity algorithms in the Review tab."],
+  "learn.p4-parity-review.summary": ["Học thuộc các công thức OLL parity và PLL parity trong tab Ôn tập.", "Memorise the OLL parity and PLL parity algorithms in the Review tab."],
   "learn.p4-parity-review.step1": [
-    "Mở tab Ôn tập, loại 4×4, để xem các công thức PLL parity cùng khối 3D.",
-    "Open the Review tab, 4×4 lane, to see the PLL parity algorithms with a 3D cube.",
+    "Mở tab Ôn tập, loại 4×4, để xem các công thức OLL parity và PLL parity cùng khối 3D.",
+    "Open the Review tab, 4×4 lane, to see the OLL parity and PLL parity algorithms with a 3D cube.",
   ],
   "learn.p4-parity-review.step2": [
     "Mỗi công thức parity cần luyện cho tay quen, vì bạn sẽ gặp chúng trong khoảng một nửa số lượt giải.",
