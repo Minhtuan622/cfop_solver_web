@@ -1,4 +1,4 @@
-import { Trash2 } from "@/components/ui/Icon";
+import { SlidersHorizontal, Trash2 } from "@/components/ui/Icon";
 import {
   deleteSolveHistory,
   deleteSolveHistoryMany,
@@ -12,7 +12,7 @@ import {
   type SolvePenalty,
   updateSolveHistory,
 } from "@/lib/solveHistory";
-import { EmptyState, IconButton } from "@/components/ui/StudioUI";
+import { EmptyState, IconButton, Switch } from "@/components/ui/StudioUI";
 import { Sheet } from "@/components/ui/Sheet";
 import { TimerResultsTabs } from "@/components/common/TimerResultsTabs";
 import { normalizeTimerEventId } from "@/lib/timerEvents";
@@ -24,6 +24,8 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { downloadFile as saveFile } from "@/lib/browserDownload";
 import { useMemo, useRef, useState, type ChangeEvent } from "react";
 import { Button } from "@/components/ui/Button";
+import { OptionsGroup, OptionsSheet } from "@/components/common/OptionsSheet";
+import { RoundButton } from "@/components/ui/DesignSystem";
 import {
   ConfirmDeleteDialog,
   HISTORY_PAGE_SIZE,
@@ -88,6 +90,7 @@ export default function History() {
   /** Điện thoại: chỉ hiện vài lượt gần nhất, ai cần xem đủ thì bấm mở. Bộ lọc cũng gập lại. */
   const [listOpen, setListOpen] = useState(false);
   const [toolsOpen, setToolsOpen] = useState(false);
+  const [selectMode, setSelectMode] = useState(false);
   const collapsed = phone && !listOpen;
   const visibleEntries = filtered.slice(0, collapsed ? PHONE_PREVIEW_COUNT : visibleCount);
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -217,6 +220,13 @@ export default function History() {
       <h1 className="sr-only">{t("history.title")}</h1>
       <div className="flex flex-wrap items-center justify-between gap-3 max-sm:justify-end">
         <TimerResultsTabs active="results" />
+        <RoundButton
+          label={t("history.filtersToggle")}
+          icon={<SlidersHorizontal />}
+          aria-haspopup="dialog"
+          onClick={() => setToolsOpen(true)}
+          className="sm:hidden"
+        />
         <HistoryTransferMenu
           onImportJson={() => fileRef.current?.click()}
           onImportCstimer={() => cstimerFileRef.current?.click()}
@@ -263,18 +273,7 @@ export default function History() {
                 {t("history.listLabel")}
               </h2>
               <HistoryStats filtered={filtered} valid={valid} />
-              <Button
-                variant="soft"
-                size="sm"
-                type="button"
-                className="mt-3 w-full sm:hidden"
-                aria-expanded={toolsOpen}
-                aria-controls="history-tools"
-                onClick={() => setToolsOpen(open => !open)}
-              >
-                {t("history.filtersToggle")}
-              </Button>
-              <div id="history-tools" className={toolsOpen ? undefined : "max-sm:hidden"}>
+              <div id="history-tools" className="max-sm:hidden">
               <HistoryFilters filter={filter} tags={tags} sessions={sessions} onChange={changeFilter} />
               {filtered.length ? (
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2 px-2">
@@ -320,6 +319,7 @@ export default function History() {
                             showEvent={showEvent}
                             active={activeItem?.id === item.id && (desktop || sheetOpen)}
                             checked={selectedIds.has(item.id)}
+                            showCheck={selectMode}
                             onOpen={() => openSolve(item)}
                             onCheck={() => toggleSelected(item.id)}
                             onPenalty={updatePenalty}
@@ -386,6 +386,44 @@ export default function History() {
           <div className="px-2 pb-2">{detail}</div>
         </Sheet>
       ) : null}
+      <OptionsSheet open={toolsOpen} onOpenChange={setToolsOpen} title={t("history.filtersToggle")}>
+        <OptionsGroup title={t("history.options.filter")}>
+          <HistoryFilters filter={filter} tags={tags} sessions={sessions} onChange={changeFilter} />
+        </OptionsGroup>
+        {filtered.length ? (
+          <OptionsGroup title={t("history.options.select")}>
+            <div className="rounded-panel bg-surface-2 px-3.5 py-3">
+              <Switch
+                id="history-select-mode"
+                checked={selectMode}
+                onChange={on => {
+                  setSelectMode(on);
+                  if (!on) setSelectedIds(new Set());
+                }}
+                label={t("history.options.selectMode")}
+              />
+            </div>
+            {selectMode ? (
+              <div className="flex items-center justify-between gap-2 rounded-panel bg-surface-2 px-3.5 py-2.5">
+                <div className="flex items-center gap-2">
+                  <Checkbox checked={allSelected} onChange={toggleVisible} ariaLabel={t("history.selectFiltered")} />
+                  <span className="text-sm text-ink">{t("history.selectedCount", { count: selectedIds.size })}</span>
+                </div>
+                <IconButton
+                  label={t("history.deleteSelected")}
+                  icon={<Trash2 className="text-base" />}
+                  disabled={!selectedIds.size}
+                  onClick={() => {
+                    setToolsOpen(false);
+                    setBulkDeleteOpen(true);
+                  }}
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full text-danger transition hover:bg-danger-soft disabled:cursor-not-allowed disabled:opacity-40"
+                />
+              </div>
+            ) : null}
+          </OptionsGroup>
+        ) : null}
+      </OptionsSheet>
       <SolveEditDialog editor={editor} />
       {replayDialogs}
       <ConfirmDeleteDialog

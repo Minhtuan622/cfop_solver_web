@@ -147,12 +147,18 @@ export function TimerRecentAside(props: TimerRecentProps) {
 }
 
 /** Dưới lg: thanh tóm tắt dính đáy, bấm vào thì trượt bottom sheet lên. */
-export function TimerRecentSheet(props: TimerRecentProps) {
+export function TimerRecentSheet({
+  open: controlledOpen,
+  onOpenChange,
+  ...props
+}: TimerRecentProps & { open?: boolean; onOpenChange?: (open: boolean) => void }) {
   const { t } = useLanguage();
-  const [open, setOpen] = useState(false);
+  const [ownOpen, setOwnOpen] = useState(false);
+  const open = controlledOpen ?? ownOpen;
+  const setOpen = onOpenChange ?? setOwnOpen;
   return (
     <>
-      <div data-focus-hide className="fixed inset-x-0 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-30 px-4 md:bottom-4 lg:hidden">
+      <div data-focus-hide className="max-sm:hidden fixed inset-x-0 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-30 px-4 md:bottom-4 lg:hidden">
         <button
           type="button"
           onClick={() => setOpen(true)}

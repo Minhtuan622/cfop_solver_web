@@ -38,6 +38,9 @@ export const playWords: Dictionary = {
     "Chạm nút bên dưới để xoay. Kéo một ngón để xoay góc nhìn, chụm hai ngón để thu phóng.",
     "Tap the buttons below to turn. Drag with one finger to orbit, pinch to zoom.",
   ],
+  "play.options.puzzle": ["Loại khối", "Puzzle"],
+  "play.options.history": ["Lịch sử", "History"],
+  "play.options.keys": ["Phím tắt", "Shortcuts"],
   "play.resetCube": ["Về khối giải được", "Reset to solved"],
 
   "play.inspectionLabel": ["15 giây kiểm tra (WCA)", "15s inspection (WCA)"],

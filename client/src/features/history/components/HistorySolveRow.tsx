@@ -11,6 +11,7 @@ export function HistorySolveRow({
   showEvent,
   active,
   checked,
+  showCheck = true,
   onOpen,
   onCheck,
   onPenalty,
@@ -22,6 +23,8 @@ export function HistorySolveRow({
   showEvent: boolean;
   active: boolean;
   checked: boolean;
+  /** Điện thoại: ô chọn chỉ hiện khi bật chế độ chọn nhiều lượt. */
+  showCheck?: boolean;
   onOpen: () => void;
   onCheck: () => void;
   onPenalty: (item: SolveHistoryEntry, penalty: Exclude<SolvePenalty, "none">) => void;
@@ -41,7 +44,9 @@ export function HistorySolveRow({
         active ? "bg-primary-soft" : checked ? "bg-surface-2" : "hover:bg-surface-2"
       )}
     >
-      <Checkbox checked={checked} onChange={onCheck} ariaLabel={t("history.selectSolve")} />
+      <span className={showCheck ? undefined : "max-sm:hidden"}>
+        <Checkbox checked={checked} onChange={onCheck} ariaLabel={t("history.selectSolve")} />
+      </span>
       <button
         type="button"
         onClick={onOpen}
