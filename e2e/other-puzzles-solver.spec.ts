@@ -100,3 +100,18 @@ test("Clock: nhập trạng thái bằng mặt số rồi giải", async ({ page
   await expect(page.getByTestId("other-puzzle-solution")).toBeVisible({ timeout: 60_000 });
   await expect(page.getByRole("alert")).toHaveCount(0);
 });
+
+test("4×4 Reduction: tô màu 96 nhãn dán, khối đã giải thì báo sẵn, sai màu thì báo lỗi", async ({ page }) => {
+  await signedOut(page);
+  await openOtherSolver(page, "4×4 Reduction");
+  await page.getByRole("button", { name: "Trạng thái khối" }).click();
+  await expect(page.locator("[data-sticker]")).toHaveCount(96, { timeout: 60_000 });
+
+  await page.getByRole("button", { name: "Tìm cách giải" }).click();
+  await expect(page.getByTestId("other-puzzle-solution")).toContainText("Khối đã được giải", { timeout: 60_000 });
+
+  await page.getByRole("group", { name: "Bảng màu" }).getByRole("button").nth(1).click();
+  await page.locator('[data-sticker="0"]').dispatchEvent("pointerdown");
+  await page.getByRole("button", { name: "Tìm cách giải" }).click();
+  await expect(page.getByRole("alert")).toBeVisible({ timeout: 60_000 });
+});

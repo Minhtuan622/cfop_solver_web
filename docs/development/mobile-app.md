@@ -27,7 +27,7 @@ Android (cần Android Studio hoặc Android SDK + JDK 21):
 pnpm exec cap open android
 ```
 
-iOS (cần máy Mac, Xcode và tài khoản Apple Developer):
+iOS (cần máy Mac và Xcode; chạy thử trên iPhone của chính mình dùng được Apple ID miễn phí, nhưng app hết hạn sau 7 ngày và không có push; nộp App Store và APNs cần tài khoản Apple Developer trả phí):
 
 ```bash
 pnpm exec cap open ios
