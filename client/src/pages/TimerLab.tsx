@@ -512,26 +512,15 @@ export default function TimerLab() {
   };
   return (
     <div>
-      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-4 lg:py-6 pb-24 lg:pb-12">
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 pt-1 sm:py-4 lg:py-6 pb-24 lg:pb-12">
         {
           <>
             <h1 className="sr-only">{t("timer.title")}</h1>
             <div
               data-focus-hide
-              className="flex flex-wrap items-center justify-between gap-3"
+              className="flex flex-wrap items-center justify-between gap-3 max-sm:hidden"
             >
               <TimerResultsTabs active="timer" />
-              <Button
-                variant="ghost"
-                size="md"
-                className="sm:hidden"
-                aria-expanded={moreOpen}
-                aria-controls="timer-more"
-                onClick={() => setMoreOpen(open => !open)}
-                icon={<MoreHorizontal aria-hidden="true" />}
-              >
-                {t("timer.moreOptions")}
-              </Button>
               {!isMultiBlind ? (
                 <Button
                   variant="ghost"
@@ -569,7 +558,7 @@ export default function TimerLab() {
               </div>
             ) : null}
 
-            <div className="mt-4 grid grid-cols-12 items-start gap-4">
+            <div className="mt-1 grid grid-cols-12 items-start gap-4 sm:mt-4">
               <section
                 aria-label={t("timer.title")}
                 className="col-span-12 lg:col-span-8"
@@ -616,9 +605,9 @@ export default function TimerLab() {
                 />
                 {moreOpen && !isMultiBlind ? (
                   <Button
-                    variant="secondary"
+                    variant="soft"
                     size="md"
-                    className="order-4 w-full sm:hidden"
+                    className="order-4 w-full justify-start px-3.5 sm:hidden"
                     aria-expanded={devicesOpen}
                     aria-controls="timer-devices"
                     onClick={() => setDevicesOpen(open => !open)}
@@ -628,6 +617,16 @@ export default function TimerLab() {
                   </Button>
                 ) : null}
                 <div className="order-2 flex items-center gap-2 sm:order-3">
+                  <RoundButton
+                    label={t("timer.moreOptions")}
+                    icon={<MoreHorizontal />}
+                    aria-expanded={moreOpen}
+                    aria-controls="timer-more"
+                    onClick={() => setMoreOpen(open => !open)}
+                    title={t("timer.moreOptions")}
+                    tone={moreOpen ? "primary" : undefined}
+                    className="sm:hidden"
+                  />
                   <RoundButton
                     label={t("timer.newCase")}
                     icon={<Dices />}
