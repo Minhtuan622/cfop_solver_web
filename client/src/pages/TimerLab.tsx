@@ -3,8 +3,10 @@ import {
   Bluetooth,
   ClipboardCheck,
   Dices,
+  MoreHorizontal,
   Timer,
 } from "@/components/ui/Icon";
+import { cn } from "@/lib/utils";
 import { useSearch } from "wouter";
 import {
   useEffect,
@@ -177,6 +179,8 @@ export default function TimerLab() {
   const [noteQuery, setNoteQuery] = useState("");
   const { openReplay, openAnalysis, dialogs: replayDialogs } = useSolveReplay();
   const [devicesOpen, setDevicesOpen] = useState(false);
+  /** Điện thoại: phiên, luyện case và thiết bị gom vào một menu để scramble, đồng hồ và ảnh xem trước gọn trong màn hình. */
+  const [moreOpen, setMoreOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<SolveHistoryEntry | null>(null);
   const scrambleRequest = useRef(0);
 
@@ -517,10 +521,22 @@ export default function TimerLab() {
               className="flex flex-wrap items-center justify-between gap-3"
             >
               <TimerResultsTabs active="timer" />
+              <Button
+                variant="ghost"
+                size="md"
+                className="sm:hidden"
+                aria-expanded={moreOpen}
+                aria-controls="timer-more"
+                onClick={() => setMoreOpen(open => !open)}
+                icon={<MoreHorizontal aria-hidden="true" />}
+              >
+                {t("timer.moreOptions")}
+              </Button>
               {!isMultiBlind ? (
                 <Button
                   variant="ghost"
                   size="md"
+                  className="max-sm:hidden"
                   aria-expanded={devicesOpen}
                   aria-controls="timer-devices"
                   onClick={() => setDevicesOpen(open => !open)}
@@ -533,7 +549,7 @@ export default function TimerLab() {
               ) : null}
             </div>
             {devicesOpen && !isMultiBlind ? (
-              <div id="timer-devices" data-focus-hide className="mt-3">
+              <div id="timer-devices" data-focus-hide className={cn("mt-3", !moreOpen && "max-sm:hidden")}>
                 <SmartCubeBar
                   status={smartCube.status}
                   cubeName={smartCube.cubeName}
@@ -579,7 +595,7 @@ export default function TimerLab() {
                   </Select>
                 </label>
                 <SessionBar
-                  className="order-3 w-full sm:order-2 sm:w-auto"
+                  className={cn("order-3 w-full sm:order-2 sm:w-auto", !moreOpen && "max-sm:hidden")}
                   sessions={eventSessions}
                   sessionId={activeSessionId}
                   counts={sessionCounts}
@@ -598,6 +614,19 @@ export default function TimerLab() {
                     },
                   }}
                 />
+                {moreOpen && !isMultiBlind ? (
+                  <Button
+                    variant="secondary"
+                    size="md"
+                    className="order-4 w-full sm:hidden"
+                    aria-expanded={devicesOpen}
+                    aria-controls="timer-devices"
+                    onClick={() => setDevicesOpen(open => !open)}
+                    icon={<Bluetooth aria-hidden="true" />}
+                  >
+                    {t("timer.devices")}
+                  </Button>
+                ) : null}
                 <div className="order-2 flex items-center gap-2 sm:order-3">
                   <RoundButton
                     label={t("timer.newCase")}
@@ -629,7 +658,7 @@ export default function TimerLab() {
                 </div>
               </div>
               {practiceEvent ? (
-                <div data-focus-hide>
+                <div data-focus-hide className={cn(!moreOpen && "max-sm:hidden")}>
                   <PracticeBar selection={practiceKind} draw={practiceKind === "standard" ? null : practiceDraw} loading={scrambleLoading} onSelect={choosePractice} />
                 </div>
               ) : null}
@@ -664,7 +693,7 @@ export default function TimerLab() {
                 scramble ? (
                   <CrossLengthStrip
                     scramble={scramble}
-                    className="justify-center"
+                    className="justify-center max-sm:hidden"
                   />
                 ) : null}
                 {scrambleError ? (

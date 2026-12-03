@@ -448,6 +448,7 @@ export const timerWords: Dictionary = {
   "timer.tabs.timer": ["Bấm giờ", "Timer"],
   "timer.tabs.results": ["Kết quả", "Results"],
   "timer.devices": ["Thiết bị", "Devices"],
+  "timer.moreOptions": ["Tùy chọn", "Options"],
   "timer.devicesConnected": ["Thiết bị · đã kết nối", "Devices · connected"],
   "timer.recent.title": ["Lượt gần đây", "Recent solves"],
   "timer.recent.openResults": ["Mở Kết quả", "Open Results"],
