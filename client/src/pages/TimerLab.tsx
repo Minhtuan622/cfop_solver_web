@@ -521,6 +521,17 @@ export default function TimerLab() {
               className="flex flex-wrap items-center justify-between gap-3 max-sm:hidden"
             >
               <TimerResultsTabs active="timer" />
+              <Button
+                variant="ghost"
+                size="md"
+                className="sm:hidden"
+                aria-expanded={moreOpen}
+                aria-controls="timer-more"
+                onClick={() => setMoreOpen(open => !open)}
+                icon={<MoreHorizontal aria-hidden="true" />}
+              >
+                {t("timer.moreOptions")}
+              </Button>
               {!isMultiBlind ? (
                 <Button
                   variant="ghost"
