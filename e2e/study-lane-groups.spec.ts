@@ -3,11 +3,11 @@ import { expect, test } from "@playwright/test";
 test("Học thêm gom Last Layer, 3-Style BLD, CFOP, Roux vào nhóm 3×3×3", async ({ page }) => {
   await page.goto("/learn/review?lane=cfop");
 
-  const groups = page.getByRole("group", { name: "Môn luyện tập" });
+  const groups = page.getByRole("group", { name: "Loại khối" });
   const types = page.getByRole("group", { name: "Loại luyện tập" });
 
   await expect(groups.getByRole("button", { name: /^3×3×3/ })).toHaveAttribute("aria-pressed", "true");
-  for (const name of ["Last Layer", "3-Style BLD", "CFOP", "Roux"]) {
+  for (const name of ["Tầng cuối", "3-Style BLD", "CFOP", "Roux"]) {
     await expect(types.getByRole("button", { name, exact: true })).toBeVisible();
   }
   await expect(types.getByRole("button", { name: "CFOP", exact: true })).toHaveAttribute("aria-pressed", "true");
@@ -30,5 +30,5 @@ test("Học thêm gom Last Layer, 3-Style BLD, CFOP, Roux vào nhóm 3×3×3", a
   await expect(types.getByRole("button", { name: "5×5 L2E", exact: true })).toHaveAttribute("aria-pressed", "true");
 
   await groups.getByRole("button", { name: /^3×3×3/ }).click();
-  await expect(types.getByRole("button", { name: "Last Layer", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await expect(types.getByRole("button", { name: "Tầng cuối", exact: true })).toHaveAttribute("aria-pressed", "true");
 });

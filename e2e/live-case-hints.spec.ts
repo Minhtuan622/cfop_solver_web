@@ -30,9 +30,9 @@ test("nhập solution: tự nhận diện case OLL và gợi ý công thức th�
   await expect(steps.filter({ hasText: "F2L 4/4" })).toBeVisible();
   await expect(steps.filter({ hasText: "OLL: OLL 27" })).toBeVisible();
 
-  await dialog.getByRole("button", { name: "Thêm vào solution" }).click();
+  await dialog.getByRole("button", { name: "Thêm vào lời giải" }).click();
   await expect(dialog.getByText("7 moves")).toBeVisible();
   // Làm xong OLL thì tên case vẫn được giữ lại, PLL được tính là xong (cube đã giải).
   await expect(steps.filter({ hasText: "OLL: OLL 27" })).toBeVisible();
-  await expect(dialog.getByText("Cube đã giải xong.")).toBeVisible();
+  await expect(dialog.getByText("Khối đã giải xong.")).toBeVisible();
 });

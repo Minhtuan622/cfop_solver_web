@@ -2,10 +2,12 @@ export function BldMemoTokens({
   title,
   memo,
   buffer,
+  emptyLabel = "Solved",
 }: {
   title: string;
   memo: string[];
   buffer: string;
+  emptyLabel?: string;
 }) {
   return (
     <section className="col-span-12 lg:col-span-6">
@@ -30,7 +32,7 @@ export function BldMemoTokens({
                 </span>
               ))
             ) : (
-              <span className="text-muted">Solved</span>
+              <span className="text-muted">{emptyLabel}</span>
             )}
           </div>
         </div>

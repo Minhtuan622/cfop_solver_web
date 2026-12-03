@@ -54,7 +54,7 @@ test("mở phân tích: bảng giai đoạn, quãng dừng và case OLL", async 
   // 1 hàng tiêu đề + 4 giai đoạn (Cross, F2L, OLL, PLL) + 4 hàng cặp F2L.
   await expect(phases.getByRole("row")).toHaveCount(9);
   await expect(page.getByTestId("analysis-pauses")).toContainText("1.55s");
-  await expect(page.getByRole("link", { name: "Luyện case" }).first()).toHaveAttribute(
+  await expect(page.getByRole("link", { name: "Luyện trường hợp" }).first()).toHaveAttribute(
     "href",
     /\/learn\/review\?lane=cfop&case=OLL-(26|27)$/,
     { timeout: 30_000 }

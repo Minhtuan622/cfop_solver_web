@@ -17,14 +17,14 @@ function algorithmText(
     algorithm ??
     (failed
       ? vi
-        ? "Không tải được catalog runtime."
+        ? "Không tải được danh mục công thức."
         : "Runtime catalog unavailable."
       : loading
         ? vi
-          ? "Đang đối chiếu catalog…"
+          ? "Đang đối chiếu danh mục…"
           : "Matching catalog…"
         : vi
-          ? "Chưa có exact match trong catalog."
+          ? "Chưa có kết quả khớp chính xác trong danh mục."
           : "No exact catalog match.")
   );
 }

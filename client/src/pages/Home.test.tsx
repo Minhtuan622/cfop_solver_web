@@ -252,11 +252,11 @@ describe("the Rubik solver workspace", () => {
     // Chọn thẻ chưa đổi trang: vẫn ở màn chọn cho tới khi bấm Tiếp tục.
     expect(screen.getByRole("button", { name: "Tiếp tục" })).toBeInTheDocument();
     goToInput();
-    await waitFor(() => expect(screen.getByRole("button", { name: /TẠO MEMO 3-STYLE/ })).toBeEnabled());
-    fireEvent.click(screen.getByRole("button", { name: /TẠO MEMO 3-STYLE/ }));
+    await waitFor(() => expect(screen.getByRole("button", { name: /TẠO GHI NHỚ 3-STYLE/ })).toBeEnabled());
+    fireEvent.click(screen.getByRole("button", { name: /TẠO GHI NHỚ 3-STYLE/ }));
 
     await waitFor(() => expect(mocks.bld).toHaveBeenCalledWith("state", expect.any(String)));
-    expect(await screen.findByText("Memo và execution")).toBeInTheDocument();
+    expect(await screen.findByText("Ghi nhớ và thực hiện")).toBeInTheDocument();
     expect(screen.getByText("3-Style BLD · Speffz")).toBeInTheDocument();
     expect(
       screen.queryByText("Đã xảy ra lỗi không mong muốn.")
@@ -273,6 +273,6 @@ describe("the Rubik solver workspace", () => {
     await waitFor(() => expect(screen.getByRole("button", { name: "Dừng" })).toBeInTheDocument());
     fireEvent.click(screen.getByRole("button", { name: "Dừng" }));
 
-    expect(screen.getByText("Đã dừng solver theo yêu cầu.")).toBeInTheDocument();
+    expect(screen.getByText("Đã dừng bộ giải theo yêu cầu.")).toBeInTheDocument();
   });
 });

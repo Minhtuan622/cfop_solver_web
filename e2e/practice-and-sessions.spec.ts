@@ -7,7 +7,7 @@ async function choose(page: Page, label: string, option: string | RegExp) {
 
 test("chế độ luyện OLL random case, lưu vào phiên luyện riêng và đổi case khi bấm Mới", async ({ page }) => {
   await page.goto("/timer");
-  await choose(page, "Chế độ luyện", "Luyện OLL (57 case)");
+  await choose(page, "Chế độ luyện", "Luyện OLL (57 trường hợp)");
   const chip = page.getByTestId("practice-case");
   await expect(chip).toBeVisible();
   const first = (await chip.textContent())?.trim() ?? "";
@@ -17,12 +17,12 @@ test("chế độ luyện OLL random case, lưu vào phiên luyện riêng và �
   await expect(page.getByLabel("Phiên")).toContainText("Luyện OLL");
 
   // Không lặp case liền nhau.
-  await page.getByRole("button", { name: "Tạo case mới" }).first().click();
+  await page.getByRole("button", { name: "Tạo trường hợp mới" }).first().click();
   await expect(chip).not.toHaveText(first);
 
   // Alg ẩn cho tới khi bấm xem.
-  await page.getByRole("button", { name: "Xem alg" }).click();
-  await expect(page.getByRole("button", { name: "Ẩn alg" })).toBeVisible();
+  await page.getByRole("button", { name: "Xem công thức" }).click();
+  await expect(page.getByRole("button", { name: "Ẩn công thức" })).toBeVisible();
 
   // Quay về chuẩn thì chip biến mất và về phiên Mặc định.
   await choose(page, "Chế độ luyện", /Scramble ngẫu nhiên/);

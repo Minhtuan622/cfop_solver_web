@@ -41,6 +41,6 @@ test("hủy giải bộ giải không làm gián đoạn giao diện", async ({ 
 
   await cancel.click();
 
-  await expect(page.getByText("Đã dừng solver theo yêu cầu.")).toBeVisible();
+  await expect(page.getByText("Đã dừng bộ giải theo yêu cầu.")).toBeVisible();
   await expect(page.getByRole("button", { name: /Giải khối của tôi/ })).toBeVisible();
 });

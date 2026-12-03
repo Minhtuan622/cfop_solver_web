@@ -37,18 +37,18 @@ export function BldReport({
     () => [
       ...plan.edges.execution_keys.map(key => ({
         type: "edge" as const,
-        label: "EDGE",
+        label: vi ? "CẠNH" : "EDGE",
         key,
         algorithm: catalogs?.edge[key],
       })),
       ...plan.corners.execution_keys.map(key => ({
         type: "corner" as const,
-        label: "CORNER",
+        label: vi ? "GÓC" : "CORNER",
         key,
         algorithm: catalogs?.corner[key],
       })),
     ],
-    [catalogs, plan]
+    [catalogs, plan, vi]
   );
   const flipPairs = useMemo(
     () => flipPairsOf(special.edge_flips),
@@ -72,9 +72,11 @@ export function BldReport({
           <h3 className="text-base font-semibold tracking-tight mb-0">
             {plan.solved
               ? vi
-                ? "Cube đã giải"
+                ? "Khối đã giải"
                 : "Cube solved"
-              : "Memo và execution"}
+              : vi
+                ? "Ghi nhớ và thực hiện"
+                : "Memo and execution"}
           </h3>
         </div>
         <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold leading-none tracking-wide bg-success text-on-success">
@@ -85,7 +87,7 @@ export function BldReport({
       <div className="p-5 sm:p-6">
         <p className="text-sm text-muted">
           {vi
-            ? "Studio chẩn đoán state và đối chiếu execution. Học memo, drill, SRS và hồ sơ nằm tại Study."
+            ? "Studio chẩn đoán trạng thái và đối chiếu thực hiện. Học ghi nhớ, drill, SRS và hồ sơ nằm tại Study."
             : "Studio diagnoses cube state and matches execution. Memo learning, drills, SRS, and profile live in Study."}
         </p>
         <RouteLink
@@ -98,27 +100,29 @@ export function BldReport({
         </RouteLink>
         <div className="grid grid-cols-12 gap-4">
           <BldMemoTokens
-            title="Edge memo"
+            title={vi ? "Ghi nhớ cạnh" : "Edge memo"}
             memo={plan.edges.memo}
             buffer={plan.buffers.edge.letter}
+            emptyLabel={vi ? "Đã giải" : "Solved"}
           />
           <BldMemoTokens
-            title="Corner memo"
+            title={vi ? "Ghi nhớ góc" : "Corner memo"}
             memo={plan.corners.memo}
             buffer={plan.buffers.corner.letter}
+            emptyLabel={vi ? "Đã giải" : "Solved"}
           />
         </div>
         <section className="mt-6">
           <div className="flex justify-between items-center">
             <h3 className="text-sm font-semibold tracking-tight mb-0">
-              Execution · 3-cycle
+              {vi ? "Thực hiện · vòng 3" : "Execution · 3-cycle"}
             </h3>
           </div>
           {loading ? (
             <SkeletonList
               rows={Math.max(2, executions.length)}
               label={
-                vi ? "Đang nạp catalog execution" : "Loading execution catalog"
+                vi ? "Đang nạp danh mục thực hiện" : "Loading execution catalog"
               }
             />
           ) : executions.length ? (
@@ -140,20 +144,20 @@ export function BldReport({
             </div>
           ) : (
             <div className="rounded-panel px-4 py-3 text-sm bg-surface-2 text-ink mt-2 mb-0">
-              {vi ? "Không có 3-cycle cần execute." : "No 3-cycles to execute."}
+              {vi ? "Không có vòng 3 cần thực hiện." : "No 3-cycles to execute."}
             </div>
           )}
         </section>
         <section className="mt-6">
           <h3 className="text-sm font-semibold tracking-tight">
-            Special · exact catalog
+            {vi ? "Đặc biệt · danh mục đầy đủ" : "Special · exact catalog"}
           </h3>
           {loading ? (
             <SkeletonList
               rows={1}
               label={
                 vi
-                  ? "Đang nạp catalog tình huống đặc biệt"
+                  ? "Đang nạp danh mục trường hợp đặc biệt"
                   : "Loading special-case catalog"
               }
             />
@@ -230,7 +234,7 @@ export function BldReport({
           <div className="col-span-12 md:col-span-4">
             <StatTile
               label="Parity"
-              value={special.parity ? "YES" : "—"}
+              value={special.parity ? (vi ? "CÓ" : "YES") : "—"}
               compact
               tone={special.parity ? "warning" : "default"}
             />
@@ -261,7 +265,7 @@ export function BldReport({
         <div className="flex flex-wrap items-center justify-between gap-2 mt-6">
           <p className="text-sm text-muted mb-0">
             {vi
-              ? "• = cycle break; cặp special chưa chọn không được tự suy đoán."
+              ? "• = ngắt vòng; cặp special chưa chọn không được tự suy đoán."
               : "• = cycle break; unselected special pairs are never guessed."}
           </p>
           <a

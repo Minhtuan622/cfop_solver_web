@@ -15,11 +15,11 @@ test("Học thêm mở thẳng phần Luyện: học ngay trong 2 thao tác, l�
 
   const next = page.getByRole("region", { name: "Tiếp theo cho bạn" });
   await expect(next.getByRole("heading", { name: /^PLL · / })).toBeVisible();
-  await expect(next).toContainText("Hôm nay: 3 case mới");
+  await expect(next).toContainText("Hôm nay: 3 trường hợp mới");
 
   // Thao tác 1: bắt đầu học.
   await next.getByRole("button", { name: "Bắt đầu học" }).click();
-  const card = page.getByRole("region", { name: "Case đang học" });
+  const card = page.getByRole("region", { name: "Trường hợp đang học" });
   await expect(card).toBeVisible();
   await expect(card.getByTestId("case-scramble")).toBeVisible();
   await expect(page.getByRole("button", { name: "Chưa nhớ" })).toBeDisabled();
@@ -41,15 +41,15 @@ test("Học thêm mở thẳng phần Luyện: học ngay trong 2 thao tác, l�
 
 test("từ Luyện mở Thư viện thì thấy nhóm event; link ?lane= vào thẳng Thư viện", async ({ page }) => {
   await page.goto("/learn/review");
-  await page.getByRole("button", { name: "Mở Thư viện" }).click();
+  await page.getByRole("button", { name: "Mở Thư viện" }).first().click();
   const tabs = page.getByRole("group", { name: "Chế độ xem Học thêm" });
   await expect(tabs.getByRole("button", { name: "Thư viện" })).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByRole("group", { name: "Môn luyện tập" })).toBeVisible();
+  await expect(page.getByRole("group", { name: "Loại khối" })).toBeVisible();
 
   await tabs.getByRole("button", { name: "Luyện" }).click();
   await expect(page.getByRole("region", { name: "Lộ trình học" })).toBeVisible();
 
   await page.goto("/learn/review?lane=cfop");
   await expect(tabs.getByRole("button", { name: "Thư viện" })).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByRole("group", { name: "Môn luyện tập" })).toBeVisible();
+  await expect(page.getByRole("group", { name: "Loại khối" })).toBeVisible();
 });

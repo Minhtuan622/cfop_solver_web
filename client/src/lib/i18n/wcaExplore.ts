@@ -9,7 +9,7 @@ export const wcaExploreWords: Dictionary = {
   "wcax.failed": ["Không tải được dữ liệu WCA", "Could not load WCA data"],
   "wcax.backToWca": ["Về trang WCA", "Back to WCA"],
   "wcax.backToSearch": ["Về tìm kiếm", "Back to search"],
-  "wcax.event": ["Môn thi", "Event"],
+  "wcax.event": ["Nội dung thi đấu", "Event"],
   "wcax.rows": ["{count} dòng", "{count} rows"],
 
   "wcax.explorer": ["Kết quả, psych sheet và lịch", "Results, psych sheet and schedule"],
@@ -17,7 +17,7 @@ export const wcaExploreWords: Dictionary = {
   "wcax.section.psych": ["Psych sheet", "Psych sheet"],
   "wcax.section.schedule": ["Lịch thi", "Schedule"],
   "wcax.results.empty": ["Giải này chưa có kết quả được đăng.", "No results have been posted for this competition yet."],
-  "wcax.psych.empty": ["Chưa có người đăng ký môn này.", "Nobody has registered for this event yet."],
+  "wcax.psych.empty": ["Chưa có người đăng ký nội dung này.", "Nobody has registered for this event yet."],
   "wcax.psych.sortAverage": ["Xếp theo average · {count} người", "Sorted by average · {count} competitors"],
   "wcax.psych.sortSingle": ["Xếp theo single · {count} người", "Sorted by single · {count} competitors"],
   "wcax.medal.1": ["Hạng nhất", "1st place"],

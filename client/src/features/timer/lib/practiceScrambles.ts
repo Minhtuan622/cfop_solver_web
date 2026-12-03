@@ -50,7 +50,7 @@ export function loadPracticeCases(kind: PracticeKind): Promise<readonly Practice
 export function drawPractice(kind: PracticeKind, cases: readonly PracticeCase[], options: { random?: () => number; avoidId?: string } = {}): PracticeDraw {
   const random = options.random ?? Math.random;
   const pool = cases.length > 1 && options.avoidId ? cases.filter(item => item.id !== options.avoidId) : cases;
-  if (!pool.length) throw new Error("Không có case nào để luyện.");
+  if (!pool.length) throw new Error("Không có trường hợp nào để luyện.");
   const picked = pool[Math.min(pool.length - 1, Math.floor(random() * pool.length))];
   const auf = Math.min(3, Math.floor(random() * 4));
   const scramble = [invertAlgorithm(picked.algorithm), AUF[auf]].filter(Boolean).join(" ");

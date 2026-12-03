@@ -103,7 +103,7 @@ test("đăng ký, đồng bộ và hoàn tất lượt thi trong phòng bằng d
 
   await page.keyboard.down("Space");
   await page.keyboard.up("Space");
-  await expect(page.getByText("INSPECTION")).toBeVisible();
+  await expect(page.getByText("QUAN SÁT")).toBeVisible();
   await page.keyboard.down("Space");
   await page.keyboard.up("Space");
   await page.waitForTimeout(80);

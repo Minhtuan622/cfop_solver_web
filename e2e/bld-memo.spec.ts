@@ -9,11 +9,11 @@ test("tạo memo 3-Style và hiện báo cáo BLD", async ({ page }) => {
   await page.getByRole("button", { name: "Tiếp tục" }).click();
   await page.getByRole("button", { name: "Scramble", exact: true }).click();
   await page.locator("#home-scramble").fill("R U R' U'");
-  await page.getByRole("button", { name: /TẠO MEMO 3-STYLE/ }).click();
+  await page.getByRole("button", { name: /TẠO GHI NHỚ 3-STYLE/ }).click();
 
   test.setTimeout(240_000);
 
-  await expect(page.getByText("Memo và execution")).toBeVisible({
+  await expect(page.getByText("Ghi nhớ và thực hiện")).toBeVisible({
     timeout: 180_000,
   });
   await expect(page.getByText("3-Style BLD · Speffz")).toBeVisible({

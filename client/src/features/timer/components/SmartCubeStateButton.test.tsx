@@ -35,7 +35,7 @@ describe("SmartCubeStateButton", () => {
     h.connect.mockResolvedValue(cube);
     const onState = vi.fn();
     render(<SmartCubeStateButton onState={onState} />);
-    fireEvent.click(screen.getByRole("button", { name: "Đọc từ smart cube" }));
+    fireEvent.click(screen.getByRole("button", { name: "Đọc từ Smart Cube" }));
     await waitFor(() => expect(onState).toHaveBeenCalledTimes(1));
     const facelets: string = onState.mock.calls[0][0];
     expect(facelets).toHaveLength(54);
@@ -47,7 +47,7 @@ describe("SmartCubeStateButton", () => {
     h.connect.mockRejectedValue(new BluetoothTimerError("cancelled"));
     const onState = vi.fn();
     render(<SmartCubeStateButton onState={onState} />);
-    fireEvent.click(screen.getByRole("button", { name: "Đọc từ smart cube" }));
+    fireEvent.click(screen.getByRole("button", { name: "Đọc từ Smart Cube" }));
     expect(await screen.findByRole("alert")).toBeTruthy();
     expect(onState).not.toHaveBeenCalled();
   });
@@ -62,7 +62,7 @@ describe("SmartCubeStateButton", () => {
     };
     h.connect.mockResolvedValue(cube);
     render(<SmartCubeStateButton onState={() => undefined} />);
-    fireEvent.click(screen.getByRole("button", { name: "Đọc từ smart cube" }));
+    fireEvent.click(screen.getByRole("button", { name: "Đọc từ Smart Cube" }));
     expect(await screen.findByRole("alert")).toBeTruthy();
     expect(cube.disconnect).toHaveBeenCalled();
   });

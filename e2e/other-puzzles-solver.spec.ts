@@ -74,7 +74,7 @@ for (const [id, name] of [["222", "2×2×2"], ["pyram", "Pyraminx"], ["skewb", "
     await signedOut(page);
     await openOtherSolver(page, name);
     await expect(page.getByRole("button", { name: "Scramble", exact: true })).toBeVisible();
-    await page.getByRole("button", { name: "Trạng thái cube" }).click();
+    await page.getByRole("button", { name: "Trạng thái khối" }).click();
 
     await expect(page.locator("[data-sticker]").first()).toBeVisible({ timeout: 60_000 });
     await page.getByRole("button", { name: "Tìm cách giải" }).click();

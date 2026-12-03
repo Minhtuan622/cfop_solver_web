@@ -19,11 +19,11 @@ export const profileWords: Dictionary = {
   "profile.statAo5": ["Ao5 gần nhất", "Recent Ao5"],
   "profile.statAo5Detail": ["5 lượt mới nhất", "5 most recent solves"],
   "profile.statReview": ["Ôn hôm nay", "Reviews today"],
-  "profile.statReviewDetail": ["case Last Layer", "Last Layer cases"],
+  "profile.statReviewDetail": ["Trường hợp tầng cuối", "Last Layer cases"],
   "profile.goalReachedTitle": ["Đã đạt mục tiêu {goal}", "Goal {goal} reached"],
   "profile.goalReachedPrefix": ["Ao5 gần nhất là", "Your recent Ao5 is"],
   "profile.goalReachedSuffix": [
-    ". Giữ nhịp solve này để ổn định thành tích.",
+    ". Giữ nhịp lượt giải này để ổn định thành tích.",
     ". Keep this pace to hold the result steady.",
   ],
   "profile.goalReachedBadge": ["Ao5 đạt mục tiêu", "Ao5 goal reached"],
@@ -36,15 +36,15 @@ export const profileWords: Dictionary = {
   "profile.rangeAll": ["Tất cả", "All"],
 
   "profile.studyTitle": ["Nhịp học hiện tại", "Current study pace"],
-  "profile.studyBldDue": ["Case BLD đến hạn", "BLD cases due"],
+  "profile.studyBldDue": ["Trường hợp BLD đến hạn", "BLD cases due"],
   "profile.studyBldStreak": ["Chuỗi ôn BLD", "BLD review streak"],
   "profile.studyBldStreakValue": ["{count} ngày", "{count} days"],
   "profile.studyBldReviewed": ["Đã đánh giá BLD", "BLD cases reviewed"],
-  "profile.studyLastLayer": ["Case Last Layer", "Last Layer cases"],
+  "profile.studyLastLayer": ["Trường hợp tầng cuối", "Last Layer cases"],
   "profile.openStudy": ["Mở Study", "Open Study"],
 
   "profile.syncTitle": ["Đồng bộ dữ liệu", "Data sync"],
-  "profile.syncHint": ["Timer, BLD và Last Layer.", "Timer, BLD and Last Layer."],
+  "profile.syncHint": ["Timer, BLD và tầng cuối.", "Timer, BLD and Last Layer."],
   "profile.syncConnected": ["Đã kết nối cloud", "Cloud connected"],
   "profile.syncChecking": ["Đang kiểm tra cloud", "Checking the cloud"],
   "profile.syncNeverSaved": ["Chưa có bản lưu", "No backup yet"],
@@ -182,7 +182,7 @@ export const profileWords: Dictionary = {
     "The sync data is too large. Export a local backup first.",
   ],
   "profile.progressEmpty": [
-    "Hoàn thành vài lượt solve để xem đường tiến bộ Best và Ao5 theo ngày.",
+    "Hoàn thành vài lượt giải để xem đường tiến bộ Best và Ao5 theo ngày.",
     "Complete a few solves to see the Best and Ao5 progress line by day.",
   ],
 };

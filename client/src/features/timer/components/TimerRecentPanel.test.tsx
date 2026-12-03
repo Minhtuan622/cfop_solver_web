@@ -55,7 +55,7 @@ describe("TimerRecentContent", () => {
     expect(props.onSelectMetric).toHaveBeenCalledWith("pb");
     expect(screen.getByRole("button", { name: /AO5/ })).toBeEnabled();
     expect(screen.getByRole("button", { name: /AO12/ })).toBeDisabled();
-    expect(screen.getByText("Chuỗi 3 ngày · Hôm nay · 2 solves")).toBeInTheDocument();
+    expect(screen.getByText("Chuỗi 3 ngày · Hôm nay · 2 lượt giải")).toBeInTheDocument();
   });
 
   it("liệt kê lượt gần đây, giới hạn RECENT_SOLVES và dẫn sang Kết quả", () => {
@@ -86,7 +86,7 @@ describe("TimerRecentContent", () => {
   it("chưa có lượt nào thì hiện câu rỗng, Multi-Blind chỉ có một ô điểm", () => {
     localStorage.setItem("cfop-language", "vi");
     view(base({ entries: [], isMultiBlind: true, pb: undefined }));
-    expect(screen.getByText("Chưa có lượt giải nào cho event này.")).toBeInTheDocument();
+    expect(screen.getByText("Chưa có lượt giải nào cho nội dung thi đấu này.")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /AO5/ })).not.toBeInTheDocument();
   });
 });

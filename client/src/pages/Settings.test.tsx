@@ -50,7 +50,7 @@ describe("Settings page", () => {
 
     expect(screen.getByRole("tab", { name: "Bấm giờ" }).getAttribute("aria-selected")).toBe("true");
     expect(screen.getByRole("tabpanel").getAttribute("aria-labelledby")).toBe("settings-tab-timer");
-    expect(screen.getByRole("switch", { name: /Âm inspection/ })).toBeTruthy();
+    expect(screen.getByRole("switch", { name: /Âm quan sát/ })).toBeTruthy();
   });
 
   it("đưa nhóm giao diện ra khỏi nhóm học tập", () => {

@@ -48,10 +48,10 @@ describe("CompetitionLeaderboard", () => {
     const podium = screen.getByRole("list", { name: "Ba người dẫn đầu" });
     expect(within(podium).getByText("An")).toBeInTheDocument();
     expect(within(podium).getByText("An").closest("a")).toHaveAttribute("href", "/competition/player/42");
-    expect(screen.getByLabelText("Bộ môn")).toHaveTextContent("Mọi bộ môn");
-    fireEvent.click(screen.getByLabelText("Bộ môn"));
+    expect(screen.getByLabelText("Nội dung thi đấu")).toHaveTextContent("Mọi nội dung thi đấu");
+    fireEvent.click(screen.getByLabelText("Nội dung thi đấu"));
     fireEvent.click(screen.getByRole("option", { name: "3×3×3" }));
-    expect(screen.getByLabelText("Bộ môn")).toHaveTextContent("3×3×3");
+    expect(screen.getByLabelText("Nội dung thi đấu")).toHaveTextContent("3×3×3");
   });
 
   it("hiển thị skeleton khi đang tải bảng xếp hạng", () => {
@@ -68,7 +68,7 @@ describe("CompetitionLeaderboard", () => {
 
     expect(screen.getByRole("heading", { name: "Lịch sử thi đấu của An" })).toBeInTheDocument();
     expect(screen.getByText("Trận cuối tuần")).toBeInTheDocument();
-    expect(screen.getByRole("columnheader", { name: "Inspection" })).toBeInTheDocument();
+    expect(screen.getByRole("columnheader", { name: "Quan sát" })).toBeInTheDocument();
     expect(screen.getByRole("row", { name: /00:09\.00.*8\.0 giây/ })).toBeInTheDocument();
     expect(screen.getByText("Bình")).toBeInTheDocument();
   });

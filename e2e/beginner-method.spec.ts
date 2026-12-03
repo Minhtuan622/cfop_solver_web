@@ -7,7 +7,7 @@ test("phương pháp cơ bản giải scramble theo giai đoạn", async ({ page
     route.fulfill({ contentType: "application/json", body: JSON.stringify([{ result: { data: { json: null } } }]) })
   );
   await page.goto("/learn/solve");
-  await page.getByRole("button", { name: /Cơ bản \(từng layer\)/ }).click();
+  await page.getByRole("button", { name: /Cơ bản \(từng tầng\)/ }).click();
   await page.getByRole("button", { name: "Tiếp tục" }).click();
   await page.getByRole("button", { name: "Ký hiệu scramble" }).click();
   await page.locator("#home-scramble").fill("R U R' U' F2 L D2 B' R2 U L' F");
@@ -15,7 +15,7 @@ test("phương pháp cơ bản giải scramble theo giai đoạn", async ({ page
   await expect(page.getByTestId("follow-moves")).toBeVisible({ timeout: 120_000 });
   await page.getByText("Xem cả lời giải").click();
   const solution = page.getByTestId("full-solution");
-  for (const phase of [/Hoa cúc/, /Cross \(layer 1\)/, /Góc \(layer 1\)/, /Middle layer/, /Permute cạnh/])
+  for (const phase of [/Hoa cúc/, /Cross \(tầng 1\)/, /Góc \(tầng 1\)/, /Tầng giữa/, /Hoán vị cạnh/])
     await expect(solution.getByText(phase).first()).toBeVisible();
   await expect(page.getByRole("alert")).toHaveCount(0);
   expect(errors).toEqual([]);

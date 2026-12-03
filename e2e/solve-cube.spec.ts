@@ -12,7 +12,7 @@ test("bộ giải giải được khối CFOP trong trình duyệt", async ({ pa
 
   // Giải xong tự sang màn Làm theo, hiện từng nước của bước đầu.
   await expect(page.getByTestId("follow-moves")).toBeVisible({ timeout: 180_000 });
-  await expect(page.getByText("Không thể chạy solver")).toHaveCount(0, {
+  await expect(page.getByText("Không thể chạy bộ giải")).toHaveCount(0, {
     timeout: 5_000,
   });
 

@@ -22,5 +22,5 @@ test("trang đầu không tải .wasm của bộ giải; chỉ tải sau khi b�
 
   await expect(page.getByTestId("follow-moves")).toBeVisible({ timeout: 60_000 });
   expect(solverWasm.length).toBeGreaterThan(0);
-  await expect(page.getByText("Không thể chạy solver")).toHaveCount(0);
+  await expect(page.getByText("Không thể chạy bộ giải")).toHaveCount(0);
 });

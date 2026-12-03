@@ -36,7 +36,7 @@ export function CubeNet2x2({
       : "UUUURRRRFFFFDDDDLLLLBBBB";
   return (
     <div
-      aria-label="Trạng thái 2x2 dạng net"
+      aria-label="Trạng thái 2x2 dạng sơ đồ trải"
       className={cn("cube-net-2x2", compact && "cube-net-2x2--compact", className)}
     >
       {FACE_ORDER_2x2.map(face => (

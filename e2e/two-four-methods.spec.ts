@@ -13,7 +13,7 @@ test("2×2 cơ bản: link mẫu tự giải theo ba giai đoạn", async ({ pag
   await page.goto(`/learn/solve?k=222lbl&s=${encodeURIComponent("R U2 R' F2 U R U' R2 F U2")}`);
   const solution = page.getByRole("region", { name: "Lời giải" });
   await expect(solution).toBeVisible({ timeout: 120_000 });
-  for (const phase of [/Layer 1 \(bốn góc\)/, /Orient góc \(layer cuối\)/, /Permute góc \(layer cuối\)/])
+  for (const phase of [/Tầng 1 \(bốn góc\)/, /Định hướng góc \(tầng cuối\)/, /Hoán vị góc \(tầng cuối\)/])
     await expect(solution.getByRole("heading", { name: phase })).toBeVisible();
   await expect(page.getByRole("alert")).toHaveCount(0);
   expect(errors).toEqual([]);
@@ -26,7 +26,7 @@ test("4×4 Reduction: link mẫu tự giải theo tâm, cạnh rồi như 3×3",
   await page.goto(`/learn/solve?k=444red&s=${encodeURIComponent("R U R' F2 Rw U2 Fw' D L2 Uw B' Rw2 U F'")}`);
   const solution = page.getByRole("region", { name: "Lời giải" });
   await expect(solution).toBeVisible({ timeout: 120_000 });
-  for (const phase of [/^Ghép tâm/, /^Ghép cạnh/, /^Hoa cúc/, /^Góc \(layer 1\)/])
+  for (const phase of [/^Ghép tâm/, /^Ghép cạnh/, /^Hoa cúc/, /^Góc \(tầng 1\)/])
     await expect(solution.getByRole("heading", { name: phase })).toBeVisible();
   await expect(page.getByRole("alert")).toHaveCount(0);
   expect(errors).toEqual([]);
@@ -39,7 +39,7 @@ test("lộ trình: chuyển giữa 3×3, 2×2 và 4×4", async ({ page }) => {
   await page.getByRole("button", { name: "2×2" }).click();
   await expect(page.getByRole("heading", { name: "Học giải Rubik 2×2 từ con số 0" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Phương pháp cơ bản" })).toBeVisible();
-  await page.getByRole("button", { name: /Layer 1: bốn góc/ }).click();
+  await page.getByRole("button", { name: /Tầng 1: bốn góc/ }).click();
   await expect(page.getByText("Chạy R U R' U' lặp lại", { exact: false })).toBeVisible();
   await page.getByRole("button", { name: "4×4" }).click();
   await expect(page.getByRole("heading", { name: "Học giải Rubik 4×4 từ con số 0" })).toBeVisible();

@@ -38,7 +38,7 @@ test("bộ giải không gọi CDN ngoài và vẫn giải được khi offline"
   await page.getByRole("button", { name: /Giải khối của tôi/ }).click();
 
   await expect(page.getByTestId("follow-moves")).toBeVisible({ timeout: 60_000 });
-  await expect(page.getByText("Không thể chạy solver")).toHaveCount(0);
+  await expect(page.getByText("Không thể chạy bộ giải")).toHaveCount(0);
   expect(cdnRequests).toEqual([]);
 
   await context.setOffline(false);

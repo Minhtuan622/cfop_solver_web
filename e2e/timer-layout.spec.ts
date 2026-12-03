@@ -19,7 +19,7 @@ test("trang Bấm giờ không bị bóp cột", async ({ page }) => {
   expect(analyticsWidth).toBeGreaterThan(parentWidth * 0.9);
 
   const newCase = page
-    .getByRole("button", { name: /tạo case mới|new case/i })
+    .getByRole("button", { name: /tạo trường hợp mới|new case/i })
     .first();
   await expect(newCase).toBeVisible();
   const box = (await newCase.boundingBox()) ?? { width: 0, height: 0 };
