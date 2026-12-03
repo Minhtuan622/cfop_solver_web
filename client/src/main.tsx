@@ -1,7 +1,8 @@
-import { trpc } from "@/lib/trpc";
+import { TRPCProvider } from "@/lib/trpc";
 import { applyTheme, readTheme } from "@/lib/theme";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { httpBatchLink } from "@trpc/client";
+import { createTRPCClient, httpBatchLink } from "@trpc/client";
+import type { AppRouter } from "../../server/routers";
 import { apiBaseUrl, apiFetch, listenForNativeSignIn, syncNativeStatusBar } from "@/lib/nativeApp";
 import { listenForNativePushTap } from "@/lib/nativePush";
 import { createRoot } from "react-dom/client";
@@ -50,7 +51,7 @@ queryClient.getMutationCache().subscribe(event => {
   }
 });
 
-const trpcClient = trpc.createClient({
+const trpcClient = createTRPCClient<AppRouter>({
   links: [
     httpBatchLink({
       url: `${apiBaseUrl()}/api/trpc`,
@@ -89,13 +90,13 @@ async function renderApp() {
   }
 
   createRoot(document.getElementById("root")!).render(
-    <trpc.Provider client={trpcClient} queryClient={queryClient}>
+    <TRPCProvider trpcClient={trpcClient} queryClient={queryClient}>
       <QueryClientProvider client={queryClient}>
         <Shell>
           <App />
         </Shell>
       </QueryClientProvider>
-    </trpc.Provider>
+    </TRPCProvider>
   );
 }
 

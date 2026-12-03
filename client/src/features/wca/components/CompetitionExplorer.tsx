@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
-import { trpc } from "@/lib/trpc";
+import { useQuery } from "@tanstack/react-query";
+import { useTRPC } from "@/lib/trpc";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { CompetitionResultsView } from "./CompetitionResultsView";
 import { PsychSheetView } from "./PsychSheetView";
@@ -25,7 +26,8 @@ export function CompetitionExplorer({
   initial?: Section;
 }) {
   const { t } = useLanguage();
-  const profile = trpc.cfopAccount.wca.profile.useQuery(undefined, { enabled: personal, staleTime: 10 * 60 * 1000, retry: false });
+  const trpc = useTRPC();
+  const profile = useQuery(trpc.cfopAccount.wca.profile.queryOptions(undefined, { enabled: personal, staleTime: 10 * 60 * 1000, retry: false }));
   const highlightWcaId = highlightOverride ?? profile.data?.wcaId ?? null;
   const [section, setSection] = useState<Section>(initial);
   return (

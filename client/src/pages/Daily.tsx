@@ -9,7 +9,8 @@ import { errorMessage } from "@/lib/apiError";
 import { formatSolveTime } from "@/lib/solveHistory";
 import { requestSignIn } from "@/lib/signInRequest";
 import { timerEventLabel, type TimerEventId } from "@/lib/timerEvents";
-import { trpc } from "@/lib/trpc";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useTRPC } from "@/lib/trpc";
 import { DAILY_EVENTS, type DailyEventId } from "@shared/dailyChallenge";
 import { cn } from "@/lib/utils";
 
@@ -22,24 +23,25 @@ function resultLabel(elapsedMs: number, penalty: Penalty) {
 
 export default function Daily() {
   const { language, t } = useLanguage();
-  const utils = trpc.useUtils();
+  const queryClient = useQueryClient();
   const [eventId, setEventId] = useState<DailyEventId>("333");
   const [pending, setPending] = useState<(TimerCompletion & { penalty: Penalty }) | null>(null);
   const [error, setError] = useState("");
-  const account = trpc.cfopAccount.me.useQuery(undefined, { staleTime: 30_000, retry: false });
-  const today = trpc.daily.today.useQuery(undefined, { staleTime: 60_000 });
-  const scrambleQuery = trpc.daily.scramble.useQuery({ eventId }, { staleTime: 5 * 60_000 });
+  const trpc = useTRPC();
+  const account = useQuery(trpc.cfopAccount.me.queryOptions(undefined, { staleTime: 30_000, retry: false }));
+  const today = useQuery(trpc.daily.today.queryOptions(undefined, { staleTime: 60_000 }));
+  const scrambleQuery = useQuery(trpc.daily.scramble.queryOptions({ eventId }, { staleTime: 5 * 60_000 }));
   const [period, setPeriod] = useState<"day" | "week">("day");
-  const board = trpc.daily.leaderboard.useQuery({ eventId, period }, { staleTime: 15_000 });
-  const stats = trpc.daily.me.useQuery(undefined, { enabled: Boolean(account.data), retry: false });
-  const submit = trpc.daily.submit.useMutation({
+  const board = useQuery(trpc.daily.leaderboard.queryOptions({ eventId, period }, { staleTime: 15_000 }));
+  const stats = useQuery(trpc.daily.me.queryOptions(undefined, { enabled: Boolean(account.data), retry: false }));
+  const submit = useMutation(trpc.daily.submit.mutationOptions({
     onSuccess: async () => {
       setPending(null);
       setError("");
-      await Promise.all([utils.daily.today.invalidate(), utils.daily.leaderboard.invalidate(), utils.daily.me.invalidate()]);
+      await Promise.all([queryClient.invalidateQueries(trpc.daily.today.queryFilter()), queryClient.invalidateQueries(trpc.daily.leaderboard.queryFilter()), queryClient.invalidateQueries(trpc.daily.me.queryFilter())]);
     },
     onError: failure => setError(errorMessage(failure, t)),
-  });
+  }));
 
   const entry = today.data?.events.find(item => item.eventId === eventId);
   const signedIn = Boolean(account.data);

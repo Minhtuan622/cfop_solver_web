@@ -8,7 +8,8 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
 import { competitiveEntries, readSessions } from "@/lib/solveSessions";
 import { readSolveHistory } from "@/lib/solveHistory";
-import { trpc } from "@/lib/trpc";
+import { useQuery } from "@tanstack/react-query";
+import { useTRPC } from "@/lib/trpc";
 import { RecentRecordsList } from "@/features/wca/components/RecentRecordsList";
 import { RecordsTable } from "@/features/wca/components/RecordsTable";
 import { flagEmoji } from "@/features/wca/lib/wcaCalendar";
@@ -25,8 +26,9 @@ export default function Records() {
   const [country, setCountry] = useState("");
   const [history] = useState(() => competitiveEntries(readSolveHistory(), readSessions()));
 
-  const recordsQuery = trpc.wca.records.useQuery(undefined, { staleTime: 60 * 60 * 1000, retry: 1 });
-  const recentQuery = trpc.wca.recentRecords.useQuery(undefined, { staleTime: 5 * 60 * 1000, retry: 0 });
+  const trpc = useTRPC();
+  const recordsQuery = useQuery(trpc.wca.records.queryOptions(undefined, { staleTime: 60 * 60 * 1000, retry: 1 }));
+  const recentQuery = useQuery(trpc.wca.recentRecords.queryOptions(undefined, { staleTime: 5 * 60 * 1000, retry: 0 }));
   const data = recordsQuery.data;
 
   const region: Region = useMemo(() => {

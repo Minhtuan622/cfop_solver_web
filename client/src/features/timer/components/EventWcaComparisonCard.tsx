@@ -1,7 +1,8 @@
 import { Link } from "wouter";
 import { type TimerEventId } from "@/lib/timerEvents";
 import { wcaRecordTargets, type WcaTimerComparisonRow } from "@/features/wca/lib/wcaTimerComparison";
-import { trpc } from "@/lib/trpc";
+import { useQuery } from "@tanstack/react-query";
+import { useTRPC } from "@/lib/trpc";
 import { formatSolveTime } from "@/lib/solveHistory";
 import { useLanguage } from "@/contexts/LanguageContext";
 
@@ -51,12 +52,13 @@ export function EventWcaComparisonCard({
   hasRecord: boolean;
 }) {
   const { t } = useLanguage();
-  const records = trpc.wca.records.useQuery(undefined, { staleTime: 60 * 60 * 1000, retry: 1 });
-  const profile = trpc.cfopAccount.wca.profile.useQuery(undefined, {
+  const trpc = useTRPC();
+  const records = useQuery(trpc.wca.records.queryOptions(undefined, { staleTime: 60 * 60 * 1000, retry: 1 }));
+  const profile = useQuery(trpc.cfopAccount.wca.profile.queryOptions(undefined, {
     enabled: hasWcaId,
     staleTime: 10 * 60 * 1000,
     retry: false,
-  });
+  }));
   const national = records.data?.countries.find(entry => entry.name === profile.data?.countryName)?.records ?? null;
   const targets = records.data ? wcaRecordTargets(rows, eventId, records.data.world, national) : [];
   const hasTargets = targets.some(target => target.worldMs !== null);

@@ -4,7 +4,8 @@ import { Select } from "@/components/ui/Select";
 import { SkeletonList, StatusFeedback } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
-import { trpc } from "@/lib/trpc";
+import { useQuery } from "@tanstack/react-query";
+import { useTRPC } from "@/lib/trpc";
 import { wcaEventName } from "@/lib/wcaEvents";
 import { flagEmoji } from "../lib/wcaCalendar";
 import { formatWcaRecordValue } from "../lib/wcaRecords";
@@ -24,10 +25,11 @@ export function PsychSheetView({
 }) {
   const { language, t } = useLanguage();
   const [eventId, setEventId] = useState(eventIds[0] ?? "");
-  const query = trpc.wca.psychSheet.useQuery(
+  const trpc = useTRPC();
+  const query = useQuery(trpc.wca.psychSheet.queryOptions(
     { id: competitionId, eventId },
     { enabled: Boolean(eventId), staleTime: 10 * 60 * 1000, retry: false }
-  );
+  ));
   if (eventIds.length === 0) return <p className="m-0 text-sm text-muted">{t("wcax.psych.empty")}</p>;
   const rows = query.data?.rows ?? [];
   return (

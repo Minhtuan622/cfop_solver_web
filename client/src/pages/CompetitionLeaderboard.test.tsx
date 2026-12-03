@@ -18,16 +18,15 @@ vi.mock("wouter", () => ({
   useRoute: () => [mocks.routeMatch, mocks.routeParams],
 }));
 
-vi.mock("@/lib/trpc", () => ({
-  trpc: {
+vi.mock("@/lib/trpc", async () => (await import("@/test/trpcMock")).trpcModule({
     competition: {
       leaderboard: { useQuery: () => mocks.leaderboard },
       history: { useQuery: () => mocks.history },
       playerHistory: { useQuery: () => mocks.playerHistory },
     },
     cfopAccount: { me: { useQuery: () => mocks.account } },
-  },
-}));
+  },));
+vi.mock("@tanstack/react-query", async importOriginal => (await import("@/test/trpcMock")).reactQueryModule(await importOriginal<typeof import("@tanstack/react-query")>()));;
 
 afterEach(() => cleanup());
 beforeEach(() => {

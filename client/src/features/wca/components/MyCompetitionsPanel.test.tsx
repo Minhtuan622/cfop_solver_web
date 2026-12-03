@@ -13,8 +13,7 @@ const mocks = vi.hoisted(() => ({
   fetchPast: vi.fn(),
 }));
 
-vi.mock("@/lib/trpc", () => ({
-  trpc: {
+vi.mock("@/lib/trpc", async () => (await import("@/test/trpcMock")).trpcModule({
     wca: {
       competitionResults: { useQuery: () => ({ data: undefined, isLoading: true, isError: false }) },
       psychSheet: { useQuery: () => ({ data: undefined, isLoading: true, isError: false }) },
@@ -30,8 +29,8 @@ vi.mock("@/lib/trpc", () => ({
         competitionAgenda: { useQuery: () => ({ data: undefined, isLoading: true, isError: false }) },
       },
     },
-  },
-}));
+  },));
+vi.mock("@tanstack/react-query", async importOriginal => (await import("@/test/trpcMock")).reactQueryModule(await importOriginal<typeof import("@tanstack/react-query")>()));;
 
 function info(id: string, overrides: Record<string, unknown> = {}) {
   return {

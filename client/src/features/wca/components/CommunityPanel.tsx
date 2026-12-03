@@ -5,7 +5,8 @@ import { Select } from "@/components/ui/Select";
 import { EmptyState, SkeletonList, StatusFeedback } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
-import { trpc } from "@/lib/trpc";
+import { useQuery } from "@tanstack/react-query";
+import { useTRPC } from "@/lib/trpc";
 import { flagEmoji } from "../lib/wcaCalendar";
 import { delegateCountries, filterDelegates } from "../lib/explore";
 
@@ -14,7 +15,8 @@ const KNOWN_TEAM_STATUS = new Set(["leader", "senior_member", "member"]);
 
 function ScrambleProgram() {
   const { t } = useLanguage();
-  const query = trpc.wca.scrambleProgram.useQuery(undefined, { staleTime: 6 * 60 * 60 * 1000, retry: 1 });
+  const trpc = useTRPC();
+  const query = useQuery(trpc.wca.scrambleProgram.queryOptions(undefined, { staleTime: 6 * 60 * 60 * 1000, retry: 1 }));
   if (!query.data) return null;
   const { current } = query.data;
   return (
@@ -42,7 +44,8 @@ function ScrambleProgram() {
 
 export function CommunityPanel() {
   const { t } = useLanguage();
-  const query = trpc.wca.community.useQuery(undefined, { staleTime: 6 * 60 * 60 * 1000, retry: 1 });
+  const trpc = useTRPC();
+  const query = useQuery(trpc.wca.community.queryOptions(undefined, { staleTime: 6 * 60 * 60 * 1000, retry: 1 }));
   const [needle, setNeedle] = useState("");
   const [country, setCountry] = useState("");
   const delegates = query.data?.delegates ?? [];

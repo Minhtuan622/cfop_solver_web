@@ -6,7 +6,8 @@ import { Select } from "@/components/ui/Select";
 import { EmptyState, SkeletonList, StatusFeedback } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
-import { trpc } from "@/lib/trpc";
+import { useQuery } from "@tanstack/react-query";
+import { useTRPC } from "@/lib/trpc";
 import { wcaEventShortName } from "@/lib/wcaEvents";
 import { cn } from "@/lib/utils";
 import { flagEmoji, formatDayRange } from "../lib/wcaCalendar";
@@ -75,14 +76,15 @@ function NearbyCard({ item }: { item: NearbyCompetition }) {
 
 export function NearbyPanel() {
   const { language, t } = useLanguage();
-  const profile = trpc.cfopAccount.wca.profile.useQuery(undefined, { staleTime: 10 * 60 * 1000, retry: false });
-  const countries = trpc.wca.countries.useQuery(undefined, { staleTime: 24 * 60 * 60 * 1000, retry: 1 });
+  const trpc = useTRPC();
+  const profile = useQuery(trpc.cfopAccount.wca.profile.queryOptions(undefined, { staleTime: 10 * 60 * 1000, retry: false }));
+  const countries = useQuery(trpc.wca.countries.queryOptions(undefined, { staleTime: 24 * 60 * 60 * 1000, retry: 1 }));
   const [picked, setPicked] = useState("");
   const [origin, setOrigin] = useState<{ latitude: number; longitude: number } | null>(null);
   const [geoError, setGeoError] = useState(false);
   const [shown, setShown] = useState(PAGE);
   const countryIso2 = picked || defaultCountry(language, profile.data?.countryIso2);
-  const query = trpc.wca.nearby.useQuery({ countryIso2, ...(origin ?? {}) }, { staleTime: 10 * 60 * 1000, retry: 1 });
+  const query = useQuery(trpc.wca.nearby.queryOptions({ countryIso2, ...(origin ?? {}) }, { staleTime: 10 * 60 * 1000, retry: 1 }));
 
   const locate = () => {
     setGeoError(false);

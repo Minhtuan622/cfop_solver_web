@@ -8,7 +8,8 @@ import {
 } from "@/components/ui/StudioUI";
 import { buttonClass } from "@/components/ui/Button";
 import { CompetitionTabs } from "@/components/common/CompetitionTabs";
-import { trpc } from "@/lib/trpc";
+import { useQuery } from "@tanstack/react-query";
+import { useTRPC } from "@/lib/trpc";
 import { useLanguage } from "@/contexts/LanguageContext";
 import {
   competitionEventLabel,
@@ -19,10 +20,11 @@ import { formatDate, playerScoreLabel } from "../lib/leaderboardFormat";
 
 export function PlayerHistory({ accountId }: { accountId: number }) {
   const { language, t } = useLanguage();
-  const historyQuery = trpc.competition.playerHistory.useQuery(
+  const trpc = useTRPC();
+  const historyQuery = useQuery(trpc.competition.playerHistory.queryOptions(
     { accountId },
     { retry: false }
-  );
+  ));
   if (historyQuery.isLoading)
     return (
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">

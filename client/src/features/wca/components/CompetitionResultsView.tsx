@@ -4,7 +4,8 @@ import { Select } from "@/components/ui/Select";
 import { SkeletonList, StatusFeedback } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
-import { trpc } from "@/lib/trpc";
+import { useQuery } from "@tanstack/react-query";
+import { useTRPC } from "@/lib/trpc";
 import { wcaEventName } from "@/lib/wcaEvents";
 import { cn } from "@/lib/utils";
 import { flagEmoji } from "../lib/wcaCalendar";
@@ -102,7 +103,8 @@ function RoundTable({ eventId, round }: { eventId: string; round: ResultRound })
 
 export function CompetitionResultsView({ competitionId }: { competitionId: string }) {
   const { language, t } = useLanguage();
-  const query = trpc.wca.competitionResults.useQuery({ id: competitionId }, { staleTime: 10 * 60 * 1000, retry: false });
+  const trpc = useTRPC();
+  const query = useQuery(trpc.wca.competitionResults.queryOptions({ id: competitionId }, { staleTime: 10 * 60 * 1000, retry: false }));
   const events = query.data?.events ?? [];
   const [eventId, setEventId] = useState("");
   useEffect(() => {

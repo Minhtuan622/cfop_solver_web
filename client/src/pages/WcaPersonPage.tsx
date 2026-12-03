@@ -4,7 +4,8 @@ import { ExternalLink, PersonCircle } from "@/components/ui/Icon";
 import { PageHeader, SkeletonList, StatusFeedback } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
-import { trpc } from "@/lib/trpc";
+import { useQuery } from "@tanstack/react-query";
+import { useTRPC } from "@/lib/trpc";
 import { wcaEventName } from "@/lib/wcaEvents";
 import { flagEmoji } from "@/features/wca/lib/wcaCalendar";
 import { formatWcaRecordValue } from "@/features/wca/lib/wcaRecords";
@@ -32,7 +33,8 @@ export default function WcaPersonPage() {
   const { language, t } = useLanguage();
   const [, params] = useRoute("/wca/persons/:wcaId");
   const wcaId = params?.wcaId ?? "";
-  const query = trpc.wca.person.useQuery({ wcaId }, { enabled: Boolean(wcaId), staleTime: 10 * 60 * 1000, retry: false });
+  const trpc = useTRPC();
+  const query = useQuery(trpc.wca.person.queryOptions({ wcaId }, { enabled: Boolean(wcaId), staleTime: 10 * 60 * 1000, retry: false }));
   const person = query.data;
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-4 sm:px-6 lg:px-8 lg:py-6">

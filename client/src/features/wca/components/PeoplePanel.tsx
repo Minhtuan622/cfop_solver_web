@@ -6,14 +6,16 @@ import { PersonCircle, Search } from "@/components/ui/Icon";
 import { EmptyState, SkeletonList, StatusFeedback } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
-import { trpc } from "@/lib/trpc";
+import { useQuery } from "@tanstack/react-query";
+import { useTRPC } from "@/lib/trpc";
 import { flagEmoji, formatDayRange } from "../lib/wcaCalendar";
 
 export function PeoplePanel() {
   const { language, t } = useLanguage();
   const [draft, setDraft] = useState("");
   const [term, setTerm] = useState("");
-  const query = trpc.wca.search.useQuery({ q: term }, { enabled: term.length >= 2, staleTime: 10 * 60 * 1000, retry: false });
+  const trpc = useTRPC();
+  const query = useQuery(trpc.wca.search.queryOptions({ q: term }, { enabled: term.length >= 2, staleTime: 10 * 60 * 1000, retry: false }));
 
   const submit = (event: FormEvent) => {
     event.preventDefault();

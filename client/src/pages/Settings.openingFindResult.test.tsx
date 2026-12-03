@@ -3,8 +3,7 @@ import { render } from "@testing-library/react";
 import { fireEvent, screen, waitFor } from "@testing-library/dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/lib/trpc", () => ({
-  trpc: {
+vi.mock("@/lib/trpc", async () => (await import("@/test/trpcMock")).trpcModule({
     cfopAccount: { me: { useQuery: () => ({ data: null, isLoading: false }) } },
     push: {
       config: { useQuery: () => ({ data: { enabled: false, publicKey: null }, isLoading: false }) },
@@ -16,8 +15,8 @@ vi.mock("@/lib/trpc", () => ({
       setDaily: { useMutation: () => ({ mutateAsync: vi.fn(), isPending: false }) },
     },
     useUtils: () => ({ push: { dailyStatus: { invalidate: vi.fn() } } }),
-  },
-}));
+  },));
+vi.mock("@tanstack/react-query", async importOriginal => (await import("@/test/trpcMock")).reactQueryModule(await importOriginal<typeof import("@tanstack/react-query")>()));;
 
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";

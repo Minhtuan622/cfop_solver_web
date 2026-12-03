@@ -30,7 +30,8 @@ import {
   isTimerEventId,
   type TimerEventId,
 } from "@/lib/timerEvents";
-import { trpc } from "@/lib/trpc";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useTRPC } from "@/lib/trpc";
 import { useAsync } from "@/lib/useAsync";
 import { LeaderboardTeaser } from "@/features/competition/components/LeaderboardTeaser";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -45,11 +46,12 @@ export default function Rooms() {
   const [location, setLocation] = useLocation();
   const code =
     location.match(/^\/rooms\/([A-Z0-9]+)/i)?.[1]?.toUpperCase() ?? "";
-  const utils = trpc.useUtils();
-  const account = trpc.cfopAccount.me.useQuery(undefined, {
+  const queryClient = useQueryClient();
+  const trpc = useTRPC();
+  const account = useQuery(trpc.cfopAccount.me.queryOptions(undefined, {
     staleTime: 30_000,
     retry: false,
-  });
+  }));
   const [name, setName] = useState("");
   const [eventId, setEventId] = useState<TimerEventId>(DEFAULT_TIMER_EVENT);
   const [format, setFormat] = useState<RoomFormat>("ao5");
@@ -73,95 +75,95 @@ export default function Rooms() {
     );
   });
   const roomInput = useMemo(() => ({ code }), [code]);
-  const mine = trpc.competition.listMine.useQuery(undefined, {
+  const mine = useQuery(trpc.competition.listMine.queryOptions(undefined, {
     enabled: Boolean(account.data),
     retry: false,
-  });
+  }));
   const live = useRoomEvents(code, Boolean(account.data && code), () => {
-    void utils.competition.state.invalidate(roomInput);
-    void utils.competition.listMine.invalidate();
+    void queryClient.invalidateQueries(trpc.competition.state.queryFilter(roomInput));
+    void queryClient.invalidateQueries(trpc.competition.listMine.queryFilter());
   });
-  const roomQuery = trpc.competition.state.useQuery(roomInput, {
+  const roomQuery = useQuery(trpc.competition.state.queryOptions(roomInput, {
     enabled: Boolean(account.data && code),
     refetchInterval: code ? roomPollInterval(live) : false,
     retry: false,
-  });
+  }));
   const refresh = async () => {
-    if (code) await utils.competition.state.invalidate(roomInput);
-    await utils.competition.listMine.invalidate();
+    if (code) await queryClient.invalidateQueries(trpc.competition.state.queryFilter(roomInput));
+    await queryClient.invalidateQueries(trpc.competition.listMine.queryFilter());
   };
-  const create = trpc.competition.create.useMutation({
+  const create = useMutation(trpc.competition.create.mutationOptions({
     onSuccess: room => setLocation(`/rooms/${room.code}`),
     onError: next => setError(competitionErrorText(next, t)),
-  });
-  const join = trpc.competition.join.useMutation({
+  }));
+  const join = useMutation(trpc.competition.join.mutationOptions({
     onSuccess: room => setLocation(`/rooms/${room.code}`),
     onError: next => setError(competitionErrorText(next, t)),
-  });
-  const spectate = trpc.competition.spectate.useMutation({
+  }));
+  const spectate = useMutation(trpc.competition.spectate.mutationOptions({
     onSuccess: room => setLocation(`/rooms/${room.code}`),
     onError: next => setError(competitionErrorText(next, t)),
-  });
-  const leave = trpc.competition.leave.useMutation({
+  }));
+  const leave = useMutation(trpc.competition.leave.mutationOptions({
     onSuccess: () => setLocation("/rooms"),
     onError: next => setError(competitionErrorText(next, t)),
-  });
-  const deleteRoom = trpc.competition.delete.useMutation({
+  }));
+  const deleteRoom = useMutation(trpc.competition.delete.mutationOptions({
     onSuccess: async () => {
       setLocation("/rooms");
-      await utils.competition.listMine.invalidate();
+      await queryClient.invalidateQueries(trpc.competition.listMine.queryFilter());
     },
     onError: next => setError(competitionErrorText(next, t)),
-  });
-  const start = trpc.competition.startRound.useMutation({
+  }));
+  const start = useMutation(trpc.competition.startRound.mutationOptions({
     onSuccess: async () => {
       setMessage(t("rooms.roundOpened"));
       await refresh();
     },
     onError: next => setError(competitionErrorText(next, t)),
-  });
-  const finish = trpc.competition.finish.useMutation({
+  }));
+  const finish = useMutation(trpc.competition.finish.mutationOptions({
     onSuccess: async () => {
       setMessage(t("rooms.roundFinished"));
       await refresh();
     },
     onError: next => setError(competitionErrorText(next, t)),
-  });
-  const rematch = trpc.competition.rematch.useMutation({
+  }));
+  const rematch = useMutation(trpc.competition.rematch.mutationOptions({
     onSuccess: room => setLocation(`/rooms/${room.code}`),
     onError: next => setError(competitionErrorText(next, t)),
-  });
-  const submit = trpc.competition.submit.useMutation({
+  }));
+  const submit = useMutation(trpc.competition.submit.mutationOptions({
     onSuccess: async () => {
       setPendingMultiBlind(null);
       setMessage(t("rooms.resultSubmitted"));
       await refresh();
     },
     onError: next => setError(competitionErrorText(next, t)),
-  });
-  const send = trpc.competition.sendMessage.useMutation({
+  }));
+  const send = useMutation(trpc.competition.sendMessage.mutationOptions({
     onSuccess: async () => {
       setChat("");
       await refresh();
     },
     onError: next => setError(competitionErrorText(next, t)),
-  });
-  const grantModerator = trpc.competition.grantModerator.useMutation({
+  }));
+  const grantModerator = useMutation(trpc.competition.grantModerator.mutationOptions({
     onSuccess: refresh,
     onError: next => setError(competitionErrorText(next, t)),
-  });
-  const revokeModerator = trpc.competition.revokeModerator.useMutation({
+  }));
+  const revokeModerator = useMutation(trpc.competition.revokeModerator.mutationOptions({
     onSuccess: refresh,
     onError: next => setError(competitionErrorText(next, t)),
-  });
-  const removeSpectator = trpc.competition.removeSpectator.useMutation({
+  }));
+  const removeSpectator = useMutation(trpc.competition.removeSpectator.mutationOptions({
     onSuccess: async () => {
       setRemovalTarget(null);
       setRemovalReason("");
       await refresh();
     },
     onError: next => setError(competitionErrorText(next, t)),
-  });
+  }));
   useEffect(() => {
     setPendingMultiBlind(null);
     setMultiBlindSolved(0);

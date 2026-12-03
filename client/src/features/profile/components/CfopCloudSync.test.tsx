@@ -27,8 +27,7 @@ const handlers: {
   };
 } = {};
 
-vi.mock("@/lib/trpc", () => ({
-  trpc: {
+vi.mock("@/lib/trpc", async () => (await import("@/test/trpcMock")).trpcModule({
     useUtils: () => ({}),
     cfopAccount: {
       me: { useQuery: () => ({ data: { id: 7 } }) },
@@ -87,8 +86,8 @@ vi.mock("@/lib/trpc", () => ({
         },
       },
     },
-  },
-}));
+  },));
+vi.mock("@tanstack/react-query", async importOriginal => (await import("@/test/trpcMock")).reactQueryModule(await importOriginal<typeof import("@tanstack/react-query")>()));;
 
 import { CfopCloudSync } from "./CfopCloudSync";
 import { LanguageProvider } from "@/contexts/LanguageContext";

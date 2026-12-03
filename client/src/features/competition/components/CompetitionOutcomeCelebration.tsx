@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "wouter";
-import { trpc } from "@/lib/trpc";
+import { useQuery } from "@tanstack/react-query";
+import { useTRPC } from "@/lib/trpc";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { toast } from "sonner";
 import { Sparkles, Trophy } from "@/components/ui/Icon";
@@ -40,15 +41,16 @@ export function CompetitionOutcomeCelebration() {
   const code =
     location.match(/^\/rooms\/([A-Z0-9]+)/i)?.[1]?.toUpperCase() ?? "";
   const input = useMemo(() => ({ code }), [code]);
-  const accountQuery = trpc.cfopAccount.me.useQuery(undefined, {
+  const trpc = useTRPC();
+  const accountQuery = useQuery(trpc.cfopAccount.me.queryOptions(undefined, {
     staleTime: 30_000,
     retry: false,
-  });
-  const roomQuery = trpc.competition.state.useQuery(input, {
+  }));
+  const roomQuery = useQuery(trpc.competition.state.queryOptions(input, {
     enabled: Boolean(code && accountQuery.data),
     refetchInterval: code ? 2_500 : false,
     retry: false,
-  });
+  }));
   const [kind, setKind] = useState<"winner" | "record" | null>(null);
   const announcedRemoval = useRef("");
   useEffect(() => {

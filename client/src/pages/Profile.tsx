@@ -22,7 +22,8 @@ import {
   type ProfileProgressRange,
 } from "@/features/profile/lib/profileProgress";
 import { SkeletonCard } from "@/components/ui/StudioUI";
-import { trpc } from "@/lib/trpc";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useTRPC } from "@/lib/trpc";
 import { competitiveEntries, readSessions } from "@/lib/solveSessions";
 import { readSolveHistory, effectiveTime } from "@/lib/solveHistory";
 import { rollingAverage } from "@/lib/timerRecords";
@@ -45,11 +46,12 @@ import { AlertTriangle, CheckCircleFill } from "@/components/ui/Icon";
 export default function Profile() {
   const { language, t } = useLanguage();
   const locale = language === "vi" ? "vi-VN" : "en-US";
-  const utils = trpc.useUtils();
-  const accountQuery = trpc.cfopAccount.me.useQuery(undefined, {
+  const queryClient = useQueryClient();
+  const trpc = useTRPC();
+  const accountQuery = useQuery(trpc.cfopAccount.me.queryOptions(undefined, {
     staleTime: 30_000,
     retry: false,
-  });
+  }));
   const account = accountQuery.data;
   const [entries] = useState(() => competitiveEntries(readSolveHistory(), readSessions()));
   const [bld] = useState(() => readBldProfile());
@@ -63,44 +65,44 @@ export default function Profile() {
   const [progressRange, setProgressRange] =
     useState<ProfileProgressRange>("30d");
   const [location] = useLocation();
-  const syncQuery = trpc.cfopAccount.cloudState.get.useQuery(undefined, {
+  const syncQuery = useQuery(trpc.cfopAccount.cloudState.get.queryOptions(undefined, {
     enabled: Boolean(account),
     retry: false,
-  });
-  const wcaProfileQuery = trpc.cfopAccount.wca.profile.useQuery(undefined, {
+  }));
+  const wcaProfileQuery = useQuery(trpc.cfopAccount.wca.profile.queryOptions(undefined, {
     enabled: Boolean(account?.wcaId),
     staleTime: 10 * 60 * 1000,
     retry: false,
-  });
-  const wcaOauthStatusQuery = trpc.cfopAccount.wca.oauthStatus.useQuery(
+  }));
+  const wcaOauthStatusQuery = useQuery(trpc.cfopAccount.wca.oauthStatus.queryOptions(
     undefined,
     { enabled: Boolean(account), staleTime: 60_000, retry: false }
-  );
-  const updateProfile = trpc.cfopAccount.updateProfile.useMutation({
+  ));
+  const updateProfile = useMutation(trpc.cfopAccount.updateProfile.mutationOptions({
     onSuccess: async () => {
-      await utils.cfopAccount.me.invalidate();
+      await queryClient.invalidateQueries(trpc.cfopAccount.me.queryFilter());
       setEditOpen(false);
       setMessage(t("profile.profileSaved"));
     },
     onError: next => setError(errorMessage(next, t)),
-  });
-  const changePassword = trpc.cfopAccount.changePassword.useMutation({
+  }));
+  const changePassword = useMutation(trpc.cfopAccount.changePassword.mutationOptions({
     onSuccess: () => {
       setMessage(t("profile.passwordChanged"));
     },
     onError: next => setError(errorMessage(next, t)),
-  });
-  const deleteAccount = trpc.cfopAccount.deleteAccount.useMutation({
+  }));
+  const deleteAccount = useMutation(trpc.cfopAccount.deleteAccount.mutationOptions({
     onSuccess: async () => {
       clearNativeSession();
       setDeleteOpen(false);
-      await utils.cfopAccount.me.invalidate();
+      await queryClient.invalidateQueries(trpc.cfopAccount.me.queryFilter());
     },
     onError: next => setError(errorMessage(next, t)),
-  });
-  const manualSync = trpc.cfopAccount.cloudState.save.useMutation({
+  }));
+  const manualSync = useMutation(trpc.cfopAccount.cloudState.save.mutationOptions({
     onSuccess: async result => {
-      await utils.cfopAccount.cloudState.get.invalidate();
+      await queryClient.invalidateQueries(trpc.cfopAccount.cloudState.get.queryFilter());
       setMessage(
         t("profile.syncDone", {
           time: new Date(result.updatedAt).toLocaleTimeString(locale),
@@ -127,40 +129,40 @@ export default function Profile() {
       }
       setError(errorMessage(next, t));
     },
-  });
-  const startWcaOAuth = trpc.cfopAccount.wca.startOAuth.useMutation({
+  }));
+  const startWcaOAuth = useMutation(trpc.cfopAccount.wca.startOAuth.mutationOptions({
     onSuccess: result => window.location.assign(result.url),
     onError: next => setError(errorMessage(next, t)),
-  });
-  const unlinkWca = trpc.cfopAccount.wca.unlink.useMutation({
+  }));
+  const unlinkWca = useMutation(trpc.cfopAccount.wca.unlink.mutationOptions({
     onSuccess: async () => {
       await Promise.all([
-        utils.cfopAccount.me.invalidate(),
-        utils.cfopAccount.wca.profile.invalidate(),
+        queryClient.invalidateQueries(trpc.cfopAccount.me.queryFilter()),
+        queryClient.invalidateQueries(trpc.cfopAccount.wca.profile.queryFilter()),
       ]);
       setMessage(t("profile.wcaUnlinked"));
     },
     onError: next => setError(errorMessage(next, t)),
-  });
+  }));
 
   useEffect(() => {
     const state = new URLSearchParams(location.split("?")[1] ?? "").get("wca");
     if (state === "linked") {
       void Promise.all([
-        utils.cfopAccount.me.invalidate(),
-        utils.cfopAccount.wca.profile.invalidate(),
+        queryClient.invalidateQueries(trpc.cfopAccount.me.queryFilter()),
+        queryClient.invalidateQueries(trpc.cfopAccount.wca.profile.queryFilter()),
       ]);
       setMessage(t("profile.wcaOauthLinked"));
     }
     if (state === "error") setError(t("profile.wcaOauthFailed"));
     if (state === "login") {
-      void utils.cfopAccount.me.invalidate();
+      void queryClient.invalidateQueries(trpc.cfopAccount.me.queryFilter());
       setMessage(t("profile.wcaLoggedIn"));
     }
     if (state === "loginError") setError(t("profile.wcaLoginFailed"));
     if (state === "loginEmail") setError(t("profile.wcaLoginEmail"));
     if (state === "loginNoId") setError(t("profile.wcaLoginNoId"));
-  }, [location, utils]);
+  }, [location, queryClient, trpc]);
 
   const timerEntries = entries.filter(
     entry => normalizeTimerEventId(entry.eventId) === DEFAULT_TIMER_EVENT
