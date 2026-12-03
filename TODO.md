@@ -17,11 +17,10 @@ file; những ghi chú nghiên cứu cũ nằm trong `docs/archive/`.
       vuốt +2/DNF, bảng nhập solution Square-1 và Clock, phiên và chế độ luyện,
       trang `/replay`, thông báo nhắc thử thách hằng ngày (cần cấu hình VAPID).
       iPhone không có Vibration API nên rung chỉ chạy trên Android.
-- [ ] Lên kế hoạch bỏ dần lớp tương thích tRPC (`client/src/lib/trpc.ts`) để
-      dùng thẳng `useTRPC()` của `@trpc/tanstack-react-query`; chưa gấp.
 
 ## Đã hoàn thành
 
+- Bỏ lớp tương thích tRPC: client dùng thẳng `useTRPC()` với `useQuery`/`useMutation`/`useQueryClient` của TanStack Query; test component giả lập qua `client/src/test/trpcMock.ts`
 - Tailwind CSS migration (A0)
 - A1–A5: Bảo mật & vận hành (errorFormatter, giới hạn body, Docker, health check, headers/cache)
 - B1–B5: Toàn vẹn dữ liệu (multi-session, competition integrity, cloud sync tombstones, WCA, avatar storage)

@@ -6,8 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { RoomLobby } from "./RoomLobby";
 
-vi.mock("@/lib/trpc", () => ({
-  trpc: {
+vi.mock("@/lib/trpc", async () => (await import("@/test/trpcMock")).trpcModule({
     competition: {
       leaderboard: {
         useQuery: () => ({
@@ -17,8 +16,8 @@ vi.mock("@/lib/trpc", () => ({
       },
     },
     cfopAccount: { me: { useQuery: () => ({ data: { id: 7 } }) } },
-  },
-}));
+  },));
+vi.mock("@tanstack/react-query", async importOriginal => (await import("@/test/trpcMock")).reactQueryModule(await importOriginal<typeof import("@tanstack/react-query")>()));;
 
 const base = () => ({
   name: "",

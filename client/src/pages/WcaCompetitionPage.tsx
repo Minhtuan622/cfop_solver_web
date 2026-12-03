@@ -3,7 +3,8 @@ import { buttonClass } from "@/components/ui/Button";
 import { PageHeader, SkeletonList, StatusFeedback } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
-import { trpc } from "@/lib/trpc";
+import { useQuery } from "@tanstack/react-query";
+import { useTRPC } from "@/lib/trpc";
 import { CompetitionExplorer } from "@/features/wca/components/CompetitionExplorer";
 import { CompetitionInfoSections } from "@/features/wca/components/MyCompetitionDetail";
 
@@ -11,7 +12,8 @@ export default function WcaCompetitionPage() {
   const { t } = useLanguage();
   const [, params] = useRoute("/wca/competitions/:id");
   const id = params?.id ?? "";
-  const query = trpc.wca.competitionInfo.useQuery({ id }, { enabled: Boolean(id), staleTime: 5 * 60 * 1000, retry: false });
+  const trpc = useTRPC();
+  const query = useQuery(trpc.wca.competitionInfo.queryOptions({ id }, { enabled: Boolean(id), staleTime: 5 * 60 * 1000, retry: false }));
   const info = query.data;
   const today = new Date().toISOString().slice(0, 10);
   const started = info ? info.startDate <= today : false;

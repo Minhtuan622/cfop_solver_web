@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
-import { trpc } from "@/lib/trpc";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useTRPC } from "@/lib/trpc";
 import { clearNativeSession, isNativeApp, startNativeSignIn } from "@/lib/nativeApp";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
@@ -7,7 +8,7 @@ import type { AuthMode } from "../components/CfopAuthDialog";
 
 export function useCfopAccountSession() {
   const { t } = useLanguage();
-  const utils = trpc.useUtils();
+  const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<AuthMode>("login");
   const [email, setEmail] = useState("");
@@ -15,65 +16,66 @@ export function useCfopAccountSession() {
   const [displayName, setDisplayName] = useState("");
   const [error, setError] = useState("");
 
-  const accountQuery = trpc.cfopAccount.me.useQuery(undefined, {
+  const trpc = useTRPC();
+  const accountQuery = useQuery(trpc.cfopAccount.me.queryOptions(undefined, {
     staleTime: 60_000,
     retry: false,
-  });
-  const googleConfigured = trpc.cfopAccount.googleConfigured.useQuery(undefined, {
+  }));
+  const googleConfigured = useQuery(trpc.cfopAccount.googleConfigured.queryOptions(undefined, {
     staleTime: 5 * 60_000,
     retry: false,
-  });
-  const facebookConfigured = trpc.cfopAccount.facebookConfigured.useQuery(undefined, {
+  }));
+  const facebookConfigured = useQuery(trpc.cfopAccount.facebookConfigured.queryOptions(undefined, {
     staleTime: 5 * 60_000,
     retry: false,
-  });
+  }));
 
-  const wcaStatus = trpc.cfopAccount.wca.loginStatus.useQuery(undefined, {
+  const wcaStatus = useQuery(trpc.cfopAccount.wca.loginStatus.queryOptions(undefined, {
     staleTime: 5 * 60_000,
     retry: false,
-  });
+  }));
 
   const complete = async () => {
-    await utils.cfopAccount.me.invalidate();
+    await queryClient.invalidateQueries(trpc.cfopAccount.me.queryFilter());
     setOpen(false);
     setPassword("");
     setError("");
   };
-  const register = trpc.cfopAccount.register.useMutation({
+  const register = useMutation(trpc.cfopAccount.register.mutationOptions({
     onSuccess: complete,
     onError: next => setError(errorMessage(next, t)),
-  });
-  const login = trpc.cfopAccount.login.useMutation({
+  }));
+  const login = useMutation(trpc.cfopAccount.login.mutationOptions({
     onSuccess: complete,
     onError: next => setError(errorMessage(next, t)),
-  });
-  const logout = trpc.cfopAccount.logout.useMutation({
+  }));
+  const logout = useMutation(trpc.cfopAccount.logout.mutationOptions({
     onSuccess: () => {
       clearNativeSession();
-      void utils.cfopAccount.me.invalidate();
+      void queryClient.invalidateQueries(trpc.cfopAccount.me.queryFilter());
     },
-  });
-  const googleLogin = trpc.cfopAccount.googleLogin.useMutation({
+  }));
+  const googleLogin = useMutation(trpc.cfopAccount.googleLogin.mutationOptions({
     onSuccess: complete,
     onError: next => setError(errorMessage(next, t)),
-  });
+  }));
   const signInWithGoogle = (credential: string) => {
     setError("");
     googleLogin.mutate({ idToken: credential });
   };
-  const facebookLogin = trpc.cfopAccount.facebookLogin.useMutation({
+  const facebookLogin = useMutation(trpc.cfopAccount.facebookLogin.mutationOptions({
     onSuccess: complete,
     onError: next => setError(errorMessage(next, t)),
-  });
+  }));
   const signInWithFacebook = (accessToken: string) => {
     setError("");
     facebookLogin.mutate({ accessToken });
   };
 
-  const wcaLogin = trpc.cfopAccount.wca.startLogin.useMutation({
+  const wcaLogin = useMutation(trpc.cfopAccount.wca.startLogin.mutationOptions({
     onSuccess: result => window.location.assign(result.url),
     onError: next => setError(errorMessage(next, t)),
-  });
+  }));
   const signInWithWca = () => {
     setError("");
     if (isNativeApp()) {

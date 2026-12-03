@@ -10,7 +10,8 @@ import {
   StatusFeedback,
 } from "@/components/ui/StudioUI";
 import { buttonClass } from "@/components/ui/Button";
-import { trpc } from "@/lib/trpc";
+import { useQuery } from "@tanstack/react-query";
+import { useTRPC } from "@/lib/trpc";
 import { type TimerEventId } from "@/lib/timerEvents";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { requestSignIn } from "@/lib/signInRequest";
@@ -30,18 +31,19 @@ export function LeaderboardHome() {
     () => ({ period, eventId: eventId === "all" ? null : eventId }),
     [period, eventId]
   );
-  const leaderboardQuery = trpc.competition.leaderboard.useQuery(input, {
+  const trpc = useTRPC();
+  const leaderboardQuery = useQuery(trpc.competition.leaderboard.queryOptions(input, {
     retry: false,
-  });
-  const accountQuery = trpc.cfopAccount.me.useQuery(undefined, {
+  }));
+  const accountQuery = useQuery(trpc.cfopAccount.me.queryOptions(undefined, {
     retry: false,
     staleTime: 30_000,
-  });
+  }));
   const account = accountQuery.data;
-  const historyQuery = trpc.competition.history.useQuery(undefined, {
+  const historyQuery = useQuery(trpc.competition.history.queryOptions(undefined, {
     enabled: Boolean(account),
     retry: false,
-  });
+  }));
   const players = leaderboardQuery.data?.players ?? [];
   const mine = account ? players.find(player => player.accountId === account.id) : undefined;
   return (

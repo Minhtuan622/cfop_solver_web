@@ -1,7 +1,8 @@
 import { SkeletonList, StatusFeedback } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
-import { trpc } from "@/lib/trpc";
+import { useQuery } from "@tanstack/react-query";
+import { useTRPC } from "@/lib/trpc";
 import { wcaEventShortName } from "@/lib/wcaEvents";
 import { cn } from "@/lib/utils";
 import { formatClock, formatDayHeading } from "../lib/myCompetitions";
@@ -60,14 +61,15 @@ function AgendaList({ agenda }: { agenda: Agenda }) {
 
 export function ScheduleView({ competitionId, personal }: { competitionId: string; personal: boolean }) {
   const { language, t } = useLanguage();
-  const publicQuery = trpc.wca.competitionSchedule.useQuery(
+  const trpc = useTRPC();
+  const publicQuery = useQuery(trpc.wca.competitionSchedule.queryOptions(
     { id: competitionId },
     { enabled: !personal, staleTime: 10 * 60 * 1000, retry: false }
-  );
-  const personalQuery = trpc.cfopAccount.wca.competitionAgenda.useQuery(
+  ));
+  const personalQuery = useQuery(trpc.cfopAccount.wca.competitionAgenda.queryOptions(
     { id: competitionId },
     { enabled: personal, staleTime: 10 * 60 * 1000, retry: false }
-  );
+  ));
   const query = personal ? personalQuery : publicQuery;
   if (query.isLoading) return <SkeletonList rows={4} label={t("wcax.loading")} />;
   if (query.isError)

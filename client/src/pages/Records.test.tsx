@@ -11,14 +11,13 @@ const mocks = vi.hoisted(() => ({
   history: [] as unknown[],
 }));
 
-vi.mock("@/lib/trpc", () => ({
-  trpc: {
+vi.mock("@/lib/trpc", async () => (await import("@/test/trpcMock")).trpcModule({
     wca: {
       records: { useQuery: () => mocks.records },
       recentRecords: { useQuery: () => mocks.recent },
     },
-  },
-}));
+  },));
+vi.mock("@tanstack/react-query", async importOriginal => (await import("@/test/trpcMock")).reactQueryModule(await importOriginal<typeof import("@tanstack/react-query")>()));;
 
 vi.mock("@/lib/solveHistory", async importOriginal => ({
   ...(await importOriginal<typeof import("@/lib/solveHistory")>()),

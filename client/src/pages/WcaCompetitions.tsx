@@ -7,7 +7,8 @@ import {
   StatusFeedback,
 } from "@/components/ui/StudioUI";
 import { Calendar3, ExternalLink, Trophy } from "@/components/ui/Icon";
-import { trpc } from "@/lib/trpc";
+import { useQuery } from "@tanstack/react-query";
+import { useTRPC } from "@/lib/trpc";
 import { errorMessage } from "@/lib/apiError";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Link } from "wouter";
@@ -41,10 +42,11 @@ export default function WcaCompetitions() {
   const PAGE_SIZE = 24;
   const [page, setPage] = useState(1);
 
-  const countriesQuery = trpc.wca.countries.useQuery(undefined, {
+  const trpc = useTRPC();
+  const countriesQuery = useQuery(trpc.wca.countries.queryOptions(undefined, {
     staleTime: 24 * 60 * 60 * 1000,
     retry: 1,
-  });
+  }));
   const calendarInput = useMemo(() => {
     const startMonth = month === 0 ? 1 : month;
     const endMonth = month === 0 ? 12 : month;
@@ -57,10 +59,10 @@ export default function WcaCompetitions() {
       countryIso2: countryIso2 || null,
     };
   }, [year, month, countryIso2]);
-  const competitionsQuery = trpc.wca.competitions.useQuery(calendarInput, {
+  const competitionsQuery = useQuery(trpc.wca.competitions.queryOptions(calendarInput, {
     staleTime: 5 * 60 * 1000,
     retry: 1,
-  });
+  }));
 
   const competitions = competitionsQuery.data;
   const visible = useMemo(

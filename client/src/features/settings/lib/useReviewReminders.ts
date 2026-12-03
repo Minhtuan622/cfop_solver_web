@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import { createCfopCloudState } from "@/lib/cloudSync";
 import { reviewSchedule } from "@/lib/reviewSchedule";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { trpc } from "@/lib/trpc";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useTRPC } from "@/lib/trpc";
 import {
   forgetNativePush,
   nativePushDenied,
@@ -66,18 +67,19 @@ async function currentSubscription() {
 
 export function useReviewReminders() {
   const { language } = useLanguage();
-  const account = trpc.cfopAccount.me.useQuery(undefined, {
+  const trpc = useTRPC();
+  const account = useQuery(trpc.cfopAccount.me.queryOptions(undefined, {
     staleTime: 60_000,
     retry: false,
-  });
-  const config = trpc.push.config.useQuery(undefined, {
+  }));
+  const config = useQuery(trpc.push.config.queryOptions(undefined, {
     staleTime: 300_000,
     retry: false,
-  });
-  const subscribe = trpc.push.subscribe.useMutation();
-  const subscribeNative = trpc.push.subscribeNative.useMutation();
-  const sync = trpc.push.sync.useMutation();
-  const unsubscribe = trpc.push.unsubscribe.useMutation();
+  }));
+  const subscribe = useMutation(trpc.push.subscribe.mutationOptions());
+  const subscribeNative = useMutation(trpc.push.subscribeNative.mutationOptions());
+  const sync = useMutation(trpc.push.sync.mutationOptions());
+  const unsubscribe = useMutation(trpc.push.unsubscribe.mutationOptions());
   const [subscribed, setSubscribed] = useState<boolean | null>(null);
   const [endpoint, setEndpoint] = useState<string | null>(null);
   const [denied, setDenied] = useState(false);
@@ -198,14 +200,14 @@ export function useReviewReminders() {
     }
   }, [nativePlatform, unsubscribe]);
 
-  const utils = trpc.useUtils();
-  const dailyStatus = trpc.push.dailyStatus.useQuery(
+  const queryClient = useQueryClient();
+  const dailyStatus = useQuery(trpc.push.dailyStatus.queryOptions(
     { endpoint: endpoint ?? "https://fcm.googleapis.com/placeholder" },
     { enabled: Boolean(endpoint) && subscribed === true, retry: false, staleTime: 60_000 }
-  );
-  const setDailyMutation = trpc.push.setDaily.useMutation({
-    onSuccess: () => utils.push.dailyStatus.invalidate(),
-  });
+  ));
+  const setDailyMutation = useMutation(trpc.push.setDaily.mutationOptions({
+    onSuccess: () => queryClient.invalidateQueries(trpc.push.dailyStatus.queryFilter()),
+  }));
   const setDaily = useCallback(
     async (enabled: boolean) => {
       if (!endpoint) return;

@@ -3,8 +3,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@/lib/trpc", () => ({
-  trpc: {
+vi.mock("@/lib/trpc", async () => (await import("@/test/trpcMock")).trpcModule({
     useUtils: () => ({ cfopAccount: { me: { invalidate: vi.fn() } } }),
     cfopAccount: {
       me: { useQuery: () => ({ data: null }) },
@@ -20,8 +19,8 @@ vi.mock("@/lib/trpc", () => ({
       login: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
       logout: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
     },
-  },
-}));
+  },));
+vi.mock("@tanstack/react-query", async importOriginal => (await import("@/test/trpcMock")).reactQueryModule(await importOriginal<typeof import("@tanstack/react-query")>()));;
 
 import { AppNav } from "./AppNav";
 import { ThemeProvider } from "@/contexts/ThemeContext";

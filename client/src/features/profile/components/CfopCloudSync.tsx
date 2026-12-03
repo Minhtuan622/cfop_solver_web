@@ -8,26 +8,28 @@ import {
   mergeCfopCloudStates,
   parseCfopCloudState,
 } from "@/lib/cloudSync";
-import { trpc } from "@/lib/trpc";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { useTRPC } from "@/lib/trpc";
 
 const MAX_CONFLICT_RETRIES = 3;
 
 export function CfopCloudSync() {
   const { t } = useLanguage();
-  const accountQuery = trpc.cfopAccount.me.useQuery(undefined, {
+  const trpc = useTRPC();
+  const accountQuery = useQuery(trpc.cfopAccount.me.queryOptions(undefined, {
     staleTime: 60_000,
     retry: false,
-  });
+  }));
   const accountId = accountQuery.data?.id;
-  const remoteQuery = trpc.cfopAccount.cloudState.get.useQuery(undefined, {
+  const remoteQuery = useQuery(trpc.cfopAccount.cloudState.get.queryOptions(undefined, {
     enabled: Boolean(accountId),
     retry: false,
-  });
+  }));
   const revisionRef = useRef<number | null>(null);
   const conflictAttemptsRef = useRef(0);
   const [readyAccountId, setReadyAccountId] = useState<number | null>(null);
 
-  const save = trpc.cfopAccount.cloudState.save.useMutation({
+  const save = useMutation(trpc.cfopAccount.cloudState.save.mutationOptions({
     onSuccess: result => {
       revisionRef.current = result.revision;
       conflictAttemptsRef.current = 0;
@@ -56,7 +58,7 @@ export function CfopCloudSync() {
       revisionRef.current = fresh.data?.revision ?? null;
       save.mutate({ ...merged, baseVersion: revisionRef.current });
     },
-  });
+  }));
 
   useEffect(() => {
     if (!accountId) {

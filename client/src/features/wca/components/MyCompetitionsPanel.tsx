@@ -5,7 +5,8 @@ import { buttonClass, Button } from "@/components/ui/Button";
 import { EmptyState, RefreshIndicator, SkeletonList, StatusFeedback } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
-import { trpc } from "@/lib/trpc";
+import { useQuery } from "@tanstack/react-query";
+import { useTRPC } from "@/lib/trpc";
 import { formatWcaRecordValue } from "../lib/wcaRecords";
 import { wcaEventShortName } from "@/lib/wcaEvents";
 import { sortSections, type MyCompetition } from "../lib/myCompetitions";
@@ -59,19 +60,20 @@ function List({ items }: { items: readonly MyCompetition[] }) {
 
 export function MyCompetitionsPanel() {
   const { language, t } = useLanguage();
-  const accountQuery = trpc.cfopAccount.me.useQuery(undefined, { staleTime: 30_000, retry: false });
+  const trpc = useTRPC();
+  const accountQuery = useQuery(trpc.cfopAccount.me.queryOptions(undefined, { staleTime: 30_000, retry: false }));
   const account = accountQuery.data;
   const linked = Boolean(account?.wcaId);
-  const mineQuery = trpc.cfopAccount.wca.myCompetitions.useQuery(undefined, {
+  const mineQuery = useQuery(trpc.cfopAccount.wca.myCompetitions.queryOptions(undefined, {
     enabled: linked,
     staleTime: 5 * 60 * 1000,
     retry: false,
-  });
-  const profileQuery = trpc.cfopAccount.wca.profile.useQuery(undefined, {
+  }));
+  const profileQuery = useQuery(trpc.cfopAccount.wca.profile.queryOptions(undefined, {
     enabled: linked,
     staleTime: 10 * 60 * 1000,
     retry: false,
-  });
+  }));
   const [visiblePast, setVisiblePast] = useState(PAST_STEP);
 
   if (accountQuery.isLoading) return <SkeletonList rows={3} label={t("wca.mine.loading")} />;

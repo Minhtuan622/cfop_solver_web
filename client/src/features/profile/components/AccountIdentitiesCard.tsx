@@ -1,4 +1,5 @@
-import { trpc } from "@/lib/trpc";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { useTRPC } from "@/lib/trpc";
 import { Button } from "@/components/ui/Button";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
@@ -16,21 +17,22 @@ export function AccountIdentitiesCard() {
   const { t } = useLanguage();
   const session = useCfopAccountSession();
   const account = session.account;
-  const identities = trpc.cfopAccount.identities.useQuery(undefined, {
+  const trpc = useTRPC();
+  const identities = useQuery(trpc.cfopAccount.identities.queryOptions(undefined, {
     enabled: Boolean(account),
-  });
-  const googleEnabled = trpc.cfopAccount.googleConfigured.useQuery(undefined);
-  const facebookEnabled = trpc.cfopAccount.facebookConfigured.useQuery(undefined);
-  const link = trpc.cfopAccount.linkIdentity.useMutation({
+  }));
+  const googleEnabled = useQuery(trpc.cfopAccount.googleConfigured.queryOptions(undefined));
+  const facebookEnabled = useQuery(trpc.cfopAccount.facebookConfigured.queryOptions(undefined));
+  const link = useMutation(trpc.cfopAccount.linkIdentity.mutationOptions({
     onSuccess: async () => {
       await identities.refetch();
     },
-  });
-  const unlink = trpc.cfopAccount.unlinkIdentity.useMutation({
+  }));
+  const unlink = useMutation(trpc.cfopAccount.unlinkIdentity.mutationOptions({
     onSuccess: async () => {
       await identities.refetch();
     },
-  });
+  }));
 
   if (!account) return null;
   const rows = identities.data ?? [];

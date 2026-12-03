@@ -2,7 +2,8 @@ import { ExternalLink, GeoAlt } from "@/components/ui/Icon";
 import { SkeletonList, StatusFeedback } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
-import { trpc } from "@/lib/trpc";
+import { useQuery } from "@tanstack/react-query";
+import { useTRPC } from "@/lib/trpc";
 import { wcaEventName, wcaEventShortName } from "@/lib/wcaEvents";
 import { cn } from "@/lib/utils";
 import { CompetitionExplorer } from "./CompetitionExplorer";
@@ -441,10 +442,11 @@ export function CompetitionInfoSections({ info }: { info: CompetitionInfo }) {
 
 export function MyCompetitionDetailView({ competitionId }: { competitionId: string }) {
   const { t } = useLanguage();
-  const query = trpc.cfopAccount.wca.competitionDetail.useQuery(
+  const trpc = useTRPC();
+  const query = useQuery(trpc.cfopAccount.wca.competitionDetail.queryOptions(
     { id: competitionId },
     { staleTime: 5 * 60 * 1000, retry: false }
-  );
+  ));
   if (query.isLoading) return <SkeletonList rows={3} label={t("wca.mine.detail.loading")} />;
   if (query.isError)
     return (

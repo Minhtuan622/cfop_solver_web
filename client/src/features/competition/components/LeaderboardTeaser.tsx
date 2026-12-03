@@ -1,17 +1,19 @@
 import { Link } from "wouter";
 import { buttonClass } from "@/components/ui/Button";
-import { trpc } from "@/lib/trpc";
+import { useQuery } from "@tanstack/react-query";
+import { useTRPC } from "@/lib/trpc";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
 
 /** Top 3 tuần này kèm hạng của bạn (nếu đã đăng nhập và nằm trong bảng). Hiện ở sảnh Thi đấu. */
 export function LeaderboardTeaser({ className }: { className?: string }) {
   const { t } = useLanguage();
-  const query = trpc.competition.leaderboard.useQuery(
+  const trpc = useTRPC();
+  const query = useQuery(trpc.competition.leaderboard.queryOptions(
     { period: "week", eventId: null },
     { retry: false }
-  );
-  const account = trpc.cfopAccount.me.useQuery(undefined, { retry: false, staleTime: 30_000 });
+  ));
+  const account = useQuery(trpc.cfopAccount.me.queryOptions(undefined, { retry: false, staleTime: 30_000 }));
   const players = query.data?.players ?? [];
   const top = players.slice(0, 3);
   const mine = account.data ? players.find(player => player.accountId === account.data?.id) : undefined;

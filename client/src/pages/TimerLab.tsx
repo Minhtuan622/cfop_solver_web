@@ -42,7 +42,8 @@ import { parseTimerLink } from "@/lib/timerLink";
 import { multiBlindResult } from "@/lib/multiBlind";
 import { solutionEfficiency } from "@/features/timer/lib/timerAnalysis";
 import { wcaTimerComparison } from "@/features/wca/lib/wcaTimerComparison";
-import { trpc } from "@/lib/trpc";
+import { useQuery } from "@tanstack/react-query";
+import { useTRPC } from "@/lib/trpc";
 import { readStoredValue, writeStoredValue } from "@/lib/browserStorage";
 import { randomThreeByThreeScramble } from "@/lib/cubeScramble";
 import { LatestSolveBar } from "@/features/timer/components/LatestSolveBar";
@@ -104,15 +105,16 @@ import { MultiBlindResultCard, MultiBlindScrambleList } from "@/features/timer/c
 
 export default function TimerLab() {
   const { language, t } = useLanguage();
-  const accountQuery = trpc.cfopAccount.me.useQuery(undefined, {
+  const trpc = useTRPC();
+  const accountQuery = useQuery(trpc.cfopAccount.me.queryOptions(undefined, {
     staleTime: 30_000,
     retry: false,
-  });
-  const wcaProfileQuery = trpc.cfopAccount.wca.profile.useQuery(undefined, {
+  }));
+  const wcaProfileQuery = useQuery(trpc.cfopAccount.wca.profile.queryOptions(undefined, {
     enabled: Boolean(accountQuery.data?.wcaId),
     staleTime: 10 * 60 * 1000,
     retry: false,
-  });
+  }));
   const timerLinkSearch = useSearch();
   const [timerLink] = useState(() =>
     window.location.pathname.startsWith("/timer")
