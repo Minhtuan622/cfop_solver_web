@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "374918547540",
+    "project_id": "axial-totality-454608-v1",
+    "storage_bucket": "axial-totality-454608-v1.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:374918547540:android:7bc901f33601010db405c1",
+        "android_client_info": {
+          "package_name": "com.minhtuan622.cfopsolver"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "374918547540-erhndboq0p7ec999t04men97v59114mk.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCkFefRMw694XRyy5-JL_VdLWC-vUeJfac"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "374918547540-erhndboq0p7ec999t04men97v59114mk.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
