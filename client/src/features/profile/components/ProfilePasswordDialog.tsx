@@ -36,7 +36,7 @@ export function ProfilePasswordDialog({
           <DialogTitle>{t("profile.passwordTitle")}</DialogTitle>
           <DialogDescription>{t("profile.passwordHint")}</DialogDescription>
         </DialogHeader>
-        <form id="profile-password-form" onSubmit={submit} className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-6 pb-2">
+        <form id="profile-password-form" onSubmit={submit} className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pb-2 sm:px-6">
           <label className="block text-sm font-medium text-ink">
             {t("profile.currentPassword")}
             <Input

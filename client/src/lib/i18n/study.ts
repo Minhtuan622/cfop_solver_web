@@ -330,6 +330,7 @@ export const studyWords: Dictionary = {
 
   "study.queueLabel": ["Hàng đợi ưu tiên", "Priority queue"],
   "study.caseLabel": ["Trường hợp đang học", "Active study case"],
+  "study.schedule.dueSummary": ["{count} cần ôn trong 7 ngày", "{count} due in 7 days"],
   "study.scheduleLabel": ["Lịch ôn", "Review plan"],
   "study.chooseNext": ["Chọn trường hợp tiếp theo", "Choose next case"],
   "study.weakest": ["Ôn trường hợp yếu nhất", "Review weakest case"],

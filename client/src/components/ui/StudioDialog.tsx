@@ -76,7 +76,7 @@ export function DialogHeader({
   className?: string;
 }) {
   return (
-    <div className={cn("flex flex-col gap-1 px-6 py-5", className)}>
+    <div className={cn("flex flex-col gap-1 px-4 py-4 sm:px-6 sm:py-5", className)}>
       {children}
     </div>
   );
@@ -127,7 +127,7 @@ export function DialogFooter({
   return (
     <div
       className={cn(
-        "mt-auto flex flex-wrap items-center justify-end gap-2 px-6 py-4",
+        "mt-auto flex flex-wrap items-center justify-end gap-2 px-4 py-3 sm:px-6 sm:py-4",
         className
       )}
     >

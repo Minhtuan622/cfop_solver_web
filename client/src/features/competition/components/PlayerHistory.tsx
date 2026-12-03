@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "wouter";
 import {
   PageHeader,
@@ -6,7 +7,9 @@ import {
   StatTile,
   StatusFeedback,
 } from "@/components/ui/StudioUI";
-import { buttonClass } from "@/components/ui/Button";
+import { Button, buttonClass } from "@/components/ui/Button";
+import { PhoneCollapse } from "@/components/common/PhoneCollapse";
+import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
 import { CompetitionTabs } from "@/components/common/CompetitionTabs";
 import { useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
@@ -20,6 +23,8 @@ import { formatDate, playerScoreLabel } from "../lib/leaderboardFormat";
 
 export function PlayerHistory({ accountId }: { accountId: number }) {
   const { language, t } = useLanguage();
+  const phone = useMediaQuery("(max-width: 639px)");
+  const [showAll, setShowAll] = useState(false);
   const trpc = useTRPC();
   const historyQuery = useQuery(trpc.competition.playerHistory.queryOptions(
     { accountId },
@@ -53,6 +58,7 @@ export function PlayerHistory({ accountId }: { accountId: number }) {
         : best,
     null
   );
+  const visibleHistory = phone && !showAll ? history.slice(0, 3) : history;
   const totalRounds = history.reduce(
     (total, entry) =>
       total +
@@ -67,6 +73,7 @@ export function PlayerHistory({ accountId }: { accountId: number }) {
       <PageHeader
         title={t("competition.player.title", { name: displayName })}
         description={t("competition.player.description")}
+        compactOnMobile
         actions={
           <Link
             href="/competition"
@@ -76,7 +83,7 @@ export function PlayerHistory({ accountId }: { accountId: number }) {
           </Link>
         }
       />
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4 sm:gap-4 sm:mb-6">
+      <div className="grid grid-cols-3 gap-2 mb-4 sm:gap-4 sm:mb-6">
         <div>
           <StatTile
             label={t("competition.player.statRooms")}
@@ -104,8 +111,8 @@ export function PlayerHistory({ accountId }: { accountId: number }) {
           {t("competition.player.emptyDetail")}
         </StatusFeedback>
       ) : (
-        <div className="flex flex-col gap-6">
-          {history.map(entry => {
+        <div className="flex flex-col gap-3 sm:gap-6">
+          {visibleHistory.map(entry => {
             const mine = entry.results.filter(
               result => result.accountId === accountId
             );
@@ -129,7 +136,7 @@ export function PlayerHistory({ accountId }: { accountId: number }) {
                   </span>
                 }
               >
-                <div className="grid grid-cols-12 gap-4 mb-6">
+                <div className="grid grid-cols-12 gap-4 mb-6 max-sm:hidden">
                   <div className="col-span-6 lg:col-span-3">
                     <p className="text-sm text-muted mb-1">
                       {t("competition.player.roomCode")}
@@ -220,7 +227,7 @@ export function PlayerHistory({ accountId }: { accountId: number }) {
                     )}
                   </div>
                   <div className="col-span-12 xl:col-span-5">
-                    <h3 className="mb-2 text-sm font-semibold tracking-tight">
+                    <PhoneCollapse title={t("competition.player.roomStandings")}>                    <h3 className="mb-2 text-sm font-semibold tracking-tight">
                       {t("competition.player.roomStandings")}
                     </h3>
                     <ol className="overflow-hidden rounded-panel bg-surface list-decimal pl-6">
@@ -238,11 +245,17 @@ export function PlayerHistory({ accountId }: { accountId: number }) {
                         </li>
                       ))}
                     </ol>
+                    </PhoneCollapse>
                   </div>
                 </div>
               </SectionCard>
             );
           })}
+          {phone && !showAll && history.length > 3 ? (
+            <Button type="button" variant="soft" size="md" className="w-full" onClick={() => setShowAll(true)}>
+              {t("competition.player.showMore", { count: history.length - 3 })}
+            </Button>
+          ) : null}
         </div>
       )}
     </div>

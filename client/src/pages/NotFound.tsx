@@ -7,7 +7,7 @@ export default function NotFound() {
   const [, setLocation] = useLocation();
   const { t } = useLanguage();
   return (
-    <div className="mx-auto w-full max-w-2xl px-4 sm:px-6 py-10 lg:py-16">
+    <div className="mx-auto w-full max-w-2xl px-4 sm:px-6 py-6 lg:py-16">
       <div className="rounded-card bg-surface text-center">
         <div className="p-6 sm:p-8 md:p-12">
           <AlertCircle className="text-4xl text-danger mb-4" />

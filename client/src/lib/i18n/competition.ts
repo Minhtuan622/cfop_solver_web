@@ -59,6 +59,7 @@ export const competitionWords: Dictionary = {
 
   "competition.player.title": ["Lịch sử thi đấu của {name}", "Competition history of {name}"],
   "competition.player.description": ["Thành tích qua từng phòng và vòng thi.", "Results across rooms and rounds."],
+  "competition.player.showMore": ["Xem thêm {count} phòng", "Show {count} more rooms"],
   "competition.player.back": ["Quay lại xếp hạng", "Back to the leaderboard"],
   "competition.player.loading": ["Đang tải lịch sử thi đấu người chơi", "Loading the player history"],
   "competition.player.failedTitle": ["Không thể tải lịch sử", "Could not load the history"],
