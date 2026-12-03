@@ -215,7 +215,7 @@ export default function History() {
   return (
     <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-4 lg:py-6 pb-24 lg:pb-12">
       <h1 className="sr-only">{t("history.title")}</h1>
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 max-sm:justify-end">
         <TimerResultsTabs active="results" />
         <HistoryTransferMenu
           onImportJson={() => fileRef.current?.click()}

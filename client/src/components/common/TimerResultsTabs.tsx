@@ -2,10 +2,11 @@ import { History, Timer } from "@/components/ui/Icon";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { PageTabs } from "./PageTabs";
 
-/** Hai màn của cùng một khu: Bấm giờ (/timer) và Kết quả (/history). */
+/** Hai màn của cùng một khu: Bấm giờ (/timer) và Kết quả (/history). Điện thoại đã có thanh điều hướng dưới nên ẩn. */
 export function TimerResultsTabs({ active }: { active: "timer" | "results" }) {
   const { t } = useLanguage();
   return (
+    <div className="max-sm:hidden">
     <PageTabs
       label={t("timer.tabs.label")}
       activeId={active}
@@ -14,5 +15,6 @@ export function TimerResultsTabs({ active }: { active: "timer" | "results" }) {
         { id: "results", href: "/history", label: t("timer.tabs.results"), icon: <History aria-hidden="true" /> },
       ]}
     />
+    </div>
   );
 }
