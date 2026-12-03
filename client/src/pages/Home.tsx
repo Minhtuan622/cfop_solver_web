@@ -819,10 +819,10 @@ export default function Home() {
   );
 
   const wizardHeader = (
-    <section className="my-8">
-      <div className="flex flex-col gap-5">
+    <section className="my-5 sm:my-8">
+      <div className="flex flex-col gap-4 sm:gap-5">
         <div>
-          <h1 className="mb-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+          <h1 className="mb-1 text-2xl font-semibold tracking-tight sm:mb-2 sm:text-4xl">
             {t("home.title.solve")}
           </h1>
           <p className="mb-0 text-muted">{t(`solverWizard.sub.${step}`)}</p>

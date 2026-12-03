@@ -87,7 +87,7 @@ export function SolverInputPanel({
   return (
     <Surface>
       <PanelHeader
-        className="px-6 pt-6 pb-2"
+        className="px-4 pt-4 pb-1 sm:px-6 sm:pt-6 sm:pb-2"
         icon={<PencilSquare />}
         title={
           mode === "scramble"
@@ -96,7 +96,7 @@ export function SolverInputPanel({
         }
       />
 
-      <div className="px-6 pb-6">
+      <div className="px-4 pb-4 sm:px-6 sm:pb-6">
         {solving ? (
           <div className="rounded-panel px-4 py-3 text-sm bg-info-soft text-ink mb-4">
             <strong>BUFFER / UF (C)</strong> · UBL (A)
@@ -163,7 +163,7 @@ export function SolverInputPanel({
         ) : (
           <>
             {statePainter}
-            <div className="mt-4">
+            <div className="mt-3 sm:mt-4">
               <StatusFeedback
                 tone={
                   !stateValidation
@@ -221,7 +221,7 @@ export function SolverInputPanel({
           </div>
         ) : (
           <div className="flex flex-wrap items-center gap-2 mt-3">
-            <span className="text-sm text-muted">{stateHint ?? t("home.stateHint")}</span>
+            <span className="text-sm text-muted max-sm:hidden">{stateHint ?? t("home.stateHint")}</span>
             <Button
               variant={cameraProminent ? "soft" : "link"}
               size="sm"
@@ -325,7 +325,7 @@ export function SolverInputPanel({
             }
             onClick={onSolve}
             className={cn(
-              "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold leading-none transition focus-visible:ring-4 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50 bg-primary text-on-primary hover:bg-primary-hover px-6 py-3 text-base w-full mt-6"
+              "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold leading-none transition focus-visible:ring-4 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50 bg-primary text-on-primary hover:bg-primary-hover px-6 py-3 text-base w-full mt-4 sm:mt-6"
             )}
           >
             <Play className="text-lg mr-1" aria-hidden="true" />
