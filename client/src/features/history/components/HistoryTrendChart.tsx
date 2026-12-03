@@ -12,7 +12,7 @@ import type { HistoryTrendPoint } from "../lib/historyView";
 export function HistoryTrendChart({ chart }: { chart: HistoryTrendPoint[] }) {
   const { t } = useLanguage();
   return (
-    <section className="rounded-card bg-surface p-5 sm:p-6">
+    <section className="rounded-card bg-surface p-4 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-base font-semibold tracking-tight mb-0">
           {t("history.trendTitle")}
@@ -28,7 +28,7 @@ export function HistoryTrendChart({ chart }: { chart: HistoryTrendPoint[] }) {
           </span>
         </div>
       </div>
-      <div className="mt-4 h-56">
+      <div className="mt-3 h-44 sm:mt-4 sm:h-56">
         <ResponsiveContainer width="100%" height="100%">
           <LineChart data={chart} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
             <XAxis dataKey="solve" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: "var(--muted)" }} />
