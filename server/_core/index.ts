@@ -14,6 +14,7 @@ import { serveStatic } from "./vite";
 import { applyBodyLimits } from "./bodyLimits";
 import { configureProxyTrust } from "./proxy";
 import { securityHeaders } from "./securityHeaders";
+import { nativeCors } from "./nativeCors";
 import { databaseReady } from "../db/core";
 
 dotenv.config();
@@ -45,6 +46,7 @@ async function startServer() {
   app.use(securityHeaders());
   app.use(compression());
   configureProxyTrust(app, process.env.TRUST_PROXY);
+  app.use("/api", nativeCors());
   applyBodyLimits(app);
   app.get("/_app/health", (_req, res) => {
     res.status(200).json({ ok: true });

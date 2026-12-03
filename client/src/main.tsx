@@ -2,6 +2,7 @@ import { trpc } from "@/lib/trpc";
 import { applyTheme, readTheme } from "@/lib/theme";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { httpBatchLink } from "@trpc/client";
+import { apiBaseUrl, apiFetch } from "@/lib/nativeApp";
 import { createRoot } from "react-dom/client";
 import type { ComponentType, ReactElement } from "react";
 import superjson from "superjson";
@@ -51,14 +52,9 @@ queryClient.getMutationCache().subscribe(event => {
 const trpcClient = trpc.createClient({
   links: [
     httpBatchLink({
-      url: "/api/trpc",
+      url: `${apiBaseUrl()}/api/trpc`,
       transformer: superjson,
-      fetch(input, init) {
-        return globalThis.fetch(input, {
-          ...(init ?? {}),
-          credentials: "include",
-        });
-      },
+      fetch: apiFetch,
     }),
   ],
 });

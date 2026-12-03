@@ -53,26 +53,40 @@ export function cfopAccountCookieOptions(req: Request) {
   return { httpOnly: true, path: "/", sameSite: secure ? ("none" as const) : ("lax" as const), secure, maxAge: SESSION_DAYS * 24 * 60 * 60 * 1000 };
 }
 
+/** App native (Capacitor) không giữ cookie chéo origin ổn định nên gửi token qua header Authorization. */
+export const NATIVE_CLIENT_HEADER = "x-cfop-client";
+export const NATIVE_SESSION_HEADER = "x-cfop-session-token";
+
+function readSessionToken(req: Request): string | undefined {
+  const authorization = req.headers.authorization;
+  if (authorization?.toLowerCase().startsWith("bearer ")) {
+    const token = authorization.slice(7).trim();
+    if (token) return token;
+  }
+  return parseCookie(req.headers.cookie ?? "")[CFOP_ACCOUNT_COOKIE];
+}
+
 export async function createCfopAccountBrowserSession(req: Request, res: Response, accountId: number) {
   const rawToken = randomBytes(32).toString("base64url");
   const expiresAt = new Date(Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000);
   await createCfopAccountSession(accountId, hashSessionToken(rawToken), expiresAt);
   res.cookie(CFOP_ACCOUNT_COOKIE, rawToken, cfopAccountCookieOptions(req));
+  if (req.headers[NATIVE_CLIENT_HEADER] === "native") res.setHeader(NATIVE_SESSION_HEADER, rawToken);
 }
 
 export async function getCfopAccountFromRequest(req: Request) {
-  const rawToken = parseCookie(req.headers.cookie ?? "")[CFOP_ACCOUNT_COOKIE];
+  const rawToken = readSessionToken(req);
   if (!rawToken) return null;
   return findCfopAccountBySessionHash(hashSessionToken(rawToken));
 }
 
 export async function clearCfopAccountBrowserSession(req: Request, res: Response) {
-  const rawToken = parseCookie(req.headers.cookie ?? "")[CFOP_ACCOUNT_COOKIE];
+  const rawToken = readSessionToken(req);
   if (rawToken) await revokeCfopAccountSession(hashSessionToken(rawToken));
   res.clearCookie(CFOP_ACCOUNT_COOKIE, { ...cfopAccountCookieOptions(req), maxAge: 0 });
 }
 
 export function currentSessionTokenHash(req: Request): string | null {
-  const rawToken = parseCookie(req.headers.cookie ?? "")[CFOP_ACCOUNT_COOKIE];
+  const rawToken = readSessionToken(req);
   return rawToken ? hashSessionToken(rawToken) : null;
 }
