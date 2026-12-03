@@ -1,4 +1,5 @@
 import type { FormEvent } from "react";
+import { X } from "@/components/ui/Icon";
 import {
   Dialog,
   DialogContent,
@@ -68,7 +69,7 @@ export function CfopAuthDialog({
       }}
     >
       <DialogContent>
-        <DialogHeader className="items-start gap-4">
+        <DialogHeader className="flex-row items-start gap-4">
           <div className="grow">
             <DialogTitle>
               {mode === "login"
@@ -82,12 +83,12 @@ export function CfopAuthDialog({
           <IconButton
             className="ml-auto h-8 w-8 shrink-0 text-muted hover:bg-surface-3 hover:text-ink"
             label={t("account.dialog.close")}
-            icon={null}
+            icon={<X aria-hidden="true" />}
             onClick={onClose}
           />
         </DialogHeader>
-        <form onSubmit={onSubmit}>
-          <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
+        <form onSubmit={onSubmit} className="flex min-h-0 flex-1 flex-col">
+          <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-6 sm:py-5">
             <div
               className="inline-flex flex-wrap items-center gap-1 w-full mb-4"
               role="group"

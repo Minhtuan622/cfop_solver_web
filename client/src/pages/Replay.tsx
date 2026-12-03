@@ -4,6 +4,7 @@ import { SolutionSteps } from "@/components/common/SolutionSteps";
 import { PuzzleScramblePreview } from "@/components/common/PuzzleScramblePreview";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { Play } from "@/components/ui/Icon";
+import { PhoneCollapse } from "@/components/common/PhoneCollapse";
 import { EmptyState, PageHeader, SectionCard } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { parseReplayLink } from "@/lib/replayLink";
@@ -82,7 +83,7 @@ export default function Replay() {
 
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-4 sm:px-6 lg:px-8 lg:py-6">
-      <PageHeader title={t("replay.title")} description={`${timerEventLabel(link.eventId, language)} · ${result}`} />
+      <PageHeader title={t("replay.title")} description={`${timerEventLabel(link.eventId, language)} · ${result}`} compactOnMobile />
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <SectionCard title={t("replay.cube")}>
           <div className="h-72 sm:h-96">
@@ -106,12 +107,14 @@ export default function Replay() {
               <dd className="m-0 text-right font-semibold tabular-nums">{tps ?? "—"}</dd>
             </dl>
           </SectionCard>
+          <PhoneCollapse title={t("replay.scramble")}>
           <SectionCard title={t("replay.scramble")}>
             <p className="m-0 break-words font-mono text-sm text-ink">{link.scramble}</p>
             <Link href={buildTimerPath(link.eventId, link.scramble)} className={`${buttonClass("secondary", "md")} mt-3 inline-flex`}>
               {t("replay.tryScramble")}
             </Link>
           </SectionCard>
+          </PhoneCollapse>
         </div>
         {/* Cả hàng dưới: lời giải dài (4×4, 5×5 hơn 15 giai đoạn) chảy hai cột thay vì kéo cột phải dài hơn khối 3D. */}
         <SectionCard title={t("replay.solution")} className="lg:col-span-2">

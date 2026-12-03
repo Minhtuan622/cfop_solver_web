@@ -37,6 +37,7 @@ import {
   type StudyState,
 } from "@/features/last-layer";
 import { StudyCasePanel } from "./StudyCasePanel";
+import { PhoneCollapse } from "@/components/common/PhoneCollapse";
 import { StudySchedulePanel } from "./StudySchedulePanel";
 import { StudyToolbar, type StudyLane } from "./StudyToolbar";
 import { StudyHome } from "./StudyHome";
@@ -459,7 +460,7 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
                 button={
                   <>
                     <Download className="text-base" aria-hidden="true" />
-                    <span>{t("study.backupMenu")}</span>
+                    <span className="max-sm:sr-only">{t("study.backupMenu")}</span>
                   </>
                 }
               >
@@ -538,6 +539,7 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
               />
             </div>
             <div className="col-span-12 xl:col-span-4">
+              <PhoneCollapse title={t("study.scheduleLabel")} summary={t("study.schedule.dueSummary", { count: weeklyTotal })}>
               <StudySchedulePanel
                 schedule={weeklySchedule}
                 totalDue={weeklyTotal}
@@ -546,6 +548,7 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
                 celebration={celebrated}
                 onDismissCelebration={() => setCelebrated(false)}
               />
+              </PhoneCollapse>
             </div>
           </div>
 
