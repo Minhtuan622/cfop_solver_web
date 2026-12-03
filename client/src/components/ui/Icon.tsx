@@ -77,6 +77,7 @@ import {
   Tag as TagGlyph,
   Timer as TimerGlyph,
   TimerReset as TimerResetGlyph,
+  SlidersHorizontal as SlidersHorizontalGlyph,
   Trash2 as Trash2Glyph,
   Trophy as TrophyGlyph,
   Undo2 as Undo2Glyph,
@@ -179,6 +180,7 @@ export const Tag = icon(TagGlyph);
 export const Timer = icon(TimerGlyph);
 export const TimerReset = icon(TimerResetGlyph);
 export const Translate = icon(TranslateGlyph);
+export const SlidersHorizontal = icon(SlidersHorizontalGlyph);
 export const Trash2 = icon(Trash2Glyph);
 export const Trophy = icon(TrophyGlyph);
 export const Undo2 = icon(Undo2Glyph);

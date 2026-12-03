@@ -37,6 +37,7 @@ export function TimerAnalyticsPanel({
   formatMetric,
   latestSolution,
   latestEfficiency,
+  defaultOpen = false,
 }: {
   isMultiBlind: boolean;
   eventId: TimerEventId;
@@ -54,12 +55,15 @@ export function TimerAnalyticsPanel({
   formatMetric: (value: number | null | undefined) => string;
   latestSolution: SolveHistoryEntry | undefined;
   latestEfficiency: ReturnType<typeof solutionEfficiency> | null;
+  /** Trong bảng Tùy chọn trên điện thoại: mở sẵn, bỏ khoảng cách phía trên. */
+  defaultOpen?: boolean;
 }) {
   const { language, t } = useLanguage();
   return (
     <details
       data-focus-hide
-      className="group mt-6 rounded-card bg-surface"
+      open={defaultOpen || undefined}
+      className={defaultOpen ? "group rounded-card bg-surface" : "group mt-6 rounded-card bg-surface"}
     >
       <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 text-base font-semibold tracking-tight sm:px-6">
         {t("timer.analyticsTitle")}

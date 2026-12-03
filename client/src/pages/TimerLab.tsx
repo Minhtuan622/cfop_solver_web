@@ -2,11 +2,14 @@ import { supportsSolutionInput } from "@/lib/solutionNotation";
 import {
   Bluetooth,
   ClipboardCheck,
+  BarChart3,
   Dices,
+  History,
   MoreHorizontal,
   Timer,
 } from "@/components/ui/Icon";
-import { cn } from "@/lib/utils";
+import { OptionsGroup, OptionsRow, OptionsSheet } from "@/components/common/OptionsSheet";
+import { Sheet } from "@/components/ui/Sheet";
 import { useSearch } from "wouter";
 import {
   useEffect,
@@ -181,6 +184,8 @@ export default function TimerLab() {
   const [devicesOpen, setDevicesOpen] = useState(false);
   /** Điện thoại: phiên, luyện case và thiết bị gom vào một menu để scramble, đồng hồ và ảnh xem trước gọn trong màn hình. */
   const [moreOpen, setMoreOpen] = useState(false);
+  const [recentOpen, setRecentOpen] = useState(false);
+  const [analyticsOpen, setAnalyticsOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<SolveHistoryEntry | null>(null);
   const scrambleRequest = useRef(0);
 
@@ -510,46 +515,8 @@ export default function TimerLab() {
     setEntries(updateSolveHistory(entry.id, { penalty: next }));
     if (latestRecorded?.id === entry.id) setLatestRecorded({ ...latestRecorded, penalty: next });
   };
-  return (
-    <div>
-      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 pt-1 sm:py-4 lg:py-6 pb-24 lg:pb-12">
-        {
-          <>
-            <h1 className="sr-only">{t("timer.title")}</h1>
-            <div
-              data-focus-hide
-              className="flex flex-wrap items-center justify-between gap-3 max-sm:hidden"
-            >
-              <TimerResultsTabs active="timer" />
-              <Button
-                variant="ghost"
-                size="md"
-                className="sm:hidden"
-                aria-expanded={moreOpen}
-                aria-controls="timer-more"
-                onClick={() => setMoreOpen(open => !open)}
-                icon={<MoreHorizontal aria-hidden="true" />}
-              >
-                {t("timer.moreOptions")}
-              </Button>
-              {!isMultiBlind ? (
-                <Button
-                  variant="ghost"
-                  size="md"
-                  className="max-sm:hidden"
-                  aria-expanded={devicesOpen}
-                  aria-controls="timer-devices"
-                  onClick={() => setDevicesOpen(open => !open)}
-                  icon={<Bluetooth aria-hidden="true" />}
-                >
-                  {smartCube.status === "connected" || bluetooth.status === "connected"
-                    ? t("timer.devicesConnected")
-                    : t("timer.devices")}
-                </Button>
-              ) : null}
-            </div>
-            {devicesOpen && !isMultiBlind ? (
-              <div id="timer-devices" data-focus-hide className={cn("mt-3", !moreOpen && "max-sm:hidden")}>
+  const deviceBars = (
+    <>
                 <SmartCubeBar
                   status={smartCube.status}
                   cubeName={smartCube.cubeName}
@@ -566,6 +533,83 @@ export default function TimerLab() {
                   onConnect={() => void bluetooth.connect()}
                   onDisconnect={bluetooth.disconnect}
                 />
+    </>
+  );
+  const renderSessionBar = (className?: string) => (
+    <SessionBar
+      className={className}
+                  sessions={eventSessions}
+                  sessionId={activeSessionId}
+                  counts={sessionCounts}
+                  actions={{
+                    onSelect: id => chooseSession(id),
+                    onCreate: name => {
+                      const created = createSession({ name, eventId });
+                      setAllSessions(readSessions());
+                      chooseSession(created.id);
+                    },
+                    onRename: (id, name) => setAllSessions(renameSession(id, name)),
+                    onMergeInto: (fromId, targetId) => {
+                      setEntries(reassignSolveSession(fromId, targetId === DEFAULT_SESSION_ID ? undefined : targetId));
+                      setAllSessions(removeSession(fromId));
+                      chooseSession(targetId);
+                    },
+                  }}
+                />
+  );
+  const practiceBar = (
+    <PracticeBar selection={practiceKind} draw={practiceKind === "standard" ? null : practiceDraw} loading={scrambleLoading} onSelect={choosePractice} />
+  );
+  const renderAnalytics = (defaultOpen = false) => (
+    <TimerAnalyticsPanel
+      defaultOpen={defaultOpen}
+      isMultiBlind={isMultiBlind}
+      eventId={eventId}
+      eventLabel={eventLabel}
+      eventEntries={eventEntries}
+      progress={progress}
+      eventWcaRows={eventWcaRows}
+      hasWcaId={Boolean(accountQuery.data?.wcaId)}
+      wcaLoading={wcaProfileQuery.isLoading}
+      wcaUnavailable={wcaProfileQuery.isError}
+      hasWcaRecord={Boolean(eventWcaRecord)}
+      pb={pb}
+      averages={averages}
+      totalCount={visibleEntries.length}
+      formatMetric={metric}
+      latestSolution={latestSolution}
+      latestEfficiency={latestEfficiency}
+    />
+  );
+  return (
+    <div>
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 pt-1 sm:py-4 lg:py-6 pb-24 lg:pb-12">
+        {
+          <>
+            <h1 className="sr-only">{t("timer.title")}</h1>
+            <div
+              data-focus-hide
+              className="flex flex-wrap items-center justify-between gap-3 max-sm:hidden"
+            >
+              <TimerResultsTabs active="timer" />
+              {!isMultiBlind ? (
+                <Button
+                  variant="ghost"
+                  size="md"
+                  aria-expanded={devicesOpen}
+                  aria-controls="timer-devices"
+                  onClick={() => setDevicesOpen(open => !open)}
+                  icon={<Bluetooth aria-hidden="true" />}
+                >
+                  {smartCube.status === "connected" || bluetooth.status === "connected"
+                    ? t("timer.devicesConnected")
+                    : t("timer.devices")}
+                </Button>
+              ) : null}
+            </div>
+            {devicesOpen && !isMultiBlind ? (
+              <div id="timer-devices" data-focus-hide className="mt-3 max-sm:hidden">
+                {deviceBars}
               </div>
             ) : null}
 
@@ -594,48 +638,14 @@ export default function TimerLab() {
                     ))}
                   </Select>
                 </label>
-                <SessionBar
-                  className={cn("order-3 w-full sm:order-2 sm:w-auto", !moreOpen && "max-sm:hidden")}
-                  sessions={eventSessions}
-                  sessionId={activeSessionId}
-                  counts={sessionCounts}
-                  actions={{
-                    onSelect: id => chooseSession(id),
-                    onCreate: name => {
-                      const created = createSession({ name, eventId });
-                      setAllSessions(readSessions());
-                      chooseSession(created.id);
-                    },
-                    onRename: (id, name) => setAllSessions(renameSession(id, name)),
-                    onMergeInto: (fromId, targetId) => {
-                      setEntries(reassignSolveSession(fromId, targetId === DEFAULT_SESSION_ID ? undefined : targetId));
-                      setAllSessions(removeSession(fromId));
-                      chooseSession(targetId);
-                    },
-                  }}
-                />
-                {moreOpen && !isMultiBlind ? (
-                  <Button
-                    variant="soft"
-                    size="md"
-                    className="order-4 w-full justify-start px-3.5 sm:hidden"
-                    aria-expanded={devicesOpen}
-                    aria-controls="timer-devices"
-                    onClick={() => setDevicesOpen(open => !open)}
-                    icon={<Bluetooth aria-hidden="true" />}
-                  >
-                    {t("timer.devices")}
-                  </Button>
-                ) : null}
+                {renderSessionBar("order-3 w-full max-sm:hidden sm:order-2 sm:w-auto")}
                 <div className="order-2 flex items-center gap-2 sm:order-3">
                   <RoundButton
                     label={t("timer.moreOptions")}
                     icon={<MoreHorizontal />}
-                    aria-expanded={moreOpen}
-                    aria-controls="timer-more"
-                    onClick={() => setMoreOpen(open => !open)}
+                    aria-haspopup="dialog"
+                    onClick={() => setMoreOpen(true)}
                     title={t("timer.moreOptions")}
-                    tone={moreOpen ? "primary" : undefined}
                     className="sm:hidden"
                   />
                   <RoundButton
@@ -668,8 +678,8 @@ export default function TimerLab() {
                 </div>
               </div>
               {practiceEvent ? (
-                <div data-focus-hide className={cn(!moreOpen && "max-sm:hidden")}>
-                  <PracticeBar selection={practiceKind} draw={practiceKind === "standard" ? null : practiceDraw} loading={scrambleLoading} onSelect={choosePractice} />
+                <div data-focus-hide className="max-sm:hidden">
+                  {practiceBar}
                 </div>
               ) : null}
               <div
@@ -891,8 +901,9 @@ export default function TimerLab() {
                 onDelete={setDeleteTarget}
               />
             </div>
-            <div className={cn(!moreOpen && "max-sm:hidden")}>
             <TimerRecentSheet
+              open={recentOpen}
+              onOpenChange={setRecentOpen}
               entries={visibleEntries}
               isMultiBlind={isMultiBlind}
               pb={pb}
@@ -904,28 +915,36 @@ export default function TimerLab() {
               onEdit={entry => editor.open(entry)}
               onDelete={setDeleteTarget}
             />
-            </div>
 
-            <div className={cn(!moreOpen && "max-sm:hidden")}>
-            <TimerAnalyticsPanel
-              isMultiBlind={isMultiBlind}
-              eventId={eventId}
-              eventLabel={eventLabel}
-              eventEntries={eventEntries}
-              progress={progress}
-              eventWcaRows={eventWcaRows}
-              hasWcaId={Boolean(accountQuery.data?.wcaId)}
-              wcaLoading={wcaProfileQuery.isLoading}
-              wcaUnavailable={wcaProfileQuery.isError}
-              hasWcaRecord={Boolean(eventWcaRecord)}
-              pb={pb}
-              averages={averages}
-              totalCount={visibleEntries.length}
-              formatMetric={metric}
-              latestSolution={latestSolution}
-              latestEfficiency={latestEfficiency}
-            />
-            </div>
+            <div className="max-sm:hidden">{renderAnalytics()}</div>
+
+            <OptionsSheet open={moreOpen} onOpenChange={setMoreOpen} title={t("timer.moreOptions")}>
+              <OptionsGroup title={t("timer.session.label")}>{renderSessionBar("w-full")}</OptionsGroup>
+              {practiceEvent ? <OptionsGroup title={t("timer.practice.label")}>{practiceBar}</OptionsGroup> : null}
+              {!isMultiBlind ? <OptionsGroup title={t("timer.devices")}>{deviceBars}</OptionsGroup> : null}
+              <OptionsGroup title={t("timer.options.data")}>
+                <OptionsRow
+                  icon={<History aria-hidden="true" />}
+                  label={t("timer.recent.title")}
+                  hint={t("timer.digestAo5", { value: metric(averages.ao5) })}
+                  onClick={() => {
+                    setMoreOpen(false);
+                    setRecentOpen(true);
+                  }}
+                />
+                <OptionsRow
+                  icon={<BarChart3 aria-hidden="true" />}
+                  label={t("timer.analyticsTitle")}
+                  onClick={() => {
+                    setMoreOpen(false);
+                    setAnalyticsOpen(true);
+                  }}
+                />
+              </OptionsGroup>
+            </OptionsSheet>
+            <Sheet open={analyticsOpen} onOpenChange={setAnalyticsOpen} title={t("timer.analyticsTitle")}>
+              {renderAnalytics(true)}
+            </Sheet>
 
             <TimerMetricDialog
               selectedMetric={selectedMetric}

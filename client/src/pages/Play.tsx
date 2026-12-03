@@ -3,6 +3,7 @@ import { Link } from "wouter";
 import { toast } from "sonner";
 import { Grid, MoreHorizontal, RotateCcw, Timer } from "@/components/ui/Icon";
 import { RoundButton } from "@/components/ui/DesignSystem";
+import { OptionsGroup, OptionsSheet } from "@/components/common/OptionsSheet";
 import { PageHeader } from "@/components/ui/StudioUI";
 import { PlayClearDialog } from "@/features/play/components/PlayClearDialog";
 import { PlayCubeOverlay } from "@/features/play/components/PlayCubeOverlay";
@@ -345,7 +346,7 @@ export default function PlayPage() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2">
                 <PlayModeTabs mode={mode} onChange={switchMode} />
-                <div className={cn(!moreOpen && "max-sm:hidden")}>
+                <div className="max-sm:hidden">
                   <PlayPuzzleTabs puzzle={puzzle} onChange={switchPuzzle} disabled={raceBusy} />
                 </div>
                 <div className="ml-auto flex items-center gap-2 sm:hidden">
@@ -360,13 +361,12 @@ export default function PlayPage() {
                   <RoundButton
                     label={t("timer.moreOptions")}
                     icon={<MoreHorizontal />}
-                    tone={moreOpen ? "primary" : "soft"}
-                    aria-expanded={moreOpen}
-                    onClick={() => setMoreOpen(open => !open)}
+                    aria-haspopup="dialog"
+                    onClick={() => setMoreOpen(true)}
                   />
                 </div>
               </div>
-              <div className={cn("flex flex-wrap items-center gap-2 text-xs font-semibold text-muted", !moreOpen && "max-sm:hidden")}>
+              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-muted max-sm:hidden">
                 <span className="rounded-full bg-surface-2 px-3 py-1.5">
                   {t("play.movesLabel", { count: moveCount })}
                 </span>
@@ -458,7 +458,7 @@ export default function PlayPage() {
           </div>
         </section>
 
-        <aside className={cn("col-span-12 flex flex-col gap-6 xl:col-span-4", !moreOpen && "max-sm:hidden")}>
+        <aside className="col-span-12 flex flex-col gap-6 max-sm:hidden xl:col-span-4">
           <PlayHistoryPanel
             entries={puzzleEntries}
             puzzleLabel={playPuzzleLabel(puzzle)}
@@ -469,6 +469,23 @@ export default function PlayPage() {
           <PlayKeysPanel open={keysOpen} onToggle={() => setKeysOpen(open => !open)} puzzle={puzzle} />
         </aside>
       </div>
+
+      <OptionsSheet open={moreOpen} onOpenChange={setMoreOpen} title={t("timer.moreOptions")}>
+        <OptionsGroup title={t("play.options.puzzle")}>
+          <PlayPuzzleTabs puzzle={puzzle} onChange={switchPuzzle} disabled={raceBusy} />
+        </OptionsGroup>
+        <OptionsGroup title={t("play.options.history")}>
+          <PlayHistoryPanel
+            entries={puzzleEntries}
+            puzzleLabel={playPuzzleLabel(puzzle)}
+            onDelete={id => setEntries(deletePlayHistory(id))}
+            onClear={() => setClearOpen(true)}
+          />
+        </OptionsGroup>
+        <OptionsGroup title={t("play.options.keys")}>
+          <PlayKeysPanel open={keysOpen} onToggle={() => setKeysOpen(open => !open)} puzzle={puzzle} />
+        </OptionsGroup>
+      </OptionsSheet>
 
       <PlayClearDialog
         open={clearOpen}
