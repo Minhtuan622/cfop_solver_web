@@ -145,7 +145,7 @@ describe("my WCA competitions", () => {
     expect(screen.getByRole("heading", { name: /Đã tham gia/ })).toBeInTheDocument();
     expect(screen.getByText("Giải SapToi")).toBeInTheDocument();
     expect(screen.getByText("Giải DaQua")).toBeInTheDocument();
-    expect(screen.getByText(/3 môn · 5 vòng/)).toBeInTheDocument();
+    expect(screen.getByText(/3 nội dung · 5 vòng/)).toBeInTheDocument();
     expect(screen.getByText(/2 bục/)).toBeInTheDocument();
     expect(screen.getByText(/12 giải đã thi/)).toBeInTheDocument();
     expect(screen.getByText(/1 vàng · 2 bạc · 3 đồng/)).toBeInTheDocument();
@@ -208,7 +208,7 @@ describe("my WCA competitions", () => {
     expect(within(dialog).getByRole("heading", { name: "Giải SapToi" })).toBeInTheDocument();
     expect(screen.getByText("3x3x3 Cube, Round 1")).toBeInTheDocument();
     expect(screen.getByText(/10:00–11:00/)).toBeInTheDocument();
-    expect(screen.getByText(/Bạn đã đăng ký 1 môn/)).toBeInTheDocument();
+    expect(screen.getByText(/Bạn đã đăng ký 1 nội dung/)).toBeInTheDocument();
     expect(screen.getByText("Delegate A")).toBeInTheDocument();
     expect(screen.getByText(/40 người đăng ký công khai/)).toBeInTheDocument();
     expect(within(dialog).getByText(/Còn 12 chỗ/)).toBeInTheDocument();

@@ -31,7 +31,7 @@ describe("Settings cuber solution choices", () => {
 
   it("shows the direct tier preference and changes its current value", () => {
     render(<LanguageProvider><ThemeProvider><Settings /></ThemeProvider></LanguageProvider>);
-    const toggle = screen.getByRole("switch", { name: /Ưu tiên direct đúng tier/ });
+    const toggle = screen.getByRole("switch", { name: /Ưu tiên mở đầu trực tiếp đúng mức/ });
     expect((toggle as HTMLInputElement).checked).toBe(false);
     fireEvent.click(toggle);
     expect((toggle as HTMLInputElement).checked).toBe(true);
@@ -39,7 +39,7 @@ describe("Settings cuber solution choices", () => {
 
   it("shows and autosaves the direct node budget", async () => {
     render(<LanguageProvider><ThemeProvider><Settings /></ThemeProvider></LanguageProvider>);
-    const threshold = screen.getAllByRole("slider", { name: /Node budget direct/ }).at(-1) as HTMLInputElement;
+    const threshold = screen.getAllByRole("slider", { name: /Ngân sách nút cho mở đầu trực tiếp/ }).at(-1) as HTMLInputElement;
     expect(threshold.value).toBe("5000");
     fireEvent.change(threshold, { target: { value: "12500" } });
     expect(threshold.value).toBe("12500");

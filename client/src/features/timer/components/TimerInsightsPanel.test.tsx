@@ -24,7 +24,7 @@ describe("TimerInsightsPanel", () => {
   it("shows an empty state without solves", () => {
     renderPanel([]);
     expect(screen.queryByRole("table")).toBeNull();
-    expect(screen.getByText(/solve/i)).toBeTruthy();
+    expect(screen.getByText(/lượt giải/i)).toBeTruthy();
   });
 
   it("renders the heatmap, the sub-X picker and the comparison table", () => {

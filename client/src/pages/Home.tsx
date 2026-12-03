@@ -979,7 +979,9 @@ export default function Home() {
               subtitle={solutionSubtitle}
               eyebrow={
                 solverKind === "bld"
-                  ? "3-STYLE · MEMO"
+                  ? language === "vi"
+                    ? "3-STYLE · GHI NHỚ"
+                    : "3-STYLE · MEMO"
                   : hasResult
                     ? `${t("guide.step")} · ${String(cursor).padStart(2, "0")} / ${String(totalMoves).padStart(2, "0")}`
                     : undefined

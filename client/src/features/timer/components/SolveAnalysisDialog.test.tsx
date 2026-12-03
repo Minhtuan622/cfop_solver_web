@@ -62,7 +62,7 @@ describe("SolveAnalysisDialog", () => {
     const pauses = await screen.findByTestId("analysis-pauses");
     expect(within(pauses).getByText("1.55s")).toBeTruthy();
     await waitFor(() => expect(screen.queryByText("Đang tải…")).toBeNull(), { timeout: 10_000 });
-    const link = (await screen.findAllByRole("link", { name: "Luyện case" }))[0];
+    const link = (await screen.findAllByRole("link", { name: "Luyện trường hợp" }))[0];
     expect(link.getAttribute("href")).toMatch(/^\/learn\/review\?lane=cfop&case=OLL-(26|27)$/);
   });
 

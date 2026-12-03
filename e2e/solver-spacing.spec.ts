@@ -25,7 +25,7 @@ test("panel nhập scramble không dính các khối", async ({ page }) => {
     12
   );
 
-  await page.getByRole("button", { name: "Trạng thái cube" }).click();
+  await page.getByRole("button", { name: "Trạng thái khối" }).click();
   await page.getByText("Dán chuỗi 54 sticker").click();
   const gap = await page
     .locator("details", { hasText: "Dán chuỗi 54 sticker" })

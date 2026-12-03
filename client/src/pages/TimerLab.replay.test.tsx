@@ -55,12 +55,12 @@ describe("Timer replay với solution đã lưu", () => {
     render(<LanguageProvider><TimerLab /></LanguageProvider>);
     fireEvent.click(screen.getByRole("button", { name: /PB/ }));
 
-    const replayAction = await screen.findByRole("button", { name: "Phát solution" });
+    const replayAction = await screen.findByRole("button", { name: "Phát lời giải" });
     fireEvent.click(replayAction);
 
-    expect(await screen.findByText("PHÁT LẠI SOLUTION THỰC TẾ")).toBeInTheDocument();
+    expect(await screen.findByText("PHÁT LẠI LỜI GIẢI THỰC TẾ")).toBeInTheDocument();
     expect(screen.getByText("D' L'")).toBeInTheDocument();
-    const replayDialog = screen.getByRole("dialog", { name: "PHÁT LẠI SOLUTION THỰC TẾ" });
+    const replayDialog = screen.getByRole("dialog", { name: "PHÁT LẠI LỜI GIẢI THỰC TẾ" });
     expect(within(replayDialog).getByText("MOVES")).toBeInTheDocument();
     expect(within(replayDialog).getByText(/TPS 0\.50/)).toBeInTheDocument();
     expect(screen.queryByText(/0 \/ 2/)).not.toBeInTheDocument();
@@ -69,10 +69,10 @@ describe("Timer replay với solution đã lưu", () => {
     expect(screen.getAllByTestId("puzzle-preview").at(-1)).toHaveTextContent("333 preview");
 
     const replayPlay = within(replayDialog).getByRole("button", {
-      name: "Phát solution",
+      name: "Phát lời giải",
     });
     fireEvent.click(replayPlay);
-    expect(screen.getByText("PHÁT LẠI SOLUTION THỰC TẾ")).toBeInTheDocument();
+    expect(screen.getByText("PHÁT LẠI LỜI GIẢI THỰC TẾ")).toBeInTheDocument();
   });
 
   it("tách event Timer, tạo scramble mới và tắt công cụ CFOP khi chọn puzzle khác 3×3", async () => {

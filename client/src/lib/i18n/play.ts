@@ -22,10 +22,10 @@ export const playWords: Dictionary = {
   "play.keyGroupSlice": ["Slice", "Slices"],
   "play.keyGroupRotate": ["Xoay cả khối", "Rotations"],
   "play.keyGroupControl": ["Điều khiển", "Controls"],
-  "play.keyControlSpace": ["Scramble / bắt đầu · về layer 1/1", "Scramble / start · reset layers to 1/1"],
+  "play.keyControlSpace": ["Scramble / bắt đầu · về tầng 1/1", "Scramble / start · reset layers to 1/1"],
   "play.keyControlEscape": ["Huỷ ván (đang giải thì DNF)", "Cancel (DNF while solving)"],
-  "play.keyControlLeftLayer": ["Thu / giãn layer trái", "Shrink / extend left layer"],
-  "play.keyControlRightLayer": ["Thu / giãn layer phải", "Shrink / extend right layer"],
+  "play.keyControlLeftLayer": ["Thu / giãn tầng trái", "Shrink / extend left layer"],
+  "play.keyControlRightLayer": ["Thu / giãn tầng phải", "Shrink / extend right layer"],
   "play.keyControlCamera": ["Xoay góc nhìn", "Orbit the view"],
 
   "play.modeFree": ["Tự do", "Free play"],
@@ -56,7 +56,7 @@ export const playWords: Dictionary = {
   "play.newScramble": ["Scramble mới", "New scramble"],
   "play.movesLabel": ["{count} nước", "{count} moves"],
   "play.layersLabel": [
-    "Layer trái {oSl} · Layer phải {oSr}",
+    "Tầng trái {oSl} · tầng phải {oSr}",
     "Left layer {oSl} · Right layer {oSr}",
   ],
 
@@ -78,7 +78,7 @@ export const playWords: Dictionary = {
     "Rotations: T/Y = x · N/B = x' · ; = y · A = y' · P = z · Q = z'",
   ],
   "play.keyLayers": [
-    "Chọn layer: 3/4 thu/giãn layer trái · 7/8 thu/giãn layer phải · Space = về 1/1",
+    "Chọn tầng: 3/4 thu/giãn tầng trái · 7/8 thu/giãn tầng phải · Space = về 1/1",
     "Layers: 3/4 shrink/extend left · 7/8 shrink/extend right · Space = reset 1/1",
   ],
   "play.keyCamera": [
@@ -88,7 +88,7 @@ export const playWords: Dictionary = {
 
   "play.historyTitle": ["Lịch sử Rubik ảo", "Virtual solve history"],
   "play.historyNote": [
-    "Riêng biệt hoàn toàn — không tính vào solve 3×3×3 thật.",
+    "Riêng biệt hoàn toàn — không tính vào lượt giải 3×3×3 thật.",
     "Completely separate — never counted into your real 3×3×3 solves.",
   ],
   "play.historyEmpty": [
@@ -98,7 +98,7 @@ export const playWords: Dictionary = {
   "play.clearAll": ["Xóa toàn bộ", "Clear all"],
   "play.clearTitle": ["Xóa toàn bộ lịch sử Rubik ảo?", "Clear virtual solve history?"],
   "play.clearDetail": [
-    "Toàn bộ {count} lần giải ảo sẽ bị xóa vĩnh viễn. Không ảnh hưởng solve thật.",
+    "Toàn bộ {count} lần giải ảo sẽ bị xóa vĩnh viễn. Không ảnh hưởng lượt giải thật.",
     "All {count} virtual solves will be permanently deleted. Real solves are untouched.",
   ],
   "play.clearConfirm": ["Xóa tất cả", "Clear all"],

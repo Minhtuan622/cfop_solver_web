@@ -3,14 +3,14 @@ import { downloadFile } from "@/lib/browserDownload";
 
 export const F2L_SLOTS: F2LSlot[] = ["FR", "FL", "BL", "BR"];
 export const OPENING_OPTIONS: { value: OpeningMode; vi: string; en: string; compact: string }[] = [
-  { value: "cross", vi: "Cross chuẩn", en: "Standard Cross", compact: "CROSS" }, { value: "auto", vi: "Tự động · tầng cao nhất trong 8 nước", en: "Auto · highest tier within 8 moves", compact: "AUTO" },
+  { value: "cross", vi: "Cross chuẩn", en: "Standard Cross", compact: "CROSS" }, { value: "auto", vi: "Tự động · mức cao nhất trong 8 nước", en: "Auto · highest tier within 8 moves", compact: "AUTO" },
   { value: "xcross", vi: "XCross · Cross + 1 F2L", en: "XCross · Cross + 1 F2L", compact: "XCROSS" },
   { value: "xxcross", vi: "XXCross · Cross + 2 F2L", en: "XXCross · Cross + 2 F2L", compact: "XXCROSS" }, { value: "xxxcross", vi: "XXXCross · Cross + 3 F2L", en: "XXXCross · Cross + 3 F2L", compact: "XXXCROSS" },
   { value: "xxxxcross", vi: "XXXXCross · Full F2L", en: "XXXXCross · Full F2L", compact: "XXXXCROSS" },
 ];
 export const LAST_LAYER_OPTIONS: { value: LastLayerMode; vi: string; en: string; compact: string }[] = [
-  { value: "auto", vi: "Tự động · ZBLL → 1LLL → OLL/PLL", en: "Auto · ZBLL → 1LLL → OLL/PLL", compact: "AUTO" }, { value: "oll_pll", vi: "OLL + PLL · 2 pha", en: "OLL + PLL · 2 phases", compact: "OLL/PLL" },
-  { value: "zbll", vi: "ZBLL · cần EO", en: "ZBLL · EO required", compact: "ZBLL" }, { value: "1lll", vi: "1LLL · 1 pha", en: "1LLL · 1 phase", compact: "1LLL" },
+  { value: "auto", vi: "Tự động · ZBLL → 1LLL → OLL/PLL", en: "Auto · ZBLL → 1LLL → OLL/PLL", compact: "AUTO" }, { value: "oll_pll", vi: "OLL + PLL · 2 giai đoạn", en: "OLL + PLL · 2 phases", compact: "OLL/PLL" },
+  { value: "zbll", vi: "ZBLL · cần EO", en: "ZBLL · EO required", compact: "ZBLL" }, { value: "1lll", vi: "1LLL · 1 giai đoạn", en: "1LLL · 1 phase", compact: "1LLL" },
 ];
 
 const PHASE_LESSON_URL: Record<string, string> = {

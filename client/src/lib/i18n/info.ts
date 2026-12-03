@@ -21,7 +21,7 @@ export const infoWords: Dictionary = {
   "about.hero.cta": ["Thử giải khối", "Try the solver"],
   "about.featureTitle.solve": ["Giải khối", "Solve"],
   "about.featureTitle.timer": ["Bấm giờ", "Timer"],
-  "about.featureTitle.study": ["Học alg", "Learn algorithms"],
+  "about.featureTitle.study": ["Học công thức", "Learn algorithms"],
   "about.featureTitle.compete": ["Thi đấu", "Compete"],
   "about.mission.title": ["Mục tiêu", "Our goal"],
   "about.mission.body": [
@@ -30,15 +30,15 @@ export const infoWords: Dictionary = {
   ],
   "about.features.title": ["Bạn có thể làm gì", "What you can do"],
   "about.features.solve": [
-    "Giải khối 3×3 theo CFOP với báo cáo từng phase, khối 2D/3D và phát lại từng nước.",
+    "Giải khối 3×3 theo CFOP với báo cáo từng giai đoạn, khối 2D/3D và phát lại từng nước.",
     "Solve a 3×3 with CFOP, with a report for every phase, 2D/3D cube and move-by-move replay.",
   ],
   "about.features.timer": [
-    "Bấm giờ nhiều event với scramble chuẩn WCA, thống kê và lịch sử lượt giải.",
+    "Bấm giờ nhiều nội dung thi đấu với scramble chuẩn WCA, thống kê và lịch sử lượt giải.",
     "Time many events with WCA-style scrambles, statistics and a solve history.",
   ],
   "about.features.study": [
-    "Học alg (OLL, PLL, ZBLL, BLD…) với lịch ôn tập lặp lại ngắt quãng.",
+    "Học công thức (OLL, PLL, ZBLL, BLD…) với lịch ôn tập lặp lại ngắt quãng.",
     "Learn algorithms (OLL, PLL, ZBLL, BLD…) with a spaced-repetition review schedule.",
   ],
   "about.features.compete": [
@@ -125,7 +125,7 @@ export const infoWords: Dictionary = {
     "Learn from zero in the Roadmap tab, then enter a scramble or paint the six faces to see how to solve it stage by stage (beginner, CFOP, Roux).",
   ],
   "guide.study.summary": [
-    "Học các bộ alg OLL, PLL, ZBLL, BLD với lịch ôn 7 ngày.",
+    "Học các bộ công thức OLL, PLL, ZBLL, BLD với lịch ôn 7 ngày.",
     "Learn OLL, PLL, ZBLL and BLD sets with a 7-day review schedule.",
   ],
   "guide.play.summary": [
@@ -133,7 +133,7 @@ export const infoWords: Dictionary = {
     "Turn the 3×3 with the keyboard or on-screen buttons.",
   ],
   "guide.timer.summary": [
-    "Chọn event, làm theo scramble rồi bấm giờ; có inspection và +2/DNF.",
+    "Chọn nội dung thi đấu, làm theo scramble rồi bấm giờ; có quan sát và +2/DNF.",
     "Pick an event, follow the scramble and time yourself; inspection and +2/DNF included.",
   ],
   "guide.history.summary": [
@@ -162,22 +162,22 @@ export const infoWords: Dictionary = {
   ],
   "guide.solve.title": ["Giải khối", "Solve"],
   "guide.solve.body": [
-    "Nhập scramble hoặc tô trạng thái sáu mặt (gõ tay hoặc quét bằng camera), chọn opening (Cross, XCross… hoặc Tự động) rồi bấm giải. Xem lời giải theo từng phase, trên khối 2D/3D và phát lại từng nước.",
+    "Nhập scramble hoặc tô trạng thái sáu mặt (gõ tay hoặc quét bằng camera), chọn mở đầu (Cross, XCross… hoặc Tự động) rồi bấm giải. Xem lời giải theo từng giai đoạn, trên khối 2D/3D và phát lại từng nước.",
     "Enter a scramble or colour all six faces (by hand or by camera), choose an opening (Cross, XCross… or Auto) and press solve. Read the solution phase by phase, on the 2D/3D cube, and replay it move by move.",
   ],
   "guide.timer.title": ["Bấm giờ", "Timer"],
   "guide.timer.body": [
-    "Chọn event, làm theo scramble hiển thị rồi bấm giờ. Có inspection, +2/DNF, chế độ tập trung và hỗ trợ Smart Cube hoặc GAN Timer qua Bluetooth.",
+    "Chọn nội dung thi đấu, làm theo scramble hiển thị rồi bấm giờ. Có quan sát, +2/DNF, chế độ tập trung và hỗ trợ Smart Cube hoặc GAN Timer qua Bluetooth.",
     "Pick an event, follow the scramble shown, then start the timer. It has inspection, +2/DNF, a focus mode and support for Smart Cubes or GAN Timers over Bluetooth.",
   ],
   "guide.history.title": ["Kết quả", "History"],
   "guide.history.body": [
-    "Xem lịch sử lượt giải, các chỉ số như PB, Ao5, Ao12 và biểu đồ xu hướng. Lọc theo event, nhập từ csTimer hoặc xuất JSON/CSV.",
+    "Xem lịch sử lượt giải, các chỉ số như PB, Ao5, Ao12 và biểu đồ xu hướng. Lọc theo nội dung thi đấu, nhập từ csTimer hoặc xuất JSON/CSV.",
     "Browse past solves, stats such as PB, Ao5 and Ao12, and the trend chart. Filter by event, import from csTimer or export JSON/CSV.",
   ],
   "guide.study.title": ["Ôn tập", "Review"],
   "guide.study.body": [
-    "Học các bộ alg (OLL, PLL, ZBLL, 3-Style BLD và các khối khác). Hệ thống lên lịch ôn 7 ngày và theo dõi mục tiêu mỗi ngày.",
+    "Học các bộ công thức (OLL, PLL, ZBLL, 3-Style BLD và các khối khác). Hệ thống lên lịch ôn 7 ngày và theo dõi mục tiêu mỗi ngày.",
     "Learn algorithm sets (OLL, PLL, ZBLL, 3-Style BLD and other puzzles). A 7-day review schedule and a daily goal keep you on track.",
   ],
   "guide.play.title": ["Rubik ảo", "Virtual cube"],
@@ -197,7 +197,7 @@ export const infoWords: Dictionary = {
   ],
   "guide.wca.title": ["Giải WCA", "WCA"],
   "guide.wca.body": [
-    "Theo dõi lịch các giải WCA và kỷ lục thế giới. Trang Kỷ lục WCA có kỷ lục thế giới, châu lục, quốc gia và các kỷ lục vừa bị phá. Tab \"Giải của tôi\" liệt kê giải bạn đã, đang và sẽ tham gia (cần liên kết WCA ID trong hồ sơ), kèm lịch thi, môn đăng ký và kết quả. Tab \"Giải gần bạn\" liệt kê giải sắp tới theo quốc gia (có thể xếp theo khoảng cách). Tab \"Tìm kiếm\" mở hồ sơ người thi và trang giải, nơi có kết quả từng vòng, psych sheet và lịch thi. Tab \"Delegate & đội ngũ\" liệt kê delegate WCA và phiên bản TNoodle hiện hành.",
+    "Theo dõi lịch các giải WCA và kỷ lục thế giới. Trang Kỷ lục WCA có kỷ lục thế giới, châu lục, quốc gia và các kỷ lục vừa bị phá. Tab \"Giải của tôi\" liệt kê giải bạn đã, đang và sẽ tham gia (cần liên kết WCA ID trong hồ sơ), kèm lịch thi, nội dung đăng ký và kết quả. Tab \"Giải gần bạn\" liệt kê giải sắp tới theo quốc gia (có thể xếp theo khoảng cách). Tab \"Tìm kiếm\" mở hồ sơ người thi và trang giải, nơi có kết quả từng vòng, psych sheet và lịch thi. Tab \"Delegate & đội ngũ\" liệt kê delegate WCA và phiên bản TNoodle hiện hành.",
     "Follow the WCA competition calendar and world records. The WCA records page has world, continental and national records plus the ones broken most recently. The \"My competitions\" tab lists the competitions you attended, are attending and will attend (link your WCA ID in your profile), with the schedule, registered events and results. \"Near you\" lists upcoming competitions by country (sortable by distance). \"Search\" opens competitor profiles and competition pages with round-by-round results, psych sheets and schedules. \"Delegates & teams\" lists WCA delegates and the current TNoodle version.",
   ],
   "guide.settings.title": ["Cài đặt", "Settings"],

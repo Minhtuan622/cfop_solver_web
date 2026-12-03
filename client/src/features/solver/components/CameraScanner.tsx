@@ -129,7 +129,7 @@ export function CameraScanner({
       setFaceIndex(value => value + 1);
       setMessage(
         language === "vi"
-          ? `Đã lưu ${currentFace}. Xoay cube và quét mặt ${ORDER[faceIndex + 1]}.`
+          ? `Đã lưu ${currentFace}. Xoay khối và quét mặt ${ORDER[faceIndex + 1]}.`
           : `Saved ${currentFace}. Turn the cube and scan face ${ORDER[faceIndex + 1]}.`
       );
       return;

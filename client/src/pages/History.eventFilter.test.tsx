@@ -55,11 +55,11 @@ describe("History theo loại Rubik", () => {
       fireEvent.click(screen.getByRole("menuitem", { name: "Chỉnh sửa lượt" }));
     };
     openEditor(0);
-    expect(screen.getByText("Solution thực tế")).toBeTruthy();
+    expect(screen.getByText("Lời giải thực tế")).toBeTruthy();
     fireEvent.click(screen.getByText("Hủy"));
 
     openEditor(2);
-    expect(screen.getByText("Solution thực tế")).toBeTruthy();
+    expect(screen.getByText("Lời giải thực tế")).toBeTruthy();
   });
 
   it("nhóm theo ngày và bấm một dòng mở chi tiết lượt giải", () => {

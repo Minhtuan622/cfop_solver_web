@@ -54,17 +54,17 @@ export function SolveTimer({
   const labels =
     language === "vi"
       ? {
-          inspection: "INSPECTION",
+          inspection: "QUAN SÁT",
           inspectHelp:
             "Quan sát scramble và lên kế hoạch Cross/F2L trước khi bấm giải.",
-          startInspect: "Bắt đầu inspection",
-          startSolve: "Bắt đầu solve",
-          inspectionEnd: "Inspection đã hết — bấm để bắt đầu solve.",
-          inspectionPlusTwo: "Inspection vượt 15 giây: lượt này sẽ +2.",
-          inspectionDnf: "Inspection vượt 17 giây: lượt này sẽ DNF.",
+          startInspect: "Bắt đầu quan sát",
+          startSolve: "Bắt đầu giải",
+          inspectionEnd: "Đã hết giờ quan sát — bấm để bắt đầu giải.",
+          inspectionPlusTwo: "Quan sát vượt 15 giây: lượt này sẽ +2.",
+          inspectionDnf: "Quan sát vượt 17 giây: lượt này sẽ DNF.",
           solving: "Đang giải…",
           armed: "THẢ SPACE / ENTER / CHẠM",
-          cancelInspection: "ESC · HỦY INSPECTION",
+          cancelInspection: "ESC · HỦY QUAN SÁT",
         }
       : {
           inspection: "INSPECTION",
