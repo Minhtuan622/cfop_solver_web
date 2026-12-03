@@ -112,7 +112,7 @@ function Router() {
 function AppFooter() {
   const { t } = useLanguage();
   return (
-    <footer data-focus-hide className="mt-auto py-8">
+    <footer data-focus-hide className="mt-auto py-8 max-sm:hidden">
       <div className="mx-auto flex w-full max-w-7xl flex-col gap-5 px-4 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-8">
         <div>
           <p className="text-sm font-semibold tracking-tight text-ink">
