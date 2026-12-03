@@ -5,7 +5,7 @@ import { configuredGoogleClientId, verifyGoogleIdToken } from "../services/googl
 import { configuredFacebookApp, verifyFacebookAccessToken } from "../services/facebookAuth";
 import { clearCfopAccountBrowserSession, createCfopAccountBrowserSession, currentSessionTokenHash, hashPassword, hashSessionToken, normalizeEmail, verifyPassword } from "../services/cfopAccountAuth";
 import { passwordResetEmailConfigured, sendCfopPasswordResetEmail } from "../services/cfopPasswordResetMail";
-import { createCfopAccount, createCfopPasswordResetToken, consumeCfopPasswordResetToken, findCfopAccountByEmail, findCfopAccountPublicById, getCfopAccountCloudState, markCfopAccountSignedIn, saveCfopAccountCloudState, updateCfopAccountPassword, updateCfopAccountProfile, findCfopIdentity, linkCfopIdentity, unlinkCfopIdentity, listCfopIdentities, type OAuthProvider } from "../db";
+import { createCfopAccount, createCfopPasswordResetToken, consumeCfopPasswordResetToken, findCfopAccountByEmail, findCfopAccountPublicById, getCfopAccountCloudState, markCfopAccountSignedIn, saveCfopAccountCloudState, updateCfopAccountPassword, updateCfopAccountProfile, deleteCfopAccount, findCfopIdentity, linkCfopIdentity, unlinkCfopIdentity, listCfopIdentities, type OAuthProvider } from "../db";
 import type { GoogleIdentity } from "../services/googleAuth";
 import type { FacebookIdentity } from "../services/facebookAuth";
 import { cfopAccountProcedure, publicProcedure, rateLimitMiddleware, router } from "../_core/trpc";
@@ -29,7 +29,7 @@ function normalizeCloudPayload(input: { schemaVersion?: 1 | 2; version?: 1 | 2; 
   return { ...rest, schema: "cfop-account-cloud-state", schemaVersion: schemaVersion ?? version };
 }
 
-async function resolveOAuthAccount(provider: OAuthProvider, identity: GoogleIdentity | FacebookIdentity) {
+export async function resolveOAuthAccount(provider: OAuthProvider, identity: GoogleIdentity | FacebookIdentity) {
   const linked = await findCfopIdentity(provider, identity.subject);
   if (linked) return linked.accountId;
   let account = await findCfopAccountByEmail(identity.email);
@@ -116,6 +116,17 @@ export const accountRouter = router({
       return listCfopIdentities(ctx.cfopAccount.id);
     }),
   updateProfile: cfopAccountProcedure.input(profileInput).mutation(async ({ ctx, input }) => { await updateCfopAccountProfile(ctx.cfopAccount.id, input); return findCfopAccountPublicById(ctx.cfopAccount.id); }),
+  deleteAccount: cfopAccountProcedure
+    .input(z.object({ confirmEmail: z.string().trim().max(320) }))
+    .use(rateLimitMiddleware("login", () => "delete-account"))
+    .mutation(async ({ ctx, input }) => {
+      if (normalizeEmail(input.confirmEmail) !== normalizeEmail(ctx.cfopAccount.email)) {
+        throw new TRPCError({ code: "BAD_REQUEST", message: "Email xác nhận không khớp." });
+      }
+      await deleteCfopAccount(ctx.cfopAccount.id);
+      await clearCfopAccountBrowserSession(ctx.req, ctx.res);
+      return { success: true } as const;
+    }),
   cloudState: router({
     get: cfopAccountProcedure.query(async ({ ctx }) => { const state = await getCfopAccountCloudState(ctx.cfopAccount.id); return state ? { payload: state.payload, updatedAt: state.updatedAt, revision: state.version } : null; }),
     save: cfopAccountProcedure.input(cloudStateInput).mutation(async ({ ctx, input }) => {

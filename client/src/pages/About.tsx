@@ -95,6 +95,11 @@ export default function About() {
           <ExternalLink aria-hidden="true" />
         </a>
       </section>
+      <p className="m-0 text-center text-sm text-muted">
+        <Link href="/privacy" className="underline">
+          {t("privacy.link")}
+        </Link>
+      </p>
     </div>
   );
 }

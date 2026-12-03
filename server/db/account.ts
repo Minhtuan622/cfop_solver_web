@@ -208,3 +208,9 @@ export async function consumeCfopPasswordResetToken(tokenHash: string, passwordH
   await db.delete(cfopPasswordResetTokens).where(eq(cfopPasswordResetTokens.id, reset.id));
   return findCfopAccountById(reset.accountId);
 }
+
+/** Xóa tài khoản; mọi bảng con (phiên, identity, cloud state, phòng thi, push…) tự xóa theo `onDelete: cascade`. */
+export async function deleteCfopAccount(accountId: number) {
+  const db = await requireDb();
+  await db.delete(cfopAccounts).where(eq(cfopAccounts.id, accountId));
+}

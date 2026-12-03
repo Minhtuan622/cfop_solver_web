@@ -18,7 +18,8 @@
     "db:stop": "docker compose -f compose.local.yaml down",
     "db:reset": "docker compose -f compose.local.yaml down -v",
     "db:logs": "docker compose -f compose.local.yaml logs -f database",
-    "build:solver": "node scripts/build-solver.mjs"
+    "build:solver": "node scripts/build-solver.mjs",
+    "cap:sync": "node scripts/cap-sync.mjs"
   },
   "dependencies": {
     "@radix-ui/react-checkbox": "^1.4.1",
@@ -57,6 +58,15 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@builder.io/vite-plugin-jsx-loc": "^0.1.1",
+    "@capacitor/android": "^9.0.0",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/browser": "^9.0.2",
+    "@capacitor/cli": "^9.0.0",
+    "@capacitor/core": "^9.0.0",
+    "@capacitor/haptics": "^9.0.0",
+    "@capacitor/ios": "^9.0.0",
+    "@capacitor/splash-screen": "^9.0.2",
+    "@capacitor/status-bar": "^9.0.2",
     "@playwright/test": "^1.65.1",
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/dom": "^10.4.2",

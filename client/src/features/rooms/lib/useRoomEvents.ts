@@ -1,3 +1,4 @@
+import { isNativeApp } from "@/lib/nativeApp";
 import { useEffect, useRef, useState } from "react";
 
 export const ROOM_POLL_FALLBACK_MS = 2_500;
@@ -17,7 +18,7 @@ export function useRoomEvents(
   handler.current = onChange;
 
   useEffect(() => {
-    if (!enabled || !code || typeof EventSource === "undefined") {
+    if (!enabled || !code || typeof EventSource === "undefined" || isNativeApp()) {
       setLive(false);
       return;
     }

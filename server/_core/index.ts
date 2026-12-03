@@ -6,6 +6,7 @@ import { createExpressMiddleware } from "@trpc/server/adapters/express";
 import compression from "compression";
 import { registerStorageProxy } from "./storageProxy";
 import { registerWcaOAuthRoutes } from "../services/wcaOAuthRoutes";
+import { registerNativeAuthRoutes } from "../services/nativeAuth";
 import { registerCompetitionEventRoutes } from "../services/competitionEvents";
 import { startReminderScheduler } from "../services/pushReminders";
 import { appRouter } from "../routers";
@@ -14,6 +15,7 @@ import { serveStatic } from "./vite";
 import { applyBodyLimits } from "./bodyLimits";
 import { configureProxyTrust } from "./proxy";
 import { securityHeaders } from "./securityHeaders";
+import { nativeCors } from "./nativeCors";
 import { databaseReady } from "../db/core";
 
 dotenv.config();
@@ -45,6 +47,7 @@ async function startServer() {
   app.use(securityHeaders());
   app.use(compression());
   configureProxyTrust(app, process.env.TRUST_PROXY);
+  app.use("/api", nativeCors());
   applyBodyLimits(app);
   app.get("/_app/health", (_req, res) => {
     res.status(200).json({ ok: true });
@@ -57,6 +60,7 @@ async function startServer() {
   });
   registerStorageProxy(app);
   registerWcaOAuthRoutes(app);
+  registerNativeAuthRoutes(app);
   registerCompetitionEventRoutes(app);
   app.use(
     "/api/trpc",

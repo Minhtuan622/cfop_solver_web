@@ -5,6 +5,7 @@ import { LanguageProvider } from "@/contexts/LanguageContext";
 import About from "./About";
 import Donate from "./Donate";
 import Guide from "./Guide";
+import Privacy from "./Privacy";
 
 function renderPage(page: React.ReactNode) {
   return render(<LanguageProvider>{page}</LanguageProvider>);
@@ -41,5 +42,13 @@ describe("trang thông tin", () => {
       expect(screen.getByText(name)).toBeTruthy();
     }
     expect(screen.getByRole("link", { name: /Mở GitHub/ })).toBeTruthy();
+  });
+
+  it("Quyền riêng tư: đủ các mục và hướng dẫn xóa tài khoản", () => {
+    renderPage(<Privacy />);
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toContain("quyền riêng tư");
+    for (const name of ["Dữ liệu chỉ nằm trên thiết bị", "Xóa dữ liệu và tài khoản", "Liên hệ"]) {
+      expect(screen.getByText(name)).toBeTruthy();
+    }
   });
 });

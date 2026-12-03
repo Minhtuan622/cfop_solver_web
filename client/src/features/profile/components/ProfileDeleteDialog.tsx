@@ -1,0 +1,66 @@
+import { useEffect, useState, type FormEvent } from "react";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/FormControls";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/StudioDialog";
+import { useLanguage } from "@/contexts/LanguageContext";
+
+export function ProfileDeleteDialog({
+  open,
+  onOpenChange,
+  pending,
+  error,
+  onSubmit,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  pending: boolean;
+  error: string;
+  onSubmit: (confirmEmail: string) => void;
+}) {
+  const { t } = useLanguage();
+  const [email, setEmail] = useState("");
+  useEffect(() => {
+    if (!open) setEmail("");
+  }, [open]);
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    onSubmit(email);
+  };
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange} dialogClassName="sm:max-w-md">
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{t("profile.deleteTitle")}</DialogTitle>
+          <DialogDescription>{t("profile.deleteHint")}</DialogDescription>
+        </DialogHeader>
+        <form id="profile-delete-form" onSubmit={submit} className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-6 pb-2">
+          <label className="block text-sm font-medium text-ink">
+            {t("profile.deleteEmail")}
+            <Input
+              className="mt-1.5"
+              required
+              type="email"
+              autoComplete="off"
+              maxLength={320}
+              value={email}
+              onChange={event => setEmail(event.target.value)}
+            />
+          </label>
+          {error ? (
+            <p role="alert" className="m-0 rounded-panel bg-danger-soft px-4 py-3 text-sm text-ink">
+              {error}
+            </p>
+          ) : null}
+        </form>
+        <DialogFooter>
+          <Button variant="soft" onClick={() => onOpenChange(false)}>
+            {t("profile.cancel")}
+          </Button>
+          <Button variant="primary" type="submit" form="profile-delete-form" disabled={pending}>
+            {pending ? t("profile.deletePending") : t("profile.deleteConfirm")}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}

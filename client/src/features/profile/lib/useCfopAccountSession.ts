@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { trpc } from "@/lib/trpc";
+import { clearNativeSession, isNativeApp, startNativeSignIn } from "@/lib/nativeApp";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
 import type { AuthMode } from "../components/CfopAuthDialog";
@@ -47,7 +48,10 @@ export function useCfopAccountSession() {
     onError: next => setError(errorMessage(next, t)),
   });
   const logout = trpc.cfopAccount.logout.useMutation({
-    onSuccess: () => void utils.cfopAccount.me.invalidate(),
+    onSuccess: () => {
+      clearNativeSession();
+      void utils.cfopAccount.me.invalidate();
+    },
   });
   const googleLogin = trpc.cfopAccount.googleLogin.useMutation({
     onSuccess: complete,
@@ -72,6 +76,10 @@ export function useCfopAccountSession() {
   });
   const signInWithWca = () => {
     setError("");
+    if (isNativeApp()) {
+      void startNativeSignIn("wca");
+      return;
+    }
     wcaLogin.mutate();
   };
 

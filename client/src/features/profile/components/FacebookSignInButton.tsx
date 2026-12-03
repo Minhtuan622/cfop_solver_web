@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { isNativeApp, startNativeSignIn } from "@/lib/nativeApp";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 type FbLoginResult = {
@@ -60,6 +61,10 @@ export function FacebookSignInButton({
 
   const start = useCallback(async () => {
     if (!ready) return;
+    if (isNativeApp()) {
+      void startNativeSignIn("facebook");
+      return;
+    }
     setLoading(true);
     try {
       await loadFacebookScript();
