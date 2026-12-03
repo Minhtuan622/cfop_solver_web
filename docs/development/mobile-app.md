@@ -33,6 +33,31 @@ iOS (cần máy Mac và Xcode; chạy thử trên iPhone của chính mình dùn
 pnpm exec cap open ios
 ```
 
+## Chạy thử trên điện thoại
+
+Chuẩn bị chung (Node ≥ 24, đã `pnpm install`):
+
+```bash
+VITE_API_BASE_URL=https://cfopsolverweb-production.up.railway.app pnpm cap:sync
+```
+
+### Android
+
+1. Cài [Android Studio](https://developer.android.com/studio) (kèm SDK và JDK).
+2. `pnpm exec cap open android` → chờ Gradle sync xong.
+3. Điện thoại: bật **Tùy chọn nhà phát triển → Gỡ lỗi USB**, cắm cáp, chấp nhận hộp thoại tin cậy. Không có máy thật thì dùng **Device Manager → Create Device** (giả lập; giả lập không nhận push nếu thiếu Google Play).
+4. Chọn thiết bị ở thanh trên rồi bấm **Run**. App tự cài và mở.
+5. Thử: đăng nhập email, đăng nhập Google/Facebook (mở trình duyệt rồi quay về app), bật nhắc ôn tập trong Cài đặt (cấp quyền thông báo).
+
+### iPhone (Mac + Apple ID miễn phí)
+
+1. Cài Xcode từ App Store.
+2. `pnpm exec cap open ios`.
+3. Chọn target **App → Signing & Capabilities → Team** = Apple ID cá nhân (Xcode → Settings → Accounts để thêm). Nếu báo trùng Bundle ID, đổi tạm thành chuỗi riêng (ví dụ `com.<tên>.cfopsolver`) chỉ trên máy bạn, không commit.
+4. Xóa capability **Push Notifications** và thông báo entitlement nếu Xcode báo tài khoản miễn phí không hỗ trợ.
+5. Cắm iPhone, bật **Cài đặt → Quyền riêng tư & Bảo mật → Chế độ nhà phát triển**, chọn máy ở thanh trên, bấm **Run**. Lần đầu vào **Cài đặt → Cài đặt chung → Quản lý VPN & thiết bị** để tin cậy chứng chỉ.
+6. Bản cài bằng Apple ID miễn phí hết hạn sau 7 ngày (chạy lại từ Xcode); không có push.
+
 ## Đăng nhập OAuth trong app
 
 Google chặn OAuth trong WebView, nên app mở trình duyệt hệ thống (`@capacitor/browser`) tới

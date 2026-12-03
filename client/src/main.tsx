@@ -2,7 +2,7 @@ import { trpc } from "@/lib/trpc";
 import { applyTheme, readTheme } from "@/lib/theme";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { httpBatchLink } from "@trpc/client";
-import { apiBaseUrl, apiFetch, listenForNativeSignIn } from "@/lib/nativeApp";
+import { apiBaseUrl, apiFetch, listenForNativeSignIn, syncNativeStatusBar } from "@/lib/nativeApp";
 import { listenForNativePushTap } from "@/lib/nativePush";
 import { createRoot } from "react-dom/client";
 import type { ComponentType, ReactElement } from "react";
@@ -63,6 +63,7 @@ const trpcClient = trpc.createClient({
 void listenForNativeSignIn(() => void queryClient.invalidateQueries());
 
 void listenForNativePushTap(path => window.location.assign(path));
+void syncNativeStatusBar();
 
 applyTheme(readTheme());
 
