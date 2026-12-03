@@ -54,9 +54,12 @@ Trang `/privacy` và mục **Hồ sơ → Menu → Xóa tài khoản** (`account
 App Store và Google Play. Khi nộp store, dùng `https://<domain>/privacy` làm Privacy Policy URL và làm URL hướng dẫn
 xóa tài khoản trong biểu mẫu Data safety.
 
+## Icon và splash
+
+Icon (Android: mipmap + adaptive icon nền `#5B5BD6`; iOS: `AppIcon-512@2x.png` 1024px không alpha) và splash (nền `#F8F7F3`, logo giữa) được vẽ lại từ `client/public/icon.svg`. Muốn đổi, thay các file trong `android/app/src/main/res` và `ios/App/App/Assets.xcassets`.
+
 ## Chưa làm / cần quyết định trước khi lên store
 
-- Icon và splash screen gốc (đang là mặc định của Capacitor): tạo từ `client/public/icon-512.png`.
 - Ký app: keystore Android (AAB), signing certificate và provisioning iOS.
 - Khai báo Data safety (Google Play) và App Privacy (Apple) trong console của store.
 - Push: `push-sw.js` là Web Push, không chạy trong WebView; cần `@capacitor/push-notifications` (FCM/APNs) nếu muốn nhắc ôn tập trên app.
