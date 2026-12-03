@@ -35,7 +35,7 @@ export function ProfileHero({
 }) {
   const { t } = useLanguage();
   return (
-    <section className="rounded-card bg-surface p-5 sm:p-6">
+    <section className="rounded-card bg-surface p-4 sm:p-6">
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3 sm:gap-4">
           <div

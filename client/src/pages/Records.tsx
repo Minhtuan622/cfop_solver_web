@@ -10,6 +10,8 @@ import { competitiveEntries, readSessions } from "@/lib/solveSessions";
 import { readSolveHistory } from "@/lib/solveHistory";
 import { useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
+import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
+import { wcaEventName } from "@/lib/wcaEvents";
 import { RecentRecordsList } from "@/features/wca/components/RecentRecordsList";
 import { RecordsTable } from "@/features/wca/components/RecordsTable";
 import { flagEmoji } from "@/features/wca/lib/wcaCalendar";
@@ -20,7 +22,9 @@ const WCA_RECORDS_URL = "https://www.worldcubeassociation.org/results/records";
 type RegionKind = Region["kind"];
 
 export default function Records() {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
+  const phone = useMediaQuery("(max-width: 639px)");
+  const [eventId, setEventId] = useState("333");
   const [kind, setKind] = useState<RegionKind>("world");
   const [continent, setContinent] = useState("");
   const [country, setCountry] = useState("");
@@ -37,7 +41,9 @@ export default function Records() {
     return { kind: "world" };
   }, [kind, continent, country, data]);
 
-  const rows = data ? recordsForRegion(data, region) : [];
+  const allRows = data ? recordsForRegion(data, region) : [];
+  const selectedEvent = allRows.some(row => row.eventId === eventId) ? eventId : (allRows[0]?.eventId ?? eventId);
+  const rows = phone ? allRows.filter(row => row.eventId === selectedEvent) : allRows;
   const ownBests = useMemo(() => {
     const result: Record<string, OwnBest | null> = {};
     for (const row of data?.world ?? []) result[row.eventId] = ownBest(history, row.eventId);
@@ -50,16 +56,17 @@ export default function Records() {
       <PageHeader
         title={t("records.title")}
         description={t("records.description")}
+        compactOnMobile
         actions={
           <>
-            <Link href="/wca" className={buttonClass("secondary", "md")}>
+            <Link href="/wca" className={`${buttonClass("secondary", "md")} max-sm:hidden`}>
               {t("records.openCalendar")}
             </Link>
             <a
               href={WCA_RECORDS_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className={buttonClass("primary", "md")}
+              className={`${buttonClass("primary", "md")} max-sm:hidden`}
             >
               {t("wca.records.open")}
               <ExternalLink className="text-sm" aria-hidden="true" />
@@ -115,6 +122,21 @@ export default function Records() {
           ) : null}
         </div>
 
+        {phone && allRows.length > 0 ? (
+          <Select
+            aria-label={t("records.event")}
+            className="mb-3"
+            value={selectedEvent}
+            onChange={event => setEventId(event.target.value)}
+          >
+            {allRows.map(row => (
+              <option key={row.eventId} value={row.eventId}>
+                {wcaEventName(row.eventId, language)}
+              </option>
+            ))}
+          </Select>
+        ) : null}
+
         {recordsQuery.isFetching && data ? <RefreshIndicator label={t("wca.refreshing")} /> : null}
         {recordsQuery.isLoading ? <SkeletonList rows={6} label={t("records.loading")} /> : null}
         {recordsQuery.isError ? (
@@ -122,14 +144,14 @@ export default function Records() {
             {errorMessage(recordsQuery.error, t)}
           </StatusFeedback>
         ) : null}
-        {data && rows.length === 0 ? <EmptyState title={t("records.empty")} /> : null}
-        {data && rows.length > 0 ? (
+        {data && allRows.length === 0 ? <EmptyState title={t("records.empty")} /> : null}
+        {data && allRows.length > 0 ? (
           <RecordsTable rows={rows} world={data.world} isWorld={kind === "world"} ownBests={ownBests} />
         ) : null}
       </SectionCard>
 
-      <div className="mt-6">
-        <SectionCard title={t("records.recent.title")} description={t("records.recent.description")}>
+      <div className="mt-4 sm:mt-6">
+        <SectionCard title={t("records.recent.title")} description={phone ? undefined : t("records.recent.description")}>
           <RecentRecordsList
             records={recentQuery.data}
             isLoading={recentQuery.isLoading}

@@ -43,9 +43,10 @@ export default function Settings() {
       <PageHeader
         title={t("settings.title")}
         description={t("settings.subtitle")}
+        compactOnMobile
         actions={
           <span
-            className="text-sm text-muted inline-flex items-center gap-1"
+            className={`text-sm text-muted inline-flex items-center gap-1${state.saveState === "idle" ? " max-sm:hidden" : ""}`}
             role="status"
             aria-live="polite"
           >
@@ -56,7 +57,7 @@ export default function Settings() {
           </span>
         }
       />
-      <div className="grid grid-cols-12 gap-6">
+      <div className="grid grid-cols-12 gap-4 sm:gap-6">
         <div className="col-span-12 lg:col-span-3">
           <SettingsGroupTabs
             groups={groups}
@@ -111,7 +112,7 @@ export default function Settings() {
               {group.id === "account" ? <AccountIdentitiesCard /> : null}
             </div>
           ))}
-          <div className="mt-3 flex justify-end">
+          <div className="mt-3 flex justify-center sm:justify-end">
           <Button
             variant="link"
             size="sm"

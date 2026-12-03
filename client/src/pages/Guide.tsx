@@ -83,7 +83,7 @@ export default function Guide() {
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-4 sm:px-6 lg:px-8 lg:py-6">
       <PageHeader title={t("guide.title")} description={t("guide.subtitle")} />
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[14rem_1fr]">
+      <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-[14rem_1fr]">
         <nav aria-label={t("guide.toc")} className="lg:sticky lg:top-24 lg:self-start">
           <ul className="m-0 grid list-none grid-cols-2 gap-1 p-0 lg:flex lg:flex-col">
             {GROUPS.map(group => (
@@ -105,7 +105,7 @@ export default function Guide() {
             ))}
           </ul>
         </nav>
-        <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-4 sm:gap-6">
           {GROUPS.map(group => (
             <div key={group.id} id={groupAnchor(group.id)} className="scroll-mt-24">
               <section

@@ -39,7 +39,9 @@ import { Button } from "@/components/ui/Button";
 import { buttonClass } from "@/components/ui/Button";
 import { requestSignIn } from "@/lib/signInRequest";
 import { CompetitionTabs } from "@/components/common/CompetitionTabs";
-import { Swords } from "@/components/ui/Icon";
+import { ClipboardCheck, BoxArrowRight, MoreHorizontal, RotateCcw, Swords, Trash2 } from "@/components/ui/Icon";
+import { RoundButton } from "@/components/ui/DesignSystem";
+import { OptionsGroup, OptionsRow, OptionsSheet } from "@/components/common/OptionsSheet";
 
 export default function Rooms() {
   const { language, t } = useLanguage();
@@ -69,6 +71,7 @@ export default function Rooms() {
   );
   const [removalReason, setRemovalReason] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [actionsOpen, setActionsOpen] = useState(false);
   const copyInvite = useAsync(async () => {
     await navigator.clipboard?.writeText(
       `${window.location.origin}/rooms/${code}`
@@ -180,7 +183,7 @@ export default function Rooms() {
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-4 lg:py-6">
         <h1 className="sr-only">{t("rooms.title")}</h1>
         <CompetitionTabs active="rooms" />
-        <div className="mt-4 rounded-card bg-surface px-5 py-8 text-center sm:px-6">
+        <div className="mt-3 rounded-card bg-surface px-4 py-5 text-center sm:mt-4 sm:px-6 sm:py-8">
           <span className="mx-auto grid size-12 place-items-center rounded-full bg-primary-soft text-primary">
             <Swords className="text-2xl" aria-hidden="true" />
           </span>
@@ -195,7 +198,7 @@ export default function Rooms() {
             </Link>
           </div>
         </div>
-        <LeaderboardTeaser className="mt-6" />
+        <LeaderboardTeaser className="mt-6 max-sm:hidden" />
       </div>
     );
   if (!code)
@@ -270,6 +273,13 @@ export default function Rooms() {
             >
               {t("rooms.join")}
             </PendingButton>
+            <RoundButton
+              label={t("timer.moreOptions")}
+              icon={<MoreHorizontal />}
+              aria-haspopup="dialog"
+              onClick={() => setActionsOpen(true)}
+              className="sm:hidden"
+            />
             <PendingButton
               type="button"
               className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold leading-none transition focus-visible:ring-4 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50 bg-transparent text-primary hover:bg-primary-soft"
@@ -384,7 +394,7 @@ export default function Rooms() {
             ) : null}
             <PendingButton
               type="button"
-              className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold leading-none transition focus-visible:ring-4 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50 bg-transparent text-primary hover:bg-primary-soft px-3 py-1.5 text-xs"
+              className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold leading-none transition focus-visible:ring-4 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50 bg-transparent text-primary hover:bg-primary-soft px-3 py-1.5 text-xs max-sm:hidden"
               pending={copyInvite.pending}
               onClick={() => void copyInvite.run()}
             >
@@ -393,7 +403,7 @@ export default function Rooms() {
             {room.isHost && room.room.status === "finished" && room.room.format !== "free" ? (
               <PendingButton
                 type="button"
-                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold leading-none transition focus-visible:ring-4 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50 bg-success text-on-success hover:brightness-95 px-3 py-1.5 text-xs"
+                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold leading-none transition focus-visible:ring-4 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50 bg-success text-on-success hover:brightness-95 px-3 py-1.5 text-xs max-sm:hidden"
                 pending={rematch.isPending}
                 onClick={() => rematch.mutate({ code })}
               >
@@ -405,7 +415,7 @@ export default function Rooms() {
                 variant="danger"
                 size="sm"
                 type="button"
-
+                className="max-sm:hidden"
                 onClick={deleteCurrentRoom}
               >
                 {t("rooms.delete")}
@@ -414,7 +424,7 @@ export default function Rooms() {
             {!room.isHost || room.room.format === "free" ? (
               <PendingButton
                 type="button"
-                className={`${buttonClass("secondary", "sm")}`}
+                className={`${buttonClass("secondary", "sm")} max-sm:hidden`}
                 pending={leave.isPending}
                 onClick={() => leave.mutate({ code })}
               >
@@ -498,6 +508,48 @@ export default function Rooms() {
           </div>
         ) : null}
       </div>
+      <OptionsSheet open={actionsOpen} onOpenChange={setActionsOpen} title={t("rooms.options.title")}>
+        <OptionsGroup title={t("rooms.options.room")}>
+          <OptionsRow
+            icon={<ClipboardCheck aria-hidden="true" />}
+            label={t("rooms.copyInvite")}
+            onClick={() => {
+              setActionsOpen(false);
+              void copyInvite.run();
+            }}
+          />
+          {room.isHost && room.room.status === "finished" && room.room.format !== "free" ? (
+            <OptionsRow
+              icon={<RotateCcw aria-hidden="true" />}
+              label={t("rooms.rematch")}
+              onClick={() => {
+                setActionsOpen(false);
+                rematch.mutate({ code });
+              }}
+            />
+          ) : null}
+          {!room.isHost || room.room.format === "free" ? (
+            <OptionsRow
+              icon={<BoxArrowRight aria-hidden="true" />}
+              label={t("rooms.leave")}
+              onClick={() => {
+                setActionsOpen(false);
+                leave.mutate({ code });
+              }}
+            />
+          ) : null}
+          {room.isHost && room.room.status !== "active" ? (
+            <OptionsRow
+              icon={<Trash2 aria-hidden="true" />}
+              label={t("rooms.delete")}
+              onClick={() => {
+                setActionsOpen(false);
+                deleteCurrentRoom();
+              }}
+            />
+          ) : null}
+        </OptionsGroup>
+      </OptionsSheet>
       <RemoveSpectatorDialog
         open={Boolean(removalTarget)}
         targetName={removalTarget?.displayName ?? ""}

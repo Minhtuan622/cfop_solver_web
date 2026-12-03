@@ -2,6 +2,8 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { SectionCard, Switch } from "@/components/ui/StudioUI";
 import { Select } from "@/components/ui/Select";
 import { SettingRow } from "./SettingRow";
+import { SettingChoiceRow } from "./SettingSheetRow";
+import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
 
 export function TimerSettingsGroup({
   sound,
@@ -39,33 +41,39 @@ export function TimerSettingsGroup({
   onScrambleSizeChange: (next: "sm" | "md" | "lg") => void;
 }) {
   const { language, t } = useLanguage();
+  const phone = useMediaQuery("(max-width: 639px)");
+  const sizeOptions = [
+    { value: "sm" as const, label: language === "vi" ? "Nhỏ" : "Small" },
+    { value: "md" as const, label: language === "vi" ? "Vừa" : "Medium" },
+    { value: "lg" as const, label: language === "vi" ? "Lớn" : "Large" },
+  ];
 
   return (
     <SectionCard
       title={t("settings.group.timer")}
-      description={t("settings.group.timerHelp")}
+      description={phone ? undefined : t("settings.group.timerHelp")}
     >
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-4 sm:gap-6">
         <Switch
           id="setting-sound"
           checked={sound}
           onChange={onSoundChange}
           label={t("settings.sound")}
-          help={t("settings.soundHelp")}
+          help={phone ? undefined : t("settings.soundHelp")}
         />
         <Switch
           id="setting-voice"
           checked={voice}
           onChange={onVoiceChange}
           label={t("settings.voice")}
-          help={t("settings.voiceHelp")}
+          help={phone ? undefined : t("settings.voiceHelp")}
         />
         <Switch
           id="setting-metronome"
           checked={metronome}
           onChange={onMetronomeChange}
           label={t("settings.metronome")}
-          help={t("settings.metronomeHelp")}
+          help={phone ? undefined : t("settings.metronomeHelp")}
         />
         <label className="flex flex-col gap-2">
           <span className="flex items-center justify-between text-sm font-medium text-ink">
@@ -89,22 +97,30 @@ export function TimerSettingsGroup({
           checked={hideRunningTime}
           onChange={onHideRunningTimeChange}
           label={t("settings.hideRunningTime")}
-          help={t("settings.hideRunningTimeHelp")}
+          help={phone ? undefined : t("settings.hideRunningTimeHelp")}
         />
         <Switch
           id="setting-timer-haptics"
           checked={haptics}
           onChange={onHapticsChange}
           label={t("settings.timerHaptics")}
-          help={t("settings.timerHapticsHelp")}
+          help={phone ? undefined : t("settings.timerHapticsHelp")}
         />
         <Switch
           id="setting-timer-keep-awake"
           checked={keepAwake}
           onChange={onKeepAwakeChange}
           label={t("settings.timerKeepAwake")}
-          help={t("settings.timerKeepAwakeHelp")}
+          help={phone ? undefined : t("settings.timerKeepAwakeHelp")}
         />
+        {phone ? (
+          <SettingChoiceRow
+            label={language === "vi" ? "Cỡ scramble" : "Scramble size"}
+            value={scrambleSize}
+            options={sizeOptions}
+            onChange={onScrambleSizeChange}
+          />
+        ) : (
         <SettingRow
           label={language === "vi" ? "Cỡ scramble" : "Scramble size"}
           htmlFor="setting-scramble-size"
@@ -122,6 +138,7 @@ export function TimerSettingsGroup({
             <option value="lg">{language === "vi" ? "Lớn" : "Large"}</option>
           </Select>
         </SettingRow>
+        )}
       </div>
     </SectionCard>
   );

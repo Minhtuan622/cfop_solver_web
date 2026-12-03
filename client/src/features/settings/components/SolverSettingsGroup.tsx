@@ -1,4 +1,6 @@
 import { SettingRow } from "./SettingRow";
+import { SettingChoiceRow, SettingSheetRow } from "./SettingSheetRow";
+import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { ChevronRight, Info } from "@/components/ui/Icon";
 import { SectionCard, Switch } from "@/components/ui/StudioUI";
@@ -33,6 +35,7 @@ export function SolverSettingsGroup({
   onToggleExcluded: (slot: F2LSlot) => void;
 }) {
   const { t } = useLanguage();
+  const phone = useMediaQuery("(max-width: 639px)");
 
   const openingOptions: { value: SolverSettings["opening"]; label: string }[] =
     [
@@ -52,6 +55,126 @@ export function SolverSettingsGroup({
     { value: "zbll", label: t("settings.lastLayer.zbll") },
     { value: "1lll", label: t("settings.lastLayer.oneLll") },
   ];
+
+  if (phone) {
+    const colorOptions = COLORS.map(color => ({ value: color.value, label: t(color.labelKey), swatch: color.hex }));
+    return (
+      <SectionCard title={t("settings.group.solver")}>
+        <div className="flex flex-col gap-2">
+          <SettingChoiceRow
+            label={t("settings.crossColor")}
+            help={t("settings.crossColorHint")}
+            value={solver.crossColor}
+            options={colorOptions}
+            onChange={crossColor => onChange({ crossColor })}
+          />
+          <SettingChoiceRow
+            label={t("settings.opening")}
+            help={t("settings.openingHint")}
+            value={solver.opening}
+            options={openingOptions}
+            onChange={opening => onChange({ opening })}
+          />
+          {solver.opening !== "cross" ? (
+            <SettingSheetRow
+              label={t("settings.directSearch")}
+              value={`${solver.openingDepth} · ${solver.directNodeBudget.toLocaleString()}`}
+              help={t("settings.directNoteDetail")}
+            >
+              {() => (
+                <div className="flex flex-col gap-5">
+                  <label className="block">
+                    <span className="mb-1.5 flex justify-between text-sm font-medium text-ink">
+                      {t("settings.openingDepth")}
+                      <strong>{solver.openingDepth}</strong>
+                    </span>
+                    <input
+                      aria-label={t("settings.openingDepth")}
+                      type="range"
+                      min="4"
+                      max="12"
+                      step="1"
+                      value={solver.openingDepth}
+                      onChange={event => onChange({ openingDepth: Number(event.target.value) })}
+                      className="h-2 w-full cursor-pointer appearance-none rounded-full bg-surface-3 accent-primary"
+                    />
+                    <small className="text-muted">{t("settings.openingDepthHint")}</small>
+                  </label>
+                  <label className="block">
+                    <span className="mb-1.5 flex justify-between text-sm font-medium text-ink">
+                      {t("settings.nodeBudget")}
+                      <strong>{solver.directNodeBudget.toLocaleString()}</strong>
+                    </span>
+                    <input
+                      aria-label={t("settings.nodeBudget")}
+                      type="range"
+                      min="500"
+                      max="2000000"
+                      step="500"
+                      value={solver.directNodeBudget}
+                      onChange={event => onChange({ directNodeBudget: Number(event.target.value) })}
+                      className="h-2 w-full cursor-pointer appearance-none rounded-full bg-surface-3 accent-primary"
+                    />
+                    <small className="text-muted">{t("settings.nodeBudgetHint")}</small>
+                  </label>
+                  <Switch
+                    id="setting-direct-only"
+                    checked={solver.openingFindResult}
+                    onChange={openingFindResult => onChange({ openingFindResult })}
+                    label={t("settings.directOnly")}
+                    help={t("settings.directOnlyHelp")}
+                  />
+                  <div>
+                    <span className="mb-1.5 block text-sm font-medium text-ink">{t("settings.preferredSlot")}</span>
+                    <div className="flex flex-wrap gap-1" role="group">
+                      <Button variant={!solver.preferredSlot ? "primary" : "soft"} size="md" type="button" onClick={() => onChange({ preferredSlot: undefined })}>
+                        {t("settings.auto")}
+                      </Button>
+                      {SLOTS.map(slot => (
+                        <Button
+                          variant={solver.preferredSlot === slot ? "primary" : "soft"}
+                          size="md"
+                          key={slot}
+                          type="button"
+                          disabled={solver.excludedSlots.includes(slot)}
+                          onClick={() => onChange({ preferredSlot: solver.preferredSlot === slot ? undefined : slot })}
+                        >
+                          {slot}
+                        </Button>
+                      ))}
+                    </div>
+                  </div>
+                  <div>
+                    <span className="mb-1.5 block text-sm font-medium text-ink">{t("settings.excludeSlots")}</span>
+                    <div className="flex flex-wrap gap-1" role="group">
+                      {SLOTS.map(slot => (
+                        <Button
+                          variant={solver.excludedSlots.includes(slot) ? "dangerSolid" : "soft"}
+                          size="md"
+                          key={`exclude-${slot}`}
+                          type="button"
+                          onClick={() => onToggleExcluded(slot)}
+                        >
+                          {slot}
+                        </Button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </SettingSheetRow>
+          ) : null}
+          <SettingChoiceRow
+            label={t("settings.lastLayer")}
+            help={t("settings.lastLayerHint")}
+            value={solver.lastLayer}
+            options={lastLayerOptions}
+            onChange={lastLayer => onChange({ lastLayer })}
+          />
+        </div>
+      </SectionCard>
+    );
+  }
 
   return (
     <SectionCard

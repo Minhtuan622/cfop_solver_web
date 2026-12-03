@@ -9,6 +9,7 @@ import {
 import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
 import { wcaEventName } from "@/lib/wcaEvents";
+import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
 import { cn } from "@/lib/utils";
 import {
   countByTag,
@@ -19,6 +20,7 @@ import {
 import { flagEmoji } from "../lib/wcaCalendar";
 import { formatWcaRecordValue } from "../lib/wcaRecords";
 
+const PHONE_PREVIEW = 5;
 const FILTERS: readonly TagFilter[] = ["ALL", "WR", "CR", "NR"];
 const WCA_PERSON_URL = "https://www.worldcubeassociation.org/persons/";
 const WCA_COMPETITION_URL =
@@ -49,8 +51,12 @@ export function RecentRecordsList({
 }: Props) {
   const { language, t } = useLanguage();
   const [tag, setTag] = useState<TagFilter>("ALL");
+  const [expanded, setExpanded] = useState(false);
+  const phone = useMediaQuery("(max-width: 639px)");
   const counts = countByTag(records ?? []);
-  const shown = filterRecent(records ?? [], tag);
+  const filtered = filterRecent(records ?? [], tag);
+  const collapsed = phone && !expanded && filtered.length > PHONE_PREVIEW;
+  const shown = collapsed ? filtered.slice(0, PHONE_PREVIEW) : filtered;
 
   if (isLoading)
     return <SkeletonList rows={4} label={t("records.recent.loading")} />;
@@ -164,6 +170,17 @@ export function RecentRecordsList({
           </li>
         ))}
       </ul>
+      {collapsed ? (
+        <Button
+          type="button"
+          variant="soft"
+          size="sm"
+          className="mt-3 w-full"
+          onClick={() => setExpanded(true)}
+        >
+          {t("records.recent.showAll", { count: filtered.length })}
+        </Button>
+      ) : null}
       <p className="mb-0 mt-3 text-xs text-muted">
         <ExternalLink className="mr-1 inline text-[10px]" aria-hidden="true" />
         {t("records.recent.source")}

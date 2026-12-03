@@ -17,8 +17,8 @@ const FEATURES = [
 export default function About() {
   const { t } = useLanguage();
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
-      <header className="rounded-card bg-surface px-6 py-10 sm:px-10 sm:py-14">
+    <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 px-4 py-4 sm:gap-6 sm:py-6 sm:px-6 lg:px-8">
+      <header className="rounded-card bg-surface px-5 py-7 sm:px-10 sm:py-14">
         <span className="inline-flex rounded-full bg-surface-2 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-muted">
           {t("about.eyebrow")}
         </span>
