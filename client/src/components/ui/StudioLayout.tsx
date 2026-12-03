@@ -69,7 +69,7 @@ export function PageHeader({
     <header
       className={cn(
         "mb-6 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between",
-        compactOnMobile && "max-sm:mb-3",
+        compactOnMobile && "max-sm:mb-3 max-sm:gap-0",
         className
       )}
     >
@@ -116,7 +116,7 @@ export function SectionCard({
       )}
     >
       {title || description || actions ? (
-        <div className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-start sm:justify-between sm:px-6">
+        <div className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-start sm:justify-between sm:px-6 sm:py-4">
           <div>
             {title ? (
               <h2 className="text-lg font-semibold text-ink">{title}</h2>
@@ -130,7 +130,7 @@ export function SectionCard({
           ) : null}
         </div>
       ) : null}
-      <div className="p-5 sm:p-6">{children}</div>
+      <div className="p-4 sm:p-6">{children}</div>
     </section>
   );
 }

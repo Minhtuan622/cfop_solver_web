@@ -12,6 +12,7 @@ import { useTRPC } from "@/lib/trpc";
 import { errorMessage } from "@/lib/apiError";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Link } from "wouter";
+import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
 import { Button, buttonClass } from "@/components/ui/Button";
 import {
   CommunityPanel,
@@ -39,8 +40,11 @@ export default function WcaCompetitions() {
     return TABS.find(id => id === requested) ?? "calendar";
   });
 
+  const phone = useMediaQuery("(max-width: 639px)");
   const PAGE_SIZE = 24;
+  const PHONE_STEP = 8;
   const [page, setPage] = useState(1);
+  const [phoneLimit, setPhoneLimit] = useState(PHONE_STEP);
 
   const trpc = useTRPC();
   const countriesQuery = useQuery(trpc.wca.countries.queryOptions(undefined, {
@@ -72,13 +76,15 @@ export default function WcaCompetitions() {
       ),
     [competitions, query]
   );
-  useEffect(() => setPage(1), [year, month, countryIso2, query]);
+  useEffect(() => {
+    setPage(1);
+    setPhoneLimit(PHONE_STEP);
+  }, [year, month, countryIso2, query]);
   const totalPages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
-  const paginatedVisible = visible.slice(
-    (currentPage - 1) * PAGE_SIZE,
-    currentPage * PAGE_SIZE
-  );
+  const paginatedVisible = phone
+    ? visible.slice(0, phoneLimit)
+    : visible.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
 
   const groups = useMemo(
     () => groupByMonth(paginatedVisible),
@@ -98,9 +104,10 @@ export default function WcaCompetitions() {
       <PageHeader
         title={t("wca.title")}
         description={t("wca.description")}
+        compactOnMobile
         actions={
           <>
-            <Link href="/records" className={buttonClass("secondary", "md")}>
+            <Link href="/records" className={`${buttonClass("secondary", "md")} max-sm:hidden`}>
               <Trophy className="text-sm" aria-hidden="true" />
               {t("wca.openRecords")}
             </Link>
@@ -108,7 +115,7 @@ export default function WcaCompetitions() {
               href={WCA_CALENDAR_URL}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition-colors hover:bg-primary-hover"
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition-colors hover:bg-primary-hover max-sm:hidden"
             >
               {t("wca.openCalendar")}
               <ExternalLink className="text-sm" aria-hidden="true" />
@@ -119,7 +126,7 @@ export default function WcaCompetitions() {
       <div
         role="tablist"
         aria-label={t("wca.tabs")}
-        className="mb-6 flex flex-wrap gap-2"
+        className="mb-4 flex gap-2 overflow-x-auto sm:mb-6 sm:flex-wrap sm:overflow-visible"
       >
         {TABS.map(id => (
           <Button
@@ -131,6 +138,7 @@ export default function WcaCompetitions() {
             aria-controls={`wca-panel-${id}`}
             variant={tab === id ? "primary" : "secondary"}
             size="sm"
+            className="shrink-0"
             onClick={() => setTab(id)}
           >
             {t(`wca.tab.${id}`)}
@@ -159,7 +167,7 @@ export default function WcaCompetitions() {
           id="wca-panel-calendar"
           aria-labelledby="wca-tab-calendar"
         >
-          <div className="-mt-2 mb-6 flex flex-wrap gap-2 text-sm">
+          <div className="-mt-2 mb-6 flex flex-wrap gap-2 text-sm max-sm:hidden">
             <span className="inline-flex items-center gap-2 rounded-full bg-surface px-3 py-1.5 text-ink">
               <Calendar3 className="text-muted" aria-hidden="true" />
               {competitions?.length
@@ -182,7 +190,7 @@ export default function WcaCompetitions() {
             onReset={resetFilters}
           />
 
-          <section className="mt-6" aria-labelledby="wca-agenda-title">
+          <section className="mt-4 sm:mt-6" aria-labelledby="wca-agenda-title">
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-3">
               <h2
                 id="wca-agenda-title"
@@ -243,7 +251,18 @@ export default function WcaCompetitions() {
               ) : (
                 <>
                   <WcaCompetitionList groups={groups} language={language} />
-                  {totalPages > 1 ? (
+                  {phone && visible.length > phoneLimit ? (
+                    <Button
+                      type="button"
+                      variant="soft"
+                      size="sm"
+                      className="mt-4 w-full"
+                      onClick={() => setPhoneLimit(value => value + PHONE_STEP)}
+                    >
+                      {t("wca.showMore", { count: visible.length - phoneLimit })}
+                    </Button>
+                  ) : null}
+                  {totalPages > 1 && !phone ? (
                     <nav
                       className="mt-6 flex items-center justify-center gap-3"
                       aria-label={t("wca.pagination")}
@@ -283,7 +302,7 @@ export default function WcaCompetitions() {
             ) : null}
           </section>
 
-          <p className="mt-6 text-sm text-muted">{t("wca.footer")}</p>
+          <p className="mt-6 text-sm text-muted max-sm:hidden">{t("wca.footer")}</p>
         </div>
       )}
     </div>

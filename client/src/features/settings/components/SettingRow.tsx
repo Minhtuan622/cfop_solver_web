@@ -18,7 +18,7 @@ export function SettingRow({
   return (
     <div
       className={cn(
-        "flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6",
+        "flex flex-row items-center justify-between gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6",
         className
       )}
     >
@@ -29,7 +29,7 @@ export function SettingRow({
         >
           {label}
         </Label>
-        {help ? <p className="mb-0 mt-0.5 text-xs leading-relaxed text-muted">{help}</p> : null}
+        {help ? <p className="mb-0 mt-0.5 text-xs leading-relaxed text-muted max-sm:hidden">{help}</p> : null}
       </div>
       <div className="shrink-0 sm:max-w-[60%]">{children}</div>
     </div>

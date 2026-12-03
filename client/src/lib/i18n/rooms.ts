@@ -15,6 +15,8 @@ export const roomsWords: Dictionary = {
   "rooms.round": ["lượt {current}/{limit}", "round {current}/{limit}"],
   "rooms.refreshing": ["Đang cập nhật phòng", "Refreshing the room"],
   "rooms.spectatorCount": ["{count} người xem trực tuyến", "{count} watching live"],
+  "rooms.options.title": ["Tùy chọn phòng", "Room options"],
+  "rooms.options.room": ["Phòng", "Room"],
   "rooms.copyInvite": ["Sao chép link mời", "Copy invite link"],
   "rooms.rematch": ["Đấu lại", "Rematch"],
   "rooms.delete": ["Xóa phòng", "Delete room"],

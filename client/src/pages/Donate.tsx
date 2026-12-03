@@ -18,7 +18,7 @@ export default function Donate() {
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-4 sm:px-6 lg:px-8 lg:py-6">
       <PageHeader title={t("donate.title")} description={t("donate.subtitle")} />
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.1fr_1fr]">
+      <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-[1.1fr_1fr]">
         <SectionCard title={t("donate.money.title")} description={t("donate.money.body")}>
           <div className="flex flex-col gap-4">
             <DonateQrPanel items={DONATE_QR} />

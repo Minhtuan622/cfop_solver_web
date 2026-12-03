@@ -1,9 +1,13 @@
-import { Calendar3, Search } from "@/components/ui/Icon";
+import { useState } from "react";
+import { Calendar3, Search, SlidersHorizontal } from "@/components/ui/Icon";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { WcaCountry } from "../lib/wcaCalendar";
 import { Button } from "@/components/ui/Button";
 import { Dropdown, DropdownItem, MENU_ITEM_CLASS } from "@/components/ui/Dropdown";
 import { Select } from "@/components/ui/Select";
+import { RoundButton } from "@/components/ui/DesignSystem";
+import { OptionsGroup, OptionsSheet } from "@/components/common/OptionsSheet";
+import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
 
 export type WcaCalendarFiltersProps = {
   year: number;
@@ -33,6 +37,8 @@ export function WcaCalendarFilters({
   onReset,
 }: WcaCalendarFiltersProps) {
   const { language, t } = useLanguage();
+  const phone = useMediaQuery("(max-width: 639px)");
+  const [sheetOpen, setSheetOpen] = useState(false);
   const currentYear = new Date().getFullYear();
   const years = [
     currentYear - 1,
@@ -57,7 +63,7 @@ export function WcaCalendarFilters({
       className="mt-4 rounded-card bg-surface p-3"
       aria-label={t("wca.filters")}
     >
-      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
+      <div className="flex flex-row items-center gap-2 sm:flex-wrap">
         <div className="relative min-w-0 sm:min-w-48 sm:flex-1">
           <Search
             className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-muted"
@@ -74,7 +80,16 @@ export function WcaCalendarFilters({
           />
         </div>
 
-        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
+        {phone ? (
+          <RoundButton
+            label={t("wca.filters")}
+            icon={<SlidersHorizontal />}
+            aria-haspopup="dialog"
+            onClick={() => setSheetOpen(true)}
+          />
+        ) : null}
+
+        <div className={phone ? "hidden" : "grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center"}>
           <Select
             id="wca-year"
             aria-label={t("wca.year")}
@@ -185,6 +200,59 @@ export function WcaCalendarFilters({
           ) : null}
         </div>
       </div>
+      <OptionsSheet open={sheetOpen} onOpenChange={setSheetOpen} title={t("wca.filters")}>
+        <OptionsGroup title={t("wca.quickPeriods")}>
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" variant="soft" size="sm" onClick={() => { jumpTo(currentYear, new Date().getMonth() + 1); setSheetOpen(false); }}>
+              {t("wca.thisMonth")}
+            </Button>
+            <Button
+              type="button"
+              variant="soft"
+              size="sm"
+              onClick={() => {
+                const next = new Date();
+                next.setMonth(next.getMonth() + 1);
+                jumpTo(next.getFullYear(), next.getMonth() + 1);
+                setSheetOpen(false);
+              }}
+            >
+              {t("wca.nextMonth")}
+            </Button>
+            <Button type="button" variant="soft" size="sm" onClick={() => { jumpTo(currentYear, 0); setSheetOpen(false); }}>
+              {t("wca.thisYear")}
+            </Button>
+          </div>
+        </OptionsGroup>
+        <OptionsGroup title={t("wca.year")}>
+          <Select aria-label={t("wca.year")} value={String(year)} onChange={event => onYearChange(Number(event.target.value))}>
+            {years.map(value => (
+              <option key={value} value={String(value)}>{value}</option>
+            ))}
+          </Select>
+        </OptionsGroup>
+        <OptionsGroup title={t("wca.month")}>
+          <Select aria-label={t("wca.month")} value={String(month)} onChange={event => onMonthChange(Number(event.target.value))}>
+            <option value={0}>{t("wca.allMonths")}</option>
+            {monthNames.map((name, index) => (
+              <option key={index + 1} value={String(index + 1)}>{name}</option>
+            ))}
+          </Select>
+        </OptionsGroup>
+        <OptionsGroup title={t("wca.country")}>
+          <Select aria-label={t("wca.country")} value={countryIso2} onChange={event => onCountryChange(event.target.value)} disabled={countriesLoading}>
+            <option value="">{countriesLoading ? t("wca.countriesLoading") : t("wca.allCountries")}</option>
+            {countries.map(country => (
+              <option key={country.iso2} value={country.iso2}>{country.name}</option>
+            ))}
+          </Select>
+        </OptionsGroup>
+        {onReset ? (
+          <Button type="button" variant="secondary" size="md" onClick={() => { onReset(); setSheetOpen(false); }}>
+            {t("wca.resetFilters")}
+          </Button>
+        ) : null}
+      </OptionsSheet>
     </section>
   );
 }

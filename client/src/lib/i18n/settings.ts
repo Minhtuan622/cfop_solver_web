@@ -163,6 +163,7 @@ export const settingsWords: Dictionary = {
   "settings.saving": ["Đang lưu…", "Saving…"],
   "settings.saved": ["Đã lưu", "Saved"],
   "settings.autoSave": ["Tự động lưu", "Saves automatically"],
+  "settings.directSearch": ["Tìm trực tiếp", "Direct search"],
   "settings.directNote": ["Ghi chú về mở đầu trực tiếp", "Direct Opening note"],
   "settings.directNoteDetail": [
     "XCross đến XXXXCross là một mở đầu không tách rời: Cross và các cặp F2L mục tiêu phải hoàn tất trong cùng một chuỗi. Nếu không có kết quả trực tiếp trong ngân sách, bộ giải hiển thị phương án dự phòng thực tế thay vì gắn nhãn mức cao sai.",

@@ -2,7 +2,8 @@ import { useState } from "react";
 import { PuzzleScramblePreview } from "@/components/common/PuzzleScramblePreview";
 import { SolveTimer, type TimerCompletion } from "@/components/common/SolveTimer";
 import { Button, buttonClass } from "@/components/ui/Button";
-import { Flame, Trophy } from "@/components/ui/Icon";
+import { ChevronDown, ChevronUp, Flame, Trophy } from "@/components/ui/Icon";
+import { Select } from "@/components/ui/Select";
 import { EmptyState, PageHeader, PendingButton, SectionCard, SkeletonList } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
@@ -32,6 +33,8 @@ export default function Daily() {
   const today = useQuery(trpc.daily.today.queryOptions(undefined, { staleTime: 60_000 }));
   const scrambleQuery = useQuery(trpc.daily.scramble.queryOptions({ eventId }, { staleTime: 5 * 60_000 }));
   const [period, setPeriod] = useState<"day" | "week">("day");
+  /** Điện thoại: bảng xếp hạng gập lại, bấm mới mở. */
+  const [boardOpen, setBoardOpen] = useState(false);
   const board = useQuery(trpc.daily.leaderboard.queryOptions({ eventId, period }, { staleTime: 15_000 }));
   const stats = useQuery(trpc.daily.me.queryOptions(undefined, { enabled: Boolean(account.data), retry: false }));
   const submit = useMutation(trpc.daily.submit.mutationOptions({
@@ -50,9 +53,42 @@ export default function Daily() {
 
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-4 sm:px-6 lg:px-8 lg:py-6">
-      <PageHeader title={t("daily.title")} description={t("daily.description", { date: today.data?.dateKey ?? "" })} />
+      <PageHeader compactOnMobile title={t("daily.title")} description={t("daily.description", { date: today.data?.dateKey ?? "" })} />
 
-      <div role="tablist" aria-label={t("daily.events")} className="mb-4 flex flex-wrap gap-2">
+      <label className="mb-3 block sm:hidden">
+        <span className="sr-only">{t("daily.events")}</span>
+        <Select
+          className="rounded-full px-3.5 py-2.5"
+          value={eventId}
+          onChange={event => {
+            setEventId(event.target.value as DailyEventId);
+            setPending(null);
+            setError("");
+          }}
+        >
+          {DAILY_EVENTS.map(id => (
+            <option key={id} value={id}>
+              {timerEventLabel(id as TimerEventId, language)}
+            </option>
+          ))}
+        </Select>
+      </label>
+      {signedIn ? (
+        <p className="mb-3 flex items-center justify-center gap-4 text-sm text-muted sm:hidden">
+          <span className="inline-flex items-center gap-1 font-semibold text-primary">
+            <Flame className="text-base" aria-hidden="true" />
+            {stats.data?.streak ?? 0}
+          </span>
+          <span>
+            {t("daily.streakBest")} <b className="text-ink">{stats.data?.bestStreak ?? 0}</b>
+          </span>
+          <span>
+            {t("daily.daysPlayed")} <b className="text-ink">{stats.data?.totalDays ?? 0}</b>
+          </span>
+        </p>
+      ) : null}
+
+      <div role="tablist" aria-label={t("daily.events")} className="mb-4 flex flex-wrap gap-2 max-sm:hidden">
         {DAILY_EVENTS.map(id => (
           <Button
             key={id}
@@ -78,8 +114,8 @@ export default function Daily() {
             {scrambleQuery.data ? (
               <>
                 <p className="m-0 break-words font-mono text-base leading-relaxed text-ink">{scrambleQuery.data.scramble}</p>
-                <p className="m-0 mt-2 text-xs text-muted">{t("daily.scrambleNote")}</p>
-                <div className="mt-4 h-56 sm:h-64">
+                <p className="m-0 mt-2 text-xs text-muted max-sm:hidden">{t("daily.scrambleNote")}</p>
+                <div className="mt-3 h-48 sm:mt-4 sm:h-64">
                   <PuzzleScramblePreview eventId={eventId as TimerEventId} scramble={scrambleQuery.data.scramble} language={language} />
                 </div>
               </>
@@ -138,7 +174,7 @@ export default function Daily() {
         </div>
 
         <div className="flex min-w-0 flex-col gap-4">
-          <SectionCard title={t("daily.streak")}>
+          <SectionCard title={t("daily.streak")} className="max-sm:hidden">
             {signedIn ? (
               <div className="grid grid-cols-3 gap-2 text-center">
                 {[
@@ -160,7 +196,21 @@ export default function Daily() {
             )}
           </SectionCard>
 
-          <SectionCard title={t(period === "week" ? "daily.leaderboardWeek" : "daily.leaderboard")}>
+          <Button
+            variant="soft"
+            size="md"
+            type="button"
+            className="w-full justify-between sm:hidden"
+            aria-expanded={boardOpen}
+            onClick={() => setBoardOpen(open => !open)}
+          >
+            {t(period === "week" ? "daily.leaderboardWeek" : "daily.leaderboard")}
+            {boardOpen ? <ChevronUp aria-hidden="true" /> : <ChevronDown aria-hidden="true" />}
+          </Button>
+          <SectionCard
+            title={t(period === "week" ? "daily.leaderboardWeek" : "daily.leaderboard")}
+            className={boardOpen ? "max-sm:[&>div:first-child]:hidden" : "max-sm:hidden"}
+          >
             <div role="tablist" aria-label={t("daily.period")} className="mb-3 flex gap-2">
               {(["day", "week"] as const).map(option => (
                 <Button key={option} role="tab" aria-selected={period === option} variant={period === option ? "primary" : "secondary"} size="sm" type="button" onClick={() => setPeriod(option)}>

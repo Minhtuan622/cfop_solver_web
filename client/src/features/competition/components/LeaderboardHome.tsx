@@ -47,11 +47,11 @@ export function LeaderboardHome() {
   const players = leaderboardQuery.data?.players ?? [];
   const mine = account ? players.find(player => player.accountId === account.id) : undefined;
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-4 lg:py-6 pb-12">
+    <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-4 lg:py-6 pb-12 max-sm:pb-6">
       <h1 className="sr-only">{t("competition.leaderboard.title")}</h1>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <CompetitionTabs active="rankings" />
-        <Link href="/rooms" className={buttonClass("primary", "md")}>
+        <Link href="/rooms" className={`${buttonClass("primary", "md")} max-sm:hidden`}>
           {t("competition.leaderboard.cta")}
         </Link>
       </div>
@@ -59,7 +59,7 @@ export function LeaderboardHome() {
         mine ? (
           <section
             aria-label={t(period === "week" ? "competition.myRank.week" : "competition.myRank.month")}
-            className="mt-4 flex items-center gap-4 rounded-card bg-primary-soft px-5 py-4"
+            className="mt-3 flex items-center gap-4 rounded-card bg-primary-soft px-4 py-3 sm:mt-4 sm:px-5 sm:py-4"
           >
             <span className="grid size-12 shrink-0 place-items-center rounded-full bg-primary text-lg font-bold text-on-primary">
               {mine.rank}
@@ -77,7 +77,7 @@ export function LeaderboardHome() {
           <p className="mb-0 mt-4 rounded-card bg-surface px-5 py-4 text-sm text-muted">{t("competition.myRank.none")}</p>
         )
       ) : null}
-      <div className="mt-4 grid grid-cols-12 items-start gap-4">
+      <div className="mt-3 grid grid-cols-12 items-start gap-3 sm:mt-4 sm:gap-4">
         <section className="col-span-12 rounded-card bg-surface p-4 sm:p-5 lg:col-span-8">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <CompetitionLeaderboardFilters
@@ -87,7 +87,7 @@ export function LeaderboardHome() {
               onEventChange={setEventId}
               idPrefix="page-leaderboard"
             />
-            <span className="text-xs text-muted">
+            <span className="text-xs text-muted max-sm:hidden">
               {leaderboardQuery.isFetching && leaderboardQuery.data ? (
                 <RefreshIndicator label={t("competition.refreshing")} />
               ) : leaderboardQuery.data ? (
@@ -123,7 +123,7 @@ export function LeaderboardHome() {
         <div className="col-span-12 flex flex-col gap-4 lg:col-span-4">
           <SectionCard
             title={t("competition.myHistory.title")}
-            description={t("competition.myHistory.description")}
+            description={undefined}
           >
             {accountQuery.isLoading ? (
               <SkeletonList
@@ -160,7 +160,7 @@ export function LeaderboardHome() {
               </StatusFeedback>
             ) : historyQuery.data?.length ? (
               <div className="overflow-hidden rounded-panel bg-surface">
-                {historyQuery.data.slice(0, 6).map(entry => (
+                {historyQuery.data.slice(0, 4).map(entry => (
                   <Link
                     key={entry.room.id}
                     href={`/competition/player/${account.id}`}
