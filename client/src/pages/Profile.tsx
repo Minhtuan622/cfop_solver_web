@@ -21,11 +21,12 @@ import {
   profileProgressByDay,
   type ProfileProgressRange,
 } from "@/features/profile/lib/profileProgress";
+import { PhoneCollapse } from "@/components/common/PhoneCollapse";
 import { SkeletonCard } from "@/components/ui/StudioUI";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
 import { competitiveEntries, readSessions } from "@/lib/solveSessions";
-import { readSolveHistory, effectiveTime } from "@/lib/solveHistory";
+import { readSolveHistory, effectiveTime, formatSolveTime } from "@/lib/solveHistory";
 import { rollingAverage } from "@/lib/timerRecords";
 import { DEFAULT_TIMER_EVENT, normalizeTimerEventId } from "@/lib/timerEvents";
 import {
@@ -316,6 +317,10 @@ export default function Profile() {
         </div>
       ) : null}
 
+      <PhoneCollapse
+        title={t("profile.section.stats")}
+        summary={t("profile.section.statsSummary", { count: timerEntries.length, best: best === null ? "—" : formatSolveTime(best) })}
+      >
       <ProfileTimerStats
         solveCount={timerEntries.length}
         best={best}
@@ -324,20 +329,28 @@ export default function Profile() {
         goalMs={account.goalMs}
         goalLabel={goalLabel}
       />
+      </PhoneCollapse>
 
       <div className="grid grid-cols-12 gap-5">
+        <div className="col-span-12 lg:col-span-8">
+        <PhoneCollapse title={t("profile.section.progress")}>
         <ProfileProgressCard
           progressRange={progressRange}
           onProgressRangeChange={setProgressRange}
           data={filteredChart}
         />
-        <aside className="col-span-12 flex flex-col gap-5 lg:col-span-4">
+        </PhoneCollapse>
+        </div>
+        <aside className="col-span-12 flex flex-col gap-3 sm:gap-5 lg:col-span-4">
+          <PhoneCollapse title={t("profile.section.study")} summary={t("profile.section.studySummary", { due, streak: streak.current })}>
           <ProfileStudySummary
             dueMemoCount={due}
             streakDays={streak.current}
             bldReviewedCount={Object.keys(bld.memoRecords).length}
             lastLayerCount={Object.keys(lastLayer.records).length}
           />
+          </PhoneCollapse>
+          <PhoneCollapse title={t("profile.section.sync")}>
           <ProfileSyncCard
             connected={syncQuery.isSuccess}
             updatedAt={syncQuery.data?.updatedAt}
@@ -351,6 +364,7 @@ export default function Profile() {
               });
             }}
           />
+          </PhoneCollapse>
         </aside>
       </div>
 

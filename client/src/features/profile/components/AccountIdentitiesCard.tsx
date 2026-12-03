@@ -40,7 +40,7 @@ export function AccountIdentitiesCard() {
   const error = link.error ? errorMessage(link.error, t) : unlink.error ? errorMessage(unlink.error, t) : "";
 
   return (
-    <section className="rounded-card bg-surface p-5 sm:p-6">
+    <section className="rounded-card bg-surface p-4 sm:p-6">
       <h2 className="text-base font-semibold tracking-tight text-ink">
         {t("account.identitiesTitle")}
       </h2>

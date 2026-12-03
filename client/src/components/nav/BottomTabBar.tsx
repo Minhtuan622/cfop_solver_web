@@ -1,9 +1,13 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation } from "wouter";
 import { MoreHorizontal } from "@/components/ui/Icon";
 import { Sheet } from "@/components/ui/Sheet";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
+import { MoreAccountCard } from "./MoreAccountCard";
+import { CfopAuthDialog, useCfopAccountSession } from "@/features/profile";
+import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
+import { SIGN_IN_EVENT } from "@/lib/signInRequest";
 import { MORE_GROUPS, PRIMARY_TABS, type NavDestination } from "./navDestinations";
 
 const TAB_CLASS =
@@ -15,6 +19,17 @@ export function BottomTabBar() {
   const path = location.split("?")[0];
   const { t } = useLanguage();
   const [moreOpen, setMoreOpen] = useState(false);
+  // Phiên tài khoản nằm ở đây (không trong sheet) để hộp thoại đăng nhập còn khi sheet đóng.
+  const session = useCfopAccountSession();
+  const showSession = session.show;
+  // Chỉ nghe yêu cầu đăng nhập khi là điện thoại; máy lớn đã có menu tài khoản ở thanh trên.
+  const phone = useMediaQuery("(max-width: 767px)");
+  useEffect(() => {
+    if (!phone) return undefined;
+    const open = () => showSession("login");
+    window.addEventListener(SIGN_IN_EVENT, open);
+    return () => window.removeEventListener(SIGN_IN_EVENT, open);
+  }, [phone, showSession]);
   const moreActive = MORE_GROUPS.some(group => group.items.some(item => item.active(path)));
 
   return (
@@ -40,6 +55,7 @@ export function BottomTabBar() {
       </nav>
       <Sheet open={moreOpen} onOpenChange={setMoreOpen} title={t("nav.moreLabel")}>
         <div className="flex flex-col gap-4">
+          <MoreAccountCard session={session} onNavigate={() => setMoreOpen(false)} />
           {MORE_GROUPS.map(group => (
             <section key={group.id} aria-label={t(group.labelKey)}>
               <p className="m-0 px-2 pb-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">
@@ -70,6 +86,27 @@ export function BottomTabBar() {
           ))}
         </div>
       </Sheet>
+      <CfopAuthDialog
+        open={session.open}
+        mode={session.mode}
+        email={session.email}
+        password={session.password}
+        displayName={session.displayName}
+        error={session.error}
+        pending={session.pending}
+        onModeChange={session.changeMode}
+        onEmailChange={session.setEmail}
+        onPasswordChange={session.setPassword}
+        onDisplayNameChange={session.setDisplayName}
+        onSubmit={session.submit}
+        onClose={session.close}
+        googleEnabled={session.googleEnabled}
+        onGoogleCredential={session.signInWithGoogle}
+        facebookEnabled={session.facebookEnabled}
+        onFacebookToken={session.signInWithFacebook}
+        wcaEnabled={session.wcaEnabled}
+        onWcaSignIn={session.signInWithWca}
+      />
     </>
   );
 }

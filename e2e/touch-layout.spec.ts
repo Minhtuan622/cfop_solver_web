@@ -42,18 +42,16 @@ test.describe("điện thoại cảm ứng", () => {
     await expect(sheet).toBeHidden();
   });
 
-  test("menu tài khoản là bottom sheet và đổi giao diện không đóng menu", async ({ page }) => {
+  test("không có thanh trên; thẻ tài khoản ở đầu sheet Thêm, đổi giao diện không đóng sheet", async ({ page }) => {
     await page.goto("/learn/solve");
-    await page.getByRole("button", { name: "Tài khoản và tuỳ chọn" }).tap();
-    const menu = page.getByRole("menu");
-    await expect(menu).toBeVisible();
-    const box = await menu.boundingBox();
-    expect(box).not.toBeNull();
-    // Neo vào đáy màn hình, rộng hết chiều ngang.
-    expect(Math.round(box!.width)).toBe(390);
-    expect(box!.y + box!.height).toBeGreaterThan(844 - 4);
-    await menu.getByRole("menuitemradio", { name: "Tối" }).tap();
-    await expect(menu).toBeVisible();
+    await expect(page.getByRole("button", { name: "Tài khoản và tuỳ chọn" })).toBeHidden();
+    await page.getByRole("navigation", { name: "Điều hướng chính" }).getByRole("button", { name: "Thêm" }).tap();
+    const sheet = page.getByRole("dialog", { name: "Các mục khác" });
+    await expect(sheet).toBeVisible();
+    await expect(sheet.getByRole("button", { name: "Đăng nhập" })).toBeVisible();
+    await expect(sheet.getByRole("link", { name: "Cài đặt" })).toBeVisible();
+    await sheet.getByRole("group", { name: "Giao diện" }).getByRole("button", { name: "Tối" }).tap();
+    await expect(sheet).toBeVisible();
   });
 
   for (const route of ["/", "/history", "/settings", "/guide"]) {

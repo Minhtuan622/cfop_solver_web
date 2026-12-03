@@ -43,7 +43,7 @@ function Panel({ children, className }: { children: React.ReactNode; className?:
   return <div className={cn("rounded-2xl bg-canvas p-5 empty:hidden sm:p-6", className)}>{children}</div>;
 }
 
-function Overview({ info }: { info: CompetitionInfo }) {
+function Overview({ info, summary = false }: { info: CompetitionInfo; summary?: boolean }) {
   const { language, t } = useLanguage();
   const now = new Date();
   const reg = registrationState(info, now, now.toISOString().slice(0, 10));
@@ -73,31 +73,31 @@ function Overview({ info }: { info: CompetitionInfo }) {
             </>
           ) : null}
         </Fact>
-        {info.competitorLimit ? (
+        {!summary && info.competitorLimit ? (
           <Fact label={t("wca.mine.limit")}>
             {t("wca.mine.limitValue", { count: info.competitorLimit })}
           </Fact>
         ) : null}
-        {info.entryFee ? (
+        {!summary && info.entryFee ? (
           <Fact label={t("wca.mine.fee")}>
             {info.entryFee.lowestDenomination === 0 ? t("wca.mine.feeFree") : fee}
           </Fact>
         ) : null}
-        {info.guestsEnabled !== null ? (
+        {!summary && info.guestsEnabled !== null ? (
           <Fact label={t("wca.mine.guests")}>
             {info.guestsEnabled ? t("wca.mine.guestsYes") : t("wca.mine.guestsNo")}
           </Fact>
         ) : null}
         <Fact label={t("wca.mine.registration")}>
           {t(`wca.mine.reg.${reg}`)}
-          {open && close ? (
+          {!summary && open && close ? (
             <span className="block text-muted">{t("wca.mine.regWindow", { open, close })}</span>
           ) : null}
         </Fact>
-        {info.announcedAt ? (
+        {!summary && info.announcedAt ? (
           <Fact label={t("wca.mine.announced")}>{formatDateTime(info.announcedAt, language)}</Fact>
         ) : null}
-        {info.resultsPostedAt ? (
+        {!summary && info.resultsPostedAt ? (
           <Fact label={t("wca.mine.resultsPosted")}>{formatDateTime(info.resultsPostedAt, language)}</Fact>
         ) : null}
       </dl>
@@ -438,6 +438,23 @@ export function CompetitionInfoSections({ info }: { info: CompetitionInfo }) {
       <Links info={info} />
     </>
   );
+}
+
+/** Phần chi tiết (quy định, ban tổ chức, liên kết): điện thoại để ở trang riêng. */
+export function CompetitionDetailSections({ info }: { info: CompetitionInfo }) {
+  return (
+    <>
+      <Overview info={info} />
+      <Policies info={info} />
+      <Team info={info} />
+      <Links info={info} />
+    </>
+  );
+}
+
+/** Chỉ phần tóm tắt: ngày, địa điểm, lệ phí, đăng ký. */
+export function CompetitionSummary({ info }: { info: CompetitionInfo }) {
+  return <Overview info={info} summary />;
 }
 
 export function MyCompetitionDetailView({ competitionId }: { competitionId: string }) {

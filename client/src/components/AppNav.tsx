@@ -19,6 +19,7 @@ import {
 import { NavUtilityMenu } from "@/components/NavUtilityMenu";
 import { NavOverflowMenu } from "@/components/NavOverflowMenu";
 import { cn } from "@/lib/utils";
+import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
 
 type NavLinkEntry = { kind: "link"; item: AccountNavItem };
 type NavGroupEntry = {
@@ -66,6 +67,9 @@ export function AppNav() {
   const [location] = useLocation();
   const { t } = useLanguage();
   const [path] = location.split("?");
+  // Điện thoại: không có thanh trên; tài khoản, ngôn ngữ, giao diện nằm ở thẻ đầu sheet "Thêm".
+  const phone = useMediaQuery("(max-width: 767px)");
+  if (phone) return <div aria-hidden="true" className="pt-nav" />;
 
   return (
     <header data-focus-hide className="sticky top-0 z-40 px-3 pt-nav sm:px-4 lg:px-6">
