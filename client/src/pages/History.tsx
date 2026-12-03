@@ -48,6 +48,8 @@ import {
   type HistoryFilter,
 } from "@/features/history";
 
+const PHONE_PREVIEW_COUNT = 5;
+
 export default function History() {
   const { language, t } = useLanguage();
   const [entries, setEntries] = useState<SolveHistoryEntry[]>(() =>
@@ -81,8 +83,13 @@ export default function History() {
   const chart = useMemo(() => historyTrend(filtered), [filtered]);
   const phaseChart = useMemo(() => phaseTrend(filtered), [filtered]);
   const [visibleCount, setVisibleCount] = useState(HISTORY_PAGE_SIZE);
-  const visibleEntries = filtered.slice(0, visibleCount);
   const desktop = useMediaQuery("(min-width: 1024px)");
+  const phone = useMediaQuery("(max-width: 639px)");
+  /** Điện thoại: chỉ hiện vài lượt gần nhất, ai cần xem đủ thì bấm mở. Bộ lọc cũng gập lại. */
+  const [listOpen, setListOpen] = useState(false);
+  const [toolsOpen, setToolsOpen] = useState(false);
+  const collapsed = phone && !listOpen;
+  const visibleEntries = filtered.slice(0, collapsed ? PHONE_PREVIEW_COUNT : visibleCount);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const { openReplay, openAnalysis, dialogs: replayDialogs } = useSolveReplay();
@@ -244,6 +251,9 @@ export default function History() {
       ) : null}
       {entries.length ? (
         <>
+          <div className="mt-4 lg:hidden">
+            <HistoryTrendChart chart={chart} />
+          </div>
           <div className="mt-4 grid grid-cols-12 items-start gap-4">
             <section
               aria-labelledby="history-list-heading"
@@ -253,6 +263,18 @@ export default function History() {
                 {t("history.listLabel")}
               </h2>
               <HistoryStats filtered={filtered} valid={valid} />
+              <Button
+                variant="soft"
+                size="sm"
+                type="button"
+                className="mt-3 w-full sm:hidden"
+                aria-expanded={toolsOpen}
+                aria-controls="history-tools"
+                onClick={() => setToolsOpen(open => !open)}
+              >
+                {t("history.filtersToggle")}
+              </Button>
+              <div id="history-tools" className={toolsOpen ? undefined : "max-sm:hidden"}>
               <HistoryFilters filter={filter} tags={tags} sessions={sessions} onChange={changeFilter} />
               {filtered.length ? (
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2 px-2">
@@ -275,6 +297,7 @@ export default function History() {
                   />
                 </div>
               ) : null}
+              </div>
 
               {filtered.length ? (
                 <>
@@ -307,7 +330,13 @@ export default function History() {
                       </ul>
                     </section>
                   ))}
-                  {filtered.length > visibleCount ? (
+                  {collapsed && filtered.length > PHONE_PREVIEW_COUNT ? (
+                    <div className="mt-4 flex justify-center">
+                      <Button variant="soft" size="sm" type="button" onClick={() => setListOpen(true)}>
+                        {t("history.showAll", { count: filtered.length })}
+                      </Button>
+                    </div>
+                  ) : filtered.length > visibleCount ? (
                     <div className="mt-5 flex justify-center">
                       <Button
                         variant="soft"
@@ -340,9 +369,6 @@ export default function History() {
             </div>
           </div>
 
-          <div className="mt-4 lg:hidden">
-            <HistoryTrendChart chart={chart} />
-          </div>
           <div className="mt-4">
             <HistoryPhaseTrendChart rows={phaseChart} />
           </div>

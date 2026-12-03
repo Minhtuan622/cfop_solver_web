@@ -27,6 +27,8 @@ export const historyWords: Dictionary = {
   "history.execution": ["Thực hiện", "Execution"],
   "history.transferMenu": ["Nhập / Xuất", "Import / Export"],
   "history.solveNumber": ["Lượt {number}", "Solve {number}"],
+  "history.filtersToggle": ["Lọc và chọn nhiều lượt", "Filter and select"],
+  "history.showAll": ["Xem cả {count} lượt", "Show all {count} solves"],
   "history.selectedCount": ["Đã chọn {count}", "{count} selected"],
   "history.showMore": ["Xem thêm {count} lượt (còn {remaining})", "Show {count} more ({remaining} left)"],
   "history.importJson": ["Nhập JSON", "Import JSON"],
