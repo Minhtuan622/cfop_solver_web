@@ -4,7 +4,7 @@ test("lane 4×4 Parity trong tab Học thêm: mở, nhóm, chọn case", async (
   await page.goto("/learn/review?lane=parity");
 
   await expect(page.getByRole("button", { name: /^4×4 Parity(\s|$)/ })).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByText(/22 trường hợp PLL Parity/)).toBeVisible();
+  await expect(page.getByText(/27 trường hợp parity 4×4/)).toBeVisible();
 
   await page.getByText("Danh mục 4×4 Parity").click();
   await page.getByText("PLL", { exact: true }).first().click();
