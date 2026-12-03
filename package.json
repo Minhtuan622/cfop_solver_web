@@ -100,7 +100,8 @@
   "pnpm": {
     "overrides": {
       "@esbuild-kit/core-utils>esbuild": "^0.25.0",
-      "glob@>=9 <14.0.2": "^14.0.2"
+      "glob@>=9 <14.0.2": "^14.0.2",
+      "tar": "8.1.0"
     }
   }
 }
