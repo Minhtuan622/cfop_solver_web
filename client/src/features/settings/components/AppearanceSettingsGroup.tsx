@@ -2,11 +2,24 @@ import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 import { ColorCustomizer } from "./ColorCustomizer";
 import { SettingRow } from "./SettingRow";
+import { SettingSheetRow } from "./SettingSheetRow";
+import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { SectionCard } from "@/components/ui/StudioUI";
 
 export function AppearanceSettingsGroup() {
   const { t } = useLanguage();
+  const phone = useMediaQuery("(max-width: 639px)");
+
+  // Điện thoại: ngôn ngữ và giao diện sáng/tối nằm ở thẻ tài khoản trong tab "Thêm".
+  if (phone)
+    return (
+      <SectionCard title={t("settings.group.appearance")}>
+        <SettingSheetRow label={t("settings.colors")} help={t("settings.colorsHelp")}>
+          {() => <ColorCustomizer />}
+        </SettingSheetRow>
+      </SectionCard>
+    );
 
   return (
     <SectionCard

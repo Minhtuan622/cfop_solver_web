@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "wouter";
+import { Button } from "@/components/ui/Button";
+import { usePhoneRows } from "../lib/usePhoneRows";
 import { Select } from "@/components/ui/Select";
 import { SkeletonList, StatusFeedback } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -60,6 +62,7 @@ function Podium({ eventId, round }: { eventId: string; round: ResultRound }) {
 
 function RoundTable({ eventId, round }: { eventId: string; round: ResultRound }) {
   const { t } = useLanguage();
+  const cap = usePhoneRows(round.rows);
   const attemptCount = Math.max(0, ...round.rows.map(row => row.attempts.length));
   return (
     <div className="w-full overflow-x-auto">
@@ -74,7 +77,7 @@ function RoundTable({ eventId, round }: { eventId: string; round: ResultRound })
           </tr>
         </thead>
         <tbody>
-          {round.rows.map((row, index) => (
+          {cap.visible.map((row, index) => (
             <tr key={`${row.pos}-${row.name}-${index}`} className="odd:bg-surface-2/60">
               <td className="py-1 pr-3 tabular-nums text-muted">{row.pos ?? "—"}</td>
               <td className="py-1 pr-3">
@@ -97,6 +100,11 @@ function RoundTable({ eventId, round }: { eventId: string; round: ResultRound })
           ))}
         </tbody>
       </table>
+      {cap.hidden > 0 ? (
+        <Button type="button" variant="soft" size="sm" className="mt-3 w-full" onClick={cap.showAll}>
+          {t("wcax.showMoreRows", { count: cap.hidden })}
+        </Button>
+      ) : null}
     </div>
   );
 }

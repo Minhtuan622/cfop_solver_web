@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { Link } from "wouter";
+import { Button } from "@/components/ui/Button";
+import { usePhoneRows } from "../lib/usePhoneRows";
 import { Select } from "@/components/ui/Select";
 import { SkeletonList, StatusFeedback } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -30,6 +32,7 @@ export function PsychSheetView({
     { id: competitionId, eventId },
     { enabled: Boolean(eventId), staleTime: 10 * 60 * 1000, retry: false }
   ));
+  const cap = usePhoneRows(query.data?.rows ?? []);
   if (eventIds.length === 0) return <p className="m-0 text-sm text-muted">{t("wcax.psych.empty")}</p>;
   const rows = query.data?.rows ?? [];
   return (
@@ -69,7 +72,7 @@ export function PsychSheetView({
                 </tr>
               </thead>
               <tbody>
-                {rows.map(row => (
+                {cap.visible.map(row => (
                   <tr
                     key={`${row.pos}-${row.name}`}
                     className={row.wcaId && row.wcaId === highlightWcaId ? "bg-primary-soft" : "odd:bg-surface-2/60"}
@@ -97,6 +100,11 @@ export function PsychSheetView({
                 ))}
               </tbody>
             </table>
+            {cap.hidden > 0 ? (
+              <Button type="button" variant="soft" size="sm" className="mt-3 w-full" onClick={cap.showAll}>
+                {t("wcax.showMoreRows", { count: cap.hidden })}
+              </Button>
+            ) : null}
           </div>
         </>
       ) : null}

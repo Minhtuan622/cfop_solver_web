@@ -1,5 +1,7 @@
 import { ReviewReminderSetting } from "./ReviewReminderSetting";
 import { SettingRow } from "./SettingRow";
+import { SettingSheetRow } from "./SettingSheetRow";
+import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { SectionCard } from "@/components/ui/StudioUI";
 import { Input } from "@/components/ui/FormControls";
@@ -12,6 +14,31 @@ export function StudySettingsGroup({
   onDailyGoalChange: (next: number) => void;
 }) {
   const { t } = useLanguage();
+  const phone = useMediaQuery("(max-width: 639px)");
+
+  if (phone)
+    return (
+      <SectionCard title={t("settings.group.study")}>
+        <div className="flex flex-col gap-2">
+          <SettingSheetRow label={t("settings.dailyGoal")} value={dailyGoal} help={t("settings.dailyGoalHelp")}>
+            {() => (
+              <Input
+                id="setting-daily-goal"
+                aria-label={t("settings.dailyGoal")}
+                type="number"
+                min={1}
+                max={200}
+                value={dailyGoal}
+                onChange={event =>
+                  onDailyGoalChange(Math.max(1, Math.min(200, Number(event.target.value) || 1)))
+                }
+              />
+            )}
+          </SettingSheetRow>
+          <ReviewReminderSetting />
+        </div>
+      </SectionCard>
+    );
 
   return (
     <SectionCard

@@ -1,4 +1,5 @@
 import { Link, useRoute } from "wouter";
+import { ChevronRight } from "@/components/ui/Icon";
 import { buttonClass } from "@/components/ui/Button";
 import { PageHeader, SkeletonList, StatusFeedback } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -6,7 +7,7 @@ import { errorMessage } from "@/lib/apiError";
 import { useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
 import { CompetitionExplorer } from "@/features/wca/components/CompetitionExplorer";
-import { CompetitionInfoSections } from "@/features/wca/components/MyCompetitionDetail";
+import { CompetitionDetailSections, CompetitionInfoSections, CompetitionSummary } from "@/features/wca/components/MyCompetitionDetail";
 
 export default function WcaCompetitionPage() {
   const { t } = useLanguage();
@@ -22,6 +23,7 @@ export default function WcaCompetitionPage() {
       <PageHeader
         title={info?.name ?? t("wcax.competition.title")}
         description={info ? undefined : t("wcax.competition.description")}
+        compactOnMobile
         actions={
           <Link href="/wca" className={buttonClass("secondary", "md")}>
             {t("wcax.backToWca")}
@@ -36,7 +38,19 @@ export default function WcaCompetitionPage() {
       ) : null}
       {info ? (
         <div className="flex flex-col gap-5">
-          <CompetitionInfoSections info={info} />
+          <div className="max-sm:hidden">
+            <CompetitionInfoSections info={info} />
+          </div>
+          <div className="sm:hidden">
+            <CompetitionSummary info={info} />
+            <Link
+              href={`/wca/competitions/${info.id}/details`}
+              className={`${buttonClass("soft", "md")} mt-4 w-full justify-between`}
+            >
+              {t("wcax.viewDetails")}
+              <ChevronRight aria-hidden="true" className="text-base" />
+            </Link>
+          </div>
           <CompetitionExplorer
             competitionId={info.id}
             eventIds={info.eventIds}

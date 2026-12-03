@@ -8,26 +8,10 @@ import { useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
 import { wcaEventName } from "@/lib/wcaEvents";
 import { flagEmoji } from "@/features/wca/lib/wcaCalendar";
+import { rankText } from "@/features/wca/lib/personRanks";
+import { PersonStat as Stat } from "@/features/wca/components/PersonStat";
+import { ChevronRight } from "@/components/ui/Icon";
 import { formatWcaRecordValue } from "@/features/wca/lib/wcaRecords";
-
-function rankText(ranks: { world: number | null; continental: number | null; country: number | null }) {
-  const parts: Array<[string, number | null]> = [
-    ["TG", ranks.world],
-    ["CL", ranks.continental],
-    ["QG", ranks.country],
-  ];
-  const shown = parts.filter((item): item is [string, number] => item[1] !== null);
-  return shown.length ? shown.map(([label, rank]) => `${label} #${rank.toLocaleString("en-US")}`).join(" · ") : "—";
-}
-
-function Stat({ label, value }: { label: string; value: number }) {
-  return (
-    <div className="rounded-panel bg-surface px-4 py-3">
-      <p className="m-0 text-xs font-semibold uppercase tracking-wide text-muted">{label}</p>
-      <p className="m-0 mt-0.5 text-xl font-bold tabular-nums text-ink">{value.toLocaleString("en-US")}</p>
-    </div>
-  );
-}
 
 export default function WcaPersonPage() {
   const { language, t } = useLanguage();
@@ -63,19 +47,24 @@ export default function WcaPersonPage() {
       ) : null}
       {person ? (
         <div className="flex flex-col gap-6">
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-4 max-sm:hidden">
             {person.avatarUrl ? (
               <img src={person.avatarUrl} alt={person.name} className="h-16 w-16 rounded-full object-cover" referrerPolicy="no-referrer" />
             ) : (
               <PersonCircle className="text-6xl text-muted" aria-hidden="true" />
             )}
           </div>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-6">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-6 max-sm:hidden">
             <Stat label={t("wcax.person.competitions")} value={person.competitionCount} />
             <Stat label={t("wcax.person.solves")} value={person.totalSolves} />
             <Stat label={t("wcax.person.gold")} value={person.medals.gold} />
             <Stat label={t("wcax.person.silver")} value={person.medals.silver} />
             <Stat label={t("wcax.person.bronze")} value={person.medals.bronze} />
+            <Stat label={t("wcax.person.records")} value={person.records.total} />
+          </div>
+          <div className="grid grid-cols-3 gap-2 sm:hidden">
+            <Stat label={t("wcax.person.competitions")} value={person.competitionCount} />
+            <Stat label={t("wcax.person.medals")} value={person.medals.gold + person.medals.silver + person.medals.bronze} />
             <Stat label={t("wcax.person.records")} value={person.records.total} />
           </div>
           <section>
@@ -89,9 +78,9 @@ export default function WcaPersonPage() {
                     <tr className="text-xs text-muted">
                       <th scope="col" className="py-1 pr-3 font-semibold">{t("wca.mine.pr.event")}</th>
                       <th scope="col" className="py-1 pr-3 font-semibold">{t("wca.mine.pr.single")}</th>
-                      <th scope="col" className="py-1 pr-3 font-semibold">{t("wcax.person.ranks")}</th>
+                      <th scope="col" className="py-1 pr-3 font-semibold max-sm:hidden">{t("wcax.person.ranks")}</th>
                       <th scope="col" className="py-1 pr-3 font-semibold">{t("wca.mine.pr.average")}</th>
-                      <th scope="col" className="py-1 font-semibold">{t("wcax.person.ranks")}</th>
+                      <th scope="col" className="py-1 font-semibold max-sm:hidden">{t("wcax.person.ranks")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -99,9 +88,9 @@ export default function WcaPersonPage() {
                       <tr key={record.eventId} className="odd:bg-surface-2/60">
                         <th scope="row" className="py-1 pr-3 font-medium">{wcaEventName(record.eventId, language)}</th>
                         <td className="py-1 pr-3 tabular-nums">{formatWcaRecordValue(record.eventId, "single", record.singleCentiseconds)}</td>
-                        <td className="py-1 pr-3 text-xs text-muted">{rankText(record.singleRanks)}</td>
+                        <td className="py-1 pr-3 text-xs text-muted max-sm:hidden">{rankText(record.singleRanks)}</td>
                         <td className="py-1 pr-3 tabular-nums">{formatWcaRecordValue(record.eventId, "average", record.averageCentiseconds)}</td>
-                        <td className="py-1 text-xs text-muted">{rankText(record.averageRanks)}</td>
+                        <td className="py-1 text-xs text-muted max-sm:hidden">{rankText(record.averageRanks)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -109,6 +98,13 @@ export default function WcaPersonPage() {
               </div>
             )}
           </section>
+          <Link
+            href={`/wca/persons/${person.wcaId}/details`}
+            className={`${buttonClass("soft", "md")} w-full justify-between sm:hidden`}
+          >
+            {t("wcax.viewDetails")}
+            <ChevronRight aria-hidden="true" className="text-base" />
+          </Link>
         </div>
       ) : null}
     </div>
