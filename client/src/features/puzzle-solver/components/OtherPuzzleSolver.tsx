@@ -56,8 +56,33 @@ export function OtherPuzzleSolver({
   const [brush, setBrush] = useState("");
   const isClock = puzzle === "clock";
   const isFourByFour = puzzle === "444red";
-  const [fourState, setFourState] = useState(FOUR_SOLVED_STATE);
+  const [fourState, setFourStateRaw] = useState(FOUR_SOLVED_STATE);
   const [fourBrush, setFourBrush] = useState("U");
+  const fourHistory = useRef<{ past: string[]; future: string[] }>({ past: [], future: [] });
+  const [, bumpFourHistory] = useState(0);
+  const setFourState = (next: string) => {
+    if (next === fourState) return;
+    fourHistory.current = { past: [...fourHistory.current.past, fourState].slice(-200), future: [] };
+    setFourStateRaw(next);
+    bumpFourHistory(count => count + 1);
+  };
+  const stepFourHistory = (direction: "undo" | "redo") => {
+    const { past, future } = fourHistory.current;
+    if (direction === "undo") {
+      const previous = past[past.length - 1];
+      if (previous === undefined) return;
+      fourHistory.current = { past: past.slice(0, -1), future: [fourState, ...future] };
+      setFourStateRaw(previous);
+    } else {
+      const [next, ...rest] = future;
+      if (next === undefined) return;
+      fourHistory.current = { past: [...past, fourState], future: rest };
+      setFourStateRaw(next);
+    }
+    bumpFourHistory(count => count + 1);
+    setResult(null);
+    playback.setCursor(0);
+  };
   const [dials, setDials] = useState<number[]>(() => new Array(CLOCK_DIAL_COUNT).fill(0));
 
   const moves = useMemo(
@@ -231,6 +256,10 @@ export function OtherPuzzleSolver({
                   }}
                   brush={fourBrush}
                   onBrushChange={setFourBrush}
+                  canUndo={fourHistory.current.past.length > 0}
+                  canRedo={fourHistory.current.future.length > 0}
+                  onUndo={() => stepFourHistory("undo")}
+                  onRedo={() => stepFourHistory("redo")}
                   disabled={loading}
                 />
               ) : model ? (

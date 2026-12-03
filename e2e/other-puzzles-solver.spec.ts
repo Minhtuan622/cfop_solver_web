@@ -114,4 +114,8 @@ test("4×4 Reduction: tô màu 96 nhãn dán, khối đã giải thì báo sẵn
   await page.locator('[data-sticker="0"]').dispatchEvent("pointerdown");
   await page.getByRole("button", { name: "Tìm cách giải" }).click();
   await expect(page.getByRole("alert")).toBeVisible({ timeout: 60_000 });
+
+  await page.getByRole("button", { name: "Hoàn tác" }).click();
+  await page.getByRole("button", { name: "Tìm cách giải" }).click();
+  await expect(page.getByTestId("other-puzzle-solution")).toContainText("Khối đã được giải", { timeout: 60_000 });
 });
