@@ -38,6 +38,7 @@ export type LastLayerCatalogCase = {
     | "eo"
     | "ep"
     | "obl"
+    | "oll-parity"
     | "pll-parity"
     | "l2e"
     | "l3t"

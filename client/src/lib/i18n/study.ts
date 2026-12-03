@@ -16,7 +16,7 @@ export const studyWords: Dictionary = {
     "Skewb with the Sarah method (Intermediate and Advanced).",
   ],
   "study.description.sq1": ["Square-1: CP, CS, CSP, EO, EP và OBL.", "Square-1: CP, CS, CSP, EO, EP and OBL."],
-  "study.description.parity": ["4×4 PLL Parity.", "4×4 PLL parity."],
+  "study.description.parity": ["4×4 OLL Parity và PLL Parity.", "4×4 OLL parity and PLL parity."],
 
   "study.description.l2e": [
     "5×5 Last Two Edges: 15 trường hợp, có và không có parity.",
@@ -264,8 +264,8 @@ export const studyWords: Dictionary = {
   "parity.caseLabel": ["Trường hợp 4×4 PLL Parity đang học", "Active 4×4 PLL parity case"],
   "parity.loading3d": ["Đang tải 3D…", "Loading 3D…"],
   "parity.laneSummary": [
-    "{count} trường hợp PLL Parity (2 cạnh tầng cuối cần hoán đổi)",
-    "{count} PLL parity cases (the two last-layer edges to swap)",
+    "{count} trường hợp parity 4×4: OLL Parity (một cạnh bị lật) và PLL Parity (hai cạnh tầng cuối cần hoán đổi)",
+    "{count} 4×4 parity cases: OLL parity (one flipped edge) and PLL parity (two last-layer edges to swap)",
   ],
   "parity.catalogTitle": ["Danh mục 4×4 Parity", "4×4 parity catalog"],
   "l2e.caseLabel": ["Trường hợp 5×5 L2E đang học", "Active 5×5 L2E case"],

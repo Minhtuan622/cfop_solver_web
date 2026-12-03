@@ -3,6 +3,8 @@ import { Button } from "@/components/ui/Button";
 import { SolutionStage } from "./SolutionStage";
 import { PuzzleStatePainter } from "./PuzzleStatePainter";
 import { ClockDialEditor } from "./ClockDialEditor";
+import { FourByFourStatePainter } from "./FourByFourStatePainter";
+import { FOUR_SOLVED_STATE, solveFourByFourState } from "../lib/fourByFourState";
 import { CLOCK_DIAL_COUNT } from "../lib/clockEngine";
 import { invertClockAlgorithm } from "../lib/clockSolver";
 import { PanelHeader, Surface } from "@/components/ui/DesignSystem";
@@ -53,6 +55,9 @@ export function OtherPuzzleSolver({
   const [painting, setPainting] = useState<Painting>({});
   const [brush, setBrush] = useState("");
   const isClock = puzzle === "clock";
+  const isFourByFour = puzzle === "444red";
+  const [fourState, setFourState] = useState(FOUR_SOLVED_STATE);
+  const [fourBrush, setFourBrush] = useState("U");
   const [dials, setDials] = useState<number[]>(() => new Array(CLOCK_DIAL_COUNT).fill(0));
 
   const moves = useMemo(
@@ -90,7 +95,7 @@ export function OtherPuzzleSolver({
   }, [scramble, mode]);
 
   useEffect(() => {
-    if (mode !== "state" || model || isClock) return;
+    if (mode !== "state" || model || isClock || isFourByFour) return;
     let cancelled = false;
     void Promise.all([loadStateModel(kpuzzleId), solvedStatePainting(kpuzzleId)])
       .then(([loaded, solved]) => {
@@ -121,6 +126,16 @@ export function OtherPuzzleSolver({
         if (found === null) throw new PuzzleSolveError("invalid-state");
         setResult({
           scramble: invertClockAlgorithm(found.solution),
+          solution: found.solution,
+          moves: found.solution ? found.solution.split(" ").length : 0,
+          phases: found.phases,
+        });
+        return;
+      }
+      if (isFourByFour) {
+        const found = await solveFourByFourState(fourState);
+        setResult({
+          scramble: found.setup,
           solution: found.solution,
           moves: found.solution ? found.solution.split(" ").length : 0,
           phases: found.phases,
@@ -206,6 +221,18 @@ export function OtherPuzzleSolver({
                     playback.setCursor(0);
                   }}
                 />
+              ) : isFourByFour ? (
+                <FourByFourStatePainter
+                  value={fourState}
+                  onChange={next => {
+                    setFourState(next);
+                    setResult(null);
+                    playback.setCursor(0);
+                  }}
+                  brush={fourBrush}
+                  onBrushChange={setFourBrush}
+                  disabled={loading}
+                />
               ) : model ? (
                 <PuzzleStatePainter
                   kpuzzleId={kpuzzleId}
@@ -231,7 +258,7 @@ export function OtherPuzzleSolver({
               <Button
                 variant="primary"
                 className="mt-4 w-full px-6 py-3 text-base"
-                disabled={(!isClock && !model) || loading}
+                disabled={(!isClock && !isFourByFour && !model) || loading}
                 aria-busy={loading || undefined}
                 onClick={() => void solveState()}
               >

@@ -1,4 +1,4 @@
-export type FourByFourParityFamily = "pll-parity";
+export type FourByFourParityFamily = "oll-parity" | "pll-parity";
 
 export type FourByFourParityCaseRow = {
   id: string;
@@ -7,6 +7,14 @@ export type FourByFourParityCaseRow = {
   name: string;
   algorithm: string;
 };
+
+export const OLL_PARITY_CASES_SOURCE: readonly FourByFourParityCaseRow[] = [
+  { id: "OLL-Parity-Std", family: "oll-parity", group: "OLL", name: "OLL Parity", algorithm: "Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'" },
+  { id: "OLL-Parity-Inv", family: "oll-parity", group: "OLL", name: "OLL Parity (inverse)", algorithm: "Rw U2 Rw U2 Rw' U2 Rw U2 Lw' U2 Rw U2 Rw' U2 Rw' x' U2 Rw'" },
+  { id: "OLL-Parity-B2", family: "oll-parity", group: "OLL", name: "OLL Parity (B2)", algorithm: "Rw2 B2 U2 Lw U2 Rw' U2 Rw U2 F2 Rw F2 Lw' B2 Rw2" },
+  { id: "OLL-Parity-B2-Inv", family: "oll-parity", group: "OLL", name: "OLL Parity (B2, inverse)", algorithm: "Rw2 B2 Lw F2 Rw' F2 U2 Rw' U2 Rw U2 Lw' U2 B2 Rw2" },
+  { id: "OLL-Parity-B2-Mirror", family: "oll-parity", group: "OLL", name: "OLL Parity (B2, mirror)", algorithm: "Lw2 B2 U2 Rw' U2 Lw U2 Lw' U2 F2 Lw' F2 Rw B2 Lw2" },
+];
 
 export const PLL_PARITY_CASES_SOURCE: readonly FourByFourParityCaseRow[] = [
   { id: "OPP-Parity", family: "pll-parity", group: "PLL", name: "OPP Parity", algorithm: "2R2 U2 2R2 Uw2 2R2 Uw2" },
@@ -33,9 +41,13 @@ export const PLL_PARITY_CASES_SOURCE: readonly FourByFourParityCaseRow[] = [
   { id: "X", family: "pll-parity", group: "PLL", name: "X", algorithm: "Rw2 F2 U2 Rw2 F' U' R' U R U' R' U R U' R' U R F R2 U2 F2 Rw2" },
 ];
 
-export const FOUR_BY_FOUR_PARITY_CATALOG: readonly FourByFourParityCaseRow[] = PLL_PARITY_CASES_SOURCE;
-export const PARITY_FAMILIES = ["pll-parity"] as const;
+export const FOUR_BY_FOUR_PARITY_CATALOG: readonly FourByFourParityCaseRow[] = [
+  ...OLL_PARITY_CASES_SOURCE,
+  ...PLL_PARITY_CASES_SOURCE,
+];
+export const PARITY_FAMILIES = ["oll-parity", "pll-parity"] as const;
 export const FOUR_BY_FOUR_PARITY_COUNTS = {
+  "oll-parity": OLL_PARITY_CASES_SOURCE.length,
   "pll-parity": PLL_PARITY_CASES_SOURCE.length,
-  all: PLL_PARITY_CASES_SOURCE.length,
-}
+  all: OLL_PARITY_CASES_SOURCE.length + PLL_PARITY_CASES_SOURCE.length,
+};

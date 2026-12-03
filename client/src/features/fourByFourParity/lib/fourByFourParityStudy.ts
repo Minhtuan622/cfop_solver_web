@@ -7,7 +7,7 @@ import {
   type CaseStudyWeeklyReviewDay,
 } from "@/lib/caseStudy";
 
-const FAMILIES = ["pll-parity"] as const;
+const FAMILIES = ["oll-parity", "pll-parity"] as const;
 
 export type FourByFourParityGrade = CaseStudyGrade;
 export type FourByFourParityRecord = CaseStudyRecord<(typeof FAMILIES)[number]>;

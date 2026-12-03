@@ -23,7 +23,7 @@ export const OTHER_PUZZLES: Record<OtherPuzzleId, OtherPuzzleInfo> = {
   "333roux": { eventId: "333", scrambleEventId: "333", inPicker: true, puzzle: "3x3x3", labelKey: "otherPuzzles.puzzle.333roux" },
   "333lbl": { eventId: "333", scrambleEventId: "333", inPicker: true, puzzle: "3x3x3", labelKey: "otherPuzzles.puzzle.333lbl" },
   "222lbl": { eventId: "222", scrambleEventId: "222", inPicker: true, puzzle: "2x2x2", labelKey: "otherPuzzles.puzzle.222lbl" },
-  "444red": { eventId: "444", scrambleEventId: "444", inPicker: true, puzzle: "4x4x4", labelKey: "otherPuzzles.puzzle.444red", scrambleOnly: true },
+  "444red": { eventId: "444", scrambleEventId: "444", inPicker: true, puzzle: "4x4x4", labelKey: "otherPuzzles.puzzle.444red" },
   "333fm": { eventId: "333fm", scrambleEventId: "333", inPicker: false, puzzle: "3x3x3", labelKey: "otherPuzzles.puzzle.333fm" },
 };
 

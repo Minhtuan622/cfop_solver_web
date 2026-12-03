@@ -94,7 +94,7 @@ export function FourByFourParityCatalogPanel({
   return (
     <CatalogExplorer
       catalog={cases}
-      family="pll-parity"
+      family="all"
       familyOptions={null}
       selectedCase={activeCase}
       masteredKeys={masteredKeys}
