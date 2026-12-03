@@ -2,6 +2,13 @@ import { useCallback, useEffect, useState } from "react";
 import { createCfopCloudState } from "@/lib/cloudSync";
 import { reviewSchedule } from "@/lib/reviewSchedule";
 import { trpc } from "@/lib/trpc";
+import {
+  forgetNativePush,
+  nativePushDenied,
+  nativePushPlatform,
+  registerForNativePush,
+  storedNativeEndpoint,
+} from "@/lib/nativePush";
 
 export type ReminderStatus =
   | "checking"
@@ -14,6 +21,7 @@ export type ReminderStatus =
 
 export function pushSupported() {
   return (
+    nativePushPlatform() !== null ||
     typeof window !== "undefined" &&
     "serviceWorker" in navigator &&
     "PushManager" in window &&
@@ -44,6 +52,12 @@ export function readCurrentReviewSchedule(now = Date.now()) {
   return reviewSchedule(lanes, now);
 }
 
+/** Endpoint của thiết bị này: token native trong app, hoặc subscription Web Push trong trình duyệt. */
+async function currentEndpoint(): Promise<string | null> {
+  if (nativePushPlatform()) return storedNativeEndpoint();
+  return (await currentSubscription())?.endpoint ?? null;
+}
+
 async function currentSubscription() {
   const registration = await navigator.serviceWorker.ready;
   return registration.pushManager.getSubscription();
@@ -59,6 +73,7 @@ export function useReviewReminders() {
     retry: false,
   });
   const subscribe = trpc.push.subscribe.useMutation();
+  const subscribeNative = trpc.push.subscribeNative.useMutation();
   const sync = trpc.push.sync.useMutation();
   const unsubscribe = trpc.push.unsubscribe.useMutation();
   const [subscribed, setSubscribed] = useState<boolean | null>(null);
@@ -67,17 +82,23 @@ export function useReviewReminders() {
   const [error, setError] = useState<unknown>(null);
   const supported = pushSupported();
   const signedIn = Boolean(account.data);
-  const serverReady = Boolean(config.data?.enabled);
+  const nativePlatform = nativePushPlatform();
+  const serverReady = nativePlatform
+    ? Boolean(config.data?.native?.[nativePlatform])
+    : Boolean(config.data?.enabled);
 
   useEffect(() => {
     if (!supported || !signedIn || !serverReady) return;
     let cancelled = false;
-    setDenied(Notification.permission === "denied");
-    currentSubscription()
-      .then(sub => {
+    (nativePlatform
+      ? nativePushDenied().then(value => !cancelled && setDenied(value))
+      : Promise.resolve(setDenied(Notification.permission === "denied"))
+    ).catch(() => undefined);
+    currentEndpoint()
+      .then(found => {
         if (cancelled) return;
-        setSubscribed(Boolean(sub));
-        setEndpoint(sub?.endpoint ?? null);
+        setSubscribed(Boolean(found));
+        setEndpoint(found);
       })
       .catch(() => {
         if (!cancelled) setSubscribed(false);
@@ -85,14 +106,14 @@ export function useReviewReminders() {
     return () => {
       cancelled = true;
     };
-  }, [supported, signedIn, serverReady]);
+  }, [supported, signedIn, serverReady, nativePlatform]);
 
   const syncSchedule = useCallback(async () => {
-    const sub = await currentSubscription();
-    if (!sub) return;
+    const current = await currentEndpoint();
+    if (!current) return;
     const schedule = readCurrentReviewSchedule();
     const result = await sync.mutateAsync({
-      endpoint: sub.endpoint,
+      endpoint: current,
       nextDueAt: schedule.nextDueAt,
       dueCount: schedule.dueCount,
       tzOffsetMinutes: new Date().getTimezoneOffset(),
@@ -103,6 +124,22 @@ export function useReviewReminders() {
   const enable = useCallback(async () => {
     setError(null);
     try {
+      if (nativePlatform) {
+        const registered = await registerForNativePush();
+        if (registered.status === "denied") {
+          setDenied(true);
+          return;
+        }
+        const saved = await subscribeNative.mutateAsync({
+          platform: nativePlatform,
+          token: registered.token,
+          tzOffsetMinutes: new Date().getTimezoneOffset(),
+        });
+        setSubscribed(true);
+        setEndpoint(saved.endpoint);
+        await syncSchedule();
+        return;
+      }
       const publicKey = config.data?.publicKey;
       if (!publicKey) return;
       const permission = await Notification.requestPermission();
@@ -130,11 +167,19 @@ export function useReviewReminders() {
     } catch (next) {
       setError(next);
     }
-  }, [config.data?.publicKey, subscribe, syncSchedule]);
+  }, [config.data?.publicKey, nativePlatform, subscribe, subscribeNative, syncSchedule]);
 
   const disable = useCallback(async () => {
     setError(null);
     try {
+      if (nativePlatform) {
+        const current = storedNativeEndpoint();
+        if (current) await unsubscribe.mutateAsync({ endpoint: current }).catch(() => undefined);
+        forgetNativePush();
+        setSubscribed(false);
+        setEndpoint(null);
+        return;
+      }
       const sub = await currentSubscription();
       if (sub) {
         await unsubscribe
@@ -147,7 +192,7 @@ export function useReviewReminders() {
     } catch (next) {
       setError(next);
     }
-  }, [unsubscribe]);
+  }, [nativePlatform, unsubscribe]);
 
   const utils = trpc.useUtils();
   const dailyStatus = trpc.push.dailyStatus.useQuery(
@@ -188,7 +233,7 @@ export function useReviewReminders() {
 
   return {
     status,
-    busy: subscribe.isPending || unsubscribe.isPending,
+    busy: subscribe.isPending || subscribeNative.isPending || unsubscribe.isPending,
     error,
     enable,
     disable,

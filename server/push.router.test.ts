@@ -54,11 +54,13 @@ describe("push router", () => {
     expect(await appRouter.createCaller(anonymous).push.config()).toEqual({
       enabled: false,
       publicKey: null,
+      native: { android: false, ios: false },
     });
     withVapid();
     expect(await appRouter.createCaller(anonymous).push.config()).toEqual({
       enabled: true,
       publicKey: "public",
+      native: { android: false, ios: false },
     });
   });
 
@@ -156,5 +158,28 @@ describe("push router", () => {
     vi.mocked(findPushSubscription).mockResolvedValueOnce({ dailyReminder: true } as never);
     expect(await caller.push.dailyStatus({ endpoint: subscription.endpoint })).toEqual({ subscribed: true, daily: true });
     await expect(appRouter.createCaller(anonymous).push.setDaily({ endpoint: subscription.endpoint, enabled: true })).rejects.toThrow();
+  });
+});
+
+describe("push native", () => {
+  const token = "d".repeat(64);
+  it("chưa cấu hình FCM thì từ chối đăng ký Android", async () => {
+    vi.stubEnv("FCM_SERVICE_ACCOUNT_JSON", "");
+    await expect(appRouter.createCaller(ctx).push.subscribeNative({ platform: "android", token, tzOffsetMinutes: -420 })).rejects.toMatchObject({ code: "PRECONDITION_FAILED" });
+  });
+
+  it("đã cấu hình thì lưu endpoint native và trả lại endpoint", async () => {
+    vi.stubEnv("FCM_SERVICE_ACCOUNT_JSON", JSON.stringify({ project_id: "p", client_email: "e@p.iam", private_key: "k" }));
+    vi.mocked(findPushSubscription).mockResolvedValue(null);
+    vi.mocked(countPushSubscriptions).mockResolvedValue(0);
+    const result = await appRouter.createCaller(ctx).push.subscribeNative({ platform: "android", token, tzOffsetMinutes: -420 });
+    expect(result.endpoint).toBe(`native:android:${token}`);
+    expect(upsertPushSubscription).toHaveBeenCalledWith(expect.objectContaining({ accountId: 7, endpoint: `native:android:${token}`, p256dh: "native", auth: "android" }));
+  });
+
+  it("sync nhận endpoint native", async () => {
+    vi.mocked(findPushSubscription).mockResolvedValue({ id: 1 } as never);
+    const result = await appRouter.createCaller(ctx).push.sync({ endpoint: `native:ios:${token}`, nextDueAt: null, dueCount: 0, tzOffsetMinutes: 0 });
+    expect(result).toEqual({ subscribed: true });
   });
 });

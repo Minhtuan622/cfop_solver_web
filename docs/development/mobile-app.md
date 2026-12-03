@@ -54,6 +54,30 @@ Trang `/privacy` và mục **Hồ sơ → Menu → Xóa tài khoản** (`account
 App Store và Google Play. Khi nộp store, dùng `https://<domain>/privacy` làm Privacy Policy URL và làm URL hướng dẫn
 xóa tài khoản trong biểu mẫu Data safety.
 
+## Thông báo đẩy (push) trong app
+
+`push-sw.js` là Web Push, không chạy trong WebView, nên app dùng đường riêng: token thiết bị lưu trong cùng bảng
+`cfop_push_subscriptions` với `endpoint = native:<android|ios>:<token>`. Android gửi qua Firebase Cloud Messaging (HTTP v1),
+iOS gửi thẳng tới APNs bằng khóa `.p8` (không cần Firebase SDK trên iOS). Mã: `server/services/nativePush.ts`,
+`client/src/lib/nativePush.ts`, `useReviewReminders.ts`. Vòng quét nhắc ôn tập và thử thách hằng ngày dùng chung cho web và app.
+
+### Android (Firebase, miễn phí)
+
+1. Vào <https://console.firebase.google.com> → **Add project** → đặt tên (ví dụ `cfop-solver-studio`), tắt Google Analytics được.
+2. **Project overview → Add app → Android**: Package name `com.minhtuan622.cfopsolver` → **Register app**.
+3. Tải `google-services.json`, đặt vào `android/app/google-services.json` (file này không phải bí mật, được commit). Bỏ qua các bước thêm Gradle: project đã có sẵn.
+4. **Project settings (bánh răng) → Service accounts → Generate new private key** → tải file JSON. File này là **bí mật**: không commit, không gửi vào chat.
+5. Railway → service `cfop_solver_web` → **Variables** → thêm `FCM_SERVICE_ACCOUNT_JSON` = toàn bộ nội dung file JSON ở bước 4 → Railway tự redeploy.
+
+### iOS (cần tài khoản Apple Developer trả phí)
+
+1. <https://developer.apple.com/account> → **Certificates, Identifiers & Profiles → Identifiers** → App ID `com.minhtuan622.cfopsolver` (tạo nếu chưa có) → bật **Push Notifications** → Save.
+2. **Keys → +** → đặt tên, tick **Apple Push Notifications service (APNs)** → Register → tải file `.p8` (**chỉ tải được một lần**) và ghi lại **Key ID** (10 ký tự). **Team ID** nằm ở **Membership details**.
+3. Railway → Variables: `APNS_KEY_P8` (nội dung file `.p8`; có thể thay xuống dòng bằng `\n`), `APNS_KEY_ID`, `APNS_TEAM_ID`. Tùy chọn: `APNS_BUNDLE_ID` (mặc định `com.minhtuan622.cfopsolver`), `APNS_ENVIRONMENT=sandbox` khi thử bản cài từ Xcode (bỏ biến này cho TestFlight và App Store).
+4. Xcode: mở `ios/App/App.xcodeproj` → target **App → Signing & Capabilities** → chọn Team, kiểm tra có capability **Push Notifications** (file `App.entitlements` đã được thêm sẵn).
+
+Server dùng một môi trường APNs tại một thời điểm: token từ bản debug (sandbox) và từ TestFlight/App Store (production) không dùng chung.
+
 ## Icon và splash
 
 Icon (Android: mipmap + adaptive icon nền `#5B5BD6`; iOS: `AppIcon-512@2x.png` 1024px không alpha) và splash (nền `#F8F7F3`, logo giữa) được vẽ lại từ `client/public/icon.svg`. Muốn đổi, thay các file trong `android/app/src/main/res` và `ios/App/App/Assets.xcassets`.
@@ -62,4 +86,3 @@ Icon (Android: mipmap + adaptive icon nền `#5B5BD6`; iOS: `AppIcon-512@2x.png`
 
 - Ký app: keystore Android (AAB), signing certificate và provisioning iOS.
 - Khai báo Data safety (Google Play) và App Privacy (Apple) trong console của store.
-- Push: `push-sw.js` là Web Push, không chạy trong WebView; cần `@capacitor/push-notifications` (FCM/APNs) nếu muốn nhắc ôn tập trên app.

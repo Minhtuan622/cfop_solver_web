@@ -1,4 +1,5 @@
 import { sendNotification, setVapidDetails } from "web-push";
+import { nativePushStatus, sendNative } from "./nativePush";
 import { runDailyReminderSweep, type DailyPushSender } from "./dailyReminders";
 import {
   deletePushSubscriptionById,
@@ -105,9 +106,10 @@ export async function runReminderSweep(
   return result;
 }
 
-export function createWebPushSender(config: VapidConfig): PushSender {
-  setVapidDetails(config.subject, config.publicKey, config.privateKey);
+export function createWebPushSender(config: VapidConfig | null): PushSender {
+  if (config) setVapidDetails(config.subject, config.publicKey, config.privateKey);
   return async target => {
+    if (await sendNative(target.endpoint, { kind: "review-due", count: target.dueCount, url: "/study" })) return;
     await sendNotification(
       {
         endpoint: target.endpoint,
@@ -119,9 +121,10 @@ export function createWebPushSender(config: VapidConfig): PushSender {
   };
 }
 
-export function createDailyPushSender(config: VapidConfig): DailyPushSender {
-  setVapidDetails(config.subject, config.publicKey, config.privateKey);
+export function createDailyPushSender(config: VapidConfig | null): DailyPushSender {
+  if (config) setVapidDetails(config.subject, config.publicKey, config.privateKey);
   return async target => {
+    if (await sendNative(target.endpoint, { kind: "daily-due", streak: target.streak, url: "/daily" })) return;
     await sendNotification(
       { endpoint: target.endpoint, keys: { p256dh: target.p256dh, auth: target.auth } },
       JSON.stringify({ kind: "daily-due", streak: target.streak, url: "/daily" }),
@@ -134,7 +137,8 @@ export function startReminderScheduler(
   config = readVapidConfig(),
   intervalMs = SWEEP_INTERVAL_MS
 ): (() => void) | null {
-  if (!config) return null;
+  const native = nativePushStatus();
+  if (!config && !native.android && !native.ios) return null;
   const send = createWebPushSender(config);
   const sendDaily = createDailyPushSender(config);
   let running = false;

@@ -9,12 +9,23 @@ import {
   updatePushSchedule,
   upsertPushSubscription,
 } from "../db";
+import { nativeEndpoint, nativePushStatus, parseNativeEndpoint } from "../services/nativePush";
 import { isAllowedPushEndpoint, readVapidConfig } from "../services/pushReminders";
 
 export const MAX_PUSH_SUBSCRIPTIONS_PER_ACCOUNT = 5;
 
-const endpointInput = z.string().url().max(512);
+const endpointInput = z
+  .string()
+  .max(512)
+  .refine(value => Boolean(parseNativeEndpoint(value)) || z.string().url().safeParse(value).success);
+
 const timezoneInput = z.number().int().min(-840).max(840);
+
+const nativeSubscribeInput = z.object({
+  platform: z.enum(["android", "ios"]),
+  token: z.string().min(20).max(400).regex(/^[A-Za-z0-9:_.\-]+$/),
+  tzOffsetMinutes: timezoneInput,
+});
 
 const subscribeInput = z.object({
   endpoint: endpointInput,
@@ -33,8 +44,36 @@ const syncInput = z.object({
 export const pushRouter = router({
   config: publicProcedure.query(() => {
     const config = readVapidConfig();
-    return { enabled: Boolean(config), publicKey: config?.publicKey ?? null };
+    return { enabled: Boolean(config), publicKey: config?.publicKey ?? null, native: nativePushStatus() };
   }),
+  subscribeNative: cfopAccountProcedure
+    .input(nativeSubscribeInput)
+    .mutation(async ({ ctx, input }) => {
+      if (!nativePushStatus()[input.platform])
+        throw new TRPCError({
+          code: "PRECONDITION_FAILED",
+          message: "Thông báo ôn tập chưa được bật trên máy chủ.",
+        });
+      const endpoint = nativeEndpoint(input.platform, input.token);
+      const known = await findPushSubscription(ctx.cfopAccount.id, endpoint);
+      if (
+        !known &&
+        (await countPushSubscriptions(ctx.cfopAccount.id)) >=
+          MAX_PUSH_SUBSCRIPTIONS_PER_ACCOUNT
+      )
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "Bạn đã bật thông báo trên quá nhiều trình duyệt.",
+        });
+      await upsertPushSubscription({
+        accountId: ctx.cfopAccount.id,
+        endpoint,
+        p256dh: "native",
+        auth: input.platform,
+        tzOffsetMinutes: input.tzOffsetMinutes,
+      });
+      return { endpoint } as const;
+    }),
   subscribe: cfopAccountProcedure
     .input(subscribeInput)
     .mutation(async ({ ctx, input }) => {
