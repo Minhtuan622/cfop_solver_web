@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "wouter";
 import { toast } from "sonner";
-import { Grid, RotateCcw, Timer } from "@/components/ui/Icon";
+import { Grid, MoreHorizontal, RotateCcw, Timer } from "@/components/ui/Icon";
+import { RoundButton } from "@/components/ui/DesignSystem";
 import { PageHeader } from "@/components/ui/StudioUI";
 import { PlayClearDialog } from "@/features/play/components/PlayClearDialog";
 import { PlayCubeOverlay } from "@/features/play/components/PlayCubeOverlay";
@@ -80,6 +81,8 @@ export default function PlayPage() {
     () => typeof window === "undefined" || !window.matchMedia?.("(max-width: 1023px)").matches
   );
   const [padOpen, setPadOpen] = useState(false);
+  /** Điện thoại: chọn loại khối, số nước, lịch sử và phím tắt gom sau nút ⋯; màn chính chỉ còn khối, bàn nút và chế độ. */
+  const [moreOpen, setMoreOpen] = useState(false);
   const narrowScreen = useMediaQuery("(max-width: 639px)");
 
   const commitCube = (prev: string, next: string, token?: string) => {
@@ -319,6 +322,8 @@ export default function PlayPage() {
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+      <h1 className="sr-only sm:hidden">{t("play.title")}</h1>
+      <div className="max-sm:hidden">
       <PageHeader
         title={t("play.title")}
         description={t("play.subtitle")}
@@ -332,16 +337,36 @@ export default function PlayPage() {
           </Link>
         }
       />
+      </div>
 
-      <div className="grid grid-cols-12 gap-6">
+      <div className="grid grid-cols-12 gap-3 sm:gap-6 max-sm:mt-1">
         <section className="col-span-12 xl:col-span-8">
           <div className="rounded-card bg-surface p-4 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2">
                 <PlayModeTabs mode={mode} onChange={switchMode} />
-                <PlayPuzzleTabs puzzle={puzzle} onChange={switchPuzzle} disabled={raceBusy} />
+                <div className={cn(!moreOpen && "max-sm:hidden")}>
+                  <PlayPuzzleTabs puzzle={puzzle} onChange={switchPuzzle} disabled={raceBusy} />
+                </div>
+                <div className="ml-auto flex items-center gap-2 sm:hidden">
+                  <RoundButton
+                    label={t("play.resetCube")}
+                    icon={<RotateCcw />}
+                    onClick={event => {
+                      event.currentTarget.blur();
+                      resetCube(false);
+                    }}
+                  />
+                  <RoundButton
+                    label={t("timer.moreOptions")}
+                    icon={<MoreHorizontal />}
+                    tone={moreOpen ? "primary" : "soft"}
+                    aria-expanded={moreOpen}
+                    onClick={() => setMoreOpen(open => !open)}
+                  />
+                </div>
               </div>
-              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-muted">
+              <div className={cn("flex flex-wrap items-center gap-2 text-xs font-semibold text-muted", !moreOpen && "max-sm:hidden")}>
                 <span className="rounded-full bg-surface-2 px-3 py-1.5">
                   {t("play.movesLabel", { count: moveCount })}
                 </span>
@@ -390,8 +415,8 @@ export default function PlayPage() {
               />
             ) : (
               <>
-                <p className="mb-0 mt-2 text-center text-xs text-muted coarse:hidden">{t("play.freeHint")}</p>
-                <p className="mb-0 mt-2 hidden text-center text-xs text-muted coarse:block">{t("play.freeHintTouch")}</p>
+                <p className="mb-0 mt-2 text-center text-xs text-muted coarse:hidden max-sm:hidden">{t("play.freeHint")}</p>
+                <p className="mb-0 mt-2 hidden text-center text-xs text-muted coarse:block max-sm:!hidden">{t("play.freeHintTouch")}</p>
               </>
             )}
 
@@ -420,7 +445,7 @@ export default function PlayPage() {
               </div>
               <button
                 type="button"
-                className={cn(buttonClass("soft", "sm"), "ml-auto")}
+                className={cn(buttonClass("soft", "sm"), "ml-auto max-sm:hidden")}
                 onClick={event => {
                   event.currentTarget.blur();
                   resetCube(false);
@@ -433,7 +458,7 @@ export default function PlayPage() {
           </div>
         </section>
 
-        <aside className="col-span-12 flex flex-col gap-6 xl:col-span-4">
+        <aside className={cn("col-span-12 flex flex-col gap-6 xl:col-span-4", !moreOpen && "max-sm:hidden")}>
           <PlayHistoryPanel
             entries={puzzleEntries}
             puzzleLabel={playPuzzleLabel(puzzle)}

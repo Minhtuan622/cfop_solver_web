@@ -55,17 +55,21 @@ export function PageHeader({
   eyebrow,
   actions,
   className,
+  compactOnMobile = false,
 }: {
   title: string;
   description?: string;
   eyebrow?: ReactNode;
   actions?: ReactNode;
   className?: string;
+  /** Điện thoại: giấu tiêu đề (vẫn đọc được bằng trình đọc màn hình) và mô tả, chỉ giữ phần thao tác. */
+  compactOnMobile?: boolean;
 }) {
   return (
     <header
       className={cn(
         "mb-6 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between",
+        compactOnMobile && "max-sm:mb-3",
         className
       )}
     >
@@ -75,11 +79,11 @@ export function PageHeader({
             {eyebrow}
           </span>
         ) : null}
-        <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-4xl">
+        <h1 className={cn("text-3xl font-bold tracking-tight text-ink sm:text-4xl", compactOnMobile && "max-sm:sr-only")}>
           {title}
         </h1>
         {description ? (
-          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-muted sm:text-base">
+          <p className={cn("mt-2 max-w-3xl text-sm leading-relaxed text-muted sm:text-base", compactOnMobile && "max-sm:hidden")}>
             {description}
           </p>
         ) : null}

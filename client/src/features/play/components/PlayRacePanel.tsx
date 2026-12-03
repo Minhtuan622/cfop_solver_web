@@ -2,6 +2,7 @@ import { Dices, Play } from "@/components/ui/Icon";
 import { Switch } from "@/components/ui/StudioUI";
 import { buttonClass } from "@/components/ui/Button";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { cn } from "@/lib/utils";
 import type { RaceStatus } from "../lib/playTypes";
 
 export function PlayRacePanel({
@@ -25,12 +26,12 @@ export function PlayRacePanel({
 }) {
   const { t } = useLanguage();
   return (
-    <div className="mt-2 rounded-panel bg-surface-2 p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-xs font-semibold uppercase tracking-wide text-muted">
+    <div className="mt-2 rounded-panel bg-surface-2 p-3 sm:p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 max-sm:flex-nowrap">
+        <span className="text-xs font-semibold uppercase tracking-wide text-muted max-sm:hidden">
           {t("play.scramble")}
         </span>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 max-sm:w-full max-sm:flex-nowrap">
           {status === "idle" ? (
             <>
               <button
@@ -39,11 +40,11 @@ export function PlayRacePanel({
                 onClick={onNewScramble}
               >
                 <Dices className="text-base" aria-hidden="true" />
-                {t("play.newScramble")}
+                <span className="max-sm:sr-only">{t("play.newScramble")}</span>
               </button>
               <button
                 type="button"
-                className={buttonClass("primary", "sm")}
+                className={cn(buttonClass("primary", "sm"), "max-sm:flex-1")}
                 onClick={event => {
                   event.currentTarget.blur();
                   onStart();
@@ -68,7 +69,7 @@ export function PlayRacePanel({
         </div>
       </div>
       <p className="mb-0 mt-2 font-mono text-sm leading-relaxed text-ink">{scramble}</p>
-      <div className="mt-3">
+      <div className="mt-2 sm:mt-3">
         <Switch
           id="play-inspection"
           checked={inspectionEnabled}

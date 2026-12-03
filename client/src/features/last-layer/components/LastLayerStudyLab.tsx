@@ -401,6 +401,7 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
   return (
     <div>
       <PageHeader
+        compactOnMobile
         title={t("study.title")}
         description={
           studyView === "train"
