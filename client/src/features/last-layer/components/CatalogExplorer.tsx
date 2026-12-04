@@ -222,13 +222,13 @@ export function CatalogExplorer({
 
   return (
     <details className="group rounded-card bg-surface">
-      <summary className="flex cursor-pointer list-none items-center gap-2 rounded-t-card px-5 py-4 text-sm font-semibold text-ink transition hover:text-primary [&::-webkit-details-marker]:hidden">
+      <summary className="flex cursor-pointer list-none items-center gap-2 rounded-t-card px-4 py-3.5 text-sm sm:px-5 sm:py-4 font-semibold text-ink transition hover:text-primary [&::-webkit-details-marker]:hidden">
         <ChevronRight
           className="text-base text-muted transition-transform group-open:rotate-90"
           aria-hidden="true"
         />
         <span>{catalogTitle}</span>
-        <small className="ml-2 text-muted">
+        <small className="ml-auto text-muted max-sm:hidden sm:ml-2">
           {t("study.catalogSummary", {
             cases: catalog.length,
             groups: visibleFamilies.length,
@@ -236,12 +236,12 @@ export function CatalogExplorer({
         </small>
       </summary>
 
-      <div className="px-5 py-4">
-        <div className="grid gap-4 md:grid-cols-12">
+      <div className="px-4 pb-4 pt-1 sm:px-5 sm:py-4">
+        <div className="grid gap-2 sm:gap-4 md:grid-cols-12">
           {familyOptions !== null ? (
             <div className="md:col-span-4">
               <label
-                className="mb-1.5 block text-sm font-medium text-ink"
+                className="mb-1.5 block text-sm font-medium text-ink max-sm:sr-only"
                 htmlFor="study-catalog-family"
               >
                 {t("study.familySelect")}
@@ -267,7 +267,7 @@ export function CatalogExplorer({
             }
           >
             <label
-              className="mb-1.5 block text-sm font-medium text-ink"
+              className="mb-1.5 block text-sm font-medium text-ink max-sm:sr-only"
               htmlFor="study-catalog-search"
             >
               {t("study.searchCases")}
@@ -286,7 +286,7 @@ export function CatalogExplorer({
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-2 items-center mt-4">
+        <div className="mt-3 flex flex-wrap items-center gap-2 sm:mt-4">
           <Button
             type="button"
             variant={onlyUnmastered ? "primary" : "soft"}
@@ -330,8 +330,8 @@ export function CatalogExplorer({
         ) : null}
 
         {openGroup ? (
-          <div className="mt-4">
-            <div className="mb-4 flex flex-wrap items-center gap-2">
+          <div className="mt-3 sm:mt-4">
+            <div className="mb-3 flex flex-wrap items-center gap-2 sm:mb-4">
               <IconButton
                 label={t("study.allGroups")}
                 icon={<ChevronLeftIcon className="text-base" />}
@@ -367,7 +367,7 @@ export function CatalogExplorer({
               />
             ) : null}
             {openGroupCases.length ? (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
                 {openGroupCases.map(catalogCase => {
                   const mastered = masteredKeys.has(keyOf(catalogCase));
                   const active =

@@ -4,6 +4,8 @@ import { StatusFeedback } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Button } from "@/components/ui/Button";
 import { StudySchedulePanel } from "@/features/last-layer/components/StudySchedulePanel";
+import { PillTabs } from "@/components/ui/DesignSystem";
+import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
 import { PhoneCollapse } from "@/components/common/PhoneCollapse";
 import type { CaseStudyLane } from "../useCaseStudyLane";
 
@@ -55,6 +57,7 @@ export function CaseStudyLaneShell<Family extends string>({
   catalogPanel: ReactNode;
 }) {
   const { t } = useLanguage();
+  const phone = useMediaQuery("(max-width: 639px)");
 
   const backupActions = (
     <div className="flex shrink-0 items-center gap-2 sm:flex-wrap">
@@ -91,7 +94,7 @@ export function CaseStudyLaneShell<Family extends string>({
     <div>
       {setPicker ? (
         <>
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 max-sm:hidden">
             <div className="flex flex-wrap items-center gap-1" role="group" aria-label={setPicker.label}>
               {setPicker.options.map(option => (
                 <button
@@ -113,10 +116,28 @@ export function CaseStudyLaneShell<Family extends string>({
               ))}
             </div>
           </div>
-          <div className="mt-2 flex items-center justify-between gap-3 sm:flex-wrap">
-            <div className="min-w-0 text-sm text-muted max-sm:truncate">{summary}</div>
+          <div className="mt-2 flex items-center justify-between gap-3 sm:flex-wrap max-sm:hidden">
+            <div className="min-w-0 text-sm text-muted">{summary}</div>
             {backupActions}
           </div>
+          {phone ? (
+            <div className="flex items-center justify-between gap-3">
+              <PillTabs
+                variant="soft"
+                label={setPicker.label}
+                value={setPicker.value}
+                onChange={value => {
+                  setPicker.onChange(value);
+                  lane.resetActiveCase();
+                }}
+                options={setPicker.options.map(option => ({
+                  value: option.value,
+                  label: option.label,
+                }))}
+              />
+              {backupActions}
+            </div>
+          ) : null}
         </>
       ) : (
         <div className="flex items-center justify-between gap-3 sm:flex-wrap">

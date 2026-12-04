@@ -55,7 +55,7 @@ export function CommunityPanel() {
   if (query.isLoading) return <SkeletonList rows={5} label={t("wcax.loading")} />;
   if (query.isError)
     return (
-      <StatusFeedback tone="danger" title={t("wcax.failed")}>
+      <StatusFeedback tone="danger" title={t("wcax.failed")} onRetry={() => void query.refetch()}>
         {errorMessage(query.error, t)}
       </StatusFeedback>
     );

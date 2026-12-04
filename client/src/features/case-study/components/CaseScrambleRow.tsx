@@ -1,7 +1,10 @@
 import { useMemo, useState } from "react";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/Button";
-import { Dices, Timer } from "@/components/ui/Icon";
+import { Check, Copy, Dices, MoreHorizontal, Timer } from "@/components/ui/Icon";
+import { RoundButton } from "@/components/ui/DesignSystem";
+import { OptionsGroup, OptionsRow, OptionsSheet } from "@/components/common/OptionsSheet";
+import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { TimerEventId } from "@/lib/timerEvents";
 import { buildTimerPath } from "@/lib/timerLink";
@@ -25,6 +28,8 @@ export function CaseScrambleRow({ eventId, scramble }: CasePractice) {
   const [auf, setAuf] = useState(false);
   const [roll, setRoll] = useState(0);
   const [copied, setCopied] = useState(false);
+  const phone = useMediaQuery("(max-width: 639px)");
+  const [menuOpen, setMenuOpen] = useState(false);
   const canAuf = eventId === "333";
   const text = useMemo(
     () => (auf && canAuf ? withRandomAuf(scramble) : scramble),
@@ -40,6 +45,52 @@ export function CaseScrambleRow({ eventId, scramble }: CasePractice) {
       window.prompt(t("caseScramble.manual"), text);
     }
   };
+  if (phone) {
+    return (
+      <div className="mt-3 flex items-center gap-2 rounded-xl bg-surface-2 py-2 pl-3 pr-2" data-testid="case-scramble">
+        <p
+          data-testid="case-scramble-text"
+          className="m-0 min-w-0 flex-1 break-words font-mono text-sm text-ink"
+          aria-label={t("caseScramble.title")}
+        >
+          {text}
+        </p>
+        <RoundButton
+          size="sm"
+          tone="plain"
+          label={t("caseScramble.title")}
+          icon={<MoreHorizontal />}
+          onClick={() => setMenuOpen(true)}
+        />
+        <OptionsSheet open={menuOpen} onOpenChange={setMenuOpen} title={t("caseScramble.title")}>
+          <OptionsGroup title={t("caseScramble.title")}>
+            <p className="m-0 break-words px-1 font-mono text-sm text-ink">{text}</p>
+            <OptionsRow
+              icon={copied ? <Check /> : <Copy />}
+              label={copied ? t("caseScramble.copied") : t("caseScramble.copy")}
+              onClick={() => void copy()}
+            />
+            <OptionsRow
+              icon={<Timer />}
+              label={t("caseScramble.openTimer")}
+              onClick={() => navigate(buildTimerPath(eventId, text))}
+            />
+            {canAuf ? (
+              <OptionsRow
+                icon={<Dices />}
+                label={auf ? `${t("caseScramble.auf")} · ${t("caseScramble.aufAgain")}` : t("caseScramble.auf")}
+                onClick={() => {
+                  if (auf) setRoll(value => value + 1);
+                  else setAuf(true);
+                }}
+              />
+            ) : null}
+          </OptionsGroup>
+        </OptionsSheet>
+      </div>
+    );
+  }
+
   return (
     <div className="mt-3 rounded-xl bg-surface-2 p-3 sm:mt-4" data-testid="case-scramble">
       <p className="mb-1 text-xs font-semibold tracking-[0.12em] text-muted uppercase">

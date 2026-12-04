@@ -2,6 +2,7 @@ import type { Dictionary } from "./index";
 
 export const commonWords: Dictionary = {
   "common.close": ["Đóng", "Close"],
+  "common.retry": ["Thử lại", "Try again"],
   "common.cancel": ["Hủy", "Cancel"],
   "common.loading": ["Đang tải…", "Loading…"],
 

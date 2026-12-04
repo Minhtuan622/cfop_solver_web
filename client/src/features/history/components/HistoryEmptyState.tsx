@@ -15,6 +15,7 @@ export function HistoryEmptyState({
   return (
     <section className="rounded-card bg-surface p-5 sm:p-6">
       <EmptyState
+        flat
         icon={<BarChart3 />}
         title={t("history.emptyTitle")}
         description={t("history.emptyDetail")}

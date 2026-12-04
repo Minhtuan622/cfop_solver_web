@@ -1,7 +1,8 @@
-import { Check, Dices, Sparkles } from "@/components/ui/Icon";
+import { Check, Dices, MoreHorizontal, Sparkles } from "@/components/ui/Icon";
+import { OptionsGroup, OptionsRow, OptionsSheet } from "@/components/common/OptionsSheet";
 import { RoundButton } from "@/components/ui/DesignSystem";
 import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useState } from "react";
 import { CubeNet } from "@/components/common/CubeNet";
 import {
   SolveTimer,
@@ -57,6 +58,7 @@ export function StudyCasePanel({
 }: StudyCasePanelProps) {
   const { t, language } = useLanguage();
   const phone = useMediaQuery("(max-width: 639px)");
+  const [menuOpen, setMenuOpen] = useState(false);
 
   if (!activeCase) {
     return (
@@ -114,10 +116,9 @@ export function StudyCasePanel({
           {phone ? (
             <RoundButton
               size="sm"
-              label={t("study.chooseNext")}
-              icon={<Dices />}
-              onClick={onChooseNext}
-              disabled={!canChooseNext}
+              label={t("study.practice.options")}
+              icon={<MoreHorizontal />}
+              onClick={() => setMenuOpen(true)}
             />
           ) : null}
         </div>
@@ -221,7 +222,7 @@ export function StudyCasePanel({
                 type="button"
                 variant="secondary"
                 size="plain"
-                className="px-3 py-1.5 text-xs"
+                className="px-3 py-1.5 text-xs max-sm:hidden"
                 onClick={onToggleMastered}
               >
                 <Check className="text-base" />
@@ -302,6 +303,26 @@ export function StudyCasePanel({
           </div>
         </div>
       </div>
+      <OptionsSheet open={menuOpen} onOpenChange={setMenuOpen} title={t("study.caseLabel")}>
+        <OptionsGroup title={t("study.practice.options")}>
+          <OptionsRow
+            icon={<Dices />}
+            label={t("study.chooseNext")}
+            onClick={() => {
+              setMenuOpen(false);
+              onChooseNext();
+            }}
+          />
+          <OptionsRow
+            icon={<Check />}
+            label={mastered ? t("study.unmarkMastered") : t("study.markMastered")}
+            onClick={() => {
+              setMenuOpen(false);
+              onToggleMastered();
+            }}
+          />
+        </OptionsGroup>
+      </OptionsSheet>
     </section>
   );
 }

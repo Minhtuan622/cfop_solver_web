@@ -14,6 +14,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { Link } from "wouter";
 import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
 import { Button, buttonClass } from "@/components/ui/Button";
+import { PillTabs } from "@/components/ui/DesignSystem";
 import {
   CommunityPanel,
   MyCompetitionsPanel,
@@ -123,10 +124,20 @@ export default function WcaCompetitions() {
           </>
         }
       />
+      {phone ? (
+        <PillTabs
+          className="mb-3"
+          variant="soft"
+          label={t("wca.tabs")}
+          value={tab}
+          onChange={setTab}
+          options={TABS.map(id => ({ value: id, label: t(`wca.tab.${id}`) }))}
+        />
+      ) : null}
       <div
         role="tablist"
         aria-label={t("wca.tabs")}
-        className="mb-4 flex gap-2 overflow-x-auto sm:mb-6 sm:flex-wrap sm:overflow-visible"
+        className="mb-4 flex gap-2 overflow-x-auto max-sm:hidden sm:mb-6 sm:flex-wrap sm:overflow-visible"
       >
         {TABS.map(id => (
           <Button
@@ -218,7 +229,7 @@ export default function WcaCompetitions() {
             ) : null}
 
             {competitionsQuery.isError ? (
-              <StatusFeedback tone="danger" title={t("wca.loadFailed")}>
+              <StatusFeedback tone="danger" title={t("wca.loadFailed")} onRetry={() => void competitionsQuery.refetch()}>
                 {errorMessage(competitionsQuery.error, t)}
               </StatusFeedback>
             ) : null}

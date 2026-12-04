@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ExternalLink } from "@/components/ui/Icon";
 import { Button } from "@/components/ui/Button";
+import { PillTabs } from "@/components/ui/DesignSystem";
 import {
   EmptyState,
   SkeletonList,
@@ -31,6 +32,7 @@ type Props = {
   isLoading: boolean;
   isError: boolean;
   error: unknown;
+  onRetry?: () => void;
 };
 
 function dateLabel(iso: string | null, language: string) {
@@ -48,6 +50,7 @@ export function RecentRecordsList({
   isLoading,
   isError,
   error,
+  onRetry,
 }: Props) {
   const { language, t } = useLanguage();
   const [tag, setTag] = useState<TagFilter>("ALL");
@@ -62,7 +65,7 @@ export function RecentRecordsList({
     return <SkeletonList rows={4} label={t("records.recent.loading")} />;
   if (isError)
     return (
-      <StatusFeedback tone="danger" title={t("records.recent.failed")}>
+      <StatusFeedback tone="danger" title={t("records.recent.failed")} onRetry={onRetry}>
         {errorMessage(error, t)}
       </StatusFeedback>
     );
@@ -76,10 +79,26 @@ export function RecentRecordsList({
 
   return (
     <div>
+      {phone ? (
+        <PillTabs
+          className="mb-3"
+          variant="soft"
+          label={t("records.recent.filter")}
+          value={tag}
+          onChange={setTag}
+          options={FILTERS.map(item => ({
+            value: item,
+            label:
+              item === "ALL"
+                ? t("records.recent.all", { count: records.length })
+                : `${t(`records.tag.${item}`)} · ${counts[item]}`,
+          }))}
+        />
+      ) : null}
       <div
         role="group"
         aria-label={t("records.recent.filter")}
-        className="mb-3 flex flex-wrap gap-2"
+        className="mb-3 flex flex-wrap gap-2 max-sm:hidden"
       >
         {FILTERS.map(item => (
           <Button

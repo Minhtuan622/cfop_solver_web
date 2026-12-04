@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { Link } from "wouter";
 import { Button, buttonClass } from "@/components/ui/Button";
+import { PillTabs } from "@/components/ui/DesignSystem";
 import { ExternalLink } from "@/components/ui/Icon";
 import { Select } from "@/components/ui/Select";
 import { EmptyState, PageHeader, RefreshIndicator, SectionCard, SkeletonList, StatusFeedback } from "@/components/ui/StudioUI";
@@ -77,7 +78,19 @@ export default function Records() {
 
       <SectionCard title={t("records.current")} description={hasOwn ? t("records.ownHint") : undefined}>
         <div className="mb-4 flex flex-wrap items-center gap-2">
-          <div role="group" aria-label={t("records.region")} className="flex flex-wrap gap-2">
+          {phone ? (
+            <PillTabs
+              variant="soft"
+              label={t("records.region")}
+              value={kind}
+              onChange={setKind}
+              options={(["world", "continent", "country"] as const).map(item => ({
+                value: item,
+                label: t(`records.region.${item}`),
+              }))}
+            />
+          ) : null}
+          <div role="group" aria-label={t("records.region")} className="flex flex-wrap gap-2 max-sm:hidden">
             {(["world", "continent", "country"] as const).map(item => (
               <Button
                 key={item}
@@ -140,7 +153,7 @@ export default function Records() {
         {recordsQuery.isFetching && data ? <RefreshIndicator label={t("wca.refreshing")} /> : null}
         {recordsQuery.isLoading ? <SkeletonList rows={6} label={t("records.loading")} /> : null}
         {recordsQuery.isError ? (
-          <StatusFeedback tone="danger" title={t("records.loadFailed")}>
+          <StatusFeedback tone="danger" title={t("records.loadFailed")} onRetry={() => void recordsQuery.refetch()}>
             {errorMessage(recordsQuery.error, t)}
           </StatusFeedback>
         ) : null}
@@ -157,6 +170,7 @@ export default function Records() {
             isLoading={recentQuery.isLoading}
             isError={recentQuery.isError}
             error={recentQuery.error}
+            onRetry={() => void recentQuery.refetch()}
           />
         </SectionCard>
       </div>

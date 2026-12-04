@@ -101,14 +101,14 @@ export function LeaderboardHome() {
           {leaderboardQuery.isLoading ? (
             <SkeletonTable rows={6} columns={5} label={t("competition.loading")} />
           ) : leaderboardQuery.isError ? (
-            <StatusFeedback tone="danger" title={t("competition.loadFailedTitle")}>
+            <StatusFeedback tone="danger" title={t("competition.loadFailedTitle")} onRetry={() => void leaderboardQuery.refetch()}>
               {t("competition.loadFailedDetail")}
             </StatusFeedback>
           ) : players.length ? (
             <LeaderboardTable players={players} myAccountId={account?.id} />
           ) : (
             <StatusFeedback
-              tone="secondary"
+              tone="plain"
               title={t("competition.emptyTitle")}
               action={
                 <Link href="/rooms" className={buttonClass("primary", "sm")}>
@@ -132,7 +132,7 @@ export function LeaderboardHome() {
               />
             ) : !account ? (
               <StatusFeedback
-                tone="secondary"
+                tone="plain"
                 title={t("competition.myHistory.signInTitle")}
                 action={
                   <button
@@ -155,6 +155,7 @@ export function LeaderboardHome() {
               <StatusFeedback
                 tone="danger"
                 title={t("competition.myHistory.failedTitle")}
+                onRetry={() => void historyQuery.refetch()}
               >
                 {t("competition.myHistory.failedDetail")}
               </StatusFeedback>
@@ -183,7 +184,7 @@ export function LeaderboardHome() {
               </div>
             ) : (
               <StatusFeedback
-                tone="secondary"
+                tone="plain"
                 title={t("competition.myHistory.emptyTitle")}
               >
                 {t("competition.myHistory.emptyDetail")}
