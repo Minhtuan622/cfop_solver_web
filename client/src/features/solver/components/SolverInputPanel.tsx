@@ -1,4 +1,5 @@
-import { Camera, Dices, PencilSquare, Play } from "@/components/ui/Icon";
+import { Camera, Dices, PencilSquare, Play, RotateCcw } from "@/components/ui/Icon";
+import { OptionsGroup, OptionsRow, OptionsSheet } from "@/components/common/OptionsSheet";
 import { PanelHeader, PillInput, Surface } from "@/components/ui/DesignSystem";
 import { Field, StatusFeedback } from "@/components/ui/StudioUI";
 import { CameraScanner } from "./CameraScanner";
@@ -50,6 +51,16 @@ export type SolverInputPanelProps = {
   stateHint?: string;
   /** Nút quét camera nổi bật hơn (dùng ở luồng người mới). */
   cameraProminent?: boolean;
+  /**
+   * Điện thoại, chế độ tô màu: các thao tác phụ (khối ngẫu nhiên, camera, Smart Cube, về khối đã giải,
+   * khối gần đây, dán chuỗi) gom vào bảng trượt do trang mở bằng nút ⋯.
+   */
+  compactMenu?: {
+    open: boolean;
+    onOpenChange: (open: boolean) => void;
+    onTryRandom: () => void;
+    onResetSolved: () => void;
+  };
 };
 
 export function SolverInputPanel({
@@ -78,14 +89,17 @@ export function SolverInputPanel({
   solveLabel,
   stateHint,
   cameraProminent = false,
+  compactMenu,
 }: SolverInputPanelProps) {
   const { t } = useLanguage();
   const [cameraOpen, setCameraOpen] = useState(false);
   const solving = solverKind === "bld";
   const solveText = solveLabel ?? t("input.solve");
+  const compact = Boolean(compactMenu) && mode === "state";
 
   return (
     <Surface>
+      {compact ? null : (
       <PanelHeader
         className="px-4 pt-4 pb-1 sm:px-6 sm:pt-6 sm:pb-2"
         icon={<PencilSquare />}
@@ -95,8 +109,9 @@ export function SolverInputPanel({
             : t("home.inputTitle.state")
         }
       />
+      )}
 
-      <div className="px-4 pb-4 sm:px-6 sm:pb-6">
+      <div className={cn("px-4 pb-4 sm:px-6 sm:pb-6", compact && "pt-4")}>
         {solving ? (
           <div className="rounded-panel px-4 py-3 text-sm bg-info-soft text-ink mb-4">
             <strong>BUFFER / UF (C)</strong> · UBL (A)
@@ -219,7 +234,7 @@ export function SolverInputPanel({
               </Button>
             )}
           </div>
-        ) : (
+        ) : compact ? null : (
           <div className="flex flex-wrap items-center gap-2 mt-3">
             <span className="text-sm text-muted max-sm:hidden">{stateHint ?? t("home.stateHint")}</span>
             <Button
@@ -236,7 +251,7 @@ export function SolverInputPanel({
           </div>
         )}
 
-        {mode === "state" ? (
+        {mode === "state" && !compact ? (
           <>
             <SolverRecentStates
               states={recentStates}
@@ -263,6 +278,64 @@ export function SolverInputPanel({
         ) : null}
 
         {advancedOptions ? <div className="mt-4">{advancedOptions}</div> : null}
+
+        {compact && compactMenu ? (
+          <OptionsSheet open={compactMenu.open} onOpenChange={compactMenu.onOpenChange} title={t("home.inputTitle.state")}>
+            <OptionsGroup title={t("solverWizard.menu.input")}>
+              <OptionsRow
+                icon={<Dices aria-hidden="true" />}
+                label={t("solverWizard.tryRandom")}
+                onClick={() => {
+                  compactMenu.onOpenChange(false);
+                  compactMenu.onTryRandom();
+                }}
+              />
+              <OptionsRow
+                icon={<Camera aria-hidden="true" />}
+                label={t("home.cameraScan")}
+                onClick={() => {
+                  compactMenu.onOpenChange(false);
+                  setCameraOpen(true);
+                }}
+              />
+              {stateExtras}
+              <OptionsRow
+                icon={<RotateCcw aria-hidden="true" />}
+                label={t("otherPuzzles.state.reset")}
+                onClick={() => {
+                  compactMenu.onOpenChange(false);
+                  compactMenu.onResetSolved();
+                }}
+              />
+            </OptionsGroup>
+            {recentStates.length ? (
+              <OptionsGroup title={t("solverWizard.menu.recent")}>
+                <SolverRecentStates
+                  states={recentStates}
+                  onSelect={next => {
+                    compactMenu.onOpenChange(false);
+                    onSelectRecentState(next);
+                  }}
+                  onRemove={onRemoveRecentState}
+                />
+              </OptionsGroup>
+            ) : null}
+            <OptionsGroup title={t("home.pasteState")}>
+              <Field id="home-paste-state" label={t("home.stateField")}>
+                <Textarea
+                  id="home-paste-state"
+                  value={value}
+                  onChange={event =>
+                    onStateEdit(event.target.value.replaceAll(/\s/g, "").toUpperCase())
+                  }
+                  spellCheck={false}
+                  className="font-mono"
+                  rows={3}
+                />
+              </Field>
+            </OptionsGroup>
+          </OptionsSheet>
+        ) : null}
 
         <Dialog open={cameraOpen} onOpenChange={setCameraOpen}>
           <DialogContent>

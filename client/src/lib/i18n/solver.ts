@@ -145,6 +145,8 @@ export const solverWords: Dictionary = {
   "solverWizard.tab.state": ["Tô màu", "Paint colours"],
   "solverWizard.tab.scramble": ["Ký hiệu scramble", "Scramble notation"],
   "solverWizard.solve": ["Giải khối của tôi", "Solve my cube"],
+  "solverWizard.menu.input": ["Nhập khối", "Enter cube"],
+  "solverWizard.menu.recent": ["Khối gần đây", "Recent cubes"],
   "solverWizard.tryRandom": ["Thử với khối xáo ngẫu nhiên", "Try a random scramble"],
   "solverWizard.holdHint": [
     "Cầm khối với mặt vàng ở trên, mặt xanh lá ở trước.",

@@ -53,7 +53,10 @@ export function LearnPath() {
   const history = useMemo(() => readSolveHistory(), []);
   const upNext = nextLesson(progress, track);
   const trackLessons = lessonsOfTrack(track);
-  const [openId, setOpenId] = useState<string | null>(upNext?.id ?? null);
+  // Điện thoại: không mở sẵn bài nào để danh sách bài nằm gọn trong một màn hình.
+  const [openId, setOpenId] = useState<string | null>(() =>
+    typeof window !== "undefined" && window.matchMedia?.("(max-width: 639px)").matches ? null : (upNext?.id ?? null)
+  );
   /** Điện thoại: chỉ chặng đang học mở sẵn, các chặng khác gập lại cho trang ngắn. Desktop luôn mở. */
   const [openStages, setOpenStages] = useState<Set<number>>(() => new Set(upNext ? [upNext.stage] : [0]));
   const toggleStage = (id: number) =>
@@ -83,8 +86,8 @@ export function LearnPath() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-[88rem] px-4 py-6 pb-24 sm:px-6 lg:px-8 lg:pb-12">
-      <div className="flex max-w-4xl flex-col gap-6">
+    <div className="mx-auto w-full max-w-[88rem] px-4 py-3 pb-6 sm:px-6 sm:py-6 lg:px-8 lg:pb-12">
+      <div className="flex max-w-4xl flex-col gap-3 sm:gap-6">
       <header className="flex flex-col gap-2">
         <PillTabs<TrackId>
           variant="soft"
@@ -94,7 +97,7 @@ export function LearnPath() {
           onChange={chooseTrack}
           options={TRACKS.map(id => ({ value: id, label: t(`learn.track.${id}`) }))}
         />
-        <h2 className="m-0 text-2xl font-semibold tracking-tight text-ink">
+        <h2 className="m-0 text-2xl font-semibold tracking-tight text-ink max-sm:sr-only">
           {t(track === "333" ? "learn.path.title" : `learn.path.title.${track}`)}
         </h2>
         <p className="m-0 text-sm text-muted max-sm:hidden">
@@ -187,7 +190,7 @@ export function LearnPath() {
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block font-semibold text-ink">{t(`learn.${lesson.id}.title`)}</span>
-                        <span className="block text-sm text-muted">{t(`learn.${lesson.id}.summary`)}</span>
+                        <span className="block text-sm text-muted max-sm:hidden">{t(`learn.${lesson.id}.summary`)}</span>
                       </span>
                       {open ? <ChevronUp aria-hidden="true" /> : <ChevronDown aria-hidden="true" />}
                     </button>

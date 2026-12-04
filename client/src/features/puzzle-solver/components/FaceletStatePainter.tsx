@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { RoundButton } from "@/components/ui/DesignSystem";
+import { Redo2, Undo2 } from "@/components/ui/Icon";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { faceletsToPainting, paintingToFacelets } from "../lib/faceletMap";
 import type { StateModel } from "../lib/puzzleState";
@@ -14,6 +16,7 @@ export function FaceletStatePainter({
   onUndo,
   onRedo,
   disabled = false,
+  compact = false,
 }: {
   value: string;
   onChange: (state: string) => void;
@@ -22,6 +25,8 @@ export function FaceletStatePainter({
   onUndo: () => void;
   onRedo: () => void;
   disabled?: boolean;
+  /** Điện thoại: hàng chip màu kèm hai nút hoàn tác/làm lại dạng biểu tượng. */
+  compact?: boolean;
 }) {
   const { t } = useLanguage();
   const [model, setModel] = useState<StateModel | null>(null);
@@ -84,8 +89,27 @@ export function FaceletStatePainter({
         }
         lockedOrbits={["CENTERS"]}
         disabled={disabled}
+        compact={compact}
+        toolbarExtra={
+          <>
+            <RoundButton
+              size="sm"
+              label={t("otherPuzzles.state.undo")}
+              icon={<Undo2 />}
+              disabled={!canUndo || disabled}
+              onClick={onUndo}
+            />
+            <RoundButton
+              size="sm"
+              label={t("otherPuzzles.state.redo")}
+              icon={<Redo2 />}
+              disabled={!canRedo || disabled}
+              onClick={onRedo}
+            />
+          </>
+        }
       />
-      <div className="mt-3 flex flex-wrap gap-2">
+      <div className={compact ? "hidden" : "mt-3 flex flex-wrap gap-2"}>
         <Button variant="soft" size="sm" disabled={!canUndo || disabled} onClick={onUndo}>
           {t("otherPuzzles.state.undo")}
         </Button>

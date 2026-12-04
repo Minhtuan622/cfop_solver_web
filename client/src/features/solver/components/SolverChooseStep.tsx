@@ -1,6 +1,8 @@
 import { Button } from "@/components/ui/Button";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
+import { Check, ChevronRight } from "@/components/ui/Icon";
+import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
 import type { SolveMethod } from "../lib/solveMethods";
 import { SolverDetails } from "./SolverDetails";
 
@@ -26,6 +28,72 @@ export function SolverChooseStep({
   onContinue: () => void;
 }) {
   const { t } = useLanguage();
+  const phone = useMediaQuery("(max-width: 639px)");
+
+  // Điện thoại: mỗi phương pháp một dòng (tên + nhãn), chạm là chọn và sang bước nhập luôn.
+  if (phone)
+    return (
+      <div className="flex flex-col gap-3">
+        <div
+          role="group"
+          aria-label={t("solverWizard.choiceLabel")}
+          className="flex flex-col gap-2"
+        >
+          {methods.map(method => {
+            const active = selectedId === method.id;
+            return (
+              <button
+                key={method.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => {
+                  onSelect(method.id);
+                  onContinue();
+                }}
+                className={cn(
+                  "flex min-h-14 w-full items-center gap-3 rounded-card px-4 py-3 text-left transition-colors focus-visible:ring-4 focus-visible:ring-primary/20",
+                  active ? "bg-primary-soft" : "bg-surface hover:bg-surface-2"
+                )}
+              >
+                <span className="min-w-0 flex-1 text-base font-semibold tracking-tight text-ink">
+                  {t(method.labelKey)}
+                </span>
+                {method.badgeKey ? (
+                  <span
+                    className={cn(
+                      "inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-xs font-semibold",
+                      active ? "bg-primary text-on-primary" : "bg-surface-2 text-muted"
+                    )}
+                  >
+                    {t(method.badgeKey)}
+                  </span>
+                ) : null}
+                {active ? (
+                  <Check aria-hidden="true" className="shrink-0 text-base text-primary" />
+                ) : (
+                  <ChevronRight aria-hidden="true" className="shrink-0 text-base text-muted" />
+                )}
+              </button>
+            );
+          })}
+        </div>
+        <SolverDetails summary={t("solverWizard.other.title")} className="bg-surface open:bg-surface">
+          <div className="flex flex-wrap gap-2">
+            {otherOptions.map(option => (
+              <Button
+                key={option.id}
+                type="button"
+                variant="soft"
+                size="md"
+                onClick={() => onPickOther(option.id)}
+              >
+                {option.label}
+              </Button>
+            ))}
+          </div>
+        </SolverDetails>
+      </div>
+    );
 
   return (
     <div className="flex flex-col gap-4">
