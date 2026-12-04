@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
-import { PillTabs } from "@/components/ui/DesignSystem";
+import { PillTabs, RoundButton } from "@/components/ui/DesignSystem";
+import { MoreHorizontal } from "@/components/ui/Icon";
+import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
 import { StatusFeedback } from "@/components/ui/StudioUI";
 import { CubeNet, SOLVED_STATE } from "@/components/common/CubeNet";
 import { BldReport } from "@/features/bld";
@@ -101,6 +103,8 @@ export default function Home() {
     sharedThreeByThree?.facelets ? "state" : sharedCubeScramble ? "scramble" : "state"
   );
   // Luồng ba màn: chọn cách giải, nhập khối, làm theo. Link chia sẻ vào thẳng màn Làm theo.
+  const phone = useMediaQuery("(max-width: 639px)");
+  const [inputMenuOpen, setInputMenuOpen] = useState(false);
   const [step, setStep] = useState<SolverWizardStep>(() =>
     shared ? (sharedMethod?.flow === "wizard" ? "follow" : "input") : "choose"
   );
@@ -621,9 +625,18 @@ export default function Home() {
           ]}
         />
         {mode === "state" ? (
-          <Button type="button" variant="ghost" size="sm" disabled={loading} onClick={tryRandomCube}>
-            {t("solverWizard.tryRandom")}
-          </Button>
+          phone ? (
+            <RoundButton
+              label={t("timer.moreOptions")}
+              icon={<MoreHorizontal />}
+              aria-haspopup="dialog"
+              onClick={() => setInputMenuOpen(true)}
+            />
+          ) : (
+            <Button type="button" variant="ghost" size="sm" disabled={loading} onClick={tryRandomCube}>
+              {t("solverWizard.tryRandom")}
+            </Button>
+          )
         ) : null}
       </div>
       <SolverInputPanel
@@ -638,6 +651,16 @@ export default function Home() {
         solveLabel={solveLabel}
         stateHint={t("solverWizard.holdHint")}
         cameraProminent
+        compactMenu={
+          phone
+            ? {
+                open: inputMenuOpen,
+                onOpenChange: setInputMenuOpen,
+                onTryRandom: tryRandomCube,
+                onResetSolved: () => applyStateEdit(SOLVED_STATE),
+              }
+            : undefined
+        }
         onValueChange={next => {
           setValue(next);
           setSavedScramble(next);
@@ -653,6 +676,7 @@ export default function Home() {
             onUndo={undoStateEdit}
             onRedo={redoStateEdit}
             disabled={loading}
+            compact={phone}
           />
         }
         onStateEdit={applyStateEdit}
@@ -662,7 +686,7 @@ export default function Home() {
         onSelectRecentState={loadRecentState}
         onRemoveRecentState={removeRecentState}
         onCameraState={applyCameraState}
-        stateExtras={<SmartCubeStateButton disabled={loading} onState={applyCameraState} />}
+        stateExtras={<SmartCubeStateButton disabled={loading} onState={applyCameraState} asRow={phone} />}
         onResetDefaults={resetDefaults}
         advancedOptions={
           method.engine === "cfop" && opening !== "cross" && opening !== "xxxxcross" ? (
@@ -704,7 +728,7 @@ export default function Home() {
     </div>
   ) : (
     <div className="grid grid-cols-12 items-start gap-6">
-      <div className="order-2 col-span-12 lg:sticky lg:top-20 lg:order-1 lg:col-span-6">
+      <div className="order-1 col-span-12 lg:sticky lg:top-20 lg:col-span-6">
         <SolverSolutionPanel
           view="3d"
           onViewChange={() => undefined}
@@ -733,7 +757,7 @@ export default function Home() {
           onReset={() => selectCursor(0, "reset")}
           onSeek={next => selectCursor(next, "seek")}
           onPlaybackSpeedChange={setPlaybackSpeed}
-          footer={usesPuzzleEngine ? null : firstStepsBanner}
+          footer={usesPuzzleEngine ? null : <div className="max-sm:hidden">{firstStepsBanner}</div>}
         >
           <SolutionStage
             eventId="333"
@@ -749,10 +773,12 @@ export default function Home() {
           />
         </SolverSolutionPanel>
         {method.engine === "cfop" && lastLayerTelemetry ? (
-          <LastLayerOutcomeBanner telemetry={lastLayerTelemetry} />
+          <div className="max-sm:hidden">
+            <LastLayerOutcomeBanner telemetry={lastLayerTelemetry} />
+          </div>
         ) : null}
       </div>
-      <div className="order-1 col-span-12 flex flex-col gap-4 lg:order-2 lg:col-span-6">
+      <div className="order-2 col-span-12 flex flex-col gap-4 lg:col-span-6">
         {guideSteps.length === 0 ? (
           <section className="flex flex-col items-start gap-3 rounded-card bg-surface p-5 sm:p-6">
             <h2 className="text-xl font-semibold tracking-tight text-ink">

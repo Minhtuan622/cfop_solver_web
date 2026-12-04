@@ -1,6 +1,7 @@
 import { CUBE_COLORS } from "@/features/puzzle-3d/lib/cubeColors";
 import { Button } from "@/components/ui/Button";
 import { useLanguage } from "@/contexts/LanguageContext";
+import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import {
   colorCountsMatch,
@@ -25,6 +26,8 @@ export function PuzzleStatePainter({
   onReset,
   lockedOrbits = [],
   disabled = false,
+  compact = false,
+  toolbarExtra,
 }: {
   kpuzzleId: KPuzzleId;
   model: StateModel;
@@ -35,6 +38,9 @@ export function PuzzleStatePainter({
   onReset: () => void;
   lockedOrbits?: string[];
   disabled?: boolean;
+  /** Điện thoại: một hàng chip màu, không nút "Về khối đã giải" (nằm trong menu) và bỏ dòng gợi ý. */
+  compact?: boolean;
+  toolbarExtra?: ReactNode;
 }) {
   const { t } = useLanguage();
   const fills = new Map(model.faces.map(face => [face.name, face.fill]));
@@ -52,7 +58,7 @@ export function PuzzleStatePainter({
       <div
         role="group"
         aria-label={t("otherPuzzles.state.palette")}
-        className="mb-3 flex flex-wrap items-center gap-2"
+        className={cn("mb-3 flex items-center gap-2", compact ? "flex-nowrap justify-between" : "flex-wrap")}
       >
         {model.faces.map(face => (
           <button
@@ -64,14 +70,19 @@ export function PuzzleStatePainter({
             onClick={() => onBrushChange(face.name)}
             className={cn(
               "size-9 rounded-full transition focus-visible:ring-4 focus-visible:ring-primary/20",
+              compact && "shrink-0",
               brush === face.name ? "ring-4 ring-primary/60" : "ring-2 ring-line"
             )}
             style={{ background: stateColor(kpuzzleId, face.name, face.fill) }}
           />
         ))}
-        <Button variant="soft" size="sm" onClick={onReset} disabled={disabled}>
-          {t("otherPuzzles.state.reset")}
-        </Button>
+        {compact ? (
+          toolbarExtra
+        ) : (
+          <Button variant="soft" size="sm" onClick={onReset} disabled={disabled}>
+            {t("otherPuzzles.state.reset")}
+          </Button>
+        )}
       </div>
       <svg
         viewBox={model.viewBox}
@@ -97,12 +108,14 @@ export function PuzzleStatePainter({
           );
         })}
       </svg>
-      <p
-        role="status"
-        className={cn("mt-3 mb-0 text-sm", counted ? "text-muted" : "text-danger")}
-      >
-        {counted ? t("otherPuzzles.state.hint") : t("otherPuzzles.state.counts")}
-      </p>
+      {compact && counted ? null : (
+        <p
+          role="status"
+          className={cn("mt-3 mb-0 text-sm", counted ? "text-muted" : "text-danger")}
+        >
+          {counted ? t("otherPuzzles.state.hint") : t("otherPuzzles.state.counts")}
+        </p>
+      )}
     </div>
   );
 }

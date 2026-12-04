@@ -65,7 +65,7 @@ export function SolverSolutionPanel({
 
   return (
     <Surface className="p-3 sm:p-4 lg:p-6">
-      <div className="relative rounded-panel px-3 pb-3 pt-14 max-sm:px-0 max-sm:pt-12">
+      <div className="relative rounded-panel px-3 pb-3 pt-14 max-sm:px-0 max-sm:pb-0 max-sm:pt-2">
         {hasResult ? (
           <div
             className="absolute left-4 top-3 z-10 flex max-w-[calc(100%-13rem)] flex-wrap max-sm:hidden items-center gap-x-2 rounded-full bg-surface px-3.5 py-1.5 text-sm"
@@ -111,7 +111,7 @@ export function SolverSolutionPanel({
       </div>
 
       {hasResult ? (
-        <div className="mx-auto mt-4 flex w-fit max-w-full flex-wrap items-center justify-center gap-2 rounded-full bg-surface px-3 py-2">
+        <div className="mx-auto mt-2 flex w-fit sm:mt-4 max-w-full flex-wrap items-center justify-center gap-2 rounded-full bg-surface px-3 py-2">
           <RoundButton
             label={t("guide.previous")}
             icon={<SkipStart />}
@@ -141,7 +141,7 @@ export function SolverSolutionPanel({
             className="mx-1 hidden h-6 w-px self-center bg-line sm:block"
             aria-hidden="true"
           />
-          <div className="min-w-36 px-2 text-sm">
+          <div className="min-w-36 px-2 text-sm max-sm:hidden">
             <label className="block font-medium mb-0" htmlFor="ds-speed">
               {speedLabel}
             </label>

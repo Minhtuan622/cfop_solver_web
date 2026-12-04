@@ -1,4 +1,8 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { MoreHorizontal } from "@/components/ui/Icon";
+import { RoundButton } from "@/components/ui/DesignSystem";
+import { OptionsGroup, OptionsSheet } from "@/components/common/OptionsSheet";
+import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
 import { ChevronLeftIcon as ChevronLeft, ChevronRight } from "@/components/ui/Icon";
 import { Button } from "@/components/ui/Button";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -37,6 +41,8 @@ export function SolverFollowGuide({
   children?: ReactNode;
 }) {
   const { t } = useLanguage();
+  const phone = useMediaQuery("(max-width: 639px)");
+  const [moreOpen, setMoreOpen] = useState(false);
   const step = steps[activeIndex];
   if (!step) return null;
   const finished = total > 0 && cursor >= total;
@@ -45,7 +51,7 @@ export function SolverFollowGuide({
   const next = steps[activeIndex + 1];
 
   return (
-    <section className="flex flex-col gap-4 rounded-card bg-surface p-5 sm:p-6" aria-label={t("solverWizard.step.follow")}>
+    <section className="flex flex-col gap-3 rounded-card bg-surface p-4 sm:gap-4 sm:p-6" aria-label={t("solverWizard.step.follow")}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="mb-1 text-xs font-semibold tracking-[0.12em] text-muted uppercase">
@@ -60,6 +66,15 @@ export function SolverFollowGuide({
           <h2 className="text-xl font-semibold tracking-tight text-ink">{step.title}</h2>
         </div>
         <div className="flex items-center gap-1">
+          {phone ? (
+            <RoundButton
+              size="sm"
+              label={t("timer.moreOptions")}
+              icon={<MoreHorizontal />}
+              aria-haspopup="dialog"
+              onClick={() => setMoreOpen(true)}
+            />
+          ) : null}
           <Button
             type="button"
             variant="soft"
@@ -144,11 +159,21 @@ export function SolverFollowGuide({
         </>
       )}
 
-      {children}
-
-      <SolverDetails summary={t("solverWizard.follow.legend")}>
-        <p className="mb-0 text-sm text-muted">{t("solverWizard.follow.legendBody")}</p>
-      </SolverDetails>
+      {phone ? (
+        <OptionsSheet open={moreOpen} onOpenChange={setMoreOpen} title={t("solverWizard.step.follow")}>
+          <OptionsGroup title={t("solverWizard.follow.all")}>{children}</OptionsGroup>
+          <OptionsGroup title={t("solverWizard.follow.legend")}>
+            <p className="m-0 px-1 text-sm text-muted">{t("solverWizard.follow.legendBody")}</p>
+          </OptionsGroup>
+        </OptionsSheet>
+      ) : (
+        <>
+          {children}
+          <SolverDetails summary={t("solverWizard.follow.legend")}>
+            <p className="mb-0 text-sm text-muted">{t("solverWizard.follow.legendBody")}</p>
+          </SolverDetails>
+        </>
+      )}
     </section>
   );
 }

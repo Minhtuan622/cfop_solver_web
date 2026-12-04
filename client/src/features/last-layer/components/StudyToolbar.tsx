@@ -66,7 +66,7 @@ export function StudyToolbar({
                 if (!active) onLaneChange(group.lanes[0]!);
               }}
               className={cn(
-                "flex w-40 shrink-0 flex-col gap-1.5 rounded-panel px-4 py-3 text-left transition-colors focus-visible:ring-4 focus-visible:ring-primary/20 sm:w-auto",
+                "flex shrink-0 flex-col gap-1.5 rounded-full px-4 py-2.5 text-left sm:rounded-panel sm:py-3 sm:w-auto transition-colors focus-visible:ring-4 focus-visible:ring-primary/20",
                 active
                   ? "bg-primary-soft text-ink"
                   : "bg-surface text-ink hover:bg-surface-2"
@@ -80,7 +80,7 @@ export function StudyToolbar({
               >
                 {t(group.labelKey)}
               </span>
-              <span className="text-xs tabular-nums text-muted">
+              <span className="text-xs tabular-nums text-muted max-sm:hidden">
                 {known
                   ? t("study.laneProgress", {
                       mastered: known.mastered,
@@ -89,7 +89,7 @@ export function StudyToolbar({
                   : t("study.laneNotStarted")}
               </span>
               <span
-                className="h-1 w-full overflow-hidden rounded-full bg-surface-3"
+                className="h-1 w-full overflow-hidden rounded-full bg-surface-3 max-sm:hidden"
                 aria-hidden="true"
               >
                 <span

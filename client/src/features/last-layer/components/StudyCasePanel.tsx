@@ -153,7 +153,7 @@ export function StudyCasePanel({
                   3D
                 </Button>
               </div>
-              <span className="text-sm text-muted">
+              <span className="text-sm text-muted max-sm:hidden">
                 {t("study.viewRecallTime")}
               </span>
             </div>
@@ -228,14 +228,14 @@ export function StudyCasePanel({
 
           <div className="col-span-12 lg:col-span-5">
             <div className="h-full rounded-card bg-surface-2">
-              <div className="p-5 sm:p-6">
-                <p className="mb-1 text-sm font-semibold tracking-wide text-muted uppercase">
+              <div className="p-4 sm:p-6">
+                <p className="mb-1 text-sm font-semibold tracking-wide text-muted uppercase max-sm:hidden">
                   {t("study.recallTitle")}
                 </p>
                 <h3 className="text-base font-semibold tracking-tight text-ink">
                   {t("study.timeThisCase")}
                 </h3>
-                <p className="text-sm text-muted">{t("study.recallHint")}</p>
+                <p className="text-sm text-muted max-sm:hidden">{t("study.recallHint")}</p>
 
                 <SolveTimer
                   key={timerVersion}

@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { OptionsRow } from "@/components/common/OptionsSheet";
+import { Bluetooth } from "@/components/ui/Icon";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { BluetoothTimerErrorKey } from "../lib/bluetoothTimer";
 
@@ -14,9 +16,12 @@ const ERROR_KEYS: Record<BluetoothTimerErrorKey, string> = {
 export function SmartCubeStateButton({
   onState,
   disabled = false,
+  asRow = false,
 }: {
   onState: (facelets: string) => void;
   disabled?: boolean;
+  /** Dạng hàng trong bảng trượt (điện thoại). */
+  asRow?: boolean;
 }) {
   const { t } = useLanguage();
   const [busy, setBusy] = useState(false);
@@ -53,6 +58,24 @@ export function SmartCubeStateButton({
       setBusy(false);
     }
   };
+
+  if (asRow)
+    return (
+      <>
+        <OptionsRow
+          icon={<Bluetooth aria-hidden="true" />}
+          label={busy ? t("timer.ble.connecting") : t("home.smartCubeRead")}
+          onClick={() => {
+            if (!disabled && !busy) void read();
+          }}
+        />
+        {error ? (
+          <span role="alert" className="px-1 text-sm text-danger">
+            {error}
+          </span>
+        ) : null}
+      </>
+    );
 
   return (
     <>
