@@ -4,6 +4,7 @@ import { StatusFeedback } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Button } from "@/components/ui/Button";
 import { StudySchedulePanel } from "@/features/last-layer/components/StudySchedulePanel";
+import { PhoneCollapse } from "@/components/common/PhoneCollapse";
 import type { CaseStudyLane } from "../useCaseStudyLane";
 
 function download(name: string, value: unknown) {
@@ -56,7 +57,7 @@ export function CaseStudyLaneShell<Family extends string>({
   const { t } = useLanguage();
 
   const backupActions = (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex shrink-0 items-center gap-2 sm:flex-wrap">
       <input
         ref={lane.backupRef}
         onChange={lane.onImport}
@@ -71,8 +72,8 @@ export function CaseStudyLaneShell<Family extends string>({
         type="button"
         onClick={() => lane.backupRef.current?.click()}
       >
-        <FileUp className="text-base mr-1" />
-        {t("study.importProgress")}
+        <FileUp className="text-base sm:mr-1" />
+        <span className="max-sm:sr-only">{t("study.importProgress")}</span>
       </Button>
       <Button
         variant="secondary"
@@ -80,8 +81,8 @@ export function CaseStudyLaneShell<Family extends string>({
         type="button"
         onClick={() => download(backupFileName, exportBackup())}
       >
-        <Download className="text-base mr-1" />
-        {t("study.exportBackup")}
+        <Download className="text-base sm:mr-1" />
+        <span className="max-sm:sr-only">{t("study.exportBackup")}</span>
       </Button>
     </div>
   );
@@ -112,14 +113,14 @@ export function CaseStudyLaneShell<Family extends string>({
               ))}
             </div>
           </div>
-          <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
-            <div className="text-sm text-muted">{summary}</div>
+          <div className="mt-2 flex items-center justify-between gap-3 sm:flex-wrap">
+            <div className="min-w-0 text-sm text-muted max-sm:truncate">{summary}</div>
             {backupActions}
           </div>
         </>
       ) : (
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="text-sm text-muted">{summary}</div>
+        <div className="flex items-center justify-between gap-3 sm:flex-wrap">
+          <div className="min-w-0 text-sm text-muted max-sm:truncate">{summary}</div>
           {backupActions}
         </div>
       )}
@@ -132,9 +133,10 @@ export function CaseStudyLaneShell<Family extends string>({
         </div>
       ) : null}
 
-      <div className="mt-4 grid grid-cols-12 gap-6">
+      <div className="mt-3 grid grid-cols-12 gap-4 sm:mt-4 sm:gap-6">
         <div className="col-span-12 xl:col-span-8">{casePanel}</div>
         <div className="col-span-12 xl:col-span-4">
+          <PhoneCollapse title={t("study.scheduleLabel")} summary={t("study.schedule.dueSummary", { count: lane.weeklyTotal })}>
           <StudySchedulePanel
             schedule={lane.weeklySchedule}
             totalDue={lane.weeklyTotal}
@@ -143,6 +145,7 @@ export function CaseStudyLaneShell<Family extends string>({
             celebration={lane.celebrated}
             onDismissCelebration={lane.dismissCelebration}
           />
+          </PhoneCollapse>
         </div>
       </div>
 

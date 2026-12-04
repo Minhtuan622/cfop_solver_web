@@ -3,6 +3,7 @@ import { StatusFeedback } from "@/components/ui/StudioUI";
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import type { TimerCompletion } from "@/components/common/SolveTimer";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { PhoneCollapse } from "@/components/common/PhoneCollapse";
 import { Button } from "@/components/ui/Button";
 import { StudyCasePanel } from "@/features/last-layer/components/StudyCasePanel";
 import { StudySchedulePanel } from "@/features/last-layer/components/StudySchedulePanel";
@@ -205,11 +206,11 @@ export function BldStudyLab({
 
   return (
     <div>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="text-sm text-muted">
+      <div className="flex items-center justify-between gap-3 sm:flex-wrap">
+        <div className="min-w-0 text-sm text-muted max-sm:truncate">
           {t("study.bldLaneSummary", counts)}
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2 sm:flex-wrap">
           <input
             ref={backupRef}
             onChange={onImport}
@@ -224,8 +225,8 @@ export function BldStudyLab({
             type="button"
             onClick={() => backupRef.current?.click()}
           >
-            <FileUp className="text-base mr-1" />
-            {t("study.importProgress")}
+            <FileUp className="text-base sm:mr-1" />
+            <span className="max-sm:sr-only">{t("study.importProgress")}</span>
           </Button>
           <Button
             variant="secondary"
@@ -238,8 +239,8 @@ export function BldStudyLab({
               )
             }
           >
-            <Download className="text-base mr-1" />
-            {t("study.exportBackup")}
+            <Download className="text-base sm:mr-1" />
+            <span className="max-sm:sr-only">{t("study.exportBackup")}</span>
           </Button>
         </div>
       </div>
@@ -252,7 +253,7 @@ export function BldStudyLab({
         </div>
       ) : null}
 
-      <div className="mt-4 grid grid-cols-12 gap-6">
+      <div className="mt-3 grid grid-cols-12 gap-4 sm:mt-4 sm:gap-6">
         <div className="col-span-12 xl:col-span-8">
           <StudyCasePanel
             scrambleEvent="333bf"
@@ -275,6 +276,7 @@ export function BldStudyLab({
           />
         </div>
         <div className="col-span-12 xl:col-span-4">
+          <PhoneCollapse title={t("study.scheduleLabel")} summary={t("study.schedule.dueSummary", { count: weeklyTotal })}>
           <StudySchedulePanel
             schedule={weeklySchedule}
             totalDue={weeklyTotal}
@@ -283,6 +285,7 @@ export function BldStudyLab({
             celebration={celebrated}
             onDismissCelebration={() => setCelebrated(false)}
           />
+          </PhoneCollapse>
         </div>
       </div>
 

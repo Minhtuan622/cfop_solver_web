@@ -75,9 +75,9 @@ export function CasePracticePanel<Case extends { name: string; algorithm: string
       className="h-full rounded-card bg-surface"
       aria-label={t("study.caseLabel")}
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-6">
+      <div className="flex items-center justify-between gap-3 px-4 py-3 sm:flex-wrap sm:px-6 sm:py-4">
         <div className="min-w-0">
-          <p className="mb-1 text-xs font-semibold tracking-[0.12em] text-muted uppercase">
+          <p className="mb-1 text-xs font-semibold tracking-[0.12em] text-muted uppercase max-sm:hidden">
             {caseLabel}
           </p>
           <h2 className="text-base font-semibold tracking-tight text-ink">
@@ -95,8 +95,8 @@ export function CasePracticePanel<Case extends { name: string; algorithm: string
         </span>
       </div>
 
-      <div className="p-5 sm:p-6">
-        <div className="mb-4 flex justify-end">
+      <div className="p-4 pt-0 sm:p-6">
+        <div className="mb-3 flex justify-end sm:mb-4">
           <Button
             type="button"
             variant="secondary"
@@ -110,7 +110,7 @@ export function CasePracticePanel<Case extends { name: string; algorithm: string
           </Button>
         </div>
 
-        <div className="grid grid-cols-12 gap-6">
+        <div className="grid grid-cols-12 gap-4 sm:gap-6">
           <div className="col-span-12 lg:col-span-7">
             <div
               className={
@@ -120,7 +120,7 @@ export function CasePracticePanel<Case extends { name: string; algorithm: string
               }
             >
               {toolbarStart}
-              <span className="text-sm text-muted">
+              <span className="text-sm text-muted max-sm:hidden">
                 {t("study.viewRecallTime")}
               </span>
             </div>
@@ -167,14 +167,14 @@ export function CasePracticePanel<Case extends { name: string; algorithm: string
 
           <div className="col-span-12 lg:col-span-5">
             <div className="h-full rounded-card bg-surface-2">
-              <div className="p-5 sm:p-6">
-                <p className="mb-1 text-sm font-semibold tracking-wide text-muted uppercase">
+              <div className="p-4 sm:p-6">
+                <p className="mb-1 text-sm font-semibold tracking-wide text-muted uppercase max-sm:hidden">
                   {t("study.recallTitle")}
                 </p>
-                <h3 className="text-base font-semibold tracking-tight text-ink">
+                <h3 className="text-base font-semibold tracking-tight text-ink max-sm:hidden">
                   {t("study.timeThisCase")}
                 </h3>
-                <p className="text-sm text-muted">{t("study.recallHint")}</p>
+                <p className="text-sm text-muted max-sm:hidden">{t("study.recallHint")}</p>
 
                 <SolveTimer
                   key={timerVersion}
