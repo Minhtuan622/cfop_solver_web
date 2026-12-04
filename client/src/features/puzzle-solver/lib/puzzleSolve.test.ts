@@ -140,3 +140,38 @@ describe("444red (4×4 Reduction)", () => {
     await expect(solveOtherPuzzle("444red", "R Q U")).rejects.toMatchObject({ code: "invalid-scramble" });
   });
 });
+
+describe.each(["444yau", "444hoya"] as const)("%s (4×4 Yau / Hoya)", id => {
+  it("giải được scramble và chia giai đoạn theo phương pháp", async () => {
+    const { applyNxnMoves, nxnSolvedState } = await import("@/lib/nxnCube");
+    const scramble = "R U R' F2 Rw U2 Fw' D L2 Uw B' Rw2 U F'";
+    const result = await solveOtherPuzzle(id, scramble);
+    const names = result.phases?.map(phase => phase.name) ?? [];
+    expect(names).toEqual(
+      expect.arrayContaining(id === "444yau" ? ["yauCenters2", "yauEdges"] : ["hoyaCenters4", "hoyaEdges"])
+    );
+    const solved = applyNxnMoves(4, applyNxnMoves(4, nxnSolvedState(4), scramble), result.solution);
+    expect(solved).toBe(nxnSolvedState(4));
+  }, 120_000);
+
+  it("scramble sai báo invalid-scramble", async () => {
+    await expect(solveOtherPuzzle(id, "R Q U")).rejects.toMatchObject({ code: "invalid-scramble" });
+  });
+});
+
+describe("444bld (4×4 BLD)", () => {
+  it("giải được scramble và chia giai đoạn kèm dòng ghi nhớ", async () => {
+    const { applyNxnMoves, nxnSolvedState } = await import("@/lib/nxnCube");
+    const scramble = "R U R' F2 Rw U2 Fw' D L2 Uw B' Rw2 U F'";
+    const result = await solveOtherPuzzle("444bld", scramble);
+    const names = result.phases?.map(phase => phase.name) ?? [];
+    expect(names).toEqual(expect.arrayContaining(["bldWings", "bldCorners", "bldCenters"]));
+    expect(result.phases?.find(phase => phase.name === "bldWings")?.note).toMatch(/:/);
+    const solved = applyNxnMoves(4, applyNxnMoves(4, nxnSolvedState(4), scramble), result.solution);
+    expect(solved).toBe(nxnSolvedState(4));
+  }, 120_000);
+
+  it("scramble sai báo invalid-scramble", async () => {
+    await expect(solveOtherPuzzle("444bld", "R Q U")).rejects.toMatchObject({ code: "invalid-scramble" });
+  });
+});

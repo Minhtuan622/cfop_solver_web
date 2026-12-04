@@ -71,7 +71,11 @@ const solveSample = (kind: string, scramble: string, labelKey: string): LessonAc
 const REVIEW_TWO: LessonAction = { href: "/learn/review?lane=2x2", labelKey: "learn.action.review" };
 const REVIEW_FOUR: LessonAction = { href: "/learn/review?lane=4x4", labelKey: "learn.action.review" };
 const SOLVE_TWO = solveSample("222lbl", "R U2 R' F2 U R U' R2 F U2", "learn.action.solveTwo");
-const SOLVE_FOUR = solveSample("444red", "R U R' F2 Rw U2 Fw' D L2 Uw B' Rw2 U F'", "learn.action.solveFour");
+const FOUR_SAMPLE = "R U R' F2 Rw U2 Fw' D L2 Uw B' Rw2 U F'";
+const SOLVE_FOUR = solveSample("444red", FOUR_SAMPLE, "learn.action.solveFour");
+const SOLVE_YAU = solveSample("444yau", FOUR_SAMPLE, "learn.action.solveYau");
+const SOLVE_BLD = solveSample("444bld", FOUR_SAMPLE, "learn.action.solveBld");
+const SOLVE_HOYA = solveSample("444hoya", FOUR_SAMPLE, "learn.action.solveHoya");
 
 export const LESSONS: readonly LearnLesson[] = [
   // Chặng 0: làm quen
@@ -308,6 +312,16 @@ export const FOUR_LESSONS: readonly LearnLesson[] = [
 
   // Chặng 2: nâng cao
   { id: "p4-advanced", stage: 2, steps: 4, action: { href: "/timer", labelKey: "learn.action.timer" } },
+  { id: "p4-yau", stage: 2, steps: 5, action: SOLVE_YAU },
+  { id: "p4-hoya", stage: 2, steps: 5, action: SOLVE_HOYA },
+  {
+    id: "p4-bld",
+    stage: 2,
+    steps: 6,
+    demo: "444",
+    algs: [{ name: "Parity (2 góc, 2 wing)", alg: "Rw2 B2 U2 Lw U2 Rw' U2 Rw U2 F2 Rw F2 Lw' B2 Rw2", noteKey: "learn.alg.bldParity" }],
+    action: SOLVE_BLD,
+  },
   { id: "p4-parity-review", stage: 2, steps: 3, action: REVIEW_FOUR },
   { id: "p4-speed", stage: 2, steps: 4, action: { href: "/timer", labelKey: "learn.action.timer" } },
 ];

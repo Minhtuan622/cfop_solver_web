@@ -55,7 +55,8 @@ export function OtherPuzzleSolver({
   const [painting, setPainting] = useState<Painting>({});
   const [brush, setBrush] = useState("");
   const isClock = puzzle === "clock";
-  const isFourByFour = puzzle === "444red";
+  const isFourByFour = puzzle === "444red" || puzzle === "444yau" || puzzle === "444hoya" || puzzle === "444bld";
+  const fourMethod = puzzle === "444yau" ? "yau" : puzzle === "444hoya" ? "hoya" : puzzle === "444bld" ? "bld" : "reduction";
   const [fourState, setFourStateRaw] = useState(FOUR_SOLVED_STATE);
   const [fourBrush, setFourBrush] = useState("U");
   const fourHistory = useRef<{ past: string[]; future: string[] }>({ past: [], future: [] });
@@ -158,7 +159,7 @@ export function OtherPuzzleSolver({
         return;
       }
       if (isFourByFour) {
-        const found = await solveFourByFourState(fourState);
+        const found = await solveFourByFourState(fourState, fourMethod);
         setResult({
           scramble: found.setup,
           solution: found.solution,
@@ -396,6 +397,11 @@ export function OtherPuzzleSolver({
                             · {phase.moves.length}
                           </span>
                         </h3>
+                      ) : null}
+                      {phase.note ? (
+                        <p className="mb-2 mt-0 text-xs text-muted">
+                          {t("otherPuzzles.memo")}: <span className="font-mono text-ink">{phase.note}</span>
+                        </p>
                       ) : null}
                       <ol className="m-0 flex list-none flex-wrap gap-1.5 p-0">
                         {phase.moves.map((move, index) => {

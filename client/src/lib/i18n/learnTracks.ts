@@ -58,6 +58,9 @@ export const learnTrackWords: Dictionary = {
 
   "learn.action.solveTwo": ["Xem lời giải 2×2 mẫu", "See a sample 2×2 solution"],
   "learn.action.solveFour": ["Xem lời giải 4×4 mẫu", "See a sample 4×4 solution"],
+  "learn.action.solveYau": ["Xem lời giải Yau mẫu", "See a sample Yau solution"],
+  "learn.action.solveBld": ["Xem lời giải BLD mẫu", "See a sample BLD solution"],
+  "learn.action.solveHoya": ["Xem lời giải Hoya mẫu", "See a sample Hoya solution"],
 
   // Ghi chú alg
   "learn.alg.twoAdjacent": [
@@ -341,6 +344,77 @@ export const learnTrackWords: Dictionary = {
     "Phần 3×3 nên dùng CFOP (xem lộ trình 3×3, chặng 2 và 3) thay cho phương pháp cơ bản để giảm số nước.",
     "Use CFOP for the 3×3 stage (see the 3×3 roadmap, stages 2 and 3) instead of the beginner method to cut the move count.",
   ],
+  "learn.p4-yau.title": ["Phương pháp Yau", "The Yau method"],
+  "learn.p4-yau.summary": ["Làm Cross sớm, ghép tâm xen kẽ, rồi giải 3×3 bằng CFOP.", "Build the cross early, interleave the centres, then finish the 3×3 with CFOP."],
+  "learn.p4-yau.step1": [
+    "Bước 1: ghép hai tâm đối diện (ví dụ trắng ở dưới, vàng ở trên) bằng các chu trình tâm đã học ở Reduction.",
+    "Step 1: build two opposite centres (for example white below and yellow above) with the centre cycles from Reduction.",
+  ],
+  "learn.p4-yau.step2": [
+    "Bước 2: ghép ba cạnh Cross đầu tiên ở tầng dưới (mỗi cạnh là một cặp wing cùng màu). Chưa làm cạnh thứ tư.",
+    "Step 2: pair the first three cross edges on the bottom layer (each is a matching pair of wings). Leave the fourth for later.",
+  ],
+  "learn.p4-yau.step3": [
+    "Bước 3: ghép bốn tâm còn lại mà không phá hai tâm và ba cạnh đã làm, rồi hoàn thành cạnh Cross thứ tư.",
+    "Step 3: build the other four centres without breaking the two centres and three edges you have, then finish the fourth cross edge.",
+  ],
+  "learn.p4-yau.step4": [
+    "Bước 4: ghép tám cạnh còn lại bằng công thức wing 3-cycle, giữ nguyên bốn cạnh Cross. Nếu gặp parity, sửa bằng OLL hay PLL parity như thường.",
+    "Step 4: pair the remaining eight edges with wing 3-cycles while keeping the four cross edges. Fix any parity with the OLL or PLL parity algorithm as usual.",
+  ],
+  "learn.p4-yau.step5": [
+    "Bước 5: Cross đã có sẵn, nên chỉ còn F2L, OLL và PLL như trên 3×3. Mở lời giải mẫu để xem từng giai đoạn được tách ra thế nào.",
+    "Step 5: the cross is already done, so only F2L, OLL and PLL remain, as on the 3×3. Open the sample solution to see each stage separated.",
+  ],
+  "learn.p4-hoya.title": ["Phương pháp Hoya", "The Hoya method"],
+  "learn.p4-hoya.summary": ["Ghép bốn tâm trước, làm Cross rồi mới ghép hai tâm cuối.", "Build four centres first, make the cross, then the last two centres."],
+  "learn.p4-hoya.step1": [
+    "Bước 1: ghép bốn tâm của các mặt R, L, D và B (tầng dưới và hai bên). Hai tâm U và F để lại sau.",
+    "Step 1: build the four centres on R, L, D and B (the bottom and the two sides). Leave U and F for later.",
+  ],
+  "learn.p4-hoya.step2": [
+    "Bước 2: ghép cả bốn cạnh Cross ở tầng dưới. Vì hai tâm cuối chưa xong nên có nhiều chỗ trống để thao tác hơn Yau.",
+    "Step 2: pair all four cross edges on the bottom layer. The last two centres are not done yet, so there is more room to work than in Yau.",
+  ],
+  "learn.p4-hoya.step3": [
+    "Bước 3: ghép hai tâm U và F bằng các chu trình tâm không đụng đến Cross và bốn tâm đã xong.",
+    "Step 3: build the U and F centres with centre cycles that leave the cross and the four finished centres alone.",
+  ],
+  "learn.p4-hoya.step4": [
+    "Bước 4: ghép tám cạnh còn lại bằng wing 3-cycle, giữ nguyên Cross, rồi sửa parity nếu có.",
+    "Step 4: pair the remaining eight edges with wing 3-cycles while keeping the cross, then fix parity if it shows up.",
+  ],
+  "learn.p4-hoya.step5": [
+    "Bước 5: giải F2L, OLL và PLL như 3×3. Hoya và Yau khác nhau ở thứ tự ghép tâm và Cross; chọn cách nào cũng được, hãy thử cả hai trên cùng một scramble.",
+    "Step 5: solve F2L, OLL and PLL like a 3×3. Hoya and Yau differ in the order of centres and cross; either works, so try both on the same scramble.",
+  ],
+  "learn.p4-bld.title": ["4×4 BLD (mù)", "4×4 blindfolded"],
+  "learn.p4-bld.summary": ["Ghi nhớ wing, góc, tâm rồi giải bằng các 3-cycle.", "Memorise wings, corners and centres, then solve with 3-cycles."],
+  "learn.p4-bld.step1": [
+    "Ý tưởng: mỗi loại mảnh (wing, góc, tâm) có một mảnh đệm (buffer) cố định. Mảnh đang ở buffer thuộc về một ô nào đó; mảnh ở ô đó lại thuộc về ô kế tiếp… Dãy ô này là phần cần ghi nhớ.",
+    "The idea: each piece type (wings, corners, centres) has a fixed buffer. The piece in the buffer belongs somewhere; the piece there belongs somewhere else… that chain of positions is what you memorise.",
+  ],
+  "learn.p4-bld.step2": [
+    "Mỗi hai ô trong dãy là một 3-cycle: buffer → ô thứ nhất → ô thứ hai. Công thức là commutator đã học ở Reduction, bọc bởi chuỗi chuẩn bị đưa hai ô cần đổi về đúng vị trí của công thức.",
+    "Every two positions in the chain make one 3-cycle: buffer → first → second. The formula is a commutator from Reduction, wrapped in a setup that brings the two positions to where the formula works.",
+  ],
+  "learn.p4-bld.step3": [
+    "Thứ tự: sửa parity trước (nếu cần), rồi wing, rồi góc (cuối cùng là xoắn góc), rồi tâm. Bốn mảnh tâm cùng màu giống hệt nhau, nên chọn cách gán đích sao cho số lần đổi chẵn.",
+    "Order: fix parity first (if needed), then wings, then corners (finally the corner twists), then centres. The four centres of one colour look identical, so assign targets so that the number of swaps is even.",
+  ],
+  "learn.p4-bld.step4": [
+    "Khi một chu trình khép lại mà vẫn còn mảnh sai chỗ, chọn một mảnh chưa giải làm điểm ngắt chu trình và tiếp tục. Ngắt chu trình là chuyện bình thường, không phải lỗi.",
+    "When a cycle closes but pieces are still wrong, pick any unsolved piece as a cycle break and carry on. Breaking a cycle is normal, not a mistake.",
+  ],
+  "learn.p4-bld.step5": [
+    "Parity: nếu số hoán vị góc lẻ, hoặc số hoán vị wing lẻ, một 3-cycle không đủ. Dùng alg parity (đổi hai góc và hai wing) hoặc một lớp trong 2R (chỉ đổi chẵn lẻ wing) trước, rồi mới ghi nhớ.",
+    "Parity: when the corner permutation is odd, or the wing permutation is odd, 3-cycles are not enough. Use the parity algorithm (swaps two corners and two wings) or an inner-layer 2R (flips only the wing parity) first, then memorise.",
+  ],
+  "learn.p4-bld.step6": [
+    "Mở lời giải mẫu: mỗi giai đoạn có một dòng Ghi nhớ liệt kê các cặp ô theo thứ tự thực hiện. Tập đọc dòng đó rồi nhắm mắt làm lại từng 3-cycle.",
+    "Open the sample solution: every stage has a Memo line listing the pairs of positions in execution order. Practise reading that line, then redo each 3-cycle blindfolded.",
+  ],
+  "learn.alg.bldParity": ["Đổi hai góc và hai wing; dùng khi số hoán vị góc lẻ.", "Swaps two corners and two wings; use it when the corner permutation is odd."],
   "learn.p4-parity-review.title": ["Luyện parity", "Drill parity"],
   "learn.p4-parity-review.summary": ["Học thuộc các công thức OLL parity và PLL parity trong tab Ôn tập.", "Memorise the OLL parity and PLL parity algorithms in the Review tab."],
   "learn.p4-parity-review.step1": [

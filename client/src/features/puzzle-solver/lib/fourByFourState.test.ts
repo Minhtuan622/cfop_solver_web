@@ -30,3 +30,12 @@ describe("solveFourByFourState", () => {
     await expect(solveFourByFourState(chars.join(""))).rejects.toMatchObject({ code: "invalid-state" });
   });
 });
+
+describe("solveFourByFourState với Yau và Hoya", () => {
+  it.each(["yau", "hoya", "bld"] as const)("giải trạng thái xáo bằng %s", async method => {
+    const state = applyNxnMoves(4, FOUR_SOLVED_STATE, "R U R' F2 Rw U2 Fw' D L2 Uw B' Rw2 U F'");
+    const result = await solveFourByFourState(state, method);
+    expect(applyNxnMoves(4, state, result.solution)).toBe(FOUR_SOLVED_STATE);
+    expect(result.phases.some(phase => phase.name.startsWith(method))).toBe(true);
+  }, 120_000);
+});

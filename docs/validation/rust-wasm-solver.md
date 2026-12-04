@@ -6,7 +6,7 @@ Bộ giải CFOP viết lại bằng Rust nằm ở [`packages/solver`](../../pa
 |---|---|
 | `cube-core` | Cubie 8 góc + 12 cạnh + 6 tâm, move U R F D L B / M E S / x y z / wide, parse và format, chuyển đổi 54 sticker URFDLB có kiểm tra hợp lệ. Chỉ dùng thư viện chuẩn. |
 | `cfop` | Cross (IDA*, bảng chính xác), F2L theo slot (IDA*), OLL 57 case, PLL 21 case có AUF, XCross..XXXXCross, ZBLL (519 case), 1LLL (1163 case), pipeline `Cfop`. |
-| `solver-wasm` | wasm-bindgen + tsify (crate `tsify` 0.5, kiểu bọc `Ts<T>`): `solve`, `scrambleToStickers`, `analyzeBld`, `warmUp`; trả đúng tài liệu `SolverResult` mà Studio dùng. |
+| `solver-wasm` | wasm-bindgen + tsify (crate `tsify` 0.5, kiểu bọc `Ts<T>`): `solve`, `scrambleToStickers`, `analyzeBld`, `minxPlaceSearch`, `warmUp`; trả đúng tài liệu `SolverResult` mà Studio dùng. |
 
 Số liệu dưới đây đo trong container CI Linux x86_64 (Node 22.23, Rust 1.97).
 
@@ -119,3 +119,14 @@ Lượng tải của bộ giải trong trình duyệt:
 - Options sai kiểu giờ trả lỗi có cấu trúc `{ code: "invalid_option" }`, thay vì ném ra tại ranh giới wasm-bindgen.
 - `.wasm` sau `wasm-opt`: 308 999 byte (+428 byte).
 - `cargo deny check advisories licenses`: sạch. `bench-solver.mjs --check`: đạt cả hai kịch bản.
+
+## Megaminx: tìm kiếm hai chiều bằng Rust (04/12/2026)
+
+Đo trên bộ giải layer-by-layer của Megaminx cho thấy hơn 97% thời gian nằm ở `placeSearch` (khoảng 65 lần gọi mỗi lượt giải, mỗi lần tìm hai chiều tới 500 000 nút). `solver-wasm/src/megaminx.rs` là bản Rust của đúng hàm đó, xuất ra JS là `minxPlaceSearch`. Phần còn lại của bộ giải (chọn tập mặt, `pieceCanArrive`, macro cạnh cuối) vẫn là TypeScript.
+
+- **Cùng thuật toán, cùng kết quả.** Cùng thứ tự mở rộng và cùng giới hạn, nên lời giải trùng khớp từng nước với bản TypeScript. `client/src/features/puzzle-solver/lib/megaminxNative.test.ts` so hai bản trên 3 scramble cố định và kiểm lại bằng kpuzzle của cubing; `cargo test` có test riêng cho `place_search` (kể cả đầu vào sai).
+- **Dự phòng.** `megaminxWorker.ts` tải wasm rồi gọi `setMinxNativeSearch`. Không tải được thì bộ giải TypeScript chạy như cũ.
+- **Tốc độ** (Node, 3 scramble, cùng máy): 3,4 → 0,9 s, 2,4 → 0,6 s, 1,8 → 0,4 s, tức khoảng 3,5–4,5 lần. Với `opt-level = 3` thay cho `"s"` chỉ nhanh thêm khoảng 15% nên giữ cấu hình tối ưu kích thước.
+- Đây là số đo trên Node, chưa đo trên điện thoại.
+- **Bộ nhớ.** Trạng thái mỗi nút lưu bằng `u8` (giá trị tối đa 89) thay cho `i16`, nhờ vậy 500 000 nút tốn khoảng một nửa bộ nhớ; tốc độ nhanh thêm khoảng 10% (trong sai số đo), lời giải không đổi.
+- **Lần tìm kiếm thất bại.** Trong một lượt giải mẫu, 39 lần tìm không ra chiếm 744 trên 906 ms thời gian Rust (một lần riêng lẻ 364 ms). Chưa có điều kiện loại sớm nào vừa rẻ vừa đúng, nên chưa đụng tới để khỏi đổi lời giải.

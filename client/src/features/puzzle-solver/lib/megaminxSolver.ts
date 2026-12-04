@@ -159,6 +159,64 @@ const keyOf = (state: Int16Array) => String.fromCharCode(...state);
 
 type Link = { parent: string | null; move: string | null };
 
+// Bản Rust (WebAssembly) của placeSearch. Cùng thuật toán và cùng thứ tự mở rộng nên cho cùng lời giải,
+// chỉ nhanh hơn nhiều. Không có bản này (chưa tải được wasm) thì dùng bản TypeScript bên dưới.
+export type MinxNativeSearch = (
+  orbits: Uint8Array,
+  pieces: Uint8Array,
+  start: Int16Array,
+  toCorners: Int16Array,
+  deltaCorners: Int8Array,
+  toEdges: Int16Array,
+  deltaEdges: Int8Array,
+  inverseOf: Uint8Array,
+  sideDepth: number,
+  nodeBudget: number
+) => Uint8Array | undefined;
+
+let nativeSearch: MinxNativeSearch | null = null;
+export function setMinxNativeSearch(search: MinxNativeSearch | null) {
+  nativeSearch = search;
+}
+
+function nativePlaceSearch(
+  search: MinxNativeSearch,
+  model: MinxModel,
+  items: Item[],
+  state: Int16Array,
+  moveNames: string[],
+  sideDepth: number,
+  nodeBudget: number
+): string[] | null | undefined {
+  const inverseOf = moveNames.map(name => moveNames.indexOf(invertMinxMove(name)));
+  if (inverseOf.includes(-1)) return undefined;
+  const count = moveNames.length;
+  const toCorners = new Int16Array(count * 20);
+  const deltaCorners = new Int8Array(count * 20);
+  const toEdges = new Int16Array(count * 30);
+  const deltaEdges = new Int8Array(count * 30);
+  moveNames.forEach((name, at) => {
+    const { corners, edges } = model.tables[name];
+    toCorners.set(corners.to, at * 20);
+    deltaCorners.set(corners.delta, at * 20);
+    toEdges.set(edges.to, at * 30);
+    deltaEdges.set(edges.delta, at * 30);
+  });
+  const found = search(
+    Uint8Array.from(items.map(item => item.orbit)),
+    Uint8Array.from(items.map(item => item.piece)),
+    state,
+    toCorners,
+    deltaCorners,
+    toEdges,
+    deltaEdges,
+    Uint8Array.from(inverseOf),
+    sideDepth,
+    nodeBudget
+  );
+  return found ? Array.from(found, index => moveNames[index]) : null;
+}
+
 
 // Bidirectional search over the projection onto the tracked pieces.
 export function placeSearch(
@@ -169,6 +227,11 @@ export function placeSearch(
   nodeBudget = 120_000
 ): string[] | null {
   const { items } = tracked;
+  if (nativeSearch) {
+    if (Date.now() > deadlineAt) throw new MinxUnavailableError("too-slow");
+    const found = nativePlaceSearch(nativeSearch, model, items, tracked.state, moveNames, sideDepth, nodeBudget);
+    if (found !== undefined) return found;
+  }
   const goal = Int16Array.from(items.map(item => item.piece * 3));
   const startKey = keyOf(tracked.state);
   const goalKey = keyOf(goal);

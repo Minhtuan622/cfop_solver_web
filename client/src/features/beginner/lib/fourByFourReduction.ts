@@ -23,9 +23,9 @@ import { CORNERS, EDGES, faceOf, solveBeginner, type LblPhase } from "./lblSolve
  * chọn tham lam macro làm tăng nhiều nhất số mảnh đúng.
  */
 
-const N = 4;
-const SIZE = 96;
-const FACE_LETTERS = "URFDLB";
+export const N = 4;
+export const SIZE = 96;
+export const FACE_LETTERS = "URFDLB";
 
 export class FourByFourScrambleError extends Error {
   constructor(message = "Scramble 4×4 không hợp lệ.") {
@@ -47,14 +47,14 @@ export type FourByFourSolution = { moves: string[]; phases: LblPhase[] };
 
 // --- Hình học: nhãn dán → khối con -------------------------------------------------------------
 
-const faceIndexOf = (sticker: number) => Math.floor(sticker / 16);
+export const faceIndexOf = (sticker: number) => Math.floor(sticker / 16);
 
-const CENTER_STICKERS: number[] = [];
+export const CENTER_STICKERS: number[] = [];
 const CENTER_INDEX = new Int16Array(SIZE).fill(-1);
 const CORNER_CUBIES: Map<string, number[]> = new Map();
-const WING_PARTNER = new Int16Array(SIZE).fill(-1);
+export const WING_PARTNER = new Int16Array(SIZE).fill(-1);
 const WING_STICKERS: number[] = [];
-type Wing = { byFace: Map<number, number> };
+export type Wing = { byFace: Map<number, number> };
 const WING_SLOTS: Map<string, Wing[]> = new Map();
 
 (function buildGeometry() {
@@ -89,7 +89,7 @@ const ANCHOR_D = anchorSticker(3);
 const ANCHOR_L = anchorSticker(4);
 const ANCHOR_B = anchorSticker(5);
 
-const SLOT_LIST = [...WING_SLOTS.values()].map(wings => {
+export const SLOT_LIST = [...WING_SLOTS.values()].map(wings => {
   const [a, b] = wings as [Wing, Wing];
   const faces = [...a.byFace.keys()] as [number, number];
   return { faces, a, b };
@@ -97,10 +97,10 @@ const SLOT_LIST = [...WING_SLOTS.values()].map(wings => {
 
 // --- Trạng thái dạng mảng và hoán vị ---------------------------------------------------------------
 
-type State = Uint8Array;
+export type State = Uint8Array;
 
-const toState = (text: string): State => Uint8Array.from(text, letter => FACE_LETTERS.indexOf(letter));
-const fromState = (state: State) => Array.from(state, code => FACE_LETTERS[code]).join("");
+export const toState = (text: string): State => Uint8Array.from(text, letter => FACE_LETTERS.indexOf(letter));
+export const fromState = (state: State) => Array.from(state, code => FACE_LETTERS[code]).join("");
 
 const permCache = new Map<string, Uint8Array>();
 function permOf(token: string): Uint8Array {
@@ -114,13 +114,13 @@ function permOf(token: string): Uint8Array {
   return perm;
 }
 
-function applyPerm(state: State, perm: Uint8Array): State {
+export function applyPerm(state: State, perm: Uint8Array): State {
   const out = new Uint8Array(SIZE);
   for (let i = 0; i < SIZE; i += 1) out[perm[i]!] = state[i]!;
   return out;
 }
 
-function applyTokens(state: State, tokens: readonly string[]): State {
+export function applyTokens(state: State, tokens: readonly string[]): State {
   let current = state;
   for (const token of tokens) current = applyPerm(current, permOf(token));
   return current;
@@ -128,7 +128,7 @@ function applyTokens(state: State, tokens: readonly string[]): State {
 
 const invertToken = (token: string) =>
   token.endsWith("'") ? token.slice(0, -1) : token.endsWith("2") ? token : `${token}'`;
-const invertTokens = (tokens: readonly string[]) => [...tokens].reverse().map(invertToken);
+export const invertTokens = (tokens: readonly string[]) => [...tokens].reverse().map(invertToken);
 
 function composeTokens(tokens: readonly string[]): Uint8Array {
   let total = Uint8Array.from({ length: SIZE }, (_, i) => i);
@@ -161,10 +161,10 @@ export function simplifyTokens(tokens: readonly string[]): string[] {
   return out.map(({ base, turns }) => (turns === 1 ? base : turns === 2 ? `${base}2` : `${base}'`));
 }
 
-const isIdentity = (perm: Uint8Array) => perm.every((value, index) => value === index);
+export const isIdentity = (perm: Uint8Array) => perm.every((value, index) => value === index);
 
 /** Macro không đổi tâm: mỗi nhãn dán tâm chỉ chuyển sang một ô tâm của chính mặt đó. */
-const keepsCenters = (perm: Uint8Array) =>
+export const keepsCenters = (perm: Uint8Array) =>
   CENTER_STICKERS.every(sticker => {
     const target = perm[sticker]!;
     return faceIndexOf(target) === faceIndexOf(sticker) && CENTER_INDEX[target]! >= 0;
@@ -195,7 +195,7 @@ const FACE_SEQUENCES: string[][] = [
 // --- Bước 1: center -------------------------------------------------------------------------------
 
 const CENTER_COUNT = CENTER_STICKERS.length;
-const CENTER_TARGET = Uint8Array.from(CENTER_STICKERS, sticker => faceIndexOf(sticker));
+export const CENTER_TARGET = Uint8Array.from(CENTER_STICKERS, sticker => faceIndexOf(sticker));
 
 const centerMap = (perm: Uint8Array) => Uint8Array.from(CENTER_STICKERS, sticker => CENTER_INDEX[perm[sticker]!]!);
 
@@ -204,7 +204,7 @@ const centerMap = (perm: Uint8Array) => Uint8Array.from(CENTER_STICKERS, sticker
  * 3-cycle tâm, ở vị trí khác. Với mỗi macro gốc, một lần BFS trên ba vị trí tâm cho biết chuỗi T ngắn
  * nhất tới từng bộ ba, nên mọi bộ ba tâm đều đạt được.
  */
-type CenterCycle = {
+export type CenterCycle = {
   tokens: string[];
   /** Ba tâm (chỉ số 0..23) theo vòng a → b → c → a. */
   cycle: [number, number, number];
@@ -264,6 +264,31 @@ function getCenterCycles(): CenterCycle[] {
   return chosen;
 }
 
+/**
+ * Chỉ các macro đổi chỗ đúng ba tâm và không chạm cạnh hay góc. Bọc bởi chuỗi chuẩn bị T thì vẫn chỉ đổi ba
+ * tâm, nên dùng được khi cạnh chữ thập đã đặt xong (Yau, Hoya).
+ */
+let pureCenterCycles: CenterCycle[] | null = null;
+export function getPureCenterCycles(): CenterCycle[] {
+  if (pureCenterCycles) return pureCenterCycles;
+  const chosen: CenterCycle[] = [];
+  const seen = new Set<string>();
+  for (const source of CENTER_MACRO_SOURCE) {
+    const perm = composeTokens(source.split(" "));
+    const onlyCenters = perm.every((target, sticker) => target === sticker || CENTER_INDEX[sticker]! >= 0);
+    if (!onlyCenters) continue;
+    const cycle = buildCenterCycle(source);
+    if (!cycle) continue;
+    const key = cycle.cycle.join(",");
+    if (seen.has(key)) continue;
+    seen.add(key);
+    chosen.push(cycle);
+    if (chosen.length >= 4) break;
+  }
+  pureCenterCycles = chosen;
+  return chosen;
+}
+
 function centerSetup(cycle: CenterCycle, key: number): string[] {
   const tokens: string[] = [];
   for (let at = key; cycle.parent.get(at) !== -1; at = cycle.parent.get(at)!) tokens.push(SETUP_MOVES[cycle.via.get(at)!]!);
@@ -271,16 +296,25 @@ function centerSetup(cycle: CenterCycle, key: number): string[] {
 }
 
 /** Thứ tự ghép tâm: hai mặt đối diện trước, rồi lần lượt các mặt còn lại (chỉ số mặt U R F D L B). */
-const CENTER_STAGES = [3, 0, 2, 5, 1, 4];
+export const CENTER_STAGES = [3, 0, 2, 5, 1, 4];
 
-function solveCenters(state: State, moves: string[]): State {
-  const cycles = getCenterCycles();
+export type CenterOptions = {
+  /** Thứ tự các mặt cần ghép tâm (mặc định cả sáu mặt). */
+  stages?: readonly number[];
+  /** Các mặt đã ghép xong từ trước: giữ nguyên, không được phá. */
+  solved?: readonly number[];
+  /** Bộ macro dùng để ghép (mặc định mọi macro tâm). */
+  cycles?: CenterCycle[];
+};
+
+export function solveCenters(state: State, moves: string[], options: CenterOptions = {}): State {
+  const cycles = options.cycles ?? getCenterCycles();
   if (!cycles.length) throw new FourByFourUnsolvableError();
   const colors = new Uint8Array(CENTER_COUNT);
   const weight = new Int32Array(CENTER_COUNT);
   let current = state;
-  const solvedFaces: number[] = [];
-  for (const face of CENTER_STAGES) {
+  const solvedFaces: number[] = [...(options.solved ?? [])];
+  for (const face of options.stages ?? CENTER_STAGES) {
     for (let step = 0; step < 40; step += 1) {
       let faceCorrect = 0;
       for (let i = 0; i < CENTER_COUNT; i += 1) {
@@ -316,7 +350,8 @@ function solveCenters(state: State, moves: string[]): State {
     solvedFaces.push(face);
   }
   for (let i = 0; i < CENTER_COUNT; i += 1) {
-    if (current[CENTER_STICKERS[i]!] !== CENTER_TARGET[i]) throw new FourByFourUnsolvableError();
+    if (solvedFaces.includes(CENTER_TARGET[i]!) && current[CENTER_STICKERS[i]!] !== CENTER_TARGET[i])
+      throw new FourByFourUnsolvableError();
   }
   return current;
 }
@@ -324,8 +359,8 @@ function solveCenters(state: State, moves: string[]): State {
 // --- Bước 2: ghép cạnh ----------------------------------------------------------------------------
 
 // OLL parity (lật một cạnh) và PLL parity (đổi chỗ hai cạnh); cả hai giữ tâm, cạnh đã ghép và góc.
-const OLL_PARITY = "Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'".split(" ");
-const PLL_PARITY = "R2 U2 2R2 U2 2R2 Uw2 2R2 2U2".split(" ");
+export const OLL_PARITY = "Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'".split(" ");
+export const PLL_PARITY = "R2 U2 2R2 U2 2R2 Uw2 2R2 2U2".split(" ");
 export const PARITY_ALGS = { oll: OLL_PARITY.join(" "), pll: PLL_PARITY.join(" ") } as const;
 
 const SLOT_STICKERS = new Int16Array(
@@ -337,7 +372,7 @@ const SLOT_STICKERS = new Int16Array(
   ])
 );
 
-function pairCount(state: State): number {
+export function pairCount(state: State): number {
   let count = 0;
   for (let slot = 0; slot < SLOT_STICKERS.length; slot += 4) {
     if (
@@ -354,7 +389,7 @@ function pairCount(state: State): number {
  * chỉ đổi ba wing khác. Với mỗi macro gốc, một lần BFS trên vị trí ba wing cho biết chuỗi T ngắn nhất
  * tới từng bộ ba, nên mọi bộ ba wing đều đạt được.
  */
-type CycleBase = {
+export type CycleBase = {
   tokens: string[];
   /** Nhãn dán đầu của ba wing. */
   roots: [number, number, number];
@@ -403,7 +438,7 @@ function buildCycleBase(source: string): CycleBase | null {
 }
 
 let cycleBases: CycleBase[] | null = null;
-function getCycleBases(): CycleBase[] {
+export function getCycleBases(): CycleBase[] {
   if (cycleBases) return cycleBases;
   const chosen: CycleBase[] = [];
   const seen = new Set<string>();
@@ -420,14 +455,15 @@ function getCycleBases(): CycleBase[] {
   return chosen;
 }
 
-function setupFor(base: CycleBase, key: number): string[] {
+export function setupFor(base: CycleBase, key: number): string[] {
   const tokens: string[] = [];
   for (let at = key; base.parent.get(at) !== -1; at = base.parent.get(at)!) tokens.push(SETUP_MOVES[base.via.get(at)!]!);
   return tokens;
 }
 
+export type ParityMacro = { tokens: string[]; perm: Uint8Array };
 let parityMacros: { tokens: string[]; perm: Uint8Array }[] | null = null;
-function getParityMacros() {
+export function getParityMacros() {
   if (parityMacros) return parityMacros;
   const setups: string[][] = [[], ...FACE_SEQUENCES];
   const seen = new Set<string>();
@@ -447,8 +483,14 @@ function getParityMacros() {
   return parityMacros;
 }
 
+/** Hoán vị không đổi chỗ nhãn dán nào trong `stickers`. */
+export function keepsStickers(perm: Uint8Array, stickers: ReadonlySet<number>): boolean {
+  for (const sticker of stickers) if (perm[sticker] !== sticker) return false;
+  return true;
+}
+
 /** Ghép cạnh: chọn 3-cycle wing làm tăng nhiều nhất số cạnh đã ghép; đổi tính chẵn lẻ bằng parity khi kẹt. */
-function pairEdges(state: State, moves: string[]): State {
+export function pairEdges(state: State, moves: string[], preserved?: ReadonlySet<number>): State {
   const bases = getCycleBases();
   if (!bases.length) throw new FourByFourUnsolvableError();
   let current = state;
@@ -472,6 +514,7 @@ function pairEdges(state: State, moves: string[]): State {
         sources[3] = WING_PARTNER[y]!;
         sources[4] = z;
         sources[5] = WING_PARTNER[z]!;
+        if (preserved && sources.some(sticker => preserved.has(sticker))) continue;
         for (let i = 0; i < 6; i += 1) destinations[i] = sources[base.imageIndex[i]!]!;
         for (let i = 0; i < 6; i += 1) saved[i] = work[destinations[i]!]!;
         for (let i = 0; i < 6; i += 1) work[destinations[i]!] = current[sources[i]!]!;
@@ -492,7 +535,10 @@ function pairEdges(state: State, moves: string[]): State {
     }
     // Kẹt vì tính chẵn lẻ: lật một cạnh đã ghép (hoặc đổi chỗ hai cạnh) bằng macro parity rồi thử lại.
     if (parityUsed >= 3) throw new FourByFourUnsolvableError();
-    const parity = getParityMacros().find(macro => pairCount(applyPerm(current, macro.perm)) >= have);
+    const parity = getParityMacros().find(
+      macro =>
+        (!preserved || keepsStickers(macro.perm, preserved)) && pairCount(applyPerm(current, macro.perm)) >= have
+    );
     if (!parity) throw new FourByFourUnsolvableError();
     parityUsed += 1;
     current = applyPerm(current, parity.perm);
@@ -506,7 +552,7 @@ function pairEdges(state: State, moves: string[]): State {
 const anchorSolved = (state: State) => state[ANCHOR_D] === 3 && state[ANCHOR_L] === 4 && state[ANCHOR_B] === 5;
 const ROTATIONS = ["x", "x'", "x2", "y", "y'", "y2", "z", "z'", "z2"];
 
-function rotationToAnchor(state: State): string[] {
+export function rotationToAnchor(state: State): string[] {
   if (anchorSolved(state)) return [];
   let frontier: { state: State; path: string[] }[] = [{ state, path: [] }];
   const seen = new Set([fromState(state)]);
