@@ -1,5 +1,5 @@
 /**
- * Macro 3-cycle thuần cho khối 5×5, sinh bằng cách duyệt commutator [A, B] và [A B A', C] trên mô hình
+ * Macro 3-cycle thuần cho khối 5×5 và 6×6, sinh bằng cách duyệt commutator [A, B] và [A B A', C] trên mô hình
  * `bigCubeModel` (mỗi macro chỉ đổi đúng ba mảnh cùng một orbit). `bigCubeOps.test.ts` kiểm lại từng macro.
  */
 export const BIG_CUBE_MACROS: Record<number, Record<string, readonly string[]>> = {
@@ -63,6 +63,92 @@ export const BIG_CUBE_MACROS: Record<number, Record<string, readonly string[]>> 
       "Rw2 2D2 Rw2 B2 Rw2 2D2 Rw2 B2",
       "Uw2 R2 Uw2 2F2 Uw2 R2 Uw2 2F2",
       "Uw2 R2 Uw2 2B2 Uw2 R2 Uw2 2B2"
+    ]
+  },
+  "6": {
+    "corner": [
+      "R U R' D R U' R' D'",
+      "R U R' D' R U' R' D",
+      "R U R' D2 R U' R' D2",
+      "R U' R' D R U R' D'",
+      "R U' R' D' R U R' D",
+      "R U' R' D2 R U R' D2",
+      "R U2 R' D R U2 R' D'",
+      "R U2 R' D' R U2 R' D",
+      "R U2 R' D2 R U2 R' D2",
+      "R F R' B R F' R' B'"
+    ],
+    "wing3": [
+      "R U R' 2U R U' R' 2U'",
+      "R U R' 2U' R U' R' 2U",
+      "R U R' 2U2 R U' R' 2U2",
+      "R U R' 5U R U' R' 5U'",
+      "R U R' 5U' R U' R' 5U",
+      "R U R' 5U2 R U' R' 5U2",
+      "R U' R' 2U R U R' 2U'",
+      "R U' R' 2U' R U R' 2U",
+      "R U' R' 2U2 R U R' 2U2",
+      "R U' R' 5U R U R' 5U'"
+    ],
+    "wing1": [
+      "R U R' 3U R U' R' 3U'",
+      "R U R' 3U' R U' R' 3U",
+      "R U R' 3U2 R U' R' 3U2",
+      "R U R' 4U R U' R' 4U'",
+      "R U R' 4U' R U' R' 4U",
+      "R U R' 4U2 R U' R' 4U2",
+      "R U' R' 3U R U R' 3U'",
+      "R U' R' 3U' R U R' 3U",
+      "R U' R' 3U2 R U R' 3U2",
+      "R U' R' 4U R U R' 4U'"
+    ],
+    "center:1,3#2": [
+      "R 2U R' 3U R 2U' R' 3U'",
+      "R 2U R' 3U' R 2U' R' 3U",
+      "R 2U R' 3U2 R 2U' R' 3U2",
+      "R 2U R' 3F R 2U' R' 3F'",
+      "R 2U R' 3F' R 2U' R' 3F",
+      "R 2U R' 3F2 R 2U' R' 3F2",
+      "R 2U' R' 3U R 2U R' 3U'",
+      "R 2U' R' 3U' R 2U R' 3U",
+      "R 2U' R' 3U2 R 2U R' 3U2",
+      "R 2U' R' 3F R 2U R' 3F'"
+    ],
+    "center:1,3": [
+      "R 2U R' 4U R 2U' R' 4U'",
+      "R 2U R' 4U' R 2U' R' 4U",
+      "R 2U R' 4U2 R 2U' R' 4U2",
+      "R 2U R' 4F R 2U' R' 4F'",
+      "R 2U R' 4F' R 2U' R' 4F",
+      "R 2U R' 4F2 R 2U' R' 4F2",
+      "R 2U' R' 4U R 2U R' 4U'",
+      "R 2U' R' 4U' R 2U R' 4U",
+      "R 2U' R' 4U2 R 2U R' 4U2",
+      "R 2U' R' 4F R 2U R' 4F'"
+    ],
+    "center:3,3": [
+      "R 2U R' 5U R 2U' R' 5U'",
+      "R 2U R' 5U' R 2U' R' 5U",
+      "R 2U R' 5U2 R 2U' R' 5U2",
+      "R 2U R' 5F R 2U' R' 5F'",
+      "R 2U R' 5F' R 2U' R' 5F",
+      "R 2U R' 5F2 R 2U' R' 5F2",
+      "R 2U' R' 5U R 2U R' 5U'",
+      "R 2U' R' 5U' R 2U R' 5U",
+      "R 2U' R' 5U2 R 2U R' 5U2",
+      "R 2U' R' 5F R 2U R' 5F'"
+    ],
+    "center:1,1": [
+      "R 3U R' 4U R 3U' R' 4U'",
+      "R 3U R' 4U' R 3U' R' 4U",
+      "R 3U R' 4U2 R 3U' R' 4U2",
+      "R 3U R' 4F R 3U' R' 4F'",
+      "R 3U R' 4F' R 3U' R' 4F",
+      "R 3U R' 4F2 R 3U' R' 4F2",
+      "R 3U' R' 4U R 3U R' 4U'",
+      "R 3U' R' 4U' R 3U R' 4U",
+      "R 3U' R' 4U2 R 3U R' 4U2",
+      "R 3U' R' 4F R 3U R' 4F'"
     ]
   }
 };

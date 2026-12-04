@@ -5,6 +5,7 @@ import { historyWords } from "./history";
 import { infoWords } from "./info";
 import { learnWords } from "./learn";
 import { learnFiveWords } from "./learn5x5";
+import { learnSixWords } from "./learn6x6";
 import { learnTrackWords } from "./learnTracks";
 import { playWords } from "./play";
 import { privacyWords } from "./privacy";
@@ -44,6 +45,7 @@ export const words: Dictionary = {
   ...learnWords,
   ...learnTrackWords,
   ...learnFiveWords,
+  ...learnSixWords,
 };
 
 export function translate(language: Language, key: string, params?: WordParams): string {

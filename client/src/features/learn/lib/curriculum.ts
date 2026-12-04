@@ -5,9 +5,9 @@
 
 export type StageId = 0 | 1 | 2 | 3;
 
-/** Loại khối có lộ trình riêng: 3×3 (mặc định), 2×2, 4×4 và 5×5. */
-export type TrackId = "333" | "222" | "444" | "555";
-export const TRACKS: readonly TrackId[] = ["333", "222", "444", "555"];
+/** Loại khối có lộ trình riêng: 3×3 (mặc định), 2×2, 4×4, 5×5 và 6×6. */
+export type TrackId = "333" | "222" | "444" | "555" | "666";
+export const TRACKS: readonly TrackId[] = ["333", "222", "444", "555", "666"];
 
 /** Mốc qua chặng. `lessons`: học hết các bài của chặng; còn lại đo bằng dữ liệu Bấm giờ. */
 export type MilestoneKind =
@@ -21,7 +21,9 @@ export type MilestoneKind =
   | "fourBasic"
   | "fourSpeed"
   | "fiveBasic"
-  | "fiveSpeed";
+  | "fiveSpeed"
+  | "sixBasic"
+  | "sixSpeed";
 
 export type LearnAlg = {
   /** Tên hiển thị (tên công thức quốc tế, không dịch). */
@@ -46,7 +48,7 @@ export type LearnLesson = {
   /** Bài đặc biệt có phần tương tác riêng. */
   kind?: "notation" | "glossary" | "quiz";
   /** Khối dùng cho các alg minh hoạ; mặc định 3×3. */
-  demo?: "222" | "444" | "555";
+  demo?: "222" | "444" | "555" | "666";
 };
 
 export type LearnStage = {
@@ -84,6 +86,11 @@ const SOLVE_FIVE = solveSample("555red", FIVE_SAMPLE, "learn.action.solveFive");
 const SOLVE_YAU_FIVE = solveSample("555yau", FIVE_SAMPLE, "learn.action.solveYauFive");
 const SOLVE_HOYA_FIVE = solveSample("555hoya", FIVE_SAMPLE, "learn.action.solveHoyaFive");
 const SOLVE_BLD_FIVE = solveSample("555bld", FIVE_SAMPLE, "learn.action.solveBldFive");
+const SIX_SAMPLE = "R U R' F2 Rw U2 Fw' D L2 Uw B' 3Rw2 U F' 3Uw D2 Lw' B2 R2 U' 2L F2 3Fw";
+const SOLVE_SIX = solveSample("666red", SIX_SAMPLE, "learn.action.solveSix");
+const SOLVE_YAU_SIX = solveSample("666yau", SIX_SAMPLE, "learn.action.solveYauSix");
+const SOLVE_HOYA_SIX = solveSample("666hoya", SIX_SAMPLE, "learn.action.solveHoyaSix");
+const SOLVE_BLD_SIX = solveSample("666bld", SIX_SAMPLE, "learn.action.solveBldSix");
 
 export const LESSONS: readonly LearnLesson[] = [
   // Chặng 0: làm quen
@@ -403,6 +410,80 @@ export const FIVE_LESSONS: readonly LearnLesson[] = [
   { id: "p5-speed", stage: 2, steps: 4, action: { href: "/timer", labelKey: "learn.action.timer" } },
 ];
 
+// Lộ trình 6×6: Reduction cho khối chẵn (không có tâm cố định, hai loại wing), rồi Yau, Hoya và BLD.
+export const SIX_LESSONS: readonly LearnLesson[] = [
+  // Chặng 0: làm quen
+  { id: "p6-intro", stage: 0, steps: 4, action: SOLVE_SIX },
+  {
+    id: "p6-notation",
+    stage: 0,
+    steps: 4,
+    demo: "666",
+    algs: [
+      { name: "Rw", alg: "Rw", noteKey: "learn.alg.wide" },
+      { name: "2R", alg: "2R", noteKey: "learn.alg.inner" },
+      { name: "3R", alg: "3R", noteKey: "learn.alg.inner3" },
+      { name: "3Rw", alg: "3Rw", noteKey: "learn.alg.wide3" },
+    ],
+  },
+
+  // Chặng 1: Reduction
+  {
+    id: "p6-centers",
+    stage: 1,
+    steps: 4,
+    demo: "666",
+    algs: [
+      { name: "Centre 3-cycle", alg: "R 2U R' 3U R 2U' R' 3U'", noteKey: "learn.alg.sixCenterCycle" },
+      { name: "Centre 3-cycle (wide)", alg: "R 2U R' 4U R 2U' R' 4U'", noteKey: "learn.alg.sixCenterCycleWide" },
+    ],
+    action: SOLVE_SIX,
+  },
+  {
+    id: "p6-edges",
+    stage: 1,
+    steps: 4,
+    demo: "666",
+    algs: [
+      { name: "Wing 3-cycle (outer)", alg: "R U R' 2U R U' R' 2U'", noteKey: "learn.alg.sixWingOuter" },
+      { name: "Wing 3-cycle (inner)", alg: "R U R' 3U R U' R' 3U'", noteKey: "learn.alg.sixWingInner" },
+    ],
+    action: SOLVE_SIX,
+  },
+  { id: "p6-three", stage: 1, steps: 3, action: SOLVE_SIX },
+  {
+    id: "p6-parity",
+    stage: 1,
+    steps: 4,
+    demo: "666",
+    algs: [
+      {
+        name: "OLL parity",
+        alg: "3Rw U2 x 3Rw U2 3Rw U2 3Rw' U2 3Lw U2 3Rw' U2 3Rw U2 3Rw' U2 3Rw'",
+        noteKey: "learn.alg.sixParity",
+      },
+    ],
+    action: SOLVE_SIX,
+  },
+
+  // Chặng 2: nâng cao
+  { id: "p6-advanced", stage: 2, steps: 4, action: { href: "/timer", labelKey: "learn.action.timer" } },
+  { id: "p6-yau", stage: 2, steps: 5, action: SOLVE_YAU_SIX },
+  { id: "p6-hoya", stage: 2, steps: 5, action: SOLVE_HOYA_SIX },
+  {
+    id: "p6-bld",
+    stage: 2,
+    steps: 6,
+    demo: "666",
+    algs: [
+      { name: "Centre 3-cycle", alg: "R 2U R' 3U R 2U' R' 3U'", noteKey: "learn.alg.sixCenterCycle" },
+      { name: "Wing 3-cycle (outer)", alg: "R U R' 2U R U' R' 2U'", noteKey: "learn.alg.sixWingOuter" },
+    ],
+    action: SOLVE_BLD_SIX,
+  },
+  { id: "p6-speed", stage: 2, steps: 4, action: { href: "/timer", labelKey: "learn.action.timer" } },
+];
+
 export const TRACK_STAGES: Record<TrackId, readonly LearnStage[]> = {
   "333": STAGES,
   "222": [
@@ -420,13 +501,18 @@ export const TRACK_STAGES: Record<TrackId, readonly LearnStage[]> = {
     { id: 1, milestone: "fiveBasic" },
     { id: 2, milestone: "fiveSpeed" },
   ],
+  "666": [
+    { id: 0, milestone: "lessons" },
+    { id: 1, milestone: "sixBasic" },
+    { id: 2, milestone: "sixSpeed" },
+  ],
 };
 
 /** Mọi bài của mọi loại khối (id không trùng nhau). */
-export const ALL_LESSONS: readonly LearnLesson[] = [...LESSONS, ...TWO_LESSONS, ...FOUR_LESSONS, ...FIVE_LESSONS];
+export const ALL_LESSONS: readonly LearnLesson[] = [...LESSONS, ...TWO_LESSONS, ...FOUR_LESSONS, ...FIVE_LESSONS, ...SIX_LESSONS];
 
 export const lessonsOfTrack = (track: TrackId): readonly LearnLesson[] =>
-  track === "222" ? TWO_LESSONS : track === "444" ? FOUR_LESSONS : track === "555" ? FIVE_LESSONS : LESSONS;
+  track === "222" ? TWO_LESSONS : track === "444" ? FOUR_LESSONS : track === "555" ? FIVE_LESSONS : track === "666" ? SIX_LESSONS : LESSONS;
 
 export const lessonsOfStage = (stage: StageId, track: TrackId = "333"): LearnLesson[] =>
   lessonsOfTrack(track).filter(lesson => lesson.stage === stage);

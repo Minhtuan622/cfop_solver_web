@@ -5,10 +5,11 @@ import { FACE_LETTERS, pieceHomes, rotationToFixedCenters, type CubeState, type 
 import { centerHome, kitFor, type Kit } from "./bigCubeSolver";
 
 /**
- * 5×5 BLD (mù): mỗi orbit có một mảnh đệm cố định; lần theo chu trình của mảnh đệm cho dãy đích (memo) và
- * mỗi cặp đích là một 3-cycle buffer → đích 1 → đích 2. Thứ tự: parity, wing, cạnh giữa (rồi lật), góc (rồi
- * xoắn), tâm X, tâm T. Parity: góc và cạnh giữa cùng lẻ sửa bằng R, chỉ cạnh giữa lẻ bằng lớp giữa 3R, wing lẻ
- * bằng lớp trong 2R; chọn tổ hợp ít nước nhất làm cả ba hoán vị đều chẵn.
+ * 5×5 và 6×6 BLD (mù): mỗi orbit có một mảnh đệm cố định; lần theo chu trình của mảnh đệm cho dãy đích (memo)
+ * và mỗi cặp đích là một 3-cycle buffer → đích 1 → đích 2. Thứ tự 5×5: parity, wing, cạnh giữa (rồi lật), góc
+ * (rồi xoắn), tâm X, tâm T. 6×6 không có cạnh giữa: parity, wing (hai orbit), góc (rồi xoắn), tâm (bốn orbit).
+ * Parity: chọn tổ hợp R, 2R, 3R ít nước nhất làm mọi hoán vị (góc, cạnh giữa, wing) đều chẵn: R đổi tính chẵn lẻ
+ * của góc, lớp giữa 3R của cạnh giữa (5×5) hay của orbit wing thứ hai (6×6), lớp trong 2R của orbit wing còn lại.
  */
 
 export type BigBldPhase = { name: string; moves: string[]; note?: string };
@@ -16,6 +17,7 @@ export type BigBldSolution = { moves: string[]; phases: BigBldPhase[] };
 
 const PARITY_OPTIONS: string[][] = [[], ["R"], ["3R"], ["2R"], ["R", "3R"], ["R", "2R"], ["3R", "2R"], ["R", "3R", "2R"]];
 
+/** Mảnh đệm: vị trí tên `name` nếu có, không thì vị trí đầu tiên. */
 const bufferOf = (kit: Kit, orbit: Orbit, name: string) => {
   const id = orbit.pieces.findIndex((_, index) => kit.model.name(orbit, index) === name);
   return id >= 0 ? id : 0;
@@ -33,7 +35,7 @@ export function solveBigCubeBld(n: number, facelets: string): BigBldSolution {
   phases.push({ name: "bldRotate", moves: rotation });
 
   const signs = (s: CubeState) =>
-    [kit.corner, kit.midge, kit.wing].map(orbit => permutationSign(pieceHomes(model, orbit, s)));
+    [kit.corner, ...(kit.midge ? [kit.midge] : []), ...kit.wings].map(orbit => permutationSign(pieceHomes(model, orbit, s)));
   const parity = PARITY_OPTIONS.find(option => signs(model.apply(state, option)).every(sign => sign === 0));
   if (!parity) throw new BigCubeUnsolvableError();
   state = model.apply(state, parity);
@@ -41,15 +43,19 @@ export function solveBigCubeBld(n: number, facelets: string): BigBldSolution {
 
   const names = (orbit: Orbit, steps: { first: number; second: number }[]) =>
     steps.map(step => `${model.name(orbit, step.first)} ${model.name(orbit, step.second)}`);
-  const permute = (orbit: Orbit, label: string, bufferName: string, name: string) => {
-    const home = pieceHomes(model, orbit, state);
-    const result = runPlan(n, orbit, state, home, bufferOf(kit, orbit, bufferName), true);
-    state = result.state;
-    phases.push({
-      name,
-      moves: result.moves,
-      note: result.steps.length ? `${label} ${bufferName}: ${names(orbit, result.steps).join(", ")}` : "",
-    });
+  /** Hoán vị một hay nhiều orbit cùng loại thành một giai đoạn; mỗi orbit một dòng ghi nhớ. */
+  const permute = (orbits: Orbit[], label: string, bufferName: string, name: string) => {
+    const moves: string[] = [];
+    const notes: string[] = [];
+    for (const orbit of orbits) {
+      const home = pieceHomes(model, orbit, state);
+      const buffer = bufferOf(kit, orbit, bufferName);
+      const result = runPlan(n, orbit, state, home, buffer, true);
+      state = result.state;
+      moves.push(...result.moves);
+      if (result.steps.length) notes.push(`${label} ${model.name(orbit, buffer)}: ${names(orbit, result.steps).join(", ")}`);
+    }
+    phases.push({ name, moves, note: notes.join(" · ") });
   };
   const orient = (orbit: Orbit, name: string) => {
     const fixed = fixOrientation(n, orbit, state);
@@ -60,24 +66,30 @@ export function solveBigCubeBld(n: number, facelets: string): BigBldSolution {
       note: fixed.pairs.map(([a, b]) => `${model.name(orbit, a)} ${model.name(orbit, b)}`).join(", "),
     });
   };
-  const centers = (orbit: Orbit, name: string) => {
-    const home = centerHome(kit, orbit, state, [0, 1, 2, 3, 4, 5]);
-    const result = runPlan(n, orbit, state, home, 0, true);
-    state = result.state;
-    phases.push({
-      name,
-      moves: result.moves,
-      note: result.steps.length ? `${model.name(orbit, 0)}: ${names(orbit, result.steps).join(", ")}` : "",
-    });
+  const centers = (orbits: Orbit[], name: string) => {
+    const moves: string[] = [];
+    const notes: string[] = [];
+    for (const orbit of orbits) {
+      const home = centerHome(kit, orbit, state, [0, 1, 2, 3, 4, 5]);
+      const result = runPlan(n, orbit, state, home, 0, true);
+      state = result.state;
+      moves.push(...result.moves);
+      if (result.steps.length) notes.push(`${model.name(orbit, 0)}: ${names(orbit, result.steps).join(", ")}`);
+    }
+    phases.push({ name, moves, note: notes.join(" · ") });
   };
 
-  permute(kit.wing, "wing", "UFr", "bldWings");
-  permute(kit.midge, "midge", "UF", "bldMidges");
-  orient(kit.midge, "bldFlip");
-  permute(kit.corner, "corner", "UFR", "bldCorners");
+  permute(kit.wings, "wing", "UFr", "bldWings");
+  if (kit.midge) {
+    permute([kit.midge], "midge", "UF", "bldMidges");
+    orient(kit.midge, "bldFlip");
+  }
+  permute([kit.corner], "corner", "UFR", "bldCorners");
   orient(kit.corner, "bldTwist");
-  centers(kit.xCenter, "bldXCenters");
-  centers(kit.tCenter, "bldTCenters");
+  if (n === 5) {
+    centers([kit.centers[0]!], "bldXCenters");
+    centers([kit.centers[1]!], "bldTCenters");
+  } else centers(kit.centers, "bldCenters");
 
   if (!state.every((color, sticker) => color === model.faceOf(sticker))) throw new BigCubeUnsolvableError();
   const kept = phases

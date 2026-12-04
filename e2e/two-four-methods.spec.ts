@@ -97,3 +97,22 @@ for (const [kind, label, phases] of [
     expect(errors).toEqual([]);
   });
 }
+
+for (const [kind, label, phases] of [
+  ["666red", "Reduction", [/^Ghép tâm/, /^Ghép cạnh/, /^PLL/]],
+  ["666yau", "Yau", [/^Ghép hai tâm đối diện/, /^Ghép tám cạnh còn lại/, /^PLL/]],
+  ["666hoya", "Hoya", [/^Ghép bốn tâm/, /^Ghép tám cạnh còn lại/, /^PLL/]],
+  ["666bld", "BLD", [/^Wing/, /^Góc/, /^Tâm/]],
+] as const) {
+  test(`6×6 ${label}: link mẫu tự giải theo các giai đoạn`, async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", error => errors.push(String(error).slice(0, 200)));
+    await anonymous(page);
+    await page.goto(`/learn/solve?k=${kind}&s=${encodeURIComponent("R U R' F2 Rw U2 Fw' D L2 Uw B' 3Rw2 U F' 3Uw D2 Lw' B2 R2 U' 2L F2 3Fw")}`);
+    const solution = page.getByRole("region", { name: "Lời giải" });
+    await expect(solution).toBeVisible({ timeout: 240_000 });
+    for (const phase of phases) await expect(solution.getByRole("heading", { name: phase }).first()).toBeVisible();
+    await expect(page.getByRole("alert")).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+}

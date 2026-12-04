@@ -1,7 +1,7 @@
 import type { TimerEventId } from "@/lib/timerEvents";
 import type { PuzzleId } from "@/features/puzzle-3d/lib/puzzleIds";
 
-export type OtherPuzzleId = "222" | "pyram" | "skewb" | "minx" | "clock" | "sq1" | "333fm" | "333roux" | "333lbl" | "222lbl" | "444red" | "444yau" | "444hoya" | "444bld" | "555red" | "555yau" | "555hoya" | "555bld";
+export type OtherPuzzleId = "222" | "pyram" | "skewb" | "minx" | "clock" | "sq1" | "333fm" | "333roux" | "333lbl" | "222lbl" | "444red" | "444yau" | "444hoya" | "444bld" | "555red" | "555yau" | "555hoya" | "555bld" | "666red" | "666yau" | "666hoya" | "666bld";
 
 export type OtherPuzzleInfo = {
   eventId: TimerEventId;
@@ -31,17 +31,25 @@ export const OTHER_PUZZLES: Record<OtherPuzzleId, OtherPuzzleInfo> = {
   "555yau": { eventId: "555", scrambleEventId: "555", inPicker: true, puzzle: "5x5x5", labelKey: "otherPuzzles.puzzle.555yau" },
   "555hoya": { eventId: "555", scrambleEventId: "555", inPicker: true, puzzle: "5x5x5", labelKey: "otherPuzzles.puzzle.555hoya" },
   "555bld": { eventId: "555bf", scrambleEventId: "555", inPicker: true, puzzle: "5x5x5", labelKey: "otherPuzzles.puzzle.555bld" },
+  "666red": { eventId: "666", scrambleEventId: "666", inPicker: true, puzzle: "6x6x6", labelKey: "otherPuzzles.puzzle.666red" },
+  "666yau": { eventId: "666", scrambleEventId: "666", inPicker: true, puzzle: "6x6x6", labelKey: "otherPuzzles.puzzle.666yau" },
+  "666hoya": { eventId: "666", scrambleEventId: "666", inPicker: true, puzzle: "6x6x6", labelKey: "otherPuzzles.puzzle.666hoya" },
+  "666bld": { eventId: "666", scrambleEventId: "666", inPicker: true, puzzle: "6x6x6", labelKey: "otherPuzzles.puzzle.666bld" },
   "333fm": { eventId: "333fm", scrambleEventId: "333", inPicker: false, puzzle: "3x3x3", labelKey: "otherPuzzles.puzzle.333fm" },
 };
 
-const PICKER_ORDER: OtherPuzzleId[] = ["333lbl", "333roux", "222lbl", "222", "444red", "444yau", "444hoya", "444bld", "555red", "555yau", "555hoya", "555bld", "pyram", "skewb", "minx", "clock", "sq1", "333fm"];
+const PICKER_ORDER: OtherPuzzleId[] = ["333lbl", "333roux", "222lbl", "222", "444red", "444yau", "444hoya", "444bld", "555red", "555yau", "555hoya", "555bld", "666red", "666yau", "666hoya", "666bld", "pyram", "skewb", "minx", "clock", "sq1", "333fm"];
 export const OTHER_PUZZLE_IDS = PICKER_ORDER.filter(id => OTHER_PUZZLES[id].inPicker);
+
+/** 5×5 và 6×6 giải bằng engine `features/beginner/lib/bigCube`. */
+export const isBigCubePuzzle = (puzzle: OtherPuzzleId) => /^(555|666)(red|yau|hoya|bld)$/.test(puzzle);
+export const bigCubeSize = (puzzle: OtherPuzzleId): 5 | 6 => (puzzle.startsWith("666") ? 6 : 5);
 
 export const MAX_SCRAMBLE_LENGTH = 400;
 
 // Puzzles that are solved by a named method, stage by stage, instead of by one
 // shortest-solution search.
-const METHOD_PUZZLES: readonly OtherPuzzleId[] = ["333lbl", "333roux", "222lbl", "222", "444red", "444yau", "444hoya", "444bld", "555red", "555yau", "555hoya", "555bld", "pyram", "skewb", "clock", "minx", "sq1"];
+const METHOD_PUZZLES: readonly OtherPuzzleId[] = ["333lbl", "333roux", "222lbl", "222", "444red", "444yau", "444hoya", "444bld", "555red", "555yau", "555hoya", "555bld", "666red", "666yau", "666hoya", "666bld", "pyram", "skewb", "clock", "minx", "sq1"];
 export function hasMethodPhases(puzzle: OtherPuzzleId) {
   return METHOD_PUZZLES.includes(puzzle);
 }
@@ -190,16 +198,17 @@ export const cubingEngine: SolveEngine = {
       const result = solveTwoByTwoBeginner(state);
       return { solution: result.moves.join(" "), phases: result.phases };
     }
-    if (puzzle === "555red" || puzzle === "555yau" || puzzle === "555hoya" || puzzle === "555bld") {
+    if (isBigCubePuzzle(puzzle)) {
+      const size = bigCubeSize(puzzle);
       try {
-        if (puzzle === "555bld") {
+        if (puzzle.endsWith("bld")) {
           const { solveBigCubeBldScramble } = await import("@/features/beginner/lib/bigCube/bigCubeBld");
-          const result = await solveBigCubeBldScramble(5, scramble);
+          const result = await solveBigCubeBldScramble(size, scramble);
           return { solution: result.moves.join(" "), phases: result.phases };
         }
         const { solveBigCubeMethodScramble } = await import("@/features/beginner/lib/bigCube/bigCubeSolver");
-        const method = puzzle === "555yau" ? "yau" : puzzle === "555hoya" ? "hoya" : "red";
-        const result = await solveBigCubeMethodScramble(5, method, scramble);
+        const method = puzzle.endsWith("yau") ? "yau" : puzzle.endsWith("hoya") ? "hoya" : "red";
+        const result = await solveBigCubeMethodScramble(size, method, scramble);
         return { solution: result.moves.join(" "), phases: result.phases };
       } catch (error) {
         if (/Nước đi không hợp lệ|empty/.test(String(error))) throw new PuzzleSolveError("invalid-scramble", String(error));

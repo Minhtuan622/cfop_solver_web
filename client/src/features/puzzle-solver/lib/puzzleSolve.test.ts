@@ -197,3 +197,25 @@ describe.each([
     await expect(solveOtherPuzzle(id, "R Q U")).rejects.toMatchObject({ code: "invalid-scramble" });
   });
 });
+
+describe.each([
+  ["666red", ["redCenters", "redEdges"]],
+  ["666yau", ["yauCenters2", "yauEdges"]],
+  ["666hoya", ["hoyaCenters4", "hoyaEdges"]],
+  ["666bld", ["bldWings", "bldCorners", "bldCenters"]],
+] as const)("%s (6×6)", (id, expected) => {
+  it("giải được scramble và chia giai đoạn", async () => {
+    const { applyNxnMoves, nxnSolvedState } = await import("@/lib/nxnCube");
+    const scramble = "R U R' F2 Rw U2 Fw' D L2 Uw B' 3Rw2 U F' 3Uw D2 Lw' B2 R2 U'";
+    const result = await solveOtherPuzzle(id, scramble);
+    const names = result.phases?.map(phase => phase.name) ?? [];
+    expect(names).toEqual(expect.arrayContaining(expected as unknown as string[]));
+    const solved = applyNxnMoves(6, applyNxnMoves(6, nxnSolvedState(6), scramble), result.solution);
+    expect(solved).toBe(nxnSolvedState(6));
+    if (id === "666bld") expect(result.phases?.find(phase => phase.name === "bldWings")?.note).toMatch(/:/);
+  }, 180_000);
+
+  it("scramble sai báo invalid-scramble", async () => {
+    await expect(solveOtherPuzzle(id, "R Q U")).rejects.toMatchObject({ code: "invalid-scramble" });
+  });
+});

@@ -1,10 +1,51 @@
 import { describe, expect, it } from "vitest";
 import { getCubeModel } from "./bigCubeModel";
 import { BIG_CUBE_MACROS } from "./bigCubeMacros";
-import { fixOrientation, planCycles, threeCycleMoves } from "./bigCubeOps";
+import { fixOrientation, getLibrary, planCycles, threeCycleMoves } from "./bigCubeOps";
 
 const N = 5;
 const model = getCubeModel(N);
+
+describe("mô hình 6×6", () => {
+  const six = getCubeModel(6);
+
+  it("nhận ra các orbit: góc, hai orbit wing và bốn orbit tâm, không có cạnh giữa hay tâm cố định", () => {
+    expect(six.orbits.map(orbit => `${orbit.label}:${orbit.pieces.length}`).sort()).toEqual(
+      [
+        "corner:8",
+        "wing1:24",
+        "wing3:24",
+        "center:1,1:24",
+        "center:3,3:24",
+        "center:1,3:24",
+        "center:1,3#2:24",
+      ].sort()
+    );
+    expect(six.fixedCenters).toEqual([]);
+    expect(six.orbitByLabel("wing1").chiral).toBe(true);
+  });
+
+  it("mọi macro gốc 6×6 chỉ đổi ba mảnh cùng orbit", () => {
+    for (const [label, sources] of Object.entries(BIG_CUBE_MACROS[6]!)) {
+      const orbit = six.orbitByLabel(label);
+      for (const source of sources) {
+        const perm = six.compose(source.split(" "));
+        const moved = [...perm.keys()].filter(sticker => perm[sticker] !== sticker);
+        expect(moved.every(sticker => six.orbitOf[sticker] === orbit.index), source).toBe(true);
+        expect(new Set(moved.map(sticker => six.idOf[sticker])).size, source).toBe(3);
+      }
+    }
+  });
+
+  it("thư viện 3-cycle phủ mọi 3-cycle có hướng của từng orbit", () => {
+    for (const orbit of six.orbits) {
+      const total = orbit.pieces.length;
+      const classes = (total * (total - 1) * (total - 2)) / 3;
+      const library = getLibrary(6, orbit);
+      expect(library.best.size, orbit.label).toBe(classes);
+    }
+  }, 120_000);
+});
 
 describe("mô hình 5×5", () => {
   it("nhận ra các orbit", () => {

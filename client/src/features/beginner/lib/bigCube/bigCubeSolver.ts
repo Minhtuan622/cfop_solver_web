@@ -1,6 +1,6 @@
 import { nxnMovePerm, nxnSolvedState, parseNxnMoves } from "@/lib/nxnCube";
 import type { LblPhase } from "../lblSolver";
-import { simplifyTokens } from "../fourByFourReduction";
+import { simplifyTokens, threeByThreeParity } from "../fourByFourReduction";
 import {
   mapCfopPhases,
   solveThreeByThree,
@@ -25,14 +25,15 @@ import {
 } from "./bigCubeModel";
 
 /**
- * Reduction, Yau và Hoya cho khối 5×5 trên mô hình tổng quát `bigCubeModel`. Mọi bước dùng 3-cycle thuần
- * theo orbit (X-center, T-center, wing, cạnh giữa) nên các mảnh đã xong không bị phá:
+ * Reduction, Yau và Hoya cho khối 5×5 và 6×6 trên mô hình tổng quát `bigCubeModel`. Mọi bước dùng 3-cycle
+ * thuần theo orbit (tâm, wing, cạnh giữa) nên các mảnh đã xong không bị phá:
  *
- * - Tâm: gán mỗi màu về mặt của nó (4 mảnh cùng màu như nhau nên chọn cách gán chẵn).
- * - Cạnh chữ thập (Yau, Hoya): cạnh giữa và hai wing về đúng chỗ, rồi lật cạnh giữa nếu sai hướng.
- * - Ghép cạnh: giữ nguyên cạnh giữa, đưa hai wing đúng màu vào cạnh đó.
- * - Parity: nếu hoán vị wing lẻ hay cạnh giữa lệch tính chẵn lẻ với góc thì xoay một lớp trong (2R, 3R) trước.
- * - Cuối cùng giải như 3×3 bằng CFOP (Rust/WASM) rồi đổi nước sang 5×5.
+ * - Tâm: gán mỗi màu về mặt của nó (các mảnh cùng màu như nhau nên chọn cách gán chẵn).
+ * - Cạnh chữ thập (Yau, Hoya): các wing (và cạnh giữa của 5×5) về đúng chỗ, rồi lật cạnh giữa nếu sai hướng.
+ * - Ghép cạnh 5×5: giữ nguyên cạnh giữa, đưa hai wing đúng màu vào cạnh đó. 6×6 không có cạnh giữa nên chọn
+ *   cách gán cặp màu cho từng cạnh (`evenPairingHomes`) sao cho khối 3×3 cuối hợp lệ.
+ * - Parity: nếu hoán vị wing lẻ hay không chọn được cách gán hợp lệ thì xoay một lớp trong (2R, 3R) trước.
+ * - Cuối cùng giải như 3×3 bằng CFOP (Rust/WASM) rồi đổi nước sang N×N.
  */
 
 export type BigCubeMethod = "red" | "yau" | "hoya";
@@ -51,23 +52,34 @@ export type Kit = {
   n: number;
   model: CubeModel;
   corner: Orbit;
-  wing: Orbit;
-  midge: Orbit;
-  xCenter: Orbit;
-  tCenter: Orbit;
+  /** Các orbit wing (5×5 một orbit, 6×6 hai orbit). */
+  wings: Orbit[];
+  /** Cạnh giữa (chỉ khối lẻ). */
+  midge: Orbit | null;
+  /** Các orbit tâm di động. */
+  centers: Orbit[];
 };
 
 export function kitFor(n: number): Kit {
-  if (n !== 5) throw new BigCubeUnsolvableError(`Chưa hỗ trợ ${n}×${n}`);
+  if (n !== 5 && n !== 6) throw new BigCubeUnsolvableError(`Chưa hỗ trợ ${n}×${n}`);
   const model = getCubeModel(n);
+  const by = (...labels: string[]) => labels.map(label => model.orbitByLabel(label));
+  if (n === 5)
+    return {
+      n,
+      model,
+      corner: model.corner,
+      wings: by("wing2"),
+      midge: model.orbitByLabel("midge"),
+      centers: by("center:2,2", "center:0,2"),
+    };
   return {
     n,
     model,
     corner: model.corner,
-    wing: model.orbitByLabel("wing2"),
-    midge: model.orbitByLabel("midge"),
-    xCenter: model.orbitByLabel("center:2,2"),
-    tCenter: model.orbitByLabel("center:0,2"),
+    wings: by("wing1", "wing3"),
+    midge: null,
+    centers: by("center:1,1", "center:3,3", "center:1,3", "center:1,3#2"),
   };
 }
 
@@ -166,7 +178,9 @@ function exactHome(
 
 /** Wing cần có ở từng vị trí để ghép với cạnh giữa hiện tại; trả về hoán vị đưa wing hiện có về đó. */
 function pairingHome(kit: Kit, state: CubeState): number[] {
-  const { model, wing, midge } = kit;
+  const { model, midge } = kit;
+  const wing = kit.wings[0]!;
+  if (!midge) throw new BigCubeUnsolvableError();
   const identityAt = pieceHomes(model, wing, state);
   const required = wing.pieces.map((_, id) => {
     const faces = faceSetKey(kit, wing, id);
@@ -186,6 +200,134 @@ function pairingHome(kit: Kit, state: CubeState): number[] {
   const home = identityAt.map(identity => where.get(identity)!);
   if (permutationSign(home) === 1) throw new BigCubeParityError("wing");
   return home;
+}
+
+/** Ký hiệu cạnh theo cặp mặt: khoá "ab" với a < b. */
+const slotKey = (a: number, b: number) => (a < b ? `${a}${b}` : `${b}${a}`);
+
+type Sigma = Map<string, [number, number]>;
+
+/**
+ * Khối chẵn không có cạnh giữa nên cặp màu của từng cạnh được chọn tự do. Chọn `sigma`: với cạnh có hai mặt a < b,
+ * `sigma[khoá] = [màu trên mặt a, màu trên mặt b]`. Điều kiện: hoán vị mỗi orbit wing chẵn (làm được bằng 3-cycle)
+ * và khối 3×3 sau đó hợp lệ (không lật lẻ, hoán vị cạnh cùng tính chẵn lẻ với góc). Đổi cạnh cho nhau chỉ đổi
+ * parity hoán vị cạnh; lật một cạnh đổi cả parity wing lẫn số cạnh lật. Mỗi cạnh `locked` (chữ thập) giữ màu gốc.
+ * Trả về hoán vị đưa wing hiện có về đúng chỗ cho từng orbit wing, ưu tiên cách có nhiều wing sẵn đúng nhất.
+ */
+function evenPairingHomes(kit: Kit, state: CubeState, lockedSides: readonly number[]): number[][] {
+  const { model, wings, n } = kit;
+  const faceOf = (sticker: number) => model.faceOf(sticker);
+  const identityAt = wings.map(orbit => pieceHomes(model, orbit, state));
+  const identityOf = wings.map(
+    orbit => new Map(orbit.edgeOrder.map(([a, b], id) => [`${faceOf(a)}${faceOf(b)}`, id] as const))
+  );
+  const slotOfPosition = wings.map(orbit => orbit.pieces.map((_, id) => faceSetKey(kit, orbit, id)));
+  const keys = [...new Set(slotOfPosition[0]!)].sort();
+  const lowFace = (key: string) => Number(key[0]);
+  const lockedKeys = new Set(lockedSides.map(side => slotKey(D, side)));
+  const free = keys.filter(key => !lockedKeys.has(key));
+  const positions = new Map(
+    keys.map(key => [
+      key,
+      wings.flatMap((orbit, index) =>
+        slotOfPosition[index]!.flatMap((slot, id) => (slot === key ? [{ orbit: index, id }] : []))
+      ),
+    ])
+  );
+
+  /** Wing cần có ở vị trí (orbit, id) của cạnh `key` khi cạnh mang màu `colors`. */
+  const wanted = (key: string, orbit: number, id: number, colors: readonly [number, number]) => {
+    const [a, b] = wings[orbit]!.edgeOrder[id]!;
+    const low = lowFace(key);
+    const colorOn = (face: number) => (face === low ? colors[0] : colors[1]);
+    return identityOf[orbit]!.get(`${colorOn(faceOf(a))}${colorOn(faceOf(b))}`)!;
+  };
+  const placedAt = (key: string, colors: readonly [number, number]) =>
+    positions.get(key)!.filter(({ orbit, id }) => wanted(key, orbit, id, colors) === identityAt[orbit]![id]).length;
+
+  const base: Sigma = new Map();
+  for (const key of keys) if (lockedKeys.has(key)) base.set(key, [Number(key[0]), Number(key[1])]);
+  // Gán tham lam: cặp màu (có thứ tự) cho cạnh sao cho nhiều wing sẵn đúng nhất.
+  const options = free.flatMap(slot =>
+    free.flatMap(pair =>
+      ([[Number(pair[0]), Number(pair[1])], [Number(pair[1]), Number(pair[0])]] as [number, number][]).map(colors => ({
+        slot,
+        pair,
+        colors,
+        score: placedAt(slot, colors),
+      }))
+    )
+  );
+  options.sort((x, y) => y.score - x.score);
+  const slotUsed = new Set<string>();
+  const pairUsed = new Set<string>();
+  for (const option of options) {
+    if (slotUsed.has(option.slot) || pairUsed.has(option.pair)) continue;
+    slotUsed.add(option.slot);
+    pairUsed.add(option.pair);
+    base.set(option.slot, option.colors);
+  }
+
+  const homesOf = (sigma: Sigma) =>
+    wings.map((orbit, index) => {
+      const required = orbit.pieces.map((_, id) => wanted(slotOfPosition[index]![id]!, index, id, sigma.get(slotOfPosition[index]![id]!)!));
+      const where = new Map(required.map((identity, position) => [identity, position]));
+      return identityAt[index]!.map(identity => where.get(identity)!);
+    });
+  const threeByThree = (sigma: Sigma) => {
+    const half = n - 1;
+    let out = "";
+    for (let face = 0; face < 6; face += 1)
+      for (let row = 0; row < 3; row += 1)
+        for (let col = 0; col < 3; col += 1) {
+          const at = (index: number) => (index === 0 ? 0 : index === 2 ? half : 1);
+          const sticker = face * n * n + at(row) * n + at(col);
+          const corner = row !== 1 && col !== 1;
+          if (corner) out += FACE_LETTERS[state[sticker]!];
+          else if (row === 1 && col === 1) out += FACE_LETTERS[face];
+          else {
+            const orbit = wings.findIndex(item => model.orbits[model.orbitOf[sticker]!] === item);
+            const key = slotOfPosition[orbit]![model.idOf[sticker]!]!;
+            out += FACE_LETTERS[sigma.get(key)![face === lowFace(key) ? 0 : 1]!];
+          }
+        }
+    return out;
+  };
+  const evaluate = (sigma: Sigma) => {
+    const homes = homesOf(sigma);
+    const signs = homes.map(home => permutationSign(home));
+    if (signs.some(Boolean)) return null;
+    const parity = threeByThreeParity(threeByThree(sigma));
+    if (parity.oll || parity.pll) return null;
+    return { homes, placed: keys.reduce((sum, key) => sum + placedAt(key, sigma.get(key)!), 0) };
+  };
+
+  const flip = (sigma: Sigma, key: string): Sigma => {
+    const next = new Map(sigma);
+    const [x, y] = sigma.get(key)!;
+    next.set(key, [y, x]);
+    return next;
+  };
+  const swap = (sigma: Sigma, a: string, b: string): Sigma => {
+    const next = new Map(sigma);
+    next.set(a, sigma.get(b)!);
+    next.set(b, sigma.get(a)!);
+    return next;
+  };
+  const candidates: Sigma[] = [base];
+  for (const a of free) candidates.push(flip(base, a));
+  for (let i = 0; i < free.length; i += 1)
+    for (let j = i + 1; j < free.length; j += 1) candidates.push(swap(base, free[i]!, free[j]!));
+  for (const a of free)
+    for (let i = 0; i < free.length; i += 1)
+      for (let j = i + 1; j < free.length; j += 1) candidates.push(swap(flip(base, a), free[i]!, free[j]!));
+  let best: ReturnType<typeof evaluate> = null;
+  for (const sigma of candidates) {
+    const result = evaluate(sigma);
+    if (result && (!best || result.placed > best.placed)) best = result;
+  }
+  if (!best) throw new BigCubeParityError("wing");
+  return best.homes;
 }
 
 // --- Bộ giải ----------------------------------------------------------------------------------------------------------
@@ -209,20 +351,16 @@ class Run {
 
   centers(faces: readonly number[], name: string) {
     const moves: string[] = [];
-    for (const orbit of [this.kit.xCenter, this.kit.tCenter])
+    for (const orbit of this.kit.centers)
       moves.push(...this.execute(orbit, centerHome(this.kit, orbit, this.state, faces)));
     this.phases.push({ name, moves: simplifyTokens(moves) });
   }
 
-  /** Cạnh chữ thập ở các cạnh D–`sides`: cạnh giữa và hai wing đúng chỗ, cạnh giữa đúng hướng. */
+  /** Cạnh chữ thập ở các cạnh D–`sides`: wing (và cạnh giữa của khối lẻ) đúng chỗ, cạnh giữa đúng hướng. */
   cross(sides: readonly number[], preserved: readonly number[], name: string) {
     const { kit } = this;
     const crossIds = (orbit: Orbit, list: readonly number[]) => list.flatMap(side => edgeIds(kit, orbit, D, side));
     const moves: string[] = [];
-    const midgeGoals = crossIds(kit.midge, sides);
-    const midgeKeep = new Set(crossIds(kit.midge, preserved));
-    const wingGoals = crossIds(kit.wing, sides);
-    const wingKeep = new Set(crossIds(kit.wing, preserved));
     const goalFor = (orbit: Orbit, goals: number[], keep: Set<number>) =>
       exactHome(
         pieceHomes(kit.model, orbit, this.state),
@@ -230,30 +368,47 @@ class Run {
         id => !keep.has(id),
         orbit.label
       );
-    moves.push(...this.execute(kit.midge, goalFor(kit.midge, midgeGoals, midgeKeep)));
-    moves.push(...this.execute(kit.wing, goalFor(kit.wing, wingGoals, wingKeep)));
-    const flips = fixOrientation(kit.n, kit.midge, this.state, {
-      only: new Set([...midgeGoals, ...midgeKeep]),
-      avoid: new Set([...midgeGoals, ...midgeKeep]),
-    });
-    this.state = flips.state;
-    moves.push(...flips.moves);
+    const { midge } = kit;
+    const midgeGoals = midge ? crossIds(midge, sides) : [];
+    const midgeKeep = new Set(midge ? crossIds(midge, preserved) : []);
+    if (midge) moves.push(...this.execute(midge, goalFor(midge, midgeGoals, midgeKeep)));
+    for (const wing of kit.wings)
+      moves.push(...this.execute(wing, goalFor(wing, crossIds(wing, sides), new Set(crossIds(wing, preserved)))));
+    if (midge) {
+      const flips = fixOrientation(kit.n, midge, this.state, {
+        only: new Set([...midgeGoals, ...midgeKeep]),
+        avoid: new Set([...midgeGoals, ...midgeKeep]),
+      });
+      this.state = flips.state;
+      moves.push(...flips.moves);
+    }
     this.phases.push({ name, moves: simplifyTokens(moves) });
   }
 
-  /** Ghép các cạnh còn lại: giữ cạnh giữa, đưa hai wing đúng màu vào. */
-  edges(name: string) {
-    this.phases.push({ name, moves: simplifyTokens(this.execute(this.kit.wing, pairingHome(this.kit, this.state))) });
+  /**
+   * Ghép các cạnh còn lại. Khối lẻ: giữ cạnh giữa, đưa wing đúng màu vào. Khối chẵn: chọn cặp màu cho từng cạnh
+   * (trừ các cạnh chữ thập `lockedSides`) rồi đưa wing vào.
+   */
+  edges(name: string, lockedSides: readonly number[] = []) {
+    const { kit } = this;
+    const moves: string[] = [];
+    if (kit.midge) moves.push(...this.execute(kit.wings[0]!, pairingHome(kit, this.state)));
+    else {
+      const homes = evenPairingHomes(kit, this.state, lockedSides);
+      kit.wings.forEach((wing, index) => moves.push(...this.execute(wing, homes[index]!)));
+    }
+    this.phases.push({ name, moves: simplifyTokens(moves) });
   }
 }
 
 /** Trạng thái 54 nhãn dán của khối 3×3 tương ứng khi tâm và cạnh đã ghép. */
 export function reduceBigToThreeByThree(n: number, state: CubeState): string {
-  const half = (n - 1) / 2;
+  // Hàng/cột 0 và 2 của 3×3 là hàng/cột đầu và cuối; hàng/cột giữa là chính giữa (khối lẻ) hoặc hàng thứ hai (khối chẵn).
+  const at = (index: number) => (index === 0 ? 0 : index === 2 ? n - 1 : n % 2 ? (n - 1) / 2 : 1);
   let out = "";
   for (let face = 0; face < 6; face += 1)
     for (let row = 0; row < 3; row += 1)
-      for (let col = 0; col < 3; col += 1) out += FACE_LETTERS[state[face * n * n + row * half * n + col * half]!];
+      for (let col = 0; col < 3; col += 1) out += FACE_LETTERS[state[face * n * n + at(row) * n + at(col)]!];
   return out;
 }
 
@@ -305,13 +460,13 @@ const PLANS: Record<BigCubeMethod, Plan> = {
     run.cross([F, R, L], [], "yauCross3");
     run.centers([D, U, F, B, R, L], "yauCenters4");
     run.cross([B], [F, R, L], "yauCross4");
-    run.edges("yauEdges");
+    run.edges("yauEdges", [F, R, L, B]);
   },
   hoya: run => {
     run.centers([R, L, D, B], "hoyaCenters4");
     run.cross([F, R, L, B], [], "hoyaCross");
     run.centers([R, L, D, B, U, F], "hoyaCenters2");
-    run.edges("hoyaEdges");
+    run.edges("hoyaEdges", [F, R, L, B]);
   },
 };
 
@@ -325,10 +480,12 @@ async function attempt(
   const { model, n } = kit;
   const run = new Run(kit, model.apply(start, prefix));
   if (prefix.length) run.phases.push({ name: "bigParity", moves: [...prefix] });
-  // Cạnh giữa và góc phải cùng tính chẵn lẻ thì khối 3×3 cuối mới hợp lệ.
-  const cornerSign = permutationSign(pieceHomes(model, kit.corner, run.state));
-  const midgeSign = permutationSign(pieceHomes(model, kit.midge, run.state));
-  if (cornerSign !== midgeSign) throw new BigCubeParityError("midge");
+  // Khối lẻ: cạnh giữa và góc phải cùng tính chẵn lẻ thì khối 3×3 cuối mới hợp lệ.
+  if (kit.midge) {
+    const cornerSign = permutationSign(pieceHomes(model, kit.corner, run.state));
+    const midgeSign = permutationSign(pieceHomes(model, kit.midge, run.state));
+    if (cornerSign !== midgeSign) throw new BigCubeParityError("midge");
+  }
   PLANS[method](run);
   const reduced = reduceBigToThreeByThree(n, run.state);
   const three: ThreeByThreeSolution = await solveThreeByThree(reduced, threeSolver);
@@ -337,7 +494,7 @@ async function attempt(
   return { moves: [], phases: [...run.phases, ...three.phases] };
 }
 
-/** Giải một trạng thái 5×5 (150 nhãn dán) bằng Reduction, Yau hoặc Hoya. */
+/** Giải một trạng thái 5×5 hoặc 6×6 (150 hay 216 nhãn dán) bằng Reduction, Yau hoặc Hoya. */
 export async function solveBigCubeMethod(
   n: number,
   method: BigCubeMethod,
