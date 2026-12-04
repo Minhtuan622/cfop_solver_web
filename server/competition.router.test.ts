@@ -5,6 +5,7 @@ vi.mock("./db", () => ({
   findCompetitionRoomByCode: vi.fn(),
   findCompetitionMember: vi.fn(),
   listCompetitionMembers: vi.fn(),
+  listCompetitionMembersForRooms: vi.fn(),
   getCompetitionActiveRound: vi.fn(),
   findCompetitionResult: vi.fn(),
   submitCompetitionResult: vi.fn(),
@@ -39,7 +40,7 @@ vi.mock("./services/competition", async (importOriginal) => ({
 import { appRouter } from "./routers";
 import { roundStartLimiter } from "./routers/competitionState";
 import { leaderboardCache } from "./routers/competition";
-import { finishCompetitionRoom, setCompetitionRoomHost, leaveCompetitionRoom, finishCompetitionRound, createCompetitionMessage, createCompetitionModerationLog, createCompetitionRematch, createCompetitionRoom, deleteCompetitionRoom, findCompetitionMember, findCompetitionResult, findCompetitionRoomByCode, findLatestCompetitionModerationLog, getCompetitionActiveRound, joinCompetitionRoom, listCompetitionMembers, listCompetitionMessages, listCompetitionModerationLogs, listCompetitionResults, listCompetitionResultsForRooms, listFinishedCompetitionRoomsForAccount, listFinishedCompetitionResultsBetween, markCompetitionSpectatorRemoved, startCompetitionRound, submitCompetitionResult, touchCompetitionMember, updateCompetitionMemberRole } from "./db";
+import { finishCompetitionRoom, setCompetitionRoomHost, leaveCompetitionRoom, finishCompetitionRound, createCompetitionMessage, createCompetitionModerationLog, createCompetitionRematch, createCompetitionRoom, deleteCompetitionRoom, findCompetitionMember, findCompetitionResult, findCompetitionRoomByCode, findLatestCompetitionModerationLog, getCompetitionActiveRound, joinCompetitionRoom, listCompetitionMembers, listCompetitionMembersForRooms, listCompetitionMessages, listCompetitionModerationLogs, listCompetitionResults, listCompetitionResultsForRooms, listFinishedCompetitionRoomsForAccount, listFinishedCompetitionResultsBetween, markCompetitionSpectatorRemoved, startCompetitionRound, submitCompetitionResult, touchCompetitionMember, updateCompetitionMemberRole } from "./db";
 
 const room = { id: 9, code: "ABC123", name: "Test room", hostAccountId: 1, status: "waiting", format: "ao5" as const, eventId: "333", multiBlindCubes: 2, maxPlayers: 8, currentRound: 0, createdAt: new Date(), updatedAt: new Date() };
 const ctx = { cfopAccount: { id: 1, email: "host@example.com", displayName: "Host", bio: "", avatarUrl: "", goalMs: null, createdAt: new Date(), lastSignedIn: new Date() }, req: {}, res: {} } as unknown as TrpcContext;
@@ -101,18 +102,16 @@ describe("competition router", () => {
   it("trả lịch sử phòng đã kết thúc với thứ hạng cuối của thành viên", async () => {
     const finishedRoom = { ...room, status: "finished" as const, currentRound: 5 };
     vi.mocked(listFinishedCompetitionRoomsForAccount).mockResolvedValue([{ room: finishedRoom, joinedAt: new Date() }]);
-    vi.mocked(findCompetitionRoomByCode).mockResolvedValue(finishedRoom);
-    vi.mocked(findCompetitionMember).mockResolvedValue({ id: 3, roomId: room.id, accountId: 1, role: "player", joinedAt: new Date() });
-    vi.mocked(listCompetitionMembers).mockResolvedValue([{ accountId: 1, displayName: "Host", avatarUrl: "", role: "player", joinedAt: new Date(), lastSeen: new Date() }, { accountId: 2, displayName: "Cuber", avatarUrl: "", role: "player", joinedAt: new Date(), lastSeen: new Date() }]);
-    vi.mocked(getCompetitionActiveRound).mockResolvedValue(null);
-    vi.mocked(listCompetitionMessages).mockResolvedValue([]);
-    vi.mocked(listCompetitionResults).mockResolvedValue([
-      { roundSequence: 1, roundId: 11, accountId: 1, displayName: "Host", avatarUrl: "", elapsedMs: 10_000, inspectionMs: 0, penalty: "none", submittedAt: new Date() },
-      { roundSequence: 1, roundId: 11, accountId: 2, displayName: "Cuber", avatarUrl: "", elapsedMs: 12_000, inspectionMs: 0, penalty: "none", submittedAt: new Date() },
+    vi.mocked(listCompetitionMembersForRooms).mockResolvedValue([{ roomId: room.id, accountId: 1, displayName: "Host", avatarUrl: "", role: "player", joinedAt: new Date(), lastSeen: new Date() }, { roomId: room.id, accountId: 2, displayName: "Cuber", avatarUrl: "", role: "player", joinedAt: new Date(), lastSeen: new Date() }]);
+    vi.mocked(listCompetitionResultsForRooms).mockResolvedValue([
+      { roomId: room.id, roundSequence: 1, roundId: 11, accountId: 1, displayName: "Host", avatarUrl: "", elapsedMs: 10_000, inspectionMs: 0, penalty: "none", submittedAt: new Date() },
+      { roomId: room.id, roundSequence: 1, roundId: 11, accountId: 2, displayName: "Cuber", avatarUrl: "", elapsedMs: 12_000, inspectionMs: 0, penalty: "none", submittedAt: new Date() },
     ]);
     const history = await appRouter.createCaller(ctx).competition.history();
     expect(history).toHaveLength(1);
     expect(history[0]).toMatchObject({ room: { code: room.code }, myRank: 1 });
+    expect(touchCompetitionMember).not.toHaveBeenCalled();
+    expect(listCompetitionMembersForRooms).toHaveBeenCalledTimes(1);
   });
 
   it("trả chi tiết từng vòng trong lịch sử của một người chơi", async () => {

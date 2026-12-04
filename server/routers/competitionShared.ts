@@ -1,7 +1,7 @@
 import { TRPCError } from "@trpc/server";
 import { compareRoomStandings, competitionBestSingle, competitionFormatScore, competitionRoundLimit, FREE_PLAY_PRESENCE_MS, isFreePlayFormat, ONLINE_WINDOW_MS, type CompetitionFormat } from "../services/competition";
 import { publishCompetitionEvent } from "../services/competitionEventBus";
-import { finishCompetitionRound, finishCompetitionRoom, findCompetitionMember, findCompetitionRoomByCode, findLatestCompetitionModerationLog, getCompetitionActiveRound, listCompetitionMembers, listCompetitionMessages, listCompetitionModerationLogs, listCompetitionResults, listFinishedCompetitionRoomsForAccount, touchCompetitionMember } from "../db";
+import { finishCompetitionRound, finishCompetitionRoom, findCompetitionMember, findCompetitionRoomByCode, findLatestCompetitionModerationLog, getCompetitionActiveRound, listCompetitionMembers, listCompetitionMembersForRooms, listCompetitionMessages, listCompetitionModerationLogs, listCompetitionResults, listCompetitionResultsForRooms, listFinishedCompetitionRoomsForAccount, touchCompetitionMember } from "../db";
 import { parseIntegrityFlags } from "../services/competitionIntegrity";
 import { LATEST_MESSAGES_LIMIT } from "./competitionState";
 
@@ -11,6 +11,23 @@ export function normalizeRoomCode(value: string) { return value.toUpperCase().re
 export function roomError() { return new TRPCError({ code: "NOT_FOUND", message: "Không tìm thấy phòng thi đấu này." }); }
 export async function requireCompetitionRoom(code: string) { const room = await findCompetitionRoomByCode(normalizeRoomCode(code)); if (!room) throw roomError(); return room; }
 export async function requireCompetitionMember(roomId: number, accountId: number) { const member = await findCompetitionMember(roomId, accountId); if (!member) throw new TRPCError({ code: "FORBIDDEN", message: "Bạn chưa tham gia phòng này." }); if (member.removedAt) throw new TRPCError({ code: "FORBIDDEN", message: "Bạn đã bị quản trị viên loại khỏi phòng." }); return member; }
+
+type RoomFormatInfo = { format: CompetitionFormat; eventId: string };
+
+function buildRoomPlayers(room: RoomFormatInfo, members: Awaited<ReturnType<typeof listCompetitionMembers>>, results: Awaited<ReturnType<typeof listCompetitionResults>>, activeRound: Awaited<ReturnType<typeof getCompetitionActiveRound>> | null) {
+  return members.filter((member) => member.role === "player").map((member) => {
+    const history = results.filter((result) => result.accountId === member.accountId);
+    const lastResult = history.at(-1) ?? null;
+    const currentResult = activeRound ? history.find((result) => result.roundId === activeRound.id) ?? null : null;
+    const score = competitionFormatScore(room.format, history.map((result) => ({ elapsedMs: result.elapsedMs, penalty: result.penalty, multiBlindScore: result.multiBlindScore, multiBlindAttempted: result.multiBlindAttempted, multiBlindSolved: result.multiBlindSolved })), room.eventId);
+    const best = competitionBestSingle(history.map((result) => ({ elapsedMs: result.elapsedMs, penalty: result.penalty })));
+    return { ...member, solves: history.length, score, best, lastResult: lastResult ? { elapsedMs: lastResult.elapsedMs, penalty: lastResult.penalty, multiBlindAttempted: lastResult.multiBlindAttempted, multiBlindSolved: lastResult.multiBlindSolved, multiBlindScore: lastResult.multiBlindScore, roundSequence: lastResult.roundSequence } : null, currentResult: currentResult ? { elapsedMs: currentResult.elapsedMs, inspectionMs: currentResult.inspectionMs, penalty: currentResult.penalty, multiBlindAttempted: currentResult.multiBlindAttempted, multiBlindSolved: currentResult.multiBlindSolved, multiBlindScore: currentResult.multiBlindScore, submittedAt: currentResult.submittedAt } : null };
+  });
+}
+
+function rankRoomPlayers<T extends ReturnType<typeof buildRoomPlayers>[number]>(room: RoomFormatInfo, players: T[]) {
+  return [...players].filter((player) => player.lastResult).sort((left, right) => compareRoomStandings(room.eventId, { score: left.score, best: left.best, last: left.lastResult }, { score: right.score, best: right.best, last: right.lastResult })).map((player, index) => ({ ...player, rank: index + 1 }));
+}
 
 export async function competitionRoomState(code: string, accountId: number, options: { includeResults?: boolean } = {}) {
   let room = await requireCompetitionRoom(code);
@@ -35,15 +52,8 @@ export async function competitionRoomState(code: string, accountId: number, opti
   }
   await touchCompetitionMember(room.id, accountId);
   const [members, activeRound, results, messages, moderationLogs] = await Promise.all([listCompetitionMembers(room.id), getCompetitionActiveRound(room.id), listCompetitionResults(room.id), listCompetitionMessages(room.id, LATEST_MESSAGES_LIMIT), listCompetitionModerationLogs(room.id)]);
-  const players = members.filter((member) => member.role === "player").map((member) => {
-    const history = results.filter((result) => result.accountId === member.accountId);
-    const lastResult = history.at(-1) ?? null;
-    const currentResult = activeRound ? history.find((result) => result.roundId === activeRound.id) ?? null : null;
-    const score = competitionFormatScore(room.format, history.map((result) => ({ elapsedMs: result.elapsedMs, penalty: result.penalty, multiBlindScore: result.multiBlindScore, multiBlindAttempted: result.multiBlindAttempted, multiBlindSolved: result.multiBlindSolved })), room.eventId);
-    const best = competitionBestSingle(history.map((result) => ({ elapsedMs: result.elapsedMs, penalty: result.penalty })));
-    return { ...member, solves: history.length, score, best, lastResult: lastResult ? { elapsedMs: lastResult.elapsedMs, penalty: lastResult.penalty, multiBlindAttempted: lastResult.multiBlindAttempted, multiBlindSolved: lastResult.multiBlindSolved, multiBlindScore: lastResult.multiBlindScore, roundSequence: lastResult.roundSequence } : null, currentResult: currentResult ? { elapsedMs: currentResult.elapsedMs, inspectionMs: currentResult.inspectionMs, penalty: currentResult.penalty, multiBlindAttempted: currentResult.multiBlindAttempted, multiBlindSolved: currentResult.multiBlindSolved, multiBlindScore: currentResult.multiBlindScore, submittedAt: currentResult.submittedAt } : null };
-  });
-  const standings = [...players].filter((player) => player.lastResult).sort((left, right) => compareRoomStandings(room.eventId, { score: left.score, best: left.best, last: left.lastResult }, { score: right.score, best: right.best, last: right.lastResult })).map((player, index) => ({ ...player, rank: index + 1 }));
+  const players = buildRoomPlayers(room, members, results, activeRound);
+  const standings = rankRoomPlayers(room, players);
   const scrambleBundle = activeRound && Array.isArray(activeRound.scrambleBundle) ? activeRound.scrambleBundle.filter((value): value is string => typeof value === "string") : [];
   const isStaff = room.hostAccountId === accountId || membership.role === "moderator";
   const integrityFlags = isStaff
@@ -63,11 +73,17 @@ export async function competitionRoomState(code: string, accountId: number, opti
 
 export async function competitionHistory(accountId: number) {
   const rooms = await listFinishedCompetitionRoomsForAccount(accountId);
-  return Promise.all(rooms.map(async ({ room }) => {
-    const state = await competitionRoomState(room.code, accountId);
-    const mine = state.standings.find((player) => player.accountId === accountId);
-    return { room: state.room, roundLimit: state.roundLimit, standings: state.standings, myRank: mine?.rank ?? null, myScore: mine?.score ?? undefined };
-  }));
+  if (rooms.length === 0) return [];
+  // Phòng đã kết thúc không cần tin nhắn, nhật ký kiểm duyệt hay cập nhật lastSeen: lấy thành viên và kết quả của mọi phòng bằng hai truy vấn.
+  const roomIds = rooms.map(({ room }) => room.id);
+  const [members, results] = await Promise.all([listCompetitionMembersForRooms(roomIds), listCompetitionResultsForRooms(roomIds)]);
+  return rooms.map(({ room }) => {
+    const roomMembers = members.filter((member) => member.roomId === room.id).map(({ roomId: _roomId, ...member }) => member);
+    const roomResults = results.filter((result) => result.roomId === room.id);
+    const standings = rankRoomPlayers(room, buildRoomPlayers(room, roomMembers, roomResults, null));
+    const mine = standings.find((player) => player.accountId === accountId);
+    return { room, roundLimit: competitionRoundLimit(room.format, room.eventId), standings, myRank: mine?.rank ?? null, myScore: mine?.score ?? undefined };
+  });
 }
 
 export function standingsFromResults(format: CompetitionFormat, eventId: string, results: CompetitionResultRow[]) {

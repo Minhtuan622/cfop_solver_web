@@ -1,6 +1,7 @@
 #![forbid(unsafe_code)]
 
 pub mod bld;
+pub mod megaminx;
 pub mod studio;
 
 use std::cell::RefCell;
@@ -87,4 +88,39 @@ pub fn analyze_bld(stickers: &str) -> Result<Ts<BldAnalysis>, JsValue> {
 #[wasm_bindgen(js_name = warmUp)]
 pub fn warm_up() {
     cfop::warm_up();
+}
+
+/// Tìm kiếm hai chiều của Megaminx layer-by-layer. Trả về chỉ số các nước đi, `undefined` nếu không tìm được.
+#[wasm_bindgen(js_name = minxPlaceSearch)]
+#[allow(clippy::too_many_arguments)]
+pub fn minx_place_search(
+    orbits: &[u8],
+    pieces: &[u8],
+    start: &[i16],
+    to_corners: &[i16],
+    delta_corners: &[i8],
+    to_edges: &[i16],
+    delta_edges: &[i8],
+    inverse_of: &[u8],
+    side_depth: u32,
+    node_budget: u32,
+) -> Result<Option<Vec<u8>>, JsValue> {
+    let tables = megaminx::MoveTables {
+        to_corners,
+        delta_corners,
+        to_edges,
+        delta_edges,
+        inverse_of,
+    };
+    megaminx::place_search(
+        orbits,
+        pieces,
+        start,
+        &tables,
+        side_depth,
+        node_budget as usize,
+    )
+    .map_err(|megaminx::SearchError::BadInput(why)| {
+        throw(SolverError::new("invalid_input", why.to_string()))
+    })
 }

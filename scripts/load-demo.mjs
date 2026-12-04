@@ -6,6 +6,7 @@
 // dùng ảo có X-Forwarded-For riêng (giới hạn đăng nhập tính theo địa chỉ IP).
 // Mỗi người dùng ảo: mở trang, đăng nhập, rồi đọc Daily / xếp hạng / lịch sử phòng, đồng bộ cloud, nộp Daily.
 // Ba pha: nền (ít người cùng lúc), cao điểm, đột biến (mọi người cùng vào một lúc).
+import { randomInt } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { performance } from "node:perf_hooks";
@@ -21,6 +22,7 @@ const PEAK = Number(flag("peak", 40));
 const OUT = flag("out", "tmp/load-report.json");
 const PASSWORD = "DemoPass123!";
 
+const knownIds = []; // id tài khoản đã thấy, dùng cho playerHistory
 const stats = new Map(); // nhãn -> { ms: number[], status: Map<number, number>, errors: number }
 function record(label, ms, status, ok) {
   const entry = stats.get(label) ?? { ms: [], status: new Map(), errors: 0 };
@@ -87,7 +89,13 @@ async function session(index) {
   if (login.status !== 200 || !cookie) return;
   user.cookie = cookie.split(";")[0];
 
-  await timed("account.me", user, () => trpcGet(user, "cfopAccount.me"));
+  const me = await timed("account.me", user, () => trpcGet(user, "cfopAccount.me"));
+  try {
+    const id = JSON.parse(me.body).result.data.json?.id;
+    if (Number.isInteger(id)) knownIds.push(id);
+  } catch {
+    /* bỏ qua */
+  }
   const cloud = await timed("cloudState.get", user, () => trpcGet(user, "cfopAccount.cloudState.get"));
   await think(30, 120);
 
@@ -109,7 +117,7 @@ async function session(index) {
   if (Math.random() < 0.5)
     await timed("daily.leaderboard(week)", user, () => trpcGet(user, "daily.leaderboard", { eventId: "333", period: "week" }));
   if (Math.random() < 0.35) {
-    await timed("competition.playerHistory", user, () => trpcGet(user, "competition.playerHistory", { accountId: 100 + ((index * 13) % 100) + 1 }));
+    await timed("competition.playerHistory", user, () => trpcGet(user, "competition.playerHistory", { accountId: knownIds.length ? knownIds[randomInt(knownIds.length)] : 1 }));
   }
 
   // Nộp Daily (409 nếu hôm nay đã nộp là bình thường) và đồng bộ cloud (ghi payload lớn).

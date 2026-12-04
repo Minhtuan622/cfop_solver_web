@@ -32,6 +32,36 @@ test("4×4 Reduction: link mẫu tự giải theo tâm, cạnh rồi như 3×3",
   expect(errors).toEqual([]);
 });
 
+for (const [kind, label, phases] of [
+  ["444yau", "Yau", [/^Ghép hai tâm đối diện/, /^Ghép tám cạnh còn lại/, /^PLL/]],
+  ["444hoya", "Hoya", [/^Ghép bốn tâm/, /^Ghép tám cạnh còn lại/, /^PLL/]],
+] as const) {
+  test(`4×4 ${label}: link mẫu tự giải theo các giai đoạn của phương pháp`, async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", error => errors.push(String(error).slice(0, 200)));
+    await anonymous(page);
+    await page.goto(`/learn/solve?k=${kind}&s=${encodeURIComponent("R U R' F2 Rw U2 Fw' D L2 Uw B' Rw2 U F'")}`);
+    const solution = page.getByRole("region", { name: "Lời giải" });
+    await expect(solution).toBeVisible({ timeout: 120_000 });
+    for (const phase of phases) await expect(solution.getByRole("heading", { name: phase }).first()).toBeVisible();
+    await expect(page.getByRole("alert")).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+}
+
+test("4×4 BLD: link mẫu tự giải và hiện dòng ghi nhớ", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", error => errors.push(String(error).slice(0, 200)));
+  await anonymous(page);
+  await page.goto(`/learn/solve?k=444bld&s=${encodeURIComponent("R U R' F2 Rw U2 Fw' D L2 Uw B' Rw2 U F'")}`);
+  const solution = page.getByRole("region", { name: "Lời giải" });
+  await expect(solution).toBeVisible({ timeout: 120_000 });
+  for (const phase of [/^Wing/, /^Góc/, /^Tâm/]) await expect(solution.getByRole("heading", { name: phase }).first()).toBeVisible();
+  await expect(solution.getByText(/Ghi nhớ:/).first()).toBeVisible();
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
 test("lộ trình: chuyển giữa 3×3, 2×2 và 4×4", async ({ page }) => {
   await anonymous(page);
   await page.goto("/learn");

@@ -1,7 +1,7 @@
 import type { TimerEventId } from "@/lib/timerEvents";
 import type { PuzzleId } from "@/features/puzzle-3d/lib/puzzleIds";
 
-export type OtherPuzzleId = "222" | "pyram" | "skewb" | "minx" | "clock" | "sq1" | "333fm" | "333roux" | "333lbl" | "222lbl" | "444red";
+export type OtherPuzzleId = "222" | "pyram" | "skewb" | "minx" | "clock" | "sq1" | "333fm" | "333roux" | "333lbl" | "222lbl" | "444red" | "444yau" | "444hoya" | "444bld";
 
 export type OtherPuzzleInfo = {
   eventId: TimerEventId;
@@ -24,17 +24,20 @@ export const OTHER_PUZZLES: Record<OtherPuzzleId, OtherPuzzleInfo> = {
   "333lbl": { eventId: "333", scrambleEventId: "333", inPicker: true, puzzle: "3x3x3", labelKey: "otherPuzzles.puzzle.333lbl" },
   "222lbl": { eventId: "222", scrambleEventId: "222", inPicker: true, puzzle: "2x2x2", labelKey: "otherPuzzles.puzzle.222lbl" },
   "444red": { eventId: "444", scrambleEventId: "444", inPicker: true, puzzle: "4x4x4", labelKey: "otherPuzzles.puzzle.444red" },
+  "444yau": { eventId: "444", scrambleEventId: "444", inPicker: true, puzzle: "4x4x4", labelKey: "otherPuzzles.puzzle.444yau" },
+  "444hoya": { eventId: "444", scrambleEventId: "444", inPicker: true, puzzle: "4x4x4", labelKey: "otherPuzzles.puzzle.444hoya" },
+  "444bld": { eventId: "444bf", scrambleEventId: "444", inPicker: true, puzzle: "4x4x4", labelKey: "otherPuzzles.puzzle.444bld" },
   "333fm": { eventId: "333fm", scrambleEventId: "333", inPicker: false, puzzle: "3x3x3", labelKey: "otherPuzzles.puzzle.333fm" },
 };
 
-const PICKER_ORDER: OtherPuzzleId[] = ["333lbl", "333roux", "222lbl", "222", "444red", "pyram", "skewb", "minx", "clock", "sq1", "333fm"];
+const PICKER_ORDER: OtherPuzzleId[] = ["333lbl", "333roux", "222lbl", "222", "444red", "444yau", "444hoya", "444bld", "pyram", "skewb", "minx", "clock", "sq1", "333fm"];
 export const OTHER_PUZZLE_IDS = PICKER_ORDER.filter(id => OTHER_PUZZLES[id].inPicker);
 
 export const MAX_SCRAMBLE_LENGTH = 400;
 
 // Puzzles that are solved by a named method, stage by stage, instead of by one
 // shortest-solution search.
-const METHOD_PUZZLES: readonly OtherPuzzleId[] = ["333lbl", "333roux", "222lbl", "222", "444red", "pyram", "skewb", "clock", "minx", "sq1"];
+const METHOD_PUZZLES: readonly OtherPuzzleId[] = ["333lbl", "333roux", "222lbl", "222", "444red", "444yau", "444hoya", "444bld", "pyram", "skewb", "clock", "minx", "sq1"];
 export function hasMethodPhases(puzzle: OtherPuzzleId) {
   return METHOD_PUZZLES.includes(puzzle);
 }
@@ -56,7 +59,8 @@ export class PuzzleSolveError extends Error {
   }
 }
 
-export type SolutionPhase = { name: string; moves: string[] };
+/** `note`: dòng ghi nhớ (memo) hiện dưới tên giai đoạn, dùng cho BLD. */
+export type SolutionPhase = { name: string; moves: string[]; note?: string };
 
 export type PuzzleSolveResult = {
   scramble: string;
@@ -181,6 +185,28 @@ export const cubingEngine: SolveEngine = {
       }
       const result = solveTwoByTwoBeginner(state);
       return { solution: result.moves.join(" "), phases: result.phases };
+    }
+    if (puzzle === "444bld") {
+      const { solveFourByFourBldScramble } = await import("@/features/beginner/lib/fourByFourBld");
+      const { FourByFourScrambleError } = await import("@/features/beginner/lib/fourByFourReduction");
+      try {
+        const result = await solveFourByFourBldScramble(scramble);
+        return { solution: result.moves.join(" "), phases: result.phases };
+      } catch (error) {
+        if (error instanceof FourByFourScrambleError) throw new PuzzleSolveError("invalid-scramble", String(error));
+        throw error;
+      }
+    }
+    if (puzzle === "444yau" || puzzle === "444hoya") {
+      const { solveFourByFourMethodScramble } = await import("@/features/beginner/lib/fourByFourYauHoya");
+      const { FourByFourScrambleError } = await import("@/features/beginner/lib/fourByFourReduction");
+      try {
+        const result = await solveFourByFourMethodScramble(puzzle === "444yau" ? "yau" : "hoya", scramble);
+        return { solution: result.moves.join(" "), phases: result.phases };
+      } catch (error) {
+        if (error instanceof FourByFourScrambleError) throw new PuzzleSolveError("invalid-scramble", String(error));
+        throw error;
+      }
     }
     if (puzzle === "444red") {
       const { solveFourByFourScramble, FourByFourScrambleError } = await import(

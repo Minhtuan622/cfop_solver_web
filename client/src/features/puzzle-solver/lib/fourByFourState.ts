@@ -24,11 +24,18 @@ export function fourColorCountsMatch(state: string): boolean {
 export type FourByFourStateSolution = { setup: string; solution: string; phases: SolutionPhase[] };
 
 /** Giải 4×4 từ chuỗi 96 nhãn dán. Trạng thái không hợp lệ (đếm màu, góc, cạnh) báo `invalid-state`. */
-export async function solveFourByFourState(state: string): Promise<FourByFourStateSolution> {
+export async function solveFourByFourState(
+  state: string,
+  method: "reduction" | "yau" | "hoya" | "bld" = "reduction"
+): Promise<FourByFourStateSolution> {
   if (!fourColorCountsMatch(state)) throw new PuzzleSolveError("invalid-state");
-  const { solveFourByFour } = await import("@/features/beginner/lib/fourByFourReduction");
   try {
-    const found = solveFourByFour(state);
+    const found =
+      method === "reduction"
+        ? (await import("@/features/beginner/lib/fourByFourReduction")).solveFourByFour(state)
+        : method === "bld"
+          ? (await import("@/features/beginner/lib/fourByFourBld")).solveFourByFourBld(state)
+          : await (await import("@/features/beginner/lib/fourByFourYauHoya")).solveFourByFourMethod(method, state);
     const solution = found.moves.join(" ");
     return { setup: invertAlgorithm(solution), solution, phases: found.phases };
   } catch {
