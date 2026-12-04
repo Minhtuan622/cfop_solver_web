@@ -62,7 +62,7 @@ export function StudyPracticeCard({
   const percent = Math.min(100, Math.round((reviewedToday / Math.max(1, dailyGoal)) * 100));
 
   const topBar = (
-    <div className="flex items-center justify-between gap-3 pb-4">
+    <div className="flex items-center justify-between gap-3 pb-3 sm:pb-4">
       <Button type="button" variant="ghost" size="md" icon={<ArrowLeft className="text-base" />} onClick={onExit}>
         {t("study.practice.exit")}
       </Button>
@@ -107,7 +107,7 @@ export function StudyPracticeCard({
   return (
     <div>
       {topBar}
-      <section className="rounded-card bg-surface p-5 sm:p-6" aria-label={t("study.caseLabel")}>
+      <section className="rounded-card bg-surface p-4 sm:p-6" aria-label={t("study.caseLabel")}>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="mb-1 text-xs font-semibold tracking-[0.12em] text-muted uppercase">
@@ -126,11 +126,11 @@ export function StudyPracticeCard({
           </span>
         </div>
 
-        <div className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div className="mt-3 grid grid-cols-1 gap-4 sm:mt-5 sm:gap-6 lg:grid-cols-2">
           <div className="flex min-w-0 flex-col gap-3">
-            <div className="flex items-center justify-center rounded-card bg-surface-2 p-5">
+            <div className="flex items-center justify-center rounded-card bg-surface-2 p-3 sm:p-5">
               {view === "2d" ? (
-                <div className="w-full max-w-64">
+                <div className="w-full max-w-52 sm:max-w-64">
                   <CaseDiagramImage
                     lane="cfop"
                     state={`cfop:${activeCase.id}`}
@@ -193,7 +193,7 @@ export function StudyPracticeCard({
 
           <div className="flex min-w-0 flex-col gap-3">
             <CaseScrambleRow eventId="333" scramble={invertAlgorithm(activeCase.algorithm)} />
-            <div className="rounded-card bg-surface-2 p-5">
+            <div className="rounded-card bg-surface-2 p-3 sm:p-5">
               <SolveTimer
                 key={timerVersion}
                 onComplete={onTimerComplete}
@@ -229,7 +229,7 @@ export function StudyPracticeCard({
           </div>
         </div>
       </section>
-      <p className="mt-3 text-center text-sm text-muted">{t("study.practice.nextHint")}</p>
+      <p className="mt-3 text-center text-sm text-muted max-sm:hidden">{t("study.practice.nextHint")}</p>
     </div>
   );
 }
