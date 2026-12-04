@@ -5,9 +5,9 @@
 
 export type StageId = 0 | 1 | 2 | 3;
 
-/** Loại khối có lộ trình riêng: 3×3 (mặc định), 2×2 và 4×4. */
-export type TrackId = "333" | "222" | "444";
-export const TRACKS: readonly TrackId[] = ["333", "222", "444"];
+/** Loại khối có lộ trình riêng: 3×3 (mặc định), 2×2, 4×4 và 5×5. */
+export type TrackId = "333" | "222" | "444" | "555";
+export const TRACKS: readonly TrackId[] = ["333", "222", "444", "555"];
 
 /** Mốc qua chặng. `lessons`: học hết các bài của chặng; còn lại đo bằng dữ liệu Bấm giờ. */
 export type MilestoneKind =
@@ -19,7 +19,9 @@ export type MilestoneKind =
   | "twoBasic"
   | "twoSpeed"
   | "fourBasic"
-  | "fourSpeed";
+  | "fourSpeed"
+  | "fiveBasic"
+  | "fiveSpeed";
 
 export type LearnAlg = {
   /** Tên hiển thị (tên công thức quốc tế, không dịch). */
@@ -44,7 +46,7 @@ export type LearnLesson = {
   /** Bài đặc biệt có phần tương tác riêng. */
   kind?: "notation" | "glossary" | "quiz";
   /** Khối dùng cho các alg minh hoạ; mặc định 3×3. */
-  demo?: "222" | "444";
+  demo?: "222" | "444" | "555";
 };
 
 export type LearnStage = {
@@ -69,6 +71,7 @@ const solveSample = (kind: string, scramble: string, labelKey: string): LessonAc
   labelKey,
 });
 const REVIEW_TWO: LessonAction = { href: "/learn/review?lane=2x2", labelKey: "learn.action.review" };
+const REVIEW_FIVE: LessonAction = { href: "/learn/review?lane=l2e", labelKey: "learn.action.review" };
 const REVIEW_FOUR: LessonAction = { href: "/learn/review?lane=4x4", labelKey: "learn.action.review" };
 const SOLVE_TWO = solveSample("222lbl", "R U2 R' F2 U R U' R2 F U2", "learn.action.solveTwo");
 const FOUR_SAMPLE = "R U R' F2 Rw U2 Fw' D L2 Uw B' Rw2 U F'";
@@ -76,6 +79,11 @@ const SOLVE_FOUR = solveSample("444red", FOUR_SAMPLE, "learn.action.solveFour");
 const SOLVE_YAU = solveSample("444yau", FOUR_SAMPLE, "learn.action.solveYau");
 const SOLVE_BLD = solveSample("444bld", FOUR_SAMPLE, "learn.action.solveBld");
 const SOLVE_HOYA = solveSample("444hoya", FOUR_SAMPLE, "learn.action.solveHoya");
+const FIVE_SAMPLE = "R U R' F2 Rw U2 Fw' D L2 Uw B' 3Rw2 U F' 3Uw D2 Lw' B2 R2 U'";
+const SOLVE_FIVE = solveSample("555red", FIVE_SAMPLE, "learn.action.solveFive");
+const SOLVE_YAU_FIVE = solveSample("555yau", FIVE_SAMPLE, "learn.action.solveYauFive");
+const SOLVE_HOYA_FIVE = solveSample("555hoya", FIVE_SAMPLE, "learn.action.solveHoyaFive");
+const SOLVE_BLD_FIVE = solveSample("555bld", FIVE_SAMPLE, "learn.action.solveBldFive");
 
 export const LESSONS: readonly LearnLesson[] = [
   // Chặng 0: làm quen
@@ -326,6 +334,75 @@ export const FOUR_LESSONS: readonly LearnLesson[] = [
   { id: "p4-speed", stage: 2, steps: 4, action: { href: "/timer", labelKey: "learn.action.timer" } },
 ];
 
+// Lộ trình 5×5: Reduction (tâm X và T, ghép cạnh quanh cạnh giữa, giải như 3×3, parity), rồi Yau, Hoya và BLD.
+export const FIVE_LESSONS: readonly LearnLesson[] = [
+  // Chặng 0: làm quen
+  { id: "p5-intro", stage: 0, steps: 4, action: SOLVE_FIVE },
+  {
+    id: "p5-notation",
+    stage: 0,
+    steps: 4,
+    demo: "555",
+    algs: [
+      { name: "Rw", alg: "Rw", noteKey: "learn.alg.wide" },
+      { name: "2R", alg: "2R", noteKey: "learn.alg.inner" },
+      { name: "3R", alg: "3R", noteKey: "learn.alg.inner3" },
+      { name: "3Rw", alg: "3Rw", noteKey: "learn.alg.wide3" },
+    ],
+  },
+
+  // Chặng 1: Reduction
+  {
+    id: "p5-centers",
+    stage: 1,
+    steps: 4,
+    demo: "555",
+    algs: [
+      { name: "X-center 3-cycle", alg: "R 2U R' 2D R 2U' R' 2D'", noteKey: "learn.alg.xCenterCycle" },
+      { name: "T-center 3-cycle", alg: "Rw2 U2 Rw2 2F2 Rw2 U2 Rw2 2F2", noteKey: "learn.alg.tCenterCycle" },
+    ],
+    action: SOLVE_FIVE,
+  },
+  {
+    id: "p5-edges",
+    stage: 1,
+    steps: 4,
+    demo: "555",
+    algs: [
+      { name: "Wing 3-cycle", alg: "R U R' 2U R U' R' 2U'", noteKey: "learn.alg.wingCycle" },
+      { name: "Midge 3-cycle", alg: "Rw2 U2 Rw2 F2 Rw2 U2 Rw2 F2", noteKey: "learn.alg.midgeCycle" },
+    ],
+    action: SOLVE_FIVE,
+  },
+  { id: "p5-three", stage: 1, steps: 3, action: SOLVE_FIVE },
+  {
+    id: "p5-parity",
+    stage: 1,
+    steps: 4,
+    demo: "555",
+    algs: [{ name: "Edge parity", alg: "Rw2 B2 U2 Lw U2 Rw' U2 Rw U2 F2 Rw F2 Lw' B2 Rw2", noteKey: "learn.alg.fiveParity" }],
+    action: SOLVE_FIVE,
+  },
+
+  // Chặng 2: nâng cao
+  { id: "p5-advanced", stage: 2, steps: 4, action: { href: "/timer", labelKey: "learn.action.timer" } },
+  { id: "p5-yau", stage: 2, steps: 5, action: SOLVE_YAU_FIVE },
+  { id: "p5-hoya", stage: 2, steps: 5, action: SOLVE_HOYA_FIVE },
+  {
+    id: "p5-bld",
+    stage: 2,
+    steps: 6,
+    demo: "555",
+    algs: [
+      { name: "X-center 3-cycle", alg: "R 2U R' 2D R 2U' R' 2D'", noteKey: "learn.alg.xCenterCycle" },
+      { name: "Midge 3-cycle", alg: "Rw2 U2 Rw2 F2 Rw2 U2 Rw2 F2", noteKey: "learn.alg.midgeCycle" },
+    ],
+    action: SOLVE_BLD_FIVE,
+  },
+  { id: "p5-review", stage: 2, steps: 3, action: REVIEW_FIVE },
+  { id: "p5-speed", stage: 2, steps: 4, action: { href: "/timer", labelKey: "learn.action.timer" } },
+];
+
 export const TRACK_STAGES: Record<TrackId, readonly LearnStage[]> = {
   "333": STAGES,
   "222": [
@@ -338,13 +415,18 @@ export const TRACK_STAGES: Record<TrackId, readonly LearnStage[]> = {
     { id: 1, milestone: "fourBasic" },
     { id: 2, milestone: "fourSpeed" },
   ],
+  "555": [
+    { id: 0, milestone: "lessons" },
+    { id: 1, milestone: "fiveBasic" },
+    { id: 2, milestone: "fiveSpeed" },
+  ],
 };
 
 /** Mọi bài của mọi loại khối (id không trùng nhau). */
-export const ALL_LESSONS: readonly LearnLesson[] = [...LESSONS, ...TWO_LESSONS, ...FOUR_LESSONS];
+export const ALL_LESSONS: readonly LearnLesson[] = [...LESSONS, ...TWO_LESSONS, ...FOUR_LESSONS, ...FIVE_LESSONS];
 
 export const lessonsOfTrack = (track: TrackId): readonly LearnLesson[] =>
-  track === "222" ? TWO_LESSONS : track === "444" ? FOUR_LESSONS : LESSONS;
+  track === "222" ? TWO_LESSONS : track === "444" ? FOUR_LESSONS : track === "555" ? FIVE_LESSONS : LESSONS;
 
 export const lessonsOfStage = (stage: StageId, track: TrackId = "333"): LearnLesson[] =>
   lessonsOfTrack(track).filter(lesson => lesson.stage === stage);

@@ -4,7 +4,8 @@ import { SolutionStage } from "./SolutionStage";
 import { PuzzleStatePainter } from "./PuzzleStatePainter";
 import { ClockDialEditor } from "./ClockDialEditor";
 import { FourByFourStatePainter } from "./FourByFourStatePainter";
-import { FOUR_SOLVED_STATE, solveFourByFourState } from "../lib/fourByFourState";
+import { nxnSolvedState } from "@/lib/nxnCube";
+import { solveFiveByFiveState, solveFourByFourState } from "../lib/fourByFourState";
 import { CLOCK_DIAL_COUNT } from "../lib/clockEngine";
 import { invertClockAlgorithm } from "../lib/clockSolver";
 import { PanelHeader, Surface } from "@/components/ui/DesignSystem";
@@ -55,9 +56,17 @@ export function OtherPuzzleSolver({
   const [painting, setPainting] = useState<Painting>({});
   const [brush, setBrush] = useState("");
   const isClock = puzzle === "clock";
-  const isFourByFour = puzzle === "444red" || puzzle === "444yau" || puzzle === "444hoya" || puzzle === "444bld";
-  const fourMethod = puzzle === "444yau" ? "yau" : puzzle === "444hoya" ? "hoya" : puzzle === "444bld" ? "bld" : "reduction";
-  const [fourState, setFourStateRaw] = useState(FOUR_SOLVED_STATE);
+  const isFiveByFive = puzzle === "555red" || puzzle === "555yau" || puzzle === "555hoya" || puzzle === "555bld";
+  const isFourByFour = isFiveByFive || puzzle === "444red" || puzzle === "444yau" || puzzle === "444hoya" || puzzle === "444bld";
+  const bigSize = isFiveByFive ? 5 : 4;
+  const fourMethod = puzzle.endsWith("yau") ? "yau" : puzzle.endsWith("hoya") ? "hoya" : puzzle.endsWith("bld") ? "bld" : "reduction";
+  const [fourState, setFourStateRaw] = useState(() => nxnSolvedState(bigSize));
+  useEffect(() => {
+    // Đổi giữa 4×4 và 5×5: đổi số nhãn dán nên bỏ trạng thái cũ.
+    setFourStateRaw(current => (current.length === 6 * bigSize * bigSize ? current : nxnSolvedState(bigSize)));
+    fourHistory.current = { past: [], future: [] };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [bigSize]);
   const [fourBrush, setFourBrush] = useState("U");
   const fourHistory = useRef<{ past: string[]; future: string[] }>({ past: [], future: [] });
   const [, bumpFourHistory] = useState(0);
@@ -159,7 +168,7 @@ export function OtherPuzzleSolver({
         return;
       }
       if (isFourByFour) {
-        const found = await solveFourByFourState(fourState, fourMethod);
+        const found = await (isFiveByFive ? solveFiveByFiveState : solveFourByFourState)(fourState, fourMethod);
         setResult({
           scramble: found.setup,
           solution: found.solution,
@@ -249,6 +258,7 @@ export function OtherPuzzleSolver({
                 />
               ) : isFourByFour ? (
                 <FourByFourStatePainter
+                  size={bigSize}
                   value={fourState}
                   onChange={next => {
                     setFourState(next);

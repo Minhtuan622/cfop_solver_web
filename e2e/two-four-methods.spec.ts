@@ -78,3 +78,22 @@ test("lộ trình: chuyển giữa 3×3, 2×2 và 4×4", async ({ page }) => {
   await page.reload();
   await expect(page.getByRole("heading", { name: "Học giải Rubik 4×4 từ con số 0" })).toBeVisible();
 });
+
+for (const [kind, label, phases] of [
+  ["555red", "Reduction", [/^Ghép tâm/, /^Ghép cạnh/, /^PLL/]],
+  ["555yau", "Yau", [/^Ghép hai tâm đối diện/, /^Ghép tám cạnh còn lại/, /^PLL/]],
+  ["555hoya", "Hoya", [/^Ghép bốn tâm/, /^Ghép tám cạnh còn lại/, /^PLL/]],
+  ["555bld", "BLD", [/^Wing/, /^Góc/, /^Tâm X/]],
+] as const) {
+  test(`5×5 ${label}: link mẫu tự giải theo các giai đoạn`, async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", error => errors.push(String(error).slice(0, 200)));
+    await anonymous(page);
+    await page.goto(`/learn/solve?k=${kind}&s=${encodeURIComponent("R U R' F2 Rw U2 Fw' D L2 Uw B' 3Rw2 U F' 3Uw D2 Lw' B2 R2 U'")}`);
+    const solution = page.getByRole("region", { name: "Lời giải" });
+    await expect(solution).toBeVisible({ timeout: 180_000 });
+    for (const phase of phases) await expect(solution.getByRole("heading", { name: phase }).first()).toBeVisible();
+    await expect(page.getByRole("alert")).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+}
