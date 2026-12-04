@@ -41,7 +41,7 @@ export function CaseScrambleRow({ eventId, scramble }: CasePractice) {
     }
   };
   return (
-    <div className="mt-4 rounded-xl bg-surface-2 p-3" data-testid="case-scramble">
+    <div className="mt-3 rounded-xl bg-surface-2 p-3 sm:mt-4" data-testid="case-scramble">
       <p className="mb-1 text-xs font-semibold tracking-[0.12em] text-muted uppercase">
         {t("caseScramble.title")}
       </p>
@@ -51,8 +51,8 @@ export function CaseScrambleRow({ eventId, scramble }: CasePractice) {
       >
         {text}
       </p>
-      <p className="mb-3 text-xs text-muted">{t("caseScramble.hint")}</p>
-      <div className="flex flex-wrap items-center gap-2">
+      <p className="mb-3 text-xs text-muted max-sm:hidden">{t("caseScramble.hint")}</p>
+      <div className="mt-2 flex flex-wrap items-center gap-2 sm:mt-0">
         <Button variant="soft" size="sm" onClick={() => void copy()}>
           {copied ? t("caseScramble.copied") : t("caseScramble.copy")}
         </Button>

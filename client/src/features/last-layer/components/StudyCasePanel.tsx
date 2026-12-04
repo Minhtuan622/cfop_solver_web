@@ -1,4 +1,6 @@
 import { Check, Dices, Sparkles } from "@/components/ui/Icon";
+import { RoundButton } from "@/components/ui/DesignSystem";
+import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
 import { lazy, Suspense } from "react";
 import { CubeNet } from "@/components/common/CubeNet";
 import {
@@ -54,6 +56,7 @@ export function StudyCasePanel({
   scrambleEvent = "333",
 }: StudyCasePanelProps) {
   const { t, language } = useLanguage();
+  const phone = useMediaQuery("(max-width: 639px)");
 
   if (!activeCase) {
     return (
@@ -87,9 +90,9 @@ export function StudyCasePanel({
       className="h-full rounded-card bg-surface"
       aria-label={t("study.caseLabel")}
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-6">
+      <div className="flex items-center justify-between gap-3 px-4 py-3 sm:flex-wrap sm:px-6 sm:py-4">
         <div className="min-w-0">
-          <p className="mb-1 text-xs font-semibold tracking-[0.12em] text-muted uppercase">
+          <p className="mb-1 text-xs font-semibold tracking-[0.12em] text-muted uppercase max-sm:hidden">
             {t("study.caseLabel")}
           </p>
           <h2 className="text-base font-semibold tracking-tight text-ink">
@@ -98,19 +101,30 @@ export function StudyCasePanel({
               : `${activeCase.family.toUpperCase()} · ${activeCase.group} · ${activeCase.id}`}
           </h2>
         </div>
-        <span
-          className={
-            mastered
-              ? "inline-flex items-center rounded-full bg-success px-2.5 py-1 text-[11px] font-semibold text-on-success"
-              : "inline-flex items-center rounded-full bg-surface-3 px-2.5 py-1 text-[11px] font-semibold text-ink"
-          }
-        >
-          {mastered ? t("study.mastered") : t("study.learning")}
-        </span>
+        <div className="flex items-center gap-2">
+          <span
+            className={
+              mastered
+                ? "inline-flex items-center rounded-full bg-success px-2.5 py-1 text-[11px] font-semibold text-on-success"
+                : "inline-flex items-center rounded-full bg-surface-3 px-2.5 py-1 text-[11px] font-semibold text-ink"
+            }
+          >
+            {mastered ? t("study.mastered") : t("study.learning")}
+          </span>
+          {phone ? (
+            <RoundButton
+              size="sm"
+              label={t("study.chooseNext")}
+              icon={<Dices />}
+              onClick={onChooseNext}
+              disabled={!canChooseNext}
+            />
+          ) : null}
+        </div>
       </div>
 
-      <div className="p-5 sm:p-6">
-        <div className="mb-4 flex justify-end">
+      <div className="p-4 pt-0 sm:p-6">
+        <div className="mb-4 flex justify-end max-sm:hidden">
           <Button
             type="button"
             variant="secondary"
@@ -124,7 +138,7 @@ export function StudyCasePanel({
           </Button>
         </div>
 
-        <div className="grid grid-cols-12 gap-6">
+        <div className="grid grid-cols-12 gap-4 sm:gap-6">
           <div className="col-span-12 lg:col-span-7">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <div
@@ -232,7 +246,7 @@ export function StudyCasePanel({
                 <p className="mb-1 text-sm font-semibold tracking-wide text-muted uppercase max-sm:hidden">
                   {t("study.recallTitle")}
                 </p>
-                <h3 className="text-base font-semibold tracking-tight text-ink">
+                <h3 className="text-base font-semibold tracking-tight text-ink max-sm:hidden">
                   {t("study.timeThisCase")}
                 </h3>
                 <p className="text-sm text-muted max-sm:hidden">{t("study.recallHint")}</p>
