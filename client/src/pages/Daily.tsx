@@ -4,7 +4,7 @@ import { SolveTimer, type TimerCompletion } from "@/components/common/SolveTimer
 import { Button, buttonClass } from "@/components/ui/Button";
 import { ChevronDown, ChevronUp, Flame, Trophy } from "@/components/ui/Icon";
 import { Select } from "@/components/ui/Select";
-import { EmptyState, PageHeader, PendingButton, SectionCard, SkeletonList } from "@/components/ui/StudioUI";
+import { EmptyState, PageHeader, PendingButton, SectionCard, SkeletonList, StatusFeedback } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
 import { formatSolveTime } from "@/lib/solveHistory";
@@ -120,7 +120,7 @@ export default function Daily() {
                 </div>
               </>
             ) : scrambleQuery.isError ? (
-              <p role="alert" className="m-0 text-sm text-ink">{t("daily.scrambleFailed")}</p>
+              <StatusFeedback tone="danger" title={t("daily.scrambleFailed")} onRetry={() => void scrambleQuery.refetch()}>{errorMessage(scrambleQuery.error, t)}</StatusFeedback>
             ) : (
               <SkeletonList rows={2} />
             )}
@@ -220,6 +220,10 @@ export default function Daily() {
             </div>
             {board.isLoading ? (
               <SkeletonList rows={5} />
+            ) : board.isError ? (
+              <StatusFeedback tone="danger" title={t("competition.loadFailedTitle")} onRetry={() => void board.refetch()}>
+                {errorMessage(board.error, t)}
+              </StatusFeedback>
             ) : board.data?.top.length ? (
               <ol className="m-0 flex list-none flex-col gap-1 p-0">
                 {board.data.top.map(row => (

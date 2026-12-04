@@ -55,35 +55,36 @@ export function PageHeader({
   eyebrow,
   actions,
   className,
-  compactOnMobile = false,
 }: {
   title: string;
   description?: string;
   eyebrow?: ReactNode;
   actions?: ReactNode;
   className?: string;
-  /** Điện thoại: giấu tiêu đề (vẫn đọc được bằng trình đọc màn hình) và mô tả, chỉ giữ phần thao tác. */
+  /** Giữ để tương thích: điện thoại luôn giấu tiêu đề (vẫn đọc được bằng trình đọc màn hình) và mô tả. */
   compactOnMobile?: boolean;
 }) {
   return (
     <header
       className={cn(
         "mb-6 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between",
-        compactOnMobile && "max-sm:mb-3 max-sm:gap-0",
+        // Điện thoại: mọi trang vào thẳng nội dung, không tiêu đề; chỉ giữ phần thao tác nếu có.
+        "max-sm:gap-0",
+        actions ? "max-sm:mb-3" : "max-sm:mb-0",
         className
       )}
     >
       <div className="min-w-0">
         {eyebrow ? (
-          <span className="mb-3 inline-flex items-center gap-2 rounded-full bg-surface-2 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-muted">
+          <span className="mb-3 inline-flex max-sm:hidden items-center gap-2 rounded-full bg-surface-2 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-muted">
             {eyebrow}
           </span>
         ) : null}
-        <h1 className={cn("text-3xl font-bold tracking-tight text-ink sm:text-4xl", compactOnMobile && "max-sm:sr-only")}>
+        <h1 className={cn("text-3xl font-bold tracking-tight text-ink sm:text-4xl", "max-sm:sr-only")}>
           {title}
         </h1>
         {description ? (
-          <p className={cn("mt-2 max-w-3xl text-sm leading-relaxed text-muted sm:text-base", compactOnMobile && "max-sm:hidden")}>
+          <p className={cn("mt-2 max-w-3xl text-sm leading-relaxed text-muted sm:text-base", "max-sm:hidden")}>
             {description}
           </p>
         ) : null}
@@ -116,7 +117,7 @@ export function SectionCard({
       )}
     >
       {title || description || actions ? (
-        <div className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-start sm:justify-between sm:px-6 sm:py-4">
+        <div className="flex flex-col gap-3 px-4 pb-2 pt-4 sm:flex-row sm:items-start sm:justify-between sm:px-6 sm:py-4">
           <div>
             {title ? (
               <h2 className="text-lg font-semibold text-ink">{title}</h2>
@@ -130,7 +131,7 @@ export function SectionCard({
           ) : null}
         </div>
       ) : null}
-      <div className="p-4 sm:p-6">{children}</div>
+      <div className={cn("p-4 sm:p-6", (title || description || actions) && "max-sm:pt-0")}>{children}</div>
     </section>
   );
 }

@@ -1,5 +1,8 @@
-import type { ReactNode } from "react";
-import { Check, Dices, Eye, EyeOff } from "@/components/ui/Icon";
+import { useState, type ReactNode } from "react";
+import { Check, Dices, Eye, EyeOff, MoreHorizontal } from "@/components/ui/Icon";
+import { RoundButton } from "@/components/ui/DesignSystem";
+import { OptionsGroup, OptionsRow, OptionsSheet } from "@/components/common/OptionsSheet";
+import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
 import {
   SolveTimer,
   type TimerCompletion,
@@ -69,6 +72,8 @@ export function CasePracticePanel<Case extends { name: string; algorithm: string
   caseScramble,
 }: CasePracticePanelProps<Case>) {
   const { t } = useLanguage();
+  const phone = useMediaQuery("(max-width: 639px)");
+  const [menuOpen, setMenuOpen] = useState(false);
 
   return (
     <section
@@ -84,19 +89,29 @@ export function CasePracticePanel<Case extends { name: string; algorithm: string
             {activeCase.name}
           </h2>
         </div>
-        <span
-          className={
-            mastered
-              ? "inline-flex items-center rounded-full bg-success px-2.5 py-1 text-[11px] font-semibold text-on-success"
-              : "inline-flex items-center rounded-full bg-surface-3 px-2.5 py-1 text-[11px] font-semibold text-ink"
-          }
-        >
-          {mastered ? t("study.mastered") : t("study.learning")}
-        </span>
+        <div className="flex items-center gap-2">
+          <span
+            className={
+              mastered
+                ? "inline-flex items-center rounded-full bg-success px-2.5 py-1 text-[11px] font-semibold text-on-success"
+                : "inline-flex items-center rounded-full bg-surface-3 px-2.5 py-1 text-[11px] font-semibold text-ink"
+            }
+          >
+            {mastered ? t("study.mastered") : t("study.learning")}
+          </span>
+          {phone ? (
+            <RoundButton
+              size="sm"
+              label={t("study.practice.options")}
+              icon={<MoreHorizontal />}
+              onClick={() => setMenuOpen(true)}
+            />
+          ) : null}
+        </div>
       </div>
 
       <div className="p-4 pt-0 sm:p-6">
-        <div className="mb-3 flex justify-end sm:mb-4">
+        <div className="mb-3 flex justify-end max-sm:hidden sm:mb-4">
           <Button
             type="button"
             variant="secondary"
@@ -149,7 +164,7 @@ export function CasePracticePanel<Case extends { name: string; algorithm: string
                 type="button"
                 variant="secondary"
                 size="plain"
-                className="px-3 py-1.5 text-xs"
+                className="px-3 py-1.5 text-xs max-sm:hidden"
                 onClick={onToggleMastered}
               >
                 <Check className="text-base" />
@@ -227,6 +242,26 @@ export function CasePracticePanel<Case extends { name: string; algorithm: string
           </div>
         </div>
       </div>
+      <OptionsSheet open={menuOpen} onOpenChange={setMenuOpen} title={t("study.caseLabel")}>
+        <OptionsGroup title={t("study.practice.options")}>
+          <OptionsRow
+            icon={<Dices />}
+            label={t("study.chooseNext")}
+            onClick={() => {
+              setMenuOpen(false);
+              onChooseNext();
+            }}
+          />
+          <OptionsRow
+            icon={<Check />}
+            label={mastered ? t("study.unmarkMastered") : t("study.markMastered")}
+            onClick={() => {
+              setMenuOpen(false);
+              onToggleMastered();
+            }}
+          />
+        </OptionsGroup>
+      </OptionsSheet>
     </section>
   );
 }

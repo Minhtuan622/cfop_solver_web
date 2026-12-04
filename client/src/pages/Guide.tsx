@@ -4,6 +4,7 @@ import { buttonClass } from "@/components/ui/Button";
 import {
   BarChart3,
   BookOpenCheck,
+  ChevronRight,
   Globe,
   PersonCircle,
   Puzzle,
@@ -17,6 +18,8 @@ import { PageHeader } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { InfoIconBox } from "@/features/info/components/InfoIconBox";
 import { cn } from "@/lib/utils";
+import { PillTabs } from "@/components/ui/DesignSystem";
+import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
 
 type Section = { id: string; icon: typeof Puzzle; href: string | null };
 
@@ -58,6 +61,7 @@ const groupAnchor = (id: string) => `guide-group-${id}`;
 export default function Guide() {
   const { t } = useLanguage();
   const [active, setActive] = useState(GROUPS[0].id);
+  const phone = useMediaQuery("(max-width: 639px)");
 
   useEffect(() => {
     if (typeof IntersectionObserver === "undefined") return;
@@ -84,7 +88,24 @@ export default function Guide() {
     <div className="mx-auto w-full max-w-6xl px-4 py-4 sm:px-6 lg:px-8 lg:py-6">
       <PageHeader title={t("guide.title")} description={t("guide.subtitle")} />
       <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-[14rem_1fr]">
-        <nav aria-label={t("guide.toc")} className="lg:sticky lg:top-24 lg:self-start">
+        {phone ? (
+          <PillTabs
+            variant="soft"
+            label={t("guide.toc")}
+            value={active}
+            onChange={id => {
+              setActive(id);
+              document
+                .getElementById(groupAnchor(id))
+                ?.scrollIntoView({ behavior: "smooth", block: "start" });
+            }}
+            options={GROUPS.map(group => ({
+              value: group.id,
+              label: t(`guide.group.${group.id}`),
+            }))}
+          />
+        ) : null}
+        <nav aria-label={t("guide.toc")} className="max-sm:hidden lg:sticky lg:top-24 lg:self-start">
           <ul className="m-0 grid list-none grid-cols-2 gap-1 p-0 lg:flex lg:flex-col">
             {GROUPS.map(group => (
               <li key={group.id}>
@@ -119,7 +140,26 @@ export default function Guide() {
                   {t(`guide.group.${group.id}`)}
                 </h2>
                 <ul className="m-0 flex list-none flex-col gap-1 p-0">
-                  {group.sections.map(section => (
+                  {group.sections.map(section =>
+                    phone && section.href ? (
+                      <li key={section.id}>
+                        <Link
+                          href={section.href}
+                          className="flex items-center gap-3 rounded-2xl px-2 py-3 transition-colors hover:bg-surface-2 focus-visible:ring-4 focus-visible:ring-primary/20"
+                        >
+                          <InfoIconBox icon={section.icon} />
+                          <div className="min-w-0 flex-1">
+                            <h3 className="m-0 text-sm font-semibold text-ink">
+                              {t(`guide.${section.id}.title`)}
+                            </h3>
+                            <p className="m-0 line-clamp-2 text-sm leading-relaxed text-muted">
+                              {t(`guide.${section.id}.summary`)}
+                            </p>
+                          </div>
+                          <ChevronRight className="shrink-0 text-base text-muted" aria-hidden="true" />
+                        </Link>
+                      </li>
+                    ) : (
                     <li
                       key={section.id}
                       className="flex flex-col gap-3 rounded-2xl px-2 py-3 sm:flex-row sm:items-center sm:gap-4"
@@ -144,7 +184,8 @@ export default function Guide() {
                         </Link>
                       ) : null}
                     </li>
-                  ))}
+                    )
+                  )}
                 </ul>
               </section>
             </div>

@@ -49,7 +49,7 @@ export function CatalogCaseCard({
           onToggleSelected();
         }}
     >
-      <div className="p-5 sm:p-6">
+      <div className="p-4 sm:p-6">
         <div className="flex items-start justify-between gap-2">
           <Preview
             state={catalogCase.state}
@@ -81,10 +81,10 @@ export function CatalogCaseCard({
             ) : null}
           </div>
         </div>
-        <strong className="mt-4 block">
+        <strong className="mt-3 block sm:mt-4">
           {catalogCase.name ?? catalogCase.id}
         </strong>
-        <small className="text-muted mt-1 block">
+        <small className="text-muted mt-1 block max-sm:hidden">
           {catalogCase.family.toUpperCase()} ·{" "}
           {catalogCase.group}
         </small>
@@ -99,7 +99,7 @@ export function CatalogCaseCard({
             type="button"
             variant="outline"
             size="plain"
-            className="mt-4 px-3 py-1.5 text-xs"
+            className="mt-3 px-3 py-1.5 text-xs sm:mt-4"
             onClick={onStudy}
           >
             {t("study.studyThisCase")}

@@ -2,6 +2,8 @@ import {
   type ReactNode,
 } from "react";
 import { cn } from "@/lib/utils";
+import { Button } from "./Button";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const feedbackTones = {
   info: "bg-info-soft text-ink",
@@ -9,30 +11,46 @@ const feedbackTones = {
   warning: "bg-warning-soft text-ink",
   danger: "bg-danger-soft text-ink",
   secondary: "bg-surface-2 text-ink",
+  /** Nằm trong thẻ có sẵn: không nền, không đệm, tránh thẻ lồng thẻ. */
+  plain: "bg-transparent text-ink",
 } as const;
 
 export function StatusFeedback({
   tone = "info",
   title,
   action,
+  onRetry,
   children,
 }: {
   tone?: keyof typeof feedbackTones;
   title?: string;
   action?: ReactNode;
+  /** Có thì hiện nút "Thử lại" gọi lại phép tải đã lỗi. */
+  onRetry?: () => void;
   children: ReactNode;
 }) {
+  const { t } = useLanguage();
   return (
     <div
       className={cn(
-        "flex flex-col gap-1 rounded-panel px-4 py-3 text-sm",
+        "flex flex-col gap-1 text-sm",
+        tone !== "plain" && "rounded-panel px-4 py-3",
         feedbackTones[tone]
       )}
       role={tone === "danger" ? "alert" : "status"}
     >
       {title ? <p className="font-semibold">{title}</p> : null}
       <div>{children}</div>
-      {action ? <div className="mt-2">{action}</div> : null}
+      {action || onRetry ? (
+        <div className="mt-2 flex flex-wrap gap-2">
+          {action}
+          {onRetry ? (
+            <Button type="button" variant="secondary" size="sm" onClick={onRetry}>
+              {t("common.retry")}
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -43,17 +61,21 @@ export function EmptyState({
   description,
   action,
   className,
+  flat = false,
 }: {
   icon?: ReactNode;
   title: ReactNode;
   description?: ReactNode;
   action?: ReactNode;
   className?: string;
+  /** Nằm trong thẻ có sẵn: không nền riêng. */
+  flat?: boolean;
 }) {
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center gap-3 rounded-card bg-surface-2/50 px-6 py-12 text-center",
+        "flex flex-col items-center justify-center gap-3 px-6 py-12 text-center",
+        flat ? "max-sm:px-2 max-sm:py-6" : "rounded-card bg-surface-2/50",
         className
       )}
     >

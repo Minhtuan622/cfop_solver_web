@@ -106,7 +106,7 @@ export function MyCompetitionsPanel() {
   if (mineQuery.isLoading) return <SkeletonList rows={4} label={t("wca.mine.loading")} />;
   if (mineQuery.isError)
     return (
-      <StatusFeedback tone="danger" title={t("wca.mine.loadFailed")}>
+      <StatusFeedback tone="danger" title={t("wca.mine.loadFailed")} onRetry={() => void mineQuery.refetch()}>
         {errorMessage(mineQuery.error, t)}
       </StatusFeedback>
     );

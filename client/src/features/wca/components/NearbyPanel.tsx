@@ -124,7 +124,7 @@ export function NearbyPanel() {
       {geoError ? <p className="mb-3 mt-0 text-xs text-danger">{t("wcax.nearby.locationDenied")}</p> : null}
       {query.isLoading ? <SkeletonList rows={4} label={t("wca.loading")} /> : null}
       {query.isError ? (
-        <StatusFeedback tone="danger" title={t("wca.loadFailed")}>
+        <StatusFeedback tone="danger" title={t("wca.loadFailed")} onRetry={() => void query.refetch()}>
           {errorMessage(query.error, t)}
         </StatusFeedback>
       ) : null}

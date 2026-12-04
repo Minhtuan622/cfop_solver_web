@@ -1,11 +1,15 @@
 import {
   forwardRef,
+  useState,
   type ButtonHTMLAttributes,
   type ElementType,
   type InputHTMLAttributes,
   type ReactNode,
 } from "react";
 import { cn } from "@/lib/utils";
+import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
+import { Check, ChevronDown } from "./Icon";
+import { Sheet } from "./Sheet";
 import { IconButton } from "./StudioUI";
 
 export function Surface({
@@ -164,11 +168,93 @@ export function PillGroup<T extends string>({
   );
 }
 
+/** Điện thoại: quá ngần này lựa chọn thì thanh tab thu thành một nút, chạm mở bảng trượt để chọn. */
+const PHONE_TAB_LIMIT = 3;
+
+function PillPicker<T extends string>({
+  value,
+  onChange,
+  options,
+  label,
+  className,
+}: {
+  value: T;
+  onChange: (next: T) => void;
+  options: PillOption<T>[];
+  label?: string;
+  className?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const current = options.find(option => option.value === value);
+  return (
+    <>
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        aria-label={label}
+        onClick={() => setOpen(true)}
+        className={cn(
+          "inline-flex max-w-full items-center justify-between gap-2 rounded-full bg-surface-2 px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-surface-3 focus-visible:ring-4 focus-visible:ring-primary/20",
+          className
+        )}
+      >
+        <span className="flex min-w-0 items-center gap-2 truncate">
+          {current?.icon}
+          {current?.label}
+        </span>
+        <ChevronDown className="shrink-0 text-base text-muted" aria-hidden="true" />
+      </button>
+      <Sheet open={open} onOpenChange={setOpen} title={label ?? ""}>
+        <div role="radiogroup" aria-label={label} className="flex flex-col gap-2 px-2 pb-2 pt-1">
+          {options.map(option => {
+            const active = option.value === value;
+            return (
+              <button
+                key={option.value}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                aria-label={option.ariaLabel}
+                onClick={() => {
+                  onChange(option.value);
+                  setOpen(false);
+                }}
+                className={cn(
+                  "flex min-h-12 w-full items-center gap-3 rounded-panel px-3.5 py-2.5 text-left text-sm transition-colors focus-visible:ring-4 focus-visible:ring-primary/20",
+                  active
+                    ? "bg-primary-soft font-semibold text-primary"
+                    : "bg-surface-2 text-ink hover:bg-surface-3"
+                )}
+              >
+                {option.icon}
+                <span className="min-w-0 flex-1">{option.label}</span>
+                {active ? <Check className="shrink-0 text-base" aria-hidden="true" /> : null}
+              </button>
+            );
+          })}
+        </div>
+      </Sheet>
+    </>
+  );
+}
+
 export function PillTabs<T extends string>({
   variant,
   className,
   ...group
 }: Parameters<typeof PillGroup<T>>[0] & { variant?: "solid" | "soft" }) {
+  const phone = useMediaQuery("(max-width: 639px)");
+  if (phone && group.options.length > PHONE_TAB_LIMIT) {
+    return (
+      <PillPicker
+        value={group.value}
+        onChange={group.onChange}
+        options={group.options}
+        label={group.label}
+        className={className}
+      />
+    );
+  }
   return (
     <PillBar
       variant={variant}
