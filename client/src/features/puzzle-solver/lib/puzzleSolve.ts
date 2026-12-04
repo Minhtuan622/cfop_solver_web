@@ -1,7 +1,7 @@
 import type { TimerEventId } from "@/lib/timerEvents";
 import type { PuzzleId } from "@/features/puzzle-3d/lib/puzzleIds";
 
-export type OtherPuzzleId = "222" | "pyram" | "skewb" | "minx" | "clock" | "sq1" | "333fm" | "333roux" | "333lbl" | "222lbl" | "444red" | "444yau" | "444hoya" | "444bld";
+export type OtherPuzzleId = "222" | "pyram" | "skewb" | "minx" | "clock" | "sq1" | "333fm" | "333roux" | "333lbl" | "222lbl" | "444red" | "444yau" | "444hoya" | "444bld" | "555red" | "555yau" | "555hoya" | "555bld";
 
 export type OtherPuzzleInfo = {
   eventId: TimerEventId;
@@ -27,17 +27,21 @@ export const OTHER_PUZZLES: Record<OtherPuzzleId, OtherPuzzleInfo> = {
   "444yau": { eventId: "444", scrambleEventId: "444", inPicker: true, puzzle: "4x4x4", labelKey: "otherPuzzles.puzzle.444yau" },
   "444hoya": { eventId: "444", scrambleEventId: "444", inPicker: true, puzzle: "4x4x4", labelKey: "otherPuzzles.puzzle.444hoya" },
   "444bld": { eventId: "444bf", scrambleEventId: "444", inPicker: true, puzzle: "4x4x4", labelKey: "otherPuzzles.puzzle.444bld" },
+  "555red": { eventId: "555", scrambleEventId: "555", inPicker: true, puzzle: "5x5x5", labelKey: "otherPuzzles.puzzle.555red" },
+  "555yau": { eventId: "555", scrambleEventId: "555", inPicker: true, puzzle: "5x5x5", labelKey: "otherPuzzles.puzzle.555yau" },
+  "555hoya": { eventId: "555", scrambleEventId: "555", inPicker: true, puzzle: "5x5x5", labelKey: "otherPuzzles.puzzle.555hoya" },
+  "555bld": { eventId: "555bf", scrambleEventId: "555", inPicker: true, puzzle: "5x5x5", labelKey: "otherPuzzles.puzzle.555bld" },
   "333fm": { eventId: "333fm", scrambleEventId: "333", inPicker: false, puzzle: "3x3x3", labelKey: "otherPuzzles.puzzle.333fm" },
 };
 
-const PICKER_ORDER: OtherPuzzleId[] = ["333lbl", "333roux", "222lbl", "222", "444red", "444yau", "444hoya", "444bld", "pyram", "skewb", "minx", "clock", "sq1", "333fm"];
+const PICKER_ORDER: OtherPuzzleId[] = ["333lbl", "333roux", "222lbl", "222", "444red", "444yau", "444hoya", "444bld", "555red", "555yau", "555hoya", "555bld", "pyram", "skewb", "minx", "clock", "sq1", "333fm"];
 export const OTHER_PUZZLE_IDS = PICKER_ORDER.filter(id => OTHER_PUZZLES[id].inPicker);
 
 export const MAX_SCRAMBLE_LENGTH = 400;
 
 // Puzzles that are solved by a named method, stage by stage, instead of by one
 // shortest-solution search.
-const METHOD_PUZZLES: readonly OtherPuzzleId[] = ["333lbl", "333roux", "222lbl", "222", "444red", "444yau", "444hoya", "444bld", "pyram", "skewb", "clock", "minx", "sq1"];
+const METHOD_PUZZLES: readonly OtherPuzzleId[] = ["333lbl", "333roux", "222lbl", "222", "444red", "444yau", "444hoya", "444bld", "555red", "555yau", "555hoya", "555bld", "pyram", "skewb", "clock", "minx", "sq1"];
 export function hasMethodPhases(puzzle: OtherPuzzleId) {
   return METHOD_PUZZLES.includes(puzzle);
 }
@@ -185,6 +189,22 @@ export const cubingEngine: SolveEngine = {
       }
       const result = solveTwoByTwoBeginner(state);
       return { solution: result.moves.join(" "), phases: result.phases };
+    }
+    if (puzzle === "555red" || puzzle === "555yau" || puzzle === "555hoya" || puzzle === "555bld") {
+      try {
+        if (puzzle === "555bld") {
+          const { solveBigCubeBldScramble } = await import("@/features/beginner/lib/bigCube/bigCubeBld");
+          const result = await solveBigCubeBldScramble(5, scramble);
+          return { solution: result.moves.join(" "), phases: result.phases };
+        }
+        const { solveBigCubeMethodScramble } = await import("@/features/beginner/lib/bigCube/bigCubeSolver");
+        const method = puzzle === "555yau" ? "yau" : puzzle === "555hoya" ? "hoya" : "red";
+        const result = await solveBigCubeMethodScramble(5, method, scramble);
+        return { solution: result.moves.join(" "), phases: result.phases };
+      } catch (error) {
+        if (/Nước đi không hợp lệ|empty/.test(String(error))) throw new PuzzleSolveError("invalid-scramble", String(error));
+        throw error;
+      }
     }
     if (puzzle === "444bld") {
       const { solveFourByFourBldScramble } = await import("@/features/beginner/lib/fourByFourBld");

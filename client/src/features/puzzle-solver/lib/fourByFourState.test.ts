@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { applyNxnMoves, nxnStateFromScramble } from "@/lib/nxnCube";
-import { FOUR_SOLVED_STATE, fourColorCountsMatch, solveFourByFourState } from "./fourByFourState";
+import { applyNxnMoves, nxnSolvedState, nxnStateFromScramble } from "@/lib/nxnCube";
+import { FOUR_SOLVED_STATE, cubeColorCountsMatch, fourColorCountsMatch, solveFiveByFiveState, solveFourByFourState } from "./fourByFourState";
 
 describe("solveFourByFourState", () => {
   it("giải trạng thái tô màu từ scramble và setup tái tạo đúng trạng thái đó", async () => {
@@ -38,4 +38,30 @@ describe("solveFourByFourState với Yau và Hoya", () => {
     expect(applyNxnMoves(4, state, result.solution)).toBe(FOUR_SOLVED_STATE);
     expect(result.phases.some(phase => phase.name.startsWith(method))).toBe(true);
   }, 120_000);
+});
+
+describe("solveFiveByFiveState", () => {
+  const solved = nxnSolvedState(5);
+  const scramble = "R U R' F2 Rw U2 Fw' D L2 Uw B' 3Rw2 U F' 3Uw D2 Lw' B2 R2 U'";
+
+  it.each(["reduction", "yau", "hoya", "bld"] as const)("giải trạng thái 150 nhãn dán bằng %s", async method => {
+    const state = applyNxnMoves(5, solved, scramble);
+    expect(cubeColorCountsMatch(5, state)).toBe(true);
+    const result = await solveFiveByFiveState(state, method);
+    expect(applyNxnMoves(5, solved, result.setup)).toBe(state);
+    expect(applyNxnMoves(5, state, result.solution)).toBe(solved);
+  }, 180_000);
+
+  it("khối đã giải không cần nước đi", async () => {
+    expect((await solveFiveByFiveState(solved)).solution).toBe("");
+  });
+
+  it("báo invalid-state khi sai số màu hoặc góc bị vặn", async () => {
+    const bad = "R" + solved.slice(1);
+    expect(cubeColorCountsMatch(5, bad)).toBe(false);
+    await expect(solveFiveByFiveState(bad)).rejects.toMatchObject({ code: "invalid-state" });
+    const chars = solved.split("");
+    [chars[24], chars[25]] = [chars[25]!, chars[24]!];
+    await expect(solveFiveByFiveState(chars.join(""))).rejects.toMatchObject({ code: "invalid-state" });
+  });
 });

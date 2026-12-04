@@ -173,7 +173,7 @@ function fixParity(state: State, moves: string[], preserved: ReadonlySet<number>
   return current;
 }
 
-function mapCfopPhases(phases: readonly { name: string; moves: string[] }[]): LblPhase[] {
+export function mapCfopPhases(phases: readonly { name: string; moves: string[] }[]): LblPhase[] {
   const out: LblPhase[] = [];
   for (const phase of phases) {
     if (!phase.moves.length) continue;
@@ -229,7 +229,7 @@ async function warmCfop() {
 }
 
 /** Giải khối 3×3 cuối: CFOP, rơi về layer-by-layer nếu CFOP không chạy được. */
-async function solveThreeByThree(facelets: string, solver: ThreeByThreeSolver): Promise<ThreeByThreeSolution> {
+export async function solveThreeByThree(facelets: string, solver: ThreeByThreeSolver): Promise<ThreeByThreeSolution> {
   try {
     return await solver(facelets);
   } catch {

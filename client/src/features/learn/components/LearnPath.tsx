@@ -158,7 +158,7 @@ export function LearnPath() {
                   {t("learn.path.milestone")}: {t(`learn.milestone.${stage.milestone}`)}
                   {milestone.met
                     ? ` · ${t("learn.path.milestoneMet")}`
-                    : stage.milestone === "cfop" || stage.milestone === "twoSpeed" || stage.milestone === "fourSpeed"
+                    : stage.milestone === "cfop" || stage.milestone === "twoSpeed" || stage.milestone === "fourSpeed" || stage.milestone === "fiveSpeed"
                       ? ""
                       : ` · ${t("learn.path.milestoneProgress", {
                           have: milestone.have,

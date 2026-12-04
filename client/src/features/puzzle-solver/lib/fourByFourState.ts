@@ -42,3 +42,34 @@ export async function solveFourByFourState(
     throw new PuzzleSolveError("invalid-state");
   }
 }
+
+/** Số nhãn dán mỗi màu của khối n×n (n²). */
+export const cubeStateSize = (n: number) => 6 * n * n;
+
+export function cubeColorCountsMatch(n: number, state: string): boolean {
+  if (state.length !== cubeStateSize(n)) return false;
+  const counts = fourColorCounts(state);
+  return FOUR_FACES.every(face => counts[face] === n * n);
+}
+
+/** Giải khối 5×5 từ chuỗi 150 nhãn dán (Reduction, Yau, Hoya hoặc BLD). */
+export async function solveFiveByFiveState(
+  state: string,
+  method: "reduction" | "yau" | "hoya" | "bld" = "reduction"
+): Promise<FourByFourStateSolution> {
+  if (!cubeColorCountsMatch(5, state)) throw new PuzzleSolveError("invalid-state");
+  try {
+    const found =
+      method === "bld"
+        ? (await import("@/features/beginner/lib/bigCube/bigCubeBld")).solveBigCubeBld(5, state)
+        : await (await import("@/features/beginner/lib/bigCube/bigCubeSolver")).solveBigCubeMethod(
+            5,
+            method === "reduction" ? "red" : method,
+            state
+          );
+    const solution = found.moves.join(" ");
+    return { setup: invertAlgorithm(solution), solution, phases: found.phases };
+  } catch {
+    throw new PuzzleSolveError("invalid-state");
+  }
+}
