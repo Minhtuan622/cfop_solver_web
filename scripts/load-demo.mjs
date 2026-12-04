@@ -6,6 +6,7 @@
 // dùng ảo có X-Forwarded-For riêng (giới hạn đăng nhập tính theo địa chỉ IP).
 // Mỗi người dùng ảo: mở trang, đăng nhập, rồi đọc Daily / xếp hạng / lịch sử phòng, đồng bộ cloud, nộp Daily.
 // Ba pha: nền (ít người cùng lúc), cao điểm, đột biến (mọi người cùng vào một lúc).
+import { randomInt } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { performance } from "node:perf_hooks";
@@ -116,7 +117,7 @@ async function session(index) {
   if (Math.random() < 0.5)
     await timed("daily.leaderboard(week)", user, () => trpcGet(user, "daily.leaderboard", { eventId: "333", period: "week" }));
   if (Math.random() < 0.35) {
-    await timed("competition.playerHistory", user, () => trpcGet(user, "competition.playerHistory", { accountId: knownIds[Math.floor(Math.random() * knownIds.length)] ?? 1 }));
+    await timed("competition.playerHistory", user, () => trpcGet(user, "competition.playerHistory", { accountId: knownIds.length ? knownIds[randomInt(knownIds.length)] : 1 }));
   }
 
   // Nộp Daily (409 nếu hôm nay đã nộp là bình thường) và đồng bộ cloud (ghi payload lớn).
