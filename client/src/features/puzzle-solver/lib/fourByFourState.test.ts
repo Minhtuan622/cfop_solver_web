@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { applyNxnMoves, nxnSolvedState, nxnStateFromScramble } from "@/lib/nxnCube";
-import { FOUR_SOLVED_STATE, cubeColorCountsMatch, fourColorCountsMatch, solveFiveByFiveState, solveFourByFourState } from "./fourByFourState";
+import { FOUR_SOLVED_STATE, cubeColorCountsMatch, fourColorCountsMatch, solveBigCubeState, solveFiveByFiveState, solveFourByFourState } from "./fourByFourState";
 
 describe("solveFourByFourState", () => {
   it("giải trạng thái tô màu từ scramble và setup tái tạo đúng trạng thái đó", async () => {
@@ -63,5 +63,27 @@ describe("solveFiveByFiveState", () => {
     const chars = solved.split("");
     [chars[24], chars[25]] = [chars[25]!, chars[24]!];
     await expect(solveFiveByFiveState(chars.join(""))).rejects.toMatchObject({ code: "invalid-state" });
+  });
+});
+
+describe("solveBigCubeState 6×6", () => {
+  const solved = nxnSolvedState(6);
+  const scramble = "R U R' F2 Rw U2 Fw' D L2 Uw B' 3Rw2 U F' 3Uw D2 Lw' B2 R2 U'";
+
+  it.each(["reduction", "yau", "hoya", "bld"] as const)("giải trạng thái 216 nhãn dán bằng %s", async method => {
+    const state = applyNxnMoves(6, solved, scramble);
+    expect(cubeColorCountsMatch(6, state)).toBe(true);
+    const result = await solveBigCubeState(6, state, method);
+    expect(applyNxnMoves(6, solved, result.setup)).toBe(state);
+    expect(applyNxnMoves(6, state, result.solution)).toBe(solved);
+  }, 180_000);
+
+  it("khối đã giải không cần nước đi, sai màu hoặc góc bị vặn báo invalid-state", async () => {
+    expect((await solveBigCubeState(6, solved)).solution).toBe("");
+    const bad = "R" + solved.slice(1);
+    await expect(solveBigCubeState(6, bad)).rejects.toMatchObject({ code: "invalid-state" });
+    const chars = solved.split("");
+    [chars[35], chars[36]] = [chars[36]!, chars[35]!];
+    await expect(solveBigCubeState(6, chars.join(""))).rejects.toMatchObject({ code: "invalid-state" });
   });
 });

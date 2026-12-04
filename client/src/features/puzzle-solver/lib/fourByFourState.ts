@@ -52,18 +52,19 @@ export function cubeColorCountsMatch(n: number, state: string): boolean {
   return FOUR_FACES.every(face => counts[face] === n * n);
 }
 
-/** Giải khối 5×5 từ chuỗi 150 nhãn dán (Reduction, Yau, Hoya hoặc BLD). */
-export async function solveFiveByFiveState(
+/** Giải khối 5×5 hay 6×6 từ chuỗi 150 hoặc 216 nhãn dán (Reduction, Yau, Hoya hoặc BLD). */
+export async function solveBigCubeState(
+  n: 5 | 6,
   state: string,
   method: "reduction" | "yau" | "hoya" | "bld" = "reduction"
 ): Promise<FourByFourStateSolution> {
-  if (!cubeColorCountsMatch(5, state)) throw new PuzzleSolveError("invalid-state");
+  if (!cubeColorCountsMatch(n, state)) throw new PuzzleSolveError("invalid-state");
   try {
     const found =
       method === "bld"
-        ? (await import("@/features/beginner/lib/bigCube/bigCubeBld")).solveBigCubeBld(5, state)
+        ? (await import("@/features/beginner/lib/bigCube/bigCubeBld")).solveBigCubeBld(n, state)
         : await (await import("@/features/beginner/lib/bigCube/bigCubeSolver")).solveBigCubeMethod(
-            5,
+            n,
             method === "reduction" ? "red" : method,
             state
           );
@@ -73,3 +74,6 @@ export async function solveFiveByFiveState(
     throw new PuzzleSolveError("invalid-state");
   }
 }
+
+export const solveFiveByFiveState = (state: string, method: "reduction" | "yau" | "hoya" | "bld" = "reduction") =>
+  solveBigCubeState(5, state, method);

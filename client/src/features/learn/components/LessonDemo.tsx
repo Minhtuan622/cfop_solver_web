@@ -12,6 +12,7 @@ const DEMO_PUZZLES = {
   "222": { eventId: "222", puzzle: "2x2x2" },
   "444": { eventId: "444", puzzle: "4x4x4" },
   "555": { eventId: "555", puzzle: "5x5x5" },
+  "666": { eventId: "666", puzzle: "6x6x6" },
 } as const;
 
 /**

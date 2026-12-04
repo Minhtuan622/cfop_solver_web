@@ -2,13 +2,15 @@ import { describe, expect, it } from "vitest";
 import { translate } from "@/lib/i18n";
 import { applyFastMoves, invertAlgorithm, SOLVED_FAST_STATE } from "@/lib/fastCube";
 import { applyNxnMoves, nxnSolvedState, parseNxnMoves } from "@/lib/nxnCube";
-import { getCubeModel, pieceHomes } from "@/features/beginner/lib/bigCube/bigCubeModel";
-import { PARITY_ALGS } from "@/features/beginner/lib/fourByFourReduction";
+import { getCubeModel, pieceHomes, rotationToCornerHome } from "@/features/beginner/lib/bigCube/bigCubeModel";
+import { reduceBigToThreeByThree } from "@/features/beginner/lib/bigCube/bigCubeSolver";
+import { PARITY_ALGS, threeByThreeParity } from "@/features/beginner/lib/fourByFourReduction";
 import {
   ALL_LESSONS,
   FIVE_LESSONS,
   FOUR_LESSONS,
   LESSONS,
+  SIX_LESSONS,
   TRACKS,
   TRACK_STAGES,
   TWO_LESSONS,
@@ -47,7 +49,7 @@ describe("lộ trình 2×2, 4×4 và 5×5", () => {
         expect(translate("vi", milestone), milestone).not.toBe(milestone);
       }
     }
-    for (const lesson of [...TWO_LESSONS, ...FOUR_LESSONS, ...FIVE_LESSONS]) {
+    for (const lesson of [...TWO_LESSONS, ...FOUR_LESSONS, ...FIVE_LESSONS, ...SIX_LESSONS]) {
       for (const key of ["title", "summary", ...Array.from({ length: lesson.steps }, (_, i) => `step${i + 1}`)]) {
         const full = `learn.${lesson.id}.${key}`;
         expect(translate("vi", full), full).not.toBe(full);
@@ -70,6 +72,7 @@ describe("lộ trình 2×2, 4×4 và 5×5", () => {
     expect(lessonsOfTrack("222")).toBe(TWO_LESSONS);
     expect(lessonsOfTrack("444")).toBe(FOUR_LESSONS);
     expect(lessonsOfTrack("555")).toBe(FIVE_LESSONS);
+    expect(lessonsOfTrack("666")).toBe(SIX_LESSONS);
     expect(lessonsOfTrack("333")).toBe(LESSONS);
   });
 
@@ -132,6 +135,38 @@ describe("lộ trình 2×2, 4×4 và 5×5", () => {
     expect(displaced(parity!.alg, "center:2,2") + displaced(parity!.alg, "center:0,2")).toBe(0);
   });
 
+  it("alg 6×6: 3-cycle tâm, 3-cycle wing và parity OLL", () => {
+    const model = getCubeModel(6);
+    const solved = Uint8Array.from(nxnSolvedState(6), letter => "URFDLB".indexOf(letter));
+    const labels = ["corner", "wing1", "wing3", "center:1,1", "center:3,3", "center:1,3", "center:1,3#2"];
+    const displaced = (state: Uint8Array, label: string) => {
+      const orbit = model.orbitByLabel(label);
+      return label.startsWith("center")
+        ? orbit.pieces.filter(stickers => stickers.some(sticker => state[sticker] !== solved[sticker])).length
+        : pieceHomes(model, orbit, state).filter((home, id) => home !== id).length;
+    };
+    const algs = (id: string) => SIX_LESSONS.find(lesson => lesson.id === id)!.algs!;
+    const only = (alg: string, keep: string, count: number) => {
+      const after = model.apply(solved, parseNxnMoves(alg));
+      // Mảnh tâm cùng màu giống hệt nhau: 3-cycle có hai mảnh cùng mặt chỉ đổi màu ở hai ô.
+      if (keep.startsWith("center")) expect(displaced(after, keep), alg).toBeGreaterThanOrEqual(2);
+      else expect(displaced(after, keep), alg).toBe(count);
+      for (const label of labels.filter(item => item !== keep)) expect(displaced(after, label), `${alg} ${label}`).toBe(0);
+    };
+    const [centerA, centerB] = algs("p6-centers");
+    only(centerA!.alg, "center:1,3#2", 3);
+    only(centerB!.alg, "center:1,3", 3);
+    const [outer, inner] = algs("p6-edges");
+    only(outer!.alg, "wing3", 3);
+    only(inner!.alg, "wing1", 3);
+    // Parity OLL: tâm và wing vẫn ghép đủ, nhưng 3×3 thu được có cạnh lật (OLL) mà 3×3 thật không có.
+    const [parity] = algs("p6-parity");
+    const after = model.apply(solved, parseNxnMoves(parity!.alg));
+    const turned = model.apply(after, parseNxnMoves(rotationToCornerHome(model, after).join(" ")));
+    for (const label of ["center:1,1", "center:3,3", "center:1,3", "center:1,3#2"]) expect(displaced(turned, label), label).toBe(0);
+    expect(threeByThreeParity(reduceBigToThreeByThree(6, turned))).toEqual({ oll: true, pll: false });
+  });
+
   it("tiến độ và mốc theo từng loại khối", () => {
     expect(nextLesson(EMPTY_PROGRESS, "222")?.id).toBe(TWO_LESSONS[0]!.id);
     expect(nextLesson(EMPTY_PROGRESS, "444")?.id).toBe(FOUR_LESSONS[0]!.id);
@@ -153,6 +188,7 @@ describe("lộ trình 2×2, 4×4 và 5×5", () => {
     expect(milestoneFor("fourBasic", progress, fours).met).toBe(true);
     expect(milestoneFor("fourBasic", progress, [solve("444", 700_000, 4), ...fours.slice(0, 2)]).met).toBe(false);
     expect(nextLesson(EMPTY_PROGRESS, "555")?.id).toBe(FIVE_LESSONS[0]!.id);
+    expect(nextLesson(EMPTY_PROGRESS, "666")?.id).toBe(SIX_LESSONS[0]!.id);
     const fives = [1, 2, 3].map(n => solve("555", 600_000, n));
     expect(milestoneFor("fiveBasic", progress, fives).met).toBe(true);
     expect(milestoneFor("fiveBasic", progress, [solve("555", 1_000_000, 4), ...fives.slice(0, 2)]).met).toBe(false);
@@ -160,5 +196,12 @@ describe("lộ trình 2×2, 4×4 và 5×5", () => {
     const fiveAverage = [1, 2, 3, 4, 5].map(n => solve("555", 200_000, n));
     expect(milestoneFor("fiveSpeed", progress, fiveAverage).met).toBe(true);
     expect(milestoneFor("fiveSpeed", progress, fiveAverage.map(entry => ({ ...entry, elapsedMs: 300_000 }))).met).toBe(false);
+    const sixes = [1, 2, 3].map(n => solve("666", 1_200_000, n));
+    expect(milestoneFor("sixBasic", progress, sixes).met).toBe(true);
+    expect(milestoneFor("sixBasic", progress, [solve("666", 1_600_000, 4), ...sixes.slice(0, 2)]).met).toBe(false);
+    expect(milestoneFor("sixBasic", progress, fiveAverage).met).toBe(false);
+    const sixAverage = [1, 2, 3, 4, 5].map(n => solve("666", 400_000, n));
+    expect(milestoneFor("sixSpeed", progress, sixAverage).met).toBe(true);
+    expect(milestoneFor("sixSpeed", progress, sixAverage.map(entry => ({ ...entry, elapsedMs: 500_000 }))).met).toBe(false);
   });
 });

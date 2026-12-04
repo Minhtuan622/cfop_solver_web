@@ -5,7 +5,7 @@ import { PuzzleStatePainter } from "./PuzzleStatePainter";
 import { ClockDialEditor } from "./ClockDialEditor";
 import { FourByFourStatePainter } from "./FourByFourStatePainter";
 import { nxnSolvedState } from "@/lib/nxnCube";
-import { solveFiveByFiveState, solveFourByFourState } from "../lib/fourByFourState";
+import { solveBigCubeState, solveFourByFourState } from "../lib/fourByFourState";
 import { CLOCK_DIAL_COUNT } from "../lib/clockEngine";
 import { invertClockAlgorithm } from "../lib/clockSolver";
 import { PanelHeader, Surface } from "@/components/ui/DesignSystem";
@@ -26,6 +26,8 @@ import { cn } from "@/lib/utils";
 import {
   OTHER_PUZZLES,
   PuzzleSolveError,
+  bigCubeSize,
+  isBigCubePuzzle,
   solveOtherPuzzle,
   type OtherPuzzleId,
   type PuzzleSolveResult,
@@ -56,9 +58,9 @@ export function OtherPuzzleSolver({
   const [painting, setPainting] = useState<Painting>({});
   const [brush, setBrush] = useState("");
   const isClock = puzzle === "clock";
-  const isFiveByFive = puzzle === "555red" || puzzle === "555yau" || puzzle === "555hoya" || puzzle === "555bld";
-  const isFourByFour = isFiveByFive || puzzle === "444red" || puzzle === "444yau" || puzzle === "444hoya" || puzzle === "444bld";
-  const bigSize = isFiveByFive ? 5 : 4;
+  const isBigCube = isBigCubePuzzle(puzzle);
+  const isFourByFour = isBigCube || puzzle === "444red" || puzzle === "444yau" || puzzle === "444hoya" || puzzle === "444bld";
+  const bigSize = isBigCube ? bigCubeSize(puzzle) : 4;
   const fourMethod = puzzle.endsWith("yau") ? "yau" : puzzle.endsWith("hoya") ? "hoya" : puzzle.endsWith("bld") ? "bld" : "reduction";
   const [fourState, setFourStateRaw] = useState(() => nxnSolvedState(bigSize));
   useEffect(() => {
@@ -168,7 +170,9 @@ export function OtherPuzzleSolver({
         return;
       }
       if (isFourByFour) {
-        const found = await (isFiveByFive ? solveFiveByFiveState : solveFourByFourState)(fourState, fourMethod);
+        const found = isBigCube
+          ? await solveBigCubeState(bigCubeSize(puzzle), fourState, fourMethod)
+          : await solveFourByFourState(fourState, fourMethod);
         setResult({
           scramble: found.setup,
           solution: found.solution,

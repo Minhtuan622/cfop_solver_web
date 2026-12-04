@@ -360,8 +360,24 @@ export function pieceTwist(model: CubeModel, orbit: Orbit, state: CubeState, id:
 
 /** Xoay cả khối (x, y, z) để sáu tâm cố định về đúng mặt. Trả về dãy nước xoay (rỗng nếu đã đúng). */
 export function rotationToFixedCenters(model: CubeModel, state: CubeState): string[] {
-  const done = (s: CubeState) => model.fixedCenters.every(sticker => s[sticker] === model.faceOf(sticker));
-  if (!model.fixedCenters.length || done(state)) return [];
+  if (!model.fixedCenters.length) return rotationToCornerHome(model, state);
+  return rotationUntil(model, state, s => model.fixedCenters.every(sticker => s[sticker] === model.faceOf(sticker)));
+}
+
+/**
+ * Khối chẵn không có tâm cố định: xoay cả khối để mảnh góc D-L-B về đúng chỗ và đúng hướng, khi đó màu mỗi mặt
+ * được xác định bởi góc này.
+ */
+export function rotationToCornerHome(model: CubeModel, state: CubeState): string[] {
+  const faces = (piece: number[]) => piece.map(sticker => model.faceOf(sticker)).sort((a, b) => a - b).join("");
+  const target = [3, 4, 5].join("");
+  const home = model.corner.pieces.find(piece => faces(piece) === target);
+  if (!home) throw new Error("Không có góc DLB");
+  return rotationUntil(model, state, s => home.every(sticker => s[sticker] === model.faceOf(sticker)));
+}
+
+function rotationUntil(model: CubeModel, state: CubeState, done: (s: CubeState) => boolean): string[] {
+  if (done(state)) return [];
   const rotations = ["x", "x'", "x2", "y", "y'", "y2", "z", "z'", "z2"];
   let frontier: { state: CubeState; path: string[] }[] = [{ state, path: [] }];
   const seen = new Set([state.join("")]);
@@ -379,5 +395,5 @@ export function rotationToFixedCenters(model: CubeModel, state: CubeState): stri
       }
     frontier = next;
   }
-  throw new Error("Tâm cố định không hợp lệ");
+  throw new Error("Không xoay được khối về hướng chuẩn");
 }
