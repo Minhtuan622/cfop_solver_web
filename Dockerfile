@@ -19,9 +19,10 @@ WORKDIR /app/packages/solver
 COPY packages/solver/Cargo.toml packages/solver/Cargo.lock ./
 COPY packages/solver/cube-core/Cargo.toml cube-core/Cargo.toml
 COPY packages/solver/cfop/Cargo.toml cfop/Cargo.toml
+COPY packages/solver/big-cube/Cargo.toml big-cube/Cargo.toml
 COPY packages/solver/solver-wasm/Cargo.toml solver-wasm/Cargo.toml
-RUN mkdir -p cube-core/src cfop/src solver-wasm/src \
-  && touch cube-core/src/lib.rs cfop/src/lib.rs solver-wasm/src/lib.rs \
+RUN mkdir -p cube-core/src cfop/src big-cube/src solver-wasm/src \
+  && touch cube-core/src/lib.rs cfop/src/lib.rs big-cube/src/lib.rs solver-wasm/src/lib.rs \
   && cargo fetch --locked --target wasm32-unknown-unknown
 
 COPY packages/solver ./
