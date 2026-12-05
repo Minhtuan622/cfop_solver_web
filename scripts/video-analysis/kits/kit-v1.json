@@ -1,0 +1,637 @@
+{
+  "version": 1,
+  "name": "kit-v1",
+  "seed": 2026,
+  "items": [
+    {
+      "id": "kit-01",
+      "scramble": "R L' U F2 D U' R D R2 L D F2 B2 D R L2 D2 U R2 F' B2",
+      "inspection": "z2",
+      "phases": [
+        {
+          "name": "cross",
+          "moves": "D2 R D' R' B2",
+          "caseId": null
+        },
+        {
+          "name": "f2l_FL",
+          "moves": "U' F2 U F U' F2",
+          "caseId": null
+        },
+        {
+          "name": "f2l_BR",
+          "moves": "R D B D' R'",
+          "caseId": null
+        },
+        {
+          "name": "f2l_FR",
+          "moves": "R U' R' F' U' F",
+          "caseId": null
+        },
+        {
+          "name": "f2l_BL",
+          "moves": "U B' U' B U' L U L'",
+          "caseId": null
+        },
+        {
+          "name": "oll",
+          "moves": "U F U R U' R' U R U' R' F'",
+          "caseId": "51"
+        },
+        {
+          "name": "pll",
+          "moves": "U' R2 F R U R U' R' F' R U2 R' U2 R U",
+          "caseId": "Rb"
+        }
+      ]
+    },
+    {
+      "id": "kit-02",
+      "scramble": "B' D' R' F' B' R L2 F2 R' D L' U R U2 R D' R' F2 B L F2",
+      "inspection": "z2",
+      "phases": [
+        {
+          "name": "cross",
+          "moves": "U F' L' D R L2",
+          "caseId": null
+        },
+        {
+          "name": "f2l_FR",
+          "moves": "R B' U R' B",
+          "caseId": null
+        },
+        {
+          "name": "f2l_FL",
+          "moves": "U' R' F U F' R",
+          "caseId": null
+        },
+        {
+          "name": "f2l_BL",
+          "moves": "R' U' B' U' B R",
+          "caseId": null
+        },
+        {
+          "name": "f2l_BR",
+          "moves": "B U2 B' U' B U B'",
+          "caseId": null
+        },
+        {
+          "name": "oll",
+          "moves": "U' R2 D' R U2 R' D R U2 R",
+          "caseId": "23"
+        },
+        {
+          "name": "pll",
+          "moves": "U' M2 U M U2 M' U M2",
+          "caseId": "Ua"
+        }
+      ]
+    },
+    {
+      "id": "kit-03",
+      "scramble": "U2 D' F D2 U2 B R B' U2 L' F2 U B U2 D2 B D2 B D' B' D2",
+      "inspection": "z2",
+      "phases": [
+        {
+          "name": "cross",
+          "moves": "F R2 U F2 B' L'",
+          "caseId": null
+        },
+        {
+          "name": "f2l_FL",
+          "moves": "U L U2 L2 U' L",
+          "caseId": null
+        },
+        {
+          "name": "f2l_BR",
+          "moves": "R2 B2 R2 B' U' B'",
+          "caseId": null
+        },
+        {
+          "name": "f2l_FR",
+          "moves": "U F' U2 F R U R'",
+          "caseId": null
+        },
+        {
+          "name": "f2l_BL",
+          "moves": "L F U2 F' U L'",
+          "caseId": null
+        },
+        {
+          "name": "oll",
+          "moves": "U2 L' U' L U' L' U L U L F' L' F",
+          "caseId": "36"
+        },
+        {
+          "name": "pll",
+          "moves": "R' U' R U D' R2 U R' U R U' R U' R2 D U",
+          "caseId": "Gb"
+        }
+      ]
+    },
+    {
+      "id": "kit-04",
+      "scramble": "R2 U' L2 U2 R F2 U2 F' D F' U2 D B2 F' D' F' U2 L2 F2 B D2",
+      "inspection": "z2",
+      "phases": [
+        {
+          "name": "cross",
+          "moves": "U2 F R2 D B2 L'",
+          "caseId": null
+        },
+        {
+          "name": "f2l_FL",
+          "moves": "F R' U R F'",
+          "caseId": null
+        },
+        {
+          "name": "f2l_FR",
+          "moves": "R' U R2 U R'",
+          "caseId": null
+        },
+        {
+          "name": "f2l_BL",
+          "moves": "L U2 L' U' L U L'",
+          "caseId": null
+        },
+        {
+          "name": "f2l_BR",
+          "moves": "R' U2 R B U2 B'",
+          "caseId": null
+        },
+        {
+          "name": "oll",
+          "moves": "U2 r U2 R' U' R U' r'",
+          "caseId": "6"
+        },
+        {
+          "name": "pll",
+          "moves": "U' x R2 D2 R U R' D2 R U' R x' U",
+          "caseId": "Ab"
+        }
+      ]
+    },
+    {
+      "id": "kit-05",
+      "scramble": "B2 F D2 B L' F R2 L2 U R' U' L' F L2 F2 U' L D F2 L' U",
+      "inspection": "z2",
+      "phases": [
+        {
+          "name": "cross",
+          "moves": "R2 U F L' B",
+          "caseId": null
+        },
+        {
+          "name": "f2l_BR",
+          "moves": "U2 B U' B'",
+          "caseId": null
+        },
+        {
+          "name": "f2l_FR",
+          "moves": "U' F U F2 U2 F",
+          "caseId": null
+        },
+        {
+          "name": "f2l_BL",
+          "moves": "F U2 F' L U2 L'",
+          "caseId": null
+        },
+        {
+          "name": "f2l_FL",
+          "moves": "L' U2 L U L' U2 L",
+          "caseId": null
+        },
+        {
+          "name": "oll",
+          "moves": "U' M U' r U2 r' U' R U' R' M'",
+          "caseId": "4"
+        },
+        {
+          "name": "pll",
+          "moves": "R U R' U' R' F R2 U' R' U' R U R' F' U",
+          "caseId": "T"
+        }
+      ]
+    },
+    {
+      "id": "kit-06",
+      "scramble": "U D R' B2 F' L' D U' R F' L2 D2 U L' U' D B2 L2 F R L",
+      "inspection": "z2",
+      "phases": [
+        {
+          "name": "cross",
+          "moves": "U D2 R F' L F2",
+          "caseId": null
+        },
+        {
+          "name": "f2l_FR",
+          "moves": "U2 R' U2 R2 U R'",
+          "caseId": null
+        },
+        {
+          "name": "f2l_BR",
+          "moves": "L' U B2 L B2",
+          "caseId": null
+        },
+        {
+          "name": "f2l_BL",
+          "moves": "F' L F U2 L'",
+          "caseId": null
+        },
+        {
+          "name": "f2l_FL",
+          "moves": "F2 U2 F' U' F U' F2",
+          "caseId": null
+        },
+        {
+          "name": "oll",
+          "moves": "U' R' U' R' F R F' U R",
+          "caseId": "46"
+        },
+        {
+          "name": "pll",
+          "moves": "R U R' F' R U R' U' R' F R2 U' R' U'",
+          "caseId": "Jb"
+        }
+      ]
+    },
+    {
+      "id": "kit-07",
+      "scramble": "D R2 B' F R' U R' F R' B' F U' R' F' U F2 L' F2 D2 R2 D2",
+      "inspection": "z2",
+      "phases": [
+        {
+          "name": "cross",
+          "moves": "U2 D' L B D' F'",
+          "caseId": null
+        },
+        {
+          "name": "f2l_FR",
+          "moves": "F' L F' L' F2",
+          "caseId": null
+        },
+        {
+          "name": "f2l_BL",
+          "moves": "U' B U2 B2 U' B",
+          "caseId": null
+        },
+        {
+          "name": "f2l_BR",
+          "moves": "R2 F R F' U2 R",
+          "caseId": null
+        },
+        {
+          "name": "f2l_FL",
+          "moves": "U F2 U2 F' U' F U' F2",
+          "caseId": null
+        },
+        {
+          "name": "oll",
+          "moves": "U' F' L' U' L U L' U' L U F",
+          "caseId": "47"
+        },
+        {
+          "name": "pll",
+          "moves": "U R2 U R' U R' U' R U' R2 U' D R' U R D' U2",
+          "caseId": "Ga"
+        }
+      ]
+    },
+    {
+      "id": "kit-08",
+      "scramble": "B D L D2 L2 U' B U' L' R D U' R2 F U' L' U2 B' F2 R B",
+      "inspection": "z2",
+      "phases": [
+        {
+          "name": "cross",
+          "moves": "D2 F D' L F' R'",
+          "caseId": null
+        },
+        {
+          "name": "f2l_FR",
+          "moves": "U R2 U R U' R2",
+          "caseId": null
+        },
+        {
+          "name": "f2l_FL",
+          "moves": "U L' B L' B' L2",
+          "caseId": null
+        },
+        {
+          "name": "f2l_BL",
+          "moves": "U' B' L' B' L B",
+          "caseId": null
+        },
+        {
+          "name": "f2l_BR",
+          "moves": "R' U R",
+          "caseId": null
+        },
+        {
+          "name": "oll",
+          "moves": "U' l' U' L U' L' U2 l",
+          "caseId": "8"
+        },
+        {
+          "name": "pll",
+          "moves": "R' U' R U D' R2 U R' U R U' R U' R2 D U",
+          "caseId": "Gb"
+        }
+      ]
+    },
+    {
+      "id": "kit-09",
+      "scramble": "L2 D' B' D' F2 D L2 D R2 D' R2 L B' F' L2 F2 L' U F' D' U2",
+      "inspection": "z2",
+      "phases": [
+        {
+          "name": "cross",
+          "moves": "F D B' L2 D' L'",
+          "caseId": null
+        },
+        {
+          "name": "f2l_FL",
+          "moves": "R2 D' F D R2",
+          "caseId": null
+        },
+        {
+          "name": "f2l_BR",
+          "moves": "D B' U2 B D'",
+          "caseId": null
+        },
+        {
+          "name": "f2l_FR",
+          "moves": "F' L' U2 L F",
+          "caseId": null
+        },
+        {
+          "name": "f2l_BL",
+          "moves": "B' R' U2 R U' B",
+          "caseId": null
+        },
+        {
+          "name": "oll",
+          "moves": "U' R U R' U' R U' R' F' U' F R U R'",
+          "caseId": "29"
+        },
+        {
+          "name": "pll",
+          "moves": "U' R U R' F' R U2 R' U2 R' F R U R U2 R' U",
+          "caseId": "Ra"
+        }
+      ]
+    },
+    {
+      "id": "kit-10",
+      "scramble": "F2 R L2 B2 U2 B2 U' L2 U2 B' U D2 F L2 R2 D2 B' F2 R' B2 U'",
+      "inspection": "z2",
+      "phases": [
+        {
+          "name": "cross",
+          "moves": "U' D L F' D' F",
+          "caseId": null
+        },
+        {
+          "name": "f2l_BR",
+          "moves": "R' B' R' B R",
+          "caseId": null
+        },
+        {
+          "name": "f2l_FR",
+          "moves": "B' U B R U R'",
+          "caseId": null
+        },
+        {
+          "name": "f2l_FL",
+          "moves": "U F B' U' F' B",
+          "caseId": null
+        },
+        {
+          "name": "f2l_BL",
+          "moves": "L U2 L'",
+          "caseId": null
+        },
+        {
+          "name": "oll",
+          "moves": "U2 R U R' U R U2 R'",
+          "caseId": "27"
+        },
+        {
+          "name": "pll",
+          "moves": "U' R U R' F' R U2 R' U2 R' F R U R U2 R' U2",
+          "caseId": "Ra"
+        }
+      ]
+    },
+    {
+      "id": "kit-11",
+      "scramble": "F' L' D2 F' R L2 U F R L U L D' L' U B F2 L' F' U' L2",
+      "inspection": "z2",
+      "phases": [
+        {
+          "name": "cross",
+          "moves": "U2 F2 L' B U' L2",
+          "caseId": null
+        },
+        {
+          "name": "f2l_BR",
+          "moves": "L' B2 L B2",
+          "caseId": null
+        },
+        {
+          "name": "f2l_FR",
+          "moves": "R U' R' F' U' F",
+          "caseId": null
+        },
+        {
+          "name": "f2l_FL",
+          "moves": "U2 F U L U L' F'",
+          "caseId": null
+        },
+        {
+          "name": "f2l_BL",
+          "moves": "U2 L U2 F U F' U L'",
+          "caseId": null
+        },
+        {
+          "name": "oll",
+          "moves": "U F' L' U' L U L' U' L U F",
+          "caseId": "47"
+        },
+        {
+          "name": "pll",
+          "moves": "U2 R2 U R' U R' U' R U' R2 U' D R' U R D'",
+          "caseId": "Ga"
+        }
+      ]
+    },
+    {
+      "id": "kit-12",
+      "scramble": "D2 B L2 R' D L' B2 R U' R' U B' L F2 L2 U' F U2 F D' L2",
+      "inspection": "z2",
+      "phases": [
+        {
+          "name": "cross",
+          "moves": "U' B2 R' F' D' B",
+          "caseId": null
+        },
+        {
+          "name": "f2l_BR",
+          "moves": "U2 R' U' R",
+          "caseId": null
+        },
+        {
+          "name": "f2l_FR",
+          "moves": "U2 R' D2 L' D2 R",
+          "caseId": null
+        },
+        {
+          "name": "f2l_FL",
+          "moves": "U' F B' U' F' B",
+          "caseId": null
+        },
+        {
+          "name": "f2l_BL",
+          "moves": "U2 B2 D' B U' B' D B2",
+          "caseId": null
+        },
+        {
+          "name": "oll",
+          "moves": "R U R' U' R' F R2 U R' U' F'",
+          "caseId": "9"
+        },
+        {
+          "name": "pll",
+          "moves": "U' x R' U R' D2 R U' R' D2 R2 x' U'",
+          "caseId": "Aa"
+        }
+      ]
+    },
+    {
+      "id": "kit-13",
+      "scramble": "D2 L2 F2 B2 R' F L' U D B U' R L2 F' B' L B2 D F B2 L",
+      "inspection": "z2",
+      "phases": [
+        {
+          "name": "cross",
+          "moves": "F L F2 B' D' F",
+          "caseId": null
+        },
+        {
+          "name": "f2l_FR",
+          "moves": "U R2 F R2 F'",
+          "caseId": null
+        },
+        {
+          "name": "f2l_BR",
+          "moves": "L' B2 L B2",
+          "caseId": null
+        },
+        {
+          "name": "f2l_FL",
+          "moves": "L' U2 L2 F' L' F",
+          "caseId": null
+        },
+        {
+          "name": "f2l_BL",
+          "moves": "L U2 F U2 F' L'",
+          "caseId": null
+        },
+        {
+          "name": "oll",
+          "moves": "U R' U' R' F R F' U R",
+          "caseId": "46"
+        },
+        {
+          "name": "pll",
+          "moves": "R2 F R U R U' R' F' R U2 R' U2 R U",
+          "caseId": "Rb"
+        }
+      ]
+    },
+    {
+      "id": "kit-14",
+      "scramble": "R D2 F' R' D2 B L F R2 D2 B2 U' L' F R D2 L' R U' R2 F2",
+      "inspection": "z2",
+      "phases": [
+        {
+          "name": "cross",
+          "moves": "R' B' L' F' B D",
+          "caseId": null
+        },
+        {
+          "name": "f2l_FL",
+          "moves": "D L' U L D'",
+          "caseId": null
+        },
+        {
+          "name": "f2l_FR",
+          "moves": "F' B U F B'",
+          "caseId": null
+        },
+        {
+          "name": "f2l_BR",
+          "moves": "B R B' R' B'",
+          "caseId": null
+        },
+        {
+          "name": "f2l_BL",
+          "moves": "L U L' U B' U' B",
+          "caseId": null
+        },
+        {
+          "name": "oll",
+          "moves": "U2 F' L' U' L U L' U' L U F",
+          "caseId": "47"
+        },
+        {
+          "name": "pll",
+          "moves": "U' x R2 D2 R U R' D2 R U' R x' U2",
+          "caseId": "Ab"
+        }
+      ]
+    },
+    {
+      "id": "kit-15",
+      "scramble": "F L2 U B' U D' B L2 B2 D2 B' D R2 D R' L' U D F' R' L'",
+      "inspection": "z2",
+      "phases": [
+        {
+          "name": "cross",
+          "moves": "U L F' D2 R D R'",
+          "caseId": null
+        },
+        {
+          "name": "f2l_FL",
+          "moves": "D R U R' D'",
+          "caseId": null
+        },
+        {
+          "name": "f2l_FR",
+          "moves": "R U' F R2 F' R'",
+          "caseId": null
+        },
+        {
+          "name": "f2l_BR",
+          "moves": "B R B2 R' U B'",
+          "caseId": null
+        },
+        {
+          "name": "f2l_BL",
+          "moves": "L2 U2 B L B' U2 L2",
+          "caseId": null
+        },
+        {
+          "name": "oll",
+          "moves": "R U R' U' M' U R U' r'",
+          "caseId": "57"
+        },
+        {
+          "name": "pll",
+          "moves": "R2 U R' U R' U' R U' R2 U' D R' U R D' U",
+          "caseId": "Ga"
+        }
+      ]
+    }
+  ]
+}

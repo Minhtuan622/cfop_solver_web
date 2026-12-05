@@ -21,6 +21,9 @@
     "db:reset": "docker compose -f compose.local.yaml down -v",
     "db:logs": "docker compose -f compose.local.yaml logs -f database",
     "build:solver": "node scripts/build-solver.mjs",
+    "video:synth": "tsx scripts/video-analysis/synth.mts",
+    "video:kit": "tsx scripts/video-analysis/kit.mts",
+    "video:bench": "tsx scripts/video-analysis/bench.mts",
     "cap:sync": "node scripts/cap-sync.mjs"
   },
   "dependencies": {
