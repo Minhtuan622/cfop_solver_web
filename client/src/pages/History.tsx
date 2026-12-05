@@ -22,7 +22,7 @@ import { Checkbox } from "@/components/ui/Checkbox";
 import { readSessions } from "@/lib/solveSessions";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { downloadFile as saveFile } from "@/lib/browserDownload";
-import { useMemo, useRef, useState, type ChangeEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { OptionsGroup, OptionsSheet } from "@/components/common/OptionsSheet";
 import { RoundButton } from "@/components/ui/DesignSystem";
@@ -44,7 +44,9 @@ import {
   historyCsv,
   historyTags,
   historyTrend,
+  importSharedText,
   phaseTrend,
+  takeSharedFile,
   useSolveEditor,
   validTimes,
   type HistoryFilter,
@@ -188,6 +190,39 @@ export default function History() {
       event.target.value = "";
     }
   };
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const shared = params.get("shared");
+    if (!shared) return;
+    window.history.replaceState(null, "", window.location.pathname);
+    if (shared === "failed") {
+      setImportError(t("history.sharedFailed"));
+      return;
+    }
+    void takeSharedFile().then(text => {
+      if (text === null) return;
+      try {
+        const summary = importSharedText(text);
+        setEntries(readSolveHistory());
+        setSelectedIds(new Set());
+        setImportError("");
+        setCstimerMessage(
+          t("history.cstimerImported", {
+            count: summary.imported,
+            sessions: summary.sessions,
+            dupes: summary.duplicates,
+            skipped: summary.skippedSessions,
+            invalid: summary.invalidSolves,
+            truncated: summary.truncated,
+          }),
+        );
+      } catch {
+        setImportError(t("history.sharedNotCstimer"));
+      }
+    });
+    // Runs once for the visit that arrived from the share sheet.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const onExportJson = () =>
     saveFile(
       "cfop-solve-history.json",

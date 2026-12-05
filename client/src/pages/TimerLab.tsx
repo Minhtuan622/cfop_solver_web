@@ -86,6 +86,7 @@ import {
 } from "@/features/timer/lib/practiceScrambles";
 import { SessionBar } from "@/features/timer/components/SessionBar";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { ScrambleSpeakButton } from "@/features/timer/components/ScrambleSpeakButton";
 import { CrossLengthStrip } from "@/features/timer/components/CrossLengthStrip";
 import { MultiBlindAttemptPanel } from "@/features/timer/components/MultiBlindAttemptPanel";
 import { TimerAnalyticsPanel } from "@/features/timer/components/TimerAnalyticsPanel";
@@ -707,6 +708,11 @@ export default function TimerLab() {
                       : scramble}
                   </p>
                 )}
+                {!isMultiBlind && !scrambleLoading && scramble ? (
+                  <div data-focus-hide className="mb-3 flex justify-center">
+                    <ScrambleSpeakButton scramble={scramble} />
+                  </div>
+                ) : null}
                 {isThreeByThree &&
                 !isMultiBlind &&
                 !scrambleLoading &&
