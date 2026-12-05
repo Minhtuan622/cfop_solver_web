@@ -26,7 +26,7 @@ export function sampleVisibleStickers(frame: FrameImage, pose: CubePose): Sticke
   const unit = projectPoint(pose, 0, 0, 1.5);
   const next = projectPoint(pose, 1, 0, 1.5);
   const cell = Math.max(2, Math.hypot(next.x - unit.x, next.y - unit.y));
-  const radius = Math.max(1, Math.round(cell * 0.18));
+  const radius = Math.max(1, Math.round(cell * 0.22));
   return Array.from({ length: 27 }, (_, facelet) => {
     const [x, y, z] = faceletCenter(facelet);
     const point = projectPoint(pose, x, y, z);

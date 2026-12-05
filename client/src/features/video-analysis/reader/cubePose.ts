@@ -167,11 +167,19 @@ function skinSource(frame: FrameImage): Float32Array {
 type Params = [number, number, number, number, number, number];
 const toPose = (params: Params, focal: number): CubePose => ({ yaw: params[0], pitch: params[1], roll: params[2], u0: params[3], v0: params[4], depth: params[5], focal });
 
+export type FitOptions = {
+  fovDeg?: number;
+  /** Tư thế ở khung trước: thử bám theo trước khi tìm lại từ đầu. */
+  previous?: CubePose | null;
+  /** Chỉ chạy hai tầng mịn nhất khi bám theo (khối gần như không dịch chuyển giữa hai khung). */
+  quick?: boolean;
+};
+
 /**
  * Tìm tư thế khối: khởi tạo từ vị trí/kích thước của vùng tối lớn nhất, thử nhiều góc nhìn ban đầu rồi leo đồi nhiều tầng
  * (bản đồ mờ dần). Nếu có `previous` thì thử bám theo tư thế trước trước, không đạt mới tìm lại từ đầu. Trả null nếu không thấy khối hoặc độ khớp quá thấp.
  */
-export function fitCubePose(frame: FrameImage, options: { fovDeg?: number; previous?: CubePose | null } = {}): { pose: CubePose; score: number } | null {
+export function fitCubePose(frame: FrameImage, options: FitOptions = {}): { pose: CubePose; score: number } | null {
   const tracked = options.previous ? runFit(frame, options, null, options.previous) : null;
   if (tracked) return tracked;
   const located = locateCube(frame);
@@ -180,7 +188,7 @@ export function fitCubePose(frame: FrameImage, options: { fovDeg?: number; previ
 
 function runFit(
   frame: FrameImage,
-  options: { fovDeg?: number },
+  options: FitOptions,
   located: ReturnType<typeof locateCube>,
   previous: CubePose | null
 ): { pose: CubePose; score: number } | null {
@@ -188,12 +196,13 @@ function runFit(
   const dark = darkMask(frame);
   const darkFloat = Float32Array.from(dark);
   const skinFloat = skinSource(frame);
-  const levels = [
+  const allLevels = [
     { step: [rad(6), rad(6), rad(2), 4, 4, 0.4], blur: 4 },
     { step: [rad(3), rad(3), rad(1), 2, 2, 0.2], blur: 3 },
     { step: [rad(1.5), rad(1.5), rad(0.5), 1, 1, 0.1], blur: 2 },
     { step: [rad(0.6), rad(0.6), rad(0.25), 0.5, 0.5, 0.05], blur: 1 },
   ];
+  const levels = previous && options.quick ? allLevels.slice(2) : allLevels;
   const evidence = levels.map(level => ({ dark: boxBlur(darkFloat, frame.width, frame.height, level.blur), skin: boxBlur(skinFloat, frame.width, frame.height, 1) }));
 
   let centreX = frame.width / 2;

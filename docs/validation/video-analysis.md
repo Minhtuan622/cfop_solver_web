@@ -154,3 +154,13 @@ Thư viện thuần TypeScript (chưa nối vào UI, chưa chạy trong Worker; 
 
 Điểm quyết định của PR A (≥90% sticker đọc được) đạt. Hạn chế đã biết: chỉ video tổng hợp và chỉ khung đứng yên; FOV giả định 52° (thật có thể khác);
 bảng màu học từ khung đầu của chính video; chưa xử lý khối xoay hẳn đi (x/y/z) hay tay che mặt U; sticker bị tay che sẽ do bước beam search (PR B) suy ra.
+
+## GĐ2 PR B — engine đọc move (đo trên video tổng hợp)
+
+Cách làm: đọc mỗi khung (fit pose 3D, lấy màu sticker nhìn thấy) → năng lượng đổi màu sticker → tách các lần dừng/đoạn chuyển động → beam search trên trạng thái 54 facelet (mặt, xoay cube, wide, slice) → gán thời gian.
+
+Chạy: `pnpm video:synth --count 8 --seed 11 --width 640 --height 360 --fps 30 --speed mixed --out tmp/vs8`, rồi `pnpm video:recon --dir tmp/vs8 --out tmp/pred8` và `pnpm video:bench --labels tmp/vs8 --predictions tmp/pred8`.
+
+Kết quả (8 video tổng hợp): 7/8 video đạt 95.6–100% move đúng, 99.4% lỗi được gắn cờ. Video 0015 (cube chiếm 31% khung, nhiễu 4.5%, rung 4.3°) hỏng hoàn toàn (0%) nên gate tổng vẫn FAIL (62.5%).
+
+Giới hạn: chỉ đo trên video tổng hợp; chậm (~25–140 s/video khi đọc mọi khung); seek `currentTime = index/fps` đôi khi trả khung trước (seek giữa khung tệ hơn).
