@@ -16,6 +16,7 @@ import { settingsWords } from "./settings";
 import { shellWords } from "./shell";
 import { solverWords } from "./solver";
 import { studyWords } from "./study";
+import { videoWords } from "./video";
 import { timerWords } from "./timer";
 import { wcaWords } from "./wca";
 import { wcaExploreWords } from "./wcaExplore";
@@ -36,6 +37,7 @@ export const words: Dictionary = {
   ...settingsWords,
   ...roomsWords,
   ...dailyWords,
+  ...videoWords,
   ...profileWords,
   ...competitionWords,
   ...wcaWords,

@@ -1,5 +1,5 @@
 export type SolvePenalty = "none" | "+2" | "DNF";
-export type SolveSource = "manual" | "bluetooth" | "smartcube";
+export type SolveSource = "manual" | "bluetooth" | "smartcube" | "video";
 import { z } from "zod";
 import { readStoredJson, writeStoredValue } from "./browserStorage";
 import { notifyCfopCloudStateChanged } from "./cloudSyncSignal";
@@ -150,7 +150,7 @@ const solveHistoryEntrySchema = z.object({
     .unknown()
     .optional()
     .transform(value => normalizeTimerEventId(value)),
-  source: z.enum(["manual", "bluetooth", "smartcube"]).optional().catch(undefined),
+  source: z.enum(["manual", "bluetooth", "smartcube", "video"]).optional().catch(undefined),
   multiBlind: multiBlindSchema,
   multiBlindScrambles: multiBlindScramblesSchema,
   sessionId: z.string().min(1).max(64).optional().catch(undefined),

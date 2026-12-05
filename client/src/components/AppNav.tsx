@@ -14,6 +14,7 @@ import {
   ROOMS,
   LEARN,
   TIMER,
+  VIDEO,
   WCA,
 } from "@/components/nav/navDestinations";
 import { NavUtilityMenu } from "@/components/NavUtilityMenu";
@@ -38,7 +39,7 @@ const navEntries: Array<NavLinkEntry | NavGroupEntry> = [
     id: "cfop-practice-menu",
     labelKey: "nav.group.practice",
     menuLabelKey: "nav.group.practiceLabel",
-    items: [TIMER, HISTORY, PLAY],
+    items: [TIMER, HISTORY, VIDEO, PLAY],
   },
   {
     kind: "group",

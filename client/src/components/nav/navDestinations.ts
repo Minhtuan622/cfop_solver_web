@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 import {
   BookOpenCheck,
+  Camera,
   Globe,
   Calendar3,
   Heart,
@@ -32,6 +33,7 @@ const dest = (href: string, labelKey: string, active: (path: string) => boolean,
 export const LEARN = dest("/learn", "nav.learn", section("/learn"), Puzzle);
 export const TIMER = dest("/timer", "nav.timer", exact("/timer"), Timer);
 export const HISTORY = dest("/history", "nav.history", exact("/history"), History);
+export const VIDEO = dest("/video", "nav.video", exact("/video"), Camera);
 export const PLAY = dest("/play", "nav.play", exact("/play"), Play);
 export const DAILY = dest("/daily", "nav.daily", exact("/daily"), Calendar3);
 export const ROOMS = dest("/rooms", "nav.rooms", section("/rooms"), Swords);
@@ -57,6 +59,7 @@ export const RAIL_DESTINATIONS: readonly NavDestination[] = [
   LEARN,
   TIMER,
   HISTORY,
+  VIDEO,
   PLAY,
   DAILY,
   ROOMS,

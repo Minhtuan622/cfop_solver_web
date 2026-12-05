@@ -3,6 +3,11 @@ const FAST_MOVE_PERMS: Record<string, number[]> = {"U":[2,5,8,1,4,7,0,3,6,18,19,
 
 export const FAST_MOVE_NAMES: readonly string[] = Object.keys(FAST_MOVE_PERMS);
 
+/** Hoán vị của một move: sticker ở vị trí `i` đi tới vị trí `perm[i]`. */
+export function fastMovePermutation(move: string): readonly number[] | undefined {
+  return FAST_MOVE_PERMS[move];
+}
+
 export function parseFastMoves(text: string): string[] {
   return text.replace(/[(),]/g, " ").split(/\s+/).filter(Boolean).map((raw) => {
     const normalized = raw.replace(/^([URFDLB])w/, (_, face: string) => face.toLowerCase());

@@ -9,6 +9,7 @@ Tài liệu được tập trung trong thư mục này. Các file ở root chỉ
 - [Ghi chú license bên thứ ba](development/third-party-licenses.md)
 - [Bộ giải Rust/WebAssembly: kiểm chứng và benchmark](validation/rust-wasm-solver.md)
 - [Bộ giải và mô hình 3D của Square-1](validation/square-one-solver.md)
+- [Phân tích video: bộ đo và dữ liệu test](validation/video-analysis.md)
 - [Hướng dẫn đóng góp](../CONTRIBUTING.md)
 - [Hướng dẫn ngắn cho agent (AGENTS.md)](../AGENTS.md)
 

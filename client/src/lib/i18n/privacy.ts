@@ -26,6 +26,11 @@ export const privacyWords: Dictionary = {
     "If you enable sync, a copy of your solve history, sessions and study progress is stored with your account so you can use several devices. Competition data (rooms, results, leaderboards) is also tied to your account and shows your display name to other players.",
   ],
 
+  "privacy.video.title": ["Phân tích video", "Video analysis"],
+  "privacy.video.body": [
+    "Video bạn mở hoặc quay ở trang Phân tích video chỉ được xử lý ngay trong trình duyệt và không bao giờ được tải lên máy chủ hay lưu lại; chỉ scramble, các nước và mốc thời gian bạn ghi mới vào lịch sử. Camera chỉ bật khi bạn bấm quay và tắt khi bạn dừng. Nếu bạn dán link YouTube, trình phát của YouTube (chế độ youtube-nocookie) được nhúng vào trang và YouTube nhận địa chỉ IP của bạn như khi xem video ở bất kỳ trang nào; ứng dụng không tải video YouTube về.",
+    "Videos you open or record on the Video analysis page are processed in your browser only and are never uploaded or stored; only the scramble, moves and times you log go into history. The camera is on only while you record. If you paste a YouTube link, the YouTube player (youtube-nocookie mode) is embedded and YouTube receives your IP address as with any embedded video; the app never downloads YouTube videos.",
+  ],
   "privacy.thirdParty.title": ["Dịch vụ bên thứ ba", "Third-party services"],
   "privacy.thirdParty.body": [
     "Đăng nhập bằng Google hoặc Facebook chỉ nhận email, tên và mã định danh của nhà cung cấp đó để nhận ra tài khoản. Liên kết WCA lưu WCA ID của bạn và lấy dữ liệu công khai từ World Cube Association. Thông báo nhắc ôn tập (nếu bật) lưu địa chỉ đăng ký push của thiết bị. Ứng dụng không chứa quảng cáo và không bán dữ liệu.",
