@@ -105,6 +105,9 @@ export const historyWords: Dictionary = {
   "history.detail.empty": ["Chọn một lượt giải để xem chi tiết.", "Select a solve to see its details."],
   "history.detail.replay": ["Xem lại 3D", "Replay in 3D"],
   "history.detail.phases": ["Thời gian từng giai đoạn", "Time per phase"],
+  "history.detail.pauses": ["Thời gian ngừng trước mỗi giai đoạn", "Pause before each phase"],
+  "history.detail.pauseAverage": ["TB gần đây {value}s", "recent avg {value}s"],
+  "history.detail.pauseSlow": ["lâu hơn thường lệ", "slower than usual"],
   "history.detail.close": ["Đóng chi tiết", "Close details"],
   "history.listLabel": ["Danh sách lượt giải", "Solve list"],
 };

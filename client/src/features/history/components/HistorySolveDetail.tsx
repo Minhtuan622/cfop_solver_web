@@ -1,9 +1,11 @@
+import { useMemo } from "react";
 import { Pencil, Play, Trash2, BarChart3 } from "@/components/ui/Icon";
 import { Button } from "@/components/ui/Button";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { formatSolveResult, type SolveHistoryEntry, type SolvePenalty } from "@/lib/solveHistory";
 import { normalizeTimerEventId, timerEventLabel } from "@/lib/timerEvents";
 import { cn } from "@/lib/utils";
+import { recognitionOf, recognitionPeers, summarizeRecognition } from "../lib/recognitionSummary";
 
 const PHASE_COLOR: Record<string, string> = {
   Cross: "var(--chart-2)",
@@ -21,6 +23,7 @@ export function HistorySolveDetail({
   onDelete,
   onReplay,
   onAnalyze,
+  peers = [],
 }: {
   item: SolveHistoryEntry;
   onPenalty: (item: SolveHistoryEntry, penalty: Exclude<SolvePenalty, "none">) => void;
@@ -28,6 +31,8 @@ export function HistorySolveDetail({
   onDelete: (item: SolveHistoryEntry) => void;
   onReplay: (item: SolveHistoryEntry) => void;
   onAnalyze: (item: SolveHistoryEntry) => void;
+  /** Recent solves of the same list, newest first; used to tell what a normal pause is for this player. */
+  peers?: readonly SolveHistoryEntry[];
 }) {
   const { language, t } = useLanguage();
   const when = new Date(item.createdAt).toLocaleString(language === "vi" ? "vi-VN" : "en-US", {
@@ -40,6 +45,10 @@ export function HistorySolveDetail({
   const bundle = item.multiBlindScrambles;
   const phases = item.phaseSplits.filter(split => split.elapsedMs > 0);
   const phaseTotal = phases.reduce((sum, split) => sum + split.elapsedMs, 0);
+  const pauseRows = useMemo(() => {
+    const own = recognitionOf(item);
+    return own ? summarizeRecognition(own, recognitionPeers(peers, item)) : [];
+  }, [item, peers]);
   const meta = [
     item.inspectionMs ? `Inspection ${(item.inspectionMs / 1000).toFixed(1)}s` : null,
     item.moves ? t("history.moveCount", { count: item.moves }) : null,
@@ -130,6 +139,29 @@ export function HistorySolveDetail({
               </div>
             ))}
           </dl>
+        </div>
+      ) : null}
+
+      {pauseRows.length ? (
+        <div className="mt-5">
+          <h3 className="mb-2 text-xs font-semibold uppercase tracking-[0.12em] text-muted">{t("history.detail.pauses")}</h3>
+          <ul className="m-0 grid list-none grid-cols-1 gap-1 p-0 text-sm sm:grid-cols-3">
+            {pauseRows.map(row => (
+              <li
+                key={row.phase}
+                className={cn("rounded-lg px-3 py-2", row.slow ? "bg-warning-soft text-ink" : "bg-surface-2 text-ink")}
+              >
+                <span className="font-semibold">{row.phase}</span>{" "}
+                <span className="tabular-nums">{(row.ms / 1000).toFixed(2)}s</span>
+                {row.averageMs !== null ? (
+                  <span className="block text-xs text-muted">
+                    {t("history.detail.pauseAverage", { value: (row.averageMs / 1000).toFixed(2) })}
+                    {row.slow ? ` · ${t("history.detail.pauseSlow")}` : ""}
+                  </span>
+                ) : null}
+              </li>
+            ))}
+          </ul>
         </div>
       ) : null}
 

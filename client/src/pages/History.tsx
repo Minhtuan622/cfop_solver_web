@@ -210,6 +210,7 @@ export default function History() {
       onDelete={setDeleteTarget}
       onReplay={item => void openReplay(item)}
       onAnalyze={openAnalysis}
+      peers={filtered}
     />
   ) : (
     <p className="mb-0 text-sm text-muted">{t("history.detail.empty")}</p>
