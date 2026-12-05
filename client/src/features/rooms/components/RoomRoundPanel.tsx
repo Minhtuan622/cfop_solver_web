@@ -135,8 +135,10 @@ export function RoomRoundPanel({
       cubeName={smartCube.cubeName}
       batteryPercent={smartCube.batteryPercent}
       errorKey={smartCube.errorKey}
+      lowBattery={smartCube.lowBattery}
       onConnect={() => void smartCube.connect()}
       onDisconnect={smartCube.disconnect}
+      onResync={smartCube.resync}
     />
   ) : null;
   const smartCubeHero = smartCubeActive ? (

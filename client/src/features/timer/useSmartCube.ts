@@ -24,7 +24,14 @@ export type SmartCubeStatus =
   | "idle"
   | "connecting"
   | "connected"
+  | "lost"
   | "error";
+
+export const BATTERY_POLL_MS = 30_000;
+export const LOW_BATTERY_PERCENT = 20;
+const MAX_MISSED_POLLS = 2;
+
+export type SmartCubeResync = "synced" | "unchanged" | "busy" | "failed";
 
 export type SmartCubePhase = "idle" | "ready" | "solving" | "completed";
 
@@ -51,8 +58,11 @@ export type SmartCube = {
   moves: string[];
   tps: number | null;
   movesCount: number;
+  lowBattery: boolean;
   connect: () => Promise<void>;
   disconnect: () => void;
+  /** Re-reads the real cube state and replaces the tracked one when they differ (a lost move packet). */
+  resync: () => Promise<SmartCubeResync>;
 };
 
 async function targetPatternOf(scramble: string): Promise<KPattern | null> {
@@ -347,6 +357,59 @@ export function useSmartCube({
     }
   }, [evaluateProgress, publishProgress]);
 
+  const markLost = useCallback(() => {
+    const cube = cubeRef.current;
+    cubeRef.current = null;
+    try {
+      cube?.stopTrackingMoves?.();
+      cube?.disconnect();
+    } catch {
+    }
+    setBatteryPercent(null);
+    setStatus("lost");
+  }, []);
+
+  // A cube that walked out of range or switched itself off sends no event, so ask it
+  // for its battery on a timer: that refreshes the level and reveals a dead link.
+  useEffect(() => {
+    if (status !== "connected") return;
+    let missed = 0;
+    const id = window.setInterval(() => {
+      const cube = cubeRef.current;
+      if (!cube || phaseRef.current === "solving") return;
+      const probe = cube.getBattery ? cube.getBattery() : cube.getPattern().then(() => undefined);
+      probe.then(
+        raw => {
+          missed = 0;
+          if (typeof raw === "number" && mountedRef.current)
+            setBatteryPercent(Math.max(0, Math.min(100, Math.round(raw))));
+        },
+        () => {
+          missed += 1;
+          if (missed >= MAX_MISSED_POLLS && mountedRef.current) markLost();
+        },
+      );
+    }, BATTERY_POLL_MS);
+    return () => window.clearInterval(id);
+  }, [status, markLost]);
+
+  const resync = useCallback(async (): Promise<SmartCubeResync> => {
+    const cube = cubeRef.current;
+    if (!cube || !currentRef.current) return "failed";
+    if (phaseRef.current === "solving") return "busy";
+    try {
+      const actual = await cube.getPattern();
+      if (!mountedRef.current || cubeRef.current !== cube) return "failed";
+      if (currentRef.current?.isIdentical(actual)) return "unchanged";
+      currentRef.current = actual;
+      setState(kpatternToFacelets(actual));
+      void evaluateProgress();
+      return "synced";
+    } catch {
+      return "failed";
+    }
+  }, [evaluateProgress]);
+
   const disconnect = useCallback(() => {
     const cube = cubeRef.current;
     cubeRef.current = null;
@@ -381,7 +444,9 @@ export function useSmartCube({
     moves,
     tps,
     movesCount: moves.length,
+    lowBattery: batteryPercent !== null && batteryPercent <= LOW_BATTERY_PERCENT,
     connect,
     disconnect,
+    resync,
   };
 }

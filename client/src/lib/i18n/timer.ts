@@ -402,6 +402,30 @@ export const timerWords: Dictionary = {
     "Cần Chrome/Edge (hoặc Chrome Android) trên HTTPS/localhost mới kết nối được Smart Cube",
     "Connecting to a smart cube requires Chrome/Edge (or Chrome on Android) over HTTPS/localhost",
   ],
+  "timer.smartCube.resync": ["Đồng bộ lại khối", "Resync cube"],
+  "timer.smartCube.resync.synced": ["Đã đồng bộ lại theo khối thật.", "Resynced with the real cube."],
+  "timer.smartCube.resync.unchanged": ["Khối đã khớp, không cần đồng bộ.", "Already in sync."],
+  "timer.smartCube.resync.busy": ["Đang giải, đồng bộ sau khi xong.", "Solving, resync after the solve."],
+  "timer.smartCube.resync.failed": ["Không đọc được khối.", "Could not read the cube."],
+  "timer.smartCube.lowBattery": ["Pin yếu ({value}%), nên sạc.", "Low battery ({value}%), consider charging."],
+  "timer.smartCube.lost": ["Mất kết nối với khối. Bật khối và kết nối lại.", "Lost the connection. Wake the cube and reconnect."],
+  "timer.smartCube.helpTitle": ["Cube nào kết nối được?", "Which cubes can connect?"],
+  "timer.smartCube.helpModels": [
+    "Hỗ trợ: GAN đời đầu (GAN 356 i), GiiKER, GoCube, QiYi và Xiaomi (Mi Smart Cube), HEYKUBE. GAN đời mới (356 i3, i Carry, 12 ui) và MoYu AI chưa được hỗ trợ.",
+    "Supported: first-generation GAN (GAN 356 i), GiiKER, GoCube, QiYi and Xiaomi (Mi Smart Cube), HEYKUBE. Newer GAN cubes (356 i3, i Carry, 12 ui) and MoYu AI are not supported yet.",
+  ],
+  "timer.smartCube.helpBrowser": [
+    "Dùng Chrome hoặc Edge trên máy tính, hoặc Chrome trên Android. Bật Bluetooth và mở khối (xoay vài lượt) trước khi bấm kết nối.",
+    "Use Chrome or Edge on desktop, or Chrome on Android. Turn Bluetooth on and wake the cube (turn it a few times) before connecting.",
+  ],
+  "timer.smartCube.helpIos": [
+    "iPhone và iPad không có Web Bluetooth trong Safari; dùng trình duyệt Bluefy hoặc máy tính.",
+    "iPhone and iPad have no Web Bluetooth in Safari; use the Bluefy browser or a computer.",
+  ],
+  "timer.smartCube.helpOrientation": [
+    "Nếu số nước bị lệch (mất gói tin), bấm Đồng bộ lại khối khi đang không giải.",
+    "If the tracked state drifts (a lost packet), press Resync cube while not solving.",
+  ],
   "timer.smartCube.heroLabel": ["KHỐI", "CUBE"],
   "timer.smartCube.armed": [
     "Chờ khối về đúng scramble để tự động bắt đầu",
