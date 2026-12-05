@@ -27,6 +27,7 @@ export function readSize(width: number, height: number): { width: number; height
  * Huỷ bằng `signal` thì Worker bị dừng ngay.
  */
 export async function autoReadVideo(options: AutoReadOptions): Promise<AutoReadResult> {
+  if (!options.url.startsWith("blob:")) throw new Error("video");
   const video = document.createElement("video");
   video.muted = true;
   video.preload = "auto";

@@ -16,8 +16,11 @@ const post = (message: AutoReadResponse) => (self as unknown as Worker).postMess
 self.onmessage = (event: MessageEvent<AutoReadRequest>) => {
   const message = event.data;
   if (message.type === "frame") {
-    pending.get(message.index)?.({ width: message.width, height: message.height, data: new Uint8ClampedArray(message.buffer) });
-    pending.delete(message.index);
+    const resolve = pending.get(message.index);
+    if (resolve) {
+      pending.delete(message.index);
+      resolve({ width: message.width, height: message.height, data: new Uint8ClampedArray(message.buffer) });
+    }
     return;
   }
   reconstructVideo({
