@@ -9,6 +9,8 @@ export const videoWords: Dictionary = {
   "video.drop.record": ["Quay trực tiếp", "Record now"],
   "video.drop.link": ["Dán link YouTube", "Paste a YouTube link"],
   "video.drop.notVideo": ["File này không phải video.", "That file is not a video."],
+  "video.reading.skip": ["Nhập tay thay vì chờ", "Enter moves by hand instead"],
+  "video.manual.hint": ["Phát video tới từng nước rồi nhập nước đó bên dưới; thời điểm lấy theo video đang xem.", "Play the video to each move, then enter that move below; the time comes from the video."],
   "video.reading.title": ["Đang đọc lời giải…", "Reading the solve…"],
   "video.reading.hint": ["Thường mất 20–60 giây. Video không rời khỏi máy bạn.", "Usually takes 20–60 seconds. The video never leaves your device."],
   "video.reading.youtubeHint": ["Trình duyệt sẽ hỏi chia sẻ tab này. Hãy chọn đúng tab hiện tại và để video chạy hết, đừng chuyển tab.", "Your browser will ask to share this tab. Pick the current tab and let the video play to the end without switching tabs."],
