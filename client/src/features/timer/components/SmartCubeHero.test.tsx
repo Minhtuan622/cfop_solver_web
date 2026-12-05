@@ -31,8 +31,10 @@ function makeCube(overrides: Partial<SmartCube> = {}): SmartCube {
     moves: [],
     tps: null,
     movesCount: 0,
+    lowBattery: false,
     connect: async () => undefined,
     disconnect: () => undefined,
+    resync: async () => "unchanged" as const,
     ...overrides,
   };
 }

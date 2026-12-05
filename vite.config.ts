@@ -111,6 +111,14 @@ const plugins = [
       orientation: "portrait",
       background_color: "#f8f7f3",
       theme_color: "#007f6c",
+      share_target: {
+        action: "/share-target",
+        method: "POST",
+        enctype: "multipart/form-data",
+        params: {
+          files: [{ name: "file", accept: ["application/json", ".json"] }],
+        },
+      },
       icons: [
         {
           src: "/icon.svg",

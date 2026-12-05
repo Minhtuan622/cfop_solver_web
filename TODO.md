@@ -20,6 +20,9 @@ file; những ghi chú nghiên cứu cũ nằm trong `docs/archive/`.
 
 - [ ] Thử trang `/video` trên điện thoại thật: mở video quay từ iPhone (HEVC .mov) và Android (mp4), kiểm phát chậm và bước khung hình; thử nút "Quay bằng camera" (camera sau, xin quyền, quay 10 giây, phát lại) và dán một link YouTube.
 
+- [ ] Thử Smart Cube thật trong Bấm giờ (cần Chrome/Edge hoặc Chrome Android): GAN đời mới (356 i3, i Carry, 12 ui) qua nút "GAN đời mới", cube đời đầu qua nút "Kết nối Smart Cube"; kiểm nhập MAC khi trình duyệt không tự đọc, pin, nút "Đồng bộ lại khối" sau khi xoay nhanh, tắt cube giữa chừng (phải hiện "Mất kết nối" và nút kết nối lại).
+- [ ] Thử trên thiết bị thật: chia sẻ link xem lại bằng share sheet, badge số case cần ôn trên icon PWA đã cài, chia sẻ file csTimer vào app đã cài (share target, cài lại PWA để manifest mới có hiệu lực) và nút "Đọc scramble".
+
 ## Đã hoàn thành
 
 - Bỏ lớp tương thích tRPC: client dùng thẳng `useTRPC()` với `useQuery`/`useMutation`/`useQueryClient` của TanStack Query; test component giả lập qua `client/src/test/trpcMock.ts`

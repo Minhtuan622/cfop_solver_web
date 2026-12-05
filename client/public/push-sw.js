@@ -64,3 +64,31 @@ self.addEventListener("notificationclick", event => {
     })
   );
 });
+
+// Web Share Target: a csTimer/JSON file shared to the installed app is parked in the cache and
+// opened by the history page, which imports it. Nothing leaves the device.
+const SHARE_CACHE = "cfop-share-target";
+const SHARE_PATH = "/share-target";
+const SHARE_FILE_KEY = "/shared-file";
+const SHARE_MAX_BYTES = 5 * 1024 * 1024;
+
+self.addEventListener("fetch", event => {
+  const request = event.request;
+  if (request.method !== "POST" || new URL(request.url).pathname !== SHARE_PATH) return;
+  event.respondWith(
+    (async () => {
+      try {
+        const form = await request.formData();
+        const file = form.get("file");
+        if (file && typeof file !== "string" && file.size > 0 && file.size <= SHARE_MAX_BYTES) {
+          const cache = await caches.open(SHARE_CACHE);
+          await cache.put(SHARE_FILE_KEY, new Response(file, { headers: { "content-type": "application/json" } }));
+          return Response.redirect(new URL("/history?shared=1", request.url).href, 303);
+        }
+      } catch {
+        // fall through to the failure redirect
+      }
+      return Response.redirect(new URL("/history?shared=failed", request.url).href, 303);
+    })()
+  );
+});
