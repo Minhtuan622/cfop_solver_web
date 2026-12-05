@@ -54,21 +54,29 @@ export async function autoReadVideo(options: AutoReadOptions): Promise<AutoReadR
       if (options.signal?.aborted) return abort();
       options.signal?.addEventListener("abort", abort, { once: true });
       worker.onerror = event => reject(new Error(event.message));
+      // Tua và đọc khung kế tiếp trong lúc Worker còn xử lý khung hiện tại: hai việc chạy chồng nhau thay vì nối đuôi.
+      const extract = async (index: number): Promise<ArrayBuffer> => {
+        const time = index / options.fps;
+        if (Math.abs(video.currentTime - time) > 1e-4) {
+          video.currentTime = time;
+          await new Promise<void>(done => (video.onseeked = () => done()));
+        }
+        context.drawImage(video, 0, 0, size.width, size.height);
+        return context.getImageData(0, 0, size.width, size.height).data.buffer;
+      };
+      let prefetched: { index: number; buffer: Promise<ArrayBuffer> } | null = null;
       worker.onmessage = async (event: MessageEvent<AutoReadResponse>) => {
         const message = event.data;
         if (message.type === "progress") options.onProgress?.(message.done, message.total);
         else if (message.type === "done") resolve(message.result);
         else if (message.type === "error") reject(new Error(message.message));
         else {
-          const time = message.index / options.fps;
-          if (Math.abs(video.currentTime - time) > 1e-4) {
-            video.currentTime = time;
-            await new Promise<void>(done => (video.onseeked = () => done()));
-          }
-          context.drawImage(video, 0, 0, size.width, size.height);
-          const { data } = context.getImageData(0, 0, size.width, size.height);
-          const reply: AutoReadRequest = { type: "frame", index: message.index, width: size.width, height: size.height, buffer: data.buffer };
-          worker.postMessage(reply, [data.buffer]);
+          const current = prefetched?.index === message.index ? prefetched.buffer : extract(message.index);
+          const buffer = await current;
+          const next = message.index + 1;
+          prefetched = next < frameCount ? { index: next, buffer: extract(next) } : null;
+          const reply: AutoReadRequest = { type: "frame", index: message.index, width: size.width, height: size.height, buffer };
+          worker.postMessage(reply, [buffer]);
         }
       };
       worker.postMessage({ type: "start", scramble: options.scramble, inspection: options.inspection, fps: options.fps, frameCount } satisfies AutoReadRequest);
