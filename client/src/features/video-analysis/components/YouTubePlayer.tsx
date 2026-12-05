@@ -77,6 +77,14 @@ export const YouTubePlayer = forwardRef<
     ref,
     () => ({
       currentMs: () => Math.round((player.current?.getCurrentTime() ?? 0) * 1000),
+      durationMs: () => Math.round((player.current?.getDuration() ?? 0) * 1000),
+      playFromStart: () => {
+        player.current?.setPlaybackRate(1);
+        player.current?.seekTo(0, true);
+        player.current?.playVideo();
+      },
+      pause: () => player.current?.pauseVideo(),
+      captureElement: () => mount.current,
       seekMs: ms => {
         player.current?.pauseVideo();
         player.current?.seekTo(Math.max(0, ms / 1000), true);
@@ -150,7 +158,7 @@ export const YouTubePlayer = forwardRef<
 
   return (
     <div className="space-y-3">
-      <div className="aspect-video w-full overflow-hidden rounded-card bg-surface-2 [&_iframe]:h-full [&_iframe]:w-full" ref={mount} data-testid="youtube-frame" />
+      <div className="aspect-video w-full overflow-hidden rounded-card bg-surface-2 [isolation:isolate] [&_iframe]:h-full [&_iframe]:w-full" ref={mount} data-testid="youtube-frame" />
       <PlayerControls playing={playing} onToggle={toggle} onStep={step} speed={speed} onSpeed={setSpeed} fps={fps} onFpsChange={onFpsChange} />
     </div>
   );

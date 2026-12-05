@@ -9,6 +9,8 @@ import { EmptyState, PageHeader, SectionCard } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import {
   BLOCKING_ISSUES,
+  decodeShareHash,
+  encodeShareHash,
   isFlagged,
   nextFlaggedIndex,
   clearVideoDraft,
@@ -24,6 +26,7 @@ import {
   sessionIssues,
   sessionReducer,
   sessionToHistoryEntry,
+  MAX_VIDEO_SECONDS,
   VideoPlayer,
   viewSession,
   YouTubePlayer,
@@ -33,6 +36,7 @@ import {
 } from "@/features/video-analysis";
 import { SolveAnalysisDialog } from "@/features/timer";
 import { autoReadVideo } from "@/features/video-analysis/engine/autoRead";
+import { CAPTURE_DENIED, CAPTURE_LAGGED, CAPTURE_STALLED, captureReadVideo, captureSupported } from "@/features/video-analysis/engine/captureRead";
 import { downloadFile } from "@/lib/browserDownload";
 import { addSolveHistory, formatSolveTime, readSolveHistory, type SolveHistoryEntry } from "@/lib/solveHistory";
 
@@ -42,12 +46,19 @@ const toStudioColors = (state: string) => Array.from(state, letter => WCA_TO_STU
 
 const ORIENTATION_PATTERN = /^(?:[xyz](?:2|')?(?: [xyz](?:2|')?)*)?$/;
 const EXPORT_SCHEMA = "cfop-video-session";
+const AUTO_NOT_READY = "auto-not-ready";
+const AUTO_TOO_LONG = "auto-too-long";
 
 export default function VideoAnalysis() {
   const { t } = useLanguage();
   const player = useRef<VideoPlayerHandle>(null);
   const [draft] = useState(() => readVideoDraft());
-  const [session, rawDispatch] = useReducer(sessionReducer, draft?.session ?? EMPTY_SESSION);
+  const [shared] = useState(() => decodeShareHash(window.location.hash));
+  useEffect(() => {
+    // Đã nạp phiên từ link thì bỏ phần `#s=…` để tải lại trang không đè lên bản đang sửa.
+    if (shared) window.history.replaceState(null, "", window.location.pathname + window.location.search);
+  }, [shared]);
+  const [session, rawDispatch] = useReducer(sessionReducer, shared ?? draft?.session ?? EMPTY_SESSION);
   const [videoName, setVideoName] = useState<string | undefined>(draft?.videoName);
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
   const [videoBlob, setVideoBlob] = useState<Blob | null>(null);
@@ -136,7 +147,8 @@ export default function VideoAnalysis() {
   };
 
   const runAutoRead = async () => {
-    if (!videoBlob || autoProgress !== null) return;
+    const usingYoutube = youtubeId !== null;
+    if ((!videoBlob && !usingYoutube) || autoProgress !== null) return;
     if (scrambleProblem(session.scramble)) {
       setMessage({ tone: "error", text: t("video.auto.needScramble") });
       return;
@@ -146,16 +158,27 @@ export default function VideoAnalysis() {
     setAutoProgress(0);
     setMessage(null);
     try {
-      const durationMs = (player.current?.durationMs?.() ?? 0) || 0;
-      const result = await autoReadVideo({
-        source: videoBlob,
+      const handle = player.current;
+      const durationMs = (handle?.durationMs?.() ?? 0) || 0;
+      if (usingYoutube && durationMs <= 0) throw new Error(AUTO_NOT_READY);
+      if (usingYoutube && durationMs > MAX_VIDEO_SECONDS * 1000 + 500) throw new Error(AUTO_TOO_LONG);
+      const common = {
         scramble: session.scramble,
         inspection: session.inspection,
         fps,
         durationMs,
         signal: controller.signal,
-        onProgress: (done, total) => setAutoProgress(done / total),
-      });
+        onProgress: (done: number, total: number) => setAutoProgress(done / total),
+      };
+      const element = handle?.captureElement?.();
+      if (usingYoutube && (!handle || !element)) throw new Error(AUTO_NOT_READY);
+      const result = usingYoutube
+        ? await captureReadVideo({
+            ...common,
+            element: element!,
+            clock: { currentMs: () => handle!.currentMs(), playFromStart: () => handle!.playFromStart?.(), pause: () => handle!.pause?.() },
+          })
+        : await autoReadVideo({ ...common, source: videoBlob! });
       if (!result.moves.length) {
         setMessage({ tone: "error", text: t("video.auto.empty") });
       } else {
@@ -167,7 +190,19 @@ export default function VideoAnalysis() {
         setMessage({ tone: "ok", text: t("video.auto.done", { count: result.moves.length, flagged }) });
       }
     } catch (error) {
-      if (!(error instanceof DOMException && error.name === "AbortError")) setMessage({ tone: "error", text: t("video.auto.failed") });
+      if (error instanceof DOMException && error.name === "AbortError") {
+        // người dùng huỷ
+      } else {
+        const reason = error instanceof Error ? error.message : "";
+        const key =
+          reason === CAPTURE_DENIED ? "video.auto.denied"
+          : reason === CAPTURE_STALLED ? "video.auto.stalled"
+          : reason === CAPTURE_LAGGED ? "video.auto.lagged"
+          : reason === AUTO_NOT_READY ? "video.auto.notReady"
+          : reason === AUTO_TOO_LONG ? "video.fileTooLong"
+          : "video.auto.failed";
+        setMessage({ tone: "error", text: t(key) });
+      }
     } finally {
       setAutoProgress(null);
       autoAbort.current = null;
@@ -200,7 +235,10 @@ export default function VideoAnalysis() {
     }
   };
 
-  const shownIndex = selected ?? session.moves.length;
+  // Chưa chọn nước nào thì lưới màu chạy theo video: hiện trạng thái sau các nước đã xảy ra tới thời điểm đang xem.
+  const followsVideo = selected === null && (videoUrl !== null || youtubeId !== null) && session.moves.length > 0;
+  const videoIndex = followsVideo ? session.moves.filter(item => item.endMs <= timeMs).length : null;
+  const shownIndex = selected ?? videoIndex ?? session.moves.length;
   const shownState = view.states[Math.min(shownIndex, view.states.length - 1)];
 
   const save = () => {
@@ -220,6 +258,15 @@ export default function VideoAnalysis() {
     setMoveText("");
     setConfirmReset(false);
     setMessage(null);
+  };
+  const copyShareLink = async () => {
+    const link = `${window.location.origin}${window.location.pathname}${encodeShareHash(session)}`;
+    try {
+      await navigator.clipboard.writeText(link);
+      setMessage({ tone: "ok", text: t("video.shareCopied") });
+    } catch {
+      setMessage({ tone: "error", text: t("video.shareFailed") });
+    }
   };
   const exportJson = () =>
     downloadFile("cfop-video-session.json", "application/json", JSON.stringify({ schema: EXPORT_SCHEMA, version: 1, session }, null, 2));
@@ -301,7 +348,7 @@ export default function VideoAnalysis() {
               ) : (
                 <EmptyState title={t("video.noVideo")} />
               )}
-              {videoUrl ? (
+              {videoUrl || (youtubeId && captureSupported()) ? (
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <Button type="button" variant="primary" disabled={autoProgress !== null} onClick={runAutoRead} data-testid="video-auto-read">
@@ -313,7 +360,7 @@ export default function VideoAnalysis() {
                       </Button>
                     ) : null}
                   </div>
-                  <p className="text-xs text-muted">{t(youtubeId ? "video.auto.youtube" : "video.auto.hint")}</p>
+                  <p className="text-xs text-muted">{t(youtubeId ? "video.auto.youtubeHint" : "video.auto.hint")}</p>
                 </div>
               ) : null}
               <p className="text-sm tabular-nums text-muted">{t("video.time", { time: formatSolveTime(timeMs) })}</p>
@@ -540,6 +587,9 @@ export default function VideoAnalysis() {
                 </Link>
               </>
             ) : null}
+            <Button type="button" variant="soft" disabled={!session.moves.length} onClick={copyShareLink} data-testid="video-share">
+              {t("video.share")}
+            </Button>
             <Button type="button" variant="soft" onClick={exportJson}>
               <Download className="h-4 w-4" aria-hidden />
               {t("video.exportJson")}

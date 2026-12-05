@@ -49,3 +49,4 @@ export { parseYouTubeId } from "./lib/youtubeLink";
 export { ColorPalette, fitCubePose, sampleVisibleStickers } from "./reader";
 export type { CubePose, FrameImage, StickerSample } from "./reader";
 export { FLAG_BELOW, isFlagged, nextFlaggedIndex } from "./lib/flaggedMoves";
+export { decodeShareHash, encodeShareHash } from "./lib/shareLink";

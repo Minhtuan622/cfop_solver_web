@@ -8,6 +8,11 @@ export type VideoPlayerHandle = {
   seekMs: (ms: number) => void;
   /** Độ dài video, mili giây (0 nếu chưa biết). */
   durationMs?: () => number;
+  /** Phần tử chứa trình phát để ghi lại (Element Capture). */
+  captureElement?: () => HTMLElement | null;
+  /** Phát từ đầu ở tốc độ 1× (dùng khi ghi lại để đọc tự động). */
+  playFromStart?: () => void;
+  pause?: () => void;
 };
 
 export const MAX_VIDEO_SECONDS = 60;

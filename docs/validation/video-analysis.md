@@ -168,3 +168,20 @@ Giới hạn: chỉ đo trên video tổng hợp; chậm (~25–140 s/video khi 
 ## GĐ2 PR C — nút "Tự động đọc"
 
 Trang /video có nút "Tự động đọc lời giải" (chỉ với file/video quay, chưa hỗ trợ YouTube). Luồng chính tua từng khung, thu nhỏ về rộng tối đa 640 px rồi chuyển cho Worker (`engine/autoReadWorker.ts`) chạy engine; có thanh tiến độ và nút huỷ (terminate Worker). Kết quả nạp vào danh sách move; nước có độ tin cậy < 0.6 được viền cam để kiểm tra. Bắt buộc có scramble hợp lệ. Tốc độ chưa tối ưu thêm (chưa bỏ khung/ROI).
+
+## GĐ4 — đọc YouTube tự động (Element Capture)
+
+Với video YouTube, nút "Tự động đọc" dùng `getDisplayMedia({ preferCurrentTab: true })` + `restrictTo(RestrictionTarget.fromElement(khung trình phát))` (Chrome 132+ trên máy tính). Trình phát chạy từ đầu ở 1×; engine lấy từ bộ đệm ≈ 4 giây khung đã ghi (kèm mốc thời gian của trình phát) đúng khung theo mốc, nên không phụ thuộc engine nhanh hay chậm. Không tải video, không gửi đi đâu.
+
+Đã chạy thử đầu-cuối bằng Chromium có màn hình ảo, ghi một phần tử `<video>` cục bộ (video tổng hợp 0013, 28 s, 840 khung, 30 fps): 57/57 move đúng ở một lần chạy, lần khác ra 58 (một nước `L'` bị tách thành `L2 L`, cùng kết quả khối) vì đọc thời gian thực có chút dao động; mất 28 s. **Chưa thử trên YouTube thật** (môi trường cloud không ra được YouTube); khi chạy thật, trình duyệt sẽ hỏi chia sẻ tab và có viền xanh quanh tab.
+
+## GĐ5 — hoàn thiện
+
+- Nút "Nước nghi ngờ tiếp theo" nhảy video tới nước đọc chưa chắc (`lib/flaggedMoves.ts`).
+- Lưới màu chạy theo video: chưa chọn nước nào thì hiện trạng thái sau các nước đã xảy ra tới thời điểm đang xem.
+- Link chia sẻ: `Sao chép link chia sẻ` mã hoá scramble, hướng cầm, mốc và các nước vào phần `#s=…` của URL (`lib/shareLink.ts`); không có video, không qua máy chủ. Mở link là nạp lại phiên.
+- Không làm: sửa màu sticker bằng tay (người dùng sửa trực tiếp các nước, đã có cờ nghi ngờ nên ít cần), và hiển thị 3D (lưới màu 2D đủ để so với video).
+
+## GĐ3 — model ONNX: chưa làm
+
+Chỉ cần khi gate hỏng trên video thật. Hiện chỉ đo trên video tổng hợp (7/8 video ≥ 95%, hỏng ở video cube nhỏ + nhiễu + rung), và huấn luyện model cần video thật có nhãn mà chưa có. Quyết định: chờ video thật; nếu đọc màu vẫn là điểm yếu thì mới thêm model nhỏ.

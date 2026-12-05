@@ -130,3 +130,18 @@ test("nút nước nghi ngờ nhảy tới nước đọc chưa chắc", async (
   await expect(page.getByTestId("video-move-list").locator("li").nth(1)).toHaveAttribute("data-flagged", "true");
   await expect(page.getByText(/Nước 2|nước 2/).first()).toBeVisible();
 });
+
+test("link chia sẻ mở lại đúng danh sách nước", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/video");
+  await page.getByLabel(/^Scramble/).fill("R U");
+  await page.getByLabel(/Nhập nước xoay/).fill("U' R'");
+  await page.getByLabel(/Nhập nước xoay/).press("Enter");
+  await page.getByTestId("video-share").click();
+  const link = await page.evaluate(() => navigator.clipboard.readText());
+  expect(link).toContain("#s=");
+  await page.evaluate(() => localStorage.clear());
+  await page.goto(link);
+  await page.reload();
+  await expect(page.getByTestId("video-move-list").locator("li")).toHaveCount(2);
+});
