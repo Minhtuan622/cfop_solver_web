@@ -14,6 +14,7 @@ import {
 } from "./lib/bluetoothTimer";
 import {
   connectSmartCube,
+  type SmartCubeKind,
   connectSmartCubeUnsupportedReason,
   isSmartCubeSupported,
   type SmartCubeHandle,
@@ -59,7 +60,7 @@ export type SmartCube = {
   tps: number | null;
   movesCount: number;
   lowBattery: boolean;
-  connect: () => Promise<void>;
+  connect: (kind?: SmartCubeKind) => Promise<void>;
   disconnect: () => void;
   /** Re-reads the real cube state and replaces the tracked one when they differ (a lost move packet). */
   resync: () => Promise<SmartCubeResync>;
@@ -256,7 +257,9 @@ export function useSmartCube({
     };
   }, [targetScramble, enabled, evaluateProgress, publishPhase]);
 
-  const connect = useCallback(async () => {
+  const markLostRef = useRef<() => void>(() => undefined);
+
+  const connect = useCallback(async (kind: SmartCubeKind = "standard") => {
     if (!isSmartCubeSupported()) {
       setStatus("unsupported");
       return;
@@ -264,7 +267,7 @@ export function useSmartCube({
     setStatus("connecting");
     setErrorKey(null);
     try {
-      const cube = await connectSmartCube();
+      const cube = await connectSmartCube(kind);
       if (!mountedRef.current) {
         try {
           cube.stopTrackingMoves?.();
@@ -275,6 +278,9 @@ export function useSmartCube({
       }
 
       cubeRef.current = cube;
+      cube.onDisconnect?.(() => {
+        if (cubeRef.current === cube) markLostRef.current();
+      });
 
       let current: KPattern | null = null;
       for (let attempt = 0; attempt < 3 && !current; attempt += 1) {
@@ -368,6 +374,8 @@ export function useSmartCube({
     setBatteryPercent(null);
     setStatus("lost");
   }, []);
+
+  markLostRef.current = markLost;
 
   // A cube that walked out of range or switched itself off sends no event, so ask it
   // for its battery on a timer: that refreshes the level and reveals a dead link.

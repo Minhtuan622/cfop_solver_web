@@ -524,7 +524,7 @@ export default function TimerLab() {
                   batteryPercent={smartCube.batteryPercent}
                   errorKey={smartCube.errorKey}
                   lowBattery={smartCube.lowBattery}
-                  onConnect={() => void smartCube.connect()}
+                  onConnect={kind => void smartCube.connect(kind)}
                   onDisconnect={smartCube.disconnect}
                   onResync={smartCube.resync}
                 />

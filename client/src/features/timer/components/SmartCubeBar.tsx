@@ -3,6 +3,7 @@ import { Bluetooth, Info } from "@/components/ui/Icon";
 import { Button } from "@/components/ui/Button";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { BluetoothTimerErrorKey } from "../lib/bluetoothTimer";
+import type { SmartCubeKind } from "../lib/smartCube";
 import type { SmartCubeResync, SmartCubeStatus } from "../useSmartCube";
 
 export function SmartCubeBar({
@@ -20,7 +21,7 @@ export function SmartCubeBar({
   batteryPercent: number | null;
   errorKey: BluetoothTimerErrorKey | null;
   lowBattery?: boolean;
-  onConnect: () => void;
+  onConnect: (kind?: SmartCubeKind) => void;
   onDisconnect: () => void;
   onResync?: () => Promise<SmartCubeResync>;
 }) {
@@ -64,6 +65,7 @@ export function SmartCubeBar({
             <li>{t("timer.smartCube.helpModels")}</li>
             <li>{t("timer.smartCube.helpBrowser")}</li>
             <li>{t("timer.smartCube.helpIos")}</li>
+            <li>{t("timer.smartCube.helpMac")}</li>
             <li>{t("timer.smartCube.helpOrientation")}</li>
           </ul>
         </details>
@@ -103,22 +105,32 @@ export function SmartCubeBar({
           ) : null}
         </>
       ) : (
-        <Button
-          type="button"
-          variant="secondary"
-          size="sm"
-          disabled={status === "connecting"}
-          onClick={onConnect}
-        >
-          <Bluetooth className="mr-1 text-base" aria-hidden="true" />
-          {status === "connecting"
-            ? t("timer.ble.connecting")
-            : errorMessage
-              ? t("timer.ble.reconnect")
-              : status === "lost"
+        <>
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            disabled={status === "connecting"}
+            onClick={() => onConnect("standard")}
+          >
+            <Bluetooth className="mr-1 text-base" aria-hidden="true" />
+            {status === "connecting"
+              ? t("timer.ble.connecting")
+              : errorMessage || status === "lost"
                 ? t("timer.ble.reconnect")
-              : t("timer.smartCube.connect")}
-        </Button>
+                : t("timer.smartCube.connect")}
+          </Button>
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            disabled={status === "connecting"}
+            onClick={() => onConnect("gan")}
+          >
+            <Bluetooth className="mr-1 text-base" aria-hidden="true" />
+            {t("timer.smartCube.connectGan")}
+          </Button>
+        </>
       )}
       {status === "lost" ? (
         <p role="alert" className="inline-flex items-center gap-1.5 text-xs font-medium text-danger">
