@@ -149,3 +149,18 @@ test("6×6 Yau: tô màu 216 nhãn dán và nhận khối đã giải", async ({
   await page.getByRole("button", { name: "Tìm cách giải" }).click();
   await expect(page.getByRole("alert")).toBeVisible({ timeout: 60_000 });
 });
+
+test("7×7 Hoya: tô màu 294 nhãn dán và nhận khối đã giải", async ({ page }) => {
+  await signedOut(page);
+  await openOtherSolver(page, "7×7 Hoya");
+  await page.getByRole("button", { name: "Trạng thái khối" }).click();
+  await expect(page.locator("[data-sticker]")).toHaveCount(294, { timeout: 60_000 });
+
+  await page.getByRole("button", { name: "Tìm cách giải" }).click();
+  await expect(page.getByTestId("other-puzzle-solution")).toContainText("Khối đã được giải", { timeout: 60_000 });
+
+  await page.getByRole("group", { name: "Bảng màu" }).getByRole("button").nth(1).click();
+  await page.locator('[data-sticker="0"]').dispatchEvent("pointerdown");
+  await page.getByRole("button", { name: "Tìm cách giải" }).click();
+  await expect(page.getByRole("alert")).toBeVisible({ timeout: 60_000 });
+});

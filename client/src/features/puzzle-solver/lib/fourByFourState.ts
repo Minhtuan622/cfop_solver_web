@@ -52,9 +52,9 @@ export function cubeColorCountsMatch(n: number, state: string): boolean {
   return FOUR_FACES.every(face => counts[face] === n * n);
 }
 
-/** Giải khối 5×5 hay 6×6 từ chuỗi 150 hoặc 216 nhãn dán (Reduction, Yau, Hoya hoặc BLD). */
+/** Giải khối 5×5, 6×6 hay 7×7 từ chuỗi 150, 216 hoặc 294 nhãn dán (Reduction, Yau, Hoya hoặc BLD). */
 export async function solveBigCubeState(
-  n: 5 | 6,
+  n: 5 | 6 | 7,
   state: string,
   method: "reduction" | "yau" | "hoya" | "bld" = "reduction"
 ): Promise<FourByFourStateSolution> {

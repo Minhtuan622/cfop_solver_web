@@ -10,6 +10,7 @@ import {
   FIVE_LESSONS,
   FOUR_LESSONS,
   LESSONS,
+  SEVEN_LESSONS,
   SIX_LESSONS,
   TRACKS,
   TRACK_STAGES,
@@ -49,7 +50,7 @@ describe("lộ trình 2×2, 4×4 và 5×5", () => {
         expect(translate("vi", milestone), milestone).not.toBe(milestone);
       }
     }
-    for (const lesson of [...TWO_LESSONS, ...FOUR_LESSONS, ...FIVE_LESSONS, ...SIX_LESSONS]) {
+    for (const lesson of [...TWO_LESSONS, ...FOUR_LESSONS, ...FIVE_LESSONS, ...SIX_LESSONS, ...SEVEN_LESSONS]) {
       for (const key of ["title", "summary", ...Array.from({ length: lesson.steps }, (_, i) => `step${i + 1}`)]) {
         const full = `learn.${lesson.id}.${key}`;
         expect(translate("vi", full), full).not.toBe(full);
@@ -73,6 +74,7 @@ describe("lộ trình 2×2, 4×4 và 5×5", () => {
     expect(lessonsOfTrack("444")).toBe(FOUR_LESSONS);
     expect(lessonsOfTrack("555")).toBe(FIVE_LESSONS);
     expect(lessonsOfTrack("666")).toBe(SIX_LESSONS);
+    expect(lessonsOfTrack("777")).toBe(SEVEN_LESSONS);
     expect(lessonsOfTrack("333")).toBe(LESSONS);
   });
 
@@ -167,6 +169,44 @@ describe("lộ trình 2×2, 4×4 và 5×5", () => {
     expect(threeByThreeParity(reduceBigToThreeByThree(6, turned))).toEqual({ oll: true, pll: false });
   });
 
+  it("alg 7×7: 3-cycle từng loại tâm, wing, cạnh giữa và parity cạnh", () => {
+    const model = getCubeModel(7);
+    const solved = Uint8Array.from(nxnSolvedState(7), letter => "URFDLB".indexOf(letter));
+    const labels = model.orbits.filter(orbit => orbit.label !== "fixed").map(orbit => orbit.label);
+    const moved = (alg: string, label: string) => {
+      const after = model.apply(solved, parseNxnMoves(alg));
+      const orbit = model.orbitByLabel(label);
+      return label.startsWith("center")
+        ? orbit.pieces.flatMap((stickers, id) => (stickers.some(sticker => after[sticker] !== solved[sticker]) ? [id] : []))
+        : pieceHomes(model, orbit, after).flatMap((home, id) => (home !== id ? [id] : []));
+    };
+    const only = (alg: string, keep: string, count: number) => {
+      if (keep.startsWith("center")) expect(moved(alg, keep).length, alg).toBeGreaterThanOrEqual(2);
+      else expect(moved(alg, keep).length, alg).toBe(count);
+      for (const label of labels.filter(item => item !== keep)) expect(moved(alg, label), `${alg} ${label}`).toEqual([]);
+    };
+    const algs = (id: string) => SEVEN_LESSONS.find(lesson => lesson.id === id)!.algs!;
+    const [xOuter, xInner, oblique, tCenter] = algs("p7-centers");
+    only(xOuter!.alg, "center:4,4", 3);
+    only(xInner!.alg, "center:2,2", 3);
+    only(oblique!.alg, "center:2,4#2", 3);
+    only(tCenter!.alg, "center:0,4", 3);
+    const [wingOuter, wingInner, midge] = algs("p7-edges");
+    only(wingOuter!.alg, "wing4", 3);
+    only(wingInner!.alg, "wing2", 3);
+    only(midge!.alg, "midge", 3);
+    // Parity cạnh: đổi chỗ đúng hai wing cùng loại của cạnh UF.
+    const [parityOuter, parityInner] = algs("p7-parity");
+    for (const [alg, label] of [
+      [parityOuter!.alg, "wing4"],
+      [parityInner!.alg, "wing2"],
+    ] as const) {
+      only(alg, label, 2);
+      const orbit = model.orbitByLabel(label);
+      expect(moved(alg, label).map(id => model.name(orbit, id).slice(0, 2)), alg).toEqual(["UF", "UF"]);
+    }
+  });
+
   it("tiến độ và mốc theo từng loại khối", () => {
     expect(nextLesson(EMPTY_PROGRESS, "222")?.id).toBe(TWO_LESSONS[0]!.id);
     expect(nextLesson(EMPTY_PROGRESS, "444")?.id).toBe(FOUR_LESSONS[0]!.id);
@@ -189,6 +229,7 @@ describe("lộ trình 2×2, 4×4 và 5×5", () => {
     expect(milestoneFor("fourBasic", progress, [solve("444", 700_000, 4), ...fours.slice(0, 2)]).met).toBe(false);
     expect(nextLesson(EMPTY_PROGRESS, "555")?.id).toBe(FIVE_LESSONS[0]!.id);
     expect(nextLesson(EMPTY_PROGRESS, "666")?.id).toBe(SIX_LESSONS[0]!.id);
+    expect(nextLesson(EMPTY_PROGRESS, "777")?.id).toBe(SEVEN_LESSONS[0]!.id);
     const fives = [1, 2, 3].map(n => solve("555", 600_000, n));
     expect(milestoneFor("fiveBasic", progress, fives).met).toBe(true);
     expect(milestoneFor("fiveBasic", progress, [solve("555", 1_000_000, 4), ...fives.slice(0, 2)]).met).toBe(false);
@@ -203,5 +244,12 @@ describe("lộ trình 2×2, 4×4 và 5×5", () => {
     const sixAverage = [1, 2, 3, 4, 5].map(n => solve("666", 400_000, n));
     expect(milestoneFor("sixSpeed", progress, sixAverage).met).toBe(true);
     expect(milestoneFor("sixSpeed", progress, sixAverage.map(entry => ({ ...entry, elapsedMs: 500_000 }))).met).toBe(false);
+    const sevens = [1, 2, 3].map(n => solve("777", 1_800_000, n));
+    expect(milestoneFor("sevenBasic", progress, sevens).met).toBe(true);
+    expect(milestoneFor("sevenBasic", progress, [solve("777", 2_200_000, 4), ...sevens.slice(0, 2)]).met).toBe(false);
+    expect(milestoneFor("sevenBasic", progress, sixes).met).toBe(false);
+    const sevenAverage = [1, 2, 3, 4, 5].map(n => solve("777", 550_000, n));
+    expect(milestoneFor("sevenSpeed", progress, sevenAverage).met).toBe(true);
+    expect(milestoneFor("sevenSpeed", progress, sevenAverage.map(entry => ({ ...entry, elapsedMs: 650_000 }))).met).toBe(false);
   });
 });

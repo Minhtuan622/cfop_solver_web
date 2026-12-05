@@ -25,12 +25,12 @@ import {
 } from "./bigCubeModel";
 
 /**
- * Reduction, Yau và Hoya cho khối 5×5 và 6×6 trên mô hình tổng quát `bigCubeModel`. Mọi bước dùng 3-cycle
+ * Reduction, Yau và Hoya cho khối 5×5, 6×6 và 7×7 trên mô hình tổng quát `bigCubeModel`. Mọi bước dùng 3-cycle
  * thuần theo orbit (tâm, wing, cạnh giữa) nên các mảnh đã xong không bị phá:
  *
  * - Tâm: gán mỗi màu về mặt của nó (các mảnh cùng màu như nhau nên chọn cách gán chẵn).
- * - Cạnh chữ thập (Yau, Hoya): các wing (và cạnh giữa của 5×5) về đúng chỗ, rồi lật cạnh giữa nếu sai hướng.
- * - Ghép cạnh 5×5: giữ nguyên cạnh giữa, đưa hai wing đúng màu vào cạnh đó. 6×6 không có cạnh giữa nên chọn
+ * - Cạnh chữ thập (Yau, Hoya): các wing (và cạnh giữa của khối lẻ) về đúng chỗ, rồi lật cạnh giữa nếu sai hướng.
+ * - Ghép cạnh khối lẻ: giữ nguyên cạnh giữa, đưa các wing đúng màu vào cạnh đó. 6×6 không có cạnh giữa nên chọn
  *   cách gán cặp màu cho từng cạnh (`evenPairingHomes`) sao cho khối 3×3 cuối hợp lệ.
  * - Parity: nếu hoán vị wing lẻ hay không chọn được cách gán hợp lệ thì xoay một lớp trong (2R, 3R) trước.
  * - Cuối cùng giải như 3×3 bằng CFOP (Rust/WASM) rồi đổi nước sang N×N.
@@ -52,7 +52,7 @@ export type Kit = {
   n: number;
   model: CubeModel;
   corner: Orbit;
-  /** Các orbit wing (5×5 một orbit, 6×6 hai orbit). */
+  /** Các orbit wing (5×5 một orbit, 6×6 và 7×7 hai orbit). */
   wings: Orbit[];
   /** Cạnh giữa (chỉ khối lẻ). */
   midge: Orbit | null;
@@ -61,7 +61,7 @@ export type Kit = {
 };
 
 export function kitFor(n: number): Kit {
-  if (n !== 5 && n !== 6) throw new BigCubeUnsolvableError(`Chưa hỗ trợ ${n}×${n}`);
+  if (n < 5 || n > 7) throw new BigCubeUnsolvableError(`Chưa hỗ trợ ${n}×${n}`);
   const model = getCubeModel(n);
   const by = (...labels: string[]) => labels.map(label => model.orbitByLabel(label));
   if (n === 5)
@@ -72,6 +72,15 @@ export function kitFor(n: number): Kit {
       wings: by("wing2"),
       midge: model.orbitByLabel("midge"),
       centers: by("center:2,2", "center:0,2"),
+    };
+  if (n === 7)
+    return {
+      n,
+      model,
+      corner: model.corner,
+      wings: by("wing4", "wing2"),
+      midge: model.orbitByLabel("midge"),
+      centers: by("center:4,4", "center:2,2", "center:0,4", "center:0,2", "center:2,4", "center:2,4#2"),
     };
   return {
     n,
@@ -177,9 +186,8 @@ function exactHome(
 }
 
 /** Wing cần có ở từng vị trí để ghép với cạnh giữa hiện tại; trả về hoán vị đưa wing hiện có về đó. */
-function pairingHome(kit: Kit, state: CubeState): number[] {
+function pairingHome(kit: Kit, wing: Orbit, state: CubeState): number[] {
   const { model, midge } = kit;
-  const wing = kit.wings[0]!;
   if (!midge) throw new BigCubeUnsolvableError();
   const identityAt = pieceHomes(model, wing, state);
   const required = wing.pieces.map((_, id) => {
@@ -392,7 +400,7 @@ class Run {
   edges(name: string, lockedSides: readonly number[] = []) {
     const { kit } = this;
     const moves: string[] = [];
-    if (kit.midge) moves.push(...this.execute(kit.wings[0]!, pairingHome(kit, this.state)));
+    if (kit.midge) for (const wing of kit.wings) moves.push(...this.execute(wing, pairingHome(kit, wing, this.state)));
     else {
       const homes = evenPairingHomes(kit, this.state, lockedSides);
       kit.wings.forEach((wing, index) => moves.push(...this.execute(wing, homes[index]!)));
@@ -494,7 +502,7 @@ async function attempt(
   return { moves: [], phases: [...run.phases, ...three.phases] };
 }
 
-/** Giải một trạng thái 5×5 hoặc 6×6 (150 hay 216 nhãn dán) bằng Reduction, Yau hoặc Hoya. */
+/** Giải một trạng thái 5×5, 6×6 hoặc 7×7 (150, 216 hay 294 nhãn dán) bằng Reduction, Yau hoặc Hoya. */
 export async function solveBigCubeMethod(
   n: number,
   method: BigCubeMethod,

@@ -87,3 +87,29 @@ describe("solveBigCubeState 6×6", () => {
     await expect(solveBigCubeState(6, chars.join(""))).rejects.toMatchObject({ code: "invalid-state" });
   });
 });
+
+describe("solveBigCubeState 7×7", () => {
+  const solved = nxnSolvedState(7);
+  const scramble = "R U R' F2 Rw U2 Fw' D L2 Uw B' 3Rw2 U F' 3Uw D2 Lw' B2 R2 U' 2L F2 3Fw 3Lw' Dw2 3Bw";
+
+  it.each(["reduction", "yau", "hoya", "bld"] as const)("giải trạng thái 294 nhãn dán bằng %s", async method => {
+    const state = applyNxnMoves(7, solved, scramble);
+    expect(cubeColorCountsMatch(7, state)).toBe(true);
+    const result = await solveBigCubeState(7, state, method);
+    expect(applyNxnMoves(7, solved, result.setup)).toBe(state);
+    expect(applyNxnMoves(7, state, result.solution)).toBe(solved);
+  }, 180_000);
+
+  it("khối đã giải không cần nước đi, sai màu hoặc cạnh giữa bị lật báo invalid-state", async () => {
+    expect((await solveBigCubeState(7, solved)).solution).toBe("");
+    const bad = "R" + solved.slice(1);
+    await expect(solveBigCubeState(7, bad)).rejects.toMatchObject({ code: "invalid-state" });
+    // Đổi hai nhãn dán của cạnh giữa UF (U hàng cuối, cột giữa; F hàng đầu, cột giữa): lật một cạnh giữa.
+    const chars = solved.split("");
+    const uf = 6 * 7 + 3;
+    const fu = 2 * 49 + 3;
+    chars[uf] = "F";
+    chars[fu] = "U";
+    await expect(solveBigCubeState(7, chars.join(""))).rejects.toMatchObject({ code: "invalid-state" });
+  });
+});

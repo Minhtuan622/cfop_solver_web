@@ -132,5 +132,9 @@ export function milestoneFor(
       return streakUnder(history, 1_500_000, 3, "666");
     case "sixSpeed":
       return averageUnder(history, 420_000, "666");
+    case "sevenBasic":
+      return streakUnder(history, 2_100_000, 3, "777");
+    case "sevenSpeed":
+      return averageUnder(history, 600_000, "777");
   }
 }

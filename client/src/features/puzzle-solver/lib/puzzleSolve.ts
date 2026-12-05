@@ -1,7 +1,7 @@
 import type { TimerEventId } from "@/lib/timerEvents";
 import type { PuzzleId } from "@/features/puzzle-3d/lib/puzzleIds";
 
-export type OtherPuzzleId = "222" | "pyram" | "skewb" | "minx" | "clock" | "sq1" | "333fm" | "333roux" | "333lbl" | "222lbl" | "444red" | "444yau" | "444hoya" | "444bld" | "555red" | "555yau" | "555hoya" | "555bld" | "666red" | "666yau" | "666hoya" | "666bld";
+export type OtherPuzzleId = "222" | "pyram" | "skewb" | "minx" | "clock" | "sq1" | "333fm" | "333roux" | "333lbl" | "222lbl" | "444red" | "444yau" | "444hoya" | "444bld" | "555red" | "555yau" | "555hoya" | "555bld" | "666red" | "666yau" | "666hoya" | "666bld" | "777red" | "777yau" | "777hoya" | "777bld";
 
 export type OtherPuzzleInfo = {
   eventId: TimerEventId;
@@ -35,21 +35,27 @@ export const OTHER_PUZZLES: Record<OtherPuzzleId, OtherPuzzleInfo> = {
   "666yau": { eventId: "666", scrambleEventId: "666", inPicker: true, puzzle: "6x6x6", labelKey: "otherPuzzles.puzzle.666yau" },
   "666hoya": { eventId: "666", scrambleEventId: "666", inPicker: true, puzzle: "6x6x6", labelKey: "otherPuzzles.puzzle.666hoya" },
   "666bld": { eventId: "666", scrambleEventId: "666", inPicker: true, puzzle: "6x6x6", labelKey: "otherPuzzles.puzzle.666bld" },
+  "777red": { eventId: "777", scrambleEventId: "777", inPicker: true, puzzle: "7x7x7", labelKey: "otherPuzzles.puzzle.777red" },
+  "777yau": { eventId: "777", scrambleEventId: "777", inPicker: true, puzzle: "7x7x7", labelKey: "otherPuzzles.puzzle.777yau" },
+  "777hoya": { eventId: "777", scrambleEventId: "777", inPicker: true, puzzle: "7x7x7", labelKey: "otherPuzzles.puzzle.777hoya" },
+  "777bld": { eventId: "777", scrambleEventId: "777", inPicker: true, puzzle: "7x7x7", labelKey: "otherPuzzles.puzzle.777bld" },
   "333fm": { eventId: "333fm", scrambleEventId: "333", inPicker: false, puzzle: "3x3x3", labelKey: "otherPuzzles.puzzle.333fm" },
 };
 
-const PICKER_ORDER: OtherPuzzleId[] = ["333lbl", "333roux", "222lbl", "222", "444red", "444yau", "444hoya", "444bld", "555red", "555yau", "555hoya", "555bld", "666red", "666yau", "666hoya", "666bld", "pyram", "skewb", "minx", "clock", "sq1", "333fm"];
+const PICKER_ORDER: OtherPuzzleId[] = ["333lbl", "333roux", "222lbl", "222", "444red", "444yau", "444hoya", "444bld", "555red", "555yau", "555hoya", "555bld", "666red", "666yau", "666hoya", "666bld", "777red", "777yau", "777hoya", "777bld", "pyram", "skewb", "minx", "clock", "sq1", "333fm"];
 export const OTHER_PUZZLE_IDS = PICKER_ORDER.filter(id => OTHER_PUZZLES[id].inPicker);
 
-/** 5×5 và 6×6 giải bằng engine `features/beginner/lib/bigCube`. */
-export const isBigCubePuzzle = (puzzle: OtherPuzzleId) => /^(555|666)(red|yau|hoya|bld)$/.test(puzzle);
-export const bigCubeSize = (puzzle: OtherPuzzleId): 5 | 6 => (puzzle.startsWith("666") ? 6 : 5);
+/** 5×5, 6×6 và 7×7 giải bằng engine `features/beginner/lib/bigCube`. */
+export const isBigCubePuzzle = (puzzle: OtherPuzzleId) => /^(555|666|777)(red|yau|hoya|bld)$/.test(puzzle);
+export const bigCubeSize = (puzzle: OtherPuzzleId): BigCubeSize => (puzzle.startsWith("777") ? 7 : puzzle.startsWith("666") ? 6 : 5);
+export type BigCubeSize = 5 | 6 | 7;
 
-export const MAX_SCRAMBLE_LENGTH = 400;
+// Đủ cho scramble WCA 7×7 (100 nước, có 3Rw, 3Uw…: khoảng 330 đến 410 ký tự).
+export const MAX_SCRAMBLE_LENGTH = 600;
 
 // Puzzles that are solved by a named method, stage by stage, instead of by one
 // shortest-solution search.
-const METHOD_PUZZLES: readonly OtherPuzzleId[] = ["333lbl", "333roux", "222lbl", "222", "444red", "444yau", "444hoya", "444bld", "555red", "555yau", "555hoya", "555bld", "666red", "666yau", "666hoya", "666bld", "pyram", "skewb", "clock", "minx", "sq1"];
+const METHOD_PUZZLES: readonly OtherPuzzleId[] = ["333lbl", "333roux", "222lbl", "222", "444red", "444yau", "444hoya", "444bld", "555red", "555yau", "555hoya", "555bld", "666red", "666yau", "666hoya", "666bld", "777red", "777yau", "777hoya", "777bld", "pyram", "skewb", "clock", "minx", "sq1"];
 export function hasMethodPhases(puzzle: OtherPuzzleId) {
   return METHOD_PUZZLES.includes(puzzle);
 }
