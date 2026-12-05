@@ -39,6 +39,11 @@ export const historyWords: Dictionary = {
   "history.exportCsv": ["Xuất CSV", "Export CSV"],
   "history.importCstimer": ["Nhập csTimer", "Import csTimer"],
   "history.exportCstimer": ["Xuất csTimer", "Export csTimer"],
+  "history.sharedFailed": ["Không nhận được tệp được chia sẻ.", "Could not receive the shared file."],
+  "history.sharedNotCstimer": [
+    "Tệp được chia sẻ không phải bản xuất csTimer. Bản backup JSON của ứng dụng cần nhập bằng Nhập JSON để tránh ghi đè lịch sử.",
+    "The shared file is not a csTimer export. App backups must be imported with Import JSON so history is not overwritten.",
+  ],
   "history.importFailed": ["Không thể đọc backup JSON hợp lệ.", "Could not read a valid JSON backup."],
   "history.cstimerFailed": [
     "Không thể đọc file csTimer hợp lệ.",

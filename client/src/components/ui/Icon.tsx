@@ -95,6 +95,8 @@ import {
   QrCode as QrCodeGlyph,
   Settings as SettingsGlyph,
   Share2 as Share2Glyph,
+  Volume2 as Volume2Glyph,
+  VolumeX as VolumeXGlyph,
   Star as StarGlyph,
   Swords as SwordsGlyph,
   type LucideProps,
@@ -198,6 +200,8 @@ export const GraduationCap = icon(GraduationCapGlyph);
 export const QrCode = icon(QrCodeGlyph);
 export const Settings = icon(SettingsGlyph);
 export const Share2 = icon(Share2Glyph);
+export const Volume2 = icon(Volume2Glyph);
+export const VolumeX = icon(VolumeXGlyph);
 export const Star = icon(StarGlyph);
 export const Swords = icon(SwordsGlyph);
 export const BadgeCheck = icon(BadgeCheckGlyph);
