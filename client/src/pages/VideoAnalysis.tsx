@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ChangeEvent } from "react";
 import { Link } from "wouter";
+import { invertAlgorithm } from "@/lib/fastCube";
 import { TimerResultsTabs } from "@/components/common/TimerResultsTabs";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { Dropdown, DropdownItem, MENU_ITEM_CLASS } from "@/components/ui/Dropdown";
@@ -69,6 +70,9 @@ export default function VideoAnalysis() {
   const [saved, setSaved] = useState<SolveHistoryEntry | null>(null);
   const [analysis, setAnalysis] = useState<SolveHistoryEntry | null>(null);
   const [editing, setEditing] = useState(false);
+  /** Đọc tự động không được (hoặc người dùng bỏ qua): giữ video và cho nhập nước tay. */
+  const [manual, setManual] = useState(false);
+  const skipToManual = useRef(false);
   const [progress, setProgress] = useState<number | null>(null);
   const abort = useRef<AbortController | null>(null);
 
@@ -89,6 +93,20 @@ export default function VideoAnalysis() {
     else writeVideoDraft(next);
   }, [session]);
 
+  useEffect(() => {
+    // Nhập tay không có scramble: coi lời giải là đúng, scramble là nghịch đảo của nó, mốc là nước đầu và nước cuối.
+    if (!manual || !session.moves.length) return;
+    try {
+      const scramble = invertAlgorithm(session.moves.map(item => item.move).join(" "));
+      const startMs = session.moves[0].startMs;
+      const endMs = session.moves[session.moves.length - 1].endMs;
+      if (scramble !== session.scramble || startMs !== session.startMs || endMs !== session.endMs || session.inspection !== "")
+        rawDispatch({ type: "load", session: { ...session, scramble, inspection: "", startMs, endMs } });
+    } catch {
+      // nước chưa hợp lệ: giữ nguyên, nút Lưu sẽ bị khoá
+    }
+  }, [manual, session]);
+
   const reading = progress !== null;
   const hasResult = session.moves.length > 0;
   const entry = useMemo(() => (hasResult ? sessionToHistoryEntry(session) : null), [hasResult, session]);
@@ -103,6 +121,7 @@ export default function VideoAnalysis() {
     abort.current = controller;
     setProgress(0);
     setMessage(null);
+    skipToManual.current = false;
     try {
       let result;
       const common = { signal: controller.signal, onProgress: (done: number, total: number) => setProgress(done / total) };
@@ -128,7 +147,7 @@ export default function VideoAnalysis() {
       }
       if (result.failure || !result.moves.length) {
         setMessage({ tone: "error", text: t(result.failure === "no-cube" ? "video.error.noCube" : result.failure === "no-solved-end" ? "video.error.noSolved" : "video.auto.empty") });
-        if (target.kind === "file") setSource(null);
+        if (target.kind === "file") setManual(true);
         return;
       }
       dispatch({
@@ -146,8 +165,11 @@ export default function VideoAnalysis() {
           : reason === AUTO_TOO_LONG ? "video.fileTooLong"
           : "video.auto.failed";
         setMessage({ tone: "error", text: t(key) });
-        if (target.kind === "file") setSource(null);
-      } else if (target.kind === "file") setSource(null);
+        if (target.kind === "file") setManual(true);
+      } else if (target.kind === "file") {
+        if (skipToManual.current) setManual(true);
+        else setSource(null);
+      }
     } finally {
       setProgress(null);
       abort.current = null;
@@ -170,6 +192,7 @@ export default function VideoAnalysis() {
   const startOver = () => {
     abort.current?.abort();
     setSource(null);
+    setManual(false);
     setEditing(false);
     setSelected(null);
     setMessage(null);
@@ -219,7 +242,7 @@ export default function VideoAnalysis() {
   };
 
   const youtubeId = source?.kind === "youtube" ? source.id : null;
-  const showFilePlayer = source?.kind === "file" && hasResult && !reading;
+  const showFilePlayer = source?.kind === "file" && (hasResult || manual) && !reading;
   const playerNode = youtubeId ? (
     <YouTubePlayer ref={player} videoId={youtubeId} fps={fps} onFpsChange={setFps} onTime={setTimeMs} onError={setVideoError} />
   ) : showFilePlayer ? (
@@ -248,14 +271,29 @@ export default function VideoAnalysis() {
             </div>
             <p className="text-sm tabular-nums text-muted">{Math.round((progress ?? 0) * 100)}%</p>
             <p className="text-sm text-muted">{t(youtubeId ? "video.reading.youtubeHint" : "video.reading.hint")}</p>
-            <Button type="button" variant="soft" onClick={() => abort.current?.abort()}>
-              {t("video.auto.cancel")}
-            </Button>
+            <div className="flex justify-center gap-2">
+              <Button type="button" variant="soft" onClick={() => abort.current?.abort()}>
+                {t("video.auto.cancel")}
+              </Button>
+              {source?.kind === "file" ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => {
+                    skipToManual.current = true;
+                    abort.current?.abort();
+                  }}
+                >
+                  {t("video.reading.skip")}
+                </Button>
+              ) : null}
+            </div>
           </div>
-        ) : hasResult ? (
+        ) : hasResult || manual ? (
           <>
-            <SolveResult timeMs={entry?.elapsedMs ?? durationMs} moveCount={entry?.moves ?? session.moves.length} groups={groups} selected={selected} flaggedCount={flaggedCount} onSelect={selectMove} onNextFlagged={goToNextFlagged} />
-            {entry ? null : <p className="text-sm text-muted">{t("video.result.cannotSave")}</p>}
+            {manual && !hasResult ? <p className="text-sm text-muted">{t("video.manual.hint")}</p> : null}
+            {hasResult ? <SolveResult timeMs={entry?.elapsedMs ?? durationMs} moveCount={entry?.moves ?? session.moves.length} groups={groups} selected={selected} flaggedCount={flaggedCount} onSelect={selectMove} onNextFlagged={goToNextFlagged} /> : null}
+            {hasResult && !entry ? <p className="text-sm text-muted">{t("video.result.cannotSave")}</p> : null}
             <div className="flex flex-wrap items-center gap-2">
               <Button type="button" variant="primary" disabled={!entry || saved !== null} onClick={save}>
                 {t("video.save")}
@@ -302,7 +340,7 @@ export default function VideoAnalysis() {
                 </DropdownItem>
               </Dropdown>
             </div>
-            {editing ? <ManualEditor moves={session.moves} dispatch={dispatch} nowMs={now} onSelect={setSelected} /> : null}
+            {editing || manual ? <ManualEditor moves={session.moves} dispatch={dispatch} nowMs={now} onSelect={setSelected} /> : null}
             {session.endMs !== null && timeMs > 0 ? <p className="text-xs tabular-nums text-muted">{t("video.time", { time: formatSolveTime(timeMs) })}</p> : null}
           </>
         ) : recording ? (

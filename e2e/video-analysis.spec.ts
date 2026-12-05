@@ -132,3 +132,22 @@ test("sửa từng nước nằm trong menu ⋯", async ({ page }) => {
   await page.getByRole("menuitem", { name: "Sửa từng nước" }).click();
   await expect(page.getByTestId("video-editor")).toBeVisible();
 });
+
+test("bỏ qua đọc tự động để nhập tay ngay trên video", async ({ page }) => {
+  await page.goto("/video");
+  await page.getByTestId("video-file").setInputFiles(path.join(fixtureDir, "tiny-solve.webm"));
+  await page.getByRole("button", { name: "Nhập tay thay vì chờ" }).click();
+  await expect(page.getByTestId("video-editor")).toBeVisible();
+  await expect(page.locator("video")).toBeVisible();
+  await page.getByLabel(/Nhập nước xoay/).fill("R");
+  await page.getByLabel(/Nhập nước xoay/).press("Enter");
+  const video = page.locator("video");
+  await video.evaluate((el: HTMLVideoElement) => {
+    el.currentTime = 1;
+  });
+  await expect.poll(() => video.evaluate((el: HTMLVideoElement) => el.currentTime)).toBeGreaterThan(0.9);
+  await page.getByLabel(/Nhập nước xoay/).fill("U R'");
+  await page.getByLabel(/Nhập nước xoay/).press("Enter");
+  await expect(page.getByTestId("video-move-list").locator("button")).toHaveCount(3);
+  await expect(page.getByRole("button", { name: "Lưu vào lịch sử" })).toBeEnabled();
+});
