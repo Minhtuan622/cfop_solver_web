@@ -37,7 +37,7 @@ export type { EncodedVideoFrameData, WebmVideoTrack } from "./lib/webmMuxer";
 export { VideoPlayer, MAX_VIDEO_SECONDS } from "./components/VideoPlayer";
 export type { VideoPlayerHandle } from "./components/VideoPlayer";
 export { MovePad } from "./components/MovePad";
-export { EMPTY_SESSION, manualSessionSchema, sessionIssues, sessionReducer, sessionFromReconstruction, toReconstruction, viewSession, BLOCKING_ISSUES } from "./lib/manualSession";
+export { EMPTY_SESSION, manualSessionSchema, scrambleProblem, sessionIssues, sessionReducer, sessionFromReconstruction, toReconstruction, viewSession, BLOCKING_ISSUES } from "./lib/manualSession";
 export type { ManualSession, SessionAction, SessionIssue } from "./lib/manualSession";
 export { parseMoveInput } from "./lib/moveInput";
 export { clearVideoDraft, isEmptyDraft, readVideoDraft, writeVideoDraft } from "./lib/sessionDraft";

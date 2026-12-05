@@ -6,6 +6,8 @@ export type VideoPlayerHandle = {
   /** Thời điểm hiện tại của video, tính bằng mili giây. */
   currentMs: () => number;
   seekMs: (ms: number) => void;
+  /** Độ dài video, mili giây (0 nếu chưa biết). */
+  durationMs?: () => number;
 };
 
 export const MAX_VIDEO_SECONDS = 60;
@@ -29,6 +31,7 @@ export const VideoPlayer = forwardRef<
     ref,
     () => ({
       currentMs: () => Math.round((videoRef.current?.currentTime ?? 0) * 1000),
+      durationMs: () => Math.round((videoRef.current?.duration || 0) * 1000),
       seekMs: ms => {
         const video = videoRef.current;
         if (!video) return;

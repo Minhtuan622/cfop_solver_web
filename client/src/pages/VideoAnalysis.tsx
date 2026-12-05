@@ -17,6 +17,7 @@ import {
   parseMoveInput,
   parseYouTubeId,
   RecorderPanel,
+  scrambleProblem,
   readVideoDraft,
   sessionIssues,
   sessionReducer,
@@ -29,6 +30,7 @@ import {
   type VideoPlayerHandle,
 } from "@/features/video-analysis";
 import { SolveAnalysisDialog } from "@/features/timer";
+import { autoReadVideo } from "@/features/video-analysis/engine/autoRead";
 import { downloadFile } from "@/lib/browserDownload";
 import { addSolveHistory, formatSolveTime, readSolveHistory, type SolveHistoryEntry } from "@/lib/solveHistory";
 
@@ -38,6 +40,8 @@ const toStudioColors = (state: string) => Array.from(state, letter => WCA_TO_STU
 
 const ORIENTATION_PATTERN = /^(?:[xyz](?:2|')?(?: [xyz](?:2|')?)*)?$/;
 const EXPORT_SCHEMA = "cfop-video-session";
+/** Nước đọc tự động có độ tin cậy dưới mức này được đánh dấu để người dùng kiểm tra. */
+const FLAG_BELOW = 0.6;
 
 export default function VideoAnalysis() {
   const { t } = useLanguage();
@@ -60,6 +64,8 @@ export default function VideoAnalysis() {
   const [confirmReset, setConfirmReset] = useState(false);
   const [analysis, setAnalysis] = useState<SolveHistoryEntry | null>(null);
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [autoProgress, setAutoProgress] = useState<number | null>(null);
+  const autoAbort = useRef<AbortController | null>(null);
 
   /** Mọi thay đổi phiên làm kết quả đã lưu hết còn đúng, và bỏ nước đang chọn để lưới màu theo kịp. */
   const dispatch = useCallback((action: SessionAction) => {
@@ -123,6 +129,47 @@ export default function VideoAnalysis() {
     setVideoName(`youtube:${id}`);
     setTimeMs(0);
   };
+
+  const runAutoRead = async () => {
+    if (!videoUrl || autoProgress !== null) return;
+    if (scrambleProblem(session.scramble)) {
+      setMessage({ tone: "error", text: t("video.auto.needScramble") });
+      return;
+    }
+    const controller = new AbortController();
+    autoAbort.current = controller;
+    setAutoProgress(0);
+    setMessage(null);
+    try {
+      const durationMs = (player.current?.durationMs?.() ?? 0) || 0;
+      const result = await autoReadVideo({
+        url: videoUrl,
+        scramble: session.scramble,
+        inspection: session.inspection,
+        fps,
+        durationMs,
+        signal: controller.signal,
+        onProgress: (done, total) => setAutoProgress(done / total),
+      });
+      if (!result.moves.length) {
+        setMessage({ tone: "error", text: t("video.auto.empty") });
+      } else {
+        dispatch({
+          type: "load",
+          session: { ...session, startMs: result.moves[0].startMs, endMs: result.moves[result.moves.length - 1].endMs, moves: result.moves },
+        });
+        const flagged = result.moves.filter(move => move.confidence < FLAG_BELOW).length;
+        setMessage({ tone: "ok", text: t("video.auto.done", { count: result.moves.length, flagged }) });
+      }
+    } catch (error) {
+      if (!(error instanceof DOMException && error.name === "AbortError")) setMessage({ tone: "error", text: t("video.auto.failed") });
+    } finally {
+      setAutoProgress(null);
+      autoAbort.current = null;
+    }
+  };
+
+  useEffect(() => () => autoAbort.current?.abort(), []);
 
   const addMoves = (moves: readonly string[]) => {
     if (!moves.length) return;
@@ -241,6 +288,21 @@ export default function VideoAnalysis() {
               ) : (
                 <EmptyState title={t("video.noVideo")} />
               )}
+              {videoUrl ? (
+                <div className="space-y-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Button type="button" variant="primary" disabled={autoProgress !== null} onClick={runAutoRead} data-testid="video-auto-read">
+                      {autoProgress === null ? t("video.auto.button") : t("video.auto.running", { percent: Math.round(autoProgress * 100) })}
+                    </Button>
+                    {autoProgress !== null ? (
+                      <Button type="button" variant="soft" onClick={() => autoAbort.current?.abort()}>
+                        {t("video.auto.cancel")}
+                      </Button>
+                    ) : null}
+                  </div>
+                  <p className="text-xs text-muted">{t(youtubeId ? "video.auto.youtube" : "video.auto.hint")}</p>
+                </div>
+              ) : null}
               <p className="text-sm tabular-nums text-muted">{t("video.time", { time: formatSolveTime(timeMs) })}</p>
             </div>
           </SectionCard>
@@ -372,7 +434,7 @@ export default function VideoAnalysis() {
             {session.moves.length ? (
               <ol className="max-h-80 space-y-1 overflow-auto" data-testid="video-move-list">
                 {session.moves.map((item, index) => (
-                  <li key={`${index}-${item.move}-${item.endMs}`} className={`flex items-center gap-2 rounded-field px-2 py-1 ${selected === index + 1 ? "bg-surface-3" : "bg-surface-2"}`}>
+                  <li key={`${index}-${item.move}-${item.endMs}`} className={`flex items-center gap-2 rounded-field px-2 py-1 ${selected === index + 1 ? "bg-surface-3" : "bg-surface-2"} ${item.confidence < FLAG_BELOW ? "border-l-2 border-warning" : ""}`} title={item.confidence < FLAG_BELOW ? t("video.flagged") : undefined} data-flagged={item.confidence < FLAG_BELOW || undefined}>
                     <span className="w-6 text-right text-xs tabular-nums text-muted">{index + 1}</span>
                     <Input
                       aria-label={t("video.editMove", { index: index + 1 })}

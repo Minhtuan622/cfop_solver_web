@@ -164,3 +164,7 @@ Chạy: `pnpm video:synth --count 8 --seed 11 --width 640 --height 360 --fps 30 
 Kết quả (8 video tổng hợp): 7/8 video đạt 95.6–100% move đúng, 99.4% lỗi được gắn cờ. Video 0015 (cube chiếm 31% khung, nhiễu 4.5%, rung 4.3°) hỏng hoàn toàn (0%) nên gate tổng vẫn FAIL (62.5%).
 
 Giới hạn: chỉ đo trên video tổng hợp; chậm (~25–140 s/video khi đọc mọi khung); seek `currentTime = index/fps` đôi khi trả khung trước (seek giữa khung tệ hơn).
+
+## GĐ2 PR C — nút "Tự động đọc"
+
+Trang /video có nút "Tự động đọc lời giải" (chỉ với file/video quay, chưa hỗ trợ YouTube). Luồng chính tua từng khung, thu nhỏ về rộng tối đa 640 px rồi chuyển cho Worker (`engine/autoReadWorker.ts`) chạy engine; có thanh tiến độ và nút huỷ (terminate Worker). Kết quả nạp vào danh sách move; nước có độ tin cậy < 0.6 được viền cam để kiểm tra. Bắt buộc có scramble hợp lệ. Tốc độ chưa tối ưu thêm (chưa bỏ khung/ROI).
