@@ -141,3 +141,13 @@ Lượng tải của bộ giải trong trình duyệt:
 - **Tốc độ** (Node, lần giải đầu gồm dựng bảng, 3 lần đo): TypeScript 670–730 ms, Rust 225–265 ms, khoảng 3 lần. `squareOneEngine.ts` tạo worker mới cho mỗi lần bấm giải rồi đóng lại (có từ trước), nên trên trình duyệt lần giải nào cũng dựng lại bảng; giữ một worker sống lâu sẽ bỏ được chi phí này. Chưa đo trên điện thoại.
 - **Chuỗi đổi chẵn lẻ.** `cargo test` (`parity_runs_match_typescript`) đọc `squareOneParity.ts` và so với `PARITY_RUNS`.
 - **Kích thước.** `.wasm` chưa qua `wasm-opt` tăng từ 479,4 lên 528,4 KiB (+49 KiB); chưa đo sau `wasm-opt`. File chỉ tải khi người dùng bấm giải, không ảnh hưởng trang đầu.
+
+## Khối lớn 4×4–7×7: Reduction, Yau, Hoya và BLD bằng Rust (05/12/2026)
+
+Crate `packages/solver/big-cube` là bản Rust của `features/beginner/lib/bigCube/*.ts` (5×5–7×7), `fourByFourReduction.ts`, `fourByFourYauHoya.ts`, `fourByFourBld.ts` và `lblSolver.ts`. `solver-wasm` xuất ra JS hai hàm `bigCubeSolve(n, method, facelets)` (method `red`/`yau`/`hoya`, 3×3 cuối bằng CFOP của `studio`) và `bigCubeBld(n, facelets)`, với n từ 4 tới 7.
+
+- **Cùng thuật toán, cùng kết quả.** Giữ đúng thứ tự BFS (thay cho thứ tự chèn của `Map`), sắp xếp ổn định và cách hoà điểm, nên lời giải và ghi chú memo trùng khớp từng nước. `bigCubeNative.test.ts` so Rust với TS: 5×5–7×7 (red/yau/hoya × 3 seed, BLD × 2 seed) và 4×4 (red/yau/hoya/BLD × 6 seed), kèm mã lỗi khi trạng thái sai. Khối 3×3 cuối: CFOP lỗi thì rơi về layer-by-layer như bản TS.
+- **Macro.** `big-cube/src/macros.rs` sinh từ `bigCubeMacros.ts`, `fourByFourCenterMacros.ts`, `fourByFourEdgeMacros.ts` bằng `node scripts/gen-big-cube-macros.mjs`; test trong `bigCubeNative.test.ts` báo lệch nếu quên sinh lại.
+- **Dự phòng.** `bigCubeEngine.ts` giữ một worker sống lâu (`bigCubeWorker.ts`), giải bằng wasm trước. Lỗi `unsolvable`/`invalid_input` trả thẳng về; lỗi khác (hoặc không tải được wasm) thì giải bằng bản TS (`bigCubeTs.ts`) và ghi `console.warn`. Không có `Worker` (test, SSR) thì giải TS trên luồng chính.
+- **Tốc độ** (Node, warm): BLD 5×5–7×7 từ ~1–1,4 s xuống ~8–10 ms; Yau/Hoya 5×5–7×7 ~4–7 ms; 4×4 Reduction 150–400 ms → 80–200 ms, 4×4 BLD 100–600 ms → 17–250 ms. Trước đây 4×4–7×7 chạy trên luồng giao diện, giờ chạy trong worker.
+- **Kích thước.** `.wasm` chưa qua `wasm-opt`: 810 KiB khi có 5×5–7×7, 998 KiB khi thêm 4×4. Bản bỏ section tên: 376 KiB (trước khi port) → 502 KiB (5×5–7×7) → 604 KiB (4×4–7×7), gzip ~212 KiB. Crate `big-cube` build với `opt-level = "z"`. File chỉ tải khi người dùng bấm giải.

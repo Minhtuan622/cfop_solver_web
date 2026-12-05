@@ -204,8 +204,8 @@ export const cubingEngine: SolveEngine = {
       const result = solveTwoByTwoBeginner(state);
       return { solution: result.moves.join(" "), phases: result.phases };
     }
-    if (isBigCubePuzzle(puzzle)) {
-      const size = bigCubeSize(puzzle);
+    if (isBigCubePuzzle(puzzle) || /^444(red|yau|hoya|bld)$/.test(puzzle)) {
+      const size = puzzle.startsWith("444") ? 4 : bigCubeSize(puzzle);
       try {
         const { solveBigCubeScramble } = await import("@/features/beginner/lib/bigCube/bigCubeEngine");
         const method = puzzle.endsWith("bld") ? "bld" : puzzle.endsWith("yau") ? "yau" : puzzle.endsWith("hoya") ? "hoya" : "red";
@@ -213,40 +213,6 @@ export const cubingEngine: SolveEngine = {
         return { solution: result.moves.join(" "), phases: result.phases };
       } catch (error) {
         if (/Nước đi không hợp lệ|empty/.test(String(error))) throw new PuzzleSolveError("invalid-scramble", String(error));
-        throw error;
-      }
-    }
-    if (puzzle === "444bld") {
-      const { solveFourByFourBldScramble } = await import("@/features/beginner/lib/fourByFourBld");
-      const { FourByFourScrambleError } = await import("@/features/beginner/lib/fourByFourReduction");
-      try {
-        const result = await solveFourByFourBldScramble(scramble);
-        return { solution: result.moves.join(" "), phases: result.phases };
-      } catch (error) {
-        if (error instanceof FourByFourScrambleError) throw new PuzzleSolveError("invalid-scramble", String(error));
-        throw error;
-      }
-    }
-    if (puzzle === "444yau" || puzzle === "444hoya") {
-      const { solveFourByFourMethodScramble } = await import("@/features/beginner/lib/fourByFourYauHoya");
-      const { FourByFourScrambleError } = await import("@/features/beginner/lib/fourByFourReduction");
-      try {
-        const result = await solveFourByFourMethodScramble(puzzle === "444yau" ? "yau" : "hoya", scramble);
-        return { solution: result.moves.join(" "), phases: result.phases };
-      } catch (error) {
-        if (error instanceof FourByFourScrambleError) throw new PuzzleSolveError("invalid-scramble", String(error));
-        throw error;
-      }
-    }
-    if (puzzle === "444red") {
-      const { solveFourByFourScramble, FourByFourScrambleError } = await import(
-        "@/features/beginner/lib/fourByFourReduction"
-      );
-      try {
-        const result = await solveFourByFourScramble(scramble);
-        return { solution: result.moves.join(" "), phases: result.phases };
-      } catch (error) {
-        if (error instanceof FourByFourScrambleError) throw new PuzzleSolveError("invalid-scramble", String(error));
         throw error;
       }
     }

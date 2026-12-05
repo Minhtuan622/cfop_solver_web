@@ -2,6 +2,7 @@ import init, { bigCubeBld, bigCubeSolve, solve } from "@solver-wasm/solver_wasm.
 import wasmUrl from "@solver-wasm/solver_wasm_bg.wasm?url";
 import { mapCfopPhases, type ThreeByThreeSolver } from "../fourByFourYauHoya";
 import type { BigBldSolution } from "./bigCubeBld";
+import { solveBigCubeTs } from "./bigCubeTs";
 import { threeByThreeToBigMoves } from "./bigCubeSolver";
 
 export type BigCubeEngineMethod = "red" | "yau" | "hoya" | "bld";
@@ -37,16 +38,10 @@ function wasmCfop(n: number): ThreeByThreeSolver {
   };
 }
 
+// Không có CFOP thì `solveThreeByThree` tự rơi về layer-by-layer.
 const noCfop: ThreeByThreeSolver = async () => {
   throw new Error("CFOP không chạy được");
 };
-
-async function solveTs(n: number, method: BigCubeEngineMethod, facelets: string, wasmOk: boolean): Promise<BigBldSolution> {
-  if (method === "bld") return (await import("./bigCubeBld")).solveBigCubeBld(n, facelets);
-  const { solveBigCubeMethod } = await import("./bigCubeSolver");
-  // Không có CFOP thì `solveThreeByThree` tự rơi về layer-by-layer.
-  return solveBigCubeMethod(n, method, facelets, wasmOk ? wasmCfop(n) : noCfop);
-}
 
 type NativeError = { code?: string; message?: string };
 
@@ -69,7 +64,7 @@ self.onmessage = async (event: MessageEvent<BigCubeWorkerRequest>) => {
     }
   }
   try {
-    post({ id, ok: true, solution: await solveTs(n, method, facelets, wasmOk) });
+    post({ id, ok: true, solution: await solveBigCubeTs(n, method, facelets, wasmOk ? wasmCfop(n) : noCfop) });
   } catch (error) {
     post({ id, ok: false, error: error instanceof Error ? error.message : String(error) });
   }

@@ -3,7 +3,7 @@ import type { BigBldSolution } from "./bigCubeBld";
 import type { BigCubeEngineMethod, BigCubeWorkerRequest, BigCubeWorkerResponse } from "./bigCubeWorker";
 
 /**
- * Giải khối 5×5–7×7 ngoài luồng giao diện: một Web Worker dùng lâu dài (thư viện 3-cycle chỉ dựng một lần), trong đó
+ * Giải khối 4×4–7×7 ngoài luồng giao diện: một Web Worker dùng lâu dài (thư viện 3-cycle chỉ dựng một lần), trong đó
  * bản Rust/WASM giải, bản TypeScript dự phòng. Không có Worker (test, SSR) hoặc worker hỏng thì giải ngay bằng TS.
  */
 
@@ -33,8 +33,7 @@ function getWorker(): Worker {
 }
 
 async function solveLocally(n: number, method: BigCubeEngineMethod, facelets: string): Promise<BigCubeEngineSolution> {
-  if (method === "bld") return (await import("./bigCubeBld")).solveBigCubeBld(n, facelets);
-  return (await import("./bigCubeSolver")).solveBigCubeMethod(n, method, facelets);
+  return (await import("./bigCubeTs")).solveBigCubeTs(n, method, facelets);
 }
 
 /** Giải trạng thái 6·n·n nhãn dán (chuỗi URFDLB). */

@@ -1,9 +1,12 @@
-//! Bộ giải khối lớn (5×5–7×7): Reduction, Yau, Hoya và BLD trên mô hình nhãn dán tổng quát. Port từ
+//! Bộ giải khối lớn (4×4–7×7): Reduction, Yau, Hoya và BLD trên mô hình nhãn dán tổng quát. Port từ
 //! `client/src/features/beginner/lib/bigCube/*.ts`; cùng đầu vào thì cho cùng lời giải với bản TypeScript.
 
 #![forbid(unsafe_code)]
 
 pub mod bld;
+pub mod four;
+pub mod four_bld;
+pub mod lbl;
 pub mod macros;
 pub mod model;
 pub mod nxn;
@@ -34,16 +37,16 @@ pub enum Error {
     Parity(String),
     /// Đầu vào sai: nước đi lạ, màu không hợp lệ (bản TS: `Error` thường).
     Invalid(String),
-    /// Bộ giải 3×3 bên ngoài báo lỗi.
+    /// Khối 3×3 cuối không giải được (CFOP lẫn layer-by-layer); dừng hẳn, không thử tiền tố parity khác.
     ThreeByThree(String),
 }
 
 impl Error {
     pub fn code(&self) -> &'static str {
         match self {
-            Error::Unsolvable(_) | Error::Parity(_) => "unsolvable",
+            // Khối 3×3 cuối không giải được kể cả bằng layer-by-layer: bản TS cũng báo lỗi y như vậy.
+            Error::Unsolvable(_) | Error::Parity(_) | Error::ThreeByThree(_) => "unsolvable",
             Error::Invalid(_) => "invalid_input",
-            Error::ThreeByThree(_) => "three_by_three",
         }
     }
 

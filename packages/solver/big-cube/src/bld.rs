@@ -113,6 +113,9 @@ impl Bld<'_> {
 }
 
 pub fn solve_bld(n: usize, facelets: &str) -> Result<Solution, Error> {
+    if n == 4 {
+        return crate::four_bld::solve_four_bld(facelets);
+    }
     let kit = kit_for(n)?;
     let model = &kit.model;
     let unsolvable = || Error::Unsolvable("Không giải được trạng thái này".into());

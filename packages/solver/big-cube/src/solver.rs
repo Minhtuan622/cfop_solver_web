@@ -6,7 +6,7 @@ use std::rc::Rc;
 use crate::model::{get_model, Model, Orbit, State};
 use crate::nxn::{parse_moves, solved_state, state_from_str, FACE_LETTERS};
 use crate::ops::{fix_orientation, permutation_sign, run_plan, simplify_tokens};
-use crate::three::{three_by_three_parity, three_by_three_to_big_moves};
+use crate::three::three_by_three_parity;
 use crate::{Error, Phase, Solution};
 
 const U: u8 = 0;
@@ -720,18 +720,16 @@ fn attempt(
     }
     plan(&mut run, method)?;
     let reduced = reduce_to_three_by_three(kit.n, &run.state);
-    let raw = three(std::str::from_utf8(&reduced).unwrap_or_default())?;
-    let three_phases: Vec<Phase> = map_cfop_phases(&raw)
-        .into_iter()
-        .map(|p| Phase {
-            moves: three_by_three_to_big_moves(kit.n, &p.moves),
-            ..p
-        })
-        .collect();
-    let all: Vec<String> = three_phases
-        .iter()
-        .flat_map(|p| p.moves.iter().cloned())
-        .collect();
+    let reduced: [u8; 54] = reduced
+        .try_into()
+        .map_err(|_| Error::Unsolvable("Không giải được trạng thái này".into()))?;
+    // Như `solveThreeByThree`: CFOP lỗi thì rơi về layer-by-layer; LBL cũng lỗi thì dừng hẳn (không thử tiền tố khác).
+    let three_solution = crate::four::solve_three(kit.n, &reduced, three).map_err(|e| match e {
+        Error::Unsolvable(m) | Error::Parity(m) => Error::ThreeByThree(m),
+        other => other,
+    })?;
+    let three_phases = three_solution.phases;
+    let all = three_solution.moves;
     let final_state = model.apply(&run.state, &all)?;
     if !model.is_solved(&final_state) {
         return Err(Error::Unsolvable("Không giải được trạng thái này".into()));
@@ -740,13 +738,24 @@ fn attempt(
     Ok(run.phases)
 }
 
-/// Giải trạng thái 5×5, 6×6 hoặc 7×7 (chuỗi URFDLB) bằng Reduction, Yau hoặc Hoya.
+/// Giải trạng thái 4×4–7×7 (chuỗi URFDLB) bằng Reduction, Yau hoặc Hoya.
 pub fn solve_method(
     n: usize,
     method: Method,
     facelets: &str,
     three: &mut ThreeSolver,
 ) -> Result<Solution, Error> {
+    if n == 4 {
+        return match method {
+            Method::Red => crate::four::solve_reduction(facelets),
+            Method::Yau => {
+                crate::four::solve_yau_hoya(crate::four::FourMethod::Yau, facelets, three)
+            }
+            Method::Hoya => {
+                crate::four::solve_yau_hoya(crate::four::FourMethod::Hoya, facelets, three)
+            }
+        };
+    }
     let kit = kit_for(n)?;
     if facelets.len() != kit.model.size {
         return Err(Error::Unsolvable("Không giải được trạng thái này".into()));

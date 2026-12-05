@@ -5,6 +5,9 @@ import * as wasm from "@solver-wasm/solver_wasm.js";
 import { nxnStateFromScramble } from "@/lib/nxnCube";
 import { mapCfopPhases, type ThreeByThreeSolver } from "../fourByFourYauHoya";
 import { solveBigCubeBld } from "./bigCubeBld";
+import { solveFourByFourBld } from "../fourByFourBld";
+import { solveFourByFour } from "../fourByFourReduction";
+import { solveFourByFourMethod } from "../fourByFourYauHoya";
 import { CENTER_MACRO_SOURCE } from "../fourByFourCenterMacros";
 import { EDGE_MACRO_SOURCE } from "../fourByFourEdgeMacros";
 import { BIG_CUBE_MACROS } from "./bigCubeMacros";
@@ -71,6 +74,53 @@ describe.each([5, 6, 7])("%d×%d Rust khớp TS", N => {
       expect(strip(native.phases)).toEqual(strip(ts.phases));
     }
   }, 120_000);
+});
+
+describe("4×4 Rust khớp TS", () => {
+  const seeds = [1, 2, 3, 4, 5, 6];
+  it("red (LBL cho 3×3 cuối)", () => {
+    for (const seed of seeds) {
+      const facelets = nxnStateFromScramble(4, randomScramble(seed, 40));
+      const ts = solveFourByFour(facelets);
+      const native = wasm.bigCubeSolve(4, "red", facelets);
+      expect(native.moves, `seed ${seed}`).toEqual(ts.moves);
+      expect(strip(native.phases)).toEqual(strip(ts.phases));
+    }
+  }, 120_000);
+
+  it.each(["yau", "hoya"] as const)("%s", async method => {
+    for (const seed of seeds) {
+      const facelets = nxnStateFromScramble(4, randomScramble(seed, 40));
+      const ts = await solveFourByFourMethod(method, facelets, cfopFor(4));
+      const native = wasm.bigCubeSolve(4, method, facelets);
+      expect(native.moves, `seed ${seed}`).toEqual(ts.moves);
+      expect(strip(native.phases)).toEqual(strip(ts.phases));
+    }
+  }, 120_000);
+
+  it("bld", () => {
+    for (const seed of seeds) {
+      const facelets = nxnStateFromScramble(4, randomScramble(seed, 40));
+      const ts = solveFourByFourBld(facelets);
+      const native = wasm.bigCubeBld(4, facelets);
+      expect(native.moves, `seed ${seed}`).toEqual(ts.moves);
+      expect(strip(native.phases)).toEqual(strip(ts.phases));
+    }
+  }, 120_000);
+
+  it("báo lỗi như bản TS với trạng thái sai", () => {
+    // Đổi chỗ hai nhãn dán của cùng một góc (U và R ở góc URF): trạng thái không giải được.
+    const solved = nxnStateFromScramble(4, "R U R'");
+    const stickers = solved.split("");
+    [stickers[15], stickers[16]] = [stickers[16]!, stickers[15]!];
+    const broken = stickers.join("");
+    expect(() => solveFourByFour(broken)).toThrow();
+    expect(() => solveFourByFourBld(broken)).toThrow();
+    for (const call of [() => wasm.bigCubeSolve(4, "red", broken), () => wasm.bigCubeBld(4, broken)]) {
+      expect(call).toThrow(expect.objectContaining({ code: "unsolvable" }));
+    }
+    expect(() => wasm.bigCubeBld(4, "U".repeat(96))).toThrow(expect.objectContaining({ code: "unsolvable" }));
+  });
 });
 
 it("macro Rust sinh từ bigCubeMacros.ts không bị lệch", () => {
