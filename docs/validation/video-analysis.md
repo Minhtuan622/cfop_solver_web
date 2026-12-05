@@ -120,6 +120,10 @@ lỗi biết trước. Trên `kit-v1` (05/12/2026): bản sao đúng đạt 100%
 
 ## Việc tiếp theo
 
-- Giai đoạn 1: trang `/video` dựng lời giải bằng tay có hỗ trợ (cả link YouTube), xuất đúng format ở trên.
+- Giai đoạn 1 (PR 1, đã có): trang `/video` dựng lời giải bằng tay từ file video cục bộ (phát chậm, bước khung hình,
+  nhập nước bằng bàn phím hoặc bàn phím bấm, lưới màu sau từng nước, lưu vào lịch sử với nguồn `video`, xuất/nhập JSON).
+  Move được viết lại thành nước xoay mặt tâm cố định theo khung WCA (`frameConvert.ts`) để hộp phân tích và bộ so sánh
+  đọc được; tên case PLL phụ thuộc khung của catalog nên chưa được kiểm trong test. Video không bao giờ được lưu hay gửi đi.
+- Giai đoạn 1 (PR 2, sắp tới): nhúng YouTube (IFrame API), quay trong trình duyệt, bước kiểm khung hình, câu trong trang Quyền riêng tư.
 - Giai đoạn 2: engine v1 (Web Worker + Rust/WASM đọc màu và tìm move), chạy benchmark trên video tổng hợp
   và video quay theo `kit-v1`, rồi xét điểm quyết định.

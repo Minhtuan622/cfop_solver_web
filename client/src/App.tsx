@@ -28,6 +28,7 @@ const WcaPersonDetailsPage = lazy(() => import("./pages/WcaPersonDetailsPage"));
 const Learn = lazy(() => import("./pages/Learn"));
 const History = lazy(() => import("./pages/History"));
 const Profile = lazy(() => import("./pages/Profile"));
+const VideoAnalysis = lazy(() => import("./pages/VideoAnalysis"));
 const Replay = lazy(() => import("./pages/Replay"));
 const Daily = lazy(() => import("./pages/Daily"));
 const Rooms = lazy(() => import("./pages/Rooms"));
@@ -87,6 +88,7 @@ function Router() {
         <Route path="/history" component={History} />
         <Route path="/profile" component={Profile} />
         <Route path="/daily" component={Daily} />
+        <Route path="/video" component={VideoAnalysis} />
         <Route path="/replay" component={Replay} />
         <Route path="/rooms/:code" component={Rooms} />
         <Route path="/rooms" component={Rooms} />

@@ -11,6 +11,8 @@ export function securityHeaders() {
         fontSrc: ["'self'", "https:", "data:"],
         frameAncestors: ["'self'"],
         imgSrc: ["'self'", "data:", "https:"],
+        // Trang Phân tích video phát file người dùng chọn qua blob: URL (không tải lên máy chủ).
+        mediaSrc: ["'self'", "blob:"],
         objectSrc: ["'none'"],
         scriptSrc: [
           "'self'",

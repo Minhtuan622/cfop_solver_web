@@ -281,6 +281,17 @@ describe("solveHistory: import/export", () => {
     expect(fromCube.source).toBe("smartcube");
     expect(readSolveHistory()[0]?.source).toBe("smartcube");
 
+    const fromVideo = addSolveHistory({
+      elapsedMs: 21_300,
+      inspectionMs: 0,
+      input: solvedScramble,
+      inputKind: "scramble",
+      moves: 52,
+      source: "video",
+    });
+    expect(fromVideo.source).toBe("video");
+    expect(readSolveHistory()[0]?.source).toBe("video");
+
     const imported = importSolveHistory([validEntry()]);
     expect(imported[0]?.source).toBeUndefined();
   });
