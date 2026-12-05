@@ -24,6 +24,7 @@
     "video:synth": "tsx scripts/video-analysis/synth.mts",
     "video:kit": "tsx scripts/video-analysis/kit.mts",
     "video:bench": "tsx scripts/video-analysis/bench.mts",
+    "video:read": "tsx scripts/video-analysis/read-bench.mts",
     "cap:sync": "node scripts/cap-sync.mjs"
   },
   "dependencies": {

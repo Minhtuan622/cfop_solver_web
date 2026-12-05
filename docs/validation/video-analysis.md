@@ -130,3 +130,27 @@ lỗi biết trước. Trên `kit-v1` (05/12/2026): bản sao đúng đạt 100%
   trình phát tua tới cuối một lần để trình duyệt tính ra. Thử tay còn lại: quay thật trên iPhone/Android (MediaRecorder trên Safari cho mp4).
 - Giai đoạn 2: engine v1 (Web Worker + Rust/WASM đọc màu và tìm move), chạy benchmark trên video tổng hợp
   và video quay theo `kit-v1`, rồi xét điểm quyết định.
+
+## Giai đoạn 2, PR A: đọc màu sticker từ khung hình (`reader/`)
+
+Thư viện thuần TypeScript (chưa nối vào UI, chưa chạy trong Worker; việc đó thuộc PR C), nhận ảnh RGBA:
+
+1. `locateCube`: nền = trung vị vành khung; thân khối là các điểm ảnh tối nối lại bằng giãn nở, bao lồi rút về lục giác (chỉ để khởi tạo).
+2. `fitCubePose`: mô hình camera lỗ kim (tiêu cự cố định theo FOV dọc 52°), sáu tham số `yaw/pitch/roll/u0/v0/depth`. Leo đồi nhiều tầng,
+   nhiều góc nhìn ban đầu: các đường kẻ lưới đen phải tối, tâm sticker phải sáng, điểm rơi vào vùng màu da (tay che) bị bỏ qua.
+   Mô hình 3D giữ hình khối đúng dù bàn tay che nửa khối.
+3. `sampleVisibleStickers`: chiếu tâm 27 facelet của ba mặt U/R/F, lấy trung vị ô nhỏ; điểm màu da được đánh dấu `occluded`.
+4. `ColorPalette`: láng giềng gần nhất trong Lab, học từ các sticker không bị che ở khung đầu vì trạng thái đầu đã biết (scramble bắt buộc).
+
+Đo: `pnpm video:synth --count 8 --seed 11 --width 640 --height 360 --out tmp/video-synthetic` rồi `pnpm video:read --dir tmp/video-synthetic --frames 30`
+(khung đứng yên giữa các move, so với trạng thái thật từ đáp án).
+
+| Kết quả (8 video tổng hợp, 4374 sticker) | Giá trị |
+|---|---|
+| Sticker không bị che đọc đúng | **99.9%** (3882/3885) |
+| Mọi sticker (tính cả bị che) | 91.1% |
+| Video không tay | 100% |
+| Video có tay: phần sticker bị che | 15–18% |
+
+Điểm quyết định của PR A (≥90% sticker đọc được) đạt. Hạn chế đã biết: chỉ video tổng hợp và chỉ khung đứng yên; FOV giả định 52° (thật có thể khác);
+bảng màu học từ khung đầu của chính video; chưa xử lý khối xoay hẳn đi (x/y/z) hay tay che mặt U; sticker bị tay che sẽ do bước beam search (PR B) suy ra.

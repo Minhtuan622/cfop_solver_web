@@ -46,3 +46,5 @@ export { sessionToHistoryEntry } from "./lib/historyAdapter";
 export { YouTubePlayer } from "./components/YouTubePlayer";
 export { RecorderPanel } from "./components/RecorderPanel";
 export { parseYouTubeId } from "./lib/youtubeLink";
+export { ColorPalette, fitCubePose, sampleVisibleStickers } from "./reader";
+export type { CubePose, FrameImage, StickerSample } from "./reader";
