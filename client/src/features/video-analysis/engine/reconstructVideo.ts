@@ -27,12 +27,12 @@ export type ReconstructResult = {
 };
 
 /** Hai quan sát lệch không quá số sticker này (đọc được ở cả hai) thì coi là cùng một dáng khối. */
-const SAME_LOOK = 0;
+export const SAME_LOOK = 0;
 
 /** Số khung tối đa lấy trung bình quanh khung đại diện của một lần dừng. */
-const AVERAGE_FRAMES = 7;
+export const AVERAGE_FRAMES = 7;
 
-type Read = { rgb: Rgb; occluded: boolean }[] | null;
+export type Read = { rgb: Rgb; occluded: boolean }[] | null;
 
 /** Trung bình màu sticker của nhiều khung đứng yên để giảm nhiễu; sticker bị che ở quá nửa số khung thì coi là bị che. */
 export function averageReads(reads: readonly Read[]): Read {
@@ -53,22 +53,18 @@ export function visibleDifference(a: Observation, b: Observation): number {
   return count;
 }
 
-const MS_PER_MOVE_BOUND = 110;
+export const MS_PER_MOVE_BOUND = 110;
 
 /** Độ tin cậy của một bước: ít sticker lệch và phương án tốt nhì kém xa thì tin cậy cao. */
-function confidenceOf(mismatch: number, margin: number, moves: number): number {
+export function confidenceOf(mismatch: number, margin: number, moves: number): number {
   const fit = 1 - Math.min(1, mismatch / 4);
   const clear = Math.min(1, margin / 3);
   const crowded = moves > 1 ? 0.85 : 1;
   return Math.max(0, Math.min(1, (0.5 * fit + 0.5 * clear) * crowded));
 }
 
-/**
- * Dựng lại danh sách move từ video đã biết scramble: tách đoạn chuyển động, đọc 27 sticker nhìn thấy ở mỗi lần khối đứng yên,
- * rồi beam search chọn move khớp quan sát và kết thúc ở khối đã giải. v1 chỉ xét xoay mặt; xoay cả khối hay slice làm các
- * quan sát không khớp và bước đó nhận độ tin cậy thấp.
- */
-export async function reconstructVideo(input: ReconstructInput): Promise<ReconstructResult> {
+/** Đọc mọi khung hình, đo mức đổi màu sticker và tách các lần dừng/chuyển động. Dùng chung cho cả bản biết scramble lẫn bản mù. */
+export async function analyzeFrames(input: Pick<ReconstructInput, "fps" | "frameCount" | "readFrame" | "onProgress">) {
   const reads: Read[] = [];
   let pose: CubePose | undefined;
   for (let index = 0; index < input.frameCount; index += 1) {
@@ -82,6 +78,23 @@ export async function reconstructVideo(input: ReconstructInput): Promise<Reconst
   // Khung đầu chưa có khung trước để so: lấy mức của khung kế, hoặc coi là chuyển động nếu không đọc được khối.
   if (energies.length > 1) energies[0] = reads[0] ? energies[1] : LOST_TRACK_ENERGY;
   const rawSegments = segmentMotion(energies);
+  /** Các khung yên tĩnh nhất của một lần dừng, tối đa `AVERAGE_FRAMES`, để lấy trung bình. */
+  const quietRead = (still: MotionSegments["stills"][number]): Read => {
+    const frames: number[] = [];
+    for (let i = still.from; i <= still.to; i += 1) if (energies[i] <= rawSegments.threshold) frames.push(i);
+    frames.sort((a, b) => energies[a] - energies[b]);
+    return averageReads((frames.length ? frames : [still.representative]).slice(0, AVERAGE_FRAMES).map(index => reads[index]));
+  };
+  return { reads, energies, rawSegments, quietRead, lostFrames: reads.filter(read => !read).length };
+}
+
+/**
+ * Dựng lại danh sách move từ video đã biết scramble: tách đoạn chuyển động, đọc 27 sticker nhìn thấy ở mỗi lần khối đứng yên,
+ * rồi beam search chọn move khớp quan sát và kết thúc ở khối đã giải. v1 chỉ xét xoay mặt; xoay cả khối hay slice làm các
+ * quan sát không khớp và bước đó nhận độ tin cậy thấp.
+ */
+export async function reconstructVideo(input: ReconstructInput): Promise<ReconstructResult> {
+  const { reads, energies, rawSegments, quietRead } = await analyzeFrames(input);
   const empty = (segments: { stills: unknown[]; runs: unknown[]; threshold: number }): ReconstructResult => ({
     moves: [],
     stills: segments.stills.length,
@@ -93,13 +106,6 @@ export async function reconstructVideo(input: ReconstructInput): Promise<Reconst
   if (rawSegments.stills.length < 2) return empty(rawSegments);
 
   const startState = solveStartState(input.scramble, input.inspection);
-  /** Các khung yên tĩnh nhất của một lần dừng, tối đa `AVERAGE_FRAMES`, để lấy trung bình. */
-  const quietRead = (still: MotionSegments["stills"][number]): Read => {
-    const frames: number[] = [];
-    for (let i = still.from; i <= still.to; i += 1) if (energies[i] <= rawSegments.threshold) frames.push(i);
-    frames.sort((a, b) => energies[a] - energies[b]);
-    return averageReads((frames.length ? frames : [still.representative]).slice(0, AVERAGE_FRAMES).map(index => reads[index]));
-  };
   const first = quietRead(rawSegments.stills[0]);
   if (!first) return empty(rawSegments);
   const palette = new ColorPalette(first.flatMap((sample, facelet) => (sample.occluded ? [] : [{ letter: startState[facelet], rgb: sample.rgb }])));
@@ -174,4 +180,4 @@ export function stickerChange(previous: { rgb: Rgb; occluded: boolean }[] | null
   return count >= 6 ? sum / count : LOST_TRACK_ENERGY;
 }
 
-const LOST_TRACK_ENERGY = 50;
+export const LOST_TRACK_ENERGY = 50;

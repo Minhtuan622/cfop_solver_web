@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Camera, Square } from "@/components/ui/Icon";
-import { Checkbox } from "@/components/ui/Checkbox";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { frameProblems, meanLuma, pickRecorderMime, type FrameProblem } from "../lib/frameCheck";
+import { pickRecorderMime } from "../lib/frameCheck";
 import { MAX_VIDEO_SECONDS } from "./VideoPlayer";
 
 type Phase = "idle" | "preview" | "recording";
@@ -12,7 +11,7 @@ type Phase = "idle" | "preview" | "recording";
  * Quay video bằng camera ngay trong trình duyệt: xem trước, bước kiểm khung hình (độ sáng, độ phân giải, fps, khối nằm trọn khung)
  * rồi quay tối đa 60 giây. Video chỉ nằm trong bộ nhớ trình duyệt và được đưa cho trình phát, không gửi đi đâu.
  */
-export function RecorderPanel({ onRecorded }: { onRecorded: (blob: Blob, name: string) => void }) {
+export function RecorderPanel({ onRecorded, onCancel }: { onRecorded: (blob: Blob, name: string) => void; onCancel?: () => void }) {
   const { t } = useLanguage();
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -20,10 +19,8 @@ export function RecorderPanel({ onRecorded }: { onRecorded: (blob: Blob, name: s
   const unmounted = useRef(false);
   const [phase, setPhase] = useState<Phase>("idle");
   const [error, setError] = useState<"unsupported" | "denied" | null>(null);
-  const [problems, setProblems] = useState<FrameProblem[]>([]);
-  const [confirmed, setConfirmed] = useState(false);
+  const [hasSignal, setHasSignal] = useState(false);
   const [elapsed, setElapsed] = useState(0);
-  const [summary, setSummary] = useState("");
 
   const stopStream = useCallback(() => {
     streamRef.current?.getTracks().forEach(track => track.stop());
@@ -51,8 +48,7 @@ export function RecorderPanel({ onRecorded }: { onRecorded: (blob: Blob, name: s
         audio: false,
       });
       streamRef.current = stream;
-      setConfirmed(false);
-      setProblems(["noSignal"]);
+      setHasSignal(false);
       setPhase("preview");
     } catch {
       setError("denied");
@@ -68,29 +64,14 @@ export function RecorderPanel({ onRecorded }: { onRecorded: (blob: Blob, name: s
 
   useEffect(() => {
     if (phase !== "preview") return;
-    const canvas = document.createElement("canvas");
-    canvas.width = 64;
-    canvas.height = 36;
-    const context = canvas.getContext("2d", { willReadFrequently: true });
-    const timer = window.setInterval(() => {
-      const video = videoRef.current;
-      const track = streamRef.current?.getVideoTracks()[0];
-      if (!video || !track || !context) return;
-      let luma: number | null = null;
-      if (video.readyState >= 2) {
-        context.drawImage(video, 0, 0, canvas.width, canvas.height);
-        luma = meanLuma(context.getImageData(0, 0, canvas.width, canvas.height).data);
-      }
-      const settings = track.getSettings();
-      setProblems(frameProblems(settings, luma));
-      setSummary(`${settings.width ?? "?"}×${settings.height ?? "?"} · ${Math.round(settings.frameRate ?? 0)} fps`);
-    }, 500);
+    const timer = window.setInterval(() => setHasSignal((videoRef.current?.readyState ?? 0) >= 2), 300);
     return () => window.clearInterval(timer);
   }, [phase]);
 
   const cancel = () => {
     stopStream();
     setPhase("idle");
+    onCancel?.();
   };
 
   const start = () => {
@@ -124,6 +105,12 @@ export function RecorderPanel({ onRecorded }: { onRecorded: (blob: Blob, name: s
     if (recorderRef.current?.state === "recording") recorderRef.current.stop();
   };
 
+  useEffect(() => {
+    if (onCancel) void open();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  if (phase === "idle" && onCancel) return error ? <p role="alert" className="text-sm text-danger">{t(error === "denied" ? "video.recordDenied" : "video.recordUnsupported")}</p> : null;
   if (phase === "idle") {
     return (
       <div className="space-y-2">
@@ -140,27 +127,17 @@ export function RecorderPanel({ onRecorded }: { onRecorded: (blob: Blob, name: s
     );
   }
 
-  const blocking = problems.includes("noSignal") || problems.includes("dark");
   return (
     <div className="space-y-3" data-testid="recorder">
       <div className="relative">
         <video ref={videoRef} muted playsInline className="max-h-[60vh] w-full rounded-card bg-surface-2" aria-label={t("video.recordPreview")} />
-        <div aria-hidden className="pointer-events-none absolute inset-[12%] rounded-card bg-primary/10" />
+        <div aria-hidden className="pointer-events-none absolute inset-[12%] rounded-card border-2 border-dashed border-primary/60" />
       </div>
       {phase === "preview" ? (
         <>
           <p className="text-sm text-muted">{t("video.frameCheckIntro")}</p>
-          <p className="text-xs tabular-nums text-muted">{summary}</p>
-          <ul className="space-y-1 text-sm">
-            {problems.map(problem => (
-              <li key={problem} className={problem === "dark" || problem === "noSignal" ? "text-danger" : "text-warning"}>
-                {t(`video.frame.${problem}`)}
-              </li>
-            ))}
-          </ul>
-          <Checkbox checked={confirmed} onChange={setConfirmed} label={t("video.frameCheckConfirm")} />
           <div className="flex gap-2">
-            <Button type="button" variant="primary" disabled={!confirmed || blocking} onClick={start}>
+            <Button type="button" variant="primary" disabled={!hasSignal} onClick={start}>
               {t("video.recordStart")}
             </Button>
             <Button type="button" variant="ghost" onClick={cancel}>

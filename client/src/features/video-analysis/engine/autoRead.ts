@@ -6,8 +6,8 @@ export type { AutoReadResult } from "./readSession";
 export type AutoReadOptions = {
   /** Video cục bộ (file người dùng chọn hoặc video vừa quay). */
   source: Blob;
-  scramble: string;
-  inspection: string;
+  scramble?: string;
+  inspection?: string;
   fps: number;
   durationMs: number;
   onProgress?: (done: number, total: number) => void;
