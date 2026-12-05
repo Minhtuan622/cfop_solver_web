@@ -576,7 +576,7 @@ Bộ giải nằm ở `packages/solver`, một Cargo workspace riêng (không th
 |---|---|
 | `cube-core` | Mô hình cubie, nước đi, parse/format, chuyển đổi 54 sticker URFDLB có kiểm tra hợp lệ. Chỉ dùng thư viện chuẩn. |
 | `cfop` | Cross, F2L, OLL/PLL, XCross..XXXXCross, ZBLL/1LLL, pipeline `Cfop`. Bảng pruning dựng lười một lần (~3,7 MB). |
-| `solver-wasm` | wasm-bindgen: `solve`, `scrambleToStickers`, `analyzeBld`, `warmUp`; trả đúng tài liệu `SolverResult` mà client dùng. |
+| `solver-wasm` | wasm-bindgen: `solve`, `scrambleToStickers`, `analyzeBld`, `warmUp`, `minxPlaceSearch` (Megaminx), `squareOneSolve` (Square-1); trả đúng tài liệu `SolverResult` mà client dùng. |
 
 Quy trình khi sửa bộ giải:
 
