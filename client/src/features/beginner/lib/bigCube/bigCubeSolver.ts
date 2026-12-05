@@ -458,25 +458,35 @@ const PARITY_PREFIXES: string[][] = [[], ["2R"], ["3R"], ["2R", "3R"]];
 
 type Plan = (run: Run) => void;
 
-const PLANS: Record<BigCubeMethod, Plan> = {
-  red: run => {
-    run.centers([U, R, F, D, L, B], "redCenters");
-    run.edges("redEdges");
-  },
-  yau: run => {
-    run.centers([D, U], "yauCenters2");
-    run.cross([F, R, L], [], "yauCross3");
-    run.centers([D, U, F, B, R, L], "yauCenters4");
-    run.cross([B], [F, R, L], "yauCross4");
-    run.edges("yauEdges", [F, R, L, B]);
-  },
-  hoya: run => {
-    run.centers([R, L, D, B], "hoyaCenters4");
-    run.cross([F, R, L, B], [], "hoyaCross");
-    run.centers([R, L, D, B, U, F], "hoyaCenters2");
-    run.edges("hoyaEdges", [F, R, L, B]);
-  },
-};
+// `Map` thay cho object: tên phương pháp đi qua `postMessage` của worker, tra trong object có thể gọi nhầm hàm của prototype.
+const PLANS = new Map<BigCubeMethod, Plan>([
+  [
+    "red",
+    run => {
+      run.centers([U, R, F, D, L, B], "redCenters");
+      run.edges("redEdges");
+    },
+  ],
+  [
+    "yau",
+    run => {
+      run.centers([D, U], "yauCenters2");
+      run.cross([F, R, L], [], "yauCross3");
+      run.centers([D, U, F, B, R, L], "yauCenters4");
+      run.cross([B], [F, R, L], "yauCross4");
+      run.edges("yauEdges", [F, R, L, B]);
+    },
+  ],
+  [
+    "hoya",
+    run => {
+      run.centers([R, L, D, B], "hoyaCenters4");
+      run.cross([F, R, L, B], [], "hoyaCross");
+      run.centers([R, L, D, B, U, F], "hoyaCenters2");
+      run.edges("hoyaEdges", [F, R, L, B]);
+    },
+  ],
+]);
 
 async function attempt(
   kit: Kit,
@@ -494,7 +504,9 @@ async function attempt(
     const midgeSign = permutationSign(pieceHomes(model, kit.midge, run.state));
     if (cornerSign !== midgeSign) throw new BigCubeParityError("midge");
   }
-  PLANS[method](run);
+  const plan = PLANS.get(method);
+  if (!plan) throw new Error(`Phương pháp không hợp lệ: ${String(method)}`);
+  plan(run);
   const reduced = reduceBigToThreeByThree(n, run.state);
   const three: ThreeByThreeSolution = await solveThreeByThree(reduced, threeSolver);
   const finalState = model.apply(run.state, three.moves);

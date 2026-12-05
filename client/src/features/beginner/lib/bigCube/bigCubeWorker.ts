@@ -45,9 +45,26 @@ const noCfop: ThreeByThreeSolver = async () => {
 
 type NativeError = { code?: string; message?: string };
 
+const ENGINE_METHODS: readonly BigCubeEngineMethod[] = ["red", "yau", "hoya", "bld"];
+
+/** Chỉ nhận yêu cầu đúng dạng: n từ 4 tới 7, phương pháp đã biết, chuỗi nhãn dán. */
+function isValidRequest(data: BigCubeWorkerRequest): boolean {
+  return (
+    Number.isInteger(data.n) &&
+    data.n >= 4 &&
+    data.n <= 7 &&
+    ENGINE_METHODS.includes(data.method) &&
+    typeof data.facelets === "string"
+  );
+}
+
 self.onmessage = async (event: MessageEvent<BigCubeWorkerRequest>) => {
   const { id, n, method, facelets } = event.data;
   const post = (response: BigCubeWorkerResponse) => (self as unknown as Worker).postMessage(response);
+  if (!isValidRequest(event.data)) {
+    post({ id, ok: false, error: "invalid_input" });
+    return;
+  }
   const wasmOk = await nativeReady;
   if (wasmOk) {
     try {
