@@ -60,14 +60,8 @@ export async function solveBigCubeState(
 ): Promise<FourByFourStateSolution> {
   if (!cubeColorCountsMatch(n, state)) throw new PuzzleSolveError("invalid-state");
   try {
-    const found =
-      method === "bld"
-        ? (await import("@/features/beginner/lib/bigCube/bigCubeBld")).solveBigCubeBld(n, state)
-        : await (await import("@/features/beginner/lib/bigCube/bigCubeSolver")).solveBigCubeMethod(
-            n,
-            method === "reduction" ? "red" : method,
-            state
-          );
+    const { solveBigCube } = await import("@/features/beginner/lib/bigCube/bigCubeEngine");
+    const found = await solveBigCube(n, method === "reduction" ? "red" : method, state);
     const solution = found.moves.join(" ");
     return { setup: invertAlgorithm(solution), solution, phases: found.phases };
   } catch {

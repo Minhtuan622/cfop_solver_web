@@ -1,5 +1,6 @@
 #![forbid(unsafe_code)]
 
+pub mod big;
 pub mod bld;
 pub mod megaminx;
 pub mod square_one;
@@ -144,5 +145,27 @@ pub fn square_one_solve(
     #[wasm_bindgen(js_name = equatorFlipped)] equator_flipped: bool,
 ) -> Result<Ts<square_one::SquareOneSolution>, JsValue> {
     let solution = square_one::solve(state, equator_flipped).map_err(square_one_error)?;
+    to_js(&solution)
+}
+
+fn big_cube_error(error: big_cube::Error) -> JsValue {
+    throw(SolverError::new(error.code(), error.message()))
+}
+
+/// Giải khối 5×5–7×7 (chuỗi URFDLB) bằng Reduction, Yau hoặc Hoya; khối 3×3 cuối dùng CFOP.
+#[wasm_bindgen(js_name = bigCubeSolve)]
+pub fn big_cube_solve(
+    n: usize,
+    method: &str,
+    facelets: &str,
+) -> Result<Ts<big::BigCubeSolution>, JsValue> {
+    let solution = big::solve_method(n, method, facelets, Some(js_now)).map_err(big_cube_error)?;
+    to_js(&solution)
+}
+
+/// BLD khối 5×5–7×7 (chuỗi URFDLB).
+#[wasm_bindgen(js_name = bigCubeBld)]
+pub fn big_cube_bld(n: usize, facelets: &str) -> Result<Ts<big::BigCubeSolution>, JsValue> {
+    let solution = big::solve_bld(n, facelets).map_err(big_cube_error)?;
     to_js(&solution)
 }

@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["cube-core", "cfop", "solver-wasm"]
+members = ["cube-core", "cfop", "big-cube", "solver-wasm"]
 
 [workspace.package]
 version = "0.1.0"
@@ -21,3 +21,7 @@ opt-level = "s"
 lto = true
 codegen-units = 1
 panic = "abort"
+
+# Bộ giải khối lớn ít nóng hơn CFOP: ưu tiên kích thước file .wasm.
+[profile.release.package.big-cube]
+opt-level = "z"

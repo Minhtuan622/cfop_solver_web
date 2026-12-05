@@ -17,6 +17,9 @@ const CASES = [
   { name: "Megaminx", scramble: "R++ D-- R-- D++ U" },
   { name: "Square-1", scramble: "(1,0)/ (2,5)/ (-3,-3)/ (3,0)/ (-5,4)/ (-1,0)/ (-3,0)/ (4,0)/ (5,0)/ (2,0)/" },
   { name: "Clock", scramble: "UR3+ DR2- DL5+ UL1- U4+ R3- D2+ L1+ ALL3+ y2 U2- R1+ D3- ALL1-" },
+  // Khối lớn giải trong Web Worker bằng bản Rust/WASM.
+  { name: "5×5 BLD (mù)", scramble: "Rw U2 3Fw' D L2 Bw R' 2U F2 Lw' D2 3Rw B U' Fw2 L' 2D R2 Uw B'" },
+  { name: "7×7 Reduction", scramble: "3Rw U2 Fw' 2D L2 3Bw R' Uw F2 3Lw' D2 Rw B U' 3Fw2 L' Dw R2 2U B'" },
 ] as const;
 
 for (const { name, scramble } of CASES) {

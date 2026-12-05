@@ -207,14 +207,9 @@ export const cubingEngine: SolveEngine = {
     if (isBigCubePuzzle(puzzle)) {
       const size = bigCubeSize(puzzle);
       try {
-        if (puzzle.endsWith("bld")) {
-          const { solveBigCubeBldScramble } = await import("@/features/beginner/lib/bigCube/bigCubeBld");
-          const result = await solveBigCubeBldScramble(size, scramble);
-          return { solution: result.moves.join(" "), phases: result.phases };
-        }
-        const { solveBigCubeMethodScramble } = await import("@/features/beginner/lib/bigCube/bigCubeSolver");
-        const method = puzzle.endsWith("yau") ? "yau" : puzzle.endsWith("hoya") ? "hoya" : "red";
-        const result = await solveBigCubeMethodScramble(size, method, scramble);
+        const { solveBigCubeScramble } = await import("@/features/beginner/lib/bigCube/bigCubeEngine");
+        const method = puzzle.endsWith("bld") ? "bld" : puzzle.endsWith("yau") ? "yau" : puzzle.endsWith("hoya") ? "hoya" : "red";
+        const result = await solveBigCubeScramble(size, method, scramble);
         return { solution: result.moves.join(" "), phases: result.phases };
       } catch (error) {
         if (/Nước đi không hợp lệ|empty/.test(String(error))) throw new PuzzleSolveError("invalid-scramble", String(error));

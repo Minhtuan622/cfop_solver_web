@@ -1,0 +1,12 @@
+[package]
+name = "big-cube"
+description = "NxN (4x4 to 7x7) sticker model, 3-cycle library and Reduction/Yau/Hoya/BLD solvers"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
