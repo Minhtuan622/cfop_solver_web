@@ -3,8 +3,9 @@ import { applyTheme, readTheme } from "@/lib/theme";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createTRPCClient, httpBatchLink } from "@trpc/client";
 import type { AppRouter } from "../../server/routers";
-import { apiBaseUrl, apiFetch, listenForNativeSignIn, syncNativeStatusBar } from "@/lib/nativeApp";
+import { apiBaseUrl, apiFetch, isNativeApp, listenForNativeSignIn, syncNativeStatusBar } from "@/lib/nativeApp";
 import { listenForNativePushTap } from "@/lib/nativePush";
+import { startErrorReports, startWebVitals } from "@/lib/webVitals";
 import { createRoot } from "react-dom/client";
 import type { ComponentType, ReactElement } from "react";
 import superjson from "superjson";
@@ -67,6 +68,15 @@ void listenForNativePushTap(path => window.location.assign(path));
 void syncNativeStatusBar();
 
 applyTheme(readTheme());
+
+// Anonymous performance and error reports; skipped for Do Not Track / Global Privacy Control.
+const sendTelemetry = (report: Parameters<typeof trpcClient.telemetry.report.mutate>[0]) => {
+  void trpcClient.telemetry.report.mutate(report).catch(() => undefined);
+};
+if (!import.meta.env.DEV && !isNativeApp()) {
+  startWebVitals(sendTelemetry);
+  startErrorReports(sendTelemetry);
+}
 
 async function renderApp() {
   let Shell: ComponentType<{ children: ReactElement }> = ({ children }) => (

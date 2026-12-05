@@ -3,6 +3,7 @@ import { accountRouter } from "./routers/account";
 import { competitionRouter } from "./routers/competition";
 import { dailyRouter } from "./routers/daily";
 import { pushRouter } from "./routers/push";
+import { telemetryRouter } from "./routers/telemetry";
 import { wcaRouter } from "./routers/wca";
 
 export const appRouter = router({
@@ -11,6 +12,7 @@ export const appRouter = router({
   competition: competitionRouter,
   push: pushRouter,
   daily: dailyRouter,
+  telemetry: telemetryRouter,
 });
 
 export type AppRouter = typeof appRouter;

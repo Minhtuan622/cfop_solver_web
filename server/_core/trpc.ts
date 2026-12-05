@@ -92,6 +92,10 @@ export const AUTH_RATE_LIMITS = {
     address: { limit: 20, windowMs: 15 * MINUTE },
     subject: null,
   },
+  telemetry: {
+    address: { limit: 120, windowMs: 15 * MINUTE },
+    subject: null,
+  },
 } as const satisfies Record<
   string,
   { address: RateLimitRule; subject: RateLimitRule | null }
