@@ -105,3 +105,28 @@ test("tự động đọc chạy trong Worker và cho phép huỷ", async ({ pag
   await page.getByRole("button", { name: "Huỷ" }).click();
   await expect(button).toHaveText("Tự động đọc lời giải");
 });
+
+test("nút nước nghi ngờ nhảy tới nước đọc chưa chắc", async ({ page }) => {
+  await page.goto("/video");
+  const session = {
+    schema: "cfop-video-session",
+    version: 1,
+    session: {
+      scramble: "R U",
+      inspection: "",
+      startMs: 0,
+      endMs: 900,
+      moves: [
+        { move: "U'", startMs: 100, endMs: 200, confidence: 1 },
+        { move: "R'", startMs: 400, endMs: 500, confidence: 0.3 },
+        { move: "R", startMs: 700, endMs: 800, confidence: 1 },
+      ],
+    },
+  };
+  await page.locator('input[type="file"][accept*="json"]').setInputFiles({ name: "s.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(session)) });
+  const next = page.getByTestId("video-next-flagged");
+  await expect(next).toBeVisible();
+  await next.click();
+  await expect(page.getByTestId("video-move-list").locator("li").nth(1)).toHaveAttribute("data-flagged", "true");
+  await expect(page.getByText(/Nước 2|nước 2/).first()).toBeVisible();
+});

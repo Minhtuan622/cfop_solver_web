@@ -49,6 +49,7 @@ export const videoWords: Dictionary = {
   "video.auto.failed": ["Không đọc được video này.", "This video could not be read."],
   "video.auto.needScramble": ["Nhập scramble hợp lệ trước khi đọc tự động.", "Enter a valid scramble before reading automatically."],
   "video.auto.youtube": ["Đọc tự động chưa hỗ trợ YouTube; hãy dùng file video.", "Automatic reading does not support YouTube yet; use a video file."],
+  "video.nextFlagged": ["Nước nghi ngờ tiếp theo ({count})", "Next uncertain move ({count})"],
   "video.flagged": ["Nước này đọc chưa chắc, hãy kiểm tra", "This move is uncertain, please check it"],
   "video.markNone": ["chưa đặt", "not set"],
   "video.moveInput": ["Nhập nước xoay (Enter để thêm tại thời điểm hiện tại)", "Enter moves (Enter adds them at the current time)"],

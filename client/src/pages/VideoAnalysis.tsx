@@ -9,6 +9,8 @@ import { EmptyState, PageHeader, SectionCard } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import {
   BLOCKING_ISSUES,
+  isFlagged,
+  nextFlaggedIndex,
   clearVideoDraft,
   EMPTY_SESSION,
   isEmptyDraft,
@@ -40,8 +42,6 @@ const toStudioColors = (state: string) => Array.from(state, letter => WCA_TO_STU
 
 const ORIENTATION_PATTERN = /^(?:[xyz](?:2|')?(?: [xyz](?:2|')?)*)?$/;
 const EXPORT_SCHEMA = "cfop-video-session";
-/** Nước đọc tự động có độ tin cậy dưới mức này được đánh dấu để người dùng kiểm tra. */
-const FLAG_BELOW = 0.6;
 
 export default function VideoAnalysis() {
   const { t } = useLanguage();
@@ -163,7 +163,7 @@ export default function VideoAnalysis() {
           type: "load",
           session: { ...session, startMs: result.moves[0].startMs, endMs: result.moves[result.moves.length - 1].endMs, moves: result.moves },
         });
-        const flagged = result.moves.filter(move => move.confidence < FLAG_BELOW).length;
+        const flagged = result.moves.filter(isFlagged).length;
         setMessage({ tone: "ok", text: t("video.auto.done", { count: result.moves.length, flagged }) });
       }
     } catch (error) {
@@ -175,6 +175,14 @@ export default function VideoAnalysis() {
   };
 
   useEffect(() => () => autoAbort.current?.abort(), []);
+
+  const flaggedCount = useMemo(() => session.moves.filter(isFlagged).length, [session.moves]);
+  const goToNextFlagged = () => {
+    const index = nextFlaggedIndex(session.moves, (selected ?? 0) - 1);
+    if (index === null) return;
+    player.current?.seekMs(session.moves[index].endMs);
+    setSelected(index + 1);
+  };
 
   const addMoves = (moves: readonly string[]) => {
     if (!moves.length) return;
@@ -435,11 +443,18 @@ export default function VideoAnalysis() {
             </div>
           </div>
           <div>
-            <h3 className="mb-2 text-sm font-semibold">{t("video.moveList", { count: session.moves.length })}</h3>
+            <div className="mb-2 flex flex-wrap items-center gap-2">
+              <h3 className="text-sm font-semibold">{t("video.moveList", { count: session.moves.length })}</h3>
+              {flaggedCount ? (
+                <Button type="button" size="sm" variant="soft" onClick={goToNextFlagged} data-testid="video-next-flagged">
+                  {t("video.nextFlagged", { count: flaggedCount })}
+                </Button>
+              ) : null}
+            </div>
             {session.moves.length ? (
               <ol className="max-h-80 space-y-1 overflow-auto" data-testid="video-move-list">
                 {session.moves.map((item, index) => (
-                  <li key={`${index}-${item.move}-${item.endMs}`} className={`flex items-center gap-2 rounded-field px-2 py-1 ${selected === index + 1 ? "bg-surface-3" : "bg-surface-2"} ${item.confidence < FLAG_BELOW ? "border-l-2 border-warning" : ""}`} title={item.confidence < FLAG_BELOW ? t("video.flagged") : undefined} data-flagged={item.confidence < FLAG_BELOW || undefined}>
+                  <li key={`${index}-${item.move}-${item.endMs}`} className={`flex items-center gap-2 rounded-field px-2 py-1 ${selected === index + 1 ? "bg-surface-3" : "bg-surface-2"} ${isFlagged(item) ? "border-l-2 border-warning" : ""}`} title={isFlagged(item) ? t("video.flagged") : undefined} data-flagged={isFlagged(item) || undefined}>
                     <span className="w-6 text-right text-xs tabular-nums text-muted">{index + 1}</span>
                     <Input
                       aria-label={t("video.editMove", { index: index + 1 })}
