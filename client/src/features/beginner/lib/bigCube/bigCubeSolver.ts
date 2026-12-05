@@ -458,7 +458,8 @@ const PARITY_PREFIXES: string[][] = [[], ["2R"], ["3R"], ["2R", "3R"]];
 
 type Plan = (run: Run) => void;
 
-// `Map` thay cho object: tên phương pháp đi qua `postMessage` của worker, tra trong object có thể gọi nhầm hàm của prototype.
+// `Map` thay cho object và kiểm tra `typeof` trước khi gọi: tên phương pháp đi qua `postMessage` của worker, tra trong
+// object có thể gọi nhầm hàm của prototype (CodeQL js/unvalidated-dynamic-method-call).
 const PLANS = new Map<BigCubeMethod, Plan>([
   [
     "red",
@@ -505,8 +506,8 @@ async function attempt(
     if (cornerSign !== midgeSign) throw new BigCubeParityError("midge");
   }
   const plan = PLANS.get(method);
-  if (!plan) throw new Error(`Phương pháp không hợp lệ: ${String(method)}`);
-  plan(run);
+  if (typeof plan === "function") plan(run);
+  else throw new Error(`Phương pháp không hợp lệ: ${String(method)}`);
   const reduced = reduceBigToThreeByThree(n, run.state);
   const three: ThreeByThreeSolution = await solveThreeByThree(reduced, threeSolver);
   const finalState = model.apply(run.state, three.moves);

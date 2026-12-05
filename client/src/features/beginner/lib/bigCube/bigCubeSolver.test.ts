@@ -128,6 +128,14 @@ describe.each([5, 6, 7])("%d×%d Reduction, Yau, Hoya", N => {
   it.each(["red", "yau", "hoya"] as BigCubeMethod[])("%s: scramble trống báo lỗi", async method => {
     await expect(solveBigCubeMethodScramble(N, method, "", cfop)).rejects.toThrow();
   });
+
+  it("phương pháp lạ (kể cả tên thuộc prototype) báo lỗi ngay, không gọi hàm khác", async () => {
+    for (const method of ["toString", "constructor", "bld"]) {
+      await expect(solveBigCubeMethodScramble(N, method as BigCubeMethod, "R U", cfop)).rejects.toThrow(
+        "Phương pháp không hợp lệ"
+      );
+    }
+  });
 });
 
 describe.each([5, 6, 7])("%d×%d BLD", N => {
