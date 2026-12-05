@@ -1,0 +1,81 @@
+import { useState, type KeyboardEvent } from "react";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/FormControls";
+import { Undo2, X } from "@/components/ui/Icon";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { formatSolveTime } from "@/lib/solveHistory";
+import { isFlagged } from "../lib/flaggedMoves";
+import type { SessionAction } from "../lib/manualSession";
+import { parseMoveInput } from "../lib/moveInput";
+import type { ReconstructedMove } from "../lib/reconstruction";
+import { MovePad } from "./MovePad";
+
+type Props = {
+  moves: readonly ReconstructedMove[];
+  dispatch: (action: SessionAction) => void;
+  /** Thời điểm hiện tại của video, dùng khi thêm nước mới. */
+  nowMs: () => number;
+  onSelect: (index: number | null) => void;
+};
+
+/** Sửa tay: sửa/xoá từng nước, thêm nước mới tại thời điểm đang xem. Ẩn mặc định, mở từ menu ⋯. */
+export function ManualEditor({ moves, dispatch, nowMs, onSelect }: Props) {
+  const { t } = useLanguage();
+  const [text, setText] = useState("");
+  const parsed = parseMoveInput(text);
+  const add = (list: readonly string[]) => list.length && dispatch({ type: "addMoves", moves: list, ms: nowMs() });
+  const commit = () => {
+    if (parsed.invalid.length) return;
+    add(parsed.moves);
+    setText("");
+  };
+  const onKey = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      commit();
+    }
+  };
+  return (
+    <div className="space-y-4 rounded-card bg-surface-2 p-4" data-testid="video-editor">
+      <ol className="max-h-72 space-y-1 overflow-auto">
+        {moves.map((item, index) => (
+          <li key={`${index}-${item.move}-${item.endMs}`} className={`flex items-center gap-2 rounded-field bg-surface px-2 py-1 ${isFlagged(item) ? "border-l-2 border-warning" : ""}`}>
+            <span className="w-6 text-right text-xs tabular-nums text-muted">{index + 1}</span>
+            <Input
+              aria-label={t("video.editMove", { index: index + 1 })}
+              defaultValue={item.move}
+              className="!w-16 !px-2 !py-1"
+              onFocus={() => onSelect(index + 1)}
+              onBlur={event => {
+                const next = parseMoveInput(event.target.value);
+                if (next.moves.length === 1 && !next.invalid.length) dispatch({ type: "editMove", index, move: next.moves[0] });
+                else event.target.value = item.move;
+              }}
+            />
+            <span className="text-xs tabular-nums text-muted">{formatSolveTime(item.endMs)}</span>
+            <Button type="button" size="xs" variant="ghost" className="ml-auto" aria-label={t("video.removeMove", { index: index + 1 })} onClick={() => dispatch({ type: "removeMove", index })}>
+              <X className="h-3.5 w-3.5" aria-hidden />
+            </Button>
+          </li>
+        ))}
+      </ol>
+      <div className="space-y-2">
+        <label className="block text-sm font-medium" htmlFor="video-moves">
+          {t("video.moveInput")}
+        </label>
+        <div className="flex gap-2">
+          <Input id="video-moves" value={text} placeholder={t("video.moveInputPlaceholder")} autoComplete="off" autoCapitalize="off" spellCheck={false} onChange={event => setText(event.target.value)} onKeyDown={onKey} />
+          <Button type="button" variant="primary" disabled={!parsed.moves.length || parsed.invalid.length > 0} onClick={commit}>
+            {t("video.add")}
+          </Button>
+        </div>
+        {parsed.invalid.length ? <p role="alert" className="text-sm text-danger">{t("video.invalidMoves", { moves: parsed.invalid.join(" ") })}</p> : null}
+        <MovePad onMove={move => add([move])} />
+        <Button type="button" size="sm" variant="soft" disabled={!moves.length} onClick={() => dispatch({ type: "removeLast" })}>
+          <Undo2 className="h-4 w-4" aria-hidden />
+          {t("video.undoMove")}
+        </Button>
+      </div>
+    </div>
+  );
+}

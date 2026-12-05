@@ -11,8 +11,8 @@ export type CaptureReadOptions = {
   /** Phần tử chứa trình phát (phải tạo stacking context, vd `isolation: isolate`). */
   element: HTMLElement;
   clock: CaptureClock;
-  scramble: string;
-  inspection: string;
+  scramble?: string;
+  inspection?: string;
   fps: number;
   durationMs: number;
   onProgress?: (done: number, total: number) => void;

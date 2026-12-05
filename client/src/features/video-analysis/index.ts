@@ -50,3 +50,8 @@ export { ColorPalette, fitCubePose, sampleVisibleStickers } from "./reader";
 export type { CubePose, FrameImage, StickerSample } from "./reader";
 export { FLAG_BELOW, isFlagged, nextFlaggedIndex } from "./lib/flaggedMoves";
 export { decodeShareHash, encodeShareHash } from "./lib/shareLink";
+export { ChooseVideo } from "./components/ChooseVideo";
+export { SolveResult } from "./components/SolveResult";
+export { ManualEditor } from "./components/ManualEditor";
+export { groupMovesByPhase } from "./lib/phaseGroups";
+export { detectFps, probeDurationMs } from "./lib/detectFps";

@@ -1,10 +1,12 @@
+import type { BlindResult } from "./blindReconstruct";
 import type { ReconstructResult } from "./reconstructVideo";
 import type { AutoReadRequest, AutoReadResponse } from "./autoReadWorker";
 
 /** Chiều rộng tối đa của khung đưa vào engine; nhỏ hơn thì nhanh hơn mà vẫn đủ đọc sticker. */
 export const MAX_READ_WIDTH = 640;
 
-export type AutoReadResult = Omit<ReconstructResult, "energies">;
+/** Kết quả đọc: có `scramble` khi đọc mù (không biết scramble); đọc mù thất bại thì có `failure`. */
+export type AutoReadResult = Omit<ReconstructResult, "energies"> & { scramble?: string; failure?: BlindResult["failure"] };
 
 /** Kích thước khung đọc: giữ tỉ lệ, rộng tối đa `MAX_READ_WIDTH`. */
 export function readSize(width: number, height: number): { width: number; height: number } {
@@ -13,8 +15,9 @@ export function readSize(width: number, height: number): { width: number; height
 }
 
 export type ReadSessionInput = {
-  scramble: string;
-  inspection: string;
+  /** Bỏ trống cả hai để đọc mù: engine tự suy ra scramble và hướng cầm. */
+  scramble?: string;
+  inspection?: string;
   fps: number;
   frameCount: number;
   size: { width: number; height: number };

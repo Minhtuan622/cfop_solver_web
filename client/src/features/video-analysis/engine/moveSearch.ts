@@ -77,6 +77,8 @@ export type SearchOptions = {
   unsolvedPenalty?: number;
   /** Đã có cách giải thích lệch không quá ngưỡng này thì không thử dãy dài hơn. */
   goodEnough?: number;
+  /** Mặc định true: bước cuối phải kết thúc ở khối đã giải. Đặt false khi tìm ngược từ trạng thái giải xong về lúc đầu. */
+  requireSolved?: boolean;
 };
 
 type Candidate = { node: Node; moves: number[]; cost: number; mismatch: number };
@@ -92,6 +94,7 @@ export function searchMoves(startState: string, observations: readonly Observati
   const width = options.beamWidth ?? 40;
   const moveCost = options.moveCost ?? 0.35;
   const goodEnough = options.goodEnough ?? 0.75;
+  const requireSolved = options.requireSolved;
   const root: Node = { state: toCodes(startState), cost: 0, parent: null, moves: [], mismatch: 0 };
   let beam: Node[] = [root];
   const margins: number[] = [];
@@ -118,12 +121,12 @@ export function searchMoves(startState: string, observations: readonly Observati
       }
       const overall = candidates.reduce((best, candidate) => Math.min(best, candidate.mismatch), Infinity);
       // Bước cuối phải kết thúc ở khối đã giải nên luôn xét hết độ sâu; các bước giữa dừng sớm khi đã đủ khớp.
-      if (overall <= goodEnough && step < observations.length - 1) break;
+      if (overall <= goodEnough && (requireSolved === false || step < observations.length - 1)) break;
       frontier = next;
     }
     candidates.sort((a, b) => a.cost - b.cost);
     // Bước cuối phải ra khối đã giải: nếu có cách nào giải xong thì chỉ giữ các cách đó (kể cả cách dài hơn, ít khớp ảnh hơn).
-    if (step === observations.length - 1) {
+    if (requireSolved !== false && step === observations.length - 1) {
       const solvedOnly = candidates.filter(candidate => {
         let state = candidate.node.state;
         for (const move of candidate.moves) state = apply(state, move);
@@ -146,7 +149,7 @@ export function searchMoves(startState: string, observations: readonly Observati
     beam = [...kept.values()];
     if (!beam.length) beam = [root];
   });
-  const penalty = options.unsolvedPenalty ?? 8;
+  const penalty = requireSolved === false ? 0 : (options.unsolvedPenalty ?? 8);
   const finals = beam.map(node => ({ node, total: node.cost + (isSolvedAnyOrientation(String.fromCharCode(...node.state.map(code => LETTERS.charCodeAt(code)))) ? 0 : penalty) }));
   finals.sort((a, b) => a.total - b.total);
   const winner = finals[0]?.node;
