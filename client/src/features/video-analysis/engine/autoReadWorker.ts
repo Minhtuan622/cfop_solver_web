@@ -10,17 +10,17 @@ export type AutoReadResponse =
   | { type: "done"; result: Omit<ReconstructResult, "energies"> }
   | { type: "error"; message: string };
 
-const pending = new Map<number, (frame: { width: number; height: number; data: Uint8ClampedArray }) => void>();
+type Frame = { width: number; height: number; data: Uint8ClampedArray };
+/** Engine đọc khung tuần tự nên chỉ có tối đa một yêu cầu đang chờ. */
+let waiting: ((frame: Frame) => void) | null = null;
 const post = (message: AutoReadResponse) => (self as unknown as Worker).postMessage(message);
 
 self.onmessage = (event: MessageEvent<AutoReadRequest>) => {
   const message = event.data;
   if (message.type === "frame") {
-    const resolve = pending.get(message.index);
-    if (resolve) {
-      pending.delete(message.index);
-      resolve({ width: message.width, height: message.height, data: new Uint8ClampedArray(message.buffer) });
-    }
+    const resolve = waiting;
+    waiting = null;
+    resolve?.({ width: message.width, height: message.height, data: new Uint8ClampedArray(message.buffer) });
     return;
   }
   reconstructVideo({
@@ -30,7 +30,7 @@ self.onmessage = (event: MessageEvent<AutoReadRequest>) => {
     frameCount: message.frameCount,
     readFrame: index =>
       new Promise(resolve => {
-        pending.set(index, resolve);
+        waiting = resolve;
         post({ type: "need", index });
       }),
     onProgress: (done, total) => post({ type: "progress", done, total }),

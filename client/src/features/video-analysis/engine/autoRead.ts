@@ -5,7 +5,8 @@ import type { AutoReadRequest, AutoReadResponse } from "./autoReadWorker";
 export const MAX_READ_WIDTH = 640;
 
 export type AutoReadOptions = {
-  url: string;
+  /** Video cục bộ (file người dùng chọn hoặc video vừa quay). */
+  source: Blob;
   scramble: string;
   inspection: string;
   fps: number;
@@ -27,14 +28,17 @@ export function readSize(width: number, height: number): { width: number; height
  * Huỷ bằng `signal` thì Worker bị dừng ngay.
  */
 export async function autoReadVideo(options: AutoReadOptions): Promise<AutoReadResult> {
-  if (!options.url.startsWith("blob:")) throw new Error("video");
+  const objectUrl = URL.createObjectURL(options.source);
   const video = document.createElement("video");
   video.muted = true;
   video.preload = "auto";
-  video.src = options.url;
+  video.src = objectUrl;
   await new Promise<void>((resolve, reject) => {
     video.onloadeddata = () => resolve();
     video.onerror = () => reject(new Error("video"));
+  }).catch(error => {
+    URL.revokeObjectURL(objectUrl);
+    throw error;
   });
   const size = readSize(video.videoWidth, video.videoHeight);
   const canvas = document.createElement("canvas");
@@ -71,6 +75,7 @@ export async function autoReadVideo(options: AutoReadOptions): Promise<AutoReadR
     });
   } finally {
     worker.terminate();
+    URL.revokeObjectURL(objectUrl);
     video.removeAttribute("src");
     video.load();
   }

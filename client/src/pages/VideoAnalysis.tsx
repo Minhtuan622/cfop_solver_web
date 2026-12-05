@@ -50,6 +50,7 @@ export default function VideoAnalysis() {
   const [session, rawDispatch] = useReducer(sessionReducer, draft?.session ?? EMPTY_SESSION);
   const [videoName, setVideoName] = useState<string | undefined>(draft?.videoName);
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
+  const [videoBlob, setVideoBlob] = useState<Blob | null>(null);
   const [videoError, setVideoError] = useState<"play" | "long" | "youtube" | null>(null);
   const [youtubeId, setYoutubeId] = useState<string | null>(null);
   const [youtubeText, setYoutubeText] = useState("");
@@ -104,11 +105,13 @@ export default function VideoAnalysis() {
     setVideoError(null);
     setYoutubeId(null);
     setVideoUrl(URL.createObjectURL(file));
+    setVideoBlob(file);
     setVideoName(file.name);
     setTimeMs(0);
   };
   const removeVideo = () => {
     setVideoUrl(null);
+    setVideoBlob(null);
     setYoutubeId(null);
     setVideoError(null);
   };
@@ -116,6 +119,7 @@ export default function VideoAnalysis() {
     setYoutubeId(null);
     setVideoError(null);
     setVideoUrl(URL.createObjectURL(blob));
+    setVideoBlob(blob);
     setVideoName(name);
     setTimeMs(0);
   };
@@ -124,6 +128,7 @@ export default function VideoAnalysis() {
     setYoutubeInvalid(!id);
     if (!id) return;
     setVideoUrl(null);
+    setVideoBlob(null);
     setVideoError(null);
     setYoutubeId(id);
     setVideoName(`youtube:${id}`);
@@ -131,7 +136,7 @@ export default function VideoAnalysis() {
   };
 
   const runAutoRead = async () => {
-    if (!videoUrl || autoProgress !== null) return;
+    if (!videoBlob || autoProgress !== null) return;
     if (scrambleProblem(session.scramble)) {
       setMessage({ tone: "error", text: t("video.auto.needScramble") });
       return;
@@ -143,7 +148,7 @@ export default function VideoAnalysis() {
     try {
       const durationMs = (player.current?.durationMs?.() ?? 0) || 0;
       const result = await autoReadVideo({
-        url: videoUrl,
+        source: videoBlob,
         scramble: session.scramble,
         inspection: session.inspection,
         fps,
