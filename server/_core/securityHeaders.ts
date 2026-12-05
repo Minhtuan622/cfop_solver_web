@@ -13,12 +13,15 @@ export function securityHeaders() {
         imgSrc: ["'self'", "data:", "https:"],
         // Trang Phân tích video phát file người dùng chọn qua blob: URL (không tải lên máy chủ).
         mediaSrc: ["'self'", "blob:"],
+        // Phân tích video nhúng trình phát YouTube (youtube-nocookie) qua IFrame API.
+        frameSrc: ["'self'", "https://www.youtube-nocookie.com", "https://www.youtube.com"],
         objectSrc: ["'none'"],
         scriptSrc: [
           "'self'",
           "'unsafe-inline'",
           "'wasm-unsafe-eval'",
           "blob:",
+          "https://www.youtube.com",
         ],
         scriptSrcAttr: ["'unsafe-inline'"],
         styleSrc: ["'self'", "'unsafe-inline'"],

@@ -3,6 +3,15 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, test } from "@playwright/test";
 
+// Camera giả của Chromium để test quay video; vô hại với các test còn lại.
+test.use({
+  permissions: ["camera"],
+  launchOptions: {
+    executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined,
+    args: ["--no-sandbox", "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"],
+  },
+});
+
 const fixtureDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "fixtures", "video-analysis");
 const label = JSON.parse(readFileSync(path.join(fixtureDir, "tiny-solve.json"), "utf8")) as {
   scramble: string;
@@ -39,4 +48,47 @@ test("trang video không cho lưu khi khối chưa giải", async ({ page }) => 
   await page.goto("/video");
   await page.getByLabel(/^Scramble/).fill("R U R' U'");
   await expect(page.getByRole("button", { name: /Lưu vào lịch sử/ })).toBeDisabled();
+});
+
+test.describe("quay bằng camera", () => {
+  test("kiểm khung hình rồi quay và phát lại ngay trong trang", async ({ page }) => {
+    await page.goto("/video");
+    await page.getByRole("button", { name: "Quay bằng camera" }).click();
+    await expect(page.getByTestId("recorder")).toBeVisible();
+    const start = page.getByRole("button", { name: "Bắt đầu quay" });
+    await expect(start).toBeDisabled();
+    await page.getByRole("checkbox").check();
+    await expect(start).toBeEnabled({ timeout: 10_000 });
+    await start.click();
+    await expect(page.getByRole("timer")).toBeVisible();
+    await page.waitForTimeout(1500);
+    await page.getByRole("button", { name: "Dừng quay" }).click();
+    await expect(page.locator('video[aria-label="Video lượt giải"]')).toBeVisible();
+    await page.waitForTimeout(500);
+    await expect(page.getByRole("alert")).toHaveCount(0);
+  });
+});
+
+test("link YouTube mở trình phát nhúng và link sai bị từ chối", async ({ page }) => {
+  await page.route("https://www.youtube.com/iframe_api", route =>
+    route.fulfill({
+      contentType: "text/javascript",
+      body: `window.YT = { Player: function (el, o) { window.__ytVideoId = o.videoId; window.__ytHost = o.host; setTimeout(o.events.onReady, 0);
+        this.getCurrentTime = () => 12.5; this.seekTo = () => {}; this.playVideo = () => {}; this.pauseVideo = () => {};
+        this.getPlayerState = () => 2; this.setPlaybackRate = () => {}; this.getDuration = () => 30; this.destroy = () => {}; } };
+        setTimeout(() => window.onYouTubeIframeAPIReady && window.onYouTubeIframeAPIReady(), 0);`,
+    })
+  );
+  await page.goto("/video");
+  await page.getByLabel("Hoặc dán link YouTube").fill("https://example.com/x");
+  await page.getByRole("button", { name: "Mở", exact: true }).click();
+  await expect(page.getByText("Không đọc được link YouTube này.")).toBeVisible();
+
+  await page.getByLabel("Hoặc dán link YouTube").fill("https://youtu.be/dQw4w9WgXcQ");
+  await page.getByRole("button", { name: "Mở", exact: true }).click();
+  await expect(page.getByTestId("youtube-frame")).toBeVisible();
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __ytVideoId?: string }).__ytVideoId)).toBe("dQw4w9WgXcQ");
+  expect(await page.evaluate(() => (window as unknown as { __ytHost?: string }).__ytHost)).toBe("https://www.youtube-nocookie.com");
+  await page.getByRole("button", { name: "Đánh dấu bắt đầu" }).click();
+  await expect(page.getByText(/Bắt đầu: 00:12/)).toBeVisible();
 });

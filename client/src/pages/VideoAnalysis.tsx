@@ -15,12 +15,15 @@ import {
   manualSessionSchema,
   MovePad,
   parseMoveInput,
+  parseYouTubeId,
+  RecorderPanel,
   readVideoDraft,
   sessionIssues,
   sessionReducer,
   sessionToHistoryEntry,
   VideoPlayer,
   viewSession,
+  YouTubePlayer,
   writeVideoDraft,
   type SessionAction,
   type VideoPlayerHandle,
@@ -43,7 +46,10 @@ export default function VideoAnalysis() {
   const [session, rawDispatch] = useReducer(sessionReducer, draft?.session ?? EMPTY_SESSION);
   const [videoName, setVideoName] = useState<string | undefined>(draft?.videoName);
   const [videoUrl, setVideoUrl] = useState<string | null>(null);
-  const [videoError, setVideoError] = useState<"play" | "long" | null>(null);
+  const [videoError, setVideoError] = useState<"play" | "long" | "youtube" | null>(null);
+  const [youtubeId, setYoutubeId] = useState<string | null>(null);
+  const [youtubeText, setYoutubeText] = useState("");
+  const [youtubeInvalid, setYoutubeInvalid] = useState(false);
   const [fps, setFps] = useState(30);
   const [timeMs, setTimeMs] = useState(0);
   const [moveText, setMoveText] = useState("");
@@ -90,13 +96,32 @@ export default function VideoAnalysis() {
     event.target.value = "";
     if (!file) return;
     setVideoError(null);
+    setYoutubeId(null);
     setVideoUrl(URL.createObjectURL(file));
     setVideoName(file.name);
     setTimeMs(0);
   };
   const removeVideo = () => {
     setVideoUrl(null);
+    setYoutubeId(null);
     setVideoError(null);
+  };
+  const onRecorded = (blob: Blob, name: string) => {
+    setYoutubeId(null);
+    setVideoError(null);
+    setVideoUrl(URL.createObjectURL(blob));
+    setVideoName(name);
+    setTimeMs(0);
+  };
+  const openYoutube = () => {
+    const id = parseYouTubeId(youtubeText);
+    setYoutubeInvalid(!id);
+    if (!id) return;
+    setVideoUrl(null);
+    setVideoError(null);
+    setYoutubeId(id);
+    setVideoName(`youtube:${id}`);
+    setTimeMs(0);
   };
 
   const addMoves = (moves: readonly string[]) => {
@@ -164,7 +189,7 @@ export default function VideoAnalysis() {
       </div>
       <PageHeader title={t("video.title")} description={t("video.description")} />
       <p className="mb-4 text-sm text-muted">{t("video.privacy")}</p>
-      {draft?.videoName && !videoUrl ? <p className="mb-4 text-sm text-muted">{t("video.draftVideo", { name: draft.videoName })}</p> : null}
+      {draft?.videoName && !videoUrl && !youtubeId ? <p className="mb-4 text-sm text-muted">{t("video.draftVideo", { name: draft.videoName })}</p> : null}
       <div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <div className="space-y-4">
           <SectionCard title={t("video.step.video")}>
@@ -175,7 +200,7 @@ export default function VideoAnalysis() {
                   {t("video.pickFile")}
                   <input type="file" accept="video/*" className="sr-only" data-testid="video-file" onChange={onFile} />
                 </label>
-                {videoUrl ? (
+                {videoUrl || youtubeId ? (
                   <Button type="button" variant="soft" onClick={removeVideo}>
                     <X className="h-4 w-4" aria-hidden />
                     {t("video.removeVideo")}
@@ -183,12 +208,35 @@ export default function VideoAnalysis() {
                 ) : null}
                 <span className="text-sm text-muted">{t("video.fileHint")}</span>
               </div>
+              <RecorderPanel onRecorded={onRecorded} />
+              <div className="space-y-1">
+                <label className="block text-sm font-medium" htmlFor="video-youtube">
+                  {t("video.youtube")}
+                </label>
+                <div className="flex gap-2">
+                  <Input
+                    id="video-youtube"
+                    value={youtubeText}
+                    placeholder="https://www.youtube.com/watch?v=…"
+                    aria-invalid={youtubeInvalid}
+                    onChange={event => setYoutubeText(event.target.value)}
+                    onKeyDown={event => event.key === "Enter" && openYoutube()}
+                  />
+                  <Button type="button" variant="soft" onClick={openYoutube}>
+                    {t("video.youtubeOpen")}
+                  </Button>
+                </div>
+                {youtubeInvalid ? <p role="alert" className="text-sm text-danger">{t("video.youtubeInvalid")}</p> : null}
+                <p className="text-xs text-muted">{t("video.youtubeNote")}</p>
+              </div>
               {videoError ? (
                 <p role="alert" className="text-sm text-danger">
-                  {t(videoError === "long" ? "video.fileTooLong" : "video.cannotPlay")}
+                  {t(videoError === "long" ? "video.fileTooLong" : videoError === "youtube" ? "video.youtubeFailed" : "video.cannotPlay")}
                 </p>
               ) : null}
-              {videoUrl ? (
+              {youtubeId ? (
+                <YouTubePlayer ref={player} videoId={youtubeId} fps={fps} onFpsChange={setFps} onTime={setTimeMs} onError={setVideoError} />
+              ) : videoUrl ? (
                 <VideoPlayer ref={player} src={videoUrl} fps={fps} onFpsChange={setFps} onTime={setTimeMs} onError={setVideoError} />
               ) : (
                 <EmptyState title={t("video.noVideo")} />

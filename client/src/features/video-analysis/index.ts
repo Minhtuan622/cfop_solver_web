@@ -43,3 +43,6 @@ export { parseMoveInput } from "./lib/moveInput";
 export { clearVideoDraft, isEmptyDraft, readVideoDraft, writeVideoDraft } from "./lib/sessionDraft";
 export type { VideoDraft } from "./lib/sessionDraft";
 export { sessionToHistoryEntry } from "./lib/historyAdapter";
+export { YouTubePlayer } from "./components/YouTubePlayer";
+export { RecorderPanel } from "./components/RecorderPanel";
+export { parseYouTubeId } from "./lib/youtubeLink";

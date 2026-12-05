@@ -18,7 +18,7 @@ file; những ghi chú nghiên cứu cũ nằm trong `docs/archive/`.
       trang `/replay`, thông báo nhắc thử thách hằng ngày (cần cấu hình VAPID).
       iPhone không có Vibration API nên rung chỉ chạy trên Android.
 
-- [ ] Thử trang `/video` trên điện thoại thật: mở video quay từ iPhone (HEVC .mov) và Android (mp4), kiểm phát chậm và bước khung hình.
+- [ ] Thử trang `/video` trên điện thoại thật: mở video quay từ iPhone (HEVC .mov) và Android (mp4), kiểm phát chậm và bước khung hình; thử nút "Quay bằng camera" (camera sau, xin quyền, quay 10 giây, phát lại) và dán một link YouTube.
 
 ## Đã hoàn thành
 

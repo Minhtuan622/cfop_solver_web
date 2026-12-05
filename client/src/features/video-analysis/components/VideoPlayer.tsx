@@ -1,8 +1,6 @@
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
-import { Button } from "@/components/ui/Button";
-import { Pause, Play, SkipEnd, SkipStart } from "@/components/ui/Icon";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { cn } from "@/lib/utils";
+import { PlayerControls } from "./PlayerControls";
 
 export type VideoPlayerHandle = {
   /** Thời điểm hiện tại của video, tính bằng mili giây. */
@@ -10,8 +8,6 @@ export type VideoPlayerHandle = {
   seekMs: (ms: number) => void;
 };
 
-export const PLAYBACK_SPEEDS = [0.25, 0.5, 1, 2] as const;
-export const FPS_CHOICES = [30, 60] as const;
 export const MAX_VIDEO_SECONDS = 60;
 
 /** Phát video cục bộ với tốc độ chậm và bước từng khung hình; cha lấy thời điểm qua `ref`. */
@@ -93,49 +89,24 @@ export const VideoPlayer = forwardRef<
         onLoadedMetadata={event => {
           const video = event.currentTarget;
           video.playbackRate = speed;
-          if (video.duration > MAX_VIDEO_SECONDS + 0.5) onError("long");
+          // WebM do MediaRecorder tạo ra không có thời lượng (Infinity): tua tới cuối một lần để trình duyệt tính ra.
+          if (!Number.isFinite(video.duration)) {
+            video.addEventListener(
+              "timeupdate",
+              () => {
+                video.currentTime = 0;
+              },
+              { once: true }
+            );
+            video.currentTime = 1e101;
+          }
+        }}
+        onDurationChange={event => {
+          const { duration } = event.currentTarget;
+          if (Number.isFinite(duration) && duration > MAX_VIDEO_SECONDS + 0.5) onError("long");
         }}
       />
-      <div className="flex flex-wrap items-center gap-2">
-        <Button type="button" variant="soft" size="sm" aria-label={t("video.stepBack")} onClick={() => step(-1)}>
-          <SkipStart className="h-4 w-4" aria-hidden />
-        </Button>
-        <Button type="button" variant="primary" size="sm" aria-label={t("video.playPause")} onClick={toggle}>
-          {playing ? <Pause className="h-4 w-4" aria-hidden /> : <Play className="h-4 w-4" aria-hidden />}
-        </Button>
-        <Button type="button" variant="soft" size="sm" aria-label={t("video.stepForward")} onClick={() => step(1)}>
-          <SkipEnd className="h-4 w-4" aria-hidden />
-        </Button>
-        <div role="group" aria-label={t("video.speed")} className="flex gap-1">
-          {PLAYBACK_SPEEDS.map(value => (
-            <Button
-              key={value}
-              type="button"
-              size="xs"
-              variant={speed === value ? "primary" : "soft"}
-              aria-pressed={speed === value}
-              onClick={() => setSpeed(value)}
-            >
-              {value}×
-            </Button>
-          ))}
-        </div>
-        <div role="group" aria-label={t("video.fps")} className="flex items-center gap-1">
-          {FPS_CHOICES.map(value => (
-            <Button
-              key={value}
-              type="button"
-              size="xs"
-              variant={fps === value ? "primary" : "soft"}
-              aria-pressed={fps === value}
-              className={cn("tabular-nums")}
-              onClick={() => onFpsChange(value)}
-            >
-              {value} fps
-            </Button>
-          ))}
-        </div>
-      </div>
+      <PlayerControls playing={playing} onToggle={toggle} onStep={step} speed={speed} onSpeed={setSpeed} fps={fps} onFpsChange={onFpsChange} />
     </div>
   );
 });

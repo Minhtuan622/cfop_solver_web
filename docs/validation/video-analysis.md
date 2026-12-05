@@ -124,6 +124,9 @@ lỗi biết trước. Trên `kit-v1` (05/12/2026): bản sao đúng đạt 100%
   nhập nước bằng bàn phím hoặc bàn phím bấm, lưới màu sau từng nước, lưu vào lịch sử với nguồn `video`, xuất/nhập JSON).
   Move được viết lại thành nước xoay mặt tâm cố định theo khung WCA (`frameConvert.ts`) để hộp phân tích và bộ so sánh
   đọc được; tên case PLL phụ thuộc khung của catalog nên chưa được kiểm trong test. Video không bao giờ được lưu hay gửi đi.
-- Giai đoạn 1 (PR 2, sắp tới): nhúng YouTube (IFrame API), quay trong trình duyệt, bước kiểm khung hình, câu trong trang Quyền riêng tư.
+- Giai đoạn 1 (PR 2, đã có): quay bằng camera (`getUserMedia` + `MediaRecorder`, tối đa 60 giây, bước kiểm độ sáng/độ phân giải/fps
+  và xác nhận khối nằm trọn khung), nhúng YouTube qua IFrame API (`youtube-nocookie`, chỉ để phát, không tải video về), câu mới trong
+  trang Quyền riêng tư. CSP (report-only) thêm `frame-src` và `script-src` cho YouTube. WebM do MediaRecorder tạo ra thiếu thời lượng nên
+  trình phát tua tới cuối một lần để trình duyệt tính ra. Thử tay còn lại: quay thật trên iPhone/Android (MediaRecorder trên Safari cho mp4).
 - Giai đoạn 2: engine v1 (Web Worker + Rust/WASM đọc màu và tìm move), chạy benchmark trên video tổng hợp
   và video quay theo `kit-v1`, rồi xét điểm quyết định.
