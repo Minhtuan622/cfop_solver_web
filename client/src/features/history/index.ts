@@ -25,3 +25,4 @@ export {
 } from "./lib/historyView";
 export { PHASE_TREND_SOLVES, phaseTrend, type PhaseTrendRow } from "./lib/phaseTrend";
 export { useSolveEditor, type SolveEditor } from "./lib/useSolveEditor";
+export { importSharedText, takeSharedFile } from "./lib/sharedImport";

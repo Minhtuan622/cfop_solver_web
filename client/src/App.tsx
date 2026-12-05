@@ -21,6 +21,11 @@ const ReviewReminderSync = lazy(() =>
     default: module.ReviewReminderSync,
   }))
 );
+const ReviewBadgeSync = lazy(() =>
+  import("./features/settings/components/ReviewBadgeSync").then(module => ({
+    default: module.ReviewBadgeSync,
+  }))
+);
 const WcaCompetitionPage = lazy(() => import("./pages/WcaCompetitionPage"));
 const WcaPersonPage = lazy(() => import("./pages/WcaPersonPage"));
 const WcaCompetitionDetailsPage = lazy(() => import("./pages/WcaCompetitionDetailsPage"));
@@ -158,6 +163,7 @@ function AppShell() {
       <Suspense fallback={null}>
         <CfopCloudSync />
         <ReviewReminderSync />
+        <ReviewBadgeSync />
       </Suspense>
       <CompetitionOutcomeCelebration />
       <a

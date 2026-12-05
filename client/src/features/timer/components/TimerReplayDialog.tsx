@@ -19,6 +19,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/StudioDialog";
+import { shareOrCopy } from "@/lib/share";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { SolveHistoryEntry } from "@/lib/solveHistory";
 import { normalizeTimerEventId } from "@/lib/timerEvents";
@@ -48,13 +49,11 @@ export function TimerReplayDialog({
   const shareLink = () => {
     if (!replay) return;
     const url = `${window.location.origin}${buildReplayPath(replay)}`;
-    void navigator.clipboard
-      ?.writeText(url)
-      .then(() => {
-        setLinkCopied(true);
-        window.setTimeout(() => setLinkCopied(false), 1800);
-      })
-      .catch(() => undefined);
+    void shareOrCopy({ title: t("replay.shareTitle"), url }).then(outcome => {
+      if (outcome !== "copied") return;
+      setLinkCopied(true);
+      window.setTimeout(() => setLinkCopied(false), 1800);
+    });
   };
   return (
     <Dialog

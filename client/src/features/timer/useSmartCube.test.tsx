@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { puzzles } from "cubing/puzzles";
 import { Alg, Move } from "cubing/alg";
 import type { KPattern } from "cubing/kpuzzle";
-import { useSmartCube } from "./useSmartCube";
+import { BATTERY_POLL_MS, useSmartCube } from "./useSmartCube";
 
 const h = vi.hoisted(() => ({
   fake: null as ReturnType<typeof makeFakeCube> | null,
@@ -242,3 +242,57 @@ describe("useSmartCube", () => {
 
 
 
+
+describe("useSmartCube health and resync", () => {
+  it("flags a low battery and refreshes the level on the poll", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const { result, cube } = await setup(SOLVED_4, atScramble(SOLVED_4));
+      expect(result.current.lowBattery).toBe(false);
+      cube.battery = 15;
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(BATTERY_POLL_MS + 10);
+      });
+      expect(result.current.batteryPercent).toBe(15);
+      expect(result.current.lowBattery).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("marks the cube as lost after two failed polls and lets the user reconnect", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const { result, cube } = await setup(SOLVED_4, atScramble(SOLVED_4));
+      cube.getBattery = async () => {
+        throw new Error("gatt disconnected");
+      };
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(BATTERY_POLL_MS * 2 + 50);
+      });
+      expect(result.current.status).toBe("lost");
+      expect(cube.disconnected).toBe(true);
+      expect(result.current.batteryPercent).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("resync adopts the real cube state when a move packet was lost", async () => {
+    const { result, cube } = await setup(SOLVED_4, atScramble(SOLVED_4));
+    expect(await result.current.resync()).toBe("unchanged");
+    const before = result.current.state;
+    cube.pattern = cube.pattern.applyMove(Move.fromString("F"));
+    let outcome: string | undefined;
+    await act(async () => {
+      outcome = await result.current.resync();
+    });
+    expect(outcome).toBe("synced");
+    expect(result.current.state).not.toBe(before);
+  });
+
+  it("resync reports failure without a cube", async () => {
+    const { result } = renderHook(() => useSmartCube({ enabled: true, targetScramble: SOLVED_4 }));
+    expect(await result.current.resync()).toBe("failed");
+  });
+});
