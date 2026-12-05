@@ -3,7 +3,7 @@ import { PageHeader, SectionCard } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { ISSUES_URL } from "@/features/info/lib/links";
 
-const SECTIONS = ["local", "account", "sync", "video", "thirdParty", "delete", "children"] as const;
+const SECTIONS = ["local", "account", "sync", "video", "telemetry", "thirdParty", "delete", "children"] as const;
 
 export default function Privacy() {
   const { t } = useLanguage();

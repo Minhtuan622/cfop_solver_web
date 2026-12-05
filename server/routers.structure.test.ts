@@ -46,7 +46,7 @@ describe("domain router composition", () => {
   });
 
   it("preserves the public tRPC namespace consumed by the frontend", () => {
-    expect(Object.keys(appRouter._def.record).sort()).toEqual(["cfopAccount", "competition", "daily", "push", "wca"]);
+    expect(Object.keys(appRouter._def.record).sort()).toEqual(["cfopAccount", "competition", "daily", "push", "telemetry", "wca"]);
     expect(procedureKeys(appRouter as typeof appRouter)).toEqual(expect.arrayContaining([
       "cfopAccount.login",
       "cfopAccount.wca.profile",
