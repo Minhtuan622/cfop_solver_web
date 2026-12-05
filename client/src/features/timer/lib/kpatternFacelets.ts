@@ -68,6 +68,37 @@ export function kpatternToFacelets(pattern: KPattern): string {
   return facelets.join("");
 }
 
+const CORNER_LOOKUP = new Map<string, [number, number]>();
+const EDGE_LOOKUP = new Map<string, [number, number]>();
+REID_CORNERS.forEach((name, piece) => {
+  for (let turn = 0; turn < 3; turn += 1) CORNER_LOOKUP.set(rotateLeft(name, turn), [piece, turn]);
+});
+REID_EDGES.forEach((name, piece) => {
+  for (let turn = 0; turn < 2; turn += 1) EDGE_LOOKUP.set(rotateLeft(name, turn), [piece, turn]);
+});
+
+/** Piece and orientation behind each position of a facelet string, or null when it is not a real cube state. */
+export function faceletsToPieces(facelets: string) {
+  if (facelets.length !== 54) return null;
+  const corners: Array<[number, number]> = [];
+  for (const slots of CORNER_SLOTS) {
+    const found = CORNER_LOOKUP.get(slots.map(index => facelets[index]).join(""));
+    if (!found) return null;
+    corners.push(found);
+  }
+  const edges: Array<[number, number]> = [];
+  for (const slots of EDGE_SLOTS) {
+    const found = EDGE_LOOKUP.get(slots.map(index => facelets[index]).join(""));
+    if (!found) return null;
+    edges.push(found);
+  }
+  const centers = CENTER_SLOTS.map(index => CENTER_LETTERS.indexOf(facelets[index] as (typeof CENTER_LETTERS)[number]));
+  if (centers.some(piece => piece < 0)) return null;
+  const distinct = (values: number[], size: number) => new Set(values).size === size;
+  if (!distinct(corners.map(([piece]) => piece), 8) || !distinct(edges.map(([piece]) => piece), 12)) return null;
+  return { corners, edges, centers };
+}
+
 type KPuzzle = Awaited<
   ReturnType<typeof import("cubing/puzzles")["puzzles"]["3x3x3"]["kpuzzle"]>
 >;
@@ -95,4 +126,18 @@ export async function getSolvedPattern(): Promise<KPattern> {
 export async function patternFromAlg(alg: string): Promise<KPattern> {
   const { Alg } = await import("cubing/alg");
   return (await getKpuzzle()).defaultPattern().applyAlg(new Alg(alg));
+}
+
+/** Builds a 3x3 pattern from a Kociemba facelet string (URFDLB), as smart cubes report it. */
+export async function faceletsToKPattern(facelets: string): Promise<KPattern | null> {
+  const pieces = faceletsToPieces(facelets);
+  if (!pieces) return null;
+  const [{ KPattern }, kpuzzle] = await Promise.all([import("cubing/kpuzzle"), getKpuzzle()]);
+  const solved = kpuzzle.defaultPattern().patternData as Record<string, { pieces: number[]; orientation: number[] }>;
+  return new KPattern(kpuzzle, {
+    ...solved,
+    CORNERS: { pieces: pieces.corners.map(([piece]) => piece), orientation: pieces.corners.map(([, turn]) => turn) },
+    EDGES: { pieces: pieces.edges.map(([piece]) => piece), orientation: pieces.edges.map(([, turn]) => turn) },
+    CENTERS: { ...solved.CENTERS, pieces: pieces.centers },
+  } as never);
 }

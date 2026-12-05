@@ -523,8 +523,10 @@ export default function TimerLab() {
                   cubeName={smartCube.cubeName}
                   batteryPercent={smartCube.batteryPercent}
                   errorKey={smartCube.errorKey}
-                  onConnect={() => void smartCube.connect()}
+                  lowBattery={smartCube.lowBattery}
+                  onConnect={kind => void smartCube.connect(kind)}
                   onDisconnect={smartCube.disconnect}
+                  onResync={smartCube.resync}
                 />
                 <BluetoothTimerBar
                   status={bluetooth.status}

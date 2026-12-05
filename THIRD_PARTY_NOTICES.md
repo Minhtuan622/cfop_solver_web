@@ -24,6 +24,7 @@ Dự án CFOP Solver Studio sử dụng các thư viện và tài nguyên bên t
 | recharts | MIT | Biểu đồ |
 | sonner | MIT | Thông báo |
 | wouter | MIT | Định tuyến |
+| gan-web-bluetooth | MIT | Kết nối smart cube GAN đời mới qua Web Bluetooth (kéo theo rxjs: Apache-2.0, aes-js: MIT) |
 | compression | MIT | Nén HTTP response |
 | helmet | MIT | Security headers |
 | tailwindcss | MIT | Framework CSS |
