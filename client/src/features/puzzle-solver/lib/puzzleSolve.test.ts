@@ -219,3 +219,32 @@ describe.each([
     await expect(solveOtherPuzzle(id, "R Q U")).rejects.toMatchObject({ code: "invalid-scramble" });
   });
 });
+
+describe.each([
+  ["777red", ["redCenters", "redEdges"]],
+  ["777yau", ["yauCenters2", "yauEdges"]],
+  ["777hoya", ["hoyaCenters4", "hoyaEdges"]],
+  ["777bld", ["bldWings", "bldMidges", "bldCorners", "bldCenters"]],
+] as const)("%s (7×7)", (id, expected) => {
+  it("giải được scramble và chia giai đoạn", async () => {
+    const { applyNxnMoves, nxnSolvedState } = await import("@/lib/nxnCube");
+    const scramble = "R U R' F2 Rw U2 Fw' D L2 Uw B' 3Rw2 U F' 3Uw D2 Lw' B2 R2 U' 2L F2 3Fw 3Lw' Dw2 3Bw";
+    const result = await solveOtherPuzzle(id, scramble);
+    const names = result.phases?.map(phase => phase.name) ?? [];
+    expect(names).toEqual(expect.arrayContaining(expected as unknown as string[]));
+    const solved = applyNxnMoves(7, applyNxnMoves(7, nxnSolvedState(7), scramble), result.solution);
+    expect(solved).toBe(nxnSolvedState(7));
+    if (id === "777bld") expect(result.phases?.find(phase => phase.name === "bldWings")?.note).toMatch(/:/);
+  }, 180_000);
+
+  it("scramble sai báo invalid-scramble", async () => {
+    await expect(solveOtherPuzzle(id, "R Q U")).rejects.toMatchObject({ code: "invalid-scramble" });
+  });
+});
+
+describe("độ dài scramble 7×7", () => {
+  it("scramble 7×7 dài nhất app tự sinh vẫn dưới MAX_SCRAMBLE_LENGTH", async () => {
+    const { fallbackScramble } = await import("@/lib/fallbackScrambles");
+    for (let i = 0; i < 300; i += 1) expect(normalizeScramble(fallbackScramble("777")).length).toBeLessThanOrEqual(MAX_SCRAMBLE_LENGTH);
+  });
+});

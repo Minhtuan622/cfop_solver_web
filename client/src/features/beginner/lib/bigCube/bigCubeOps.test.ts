@@ -47,6 +47,51 @@ describe("mô hình 6×6", () => {
   }, 120_000);
 });
 
+describe("mô hình 7×7", () => {
+  const seven = getCubeModel(7);
+
+  it("nhận ra các orbit: góc, hai orbit wing, cạnh giữa, sáu orbit tâm và tâm cố định", () => {
+    expect(seven.orbits.map(orbit => `${orbit.label}:${orbit.pieces.length}`).sort()).toEqual(
+      [
+        "corner:8",
+        "wing4:24",
+        "wing2:24",
+        "midge:12",
+        "center:4,4:24",
+        "center:2,2:24",
+        "center:0,4:24",
+        "center:0,2:24",
+        "center:2,4:24",
+        "center:2,4#2:24",
+        "fixed:6",
+      ].sort()
+    );
+    expect(seven.orbitByLabel("wing4").chiral).toBe(true);
+    expect(seven.orbitByLabel("wing2").chiral).toBe(true);
+    expect(seven.orbitByLabel("midge").chiral).toBe(false);
+  });
+
+  it("mọi macro gốc 7×7 chỉ đổi ba mảnh cùng orbit", () => {
+    for (const [label, sources] of Object.entries(BIG_CUBE_MACROS[7]!)) {
+      const orbit = seven.orbitByLabel(label);
+      for (const source of sources) {
+        const perm = seven.compose(source.split(" "));
+        const moved = [...perm.keys()].filter(sticker => perm[sticker] !== sticker);
+        expect(moved.every(sticker => seven.orbitOf[sticker] === orbit.index), source).toBe(true);
+        expect(new Set(moved.map(sticker => seven.idOf[sticker])).size, source).toBe(3);
+      }
+    }
+  });
+
+  it("thư viện 3-cycle phủ mọi 3-cycle có hướng của từng orbit", () => {
+    for (const orbit of seven.orbits.filter(item => item.label !== "fixed")) {
+      const total = orbit.pieces.length;
+      const classes = (total * (total - 1) * (total - 2)) / 3;
+      expect(getLibrary(7, orbit).best.size, orbit.label).toBe(classes);
+    }
+  }, 120_000);
+});
+
 describe("mô hình 5×5", () => {
   it("nhận ra các orbit", () => {
     expect(model.orbits.map(orbit => `${orbit.label}:${orbit.pieces.length}`)).toEqual([

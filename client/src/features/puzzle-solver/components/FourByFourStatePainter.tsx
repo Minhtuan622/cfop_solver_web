@@ -29,7 +29,7 @@ export function FourByFourStatePainter({
   disabled = false,
   size = 4,
 }: {
-  size?: 4 | 5 | 6;
+  size?: 4 | 5 | 6 | 7;
   value: string;
   onChange: (state: string) => void;
   brush: string;
@@ -63,7 +63,7 @@ export function FourByFourStatePainter({
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [canUndo, canRedo, disabled, onUndo, onRedo]);
-  const cell = size === 4 ? 22 : size === 5 ? 18 : 15;
+  const cell = size === 4 ? 22 : size === 5 ? 18 : size === 6 ? 15 : 13;
   const faceSize = cell * size;
   const width = faceSize * 4 + GAP * 3;
   const height = faceSize * 3 + GAP * 2;

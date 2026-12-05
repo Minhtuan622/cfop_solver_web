@@ -5,11 +5,13 @@ import { FACE_LETTERS, pieceHomes, rotationToFixedCenters, type CubeState, type 
 import { centerHome, kitFor, type Kit } from "./bigCubeSolver";
 
 /**
- * 5×5 và 6×6 BLD (mù): mỗi orbit có một mảnh đệm cố định; lần theo chu trình của mảnh đệm cho dãy đích (memo)
- * và mỗi cặp đích là một 3-cycle buffer → đích 1 → đích 2. Thứ tự 5×5: parity, wing, cạnh giữa (rồi lật), góc
- * (rồi xoắn), tâm X, tâm T. 6×6 không có cạnh giữa: parity, wing (hai orbit), góc (rồi xoắn), tâm (bốn orbit).
+ * 5×5, 6×6 và 7×7 BLD (mù): mỗi orbit có một mảnh đệm cố định; lần theo chu trình của mảnh đệm cho dãy đích
+ * (memo) và mỗi cặp đích là một 3-cycle buffer → đích 1 → đích 2. Thứ tự 5×5: parity, wing, cạnh giữa (rồi lật),
+ * góc (rồi xoắn), tâm X, tâm T. 6×6 không có cạnh giữa: parity, wing (hai orbit), góc (rồi xoắn), tâm (bốn orbit).
+ * 7×7: parity, wing (hai orbit), cạnh giữa (rồi lật), góc (rồi xoắn), tâm (sáu orbit).
  * Parity: chọn tổ hợp R, 2R, 3R ít nước nhất làm mọi hoán vị (góc, cạnh giữa, wing) đều chẵn: R đổi tính chẵn lẻ
- * của góc, lớp giữa 3R của cạnh giữa (5×5) hay của orbit wing thứ hai (6×6), lớp trong 2R của orbit wing còn lại.
+ * của góc (và cạnh giữa), 2R và 3R mỗi lớp đổi tính chẵn lẻ của đúng một orbit wing (5×5: 3R là lớp giữa, đổi
+ * cạnh giữa).
  */
 
 export type BigBldPhase = { name: string; moves: string[]; note?: string };
