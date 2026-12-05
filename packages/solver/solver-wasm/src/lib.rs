@@ -2,6 +2,7 @@
 
 pub mod bld;
 pub mod megaminx;
+pub mod square_one;
 pub mod studio;
 
 use std::cell::RefCell;
@@ -123,4 +124,25 @@ pub fn minx_place_search(
     .map_err(|megaminx::SearchError::BadInput(why)| {
         throw(SolverError::new("invalid_input", why.to_string()))
     })
+}
+
+fn square_one_error(error: square_one::SquareOneError) -> JsValue {
+    match error {
+        square_one::SquareOneError::InvalidState(why) => {
+            throw(SolverError::new("invalid_input", why.to_string()))
+        }
+        square_one::SquareOneError::Unavailable(why) => {
+            throw(SolverError::new("unavailable", why.to_string()))
+        }
+    }
+}
+
+/// Giải Square-1 ba pha (Cube Shape, Separate Layers, Permute) từ mảng 24 wedge của cubing.
+#[wasm_bindgen(js_name = squareOneSolve)]
+pub fn square_one_solve(
+    state: &[u8],
+    #[wasm_bindgen(js_name = equatorFlipped)] equator_flipped: bool,
+) -> Result<Ts<square_one::SquareOneSolution>, JsValue> {
+    let solution = square_one::solve(state, equator_flipped).map_err(square_one_error)?;
+    to_js(&solution)
 }

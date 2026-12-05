@@ -5,6 +5,7 @@ Mã nằm ở:
 
 - `client/src/lib/squareOneModel.ts`: trạng thái và các nước đi (dùng chung cho bộ giải và 3D).
 - `client/src/features/puzzle-solver/lib/squareOneSolver.ts`, `squareOneParity.ts`, `squareOneEngine.ts`, `squareOneWorker.ts`: bộ giải.
+- `packages/solver/solver-wasm/src/square_one.rs`: bản Rust của bộ giải, cho cùng lời giải; worker dùng bản này, bản TypeScript là dự phòng ([rust-wasm-solver.md](rust-wasm-solver.md#square-1-cả-bộ-giải-ba-pha-bằng-rust-05122026)).
 - `client/src/features/puzzle-3d/lib/squareOneGeometry.ts`, `squareOneScene.ts` và `components/SquareOneCanvas.tsx`: mô hình 3D.
 
 ## Trạng thái
@@ -24,7 +25,7 @@ khác đều sai) và được khoá bằng `squareOneModel.test.ts`, kể cả 
 
 ## Bộ giải ba pha
 
-Mỗi pha dùng một bảng tra tính trước (khoảng 1 giây, dựng lười trong Web Worker ở lần giải đầu):
+Mỗi pha dùng một bảng tra tính trước (dựng lười trong Web Worker ở lần giải đầu: khoảng 0,25 giây với bản Rust, 0,7 giây với bản TypeScript, đo trên Node):
 
 1. **Cube Shape.** Bảng khoảng cách (số lần `/`) đến "hai tầng đều là vòng cạnh-góc xen kẽ"
    cho 19.305 hình dạng (tính cả các góc quay), xa nhất là 7.

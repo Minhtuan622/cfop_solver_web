@@ -130,3 +130,14 @@ Lượng tải của bộ giải trong trình duyệt:
 - Đây là số đo trên Node, chưa đo trên điện thoại.
 - **Bộ nhớ.** Trạng thái mỗi nút lưu bằng `u8` (giá trị tối đa 89) thay cho `i16`, nhờ vậy 500 000 nút tốn khoảng một nửa bộ nhớ; tốc độ nhanh thêm khoảng 10% (trong sai số đo), lời giải không đổi.
 - **Lần tìm kiếm thất bại.** Trong một lượt giải mẫu, 39 lần tìm không ra chiếm 744 trên 906 ms thời gian Rust (một lần riêng lẻ 364 ms). Chưa có điều kiện loại sớm nào vừa rẻ vừa đúng, nên chưa đụng tới để khỏi đổi lời giải.
+
+## Square-1: cả bộ giải ba pha bằng Rust (05/12/2026)
+
+`solver-wasm/src/square_one.rs` là bản Rust của toàn bộ `squareOneSolver.ts` (dựng bốn bảng tra, tìm macro, ba pha giải), xuất ra JS là `squareOneSolve(state, equatorFlipped)`. Khác Megaminx, ở Square-1 phần tốn thời gian là dựng bảng (bảng hình dạng 16 MB, bảng hoán vị 663 552 ô, bảng tách tầng 512 KB), còn bước giải sau khi có bảng chỉ vài mili giây, nên chuyển cả bộ giải để bảng nằm luôn trong bộ nhớ wasm, không phải chép qua lại JS.
+
+- **Cùng thuật toán, cùng kết quả.** Cùng thứ tự duyệt (kể cả thứ tự chèn của `Map` khi gộp macro) và cùng cách chọn nước, nên lời giải trùng khớp từng nước. `squareOneNative.test.ts` so hai bản trên 40 trạng thái đi ngẫu nhiên và trạng thái đã giải, rồi phát lại lời giải trong `squareOneModel`; `cargo test` kiểm số hình dạng (19 305, xa nhất 7 lát cắt), bảng pha 3 phủ hết, 200 trạng thái ngẫu nhiên và đầu vào sai.
+- **Lỗi.** Trạng thái sai trả `{ code: "invalid_input", message: "length" | "wedges" | "corner" }`; không đi tiếp được trả `{ code: "unavailable", message: <pha> }`.
+- **Dự phòng.** `squareOneWorker.ts` tải wasm rồi gọi `squareOneSolve`. Không tải được wasm, hoặc bản Rust báo lỗi, thì giải bằng bản TypeScript như cũ. Bản Rust lỗi thì worker ghi `console.warn` để không giấu lỗi. Bộ chuỗi đổi chẵn lẻ (`squareOneParity.ts`) được chép vào `PARITY_RUNS`; sinh lại chuỗi thì phải sửa cả hai chỗ.
+- **Tốc độ** (Node, lần giải đầu gồm dựng bảng, 3 lần đo): TypeScript 670–730 ms, Rust 225–265 ms, khoảng 3 lần. `squareOneEngine.ts` tạo worker mới cho mỗi lần bấm giải rồi đóng lại (có từ trước), nên trên trình duyệt lần giải nào cũng dựng lại bảng; giữ một worker sống lâu sẽ bỏ được chi phí này. Chưa đo trên điện thoại.
+- **Chuỗi đổi chẵn lẻ.** `cargo test` (`parity_runs_match_typescript`) đọc `squareOneParity.ts` và so với `PARITY_RUNS`.
+- **Kích thước.** `.wasm` chưa qua `wasm-opt` tăng từ 479,4 lên 528,4 KiB (+49 KiB); chưa đo sau `wasm-opt`. File chỉ tải khi người dùng bấm giải, không ảnh hưởng trang đầu.
