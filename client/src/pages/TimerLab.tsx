@@ -1,3 +1,4 @@
+import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
 import { pageContainerClass } from "@/components/ui/StudioUI";
 import { supportsSolutionInput } from "@/lib/solutionNotation";
 import {
@@ -186,6 +187,8 @@ export default function TimerLab() {
   const [devicesOpen, setDevicesOpen] = useState(false);
   /** Điện thoại: phiên, luyện case và thiết bị gom vào một menu để scramble, đồng hồ và ảnh xem trước gọn trong màn hình. */
   const [moreOpen, setMoreOpen] = useState(false);
+  // Chỉ dựng một bản xem trước 3D: cột phải từ lg, dưới ô bấm giờ khi hẹp hơn.
+  const wide = useMediaQuery("(min-width: 1024px)");
   const [recentOpen, setRecentOpen] = useState(false);
   const [analyticsOpen, setAnalyticsOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<SolveHistoryEntry | null>(null);
@@ -585,6 +588,40 @@ export default function TimerLab() {
       latestEfficiency={latestEfficiency}
     />
   );
+  const previewBlock = (
+  <div data-focus-hide className="mt-4 lg:mt-0">
+    {!isMultiBlind &&
+    timerPreviewPuzzleId(eventId) &&
+    scramble &&
+    !scrambleLoading ? (
+      <div
+        className={
+          scrambleSize === "sm"
+            ? "mx-auto h-48 max-w-64"
+            : scrambleSize === "lg"
+              ? "mx-auto h-96 max-w-md"
+              : "mx-auto h-64 max-w-xs"
+        }
+      >
+        <PuzzleScramblePreview
+          eventId={eventId}
+          scramble={scramble}
+          language={language}
+        />
+      </div>
+    ) : (
+      <div className="mx-auto max-w-xs rounded-card bg-surface p-5 sm:p-6 flex flex-col items-center justify-center text-center">
+        <Timer className="text-4xl text-muted mb-4" />
+        <p className="font-semibold mb-1">{eventLabel}</p>
+        <p className="text-sm text-muted mb-0">
+          {isMultiBlind
+            ? t("timer.multiBlindHint")
+            : t("timer.eventHint")}
+        </p>
+      </div>
+    )}
+  </div>
+  );
   return (
     <div>
       <div className={pageContainerClass("default")}>
@@ -699,10 +736,10 @@ export default function TimerLab() {
                   <p
                     className={
                       scrambleSize === "sm"
-                        ? "break-words mb-4 text-lg sm:text-xl font-semibold leading-snug tracking-wide"
+                        ? "break-words text-balance mb-4 text-lg sm:text-xl font-semibold leading-snug tracking-wide"
                         : scrambleSize === "lg"
-                          ? "break-words mb-4 text-2xl sm:text-4xl font-semibold leading-snug tracking-wide"
-                          : "break-words mb-4 text-xl sm:text-3xl font-semibold leading-snug tracking-wide"
+                          ? "break-words text-balance mb-4 text-2xl sm:text-4xl font-semibold leading-snug tracking-wide"
+                          : "break-words text-balance mb-4 text-xl sm:text-3xl font-semibold leading-snug tracking-wide"
                     }
                     aria-live="polite"
                   >
@@ -863,41 +900,11 @@ export default function TimerLab() {
                       </div>
                     )}
                 </div>
-                <div data-focus-hide className="mt-4">
-                  {!isMultiBlind &&
-                  timerPreviewPuzzleId(eventId) &&
-                  scramble &&
-                  !scrambleLoading ? (
-                    <div
-                      className={
-                        scrambleSize === "sm"
-                          ? "mx-auto h-48 max-w-64"
-                          : scrambleSize === "lg"
-                            ? "mx-auto h-96 max-w-md"
-                            : "mx-auto h-64 max-w-xs"
-                      }
-                    >
-                      <PuzzleScramblePreview
-                        eventId={eventId}
-                        scramble={scramble}
-                        language={language}
-                      />
-                    </div>
-                  ) : (
-                    <div className="mx-auto max-w-xs rounded-card bg-surface p-5 sm:p-6 flex flex-col items-center justify-center text-center">
-                      <Timer className="text-4xl text-muted mb-4" />
-                      <p className="font-semibold mb-1">{eventLabel}</p>
-                      <p className="text-sm text-muted mb-0">
-                        {isMultiBlind
-                          ? t("timer.multiBlindHint")
-                          : t("timer.eventHint")}
-                      </p>
-                    </div>
-                  )}
-                </div>
+                {wide ? null : previewBlock}
               </div>
               </section>
               <TimerRecentAside
+                extra={wide ? previewBlock : null}
                 entries={visibleEntries}
                 isMultiBlind={isMultiBlind}
                 pb={pb}

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Link } from "wouter";
 import { buttonClass } from "@/components/ui/Button";
 import { SolveActionsMenu } from "@/components/common/SolveActionsMenu";
@@ -132,15 +132,18 @@ export function TimerRecentContent(props: TimerRecentProps) {
 }
 
 /** Cột phải của trang Bấm giờ (từ màn lg trở lên). */
-export function TimerRecentAside(props: TimerRecentProps) {
+export function TimerRecentAside({ extra, ...props }: TimerRecentProps & { extra?: ReactNode }) {
   const { t } = useLanguage();
   return (
     <aside data-focus-hide aria-labelledby="timer-recent-heading" className="hidden lg:col-span-4 lg:block">
-      <div className="sticky top-4 rounded-card bg-surface p-4">
-        <h2 id="timer-recent-heading" className="mb-2 px-1 text-base font-semibold tracking-tight">
-          {t("timer.recent.title")}
-        </h2>
-        <TimerRecentContent {...props} />
+      <div className="sticky top-4 flex flex-col gap-4">
+        <div className="rounded-card bg-surface p-4">
+          <h2 id="timer-recent-heading" className="mb-2 px-1 text-base font-semibold tracking-tight">
+            {t("timer.recent.title")}
+          </h2>
+          <TimerRecentContent {...props} />
+        </div>
+        {extra}
       </div>
     </aside>
   );

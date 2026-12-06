@@ -757,6 +757,7 @@ export default function Home() {
           onReset={() => selectCursor(0, "reset")}
           onSeek={next => selectCursor(next, "seek")}
           onPlaybackSpeedChange={setPlaybackSpeed}
+          phases={usesPuzzleEngine || !result ? undefined : result.phases}
           footer={usesPuzzleEngine ? null : <div className="max-sm:hidden">{firstStepsBanner}</div>}
         >
           <SolutionStage
@@ -1026,6 +1027,7 @@ export default function Home() {
               onReset={() => selectCursor(0, "reset")}
               onSeek={next => selectCursor(next, "seek")}
               onPlaybackSpeedChange={setPlaybackSpeed}
+              phases={solverKind === "bld" || !result ? undefined : result.phases}
               footer={firstStepsBanner}
             >
               {cubeView === "2d" ? (

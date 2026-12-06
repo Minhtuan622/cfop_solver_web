@@ -83,9 +83,6 @@ export function AppNav() {
             <span className="block truncate text-sm font-bold tracking-tight text-ink sm:text-base">
               {t("nav.brand")}
             </span>
-            <span className="hidden text-xs font-semibold uppercase tracking-[0.24em] text-primary sm:block">
-              Studio
-            </span>
           </span>
         </Link>
 

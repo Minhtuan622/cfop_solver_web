@@ -1,7 +1,7 @@
 import type { Dictionary } from "./index";
 
 export const shellWords: Dictionary = {
-  "nav.brand": ["CFOP Solver", "CFOP Solver"],
+  "nav.brand": ["CFOP Solver Studio", "CFOP Solver Studio"],
   "nav.brandLabel": ["CFOP Solver Studio — Trang chủ", "CFOP Solver Studio — Home"],
   "nav.toggle": ["Mở điều hướng", "Toggle navigation"],
   "nav.main": ["Điều hướng chính", "Main navigation"],
