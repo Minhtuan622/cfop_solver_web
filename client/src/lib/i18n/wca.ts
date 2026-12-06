@@ -2,10 +2,10 @@ import type { Dictionary } from "./index";
 
 export const wcaWords: Dictionary = {
   "wca.eyebrow": ["World Cube Association", "World Cube Association"],
-  "wca.title": ["Lịch giải WCA", "WCA competition calendar"],
+  "wca.title": ["Giải WCA", "WCA"],
   "wca.description": [
-    "Tìm các giải sắp diễn ra theo thời gian và quốc gia.",
-    "Find the upcoming competitions by date and country.",
+    "Lịch giải, kỷ lục, người chơi và giải gần bạn từ World Cube Association.",
+    "Competitions, records, people and nearby events from the World Cube Association.",
   ],
   "wca.openCalendar": ["Mở lịch WCA", "Open the WCA calendar"],
   "wca.filters": ["Bộ lọc lịch giải", "Calendar filters"],

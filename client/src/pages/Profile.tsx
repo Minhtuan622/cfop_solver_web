@@ -1,3 +1,4 @@
+import { requestSignIn } from "@/lib/signInRequest";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "wouter";
 import { ProfileEditDialog, type ProfileDetailsValues } from "@/features/profile/components/ProfileEditDialog";
@@ -41,7 +42,7 @@ import {
 import type { WcaProfileData } from "@/features/profile/lib/profilePresentation";
 import { errorMessage } from "@/lib/apiError";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { buttonClass } from "@/components/ui/Button";
+import { Button, buttonClass } from "@/components/ui/Button";
 import { AlertTriangle, CheckCircleFill } from "@/components/ui/Icon";
 
 export default function Profile() {
@@ -229,12 +230,14 @@ export default function Profile() {
               {error}
             </p>
           ) : null}
-          <Link
-            href="/"
-            className={`${buttonClass("primary", "md")}`}
-          >
-            {t("profile.guestCta")}
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="primary" size="md" onClick={requestSignIn}>
+              {t("account.signIn")}
+            </Button>
+            <Link href="/learn/solve" className={buttonClass("secondary", "md")}>
+              {t("profile.guestCta")}
+            </Link>
+          </div>
         </div>
       </div>
     );
