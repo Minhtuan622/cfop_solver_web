@@ -1,8 +1,8 @@
-import { useLanguage } from "@/contexts/LanguageContext";
+import type { CatalogExplorerPreviewProps } from "@/features/last-layer/components/CatalogExplorer";
 import {
-  CatalogExplorer,
-  type CatalogExplorerPreviewProps,
-} from "@/features/last-layer/components/CatalogExplorer";
+  FixedFamilyCatalogPanel,
+  type FixedFamilyCatalogPanelProps,
+} from "@/features/last-layer/components/FixedFamilyCatalogPanel";
 import type { RouxCatalogCase } from "../lib/rouxCatalog";
 import { RouxTopView } from "./RouxTopView";
 
@@ -35,34 +35,14 @@ function RouxPreview({ algorithm, label }: CatalogExplorerPreviewProps) {
   );
 }
 
-export function RouxCatalogPanel({
-  cases,
-  masteredKeys,
-  activeCase,
-  onSelect,
-  onMasteredChange,
-}: {
-  cases: readonly RouxCatalogCase[];
-  masteredKeys: Set<string>;
-  activeCase: RouxCatalogCase | null;
-  onSelect: (item: RouxCatalogCase) => void;
-  onMasteredChange?: (keys: Set<string>) => void;
-}) {
-  const { t } = useLanguage();
+export function RouxCatalogPanel(props: FixedFamilyCatalogPanelProps<RouxCatalogCase>) {
   return (
-    <CatalogExplorer
-      catalog={cases}
-      family="all"
-      familyOptions={null}
-      selectedCase={activeCase}
-      masteredKeys={masteredKeys}
-      onFamily={() => undefined}
-      onSelect={item => onSelect(item as RouxCatalogCase)}
-      onMasteredChange={onMasteredChange}
+    <FixedFamilyCatalogPanel
+      {...props}
       renderPreview={RouxPreview}
       focusStorageKey="roux"
-      catalogTitle={t("roux.catalogTitle")}
-      previewHint={t("roux.previewHint")}
+      catalogTitleKey="roux.catalogTitle"
+      previewHintKey="roux.previewHint"
     />
   );
 }

@@ -1,8 +1,8 @@
-import { useLanguage } from "@/contexts/LanguageContext";
+import type { CatalogExplorerPreviewProps } from "@/features/last-layer/components/CatalogExplorer";
 import {
-  CatalogExplorer,
-  type CatalogExplorerPreviewProps,
-} from "@/features/last-layer/components/CatalogExplorer";
+  FixedFamilyCatalogPanel,
+  type FixedFamilyCatalogPanelProps,
+} from "@/features/last-layer/components/FixedFamilyCatalogPanel";
 import { CaseDiagramImage } from "@/features/last-layer/components/CaseDiagramImage";
 import type { SkewbCatalogCase } from "../lib/skewbCatalog";
 
@@ -45,34 +45,14 @@ function SkewbPreview(props: CatalogExplorerPreviewProps) {
   );
 }
 
-export function SkewbCatalogPanel({
-  cases,
-  masteredKeys,
-  activeCase,
-  onSelect,
-  onMasteredChange,
-}: {
-  cases: readonly SkewbCatalogCase[];
-  masteredKeys: Set<string>;
-  activeCase: SkewbCatalogCase | null;
-  onSelect: (item: SkewbCatalogCase) => void;
-  onMasteredChange?: (keys: Set<string>) => void;
-}) {
-  const { t } = useLanguage();
+export function SkewbCatalogPanel(props: FixedFamilyCatalogPanelProps<SkewbCatalogCase>) {
   return (
-    <CatalogExplorer
-      catalog={cases}
-      family="all"
-      familyOptions={null}
-      selectedCase={activeCase}
-      masteredKeys={masteredKeys}
-      onFamily={() => undefined}
-      onSelect={item => onSelect(item as SkewbCatalogCase)}
-      onMasteredChange={onMasteredChange}
+    <FixedFamilyCatalogPanel
+      {...props}
       renderPreview={SkewbPreview}
       focusStorageKey="skewb"
-      catalogTitle={t("skewb.catalogTitle")}
-      previewHint={t("study.previewHintSkewb")}
+      catalogTitleKey="skewb.catalogTitle"
+      previewHintKey="study.previewHintSkewb"
     />
   );
 }

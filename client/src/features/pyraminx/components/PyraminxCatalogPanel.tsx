@@ -1,8 +1,8 @@
-import { useLanguage } from "@/contexts/LanguageContext";
+import type { CatalogExplorerPreviewProps } from "@/features/last-layer/components/CatalogExplorer";
 import {
-  CatalogExplorer,
-  type CatalogExplorerPreviewProps,
-} from "@/features/last-layer/components/CatalogExplorer";
+  FixedFamilyCatalogPanel,
+  type FixedFamilyCatalogPanelProps,
+} from "@/features/last-layer/components/FixedFamilyCatalogPanel";
 import { CaseDiagramImage } from "@/features/last-layer/components/CaseDiagramImage";
 import type { PyraminxCatalogCase } from "../lib/pyraminxCatalog";
 
@@ -39,34 +39,14 @@ function PyraminxPreview(props: CatalogExplorerPreviewProps) {
   );
 }
 
-export function PyraminxCatalogPanel({
-  cases,
-  masteredKeys,
-  activeCase,
-  onSelect,
-  onMasteredChange,
-}: {
-  cases: readonly PyraminxCatalogCase[];
-  masteredKeys: Set<string>;
-  activeCase: PyraminxCatalogCase | null;
-  onSelect: (item: PyraminxCatalogCase) => void;
-  onMasteredChange?: (keys: Set<string>) => void;
-}) {
-  const { t } = useLanguage();
+export function PyraminxCatalogPanel(props: FixedFamilyCatalogPanelProps<PyraminxCatalogCase>) {
   return (
-    <CatalogExplorer
-      catalog={cases}
-      family="all"
-      familyOptions={null}
-      selectedCase={activeCase}
-      masteredKeys={masteredKeys}
-      onFamily={() => undefined}
-      onSelect={item => onSelect(item as PyraminxCatalogCase)}
-      onMasteredChange={onMasteredChange}
+    <FixedFamilyCatalogPanel
+      {...props}
       renderPreview={PyraminxPreview}
       focusStorageKey="pyraminx"
-      catalogTitle={t("pyraminx.catalogTitle")}
-      previewHint={t("study.previewHintPyraminx")}
+      catalogTitleKey="pyraminx.catalogTitle"
+      previewHintKey="study.previewHintPyraminx"
     />
   );
 }
