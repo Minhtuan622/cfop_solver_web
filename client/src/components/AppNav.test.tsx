@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/trpc", async () => (await import("@/test/trpcMock")).trpcModule({
     useUtils: () => ({ cfopAccount: { me: { invalidate: vi.fn() } } }),
+    alerts: { feed: { useQuery: () => ({ data: [], isLoading: false, isError: false }) } },
     cfopAccount: {
       me: { useQuery: () => ({ data: null }) },
       googleConfigured: { useQuery: () => ({ data: false }) },

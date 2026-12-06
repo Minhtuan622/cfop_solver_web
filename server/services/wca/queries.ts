@@ -56,22 +56,31 @@ export function normalizeWcaId(value: string) {
   return normalized;
 }
 
+/** iso2 -> continentId (vd "_Asia"), dùng nhãn kỷ lục châu lục. Cùng URL nên dùng chung cache 24 giờ với getWcaCountries. */
+export async function getWcaCountryContinents(caller: WcaCallerKey) {
+  const countries = await fetchWcaJson<Array<{ iso2?: string; continentId?: string; continent_id?: string }>>(
+    "/countries",
+    24 * 60 * 60 * 1000,
+    caller
+  );
+  const map = new Map<string, string>();
+  for (const country of countries) {
+    const continent = country.continentId ?? country.continent_id;
+    if (country.iso2 && continent) map.set(country.iso2, continent);
+  }
+  return map;
+}
+
 export async function getWcaCountries(caller: WcaCallerKey) {
   const countries = await fetchWcaJson<
-    Array<{ id?: string; name?: string; iso2?: string }>
+    Array<{ id?: string; name?: string; iso2?: string; continentId?: string; continent_id?: string }>
   >("/countries", 24 * 60 * 60 * 1000, caller);
   return countries
-    .filter(
-      (
-        country
-      ): country is Required<Pick<WcaCountry, "id" | "name" | "iso2">> =>
-        Boolean(country.id && country.name && country.iso2)
-    )
-    .map(country => ({
-      id: country.id,
-      name: country.name,
-      iso2: country.iso2,
-    }))
+    .flatMap(country => {
+      if (!country.id || !country.name || !country.iso2) return [];
+      const continentId = country.continentId ?? country.continent_id;
+      return [{ id: country.id, name: country.name, iso2: country.iso2, ...(continentId ? { continentId } : {}) }];
+    })
     .sort((left, right) => left.name.localeCompare(right.name));
 }
 

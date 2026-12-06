@@ -7,6 +7,18 @@ self.addEventListener("push", event => {
   }
   const vi = String(self.navigator.language || "").toLowerCase().startsWith("vi");
   const safeUrl = typeof data.url === "string" && data.url.startsWith("/") ? data.url : "/";
+  if (data.kind === "wca-alert") {
+    event.waitUntil(
+      self.registration.showNotification(String(data.title || "WCA").slice(0, 120), {
+        body: String(data.body || "").slice(0, 300),
+        icon: "/icon-192.png",
+        badge: "/icon-192.png",
+        tag: typeof data.tag === "string" ? data.tag : "wca-alert",
+        data: { url: safeUrl },
+      })
+    );
+    return;
+  }
   if (data.kind === "daily-due") {
     const streak = Number(data.streak) || 0;
     const dailyTitle = vi ? "Thử thách hôm nay đang chờ" : "Today's challenge is waiting";

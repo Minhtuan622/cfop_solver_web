@@ -18,6 +18,7 @@ import {
   WCA,
 } from "@/components/nav/navDestinations";
 import { NavUtilityMenu } from "@/components/NavUtilityMenu";
+import { AlertBell } from "@/features/alerts";
 import { NavOverflowMenu } from "@/components/NavOverflowMenu";
 import { cn } from "@/lib/utils";
 import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
@@ -130,6 +131,7 @@ export function AppNav() {
           })}
         </nav>
         <div className="ml-auto flex items-center gap-1 xl:ml-2">
+          <AlertBell />
           <NavUtilityMenu />
         </div>
       </div>

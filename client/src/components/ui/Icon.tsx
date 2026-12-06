@@ -93,6 +93,7 @@ import {
   GitPullRequest as GitPullRequestGlyph,
   GraduationCap as GraduationCapGlyph,
   QrCode as QrCodeGlyph,
+  Bell as BellGlyph,
   Settings as SettingsGlyph,
   Share2 as Share2Glyph,
   Volume2 as Volume2Glyph,
@@ -199,6 +200,7 @@ export const GitPullRequest = icon(GitPullRequestGlyph);
 export const GraduationCap = icon(GraduationCapGlyph);
 export const QrCode = icon(QrCodeGlyph);
 export const Settings = icon(SettingsGlyph);
+export const Bell = icon(BellGlyph);
 export const Share2 = icon(Share2Glyph);
 export const Volume2 = icon(Volume2Glyph);
 export const VolumeX = icon(VolumeXGlyph);

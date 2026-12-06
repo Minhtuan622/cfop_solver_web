@@ -8,7 +8,10 @@ import { registerStorageProxy } from "./storageProxy";
 import { registerWcaOAuthRoutes } from "../services/wcaOAuthRoutes";
 import { registerNativeAuthRoutes } from "../services/nativeAuth";
 import { registerCompetitionEventRoutes } from "../services/competitionEvents";
-import { startReminderScheduler } from "../services/pushReminders";
+import { setVapidDetails } from "web-push";
+import { readVapidConfig, startReminderScheduler } from "../services/pushReminders";
+import { nativePushStatus } from "../services/nativePush";
+import { createAlertSender, startWcaAlertScheduler } from "../services/wcaAlerts";
 import { appRouter } from "../routers";
 import { createContext } from "./context";
 import { serveStatic } from "./vite";
@@ -90,6 +93,11 @@ async function startServer() {
     console.log(`Server running on http://localhost:${port}/`);
   });
   if (startReminderScheduler()) console.log("[Push] Review reminders enabled.");
+  const vapid = readVapidConfig();
+  const native = nativePushStatus();
+  if (vapid) setVapidDetails(vapid.subject, vapid.publicKey, vapid.privateKey);
+  startWcaAlertScheduler(vapid || native.android || native.ios ? createAlertSender() : null);
+  console.log("[WcaAlerts] Record and competition alerts enabled.");
 }
 
 startServer().catch(console.error);
