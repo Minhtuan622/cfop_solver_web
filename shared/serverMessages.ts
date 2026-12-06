@@ -18,6 +18,7 @@ export const serverMessageKeys: Record<string, string> = {
   "Bạn đã thử quá nhiều lần. Vui lòng thử lại sau.": "account.error.rateLimited",
   "Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.": "account.error.resetLinkInvalid",
   "Email xác nhận không khớp.": "profile.errorDeleteMismatch",
+  "Thông báo WCA chưa được bật trên máy chủ.": "alerts.error.unavailable",
   "CFOP_ACCOUNT_REQUIRED": "account.error.required",
 
   "Dữ liệu đồng bộ quá lớn. Hãy xuất backup cục bộ trước.": "profile.errorSyncTooLarge",

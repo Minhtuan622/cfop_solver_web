@@ -376,6 +376,17 @@ VAPID_SUBJECT=mailto:you@example.com
 
 Tạo cặp khoá một lần bằng `pnpm exec web-push generate-vapid-keys`, rồi đặt vào biến môi trường của host. Thiếu một trong ba biến thì server tự tắt tính năng (`push.config` trả `enabled: false` và công tắc trong Cài đặt bị khoá). `VAPID_PRIVATE_KEY` là secret: không commit, không đưa vào `.env.example`. Đổi khoá VAPID làm mọi đăng ký cũ mất hiệu lực; người dùng bật lại công tắc để đăng ký lại.
 
+### 5.4c. Thông báo WCA: kỷ lục bị phá và giải đấu sắp diễn ra
+
+Chuông trên thanh điều hướng (`client/src/features/alerts/`), không cần đăng nhập; cài đặt (quốc gia, môn, loại kỷ lục, giờ yên tĩnh) lưu ở `localStorage` và gửi kèm khi đăng ký push.
+
+- **Quét nền** (`server/services/wcaAlerts.ts`, mỗi 30 phút, chạy cả khi chưa cấu hình VAPID): lấy kỷ lục gần đây từ WCA Live và danh sách giải 120 ngày tới từ WCA API, ghi vào `cfop_alert_events` với `dedupeKey` duy nhất nên không bao giờ báo trùng. Lần chạy đầu (bảng trống) chỉ ghi nhận thầm.
+- **Loại sự kiện:** `record` (WR/CR/NR, single/average), `comp-new` (chỉ khi `announced_at` trong 3 ngày), `comp-reg` (hạn đăng ký còn 7 ngày / 1 ngày), `comp-start` (còn 7 ngày / 1 ngày).
+- **Lọc** (`shared/wcaAlerts.ts`, dùng chung server và client): WR luôn gửi; CR theo châu lục của các quốc gia đã chọn; NR và mọi sự kiện giải đấu theo quốc gia đã chọn.
+- **Push:** bảng `cfop_alert_subscriptions` (ẩn danh, khoá theo `endpoint`, có con trỏ `lastEventId`). Dùng chung VAPID/FCM/APNs với nhắc ôn tập. Giờ yên tĩnh giữ con trỏ lại, bỏ tin quá 12 giờ; nhiều hơn 3 tin thì gộp một bản tóm tắt.
+- Migration `0022` chỉ **thêm** hai bảng nên áp an toàn trước khi deploy code.
+- Chưa làm: lọc giải theo bán kính vị trí, email.
+
 ### 5.5. TRUST_PROXY
 
 ```dotenv

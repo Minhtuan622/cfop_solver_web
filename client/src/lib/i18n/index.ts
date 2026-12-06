@@ -1,3 +1,4 @@
+import { alertsWords } from "./alerts";
 import { dailyWords } from "./daily";
 import { competitionWords } from "./competition";
 import { commonWords } from "./common";
@@ -29,6 +30,7 @@ export type Translate = (key: string, params?: WordParams) => string;
 
 export const words: Dictionary = {
   ...commonWords,
+  ...alertsWords,
   ...shellWords,
   ...solverWords,
   ...studyWords,

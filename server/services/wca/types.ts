@@ -110,6 +110,10 @@ export type WcaCompetitionPayload = {
   url?: string | null;
   country?: { name?: string | null; iso2?: string | null } | null;
   event_ids?: string[] | null;
+  registration_open?: string | null;
+  registration_close?: string | null;
+  announced_at?: string | null;
+  cancelled_at?: string | null;
 };
 
 export type WcaProfilePayload = {

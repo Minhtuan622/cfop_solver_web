@@ -20,6 +20,8 @@ export type DropdownProps = {
   openOnHover?: boolean;
   /** Mũi tên cạnh nút. Tắt cho nút chỉ có icon (menu ⋯). Mặc định bật. */
   showChevron?: boolean;
+  /** Gọi mỗi khi menu mở hoặc đóng (vd đánh dấu đã đọc khi đóng). */
+  onOpenChange?: (open: boolean) => void;
   children: ReactNode;
 };
 
@@ -57,10 +59,21 @@ export function Dropdown({
   menuClassName,
   openOnHover = true,
   showChevron = true,
+  onOpenChange,
   children,
 }: DropdownProps) {
   const sheet = useSheetMode();
   const [open, setOpen] = useState(false);
+  const notifyRef = useRef(onOpenChange);
+  notifyRef.current = onOpenChange;
+  const firstRender = useRef(true);
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    notifyRef.current?.(open);
+  }, [open]);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   // Menu do rê chuột mở ra thì không trả focus về nút khi tự đóng.

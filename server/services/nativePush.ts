@@ -60,13 +60,17 @@ export function signEs256Jwt(header: Record<string, unknown>, claims: Record<str
 
 export type NativeMessage = { title: string; body: string; url: string; tag: string };
 
-export type NativeKind = { kind: "review-due"; count: number; url: string } | { kind: "daily-due"; streak: number; url: string };
+export type NativeKind =
+  | { kind: "review-due"; count: number; url: string }
+  | { kind: "daily-due"; streak: number; url: string }
+  | { kind: "wca-alert"; title: string; body: string; url: string; tag: string };
 
 export type NativeLocale = "vi" | "en";
 
 /** Nội dung thông báo; app không có service worker nên server tự dựng chữ theo ngôn ngữ người dùng đã chọn. */
 export function buildNativeMessage(payload: NativeKind, locale: NativeLocale = "vi"): NativeMessage {
   const en = locale === "en";
+  if (payload.kind === "wca-alert") return { title: payload.title, body: payload.body, url: payload.url, tag: payload.tag };
   if (payload.kind === "daily-due") {
     return {
       title: en ? "Today's challenge is waiting" : "Thử thách hôm nay đang chờ",

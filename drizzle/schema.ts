@@ -166,4 +166,27 @@ export type InsertCfopAccount = typeof cfopAccounts.$inferInsert;
 export type CfopAccountCloudState = typeof cfopAccountCloudStates.$inferSelect;
 export type CfopWcaOauthState = typeof cfopWcaOauthStates.$inferSelect;
 export type CfopCompetitionRoom = typeof cfopCompetitionRooms.$inferSelect;
+export const cfopAlertEvents = mysqlTable("cfop_alert_events", {
+  id: int("id").autoincrement().primaryKey(),
+  dedupeKey: varchar("dedupeKey", { length: 160 }).notNull(),
+  kind: varchar("kind", { length: 16 }).notNull(),
+  payload: text("payload").notNull(),
+  silent: boolean("silent").default(false).notNull(),
+  createdAt: bigint("createdAt", { mode: "number" }).notNull(),
+}, (table) => [uniqueIndex("cfop_alert_events_dedupe_idx").on(table.dedupeKey), index("cfop_alert_events_created_idx").on(table.createdAt)]);
+
+export const cfopAlertSubscriptions = mysqlTable("cfop_alert_subscriptions", {
+  id: int("id").autoincrement().primaryKey(),
+  endpoint: varchar("endpoint", { length: 512 }).notNull(),
+  p256dh: varchar("p256dh", { length: 160 }).notNull(),
+  auth: varchar("auth", { length: 64 }).notNull(),
+  tzOffsetMinutes: int("tzOffsetMinutes").default(0).notNull(),
+  locale: varchar("locale", { length: 5 }).default("vi").notNull(),
+  prefs: text("prefs").notNull(),
+  lastEventId: int("lastEventId").default(0).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+}, (table) => [uniqueIndex("cfop_alert_subscriptions_endpoint_idx").on(table.endpoint)]);
+
 export type CfopPushSubscription = typeof cfopPushSubscriptions.$inferSelect;
+
+export type CfopAlertSubscription = typeof cfopAlertSubscriptions.$inferSelect;
