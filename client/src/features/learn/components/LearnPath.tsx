@@ -242,7 +242,7 @@ export function LearnPath() {
                   onClick={() => document.getElementById(`stage-${stage.id}`)?.scrollIntoView({ block: "start", behavior: "smooth" })}
                   className="flex w-full items-center justify-between gap-3 rounded-field px-3 py-2 text-left text-sm text-ink transition hover:bg-surface-2"
                 >
-                  <span className="min-w-0 truncate">{t(`${stageKey(track, stage.id)}.title`)}</span>
+                  <span className="min-w-0 truncate">{t("learn.path.jumpTo", { n: stage.id })}</span>
                   <span className="shrink-0 tabular-nums text-muted">
                     {counts.done}/{counts.total}
                   </span>
