@@ -1,3 +1,4 @@
+import { pageContainerClass } from "@/components/ui/StudioUI";
 import { useState } from "react";
 import { Link } from "wouter";
 import {
@@ -32,13 +33,13 @@ export function PlayerHistory({ accountId }: { accountId: number }) {
   ));
   if (historyQuery.isLoading)
     return (
-      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className={pageContainerClass("default")}>
         <SkeletonCard lines={6} label={t("competition.player.loading")} />
       </div>
     );
   if (historyQuery.isError)
     return (
-      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className={pageContainerClass("default")}>
         <StatusFeedback
           tone="danger"
           title={t("competition.player.failedTitle")}
@@ -66,7 +67,7 @@ export function PlayerHistory({ accountId }: { accountId: number }) {
     0
   );
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-4 lg:py-6 pb-12">
+    <div className={pageContainerClass("default")}>
       <div className="mb-4">
         <CompetitionTabs active="rankings" />
       </div>
@@ -126,7 +127,7 @@ export function PlayerHistory({ accountId }: { accountId: number }) {
                   date: formatDate(entry.room.updatedAt, language),
                 })}
                 actions={
-                  <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold leading-none tracking-wide bg-surface-3 text-ink">
+                  <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold leading-none tracking-wide bg-surface-3 text-ink">
                     {entry.myRank
                       ? t("competition.player.rankSuffix", {
                           rank: entry.myRank,

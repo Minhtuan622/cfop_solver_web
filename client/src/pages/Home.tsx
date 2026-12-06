@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/Button";
 import { PillTabs, RoundButton } from "@/components/ui/DesignSystem";
 import { MoreHorizontal } from "@/components/ui/Icon";
 import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
-import { StatusFeedback } from "@/components/ui/StudioUI";
+import { StatusFeedback, pageGutterClass } from "@/components/ui/StudioUI";
 import { CubeNet, SOLVED_STATE } from "@/components/common/CubeNet";
 import { BldReport } from "@/features/bld";
 import {
@@ -884,7 +884,7 @@ export default function Home() {
     );
 
   return (
-    <div className="mx-auto w-full max-w-[88rem] px-4 sm:px-6 lg:px-8 lg:px-6 pb-6 lg:pb-12">
+    <div className={pageGutterClass("default", "pb-24 lg:pb-12")}>
       {legacy ? (
         <>
       <section className="my-8">

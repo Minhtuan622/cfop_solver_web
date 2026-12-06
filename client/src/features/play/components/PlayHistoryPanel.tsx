@@ -69,7 +69,7 @@ export function PlayHistoryPanel({
                 {entry.penalty !== "none" ? (
                   <span
                     className={cn(
-                      "rounded-full px-2 py-0.5 text-[10px] font-bold",
+                      "rounded-full px-2 py-0.5 text-xs font-bold",
                       entry.penalty === "+2"
                         ? "bg-warning-soft text-ink"
                         : "bg-danger-soft text-danger"
@@ -78,10 +78,10 @@ export function PlayHistoryPanel({
                     {entry.penalty}
                   </span>
                 ) : null}
-                <span className="text-[11px] text-muted">
+                <span className="text-xs text-muted">
                   {t("play.movesLabel", { count: entry.moves })}
                 </span>
-                <span className="ml-auto text-[11px] text-muted">
+                <span className="ml-auto text-xs text-muted">
                   {new Date(entry.createdAt).toLocaleDateString()}
                 </span>
                 <IconButton

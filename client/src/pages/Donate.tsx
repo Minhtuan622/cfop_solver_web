@@ -1,6 +1,6 @@
 import { buttonClass } from "@/components/ui/Button";
 import { Bug, Code2, GitPullRequest, Share2, Star } from "@/components/ui/Icon";
-import { PageHeader, SectionCard } from "@/components/ui/StudioUI";
+import { PageHeader, SectionCard, pageContainerClass } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { DonateQrPanel } from "@/features/info/components/DonateQrPanel";
 import { InfoIconBox } from "@/features/info/components/InfoIconBox";
@@ -16,7 +16,7 @@ const FREE_WAYS = [
 export default function Donate() {
   const { t } = useLanguage();
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-4 sm:px-6 lg:px-8 lg:py-6">
+    <div className={pageContainerClass("narrow")}>
       <PageHeader title={t("donate.title")} description={t("donate.subtitle")} />
       <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-[1.1fr_1fr]">
         <SectionCard title={t("donate.money.title")} description={t("donate.money.body")}>

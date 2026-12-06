@@ -1,3 +1,4 @@
+import { pageContainerClass } from "@/components/ui/StudioUI";
 import { useMemo, useState } from "react";
 import { Link } from "wouter";
 import { ChevronDown } from "@/components/ui/Icon";
@@ -47,7 +48,7 @@ export function LeaderboardHome() {
   const players = leaderboardQuery.data?.players ?? [];
   const mine = account ? players.find(player => player.accountId === account.id) : undefined;
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-4 lg:py-6 pb-12 max-sm:pb-6">
+    <div className={pageContainerClass("default")}>
       <h1 className="sr-only">{t("competition.leaderboard.title")}</h1>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <CompetitionTabs active="rankings" />

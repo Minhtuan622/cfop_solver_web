@@ -86,20 +86,20 @@ export function MetricDetailCard({
                 <span
                   className={
                     entry.penalty === "DNF"
-                      ? "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold leading-none tracking-wide bg-danger text-on-danger"
-                      : "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold leading-none tracking-wide bg-warning text-on-warning"
+                      ? "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold leading-none tracking-wide bg-danger text-on-danger"
+                      : "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold leading-none tracking-wide bg-warning text-on-warning"
                   }
                 >
                   {entry.penalty}
                 </span>
               )}
               {entry.source === "bluetooth" && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-info-soft px-2.5 py-1 text-[11px] font-semibold leading-none tracking-wide text-ink">
+                <span className="inline-flex items-center gap-1 rounded-full bg-info-soft px-2.5 py-1 text-xs font-semibold leading-none tracking-wide text-ink">
                   BLE
                 </span>
               )}
               {entry.source === "smartcube" && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-info-soft px-2.5 py-1 text-[11px] font-semibold leading-none tracking-wide text-ink">
+                <span className="inline-flex items-center gap-1 rounded-full bg-info-soft px-2.5 py-1 text-xs font-semibold leading-none tracking-wide text-ink">
                   CUBE
                 </span>
               )}
@@ -107,8 +107,8 @@ export function MetricDetailCard({
                 <span
                   className={
                     exclusion === "best"
-                      ? "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold leading-none tracking-wide bg-success text-on-success"
-                      : "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold leading-none tracking-wide bg-danger text-on-danger"
+                      ? "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold leading-none tracking-wide bg-success text-on-success"
+                      : "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold leading-none tracking-wide bg-danger text-on-danger"
                   }
                 >
                   {exclusion === "best"

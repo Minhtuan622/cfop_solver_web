@@ -25,7 +25,7 @@ function AlertRow({ event, unread }: { event: AlertEvent; unread: boolean }) {
         <span className="flex min-w-0 flex-col gap-0.5">
           <span className="flex items-center gap-2 text-sm font-semibold text-ink">
             {text.title}
-            {unread ? <span className="rounded-full bg-primary px-1.5 py-0.5 text-[10px] font-semibold text-on-primary">{t("alerts.new")}</span> : null}
+            {unread ? <span className="rounded-full bg-primary px-1.5 py-0.5 text-xs font-semibold text-on-primary">{t("alerts.new")}</span> : null}
           </span>
           <span className="text-sm text-muted">{text.body}</span>
           <span className="text-xs text-muted">{relativeTime(event.createdAt, language)}</span>
@@ -60,7 +60,7 @@ export function AlertBell() {
             {unread > 0 ? (
               <span
                 aria-hidden="true"
-                className="absolute -right-0.5 -top-0.5 grid min-w-4 place-items-center rounded-full bg-danger px-1 text-[10px] font-semibold leading-4 text-on-danger"
+                className="absolute -right-0.5 -top-0.5 grid min-w-4 place-items-center rounded-full bg-danger px-1 text-xs font-semibold leading-4 text-on-danger"
               >
                 {unread > 9 ? "9+" : unread}
               </span>

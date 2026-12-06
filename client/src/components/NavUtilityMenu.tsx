@@ -119,7 +119,7 @@ export function NavUtilityMenu() {
               />
             ) : (
               <span
-                className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-surface-3 text-[10px] font-semibold text-ink"
+                className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-surface-3 text-xs font-semibold text-ink"
                 aria-label={t("account.initialsLabel", {
                   name: session.account.displayName,
                 })}

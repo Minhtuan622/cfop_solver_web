@@ -52,7 +52,7 @@ export function buildPlayKeyGroups(puzzle: PlayPuzzle = "333"): Record<GroupId, 
 
 function KeyChip({ children }: { children: string }) {
   return (
-    <kbd className="inline-flex h-6 min-w-6 items-center justify-center rounded-md bg-surface-3 px-1.5 font-mono text-[11px] font-semibold uppercase text-ink">
+    <kbd className="inline-flex h-6 min-w-6 items-center justify-center rounded-md bg-surface-3 px-1.5 font-mono text-xs font-semibold uppercase text-ink">
       {children}
     </kbd>
   );

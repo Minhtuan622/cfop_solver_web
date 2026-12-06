@@ -5,6 +5,39 @@ import {
 } from "react";
 import { cn } from "@/lib/utils";
 
+const PAGE_WIDTH = {
+  /** Trang làm việc: timer, kết quả, giải, WCA, thi đấu, cài đặt. */
+  default: "max-w-7xl",
+  /** Trang đọc: giới thiệu, hướng dẫn, chi tiết một giải hoặc một người. */
+  narrow: "max-w-5xl",
+  /** Trang ngắn một khối: 404. */
+  compact: "max-w-2xl",
+} as const;
+
+/** Chỉ độ rộng và lề ngang, cho phần trang cần tự đặt khoảng trống dọc (vd. dải tab đầu trang). */
+export function pageGutterClass(width: keyof typeof PAGE_WIDTH = "default", className?: string) {
+  return cn("mx-auto w-full px-4 sm:px-6 lg:px-8", PAGE_WIDTH[width], className);
+}
+
+export function pageContainerClass(width: keyof typeof PAGE_WIDTH = "default", className?: string) {
+  return pageGutterClass(width, cn("py-4 pb-24 lg:py-6 lg:pb-12", className));
+}
+
+/** Khung trang duy nhất: cùng độ rộng, lề và khoảng trống dưới thanh tab ở mọi trang. */
+export function PageContainer({
+  width = "default",
+  className,
+  children,
+}: {
+  width?: keyof typeof PAGE_WIDTH;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className={pageContainerClass(width, className)}>{children}</div>
+  );
+}
+
 export function LoadingTransition({
   children,
   className,

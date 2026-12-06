@@ -1,3 +1,4 @@
+import { pageGutterClass } from "@/components/ui/StudioUI";
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Check, ChevronDown, ChevronUp, Target } from "@/components/ui/Icon";
@@ -86,7 +87,7 @@ export function LearnPath() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-[88rem] px-4 py-3 pb-6 sm:px-6 sm:py-6 lg:px-8 lg:pb-12">
+    <div className={pageGutterClass("default", "py-3 pb-24 sm:py-6 lg:pb-12")}>
       <div className="flex max-w-4xl flex-col gap-3 sm:gap-6">
       <header className="flex flex-col gap-2">
         <PillTabs<TrackId>

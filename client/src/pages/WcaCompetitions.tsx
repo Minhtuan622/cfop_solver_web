@@ -4,8 +4,7 @@ import {
   PageHeader,
   RefreshIndicator,
   SkeletonList,
-  StatusFeedback,
-} from "@/components/ui/StudioUI";
+  StatusFeedback, pageContainerClass } from "@/components/ui/StudioUI";
 import { Calendar3, ExternalLink, Trophy } from "@/components/ui/Icon";
 import { useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
@@ -101,7 +100,7 @@ export default function WcaCompetitions() {
   };
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-4 lg:py-6">
+    <div className={pageContainerClass("default")}>
       <PageHeader
         title={t("wca.title")}
         description={t("wca.description")}
@@ -210,7 +209,7 @@ export default function WcaCompetitions() {
                 {t("wca.agendaTitle")}
               </h2>
               <p
-                className="text-[11px] tabular-nums text-muted"
+                className="text-xs tabular-nums text-muted"
                 role="status"
                 aria-live="polite"
               >

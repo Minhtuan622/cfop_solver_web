@@ -5,8 +5,7 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import {
   PendingButton,
   RefreshIndicator,
-  SkeletonCard,
-} from "@/components/ui/StudioUI";
+  SkeletonCard, pageContainerClass } from "@/components/ui/StudioUI";
 import {
   competitionErrorText,
   competitionEventLabel,
@@ -174,13 +173,13 @@ export default function Rooms() {
 
   if (account.isLoading)
     return (
-      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className={pageContainerClass("default")}>
         <SkeletonCard lines={5} label={t("rooms.loadingAccount")} />
       </div>
     );
   if (!account.data)
     return (
-      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-4 lg:py-6">
+      <div className={pageContainerClass("default")}>
         <h1 className="sr-only">{t("rooms.title")}</h1>
         <CompetitionTabs active="rooms" />
         <div className="mt-3 rounded-card bg-surface px-4 py-5 text-center sm:mt-4 sm:px-6 sm:py-8">
@@ -203,7 +202,7 @@ export default function Rooms() {
     );
   if (!code)
     return (
-      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-4 lg:py-6">
+      <div className={pageContainerClass("default")}>
         <h1 className="sr-only">{t("rooms.title")}</h1>
         <CompetitionTabs active="rooms" />
         <div className="mt-4">
@@ -252,13 +251,13 @@ export default function Rooms() {
   const room = roomQuery.data;
   if (roomQuery.isLoading)
     return (
-      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className={pageContainerClass("default")}>
         <SkeletonCard lines={7} label={t("rooms.loadingRoom")} />
       </div>
     );
   if (!room)
     return (
-      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className={pageContainerClass("default")}>
         <div className="rounded-panel px-4 py-3 text-sm bg-surface-2 text-ink">
           <h1 className="text-lg font-semibold tracking-tight">
             {t("rooms.roomTitle", { code })}
@@ -357,7 +356,7 @@ export default function Rooms() {
 
   return (
     <>
-      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-4 lg:py-6 pb-24 lg:pb-12">
+      <div className={pageContainerClass("default")}>
         <CompetitionTabs active="rooms" />
         <div className="mb-4 mt-4 flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -377,7 +376,7 @@ export default function Rooms() {
             {roomQuery.isFetching ? (
               <RefreshIndicator label={t("rooms.refreshing")} />
             ) : null}
-            <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold leading-none tracking-wide bg-surface-3 text-ink">
+            <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold leading-none tracking-wide bg-surface-3 text-ink">
               {t("rooms.spectatorCount", { count: room.onlineSpectatorCount })}
             </span>
           </div>

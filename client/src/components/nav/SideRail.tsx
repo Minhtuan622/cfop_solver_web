@@ -26,7 +26,7 @@ export function SideRail({ className }: { className?: string }) {
             href={item.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex min-h-16 flex-col items-center justify-center gap-1 rounded-2xl px-1 text-center text-[11px] font-semibold leading-tight transition-colors",
+              "flex min-h-16 flex-col items-center justify-center gap-1 rounded-2xl px-1 text-center text-xs font-semibold leading-tight transition-colors",
               active ? "bg-primary-soft text-primary" : "text-muted hover:bg-surface-2 hover:text-ink"
             )}
           >

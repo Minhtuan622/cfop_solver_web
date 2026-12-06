@@ -57,7 +57,7 @@ export function BldAlgorithmRow({
   return (
     <article className="block px-4 py-3 text-sm">
       <div className="flex flex-wrap justify-between items-center gap-2">
-        <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold leading-none tracking-wide bg-surface-3 text-ink">
+        <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold leading-none tracking-wide bg-surface-3 text-ink">
           {label}
         </span>
         <strong className="font-mono break-words">{exactKey}</strong>
@@ -65,7 +65,7 @@ export function BldAlgorithmRow({
       <p className="font-mono break-words text-sm mt-2 mb-2">
         {preferred ? (
           <>
-            <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold leading-none tracking-wide bg-success text-on-success mr-1">
+            <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold leading-none tracking-wide bg-success text-on-success mr-1">
               Profile
             </span>
             {preferred}

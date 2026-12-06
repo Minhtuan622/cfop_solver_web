@@ -44,7 +44,7 @@ function StatButton({
       onClick={onClick}
       className="w-full rounded-panel bg-surface-2 px-3 py-2 text-left transition-colors hover:bg-surface-3 focus-visible:ring-4 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50"
     >
-      <small className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">{label}</small>
+      <small className="block text-xs font-semibold uppercase tracking-[0.12em] text-muted">{label}</small>
       <strong className="mt-0.5 block text-lg font-bold tabular-nums tracking-tight text-ink">{value}</strong>
     </button>
   );
@@ -82,7 +82,7 @@ function RecentRow({
         {scramble}
       </span>
       {entry.penalty === "+2" ? (
-        <span className="rounded-full bg-warning-soft px-2 py-0.5 text-[11px] font-semibold leading-none text-ink">+2</span>
+        <span className="rounded-full bg-warning-soft px-2 py-0.5 text-xs font-semibold leading-none text-ink">+2</span>
       ) : null}
       <SolveActionsMenu entry={entry} onPenalty={onPenalty} onEdit={onEdit} onDelete={onDelete} />
     </li>

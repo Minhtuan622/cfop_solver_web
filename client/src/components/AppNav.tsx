@@ -1,7 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { AccountNavItem } from "@/features/profile/lib/accountNavItems";
-import { BoxSeam } from "@/components/ui/Icon";
 import {
   ABOUT,
   DONATE,
@@ -68,20 +67,23 @@ export function AppNav() {
 
   return (
     <header data-focus-hide className="sticky top-0 z-40 px-3 pt-nav sm:px-4 lg:px-6">
-      <div className="mx-auto flex w-full max-w-[88rem] items-center gap-2 rounded-card bg-surface px-3 py-2 sm:px-4">
+      <div className="mx-auto flex w-full max-w-7xl items-center gap-2 rounded-card bg-surface px-3 py-2 sm:px-4">
         <Link
           href="/"
           className="group flex min-w-0 items-center gap-2.5 rounded-xl focus-visible:ring-4 focus-visible:ring-primary/20"
           aria-label={t("nav.brandLabel")}
         >
-          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-primary text-on-primary">
-            <BoxSeam className="text-xl" />
+          <span aria-hidden="true" className="grid h-10 w-10 shrink-0 grid-cols-2 gap-0.5 rounded-2xl bg-surface-2 p-1.5">
+            <span className="rounded-md bg-phase-cross" />
+            <span className="rounded-md bg-phase-oll" />
+            <span className="rounded-md bg-phase-f2l" />
+            <span className="rounded-md bg-phase-pll" />
           </span>
           <span className="min-w-0">
             <span className="block truncate text-sm font-bold tracking-tight text-ink sm:text-base">
               {t("nav.brand")}
             </span>
-            <span className="hidden text-[10px] font-semibold uppercase tracking-[0.24em] text-primary sm:block">
+            <span className="hidden text-xs font-semibold uppercase tracking-[0.24em] text-primary sm:block">
               Studio
             </span>
           </span>

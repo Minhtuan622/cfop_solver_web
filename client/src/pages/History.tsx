@@ -12,7 +12,7 @@ import {
   type SolvePenalty,
   updateSolveHistory,
 } from "@/lib/solveHistory";
-import { EmptyState, IconButton, Switch } from "@/components/ui/StudioUI";
+import { EmptyState, IconButton, Switch, pageContainerClass } from "@/components/ui/StudioUI";
 import { Sheet } from "@/components/ui/Sheet";
 import { TimerResultsTabs } from "@/components/common/TimerResultsTabs";
 import { normalizeTimerEventId } from "@/lib/timerEvents";
@@ -252,7 +252,7 @@ export default function History() {
   );
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-4 lg:py-6 pb-24 lg:pb-12">
+    <div className={pageContainerClass("default")}>
       <h1 className="sr-only">{t("history.title")}</h1>
       <div className="flex flex-wrap items-center justify-between gap-3 max-sm:justify-end">
         <TimerResultsTabs active="results" />

@@ -22,7 +22,7 @@ import {
   type ProfileProgressRange,
 } from "@/features/profile/lib/profileProgress";
 import { PhoneCollapse } from "@/components/common/PhoneCollapse";
-import { SkeletonCard } from "@/components/ui/StudioUI";
+import { SkeletonCard, pageContainerClass } from "@/components/ui/StudioUI";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
 import { competitiveEntries, readSessions } from "@/lib/solveSessions";
@@ -212,13 +212,13 @@ export default function Profile() {
   };
   if (accountQuery.isLoading)
     return (
-      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className={pageContainerClass("default")}>
         <SkeletonCard lines={6} label={t("profile.loading")} />
       </div>
     );
   if (!account)
     return (
-      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className={pageContainerClass("default")}>
         <div className="rounded-panel px-4 py-3 text-sm bg-surface-2 text-ink mb-0">
           <h1 className="text-lg font-semibold tracking-tight">
             {t("profile.guestTitle")}
@@ -261,7 +261,7 @@ export default function Profile() {
   const dialogOpen = editOpen || passwordOpen || deleteOpen;
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-4 sm:gap-5 sm:py-6 sm:px-6 lg:px-8">
+    <div className={pageContainerClass("default", "flex flex-col gap-4 sm:gap-6")}>
       <ProfileHero
         account={account}
         goalLabel={goalLabel}

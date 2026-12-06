@@ -153,10 +153,10 @@ export function TimerMetricDialog({
           </div>
           {selectedMetric?.startsWith("ao") && (
             <div className="flex flex-wrap gap-1 mt-4">
-              <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold leading-none tracking-wide bg-success text-on-success">
+              <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold leading-none tracking-wide bg-success text-on-success">
                 {t("timer.bestDiscarded")}
               </span>
-              <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold leading-none tracking-wide bg-danger text-on-danger">
+              <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold leading-none tracking-wide bg-danger text-on-danger">
                 {t("timer.worstDiscarded")}
               </span>
             </div>

@@ -20,6 +20,7 @@ import { studyWords } from "./study";
 import { videoWords } from "./video";
 import { timerWords } from "./timer";
 import { wcaWords } from "./wca";
+import { welcomeWords } from "./welcome";
 import { wcaExploreWords } from "./wcaExplore";
 
 export type Language = "vi" | "en";
@@ -32,6 +33,7 @@ export const words: Dictionary = {
   ...commonWords,
   ...alertsWords,
   ...shellWords,
+  ...welcomeWords,
   ...solverWords,
   ...studyWords,
   ...timerWords,

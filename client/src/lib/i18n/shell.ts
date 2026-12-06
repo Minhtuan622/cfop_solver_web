@@ -1,8 +1,8 @@
 import type { Dictionary } from "./index";
 
 export const shellWords: Dictionary = {
-  "nav.brand": ["Giải Rubik", "Rubik Solver"],
-  "nav.brandLabel": ["Giải Rubik — Trang chủ", "Rubik Solver — Home"],
+  "nav.brand": ["CFOP Solver", "CFOP Solver"],
+  "nav.brandLabel": ["CFOP Solver Studio — Trang chủ", "CFOP Solver Studio — Home"],
   "nav.toggle": ["Mở điều hướng", "Toggle navigation"],
   "nav.main": ["Điều hướng chính", "Main navigation"],
   "nav.learn": ["Giải Rubik", "Learn Rubik"],
@@ -18,7 +18,7 @@ export const shellWords: Dictionary = {
   "nav.wca": ["Giải WCA", "WCA"],
   "nav.settings": ["Cài đặt", "Settings"],
   "nav.group.practice": ["Luyện tập", "Practice"],
-  "nav.group.practiceLabel": ["Bấm giờ, kết quả và Rubik ảo", "Timer, history and virtual cube"],
+  "nav.group.practiceLabel": ["Bấm giờ, kết quả, video và Rubik ảo", "Timer, history, video and virtual cube"],
   "nav.group.compete": ["Cạnh tranh", "Compete"],
   "nav.group.competeLabel": ["Phòng thi đấu và xếp hạng", "Rooms and rankings"],
   "nav.group.wca": ["WCA", "WCA"],

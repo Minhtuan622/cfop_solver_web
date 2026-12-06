@@ -1,3 +1,4 @@
+import { pageContainerClass } from "@/components/ui/StudioUI";
 import { supportsSolutionInput } from "@/lib/solutionNotation";
 import {
   Bluetooth,
@@ -586,7 +587,7 @@ export default function TimerLab() {
   );
   return (
     <div>
-      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 pt-1 sm:py-4 lg:py-6 pb-24 lg:pb-12">
+      <div className={pageContainerClass("default")}>
         {
           <>
             <h1 className="sr-only">{t("timer.title")}</h1>
