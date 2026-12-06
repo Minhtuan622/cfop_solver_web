@@ -142,20 +142,17 @@ function AppFooter() {
           className="flex flex-wrap gap-x-4 gap-y-1 text-xs font-medium text-muted"
           aria-label={t("footer.links")}
         >
-          <a className="inline-flex min-h-6 min-w-6 items-center justify-center py-1 transition hover:text-primary coarse:min-h-11 coarse:min-w-11 coarse:px-2" href="/learn">
-            {t("nav.learn")}
+          <a className="inline-flex min-h-6 min-w-6 items-center justify-center py-1 transition hover:text-primary coarse:min-h-11 coarse:min-w-11 coarse:px-2" href="/about">
+            {t("nav.about")}
           </a>
-          <a className="inline-flex min-h-6 min-w-6 items-center justify-center py-1 transition hover:text-primary coarse:min-h-11 coarse:min-w-11 coarse:px-2" href="/timer">
-            {t("nav.timer")}
+          <a className="inline-flex min-h-6 min-w-6 items-center justify-center py-1 transition hover:text-primary coarse:min-h-11 coarse:min-w-11 coarse:px-2" href="/guide">
+            {t("nav.guide")}
           </a>
-          <a className="inline-flex min-h-6 min-w-6 items-center justify-center py-1 transition hover:text-primary coarse:min-h-11 coarse:min-w-11 coarse:px-2" href="/play">
-            {t("nav.play")}
+          <a className="inline-flex min-h-6 min-w-6 items-center justify-center py-1 transition hover:text-primary coarse:min-h-11 coarse:min-w-11 coarse:px-2" href="/donate">
+            {t("nav.donate")}
           </a>
-<a className="inline-flex min-h-6 min-w-6 items-center justify-center py-1 transition hover:text-primary coarse:min-h-11 coarse:min-w-11 coarse:px-2" href="/history">
-            {t("nav.history")}
-          </a>
-          <a className="inline-flex min-h-6 min-w-6 items-center justify-center py-1 transition hover:text-primary coarse:min-h-11 coarse:min-w-11 coarse:px-2" href="/settings">
-            {t("nav.settings")}
+          <a className="inline-flex min-h-6 min-w-6 items-center justify-center py-1 transition hover:text-primary coarse:min-h-11 coarse:min-w-11 coarse:px-2" href="/privacy">
+            {t("privacy.title")}
           </a>
         </nav>
       </div>
