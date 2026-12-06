@@ -10,7 +10,6 @@ import {
   HISTORY,
   PLAY,
   RANKINGS,
-  RECORDS,
   ROOMS,
   LEARN,
   TIMER,
@@ -49,13 +48,7 @@ const navEntries: Array<NavLinkEntry | NavGroupEntry> = [
     menuLabelKey: "nav.group.competeLabel",
     items: [DAILY, ROOMS, RANKINGS],
   },
-  {
-    kind: "group",
-    id: "cfop-wca-menu",
-    labelKey: "nav.group.wca",
-    menuLabelKey: "nav.group.wcaLabel",
-    items: [WCA, RECORDS],
-  },
+  { kind: "link", item: WCA },
   {
     kind: "group",
     id: "cfop-info-menu",

@@ -105,11 +105,11 @@ describe("the WCA competition calendar", () => {
     expect(screen.getByText(/Chưa có giải WCA phù hợp/)).toBeInTheDocument();
   });
 
-  it("no longer shows the world records here and points to the records page", () => {
+  it("keeps records out of the calendar tab and offers them as a tab", () => {
     render(<WcaCompetitions />);
 
     expect(screen.queryByRole("heading", { name: "Kỷ lục thế giới hiện tại" })).toBeNull();
     expect(screen.queryByRole("button", { name: /Xem \d+ kỷ lục/ })).toBeNull();
-    expect(screen.getByRole("link", { name: /Kỷ lục WCA/ })).toHaveAttribute("href", "/records");
+    expect(screen.getByRole("tab", { name: "Kỷ lục" })).toBeInTheDocument();
   });
 });

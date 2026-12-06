@@ -2,6 +2,7 @@ export { WcaCalendarFilters, type WcaCalendarFiltersProps } from "./components/W
 export { WcaCompetitionList } from "./components/WcaCompetitionList";
 export { CommunityPanel } from "./components/CommunityPanel";
 export { NearbyPanel } from "./components/NearbyPanel";
+export { RecordsPanel } from "./components/RecordsPanel";
 export { PeoplePanel } from "./components/PeoplePanel";
 export { MyCompetitionsPanel } from "./components/MyCompetitionsPanel";
 export { WcaCompetitionRow } from "./components/WcaCompetitionRow";

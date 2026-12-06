@@ -933,6 +933,6 @@ Hạng của mỗi người trong một phòng tính theo **điểm thể thức
 
 ## Scramble và lời giải của kỷ lục thế giới
 
-Trang `/records`, thẻ kỷ lục thế giới có nút **Scramble & lời giải** khi dữ liệu còn khớp kỷ lục hiện tại (`wrEntriesFor`: cùng event, cùng loại single/average, cùng giá trị). Hộp thoại (`WrReconstructionDialog`) hiện người giữ, cuộc thi, scramble, lời giải (có chú thích từng bước), người dựng lại và link video, kèm "Giải thử scramble này" (trang Bấm giờ) và "Xem lại 3D" (chỉ 3×3 và 3×3 một tay).
+Tab Kỷ lục của trang `/wca` (`/records` chuyển hướng về `/wca?tab=records`), thẻ kỷ lục thế giới có nút **Scramble & lời giải** khi dữ liệu còn khớp kỷ lục hiện tại (`wrEntriesFor`: cùng event, cùng loại single/average, cùng giá trị). Hộp thoại (`WrReconstructionDialog`) hiện người giữ, cuộc thi, scramble, lời giải (có chú thích từng bước), người dựng lại và link video, kèm "Giải thử scramble này" (trang Bấm giờ) và "Xem lại 3D" (chỉ 3×3 và 3×3 một tay).
 
 Dữ liệu là file tĩnh `wrReconstructions.data.ts`, sinh bằng `scripts/wr-reconstructions/` từ bản export kết quả của WCA và reco.nz, không sửa tay. Kỷ lục bị phá thì phần này tự ẩn; chạy lại script để cập nhật. Chi tiết nguồn, quy tắc nhận dữ liệu và độ phủ: [scripts/wr-reconstructions/README.md](../../scripts/wr-reconstructions/README.md).

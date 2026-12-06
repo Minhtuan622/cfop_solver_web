@@ -44,10 +44,10 @@ describe("AppNav", () => {
 
     expect(screen.getByRole("link", { name: "Giải Rubik" }).getAttribute("href")).toBe("/learn");
     expect(screen.queryByRole("link", { name: "Cài đặt" })).toBeNull();
-    for (const group of ["Luyện tập", "Cạnh tranh", "WCA", "Thông tin"]) {
+    for (const group of ["Luyện tập", "Cạnh tranh", "Thông tin"]) {
       expect(screen.getByRole("button", { name: group })).toBeTruthy();
     }
-    for (const hidden of ["Bấm giờ", "Kết quả", "Rubik ảo", "Thi đấu", "Xếp hạng", "Giải WCA", "Ủng hộ"]) {
+    for (const hidden of ["Bấm giờ", "Kết quả", "Rubik ảo", "Thi đấu", "Xếp hạng", "Ủng hộ"]) {
       expect(screen.queryByRole("link", { name: hidden })).toBeNull();
     }
   });
@@ -55,7 +55,6 @@ describe("AppNav", () => {
   it.each([
     ["Luyện tập", [["Bấm giờ", "/timer"], ["Kết quả", "/history"], ["Rubik ảo", "/play"]]],
     ["Cạnh tranh", [["Thi đấu", "/rooms"], ["Xếp hạng", "/competition"]]],
-    ["WCA", [["Giải WCA", "/wca"], ["Kỷ lục WCA", "/records"]]],
     ["Thông tin", [["Về chúng tôi", "/about"], ["Ủng hộ", "/donate"], ["Hướng dẫn sử dụng", "/guide"]]],
   ] as const)("nhóm %s mở ra đúng các trang", async (group, routes) => {
     const user = userEvent.setup();

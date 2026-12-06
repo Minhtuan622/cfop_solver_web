@@ -22,7 +22,6 @@ export const shellWords: Dictionary = {
   "nav.group.compete": ["Cạnh tranh", "Compete"],
   "nav.group.competeLabel": ["Phòng thi đấu và xếp hạng", "Rooms and rankings"],
   "nav.group.wca": ["WCA", "WCA"],
-  "nav.group.wcaLabel": ["Giải WCA và kỷ lục", "WCA competitions and records"],
   "nav.more": ["Thêm", "More"],
   "nav.moreLabel": ["Các mục khác", "More pages"],
   "share.previewTitle": ["CFOP Solver Studio — Giải Rubik CFOP", "CFOP Solver Studio — Rubik Solver"],

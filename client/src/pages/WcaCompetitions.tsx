@@ -11,7 +11,6 @@ import { useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
 import { errorMessage } from "@/lib/apiError";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { Link } from "wouter";
 import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { PillTabs } from "@/components/ui/DesignSystem";
@@ -20,13 +19,14 @@ import {
   MyCompetitionsPanel,
   NearbyPanel,
   PeoplePanel,
+  RecordsPanel,
   WcaCalendarFilters,
   WcaCompetitionList,
   groupByMonth,
   matchesQuery,
 } from "@/features/wca";
 
-const TABS = ["calendar", "mine", "nearby", "people", "community"] as const;
+const TABS = ["calendar", "records", "mine", "nearby", "people", "community"] as const;
 const WCA_CALENDAR_URL = "https://www.worldcubeassociation.org/competitions";
 
 export default function WcaCompetitions() {
@@ -108,10 +108,6 @@ export default function WcaCompetitions() {
         compactOnMobile
         actions={
           <>
-            <Link href="/records" className={`${buttonClass("secondary", "md")} max-sm:hidden`}>
-              <Trophy className="text-sm" aria-hidden="true" />
-              {t("wca.openRecords")}
-            </Link>
             <a
               href={WCA_CALENDAR_URL}
               target="_blank"
@@ -156,7 +152,11 @@ export default function WcaCompetitions() {
           </Button>
         ))}
       </div>
-      {tab === "mine" ? (
+      {tab === "records" ? (
+        <div role="tabpanel" id="wca-panel-records" aria-labelledby="wca-tab-records">
+          <RecordsPanel />
+        </div>
+      ) : tab === "mine" ? (
         <div role="tabpanel" id="wca-panel-mine" aria-labelledby="wca-tab-mine">
           <MyCompetitionsPanel />
         </div>
