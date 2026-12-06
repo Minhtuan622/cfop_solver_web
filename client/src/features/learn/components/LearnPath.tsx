@@ -238,7 +238,7 @@ export function LearnPath() {
               <li key={stage.id}>
                 <button
                   type="button"
-                  aria-label={`${t("learn.path.stageLabel", { n: stage.id })} · ${t("learn.path.lessonsDone", counts)}`}
+                  aria-label={t("learn.path.jumpTo", { n: stage.id })}
                   onClick={() => document.getElementById(`stage-${stage.id}`)?.scrollIntoView({ block: "start", behavior: "smooth" })}
                   className="flex w-full items-center justify-between gap-3 rounded-field px-3 py-2 text-left text-sm text-ink transition hover:bg-surface-2"
                 >

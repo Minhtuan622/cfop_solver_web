@@ -28,6 +28,7 @@ export const learnWords: Dictionary = {
   "learn.demo.label": ["Công thức", "Algorithm"],
   "learn.demo.hint": ["Chọn một công thức để xem khối quay.", "Pick an algorithm to watch the cube turn."],
 
+  "learn.path.jumpTo": ["Đi tới chặng {n}", "Go to stage {n}"],
   "learn.path.overview": ["Tiến độ của bạn", "Your progress"],
   "learn.path.overallDone": ["{done}/{total} bài đã học", "{done}/{total} lessons done"],
   "learn.stage.0.title": ["Làm quen", "Getting started"],
