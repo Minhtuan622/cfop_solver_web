@@ -323,6 +323,7 @@ export default function PlayPage() {
 
   return (
     <div className={pageContainerClass("default")}>
+      <h1 className="sr-only sm:hidden">{t("play.title")}</h1>
       <div className="max-sm:hidden">
       <PageHeader
         title={t("play.title")}
