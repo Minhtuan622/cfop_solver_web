@@ -5,6 +5,7 @@ import {
   Globe,
   Calendar3,
   Heart,
+  Home,
   History,
   Info,
   Play,
@@ -29,6 +30,7 @@ const dest = (href: string, labelKey: string, active: (path: string) => boolean,
   icon,
 });
 
+export const HOME = dest("/", "nav.home", exact("/"), Home);
 export const LEARN = dest("/learn", "nav.learn", section("/learn"), Puzzle);
 export const TIMER = dest("/timer", "nav.timer", exact("/timer"), Timer);
 export const HISTORY = dest("/history", "nav.history", exact("/history"), History);
@@ -42,11 +44,12 @@ export const ABOUT = dest("/about", "nav.about", exact("/about"), Info);
 export const DONATE = dest("/donate", "nav.donate", exact("/donate"), Heart);
 export const GUIDE = dest("/guide", "nav.guide", exact("/guide"), BookOpenCheck);
 
-/** Bốn tab luôn hiện ở thanh dưới trên điện thoại. */
-export const PRIMARY_TABS: readonly NavDestination[] = [LEARN, TIMER, HISTORY, PLAY];
+/** Bốn tab luôn hiện ở thanh dưới trên điện thoại; Video và Rubik ảo nằm trong nhóm "Luyện tập" của sheet "Thêm". */
+export const PRIMARY_TABS: readonly NavDestination[] = [HOME, LEARN, TIMER, HISTORY];
 
 /** Các nhóm trong sheet "Thêm" (điện thoại) và trên thanh dọc (tablet). */
 export const MORE_GROUPS: readonly { id: string; labelKey: string; items: readonly NavDestination[] }[] = [
+  { id: "practice", labelKey: "nav.group.practice", items: [VIDEO, PLAY] },
   { id: "compete", labelKey: "nav.group.compete", items: [DAILY, ROOMS, RANKINGS] },
   { id: "wca", labelKey: "nav.group.wca", items: [WCA] },
   { id: "info", labelKey: "nav.info", items: [ABOUT, GUIDE, DONATE] },
@@ -54,6 +57,7 @@ export const MORE_GROUPS: readonly { id: string; labelKey: string; items: readon
 
 /** Mọi đích đến, theo thứ tự trên thanh dọc của tablet. */
 export const RAIL_DESTINATIONS: readonly NavDestination[] = [
+  HOME,
   LEARN,
   TIMER,
   HISTORY,

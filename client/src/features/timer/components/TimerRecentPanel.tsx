@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Link } from "wouter";
 import { buttonClass } from "@/components/ui/Button";
 import { SolveActionsMenu } from "@/components/common/SolveActionsMenu";
@@ -44,7 +44,7 @@ function StatButton({
       onClick={onClick}
       className="w-full rounded-panel bg-surface-2 px-3 py-2 text-left transition-colors hover:bg-surface-3 focus-visible:ring-4 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50"
     >
-      <small className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">{label}</small>
+      <small className="block text-xs font-semibold uppercase tracking-[0.12em] text-muted">{label}</small>
       <strong className="mt-0.5 block text-lg font-bold tabular-nums tracking-tight text-ink">{value}</strong>
     </button>
   );
@@ -82,7 +82,7 @@ function RecentRow({
         {scramble}
       </span>
       {entry.penalty === "+2" ? (
-        <span className="rounded-full bg-warning-soft px-2 py-0.5 text-[11px] font-semibold leading-none text-ink">+2</span>
+        <span className="rounded-full bg-warning-soft px-2 py-0.5 text-xs font-semibold leading-none text-ink">+2</span>
       ) : null}
       <SolveActionsMenu entry={entry} onPenalty={onPenalty} onEdit={onEdit} onDelete={onDelete} />
     </li>
@@ -132,15 +132,18 @@ export function TimerRecentContent(props: TimerRecentProps) {
 }
 
 /** Cột phải của trang Bấm giờ (từ màn lg trở lên). */
-export function TimerRecentAside(props: TimerRecentProps) {
+export function TimerRecentAside({ extra, ...props }: TimerRecentProps & { extra?: ReactNode }) {
   const { t } = useLanguage();
   return (
     <aside data-focus-hide aria-labelledby="timer-recent-heading" className="hidden lg:col-span-4 lg:block">
-      <div className="sticky top-4 rounded-card bg-surface p-4">
-        <h2 id="timer-recent-heading" className="mb-2 px-1 text-base font-semibold tracking-tight">
-          {t("timer.recent.title")}
-        </h2>
-        <TimerRecentContent {...props} />
+      <div className="sticky top-4 flex flex-col gap-4">
+        <div className="rounded-card bg-surface p-4">
+          <h2 id="timer-recent-heading" className="mb-2 px-1 text-base font-semibold tracking-tight">
+            {t("timer.recent.title")}
+          </h2>
+          <TimerRecentContent {...props} />
+        </div>
+        {extra}
       </div>
     </aside>
   );

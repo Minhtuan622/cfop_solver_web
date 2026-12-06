@@ -17,7 +17,7 @@ export function BldMemoTokens({
             <h3 className="text-sm font-semibold tracking-tight mb-0">
               {title}
             </h3>
-            <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold leading-none tracking-wide bg-surface-3 text-ink">
+            <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold leading-none tracking-wide bg-surface-3 text-ink">
               Buffer {buffer}
             </span>
           </div>
@@ -26,7 +26,7 @@ export function BldMemoTokens({
               memo.map((pair, index) => (
                 <span
                   key={`${pair}-${index}`}
-                  className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold leading-none tracking-wide bg-surface-2 text-ink font-mono"
+                  className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold leading-none tracking-wide bg-surface-2 text-ink font-mono"
                 >
                   {pair}
                 </span>

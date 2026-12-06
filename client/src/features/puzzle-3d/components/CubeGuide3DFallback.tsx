@@ -47,8 +47,8 @@ export function CubeGuide3DFallback({
         <p
           className={
             surface === "light"
-              ? "pb-3 text-[11px] text-ink/60"
-              : "pb-3 text-[11px] text-white/60"
+              ? "pb-3 text-xs text-ink/60"
+              : "pb-3 text-xs text-white/60"
           }
         >
           {language === "vi"

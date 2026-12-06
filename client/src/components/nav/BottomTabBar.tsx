@@ -11,7 +11,7 @@ import { SIGN_IN_EVENT } from "@/lib/signInRequest";
 import { MORE_GROUPS, PRIMARY_TABS, type NavDestination } from "./navDestinations";
 
 const TAB_CLASS =
-  "flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 text-[11px] font-semibold leading-tight transition-colors";
+  "flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 text-xs font-semibold leading-tight transition-colors";
 
 /** Thanh tab dưới cho điện thoại: bốn đích dùng nhiều nhất, còn lại trong sheet "Thêm". */
 export function BottomTabBar() {
@@ -58,7 +58,7 @@ export function BottomTabBar() {
           <MoreAccountCard session={session} onNavigate={() => setMoreOpen(false)} />
           {MORE_GROUPS.map(group => (
             <section key={group.id} aria-label={t(group.labelKey)}>
-              <p className="m-0 px-2 pb-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">
+              <p className="m-0 px-2 pb-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-muted">
                 {t(group.labelKey)}
               </p>
               <div className="grid grid-cols-2 gap-2">

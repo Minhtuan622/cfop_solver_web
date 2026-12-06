@@ -5,7 +5,7 @@ import { TimerResultsTabs } from "@/components/common/TimerResultsTabs";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { Dropdown, DropdownItem, MENU_ITEM_CLASS } from "@/components/ui/Dropdown";
 import { Download, FileUp, Link2, MoreHorizontal, Pencil, RotateCcw } from "@/components/ui/Icon";
-import { PageHeader } from "@/components/ui/StudioUI";
+import { PageHeader, pageContainerClass } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import {
   ChooseVideo,
@@ -250,7 +250,7 @@ export default function VideoAnalysis() {
   ) : null;
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-6">
+    <div className={pageContainerClass("default")}>
       <div className="mb-4">
         <TimerResultsTabs active="video" />
       </div>

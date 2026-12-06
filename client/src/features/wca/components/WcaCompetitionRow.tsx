@@ -46,7 +46,7 @@ export function WcaCompetitionRow({
         <span className="text-lg font-bold leading-none tabular-nums text-ink">
           {range.days}
         </span>
-        <span className="mt-1 text-[10px] font-semibold uppercase leading-tight tracking-wide text-muted">
+        <span className="mt-1 text-xs font-semibold uppercase leading-tight tracking-wide text-muted">
           {range.months}
         </span>
       </div>
@@ -80,12 +80,12 @@ export function WcaCompetitionRow({
         {ongoing || cancelled ? (
           <div className="mt-1 flex flex-wrap gap-1.5">
             {ongoing ? (
-              <span className="inline-flex items-center rounded-full bg-success-soft px-2 py-0.5 text-[10px] font-semibold text-success">
+              <span className="inline-flex items-center rounded-full bg-success-soft px-2 py-0.5 text-xs font-semibold text-success">
                 {t("wca.ongoing")}
               </span>
             ) : null}
             {cancelled ? (
-              <span className="inline-flex items-center rounded-full bg-danger-soft px-2 py-0.5 text-[10px] font-semibold text-danger">
+              <span className="inline-flex items-center rounded-full bg-danger-soft px-2 py-0.5 text-xs font-semibold text-danger">
                 {competitionStatusLabel(competition.status, t)}
               </span>
             ) : null}
@@ -96,7 +96,7 @@ export function WcaCompetitionRow({
           title={[place || t("wca.locationUnknown"), venue.text].filter(Boolean).join(" · ")}
         >
           {flag ? <span aria-hidden="true">{flag} </span> : null}
-          <GeoAlt className="inline text-[10px] align-[-0.1em]" />{" "}
+          <GeoAlt className="inline text-xs align-[-0.1em]" />{" "}
           {place || t("wca.locationUnknown")}
           {venue.text ? (
             <>

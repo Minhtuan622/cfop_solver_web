@@ -37,7 +37,7 @@ export function Fto2LookL3tCasePanel({ language: _language, ...practice }: Fto2L
           <p className="mt-2 text-center text-xs text-muted">
             {t("l2t.gripHint")}
           </p>
-          <p className="mt-1 text-center text-[11px] text-muted/70">
+          <p className="mt-1 text-center text-xs text-muted/70">
             Sơ đồ:{" "}
             <a
               href="https://cuberoot.me/alg/fto"

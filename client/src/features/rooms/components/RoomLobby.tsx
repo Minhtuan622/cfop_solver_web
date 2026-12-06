@@ -101,7 +101,7 @@ export function RoomLobby({
                         </small>
                       </span>
                       {room.status === "active" ? (
-                        <span className="shrink-0 rounded-full bg-primary-soft px-2 py-0.5 text-[11px] font-semibold text-primary">
+                        <span className="shrink-0 rounded-full bg-primary-soft px-2 py-0.5 text-xs font-semibold text-primary">
                           {status}
                         </span>
                       ) : null}

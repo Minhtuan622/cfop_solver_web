@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/DesignSystem";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { ReactNode } from "react";
+import { SolutionPhaseBar, type PhaseSegment } from "./SolutionPhaseBar";
 
 export type SolverSolutionPanelProps = {
   view: "2d" | "3d";
@@ -35,6 +36,7 @@ export type SolverSolutionPanelProps = {
   onSeek: (cursor: number) => void;
   onPlaybackSpeedChange: (speed: number) => void;
   footer?: ReactNode;
+  phases?: readonly PhaseSegment[];
   hideViewSwitch?: boolean;
   children: ReactNode;
 };
@@ -57,6 +59,8 @@ export function SolverSolutionPanel({
   onReset,
   onPlaybackSpeedChange,
   footer,
+  phases,
+  onSeek,
   hideViewSwitch = false,
   children,
 }: SolverSolutionPanelProps) {
@@ -109,6 +113,8 @@ export function SolverSolutionPanel({
         )}
         <div className="pt-2">{children}</div>
       </div>
+
+      {hasResult && phases ? <SolutionPhaseBar phases={phases} cursor={cursor} onSeek={onSeek} /> : null}
 
       {hasResult ? (
         <div className="mx-auto mt-2 flex w-fit sm:mt-4 max-w-full flex-wrap items-center justify-center gap-2 rounded-full bg-surface px-3 py-2">

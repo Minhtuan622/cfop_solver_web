@@ -1,6 +1,8 @@
 import type { Dictionary } from "./index";
 
 export const solverWords: Dictionary = {
+  "home.phaseBar": ["Các giai đoạn của lời giải", "Solution stages"],
+  "home.phaseMoves": ["{count} nước", "{count} moves"],
   "home.stagePlaceholder": [
     "Khối 3D hiện ra khi có scramble hợp lệ hoặc sau khi giải xong.",
     "The 3D cube appears once there is a valid scramble or after solving.",

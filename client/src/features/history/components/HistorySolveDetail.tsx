@@ -104,7 +104,7 @@ export function HistorySolveDetail({
       {item.tags.length ? (
         <div className="mt-3 flex flex-wrap gap-1">
           {item.tags.map(tag => (
-            <span key={tag} className="inline-flex items-center rounded-full bg-surface-3 px-2 py-0.5 text-[11px] font-semibold leading-none text-ink">
+            <span key={tag} className="inline-flex items-center rounded-full bg-surface-3 px-2 py-0.5 text-xs font-semibold leading-none text-ink">
               {tag}
             </span>
           ))}

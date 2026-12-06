@@ -28,7 +28,7 @@ test.describe("điện thoại cảm ứng", () => {
     await page.goto("/learn/solve");
     const tabs = page.getByRole("navigation", { name: "Điều hướng chính" });
     await expect(tabs).toBeVisible();
-    for (const name of ["Giải Rubik", "Bấm giờ", "Kết quả", "Rubik ảo", "Thêm"]) {
+    for (const name of ["Trang chủ", "Giải Rubik", "Bấm giờ", "Kết quả", "Thêm"]) {
       await expect(tabs.getByText(name, { exact: true })).toBeVisible();
     }
     await expect(page.getByRole("button", { name: "Luyện tập" })).toBeHidden();

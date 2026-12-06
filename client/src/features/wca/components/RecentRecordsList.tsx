@@ -201,7 +201,7 @@ export function RecentRecordsList({
         </Button>
       ) : null}
       <p className="mb-0 mt-3 text-xs text-muted">
-        <ExternalLink className="mr-1 inline text-[10px]" aria-hidden="true" />
+        <ExternalLink className="mr-1 inline text-xs" aria-hidden="true" />
         {t("records.recent.source")}
       </p>
     </div>

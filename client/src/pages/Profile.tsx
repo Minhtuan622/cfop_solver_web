@@ -1,3 +1,4 @@
+import { requestSignIn } from "@/lib/signInRequest";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "wouter";
 import { ProfileEditDialog, type ProfileDetailsValues } from "@/features/profile/components/ProfileEditDialog";
@@ -22,7 +23,7 @@ import {
   type ProfileProgressRange,
 } from "@/features/profile/lib/profileProgress";
 import { PhoneCollapse } from "@/components/common/PhoneCollapse";
-import { SkeletonCard } from "@/components/ui/StudioUI";
+import { SkeletonCard, pageContainerClass } from "@/components/ui/StudioUI";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
 import { competitiveEntries, readSessions } from "@/lib/solveSessions";
@@ -41,7 +42,7 @@ import {
 import type { WcaProfileData } from "@/features/profile/lib/profilePresentation";
 import { errorMessage } from "@/lib/apiError";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { buttonClass } from "@/components/ui/Button";
+import { Button, buttonClass } from "@/components/ui/Button";
 import { AlertTriangle, CheckCircleFill } from "@/components/ui/Icon";
 
 export default function Profile() {
@@ -212,13 +213,13 @@ export default function Profile() {
   };
   if (accountQuery.isLoading)
     return (
-      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className={pageContainerClass("default")}>
         <SkeletonCard lines={6} label={t("profile.loading")} />
       </div>
     );
   if (!account)
     return (
-      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className={pageContainerClass("default")}>
         <div className="rounded-panel px-4 py-3 text-sm bg-surface-2 text-ink mb-0">
           <h1 className="text-lg font-semibold tracking-tight">
             {t("profile.guestTitle")}
@@ -229,12 +230,14 @@ export default function Profile() {
               {error}
             </p>
           ) : null}
-          <Link
-            href="/"
-            className={`${buttonClass("primary", "md")}`}
-          >
-            {t("profile.guestCta")}
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="primary" size="md" onClick={requestSignIn}>
+              {t("account.signIn")}
+            </Button>
+            <Link href="/learn/solve" className={buttonClass("secondary", "md")}>
+              {t("profile.guestCta")}
+            </Link>
+          </div>
         </div>
       </div>
     );
@@ -261,7 +264,7 @@ export default function Profile() {
   const dialogOpen = editOpen || passwordOpen || deleteOpen;
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-4 sm:gap-5 sm:py-6 sm:px-6 lg:px-8">
+    <div className={pageContainerClass("default", "flex flex-col gap-4 sm:gap-6")}>
       <ProfileHero
         account={account}
         goalLabel={goalLabel}

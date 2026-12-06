@@ -107,8 +107,8 @@ export function StudyCasePanel({
           <span
             className={
               mastered
-                ? "inline-flex items-center rounded-full bg-success px-2.5 py-1 text-[11px] font-semibold text-on-success"
-                : "inline-flex items-center rounded-full bg-surface-3 px-2.5 py-1 text-[11px] font-semibold text-ink"
+                ? "inline-flex items-center rounded-full bg-success px-2.5 py-1 text-xs font-semibold text-on-success"
+                : "inline-flex items-center rounded-full bg-surface-3 px-2.5 py-1 text-xs font-semibold text-ink"
             }
           >
             {mastered ? t("study.mastered") : t("study.learning")}

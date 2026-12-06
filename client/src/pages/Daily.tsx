@@ -4,7 +4,7 @@ import { SolveTimer, type TimerCompletion } from "@/components/common/SolveTimer
 import { Button, buttonClass } from "@/components/ui/Button";
 import { ChevronDown, ChevronUp, Flame, Trophy } from "@/components/ui/Icon";
 import { Select } from "@/components/ui/Select";
-import { EmptyState, PageHeader, PendingButton, SectionCard, SkeletonList, StatusFeedback } from "@/components/ui/StudioUI";
+import { EmptyState, PageHeader, PendingButton, SectionCard, SkeletonList, StatusFeedback, pageContainerClass } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
 import { formatSolveTime } from "@/lib/solveHistory";
@@ -52,7 +52,7 @@ export default function Daily() {
   const onComplete = (completion: TimerCompletion) => setPending({ ...completion, penalty: completion.automaticPenalty });
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-4 sm:px-6 lg:px-8 lg:py-6">
+    <div className={pageContainerClass("narrow")}>
       <PageHeader compactOnMobile title={t("daily.title")} description={t("daily.description", { date: today.data?.dateKey ?? "" })} />
 
       <label className="mb-3 block sm:hidden">
@@ -187,7 +187,7 @@ export default function Daily() {
                       {hot ? <Flame className="text-xl" aria-hidden="true" /> : null}
                       {value}
                     </p>
-                    <p className="m-0 mt-1 text-[11px] text-muted">{label}</p>
+                    <p className="m-0 mt-1 text-xs text-muted">{label}</p>
                   </div>
                 ))}
               </div>

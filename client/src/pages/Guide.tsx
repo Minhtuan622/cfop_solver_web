@@ -14,7 +14,7 @@ import {
   Timer,
   Trophy,
 } from "@/components/ui/Icon";
-import { PageHeader } from "@/components/ui/StudioUI";
+import { PageHeader, pageContainerClass } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { InfoIconBox } from "@/features/info/components/InfoIconBox";
 import { cn } from "@/lib/utils";
@@ -85,7 +85,7 @@ export default function Guide() {
   }, []);
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-4 sm:px-6 lg:px-8 lg:py-6">
+    <div className={pageContainerClass("narrow")}>
       <PageHeader title={t("guide.title")} description={t("guide.subtitle")} />
       <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-[14rem_1fr]">
         {phone ? (

@@ -39,7 +39,7 @@ function NearbyCard({ item }: { item: NearbyCompetition }) {
             {item.venue ? ` · ${item.venue}` : ""}
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
+        <div className="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
           <span className="rounded-full bg-surface-2 px-2 py-0.5 text-muted">{days <= 0 ? t("wcax.nearby.today") : t("wcax.nearby.inDays", { count: days })}</span>
           {distance ? (
             <span className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-2 py-0.5 text-primary">

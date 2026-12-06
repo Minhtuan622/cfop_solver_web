@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Check, RotateCcw } from "@/components/ui/Icon";
-import { PageHeader } from "@/components/ui/StudioUI";
+import { PageHeader, pageContainerClass } from "@/components/ui/StudioUI";
 import { AccountIdentitiesCard } from "@/features/profile";
 import { useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
@@ -39,7 +39,7 @@ export default function Settings() {
         : t("settings.autoSave");
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 py-4">
+    <div className={pageContainerClass("default")}>
       <PageHeader
         title={t("settings.title")}
         description={t("settings.subtitle")}

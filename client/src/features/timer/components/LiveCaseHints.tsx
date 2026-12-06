@@ -96,7 +96,7 @@ export function LiveCaseHints({
 
   return (
     <section className={cn("mt-4 rounded-panel bg-surface-2 p-3 sm:p-4", className)} aria-live="polite">
-      <h3 className="m-0 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">
+      <h3 className="m-0 text-xs font-semibold uppercase tracking-[0.12em] text-muted">
         {t("timer.live.title")}
       </h3>
       <ul className="m-0 mt-2 flex list-none flex-wrap gap-1.5 p-0">

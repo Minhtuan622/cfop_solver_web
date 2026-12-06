@@ -38,7 +38,7 @@ export function StatTile({
       <div className="min-w-0 flex-1 @container">
         <small
           className={cn(
-            "block text-[11px] font-semibold uppercase tracking-[0.12em]",
+            "block text-xs font-semibold uppercase tracking-[0.12em]",
             dark ? "text-surface/70" : "text-muted"
           )}
         >

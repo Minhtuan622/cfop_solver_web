@@ -163,7 +163,7 @@ export function WcaProfileDetails({
                   <tr key={record.eventId}>
                     <th scope="row" className="!font-medium !text-ink">
                       <span className="flex items-center gap-2.5">
-                        <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-surface-2 text-[10px] font-bold uppercase text-muted">
+                        <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-surface-2 text-xs font-bold uppercase text-muted">
                           {record.eventId.slice(0, 3)}
                         </span>
                         {wcaEventName(record.eventId, language)}

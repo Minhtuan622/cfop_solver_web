@@ -2,7 +2,7 @@ import { lazy, Suspense } from "react";
 import { useRoute } from "wouter";
 import { PageTabs } from "@/components/common/PageTabs";
 import { BookOpenCheck, GraduationCap, Puzzle } from "@/components/ui/Icon";
-import { SkeletonCard } from "@/components/ui/StudioUI";
+import { SkeletonCard, pageContainerClass, pageGutterClass } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 const Home = lazy(() => import("./Home"));
@@ -29,7 +29,7 @@ export default function Learn() {
 
   return (
     <div>
-      <div className="mx-auto w-full max-w-[88rem] px-4 pt-4 sm:px-6 lg:px-8">
+      <div className={pageGutterClass("default", "pt-4")}>
         {tab === "solve" ? null : <h1 className="sr-only">{t("learn.title")}</h1>}
         <div className="max-w-full overflow-x-auto">
         <PageTabs
@@ -47,7 +47,7 @@ export default function Learn() {
         {tab === "path" ? (
           <LearnPath />
         ) : tab === "review" ? (
-          <div className="mx-auto w-full max-w-7xl px-4 py-4 pb-24 sm:px-6 lg:px-8 lg:py-6 lg:pb-12">
+          <div className={pageContainerClass("default")}>
             <LastLayerStudyLab language={language} />
           </div>
         ) : (

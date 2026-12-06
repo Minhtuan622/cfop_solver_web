@@ -1,6 +1,6 @@
 import { Link, useRoute } from "wouter";
 import { buttonClass } from "@/components/ui/Button";
-import { PageHeader, SkeletonList, StatusFeedback } from "@/components/ui/StudioUI";
+import { PageHeader, SkeletonList, StatusFeedback, pageContainerClass } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
 import { useQuery } from "@tanstack/react-query";
@@ -19,7 +19,7 @@ export default function WcaPersonDetailsPage() {
   const query = useQuery(trpc.wca.person.queryOptions({ wcaId }, { enabled: Boolean(wcaId), staleTime: 10 * 60 * 1000, retry: false }));
   const person = query.data;
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-4 sm:px-6 lg:px-8 lg:py-6">
+    <div className={pageContainerClass("narrow")}>
       <PageHeader
         title={person?.name ?? t("wcax.person.title")}
         description={person ? `${person.wcaId} · ${flagEmoji(person.countryIso2)} ${person.countryName}` : undefined}

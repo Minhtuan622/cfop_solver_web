@@ -1,6 +1,6 @@
 import { Link, useRoute } from "wouter";
 import { buttonClass } from "@/components/ui/Button";
-import { PageHeader, SkeletonList, StatusFeedback } from "@/components/ui/StudioUI";
+import { PageHeader, SkeletonList, StatusFeedback, pageContainerClass } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
 import { useQuery } from "@tanstack/react-query";
@@ -16,7 +16,7 @@ export default function WcaCompetitionDetailsPage() {
   const query = useQuery(trpc.wca.competitionInfo.queryOptions({ id }, { enabled: Boolean(id), staleTime: 5 * 60 * 1000, retry: false }));
   const info = query.data;
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-4 sm:px-6 lg:px-8 lg:py-6">
+    <div className={pageContainerClass("narrow")}>
       <PageHeader
         title={info?.name ?? t("wcax.competition.title")}
         actions={

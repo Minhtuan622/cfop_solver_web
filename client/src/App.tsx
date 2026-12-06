@@ -30,6 +30,7 @@ const WcaCompetitionPage = lazy(() => import("./pages/WcaCompetitionPage"));
 const WcaPersonPage = lazy(() => import("./pages/WcaPersonPage"));
 const WcaCompetitionDetailsPage = lazy(() => import("./pages/WcaCompetitionDetailsPage"));
 const WcaPersonDetailsPage = lazy(() => import("./pages/WcaPersonDetailsPage"));
+const Welcome = lazy(() => import("./pages/Welcome"));
 const Learn = lazy(() => import("./pages/Learn"));
 const History = lazy(() => import("./pages/History"));
 const Profile = lazy(() => import("./pages/Profile"));
@@ -73,7 +74,12 @@ function Router() {
     <Suspense fallback={<RouteLoading />}>
       <Switch>
         <Route path="/">
-          <Redirect to={`${window.location.search ? "/learn/solve" : "/learn"}${window.location.search}`} replace />
+          {/* Liên kết chia sẻ cũ mang tham số khối: vẫn mở bộ giải. */}
+          {window.location.search ? (
+            <Redirect to={`/learn/solve${window.location.search}`} replace />
+          ) : (
+            <Welcome />
+          )}
         </Route>
         <Route path="/learn" component={Learn} />
         <Route path="/learn/:tab" component={Learn} />

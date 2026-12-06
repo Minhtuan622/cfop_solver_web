@@ -40,7 +40,7 @@ export function StudySchedulePanel({
               {t("study.next7Days")}
             </h2>
           </div>
-          <span className="inline-flex items-center rounded-full bg-surface-3 px-2.5 py-1 text-[11px] font-semibold text-ink">
+          <span className="inline-flex items-center rounded-full bg-surface-3 px-2.5 py-1 text-xs font-semibold text-ink">
             {totalDue} {t("study.due")}
           </span>
         </div>
@@ -65,7 +65,7 @@ export function StudySchedulePanel({
                 >
                   <span
                     className={cn(
-                      "block text-[11px]",
+                      "block text-xs",
                       day.isToday ? "text-on-primary/90" : "text-muted"
                     )}
                   >

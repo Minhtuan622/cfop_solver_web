@@ -18,7 +18,7 @@ export function MetricButton({
       onClick={onClick}
       className="h-full w-full rounded-panel bg-surface-2 px-4 py-3.5 text-left transition-colors hover:bg-surface-3 focus-visible:ring-4 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50"
     >
-      <small className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">
+      <small className="block text-xs font-semibold uppercase tracking-[0.12em] text-muted">
         {label}
       </small>
       <strong className="mt-1 block text-2xl font-bold tabular-nums tracking-tight text-ink">

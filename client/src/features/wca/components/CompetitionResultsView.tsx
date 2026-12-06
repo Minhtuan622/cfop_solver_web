@@ -27,7 +27,7 @@ function Person({ row }: { row: Pick<ResultRow, "name" | "wcaId"> }) {
 
 function RecordTag({ value }: { value: string | null }) {
   if (!value) return null;
-  return <span className="ml-1 rounded-full bg-danger-soft px-1.5 py-0.5 text-[10px] font-bold text-danger">{value}</span>;
+  return <span className="ml-1 rounded-full bg-danger-soft px-1.5 py-0.5 text-xs font-bold text-danger">{value}</span>;
 }
 
 function Podium({ eventId, round }: { eventId: string; round: ResultRound }) {

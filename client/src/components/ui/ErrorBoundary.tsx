@@ -1,3 +1,4 @@
+import { pageContainerClass } from "@/components/ui/StudioLayout";
 import { ErrorBoundary as ReactErrorBoundary } from "react-error-boundary";
 import { AlertTriangle, RotateCcw } from "@/components/ui/Icon";
 import { IconButton } from "./StudioUI";
@@ -8,7 +9,7 @@ import type { ReactNode } from "react";
 function Fallback() {
   const { t } = useLanguage();
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div className={pageContainerClass("default")}>
       <div className="grid grid-cols-12 justify-center">
         <section className="col-span-12 lg:col-span-8">
           <div className="rounded-card bg-surface">

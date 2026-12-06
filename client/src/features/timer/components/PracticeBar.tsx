@@ -20,9 +20,9 @@ export function PracticeBar({
   const [revealed, setRevealed] = useState<string | null>(null);
   const showAlg = draw !== null && revealed === draw.caseId + draw.scramble;
   return (
-    <div className="mt-4 flex flex-col gap-2">
+    <div className="mt-3 flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
-        <label className="w-full sm:w-64">
+        <label className="w-full sm:w-80">
           <span className="sr-only">{t("timer.practice.label")}</span>
           <Select className="rounded-full px-3.5 py-2.5" value={selection} onChange={event => onSelect(event.target.value as PracticeSelection)}>
             <option value="standard">{t("timer.practice.standard")}</option>

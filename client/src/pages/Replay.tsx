@@ -5,7 +5,7 @@ import { PuzzleScramblePreview } from "@/components/common/PuzzleScramblePreview
 import { Button, buttonClass } from "@/components/ui/Button";
 import { Play } from "@/components/ui/Icon";
 import { PhoneCollapse } from "@/components/common/PhoneCollapse";
-import { EmptyState, PageHeader, SectionCard } from "@/components/ui/StudioUI";
+import { EmptyState, PageHeader, SectionCard, pageContainerClass } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { parseReplayLink } from "@/lib/replayLink";
 import { formatSolveTime } from "@/lib/solveHistory";
@@ -69,7 +69,7 @@ export default function Replay() {
 
   if (!link || checked.status === "invalid") {
     return (
-      <div className="mx-auto w-full max-w-3xl px-4 py-6">
+      <div className={pageContainerClass("narrow")}>
         <EmptyState title={t("replay.invalid")} description={t("replay.invalidHelp")} />
         <Link href="/timer" className={`${buttonClass("primary", "md")} mt-4 inline-flex`}>
           {t("replay.openTimer")}
@@ -82,7 +82,7 @@ export default function Replay() {
   const tps = checked.status === "ok" && link.elapsedMs && link.elapsedMs > 0 ? (checked.moves / (link.elapsedMs / 1000)).toFixed(2) : null;
 
   return (
-    <div className="mx-auto w-full max-w-5xl px-4 py-4 sm:px-6 lg:px-8 lg:py-6">
+    <div className={pageContainerClass("narrow")}>
       <PageHeader title={t("replay.title")} description={`${timerEventLabel(link.eventId, language)} · ${result}`} compactOnMobile />
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <SectionCard title={t("replay.cube")}>

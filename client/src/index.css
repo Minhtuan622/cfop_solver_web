@@ -38,6 +38,13 @@
 
   --placeholder: #5a605d;
 
+  --phase-cross: #2563eb;
+  --phase-f2l: #0c7e57;
+  --phase-oll: #d9a406;
+  --phase-pll: #c2410c;
+  --on-phase: #ffffff;
+  --on-phase-oll: #1f2422;
+
   --cube-stage: #ebe8e1;
   --cube-stage-ink: #1f2422;
   --cube-stage-muted: #5a605d;
@@ -99,6 +106,13 @@
 
   --placeholder: #a9a9a4;
 
+  --phase-cross: #7aa2ff;
+  --phase-f2l: #34d399;
+  --phase-oll: #fbbf24;
+  --phase-pll: #fb923c;
+  --on-phase: #0b1020;
+  --on-phase-oll: #0b1020;
+
   --cube-stage: #2a2a28;
   --cube-stage-ink: #ececea;
   --cube-stage-muted: #a9a9a4;
@@ -156,6 +170,12 @@
   --color-on-danger: var(--on-danger);
   --color-on-warning: var(--on-warning);
   --color-placeholder: var(--placeholder);
+  --color-phase-cross: var(--phase-cross);
+  --color-phase-f2l: var(--phase-f2l);
+  --color-phase-oll: var(--phase-oll);
+  --color-phase-pll: var(--phase-pll);
+  --color-on-phase: var(--on-phase);
+  --color-on-phase-oll: var(--on-phase-oll);
 
   --radius-card: 1.75rem;
   --radius-panel: 1.25rem;

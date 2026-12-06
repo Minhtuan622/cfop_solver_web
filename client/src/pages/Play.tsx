@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { Grid, MoreHorizontal, RotateCcw, Timer } from "@/components/ui/Icon";
 import { RoundButton } from "@/components/ui/DesignSystem";
 import { OptionsGroup, OptionsSheet } from "@/components/common/OptionsSheet";
-import { PageHeader } from "@/components/ui/StudioUI";
+import { PageHeader, pageContainerClass } from "@/components/ui/StudioUI";
 import { PlayClearDialog } from "@/features/play/components/PlayClearDialog";
 import { PlayCubeOverlay } from "@/features/play/components/PlayCubeOverlay";
 import { PlayHistoryPanel } from "@/features/play/components/PlayHistoryPanel";
@@ -322,7 +322,7 @@ export default function PlayPage() {
   const puzzleEntries = entries.filter(entry => playEntryPuzzle(entry) === puzzle);
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div className={pageContainerClass("default")}>
       <h1 className="sr-only sm:hidden">{t("play.title")}</h1>
       <div className="max-sm:hidden">
       <PageHeader

@@ -23,7 +23,7 @@ function MovePalette({ groups, onAppend }: { groups: readonly NotationGroup[]; o
     <div className="mt-2 flex flex-col gap-3">
       {groups.map(group => (
         <section key={group.id} aria-label={t(group.labelKey)}>
-          <p className="m-0 mb-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">{t(group.labelKey)}</p>
+          <p className="m-0 mb-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-muted">{t(group.labelKey)}</p>
           <div className="flex flex-wrap gap-x-3 gap-y-2">
             {group.moves.map(move => (
               <div key={move} className="inline-flex items-center gap-1">
@@ -109,7 +109,7 @@ function ClockPad({ onAppend }: { onAppend: (move: string) => void }) {
   return (
     <div className="mt-2 flex flex-col gap-3" role="group" aria-label={t("notation.clock.title")}>
       <div>
-        <p className="m-0 mb-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">{t("notation.clock.dial")}</p>
+        <p className="m-0 mb-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-muted">{t("notation.clock.dial")}</p>
         <div className="flex flex-wrap gap-1.5">
           {CLOCK_TARGETS.map(item => (
             <Button key={item} variant="secondary" size="sm" type="button" aria-pressed={target === item} className={chip(target === item)} onClick={() => setTarget(item)}>
@@ -119,7 +119,7 @@ function ClockPad({ onAppend }: { onAppend: (move: string) => void }) {
         </div>
       </div>
       <div>
-        <p className="m-0 mb-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">{t("notation.clock.amount")}</p>
+        <p className="m-0 mb-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-muted">{t("notation.clock.amount")}</p>
         <div className="flex flex-wrap gap-1.5">
           {CLOCK_AMOUNTS.map(item => (
             <Button key={item} variant="secondary" size="sm" type="button" aria-pressed={amount === item} className={chip(amount === item)} onClick={() => setAmount(item)}>
@@ -137,7 +137,7 @@ function ClockPad({ onAppend }: { onAppend: (move: string) => void }) {
         </Button>
       </div>
       <div>
-        <p className="m-0 mb-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">{t("notation.clock.pins")}</p>
+        <p className="m-0 mb-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-muted">{t("notation.clock.pins")}</p>
         <div className="flex flex-wrap gap-1.5">
           {CLOCK_PINS.map(pin => (
             <Button key={pin} variant="secondary" size="sm" type="button" onClick={() => onAppend(pin)}>
@@ -183,7 +183,7 @@ export function MoveComposer({
       <div className="p-5 sm:p-6">
         <div className="flex items-center justify-between gap-4">
           <label className="mb-1.5 block text-sm font-medium text-ink mb-0">{label}</label>
-          <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold leading-none tracking-wide bg-surface-3 text-ink">
+          <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold leading-none tracking-wide bg-surface-3 text-ink">
             {moves.length} moves
           </span>
         </div>

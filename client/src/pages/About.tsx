@@ -1,7 +1,7 @@
 import { Link } from "wouter";
 import { buttonClass } from "@/components/ui/Button";
 import { ArrowRight, BookOpenCheck, ExternalLink, Puzzle, Timer, Trophy } from "@/components/ui/Icon";
-import { SectionCard } from "@/components/ui/StudioUI";
+import { SectionCard, pageContainerClass } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
 import { InfoIconBox } from "@/features/info/components/InfoIconBox";
@@ -17,7 +17,7 @@ const FEATURES = [
 export default function About() {
   const { t } = useLanguage();
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-col gap-4 px-4 py-4 sm:gap-6 sm:py-6 sm:px-6 lg:px-8">
+    <div className={pageContainerClass("narrow", "flex flex-col gap-4 sm:gap-6")}>
       <header className="rounded-card bg-surface px-5 py-7 sm:px-10 sm:py-14">
         <span className="inline-flex rounded-full bg-surface-2 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-muted">
           {t("about.eyebrow")}
