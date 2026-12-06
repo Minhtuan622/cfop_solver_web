@@ -8,6 +8,7 @@ export const welcomeWords: Dictionary = {
   ],
   "welcome.cta.solve": ["Giải khối của tôi", "Solve my cube"],
   "welcome.cta.timer": ["Bấm giờ ngay", "Start timing"],
+  "welcome.path.current": ["Lựa chọn của bạn", "Your choice"],
   "welcome.paths.label": ["Bạn đang ở đâu?", "Where are you?"],
   "welcome.path.new.title": ["Mình mới chơi Rubik", "I am new to cubing"],
   "welcome.path.new.body": [

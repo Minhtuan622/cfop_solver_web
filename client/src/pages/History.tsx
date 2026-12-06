@@ -25,7 +25,6 @@ import { downloadFile as saveFile } from "@/lib/browserDownload";
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { OptionsGroup, OptionsSheet } from "@/components/common/OptionsSheet";
-import { RoundButton } from "@/components/ui/DesignSystem";
 import {
   ConfirmDeleteDialog,
   HISTORY_PAGE_SIZE,
@@ -256,13 +255,16 @@ export default function History() {
       <h1 className="sr-only">{t("history.title")}</h1>
       <div className="flex flex-wrap items-center justify-between gap-3 max-sm:justify-end">
         <TimerResultsTabs active="results" />
-        <RoundButton
-          label={t("history.filtersToggle")}
-          icon={<SlidersHorizontal />}
+        <Button
+          variant="secondary"
+          size="sm"
           aria-haspopup="dialog"
           onClick={() => setToolsOpen(true)}
+          icon={<SlidersHorizontal aria-hidden="true" />}
           className="sm:hidden"
-        />
+        >
+          {t("history.filtersToggle")}
+        </Button>
         <HistoryTransferMenu
           onImportJson={() => fileRef.current?.click()}
           onImportCstimer={() => cstimerFileRef.current?.click()}

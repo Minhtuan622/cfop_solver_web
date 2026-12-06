@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "wouter";
 import { buttonClass } from "@/components/ui/Button";
 import {
@@ -16,6 +17,7 @@ import { Card } from "@/components/ui/Card";
 import { pageContainerClass } from "@/components/ui/StudioLayout";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { NavIcon } from "@/components/nav/navDestinations";
+import { readExperience, writeExperience, type Experience } from "@/lib/experience";
 import { cn } from "@/lib/utils";
 
 const PHASES = [
@@ -74,6 +76,17 @@ const DOORS: readonly {
 /** Trang chủ: giải thích sản phẩm trong vài giây rồi đưa người dùng vào đúng cửa. */
 export default function Welcome() {
   const { t } = useLanguage();
+  const [experience, setExperience] = useState<Experience | null>(readExperience);
+  const choose = (value: Experience) => {
+    writeExperience(value);
+    setExperience(value);
+  };
+  const fast = experience === "fast";
+  const paths = [
+    { id: "new" as const, href: "/learn" },
+    { id: "fast" as const, href: "/timer" },
+  ];
+  const orderedPaths = fast ? [...paths].reverse() : paths;
   return (
     <div className={pageContainerClass("default", "flex flex-col gap-10 lg:gap-14")}>
       <section className="grid items-center gap-8 pt-2 lg:grid-cols-[1.2fr_0.8fr] lg:pt-8">
@@ -85,11 +98,11 @@ export default function Welcome() {
             {t("welcome.subtitle")}
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Link href="/learn/solve" className={buttonClass("primary", "lg")}>
-              {t("welcome.cta.solve")}
+            <Link href={fast ? "/timer" : "/learn/solve"} className={buttonClass("primary", "lg")}>
+              {t(fast ? "welcome.cta.timer" : "welcome.cta.solve")}
             </Link>
-            <Link href="/timer" className={buttonClass("secondary", "lg")}>
-              {t("welcome.cta.timer")}
+            <Link href={fast ? "/learn/solve" : "/timer"} className={buttonClass("secondary", "lg")}>
+              {t(fast ? "welcome.cta.solve" : "welcome.cta.timer")}
             </Link>
           </div>
         </div>
@@ -101,18 +114,17 @@ export default function Welcome() {
       </section>
 
       <section aria-label={t("welcome.paths.label")} className="grid gap-4 md:grid-cols-2">
-        <Link href="/learn" className="group block">
-          <Card padded className="h-full transition group-hover:bg-surface-2">
-            <h2 className="text-xl font-semibold text-ink">{t("welcome.path.new.title")}</h2>
-            <p className="mt-2 text-sm leading-relaxed text-muted">{t("welcome.path.new.body")}</p>
-          </Card>
-        </Link>
-        <Link href="/timer" className="group block">
-          <Card padded className="h-full transition group-hover:bg-surface-2">
-            <h2 className="text-xl font-semibold text-ink">{t("welcome.path.fast.title")}</h2>
-            <p className="mt-2 text-sm leading-relaxed text-muted">{t("welcome.path.fast.body")}</p>
-          </Card>
-        </Link>
+        {orderedPaths.map(path => (
+          <Link key={path.id} href={path.href} onClick={() => choose(path.id)} className="group block">
+            <Card padded className="h-full transition group-hover:bg-surface-2">
+              <h2 className="text-xl font-semibold text-ink">{t(`welcome.path.${path.id}.title`)}</h2>
+              <p className="mt-2 text-sm leading-relaxed text-muted">{t(`welcome.path.${path.id}.body`)}</p>
+              {experience === path.id ? (
+                <p className="m-0 mt-3 text-xs font-semibold text-primary">{t("welcome.path.current")}</p>
+              ) : null}
+            </Card>
+          </Link>
+        ))}
       </section>
 
       <section>

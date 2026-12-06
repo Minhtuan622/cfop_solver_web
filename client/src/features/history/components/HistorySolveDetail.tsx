@@ -8,10 +8,10 @@ import { cn } from "@/lib/utils";
 import { recognitionOf, recognitionPeers, summarizeRecognition } from "../lib/recognitionSummary";
 
 const PHASE_COLOR: Record<string, string> = {
-  Cross: "var(--chart-2)",
-  F2L: "var(--chart-1)",
-  OLL: "var(--chart-4)",
-  PLL: "var(--chart-6)",
+  Cross: "var(--phase-cross)",
+  F2L: "var(--phase-f2l)",
+  OLL: "var(--phase-oll)",
+  PLL: "var(--phase-pll)",
 };
 const phaseColor = (phase: string) => PHASE_COLOR[phase] ?? "var(--chart-3)";
 
