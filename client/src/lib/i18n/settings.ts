@@ -2,6 +2,13 @@ import type { Dictionary } from "./index";
 
 export const settingsWords: Dictionary = {
   "settings.title": ["Cài đặt", "Settings"],
+  "settings.experience": ["Cách dùng", "Experience"],
+  "settings.experienceHelp": [
+    "Đổi lối vào mặc định ở trang chủ: học từng bước hoặc bấm giờ nhanh.",
+    "Changes the default entry on the home page: learn step by step or go straight to the timer.",
+  ],
+  "settings.experience.new": ["Đang học", "Learning"],
+  "settings.experience.fast": ["Đã giải được", "I can solve"],
   "settings.subtitle": ["Mọi thay đổi được lưu tự động.", "Changes save automatically."],
   "settings.groups": ["Nhóm cài đặt", "Settings groups"],
   "settings.group.solver": ["Lời giải", "Solver"],
