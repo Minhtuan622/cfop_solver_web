@@ -67,13 +67,6 @@ export const wcaWords: Dictionary = {
   "wca.records.single": ["Single", "Single"],
   "wca.records.average": ["Average", "Average"],
 
-  "wca.openRecords": ["Kỷ lục WCA", "WCA records"],
-  "records.title": ["Kỷ lục WCA", "WCA records"],
-  "records.description": [
-    "Kỷ lục WCA theo nội dung, kèm các kỷ lục vừa bị phá.",
-    "WCA records for every event, plus the ones broken most recently.",
-  ],
-  "records.openCalendar": ["Lịch giải WCA", "WCA calendar"],
   "records.current": ["Kỷ lục hiện tại", "Current records"],
   "records.ownHint": [
     "Dòng màu xanh là thành tích tốt nhất của bạn trong lịch sử bấm giờ so với kỷ lục.",
@@ -214,6 +207,7 @@ export const wcaWords: Dictionary = {
     "Mã WCA này đã được liên kết với tài khoản khác.",
     "This WCA ID is already linked to another account.",
   ],
+  "wca.tab.records": ["Kỷ lục", "Records"],
   "wca.tab.calendar": ["Lịch giải", "Calendar"],
   "wca.tab.mine": ["Giải của tôi", "My competitions"],
   "wca.tabs": ["Chế độ xem", "View"],

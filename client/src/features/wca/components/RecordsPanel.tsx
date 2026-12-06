@@ -1,10 +1,9 @@
 import { useMemo, useState } from "react";
-import { Link } from "wouter";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { PillTabs } from "@/components/ui/DesignSystem";
 import { ExternalLink } from "@/components/ui/Icon";
 import { Select } from "@/components/ui/Select";
-import { EmptyState, PageHeader, RefreshIndicator, SectionCard, SkeletonList, StatusFeedback } from "@/components/ui/StudioUI";
+import { EmptyState, RefreshIndicator, SectionCard, SkeletonList, StatusFeedback } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
 import { competitiveEntries, readSessions } from "@/lib/solveSessions";
@@ -22,7 +21,7 @@ const WCA_RECORDS_URL = "https://www.worldcubeassociation.org/results/records";
 
 type RegionKind = Region["kind"];
 
-export default function Records() {
+export function RecordsPanel() {
   const { language, t } = useLanguage();
   const phone = useMediaQuery("(max-width: 639px)");
   const [eventId, setEventId] = useState("333");
@@ -53,30 +52,22 @@ export default function Records() {
   const hasOwn = Object.values(ownBests).some(Boolean);
 
   return (
-    <div className="mx-auto w-full max-w-7xl px-4 py-4 sm:px-6 lg:px-8 lg:py-6">
-      <PageHeader
-        title={t("records.title")}
-        description={t("records.description")}
-        compactOnMobile
+    <div>
+      <SectionCard
+        title={t("records.current")}
+        description={hasOwn ? t("records.ownHint") : undefined}
         actions={
-          <>
-            <Link href="/wca" className={`${buttonClass("secondary", "md")} max-sm:hidden`}>
-              {t("records.openCalendar")}
-            </Link>
-            <a
-              href={WCA_RECORDS_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`${buttonClass("primary", "md")} max-sm:hidden`}
-            >
-              {t("wca.records.open")}
-              <ExternalLink className="text-sm" aria-hidden="true" />
-            </a>
-          </>
+          <a
+            href={WCA_RECORDS_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`${buttonClass("secondary", "sm")} max-sm:hidden`}
+          >
+            {t("wca.records.open")}
+            <ExternalLink className="text-sm" aria-hidden="true" />
+          </a>
         }
-      />
-
-      <SectionCard title={t("records.current")} description={hasOwn ? t("records.ownHint") : undefined}>
+      >
         <div className="mb-4 flex flex-wrap items-center gap-2">
           {phone ? (
             <PillTabs

@@ -7,7 +7,6 @@ import {
   Heart,
   History,
   Info,
-  Medal,
   Play,
   Puzzle,
   Swords,
@@ -39,7 +38,6 @@ export const DAILY = dest("/daily", "nav.daily", exact("/daily"), Calendar3);
 export const ROOMS = dest("/rooms", "nav.rooms", section("/rooms"), Swords);
 export const RANKINGS = dest("/competition", "nav.rankings", section("/competition"), Trophy);
 export const WCA = dest("/wca", "nav.wca", section("/wca"), Globe);
-export const RECORDS = dest("/records", "nav.records", exact("/records"), Medal);
 export const ABOUT = dest("/about", "nav.about", exact("/about"), Info);
 export const DONATE = dest("/donate", "nav.donate", exact("/donate"), Heart);
 export const GUIDE = dest("/guide", "nav.guide", exact("/guide"), BookOpenCheck);
@@ -50,7 +48,7 @@ export const PRIMARY_TABS: readonly NavDestination[] = [LEARN, TIMER, HISTORY, P
 /** Các nhóm trong sheet "Thêm" (điện thoại) và trên thanh dọc (tablet). */
 export const MORE_GROUPS: readonly { id: string; labelKey: string; items: readonly NavDestination[] }[] = [
   { id: "compete", labelKey: "nav.group.compete", items: [DAILY, ROOMS, RANKINGS] },
-  { id: "wca", labelKey: "nav.group.wca", items: [WCA, RECORDS] },
+  { id: "wca", labelKey: "nav.group.wca", items: [WCA] },
   { id: "info", labelKey: "nav.info", items: [ABOUT, GUIDE, DONATE] },
 ];
 
@@ -65,7 +63,6 @@ export const RAIL_DESTINATIONS: readonly NavDestination[] = [
   ROOMS,
   RANKINGS,
   WCA,
-  RECORDS,
   GUIDE,
 ];
 
