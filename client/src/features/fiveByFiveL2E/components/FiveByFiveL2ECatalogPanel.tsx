@@ -1,8 +1,9 @@
 import { useLanguage } from "@/contexts/LanguageContext";
+import type { CatalogExplorerPreviewProps } from "@/features/last-layer/components/CatalogExplorer";
 import {
-  CatalogExplorer,
-  type CatalogExplorerPreviewProps,
-} from "@/features/last-layer/components/CatalogExplorer";
+  FixedFamilyCatalogPanel,
+  type FixedFamilyCatalogPanelProps,
+} from "@/features/last-layer/components/FixedFamilyCatalogPanel";
 import { CaseDiagramImage } from "@/features/last-layer/components/CaseDiagramImage";
 import { CubeAlgorithmReplay } from "@/components/common/CubeAlgorithmReplay";
 import {
@@ -81,36 +82,16 @@ function L2EReplayPreview({
   );
 }
 
-export function FiveByFiveL2ECatalogPanel({
-  cases,
-  masteredKeys,
-  activeCase,
-  onSelect,
-  onMasteredChange,
-}: {
-  cases: readonly FiveByFiveL2ECatalogCase[];
-  masteredKeys: Set<string>;
-  activeCase: FiveByFiveL2ECatalogCase | null;
-  onSelect: (item: FiveByFiveL2ECatalogCase) => void;
-  onMasteredChange?: (keys: Set<string>) => void;
-}) {
-  const { t } = useLanguage();
+export function FiveByFiveL2ECatalogPanel(props: FixedFamilyCatalogPanelProps<FiveByFiveL2ECatalogCase>) {
   return (
-    <CatalogExplorer
-      catalog={cases}
+    <FixedFamilyCatalogPanel
+      {...props}
       family="l2e"
-      familyOptions={null}
-      selectedCase={activeCase}
-      masteredKeys={masteredKeys}
-      onFamily={() => undefined}
-      onSelect={item => onSelect(item as FiveByFiveL2ECatalogCase)}
-      onMasteredChange={onMasteredChange}
       renderPreview={L2EPreview}
       focusStorageKey="fiveByFiveL2E"
       dialogPreview={L2EReplayPreview}
-      dialogReplayLabel={t("study.replayAlgorithm")}
-      catalogTitle={t("l2e.catalogTitle")}
-      previewHint={t("study.previewHintReplay")}
+      catalogTitleKey="l2e.catalogTitle"
+      previewHintKey="study.previewHintReplay"
     />
   );
 }

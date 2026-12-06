@@ -1,3 +1,4 @@
+import { CompetitionTabs } from "@/components/common/CompetitionTabs";
 import { useState } from "react";
 import { PuzzleScramblePreview } from "@/components/common/PuzzleScramblePreview";
 import { SolveTimer, type TimerCompletion } from "@/components/common/SolveTimer";
@@ -52,8 +53,9 @@ export default function Daily() {
   const onComplete = (completion: TimerCompletion) => setPending({ ...completion, penalty: completion.automaticPenalty });
 
   return (
-    <div className={pageContainerClass("narrow")}>
-      <PageHeader compactOnMobile title={t("daily.title")} description={t("daily.description", { date: today.data?.dateKey ?? "" })} />
+    <div className={pageContainerClass("default")}>
+      <CompetitionTabs active="daily" />
+      <PageHeader className="mt-4" compactOnMobile title={t("daily.title")} description={t("daily.description", { date: today.data?.dateKey ?? "" })} />
 
       <label className="mb-3 block sm:hidden">
         <span className="sr-only">{t("daily.events")}</span>

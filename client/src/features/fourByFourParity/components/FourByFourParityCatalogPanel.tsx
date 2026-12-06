@@ -1,8 +1,9 @@
 import { useLanguage } from "@/contexts/LanguageContext";
+import type { CatalogExplorerPreviewProps } from "@/features/last-layer/components/CatalogExplorer";
 import {
-  CatalogExplorer,
-  type CatalogExplorerPreviewProps,
-} from "@/features/last-layer/components/CatalogExplorer";
+  FixedFamilyCatalogPanel,
+  type FixedFamilyCatalogPanelProps,
+} from "@/features/last-layer/components/FixedFamilyCatalogPanel";
 import { CaseDiagramImage } from "@/features/last-layer/components/CaseDiagramImage";
 import { CubeAlgorithmReplay } from "@/components/common/CubeAlgorithmReplay";
 import {
@@ -77,36 +78,15 @@ function ParityReplayPreview({
   );
 }
 
-export function FourByFourParityCatalogPanel({
-  cases,
-  masteredKeys,
-  activeCase,
-  onSelect,
-  onMasteredChange,
-}: {
-  cases: readonly FourByFourParityCatalogCase[];
-  masteredKeys: Set<string>;
-  activeCase: FourByFourParityCatalogCase | null;
-  onSelect: (item: FourByFourParityCatalogCase) => void;
-  onMasteredChange?: (keys: Set<string>) => void;
-}) {
-  const { t } = useLanguage();
+export function FourByFourParityCatalogPanel(props: FixedFamilyCatalogPanelProps<FourByFourParityCatalogCase>) {
   return (
-    <CatalogExplorer
-      catalog={cases}
-      family="all"
-      familyOptions={null}
-      selectedCase={activeCase}
-      masteredKeys={masteredKeys}
-      onFamily={() => undefined}
-      onSelect={item => onSelect(item as FourByFourParityCatalogCase)}
-      onMasteredChange={onMasteredChange}
+    <FixedFamilyCatalogPanel
+      {...props}
       renderPreview={ParityPreview}
       focusStorageKey="fourByFourParity"
       dialogPreview={ParityReplayPreview}
-      dialogReplayLabel={t("study.replayAlgorithm")}
-      catalogTitle={t("parity.catalogTitle")}
-      previewHint={t("study.previewHintReplay")}
+      catalogTitleKey="parity.catalogTitle"
+      previewHintKey="study.previewHintReplay"
     />
   );
 }

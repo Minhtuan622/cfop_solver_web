@@ -1,8 +1,8 @@
-import { useLanguage } from "@/contexts/LanguageContext";
+import type { CatalogExplorerPreviewProps } from "@/features/last-layer/components/CatalogExplorer";
 import {
-  CatalogExplorer,
-  type CatalogExplorerPreviewProps,
-} from "@/features/last-layer/components/CatalogExplorer";
+  FixedFamilyCatalogPanel,
+  type FixedFamilyCatalogPanelProps,
+} from "@/features/last-layer/components/FixedFamilyCatalogPanel";
 import { CaseDiagramImage } from "@/features/last-layer/components/CaseDiagramImage";
 import type { Fto2LookL3tCatalogCase } from "../lib/l2tCatalog";
 
@@ -49,33 +49,14 @@ function L2tPreview(props: CatalogExplorerPreviewProps) {
   );
 }
 
-export function Fto2LookL3tCatalogPanel({
-  cases,
-  masteredKeys,
-  activeCase,
-  onSelect,
-  onMasteredChange,
-}: {
-  cases: readonly Fto2LookL3tCatalogCase[];
-  masteredKeys: Set<string>;
-  activeCase: Fto2LookL3tCatalogCase | null;
-  onSelect: (item: Fto2LookL3tCatalogCase) => void;
-  onMasteredChange?: (keys: Set<string>) => void;
-}) {
-  const { t } = useLanguage();
+export function Fto2LookL3tCatalogPanel(props: FixedFamilyCatalogPanelProps<Fto2LookL3tCatalogCase>) {
   return (
-    <CatalogExplorer
-      catalog={cases}
+    <FixedFamilyCatalogPanel
+      {...props}
       family="l3t2"
-      familyOptions={null}
-      selectedCase={activeCase}
-      masteredKeys={masteredKeys}
-      onFamily={() => undefined}
-      onSelect={item => onSelect(item as Fto2LookL3tCatalogCase)}
-      onMasteredChange={onMasteredChange}
       renderPreview={L2tPreview}
-      catalogTitle={t("l2t.catalogTitle")}
-      previewHint={t("study.previewHintL3T2")}
+      catalogTitleKey="l2t.catalogTitle"
+      previewHintKey="study.previewHintL3T2"
     />
   );
 }

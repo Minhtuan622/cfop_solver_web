@@ -54,6 +54,7 @@ export function LearnPath() {
   const history = useMemo(() => readSolveHistory(), []);
   const upNext = nextLesson(progress, track);
   const trackLessons = lessonsOfTrack(track);
+  const overallDone = trackLessons.filter(lesson => progress.done.includes(lesson.id)).length;
   // Điện thoại: không mở sẵn bài nào để danh sách bài nằm gọn trong một màn hình.
   const [openId, setOpenId] = useState<string | null>(() =>
     typeof window !== "undefined" && window.matchMedia?.("(max-width: 639px)").matches ? null : (upNext?.id ?? null)
@@ -88,6 +89,7 @@ export function LearnPath() {
 
   return (
     <div className={pageGutterClass("default", "py-3 pb-24 sm:py-6 lg:pb-12")}>
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
       <div className="flex max-w-4xl flex-col gap-3 sm:gap-6">
       <header className="flex flex-col gap-2">
         <PillTabs<TrackId>
@@ -213,6 +215,43 @@ export function LearnPath() {
           </section>
         );
       })}
+      </div>
+      <aside aria-label={t("learn.path.overview")} className="sticky top-24 hidden rounded-card bg-surface p-5 lg:block">
+        <h2 className="m-0 text-base font-semibold tracking-tight text-ink">{t("learn.path.overview")}</h2>
+        <p className="m-0 mt-1 text-sm text-muted">
+          {t("learn.path.overallDone", { done: overallDone, total: trackLessons.length })}
+        </p>
+        <div
+          role="progressbar"
+          aria-label={t("learn.path.overview")}
+          aria-valuemin={0}
+          aria-valuemax={trackLessons.length}
+          aria-valuenow={overallDone}
+          className="mt-3 h-2 overflow-hidden rounded-full bg-surface-3"
+        >
+          <div className="h-full rounded-full bg-primary" style={{ width: `${trackLessons.length ? (overallDone / trackLessons.length) * 100 : 0}%` }} />
+        </div>
+        <ol className="m-0 mt-4 flex list-none flex-col gap-1 p-0">
+          {TRACK_STAGES[track].map(stage => {
+            const counts = stageProgress(progress, stage.id, track);
+            return (
+              <li key={stage.id}>
+                <button
+                  type="button"
+                  aria-label={t("learn.path.jumpTo", { n: stage.id })}
+                  onClick={() => document.getElementById(`stage-${stage.id}`)?.scrollIntoView({ block: "start", behavior: "smooth" })}
+                  className="flex w-full items-center justify-between gap-3 rounded-field px-3 py-2 text-left text-sm text-ink transition hover:bg-surface-2"
+                >
+                  <span className="min-w-0 truncate">{t("learn.path.jumpTo", { n: stage.id })}</span>
+                  <span className="shrink-0 tabular-nums text-muted">
+                    {counts.done}/{counts.total}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+      </aside>
       </div>
     </div>
   );

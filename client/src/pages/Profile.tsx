@@ -219,26 +219,32 @@ export default function Profile() {
     );
   if (!account)
     return (
-      <div className={pageContainerClass("default")}>
-        <div className="rounded-panel px-4 py-3 text-sm bg-surface-2 text-ink mb-0">
-          <h1 className="text-lg font-semibold tracking-tight">
-            {t("profile.guestTitle")}
-          </h1>
-          <p className="mb-4">{t("profile.guestDetail")}</p>
+      <div className={pageContainerClass("narrow")}>
+        <section className="rounded-card bg-surface p-6 sm:p-10">
+          <h1 className="m-0 text-2xl font-bold tracking-tight text-ink sm:text-3xl">{t("profile.guestTitle")}</h1>
+          <p className="mb-0 mt-2 text-base text-muted">{t("profile.guestDetail")}</p>
+          <ul className="mb-0 mt-5 flex list-none flex-col gap-2 p-0 text-sm text-ink">
+            {(["sync", "goal", "wca"] as const).map(id => (
+              <li key={id} className="flex items-start gap-3 rounded-panel bg-surface-2 px-4 py-3">
+                <span aria-hidden="true" className="mt-1.5 size-2 shrink-0 rounded-full bg-primary" />
+                {t(`profile.guestBenefit.${id}`)}
+              </li>
+            ))}
+          </ul>
           {error ? (
-            <p className="mb-4" role="alert">
+            <p className="mb-0 mt-4 text-sm text-danger" role="alert">
               {error}
             </p>
           ) : null}
-          <div className="flex flex-wrap gap-2">
-            <Button variant="primary" size="md" onClick={requestSignIn}>
+          <div className="mt-6 flex flex-wrap gap-2">
+            <Button variant="primary" size="lg" onClick={requestSignIn}>
               {t("account.signIn")}
             </Button>
-            <Link href="/learn/solve" className={buttonClass("secondary", "md")}>
+            <Link href="/learn/solve" className={buttonClass("secondary", "lg")}>
               {t("profile.guestCta")}
             </Link>
           </div>
-        </div>
+        </section>
       </div>
     );
   const goalLabel = account.goalMs

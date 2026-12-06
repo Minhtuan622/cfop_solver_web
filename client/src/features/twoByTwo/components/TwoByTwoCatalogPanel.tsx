@@ -4,10 +4,11 @@ import { CubeNet2x2 } from "./CubeNet2x2";
 import { CaseDiagramImage } from "@/features/last-layer/components/CaseDiagramImage";
 import { CubeAlgorithmReplay } from "@/components/common/CubeAlgorithmReplay";
 import { invertAlgorithm } from "@/lib/fastCube";
+import type { CatalogExplorerPreviewProps } from "@/features/last-layer/components/CatalogExplorer";
 import {
-  CatalogExplorer,
-  type CatalogExplorerPreviewProps,
-} from "@/features/last-layer/components/CatalogExplorer";
+  FixedFamilyCatalogPanel,
+  type FixedFamilyCatalogPanelProps,
+} from "@/features/last-layer/components/FixedFamilyCatalogPanel";
 import type { TwoByTwoCatalogCase } from "../lib/twoByTwoCatalog";
 
 function TwoByTwoInlinePreview({
@@ -73,36 +74,15 @@ function TwoByTwoReplayPreview({
   );
 }
 
-export function TwoByTwoCatalogPanel({
-  cases,
-  masteredKeys,
-  activeCase,
-  onSelect,
-  onMasteredChange,
-}: {
-  cases: readonly TwoByTwoCatalogCase[];
-  masteredKeys: Set<string>;
-  activeCase: TwoByTwoCatalogCase | null;
-  onSelect: (item: TwoByTwoCatalogCase) => void;
-  onMasteredChange?: (keys: Set<string>) => void;
-}) {
-  const { t } = useLanguage();
+export function TwoByTwoCatalogPanel(props: FixedFamilyCatalogPanelProps<TwoByTwoCatalogCase>) {
   return (
-    <CatalogExplorer
-      catalog={cases}
-      family="all"
-      familyOptions={null}
-      selectedCase={activeCase}
-      masteredKeys={masteredKeys}
-      onFamily={() => undefined}
-      onSelect={item => onSelect(item as TwoByTwoCatalogCase)}
-      onMasteredChange={onMasteredChange}
+    <FixedFamilyCatalogPanel
+      {...props}
       renderPreview={TwoByTwoNetPreview}
       focusStorageKey="twoByTwo"
       dialogPreview={TwoByTwoReplayPreview}
-      dialogReplayLabel={t("study.replayAlgorithm")}
-      catalogTitle={t("twoByTwo.catalogTitle")}
-      previewHint={t("study.previewHintReplay")}
+      catalogTitleKey="twoByTwo.catalogTitle"
+      previewHintKey="study.previewHintReplay"
     />
   );
 }

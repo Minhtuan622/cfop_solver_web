@@ -46,7 +46,7 @@ export default function Settings() {
         compactOnMobile
         actions={
           <span
-            className={`text-sm text-muted inline-flex items-center gap-1${state.saveState === "idle" ? " max-sm:hidden" : ""}`}
+            className={`text-sm text-muted inline-flex items-center gap-1${state.saveState === "idle" ? " hidden" : ""}`}
             role="status"
             aria-live="polite"
           >
