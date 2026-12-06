@@ -597,10 +597,10 @@ export default function TimerLab() {
       <div
         className={
           scrambleSize === "sm"
-            ? "mx-auto h-48 max-w-64 lg:max-w-none"
+            ? "mx-auto h-48 max-w-64"
             : scrambleSize === "lg"
-              ? "mx-auto h-96 max-w-md lg:max-w-none"
-              : "mx-auto h-64 max-w-xs lg:max-w-none"
+              ? "mx-auto h-96 max-w-md"
+              : "mx-auto h-64 max-w-xs"
         }
       >
         <PuzzleScramblePreview
@@ -610,7 +610,7 @@ export default function TimerLab() {
         />
       </div>
     ) : (
-      <div className="mx-auto max-w-xs lg:max-w-none rounded-card bg-surface p-5 sm:p-6 flex flex-col items-center justify-center text-center">
+      <div className="mx-auto max-w-xs rounded-card bg-surface p-5 sm:p-6 flex flex-col items-center justify-center text-center">
         <Timer className="text-4xl text-muted mb-4" />
         <p className="font-semibold mb-1">{eventLabel}</p>
         <p className="text-sm text-muted mb-0">
