@@ -177,14 +177,16 @@ export default function WcaCompetitions() {
           id="wca-panel-calendar"
           aria-labelledby="wca-tab-calendar"
         >
-          <div className="-mt-2 mb-6 flex flex-wrap gap-2 text-sm max-sm:hidden">
-            <span className="inline-flex items-center gap-2 rounded-full bg-surface px-3 py-1.5 text-ink">
-              <Calendar3 className="text-muted" aria-hidden="true" />
-              {competitions?.length
-                ? t("wca.resultsCount", { count: competitions.length })
-                : t("wca.loading")}
-            </span>
-          </div>
+          {competitions || competitionsQuery.isLoading ? (
+            <div className="-mt-2 mb-6 flex flex-wrap gap-2 text-sm max-sm:hidden">
+              <span className="inline-flex items-center gap-2 rounded-full bg-surface px-3 py-1.5 text-ink">
+                <Calendar3 className="text-muted" aria-hidden="true" />
+                {competitions
+                  ? t("wca.resultsCount", { count: competitions.length })
+                  : t("wca.loading")}
+              </span>
+            </div>
+          ) : null}
 
           <WcaCalendarFilters
             year={year}
@@ -208,13 +210,15 @@ export default function WcaCompetitions() {
               >
                 {t("wca.agendaTitle")}
               </h2>
-              <p
-                className="text-xs tabular-nums text-muted"
-                role="status"
-                aria-live="polite"
-              >
-                {t("wca.agendaSubtitle", { count: visible.length })}
-              </p>
+              {competitions ? (
+                <p
+                  className="text-xs tabular-nums text-muted"
+                  role="status"
+                  aria-live="polite"
+                >
+                  {t("wca.agendaSubtitle", { count: visible.length })}
+                </p>
+              ) : null}
             </div>
 
             {competitionsQuery.isFetching ? (

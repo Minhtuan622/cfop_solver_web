@@ -7,6 +7,7 @@ export const timerWords: Dictionary = {
     "Record solves, track PBs, and see progress for every event.",
   ],
   "timer.puzzle": ["Loại khối", "Puzzle"],
+  "timer.newCaseShort": ["Scramble mới", "New scramble"],
   "timer.newCase": ["Tạo trường hợp mới", "New case"],
   "timer.copy": ["COPY", "COPY"],
   "timer.saved": ["Đã lưu lượt vào nhật ký.", "Solve saved to the log."],

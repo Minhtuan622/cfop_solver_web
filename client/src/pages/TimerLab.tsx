@@ -681,20 +681,33 @@ export default function TimerLab() {
                 </label>
                 {renderSessionBar("order-3 w-full max-sm:hidden sm:order-2 sm:w-auto")}
                 <div className="order-2 flex items-center gap-2 sm:order-3">
-                  <RoundButton
-                    label={t("timer.moreOptions")}
-                    icon={<MoreHorizontal />}
+                  <Button
+                    variant="secondary"
+                    size="sm"
                     aria-haspopup="dialog"
                     onClick={() => setMoreOpen(true)}
-                    title={t("timer.moreOptions")}
+                    icon={<MoreHorizontal aria-hidden="true" />}
                     className="sm:hidden"
-                  />
+                  >
+                    {t("timer.moreOptions")}
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    disabled={scrambleLoading}
+                    onClick={() => void nextScramble()}
+                    icon={<Dices aria-hidden="true" />}
+                    className="sm:hidden"
+                  >
+                    {t("timer.newCaseShort")}
+                  </Button>
                   <RoundButton
                     label={t("timer.newCase")}
                     icon={<Dices />}
                     disabled={scrambleLoading}
                     onClick={() => void nextScramble()}
                     title={t("timer.newCase")}
+                    className="max-sm:hidden"
                   />
                   <RoundButton
                     label={t("timer.copy")}
