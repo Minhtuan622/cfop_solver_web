@@ -6,6 +6,32 @@ import { SettingSheetRow } from "./SettingSheetRow";
 import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { SectionCard } from "@/components/ui/StudioUI";
+import { Button } from "@/components/ui/Button";
+import { readExperience, writeExperience, type Experience } from "@/lib/experience";
+import { useState } from "react";
+
+function ExperienceSwitch() {
+  const { t } = useLanguage();
+  const [value, setValue] = useState<Experience | null>(readExperience);
+  return (
+    <div className="flex gap-2" role="group" aria-label={t("settings.experience")}>
+      {(["new", "fast"] as const).map(id => (
+        <Button
+          key={id}
+          size="sm"
+          variant={value === id ? "primary" : "secondary"}
+          aria-pressed={value === id}
+          onClick={() => {
+            writeExperience(id);
+            setValue(id);
+          }}
+        >
+          {t(`settings.experience.${id}`)}
+        </Button>
+      ))}
+    </div>
+  );
+}
 
 export function AppearanceSettingsGroup() {
   const { t } = useLanguage();
@@ -29,6 +55,9 @@ export function AppearanceSettingsGroup() {
       <div className="flex flex-col gap-6">
         <SettingRow label={t("settings.language")} help={t("settings.languageHelp")}>
           <LanguageSwitcher />
+        </SettingRow>
+        <SettingRow label={t("settings.experience")} help={t("settings.experienceHelp")}>
+          <ExperienceSwitch />
         </SettingRow>
         <SettingRow label={t("settings.theme")} help={t("settings.themeHelp")}>
           <ThemeSwitcher />
