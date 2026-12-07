@@ -3,7 +3,9 @@ import {
   alertDigestText,
   alertMatches,
   alertText,
+  daysUntilStart,
   isAlertQuietHour,
+  mineCountdownWindow,
   parseAlertPayload,
   sanitizeAlertPrefs,
   type AlertPayload,
@@ -21,7 +23,8 @@ import {
 import { sendNative } from "./nativePush";
 import { getWcaCountryContinents, getWcaRecentRecords } from "./wca/queries";
 import { fetchWcaJson } from "./wca/http";
-import type { WcaCompetitionPayload, WcaRecentRecord } from "./wca/types";
+import { getWcaUpcomingRegistrations } from "./wca/myCompetitions";
+import type { WcaCompetitionInfo, WcaCompetitionPayload, WcaRecentRecord } from "./wca/types";
 
 const DAY_MS = 86_400_000;
 const CALLER = "wca-alerts";
@@ -116,6 +119,55 @@ export function competitionEvents(competitions: readonly WcaCompetitionPayload[]
   return events;
 }
 
+export const MAX_COUNTDOWN_PEOPLE = 200;
+
+/** Đếm ngược cho giải đã đăng ký: mỗi mốc (30/14/7/3/1 ngày) một thông báo, chỉ cho người có WCA ID trong cài đặt. */
+export function mineEvents(registrations: ReadonlyMap<string, readonly WcaCompetitionInfo[]>, now: number): AlertEventInsert[] {
+  const events: AlertEventInsert[] = [];
+  for (const [wcaId, competitions] of registrations) {
+    for (const competition of competitions) {
+      const left = daysUntilStart(competition.startDate, now);
+      const daysLeft = left === null ? null : mineCountdownWindow(left);
+      if (daysLeft === null) continue;
+      const payload: AlertPayload = {
+        kind: "comp-mine",
+        wcaId,
+        daysLeft,
+        competitionId: competition.id,
+        name: competition.name,
+        countryIso2: competition.countryIso2,
+        city: competition.city,
+        startDate: competition.startDate,
+        endDate: competition.endDate,
+      };
+      events.push({ dedupeKey: `comp-mine:${wcaId}:${competition.id}:${daysLeft}`.slice(0, 160), kind: "comp-mine", payload: JSON.stringify(payload), silent: false, createdAt: now });
+    }
+  }
+  return events;
+}
+
+async function fetchRegistrations(wcaIds: readonly string[]) {
+  const result = new Map<string, WcaCompetitionInfo[]>();
+  for (const wcaId of wcaIds) {
+    try {
+      result.set(wcaId, await getWcaUpcomingRegistrations(wcaId, CALLER));
+    } catch (error) {
+      console.warn("[WcaAlerts] Registrations failed:", wcaId, error);
+    }
+  }
+  return result;
+}
+
+async function countdownWcaIds(): Promise<string[]> {
+  const ids = new Set<string>();
+  for (const subscription of await listAlertSubscriptions()) {
+    const prefs = sanitizeAlertPrefs(safeJson(subscription.prefs));
+    if (prefs.wcaId && prefs.competitions.mine) ids.add(prefs.wcaId);
+    if (ids.size >= MAX_COUNTDOWN_PEOPLE) break;
+  }
+  return [...ids];
+}
+
 async function fetchUpcomingCompetitions(now: number): Promise<WcaCompetitionPayload[]> {
   const all: WcaCompetitionPayload[] = [];
   for (let page = 1; page <= MAX_PAGES; page += 1) {
@@ -131,12 +183,14 @@ export type AlertSources = {
   records: () => Promise<WcaRecentRecord[]>;
   continents: () => Promise<ReadonlyMap<string, string>>;
   competitions: (now: number) => Promise<WcaCompetitionPayload[]>;
+  registrations?: (wcaIds: readonly string[]) => Promise<ReadonlyMap<string, readonly WcaCompetitionInfo[]>>;
 };
 
 export const liveAlertSources: AlertSources = {
   records: () => getWcaRecentRecords(CALLER),
   continents: () => getWcaCountryContinents(CALLER),
   competitions: fetchUpcomingCompetitions,
+  registrations: fetchRegistrations,
 };
 
 /**
@@ -156,6 +210,12 @@ export async function runAlertDetection(sources: AlertSources = liveAlertSources
     created += await insertAlertEvents(competitionEvents(await sources.competitions(now), now, silent));
   } catch (error) {
     console.warn("[WcaAlerts] Competitions failed:", error);
+  }
+  try {
+    const wcaIds = sources.registrations ? await countdownWcaIds() : [];
+    if (sources.registrations && wcaIds.length > 0) created += await insertAlertEvents(mineEvents(await sources.registrations(wcaIds), now));
+  } catch (error) {
+    console.warn("[WcaAlerts] Countdown failed:", error);
   }
   await pruneAlertEvents(now - ALERT_RETENTION_MS);
   return { created, silent };

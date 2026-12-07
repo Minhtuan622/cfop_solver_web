@@ -4,7 +4,9 @@ import { Dropdown, DropdownItem, MENU_ITEM_CLASS, MENU_LABEL_CLASS } from "@/com
 import { Bell, Settings } from "@/components/ui/Icon";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
-import { alertText, type AlertEvent } from "../../../../../shared/wcaAlerts";
+import { useQuery } from "@tanstack/react-query";
+import { useTRPC } from "@/lib/trpc";
+import { alertText, daysUntilStart, type AlertEvent } from "../../../../../shared/wcaAlerts";
 import { useAlertFeed } from "../lib/useAlerts";
 import { AlertSettingsDialog } from "./AlertSettingsDialog";
 
@@ -32,6 +34,34 @@ function AlertRow({ event, unread }: { event: AlertEvent; unread: boolean }) {
         </span>
       </Link>
     </DropdownItem>
+  );
+}
+
+/** Đếm ngược các giải đã đăng ký (cần tài khoản đã liên kết WCA ID). */
+function MyCountdown({ wcaId }: { wcaId: string | null }) {
+  const { t } = useLanguage();
+  const trpc = useTRPC();
+  const mine = useQuery(trpc.cfopAccount.wca.myCompetitions.queryOptions(undefined, { enabled: Boolean(wcaId), staleTime: 5 * 60_000, retry: false }));
+  const items = (mine.data?.upcoming ?? []).slice(0, 3);
+  if (items.length === 0) return null;
+  const now = Date.now();
+  return (
+    <div className="mb-1 rounded-lg bg-surface-2 pb-1">
+      <div className={MENU_LABEL_CLASS}>{t("alerts.mine.title")}</div>
+      {items.map(({ competition }) => {
+        const days = daysUntilStart(competition.startDate, now);
+        return (
+          <DropdownItem asChild key={competition.id}>
+            <Link href={`/wca/competitions/${encodeURIComponent(competition.id)}`} className={cn(MENU_ITEM_CLASS, "justify-between")}>
+              <span className="min-w-0 truncate text-sm text-ink">{competition.name}</span>
+              <span className="shrink-0 text-sm font-semibold tabular-nums text-primary">
+                {days === null ? t("alerts.mine.today") : days === 1 ? t("alerts.mine.day") : t("alerts.mine.days", { count: days })}
+              </span>
+            </Link>
+          </DropdownItem>
+        );
+      })}
+    </div>
   );
 }
 
@@ -68,6 +98,7 @@ export function AlertBell() {
           </>
         }
       >
+        <MyCountdown wcaId={prefs.wcaId} />
         <div className={MENU_LABEL_CLASS}>{t("alerts.menuTitle")}</div>
         {loading ? <p className="px-3 py-2 text-sm text-muted">{t("alerts.loading")}</p> : null}
         {failed && events.length === 0 ? <p className="px-3 py-2 text-sm text-muted">{t("alerts.failed")}</p> : null}

@@ -381,7 +381,8 @@ Tạo cặp khoá một lần bằng `pnpm exec web-push generate-vapid-keys`, r
 Chuông trên thanh điều hướng (`client/src/features/alerts/`), không cần đăng nhập; cài đặt (quốc gia, môn, loại kỷ lục, giờ yên tĩnh) lưu ở `localStorage` và gửi kèm khi đăng ký push.
 
 - **Quét nền** (`server/services/wcaAlerts.ts`, mỗi 30 phút, chạy cả khi chưa cấu hình VAPID): lấy kỷ lục gần đây từ WCA Live và danh sách giải 120 ngày tới từ WCA API, ghi vào `cfop_alert_events` với `dedupeKey` duy nhất nên không bao giờ báo trùng. Lần chạy đầu (bảng trống) chỉ ghi nhận thầm.
-- **Loại sự kiện:** `record` (WR/CR/NR, single/average), `comp-new` (chỉ khi `announced_at` trong 3 ngày), `comp-reg` (hạn đăng ký còn 7 ngày / 1 ngày), `comp-start` (còn 7 ngày / 1 ngày).
+- **Loại sự kiện:** `record` (WR/CR/NR, single/average), `comp-new` (chỉ khi `announced_at` trong 3 ngày), `comp-reg` (hạn đăng ký còn 7 ngày / 1 ngày), `comp-start` (còn 7 ngày / 1 ngày), `comp-mine` (đếm ngược 30/14/7/3/1 ngày cho giải người dùng đã đăng ký).
+- **Đếm ngược giải đã đăng ký:** `prefs.wcaId` tự điền từ WCA ID của tài khoản đã liên kết; quét nền lấy `upcoming_competitions` của từng WCA ID có trong đăng ký push (tối đa 200) và ghi `comp-mine`, chỉ khớp đúng `wcaId`. Chuông còn hiện khối "Giải đã đăng ký" đếm ngày ngay trong menu.
 - **Lọc** (`shared/wcaAlerts.ts`, dùng chung server và client): WR luôn gửi; CR theo châu lục của các quốc gia đã chọn; NR và mọi sự kiện giải đấu theo quốc gia đã chọn.
 - **Push:** bảng `cfop_alert_subscriptions` (ẩn danh, khoá theo `endpoint`, có con trỏ `lastEventId`). Dùng chung VAPID/FCM/APNs với nhắc ôn tập. Giờ yên tĩnh giữ con trỏ lại, bỏ tin quá 12 giờ; nhiều hơn 3 tin thì gộp một bản tóm tắt.
 - Migration `0022` chỉ **thêm** hai bảng nên áp an toàn trước khi deploy code.
