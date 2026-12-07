@@ -203,7 +203,7 @@ export default function WcaCompetitions() {
           />
 
           <section className="mt-4 sm:mt-6" aria-labelledby="wca-agenda-title">
-            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-3">
+            <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-3">
               <h2
                 id="wca-agenda-title"
                 className="text-sm font-semibold tracking-tight text-ink"
