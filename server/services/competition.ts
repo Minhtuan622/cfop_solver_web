@@ -108,7 +108,7 @@ export function compareStandingsByScore(left: StandingScore, right: StandingScor
 }
 
 export type RoomStandingInput = StandingScore & { last: CompetitionResultValue | null };
-/** Thứ tự trong phòng: theo điểm thể thức; Multi-Blind vẫn xếp theo kết quả Multi-Blind của lượt cuối. */
+/** Thứ tự trong phòng: theo điểm thể thức; Multi-BLD vẫn xếp theo kết quả Multi-BLD của lượt cuối. */
 export function compareRoomStandings(eventId: string, left: RoomStandingInput, right: RoomStandingInput) {
   if (eventId === "333mbf") return left.last && right.last ? compareCompetitionResults(eventId, left.last, right.last) : 0;
   return compareStandingsByScore(left, right);

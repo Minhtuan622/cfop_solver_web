@@ -15,7 +15,7 @@ import {
 } from "./fourByFourReduction";
 
 /**
- * 4×4 BLD (mù): bộ giải tự viết trên mô hình 96 nhãn dán của `nxnCube`. Lời giải là một dãy 3-cycle
+ * 4×4 BLD: bộ giải tự viết trên mô hình 96 nhãn dán của `nxnCube`. Lời giải là một dãy 3-cycle
  * "chuẩn bị T, macro, hoàn nguyên T⁻¹" theo kiểu 3-style: mỗi orbit (wing, góc, tâm) có một mảnh đệm
  * (buffer) cố định; lần theo chu trình của mảnh đệm cho dãy đích (memo) và mỗi cặp đích là một 3-cycle
  * buffer → đích 1 → đích 2.

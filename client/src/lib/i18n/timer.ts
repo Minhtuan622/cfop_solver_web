@@ -107,25 +107,25 @@ export const timerWords: Dictionary = {
   "timer.crossLengthAria": ["Cross {color}: {moves} move", "{color} cross: {moves} moves"],
   "timer.generating": ["Đang tạo scramble {event}…", "Generating {event} scramble…"],
   "timer.multiBlindAttempted": ["Số khối thử", "Cubes attempted"],
-  "timer.multiBlindAttemptedAria": ["Số khối thử Multi-Blind", "Multi-Blind cubes attempted"],
+  "timer.multiBlindAttemptedAria": ["Số khối thử Multi-BLD", "Multi-BLD cubes attempted"],
   "timer.multiBlindLimit": ["Giới hạn", "Limit"],
   "timer.multiBlindGenerate": ["Tạo {count} scramble", "Generate {count} scrambles"],
-  "timer.multiBlindGenerateAria": ["Tạo scramble Multi-Blind", "Generate Multi-Blind scrambles"],
+  "timer.multiBlindGenerateAria": ["Tạo scramble Multi-BLD", "Generate Multi-BLD scrambles"],
   "timer.multiBlindMissing": [
-    "Hãy tạo đủ một scramble riêng cho mỗi khối trước khi bắt đầu Multi-Blind.",
-    "Generate one independent scramble for every cube before starting Multi-Blind.",
+    "Hãy tạo đủ một scramble riêng cho mỗi khối trước khi bắt đầu Multi-BLD.",
+    "Generate one independent scramble for every cube before starting Multi-BLD.",
   ],
   "timer.multiBlindScrambleFailed": [
-    "Không thể tạo đủ scramble Multi-Blind. Hãy thử lại.",
-    "Could not create the complete Multi-Blind scramble set. Please retry.",
+    "Không thể tạo đủ scramble Multi-BLD. Hãy thử lại.",
+    "Could not create the complete Multi-BLD scramble set. Please retry.",
   ],
   "timer.scrambleFailed": [
     "Không thể tạo scramble cho nội dung thi đấu này. Hãy thử lại.",
     "Could not generate a scramble for this event. Please retry.",
   ],
   "timer.multiBlindHint": [
-    "Multi-Blind tập trung vào bộ scramble riêng cho từng khối.",
-    "Multi-Blind focuses on one independent scramble per cube.",
+    "Multi-BLD tập trung vào bộ scramble riêng cho từng khối.",
+    "Multi-BLD focuses on one independent scramble per cube.",
   ],
   "timer.eventHint": ["Timer và scramble được tách riêng theo nội dung thi đấu.", "Timer and scrambles are separated by event."],
   "timer.addSolutionHint": [
@@ -329,13 +329,13 @@ export const timerWords: Dictionary = {
     "{count} SCRAMBLE RIÊNG · MỖI KHỐI MỘT SCRAMBLE",
     "{count} INDEPENDENT SCRAMBLES · ONE PER CUBE",
   ],
-  "timer.multiBlindConfirm": ["Xác nhận kết quả Multi-Blind", "Confirm Multi-Blind result"],
+  "timer.multiBlindConfirm": ["Xác nhận kết quả Multi-BLD", "Confirm Multi-BLD result"],
   "timer.multiBlindScoreRule": [
     "Thời gian: {time} · điểm = giải đúng − chưa giải đúng.",
     "Time: {time} · score = solved − unsolved.",
   ],
   "timer.multiBlindSolved": ["Khối giải đúng", "Cubes solved"],
-  "timer.multiBlindSolvedAria": ["Số khối giải đúng Multi-Blind", "Multi-Blind cubes solved"],
+  "timer.multiBlindSolvedAria": ["Số khối giải đúng Multi-BLD", "Multi-BLD cubes solved"],
   "timer.multiBlindSummary": [
     "{solved}/{attempted} · {score} điểm · {unsolved} chưa giải · giới hạn {limit}",
     "{solved}/{attempted} · {score} points · {unsolved} unsolved · limit {limit}",
@@ -344,7 +344,7 @@ export const timerWords: Dictionary = {
     " · Kết quả sẽ lưu DNF theo điều kiện WCA.",
     " · This will be stored as DNF under WCA conditions.",
   ],
-  "timer.multiBlindSave": ["Lưu điểm Multi-Blind", "Save Multi-Blind score"],
+  "timer.multiBlindSave": ["Lưu điểm Multi-BLD", "Save Multi-BLD score"],
 
   "timer.exportSheetNote": [
     "BẢNG NGANG · SCRAMBLE VÀ CUBENET TOÀN KHỔ",

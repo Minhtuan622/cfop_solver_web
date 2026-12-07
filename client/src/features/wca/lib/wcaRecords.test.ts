@@ -22,7 +22,7 @@ describe("WCA world record formatting", () => {
     expect(formatWcaRecordValue("333fm", "average", 1_900)).toBe("19.00");
   });
 
-  it("unpacks a Multi-Blind attempt result", () => {
+  it("unpacks a Multi-BLD attempt result", () => {
     expect(decodeWcaMultiBlind(380_350_302)).toEqual({ solved: 63, attempted: 65, timeSeconds: 3_503 });
     expect(formatWcaMultiBlind(380_350_302)).toBe("63/65 58:23");
     expect(formatWcaMultiBlindTime(59)).toBe("0:59");

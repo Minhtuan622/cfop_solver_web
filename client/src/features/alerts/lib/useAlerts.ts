@@ -26,9 +26,21 @@ export function useAlertPrefs() {
   return { prefs, setPrefs, seenId };
 }
 
+/** Tài khoản đã liên kết WCA ID thì tự điền vào cài đặt để nhận đếm ngược giải đã đăng ký. */
+export function useLinkedWcaId(prefs: AlertPrefs, setPrefs: (next: AlertPrefs) => void) {
+  const trpc = useTRPC();
+  const account = useQuery(trpc.cfopAccount.me.queryOptions(undefined, { staleTime: 60_000, retry: false }));
+  const linked = account.data?.wcaId?.toUpperCase() ?? null;
+  useEffect(() => {
+    if (linked && prefs.wcaId !== linked) setPrefs({ ...prefs, wcaId: linked });
+  }, [linked, prefs, setPrefs]);
+  return linked;
+}
+
 export function useAlertFeed() {
   const trpc = useTRPC();
   const { prefs, setPrefs, seenId } = useAlertPrefs();
+  useLinkedWcaId(prefs, setPrefs);
   const feed = useQuery(
     trpc.alerts.feed.queryOptions(
       { prefs },

@@ -70,9 +70,10 @@ export function AlertSettingsDialog({
           </Section>
 
           <Section title={t("alerts.section.competitions")}>
-            {(["announced", "registration", "start"] as const).map(key => (
+            {(["announced", "registration", "start", "mine"] as const).map(key => (
               <Checkbox key={key} checked={prefs.competitions[key]} onChange={on => change({ competitions: { ...prefs.competitions, [key]: on } })} label={t(`alerts.comp.${key}`)} />
             ))}
+            <p className="text-xs text-muted">{prefs.wcaId ? t("alerts.mine.linked", { id: prefs.wcaId }) : t("alerts.mine.unlinked")}</p>
           </Section>
 
           <Section title={t("alerts.section.regions")}>

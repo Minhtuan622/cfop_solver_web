@@ -5,7 +5,7 @@ import { FACE_LETTERS, pieceHomes, rotationToFixedCenters, type CubeState, type 
 import { centerHome, kitFor, type Kit } from "./bigCubeSolver";
 
 /**
- * 5×5, 6×6 và 7×7 BLD (mù): mỗi orbit có một mảnh đệm cố định; lần theo chu trình của mảnh đệm cho dãy đích
+ * 5×5, 6×6 và 7×7 BLD: mỗi orbit có một mảnh đệm cố định; lần theo chu trình của mảnh đệm cho dãy đích
  * (memo) và mỗi cặp đích là một 3-cycle buffer → đích 1 → đích 2. Thứ tự 5×5: parity, wing, cạnh giữa (rồi lật),
  * góc (rồi xoắn), tâm X, tâm T. 6×6 không có cạnh giữa: parity, wing (hai orbit), góc (rồi xoắn), tâm (bốn orbit).
  * 7×7: parity, wing (hai orbit), cạnh giữa (rồi lật), góc (rồi xoắn), tâm (sáu orbit).

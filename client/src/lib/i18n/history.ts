@@ -96,8 +96,8 @@ export const historyWords: Dictionary = {
   "history.bulkDeleteDetail": ["Các lượt giải này sẽ bị xóa vĩnh viễn.", "Selected solves will be permanently removed."],
   "history.selectSolve": ["Chọn lượt giải", "Select solve"],
   "history.multiBlindBundle": [
-    "{count} scramble Multi-Blind · mở danh sách",
-    "{count} Multi-Blind scrambles · open list",
+    "{count} scramble Multi-BLD · mở danh sách",
+    "{count} Multi-BLD scrambles · open list",
   ],
   "history.sixFaceState": ["Trạng thái 6 mặt", "6-face state"],
   "history.moveCount": ["{count} nước", "{count} moves"],

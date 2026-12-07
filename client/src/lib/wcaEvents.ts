@@ -7,7 +7,7 @@ const WCA_EVENT_NAMES: Record<string, WordPair> = {
   "555": ["5×5×5", "5×5×5"],
   "666": ["6×6×6", "6×6×6"],
   "777": ["7×7×7", "7×7×7"],
-  "333bf": ["3×3 bịt mắt", "3×3 blindfolded"],
+  "333bf": ["3×3 BLD", "3×3 BLD"],
   "333fm": ["3×3 ít nước nhất", "3×3 fewest moves"],
   "333oh": ["3×3 một tay", "3×3 one-handed"],
   clock: ["Clock", "Clock"],
@@ -15,9 +15,9 @@ const WCA_EVENT_NAMES: Record<string, WordPair> = {
   pyram: ["Pyraminx", "Pyraminx"],
   skewb: ["Skewb", "Skewb"],
   sq1: ["Square-1", "Square-1"],
-  "444bf": ["4×4 bịt mắt", "4×4 blindfolded"],
-  "555bf": ["5×5 bịt mắt", "5×5 blindfolded"],
-  "333mbf": ["3×3 nhiều khối bịt mắt", "3×3 multi-blind"],
+  "444bf": ["4×4 BLD", "4×4 BLD"],
+  "555bf": ["5×5 BLD", "5×5 BLD"],
+  "333mbf": ["3×3 Multi-BLD", "3×3 Multi-BLD"],
 };
 
 const WCA_EVENT_SHORT_NAMES: Record<string, WordPair> = {

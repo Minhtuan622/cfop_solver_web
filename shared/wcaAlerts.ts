@@ -33,7 +33,11 @@ export type RecordAlert = {
 export type NewCompetitionAlert = CompetitionBase & { kind: "comp-new" };
 export type RegistrationAlert = CompetitionBase & { kind: "comp-reg"; within: CompetitionWindow; closesAt: string };
 export type StartAlert = CompetitionBase & { kind: "comp-start"; within: CompetitionWindow };
-export type AlertPayload = RecordAlert | NewCompetitionAlert | RegistrationAlert | StartAlert;
+/** Đếm ngược cho giải mà người dùng đã đăng ký (theo WCA ID trong cài đặt). */
+export const MINE_COUNTDOWN_DAYS = [1, 3, 7, 14, 30] as const;
+export type MineCountdownDays = (typeof MINE_COUNTDOWN_DAYS)[number];
+export type MineAlert = CompetitionBase & { kind: "comp-mine"; wcaId: string; daysLeft: MineCountdownDays };
+export type AlertPayload = RecordAlert | NewCompetitionAlert | RegistrationAlert | StartAlert | MineAlert;
 export type AlertKind = AlertPayload["kind"];
 
 export type AlertEvent = { id: number; createdAt: number; payload: AlertPayload };
@@ -46,7 +50,9 @@ export type AlertPrefs = {
   disabledEvents: string[];
   countries: string[];
   continents: string[];
-  competitions: { announced: boolean; registration: boolean; start: boolean };
+  competitions: { announced: boolean; registration: boolean; start: boolean; mine: boolean };
+  /** WCA ID của người dùng, để báo đếm ngược các giải đã đăng ký. */
+  wcaId: string | null;
   quiet: QuietHours;
 };
 
@@ -56,9 +62,9 @@ export const ALERT_EVENT_IDS = [
 
 const EVENT_NAMES: Record<string, string> = {
   "333": "3x3x3", "222": "2x2x2", "444": "4x4x4", "555": "5x5x5", "666": "6x6x6", "777": "7x7x7",
-  "333bf": "3x3x3 Blindfolded", "333fm": "3x3x3 Fewest Moves", "333oh": "3x3x3 One-Handed", clock: "Clock",
-  minx: "Megaminx", pyram: "Pyraminx", skewb: "Skewb", sq1: "Square-1", "444bf": "4x4x4 Blindfolded",
-  "555bf": "5x5x5 Blindfolded", "333mbf": "3x3x3 Multi-Blind",
+  "333bf": "3x3x3 BLD", "333fm": "3x3x3 Fewest Moves", "333oh": "3x3x3 One-Handed", clock: "Clock",
+  minx: "Megaminx", pyram: "Pyraminx", skewb: "Skewb", sq1: "Square-1", "444bf": "4x4x4 BLD",
+  "555bf": "5x5x5 BLD", "333mbf": "3x3x3 Multi-BLD",
 };
 
 export const alertEventName = (eventId: string) => EVENT_NAMES[eventId] ?? eventId;
@@ -69,12 +75,14 @@ export const DEFAULT_ALERT_PREFS: AlertPrefs = {
   disabledEvents: [],
   countries: ["VN"],
   continents: ["_Asia"],
-  competitions: { announced: true, registration: true, start: true },
+  competitions: { announced: true, registration: true, start: true, mine: true },
+  wcaId: null,
   quiet: { enabled: true, startHour: 22, endHour: 7 },
 };
 
 export const MAX_ALERT_COUNTRIES = 30;
 
+const WCA_ID = /^\d{4}[A-Z]{4}\d{2}$/;
 const ISO2 = /^[A-Z]{2}$/;
 const CONTINENT = /^_[A-Za-z ]{2,24}$/;
 const hour = (value: unknown, fallback: number) =>
@@ -104,7 +112,9 @@ export function sanitizeAlertPrefs(raw: unknown): AlertPrefs {
       announced: flag(comps.announced, true),
       registration: flag(comps.registration, true),
       start: flag(comps.start, true),
+      mine: flag(comps.mine, true),
     },
+    wcaId: typeof input.wcaId === "string" && WCA_ID.test(input.wcaId.trim().toUpperCase()) ? input.wcaId.trim().toUpperCase() : null,
     quiet: { enabled: flag(quiet.enabled, d.quiet.enabled), startHour: hour(quiet.startHour, d.quiet.startHour), endHour: hour(quiet.endHour, d.quiet.endHour) },
   };
 }
@@ -117,6 +127,7 @@ export function alertMatches(payload: AlertPayload, prefs: AlertPrefs): boolean 
     if (payload.tag === "CR") return payload.continentId !== null && prefs.continents.includes(payload.continentId);
     return payload.countryIso2 !== null && prefs.countries.includes(payload.countryIso2);
   }
+  if (payload.kind === "comp-mine") return prefs.competitions.mine && prefs.wcaId !== null && prefs.wcaId === payload.wcaId;
   if (!prefs.countries.includes(payload.countryIso2)) return false;
   if (payload.kind === "comp-new") return prefs.competitions.announced;
   if (payload.kind === "comp-reg") return prefs.competitions.registration;
@@ -191,6 +202,14 @@ export function alertText(payload: AlertPayload, locale: AlertLocale): AlertText
       body: `${payload.name}${place ? ` · ${place}` : ""} · ${range}`,
       url,
     };
+  if (payload.kind === "comp-mine") {
+    const days = payload.daysLeft;
+    return {
+      title: vi ? (days === 1 ? "Còn 1 ngày nữa đến giải bạn đã đăng ký" : `Còn ${days} ngày nữa đến giải bạn đã đăng ký`) : days === 1 ? "1 day until your competition" : `${days} days until your competition`,
+      body: `${payload.name}${place ? ` · ${place}` : ""} · ${range}`,
+      url,
+    };
+  }
   return {
     title: vi ? (payload.within === 1 ? "Giải diễn ra trong 1 ngày tới" : "Giải diễn ra trong 7 ngày tới") : payload.within === 1 ? "Competition starts within a day" : "Competition starts within 7 days",
     body: `${payload.name}${place ? ` · ${place}` : ""} · ${range}`,
@@ -207,8 +226,20 @@ export function alertDigestText(count: number, locale: AlertLocale): AlertText {
 export function parseAlertPayload(raw: string): AlertPayload | null {
   try {
     const value = JSON.parse(raw) as { kind?: unknown };
-    return value && typeof value === "object" && (value.kind === "record" || value.kind === "comp-new" || value.kind === "comp-reg" || value.kind === "comp-start") ? (value as AlertPayload) : null;
+    return value && typeof value === "object" && (value.kind === "record" || value.kind === "comp-new" || value.kind === "comp-reg" || value.kind === "comp-start" || value.kind === "comp-mine") ? (value as AlertPayload) : null;
   } catch {
     return null;
   }
+}
+
+/** Số ngày còn lại đến ngày bắt đầu (làm tròn lên, theo ngày UTC); null nếu giải đã bắt đầu. */
+export function daysUntilStart(startDate: string, now: number): number | null {
+  const start = Date.parse(`${startDate}T00:00:00Z`);
+  if (!Number.isFinite(start) || start <= now) return null;
+  return Math.ceil((start - now) / 86_400_000);
+}
+
+/** Mốc đếm ngược nhỏ nhất còn bao phủ số ngày còn lại (vd còn 5 ngày thì mốc 7). */
+export function mineCountdownWindow(daysLeft: number): MineCountdownDays | null {
+  return MINE_COUNTDOWN_DAYS.find(window => daysLeft <= window) ?? null;
 }

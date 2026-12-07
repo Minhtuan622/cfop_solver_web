@@ -171,3 +171,29 @@ describe("gửi thông báo đẩy", () => {
     expect(db.removed).toEqual([1]);
   });
 });
+
+describe("đếm ngược giải đã đăng ký", () => {
+  const info = (startDate: string) => ({ id: "Comp2026", name: "Comp 2026", countryIso2: "VN", city: "HCM", startDate, endDate: startDate }) as never;
+  it("tạo thông báo ở mốc nhỏ nhất còn bao phủ, bỏ qua giải quá xa hoặc đã bắt đầu", async () => {
+    const { mineEvents } = await import("./services/wcaAlerts");
+    const day = (n: number) => new Date(NOW + n * 86_400_000).toISOString().slice(0, 10);
+    const events = mineEvents(new Map([["2020ABCD01", [info(day(5)), info(day(40)), info(day(-1))]]]), NOW);
+    expect(events).toHaveLength(1);
+    expect(events[0]!.dedupeKey).toBe("comp-mine:2020ABCD01:Comp2026:7");
+  });
+  it("chỉ gửi cho đúng WCA ID và khi bật", () => {
+    const payload: AlertPayload = { kind: "comp-mine", wcaId: "2020ABCD01", daysLeft: 3, competitionId: "C", name: "C", countryIso2: "VN", city: "", startDate: "2026-12-10", endDate: "2026-12-10" };
+    expect(alertMatches(payload, sanitizeAlertPrefs({ wcaId: "2020abcd01" }))).toBe(true);
+    expect(alertMatches(payload, sanitizeAlertPrefs({}))).toBe(false);
+    expect(alertMatches(payload, sanitizeAlertPrefs({ wcaId: "2020ABCD01", competitions: { mine: false } }))).toBe(false);
+    expect(alertText(payload, "vi").title).toContain("3 ngày");
+  });
+  it("runAlertDetection ghi đếm ngược cho WCA ID trong đăng ký push", async () => {
+    db.inserted.length = 0;
+    db.count = 5;
+    db.subscriptions = [{ prefs: JSON.stringify({ wcaId: "2020ABCD01" }) }];
+    const start = new Date(NOW + 2 * 86_400_000).toISOString().slice(0, 10);
+    await runAlertDetection({ records: async () => [], continents: async () => new Map(), competitions: async () => [], registrations: async () => new Map([["2020ABCD01", [info(start)]]]) }, NOW);
+    expect(db.inserted.map(e => e.dedupeKey)).toEqual(["comp-mine:2020ABCD01:Comp2026:3"]);
+  });
+});
