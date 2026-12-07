@@ -3,7 +3,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
 import { RAIL_DESTINATIONS } from "./navDestinations";
 
-/** Thanh dọc gọn cho tablet (768–1279px): icon trên, chữ dưới, cuộn được khi màn thấp. */
+/** Thanh dọc gọn cho tablet (768–1023px): icon trên, chữ dưới, cuộn được khi màn thấp. */
 export function SideRail({ className }: { className?: string }) {
   const [location] = useLocation();
   const path = location.split("?")[0];
@@ -13,7 +13,7 @@ export function SideRail({ className }: { className?: string }) {
       data-focus-hide
       aria-label={t("nav.main")}
       className={cn(
-        "sticky top-24 z-30 flex max-h-[calc(100dvh-7rem)] w-[4.75rem] shrink-0 flex-col gap-1 self-start overflow-y-auto rounded-card bg-surface p-1.5 scrollbar-none",
+        "sticky top-20 z-30 flex max-h-[calc(100dvh-6rem)] w-[4.75rem] shrink-0 flex-col gap-1 self-start overflow-y-auto rounded-card bg-canvas p-1.5 scrollbar-none",
         className
       )}
     >
@@ -27,7 +27,7 @@ export function SideRail({ className }: { className?: string }) {
             aria-current={active ? "page" : undefined}
             className={cn(
               "flex min-h-16 flex-col items-center justify-center gap-1 rounded-2xl px-1 text-center text-xs font-semibold leading-tight transition-colors",
-              active ? "bg-primary-soft text-primary" : "text-muted hover:bg-surface-2 hover:text-ink"
+              active ? "bg-surface text-ink" : "text-muted hover:bg-surface-2 hover:text-ink"
             )}
           >
             <Icon aria-hidden="true" className="text-xl" />

@@ -355,7 +355,7 @@ export function SolveTimer({
       <div className="flex flex-col items-center justify-center gap-4">
         <p
           className={cn(
-            "mb-0 max-w-full font-mono font-bold leading-none tracking-tight tabular-nums",
+            "mb-0 max-w-full font-display font-bold leading-none tracking-tight tabular-nums",
             isRunning
               ? "text-[clamp(2.5rem,14cqw,10rem)]"
               : "text-[clamp(1.25rem,11cqw,5.5rem)]",

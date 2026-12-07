@@ -14,6 +14,7 @@ import {
   Trophy,
 } from "@/components/ui/Icon";
 import { Card } from "@/components/ui/Card";
+import { StickerCube } from "@/components/common/StickerCube";
 import { pageContainerClass } from "@/components/ui/StudioLayout";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { NavIcon } from "@/components/nav/navDestinations";
@@ -21,22 +22,10 @@ import { readExperience, writeExperience, type Experience } from "@/lib/experien
 import { cn } from "@/lib/utils";
 
 const PHASES = [
-  { id: "cross", cell: "bg-phase-cross text-on-phase" },
-  { id: "f2l", cell: "bg-phase-f2l text-on-phase" },
-  { id: "oll", cell: "bg-phase-oll text-on-phase-oll" },
-  { id: "pll", cell: "bg-phase-pll text-on-phase" },
-] as const;
-
-const STICKERS = [
-  "bg-phase-cross",
-  "bg-phase-oll",
-  "bg-phase-pll",
-  "bg-phase-f2l",
-  "bg-surface-3",
-  "bg-phase-cross",
-  "bg-phase-pll",
-  "bg-phase-f2l",
-  "bg-phase-oll",
+  { id: "cross", dot: "bg-phase-cross" },
+  { id: "f2l", dot: "bg-phase-f2l" },
+  { id: "oll", dot: "bg-phase-oll" },
+  { id: "pll", dot: "bg-phase-pll" },
 ] as const;
 
 const DOORS: readonly {
@@ -89,35 +78,27 @@ export default function Welcome() {
   const orderedPaths = fast ? [...paths].reverse() : paths;
   return (
     <div className={pageContainerClass("default", "flex flex-col gap-10 lg:gap-14")}>
-      <section className="grid items-center gap-8 pt-2 lg:grid-cols-[1.2fr_0.8fr] lg:pt-8">
+      <section className="grid items-center gap-6 rounded-card bg-menu p-6 sm:p-10 lg:grid-cols-[1.15fr_0.85fr]">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-ink sm:text-5xl sm:leading-[1.1]">
-            {t("welcome.title")}
-          </h1>
-          <p className="mt-4 max-w-2xl text-base leading-relaxed text-muted sm:text-lg">
-            {t("welcome.subtitle")}
-          </p>
-          <div className="mt-6 flex flex-wrap gap-3">
+          <h1 className="text-4xl leading-[1.04] tracking-tight text-ink sm:text-6xl">{t("welcome.title")}</h1>
+          <p className="mt-5 max-w-xl text-base leading-relaxed text-muted sm:text-lg">{t("welcome.subtitle")}</p>
+          <div className="mt-7 flex flex-wrap gap-3">
             <Link href={fast ? "/timer" : "/learn/solve"} className={buttonClass("primary", "lg")}>
               {t(fast ? "welcome.cta.timer" : "welcome.cta.solve")}
             </Link>
-            <Link href={fast ? "/learn/solve" : "/timer"} className={buttonClass("secondary", "lg")}>
+            <Link href={fast ? "/learn/solve" : "/timer"} className={buttonClass("soft", "lg")}>
               {t(fast ? "welcome.cta.solve" : "welcome.cta.timer")}
             </Link>
           </div>
         </div>
-        <div aria-hidden="true" className="mx-auto grid w-48 grid-cols-3 gap-2 sm:w-64 lg:w-72">
-          {STICKERS.map((color, index) => (
-            <span key={index} className={cn("aspect-square rounded-panel", color)} />
-          ))}
-        </div>
+        <StickerCube size={190} className="max-lg:order-first" />
       </section>
 
       <section aria-label={t("welcome.paths.label")} className="grid gap-4 md:grid-cols-2">
         {orderedPaths.map(path => (
           <Link key={path.id} href={path.href} onClick={() => choose(path.id)} className="group block">
-            <Card padded className="h-full transition group-hover:bg-surface-2">
-              <h2 className="text-xl font-semibold text-ink">{t(`welcome.path.${path.id}.title`)}</h2>
+            <Card padded className="h-full transition group-hover:bg-menu">
+              <h2 className="text-xl text-ink">{t(`welcome.path.${path.id}.title`)}</h2>
               <p className="mt-2 text-sm leading-relaxed text-muted">{t(`welcome.path.${path.id}.body`)}</p>
               {experience === path.id ? (
                 <p className="m-0 mt-3 text-xs font-semibold text-primary">{t("welcome.path.current")}</p>
@@ -128,12 +109,13 @@ export default function Welcome() {
       </section>
 
       <section>
-        <h2 className="text-xl font-semibold text-ink">{t("welcome.phases.title")}</h2>
+        <h2 className="text-2xl text-ink">{t("welcome.phases.title")}</h2>
         <ol className="mt-4 grid list-none grid-cols-2 gap-3 p-0 lg:grid-cols-4">
-          {PHASES.map(({ id, cell }) => (
-            <li key={id} className={cn("rounded-panel p-4", cell)}>
-              <p className="m-0 text-lg font-bold">{t(`welcome.phase.${id}`)}</p>
-              <p className="m-0 mt-1 text-sm">{t(`welcome.phase.${id}.body`)}</p>
+          {PHASES.map(({ id, dot }) => (
+            <li key={id} className="rounded-panel bg-surface p-5">
+              <span aria-hidden="true" className={cn("block h-3 w-3 rounded", dot)} />
+              <p className="m-0 mt-3 font-display text-2xl font-bold tracking-tight text-ink">{t(`welcome.phase.${id}`)}</p>
+              <p className="m-0 mt-1 text-sm text-muted">{t(`welcome.phase.${id}.body`)}</p>
             </li>
           ))}
         </ol>

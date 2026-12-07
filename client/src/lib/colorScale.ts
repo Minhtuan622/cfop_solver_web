@@ -34,18 +34,18 @@ export const DERIVED_TOKEN_NAMES: readonly DerivedToken[] = [
 // server/themeColors.test.ts fails if the two drift apart.
 export const SURFACE_TOKENS = {
   light: {
-    canvas: "#f8f7f3",
-    surface: "#fdfcfa",
-    "surface-2": "#f0eee8",
-    "surface-3": "#e7e4dc",
-    "menu-hover": "#f0eee8",
+    canvas: "#e9e1d4",
+    surface: "#f4efe5",
+    "surface-2": "#ece5d8",
+    "surface-3": "#ddd3c1",
+    "menu-hover": "#ece5d8",
   },
   dark: {
-    canvas: "#161616",
-    surface: "#1f1f1e",
-    "surface-2": "#2a2a28",
-    "surface-3": "#353532",
-    "menu-hover": "#474743",
+    canvas: "#1c1a18",
+    surface: "#262320",
+    "surface-2": "#322e2a",
+    "surface-3": "#3a3631",
+    "menu-hover": "#3f3a35",
   },
 } as const satisfies Record<ThemeMode, Record<string, string>>;
 

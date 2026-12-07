@@ -37,14 +37,14 @@ export function BottomTabBar() {
       <nav
         data-focus-hide
         aria-label={t("nav.main")}
-        className="fixed inset-x-0 bottom-0 z-40 flex items-stretch gap-1 bg-surface px-2 pt-1.5 pb-tabbar-bar md:hidden"
+        className="fixed inset-x-2 bottom-2 z-40 flex items-stretch gap-1 rounded-card bg-surface px-1.5 pt-1.5 pb-tabbar-bar md:hidden"
       >
         {PRIMARY_TABS.map(tab => (
           <TabLink key={tab.href} tab={tab} active={tab.active(path)} />
         ))}
         <button
           type="button"
-          className={cn(TAB_CLASS, moreActive ? "bg-primary-soft text-primary" : "text-muted")}
+          className={cn(TAB_CLASS, moreActive ? "bg-canvas text-ink" : "text-muted")}
           aria-haspopup="dialog"
           aria-expanded={moreOpen}
           onClick={() => setMoreOpen(true)}
@@ -118,7 +118,7 @@ function TabLink({ tab, active }: { tab: NavDestination; active: boolean }) {
     <Link
       href={tab.href}
       aria-current={active ? "page" : undefined}
-      className={cn(TAB_CLASS, active ? "bg-primary-soft text-primary" : "text-muted")}
+      className={cn(TAB_CLASS, active ? "bg-canvas text-ink" : "text-muted")}
     >
       <Icon aria-hidden="true" className="text-xl" />
       {t(tab.labelKey)}

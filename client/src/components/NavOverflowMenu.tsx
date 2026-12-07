@@ -28,11 +28,11 @@ export function NavOverflowMenu({
       id={id}
       menuLabel={t(menuLabelKey)}
       variant="nav"
-      className="w-full xl:w-auto"
+      className="w-full lg:w-auto"
       buttonClassName={cn(
-        "w-full justify-between xl:w-auto xl:justify-center",
+        "w-full justify-between lg:w-auto lg:justify-center",
         anyActive &&
-          "bg-primary text-on-primary hover:bg-primary-hover hover:text-on-primary data-[state=open]:bg-primary-hover"
+          "bg-ink text-canvas hover:bg-ink hover:text-canvas data-[state=open]:bg-ink data-[state=open]:text-canvas"
       )}
       button={<span>{t(labelKey)}</span>}
     >
