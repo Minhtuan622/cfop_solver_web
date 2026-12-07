@@ -24,7 +24,7 @@ export function MovePad({ onMove }: { onMove: (move: string) => void }) {
             size="xs"
             role="radio"
             aria-checked={modifier === item.id}
-            variant={modifier === item.id ? "primary" : "soft"}
+            variant={modifier === item.id ? "selected" : "soft"}
             onClick={() => setModifier(item.id)}
           >
             {t(item.labelKey)}

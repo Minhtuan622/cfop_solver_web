@@ -164,7 +164,7 @@ function CfopPhaseRow({
       <div className="flex items-center gap-3">
         <Button
           type="button"
-          variant={selected ? "primary" : "soft"}
+          variant={selected ? "selected" : "soft"}
           size="plain"
           className={cn(
             "grid h-11 w-11 shrink-0 place-items-center rounded-full text-sm font-bold tabular-nums",

@@ -3,6 +3,7 @@ import { cn } from "@/lib/utils";
 
 export type ButtonVariant =
   | "primary"
+  | "selected"
   | "secondary"
   | "soft"
   | "outline"
@@ -26,6 +27,7 @@ const buttonBase =
 
 const buttonVariants: Record<ButtonVariant, string> = {
   primary: "bg-primary text-on-primary hover:bg-primary-hover",
+  selected: "bg-ink text-canvas hover:bg-ink",
   secondary: "bg-surface text-ink hover:bg-surface-2",
   soft: "bg-surface-2 text-ink hover:bg-surface-3",
   outline: "bg-transparent text-primary hover:bg-primary-soft",

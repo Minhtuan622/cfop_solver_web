@@ -87,7 +87,7 @@ export function RecordsPanel() {
                 key={item}
                 type="button"
                 size="sm"
-                variant={kind === item ? "primary" : "secondary"}
+                variant={kind === item ? "selected" : "secondary"}
                 aria-pressed={kind === item}
                 onClick={() => setKind(item)}
               >

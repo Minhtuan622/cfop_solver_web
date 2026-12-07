@@ -149,7 +149,7 @@ export function StudyCasePanel({
               >
                 <Button
                   type="button"
-                  variant={view === "2d" ? "primary" : "secondary"}
+                  variant={view === "2d" ? "selected" : "secondary"}
                   size="plain"
                   className="px-4 py-2 text-sm"
                   aria-pressed={view === "2d"}
@@ -159,7 +159,7 @@ export function StudyCasePanel({
                 </Button>
                 <Button
                   type="button"
-                  variant={view === "3d" ? "primary" : "secondary"}
+                  variant={view === "3d" ? "selected" : "secondary"}
                   size="plain"
                   className="px-4 py-2 text-sm"
                   aria-pressed={view === "3d"}

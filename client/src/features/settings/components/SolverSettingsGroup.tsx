@@ -127,12 +127,12 @@ export function SolverSettingsGroup({
                   <div>
                     <span className="mb-1.5 block text-sm font-medium text-ink">{t("settings.preferredSlot")}</span>
                     <div className="flex flex-wrap gap-1" role="group">
-                      <Button variant={!solver.preferredSlot ? "primary" : "soft"} size="md" type="button" onClick={() => onChange({ preferredSlot: undefined })}>
+                      <Button variant={!solver.preferredSlot ? "selected" : "soft"} size="md" type="button" onClick={() => onChange({ preferredSlot: undefined })}>
                         {t("settings.auto")}
                       </Button>
                       {SLOTS.map(slot => (
                         <Button
-                          variant={solver.preferredSlot === slot ? "primary" : "soft"}
+                          variant={solver.preferredSlot === slot ? "selected" : "soft"}
                           size="md"
                           key={slot}
                           type="button"
@@ -194,7 +194,7 @@ export function SolverSettingsGroup({
             {COLORS.map(color => (
               <Button
                 variant={
-                  solver.crossColor === color.value ? "primary" : "soft"
+                  solver.crossColor === color.value ? "selected" : "soft"
                 }
                 size="md"
                 className="p-1"
@@ -308,7 +308,7 @@ export function SolverSettingsGroup({
                 role="group"
               >
                 <Button
-                  variant={!solver.preferredSlot ? "primary" : "soft"}
+                  variant={!solver.preferredSlot ? "selected" : "soft"}
                   size="md"
                   type="button"
                   onClick={() => onChange({ preferredSlot: undefined })}
@@ -318,7 +318,7 @@ export function SolverSettingsGroup({
                 {SLOTS.map(slot => (
                   <Button
                     variant={
-                      solver.preferredSlot === slot ? "primary" : "soft"
+                      solver.preferredSlot === slot ? "selected" : "soft"
                     }
                     size="md"
                     key={slot}

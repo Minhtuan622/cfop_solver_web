@@ -83,7 +83,7 @@ export function ColorCustomizer() {
               key={preset.id}
               type="button"
               size="sm"
-              variant={selected ? "primary" : "soft"}
+              variant={selected ? "selected" : "soft"}
               aria-pressed={selected}
               onClick={() => {
                 const next = presetColors(preset.id);

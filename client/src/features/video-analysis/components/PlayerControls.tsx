@@ -41,7 +41,7 @@ export function PlayerControls({
               key={value}
               type="button"
               size="xs"
-              variant={speed === value ? "primary" : "soft"}
+              variant={speed === value ? "selected" : "soft"}
               aria-pressed={speed === value}
               onClick={() => onSpeed(value)}
             >
@@ -55,7 +55,7 @@ export function PlayerControls({
               key={value}
               type="button"
               size="xs"
-              variant={fps === value ? "primary" : "soft"}
+              variant={fps === value ? "selected" : "soft"}
               aria-pressed={fps === value}
               onClick={() => onFpsChange(value)}
             >

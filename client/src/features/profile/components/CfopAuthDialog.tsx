@@ -95,7 +95,7 @@ export function CfopAuthDialog({
               aria-label={t("account.dialog.actionLabel")}
             >
               <Button
-                variant={mode === "login" ? "primary" : "secondary"}
+                variant={mode === "login" ? "selected" : "secondary"}
                 size="md"
                 type="button"
 
@@ -104,7 +104,7 @@ export function CfopAuthDialog({
                 {t("account.signIn")}
               </Button>
               <Button
-                variant={mode === "register" ? "primary" : "secondary"}
+                variant={mode === "register" ? "selected" : "secondary"}
                 size="md"
                 type="button"
 

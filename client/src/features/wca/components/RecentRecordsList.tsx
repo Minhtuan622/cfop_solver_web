@@ -105,7 +105,7 @@ export function RecentRecordsList({
             key={item}
             type="button"
             size="xs"
-            variant={tag === item ? "primary" : "secondary"}
+            variant={tag === item ? "selected" : "secondary"}
             aria-pressed={tag === item}
             onClick={() => setTag(item)}
           >
