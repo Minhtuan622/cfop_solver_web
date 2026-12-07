@@ -161,7 +161,7 @@ export function TimerRecentSheet({
   const setOpen = onOpenChange ?? setOwnOpen;
   return (
     <>
-      <div data-focus-hide className="max-sm:hidden fixed inset-x-0 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-30 px-4 md:bottom-4 lg:hidden">
+      <div data-focus-hide data-kb-hide className="max-sm:hidden fixed inset-x-0 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-30 px-4 md:bottom-4 lg:hidden">
         <button
           type="button"
           onClick={() => setOpen(true)}
