@@ -710,9 +710,9 @@ export default function TimerLab() {
               >
               <div
                 data-focus-hide
-                className="flex flex-wrap items-center justify-between gap-3"
+                className="flex flex-wrap items-center justify-between gap-2 sm:gap-3"
               >
-                <label className="order-1 min-w-0 flex-1 sm:w-44 sm:flex-none">
+                <label className="order-1 min-w-0 flex-1 sm:w-36 sm:flex-none">
                   <span className="sr-only">{t("timer.puzzle")}</span>
                   <Select
                     className="rounded-full px-3.5 py-2.5"

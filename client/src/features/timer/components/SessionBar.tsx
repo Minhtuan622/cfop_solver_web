@@ -56,7 +56,7 @@ export function SessionBar({
   return (
     <>
       <div className={cn("flex min-w-0 items-center gap-2", className)}>
-        <label className="min-w-0 flex-1 sm:w-56 sm:flex-none">
+        <label className="min-w-0 flex-1 sm:w-44 sm:flex-none">
           <span className="sr-only">{t("timer.session.label")}</span>
           <Select className="rounded-full px-3.5 py-2.5" buttonClassName="whitespace-nowrap [&>span:first-child]:truncate" value={sessionId} onChange={event => actions.onSelect(event.target.value)}>
             <option value={DEFAULT_SESSION_ID}>{t("timer.session.default")} ({countOf(DEFAULT_SESSION_ID)})</option>
