@@ -123,7 +123,7 @@ export function RoomLobby({
       </section>
 
       <div className="grid grid-cols-12 gap-4">
-        <section className="col-span-12 rounded-card bg-surface p-4 sm:p-5 lg:col-span-7">
+        <section className="col-span-12 rounded-card bg-surface p-4 sm:p-5 md:col-span-7">
           <h2 className="mb-3 text-base font-semibold tracking-tight">{t("rooms.lobby.createTitle")}</h2>
           <form
             onSubmit={form => {
@@ -227,7 +227,7 @@ export function RoomLobby({
           </form>
         </section>
 
-        <section className="col-span-12 rounded-card bg-surface p-4 sm:p-5 lg:col-span-5">
+        <section className="col-span-12 rounded-card bg-surface p-4 sm:p-5 md:col-span-5">
           <h2 className="mb-3 text-base font-semibold tracking-tight">{t("rooms.lobby.joinByCode")}</h2>
           <form
             onSubmit={form => {
