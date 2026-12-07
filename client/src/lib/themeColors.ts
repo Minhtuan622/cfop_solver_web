@@ -22,7 +22,7 @@ export const DEFAULT_COLOR_PRESET_ID = "default";
 export const CUSTOM_COLOR_PRESET_ID = "custom";
 
 export const COLOR_PRESETS: readonly ColorPreset[] = [
-  { id: DEFAULT_COLOR_PRESET_ID, primary: "#007f6c", accent: "#1d6fa5" },
+  { id: DEFAULT_COLOR_PRESET_ID, primary: "#b5361f", accent: "#2f5cb8" },
   { id: "indigo", primary: "#4f46e5", accent: "#0891b2" },
   { id: "violet", primary: "#7c3aed", accent: "#db2777" },
   { id: "rose", primary: "#e11d48", accent: "#7c3aed" },

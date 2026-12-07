@@ -69,10 +69,10 @@ describe("AppNav", () => {
 
   it("thanh điều hướng phẳng: nền đặc, không blur, không gradient", () => {
     const { container } = renderNav();
-    const bar = container.querySelector("header > div");
+    const bar = container.querySelector("header");
 
     expect(bar).not.toBeNull();
-    expect(bar?.classList.contains("bg-surface")).toBe(true);
+    expect(bar?.classList.contains("bg-canvas")).toBe(true);
     expect(bar?.className).not.toMatch(/backdrop-|shadow|border|gradient|from-/);
   });
 

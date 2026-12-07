@@ -177,8 +177,8 @@ function AppShell() {
         {t("nav.skip")}
       </a>
       <AppNav />
-      <div className="flex flex-1 gap-3 md:px-3 xl:block xl:px-0">
-        <SideRail className="hidden md:flex xl:hidden" />
+      <div className="flex flex-1 gap-3 md:px-3 lg:block lg:px-0">
+        <SideRail className="hidden md:flex lg:hidden" />
         <div className="flex min-w-0 flex-1 flex-col pb-tabbar md:pb-0">
           <main id="main-content" className="flex-1 py-5 lg:py-7">
             <Router />
