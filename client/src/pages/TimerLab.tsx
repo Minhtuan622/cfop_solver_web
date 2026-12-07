@@ -3,10 +3,10 @@ import { supportsSolutionInput } from "@/lib/solutionNotation";
 import {
   ClipboardCheck,
   BarChart3,
-  Dices,
   History,
   MoreHorizontal,
   Timer,
+  RefreshCw,
 } from "@/components/ui/Icon";
 import { OptionsGroup, OptionsRow, OptionsSheet } from "@/components/common/OptionsSheet";
 import { Sheet } from "@/components/ui/Sheet";
@@ -609,6 +609,15 @@ export default function TimerLab() {
                       : scramble}
                   </p>
                 )}
+                {isThreeByThree &&
+                !isMultiBlind &&
+                !scrambleLoading &&
+                scramble ? (
+                  <CrossLengthStrip
+                    scramble={scramble}
+                    className="justify-center"
+                  />
+                ) : null}
                 {scrambleError ? (
                   <div className="rounded-panel px-4 py-3 text-sm bg-warning-soft text-ink mb-4">
                     {scrambleError}
@@ -626,10 +635,10 @@ export default function TimerLab() {
       <div
         className={
           scrambleSize === "sm"
-            ? "mx-auto h-32 max-w-44"
+            ? "mx-auto h-44 max-w-44"
             : scrambleSize === "lg"
-              ? "mx-auto h-72 max-w-sm"
-              : "mx-auto h-44 max-w-52"
+              ? "mx-auto h-80 max-w-sm"
+              : "mx-auto h-56 max-w-52"
         }
       >
         <PuzzleScramblePreview
@@ -697,11 +706,10 @@ export default function TimerLab() {
                   size="sm"
                   disabled={scrambleLoading}
                   onClick={() => void nextScramble()}
-                  icon={<Dices aria-hidden="true" />}
+                  icon={<RefreshCw aria-hidden="true" />}
                   title={t("timer.newCase")}
                 >
                   <span className="sr-only">{t("timer.newCase")}</span>
-                  <span aria-hidden="true">{t("timer.newCaseShort")}</span>
                 </Button>
               </div>
               {practiceEvent && practiceKind !== "standard" && !moreOpen ? (
@@ -878,7 +886,6 @@ export default function TimerLab() {
                 <OptionsGroup title={t("timer.scrambleTools")}>
                   <div className="flex flex-col items-start gap-3">
                     <ScrambleSpeakButton scramble={scramble} />
-                    {isThreeByThree ? <CrossLengthStrip scramble={scramble} /> : null}
                   </div>
                 </OptionsGroup>
               ) : null}

@@ -12,7 +12,7 @@ export function PreviewViewToggle({
   language: "vi" | "en";
 }) {
   return (
-    <PillBar variant="soft" className="absolute left-3 top-3 z-10 bg-surface">
+    <PillBar variant="soft" className="mt-2 self-center bg-surface">
       <PillGroup<PreviewView>
         size="sm"
         label={language === "vi" ? "Kiểu hiển thị" : "Display mode"}

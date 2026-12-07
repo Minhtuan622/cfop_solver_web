@@ -61,6 +61,7 @@ import {
   Play as PlayGlyph,
   Puzzle as PuzzleGlyph,
   Redo2 as Redo2Glyph,
+  RefreshCw as RefreshCwGlyph,
   Rotate3D as Rotate3DGlyph,
   RotateCcw as RotateCcwGlyph,
   ScanLine as ScanLineGlyph,
@@ -168,6 +169,7 @@ export const Users = icon(UsersGlyph);
 export const Play = icon(PlayGlyph);
 export const Puzzle = icon(PuzzleGlyph);
 export const Redo2 = icon(Redo2Glyph);
+export const RefreshCw = icon(RefreshCwGlyph);
 export const Rotate3D = icon(Rotate3DGlyph);
 export const RotateCcw = icon(RotateCcwGlyph);
 export const ScanLine = icon(ScanLineGlyph);
