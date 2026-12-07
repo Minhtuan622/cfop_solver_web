@@ -11,8 +11,8 @@ export const learnSevenWords: Dictionary = {
     "Learn the 7×7 from zero",
   ],
   "learn.path.subtitle.777": [
-    "Ba chặng: làm quen, phương pháp Reduction cho khối lẻ lớn (ghép tâm, ghép cạnh quanh cạnh giữa, giải như 3×3, parity cạnh), rồi Yau, Hoya và giải mù. Nên giải được 5×5 và 6×6 trước.",
-    "Three stages: basics, the Reduction method for a big odd cube (centres, edges around the midge, 3×3 stage, edge parity), then Yau, Hoya and blindfolded solving. Be able to solve the 5×5 and 6×6 first.",
+    "Ba chặng: làm quen, phương pháp Reduction cho khối lẻ lớn (ghép tâm, ghép cạnh quanh cạnh giữa, giải như 3×3, parity cạnh), rồi Yau, Hoya và BLD. Nên giải được 5×5 và 6×6 trước.",
+    "Three stages: basics, the Reduction method for a big odd cube (centres, edges around the midge, 3×3 stage, edge parity), then Yau, Hoya and BLD. Be able to solve the 5×5 and 6×6 first.",
   ],
   "learn.stage.777.0.title": [
     "Làm quen 7×7",
@@ -35,8 +35,8 @@ export const learnSevenWords: Dictionary = {
     "Advanced",
   ],
   "learn.stage.777.2.summary": [
-    "Yau, Hoya, giải mù và tăng tốc. Mục tiêu Ao5 dưới 10 phút.",
-    "Yau, Hoya, blindfolded solving and speed. Goal: Ao5 under 10 minutes.",
+    "Yau, Hoya, BLD và tăng tốc. Mục tiêu Ao5 dưới 10 phút.",
+    "Yau, Hoya, BLD and speed. Goal: Ao5 under 10 minutes.",
   ],
   "learn.milestone.sevenBasic": [
     "3 lần giải 7×7 liên tiếp dưới 35 phút (ở Bấm giờ)",
@@ -251,8 +251,8 @@ export const learnSevenWords: Dictionary = {
     "Advanced directions",
   ],
   "learn.p7-advanced.summary": [
-    "Yau, Hoya và giải mù.",
-    "Yau, Hoya and blindfolded solving.",
+    "Yau, Hoya và BLD.",
+    "Yau, Hoya and BLD.",
   ],
   "learn.p7-advanced.step1": [
     "Reduction làm đủ tâm và cạnh rồi mới giải như 3×3. Yau và Hoya xen kẽ bước tâm với Cross để dùng Cross sớm và tiết kiệm nước.",
@@ -267,8 +267,8 @@ export const learnSevenWords: Dictionary = {
     "Hoya builds four centres first, the four cross edges, then the last two centres. Try both on the same scramble and keep the one that suits you.",
   ],
   "learn.p7-advanced.step4": [
-    "Giải mù 7×7 dùng 3-cycle cho wing, cạnh giữa, góc và sáu loại tâm; bài sau giải thích.",
-    "Blindfolded 7×7 uses 3-cycles for wings, midges, corners and the six kinds of centres; a later lesson explains it.",
+    "BLD 7×7 dùng 3-cycle cho wing, cạnh giữa, góc và sáu loại tâm; bài sau giải thích.",
+    "BLD 7×7 uses 3-cycles for wings, midges, corners and the six kinds of centres; a later lesson explains it.",
   ],
   "learn.p7-yau.title": [
     "Phương pháp Yau 7×7",
@@ -327,8 +327,8 @@ export const learnSevenWords: Dictionary = {
     "Step 5: solve F2L, OLL and PLL like a 3×3. Compare it with Yau on the same scramble.",
   ],
   "learn.p7-bld.title": [
-    "7×7 BLD (mù)",
-    "7×7 blindfolded",
+    "7×7 BLD",
+    "7×7 BLD",
   ],
   "learn.p7-bld.summary": [
     "Ghi nhớ wing, cạnh giữa, góc và tâm rồi giải bằng các 3-cycle.",
@@ -339,8 +339,8 @@ export const learnSevenWords: Dictionary = {
     "The idea is the same as the 5×5: each piece type has a fixed buffer. The chain of positions that the buffer piece and the following pieces must go to is what you memorise.",
   ],
   "learn.p7-bld.step2": [
-    "7×7 có các loại mảnh: góc, cạnh giữa, wing ngoài, wing trong và sáu loại tâm. Đây là bài giải mù có nhiều phần ghi nhớ nhất trong WCA.",
-    "The 7×7 has these piece types: corners, midges, outer wings, inner wings and six kinds of centres. It has the most memo of any WCA blindfolded event.",
+    "7×7 có các loại mảnh: góc, cạnh giữa, wing ngoài, wing trong và sáu loại tâm. Đây là bài BLD có nhiều phần ghi nhớ nhất trong WCA.",
+    "The 7×7 has these piece types: corners, midges, outer wings, inner wings and six kinds of centres. It has the most memo of any WCA BLD event.",
   ],
   "learn.p7-bld.step3": [
     "Mỗi hai ô trong dãy là một 3-cycle: buffer → ô thứ nhất → ô thứ hai, bằng commutator bọc bởi chuỗi chuẩn bị. Góc còn cần sửa xoắn, cạnh giữa còn cần sửa lật.",

@@ -9,6 +9,7 @@ import { learnWords } from "./learn";
 import { learnFiveWords } from "./learn5x5";
 import { learnSixWords } from "./learn6x6";
 import { learnSevenWords } from "./learn7x7";
+import { learnEventWords } from "./learnEvents";
 import { learnTrackWords } from "./learnTracks";
 import { playWords } from "./play";
 import { privacyWords } from "./privacy";
@@ -53,6 +54,7 @@ export const words: Dictionary = {
   ...privacyWords,
   ...learnWords,
   ...learnTrackWords,
+  ...learnEventWords,
   ...learnFiveWords,
   ...learnSixWords,
   ...learnSevenWords,

@@ -8,14 +8,18 @@ import { cn } from "@/lib/utils";
 import { PillTabs } from "@/components/ui/DesignSystem";
 import {
   TRACKS,
+  TRACK_GROUPS,
   TRACK_STAGES,
+  groupOfTrack,
   lessonsOfStage,
   lessonsOfTrack,
   stageKey,
   type LearnLesson,
+  type TrackGroupId,
   type TrackId,
 } from "../lib/curriculum";
 import {
+  isSingleStepMilestone,
   milestoneFor,
   nextLesson,
   readLearnProgress,
@@ -92,13 +96,24 @@ export function LearnPath() {
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
       <div className="flex max-w-4xl flex-col gap-3 sm:gap-6">
       <header className="flex flex-col gap-2">
+        <PillTabs<TrackGroupId>
+          variant="soft"
+          size="sm"
+          label={t("learn.group.label")}
+          value={groupOfTrack(track)}
+          onChange={group => chooseTrack(TRACK_GROUPS.find(item => item.id === group)!.tracks[group === "cube" ? 1 : 0]!)}
+          options={TRACK_GROUPS.map(group => ({ value: group.id, label: t(`learn.group.${group.id}`) }))}
+        />
         <PillTabs<TrackId>
           variant="soft"
           size="sm"
           label={t("learn.track.label")}
           value={track}
           onChange={chooseTrack}
-          options={TRACKS.map(id => ({ value: id, label: t(`learn.track.${id}`) }))}
+          options={TRACK_GROUPS.find(group => group.id === groupOfTrack(track))!.tracks.map(id => ({
+            value: id,
+            label: t(`learn.track.${id}`),
+          }))}
         />
         <h2 className="m-0 text-2xl font-semibold tracking-tight text-ink max-sm:sr-only">
           {t(track === "333" ? "learn.path.title" : `learn.path.title.${track}`)}
@@ -161,7 +176,7 @@ export function LearnPath() {
                   {t("learn.path.milestone")}: {t(`learn.milestone.${stage.milestone}`)}
                   {milestone.met
                     ? ` · ${t("learn.path.milestoneMet")}`
-                    : stage.milestone === "cfop" || stage.milestone === "twoSpeed" || stage.milestone === "fourSpeed" || stage.milestone === "fiveSpeed" || stage.milestone === "sixSpeed" || stage.milestone === "sevenSpeed"
+                    : isSingleStepMilestone(stage.milestone)
                       ? ""
                       : ` · ${t("learn.path.milestoneProgress", {
                           have: milestone.have,

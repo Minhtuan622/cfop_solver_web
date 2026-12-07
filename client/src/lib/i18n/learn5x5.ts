@@ -11,8 +11,8 @@ export const learnFiveWords: Dictionary = {
     "Learn the 5×5 from zero",
   ],
   "learn.path.subtitle.555": [
-    "Ba chặng: làm quen, phương pháp Reduction (tâm X và T, ghép cạnh, giải như 3×3, parity), rồi Yau, Hoya và giải mù. Nên giải được 3×3 và 4×4 trước.",
-    "Three stages: basics, the Reduction method (X and T centres, edge pairing, 3×3 stage, parity), then Yau, Hoya and blindfolded solving. Be able to solve the 3×3 and 4×4 first.",
+    "Ba chặng: làm quen, phương pháp Reduction (tâm X và T, ghép cạnh, giải như 3×3, parity), rồi Yau, Hoya và BLD. Nên giải được 3×3 và 4×4 trước.",
+    "Three stages: basics, the Reduction method (X and T centres, edge pairing, 3×3 stage, parity), then Yau, Hoya and BLD. Be able to solve the 3×3 and 4×4 first.",
   ],
   "learn.stage.555.0.title": [
     "Làm quen 5×5",
@@ -35,8 +35,8 @@ export const learnFiveWords: Dictionary = {
     "Advanced",
   ],
   "learn.stage.555.2.summary": [
-    "Yau, Hoya, giải mù, luyện L2E và tăng tốc. Mục tiêu Ao5 dưới 4 phút.",
-    "Yau, Hoya, blindfolded solving, L2E drills and speed. Goal: Ao5 under 4 minutes.",
+    "Yau, Hoya, BLD, luyện L2E và tăng tốc. Mục tiêu Ao5 dưới 4 phút.",
+    "Yau, Hoya, BLD, L2E drills and speed. Goal: Ao5 under 4 minutes.",
   ],
   "learn.milestone.fiveBasic": [
     "3 lần giải 5×5 liên tiếp dưới 15 phút (ở Bấm giờ)",
@@ -171,8 +171,8 @@ export const learnFiveWords: Dictionary = {
     "Midges keep their place relative to the centres (like 3×3 edges), so you only need to bring the two wings to the right midge. Pair edge by edge with the wing 3-cycle.",
   ],
   "learn.p5-edges.step3": [
-    "Công thức cạnh giữa 3-cycle đổi vòng ba cạnh giữa, hữu ích khi cần sửa cạnh giữa hoặc giải mù. Trong Reduction bạn ít khi cần đến.",
-    "The midge 3-cycle cycles three midges. It helps when fixing midges or solving blindfolded; Reduction rarely needs it.",
+    "Công thức cạnh giữa 3-cycle đổi vòng ba cạnh giữa, hữu ích khi cần sửa cạnh giữa hoặc BLD. Trong Reduction bạn ít khi cần đến.",
+    "The midge 3-cycle cycles three midges. It helps when fixing midges or in BLD; Reduction rarely needs it.",
   ],
   "learn.p5-edges.step4": [
     "Ghép hết 12 cạnh thì khối đã thành một 3×3 hợp lệ. Hai cạnh cuối là chỗ khó nhất, vì có thể cần công thức parity.",
@@ -207,12 +207,12 @@ export const learnFiveWords: Dictionary = {
     "The last two edges with mismatched wings.",
   ],
   "learn.p5-parity.step1": [
-    "5×5 ít parity hơn 4×4: khi ghép cạnh đúng cách, cạnh giữa quyết định vị trí nên khối cuối luôn là 3×3 hợp lệ.",
-    "The 5×5 has less parity than the 4×4: when edges are paired correctly, the midge decides the position so the final cube is always a valid 3×3.",
+    "5×5 chỉ có một loại parity, giống OLL parity của 4×4: một cạnh đã ghép xong bị lật. Không có PLL parity vì cạnh giữa cố định so với tâm nên hoán vị cạnh luôn khớp với hoán vị góc.",
+    "The 5×5 has only one kind of parity, like the 4×4's OLL parity: one paired edge ends up flipped. There is no PLL parity because the midges are fixed relative to the centres, so the edge permutation always matches the corner permutation.",
   ],
   "learn.p5-parity.step2": [
-    "Chỉ khi hai cạnh cuối cùng chưa ghép bị lệch wing (một wing đang ở sai cạnh) thì bạn cần công thức parity cạnh.",
-    "Only when the last two unpaired edges have mismatched wings (a wing sits on the wrong edge) do you need the edge parity algorithm.",
+    "Khi ghép cạnh theo cách thông thường, parity này xuất hiện trong khoảng một nửa số lượt giải. Nó lộ ra khi hai wing của một cạnh bị hoán đổi lúc ghép cạnh cuối, hoặc là một cạnh lật ở bước OLL của 3×3.",
+    "With the usual edge pairing this parity turns up in roughly half of your solves. It shows when the two wings of one edge are swapped during the last pairings, or as a single flipped edge at the 3×3 OLL step.",
   ],
   "learn.p5-parity.step3": [
     "Công thức parity cạnh 5×5 đổi chỗ hai góc, hai cạnh giữa và sáu wing; sau khi chạy xong, ghép lại các cạnh bị ảnh hưởng. Thử trên khối 3D bên dưới.",
@@ -227,8 +227,8 @@ export const learnFiveWords: Dictionary = {
     "Advanced directions",
   ],
   "learn.p5-advanced.summary": [
-    "Yau, Hoya và giải mù.",
-    "Yau, Hoya and blindfolded solving.",
+    "Yau, Hoya và BLD.",
+    "Yau, Hoya and BLD.",
   ],
   "learn.p5-advanced.step1": [
     "Reduction làm đủ tâm và cạnh rồi mới giải như 3×3. Yau và Hoya xen kẽ bước tâm với Cross để dùng Cross sớm và tiết kiệm nước.",
@@ -243,8 +243,8 @@ export const learnFiveWords: Dictionary = {
     "Hoya builds four centres first, the four cross edges, then the last two centres. Try both on the same scramble and keep the one that suits you.",
   ],
   "learn.p5-advanced.step4": [
-    "Giải mù 5×5 dùng các 3-cycle cho wing, góc, cạnh giữa và tâm; bài sau giải thích.",
-    "Blindfolded 5×5 uses 3-cycles for wings, corners, midges and centres; a later lesson explains it.",
+    "BLD 5×5 dùng các 3-cycle cho wing, góc, cạnh giữa và tâm; bài sau giải thích.",
+    "BLD 5×5 uses 3-cycles for wings, corners, midges and centres; a later lesson explains it.",
   ],
   "learn.p5-yau.title": [
     "Phương pháp Yau 5×5",
@@ -303,8 +303,8 @@ export const learnFiveWords: Dictionary = {
     "Step 5: solve F2L, OLL and PLL like a 3×3. Compare it with Yau on the same scramble.",
   ],
   "learn.p5-bld.title": [
-    "5×5 BLD (mù)",
-    "5×5 blindfolded",
+    "5×5 BLD",
+    "5×5 BLD",
   ],
   "learn.p5-bld.summary": [
     "Ghi nhớ wing, góc, cạnh giữa, tâm X và tâm T rồi giải bằng các 3-cycle.",

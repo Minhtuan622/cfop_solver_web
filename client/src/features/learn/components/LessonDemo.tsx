@@ -14,7 +14,22 @@ const DEMO_PUZZLES = {
   "555": { eventId: "555", puzzle: "5x5x5" },
   "666": { eventId: "666", puzzle: "6x6x6" },
   "777": { eventId: "777", puzzle: "7x7x7" },
+  pyram: { eventId: "pyram", puzzle: "pyraminx" },
+  skewb: { eventId: "skewb", puzzle: "skewb" },
+  minx: { eventId: "minx", puzzle: "megaminx" },
 } as const;
+
+/** Đảo một công thức: ký hiệu Megaminx dùng ++ và -- nên cần cách đảo riêng. */
+export function invertDemoAlgorithm(puzzle: keyof typeof DEMO_PUZZLES, alg: string): string {
+  if (puzzle === "minx")
+    return alg
+      .split(/\s+/)
+      .filter(Boolean)
+      .reverse()
+      .map(move => (move.endsWith("++") ? `${move.slice(0, -2)}--` : move.endsWith("--") ? `${move.slice(0, -2)}++` : move.endsWith("'") ? move.slice(0, -1) : `${move}'`))
+      .join(" ");
+  return invertAlgorithm(alg);
+}
 
 /**
  * Khối 3D cho một bài: chọn một công thức hoặc một nước, khối dựng lại tình huống rồi quay.
@@ -52,7 +67,7 @@ export function LessonDemo({ items, puzzle = "333" }: { items: readonly DemoItem
         <CubeAlgorithmReplay
           eventId={DEMO_PUZZLES[puzzle].eventId}
           puzzle={DEMO_PUZZLES[puzzle].puzzle}
-          scramble={invertAlgorithm(item.alg)}
+          scramble={invertDemoAlgorithm(puzzle, item.alg)}
           algorithm={item.alg}
           language={language}
           replayToken={token}

@@ -388,7 +388,7 @@ export const learnTrackWords: Dictionary = {
     "Bước 5: giải F2L, OLL và PLL như 3×3. Hoya và Yau khác nhau ở thứ tự ghép tâm và Cross; chọn cách nào cũng được, hãy thử cả hai trên cùng một scramble.",
     "Step 5: solve F2L, OLL and PLL like a 3×3. Hoya and Yau differ in the order of centres and cross; either works, so try both on the same scramble.",
   ],
-  "learn.p4-bld.title": ["4×4 BLD (mù)", "4×4 blindfolded"],
+  "learn.p4-bld.title": ["4×4 BLD", "4×4 BLD"],
   "learn.p4-bld.summary": ["Ghi nhớ wing, góc, tâm rồi giải bằng các 3-cycle.", "Memorise wings, corners and centres, then solve with 3-cycles."],
   "learn.p4-bld.step1": [
     "Ý tưởng: mỗi loại mảnh (wing, góc, tâm) có một mảnh đệm (buffer) cố định. Mảnh đang ở buffer thuộc về một ô nào đó; mảnh ở ô đó lại thuộc về ô kế tiếp… Dãy ô này là phần cần ghi nhớ.",
@@ -422,8 +422,8 @@ export const learnTrackWords: Dictionary = {
     "Open the Review tab, 4×4 lane, to see the OLL parity and PLL parity algorithms with a 3D cube.",
   ],
   "learn.p4-parity-review.step2": [
-    "Mỗi công thức parity cần luyện cho tay quen, vì bạn sẽ gặp chúng trong khoảng một nửa số lượt giải.",
-    "Drill each parity algorithm until your hands know it: you will meet them in roughly half of your solves.",
+    "Mỗi công thức parity cần luyện cho tay quen, vì mỗi loại parity xuất hiện trong khoảng một nửa số lượt giải, nên phần lớn lượt giải có ít nhất một loại.",
+    "Drill each parity algorithm until your hands know it: each kind turns up in roughly half of your solves, so most solves have at least one.",
   ],
   "learn.p4-parity-review.step3": [
     "Đặt mục tiêu: chạy công thức parity dưới 10 giây không dừng giữa chừng.",
