@@ -34,7 +34,7 @@ export const MENU_ITEM_CLASS =
   "flex w-full cursor-pointer select-none items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm text-ink transition-colors data-[highlighted]:bg-menu-hover data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50";
 export const MENU_ITEM_CHECKED_CLASS = "data-[state=checked]:font-semibold";
 export const MENU_LABEL_CLASS =
-  "px-3 pb-1 pt-2 text-xs font-semibold uppercase tracking-[0.12em] text-muted";
+  "px-3 pb-1 pt-2 text-xs font-semibold text-muted";
 
 export function MenuCheck() {
   return (

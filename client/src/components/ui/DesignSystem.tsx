@@ -283,10 +283,10 @@ export function RoundButton({
       label={label}
       icon={icon}
       className={cn(
-        "text-ink disabled:pointer-events-none",
-        tone === "soft" && "bg-surface-2 hover:bg-surface-3",
+        "disabled:pointer-events-none",
+        tone === "soft" && "bg-surface-2 text-ink hover:bg-surface-3",
         tone === "primary" &&
-          "bg-ink text-canvas hover:bg-primary-hover",
+          "bg-primary text-on-primary hover:bg-primary-hover",
         tone === "plain" &&
           "bg-transparent text-muted hover:bg-surface-2 hover:text-ink",
         size === "sm" && "h-9 w-9 text-base",

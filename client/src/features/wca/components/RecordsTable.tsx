@@ -91,7 +91,7 @@ export function RecordsTable({ rows, world, isWorld, ownBests }: Props) {
             </div>
             <dl className="m-0 grid grid-cols-2 gap-4">
               <div>
-                <dt className="mb-1 text-xs font-semibold uppercase tracking-[0.08em] text-muted">
+                <dt className="mb-1 text-xs font-semibold text-muted">
                   {t("wca.records.single")}
                 </dt>
                 <dd className="m-0">
@@ -106,7 +106,7 @@ export function RecordsTable({ rows, world, isWorld, ownBests }: Props) {
                 </dd>
               </div>
               <div>
-                <dt className="mb-1 text-xs font-semibold uppercase tracking-[0.08em] text-muted">
+                <dt className="mb-1 text-xs font-semibold text-muted">
                   {t("wca.records.average")}
                 </dt>
                 <dd className="m-0">

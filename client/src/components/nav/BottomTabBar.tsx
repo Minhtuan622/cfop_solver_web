@@ -59,7 +59,7 @@ export function BottomTabBar() {
           <MoreAccountCard session={session} onNavigate={() => setMoreOpen(false)} />
           {MORE_GROUPS.map(group => (
             <section key={group.id} aria-label={t(group.labelKey)}>
-              <p className="m-0 px-2 pb-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-muted">
+              <p className="m-0 px-2 pb-1.5 text-xs font-semibold text-muted">
                 {t(group.labelKey)}
               </p>
               <div className="grid grid-cols-2 gap-2">

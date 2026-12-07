@@ -137,7 +137,7 @@ function StudyStepSession({
           </div>
           <div className="flex min-w-0 flex-col gap-3">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-semibold tracking-[0.12em] text-muted uppercase">
+              <span className="text-xs font-semibold text-muted">
                 {fresh ? t("study.home.startLabel") : t("study.home.nextLabel")}
               </span>
               {nextIsReview ? (

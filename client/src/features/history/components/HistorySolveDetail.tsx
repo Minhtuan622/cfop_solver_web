@@ -124,7 +124,7 @@ export function HistorySolveDetail({
 
       {phases.length && phaseTotal > 0 ? (
         <div className="mt-5">
-          <h3 className="mb-2 text-xs font-semibold uppercase tracking-[0.12em] text-muted">{t("history.detail.phases")}</h3>
+          <h3 className="mb-2 text-xs font-semibold text-muted">{t("history.detail.phases")}</h3>
           <div className="flex h-3 overflow-hidden rounded-full bg-surface-2" role="img" aria-label={t("history.detail.phases")}>
             {phases.map(split => (
               <span key={split.phase} style={{ width: `${(split.elapsedMs / phaseTotal) * 100}%`, background: phaseColor(split.phase) }} />
@@ -144,7 +144,7 @@ export function HistorySolveDetail({
 
       {pauseRows.length ? (
         <div className="mt-5">
-          <h3 className="mb-2 text-xs font-semibold uppercase tracking-[0.12em] text-muted">{t("history.detail.pauses")}</h3>
+          <h3 className="mb-2 text-xs font-semibold text-muted">{t("history.detail.pauses")}</h3>
           <ul className="m-0 grid list-none grid-cols-1 gap-1 p-0 text-sm sm:grid-cols-3">
             {pauseRows.map(row => (
               <li

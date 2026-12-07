@@ -34,7 +34,7 @@ function CopyBlock({ label, text, mono = true, steps = false }: { label: string;
   return (
     <div className="rounded-panel bg-surface-2 p-3">
       <div className="mb-1 flex items-center justify-between gap-2">
-        <span className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">{label}</span>
+        <span className="text-xs font-semibold text-muted">{label}</span>
         <IconButton
           label={done ? t("records.wr.copied") : t("records.wr.copy", { what: label })}
           icon={done ? <Check className="text-base text-success" /> : <ClipboardCopy className="text-base" />}

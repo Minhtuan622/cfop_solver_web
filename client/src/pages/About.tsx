@@ -19,7 +19,7 @@ export default function About() {
   return (
     <div className={pageContainerClass("narrow", "flex flex-col gap-4 sm:gap-6")}>
       <header className="rounded-card bg-surface px-5 py-7 sm:px-10 sm:py-14">
-        <span className="inline-flex rounded-full bg-surface-2 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-muted">
+        <span className="inline-flex rounded-full bg-surface-2 px-3.5 py-1.5 text-xs font-semibold text-muted">
           {t("about.eyebrow")}
         </span>
         <h1 className="mt-4 max-w-2xl text-3xl font-bold tracking-tight text-ink sm:text-5xl">

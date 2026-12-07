@@ -46,7 +46,7 @@ export function WcaCompetitionRow({
         <span className="text-lg font-bold leading-none tabular-nums text-ink">
           {range.days}
         </span>
-        <span className="mt-1 text-xs font-semibold uppercase leading-tight tracking-wide text-muted">
+        <span className="mt-1 text-xs font-semibold leading-tight text-muted">
           {range.months}
         </span>
       </div>

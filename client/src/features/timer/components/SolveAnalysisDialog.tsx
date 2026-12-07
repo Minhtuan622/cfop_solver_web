@@ -216,7 +216,7 @@ export function SolveAnalysisDialog({
 
               <div className="col-span-12 flex flex-col gap-4 lg:col-span-5">
                 <section className="rounded-card bg-surface p-5">
-                  <p className="mb-1 text-sm font-semibold tracking-wide text-muted uppercase">
+                  <p className="mb-1 text-sm font-semibold text-muted">
                     {t("analysis.overview")}
                   </p>
                   <p className="mb-0 font-mono text-3xl font-bold tracking-tight">
@@ -236,7 +236,7 @@ export function SolveAnalysisDialog({
                 </section>
 
                 <section className="rounded-card bg-surface p-5">
-                  <p className="mb-2 text-sm font-semibold tracking-wide text-muted uppercase">
+                  <p className="mb-2 text-sm font-semibold text-muted">
                     {t("analysis.phases")}
                   </p>
                   <table className="w-full text-sm" data-testid="analysis-phases">
@@ -301,7 +301,7 @@ export function SolveAnalysisDialog({
                 </section>
 
                 <section className="rounded-card bg-surface p-5">
-                  <p className="mb-1 text-sm font-semibold tracking-wide text-muted uppercase">
+                  <p className="mb-1 text-sm font-semibold text-muted">
                     {t("analysis.pauses")}
                   </p>
                   {analysis.pauses.length ? (
@@ -328,7 +328,7 @@ export function SolveAnalysisDialog({
                 </section>
 
                 <section className="rounded-card bg-surface p-5">
-                  <p className="mb-1 text-sm font-semibold tracking-wide text-muted uppercase">
+                  <p className="mb-1 text-sm font-semibold text-muted">
                     {t("analysis.cases")}
                   </p>
                   {cases ? (
@@ -342,7 +342,7 @@ export function SolveAnalysisDialog({
                 </section>
 
                 <section className="rounded-card bg-surface p-5">
-                  <p className="mb-2 text-sm font-semibold tracking-wide text-muted uppercase">
+                  <p className="mb-2 text-sm font-semibold text-muted">
                     {t("analysis.vsSolver")}
                   </p>
                   {comparison.status === "ready" ? (

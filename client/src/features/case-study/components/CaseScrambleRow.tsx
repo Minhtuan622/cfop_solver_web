@@ -93,7 +93,7 @@ export function CaseScrambleRow({ eventId, scramble }: CasePractice) {
 
   return (
     <div className="mt-3 rounded-xl bg-surface-2 p-3 sm:mt-4" data-testid="case-scramble">
-      <p className="mb-1 text-xs font-semibold tracking-[0.12em] text-muted uppercase">
+      <p className="mb-1 text-xs font-semibold text-muted">
         {t("caseScramble.title")}
       </p>
       <p

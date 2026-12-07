@@ -588,6 +588,55 @@ export default function TimerLab() {
       latestEfficiency={latestEfficiency}
     />
   );
+  const stageScramble = !isMultiBlind && !scrambleLoading && !smartCubeActive && !bleTimer;
+  const scrambleBlock = (
+              <div
+                data-focus-hide
+                className="mx-auto max-w-4xl text-center"
+              >
+                {isMultiBlind ? (
+                  <MultiBlindScrambleList
+                    scrambles={multiBlindScrambles}
+                    loading={scrambleLoading}
+                  />
+                ) : (
+                  <p
+                    className={
+                      scrambleSize === "sm"
+                        ? "break-words text-balance mb-4 font-mono text-base sm:text-lg font-semibold leading-relaxed tracking-wide"
+                        : scrambleSize === "lg"
+                          ? "break-words text-balance mb-4 font-mono text-xl sm:text-3xl font-semibold leading-relaxed tracking-wide"
+                          : "break-words text-balance mb-4 font-mono text-lg sm:text-2xl font-semibold leading-relaxed tracking-wide"
+                    }
+                    aria-live="polite"
+                  >
+                    {scrambleLoading
+                      ? t("timer.generating", { event: eventLabel })
+                      : scramble}
+                  </p>
+                )}
+                {!isMultiBlind && !scrambleLoading && scramble ? (
+                  <div data-focus-hide className="mb-3 flex justify-center">
+                    <ScrambleSpeakButton scramble={scramble} />
+                  </div>
+                ) : null}
+                {isThreeByThree &&
+                !isMultiBlind &&
+                !scrambleLoading &&
+                scramble ? (
+                  <CrossLengthStrip
+                    scramble={scramble}
+                    className="justify-center max-sm:hidden"
+                  />
+                ) : null}
+                {scrambleError ? (
+                  <div className="rounded-panel px-4 py-3 text-sm bg-warning-soft text-ink mb-4">
+                    {scrambleError}
+                  </div>
+                ) : null}
+              </div>
+  );
+
   const previewBlock = (
   <div data-focus-hide className="mt-4 lg:mt-0">
     {!isMultiBlind &&
@@ -663,7 +712,7 @@ export default function TimerLab() {
                 data-focus-hide
                 className="flex flex-wrap items-center justify-between gap-3"
               >
-                <label className="order-1 min-w-0 flex-1 sm:w-64 sm:flex-none">
+                <label className="order-1 min-w-0 flex-1 sm:w-44 sm:flex-none">
                   <span className="sr-only">{t("timer.puzzle")}</span>
                   <Select
                     className="rounded-full px-3.5 py-2.5"
@@ -736,51 +785,7 @@ export default function TimerLab() {
                   {practiceBar}
                 </div>
               ) : null}
-              <div
-                data-focus-hide
-                className="mx-auto mt-6 max-w-4xl text-center"
-              >
-                {isMultiBlind ? (
-                  <MultiBlindScrambleList
-                    scrambles={multiBlindScrambles}
-                    loading={scrambleLoading}
-                  />
-                ) : (
-                  <p
-                    className={
-                      scrambleSize === "sm"
-                        ? "break-words text-balance mb-4 text-lg sm:text-xl font-semibold leading-snug tracking-wide"
-                        : scrambleSize === "lg"
-                          ? "break-words text-balance mb-4 text-2xl sm:text-4xl font-semibold leading-snug tracking-wide"
-                          : "break-words text-balance mb-4 text-xl sm:text-3xl font-semibold leading-snug tracking-wide"
-                    }
-                    aria-live="polite"
-                  >
-                    {scrambleLoading
-                      ? t("timer.generating", { event: eventLabel })
-                      : scramble}
-                  </p>
-                )}
-                {!isMultiBlind && !scrambleLoading && scramble ? (
-                  <div data-focus-hide className="mb-3 flex justify-center">
-                    <ScrambleSpeakButton scramble={scramble} />
-                  </div>
-                ) : null}
-                {isThreeByThree &&
-                !isMultiBlind &&
-                !scrambleLoading &&
-                scramble ? (
-                  <CrossLengthStrip
-                    scramble={scramble}
-                    className="justify-center max-sm:hidden"
-                  />
-                ) : null}
-                {scrambleError ? (
-                  <div className="rounded-panel px-4 py-3 text-sm bg-warning-soft text-ink mb-4">
-                    {scrambleError}
-                  </div>
-                ) : null}
-              </div>
+              {stageScramble ? null : <div className="mt-6">{scrambleBlock}</div>}
               <div className="mt-5">
                 <div>
                   <div data-focus-hide>
@@ -839,6 +844,7 @@ export default function TimerLab() {
                   ) : (
                     <SolveTimer
                       key={timerVersion}
+                      header={stageScramble ? scrambleBlock : undefined}
                       onComplete={recordSolve}
                       onModeChange={mode => {
                         setTimerRunning(mode === "running");

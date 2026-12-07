@@ -22,7 +22,7 @@ export function WcaCompetitionList({
           <div className="flex items-baseline justify-between gap-2 px-3">
             <h2
               id={`wca-month-${group.key}`}
-              className="text-xs font-semibold uppercase tracking-[0.08em] text-muted"
+              className="text-xs font-semibold text-muted"
             >
               {monthLabel(group.year, group.month, language)}
             </h2>

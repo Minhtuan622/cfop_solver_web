@@ -54,7 +54,7 @@ export function SolverFollowGuide({
     <section className="flex flex-col gap-3 rounded-card bg-surface p-4 sm:gap-4 sm:p-6" aria-label={t("solverWizard.step.follow")}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="mb-1 text-xs font-semibold tracking-[0.12em] text-muted uppercase">
+          <p className="mb-1 text-xs font-semibold text-muted">
             {chunkedSummary
               ? chunkedSummary
               : t("solverWizard.follow.stepOf", {

@@ -39,7 +39,7 @@ function Podium({ eventId, round }: { eventId: string; round: ResultRound }) {
     <ol className="m-0 mb-4 grid list-none gap-2 p-0 sm:grid-cols-3">
       {rows.map(row => (
         <li key={`${row.pos}-${row.name}`} className={cn("rounded-panel px-4 py-3", MEDAL_TONE[(row.pos ?? 1) - 1])}>
-          <p className="m-0 text-xs font-semibold uppercase tracking-wide text-muted">
+          <p className="m-0 text-xs font-semibold text-muted">
             {t(`wcax.medal.${row.pos}`)}
           </p>
           <p className="m-0 mt-0.5 text-sm font-semibold">
@@ -145,7 +145,7 @@ export function CompetitionResultsView({ competitionId }: { competitionId: strin
       </Select>
       {rounds.map(round => (
         <section key={round.roundTypeId}>
-          <h5 className="mb-2 mt-0 text-xs font-semibold uppercase tracking-wide text-muted">
+          <h5 className="mb-2 mt-0 text-xs font-semibold text-muted">
             {t(`wca.mine.round.${round.roundTypeId}`)} · {t("wcax.rows", { count: round.rows.length })}
           </h5>
           {isPodiumRound(round) ? <Podium eventId={current.eventId} round={round} /> : null}

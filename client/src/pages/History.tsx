@@ -340,7 +340,7 @@ export default function History() {
                 <>
                   {groups.map(group => (
                     <section key={group.key}>
-                      <h3 className="mb-1 mt-4 flex flex-wrap items-baseline justify-between gap-x-3 px-3 text-xs font-semibold uppercase tracking-[0.12em] text-muted">
+                      <h3 className="mb-1 mt-4 flex flex-wrap items-baseline justify-between gap-x-3 px-3 text-xs font-semibold text-muted">
                         <span>{groupLabel(group.createdAt)}</span>
                         <span className="font-normal normal-case tracking-normal">
                           {t("history.groupSummary", {

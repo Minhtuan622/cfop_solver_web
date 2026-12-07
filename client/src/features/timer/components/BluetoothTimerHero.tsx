@@ -80,7 +80,7 @@ export function BluetoothTimerHero({
       role="status"
       className="relative rounded-card px-4 py-10 text-center transition-colors duration-150 @container bg-surface-2"
     >
-      <div className="mb-4 flex items-center justify-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-muted">
+      <div className="mb-4 flex items-center justify-center gap-2 text-xs font-semibold text-muted">
         <Bluetooth className="text-base text-muted" aria-hidden="true" />
         <span>{t("timer.ble.heroLabel")}</span>
         <span aria-hidden="true">·</span>

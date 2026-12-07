@@ -33,7 +33,7 @@ export function StudySchedulePanel({
       <div className="p-5 sm:p-6">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="mb-1 text-sm font-semibold tracking-wide text-muted uppercase">
+            <p className="mb-1 text-sm font-semibold text-muted">
               {t("study.scheduleLabel")}
             </p>
             <h2 className="text-base font-semibold tracking-tight text-ink">

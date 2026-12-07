@@ -42,7 +42,7 @@ export function CasePracticeEmpty() {
   return (
     <section className="h-full rounded-card bg-surface">
       <div className="p-5 sm:p-6">
-        <p className="mb-1 text-sm font-semibold tracking-wide text-muted uppercase">
+        <p className="mb-1 text-sm font-semibold text-muted">
           {t("study.queueLabel")}
         </p>
         <h2 className="text-base font-semibold tracking-tight text-ink">
@@ -82,7 +82,7 @@ export function CasePracticePanel<Case extends { name: string; algorithm: string
     >
       <div className="flex items-center justify-between gap-3 px-4 py-3 sm:flex-wrap sm:px-6 sm:py-4">
         <div className="min-w-0">
-          <p className="mb-1 text-xs font-semibold tracking-[0.12em] text-muted uppercase max-sm:hidden">
+          <p className="mb-1 text-xs font-semibold text-muted max-sm:hidden">
             {caseLabel}
           </p>
           <h2 className="text-base font-semibold tracking-tight text-ink">
@@ -183,7 +183,7 @@ export function CasePracticePanel<Case extends { name: string; algorithm: string
           <div className="col-span-12 lg:col-span-5">
             <div className="h-full rounded-card bg-surface-2">
               <div className="p-4 sm:p-6">
-                <p className="mb-1 text-sm font-semibold tracking-wide text-muted uppercase max-sm:hidden">
+                <p className="mb-1 text-sm font-semibold text-muted max-sm:hidden">
                   {t("study.recallTitle")}
                 </p>
                 <h3 className="text-base font-semibold tracking-tight text-ink max-sm:hidden">
