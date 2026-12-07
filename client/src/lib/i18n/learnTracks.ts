@@ -388,7 +388,7 @@ export const learnTrackWords: Dictionary = {
     "Bước 5: giải F2L, OLL và PLL như 3×3. Hoya và Yau khác nhau ở thứ tự ghép tâm và Cross; chọn cách nào cũng được, hãy thử cả hai trên cùng một scramble.",
     "Step 5: solve F2L, OLL and PLL like a 3×3. Hoya and Yau differ in the order of centres and cross; either works, so try both on the same scramble.",
   ],
-  "learn.p4-bld.title": ["4×4 BLD (mù)", "4×4 blindfolded"],
+  "learn.p4-bld.title": ["4×4 BLD (bịt mắt)", "4×4 blindfolded"],
   "learn.p4-bld.summary": ["Ghi nhớ wing, góc, tâm rồi giải bằng các 3-cycle.", "Memorise wings, corners and centres, then solve with 3-cycles."],
   "learn.p4-bld.step1": [
     "Ý tưởng: mỗi loại mảnh (wing, góc, tâm) có một mảnh đệm (buffer) cố định. Mảnh đang ở buffer thuộc về một ô nào đó; mảnh ở ô đó lại thuộc về ô kế tiếp… Dãy ô này là phần cần ghi nhớ.",
