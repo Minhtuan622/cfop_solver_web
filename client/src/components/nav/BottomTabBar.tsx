@@ -36,6 +36,7 @@ export function BottomTabBar() {
     <>
       <nav
         data-focus-hide
+        data-kb-hide
         aria-label={t("nav.main")}
         className="fixed inset-x-2 bottom-2 z-40 flex items-stretch gap-1 rounded-card bg-surface px-1.5 pt-1.5 pb-tabbar-bar md:hidden"
       >

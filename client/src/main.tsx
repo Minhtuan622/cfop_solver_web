@@ -5,6 +5,7 @@ import { createTRPCClient, httpBatchLink } from "@trpc/client";
 import type { AppRouter } from "../../server/routers";
 import { apiBaseUrl, apiFetch, isNativeApp, listenForNativeSignIn, syncNativeStatusBar } from "@/lib/nativeApp";
 import { listenForNativePushTap } from "@/lib/nativePush";
+import { installVirtualKeyboard } from "@/lib/virtualKeyboard";
 import { startErrorReports, startWebVitals } from "@/lib/webVitals";
 import { createRoot } from "react-dom/client";
 import type { ComponentType, ReactElement } from "react";
@@ -13,6 +14,8 @@ import App from "./App";
 import "sonner/dist/styles.css";
 import "./index.css";
 import "./styles/cube.css";
+
+installVirtualKeyboard();
 
 window.addEventListener("unhandledrejection", event => {
   const reason = event.reason as

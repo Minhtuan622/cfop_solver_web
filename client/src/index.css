@@ -331,6 +331,16 @@
 @utility pb-tabbar {
   padding-bottom: calc(5.75rem + env(safe-area-inset-bottom));
 }
+/* Bàn phím ảo: `--kb-inset` do lib/virtualKeyboard đặt. Phần tử fixed ở đáy nhích lên trên bàn phím. */
+:root {
+  --kb-inset: 0px;
+}
+@utility bottom-kb {
+  bottom: var(--kb-inset);
+}
+html[data-kb="open"] [data-kb-hide] {
+  display: none !important;
+}
 @utility pb-tabbar-bar {
   padding-bottom: calc(0.375rem + env(safe-area-inset-bottom));
 }
