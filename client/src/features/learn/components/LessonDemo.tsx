@@ -17,6 +17,7 @@ const DEMO_PUZZLES = {
   pyram: { eventId: "pyram", puzzle: "pyraminx" },
   skewb: { eventId: "skewb", puzzle: "skewb" },
   minx: { eventId: "minx", puzzle: "megaminx" },
+  fto: { eventId: "fto", puzzle: "fto" },
 } as const;
 
 /** Đảo một công thức: ký hiệu Megaminx dùng ++ và -- nên cần cách đảo riêng. */
