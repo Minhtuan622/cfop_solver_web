@@ -29,7 +29,7 @@ export function SolverF2LOptions({
       >
         <Button
           type="button"
-          variant={!preferredSlot ? "primary" : "secondary"}
+          variant={!preferredSlot ? "selected" : "secondary"}
           size="sm"
           aria-pressed={!preferredSlot}
           onClick={() => onPreferredSlotChange(undefined)}
@@ -40,7 +40,7 @@ export function SolverF2LOptions({
           <Button
             key={slot}
             type="button"
-            variant={preferredSlot === slot ? "primary" : "secondary"}
+            variant={preferredSlot === slot ? "selected" : "secondary"}
             size="sm"
             aria-pressed={preferredSlot === slot}
             disabled={excludedSlots.includes(slot)}

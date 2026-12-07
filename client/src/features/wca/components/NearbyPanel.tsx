@@ -116,7 +116,7 @@ export function NearbyPanel() {
             </option>
           ))}
         </Select>
-        <Button type="button" variant={origin ? "primary" : "secondary"} size="sm" onClick={origin ? () => setOrigin(null) : locate}>
+        <Button type="button" variant={origin ? "selected" : "secondary"} size="sm" onClick={origin ? () => setOrigin(null) : locate}>
           <GeoAlt className="text-sm" aria-hidden="true" />
           {origin ? t("wcax.nearby.sortByDate") : t("wcax.nearby.useLocation")}
         </Button>

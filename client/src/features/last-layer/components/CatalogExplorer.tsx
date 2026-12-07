@@ -289,7 +289,7 @@ export function CatalogExplorer({
         <div className="mt-3 flex flex-wrap items-center gap-2 sm:mt-4">
           <Button
             type="button"
-            variant={onlyUnmastered ? "primary" : "soft"}
+            variant={onlyUnmastered ? "selected" : "soft"}
             size="sm"
             onClick={() => setOnlyUnmastered(value => !value)}
             aria-pressed={onlyUnmastered}
@@ -299,7 +299,7 @@ export function CatalogExplorer({
           {focusStorageKey ? (
             <Button
               type="button"
-              variant={focusActive ? "primary" : "soft"}
+              variant={focusActive ? "selected" : "soft"}
               size="sm"
               onClick={() => setFocusOpen(value => !value)}
               aria-pressed={focusActive}
@@ -344,7 +344,7 @@ export function CatalogExplorer({
               {onMasteredChange ? (
                 <Button
                   type="button"
-                  variant={selectionMode ? "primary" : "secondary"}
+                  variant={selectionMode ? "selected" : "secondary"}
                   size="sm"
                   aria-pressed={selectionMode}
                   className="ml-auto"

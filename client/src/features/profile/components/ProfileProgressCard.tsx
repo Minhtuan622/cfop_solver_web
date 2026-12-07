@@ -35,7 +35,7 @@ export function ProfileProgressCard({
                 range => (
                   <Button
                     variant={
-                      progressRange === range ? "primary" : "secondary"
+                      progressRange === range ? "selected" : "secondary"
                     }
                     size="sm"
                     key={range}

@@ -96,7 +96,7 @@ export default function Daily() {
             key={id}
             role="tab"
             aria-selected={id === eventId}
-            variant={id === eventId ? "primary" : "secondary"}
+            variant={id === eventId ? "selected" : "secondary"}
             size="sm"
             type="button"
             onClick={() => {
@@ -146,7 +146,7 @@ export default function Daily() {
                 <p className="m-0 text-xs text-muted">{t("daily.oneAttempt")}</p>
                 <div className="flex flex-wrap gap-2">
                   {(["none", "+2", "DNF"] as const).map(option => (
-                    <Button key={option} variant={pending.penalty === option ? "primary" : "secondary"} size="sm" type="button" onClick={() => setPending({ ...pending, penalty: option })}>
+                    <Button key={option} variant={pending.penalty === option ? "selected" : "secondary"} size="sm" type="button" onClick={() => setPending({ ...pending, penalty: option })}>
                       {option === "none" ? t("timer.noPenalty") : option}
                     </Button>
                   ))}
@@ -215,7 +215,7 @@ export default function Daily() {
           >
             <div role="tablist" aria-label={t("daily.period")} className="mb-3 flex gap-2">
               {(["day", "week"] as const).map(option => (
-                <Button key={option} role="tab" aria-selected={period === option} variant={period === option ? "primary" : "secondary"} size="sm" type="button" onClick={() => setPeriod(option)}>
+                <Button key={option} role="tab" aria-selected={period === option} variant={period === option ? "selected" : "secondary"} size="sm" type="button" onClick={() => setPeriod(option)}>
                   {t(option === "day" ? "daily.periodDay" : "daily.periodWeek")}
                 </Button>
               ))}

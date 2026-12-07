@@ -65,7 +65,7 @@ export function LatestSolveBar({
         {(["+2", "DNF"] as const).map(penalty => (
           <Button
             key={penalty}
-            variant={entry.penalty === penalty ? "primary" : "secondary"}
+            variant={entry.penalty === penalty ? "selected" : "secondary"}
             size="sm"
             type="button"
             aria-pressed={entry.penalty === penalty}

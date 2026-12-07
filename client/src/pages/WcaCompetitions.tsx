@@ -142,7 +142,7 @@ export default function WcaCompetitions() {
             id={`wca-tab-${id}`}
             aria-selected={tab === id}
             aria-controls={`wca-panel-${id}`}
-            variant={tab === id ? "primary" : "secondary"}
+            variant={tab === id ? "selected" : "secondary"}
             size="sm"
             className="shrink-0"
             onClick={() => setTab(id)}

@@ -118,7 +118,7 @@ export function CaseScrambleRow({ eventId, scramble }: CasePractice) {
         {canAuf ? (
           <>
             <Button
-              variant={auf ? "primary" : "soft"}
+              variant={auf ? "selected" : "soft"}
               size="sm"
               aria-pressed={auf}
               onClick={() => setAuf(value => !value)}

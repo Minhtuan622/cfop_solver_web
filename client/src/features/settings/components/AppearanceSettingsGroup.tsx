@@ -19,7 +19,7 @@ function ExperienceSwitch() {
         <Button
           key={id}
           size="sm"
-          variant={value === id ? "primary" : "secondary"}
+          variant={value === id ? "selected" : "secondary"}
           aria-pressed={value === id}
           onClick={() => {
             writeExperience(id);

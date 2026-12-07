@@ -40,7 +40,7 @@ export function CompetitionExplorer({
             type="button"
             role="tab"
             aria-selected={section === id}
-            variant={section === id ? "primary" : "secondary"}
+            variant={section === id ? "selected" : "secondary"}
             size="sm"
             onClick={() => setSection(id)}
           >

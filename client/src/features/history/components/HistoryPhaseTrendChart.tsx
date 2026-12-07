@@ -44,7 +44,7 @@ export function HistoryPhaseTrendChart({ rows }: { rows: PhaseTrendRow[] }) {
           {PHASE_TREND_ORDER.map(item => (
             <Button
               key={item}
-              variant={phase === item ? "primary" : "soft"}
+              variant={phase === item ? "selected" : "soft"}
               size="xs"
               aria-pressed={phase === item}
               onClick={() => setPhase(item)}
