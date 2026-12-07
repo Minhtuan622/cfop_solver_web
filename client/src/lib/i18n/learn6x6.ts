@@ -11,8 +11,8 @@ export const learnSixWords: Dictionary = {
     "Learn the 6×6 from zero",
   ],
   "learn.path.subtitle.666": [
-    "Ba chặng: làm quen, phương pháp Reduction cho khối chẵn (ghép tâm, ghép hai loại wing, giải như 3×3, parity), rồi Yau, Hoya và giải BLD. Nên giải được 4×4 và 5×5 trước.",
-    "Three stages: basics, the Reduction method for an even cube (centres, both wing types, 3×3 stage, parity), then Yau, Hoya and BLD solving. Be able to solve the 4×4 and 5×5 first.",
+    "Ba chặng: làm quen, phương pháp Reduction cho khối chẵn (ghép tâm, ghép hai loại wing, giải như 3×3, parity), rồi Yau, Hoya và BLD. Nên giải được 4×4 và 5×5 trước.",
+    "Three stages: basics, the Reduction method for an even cube (centres, both wing types, 3×3 stage, parity), then Yau, Hoya and BLD. Be able to solve the 4×4 and 5×5 first.",
   ],
   "learn.stage.666.0.title": [
     "Làm quen 6×6",
@@ -35,8 +35,8 @@ export const learnSixWords: Dictionary = {
     "Advanced",
   ],
   "learn.stage.666.2.summary": [
-    "Yau, Hoya, giải BLD và tăng tốc. Mục tiêu Ao5 dưới 7 phút.",
-    "Yau, Hoya, BLD solving and speed. Goal: Ao5 under 7 minutes.",
+    "Yau, Hoya, BLD và tăng tốc. Mục tiêu Ao5 dưới 7 phút.",
+    "Yau, Hoya, BLD and speed. Goal: Ao5 under 7 minutes.",
   ],
   "learn.milestone.sixBasic": [
     "3 lần giải 6×6 liên tiếp dưới 25 phút (ở Bấm giờ)",
@@ -227,8 +227,8 @@ export const learnSixWords: Dictionary = {
     "Advanced directions",
   ],
   "learn.p6-advanced.summary": [
-    "Yau, Hoya và giải BLD.",
-    "Yau, Hoya and BLD solving.",
+    "Yau, Hoya và BLD.",
+    "Yau, Hoya and BLD.",
   ],
   "learn.p6-advanced.step1": [
     "Reduction làm đủ tâm và cạnh rồi mới giải như 3×3. Yau và Hoya xen kẽ bước tâm với Cross để dùng Cross sớm và tiết kiệm nước.",
@@ -243,7 +243,7 @@ export const learnSixWords: Dictionary = {
     "Hoya builds four centres first, the four cross edges, then the last two centres. Try both on the same scramble and keep the one that suits you.",
   ],
   "learn.p6-advanced.step4": [
-    "Giải BLD 6×6 dùng các 3-cycle cho wing, góc và tâm; bài sau giải thích.",
+    "BLD 6×6 dùng các 3-cycle cho wing, góc và tâm; bài sau giải thích.",
     "BLD 6×6 uses 3-cycles for wings, corners and centres; a later lesson explains it.",
   ],
   "learn.p6-yau.title": [

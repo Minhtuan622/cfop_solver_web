@@ -422,8 +422,8 @@ export const learnTrackWords: Dictionary = {
     "Open the Review tab, 4×4 lane, to see the OLL parity and PLL parity algorithms with a 3D cube.",
   ],
   "learn.p4-parity-review.step2": [
-    "Mỗi công thức parity cần luyện cho tay quen, vì bạn sẽ gặp chúng trong khoảng một nửa số lượt giải.",
-    "Drill each parity algorithm until your hands know it: you will meet them in roughly half of your solves.",
+    "Mỗi công thức parity cần luyện cho tay quen, vì mỗi loại parity xuất hiện trong khoảng một nửa số lượt giải, nên phần lớn lượt giải có ít nhất một loại.",
+    "Drill each parity algorithm until your hands know it: each kind turns up in roughly half of your solves, so most solves have at least one.",
   ],
   "learn.p4-parity-review.step3": [
     "Đặt mục tiêu: chạy công thức parity dưới 10 giây không dừng giữa chừng.",

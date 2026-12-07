@@ -3,11 +3,42 @@
  * Chữ của bài nằm trong `lib/i18n/learn.ts` (khoá `learn.<id bài>.title|summary|step1..N`).
  */
 
+import {
+  BLD_LESSONS,
+  CLOCK_LESSONS,
+  FIVE_BLD_LESSONS,
+  FMC_LESSONS,
+  FOUR_BLD_LESSONS,
+  MEGAMINX_LESSONS,
+  MULTI_BLD_LESSONS,
+  OH_LESSONS,
+  PYRAMINX_LESSONS,
+  SKEWB_LESSONS,
+  SQUARE_ONE_LESSONS,
+} from "./curriculumEvents";
+
 export type StageId = 0 | 1 | 2 | 3;
 
-/** Loại khối có lộ trình riêng: 3×3 (mặc định), 2×2, 4×4, 5×5, 6×6 và 7×7. */
-export type TrackId = "333" | "222" | "444" | "555" | "666" | "777";
-export const TRACKS: readonly TrackId[] = ["333", "222", "444", "555", "666", "777"];
+/** Event có lộ trình riêng: 3×3 (mặc định), các khối NxN, OH, BLD, MBLD, FMC và các puzzle khác. Mã theo event WCA. */
+export type TrackId =
+  | "333" | "222" | "444" | "555" | "666" | "777"
+  | "333oh" | "333bf" | "333fm" | "333mbf" | "444bf" | "555bf"
+  | "pyram" | "skewb" | "minx" | "sq1" | "clock";
+export const TRACKS: readonly TrackId[] = [
+  "222", "333", "444", "555", "666", "777",
+  "333oh", "333bf", "333fm", "333mbf", "444bf", "555bf",
+  "pyram", "skewb", "minx", "sq1", "clock",
+];
+
+/** Nhóm event trên bộ chọn loại khối của tab Lộ trình. */
+export type TrackGroupId = "cube" | "special" | "other";
+export const TRACK_GROUPS: readonly { id: TrackGroupId; tracks: readonly TrackId[] }[] = [
+  { id: "cube", tracks: ["222", "333", "444", "555", "666", "777"] },
+  { id: "special", tracks: ["333oh", "333bf", "333fm", "333mbf", "444bf", "555bf"] },
+  { id: "other", tracks: ["pyram", "skewb", "minx", "sq1", "clock"] },
+];
+export const groupOfTrack = (track: TrackId): TrackGroupId =>
+  TRACK_GROUPS.find(group => group.tracks.includes(track))!.id;
 
 /** Mốc qua chặng. `lessons`: học hết các bài của chặng; còn lại đo bằng dữ liệu Bấm giờ. */
 export type MilestoneKind =
@@ -25,7 +56,11 @@ export type MilestoneKind =
   | "sixBasic"
   | "sixSpeed"
   | "sevenBasic"
-  | "sevenSpeed";
+  | "sevenSpeed"
+  | "ohBasic" | "ohSpeed"
+  | "bfBasic" | "bfSpeed" | "bf4Basic" | "bf4Speed" | "bf5Basic" | "bf5Speed"
+  | "pyBasic" | "pySpeed" | "skBasic" | "skSpeed" | "mxBasic" | "mxSpeed"
+  | "sqBasic" | "sqSpeed" | "ckBasic" | "ckSpeed";
 
 export type LearnAlg = {
   /** Tên hiển thị (tên công thức quốc tế, không dịch). */
@@ -50,7 +85,7 @@ export type LearnLesson = {
   /** Bài đặc biệt có phần tương tác riêng. */
   kind?: "notation" | "glossary" | "quiz";
   /** Khối dùng cho các alg minh hoạ; mặc định 3×3. */
-  demo?: "222" | "444" | "555" | "666" | "777";
+  demo?: "222" | "444" | "555" | "666" | "777" | "pyram" | "skewb" | "minx";
 };
 
 export type LearnStage = {
@@ -566,6 +601,12 @@ export const SEVEN_LESSONS: readonly LearnLesson[] = [
   { id: "p7-speed", stage: 2, steps: 4, action: { href: "/timer", labelKey: "learn.action.timer" } },
 ];
 
+const eventStages = (basic: MilestoneKind, speed: MilestoneKind): readonly LearnStage[] => [
+  { id: 0, milestone: "lessons" },
+  { id: 1, milestone: basic },
+  { id: 2, milestone: speed },
+];
+
 export const TRACK_STAGES: Record<TrackId, readonly LearnStage[]> = {
   "333": STAGES,
   "222": [
@@ -593,13 +634,43 @@ export const TRACK_STAGES: Record<TrackId, readonly LearnStage[]> = {
     { id: 1, milestone: "sevenBasic" },
     { id: 2, milestone: "sevenSpeed" },
   ],
+  "333oh": eventStages("ohBasic", "ohSpeed"),
+  "333bf": eventStages("bfBasic", "bfSpeed"),
+  "333fm": eventStages("lessons", "lessons"),
+  "333mbf": eventStages("lessons", "lessons"),
+  "444bf": eventStages("bf4Basic", "bf4Speed"),
+  "555bf": eventStages("bf5Basic", "bf5Speed"),
+  pyram: eventStages("pyBasic", "pySpeed"),
+  skewb: eventStages("skBasic", "skSpeed"),
+  minx: eventStages("mxBasic", "mxSpeed"),
+  sq1: eventStages("sqBasic", "sqSpeed"),
+  clock: eventStages("ckBasic", "ckSpeed"),
+};
+
+const TRACK_LESSONS: Record<TrackId, readonly LearnLesson[]> = {
+  "333": LESSONS,
+  "222": TWO_LESSONS,
+  "444": FOUR_LESSONS,
+  "555": FIVE_LESSONS,
+  "666": SIX_LESSONS,
+  "777": SEVEN_LESSONS,
+  "333oh": OH_LESSONS,
+  "333bf": BLD_LESSONS,
+  "333fm": FMC_LESSONS,
+  "333mbf": MULTI_BLD_LESSONS,
+  "444bf": FOUR_BLD_LESSONS,
+  "555bf": FIVE_BLD_LESSONS,
+  pyram: PYRAMINX_LESSONS,
+  skewb: SKEWB_LESSONS,
+  minx: MEGAMINX_LESSONS,
+  sq1: SQUARE_ONE_LESSONS,
+  clock: CLOCK_LESSONS,
 };
 
 /** Mọi bài của mọi loại khối (id không trùng nhau). */
-export const ALL_LESSONS: readonly LearnLesson[] = [...LESSONS, ...TWO_LESSONS, ...FOUR_LESSONS, ...FIVE_LESSONS, ...SIX_LESSONS, ...SEVEN_LESSONS];
+export const ALL_LESSONS: readonly LearnLesson[] = TRACKS.flatMap(track => TRACK_LESSONS[track]);
 
-export const lessonsOfTrack = (track: TrackId): readonly LearnLesson[] =>
-  track === "222" ? TWO_LESSONS : track === "444" ? FOUR_LESSONS : track === "555" ? FIVE_LESSONS : track === "666" ? SIX_LESSONS : track === "777" ? SEVEN_LESSONS : LESSONS;
+export const lessonsOfTrack = (track: TrackId): readonly LearnLesson[] => TRACK_LESSONS[track];
 
 export const lessonsOfStage = (stage: StageId, track: TrackId = "333"): LearnLesson[] =>
   lessonsOfTrack(track).filter(lesson => lesson.stage === stage);

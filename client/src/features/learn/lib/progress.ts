@@ -94,10 +94,76 @@ export function averageOfFive(history: readonly SolveHistoryEntry[], eventId = "
   return middle.reduce((sum, time) => sum + time, 0) / 3;
 }
 
+/** Các lượt gần nhất của một event (mới trước), tối đa `count`. */
+const lastSolves = (history: readonly SolveHistoryEntry[], count: number, eventId: string) =>
+  [...history].filter(entry => entry.eventId === eventId).sort((a, b) => b.createdAt - a.createdAt).slice(0, count);
+
+/** Số lượt không DNF trong `window` lượt gần nhất (BLD: đo tỉ lệ thành công). */
+const successesIn = (history: readonly SolveHistoryEntry[], need: number, window: number, eventId: string): Milestone => {
+  const have = lastSolves(history, window, eventId).filter(entry => solveMs(entry) !== null).length;
+  return { met: have >= need, have: Math.min(have, need), need };
+};
+
+/** Có lượt nào không DNF nhanh hơn `limitMs` (trong toàn bộ lịch sử event). */
+const bestUnder = (history: readonly SolveHistoryEntry[], limitMs: number, eventId: string): Milestone => {
+  const met = history.some(entry => {
+    const time = entry.eventId === eventId ? solveMs(entry) : null;
+    return time !== null && time < limitMs;
+  });
+  return { met, have: met ? 1 : 0, need: 1 };
+};
+
 const averageUnder = (history: readonly SolveHistoryEntry[], limitMs: number, eventId: string): Milestone => {
   const average = averageOfFive(history, eventId);
   return { met: average !== null && average < limitMs, have: average === null ? 0 : 1, need: 1 };
 };
+
+/** Mốc đo bằng dữ liệu Bấm giờ của từng event; mốc không có ở đây là mốc cũ của 3×3 và 2×2 đến 7×7 (bên dưới). */
+export type MilestoneRule =
+  | { type: "streak"; eventId: string; limitMs: number; need: number }
+  | { type: "average"; eventId: string; limitMs: number }
+  | { type: "success"; eventId: string; need: number; window: number }
+  | { type: "best"; eventId: string; limitMs: number };
+
+export const EVENT_MILESTONES: Partial<Record<MilestoneKind, MilestoneRule>> = {
+  ohBasic: { type: "streak", eventId: "333oh", limitMs: 120_000, need: 5 },
+  ohSpeed: { type: "average", eventId: "333oh", limitMs: 60_000 },
+  bfBasic: { type: "success", eventId: "333bf", need: 3, window: 10 },
+  bfSpeed: { type: "best", eventId: "333bf", limitMs: 180_000 },
+  bf4Basic: { type: "success", eventId: "444bf", need: 1, window: 10 },
+  bf4Speed: { type: "best", eventId: "444bf", limitMs: 900_000 },
+  bf5Basic: { type: "success", eventId: "555bf", need: 1, window: 10 },
+  bf5Speed: { type: "best", eventId: "555bf", limitMs: 1_800_000 },
+  pyBasic: { type: "streak", eventId: "pyram", limitMs: 90_000, need: 5 },
+  pySpeed: { type: "average", eventId: "pyram", limitMs: 10_000 },
+  skBasic: { type: "streak", eventId: "skewb", limitMs: 90_000, need: 5 },
+  skSpeed: { type: "average", eventId: "skewb", limitMs: 15_000 },
+  mxBasic: { type: "streak", eventId: "minx", limitMs: 600_000, need: 3 },
+  mxSpeed: { type: "average", eventId: "minx", limitMs: 120_000 },
+  sqBasic: { type: "streak", eventId: "sq1", limitMs: 600_000, need: 3 },
+  sqSpeed: { type: "average", eventId: "sq1", limitMs: 60_000 },
+  ckBasic: { type: "streak", eventId: "clock", limitMs: 120_000, need: 5 },
+  ckSpeed: { type: "average", eventId: "clock", limitMs: 20_000 },
+};
+
+/** Mốc dạng Ao5 hoặc "tốt nhất" không có tiến độ từng phần để hiển thị. */
+export const isSingleStepMilestone = (kind: MilestoneKind): boolean => {
+  const rule = EVENT_MILESTONES[kind];
+  return rule ? rule.type === "average" || rule.type === "best" : /Speed$/.test(kind) || kind === "cfop";
+};
+
+function eventMilestone(rule: MilestoneRule, history: readonly SolveHistoryEntry[]): Milestone {
+  switch (rule.type) {
+    case "streak":
+      return streakUnder(history, rule.limitMs, rule.need, rule.eventId);
+    case "average":
+      return averageUnder(history, rule.limitMs, rule.eventId);
+    case "success":
+      return successesIn(history, rule.need, rule.window, rule.eventId);
+    case "best":
+      return bestUnder(history, rule.limitMs, rule.eventId);
+  }
+}
 
 export function milestoneFor(
   kind: MilestoneKind,
@@ -105,6 +171,8 @@ export function milestoneFor(
   history: readonly SolveHistoryEntry[],
   lessons: { done: number; total: number } = { done: 0, total: 0 },
 ): Milestone {
+  const rule = EVENT_MILESTONES[kind];
+  if (rule) return eventMilestone(rule, history);
   switch (kind) {
     case "quiz":
       return { met: progress.quizBest >= QUIZ_PASS, have: progress.quizBest, need: QUIZ_PASS };
@@ -136,5 +204,7 @@ export function milestoneFor(
       return streakUnder(history, 2_100_000, 3, "777");
     case "sevenSpeed":
       return averageUnder(history, 600_000, "777");
+    default:
+      return { met: false, have: 0, need: 0 };
   }
 }
