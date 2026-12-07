@@ -135,9 +135,9 @@ export function TimerRecentContent(props: TimerRecentProps) {
 export function TimerRecentAside({ extra, ...props }: TimerRecentProps & { extra?: ReactNode }) {
   const { t } = useLanguage();
   return (
-    <aside data-focus-hide aria-labelledby="timer-recent-heading" className="hidden lg:col-span-4 lg:block">
-      <div className="sticky top-4 flex flex-col gap-4">
-        <div className="rounded-card bg-surface p-4">
+    <aside data-focus-hide aria-labelledby="timer-recent-heading" className="col-span-12 mx-auto hidden w-full max-w-3xl lg:block">
+      <div className="flex flex-col gap-4">
+        <div className="p-1">
           <h2 id="timer-recent-heading" className="mb-2 px-1 text-base font-semibold tracking-tight">
             {t("timer.recent.title")}
           </h2>
@@ -161,7 +161,7 @@ export function TimerRecentSheet({
   const setOpen = onOpenChange ?? setOwnOpen;
   return (
     <>
-      <div data-focus-hide data-kb-hide className="max-sm:hidden fixed inset-x-0 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-30 px-4 md:bottom-4 lg:hidden">
+      <div data-focus-hide data-kb-hide className="hidden fixed inset-x-0 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-30 px-4 md:bottom-4 lg:hidden">
         <button
           type="button"
           onClick={() => setOpen(true)}
@@ -179,5 +179,48 @@ export function TimerRecentSheet({
         <TimerRecentContent {...props} />
       </Sheet>
     </>
+  );
+}
+
+/** Hàng số liệu gọn ngay dưới đồng hồ (bố cục Tập trung). */
+export function TimerFocusStats({
+  isMultiBlind,
+  pb,
+  averages,
+  count,
+  formatMetric,
+  onSelectMetric,
+}: Pick<TimerRecentProps, "isMultiBlind" | "pb" | "averages" | "formatMetric" | "onSelectMetric"> & { count: number }) {
+  const { t } = useLanguage();
+  return (
+    <div data-focus-hide className="mx-auto mt-6 flex max-w-xl justify-center gap-2 text-center sm:gap-6">
+      {!isMultiBlind ? (
+        <>
+          <FocusStat label="Ao5" value={formatMetric(averages.ao5)} enabled={averages.ao5 !== undefined} onClick={() => onSelectMetric("ao5")} />
+          <FocusStat label="Ao12" value={formatMetric(averages.ao12)} enabled={averages.ao12 !== undefined} onClick={() => onSelectMetric("ao12")} />
+        </>
+      ) : null}
+      <FocusStat
+        label={isMultiBlind ? t("timer.bestScore") : t("timer.focus.best")}
+        value={formatMetric(pb)}
+        enabled={pb !== undefined}
+        onClick={() => onSelectMetric("pb")}
+      />
+      <FocusStat label={t("timer.focus.count")} value={String(count)} enabled={false} onClick={() => undefined} />
+    </div>
+  );
+}
+
+function FocusStat({ label, value, enabled, onClick }: { label: string; value: string; enabled: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      disabled={!enabled}
+      onClick={onClick}
+      className="min-w-16 rounded-panel px-3 py-2 transition-colors hover:bg-surface-2 focus-visible:ring-4 focus-visible:ring-primary/20 disabled:cursor-default disabled:hover:bg-transparent"
+    >
+      <small className="block text-xs font-semibold text-muted">{label}</small>
+      <strong className="mt-0.5 block font-display text-xl font-bold tabular-nums tracking-tight text-ink sm:text-2xl">{value}</strong>
+    </button>
   );
 }

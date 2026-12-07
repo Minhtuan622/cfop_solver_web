@@ -353,7 +353,7 @@ export function SolveTimer({
         setArmed(false);
       }}
       className={cn(
-        "rounded-card px-4 py-14 text-center transition-colors duration-150 @container",
+        "rounded-card px-4 pt-10 pb-6 text-center transition-colors duration-150 @container",
         isRunning
           ? "fixed inset-0 z-50 flex flex-col items-center justify-center rounded-none bg-surface"
           : cn(
@@ -362,7 +362,7 @@ export function SolveTimer({
                 ? "bg-warning-soft/40"
                 : armed
                   ? "bg-primary-soft/60"
-                  : "bg-menu"
+                  : "bg-transparent"
             )
       )}
       aria-live="polite"

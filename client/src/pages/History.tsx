@@ -305,7 +305,7 @@ export default function History() {
           <div className="mt-4 grid grid-cols-12 items-start gap-4">
             <section
               aria-labelledby="history-list-heading"
-              className="col-span-12 rounded-card bg-surface p-4 sm:p-5 lg:col-span-7"
+              className="col-span-12 lg:col-span-7"
             >
               <h2 id="history-list-heading" className="sr-only">
                 {t("history.listLabel")}

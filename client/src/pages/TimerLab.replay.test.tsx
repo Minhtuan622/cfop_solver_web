@@ -54,7 +54,7 @@ describe("Timer replay với solution đã lưu", () => {
     localStorage.setItem("cfop-solve-history-v1", JSON.stringify([replayFixture]));
 
     render(<LanguageProvider><TimerLab /></LanguageProvider>);
-    fireEvent.click(screen.getByRole("button", { name: /PB/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Tốt nhất/ }));
 
     const replayAction = await screen.findByRole("button", { name: "Phát lời giải" });
     fireEvent.click(replayAction);
@@ -88,9 +88,7 @@ describe("Timer replay với solution đã lưu", () => {
     expect(screen.getAllByText("Pyraminx").length).toBeGreaterThan(0);
     expect(screen.getByTestId("puzzle-preview")).toHaveTextContent("pyram preview");
     expect(screen.queryByText(/Các công cụ CFOP\/3D chỉ áp dụng cho 3×3/i)).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Mở Kết quả →" })).toHaveAttribute("href", "/history");
-    expect(screen.getByRole("link", { name: "Kết quả" })).toHaveAttribute("href", "/history");
-    expect(screen.getByText("Liên kết WCA ID")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Tùy chọn" })).toBeInTheDocument();
 
     fireEvent.click(eventSelect);
     fireEvent.click(screen.getByRole("option", { name: "4×4×4" }));

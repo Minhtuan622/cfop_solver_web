@@ -78,11 +78,12 @@ export default function Welcome() {
   const orderedPaths = fast ? [...paths].reverse() : paths;
   return (
     <div className={pageContainerClass("default", "flex flex-col gap-10 lg:gap-14")}>
-      <section className="grid items-center gap-6 rounded-card bg-menu p-6 sm:p-10 md:grid-cols-[1.15fr_0.85fr]">
+      <section className="mx-auto flex max-w-3xl flex-col items-center gap-8 py-6 text-center sm:py-12">
+        <StickerCube size={120} />
         <div>
-          <h1 className="text-4xl leading-[1.04] tracking-tight text-ink sm:text-6xl">{t("welcome.title")}</h1>
-          <p className="mt-5 max-w-xl text-base leading-relaxed text-muted sm:text-lg">{t("welcome.subtitle")}</p>
-          <div className="mt-7 flex flex-wrap gap-3">
+          <h1 className="text-balance text-4xl leading-[1.04] tracking-tight text-ink sm:text-7xl">{t("welcome.title")}</h1>
+          <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-muted sm:text-lg">{t("welcome.subtitle")}</p>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link href={fast ? "/timer" : "/learn/solve"} className={buttonClass("primary", "lg")}>
               {t(fast ? "welcome.cta.timer" : "welcome.cta.solve")}
             </Link>
@@ -91,10 +92,9 @@ export default function Welcome() {
             </Link>
           </div>
         </div>
-        <StickerCube size={190} className="max-md:order-first" />
       </section>
 
-      <section aria-label={t("welcome.paths.label")} className="grid gap-4 md:grid-cols-2">
+      <section aria-label={t("welcome.paths.label")} className="mx-auto grid w-full max-w-4xl gap-3 md:grid-cols-2">
         {orderedPaths.map(path => (
           <Link key={path.id} href={path.href} onClick={() => choose(path.id)} className="group block">
             <Card padded className="h-full transition group-hover:bg-menu">
@@ -108,8 +108,8 @@ export default function Welcome() {
         ))}
       </section>
 
-      <section>
-        <h2 className="text-2xl text-ink">{t("welcome.phases.title")}</h2>
+      <section className="mx-auto w-full max-w-3xl">
+        <h2 className="text-center text-2xl text-ink">{t("welcome.phases.title")}</h2>
         <ol className="mt-4 grid list-none grid-cols-2 gap-3 p-0 lg:grid-cols-4">
           {PHASES.map(({ id, dot }) => (
             <li key={id} className="rounded-panel bg-surface p-5">
@@ -121,7 +121,7 @@ export default function Welcome() {
         </ol>
       </section>
 
-      <section aria-label={t("welcome.doors.label")} className="grid gap-4 lg:grid-cols-3">
+      <section aria-label={t("welcome.doors.label")} className="mx-auto grid w-full max-w-3xl gap-3 md:grid-cols-3">
         {DOORS.map(door => {
           const DoorIcon = door.icon;
           return (
