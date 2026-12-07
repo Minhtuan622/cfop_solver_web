@@ -7,9 +7,9 @@ import { cn } from "@/lib/utils";
 
 const PAGE_WIDTH = {
   /** Trang làm việc: timer, kết quả, giải, WCA, thi đấu, cài đặt. */
-  default: "max-w-7xl",
+  default: "max-w-6xl",
   /** Trang đọc: giới thiệu, hướng dẫn, chi tiết một giải hoặc một người. */
-  narrow: "max-w-5xl",
+  narrow: "max-w-4xl",
   /** Trang ngắn một khối: 404. */
   compact: "max-w-2xl",
 } as const;
@@ -100,30 +100,30 @@ export function PageHeader({
   return (
     <header
       className={cn(
-        "mb-6 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between",
+        "mx-auto mb-10 flex max-w-3xl flex-col items-center gap-5 pt-4 text-center sm:pt-8",
         // Điện thoại: mọi trang vào thẳng nội dung, không tiêu đề; chỉ giữ phần thao tác nếu có.
         "max-sm:gap-0",
         actions ? "max-sm:mb-3" : "max-sm:mb-0",
         className
       )}
     >
-      <div className="min-w-0">
+      <div className="flex min-w-0 flex-col items-center">
         {eyebrow ? (
           <span className="mb-3 inline-flex max-sm:hidden items-center gap-2 rounded-full bg-surface-2 px-3.5 py-1.5 text-xs font-semibold text-muted">
             {eyebrow}
           </span>
         ) : null}
-        <h1 className={cn("text-3xl font-bold tracking-tight text-ink sm:text-4xl", "max-sm:sr-only")}>
+        <h1 className={cn("text-balance font-display text-4xl font-bold leading-[1.05] tracking-tight text-ink sm:text-6xl", "max-sm:sr-only")}>
           {title}
         </h1>
         {description ? (
-          <p className={cn("mt-2 max-w-3xl text-sm leading-relaxed text-muted sm:text-base", "max-sm:hidden")}>
+          <p className={cn("mt-4 max-w-2xl text-balance text-base leading-relaxed text-muted sm:text-lg", "max-sm:hidden")}>
             {description}
           </p>
         ) : null}
       </div>
       {actions ? (
-        <div className="flex flex-wrap items-center gap-2">{actions}</div>
+        <div className="flex flex-wrap items-center justify-center gap-2">{actions}</div>
       ) : null}
     </header>
   );

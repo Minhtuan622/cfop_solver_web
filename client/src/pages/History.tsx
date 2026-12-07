@@ -15,6 +15,7 @@ import {
 import { EmptyState, IconButton, Switch, pageContainerClass } from "@/components/ui/StudioUI";
 import { Sheet } from "@/components/ui/Sheet";
 import { TimerResultsTabs } from "@/components/common/TimerResultsTabs";
+import { PageHeader } from "@/components/ui/StudioUI";
 import { normalizeTimerEventId } from "@/lib/timerEvents";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { useSolveReplay } from "@/features/timer/lib/useSolveReplay";
@@ -252,7 +253,6 @@ export default function History() {
 
   return (
     <div className={pageContainerClass("default")}>
-      <h1 className="sr-only">{t("history.title")}</h1>
       <div className="flex flex-wrap items-center justify-between gap-3 max-sm:justify-end">
         <TimerResultsTabs active="results" />
         <Button
@@ -273,6 +273,7 @@ export default function History() {
           onExportCsv={exportCsv}
         />
       </div>
+      <PageHeader className="mt-6" title={t("history.title")} description={t("history.lead")} />
       <input
         ref={fileRef}
         onChange={onImport}

@@ -3,6 +3,7 @@ import type { Dictionary } from "./index";
 export const historyWords: Dictionary = {
   "history.eyebrow": ["Quản lý & phân tích", "Management & analytics"],
   "history.title": ["Kết quả", "Results"],
+  "history.lead": ["Mọi lượt giải của bạn, lọc theo khối, phiên và tag.", "Every solve you have timed, filtered by puzzle, session and tag."],
   "history.metricsLabel": ["Chỉ số lịch sử", "History metrics"],
   "history.bestSingle": ["Best single", "Best single"],
   "history.filteredAverage": ["Trung bình đang lọc", "Filtered average"],

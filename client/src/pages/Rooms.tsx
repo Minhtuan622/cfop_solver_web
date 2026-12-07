@@ -5,7 +5,7 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import {
   PendingButton,
   RefreshIndicator,
-  SkeletonCard, pageContainerClass } from "@/components/ui/StudioUI";
+  SkeletonCard, pageContainerClass, PageHeader } from "@/components/ui/StudioUI";
 import {
   competitionErrorText,
   competitionEventLabel,
@@ -180,9 +180,9 @@ export default function Rooms() {
   if (!account.data)
     return (
       <div className={pageContainerClass("default")}>
-        <h1 className="sr-only">{t("rooms.title")}</h1>
         <CompetitionTabs active="rooms" />
-        <div className="mt-3 rounded-card bg-surface px-4 py-5 text-center sm:mt-4 sm:px-6 sm:py-8">
+        <PageHeader className="mt-6" title={t("rooms.title")} description={t("rooms.lead")} />
+        <div className="mx-auto max-w-xl rounded-card bg-surface px-4 py-5 text-center sm:px-6 sm:py-8">
           <span className="mx-auto grid size-12 place-items-center rounded-full bg-primary-soft text-primary">
             <Swords className="text-2xl" aria-hidden="true" />
           </span>
@@ -203,9 +203,9 @@ export default function Rooms() {
   if (!code)
     return (
       <div className={pageContainerClass("default")}>
-        <h1 className="sr-only">{t("rooms.title")}</h1>
         <CompetitionTabs active="rooms" />
-        <div className="mt-4">
+        <PageHeader className="mt-6" title={t("rooms.title")} description={t("rooms.lead")} />
+        <div>
         <RoomLobby
           name={name}
           onNameChange={setName}

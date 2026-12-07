@@ -6,7 +6,7 @@ export type PageTabItem = { id: string; href: string; label: string; icon: React
 /** Thanh chuyển giữa các màn của cùng một khu. Là link thật, tab đang mở có `aria-current="page"`. */
 export function PageTabs({ label, items, activeId }: { label: string; items: readonly PageTabItem[]; activeId: string }) {
   return (
-    <nav aria-label={label} className="flex max-w-full items-center gap-1 overflow-x-auto rounded-full bg-surface p-1.5 sm:inline-flex">
+    <nav aria-label={label} className="mx-auto flex w-fit max-w-full items-center gap-1 overflow-x-auto rounded-full bg-surface p-1.5">
       {items.map(item => (
         <Link
           key={item.id}

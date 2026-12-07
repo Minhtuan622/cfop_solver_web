@@ -18,17 +18,17 @@ export default function About() {
   const { t } = useLanguage();
   return (
     <div className={pageContainerClass("narrow", "flex flex-col gap-4 sm:gap-6")}>
-      <header className="rounded-card bg-surface px-5 py-7 sm:px-10 sm:py-14">
+      <header className="flex flex-col items-center px-2 py-8 text-center sm:py-14">
         <span className="inline-flex rounded-full bg-surface-2 px-3.5 py-1.5 text-xs font-semibold text-muted">
           {t("about.eyebrow")}
         </span>
-        <h1 className="mt-4 max-w-2xl text-3xl font-bold tracking-tight text-ink sm:text-5xl">
+        <h1 className="mt-5 max-w-3xl text-balance font-display text-4xl font-bold leading-[1.05] tracking-tight text-ink sm:text-6xl">
           {t("about.hero.title")}
         </h1>
-        <p className="mb-0 mt-3 max-w-2xl text-base leading-relaxed text-muted">
+        <p className="mb-0 mt-4 max-w-2xl text-balance text-base leading-relaxed text-muted sm:text-lg">
           {t("about.subtitle")}
         </p>
-        <div className="mt-6 flex flex-col gap-2 sm:flex-row">
+        <div className="mt-8 flex w-full flex-col justify-center gap-2 sm:flex-row">
           <Link href="/learn" className={cn(buttonClass("primary", "md"), "w-full sm:w-auto")}>
             {t("about.hero.cta")}
             <ArrowRight aria-hidden="true" />

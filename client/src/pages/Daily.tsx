@@ -90,7 +90,7 @@ export default function Daily() {
         </p>
       ) : null}
 
-      <div role="tablist" aria-label={t("daily.events")} className="mb-4 flex flex-wrap gap-2 max-sm:hidden">
+      <div role="tablist" aria-label={t("daily.events")} className="mb-6 flex flex-wrap justify-center gap-2 max-sm:hidden">
         {DAILY_EVENTS.map(id => (
           <Button
             key={id}

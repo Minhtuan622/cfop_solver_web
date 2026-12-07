@@ -19,7 +19,7 @@ export function HistoryStats({ filtered, valid }: { filtered: SolveHistoryEntry[
       {items.map(([label, value], index) => (
         <div key={label} className={`px-2 py-2 sm:px-3${index === 3 ? " max-sm:hidden" : ""}`}>
           <dt className="text-xs leading-tight font-semibold text-muted">{label}</dt>
-          <dd className="m-0 mt-0.5 font-display text-2xl font-bold tabular-nums sm:text-4xl tracking-tight text-ink">{value}</dd>
+          <dd className="m-0 mt-0.5 font-display text-xl font-bold tabular-nums sm:text-2xl xl:text-3xl tracking-tight text-ink">{value}</dd>
         </div>
       ))}
     </dl>

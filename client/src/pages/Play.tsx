@@ -342,7 +342,7 @@ export default function PlayPage() {
 
       <div className="grid grid-cols-12 gap-3 sm:gap-6 max-sm:mt-1">
         <section className="col-span-12 xl:col-span-8">
-          <div className="rounded-card bg-surface p-4 sm:p-6">
+          <div className="sm:px-2">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2">
                 <PlayModeTabs mode={mode} onChange={switchMode} />

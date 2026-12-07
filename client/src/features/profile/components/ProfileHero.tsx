@@ -35,7 +35,7 @@ export function ProfileHero({
 }) {
   const { t } = useLanguage();
   return (
-    <section className="rounded-card bg-surface p-4 sm:p-6">
+    <section className="px-1 py-4 sm:py-8">
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3 sm:gap-4">
           <div
@@ -49,7 +49,7 @@ export function ProfileHero({
             )}
           </div>
           <div className="min-w-0">
-            <h1 className="m-0 break-words text-xl font-bold tracking-tight text-ink sm:text-3xl">
+            <h1 className="m-0 break-words font-display text-2xl font-bold tracking-tight text-ink sm:text-5xl">
               {account.displayName}
             </h1>
             {account.bio ? <p className="m-0 mt-1 text-sm text-muted">{account.bio}</p> : null}
