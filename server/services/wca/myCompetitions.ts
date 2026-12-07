@@ -194,6 +194,12 @@ async function fetchUpcoming(wcaId: string, caller: WcaCallerKey) {
   );
 }
 
+/** Giải sắp tới mà người này đã đăng ký (dữ liệu công khai của WCA, cache 5 phút). */
+export async function getWcaUpcomingRegistrations(rawWcaId: string, caller: WcaCallerKey): Promise<WcaCompetitionInfo[]> {
+  const payload = await fetchUpcoming(normalizeWcaId(rawWcaId), caller);
+  return (payload.upcoming_competitions ?? []).map(toCompetitionInfo).filter(info => !info.cancelledAt);
+}
+
 function today() {
   return new Date().toISOString().slice(0, 10);
 }

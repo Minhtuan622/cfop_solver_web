@@ -14,7 +14,10 @@ const feed = vi.hoisted(() => ({
 }));
 
 vi.mock("@/lib/trpc", async () =>
-  (await import("@/test/trpcMock")).trpcModule({ alerts: { feed: { useQuery: () => ({ data: feed.data, isLoading: false, isError: false }) } } })
+  (await import("@/test/trpcMock")).trpcModule({
+      alerts: { feed: { useQuery: () => ({ data: feed.data, isLoading: false, isError: false }) } },
+      cfopAccount: { me: { useQuery: () => ({ data: null }) }, wca: { myCompetitions: { useQuery: () => ({ data: null }) } } },
+    })
 );
 vi.mock("@tanstack/react-query", async importOriginal =>
   (await import("@/test/trpcMock")).reactQueryModule(await importOriginal<typeof import("@tanstack/react-query")>())
