@@ -127,7 +127,7 @@ export function LearnPath() {
         {upNext ? (
           <>
             <div className="min-w-0">
-              <p className="m-0 text-xs font-semibold tracking-[0.12em] text-primary uppercase">{t("learn.path.next")}</p>
+              <p className="m-0 text-xs font-semibold text-primary">{t("learn.path.next")}</p>
               <p className="m-0 mt-1 text-lg font-semibold text-ink">{t(`learn.${upNext.id}.title`)}</p>
               <p className="m-0 mt-1 text-sm text-muted max-sm:hidden">{t(`learn.${upNext.id}.summary`)}</p>
             </div>
@@ -152,7 +152,7 @@ export function LearnPath() {
               onClick={() => toggleStage(stage.id)}
               className="flex w-full flex-col gap-2 p-4 text-left sm:pointer-events-none sm:p-6"
             >
-              <p className="m-0 flex items-center justify-between gap-2 text-xs font-semibold tracking-[0.12em] text-muted uppercase">
+              <p className="m-0 flex items-center justify-between gap-2 text-xs font-semibold text-muted">
                 <span>
                   {t("learn.path.stageLabel", { n: stage.id })} · {t("learn.path.lessonsDone", counts)}
                 </span>

@@ -101,7 +101,7 @@ export function TimerReplayDialog({
               <div className="col-span-12 lg:col-span-5">
                 <div className="rounded-card bg-surface h-full">
                   <div className="p-5 sm:p-6">
-                    <p className="text-sm uppercase tracking-wide font-semibold text-muted mb-1">
+                    <p className="text-sm font-semibold text-muted mb-1">
                       {t("timer.moves")}
                     </p>
                     <p className="text-3xl font-bold tracking-tight sm:text-4xl font-mono">

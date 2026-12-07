@@ -28,7 +28,7 @@ export function PlayRacePanel({
   return (
     <div className="mt-2 rounded-panel bg-surface-2 p-3 sm:p-4">
       <div className="flex flex-wrap items-center justify-between gap-2 max-sm:flex-nowrap">
-        <span className="text-xs font-semibold uppercase tracking-wide text-muted max-sm:hidden">
+        <span className="text-xs font-semibold text-muted max-sm:hidden">
           {t("play.scramble")}
         </span>
         <div className="flex flex-wrap items-center gap-2 max-sm:w-full max-sm:flex-nowrap">

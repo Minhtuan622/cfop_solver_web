@@ -42,13 +42,13 @@ export function SolutionPhaseBar({
   if (visible.length < 2 || total === 0) return null;
   return (
     <div className={cn("mt-4", className)}>
-      <ol aria-label={t("home.phaseBar")} className="m-0 flex list-none gap-1 p-0">
+      <ol aria-label={t("home.phaseBar")} className="m-0 flex list-none gap-1 overflow-x-auto p-0 scroll-fade-x-narrow">
         {visible.map(phase => {
           const length = phase.end - phase.start;
           const active = cursor > phase.start && cursor <= phase.end;
           const progress = active ? (cursor - phase.start) / length : cursor > phase.end ? 1 : 0;
           return (
-            <li key={`${phase.name}-${phase.start}`} style={{ flexGrow: Math.max(length, 3), flexBasis: 0, minWidth: "2.75rem" }}>
+            <li key={`${phase.name}-${phase.start}`} style={{ flexGrow: Math.max(length, 3), flexBasis: 0, minWidth: "4.25rem" }}>
               <button
                 type="button"
                 aria-current={active ? "step" : undefined}

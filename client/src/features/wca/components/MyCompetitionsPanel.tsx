@@ -159,7 +159,7 @@ export function MyCompetitionsPanel() {
           <div className="overflow-x-auto rounded-2xl bg-surface p-3 sm:p-4">
             <table className="w-full min-w-[30rem] text-left text-sm">
               <thead>
-                <tr className="text-xs uppercase tracking-wide text-muted">
+                <tr className="text-xs text-muted">
                   <th scope="col" className="py-1 pr-3 font-semibold">{t("wca.mine.pr.event")}</th>
                   <th scope="col" className="py-1 pr-3 font-semibold">{t("wca.mine.pr.single")}</th>
                   <th scope="col" className="py-1 font-semibold">{t("wca.mine.pr.average")}</th>

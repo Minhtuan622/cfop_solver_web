@@ -18,7 +18,7 @@ const hourLabel = (hour: number) => `${String(hour).padStart(2, "0")}:00`;
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="flex flex-col gap-2.5">
-      <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">{title}</h3>
+      <h3 className="text-xs font-semibold text-muted">{title}</h3>
       {children}
     </section>
   );

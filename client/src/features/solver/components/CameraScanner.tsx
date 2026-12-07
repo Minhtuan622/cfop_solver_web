@@ -173,7 +173,7 @@ export function CameraScanner({
       <div className="p-5 sm:p-6">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="text-sm uppercase tracking-wide font-semibold text-muted mb-1">
+            <p className="text-sm font-semibold text-muted mb-1">
               {t("camera.title")}
             </p>
             <p className="font-semibold mb-0">{t("camera.help")}</p>

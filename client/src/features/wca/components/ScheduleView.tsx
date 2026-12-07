@@ -28,7 +28,7 @@ function AgendaList({ agenda }: { agenda: Agenda }) {
       <div className="flex flex-col gap-3">
         {days.map(day => (
           <div key={day.date}>
-            <p className="mb-1 mt-0 text-xs font-semibold uppercase tracking-wide text-muted">
+            <p className="mb-1 mt-0 text-xs font-semibold text-muted">
               {formatDayHeading(day.date, language)}
             </p>
             <ul className="m-0 flex list-none flex-col gap-1 p-0">
@@ -103,7 +103,7 @@ export function ScheduleView({ competitionId, personal }: { competitionId: strin
       <div className="flex flex-col gap-4">
         {days.map(day => (
           <div key={day.date}>
-            <h5 className="mb-1.5 mt-0 text-xs font-semibold uppercase tracking-wide text-muted">
+            <h5 className="mb-1.5 mt-0 text-xs font-semibold text-muted">
               {formatDayHeading(day.date, language)}
             </h5>
             <ul className="m-0 flex list-none flex-col gap-1 p-0">

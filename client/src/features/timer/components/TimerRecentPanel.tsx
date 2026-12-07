@@ -42,10 +42,10 @@ function StatButton({
       type="button"
       disabled={!enabled}
       onClick={onClick}
-      className="w-full rounded-panel bg-surface-2 px-3 py-2 text-left transition-colors hover:bg-surface-3 focus-visible:ring-4 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50"
+      className="w-full rounded-panel px-2 py-2 text-left transition-colors hover:bg-surface-2 focus-visible:ring-4 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50"
     >
-      <small className="block text-xs font-semibold uppercase tracking-[0.12em] text-muted">{label}</small>
-      <strong className="mt-0.5 block text-lg font-bold tabular-nums tracking-tight text-ink">{value}</strong>
+      <small className="block text-xs font-semibold text-muted">{label}</small>
+      <strong className="mt-1 block font-display text-2xl font-bold tabular-nums tracking-tight text-ink">{value}</strong>
     </button>
   );
 }

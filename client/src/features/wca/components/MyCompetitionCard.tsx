@@ -37,7 +37,7 @@ function Badge({ tone, children }: { tone: Tone; children: React.ReactNode }) {
 function Fact({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="min-w-0">
-      <dt className="text-xs font-semibold uppercase tracking-wide text-muted">{label}</dt>
+      <dt className="text-xs font-semibold text-muted">{label}</dt>
       <dd className="m-0 mt-0.5 break-words text-sm text-ink">{children}</dd>
     </div>
   );
@@ -56,7 +56,7 @@ function Countdown({ days, ongoing, range }: { days: number; ongoing: boolean; r
       )}
     >
       <span className="text-3xl font-bold leading-none tabular-nums tracking-tight">{ongoing || days > 1 ? big : days <= 0 ? "★" : "1"}</span>
-      <span className="mt-1.5 text-xs font-semibold uppercase leading-tight tracking-wide">{caption}</span>
+      <span className="mt-1.5 text-xs font-semibold leading-tight">{caption}</span>
     </div>
   );
 }
@@ -131,7 +131,7 @@ export function MyCompetitionCard({ entry }: { entry: MyCompetition }) {
         <div className="flex gap-3">
           <div className="flex w-14 shrink-0 flex-col items-center justify-center rounded-xl bg-surface-2 px-1 py-2 text-center">
             <span className="text-lg font-bold leading-none tabular-nums text-ink">{range.days}</span>
-            <span className="mt-1 text-xs font-semibold uppercase leading-tight tracking-wide text-muted">{range.months}</span>
+            <span className="mt-1 text-xs font-semibold leading-tight text-muted">{range.months}</span>
           </div>
           <div className="min-w-0 flex-1">
             <h3 className="m-0 text-sm font-semibold leading-snug tracking-tight text-ink">{competition.name}</h3>

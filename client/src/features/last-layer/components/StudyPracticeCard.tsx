@@ -110,7 +110,7 @@ export function StudyPracticeCard({
       <section className="rounded-card bg-surface p-4 sm:p-6" aria-label={t("study.caseLabel")}>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="mb-1 text-xs font-semibold tracking-[0.12em] text-muted uppercase">
+            <p className="mb-1 text-xs font-semibold text-muted">
               {t("study.practice.progress", { set: setLabel, mastered: setMastered, total: setTotal })}
             </p>
             <h2 className="text-2xl font-semibold tracking-tight text-ink">{name}</h2>

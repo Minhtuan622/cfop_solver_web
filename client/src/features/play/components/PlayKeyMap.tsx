@@ -52,7 +52,7 @@ export function buildPlayKeyGroups(puzzle: PlayPuzzle = "333"): Record<GroupId, 
 
 function KeyChip({ children }: { children: string }) {
   return (
-    <kbd className="inline-flex h-6 min-w-6 items-center justify-center rounded-md bg-surface-3 px-1.5 font-mono text-xs font-semibold uppercase text-ink">
+    <kbd className="inline-flex h-6 min-w-6 items-center justify-center rounded-md bg-surface-3 px-1.5 font-mono text-xs font-semibold text-ink">
       {children}
     </kbd>
   );
@@ -84,7 +84,7 @@ export function PlayKeyMap({ puzzle = "333" }: { puzzle?: PlayPuzzle }) {
     <div className="grid grid-cols-2 gap-x-6 gap-y-5">
       {sections.map(section => (
         <section key={section.id}>
-          <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">
+          <h3 className="mb-2 text-xs font-semibold text-muted">
             {t(section.titleKey)}
           </h3>
           <ul className="space-y-1.5">
@@ -102,7 +102,7 @@ export function PlayKeyMap({ puzzle = "333" }: { puzzle?: PlayPuzzle }) {
         </section>
       ))}
       <section className="col-span-2">
-        <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">
+        <h3 className="mb-2 text-xs font-semibold text-muted">
           {t("play.keyGroupControl")}
         </h3>
         <ul className="space-y-1.5">

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { formatTimerReadout, type SolvePhaseSplit } from "@/lib/solveHistory";
 import { cn } from "@/lib/utils";
@@ -11,6 +11,18 @@ export type TimerCompletion = {
   phaseSplits: SolvePhaseSplit[];
 };
 
+/** Phần thập phân nhạt hơn để mắt đọc phần giây trước. */
+function splitReadout(readout: string) {
+  const cut = Math.max(readout.lastIndexOf("."), readout.lastIndexOf(","));
+  if (cut <= 0) return readout;
+  return (
+    <>
+      {readout.slice(0, cut)}
+      <span className="text-muted">{readout.slice(cut)}</span>
+    </>
+  );
+}
+
 export function SolveTimer({
   onComplete,
   soundEnabled = true,
@@ -20,7 +32,10 @@ export function SolveTimer({
   inspectionEnabled = true,
   hideRunningTime = false,
   onModeChange,
+  header,
 }: {
+  /** Nội dung đặt trong cùng thẻ, phía trên số đo (scramble). Ẩn khi đang chạy. */
+  header?: ReactNode;
   onComplete?: (completion: TimerCompletion) => void;
   soundEnabled?: boolean;
   voiceEnabled?: boolean;
@@ -352,6 +367,7 @@ export function SolveTimer({
       )}
       aria-live="polite"
     >
+      {header && !isRunning ? <div className="mb-8 w-full">{header}</div> : null}
       <div className="flex flex-col items-center justify-center gap-4">
         <p
           className={cn(
@@ -362,7 +378,7 @@ export function SolveTimer({
             isInspection ? "text-warning" : "text-ink"
           )}
         >
-          {readout}
+          {splitReadout(readout)}
         </p>
         {!inspectionEnabled && (
           <Button

@@ -37,7 +37,7 @@ export function OptionsGroup({
 }) {
   return (
     <section className="flex flex-col gap-2">
-      <h3 className="m-0 px-1 text-xs font-semibold uppercase tracking-[0.12em] text-muted">{title}</h3>
+      <h3 className="m-0 px-1 text-xs font-semibold text-muted">{title}</h3>
       <div className={cn("flex flex-col gap-2 [&>div]:mt-0", className)}>{children}</div>
     </section>
   );

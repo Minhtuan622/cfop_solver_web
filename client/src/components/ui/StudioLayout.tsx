@@ -73,7 +73,7 @@ export function Eyebrow({
   return (
     <p
       className={cn(
-        "mb-1 text-xs font-semibold uppercase tracking-[0.18em] text-muted",
+        "mb-1 text-xs font-semibold text-muted",
         className
       )}
     >
@@ -109,7 +109,7 @@ export function PageHeader({
     >
       <div className="min-w-0">
         {eyebrow ? (
-          <span className="mb-3 inline-flex max-sm:hidden items-center gap-2 rounded-full bg-surface-2 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-muted">
+          <span className="mb-3 inline-flex max-sm:hidden items-center gap-2 rounded-full bg-surface-2 px-3.5 py-1.5 text-xs font-semibold text-muted">
             {eyebrow}
           </span>
         ) : null}

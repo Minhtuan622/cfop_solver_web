@@ -28,7 +28,7 @@ const linkClass = "inline-flex items-center gap-1.5 text-primary hover:underline
 function Fact({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="min-w-0">
-      <dt className="text-xs font-semibold uppercase tracking-wide text-muted">{label}</dt>
+      <dt className="text-xs font-semibold text-muted">{label}</dt>
       <dd className="m-0 mt-0.5 break-words text-sm text-ink">{children}</dd>
     </div>
   );
@@ -127,7 +127,7 @@ function Rounds({ detail }: { detail: MyCompetitionDetail }) {
       <div className="overflow-x-auto">
         <table className="w-full min-w-[34rem] text-left text-sm">
           <thead>
-            <tr className="text-xs uppercase tracking-wide text-muted">
+            <tr className="text-xs text-muted">
               <th scope="col" className="py-2 pr-4 font-semibold">{t("wca.mine.round.col.round")}</th>
               <th scope="col" className="py-2 pr-4 font-semibold">{t("wca.mine.round.col.format")}</th>
               <th scope="col" className="py-2 pr-4 font-semibold">{t("wca.mine.round.col.limit")}</th>
@@ -241,13 +241,13 @@ function Policies({ info, compact = false }: { info: CompetitionInfo; compact?: 
       ) : null}
       {info.extraRegistrationRequirements ? (
         <div className="mt-3">
-          <h5 className="mb-1 mt-0 text-xs font-semibold uppercase tracking-wide text-muted">{t("wca.mine.requirements")}</h5>
+          <h5 className="mb-1 mt-0 text-xs font-semibold text-muted">{t("wca.mine.requirements")}</h5>
           <p className="m-0 whitespace-pre-line break-words text-sm text-ink">{info.extraRegistrationRequirements}</p>
         </div>
       ) : null}
       {info.information ? (
         <div className="mt-3">
-          <h5 className="mb-1 mt-0 text-xs font-semibold uppercase tracking-wide text-muted">{t("wca.mine.information")}</h5>
+          <h5 className="mb-1 mt-0 text-xs font-semibold text-muted">{t("wca.mine.information")}</h5>
           <p className="m-0 whitespace-pre-line break-words text-sm text-ink">{info.information}</p>
         </div>
       ) : null}
@@ -305,7 +305,7 @@ function Schedule({ detail }: { detail: MyCompetitionDetail }) {
           <div className="flex flex-col gap-5">
             {days.map(day => (
               <div key={day.date}>
-                <h5 className="mb-1.5 mt-0 text-xs font-semibold uppercase tracking-wide text-muted">
+                <h5 className="mb-1.5 mt-0 text-xs font-semibold text-muted">
                   {formatDayHeading(day.date, language)}
                 </h5>
                 <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
@@ -350,7 +350,7 @@ function Results({ detail }: { detail: MyCompetitionDetail }) {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[34rem] text-left text-sm">
             <thead>
-              <tr className="text-xs uppercase tracking-wide text-muted">
+              <tr className="text-xs text-muted">
                 <th scope="col" className="py-2 pr-4 font-semibold">{t("wca.mine.col.round")}</th>
                 <th scope="col" className="py-2 pr-4 font-semibold">{t("wca.mine.col.pos")}</th>
                 <th scope="col" className="py-2 pr-4 font-semibold">{t("wca.mine.col.best")}</th>

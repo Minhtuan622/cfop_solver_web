@@ -19,7 +19,7 @@ export function SolverRecentStates({
 
   return (
     <section className="mt-4">
-      <h3 className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-muted">
+      <h3 className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-muted">
         <History className="text-base" aria-hidden="true" />
         {t("home.recentStates")}
       </h3>
