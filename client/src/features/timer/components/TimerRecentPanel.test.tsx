@@ -83,7 +83,7 @@ describe("TimerRecentContent", () => {
     expect(props.onDelete).toHaveBeenCalledWith(props.entries[0]);
   });
 
-  it("chưa có lượt nào thì hiện câu rỗng, Multi-Blind chỉ có một ô điểm", () => {
+  it("chưa có lượt nào thì hiện câu rỗng, Multi-BLD chỉ có một ô điểm", () => {
     localStorage.setItem("cfop-language", "vi");
     view(base({ entries: [], isMultiBlind: true, pb: undefined }));
     expect(screen.getByText("Chưa có lượt giải nào cho nội dung thi đấu này.")).toBeInTheDocument();

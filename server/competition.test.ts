@@ -9,7 +9,7 @@ describe("competition helpers", () => {
     expect(faces.every((face, index) => index === 0 || face !== faces[index - 1])).toBe(true);
   });
 
-  it("tạo scramble Cubing.js cho event Blindfolded 4×4, 5×5 và FTO", async () => {
+  it("tạo scramble Cubing.js cho event BLD 4×4, 5×5 và FTO", async () => {
     const [fourBlind, fiveBlind, fto] = await Promise.all([createCompetitionScramble("444bf"), createCompetitionScramble("555bf"), createCompetitionScramble("fto")]);
     expect(fourBlind.trim()).not.toBe("");
     expect(fiveBlind.trim()).not.toBe("");

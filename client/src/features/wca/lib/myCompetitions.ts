@@ -134,8 +134,8 @@ export function sortSections(items: readonly MyCompetition[]) {
 
 export type RoundInfo = MyCompetitionDetail["rounds"][number];
 
-// Time limits and cutoffs arrive in centiseconds, except multi-blind cutoffs,
-// which use the WCA multi-blind encoding.
+// Time limits and cutoffs arrive in centiseconds, except multi-BLD cutoffs,
+// which use the WCA multi-BLD encoding.
 export function formatRoundTime(eventId: string, centiseconds: number): string {
   return formatWcaRecordValue(eventId, "single", centiseconds);
 }

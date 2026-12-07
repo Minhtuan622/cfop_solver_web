@@ -23,7 +23,7 @@ export function recordsForRegion(data: RegionRecords, region: Region): readonly 
 }
 
 // How much slower the regional record is than the world record, as a ratio.
-// Fewest-moves singles are move counts and multi-blind has no time scale, so
+// Fewest-moves singles are move counts and multi-BLD has no time scale, so
 // they are compared by value only where it makes sense.
 export function ratioToWorld(
   eventId: string,
