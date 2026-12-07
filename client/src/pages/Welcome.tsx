@@ -78,7 +78,7 @@ export default function Welcome() {
   const orderedPaths = fast ? [...paths].reverse() : paths;
   return (
     <div className={pageContainerClass("default", "flex flex-col gap-10 lg:gap-14")}>
-      <section className="grid items-center gap-6 rounded-card bg-menu p-6 sm:p-10 lg:grid-cols-[1.15fr_0.85fr]">
+      <section className="grid items-center gap-6 rounded-card bg-menu p-6 sm:p-10 md:grid-cols-[1.15fr_0.85fr]">
         <div>
           <h1 className="text-4xl leading-[1.04] tracking-tight text-ink sm:text-6xl">{t("welcome.title")}</h1>
           <p className="mt-5 max-w-xl text-base leading-relaxed text-muted sm:text-lg">{t("welcome.subtitle")}</p>
@@ -91,7 +91,7 @@ export default function Welcome() {
             </Link>
           </div>
         </div>
-        <StickerCube size={190} className="max-lg:order-first" />
+        <StickerCube size={190} className="max-md:order-first" />
       </section>
 
       <section aria-label={t("welcome.paths.label")} className="grid gap-4 md:grid-cols-2">
