@@ -302,7 +302,7 @@ describe("exportCstimerSolveHistory", () => {
     expect(plusTwo).toMatchObject({ elapsedMs: 11_000, note: "nice try" });
   });
 
-  it("keeps Multi-Blind solves in a 333mbf session with the full bundle", () => {
+  it("keeps Multi-BLD solves in a 333mbf session with the full bundle", () => {
     addSolveHistory({
       elapsedMs: 3_000_000,
       inspectionMs: 0,

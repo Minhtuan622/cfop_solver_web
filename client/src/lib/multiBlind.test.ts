@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { compareMultiBlindResults, multiBlindResult, multiBlindTimeLimitMs } from "./multiBlind";
 
-describe("Multi-Blind scoring", () => {
+describe("Multi-BLD scoring", () => {
   it("scores solved cubes minus unsolved cubes and keeps the WCA validity threshold", () => {
     expect(multiBlindResult({ attempted: 10, solved: 8 }, 42 * 60_000)).toMatchObject({ score: 6, unsolved: 2, scoreValid: true, valid: true });
     expect(multiBlindResult({ attempted: 4, solved: 1 }, 1_000)).toMatchObject({ score: -2, scoreValid: false, valid: false });

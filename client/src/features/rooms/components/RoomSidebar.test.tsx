@@ -64,7 +64,7 @@ describe("RoomSidebar", () => {
     expect(within(rows[1]!).getByText("—")).toBeInTheDocument();
   });
 
-  it("Multi-Blind vẫn hiện kết quả lượt cuối", () => {
+  it("Multi-BLD vẫn hiện kết quả lượt cuối", () => {
     localStorage.setItem("cfop-language", "vi");
     render(<LanguageProvider><RoomSidebar {...props()} eventId="333mbf" format="ao5" roundLimit={1} /></LanguageProvider>);
     const rows = screen.getAllByRole("listitem");

@@ -103,23 +103,23 @@ describe("Timer replay với solution đã lưu", () => {
     expect(screen.getByTestId("puzzle-preview")).toHaveTextContent("333bf preview");
   });
 
-  it("ghi điểm Multi-Blind từ số khối giải đúng và thời gian sau khi dừng timer", async () => {
+  it("ghi điểm Multi-BLD từ số khối giải đúng và thời gian sau khi dừng timer", async () => {
     localStorage.setItem("cfop-language", "vi");
     render(<LanguageProvider><TimerLab /></LanguageProvider>);
     fireEvent.click(screen.getByLabelText("Loại khối"));
     fireEvent.click(screen.getByRole("option", { name: "3×3 MBLD" }));
     expect(await screen.findByText("2 SCRAMBLE RIÊNG · MỖI KHỐI MỘT SCRAMBLE")).toBeInTheDocument();
     expect(screen.queryByTestId("puzzle-preview")).not.toBeInTheDocument();
-    expect(screen.getByText("Multi-Blind tập trung vào bộ scramble riêng cho từng khối.")).toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText("Số khối thử Multi-Blind"), { target: { value: "4" } });
-    expect(screen.getByText("Hãy tạo đủ một scramble riêng cho mỗi khối trước khi bắt đầu Multi-Blind.")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Tạo scramble Multi-Blind" }));
+    expect(screen.getByText("Multi-BLD tập trung vào bộ scramble riêng cho từng khối.")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Số khối thử Multi-BLD"), { target: { value: "4" } });
+    expect(screen.getByText("Hãy tạo đủ một scramble riêng cho mỗi khối trước khi bắt đầu Multi-BLD.")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Tạo scramble Multi-BLD" }));
     expect(await screen.findByText("4 SCRAMBLE RIÊNG · MỖI KHỐI MỘT SCRAMBLE")).toBeInTheDocument();
     expect(screen.getAllByText("333 scramble")).toHaveLength(4);
     fireEvent.click(screen.getByTestId("solve-timer"));
-    expect(await screen.findByText("Xác nhận kết quả Multi-Blind")).toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText("Số khối giải đúng Multi-Blind"), { target: { value: "3" } });
-    fireEvent.click(screen.getByRole("button", { name: "Lưu điểm Multi-Blind" }));
+    expect(await screen.findByText("Xác nhận kết quả Multi-BLD")).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText("Số khối giải đúng Multi-BLD"), { target: { value: "3" } });
+    fireEvent.click(screen.getByRole("button", { name: "Lưu điểm Multi-BLD" }));
     expect(await screen.findByText("Đã lưu lượt vào nhật ký.")).toBeInTheDocument();
     const saved = JSON.parse(localStorage.getItem("cfop-solve-history-v1") ?? "[]");
     expect(saved[0]).toMatchObject({ eventId: "333mbf" });

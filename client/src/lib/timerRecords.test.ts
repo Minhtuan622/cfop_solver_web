@@ -37,7 +37,7 @@ describe("detectPersonalRecords", () => {
     expect(metricEvidence(withDnf, "ao5").exclusions).toEqual({ b: "best", dnf: "worst" });
   });
 
-  it("ranks Multi-Blind PB by score, then time, then unsolved cubes", () => {
+  it("ranks Multi-BLD PB by score, then time, then unsolved cubes", () => {
     const previous = [multiBlind("old", 4, 3, 40_000)];
     const candidate = multiBlind("new", 6, 4, 30_000);
     expect(detectPersonalRecords(previous, candidate)).toEqual([{ key: "single", value: 2 }]);

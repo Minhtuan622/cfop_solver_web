@@ -80,7 +80,7 @@ export const roomsWords: Dictionary = {
     "Live view is on. Results update automatically.",
   ],
   "rooms.round.submitted": ["Đã nộp: {result}", "Submitted: {result}"],
-  "rooms.round.mbldTitle": ["Kết quả Multi-Blind", "Multi-Blind result"],
+  "rooms.round.mbldTitle": ["Kết quả Multi-BLD", "Multi-BLD result"],
   "rooms.round.mbldSolved": ["Số khối giải đúng", "Cubes solved"],
   "rooms.round.mbldScore": ["Score: {score} · Unsolved: {unsolved}", "Score: {score} · Unsolved: {unsolved}"],
   "rooms.round.mbldSubmit": ["Nộp score MBLD", "Submit MBLD score"],
