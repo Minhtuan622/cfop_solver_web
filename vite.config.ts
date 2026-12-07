@@ -109,8 +109,8 @@ const plugins = [
       scope: "/",
       display: "standalone",
       orientation: "portrait",
-      background_color: "#f8f7f3",
-      theme_color: "#007f6c",
+      background_color: "#e9e1d4",
+      theme_color: "#b5361f",
       share_target: {
         action: "/share-target",
         method: "POST",
