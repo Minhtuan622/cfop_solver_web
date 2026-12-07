@@ -32,7 +32,7 @@ export function NavOverflowMenu({
       buttonClassName={cn(
         "w-full justify-between lg:w-auto lg:justify-center",
         anyActive &&
-          "bg-ink text-canvas hover:bg-ink hover:text-canvas data-[state=open]:bg-ink data-[state=open]:text-canvas"
+          "bg-ink! text-canvas! hover:bg-ink! hover:text-canvas! data-[state=open]:bg-ink! data-[state=open]:text-canvas!"
       )}
       button={<span>{t(labelKey)}</span>}
     >

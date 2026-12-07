@@ -5,7 +5,7 @@ test("thanh điều hướng phẳng và dính trên cùng khi cuộn", async ({
   // Trang Học thêm (Thư viện) đủ dài để cuộn ở khung 1080px; trang Giải giờ ngắn hơn.
   await page.goto("/learn/review?lane=cfop");
 
-  const bar = page.locator("header > div").first();
+  const bar = page.locator("header").first();
   await expect(bar).toBeVisible();
 
   const before = await bar.boundingBox();
