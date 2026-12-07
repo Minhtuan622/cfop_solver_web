@@ -41,7 +41,7 @@ export function CatalogFocusPanel({
                 className={cn(
                   "inline-flex cursor-pointer items-center gap-2 rounded-full px-3 py-1.5 text-xs font-semibold transition",
                   checked
-                    ? "bg-primary text-on-primary"
+                    ? "bg-ink text-canvas"
                     : "bg-surface text-ink hover:bg-surface-3"
                 )}
               >

@@ -153,7 +153,7 @@ export function PillGroup<T extends string>({
           className={cn(
             "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full font-medium text-muted transition hover:text-ink focus-visible:ring-4 focus-visible:ring-primary/20",
             tone === "primary"
-              ? "hover:bg-surface-2 aria-pressed:bg-primary aria-pressed:text-on-primary aria-pressed:hover:bg-primary"
+              ? "hover:bg-surface-2 aria-pressed:bg-ink aria-pressed:text-canvas aria-pressed:hover:bg-ink"
               : "hover:bg-surface-2 aria-pressed:font-semibold aria-pressed:text-primary aria-pressed:hover:bg-transparent",
             size === "sm" ? "px-3 py-1.5 text-xs" : "px-4 py-2 text-sm",
             fill && "flex-1"
@@ -286,7 +286,7 @@ export function RoundButton({
         "text-ink disabled:pointer-events-none",
         tone === "soft" && "bg-surface-2 hover:bg-surface-3",
         tone === "primary" &&
-          "bg-primary text-on-primary hover:bg-primary-hover",
+          "bg-ink text-canvas hover:bg-primary-hover",
         tone === "plain" &&
           "bg-transparent text-muted hover:bg-surface-2 hover:text-ink",
         size === "sm" && "h-9 w-9 text-base",

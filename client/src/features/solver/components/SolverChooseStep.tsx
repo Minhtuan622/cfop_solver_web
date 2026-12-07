@@ -62,7 +62,7 @@ export function SolverChooseStep({
                   <span
                     className={cn(
                       "inline-flex shrink-0 items-center rounded-full px-2.5 py-0.5 text-xs font-semibold",
-                      active ? "bg-primary text-on-primary" : "bg-surface-2 text-muted"
+                      active ? "bg-ink text-canvas" : "bg-surface-2 text-muted"
                     )}
                   >
                     {t(method.badgeKey)}
@@ -123,7 +123,7 @@ export function SolverChooseStep({
                   <span
                     className={cn(
                       "inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold",
-                      active ? "bg-primary text-on-primary" : "bg-surface-2 text-muted"
+                      active ? "bg-ink text-canvas" : "bg-surface-2 text-muted"
                     )}
                   >
                     {t(method.badgeKey)}
