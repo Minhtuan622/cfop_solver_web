@@ -22,7 +22,7 @@ export function ProfileTimerStats({
   return (
     <>
       <section
-        className="flex flex-wrap justify-center gap-x-10 gap-y-6 py-2 text-center"
+        className="grid grid-cols-2 gap-x-6 gap-y-6 py-2 text-center sm:flex sm:flex-wrap sm:justify-center sm:gap-x-10"
         aria-label={t("profile.statsLabel")}
       >
         {[

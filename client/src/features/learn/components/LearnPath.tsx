@@ -115,13 +115,13 @@ export function LearnPath() {
             label: t(`learn.track.${id}`),
           }))}
         />
-        <h2 className="m-0 mt-6 text-balance font-display text-3xl font-bold leading-[1.05] tracking-tight text-ink max-sm:sr-only sm:text-5xl">
+        <h2 className="m-0 mt-6 text-balance font-display text-3xl font-bold leading-[1.05] tracking-tight text-ink sm:text-5xl">
           {t(track === "333" ? "learn.path.title" : `learn.path.title.${track}`)}
         </h2>
         <p className="m-0 mt-2 max-w-xl text-balance text-base text-muted max-sm:hidden">
           {t(track === "333" ? "learn.path.subtitle" : `learn.path.subtitle.${track}`)}
         </p>
-        <div className="mt-4 flex w-full max-w-sm items-center gap-3 max-sm:hidden">
+        <div className="mt-4 flex w-full max-w-sm items-center gap-3">
           <div
             role="progressbar"
             aria-label={t("learn.path.overview")}

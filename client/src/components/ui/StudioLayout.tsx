@@ -94,16 +94,15 @@ export function PageHeader({
   eyebrow?: ReactNode;
   actions?: ReactNode;
   className?: string;
-  /** Giữ để tương thích: điện thoại luôn giấu tiêu đề (vẫn đọc được bằng trình đọc màn hình) và mô tả. */
+  /** Giữ để tương thích: điện thoại luôn giấu mô tả. */
   compactOnMobile?: boolean;
 }) {
   return (
     <header
       className={cn(
         "mx-auto mb-10 flex max-w-3xl flex-col items-center gap-5 pt-4 text-center sm:pt-8",
-        // Điện thoại: mọi trang vào thẳng nội dung, không tiêu đề; chỉ giữ phần thao tác nếu có.
-        "max-sm:gap-0",
-        actions ? "max-sm:mb-3" : "max-sm:mb-0",
+        // Điện thoại: tiêu đề display gọn, giấu mô tả để vào nội dung nhanh.
+        "max-sm:mb-6 max-sm:gap-3 max-sm:pt-2",
         className
       )}
     >
@@ -113,7 +112,7 @@ export function PageHeader({
             {eyebrow}
           </span>
         ) : null}
-        <h1 className={cn("text-balance font-display text-4xl font-bold leading-[1.05] tracking-tight text-ink sm:text-6xl", "max-sm:sr-only")}>
+        <h1 className={cn("text-balance font-display text-4xl font-bold leading-[1.05] tracking-tight text-ink sm:text-6xl")}>
           {title}
         </h1>
         {description ? (

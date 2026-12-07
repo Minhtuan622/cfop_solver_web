@@ -326,10 +326,6 @@ export default function Profile() {
         </div>
       ) : null}
 
-      <PhoneCollapse
-        title={t("profile.section.stats")}
-        summary={t("profile.section.statsSummary", { count: timerEntries.length, best: best === null ? "—" : formatSolveTime(best) })}
-      >
       <ProfileTimerStats
         solveCount={timerEntries.length}
         best={best}
@@ -338,7 +334,6 @@ export default function Profile() {
         goalMs={account.goalMs}
         goalLabel={goalLabel}
       />
-      </PhoneCollapse>
 
       <div className="flex flex-col gap-5">
         <div>
