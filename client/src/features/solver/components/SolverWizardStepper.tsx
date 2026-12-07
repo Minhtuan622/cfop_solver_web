@@ -49,7 +49,7 @@ export function SolverWizardStepper({
                   className={cn(
                     "grid size-7 place-items-center rounded-full text-xs font-semibold",
                     active
-                      ? "bg-primary text-on-primary"
+                      ? "bg-ink text-canvas"
                       : done
                         ? "bg-success text-on-success"
                         : "bg-surface-3 text-ink"

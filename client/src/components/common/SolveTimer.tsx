@@ -338,7 +338,7 @@ export function SolveTimer({
         setArmed(false);
       }}
       className={cn(
-        "rounded-card px-4 py-10 text-center transition-colors duration-150 @container",
+        "rounded-card px-4 py-14 text-center transition-colors duration-150 @container",
         isRunning
           ? "fixed inset-0 z-50 flex flex-col items-center justify-center rounded-none bg-surface"
           : cn(
@@ -347,7 +347,7 @@ export function SolveTimer({
                 ? "bg-warning-soft/40"
                 : armed
                   ? "bg-primary-soft/60"
-                  : "bg-surface-2"
+                  : "bg-menu"
             )
       )}
       aria-live="polite"
@@ -358,7 +358,7 @@ export function SolveTimer({
             "mb-0 max-w-full font-display font-bold leading-none tracking-tight tabular-nums",
             isRunning
               ? "text-[clamp(2.5rem,14cqw,10rem)]"
-              : "text-[clamp(1.25rem,11cqw,5.5rem)]",
+              : "text-[clamp(2rem,16cqw,8rem)]",
             isInspection ? "text-warning" : "text-ink"
           )}
         >

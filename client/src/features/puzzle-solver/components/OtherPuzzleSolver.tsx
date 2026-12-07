@@ -429,7 +429,7 @@ export function OtherPuzzleSolver({
                                 className={cn(
                                   "rounded-full px-3 py-1.5 font-mono text-sm transition",
                                   cursor === position
-                                    ? "bg-primary text-on-primary"
+                                    ? "bg-ink text-canvas"
                                     : "bg-surface-2 text-ink hover:bg-surface-3"
                                 )}
                               >

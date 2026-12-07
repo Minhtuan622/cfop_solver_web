@@ -38,7 +38,7 @@ export function LeaderboardTeaser({ className }: { className?: string }) {
                 <span
                   className={cn(
                     "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold",
-                    index === 0 ? "bg-primary text-on-primary" : "bg-surface-2 text-ink"
+                    index === 0 ? "bg-ink text-canvas" : "bg-surface-2 text-ink"
                   )}
                 >
                   {index + 1}

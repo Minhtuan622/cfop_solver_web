@@ -103,7 +103,7 @@ export function RoomSidebar({
                 <span
                   className={cn(
                     "inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold",
-                    index === 0 ? "bg-primary text-on-primary" : "bg-surface text-muted"
+                    index === 0 ? "bg-ink text-canvas" : "bg-surface text-muted"
                   )}
                 >
                   {index + 1}

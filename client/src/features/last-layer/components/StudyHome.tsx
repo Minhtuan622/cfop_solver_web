@@ -200,7 +200,7 @@ function StudyStepSession({
                   <span
                     className={cn(
                       "grid size-7 shrink-0 place-items-center rounded-full text-sm font-semibold",
-                      active ? "bg-primary text-on-primary" : "bg-surface-3 text-ink"
+                      active ? "bg-ink text-canvas" : "bg-surface-3 text-ink"
                     )}
                     aria-hidden="true"
                   >

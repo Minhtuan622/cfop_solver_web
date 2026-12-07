@@ -105,7 +105,7 @@ function ClockPad({ onAppend }: { onAppend: (move: string) => void }) {
   const { t } = useLanguage();
   const [target, setTarget] = useState<(typeof CLOCK_TARGETS)[number]>("UR");
   const [amount, setAmount] = useState<(typeof CLOCK_AMOUNTS)[number]>(1);
-  const chip = (active: boolean) => cn("min-w-11", active ? "!bg-primary !text-on-primary" : "");
+  const chip = (active: boolean) => cn("min-w-11", active ? "!bg-ink !text-canvas" : "");
   return (
     <div className="mt-2 flex flex-col gap-3" role="group" aria-label={t("notation.clock.title")}>
       <div>

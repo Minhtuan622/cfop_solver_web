@@ -123,7 +123,7 @@ export function SolverFollowGuide({
                 onClick={() => onSeek(position)}
                 className={cn(
                   "grid h-11 min-w-11 place-items-center rounded-xl px-2 font-mono text-lg font-semibold transition-colors focus-visible:ring-4 focus-visible:ring-primary/20",
-                  state === "current" && "bg-primary text-on-primary",
+                  state === "current" && "bg-ink text-canvas",
                   state === "done" && "bg-success-soft text-success",
                   state === "todo" && "bg-surface-2 text-ink hover:bg-surface-3"
                 )}

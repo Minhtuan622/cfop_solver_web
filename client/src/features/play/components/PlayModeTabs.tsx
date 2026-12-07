@@ -34,7 +34,7 @@ export function PlayModeTabs({
           className={cn(
             "rounded-full px-4 py-1.5 text-sm font-semibold transition focus-visible:ring-4 focus-visible:ring-primary/20",
             mode === tab.id
-              ? "bg-primary text-on-primary"
+              ? "bg-ink text-canvas"
               : "text-muted hover:text-ink"
           )}
         >

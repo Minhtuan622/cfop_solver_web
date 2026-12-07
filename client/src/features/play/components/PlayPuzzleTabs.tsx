@@ -27,7 +27,7 @@ export function PlayPuzzleTabs({
           }}
           className={cn(
             "rounded-full px-4 py-1.5 text-sm font-semibold tabular-nums transition focus-visible:ring-4 focus-visible:ring-primary/20 disabled:cursor-not-allowed",
-            puzzle === id ? "bg-primary text-on-primary" : "text-muted hover:text-ink disabled:opacity-50 disabled:hover:text-muted"
+            puzzle === id ? "bg-ink text-canvas" : "text-muted hover:text-ink disabled:opacity-50 disabled:hover:text-muted"
           )}
         >
           {playPuzzleLabel(id)}

@@ -116,7 +116,7 @@ export default function Guide() {
                   className={cn(
                     "block rounded-full px-4 py-2 text-center text-sm font-medium transition-colors lg:text-left",
                     active === group.id
-                      ? "bg-primary text-on-primary"
+                      ? "bg-ink text-canvas"
                       : "text-muted hover:bg-surface hover:text-ink"
                   )}
                 >
