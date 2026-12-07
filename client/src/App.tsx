@@ -47,6 +47,7 @@ const WcaCompetitions = lazy(() => import("./pages/WcaCompetitions"));
 const Play = lazy(() => import("./pages/Play"));
 const About = lazy(() => import("./pages/About"));
 const Donate = lazy(() => import("./pages/Donate"));
+const ReportBug = lazy(() => import("./pages/ReportBug"));
 const Guide = lazy(() => import("./pages/Guide"));
 const Privacy = lazy(() => import("./pages/Privacy"));
 
@@ -118,6 +119,7 @@ function Router() {
         </Route>
         <Route path="/about" component={About} />
         <Route path="/donate" component={Donate} />
+        <Route path="/report-bug" component={ReportBug} />
         <Route path="/guide" component={Guide} />
         <Route path="/privacy" component={Privacy} />
         <Route path="/404" component={NotFound} />
@@ -150,6 +152,9 @@ function AppFooter() {
           </a>
           <a className="inline-flex min-h-6 min-w-6 items-center justify-center py-1 transition hover:text-primary coarse:min-h-11 coarse:min-w-11 coarse:px-2" href="/donate">
             {t("nav.donate")}
+          </a>
+          <a className="inline-flex min-h-6 min-w-6 items-center justify-center py-1 transition hover:text-primary coarse:min-h-11 coarse:min-w-11 coarse:px-2" href="/report-bug">
+            {t("nav.reportBug")}
           </a>
           <a className="inline-flex min-h-6 min-w-6 items-center justify-center py-1 transition hover:text-primary coarse:min-h-11 coarse:min-w-11 coarse:px-2" href="/privacy">
             {t("privacy.title")}

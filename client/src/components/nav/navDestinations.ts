@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 import {
   BookOpenCheck,
+  Bug,
   Camera,
   Globe,
   Calendar3,
@@ -42,6 +43,7 @@ export const RANKINGS = dest("/competition", "nav.rankings", section("/competiti
 export const WCA = dest("/wca", "nav.wca", section("/wca"), Globe);
 export const ABOUT = dest("/about", "nav.about", exact("/about"), Info);
 export const DONATE = dest("/donate", "nav.donate", exact("/donate"), Heart);
+export const REPORT_BUG = dest("/report-bug", "nav.reportBug", exact("/report-bug"), Bug);
 export const GUIDE = dest("/guide", "nav.guide", exact("/guide"), BookOpenCheck);
 
 /** Bốn tab luôn hiện ở thanh dưới trên điện thoại; Video và Rubik ảo nằm trong nhóm "Luyện tập" của sheet "Thêm". */
@@ -52,7 +54,7 @@ export const MORE_GROUPS: readonly { id: string; labelKey: string; items: readon
   { id: "practice", labelKey: "nav.group.practice", items: [VIDEO, PLAY] },
   { id: "compete", labelKey: "nav.group.compete", items: [DAILY, ROOMS, RANKINGS] },
   { id: "wca", labelKey: "nav.group.wca", items: [WCA] },
-  { id: "info", labelKey: "nav.info", items: [ABOUT, GUIDE, DONATE] },
+  { id: "info", labelKey: "nav.info", items: [ABOUT, GUIDE, DONATE, REPORT_BUG] },
 ];
 
 /** Mọi đích đến, theo thứ tự trên thanh dọc của tablet. */
