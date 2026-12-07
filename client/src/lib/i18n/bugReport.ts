@@ -1,0 +1,53 @@
+import type { Dictionary } from "./index";
+
+export const bugReportWords: Dictionary = {
+  "nav.reportBug": ["Báo lỗi", "Report a bug"],
+  "report.title": ["Báo lỗi sản phẩm", "Report a bug"],
+  "report.subtitle": [
+    "Gặp lỗi hoặc thấy điều gì lạ? Mô tả ngắn gọn để mình tái hiện và sửa nhanh hơn.",
+    "Hit a bug or something odd? A short description helps us reproduce and fix it faster.",
+  ],
+  "report.form.title": ["Mô tả lỗi", "Describe the bug"],
+  "report.category": ["Lỗi ở đâu", "Where did it happen"],
+  "report.category.solver": ["Bộ giải", "Solver"],
+  "report.category.timer": ["Bấm giờ và lịch sử", "Timer and history"],
+  "report.category.video": ["Phân tích video", "Video analysis"],
+  "report.category.learn": ["Học và ôn công thức", "Learn and review"],
+  "report.category.rooms": ["Phòng thi, xếp hạng, WCA", "Rooms, rankings, WCA"],
+  "report.category.account": ["Tài khoản và đồng bộ", "Account and sync"],
+  "report.category.ui": ["Giao diện, hiển thị", "Look and layout"],
+  "report.category.other": ["Khác", "Other"],
+  "report.summary": ["Tóm tắt", "Summary"],
+  "report.summaryPlaceholder": ["Ví dụ: Đồng hồ không dừng khi thả phím cách", "e.g. Timer does not stop when I release space"],
+  "report.steps": ["Các bước để gặp lỗi", "Steps to reproduce"],
+  "report.stepsPlaceholder": [
+    "1. Mở trang Bấm giờ\n2. Giữ phím cách rồi thả\n3. Đồng hồ vẫn chạy",
+    "1. Open the Timer page\n2. Hold space, then release\n3. The timer keeps running",
+  ],
+  "report.stepsHint": ["Ít nhất 10 ký tự. Càng cụ thể càng dễ sửa.", "At least 10 characters. The more specific, the easier to fix."],
+  "report.expected": ["Bạn mong đợi điều gì (không bắt buộc)", "What you expected (optional)"],
+  "report.attachEnv": ["Đính kèm thông tin thiết bị", "Attach device info"],
+  "report.attachEnvHint": [
+    "Trang đang mở, ngôn ngữ, giao diện, cỡ màn hình và trình duyệt. Không gồm tài khoản hay dữ liệu giải.",
+    "Current page, language, theme, screen size and browser. No account or solve data.",
+  ],
+  "report.submit": ["Gửi báo lỗi trên GitHub", "Send on GitHub"],
+  "report.copy": ["Sao chép nội dung", "Copy text"],
+  "report.copied": ["Đã sao chép nội dung báo lỗi", "Report text copied"],
+  "report.copyFailed": ["Không sao chép được, hãy chọn và sao chép thủ công", "Could not copy, please select and copy manually"],
+  "report.how.title": ["Báo lỗi hoạt động thế nào", "How reporting works"],
+  "report.how.1": ["Bạn điền mô tả ở bên cạnh.", "Fill in the description."],
+  "report.how.2": [
+    "Bấm gửi để mở một issue GitHub đã điền sẵn, kiểm tra lại rồi bấm Submit. Cần tài khoản GitHub.",
+    "Send opens a pre-filled GitHub issue; review it and press Submit. A GitHub account is required.",
+  ],
+  "report.how.3": [
+    "Không có GitHub? Dùng \"Sao chép nội dung\" và gửi qua kênh liên hệ ở trang Quyền riêng tư.",
+    "No GitHub? Use \"Copy text\" and send it through the contact channel on the Privacy page.",
+  ],
+  "report.tips.title": ["Mẹo để báo lỗi hiệu quả", "Tips for a useful report"],
+  "report.tips.1": ["Mỗi lỗi một báo cáo riêng.", "One bug per report."],
+  "report.tips.2": ["Ghi rõ scramble hoặc dữ liệu đã nhập nếu lỗi liên quan tới bộ giải.", "Include the scramble or input if the bug involves the solver."],
+  "report.tips.3": ["Chụp màn hình rồi dán vào issue trên GitHub nếu lỗi về hiển thị.", "Paste a screenshot into the GitHub issue for visual bugs."],
+  "report.existing": ["Xem các lỗi đã báo", "See reported bugs"],
+};
