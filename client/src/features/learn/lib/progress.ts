@@ -140,6 +140,8 @@ export const EVENT_MILESTONES: Partial<Record<MilestoneKind, MilestoneRule>> = {
   skSpeed: { type: "average", eventId: "skewb", limitMs: 15_000 },
   mxBasic: { type: "streak", eventId: "minx", limitMs: 600_000, need: 3 },
   mxSpeed: { type: "average", eventId: "minx", limitMs: 120_000 },
+  ftBasic: { type: "streak", eventId: "fto", limitMs: 600_000, need: 3 },
+  ftSpeed: { type: "average", eventId: "fto", limitMs: 90_000 },
   sqBasic: { type: "streak", eventId: "sq1", limitMs: 600_000, need: 3 },
   sqSpeed: { type: "average", eventId: "sq1", limitMs: 60_000 },
   ckBasic: { type: "streak", eventId: "clock", limitMs: 120_000, need: 5 },

@@ -2,7 +2,7 @@ import type { Dictionary, WordPair } from "./index";
 
 /**
  * Lộ trình học cho các event WCA còn lại: 3×3 OH, BLD (3×3, 4×4, 5×5), MBLD, FMC, Pyraminx, Skewb,
- * Megaminx, Square-1 và Clock. Bài học: `learn.<id>.title|summary|step<N>`; chặng: `learn.stage.<loại>.<n>.*`.
+ * Megaminx, FTO, Square-1 và Clock. Bài học: `learn.<id>.title|summary|step<N>`; chặng: `learn.stage.<loại>.<n>.*`.
  * Số `steps` của từng bài trong `curriculumEvents.ts` phải khớp số bước ở đây (test kiểm).
  */
 type Lesson = { title: WordPair; summary: WordPair; steps: readonly WordPair[] };
@@ -527,6 +527,86 @@ const LESSONS: Record<string, Lesson> = {
     ],
   },
 
+  // ───────────── FTO ─────────────
+  "ft-intro": {
+    title: ["FTO gồm những gì", "What the FTO is made of"],
+    summary: ["Khối bát diện 8 mặt tam giác: 6 góc, 12 cạnh và 24 tâm.", "An eight-faced octahedron with 6 corners, 12 edges and 24 centre triangles."],
+    steps: [
+      ["FTO (Face-Turning Octahedron) là khối bát diện có 8 mặt tam giác, mỗi mặt xoay như một mặt của 3×3. Có 6 góc, 12 cạnh và 24 mảnh tam giác ở tâm (X-centre).", "The FTO (Face-Turning Octahedron) is an octahedron with 8 triangular faces, and each face turns like a 3×3 face. It has 6 corners, 12 edges and 24 centre triangles (X-centres)."],
+      ["Khối có khoảng 3,14 × 10²² trạng thái nhìn thấy được khác nhau, nhiều hơn 3×3 chừng 700 lần. Dù vậy các mảnh chỉ gồm ba loại.", "There are about 3.14 × 10²² visibly distinct states, roughly 700 times more than the 3×3. Even so, the pieces come in only three kinds."],
+      ["Các góc của FTO cư xử giống các cạnh của Pyraminx, nên ai đã giải Pyraminx sẽ thấy quen. Các tâm tam giác thì phải giải thật sự, khác với 3×3 có tâm cố định.", "FTO corners behave like Pyraminx edges, so a Pyraminx solver will feel at home. The centre triangles genuinely have to be solved, unlike the fixed centres of a 3×3."],
+      ["FTO là event mới của WCA. Hãy xem Quy định WCA hiện hành (điều 9b) để biết định dạng chính xác. Ở Bấm giờ bạn đã có event FTO để ghi lượt.", "The FTO is a new WCA event. Read the current WCA Regulations (article 9b) for the exact format. The Timer already has an FTO event for your solves."],
+    ],
+  },
+  "ft-notation": {
+    title: ["Ký hiệu FTO", "FTO notation"],
+    summary: ["Tám mặt: U, F, R, L, B, D, BL, BR; lát giữa viết thêm số 2.", "Eight faces: U, F, R, L, B, D, BL, BR; the middle slice takes a 2 in front."],
+    steps: [
+      ["Mỗi trong 8 mặt có một tên: U, F, R, L, B, D, BL và BR. Chữ hoa xoay cả mặt đó 120° theo chiều kim đồng hồ khi nhìn vào mặt; dấu ' là ngược chiều.", "Each of the 8 faces has a name: U, F, R, L, B, D, BL and BR. A capital letter turns that face 120° clockwise looking at it; a prime is anticlockwise."],
+      ["Lớp giữa song song với một mặt viết là 2 trước tên mặt, ví dụ 2BL. Một số tài liệu viết chữ thường (bl, br) cho cùng nước đó.", "The middle layer parallel to a face is written with a 2 in front of the face name, for example 2BL. Some sources write lowercase (bl, br) for the same move."],
+      ["Lớp giữa không đụng vào góc nào: nó chỉ đổi chỗ cạnh và tâm tam giác. Lớp giữa kết hợp với mặt cho ra nước 'wide' (mặt cùng lát giữa).", "The middle layer never touches a corner: it moves only edges and centre triangles. A face with its slice makes a wide move."],
+      ["Chạm vào từng nước bên dưới để xem khối quay.", "Tap each move below to watch the puzzle turn."],
+    ],
+  },
+  "ft-method": {
+    title: ["Bức tranh tổng thể của một lượt giải", "The big picture of a solve"],
+    summary: ["Khối đầu tiên, các tâm xích đạo, rồi sáu 'triple' còn lại.", "A first block, the equator centres, then the remaining triples."],
+    steps: [
+      ["Phương pháp Bencisco (Ben Streeter, 2020) chia lượt giải thành ba phần, mỗi phần hai bước: khối đầu tiên, các tâm xích đạo, rồi các triple cuối.", "The Bencisco method (Ben Streeter, 2020) splits a solve into three parts of two steps each: a first block, the equator centres, then the last triples."],
+      ["Một 'triple' gồm một góc và hai tam giác tâm cùng màu bên cạnh. Có 6 triple, dùng hết 6 góc của khối.", "A 'triple' is a corner together with two neighbouring centre triangles. There are 6 triples, using all 6 corners."],
+      ["Một 'tâm xích đạo' là một hình lục giác gồm 3 cạnh và 3 tam giác trên một mặt. Có 4 tâm như vậy, dùng hết 12 cạnh.", "An 'equator centre' is a hexagon of 3 edges and 3 triangles on one face. There are 4 of them, using all 12 edges."],
+      ["Người mới nên làm từng phần bằng trực giác, hoàn thành xong phần này mới sang phần sau, rồi mới tìm công thức khi bí. Mục tiêu đầu tiên là giải được, chưa cần nhanh.", "Beginners should do each part intuitively, finish one before starting the next, and look for algorithms only when stuck. The first goal is to finish, not to be fast."],
+    ],
+  },
+  "ft-edges": {
+    title: ["Cạnh và tâm xích đạo", "Edges and equator centres"],
+    summary: ["Ghép mảnh đúng chỗ bằng trực giác, và một công thức đổi vòng ba cạnh.", "Place pieces intuitively, plus one algorithm that cycles three edges."],
+    steps: [
+      ["Với các cạnh, đừng phá những phần đã xong khi làm phần tiếp theo. Dùng setup move đưa mảnh cần xử lý ra khỏi chỗ cũ, chèn mảnh vào, rồi hoàn lại setup.", "With the edges, do not undo finished parts when working on the next. Use a setup move to take the piece away, insert the other piece, then undo the setup."],
+      ["Mỗi công thức ở dạng setup, nước chính, hoàn lại setup (commutator) đều có chu kỳ ngắn: lặp đủ số lần thì trở về trạng thái cũ. Tận dụng điều đó để kiểm tra công thức.", "Any algorithm of the form setup, main moves, undo setup (a commutator) has a short order: repeating it enough times returns to the start. Use this to check an algorithm."],
+      ["Công thức bên dưới đổi vòng đúng ba cạnh và không đụng gì khác: không góc, không tam giác tâm. Lặp ba lần thì khối về chỗ cũ.", "The algorithm below cycles exactly three edges and moves nothing else: no corners and no centre triangles. Repeating it three times returns the puzzle to the start."],
+      ["Muốn đổi vòng theo chiều ngược lại, chạy công thức ngược: đảo thứ tự các nước và đổi dấu '.", "To cycle in the opposite direction, run the inverse: reverse the order of the moves and flip each prime."],
+    ],
+  },
+  "ft-triples": {
+    title: ["Góc, tam giác tâm và triple", "Corners, centre triangles and triples"],
+    summary: ["Hai công thức đổi vòng: ba triple, và ba tam giác tâm.", "Two cycling algorithms: three triples, and three centre triangles."],
+    steps: [
+      ["Hai mặt kề nhau xoay xen kẽ theo dạng BR' BL BR BL' (một commutator hai mặt, kiểu 'sledgehammer') đổi vòng ba triple: ba góc cùng sáu tam giác tâm, không đụng cạnh nào.", "Two adjacent faces turned in the form BR' BL BR BL' (a two-face commutator, 'sledgehammer' style) cycle three triples: three corners with six centre triangles, touching no edge."],
+      ["Công thức thứ hai đổi vòng đúng ba tam giác tâm, không đụng góc hay cạnh. Dùng nó để sửa các tam giác sai chỗ sau khi các triple đã đúng.", "The second algorithm cycles exactly three centre triangles and touches no corner or edge. Use it to fix misplaced triangles once the triples are right."],
+      ["Cả hai đều có chu kỳ 3. Nếu bạn chạy thừa một lần, chạy thêm một lần nữa là về đúng chỗ.", "Both have order 3. If you run one once too often, run it once more to get back."],
+      ["Chạy ngược nếu cần đổi vòng theo chiều còn lại. Chọn công thức sao cho mảnh hỏng nằm ở vị trí dễ cầm tay nhất, xoay cả khối trước khi chạy nếu cần.", "Run the inverse for the other direction. Pick the algorithm so the broken pieces sit where they are easiest to reach, and rotate the whole puzzle before running it if needed."],
+    ],
+  },
+  "ft-l3t": {
+    title: ["L3T: ba triple cuối", "L3T: the last three triples"],
+    summary: ["Bộ công thức 3-Look và 2-Look để kết thúc nhanh.", "The 3-Look and 2-Look sets for a fast finish."],
+    steps: [
+      ["L3T (Last Three Triples) giải ba triple cuối bằng công thức riêng cho từng tình huống.", "L3T (Last Three Triples) solves the last three triples with a dedicated algorithm for each case."],
+      ["Ở tab Ôn tập có hai bộ: FTO L3T 3-Look (17 trường hợp, theo thứ tự PF, TL, LT) và FTO 2-Look (44 trường hợp, theo thứ tự PF rồi TCP A/B/C). Bộ 3-Look ít công thức hơn nên học trước.", "The Review tab has two sets: FTO L3T 3-Look (17 cases, in the order PF, TL, LT) and FTO 2-Look (44 cases, PF then TCP A/B/C). The 3-Look set has fewer algorithms, so learn it first."],
+      ["Học vài trường hợp mới mỗi ngày, lặp lại khi đến hạn, và nhận ra trường hợp ngay trên khối thật chứ không chỉ trên hình.", "Learn a few new cases a day, repeat them when due, and recognise the case on a real puzzle, not only on the picture."],
+    ],
+  },
+  "ft-methods": {
+    title: ["Các phương pháp nâng cao", "Advanced methods"],
+    summary: ["Bencisco, Nautilus, CFL và L4T Redux.", "Bencisco, Nautilus, CFL and L4T Redux."],
+    steps: [
+      ["Bencisco: khối đầu tiên, các tâm xích đạo, rồi các triple cuối, kết thúc ở các triple cuối (thường bằng L3T).", "Bencisco: a first block, the equator centres, then the last triples, finishing in the last triples (often with L3T)."],
+      ["Nautilus: giải kiểu F2L rồi kết thúc bằng tầng cuối, có biến thể dùng F2L theo sọc. CFL có cấu trúc gần với CFOP.", "Nautilus: an F2L-style solve followed by a last-layer finish, with a variant that uses a stripe-based F2L. CFL has a structure close to CFOP."],
+      ["L4T Redux đưa khối về một giai đoạn giống Pyraminx. Ngoài ra còn Vertigo, Julian và LEOR; chúng hiếm hơn, đáng thử khi bạn đã thạo một phương pháp.", "L4T Redux reduces the puzzle to a Pyraminx-like stage. There are also Vertigo, Julian and LEOR; they are rarer and worth trying once you master one method."],
+      ["Chọn một phương pháp rồi theo đến cùng vài tuần trước khi đổi, vì mỗi phương pháp cần nhớ nhiều công thức.", "Pick one method and stay with it for a few weeks before switching, because each method needs many algorithms."],
+    ],
+  },
+  "ft-speed": {
+    title: ["Tăng tốc FTO", "Building FTO speed"],
+    summary: ["Nhìn trước, ít xoay cả khối, ghi lượt ở Bấm giờ.", "Look ahead, rotate less, log solves in the Timer."],
+    steps: [
+      ["Dùng thời gian quan sát để lên kế hoạch cho khối đầu tiên. FTO có nhiều mảnh nên nhìn trước quan trọng hơn tốc độ tay.", "Use inspection to plan the first block. The FTO has many pieces, so look-ahead matters more than finger speed."],
+      ["Giảm số lần xoay cả khối: mỗi lần xoay tốn thời gian và làm mất dấu mảnh đang theo dõi.", "Cut down whole-puzzle rotations: each one costs time and makes you lose track of the pieces you are following."],
+      ["Mục tiêu tham khảo: Ao5 dưới 90 giây ở event FTO trong Bấm giờ.", "A reference goal: an Ao5 under 90 seconds in the FTO event of the Timer."],
+    ],
+  },
+
   // ───────────── Square-1 ─────────────
   "sq-intro": {
     title: ["Square-1 gồm những gì", "What the Square-1 is made of"],
@@ -668,6 +748,11 @@ const STAGES: Record<string, readonly [WordPair, WordPair][]> = {
     [["Giải theo lớp", "Layer by layer"], ["Sáu giai đoạn và tầng cuối. Mục tiêu: 3 lần liên tiếp dưới 10 phút.", "Six phases and the last layer. Goal: 3 consecutive solves under 10 minutes."]],
     [["Nâng cao", "Advanced"], ["Ghép cặp và nhìn trước. Mục tiêu: Ao5 dưới 2 phút.", "Pair building and look-ahead. Goal: Ao5 under 2 minutes."]],
   ],
+  fto: [
+    [["Làm quen FTO", "Getting started with the FTO"], ["Các mảnh và ký hiệu. Nên giải được Pyraminx hoặc 3×3 trước.", "The pieces and notation. Be able to solve the Pyraminx or 3×3 first."]],
+    [["Phương pháp cơ bản", "Beginner method"], ["Khối đầu tiên, cạnh, triple và tam giác tâm. Mục tiêu: 3 lần liên tiếp dưới 10 phút.", "A first block, edges, triples and centre triangles. Goal: 3 consecutive solves under 10 minutes."]],
+    [["Nâng cao", "Advanced"], ["L3T, các phương pháp và tăng tốc. Mục tiêu: Ao5 dưới 90 giây.", "L3T, methods and speed. Goal: Ao5 under 90 seconds."]],
+  ],
   sq1: [
     [["Làm quen Square-1", "Getting started with the Square-1"], ["Các mảnh và ký hiệu.", "The pieces and notation."]],
     [["Phương pháp cơ bản", "Beginner method"], ["Cube Shape, tách lớp, hoán vị và parity. Mục tiêu: 3 lần liên tiếp dưới 10 phút.", "Cube Shape, layer separation, permutation and parity. Goal: 3 consecutive solves under 10 minutes."]],
@@ -690,6 +775,7 @@ const TRACKS: Record<string, { label: WordPair; title: WordPair; subtitle: WordP
   pyram: { label: ["Pyraminx", "Pyraminx"], title: ["Học giải Pyraminx từ con số 0", "Learn the Pyraminx from zero"], subtitle: ["Ba chặng: làm quen, phương pháp cơ bản, rồi Top-First, Keyhole và L4E.", "Three stages: basics, the beginner method, then Top-First, Keyhole and L4E."] },
   skewb: { label: ["Skewb", "Skewb"], title: ["Học giải Skewb từ con số 0", "Learn the Skewb from zero"], subtitle: ["Ba chặng: làm quen, phương pháp Sarah cơ bản, rồi Intermediate và Advanced.", "Three stages: basics, Sarah's beginner method, then Intermediate and Advanced."] },
   minx: { label: ["Megaminx", "Megaminx"], title: ["Học giải Megaminx từ con số 0", "Learn the Megaminx from zero"], subtitle: ["Ba chặng: làm quen, giải theo lớp, rồi ghép cặp và tăng tốc. Nên giải được 3×3 trước.", "Three stages: basics, layer by layer, then pair building and speed. Be able to solve the 3×3 first."] },
+  fto: { label: ["FTO", "FTO"], title: ["Học giải FTO từ con số 0", "Learn the FTO from zero"], subtitle: ["Ba chặng: làm quen, phương pháp cơ bản (khối đầu tiên, cạnh, triple), rồi L3T và tăng tốc. Nên giải được 3×3 hoặc Pyraminx trước.", "Three stages: basics, the beginner method (first block, edges, triples), then L3T and speed. Be able to solve the 3×3 or Pyraminx first."] },
   sq1: { label: ["Square-1", "Square-1"], title: ["Học giải Square-1 từ con số 0", "Learn the Square-1 from zero"], subtitle: ["Ba chặng: làm quen, Cube Shape và hoán vị, rồi các bộ công thức nâng cao.", "Three stages: basics, Cube Shape and permutation, then the advanced algorithm sets."] },
   clock: { label: ["Clock", "Clock"], title: ["Học giải Clock từ con số 0", "Learn the Clock from zero"], subtitle: ["Ba chặng: làm quen, giải bằng tính toán, rồi tăng tốc.", "Three stages: basics, solving by arithmetic, then speed."] },
 };
@@ -709,6 +795,8 @@ const MILESTONES: Record<string, WordPair> = {
   skSpeed: ["Ao5 Skewb dưới 15 giây (ở Bấm giờ)", "Skewb average of 5 under 15 seconds (in the Timer)"],
   mxBasic: ["3 lần giải Megaminx liên tiếp dưới 10 phút (ở Bấm giờ)", "3 consecutive Megaminx solves under 10 minutes (in the Timer)"],
   mxSpeed: ["Ao5 Megaminx dưới 2 phút (ở Bấm giờ)", "Megaminx average of 5 under 2 minutes (in the Timer)"],
+  ftBasic: ["3 lần giải FTO liên tiếp dưới 10 phút (ở Bấm giờ)", "3 consecutive FTO solves under 10 minutes (in the Timer)"],
+  ftSpeed: ["Ao5 FTO dưới 90 giây (ở Bấm giờ)", "FTO average of 5 under 90 seconds (in the Timer)"],
   sqBasic: ["3 lần giải Square-1 liên tiếp dưới 10 phút (ở Bấm giờ)", "3 consecutive Square-1 solves under 10 minutes (in the Timer)"],
   sqSpeed: ["Ao5 Square-1 dưới 60 giây (ở Bấm giờ)", "Square-1 average of 5 under 60 seconds (in the Timer)"],
   ckBasic: ["5 lần giải Clock liên tiếp dưới 2 phút (ở Bấm giờ)", "5 consecutive Clock solves under 2 minutes (in the Timer)"],
@@ -722,6 +810,7 @@ const ACTIONS: Record<string, WordPair> = {
   "learn.action.solveSq1": ["Xem lời giải Square-1 mẫu", "See a sample Square-1 solution"],
   "learn.action.solveClock": ["Xem lời giải Clock mẫu", "See a sample Clock solution"],
   "learn.action.solveBf": ["Xem lời giải BLD mẫu", "See a sample BLD solution"],
+  "learn.action.reviewFto": ["Luyện trong Ôn tập (FTO L3T)", "Practise in Review (FTO L3T)"],
   "learn.action.reviewPyram": ["Luyện trong Ôn tập (Pyraminx)", "Practise in Review (Pyraminx)"],
   "learn.action.reviewSkewb": ["Luyện trong Ôn tập (Skewb)", "Practise in Review (Skewb)"],
   "learn.action.reviewSq1": ["Luyện trong Ôn tập (Square-1)", "Practise in Review (Square-1)"],
@@ -740,6 +829,11 @@ const ALGS: Record<string, WordPair> = {
   "learn.alg.pyTipTurn": ["Chỉ xoay tip (chữ thường)", "Turns only the tip (lowercase)"],
   "learn.alg.pyVertexTurn": ["Xoay đỉnh cùng lớp thứ hai", "Turns a vertex with its second layer"],
   "learn.alg.skTrigger": ["Trigger bốn nước; lặp sáu lần để trở về trạng thái cũ", "A four-move trigger; repeating it six times returns to the start"],
+  "learn.alg.ftFace": ["Xoay một mặt 120° theo chiều kim đồng hồ", "Turns one face 120° clockwise"],
+  "learn.alg.ftSlice": ["Lớp giữa: chỉ đổi cạnh và tâm tam giác, không đụng góc", "The middle slice: moves only edges and centre triangles, never a corner"],
+  "learn.alg.ftEdgeCycle": ["Đổi vòng ba cạnh, không đụng góc hay tam giác tâm; chu kỳ 3", "Cycles three edges and touches no corner or centre triangle; order 3"],
+  "learn.alg.ftTripleCycle": ["Đổi vòng ba triple (ba góc và sáu tam giác tâm), không đụng cạnh; chu kỳ 3", "Cycles three triples (three corners and six centre triangles) and touches no edge; order 3"],
+  "learn.alg.ftTriangleCycle": ["Đổi vòng đúng ba tam giác tâm, không đụng góc hay cạnh; chu kỳ 3", "Cycles exactly three centre triangles and touches no corner or edge; order 3"],
   "learn.alg.mxTrigger": ["Trigger quen thuộc; lặp sáu lần để trở về trạng thái cũ", "The familiar trigger; repeating it six times returns to the start"],
 };
 

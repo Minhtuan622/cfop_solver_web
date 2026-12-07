@@ -10,6 +10,7 @@ import {
   FMC_LESSONS,
   FOUR_BLD_LESSONS,
   MEGAMINX_LESSONS,
+  FTO_LESSONS,
   MULTI_BLD_LESSONS,
   OH_LESSONS,
   PYRAMINX_LESSONS,
@@ -23,11 +24,11 @@ export type StageId = 0 | 1 | 2 | 3;
 export type TrackId =
   | "333" | "222" | "444" | "555" | "666" | "777"
   | "333oh" | "333bf" | "333fm" | "333mbf" | "444bf" | "555bf"
-  | "pyram" | "skewb" | "minx" | "sq1" | "clock";
+  | "pyram" | "skewb" | "minx" | "fto" | "sq1" | "clock";
 export const TRACKS: readonly TrackId[] = [
   "222", "333", "444", "555", "666", "777",
   "333oh", "333bf", "333fm", "333mbf", "444bf", "555bf",
-  "pyram", "skewb", "minx", "sq1", "clock",
+  "pyram", "skewb", "minx", "fto", "sq1", "clock",
 ];
 
 /** Nhóm event trên bộ chọn loại khối của tab Lộ trình. */
@@ -35,7 +36,7 @@ export type TrackGroupId = "cube" | "special" | "other";
 export const TRACK_GROUPS: readonly { id: TrackGroupId; tracks: readonly TrackId[] }[] = [
   { id: "cube", tracks: ["222", "333", "444", "555", "666", "777"] },
   { id: "special", tracks: ["333oh", "333bf", "333fm", "333mbf", "444bf", "555bf"] },
-  { id: "other", tracks: ["pyram", "skewb", "minx", "sq1", "clock"] },
+  { id: "other", tracks: ["pyram", "skewb", "minx", "fto", "sq1", "clock"] },
 ];
 export const groupOfTrack = (track: TrackId): TrackGroupId =>
   TRACK_GROUPS.find(group => group.tracks.includes(track))!.id;
@@ -59,7 +60,7 @@ export type MilestoneKind =
   | "sevenSpeed"
   | "ohBasic" | "ohSpeed"
   | "bfBasic" | "bfSpeed" | "bf4Basic" | "bf4Speed" | "bf5Basic" | "bf5Speed"
-  | "pyBasic" | "pySpeed" | "skBasic" | "skSpeed" | "mxBasic" | "mxSpeed"
+  | "pyBasic" | "pySpeed" | "skBasic" | "skSpeed" | "mxBasic" | "mxSpeed" | "ftBasic" | "ftSpeed"
   | "sqBasic" | "sqSpeed" | "ckBasic" | "ckSpeed";
 
 export type LearnAlg = {
@@ -85,7 +86,7 @@ export type LearnLesson = {
   /** Bài đặc biệt có phần tương tác riêng. */
   kind?: "notation" | "glossary" | "quiz";
   /** Khối dùng cho các alg minh hoạ; mặc định 3×3. */
-  demo?: "222" | "444" | "555" | "666" | "777" | "pyram" | "skewb" | "minx";
+  demo?: "222" | "444" | "555" | "666" | "777" | "pyram" | "skewb" | "minx" | "fto";
 };
 
 export type LearnStage = {
@@ -643,6 +644,7 @@ export const TRACK_STAGES: Record<TrackId, readonly LearnStage[]> = {
   pyram: eventStages("pyBasic", "pySpeed"),
   skewb: eventStages("skBasic", "skSpeed"),
   minx: eventStages("mxBasic", "mxSpeed"),
+  fto: eventStages("ftBasic", "ftSpeed"),
   sq1: eventStages("sqBasic", "sqSpeed"),
   clock: eventStages("ckBasic", "ckSpeed"),
 };
@@ -663,6 +665,7 @@ const TRACK_LESSONS: Record<TrackId, readonly LearnLesson[]> = {
   pyram: PYRAMINX_LESSONS,
   skewb: SKEWB_LESSONS,
   minx: MEGAMINX_LESSONS,
+  fto: FTO_LESSONS,
   sq1: SQUARE_ONE_LESSONS,
   clock: CLOCK_LESSONS,
 };

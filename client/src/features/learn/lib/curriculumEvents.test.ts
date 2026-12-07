@@ -27,13 +27,14 @@ import {
   FIVE_BLD_LESSONS,
   FOUR_BLD_LESSONS,
   MEGAMINX_LESSONS,
+  FTO_LESSONS,
   OH_LESSONS,
   PYRAMINX_LESSONS,
   SKEWB_LESSONS,
 } from "./curriculumEvents";
 import { EMPTY_PROGRESS, milestoneFor, nextLesson } from "./progress";
 
-const EVENT_TRACKS: TrackId[] = ["333oh", "333bf", "333fm", "333mbf", "444bf", "555bf", "pyram", "skewb", "minx", "sq1", "clock"];
+const EVENT_TRACKS: TrackId[] = ["333oh", "333bf", "333fm", "333mbf", "444bf", "555bf", "pyram", "skewb", "minx", "fto", "sq1", "clock"];
 
 const CORNERS = [[8, 9, 20], [6, 18, 38], [0, 36, 47], [2, 45, 11], [29, 26, 15], [27, 44, 24], [33, 53, 42], [35, 17, 51]];
 const EDGES = [[1, 46], [5, 10], [7, 19], [3, 37], [28, 25], [32, 16], [34, 52], [30, 43], [23, 12], [21, 41], [14, 48], [39, 50]];
@@ -107,6 +108,46 @@ describe("lộ trình các event WCA còn lại", () => {
     const state = applyFastMoves(SOLVED_FAST_STATE, tPerm);
     expect([state[5], state[3]]).toEqual(["U", "U"]);
     expect([state[10], state[37]]).toEqual(["L", "R"]);
+  });
+
+  it("alg FTO đổi vòng đúng số mảnh đã mô tả và có chu kỳ 3", async () => {
+    const [{ puzzles }, { Alg }] = await Promise.all([import("cubing/puzzles"), import("cubing/alg")]);
+    const kpuzzle = await puzzles.fto.kpuzzle();
+    const solved = kpuzzle.defaultPattern();
+    const run = (alg: string, times = 1) => {
+      let pattern = solved;
+      for (let i = 0; i < times; i += 1) pattern = pattern.applyAlg(new Alg(alg));
+      return pattern;
+    };
+    // Thứ tự orbit của cubing.js: góc (6), tâm tam giác (24), cạnh (12).
+    const [cornerOrbit, centreOrbit, edgeOrbit] = Object.keys(solved.patternData);
+    const moved = (pattern: typeof solved, orbit: string) =>
+      pattern.patternData[orbit]!.pieces.filter((piece, index) => piece !== solved.patternData[orbit]!.pieces[index]).length;
+    /** Mảnh đứng nguyên chỗ nhưng bị xoay hướng. */
+    const twisted = (pattern: typeof solved) =>
+      Object.keys(pattern.patternData).some(orbit =>
+        pattern.patternData[orbit]!.pieces.some(
+          (piece, index) => piece === solved.patternData[orbit]!.pieces[index] && pattern.patternData[orbit]!.orientation[index] !== solved.patternData[orbit]!.orientation[index]
+        )
+      );
+    const expected: Record<string, [number, number, number]> = {
+      "Edge 3-cycle": [0, 0, 3],
+      "Triple 3-cycle": [3, 6, 0],
+      "Triangle 3-cycle": [0, 3, 0],
+    };
+    for (const lesson of FTO_LESSONS) {
+      for (const { name, alg } of lesson.algs ?? []) {
+        if (!expected[name]) continue;
+        const once = run(alg);
+        expect([moved(once, cornerOrbit!), moved(once, centreOrbit!), moved(once, edgeOrbit!)], name).toEqual(expected[name]);
+        expect(twisted(once), name).toBe(false);
+        expect(JSON.stringify(run(alg, 3).patternData), name).toBe(JSON.stringify(solved.patternData));
+      }
+    }
+    expect(Object.keys(expected).every(name => FTO_LESSONS.some(l => l.algs?.some(a => a.name === name)))).toBe(true);
+    // Lát giữa không đụng góc nào.
+    expect(moved(run("2BL"), cornerOrbit!)).toBe(0);
+    expect(moved(run("BL"), cornerOrbit!)).toBe(3);
   });
 
   it("alg 4×4 và 5×5 BLD dùng đúng công thức đã kiểm ở lộ trình 4×4 và 5×5", () => {

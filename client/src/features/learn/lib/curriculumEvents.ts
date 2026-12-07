@@ -2,7 +2,7 @@ import type { LearnAlg, LearnLesson, LessonAction } from "./curriculum";
 
 /**
  * Lộ trình của các event WCA ngoài 2×2 đến 7×7: 3×3 OH, BLD (3×3, 4×4, 5×5), MBLD, FMC, Pyraminx,
- * Skewb, Megaminx, Square-1 và Clock. Chữ của bài nằm trong `lib/i18n/learnEvents.ts`; số `steps`
+ * Skewb, Megaminx, FTO, Square-1 và Clock. Chữ của bài nằm trong `lib/i18n/learnEvents.ts`; số `steps`
  * phải khớp số bước ở đó (test kiểm).
  */
 const solveSample = (kind: string, scramble: string, labelKey: string): LessonAction => ({
@@ -227,6 +227,42 @@ export const MEGAMINX_LESSONS: readonly LearnLesson[] = [
   { id: "mx-layers", stage: 1, steps: 4, action: SOLVE_MINX },
   { id: "mx-last", stage: 1, steps: 3, action: SOLVE_MINX },
   { id: "mx-advanced", stage: 2, steps: 3, action: TIMER },
+];
+
+export const FTO_LESSONS: readonly LearnLesson[] = [
+  { id: "ft-intro", stage: 0, steps: 4 },
+  {
+    id: "ft-notation",
+    stage: 0,
+    steps: 4,
+    demo: "fto",
+    algs: [
+      { name: "U", alg: "U", noteKey: "learn.alg.ftFace" },
+      { name: "BL", alg: "BL", noteKey: "learn.alg.ftFace" },
+      { name: "2BL", alg: "2BL", noteKey: "learn.alg.ftSlice" },
+    ],
+  },
+  { id: "ft-method", stage: 1, steps: 4 },
+  {
+    id: "ft-edges",
+    stage: 1,
+    steps: 4,
+    demo: "fto",
+    algs: [{ name: "Edge 3-cycle", alg: "2BL 2BR' 2BL' 2BR F 2BR' 2BL 2BR 2BL' F'", noteKey: "learn.alg.ftEdgeCycle" }],
+  },
+  {
+    id: "ft-triples",
+    stage: 1,
+    steps: 4,
+    demo: "fto",
+    algs: [
+      { name: "Triple 3-cycle", alg: "BR' BL BR BL'", noteKey: "learn.alg.ftTripleCycle" },
+      { name: "Triangle 3-cycle", alg: "BL' BR BL BR' 2BL BR BL' BR' BL 2BL'", noteKey: "learn.alg.ftTriangleCycle" },
+    ],
+  },
+  { id: "ft-l3t", stage: 2, steps: 3, action: review("l3t", "learn.action.reviewFto") },
+  { id: "ft-methods", stage: 2, steps: 4 },
+  { id: "ft-speed", stage: 2, steps: 3, action: TIMER },
 ];
 
 export const SQUARE_ONE_LESSONS: readonly LearnLesson[] = [
