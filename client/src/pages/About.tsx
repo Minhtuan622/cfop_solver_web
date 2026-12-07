@@ -1,7 +1,7 @@
 import { Link } from "wouter";
 import { buttonClass } from "@/components/ui/Button";
 import { ArrowRight, BookOpenCheck, ExternalLink, Puzzle, Timer, Trophy } from "@/components/ui/Icon";
-import { SectionCard, pageContainerClass } from "@/components/ui/StudioUI";
+import { pageContainerClass } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
 import { InfoIconBox } from "@/features/info/components/InfoIconBox";
@@ -45,16 +45,16 @@ export default function About() {
         </div>
       </header>
 
-      <section aria-labelledby="about-features">
+      <section aria-labelledby="about-features" className="mx-auto w-full max-w-2xl">
         <h2 id="about-features" className="sr-only">
           {t("about.features.title")}
         </h2>
-        <ul className="m-0 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2">
+        <ul className="m-0 flex list-none flex-col gap-1 rounded-card bg-surface p-2 sm:p-3">
           {FEATURES.map(feature => (
             <li key={feature.id} className="flex">
               <Link
                 href={feature.href}
-                className="flex w-full gap-4 rounded-card bg-surface p-5 transition-colors hover:bg-surface-2 sm:p-6"
+                className="flex w-full gap-4 rounded-panel p-3 transition-colors hover:bg-surface-2 sm:p-4"
               >
                 <InfoIconBox icon={feature.icon} />
                 <span className="min-w-0">
@@ -71,19 +71,21 @@ export default function About() {
         </ul>
       </section>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <SectionCard title={t("about.mission.title")}>
-          <p className="mb-0 text-sm leading-relaxed text-ink">{t("about.mission.body")}</p>
-        </SectionCard>
-        <SectionCard title={t("about.tech.title")}>
-          <p className="mb-0 text-sm leading-relaxed text-ink">{t("about.tech.body")}</p>
-        </SectionCard>
+      <div className="mx-auto flex w-full max-w-2xl flex-col gap-10 py-6">
+        <section>
+          <h2 className="m-0 font-display text-2xl font-bold tracking-tight text-ink">{t("about.mission.title")}</h2>
+          <p className="mb-0 mt-3 text-base leading-relaxed text-ink">{t("about.mission.body")}</p>
+        </section>
+        <section>
+          <h2 className="m-0 font-display text-2xl font-bold tracking-tight text-ink">{t("about.tech.title")}</h2>
+          <p className="mb-0 mt-3 text-base leading-relaxed text-ink">{t("about.tech.body")}</p>
+        </section>
       </div>
 
-      <section className="flex flex-col items-start gap-3 rounded-card bg-primary-soft p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+      <section className="mx-auto flex w-full max-w-2xl flex-col items-center gap-4 rounded-card bg-primary-soft p-6 text-center sm:p-8">
         <div>
-          <h2 className="m-0 text-lg font-semibold text-ink">{t("about.open.title")}</h2>
-          <p className="m-0 mt-1 max-w-xl text-sm leading-relaxed text-ink">{t("about.open.body")}</p>
+          <h2 className="m-0 font-display text-2xl font-bold tracking-tight text-ink">{t("about.open.title")}</h2>
+          <p className="m-0 mx-auto mt-2 max-w-xl text-sm leading-relaxed text-ink">{t("about.open.body")}</p>
         </div>
         <a
           className={buttonClass("primary", "md")}

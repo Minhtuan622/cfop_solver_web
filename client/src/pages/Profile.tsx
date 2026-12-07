@@ -220,10 +220,10 @@ export default function Profile() {
   if (!account)
     return (
       <div className={pageContainerClass("narrow")}>
-        <section className="rounded-card bg-surface p-6 sm:p-10">
-          <h1 className="m-0 text-2xl font-bold tracking-tight text-ink sm:text-3xl">{t("profile.guestTitle")}</h1>
-          <p className="mb-0 mt-2 text-base text-muted">{t("profile.guestDetail")}</p>
-          <ul className="mb-0 mt-5 flex list-none flex-col gap-2 p-0 text-sm text-ink">
+        <section className="mx-auto flex max-w-xl flex-col items-center py-6 text-center sm:py-12">
+          <h1 className="m-0 text-balance font-display text-3xl font-bold tracking-tight text-ink sm:text-5xl">{t("profile.guestTitle")}</h1>
+          <p className="mb-0 mt-3 text-base text-muted sm:text-lg">{t("profile.guestDetail")}</p>
+          <ul className="mb-0 mt-6 flex w-full list-none flex-col gap-2 p-0 text-left text-sm text-ink">
             {(["sync", "goal", "wca"] as const).map(id => (
               <li key={id} className="flex items-start gap-3 rounded-panel bg-surface-2 px-4 py-3">
                 <span aria-hidden="true" className="mt-1.5 size-2 shrink-0 rounded-full bg-primary" />
@@ -236,7 +236,7 @@ export default function Profile() {
               {error}
             </p>
           ) : null}
-          <div className="mt-6 flex flex-wrap gap-2">
+          <div className="mt-8 flex flex-wrap justify-center gap-2">
             <Button variant="primary" size="lg" onClick={requestSignIn}>
               {t("account.signIn")}
             </Button>
@@ -270,7 +270,7 @@ export default function Profile() {
   const dialogOpen = editOpen || passwordOpen || deleteOpen;
 
   return (
-    <div className={pageContainerClass("default", "flex flex-col gap-4 sm:gap-6")}>
+    <div className={pageContainerClass("narrow", "flex flex-col gap-4 sm:gap-8")}>
       <ProfileHero
         account={account}
         goalLabel={goalLabel}
@@ -340,8 +340,8 @@ export default function Profile() {
       />
       </PhoneCollapse>
 
-      <div className="grid grid-cols-12 gap-5">
-        <div className="col-span-12 lg:col-span-8">
+      <div className="flex flex-col gap-5">
+        <div>
         <PhoneCollapse title={t("profile.section.progress")}>
         <ProfileProgressCard
           progressRange={progressRange}
@@ -350,7 +350,7 @@ export default function Profile() {
         />
         </PhoneCollapse>
         </div>
-        <aside className="col-span-12 flex flex-col gap-3 sm:gap-5 lg:col-span-4">
+        <aside className="grid gap-3 sm:gap-5 md:grid-cols-2">
           <PhoneCollapse title={t("profile.section.study")} summary={t("profile.section.studySummary", { due, streak: streak.current })}>
           <ProfileStudySummary
             dueMemoCount={due}

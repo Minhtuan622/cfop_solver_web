@@ -9,10 +9,10 @@ export default function NotFound() {
   const { t } = useLanguage();
   return (
     <div className={pageContainerClass("compact")}>
-      <div className="rounded-card bg-surface text-center">
-        <div className="p-6 sm:p-8 md:p-12">
+      <div className="text-center">
+        <div className="py-12 sm:py-20">
           <AlertCircle className="text-4xl text-danger mb-4" />
-          <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">404</h1>
+          <h1 className="font-display text-7xl font-bold tracking-tight sm:text-9xl">404</h1>
           <h2 className="text-lg font-semibold tracking-tight mt-4">
             {t("notFound.title")}
           </h2>

@@ -62,7 +62,7 @@ describe("Timer replay với solution đã lưu", () => {
     expect(await screen.findByText("PHÁT LẠI LỜI GIẢI THỰC TẾ")).toBeInTheDocument();
     expect(screen.getByText("D' L'")).toBeInTheDocument();
     const replayDialog = screen.getByRole("dialog", { name: "PHÁT LẠI LỜI GIẢI THỰC TẾ" });
-    expect(within(replayDialog).getByText("MOVES")).toBeInTheDocument();
+    expect(within(replayDialog).getByText("Số nước")).toBeInTheDocument();
     expect(within(replayDialog).getByText(/TPS 0\.50/)).toBeInTheDocument();
     expect(screen.queryByText(/0 \/ 2/)).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Nước trước" })).not.toBeInTheDocument();

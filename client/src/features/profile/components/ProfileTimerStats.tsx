@@ -1,5 +1,4 @@
 import { Trophy } from "@/components/ui/Icon";
-import { StatTile } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { formatSolveTime } from "@/lib/solveHistory";
 import { meetsAo5Goal } from "../lib/profileProgress";
@@ -23,37 +22,21 @@ export function ProfileTimerStats({
   return (
     <>
       <section
-        className="grid grid-cols-12 gap-3"
+        className="flex flex-wrap justify-center gap-x-10 gap-y-6 py-2 text-center"
         aria-label={t("profile.statsLabel")}
       >
-        <div className="col-span-6 lg:col-span-3">
-          <StatTile
-            label={t("profile.statSolves")}
-            value={String(solveCount)}
-            detail={t("profile.statSolvesDetail")}
-          />
-        </div>
-        <div className="col-span-6 lg:col-span-3">
-          <StatTile
-            label={t("profile.statBest")}
-            value={best === null ? "—" : formatSolveTime(best)}
-            detail={t("profile.statBestDetail")}
-          />
-        </div>
-        <div className="col-span-6 lg:col-span-3">
-          <StatTile
-            label={t("profile.statAo5")}
-            value={ao5 === null ? "—" : formatSolveTime(ao5)}
-            detail={t("profile.statAo5Detail")}
-          />
-        </div>
-        <div className="col-span-6 lg:col-span-3">
-          <StatTile
-            label={t("profile.statReview")}
-            value={String(reviewedLastLayer)}
-            detail={t("profile.statReviewDetail")}
-          />
-        </div>
+        {[
+          [t("profile.statSolves"), String(solveCount), t("profile.statSolvesDetail")],
+          [t("profile.statBest"), best === null ? "—" : formatSolveTime(best), t("profile.statBestDetail")],
+          [t("profile.statAo5"), ao5 === null ? "—" : formatSolveTime(ao5), t("profile.statAo5Detail")],
+          [t("profile.statReview"), String(reviewedLastLayer), t("profile.statReviewDetail")],
+        ].map(([label, value, detail]) => (
+          <div key={label} className="min-w-28">
+            <p className="m-0 text-xs font-semibold text-muted">{label}</p>
+            <p className="m-0 mt-1 font-display text-3xl font-bold tabular-nums tracking-tight text-ink sm:text-4xl">{value}</p>
+            <p className="m-0 mt-1 text-xs text-muted">{detail}</p>
+          </div>
+        ))}
       </section>
 
       {meetsAo5Goal(ao5, goalMs) ? (

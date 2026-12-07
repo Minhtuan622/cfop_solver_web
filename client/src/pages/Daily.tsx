@@ -110,14 +110,15 @@ export default function Daily() {
         ))}
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="flex min-w-0 flex-col gap-4">
-          <SectionCard title={t("daily.scramble")}>
+      <div className="mx-auto flex max-w-3xl flex-col gap-6 sm:gap-8">
+        <div className="flex min-w-0 flex-col gap-6 sm:gap-8">
+          <section aria-label={t("daily.scramble")} className="flex flex-col items-center text-center">
+            <h2 className="sr-only">{t("daily.scramble")}</h2>
             {scrambleQuery.data ? (
               <>
-                <p className="m-0 break-words font-mono text-base leading-relaxed text-ink">{scrambleQuery.data.scramble}</p>
+                <p className="m-0 max-w-2xl text-balance break-words font-mono text-lg font-semibold leading-relaxed tracking-wide text-ink sm:text-2xl">{scrambleQuery.data.scramble}</p>
                 <p className="m-0 mt-2 text-xs text-muted max-sm:hidden">{t("daily.scrambleNote")}</p>
-                <div className="mt-3 h-48 sm:mt-4 sm:h-64">
+                <div className="mt-4 h-56 w-full max-w-xs sm:mt-6 sm:h-64">
                   <PuzzleScramblePreview eventId={eventId as TimerEventId} scramble={scrambleQuery.data.scramble} language={language} />
                 </div>
               </>
@@ -126,7 +127,7 @@ export default function Daily() {
             ) : (
               <SkeletonList rows={2} />
             )}
-          </SectionCard>
+          </section>
 
           <SectionCard title={t("daily.attempt")}>
             {!signedIn ? (
@@ -176,16 +177,16 @@ export default function Daily() {
         </div>
 
         <div className="flex min-w-0 flex-col gap-4">
-          <SectionCard title={t("daily.streak")} className="max-sm:hidden">
+          <section aria-label={t("daily.streak")} className="max-sm:hidden">
             {signedIn ? (
-              <div className="grid grid-cols-3 gap-2 text-center">
+              <div className="flex justify-center gap-10 text-center">
                 {[
                   [t("daily.streakCurrent"), stats.data?.streak ?? 0, true],
                   [t("daily.streakBest"), stats.data?.bestStreak ?? 0, false],
                   [t("daily.daysPlayed"), stats.data?.totalDays ?? 0, false],
                 ].map(([label, value, hot]) => (
-                  <div key={String(label)} className="rounded-panel bg-surface-2 px-2 py-3">
-                    <p className={cn("m-0 flex items-center justify-center gap-1 text-2xl font-semibold tabular-nums", hot ? "text-primary" : "text-ink")}>
+                  <div key={String(label)} className="min-w-24">
+                    <p className={cn("m-0 flex items-center justify-center gap-1 font-display text-4xl font-bold tabular-nums", hot ? "text-primary" : "text-ink")}>
                       {hot ? <Flame className="text-xl" aria-hidden="true" /> : null}
                       {value}
                     </p>
@@ -194,9 +195,9 @@ export default function Daily() {
                 ))}
               </div>
             ) : (
-              <p className="m-0 text-sm text-muted">{t("daily.streakSignedOut")}</p>
+              <p className="m-0 text-center text-sm text-muted">{t("daily.streakSignedOut")}</p>
             )}
-          </SectionCard>
+          </section>
 
           <Button
             variant="soft"

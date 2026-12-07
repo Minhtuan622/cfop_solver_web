@@ -59,7 +59,7 @@ export default function ReportBug() {
   return (
     <div className={pageContainerClass("narrow")}>
       <PageHeader title={t("report.title")} description={t("report.subtitle")} />
-      <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-[1.4fr_1fr]">
+      <div className="mx-auto flex max-w-2xl flex-col gap-6">
         <SectionCard title={t("report.form.title")}>
           <form
             className="flex flex-col gap-4"
@@ -119,7 +119,7 @@ export default function ReportBug() {
             </div>
           </form>
         </SectionCard>
-        <div className="flex flex-col gap-4 sm:gap-6">
+        <div className="grid gap-4 sm:grid-cols-2 sm:gap-6">
           <SectionCard title={t("report.how.title")}>
             <div className="flex items-start gap-3">
               <InfoIconBox icon={Bug} />

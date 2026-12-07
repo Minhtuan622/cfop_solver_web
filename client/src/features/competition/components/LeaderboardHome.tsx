@@ -64,7 +64,7 @@ export function LeaderboardHome() {
         mine ? (
           <section
             aria-label={t(period === "week" ? "competition.myRank.week" : "competition.myRank.month")}
-            className="mt-3 flex items-center gap-4 rounded-card bg-primary-soft px-4 py-3 sm:mt-4 sm:px-5 sm:py-4"
+            className="mx-auto mt-3 flex w-full max-w-3xl items-center gap-4 rounded-card bg-primary-soft px-4 py-3 sm:mt-4 sm:px-5 sm:py-4"
           >
             <span className="grid size-12 shrink-0 place-items-center rounded-full bg-primary text-lg font-bold text-on-primary">
               {mine.rank}
@@ -79,11 +79,11 @@ export function LeaderboardHome() {
             </div>
           </section>
         ) : (
-          <p className="mb-0 mt-4 rounded-card bg-surface px-5 py-4 text-sm text-muted">{t("competition.myRank.none")}</p>
+          <p className="mx-auto mb-0 mt-4 max-w-3xl text-center text-sm text-muted">{t("competition.myRank.none")}</p>
         )
       ) : null}
-      <div className="mt-3 grid grid-cols-12 items-start gap-3 sm:mt-4 sm:gap-4">
-        <section className="col-span-12 rounded-card bg-surface p-4 sm:p-5 lg:col-span-8">
+      <div className="mx-auto mt-3 flex max-w-3xl flex-col gap-6 sm:mt-8 sm:gap-8">
+        <section className="rounded-card bg-surface p-4 sm:p-6">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <CompetitionLeaderboardFilters
               period={period}
@@ -125,7 +125,7 @@ export function LeaderboardHome() {
             </StatusFeedback>
           )}
         </section>
-        <div className="col-span-12 flex flex-col gap-4 lg:col-span-4">
+        <div className="grid items-start gap-4 md:grid-cols-2">
           <SectionCard
             title={t("competition.myHistory.title")}
             description={undefined}

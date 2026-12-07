@@ -33,7 +33,7 @@ export const timerWords: Dictionary = {
   "timer.focus.best": ["Tốt nhất", "Best"],
   "timer.focus.count": ["Số lần", "Solves"],
   "timer.scrambleTools": ["Scramble", "Scramble"],
-  "timer.total": ["LƯỢT", "SOLVES"],
+  "timer.total": ["Lượt", "Solves"],
   "timer.digestToday": ["Hôm nay · {count} lượt giải", "Today · {count} solves"],
   "timer.digestStreak": ["Chuỗi {days} ngày", "Streak {days} days"],
   "timer.digestAo5": ["Ao5 · {value}", "Ao5 · {value}"],
@@ -63,7 +63,7 @@ export const timerWords: Dictionary = {
   "timer.bestScore": ["ĐIỂM CAO NHẤT", "BEST SCORE"],
 
   "timer.analyticsTitle": ["Phân tích", "Analytics"],
-  "timer.moves": ["MOVES", "MOVES"],
+  "timer.moves": ["Số nước", "Moves"],
   "analysis.open": ["Phân tích sâu", "Deep analysis"],
   "analysis.title": ["Phân tích lượt giải", "Solve analysis"],
   "analysis.start": ["Bắt đầu", "Start"],

@@ -57,8 +57,8 @@ export default function Settings() {
           </span>
         }
       />
-      <div className="grid grid-cols-12 gap-4 sm:gap-6">
-        <div className="col-span-12 lg:col-span-3">
+      <div className="mx-auto flex max-w-2xl flex-col gap-6">
+        <div className="flex justify-center">
           <SettingsGroupTabs
             groups={groups}
             activeId={activeGroup}
@@ -66,7 +66,7 @@ export default function Settings() {
             label={t("settings.groups")}
           />
         </div>
-        <div className="col-span-12 lg:col-span-9">
+        <div>
           {groups.map(group => (
             <div
               key={group.id}
@@ -112,7 +112,7 @@ export default function Settings() {
               {group.id === "account" ? <AccountIdentitiesCard /> : null}
             </div>
           ))}
-          <div className="mt-3 flex justify-center sm:justify-end">
+          <div className="mt-6 flex justify-center">
           <Button
             variant="link"
             size="sm"
