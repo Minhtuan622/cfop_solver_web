@@ -1,0 +1,218 @@
+import {
+  DndContext,
+  KeyboardSensor,
+  PointerSensor,
+  closestCenter,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from "@dnd-kit/core";
+import {
+  SortableContext,
+  arrayMove,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+import { ChevronDown, ChevronUp, GripVertical } from "@/components/ui/Icon";
+import { Button } from "@/components/ui/Button";
+import { Sheet } from "@/components/ui/Sheet";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
+import { LAYOUT_PRESETS, type LayoutPreset } from "@/lib/layoutPrefs";
+import { cn } from "@/lib/utils";
+
+export type LayoutBlockItem = { id: string; label: string; visible: boolean };
+
+type LayoutSheetProps = {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  title: string;
+  preset: LayoutPreset;
+  blocks: LayoutBlockItem[];
+  onPreset: (preset: LayoutPreset) => void;
+  onToggle: (id: string, visible: boolean) => void;
+  onReorder: (ids: string[]) => void;
+  onReset: () => void;
+};
+
+const COARSE_QUERY = "(pointer: coarse)";
+
+function BlockRow({
+  block,
+  index,
+  count,
+  coarse,
+  onToggle,
+  onMove,
+}: {
+  block: LayoutBlockItem;
+  index: number;
+  count: number;
+  coarse: boolean;
+  onToggle: (visible: boolean) => void;
+  onMove: (delta: number) => void;
+}) {
+  const { t } = useLanguage();
+  const sortable = useSortable({ id: block.id });
+  const style = {
+    transform: CSS.Transform.toString(sortable.transform),
+    transition: sortable.transition,
+  };
+  return (
+    <li
+      ref={sortable.setNodeRef}
+      style={style}
+      className={cn(
+        "flex items-center gap-2 rounded-panel bg-surface-2 px-2 py-1.5",
+        sortable.isDragging && "relative z-10 bg-surface-3"
+      )}
+    >
+      {coarse ? (
+        <span className="flex shrink-0 flex-col">
+          <button
+            type="button"
+            className="grid size-6 place-items-center text-muted disabled:opacity-30"
+            disabled={index === 0}
+            aria-label={`${t("layout.moveUp")}: ${block.label}`}
+            onClick={() => onMove(-1)}
+          >
+            <ChevronUp aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            className="grid size-6 place-items-center text-muted disabled:opacity-30"
+            disabled={index === count - 1}
+            aria-label={`${t("layout.moveDown")}: ${block.label}`}
+            onClick={() => onMove(1)}
+          >
+            <ChevronDown aria-hidden="true" />
+          </button>
+        </span>
+      ) : (
+        <button
+          type="button"
+          ref={sortable.setActivatorNodeRef}
+          className="grid size-8 shrink-0 cursor-grab touch-none place-items-center text-muted"
+          aria-label={`${t("layout.drag")}: ${block.label}`}
+          {...sortable.attributes}
+          {...sortable.listeners}
+        >
+          <GripVertical aria-hidden="true" />
+        </button>
+      )}
+      <span className="min-w-0 flex-1 text-sm font-medium text-ink">
+        {block.label}
+      </span>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={block.visible}
+        aria-label={block.label}
+        onClick={() => onToggle(!block.visible)}
+        className={cn(
+          "relative h-6 w-10 shrink-0 rounded-full transition-colors",
+          block.visible ? "bg-ink" : "bg-surface-3"
+        )}
+      >
+        <span
+          className={cn(
+            "absolute top-1 size-4 rounded-full bg-surface transition-all",
+            block.visible ? "left-5" : "left-1"
+          )}
+        />
+      </button>
+    </li>
+  );
+}
+
+/** Bố cục của một trang: chọn preset, bật/tắt khối, kéo (hoặc bấm lên/xuống trên cảm ứng) để đổi thứ tự. */
+export function LayoutSheet({
+  open,
+  onOpenChange,
+  title,
+  preset,
+  blocks,
+  onPreset,
+  onToggle,
+  onReorder,
+  onReset,
+}: LayoutSheetProps) {
+  const { t } = useLanguage();
+  const coarse = useMediaQuery(COARSE_QUERY);
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+  );
+  const ids = blocks.map(block => block.id);
+
+  const moveTo = (from: number, to: number) => {
+    if (to < 0 || to >= ids.length) return;
+    onReorder(arrayMove(ids, from, to));
+  };
+  const handleDragEnd = ({ active, over }: DragEndEvent) => {
+    if (!over || active.id === over.id) return;
+    moveTo(ids.indexOf(String(active.id)), ids.indexOf(String(over.id)));
+  };
+
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange} title={title}>
+      <div className="flex flex-col gap-4 px-2 pb-2 pt-1">
+        <section className="flex flex-col gap-2">
+          <h3 className="m-0 px-1 text-xs font-semibold text-muted">
+            {t("layout.preset")}
+          </h3>
+          <div
+            className="flex flex-wrap gap-2"
+            role="group"
+            aria-label={t("layout.preset")}
+          >
+            {LAYOUT_PRESETS.map(item => (
+              <Button
+                key={item}
+                size="sm"
+                variant={item === preset ? "selected" : "soft"}
+                aria-pressed={item === preset}
+                onClick={() => onPreset(item)}
+              >
+                {t(`layout.preset.${item}`)}
+              </Button>
+            ))}
+          </div>
+        </section>
+        <section className="flex flex-col gap-2">
+          <h3 className="m-0 px-1 text-xs font-semibold text-muted">
+            {t("layout.blocks")}
+          </h3>
+          <DndContext
+            sensors={sensors}
+            collisionDetection={closestCenter}
+            onDragEnd={handleDragEnd}
+          >
+            <SortableContext items={ids} strategy={verticalListSortingStrategy}>
+              <ul className="m-0 flex list-none flex-col gap-2 p-0">
+                {blocks.map((block, index) => (
+                  <BlockRow
+                    key={block.id}
+                    block={block}
+                    index={index}
+                    count={blocks.length}
+                    coarse={coarse}
+                    onToggle={visible => onToggle(block.id, visible)}
+                    onMove={delta => moveTo(index, index + delta)}
+                  />
+                ))}
+              </ul>
+            </SortableContext>
+          </DndContext>
+        </section>
+        <div>
+          <Button size="sm" variant="ghost" onClick={onReset}>
+            {t("layout.reset")}
+          </Button>
+        </div>
+      </div>
+    </Sheet>
+  );
+}

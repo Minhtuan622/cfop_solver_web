@@ -30,6 +30,8 @@ import {
   ChevronLeft as ChevronLeftGlyph,
   ChevronRight as ChevronRightGlyph,
   ChevronUp as ChevronUpGlyph,
+  GripVertical as GripVerticalGlyph,
+  LayoutGrid as LayoutGridGlyph,
   CircleGauge as CircleGaugeGlyph,
   CircleUserRound as PersonCircleGlyph,
   Users as UsersGlyph,
@@ -139,6 +141,8 @@ export const ChevronDown = icon(ChevronDownGlyph);
 export const ChevronLeftIcon = icon(ChevronLeftGlyph);
 export const ChevronRight = icon(ChevronRightGlyph);
 export const ChevronUp = icon(ChevronUpGlyph);
+export const GripVertical = icon(GripVerticalGlyph);
+export const LayoutGrid = icon(LayoutGridGlyph);
 export const CircleGauge = icon(CircleGaugeGlyph);
 export const CircleHalf = icon(CircleHalfGlyph);
 export const ClipboardCheck = icon(ClipboardCheckGlyph);

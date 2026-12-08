@@ -367,4 +367,11 @@ describe("B3: cloud sync tombstones and merge", () => {
     expect(withTrace.every(entry => entry.createdAt >= 1_000 + 25)).toBe(true);
     expect(state.timer).toHaveLength(total);
   });
+
+  it("merges layout per page and prefers the newer side on conflicts", () => {
+    const local = { ...createCfopCloudState(), capturedAt: 200, layout: { timer: { preset: "focus" } } };
+    const remote = { ...createCfopCloudState(), capturedAt: 100, layout: { timer: { preset: "analysis" }, history: { preset: "focus" } } };
+    expect(mergeCfopCloudStates(local, remote).layout).toEqual({ timer: { preset: "focus" }, history: { preset: "focus" } });
+    expect(mergeCfopCloudStates({ ...local, capturedAt: 50 }, remote).layout?.timer).toEqual({ preset: "analysis" });
+  });
 });
