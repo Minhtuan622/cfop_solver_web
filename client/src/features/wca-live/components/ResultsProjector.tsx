@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { flagEmoji } from "@/features/wca/lib/wcaCalendar";
 import type { WcaLiveRoundResults } from "@shared/wcaLive";
-import { hasResult, liveStats, rankTone, type LiveStat } from "../lib/liveTable";
+import { countryName, hasResult, liveStats, rankTone, type LiveStat } from "../lib/liveTable";
 import { AttemptText, StatValue } from "./ResultsTable";
 
 // Venue screens, like WCA Live's projector: pages that fit the screen, each held 10 s.
@@ -28,7 +28,7 @@ function useRowsPerPage() {
 }
 
 export function ResultsProjector({ data, eventId }: { data: WcaLiveRoundResults; eventId: string }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { ref, rows: perPage } = useRowsPerPage();
   const [page, setPage] = useState(0);
   const [visible, setVisible] = useState(true);
@@ -58,8 +58,8 @@ export function ResultsProjector({ data, eventId }: { data: WcaLiveRoundResults;
       <table className="w-full text-left text-3xl" style={{ tableLayout: "fixed" }}>
         <colgroup>
           <col className="w-24" />
-          <col className="w-[28%]" />
-          <col className="w-20" />
+          <col className="w-[24%]" />
+          <col className="w-[15%]" />
           {Array.from({ length: data.attemptCount }, (_, i) => (
             <col key={i} />
           ))}
@@ -71,9 +71,7 @@ export function ResultsProjector({ data, eventId }: { data: WcaLiveRoundResults;
           <tr className="h-12 text-xl text-muted">
             <th scope="col" className="pr-4 text-right font-semibold">#</th>
             <th scope="col" className={cn(cell, "font-semibold")}>{t("live.col.name")}</th>
-            <th scope="col" className={cn(cell, "font-semibold")}>
-              <span className="sr-only">{t("live.col.country")}</span>
-            </th>
+            <th scope="col" className={cn(cell, "font-semibold")}>{t("live.col.country")}</th>
             {Array.from({ length: data.attemptCount }, (_, i) => (
               <th key={i} scope="col" className={cn(cell, "text-right font-semibold")}>
                 {i + 1}
@@ -94,7 +92,13 @@ export function ResultsProjector({ data, eventId }: { data: WcaLiveRoundResults;
             <tr key={`${row.position ?? "-"}-${row.name}`} className="h-16 odd:bg-surface-2/60">
               <td className={cn("pr-4 text-right tabular-nums", rankTone(row))}>{row.position ?? ""}</td>
               <td className={cn(cell, "truncate font-medium")} translate="no">{row.name}</td>
-              <td className={cn(cell, "text-4xl")}>{row.countryIso2 ? flagEmoji(row.countryIso2) : ""}</td>
+              <td className={cn(cell, "truncate text-2xl text-muted")}>
+                {row.countryIso2 ? (
+                  <>
+                    <span className="text-3xl">{flagEmoji(row.countryIso2)}</span> {countryName(row.countryIso2, language)}
+                  </>
+                ) : null}
+              </td>
               {row.attempts.map((attempt, i) => (
                 <td key={i} className={cn(cell, "whitespace-nowrap text-right tabular-nums text-muted")}>
                   <AttemptText attempt={attempt} />

@@ -54,13 +54,13 @@ export function ResultsTable({ data, eventId }: Props) {
   const cell = "py-1.5 px-2 last:pr-3";
 
   return (
-    <div className="w-full">
+    <div className="w-full overflow-x-auto">
       <table className="w-full text-left text-sm">
         <thead>
-          <tr className="text-xs text-muted">
+          <tr className="whitespace-nowrap text-xs text-muted">
             <th scope="col" className="w-10 py-1.5 pr-2 text-right font-semibold">#</th>
             <th scope="col" className={cn(cell, "font-semibold")}>{t("live.col.name")}</th>
-            <th scope="col" className={cn(cell, "font-semibold max-md:hidden")}>{t("live.col.country")}</th>
+            <th scope="col" className={cn(cell, "font-semibold max-lg:hidden")}>{t("live.col.country")}</th>
             {Array.from({ length: attemptCount }, (_, i) => (
               <th key={i} scope="col" className={cn(cell, "text-right font-semibold max-sm:hidden")}>
                 {i + 1}
@@ -84,9 +84,14 @@ export function ResultsTable({ data, eventId }: Props) {
                 {row.position ?? ""}
               </td>
               <td className={cn(cell, "max-w-40 truncate sm:max-w-64")} translate="no">
+                {row.countryIso2 ? (
+                  <span className="mr-1.5 lg:hidden" title={countryName(row.countryIso2, language)}>
+                    {flagEmoji(row.countryIso2)}
+                  </span>
+                ) : null}
                 {row.name}
               </td>
-              <td className={cn(cell, "whitespace-nowrap text-muted max-md:hidden")}>
+              <td className={cn(cell, "whitespace-nowrap text-muted max-lg:hidden")}>
                 {row.countryIso2 ? `${flagEmoji(row.countryIso2)} ${countryName(row.countryIso2, language)}` : ""}
               </td>
               {row.attempts.map((attempt, i) => (
