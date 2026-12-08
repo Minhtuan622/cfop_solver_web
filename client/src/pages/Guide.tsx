@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/Icon";
 import { PageSplit, pageContainerClass } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { InfoTile, type TileColor } from "@/features/info/components/InfoTile";
+import { InfoTile } from "@/features/info/components/InfoTile";
 import { cn } from "@/lib/utils";
 
 type Section = { id: string; icon: typeof Puzzle; href: string | null };
@@ -50,13 +50,6 @@ const GROUPS: ReadonlyArray<{ id: string; sections: readonly Section[] }> = [
     ],
   },
 ];
-
-const GROUP_COLOR: Record<string, TileColor> = {
-  learn: "orange",
-  practice: "red",
-  compete: "blue",
-  wca: "green",
-};
 
 const groupAnchor = (id: string) => `guide-group-${id}`;
 
@@ -132,7 +125,6 @@ export default function Guide() {
                   section.href ? (
                     <InfoTile
                       key={section.id}
-                      color={GROUP_COLOR[group.id]}
                       icon={section.icon}
                       title={t(`guide.${section.id}.title`)}
                       body={t(`guide.${section.id}.summary`)}
@@ -142,7 +134,6 @@ export default function Guide() {
                   ) : (
                     <InfoTile
                       key={section.id}
-                      color="plain"
                       icon={section.icon}
                       title={t(`guide.${section.id}.title`)}
                       body={t(`guide.${section.id}.summary`)}
