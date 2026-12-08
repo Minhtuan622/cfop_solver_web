@@ -1,17 +1,22 @@
-export type WcaLiveRecordTag = "WR" | "CR" | "NR";
+/** WCA Live tags: WR, continental (ER, NAR, AsR…), NR and PR. */
+export type WcaLiveRecordTag = string;
 
 export type WcaLiveAttemptMark = "best" | "worst" | null;
 
 export type WcaLiveAttempt = { text: string | null; mark: WcaLiveAttemptMark };
 
 export type WcaLiveRow = {
-  position: number;
+  /** null until the competitor has a result in this round. */
+  position: number | null;
   name: string;
   countryIso2: string | null;
   attempts: WcaLiveAttempt[];
   average: string | null;
   best: string | null;
-  record: WcaLiveRecordTag | null;
+  singleRecord: WcaLiveRecordTag | null;
+  averageRecord: WcaLiveRecordTag | null;
+  advancing: boolean;
+  advancingQuestionable: boolean;
 };
 
 export type WcaLiveRound = {
@@ -42,6 +47,10 @@ export type WcaLiveCompetitionDetail = {
 
 export type WcaLiveRoundResults = {
   roundId: string;
+  /** Attempts in the round format (5 for Ao5, 3 for Mo3/Bo3…). */
+  attemptCount: number;
+  /** Which stat ranks the round; it is shown first, like WCA Live. */
+  sortBy: "average" | "best";
   rows: WcaLiveRow[];
   updatedAt: string;
 };
@@ -106,4 +115,12 @@ export function trimmedAttemptIndexes(values: Array<number | null | undefined>):
   });
   if (best === worst) worst = best === 4 ? 3 : 4;
   return { best, worst };
+}
+
+/** World/continental/national records get a coloured tag; PR is shown quietly. */
+export function recordTone(tag: string): "world" | "continental" | "national" | "personal" {
+  if (tag === "WR") return "world";
+  if (tag === "NR") return "national";
+  if (tag === "PR") return "personal";
+  return "continental";
 }

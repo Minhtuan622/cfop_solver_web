@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
@@ -9,11 +9,10 @@ import { SkeletonList, StatusFeedback } from "@/components/ui/StudioUI";
 import { errorMessage } from "@/lib/apiError";
 import { wcaEventShortName } from "@/lib/wcaEvents";
 import { ResultsTable } from "./ResultsTable";
+import { ResultsProjector } from "./ResultsProjector";
 import type { WcaLiveRound } from "@shared/wcaLive";
 
 const RESULTS_REFRESH_MS = 10_000;
-const SCROLL_PX_PER_SECOND = 40;
-const SCROLL_PAUSE_MS = 4_000;
 
 function defaultRound(rounds: WcaLiveRound[]) {
   return (
@@ -41,36 +40,6 @@ function useSecondsSince(timestamp: number) {
   return timestamp ? Math.max(0, Math.round((now - timestamp) / 1000)) : null;
 }
 
-/** Big screens at a venue: slowly scroll long tables down, pause, jump back to the top. */
-function useAutoScroll(enabled: boolean) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const node = ref.current;
-    if (!enabled || !node) return;
-    let frame = 0;
-    let last = performance.now();
-    let pausedUntil = last + SCROLL_PAUSE_MS;
-    const step = (time: number) => {
-      const elapsed = time - last;
-      last = time;
-      if (time >= pausedUntil && node.scrollHeight > node.clientHeight) {
-        const end = node.scrollHeight - node.clientHeight;
-        if (node.scrollTop >= end - 1) {
-          node.scrollTop = 0;
-          pausedUntil = time + SCROLL_PAUSE_MS;
-        } else {
-          node.scrollTop = Math.min(end, node.scrollTop + (SCROLL_PX_PER_SECOND * elapsed) / 1000);
-          if (node.scrollTop >= end - 1) pausedUntil = time + SCROLL_PAUSE_MS;
-        }
-      }
-      frame = requestAnimationFrame(step);
-    };
-    frame = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(frame);
-  }, [enabled]);
-  return ref;
-}
-
 export function LiveCompetitionView({ competitionId }: { competitionId: string }) {
   const { t, language } = useLanguage();
   const trpc = useTRPC();
@@ -91,7 +60,6 @@ export function LiveCompetitionView({ competitionId }: { competitionId: string }
     )
   );
   const seconds = useSecondsSince(results.dataUpdatedAt);
-  const scrollRef = useAutoScroll(fullscreen);
   const name = detail.data?.name ?? competitionId;
   const eventLabel = round ? wcaEventShortName(round.eventId, language) : "";
   const roundLabel = round ? t("live.round", { number: round.number }) : "";
@@ -115,15 +83,17 @@ export function LiveCompetitionView({ competitionId }: { competitionId: string }
     <StatusFeedback tone="danger" onRetry={() => void results.refetch()}>
       {errorMessage(results.error, t)}
     </StatusFeedback>
-  ) : results.data ? (
-    <section>
-      {fullscreen ? null : (
+  ) : results.data && round ? (
+    fullscreen ? (
+      <ResultsProjector key={round.id} data={results.data} eventId={round.eventId} />
+    ) : (
+      <section>
         <h5 className="mb-2 mt-0 text-xs font-semibold text-muted">
           {roundLabel} · {t("wcax.rows", { count: results.data.rows.length })}
         </h5>
-      )}
-      <ResultsTable rows={results.data.rows} large={fullscreen} />
-    </section>
+        <ResultsTable key={round.id} data={results.data} eventId={round.eventId} />
+      </section>
+    )
   ) : (
     <SkeletonList rows={6} />
   );
@@ -148,7 +118,7 @@ export function LiveCompetitionView({ competitionId }: { competitionId: string }
             {name}
           </p>
         </header>
-        <div ref={scrollRef} className="min-h-0 flex-1 overflow-hidden pb-10">
+        <div className="min-h-0 flex-1 overflow-hidden pb-10">
           {body}
         </div>
       </div>

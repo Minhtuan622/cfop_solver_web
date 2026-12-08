@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { formatCentiseconds, formatLiveResult, formatMultiBld, trimmedAttemptIndexes } from "../shared/wcaLive";
 import { normalizeLiveCompetition, normalizeLiveResults } from "./services/wca/live";
 
@@ -50,17 +50,28 @@ describe("wca live normalisation", () => {
     expect(detail.rounds.map(r => [r.id, r.status])).toEqual([["1", "done"], ["2", "live"]]);
   });
 
-  it("builds sorted rows with the strongest record tag", () => {
+  it("keeps single and average record tags, advancing flags, and puts unranked people last", () => {
     const rows = normalizeLiveResults("333", [
-      { ranking: 2, person: { name: "B" }, average: 735, attempts: [{ result: 705 }, { result: -1 }], recordTags: { single: null, average: null } },
-      { ranking: 1, person: { name: "A" }, average: 714, attempts: [{ result: 682 }], recordTags: { single: "CR", average: "NR" } },
+      { ranking: null, person: { name: "Z" }, attempts: [] },
+      { ranking: 2, advancingQuestionable: true, person: { name: "B" }, average: 735, attempts: [{ result: 705 }, { result: -1 }] },
+      { ranking: 1, advancing: true, person: { name: "A" }, average: 714, attempts: [{ result: 682 }], singleRecordTag: "CR", averageRecordTag: "NR" },
       { ranking: 3, person: null },
     ]);
-    expect(rows.map(r => r.name)).toEqual(["A", "B"]);
-    expect(rows[0]).toMatchObject({ average: "7.14", record: "CR" });
+    expect(rows.map(r => r.name)).toEqual(["A", "B", "Z"]);
+    expect(rows[0]).toMatchObject({ average: "7.14", singleRecord: "CR", averageRecord: "NR", advancing: true });
+    expect(rows[1]).toMatchObject({ advancing: false, advancingQuestionable: true, singleRecord: null });
+    expect(rows[2].position).toBeNull();
     expect(rows[0].attempts.map(a => a.text)).toEqual(["6.82", null, null, null, null]);
     expect(rows[1].attempts.slice(0, 2).map(a => a.text)).toEqual(["7.05", "DNF"]);
     expect(rows[1].attempts.every(a => a.mark === null)).toBe(true);
+  });
+
+  it("pads to the round format and never marks a mean of 3", () => {
+    const [row] = normalizeLiveResults("666", [
+      { ranking: 1, person: { name: "A" }, attempts: [9000, 9500, 8800].map(result => ({ result })) },
+    ], 3);
+    expect(row.attempts).toHaveLength(3);
+    expect(row.attempts.every(a => a.mark === null)).toBe(true);
   });
 
   it("marks best and worst attempts of a full average of 5", () => {
@@ -69,5 +80,21 @@ describe("wca live normalisation", () => {
     ]);
     expect(row.countryIso2).toBe("VN");
     expect(row.attempts.map(a => a.mark)).toEqual(["best", null, null, "worst", null]);
+  });
+});
+
+describe("WCA Live competition id lookup", () => {
+  it("reads the numeric id from the /link redirect", async () => {
+    const { resolveWcaLiveCompetitionId, clearWcaMemoryCache, clearWcaRateLimits } = await import("./services/wca/http");
+    clearWcaMemoryCache();
+    clearWcaRateLimits();
+    const fetchMock = vi.fn(async () => new Response(null, { status: 302, headers: { location: "/competitions/9876" } }));
+    vi.stubGlobal("fetch", fetchMock);
+    try {
+      await expect(resolveWcaLiveCompetitionId("HanoiOpen2026", 1000, "test")).resolves.toBe("9876");
+      expect(String(fetchMock.mock.calls[0]?.[0])).toContain("/link/competitions/HanoiOpen2026");
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

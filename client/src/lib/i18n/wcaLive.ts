@@ -27,4 +27,7 @@ export const wcaLiveWords: Dictionary = {
   "live.close": ["Đóng", "Close"],
   "live.exitFullscreen": ["Thoát toàn màn hình", "Exit full screen"],
   "live.upcoming": ["Chưa thi · {time}", "Not started · {time}"],
+  "live.col.country": ["Quốc gia", "Country"],
+  "live.col.rank": ["Hạng", "Rank"],
+  "live.detail.attempts": ["Các lượt giải", "Attempts"],
 };

@@ -5,7 +5,7 @@ import { LiveCompetitionView } from "@/features/wca-live";
 export default function WcaLiveCompetition() {
   const [, params] = useRoute("/wca/live/:id");
   return (
-    <div className={pageContainerClass("narrow")}>
+    <div className={pageContainerClass()}>
       <LiveCompetitionView competitionId={params?.id ?? ""} />
     </div>
   );
