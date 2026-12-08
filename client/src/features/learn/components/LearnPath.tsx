@@ -1,7 +1,9 @@
-import { pageGutterClass } from "@/components/ui/StudioUI";
+import { LayoutSheet } from "@/components/common/LayoutSheet";
+import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
+import { IconButton, pageGutterClass } from "@/components/ui/StudioUI";
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/Button";
-import { Check, ChevronDown, ChevronUp, Target } from "@/components/ui/Icon";
+import { Check, ChevronDown, ChevronUp, LayoutGrid, Target } from "@/components/ui/Icon";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { readSolveHistory } from "@/lib/solveHistory";
 import { cn } from "@/lib/utils";
@@ -51,8 +53,16 @@ function writeLearnTrack(track: TrackId) {
 }
 
 /** Tab Lộ trình: bốn chặng, mỗi chặng vài bài ngắn, mốc qua chặng đo bằng dữ liệu Bấm giờ. */
+const LEARN_PRESETS = ["focus", "balanced"] as const;
+const LEARN_LAYOUT_BLOCKS: readonly BlockDef[] = [
+  { id: "progress", presets: ["balanced", "analysis"] },
+  { id: "next", presets: ["focus", "balanced", "analysis"] },
+];
+
 export function LearnPath() {
   const { t } = useLanguage();
+  const [layoutOpen, setLayoutOpen] = useState(false);
+  const layoutPrefs = useLayoutPrefs("learn", LEARN_LAYOUT_BLOCKS);
   const [progress, setProgress] = useState<LearnProgress>(() => readLearnProgress());
   const [track, setTrack] = useState<TrackId>(() => readLearnTrack());
   const history = useMemo(() => readSolveHistory(), []);
@@ -106,6 +116,7 @@ export function LearnPath() {
           onChange={group => chooseTrack(TRACK_GROUPS.find(item => item.id === group)!.tracks[group === "cube" ? 1 : 0]!)}
           options={TRACK_GROUPS.map(group => ({ value: group.id, label: t(`learn.group.${group.id}`) }))}
         />
+        <div className="flex min-w-0 items-center gap-2">
         <PillTabs<TrackId>
           variant="soft"
           size="sm"
@@ -117,10 +128,13 @@ export function LearnPath() {
             label: t(`learn.track.${id}`),
           }))}
         />
+        <IconButton label={t("layout.open")} icon={<LayoutGrid aria-hidden="true" />} onClick={() => setLayoutOpen(true)} className="inline-flex size-9 shrink-0 items-center justify-center rounded-full text-muted transition hover:bg-surface-2" />
+        </div>
         </div>
         <h2 className="m-0 mt-6 text-balance font-display text-3xl font-bold leading-[1.02] tracking-tight text-ink sm:text-5xl xl:text-6xl short:!text-3xl">
           {t(track === "333" ? "learn.path.title" : `learn.path.title.${track}`)}
         </h2>
+        {layoutPrefs.isVisible("progress") ? (
         <div className="mt-4 flex w-full max-w-sm items-center gap-3">
           <div
             role="progressbar"
@@ -136,8 +150,10 @@ export function LearnPath() {
             {t("learn.path.overallDone", { done: overallDone, total: trackLessons.length })}
           </span>
         </div>
+        ) : null}
       </header>
 
+      {layoutPrefs.isVisible("next") ? (
       <section className="flex flex-wrap items-center justify-between gap-3 rounded-card bg-tile-orange p-4 text-on-tile-light sm:gap-4 sm:p-5 lg:flex-col lg:items-start lg:p-7" aria-label={t("learn.path.next")}>
         {upNext ? (
           <>
@@ -154,6 +170,7 @@ export function LearnPath() {
           <p className="m-0 text-sm font-medium">{t("learn.path.allDone")}</p>
         )}
       </section>
+      ) : null}
       </div>
 
       <div className="flex flex-col gap-3 sm:gap-8">
@@ -250,6 +267,19 @@ export function LearnPath() {
       })}
       </div>
       </div>
+      <LayoutSheet
+        open={layoutOpen}
+        onOpenChange={setLayoutOpen}
+        title={t("learn.layout.title")}
+        preset={layoutPrefs.layout.preset}
+        presets={LEARN_PRESETS}
+        blocks={[]}
+        extraToggles={layoutPrefs.orderedDefs.map(def => ({ id: def.id, label: t(`learn.layout.${def.id}`), visible: layoutPrefs.isVisible(def.id) }))}
+        onPreset={layoutPrefs.setPreset}
+        onToggle={layoutPrefs.setVisible}
+        onReorder={layoutPrefs.setOrder}
+        onReset={layoutPrefs.reset}
+      />
     </div>
   );
 }

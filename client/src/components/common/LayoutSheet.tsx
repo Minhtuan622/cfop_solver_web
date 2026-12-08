@@ -192,6 +192,7 @@ export function LayoutSheet({
           </div>
         </section>
         ) : null}
+        {blocks.length ? (
         <section className="flex flex-col gap-2">
           <h3 className="m-0 px-1 text-xs font-semibold text-muted">
             {blocksLabel ?? t("layout.blocks")}
@@ -218,8 +219,9 @@ export function LayoutSheet({
             </SortableContext>
           </DndContext>
         </section>
+        ) : null}
         {extraToggles.length ? (
-          <ul className="m-0 flex list-none flex-col gap-2 p-0">
+          <ul aria-label={blocks.length ? undefined : (blocksLabel ?? t("layout.blocks"))} className="m-0 flex list-none flex-col gap-2 p-0">
             {extraToggles.map(block => (
               <li key={block.id} className="flex items-center gap-2 rounded-panel bg-surface-2 px-3 py-1.5">
                 <span className="min-w-0 flex-1 text-sm font-medium text-ink">{block.label}</span>

@@ -2,6 +2,9 @@ import type { Dictionary } from "./index";
 
 /** Lộ trình học Rubik 3×3 (trang Giải Rubik, tab Lộ trình). Bài học: `learn.<id>.title|summary|step<N>`. */
 export const learnWords: Dictionary = {
+  "learn.layout.title": ["Bố cục Lộ trình", "Path layout"],
+  "learn.layout.progress": ["Thanh tiến độ", "Progress bar"],
+  "learn.layout.next": ["Bài học tiếp theo", "Next lesson"],
   "learn.tabs.path": ["Lộ trình", "Roadmap"],
   "learn.path.title": ["Học giải Rubik 3×3 từ con số 0", "Learn the 3×3 from zero"],
   "learn.path.subtitle": [

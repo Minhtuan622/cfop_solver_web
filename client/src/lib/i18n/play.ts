@@ -1,6 +1,9 @@
 import type { Dictionary } from "./index";
 
 export const playWords: Dictionary = {
+  "play.layout.title": ["Bố cục Rubik ảo", "Virtual cube layout"],
+  "play.layout.history": ["Lịch sử lượt chơi", "Play history"],
+  "play.layout.keys": ["Phím tắt", "Keyboard shortcuts"],
   "play.eyebrow": ["Rubik ảo", "Virtual cube"],
   "play.title": ["Rubik ảo", "Virtual cube"],
   "play.subtitle": [
