@@ -56,8 +56,8 @@ export function ResultsTable({ rows, large = false }: Props) {
                 {row.average ?? "—"}
                 <RecordTag value={row.record} />
               </td>
-              <td className={cn(large ? "py-3 text-2xl" : "py-1 text-xs", "whitespace-nowrap tabular-nums text-muted")}>
-                <span className={cn("inline-flex", large ? "gap-6" : "gap-1.5")}>
+              <td className={cn(large ? "py-3 text-2xl" : "py-1 text-xs", "tabular-nums text-muted")}>
+                <span className={cn("inline-flex flex-wrap", large ? "gap-x-6" : "gap-x-1.5")}>
                   {row.attempts.map((attempt, i) => (
                     <Attempt key={i} attempt={attempt} />
                   ))}
