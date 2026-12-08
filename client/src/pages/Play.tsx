@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "wouter";
 import { toast } from "sonner";
-import { Grid, MoreHorizontal, RotateCcw, Timer } from "@/components/ui/Icon";
+import { Grid, MoreHorizontal, RotateCcw } from "@/components/ui/Icon";
 import { RoundButton } from "@/components/ui/DesignSystem";
 import { OptionsGroup, OptionsSheet } from "@/components/common/OptionsSheet";
 import { PageHeader, pageContainerClass } from "@/components/ui/StudioUI";
@@ -329,15 +328,6 @@ export default function PlayPage() {
         quiet
         title={t("play.title")}
         description={t("play.subtitle")}
-        actions={
-          <Link
-            href="/timer"
-            className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-surface px-3.5 py-2 text-sm font-semibold text-ink transition hover:bg-surface-2 focus-visible:ring-4 focus-visible:ring-primary/20"
-          >
-            <Timer className="text-base" aria-hidden="true" />
-            {t("nav.timer")}
-          </Link>
-        }
       />
       </div>
 

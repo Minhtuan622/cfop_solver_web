@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ChangeEvent } from "react";
 import { Link } from "wouter";
 import { invertAlgorithm } from "@/lib/fastCube";
-import { TimerResultsTabs } from "@/components/common/TimerResultsTabs";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { Dropdown, DropdownItem, MENU_ITEM_CLASS } from "@/components/ui/Dropdown";
 import { Download, FileUp, Link2, MoreHorizontal, Pencil, RotateCcw } from "@/components/ui/Icon";
@@ -251,9 +250,6 @@ export default function VideoAnalysis() {
 
   return (
     <div className={pageContainerClass("wide")}>
-      <div className="mb-4">
-        <TimerResultsTabs active="video" />
-      </div>
       <h1 className="sr-only">{t("video.title")}</h1>
       <div className="mx-auto max-w-5xl">
       <div className="space-y-4">

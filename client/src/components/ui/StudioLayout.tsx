@@ -102,6 +102,7 @@ export function PageHeader({
   /** Trang đã có tab báo vị trí: tiêu đề chỉ còn cho trình đọc màn hình, bỏ mô tả. */
   quiet?: boolean;
 }) {
+  if (quiet && !actions) return <h1 className="sr-only">{title}</h1>;
   if (quiet)
     return (
       <header className={cn("mb-4 flex flex-wrap items-center justify-center gap-2 sm:mb-6", className)}>

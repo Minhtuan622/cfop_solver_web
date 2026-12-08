@@ -5,7 +5,9 @@ import { PageTabs } from "./PageTabs";
 /** Ba màn của cùng một khu: Hằng ngày (/daily), Thi đấu (/rooms) và Xếp hạng (/competition). */
 export function CompetitionTabs({ active }: { active: "daily" | "rooms" | "rankings" }) {
   const { t } = useLanguage();
+  // Từ tablet trở lên, thanh dọc và menu trên đã có ba đích này.
   return (
+    <div className="md:hidden">
     <PageTabs
       label={t("rooms.tabs.label")}
       activeId={active}
@@ -15,5 +17,6 @@ export function CompetitionTabs({ active }: { active: "daily" | "rooms" | "ranki
         { id: "rankings", href: "/competition", label: t("rooms.tabs.rankings"), icon: <Trophy aria-hidden="true" /> },
       ]}
     />
+    </div>
   );
 }

@@ -55,11 +55,6 @@ export function LeaderboardHome() {
         className="mt-6"
         title={t("competition.leaderboard.title")}
         description={t("competition.leaderboard.lead")}
-        actions={
-          <Link href="/rooms" className={`${buttonClass("primary", "md")} max-sm:hidden`}>
-            {t("competition.leaderboard.cta")}
-          </Link>
-        }
       />
       {account && !leaderboardQuery.isLoading && !leaderboardQuery.isError ? (
         mine ? (

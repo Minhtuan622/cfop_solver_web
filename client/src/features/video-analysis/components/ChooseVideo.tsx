@@ -64,17 +64,17 @@ export function ChooseVideo({ onFile, onRecord, onYoutube }: Props) {
         <Button type="button" variant="primary" size="lg" onClick={() => input.current?.click()}>
           {t("video.drop.pick")}
         </Button>
+        <div className="flex flex-wrap justify-center gap-2">
+          <Button type="button" variant="ghost" onClick={onRecord}>
+            <Camera className="h-4 w-4" aria-hidden />
+            {t("video.drop.record")}
+          </Button>
+          <Button type="button" variant="ghost" aria-expanded={linkOpen} onClick={() => setLinkOpen(open => !open)}>
+            <Link2 className="h-4 w-4" aria-hidden />
+            {t("video.drop.link")}
+          </Button>
+        </div>
         <input ref={input} type="file" accept="video/*" className="sr-only" data-testid="video-file" onChange={event => { take(event.target.files?.[0]); event.target.value = ""; }} />
-      </div>
-      <div className="flex flex-wrap justify-center gap-2">
-        <Button type="button" variant="ghost" onClick={onRecord}>
-          <Camera className="h-4 w-4" aria-hidden />
-          {t("video.drop.record")}
-        </Button>
-        <Button type="button" variant="ghost" aria-expanded={linkOpen} onClick={() => setLinkOpen(open => !open)}>
-          <Link2 className="h-4 w-4" aria-hidden />
-          {t("video.drop.link")}
-        </Button>
       </div>
       {linkOpen ? (
         <div className="mx-auto flex max-w-xl gap-2">

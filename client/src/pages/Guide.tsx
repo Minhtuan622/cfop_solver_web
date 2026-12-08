@@ -18,7 +18,6 @@ import { PageSplit, pageContainerClass } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { InfoIconBox } from "@/features/info/components/InfoIconBox";
 import { cn } from "@/lib/utils";
-import { PillTabs } from "@/components/ui/DesignSystem";
 import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
 
 type Section = { id: string; icon: typeof Puzzle; href: string | null };
@@ -113,23 +112,6 @@ export default function Guide() {
         }
       >
       <div className="flex flex-col gap-6 sm:gap-10">
-        {phone ? (
-          <PillTabs
-            variant="soft"
-            label={t("guide.toc")}
-            value={active}
-            onChange={id => {
-              setActive(id);
-              document
-                .getElementById(groupAnchor(id))
-                ?.scrollIntoView({ behavior: "smooth", block: "start" });
-            }}
-            options={GROUPS.map(group => ({
-              value: group.id,
-              label: t(`guide.group.${group.id}`),
-            }))}
-          />
-        ) : null}
         <div className="flex flex-col gap-4 sm:gap-6">
           {GROUPS.map(group => (
             <div key={group.id} id={groupAnchor(group.id)} className="scroll-mt-24">
