@@ -1,6 +1,6 @@
 import { buttonClass } from "@/components/ui/Button";
 import { Bug, Code2, GitPullRequest, Share2, Star } from "@/components/ui/Icon";
-import { PageHeader, SectionCard, pageContainerClass } from "@/components/ui/StudioUI";
+import { PageSplit, SectionCard, pageContainerClass } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { DonateQrPanel } from "@/features/info/components/DonateQrPanel";
 import { InfoIconBox } from "@/features/info/components/InfoIconBox";
@@ -16,9 +16,9 @@ const FREE_WAYS = [
 export default function Donate() {
   const { t } = useLanguage();
   return (
-    <div className={pageContainerClass("narrow")}>
-      <PageHeader title={t("donate.title")} description={t("donate.subtitle")} />
-      <div className="mx-auto flex max-w-2xl flex-col gap-6">
+    <div className={pageContainerClass("wide")}>
+      <PageSplit title={t("donate.title")} description={t("donate.subtitle")}>
+      <div className="flex flex-col gap-6">
         <SectionCard title={t("donate.money.title")} description={t("donate.money.body")}>
           <div className="flex flex-col gap-4">
             <DonateQrPanel items={DONATE_QR} />
@@ -75,6 +75,7 @@ export default function Donate() {
         </SectionCard>
       </div>
       <p className="mb-0 mt-6 text-center text-sm font-medium text-muted">{t("donate.thanks")}</p>
+      </PageSplit>
     </div>
   );
 }

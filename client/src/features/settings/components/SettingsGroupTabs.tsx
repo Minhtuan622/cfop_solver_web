@@ -40,7 +40,7 @@ export function SettingsGroupTabs({
     <div
       role="tablist"
       aria-label={label}
-      className="scroll-fade-x-narrow flex max-w-full gap-1 overflow-x-auto rounded-full bg-surface p-1.5"
+      className="scroll-fade-x-narrow flex max-w-full gap-1 overflow-x-auto rounded-full bg-surface p-1.5 lg:flex-col lg:overflow-visible lg:rounded-none lg:bg-transparent lg:p-0"
     >
       {groups.map((group, index) => {
         const active = group.id === activeId;
@@ -58,7 +58,7 @@ export function SettingsGroupTabs({
             aria-controls={`settings-panel-${group.id}`}
             tabIndex={active ? 0 : -1}
             className={cn(
-              "inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-medium transition-colors",
+              "inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-medium transition-colors lg:gap-3 lg:px-5 lg:py-3 lg:text-lg",
               active
                 ? "bg-ink font-semibold text-canvas"
                 : "text-muted hover:bg-surface-2 hover:text-ink"

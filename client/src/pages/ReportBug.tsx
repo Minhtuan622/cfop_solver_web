@@ -5,7 +5,7 @@ import { Checkbox } from "@/components/ui/Checkbox";
 import { Input, Textarea } from "@/components/ui/FormControls";
 import { Bug, Copy, ExternalLink } from "@/components/ui/Icon";
 import { Select } from "@/components/ui/Select";
-import { Field, PageHeader, SectionCard, pageContainerClass } from "@/components/ui/StudioUI";
+import { Field, PageSplit, SectionCard, pageContainerClass } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { InfoIconBox } from "@/features/info/components/InfoIconBox";
 import {
@@ -57,9 +57,9 @@ export default function ReportBug() {
   };
 
   return (
-    <div className={pageContainerClass("narrow")}>
-      <PageHeader title={t("report.title")} description={t("report.subtitle")} />
-      <div className="mx-auto flex max-w-2xl flex-col gap-6">
+    <div className={pageContainerClass("wide")}>
+      <PageSplit title={t("report.title")} description={t("report.subtitle")}>
+      <div className="flex flex-col gap-6">
         <SectionCard title={t("report.form.title")}>
           <form
             className="flex flex-col gap-4"
@@ -147,6 +147,7 @@ export default function ReportBug() {
           </SectionCard>
         </div>
       </div>
+      </PageSplit>
     </div>
   );
 }
