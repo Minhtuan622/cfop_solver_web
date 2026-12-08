@@ -16,7 +16,7 @@ const LIST_TTL_MS = 60 * 1000;
 const DETAIL_TTL_MS = 30 * 1000;
 export const LIVE_RESULTS_TTL_MS = 8 * 1000;
 
-const unavailable = () => new WcaApiError("UNAVAILABLE", "WCA Live hiện chưa phản hồi dữ liệu. Hãy thử lại sau.");
+const unavailable = () => new WcaApiError("UNAVAILABLE", "WCA hiện chưa phản hồi dữ liệu. Hãy thử lại sau.");
 
 type TypeFields = Record<string, Set<string>>;
 type SchemaProbe = { types: TypeFields; queryArgs: Record<string, Set<string>> };
