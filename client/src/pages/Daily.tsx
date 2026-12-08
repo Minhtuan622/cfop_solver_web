@@ -3,9 +3,11 @@ import { useState } from "react";
 import { PuzzleScramblePreview } from "@/components/common/PuzzleScramblePreview";
 import { SolveTimer, type TimerCompletion } from "@/components/common/SolveTimer";
 import { Button, buttonClass } from "@/components/ui/Button";
-import { ChevronDown, ChevronUp, Flame, Trophy } from "@/components/ui/Icon";
+import { ChevronDown, ChevronUp, Flame, LayoutGrid, Trophy } from "@/components/ui/Icon";
+import { LayoutSheet } from "@/components/common/LayoutSheet";
+import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
 import { Select } from "@/components/ui/Select";
-import { EmptyState, PageHeader, PendingButton, SectionCard, SkeletonList, StatusFeedback, pageContainerClass } from "@/components/ui/StudioUI";
+import { EmptyState, IconButton, PageHeader, PendingButton, SectionCard, SkeletonList, StatusFeedback, pageContainerClass } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
 import { formatSolveTime } from "@/lib/solveHistory";
@@ -22,6 +24,12 @@ function resultLabel(elapsedMs: number, penalty: Penalty) {
   if (penalty === "DNF") return "DNF";
   return penalty === "+2" ? `${formatSolveTime(elapsedMs + 2_000)}+` : formatSolveTime(elapsedMs);
 }
+
+const DAILY_PRESETS = ["focus", "balanced"] as const;
+const DAILY_LAYOUT_BLOCKS: readonly BlockDef[] = [
+  { id: "streak", presets: ["balanced", "analysis"] },
+  { id: "board", presets: ["balanced", "analysis"] },
+];
 
 export default function Daily() {
   const { language, t } = useLanguage();
@@ -46,6 +54,9 @@ export default function Daily() {
     },
     onError: failure => setError(errorMessage(failure, t)),
   }));
+
+  const [layoutOpen, setLayoutOpen] = useState(false);
+  const layoutPrefs = useLayoutPrefs("daily", DAILY_LAYOUT_BLOCKS);
 
   const entry = today.data?.events.find(item => item.eventId === eventId);
   const signedIn = Boolean(account.data);
@@ -90,9 +101,11 @@ export default function Daily() {
           </span>
         </p>
       ) : null}
+      <IconButton label={t("layout.open")} icon={<LayoutGrid aria-hidden="true" />} onClick={() => setLayoutOpen(true)} className="inline-flex size-9 shrink-0 items-center justify-center rounded-full text-muted transition hover:bg-surface-2" />
       </div>
 
-      <div role="tablist" aria-label={t("daily.events")} className="mb-6 flex flex-wrap justify-center gap-2 max-sm:hidden short:!hidden">
+      <div className="mb-6 flex items-center justify-center gap-2 max-sm:hidden short:!hidden">
+      <div role="tablist" aria-label={t("daily.events")} className="flex flex-wrap justify-center gap-2">
         {DAILY_EVENTS.map(id => (
           <Button
             key={id}
@@ -110,6 +123,8 @@ export default function Daily() {
             {timerEventLabel(id as TimerEventId, language)}
           </Button>
         ))}
+      </div>
+      <IconButton label={t("layout.open")} icon={<LayoutGrid aria-hidden="true" />} onClick={() => setLayoutOpen(true)} className="inline-flex size-9 shrink-0 items-center justify-center rounded-full text-muted transition hover:bg-surface-2" />
       </div>
 
       <div className="grid gap-6 sm:gap-8 lg:grid-cols-12 lg:items-start lg:gap-x-12">
@@ -179,7 +194,12 @@ export default function Daily() {
         </div>
 
         <div className="flex min-w-0 flex-col gap-4 lg:col-span-7 lg:col-start-6">
-          <section aria-label={t("daily.streak")} className="max-sm:hidden">
+          {layoutPrefs.orderedDefs.map(def => {
+            if (!layoutPrefs.isVisible(def.id)) return null;
+            if (def.id === "streak")
+              return (
+                <div key="streak" className="max-sm:hidden">
+          <section aria-label={t("daily.streak")}>
             {signedIn ? (
               <div className="flex justify-center gap-10 text-center">
                 {[
@@ -201,6 +221,10 @@ export default function Daily() {
             )}
           </section>
 
+                </div>
+              );
+            return (
+              <div key="board" className="flex flex-col gap-4">
           <Button
             variant="soft"
             size="md"
@@ -252,8 +276,23 @@ export default function Daily() {
               <p className="m-0 mt-2 text-xs text-muted">{t("daily.myRank", { rank: board.data.myRank, total: board.data.total })}</p>
             ) : null}
           </SectionCard>
+              </div>
+            );
+          })}
         </div>
       </div>
+      <LayoutSheet
+        open={layoutOpen}
+        onOpenChange={setLayoutOpen}
+        title={t("daily.layout.title")}
+        preset={layoutPrefs.layout.preset}
+        presets={DAILY_PRESETS}
+        blocks={layoutPrefs.orderedDefs.map(def => ({ id: def.id, label: t(`daily.layout.${def.id}`), visible: layoutPrefs.isVisible(def.id) }))}
+        onPreset={layoutPrefs.setPreset}
+        onToggle={layoutPrefs.setVisible}
+        onReorder={layoutPrefs.setOrder}
+        onReset={layoutPrefs.reset}
+      />
     </div>
   );
 }
