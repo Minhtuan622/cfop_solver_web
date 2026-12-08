@@ -92,10 +92,10 @@ export function LearnPath() {
   };
 
   return (
-    <div className={pageGutterClass("default", "py-3 pb-24 sm:py-6 lg:pb-12")}>
-      <div className="mx-auto max-w-3xl">
-      <div className="flex flex-col gap-3 sm:gap-8">
-      <header className="flex flex-col items-center gap-2 text-center">
+    <div className={pageGutterClass("wide", "py-3 pb-24 sm:py-6 lg:pb-12")}>
+      <div className="grid gap-3 sm:gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16 xl:gap-24">
+      <div className="flex flex-col gap-3 sm:gap-6 lg:sticky lg:top-24 lg:self-start">
+      <header className="flex flex-col items-center gap-2 text-center lg:items-start lg:text-left">
         <PillTabs<TrackGroupId>
           variant="soft"
           size="sm"
@@ -115,7 +115,7 @@ export function LearnPath() {
             label: t(`learn.track.${id}`),
           }))}
         />
-        <h2 className="m-0 mt-6 text-balance font-display text-3xl font-bold leading-[1.05] tracking-tight text-ink sm:text-5xl">
+        <h2 className="m-0 mt-6 text-balance font-display text-3xl font-bold leading-[1.02] tracking-tight text-ink sm:text-5xl xl:text-6xl">
           {t(track === "333" ? "learn.path.title" : `learn.path.title.${track}`)}
         </h2>
         <p className="m-0 mt-2 max-w-xl text-balance text-base text-muted max-sm:hidden">
@@ -138,22 +138,25 @@ export function LearnPath() {
         </div>
       </header>
 
-      <section className="flex flex-wrap items-center justify-between gap-3 rounded-card bg-primary-soft p-4 sm:gap-4 sm:p-5" aria-label={t("learn.path.next")}>
+      <section className="flex flex-wrap items-center justify-between gap-3 rounded-card bg-tile-orange p-4 text-on-tile-light sm:gap-4 sm:p-5 lg:flex-col lg:items-start lg:p-7" aria-label={t("learn.path.next")}>
         {upNext ? (
           <>
             <div className="min-w-0">
-              <p className="m-0 text-xs font-semibold text-primary">{t("learn.path.next")}</p>
-              <p className="m-0 mt-1 text-lg font-semibold text-ink">{t(`learn.${upNext.id}.title`)}</p>
-              <p className="m-0 mt-1 text-sm text-muted max-sm:hidden">{t(`learn.${upNext.id}.summary`)}</p>
+              <p className="m-0 text-xs font-semibold">{t("learn.path.next")}</p>
+              <p className="m-0 mt-1 font-display text-lg font-bold tracking-tight sm:text-2xl lg:text-4xl">{t(`learn.${upNext.id}.title`)}</p>
+              <p className="m-0 mt-1 text-sm max-sm:hidden">{t(`learn.${upNext.id}.summary`)}</p>
             </div>
             <Button type="button" onClick={() => openLesson(upNext)}>
               {t("learn.path.continue")}
             </Button>
           </>
         ) : (
-          <p className="m-0 text-sm font-medium text-ink">{t("learn.path.allDone")}</p>
+          <p className="m-0 text-sm font-medium">{t("learn.path.allDone")}</p>
         )}
       </section>
+      </div>
+
+      <div className="flex flex-col gap-3 sm:gap-8">
 
       {TRACK_STAGES[track].map(stage => {
         const counts = stageProgress(progress, stage.id, track);
