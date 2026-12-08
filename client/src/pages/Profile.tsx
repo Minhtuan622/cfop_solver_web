@@ -1,3 +1,5 @@
+import { LayoutSheet } from "@/components/common/LayoutSheet";
+import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
 import { requestSignIn } from "@/lib/signInRequest";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "wouter";
@@ -45,6 +47,14 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { AlertTriangle, CheckCircleFill } from "@/components/ui/Icon";
 
+const PROFILE_PRESETS = ["focus", "balanced"] as const;
+const PROFILE_LAYOUT_BLOCKS: readonly BlockDef[] = [
+  { id: "stats", presets: ["focus", "balanced", "analysis"] },
+  { id: "progress", presets: ["balanced", "analysis"] },
+  { id: "study", presets: ["balanced", "analysis"] },
+  { id: "sync", presets: ["balanced", "analysis"] },
+];
+
 export default function Profile() {
   const { language, t } = useLanguage();
   const locale = language === "vi" ? "vi-VN" : "en-US";
@@ -62,6 +72,8 @@ export default function Profile() {
   const [error, setError] = useState("");
   const [confirmUnlink, setConfirmUnlink] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
+  const [layoutOpen, setLayoutOpen] = useState(false);
+  const layoutPrefs = useLayoutPrefs("profile", PROFILE_LAYOUT_BLOCKS);
   const [passwordOpen, setPasswordOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [progressRange, setProgressRange] =
@@ -247,6 +259,13 @@ export default function Profile() {
         </section>
       </div>
     );
+  const visibleProfileIds = layoutPrefs.orderedDefs.map(def => def.id).filter(id => layoutPrefs.isVisible(id));
+  // Học tập và Đồng bộ nằm chung một hàng khi liền nhau; còn lại chiếm cả hàng.
+  const profileBlocks = visibleProfileIds.map((id, index) => {
+    const partner = id === "study" ? "sync" : id === "sync" ? "study" : null;
+    const paired = partner !== null && (visibleProfileIds[index - 1] === partner || visibleProfileIds[index + 1] === partner);
+    return { id, full: !paired };
+  });
   const goalLabel = account.goalMs
     ? t("profile.goalFormat", { seconds: Math.round(account.goalMs / 1000) })
     : t("profile.goalUnset");
@@ -291,6 +310,7 @@ export default function Profile() {
         onEdit={openEdit}
         onChangePassword={openPassword}
         onDelete={openDelete}
+        onOpenLayout={() => setLayoutOpen(true)}
       >
         <ProfileWcaSection
           wcaId={account.wcaId}
@@ -329,7 +349,11 @@ export default function Profile() {
         </div>
       ) : null}
 
-      <ProfileTimerStats
+      <div className="grid gap-4 md:grid-cols-2 lg:gap-6">
+        {profileBlocks.map(({ id, full }) => (
+          <div key={id} className={full ? "min-w-0 md:col-span-2" : "min-w-0"}>
+            {id === "stats" ? (
+              <ProfileTimerStats
         solveCount={timerEntries.length}
         best={best}
         ao5={ao5}
@@ -337,19 +361,16 @@ export default function Profile() {
         goalMs={account.goalMs}
         goalLabel={goalLabel}
       />
-
-      <div className="flex flex-col gap-4 lg:gap-6">
-        <div>
-        <PhoneCollapse title={t("profile.section.progress")}>
+            ) : id === "progress" ? (
+              <PhoneCollapse title={t("profile.section.progress")}>
         <ProfileProgressCard
           progressRange={progressRange}
           onProgressRangeChange={setProgressRange}
           data={filteredChart}
         />
         </PhoneCollapse>
-        </div>
-        <aside className="grid gap-3 sm:gap-4 md:grid-cols-2 lg:gap-6">
-          <PhoneCollapse title={t("profile.section.study")} summary={t("profile.section.studySummary", { due, streak: streak.current })}>
+            ) : id === "study" ? (
+              <PhoneCollapse title={t("profile.section.study")} summary={t("profile.section.studySummary", { due, streak: streak.current })}>
           <ProfileStudySummary
             dueMemoCount={due}
             streakDays={streak.current}
@@ -357,7 +378,8 @@ export default function Profile() {
             lastLayerCount={Object.keys(lastLayer.records).length}
           />
           </PhoneCollapse>
-          <PhoneCollapse title={t("profile.section.sync")}>
+            ) : (
+              <PhoneCollapse title={t("profile.section.sync")}>
           <ProfileSyncCard
             connected={syncQuery.isSuccess}
             updatedAt={syncQuery.data?.updatedAt}
@@ -372,10 +394,24 @@ export default function Profile() {
             }}
           />
           </PhoneCollapse>
-        </aside>
+            )}
+          </div>
+        ))}
       </div>
       </div>
 
+      <LayoutSheet
+        open={layoutOpen}
+        onOpenChange={setLayoutOpen}
+        title={t("profile.layout.title")}
+        preset={layoutPrefs.layout.preset}
+        presets={PROFILE_PRESETS}
+        blocks={layoutPrefs.orderedDefs.map(def => ({ id: def.id, label: t(`profile.layout.${def.id}`), visible: layoutPrefs.isVisible(def.id) }))}
+        onPreset={layoutPrefs.setPreset}
+        onToggle={layoutPrefs.setVisible}
+        onReorder={layoutPrefs.setOrder}
+        onReset={layoutPrefs.reset}
+      />
       <ProfileEditDialog
         open={editOpen}
         onOpenChange={setEditOpen}

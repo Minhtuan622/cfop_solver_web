@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "wouter";
-import { ExternalLink, GeoAlt, KeyRound, Pencil, Settings, ShieldCheck, Target, Timer, Trash2, Unlink } from "@/components/ui/Icon";
+import { ExternalLink, GeoAlt, KeyRound, LayoutGrid, Pencil, Settings, ShieldCheck, Target, Timer, Trash2, Unlink } from "@/components/ui/Icon";
 import { Dropdown, DropdownItem, MENU_ITEM_CLASS } from "@/components/ui/Dropdown";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { initials } from "../lib/profilePresentation";
@@ -23,6 +23,7 @@ export function ProfileHero({
   onEdit,
   onChangePassword,
   onDelete,
+  onOpenLayout,
   children,
 }: {
   account: { displayName: string; bio?: string | null; avatarUrl?: string | null };
@@ -31,6 +32,7 @@ export function ProfileHero({
   onEdit: () => void;
   onChangePassword: () => void;
   onDelete: () => void;
+  onOpenLayout?: () => void;
   children?: ReactNode;
 }) {
   const { t } = useLanguage();
@@ -85,6 +87,14 @@ export function ProfileHero({
               {t("profile.changePassword")}
             </button>
           </DropdownItem>
+          {onOpenLayout ? (
+            <DropdownItem asChild onSelect={onOpenLayout}>
+              <button type="button" className={MENU_ITEM_CLASS}>
+                <LayoutGrid aria-hidden="true" />
+                {t("layout.open")}
+              </button>
+            </DropdownItem>
+          ) : null}
           <DropdownItem asChild>
             <Link href="/privacy" className={MENU_ITEM_CLASS}>
               <ShieldCheck aria-hidden="true" />
