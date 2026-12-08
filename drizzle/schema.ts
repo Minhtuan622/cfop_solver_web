@@ -1,4 +1,4 @@
-import { bigint, boolean, index, int, json, mysqlEnum, mysqlTable, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/mysql-core";
+import { bigint, boolean, index, int, json, mediumtext, mysqlEnum, mysqlTable, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/mysql-core";
 
 export const cfopAccounts = mysqlTable("cfop_accounts", {
   id: int("id").autoincrement().primaryKey(),
@@ -190,3 +190,10 @@ export const cfopAlertSubscriptions = mysqlTable("cfop_alert_subscriptions", {
 export type CfopPushSubscription = typeof cfopPushSubscriptions.$inferSelect;
 
 export type CfopAlertSubscription = typeof cfopAlertSubscriptions.$inferSelect;
+
+export const cfopWcaExport = mysqlTable("cfop_wca_export", {
+  key: varchar("key", { length: 80 }).primaryKey(),
+  exportDate: varchar("exportDate", { length: 40 }).notNull(),
+  payload: mediumtext("payload").notNull(),
+  updatedAt: bigint("updatedAt", { mode: "number" }).notNull(),
+});

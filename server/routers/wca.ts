@@ -1,3 +1,5 @@
+import { readWcaExportSnapshot } from "../db/wcaExport";
+import { exportKeys, type ExportMeta, type ExportRanking, type ExportVnStats, type ExportWrHistory } from "../../shared/wcaExport";
 import { getWcaComparison } from "../services/wca/compare";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
@@ -45,6 +47,8 @@ import {
   wcaCompetitionIdInput,
   wcaIdInput,
   wcaCompareInput,
+  wcaExportRankingInput,
+  wcaExportWrInput,
   wcaNearbyInput,
   wcaPersonInput,
   wcaPsychSheetInput,
@@ -315,6 +319,14 @@ export const wcaRouter = router({
       return wcaError(error);
     }
   }),
+  exportMeta: publicProcedure.query(() => readWcaExportSnapshot<ExportMeta>(exportKeys.meta)),
+  exportRanking: publicProcedure
+    .input(wcaExportRankingInput)
+    .query(({ input }) => readWcaExportSnapshot<ExportRanking>(exportKeys.ranking(input.scope, input.eventId, input.type))),
+  exportWrHistory: publicProcedure
+    .input(wcaExportWrInput)
+    .query(({ input }) => readWcaExportSnapshot<ExportWrHistory>(exportKeys.wr(input.eventId, input.type))),
+  exportVnStats: publicProcedure.query(() => readWcaExportSnapshot<ExportVnStats>(exportKeys.vnStats)),
   compare: publicProcedure.input(wcaCompareInput).query(async ({ ctx, input }) => {
     try {
       return await getWcaComparison(input.a, input.b, callerKey(ctx.req));

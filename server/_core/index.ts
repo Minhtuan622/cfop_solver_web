@@ -12,6 +12,7 @@ import { setVapidDetails } from "web-push";
 import { readVapidConfig, startReminderScheduler } from "../services/pushReminders";
 import { nativePushStatus } from "../services/nativePush";
 import { createAlertSender, startWcaAlertScheduler } from "../services/wcaAlerts";
+import { startWcaExportScheduler } from "../services/wcaExport/job";
 import { appRouter } from "../routers";
 import { createContext } from "./context";
 import { serveStatic } from "./vite";
@@ -98,6 +99,7 @@ async function startServer() {
   if (vapid) setVapidDetails(vapid.subject, vapid.publicKey, vapid.privateKey);
   startWcaAlertScheduler(vapid || native.android || native.ios ? createAlertSender() : null);
   console.log("[WcaAlerts] Record and competition alerts enabled.");
+  startWcaExportScheduler();
 }
 
 startServer().catch(console.error);
