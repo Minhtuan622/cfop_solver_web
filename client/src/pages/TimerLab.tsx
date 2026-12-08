@@ -1,8 +1,11 @@
+import { LayoutSheet } from "@/components/common/LayoutSheet";
+import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
 import { pageContainerClass } from "@/components/ui/StudioUI";
 import { supportsSolutionInput } from "@/lib/solutionNotation";
 import {
   ClipboardCheck,
   BarChart3,
+  LayoutGrid,
   History,
   MoreHorizontal,
   Timer,
@@ -92,7 +95,7 @@ import { MultiBlindAttemptPanel } from "@/features/timer/components/MultiBlindAt
 import { TimerAnalyticsPanel } from "@/features/timer/components/TimerAnalyticsPanel";
 import { TimerCubeNetDialog } from "@/features/timer/components/TimerCubeNetDialog";
 import { TimerMetricDialog } from "@/features/timer/components/TimerMetricDialog";
-import { TimerFocusStats, TimerPhaseStrip, TimerRecentSheet } from "@/features/timer/components/TimerRecentPanel";
+import { TimerFocusStats, TimerPhaseStrip, TimerRecentContent, TimerRecentSheet } from "@/features/timer/components/TimerRecentPanel";
 import { useSolveReplay } from "@/features/timer/lib/useSolveReplay";
 import { ConfirmDeleteDialog } from "@/features/history";
 import { useTimerMetrics } from "@/features/timer/lib/useTimerMetrics";
@@ -106,6 +109,14 @@ import { Select } from "@/components/ui/Select";
 
 import type { TimerWcaRecord } from "@/features/timer/lib/timerLabTypes";
 import { MultiBlindResultCard, MultiBlindScrambleList } from "@/features/timer/components/MultiBlindCards";
+
+const TIMER_LAYOUT_BLOCKS: readonly BlockDef[] = [
+  { id: "stats", presets: ["focus", "balanced", "analysis"] },
+  { id: "phase", presets: ["balanced", "analysis"] },
+  { id: "cube", presets: ["balanced", "analysis"] },
+  { id: "recent", presets: ["analysis"] },
+  { id: "analytics", presets: ["analysis"] },
+];
 
 export default function TimerLab() {
   const { language, t } = useLanguage();
@@ -182,6 +193,8 @@ export default function TimerLab() {
   const { openReplay, openAnalysis, dialogs: replayDialogs } = useSolveReplay();
   /** Điện thoại: phiên, luyện case và thiết bị gom vào một menu để scramble, đồng hồ và ảnh xem trước gọn trong màn hình. */
   const [moreOpen, setMoreOpen] = useState(false);
+  const [layoutOpen, setLayoutOpen] = useState(false);
+  const layoutPrefs = useLayoutPrefs("timer", TIMER_LAYOUT_BLOCKS);
   // Chỉ dựng một bản xem trước 3D: cột phải từ lg, dưới ô bấm giờ khi hẹp hơn.
   const [recentOpen, setRecentOpen] = useState(false);
   const [analyticsOpen, setAnalyticsOpen] = useState(false);
@@ -627,7 +640,7 @@ export default function TimerLab() {
   );
 
   const previewBlock = (
-  <div data-focus-hide className="mt-6 lg:absolute lg:right-0 lg:top-0 lg:mt-0 lg:w-44 short:hidden">
+  <div data-focus-hide className={`mt-6 lg:absolute lg:right-0 lg:top-0 lg:mt-0 lg:w-44 short:hidden${layoutPrefs.isVisible("cube") ? "" : " hidden"}`}>
     {!isMultiBlind &&
     timerPreviewPuzzleId(eventId) &&
     scramble &&
@@ -855,18 +868,54 @@ export default function TimerLab() {
                       </div>
                     )}
                 </div>
-                {!timerRunning ? <TimerPhaseStrip entry={visibleEntries[0]} /> : null}
               </div>
-                <TimerFocusStats
-                  isMultiBlind={isMultiBlind}
-                  pb={pb}
-                  averages={averages}
-                  count={visibleEntries.length}
-                  formatMetric={metric}
-                  onSelectMetric={setSelectedMetric}
-                  entries={visibleEntries}
-                  onOpenRecent={() => setRecentOpen(true)}
-                />
+                {layoutPrefs.orderedDefs.map(def => {
+                  if (!layoutPrefs.isVisible(def.id)) return null;
+                  switch (def.id) {
+                    case "stats":
+                      return (
+                        <TimerFocusStats
+                          key="stats"
+                          isMultiBlind={isMultiBlind}
+                          pb={pb}
+                          averages={averages}
+                          count={visibleEntries.length}
+                          formatMetric={metric}
+                          onSelectMetric={setSelectedMetric}
+                          entries={visibleEntries}
+                          onOpenRecent={() => setRecentOpen(true)}
+                        />
+                      );
+                    case "phase":
+                      return timerRunning ? null : <TimerPhaseStrip key="phase" entry={visibleEntries[0]} />;
+                    case "recent":
+                      return (
+                        <div key="recent" data-focus-hide className="mx-auto w-full max-w-3xl">
+                          <h2 className="mb-2 px-1 text-base font-semibold tracking-tight">{t("timer.recent.title")}</h2>
+                          <TimerRecentContent
+                            entries={visibleEntries}
+                            isMultiBlind={isMultiBlind}
+                            pb={pb}
+                            averages={averages}
+                            formatMetric={metric}
+                            digest={digest}
+                            onSelectMetric={setSelectedMetric}
+                            onPenalty={recentPenalty}
+                            onEdit={entry => editor.open(entry)}
+                            onDelete={setDeleteTarget}
+                          />
+                        </div>
+                      );
+                    case "analytics":
+                      return (
+                        <div key="analytics" data-focus-hide className="mx-auto w-full max-w-3xl">
+                          {renderAnalytics(true)}
+                        </div>
+                      );
+                    default:
+                      return null;
+                  }
+                })}
                 {previewBlock}
               </section>
             </div>
@@ -896,6 +945,16 @@ export default function TimerLab() {
                   </div>
                 </OptionsGroup>
               ) : null}
+              <OptionsGroup title={t("layout.title")}>
+                <OptionsRow
+                  icon={<LayoutGrid aria-hidden="true" />}
+                  label={t("layout.open")}
+                  onClick={() => {
+                    setMoreOpen(false);
+                    setLayoutOpen(true);
+                  }}
+                />
+              </OptionsGroup>
               <OptionsGroup title={t("timer.options.data")}>
                 <OptionsRow
                   icon={<ClipboardCheck aria-hidden="true" />}
@@ -928,6 +987,17 @@ export default function TimerLab() {
                 />
               </OptionsGroup>
             </OptionsSheet>
+            <LayoutSheet
+              open={layoutOpen}
+              onOpenChange={setLayoutOpen}
+              title={t("layout.title")}
+              preset={layoutPrefs.layout.preset}
+              blocks={layoutPrefs.orderedDefs.map(def => ({ id: def.id, label: t(`layout.block.${def.id}`), visible: layoutPrefs.isVisible(def.id) }))}
+              onPreset={layoutPrefs.setPreset}
+              onToggle={layoutPrefs.setVisible}
+              onReorder={layoutPrefs.setOrder}
+              onReset={layoutPrefs.reset}
+            />
             <Sheet open={analyticsOpen} onOpenChange={setAnalyticsOpen} title={t("timer.analyticsTitle")}>
               {renderAnalytics(true)}
             </Sheet>
