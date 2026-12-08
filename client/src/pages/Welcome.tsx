@@ -78,7 +78,7 @@ export default function Welcome() {
     day: "numeric",
     month: "long",
   });
-  const ao5Text = stats.ao5 === null ? null : `Ao5 ${formatSolveTime(stats.ao5)}`;
+  const ao5Text = stats.ao5 === null ? null : `Ao5 ${formatSolveTime(stats.ao5).replace(/^00:/, "")}`;
 
   const center: CubeFaceTile = fast
     ? { href: "/timer", title: t("welcome.tile.keepTiming"), detail: ao5Text ?? t("welcome.tile.timerEmpty"), tone: "orange", icon: Timer }
@@ -113,8 +113,8 @@ export default function Welcome() {
   ];
 
   const statItems = [
-    { label: t("welcome.stat.best"), value: stats.best === null ? null : formatSolveTime(stats.best) },
-    { label: "Ao5", value: stats.ao5 === null ? null : formatSolveTime(stats.ao5) },
+    { label: t("welcome.stat.best"), value: stats.best === null ? null : formatSolveTime(stats.best).replace(/^00:/, "") },
+    { label: "Ao5", value: stats.ao5 === null ? null : formatSolveTime(stats.ao5).replace(/^00:/, "") },
     { label: t("welcome.stat.streak"), value: stats.streak ? t("welcome.stat.days", { count: stats.streak }) : null },
   ].filter((item): item is { label: string; value: string } => item.value !== null);
 
