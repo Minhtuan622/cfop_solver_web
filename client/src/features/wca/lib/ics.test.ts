@@ -11,7 +11,7 @@ describe("buildIcs", () => {
     );
     expect(text).toContain("DTSTART:20261212T023000Z");
     expect(text).toContain("DTEND:20261212T030000Z");
-    expect(text).toContain("SUMMARY:3x3\\, vòng 1\; nhóm 2");
+    expect(text).toContain("SUMMARY:3x3\\, vòng 1\\; nhóm 2");
     expect(text.startsWith("BEGIN:VCALENDAR\r\n")).toBe(true);
     expect(text.endsWith("END:VCALENDAR\r\n")).toBe(true);
   });
