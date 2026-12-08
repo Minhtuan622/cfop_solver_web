@@ -1,4 +1,6 @@
-import { SlidersHorizontal, Trash2 } from "@/components/ui/Icon";
+import { LayoutGrid, SlidersHorizontal, Trash2 } from "@/components/ui/Icon";
+import { LayoutSheet } from "@/components/common/LayoutSheet";
+import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
 import {
   deleteSolveHistory,
   deleteSolveHistoryMany,
@@ -24,7 +26,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { downloadFile as saveFile } from "@/lib/browserDownload";
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { Button } from "@/components/ui/Button";
-import { OptionsGroup, OptionsSheet } from "@/components/common/OptionsSheet";
+import { OptionsGroup, OptionsRow, OptionsSheet } from "@/components/common/OptionsSheet";
 import {
   ConfirmDeleteDialog,
   HISTORY_PAGE_SIZE,
@@ -51,6 +53,14 @@ import {
 } from "@/features/history";
 
 const PHONE_PREVIEW_COUNT = 5;
+
+const HISTORY_PRESETS = ["focus", "balanced"] as const;
+const HISTORY_LAYOUT_BLOCKS: readonly BlockDef[] = [
+  { id: "summary", presets: ["balanced", "analysis"] },
+  { id: "list", presets: ["focus", "balanced", "analysis"] },
+  { id: "phase", presets: ["balanced", "analysis"] },
+  { id: "detail", presets: ["focus", "balanced", "analysis"] },
+];
 
 export default function History() {
   const { language, t } = useLanguage();
@@ -90,6 +100,8 @@ export default function History() {
   /** Điện thoại: chỉ hiện vài lượt gần nhất, ai cần xem đủ thì bấm mở. Bộ lọc cũng gập lại. */
   const [listOpen, setListOpen] = useState(false);
   const [toolsOpen, setToolsOpen] = useState(false);
+  const [layoutOpen, setLayoutOpen] = useState(false);
+  const layoutPrefs = useLayoutPrefs("history", HISTORY_LAYOUT_BLOCKS);
   const [selectMode, setSelectMode] = useState(false);
   const collapsed = phone && !listOpen;
   const visibleEntries = filtered.slice(0, collapsed ? PHONE_PREVIEW_COUNT : visibleCount);
@@ -235,6 +247,8 @@ export default function History() {
     );
   };
 
+  const showDetail = layoutPrefs.isVisible("detail");
+
   const detail = activeItem ? (
     <HistorySolveDetail
       item={activeItem}
@@ -278,13 +292,26 @@ export default function History() {
       ) : null}
       {entries.length ? (
         <>
-          <div className="mt-2">
-            <HistoryBento filtered={filtered} valid={valid} chart={chart} />
-          </div>
-          <div className="mt-6 grid grid-cols-12 items-start gap-4 lg:gap-6">
+          <div className="mt-2 flex flex-col gap-6">
+            {layoutPrefs.orderedDefs.map(def => {
+              if (def.id === "summary" && layoutPrefs.isVisible("summary"))
+                return (
+                  <div key="summary">
+                    <HistoryBento filtered={filtered} valid={valid} chart={chart} />
+                  </div>
+                );
+              if (def.id === "phase" && layoutPrefs.isVisible("phase"))
+                return (
+                  <div key="phase">
+                    <HistoryPhaseTrendChart rows={phaseChart} />
+                  </div>
+                );
+              if (def.id !== "list") return null;
+              return (
+                <div key="list" className="grid grid-cols-12 items-start gap-4 lg:gap-6">
             <section
               aria-labelledby="history-list-heading"
-              className="col-span-12 lg:col-span-8"
+              className={showDetail ? "col-span-12 lg:col-span-8" : "col-span-12"}
             >
               <div className="mb-3 flex items-center justify-between gap-2 px-2">
                 <h2 id="history-list-heading" className="m-0 font-display text-xl font-bold tracking-tight text-ink">
@@ -308,6 +335,7 @@ export default function History() {
           onExportJson={onExportJson}
           onExportCstimer={onExportCstimer}
           onExportCsv={exportCsv}
+          onOpenLayout={() => setLayoutOpen(true)}
         />
                 </div>
               </div>
@@ -397,6 +425,7 @@ export default function History() {
               )}
             </section>
 
+            {showDetail ? (
             <div className="col-span-12 hidden lg:col-span-4 lg:block">
               <div className="sticky top-24 flex flex-col gap-4">
                 <section className="rounded-card bg-surface p-5 sm:p-6" aria-label={t("history.detail.title")}>
@@ -404,10 +433,10 @@ export default function History() {
                 </section>
               </div>
             </div>
-          </div>
-
-          <div className="mt-4">
-            <HistoryPhaseTrendChart rows={phaseChart} />
+            ) : null}
+                </div>
+              );
+            })}
           </div>
         </>
       ) : (
@@ -460,7 +489,32 @@ export default function History() {
             ) : null}
           </OptionsGroup>
         ) : null}
+        <OptionsGroup title={t("history.layout.title")}>
+          <OptionsRow
+            icon={<LayoutGrid aria-hidden="true" />}
+            label={t("layout.open")}
+            onClick={() => {
+              setToolsOpen(false);
+              setLayoutOpen(true);
+            }}
+          />
+        </OptionsGroup>
       </OptionsSheet>
+      <LayoutSheet
+        open={layoutOpen}
+        onOpenChange={setLayoutOpen}
+        title={t("history.layout.title")}
+        preset={layoutPrefs.layout.preset}
+        presets={HISTORY_PRESETS}
+        blocks={layoutPrefs.orderedDefs
+          .filter(def => def.id !== "detail")
+          .map(def => ({ id: def.id, label: t(`history.layout.${def.id}`), visible: layoutPrefs.isVisible(def.id), locked: def.id === "list" }))}
+        extraToggles={[{ id: "detail", label: t("history.layout.detail"), visible: layoutPrefs.isVisible("detail") }]}
+        onPreset={layoutPrefs.setPreset}
+        onToggle={layoutPrefs.setVisible}
+        onReorder={layoutPrefs.setOrder}
+        onReset={layoutPrefs.reset}
+      />
       <SolveEditDialog editor={editor} />
       {replayDialogs}
       <ConfirmDeleteDialog
