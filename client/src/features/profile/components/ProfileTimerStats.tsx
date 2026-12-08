@@ -21,20 +21,17 @@ export function ProfileTimerStats({
   const { t } = useLanguage();
   return (
     <>
-      <section
-        className="grid grid-cols-2 gap-x-6 gap-y-6 py-2 text-center sm:flex sm:flex-wrap sm:justify-center sm:gap-x-10"
-        aria-label={t("profile.statsLabel")}
-      >
+      <section className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4" aria-label={t("profile.statsLabel")}>
         {[
-          [t("profile.statSolves"), String(solveCount), t("profile.statSolvesDetail")],
-          [t("profile.statBest"), best === null ? "—" : formatSolveTime(best), t("profile.statBestDetail")],
-          [t("profile.statAo5"), ao5 === null ? "—" : formatSolveTime(ao5), t("profile.statAo5Detail")],
-          [t("profile.statReview"), String(reviewedLastLayer), t("profile.statReviewDetail")],
-        ].map(([label, value, detail]) => (
-          <div key={label} className="min-w-28">
-            <p className="m-0 text-xs font-semibold text-muted">{label}</p>
-            <p className="m-0 mt-1 font-display text-3xl font-bold tabular-nums tracking-tight text-ink sm:text-4xl">{value}</p>
-            <p className="m-0 mt-1 text-xs text-muted">{detail}</p>
+          [t("profile.statSolves"), String(solveCount), t("profile.statSolvesDetail"), "bg-surface text-ink"],
+          [t("profile.statBest"), best === null ? "—" : formatSolveTime(best).replace(/^00:/, ""), t("profile.statBestDetail"), "bg-ink text-canvas"],
+          [t("profile.statAo5"), ao5 === null ? "—" : formatSolveTime(ao5).replace(/^00:/, ""), t("profile.statAo5Detail"), "bg-tile-yellow text-on-tile-light"],
+          [t("profile.statReview"), String(reviewedLastLayer), t("profile.statReviewDetail"), "bg-surface text-ink"],
+        ].map(([label, value, detail, tone]) => (
+          <div key={label} className={`rounded-card p-5 sm:p-6 ${tone}`}>
+            <p className="m-0 text-xs font-semibold opacity-80">{label}</p>
+            <p className="m-0 mt-2 font-display text-3xl font-bold tabular-nums tracking-tight sm:text-4xl">{value}</p>
+            <p className="m-0 mt-1 text-xs opacity-80">{detail}</p>
           </div>
         ))}
       </section>

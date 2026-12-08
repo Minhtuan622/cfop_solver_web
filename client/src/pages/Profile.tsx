@@ -270,7 +270,8 @@ export default function Profile() {
   const dialogOpen = editOpen || passwordOpen || deleteOpen;
 
   return (
-    <div className={pageContainerClass("narrow", "flex flex-col gap-4 sm:gap-8")}>
+    <div className={pageContainerClass("wide", "grid items-start gap-4 lg:grid-cols-12 lg:gap-6")}>
+      <div className="rounded-card bg-surface p-5 sm:p-6 lg:sticky lg:top-24 lg:col-span-4">
       <ProfileHero
         account={account}
         goalLabel={goalLabel}
@@ -306,7 +307,9 @@ export default function Profile() {
           }}
         />
       </ProfileHero>
+      </div>
 
+      <div className="flex min-w-0 flex-col gap-4 lg:col-span-8 lg:gap-6">
       {message ? (
         <div
           className="rounded-panel px-4 py-3 text-sm bg-success-soft text-ink flex items-start gap-2"
@@ -335,7 +338,7 @@ export default function Profile() {
         goalLabel={goalLabel}
       />
 
-      <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-4 lg:gap-6">
         <div>
         <PhoneCollapse title={t("profile.section.progress")}>
         <ProfileProgressCard
@@ -345,7 +348,7 @@ export default function Profile() {
         />
         </PhoneCollapse>
         </div>
-        <aside className="grid gap-3 sm:gap-5 md:grid-cols-2">
+        <aside className="grid gap-3 sm:gap-4 md:grid-cols-2 lg:gap-6">
           <PhoneCollapse title={t("profile.section.study")} summary={t("profile.section.studySummary", { due, streak: streak.current })}>
           <ProfileStudySummary
             dueMemoCount={due}
@@ -370,6 +373,7 @@ export default function Profile() {
           />
           </PhoneCollapse>
         </aside>
+      </div>
       </div>
 
       <ProfileEditDialog

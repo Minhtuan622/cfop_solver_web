@@ -37,7 +37,7 @@ export function ProfileHero({
   return (
     <section className="px-1 py-4 sm:py-8">
       <div className="relative flex items-start justify-center">
-        <div className="flex min-w-0 flex-col items-center gap-3 px-12 text-center sm:gap-4">
+        <div className="flex min-w-0 flex-col items-center gap-3 px-10 text-center sm:gap-4">
           <div
             className="grid size-20 shrink-0 place-items-center overflow-hidden rounded-full bg-surface-3 text-2xl font-semibold text-ink sm:size-24 sm:text-3xl"
             aria-label={t("profile.avatarAlt")}
@@ -49,7 +49,7 @@ export function ProfileHero({
             )}
           </div>
           <div className="min-w-0">
-            <h1 className="m-0 break-words font-display text-3xl font-bold tracking-tight text-ink sm:text-5xl">
+            <h1 className="m-0 break-words font-display text-3xl font-bold tracking-tight text-ink sm:text-5xl lg:text-4xl">
               {account.displayName}
             </h1>
             {account.bio ? <p className="m-0 mt-1 text-sm text-muted">{account.bio}</p> : null}
