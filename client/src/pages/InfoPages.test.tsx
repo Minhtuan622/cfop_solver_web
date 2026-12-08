@@ -24,24 +24,25 @@ describe("trang thông tin", () => {
     expect(screen.getAllByRole("link", { name: /Mở trên GitHub/ })).toHaveLength(2);
   });
 
-  it("Hướng dẫn: mục lục có bốn nhóm và mọi phần có link dẫn tới trang, trừ Tài khoản", () => {
+  it("Hướng dẫn: mục lục có bốn nhóm và mọi ô dẫn tới trang, trừ Tài khoản", () => {
     renderPage(<Guide />);
     const toc = screen.getByRole("navigation", { name: "Mục lục" });
     expect(within(toc).getAllByRole("link")).toHaveLength(4);
-    const openLinks = screen.getAllByRole("link", { name: "Mở trang" });
-    expect(openLinks.map(link => link.getAttribute("href"))).toEqual([
+    const tiles = screen.getAllByRole("region").flatMap(region => within(region).queryAllByRole("link"));
+    expect(tiles.map(link => link.getAttribute("href"))).toEqual([
       "/learn/solve", "/learn/review", "/play", "/timer", "/history", "/rooms", "/competition", "/wca", "/settings",
     ]);
-    expect(screen.getByRole("heading", { name: "Tài khoản và đồng bộ" })).toBeTruthy();
+    const account = screen.getByRole("heading", { name: "Tài khoản và đồng bộ" });
+    expect(account.closest("a")).toBeNull();
   });
 
-  it("Ủng hộ: khu vực QR báo chưa có ảnh và còn đủ bốn cách ủng hộ miễn phí", () => {
+  it("Ủng hộ: khu vực QR báo chưa có ảnh và bốn cách ủng hộ miễn phí đều bấm được", () => {
     renderPage(<Donate />);
     expect(screen.getByText("Chưa có ảnh QR")).toBeTruthy();
-    for (const name of ["Tặng một sao", "Chia sẻ", "Báo lỗi, góp ý", "Đóng góp"]) {
-      expect(screen.getByText(name)).toBeTruthy();
-    }
-    expect(screen.getByRole("link", { name: /Mở GitHub/ })).toBeTruthy();
+    expect(screen.getByRole("link", { name: /Tặng một sao/ }).getAttribute("href")).toContain("github.com");
+    expect(screen.getByRole("button", { name: /Chia sẻ/ })).toBeTruthy();
+    expect(screen.getByRole("link", { name: /Báo lỗi, góp ý/ }).getAttribute("href")).toBe("/report-bug");
+    expect(screen.getByRole("link", { name: /Đóng góp/ }).getAttribute("href")).toContain("/pulls");
   });
 
   it("Quyền riêng tư: đủ các mục và hướng dẫn xóa tài khoản", () => {

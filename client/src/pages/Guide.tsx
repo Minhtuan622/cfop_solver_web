@@ -1,10 +1,7 @@
 import { useEffect, useState } from "react";
-import { Link } from "wouter";
-import { buttonClass } from "@/components/ui/Button";
 import {
   BarChart3,
   BookOpenCheck,
-  ChevronRight,
   Globe,
   PersonCircle,
   Puzzle,
@@ -16,9 +13,8 @@ import {
 } from "@/components/ui/Icon";
 import { PageSplit, pageContainerClass } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { InfoIconBox } from "@/features/info/components/InfoIconBox";
+import { InfoTile, type TileColor } from "@/features/info/components/InfoTile";
 import { cn } from "@/lib/utils";
-import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
 
 type Section = { id: string; icon: typeof Puzzle; href: string | null };
 
@@ -55,12 +51,18 @@ const GROUPS: ReadonlyArray<{ id: string; sections: readonly Section[] }> = [
   },
 ];
 
+const GROUP_COLOR: Record<string, TileColor> = {
+  learn: "orange",
+  practice: "red",
+  compete: "blue",
+  wca: "green",
+};
+
 const groupAnchor = (id: string) => `guide-group-${id}`;
 
 export default function Guide() {
   const { t } = useLanguage();
   const [active, setActive] = useState(GROUPS[0].id);
-  const phone = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
 
   useEffect(() => {
     if (typeof IntersectionObserver === "undefined") return;
@@ -88,7 +90,7 @@ export default function Guide() {
       <PageSplit
         title={t("guide.title")}
         side={
-        <nav aria-label={t("guide.toc")} className="max-sm:hidden short:hidden">
+        <nav aria-label={t("guide.toc")} className="max-lg:hidden short:hidden">
           <ul className="m-0 flex list-none flex-col gap-1 p-0">
             {GROUPS.map(group => (
               <li key={group.id}>
@@ -111,73 +113,47 @@ export default function Guide() {
         </nav>
         }
       >
-      <div className="flex flex-col gap-6 sm:gap-10">
-        <div className="flex flex-col gap-4 sm:gap-6">
+        <div className="flex flex-col gap-8 sm:gap-12">
           {GROUPS.map(group => (
-            <div key={group.id} id={groupAnchor(group.id)} className="scroll-mt-24">
-              <section
-                aria-labelledby={`${groupAnchor(group.id)}-title`}
-                className=""
+            <section
+              key={group.id}
+              id={groupAnchor(group.id)}
+              aria-labelledby={`${groupAnchor(group.id)}-title`}
+              className="scroll-mt-24"
+            >
+              <h2
+                id={`${groupAnchor(group.id)}-title`}
+                className="m-0 mb-3 font-display text-2xl font-bold tracking-tight text-ink sm:mb-4 sm:text-3xl"
               >
-                <h2
-                  id={`${groupAnchor(group.id)}-title`}
-                  className="m-0 mb-3 font-display text-2xl font-bold tracking-tight text-ink"
-                >
-                  {t(`guide.group.${group.id}`)}
-                </h2>
-                <ul className="m-0 flex list-none flex-col gap-1 rounded-card bg-surface p-2 sm:p-3 xl:grid xl:grid-cols-2">
-                  {group.sections.map(section =>
-                    phone && section.href ? (
-                      <li key={section.id}>
-                        <Link
-                          href={section.href}
-                          className="flex items-center gap-3 rounded-2xl px-2 py-3 transition-colors hover:bg-surface-2 focus-visible:ring-4 focus-visible:ring-primary/20"
-                        >
-                          <InfoIconBox icon={section.icon} />
-                          <div className="min-w-0 flex-1">
-                            <h3 className="m-0 text-sm font-semibold text-ink">
-                              {t(`guide.${section.id}.title`)}
-                            </h3>
-                            <p className="m-0 line-clamp-2 text-sm leading-relaxed text-muted">
-                              {t(`guide.${section.id}.summary`)}
-                            </p>
-                          </div>
-                          <ChevronRight className="shrink-0 text-base text-muted" aria-hidden="true" />
-                        </Link>
-                      </li>
-                    ) : (
-                    <li
+                {t(`guide.group.${group.id}`)}
+              </h2>
+              <div className={cn("grid gap-3 sm:grid-cols-2 sm:gap-4 short:grid-cols-2", group.sections.length === 3 && "xl:grid-cols-3")}>
+                {group.sections.map(section =>
+                  section.href ? (
+                    <InfoTile
                       key={section.id}
-                      className="flex flex-col gap-3 rounded-2xl px-2 py-3 sm:flex-row sm:items-center sm:gap-4"
-                    >
-                      <div className="flex min-w-0 flex-1 items-start gap-4">
-                        <InfoIconBox icon={section.icon} />
-                        <div className="min-w-0">
-                          <h3 className="m-0 text-sm font-semibold text-ink">
-                            {t(`guide.${section.id}.title`)}
-                          </h3>
-                          <p className="m-0 text-sm leading-relaxed text-muted">
-                            {t(`guide.${section.id}.summary`)}
-                          </p>
-                        </div>
-                      </div>
-                      {section.href ? (
-                        <Link
-                          href={section.href}
-                          className={cn(buttonClass("outline", "sm"), "self-start sm:self-center")}
-                        >
-                          {t("guide.open")}
-                        </Link>
-                      ) : null}
-                    </li>
-                    )
-                  )}
-                </ul>
-              </section>
-            </div>
+                      color={GROUP_COLOR[group.id]}
+                      icon={section.icon}
+                      title={t(`guide.${section.id}.title`)}
+                      body={t(`guide.${section.id}.summary`)}
+                      href={section.href}
+                      className="!justify-start"
+                    />
+                  ) : (
+                    <InfoTile
+                      key={section.id}
+                      color="plain"
+                      icon={section.icon}
+                      title={t(`guide.${section.id}.title`)}
+                      body={t(`guide.${section.id}.summary`)}
+                      className="!justify-start"
+                    />
+                  )
+                )}
+              </div>
+            </section>
           ))}
         </div>
-      </div>
       </PageSplit>
     </div>
   );
