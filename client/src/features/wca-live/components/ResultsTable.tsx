@@ -124,7 +124,7 @@ export function ResultsTable({ rows, large = false }: Props) {
                   <RecordTag value={row.record} />
                 </span>
               </div>
-              <div className="mt-1 grid grid-cols-5 justify-items-start pl-[2.125rem] text-xs tabular-nums text-muted">
+              <div className="mt-1 grid grid-cols-5 justify-items-start pl-8.5 text-xs tabular-nums text-muted">
                 {row.attempts.map((attempt, i) => (
                   <Attempt key={i} attempt={attempt} />
                 ))}
