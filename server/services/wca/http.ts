@@ -153,13 +153,15 @@ const WCA_LIVE_URL = "https://live.worldcubeassociation.org/api";
 export async function fetchWcaLive<T>(
   query: string,
   cacheTtlMs: number,
-  caller: WcaCallerKey
+  caller: WcaCallerKey,
+  variables?: Record<string, unknown>
 ): Promise<T> {
-  return cachedWcaFetch(`live:${query}`, cacheTtlMs, caller, async signal => {
+  const key = `live:${query}:${JSON.stringify(variables ?? {})}`;
+  return cachedWcaFetch(key, cacheTtlMs, caller, async signal => {
     const response = await fetch(WCA_LIVE_URL, {
       method: "POST",
       headers: { Accept: "application/json", "Content-Type": "application/json" },
-      body: JSON.stringify({ query }),
+      body: JSON.stringify({ query, variables }),
       signal,
     });
     if (!response.ok)
@@ -174,6 +176,33 @@ export async function fetchWcaLive<T>(
         "WCA hiện chưa phản hồi dữ liệu. Hãy thử lại sau."
       );
     return body.data;
+  });
+}
+
+const WCA_LIVE_COMPETITION_PATH = /\/competitions\/(\d+)/;
+
+/**
+ * WCA Live keys competitions by its own numeric id. Its GraphQL API has no
+ * lookup by WCA id, but /link/competitions/:wcaId redirects to the numeric page.
+ */
+export async function resolveWcaLiveCompetitionId(
+  wcaId: string,
+  cacheTtlMs: number,
+  caller: WcaCallerKey
+): Promise<string> {
+  return cachedWcaFetch(`live-id:${wcaId}`, cacheTtlMs, caller, async signal => {
+    const response = await fetch(
+      `https://live.worldcubeassociation.org/link/competitions/${encodeURIComponent(wcaId)}`,
+      { method: "GET", redirect: "manual", signal }
+    );
+    const location = response.headers.get("location") ?? "";
+    const match = WCA_LIVE_COMPETITION_PATH.exec(location);
+    if (!match)
+      throw new WcaApiError(
+        "NOT_FOUND",
+        "WCA hiện chưa phản hồi dữ liệu. Hãy thử lại sau."
+      );
+    return match[1];
   });
 }
 

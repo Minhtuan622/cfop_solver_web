@@ -27,8 +27,9 @@ import {
   groupByMonth,
   matchesQuery,
 } from "@/features/wca";
+import { LiveCompetitionList } from "@/features/wca-live";
 
-const TABS = ["calendar", "records", "mine", "nearby", "people", "community"] as const;
+const TABS = ["calendar", "live", "records", "mine", "nearby", "people", "community"] as const;
 const WCA_LAYOUT_BLOCKS: readonly BlockDef[] = TABS.map(id => ({ id, presets: ["focus", "balanced", "analysis"] }));
 const WCA_CALENDAR_URL = "https://www.worldcubeassociation.org/competitions";
 
@@ -161,7 +162,11 @@ export default function WcaCompetitions() {
         </a>
         <IconButton label={t("layout.open")} icon={<LayoutGrid aria-hidden="true" />} onClick={() => setLayoutOpen(true)} className="inline-flex size-9 shrink-0 items-center justify-center rounded-full text-muted transition hover:bg-surface-2" />
       </div>
-      {tab === "records" ? (
+      {tab === "live" ? (
+        <div role="tabpanel" id="wca-panel-live" aria-labelledby="wca-tab-live">
+          <LiveCompetitionList />
+        </div>
+      ) : tab === "records" ? (
         <div role="tabpanel" id="wca-panel-records" aria-labelledby="wca-tab-records">
           <RecordsPanel />
         </div>

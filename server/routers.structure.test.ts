@@ -42,7 +42,7 @@ describe("domain router composition", () => {
       "wca.unlink",
     ]);
     expect(Object.keys(competitionRouter._def.procedures).sort()).toHaveLength(18);
-    expect(Object.keys(wcaRouter._def.procedures).sort()).toEqual(["community", "competitionInfo", "competitionResults", "competitionSchedule", "competitions", "countries", "nearby", "person", "psychSheet", "recentRecords", "records", "scrambleProgram", "search"]);
+    expect(Object.keys(wcaRouter._def.procedures).sort()).toEqual(["community", "competitionInfo", "competitionResults", "competitionSchedule", "competitions", "countries", "liveCompetition", "liveCompetitions", "liveRound", "nearby", "person", "psychSheet", "recentRecords", "records", "scrambleProgram", "search"]);
   });
 
   it("preserves the public tRPC namespace consumed by the frontend", () => {

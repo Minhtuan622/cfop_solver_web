@@ -26,6 +26,7 @@ const ReviewBadgeSync = lazy(() =>
     default: module.ReviewBadgeSync,
   }))
 );
+const WcaLiveCompetition = lazy(() => import("./pages/WcaLiveCompetition"));
 const WcaCompetitionPage = lazy(() => import("./pages/WcaCompetitionPage"));
 const WcaPersonPage = lazy(() => import("./pages/WcaPersonPage"));
 const WcaCompetitionDetailsPage = lazy(() => import("./pages/WcaCompetitionDetailsPage"));
@@ -109,6 +110,7 @@ function Router() {
         />
         <Route path="/leaderboard" component={CompetitionLeaderboard} />
         <Route path="/competition" component={CompetitionLeaderboard} />
+        <Route path="/wca/live/:id" component={WcaLiveCompetition} />
         <Route path="/wca/competitions/:id/details" component={WcaCompetitionDetailsPage} />
         <Route path="/wca/competitions/:id" component={WcaCompetitionPage} />
         <Route path="/wca/persons/:wcaId/details" component={WcaPersonDetailsPage} />

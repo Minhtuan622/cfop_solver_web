@@ -7,6 +7,7 @@ import {
   Link2Off as Link2OffGlyph,
   LogIn as LogInGlyph,
   Target as TargetGlyph,
+  Maximize2 as Maximize2Glyph,
   Unlink as UnlinkGlyph,
   Calculator as CalculatorGlyph,
   Heart as HeartGlyph,
@@ -194,6 +195,7 @@ export const Trash2 = icon(Trash2Glyph);
 export const Trophy = icon(TrophyGlyph);
 export const Undo2 = icon(Undo2Glyph);
 export const X = icon(XGlyph);
+export const Maximize2 = icon(Maximize2Glyph);
 export const Flame = icon(FlameGlyph);
 export const Minus = icon(MinusGlyph);
 export const Plus = icon(PlusGlyph);
