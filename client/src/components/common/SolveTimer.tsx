@@ -15,9 +15,11 @@ export type TimerCompletion = {
 function splitReadout(readout: string) {
   const cut = Math.max(readout.lastIndexOf("."), readout.lastIndexOf(","));
   if (cut <= 0) return readout;
+  // Dưới một phút thì bỏ "00:" cho số to và gọn, như các timer speedcubing quen thuộc.
+  const head = readout.slice(0, cut).replace(/^0+:/, "");
   return (
     <>
-      {readout.slice(0, cut)}
+      {head}
       <span className="text-muted">{readout.slice(cut)}</span>
     </>
   );
@@ -373,8 +375,8 @@ export function SolveTimer({
           className={cn(
             "mb-0 max-w-full font-display font-bold leading-none tracking-tight tabular-nums",
             isRunning
-              ? "text-[clamp(2.5rem,14cqw,10rem)]"
-              : "text-[clamp(2rem,16cqw,8rem)]",
+              ? "text-[clamp(4.5rem,28cqw,28rem)]"
+              : "text-[clamp(4.5rem,30cqw,24rem)] tracking-[-0.05em]",
             isInspection ? "text-warning" : "text-ink"
           )}
         >

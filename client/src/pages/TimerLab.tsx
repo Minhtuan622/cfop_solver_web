@@ -92,7 +92,7 @@ import { MultiBlindAttemptPanel } from "@/features/timer/components/MultiBlindAt
 import { TimerAnalyticsPanel } from "@/features/timer/components/TimerAnalyticsPanel";
 import { TimerCubeNetDialog } from "@/features/timer/components/TimerCubeNetDialog";
 import { TimerMetricDialog } from "@/features/timer/components/TimerMetricDialog";
-import { TimerFocusStats, TimerRecentSheet } from "@/features/timer/components/TimerRecentPanel";
+import { TimerFocusStats, TimerPhaseStrip, TimerRecentSheet } from "@/features/timer/components/TimerRecentPanel";
 import { useSolveReplay } from "@/features/timer/lib/useSolveReplay";
 import { ConfirmDeleteDialog } from "@/features/history";
 import { useTimerMetrics } from "@/features/timer/lib/useTimerMetrics";
@@ -586,7 +586,7 @@ export default function TimerLab() {
   const scrambleBlock = (
               <div
                 data-focus-hide
-                className="mx-auto max-w-4xl text-center lg:max-w-2xl"
+                className="mx-auto max-w-4xl text-center lg:max-w-5xl"
               >
                 {isMultiBlind ? (
                   <MultiBlindScrambleList
@@ -627,7 +627,7 @@ export default function TimerLab() {
   );
 
   const previewBlock = (
-  <div data-focus-hide className="mt-8 lg:absolute lg:right-0 lg:top-24 lg:mt-0 lg:w-44">
+  <div data-focus-hide className="mt-6 lg:absolute lg:right-0 lg:top-0 lg:mt-0 lg:w-44">
     {!isMultiBlind &&
     timerPreviewPuzzleId(eventId) &&
     scramble &&
@@ -638,7 +638,7 @@ export default function TimerLab() {
             ? "mx-auto h-44 max-w-44"
             : scrambleSize === "lg"
               ? "mx-auto h-80 max-w-sm"
-              : "mx-auto h-56 max-w-52"
+              : "mx-auto h-40 max-w-40 sm:h-56 sm:max-w-52"
         }
       >
         <PuzzleScramblePreview
@@ -662,15 +662,19 @@ export default function TimerLab() {
   );
   return (
     <div>
-      <div className={pageContainerClass("default")}>
+      <div className={pageContainerClass("wide", "lg:pb-6")}>
         {
           <>
             <h1 className="sr-only">{t("timer.title")}</h1>
-            <div className="mt-1 grid grid-cols-12 items-start gap-4 sm:mt-6">
+            <div className="mt-1 sm:mt-4">
               <section
                 aria-label={t("timer.title")}
-                className="relative col-span-12 mx-auto w-full max-w-5xl"
+                className="relative isolate flex w-full flex-col lg:min-h-[calc(100dvh-9.5rem)]"
               >
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute left-1/2 top-1/2 -z-10 hidden aspect-square w-[min(62vw,60rem)] -translate-x-1/2 -translate-y-[54%] rounded-full bg-surface-2/70 lg:block"
+              />
               <div
                 data-focus-hide
                 className="flex flex-wrap items-center justify-center gap-2"
@@ -851,6 +855,8 @@ export default function TimerLab() {
                       </div>
                     )}
                 </div>
+                {!timerRunning ? <TimerPhaseStrip entry={visibleEntries[0]} /> : null}
+              </div>
                 <TimerFocusStats
                   isMultiBlind={isMultiBlind}
                   pb={pb}
@@ -858,9 +864,10 @@ export default function TimerLab() {
                   count={visibleEntries.length}
                   formatMetric={metric}
                   onSelectMetric={setSelectedMetric}
+                  entries={visibleEntries}
+                  onOpenRecent={() => setRecentOpen(true)}
                 />
                 {previewBlock}
-              </div>
               </section>
             </div>
             <TimerRecentSheet
