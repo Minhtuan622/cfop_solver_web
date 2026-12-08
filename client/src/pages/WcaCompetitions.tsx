@@ -100,8 +100,9 @@ export default function WcaCompetitions() {
   };
 
   return (
-    <div className={pageContainerClass("default")}>
+    <div className={pageContainerClass("wide")}>
       <PageHeader
+        quiet
         title={t("wca.title")}
         description={t("wca.description")}
         compactOnMobile
@@ -132,7 +133,7 @@ export default function WcaCompetitions() {
       <div
         role="tablist"
         aria-label={t("wca.tabs")}
-        className="mb-4 flex gap-2 overflow-x-auto max-sm:hidden sm:mb-6 sm:flex-wrap sm:overflow-visible"
+        className="mb-4 flex gap-2 overflow-x-auto max-sm:hidden sm:mb-6 sm:flex-wrap sm:justify-center sm:overflow-visible"
       >
         {TABS.map(id => (
           <Button

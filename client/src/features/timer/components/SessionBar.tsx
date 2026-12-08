@@ -68,8 +68,8 @@ export function SessionBar({
             ))}
           </Select>
         </label>
-        <Button variant="secondary" size="md" type="button" onClick={openDialog} icon={<Settings aria-hidden="true" />}>
-          <span className="max-sm:sr-only">{t("timer.session.manage")}</span>
+        <Button variant="ghost" size="md" type="button" onClick={openDialog} icon={<Settings aria-hidden="true" />}>
+          <span className="sr-only">{t("timer.session.manage")}</span>
         </Button>
       </div>
 

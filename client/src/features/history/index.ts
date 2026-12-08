@@ -5,6 +5,7 @@ export { HistoryPhaseTrendChart } from "./components/HistoryPhaseTrendChart";
 export { HistoryTransferMenu } from "./components/HistoryTransferMenu";
 export { HistoryTrendChart } from "./components/HistoryTrendChart";
 export { HistoryStats } from "./components/HistoryStats";
+export { HistoryBento } from "./components/HistoryBento";
 export { HistorySolveDetail } from "./components/HistorySolveDetail";
 export { HistorySolveRow } from "./components/HistorySolveRow";
 export { SolveEditDialog } from "./components/SolveEditDialog";

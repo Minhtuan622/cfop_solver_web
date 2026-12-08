@@ -29,7 +29,7 @@ export default function Learn() {
 
   return (
     <div>
-      <div className={pageGutterClass("default", "pt-4")}>
+      <div className={pageGutterClass("wide", "pt-4")}>
         {tab === "solve" ? null : <h1 className="sr-only">{t("learn.title")}</h1>}
         <div className="max-w-full overflow-x-auto">
         <PageTabs

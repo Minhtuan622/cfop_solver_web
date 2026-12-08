@@ -39,7 +39,7 @@ async function seed(page: Page, entry: unknown) {
 
 async function openAnalysis(page: Page) {
   await page.goto("/timer");
-  await page.getByRole("button", { name: /^PB/ }).click();
+  await page.getByRole("button", { name: /^Tốt nhất/ }).click();
   await page.getByRole("button", { name: "Phân tích sâu" }).click();
 }
 
@@ -82,6 +82,6 @@ test("phát lại đúng nhịp chạy hết lời giải", async ({ page }) => 
 test("solve không có nhịp từng nước không có nút phân tích", async ({ page }) => {
   await seed(page, { ...ENTRY, moveTimes: undefined, source: "manual" });
   await page.goto("/timer");
-  await page.getByRole("button", { name: /^PB/ }).click();
+  await page.getByRole("button", { name: /^Tốt nhất/ }).click();
   await expect(page.getByRole("button", { name: "Phân tích sâu" })).toHaveCount(0);
 });

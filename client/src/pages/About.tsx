@@ -1,7 +1,8 @@
+import { StickerCube } from "@/components/common/StickerCube";
 import { Link } from "wouter";
 import { buttonClass } from "@/components/ui/Button";
 import { ArrowRight, BookOpenCheck, ExternalLink, Puzzle, Timer, Trophy } from "@/components/ui/Icon";
-import { SectionCard, pageContainerClass } from "@/components/ui/StudioUI";
+import { pageContainerClass } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
 import { InfoIconBox } from "@/features/info/components/InfoIconBox";
@@ -17,18 +18,19 @@ const FEATURES = [
 export default function About() {
   const { t } = useLanguage();
   return (
-    <div className={pageContainerClass("narrow", "flex flex-col gap-4 sm:gap-6")}>
-      <header className="rounded-card bg-surface px-5 py-7 sm:px-10 sm:py-14">
+    <div className={pageContainerClass("wide", "flex flex-col gap-6 sm:gap-10")}>
+      <header className="grid items-center gap-8 py-6 sm:py-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:py-16">
+        <div className="flex flex-col items-start">
         <span className="inline-flex rounded-full bg-surface-2 px-3.5 py-1.5 text-xs font-semibold text-muted">
           {t("about.eyebrow")}
         </span>
-        <h1 className="mt-4 max-w-2xl text-3xl font-bold tracking-tight text-ink sm:text-5xl">
+        <h1 className="mt-5 max-w-4xl text-balance font-display text-4xl font-bold leading-[0.98] tracking-tight text-ink sm:text-6xl xl:text-7xl">
           {t("about.hero.title")}
         </h1>
-        <p className="mb-0 mt-3 max-w-2xl text-base leading-relaxed text-muted">
+        <p className="mb-0 mt-4 max-w-2xl text-balance text-base leading-relaxed text-muted sm:text-lg">
           {t("about.subtitle")}
         </p>
-        <div className="mt-6 flex flex-col gap-2 sm:flex-row">
+        <div className="mt-8 flex w-full flex-col gap-2 sm:flex-row">
           <Link href="/learn" className={cn(buttonClass("primary", "md"), "w-full sm:w-auto")}>
             {t("about.hero.cta")}
             <ArrowRight aria-hidden="true" />
@@ -43,18 +45,20 @@ export default function About() {
             <ExternalLink aria-hidden="true" />
           </a>
         </div>
+        </div>
+        <StickerCube size={220} className="max-lg:hidden" />
       </header>
 
-      <section aria-labelledby="about-features">
+      <section aria-labelledby="about-features" className="w-full">
         <h2 id="about-features" className="sr-only">
           {t("about.features.title")}
         </h2>
-        <ul className="m-0 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2">
+        <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2 xl:grid-cols-4">
           {FEATURES.map(feature => (
             <li key={feature.id} className="flex">
               <Link
                 href={feature.href}
-                className="flex w-full gap-4 rounded-card bg-surface p-5 transition-colors hover:bg-surface-2 sm:p-6"
+                className="flex w-full flex-col gap-4 rounded-card bg-surface p-5 transition-colors hover:bg-menu sm:p-6"
               >
                 <InfoIconBox icon={feature.icon} />
                 <span className="min-w-0">
@@ -71,19 +75,21 @@ export default function About() {
         </ul>
       </section>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <SectionCard title={t("about.mission.title")}>
-          <p className="mb-0 text-sm leading-relaxed text-ink">{t("about.mission.body")}</p>
-        </SectionCard>
-        <SectionCard title={t("about.tech.title")}>
-          <p className="mb-0 text-sm leading-relaxed text-ink">{t("about.tech.body")}</p>
-        </SectionCard>
+      <div className="grid gap-10 py-6 md:grid-cols-2 md:gap-16">
+        <section>
+          <h2 className="m-0 font-display text-2xl font-bold tracking-tight text-ink">{t("about.mission.title")}</h2>
+          <p className="mb-0 mt-3 text-base leading-relaxed text-ink">{t("about.mission.body")}</p>
+        </section>
+        <section>
+          <h2 className="m-0 font-display text-2xl font-bold tracking-tight text-ink">{t("about.tech.title")}</h2>
+          <p className="mb-0 mt-3 text-base leading-relaxed text-ink">{t("about.tech.body")}</p>
+        </section>
       </div>
 
-      <section className="flex flex-col items-start gap-3 rounded-card bg-primary-soft p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+      <section className="flex w-full flex-col items-start gap-4 rounded-card bg-primary-soft p-6 sm:flex-row sm:items-center sm:justify-between sm:p-10">
         <div>
-          <h2 className="m-0 text-lg font-semibold text-ink">{t("about.open.title")}</h2>
-          <p className="m-0 mt-1 max-w-xl text-sm leading-relaxed text-ink">{t("about.open.body")}</p>
+          <h2 className="m-0 font-display text-2xl font-bold tracking-tight text-ink">{t("about.open.title")}</h2>
+          <p className="m-0 mt-2 max-w-2xl text-sm leading-relaxed text-ink sm:text-base">{t("about.open.body")}</p>
         </div>
         <a
           className={buttonClass("primary", "md")}
@@ -95,7 +101,7 @@ export default function About() {
           <ExternalLink aria-hidden="true" />
         </a>
       </section>
-      <p className="m-0 text-center text-sm text-muted">
+      <p className="m-0 text-sm text-muted">
         <Link href="/privacy" className="underline">
           {t("privacy.link")}
         </Link>

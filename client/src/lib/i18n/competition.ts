@@ -2,6 +2,7 @@ import type { Dictionary } from "./index";
 
 export const competitionWords: Dictionary = {
   "competition.leaderboard.title": ["Xếp hạng", "Rankings"],
+  "competition.leaderboard.lead": ["Điểm từ các phòng thi đấu trong tuần và trong tháng.", "Points from competition rooms this week and this month."],
   "competition.leaderboard.cta": ["Vào phòng thi", "Enter a room"],
 
 

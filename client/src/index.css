@@ -62,6 +62,15 @@
   --cube-stage-ink: #2a2420;
   --cube-stage-muted: #5f554c;
 
+  --tile-red: #b5361f;
+  --tile-orange: #ec7d33;
+  --tile-green: #0c7e57;
+  --tile-blue: #2f5cb8;
+  --tile-yellow: #f0c13a;
+  --tile-white: #f6f2ea;
+  --on-tile: #ffffff;
+  --on-tile-light: #2a2420;
+
   --chart-1: #b5361f;
   --chart-2: #2f5cb8;
   --chart-3: #e11d48;
@@ -138,6 +147,15 @@
   --cube-stage-ink: #f0e9de;
   --cube-stage-muted: #aaa195;
 
+  --tile-red: #b5361f;
+  --tile-orange: #e4772f;
+  --tile-green: #0c7353;
+  --tile-blue: #2f5cb8;
+  --tile-yellow: #e9b93a;
+  --tile-white: #e9e3d7;
+  --on-tile: #ffffff;
+  --on-tile-light: #221d1a;
+
   --chart-1: #f0c13a;
   --chart-2: #8fb0ff;
   --chart-3: #fb7185;
@@ -191,6 +209,14 @@
   --color-on-danger: var(--on-danger);
   --color-on-warning: var(--on-warning);
   --color-placeholder: var(--placeholder);
+  --color-tile-red: var(--tile-red);
+  --color-tile-orange: var(--tile-orange);
+  --color-tile-green: var(--tile-green);
+  --color-tile-blue: var(--tile-blue);
+  --color-tile-yellow: var(--tile-yellow);
+  --color-tile-white: var(--tile-white);
+  --color-on-tile: var(--on-tile);
+  --color-on-tile-light: var(--on-tile-light);
   --color-phase-cross: var(--phase-cross);
   --color-phase-f2l: var(--phase-f2l);
   --color-phase-oll: var(--phase-oll);

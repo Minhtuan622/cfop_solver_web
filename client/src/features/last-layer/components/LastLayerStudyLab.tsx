@@ -402,6 +402,7 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
   return (
     <div>
       <PageHeader
+        quiet
         compactOnMobile
         title={t("study.title")}
         description={

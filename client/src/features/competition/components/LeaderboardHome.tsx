@@ -1,4 +1,4 @@
-import { pageContainerClass } from "@/components/ui/StudioUI";
+import { PageHeader, pageContainerClass } from "@/components/ui/StudioUI";
 import { useMemo, useState } from "react";
 import { Link } from "wouter";
 import { ChevronDown } from "@/components/ui/Icon";
@@ -48,19 +48,24 @@ export function LeaderboardHome() {
   const players = leaderboardQuery.data?.players ?? [];
   const mine = account ? players.find(player => player.accountId === account.id) : undefined;
   return (
-    <div className={pageContainerClass("default")}>
-      <h1 className="sr-only">{t("competition.leaderboard.title")}</h1>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <CompetitionTabs active="rankings" />
-        <Link href="/rooms" className={`${buttonClass("primary", "md")} max-sm:hidden`}>
-          {t("competition.leaderboard.cta")}
-        </Link>
-      </div>
+    <div className={pageContainerClass("wide")}>
+      <CompetitionTabs active="rankings" />
+      <PageHeader
+        quiet
+        className="mt-6"
+        title={t("competition.leaderboard.title")}
+        description={t("competition.leaderboard.lead")}
+        actions={
+          <Link href="/rooms" className={`${buttonClass("primary", "md")} max-sm:hidden`}>
+            {t("competition.leaderboard.cta")}
+          </Link>
+        }
+      />
       {account && !leaderboardQuery.isLoading && !leaderboardQuery.isError ? (
         mine ? (
           <section
             aria-label={t(period === "week" ? "competition.myRank.week" : "competition.myRank.month")}
-            className="mt-3 flex items-center gap-4 rounded-card bg-primary-soft px-4 py-3 sm:mt-4 sm:px-5 sm:py-4"
+            className="mx-auto mt-3 flex w-full max-w-3xl items-center gap-4 rounded-card bg-primary-soft px-4 py-3 sm:mt-4 sm:px-5 sm:py-4"
           >
             <span className="grid size-12 shrink-0 place-items-center rounded-full bg-primary text-lg font-bold text-on-primary">
               {mine.rank}
@@ -75,11 +80,11 @@ export function LeaderboardHome() {
             </div>
           </section>
         ) : (
-          <p className="mb-0 mt-4 rounded-card bg-surface px-5 py-4 text-sm text-muted">{t("competition.myRank.none")}</p>
+          <p className="mx-auto mb-0 mt-4 max-w-3xl text-center text-sm text-muted">{t("competition.myRank.none")}</p>
         )
       ) : null}
-      <div className="mt-3 grid grid-cols-12 items-start gap-3 sm:mt-4 sm:gap-4">
-        <section className="col-span-12 rounded-card bg-surface p-4 sm:p-5 lg:col-span-8">
+      <div className="mt-3 grid gap-6 sm:mt-8 sm:gap-8 lg:grid-cols-12 lg:items-start">
+        <section className="rounded-card bg-surface p-4 sm:p-6 lg:col-span-8">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <CompetitionLeaderboardFilters
               period={period}
@@ -121,7 +126,7 @@ export function LeaderboardHome() {
             </StatusFeedback>
           )}
         </section>
-        <div className="col-span-12 flex flex-col gap-4 lg:col-span-4">
+        <div className="grid items-start gap-4 md:grid-cols-2 lg:col-span-4 lg:grid-cols-1">
           <SectionCard
             title={t("competition.myHistory.title")}
             description={undefined}

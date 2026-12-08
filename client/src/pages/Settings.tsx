@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Check, RotateCcw } from "@/components/ui/Icon";
-import { PageHeader, pageContainerClass } from "@/components/ui/StudioUI";
+import { PageSplit, pageContainerClass } from "@/components/ui/StudioUI";
 import { AccountIdentitiesCard } from "@/features/profile";
 import { useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
@@ -39,11 +39,9 @@ export default function Settings() {
         : t("settings.autoSave");
 
   return (
-    <div className={pageContainerClass("default")}>
-      <PageHeader
+    <div className={pageContainerClass("wide")}>
+      <PageSplit
         title={t("settings.title")}
-        description={t("settings.subtitle")}
-        compactOnMobile
         actions={
           <span
             className={`text-sm text-muted inline-flex items-center gap-1${state.saveState === "idle" ? " hidden" : ""}`}
@@ -56,17 +54,17 @@ export default function Settings() {
             {saveLabel}
           </span>
         }
-      />
-      <div className="grid grid-cols-12 gap-4 sm:gap-6">
-        <div className="col-span-12 lg:col-span-3">
+        side={
           <SettingsGroupTabs
             groups={groups}
             activeId={activeGroup}
             onSelect={setActiveGroup}
             label={t("settings.groups")}
           />
-        </div>
-        <div className="col-span-12 lg:col-span-9">
+        }
+      >
+      <div className="flex flex-col gap-6">
+        <div>
           {groups.map(group => (
             <div
               key={group.id}
@@ -112,7 +110,7 @@ export default function Settings() {
               {group.id === "account" ? <AccountIdentitiesCard /> : null}
             </div>
           ))}
-          <div className="mt-3 flex justify-center sm:justify-end">
+          <div className="mt-6 flex justify-center lg:justify-start">
           <Button
             variant="link"
             size="sm"
@@ -126,6 +124,7 @@ export default function Settings() {
           </div>
         </div>
       </div>
+      </PageSplit>
     </div>
   );
 }

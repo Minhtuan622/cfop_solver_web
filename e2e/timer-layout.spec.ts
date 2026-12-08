@@ -4,7 +4,8 @@ test("trang Bấm giờ không bị bóp cột", async ({ page }) => {
   await page.goto("/timer");
   await page.waitForTimeout(1500);
 
-  await page.locator("details", { hasText: "Phân tích" }).first().locator("summary").click();
+  await page.getByRole("button", { name: "Tùy chọn" }).click();
+  await page.getByRole("button", { name: "Phân tích", exact: true }).click();
 
   const analytics = page.locator(
     'section[aria-labelledby="timer-analytics-heading"]'
@@ -17,6 +18,7 @@ test("trang Bấm giờ không bị bóp cột", async ({ page }) => {
       return parent ? parent.getBoundingClientRect().width : 0;
     })) ?? 0;
   expect(analyticsWidth).toBeGreaterThan(parentWidth * 0.9);
+  await page.keyboard.press("Escape");
 
   const newCase = page
     .getByRole("button", { name: /tạo trường hợp mới|new case/i })

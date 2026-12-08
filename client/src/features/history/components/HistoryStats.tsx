@@ -17,9 +17,9 @@ export function HistoryStats({ filtered, valid }: { filtered: SolveHistoryEntry[
   return (
     <dl aria-label={t("history.metricsLabel")} className="m-0 grid grid-cols-3 gap-2 sm:grid-cols-4">
       {items.map(([label, value], index) => (
-        <div key={label} className={`rounded-panel bg-surface-2 px-2.5 py-1.5 sm:px-3 sm:py-2${index === 3 ? " max-sm:hidden" : ""}`}>
+        <div key={label} className={`px-2 py-2 sm:px-3${index === 3 ? " max-sm:hidden" : ""}`}>
           <dt className="text-xs leading-tight font-semibold text-muted">{label}</dt>
-          <dd className="m-0 mt-0.5 font-display text-lg font-bold tabular-nums sm:text-xl tracking-tight text-ink">{value}</dd>
+          <dd className="m-0 mt-0.5 font-display text-xl font-bold tabular-nums sm:text-2xl xl:text-3xl tracking-tight text-ink">{value}</dd>
         </div>
       ))}
     </dl>

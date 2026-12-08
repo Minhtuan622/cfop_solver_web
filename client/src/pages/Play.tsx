@@ -322,10 +322,11 @@ export default function PlayPage() {
   const puzzleEntries = entries.filter(entry => playEntryPuzzle(entry) === puzzle);
 
   return (
-    <div className={pageContainerClass("default")}>
+    <div className={pageContainerClass("wide")}>
       <h1 className="sr-only sm:hidden">{t("play.title")}</h1>
       <div className="max-sm:hidden">
       <PageHeader
+        quiet
         title={t("play.title")}
         description={t("play.subtitle")}
         actions={
@@ -342,7 +343,7 @@ export default function PlayPage() {
 
       <div className="grid grid-cols-12 gap-3 sm:gap-6 max-sm:mt-1">
         <section className="col-span-12 xl:col-span-8">
-          <div className="rounded-card bg-surface p-4 sm:p-6">
+          <div className="sm:px-2">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2">
                 <PlayModeTabs mode={mode} onChange={switchMode} />

@@ -5,9 +5,15 @@ async function choose(page: Page, label: string, option: string | RegExp) {
   await page.getByRole("option", { name: option }).click();
 }
 
+async function choosePractice(page: Page, option: string | RegExp) {
+  await page.getByRole("button", { name: "Tùy chọn" }).click();
+  await choose(page, "Chế độ luyện", option);
+  await page.keyboard.press("Escape");
+}
+
 test("chế độ luyện OLL random case, lưu vào phiên luyện riêng và đổi case khi bấm Mới", async ({ page }) => {
   await page.goto("/timer");
-  await choose(page, "Chế độ luyện", "Luyện OLL (57 trường hợp)");
+  await choosePractice(page, "Luyện OLL (57 trường hợp)");
   const chip = page.getByTestId("practice-case");
   await expect(chip).toBeVisible();
   const first = (await chip.textContent())?.trim() ?? "";
@@ -25,7 +31,7 @@ test("chế độ luyện OLL random case, lưu vào phiên luyện riêng và �
   await expect(page.getByRole("button", { name: "Ẩn công thức" })).toBeVisible();
 
   // Quay về chuẩn thì chip biến mất và về phiên Mặc định.
-  await choose(page, "Chế độ luyện", /Scramble ngẫu nhiên/);
+  await choosePractice(page, /Scramble ngẫu nhiên/);
   await expect(chip).toBeHidden();
   await expect(page.getByLabel("Phiên")).toContainText("Mặc định");
 });

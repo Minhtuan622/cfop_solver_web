@@ -14,7 +14,7 @@ import {
   Timer,
   Trophy,
 } from "@/components/ui/Icon";
-import { PageHeader, pageContainerClass } from "@/components/ui/StudioUI";
+import { PageSplit, pageContainerClass } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { InfoIconBox } from "@/features/info/components/InfoIconBox";
 import { cn } from "@/lib/utils";
@@ -85,9 +85,34 @@ export default function Guide() {
   }, []);
 
   return (
-    <div className={pageContainerClass("narrow")}>
-      <PageHeader title={t("guide.title")} description={t("guide.subtitle")} />
-      <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-[14rem_1fr]">
+    <div className={pageContainerClass("wide")}>
+      <PageSplit
+        title={t("guide.title")}
+        side={
+        <nav aria-label={t("guide.toc")} className="max-sm:hidden">
+          <ul className="m-0 flex list-none flex-col gap-1 p-0">
+            {GROUPS.map(group => (
+              <li key={group.id}>
+                <a
+                  href={`#${groupAnchor(group.id)}`}
+                  aria-current={active === group.id ? "true" : undefined}
+                  onClick={() => setActive(group.id)}
+                  className={cn(
+                    "block whitespace-nowrap rounded-full px-5 py-3 text-lg font-medium transition-colors",
+                    active === group.id
+                      ? "bg-ink text-canvas"
+                      : "text-muted hover:bg-surface-2 hover:text-ink"
+                  )}
+                >
+                  {t(`guide.group.${group.id}`)}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        }
+      >
+      <div className="flex flex-col gap-6 sm:gap-10">
         {phone ? (
           <PillTabs
             variant="soft"
@@ -105,41 +130,20 @@ export default function Guide() {
             }))}
           />
         ) : null}
-        <nav aria-label={t("guide.toc")} className="max-sm:hidden lg:sticky lg:top-24 lg:self-start">
-          <ul className="m-0 grid list-none grid-cols-2 gap-1 p-0 lg:flex lg:flex-col">
-            {GROUPS.map(group => (
-              <li key={group.id}>
-                <a
-                  href={`#${groupAnchor(group.id)}`}
-                  aria-current={active === group.id ? "true" : undefined}
-                  onClick={() => setActive(group.id)}
-                  className={cn(
-                    "block rounded-full px-4 py-2 text-center text-sm font-medium transition-colors lg:text-left",
-                    active === group.id
-                      ? "bg-ink text-canvas"
-                      : "text-muted hover:bg-surface hover:text-ink"
-                  )}
-                >
-                  {t(`guide.group.${group.id}`)}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
         <div className="flex flex-col gap-4 sm:gap-6">
           {GROUPS.map(group => (
             <div key={group.id} id={groupAnchor(group.id)} className="scroll-mt-24">
               <section
                 aria-labelledby={`${groupAnchor(group.id)}-title`}
-                className="rounded-card bg-surface p-5 sm:p-6"
+                className=""
               >
                 <h2
                   id={`${groupAnchor(group.id)}-title`}
-                  className="m-0 mb-2 text-lg font-semibold text-ink"
+                  className="m-0 mb-3 font-display text-2xl font-bold tracking-tight text-ink"
                 >
                   {t(`guide.group.${group.id}`)}
                 </h2>
-                <ul className="m-0 flex list-none flex-col gap-1 p-0">
+                <ul className="m-0 flex list-none flex-col gap-1 rounded-card bg-surface p-2 sm:p-3 xl:grid xl:grid-cols-2">
                   {group.sections.map(section =>
                     phone && section.href ? (
                       <li key={section.id}>
@@ -192,6 +196,7 @@ export default function Guide() {
           ))}
         </div>
       </div>
+      </PageSplit>
     </div>
   );
 }

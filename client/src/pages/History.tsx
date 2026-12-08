@@ -15,6 +15,7 @@ import {
 import { EmptyState, IconButton, Switch, pageContainerClass } from "@/components/ui/StudioUI";
 import { Sheet } from "@/components/ui/Sheet";
 import { TimerResultsTabs } from "@/components/common/TimerResultsTabs";
+import { PageHeader } from "@/components/ui/StudioUI";
 import { normalizeTimerEventId } from "@/lib/timerEvents";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { useSolveReplay } from "@/features/timer/lib/useSolveReplay";
@@ -31,13 +32,12 @@ import {
   HistoryEmptyState,
   HistoryFilters,
   HistoryPhaseTrendChart,
-  HistoryStats,
+  HistoryBento,
   HistorySolveDetail,
   HistorySolveRow,
   groupSolvesByDay,
   isSameDay,
   HistoryTransferMenu,
-  HistoryTrendChart,
   SolveEditDialog,
   filterHistory,
   historyCsv,
@@ -251,8 +251,7 @@ export default function History() {
   );
 
   return (
-    <div className={pageContainerClass("default")}>
-      <h1 className="sr-only">{t("history.title")}</h1>
+    <div className={pageContainerClass("wide")}>
       <div className="flex flex-wrap items-center justify-between gap-3 max-sm:justify-end">
         <TimerResultsTabs active="results" />
         <Button
@@ -273,6 +272,7 @@ export default function History() {
           onExportCsv={exportCsv}
         />
       </div>
+      <PageHeader quiet className="mt-6" title={t("history.title")} description={t("history.lead")} />
       <input
         ref={fileRef}
         onChange={onImport}
@@ -299,18 +299,17 @@ export default function History() {
       ) : null}
       {entries.length ? (
         <>
-          <div className="mt-4 lg:hidden">
-            <HistoryTrendChart chart={chart} />
+          <div className="mt-2">
+            <HistoryBento filtered={filtered} valid={valid} chart={chart} />
           </div>
-          <div className="mt-4 grid grid-cols-12 items-start gap-4">
+          <div className="mt-8 grid grid-cols-12 items-start gap-4 lg:gap-6">
             <section
               aria-labelledby="history-list-heading"
-              className="col-span-12 rounded-card bg-surface p-4 sm:p-5 lg:col-span-7"
+              className="col-span-12 lg:col-span-8"
             >
               <h2 id="history-list-heading" className="sr-only">
                 {t("history.listLabel")}
               </h2>
-              <HistoryStats filtered={filtered} valid={valid} />
               <div id="history-tools" className="max-sm:hidden">
               <HistoryFilters filter={filter} tags={tags} sessions={sessions} onChange={changeFilter} />
               {filtered.length ? (
@@ -397,12 +396,11 @@ export default function History() {
               )}
             </section>
 
-            <div className="col-span-12 hidden lg:col-span-5 lg:block">
-              <div className="sticky top-4 flex flex-col gap-4">
+            <div className="col-span-12 hidden lg:col-span-4 lg:block">
+              <div className="sticky top-24 flex flex-col gap-4">
                 <section className="rounded-card bg-surface p-5 sm:p-6" aria-label={t("history.detail.title")}>
                   {detail}
                 </section>
-                <HistoryTrendChart chart={chart} />
               </div>
             </div>
           </div>

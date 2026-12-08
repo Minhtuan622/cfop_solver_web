@@ -53,7 +53,7 @@ export function ChooseVideo({ onFile, onRecord, onYoutube }: Props) {
         }}
         onDragLeave={() => setDragging(false)}
         onDrop={onDrop}
-        className={`flex flex-col items-center gap-4 rounded-card border-2 border-dashed px-6 py-14 text-center transition-colors ${dragging ? "border-primary bg-primary/5" : "border-line bg-surface"}`}
+        className={`flex flex-col items-center gap-4 rounded-card border-2 border-dashed justify-center px-6 py-14 text-center lg:min-h-[26rem] transition-colors ${dragging ? "border-primary bg-primary/5" : "border-line bg-surface"}`}
         data-testid="video-drop"
       >
         <FileUp className="h-10 w-10 text-primary" aria-hidden />

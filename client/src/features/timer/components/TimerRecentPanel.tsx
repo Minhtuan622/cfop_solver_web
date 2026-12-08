@@ -5,7 +5,7 @@ import { SolveActionsMenu } from "@/components/common/SolveActionsMenu";
 import { ChevronUp } from "@/components/ui/Icon";
 import { Sheet } from "@/components/ui/Sheet";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { formatSolveResult, type SolveHistoryEntry, type SolvePenalty } from "@/lib/solveHistory";
+import { effectiveTime, formatSolveResult, type SolveHistoryEntry, type SolvePenalty } from "@/lib/solveHistory";
 import type { TimerMetricKey } from "@/lib/timerRecords";
 import { cn } from "@/lib/utils";
 import type { TimerAverages } from "../lib/useTimerMetrics";
@@ -135,9 +135,9 @@ export function TimerRecentContent(props: TimerRecentProps) {
 export function TimerRecentAside({ extra, ...props }: TimerRecentProps & { extra?: ReactNode }) {
   const { t } = useLanguage();
   return (
-    <aside data-focus-hide aria-labelledby="timer-recent-heading" className="hidden lg:col-span-4 lg:block">
-      <div className="sticky top-4 flex flex-col gap-4">
-        <div className="rounded-card bg-surface p-4">
+    <aside data-focus-hide aria-labelledby="timer-recent-heading" className="col-span-12 mx-auto hidden w-full max-w-3xl lg:block">
+      <div className="flex flex-col gap-4">
+        <div className="p-1">
           <h2 id="timer-recent-heading" className="mb-2 px-1 text-base font-semibold tracking-tight">
             {t("timer.recent.title")}
           </h2>
@@ -161,7 +161,7 @@ export function TimerRecentSheet({
   const setOpen = onOpenChange ?? setOwnOpen;
   return (
     <>
-      <div data-focus-hide data-kb-hide className="max-sm:hidden fixed inset-x-0 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-30 px-4 md:bottom-4 lg:hidden">
+      <div data-focus-hide data-kb-hide className="hidden fixed inset-x-0 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-30 px-4 md:bottom-4 lg:hidden">
         <button
           type="button"
           onClick={() => setOpen(true)}
@@ -179,5 +179,136 @@ export function TimerRecentSheet({
         <TimerRecentContent {...props} />
       </Sheet>
     </>
+  );
+}
+
+/** Hàng số liệu gọn ngay dưới đồng hồ (bố cục Tập trung). */
+/** Đáy sân khấu Bấm giờ: Ao5/Ao12 góc trái, Tốt nhất/Số lần góc phải, dải lượt gần đây ở giữa. */
+export function TimerFocusStats({
+  isMultiBlind,
+  pb,
+  averages,
+  count,
+  formatMetric,
+  onSelectMetric,
+  entries = [],
+  onOpenRecent,
+}: Pick<TimerRecentProps, "isMultiBlind" | "pb" | "averages" | "formatMetric" | "onSelectMetric"> & {
+  count: number;
+  entries?: SolveHistoryEntry[];
+  onOpenRecent?: () => void;
+}) {
+  const { t } = useLanguage();
+  const recent = entries.slice(0, 10);
+  const pbEntry = pb === undefined || pb === null ? null : recent.find(entry => effectiveTime(entry) === pb) ?? null;
+  return (
+    <div
+      data-focus-hide
+      className="mt-6 grid grid-cols-3 gap-x-2 gap-y-4 text-center [grid-template-areas:'ao5_ao12_best'_'strip_strip_strip'] lg:mt-auto lg:grid-cols-[minmax(9rem,auto)_minmax(0,1fr)_minmax(9rem,auto)] lg:items-end lg:gap-x-8 lg:gap-y-3 lg:text-left lg:[grid-template-areas:'ao5_strip_best'_'ao12_strip_count']"
+    >
+      {!isMultiBlind ? (
+        <>
+          <FocusStat area="[grid-area:ao5]" big label="Ao5" value={formatMetric(averages.ao5)} enabled={averages.ao5 !== undefined} onClick={() => onSelectMetric("ao5")} />
+          <FocusStat area="[grid-area:ao12]" label="Ao12" value={formatMetric(averages.ao12)} enabled={averages.ao12 !== undefined} onClick={() => onSelectMetric("ao12")} />
+        </>
+      ) : null}
+      <FocusStat
+        area="[grid-area:best] lg:!text-right"
+        big
+        label={isMultiBlind ? t("timer.bestScore") : t("timer.focus.best")}
+        value={formatMetric(pb)}
+        enabled={pb !== undefined}
+        onClick={() => onSelectMetric("pb")}
+      />
+      <FocusStat area="[grid-area:count] max-lg:hidden lg:!text-right" label={t("timer.focus.count")} value={String(count)} enabled={false} onClick={() => undefined} />
+      {recent.length ? (
+        <div className="scroll-fade-x-narrow min-w-0 overflow-x-auto [grid-area:strip] lg:self-end">
+          <ol className="m-0 flex w-max list-none gap-1.5 p-0 lg:mx-auto lg:gap-2">
+            {recent.map(entry => (
+              <li key={entry.id}>
+                <button
+                  type="button"
+                  onClick={onOpenRecent}
+                  className={cn(
+                    "rounded-2xl px-3 py-2 font-display text-sm font-bold tabular-nums tracking-tight transition-colors lg:px-4 lg:py-2.5 lg:text-base",
+                    entry === pbEntry ? "bg-ink text-canvas" : "bg-surface text-ink hover:bg-surface-2"
+                  )}
+                >
+                  {formatSolveResult(entry).replace(/^00:/, "")}
+                </button>
+              </li>
+            ))}
+          </ol>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function FocusStat({
+  label,
+  value,
+  enabled,
+  onClick,
+  big = false,
+  area,
+}: {
+  label: string;
+  value: string;
+  enabled: boolean;
+  onClick: () => void;
+  big?: boolean;
+  area: string;
+}) {
+  return (
+    <button
+      type="button"
+      disabled={!enabled}
+      onClick={onClick}
+      className={cn(
+        "min-w-0 rounded-panel px-2 py-1.5 text-center transition-colors hover:bg-surface-2 lg:text-left focus-visible:ring-4 focus-visible:ring-primary/20 disabled:cursor-default disabled:hover:bg-transparent lg:px-0 lg:hover:bg-transparent",
+        area
+      )}
+    >
+      <small className="block text-xs font-semibold text-muted">{label}</small>
+      <strong
+        className={cn(
+          "mt-0.5 block font-display font-bold tabular-nums tracking-tight text-ink",
+          big ? "text-2xl sm:text-3xl lg:text-6xl" : "text-2xl sm:text-3xl lg:text-3xl"
+        )}
+      >
+        {value.replace(/^00:/, "")}
+      </strong>
+    </button>
+  );
+}
+
+const PHASE_BAR: Record<string, string> = {
+  Cross: "bg-phase-cross",
+  F2L: "bg-phase-f2l",
+  OLL: "bg-phase-oll",
+  PLL: "bg-phase-pll",
+};
+
+/** Thanh 4 giai đoạn của lượt vừa giải (chỉ hiện khi lượt đó có mốc giai đoạn). */
+export function TimerPhaseStrip({ entry }: { entry: SolveHistoryEntry | null | undefined }) {
+  const phases = entry?.phaseSplits.filter(split => split.elapsedMs > 0) ?? [];
+  if (!phases.length) return null;
+  return (
+    <div data-focus-hide className="mx-auto mt-2 w-full max-w-4xl">
+      <div className="flex gap-1.5" aria-hidden="true">
+        {phases.map(split => (
+          <span key={split.phase} className={cn("h-3 rounded-full", PHASE_BAR[split.phase])} style={{ flexGrow: split.elapsedMs }} />
+        ))}
+      </div>
+      <dl className="m-0 mt-2 flex gap-1.5">
+        {phases.map(split => (
+          <div key={split.phase} className="flex min-w-0 gap-1 text-xs sm:text-sm" style={{ flexGrow: split.elapsedMs }}>
+            <dt className="font-semibold text-muted">{split.phase}</dt>
+            <dd className="m-0 font-semibold tabular-nums text-ink">{(split.elapsedMs / 1000).toFixed(2)}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
   );
 }

@@ -65,66 +65,36 @@ export function RoomLobby({
   const statusLabel = (status: RoomSummary["status"]) =>
     status ? t(`rooms.lobby.status.${status}`) : null;
   return (
-    <div className="flex flex-col gap-3 sm:gap-4">
-      <section aria-labelledby="rooms-mine-heading" className="rounded-card bg-surface p-4 sm:p-5">
-        <h2 id="rooms-mine-heading" className="mb-1 px-3 text-base font-semibold tracking-tight">
-          {t("rooms.lobby.myRooms")}
-        </h2>
-        {myRoomsPending ? (
-          <SkeletonList rows={3} label={t("rooms.lobby.loadingRooms")} />
-        ) : myRooms.length ? (
-          <LoadingTransition>
-            <ul className="m-0 list-none p-0">
-              {myRooms.map(room => {
-                const status = statusLabel(room.status);
-                const formatLabel = room.format && room.format in formatLabels ? formatLabels[room.format as RoomFormat] : null;
-                return (
-                  <li key={room.id}>
-                    <Link
-                      href={`/rooms/${room.code}`}
-                      className="flex items-center gap-3 rounded-panel px-3 py-3 text-sm no-underline transition-colors hover:bg-surface-2"
-                    >
-                      <span
-                        className={cn(
-                          "grid size-10 shrink-0 place-items-center rounded-full",
-                          room.status === "active" ? "bg-primary-soft text-primary" : "bg-surface-2 text-muted"
-                        )}
-                      >
-                        <Swords aria-hidden="true" />
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <strong className="block truncate text-ink">{room.name}</strong>
-                        <small className="block truncate text-muted">
-                          {[competitionEventLabel(room.eventId, language), formatLabel, room.status !== "active" ? status : null]
-                            .filter(Boolean)
-                            .join(" · ")}
-                        </small>
-                      </span>
-                      {room.status === "active" ? (
-                        <span className="shrink-0 rounded-full bg-primary-soft px-2 py-0.5 text-xs font-semibold text-primary">
-                          {status}
-                        </span>
-                      ) : null}
-                      <span className="hidden shrink-0 rounded-full bg-surface-2 px-2.5 py-1 font-mono text-xs font-semibold text-muted sm:inline">
-                        {room.code}
-                      </span>
-                      <ChevronRight className="shrink-0 text-base text-muted" aria-hidden="true" />
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </LoadingTransition>
-        ) : (
-          <p className="mb-0 px-3 py-6 text-center text-sm text-muted">
-            {t("rooms.lobby.emptyTitle")} {t("rooms.lobby.emptyDetail")}
-          </p>
-        )}
-      </section>
-
-      <div className="grid grid-cols-12 gap-4">
-        <section className="col-span-12 rounded-card bg-surface p-4 sm:p-5 md:col-span-7">
-          <h2 className="mb-3 text-base font-semibold tracking-tight">{t("rooms.lobby.createTitle")}</h2>
+    <div className="grid gap-4 sm:gap-5 lg:grid-cols-12">
+        <section data-theme="light" className="flex flex-col rounded-card bg-tile-yellow p-5 text-on-tile-light sm:p-7 lg:col-span-5">
+          <h2 className="mb-2 font-display text-2xl font-bold tracking-tight sm:text-4xl">{t("rooms.lobby.joinByCode")}</h2>
+          <p className="mb-5 mt-0 text-sm max-sm:hidden">{t("rooms.lobby.joinHint")}</p>
+          <form
+            className="mt-auto flex w-full items-end gap-2 text-left"
+            onSubmit={form => {
+              form.preventDefault();
+              onJoin();
+            }}
+          >
+            <Field id="room-join-code" label={t("rooms.lobby.codeLabel")} required className="min-w-0 flex-1">
+              <Input
+                className="uppercase tracking-wide"
+                id="room-join-code"
+                required
+                minLength={4}
+                maxLength={10}
+                value={joinCode}
+                onChange={input => onJoinCodeChange(input.target.value.toUpperCase())}
+                placeholder="ABC123"
+              />
+            </Field>
+            <PendingButton className={`${buttonClass("primary", "md")} mb-px shrink-0`} pending={joinPending}>
+              {t("rooms.lobby.join")}
+            </PendingButton>
+          </form>
+        </section>
+        <section className="rounded-card bg-surface p-5 sm:p-7 lg:col-span-7 lg:row-span-2">
+          <h2 className="mb-4 font-display text-xl font-bold tracking-tight">{t("rooms.lobby.createTitle")}</h2>
           <form
             onSubmit={form => {
               form.preventDefault();
@@ -221,42 +191,69 @@ export function RoomLobby({
                 </Field>
               </div>
             </details>
-            <PendingButton className={`${buttonClass("primary", "md")} mt-4`} pending={createPending}>
+            <PendingButton className={`${buttonClass("soft", "md")} mt-4`} pending={createPending}>
               {t("rooms.lobby.create")}
             </PendingButton>
           </form>
         </section>
+      <section aria-labelledby="rooms-mine-heading" className="rounded-card bg-surface p-2 sm:p-4 lg:col-span-5">
+        <h2 id="rooms-mine-heading" className="mb-2 px-3 pt-2 font-display text-xl font-bold tracking-tight">
+          {t("rooms.lobby.myRooms")}
+        </h2>
+        {myRoomsPending ? (
+          <SkeletonList rows={3} label={t("rooms.lobby.loadingRooms")} />
+        ) : myRooms.length ? (
+          <LoadingTransition>
+            <ul className="m-0 list-none p-0">
+              {myRooms.map(room => {
+                const status = statusLabel(room.status);
+                const formatLabel = room.format && room.format in formatLabels ? formatLabels[room.format as RoomFormat] : null;
+                return (
+                  <li key={room.id}>
+                    <Link
+                      href={`/rooms/${room.code}`}
+                      className="flex items-center gap-3 rounded-panel px-3 py-3 text-sm no-underline transition-colors hover:bg-surface-2"
+                    >
+                      <span
+                        className={cn(
+                          "grid size-10 shrink-0 place-items-center rounded-full",
+                          room.status === "active" ? "bg-primary-soft text-primary" : "bg-surface-2 text-muted"
+                        )}
+                      >
+                        <Swords aria-hidden="true" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <strong className="block truncate text-ink">{room.name}</strong>
+                        <small className="block truncate text-muted">
+                          {[competitionEventLabel(room.eventId, language), formatLabel, room.status !== "active" ? status : null]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </small>
+                      </span>
+                      {room.status === "active" ? (
+                        <span className="shrink-0 rounded-full bg-primary-soft px-2 py-0.5 text-xs font-semibold text-primary">
+                          {status}
+                        </span>
+                      ) : null}
+                      <span className="hidden shrink-0 rounded-full bg-surface-2 px-2.5 py-1 font-mono text-xs font-semibold text-muted sm:inline">
+                        {room.code}
+                      </span>
+                      <ChevronRight className="shrink-0 text-base text-muted" aria-hidden="true" />
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </LoadingTransition>
+        ) : (
+          <p className="mb-0 px-3 py-6 text-center text-sm text-muted">
+            {t("rooms.lobby.emptyTitle")} {t("rooms.lobby.emptyDetail")}
+          </p>
+        )}
+      </section>
 
-        <section className="col-span-12 rounded-card bg-surface p-4 sm:p-5 md:col-span-5">
-          <h2 className="mb-3 text-base font-semibold tracking-tight">{t("rooms.lobby.joinByCode")}</h2>
-          <form
-            onSubmit={form => {
-              form.preventDefault();
-              onJoin();
-            }}
-          >
-            <Field id="room-join-code" label={t("rooms.lobby.codeLabel")} required>
-              <Input
-                className="uppercase tracking-wide"
-                id="room-join-code"
-                required
-                minLength={4}
-                maxLength={10}
-                value={joinCode}
-                onChange={input => onJoinCodeChange(input.target.value.toUpperCase())}
-                placeholder="ABC123"
-              />
-            </Field>
-            <PendingButton className={`${buttonClass("soft", "md")} mt-4`} pending={joinPending}>
-              {t("rooms.lobby.join")}
-            </PendingButton>
-          </form>
-          <p className="mb-0 mt-3 text-xs text-muted max-sm:hidden">{t("rooms.lobby.joinHint")}</p>
-        </section>
-      </div>
-
-      <LeaderboardTeaser className="max-sm:hidden" />
-      {error ? <div className="rounded-panel bg-danger-soft px-4 py-3 text-sm text-ink">{error}</div> : null}
+      <LeaderboardTeaser className="max-sm:hidden lg:col-span-12" />
+      {error ? <div className="lg:col-span-12 rounded-panel bg-danger-soft px-4 py-3 text-sm text-ink">{error}</div> : null}
     </div>
   );
 }

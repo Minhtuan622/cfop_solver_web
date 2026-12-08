@@ -13,10 +13,10 @@ export function Puzzle3DErrorCard({
   onRetry: () => void;
 }) {
   return (
-    <div className="rounded-card bg-surface p-5 sm:p-6 h-full flex flex-col items-center justify-center text-center">
-      <BoxSeam className="text-4xl text-muted mb-4" />
-      <p className="font-semibold mb-1">{label}</p>
-      <p className="text-sm text-muted mb-3">
+    <div className="rounded-card bg-surface p-3 h-full flex flex-col items-center justify-center text-center">
+      <BoxSeam className="text-2xl text-muted mb-2" />
+      <p className="text-sm font-semibold mb-1">{label}</p>
+      <p className="text-xs text-muted mb-2">
         {language === "vi"
           ? `Không thể tạo mô hình ${modelLabel} cho scramble này.`
           : `The ${modelLabel} model could not be created for this scramble.`}

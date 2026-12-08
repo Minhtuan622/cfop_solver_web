@@ -70,8 +70,8 @@ export function Puzzle3DCanvas(props: Puzzle3DCanvasProps) {
     );
   if (fixedFlat || props.only3d) return canvas;
   return (
-    <div className="relative h-full">
-      {canvas}
+    <div className="flex h-full flex-col">
+      <div className="min-h-0 flex-1">{canvas}</div>
       <PreviewViewToggle value={view} onChange={setView} language={props.language} />
     </div>
   );

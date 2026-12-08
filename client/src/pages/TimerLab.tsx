@@ -1,14 +1,12 @@
-import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
 import { pageContainerClass } from "@/components/ui/StudioUI";
 import { supportsSolutionInput } from "@/lib/solutionNotation";
 import {
-  Bluetooth,
   ClipboardCheck,
   BarChart3,
-  Dices,
   History,
   MoreHorizontal,
   Timer,
+  RefreshCw,
 } from "@/components/ui/Icon";
 import { OptionsGroup, OptionsRow, OptionsSheet } from "@/components/common/OptionsSheet";
 import { Sheet } from "@/components/ui/Sheet";
@@ -94,15 +92,13 @@ import { MultiBlindAttemptPanel } from "@/features/timer/components/MultiBlindAt
 import { TimerAnalyticsPanel } from "@/features/timer/components/TimerAnalyticsPanel";
 import { TimerCubeNetDialog } from "@/features/timer/components/TimerCubeNetDialog";
 import { TimerMetricDialog } from "@/features/timer/components/TimerMetricDialog";
-import { TimerRecentAside, TimerRecentSheet } from "@/features/timer/components/TimerRecentPanel";
+import { TimerFocusStats, TimerPhaseStrip, TimerRecentSheet } from "@/features/timer/components/TimerRecentPanel";
 import { useSolveReplay } from "@/features/timer/lib/useSolveReplay";
-import { TimerResultsTabs } from "@/components/common/TimerResultsTabs";
 import { ConfirmDeleteDialog } from "@/features/history";
 import { useTimerMetrics } from "@/features/timer/lib/useTimerMetrics";
 import { useTimerPreferences } from "@/features/timer/lib/useTimerPreferences";
 import { TimerSolveEditDialog } from "@/features/timer/components/TimerSolveEditDialog";
 import { useTimerSolveEditor } from "@/features/timer/lib/useTimerSolveEditor";
-import { RoundButton } from "@/components/ui/DesignSystem";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
 
@@ -184,11 +180,9 @@ export default function TimerLab() {
   const [tagFilter, setTagFilter] = useState("all");
   const [noteQuery, setNoteQuery] = useState("");
   const { openReplay, openAnalysis, dialogs: replayDialogs } = useSolveReplay();
-  const [devicesOpen, setDevicesOpen] = useState(false);
   /** Điện thoại: phiên, luyện case và thiết bị gom vào một menu để scramble, đồng hồ và ảnh xem trước gọn trong màn hình. */
   const [moreOpen, setMoreOpen] = useState(false);
   // Chỉ dựng một bản xem trước 3D: cột phải từ lg, dưới ô bấm giờ khi hẹp hơn.
-  const wide = useMediaQuery("(min-width: 1024px)");
   const [recentOpen, setRecentOpen] = useState(false);
   const [analyticsOpen, setAnalyticsOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<SolveHistoryEntry | null>(null);
@@ -592,7 +586,7 @@ export default function TimerLab() {
   const scrambleBlock = (
               <div
                 data-focus-hide
-                className="mx-auto max-w-4xl text-center"
+                className="mx-auto max-w-4xl text-center lg:max-w-5xl"
               >
                 {isMultiBlind ? (
                   <MultiBlindScrambleList
@@ -615,18 +609,13 @@ export default function TimerLab() {
                       : scramble}
                   </p>
                 )}
-                {!isMultiBlind && !scrambleLoading && scramble ? (
-                  <div data-focus-hide className="mb-3 flex justify-center">
-                    <ScrambleSpeakButton scramble={scramble} />
-                  </div>
-                ) : null}
                 {isThreeByThree &&
                 !isMultiBlind &&
                 !scrambleLoading &&
                 scramble ? (
                   <CrossLengthStrip
                     scramble={scramble}
-                    className="justify-center max-sm:hidden"
+                    className="justify-center"
                   />
                 ) : null}
                 {scrambleError ? (
@@ -638,7 +627,7 @@ export default function TimerLab() {
   );
 
   const previewBlock = (
-  <div data-focus-hide className="mt-4 lg:mt-0">
+  <div data-focus-hide className="mt-6 lg:absolute lg:right-0 lg:top-0 lg:mt-0 lg:w-44">
     {!isMultiBlind &&
     timerPreviewPuzzleId(eventId) &&
     scramble &&
@@ -646,10 +635,10 @@ export default function TimerLab() {
       <div
         className={
           scrambleSize === "sm"
-            ? "mx-auto h-48 max-w-64"
+            ? "mx-auto h-44 max-w-44"
             : scrambleSize === "lg"
-              ? "mx-auto h-96 max-w-md"
-              : "mx-auto h-64 max-w-xs"
+              ? "mx-auto h-80 max-w-sm"
+              : "mx-auto h-40 max-w-40 sm:h-56 sm:max-w-52"
         }
       >
         <PuzzleScramblePreview
@@ -673,49 +662,27 @@ export default function TimerLab() {
   );
   return (
     <div>
-      <div className={pageContainerClass("default")}>
+      <div className={pageContainerClass("wide", "lg:pb-6")}>
         {
           <>
             <h1 className="sr-only">{t("timer.title")}</h1>
-            <div
-              data-focus-hide
-              className="flex flex-wrap items-center justify-between gap-3 max-sm:hidden"
-            >
-              <TimerResultsTabs active="timer" />
-              {!isMultiBlind ? (
-                <Button
-                  variant="ghost"
-                  size="md"
-                  aria-expanded={devicesOpen}
-                  aria-controls="timer-devices"
-                  onClick={() => setDevicesOpen(open => !open)}
-                  icon={<Bluetooth aria-hidden="true" />}
-                >
-                  {smartCube.status === "connected" || bluetooth.status === "connected"
-                    ? t("timer.devicesConnected")
-                    : t("timer.devices")}
-                </Button>
-              ) : null}
-            </div>
-            {devicesOpen && !isMultiBlind ? (
-              <div id="timer-devices" data-focus-hide className="mt-3 max-sm:hidden">
-                {deviceBars}
-              </div>
-            ) : null}
-
-            <div className="mt-1 grid grid-cols-12 items-start gap-4 sm:mt-4">
+            <div className="mt-1 sm:mt-4">
               <section
                 aria-label={t("timer.title")}
-                className="col-span-12 lg:col-span-8"
+                className="relative isolate flex w-full flex-col lg:min-h-[calc(100dvh-9.5rem)]"
               >
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute left-1/2 top-1/2 -z-10 hidden aspect-square w-[min(62vw,60rem)] -translate-x-1/2 -translate-y-[54%] rounded-full bg-surface-2/70 lg:block"
+              />
               <div
                 data-focus-hide
-                className="flex flex-wrap items-center justify-between gap-2 sm:gap-3"
+                className="flex flex-wrap items-center justify-center gap-2"
               >
-                <label className="order-1 min-w-0 flex-1 sm:w-36 sm:flex-none">
+                <label className="min-w-0 flex-1 sm:w-32 sm:flex-none">
                   <span className="sr-only">{t("timer.puzzle")}</span>
                   <Select
-                    className="rounded-full px-3.5 py-2.5"
+                    className="rounded-full px-3.5 py-2"
                     value={eventId}
                     onChange={event =>
                       selectTimerEvent(event.target.value as TimerEventId)
@@ -728,60 +695,29 @@ export default function TimerLab() {
                     ))}
                   </Select>
                 </label>
-                {renderSessionBar("order-3 w-full max-sm:hidden sm:order-2 sm:w-auto")}
-                <div className="order-2 flex items-center gap-2 sm:order-3">
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    aria-haspopup="dialog"
-                    onClick={() => setMoreOpen(true)}
-                    icon={<MoreHorizontal aria-hidden="true" />}
-                    className="sm:hidden"
-                  >
-                    {t("timer.moreOptions")}
-                  </Button>
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    disabled={scrambleLoading}
-                    onClick={() => void nextScramble()}
-                    icon={<Dices aria-hidden="true" />}
-                    className="sm:hidden"
-                  >
-                    {t("timer.newCaseShort")}
-                  </Button>
-                  <RoundButton
-                    label={t("timer.newCase")}
-                    icon={<Dices />}
-                    disabled={scrambleLoading}
-                    onClick={() => void nextScramble()}
-                    title={t("timer.newCase")}
-                    className="max-sm:hidden"
-                  />
-                  <RoundButton
-                    label={t("timer.copy")}
-                    icon={<ClipboardCheck />}
-                    disabled={
-                      (!isMultiBlind && !scramble) ||
-                      (isMultiBlind && !multiBlindScrambles.length) ||
-                      scrambleLoading
-                    }
-                    onClick={() =>
-                      navigator.clipboard?.writeText(
-                        isMultiBlind
-                          ? multiBlindScrambles
-                              .map((item, index) => `${index + 1}. ${item}`)
-                              .join("\n")
-                          : scramble
-                      )
-                    }
-                    title={t("timer.copy")}
-                    className="max-sm:hidden"
-                  />
-                </div>
+                {renderSessionBar("max-sm:hidden")}
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  aria-haspopup="dialog"
+                  onClick={() => setMoreOpen(true)}
+                  icon={<MoreHorizontal aria-hidden="true" />}
+                >
+                  {t("timer.moreOptions")}
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  disabled={scrambleLoading}
+                  onClick={() => void nextScramble()}
+                  icon={<RefreshCw aria-hidden="true" />}
+                  title={t("timer.newCase")}
+                >
+                  <span className="sr-only">{t("timer.newCase")}</span>
+                </Button>
               </div>
-              {practiceEvent ? (
-                <div data-focus-hide className="max-sm:hidden">
+              {practiceEvent && practiceKind !== "standard" && !moreOpen ? (
+                <div data-focus-hide className="mt-3 flex justify-center">
                   {practiceBar}
                 </div>
               ) : null}
@@ -919,22 +855,20 @@ export default function TimerLab() {
                       </div>
                     )}
                 </div>
-                {wide ? null : previewBlock}
+                {!timerRunning ? <TimerPhaseStrip entry={visibleEntries[0]} /> : null}
               </div>
+                <TimerFocusStats
+                  isMultiBlind={isMultiBlind}
+                  pb={pb}
+                  averages={averages}
+                  count={visibleEntries.length}
+                  formatMetric={metric}
+                  onSelectMetric={setSelectedMetric}
+                  entries={visibleEntries}
+                  onOpenRecent={() => setRecentOpen(true)}
+                />
+                {previewBlock}
               </section>
-              <TimerRecentAside
-                extra={wide ? previewBlock : null}
-                entries={visibleEntries}
-                isMultiBlind={isMultiBlind}
-                pb={pb}
-                averages={averages}
-                formatMetric={metric}
-                digest={digest}
-                onSelectMetric={setSelectedMetric}
-                onPenalty={recentPenalty}
-                onEdit={entry => editor.open(entry)}
-                onDelete={setDeleteTarget}
-              />
             </div>
             <TimerRecentSheet
               open={recentOpen}
@@ -951,13 +885,30 @@ export default function TimerLab() {
               onDelete={setDeleteTarget}
             />
 
-            <div className="max-sm:hidden">{renderAnalytics()}</div>
-
             <OptionsSheet open={moreOpen} onOpenChange={setMoreOpen} title={t("timer.moreOptions")}>
               <OptionsGroup title={t("timer.session.label")}>{renderSessionBar("w-full")}</OptionsGroup>
               {practiceEvent ? <OptionsGroup title={t("timer.practice.label")}>{practiceBar}</OptionsGroup> : null}
               {!isMultiBlind ? <OptionsGroup title={t("timer.devices")}>{deviceBars}</OptionsGroup> : null}
+              {!isMultiBlind && !scrambleLoading && scramble ? (
+                <OptionsGroup title={t("timer.scrambleTools")}>
+                  <div className="flex flex-col items-start gap-3">
+                    <ScrambleSpeakButton scramble={scramble} />
+                  </div>
+                </OptionsGroup>
+              ) : null}
               <OptionsGroup title={t("timer.options.data")}>
+                <OptionsRow
+                  icon={<ClipboardCheck aria-hidden="true" />}
+                  label={t("timer.copy")}
+                  onClick={() => {
+                    setMoreOpen(false);
+                    void navigator.clipboard?.writeText(
+                      isMultiBlind
+                        ? multiBlindScrambles.map((item, index) => `${index + 1}. ${item}`).join("\n")
+                        : scramble
+                    );
+                  }}
+                />
                 <OptionsRow
                   icon={<History aria-hidden="true" />}
                   label={t("timer.recent.title")}

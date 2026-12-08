@@ -92,10 +92,10 @@ export function LearnPath() {
   };
 
   return (
-    <div className={pageGutterClass("default", "py-3 pb-24 sm:py-6 lg:pb-12")}>
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-      <div className="flex max-w-4xl flex-col gap-3 sm:gap-6">
-      <header className="flex flex-col gap-2">
+    <div className={pageGutterClass("wide", "py-3 pb-24 sm:py-6 lg:pb-12")}>
+      <div className="grid gap-3 sm:gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16 xl:gap-24">
+      <div className="flex flex-col gap-3 sm:gap-6 lg:sticky lg:top-24 lg:self-start">
+      <header className="flex flex-col items-center gap-2 text-center lg:items-start lg:text-left">
         <PillTabs<TrackGroupId>
           variant="soft"
           size="sm"
@@ -115,42 +115,57 @@ export function LearnPath() {
             label: t(`learn.track.${id}`),
           }))}
         />
-        <h2 className="m-0 text-2xl font-semibold tracking-tight text-ink max-sm:sr-only">
+        <h2 className="m-0 mt-6 text-balance font-display text-3xl font-bold leading-[1.02] tracking-tight text-ink sm:text-5xl xl:text-6xl">
           {t(track === "333" ? "learn.path.title" : `learn.path.title.${track}`)}
         </h2>
-        <p className="m-0 text-sm text-muted max-sm:hidden">
-          {t(track === "333" ? "learn.path.subtitle" : `learn.path.subtitle.${track}`)}
-        </p>
+        <div className="mt-4 flex w-full max-w-sm items-center gap-3">
+          <div
+            role="progressbar"
+            aria-label={t("learn.path.overview")}
+            aria-valuemin={0}
+            aria-valuemax={trackLessons.length}
+            aria-valuenow={overallDone}
+            className="h-2 flex-1 overflow-hidden rounded-full bg-surface-3"
+          >
+            <div className="h-full rounded-full bg-primary" style={{ width: `${trackLessons.length ? (overallDone / trackLessons.length) * 100 : 0}%` }} />
+          </div>
+          <span className="shrink-0 text-sm tabular-nums text-muted">
+            {t("learn.path.overallDone", { done: overallDone, total: trackLessons.length })}
+          </span>
+        </div>
       </header>
 
-      <section className="flex flex-wrap items-center justify-between gap-3 rounded-card bg-primary-soft p-4 sm:gap-4 sm:p-5" aria-label={t("learn.path.next")}>
+      <section className="flex flex-wrap items-center justify-between gap-3 rounded-card bg-tile-orange p-4 text-on-tile-light sm:gap-4 sm:p-5 lg:flex-col lg:items-start lg:p-7" aria-label={t("learn.path.next")}>
         {upNext ? (
           <>
             <div className="min-w-0">
-              <p className="m-0 text-xs font-semibold text-primary">{t("learn.path.next")}</p>
-              <p className="m-0 mt-1 text-lg font-semibold text-ink">{t(`learn.${upNext.id}.title`)}</p>
-              <p className="m-0 mt-1 text-sm text-muted max-sm:hidden">{t(`learn.${upNext.id}.summary`)}</p>
+              <p className="m-0 text-xs font-semibold">{t("learn.path.next")}</p>
+              <p className="m-0 mt-1 font-display text-lg font-bold tracking-tight sm:text-2xl lg:text-4xl">{t(`learn.${upNext.id}.title`)}</p>
+              <p className="m-0 mt-1 text-sm max-sm:hidden">{t(`learn.${upNext.id}.summary`)}</p>
             </div>
             <Button type="button" onClick={() => openLesson(upNext)}>
               {t("learn.path.continue")}
             </Button>
           </>
         ) : (
-          <p className="m-0 text-sm font-medium text-ink">{t("learn.path.allDone")}</p>
+          <p className="m-0 text-sm font-medium">{t("learn.path.allDone")}</p>
         )}
       </section>
+      </div>
+
+      <div className="flex flex-col gap-3 sm:gap-8">
 
       {TRACK_STAGES[track].map(stage => {
         const counts = stageProgress(progress, stage.id, track);
         const milestone = milestoneFor(stage.milestone, progress, history, counts);
         const stageOpen = openStages.has(stage.id);
         return (
-          <section key={stage.id} className="rounded-card bg-surface" aria-labelledby={`stage-${stage.id}`}>
+          <section key={stage.id} aria-labelledby={`stage-${stage.id}`}>
             <button
               type="button"
               aria-expanded={stageOpen}
               onClick={() => toggleStage(stage.id)}
-              className="flex w-full flex-col gap-2 p-4 text-left sm:pointer-events-none sm:p-6"
+              className="flex w-full flex-col gap-2 rounded-card px-1 py-3 text-left max-sm:bg-surface max-sm:px-4 sm:pointer-events-none sm:pb-4"
             >
               <p className="m-0 flex items-center justify-between gap-2 text-xs font-semibold text-muted">
                 <span>
@@ -160,7 +175,7 @@ export function LearnPath() {
                   {stageOpen ? <ChevronUp /> : <ChevronDown />}
                 </span>
               </p>
-              <h3 id={`stage-${stage.id}`} className="m-0 text-xl font-semibold tracking-tight text-ink">
+              <h3 id={`stage-${stage.id}`} className="m-0 font-display text-xl font-bold tracking-tight text-ink sm:text-2xl">
                 {t(`${stageKey(track, stage.id)}.title`)}
               </h3>
               <p className="m-0 text-sm text-muted max-sm:hidden">{t(`${stageKey(track, stage.id)}.summary`)}</p>
@@ -185,7 +200,7 @@ export function LearnPath() {
                 </span>
               </p>
             </button>
-            <ul className={cn("m-0 flex list-none flex-col p-0", !stageOpen && "max-sm:hidden")}>
+            <ul className={cn("m-0 flex list-none flex-col overflow-hidden rounded-card bg-surface p-0 max-sm:mt-2", !stageOpen && "max-sm:hidden")}>
               {lessonsOfStage(stage.id, track).map(lesson => {
                 const done = progress.done.includes(lesson.id);
                 const open = openId === lesson.id;
@@ -231,42 +246,6 @@ export function LearnPath() {
         );
       })}
       </div>
-      <aside aria-label={t("learn.path.overview")} className="sticky top-24 hidden rounded-card bg-surface p-5 lg:block">
-        <h2 className="m-0 text-base font-semibold tracking-tight text-ink">{t("learn.path.overview")}</h2>
-        <p className="m-0 mt-1 text-sm text-muted">
-          {t("learn.path.overallDone", { done: overallDone, total: trackLessons.length })}
-        </p>
-        <div
-          role="progressbar"
-          aria-label={t("learn.path.overview")}
-          aria-valuemin={0}
-          aria-valuemax={trackLessons.length}
-          aria-valuenow={overallDone}
-          className="mt-3 h-2 overflow-hidden rounded-full bg-surface-3"
-        >
-          <div className="h-full rounded-full bg-primary" style={{ width: `${trackLessons.length ? (overallDone / trackLessons.length) * 100 : 0}%` }} />
-        </div>
-        <ol className="m-0 mt-4 flex list-none flex-col gap-1 p-0">
-          {TRACK_STAGES[track].map(stage => {
-            const counts = stageProgress(progress, stage.id, track);
-            return (
-              <li key={stage.id}>
-                <button
-                  type="button"
-                  aria-label={t("learn.path.jumpTo", { n: stage.id })}
-                  onClick={() => document.getElementById(`stage-${stage.id}`)?.scrollIntoView({ block: "start", behavior: "smooth" })}
-                  className="flex w-full items-center justify-between gap-3 rounded-field px-3 py-2 text-left text-sm text-ink transition hover:bg-surface-2"
-                >
-                  <span className="min-w-0 truncate">{t("learn.path.jumpTo", { n: stage.id })}</span>
-                  <span className="shrink-0 tabular-nums text-muted">
-                    {counts.done}/{counts.total}
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-      </aside>
       </div>
     </div>
   );

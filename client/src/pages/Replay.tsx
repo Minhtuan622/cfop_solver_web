@@ -69,8 +69,10 @@ export default function Replay() {
 
   if (!link || checked.status === "invalid") {
     return (
-      <div className={pageContainerClass("narrow")}>
-        <EmptyState title={t("replay.invalid")} description={t("replay.invalidHelp")} />
+      <div className={pageContainerClass("narrow", "flex flex-col items-center")}>
+        <div className="w-full max-w-xl">
+          <EmptyState title={t("replay.invalid")} description={t("replay.invalidHelp")} />
+        </div>
         <Link href="/timer" className={`${buttonClass("primary", "md")} mt-4 inline-flex`}>
           {t("replay.openTimer")}
         </Link>
@@ -84,29 +86,35 @@ export default function Replay() {
   return (
     <div className={pageContainerClass("narrow")}>
       <PageHeader title={t("replay.title")} description={`${timerEventLabel(link.eventId, language)} · ${result}`} compactOnMobile />
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <SectionCard title={t("replay.cube")}>
-          <div className="h-72 sm:h-96">
+      <div className="mx-auto flex max-w-3xl flex-col gap-6">
+        <section aria-label={t("replay.cube")} className="flex flex-col items-center">
+          <h2 className="sr-only">{t("replay.cube")}</h2>
+          <div className="h-72 w-full max-w-md sm:h-96">
             {checked.status === "ok" ? (
               <PuzzleScramblePreview eventId={link.eventId} scramble={link.scramble} language={language} animationAlg={checked.normalized} animationRunId={runId} wcaFrame={link.frame === "wca"} only3d />
             ) : null}
           </div>
-          <Button variant="primary" size="md" type="button" className="mt-4 w-full gap-1" disabled={checked.status !== "ok"} onClick={() => setRunId(value => value + 1)}>
+          <Button variant="primary" size="md" type="button" className="mt-4 gap-1" disabled={checked.status !== "ok"} onClick={() => setRunId(value => value + 1)}>
             <Play className="text-base" aria-hidden="true" />
             {t("timer.playSolution")}
           </Button>
-        </SectionCard>
+        </section>
         <div className="flex flex-col gap-4">
-          <SectionCard title={t("replay.stats")}>
-            <dl className="m-0 grid grid-cols-2 gap-3 text-sm">
-              <dt className="text-muted">{t("replay.result")}</dt>
-              <dd className="m-0 text-right font-semibold tabular-nums">{result}</dd>
-              <dt className="text-muted">{t("timer.moves")}</dt>
-              <dd className="m-0 text-right font-semibold tabular-nums">{checked.status === "ok" ? checked.moves : "—"}</dd>
-              <dt className="text-muted">{t("timer.tps")}</dt>
-              <dd className="m-0 text-right font-semibold tabular-nums">{tps ?? "—"}</dd>
+          <section aria-label={t("replay.stats")}>
+            <h2 className="sr-only">{t("replay.stats")}</h2>
+            <dl className="m-0 flex justify-center gap-10 text-center">
+              {[
+                [t("replay.result"), result],
+                [t("timer.moves"), checked.status === "ok" ? String(checked.moves) : "—"],
+                [t("timer.tps"), tps ?? "—"],
+              ].map(([label, value]) => (
+                <div key={label} className="flex flex-col-reverse">
+                  <dt className="mt-1 text-xs font-semibold text-muted">{label}</dt>
+                  <dd className="m-0 font-display text-3xl font-bold tabular-nums tracking-tight text-ink">{value}</dd>
+                </div>
+              ))}
             </dl>
-          </SectionCard>
+          </section>
           <PhoneCollapse title={t("replay.scramble")}>
           <SectionCard title={t("replay.scramble")}>
             <p className="m-0 break-words font-mono text-sm text-ink">{link.scramble}</p>
@@ -117,7 +125,7 @@ export default function Replay() {
           </PhoneCollapse>
         </div>
         {/* Cả hàng dưới: lời giải dài (4×4, 5×5 hơn 15 giai đoạn) chảy hai cột thay vì kéo cột phải dài hơn khối 3D. */}
-        <SectionCard title={t("replay.solution")} className="lg:col-span-2">
+        <SectionCard title={t("replay.solution")}>
           <SolutionSteps text={link.steps ?? recoveredSteps ?? link.solution} ariaLabel={t("replay.solution")} columns />
         </SectionCard>
       </div>

@@ -1,5 +1,5 @@
 import { buttonClass } from "@/components/ui/Button";
-import { PageHeader, SectionCard, pageContainerClass } from "@/components/ui/StudioUI";
+import { PageSplit, pageContainerClass } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { ISSUES_URL } from "@/features/info/lib/links";
 
@@ -8,18 +8,20 @@ const SECTIONS = ["local", "account", "sync", "video", "telemetry", "thirdParty"
 export default function Privacy() {
   const { t } = useLanguage();
   return (
-    <div className={pageContainerClass("narrow")}>
-      <PageHeader title={t("privacy.title")} description={t("privacy.subtitle")} />
-      <p className="mb-4 mt-0 text-sm text-muted">{t("privacy.updated")}</p>
-      <div className="flex flex-col gap-4">
+    <div className={pageContainerClass("wide")}>
+      <PageSplit title={t("privacy.title")} description={t("privacy.subtitle")} eyebrow={t("privacy.updated")}>
+      <article className="max-w-3xl">
+      <div className="flex flex-col gap-10">
         {SECTIONS.map(id => (
-          <SectionCard key={id} title={t(`privacy.${id}.title`)}>
-            <p className="m-0 text-sm leading-relaxed text-ink">{t(`privacy.${id}.body`)}</p>
-          </SectionCard>
+          <section key={id}>
+            <h2 className="m-0 font-display text-2xl font-bold tracking-tight text-ink">{t(`privacy.${id}.title`)}</h2>
+            <p className="m-0 mt-3 text-base leading-relaxed text-ink">{t(`privacy.${id}.body`)}</p>
+          </section>
         ))}
-        <SectionCard title={t("privacy.contact.title")}>
-          <div className="flex flex-col gap-3">
-            <p className="m-0 text-sm leading-relaxed text-ink">{t("privacy.contact.body")}</p>
+        <section className="rounded-card bg-surface p-6 sm:p-8">
+          <h2 className="m-0 font-display text-2xl font-bold tracking-tight text-ink">{t("privacy.contact.title")}</h2>
+          <div className="mt-3 flex flex-col items-start gap-4">
+            <p className="m-0 text-base leading-relaxed text-ink">{t("privacy.contact.body")}</p>
             <a
               className={buttonClass("outline", "md")}
               href={ISSUES_URL}
@@ -29,8 +31,10 @@ export default function Privacy() {
               {t("privacy.contact.link")}
             </a>
           </div>
-        </SectionCard>
+        </section>
       </div>
+      </article>
+      </PageSplit>
     </div>
   );
 }

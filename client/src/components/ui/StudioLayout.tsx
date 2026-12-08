@@ -6,17 +6,19 @@ import {
 import { cn } from "@/lib/utils";
 
 const PAGE_WIDTH = {
+  /** Trang toàn màn hình: trang chủ, bấm giờ, kết quả. */
+  wide: "max-w-[1600px]",
   /** Trang làm việc: timer, kết quả, giải, WCA, thi đấu, cài đặt. */
-  default: "max-w-7xl",
+  default: "max-w-6xl",
   /** Trang đọc: giới thiệu, hướng dẫn, chi tiết một giải hoặc một người. */
-  narrow: "max-w-5xl",
+  narrow: "max-w-4xl",
   /** Trang ngắn một khối: 404. */
   compact: "max-w-2xl",
 } as const;
 
 /** Chỉ độ rộng và lề ngang, cho phần trang cần tự đặt khoảng trống dọc (vd. dải tab đầu trang). */
 export function pageGutterClass(width: keyof typeof PAGE_WIDTH = "default", className?: string) {
-  return cn("mx-auto w-full px-4 sm:px-6 lg:px-8", PAGE_WIDTH[width], className);
+  return cn("mx-auto w-full px-4 sm:px-6 lg:px-10", PAGE_WIDTH[width], className);
 }
 
 export function pageContainerClass(width: keyof typeof PAGE_WIDTH = "default", className?: string) {
@@ -88,42 +90,51 @@ export function PageHeader({
   eyebrow,
   actions,
   className,
+  quiet = false,
 }: {
   title: string;
   description?: string;
   eyebrow?: ReactNode;
   actions?: ReactNode;
   className?: string;
-  /** Giữ để tương thích: điện thoại luôn giấu tiêu đề (vẫn đọc được bằng trình đọc màn hình) và mô tả. */
+  /** Giữ để tương thích: điện thoại luôn giấu mô tả. */
   compactOnMobile?: boolean;
+  /** Trang đã có tab báo vị trí: tiêu đề chỉ còn cho trình đọc màn hình, bỏ mô tả. */
+  quiet?: boolean;
 }) {
+  if (quiet)
+    return (
+      <header className={cn("mb-4 flex flex-wrap items-center justify-center gap-2 sm:mb-6", className)}>
+        <h1 className="sr-only">{title}</h1>
+        {actions}
+      </header>
+    );
   return (
     <header
       className={cn(
-        "mb-6 flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between",
-        // Điện thoại: mọi trang vào thẳng nội dung, không tiêu đề; chỉ giữ phần thao tác nếu có.
-        "max-sm:gap-0",
-        actions ? "max-sm:mb-3" : "max-sm:mb-0",
+        "mx-auto mb-10 flex max-w-3xl flex-col items-center gap-5 pt-4 text-center sm:pt-8",
+        // Điện thoại: tiêu đề display gọn, giấu mô tả để vào nội dung nhanh.
+        "max-sm:mb-6 max-sm:gap-3 max-sm:pt-2",
         className
       )}
     >
-      <div className="min-w-0">
+      <div className="flex min-w-0 flex-col items-center">
         {eyebrow ? (
           <span className="mb-3 inline-flex max-sm:hidden items-center gap-2 rounded-full bg-surface-2 px-3.5 py-1.5 text-xs font-semibold text-muted">
             {eyebrow}
           </span>
         ) : null}
-        <h1 className={cn("text-3xl font-bold tracking-tight text-ink sm:text-4xl", "max-sm:sr-only")}>
+        <h1 className={cn("text-balance font-display text-4xl font-bold leading-[1.05] tracking-tight text-ink sm:text-6xl")}>
           {title}
         </h1>
         {description ? (
-          <p className={cn("mt-2 max-w-3xl text-sm leading-relaxed text-muted sm:text-base", "max-sm:hidden")}>
+          <p className={cn("mt-4 max-w-2xl text-balance text-base leading-relaxed text-muted sm:text-lg", "max-sm:hidden")}>
             {description}
           </p>
         ) : null}
       </div>
       {actions ? (
-        <div className="flex flex-wrap items-center gap-2">{actions}</div>
+        <div className="flex flex-wrap items-center justify-center gap-2">{actions}</div>
       ) : null}
     </header>
   );
@@ -166,5 +177,44 @@ export function SectionCard({
       ) : null}
       <div className={cn("p-4 sm:p-6", (title || description || actions) && "max-sm:pt-0")}>{children}</div>
     </section>
+  );
+}
+
+/**
+ * Trang chia đôi (dùng hết màn hình rộng): cột trái giữ tiêu đề lớn và phần điều hướng phụ,
+ * dính khi cuộn; cột phải là nội dung. Điện thoại xếp chồng, tiêu đề gọn.
+ */
+export function PageSplit({
+  title,
+  description,
+  eyebrow,
+  actions,
+  side,
+  children,
+  className,
+}: {
+  title: ReactNode;
+  description?: ReactNode;
+  eyebrow?: ReactNode;
+  actions?: ReactNode;
+  side?: ReactNode;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className={cn("grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16 xl:gap-24", className)}>
+      <header className="min-w-0 lg:sticky lg:top-24 lg:self-start lg:pt-6">
+        {eyebrow ? <p className="m-0 mb-3 text-sm font-semibold text-muted">{eyebrow}</p> : null}
+        <h1 className="m-0 text-balance font-display text-4xl font-bold leading-[0.98] tracking-tight text-ink sm:text-6xl xl:text-7xl">
+          {title}
+        </h1>
+        {description ? (
+          <p className="m-0 mt-4 max-w-md text-base leading-relaxed text-muted max-sm:hidden sm:text-lg">{description}</p>
+        ) : null}
+        {actions ? <div className="mt-5 flex flex-wrap items-center gap-2">{actions}</div> : null}
+        {side ? <div className="mt-6 lg:mt-10">{side}</div> : null}
+      </header>
+      <div className="min-w-0 lg:pt-6">{children}</div>
+    </div>
   );
 }
