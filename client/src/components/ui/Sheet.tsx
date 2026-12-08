@@ -1,10 +1,13 @@
 import type { ReactNode } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
+import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
 import { cn } from "@/lib/utils";
 
+const PHONE_QUERY = "(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)";
+
 /**
- * Bottom sheet cho thiết bị cảm ứng: trượt từ cạnh dưới, có tay nắm, tính vùng an toàn.
- * Dùng cho menu và danh sách lựa chọn thay cho popover nhỏ.
+ * Điện thoại: bottom sheet trượt từ cạnh dưới, có tay nắm, tính vùng an toàn.
+ * Tablet và desktop: modal giữa màn hình, không trượt.
  */
 export function Sheet({
   open,
@@ -19,6 +22,7 @@ export function Sheet({
   children: ReactNode;
   className?: string;
 }) {
+  const phone = useMediaQuery(PHONE_QUERY);
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
@@ -26,11 +30,13 @@ export function Sheet({
         <DialogPrimitive.Content
           aria-describedby={undefined}
           className={cn(
-            "animate-sheet-up fixed inset-x-0 bottom-kb z-50 flex max-h-[calc(85dvh-var(--kb-inset))] flex-col rounded-t-[1.6rem] bg-surface pb-safe",
+            phone
+              ? "animate-sheet-up fixed inset-x-0 bottom-kb z-50 flex max-h-[calc(85dvh-var(--kb-inset))] flex-col rounded-t-[1.6rem] bg-surface pb-safe"
+              : "fixed left-1/2 top-1/2 z-50 flex max-h-[min(85vh,44rem)] w-full max-w-lg -translate-x-1/2 -translate-y-1/2 flex-col rounded-[1.6rem] bg-surface pb-2",
             className
           )}
         >
-          <div className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-surface-3" aria-hidden="true" />
+          {phone ? <div className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-surface-3" aria-hidden="true" /> : null}
           <DialogPrimitive.Title className="m-0 px-5 pb-2 pt-3 text-base font-semibold tracking-tight text-ink">
             {title}
           </DialogPrimitive.Title>
