@@ -32,12 +32,13 @@ export type RecordAlert = {
 };
 export type NewCompetitionAlert = CompetitionBase & { kind: "comp-new" };
 export type RegistrationAlert = CompetitionBase & { kind: "comp-reg"; within: CompetitionWindow; closesAt: string };
+export type OpenAlert = CompetitionBase & { kind: "comp-open"; opensAt: string };
 export type StartAlert = CompetitionBase & { kind: "comp-start"; within: CompetitionWindow };
 /** Đếm ngược cho giải mà người dùng đã đăng ký (theo WCA ID trong cài đặt). */
 export const MINE_COUNTDOWN_DAYS = [1, 3, 7, 14, 30] as const;
 export type MineCountdownDays = (typeof MINE_COUNTDOWN_DAYS)[number];
 export type MineAlert = CompetitionBase & { kind: "comp-mine"; wcaId: string; daysLeft: MineCountdownDays };
-export type AlertPayload = RecordAlert | NewCompetitionAlert | RegistrationAlert | StartAlert | MineAlert;
+export type AlertPayload = RecordAlert | NewCompetitionAlert | RegistrationAlert | OpenAlert | StartAlert | MineAlert;
 export type AlertKind = AlertPayload["kind"];
 
 export type AlertEvent = { id: number; createdAt: number; payload: AlertPayload };
@@ -130,7 +131,7 @@ export function alertMatches(payload: AlertPayload, prefs: AlertPrefs): boolean 
   if (payload.kind === "comp-mine") return prefs.competitions.mine && prefs.wcaId !== null && prefs.wcaId === payload.wcaId;
   if (!prefs.countries.includes(payload.countryIso2)) return false;
   if (payload.kind === "comp-new") return prefs.competitions.announced;
-  if (payload.kind === "comp-reg") return prefs.competitions.registration;
+  if (payload.kind === "comp-reg" || payload.kind === "comp-open") return prefs.competitions.registration;
   return prefs.competitions.start;
 }
 
@@ -202,6 +203,12 @@ export function alertText(payload: AlertPayload, locale: AlertLocale): AlertText
       body: `${payload.name}${place ? ` · ${place}` : ""} · ${range}`,
       url,
     };
+  if (payload.kind === "comp-open")
+    return {
+      title: vi ? "Sắp mở đăng ký (trong 1 ngày)" : "Registration opens within a day",
+      body: `${payload.name}${place ? ` · ${place}` : ""} · ${range}`,
+      url,
+    };
   if (payload.kind === "comp-mine") {
     const days = payload.daysLeft;
     return {
@@ -226,7 +233,7 @@ export function alertDigestText(count: number, locale: AlertLocale): AlertText {
 export function parseAlertPayload(raw: string): AlertPayload | null {
   try {
     const value = JSON.parse(raw) as { kind?: unknown };
-    return value && typeof value === "object" && (value.kind === "record" || value.kind === "comp-new" || value.kind === "comp-reg" || value.kind === "comp-start" || value.kind === "comp-mine") ? (value as AlertPayload) : null;
+    return value && typeof value === "object" && (value.kind === "record" || value.kind === "comp-new" || value.kind === "comp-reg" || value.kind === "comp-open" || value.kind === "comp-start" || value.kind === "comp-mine") ? (value as AlertPayload) : null;
   } catch {
     return null;
   }
