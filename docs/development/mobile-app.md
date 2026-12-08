@@ -103,6 +103,16 @@ iOS gửi thẳng tới APNs bằng khóa `.p8` (không cần Firebase SDK trên
 
 Server dùng một môi trường APNs tại một thời điểm: token từ bản debug (sandbox) và từ TestFlight/App Store (production) không dùng chung.
 
+## Build APK ký sẵn bằng GitHub Actions
+
+Workflow `.github/workflows/android-apk.yml` (chạy tay: Actions → Android APK → Run workflow) build APK release ký bằng keystore trong GitHub Secrets, in SHA-1 của chữ ký ra log và upload APK làm artifact. Không commit keystore; repo là public.
+
+Thêm 4 secret ở Settings → Secrets and variables → Actions:
+- `ANDROID_KEYSTORE_BASE64`: nội dung file `.jks` đã base64 (Linux/macOS: `base64 -w0 file.jks`; Windows PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("file.jks"))`).
+- `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`.
+
+SHA-1 của keystore này dùng cho Application restrictions của Android API key trong Google Cloud Console.
+
 ## Icon và splash
 
 Icon (Android: mipmap + adaptive icon nền `#5B5BD6`; iOS: `AppIcon-512@2x.png` 1024px không alpha) và splash (nền `#F8F7F3`, logo giữa) được vẽ lại từ `client/public/icon.svg`. Muốn đổi, thay các file trong `android/app/src/main/res` và `ios/App/App/Assets.xcassets`.
