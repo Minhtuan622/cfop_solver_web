@@ -3,6 +3,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import type { AccountNavItem } from "@/features/profile/lib/accountNavItems";
 import {
   ABOUT,
+  PRIVACY,
   DONATE,
   REPORT_BUG,
   DAILY,
@@ -54,7 +55,7 @@ const navEntries: Array<NavLinkEntry | NavGroupEntry> = [
     id: "cfop-info-menu",
     labelKey: "nav.info",
     menuLabelKey: "nav.infoLabel",
-    items: [ABOUT, DONATE, GUIDE, REPORT_BUG],
+    items: [ABOUT, DONATE, GUIDE, REPORT_BUG, PRIVACY],
   },
 ];
 

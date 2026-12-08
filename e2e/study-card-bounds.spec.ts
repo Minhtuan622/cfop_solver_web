@@ -2,9 +2,9 @@ import { expect, test } from "@playwright/test";
 
 async function cardsBeyondFooter(page: import("@playwright/test").Page) {
   return page.evaluate(() => {
-    const footer = document.querySelector("footer");
-    if (!footer) return [];
-    const limit = footer.getBoundingClientRect().bottom + 2;
+    const main = document.querySelector("main");
+    if (!main) return [];
+    const limit = main.getBoundingClientRect().bottom + scrollY + 2;
     const found: { cls: string; bottom: number; limit: number; text: string }[] = [];
     for (const element of document.querySelectorAll("main .bg-surface")) {
       const bottom = element.getBoundingClientRect().bottom + scrollY;

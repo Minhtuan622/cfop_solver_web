@@ -2,6 +2,7 @@ import type { Dictionary } from "./index";
 
 export const bugReportWords: Dictionary = {
   "nav.reportBug": ["Báo lỗi", "Report a bug"],
+  "nav.privacy": ["Quyền riêng tư", "Privacy"],
   "report.title": ["Báo lỗi sản phẩm", "Report a bug"],
   "report.subtitle": [
     "Gặp lỗi hoặc thấy điều gì lạ? Mô tả ngắn gọn để mình tái hiện và sửa nhanh hơn.",

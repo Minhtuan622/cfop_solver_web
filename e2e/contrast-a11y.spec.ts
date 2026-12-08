@@ -132,7 +132,6 @@ async function openPage(page: Page, path: string, theme: Theme) {
   );
   await mockApi(page);
   await page.goto(path);
-  await expect(page.locator("footer")).toContainText("CFOP Solver Studio");
   await expect(page.locator("main")).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(1500);

@@ -28,6 +28,9 @@ import {
 } from "@/features/profile";
 import { initials } from "@/features/profile/lib/profilePresentation";
 import type { Theme } from "@/lib/theme";
+import { ABOUT, DONATE, PRIVACY, REPORT_BUG } from "@/components/nav/navDestinations";
+
+const INFO_LINKS = [ABOUT, DONATE, REPORT_BUG, PRIVACY];
 
 const THEMES: { value: Theme; icon: typeof SunFill }[] = [
   { value: "light", icon: SunFill },
@@ -194,6 +197,21 @@ export function NavUtilityMenu() {
               {t("nav.settings")}
             </Link>
           </DropdownItem>
+        </div>
+        {/* Tablet không có menu Thông tin ở thanh trên, nên các trang này nằm ở đây. */}
+        <div className="mt-2 flex flex-col gap-0.5 lg:hidden">
+          <p className={MENU_LABEL_CLASS}>{t("nav.info")}</p>
+          {INFO_LINKS.map(item => {
+            const ItemIcon = item.icon;
+            return (
+              <DropdownItem key={item.href} asChild>
+                <Link href={item.href} className={MENU_ITEM_CLASS}>
+                  <ItemIcon className="text-base text-muted" />
+                  {t(item.labelKey)}
+                </Link>
+              </DropdownItem>
+            );
+          })}
         </div>
         <div className="mt-2 flex flex-col gap-3 px-3 py-2">
           <div>
