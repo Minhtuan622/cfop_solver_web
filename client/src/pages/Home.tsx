@@ -103,7 +103,7 @@ export default function Home() {
     sharedThreeByThree?.facelets ? "state" : sharedCubeScramble ? "scramble" : "state"
   );
   // Luồng ba màn: chọn cách giải, nhập khối, làm theo. Link chia sẻ vào thẳng màn Làm theo.
-  const phone = useMediaQuery("(max-width: 639px)");
+  const phone = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
   const [inputMenuOpen, setInputMenuOpen] = useState(false);
   const [step, setStep] = useState<SolverWizardStep>(() =>
     shared ? (sharedMethod?.flow === "wizard" ? "follow" : "input") : "choose"

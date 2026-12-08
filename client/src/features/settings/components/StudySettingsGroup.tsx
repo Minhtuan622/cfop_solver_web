@@ -14,7 +14,7 @@ export function StudySettingsGroup({
   onDailyGoalChange: (next: number) => void;
 }) {
   const { t } = useLanguage();
-  const phone = useMediaQuery("(max-width: 639px)");
+  const phone = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
 
   if (phone)
     return (

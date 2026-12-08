@@ -15,7 +15,7 @@ export function PhoneCollapse({
   summary?: string;
   children: ReactNode;
 }) {
-  const phone = useMediaQuery("(max-width: 639px)");
+  const phone = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
   const [open, setOpen] = useState(false);
   if (!phone) return <>{children}</>;
   return (

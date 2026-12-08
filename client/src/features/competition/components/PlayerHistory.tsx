@@ -24,7 +24,7 @@ import { formatDate, playerScoreLabel } from "../lib/leaderboardFormat";
 
 export function PlayerHistory({ accountId }: { accountId: number }) {
   const { language, t } = useLanguage();
-  const phone = useMediaQuery("(max-width: 639px)");
+  const phone = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
   const [showAll, setShowAll] = useState(false);
   const trpc = useTRPC();
   const historyQuery = useQuery(trpc.competition.playerHistory.queryOptions(

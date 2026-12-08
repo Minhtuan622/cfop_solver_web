@@ -67,11 +67,11 @@ export function AppNav() {
   if (phone) return <div aria-hidden="true" className="pt-nav" />;
 
   return (
-    <header data-focus-hide className="sticky top-0 z-40 bg-canvas px-3 pb-2 pt-nav sm:px-4 lg:px-6">
-      <div className="mx-auto flex w-full max-w-[1600px] items-center gap-2 px-1 py-1 sm:px-2 lg:px-4">
+    <header data-focus-hide className="sticky top-0 z-40 bg-canvas px-3 pb-2 pt-nav sm:px-4 lg:px-6 short:fixed short:bottom-2 short:left-3 short:top-auto short:w-14 short:bg-transparent short:p-0">
+      <div className="mx-auto flex w-full max-w-[1600px] items-center gap-2 px-1 py-1 sm:px-2 lg:px-4 short:w-auto short:flex-col short:gap-1 short:rounded-2xl short:bg-surface short:p-1">
         <Link
           href="/"
-          className="group flex min-w-0 items-center gap-2.5 rounded-xl focus-visible:ring-4 focus-visible:ring-primary/20"
+          className="group flex min-w-0 items-center gap-2.5 rounded-xl focus-visible:ring-4 focus-visible:ring-primary/20 short:hidden"
           aria-label={t("nav.brandLabel")}
         >
           <span aria-hidden="true" className="grid h-10 w-10 shrink-0 grid-cols-2 gap-0.5 rounded-2xl bg-surface p-1.5">
@@ -123,7 +123,7 @@ export function AppNav() {
             );
           })}
         </nav>
-        <div className="ml-auto flex items-center gap-1 lg:ml-2">
+        <div className="ml-auto flex items-center gap-1 lg:ml-2 short:m-0 short:flex-col">
           <AlertBell />
           <NavUtilityMenu />
         </div>

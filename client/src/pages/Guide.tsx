@@ -18,7 +18,6 @@ import { PageSplit, pageContainerClass } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { InfoIconBox } from "@/features/info/components/InfoIconBox";
 import { cn } from "@/lib/utils";
-import { PillTabs } from "@/components/ui/DesignSystem";
 import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
 
 type Section = { id: string; icon: typeof Puzzle; href: string | null };
@@ -61,7 +60,7 @@ const groupAnchor = (id: string) => `guide-group-${id}`;
 export default function Guide() {
   const { t } = useLanguage();
   const [active, setActive] = useState(GROUPS[0].id);
-  const phone = useMediaQuery("(max-width: 639px)");
+  const phone = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
 
   useEffect(() => {
     if (typeof IntersectionObserver === "undefined") return;
@@ -89,7 +88,7 @@ export default function Guide() {
       <PageSplit
         title={t("guide.title")}
         side={
-        <nav aria-label={t("guide.toc")} className="max-sm:hidden">
+        <nav aria-label={t("guide.toc")} className="max-sm:hidden short:hidden">
           <ul className="m-0 flex list-none flex-col gap-1 p-0">
             {GROUPS.map(group => (
               <li key={group.id}>
@@ -113,23 +112,6 @@ export default function Guide() {
         }
       >
       <div className="flex flex-col gap-6 sm:gap-10">
-        {phone ? (
-          <PillTabs
-            variant="soft"
-            label={t("guide.toc")}
-            value={active}
-            onChange={id => {
-              setActive(id);
-              document
-                .getElementById(groupAnchor(id))
-                ?.scrollIntoView({ behavior: "smooth", block: "start" });
-            }}
-            options={GROUPS.map(group => ({
-              value: group.id,
-              label: t(`guide.group.${group.id}`),
-            }))}
-          />
-        ) : null}
         <div className="flex flex-col gap-4 sm:gap-6">
           {GROUPS.map(group => (
             <div key={group.id} id={groupAnchor(group.id)} className="scroll-mt-24">

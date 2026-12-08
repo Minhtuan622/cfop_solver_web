@@ -35,7 +35,7 @@ function ExperienceSwitch() {
 
 export function AppearanceSettingsGroup() {
   const { t } = useLanguage();
-  const phone = useMediaQuery("(max-width: 639px)");
+  const phone = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
 
   // Điện thoại: ngôn ngữ và giao diện sáng/tối nằm ở thẻ tài khoản trong tab "Thêm".
   if (phone)

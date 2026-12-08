@@ -8,7 +8,7 @@ import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
 
 export function ReviewReminderSetting() {
   const { t } = useLanguage();
-  const phone = useMediaQuery("(max-width: 639px)");
+  const phone = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
   const reminders = useReviewReminders();
   const { status } = reminders;
   const help =

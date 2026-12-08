@@ -586,7 +586,7 @@ export default function TimerLab() {
   const scrambleBlock = (
               <div
                 data-focus-hide
-                className="mx-auto max-w-4xl text-center lg:max-w-5xl"
+                className="mx-auto max-w-4xl text-center lg:max-w-5xl short:max-w-2xl short:[&>p]:mb-1 short:[&>p]:!text-base short:[&>p]:leading-snug"
               >
                 {isMultiBlind ? (
                   <MultiBlindScrambleList
@@ -615,7 +615,7 @@ export default function TimerLab() {
                 scramble ? (
                   <CrossLengthStrip
                     scramble={scramble}
-                    className="justify-center"
+                    className="justify-center short:hidden"
                   />
                 ) : null}
                 {scrambleError ? (
@@ -627,7 +627,7 @@ export default function TimerLab() {
   );
 
   const previewBlock = (
-  <div data-focus-hide className="mt-6 lg:absolute lg:right-0 lg:top-0 lg:mt-0 lg:w-44">
+  <div data-focus-hide className="mt-6 lg:absolute lg:right-0 lg:top-0 lg:mt-0 lg:w-44 short:hidden">
     {!isMultiBlind &&
     timerPreviewPuzzleId(eventId) &&
     scramble &&
@@ -666,7 +666,7 @@ export default function TimerLab() {
         {
           <>
             <h1 className="sr-only">{t("timer.title")}</h1>
-            <div className="mt-1 sm:mt-4">
+            <div className="mt-1 sm:mt-4 short:mt-0">
               <section
                 aria-label={t("timer.title")}
                 className="relative isolate flex w-full flex-col lg:min-h-[calc(100dvh-9.5rem)]"
@@ -695,7 +695,7 @@ export default function TimerLab() {
                     ))}
                   </Select>
                 </label>
-                {renderSessionBar("max-sm:hidden")}
+                {renderSessionBar("max-sm:hidden short:hidden")}
                 <Button
                   variant="ghost"
                   size="sm"
@@ -721,8 +721,8 @@ export default function TimerLab() {
                   {practiceBar}
                 </div>
               ) : null}
-              {stageScramble ? null : <div className="mt-6">{scrambleBlock}</div>}
-              <div className="mt-5">
+              {stageScramble ? null : <div className="mt-6 short:mt-2">{scrambleBlock}</div>}
+              <div className="mt-5 short:mt-1">
                 <div>
                   <div data-focus-hide>
                     {isMultiBlind && (

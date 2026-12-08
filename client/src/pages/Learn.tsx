@@ -35,6 +35,7 @@ export default function Learn() {
         <PageTabs
           label={t("learn.tabs.label")}
           activeId={tab}
+          keepOnShort
           items={[
             { id: "path", href: "/learn", label: t("learn.tabs.path"), icon: <GraduationCap aria-hidden="true" /> },
             { id: "solve", href: "/learn/solve", label: t("learn.tabs.solve"), icon: <Puzzle aria-hidden="true" /> },

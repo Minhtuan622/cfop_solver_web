@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "wouter";
 import { toast } from "sonner";
-import { Grid, MoreHorizontal, RotateCcw, Timer } from "@/components/ui/Icon";
+import { Grid, MoreHorizontal, RotateCcw } from "@/components/ui/Icon";
 import { RoundButton } from "@/components/ui/DesignSystem";
 import { OptionsGroup, OptionsSheet } from "@/components/common/OptionsSheet";
 import { PageHeader, pageContainerClass } from "@/components/ui/StudioUI";
@@ -84,7 +83,7 @@ export default function PlayPage() {
   const [padOpen, setPadOpen] = useState(false);
   /** Điện thoại: chọn loại khối, số nước, lịch sử và phím tắt gom sau nút ⋯; màn chính chỉ còn khối, bàn nút và chế độ. */
   const [moreOpen, setMoreOpen] = useState(false);
-  const narrowScreen = useMediaQuery("(max-width: 639px)");
+  const narrowScreen = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
 
   const commitCube = (prev: string, next: string, token?: string) => {
     prevStateRef.current = prev;
@@ -329,15 +328,6 @@ export default function PlayPage() {
         quiet
         title={t("play.title")}
         description={t("play.subtitle")}
-        actions={
-          <Link
-            href="/timer"
-            className="inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-surface px-3.5 py-2 text-sm font-semibold text-ink transition hover:bg-surface-2 focus-visible:ring-4 focus-visible:ring-primary/20"
-          >
-            <Timer className="text-base" aria-hidden="true" />
-            {t("nav.timer")}
-          </Link>
-        }
       />
       </div>
 

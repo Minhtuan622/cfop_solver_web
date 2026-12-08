@@ -96,9 +96,11 @@ export function LearnPath() {
       <div className="grid gap-3 sm:gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16 xl:gap-24">
       <div className="flex flex-col gap-3 sm:gap-6 lg:sticky lg:top-24 lg:self-start">
       <header className="flex flex-col items-center gap-2 text-center lg:items-start lg:text-left">
+        <div className="flex flex-row flex-wrap items-center justify-center gap-2 sm:flex-col lg:items-start short:!flex-row">
         <PillTabs<TrackGroupId>
           variant="soft"
           size="sm"
+          phoneLimit={2}
           label={t("learn.group.label")}
           value={groupOfTrack(track)}
           onChange={group => chooseTrack(TRACK_GROUPS.find(item => item.id === group)!.tracks[group === "cube" ? 1 : 0]!)}
@@ -115,7 +117,8 @@ export function LearnPath() {
             label: t(`learn.track.${id}`),
           }))}
         />
-        <h2 className="m-0 mt-6 text-balance font-display text-3xl font-bold leading-[1.02] tracking-tight text-ink sm:text-5xl xl:text-6xl">
+        </div>
+        <h2 className="m-0 mt-6 text-balance font-display text-3xl font-bold leading-[1.02] tracking-tight text-ink sm:text-5xl xl:text-6xl short:!text-3xl">
           {t(track === "333" ? "learn.path.title" : `learn.path.title.${track}`)}
         </h2>
         <div className="mt-4 flex w-full max-w-sm items-center gap-3">

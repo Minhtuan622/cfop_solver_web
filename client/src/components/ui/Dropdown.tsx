@@ -185,6 +185,7 @@ export function Dropdown({
             }}
             className={cn(
               "z-50 min-w-52 overflow-y-auto rounded-2xl bg-menu p-1.5",
+              !sheet && "max-h-[var(--radix-dropdown-menu-content-available-height)]",
               menuClassName,
               sheet &&
                 "animate-sheet-up max-h-[75dvh] w-full min-w-0 max-w-none rounded-b-none rounded-t-[1.6rem] p-2 pb-sheet"

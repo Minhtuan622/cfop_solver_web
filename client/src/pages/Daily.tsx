@@ -57,7 +57,8 @@ export default function Daily() {
       <CompetitionTabs active="daily" />
       <PageHeader quiet className="mt-4" compactOnMobile title={t("daily.title")} description={t("daily.description", { date: today.data?.dateKey ?? "" })} />
 
-      <label className="mb-3 block sm:hidden">
+      <div className="mb-3 flex items-center gap-3 sm:hidden short:!flex short:mx-auto short:max-w-xl">
+      <label className="block min-w-0 flex-1">
         <span className="sr-only">{t("daily.events")}</span>
         <Select
           className="rounded-full px-3.5 py-2.5"
@@ -76,7 +77,7 @@ export default function Daily() {
         </Select>
       </label>
       {signedIn ? (
-        <p className="mb-3 flex items-center justify-center gap-4 text-sm text-muted sm:hidden">
+        <p className="m-0 flex shrink-0 items-center gap-3 text-sm text-muted">
           <span className="inline-flex items-center gap-1 font-semibold text-primary">
             <Flame className="text-base" aria-hidden="true" />
             {stats.data?.streak ?? 0}
@@ -84,13 +85,14 @@ export default function Daily() {
           <span>
             {t("daily.streakBest")} <b className="text-ink">{stats.data?.bestStreak ?? 0}</b>
           </span>
-          <span>
+          <span className="short:inline max-[400px]:hidden">
             {t("daily.daysPlayed")} <b className="text-ink">{stats.data?.totalDays ?? 0}</b>
           </span>
         </p>
       ) : null}
+      </div>
 
-      <div role="tablist" aria-label={t("daily.events")} className="mb-6 flex flex-wrap justify-center gap-2 max-sm:hidden">
+      <div role="tablist" aria-label={t("daily.events")} className="mb-6 flex flex-wrap justify-center gap-2 max-sm:hidden short:!hidden">
         {DAILY_EVENTS.map(id => (
           <Button
             key={id}

@@ -375,6 +375,8 @@ html[data-kb="open"] [data-kb-hide] {
  * Vùng chạm tối thiểu 44px, không trễ khi chạm đúp, không zoom khi nhập chữ trên iOS.
  * `coarse:` là biến thể Tailwind cho thiết bị chạm (pointer: coarse). */
 @custom-variant coarse (@media (pointer: coarse));
+/* Điện thoại xoay ngang: màn thấp, cần dồn chiều cao cho nội dung chính. */
+@custom-variant short (@media (orientation: landscape) and (max-height: 540px) and (pointer: coarse));
 
 html {
   -webkit-tap-highlight-color: transparent;

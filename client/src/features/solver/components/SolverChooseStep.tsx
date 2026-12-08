@@ -28,7 +28,7 @@ export function SolverChooseStep({
   onContinue: () => void;
 }) {
   const { t } = useLanguage();
-  const phone = useMediaQuery("(max-width: 639px)");
+  const phone = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
 
   // Điện thoại: mỗi phương pháp một dòng (tên + nhãn), chạm là chọn và sang bước nhập luôn.
   if (phone)

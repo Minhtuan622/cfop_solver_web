@@ -14,7 +14,6 @@ import {
 } from "@/lib/solveHistory";
 import { EmptyState, IconButton, Switch, pageContainerClass } from "@/components/ui/StudioUI";
 import { Sheet } from "@/components/ui/Sheet";
-import { TimerResultsTabs } from "@/components/common/TimerResultsTabs";
 import { PageHeader } from "@/components/ui/StudioUI";
 import { normalizeTimerEventId } from "@/lib/timerEvents";
 import { useMediaQuery } from "@/lib/useMediaQuery";
@@ -87,7 +86,7 @@ export default function History() {
   const phaseChart = useMemo(() => phaseTrend(filtered), [filtered]);
   const [visibleCount, setVisibleCount] = useState(HISTORY_PAGE_SIZE);
   const desktop = useMediaQuery("(min-width: 1024px)");
-  const phone = useMediaQuery("(max-width: 639px)");
+  const phone = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
   /** Điện thoại: chỉ hiện vài lượt gần nhất, ai cần xem đủ thì bấm mở. Bộ lọc cũng gập lại. */
   const [listOpen, setListOpen] = useState(false);
   const [toolsOpen, setToolsOpen] = useState(false);
@@ -252,26 +251,6 @@ export default function History() {
 
   return (
     <div className={pageContainerClass("wide")}>
-      <div className="flex flex-wrap items-center justify-between gap-3 max-sm:justify-end">
-        <TimerResultsTabs active="results" />
-        <Button
-          variant="secondary"
-          size="sm"
-          aria-haspopup="dialog"
-          onClick={() => setToolsOpen(true)}
-          icon={<SlidersHorizontal aria-hidden="true" />}
-          className="sm:hidden"
-        >
-          {t("history.filtersToggle")}
-        </Button>
-        <HistoryTransferMenu
-          onImportJson={() => fileRef.current?.click()}
-          onImportCstimer={() => cstimerFileRef.current?.click()}
-          onExportJson={onExportJson}
-          onExportCstimer={onExportCstimer}
-          onExportCsv={exportCsv}
-        />
-      </div>
       <PageHeader quiet className="mt-6" title={t("history.title")} description={t("history.lead")} />
       <input
         ref={fileRef}
@@ -302,14 +281,36 @@ export default function History() {
           <div className="mt-2">
             <HistoryBento filtered={filtered} valid={valid} chart={chart} />
           </div>
-          <div className="mt-8 grid grid-cols-12 items-start gap-4 lg:gap-6">
+          <div className="mt-6 grid grid-cols-12 items-start gap-4 lg:gap-6">
             <section
               aria-labelledby="history-list-heading"
               className="col-span-12 lg:col-span-8"
             >
-              <h2 id="history-list-heading" className="sr-only">
-                {t("history.listLabel")}
-              </h2>
+              <div className="mb-3 flex items-center justify-between gap-2 px-2">
+                <h2 id="history-list-heading" className="m-0 font-display text-xl font-bold tracking-tight text-ink">
+                  {t("history.listLabel")}
+                  <span className="ml-2 text-base font-semibold tabular-nums text-muted">{filtered.length}</span>
+                </h2>
+                <div className="flex items-center gap-2">
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    aria-haspopup="dialog"
+                    onClick={() => setToolsOpen(true)}
+                    icon={<SlidersHorizontal aria-hidden="true" />}
+                    className="sm:hidden"
+                  >
+                    {t("history.filtersToggle")}
+                  </Button>
+                  <HistoryTransferMenu
+          onImportJson={() => fileRef.current?.click()}
+          onImportCstimer={() => cstimerFileRef.current?.click()}
+          onExportJson={onExportJson}
+          onExportCstimer={onExportCstimer}
+          onExportCsv={exportCsv}
+        />
+                </div>
+              </div>
               <div id="history-tools" className="max-sm:hidden">
               <HistoryFilters filter={filter} tags={tags} sessions={sessions} onChange={changeFilter} />
               {filtered.length ? (
