@@ -12,6 +12,7 @@ import { readFtoL3tStudy, readMasteredFtoL3tCaseKeys, type FtoL3tStudyState, wri
 import { readFto2LookL3tStudy, readMasteredFto2LookL3tCaseKeys, type Fto2LookL3tStudyState, writeFto2LookL3tStudy, writeMasteredFto2LookL3tCaseKeys } from "@/features/fto2LookL3t/lib/l2tStudy";
 import { readStoredSolveHistory, SolveHistoryEntry, importSolveHistory, MAX_SOLVE_TOMBSTONES } from "./solveHistory";
 import { readCfopCloudChangeAt } from "./cloudSyncSignal";
+import { readLayoutStore, writeLayoutStore } from "./layoutPrefs";
 import { mergeSessions, normalizeSessions, readStoredSessions, writeSessions, type SolveSession } from "./solveSessions";
 
 export type CfopCloudState = {
@@ -20,6 +21,7 @@ export type CfopCloudState = {
   capturedAt: number;
   timer: SolveHistoryEntry[];
   sessions?: SolveSession[];
+  layout?: Record<string, unknown>;
   lastLayer: { study: StudyState; masteredCaseKeys: string[] };
   bldProfile: BldProfile;
   bldLearningPath: BldLearningPathProgress;
@@ -69,6 +71,7 @@ export function createCfopCloudState(now = Date.now()): CfopCloudState {
     capturedAt: readCfopCloudChangeAt() || 0,
     timer: capTimerEntries(readStoredSolveHistory()),
     sessions: readStoredSessions(),
+    layout: readLayoutStore(),
     lastLayer: { study: readLastLayerStudy(), masteredCaseKeys: Array.from(readMasteredCaseKeys()) },
     bldProfile: readBldProfile(),
     bldLearningPath: readBldLearningPath(),
@@ -211,6 +214,11 @@ function mergeBldProfile(local: BldProfile, remote: BldProfile, preferLocal: boo
   };
 }
 
+/** Bố cục theo trang: phía có capturedAt mới hơn thắng ở trang trùng, trang chỉ có ở một phía vẫn được giữ. */
+function mergeLayout(local: Record<string, unknown> | undefined, remote: Record<string, unknown> | undefined, preferLocal: boolean) {
+  return preferLocal ? { ...remote, ...local } : { ...local, ...remote };
+}
+
 export function mergeCfopCloudStates(local: CfopCloudState, remote: CfopCloudState | null, now = Date.now()): CfopCloudState {
   if (!remote) return { ...local, schemaVersion: 2, capturedAt: now };
   const preferLocal = local.capturedAt >= remote.capturedAt;
@@ -220,6 +228,7 @@ export function mergeCfopCloudStates(local: CfopCloudState, remote: CfopCloudSta
     capturedAt: now,
     timer: mergeTimer(local.timer, remote.timer, preferLocal),
     sessions: mergeSessions(normalizeSessions(local.sessions), normalizeSessions(remote.sessions), preferLocal),
+    layout: mergeLayout(local.layout, remote.layout, preferLocal),
     lastLayer: mergeLastLayer(local.lastLayer, remote.lastLayer, preferLocal),
     bldProfile: mergeBldProfile(local.bldProfile, remote.bldProfile, preferLocal),
     bldLearningPath: {
@@ -246,6 +255,7 @@ export function mergeCfopCloudStates(local: CfopCloudState, remote: CfopCloudSta
 export function applyCfopCloudState(state: CfopCloudState) {
   importSolveHistory(state.timer);
   if (state.sessions) writeSessions(normalizeSessions(state.sessions));
+  if (state.layout) writeLayoutStore(state.layout);
   writeLastLayerStudy(state.lastLayer.study);
   writeMasteredCaseKeys(new Set(state.lastLayer.masteredCaseKeys));
   writeBldProfile(state.bldProfile);

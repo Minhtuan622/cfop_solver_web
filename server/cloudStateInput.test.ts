@@ -27,3 +27,15 @@ describe("cloudStateInput: lịch sử Timer gửi kèm tombstone", () => {
     expect(cloudStateInput.safeParse(payload(MAX_CLOUD_TIMER_ENTRIES + MAX_CLOUD_TIMER_TOMBSTONES + 1)).success).toBe(false);
   });
 });
+
+describe("cloudStateInput: bố cục giao diện", () => {
+  it("nhận layout tùy chọn theo trang và vẫn hợp lệ khi thiếu", () => {
+    expect(cloudStateInput.safeParse({ ...payload(1), layout: { timer: { preset: "focus" } } }).success).toBe(true);
+    expect(cloudStateInput.safeParse(payload(1)).success).toBe(true);
+  });
+
+  it("từ chối quá 30 trang", () => {
+    const layout = Object.fromEntries(Array.from({ length: 31 }, (_, index) => [`p${index}`, {}]));
+    expect(cloudStateInput.safeParse({ ...payload(1), layout }).success).toBe(false);
+  });
+});

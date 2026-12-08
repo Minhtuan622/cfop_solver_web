@@ -1,6 +1,7 @@
 import { useCallback, useState } from "react";
 import { z } from "zod";
 import { readStoredJson, writeStoredValue } from "./browserStorage";
+import { notifyCfopCloudStateChanged } from "./cloudSyncSignal";
 
 export const LAYOUT_PRESETS = ["focus", "balanced", "analysis"] as const;
 export type LayoutPreset = (typeof LAYOUT_PRESETS)[number];
@@ -60,24 +61,22 @@ export function isBlockVisible(layout: PageLayout, def: BlockDef): boolean {
   return layout.overrides[def.id] ?? def.presets.includes(layout.preset);
 }
 
-export function readPageLayout(
-  pageId: string,
-  defs: readonly BlockDef[]
-): PageLayout {
-  const store = storeSchema.parse(
-    readStoredJson<unknown>(LAYOUT_STORAGE_KEY, {})
-  );
-  return normalizePageLayout(store[pageId], defs);
+/** Toàn bộ bố cục của mọi trang, dùng để đồng bộ tài khoản. */
+export function readLayoutStore(): Record<string, unknown> {
+  return storeSchema.parse(readStoredJson<unknown>(LAYOUT_STORAGE_KEY, {}));
+}
+
+export function writeLayoutStore(store: Record<string, unknown>) {
+  writeStoredValue(LAYOUT_STORAGE_KEY, JSON.stringify(store));
+}
+
+export function readPageLayout(pageId: string, defs: readonly BlockDef[]): PageLayout {
+  return normalizePageLayout(readLayoutStore()[pageId], defs);
 }
 
 function writePageLayout(pageId: string, layout: PageLayout) {
-  const store = storeSchema.parse(
-    readStoredJson<unknown>(LAYOUT_STORAGE_KEY, {})
-  );
-  writeStoredValue(
-    LAYOUT_STORAGE_KEY,
-    JSON.stringify({ ...store, [pageId]: layout })
-  );
+  writeLayoutStore({ ...readLayoutStore(), [pageId]: layout });
+  notifyCfopCloudStateChanged();
 }
 
 /** Bố cục của một trang: preset, bật/tắt từng khối, thứ tự. Lưu ngay vào localStorage. */
