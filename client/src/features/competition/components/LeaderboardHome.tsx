@@ -48,7 +48,7 @@ export function LeaderboardHome() {
   const players = leaderboardQuery.data?.players ?? [];
   const mine = account ? players.find(player => player.accountId === account.id) : undefined;
   return (
-    <div className={pageContainerClass("default")}>
+    <div className={pageContainerClass("wide")}>
       <CompetitionTabs active="rankings" />
       <PageHeader
         className="mt-6"
@@ -82,8 +82,8 @@ export function LeaderboardHome() {
           <p className="mx-auto mb-0 mt-4 max-w-3xl text-center text-sm text-muted">{t("competition.myRank.none")}</p>
         )
       ) : null}
-      <div className="mx-auto mt-3 flex max-w-3xl flex-col gap-6 sm:mt-8 sm:gap-8">
-        <section className="rounded-card bg-surface p-4 sm:p-6">
+      <div className="mt-3 grid gap-6 sm:mt-8 sm:gap-8 lg:grid-cols-12 lg:items-start">
+        <section className="rounded-card bg-surface p-4 sm:p-6 lg:col-span-8">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <CompetitionLeaderboardFilters
               period={period}
@@ -125,7 +125,7 @@ export function LeaderboardHome() {
             </StatusFeedback>
           )}
         </section>
-        <div className="grid items-start gap-4 md:grid-cols-2">
+        <div className="grid items-start gap-4 md:grid-cols-2 lg:col-span-4 lg:grid-cols-1">
           <SectionCard
             title={t("competition.myHistory.title")}
             description={undefined}

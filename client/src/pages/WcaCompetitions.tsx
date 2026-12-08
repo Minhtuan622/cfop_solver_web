@@ -100,7 +100,7 @@ export default function WcaCompetitions() {
   };
 
   return (
-    <div className={pageContainerClass("default")}>
+    <div className={pageContainerClass("wide")}>
       <PageHeader
         title={t("wca.title")}
         description={t("wca.description")}

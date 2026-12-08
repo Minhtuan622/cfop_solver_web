@@ -322,7 +322,7 @@ export default function PlayPage() {
   const puzzleEntries = entries.filter(entry => playEntryPuzzle(entry) === puzzle);
 
   return (
-    <div className={pageContainerClass("default")}>
+    <div className={pageContainerClass("wide")}>
       <h1 className="sr-only sm:hidden">{t("play.title")}</h1>
       <div className="max-sm:hidden">
       <PageHeader

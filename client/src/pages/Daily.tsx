@@ -53,7 +53,7 @@ export default function Daily() {
   const onComplete = (completion: TimerCompletion) => setPending({ ...completion, penalty: completion.automaticPenalty });
 
   return (
-    <div className={pageContainerClass("default")}>
+    <div className={pageContainerClass("wide")}>
       <CompetitionTabs active="daily" />
       <PageHeader className="mt-4" compactOnMobile title={t("daily.title")} description={t("daily.description", { date: today.data?.dateKey ?? "" })} />
 
@@ -110,15 +110,15 @@ export default function Daily() {
         ))}
       </div>
 
-      <div className="mx-auto flex max-w-3xl flex-col gap-6 sm:gap-8">
-        <div className="flex min-w-0 flex-col gap-6 sm:gap-8">
-          <section aria-label={t("daily.scramble")} className="flex flex-col items-center text-center">
+      <div className="grid gap-6 sm:gap-8 lg:grid-cols-12 lg:items-start lg:gap-x-12">
+        <div className="flex min-w-0 flex-col gap-6 sm:gap-8 lg:contents">
+          <section aria-label={t("daily.scramble")} className="flex flex-col items-center text-center lg:sticky lg:top-24 lg:col-span-5 lg:row-span-2 lg:rounded-card lg:bg-surface lg:p-8">
             <h2 className="sr-only">{t("daily.scramble")}</h2>
             {scrambleQuery.data ? (
               <>
                 <p className="m-0 max-w-2xl text-balance break-words font-mono text-lg font-semibold leading-relaxed tracking-wide text-ink sm:text-2xl">{scrambleQuery.data.scramble}</p>
                 <p className="m-0 mt-2 text-xs text-muted max-sm:hidden">{t("daily.scrambleNote")}</p>
-                <div className="mt-4 h-56 w-full max-w-xs sm:mt-6 sm:h-64">
+                <div className="mt-4 h-56 w-full max-w-xs sm:mt-6 sm:h-64 lg:h-80 lg:max-w-sm">
                   <PuzzleScramblePreview eventId={eventId as TimerEventId} scramble={scrambleQuery.data.scramble} language={language} />
                 </div>
               </>
@@ -129,7 +129,7 @@ export default function Daily() {
             )}
           </section>
 
-          <SectionCard title={t("daily.attempt")}>
+          <SectionCard title={t("daily.attempt")} className="lg:col-span-7">
             {!signedIn ? (
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <p className="m-0 text-sm text-muted">{t("daily.signInHint")}</p>
@@ -176,7 +176,7 @@ export default function Daily() {
           </SectionCard>
         </div>
 
-        <div className="flex min-w-0 flex-col gap-4">
+        <div className="flex min-w-0 flex-col gap-4 lg:col-span-7 lg:col-start-6">
           <section aria-label={t("daily.streak")} className="max-sm:hidden">
             {signedIn ? (
               <div className="flex justify-center gap-10 text-center">
