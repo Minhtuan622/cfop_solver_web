@@ -12,6 +12,7 @@ import {
   getWcaNearbyCompetitions,
   getWcaPsychSheet,
   getWcaScrambleProgram,
+  searchWcaRegulations,
   searchWca,
   getWcaCompetitions,
   getWcaMyCompetitions,
@@ -303,6 +304,13 @@ export const wcaRouter = router({
   search: publicProcedure.input(wcaSearchInput).query(async ({ ctx, input }) => {
     try {
       return await searchWca(input.q, callerKey(ctx.req));
+    } catch (error) {
+      return wcaError(error);
+    }
+  }),
+  regulations: publicProcedure.input(wcaSearchInput).query(async ({ ctx, input }) => {
+    try {
+      return await searchWcaRegulations(input.q, callerKey(ctx.req));
     } catch (error) {
       return wcaError(error);
     }
