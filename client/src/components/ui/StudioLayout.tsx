@@ -6,6 +6,8 @@ import {
 import { cn } from "@/lib/utils";
 
 const PAGE_WIDTH = {
+  /** Trang toàn màn hình: trang chủ, bấm giờ, kết quả. */
+  wide: "max-w-[1600px]",
   /** Trang làm việc: timer, kết quả, giải, WCA, thi đấu, cài đặt. */
   default: "max-w-6xl",
   /** Trang đọc: giới thiệu, hướng dẫn, chi tiết một giải hoặc một người. */
@@ -16,7 +18,7 @@ const PAGE_WIDTH = {
 
 /** Chỉ độ rộng và lề ngang, cho phần trang cần tự đặt khoảng trống dọc (vd. dải tab đầu trang). */
 export function pageGutterClass(width: keyof typeof PAGE_WIDTH = "default", className?: string) {
-  return cn("mx-auto w-full px-4 sm:px-6 lg:px-8", PAGE_WIDTH[width], className);
+  return cn("mx-auto w-full px-4 sm:px-6 lg:px-10", PAGE_WIDTH[width], className);
 }
 
 export function pageContainerClass(width: keyof typeof PAGE_WIDTH = "default", className?: string) {

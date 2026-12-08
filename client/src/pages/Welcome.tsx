@@ -1,7 +1,7 @@
-import { useState } from "react";
-import { Link } from "wouter";
-import { buttonClass } from "@/components/ui/Button";
+import { useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import {
+  BookOpenCheck,
   Calendar3,
   Camera,
   GraduationCap,
@@ -11,142 +11,165 @@ import {
   Puzzle,
   Swords,
   Timer,
-  Trophy,
 } from "@/components/ui/Icon";
-import { Card } from "@/components/ui/Card";
-import { StickerCube } from "@/components/common/StickerCube";
+import { Button } from "@/components/ui/Button";
+import { CubeFaceNav, type CubeFaceTile } from "@/components/common/CubeFaceNav";
 import { pageContainerClass } from "@/components/ui/StudioLayout";
 import { useLanguage } from "@/contexts/LanguageContext";
-import type { NavIcon } from "@/components/nav/navDestinations";
 import { readExperience, writeExperience, type Experience } from "@/lib/experience";
+import { useTRPC } from "@/lib/trpc";
+import { effectiveTime, formatSolveTime, readSolveHistory } from "@/lib/solveHistory";
+import { rollingAverage } from "@/lib/timerRecords";
+import { DEFAULT_TIMER_EVENT, normalizeTimerEventId } from "@/lib/timerEvents";
+import { dailyDigest } from "@/features/timer/lib/dailyDigest";
+import { nextLesson, readLearnProgress } from "@/features/learn/lib/progress";
+import { lessonsOfTrack } from "@/features/learn/lib/curriculum";
 import { cn } from "@/lib/utils";
 
 const PHASES = [
-  { id: "cross", dot: "bg-phase-cross" },
-  { id: "f2l", dot: "bg-phase-f2l" },
-  { id: "oll", dot: "bg-phase-oll" },
-  { id: "pll", dot: "bg-phase-pll" },
+  { id: "cross", bar: "bg-phase-cross" },
+  { id: "f2l", bar: "bg-phase-f2l" },
+  { id: "oll", bar: "bg-phase-oll" },
+  { id: "pll", bar: "bg-phase-pll" },
 ] as const;
 
-const DOORS: readonly {
-  id: "learn" | "practice" | "community";
-  icon: NavIcon;
-  links: readonly { href: string; labelKey: string; icon: NavIcon }[];
-}[] = [
-  {
-    id: "learn",
-    icon: GraduationCap,
-    links: [
-      { href: "/learn", labelKey: "learn.tabs.path", icon: GraduationCap },
-      { href: "/learn/solve", labelKey: "learn.tabs.solve", icon: Puzzle },
-    ],
-  },
-  {
-    id: "practice",
-    icon: Timer,
-    links: [
-      { href: "/timer", labelKey: "nav.timer", icon: Timer },
-      { href: "/history", labelKey: "nav.history", icon: History },
-      { href: "/video", labelKey: "nav.video", icon: Camera },
-      { href: "/play", labelKey: "nav.play", icon: Play },
-    ],
-  },
-  {
-    id: "community",
-    icon: Trophy,
-    links: [
-      { href: "/daily", labelKey: "nav.daily", icon: Calendar3 },
-      { href: "/rooms", labelKey: "nav.rooms", icon: Swords },
-      { href: "/wca", labelKey: "nav.wca", icon: Globe },
-    ],
-  },
-];
+/** Tên gọi ngắn: tiếng Việt lấy chữ cuối (tên), tiếng Anh lấy chữ đầu; bỏ qua phần chỉ có số. */
+function shortName(displayName: string | undefined, language: string) {
+  const parts = displayName?.trim().split(/\s+/).filter(part => /\p{L}/u.test(part)) ?? [];
+  if (!parts.length) return null;
+  return language === "vi" ? parts[parts.length - 1] : parts[0];
+}
 
-/** Trang chủ: giải thích sản phẩm trong vài giây rồi đưa người dùng vào đúng cửa. */
+/** Trang chủ: lời chào lớn bên trái, một mặt khối 3×3 làm bản đồ đi tới mọi phần của app. */
 export default function Welcome() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const trpc = useTRPC();
+  const account = useQuery(trpc.cfopAccount.me.queryOptions(undefined, { retry: false, staleTime: 30_000 }));
   const [experience, setExperience] = useState<Experience | null>(readExperience);
   const choose = (value: Experience) => {
     writeExperience(value);
     setExperience(value);
   };
   const fast = experience === "fast";
-  const paths = [
-    { id: "new" as const, href: "/learn" },
-    { id: "fast" as const, href: "/timer" },
+
+  const stats = useMemo(() => {
+    const entries = readSolveHistory().filter(entry => normalizeTimerEventId(entry.eventId) === DEFAULT_TIMER_EVENT);
+    const valid = entries.map(effectiveTime).filter((value): value is number => value !== null);
+    return {
+      count: entries.length,
+      best: valid.length ? Math.min(...valid) : null,
+      ao5: entries.length >= 5 ? rollingAverage(entries.slice(0, 5)) : null,
+      streak: dailyDigest(entries).streak,
+    };
+  }, []);
+  const learn = useMemo(() => {
+    const progress = readLearnProgress();
+    const lessons = lessonsOfTrack("333");
+    return {
+      next: nextLesson(progress, "333"),
+      done: lessons.filter(lesson => progress.done.includes(lesson.id)).length,
+      total: lessons.length,
+    };
+  }, []);
+
+  const name = shortName(account.data?.displayName, language);
+  const today = new Date().toLocaleDateString(language === "vi" ? "vi-VN" : "en-GB", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  });
+  const ao5Text = stats.ao5 === null ? null : `Ao5 ${formatSolveTime(stats.ao5)}`;
+
+  const center: CubeFaceTile = fast
+    ? { href: "/timer", title: t("welcome.tile.keepTiming"), detail: ao5Text ?? t("welcome.tile.timerEmpty"), tone: "orange", icon: Timer }
+    : {
+        href: "/learn",
+        title: t("welcome.tile.keepLearning"),
+        detail: learn.next ? t(`learn.${learn.next.id}.title`) : t("welcome.tile.learnDone"),
+        tone: "orange",
+        icon: GraduationCap,
+      };
+  const corner: CubeFaceTile = fast
+    ? { href: "/video", title: t("nav.video"), detail: t("welcome.tile.video"), tone: "red", icon: Camera }
+    : { href: "/timer", title: t("nav.timer"), detail: ao5Text ?? t("welcome.tile.timerEmpty"), tone: "red", icon: Timer };
+  const tiles: CubeFaceTile[] = [
+    corner,
+    { href: "/learn", title: t("learn.tabs.path"), detail: t("welcome.tile.lessons", { done: learn.done, total: learn.total }), tone: "white", icon: GraduationCap },
+    { href: "/learn/solve", title: t("learn.tabs.solve"), detail: t("welcome.tile.solve"), tone: "green", icon: Puzzle },
+    { href: "/daily", title: t("nav.daily"), detail: t("welcome.tile.daily"), tone: "blue", icon: Calendar3 },
+    center,
+    { href: "/learn/review", title: t("learn.tabs.review"), detail: t("welcome.tile.review"), tone: "yellow", icon: BookOpenCheck },
+    { href: "/rooms", title: t("nav.rooms"), detail: t("welcome.tile.rooms"), tone: "green", icon: Swords },
+    {
+      href: "/history",
+      title: t("nav.history"),
+      detail: stats.count ? t("welcome.tile.solves", { count: stats.count }) : t("welcome.tile.noSolves"),
+      tone: "white",
+      icon: History,
+    },
+    fast
+      ? { href: "/wca", title: t("nav.wca"), detail: t("welcome.tile.wca"), tone: "red", icon: Globe }
+      : { href: "/play", title: t("nav.play"), detail: t("welcome.tile.play"), tone: "red", icon: Play },
   ];
-  const orderedPaths = fast ? [...paths].reverse() : paths;
+
+  const statItems = [
+    { label: t("welcome.stat.best"), value: stats.best === null ? null : formatSolveTime(stats.best) },
+    { label: "Ao5", value: stats.ao5 === null ? null : formatSolveTime(stats.ao5) },
+    { label: t("welcome.stat.streak"), value: stats.streak ? t("welcome.stat.days", { count: stats.streak }) : null },
+  ].filter((item): item is { label: string; value: string } => item.value !== null);
+
   return (
-    <div className={pageContainerClass("default", "flex flex-col gap-10 lg:gap-14")}>
-      <section className="mx-auto flex max-w-3xl flex-col items-center gap-8 py-6 text-center sm:py-12">
-        <StickerCube size={120} />
-        <div>
-          <h1 className="text-balance text-4xl leading-[1.04] tracking-tight text-ink sm:text-7xl">{t("welcome.title")}</h1>
-          <p className="mx-auto mt-5 max-w-xl text-base leading-relaxed text-muted sm:text-lg">{t("welcome.subtitle")}</p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link href={fast ? "/timer" : "/learn/solve"} className={buttonClass("primary", "lg")}>
-              {t(fast ? "welcome.cta.timer" : "welcome.cta.solve")}
-            </Link>
-            <Link href={fast ? "/learn/solve" : "/timer"} className={buttonClass("soft", "lg")}>
-              {t(fast ? "welcome.cta.solve" : "welcome.cta.timer")}
-            </Link>
+    <div
+      className={pageContainerClass(
+        "wide",
+        "grid content-center gap-6 sm:gap-8 lg:min-h-[calc(100dvh-9rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:grid-rows-[auto_auto] lg:gap-x-16 lg:gap-y-0"
+      )}
+    >
+      <section className="min-w-0 lg:self-end">
+        <p className="m-0 text-sm font-semibold text-muted first-letter:uppercase">{today}</p>
+        <h1 className="mt-3 text-balance font-display text-4xl font-bold leading-[0.95] tracking-tight text-ink sm:text-7xl xl:text-8xl">
+          {name ? t("welcome.greeting.named", { name }) : t("welcome.greeting")}
+          <span className="block text-muted">{t("welcome.greeting.question")}</span>
+        </h1>
+        <p className="mt-5 max-w-md text-base leading-relaxed text-muted max-sm:hidden sm:text-lg">{t("welcome.lead")}</p>
+      </section>
+
+      <div className="mx-auto w-full max-w-[min(100%,calc(100dvh-10rem))] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:max-w-[min(100%,calc(100dvh-9rem))] lg:-rotate-3 lg:self-center lg:p-4 motion-reduce:rotate-0">
+        <CubeFaceNav tiles={tiles} label={t("welcome.doors.label")} />
+      </div>
+
+      <section className="min-w-0 lg:col-start-1 lg:row-start-2 lg:self-start">
+
+        {statItems.length ? (
+          <dl className="grid lg:mt-8 max-w-lg grid-cols-3 gap-4 sm:gap-8">
+            {statItems.map(item => (
+              <div key={item.label}>
+                <dt className="text-xs font-semibold text-muted">{item.label}</dt>
+                <dd className="m-0 mt-1 font-display text-2xl font-bold tabular-nums tracking-tight text-ink sm:text-4xl">{item.value}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : (
+          <div className="max-w-md lg:mt-8">
+            <p className="m-0 text-xs font-semibold text-muted">{t("welcome.phases.title")}</p>
+            <ol className="m-0 mt-3 grid list-none grid-cols-4 gap-2 p-0">
+              {PHASES.map(phase => (
+                <li key={phase.id}>
+                  <span aria-hidden="true" className={cn("block h-2.5 rounded-full", phase.bar)} />
+                  <span className="mt-2 block text-sm font-semibold text-ink">{t(`welcome.phase.${phase.id}`)}</span>
+                </li>
+              ))}
+            </ol>
           </div>
-        </div>
-      </section>
+        )}
 
-      <section aria-label={t("welcome.paths.label")} className="mx-auto grid w-full max-w-4xl gap-3 md:grid-cols-2">
-        {orderedPaths.map(path => (
-          <Link key={path.id} href={path.href} onClick={() => choose(path.id)} className="group block">
-            <Card padded className="h-full transition group-hover:bg-menu">
-              <h2 className="text-xl text-ink">{t(`welcome.path.${path.id}.title`)}</h2>
-              <p className="mt-2 text-sm leading-relaxed text-muted">{t(`welcome.path.${path.id}.body`)}</p>
-              {experience === path.id ? (
-                <p className="m-0 mt-3 text-xs font-semibold text-primary">{t("welcome.path.current")}</p>
-              ) : null}
-            </Card>
-          </Link>
-        ))}
-      </section>
-
-      <section className="mx-auto w-full max-w-3xl">
-        <h2 className="text-center text-2xl text-ink">{t("welcome.phases.title")}</h2>
-        <ol className="mt-4 grid list-none grid-cols-2 gap-3 p-0 lg:grid-cols-4">
-          {PHASES.map(({ id, dot }) => (
-            <li key={id} className="rounded-panel bg-surface p-5">
-              <span aria-hidden="true" className={cn("block h-3 w-3 rounded", dot)} />
-              <p className="m-0 mt-3 font-display text-2xl font-bold tracking-tight text-ink">{t(`welcome.phase.${id}`)}</p>
-              <p className="m-0 mt-1 text-sm text-muted">{t(`welcome.phase.${id}.body`)}</p>
-            </li>
+        <div className="mt-8 flex flex-wrap items-center gap-2" role="group" aria-label={t("welcome.paths.label")}>
+          {(["new", "fast"] as const).map(id => (
+            <Button key={id} variant={experience === id ? "selected" : "soft"} size="sm" aria-pressed={experience === id} onClick={() => choose(id)}>
+              {t(`welcome.path.${id}.short`)}
+            </Button>
           ))}
-        </ol>
-      </section>
-
-      <section aria-label={t("welcome.doors.label")} className="mx-auto grid w-full max-w-3xl gap-3 md:grid-cols-3">
-        {DOORS.map(door => {
-          const DoorIcon = door.icon;
-          return (
-            <Card key={door.id} padded className="flex flex-col gap-4">
-              <div>
-                <span className="grid h-11 w-11 place-items-center rounded-2xl bg-primary-soft text-primary">
-                  <DoorIcon aria-hidden="true" className="text-xl" />
-                </span>
-                <h2 className="mt-3 text-lg font-semibold text-ink">{t(`welcome.door.${door.id}.title`)}</h2>
-                <p className="mt-1 text-sm leading-relaxed text-muted">{t(`welcome.door.${door.id}.body`)}</p>
-              </div>
-              <div className="mt-auto flex flex-wrap gap-2">
-                {door.links.map(link => {
-                  const LinkIcon = link.icon;
-                  return (
-                    <Link key={link.href} href={link.href} className={buttonClass("secondary", "sm")}>
-                      <LinkIcon aria-hidden="true" className="text-base" />
-                      {t(link.labelKey)}
-                    </Link>
-                  );
-                })}
-              </div>
-            </Card>
-          );
-        })}
+        </div>
       </section>
     </div>
   );
