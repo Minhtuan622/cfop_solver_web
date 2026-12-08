@@ -133,7 +133,7 @@ export function LiveCompetitionView({ competitionId }: { competitionId: string }
           <X aria-hidden="true" />
         </button>
         <header className="mb-8 flex items-end justify-between gap-8">
-          <h1 className="m-0 font-display text-8xl font-bold leading-none tracking-tight">
+          <h1 className="m-0 font-display text-7xl font-bold leading-none tracking-tight">
             {eventLabel} <span className="text-muted/70">{roundLabel}</span>
           </h1>
           <p className="m-0 flex items-center gap-3 pb-2 text-2xl font-semibold text-muted">
@@ -164,7 +164,7 @@ export function LiveCompetitionView({ competitionId }: { competitionId: string }
           </span>
         </div>
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <h1 className="m-0 font-display text-5xl font-bold leading-none tracking-tight sm:text-7xl">
+          <h1 className="m-0 font-display text-4xl font-bold leading-none tracking-tight sm:text-5xl">
             {eventLabel || name} <span className="text-muted/60">{roundLabel}</span>
           </h1>
           <button

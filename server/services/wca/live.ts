@@ -138,7 +138,8 @@ export function normalizeLiveResults(eventId: string, results: RawResult[]): Wca
           name,
           countryIso2: result.person?.country?.iso2 ?? null,
           attempts,
-          average: average ?? (eventId === "333bf" || eventId === "333mbf" ? formatLiveResult(eventId, result.best, "single") : null),
+          average,
+          best: formatLiveResult(eventId, result.best, "single"),
           record: strongestRecord([result.recordTags?.single, result.recordTags?.average]),
         } satisfies WcaLiveRow,
       ];

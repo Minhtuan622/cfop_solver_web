@@ -10,6 +10,7 @@ export type WcaLiveRow = {
   countryIso2: string | null;
   attempts: WcaLiveAttempt[];
   average: string | null;
+  best: string | null;
   record: WcaLiveRecordTag | null;
 };
 

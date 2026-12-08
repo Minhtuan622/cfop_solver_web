@@ -12,6 +12,8 @@ export const wcaLiveWords: Dictionary = {
   "live.fullscreen": ["Toàn màn hình", "Full screen"],
   "live.options.round": ["Vòng đang xem", "Round"],
   "live.col.name": ["Tên", "Name"],
+  "live.col.best": ["Tốt nhất", "Best"],
+  "live.showMore": ["Xem thêm {count} người", "Show {count} more"],
   "live.col.attempts": ["Các lượt giải", "Attempts"],
   "live.updatedAgo": ["Cập nhật {seconds} giây trước", "Updated {seconds}s ago"],
   "live.updatedJust": ["Vừa cập nhật", "Just updated"],

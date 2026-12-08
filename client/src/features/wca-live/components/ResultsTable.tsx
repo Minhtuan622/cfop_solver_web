@@ -1,18 +1,20 @@
+import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { flagEmoji } from "@/features/wca/lib/wcaCalendar";
+import { usePhoneRows } from "@/features/wca/lib/usePhoneRows";
 import type { WcaLiveAttempt, WcaLiveRow } from "@shared/wcaLive";
 
-const PODIUM = ["bg-tile-yellow text-on-tile-light", "bg-surface-3 text-ink", "bg-tile-orange/35 text-ink"];
+const MEDAL_TONE = ["bg-warning-soft text-ink", "bg-surface-3 text-ink", "bg-primary-soft text-ink"];
 
 function Rank({ position, large }: { position: number; large: boolean }) {
-  const podium = PODIUM[position - 1];
+  const medal = MEDAL_TONE[position - 1];
   return (
     <span
       className={cn(
-        "inline-grid shrink-0 place-items-center rounded-full font-display font-bold tabular-nums",
-        large ? "size-14 text-2xl" : "size-8 text-sm",
-        podium ?? "text-muted"
+        "inline-grid place-items-center rounded-full tabular-nums",
+        large ? "size-12" : "size-6 text-xs",
+        medal ? cn(medal, "font-semibold") : "text-muted"
       )}
     >
       {position}
@@ -20,123 +22,122 @@ function Rank({ position, large }: { position: number; large: boolean }) {
   );
 }
 
-function Attempt({ attempt, large, compact = false }: { attempt: WcaLiveAttempt; large: boolean; compact?: boolean }) {
-  const text = attempt.text ?? "—";
+function Attempt({ attempt }: { attempt: WcaLiveAttempt }) {
+  if (!attempt.text) return <span className="text-muted/50">—</span>;
+  if (!attempt.mark) return <span>{attempt.text}</span>;
   return (
     <span
       className={cn(
-        "inline-flex items-center justify-center rounded-full tabular-nums",
-        large ? "min-w-28 px-3 py-1" : compact ? "py-1" : "min-w-16 px-2 py-0.5",
-        attempt.mark === "best" && "bg-success-soft font-semibold text-success",
-        attempt.mark === "worst" && "bg-danger-soft font-semibold text-danger",
-        !attempt.mark && (attempt.text ? "text-ink" : "text-muted/60")
+        "rounded-full px-1.5 py-px",
+        attempt.mark === "best" ? "bg-success-soft text-success" : "bg-danger-soft text-danger"
       )}
     >
-      {attempt.mark ? `(${text})` : text}
+      ({attempt.text})
     </span>
   );
 }
 
-function Record({ row, large }: { row: WcaLiveRow; large: boolean }) {
-  if (!row.record) return null;
+function RecordTag({ value, large }: { value: string | null; large?: boolean }) {
+  if (!value) return null;
   return (
     <span
       className={cn(
-        "rounded-full bg-tile-red px-2 py-0.5 align-middle font-sans font-semibold leading-none text-on-tile",
-        large ? "ml-3 text-base" : "ml-2 text-[10px]"
+        "ml-1.5 rounded-full bg-danger-soft font-bold text-danger",
+        large ? "px-2 py-0.5 text-lg" : "px-1.5 py-0.5 text-xs"
       )}
     >
-      {row.record}
+      {value}
     </span>
   );
 }
 
-function Name({ row }: { row: WcaLiveRow }) {
-  const flag = row.countryIso2 ? flagEmoji(row.countryIso2) : "";
-  return (
-    <span className="min-w-0 truncate font-semibold">
-      {flag ? <span className="mr-2" aria-hidden="true">{flag}</span> : null}
-      {row.name}
-    </span>
-  );
+function Flag({ iso2 }: { iso2: string | null }) {
+  const flag = iso2 ? flagEmoji(iso2) : "";
+  return flag ? <span className="ml-1.5 text-muted" aria-hidden="true">{flag}</span> : null;
 }
 
 type Props = { rows: WcaLiveRow[]; large?: boolean };
 
 export function ResultsTable({ rows, large = false }: Props) {
   const { t } = useLanguage();
+  const cap = usePhoneRows(rows);
   if (rows.length === 0)
-    return <p className="m-0 rounded-card bg-surface py-16 text-center text-muted">{t("live.empty")}</p>;
+    return <p className="m-0 rounded-card bg-surface py-12 text-center text-sm text-muted">{t("live.empty")}</p>;
+
+  const cell = large ? "px-4 py-3" : "px-3 py-1.5";
+  const table = (
+    <table className={cn("w-full border-separate border-spacing-0 text-left tabular-nums", large ? "text-3xl" : "text-sm")}>
+      <thead>
+        <tr className={cn("text-muted", large ? "text-base" : "text-xs")}>
+          <th scope="col" className={cn(cell, "w-12 font-semibold")}>#</th>
+          <th scope="col" className={cn(cell, "font-semibold")}>{t("live.col.name")}</th>
+          <th scope="col" className={cn(cell, "font-semibold")}>{t("live.col.average")}</th>
+          <th scope="col" className={cn(cell, "font-semibold")}>{t("live.col.best")}</th>
+          <th scope="col" className={cn(cell, "font-semibold")}>{t("live.col.attempts")}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map(row => (
+          <tr key={`${row.position}-${row.name}`} className="odd:bg-surface-2/60">
+            <td className={cn(cell, "rounded-l-xl")}>
+              <Rank position={row.position} large={large} />
+            </td>
+            <td className={cell}>
+              {row.name}
+              <Flag iso2={row.countryIso2} />
+            </td>
+            <td className={cn(cell, "whitespace-nowrap font-semibold")}>
+              {row.average ?? "—"}
+              <RecordTag value={row.record} large={large} />
+            </td>
+            <td className={cn(cell, "whitespace-nowrap")}>{row.best ?? "—"}</td>
+            <td className={cn(cell, "rounded-r-xl whitespace-nowrap text-muted", large ? "text-2xl" : "text-xs")}>
+              <span className={cn("inline-grid justify-items-start", large ? "grid-cols-[repeat(5,9rem)]" : "grid-cols-[repeat(5,4.25rem)]")}>
+                {row.attempts.map((attempt, i) => (
+                  <Attempt key={i} attempt={attempt} />
+                ))}
+              </span>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+
+  if (large) return table;
+
   return (
     <>
-      <div className={cn(large ? "" : "rounded-card bg-surface p-2 max-sm:hidden sm:p-3")}>
-        <table className={cn("w-full border-separate border-spacing-0 tabular-nums", large ? "text-4xl" : "text-sm")}>
-          <thead>
-            <tr className={cn("text-left text-muted", large ? "text-lg" : "text-xs")}>
-              <th className={cn("font-medium", large ? "w-24 px-3 pb-4" : "w-14 px-3 pb-2 pt-2")}>#</th>
-              <th className={cn("font-medium", large ? "px-3 pb-4" : "px-3 pb-2 pt-2")}>{t("live.col.name")}</th>
-              <th className={cn("text-center font-medium", large ? "px-3 pb-4" : "px-3 pb-2 pt-2")} colSpan={5}>
-                {t("live.col.attempts")}
-              </th>
-              <th className={cn("text-right font-medium", large ? "px-3 pb-4" : "px-4 pb-2 pt-2")}>{t("live.col.average")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row, index) => (
-              <tr
-                key={`${row.position}-${row.name}`}
-                className={cn(
-                  "transition-colors",
-                  large ? index % 2 === 1 && "bg-surface/60" : "hover:bg-surface-2"
-                )}
-              >
-                <td className={cn("rounded-l-2xl", large ? "px-3 py-3" : "px-3 py-2.5")}>
-                  <Rank position={row.position} large={large} />
-                </td>
-                <td className={cn("w-[32%]", large ? "px-3 py-3" : "px-3 py-2.5")}>
-                  <div className="flex min-w-0 items-center">
-                    <Name row={row} />
-                  </div>
-                </td>
-                {row.attempts.map((attempt, i) => (
-                  <td key={i} className={cn("text-center", large ? "px-1 py-3" : "px-0.5 py-2.5")}>
-                    <Attempt attempt={attempt} large={large} />
-                  </td>
-                ))}
-                <td className={cn("whitespace-nowrap rounded-r-2xl text-right", large ? "px-3 py-3" : "px-4 py-2.5")}>
-                  <span className={cn("font-display font-bold tracking-tight", large ? "text-6xl" : "text-2xl")}>
-                    {row.average ?? "—"}
-                  </span>
-                  <Record row={row} large={large} />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      {large ? null : (
-        <ul className="m-0 flex list-none flex-col gap-2 p-0 sm:hidden">
-          {rows.map(row => (
-            <li key={`${row.position}-${row.name}`} className="rounded-card bg-surface px-4 py-3.5">
-              <div className="flex items-center gap-3">
+      <div className="rounded-card bg-surface p-3 max-sm:hidden sm:p-4">{table}</div>
+      <div className="rounded-card bg-surface p-2 sm:hidden">
+        <ol className="m-0 list-none p-0">
+          {cap.visible.map(row => (
+            <li key={`${row.position}-${row.name}`} className="rounded-xl px-2.5 py-2 odd:bg-surface-2/60">
+              <div className="flex items-center gap-2.5 text-sm">
                 <Rank position={row.position} large={false} />
-                <div className="flex min-w-0 flex-1 items-center">
-                  <Name row={row} />
-                </div>
-                <span className="shrink-0 whitespace-nowrap">
-                  <span className="font-display text-2xl font-bold tracking-tight tabular-nums">{row.average ?? "—"}</span>
-                  <Record row={row} large={false} />
+                <span className="min-w-0 flex-1 truncate">
+                  {row.name}
+                  <Flag iso2={row.countryIso2} />
+                </span>
+                <span className="shrink-0 whitespace-nowrap font-semibold tabular-nums">
+                  {row.average ?? row.best ?? "—"}
+                  <RecordTag value={row.record} />
                 </span>
               </div>
-              <div className="mt-2.5 grid grid-cols-5 gap-1 text-[13px]">
+              <div className="mt-1 grid grid-cols-5 justify-items-start pl-[2.125rem] text-xs tabular-nums text-muted">
                 {row.attempts.map((attempt, i) => (
-                  <Attempt key={i} attempt={attempt} large={false} compact />
+                  <Attempt key={i} attempt={attempt} />
                 ))}
               </div>
             </li>
           ))}
-        </ul>
-      )}
+        </ol>
+        {cap.hidden > 0 ? (
+          <Button type="button" variant="soft" size="sm" className="mt-2 w-full" onClick={cap.showAll}>
+            {t("live.showMore", { count: cap.hidden })}
+          </Button>
+        ) : null}
+      </div>
     </>
   );
 }
