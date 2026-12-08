@@ -36,6 +36,8 @@ type LayoutSheetProps = {
   extraToggles?: LayoutBlockItem[];
   /** Các preset trang hỗ trợ; mặc định cả ba. */
   presets?: readonly LayoutPreset[];
+  /** Tiêu đề danh sách khối; mặc định "Khối hiển thị". */
+  blocksLabel?: string;
   onPreset: (preset: LayoutPreset) => void;
   onToggle: (id: string, visible: boolean) => void;
   onReorder: (ids: string[]) => void;
@@ -140,6 +142,7 @@ export function LayoutSheet({
   blocks,
   extraToggles = [],
   presets = LAYOUT_PRESETS,
+  blocksLabel,
   onPreset,
   onToggle,
   onReorder,
@@ -165,6 +168,7 @@ export function LayoutSheet({
   return (
     <Sheet open={open} onOpenChange={onOpenChange} title={title}>
       <div className="flex flex-col gap-4 px-2 pb-2 pt-1">
+        {presets.length ? (
         <section className="flex flex-col gap-2">
           <h3 className="m-0 px-1 text-xs font-semibold text-muted">
             {t("layout.preset")}
@@ -187,9 +191,10 @@ export function LayoutSheet({
             ))}
           </div>
         </section>
+        ) : null}
         <section className="flex flex-col gap-2">
           <h3 className="m-0 px-1 text-xs font-semibold text-muted">
-            {t("layout.blocks")}
+            {blocksLabel ?? t("layout.blocks")}
           </h3>
           <DndContext
             sensors={sensors}

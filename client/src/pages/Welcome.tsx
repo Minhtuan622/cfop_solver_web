@@ -6,6 +6,7 @@ import {
   Camera,
   GraduationCap,
   Globe,
+  LayoutGrid,
   History,
   Play,
   Puzzle,
@@ -13,6 +14,8 @@ import {
   Timer,
 } from "@/components/ui/Icon";
 import { Button } from "@/components/ui/Button";
+import { LayoutSheet } from "@/components/common/LayoutSheet";
+import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
 import { CubeFaceNav, type CubeFaceTile } from "@/components/common/CubeFaceNav";
 import { pageContainerClass } from "@/components/ui/StudioLayout";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -25,6 +28,8 @@ import { dailyDigest } from "@/features/timer/lib/dailyDigest";
 import { nextLesson, readLearnProgress } from "@/features/learn/lib/progress";
 import { lessonsOfTrack } from "@/features/learn/lib/curriculum";
 import { cn } from "@/lib/utils";
+
+const CENTER_INDEX = 4;
 
 const PHASES = [
   { id: "cross", bar: "bg-phase-cross" },
@@ -45,6 +50,7 @@ export default function Welcome() {
   const { t, language } = useLanguage();
   const trpc = useTRPC();
   const account = useQuery(trpc.cfopAccount.me.queryOptions(undefined, { retry: false, staleTime: 30_000 }));
+  const [layoutOpen, setLayoutOpen] = useState(false);
   const [experience, setExperience] = useState<Experience | null>(readExperience);
   const choose = (value: Experience) => {
     writeExperience(value);
@@ -112,6 +118,21 @@ export default function Welcome() {
       : { href: "/play", title: t("nav.play"), detail: t("welcome.tile.play"), tone: "red", icon: Play },
   ];
 
+  const outerTiles = tiles.filter((_, index) => index !== CENTER_INDEX);
+  const layoutDefs = useMemo<BlockDef[]>(
+    () => [
+      ...outerTiles.map(tile => ({ id: tile.href, presets: ["focus", "balanced", "analysis"] as const })),
+      { id: "stats", presets: ["balanced", "analysis"] as const },
+    ],
+    [outerTiles.map(tile => tile.href).join("|")]
+  );
+  const layoutPrefs = useLayoutPrefs("home", layoutDefs);
+  const orderedOuter = layoutPrefs.orderedDefs
+    .map(def => outerTiles.find(tile => tile.href === def.id))
+    .filter((tile): tile is CubeFaceTile => Boolean(tile));
+  const orderedTiles = [...orderedOuter.slice(0, CENTER_INDEX), tiles[CENTER_INDEX], ...orderedOuter.slice(CENTER_INDEX)];
+  const showStats = layoutPrefs.isVisible("stats");
+
   const statItems = [
     { label: t("welcome.stat.best"), value: stats.best === null ? null : formatSolveTime(stats.best).replace(/^00:/, "") },
     { label: "Ao5", value: stats.ao5 === null ? null : formatSolveTime(stats.ao5).replace(/^00:/, "") },
@@ -135,12 +156,12 @@ export default function Welcome() {
       </section>
 
       <div className="mx-auto w-full max-w-[min(100%,calc(100dvh-10rem))] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:max-w-[min(100%,calc(100dvh-9rem))] lg:-rotate-3 lg:self-center lg:p-4 motion-reduce:rotate-0 short:col-start-2 short:row-span-2 short:row-start-1 short:max-w-[calc(100dvh-6rem)] short:self-center">
-        <CubeFaceNav tiles={tiles} label={t("welcome.doors.label")} />
+        <CubeFaceNav tiles={orderedTiles} label={t("welcome.doors.label")} />
       </div>
 
       <section className="min-w-0 lg:col-start-1 lg:row-start-2 lg:self-start short:col-start-1 short:row-start-2 short:self-start">
 
-        {statItems.length ? (
+        {!showStats ? null : statItems.length ? (
           <dl className="grid lg:mt-8 short:mt-4 max-w-lg grid-cols-3 gap-4 sm:gap-8">
             {statItems.map(item => (
               <div key={item.label}>
@@ -169,8 +190,27 @@ export default function Welcome() {
               {t(`welcome.path.${id}.short`)}
             </Button>
           ))}
+          <Button variant="ghost" size="sm" aria-haspopup="dialog" onClick={() => setLayoutOpen(true)} icon={<LayoutGrid aria-hidden="true" />}>
+            {t("layout.open")}
+          </Button>
         </div>
       </section>
+      <LayoutSheet
+        open={layoutOpen}
+        onOpenChange={setLayoutOpen}
+        title={t("welcome.layout.title")}
+        preset={layoutPrefs.layout.preset}
+        presets={[]}
+        blocksLabel={t("welcome.layout.order")}
+        blocks={layoutPrefs.orderedDefs
+          .filter(def => def.id !== "stats")
+          .map(def => ({ id: def.id, label: outerTiles.find(tile => tile.href === def.id)?.title ?? def.id, visible: true, locked: true }))}
+        extraToggles={[{ id: "stats", label: t("welcome.layout.stats"), visible: showStats }]}
+        onPreset={layoutPrefs.setPreset}
+        onToggle={layoutPrefs.setVisible}
+        onReorder={layoutPrefs.setOrder}
+        onReset={layoutPrefs.reset}
+      />
     </div>
   );
 }

@@ -1,6 +1,9 @@
 import type { Dictionary } from "./index";
 
 export const welcomeWords: Dictionary = {
+  "welcome.layout.title": ["Bố cục trang chủ", "Home layout"],
+  "welcome.layout.order": ["Thứ tự các ô (kéo để đổi)", "Tile order (drag to change)"],
+  "welcome.layout.stats": ["Thống kê và 4 giai đoạn", "Stats and the 4 phases"],
   "welcome.title": ["Giải, luyện và đo tiến bộ Rubik của bạn", "Solve, practise and track your Rubik progress"],
   "welcome.subtitle": [
     "Một nơi cho cả người mới lẫn người chơi tốc độ: giải khối theo từng bước CFOP, bấm giờ, xem mình chậm ở đâu và so với cộng đồng.",

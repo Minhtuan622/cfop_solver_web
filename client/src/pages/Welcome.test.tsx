@@ -48,4 +48,25 @@ describe("trang chủ", () => {
     expect(screen.getByRole("link", { name: /Luyện tiếp/ }).getAttribute("href")).toBe("/timer");
     expect(screen.getByRole("button", { name: "Mình muốn nhanh hơn" }).getAttribute("aria-pressed")).toBe("true");
   });
+
+  it("đổi thứ tự 8 ô ngoài theo bố cục đã lưu, ô giữa giữ nguyên chỗ", () => {
+    window.localStorage.setItem("cfop-layout-v1", JSON.stringify({ home: { order: ["/history", "/rooms"] } }));
+    renderWelcome();
+    const hrefs = Array.from(screen.getByRole("navigation", { name: "Khám phá" }).querySelectorAll("a")).map(link => link.getAttribute("href"));
+    expect(hrefs).toHaveLength(9);
+    expect(hrefs.slice(0, 2)).toEqual(["/history", "/rooms"]);
+    expect(hrefs[4]).toBe("/learn");
+  });
+
+  it("ẩn phần thống kê khi tắt trong bố cục", () => {
+    window.localStorage.setItem("cfop-layout-v1", JSON.stringify({ home: { overrides: { stats: false } } }));
+    renderWelcome();
+    expect(screen.queryByText("PLL")).toBeNull();
+  });
+
+  it("mở hộp bố cục từ nút Bố cục", () => {
+    renderWelcome();
+    fireEvent.click(screen.getByRole("button", { name: "Bố cục" }));
+    expect(screen.getByRole("switch", { name: "Thống kê và 4 giai đoạn" })).toBeTruthy();
+  });
 });
