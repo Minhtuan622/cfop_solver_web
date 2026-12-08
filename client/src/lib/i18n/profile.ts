@@ -1,6 +1,11 @@
 import type { Dictionary } from "./index";
 
 export const profileWords: Dictionary = {
+  "profile.layout.title": ["Bố cục Hồ sơ", "Profile layout"],
+  "profile.layout.stats": ["Số liệu bấm giờ", "Timer stats"],
+  "profile.layout.progress": ["Tiến bộ", "Progress"],
+  "profile.layout.study": ["Học tập", "Study"],
+  "profile.layout.sync": ["Đồng bộ", "Sync"],
   "profile.loading": ["Đang tải hồ sơ tài khoản", "Loading your profile"],
   "profile.guestTitle": ["Hồ sơ CFOP", "CFOP profile"],
   "profile.guestDetail": [

@@ -1,3 +1,5 @@
+import { LayoutSheet } from "@/components/common/LayoutSheet";
+import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useLocation } from "wouter";
 import type { TimerCompletion } from "@/components/common/SolveTimer";
@@ -38,9 +40,12 @@ import { Button } from "@/components/ui/Button";
 import { buttonClass } from "@/components/ui/Button";
 import { requestSignIn } from "@/lib/signInRequest";
 import { CompetitionTabs } from "@/components/common/CompetitionTabs";
-import { ClipboardCheck, BoxArrowRight, MoreHorizontal, RotateCcw, Swords, Trash2 } from "@/components/ui/Icon";
+import { ClipboardCheck, BoxArrowRight, LayoutGrid, MoreHorizontal, RotateCcw, Swords, Trash2 } from "@/components/ui/Icon";
 import { RoundButton } from "@/components/ui/DesignSystem";
 import { OptionsGroup, OptionsRow, OptionsSheet } from "@/components/common/OptionsSheet";
+
+const ROOMS_PRESETS = ["focus", "balanced"] as const;
+const ROOMS_LAYOUT_BLOCKS: readonly BlockDef[] = [{ id: "sidebar", presets: ["balanced", "analysis"] }];
 
 export default function Rooms() {
   const { language, t } = useLanguage();
@@ -71,6 +76,9 @@ export default function Rooms() {
   const [removalReason, setRemovalReason] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [actionsOpen, setActionsOpen] = useState(false);
+  const [layoutOpen, setLayoutOpen] = useState(false);
+  const layoutPrefs = useLayoutPrefs("rooms", ROOMS_LAYOUT_BLOCKS);
+  const showSidebar = layoutPrefs.isVisible("sidebar");
   const copyInvite = useAsync(async () => {
     await navigator.clipboard?.writeText(
       `${window.location.origin}/rooms/${code}`
@@ -391,6 +399,7 @@ export default function Rooms() {
                 {room.roundLimit === null ? t("rooms.round.newScramble") : t("rooms.round.next")}
               </PendingButton>
             ) : null}
+            <RoundButton label={t("layout.open")} icon={<LayoutGrid />} aria-haspopup="dialog" onClick={() => setLayoutOpen(true)} className="max-lg:hidden" />
             <PendingButton
               type="button"
               className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold leading-none transition focus-visible:ring-4 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50 bg-transparent text-primary hover:bg-primary-soft px-3 py-1.5 text-xs max-sm:hidden"
@@ -447,7 +456,7 @@ export default function Rooms() {
           </div>
         ) : null}
         <div className="grid grid-cols-12 items-start gap-4">
-          <section className="col-span-12 lg:col-span-8">
+          <section className={showSidebar ? "col-span-12 lg:col-span-8" : "col-span-12"}>
             <RoomRoundPanel
               status={room.room.status}
               isHost={room.isHost}
@@ -491,7 +500,7 @@ export default function Rooms() {
               playerCount={playerCount}
             />
           </section>
-          <aside className="col-span-12 hidden lg:col-span-4 lg:block">{sidebar}</aside>
+          {showSidebar ? <aside className="col-span-12 hidden lg:col-span-4 lg:block">{sidebar}</aside> : null}
         </div>
         <RoomSidebarSheet submittedCount={submittedCount} playerCount={playerCount}>
           {sidebar}
@@ -507,6 +516,19 @@ export default function Rooms() {
           </div>
         ) : null}
       </div>
+      <LayoutSheet
+        open={layoutOpen}
+        onOpenChange={setLayoutOpen}
+        title={t("rooms.layout.title")}
+        preset={layoutPrefs.layout.preset}
+        presets={ROOMS_PRESETS}
+        blocks={[]}
+        extraToggles={layoutPrefs.orderedDefs.map(def => ({ id: def.id, label: t(`rooms.layout.${def.id}`), visible: layoutPrefs.isVisible(def.id) }))}
+        onPreset={layoutPrefs.setPreset}
+        onToggle={layoutPrefs.setVisible}
+        onReorder={layoutPrefs.setOrder}
+        onReset={layoutPrefs.reset}
+      />
       <OptionsSheet open={actionsOpen} onOpenChange={setActionsOpen} title={t("rooms.options.title")}>
         <OptionsGroup title={t("rooms.options.room")}>
           <OptionsRow

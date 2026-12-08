@@ -1,6 +1,8 @@
 import type { Dictionary } from "./index";
 
 export const roomsWords: Dictionary = {
+  "rooms.layout.title": ["Bố cục Phòng", "Room layout"],
+  "rooms.layout.sidebar": ["Cột người chơi và trò chuyện", "Players and chat column"],
   "rooms.title": ["Phòng thi đấu", "Competition rooms"],
   "rooms.lead": ["Tạo phòng, gửi mã cho bạn bè và giải cùng một scramble.", "Create a room, share the code and solve the same scramble together."],
   "rooms.roomTitle": ["Phòng {code}", "Room {code}"],

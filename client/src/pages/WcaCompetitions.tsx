@@ -1,11 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   EmptyState,
+  IconButton,
   PageHeader,
   RefreshIndicator,
   SkeletonList,
   StatusFeedback, pageContainerClass } from "@/components/ui/StudioUI";
-import { Calendar3, ExternalLink, Trophy } from "@/components/ui/Icon";
+import { Calendar3, ExternalLink, LayoutGrid, Trophy } from "@/components/ui/Icon";
+import { LayoutSheet } from "@/components/common/LayoutSheet";
+import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
 import { useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
 import { errorMessage } from "@/lib/apiError";
@@ -27,6 +30,7 @@ import {
 import { LiveCompetitionList } from "@/features/wca-live";
 
 const TABS = ["calendar", "live", "records", "mine", "nearby", "people", "community"] as const;
+const WCA_LAYOUT_BLOCKS: readonly BlockDef[] = TABS.map(id => ({ id, presets: ["focus", "balanced", "analysis"] }));
 const WCA_CALENDAR_URL = "https://www.worldcubeassociation.org/competitions";
 
 export default function WcaCompetitions() {
@@ -36,10 +40,16 @@ export default function WcaCompetitions() {
   const [month, setMonth] = useState(now.getMonth() + 1);
   const [countryIso2, setCountryIso2] = useState("");
   const [query, setQuery] = useState("");
+  const [layoutOpen, setLayoutOpen] = useState(false);
+  const layoutPrefs = useLayoutPrefs("wca", WCA_LAYOUT_BLOCKS);
+  const chosenTabs = layoutPrefs.orderedDefs.filter(def => layoutPrefs.isVisible(def.id)).map(def => def.id as (typeof TABS)[number]);
+  const tabIds = chosenTabs.length ? chosenTabs : [...TABS];
   const [tab, setTab] = useState<(typeof TABS)[number]>(() => {
     const requested = new URLSearchParams(window.location.search).get("tab");
-    return TABS.find(id => id === requested) ?? "calendar";
+    return TABS.find(id => id === requested) ?? tabIds[0];
   });
+  // Tab được mở bằng liên kết vẫn hiện dù người dùng đã ẩn.
+  const shownTabs = tabIds.includes(tab) ? tabIds : [...tabIds, tab];
 
   const phone = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
   const PAGE_SIZE = 24;
@@ -116,7 +126,7 @@ export default function WcaCompetitions() {
           label={t("wca.tabs")}
           value={tab}
           onChange={setTab}
-          options={TABS.map(id => ({ value: id, label: t(`wca.tab.${id}`) }))}
+          options={shownTabs.map(id => ({ value: id, label: t(`wca.tab.${id}`) }))}
         />
       ) : null}
       <div
@@ -124,7 +134,7 @@ export default function WcaCompetitions() {
         aria-label={t("wca.tabs")}
         className="flex gap-2 overflow-x-auto max-sm:hidden short:hidden sm:flex-wrap sm:justify-center sm:overflow-visible"
       >
-        {TABS.map(id => (
+        {shownTabs.map(id => (
           <Button
             key={id}
             type="button"
@@ -150,6 +160,7 @@ export default function WcaCompetitions() {
           {t("wca.openCalendar")}
           <ExternalLink className="text-sm" aria-hidden="true" />
         </a>
+        <IconButton label={t("layout.open")} icon={<LayoutGrid aria-hidden="true" />} onClick={() => setLayoutOpen(true)} className="inline-flex size-9 shrink-0 items-center justify-center rounded-full text-muted transition hover:bg-surface-2" />
       </div>
       {tab === "live" ? (
         <div role="tabpanel" id="wca-panel-live" aria-labelledby="wca-tab-live">
@@ -323,6 +334,19 @@ export default function WcaCompetitions() {
           <p className="mt-6 text-sm text-muted max-sm:hidden">{t("wca.footer")}</p>
         </div>
       )}
+      <LayoutSheet
+        open={layoutOpen}
+        onOpenChange={setLayoutOpen}
+        title={t("wca.layout.title")}
+        preset={layoutPrefs.layout.preset}
+        presets={[]}
+        blocksLabel={t("wca.layout.tabs")}
+        blocks={layoutPrefs.orderedDefs.map(def => ({ id: def.id, label: t(`wca.tab.${def.id}`), visible: layoutPrefs.isVisible(def.id) }))}
+        onPreset={layoutPrefs.setPreset}
+        onToggle={layoutPrefs.setVisible}
+        onReorder={layoutPrefs.setOrder}
+        onReset={layoutPrefs.reset}
+      />
     </div>
   );
 }
