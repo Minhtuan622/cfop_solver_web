@@ -14,7 +14,7 @@ const PHASES = [
 const COMPARE_WINDOW = 12;
 const BINS = 9;
 
-const tile = "rounded-card p-5 sm:p-6";
+const tile = "min-w-0 rounded-card p-5 sm:p-6";
 const labelClass = "m-0 text-xs font-semibold";
 const bigNumber = "m-0 mt-2 font-display font-bold tabular-nums tracking-tight";
 
@@ -85,11 +85,11 @@ export function HistoryBento({
       />
       <div className={cn(tile, "bg-ink text-canvas lg:col-span-2")}>
         <p className={cn(labelClass, "text-canvas/75")}>{t("history.bestSingle")}</p>
-        <p className={cn(bigNumber, "text-3xl sm:text-4xl xl:text-5xl")}>{best === null ? "—" : short(best)}</p>
+        <p className={cn(bigNumber, "text-3xl sm:text-4xl lg:text-2xl xl:text-3xl 2xl:text-4xl")}>{best === null ? "—" : short(best)}</p>
       </div>
       <div className={cn(tile, "bg-surface lg:col-span-2")}>
         <p className={cn(labelClass, "text-muted")}>{t("history.filteredAverage")}</p>
-        <p className={cn(bigNumber, "text-3xl text-ink sm:text-4xl xl:text-5xl")}>{mean === null ? "—" : short(mean)}</p>
+        <p className={cn(bigNumber, "text-3xl text-ink sm:text-4xl lg:text-2xl xl:text-3xl 2xl:text-4xl")}>{mean === null ? "—" : short(mean)}</p>
       </div>
       <div className={cn(tile, "col-span-2 flex items-center justify-between gap-4 bg-tile-yellow text-on-tile-light lg:col-span-4")}>
         <div>

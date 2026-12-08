@@ -49,7 +49,7 @@ export function CubeFaceNav({ tiles, label, className }: { tiles: readonly CubeF
                     {tile.title}
                   </span>
                   {tile.detail ? (
-                    <span className={cn("mt-1 text-xs font-semibold opacity-85 sm:block sm:truncate sm:text-sm", center ? "line-clamp-2" : "hidden")}>{tile.detail}</span>
+                    <span className={cn("mt-1 text-xs font-semibold sm:block sm:truncate sm:text-sm", center ? "line-clamp-2" : "hidden")}>{tile.detail}</span>
                   ) : null}
                 </span>
               </Link>
