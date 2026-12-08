@@ -116,7 +116,14 @@ export function LiveCompetitionView({ competitionId }: { competitionId: string }
       {errorMessage(results.error, t)}
     </StatusFeedback>
   ) : results.data ? (
-    <ResultsTable rows={results.data.rows} large={fullscreen} />
+    <section>
+      {fullscreen ? null : (
+        <h5 className="mb-2 mt-0 text-xs font-semibold text-muted">
+          {roundLabel} · {t("wcax.rows", { count: results.data.rows.length })}
+        </h5>
+      )}
+      <ResultsTable rows={results.data.rows} large={fullscreen} />
+    </section>
   ) : (
     <SkeletonList rows={6} />
   );
