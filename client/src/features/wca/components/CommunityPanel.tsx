@@ -1,3 +1,4 @@
+import { RegulationsSearch } from "./RegulationsSearch";
 import { useMemo, useState } from "react";
 import { Input } from "@/components/ui/FormControls";
 import { ExternalLink, PersonCircle, Search } from "@/components/ui/Icon";
@@ -61,6 +62,7 @@ export function CommunityPanel() {
     );
   return (
     <div>
+      <RegulationsSearch />
       <ScrambleProgram />
       <section className="mb-8">
         <h4 className="mb-1 mt-0 text-sm font-semibold tracking-tight text-ink">

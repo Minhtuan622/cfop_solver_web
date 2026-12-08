@@ -1,3 +1,6 @@
+import { readWcaExportSnapshot } from "../db/wcaExport";
+import { exportKeys, type ExportMeta, type ExportRanking, type ExportVnStats, type ExportWrHistory } from "../../shared/wcaExport";
+import { getWcaComparison } from "../services/wca/compare";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { cfopAccountProcedure, publicProcedure, rateLimitMiddleware, router } from "../_core/trpc";
@@ -6,10 +9,12 @@ import {
   getWcaCompetitionDetail,
   getWcaCompetitionInfo,
   getWcaCompetitionResults,
+  getWcaCompetitionRounds,
   getWcaCompetitionSchedule,
   getWcaNearbyCompetitions,
   getWcaPsychSheet,
   getWcaScrambleProgram,
+  searchWcaRegulations,
   searchWca,
   getWcaCompetitions,
   getWcaMyCompetitions,
@@ -41,6 +46,9 @@ import {
   wcaCalendarInput,
   wcaCompetitionIdInput,
   wcaIdInput,
+  wcaCompareInput,
+  wcaExportRankingInput,
+  wcaExportWrInput,
   wcaNearbyInput,
   wcaPersonInput,
   wcaPsychSheetInput,
@@ -261,6 +269,15 @@ export const wcaRouter = router({
         return wcaError(error);
       }
     }),
+  competitionRounds: publicProcedure
+    .input(wcaCompetitionIdInput)
+    .query(async ({ ctx, input }) => {
+      try {
+        return await getWcaCompetitionRounds(input.id, callerKey(ctx.req));
+      } catch (error) {
+        return wcaError(error);
+      }
+    }),
   competitionResults: publicProcedure
     .input(wcaCompetitionIdInput)
     .query(async ({ ctx, input }) => {
@@ -291,6 +308,28 @@ export const wcaRouter = router({
   search: publicProcedure.input(wcaSearchInput).query(async ({ ctx, input }) => {
     try {
       return await searchWca(input.q, callerKey(ctx.req));
+    } catch (error) {
+      return wcaError(error);
+    }
+  }),
+  regulations: publicProcedure.input(wcaSearchInput).query(async ({ ctx, input }) => {
+    try {
+      return await searchWcaRegulations(input.q, callerKey(ctx.req));
+    } catch (error) {
+      return wcaError(error);
+    }
+  }),
+  exportMeta: publicProcedure.query(() => readWcaExportSnapshot<ExportMeta>(exportKeys.meta)),
+  exportRanking: publicProcedure
+    .input(wcaExportRankingInput)
+    .query(({ input }) => readWcaExportSnapshot<ExportRanking>(exportKeys.ranking(input.scope, input.eventId, input.type))),
+  exportWrHistory: publicProcedure
+    .input(wcaExportWrInput)
+    .query(({ input }) => readWcaExportSnapshot<ExportWrHistory>(exportKeys.wr(input.eventId, input.type))),
+  exportVnStats: publicProcedure.query(() => readWcaExportSnapshot<ExportVnStats>(exportKeys.vnStats)),
+  compare: publicProcedure.input(wcaCompareInput).query(async ({ ctx, input }) => {
+    try {
+      return await getWcaComparison(input.a, input.b, callerKey(ctx.req));
     } catch (error) {
       return wcaError(error);
     }

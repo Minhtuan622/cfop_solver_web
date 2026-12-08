@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "wouter";
-import { Button } from "@/components/ui/Button";
+import { Button, buttonClass } from "@/components/ui/Button";
 import { Input } from "@/components/ui/FormControls";
 import { PersonCircle, Search } from "@/components/ui/Icon";
 import { EmptyState, SkeletonList, StatusFeedback } from "@/components/ui/StudioUI";
@@ -25,6 +25,9 @@ export function PeoplePanel() {
   return (
     <div>
       <p className="mb-4 mt-0 text-sm text-muted">{t("wcax.search.hint")}</p>
+      <Link href="/wca/compare" className={`${buttonClass("soft", "md")} mb-5`}>
+        {t("wcax.compare.title")}
+      </Link>
       <form onSubmit={submit} className="mb-5 flex flex-wrap gap-2" role="search">
         <div className="min-w-0 flex-1 sm:max-w-md">
           <Input

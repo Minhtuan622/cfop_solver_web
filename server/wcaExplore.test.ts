@@ -157,3 +157,17 @@ describe("community", () => {
     expect(teams[1].members.map(member => member.name)).toEqual(["A", "B"]);
   });
 });
+
+describe("normalizeRegulationHits", () => {
+  it("strips html, builds an anchor link and drops incomplete rows", async () => {
+    const { normalizeRegulationHits } = await import("./services/wca/explore");
+    const hits = normalizeRegulationHits({
+      result: [
+        { id: "A1a", content_html: "<p>Inspection &amp; <b>15 s</b></p>" },
+        { id: "", text: "x" },
+        { id: "B2", text: "   " },
+      ],
+    });
+    expect(hits).toEqual([{ id: "A1a", text: "Inspection & 15 s", url: "https://www.worldcubeassociation.org/regulations/#A1a" }]);
+  });
+});

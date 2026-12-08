@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/Button";
 import { SkeletonList, StatusFeedback } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
@@ -5,6 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
 import { wcaEventShortName } from "@/lib/wcaEvents";
 import { cn } from "@/lib/utils";
+import { buildIcs, downloadTextFile, type IcsEvent } from "../lib/ics";
 import { formatClock, formatDayHeading } from "../lib/myCompetitions";
 import { groupActivitiesByDay, parseActivityCode, type CompetitionSchedule } from "../lib/explore";
 
@@ -83,6 +85,25 @@ export function ScheduleView({ competitionId, personal }: { competitionId: strin
   const top = schedule.activities.filter(activity => activity.parentId === null);
   if (top.length === 0) return <p className="m-0 text-sm text-muted">{t("wca.mine.scheduleEmpty")}</p>;
   const mineEvents = new Set(schedule.me?.eventIds ?? []);
+  const mineAgenda = personal && schedule.me && schedule.me.agenda.length > 0 ? schedule.me.agenda : null;
+  const exportCalendar = () => {
+    const events: IcsEvent[] = mineAgenda
+      ? mineAgenda.map(item => ({
+          uid: `${competitionId}-${item.activityId}-${item.assignmentCode}@cfopsolver`,
+          title: `${item.activity.name} (${KNOWN_ROLES.has(item.assignmentCode) ? t(`wcax.role.${item.assignmentCode}`) : item.assignmentCode})`,
+          start: item.activity.startTime,
+          end: item.activity.endTime,
+          location: [item.activity.roomName, item.activity.venueName].filter(Boolean).join(", "),
+        }))
+      : top.map(item => ({
+          uid: `${competitionId}-${item.id}@cfopsolver`,
+          title: item.name,
+          start: item.startTime,
+          end: item.endTime,
+          location: [item.roomName, item.venueName].filter(Boolean).join(", "),
+        }));
+    downloadTextFile(`${competitionId}.ics`, buildIcs(events, competitionId), "text/calendar;charset=utf-8");
+  };
   const days = groupActivitiesByDay(top);
   return (
     <div>
@@ -97,6 +118,9 @@ export function ScheduleView({ competitionId, personal }: { competitionId: strin
           <p className="mb-4 mt-0 text-sm text-muted">{t("wcax.agenda.notRegistered")}</p>
         )
       ) : null}
+      <Button type="button" variant="soft" size="sm" className="mb-3" onClick={exportCalendar}>
+        {t(mineAgenda ? "wcax.ics.mine" : "wcax.ics.all")}
+      </Button>
       <p className="mb-3 mt-0 text-xs text-muted">
         {t("wca.mine.scheduleNote", { zone: top[0].timezone })} · {t("wcax.competitors", { count: schedule.competitorCount })}
       </p>

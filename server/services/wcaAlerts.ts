@@ -110,6 +110,8 @@ export function competitionEvents(competitions: readonly WcaCompetitionPayload[]
       const within = windowFor(closes - now);
       if (within) add(`comp-reg:${within}:${competition.id}`, "comp-reg", { kind: "comp-reg", ...base, within, closesAt: new Date(closes).toISOString() });
     }
+    if (opens !== null && opens > now && opens - now <= 24 * 3_600_000)
+      add(`comp-open:${competition.id}`, "comp-open", { kind: "comp-open", ...base, opensAt: new Date(opens).toISOString() });
     const starts = dateTime(`${competition.start_date}T00:00:00Z`);
     if (starts !== null) {
       const within = windowFor(starts - now);

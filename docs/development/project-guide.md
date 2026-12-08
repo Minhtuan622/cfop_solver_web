@@ -386,7 +386,17 @@ Chuông trên thanh điều hướng (`client/src/features/alerts/`), không c�
 - **Lọc** (`shared/wcaAlerts.ts`, dùng chung server và client): WR luôn gửi; CR theo châu lục của các quốc gia đã chọn; NR và mọi sự kiện giải đấu theo quốc gia đã chọn.
 - **Push:** bảng `cfop_alert_subscriptions` (ẩn danh, khoá theo `endpoint`, có con trỏ `lastEventId`). Dùng chung VAPID/FCM/APNs với nhắc ôn tập. Giờ yên tĩnh giữ con trỏ lại, bỏ tin quá 12 giờ; nhiều hơn 3 tin thì gộp một bản tóm tắt.
 - Migration `0022` chỉ **thêm** hai bảng nên áp an toàn trước khi deploy code.
+- `comp-open` (còn dưới 24 giờ là mở đăng ký) dùng chung công tắc "hạn đăng ký".
 - Chưa làm: lọc giải theo bán kính vị trí, email.
+
+### 5.4d. Dữ liệu từ bản export kết quả WCA (tab Xếp hạng)
+
+`server/services/wcaExport/` đọc bản export TSV của WCA (`/api/v0/export/public` → `tsv_url`, ~390 MB) **theo luồng** bằng `fflate`, không giải nén ra đĩa, chỉ giữ số liệu gọn: top 100 thế giới và top 300 Việt Nam mỗi môn/loại, lịch sử kỷ lục thế giới, vài thống kê Việt Nam. Kết quả lưu JSON vào bảng `cfop_wca_export` (migration `0023`, chỉ thêm bảng) trong một transaction; lỗi giữa chừng thì dữ liệu cũ vẫn còn.
+
+- Lịch: kiểm tra mỗi 12 giờ, chỉ nhập khi `export_date` đổi và cách lần nhập trước ≥ 2 ngày. Tắt bằng `WCA_EXPORT_DISABLED=1`. Cần `DATABASE_URL`.
+- Tên cột đọc theo header (snake_case của định dạng v2); thiếu cột hoặc thiếu file thì job báo lỗi rõ ràng thay vì ghi dữ liệu rỗng.
+- Chưa kiểm với file thật (sandbox không tải được host WCA): sau deploy hãy xem log `[WcaExport]` lần chạy đầu.
+- Dữ liệu phải ghi nguồn "dựa trên kết quả do WCA sở hữu" (đã hiện ở chân tab).
 
 ### 5.5. TRUST_PROXY
 

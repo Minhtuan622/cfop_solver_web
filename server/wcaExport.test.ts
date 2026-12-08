@@ -1,0 +1,103 @@
+import { zipSync, strToU8 } from "fflate";
+import { describe, expect, it } from "vitest";
+import { ingestExportZip } from "./services/wcaExport/ingest";
+import { TsvReader } from "./services/wcaExport/tsv";
+import { exportKeys } from "../shared/wcaExport";
+
+const tsv = (...rows: string[][]) => strToU8(`${rows.map(row => row.join("\t")).join("\n")}\n`);
+
+function fixtureZip(overrides: Record<string, Uint8Array> = {}) {
+  return zipSync({
+    "WCA_export_persons.tsv": tsv(
+      ["wca_id", "sub_id", "name", "country_id"],
+      ["2015AAAA01", "1", "An Nguyen", "VN"],
+      ["2015AAAA01", "2", "Old Name", "VN"],
+      ["2016BBBB01", "1", "Bao Tran", "VN"],
+      ["2010CCCC01", "1", "Max Park", "US"]
+    ),
+    "WCA_export_countries.tsv": tsv(["id", "name", "continent_id", "iso2"], ["VN", "Vietnam", "_Asia", "VN"]),
+    "WCA_export_competitions.tsv": tsv(
+      ["id", "year", "month", "day"],
+      ["Old2015", "2015", "5", "3"],
+      ["New2024", "2024", "8", "20"]
+    ),
+    "WCA_export_ranks_single.tsv": tsv(
+      ["person_id", "event_id", "best", "world_rank", "continent_rank", "country_rank"],
+      ["2015AAAA01", "333", "650", "400", "80", "1"],
+      ["2016BBBB01", "333", "800", "9000", "300", "2"],
+      ["2010CCCC01", "333", "305", "1", "1", "1"],
+      ["2010CCCC01", "fmc-unknown", "10", "1", "1", "1"]
+    ),
+    "WCA_export_ranks_average.tsv": tsv(
+      ["person_id", "event_id", "best", "world_rank", "continent_rank", "country_rank"],
+      ["2010CCCC01", "333", "463", "1", "1", "1"]
+    ),
+    "WCA_export_results.tsv": tsv(
+      ["competition_id", "event_id", "round_type_id", "pos", "best", "average", "person_id", "person_country_id", "regional_single_record", "regional_average_record"],
+      ["Old2015", "333", "f", "1", "900", "1000", "2010CCCC01", "US", "WR", "WR"],
+      ["New2024", "333", "f", "1", "305", "463", "2010CCCC01", "US", "WR", "WR"],
+      ["New2024", "333", "f", "2", "650", "800", "2015AAAA01", "VN", "NR", ""],
+      ["New2024", "333", "f", "3", "800", "900", "2016BBBB01", "VN", "", ""],
+      ["Old2015", "333", "1", "4", "700", "-1", "2015AAAA01", "VN", "NR", ""]
+    ),
+    ...overrides,
+  });
+}
+
+async function* chunked(bytes: Uint8Array, size = 37) {
+  for (let offset = 0; offset < bytes.length; offset += size) yield bytes.slice(offset, offset + size);
+}
+
+describe("TsvReader", () => {
+  it("handles chunk boundaries inside a line and in a multi-byte character", () => {
+    const rows: string[][] = [];
+    let header: string[] = [];
+    const reader = new TsvReader(h => (header = h), row => rows.push(row));
+    const bytes = new TextEncoder().encode("A\tB\r\nẠn\t2\nx\ty");
+    for (let i = 0; i < bytes.length; i += 2) reader.push(bytes.slice(i, i + 2), i + 2 >= bytes.length);
+    expect(header).toEqual(["a", "b"]);
+    expect(rows).toEqual([["Ạn", "2"], ["x", "y"]]);
+  });
+});
+
+describe("ingestExportZip", () => {
+  it("builds rankings, WR history and Vietnam stats from a streamed zip", async () => {
+    const snapshots = await ingestExportZip(chunked(fixtureZip()), "2026-12-07T00:30:05Z", "v2.0.2", 123);
+    expect(snapshots.get(exportKeys.meta)).toEqual({ exportDate: "2026-12-07T00:30:05Z", formatVersion: "v2.0.2", ingestedAt: 123 });
+
+    const world = snapshots.get(exportKeys.ranking("world", "333", "single")) as { entries: Array<{ name: string; rank: number; countryIso2: string }> };
+    expect(world.entries.map(entry => entry.name)).toEqual(["Max Park"]);
+    expect(world.entries[0]).toMatchObject({ rank: 1, countryIso2: "US" });
+
+    const vn = snapshots.get(exportKeys.ranking("VN", "333", "single")) as { entries: Array<{ name: string; rank: number }> };
+    expect(vn.entries.map(entry => [entry.rank, entry.name])).toEqual([[1, "An Nguyen"], [2, "Bao Tran"]]);
+
+    const wr = snapshots.get(exportKeys.wr("333", "single")) as { steps: Array<{ value: number; date: string; name: string }> };
+    expect(wr.steps).toEqual([
+      expect.objectContaining({ value: 900, date: "2015-05-03", name: "Max Park" }),
+      expect.objectContaining({ value: 305, date: "2024-08-20" }),
+    ]);
+
+    const stats = snapshots.get(exportKeys.vnStats) as {
+      mostCompetitions: Array<{ name: string; count: number }>;
+      mostNationalRecords: Array<{ name: string; count: number }>;
+      podiums: Array<{ name: string; silver: number; bronze: number }>;
+      oldestNationalRecords: Array<{ value: number; date: string }>;
+      biggestCompetitions: Array<{ competitionId: string; count: number }>;
+    };
+    expect(stats.mostCompetitions[0]).toEqual(expect.objectContaining({ name: "An Nguyen", count: 2 }));
+    expect(stats.mostNationalRecords[0]).toEqual(expect.objectContaining({ name: "An Nguyen", count: 2 }));
+    expect(stats.podiums.map(entry => [entry.name, entry.silver, entry.bronze])).toEqual([["An Nguyen", 1, 0], ["Bao Tran", 0, 1]]);
+    expect(stats.oldestNationalRecords[0]).toMatchObject({ value: 650, date: "2024-08-20" });
+    expect(stats.biggestCompetitions[0]).toMatchObject({ competitionId: "New2024", count: 2 });
+  });
+
+  it("fails loudly when a column or a file is missing instead of publishing empty data", async () => {
+    const renamed = fixtureZip({ "WCA_export_ranks_single.tsv": tsv(["person", "event_id", "best"], ["a", "333", "1"]) });
+    await expect(ingestExportZip(chunked(renamed), "d", "v", 1)).rejects.toThrow(/missing column/);
+    const { "WCA_export_results.tsv": _omit, ...rest } = {
+      "WCA_export_persons.tsv": tsv(["wca_id", "name", "country_id"], ["x", "y", "VN"]),
+    } as Record<string, Uint8Array>;
+    await expect(ingestExportZip(chunked(zipSync(rest)), "d", "v", 1)).rejects.toThrow(/missing/);
+  });
+});

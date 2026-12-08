@@ -31,6 +31,11 @@ export default function WcaPersonPage() {
               {t("wcax.backToSearch")}
             </Link>
             {person ? (
+              <Link href={`/wca/compare?a=${person.wcaId}`} className={buttonClass("secondary", "md")}>
+                {t("wcax.compare.open")}
+              </Link>
+            ) : null}
+            {person ? (
               <a href={person.profileUrl} target="_blank" rel="noopener noreferrer" className={buttonClass("primary", "md")}>
                 {t("wca.mine.link.wca")}
                 <ExternalLink className="text-sm" aria-hidden="true" />

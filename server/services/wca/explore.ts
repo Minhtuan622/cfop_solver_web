@@ -1,5 +1,5 @@
 import { fetchWcaJson, fetchWcaJsonMapped, WcaApiError, type WcaCallerKey } from "./http";
-import { toCompetitionInfo } from "./myCompetitions";
+import { roundInfos, toCompetitionInfo } from "./myCompetitions";
 import { normalizeWcaId } from "./queries";
 import type {
   WcaCommunity,
@@ -9,10 +9,12 @@ import type {
   WcaCompetitionResults,
   WcaCompetitionSchedule,
   WcaDelegate,
+  WcaEventsPayload,
   WcaNearbyCompetition,
   WcaPersonAssignment,
   WcaPsychRow,
   WcaPsychSheet,
+  WcaRoundInfo,
   WcaScheduleActivity,
   WcaScrambleProgram,
   WcaSearchResult,
@@ -51,6 +53,15 @@ export async function getWcaCompetitionInfo(
     caller
   );
   return toCompetitionInfo(payload);
+}
+
+export async function getWcaCompetitionRounds(id: string, caller: WcaCallerKey): Promise<WcaRoundInfo[]> {
+  const payload = await fetchWcaJson<WcaEventsPayload>(
+    `/competitions/${encodeURIComponent(id)}/events`,
+    10 * 60 * 1000,
+    caller
+  );
+  return roundInfos(payload);
 }
 
 // ---- Results (podium and every round) ----
@@ -579,4 +590,51 @@ export async function getWcaScrambleProgram(caller: WcaCallerKey): Promise<WcaSc
     },
     allowed: (payload.allowed ?? []).filter(item => typeof item === "string"),
   };
+}
+
+// ---- Regulations search ----
+
+type RegulationPayload = {
+  id?: string | null;
+  reg_id?: string | null;
+  text?: string | null;
+  content?: string | null;
+  content_html?: string | null;
+  rule?: string | null;
+  url?: string | null;
+};
+
+export type WcaRegulationHit = { id: string; text: string; url: string };
+
+const stripHtml = (value: string) =>
+  value
+    .replace(/<[^>]*>/g, " ")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&amp;/g, "&")
+    .replace(/\s+/g, " ")
+    .trim();
+
+/** The v0 search endpoint is only loosely documented, so every field is optional and falls back to a link to the regulations page. */
+export function normalizeRegulationHits(payload: SearchPayload<RegulationPayload>): WcaRegulationHit[] {
+  return (payload.result ?? []).flatMap(item => {
+    const id = text(item.id) ?? text(item.reg_id);
+    const raw = text(item.text) ?? text(item.content) ?? text(item.rule) ?? text(item.content_html);
+    if (!id || !raw) return [];
+    const clean = stripHtml(raw);
+    if (!clean) return [];
+    return [{ id, text: clean.length > 400 ? `${clean.slice(0, 397)}...` : clean, url: `${WCA_SITE}/regulations/#${encodeURIComponent(id)}` }];
+  });
+}
+
+export async function searchWcaRegulations(query: string, caller: WcaCallerKey): Promise<WcaRegulationHit[]> {
+  const payload = await fetchWcaJson<SearchPayload<RegulationPayload>>(
+    `/search/regulations?q=${encodeURIComponent(query)}`,
+    60 * 60 * 1000,
+    caller
+  );
+  return normalizeRegulationHits(payload).slice(0, 30);
 }

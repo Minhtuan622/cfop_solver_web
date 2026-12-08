@@ -121,6 +121,23 @@ describe("phát hiện sự kiện", () => {
     expect(byKey["comp-start:1:Old1"]).toBeDefined();
     expect(Object.keys(byKey).some(key => key.includes("Gone"))).toBe(false);
   });
+  it("giải sắp mở đăng ký trong 24 giờ thì báo một lần, mở xa hơn thì không", () => {
+    const hour = 3_600_000;
+    const events = competitionEvents(
+      [
+        { id: "Soon", name: "S", start_date: "2027-02-01", end_date: "2027-02-01", country_iso2: "VN", registration_open: new Date(NOW + 5 * hour).toISOString() },
+        { id: "Far", name: "F", start_date: "2027-02-01", end_date: "2027-02-01", country_iso2: "VN", registration_open: new Date(NOW + 72 * hour).toISOString() },
+        { id: "Past", name: "P", start_date: "2027-02-01", end_date: "2027-02-01", country_iso2: "VN", registration_open: new Date(NOW - hour).toISOString() },
+      ],
+      NOW,
+      false
+    );
+    const keys = events.map(event => event.dedupeKey);
+    expect(keys).toContain("comp-open:Soon");
+    expect(keys).not.toContain("comp-open:Far");
+    expect(keys).not.toContain("comp-open:Past");
+    expect(alertMatches({ kind: "comp-open", competitionId: "Soon", name: "S", countryIso2: "VN", city: "", startDate: "x", endDate: "x", opensAt: "x" }, sanitizeAlertPrefs({ countries: ["VN"] }))).toBe(true);
+  });
   it("lần chạy đầu (bảng trống) ghi nhận thầm; nguồn lỗi không làm hỏng nguồn kia", async () => {
     db.inserted = [];
     db.count = 0;
