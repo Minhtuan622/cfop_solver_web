@@ -1,4 +1,5 @@
 import { TRPCError } from "@trpc/server";
+import { z } from "zod";
 import { cfopAccountProcedure, publicProcedure, rateLimitMiddleware, router } from "../_core/trpc";
 import {
   getWcaCommunity,
@@ -16,6 +17,9 @@ import {
   getWcaProfile,
   getWcaRecentRecords,
   getWcaRecords,
+  getLiveCompetitions,
+  getLiveCompetitionDetail,
+  getLiveRoundResults,
   normalizeWcaId,
   WcaApiError,
 } from "../services/wcaApi";
@@ -216,6 +220,31 @@ export const wcaRouter = router({
       return wcaError(error);
     }
   }),
+  liveCompetitions: publicProcedure.query(async ({ ctx }) => {
+    try {
+      return await getLiveCompetitions(callerKey(ctx.req));
+    } catch (error) {
+      return wcaError(error);
+    }
+  }),
+  liveCompetition: publicProcedure
+    .input(wcaCompetitionIdInput)
+    .query(async ({ ctx, input }) => {
+      try {
+        return await getLiveCompetitionDetail(input.id, callerKey(ctx.req));
+      } catch (error) {
+        return wcaError(error);
+      }
+    }),
+  liveRound: publicProcedure
+    .input(z.object({ roundId: z.string().trim().regex(/^[A-Za-z0-9_-]{1,40}$/), eventId: z.string().trim().regex(/^[a-z0-9]{3,8}$/) }))
+    .query(async ({ ctx, input }) => {
+      try {
+        return await getLiveRoundResults(input.roundId, input.eventId, callerKey(ctx.req));
+      } catch (error) {
+        return wcaError(error);
+      }
+    }),
   recentRecords: publicProcedure.query(async ({ ctx }) => {
     try {
       return await getWcaRecentRecords(callerKey(ctx.req));

@@ -1,21 +1,48 @@
 import { useEffect, useState } from "react";
 import { Link } from "wouter";
+import { useQuery } from "@tanstack/react-query";
+import { useTRPC } from "@/lib/trpc";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Button } from "@/components/ui/Button";
 import { ArrowLeft, X } from "@/components/ui/Icon";
+import { EmptyState, SkeletonList, StatusFeedback } from "@/components/ui/StudioUI";
+import { errorMessage } from "@/lib/apiError";
+import { wcaEventShortName } from "@/lib/wcaEvents";
 import { ResultsTable } from "./ResultsTable";
-import type { LiveCompetition } from "../lib/types";
+import type { WcaLiveRound } from "@shared/wcaLive";
 
-export function LiveCompetitionView({ competition }: { competition: LiveCompetition }) {
-  const { t } = useLanguage();
-  const liveRound = competition.rounds.find(r => r.status === "live") ?? null;
+const RESULTS_REFRESH_MS = 10_000;
+
+function defaultRound(rounds: WcaLiveRound[]) {
+  return (
+    rounds.find(r => r.status === "live") ??
+    [...rounds].reverse().find(r => r.status === "done") ??
+    rounds[0]
+  );
+}
+
+export function LiveCompetitionView({ competitionId }: { competitionId: string }) {
+  const { t, language } = useLanguage();
+  const trpc = useTRPC();
   const [roundId, setRoundId] = useState<string | null>(null);
   const [fullscreen, setFullscreen] = useState(
     () => new URLSearchParams(window.location.search).get("tv") === "1"
   );
-  const round =
-    competition.rounds.find(r => r.id === (roundId ?? liveRound?.id)) ?? competition.rounds[0];
-  const title = `${round.eventLabel} · ${round.roundLabel}`;
+
+  const detail = useQuery(
+    trpc.wca.liveCompetition.queryOptions({ id: competitionId }, { refetchInterval: 30_000, retry: 1 })
+  );
+  const rounds = detail.data?.rounds ?? [];
+  const round = rounds.find(r => r.id === roundId) ?? defaultRound(rounds);
+  const results = useQuery(
+    trpc.wca.liveRound.queryOptions(
+      { roundId: round?.id ?? "0", eventId: round?.eventId ?? "333" },
+      { enabled: Boolean(round), refetchInterval: RESULTS_REFRESH_MS, retry: 1 }
+    )
+  );
+  const roundLabel = (r: WcaLiveRound) => `${wcaEventShortName(r.eventId, language)} · ${t("live.round", { number: r.number })}`;
+  const title = round ? roundLabel(round) : "";
+  const name = detail.data?.name ?? competitionId;
 
   useEffect(() => {
     if (!fullscreen) return;
@@ -25,6 +52,22 @@ export function LiveCompetitionView({ competition }: { competition: LiveCompetit
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [fullscreen]);
+
+  const body = detail.isLoading ? (
+    <SkeletonList rows={6} />
+  ) : detail.isError || !round ? (
+    <StatusFeedback tone="danger" onRetry={() => void detail.refetch()}>
+      {detail.isError ? errorMessage(detail.error, t) : t("live.noRounds")}
+    </StatusFeedback>
+  ) : results.isError ? (
+    <StatusFeedback tone="danger" onRetry={() => void results.refetch()}>
+      {errorMessage(results.error, t)}
+    </StatusFeedback>
+  ) : results.data ? (
+    <ResultsTable rows={results.data.rows} large={fullscreen} />
+  ) : (
+    <SkeletonList rows={6} />
+  );
 
   if (fullscreen)
     return (
@@ -42,10 +85,10 @@ export function LiveCompetitionView({ competition }: { competition: LiveCompetit
         </button>
         <p className="m-0 flex items-center gap-3 text-xl font-semibold text-tile-red">
           <span className="size-3 animate-pulse rounded-full bg-tile-red" aria-hidden="true" />
-          {competition.name}
+          {name}
         </p>
         <h1 className="m-0 mb-6 mt-2 font-display text-7xl font-bold tracking-tight">{title}</h1>
-        <ResultsTable rows={round.rows} large />
+        {body}
       </div>
     );
 
@@ -59,31 +102,33 @@ export function LiveCompetitionView({ competition }: { competition: LiveCompetit
         <div>
           <p className="m-0 flex items-center gap-2 text-sm font-semibold text-tile-red">
             <span className="size-2 animate-pulse rounded-full bg-tile-red" aria-hidden="true" />
-            {competition.name}
+            {name}
           </p>
-          <h1 className="m-0 mt-1 font-display text-4xl font-bold tracking-tight sm:text-6xl">{title}</h1>
+          <h1 className="m-0 mt-1 font-display text-4xl font-bold tracking-tight sm:text-6xl">{title || name}</h1>
         </div>
-        <Button variant="soft" size="md" onClick={() => setFullscreen(true)}>
+        <Button variant="soft" size="md" onClick={() => setFullscreen(true)} disabled={!round}>
           {t("live.fullscreen")}
         </Button>
       </header>
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0" role="tablist" aria-label={t("live.options.round")}>
-        {competition.rounds.map(r => (
-          <Button
-            key={r.id}
-            role="tab"
-            aria-selected={r.id === round.id}
-            size="sm"
-            className="shrink-0"
-            variant={r.id === round.id ? "selected" : "secondary"}
-            onClick={() => setRoundId(r.id === liveRound?.id ? null : r.id)}
-          >
-            {r.eventLabel} · {r.roundLabel}
-            {r.status === "live" ? ` · ${t("live.now")}` : r.status === "upcoming" ? ` · ${r.startsAt}` : ""}
-          </Button>
-        ))}
-      </div>
-      <ResultsTable rows={round.rows} />
+      {rounds.length > 1 ? (
+        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0" role="tablist" aria-label={t("live.options.round")}>
+          {rounds.map(r => (
+            <Button
+              key={r.id}
+              role="tab"
+              aria-selected={r.id === round?.id}
+              size="sm"
+              className="shrink-0"
+              variant={r.id === round?.id ? "selected" : "secondary"}
+              onClick={() => setRoundId(r.id)}
+            >
+              {roundLabel(r)}
+              {r.status === "live" ? ` · ${t("live.now")}` : ""}
+            </Button>
+          ))}
+        </div>
+      ) : null}
+      {body}
     </div>
   );
 }

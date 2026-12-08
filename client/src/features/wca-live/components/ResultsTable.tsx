@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/contexts/LanguageContext";
-import type { LiveResultRow } from "../lib/types";
+import type { WcaLiveRow as LiveResultRow } from "@shared/wcaLive";
 
 function Badges({ row, small }: { row: LiveResultRow; small?: boolean }) {
   const base = cn(
@@ -10,7 +10,6 @@ function Badges({ row, small }: { row: LiveResultRow; small?: boolean }) {
   return (
     <>
       {row.record ? <span className={cn(base, "bg-tile-red text-on-tile")}>{row.record}</span> : null}
-      {row.personalBest ? <span className={cn(base, "bg-success text-on-success")}>PB</span> : null}
     </>
   );
 }
