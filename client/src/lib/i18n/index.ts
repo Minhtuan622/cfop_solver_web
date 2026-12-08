@@ -24,6 +24,7 @@ import { timerWords } from "./timer";
 import { wcaWords } from "./wca";
 import { welcomeWords } from "./welcome";
 import { wcaExploreWords } from "./wcaExplore";
+import { wcaLiveWords } from "./wcaLive";
 
 export type Language = "vi" | "en";
 export type WordPair = [string, string];
@@ -49,6 +50,7 @@ export const words: Dictionary = {
   ...competitionWords,
   ...wcaWords,
   ...wcaExploreWords,
+  ...wcaLiveWords,
   ...playWords,
   ...infoWords,
   ...privacyWords,

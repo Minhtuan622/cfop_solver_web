@@ -1,0 +1,28 @@
+import type { Dictionary } from "./index";
+
+export const wcaLiveWords: Dictionary = {
+  "wca.tab.live": ["Trực tiếp", "Live"],
+  "live.title": ["Trực tiếp", "Live"],
+  "live.count": ["{count} giải đang diễn ra", "{count} competitions in progress"],
+  "live.country.vn": ["Việt Nam", "Vietnam"],
+  "live.country.all": ["Tất cả nước", "All countries"],
+  "live.competitors": ["{count} người thi", "{count} competitors"],
+  "live.updated": ["Cập nhật {time}", "Updated {time}"],
+  "live.now": ["Đang thi", "Live now"],
+  "live.fullscreen": ["Toàn màn hình", "Full screen"],
+  "live.options": ["Tùy chọn", "Options"],
+  "live.options.round": ["Vòng đang xem", "Round"],
+  "live.options.auto": ["Tự chuyển sang vòng đang thi", "Follow the live round"],
+  "live.options.view": ["Xem theo", "View by"],
+  "live.options.byRound": ["Theo vòng", "By round"],
+  "live.options.byPerson": ["Theo người thi", "By competitor"],
+  "live.options.notify": ["Chuông + push khi có kết quả", "Bell + push on new results"],
+  "live.options.vnOnly": ["Chỉ hiện người thi Việt Nam", "Only Vietnamese competitors"],
+  "live.col.name": ["Tên", "Name"],
+  "live.col.average": ["Trung bình", "Average"],
+  "live.empty": ["Vòng này chưa có kết quả", "No results for this round yet"],
+  "live.back": ["Tất cả giải", "All competitions"],
+  "live.close": ["Đóng", "Close"],
+  "live.exitFullscreen": ["Thoát toàn màn hình", "Exit full screen"],
+  "live.upcoming": ["Chưa thi · {time}", "Not started · {time}"],
+};

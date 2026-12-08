@@ -24,8 +24,9 @@ import {
   groupByMonth,
   matchesQuery,
 } from "@/features/wca";
+import { DEMO_COMPETITIONS, LiveCompetitionList } from "@/features/wca-live";
 
-const TABS = ["calendar", "records", "mine", "nearby", "people", "community"] as const;
+const TABS = ["calendar", "live", "records", "mine", "nearby", "people", "community"] as const;
 const WCA_CALENDAR_URL = "https://www.worldcubeassociation.org/competitions";
 
 export default function WcaCompetitions() {
@@ -150,7 +151,11 @@ export default function WcaCompetitions() {
           <ExternalLink className="text-sm" aria-hidden="true" />
         </a>
       </div>
-      {tab === "records" ? (
+      {tab === "live" ? (
+        <div role="tabpanel" id="wca-panel-live" aria-labelledby="wca-tab-live">
+          <LiveCompetitionList competitions={DEMO_COMPETITIONS} />
+        </div>
+      ) : tab === "records" ? (
         <div role="tabpanel" id="wca-panel-records" aria-labelledby="wca-tab-records">
           <RecordsPanel />
         </div>
