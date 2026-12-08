@@ -42,6 +42,7 @@ function competition(overrides: Record<string, unknown> = {}) {
 
 afterEach(() => cleanup());
 beforeEach(() => {
+  localStorage.clear();
   mocks.countries = { data: [{ id: "1", name: "Hungary", iso2: "HU" }], isLoading: false };
   mocks.competitions = { data: undefined, isLoading: false, isError: false, isFetching: false, error: null };
 });
@@ -111,5 +112,27 @@ describe("the WCA competition calendar", () => {
     expect(screen.queryByRole("heading", { name: "Kỷ lục thế giới hiện tại" })).toBeNull();
     expect(screen.queryByRole("button", { name: /Xem \d+ kỷ lục/ })).toBeNull();
     expect(screen.getByRole("tab", { name: "Kỷ lục" })).toBeInTheDocument();
+  });
+});
+
+describe("WCA layout customisation", () => {
+  const setLayout = (value: unknown) => localStorage.setItem("cfop-layout-v1", JSON.stringify({ wca: value }));
+  const tabNames = () => screen.getAllByRole("tab").map(tab => tab.id);
+
+  it("shows every tab in the default order", () => {
+    render(<WcaCompetitions />);
+    expect(tabNames()).toEqual(["calendar", "records", "mine", "nearby", "people", "community"].map(id => `wca-tab-${id}`));
+  });
+
+  it("hides tabs the user switched off and follows the saved order", () => {
+    setLayout({ preset: "balanced", overrides: { records: false, nearby: false }, order: ["calendar", "community", "mine", "people"] });
+    render(<WcaCompetitions />);
+    expect(tabNames()).toEqual(["calendar", "community", "mine", "people"].map(id => `wca-tab-${id}`));
+  });
+
+  it("falls back to all tabs if every one was hidden", () => {
+    setLayout({ preset: "balanced", overrides: { calendar: false, records: false, mine: false, nearby: false, people: false, community: false } });
+    render(<WcaCompetitions />);
+    expect(tabNames()).toHaveLength(6);
   });
 });
