@@ -3,7 +3,7 @@ import type { Dictionary } from "./index";
 export const wcaExploreWords: Dictionary = {
   "wca.tab.nearby": ["Giải gần bạn", "Near you"],
   "wca.tab.people": ["Tìm kiếm", "Search"],
-  "wca.tab.community": ["Delegate & đội ngũ", "Delegates & teams"],
+  "wca.tab.community": ["Luật & đội ngũ", "Rules & teams"],
 
   "wcax.loading": ["Đang tải dữ liệu WCA…", "Loading WCA data…"],
   "wcax.failed": ["Không tải được dữ liệu WCA", "Could not load WCA data"],

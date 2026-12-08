@@ -121,18 +121,18 @@ describe("WCA layout customisation", () => {
 
   it("shows every tab in the default order", () => {
     render(<WcaCompetitions />);
-    expect(tabNames()).toEqual(["calendar", "live", "records", "mine", "nearby", "people", "community"].map(id => `wca-tab-${id}`));
+    expect(tabNames()).toEqual(["calendar", "live", "records", "rankings", "mine", "nearby", "people", "community"].map(id => `wca-tab-${id}`));
   });
 
   it("hides tabs the user switched off and follows the saved order", () => {
-    setLayout({ preset: "balanced", overrides: { live: false, records: false, nearby: false }, order: ["calendar", "community", "mine", "people"] });
+    setLayout({ preset: "balanced", overrides: { live: false, records: false, rankings: false, nearby: false }, order: ["calendar", "community", "mine", "people"] });
     render(<WcaCompetitions />);
     expect(tabNames()).toEqual(["calendar", "community", "mine", "people"].map(id => `wca-tab-${id}`));
   });
 
   it("falls back to all tabs if every one was hidden", () => {
-    setLayout({ preset: "balanced", overrides: { calendar: false, live: false, records: false, mine: false, nearby: false, people: false, community: false } });
+    setLayout({ preset: "balanced", overrides: { calendar: false, live: false, records: false, rankings: false, mine: false, nearby: false, people: false, community: false } });
     render(<WcaCompetitions />);
-    expect(tabNames()).toHaveLength(7);
+    expect(tabNames()).toHaveLength(8);
   });
 });
