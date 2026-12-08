@@ -1,6 +1,9 @@
 import type { Dictionary } from "./index";
 
 export const dailyWords: Dictionary = {
+  "daily.layout.title": ["Bố cục Hằng ngày", "Daily layout"],
+  "daily.layout.streak": ["Chuỗi ngày", "Streak"],
+  "daily.layout.board": ["Bảng xếp hạng", "Leaderboard"],
   "daily.title": ["Thử thách hằng ngày", "Daily challenge"],
   "daily.description": [
     "Mọi người cùng giải một scramble mỗi ngày ({date}, đổi ngày lúc nửa đêm theo giờ Việt Nam). Mỗi tài khoản có một lượt chính thức cho mỗi nội dung.",

@@ -1,6 +1,8 @@
+import { LayoutSheet } from "@/components/common/LayoutSheet";
+import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { Grid, MoreHorizontal, RotateCcw } from "@/components/ui/Icon";
+import { Grid, LayoutGrid, MoreHorizontal, RotateCcw } from "@/components/ui/Icon";
 import { RoundButton } from "@/components/ui/DesignSystem";
 import { OptionsGroup, OptionsSheet } from "@/components/common/OptionsSheet";
 import { PageHeader, pageContainerClass } from "@/components/ui/StudioUI";
@@ -50,6 +52,12 @@ import {
   type PlayHistoryEntry,
 } from "@/features/play/lib/playHistory";
 
+const PLAY_PRESETS = ["focus", "balanced"] as const;
+const PLAY_LAYOUT_BLOCKS: readonly BlockDef[] = [
+  { id: "history", presets: ["balanced", "analysis"] },
+  { id: "keys", presets: ["balanced", "analysis"] },
+];
+
 export default function PlayPage() {
   const { t } = useLanguage();
   const [mode, setMode] = useState<PlayMode>("free");
@@ -83,6 +91,9 @@ export default function PlayPage() {
   const [padOpen, setPadOpen] = useState(false);
   /** Điện thoại: chọn loại khối, số nước, lịch sử và phím tắt gom sau nút ⋯; màn chính chỉ còn khối, bàn nút và chế độ. */
   const [moreOpen, setMoreOpen] = useState(false);
+  const [layoutOpen, setLayoutOpen] = useState(false);
+  const layoutPrefs = useLayoutPrefs("play", PLAY_LAYOUT_BLOCKS);
+  const asideBlocks = layoutPrefs.orderedDefs.filter(def => layoutPrefs.isVisible(def.id));
   const narrowScreen = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
 
   const commitCube = (prev: string, next: string, token?: string) => {
@@ -332,7 +343,7 @@ export default function PlayPage() {
       </div>
 
       <div className="grid grid-cols-12 gap-3 sm:gap-6 max-sm:mt-1">
-        <section className="col-span-12 xl:col-span-8">
+        <section className={asideBlocks.length ? "col-span-12 xl:col-span-8" : "col-span-12"}>
           <div className="sm:px-2">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2">
@@ -366,6 +377,9 @@ export default function PlayPage() {
                     {t("play.layersLabel", { oSl: selection.oSl, oSr: selection.oSr })}
                   </span>
                 ) : null}
+                <span className="ml-auto">
+                  <RoundButton label={t("layout.open")} icon={<LayoutGrid />} aria-haspopup="dialog" onClick={() => setLayoutOpen(true)} />
+                </span>
               </div>
             </div>
 
@@ -449,16 +463,23 @@ export default function PlayPage() {
           </div>
         </section>
 
-        <aside className="col-span-12 flex flex-col gap-6 max-sm:hidden xl:col-span-4">
-          <PlayHistoryPanel
-            entries={puzzleEntries}
-            puzzleLabel={playPuzzleLabel(puzzle)}
-            onDelete={id => setEntries(deletePlayHistory(id))}
-            onClear={() => setClearOpen(true)}
-          />
-
-          <PlayKeysPanel open={keysOpen} onToggle={() => setKeysOpen(open => !open)} puzzle={puzzle} />
-        </aside>
+        {asideBlocks.length ? (
+          <aside className="col-span-12 flex flex-col gap-6 max-sm:hidden xl:col-span-4">
+            {asideBlocks.map(def =>
+              def.id === "history" ? (
+                <PlayHistoryPanel
+                  key="history"
+                  entries={puzzleEntries}
+                  puzzleLabel={playPuzzleLabel(puzzle)}
+                  onDelete={id => setEntries(deletePlayHistory(id))}
+                  onClear={() => setClearOpen(true)}
+                />
+              ) : (
+                <PlayKeysPanel key="keys" open={keysOpen} onToggle={() => setKeysOpen(open => !open)} puzzle={puzzle} />
+              )
+            )}
+          </aside>
+        ) : null}
       </div>
 
       <OptionsSheet open={moreOpen} onOpenChange={setMoreOpen} title={t("timer.moreOptions")}>
@@ -477,6 +498,19 @@ export default function PlayPage() {
           <PlayKeysPanel open={keysOpen} onToggle={() => setKeysOpen(open => !open)} puzzle={puzzle} />
         </OptionsGroup>
       </OptionsSheet>
+
+      <LayoutSheet
+        open={layoutOpen}
+        onOpenChange={setLayoutOpen}
+        title={t("play.layout.title")}
+        preset={layoutPrefs.layout.preset}
+        presets={PLAY_PRESETS}
+        blocks={layoutPrefs.orderedDefs.map(def => ({ id: def.id, label: t(`play.layout.${def.id}`), visible: layoutPrefs.isVisible(def.id) }))}
+        onPreset={layoutPrefs.setPreset}
+        onToggle={layoutPrefs.setVisible}
+        onReorder={layoutPrefs.setOrder}
+        onReset={layoutPrefs.reset}
+      />
 
       <PlayClearDialog
         open={clearOpen}

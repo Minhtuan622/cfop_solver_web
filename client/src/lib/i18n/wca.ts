@@ -1,6 +1,8 @@
 import type { Dictionary } from "./index";
 
 export const wcaWords: Dictionary = {
+  "wca.layout.title": ["Bố cục WCA", "WCA layout"],
+  "wca.layout.tabs": ["Các tab (kéo để đổi thứ tự)", "Tabs (drag to reorder)"],
   "wca.eyebrow": ["World Cube Association", "World Cube Association"],
   "wca.title": ["Giải WCA", "WCA"],
   "wca.description": [
