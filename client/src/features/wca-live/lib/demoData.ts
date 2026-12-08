@@ -19,9 +19,9 @@ const row = (
 });
 
 const threeRound2: LiveResultRow[] = [
-  row(1, "Nguyễn Văn An", ["6.82", "7.41", "6.82", "7.20", "8.05"], "7.14", { advancing: true, record: "NR" }),
-  row(2, "Trần Minh Khang", ["7.05", "7.33", "7.90", "7.22", "7.51"], "7.35", { advancing: true, personalBest: true, fresh: true }),
-  row(3, "Lê Hoàng", ["7.60", "8.01", "7.44", "DNF", "7.92"], "7.79", { advancing: true }),
+  row(1, "Nguyễn Văn An", ["6.82", "7.41", "6.82", "7.20", "8.05"], "7.14", { record: "NR" }),
+  row(2, "Trần Minh Khang", ["7.05", "7.33", "7.90", "7.22", "7.51"], "7.35", { personalBest: true, fresh: true }),
+  row(3, "Lê Hoàng", ["7.60", "8.01", "7.44", "DNF", "7.92"], "7.79", {}),
   row(4, "Phạm Quốc Bảo", ["8.12", "8.40", "7.98", "8.31", "8.77"], "8.28"),
   row(5, "Võ Đức Anh", ["8.30", "8.55", "8.10", "8.62", "9.01"], "8.42"),
   row(6, "Đặng Thu Hà", ["8.77", "9.02", "8.45", "8.90", "9.30"], "8.90"),

@@ -16,8 +16,9 @@ function Badges({ row, small }: { row: LiveResultRow; small?: boolean }) {
 }
 
 function rowTone(row: LiveResultRow) {
-  if (row.fresh) return "bg-tile-yellow/45";
-  if (row.advancing) return "bg-success-soft";
+  if (row.position === 1) return "bg-tile-yellow/40";
+  if (row.position === 2) return "bg-tile-blue/15";
+  if (row.position === 3) return "bg-tile-orange/25";
   return "bg-surface";
 }
 

@@ -2,21 +2,19 @@ import { useEffect, useState } from "react";
 import { Link } from "wouter";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Button } from "@/components/ui/Button";
-import { ArrowLeft, Settings, X } from "@/components/ui/Icon";
+import { ArrowLeft, X } from "@/components/ui/Icon";
 import { ResultsTable } from "./ResultsTable";
-import { LiveOptionsDialog, type LiveOptions } from "./LiveOptionsDialog";
 import type { LiveCompetition } from "../lib/types";
 
 export function LiveCompetitionView({ competition }: { competition: LiveCompetition }) {
   const { t } = useLanguage();
-  const [options, setOptions] = useState<LiveOptions>({ roundId: null, notify: true, vnOnly: false });
-  const [optionsOpen, setOptionsOpen] = useState(false);
+  const liveRound = competition.rounds.find(r => r.status === "live") ?? null;
+  const [roundId, setRoundId] = useState<string | null>(null);
   const [fullscreen, setFullscreen] = useState(
     () => new URLSearchParams(window.location.search).get("tv") === "1"
   );
-
-  const liveRound = competition.rounds.find(r => r.status === "live") ?? null;
-  const round = competition.rounds.find(r => r.id === (options.roundId ?? liveRound?.id)) ?? competition.rounds[0];
+  const round =
+    competition.rounds.find(r => r.id === (roundId ?? liveRound?.id)) ?? competition.rounds[0];
   const title = `${round.eventLabel} · ${round.roundLabel}`;
 
   useEffect(() => {
@@ -30,7 +28,10 @@ export function LiveCompetitionView({ competition }: { competition: LiveCompetit
 
   if (fullscreen)
     return (
-      <div className="fixed inset-0 z-[60] overflow-hidden bg-canvas px-10 py-8 sm:px-16 sm:py-12">
+      <div
+        data-theme="light"
+        className="fixed inset-0 z-[60] overflow-hidden bg-white px-10 py-8 text-ink sm:px-16 sm:py-12"
+      >
         <button
           type="button"
           aria-label={t("live.exitFullscreen")}
@@ -58,29 +59,31 @@ export function LiveCompetitionView({ competition }: { competition: LiveCompetit
         <div>
           <p className="m-0 flex items-center gap-2 text-sm font-semibold text-tile-red">
             <span className="size-2 animate-pulse rounded-full bg-tile-red" aria-hidden="true" />
-            {round.status === "live" ? t("live.now") : round.roundLabel} · {competition.name}
+            {competition.name}
           </p>
           <h1 className="m-0 mt-1 font-display text-4xl font-bold tracking-tight sm:text-6xl">{title}</h1>
         </div>
-        <div className="flex gap-2">
-          <Button variant="soft" size="md" onClick={() => setFullscreen(true)}>
-            {t("live.fullscreen")}
-          </Button>
-          <Button variant="selected" size="md" onClick={() => setOptionsOpen(true)}>
-            <Settings aria-hidden="true" />
-            {t("live.options")}
-          </Button>
-        </div>
+        <Button variant="soft" size="md" onClick={() => setFullscreen(true)}>
+          {t("live.fullscreen")}
+        </Button>
       </header>
+      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0" role="tablist" aria-label={t("live.options.round")}>
+        {competition.rounds.map(r => (
+          <Button
+            key={r.id}
+            role="tab"
+            aria-selected={r.id === round.id}
+            size="sm"
+            className="shrink-0"
+            variant={r.id === round.id ? "selected" : "secondary"}
+            onClick={() => setRoundId(r.id === liveRound?.id ? null : r.id)}
+          >
+            {r.eventLabel} · {r.roundLabel}
+            {r.status === "live" ? ` · ${t("live.now")}` : r.status === "upcoming" ? ` · ${r.startsAt}` : ""}
+          </Button>
+        ))}
+      </div>
       <ResultsTable rows={round.rows} />
-      <LiveOptionsDialog
-        open={optionsOpen}
-        onOpenChange={setOptionsOpen}
-        rounds={competition.rounds}
-        liveRoundId={liveRound?.id ?? null}
-        options={options}
-        onChange={setOptions}
-      />
     </div>
   );
 }
