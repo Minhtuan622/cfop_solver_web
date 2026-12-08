@@ -61,23 +61,6 @@ function Name({ row }: { row: WcaLiveRow }) {
   );
 }
 
-export function TrimLegend() {
-  const { t } = useLanguage();
-  return (
-    <p className="m-0 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-muted">
-      <span className="inline-flex items-center gap-2">
-        <span className="rounded-full bg-success-soft px-2 py-0.5 font-semibold text-success">( )</span>
-        {t("live.legend.best")}
-      </span>
-      <span className="inline-flex items-center gap-2">
-        <span className="rounded-full bg-danger-soft px-2 py-0.5 font-semibold text-danger">( )</span>
-        {t("live.legend.worst")}
-      </span>
-      <span>{t("live.legend.note")}</span>
-    </p>
-  );
-}
-
 type Props = { rows: WcaLiveRow[]; large?: boolean };
 
 export function ResultsTable({ rows, large = false }: Props) {

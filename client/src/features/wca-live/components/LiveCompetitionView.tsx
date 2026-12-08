@@ -8,7 +8,7 @@ import { PillTabs } from "@/components/ui/DesignSystem";
 import { SkeletonList, StatusFeedback } from "@/components/ui/StudioUI";
 import { errorMessage } from "@/lib/apiError";
 import { wcaEventShortName } from "@/lib/wcaEvents";
-import { ResultsTable, TrimLegend } from "./ResultsTable";
+import { ResultsTable } from "./ResultsTable";
 import type { WcaLiveRound } from "@shared/wcaLive";
 
 const RESULTS_REFRESH_MS = 10_000;
@@ -95,7 +95,6 @@ export function LiveCompetitionView({ competitionId }: { competitionId: string }
   const name = detail.data?.name ?? competitionId;
   const eventLabel = round ? wcaEventShortName(round.eventId, language) : "";
   const roundLabel = round ? t("live.round", { number: round.number }) : "";
-  const showLegend = results.data?.rows.some(row => row.attempts.some(a => a.mark)) ?? false;
 
   useEffect(() => {
     if (!fullscreen) return;
@@ -194,7 +193,6 @@ export function LiveCompetitionView({ competitionId }: { competitionId: string }
         ) : null}
       </header>
       {body}
-      {showLegend ? <TrimLegend /> : null}
     </div>
   );
 }
