@@ -2,6 +2,7 @@ import type { Dictionary } from "./index";
 
 export const bugReportWords: Dictionary = {
   "nav.reportBug": ["Báo lỗi", "Report a bug"],
+  "nav.privacy": ["Quyền riêng tư", "Privacy"],
   "report.title": ["Báo lỗi sản phẩm", "Report a bug"],
   "report.subtitle": [
     "Gặp lỗi hoặc thấy điều gì lạ? Mô tả ngắn gọn để mình tái hiện và sửa nhanh hơn.",
@@ -36,7 +37,7 @@ export const bugReportWords: Dictionary = {
   "report.copied": ["Đã sao chép nội dung báo lỗi", "Report text copied"],
   "report.copyFailed": ["Không sao chép được, hãy chọn và sao chép thủ công", "Could not copy, please select and copy manually"],
   "report.how.title": ["Báo lỗi hoạt động thế nào", "How reporting works"],
-  "report.how.1": ["Bạn điền mô tả ở bên cạnh.", "Fill in the description."],
+  "report.how.1": ["Điền mô tả lỗi vào khung.", "Fill in the description."],
   "report.how.2": [
     "Bấm gửi để mở một issue GitHub đã điền sẵn, kiểm tra lại rồi bấm Submit. Cần tài khoản GitHub.",
     "Send opens a pre-filled GitHub issue; review it and press Submit. A GitHub account is required.",

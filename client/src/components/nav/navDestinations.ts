@@ -14,6 +14,7 @@ import {
   Swords,
   Timer,
   Trophy,
+  ShieldCheck,
 } from "@/components/ui/Icon";
 import type { AccountNavItem } from "@/features/profile/lib/accountNavItems";
 
@@ -44,6 +45,7 @@ export const WCA = dest("/wca", "nav.wca", section("/wca"), Globe);
 export const ABOUT = dest("/about", "nav.about", exact("/about"), Info);
 export const DONATE = dest("/donate", "nav.donate", exact("/donate"), Heart);
 export const REPORT_BUG = dest("/report-bug", "nav.reportBug", exact("/report-bug"), Bug);
+export const PRIVACY = dest("/privacy", "nav.privacy", exact("/privacy"), ShieldCheck);
 export const GUIDE = dest("/guide", "nav.guide", exact("/guide"), BookOpenCheck);
 
 /** Bốn tab luôn hiện ở thanh dưới trên điện thoại; Video và Rubik ảo nằm trong nhóm "Luyện tập" của sheet "Thêm". */
@@ -54,7 +56,7 @@ export const MORE_GROUPS: readonly { id: string; labelKey: string; items: readon
   { id: "practice", labelKey: "nav.group.practice", items: [VIDEO, PLAY] },
   { id: "compete", labelKey: "nav.group.compete", items: [DAILY, ROOMS, RANKINGS] },
   { id: "wca", labelKey: "nav.group.wca", items: [WCA] },
-  { id: "info", labelKey: "nav.info", items: [ABOUT, GUIDE, DONATE, REPORT_BUG] },
+  { id: "info", labelKey: "nav.info", items: [ABOUT, GUIDE, DONATE, REPORT_BUG, PRIVACY] },
 ];
 
 /** Mọi đích đến, theo thứ tự trên thanh dọc của tablet. */

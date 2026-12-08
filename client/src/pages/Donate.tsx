@@ -1,29 +1,45 @@
+import { toast } from "sonner";
 import { buttonClass } from "@/components/ui/Button";
-import { Bug, Code2, GitPullRequest, Share2, Star } from "@/components/ui/Icon";
-import { PageSplit, SectionCard, pageContainerClass } from "@/components/ui/StudioUI";
+import { Bug, GitPullRequest, Heart, Share2, Star } from "@/components/ui/Icon";
+import { PageSplit, pageContainerClass } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { DonateQrPanel } from "@/features/info/components/DonateQrPanel";
-import { InfoIconBox } from "@/features/info/components/InfoIconBox";
-import { DONATE_LINKS, DONATE_QR, ISSUES_URL, REPOSITORY_URL } from "@/features/info/lib/links";
-
-const FREE_WAYS = [
-  { id: "star", icon: Star },
-  { id: "share", icon: Share2 },
-  { id: "report", icon: Bug },
-  { id: "contribute", icon: GitPullRequest },
-] as const;
+import { InfoTile } from "@/features/info/components/InfoTile";
+import { DONATE_LINKS, DONATE_QR, REPOSITORY_URL } from "@/features/info/lib/links";
+import { shareOrCopy } from "@/lib/share";
 
 export default function Donate() {
   const { t } = useLanguage();
+
+  const share = () => {
+    const url = typeof window === "undefined" ? REPOSITORY_URL : window.location.origin;
+    void shareOrCopy({ title: t("share.previewTitle"), url }).then(outcome => {
+      if (outcome === "copied") toast.success(t("share.copied"));
+      if (outcome === "failed") toast.error(t("share.manual") + " " + url);
+    });
+  };
+
   return (
     <div className={pageContainerClass("wide")}>
-      <PageSplit title={t("donate.title")}>
-      <div className="flex flex-col gap-6">
-        <SectionCard title={t("donate.money.title")} description={t("donate.money.body")}>
-          <div className="flex flex-col gap-4">
+      <PageSplit
+        title={t("donate.title")}
+        side={
+          <section
+            aria-labelledby="donate-money-title"
+            className="flex flex-col gap-4 rounded-card bg-surface p-5 text-ink sm:p-6"
+          >
+            <div className="flex items-start gap-3">
+              <Heart className="mt-1 size-6 shrink-0 text-primary" aria-hidden="true" />
+              <div>
+                <h2 id="donate-money-title" className="m-0 font-display text-2xl font-bold tracking-tight">
+                  {t("donate.money.title")}
+                </h2>
+                <p className="m-0 mt-1 text-sm leading-relaxed text-muted">{t("donate.money.body")}</p>
+              </div>
+            </div>
             <DonateQrPanel items={DONATE_QR} />
             {DONATE_LINKS.length > 0 ? (
-              <div className="flex flex-wrap justify-center gap-2">
+              <div className="flex flex-wrap gap-2">
                 {DONATE_LINKS.map(link => (
                   <a
                     key={link.id}
@@ -37,44 +53,45 @@ export default function Donate() {
                 ))}
               </div>
             ) : null}
+          </section>
+        }
+      >
+        <section aria-labelledby="donate-free-title" className="flex flex-col gap-4">
+          <h2 id="donate-free-title" className="m-0 font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+            {t("donate.free.title")}
+          </h2>
+          <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 short:grid-cols-2">
+            <InfoTile
+              icon={Star}
+              title={t("donate.free.starTitle")}
+              body={t("donate.free.star")}
+              href={REPOSITORY_URL}
+              external
+              className="sm:min-h-48"
+            />
+            <InfoTile
+              icon={Share2}
+              title={t("donate.free.shareTitle")}
+              body={t("donate.free.share")}
+              onClick={share}
+              className="sm:min-h-48"
+            />
+            <InfoTile
+              icon={Bug}
+              title={t("donate.free.reportTitle")}
+              body={t("donate.free.report")}
+              href="/report-bug"
+            />
+            <InfoTile
+              icon={GitPullRequest}
+              title={t("donate.free.contributeTitle")}
+              body={t("donate.free.contribute")}
+              href={`${REPOSITORY_URL}/pulls`}
+              external
+            />
           </div>
-        </SectionCard>
-        <SectionCard title={t("donate.free.title")}>
-          <div className="flex flex-col gap-4">
-            <ul className="m-0 flex list-none flex-col gap-1 p-0">
-              {FREE_WAYS.map(way => (
-                <li key={way.id} className="flex items-center gap-3 rounded-2xl px-2 py-2.5">
-                  <InfoIconBox icon={way.icon} />
-                  <div>
-                    <p className="m-0 text-sm font-semibold text-ink">{t(`donate.free.${way.id}Title`)}</p>
-                    <p className="m-0 text-sm text-muted">{t(`donate.free.${way.id}`)}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-            <div className="flex flex-wrap gap-2">
-              <a
-                className={buttonClass("outline", "md")}
-                href={REPOSITORY_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <Code2 aria-hidden="true" />
-                {t("donate.github")}
-              </a>
-              <a
-                className={buttonClass("outline", "md")}
-                href={ISSUES_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Issues
-              </a>
-            </div>
-          </div>
-        </SectionCard>
-      </div>
-      <p className="mb-0 mt-6 text-center text-sm font-medium text-muted">{t("donate.thanks")}</p>
+          <p className="m-0 mt-2 font-display text-xl font-semibold text-ink">{t("donate.thanks")}</p>
+        </section>
       </PageSplit>
     </div>
   );

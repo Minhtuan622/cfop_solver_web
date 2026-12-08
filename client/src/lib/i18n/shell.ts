@@ -31,11 +31,6 @@ export const shellWords: Dictionary = {
   ],
   "nav.skip": ["Bỏ qua điều hướng", "Skip to navigation"],
 
-  "footer.tagline": [
-    "Giải Rubik 3x3, bấm giờ và luyện tập — miễn phí, dễ dùng cho người mới.",
-    "Solve 3x3 cubes, time your solves and practise — free and beginner friendly.",
-  ],
-  "footer.links": ["Liên kết nhanh", "Quick links"],
 
   "theme.change": ["Đổi giao diện sáng tối", "Change the light and dark theme"],
   "theme.label": ["Giao diện", "Theme"],

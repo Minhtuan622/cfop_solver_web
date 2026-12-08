@@ -80,8 +80,8 @@ export const infoWords: Dictionary = {
     "With friends who cube.",
   ],
   "donate.free.report": [
-    "Qua GitHub Issues.",
-    "Through GitHub Issues.",
+    "Ghi lại lỗi gặp phải để mình sửa.",
+    "Tell us what broke so we can fix it.",
   ],
   "donate.free.contribute": [
     "Mã nguồn, bản dịch hoặc tài liệu.",

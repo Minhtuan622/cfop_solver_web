@@ -129,42 +129,6 @@ function Router() {
   );
 }
 
-function AppFooter() {
-  const { t } = useLanguage();
-  return (
-    <footer data-focus-hide className="mt-auto py-8 max-md:hidden">
-      <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-5 px-4 sm:px-6 md:flex-row md:items-center md:justify-between lg:px-10">
-        <div>
-          <p className="text-sm font-semibold tracking-tight text-ink">
-            CFOP Solver Studio
-          </p>
-          <p className="mt-1 text-xs text-muted">{t("footer.tagline")}</p>
-        </div>
-        <nav
-          className="flex flex-wrap gap-x-4 gap-y-1 text-xs font-medium text-muted"
-          aria-label={t("footer.links")}
-        >
-          <a className="inline-flex min-h-6 min-w-6 items-center justify-center py-1 transition hover:text-primary coarse:min-h-11 coarse:min-w-11 coarse:px-2" href="/about">
-            {t("nav.about")}
-          </a>
-          <a className="inline-flex min-h-6 min-w-6 items-center justify-center py-1 transition hover:text-primary coarse:min-h-11 coarse:min-w-11 coarse:px-2" href="/guide">
-            {t("nav.guide")}
-          </a>
-          <a className="inline-flex min-h-6 min-w-6 items-center justify-center py-1 transition hover:text-primary coarse:min-h-11 coarse:min-w-11 coarse:px-2" href="/donate">
-            {t("nav.donate")}
-          </a>
-          <a className="inline-flex min-h-6 min-w-6 items-center justify-center py-1 transition hover:text-primary coarse:min-h-11 coarse:min-w-11 coarse:px-2" href="/report-bug">
-            {t("nav.reportBug")}
-          </a>
-          <a className="inline-flex min-h-6 min-w-6 items-center justify-center py-1 transition hover:text-primary coarse:min-h-11 coarse:min-w-11 coarse:px-2" href="/privacy">
-            {t("privacy.title")}
-          </a>
-        </nav>
-      </div>
-    </footer>
-  );
-}
-
 function AppShell() {
   const { t } = useLanguage();
   return (
@@ -188,7 +152,6 @@ function AppShell() {
           <main id="main-content" className="flex-1 py-5 lg:py-7 short:py-2">
             <Router />
           </main>
-          <AppFooter />
         </div>
       </div>
       <BottomTabBar />
