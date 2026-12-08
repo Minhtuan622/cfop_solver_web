@@ -1,5 +1,5 @@
 import { fetchWcaJson, fetchWcaJsonMapped, WcaApiError, type WcaCallerKey } from "./http";
-import { toCompetitionInfo } from "./myCompetitions";
+import { roundInfos, toCompetitionInfo } from "./myCompetitions";
 import { normalizeWcaId } from "./queries";
 import type {
   WcaCommunity,
@@ -9,10 +9,12 @@ import type {
   WcaCompetitionResults,
   WcaCompetitionSchedule,
   WcaDelegate,
+  WcaEventsPayload,
   WcaNearbyCompetition,
   WcaPersonAssignment,
   WcaPsychRow,
   WcaPsychSheet,
+  WcaRoundInfo,
   WcaScheduleActivity,
   WcaScrambleProgram,
   WcaSearchResult,
@@ -51,6 +53,15 @@ export async function getWcaCompetitionInfo(
     caller
   );
   return toCompetitionInfo(payload);
+}
+
+export async function getWcaCompetitionRounds(id: string, caller: WcaCallerKey): Promise<WcaRoundInfo[]> {
+  const payload = await fetchWcaJson<WcaEventsPayload>(
+    `/competitions/${encodeURIComponent(id)}/events`,
+    10 * 60 * 1000,
+    caller
+  );
+  return roundInfos(payload);
 }
 
 // ---- Results (podium and every round) ----

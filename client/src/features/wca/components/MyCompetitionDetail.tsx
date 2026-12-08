@@ -117,9 +117,9 @@ function advancementLabel(
   return t(`wca.mine.advance.${rule.type === "percent" ? "percent" : "ranking"}`, { level: rule.level });
 }
 
-function Rounds({ detail }: { detail: MyCompetitionDetail }) {
+export function RoundsTable({ rounds }: { rounds: MyCompetitionDetail["rounds"] }) {
   const { language, t } = useLanguage();
-  const groups = groupRoundsByEvent(detail.rounds);
+  const groups = groupRoundsByEvent(rounds);
   if (groups.length === 0) return null;
   return (
     <section>
@@ -487,7 +487,7 @@ export function MyCompetitionDetailView({ competitionId }: { competitionId: stri
             <Schedule detail={detail} />
           </Panel>
           <Panel>
-            <Rounds detail={detail} />
+            <RoundsTable rounds={detail.rounds} />
           </Panel>
           <Panel>
             <Results detail={detail} />

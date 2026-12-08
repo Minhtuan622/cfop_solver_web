@@ -35,6 +35,13 @@ export function PsychSheetView({
   const cap = usePhoneRows(query.data?.rows ?? []);
   if (eventIds.length === 0) return <p className="m-0 text-sm text-muted">{t("wcax.psych.empty")}</p>;
   const rows = query.data?.rows ?? [];
+  const mine = highlightWcaId ? rows.find(row => row.wcaId === highlightWcaId) : undefined;
+  const sortField = query.data?.sortBy === "single" ? "single" : "average";
+  const cutLine = rows.length > 10 ? rows[9] : undefined;
+  const gapToTop10 =
+    mine && cutLine && mine.pos > 10 && mine[sortField].best !== null && cutLine[sortField].best !== null
+      ? (mine[sortField].best as number) - (cutLine[sortField].best as number)
+      : null;
   return (
     <div className="flex flex-col gap-3">
       <Select
@@ -56,6 +63,20 @@ export function PsychSheetView({
         </StatusFeedback>
       ) : null}
       {query.data && rows.length === 0 ? <p className="m-0 text-sm text-muted">{t("wcax.psych.empty")}</p> : null}
+      {mine ? (
+        <div className="rounded-lg bg-primary-soft px-4 py-3">
+          <p className="m-0 text-sm font-semibold text-ink">
+            {t("wcax.psych.mine", { pos: mine.pos, total: rows.length })}
+          </p>
+          {gapToTop10 !== null && gapToTop10 > 0 ? (
+            <p className="m-0 mt-0.5 text-xs text-muted">
+              {t("wcax.psych.gap", { time: formatWcaRecordValue(eventId, sortField, gapToTop10) })}
+            </p>
+          ) : mine.pos <= 10 ? (
+            <p className="m-0 mt-0.5 text-xs text-muted">{t("wcax.psych.inTop10")}</p>
+          ) : null}
+        </div>
+      ) : null}
       {rows.length > 0 ? (
         <>
           <p className="m-0 text-xs text-muted">

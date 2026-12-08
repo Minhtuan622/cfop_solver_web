@@ -6,6 +6,7 @@ import {
   getWcaCompetitionDetail,
   getWcaCompetitionInfo,
   getWcaCompetitionResults,
+  getWcaCompetitionRounds,
   getWcaCompetitionSchedule,
   getWcaNearbyCompetitions,
   getWcaPsychSheet,
@@ -257,6 +258,15 @@ export const wcaRouter = router({
     .query(async ({ ctx, input }) => {
       try {
         return await getWcaCompetitionInfo(input.id, callerKey(ctx.req));
+      } catch (error) {
+        return wcaError(error);
+      }
+    }),
+  competitionRounds: publicProcedure
+    .input(wcaCompetitionIdInput)
+    .query(async ({ ctx, input }) => {
+      try {
+        return await getWcaCompetitionRounds(input.id, callerKey(ctx.req));
       } catch (error) {
         return wcaError(error);
       }
