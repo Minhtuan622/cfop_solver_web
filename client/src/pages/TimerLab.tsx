@@ -1,7 +1,6 @@
 import { LayoutSheet } from "@/components/common/LayoutSheet";
 import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
 import { pageContainerClass } from "@/components/ui/StudioUI";
-import { supportsSolutionInput } from "@/lib/solutionNotation";
 import {
   ClipboardCheck,
   BarChart3,
@@ -54,7 +53,6 @@ import { useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
 import { readStoredValue, writeStoredValue } from "@/lib/browserStorage";
 import { randomThreeByThreeScramble } from "@/lib/cubeScramble";
-import { LatestSolveBar } from "@/features/timer/components/LatestSolveBar";
 import { haptic, useWakeLock } from "@/lib/touchFeedback";
 import {
   addSolveHistory,
@@ -165,9 +163,6 @@ export default function TimerLab() {
     unsupportedMessage: t("timer.unsupportedNotation"),
   });
   const [timerVersion, setTimerVersion] = useState(0);
-  const [saved, setSaved] = useState(false);
-  const [latestRecorded, setLatestRecorded] =
-    useState<SolveHistoryEntry | null>(null);
   const [selectedMetric, setSelectedMetric] = useState<TimerMetricKey | null>(
     null
   );
@@ -235,8 +230,6 @@ export default function TimerLab() {
   const chooseSession = (nextId: string, forEvent: TimerEventId = eventId) => {
     setSessionId(nextId);
     writeStoredValue(`cfop-timer-session-${forEvent}`, nextId);
-    setLatestRecorded(null);
-    setSaved(false);
   };
   const visibleEntries = useMemo(() => {
     const needle = noteQuery.trim().toLocaleLowerCase();
@@ -324,7 +317,6 @@ export default function TimerLab() {
     } finally {
       if (request === scrambleRequest.current) setScrambleLoading(false);
     }
-    if (clearSaved) setSaved(false);
   };
   const nextScramble = async (clearSaved = true, selectedEvent = eventId, selectedPractice: PracticeSelection = practiceKind) => {
     if (selectedEvent === "333mbf") {
@@ -360,7 +352,6 @@ export default function TimerLab() {
       if (request === scrambleRequest.current && clearSaved)
         setScrambleLoading(false);
     }
-    if (clearSaved) setSaved(false);
   };
   const choosePractice = (selection: PracticeSelection) => {
     setPracticeKind(selection);
@@ -384,7 +375,6 @@ export default function TimerLab() {
     setPendingMultiBlind(null);
     setMultiBlindScrambles([]);
     setSelectedMetric(null);
-    setLatestRecorded(null);
     setTagFilter("all");
     setNoteQuery("");
     void nextScramble(true, nextEventId);
@@ -440,7 +430,6 @@ export default function TimerLab() {
     if (isMultiBlind) {
       setPendingMultiBlind(completion);
       setMultiBlindSolved(0);
-      setSaved(false);
       return;
     }
     const item = addSolveHistory({
@@ -461,8 +450,6 @@ export default function TimerLab() {
     });
     announceRecords(detectPersonalRecords(eventEntries, item));
     setEntries(previous => [item, ...previous].slice(0, 500));
-    setLatestRecorded(item);
-    setSaved(true);
     void nextScramble(false);
   };
   const saveMultiBlind = () => {
@@ -492,9 +479,7 @@ export default function TimerLab() {
     });
     announceRecords(detectPersonalRecords(eventEntries, item));
     setEntries(previous => [item, ...previous].slice(0, 500));
-    setLatestRecorded(item);
     setPendingMultiBlind(null);
-    setSaved(true);
     void nextScramble(false);
   };
   useEffect(() => {
@@ -516,16 +501,13 @@ export default function TimerLab() {
     setPendingMultiBlind(null);
     setMultiBlindScrambles([]);
     setSelectedMetric(null);
-    setLatestRecorded(null);
     setTimerVersion(value => value + 1);
-    setSaved(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [timerLinkSearch]);
   const recentPenalty = (entry: SolveHistoryEntry, penalty: Exclude<SolvePenalty, "none">) => {
     const next: SolvePenalty = entry.penalty === penalty ? "none" : penalty;
     haptic("penalty", haptics);
     setEntries(updateSolveHistory(entry.id, { penalty: next }));
-    if (latestRecorded?.id === entry.id) setLatestRecorded({ ...latestRecorded, penalty: next });
   };
   const deviceBars = (
     <>
@@ -684,10 +666,6 @@ export default function TimerLab() {
                 aria-label={t("timer.title")}
                 className="relative isolate flex w-full flex-col lg:min-h-[calc(100dvh-9.5rem)]"
               >
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute left-1/2 top-1/2 -z-10 hidden aspect-square w-[min(62vw,60rem)] -translate-x-1/2 -translate-y-[54%] rounded-full bg-surface-2/70 lg:block"
-              />
               <div
                 data-focus-hide
                 className="flex flex-wrap items-center justify-center gap-2"
@@ -817,56 +795,6 @@ export default function TimerLab() {
                       onSave={saveMultiBlind}
                     />
                   )}
-                  {saved && (
-                    <div className="rounded-panel px-4 py-3 text-sm bg-success-soft text-ink mt-4 mb-0 max-sm:hidden">
-                      {t("timer.saved")}
-                    </div>
-                  )}
-                  {saved && latestRecorded ? (
-                    <LatestSolveBar
-                      entry={latestRecorded}
-                      onPenalty={penalty => {
-                        haptic("penalty", haptics);
-                        setEntries(updateSolveHistory(latestRecorded.id, { penalty }));
-                        setLatestRecorded({ ...latestRecorded, penalty });
-                      }}
-                      onRemove={() => {
-                        haptic("remove", haptics);
-                        setEntries(deleteSolveHistory(latestRecorded.id));
-                        setLatestRecorded(null);
-                        setSaved(false);
-                      }}
-                    />
-                  ) : null}
-                  {saved && latestRecorded?.moveTimes ? (
-                    <div className="mt-3 flex justify-end max-sm:hidden">
-                      <Button
-                        variant="soft"
-                        size="sm"
-                        type="button"
-                        onClick={() => openAnalysis(latestRecorded)}
-                      >
-                        {t("analysis.open")}
-                      </Button>
-                    </div>
-                  ) : null}
-                  {supportsSolutionInput(eventId) &&
-                    saved &&
-                    latestRecorded &&
-                    !latestRecorded.solution.trim() && (
-                      <div className="rounded-panel px-4 py-3 text-sm bg-surface-2 text-ink mt-4 mb-0 max-sm:hidden flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                        <span>{t("timer.addSolutionHint")}</span>
-                        <Button
-                          variant="outline"
-                          size="xs"
-                          className="shrink-0"
-                          type="button"
-                          onClick={() => editor.open(latestRecorded)}
-                        >
-                          {t("timer.addSolution")}
-                        </Button>
-                      </div>
-                    )}
                 </div>
               </div>
                 {layoutPrefs.orderedDefs.map(def => {
@@ -1029,10 +957,6 @@ export default function TimerLab() {
                 if (deleteTarget) {
                   haptic("remove", haptics);
                   setEntries(deleteSolveHistory(deleteTarget.id));
-                  if (latestRecorded?.id === deleteTarget.id) {
-                    setLatestRecorded(null);
-                    setSaved(false);
-                  }
                 }
                 setDeleteTarget(null);
               }}
