@@ -9,7 +9,7 @@ test("bộ giải không gọi CDN ngoài và vẫn giải được khi offline"
 
   page.on("request", request => {
     const url = request.url();
-    if (url.includes("cdn.jsdelivr.net")) cdnRequests.push(url);
+    if (new URL(url).hostname === "cdn.jsdelivr.net") cdnRequests.push(url);
     if (url.includes("solver_wasm_bg") && url.includes(".wasm")) solverWasm.push(url);
   });
 

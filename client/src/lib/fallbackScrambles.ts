@@ -121,7 +121,7 @@ function fto() {
   const moves: string[] = [];
   while (moves.length < 30) {
     const face = pick(["U", "F", "R", "L", "D", "B", "BR", "BL"]);
-    if (moves.at(-1)?.replace("'", "") === face) continue;
+    if (moves.at(-1)?.replaceAll("'", "") === face) continue;
     moves.push(face + pick(["", "'"]));
   }
   return moves.join(" ");
