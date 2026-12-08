@@ -51,6 +51,7 @@ export function LeaderboardHome() {
     <div className={pageContainerClass("wide")}>
       <CompetitionTabs active="rankings" />
       <PageHeader
+        quiet
         className="mt-6"
         title={t("competition.leaderboard.title")}
         description={t("competition.leaderboard.lead")}

@@ -88,7 +88,6 @@ export default function Guide() {
     <div className={pageContainerClass("wide")}>
       <PageSplit
         title={t("guide.title")}
-        description={t("guide.subtitle")}
         side={
         <nav aria-label={t("guide.toc")} className="max-sm:hidden">
           <ul className="m-0 flex list-none flex-col gap-1 p-0">

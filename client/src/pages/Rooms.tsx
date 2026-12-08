@@ -181,7 +181,7 @@ export default function Rooms() {
     return (
       <div className={pageContainerClass("default")}>
         <CompetitionTabs active="rooms" />
-        <PageHeader className="mt-6" title={t("rooms.title")} description={t("rooms.lead")} />
+        <PageHeader quiet className="mt-6" title={t("rooms.title")} description={t("rooms.lead")} />
         <div className="mx-auto max-w-xl rounded-card bg-surface px-4 py-5 text-center sm:px-6 sm:py-8">
           <span className="mx-auto grid size-12 place-items-center rounded-full bg-primary-soft text-primary">
             <Swords className="text-2xl" aria-hidden="true" />
@@ -204,7 +204,7 @@ export default function Rooms() {
     return (
       <div className={pageContainerClass("wide")}>
         <CompetitionTabs active="rooms" />
-        <PageHeader className="mt-6" title={t("rooms.title")} description={t("rooms.lead")} />
+        <PageHeader quiet className="mt-6" title={t("rooms.title")} description={t("rooms.lead")} />
         <div>
         <RoomLobby
           name={name}

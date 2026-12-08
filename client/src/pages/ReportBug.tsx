@@ -58,7 +58,7 @@ export default function ReportBug() {
 
   return (
     <div className={pageContainerClass("wide")}>
-      <PageSplit title={t("report.title")} description={t("report.subtitle")}>
+      <PageSplit title={t("report.title")}>
       <div className="flex flex-col gap-6">
         <SectionCard title={t("report.form.title")}>
           <form

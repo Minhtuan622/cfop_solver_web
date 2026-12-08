@@ -272,7 +272,7 @@ export default function History() {
           onExportCsv={exportCsv}
         />
       </div>
-      <PageHeader className="mt-6" title={t("history.title")} description={t("history.lead")} />
+      <PageHeader quiet className="mt-6" title={t("history.title")} description={t("history.lead")} />
       <input
         ref={fileRef}
         onChange={onImport}

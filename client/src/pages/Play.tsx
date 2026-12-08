@@ -326,6 +326,7 @@ export default function PlayPage() {
       <h1 className="sr-only sm:hidden">{t("play.title")}</h1>
       <div className="max-sm:hidden">
       <PageHeader
+        quiet
         title={t("play.title")}
         description={t("play.subtitle")}
         actions={

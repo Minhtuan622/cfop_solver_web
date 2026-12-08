@@ -102,6 +102,7 @@ export default function WcaCompetitions() {
   return (
     <div className={pageContainerClass("wide")}>
       <PageHeader
+        quiet
         title={t("wca.title")}
         description={t("wca.description")}
         compactOnMobile

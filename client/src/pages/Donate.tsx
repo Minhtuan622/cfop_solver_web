@@ -17,7 +17,7 @@ export default function Donate() {
   const { t } = useLanguage();
   return (
     <div className={pageContainerClass("wide")}>
-      <PageSplit title={t("donate.title")} description={t("donate.subtitle")}>
+      <PageSplit title={t("donate.title")}>
       <div className="flex flex-col gap-6">
         <SectionCard title={t("donate.money.title")} description={t("donate.money.body")}>
           <div className="flex flex-col gap-4">

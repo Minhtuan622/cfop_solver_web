@@ -846,14 +846,9 @@ export default function Home() {
   );
 
   const wizardHeader = (
-    <section className="my-5 sm:my-8">
+    <section className="mb-5 mt-2 sm:mb-8">
       <div className="flex flex-col items-center gap-5 text-center sm:gap-7">
-        <div>
-          <h1 className="mb-2 font-display text-3xl font-bold tracking-tight sm:mb-3 sm:text-6xl">
-            {t("home.title.solve")}
-          </h1>
-          <p className="mb-0 text-muted sm:text-lg">{t(`solverWizard.sub.${step}`)}</p>
-        </div>
+        <h1 className="sr-only">{t("home.title.solve")}</h1>
         <SolverWizardStepper
           step={step}
           canFollow={hasFollowResult}

@@ -5,7 +5,7 @@ import { TimerResultsTabs } from "@/components/common/TimerResultsTabs";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { Dropdown, DropdownItem, MENU_ITEM_CLASS } from "@/components/ui/Dropdown";
 import { Download, FileUp, Link2, MoreHorizontal, Pencil, RotateCcw } from "@/components/ui/Icon";
-import { PageSplit, pageContainerClass } from "@/components/ui/StudioUI";
+import { pageContainerClass } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import {
   ChooseVideo,
@@ -254,7 +254,8 @@ export default function VideoAnalysis() {
       <div className="mb-4">
         <TimerResultsTabs active="video" />
       </div>
-      <PageSplit title={t("video.title")} description={t("video.description")}>
+      <h1 className="sr-only">{t("video.title")}</h1>
+      <div className="mx-auto max-w-5xl">
       <div className="space-y-4">
         {playerNode}
         {videoError ? (
@@ -374,7 +375,7 @@ export default function VideoAnalysis() {
           </p>
         ) : null}
       </div>
-      </PageSplit>
+      </div>
       <input ref={importInput} type="file" accept="application/json,.json" className="sr-only" onChange={importJson} />
       <SolveAnalysisDialog entry={analysis} onClose={() => setAnalysis(null)} />
     </div>

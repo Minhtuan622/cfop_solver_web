@@ -90,6 +90,7 @@ export function PageHeader({
   eyebrow,
   actions,
   className,
+  quiet = false,
 }: {
   title: string;
   description?: string;
@@ -98,7 +99,16 @@ export function PageHeader({
   className?: string;
   /** Giữ để tương thích: điện thoại luôn giấu mô tả. */
   compactOnMobile?: boolean;
+  /** Trang đã có tab báo vị trí: tiêu đề chỉ còn cho trình đọc màn hình, bỏ mô tả. */
+  quiet?: boolean;
 }) {
+  if (quiet)
+    return (
+      <header className={cn("mb-4 flex flex-wrap items-center justify-center gap-2 sm:mb-6", className)}>
+        <h1 className="sr-only">{title}</h1>
+        {actions}
+      </header>
+    );
   return (
     <header
       className={cn(

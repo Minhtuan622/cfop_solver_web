@@ -55,7 +55,7 @@ export default function Daily() {
   return (
     <div className={pageContainerClass("wide")}>
       <CompetitionTabs active="daily" />
-      <PageHeader className="mt-4" compactOnMobile title={t("daily.title")} description={t("daily.description", { date: today.data?.dateKey ?? "" })} />
+      <PageHeader quiet className="mt-4" compactOnMobile title={t("daily.title")} description={t("daily.description", { date: today.data?.dateKey ?? "" })} />
 
       <label className="mb-3 block sm:hidden">
         <span className="sr-only">{t("daily.events")}</span>

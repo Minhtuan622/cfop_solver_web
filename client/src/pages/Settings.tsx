@@ -42,7 +42,6 @@ export default function Settings() {
     <div className={pageContainerClass("wide")}>
       <PageSplit
         title={t("settings.title")}
-        description={t("settings.subtitle")}
         actions={
           <span
             className={`text-sm text-muted inline-flex items-center gap-1${state.saveState === "idle" ? " hidden" : ""}`}
