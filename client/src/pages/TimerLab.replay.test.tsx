@@ -46,7 +46,7 @@ describe("Timer replay với solution đã lưu", () => {
     render(<LanguageProvider><TimerLab /></LanguageProvider>);
     fireEvent.click(await screen.findByTestId("solve-timer"));
     await waitFor(() => expect(screen.getByTestId("solve-timer")).toHaveTextContent("00:30.00"));
-    expect(screen.getByText("Đã lưu lượt vào nhật ký.")).toBeInTheDocument();
+    expect(screen.queryByText("Đã lưu lượt vào nhật ký.")).not.toBeInTheDocument();
   });
 
   it("mở dialog phát lại solution: khối Cubing.js tự chạy cả chuỗi", async () => {
@@ -118,7 +118,7 @@ describe("Timer replay với solution đã lưu", () => {
     expect(await screen.findByText("Xác nhận kết quả Multi-BLD")).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Số khối giải đúng Multi-BLD"), { target: { value: "3" } });
     fireEvent.click(screen.getByRole("button", { name: "Lưu điểm Multi-BLD" }));
-    expect(await screen.findByText("Đã lưu lượt vào nhật ký.")).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByText("Xác nhận kết quả Multi-BLD")).not.toBeInTheDocument());
     const saved = JSON.parse(localStorage.getItem("cfop-solve-history-v1") ?? "[]");
     expect(saved[0]).toMatchObject({ eventId: "333mbf" });
   });
