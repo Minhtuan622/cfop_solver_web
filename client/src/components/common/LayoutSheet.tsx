@@ -23,7 +23,8 @@ import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
 import { LAYOUT_PRESETS, type LayoutPreset } from "@/lib/layoutPrefs";
 import { cn } from "@/lib/utils";
 
-export type LayoutBlockItem = { id: string; label: string; visible: boolean };
+/** `locked`: khối luôn hiện (không có công tắc), chỉ đổi được vị trí. */
+export type LayoutBlockItem = { id: string; label: string; visible: boolean; locked?: boolean };
 
 type LayoutSheetProps = {
   open: boolean;
@@ -31,6 +32,12 @@ type LayoutSheetProps = {
   title: string;
   preset: LayoutPreset;
   blocks: LayoutBlockItem[];
+  /** Khối chỉ bật/tắt, không nằm trong thứ tự kéo-thả (vd. cột chi tiết bên phải). */
+  extraToggles?: LayoutBlockItem[];
+  /** Các preset trang hỗ trợ; mặc định cả ba. */
+  presets?: readonly LayoutPreset[];
+  /** Tiêu đề danh sách khối; mặc định "Khối hiển thị". */
+  blocksLabel?: string;
   onPreset: (preset: LayoutPreset) => void;
   onToggle: (id: string, visible: boolean) => void;
   onReorder: (ids: string[]) => void;
@@ -38,6 +45,22 @@ type LayoutSheetProps = {
 };
 
 const COARSE_QUERY = "(pointer: coarse)";
+
+function BlockSwitch({ block, onToggle }: { block: LayoutBlockItem; onToggle: (visible: boolean) => void }) {
+  if (block.locked) return null;
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={block.visible}
+      aria-label={block.label}
+      onClick={() => onToggle(!block.visible)}
+      className={cn("relative h-6 w-10 shrink-0 rounded-full transition-colors", block.visible ? "bg-ink" : "bg-surface-3")}
+    >
+      <span className={cn("absolute top-1 size-4 rounded-full bg-surface transition-all", block.visible ? "left-5" : "left-1")} />
+    </button>
+  );
+}
 
 function BlockRow({
   block,
@@ -105,24 +128,7 @@ function BlockRow({
       <span className="min-w-0 flex-1 text-sm font-medium text-ink">
         {block.label}
       </span>
-      <button
-        type="button"
-        role="switch"
-        aria-checked={block.visible}
-        aria-label={block.label}
-        onClick={() => onToggle(!block.visible)}
-        className={cn(
-          "relative h-6 w-10 shrink-0 rounded-full transition-colors",
-          block.visible ? "bg-ink" : "bg-surface-3"
-        )}
-      >
-        <span
-          className={cn(
-            "absolute top-1 size-4 rounded-full bg-surface transition-all",
-            block.visible ? "left-5" : "left-1"
-          )}
-        />
-      </button>
+      <BlockSwitch block={block} onToggle={onToggle} />
     </li>
   );
 }
@@ -134,6 +140,9 @@ export function LayoutSheet({
   title,
   preset,
   blocks,
+  extraToggles = [],
+  presets = LAYOUT_PRESETS,
+  blocksLabel,
   onPreset,
   onToggle,
   onReorder,
@@ -159,6 +168,7 @@ export function LayoutSheet({
   return (
     <Sheet open={open} onOpenChange={onOpenChange} title={title}>
       <div className="flex flex-col gap-4 px-2 pb-2 pt-1">
+        {presets.length ? (
         <section className="flex flex-col gap-2">
           <h3 className="m-0 px-1 text-xs font-semibold text-muted">
             {t("layout.preset")}
@@ -168,7 +178,7 @@ export function LayoutSheet({
             role="group"
             aria-label={t("layout.preset")}
           >
-            {LAYOUT_PRESETS.map(item => (
+            {presets.map(item => (
               <Button
                 key={item}
                 size="sm"
@@ -181,9 +191,10 @@ export function LayoutSheet({
             ))}
           </div>
         </section>
+        ) : null}
         <section className="flex flex-col gap-2">
           <h3 className="m-0 px-1 text-xs font-semibold text-muted">
-            {t("layout.blocks")}
+            {blocksLabel ?? t("layout.blocks")}
           </h3>
           <DndContext
             sensors={sensors}
@@ -207,6 +218,16 @@ export function LayoutSheet({
             </SortableContext>
           </DndContext>
         </section>
+        {extraToggles.length ? (
+          <ul className="m-0 flex list-none flex-col gap-2 p-0">
+            {extraToggles.map(block => (
+              <li key={block.id} className="flex items-center gap-2 rounded-panel bg-surface-2 px-3 py-1.5">
+                <span className="min-w-0 flex-1 text-sm font-medium text-ink">{block.label}</span>
+                <BlockSwitch block={block} onToggle={visible => onToggle(block.id, visible)} />
+              </li>
+            ))}
+          </ul>
+        ) : null}
         <div>
           <Button size="sm" variant="ghost" onClick={onReset}>
             {t("layout.reset")}

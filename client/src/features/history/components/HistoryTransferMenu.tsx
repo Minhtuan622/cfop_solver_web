@@ -1,4 +1,4 @@
-import { Download, FileDown, FileUp } from "@/components/ui/Icon";
+import { Download, FileDown, FileUp, LayoutGrid } from "@/components/ui/Icon";
 import { Dropdown, DropdownItem, MENU_ITEM_CLASS } from "@/components/ui/Dropdown";
 import { useLanguage } from "@/contexts/LanguageContext";
 
@@ -8,12 +8,14 @@ export function HistoryTransferMenu({
   onExportJson,
   onExportCstimer,
   onExportCsv,
+  onOpenLayout,
 }: {
   onImportJson: () => void;
   onImportCstimer: () => void;
   onExportJson: () => void;
   onExportCstimer: () => void;
   onExportCsv: () => void;
+  onOpenLayout?: () => void;
 }) {
   const { t } = useLanguage();
   return (
@@ -48,6 +50,12 @@ export function HistoryTransferMenu({
         <Download className="text-base" aria-hidden="true" />
         {t("history.exportCsv")}
       </DropdownItem>
+      {onOpenLayout ? (
+        <DropdownItem className={`${MENU_ITEM_CLASS} max-sm:hidden`} onSelect={onOpenLayout}>
+          <LayoutGrid className="text-base" aria-hidden="true" />
+          {t("layout.open")}
+        </DropdownItem>
+      ) : null}
     </Dropdown>
   );
 }

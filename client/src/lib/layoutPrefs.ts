@@ -92,7 +92,7 @@ export function useLayoutPrefs(pageId: string, defs: readonly BlockDef[]) {
     [pageId, defs]
   );
 
-  const orderedDefs = layout.order
+  const orderedDefs = orderBlocks(layout.order, defs)
     .map(id => defs.find(def => def.id === id))
     .filter((def): def is BlockDef => Boolean(def));
 
