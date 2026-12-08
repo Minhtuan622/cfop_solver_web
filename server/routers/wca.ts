@@ -1,3 +1,4 @@
+import { getWcaComparison } from "../services/wca/compare";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { cfopAccountProcedure, publicProcedure, rateLimitMiddleware, router } from "../_core/trpc";
@@ -42,6 +43,7 @@ import {
   wcaCalendarInput,
   wcaCompetitionIdInput,
   wcaIdInput,
+  wcaCompareInput,
   wcaNearbyInput,
   wcaPersonInput,
   wcaPsychSheetInput,
@@ -301,6 +303,13 @@ export const wcaRouter = router({
   search: publicProcedure.input(wcaSearchInput).query(async ({ ctx, input }) => {
     try {
       return await searchWca(input.q, callerKey(ctx.req));
+    } catch (error) {
+      return wcaError(error);
+    }
+  }),
+  compare: publicProcedure.input(wcaCompareInput).query(async ({ ctx, input }) => {
+    try {
+      return await getWcaComparison(input.a, input.b, callerKey(ctx.req));
     } catch (error) {
       return wcaError(error);
     }

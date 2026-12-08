@@ -46,6 +46,7 @@ export const wcaCompetitionIdInput = z.object({ id: z.string().trim().regex(/^[A
 export const wcaSearchInput = z.object({ q: z.string().trim().min(2, "Từ khoá cần ít nhất 2 ký tự.").max(60, "Từ khoá tối đa 60 ký tự.") });
 export const wcaPsychSheetInput = wcaCompetitionIdInput.extend({ eventId: z.string().trim().regex(/^[a-z0-9]{3,8}$/, "Mã môn không hợp lệ.") });
 export const wcaPersonInput = z.object({ wcaId: z.string().trim().min(1).max(10) });
+export const wcaCompareInput = z.object({ a: z.string().trim().min(1).max(10), b: z.string().trim().min(1).max(10) });
 export const wcaNearbyInput = z.object({
   countryIso2: z.string().trim().regex(/^[A-Za-z]{2}$/, "Mã quốc gia không hợp lệ.").transform((value) => value.toUpperCase()),
   latitude: z.number().min(-90).max(90).nullable().optional(),
