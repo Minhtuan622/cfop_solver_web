@@ -2,6 +2,7 @@ import { fetchWcaLive, WcaApiError, type WcaCallerKey } from "./http";
 import { getWcaCompetitions } from "./queries";
 import {
   formatLiveResult,
+  trimmedAttemptIndexes,
   type WcaLiveCompetitionDetail,
   type WcaLiveCompetitionSummary,
   type WcaLiveRecordTag,
@@ -110,7 +111,7 @@ type RawResult = {
   average?: number | null;
   best?: number | null;
   recordTags?: { single?: string | null; average?: string | null } | null;
-  person?: { name?: string | null } | null;
+  person?: { name?: string | null; country?: { iso2?: string | null } | null } | null;
 };
 
 const RECORD_ORDER: WcaLiveRecordTag[] = ["WR", "CR", "NR"];
@@ -124,14 +125,18 @@ export function normalizeLiveResults(eventId: string, results: RawResult[]): Wca
     .flatMap((result, index) => {
       const name = result.person?.name;
       if (!name) return [];
-      const attempts = Array.from({ length: 5 }, (_, i) =>
-        formatLiveResult(eventId, result.attempts?.[i]?.result, "single")
-      );
+      const values = (result.attempts ?? []).map(attempt => attempt?.result ?? null);
+      const trimmed = eventId === "333mbf" ? null : trimmedAttemptIndexes(values);
+      const attempts = Array.from({ length: 5 }, (_, i) => ({
+        text: formatLiveResult(eventId, values[i], "single"),
+        mark: trimmed?.best === i ? ("best" as const) : trimmed?.worst === i ? ("worst" as const) : null,
+      }));
       const average = formatLiveResult(eventId, result.average, "average");
       return [
         {
           position: result.ranking ?? index + 1,
           name,
+          countryIso2: result.person?.country?.iso2 ?? null,
           attempts,
           average: average ?? (eventId === "333bf" || eventId === "333mbf" ? formatLiveResult(eventId, result.best, "single") : null),
           record: strongestRecord([result.recordTags?.single, result.recordTags?.average]),
@@ -149,9 +154,10 @@ export async function getLiveRoundResults(
   const probe = await probeSchema(caller);
   const result = pick(probe, "result", ["ranking", "best", "average"]);
   const hasTags = probe.types.result?.has("recordTags");
+  const person = probe.types.person?.has("country") ? "name country { iso2 }" : "name";
   const query = `{ round(id: ${JSON.stringify(roundId)}) { results { ${result} attempts { result } ${
     hasTags ? "recordTags { single average }" : ""
-  } person { name } } } }`;
+  } person { ${person} } } } }`;
   const data = await fetchWcaLive<{ round?: { results?: RawResult[] } | null }>(query, LIVE_RESULTS_TTL_MS, caller);
   if (!data.round) throw unavailable();
   return {

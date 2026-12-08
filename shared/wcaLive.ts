@@ -1,9 +1,14 @@
 export type WcaLiveRecordTag = "WR" | "CR" | "NR";
 
+export type WcaLiveAttemptMark = "best" | "worst" | null;
+
+export type WcaLiveAttempt = { text: string | null; mark: WcaLiveAttemptMark };
+
 export type WcaLiveRow = {
   position: number;
   name: string;
-  attempts: (string | null)[];
+  countryIso2: string | null;
+  attempts: WcaLiveAttempt[];
   average: string | null;
   record: WcaLiveRecordTag | null;
 };
@@ -79,4 +84,25 @@ export function formatLiveResult(eventId: string, value: number | null | undefin
     return kind === "average" ? (value / 100).toFixed(2) : String(value);
   }
   return formatCentiseconds(value);
+}
+
+const rankValue = (value: number) => (value > 0 ? value : Number.POSITIVE_INFINITY);
+
+/**
+ * Average of 5: the best and worst attempts are dropped before averaging.
+ * Returns their indexes once all five attempts are in; DNF/DNS count as worst.
+ * Mean-of-3 rounds drop nothing, so they get no marks.
+ */
+export function trimmedAttemptIndexes(values: Array<number | null | undefined>): { best: number; worst: number } | null {
+  const done = values.slice(0, 5);
+  if (done.length !== 5 || done.some(value => value === null || value === undefined || value === 0)) return null;
+  const ranks = done.map(value => rankValue(value as number));
+  let best = 0;
+  let worst = 0;
+  ranks.forEach((rank, index) => {
+    if (rank < ranks[best]) best = index;
+    if (rank > ranks[worst]) worst = index;
+  });
+  if (best === worst) worst = best === 4 ? 3 : 4;
+  return { best, worst };
 }

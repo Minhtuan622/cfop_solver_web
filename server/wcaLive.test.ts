@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatCentiseconds, formatLiveResult, formatMultiBld } from "../shared/wcaLive";
+import { formatCentiseconds, formatLiveResult, formatMultiBld, trimmedAttemptIndexes } from "../shared/wcaLive";
 import { normalizeLiveCompetition, normalizeLiveResults } from "./services/wca/live";
 
 describe("wca live formatting", () => {
@@ -18,6 +18,18 @@ describe("wca live formatting", () => {
   it("decodes multi-blind", () => {
     // 9/10 in 52:40 -> difference 8, seconds 3160, missed 1
     expect(formatMultiBld(910_316_001)).toBe("9/10 52:40");
+  });
+});
+
+describe("trimmed attempts", () => {
+  it("needs all five attempts", () => {
+    expect(trimmedAttemptIndexes([700, 800, 900])).toBeNull();
+    expect(trimmedAttemptIndexes([700, 800, 0, 900, 650])).toBeNull();
+  });
+
+  it("treats DNF as worst and keeps distinct indexes on ties", () => {
+    expect(trimmedAttemptIndexes([700, -1, 650, -2, 800])).toEqual({ best: 2, worst: 1 });
+    expect(trimmedAttemptIndexes([700, 700, 700, 700, 700])).toEqual({ best: 0, worst: 4 });
   });
 });
 
@@ -45,7 +57,17 @@ describe("wca live normalisation", () => {
       { ranking: 3, person: null },
     ]);
     expect(rows.map(r => r.name)).toEqual(["A", "B"]);
-    expect(rows[0]).toMatchObject({ average: "7.14", record: "CR", attempts: ["6.82", null, null, null, null] });
-    expect(rows[1].attempts.slice(0, 2)).toEqual(["7.05", "DNF"]);
+    expect(rows[0]).toMatchObject({ average: "7.14", record: "CR" });
+    expect(rows[0].attempts.map(a => a.text)).toEqual(["6.82", null, null, null, null]);
+    expect(rows[1].attempts.slice(0, 2).map(a => a.text)).toEqual(["7.05", "DNF"]);
+    expect(rows[1].attempts.every(a => a.mark === null)).toBe(true);
+  });
+
+  it("marks best and worst attempts of a full average of 5", () => {
+    const [row] = normalizeLiveResults("333", [
+      { ranking: 1, person: { name: "A", country: { iso2: "VN" } }, average: 735, attempts: [705, 733, 790, -1, 751].map(result => ({ result })) },
+    ]);
+    expect(row.countryIso2).toBe("VN");
+    expect(row.attempts.map(a => a.mark)).toEqual(["best", null, null, "worst", null]);
   });
 });
