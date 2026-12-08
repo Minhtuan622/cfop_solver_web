@@ -37,7 +37,7 @@ export function WcaCalendarFilters({
   onReset,
 }: WcaCalendarFiltersProps) {
   const { language, t } = useLanguage();
-  const phone = useMediaQuery("(max-width: 639px)");
+  const phone = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
   const [sheetOpen, setSheetOpen] = useState(false);
   const currentYear = new Date().getFullYear();
   const years = [

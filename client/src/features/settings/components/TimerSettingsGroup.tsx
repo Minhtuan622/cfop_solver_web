@@ -41,7 +41,7 @@ export function TimerSettingsGroup({
   onScrambleSizeChange: (next: "sm" | "md" | "lg") => void;
 }) {
   const { language, t } = useLanguage();
-  const phone = useMediaQuery("(max-width: 639px)");
+  const phone = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
   const sizeOptions = [
     { value: "sm" as const, label: language === "vi" ? "Nhỏ" : "Small" },
     { value: "md" as const, label: language === "vi" ? "Vừa" : "Medium" },

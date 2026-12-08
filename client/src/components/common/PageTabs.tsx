@@ -4,9 +4,10 @@ import { Link } from "wouter";
 export type PageTabItem = { id: string; href: string; label: string; icon: ReactNode };
 
 /** Thanh chuyển giữa các màn của cùng một khu. Là link thật, tab đang mở có `aria-current="page"`. */
-export function PageTabs({ label, items, activeId }: { label: string; items: readonly PageTabItem[]; activeId: string }) {
+/** Màn thấp (điện thoại xoay ngang): ẩn, vì thanh dọc đã có đủ các đích này; `keepOnShort` cho tab không có trên thanh dọc. */
+export function PageTabs({ label, items, activeId, keepOnShort = false }: { label: string; items: readonly PageTabItem[]; activeId: string; keepOnShort?: boolean }) {
   return (
-    <nav aria-label={label} className="mx-auto flex w-fit max-w-full items-center gap-1 overflow-x-auto rounded-full bg-surface p-1.5">
+    <nav aria-label={label} className={`mx-auto flex w-fit max-w-full items-center gap-1 overflow-x-auto rounded-full bg-surface p-1.5 ${keepOnShort ? "short:p-1" : "short:hidden"}`}>
       {items.map(item => (
         <Link
           key={item.id}

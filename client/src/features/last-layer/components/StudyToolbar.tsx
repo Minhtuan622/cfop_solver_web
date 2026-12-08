@@ -41,7 +41,7 @@ export function StudyToolbar({
   progress = {},
 }: StudyToolbarProps) {
   const { t } = useLanguage();
-  const phone = useMediaQuery("(max-width: 639px)");
+  const phone = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
   const [pickerOpen, setPickerOpen] = useState(false);
 
   const activeGroup = groupOfLane(lane);

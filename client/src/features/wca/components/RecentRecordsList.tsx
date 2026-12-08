@@ -55,7 +55,7 @@ export function RecentRecordsList({
   const { language, t } = useLanguage();
   const [tag, setTag] = useState<TagFilter>("ALL");
   const [expanded, setExpanded] = useState(false);
-  const phone = useMediaQuery("(max-width: 639px)");
+  const phone = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
   const counts = countByTag(records ?? []);
   const filtered = filterRecent(records ?? [], tag);
   const collapsed = phone && !expanded && filtered.length > PHONE_PREVIEW;
@@ -98,7 +98,7 @@ export function RecentRecordsList({
       <div
         role="group"
         aria-label={t("records.recent.filter")}
-        className="mb-3 flex flex-wrap gap-2 max-sm:hidden"
+        className="mb-3 flex flex-wrap gap-2 max-sm:hidden short:hidden"
       >
         {FILTERS.map(item => (
           <Button

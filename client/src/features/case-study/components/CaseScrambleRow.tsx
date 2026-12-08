@@ -28,7 +28,7 @@ export function CaseScrambleRow({ eventId, scramble }: CasePractice) {
   const [auf, setAuf] = useState(false);
   const [roll, setRoll] = useState(0);
   const [copied, setCopied] = useState(false);
-  const phone = useMediaQuery("(max-width: 639px)");
+  const phone = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
   const [menuOpen, setMenuOpen] = useState(false);
   const canAuf = eventId === "333";
   const text = useMemo(

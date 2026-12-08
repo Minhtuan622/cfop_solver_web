@@ -57,7 +57,7 @@ export default function Daily() {
       <CompetitionTabs active="daily" />
       <PageHeader quiet className="mt-4" compactOnMobile title={t("daily.title")} description={t("daily.description", { date: today.data?.dateKey ?? "" })} />
 
-      <label className="mb-3 block sm:hidden">
+      <label className="mb-3 block sm:hidden short:!block short:max-w-xs short:mx-auto">
         <span className="sr-only">{t("daily.events")}</span>
         <Select
           className="rounded-full px-3.5 py-2.5"
@@ -90,7 +90,7 @@ export default function Daily() {
         </p>
       ) : null}
 
-      <div role="tablist" aria-label={t("daily.events")} className="mb-6 flex flex-wrap justify-center gap-2 max-sm:hidden">
+      <div role="tablist" aria-label={t("daily.events")} className="mb-6 flex flex-wrap justify-center gap-2 max-sm:hidden short:!hidden">
         {DAILY_EVENTS.map(id => (
           <Button
             key={id}

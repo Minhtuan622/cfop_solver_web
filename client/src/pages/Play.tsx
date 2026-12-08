@@ -84,7 +84,7 @@ export default function PlayPage() {
   const [padOpen, setPadOpen] = useState(false);
   /** Điện thoại: chọn loại khối, số nước, lịch sử và phím tắt gom sau nút ⋯; màn chính chỉ còn khối, bàn nút và chế độ. */
   const [moreOpen, setMoreOpen] = useState(false);
-  const narrowScreen = useMediaQuery("(max-width: 639px)");
+  const narrowScreen = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
 
   const commitCube = (prev: string, next: string, token?: string) => {
     prevStateRef.current = prev;

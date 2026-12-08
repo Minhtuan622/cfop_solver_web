@@ -35,7 +35,7 @@ export function SolverSettingsGroup({
   onToggleExcluded: (slot: F2LSlot) => void;
 }) {
   const { t } = useLanguage();
-  const phone = useMediaQuery("(max-width: 639px)");
+  const phone = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
 
   const openingOptions: { value: SolverSettings["opening"]; label: string }[] =
     [

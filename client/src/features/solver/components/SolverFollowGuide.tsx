@@ -41,7 +41,7 @@ export function SolverFollowGuide({
   children?: ReactNode;
 }) {
   const { t } = useLanguage();
-  const phone = useMediaQuery("(max-width: 639px)");
+  const phone = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
   const [moreOpen, setMoreOpen] = useState(false);
   const step = steps[activeIndex];
   if (!step) return null;

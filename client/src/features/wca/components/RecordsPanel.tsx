@@ -23,7 +23,7 @@ type RegionKind = Region["kind"];
 
 export function RecordsPanel() {
   const { language, t } = useLanguage();
-  const phone = useMediaQuery("(max-width: 639px)");
+  const phone = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
   const [eventId, setEventId] = useState("333");
   const [kind, setKind] = useState<RegionKind>("world");
   const [continent, setContinent] = useState("");
@@ -81,7 +81,7 @@ export function RecordsPanel() {
               }))}
             />
           ) : null}
-          <div role="group" aria-label={t("records.region")} className="flex flex-wrap gap-2 max-sm:hidden">
+          <div role="group" aria-label={t("records.region")} className="flex flex-wrap gap-2 max-sm:hidden short:hidden">
             {(["world", "continent", "country"] as const).map(item => (
               <Button
                 key={item}

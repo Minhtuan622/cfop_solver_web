@@ -87,7 +87,7 @@ export default function History() {
   const phaseChart = useMemo(() => phaseTrend(filtered), [filtered]);
   const [visibleCount, setVisibleCount] = useState(HISTORY_PAGE_SIZE);
   const desktop = useMediaQuery("(min-width: 1024px)");
-  const phone = useMediaQuery("(max-width: 639px)");
+  const phone = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
   /** Điện thoại: chỉ hiện vài lượt gần nhất, ai cần xem đủ thì bấm mở. Bộ lọc cũng gập lại. */
   const [listOpen, setListOpen] = useState(false);
   const [toolsOpen, setToolsOpen] = useState(false);

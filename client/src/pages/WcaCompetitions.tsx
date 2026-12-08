@@ -40,7 +40,7 @@ export default function WcaCompetitions() {
     return TABS.find(id => id === requested) ?? "calendar";
   });
 
-  const phone = useMediaQuery("(max-width: 639px)");
+  const phone = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
   const PAGE_SIZE = 24;
   const PHONE_STEP = 8;
   const [page, setPage] = useState(1);
@@ -112,7 +112,7 @@ export default function WcaCompetitions() {
               href={WCA_CALENDAR_URL}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition-colors hover:bg-primary-hover max-sm:hidden"
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition-colors hover:bg-primary-hover max-sm:hidden short:hidden"
             >
               {t("wca.openCalendar")}
               <ExternalLink className="text-sm" aria-hidden="true" />
@@ -133,7 +133,7 @@ export default function WcaCompetitions() {
       <div
         role="tablist"
         aria-label={t("wca.tabs")}
-        className="mb-4 flex gap-2 overflow-x-auto max-sm:hidden sm:mb-6 sm:flex-wrap sm:justify-center sm:overflow-visible"
+        className="mb-4 flex gap-2 overflow-x-auto max-sm:hidden short:hidden sm:mb-6 sm:flex-wrap sm:justify-center sm:overflow-visible"
       >
         {TABS.map(id => (
           <Button
@@ -179,7 +179,7 @@ export default function WcaCompetitions() {
           aria-labelledby="wca-tab-calendar"
         >
           {competitions || competitionsQuery.isLoading ? (
-            <div className="-mt-2 mb-6 flex flex-wrap gap-2 text-sm max-sm:hidden">
+            <div className="-mt-2 mb-6 flex flex-wrap gap-2 text-sm max-sm:hidden short:hidden">
               <span className="inline-flex items-center gap-2 rounded-full bg-surface px-3 py-1.5 text-ink">
                 <Calendar3 className="text-muted" aria-hidden="true" />
                 {competitions

@@ -57,7 +57,7 @@ export function CaseStudyLaneShell<Family extends string>({
   catalogPanel: ReactNode;
 }) {
   const { t } = useLanguage();
-  const phone = useMediaQuery("(max-width: 639px)");
+  const phone = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
 
   const backupActions = (
     <div className="flex shrink-0 items-center gap-2 sm:flex-wrap">

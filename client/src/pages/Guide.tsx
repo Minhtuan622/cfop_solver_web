@@ -61,7 +61,7 @@ const groupAnchor = (id: string) => `guide-group-${id}`;
 export default function Guide() {
   const { t } = useLanguage();
   const [active, setActive] = useState(GROUPS[0].id);
-  const phone = useMediaQuery("(max-width: 639px)");
+  const phone = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
 
   useEffect(() => {
     if (typeof IntersectionObserver === "undefined") return;
@@ -89,7 +89,7 @@ export default function Guide() {
       <PageSplit
         title={t("guide.title")}
         side={
-        <nav aria-label={t("guide.toc")} className="max-sm:hidden">
+        <nav aria-label={t("guide.toc")} className="max-sm:hidden short:hidden">
           <ul className="m-0 flex list-none flex-col gap-1 p-0">
             {GROUPS.map(group => (
               <li key={group.id}>

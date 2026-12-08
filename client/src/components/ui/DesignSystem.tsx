@@ -243,7 +243,7 @@ export function PillTabs<T extends string>({
   className,
   ...group
 }: Parameters<typeof PillGroup<T>>[0] & { variant?: "solid" | "soft" }) {
-  const phone = useMediaQuery("(max-width: 639px)");
+  const phone = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
   if (phone && group.options.length > PHONE_TAB_LIMIT) {
     return (
       <PillPicker

@@ -13,7 +13,7 @@ export function SideRail({ className }: { className?: string }) {
       data-focus-hide
       aria-label={t("nav.main")}
       className={cn(
-        "sticky top-20 z-30 flex max-h-[calc(100dvh-6rem)] w-[4.75rem] shrink-0 flex-col gap-1 self-start overflow-y-auto rounded-card bg-canvas p-1.5 scrollbar-none short:top-2 short:max-h-[calc(100dvh-1rem)] short:w-14",
+        "sticky top-20 z-30 flex max-h-[calc(100dvh-6rem)] w-[4.75rem] shrink-0 flex-col gap-1 self-start overflow-y-auto rounded-card bg-canvas p-1.5 scrollbar-none short:top-2 short:max-h-[calc(100dvh-7.5rem)] short:w-14",
         className
       )}
     >
