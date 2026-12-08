@@ -115,7 +115,7 @@ export function LearnPath() {
             label: t(`learn.track.${id}`),
           }))}
         />
-        <h2 className="m-0 mt-6 text-balance font-display text-3xl font-bold leading-[1.02] tracking-tight text-ink sm:text-5xl xl:text-6xl">
+        <h2 className="m-0 mt-6 text-balance font-display text-3xl font-bold leading-[1.02] tracking-tight text-ink sm:text-5xl xl:text-6xl short:!text-3xl">
           {t(track === "333" ? "learn.path.title" : `learn.path.title.${track}`)}
         </h2>
         <div className="mt-4 flex w-full max-w-sm items-center gap-3">

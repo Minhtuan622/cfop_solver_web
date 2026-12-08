@@ -67,7 +67,7 @@ export function AppNav() {
   if (phone) return <div aria-hidden="true" className="pt-nav" />;
 
   return (
-    <header data-focus-hide className="sticky top-0 z-40 bg-canvas px-3 pb-2 pt-nav sm:px-4 lg:px-6">
+    <header data-focus-hide className="sticky top-0 z-40 bg-canvas px-3 pb-2 pt-nav sm:px-4 lg:px-6 short:static short:pb-0">
       <div className="mx-auto flex w-full max-w-[1600px] items-center gap-2 px-1 py-1 sm:px-2 lg:px-4">
         <Link
           href="/"

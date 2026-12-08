@@ -49,7 +49,7 @@ export function ProfileHero({
             )}
           </div>
           <div className="min-w-0">
-            <h1 className="m-0 break-words font-display text-3xl font-bold tracking-tight text-ink sm:text-5xl lg:text-4xl">
+            <h1 className="m-0 break-words font-display text-3xl font-bold tracking-tight text-ink sm:text-5xl lg:text-4xl short:!text-3xl">
               {account.displayName}
             </h1>
             {account.bio ? <p className="m-0 mt-1 text-sm text-muted">{account.bio}</p> : null}

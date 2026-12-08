@@ -13,7 +13,7 @@ export function SideRail({ className }: { className?: string }) {
       data-focus-hide
       aria-label={t("nav.main")}
       className={cn(
-        "sticky top-20 z-30 flex max-h-[calc(100dvh-6rem)] w-[4.75rem] shrink-0 flex-col gap-1 self-start overflow-y-auto rounded-card bg-canvas p-1.5 scrollbar-none",
+        "sticky top-20 z-30 flex max-h-[calc(100dvh-6rem)] w-[4.75rem] shrink-0 flex-col gap-1 self-start overflow-y-auto rounded-card bg-canvas p-1.5 scrollbar-none short:top-2 short:max-h-[calc(100dvh-1rem)] short:w-14",
         className
       )}
     >
@@ -26,12 +26,12 @@ export function SideRail({ className }: { className?: string }) {
             href={item.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex min-h-16 flex-col items-center justify-center gap-1 rounded-2xl px-1 text-center text-xs font-semibold leading-tight transition-colors",
+              "flex min-h-16 shrink-0 flex-col items-center justify-center gap-1 rounded-2xl px-1 text-center text-xs font-semibold leading-tight transition-colors short:min-h-11",
               active ? "bg-surface text-ink" : "text-muted hover:bg-surface-2 hover:text-ink"
             )}
           >
             <Icon aria-hidden="true" className="text-xl" />
-            {t(item.labelKey)}
+            <span className="short:sr-only">{t(item.labelKey)}</span>
           </Link>
         );
       })}

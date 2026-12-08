@@ -24,7 +24,7 @@ export default function About() {
         <span className="inline-flex rounded-full bg-surface-2 px-3.5 py-1.5 text-xs font-semibold text-muted">
           {t("about.eyebrow")}
         </span>
-        <h1 className="mt-5 max-w-4xl text-balance font-display text-4xl font-bold leading-[0.98] tracking-tight text-ink sm:text-6xl xl:text-7xl">
+        <h1 className="mt-5 max-w-4xl text-balance font-display text-4xl font-bold leading-[0.98] tracking-tight text-ink sm:text-6xl xl:text-7xl short:!text-4xl">
           {t("about.hero.title")}
         </h1>
         <p className="mb-0 mt-4 max-w-2xl text-balance text-base leading-relaxed text-muted sm:text-lg">

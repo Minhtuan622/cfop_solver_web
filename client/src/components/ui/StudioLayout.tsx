@@ -205,7 +205,7 @@ export function PageSplit({
     <div className={cn("grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16 xl:gap-24", className)}>
       <header className="min-w-0 lg:sticky lg:top-24 lg:self-start lg:pt-6">
         {eyebrow ? <p className="m-0 mb-3 text-sm font-semibold text-muted">{eyebrow}</p> : null}
-        <h1 className="m-0 text-balance font-display text-4xl font-bold leading-[0.98] tracking-tight text-ink sm:text-6xl xl:text-7xl">
+        <h1 className="m-0 text-balance font-display text-4xl font-bold leading-[0.98] tracking-tight text-ink sm:text-6xl xl:text-7xl short:!text-4xl">
           {title}
         </h1>
         {description ? (

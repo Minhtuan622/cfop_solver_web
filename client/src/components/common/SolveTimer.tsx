@@ -375,8 +375,8 @@ export function SolveTimer({
           className={cn(
             "mb-0 max-w-full font-display font-bold leading-none tracking-tight tabular-nums",
             isRunning
-              ? "text-[clamp(4.5rem,28cqw,28rem)]"
-              : "text-[clamp(4.5rem,30cqw,24rem)] tracking-[-0.05em]",
+              ? "text-[clamp(4.5rem,min(28cqw,55dvh),28rem)]"
+              : "text-[clamp(4.5rem,min(30cqw,38dvh),24rem)] tracking-[-0.05em] coarse:!text-[clamp(4.5rem,min(30cqw,31dvh),24rem)] short:!text-[clamp(3.5rem,28dvh,24rem)]",
             isInspection ? "text-warning" : "text-ink"
           )}
         >
