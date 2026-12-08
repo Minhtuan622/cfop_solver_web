@@ -21,6 +21,7 @@ import {
   MyCompetitionsPanel,
   NearbyPanel,
   PeoplePanel,
+  RankingsPanel,
   RecordsPanel,
   WcaCalendarFilters,
   WcaCompetitionList,
@@ -29,7 +30,7 @@ import {
 } from "@/features/wca";
 import { LiveCompetitionList } from "@/features/wca-live";
 
-const TABS = ["calendar", "live", "records", "mine", "nearby", "people", "community"] as const;
+const TABS = ["calendar", "live", "records", "rankings", "mine", "nearby", "people", "community"] as const;
 const WCA_LAYOUT_BLOCKS: readonly BlockDef[] = TABS.map(id => ({ id, presets: ["focus", "balanced", "analysis"] }));
 const WCA_CALENDAR_URL = "https://www.worldcubeassociation.org/competitions";
 
@@ -169,6 +170,10 @@ export default function WcaCompetitions() {
       ) : tab === "records" ? (
         <div role="tabpanel" id="wca-panel-records" aria-labelledby="wca-tab-records">
           <RecordsPanel />
+        </div>
+      ) : tab === "rankings" ? (
+        <div role="tabpanel" id="wca-panel-rankings" aria-labelledby="wca-tab-rankings">
+          <RankingsPanel />
         </div>
       ) : tab === "mine" ? (
         <div role="tabpanel" id="wca-panel-mine" aria-labelledby="wca-tab-mine">

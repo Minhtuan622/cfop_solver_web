@@ -3,6 +3,7 @@ export { WcaCompetitionList } from "./components/WcaCompetitionList";
 export { CommunityPanel } from "./components/CommunityPanel";
 export { NearbyPanel } from "./components/NearbyPanel";
 export { RecordsPanel } from "./components/RecordsPanel";
+export { RankingsPanel } from "./components/RankingsPanel";
 export { PeoplePanel } from "./components/PeoplePanel";
 export { MyCompetitionsPanel } from "./components/MyCompetitionsPanel";
 export { WcaCompetitionRow } from "./components/WcaCompetitionRow";
