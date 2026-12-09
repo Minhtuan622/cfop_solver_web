@@ -34,9 +34,11 @@ const PAGES = [
   { file: "home.png", path: "/" },
   { file: "timer.png", path: "/timer" },
   { file: "results.png", path: "/history", seed: DEMO_SOLVES },
-  { file: "study.png", path: "/study", waitForText: "CASE ĐANG HỌC" },
+  { file: "study.png", path: "/learn" },
   { file: "settings.png", path: "/settings" },
 ];
+
+const SHARED_SCRAMBLE = "R2 B2 U2 F2 R2 B2 L' U2 L D2 L' B2 F U B R2 U2 B2 R' D2";
 
 mkdirSync(OUT, { recursive: true });
 
@@ -110,15 +112,10 @@ for (const item of PAGES) {
   console.log(`✓ ${OUT}/${item.file}`);
 }
 
-await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded" });
-await page.locator("#home-scramble").fill(
-  "R2 B2 U2 F2 R2 B2 L' U2 L D2 L' B2 F U B R2 U2 B2 R' D2"
-);
-await page.getByRole("button", { name: /Tìm cách giải/ }).click();
-await page.getByText(/^\d+ nước · \d+ bước$/).first().waitFor({
-  timeout: 180_000,
-});
-await page.waitForTimeout(1_000);
+// Link chia sẻ vào thẳng màn "Làm theo" và tự giải bằng bộ giải Rust/WASM.
+await page.goto(`${BASE}/?k=cfop&s=${encodeURIComponent(SHARED_SCRAMBLE)}`, { waitUntil: "domcontentloaded" });
+await page.getByText(/\d+ nước/).first().waitFor({ timeout: 180_000 }).catch(() => console.warn("⚠ solver-solution: chưa thấy lời giải, vẫn chụp ảnh"));
+await page.waitForTimeout(1_500);
 await page.screenshot({ path: `${OUT}/solver-solution.png`, fullPage: false });
 console.log(`✓ ${OUT}/solver-solution.png`);
 

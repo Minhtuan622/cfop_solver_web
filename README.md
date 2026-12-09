@@ -15,11 +15,11 @@ Thử ứng dụng trực tiếp: [cfop-solver.studio](https://cfop-solver.studi
 |---------|----------------|---------|
 | ![Trang giải Rubik](docs/screenshots/home.png) | ![Lời giải](docs/screenshots/solver-solution.png) | ![Bấm giờ](docs/screenshots/timer.png) |
 
-| Kết quả | Học thêm | Cài đặt |
+| Kết quả | Lộ trình học | Cài đặt |
 |---------|----------|---------|
-| ![Kết quả](docs/screenshots/results.png) | ![Học thêm](docs/screenshots/study.png) | ![Cài đặt](docs/screenshots/settings.png) |
+| ![Kết quả](docs/screenshots/results.png) | ![Lộ trình học](docs/screenshots/study.png) | ![Cài đặt](docs/screenshots/settings.png) |
 
-Ảnh được sinh lại bằng `node scripts/capture-screenshots.mjs` khi dev server đang chạy. Trang Kết quả được chụp với dữ liệu demo (8 lượt giải 3×3 được nạp vào `localStorage`) để thể hiện chỉ số, biểu đồ xu hướng và danh sách lượt giải; các trang khác dùng trạng thái mặc định của ứng dụng.
+Ảnh (giao diện "giấy ấm" hiện tại) được sinh lại bằng `node scripts/capture-screenshots.mjs` khi dev server đang chạy. Trang Kết quả được chụp với dữ liệu demo (8 lượt giải 3×3 được nạp vào `localStorage`) để thể hiện chỉ số, biểu đồ xu hướng và danh sách lượt giải; các trang khác dùng trạng thái mặc định của ứng dụng.
 
 ### Chế độ tối (dark mode)
 
