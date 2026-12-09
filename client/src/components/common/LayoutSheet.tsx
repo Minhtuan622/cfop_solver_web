@@ -1,7 +1,8 @@
 import {
   DndContext,
   KeyboardSensor,
-  PointerSensor,
+  MouseSensor,
+  TouchSensor,
   closestCenter,
   useSensor,
   useSensors,
@@ -16,12 +17,11 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useState } from "react";
-import { ChevronDown, ChevronUp, GripVertical, X } from "@/components/ui/Icon";
+import { GripVertical, X } from "@/components/ui/Icon";
 import { Input } from "@/components/ui/FormControls";
 import { Button } from "@/components/ui/Button";
 import { Sheet } from "@/components/ui/Sheet";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
 import { LAYOUT_PRESETS, MAX_CUSTOM_NAME_LENGTH, type CustomLayoutControls, type DeviceLayoutControls, type LayoutPreset } from "@/lib/layoutPrefs";
 import { cn } from "@/lib/utils";
 
@@ -50,7 +50,6 @@ type LayoutSheetProps = {
   device?: DeviceLayoutControls;
 };
 
-const COARSE_QUERY = "(pointer: coarse)";
 
 function BlockSwitch({ block, onToggle }: { block: LayoutBlockItem; onToggle: (visible: boolean) => void }) {
   if (block.locked) return null;
@@ -73,18 +72,10 @@ function BlockSwitch({ block, onToggle }: { block: LayoutBlockItem; onToggle: (v
 
 function BlockRow({
   block,
-  index,
-  count,
-  coarse,
   onToggle,
-  onMove,
 }: {
   block: LayoutBlockItem;
-  index: number;
-  count: number;
-  coarse: boolean;
   onToggle: (visible: boolean) => void;
-  onMove: (delta: number) => void;
 }) {
   const { t } = useLanguage();
   const sortable = useSortable({ id: block.id });
@@ -98,42 +89,22 @@ function BlockRow({
       style={style}
       className={cn(
         "flex items-center gap-2 rounded-panel bg-surface-2 px-2 py-1.5",
-        sortable.isDragging && "relative z-10 bg-surface-3"
+        sortable.isDragging && "relative z-10 bg-surface-3 shadow-lg"
       )}
     >
-      {coarse ? (
-        <span className="flex shrink-0 flex-col">
-          <button
-            type="button"
-            className="grid size-6 place-items-center text-muted disabled:opacity-30"
-            disabled={index === 0}
-            aria-label={`${t("layout.moveUp")}: ${block.label}`}
-            onClick={() => onMove(-1)}
-          >
-            <ChevronUp aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            className="grid size-6 place-items-center text-muted disabled:opacity-30"
-            disabled={index === count - 1}
-            aria-label={`${t("layout.moveDown")}: ${block.label}`}
-            onClick={() => onMove(1)}
-          >
-            <ChevronDown aria-hidden="true" />
-          </button>
-        </span>
-      ) : (
-        <button
-          type="button"
-          ref={sortable.setActivatorNodeRef}
-          className="grid size-8 shrink-0 cursor-grab touch-none place-items-center text-muted"
-          aria-label={`${t("layout.drag")}: ${block.label}`}
-          {...sortable.attributes}
-          {...sortable.listeners}
-        >
-          <GripVertical aria-hidden="true" />
-        </button>
-      )}
+      <button
+        type="button"
+        ref={sortable.setActivatorNodeRef}
+        className="grid size-8 shrink-0 cursor-grab touch-none place-items-center text-muted"
+        aria-label={`${t("layout.drag")}: ${block.label}`}
+        // CSS chung đặt touch-action: manipulation cho mọi button và thắng class touch-none,
+        // nên phải đặt inline; không thì điện thoại cuộn trang thay vì kéo.
+        style={{ touchAction: "none" }}
+        {...sortable.attributes}
+        {...sortable.listeners}
+      >
+        <GripVertical aria-hidden="true" />
+      </button>
       <span className="min-w-0 flex-1 text-sm font-medium text-ink">
         {block.label}
       </span>
@@ -222,7 +193,7 @@ function SavedLayouts({ custom }: { custom: CustomLayoutControls }) {
   );
 }
 
-/** Bố cục của một trang: chọn preset, bật/tắt khối, kéo (hoặc bấm lên/xuống trên cảm ứng) để đổi thứ tự. */
+/** Bố cục của một trang: chọn preset, bật/tắt khối, kéo tay nắm để đổi thứ tự (chuột, cảm ứng, hoặc phím Space + mũi tên). */
 export function LayoutSheet({
   open,
   onOpenChange,
@@ -240,9 +211,11 @@ export function LayoutSheet({
   device,
 }: LayoutSheetProps) {
   const { t } = useLanguage();
-  const coarse = useMediaQuery(COARSE_QUERY);
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+    // Chuột và cảm ứng tách riêng: Safari iOS gửi touch ổn định hơn pointer. Tay nắm có touch-none
+    // nên chạm rồi kéo là kéo luôn, không cuộn trang.
+    useSensor(MouseSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(TouchSensor, { activationConstraint: { distance: 4 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
   );
   const ids = blocks.map(block => block.id);
@@ -296,15 +269,11 @@ export function LayoutSheet({
           >
             <SortableContext items={ids} strategy={verticalListSortingStrategy}>
               <ul className="m-0 flex list-none flex-col gap-2 p-0">
-                {blocks.map((block, index) => (
+                {blocks.map(block => (
                   <BlockRow
                     key={block.id}
                     block={block}
-                    index={index}
-                    count={blocks.length}
-                    coarse={coarse}
                     onToggle={visible => onToggle(block.id, visible)}
-                    onMove={delta => moveTo(index, index + delta)}
                   />
                 ))}
               </ul>

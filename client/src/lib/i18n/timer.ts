@@ -506,8 +506,6 @@ export const timerWords: Dictionary = {
   "layout.deleteSaved": ["Xóa bố cục đã lưu", "Delete saved layout"],
   "layout.savedFull": ["Đã đủ 5 bố cục. Xóa bớt để lưu thêm.", "5 layouts saved. Delete one to save another."],
   "layout.drag": ["Kéo để đổi thứ tự", "Drag to reorder"],
-  "layout.moveUp": ["Lên", "Move up"],
-  "layout.moveDown": ["Xuống", "Move down"],
   "layout.block.stats": ["Thống kê", "Stats"],
   "layout.block.phase": ["Thanh giai đoạn", "Phase bar"],
   "layout.block.cube": ["Hình khối", "Cube preview"],
