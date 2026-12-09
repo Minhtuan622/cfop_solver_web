@@ -31,7 +31,7 @@ export type {
 type Family = string;
 
 const DEFAULT_FAMILY_OPTIONS = [
-  { value: "all", label: "ALL · ZBLL + 1LLL" },
+  { value: "all", label: "ALL" },
   { value: "zbll", label: "ZBLL" },
   { value: "1lll", label: "1LLL" },
 ] as const;
@@ -264,7 +264,7 @@ export function CatalogExplorer({
             <Select
               id="study-catalog-family"
               aria-label={t("study.familySelect")}
-              className="sm:w-72"
+              className="sm:w-40"
               value={family}
               onChange={event => switchFamily(event.target.value)}
             >
