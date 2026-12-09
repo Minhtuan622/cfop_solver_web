@@ -61,7 +61,7 @@ function BlockSwitch({ block, onToggle }: { block: LayoutBlockItem; onToggle: (v
       aria-checked={block.visible}
       aria-label={block.label}
       onClick={() => onToggle(!block.visible)}
-      className="grid shrink-0 place-items-center rounded-full focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/20"
+      className="grid shrink-0 place-items-center rounded-full"
     >
       {/* Màn cảm ứng nới nút lên 44px để dễ chạm; công tắc vẽ bên trong nên vẫn giữ đúng hình. */}
       <span aria-hidden="true" className={cn("relative block h-6 w-10 rounded-full transition-colors", block.visible ? "bg-ink" : "bg-surface-3")}>
