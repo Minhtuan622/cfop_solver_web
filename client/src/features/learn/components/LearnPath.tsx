@@ -280,6 +280,7 @@ export function LearnPath() {
         onReorder={layoutPrefs.setOrder}
         onReset={layoutPrefs.reset}
         custom={layoutPrefs.custom}
+        device={layoutPrefs.device}
       />
     </div>
   );

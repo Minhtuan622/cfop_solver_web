@@ -119,6 +119,7 @@ export default function WcaCompetitionPage() {
         onReorder={order => layoutPrefs.setOrder([...order, "sidebar"])}
         onReset={layoutPrefs.reset}
         custom={layoutPrefs.custom}
+        device={layoutPrefs.device}
       />
     </div>
   );

@@ -1,7 +1,8 @@
 import {
   DndContext,
   KeyboardSensor,
-  PointerSensor,
+  MouseSensor,
+  TouchSensor,
   closestCenter,
   useSensor,
   useSensors,
@@ -16,13 +17,12 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useState } from "react";
-import { ChevronDown, ChevronUp, GripVertical, X } from "@/components/ui/Icon";
+import { GripVertical, X } from "@/components/ui/Icon";
 import { Input } from "@/components/ui/FormControls";
 import { Button } from "@/components/ui/Button";
 import { Sheet } from "@/components/ui/Sheet";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
-import { LAYOUT_PRESETS, MAX_CUSTOM_NAME_LENGTH, type CustomLayoutControls, type LayoutPreset } from "@/lib/layoutPrefs";
+import { LAYOUT_PRESETS, MAX_CUSTOM_NAME_LENGTH, type CustomLayoutControls, type DeviceLayoutControls, type LayoutPreset } from "@/lib/layoutPrefs";
 import { cn } from "@/lib/utils";
 
 /** `locked`: khối luôn hiện (không có công tắc), chỉ đổi được vị trí. */
@@ -46,9 +46,10 @@ type LayoutSheetProps = {
   onReset: () => void;
   /** Bố cục đã lưu tên: áp, lưu mới, xóa. */
   custom?: CustomLayoutControls;
+  /** Bố cục riêng cho loại thiết bị đang dùng. */
+  device?: DeviceLayoutControls;
 };
 
-const COARSE_QUERY = "(pointer: coarse)";
 
 function BlockSwitch({ block, onToggle }: { block: LayoutBlockItem; onToggle: (visible: boolean) => void }) {
   if (block.locked) return null;
@@ -59,27 +60,22 @@ function BlockSwitch({ block, onToggle }: { block: LayoutBlockItem; onToggle: (v
       aria-checked={block.visible}
       aria-label={block.label}
       onClick={() => onToggle(!block.visible)}
-      className={cn("relative h-6 w-10 shrink-0 rounded-full transition-colors", block.visible ? "bg-ink" : "bg-surface-3")}
+      className="grid shrink-0 place-items-center rounded-full"
     >
-      <span className={cn("absolute top-1 size-4 rounded-full bg-surface transition-all", block.visible ? "left-5" : "left-1")} />
+      {/* Màn cảm ứng nới nút lên 44px để dễ chạm; công tắc vẽ bên trong nên vẫn giữ đúng hình. */}
+      <span aria-hidden="true" className={cn("relative block h-6 w-10 rounded-full transition-colors", block.visible ? "bg-ink" : "bg-surface-3")}>
+        <span className={cn("absolute top-1 size-4 rounded-full bg-surface transition-all", block.visible ? "left-5" : "left-1")} />
+      </span>
     </button>
   );
 }
 
 function BlockRow({
   block,
-  index,
-  count,
-  coarse,
   onToggle,
-  onMove,
 }: {
   block: LayoutBlockItem;
-  index: number;
-  count: number;
-  coarse: boolean;
   onToggle: (visible: boolean) => void;
-  onMove: (delta: number) => void;
 }) {
   const { t } = useLanguage();
   const sortable = useSortable({ id: block.id });
@@ -93,47 +89,41 @@ function BlockRow({
       style={style}
       className={cn(
         "flex items-center gap-2 rounded-panel bg-surface-2 px-2 py-1.5",
-        sortable.isDragging && "relative z-10 bg-surface-3"
+        sortable.isDragging && "relative z-10 bg-surface-3 shadow-lg"
       )}
     >
-      {coarse ? (
-        <span className="flex shrink-0 flex-col">
-          <button
-            type="button"
-            className="grid size-6 place-items-center text-muted disabled:opacity-30"
-            disabled={index === 0}
-            aria-label={`${t("layout.moveUp")}: ${block.label}`}
-            onClick={() => onMove(-1)}
-          >
-            <ChevronUp aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            className="grid size-6 place-items-center text-muted disabled:opacity-30"
-            disabled={index === count - 1}
-            aria-label={`${t("layout.moveDown")}: ${block.label}`}
-            onClick={() => onMove(1)}
-          >
-            <ChevronDown aria-hidden="true" />
-          </button>
-        </span>
-      ) : (
-        <button
-          type="button"
-          ref={sortable.setActivatorNodeRef}
-          className="grid size-8 shrink-0 cursor-grab touch-none place-items-center text-muted"
-          aria-label={`${t("layout.drag")}: ${block.label}`}
-          {...sortable.attributes}
-          {...sortable.listeners}
-        >
-          <GripVertical aria-hidden="true" />
-        </button>
-      )}
+      <button
+        type="button"
+        ref={sortable.setActivatorNodeRef}
+        className="grid size-8 shrink-0 cursor-grab touch-none place-items-center text-muted"
+        aria-label={`${t("layout.drag")}: ${block.label}`}
+        // CSS chung đặt touch-action: manipulation cho mọi button và thắng class touch-none,
+        // nên phải đặt inline; không thì điện thoại cuộn trang thay vì kéo.
+        style={{ touchAction: "none" }}
+        {...sortable.attributes}
+        {...sortable.listeners}
+      >
+        <GripVertical aria-hidden="true" />
+      </button>
       <span className="min-w-0 flex-1 text-sm font-medium text-ink">
         {block.label}
       </span>
       <BlockSwitch block={block} onToggle={onToggle} />
     </li>
+  );
+}
+
+function DeviceSwitch({ device }: { device: DeviceLayoutControls }) {
+  const { t } = useLanguage();
+  const label = t(`layout.device.${device.type}`);
+  return (
+    <section className="flex items-center gap-3 rounded-panel bg-surface-2 px-3 py-2">
+      <div className="min-w-0 flex-1">
+        <p className="m-0 text-sm font-medium text-ink">{label}</p>
+        <p className="m-0 text-xs text-muted">{device.separate ? t("layout.device.on") : t("layout.device.off")}</p>
+      </div>
+      <BlockSwitch block={{ id: "device", label, visible: device.separate }} onToggle={device.setSeparate} />
+    </section>
   );
 }
 
@@ -203,7 +193,7 @@ function SavedLayouts({ custom }: { custom: CustomLayoutControls }) {
   );
 }
 
-/** Bố cục của một trang: chọn preset, bật/tắt khối, kéo (hoặc bấm lên/xuống trên cảm ứng) để đổi thứ tự. */
+/** Bố cục của một trang: chọn preset, bật/tắt khối, kéo tay nắm để đổi thứ tự (chuột, cảm ứng, hoặc phím Space + mũi tên). */
 export function LayoutSheet({
   open,
   onOpenChange,
@@ -218,11 +208,14 @@ export function LayoutSheet({
   onReorder,
   onReset,
   custom,
+  device,
 }: LayoutSheetProps) {
   const { t } = useLanguage();
-  const coarse = useMediaQuery(COARSE_QUERY);
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+    // Chuột và cảm ứng tách riêng: Safari iOS gửi touch ổn định hơn pointer. Tay nắm có touch-none
+    // nên chạm rồi kéo là kéo luôn, không cuộn trang.
+    useSensor(MouseSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(TouchSensor, { activationConstraint: { distance: 4 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
   );
   const ids = blocks.map(block => block.id);
@@ -239,6 +232,7 @@ export function LayoutSheet({
   return (
     <Sheet open={open} onOpenChange={onOpenChange} title={title}>
       <div className="flex flex-col gap-4 px-2 pb-2 pt-1">
+        {device ? <DeviceSwitch device={device} /> : null}
         {presets.length ? (
         <section className="flex flex-col gap-2">
           <h3 className="m-0 px-1 text-xs font-semibold text-muted">
@@ -275,15 +269,11 @@ export function LayoutSheet({
           >
             <SortableContext items={ids} strategy={verticalListSortingStrategy}>
               <ul className="m-0 flex list-none flex-col gap-2 p-0">
-                {blocks.map((block, index) => (
+                {blocks.map(block => (
                   <BlockRow
                     key={block.id}
                     block={block}
-                    index={index}
-                    count={blocks.length}
-                    coarse={coarse}
                     onToggle={visible => onToggle(block.id, visible)}
-                    onMove={delta => moveTo(index, index + delta)}
                   />
                 ))}
               </ul>

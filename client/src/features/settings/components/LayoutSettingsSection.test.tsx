@@ -19,6 +19,7 @@ beforeEach(() => {
     JSON.stringify({
       timer: { preset: "focus", overrides: {}, order: [], custom: [{ id: "x", name: "Thi", preset: "focus", overrides: {}, order: [] }] },
       history: { preset: "balanced", overrides: { summary: false }, order: [] },
+      daily: { preset: "balanced", overrides: {}, order: [], devices: { phone: { preset: "focus", overrides: {}, order: [] } } },
     })
   );
 });
@@ -28,6 +29,10 @@ describe("Cài đặt: bố cục các trang", () => {
   it("marks customized pages and resets one", () => {
     renderSection();
     const resetHistory = screen.getByRole("button", { name: /(Đặt lại|Reset): (Kết quả|Results)/ });
+    expect(screen.getByRole("button", { name: /(Đặt lại|Reset): (Trang chủ|Home)/ })).toBeDisabled();
+    expect(screen.getByText(/· (riêng cho điện thoại|separate for phones)$/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /(Đặt lại|Reset): (Hằng ngày|Daily)/ }));
+    expect(screen.queryByText(/· (riêng cho điện thoại|separate for phones)$/)).toBeNull();
     expect(screen.getByRole("button", { name: /(Đặt lại|Reset): (Hằng ngày|Daily)/ })).toBeDisabled();
     fireEvent.click(resetHistory);
     expect(resetHistory).toBeDisabled();
