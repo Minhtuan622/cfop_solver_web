@@ -180,7 +180,10 @@ export function isPageCustomized(raw: unknown): boolean {
     value.preset !== DEFAULT_PAGE_LAYOUT.preset ||
     Object.keys(value.overrides).length > 0 ||
     value.order.length > 0 ||
-    DEVICE_TYPES.some(device => value.devices?.[device])
+    DEVICE_TYPES.some(device => {
+      const own = value.devices?.[device];
+      return own && (own.preset !== DEFAULT_PAGE_LAYOUT.preset || Object.keys(own.overrides).length > 0 || own.order.length > 0);
+    })
   );
 }
 
@@ -223,13 +226,22 @@ export function resetAllStoredLayouts() {
 export function mergeLayoutStores(newer: Record<string, unknown> | undefined, older: Record<string, unknown> | undefined) {
   const merged: Record<string, unknown> = { ...older, ...newer };
   for (const pageId of Object.keys(newer ?? {})) {
-    const olderCustom = pageLayoutSchema.safeParse(older?.[pageId] ?? {}).data?.custom ?? [];
-    if (!olderCustom.length) continue;
+    const olderValue = pageLayoutSchema.safeParse(older?.[pageId] ?? {}).data;
+    const olderCustom = olderValue?.custom ?? [];
+    const olderDevices = olderValue?.devices ?? {};
+    if (!olderCustom.length && !Object.keys(olderDevices).length) continue;
     const entry = newer![pageId];
-    const newerCustom = pageLayoutSchema.safeParse(entry ?? {}).data?.custom ?? [];
+    const newerValue = pageLayoutSchema.safeParse(entry ?? {}).data;
+    const newerCustom = newerValue?.custom ?? [];
     const ids = new Set(newerCustom.map(item => item.id));
     const custom = [...newerCustom, ...olderCustom.filter(item => !ids.has(item.id))].slice(0, MAX_CUSTOM_LAYOUTS);
-    merged[pageId] = { ...(entry && typeof entry === "object" ? entry : {}), custom };
+    // Bố cục riêng của một loại thiết bị chỉ có ở phía cũ hơn vẫn được giữ.
+    const devices = { ...olderDevices, ...(newerValue?.devices ?? {}) };
+    merged[pageId] = {
+      ...(entry && typeof entry === "object" ? entry : {}),
+      ...(custom.length ? { custom } : {}),
+      ...(Object.keys(devices).length ? { devices } : {}),
+    };
   }
   return merged;
 }
@@ -261,10 +273,20 @@ export function useLayoutPrefs(pageId: string, defs: readonly BlockDef[], device
     [pageId, defs]
   );
 
+  // Ghi đè lên bản đang lưu (có thể vừa được đồng bộ từ máy khác), không phải bản đọc lúc mở trang.
+  const fresh = () => readPageLayout(pageId, defs);
   const update = (next: PageLayout) => {
     const arrangement = { preset: next.preset, overrides: next.overrides, order: next.order };
-    const base = { ...stored, custom: next.custom };
-    save(own ? { ...base, devices: { ...stored.devices, [device]: arrangement } } : { ...base, ...arrangement });
+    const current = fresh();
+    const base = { ...current, custom: next.custom };
+    save(own ? { ...base, devices: { ...current.devices, [device]: arrangement } } : { ...base, ...arrangement });
+  };
+  const setSeparate = (separate: boolean) => {
+    const current = fresh();
+    const devices = { ...current.devices };
+    if (separate) devices[device] = { preset: layout.preset, overrides: layout.overrides, order: layout.order };
+    else delete devices[device];
+    save({ ...current, devices });
   };
 
   const orderedDefs = orderBlocks(layout.order, defs)
@@ -283,17 +305,13 @@ export function useLayoutPrefs(pageId: string, defs: readonly BlockDef[], device
     setVisible: (id: string, visible: boolean) =>
       update({ ...layout, overrides: { ...layout.overrides, [id]: visible } }),
     setOrder: (order: string[]) => update({ ...layout, order }),
-    reset: () => update({ ...DEFAULT_PAGE_LAYOUT, custom: layout.custom }),
+    /** Có bố cục riêng thì "Đặt lại" là quay về theo bố cục chung; không thì đưa bố cục chung về mặc định. */
+    reset: () => (own ? setSeparate(false) : update({ ...DEFAULT_PAGE_LAYOUT, custom: layout.custom })),
     device: {
       type: device,
       separate: Boolean(own),
       /** Bật: chép bố cục đang thấy thành bố cục riêng của thiết bị này. Tắt: quay về bố cục chung. */
-      setSeparate: (separate: boolean) => {
-        const devices = { ...stored.devices };
-        if (separate) devices[device] = { preset: layout.preset, overrides: layout.overrides, order: layout.order };
-        else delete devices[device];
-        save({ ...stored, devices });
-      },
+      setSeparate,
     },
     custom: {
       items: layout.custom ?? [],

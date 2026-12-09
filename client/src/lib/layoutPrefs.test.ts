@@ -211,5 +211,34 @@ describe("per-device layouts", () => {
     touchPoints = 0;
     expect(currentLayoutDevice()).toBe("desktop");
     ua.mockRestore();
+    delete (navigator as { maxTouchPoints?: number }).maxTouchPoints;
+  });
+
+  it("switching on alone is not 'customized'; reset on a separate device follows the shared layout again", () => {
+    const phone = renderHook(() => useLayoutPrefs("page", defs, "phone"));
+    act(() => phone.result.current.device.setSeparate(true));
+    expect(isPageCustomized(readLayoutStore().page)).toBe(false);
+    act(() => phone.result.current.setPreset("focus"));
+    expect(isPageCustomized(readLayoutStore().page)).toBe(true);
+    act(() => phone.result.current.reset());
+    expect(phone.result.current.device.separate).toBe(false);
+    expect(separateDevices(readLayoutStore().page)).toEqual([]);
+  });
+
+  it("an open page keeps device layouts that sync wrote after it opened", () => {
+    const desktop = renderHook(() => useLayoutPrefs("page", defs, "desktop"));
+    localStorage.setItem(LAYOUT_STORAGE_KEY, JSON.stringify({ page: { preset: "balanced", overrides: {}, order: [], devices: { phone: { preset: "focus", overrides: {}, order: [] } } } }));
+    act(() => desktop.result.current.setVisible("a", false));
+    expect(separateDevices(readLayoutStore().page)).toEqual(["phone"]);
+  });
+
+  it("sync keeps a device layout that only the older side has", () => {
+    const own = { preset: "focus", overrides: {}, order: [] };
+    const merged = mergeLayoutStores(
+      { page: { preset: "analysis", overrides: {}, order: [], devices: { desktop: own } } },
+      { page: { preset: "balanced", overrides: {}, order: [], devices: { phone: own } } }
+    );
+    expect(separateDevices(merged.page)).toEqual(["phone", "desktop"]);
+    expect((merged.page as { preset: string }).preset).toBe("analysis");
   });
 });

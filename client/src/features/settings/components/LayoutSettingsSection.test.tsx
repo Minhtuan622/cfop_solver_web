@@ -31,6 +31,9 @@ describe("Cài đặt: bố cục các trang", () => {
     const resetHistory = screen.getByRole("button", { name: /(Đặt lại|Reset): (Kết quả|Results)/ });
     expect(screen.getByRole("button", { name: /(Đặt lại|Reset): (Trang chủ|Home)/ })).toBeDisabled();
     expect(screen.getByText(/· (riêng cho điện thoại|separate for phones)$/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /(Đặt lại|Reset): (Hằng ngày|Daily)/ }));
+    expect(screen.queryByText(/· (riêng cho điện thoại|separate for phones)$/)).toBeNull();
+    expect(screen.getByRole("button", { name: /(Đặt lại|Reset): (Hằng ngày|Daily)/ })).toBeDisabled();
     fireEvent.click(resetHistory);
     expect(resetHistory).toBeDisabled();
     expect(readLayoutStore().history).toMatchObject({ preset: "balanced", overrides: {} });
