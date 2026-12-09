@@ -2,6 +2,7 @@ import { Unzip, UnzipInflate } from "fflate";
 import {
   EXPORT_EVENT_IDS,
   exportKeys,
+  type ExportCompetitionScrambles,
   type ExportCountEntry,
   type ExportMeta,
   type ExportPodiumEntry,
@@ -17,9 +18,15 @@ const EVENTS = new Set<string>(EXPORT_EVENT_IDS);
 const WORLD_TOP = 100;
 const COUNTRY_TOP = 300;
 const STATS_TOP = 10;
+const ROUND_ORDER = ["0", "d", "1", "e", "2", "g", "3", "b", "c", "f"];
+/** Countries whose competitions keep their scrambles. The whole table is too large to store, so it is limited to what the site's users look at. */
+const SCRAMBLE_COUNTRIES = (process.env.WCA_SCRAMBLES_COUNTRIES ?? "VN").split(",").map(value => value.trim()).filter(Boolean);
+const keepsScrambles = (country: string) => SCRAMBLE_COUNTRIES.some(code => (code === "VN" ? isVnCountry(country) : code === country));
+const naturalCompare = (left: string, right: string) => left.localeCompare(right, "en", { numeric: true });
 
 type Person = { name: string; country: string };
 type RankRow = { personId: string; eventId: string; type: ExportRankType; best: number; worldRank: number; countryRank: number };
+type ScrambleRow = { eventId: string; roundTypeId: string; groupId: string; extra: boolean; num: number; scramble: string };
 type TaggedRow = { eventId: string; type: ExportRankType; value: number; personId: string; competitionId: string };
 
 const isVnCountry = (value: string) => value === "VN" || value === "Vietnam";
@@ -40,13 +47,15 @@ export class ExportIngest {
   private readonly vnNrCount = new Map<string, number>();
   private readonly vnPodiums = new Map<string, [number, number, number]>();
   private readonly vnPerCompetition = new Map<string, Set<string>>();
+  private readonly scrambleCompetitions = new Set<string>();
+  private readonly scrambleRows = new Map<string, ScrambleRow[]>();
   private filesSeen = new Set<string>();
   private resultsSeen = false;
 
   /** Feeds one file of the export; `name` is the entry name inside the zip. */
   fileReader(name: string): TsvReader | null {
     const base = name.toLowerCase().split("/").pop() ?? "";
-    const kind = ["persons", "countries", "competitions", "ranks_single", "ranks_average", "results"].find(key => base.endsWith(`${key}.tsv`));
+    const kind = ["persons", "countries", "competitions", "ranks_single", "ranks_average", "results", "scrambles"].find(key => base.endsWith(`${key}.tsv`));
     if (!kind) return null;
     this.filesSeen.add(kind);
     let handler: (row: string[]) => void = () => undefined;
@@ -80,8 +89,10 @@ export class ExportIngest {
     }
     if (kind === "competitions") {
       const c = requireColumns(kind, header, { id: ["id"], year: ["year"], month: ["month"], day: ["day"] });
+      const countryColumn = findColumn(header, "country_id", "country_iso2");
       return row => {
         const id = row[c.id];
+        if (id && countryColumn >= 0 && keepsScrambles(row[countryColumn] ?? "")) this.scrambleCompetitions.add(id);
         if (id) this.competitionDate.set(id, `${String(row[c.year]).padStart(4, "0")}-${String(row[c.month]).padStart(2, "0")}-${String(row[c.day]).padStart(2, "0")}`);
       };
     }
@@ -96,6 +107,28 @@ export class ExportIngest {
         const best = toInt(row[c.best]);
         if (best <= 0 || (worldRank > WORLD_TOP && countryRank > COUNTRY_TOP)) return;
         this.ranks.push({ personId: row[c.person] ?? "", eventId, type, best, worldRank, countryRank });
+      };
+    }
+    if (kind === "scrambles") {
+      const c = requireColumns(kind, header, {
+        competition: ["competition_id"],
+        event: ["event_id"],
+        round: ["round_type_id"],
+        group: ["group_id"],
+        extra: ["is_extra"],
+        num: ["scramble_num"],
+        scramble: ["scramble"],
+      });
+      return row => {
+        if (row.length < header.length) return;
+        const competitionId = row[c.competition] ?? "";
+        const eventId = row[c.event] ?? "";
+        if (!this.scrambleCompetitions.has(competitionId) || !EVENTS.has(eventId)) return;
+        const scramble = (row[c.scramble] ?? "").replace(/\\n/g, " ").replace(/\s+/g, " ").trim();
+        if (!scramble) return;
+        const rows = this.scrambleRows.get(competitionId) ?? [];
+        rows.push({ eventId, roundTypeId: row[c.round] ?? "", groupId: row[c.group] ?? "", extra: row[c.extra] === "1" || row[c.extra] === "true", num: toInt(row[c.num]), scramble });
+        this.scrambleRows.set(competitionId, rows);
       };
     }
     this.resultsSeen = true;
@@ -159,7 +192,7 @@ export class ExportIngest {
     for (const needed of ["persons", "ranks_single", "ranks_average", "results", "competitions"])
       if (!this.filesSeen.has(needed)) throw new Error(`WCA export is missing ${needed}.tsv`);
     const snapshots = new Map<string, unknown>();
-    const meta: ExportMeta = { exportDate, formatVersion, ingestedAt: now };
+    const meta: ExportMeta = { exportDate, formatVersion, ingestedAt: now, scrambles: true };
     snapshots.set(exportKeys.meta, meta);
 
     for (const type of ["single", "average"] as const) {
@@ -196,7 +229,31 @@ export class ExportIngest {
     }
 
     snapshots.set(exportKeys.vnStats, this.buildVnStats());
+    for (const [competitionId, rows] of this.scrambleRows) snapshots.set(exportKeys.scrambles(competitionId), this.buildScrambles(rows));
     return snapshots;
+  }
+
+  private buildScrambles(rows: ScrambleRow[]): ExportCompetitionScrambles {
+    const roundIndex = (roundTypeId: string) => {
+      const index = ROUND_ORDER.indexOf(roundTypeId);
+      return index < 0 ? ROUND_ORDER.length : index;
+    };
+    const events = EXPORT_EVENT_IDS.flatMap(eventId => {
+      const ofEvent = rows.filter(row => row.eventId === eventId);
+      if (ofEvent.length === 0) return [];
+      const roundTypes = [...new Set(ofEvent.map(row => row.roundTypeId))].sort((l, r) => roundIndex(l) - roundIndex(r));
+      const rounds = roundTypes.map(roundTypeId => {
+        const ofRound = ofEvent.filter(row => row.roundTypeId === roundTypeId);
+        const groupIds = [...new Set(ofRound.map(row => row.groupId))].sort(naturalCompare);
+        const groups = groupIds.map(id => {
+          const ofGroup = ofRound.filter(row => row.groupId === id).sort((l, r) => l.num - r.num);
+          return { id, scrambles: ofGroup.filter(row => !row.extra).map(row => row.scramble), extras: ofGroup.filter(row => row.extra).map(row => row.scramble) };
+        });
+        return { roundTypeId, groups };
+      });
+      return [{ eventId, rounds }];
+    });
+    return { events };
   }
 
   private topCounts(source: Map<string, number>): ExportCountEntry[] {

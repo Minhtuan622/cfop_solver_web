@@ -6,9 +6,10 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { CompetitionResultsView } from "./CompetitionResultsView";
 import { PsychSheetView } from "./PsychSheetView";
 import { RoundsView } from "./RoundsView";
+import { ScramblesView } from "./ScramblesView";
 import { ScheduleView } from "./ScheduleView";
 
-const SECTIONS = ["results", "psych", "schedule", "rounds"] as const;
+const SECTIONS = ["results", "psych", "schedule", "rounds", "scrambles"] as const;
 type Section = (typeof SECTIONS)[number];
 
 // Results, psych sheet and schedule of one competition. With `personal` the
@@ -54,6 +55,7 @@ export function CompetitionExplorer({
         <PsychSheetView competitionId={competitionId} eventIds={eventIds} highlightWcaId={highlightWcaId} />
       ) : null}
       {section === "rounds" ? <RoundsView competitionId={competitionId} /> : null}
+      {section === "scrambles" ? <ScramblesView competitionId={competitionId} /> : null}
       {section === "schedule" ? <ScheduleView competitionId={competitionId} personal={personal} /> : null}
     </section>
   );
