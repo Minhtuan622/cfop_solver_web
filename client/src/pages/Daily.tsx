@@ -293,6 +293,7 @@ export default function Daily() {
         onReorder={layoutPrefs.setOrder}
         onReset={layoutPrefs.reset}
         custom={layoutPrefs.custom}
+        device={layoutPrefs.device}
       />
     </div>
   );

@@ -511,6 +511,7 @@ export default function PlayPage() {
         onReorder={layoutPrefs.setOrder}
         onReset={layoutPrefs.reset}
         custom={layoutPrefs.custom}
+        device={layoutPrefs.device}
       />
 
       <PlayClearDialog

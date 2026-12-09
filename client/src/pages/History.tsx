@@ -515,6 +515,7 @@ export default function History() {
         onReorder={layoutPrefs.setOrder}
         onReset={layoutPrefs.reset}
         custom={layoutPrefs.custom}
+        device={layoutPrefs.device}
       />
       <SolveEditDialog editor={editor} />
       {replayDialogs}

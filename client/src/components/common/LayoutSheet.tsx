@@ -22,7 +22,7 @@ import { Button } from "@/components/ui/Button";
 import { Sheet } from "@/components/ui/Sheet";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
-import { LAYOUT_PRESETS, MAX_CUSTOM_NAME_LENGTH, type CustomLayoutControls, type LayoutPreset } from "@/lib/layoutPrefs";
+import { LAYOUT_PRESETS, MAX_CUSTOM_NAME_LENGTH, type CustomLayoutControls, type DeviceLayoutControls, type LayoutPreset } from "@/lib/layoutPrefs";
 import { cn } from "@/lib/utils";
 
 /** `locked`: khối luôn hiện (không có công tắc), chỉ đổi được vị trí. */
@@ -46,6 +46,8 @@ type LayoutSheetProps = {
   onReset: () => void;
   /** Bố cục đã lưu tên: áp, lưu mới, xóa. */
   custom?: CustomLayoutControls;
+  /** Bố cục riêng cho loại thiết bị đang dùng. */
+  device?: DeviceLayoutControls;
 };
 
 const COARSE_QUERY = "(pointer: coarse)";
@@ -59,9 +61,12 @@ function BlockSwitch({ block, onToggle }: { block: LayoutBlockItem; onToggle: (v
       aria-checked={block.visible}
       aria-label={block.label}
       onClick={() => onToggle(!block.visible)}
-      className={cn("relative h-6 w-10 shrink-0 rounded-full transition-colors", block.visible ? "bg-ink" : "bg-surface-3")}
+      className="grid shrink-0 place-items-center rounded-full focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/20"
     >
-      <span className={cn("absolute top-1 size-4 rounded-full bg-surface transition-all", block.visible ? "left-5" : "left-1")} />
+      {/* Màn cảm ứng nới nút lên 44px để dễ chạm; công tắc vẽ bên trong nên vẫn giữ đúng hình. */}
+      <span aria-hidden="true" className={cn("relative block h-6 w-10 rounded-full transition-colors", block.visible ? "bg-ink" : "bg-surface-3")}>
+        <span className={cn("absolute top-1 size-4 rounded-full bg-surface transition-all", block.visible ? "left-5" : "left-1")} />
+      </span>
     </button>
   );
 }
@@ -134,6 +139,20 @@ function BlockRow({
       </span>
       <BlockSwitch block={block} onToggle={onToggle} />
     </li>
+  );
+}
+
+function DeviceSwitch({ device }: { device: DeviceLayoutControls }) {
+  const { t } = useLanguage();
+  const label = t(`layout.device.${device.type}`);
+  return (
+    <section className="flex items-center gap-3 rounded-panel bg-surface-2 px-3 py-2">
+      <div className="min-w-0 flex-1">
+        <p className="m-0 text-sm font-medium text-ink">{label}</p>
+        <p className="m-0 text-xs text-muted">{device.separate ? t("layout.device.on") : t("layout.device.off")}</p>
+      </div>
+      <BlockSwitch block={{ id: "device", label, visible: device.separate }} onToggle={device.setSeparate} />
+    </section>
   );
 }
 
@@ -218,6 +237,7 @@ export function LayoutSheet({
   onReorder,
   onReset,
   custom,
+  device,
 }: LayoutSheetProps) {
   const { t } = useLanguage();
   const coarse = useMediaQuery(COARSE_QUERY);
@@ -239,6 +259,7 @@ export function LayoutSheet({
   return (
     <Sheet open={open} onOpenChange={onOpenChange} title={title}>
       <div className="flex flex-col gap-4 px-2 pb-2 pt-1">
+        {device ? <DeviceSwitch device={device} /> : null}
         {presets.length ? (
         <section className="flex flex-col gap-2">
           <h3 className="m-0 px-1 text-xs font-semibold text-muted">

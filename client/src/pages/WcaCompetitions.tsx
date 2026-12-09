@@ -352,6 +352,7 @@ export default function WcaCompetitions() {
         onReorder={layoutPrefs.setOrder}
         onReset={layoutPrefs.reset}
         custom={layoutPrefs.custom}
+        device={layoutPrefs.device}
       />
     </div>
   );

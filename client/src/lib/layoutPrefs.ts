@@ -1,4 +1,5 @@
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
+import { DEVICE_TYPES, detectDeviceType, type DeviceType } from "@shared/deviceInfo";
 import { z } from "zod";
 import { readStoredJson, writeStoredValue } from "./browserStorage";
 import { notifyCfopCloudStateChanged } from "./cloudSyncSignal";
@@ -17,11 +18,16 @@ export type CustomLayout = {
   order: string[];
 };
 
-export type PageLayout = {
+export type LayoutArrangement = {
   preset: LayoutPreset;
   overrides: Record<string, boolean>;
   order: string[];
+};
+
+export type PageLayout = LayoutArrangement & {
   custom?: CustomLayout[];
+  /** Bố cục riêng cho từng loại thiết bị; thiếu thì thiết bị đó dùng bố cục chung ở trên. */
+  devices?: Partial<Record<DeviceType, LayoutArrangement>>;
 };
 
 export const MAX_CUSTOM_LAYOUTS = 5;
@@ -37,10 +43,26 @@ const customLayoutSchema = z.object({
   order: z.array(z.string()).catch([]),
 });
 
+const arrangementSchema = z.object({
+  preset: z.enum(LAYOUT_PRESETS).catch("balanced"),
+  overrides: z.record(z.string(), z.boolean()).catch({}),
+  order: z.array(z.string()).catch([]),
+});
+function parseDevices(raw: unknown): Partial<Record<DeviceType, LayoutArrangement>> {
+  const devices: Partial<Record<DeviceType, LayoutArrangement>> = {};
+  if (!raw || typeof raw !== "object") return devices;
+  for (const device of DEVICE_TYPES) {
+    const parsed = arrangementSchema.safeParse((raw as Record<string, unknown>)[device]);
+    if (parsed.success) devices[device] = parsed.data;
+  }
+  return devices;
+}
+
 const pageLayoutSchema = z.object({
   preset: z.enum(LAYOUT_PRESETS).catch("balanced"),
   overrides: z.record(z.string(), z.boolean()).catch({}),
   order: z.array(z.string()).catch([]),
+  devices: z.unknown().optional().transform(parseDevices),
   custom: z
     .array(z.unknown())
     .catch([])
@@ -72,12 +94,26 @@ export function normalizePageLayout(
     overrides: knownOverrides(item.overrides, defs),
     order: orderBlocks(item.order, defs),
   }));
+  const devices: Partial<Record<DeviceType, LayoutArrangement>> = {};
+  for (const device of DEVICE_TYPES) {
+    const own = value.devices?.[device];
+    if (own) devices[device] = { preset: own.preset, overrides: knownOverrides(own.overrides, defs), order: orderBlocks(own.order, defs) };
+  }
   return {
     preset: value.preset,
     overrides: knownOverrides(value.overrides, defs),
     order: orderBlocks(value.order, defs),
     ...(custom.length ? { custom } : {}),
+    ...(Object.keys(devices).length ? { devices } : {}),
   };
+}
+
+/** Loại thiết bị đang dùng, cùng cách phân loại với danh sách phiên đăng nhập. iPadOS giả làm Mac nên xét thêm màn cảm ứng. */
+export function currentLayoutDevice(): DeviceType {
+  if (typeof navigator === "undefined") return "desktop";
+  const type = detectDeviceType(navigator.userAgent);
+  if (type === "desktop" && /Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1) return "tablet";
+  return type;
 }
 
 function knownOverrides(raw: Record<string, boolean>, defs: readonly BlockDef[]) {
@@ -119,10 +155,14 @@ export function readPageLayout(pageId: string, defs: readonly BlockDef[]): PageL
 function compactLayout(layout: PageLayout, defs: readonly BlockDef[]): PageLayout {
   const defaultOrder = defs.map(def => def.id).join();
   const compactOrder = (order: string[]) => (order.join() === defaultOrder ? [] : order);
+  const devices = layout.devices
+    ? Object.fromEntries(Object.entries(layout.devices).map(([device, own]) => [device, { ...own, order: compactOrder(own.order) }]))
+    : undefined;
   return {
     ...layout,
     order: compactOrder(layout.order),
     ...(layout.custom ? { custom: layout.custom.map(item => ({ ...item, order: compactOrder(item.order) })) } : {}),
+    ...(devices ? { devices } : {}),
   };
 }
 
@@ -139,8 +179,15 @@ export function isPageCustomized(raw: unknown): boolean {
   return (
     value.preset !== DEFAULT_PAGE_LAYOUT.preset ||
     Object.keys(value.overrides).length > 0 ||
-    value.order.length > 0
+    value.order.length > 0 ||
+    DEVICE_TYPES.some(device => value.devices?.[device])
   );
+}
+
+/** Các loại thiết bị đang có bố cục riêng trên trang này. */
+export function separateDevices(raw: unknown): DeviceType[] {
+  const devices = pageLayoutSchema.safeParse(raw ?? {}).data?.devices;
+  return DEVICE_TYPES.filter(device => devices?.[device]);
 }
 
 export function savedLayoutCount(raw: unknown): number {
@@ -191,18 +238,34 @@ function newCustomId() {
   return `c${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 }
 
-/** Bố cục của một trang: preset, bật/tắt từng khối, thứ tự. Lưu ngay vào localStorage. */
-export function useLayoutPrefs(pageId: string, defs: readonly BlockDef[]) {
-  const [layout, setLayout] = useState(() => readPageLayout(pageId, defs));
+/**
+ * Bố cục của một trang: preset, bật/tắt từng khối, thứ tự. Lưu ngay vào localStorage.
+ * Mặc định mọi thiết bị dùng chung một bố cục; bật "riêng cho thiết bị này" thì loại thiết bị
+ * hiện tại (điện thoại / tablet / máy tính) có bố cục của riêng nó. Bố cục đã lưu tên dùng chung.
+ */
+export function useLayoutPrefs(pageId: string, defs: readonly BlockDef[], deviceOverride?: DeviceType) {
+  const device = useMemo(() => deviceOverride ?? currentLayoutDevice(), [deviceOverride]);
+  const [stored, setStored] = useState(() => readPageLayout(pageId, defs));
+  const own = stored.devices?.[device];
+  const layout: PageLayout = {
+    ...(own ?? { preset: stored.preset, overrides: stored.overrides, order: stored.order }),
+    ...(stored.custom ? { custom: stored.custom } : {}),
+  };
 
-  const update = useCallback(
+  const save = useCallback(
     (next: PageLayout) => {
       const normalized = normalizePageLayout(next, defs);
-      setLayout(normalized);
+      setStored(normalized);
       writePageLayout(pageId, compactLayout(normalized, defs));
     },
     [pageId, defs]
   );
+
+  const update = (next: PageLayout) => {
+    const arrangement = { preset: next.preset, overrides: next.overrides, order: next.order };
+    const base = { ...stored, custom: next.custom };
+    save(own ? { ...base, devices: { ...stored.devices, [device]: arrangement } } : { ...base, ...arrangement });
+  };
 
   const orderedDefs = orderBlocks(layout.order, defs)
     .map(id => defs.find(def => def.id === id))
@@ -221,6 +284,17 @@ export function useLayoutPrefs(pageId: string, defs: readonly BlockDef[]) {
       update({ ...layout, overrides: { ...layout.overrides, [id]: visible } }),
     setOrder: (order: string[]) => update({ ...layout, order }),
     reset: () => update({ ...DEFAULT_PAGE_LAYOUT, custom: layout.custom }),
+    device: {
+      type: device,
+      separate: Boolean(own),
+      /** Bật: chép bố cục đang thấy thành bố cục riêng của thiết bị này. Tắt: quay về bố cục chung. */
+      setSeparate: (separate: boolean) => {
+        const devices = { ...stored.devices };
+        if (separate) devices[device] = { preset: layout.preset, overrides: layout.overrides, order: layout.order };
+        else delete devices[device];
+        save({ ...stored, devices });
+      },
+    },
     custom: {
       items: layout.custom ?? [],
       activeId: (layout.custom ?? []).find(item => sameArrangement(item, layout, defs))?.id ?? null,
@@ -246,6 +320,7 @@ export function useLayoutPrefs(pageId: string, defs: readonly BlockDef[]) {
   };
 }
 
+export type DeviceLayoutControls = ReturnType<typeof useLayoutPrefs>["device"];
 export type CustomLayoutControls = ReturnType<typeof useLayoutPrefs>["custom"];
 
 function sameArrangement(item: CustomLayout, layout: PageLayout, defs: readonly BlockDef[]) {
