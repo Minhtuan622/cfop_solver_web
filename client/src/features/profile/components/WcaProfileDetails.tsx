@@ -72,15 +72,13 @@ function CompareRow({ row }: { row: ReturnType<typeof wcaTimerComparison>[number
 
 function Counter({ icon, label, value, detail }: { icon: React.ReactNode; label: string; value: string; detail?: string }) {
   return (
-    <div className="flex min-w-0 items-center gap-3 rounded-panel bg-surface-2 p-3">
-      <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-surface text-muted">{icon}</span>
-      <div className="min-w-0">
-        <p className="m-0 text-xs text-muted">{label}</p>
-        <p className="m-0 text-base font-semibold text-ink">
-          {value}
-          {detail ? <span className="ml-1.5 text-sm font-normal text-muted">{detail}</span> : null}
-        </p>
-      </div>
+    <div className="flex min-w-0 flex-col gap-1.5 rounded-panel bg-surface-2 p-3">
+      <p className="m-0 flex items-center gap-1.5 text-xs text-muted">
+        <span aria-hidden="true" className="shrink-0 text-sm [&>svg]:block">{icon}</span>
+        <span className="min-w-0 truncate">{label}</span>
+      </p>
+      <p className="m-0 font-display text-2xl leading-none font-bold tabular-nums text-ink">{value}</p>
+      {detail ? <p className="m-0 text-xs text-muted">{detail}</p> : null}
     </div>
   );
 }
@@ -117,7 +115,8 @@ export function WcaProfileDetails({
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="@container">
+      <div className="grid grid-cols-2 gap-3 @xl:grid-cols-4">
         <Counter icon={<Calendar3 aria-hidden="true" />} label={t("profile.wcaCompetitions")} value={profile.competitionCount.toLocaleString(locale)} />
         <Counter icon={<Layers aria-hidden="true" />} label={t("profile.wcaSolves")} value={profile.totalSolves.toLocaleString(locale)} />
         <Counter
@@ -132,6 +131,7 @@ export function WcaProfileDetails({
           value={profile.records.total.toLocaleString(locale)}
           detail={t("profile.wcaRecordsBreakdown", { world: profile.records.world, continental: profile.records.continental, national: profile.records.national })}
         />
+      </div>
       </div>
 
       <div>
