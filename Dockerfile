@@ -61,6 +61,16 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN --mount=type=cache,id=s/eb7ab89b-d1f4-4cd1-a08c-40976b5b2ae9-/root/.local/share/pnpm/store,target=/root/.local/share/pnpm/store \
   pnpm install --frozen-lockfile
 
+# Vite nhúng biến VITE_* vào bundle lúc build; Railway chỉ chuyển biến dịch vụ
+# vào build khi Dockerfile khai báo ARG tương ứng (thiếu thì nút đăng nhập
+# Google/Facebook bị vô hiệu hóa vì client_id/app_id rỗng).
+ARG VITE_GOOGLE_CLIENT_ID
+ARG VITE_FACEBOOK_APP_ID
+ARG VITE_SITE_URL
+ENV VITE_GOOGLE_CLIENT_ID=$VITE_GOOGLE_CLIENT_ID \
+    VITE_FACEBOOK_APP_ID=$VITE_FACEBOOK_APP_ID \
+    VITE_SITE_URL=$VITE_SITE_URL
+
 COPY . .
 COPY --from=solver /app/packages/solver/solver-wasm/pkg ./packages/solver/solver-wasm/pkg
 # `pnpm build` kiểm tra dist có đủ worker và .wasm của bộ giải

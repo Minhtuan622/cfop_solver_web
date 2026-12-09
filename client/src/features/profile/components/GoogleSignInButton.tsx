@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { isNativeApp, startNativeSignIn } from "@/lib/nativeApp";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -10,7 +10,8 @@ type Gis = {
         client_id: string;
         callback: (response: { credential: string }) => void;
       }) => void;
-      prompt: () => void;
+      prompt: (listener?: (n: { isNotDisplayed: () => boolean; isSkippedMoment: () => boolean }) => void) => void;
+      renderButton: (parent: HTMLElement, options: { theme?: string; size?: string; width?: number }) => void;
     };
   };
 };
@@ -50,6 +51,8 @@ export function GoogleSignInButton({
 }) {
   const { t } = useLanguage();
   const [loading, setLoading] = useState(false);
+  const [showFallback, setShowFallback] = useState(false);
+  const fallbackRef = useRef<HTMLDivElement | null>(null);
   const clientId = import.meta.env.VITE_GOOGLE_CLIENT_ID ?? "";
   const ready = enabled && Boolean(clientId);
 
@@ -69,11 +72,22 @@ export function GoogleSignInButton({
           setLoading(false);
         },
       });
-      window.google!.accounts.id.prompt();
+      window.google!.accounts.id.prompt(n => {
+        if (n.isNotDisplayed() || n.isSkippedMoment()) {
+          setLoading(false);
+          setShowFallback(true);
+        }
+      });
     } catch {
       setLoading(false);
     }
   }, [clientId, onCredential, ready]);
+
+  useEffect(() => {
+    if (showFallback && fallbackRef.current && window.google) {
+      window.google.accounts.id.renderButton(fallbackRef.current, { theme: "outline", size: "large" });
+    }
+  }, [showFallback]);
 
   return (
     <div className="mt-5">
@@ -88,6 +102,7 @@ export function GoogleSignInButton({
       >
         {label ?? t("account.googleSignIn")}
       </Button>
+      {showFallback ? <div ref={fallbackRef} className="mt-3 flex justify-center" /> : null}
     </div>
   );
 }
