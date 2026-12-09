@@ -23,6 +23,9 @@ file; những ghi chú nghiên cứu cũ nằm trong `docs/archive/`.
 - [ ] Thử Smart Cube thật trong Bấm giờ (cần Chrome/Edge hoặc Chrome Android): GAN đời mới (356 i3, i Carry, 12 ui) qua nút "GAN đời mới", cube đời đầu qua nút "Kết nối Smart Cube"; kiểm nhập MAC khi trình duyệt không tự đọc, pin, nút "Đồng bộ lại khối" sau khi xoay nhanh, tắt cube giữa chừng (phải hiện "Mất kết nối" và nút kết nối lại).
 - [ ] Thử trên thiết bị thật: chia sẻ link xem lại bằng share sheet, badge số case cần ôn trên icon PWA đã cài, chia sẻ file csTimer vào app đã cài (share target, cài lại PWA để manifest mới có hiệu lực) và nút "Đọc scramble".
 
+- [ ] Kết quả WCA trực tiếp (`/wca/live/:id`, tab Trực tiếp): mở một giải đang diễn ra thật để xác nhận truy vấn GraphQL của WCA Live khớp lược đồ (mã chưa gọi được host WCA trong môi trường phát triển), thử cả chế độ toàn màn hình trên màn chiếu thật.
+- [ ] Bản export kết quả WCA: sau deploy, xem log `[WcaExport]` của lần nhập đầu tiên (xếp hạng, lịch sử WR, thống kê Việt Nam, scramble theo `WCA_SCRAMBLES_COUNTRIES`) và mở tab Xếp hạng cùng danh sách scramble của một giải Việt Nam để đối chiếu.
+
 ## Đã hoàn thành
 
 - Bỏ lớp tương thích tRPC: client dùng thẳng `useTRPC()` với `useQuery`/`useMutation`/`useQueryClient` của TanStack Query; test component giả lập qua `client/src/test/trpcMock.ts`

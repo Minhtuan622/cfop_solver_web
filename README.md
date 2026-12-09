@@ -31,7 +31,7 @@ Thử ứng dụng trực tiếp: [cfop-solver.studio](https://cfop-solver.studi
 
 ### Giao diện mobile
 
-Toàn bộ ứng dụng responsive trên màn hình nhỏ (ảnh dưới đây chụp ở khung 390×844px, tương đương iPhone): thanh điều hướng dưới cùng với 4 tab chính (Giải Rubik, Bấm giờ, Kết quả, Rubik ảo) và nút **Thêm** mở bảng chọn các trang còn lại, vùng chạm tối thiểu 44px, bấm giờ có rung và giữ màn hình sáng. Máy tính bảng dùng thanh điều hướng dọc bên trái. Các lưới nội dung gom thành một cột và Timer, bộ giải vẫn dùng được đầy đủ trên điện thoại.
+Toàn bộ ứng dụng responsive trên màn hình nhỏ (ảnh dưới đây chụp ở khung 390×844px, tương đương iPhone): thanh điều hướng dưới cùng với 4 tab chính (Trang chủ, Giải Rubik, Bấm giờ, Kết quả) và nút **Thêm** mở bảng chọn các trang còn lại (kèm thẻ tài khoản, ngôn ngữ, giao diện), vùng chạm tối thiểu 44px, bấm giờ có rung và giữ màn hình sáng. Máy tính bảng dùng thanh điều hướng dọc bên trái; máy tính để bàn dùng thanh menu trên cùng. Điện thoại nằm ngang tự gọn lại để nhường chiều cao. Các lưới nội dung gom thành một cột và Timer, bộ giải vẫn dùng được đầy đủ trên điện thoại.
 
 | Trang chủ | Bấm giờ |
 |-----------|---------|
@@ -48,7 +48,11 @@ Toàn bộ ứng dụng responsive trên màn hình nhỏ (ảnh dưới đây c
 - **Ôn tập (SRS):** Last Layer (OLL, PLL, ZBLL, 1LLL), CFOP, 3-Style BLD, 2×2, Pyraminx, Skewb, Square-1, 4×4 Parity, 5×5 L2E, FTO L3T và FTO 2-Look; lịch ôn 7 ngày và mục tiêu mỗi ngày.
 - **Rubik ảo:** xoay khối 3×3 bằng bàn phím (bộ phím giống csTimer) hoặc nút trên màn hình, chơi tự do hoặc giải có giờ.
 - **Thử thách hằng ngày:** mỗi ngày (đổi lúc 0 giờ giờ Việt Nam) một scramble chuẩn WCA chung cho 13 event, mỗi tài khoản một lượt chính thức, bảng xếp hạng ngày và tuần, chuỗi ngày liên tiếp, nhắc bằng thông báo đẩy (tuỳ chọn).
-- **Thi đấu:** tài khoản, đồng bộ dữ liệu giữa thiết bị, phòng thi đấu, bảng xếp hạng tuần/tháng, lịch giải WCA kèm kỷ lục thế giới.
+- **Thi đấu:** tài khoản, đồng bộ dữ liệu giữa thiết bị, phòng thi đấu, bảng xếp hạng tuần/tháng.
+- **WCA:** trang `/wca` có lịch giải, **kết quả trực tiếp** của giải đang diễn ra (kèm chế độ toàn màn hình như màn chiếu tại địa điểm), kỷ lục thế giới kèm scramble và lời giải dựng lại, **xếp hạng** thế giới và Việt Nam từ bản export kết quả WCA, hồ sơ và **so sánh hai người**, trang giải với vòng thi, **scramble chính thức theo vòng**, lịch xuất `.ics`, tra cứu luật, giải gần bạn và đếm ngược giải đã đăng ký. Chuông thông báo báo kỷ lục mới và giải sắp diễn ra (kèm Web Push tuỳ chọn).
+- **Dựng lại lời giải từ video:** trang `/video` đọc video quay ca giải 3×3 ngay trong trình duyệt để dựng lại lời giải (tuỳ chọn nhập tay khi đọc tự động không được).
+- **Bố cục tuỳ chỉnh:** mỗi trang chính (Bấm giờ, Kết quả, Trang chủ, Hằng ngày, Hồ sơ, Rubik ảo, Lộ trình, Phòng, WCA) có nút **Bố cục** trong menu Tuỳ chọn: chọn preset Tập trung/Cân bằng/Phân tích, bật tắt từng khối và kéo thả sắp xếp; lưu trên máy và đồng bộ theo tài khoản.
+- **Ứng dụng di động:** bản Android/iOS bọc web bằng Capacitor, xem [docs/development/mobile-app.md](docs/development/mobile-app.md).
 - Bộ giải chạy hoàn toàn trong trình duyệt: viết bằng Rust, biên dịch ra
   WebAssembly (~300 KB, chỉ tải khi bấm giải lần đầu). Bộ giải và catalog
   thuật toán BLD được lưu lại trên máy người dùng, nên vẫn dùng được khi
@@ -66,6 +70,7 @@ Phần **yêu cầu Database** (DATABASE_URL):
 - Đồng bộ dữ liệu giữa các thiết bị (cloud sync).
 - Phòng thi đấu (Rooms) và bảng xếp hạng.
 - Liên kết WCA qua OAuth.
+- Xếp hạng WCA, lịch sử kỷ lục và scramble chính thức theo vòng (nhập từ bản export kết quả WCA).
 
 ## Chạy local nhanh
 
@@ -100,7 +105,7 @@ pnpm db:logs   # xem log MariaDB
 pnpm db:reset  # xóa volume và tạo lại database local
 ```
 
-Các luồng account, cloud sync, Rooms và WCA cần `DATABASE_URL`. WCA OAuth và email đặt lại mật khẩu là tùy chọn; xem [file biến môi trường mẫu](.env.example) và [hướng dẫn phát triển](docs/development/project-guide.md) để cấu hình.
+Các luồng account, cloud sync, Rooms và WCA cần `DATABASE_URL`. WCA OAuth, Web Push (VAPID), email đặt lại mật khẩu, tắt/bật job nhập bản export WCA (`WCA_EXPORT_DISABLED`) và danh sách nước giữ scramble chính thức (`WCA_SCRAMBLES_COUNTRIES`, mặc định `VN`) là tùy chọn; bảng đầy đủ các biến nằm ở mục 5.6 của [hướng dẫn phát triển](docs/development/project-guide.md); xem [file biến môi trường mẫu](.env.example) và [hướng dẫn phát triển](docs/development/project-guide.md) để cấu hình.
 
 ## Kiểm tra trước khi mở Pull Request
 
@@ -163,6 +168,7 @@ Ba job đều là **check bắt buộc** khi merge vào `main` — xem [docs/REP
 - [Mục lục tài liệu](docs/README.md)
 - [Hướng dẫn ngắn cho agent và người đóng góp (AGENTS.md)](AGENTS.md)
 - [Hướng dẫn phát triển chi tiết](docs/development/project-guide.md)
+- [App di động (Capacitor)](docs/development/mobile-app.md)
 - [Báo cáo tương phản màu](docs/validation/contrast-report.md)
 - [Danh sách việc còn mở](TODO.md)
 - [Đóng góp cho dự án](CONTRIBUTING.md)
@@ -177,13 +183,14 @@ Ba job đều là **check bắt buộc** khi merge vào `main` — xem [docs/REP
 - Bộ giải CFOP viết bằng Rust, biên dịch ra WebAssembly và chạy trong Web Worker.
 - Vitest/Testing Library cho unit tests và Playwright cho browser E2E.
 
-Bộ giải nằm ở [`packages/solver`](packages/solver), một Cargo workspace gồm ba crate:
+Bộ giải nằm ở [`packages/solver`](packages/solver), một Cargo workspace gồm bốn crate:
 
 | Crate | Nội dung |
 |---|---|
 | `cube-core` | Mô hình cubie (8 góc, 12 cạnh, 6 tâm), mọi nước đi U R F D L B / M E S / x y z / wide, parse và format, chuyển đổi 54 sticker URFDLB có kiểm tra hợp lệ. Chỉ dùng thư viện chuẩn. |
 | `cfop` | Cross và F2L (IDA* với bảng pruning), OLL 57 case, PLL 21 case có AUF, XCross..XXXXCross, ZBLL và 1LLL. |
-| `solver-wasm` | Binding wasm-bindgen cho trình duyệt; kiểu TypeScript sinh bằng tsify. |
+| `big-cube` | Bộ giải 4×4–7×7 (Reduction, Yau, Hoya, BLD, LBL) bản Rust của engine TypeScript, bản TypeScript giữ làm dự phòng và được test đảm bảo cho kết quả y hệt. |
+| `solver-wasm` | Binding wasm-bindgen cho trình duyệt (CFOP, BLD 3-Style, Megaminx, Square-1, khối lớn); kiểu TypeScript sinh bằng tsify. |
 
 Sau khi sửa code Rust, chạy `pnpm build:solver` để build lại bản WebAssembly (`packages/solver/solver-wasm/pkg`, không commit). Kết quả kiểm chứng và benchmark của bộ giải: [docs/validation/rust-wasm-solver.md](docs/validation/rust-wasm-solver.md).
 

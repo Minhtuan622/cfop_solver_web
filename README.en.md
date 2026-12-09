@@ -31,7 +31,7 @@ Every page has a dark mode, including the solver and the 3D cube. Switch **Light
 
 ### Mobile
 
-The whole app is responsive on small screens (the shots below are taken at 390×844px, iPhone size): a bottom tab bar with four main tabs (Solve, Timer, Results, Study) and a **More** button that opens a sheet with the other pages, touch targets of at least 44px, and a timer with vibration and screen wake lock. Tablets use a vertical side rail. Content grids collapse to one column and the Timer and solver stay fully usable on a phone.
+The whole app is responsive on small screens (the shots below are taken at 390×844px, iPhone size): a bottom tab bar with four main tabs (Home, Solve, Timer, Results) and a **More** button that opens a sheet with the other pages (plus the account, language and theme card), touch targets of at least 44px, and a timer with vibration and screen wake lock. Tablets use a vertical side rail and desktops a top menu bar; phones in landscape collapse the bar to save height. Content grids collapse to one column and the Timer and solver stay fully usable on a phone.
 
 | Home | Timer |
 |------|-------|
@@ -47,7 +47,11 @@ The whole app is responsive on small screens (the shots below are taken at 390×
 - **Study (SRS):** Last Layer (OLL, PLL, ZBLL, 1LLL), CFOP, 3-Style BLD, 2×2, Pyraminx, Skewb, Square-1, 4×4 Parity, 5×5 L2E, FTO L3T and FTO 2-Look; a 7-day review schedule and a daily goal.
 - **Virtual cube:** turn a 3×3 with the keyboard (csTimer-style keys) or on-screen buttons, free play or timed solves.
 - **Daily challenge:** one standard WCA scramble per day (the day changes at midnight Vietnam time) shared by everyone for 13 events, one official attempt per account, daily and weekly leaderboards, streaks, and optional push reminders.
-- **Compete:** account, cross-device sync, competition rooms, weekly/monthly leaderboard, WCA competition calendar with world records.
+- **Compete:** account, cross-device sync, competition rooms, weekly/monthly leaderboard.
+- **WCA:** the `/wca` page has the competition calendar, **live results** for competitions in progress (with a full-screen mode like a venue projector), world records with scrambles and reconstructed solutions, world and Vietnam **rankings** from the WCA results export, profiles and a **two-person comparison**, competition pages with rounds and **official scrambles per round**, `.ics` schedule export, regulations search, competitions near you and a countdown for the ones you registered for. A bell announces new records and upcoming competitions (optional Web Push).
+- **Reconstruct from video:** the `/video` page reads a recording of a 3×3 solve in the browser and rebuilds the solution (with manual entry when automatic reading fails).
+- **Customizable layout:** every main page (Timer, Results, Home, Daily, Profile, Virtual cube, Learning path, Rooms, WCA) has a **Layout** button in its Options menu: pick a Focus/Balanced/Analysis preset, toggle each block and drag to reorder; saved locally and synced with the account.
+- **Mobile apps:** Android/iOS builds wrap the web app with Capacitor, see [docs/development/mobile-app.md](docs/development/mobile-app.md).
 - The solver runs entirely in the browser: written in Rust and compiled to
   WebAssembly (~300 KB, downloaded on the first solve). The solver and the BLD
   algorithm catalog are kept on the visitor's machine, so they keep working
@@ -65,6 +69,7 @@ Features that **require** DATABASE_URL:
 - Cloud sync between devices.
 - Competition rooms and leaderboard.
 - WCA OAuth linking.
+- WCA rankings, record history and official scrambles per round (imported from the WCA results export).
 
 ## Quick start locally
 
@@ -99,7 +104,7 @@ pnpm db:logs   # view MariaDB logs
 pnpm db:reset  # delete volume and recreate database
 ```
 
-Account, cloud sync, Rooms and WCA flows require `DATABASE_URL`. WCA OAuth and password-reset email are optional; see [.env.example](.env.example) and [development guide](docs/development/project-guide.md).
+Account, cloud sync, Rooms and WCA flows require `DATABASE_URL`. WCA OAuth, Web Push (VAPID), password-reset email, switching the WCA export import off (`WCA_EXPORT_DISABLED`) and the list of countries whose official scrambles are kept (`WCA_SCRAMBLES_COUNTRIES`, default `VN`) are optional; see [.env.example](.env.example) and section 5.6 of the [development guide](docs/development/project-guide.md) for the full table.
 
 ## Pre-Pull-Request checklist
 
@@ -176,13 +181,14 @@ All three are **required status checks** for merging into `main` — see [docs/R
 - The CFOP solver is written in Rust, compiled to WebAssembly and run in a Web Worker.
 - Vitest/Testing Library for unit tests; Playwright for browser E2E.
 
-The solver lives in [`packages/solver`](packages/solver), a Cargo workspace with three crates:
+The solver lives in [`packages/solver`](packages/solver), a Cargo workspace with four crates:
 
 | Crate | Contents |
 |---|---|
 | `cube-core` | Cubie model (8 corners, 12 edges, 6 centers), every move U R F D L B / M E S / x y z / wide, parsing and formatting, validated conversion to and from the 54-sticker URFDLB string. Standard library only. |
 | `cfop` | Cross and F2L (IDA* with pruning tables), 57 OLL cases, 21 PLL cases with AUF, XCross..XXXXCross, ZBLL and 1LLL. |
-| `solver-wasm` | wasm-bindgen bindings for the browser; TypeScript types generated with tsify. |
+| `big-cube` | 4×4–7×7 solvers (Reduction, Yau, Hoya, BLD, LBL), the Rust port of the TypeScript engine; the TypeScript version stays as a fallback and tests make sure both give identical output. |
+| `solver-wasm` | wasm-bindgen bindings for the browser (CFOP, 3-Style BLD, Megaminx, Square-1, big cubes); TypeScript types generated with tsify. |
 
 After changing Rust code, run `pnpm build:solver` to rebuild the WebAssembly package (`packages/solver/solver-wasm/pkg`, not committed). Verification results and solver benchmarks: [docs/validation/rust-wasm-solver.md](docs/validation/rust-wasm-solver.md).
 
