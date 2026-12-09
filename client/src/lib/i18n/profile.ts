@@ -173,6 +173,7 @@ export const profileWords: Dictionary = {
     "{world} TG · {continental} CL · {national} QG",
     "{world} WR · {continental} CR · {national} NR",
   ],
+  "profile.wcaRecordsTitle": ["Thành tích theo nội dung ({count})", "Results by event ({count})"],
   "profile.wcaRecordsToggle": ["Tất cả thành tích ({count} nội dung)", "All results ({count} events)"],
   "profile.wcaRecordsHide": ["Ẩn thành tích theo nội dung", "Hide event results"],
   "profile.wcaEvent": ["Nội dung", "Event"],
