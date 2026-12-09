@@ -2,6 +2,7 @@ import "@testing-library/jest-dom/vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { RecordsPanel } from "./RecordsPanel";
+import { RecentRecordsList } from "./RecentRecordsList";
 
 type Query = { data?: unknown; isLoading?: boolean; isError?: boolean; isFetching?: boolean; error?: unknown };
 
@@ -58,20 +59,30 @@ describe("the WCA records page", () => {
     expect(screen.getByText("63/65 58:23")).toBeInTheDocument();
   });
 
-  it("switches to a country and shows how far it is from the world record", () => {
-    render(<RecordsPanel />);
-    fireEvent.click(screen.getByRole("button", { name: "Quốc gia" }));
+  it("shows a country's records and how far they are from the world record", () => {
+    render(<RecordsPanel scope="VN" />);
     expect(screen.getByText("6.94")).toBeInTheDocument();
     expect(screen.getByText("×2.00 so với kỷ lục thế giới")).toBeInTheDocument();
     expect(screen.getByText("×2.10 so với kỷ lục thế giới")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Quốc gia" })).toHaveAttribute("aria-pressed", "true");
   });
 
-  it("lists recent records and filters them by level", () => {
-    render(<RecordsPanel />);
+  it("narrows the records to one event or to the events matching the search", () => {
+    const { rerender } = render(<RecordsPanel eventId="222" />);
+    expect(screen.getByRole("heading", { name: "2×2×2" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "3×3×3" })).toBeNull();
+    rerender(<RecordsPanel query="multi" />);
+    expect(screen.getByRole("heading", { name: "3×3 Multi-BLD" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "2×2×2" })).toBeNull();
+    rerender(<RecordsPanel query="zzz" />);
+    expect(screen.getByText(/Không có kết quả khớp/)).toBeInTheDocument();
+  });
+
+  it("lists recent records and follows the tag chosen in the filter bar", () => {
+    const recent = mocks.recent.data as never;
+    const { rerender } = render(<RecentRecordsList records={recent} tag="ALL" isLoading={false} isError={false} error={null} />);
     expect(screen.getByText("Teodor Zajder")).toBeInTheDocument();
     expect(screen.getByText("Lere")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /Quốc gia · 1/ }));
+    rerender(<RecentRecordsList records={recent} tag="NR" isLoading={false} isError={false} error={null} />);
     expect(screen.queryByText("Teodor Zajder")).toBeNull();
     expect(screen.getByText("Lere")).toBeInTheDocument();
   });
@@ -84,13 +95,6 @@ describe("the WCA records page", () => {
     render(<RecordsPanel />);
     expect(screen.getByText(/Bạn: 00:09.00/)).toBeInTheDocument();
     expect(screen.getByText(/chậm hơn 5\.53 s/)).toBeInTheDocument();
-  });
-
-  it("keeps the records table when WCA Live fails", () => {
-    mocks.recent = { data: undefined, isLoading: false, isError: true, error: new Error("x") };
-    render(<RecordsPanel />);
-    expect(screen.getByText("3.47")).toBeInTheDocument();
-    expect(screen.getByText("Không tải được kỷ lục mới")).toBeInTheDocument();
   });
 
   it("says so when the records cannot be loaded", () => {

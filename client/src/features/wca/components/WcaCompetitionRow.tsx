@@ -1,4 +1,7 @@
-import { ExternalLink, GeoAlt } from "@/components/ui/Icon";
+import { Link } from "wouter";
+import { buttonClass } from "@/components/ui/Button";
+import { ChevronRight, GeoAlt, Play } from "@/components/ui/Icon";
+import { cn } from "@/lib/utils";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { Language } from "@/lib/i18n";
 import { wcaEventName, wcaEventShortName } from "@/lib/wcaEvents";
@@ -15,9 +18,12 @@ import {
 export function WcaCompetitionRow({
   competition,
   language,
+  featured = false,
 }: {
   competition: WcaCompetition;
   language: Language;
+  /** Ongoing competitions pinned on top show both buttons instead of a quiet chevron. */
+  featured?: boolean;
 }) {
   const { t } = useLanguage();
   const venue = parseVenue(competition.venueName);
@@ -31,7 +37,8 @@ export function WcaCompetitionRow({
   const cancelled = competition.status !== "approved";
   const today = toIsoDate(new Date());
   const ongoing =
-    competition.startDate <= today && competition.endDate >= today;
+    !cancelled && competition.startDate <= today && competition.endDate >= today;
+  const detailHref = `/wca/competitions/${encodeURIComponent(competition.id)}`;
 
   const eventsText = competition.eventIds
     .map(eventId => wcaEventShortName(eventId, language))
@@ -41,8 +48,13 @@ export function WcaCompetitionRow({
     .join(" · ");
 
   return (
-    <li className="flex h-full gap-3 rounded-2xl bg-surface p-3 sm:p-4">
-      <div className="flex w-14 shrink-0 flex-col items-center justify-center rounded-xl bg-surface-2 px-1 py-2 text-center">
+    <li
+      className={cn(
+        "group relative flex h-full gap-3 rounded-2xl p-3 transition-colors sm:p-4",
+        featured ? "bg-success-soft" : "bg-surface hover:bg-surface-2/70"
+      )}
+    >
+      <div className={cn("flex w-14 shrink-0 flex-col items-center justify-center rounded-xl px-1 py-2 text-center", featured ? "bg-surface" : "bg-surface-2")}>
         <span className="text-lg font-bold leading-none tabular-nums text-ink">
           {range.days}
         </span>
@@ -53,33 +65,21 @@ export function WcaCompetitionRow({
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex items-start gap-2">
           <h3 className="min-w-0 flex-1">
-            <a
-              href={competition.wcaUrl}
-              target="_blank"
-              rel="noreferrer"
+            <Link
+              href={detailHref}
               title={competition.name}
-              className="line-clamp-2 py-0.5 text-sm font-semibold leading-snug tracking-tight text-ink transition-colors hover:text-primary"
+              className="line-clamp-2 py-0.5 text-sm font-semibold leading-snug tracking-tight text-ink transition-colors after:absolute after:inset-0 after:rounded-2xl after:content-[''] group-hover:text-primary"
             >
               {competition.name}
-              <span className="sr-only"> — {t("wca.competitionPage")}</span>
-            </a>
+            </Link>
           </h3>
-          {competition.website ? (
-            <a
-              href={competition.website}
-              target="_blank"
-              rel="noreferrer"
-              aria-label={t("wca.website")}
-              title={t("wca.website")}
-              className="inline-flex shrink-0 items-center justify-center rounded-full p-1.5 text-muted transition-colors hover:bg-surface-2 hover:text-ink"
-            >
-              <ExternalLink className="text-xs" />
-            </a>
-          ) : null}
+          {featured ? null : (
+            <ChevronRight className="mt-1 shrink-0 text-sm text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-primary" aria-hidden="true" />
+          )}
         </div>
         {ongoing || cancelled ? (
           <div className="mt-1 flex flex-wrap gap-1.5">
-            {ongoing ? (
+            {ongoing && !featured ? (
               <span className="inline-flex items-center rounded-full bg-success-soft px-2 py-0.5 text-xs font-semibold text-success">
                 {t("wca.ongoing")}
               </span>
@@ -106,7 +106,7 @@ export function WcaCompetitionRow({
                   href={venue.href}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-ink transition-colors hover:text-primary"
+                  className="relative z-10 text-ink transition-colors hover:text-primary"
                 >
                   {venue.text}
                 </a>
@@ -120,6 +120,19 @@ export function WcaCompetitionRow({
           <p className="mb-0 mt-1 truncate text-xs text-muted" title={eventsTitle}>
             {eventsText}
           </p>
+        ) : null}
+        {ongoing ? (
+          <div className={cn("relative z-10 mt-3 flex flex-wrap gap-2", featured ? "" : "sm:mt-auto sm:pt-3")}>
+            <Link href={`/wca/live/${encodeURIComponent(competition.id)}`} className={buttonClass("primary", "sm")}>
+              <Play className="text-sm" aria-hidden="true" />
+              {t("wca.liveResults")}
+            </Link>
+            {featured ? (
+              <Link href={detailHref} className={buttonClass("secondary", "sm")}>
+                {t("wca.openDetails")}
+              </Link>
+            ) : null}
+          </div>
         ) : null}
       </div>
     </li>

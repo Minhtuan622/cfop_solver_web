@@ -46,7 +46,7 @@ export async function runWcaExportSync(deps: ExportJobDeps = defaultDeps): Promi
   const exportDate = info.export_date;
   if (!exportDate || !info.tsv_url) throw new Error("WCA export info has no export_date or tsv_url");
   const now = deps.now();
-  if (meta?.scrambles && (meta.exportDate === exportDate || now - meta.ingestedAt < MIN_GAP_MS)) return "skipped";
+  if (meta?.scrambles && meta.countryRanks && (meta.exportDate === exportDate || now - meta.ingestedAt < MIN_GAP_MS)) return "skipped";
   const snapshots = await ingestExportZip(deps.download(info.tsv_url), exportDate, info.export_version ?? "", now);
   await deps.save(snapshots, exportDate, now);
   return "imported";

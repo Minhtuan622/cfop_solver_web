@@ -162,7 +162,7 @@ export function NavUtilityMenu() {
               </Link>
             </DropdownItem>
             <DropdownItem asChild>
-              <Link href="/wca?tab=mine" className={MENU_ITEM_CLASS}>
+              <Link href="/profile#wca-competitions" className={MENU_ITEM_CLASS}>
                 <Trophy className="text-base text-muted" />
                 {t("account.myCompetitions")}
               </Link>

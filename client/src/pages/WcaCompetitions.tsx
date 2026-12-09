@@ -1,56 +1,55 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   EmptyState,
-  IconButton,
   PageHeader,
   RefreshIndicator,
   SkeletonList,
   StatusFeedback, pageContainerClass } from "@/components/ui/StudioUI";
-import { Calendar3, ExternalLink, LayoutGrid, Trophy } from "@/components/ui/Icon";
-import { LayoutSheet } from "@/components/common/LayoutSheet";
-import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
+import { Calendar3, Trophy } from "@/components/ui/Icon";
 import { useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
 import { errorMessage } from "@/lib/apiError";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
-import { Button, buttonClass } from "@/components/ui/Button";
+import { Button } from "@/components/ui/Button";
 import { PillTabs } from "@/components/ui/DesignSystem";
 import {
   CommunityPanel,
-  MyCompetitionsPanel,
-  NearbyPanel,
-  PeoplePanel,
   RankingsPanel,
-  RecordsPanel,
   WcaCalendarFilters,
   WcaCompetitionList,
+  WcaCompetitionRow,
   groupByMonth,
   matchesQuery,
+  toIsoDate,
 } from "@/features/wca";
-import { LiveCompetitionList } from "@/features/wca-live";
 
-const TABS = ["calendar", "live", "records", "rankings", "mine", "nearby", "people", "community"] as const;
-const WCA_LAYOUT_BLOCKS: readonly BlockDef[] = TABS.map(id => ({ id, presets: ["focus", "balanced", "analysis"] }));
-const WCA_CALENDAR_URL = "https://www.worldcubeassociation.org/competitions";
+const TABS = ["calendar", "rankings", "community"] as const;
+type Tab = (typeof TABS)[number];
+const DEFAULT_COUNTRY = "VN";
+/** Old tabs folded into the three that are left, so saved links and alerts keep working. */
+const LEGACY_TABS: Record<string, Tab> = { live: "calendar", nearby: "calendar", mine: "calendar", records: "rankings", people: "rankings" };
+
+export function tabFromSearch(search: string): Tab {
+  const requested = new URLSearchParams(search).get("tab") ?? "";
+  return TABS.find(id => id === requested) ?? LEGACY_TABS[requested] ?? "calendar";
+}
 
 export default function WcaCompetitions() {
   const { language, t } = useLanguage();
   const now = new Date();
   const [year, setYear] = useState(now.getFullYear());
   const [month, setMonth] = useState(now.getMonth() + 1);
-  const [countryIso2, setCountryIso2] = useState("");
+  const [countryIso2, setCountryIso2] = useState(DEFAULT_COUNTRY);
   const [query, setQuery] = useState("");
-  const [layoutOpen, setLayoutOpen] = useState(false);
-  const layoutPrefs = useLayoutPrefs("wca", WCA_LAYOUT_BLOCKS);
-  const chosenTabs = layoutPrefs.orderedDefs.filter(def => layoutPrefs.isVisible(def.id)).map(def => def.id as (typeof TABS)[number]);
-  const tabIds = chosenTabs.length ? chosenTabs : [...TABS];
-  const [tab, setTab] = useState<(typeof TABS)[number]>(() => {
-    const requested = new URLSearchParams(window.location.search).get("tab");
-    return TABS.find(id => id === requested) ?? tabIds[0];
-  });
-  // Tab được mở bằng liên kết vẫn hiện dù người dùng đã ẩn.
-  const shownTabs = tabIds.includes(tab) ? tabIds : [...tabIds, tab];
+  const [tab, setTab] = useState<Tab>(() => tabFromSearch(window.location.search));
+  const chooseTab = (next: Tab) => {
+    setTab(next);
+    const url = new URL(window.location.href);
+    if (next === "calendar") url.searchParams.delete("tab");
+    else url.searchParams.set("tab", next);
+    window.history.replaceState(window.history.state, "", url);
+  };
 
   const phone = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
   const PAGE_SIZE = 24;
@@ -80,12 +79,30 @@ export default function WcaCompetitions() {
     retry: 1,
   }));
 
-  const competitions = competitionsQuery.data;
-  const visible = useMemo(
+  const today = toIsoDate(now);
+  const ongoingQuery = useQuery(trpc.wca.competitions.queryOptions(
+    { start: today, end: today, countryIso2: countryIso2 || null },
+    { staleTime: 5 * 60 * 1000, refetchInterval: 5 * 60 * 1000, retry: 1 }
+  ));
+  const ongoingAll = useMemo(
     () =>
-      (competitions ?? []).filter(competition =>
-        matchesQuery(competition, query)
+      (ongoingQuery.data ?? []).filter(
+        competition =>
+          competition.status === "approved" &&
+          competition.startDate <= today &&
+          competition.endDate >= today
       ),
+    [ongoingQuery.data, today]
+  );
+  const ongoing = useMemo(() => ongoingAll.filter(competition => matchesQuery(competition, query)), [ongoingAll, query]);
+  const ongoingIds = useMemo(() => new Set(ongoingAll.map(competition => competition.id)), [ongoingAll]);
+
+  const competitions = useMemo(
+    () => competitionsQuery.data?.filter(competition => !ongoingIds.has(competition.id)),
+    [competitionsQuery.data, ongoingIds]
+  );
+  const visible = useMemo(
+    () => (competitions ?? []).filter(competition => matchesQuery(competition, query)),
     [competitions, query]
   );
   useEffect(() => {
@@ -107,7 +124,7 @@ export default function WcaCompetitions() {
     const today = new Date();
     setYear(today.getFullYear());
     setMonth(today.getMonth() + 1);
-    setCountryIso2("");
+    setCountryIso2(DEFAULT_COUNTRY);
     setQuery("");
   };
 
@@ -119,73 +136,41 @@ export default function WcaCompetitions() {
         description={t("wca.description")}
         compactOnMobile
       />
-      <div className="mb-3 flex items-center justify-between gap-2 sm:mb-6 sm:justify-center">
-      {phone ? (
-        <PillTabs
-          className="min-w-0"
-          variant="soft"
-          label={t("wca.tabs")}
-          value={tab}
-          onChange={setTab}
-          options={shownTabs.map(id => ({ value: id, label: t(`wca.tab.${id}`) }))}
-        />
-      ) : null}
-      <div
-        role="tablist"
-        aria-label={t("wca.tabs")}
-        className="flex gap-2 overflow-x-auto max-sm:hidden short:hidden sm:flex-wrap sm:justify-center sm:overflow-visible"
-      >
-        {shownTabs.map(id => (
-          <Button
-            key={id}
-            type="button"
-            role="tab"
-            id={`wca-tab-${id}`}
-            aria-selected={tab === id}
-            aria-controls={`wca-panel-${id}`}
-            variant={tab === id ? "selected" : "secondary"}
-            size="sm"
-            className="shrink-0"
-            onClick={() => setTab(id)}
-          >
-            {t(`wca.tab.${id}`)}
-          </Button>
-        ))}
+      <div className="mb-3 flex justify-center sm:mb-6">
+        {phone ? (
+          <PillTabs
+            className="w-full"
+            fill
+            variant="soft"
+            label={t("wca.tabs")}
+            value={tab}
+            onChange={chooseTab}
+            options={TABS.map(id => ({ value: id, label: t(`wca.tab.${id}`) }))}
+          />
+        ) : (
+          <div role="tablist" aria-label={t("wca.tabs")} className="flex flex-wrap justify-center gap-2">
+            {TABS.map(id => (
+              <Button
+                key={id}
+                type="button"
+                role="tab"
+                id={`wca-tab-${id}`}
+                aria-selected={tab === id}
+                aria-controls={`wca-panel-${id}`}
+                variant={tab === id ? "selected" : "secondary"}
+                size="sm"
+                className="shrink-0"
+                onClick={() => chooseTab(id)}
+              >
+                {t(`wca.tab.${id}`)}
+              </Button>
+            ))}
+          </div>
+        )}
       </div>
-        <a
-          href={WCA_CALENDAR_URL}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold text-primary transition-colors hover:bg-primary-soft"
-        >
-          {t("wca.openCalendar")}
-          <ExternalLink className="text-sm" aria-hidden="true" />
-        </a>
-        <IconButton label={t("layout.open")} icon={<LayoutGrid aria-hidden="true" />} onClick={() => setLayoutOpen(true)} className="inline-flex size-9 shrink-0 items-center justify-center rounded-full text-muted transition hover:bg-surface-2" />
-      </div>
-      {tab === "live" ? (
-        <div role="tabpanel" id="wca-panel-live" aria-labelledby="wca-tab-live">
-          <LiveCompetitionList />
-        </div>
-      ) : tab === "records" ? (
-        <div role="tabpanel" id="wca-panel-records" aria-labelledby="wca-tab-records">
-          <RecordsPanel />
-        </div>
-      ) : tab === "rankings" ? (
+      {tab === "rankings" ? (
         <div role="tabpanel" id="wca-panel-rankings" aria-labelledby="wca-tab-rankings">
           <RankingsPanel />
-        </div>
-      ) : tab === "mine" ? (
-        <div role="tabpanel" id="wca-panel-mine" aria-labelledby="wca-tab-mine">
-          <MyCompetitionsPanel />
-        </div>
-      ) : tab === "nearby" ? (
-        <div role="tabpanel" id="wca-panel-nearby" aria-labelledby="wca-tab-nearby">
-          <NearbyPanel />
-        </div>
-      ) : tab === "people" ? (
-        <div role="tabpanel" id="wca-panel-people" aria-labelledby="wca-tab-people">
-          <PeoplePanel />
         </div>
       ) : tab === "community" ? (
         <div role="tabpanel" id="wca-panel-community" aria-labelledby="wca-tab-community">
@@ -197,17 +182,6 @@ export default function WcaCompetitions() {
           id="wca-panel-calendar"
           aria-labelledby="wca-tab-calendar"
         >
-          {competitions || competitionsQuery.isLoading ? (
-            <div className="-mt-2 mb-6 flex flex-wrap gap-2 text-sm max-sm:hidden short:hidden">
-              <span className="inline-flex items-center gap-2 rounded-full bg-surface px-3 py-1.5 text-ink">
-                <Calendar3 className="text-muted" aria-hidden="true" />
-                {competitions
-                  ? t("wca.resultsCount", { count: competitions.length })
-                  : t("wca.loading")}
-              </span>
-            </div>
-          ) : null}
-
           <WcaCalendarFilters
             year={year}
             month={month}
@@ -222,6 +196,27 @@ export default function WcaCompetitions() {
             onReset={resetFilters}
           />
 
+          {ongoing.length > 0 ? (
+            <section className="mt-4 sm:mt-6" aria-labelledby="wca-ongoing-title">
+              <div className="mb-3 flex items-baseline justify-between gap-4 px-3">
+                <h2 id="wca-ongoing-title" className="inline-flex items-center gap-2 text-sm font-semibold tracking-tight text-ink">
+                  <span className="relative flex size-2" aria-hidden="true">
+                    <span className="absolute inline-flex size-full animate-ping rounded-full bg-success opacity-60 motion-reduce:hidden" />
+                    <span className="relative inline-flex size-2 rounded-full bg-success" />
+                  </span>
+                  {t("wca.ongoingTitle")}
+                </h2>
+                <p className="text-xs tabular-nums text-muted">{t("wca.resultsCount", { count: ongoing.length })}</p>
+              </div>
+              <ul className="m-0 grid list-none grid-cols-1 gap-2 p-0 md:grid-cols-2 xl:grid-cols-3" aria-labelledby="wca-ongoing-title">
+                {ongoing.map(competition => (
+                  <WcaCompetitionRow key={competition.id} competition={competition} language={language} featured />
+                ))}
+              </ul>
+            </section>
+          ) : null}
+
+          {competitions?.length === 0 && ongoingAll.length > 0 ? null : (
           <section className="mt-4 sm:mt-6" aria-labelledby="wca-agenda-title">
             <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-3">
               <h2
@@ -257,7 +252,7 @@ export default function WcaCompetitions() {
               </StatusFeedback>
             ) : null}
 
-            {competitions?.length === 0 ? (
+            {competitions?.length === 0 && ongoingAll.length === 0 ? (
               <EmptyState
                 icon={<Calendar3 className="text-2xl" />}
                 title={t("wca.empty")}
@@ -335,25 +330,11 @@ export default function WcaCompetitions() {
               )
             ) : null}
           </section>
+          )}
 
           <p className="mt-6 text-sm text-muted max-sm:hidden">{t("wca.footer")}</p>
         </div>
       )}
-      <LayoutSheet
-        open={layoutOpen}
-        onOpenChange={setLayoutOpen}
-        title={t("wca.layout.title")}
-        preset={layoutPrefs.layout.preset}
-        presets={[]}
-        blocksLabel={t("wca.layout.tabs")}
-        blocks={layoutPrefs.orderedDefs.map(def => ({ id: def.id, label: t(`wca.tab.${def.id}`), visible: layoutPrefs.isVisible(def.id) }))}
-        onPreset={layoutPrefs.setPreset}
-        onToggle={layoutPrefs.setVisible}
-        onReorder={layoutPrefs.setOrder}
-        onReset={layoutPrefs.reset}
-        custom={layoutPrefs.custom}
-        device={layoutPrefs.device}
-      />
     </div>
   );
 }

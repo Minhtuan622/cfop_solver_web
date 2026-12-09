@@ -16,7 +16,6 @@ export const LAYOUT_PAGES = [
   { id: "play", href: "/play" },
   { id: "rooms", href: "/rooms" },
   { id: "profile", href: "/profile" },
-  { id: "wca", href: "/wca" },
   { id: "wca-competition", href: null },
 ] as const;
 

@@ -209,9 +209,10 @@ export const wcaWords: Dictionary = {
     "Mã WCA này đã được liên kết với tài khoản khác.",
     "This WCA ID is already linked to another account.",
   ],
-  "wca.tab.records": ["Kỷ lục", "Records"],
   "wca.tab.calendar": ["Lịch giải", "Calendar"],
-  "wca.tab.mine": ["Giải của tôi", "My competitions"],
+  "wca.ongoingTitle": ["Đang diễn ra", "Happening now"],
+  "wca.liveResults": ["Kết quả trực tiếp", "Live results"],
+  "wca.openDetails": ["Chi tiết giải", "Details"],
   "wca.tabs": ["Chế độ xem", "View"],
   "wca.mine.loginTitle": ["Đăng nhập để xem giải của bạn", "Sign in to see your competitions"],
   "wca.mine.loginBody": [

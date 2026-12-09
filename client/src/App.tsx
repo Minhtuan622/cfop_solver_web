@@ -117,7 +117,7 @@ function Router() {
         <Route path="/wca/persons/:wcaId" component={WcaPersonPage} />
         <Route path="/wca" component={WcaCompetitions} />
         <Route path="/records">
-          <Redirect to="/wca?tab=records" replace />
+          <Redirect to="/wca?tab=rankings" replace />
         </Route>
         <Route path="/about" component={About} />
         <Route path="/donate" component={Donate} />

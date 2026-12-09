@@ -1,8 +1,7 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/Button";
-import { PillTabs } from "@/components/ui/DesignSystem";
-import { Select } from "@/components/ui/Select";
+import { PersonCircle } from "@/components/ui/Icon";
 import { EmptyState, SkeletonList, StatusFeedback } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
@@ -14,9 +13,13 @@ import { EXPORT_EVENT_IDS, type ExportRankType, type ExportScope } from "../../.
 import { flagEmoji } from "../lib/wcaCalendar";
 import { formatWcaRecordValue } from "../lib/wcaRecords";
 import { holdDays, holdDuration, holdLabel } from "../lib/exportView";
+import { foldText, matchesPerson } from "../lib/textSearch";
+import { RankingsFilters, controlsFor, type RankingsFilterState } from "./RankingsFilters";
+import { RecordsPanel } from "./RecordsPanel";
+import { RecentRecordsList } from "./RecentRecordsList";
 
-type View = "top" | "history" | "stats";
 const PAGE = 50;
+const DEFAULT_FILTERS: RankingsFilterState = { view: "top", query: "", scope: "VN", eventId: "333", recordsEventId: "", type: "single", tag: "ALL" };
 
 function Person({ id, name }: { id: string; name: string }) {
   return (
@@ -26,37 +29,9 @@ function Person({ id, name }: { id: string; name: string }) {
   );
 }
 
-function EventPicker({ value, onChange }: { value: string; onChange: (value: string) => void }) {
-  const { language, t } = useLanguage();
-  return (
-    <Select value={value} onChange={event => onChange(event.target.value)} aria-label={t("wcax.event")} className="w-full sm:w-56">
-      {EXPORT_EVENT_IDS.map(id => (
-        <option key={id} value={id}>
-          {wcaEventName(id, language)}
-        </option>
-      ))}
-    </Select>
-  );
-}
-
-function TypeTabs({ value, onChange }: { value: ExportRankType; onChange: (value: ExportRankType) => void }) {
+function Pending({ error, onRetry, query }: { error?: unknown; onRetry?: () => void; query?: string }) {
   const { t } = useLanguage();
-  return (
-    <PillTabs
-      value={value}
-      onChange={onChange}
-      label={t("wcax.rank.type")}
-      variant="soft"
-      options={[
-        { value: "single", label: t("wca.mine.pr.single") },
-        { value: "average", label: t("wca.mine.pr.average") },
-      ]}
-    />
-  );
-}
-
-function Pending({ error, onRetry }: { error?: unknown; onRetry?: () => void }) {
-  const { t } = useLanguage();
+  if (query) return <EmptyState title={t("wcax.filter.noMatch", { query })} />;
   if (error)
     return (
       <StatusFeedback tone="danger" title={t("wcax.failed")} onRetry={onRetry}>
@@ -66,82 +41,47 @@ function Pending({ error, onRetry }: { error?: unknown; onRetry?: () => void }) 
   return <EmptyState title={t("wcax.rank.pending")} description={t("wcax.rank.pendingHint")} />;
 }
 
-function TopList() {
+function TopList({ scope, eventId, type, query }: { scope: string; eventId: string; type: ExportRankType; query: string }) {
   const { t } = useLanguage();
   const trpc = useTRPC();
-  const [scope, setScope] = useState<ExportScope>("VN");
-  const [eventId, setEventId] = useState("333");
-  const [type, setType] = useState<ExportRankType>("single");
   const [limit, setLimit] = useState(PAGE);
-  const query = useQuery(trpc.wca.exportRanking.queryOptions({ scope, eventId: eventId as (typeof EXPORT_EVENT_IDS)[number], type }, { staleTime: 60 * 60 * 1000, retry: false }));
-  const entries = query.data?.entries ?? [];
-  const reset = () => setLimit(PAGE);
+  useEffect(() => setLimit(PAGE), [scope, eventId, type, query]);
+  const rankScope = scope.startsWith("_") ? "world" : scope;
+  const result = useQuery(trpc.wca.exportRanking.queryOptions({ scope: rankScope, eventId: eventId as (typeof EXPORT_EVENT_IDS)[number], type }, { staleTime: 60 * 60 * 1000, retry: false }));
+  const needle = foldText(query);
+  const entries = (result.data?.entries ?? []).filter(entry => matchesPerson(entry, needle));
+  if (result.isLoading) return <SkeletonList rows={6} label={t("wcax.loading")} />;
+  if (entries.length === 0) return <Pending error={result.error} onRetry={() => void result.refetch()} query={result.data?.entries.length ? query.trim() : undefined} />;
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <PillTabs
-          value={scope}
-          onChange={value => {
-            setScope(value);
-            reset();
-          }}
-          label={t("wcax.rank.scope")}
-          variant="soft"
-          options={[
-            { value: "VN", label: `${flagEmoji("VN")} ${t("wcax.rank.vn")}` },
-            { value: "world", label: t("wcax.rank.world") },
-          ]}
-        />
-        <TypeTabs
-          value={type}
-          onChange={value => {
-            setType(value);
-            reset();
-          }}
-        />
-        <EventPicker
-          value={eventId}
-          onChange={value => {
-            setEventId(value);
-            reset();
-          }}
-        />
-      </div>
-      {query.isLoading ? <SkeletonList rows={6} label={t("wcax.loading")} /> : null}
-      {!query.isLoading && entries.length === 0 ? <Pending error={query.error} onRetry={() => void query.refetch()} /> : null}
-      {entries.length > 0 ? (
-        <>
-          <ol className="m-0 flex list-none flex-col gap-1 p-0">
-            {entries.slice(0, limit).map(entry => (
-              <li
-                key={`${entry.personId}-${entry.rank}`}
-                className={cn("grid grid-cols-[2.75rem_1fr_auto] items-center gap-3 rounded-lg px-3 py-2", entry.rank <= 3 ? "bg-primary-soft" : "odd:bg-surface-2/60")}
-              >
-                <span className={cn("tabular-nums", entry.rank <= 3 ? "font-display text-xl text-ink" : "text-sm text-muted")}>{entry.rank}</span>
-                <span className="min-w-0 truncate text-sm font-medium">
-                  <Person id={entry.personId} name={entry.name} />{" "}
-                  {scope === "world" ? <span className="text-xs text-muted">{flagEmoji(entry.countryIso2)}</span> : null}
-                </span>
-                <span className="tabular-nums text-sm font-semibold text-ink">{formatWcaRecordValue(eventId, type, entry.best)}</span>
-              </li>
-            ))}
-          </ol>
-          {entries.length > limit ? (
-            <Button type="button" variant="soft" size="sm" className="w-full" onClick={() => setLimit(limit + PAGE)}>
-              {t("wcax.showMoreRows", { count: entries.length - limit })}
-            </Button>
-          ) : null}
-        </>
+    <div className="flex flex-col gap-3">
+      <ol className="m-0 flex list-none flex-col gap-1 p-0">
+        {entries.slice(0, limit).map(entry => (
+          <li
+            key={`${entry.personId}-${entry.rank}`}
+            className={cn("grid grid-cols-[2.75rem_1fr_auto] items-center gap-3 rounded-lg px-3 py-2", entry.rank <= 3 ? "bg-primary-soft" : "odd:bg-surface-2/60")}
+          >
+            <span className={cn("tabular-nums", entry.rank <= 3 ? "font-display text-xl text-ink" : "text-sm text-muted")}>{entry.rank}</span>
+            <span className="min-w-0 truncate text-sm font-medium">
+              {rankScope === "world" ? <span className="mr-1.5" aria-hidden="true">{flagEmoji(entry.countryIso2)}</span> : null}
+              <Person id={entry.personId} name={entry.name} />
+            </span>
+            <span className="tabular-nums text-sm font-semibold text-ink">{formatWcaRecordValue(eventId, type, entry.best)}</span>
+          </li>
+        ))}
+      </ol>
+      {entries.length > limit ? (
+        <Button type="button" variant="soft" size="sm" className="w-full" onClick={() => setLimit(limit + PAGE)}>
+          {t("wcax.showMoreRows", { count: entries.length - limit })}
+        </Button>
       ) : null}
     </div>
   );
 }
 
-function WrHistory() {
+function WrHistory({ eventId, type, query: search }: { eventId: string; type: ExportRankType; query: string }) {
   const { language, t } = useLanguage();
   const trpc = useTRPC();
-  const [eventId, setEventId] = useState("333");
-  const [type, setType] = useState<ExportRankType>("single");
+  const needle = foldText(search);
   const query = useQuery(trpc.wca.exportWrHistory.queryOptions({ eventId: eventId as (typeof EXPORT_EVENT_IDS)[number], type }, { staleTime: 60 * 60 * 1000, retry: false }));
   const steps = query.data?.steps ?? [];
   const today = new Date().toISOString().slice(0, 10);
@@ -150,17 +90,14 @@ function WrHistory() {
     return { step, days: holdDays(step.date, until), label: holdLabel(holdDuration(step.date, until), language), current: index === steps.length - 1 };
   });
   const longest = rows.reduce((best, row) => (row.days > best ? row.days : best), 0);
+  const shown = rows.filter(row => matchesPerson(row.step, needle));
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <TypeTabs value={type} onChange={setType} />
-        <EventPicker value={eventId} onChange={setEventId} />
-      </div>
       {query.isLoading ? <SkeletonList rows={6} label={t("wcax.loading")} /> : null}
-      {!query.isLoading && steps.length === 0 ? <Pending error={query.error} onRetry={() => void query.refetch()} /> : null}
-      {rows.length > 0 ? (
+      {!query.isLoading && shown.length === 0 ? <Pending error={query.error} onRetry={() => void query.refetch()} query={steps.length ? search.trim() : undefined} /> : null}
+      {shown.length > 0 ? (
         <ol className="m-0 flex list-none flex-col gap-1.5 p-0">
-          {[...rows].reverse().map(({ step, days, label, current }) => (
+          {[...shown].reverse().map(({ step, days, label, current }) => (
             <li key={`${step.date}-${step.value}`} className={cn("rounded-lg px-3 py-2.5", current ? "bg-primary-soft" : "bg-surface-2/60")}>
               <div className="flex items-baseline justify-between gap-3">
                 <span className="font-display text-xl tabular-nums text-ink">{formatWcaRecordValue(eventId, type, step.value)}</span>
@@ -183,7 +120,8 @@ function WrHistory() {
   );
 }
 
-function StatCard({ title, children }: { title: string; children: React.ReactNode }) {
+function StatCard({ title, count, children }: { title: string; count: number; children: React.ReactNode }) {
+  if (count === 0) return null;
   return (
     <section className="rounded-panel bg-surface px-4 py-4">
       <h3 className="mb-2 mt-0 text-sm font-semibold tracking-tight text-ink">{title}</h3>
@@ -206,23 +144,36 @@ function CountList({ rows, unit }: { rows: Array<{ personId: string; name: strin
   );
 }
 
-function VnStats() {
+function VnStats({ query: search }: { query: string }) {
   const { language, t } = useLanguage();
   const trpc = useTRPC();
   const query = useQuery(trpc.wca.exportVnStats.queryOptions(undefined, { staleTime: 60 * 60 * 1000, retry: false }));
-  const stats = query.data;
+  const needle = foldText(search);
+  const raw = query.data;
   if (query.isLoading) return <SkeletonList rows={6} label={t("wcax.loading")} />;
-  if (!stats) return <Pending error={query.error} onRetry={() => void query.refetch()} />;
+  if (!raw) return <Pending error={query.error} onRetry={() => void query.refetch()} />;
+  const keep = <T extends { personId: string; name: string }>(rows: T[]) => rows.filter(row => matchesPerson(row, needle));
+  const stats = needle
+    ? {
+        mostCompetitions: keep(raw.mostCompetitions),
+        mostNationalRecords: keep(raw.mostNationalRecords),
+        podiums: keep(raw.podiums),
+        oldestNationalRecords: keep(raw.oldestNationalRecords),
+        biggestCompetitions: raw.biggestCompetitions.filter(row => row.competitionId.toLowerCase().includes(needle.replace(/\s+/g, ""))),
+      }
+    : raw;
+  const empty = Object.values(stats).every(list => list.length === 0);
+  if (empty) return <Pending query={search.trim()} />;
   const today = new Date().toISOString().slice(0, 10);
   return (
     <div className="grid gap-3 md:grid-cols-2">
-      <StatCard title={t("wcax.stats.comps")}>
+      <StatCard title={t("wcax.stats.comps")} count={stats.mostCompetitions.length}>
         <CountList rows={stats.mostCompetitions} unit={t("wcax.stats.unitComps")} />
       </StatCard>
-      <StatCard title={t("wcax.stats.nr")}>
+      <StatCard title={t("wcax.stats.nr")} count={stats.mostNationalRecords.length}>
         <CountList rows={stats.mostNationalRecords} unit={t("wcax.stats.unitNr")} />
       </StatCard>
-      <StatCard title={t("wcax.stats.podiums")}>
+      <StatCard title={t("wcax.stats.podiums")} count={stats.podiums.length}>
         <ol className="m-0 flex list-none flex-col gap-0.5 p-0 text-sm">
           {stats.podiums.map((row, index) => (
             <li key={row.personId} className="grid grid-cols-[1.5rem_1fr_auto] items-baseline gap-2">
@@ -233,7 +184,7 @@ function VnStats() {
           ))}
         </ol>
       </StatCard>
-      <StatCard title={t("wcax.stats.biggest")}>
+      <StatCard title={t("wcax.stats.biggest")} count={stats.biggestCompetitions.length}>
         <ol className="m-0 flex list-none flex-col gap-0.5 p-0 text-sm">
           {stats.biggestCompetitions.map((row, index) => (
             <li key={row.competitionId} className="grid grid-cols-[1.5rem_1fr_auto] items-baseline gap-2">
@@ -244,7 +195,7 @@ function VnStats() {
           ))}
         </ol>
       </StatCard>
-      <StatCard title={t("wcax.stats.oldestNr")}>
+      <StatCard title={t("wcax.stats.oldestNr")} count={stats.oldestNationalRecords.length}>
         <ol className="m-0 flex list-none flex-col gap-1 p-0 text-sm">
           {stats.oldestNationalRecords.map(row => (
             <li key={`${row.eventId}-${row.type}`} className="flex items-baseline justify-between gap-3">
@@ -263,28 +214,128 @@ function VnStats() {
   );
 }
 
+function RecentRecords({ tag, query }: { tag: RankingsFilterState["tag"]; query: string }) {
+  const { t } = useLanguage();
+  const trpc = useTRPC();
+  const recent = useQuery(trpc.wca.recentRecords.queryOptions(undefined, { staleTime: 5 * 60 * 1000, retry: 0 }));
+  const needle = foldText(query);
+  const records = recent.data?.filter(record => matchesPerson({ name: record.personName, personId: record.wcaId }, needle));
+  if (needle && recent.data?.length && records?.length === 0) return <Pending query={query.trim()} />;
+  return (
+    <div className="flex flex-col gap-3">
+      <p className="m-0 px-1 text-xs text-muted">{t("records.recent.description")}</p>
+      <RecentRecordsList
+        records={records}
+        tag={tag}
+        isLoading={recent.isLoading}
+        isError={recent.isError}
+        error={recent.error}
+        onRetry={() => void recent.refetch()}
+      />
+    </div>
+  );
+}
+
+function useDebounced(value: string, delay = 350) {
+  const [debounced, setDebounced] = useState(value);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setDebounced(value), delay);
+    return () => window.clearTimeout(timer);
+  }, [value, delay]);
+  return debounced;
+}
+
+/** People found on the whole WCA, for a name or WCA ID that is not in the list on screen. */
+function GlobalPeopleSearch({ query }: { query: string }) {
+  const { t } = useLanguage();
+  const trpc = useTRPC();
+  const term = useDebounced(query.trim());
+  const search = useQuery(trpc.wca.search.queryOptions({ q: term }, { enabled: term.length >= 2, staleTime: 10 * 60 * 1000, retry: false }));
+  if (term.length < 2) return null;
+  const people = search.data?.people ?? [];
+  return (
+    <section aria-labelledby="wca-global-search" className="flex flex-col gap-2">
+      <h3 id="wca-global-search" className="m-0 px-1 text-sm font-semibold tracking-tight text-ink">
+        {t("wcax.filter.global")}
+      </h3>
+      {search.isLoading ? <SkeletonList rows={2} label={t("wcax.loading")} /> : null}
+      {search.isError ? (
+        <StatusFeedback tone="danger" title={t("wcax.failed")} onRetry={() => void search.refetch()}>
+          {errorMessage(search.error, t)}
+        </StatusFeedback>
+      ) : null}
+      {search.data && people.length === 0 ? <p className="m-0 px-1 text-sm text-muted">{t("wcax.search.empty")}</p> : null}
+      {people.length > 0 ? (
+        <ul className="m-0 grid list-none gap-2 p-0 sm:grid-cols-2 xl:grid-cols-3">
+          {people.map(person => (
+            <li key={person.wcaId}>
+              <Link href={`/wca/persons/${person.wcaId}`} className="flex items-center gap-3 rounded-panel bg-surface px-4 py-3 transition-colors hover:bg-surface-2">
+                {person.avatarUrl ? (
+                  <img src={person.avatarUrl} alt="" className="size-10 rounded-full object-cover" loading="lazy" />
+                ) : (
+                  <PersonCircle className="text-4xl text-muted" aria-hidden="true" />
+                )}
+                <span className="min-w-0">
+                  <span className="block truncate text-sm font-semibold text-ink">{person.name}</span>
+                  <span className="block text-xs text-muted">
+                    {person.wcaId} · {flagEmoji(person.countryIso2)} {person.countryName}
+                  </span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </section>
+  );
+}
+
+
 export function RankingsPanel() {
   const { t } = useLanguage();
   const trpc = useTRPC();
-  const [view, setView] = useState<View>("top");
+  const [filters, setFilters] = useState<RankingsFilterState>(DEFAULT_FILTERS);
   const meta = useQuery(trpc.wca.exportMeta.queryOptions(undefined, { staleTime: 60 * 60 * 1000, retry: false }));
+  const countries = useQuery(trpc.wca.countries.queryOptions(undefined, { staleTime: 24 * 60 * 60 * 1000, retry: 1 }));
+  const records = useQuery(trpc.wca.records.queryOptions(undefined, { staleTime: 60 * 60 * 1000, retry: 1, enabled: filters.view === "records" }));
+  const scopeOptions = useMemo(
+    () => ({
+      continents: records.data?.continents ?? [],
+      countries: (countries.data ?? []).filter(country => /^[A-Z]{2}$/.test(country.iso2)),
+    }),
+    [records.data, countries.data]
+  );
   const date = meta.data?.exportDate?.slice(0, 10);
+  const { view, query, scope, eventId, recordsEventId, type, tag } = filters;
+  const fromExport = view === "top" || view === "history" || view === "stats";
+  const show = controlsFor(view);
   return (
-    <div className="flex flex-col gap-5">
-      <PillTabs
-        value={view}
-        onChange={setView}
-        label={t("wcax.rank.views")}
-        options={[
-          { value: "top", label: t("wcax.rank.view.top") },
-          { value: "history", label: t("wcax.rank.view.history") },
-          { value: "stats", label: t("wcax.rank.view.stats") },
-        ]}
+    <div className="mx-auto flex w-full max-w-4xl flex-col gap-4 sm:gap-5">
+      <RankingsFilters
+        state={filters}
+        scopeOptions={scopeOptions}
+        onChange={patch => setFilters(current => ({ ...current, ...patch }))}
+        onReset={() => setFilters(current => ({ ...DEFAULT_FILTERS, view: current.view }))}
       />
-      {view === "top" ? <TopList /> : view === "history" ? <WrHistory /> : <VnStats />}
-      <p className="m-0 text-xs text-muted">
-        {date ? t("wcax.rank.source", { date }) : t("wcax.rank.sourceNoDate")}
-      </p>
+      <div role="region" aria-label={t(`wcax.view.${view}`)}>
+        {view === "top" ? (
+          <TopList scope={show.scope ? scope : "world"} eventId={eventId} type={type} query={query} />
+        ) : view === "records" ? (
+          <RecordsPanel scope={scope} eventId={recordsEventId} query={query} />
+        ) : view === "recent" ? (
+          <RecentRecords tag={tag} query={query} />
+        ) : view === "history" ? (
+          <WrHistory eventId={eventId} type={type} query={query} />
+        ) : (
+          <VnStats query={query} />
+        )}
+      </div>
+      <GlobalPeopleSearch query={query} />
+      {fromExport ? (
+        <p className="m-0 px-1 text-xs text-muted">
+          {date ? t("wcax.rank.source", { date }) : t("wcax.rank.sourceNoDate")}
+        </p>
+      ) : null}
     </div>
   );
 }

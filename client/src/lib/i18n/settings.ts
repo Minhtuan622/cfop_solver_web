@@ -160,7 +160,6 @@ export const settingsWords: Dictionary = {
   "settings.layout.page.play": ["Rubik ảo", "Virtual cube"],
   "settings.layout.page.rooms": ["Phòng", "Rooms"],
   "settings.layout.page.profile": ["Hồ sơ", "Profile"],
-  "settings.layout.page.wca": ["WCA", "WCA"],
   "settings.layout.page.wca-competition": ["Trang chi tiết giải WCA", "WCA competition page"],
   "settings.themeHelp": ["Sáng, tối hoặc theo hệ thống.", "Light, dark, or follow the system."],
   "settings.colors": ["Màu giao diện", "Interface colors"],
