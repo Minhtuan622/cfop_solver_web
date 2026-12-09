@@ -309,11 +309,13 @@ export function RankingsPanel() {
   const { view, query, scope, eventId, recordsEventId, type, tag } = filters;
   const fromExport = view === "top" || view === "history" || view === "stats";
   const show = controlsFor(view);
+  const activeCount = (Object.keys(DEFAULT_FILTERS) as Array<keyof RankingsFilterState>).filter(key => key !== "view" && filters[key] !== DEFAULT_FILTERS[key]).length;
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-4 sm:gap-5">
       <RankingsFilters
         state={filters}
         scopeOptions={scopeOptions}
+        activeCount={activeCount}
         onChange={patch => setFilters(current => ({ ...current, ...patch }))}
         onReset={() => setFilters(current => ({ ...DEFAULT_FILTERS, view: current.view }))}
       />

@@ -1,10 +1,10 @@
-import { useState, type ReactNode } from "react";
-import { Search, SlidersHorizontal } from "@/components/ui/Icon";
-import { Button } from "@/components/ui/Button";
-import { PillTabs, RoundButton } from "@/components/ui/DesignSystem";
+import type { ReactNode } from "react";
+import { PillTabs } from "@/components/ui/DesignSystem";
 import { Select } from "@/components/ui/Select";
-import { OptionsGroup, OptionsSheet } from "@/components/common/OptionsSheet";
+import { OptionsGroup } from "@/components/common/OptionsSheet";
+import { SearchFilterBar } from "@/components/common/SearchFilterBar";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { PHONE_FILTER_QUERY } from "@/components/common/SearchFilterBar";
 import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
 import { wcaEventName } from "@/lib/wcaEvents";
 import { EXPORT_EVENT_IDS, type ExportRankType } from "../../../../../shared/wcaExport";
@@ -39,8 +39,6 @@ export function controlsFor(view: RankingView) {
     tag: view === "recent",
   };
 }
-
-const PHONE_QUERY = "(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)";
 
 function ScopeSelect({ value, onChange, options, withContinents }: { value: string; onChange: (value: string) => void; options: ScopeOptions; withContinents: boolean }) {
   const { t } = useLanguage();
@@ -127,17 +125,18 @@ function ViewSelect({ value, onChange }: { value: RankingView; onChange: (value:
 export function RankingsFilters({
   state,
   scopeOptions,
+  activeCount,
   onChange,
   onReset,
 }: {
   state: RankingsFilterState;
   scopeOptions: ScopeOptions;
+  activeCount: number;
   onChange: (patch: Partial<RankingsFilterState>) => void;
   onReset: () => void;
 }) {
   const { language, t } = useLanguage();
-  const phone = useMediaQuery(PHONE_QUERY);
-  const [sheetOpen, setSheetOpen] = useState(false);
+  const phone = useMediaQuery(PHONE_FILTER_QUERY);
   const show = controlsFor(state.view);
   const scopeValue = !show.continents && state.scope.startsWith("_") ? "world" : state.scope;
   const eventValue = show.type ? state.eventId : state.recordsEventId;
@@ -165,72 +164,47 @@ export function RankingsFilters({
   ].filter(Boolean);
 
   return (
-    <section className="rounded-card bg-surface p-3" aria-label={t("wcax.filter.title")}>
-      <div className="flex items-center gap-2 sm:flex-wrap">
-        <div className="relative min-w-0 flex-1 sm:min-w-56">
-          <Search className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-muted" aria-hidden="true" />
-          <input
-            id="wca-rankings-search"
-            type="search"
-            aria-label={t("wcax.filter.search")}
-            className="h-10 w-full min-w-0 rounded-full bg-surface-2 pl-9 pr-3 text-sm text-ink transition-colors placeholder:text-placeholder hover:bg-surface-3 focus:bg-surface-3 focus:outline-none"
-            value={state.query}
-            maxLength={60}
-            placeholder={t(state.view === "records" ? "wcax.filter.searchEvent" : "wcax.filter.search")}
-            onChange={event => onChange({ query: event.target.value })}
-          />
-        </div>
-        {phone ? (
-          <RoundButton label={t("wcax.filter.title")} icon={<SlidersHorizontal />} aria-haspopup="dialog" onClick={() => setSheetOpen(true)} />
-        ) : (
+    <div>
+      <SearchFilterBar
+        query={state.query}
+        onQueryChange={query => onChange({ query })}
+        inputId="wca-rankings-search"
+        maxLength={60}
+        searchLabel={t("wcax.filter.search")}
+        placeholder={t(state.view === "records" ? "wcax.filter.searchEvent" : "wcax.filter.search")}
+        filtersLabel={t("wcax.filter.title")}
+        activeCount={activeCount}
+        onReset={onReset}
+        resetLabel={t("wca.resetFilters")}
+        sheetContent={
           <>
-            <ViewSelect value={state.view} onChange={view => onChange({ view })} />
+            <OptionsGroup title={t("wcax.view.label")}>
+              <ViewSelect value={state.view} onChange={view => onChange({ view })} />
+            </OptionsGroup>
             {controls.map(control => (
-              <div key={control.key} className="contents">
+              <OptionsGroup key={control.key} title={control.label}>
                 {control.node}
-              </div>
+              </OptionsGroup>
             ))}
-            <Button type="button" variant="link" size="plain" className="w-fit px-1.5 py-1.5 text-xs" onClick={onReset}>
-              {t("wca.resetFilters")}
-            </Button>
           </>
-        )}
-      </div>
+        }
+      >
+        <ViewSelect value={state.view} onChange={view => onChange({ view })} />
+        {controls.map(control => (
+          <div key={control.key} className="contents">
+            {control.node}
+          </div>
+        ))}
+      </SearchFilterBar>
       {phone ? (
-        <button
-          type="button"
-          onClick={() => setSheetOpen(true)}
-          className="mt-2 flex w-full flex-wrap items-center gap-1.5 px-1 text-left text-xs text-muted"
-          aria-label={t("wcax.filter.title")}
-        >
+        <div className="mt-2 flex flex-wrap items-center gap-1.5 px-1 text-xs" aria-hidden="true">
           {summary.map((item, index) => (
             <span key={index} className={index === 0 ? "rounded-full bg-primary-soft px-2.5 py-1 font-semibold text-primary" : "rounded-full bg-surface-2 px-2.5 py-1 font-medium text-ink"}>
               {item}
             </span>
           ))}
-        </button>
+        </div>
       ) : null}
-      <OptionsSheet open={sheetOpen} onOpenChange={setSheetOpen} title={t("wcax.filter.title")}>
-        <OptionsGroup title={t("wcax.view.label")}>
-          <ViewSelect value={state.view} onChange={view => onChange({ view })} />
-        </OptionsGroup>
-        {controls.map(control => (
-          <OptionsGroup key={control.key} title={control.label}>
-            {control.node}
-          </OptionsGroup>
-        ))}
-        <Button
-          type="button"
-          variant="secondary"
-          size="md"
-          onClick={() => {
-            onReset();
-            setSheetOpen(false);
-          }}
-        >
-          {t("wca.resetFilters")}
-        </Button>
-      </OptionsSheet>
-    </section>
+    </div>
   );
 }
