@@ -69,6 +69,7 @@ export const shellWords: Dictionary = {
   "account.identitiesNone": ["Chưa có nhà cung cấp nào được liên kết.", "No providers linked yet."],
   "account.linkGoogle": ["Liên kết Google", "Link Google"],
   "account.linkFacebook": ["Liên kết Facebook", "Link Facebook"],
+  "account.linkWca": ["Liên kết WCA", "Link WCA"],
   "account.unlink": ["Gỡ liên kết", "Unlink"],
   "account.dialog.loginTitle": ["Đăng nhập CFOP Solver", "Sign in to CFOP Solver"],
   "account.dialog.registerTitle": ["Tạo tài khoản CFOP Solver", "Create a CFOP Solver account"],

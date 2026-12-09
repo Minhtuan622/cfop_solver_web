@@ -1,6 +1,7 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
 import { Button } from "@/components/ui/Button";
+import { Globe } from "@/components/ui/Icon";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
 import {
@@ -18,11 +19,28 @@ export function AccountIdentitiesCard() {
   const session = useCfopAccountSession();
   const account = session.account;
   const trpc = useTRPC();
+  const queryClient = useQueryClient();
   const identities = useQuery(trpc.cfopAccount.identities.queryOptions(undefined, {
     enabled: Boolean(account),
   }));
   const googleEnabled = useQuery(trpc.cfopAccount.googleConfigured.queryOptions(undefined));
   const facebookEnabled = useQuery(trpc.cfopAccount.facebookConfigured.queryOptions(undefined));
+  const wcaStatus = useQuery(trpc.cfopAccount.wca.oauthStatus.queryOptions(undefined, {
+    enabled: Boolean(account),
+    staleTime: 60_000,
+    retry: false,
+  }));
+  const startWca = useMutation(trpc.cfopAccount.wca.startOAuth.mutationOptions({
+    onSuccess: result => window.location.assign(result.url),
+  }));
+  const unlinkWca = useMutation(trpc.cfopAccount.wca.unlink.mutationOptions({
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries(trpc.cfopAccount.me.queryFilter()),
+        queryClient.invalidateQueries(trpc.cfopAccount.wca.profile.queryFilter()),
+      ]);
+    },
+  }));
   const link = useMutation(trpc.cfopAccount.linkIdentity.mutationOptions({
     onSuccess: async () => {
       await identities.refetch();
@@ -37,7 +55,10 @@ export function AccountIdentitiesCard() {
   if (!account) return null;
   const rows = identities.data ?? [];
   const has = (provider: "google" | "facebook") => rows.some(row => row.provider === provider);
-  const error = link.error ? errorMessage(link.error, t) : unlink.error ? errorMessage(unlink.error, t) : "";
+  const wcaId = account.wcaId;
+  const error = [link.error, unlink.error, startWca.error, unlinkWca.error]
+    .map(next => (next ? errorMessage(next, t) : ""))
+    .find(Boolean) ?? "";
 
   return (
     <section className="rounded-card bg-surface p-4 sm:p-6">
@@ -46,7 +67,7 @@ export function AccountIdentitiesCard() {
       </h2>
       <p className="mt-1 text-sm text-muted">{t("account.identitiesHint")}</p>
       <ul className="mt-4 space-y-2">
-        {rows.length === 0 ? (
+        {rows.length === 0 && !wcaId ? (
           <li className="text-sm text-muted">{t("account.identitiesNone")}</li>
         ) : (
           rows.map(row => (
@@ -64,6 +85,15 @@ export function AccountIdentitiesCard() {
             </li>
           ))
         )}
+        {wcaId ? (
+          <li className="flex items-center gap-3 rounded-panel bg-surface-2 px-4 py-2.5">
+            <span className="text-sm font-medium text-ink">WCA</span>
+            <span className="min-w-0 flex-1 truncate text-xs text-muted">{wcaId}</span>
+            <Button variant="ghost" size="xs" disabled={unlinkWca.isPending} onClick={() => unlinkWca.mutate()}>
+              {t("account.unlink")}
+            </Button>
+          </li>
+        ) : null}
       </ul>
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         {!has("google") ? (
@@ -81,6 +111,18 @@ export function AccountIdentitiesCard() {
             label={t("account.linkFacebook")}
             onAccessToken={token => link.mutate({ provider: "facebook", token })}
           />
+        ) : null}
+        {!wcaId ? (
+          <Button
+            variant="secondary"
+            type="button"
+            disabled={wcaStatus.data?.configured !== true || startWca.isPending}
+            title={wcaStatus.data?.configured === false ? t("profile.wcaOauthOffTitle") : undefined}
+            onClick={() => startWca.mutate()}
+          >
+            <Globe aria-hidden="true" />
+            {startWca.isPending ? t("profile.wcaOauthLinkPending") : t("account.linkWca")}
+          </Button>
         ) : null}
       </div>
       {error ? (
