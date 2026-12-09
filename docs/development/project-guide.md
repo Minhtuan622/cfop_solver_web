@@ -15,7 +15,9 @@ CFOP Solver Studio là ứng dụng web hỗ trợ giải, luyện tập và thi
 | **Profile / Account** | Đăng ký, đăng nhập, đổi mật khẩu, quên mật khẩu, avatar (luôn là ảnh WCA, tự đồng bộ khi liên kết hoặc tải hồ sơ WCA), mục tiêu cá nhân, đồng bộ Timer/Study và liên kết WCA. |
 | **Rooms** | Tạo/tham gia phòng, Best of 3/Ao5/Ao12, MBLD, chat, spectator, moderator, moderation log, rematch, lịch sử phòng và leaderboard. Cập nhật tức thì qua SSE; chủ phòng/moderator thấy cờ cảnh báo kết quả đáng ngờ. |
 | **Khối khác** | Trang Giải có bộ chọn khối: 2×2×2, Pyraminx, Skewb, Megaminx và 3×3 FM giải bằng `cubing/search`; 3×3 có thêm phương pháp FM (Fewest Moves) tìm lời giải ít nước, không đảm bảo ngắn nhất tuyệt đối. |
-| **WCA** | Lịch thi đấu, lọc quốc gia, hồ sơ WCA, OAuth WCA khi đủ cấu hình và so sánh thành tích. |
+| **WCA** | Trang `/wca` gồm tám tab: Lịch giải, **Trực tiếp** (kết quả đang diễn ra), Kỷ lục, **Xếp hạng**, Giải của tôi, Giải gần bạn, Tìm kiếm và Luật & đội ngũ. Có hồ sơ và so sánh hai người (`/wca/compare`), trang giải (vòng, scramble chính thức, lịch xuất `.ics`), tra cứu luật WCA, chuông thông báo kỷ lục/giải và OAuth WCA khi đủ cấu hình. |
+| **Video** | `/video`: dựng lại lời giải 3×3 từ video ngay trong trình duyệt (xem `docs/validation/video-analysis.md`). |
+| **Bố cục tuỳ chỉnh** | Mỗi trang chính cho bật/tắt và kéo thả sắp xếp khối, kèm ba preset (xem mục "Bố cục tuỳ chỉnh"). |
 
 ## 2. Stack công nghệ
 
@@ -160,11 +162,11 @@ Một convention duy nhất: **`t("namespace.key")`**.
 
 | Màn hình | Điều hướng |
 |---|---|
-| Dưới 768px (điện thoại) | **Thanh tab dưới** (`BottomTabBar`): Giải Rubik · Bấm giờ · Kết quả · Rubik ảo · Thêm. "Thêm" mở sheet các mục còn lại (Hằng ngày, Thi đấu, Xếp hạng, Giải WCA, Kỷ lục, Thông tin). Có tính vùng an toàn (`pb-safe`). |
-| 768–1279px (tablet) | **Thanh dọc gọn bên trái** (`SideRail`): icon trên, chữ dưới, cuộn được. |
-| Từ 1280px (máy tính) | Thanh trên với các nhóm dropdown (Luyện tập, Cạnh tranh, WCA, Thông tin). |
+| Dưới 768px (điện thoại) | **Thanh tab dưới** (`BottomTabBar`, bốn tab trong `PRIMARY_TABS`): Trang chủ · Giải Rubik · Bấm giờ · Kết quả · Thêm. "Thêm" mở sheet theo nhóm (`MORE_GROUPS`): Luyện tập (Video, Rubik ảo), Cạnh tranh (Hằng ngày, Phòng thi, Xếp hạng), WCA, Thông tin. Không có thanh trên; thẻ tài khoản, ngôn ngữ và giao diện nằm ở đầu sheet. Có tính vùng an toàn (`pb-safe`). |
+| 768–1023px (tablet) | **Thanh dọc gọn bên trái** (`SideRail`, danh sách `RAIL_DESTINATIONS`): icon trên, chữ dưới, cuộn được. |
+| Từ 1024px (máy tính) | Thanh trên (`AppNav`): Giải Rubik, nhóm Luyện tập (Bấm giờ, Kết quả, Video, Rubik ảo), nhóm Cạnh tranh (Hằng ngày, Phòng thi, Xếp hạng), WCA, nhóm Thông tin. |
 
-Ở mọi cỡ, đầu trang chỉ còn logo và **menu tài khoản** (avatar). **Cài đặt không còn là tab trên thanh**: nó nằm trong menu tài khoản, kể cả khi chưa đăng nhập. Thanh tab và thanh dọc có `data-focus-hide` nên tự ẩn khi bấm giờ ở chế độ tập trung.
+Điện thoại nằm ngang (chiều cao thấp, biến thể Tailwind `short:`) thì thanh trên thu thành một cột nhỏ ghim ở góc trái dưới để nhường chiều cao cho nội dung. Ở máy tính và tablet, đầu trang chỉ còn logo và **menu tài khoản** (avatar). **Cài đặt không còn là tab trên thanh**: nó nằm trong menu tài khoản, kể cả khi chưa đăng nhập. Thanh tab và thanh dọc có `data-focus-hide` nên tự ẩn khi bấm giờ ở chế độ tập trung.
 
 - Nút tài khoản hiện avatar; `aria-label` là "Tài khoản và tuỳ chọn".
 - Menu nào cũng dùng chung primitive `Dropdown` (`components/ui/Dropdown.tsx`) — `role="menu"`, `menuitem`/`menuitemradio`, đóng bằng Escape và bấm ra ngoài. **Rê chuột là mở** (trễ 80 ms, đóng sau 150 ms khi rời; chỉ với chuột; tắt bằng `openOnHover={false}`). Ô chọn trong form (`Select`) không mở khi rê. Trong menu tài khoản, đổi ngôn ngữ hoặc giao diện **không đóng menu** (`onSelect` gọi `preventDefault`).
@@ -178,6 +180,16 @@ Một convention duy nhất: **`t("namespace.key")`**.
 - Toast nổi phía trên thanh tab dưới (`mobileOffset` trong `AppToaster`).
 - Bấm giờ: chạm giữ rồi thả để bắt đầu, chạm lần nữa để dừng; vùng bấm cao tối thiểu 18rem trên cảm ứng.
 
+### Bố cục tuỳ chỉnh
+
+Người dùng tự chọn trang hiện những khối nào và theo thứ tự nào. Nút **Bố cục** nằm trong menu **Tuỳ chọn** của từng trang và mở `components/common/LayoutSheet.tsx`.
+
+- Trạng thái ở `client/src/lib/layoutPrefs.ts`: mỗi trang có `preset` (`focus` · `balanced` · `analysis`), `overrides` (khối bị bật/tắt tay) và `order` (thứ tự kéo thả, dùng `@dnd-kit`). Lưu ở `localStorage["cfop-layout-v1"]` và đi theo cloud sync (`cloudSync.ts` có trường `layout`, gộp theo `mergeLayout`).
+- Mỗi trang khai báo một danh sách `BlockDef` (`id` + preset nào hiện khối đó) rồi gọi `useLayoutPrefs(pageId, defs)`. Trang đang dùng: `timer`, `history`, `home`, `daily`, `profile`, `play`, `learn`, `rooms`, `wca`.
+- Khối mới xuất hiện sau cùng theo thứ tự mặc định; id đã bỏ khỏi mã tự bị loại khi đọc (`normalizePageLayout`), nên đổi tên id là mất tuỳ chỉnh của người dùng.
+- Trang `wca` dùng chính các tab làm khối; tab mở bằng `?tab=` vẫn hiện dù đã bị ẩn.
+- Thêm khối mới: thêm `BlockDef`, bọc phần giao diện bằng `isVisible(id)`, thêm chuỗi i18n; test gài dây ở `client/src/lib/layoutPrefs.test.ts` và `components/common/LayoutSheet.test.tsx`.
+
 ### Trang cài đặt
 
 Trang Cài đặt chia theo **nhóm** thay vì một dải cài đặt dài:
@@ -187,6 +199,15 @@ Trang Cài đặt chia theo **nhóm** thay vì một dải cài đặt dài:
 - Mọi thay đổi vẫn **tự lưu** (debounce 350 ms) — xem `features/settings/lib/useSettingsState.ts`; trạng thái lưu nằm ở `actions` của `PageHeader`.
 - Giải thích dài được **gập lại** trong `<details class="cfop-settings-note">` thay vì để nguyên một khối màu xanh.
 - Nút “Khôi phục mặc định” nằm dưới panel, canh phải.
+
+### Kết quả WCA trực tiếp
+
+Tab **Trực tiếp** của `/wca` và trang `/wca/live/:id` (`client/src/features/wca-live/`, server `server/services/wca/live.ts`, kiểu dùng chung `shared/wcaLive.ts`) đọc kết quả thi đấu đang diễn ra từ GraphQL của WCA Live; người dùng không cần đăng nhập.
+
+- Tuyến tRPC: `wca.liveCompetitions` (danh sách giải đang chạy), `wca.liveCompetition` (nội dung giải và các vòng) và `wca.liveRound` (kết quả một vòng). Server cache ngắn (danh sách ID 24 giờ, giải 30 giây, kết quả vòng `LIVE_RESULTS_TTL_MS` = 8 giây) để nhiều người xem không đè lên WCA.
+- Client tự làm mới: giải 30 giây một lần, kết quả vòng đang chọn theo `RESULTS_REFRESH_MS`.
+- **Chế độ toàn màn hình** (`ResultsProjector`) giống màn chiếu tại địa điểm: chia trang vừa màn hình, mỗi trang giữ 10 giây, thoát bằng Escape.
+- Lược đồ GraphQL viết theo schema công khai của `thewca/wca-live`; chưa kiểm với một giải đang diễn ra thật (sandbox phát triển không gọi được host WCA), nên sau deploy hãy mở một giải đang chạy để xác nhận.
 
 ### Trang lịch giải WCA
 
@@ -397,6 +418,8 @@ Chuông trên thanh điều hướng (`client/src/features/alerts/`), không c�
 - Tên cột đọc theo header (snake_case của định dạng v2); thiếu cột hoặc thiếu file thì job báo lỗi rõ ràng thay vì ghi dữ liệu rỗng.
 - Chưa kiểm với file thật (sandbox không tải được host WCA): sau deploy hãy xem log `[WcaExport]` lần chạy đầu.
 - Dữ liệu phải ghi nguồn "dựa trên kết quả do WCA sở hữu" (đã hiện ở chân tab).
+- **Scramble chính thức theo vòng** (`wca.competitionScrambles`, `features/wca/components/ScramblesView.tsx`): lấy từ file `scrambles.tsv` của cùng bản export, lưu theo từng giải với khoá `scr:<competitionId>` (`exportKeys.scrambles`). Bảng này quá lớn để giữ cho mọi giải, nên chỉ giữ giải của các quốc gia trong `WCA_SCRAMBLES_COUNTRIES` (danh sách mã ISO2 cách nhau bằng dấu phẩy, mặc định `VN`). Đổi biến này rồi chờ lần nhập kế tiếp mới có dữ liệu cho nước mới. Mỗi scramble có nút mở thẳng trong Bấm giờ hoặc bộ giải (`features/wca/lib/scrambleLinks.ts`).
+- **Dùng chung bản export:** tab Xếp hạng, lịch sử kỷ lục thế giới, thống kê Việt Nam và scramble đều đọc từ bảng `cfop_wca_export`; chưa nhập xong lần đầu thì các tab này báo chưa có dữ liệu.
 
 ### 5.5. TRUST_PROXY
 
@@ -420,6 +443,27 @@ Hệ quả trực tiếp lên hạn mức tần suất:
 | Bật `TRUST_PROXY=1` | Mỗi người dùng có hạn mức riêng. |
 
 Vì vậy khi triển khai sau reverse proxy, **luôn đặt `TRUST_PROXY=1`**.
+
+### 5.6. Bảng biến môi trường
+
+Danh sách đủ các biến mà mã nguồn đọc. Mẫu có sẵn ở `.env.example`.
+
+| Biến | Bắt buộc | Dùng cho |
+|---|---|---|
+| `DATABASE_URL` | Cho tài khoản, sync, Rooms, WCA | Chuỗi kết nối MySQL/MariaDB/TiDB. Thiếu thì job nhập bản export WCA tự tắt. |
+| `NODE_ENV`, `PORT` | Có | Chế độ chạy và cổng (mặc định 3000). |
+| `VITE_SITE_URL` | Khuyến nghị | Địa chỉ công khai cho canonical URL và dữ liệu có cấu trúc. |
+| `VITE_GOOGLE_CLIENT_ID`, `VITE_FACEBOOK_APP_ID`, `FACEBOOK_APP_SECRET` | Tuỳ chọn | Đăng nhập Google và Facebook. |
+| `WCA_CLIENT_ID`, `WCA_CLIENT_SECRET`, `WCA_OAUTH_REDIRECT_URI` | Tuỳ chọn | Liên kết tài khoản WCA (mục 5.2). |
+| `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `CFOP_APP_URL` | Tuỳ chọn | Email đặt lại mật khẩu (mục 5.3). |
+| `BUILT_IN_FORGE_API_URL`, `BUILT_IN_FORGE_API_KEY` | Tuỳ chọn | Storage proxy cho avatar (mục 5.4). |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Tuỳ chọn | Web Push cho nhắc ôn tập, thử thách hằng ngày và thông báo WCA (mục 5.4b, 5.4c). |
+| `WCA_EXPORT_DISABLED` | Tuỳ chọn | `1` tắt job nhập bản export kết quả WCA (mục 5.4d). |
+| `WCA_SCRAMBLES_COUNTRIES` | Tuỳ chọn | Mã ISO2 các nước giữ scramble chính thức, mặc định `VN` (mục 5.4d). |
+| `TRUST_PROXY` | Khi chạy sau proxy | Số hop proxy tin cậy (mục 5.5). |
+| `VITE_API_BASE_URL` | Chỉ app di động | URL tuyệt đối của backend khi build Capacitor (`docs/development/mobile-app.md`). |
+| `VITE_ANALYTICS_ENDPOINT`, `VITE_ANALYTICS_WEBSITE_ID` | Tuỳ chọn | Script analytics, chỉ chèn vào build khi đặt cả hai. |
+| `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`, `SCREENSHOT_BASE_URL` | Chỉ dev/test | Chromium tuỳ chỉnh cho e2e; địa chỉ app cho `pnpm screenshots`. |
 
 ## 6. Database local nhanh bằng Docker
 
@@ -765,40 +809,40 @@ cfop_solver_web/
 │   ├── index.html
 │   └── src/
 │       ├── components/       # AppNav, UI dùng chung, Cube/3D, Account, Study, Rooms...
-│       ├── features/         # Feature boundary: timer, rooms, profile, puzzle-3d, solver, settings, bld, competition, wca
+│       ├── features/         # Feature boundary: timer, history, rooms, profile, puzzle-3d, solver, settings, bld, competition, wca, wca-live, alerts, learn, play, video-analysis...
 │       ├── contexts/         # Language/theme và context dùng chung
 │       ├── hooks/             # React hooks dùng chung
 │       ├── lib/               # persistence, solver, scramble, analytics, download, presentation
-│       ├── pages/             # Home, TimerLab, History, Settings, Profile, Rooms, WCA
+│       ├── pages/             # Welcome, Learn, Home (bộ giải), TimerLab, History, Daily, Play, Settings, Profile, Rooms, WCA và trang con, VideoAnalysis...
 │       ├── App.tsx            # App shell, routes, lazy page loading
 │       ├── main.tsx           # React providers và tRPC client
 │       └── index.css          # Global styles + theme Tailwind
 ├── server/
 │   ├── _core/                # Framework/runtime; không sửa tùy tiện
-│   ├── db.ts                 # Query helpers và data access
-│   ├── routers.ts            # tRPC contracts và feature procedures
-│   ├── competition.ts        # Rule/score helper cho Rooms
-│   ├── cfopAccountAuth.ts    # Hash/session/account helper
-│   ├── cfopPasswordResetMail.ts
-│   ├── wcaApi.ts
-│   ├── wcaOAuth.ts
-│   ├── storage.ts
+│   ├── db.ts, db/            # Query helpers và data access
+│   ├── routers.ts            # Gộp router; từng feature nằm trong routers/ (account, competition*, daily, push, alerts, wca, telemetry)
+│   ├── services/             # Logic nghiệp vụ: competition*, cfopAccountAuth, wcaApi, wcaOAuth, wcaAlerts,
+│   │   ├── wca/              #   WCA: live, explore, compare, myCompetitions, queries
+│   │   └── wcaExport/        #   Nhập bản export kết quả WCA (ingest, job, tsv)
+│   ├── infrastructure/       # Hạ tầng dùng chung
 │   └── *.test.ts              # Backend regression
 ├── shared/
 │   ├── timerEvents.ts        # Event IDs/metadata dùng chung
+│   ├── wcaLive.ts, wcaExport.ts, wcaAlerts.ts, telemetry.ts, serverMessages.ts
 │   ├── multiBlind.ts
 │   └── types.ts
 ├── drizzle/
 │   ├── schema.ts              # MySQL schema và types
-│   ├── *.sql                  # Migration đã sinh
+│   ├── *.sql                  # Migration đã sinh (mới nhất 0023, bảng cfop_wca_export)
 │   └── meta/                  # Drizzle metadata
-├── packages/solver/           # Bộ giải Rust (Cargo workspace: cube-core, cfop, solver-wasm)
+├── packages/solver/           # Bộ giải Rust (Cargo workspace: cube-core, cfop, big-cube, solver-wasm)
 ├── scripts/
 │   ├── build-solver.mjs       # Build bộ giải ra WebAssembly (pnpm build:solver)
 │   ├── ensure-solver.mjs      # Đầu pnpm dev/build: bảo đảm đã có bản build WASM
 │   ├── verify-solver-dist.mjs # Cuối pnpm build: dist phải có worker + .wasm
 │   └── ...                    # Validation/build utilities
 ├── e2e/                       # Playwright browser workflows
+├── .github/workflows/         # ci.yml, android-apk.yml (APK ký bằng secret), dependabot-automerge.yml
 ├── Dockerfile                 # Build đa tầng: Rust → Node → runtime
 ├── railway.json               # Deploy config mẫu (build bằng Dockerfile)
 ├── playwright.config.ts

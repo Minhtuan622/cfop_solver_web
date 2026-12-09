@@ -6,6 +6,7 @@ Bộ giải CFOP viết lại bằng Rust nằm ở [`packages/solver`](../../pa
 |---|---|
 | `cube-core` | Cubie 8 góc + 12 cạnh + 6 tâm, move U R F D L B / M E S / x y z / wide, parse và format, chuyển đổi 54 sticker URFDLB có kiểm tra hợp lệ. Chỉ dùng thư viện chuẩn. |
 | `cfop` | Cross (IDA*, bảng chính xác), F2L theo slot (IDA*), OLL 57 case, PLL 21 case có AUF, XCross..XXXXCross, ZBLL (519 case), 1LLL (1163 case), pipeline `Cfop`. |
+| `big-cube` | Bộ giải 4×4–7×7 (red/yau/hoya/BLD/LBL), bản Rust của engine TypeScript; xem mục big-cube bên dưới. |
 | `solver-wasm` | wasm-bindgen + tsify (crate `tsify` 0.5, kiểu bọc `Ts<T>`): `solve`, `scrambleToStickers`, `analyzeBld`, `minxPlaceSearch`, `warmUp`; trả đúng tài liệu `SolverResult` mà Studio dùng. |
 
 Số liệu dưới đây đo trong container CI Linux x86_64 (Node 22.23, Rust 1.97).
