@@ -140,7 +140,7 @@ export function WcaProfileDetails({
             <span className="text-right">{t("profile.wcaSingle")}</span>
             <span className="text-right">{t("profile.wcaAverage")}</span>
           </div>
-          <ul className="m-0 max-h-64 list-none overflow-y-auto p-0 pb-2">
+          <ul className="m-0 list-none p-0 pb-2">
             {profile.personalRecords.map(record => (
               <li key={record.eventId} className="grid grid-cols-[minmax(0,1fr)_5rem_5rem] items-center gap-x-2 px-4 py-1.5 text-sm">
                 <span className="min-w-0 font-medium leading-tight text-ink">{wcaEventName(record.eventId, language)}</span>
