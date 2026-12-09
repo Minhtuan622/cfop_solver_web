@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { Link } from "wouter";
 import { Calendar3, ExternalLink, GeoAlt } from "@/components/ui/Icon";
-import { Button, buttonClass } from "@/components/ui/Button";
+import { buttonClass } from "@/components/ui/Button";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { wcaEventShortName } from "@/lib/wcaEvents";
 import { cn } from "@/lib/utils";
@@ -13,7 +13,6 @@ import {
   type CompetitionInfo,
   type MyCompetition,
 } from "../lib/myCompetitions";
-import { CompetitionDetailDialog } from "./CompetitionDetailDialog";
 
 type Tone = "success" | "primary" | "danger" | "muted" | "warning";
 
@@ -103,7 +102,6 @@ function Events({ eventIds }: { eventIds: readonly string[] }) {
 
 export function MyCompetitionCard({ entry }: { entry: MyCompetition }) {
   const { language, t } = useLanguage();
-  const [open, setOpen] = useState(false);
   const { competition, summary, status } = entry;
   const now = new Date();
   const todayIso = now.toISOString().slice(0, 10);
@@ -118,12 +116,11 @@ export function MyCompetitionCard({ entry }: { entry: MyCompetition }) {
   const venueLine = [competition.venue, competition.city].filter(Boolean).join(" · ");
 
   const toggle = (
-    <Button type="button" variant="soft" size="xs" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+    <Link href={`/wca/competitions/${encodeURIComponent(competition.id)}`} className={buttonClass("soft", "xs")}>
       {t("wca.mine.details")}
       <span className="sr-only"> — {competition.name}</span>
-    </Button>
+    </Link>
   );
-  const panel = <CompetitionDetailDialog competition={competition} open={open} onOpenChange={setOpen} />;
 
   if (isPast) {
     return (
@@ -149,7 +146,6 @@ export function MyCompetitionCard({ entry }: { entry: MyCompetition }) {
           </div>
         </div>
         <div className="mt-4 flex justify-end">{toggle}</div>
-        {panel}
       </li>
     );
   }
@@ -218,7 +214,6 @@ export function MyCompetitionCard({ entry }: { entry: MyCompetition }) {
         </a>
         <span className="ml-auto">{toggle}</span>
       </div>
-      {panel}
     </li>
   );
 }

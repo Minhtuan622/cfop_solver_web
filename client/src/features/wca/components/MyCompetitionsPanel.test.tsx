@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom/vitest";
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MyCompetitionsPanel } from "./MyCompetitionsPanel";
 
@@ -200,27 +200,8 @@ describe("my WCA competitions", () => {
     expect(screen.getByText("ngày nữa")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Đăng ký trên WCA/ })).toHaveAttribute("href", "https://www.worldcubeassociation.org/competitions/SapToi");
     expect(screen.getByRole("link", { name: /Mở bản đồ/ })).toHaveAttribute("href", expect.stringContaining("google.com/maps"));
+    // Chi tiết nằm ở trang riêng của giải, không còn hộp thoại.
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /Xem chi tiết/ }));
-    // Chi tiết mở trong hộp thoại riêng thay vì bung ngay trong thẻ.
-    const dialog = screen.getByRole("dialog");
-    expect(within(dialog).getByRole("heading", { name: "Giải SapToi" })).toBeInTheDocument();
-    expect(screen.getByText("3x3x3 Cube, Round 1")).toBeInTheDocument();
-    expect(screen.getByText(/10:00–11:00/)).toBeInTheDocument();
-    expect(screen.getByText(/Bạn đã đăng ký 1 nội dung/)).toBeInTheDocument();
-    expect(screen.getByText("Delegate A")).toBeInTheDocument();
-    expect(screen.getByText(/40 người đăng ký công khai/)).toBeInTheDocument();
-    expect(within(dialog).getByText(/Còn 12 chỗ/)).toBeInTheDocument();
-    expect(screen.getByText("Mang theo cube của bạn.")).toBeInTheDocument();
-    expect(screen.getByText(/50% đến/)).toBeInTheDocument();
-    expect(screen.getByText("Trung bình của 5")).toBeInTheDocument();
-    expect(screen.getByText("Top 16")).toBeInTheDocument();
-    expect(screen.getByText("30.00 sau 2 lần")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /WCA Live/ })).toHaveAttribute(
-      "href",
-      "https://live.worldcubeassociation.org/link/competitions/SapToi"
-    );
-    fireEvent.click(within(dialog).getByRole("button", { name: "Đóng" }));
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Xem chi tiết/ })).toHaveAttribute("href", "/wca/competitions/SapToi");
   });
 });
