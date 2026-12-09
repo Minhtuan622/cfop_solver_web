@@ -1,8 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="CFOP Solver Studio">
-  <rect width="200" height="200" fill="#5b5bd6" />
-  <g stroke="#4747c2" stroke-width="5" stroke-linejoin="round">
-    <polygon points="100,48 152,77.5 100,107 48,77.5" fill="#ffd500" />
-    <polygon points="48,77.5 100,107 100,155.5 48,126" fill="#009b48" />
-    <polygon points="152,77.5 100,107 100,155.5 152,126" fill="#b71234" />
-  </g>
+  <rect width="200" height="200" fill="#f4efe5" />
+  <rect x="48" y="48" width="48" height="48" rx="12" fill="#2563eb" />
+  <rect x="104" y="48" width="48" height="48" rx="12" fill="#d9a406" />
+  <rect x="48" y="104" width="48" height="48" rx="12" fill="#0c7e57" />
+  <rect x="104" y="104" width="48" height="48" rx="12" fill="#c2410c" />
 </svg>
