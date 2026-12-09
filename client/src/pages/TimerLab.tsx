@@ -925,6 +925,7 @@ export default function TimerLab() {
               onToggle={layoutPrefs.setVisible}
               onReorder={layoutPrefs.setOrder}
               onReset={layoutPrefs.reset}
+              custom={layoutPrefs.custom}
             />
             <Sheet open={analyticsOpen} onOpenChange={setAnalyticsOpen} title={t("timer.analyticsTitle")}>
               {renderAnalytics(true)}

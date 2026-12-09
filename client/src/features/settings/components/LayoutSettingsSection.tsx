@@ -1,0 +1,93 @@
+import { useEffect, useState } from "react";
+import { CFOP_CLOUD_SYNC_EVENT } from "@/lib/cloudSyncSignal";
+import { Link } from "wouter";
+import { Button } from "@/components/ui/Button";
+import { SectionCard } from "@/components/ui/StudioUI";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { isPageCustomized, savedLayoutCount, readLayoutStore, resetAllStoredLayouts, resetStoredPageLayout } from "@/lib/layoutPrefs";
+
+/** Các trang có Bố cục tùy chỉnh, theo id lưu trong `cfop-layout-v1`. */
+export const LAYOUT_PAGES = [
+  { id: "home", href: "/" },
+  { id: "timer", href: "/timer" },
+  { id: "history", href: "/history" },
+  { id: "daily", href: "/daily" },
+  { id: "learn", href: "/learn" },
+  { id: "play", href: "/play" },
+  { id: "rooms", href: "/rooms" },
+  { id: "profile", href: "/profile" },
+  { id: "wca-competition", href: null },
+] as const;
+
+/** Xem trang nào đã đổi bố cục, đặt lại từng trang hoặc tất cả. Bố cục đã lưu tên được giữ. */
+export function LayoutSettingsSection() {
+  const { t } = useLanguage();
+  const [store, setStore] = useState(readLayoutStore);
+  const refresh = () => setStore(readLayoutStore());
+  useEffect(() => {
+    const sync = () => setStore(readLayoutStore());
+    window.addEventListener(CFOP_CLOUD_SYNC_EVENT, sync);
+    window.addEventListener("storage", sync);
+    window.addEventListener("focus", sync);
+    return () => {
+      window.removeEventListener(CFOP_CLOUD_SYNC_EVENT, sync);
+      window.removeEventListener("storage", sync);
+      window.removeEventListener("focus", sync);
+    };
+  }, []);
+  const customized = LAYOUT_PAGES.filter(page => isPageCustomized(store[page.id]));
+
+  return (
+    <SectionCard title={t("settings.layout.title")} description={t("settings.layout.help")}>
+      <ul className="m-0 flex list-none flex-col gap-2 p-0">
+        {LAYOUT_PAGES.map(page => {
+          const changed = isPageCustomized(store[page.id]);
+          const saved = savedLayoutCount(store[page.id]);
+          const label = t(`settings.layout.page.${page.id}`);
+          return (
+            <li key={page.id} className="flex items-center gap-3 rounded-panel bg-surface-2 px-3 py-2">
+              <div className="min-w-0 flex-1">
+                {page.href ? (
+                  <Link href={page.href} className="text-sm font-medium text-ink hover:underline">
+                    {label}
+                  </Link>
+                ) : (
+                  <span className="text-sm font-medium text-ink">{label}</span>
+                )}
+                <p className="m-0 text-xs text-muted">
+                  {changed ? t("settings.layout.changed") : t("settings.layout.default")}
+                  {saved ? ` · ${t("settings.layout.savedCount", { count: saved })}` : ""}
+                </p>
+              </div>
+              <Button
+                size="sm"
+                variant="ghost"
+                disabled={!changed}
+                aria-label={`${t("settings.layout.reset")}: ${label}`}
+                onClick={() => {
+                  resetStoredPageLayout(page.id);
+                  refresh();
+                }}
+              >
+                {t("settings.layout.reset")}
+              </Button>
+            </li>
+          );
+        })}
+      </ul>
+      <div className="mt-3">
+        <Button
+          size="sm"
+          variant="soft"
+          disabled={customized.length === 0}
+          onClick={() => {
+            resetAllStoredLayouts();
+            refresh();
+          }}
+        >
+          {t("settings.layout.resetAll")}
+        </Button>
+      </div>
+    </SectionCard>
+  );
+}

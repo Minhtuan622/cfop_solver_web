@@ -528,6 +528,7 @@ export default function Rooms() {
         onToggle={layoutPrefs.setVisible}
         onReorder={layoutPrefs.setOrder}
         onReset={layoutPrefs.reset}
+        custom={layoutPrefs.custom}
       />
       <OptionsSheet open={actionsOpen} onOpenChange={setActionsOpen} title={t("rooms.options.title")}>
         <OptionsGroup title={t("rooms.options.room")}>

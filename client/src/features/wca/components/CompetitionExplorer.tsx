@@ -9,8 +9,9 @@ import { RoundsView } from "./RoundsView";
 import { ScramblesView } from "./ScramblesView";
 import { ScheduleView } from "./ScheduleView";
 
-const SECTIONS = ["info", "results", "psych", "schedule", "rounds", "scrambles"] as const;
-type Section = (typeof SECTIONS)[number];
+export const COMPETITION_SECTIONS = ["info", "results", "psych", "schedule", "rounds", "scrambles"] as const;
+export type CompetitionSection = (typeof COMPETITION_SECTIONS)[number];
+type Section = CompetitionSection;
 
 // Results, psych sheet and schedule of one competition. With `personal` the
 // schedule also shows the signed-in competitor's own groups and judging jobs.
@@ -21,6 +22,7 @@ export function CompetitionExplorer({
   highlightWcaId: highlightOverride = null,
   initial = "results",
   info = null,
+  sections = COMPETITION_SECTIONS,
 }: {
   competitionId: string;
   eventIds: readonly string[];
@@ -29,16 +31,21 @@ export function CompetitionExplorer({
   initial?: Section;
   /** Nội dung tab "Thông tin"; không truyền thì tab này không hiện. */
   info?: React.ReactNode;
+  /** Tab nào hiện và theo thứ tự nào (bố cục người dùng); rỗng thì hiện tất cả. */
+  sections?: readonly Section[];
 }) {
   const { t } = useLanguage();
   const trpc = useTRPC();
   const profile = useQuery(trpc.cfopAccount.wca.profile.queryOptions(undefined, { staleTime: 10 * 60 * 1000, retry: false }));
   const highlightWcaId = highlightOverride ?? profile.data?.wcaId ?? null;
-  const [section, setSection] = useState<Section>(initial);
+  const available = (sections.length ? sections : COMPETITION_SECTIONS).filter(id => id !== "info" || info);
+  const [picked, setPicked] = useState<Section>(initial);
+  const section = available.includes(picked) ? picked : (available[0] ?? "results");
+  const setSection = setPicked;
   return (
     <section>
       <div role="tablist" aria-label={t("wcax.explorer")} className="-mx-1 mb-5 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&>*]:shrink-0">
-        {SECTIONS.filter(id => id !== "info" || info).map(id => (
+        {available.map(id => (
           <Button
             key={id}
             type="button"

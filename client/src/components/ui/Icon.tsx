@@ -94,6 +94,9 @@ import {
   Copy as CopyGlyph,
   Code2 as Code2Glyph,
   Globe as GlobeGlyph,
+  Monitor as MonitorGlyph,
+  Smartphone as SmartphoneGlyph,
+  Tablet as TabletGlyph,
   GitPullRequest as GitPullRequestGlyph,
   GraduationCap as GraduationCapGlyph,
   QrCode as QrCodeGlyph,
@@ -204,6 +207,9 @@ export const Bug = icon(BugGlyph);
 export const Copy = icon(CopyGlyph);
 export const Code2 = icon(Code2Glyph);
 export const Globe = icon(GlobeGlyph);
+export const Monitor = icon(MonitorGlyph);
+export const Smartphone = icon(SmartphoneGlyph);
+export const Tablet = icon(TabletGlyph);
 export const GitPullRequest = icon(GitPullRequestGlyph);
 export const GraduationCap = icon(GraduationCapGlyph);
 export const QrCode = icon(QrCodeGlyph);
