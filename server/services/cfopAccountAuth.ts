@@ -4,6 +4,9 @@ import type { Request, Response } from "express";
 import type { CfopAccount } from "../../drizzle/schema";
 import { createCfopAccountSession, findCfopAccountBySessionHash, revokeCfopAccountSession } from "../db";
 import { isSecureRequest } from "../_core/cookies";
+import { proxyTrustEnabled } from "../_core/proxy";
+import { clientAddress } from "../infrastructure/rateLimit";
+import { maskIpAddress, parseDeviceInfo } from "../../shared/deviceInfo";
 
 const HASH_PREFIX = "scrypt";
 const HASH_PARAMS = { N: 16_384, r: 8, p: 1, keyLength: 64 };
@@ -69,7 +72,8 @@ function readSessionToken(req: Request): string | undefined {
 export async function createCfopAccountBrowserSession(req: Request, res: Response, accountId: number): Promise<string> {
   const rawToken = randomBytes(32).toString("base64url");
   const expiresAt = new Date(Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000);
-  await createCfopAccountSession(accountId, hashSessionToken(rawToken), expiresAt);
+  const device = parseDeviceInfo(req.headers["user-agent"], req.headers[NATIVE_CLIENT_HEADER] === "native");
+  await createCfopAccountSession(accountId, hashSessionToken(rawToken), expiresAt, { ...device, ipMasked: maskIpAddress(clientAddress(req, proxyTrustEnabled())) });
   res.cookie(CFOP_ACCOUNT_COOKIE, rawToken, cfopAccountCookieOptions(req));
   if (req.headers[NATIVE_CLIENT_HEADER] === "native") res.setHeader(NATIVE_SESSION_HEADER, rawToken);
   return rawToken;

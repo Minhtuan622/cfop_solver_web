@@ -5,7 +5,7 @@ import { configuredGoogleClientId, verifyGoogleIdToken } from "../services/googl
 import { configuredFacebookApp, verifyFacebookAccessToken } from "../services/facebookAuth";
 import { clearCfopAccountBrowserSession, createCfopAccountBrowserSession, currentSessionTokenHash, hashPassword, hashSessionToken, normalizeEmail, verifyPassword } from "../services/cfopAccountAuth";
 import { passwordResetEmailConfigured, sendCfopPasswordResetEmail } from "../services/cfopPasswordResetMail";
-import { createCfopAccount, createCfopPasswordResetToken, consumeCfopPasswordResetToken, findCfopAccountByEmail, findCfopAccountPublicById, getCfopAccountCloudState, markCfopAccountSignedIn, saveCfopAccountCloudState, updateCfopAccountPassword, updateCfopAccountProfile, deleteCfopAccount, findCfopIdentity, linkCfopIdentity, unlinkCfopIdentity, listCfopIdentities, type OAuthProvider } from "../db";
+import { listCfopAccountSessions, revokeCfopAccountSessionById, revokeOtherCfopAccountSessions, createCfopAccount, createCfopPasswordResetToken, consumeCfopPasswordResetToken, findCfopAccountByEmail, findCfopAccountPublicById, getCfopAccountCloudState, markCfopAccountSignedIn, saveCfopAccountCloudState, updateCfopAccountPassword, updateCfopAccountProfile, deleteCfopAccount, findCfopIdentity, linkCfopIdentity, unlinkCfopIdentity, listCfopIdentities, type OAuthProvider } from "../db";
 import type { GoogleIdentity } from "../services/googleAuth";
 import type { FacebookIdentity } from "../services/facebookAuth";
 import { cfopAccountProcedure, publicProcedure, rateLimitMiddleware, router } from "../_core/trpc";
@@ -167,6 +167,23 @@ export const accountRouter = router({
     if (!account) throw new TRPCError({ code: "BAD_REQUEST", message: "Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn." });
     await createCfopAccountBrowserSession(ctx.req, ctx.res, account.id);
     return findCfopAccountPublicById(account.id);
+  }),
+  sessions: router({
+    list: cfopAccountProcedure.query(async ({ ctx }) => {
+      const currentHash = currentSessionTokenHash(ctx.req);
+      const rows = await listCfopAccountSessions(ctx.cfopAccount.id);
+      const sessions = rows.map(({ tokenHash, ...row }) => ({ ...row, current: tokenHash === currentHash }));
+      return { sessions, currentDeviceType: sessions.find(row => row.current)?.deviceType ?? null };
+    }),
+    revoke: cfopAccountProcedure.input(z.object({ id: z.number().int().positive() })).mutation(async ({ ctx, input }) => {
+      await revokeCfopAccountSessionById(ctx.cfopAccount.id, input.id);
+      return { success: true } as const;
+    }),
+    revokeOthers: cfopAccountProcedure.mutation(async ({ ctx }) => {
+      const currentHash = currentSessionTokenHash(ctx.req);
+      if (currentHash) await revokeOtherCfopAccountSessions(ctx.cfopAccount.id, currentHash);
+      return { success: true } as const;
+    }),
   }),
   wca: accountWcaRouter,
 });

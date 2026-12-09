@@ -169,6 +169,13 @@
       "when": 1796747796921,
       "tag": "0023_sloppy_marten_broadcloak",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "5",
+      "when": 1796800894006,
+      "tag": "0024_session_devices",
+      "breakpoints": true
     }
   ]
 }
