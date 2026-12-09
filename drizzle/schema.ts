@@ -33,6 +33,11 @@ export const cfopAccountSessions = mysqlTable("cfop_account_sessions", {
   expiresAt: timestamp("expiresAt").notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   lastSeenAt: timestamp("lastSeenAt").defaultNow().notNull(),
+  deviceType: varchar("deviceType", { length: 16 }).notNull().default("desktop"),
+  clientKind: varchar("clientKind", { length: 8 }).notNull().default("web"),
+  os: varchar("os", { length: 32 }).notNull().default(""),
+  browser: varchar("browser", { length: 32 }).notNull().default(""),
+  ipMasked: varchar("ipMasked", { length: 48 }).notNull().default(""),
 }, (table) => [index("cfop_account_sessions_account_idx").on(table.accountId), index("cfop_account_sessions_expires_idx").on(table.expiresAt)]);
 
 export const cfopAccountCloudStates = mysqlTable("cfop_account_cloud_states", {

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Check, RotateCcw } from "@/components/ui/Icon";
 import { PageSplit, pageContainerClass } from "@/components/ui/StudioUI";
-import { AccountIdentitiesCard } from "@/features/profile";
+import { AccountIdentitiesCard, AccountSessionsCard } from "@/features/profile";
 import { useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -107,7 +107,12 @@ export default function Settings() {
                 />
               ) : null}
               {group.id === "appearance" ? <AppearanceSettingsGroup /> : null}
-              {group.id === "account" ? <AccountIdentitiesCard /> : null}
+              {group.id === "account" ? (
+                <div className="flex flex-col gap-6">
+                  <AccountIdentitiesCard />
+                  <AccountSessionsCard />
+                </div>
+              ) : null}
             </div>
           ))}
           <div className="mt-6 flex justify-center lg:justify-start">

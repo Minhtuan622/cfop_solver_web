@@ -1,4 +1,4 @@
-import { and, eq, gt, lt, ne } from "drizzle-orm";
+import { and, desc, eq, gt, lt, ne } from "drizzle-orm";
 import { CfopAccount, cfopAccountCloudStates, cfopAccountIdentities, cfopAccountSessions, cfopAccounts, cfopPasswordResetTokens, cfopWcaOauthStates } from "../../drizzle/schema";
 import { requireDb, getDb } from "./core";
 import { cfopAccountPublicSelect, cfopAccountWcaSelect } from "./accountSelectors";
@@ -108,7 +108,9 @@ export async function updateCfopAccountPassword(accountId: number, passwordHash:
 
 export const MAX_SESSIONS_PER_ACCOUNT = 10;
 
-export async function createCfopAccountSession(accountId: number, tokenHash: string, expiresAt: Date) {
+export type CfopAccountSessionMeta = Pick<typeof cfopAccountSessions.$inferInsert, "deviceType" | "clientKind" | "os" | "browser" | "ipMasked">;
+
+export async function createCfopAccountSession(accountId: number, tokenHash: string, expiresAt: Date, meta?: CfopAccountSessionMeta) {
   const db = await requireDb();
   const now = new Date();
   await db.delete(cfopAccountSessions).where(and(eq(cfopAccountSessions.accountId, accountId), lt(cfopAccountSessions.expiresAt, now)));
@@ -117,12 +119,36 @@ export async function createCfopAccountSession(accountId: number, tokenHash: str
     await db.delete(cfopAccountSessions).where(eq(cfopAccountSessions.id, sessions[0]!.id));
     sessions.shift();
   }
-  await db.insert(cfopAccountSessions).values({ accountId, tokenHash, expiresAt, lastSeenAt: new Date() });
+  await db.insert(cfopAccountSessions).values({ accountId, tokenHash, expiresAt, lastSeenAt: new Date(), ...meta });
 }
 
 export async function revokeOtherCfopAccountSessions(accountId: number, keepTokenHash: string) {
   const db = await requireDb();
   await db.delete(cfopAccountSessions).where(and(eq(cfopAccountSessions.accountId, accountId), ne(cfopAccountSessions.tokenHash, keepTokenHash)));
+}
+
+export async function listCfopAccountSessions(accountId: number) {
+  const db = await requireDb();
+  return db
+    .select({
+      id: cfopAccountSessions.id,
+      tokenHash: cfopAccountSessions.tokenHash,
+      deviceType: cfopAccountSessions.deviceType,
+      clientKind: cfopAccountSessions.clientKind,
+      os: cfopAccountSessions.os,
+      browser: cfopAccountSessions.browser,
+      ipMasked: cfopAccountSessions.ipMasked,
+      createdAt: cfopAccountSessions.createdAt,
+      lastSeenAt: cfopAccountSessions.lastSeenAt,
+    })
+    .from(cfopAccountSessions)
+    .where(and(eq(cfopAccountSessions.accountId, accountId), gt(cfopAccountSessions.expiresAt, new Date())))
+    .orderBy(desc(cfopAccountSessions.lastSeenAt));
+}
+
+export async function revokeCfopAccountSessionById(accountId: number, sessionId: number) {
+  const db = await requireDb();
+  await db.delete(cfopAccountSessions).where(and(eq(cfopAccountSessions.accountId, accountId), eq(cfopAccountSessions.id, sessionId)));
 }
 
 export async function cleanExpiredAuthData() {
