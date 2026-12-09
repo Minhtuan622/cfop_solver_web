@@ -5,6 +5,10 @@ export const commonWords: Dictionary = {
   "common.retry": ["Thử lại", "Try again"],
   "common.cancel": ["Hủy", "Cancel"],
   "common.loading": ["Đang tải…", "Loading…"],
+  "common.search": ["Tìm kiếm", "Search"],
+  "common.clearSearch": ["Xóa nội dung tìm", "Clear search"],
+  "common.filters": ["Bộ lọc", "Filters"],
+  "common.resetFilters": ["Đặt lại bộ lọc", "Reset filters"],
 
   "common.error.unknown": ["Không thể hoàn tất. Hãy thử lại.", "Something went wrong. Please try again."],
   "common.error.server": [

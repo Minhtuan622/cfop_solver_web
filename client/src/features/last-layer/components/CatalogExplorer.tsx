@@ -2,7 +2,6 @@ import {
   ChevronLeftIcon,
   ChevronRight,
   Dices,
-  Search,
 } from "@/components/ui/Icon";
 import { IconButton } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -13,7 +12,7 @@ import {
   type ComponentType,
 } from "react";
 import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/FormControls";
+import { SearchFilterBar } from "@/components/common/SearchFilterBar";
 import { Select } from "@/components/ui/Select";
 import { buttonClass } from "@/components/ui/Button";
 import { readFocusSet, writeFocusSet } from "../lib/focusSet";
@@ -237,60 +236,50 @@ export function CatalogExplorer({
       </summary>
 
       <div className="px-4 pb-4 pt-1 sm:px-5 sm:py-4">
-        <div className="grid gap-2 sm:gap-4 md:grid-cols-12">
-          {familyOptions !== null ? (
-            <div className="md:col-span-4">
-              <label
-                className="mb-1.5 block text-sm font-medium text-ink max-sm:sr-only"
-                htmlFor="study-catalog-family"
-              >
-                {t("study.familySelect")}
-              </label>
-              <Select
-                id="study-catalog-family"
-                value={family}
-                onChange={event => switchFamily(event.target.value)}
-              >
-                {(familyOptions ?? DEFAULT_FAMILY_OPTIONS).map(option => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </Select>
-            </div>
-          ) : (
-            <div className="hidden md:col-span-4 md:block" aria-hidden="true" />
-          )}
-          <div
-            className={
-              familyOptions !== null ? "md:col-span-8" : "md:col-span-12"
-            }
-          >
-            <label
-              className="mb-1.5 block text-sm font-medium text-ink max-sm:sr-only"
-              htmlFor="study-catalog-search"
-            >
-              {t("study.searchCases")}
-            </label>
-            <div className="flex w-full items-stretch">
-              <span className="inline-flex items-center bg-surface-2 px-3 text-sm text-muted first:rounded-l-field last:rounded-r-field">
-                <Search className="text-lg" />
-              </span>
-              <Input
-                id="study-catalog-search"
-                value={query}
-                onChange={event => setQuery(event.target.value.slice(0, 80))}
-                placeholder={t("study.searchPlaceholder")}
+        <SearchFilterBar
+          bare
+          collapseOnPhone={false}
+          query={query}
+          onQueryChange={value => setQuery(value.slice(0, 80))}
+          searchLabel={t("study.searchCases")}
+          placeholder={t("study.searchPlaceholder")}
+          inputId="study-catalog-search"
+          maxLength={80}
+          trailing={
+            <span className="flex items-center gap-2">
+              <IconButton
+                label={t("study.randomPractice")}
+                icon={<Dices className="text-base" />}
+                onClick={pickRandom}
+                disabled={!unmasteredCount}
+                className={`${buttonClass("soft", "sm")}`}
               />
-            </div>
-          </div>
-        </div>
-
-        <div className="mt-3 flex flex-wrap items-center gap-2 sm:mt-4">
+              <span className="text-sm text-muted">
+                {unmasteredCount} {t("study.unmasteredCount")}
+              </span>
+            </span>
+          }
+        >
+          {familyOptions !== null ? (
+            <Select
+              id="study-catalog-family"
+              aria-label={t("study.familySelect")}
+              className="sm:w-72"
+              value={family}
+              onChange={event => switchFamily(event.target.value)}
+            >
+              {(familyOptions ?? DEFAULT_FAMILY_OPTIONS).map(option => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </Select>
+          ) : null}
           <Button
             type="button"
             variant={onlyUnmastered ? "selected" : "soft"}
             size="sm"
+            className="h-10"
             onClick={() => setOnlyUnmastered(value => !value)}
             aria-pressed={onlyUnmastered}
           >
@@ -301,6 +290,7 @@ export function CatalogExplorer({
               type="button"
               variant={focusActive ? "selected" : "soft"}
               size="sm"
+              className="h-10"
               onClick={() => setFocusOpen(value => !value)}
               aria-pressed={focusActive}
             >
@@ -309,17 +299,7 @@ export function CatalogExplorer({
                 : t("study.focusSet")}
             </Button>
           ) : null}
-          <IconButton
-            label={t("study.randomPractice")}
-            icon={<Dices className="text-base" />}
-            onClick={pickRandom}
-            disabled={!unmasteredCount}
-            className={`${buttonClass("soft", "sm")}`}
-          />
-          <span className="text-sm text-muted">
-            {unmasteredCount} {t("study.unmasteredCount")}
-          </span>
-        </div>
+        </SearchFilterBar>
 
         {focusStorageKey && focusOpen ? (
           <CatalogFocusPanel
