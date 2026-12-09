@@ -210,6 +210,7 @@ export default function Welcome() {
         onToggle={layoutPrefs.setVisible}
         onReorder={layoutPrefs.setOrder}
         onReset={layoutPrefs.reset}
+        custom={layoutPrefs.custom}
       />
     </div>
   );

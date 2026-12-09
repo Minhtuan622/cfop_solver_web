@@ -1,6 +1,14 @@
-import { describe, expect, it } from "vitest";
+import { act, renderHook } from "@testing-library/react";
+import { beforeEach, describe, expect, it } from "vitest";
 import {
+  DEFAULT_PAGE_LAYOUT,
+  LAYOUT_STORAGE_KEY,
   isBlockVisible,
+  isPageCustomized,
+  readLayoutStore,
+  resetAllStoredLayouts,
+  resetStoredPageLayout,
+  useLayoutPrefs,
   normalizePageLayout,
   orderBlocks,
   type BlockDef,
@@ -40,5 +48,73 @@ describe("layoutPrefs", () => {
       false,
       true,
     ]);
+  });
+});
+
+describe("saved layouts and resets", () => {
+  beforeEach(() => localStorage.clear());
+
+  it("keeps valid saved layouts, drops broken ones and caps the list", () => {
+    const valid = (n: number) => ({ id: `id${n}`, name: `L${n}`, preset: "focus", overrides: { b: true, gone: true }, order: ["c"] });
+    const layout = normalizePageLayout(
+      { preset: "balanced", custom: [{ id: "", name: "x" }, { id: "bad", name: "  " }, ...[1, 2, 3, 4, 5, 6].map(valid)] },
+      defs
+    );
+    expect(layout.custom?.map(item => item.id)).toEqual(["id1", "id2", "id3", "id4", "id5"]);
+    expect(layout.custom?.[0].overrides).toEqual({ b: true });
+    expect(layout.custom?.[0].order).toEqual(["c", "a", "b"]);
+  });
+
+  it("saves, applies and removes a named layout, and reset keeps it", () => {
+    const { result } = renderHook(() => useLayoutPrefs("page", defs));
+    act(() => result.current.setPreset("focus"));
+    act(() => result.current.setVisible("c", true));
+    act(() => result.current.custom.save("  Đi thi  "));
+    const saved = result.current.custom.items[0];
+    expect(saved).toMatchObject({ name: "Đi thi", preset: "focus", overrides: { c: true } });
+    expect(result.current.custom.activeId).toBe(saved.id);
+
+    act(() => result.current.reset());
+    expect(result.current.layout.preset).toBe("balanced");
+    expect(result.current.custom.activeId).toBeNull();
+    expect(result.current.custom.items).toHaveLength(1);
+
+    act(() => result.current.custom.apply(saved.id));
+    expect(result.current.isVisible("c")).toBe(true);
+    expect(result.current.isVisible("b")).toBe(false);
+    expect(JSON.parse(localStorage.getItem(LAYOUT_STORAGE_KEY) ?? "{}").page.custom).toHaveLength(1);
+
+    act(() => result.current.custom.remove(saved.id));
+    expect(result.current.custom.items).toEqual([]);
+  });
+
+  it("refuses an empty name and a sixth layout", () => {
+    const { result } = renderHook(() => useLayoutPrefs("page", defs));
+    act(() => result.current.custom.save("   "));
+    expect(result.current.custom.items).toEqual([]);
+    for (const n of [1, 2, 3, 4, 5, 6]) act(() => result.current.custom.save(`L${n}`));
+    expect(result.current.custom.items).toHaveLength(5);
+    expect(result.current.custom.canSave).toBe(false);
+  });
+
+  it("resets stored pages to the default value (not deleted, so sync can't bring them back)", () => {
+    localStorage.setItem(
+      LAYOUT_STORAGE_KEY,
+      JSON.stringify({
+        timer: { preset: "focus", overrides: {}, order: [], custom: [{ id: "x", name: "Thi", preset: "focus", overrides: {}, order: [] }] },
+        history: { preset: "analysis", overrides: { a: false }, order: ["b"] },
+      })
+    );
+    expect(isPageCustomized(readLayoutStore().history)).toBe(true);
+    resetStoredPageLayout("history");
+    expect(readLayoutStore().history).toEqual(DEFAULT_PAGE_LAYOUT);
+    expect(isPageCustomized(readLayoutStore().history)).toBe(false);
+    expect(isPageCustomized(readLayoutStore().timer)).toBe(true);
+
+    resetAllStoredLayouts();
+    const timer = readLayoutStore().timer as { preset: string; custom: unknown[] };
+    expect(timer.preset).toBe("balanced");
+    expect(timer.custom).toHaveLength(1);
+    expect(isPageCustomized(undefined)).toBe(false);
   });
 });

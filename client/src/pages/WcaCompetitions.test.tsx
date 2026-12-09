@@ -136,3 +136,23 @@ describe("WCA layout customisation", () => {
     expect(tabNames()).toHaveLength(8);
   });
 });
+
+describe("WCA tabs: custom layout", () => {
+  it("shows tabs in the saved order and leaves hidden ones out", () => {
+    localStorage.setItem(
+      "cfop-layout-v1",
+      JSON.stringify({ wca: { preset: "balanced", overrides: { live: false, people: false }, order: ["calendar", "community", "records"] } })
+    );
+    render(<WcaCompetitions />);
+    const ids = screen.getAllByRole("tab").map(tab => tab.id.replace("wca-tab-", ""));
+    expect(ids).toEqual(["calendar", "community", "records", "rankings", "mine", "nearby"]);
+    expect(screen.getByRole("tab", { name: /Lịch giải|Calendar/ })).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("shows every tab when the user hid them all", () => {
+    const all = ["calendar", "live", "records", "rankings", "mine", "nearby", "people", "community"];
+    localStorage.setItem("cfop-layout-v1", JSON.stringify({ wca: { preset: "balanced", overrides: Object.fromEntries(all.map(id => [id, false])), order: [] } }));
+    render(<WcaCompetitions />);
+    expect(screen.getAllByRole("tab")).toHaveLength(all.length);
+  });
+});

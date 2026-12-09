@@ -79,4 +79,13 @@ describe("CompetitionExplorer", () => {
     expect(screen.getByText("#169")).toBeInTheDocument();
     expect(screen.getByText("6.18")).toBeInTheDocument();
   });
+
+  it("follows the user's tab order, hides tabs and falls back when the opening tab is hidden", () => {
+    mocks.results.data = { resultCount: 0, events: [] };
+    render(<CompetitionExplorer competitionId="Test2027" eventIds={["333"]} initial="results" sections={["psych", "schedule"]} />);
+    const tabs = screen.getAllByRole("tab");
+    expect(tabs.map(tab => tab.textContent)).toEqual([expect.stringMatching(/psych/i), expect.stringMatching(/Lịch thi|Schedule/)]);
+    expect(tabs[0]).toHaveAttribute("aria-selected", "true");
+    expect(screen.queryByRole("tab", { name: /Kết quả|Results/ })).toBeNull();
+  });
 });

@@ -292,6 +292,7 @@ export default function Daily() {
         onToggle={layoutPrefs.setVisible}
         onReorder={layoutPrefs.setOrder}
         onReset={layoutPrefs.reset}
+        custom={layoutPrefs.custom}
       />
     </div>
   );

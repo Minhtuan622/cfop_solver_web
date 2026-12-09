@@ -3,6 +3,7 @@ import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 import { ColorCustomizer } from "./ColorCustomizer";
 import { SettingRow } from "./SettingRow";
 import { SettingSheetRow } from "./SettingSheetRow";
+import { LayoutSettingsSection } from "./LayoutSettingsSection";
 import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { SectionCard } from "@/components/ui/StudioUI";
@@ -40,14 +41,18 @@ export function AppearanceSettingsGroup() {
   // Điện thoại: ngôn ngữ và giao diện sáng/tối nằm ở thẻ tài khoản trong tab "Thêm".
   if (phone)
     return (
-      <SectionCard title={t("settings.group.appearance")}>
-        <SettingSheetRow label={t("settings.colors")} help={t("settings.colorsHelp")}>
-          {() => <ColorCustomizer />}
-        </SettingSheetRow>
-      </SectionCard>
+      <div className="flex flex-col gap-4">
+        <SectionCard title={t("settings.group.appearance")}>
+          <SettingSheetRow label={t("settings.colors")} help={t("settings.colorsHelp")}>
+            {() => <ColorCustomizer />}
+          </SettingSheetRow>
+        </SectionCard>
+        <LayoutSettingsSection />
+      </div>
     );
 
   return (
+    <div className="flex flex-col gap-5">
     <SectionCard
       title={t("settings.group.appearance")}
       description={t("settings.group.appearanceHelp")}
@@ -71,5 +76,7 @@ export function AppearanceSettingsGroup() {
         </div>
       </div>
     </SectionCard>
+    <LayoutSettingsSection />
+    </div>
   );
 }
