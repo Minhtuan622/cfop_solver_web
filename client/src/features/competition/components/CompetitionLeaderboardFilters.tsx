@@ -3,6 +3,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { PillTabs } from "@/components/ui/DesignSystem";
 import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
 import { Select } from "@/components/ui/Select";
+import { SearchFilterBar } from "@/components/common/SearchFilterBar";
 
 export type CompetitionPeriod = "week" | "month";
 
@@ -24,7 +25,11 @@ export function CompetitionLeaderboardFilters({
   const { language, t } = useLanguage();
   const phone = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
   return (
-    <div className="flex items-center gap-2 max-sm:w-full max-sm:flex-col max-sm:items-stretch sm:flex-wrap">
+    <SearchFilterBar
+      bare
+      collapseOnPhone={false}
+      className="max-sm:w-full"
+    >
       <PillTabs<CompetitionPeriod>
         variant="soft"
         size="sm"
@@ -37,11 +42,9 @@ export function CompetitionLeaderboardFilters({
           { value: "month", label: t("competition.filter.month") },
         ]}
       />
-      <label className="sr-only" htmlFor={`${idPrefix}-event`}>
-        {t("competition.filter.eventLabel")}
-      </label>
       <Select
         id={`${idPrefix}-event`}
+        aria-label={t("competition.filter.eventLabel")}
         className="sm:w-44"
         value={eventId}
         onChange={event => onEventChange(event.target.value as TimerEventId | "all")}
@@ -53,6 +56,6 @@ export function CompetitionLeaderboardFilters({
           </option>
         ))}
       </Select>
-    </div>
+    </SearchFilterBar>
   );
 }

@@ -88,7 +88,7 @@ function CfopReplayPreview({
 }
 
 const FAMILY_OPTIONS = [
-  { value: "all", label: "ALL · F2L + OLL + PLL + COLL + OLLCP + OH" },
+  { value: "all", label: "ALL" },
   { value: "f2l", label: "F2L" },
   { value: "oll", label: "OLL" },
   { value: "pll", label: "PLL" },

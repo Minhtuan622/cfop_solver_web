@@ -454,7 +454,7 @@ export default function History() {
       ) : null}
       <OptionsSheet open={toolsOpen} onOpenChange={setToolsOpen} title={t("history.filtersToggle")}>
         <OptionsGroup title={t("history.options.filter")}>
-          <HistoryFilters filter={filter} tags={tags} sessions={sessions} onChange={changeFilter} />
+          <HistoryFilters filter={filter} tags={tags} sessions={sessions} onChange={changeFilter} inSheet />
         </OptionsGroup>
         {filtered.length ? (
           <OptionsGroup title={t("history.options.select")}>
