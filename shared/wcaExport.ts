@@ -24,11 +24,18 @@ export type ExportVnStats = {
   biggestCompetitions: ExportBigCompetition[];
 };
 
-export type ExportMeta = { exportDate: string; formatVersion: string; ingestedAt: number };
+export type ExportMeta = { exportDate: string; formatVersion: string; ingestedAt: number; scrambles?: boolean };
+
+/** Official scrambles of one finished competition: events in WCA order, rounds in play order, groups A, B, ... */
+export type ExportScrambleGroup = { id: string; scrambles: string[]; extras: string[] };
+export type ExportScrambleRound = { roundTypeId: string; groups: ExportScrambleGroup[] };
+export type ExportScrambleEvent = { eventId: string; rounds: ExportScrambleRound[] };
+export type ExportCompetitionScrambles = { events: ExportScrambleEvent[] };
 
 export const exportKeys = {
   meta: "meta",
   ranking: (scope: ExportScope, eventId: string, type: ExportRankType) => `rank:${scope}:${eventId}:${type}`,
   wr: (eventId: string, type: ExportRankType) => `wr:${eventId}:${type}`,
   vnStats: "stats:VN",
+  scrambles: (competitionId: string) => `scr:${competitionId}`,
 } as const;

@@ -53,6 +53,7 @@ export const wcaExportRankingInput = z.object({
   eventId: z.enum(EXPORT_EVENT_IDS),
   type: z.enum(["single", "average"]),
 });
+export const wcaScramblesInput = wcaCompetitionIdInput;
 export const wcaExportWrInput = z.object({ eventId: z.enum(EXPORT_EVENT_IDS), type: z.enum(["single", "average"]) });
 export const wcaNearbyInput = z.object({
   countryIso2: z.string().trim().regex(/^[A-Za-z]{2}$/, "Mã quốc gia không hợp lệ.").transform((value) => value.toUpperCase()),

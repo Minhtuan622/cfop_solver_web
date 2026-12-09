@@ -17,9 +17,20 @@ function fixtureZip(overrides: Record<string, Uint8Array> = {}) {
     ),
     "WCA_export_countries.tsv": tsv(["id", "name", "continent_id", "iso2"], ["VN", "Vietnam", "_Asia", "VN"]),
     "WCA_export_competitions.tsv": tsv(
-      ["id", "year", "month", "day"],
-      ["Old2015", "2015", "5", "3"],
-      ["New2024", "2024", "8", "20"]
+      ["id", "year", "month", "day", "country_id"],
+      ["Old2015", "2015", "5", "3", "United States"],
+      ["New2024", "2024", "8", "20", "VN"]
+    ),
+    "WCA_export_scrambles.tsv": tsv(
+      ["scramble_id", "competition_id", "event_id", "round_type_id", "group_id", "is_extra", "scramble_num", "scramble"],
+      ["1", "New2024", "333", "f", "A", "0", "2", "R U R'"],
+      ["2", "New2024", "333", "f", "A", "0", "1", "F2 D"],
+      ["3", "New2024", "333", "f", "A", "1", "1", "L B"],
+      ["4", "New2024", "333", "1", "B", "0", "1", "U2"],
+      ["5", "New2024", "333", "1", "A", "0", "1", "D2"],
+      ["6", "New2024", "minx", "1", "A", "0", "1", "R++ D--\\nU"],
+      ["7", "New2024", "magic", "1", "A", "0", "1", "ignored"],
+      ["8", "Old2015", "333", "f", "A", "0", "1", "not stored"]
     ),
     "WCA_export_ranks_single.tsv": tsv(
       ["person_id", "event_id", "best", "world_rank", "continent_rank", "country_rank"],
@@ -63,7 +74,7 @@ describe("TsvReader", () => {
 describe("ingestExportZip", () => {
   it("builds rankings, WR history and Vietnam stats from a streamed zip", async () => {
     const snapshots = await ingestExportZip(chunked(fixtureZip()), "2026-12-07T00:30:05Z", "v2.0.2", 123);
-    expect(snapshots.get(exportKeys.meta)).toEqual({ exportDate: "2026-12-07T00:30:05Z", formatVersion: "v2.0.2", ingestedAt: 123 });
+    expect(snapshots.get(exportKeys.meta)).toEqual({ exportDate: "2026-12-07T00:30:05Z", formatVersion: "v2.0.2", ingestedAt: 123, scrambles: true });
 
     const world = snapshots.get(exportKeys.ranking("world", "333", "single")) as { entries: Array<{ name: string; rank: number; countryIso2: string }> };
     expect(world.entries.map(entry => entry.name)).toEqual(["Max Park"]);
@@ -90,6 +101,19 @@ describe("ingestExportZip", () => {
     expect(stats.podiums.map(entry => [entry.name, entry.silver, entry.bronze])).toEqual([["An Nguyen", 1, 0], ["Bao Tran", 0, 1]]);
     expect(stats.oldestNationalRecords[0]).toMatchObject({ value: 650, date: "2024-08-20" });
     expect(stats.biggestCompetitions[0]).toMatchObject({ competitionId: "New2024", count: 2 });
+  });
+
+  it("keeps ordered scrambles for Vietnamese competitions only", async () => {
+    const snapshots = await ingestExportZip(chunked(fixtureZip()), "d", "v", 1);
+    expect(snapshots.get(exportKeys.meta)).toMatchObject({ scrambles: true });
+    expect(snapshots.has(exportKeys.scrambles("Old2015"))).toBe(false);
+    const stored = snapshots.get(exportKeys.scrambles("New2024")) as { events: Array<{ eventId: string; rounds: Array<{ roundTypeId: string; groups: Array<{ id: string; scrambles: string[]; extras: string[] }> }> }> };
+    expect(stored.events.map(event => event.eventId)).toEqual(["333", "minx"]);
+    const rounds = stored.events[0]!.rounds;
+    expect(rounds.map(round => round.roundTypeId)).toEqual(["1", "f"]);
+    expect(rounds[0]!.groups.map(group => group.id)).toEqual(["A", "B"]);
+    expect(rounds[1]!.groups[0]).toEqual({ id: "A", scrambles: ["F2 D", "R U R'"], extras: ["L B"] });
+    expect(stored.events[1]!.rounds[0]!.groups[0]!.scrambles).toEqual(["R++ D-- U"]);
   });
 
   it("fails loudly when a column or a file is missing instead of publishing empty data", async () => {
