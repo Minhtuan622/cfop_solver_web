@@ -30,7 +30,6 @@ const WcaLiveCompetition = lazy(() => import("./pages/WcaLiveCompetition"));
 const WcaCompetitionPage = lazy(() => import("./pages/WcaCompetitionPage"));
 const WcaComparePage = lazy(() => import("./pages/WcaComparePage"));
 const WcaPersonPage = lazy(() => import("./pages/WcaPersonPage"));
-const WcaCompetitionDetailsPage = lazy(() => import("./pages/WcaCompetitionDetailsPage"));
 const WcaPersonDetailsPage = lazy(() => import("./pages/WcaPersonDetailsPage"));
 const Welcome = lazy(() => import("./pages/Welcome"));
 const Learn = lazy(() => import("./pages/Learn"));
@@ -112,7 +111,6 @@ function Router() {
         <Route path="/leaderboard" component={CompetitionLeaderboard} />
         <Route path="/competition" component={CompetitionLeaderboard} />
         <Route path="/wca/live/:id" component={WcaLiveCompetition} />
-        <Route path="/wca/competitions/:id/details" component={WcaCompetitionDetailsPage} />
         <Route path="/wca/competitions/:id" component={WcaCompetitionPage} />
         <Route path="/wca/compare" component={WcaComparePage} />
         <Route path="/wca/persons/:wcaId/details" component={WcaPersonDetailsPage} />

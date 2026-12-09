@@ -9,7 +9,7 @@ import { RoundsView } from "./RoundsView";
 import { ScramblesView } from "./ScramblesView";
 import { ScheduleView } from "./ScheduleView";
 
-const SECTIONS = ["results", "psych", "schedule", "rounds", "scrambles"] as const;
+const SECTIONS = ["info", "results", "psych", "schedule", "rounds", "scrambles"] as const;
 type Section = (typeof SECTIONS)[number];
 
 // Results, psych sheet and schedule of one competition. With `personal` the
@@ -20,12 +20,15 @@ export function CompetitionExplorer({
   personal = false,
   highlightWcaId: highlightOverride = null,
   initial = "results",
+  info = null,
 }: {
   competitionId: string;
   eventIds: readonly string[];
   personal?: boolean;
   highlightWcaId?: string | null;
   initial?: Section;
+  /** Nội dung tab "Thông tin"; không truyền thì tab này không hiện. */
+  info?: React.ReactNode;
 }) {
   const { t } = useLanguage();
   const trpc = useTRPC();
@@ -34,9 +37,8 @@ export function CompetitionExplorer({
   const [section, setSection] = useState<Section>(initial);
   return (
     <section>
-      <h4 className="mb-2 mt-0 text-sm font-semibold tracking-tight text-ink">{t("wcax.explorer")}</h4>
-      <div role="tablist" aria-label={t("wcax.explorer")} className="mb-4 flex flex-wrap gap-2">
-        {SECTIONS.map(id => (
+      <div role="tablist" aria-label={t("wcax.explorer")} className="-mx-1 mb-5 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&>*]:shrink-0">
+        {SECTIONS.filter(id => id !== "info" || info).map(id => (
           <Button
             key={id}
             type="button"
@@ -50,6 +52,7 @@ export function CompetitionExplorer({
           </Button>
         ))}
       </div>
+      {section === "info" ? info : null}
       {section === "results" ? <CompetitionResultsView competitionId={competitionId} /> : null}
       {section === "psych" ? (
         <PsychSheetView competitionId={competitionId} eventIds={eventIds} highlightWcaId={highlightWcaId} />
