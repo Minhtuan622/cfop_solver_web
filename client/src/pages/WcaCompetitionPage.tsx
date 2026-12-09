@@ -30,7 +30,8 @@ export default function WcaCompetitionPage() {
   const [layoutOpen, setLayoutOpen] = useState(false);
   const layoutPrefs = useLayoutPrefs("wca-competition", COMPETITION_LAYOUT_BLOCKS);
   const sectionDefs = layoutPrefs.orderedDefs.filter(def => isSection(def.id));
-  const sections = sectionDefs.filter(def => layoutPrefs.isVisible(def.id)).map(def => def.id as CompetitionSection);
+  const chosenSections = sectionDefs.filter(def => layoutPrefs.isVisible(def.id)).map(def => def.id as CompetitionSection);
+  const sections = chosenSections.length ? chosenSections : sectionDefs.map(def => def.id as CompetitionSection);
   const showSidebar = layoutPrefs.isVisible("sidebar");
   const query = useQuery(trpc.wca.competitionInfo.queryOptions({ id }, { enabled: Boolean(id), staleTime: 5 * 60 * 1000, retry: false }));
   const profile = useQuery(trpc.cfopAccount.wca.profile.queryOptions(undefined, { staleTime: 10 * 60 * 1000, retry: false }));
@@ -107,10 +108,14 @@ export default function WcaCompetitionPage() {
         preset={layoutPrefs.layout.preset}
         presets={[]}
         blocksLabel={t("wcax.layout.tabs")}
-        blocks={sectionDefs.map(def => ({ id: def.id, label: t(`wcax.section.${def.id}`), visible: layoutPrefs.isVisible(def.id) }))}
+        blocks={sectionDefs.map(def => ({ id: def.id, label: t(`wcax.section.${def.id}`), visible: sections.includes(def.id as CompetitionSection) }))}
         extraToggles={[{ id: "sidebar", label: t("wcax.layout.sidebar"), visible: showSidebar }]}
         onPreset={layoutPrefs.setPreset}
-        onToggle={layoutPrefs.setVisible}
+        onToggle={(id, visible) => {
+          // Luôn giữ ít nhất một tab.
+          if (!visible && isSection(id) && sections.length === 1 && sections[0] === id) return;
+          layoutPrefs.setVisible(id, visible);
+        }}
         onReorder={order => layoutPrefs.setOrder([...order, "sidebar"])}
         onReset={layoutPrefs.reset}
         custom={layoutPrefs.custom}

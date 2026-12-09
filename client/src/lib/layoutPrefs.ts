@@ -115,6 +115,17 @@ export function readPageLayout(pageId: string, defs: readonly BlockDef[]): PageL
   return normalizePageLayout(readLayoutStore()[pageId], defs);
 }
 
+/** Thứ tự trùng mặc định được lưu là [] để trang không bị coi là "đã tùy chỉnh". */
+function compactLayout(layout: PageLayout, defs: readonly BlockDef[]): PageLayout {
+  const defaultOrder = defs.map(def => def.id).join();
+  const compactOrder = (order: string[]) => (order.join() === defaultOrder ? [] : order);
+  return {
+    ...layout,
+    order: compactOrder(layout.order),
+    ...(layout.custom ? { custom: layout.custom.map(item => ({ ...item, order: compactOrder(item.order) })) } : {}),
+  };
+}
+
 function writePageLayout(pageId: string, layout: PageLayout) {
   writeLayoutStore({ ...readLayoutStore(), [pageId]: layout });
   notifyCfopCloudStateChanged();
@@ -136,18 +147,44 @@ export function savedLayoutCount(raw: unknown): number {
   return pageLayoutSchema.safeParse(raw ?? {}).data?.custom?.length ?? 0;
 }
 
-/** Đặt lại một trang về mặc định. `keepCustom`: giữ các bố cục đã lưu tên. */
-export function resetStoredPageLayout(pageId: string, keepCustom = false) {
-  const store = readLayoutStore();
-  const custom = keepCustom ? pageLayoutSchema.safeParse(store[pageId] ?? {}).data?.custom : undefined;
+function resetEntry(raw: unknown) {
+  const custom = pageLayoutSchema.safeParse(raw ?? {}).data?.custom;
   // Ghi bản mặc định thay vì xóa khóa: đồng bộ tài khoản gộp theo từng trang, khóa bị xóa sẽ bị máy khác ghi lại.
-  writeLayoutStore({ ...store, [pageId]: custom?.length ? { ...DEFAULT_PAGE_LAYOUT, custom } : DEFAULT_PAGE_LAYOUT });
+  return custom?.length ? { ...DEFAULT_PAGE_LAYOUT, custom } : DEFAULT_PAGE_LAYOUT;
+}
+
+/** Đặt lại một trang về mặc định; bố cục đã lưu tên vẫn được giữ. */
+export function resetStoredPageLayout(pageId: string) {
+  const store = readLayoutStore();
+  writeLayoutStore({ ...store, [pageId]: resetEntry(store[pageId]) });
   notifyCfopCloudStateChanged();
 }
 
-/** Đặt lại mọi trang; bố cục đã lưu tên vẫn được giữ. */
+/** Đặt lại mọi trang đang tùy chỉnh (một lần ghi); bố cục đã lưu tên vẫn được giữ. */
 export function resetAllStoredLayouts() {
-  for (const pageId of Object.keys(readLayoutStore())) resetStoredPageLayout(pageId, true);
+  const store = readLayoutStore();
+  const changed = Object.keys(store).filter(pageId => isPageCustomized(store[pageId]));
+  if (!changed.length) return;
+  writeLayoutStore({ ...store, ...Object.fromEntries(changed.map(pageId => [pageId, resetEntry(store[pageId])])) });
+  notifyCfopCloudStateChanged();
+}
+
+/**
+ * Gộp bố cục khi đồng bộ: trang trùng lấy bản của phía mới hơn, nhưng bố cục đã lưu tên
+ * được hợp lại theo id để lưu ở máy này không bị máy kia (chưa đồng bộ) xóa mất.
+ */
+export function mergeLayoutStores(newer: Record<string, unknown> | undefined, older: Record<string, unknown> | undefined) {
+  const merged: Record<string, unknown> = { ...older, ...newer };
+  for (const pageId of Object.keys(newer ?? {})) {
+    const olderCustom = pageLayoutSchema.safeParse(older?.[pageId] ?? {}).data?.custom ?? [];
+    if (!olderCustom.length) continue;
+    const entry = newer![pageId];
+    const newerCustom = pageLayoutSchema.safeParse(entry ?? {}).data?.custom ?? [];
+    const ids = new Set(newerCustom.map(item => item.id));
+    const custom = [...newerCustom, ...olderCustom.filter(item => !ids.has(item.id))].slice(0, MAX_CUSTOM_LAYOUTS);
+    merged[pageId] = { ...(entry && typeof entry === "object" ? entry : {}), custom };
+  }
+  return merged;
 }
 
 function newCustomId() {
@@ -162,7 +199,7 @@ export function useLayoutPrefs(pageId: string, defs: readonly BlockDef[]) {
     (next: PageLayout) => {
       const normalized = normalizePageLayout(next, defs);
       setLayout(normalized);
-      writePageLayout(pageId, normalized);
+      writePageLayout(pageId, compactLayout(normalized, defs));
     },
     [pageId, defs]
   );
@@ -191,9 +228,13 @@ export function useLayoutPrefs(pageId: string, defs: readonly BlockDef[]) {
       save: (name: string) => {
         const trimmed = name.trim().slice(0, MAX_CUSTOM_NAME_LENGTH);
         const items = layout.custom ?? [];
-        if (!trimmed || items.length >= MAX_CUSTOM_LAYOUTS) return;
-        const entry: CustomLayout = { id: newCustomId(), name: trimmed, preset: layout.preset, overrides: layout.overrides, order: layout.order };
-        update({ ...layout, custom: [...items, entry] });
+        if (!trimmed) return;
+        const existing = items.find(item => item.name.toLocaleLowerCase() === trimmed.toLocaleLowerCase());
+        const arrangement = { preset: layout.preset, overrides: layout.overrides, order: layout.order };
+        // Trùng tên thì ghi đè bố cục cũ thay vì tạo nút trùng.
+        if (existing) return update({ ...layout, custom: items.map(item => (item === existing ? { ...item, ...arrangement } : item)) });
+        if (items.length >= MAX_CUSTOM_LAYOUTS) return;
+        update({ ...layout, custom: [...items, { id: newCustomId(), name: trimmed, ...arrangement }] });
       },
       apply: (id: string) => {
         const entry = layout.custom?.find(item => item.id === id);

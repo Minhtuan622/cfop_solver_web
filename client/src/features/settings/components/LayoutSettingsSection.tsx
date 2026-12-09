@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { CFOP_CLOUD_SYNC_EVENT } from "@/lib/cloudSyncSignal";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/Button";
 import { SectionCard } from "@/components/ui/StudioUI";
@@ -24,6 +25,17 @@ export function LayoutSettingsSection() {
   const { t } = useLanguage();
   const [store, setStore] = useState(readLayoutStore);
   const refresh = () => setStore(readLayoutStore());
+  useEffect(() => {
+    const sync = () => setStore(readLayoutStore());
+    window.addEventListener(CFOP_CLOUD_SYNC_EVENT, sync);
+    window.addEventListener("storage", sync);
+    window.addEventListener("focus", sync);
+    return () => {
+      window.removeEventListener(CFOP_CLOUD_SYNC_EVENT, sync);
+      window.removeEventListener("storage", sync);
+      window.removeEventListener("focus", sync);
+    };
+  }, []);
   const customized = LAYOUT_PAGES.filter(page => isPageCustomized(store[page.id]));
 
   return (
@@ -54,7 +66,7 @@ export function LayoutSettingsSection() {
                 disabled={!changed}
                 aria-label={`${t("settings.layout.reset")}: ${label}`}
                 onClick={() => {
-                  resetStoredPageLayout(page.id, true);
+                  resetStoredPageLayout(page.id);
                   refresh();
                 }}
               >

@@ -12,7 +12,7 @@ import { readFtoL3tStudy, readMasteredFtoL3tCaseKeys, type FtoL3tStudyState, wri
 import { readFto2LookL3tStudy, readMasteredFto2LookL3tCaseKeys, type Fto2LookL3tStudyState, writeFto2LookL3tStudy, writeMasteredFto2LookL3tCaseKeys } from "@/features/fto2LookL3t/lib/l2tStudy";
 import { readStoredSolveHistory, SolveHistoryEntry, importSolveHistory, MAX_SOLVE_TOMBSTONES } from "./solveHistory";
 import { readCfopCloudChangeAt } from "./cloudSyncSignal";
-import { readLayoutStore, writeLayoutStore } from "./layoutPrefs";
+import { mergeLayoutStores, readLayoutStore, writeLayoutStore } from "./layoutPrefs";
 import { mergeSessions, normalizeSessions, readStoredSessions, writeSessions, type SolveSession } from "./solveSessions";
 
 export type CfopCloudState = {
@@ -214,9 +214,9 @@ function mergeBldProfile(local: BldProfile, remote: BldProfile, preferLocal: boo
   };
 }
 
-/** Bố cục theo trang: phía có capturedAt mới hơn thắng ở trang trùng, trang chỉ có ở một phía vẫn được giữ. */
+/** Bố cục theo trang: phía có capturedAt mới hơn thắng ở trang trùng, trang chỉ có ở một phía vẫn được giữ, bố cục đã lưu tên được hợp lại. */
 function mergeLayout(local: Record<string, unknown> | undefined, remote: Record<string, unknown> | undefined, preferLocal: boolean) {
-  return preferLocal ? { ...remote, ...local } : { ...local, ...remote };
+  return preferLocal ? mergeLayoutStores(local, remote) : mergeLayoutStores(remote, local);
 }
 
 export function mergeCfopCloudStates(local: CfopCloudState, remote: CfopCloudState | null, now = Date.now()): CfopCloudState {

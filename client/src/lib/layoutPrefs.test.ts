@@ -5,6 +5,7 @@ import {
   LAYOUT_STORAGE_KEY,
   isBlockVisible,
   isPageCustomized,
+  mergeLayoutStores,
   readLayoutStore,
   resetAllStoredLayouts,
   resetStoredPageLayout,
@@ -116,5 +117,40 @@ describe("saved layouts and resets", () => {
     expect(timer.preset).toBe("balanced");
     expect(timer.custom).toHaveLength(1);
     expect(isPageCustomized(undefined)).toBe(false);
+  });
+});
+
+describe("layout review fixes", () => {
+  beforeEach(() => localStorage.clear());
+
+  it("stores the default order as [] so a reset page is not 'customized'", () => {
+    const { result } = renderHook(() => useLayoutPrefs("page", defs));
+    act(() => result.current.setOrder(["c", "a", "b"]));
+    expect(isPageCustomized(readLayoutStore().page)).toBe(true);
+    act(() => result.current.reset());
+    expect(isPageCustomized(readLayoutStore().page)).toBe(false);
+    act(() => result.current.custom.save("Thi"));
+    expect(isPageCustomized(readLayoutStore().page)).toBe(false);
+    expect(result.current.orderedDefs.map(def => def.id)).toEqual(["a", "b", "c"]);
+  });
+
+  it("overwrites a saved layout with the same name instead of adding a duplicate", () => {
+    const { result } = renderHook(() => useLayoutPrefs("page", defs));
+    act(() => result.current.custom.save("Thi"));
+    act(() => result.current.setPreset("analysis"));
+    act(() => result.current.custom.save("thi"));
+    expect(result.current.custom.items).toHaveLength(1);
+    expect(result.current.custom.items[0]).toMatchObject({ name: "Thi", preset: "analysis" });
+  });
+
+  it("sync keeps the newer page layout but unites saved layouts by id", () => {
+    const saved = (id: string) => ({ id, name: id, preset: "focus", overrides: {}, order: [] });
+    const newer = { timer: { preset: "analysis", overrides: {}, order: [], custom: [saved("b")] }, daily: { preset: "focus" } };
+    const older = { timer: { preset: "focus", overrides: {}, order: [], custom: [saved("a"), saved("b")] }, history: { preset: "focus" } };
+    const merged = mergeLayoutStores(newer, older) as Record<string, { preset: string; custom?: { id: string }[] }>;
+    expect(merged.timer.preset).toBe("analysis");
+    expect(merged.timer.custom?.map(item => item.id)).toEqual(["b", "a"]);
+    expect(merged.history.preset).toBe("focus");
+    expect(merged.daily).toEqual({ preset: "focus" });
   });
 });
