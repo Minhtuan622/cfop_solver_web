@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { ArrowDown, ArrowUp, Calendar3, ChevronDown, Layers, Medal, Trophy } from "@/components/ui/Icon";
 import { LoadingTransition } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -72,15 +71,13 @@ function CompareRow({ row }: { row: ReturnType<typeof wcaTimerComparison>[number
 
 function Counter({ icon, label, value, detail }: { icon: React.ReactNode; label: string; value: string; detail?: string }) {
   return (
-    <div className="flex min-w-0 items-center gap-3 rounded-panel bg-surface-2 p-3">
-      <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-surface text-muted">{icon}</span>
-      <div className="min-w-0">
-        <p className="m-0 text-xs text-muted">{label}</p>
-        <p className="m-0 text-base font-semibold text-ink">
-          {value}
-          {detail ? <span className="ml-1.5 text-sm font-normal text-muted">{detail}</span> : null}
-        </p>
-      </div>
+    <div className="flex min-w-0 flex-col gap-1.5 rounded-panel bg-surface-2 p-3">
+      <p className="m-0 flex items-center gap-1.5 text-xs text-muted">
+        <span aria-hidden="true" className="shrink-0 text-sm [&>svg]:block">{icon}</span>
+        <span className="min-w-0 truncate">{label}</span>
+      </p>
+      <p className="m-0 font-display text-2xl leading-none font-bold tabular-nums text-ink">{value}</p>
+      {detail ? <p className="m-0 text-xs text-muted">{detail}</p> : null}
     </div>
   );
 }
@@ -93,7 +90,6 @@ export function WcaProfileDetails({
   entries: SolveHistoryEntry[];
 }) {
   const { language, t } = useLanguage();
-  const [showAllRecords, setShowAllRecords] = useState(false);
   const threeByThree = profile.personalRecords.find(record => record.eventId === "333");
   const locale = language === "vi" ? "vi-VN" : "en-US";
   const rows = wcaTimerComparison(
@@ -117,7 +113,8 @@ export function WcaProfileDetails({
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="@container">
+      <div className="grid grid-cols-2 gap-3 @xl:grid-cols-4">
         <Counter icon={<Calendar3 aria-hidden="true" />} label={t("profile.wcaCompetitions")} value={profile.competitionCount.toLocaleString(locale)} />
         <Counter icon={<Layers aria-hidden="true" />} label={t("profile.wcaSolves")} value={profile.totalSolves.toLocaleString(locale)} />
         <Counter
@@ -133,53 +130,27 @@ export function WcaProfileDetails({
           detail={t("profile.wcaRecordsBreakdown", { world: profile.records.world, continental: profile.records.continental, national: profile.records.national })}
         />
       </div>
-
-      <div>
-        <button
-          type="button"
-          aria-expanded={showAllRecords}
-          onClick={() => setShowAllRecords(value => !value)}
-          className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-panel bg-surface-2 px-4 py-3 text-left text-sm font-semibold text-ink transition-colors hover:bg-surface-3"
-        >
-          {showAllRecords
-            ? t("profile.wcaRecordsHide")
-            : t("profile.wcaRecordsToggle", { count: profile.personalRecords.length })}
-          <ChevronDown aria-hidden="true" className={showAllRecords ? "rotate-180" : ""} />
-        </button>
-        {showAllRecords ? (
-          <div className="mt-3 w-full overflow-x-auto">
-            <table className="w-full text-left text-sm [&_td]:px-3 [&_td]:py-2 [&_td]:align-middle [&_th]:px-3 [&_th]:py-2 [&_th]:align-middle [&_th]:font-semibold [&_th]:text-muted">
-              <thead>
-                <tr>
-                  <th scope="col">{t("profile.wcaEvent")}</th>
-                  <th scope="col">{t("profile.wcaSingle")}</th>
-                  <th scope="col">{t("profile.wcaAverage")}</th>
-                  <th scope="col">{t("profile.wcaRankSingle")}</th>
-                  <th scope="col">{t("profile.wcaRankAverage")}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {profile.personalRecords.map(record => (
-                  <tr key={record.eventId}>
-                    <th scope="row" className="!font-medium !text-ink">
-                      <span className="flex items-center gap-2.5">
-                        <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-surface-2 text-xs font-bold text-muted">
-                          {record.eventId.slice(0, 3)}
-                        </span>
-                        {wcaEventName(record.eventId, language)}
-                      </span>
-                    </th>
-                    <td className="tabular-nums">{formatWcaTime(record.singleCentiseconds)}</td>
-                    <td className="tabular-nums">{formatWcaTime(record.averageCentiseconds)}</td>
-                    <td className="text-muted">{rankSummary(record.singleRanks, language)}</td>
-                    <td className="text-muted">{rankSummary(record.averageRanks, language)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : null}
       </div>
+
+      <section aria-label={t("profile.wcaRecordsTitle")}>
+        <h3 className="m-0 mb-2 text-sm font-semibold text-ink">{t("profile.wcaRecordsTitle", { count: profile.personalRecords.length })}</h3>
+        <div className="rounded-panel bg-surface-2">
+          <div className="grid grid-cols-[minmax(0,1fr)_5rem_5rem] gap-x-2 px-4 pt-3 pb-1 text-xs font-semibold text-muted">
+            <span>{t("profile.wcaEvent")}</span>
+            <span className="text-right">{t("profile.wcaSingle")}</span>
+            <span className="text-right">{t("profile.wcaAverage")}</span>
+          </div>
+          <ul className="m-0 max-h-64 list-none overflow-y-auto p-0 pb-2">
+            {profile.personalRecords.map(record => (
+              <li key={record.eventId} className="grid grid-cols-[minmax(0,1fr)_5rem_5rem] items-center gap-x-2 px-4 py-1.5 text-sm">
+                <span className="min-w-0 font-medium leading-tight text-ink">{wcaEventName(record.eventId, language)}</span>
+                <span className="text-right tabular-nums text-ink">{formatWcaTime(record.singleCentiseconds)}</span>
+                <span className="text-right tabular-nums text-muted">{formatWcaTime(record.averageCentiseconds)}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
     </LoadingTransition>
   );
 }
