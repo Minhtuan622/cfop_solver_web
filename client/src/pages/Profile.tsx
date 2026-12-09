@@ -13,6 +13,7 @@ import { ProfileStudySummary } from "@/features/profile/components/ProfileStudyS
 import { ProfileSyncCard } from "@/features/profile/components/ProfileSyncCard";
 import { ProfileTimerStats } from "@/features/profile/components/ProfileTimerStats";
 import { ProfileWcaSection, WcaUnlinkDialog } from "@/features/profile/components/ProfileWcaSection";
+import { ProfileWcaCompetitions } from "@/features/profile/components/ProfileWcaCompetitions";
 import {
   applyCfopCloudState,
   createCfopCloudState,
@@ -398,6 +399,7 @@ export default function Profile() {
           </div>
         ))}
       </div>
+      {account.wcaId ? <ProfileWcaCompetitions /> : null}
       </div>
 
       <LayoutSheet

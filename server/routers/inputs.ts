@@ -49,7 +49,7 @@ export const wcaPsychSheetInput = wcaCompetitionIdInput.extend({ eventId: z.stri
 export const wcaPersonInput = z.object({ wcaId: z.string().trim().min(1).max(10) });
 export const wcaCompareInput = z.object({ a: z.string().trim().min(1).max(10), b: z.string().trim().min(1).max(10) });
 export const wcaExportRankingInput = z.object({
-  scope: z.enum(["world", "VN"]),
+  scope: z.union([z.literal("world"), z.string().regex(/^[A-Z]{2}$/)]),
   eventId: z.enum(EXPORT_EVENT_IDS),
   type: z.enum(["single", "average"]),
 });

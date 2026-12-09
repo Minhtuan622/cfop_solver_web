@@ -1,7 +1,6 @@
 import type { Dictionary } from "./index";
 
 export const wcaLiveWords: Dictionary = {
-  "wca.tab.live": ["Trực tiếp", "Live"],
   "live.title": ["Trực tiếp", "Live"],
   "live.count": ["{count} giải đang diễn ra", "{count} competitions in progress"],
   "live.country.vn": ["Việt Nam", "Vietnam"],

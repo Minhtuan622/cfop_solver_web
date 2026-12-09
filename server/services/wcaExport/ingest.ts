@@ -192,7 +192,7 @@ export class ExportIngest {
     for (const needed of ["persons", "ranks_single", "ranks_average", "results", "competitions"])
       if (!this.filesSeen.has(needed)) throw new Error(`WCA export is missing ${needed}.tsv`);
     const snapshots = new Map<string, unknown>();
-    const meta: ExportMeta = { exportDate, formatVersion, ingestedAt: now, scrambles: true };
+    const meta: ExportMeta = { exportDate, formatVersion, ingestedAt: now, scrambles: true, countryRanks: true };
     snapshots.set(exportKeys.meta, meta);
 
     for (const type of ["single", "average"] as const) {
@@ -204,10 +204,21 @@ export class ExportIngest {
         };
         const world = rows.filter(row => row.worldRank >= 1 && row.worldRank <= WORLD_TOP).sort((l, r) => l.worldRank - r.worldRank || l.best - r.best);
         snapshots.set(exportKeys.ranking("world", eventId, type), { entries: world.map(row => toEntry(row, row.worldRank)) });
-        const vn = rows
-          .filter(row => row.countryRank >= 1 && isVnCountry(this.persons.get(row.personId)?.country ?? ""))
-          .sort((l, r) => l.countryRank - r.countryRank || l.best - r.best);
-        snapshots.set(exportKeys.ranking("VN", eventId, type), { entries: vn.map(row => toEntry(row, row.countryRank)) });
+        const byCountry = new Map<string, RankRow[]>();
+        for (const row of rows) {
+          if (row.countryRank < 1 || row.countryRank > COUNTRY_TOP) continue;
+          const country = this.persons.get(row.personId)?.country ?? "";
+          const iso2 = isVnCountry(country) ? "VN" : this.iso2(country);
+          if (!/^[A-Z]{2}$/.test(iso2)) continue;
+          const list = byCountry.get(iso2) ?? [];
+          list.push(row);
+          byCountry.set(iso2, list);
+        }
+        for (const [iso2, list] of byCountry) {
+          list.sort((l, r) => l.countryRank - r.countryRank || l.best - r.best);
+          snapshots.set(exportKeys.ranking(iso2, eventId, type), { entries: list.map(row => toEntry(row, row.countryRank)) });
+        }
+        if (!byCountry.has("VN")) snapshots.set(exportKeys.ranking("VN", eventId, type), { entries: [] });
       }
     }
 

@@ -74,7 +74,7 @@ describe("TsvReader", () => {
 describe("ingestExportZip", () => {
   it("builds rankings, WR history and Vietnam stats from a streamed zip", async () => {
     const snapshots = await ingestExportZip(chunked(fixtureZip()), "2026-12-07T00:30:05Z", "v2.0.2", 123);
-    expect(snapshots.get(exportKeys.meta)).toEqual({ exportDate: "2026-12-07T00:30:05Z", formatVersion: "v2.0.2", ingestedAt: 123, scrambles: true });
+    expect(snapshots.get(exportKeys.meta)).toEqual({ exportDate: "2026-12-07T00:30:05Z", formatVersion: "v2.0.2", ingestedAt: 123, scrambles: true, countryRanks: true });
 
     const world = snapshots.get(exportKeys.ranking("world", "333", "single")) as { entries: Array<{ name: string; rank: number; countryIso2: string }> };
     expect(world.entries.map(entry => entry.name)).toEqual(["Max Park"]);
@@ -82,6 +82,8 @@ describe("ingestExportZip", () => {
 
     const vn = snapshots.get(exportKeys.ranking("VN", "333", "single")) as { entries: Array<{ name: string; rank: number }> };
     expect(vn.entries.map(entry => [entry.rank, entry.name])).toEqual([[1, "An Nguyen"], [2, "Bao Tran"]]);
+    const us = snapshots.get(exportKeys.ranking("US", "333", "single")) as { entries: Array<{ name: string; rank: number }> };
+    expect(us.entries.map(entry => [entry.rank, entry.name])).toEqual([[1, "Max Park"]]);
 
     const wr = snapshots.get(exportKeys.wr("333", "single")) as { steps: Array<{ value: number; date: string; name: string }> };
     expect(wr.steps).toEqual([

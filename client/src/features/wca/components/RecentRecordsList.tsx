@@ -33,6 +33,8 @@ type Props = {
   isError: boolean;
   error: unknown;
   onRetry?: () => void;
+  /** Set by a parent filter bar; the list then hides its own tag buttons. */
+  tag?: TagFilter;
 };
 
 function dateLabel(iso: string | null, language: string) {
@@ -51,9 +53,12 @@ export function RecentRecordsList({
   isError,
   error,
   onRetry,
+  tag: controlledTag,
 }: Props) {
   const { language, t } = useLanguage();
-  const [tag, setTag] = useState<TagFilter>("ALL");
+  const [ownTag, setTag] = useState<TagFilter>("ALL");
+  const tag = controlledTag ?? ownTag;
+  const controlled = controlledTag !== undefined;
   const [expanded, setExpanded] = useState(false);
   const phone = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
   const counts = countByTag(records ?? []);
@@ -79,7 +84,7 @@ export function RecentRecordsList({
 
   return (
     <div>
-      {phone ? (
+      {phone && !controlled ? (
         <PillTabs
           className="mb-3"
           variant="soft"
@@ -98,7 +103,7 @@ export function RecentRecordsList({
       <div
         role="group"
         aria-label={t("records.recent.filter")}
-        className="mb-3 flex flex-wrap gap-2 max-sm:hidden short:hidden"
+        className={cn("mb-3 flex flex-wrap gap-2 max-sm:hidden short:hidden", controlled && "hidden")}
       >
         {FILTERS.map(item => (
           <Button

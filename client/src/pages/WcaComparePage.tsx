@@ -59,7 +59,7 @@ export default function WcaComparePage() {
         description={t("wcax.compare.description")}
         compactOnMobile
         actions={
-          <Link href="/wca?tab=people" className={buttonClass("secondary", "md")}>
+          <Link href="/wca?tab=rankings" className={buttonClass("secondary", "md")}>
             {t("wcax.backToSearch")}
           </Link>
         }

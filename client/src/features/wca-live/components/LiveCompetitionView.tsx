@@ -129,7 +129,7 @@ export function LiveCompetitionView({ competitionId }: { competitionId: string }
       <header className="flex flex-col gap-4 sm:gap-5">
         <div className="flex items-center justify-between gap-3">
           <Link
-            href="/wca?tab=live"
+            href="/wca"
             className="inline-flex min-w-0 items-center gap-2 rounded-full py-1 pr-3 text-sm font-semibold text-muted transition-colors hover:text-ink"
           >
             <ArrowLeft className="shrink-0" aria-hidden="true" />

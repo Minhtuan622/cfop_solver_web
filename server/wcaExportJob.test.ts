@@ -36,9 +36,9 @@ describe("runWcaExportSync", () => {
     expect([...(d.save.mock.calls[0]![0] as Map<string, unknown>).keys()]).toContain("rank:VN:333:single");
   });
   it("skips an export it already has and one imported less than two days ago", async () => {
-    const same = deps({ readMeta: async () => ({ exportDate: "2026-12-07T00:30:05Z", formatVersion: "v2", ingestedAt: 0, scrambles: true }) });
+    const same = deps({ readMeta: async () => ({ exportDate: "2026-12-07T00:30:05Z", formatVersion: "v2", ingestedAt: 0, scrambles: true, countryRanks: true }) });
     await expect(runWcaExportSync(same)).resolves.toBe("skipped");
-    const recent = deps({ readMeta: async () => ({ exportDate: "older", formatVersion: "v2", ingestedAt: 9 * 24 * 3_600_000, scrambles: true }) });
+    const recent = deps({ readMeta: async () => ({ exportDate: "older", formatVersion: "v2", ingestedAt: 9 * 24 * 3_600_000, scrambles: true, countryRanks: true }) });
     await expect(runWcaExportSync(recent)).resolves.toBe("skipped");
     expect(same.save).not.toHaveBeenCalled();
   });

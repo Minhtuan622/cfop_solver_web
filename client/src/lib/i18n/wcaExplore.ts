@@ -1,8 +1,6 @@
 import type { Dictionary } from "./index";
 
 export const wcaExploreWords: Dictionary = {
-  "wca.tab.nearby": ["Giải gần bạn", "Near you"],
-  "wca.tab.people": ["Tìm kiếm", "Search"],
   "wca.tab.community": ["Luật & đội ngũ", "Rules & teams"],
 
   "wcax.loading": ["Đang tải dữ liệu WCA…", "Loading WCA data…"],
@@ -160,8 +158,21 @@ export const wcaExploreWords: Dictionary = {
   "wcax.regs.u1": ["Từ 01/01/2026: thay đổi thể thức head-to-head, thêm vòng đôi (dual rounds) và 3x3 BLD thi theo best of 5.", "From 1 Jan 2026: changes to the head-to-head format, dual rounds, and 3x3 BLD held as best of 5."],
   "wcax.regs.u2": ["Từ 01/04/2026: nới cách xử lý misscramble ở chung kết giải vô địch, kết quả kỷ lục cần double check scramble.", "From 1 Apr 2026: misscramble handling relaxed for championship finals; record results need scramble double-checking."],
   "wcax.regs.u3": ["Luật và Guidelines đã được gộp thành một tài liệu từ tháng 07/2025. Mở trang luật để đọc bản mới nhất.", "Regulations and Guidelines were merged into one document in July 2025. Open the regulations page for the latest text."],
-  "wca.tab.rankings": ["Xếp hạng", "Rankings"],
+  "wca.tab.rankings": ["Bảng xếp hạng", "Rankings"],
   "wcax.rank.views": ["Xem theo", "View"],
+  "wcax.view.label": ["Xem", "Show"],
+  "wcax.view.top": ["Xếp hạng", "Rankings"],
+  "wcax.view.records": ["Kỷ lục hiện tại", "Current records"],
+  "wcax.view.recent": ["Kỷ lục mới lập", "New records"],
+  "wcax.view.history": ["Lịch sử kỷ lục thế giới", "World record history"],
+  "wcax.view.stats": ["Thống kê Việt Nam", "Vietnam stats"],
+  "wcax.filter.title": ["Bộ lọc", "Filters"],
+  "wcax.filter.search": ["Tìm VĐV hoặc WCA ID", "Find a competitor or WCA ID"],
+  "wcax.filter.searchEvent": ["Tìm nội dung thi đấu", "Find an event"],
+  "wcax.filter.allEvents": ["Tất cả nội dung", "All events"],
+  "wcax.filter.allTags": ["Mọi loại kỷ lục", "All record types"],
+  "wcax.filter.noMatch": ["Không có kết quả khớp “{query}” ở đây.", "Nothing here matches “{query}”."],
+  "wcax.filter.global": ["Tìm trên toàn WCA", "Across the whole WCA"],
   "wcax.rank.view.top": ["Bảng xếp hạng", "Top lists"],
   "wcax.rank.view.history": ["Lịch sử kỷ lục", "Record history"],
   "wcax.rank.view.stats": ["Thống kê Việt Nam", "Vietnam stats"],

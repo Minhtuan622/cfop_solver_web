@@ -39,7 +39,7 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section className="mt-6" aria-labelledby={id}>
+    <section className="mt-6 first:mt-0" aria-labelledby={id}>
       <h2 id={id} className="mb-3 px-1 text-sm font-semibold tracking-tight text-ink">
         {title} <span className="font-normal tabular-nums text-muted">· {count}</span>
       </h2>
@@ -58,7 +58,8 @@ function List({ items }: { items: readonly MyCompetition[] }) {
   );
 }
 
-export function MyCompetitionsPanel() {
+/** `compact` drops the summary chips and PR table, for the profile page that already shows them. */
+export function MyCompetitionsPanel({ compact = false }: { compact?: boolean } = {}) {
   const { language, t } = useLanguage();
   const trpc = useTRPC();
   const accountQuery = useQuery(trpc.cfopAccount.me.queryOptions(undefined, { staleTime: 30_000, retry: false }));
@@ -119,6 +120,7 @@ export function MyCompetitionsPanel() {
 
   return (
     <div>
+      {compact ? null : (
       <div className="flex flex-wrap gap-2 text-sm">
         <span className="inline-flex items-center gap-2 rounded-full bg-surface px-3 py-1.5 text-ink">
           <Calendar3 className="text-muted" aria-hidden="true" />
@@ -134,6 +136,7 @@ export function MyCompetitionsPanel() {
           </span>
         ) : null}
       </div>
+      )}
       {mineQuery.isFetching ? (
         <div className="mt-2">
           <RefreshIndicator label={t("wca.refreshing")} />
@@ -154,7 +157,7 @@ export function MyCompetitionsPanel() {
         )}
       </Section>
 
-      {profileQuery.data?.personalRecords.length ? (
+      {!compact && profileQuery.data?.personalRecords.length ? (
         <Section id="my-records" title={t("wca.mine.personalRecords")} count={profileQuery.data.personalRecords.length}>
           <div className="overflow-x-auto rounded-2xl bg-surface p-3 sm:p-4">
             <table className="w-full min-w-[30rem] text-left text-sm">
