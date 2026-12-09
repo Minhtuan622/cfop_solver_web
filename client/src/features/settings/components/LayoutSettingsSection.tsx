@@ -4,7 +4,7 @@ import { Link } from "wouter";
 import { Button } from "@/components/ui/Button";
 import { SectionCard } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { isPageCustomized, savedLayoutCount, readLayoutStore, resetAllStoredLayouts, resetStoredPageLayout } from "@/lib/layoutPrefs";
+import { isPageCustomized, savedLayoutCount, separateDevices, readLayoutStore, resetAllStoredLayouts, resetStoredPageLayout } from "@/lib/layoutPrefs";
 
 /** Các trang có Bố cục tùy chỉnh, theo id lưu trong `cfop-layout-v1`. */
 export const LAYOUT_PAGES = [
@@ -43,6 +43,7 @@ export function LayoutSettingsSection() {
         {LAYOUT_PAGES.map(page => {
           const changed = isPageCustomized(store[page.id]);
           const saved = savedLayoutCount(store[page.id]);
+          const devices = separateDevices(store[page.id]);
           const label = t(`settings.layout.page.${page.id}`);
           return (
             <li key={page.id} className="flex items-center gap-3 rounded-panel bg-surface-2 px-3 py-2">
@@ -57,6 +58,9 @@ export function LayoutSettingsSection() {
                 <p className="m-0 text-xs text-muted">
                   {changed ? t("settings.layout.changed") : t("settings.layout.default")}
                   {saved ? ` · ${t("settings.layout.savedCount", { count: saved })}` : ""}
+                  {devices.length
+                    ? ` · ${t("settings.layout.separate", { devices: devices.map(device => t(`settings.layout.device.${device}`)).join(", ") })}`
+                    : ""}
                 </p>
               </div>
               <Button

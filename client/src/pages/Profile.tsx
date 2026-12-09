@@ -414,6 +414,7 @@ export default function Profile() {
         onReorder={layoutPrefs.setOrder}
         onReset={layoutPrefs.reset}
         custom={layoutPrefs.custom}
+        device={layoutPrefs.device}
       />
       <ProfileEditDialog
         open={editOpen}

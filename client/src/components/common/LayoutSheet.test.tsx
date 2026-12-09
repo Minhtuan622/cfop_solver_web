@@ -72,3 +72,18 @@ describe("LayoutSheet saved layouts", () => {
     expect(screen.getByText(/5/)).toBeTruthy();
   });
 });
+
+describe("LayoutSheet device switch", () => {
+  it("turns on a separate layout for the current kind of device", () => {
+    const device = { type: "phone" as const, separate: false, setSeparate: vi.fn() };
+    render(
+      <LanguageProvider>
+        <LayoutSheet open title="T" preset="balanced" blocks={[]} onPreset={vi.fn()} onToggle={vi.fn()} onReorder={vi.fn()} onReset={vi.fn()} onOpenChange={vi.fn()} device={device} />
+      </LanguageProvider>
+    );
+    const toggle = screen.getByRole("switch", { name: /Bố cục riêng cho điện thoại|Separate layout for phones/ });
+    expect(toggle).toHaveAttribute("aria-checked", "false");
+    fireEvent.click(toggle);
+    expect(device.setSeparate).toHaveBeenCalledWith(true);
+  });
+});

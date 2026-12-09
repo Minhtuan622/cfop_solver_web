@@ -1,10 +1,12 @@
 import { act, renderHook } from "@testing-library/react";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   DEFAULT_PAGE_LAYOUT,
   LAYOUT_STORAGE_KEY,
   isBlockVisible,
+  currentLayoutDevice,
   isPageCustomized,
+  separateDevices,
   mergeLayoutStores,
   readLayoutStore,
   resetAllStoredLayouts,
@@ -152,5 +154,91 @@ describe("layout review fixes", () => {
     expect(merged.timer.custom?.map(item => item.id)).toEqual(["b", "a"]);
     expect(merged.history.preset).toBe("focus");
     expect(merged.daily).toEqual({ preset: "focus" });
+  });
+});
+
+describe("per-device layouts", () => {
+  beforeEach(() => localStorage.clear());
+
+  it("phone gets its own layout only after switching it on; other devices keep the shared one", () => {
+    const phone = renderHook(() => useLayoutPrefs("page", defs, "phone"));
+    act(() => phone.result.current.setPreset("focus"));
+    expect(phone.result.current.device.separate).toBe(false);
+    act(() => phone.result.current.device.setSeparate(true));
+    expect(phone.result.current.layout.preset).toBe("focus");
+    act(() => phone.result.current.setPreset("analysis"));
+    act(() => phone.result.current.setVisible("a", false));
+
+    const desktop = renderHook(() => useLayoutPrefs("page", defs, "desktop"));
+    expect(desktop.result.current.device.separate).toBe(false);
+    expect(desktop.result.current.layout.preset).toBe("focus");
+    expect(desktop.result.current.isVisible("a")).toBe(true);
+
+    const phoneAgain = renderHook(() => useLayoutPrefs("page", defs, "phone"));
+    expect(phoneAgain.result.current.layout.preset).toBe("analysis");
+    expect(phoneAgain.result.current.isVisible("a")).toBe(false);
+    expect(separateDevices(readLayoutStore().page)).toEqual(["phone"]);
+  });
+
+  it("saved layouts are shared across devices and switching off returns to the shared layout", () => {
+    const tablet = renderHook(() => useLayoutPrefs("page", defs, "tablet"));
+    act(() => tablet.result.current.device.setSeparate(true));
+    act(() => tablet.result.current.setPreset("focus"));
+    act(() => tablet.result.current.custom.save("Thi"));
+    const desktop = renderHook(() => useLayoutPrefs("page", defs, "desktop"));
+    expect(desktop.result.current.custom.items.map(item => item.name)).toEqual(["Thi"]);
+    act(() => tablet.result.current.device.setSeparate(false));
+    expect(tablet.result.current.layout.preset).toBe("balanced");
+    expect(separateDevices(readLayoutStore().page)).toEqual([]);
+  });
+
+  it("a device layout counts as customized and Settings reset clears it", () => {
+    localStorage.setItem(LAYOUT_STORAGE_KEY, JSON.stringify({ page: { preset: "balanced", overrides: {}, order: [], devices: { phone: { preset: "focus", overrides: {}, order: [] }, bogus: 1 } } }));
+    expect(isPageCustomized(readLayoutStore().page)).toBe(true);
+    resetStoredPageLayout("page");
+    expect(separateDevices(readLayoutStore().page)).toEqual([]);
+  });
+
+  it("detects the device like the session list, iPad included", () => {
+    const ua = vi.spyOn(navigator, "userAgent", "get");
+    let touchPoints = 0;
+    Object.defineProperty(navigator, "maxTouchPoints", { configurable: true, get: () => touchPoints });
+    ua.mockReturnValue("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Mobile/15E148");
+    expect(currentLayoutDevice()).toBe("phone");
+    ua.mockReturnValue("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Safari/605.1.15");
+    touchPoints = 5;
+    expect(currentLayoutDevice()).toBe("tablet");
+    touchPoints = 0;
+    expect(currentLayoutDevice()).toBe("desktop");
+    ua.mockRestore();
+    delete (navigator as { maxTouchPoints?: number }).maxTouchPoints;
+  });
+
+  it("switching on alone is not 'customized'; reset on a separate device follows the shared layout again", () => {
+    const phone = renderHook(() => useLayoutPrefs("page", defs, "phone"));
+    act(() => phone.result.current.device.setSeparate(true));
+    expect(isPageCustomized(readLayoutStore().page)).toBe(false);
+    act(() => phone.result.current.setPreset("focus"));
+    expect(isPageCustomized(readLayoutStore().page)).toBe(true);
+    act(() => phone.result.current.reset());
+    expect(phone.result.current.device.separate).toBe(false);
+    expect(separateDevices(readLayoutStore().page)).toEqual([]);
+  });
+
+  it("an open page keeps device layouts that sync wrote after it opened", () => {
+    const desktop = renderHook(() => useLayoutPrefs("page", defs, "desktop"));
+    localStorage.setItem(LAYOUT_STORAGE_KEY, JSON.stringify({ page: { preset: "balanced", overrides: {}, order: [], devices: { phone: { preset: "focus", overrides: {}, order: [] } } } }));
+    act(() => desktop.result.current.setVisible("a", false));
+    expect(separateDevices(readLayoutStore().page)).toEqual(["phone"]);
+  });
+
+  it("sync keeps a device layout that only the older side has", () => {
+    const own = { preset: "focus", overrides: {}, order: [] };
+    const merged = mergeLayoutStores(
+      { page: { preset: "analysis", overrides: {}, order: [], devices: { desktop: own } } },
+      { page: { preset: "balanced", overrides: {}, order: [], devices: { phone: own } } }
+    );
+    expect(separateDevices(merged.page)).toEqual(["phone", "desktop"]);
+    expect((merged.page as { preset: string }).preset).toBe("analysis");
   });
 });
