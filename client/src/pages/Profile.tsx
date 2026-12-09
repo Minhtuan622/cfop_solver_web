@@ -411,6 +411,7 @@ export default function Profile() {
         onToggle={layoutPrefs.setVisible}
         onReorder={layoutPrefs.setOrder}
         onReset={layoutPrefs.reset}
+        custom={layoutPrefs.custom}
       />
       <ProfileEditDialog
         open={editOpen}

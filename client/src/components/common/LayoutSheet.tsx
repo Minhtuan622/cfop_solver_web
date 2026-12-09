@@ -15,12 +15,14 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { ChevronDown, ChevronUp, GripVertical } from "@/components/ui/Icon";
+import { useState } from "react";
+import { ChevronDown, ChevronUp, GripVertical, X } from "@/components/ui/Icon";
+import { Input } from "@/components/ui/FormControls";
 import { Button } from "@/components/ui/Button";
 import { Sheet } from "@/components/ui/Sheet";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
-import { LAYOUT_PRESETS, type LayoutPreset } from "@/lib/layoutPrefs";
+import { LAYOUT_PRESETS, MAX_CUSTOM_NAME_LENGTH, type CustomLayoutControls, type LayoutPreset } from "@/lib/layoutPrefs";
 import { cn } from "@/lib/utils";
 
 /** `locked`: khối luôn hiện (không có công tắc), chỉ đổi được vị trí. */
@@ -42,6 +44,8 @@ type LayoutSheetProps = {
   onToggle: (id: string, visible: boolean) => void;
   onReorder: (ids: string[]) => void;
   onReset: () => void;
+  /** Bố cục đã lưu tên: áp, lưu mới, xóa. */
+  custom?: CustomLayoutControls;
 };
 
 const COARSE_QUERY = "(pointer: coarse)";
@@ -133,6 +137,72 @@ function BlockRow({
   );
 }
 
+function SavedLayouts({ custom }: { custom: CustomLayoutControls }) {
+  const { t } = useLanguage();
+  const [name, setName] = useState("");
+  const save = () => {
+    if (!name.trim()) return;
+    custom.save(name);
+    setName("");
+  };
+  return (
+    <section className="flex flex-col gap-2">
+      <h3 className="m-0 px-1 text-xs font-semibold text-muted">{t("layout.saved")}</h3>
+      {custom.items.length ? (
+        <ul className="m-0 flex list-none flex-wrap gap-2 p-0" aria-label={t("layout.saved")}>
+          {custom.items.map(item => (
+            <li key={item.id} className="flex items-center">
+              <Button
+                size="sm"
+                variant={item.id === custom.activeId ? "selected" : "soft"}
+                aria-pressed={item.id === custom.activeId}
+                className="rounded-r-none"
+                onClick={() => custom.apply(item.id)}
+              >
+                {item.name}
+              </Button>
+              <Button
+                size="sm"
+                variant={item.id === custom.activeId ? "selected" : "soft"}
+                className="rounded-l-none px-2"
+                aria-label={`${t("layout.deleteSaved")}: ${item.name}`}
+                onClick={() => custom.remove(item.id)}
+              >
+                <X aria-hidden="true" />
+              </Button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="m-0 px-1 text-xs text-muted">{t("layout.savedEmpty")}</p>
+      )}
+      {custom.canSave ? (
+        <form
+          className="flex gap-2"
+          onSubmit={event => {
+            event.preventDefault();
+            save();
+          }}
+        >
+          <Input
+            value={name}
+            maxLength={MAX_CUSTOM_NAME_LENGTH}
+            placeholder={t("layout.savedName")}
+            aria-label={t("layout.savedName")}
+            onChange={event => setName(event.target.value)}
+            className="py-1.5"
+          />
+          <Button type="submit" size="sm" variant="soft" disabled={!name.trim()} className="shrink-0">
+            {t("layout.saveCurrent")}
+          </Button>
+        </form>
+      ) : (
+        <p className="m-0 px-1 text-xs text-muted">{t("layout.savedFull")}</p>
+      )}
+    </section>
+  );
+}
+
 /** Bố cục của một trang: chọn preset, bật/tắt khối, kéo (hoặc bấm lên/xuống trên cảm ứng) để đổi thứ tự. */
 export function LayoutSheet({
   open,
@@ -147,6 +217,7 @@ export function LayoutSheet({
   onToggle,
   onReorder,
   onReset,
+  custom,
 }: LayoutSheetProps) {
   const { t } = useLanguage();
   const coarse = useMediaQuery(COARSE_QUERY);
@@ -230,6 +301,7 @@ export function LayoutSheet({
             ))}
           </ul>
         ) : null}
+        {custom ? <SavedLayouts custom={custom} /> : null}
         <div>
           <Button size="sm" variant="ghost" onClick={onReset}>
             {t("layout.reset")}
