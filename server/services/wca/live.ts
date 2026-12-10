@@ -1,7 +1,9 @@
 import { fetchWcaLive, resolveWcaLiveCompetitionId, WcaApiError, type WcaCallerKey } from "./http";
 import { getWcaCompetitions } from "./queries";
+import { getWcaCompetitionSchedule } from "./explore";
 import {
   formatLiveResult,
+  sortRoundsBySchedule,
   trimmedAttemptIndexes,
   type WcaLiveCompetitionDetail,
   type WcaLiveCompetitionSummary,
@@ -44,7 +46,28 @@ export type RawLiveCompetition = {
   competitionEvents?: Array<{ event?: { id?: string; name?: string }; rounds?: RawLiveRound[] }>;
 };
 
-export function normalizeLiveCompetition(raw: RawLiveCompetition, fallbackId: string): WcaLiveCompetitionDetail {
+export type RoundSlots = Map<string, string>;
+
+/** "333-r2" -> the earliest scheduled start of that round, from top-level schedule activities. */
+export function roundSlotsFromActivities(
+  activities: Array<{ code: string; parentId: number | null; startTime: string }>
+): RoundSlots {
+  const slots: RoundSlots = new Map();
+  for (const activity of activities) {
+    if (activity.parentId !== null || !/^[a-z0-9]+-r\d+/.test(activity.code)) continue;
+    const key = activity.code.split("-").slice(0, 2).join("-");
+    const known = slots.get(key);
+    if (!known || activity.startTime < known) slots.set(key, activity.startTime);
+  }
+  return slots;
+}
+
+export function normalizeLiveCompetition(
+  raw: RawLiveCompetition,
+  fallbackId: string,
+  slots: RoundSlots = new Map(),
+  timezone: string | null = null
+): WcaLiveCompetitionDetail {
   const rounds: WcaLiveRound[] = [];
   for (const entry of raw.competitionEvents ?? []) {
     const eventId = entry.event?.id;
@@ -58,22 +81,27 @@ export function normalizeLiveCompetition(raw: RawLiveCompetition, fallbackId: st
         eventName: entry.event?.name ?? eventId,
         number: round.number ?? 1,
         status,
+        startsAt: slots.get(`${eventId}-r${round.number ?? 1}`) ?? null,
       });
     }
   }
-  return { id: raw.wcaId ?? fallbackId, name: raw.name ?? fallbackId, rounds };
+  return { id: raw.wcaId ?? fallbackId, name: raw.name ?? fallbackId, timezone, rounds: sortRoundsBySchedule(rounds) };
 }
 
 export async function getLiveCompetitionDetail(wcaId: string, caller: WcaCallerKey): Promise<WcaLiveCompetitionDetail> {
   const liveId = await resolveWcaLiveCompetitionId(wcaId, ID_TTL_MS, caller);
-  const data = await fetchWcaLive<{ competition?: RawLiveCompetition | null }>(
-    COMPETITION_QUERY,
-    DETAIL_TTL_MS,
-    caller,
-    { id: liveId }
-  );
+  const [data, schedule] = await Promise.all([
+    fetchWcaLive<{ competition?: RawLiveCompetition | null }>(COMPETITION_QUERY, DETAIL_TTL_MS, caller, { id: liveId }),
+    // The schedule only orders the rounds, so a failure here must not hide the results.
+    getWcaCompetitionSchedule(wcaId, null, caller).catch(() => null),
+  ]);
   if (!data.competition) throw unavailable();
-  return normalizeLiveCompetition(data.competition, wcaId);
+  return normalizeLiveCompetition(
+    data.competition,
+    wcaId,
+    schedule ? roundSlotsFromActivities(schedule.activities) : new Map(),
+    schedule?.timezone ?? null
+  );
 }
 
 type RawAttempt = { result?: number | null };

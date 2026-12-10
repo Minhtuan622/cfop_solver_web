@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { formatCentiseconds, formatLiveResult, formatMultiBld, trimmedAttemptIndexes } from "../shared/wcaLive";
-import { normalizeLiveCompetition, normalizeLiveResults } from "./services/wca/live";
+import { normalizeLiveCompetition, normalizeLiveResults, roundSlotsFromActivities } from "./services/wca/live";
 
 describe("wca live formatting", () => {
   it("formats centiseconds, DNF and skipped attempts", () => {
@@ -48,6 +48,29 @@ describe("wca live normalisation", () => {
     );
     expect(detail.id).toBe("HanoiOpen2026");
     expect(detail.rounds.map(r => [r.id, r.status])).toEqual([["1", "done"], ["2", "live"]]);
+  });
+
+  it("orders rounds by schedule start and keeps unscheduled rounds last", () => {
+    const slots = roundSlotsFromActivities([
+      { code: "222-r1", parentId: null, startTime: "2026-12-10T02:00:00Z" },
+      { code: "333-r1", parentId: null, startTime: "2026-12-10T03:00:00Z" },
+      { code: "333-r1-g1", parentId: 5, startTime: "2026-12-10T01:00:00Z" },
+      { code: "333-r2", parentId: null, startTime: "2026-12-10T08:00:00Z" },
+    ]);
+    const detail = normalizeLiveCompetition(
+      {
+        competitionEvents: [
+          { event: { id: "333" }, rounds: [{ id: "a", number: 1 }, { id: "b", number: 2 }] },
+          { event: { id: "pyram" }, rounds: [{ id: "c", number: 1 }] },
+          { event: { id: "222" }, rounds: [{ id: "d", number: 1 }] },
+        ],
+      },
+      "x",
+      slots,
+      "Asia/Ho_Chi_Minh"
+    );
+    expect(detail.rounds.map(r => r.id)).toEqual(["d", "a", "b", "c"]);
+    expect(detail.timezone).toBe("Asia/Ho_Chi_Minh");
   });
 
   it("keeps single and average record tags, advancing flags, and puts unranked people last", () => {
