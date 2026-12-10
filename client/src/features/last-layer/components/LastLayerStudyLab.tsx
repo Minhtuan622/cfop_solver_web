@@ -2,7 +2,8 @@ import { Download, FileUp } from "@/components/ui/Icon";
 import { PageHeader, StatusFeedback } from "@/components/ui/StudioUI";
 import type { TimerCompletion } from "@/components/common/SolveTimer";
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
-import { useLocation } from "wouter";
+import { Link, useLocation } from "wouter";
+import { buttonClass } from "@/components/ui/Button";
 import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
 import { StudySidebar } from "./StudySidebar";
 import { BldStudyLab } from "@/features/bld";
@@ -16,7 +17,6 @@ import { FourByFourParityStudyLab } from "@/features/fourByFourParity";
 import { FiveByFiveL2EStudyLab } from "@/features/fiveByFiveL2E";
 import { FtoL3tStudyLab } from "@/features/ftoL3t";
 import { Fto2LookL3tStudyLab } from "@/features/fto2LookL3t";
-import { LastLayerExplorer } from "@/features/last-layer";
 import { useLanguage } from "@/contexts/LanguageContext";
 import {
   listLastLayerCasesInBrowser,
@@ -446,21 +446,19 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
             </>
     ) : null;
 
-  const explorerNode = (
-    <div className="mt-6">
-            <LastLayerExplorer
-              catalog={catalog}
-              family={family}
-              selectedCase={activeCase}
-              masteredKeys={masteredKeys}
-              onFamily={next => {
-                setFamily(next);
-                setActiveCase(null);
-              }}
-              onSelect={selectCase}
-              onMasteredChange={setMasteredKeys}
-            />
-          </div>
+  const catalogLink = (
+    <Link
+      href="/learn/catalog"
+      className="mt-6 flex items-center justify-between gap-3 rounded-card bg-surface px-5 py-4 transition-colors hover:bg-surface-2 sm:px-6 sm:py-5"
+    >
+      <span className="min-w-0">
+        <strong className="block text-base text-ink">{t("study.catalogTitle")}</strong>
+        <small className="text-muted">
+          {t("study.catalogSummary", { cases: catalog.length, groups: new Set(catalog.map(item => `${item.family}:${item.group}`)).size })}
+        </small>
+      </span>
+      <span className={buttonClass("soft", "sm")}>{t("study.catalog.open")}</span>
+    </Link>
   );
 
   const body = (
@@ -527,7 +525,7 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
             </div>
           </div>
 
-          {wide ? null : explorerNode}
+          {catalogLink}
         </>
       ) : studyLane === "cfop" ? (
         <div className="mt-6">
@@ -653,7 +651,6 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
       ) : (
         body
       )}
-      {wide && studyView === "library" && studyLane === "lastLayer" ? explorerNode : null}
     </div>
   );
 }

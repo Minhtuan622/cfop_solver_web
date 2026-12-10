@@ -9,13 +9,18 @@ const Home = lazy(() => import("./Home"));
 const LearnPath = lazy(() =>
   import("@/features/learn/components/LearnPath").then(module => ({ default: module.LearnPath }))
 );
+const LastLayerCatalogPage = lazy(() =>
+  import("@/features/last-layer/components/LastLayerCatalogPage").then(module => ({
+    default: module.LastLayerCatalogPage,
+  }))
+);
 const LastLayerStudyLab = lazy(() =>
   import("@/features/last-layer/components/LastLayerStudyLab").then(module => ({
     default: module.LastLayerStudyLab,
   }))
 );
 
-type LearnTab = "path" | "solve" | "review";
+type LearnTab = "path" | "solve" | "review" | "catalog";
 
 /**
  * Trang "Giải Rubik": một chỗ cho cả học lẫn giải.
@@ -25,7 +30,7 @@ type LearnTab = "path" | "solve" | "review";
 export default function Learn() {
   const { language, t } = useLanguage();
   const [, params] = useRoute<{ tab?: string }>("/learn/:tab");
-  const tab: LearnTab = params?.tab === "review" ? "review" : params?.tab === "solve" ? "solve" : "path";
+  const tab: LearnTab = params?.tab === "review" ? "review" : params?.tab === "catalog" ? "catalog" : params?.tab === "solve" ? "solve" : "path";
 
   return (
     <div>
@@ -34,7 +39,7 @@ export default function Learn() {
         <div className="max-w-full overflow-x-auto">
         <PageTabs
           label={t("learn.tabs.label")}
-          activeId={tab}
+          activeId={tab === "catalog" ? "review" : tab}
           keepOnShort
           items={[
             { id: "path", href: "/learn", label: t("learn.tabs.path"), icon: <GraduationCap aria-hidden="true" /> },
@@ -47,6 +52,8 @@ export default function Learn() {
       <Suspense fallback={<SkeletonCard />}>
         {tab === "path" ? (
           <LearnPath />
+        ) : tab === "catalog" ? (
+          <LastLayerCatalogPage />
         ) : tab === "review" ? (
           <div className={pageContainerClass("default")}>
             <LastLayerStudyLab language={language} />

@@ -33,6 +33,8 @@ export const studyWords: Dictionary = {
   "study.tabLabel": ["Chế độ xem Học thêm", "Study view"],
   "study.side.today": ["Hôm nay", "Today"],
   "study.side.practiceToday": ["Luyện hôm nay", "Practice today"],
+  "study.catalog.back": ["Quay lại Thư viện", "Back to Library"],
+  "study.catalog.open": ["Mở danh mục", "Open catalog"],
   "study.tab.train": ["Luyện", "Practice"],
   "study.tab.library": ["Thư viện", "Library"],
   "study.home.subtitle": ["Học và ôn công thức mỗi ngày", "Learn and review algorithms every day"],

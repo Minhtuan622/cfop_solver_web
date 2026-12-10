@@ -81,7 +81,7 @@ export function StudySidebar({
 
       <button
         type="button"
-        aria-current={view === "train" ? "page" : undefined}
+        aria-pressed={view === "train"}
         onClick={() => onViewChange("train")}
         className={itemClass(view === "train")}
       >
@@ -90,6 +90,7 @@ export function StudySidebar({
       </button>
 
       <p className="mb-0 mt-4 px-4 text-xs text-muted">{t("study.tab.library")}</p>
+      <div role="group" aria-label={t("study.groupLabel")} className="flex flex-col gap-1.5">
       {STUDY_LANE_GROUPS.map(group => {
         const active = inLibrary && group.id === activeGroup.id;
         const known = groupProgress(group, progress, live);
@@ -97,7 +98,7 @@ export function StudySidebar({
           <div key={group.id}>
             <button
               type="button"
-              aria-current={active ? "page" : undefined}
+              aria-pressed={active}
               onClick={() => {
                 if (!inLibrary) onViewChange("library");
                 if (group.id !== activeGroup.id || !inLibrary) onLaneChange(group.id === activeGroup.id ? lane : group.lanes[0]!);
@@ -111,7 +112,7 @@ export function StudySidebar({
                 </span>
               ) : null}
             </button>
-            {active && group.lanes.length > 1 ? (
+            {active ? (
               <div className="mb-1 mt-1 flex flex-col gap-0.5 pl-4" role="group" aria-label={t("study.laneLabel")}>
                 {group.lanes.map(id => (
                   <button
@@ -133,6 +134,7 @@ export function StudySidebar({
           </div>
         );
       })}
+      </div>
       {footer ? <div className="mt-3">{footer}</div> : null}
     </nav>
   );

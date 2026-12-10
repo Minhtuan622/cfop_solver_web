@@ -17,6 +17,7 @@ type Props = {
   onFamily: (family: Family) => void;
   onSelect: (catalogCase: LastLayerCatalogCase) => void;
   onMasteredChange?: (keys: Set<string>) => void;
+  standalone?: boolean;
 };
 
 function LastLayerDiagramPreview(props: CatalogExplorerPreviewProps) {
@@ -61,6 +62,7 @@ export function LastLayerExplorer({
   onFamily,
   onSelect,
   onMasteredChange,
+  standalone,
 }: Props) {
   const { t } = useLanguage();
   return (
@@ -74,6 +76,7 @@ export function LastLayerExplorer({
       onMasteredChange={onMasteredChange}
       renderPreview={LastLayerPreview}
       focusStorageKey="lastLayer"
+      standalone={standalone}
       dialogPreview={LastLayerReplayPreview}
       dialogReplayLabel={t("study.replayAlgorithm")}
       catalogTitle={t("study.catalogTitle")}

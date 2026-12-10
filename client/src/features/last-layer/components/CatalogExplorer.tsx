@@ -12,7 +12,6 @@ import {
   type ComponentType,
 } from "react";
 import { Button } from "@/components/ui/Button";
-import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
 import { SearchFilterBar } from "@/components/common/SearchFilterBar";
 import { Select } from "@/components/ui/Select";
 import { buttonClass } from "@/components/ui/Button";
@@ -52,6 +51,8 @@ type Props = {
   dialogPreview?: ComponentType<CatalogExplorerPreviewProps>;
   dialogReplayLabel?: string;
   focusStorageKey?: string;
+  /** Dedicated catalog page: always open, no collapsible header. */
+  standalone?: boolean;
 };
 
 const keyOf = (catalogCase: CatalogExplorerCase) =>
@@ -72,10 +73,9 @@ export function CatalogExplorer({
   dialogPreview,
   dialogReplayLabel,
   focusStorageKey,
+  standalone = false,
 }: Props) {
   const { t } = useLanguage();
-  const wide = useMediaQuery("(min-width: 1024px) and (min-height: 541px)");
-  const [userOpen, setUserOpen] = useState<boolean | null>(null);
   const [group, setGroup] = useState("");
   const [query, setQuery] = useState("");
   const [onlyUnmastered, setOnlyUnmastered] = useState(false);
@@ -223,16 +223,14 @@ export function CatalogExplorer({
   };
 
   return (
-    <details
-      className="group rounded-card bg-surface"
-      open={userOpen ?? wide}
-      onToggle={event => setUserOpen(event.currentTarget.open)}
-    >
-      <summary className="flex cursor-pointer list-none items-center gap-2 rounded-t-card px-4 py-3.5 text-sm sm:px-5 sm:py-4 lg:px-6 lg:py-5 lg:text-lg font-semibold text-ink transition hover:text-primary [&::-webkit-details-marker]:hidden">
-        <ChevronRight
-          className="text-base text-muted transition-transform group-open:rotate-90"
-          aria-hidden="true"
-        />
+    <details className="group rounded-card bg-surface" open={standalone || undefined}>
+      <summary onClick={standalone ? event => event.preventDefault() : undefined} className={`flex list-none ${standalone ? "cursor-default" : "cursor-pointer"} items-center gap-2 rounded-t-card px-4 py-3.5 text-sm sm:px-5 sm:py-4 lg:px-6 lg:py-5 lg:text-lg font-semibold text-ink transition hover:text-primary [&::-webkit-details-marker]:hidden`}>
+        {standalone ? null : (
+          <ChevronRight
+            className="text-base text-muted transition-transform group-open:rotate-90"
+            aria-hidden="true"
+          />
+        )}
         <span>{catalogTitle}</span>
         <small className="ml-auto text-muted max-sm:hidden sm:ml-2">
           {t("study.catalogSummary", {
