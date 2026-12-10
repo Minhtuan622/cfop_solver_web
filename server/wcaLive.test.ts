@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { formatCentiseconds, formatLiveResult, formatMultiBld, trimmedAttemptIndexes } from "../shared/wcaLive";
-import { normalizeLiveCompetition, normalizeLiveResults, roundSlotsFromActivities } from "./services/wca/live";
+import { liveRoundStatus, normalizeLiveCompetition, normalizeLiveResults, roundSlotsFromActivities } from "./services/wca/live";
 
 describe("wca live formatting", () => {
   it("formats centiseconds, DNF and skipped attempts", () => {
@@ -71,6 +71,19 @@ describe("wca live normalisation", () => {
     );
     expect(detail.rounds.map(r => r.id)).toEqual(["d", "a", "b", "c"]);
     expect(detail.timezone).toBe("Asia/Ho_Chi_Minh");
+  });
+
+  it("only marks a round live when WCA Live says active or its scheduled window is running", () => {
+    const slot = { start: "2026-12-10T02:00:00Z", end: "2026-12-10T04:00:00Z" };
+    const at = (iso: string) => Date.parse(iso);
+    // opened days ago, not finished, no recent entries: must not read as live
+    expect(liveRoundStatus({ open: true }, slot, at("2026-12-10T08:00:00Z"))).toBe("done");
+    expect(liveRoundStatus({ open: true }, slot, at("2026-12-09T08:00:00Z"))).toBe("upcoming");
+    expect(liveRoundStatus({ open: true }, slot, at("2026-12-10T03:00:00Z"))).toBe("live");
+    expect(liveRoundStatus({ open: true }, undefined, at("2026-12-10T03:00:00Z"))).toBe("upcoming");
+    expect(liveRoundStatus({ open: true, active: true }, undefined)).toBe("live");
+    expect(liveRoundStatus({ open: true, finished: true }, slot)).toBe("done");
+    expect(liveRoundStatus({}, slot)).toBe("upcoming");
   });
 
   it("keeps single and average record tags, advancing flags, and puts unranked people last", () => {
