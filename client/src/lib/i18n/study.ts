@@ -31,6 +31,8 @@ export const studyWords: Dictionary = {
     "Practise FTO 2-Look L3T (44 cases, PF → TCP A/B/C) with SRS.",
   ],
   "study.tabLabel": ["Chế độ xem Học thêm", "Study view"],
+  "study.side.today": ["Hôm nay", "Today"],
+  "study.side.practiceToday": ["Luyện hôm nay", "Practice today"],
   "study.tab.train": ["Luyện", "Practice"],
   "study.tab.library": ["Thư viện", "Library"],
   "study.home.subtitle": ["Học và ôn công thức mỗi ngày", "Learn and review algorithms every day"],

@@ -5,7 +5,6 @@ import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
 import { PillTabs } from "@/components/ui/DesignSystem";
-import { Dropdown, DropdownItem, MENU_ITEM_CLASS } from "@/components/ui/Dropdown";
 import type { LaneProgressMap } from "../lib/studyLaneProgress";
 import {
   STUDY_LANE_GROUPS,
@@ -28,8 +27,6 @@ export type StudyToolbarProps = {
   masteredCount: number;
   catalogCount: number;
   progress?: LaneProgressMap;
-  /** Desktop: render as a fragment of the page header row (group menu, lane pills, goal). */
-  inline?: boolean;
 };
 
 export function StudyToolbar({
@@ -42,7 +39,6 @@ export function StudyToolbar({
   masteredCount,
   catalogCount,
   progress = {},
-  inline = false,
 }: StudyToolbarProps) {
   const { t } = useLanguage();
   const phone = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
@@ -82,84 +78,6 @@ export function StudyToolbar({
       </div>
     </div>
   );
-
-  if (inline && !phone) {
-    const known = groupProgress(activeGroup, progress, live);
-    return (
-      <>
-        <Dropdown
-          id="study-group-menu"
-          label={t("study.groupLabel")}
-          variant="soft"
-          align="start"
-          button={
-            <>
-              <span className="font-semibold text-ink">{t(activeGroup.labelKey)}</span>
-              {known ? (
-                <span className="text-xs tabular-nums text-muted">
-                  {known.mastered}/{known.total}
-                </span>
-              ) : null}
-            </>
-          }
-        >
-          {STUDY_LANE_GROUPS.map(group => {
-            const info = groupProgress(group, progress, live);
-            return (
-              <DropdownItem
-                key={group.id}
-                className={MENU_ITEM_CLASS}
-                onSelect={() => {
-                  if (group.id !== activeGroup.id) onLaneChange(group.lanes[0]!);
-                }}
-              >
-                <span className="min-w-0 flex-1">{t(group.labelKey)}</span>
-                {info ? (
-                  <span className="text-xs tabular-nums text-muted">
-                    {info.mastered}/{info.total}
-                  </span>
-                ) : null}
-                {group.id === activeGroup.id ? <Check className="text-base" aria-hidden="true" /> : null}
-              </DropdownItem>
-            );
-          })}
-        </Dropdown>
-        {activeGroup.lanes.length > 1 ? (
-          <PillTabs<StudyLane>
-            variant="soft"
-            size="sm"
-            label={t("study.laneLabel")}
-            value={lane}
-            onChange={onLaneChange}
-            options={activeGroup.lanes.map(id => ({
-              value: id,
-              label: t(STUDY_LANE_LABEL_KEYS[id]),
-            }))}
-          />
-        ) : null}
-        <div className="flex min-w-0 flex-1 items-center gap-x-3">
-          <p className="mb-0 whitespace-nowrap text-sm tabular-nums text-muted">
-            <strong className="font-semibold text-ink">
-              {reviewedToday}/{dailyGoal}
-            </strong>{" "}
-            {t("study.inlineToday")} <span aria-hidden="true">·</span>{" "}
-            <strong className="font-semibold text-ink">{queueCount}</strong>{" "}
-            {t("study.inlineQueue")}
-          </p>
-          <div
-            className="h-1.5 min-w-8 flex-1 overflow-hidden rounded-full bg-surface-3"
-            role="progressbar"
-            aria-label={t("study.goalProgress")}
-            aria-valuenow={goalPercent}
-            aria-valuemin={0}
-            aria-valuemax={100}
-          >
-            <div className="h-full rounded-full bg-primary" style={{ width: `${goalPercent}%` }} />
-          </div>
-        </div>
-      </>
-    );
-  }
 
   if (phone) {
     // Điện thoại: một nút duy nhất thay cho hai hàng chip (nhóm khối + loại luyện).

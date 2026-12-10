@@ -4,6 +4,7 @@ import type { TimerCompletion } from "@/components/common/SolveTimer";
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { useLocation } from "wouter";
 import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
+import { StudySidebar } from "./StudySidebar";
 import { BldStudyLab } from "@/features/bld";
 import { CfopStudyLab } from "@/features/cfop";
 import { TwoByTwoStudyLab } from "@/features/twoByTwo";
@@ -401,72 +402,9 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
     }
   };
 
-  const inlineToolbar = studyView === "library" && wide;
-  const toolbarNode = (
-    <StudyToolbar
-      inline
-      lane={studyLane}
-      onLaneChange={setStudyLane}
-      reviewedToday={activeLaneStats?.reviewedToday ?? reviewedToday}
-      dailyGoal={activeLaneStats?.dailyGoal ?? study.dailyGoal}
-      goalPercent={activeLaneStats?.goalPercent ?? dailyPercent}
-      queueCount={activeLaneStats?.queueCount ?? queue.length}
-      masteredCount={activeLaneStats?.masteredCount ?? masteredKeys.size}
-      catalogCount={activeLaneStats?.catalogCount ?? catalog.length}
-      progress={laneProgress}
-    />
-  );
-
-  return (
-    <div>
-      <PageHeader
-        className={inlineToolbar ? "lg:flex-nowrap lg:justify-start" : undefined}
-        quiet
-        compactOnMobile
-        title={t("study.title")}
-        description={
-          studyView === "train"
-            ? t("study.home.subtitle")
-            : studyLane === "lastLayer"
-            ? t("study.description.lastLayer")
-            : studyLane === "bld"
-              ? t("study.description.bld")
-              : studyLane === "twoByTwo"
-                ? t("study.description.twoByTwo")
-                : studyLane === "pyraminx"
-                  ? t("study.description.pyraminx")
-                  : studyLane === "skewb"
-                    ? t("study.description.skewb")
-                    : studyLane === "roux"
-                      ? t("study.description.roux")
-                    : studyLane === "sq1"
-                      ? t("study.description.sq1")
-                      : studyLane === "parity"
-                        ? t("study.description.parity")
-                        : studyLane === "l2e"
-                          ? t("study.description.l2e")
-                          : studyLane === "l3t"
-                            ? t("study.description.l3t")
-                            : studyLane === "l3t2"
-                              ? t("study.description.l3t2")
-                              : t("study.description.cfop")
-        }
-        actions={
-          <>
-            <PillTabs<StudyView>
-              variant="soft"
-              size="sm"
-              label={t("study.tabLabel")}
-              value={studyView}
-              onChange={setStudyView}
-              options={[
-                { value: "train", label: t("study.tab.train") },
-                { value: "library", label: t("study.tab.library") },
-              ]}
-            />
-            {inlineToolbar ? toolbarNode : null}
-            {studyView === "library" && studyLane === "lastLayer" ? (
-            <>
+  const backupMenu =
+    studyView === "library" && studyLane === "lastLayer" ? (
+      <>
               <input
                 ref={backupRef}
                 onChange={onImport}
@@ -481,7 +419,7 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
                 button={
                   <>
                     <Download className="text-base" aria-hidden="true" />
-                    <span className="max-sm:sr-only max-xl:sr-only">{t("study.backupMenu")}</span>
+                    <span className="max-sm:sr-only">{t("study.backupMenu")}</span>
                   </>
                 }
               >
@@ -506,11 +444,10 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
                 </DropdownItem>
               </Dropdown>
             </>
-            ) : null}
-          </>
-        }
-      />
+    ) : null;
 
+  const body = (
+    <>
       {studyView === "train" ? (
         <div className="mt-6">
           <StudyHome onOpenLibrary={() => setStudyView("library")} />
@@ -518,7 +455,7 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
       ) : (
         <>
 
-      {inlineToolbar ? null : <StudyToolbar
+      {wide ? null : <StudyToolbar
         lane={studyLane}
         onLaneChange={setStudyLane}
         reviewedToday={activeLaneStats?.reviewedToday ?? reviewedToday}
@@ -634,6 +571,83 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
         </div>
       )}
         </>
+      )}
+    </>
+  );
+
+  return (
+    <div>
+      <PageHeader
+        quiet
+        compactOnMobile
+        title={t("study.title")}
+        description={
+          studyView === "train"
+            ? t("study.home.subtitle")
+            : studyLane === "lastLayer"
+            ? t("study.description.lastLayer")
+            : studyLane === "bld"
+              ? t("study.description.bld")
+              : studyLane === "twoByTwo"
+                ? t("study.description.twoByTwo")
+                : studyLane === "pyraminx"
+                  ? t("study.description.pyraminx")
+                  : studyLane === "skewb"
+                    ? t("study.description.skewb")
+                    : studyLane === "roux"
+                      ? t("study.description.roux")
+                    : studyLane === "sq1"
+                      ? t("study.description.sq1")
+                      : studyLane === "parity"
+                        ? t("study.description.parity")
+                        : studyLane === "l2e"
+                          ? t("study.description.l2e")
+                          : studyLane === "l3t"
+                            ? t("study.description.l3t")
+                            : studyLane === "l3t2"
+                              ? t("study.description.l3t2")
+                              : t("study.description.cfop")
+        }
+        actions={
+          wide ? undefined : (
+          <>
+            <PillTabs<StudyView>
+              variant="soft"
+              size="sm"
+              label={t("study.tabLabel")}
+              value={studyView}
+              onChange={setStudyView}
+              options={[
+                { value: "train", label: t("study.tab.train") },
+                { value: "library", label: t("study.tab.library") },
+              ]}
+            />
+            {backupMenu}
+          </>
+          )
+        }
+      />
+
+      {wide ? (
+        <div className="mt-2 grid grid-cols-[16rem_minmax(0,1fr)] items-start gap-6">
+          <StudySidebar
+            view={studyView}
+            onViewChange={setStudyView}
+            lane={studyLane}
+            onLaneChange={setStudyLane}
+            reviewedToday={activeLaneStats?.reviewedToday ?? reviewedToday}
+            dailyGoal={activeLaneStats?.dailyGoal ?? study.dailyGoal}
+            goalPercent={activeLaneStats?.goalPercent ?? dailyPercent}
+            queueCount={activeLaneStats?.queueCount ?? queue.length}
+            masteredCount={activeLaneStats?.masteredCount ?? masteredKeys.size}
+            catalogCount={activeLaneStats?.catalogCount ?? catalog.length}
+            progress={laneProgress}
+            footer={backupMenu}
+          />
+          <div className="min-w-0">{body}</div>
+        </div>
+      ) : (
+        body
       )}
     </div>
   );

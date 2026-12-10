@@ -12,6 +12,7 @@ import {
   type ComponentType,
 } from "react";
 import { Button } from "@/components/ui/Button";
+import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
 import { SearchFilterBar } from "@/components/common/SearchFilterBar";
 import { Select } from "@/components/ui/Select";
 import { buttonClass } from "@/components/ui/Button";
@@ -73,6 +74,8 @@ export function CatalogExplorer({
   focusStorageKey,
 }: Props) {
   const { t } = useLanguage();
+  const wide = useMediaQuery("(min-width: 1024px) and (min-height: 541px)");
+  const [userOpen, setUserOpen] = useState<boolean | null>(null);
   const [group, setGroup] = useState("");
   const [query, setQuery] = useState("");
   const [onlyUnmastered, setOnlyUnmastered] = useState(false);
@@ -220,8 +223,12 @@ export function CatalogExplorer({
   };
 
   return (
-    <details className="group rounded-card bg-surface">
-      <summary className="flex cursor-pointer list-none items-center gap-2 rounded-t-card px-4 py-3.5 text-sm sm:px-5 sm:py-4 font-semibold text-ink transition hover:text-primary [&::-webkit-details-marker]:hidden">
+    <details
+      className="group rounded-card bg-surface"
+      open={userOpen ?? wide}
+      onToggle={event => setUserOpen(event.currentTarget.open)}
+    >
+      <summary className="flex cursor-pointer list-none items-center gap-2 rounded-t-card px-4 py-3.5 text-sm sm:px-5 sm:py-4 lg:px-6 lg:py-5 lg:text-lg font-semibold text-ink transition hover:text-primary [&::-webkit-details-marker]:hidden">
         <ChevronRight
           className="text-base text-muted transition-transform group-open:rotate-90"
           aria-hidden="true"
@@ -235,7 +242,7 @@ export function CatalogExplorer({
         </small>
       </summary>
 
-      <div className="px-4 pb-4 pt-1 sm:px-5 sm:py-4">
+      <div className="px-4 pb-4 pt-1 sm:px-5 sm:py-4 lg:px-6 lg:pb-6 lg:pt-0">
         <SearchFilterBar
           bare
           collapseOnPhone={false}
@@ -347,7 +354,7 @@ export function CatalogExplorer({
               />
             ) : null}
             {openGroupCases.length ? (
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3">
                 {openGroupCases.map(catalogCase => {
                   const mastered = masteredKeys.has(keyOf(catalogCase));
                   const active =
