@@ -36,9 +36,10 @@ describe("trang thông tin", () => {
     expect(account.closest("a")).toBeNull();
   });
 
-  it("Ủng hộ: khu vực QR báo chưa có ảnh và bốn cách ủng hộ miễn phí đều bấm được", () => {
+  it("Ủng hộ: có mã QR ngân hàng kèm số tài khoản và bốn cách ủng hộ miễn phí đều bấm được", () => {
     renderPage(<Donate />);
-    expect(screen.getByText("Chưa có ảnh QR")).toBeTruthy();
+    expect(screen.getByRole("img", { name: /Mã QR ủng hộ/ }).getAttribute("src")).toBe("/donate/bank.png");
+    expect(screen.getByText("1903 4880 7190 11")).toBeTruthy();
     expect(screen.getByRole("link", { name: /Tặng một sao/ }).getAttribute("href")).toContain("github.com");
     expect(screen.getByRole("button", { name: /Chia sẻ/ })).toBeTruthy();
     expect(screen.getByRole("link", { name: /Báo lỗi, góp ý/ }).getAttribute("href")).toBe("/report-bug");
