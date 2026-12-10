@@ -59,12 +59,15 @@ export function DonateQrPanel({ items }: { items: readonly DonateQr[] }) {
           <img
             src={active.image}
             alt={t("donate.qr.alt", { label: active.label })}
-            width={224}
-            height={224}
-            className="size-56 rounded-2xl bg-white object-contain p-1"
+            width={697}
+            height={780}
+            className="h-auto w-64 max-w-full rounded-2xl bg-white"
           />
           <div className="text-center">
             <p className="m-0 text-sm font-semibold text-ink">{active.note}</p>
+            {active.accountLabel ? (
+              <p className="m-0 font-display text-xl font-bold tracking-wide text-ink">{active.accountLabel}</p>
+            ) : null}
             <p className="m-0 text-xs text-muted">{t("donate.qr.scan")}</p>
           </div>
           <div className="flex flex-wrap justify-center gap-2">

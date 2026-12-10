@@ -18,10 +18,21 @@ export type DonateQr = {
   image: string;
   /** Số tài khoản hoặc số ví; có thì hiện nút "Sao chép số tài khoản". */
   copyText?: string;
+  /** Số tài khoản hiện thành chữ dưới ảnh (có thể có dấu cách cho dễ đọc). */
+  accountLabel?: string;
 };
 
 // Mã QR cá nhân để người dùng quét ủng hộ. Để trống cho tới khi có ảnh thật; trang
 // Ủng hộ sẽ hiện ô "Chưa có ảnh QR" khi danh sách rỗng, và thanh chọn kênh khi có
 // từ hai mục trở lên.
 // Ví dụ: { id: "bank", label: "Ngân hàng", note: "Nguyễn Văn A · Vietcombank", image: "/donate/bank.png", copyText: "0123456789" }
-export const DONATE_QR: readonly DonateQr[] = [];
+export const DONATE_QR: readonly DonateQr[] = [
+  {
+    id: "bank",
+    label: "Techcombank",
+    note: "NGUYEN MINH TUAN · Techcombank",
+    image: "/donate/bank.png",
+    copyText: "19034880719011",
+    accountLabel: "1903 4880 7190 11",
+  },
+];
