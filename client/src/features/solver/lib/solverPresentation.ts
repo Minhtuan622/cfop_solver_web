@@ -1,4 +1,5 @@
 import type { F2LSlot, LastLayerMode, OpeningMode, SolverResult } from "@/lib/solverRuntime";
+import { simplePhase } from "@/contexts/LanguageContext";
 import { downloadFile } from "@/lib/browserDownload";
 
 export const F2L_SLOTS: F2LSlot[] = ["FR", "FL", "BL", "BR"];
@@ -59,4 +60,26 @@ export function phaseCaseLabel(name: string, caseId: string | null | undefined) 
 
 export function exportCFOPJson(result: SolverResult) {
   downloadFile("cfop-solution-report.json", "application/json", JSON.stringify({ format: "cfop-solver-studio/report@1", exportedAt: new Date().toISOString(), totalMoves: result.trace.length, algorithm: result.algorithm, opening: result.opening, last_layer: result.last_layer, phases: result.phases, trace: result.trace }, null, 2));
+}
+
+export function formatStepsText(
+  steps: readonly { title: string; moves: readonly string[] }[],
+  language: "vi" | "en",
+  setupRotation?: string
+) {
+  const moves = steps.flatMap(step => step.moves);
+  const lines = steps
+    .filter(step => step.moves.length > 0)
+    .map(step => `${step.title}: ${step.moves.join(" ")}`);
+  if (setupRotation) lines.unshift(`${language === "vi" ? "Xoay trước" : "Setup rotation"}: ${setupRotation}`);
+  lines.push(`${language === "vi" ? "Toàn bộ" : "Full solution"} (${moves.length}): ${moves.join(" ")}`);
+  return lines.join("\n");
+}
+
+export function formatSolutionText(result: SolverResult, language: "vi" | "en", setupRotation?: string) {
+  const steps = result.phases.map(phase => ({
+    title: simplePhase(phase.name, language),
+    moves: phase.algorithm ? phase.algorithm.split(/\s+/).filter(Boolean) : phase.moves,
+  }));
+  return formatStepsText(steps, language, setupRotation);
 }

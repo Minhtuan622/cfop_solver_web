@@ -331,6 +331,9 @@ export const solverWords: Dictionary = {
     "No rotation needed: the {color} cross is already on the bottom.",
   ],
   "home.copyTurns": ["Sao chép các nước", "Copy the moves"],
+  "home.copySolution": ["Sao chép lời giải", "Copy solution"],
+  "home.solutionCopied": ["Đã sao chép toàn bộ lời giải", "Full solution copied"],
+  "home.solutionCopyFailed": ["Không sao chép được", "Could not copy"],
   "home.saveSteps": ["Tải các bước giải", "Download the steps"],
   "home.bldPrepare": [
     "Chuẩn bị ghi nhớ và mã thực hiện.",

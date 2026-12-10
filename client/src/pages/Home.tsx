@@ -9,6 +9,7 @@ import { BldReport } from "@/features/bld";
 import {
   CROSS_COLOR_KEY,
   CfopReport,
+  CopySolutionButton,
   LastLayerOutcomeBanner,
   OpeningOutcomeBanner,
   SolverChooseStep,
@@ -53,7 +54,7 @@ import {
 } from "@/lib/scrambleOrientation";
 import { simplePhase, useLanguage } from "@/contexts/LanguageContext";
 import { randomThreeByThreeScramble } from "@/lib/cubeScramble";
-import { openingModeLabel } from "@/features/solver/lib/solverPresentation";
+import { formatStepsText, openingModeLabel } from "@/features/solver/lib/solverPresentation";
 import {
   FaceletStatePainter,
   OtherPuzzleSolver,
@@ -836,8 +837,11 @@ export default function Home() {
               />
             ) : null}
           </SolverDetails>
-          <div>
+          <div className="flex flex-wrap items-center gap-2">
             <ShareLinkButton url={shareUrl} />
+            <CopySolutionButton
+              getText={() => formatStepsText(guideSteps, language, method.engine === "cfop" ? setupRotation : undefined)}
+            />
           </div>
         </SolverFollowGuide>
         )}

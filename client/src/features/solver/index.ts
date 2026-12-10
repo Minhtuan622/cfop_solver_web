@@ -1,4 +1,5 @@
 export * from './components/CfopReport';
+export * from './components/CopySolutionButton';
 export * from './components/SolverDetails';
 export * from './components/SolverF2LOptions';
 export * from './components/SolverInputPanel';
