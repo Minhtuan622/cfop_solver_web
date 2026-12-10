@@ -46,27 +46,53 @@ export type RawLiveCompetition = {
   competitionEvents?: Array<{ event?: { id?: string; name?: string }; rounds?: RawLiveRound[] }>;
 };
 
-export type RoundSlots = Map<string, string>;
+export type RoundSlot = { start: string; end: string };
+export type RoundSlots = Map<string, RoundSlot>;
 
-/** "333-r2" -> the earliest scheduled start of that round, from top-level schedule activities. */
+/** "333-r2" -> the scheduled window of that round (earliest start, latest end across rooms). */
 export function roundSlotsFromActivities(
-  activities: Array<{ code: string; parentId: number | null; startTime: string }>
+  activities: Array<{ code: string; parentId: number | null; startTime: string; endTime?: string }>
 ): RoundSlots {
   const slots: RoundSlots = new Map();
   for (const activity of activities) {
     if (activity.parentId !== null || !/^[a-z0-9]+-r\d+/.test(activity.code)) continue;
     const key = activity.code.split("-").slice(0, 2).join("-");
+    const end = activity.endTime ?? activity.startTime;
     const known = slots.get(key);
-    if (!known || activity.startTime < known) slots.set(key, activity.startTime);
+    slots.set(key, {
+      start: known && known.start < activity.startTime ? known.start : activity.startTime,
+      end: known && known.end > end ? known.end : end,
+    });
   }
   return slots;
+}
+
+/**
+ * WCA Live's `open` only means the round has been opened for scoretaking (and stays true for days),
+ * and `active` means 3+ results were entered in the last 15 minutes. So "live" needs `active`,
+ * or an opened, unfinished round whose scheduled window contains now.
+ */
+export function liveRoundStatus(
+  round: RawLiveRound,
+  slot: RoundSlot | undefined,
+  now: number = Date.now()
+): WcaLiveRound["status"] {
+  if (round.active) return "live";
+  if (round.finished) return "done";
+  if (!round.open) return "upcoming";
+  if (slot) {
+    if (now >= Date.parse(slot.start) && now <= Date.parse(slot.end)) return "live";
+    if (now > Date.parse(slot.end)) return "done";
+  }
+  return "upcoming";
 }
 
 export function normalizeLiveCompetition(
   raw: RawLiveCompetition,
   fallbackId: string,
   slots: RoundSlots = new Map(),
-  timezone: string | null = null
+  timezone: string | null = null,
+  now: number = Date.now()
 ): WcaLiveCompetitionDetail {
   const rounds: WcaLiveRound[] = [];
   for (const entry of raw.competitionEvents ?? []) {
@@ -74,14 +100,14 @@ export function normalizeLiveCompetition(
     if (!eventId) continue;
     for (const round of entry.rounds ?? []) {
       if (!round.id) continue;
-      const status = round.active ? "live" : round.finished ? "done" : round.open ? "live" : "upcoming";
+      const slot = slots.get(`${eventId}-r${round.number ?? 1}`);
       rounds.push({
         id: round.id,
         eventId,
         eventName: entry.event?.name ?? eventId,
         number: round.number ?? 1,
-        status,
-        startsAt: slots.get(`${eventId}-r${round.number ?? 1}`) ?? null,
+        status: liveRoundStatus(round, slot, now),
+        startsAt: slot?.start ?? null,
       });
     }
   }
