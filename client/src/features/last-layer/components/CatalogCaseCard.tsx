@@ -35,7 +35,7 @@ export function CatalogCaseCard({
   return (
     <div
       className={cn(
-        "h-full rounded-card bg-surface",
+        "h-full rounded-panel bg-surface-2",
         selectionMode && "cursor-pointer"
       )}
       onClick={event => {
@@ -49,8 +49,8 @@ export function CatalogCaseCard({
           onToggleSelected();
         }}
     >
-      <div className="p-4 sm:p-6">
-        <div className="flex items-start justify-between gap-2">
+      <div className="flex gap-4 p-4">
+        <div className="w-20 shrink-0 [&>div]:max-w-20!">
           <Preview
             state={catalogCase.state}
             label={catalogCase.id}
@@ -60,51 +60,49 @@ export function CatalogCaseCard({
             replayToken={replayToken}
             onClick={onPreview}
           />
-          <div className="flex shrink-0 items-center gap-2">
-            {selectionMode ? (
-              <Checkbox
-                checked={selected}
-                onChange={onToggleSelected}
-                ariaLabel={`${t("study.bulkSelect")} ${catalogCase.id}`}
-              />
-            ) : null}
-            {mastered ? (
-              <span
-                className={
-                  active
-                    ? "inline-flex items-center rounded-full bg-primary px-2.5 py-1 text-xs font-semibold text-on-primary"
-                    : "inline-flex items-center rounded-full bg-success px-2.5 py-1 text-xs font-semibold text-on-success"
-                }
-              >
-                ✓
-              </span>
-            ) : null}
-          </div>
         </div>
-        <strong className="mt-3 block sm:mt-4">
-          {catalogCase.name ?? catalogCase.id}
-        </strong>
-        <small className="text-muted mt-1 block max-sm:hidden">
-          {catalogCase.family.toUpperCase()} ·{" "}
-          {catalogCase.group}
-        </small>
-        <code
-          className="text-muted mt-2 block truncate text-sm"
-          title={catalogCase.algorithm}
-        >
-          {catalogCase.algorithm}
-        </code>
-        {selectionMode ? null : (
-          <Button
-            type="button"
-            variant="outline"
-            size="plain"
-            className="mt-3 px-3 py-1.5 text-xs sm:mt-4"
-            onClick={onStudy}
-          >
-            {t("study.studyThisCase")}
-          </Button>
-        )}
+        <div className="flex min-w-0 flex-1 flex-col">
+          <div className="flex items-start justify-between gap-2">
+            <strong className="min-w-0 truncate">{catalogCase.name ?? catalogCase.id}</strong>
+            <div className="flex shrink-0 items-center gap-2">
+              {selectionMode ? (
+                <Checkbox
+                  checked={selected}
+                  onChange={onToggleSelected}
+                  ariaLabel={`${t("study.bulkSelect")} ${catalogCase.id}`}
+                />
+              ) : null}
+              {mastered ? (
+                <span
+                  className={
+                    active
+                      ? "inline-flex items-center rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-on-primary"
+                      : "inline-flex items-center rounded-full bg-success px-2 py-0.5 text-xs font-semibold text-on-success"
+                  }
+                >
+                  ✓
+                </span>
+              ) : null}
+            </div>
+          </div>
+          <small className="text-muted max-sm:hidden">
+            {catalogCase.family.toUpperCase()} · {catalogCase.group}
+          </small>
+          <code className="mt-1 block truncate text-sm text-muted" title={catalogCase.algorithm}>
+            {catalogCase.algorithm}
+          </code>
+          {selectionMode ? null : (
+            <Button
+              type="button"
+              variant="outline"
+              size="plain"
+              className="mt-auto self-start px-3 py-1.5 text-xs"
+              onClick={onStudy}
+            >
+              {t("study.studyThisCase")}
+            </Button>
+          )}
+        </div>
       </div>
     </div>
   );

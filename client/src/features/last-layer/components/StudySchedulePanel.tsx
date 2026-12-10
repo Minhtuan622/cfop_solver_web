@@ -30,8 +30,8 @@ export function StudySchedulePanel({
       className="rounded-card bg-surface"
       aria-label={t("study.scheduleLabel")}
     >
-      <div className="p-5 sm:p-6">
-        <div className="flex items-start justify-between gap-4">
+      <div className="p-5 sm:p-6 lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-x-6 lg:gap-y-4">
+        <div className="flex items-start justify-between gap-4 lg:justify-start lg:gap-3">
           <div>
             <p className="mb-1 text-sm font-semibold text-muted">
               {t("study.scheduleLabel")}
@@ -46,7 +46,7 @@ export function StudySchedulePanel({
         </div>
 
         <div
-          className="mt-4 grid grid-cols-4 gap-1 sm:grid-cols-7"
+          className="mt-4 grid grid-cols-4 gap-1 sm:grid-cols-7 lg:col-span-2 lg:mt-0 lg:gap-2"
           role="list"
           aria-label={t("study.next7Days")}
         >
@@ -91,7 +91,7 @@ export function StudySchedulePanel({
         </div>
 
         {celebration ? (
-          <div className="mt-4 flex items-center gap-2 rounded-panel bg-success-soft px-4 py-3 text-sm text-ink">
+          <div className="mt-4 flex items-center gap-2 rounded-panel bg-success-soft px-4 py-3 text-sm text-ink lg:col-span-2 lg:mt-0">
             <Sparkles className="text-base text-success" />
             <span className="grow">{t("study.goalComplete")}</span>
             <IconButton
@@ -103,13 +103,13 @@ export function StudySchedulePanel({
           </div>
         ) : null}
 
-        <div className="mt-6">
-          <p className="mb-2 text-sm text-muted">{t("study.weakCases")}</p>
+        <div className="mt-6 lg:col-start-2 lg:row-start-1 lg:mt-0">
+          <p className="mb-2 text-sm text-muted lg:hidden">{t("study.weakCases")}</p>
           <Button
             type="button"
             variant="secondary"
             size="plain"
-            className="w-full px-4 py-2 text-sm"
+            className="w-full px-4 py-2 text-sm lg:w-auto"
             onClick={onReviewWeakest}
             disabled={!weakCaseCount}
           >

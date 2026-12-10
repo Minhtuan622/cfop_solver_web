@@ -155,8 +155,8 @@ export function CaseStudyLaneShell<Family extends string>({
       ) : null}
 
       <div className="mt-3 grid grid-cols-12 gap-4 sm:mt-4 sm:gap-6">
-        <div className="col-span-12 xl:col-span-8">{casePanel}</div>
-        <div className="col-span-12 xl:col-span-4">
+        <div className="col-span-12">{casePanel}</div>
+        <div className="col-span-12">
           <PhoneCollapse title={t("study.scheduleLabel")} summary={t("study.schedule.dueSummary", { count: lane.weeklyTotal })}>
           <StudySchedulePanel
             schedule={lane.weeklySchedule}

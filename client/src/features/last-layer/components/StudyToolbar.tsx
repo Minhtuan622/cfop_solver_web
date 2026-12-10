@@ -150,7 +150,7 @@ export function StudyToolbar({
   return (
     <div>
       <div
-        className="scroll-fade-x -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 scrollbar-none sm:mx-0 sm:[mask-image:none] sm:grid sm:grid-cols-4 sm:overflow-visible sm:px-0 sm:pb-0"
+        className="scroll-fade-x -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 scrollbar-none sm:mx-0 sm:[mask-image:none] sm:grid sm:grid-cols-4 sm:overflow-visible lg:flex lg:flex-wrap lg:gap-2 sm:px-0 sm:pb-0"
         role="group"
         aria-label={t("study.groupLabel")}
       >
@@ -169,7 +169,7 @@ export function StudyToolbar({
                 if (!active) onLaneChange(group.lanes[0]!);
               }}
               className={cn(
-                "flex shrink-0 flex-col gap-1.5 rounded-full px-4 py-2.5 text-left sm:rounded-panel sm:py-3 sm:w-auto transition-colors focus-visible:ring-4 focus-visible:ring-primary/20",
+                "flex shrink-0 flex-col gap-1.5 rounded-full px-4 py-2.5 text-left sm:rounded-panel sm:py-3 lg:flex-row lg:items-baseline lg:gap-2 lg:rounded-full lg:px-4 lg:py-2 sm:w-auto transition-colors focus-visible:ring-4 focus-visible:ring-primary/20",
                 active
                   ? "bg-primary-soft text-ink"
                   : "bg-surface text-ink hover:bg-surface-2"
@@ -183,7 +183,7 @@ export function StudyToolbar({
               >
                 {t(group.labelKey)}
               </span>
-              <span className="text-xs tabular-nums text-muted max-sm:hidden">
+              <span className="text-xs tabular-nums text-muted max-sm:hidden lg:hidden">
                 {known
                   ? t("study.laneProgress", {
                       mastered: known.mastered,
@@ -191,8 +191,13 @@ export function StudyToolbar({
                     })
                   : t("study.laneNotStarted")}
               </span>
+              {known ? (
+                <span className="hidden text-xs tabular-nums text-muted lg:inline">
+                  {known.mastered}/{known.total}
+                </span>
+              ) : null}
               <span
-                className="h-1 w-full overflow-hidden rounded-full bg-surface-3 max-sm:hidden"
+                className="h-1 w-full overflow-hidden rounded-full bg-surface-3 max-sm:hidden lg:hidden"
                 aria-hidden="true"
               >
                 <span
@@ -205,9 +210,9 @@ export function StudyToolbar({
         })}
       </div>
 
-      {(
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 lg:mt-4">
         <PillTabs<StudyLane>
-          className="mt-3 max-w-full"
+          className="max-w-full"
           variant="soft"
           size="sm"
           label={t("study.laneLabel")}
@@ -218,30 +223,29 @@ export function StudyToolbar({
             label: t(STUDY_LANE_LABEL_KEYS[id]),
           }))}
         />
-      )}
-
-      <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <p className="mb-0 whitespace-nowrap text-sm tabular-nums text-muted">
-          <strong className="font-semibold text-ink">
-            {reviewedToday}/{dailyGoal}
-          </strong>{" "}
-          {t("study.inlineToday")}{" "}
-          <span aria-hidden="true">·</span>{" "}
-          <strong className="font-semibold text-ink">{queueCount}</strong>{" "}
-          {t("study.inlineQueue")}
-        </p>
-        <div
-          className="h-1 min-w-24 flex-1 overflow-hidden rounded-full bg-surface-3"
-          role="progressbar"
-          aria-label={t("study.goalProgress")}
-          aria-valuenow={goalPercent}
-          aria-valuemin={0}
-          aria-valuemax={100}
-        >
+        <div className="flex min-w-0 flex-1 items-center gap-x-4 sm:min-w-[20rem] sm:max-w-xl">
+          <p className="mb-0 whitespace-nowrap text-sm tabular-nums text-muted">
+            <strong className="font-semibold text-ink">
+              {reviewedToday}/{dailyGoal}
+            </strong>{" "}
+            {t("study.inlineToday")}{" "}
+            <span aria-hidden="true">·</span>{" "}
+            <strong className="font-semibold text-ink">{queueCount}</strong>{" "}
+            {t("study.inlineQueue")}
+          </p>
           <div
-            className="h-full rounded-full bg-primary"
-            style={{ width: `${goalPercent}%` }}
-          />
+            className="h-1.5 min-w-24 flex-1 overflow-hidden rounded-full bg-surface-3"
+            role="progressbar"
+            aria-label={t("study.goalProgress")}
+            aria-valuenow={goalPercent}
+            aria-valuemin={0}
+            aria-valuemax={100}
+          >
+            <div
+              className="h-full rounded-full bg-primary"
+              style={{ width: `${goalPercent}%` }}
+            />
+          </div>
         </div>
       </div>
     </div>

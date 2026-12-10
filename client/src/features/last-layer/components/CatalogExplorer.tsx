@@ -12,7 +12,8 @@ import {
   type ComponentType,
 } from "react";
 import { Button } from "@/components/ui/Button";
-import { SearchFilterBar } from "@/components/common/SearchFilterBar";
+import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
+import { SearchFilterBar, PHONE_FILTER_QUERY } from "@/components/common/SearchFilterBar";
 import { Select } from "@/components/ui/Select";
 import { buttonClass } from "@/components/ui/Button";
 import { readFocusSet, writeFocusSet } from "../lib/focusSet";
@@ -51,6 +52,8 @@ type Props = {
   dialogPreview?: ComponentType<CatalogExplorerPreviewProps>;
   dialogReplayLabel?: string;
   focusStorageKey?: string;
+  /** Dedicated catalog page: always open, no collapsible header. */
+  standalone?: boolean;
 };
 
 const keyOf = (catalogCase: CatalogExplorerCase) =>
@@ -71,8 +74,10 @@ export function CatalogExplorer({
   dialogPreview,
   dialogReplayLabel,
   focusStorageKey,
+  standalone = false,
 }: Props) {
   const { t } = useLanguage();
+  const phone = useMediaQuery(PHONE_FILTER_QUERY);
   const [group, setGroup] = useState("");
   const [query, setQuery] = useState("");
   const [onlyUnmastered, setOnlyUnmastered] = useState(false);
@@ -219,47 +224,8 @@ export function CatalogExplorer({
     setPreviewCase(null);
   };
 
-  return (
-    <details className="group rounded-card bg-surface">
-      <summary className="flex cursor-pointer list-none items-center gap-2 rounded-t-card px-4 py-3.5 text-sm sm:px-5 sm:py-4 font-semibold text-ink transition hover:text-primary [&::-webkit-details-marker]:hidden">
-        <ChevronRight
-          className="text-base text-muted transition-transform group-open:rotate-90"
-          aria-hidden="true"
-        />
-        <span>{catalogTitle}</span>
-        <small className="ml-auto text-muted max-sm:hidden sm:ml-2">
-          {t("study.catalogSummary", {
-            cases: catalog.length,
-            groups: visibleFamilies.length,
-          })}
-        </small>
-      </summary>
-
-      <div className="px-4 pb-4 pt-1 sm:px-5 sm:py-4">
-        <SearchFilterBar
-          bare
-          collapseOnPhone={false}
-          query={query}
-          onQueryChange={value => setQuery(value.slice(0, 80))}
-          searchLabel={t("study.searchCases")}
-          placeholder={t("study.searchPlaceholder")}
-          inputId="study-catalog-search"
-          maxLength={80}
-          trailing={
-            <span className="flex items-center gap-2">
-              <IconButton
-                label={t("study.randomPractice")}
-                icon={<Dices className="text-base" />}
-                onClick={pickRandom}
-                disabled={!unmasteredCount}
-                className={`${buttonClass("soft", "sm")}`}
-              />
-              <span className="text-sm text-muted">
-                {unmasteredCount} {t("study.unmasteredCount")}
-              </span>
-            </span>
-          }
-        >
+  const filterControls = (
+    <>
           {familyOptions !== null ? (
             <Select
               id="study-catalog-family"
@@ -299,9 +265,72 @@ export function CatalogExplorer({
                 : t("study.focusSet")}
             </Button>
           ) : null}
+    </>
+  );
+
+  return (
+    <details className="group rounded-card bg-surface" open={standalone || undefined}>
+      <summary onClick={standalone ? event => event.preventDefault() : undefined} className={`flex list-none ${standalone ? "cursor-default" : "cursor-pointer"} items-center gap-2 rounded-t-card px-4 py-3.5 text-sm sm:px-5 sm:py-4 lg:px-6 lg:py-5 lg:text-lg font-semibold text-ink transition hover:text-primary [&::-webkit-details-marker]:hidden`}>
+        {standalone ? null : (
+          <ChevronRight
+            className="text-base text-muted transition-transform group-open:rotate-90"
+            aria-hidden="true"
+          />
+        )}
+        <span>{catalogTitle}</span>
+        <small className="ml-auto text-muted max-sm:hidden sm:ml-2">
+          {t("study.catalogSummary", {
+            cases: catalog.length,
+            groups: visibleFamilies.length,
+          })}
+        </small>
+      </summary>
+
+      <div className="px-4 pb-4 pt-1 sm:px-5 sm:py-4 lg:px-6 lg:pb-6 lg:pt-0">
+        <SearchFilterBar
+          bare
+          query={query}
+          onQueryChange={value => setQuery(value.slice(0, 80))}
+          searchLabel={t("study.searchCases")}
+          placeholder={t("study.searchPlaceholder")}
+          inputId="study-catalog-search"
+          maxLength={80}
+          activeCount={
+            (family !== "all" ? 1 : 0) + (onlyUnmastered ? 1 : 0) + (focusActive ? 1 : 0)
+          }
+          onReset={() => {
+            if (family !== "all") switchFamily("all");
+            setOnlyUnmastered(false);
+            setFocusSet([]);
+            setFocusOpen(false);
+          }}
+          sheetContent={
+            <div className="flex flex-col gap-3 [&>*]:w-full">
+              {filterControls}
+              {focusStorageKey && focusOpen ? (
+                <CatalogFocusPanel families={families} focusSet={focusSet} setFocusSet={setFocusSet} />
+              ) : null}
+            </div>
+          }
+          trailing={
+            <span className="flex items-center gap-2">
+              <IconButton
+                label={t("study.randomPractice")}
+                icon={<Dices className="text-base" />}
+                onClick={pickRandom}
+                disabled={!unmasteredCount}
+                className={`${buttonClass("soft", "sm")}`}
+              />
+              <span className="text-sm text-muted">
+                {unmasteredCount} {t("study.unmasteredCount")}
+              </span>
+            </span>
+          }
+        >
+          {filterControls}
         </SearchFilterBar>
 
-        {focusStorageKey && focusOpen ? (
+        {focusStorageKey && focusOpen && !phone ? (
           <CatalogFocusPanel
             families={families}
             focusSet={focusSet}
@@ -347,7 +376,7 @@ export function CatalogExplorer({
               />
             ) : null}
             {openGroupCases.length ? (
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3">
                 {openGroupCases.map(catalogCase => {
                   const mastered = masteredKeys.has(keyOf(catalogCase));
                   const active =

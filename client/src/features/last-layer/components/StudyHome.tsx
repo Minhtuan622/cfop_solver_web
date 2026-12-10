@@ -115,10 +115,10 @@ function StudyStepSession({
       : activeCase?.id;
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4 lg:gap-6">
       {step.family && activeCase ? (
         <section
-          className="grid grid-cols-[6rem_minmax(0,1fr)] items-center gap-4 rounded-card bg-surface p-4 sm:grid-cols-[minmax(0,13.75rem)_minmax(0,1fr)] sm:gap-8 sm:p-6"
+          className="grid grid-cols-[6rem_minmax(0,1fr)] items-center gap-4 rounded-card bg-surface p-4 sm:grid-cols-[minmax(0,13.75rem)_minmax(0,1fr)] sm:gap-8 sm:p-6 lg:grid-cols-[minmax(0,14rem)_minmax(0,1fr)] lg:gap-8 lg:p-8"
           aria-label={t("study.home.nextLabel")}
         >
           <div className="mx-auto w-full max-w-56 rounded-card bg-surface-2 p-2 sm:p-4">
@@ -152,7 +152,7 @@ function StudyStepSession({
                 </span>
               )}
             </div>
-            <h2 className="text-xl font-semibold leading-tight tracking-tight text-ink sm:text-3xl">
+            <h2 className="text-xl font-semibold leading-tight tracking-tight text-ink sm:text-3xl lg:text-4xl">
               {setLabel} · {caseName}
             </h2>
             <p className="text-muted max-sm:hidden">{why}</p>
@@ -160,8 +160,20 @@ function StudyStepSession({
               <Button type="button" variant="primary" size="lg" className="max-sm:w-full" onClick={() => setPracticing(true)}>
                 {fresh ? t("study.home.start") : t("study.home.continue")}
               </Button>
-              <span className="text-sm text-muted max-sm:hidden">{todayLine}</span>
+              <span className="text-sm text-muted lg:hidden max-sm:hidden">{todayLine}</span>
             </div>
+            <dl className="mt-2 hidden grid-cols-3 gap-3 lg:grid">
+              {[
+                { label: t("study.home.statDue"), value: plan.due },
+                { label: t("study.home.statNew"), value: plan.fresh },
+                { label: t("study.home.statMastered"), value: `${current.mastered}/${current.total}` },
+              ].map(item => (
+                <div key={item.label} className="rounded-panel bg-surface-2 px-4 py-3">
+                  <dt className="text-xs text-muted">{item.label}</dt>
+                  <dd className="m-0 font-display text-2xl font-semibold tabular-nums text-ink">{item.value}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
         </section>
       ) : (
@@ -176,12 +188,12 @@ function StudyStepSession({
         </section>
       )}
 
-      <section className="rounded-card bg-surface p-4 sm:p-6" aria-label={t("study.path.label")}>
+      <section className="rounded-card bg-surface p-4 sm:p-6 lg:p-8" aria-label={t("study.path.label")}>
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2 sm:mb-4">
           <h2 className="text-lg font-semibold tracking-tight text-ink">{t("study.path.title")}</h2>
           <p className="text-sm text-muted max-sm:hidden">{t("study.path.hint")}</p>
         </div>
-        <ol className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
+        <ol className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-2">
           {STUDY_PATH.map((item, index) => {
             const info = progress.find(entry => entry.id === item.id)!;
             const active = item.id === stepId;
@@ -240,7 +252,7 @@ function StudyStepSession({
         </ol>
       </section>
 
-      <section className="flex flex-wrap items-center justify-between gap-3 rounded-card bg-surface p-4 sm:p-6">
+      <section className="flex flex-wrap items-center justify-between gap-3 rounded-card bg-surface p-4 sm:p-6 lg:p-8">
         <div className="min-w-0">
           <h2 className="text-base font-semibold tracking-tight text-ink">{t("study.home.libraryTitle")}</h2>
           <p className="text-sm text-muted max-sm:hidden">{t("study.home.libraryHint")}</p>
