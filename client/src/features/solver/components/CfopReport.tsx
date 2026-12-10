@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { toast } from "sonner";
 import {
   CheckCircleFill,
   ChevronDown,
@@ -13,6 +14,7 @@ import { simplePhase, useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
 import {
   exportCFOPJson,
+  formatSolutionText,
   phaseLessonUrl,
   phaseStudyNote,
   phaseCaseLabel,
@@ -72,12 +74,29 @@ export function CfopReport({
           {result.trace.length} {t("home.turnsUnit")} ·{" "}
           {t("home.stages", { count: stages })}
         </p>
-        <IconButton
-          label={t("home.saveSteps")}
-          icon={<FileJson className="text-base" />}
-          onClick={() => exportCFOPJson(result)}
-          className="rounded-full bg-surface-2 px-3 py-1.5 text-xs text-ink transition hover:bg-surface-3"
-        />
+        <div className="flex items-center gap-2">
+          <IconButton
+            label={t("home.copySolution")}
+            icon={<ClipboardCopy className="text-base" />}
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(
+                  formatSolutionText(result, language, setupRotation)
+                );
+                toast.success(t("home.solutionCopied"));
+              } catch {
+                toast.error(t("home.solutionCopyFailed"));
+              }
+            }}
+            className="rounded-full bg-surface-2 px-3 py-1.5 text-xs text-ink transition hover:bg-surface-3"
+          />
+          <IconButton
+            label={t("home.saveSteps")}
+            icon={<FileJson className="text-base" />}
+            onClick={() => exportCFOPJson(result)}
+            className="rounded-full bg-surface-2 px-3 py-1.5 text-xs text-ink transition hover:bg-surface-3"
+          />
+        </div>
       </div>
       {setupRotation !== undefined && crossColor ? (
         <div className="mb-2 flex flex-wrap items-center gap-2 rounded-xl bg-surface-2 px-3 py-2 text-sm text-ink">
