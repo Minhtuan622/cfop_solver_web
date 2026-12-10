@@ -2,9 +2,9 @@ import { useEffect, useState } from "react";
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
-import { useLanguage } from "@/contexts/LanguageContext";
+import { useLanguage, type Language } from "@/contexts/LanguageContext";
 import { ArrowLeft, Maximize2, X } from "@/components/ui/Icon";
-import { PillTabs } from "@/components/ui/DesignSystem";
+import { Select } from "@/components/ui/Select";
 import { SkeletonList, StatusFeedback } from "@/components/ui/StudioUI";
 import { errorMessage } from "@/lib/apiError";
 import { wcaEventShortName } from "@/lib/wcaEvents";
@@ -22,9 +22,42 @@ function defaultRound(rounds: WcaLiveRound[]) {
   );
 }
 
+function roundOptionLabel(
+  round: WcaLiveRound,
+  days: Set<string>,
+  timezone: string | null,
+  language: Language,
+  labels: { round: string; live: string }
+) {
+  const parts = [wcaEventShortName(round.eventId, language), labels.round];
+  if (round.startsAt) {
+    const date = new Date(round.startsAt);
+    const zone = timezone ?? undefined;
+    const time = date.toLocaleTimeString(
+      language === "vi" ? "vi-VN" : "en-GB",
+      {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+        timeZone: zone,
+      }
+    );
+    const day =
+      days.size > 1
+        ? `${date.toLocaleDateString(language === "vi" ? "vi-VN" : "en-GB", { weekday: "short", timeZone: zone })} `
+        : "";
+    parts.push(`${day}${time}`);
+  }
+  if (round.status === "live") parts.push(labels.live);
+  return parts.join(" · ");
+}
+
 function LiveDot({ large = false }: { large?: boolean }) {
   return (
-    <span className={large ? "relative flex size-3" : "relative flex size-2"} aria-hidden="true">
+    <span
+      className={large ? "relative flex size-3" : "relative flex size-2"}
+      aria-hidden="true"
+    >
       <span className="absolute inset-0 animate-ping rounded-full bg-tile-red opacity-60" />
       <span className="relative inline-flex size-full rounded-full bg-tile-red" />
     </span>
@@ -40,7 +73,11 @@ function useSecondsSince(timestamp: number) {
   return timestamp ? Math.max(0, Math.round((now - timestamp) / 1000)) : null;
 }
 
-export function LiveCompetitionView({ competitionId }: { competitionId: string }) {
+export function LiveCompetitionView({
+  competitionId,
+}: {
+  competitionId: string;
+}) {
   const { t, language } = useLanguage();
   const trpc = useTRPC();
   const [roundId, setRoundId] = useState<string | null>(null);
@@ -49,7 +86,10 @@ export function LiveCompetitionView({ competitionId }: { competitionId: string }
   );
 
   const detail = useQuery(
-    trpc.wca.liveCompetition.queryOptions({ id: competitionId }, { refetchInterval: 30_000, retry: 1 })
+    trpc.wca.liveCompetition.queryOptions(
+      { id: competitionId },
+      { refetchInterval: 30_000, retry: 1 }
+    )
   );
   const rounds = detail.data?.rounds ?? [];
   const round = rounds.find(r => r.id === roundId) ?? defaultRound(rounds);
@@ -57,6 +97,17 @@ export function LiveCompetitionView({ competitionId }: { competitionId: string }
     trpc.wca.liveRound.queryOptions(
       { roundId: round?.id ?? "0", eventId: round?.eventId ?? "333" },
       { enabled: Boolean(round), refetchInterval: RESULTS_REFRESH_MS, retry: 1 }
+    )
+  );
+  const scheduleDays = new Set(
+    rounds.flatMap(r =>
+      r.startsAt
+        ? [
+            new Date(r.startsAt).toLocaleDateString("en-CA", {
+              timeZone: detail.data?.timezone ?? undefined,
+            }),
+          ]
+        : []
     )
   );
   const seconds = useSecondsSince(results.dataUpdatedAt);
@@ -85,13 +136,21 @@ export function LiveCompetitionView({ competitionId }: { competitionId: string }
     </StatusFeedback>
   ) : results.data && round ? (
     fullscreen ? (
-      <ResultsProjector key={round.id} data={results.data} eventId={round.eventId} />
+      <ResultsProjector
+        key={round.id}
+        data={results.data}
+        eventId={round.eventId}
+      />
     ) : (
       <section>
         <h5 className="mb-2 mt-0 text-xs font-semibold text-muted">
           {roundLabel} · {t("wcax.rows", { count: results.data.rows.length })}
         </h5>
-        <ResultsTable key={round.id} data={results.data} eventId={round.eventId} />
+        <ResultsTable
+          key={round.id}
+          data={results.data}
+          eventId={round.eventId}
+        />
       </section>
     )
   ) : (
@@ -100,7 +159,10 @@ export function LiveCompetitionView({ competitionId }: { competitionId: string }
 
   if (fullscreen)
     return (
-      <div data-theme="light" className="fixed inset-0 z-[60] flex flex-col bg-white px-12 pt-10 text-ink">
+      <div
+        data-theme="light"
+        className="fixed inset-0 z-[60] flex flex-col bg-white px-12 pt-10 text-ink"
+      >
         <button
           type="button"
           aria-label={t("live.exitFullscreen")}
@@ -118,9 +180,7 @@ export function LiveCompetitionView({ competitionId }: { competitionId: string }
             {name}
           </p>
         </header>
-        <div className="min-h-0 flex-1 overflow-hidden pb-10">
-          {body}
-        </div>
+        <div className="min-h-0 flex-1 overflow-hidden pb-10">{body}</div>
       </div>
     );
 
@@ -137,37 +197,53 @@ export function LiveCompetitionView({ competitionId }: { competitionId: string }
           </Link>
           <span className="inline-flex shrink-0 items-center gap-2 text-xs font-semibold text-tile-red">
             <LiveDot />
-            {seconds === null ? t("live.now") : seconds < 5 ? t("live.updatedJust") : t("live.updatedAgo", { seconds })}
+            {seconds === null
+              ? t("live.now")
+              : seconds < 5
+                ? t("live.updatedJust")
+                : t("live.updatedAgo", { seconds })}
           </span>
         </div>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <h1 className="m-0 font-display text-4xl font-bold leading-none tracking-tight sm:text-5xl">
-            {eventLabel || name} <span className="text-muted/60">{roundLabel}</span>
+            {eventLabel || name}{" "}
+            <span className="text-muted/60">{roundLabel}</span>
           </h1>
-          <button
-            type="button"
-            onClick={() => setFullscreen(true)}
-            disabled={!round}
-            className="inline-flex items-center gap-2 rounded-full bg-surface px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-surface-2 disabled:opacity-50 max-sm:hidden"
-          >
-            <Maximize2 aria-hidden="true" />
-            {t("live.fullscreen")}
-          </button>
+          <div className="flex w-full items-center gap-2 sm:w-auto">
+            {rounds.length > 1 && round ? (
+              <Select
+                aria-label={t("live.options.round")}
+                value={round.id}
+                onChange={event => setRoundId(event.target.value)}
+                className="min-w-0 flex-1 sm:w-72 sm:flex-none"
+              >
+                {rounds.map(r => (
+                  <option key={r.id} value={r.id}>
+                    {roundOptionLabel(
+                      r,
+                      scheduleDays,
+                      detail.data?.timezone ?? null,
+                      language,
+                      {
+                        round: t("live.round", { number: r.number }),
+                        live: t("live.now"),
+                      }
+                    )}
+                  </option>
+                ))}
+              </Select>
+            ) : null}
+            <button
+              type="button"
+              onClick={() => setFullscreen(true)}
+              disabled={!round}
+              className="inline-flex items-center gap-2 rounded-full bg-surface px-4 py-2.5 text-sm font-semibold text-ink transition-colors hover:bg-surface-2 disabled:opacity-50 max-sm:hidden"
+            >
+              <Maximize2 aria-hidden="true" />
+              {t("live.fullscreen")}
+            </button>
+          </div>
         </div>
-        {rounds.length > 1 && round ? (
-          <PillTabs
-            variant="soft"
-            className="w-fit max-w-full"
-            label={t("live.options.round")}
-            value={round.id}
-            onChange={setRoundId}
-            phoneLimit={2}
-            options={rounds.map(r => ({
-              value: r.id,
-              label: `${wcaEventShortName(r.eventId, language)} · ${t("live.round", { number: r.number })}`,
-            }))}
-          />
-        ) : null}
       </header>
       {body}
     </div>

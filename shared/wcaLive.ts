@@ -25,6 +25,8 @@ export type WcaLiveRound = {
   eventName: string;
   number: number;
   status: "live" | "done" | "upcoming";
+  /** Scheduled start (UTC ISO) from the WCA schedule, null when the schedule has no slot for it. */
+  startsAt: string | null;
 };
 
 export type WcaLiveCompetitionSummary = {
@@ -42,8 +44,24 @@ export type WcaLiveCompetitionSummary = {
 export type WcaLiveCompetitionDetail = {
   id: string;
   name: string;
+  /** IANA zone of the competition venue, used to show schedule times. */
+  timezone: string | null;
+  /** Rounds in schedule order (unscheduled rounds last, in event order). */
   rounds: WcaLiveRound[];
 };
+
+/** Orders rounds by scheduled start; rounds without a slot keep their original relative order at the end. */
+export function sortRoundsBySchedule<T extends { startsAt: string | null }>(rounds: T[]): T[] {
+  return rounds
+    .map((round, index) => ({ round, index }))
+    .sort((a, b) => {
+      const left = a.round.startsAt ? Date.parse(a.round.startsAt) : Number.POSITIVE_INFINITY;
+      const right = b.round.startsAt ? Date.parse(b.round.startsAt) : Number.POSITIVE_INFINITY;
+      if (left !== right) return left < right ? -1 : 1;
+      return a.index - b.index;
+    })
+    .map(entry => entry.round);
+}
 
 export type WcaLiveRoundResults = {
   roundId: string;
