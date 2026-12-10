@@ -446,6 +446,23 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
             </>
     ) : null;
 
+  const explorerNode = (
+    <div className="mt-6">
+            <LastLayerExplorer
+              catalog={catalog}
+              family={family}
+              selectedCase={activeCase}
+              masteredKeys={masteredKeys}
+              onFamily={next => {
+                setFamily(next);
+                setActiveCase(null);
+              }}
+              onSelect={selectCase}
+              onMasteredChange={setMasteredKeys}
+            />
+          </div>
+  );
+
   const body = (
     <>
       {studyView === "train" ? (
@@ -510,20 +527,7 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
             </div>
           </div>
 
-          <div className="mt-6">
-            <LastLayerExplorer
-              catalog={catalog}
-              family={family}
-              selectedCase={activeCase}
-              masteredKeys={masteredKeys}
-              onFamily={next => {
-                setFamily(next);
-                setActiveCase(null);
-              }}
-              onSelect={selectCase}
-              onMasteredChange={setMasteredKeys}
-            />
-          </div>
+          {wide ? null : explorerNode}
         </>
       ) : studyLane === "cfop" ? (
         <div className="mt-6">
@@ -649,6 +653,7 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
       ) : (
         body
       )}
+      {wide && studyView === "library" && studyLane === "lastLayer" ? explorerNode : null}
     </div>
   );
 }

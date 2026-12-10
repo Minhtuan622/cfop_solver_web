@@ -55,7 +55,7 @@ export function StudySidebar({
   const inLibrary = view === "library";
 
   return (
-    <nav aria-label={t("study.tabLabel")} className="flex flex-col gap-1.5 lg:sticky lg:top-20">
+    <nav aria-label={t("study.tabLabel")} className="flex flex-col gap-1.5 lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto">
       {inLibrary ? (
         <div className="mb-3 rounded-card bg-surface p-5">
           <p className="mb-1 text-xs text-muted">{t("study.side.today")}</p>
