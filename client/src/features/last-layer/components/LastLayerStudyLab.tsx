@@ -3,6 +3,7 @@ import { PageHeader, StatusFeedback } from "@/components/ui/StudioUI";
 import type { TimerCompletion } from "@/components/common/SolveTimer";
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { useLocation } from "wouter";
+import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
 import { BldStudyLab } from "@/features/bld";
 import { CfopStudyLab } from "@/features/cfop";
 import { TwoByTwoStudyLab } from "@/features/twoByTwo";
@@ -208,6 +209,7 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
     catalogCount: 0,
   });
   const backupRef = useRef<HTMLInputElement>(null);
+  const wide = useMediaQuery("(min-width: 1024px) and (min-height: 541px)");
 
   const requestedCase = useMemo(() => {
     const params = new URLSearchParams(
@@ -399,9 +401,26 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
     }
   };
 
+  const inlineToolbar = studyView === "library" && wide;
+  const toolbarNode = (
+    <StudyToolbar
+      inline
+      lane={studyLane}
+      onLaneChange={setStudyLane}
+      reviewedToday={activeLaneStats?.reviewedToday ?? reviewedToday}
+      dailyGoal={activeLaneStats?.dailyGoal ?? study.dailyGoal}
+      goalPercent={activeLaneStats?.goalPercent ?? dailyPercent}
+      queueCount={activeLaneStats?.queueCount ?? queue.length}
+      masteredCount={activeLaneStats?.masteredCount ?? masteredKeys.size}
+      catalogCount={activeLaneStats?.catalogCount ?? catalog.length}
+      progress={laneProgress}
+    />
+  );
+
   return (
     <div>
       <PageHeader
+        className={inlineToolbar ? "lg:flex-nowrap lg:justify-start" : undefined}
         quiet
         compactOnMobile
         title={t("study.title")}
@@ -445,6 +464,7 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
                 { value: "library", label: t("study.tab.library") },
               ]}
             />
+            {inlineToolbar ? toolbarNode : null}
             {studyView === "library" && studyLane === "lastLayer" ? (
             <>
               <input
@@ -461,7 +481,7 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
                 button={
                   <>
                     <Download className="text-base" aria-hidden="true" />
-                    <span className="max-sm:sr-only">{t("study.backupMenu")}</span>
+                    <span className="max-sm:sr-only max-xl:sr-only">{t("study.backupMenu")}</span>
                   </>
                 }
               >
@@ -498,7 +518,7 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
       ) : (
         <>
 
-      <StudyToolbar
+      {inlineToolbar ? null : <StudyToolbar
         lane={studyLane}
         onLaneChange={setStudyLane}
         reviewedToday={activeLaneStats?.reviewedToday ?? reviewedToday}
@@ -508,7 +528,7 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
         masteredCount={activeLaneStats?.masteredCount ?? masteredKeys.size}
         catalogCount={activeLaneStats?.catalogCount ?? catalog.length}
         progress={laneProgress}
-      />
+      />}
 
       {studyLane === "lastLayer" ? (
         <>
