@@ -97,7 +97,7 @@ export function StudyCasePanel({
           <p className="mb-1 text-xs font-semibold text-muted max-sm:hidden">
             {t("study.caseLabel")}
           </p>
-          <h2 className="text-base font-semibold tracking-tight text-ink">
+          <h2 className="text-base font-semibold tracking-tight text-ink lg:text-xl">
             {"name" in activeCase && typeof activeCase.name === "string"
               ? activeCase.name
               : `${activeCase.family.toUpperCase()} · ${activeCase.group} · ${activeCase.id}`}
@@ -113,6 +113,19 @@ export function StudyCasePanel({
           >
             {mastered ? t("study.mastered") : t("study.learning")}
           </span>
+          {!phone ? (
+            <Button
+              type="button"
+              variant="secondary"
+              size="plain"
+              className="px-3 py-1.5 text-xs max-sm:hidden"
+              onClick={onChooseNext}
+              disabled={!canChooseNext}
+            >
+              <Dices className="text-base" />
+              {t("study.chooseNext")}
+            </Button>
+          ) : null}
           {phone ? (
             <RoundButton
               size="sm"
@@ -125,22 +138,8 @@ export function StudyCasePanel({
       </div>
 
       <div className="p-4 pt-0 sm:p-6">
-        <div className="mb-4 flex justify-end max-sm:hidden">
-          <Button
-            type="button"
-            variant="secondary"
-            size="plain"
-            className="px-3 py-1.5 text-xs"
-            onClick={onChooseNext}
-            disabled={!canChooseNext}
-          >
-            <Dices className="text-base" />
-            {t("study.chooseNext")}
-          </Button>
-        </div>
-
         <div className="grid grid-cols-12 gap-4 sm:gap-6">
-          <div className="col-span-12 lg:col-span-7">
+          <div className="col-span-12 lg:col-span-6">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
               <div
                 className="inline-flex flex-wrap items-center gap-1 text-xs"
@@ -241,9 +240,9 @@ export function StudyCasePanel({
             />
           </div>
 
-          <div className="col-span-12 lg:col-span-5">
+          <div className="col-span-12 lg:col-span-6">
             <div className="h-full rounded-card bg-surface-2">
-              <div className="p-4 sm:p-6">
+              <div className="flex h-full flex-col justify-center p-4 sm:p-6 lg:p-8 lg:text-center">
                 <p className="mb-1 text-sm font-semibold text-muted max-sm:hidden">
                   {t("study.recallTitle")}
                 </p>

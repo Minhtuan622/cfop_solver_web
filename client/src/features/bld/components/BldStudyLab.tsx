@@ -254,7 +254,7 @@ export function BldStudyLab({
       ) : null}
 
       <div className="mt-3 grid grid-cols-12 gap-4 sm:mt-4 sm:gap-6">
-        <div className="col-span-12 xl:col-span-8">
+        <div className="col-span-12">
           <StudyCasePanel
             scrambleEvent="333bf"
             activeCase={activeCase}
@@ -275,7 +275,7 @@ export function BldStudyLab({
             canChooseNext={Boolean(queue.length || ranked.length)}
           />
         </div>
-        <div className="col-span-12 xl:col-span-4">
+        <div className="col-span-12">
           <PhoneCollapse title={t("study.scheduleLabel")} summary={t("study.schedule.dueSummary", { count: weeklyTotal })}>
           <StudySchedulePanel
             schedule={weeklySchedule}

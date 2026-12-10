@@ -521,7 +521,7 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
           ) : null}
 
           <div className="grid grid-cols-12 gap-6 mt-6">
-            <div className="col-span-12 xl:col-span-8">
+            <div className="col-span-12">
               <StudyCasePanel
                 activeCase={activeCase}
                 loading={loading}
@@ -539,7 +539,7 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
                 canChooseNext={Boolean(queue.length || ranked.length)}
               />
             </div>
-            <div className="col-span-12 xl:col-span-4">
+            <div className="col-span-12">
               <PhoneCollapse title={t("study.scheduleLabel")} summary={t("study.schedule.dueSummary", { count: weeklyTotal })}>
               <StudySchedulePanel
                 schedule={weeklySchedule}
