@@ -336,3 +336,24 @@ describe("solveHistory: import/export", () => {
     }
   });
 });
+
+describe("lượt FMC trong lịch sử chung", () => {
+  it("lưu số nước, ghi chú và thời gian dùng; hiển thị theo số nước thay vì giờ", async () => {
+    const { formatSolveResult } = await import("./solveHistory");
+    const item = addSolveHistory({ elapsedMs: 31_000, inspectionMs: 0, input: solvedScramble, inputKind: "scramble", moves: 31, eventId: "333fm", solution: "R U", fmc: { timeUsedMs: 1_800_000, notes: "EO: F" } });
+    const [stored] = readSolveHistory();
+    expect(stored).toMatchObject({ id: item.id, eventId: "333fm", moves: 31, fmc: { timeUsedMs: 1_800_000, notes: "EO: F" } });
+    expect(formatSolveResult(stored)).toBe("31 bước");
+    window.localStorage.setItem("cfop-language", "en");
+    expect(formatSolveResult(stored)).toBe("31 moves");
+    expect(formatSolveResult({ ...stored, penalty: "DNF" })).toBe("DNF");
+  });
+
+  it("bỏ qua dữ liệu fmc hỏng và vẫn xuất/nhập được", () => {
+    importSolveHistory([validEntry({ eventId: "333fm", moves: 28, fmc: { timeUsedMs: "x", notes: 5 } })]);
+    expect(readSolveHistory()[0].fmc).toEqual({ timeUsedMs: 0, notes: "" });
+    const exported = exportSolveHistory();
+    importSolveHistory(exported);
+    expect(readSolveHistory()).toHaveLength(1);
+  });
+});

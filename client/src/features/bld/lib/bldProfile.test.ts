@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from "vitest";
-import { emptyBldProfile, gradeMemo, readBldProfile, reviewStreak, writeBldProfile } from "./bldProfile";
+import { emptyBldProfile, gradeMemo, practiceStats, readBldProfile, recordPracticeAttempt, reviewStreak, setLetterScheme, writeBldProfile } from "./bldProfile";
 
 const noon = (day: number) => new Date(2026, 7, day, 12).getTime();
 
@@ -26,5 +26,37 @@ describe("BLD review streak", () => {
     localStorage.setItem("cfop-bld-profile-v1", JSON.stringify(stored));
 
     expect(readBldProfile().reviewDays).toEqual(["2026-08-25"]);
+  });
+});
+
+describe("BLD profile v4: bảng chữ và luyện ghi nhớ", () => {
+  beforeEach(() => localStorage.clear());
+
+  it("hồ sơ cũ (v3) đọc ra bảng Speffz mặc định, ghi lại là version 4", () => {
+    localStorage.setItem("cfop-bld-profile-v1", JSON.stringify({ schema: "cfop-bld-profile", version: 3, dailyGoal: 5 }));
+    const profile = readBldProfile();
+    expect(profile.letterScheme.edgeLetters.join("")).toBe("ABCDEFGHIJKLMNOPQRSTUVWX");
+    expect(profile.practiceAttempts).toEqual([]);
+    writeBldProfile(profile);
+    expect(JSON.parse(localStorage.getItem("cfop-bld-profile-v1") ?? "{}").version).toBe(4);
+  });
+
+  it("lưu bảng chữ tuỳ chỉnh và bỏ qua bảng trùng chữ", () => {
+    const custom = setLetterScheme(emptyBldProfile(), { ...emptyBldProfile().letterScheme, edgeLetters: "abcdefghijklmnopqrstuvwx".split("").reverse(), edgeBuffer: 5 }, 1000);
+    writeBldProfile(custom);
+    const read = readBldProfile();
+    expect(read.letterScheme.edgeLetters[0]).toBe("X");
+    expect(read.letterScheme.edgeBuffer).toBe(5);
+    expect(read.letterSchemeUpdatedAt).toBe(1000);
+    const duplicate = setLetterScheme(emptyBldProfile(), { ...emptyBldProfile().letterScheme, edgeLetters: Array(24).fill("A") });
+    expect(duplicate.letterScheme.edgeLetters.join("")).toBe("ABCDEFGHIJKLMNOPQRSTUVWX");
+  });
+
+  it("ghi lượt luyện và thống kê", () => {
+    let profile = emptyBldProfile();
+    profile = recordPracticeAttempt(profile, { mode: "memo", ok: true, durationMs: 30_000, memoLength: 12 }, 10);
+    profile = recordPracticeAttempt(profile, { mode: "memo", ok: false, durationMs: 50_000, memoLength: 12 }, 20);
+    expect(practiceStats(profile, "memo")).toMatchObject({ total: 2, correct: 1, bestMs: 30_000 });
+    expect(practiceStats(profile, "review").total).toBe(0);
   });
 });

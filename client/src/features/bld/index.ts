@@ -6,3 +6,4 @@ export * from './lib/bldFullCatalog';
 export * from './lib/bldLearningPath';
 export * from './lib/bldProfile';
 export * from './lib/bldStudy';
+export * from './lib/bldMemoCheck';

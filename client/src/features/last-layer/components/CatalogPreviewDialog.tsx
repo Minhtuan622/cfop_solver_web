@@ -1,4 +1,4 @@
-import type { ComponentType } from "react";
+import type { ComponentType, ReactNode } from "react";
 import { IconButton } from "@/components/ui/StudioUI";
 import { Button } from "@/components/ui/Button";
 import {
@@ -25,6 +25,7 @@ export function CatalogPreviewDialog({
   onClose,
   onReplay,
   onStudy,
+  extra,
 }: {
   previewCase: CatalogExplorerCase | null;
   previewHint: string;
@@ -35,6 +36,8 @@ export function CatalogPreviewDialog({
   onClose: () => void;
   onReplay: () => void;
   onStudy: (catalogCase: CatalogExplorerCase) => void;
+  /** Phần thêm dưới công thức, ví dụ chọn công thức riêng. */
+  extra?: (catalogCase: CatalogExplorerCase) => ReactNode;
 }) {
   const { t } = useLanguage();
   return (
@@ -77,6 +80,7 @@ export function CatalogPreviewDialog({
                 {previewCase.algorithm}
               </code>
             </div>
+            {extra ? extra(previewCase) : null}
           </div>
         ) : null}
         <DialogFooter className="flex-col sm:flex-row">

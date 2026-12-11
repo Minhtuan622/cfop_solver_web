@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { StudyCasePanel } from "@/features/last-layer/components/StudyCasePanel";
 import { StudySchedulePanel } from "@/features/last-layer/components/StudySchedulePanel";
 import { BldCatalogPanel } from "./BldCatalogPanel";
+import { BldMemoPractice } from "./BldMemoPractice";
 import { loadBldCatalog, type BldStudyCase } from "../lib/bldCatalog";
 import { bldCaseKey } from "../lib/bldStudy";
 import {
@@ -287,6 +288,10 @@ export function BldStudyLab({
           />
           </PhoneCollapse>
         </div>
+      </div>
+
+      <div className="mt-6">
+        <BldMemoPractice />
       </div>
 
       <div className="mt-6">

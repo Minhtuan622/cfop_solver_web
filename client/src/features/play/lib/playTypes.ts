@@ -1,2 +1,2 @@
-export type PlayMode = "free" | "race";
+export type PlayMode = "free" | "race" | "patterns";
 export type RaceStatus = "idle" | "inspection" | "armed" | "solving";

@@ -5,3 +5,4 @@ export * from "./db/wca";
 export * from "./db/push";
 export * from "./db/alerts";
 export * from "./db/daily";
+export * from "./db/algorithms";

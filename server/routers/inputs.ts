@@ -22,6 +22,7 @@ export const cloudStateInput = z.object({
   layout: z.record(z.string().max(40), z.unknown()).refine(value => Object.keys(value).length <= 30, "Too many layout pages").optional(),
   bldProfile: z.unknown(),
   bldLearningPath: z.unknown(),
+  customAlgorithms: z.record(z.string().max(64), z.object({ algorithm: z.string().max(600), updatedAt: z.number().int().nonnegative() })).refine(value => Object.keys(value).length <= 2000, "Too many custom algorithms").optional(),
   twoByTwo: z.object({ study: z.unknown(), masteredCaseKeys: z.array(z.string().max(120)).max(1800) }).optional(),
   pyraminx: z.object({ study: z.unknown(), masteredCaseKeys: z.array(z.string().max(120)).max(1800) }).optional(),
   skewb: z.object({ study: z.unknown(), masteredCaseKeys: z.array(z.string().max(120)).max(1800) }).optional(),

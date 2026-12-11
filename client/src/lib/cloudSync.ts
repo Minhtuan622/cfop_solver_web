@@ -1,5 +1,6 @@
-import { type BldProfile, readBldProfile, writeBldProfile } from "@/features/bld/lib";
+import { type BldProfile, normalizeBldProfile, readBldProfile, writeBldProfile } from "@/features/bld/lib";
 import { readBldLearningPath, writeBldLearningPath, type BldLearningPathProgress } from "@/features/bld/lib";
+import { mergeCustomAlgorithms, normalizeCustomAlgorithms, readCustomAlgorithms, writeCustomAlgorithms, type CfopCustomAlgorithms } from "@/features/cfop/lib/cfopCustomAlgorithms";
 import { readLastLayerStudy, readMasteredCaseKeys, type StudyState, writeLastLayerStudy, writeMasteredCaseKeys } from "@/features/last-layer/lib";
 import { readTwoByTwoStudy, readMasteredTwoByTwoCaseKeys, type TwoByTwoStudyState, writeTwoByTwoStudy, writeMasteredTwoByTwoCaseKeys } from "@/features/twoByTwo/lib/twoByTwoStudy";
 import { readPyraminxStudy, readMasteredPyraminxCaseKeys, type PyraminxStudyState, writePyraminxStudy, writeMasteredPyraminxCaseKeys } from "@/features/pyraminx/lib/pyraminxStudy";
@@ -25,6 +26,8 @@ export type CfopCloudState = {
   lastLayer: { study: StudyState; masteredCaseKeys: string[] };
   bldProfile: BldProfile;
   bldLearningPath: BldLearningPathProgress;
+  /** Công thức riêng cho từng case CFOP, khoá theo id case. */
+  customAlgorithms?: CfopCustomAlgorithms;
   twoByTwo?: { study: TwoByTwoStudyState; masteredCaseKeys: string[] };
   pyraminx?: { study: PyraminxStudyState; masteredCaseKeys: string[] };
   skewb?: { study: SkewbStudyState; masteredCaseKeys: string[] };
@@ -75,6 +78,7 @@ export function createCfopCloudState(now = Date.now()): CfopCloudState {
     lastLayer: { study: readLastLayerStudy(), masteredCaseKeys: Array.from(readMasteredCaseKeys()) },
     bldProfile: readBldProfile(),
     bldLearningPath: readBldLearningPath(),
+    customAlgorithms: readCustomAlgorithms(),
     twoByTwo: {
       study: readTwoByTwoStudy(),
       masteredCaseKeys: Array.from(readMasteredTwoByTwoCaseKeys()),
@@ -185,7 +189,10 @@ function mergeLaneProgress<Study extends { records: Record<string, { lastReviewe
   };
 }
 
-function mergeBldProfile(local: BldProfile, remote: BldProfile, preferLocal: boolean): BldProfile {
+function mergeBldProfile(localRaw: BldProfile, remoteRaw: BldProfile, preferLocal: boolean): BldProfile {
+  // Dữ liệu cloud cũ chưa có letterScheme/practiceAttempts: chuẩn hoá trước khi gộp.
+  const local = normalizeBldProfile(localRaw);
+  const remote = normalizeBldProfile(remoteRaw);
   const preferredAlgorithms = { ...remote.preferredAlgorithms };
   for (const [key, value] of Object.entries(local.preferredAlgorithms)) {
     const existing = preferredAlgorithms[key];
@@ -203,7 +210,13 @@ function mergeBldProfile(local: BldProfile, remote: BldProfile, preferLocal: boo
   }
   const drill = new Map(remote.drillAttempts.map((item) => [item.id, item]));
   for (const item of local.drillAttempts) drill.set(item.id, item);
+  const practice = new Map(remote.practiceAttempts.map(item => [item.id, item]));
+  for (const item of local.practiceAttempts) practice.set(item.id, item);
+  const localSchemeNewer = local.letterSchemeUpdatedAt > remote.letterSchemeUpdatedAt || (local.letterSchemeUpdatedAt === remote.letterSchemeUpdatedAt && preferLocal);
   return {
+    letterScheme: localSchemeNewer ? local.letterScheme : remote.letterScheme,
+    letterSchemeUpdatedAt: Math.max(local.letterSchemeUpdatedAt, remote.letterSchemeUpdatedAt),
+    practiceAttempts: Array.from(practice.values()).sort((left, right) => right.createdAt - left.createdAt).slice(0, 400),
     preferredAlgorithms,
     memoRecords,
     pairCards,
@@ -240,6 +253,7 @@ export function mergeCfopCloudStates(local: CfopCloudState, remote: CfopCloudSta
       reviewDone: local.bldLearningPath.reviewDone || remote.bldLearningPath.reviewDone,
       lastStage: Math.max(local.bldLearningPath.lastStage, remote.bldLearningPath.lastStage),
     },
+    customAlgorithms: mergeCustomAlgorithms(normalizeCustomAlgorithms(local.customAlgorithms), normalizeCustomAlgorithms(remote.customAlgorithms), preferLocal),
     twoByTwo: mergeLaneProgress(local.twoByTwo, remote.twoByTwo, preferLocal),
     pyraminx: mergeLaneProgress(local.pyraminx, remote.pyraminx, preferLocal),
     skewb: mergeLaneProgress(local.skewb, remote.skewb, preferLocal),
@@ -260,6 +274,7 @@ export function applyCfopCloudState(state: CfopCloudState) {
   writeMasteredCaseKeys(new Set(state.lastLayer.masteredCaseKeys));
   writeBldProfile(state.bldProfile);
   writeBldLearningPath(state.bldLearningPath);
+  if (state.customAlgorithms) writeCustomAlgorithms(normalizeCustomAlgorithms(state.customAlgorithms));
   if (state.twoByTwo) {
     writeTwoByTwoStudy(state.twoByTwo.study);
     writeMasteredTwoByTwoCaseKeys(new Set(state.twoByTwo.masteredCaseKeys));

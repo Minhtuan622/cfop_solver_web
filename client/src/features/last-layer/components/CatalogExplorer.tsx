@@ -10,6 +10,7 @@ import {
   useMemo,
   useState,
   type ComponentType,
+  type ReactNode,
 } from "react";
 import { Button } from "@/components/ui/Button";
 import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
@@ -54,6 +55,10 @@ type Props = {
   focusStorageKey?: string;
   /** Dedicated catalog page: always open, no collapsible header. */
   standalone?: boolean;
+  /** Nút thêm cạnh ô tìm kiếm, ví dụ "In bảng". */
+  toolbarExtra?: ReactNode;
+  /** Phần thêm trong hộp xem case, ví dụ chọn công thức riêng. */
+  dialogExtra?: (catalogCase: CatalogExplorerCase) => ReactNode;
 };
 
 const keyOf = (catalogCase: CatalogExplorerCase) =>
@@ -75,6 +80,8 @@ export function CatalogExplorer({
   dialogReplayLabel,
   focusStorageKey,
   standalone = false,
+  toolbarExtra,
+  dialogExtra,
 }: Props) {
   const { t } = useLanguage();
   const phone = useMediaQuery(PHONE_FILTER_QUERY);
@@ -87,6 +94,10 @@ export function CatalogExplorer({
   const [selectionMode, setSelectionMode] = useState(false);
   const [selectedKeys, setSelectedKeys] = useState<Set<string>>(new Set());
 
+  /** Lấy bản mới nhất của case đang xem, để công thức vừa đổi hiện ngay trong hộp. */
+  const livePreviewCase = previewCase
+    ? (catalog.find(item => item.family === previewCase.family && item.id === previewCase.id) ?? previewCase)
+    : null;
   const [replayToken, setReplayToken] = useState(0);
   const DialogPreview = dialogPreview ?? Preview;
   const [focusSet, setFocusSet] = useState<string[]>(() =>
@@ -314,6 +325,7 @@ export function CatalogExplorer({
           }
           trailing={
             <span className="flex items-center gap-2">
+              {toolbarExtra}
               <IconButton
                 label={t("study.randomPractice")}
                 icon={<Dices className="text-base" />}
@@ -417,7 +429,7 @@ export function CatalogExplorer({
       </div>
 
       <CatalogPreviewDialog
-        previewCase={previewCase}
+        previewCase={livePreviewCase}
         previewHint={previewHint}
         DialogPreview={DialogPreview}
         replayToken={replayToken}
@@ -426,6 +438,7 @@ export function CatalogExplorer({
         onClose={() => setPreviewCase(null)}
         onReplay={() => setReplayToken(token => token + 1)}
         onStudy={selectCase}
+        extra={dialogExtra}
       />
     </details>
   );
