@@ -13,7 +13,7 @@ const OUT = join(ROOT, "client", "public", "diagrams", "fiveByFiveL2E");
 const S = 30;
 const G = 5;
 const RX = 5;
-const DIM = "#2a3048";
+const DIM = "#d3cab8";
 
 type FaceName = "U" | "B" | "F" | "L" | "R";
 type SolvedFace = FaceName | "D";
