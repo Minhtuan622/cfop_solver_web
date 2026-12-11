@@ -645,8 +645,8 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "cfop_algorithm_adoptions_submissionId_cfop_algorithm_submissions_id_fk": {
-          "name": "cfop_algorithm_adoptions_submissionId_cfop_algorithm_submissions_id_fk",
+        "cfop_algo_adoptions_submission_fk": {
+          "name": "cfop_algo_adoptions_submission_fk",
           "tableFrom": "cfop_algorithm_adoptions",
           "tableTo": "cfop_algorithm_submissions",
           "columnsFrom": [
