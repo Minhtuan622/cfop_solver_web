@@ -362,7 +362,8 @@ export function f2lSvg(state: string, id: string): string {
 }
 
 export function cubeStateSvg(state: string, n: number, views: readonly CubeView[]) {
-  return cubeViewsSvg(state, n, views, { muteSolved: true });
+  // on a 2x2 almost everything is already solved, greying it would leave nothing to read
+  return cubeViewsSvg(state, n, views, { muteSolved: n === 3 });
 }
 
 /** True when everything below the top layer is already solved. */
