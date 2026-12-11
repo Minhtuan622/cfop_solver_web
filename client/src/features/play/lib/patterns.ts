@@ -44,6 +44,9 @@ export const PLAY_PATTERNS: readonly PlayPattern[] = [
     nameEn: "Checkered superflip",
     algorithm: "U R2 F B R B2 R U2 L B2 R U' D' R2 F R' L B2 U2 F2 R2 L2 U2 D2 F2 B2",
   },
+  { id: "plus", nameVi: "Dấu cộng", nameEn: "Plus", algorithm: "U F B' L2 U2 L2 F' B U2 L2 U" },
+  { id: "x-pattern", nameVi: "Chữ X", nameEn: "X pattern", algorithm: "R2 L2 E2 S2" },
+  { id: "bars", nameVi: "Thanh ngang dọc", nameEn: "Crossed bars", algorithm: "U2 D2 M2 E2" },
   { id: "superflip", nameVi: "Superflip", nameEn: "Superflip", algorithm: "U R2 F B R B2 R U2 L B2 R U' D' R2 F R' L B2 U2 F2" },
 ];
 
