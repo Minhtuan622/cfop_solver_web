@@ -1,4 +1,4 @@
-import { CubeNet2x2 } from "./CubeNet2x2";
+import { CaseDiagram } from "@/features/last-layer/components/CaseDiagram";
 import { invertAlgorithm } from "@/lib/fastCube";
 import {
   CasePracticeEmpty,
@@ -63,7 +63,7 @@ export function TwoByTwoCasePanel({
       preview={
         view === "2d" ? (
           <div className="rounded-xl bg-surface-2 p-4 text-center">
-            <CubeNet2x2 state={activeCase.state} />
+            <CaseDiagram state={activeCase.state} id={activeCase.id} family={activeCase.family} label={activeCase.id} />
           </div>
         ) : (
           <LazyPuzzlePreview

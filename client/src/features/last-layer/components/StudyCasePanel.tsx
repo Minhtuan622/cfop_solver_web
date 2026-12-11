@@ -3,7 +3,7 @@ import { OptionsGroup, OptionsRow, OptionsSheet } from "@/components/common/Opti
 import { RoundButton } from "@/components/ui/DesignSystem";
 import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
 import { lazy, Suspense, useState } from "react";
-import { CubeNet } from "@/components/common/CubeNet";
+import { CaseDiagram } from "./CaseDiagram";
 import {
   SolveTimer,
   type TimerCompletion,
@@ -174,11 +174,11 @@ export function StudyCasePanel({
 
             {view === "2d" ? (
               <div className="rounded-xl bg-surface-2 p-4 text-center">
-                <CubeNet
+                <CaseDiagram
                   state={activeCase.state}
-                  lastLayerOnly={
-                    activeCase.family === "oll" || activeCase.family === "pll"
-                  }
+                  id={activeCase.id}
+                  family={activeCase.family}
+                  label={activeCase.id}
                 />
               </div>
             ) : (
