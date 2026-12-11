@@ -76,7 +76,7 @@ import {
   type SolveChoice,
   type OtherPuzzleId,
 } from "@/features/puzzle-solver";
-import { readBldProfile, writeBldProfile } from "@/features/bld";
+import { readBldProfile, writeBldProfile, bldExecutionMoves, useBldRuntimeCatalogs } from "@/features/bld";
 import {
   analyzeBldInBrowser,
   cancelSolverInBrowser,
@@ -147,12 +147,17 @@ export default function Home() {
     () => (puzzleResult?.solution ? puzzleResult.solution.split(" ") : []),
     [puzzleResult]
   );
-  const playbackSource = useMemo(
-    () => result ?? (puzzleResult ? { trace: puzzleMoves } : null),
-    [result, puzzleResult, puzzleMoves]
-  );
   const [bldResult, setBldResult] = useState<BldResult | null>(null);
   const [bldProfile, setBldProfile] = useState(() => readBldProfile());
+  const { catalogs: bldCatalogs } = useBldRuntimeCatalogs();
+  const bldMoves = useMemo(
+    () => (solverKind === "bld" && mode === "scramble" && bldResult ? bldExecutionMoves(bldResult.analysis, bldCatalogs, bldProfile) : []),
+    [solverKind, mode, bldResult, bldCatalogs, bldProfile]
+  );
+  const playbackSource = useMemo(
+    () => result ?? (puzzleResult ? { trace: puzzleMoves } : bldMoves.length ? { trace: bldMoves } : null),
+    [result, puzzleResult, puzzleMoves, bldMoves]
+  );
   const {
     cursor,
     setCursor,
@@ -224,7 +229,7 @@ export default function Home() {
   );
   const currentStepLabel = displayResult?.trace[cursor - 1]?.move;
   const activePhase = phaseAt(result, cursor);
-  const totalMoves = result?.trace.length ?? 0;
+  const totalMoves = result?.trace.length ?? bldMoves.length;
   const openingTelemetry = result?.opening;
   const lastLayerTelemetry = result?.last_layer;
   const openingOutcome = useMemo(() => openingOutcomeOf(result), [result]);
@@ -502,15 +507,15 @@ export default function Home() {
     setError("");
   };
 
-  const hasResult = Boolean(result);
+  const hasResult = Boolean(result) || bldMoves.length > 0;
   const bldDisplayState = bldResult
     ? mode === "state"
       ? bldResult.initial_state
       : wcaLettersToStudio(bldResult.initial_state)
     : undefined;
   const stageMoves = useMemo(
-    () => (result ? result.trace.map(step => step.move) : []),
-    [result]
+    () => (result ? result.trace.map(step => step.move) : bldMoves),
+    [result, bldMoves]
   );
   const stageSetup = result
     ? invertAlgorithm(stageMoves.join(" "))
@@ -525,10 +530,17 @@ export default function Home() {
       : activePhase
         ? simplePhase(activePhase.name, language)
         : t("home.solutionTitle");
+  const bldCycleTotal = bldResult ? bldResult.analysis.edges.execution_keys.length + bldResult.analysis.corners.execution_keys.length : 0;
+  const bldCycleNote =
+    language === "vi"
+      ? `Xoay theo công thức các vòng 3 đã có trong danh mục (không gồm parity/flip/twist hay vòng thiếu công thức). Dùng bảng Thực hiện bên phải để xem đủ ${bldCycleTotal} vòng.`
+      : `Plays the 3-cycle algorithms found in the catalog (no parity/flip/twist or cycles without an algorithm). Use the Execution tab for all ${bldCycleTotal} cycles.`;
   const solutionSubtitle =
     solverKind === "bld"
       ? bldResult
-        ? t("home.memoSeparated")
+        ? bldMoves.length
+          ? bldCycleNote
+          : t("home.memoSeparated")
         : t("home.memoStudioOnly")
       : currentStep
         ? `${t("guide.move")}: ${currentStepLabel ?? currentStep.move}`
@@ -537,9 +549,8 @@ export default function Home() {
           : t("guide.help");
   const solutionMove =
     solverKind === "bld"
-      ? bldResult
-        ? `${bldResult.analysis.edges.memo.length} / ${bldResult.analysis.corners.memo.length}`
-        : "—"
+      ? bldMoves[cursor - 1] ??
+        (bldResult ? `${bldResult.analysis.edges.memo.length} / ${bldResult.analysis.corners.memo.length}` : "—")
       : (currentStepLabel ?? currentStep?.move ?? "—");
 
   const firstStepsBanner =
@@ -996,7 +1007,7 @@ export default function Home() {
             }
           />
 
-          {mode === "state" && !hasResult ? null : (
+          {mode === "state" && !hasResult && !bldResult ? null : (
           <div>
             <SolverSolutionPanel
               view={cubeView}
@@ -1004,7 +1015,7 @@ export default function Home() {
               title={solutionTitle}
               subtitle={solutionSubtitle}
               eyebrow={
-                solverKind === "bld"
+                solverKind === "bld" && !bldMoves.length
                   ? language === "vi"
                     ? "3-STYLE · GHI NHỚ"
                     : "3-STYLE · MEMO"
@@ -1047,7 +1058,7 @@ export default function Home() {
                   puzzle="3x3x3"
                   setup={stageSetup}
                   moves={stageMoves}
-                  cursor={solverKind === "bld" ? 0 : cursor}
+                  cursor={cursor}
                   direction={cubeMotion.direction}
                   motionId={cubeMotion.id}
                   speed={playbackSpeed}
