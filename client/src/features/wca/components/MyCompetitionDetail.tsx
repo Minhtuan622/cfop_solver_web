@@ -1,3 +1,5 @@
+import { Link } from "wouter";
+import { buttonClass } from "@/components/ui/Button";
 import { ExternalLink } from "@/components/ui/Icon";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { wcaEventShortName } from "@/lib/wcaEvents";
@@ -244,6 +246,7 @@ export function Team({ info }: { info: CompetitionInfo }) {
 
 export function Links({ info }: { info: CompetitionInfo }) {
   const { t } = useLanguage();
+  const started = info.startDate <= new Date().toISOString().slice(0, 10);
   const links = [
     { href: info.wcaUrl, label: t("wca.mine.link.wca") },
     { href: info.liveUrl, label: t("wca.mine.link.live") },
@@ -253,6 +256,11 @@ export function Links({ info }: { info: CompetitionInfo }) {
   return (
     <section>
       <Heading>{t("wca.mine.links")}</Heading>
+      {started ? (
+        <Link href={`/wca/live/${encodeURIComponent(info.id)}`} className={`${buttonClass("primary", "md")} mb-3 w-full justify-center`}>
+          {t("wca.mine.watchLiveOurs")}
+        </Link>
+      ) : null}
       <ul className="m-0 flex list-none flex-wrap gap-x-5 gap-y-2 p-0 text-sm">
         {links.map(link => (
           <li key={link.href}>

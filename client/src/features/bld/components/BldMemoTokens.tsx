@@ -10,10 +10,10 @@ export function BldMemoTokens({
   emptyLabel?: string;
 }) {
   return (
-    <section className="col-span-12 lg:col-span-6">
-      <div className="rounded-card bg-surface bg-surface-2 h-full">
-        <div className="p-5 sm:p-6">
-          <div className="flex justify-between items-center">
+    <section>
+      <div className="rounded-panel bg-surface-2 h-full">
+        <div className="p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-sm font-semibold tracking-tight mb-0">
               {title}
             </h3>
@@ -21,7 +21,7 @@ export function BldMemoTokens({
               Buffer {buffer}
             </span>
           </div>
-          <div className="flex flex-wrap gap-1 mt-4">
+          <div className="flex flex-wrap gap-1.5 mt-3">
             {memo.length ? (
               memo.map((pair, index) => (
                 <span

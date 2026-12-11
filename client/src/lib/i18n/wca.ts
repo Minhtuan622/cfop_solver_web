@@ -255,6 +255,7 @@ export const wcaWords: Dictionary = {
   "wca.mine.closesIn": ["Còn {count} ngày", "In {count} days"],
   "wca.mine.registerOnWca": ["Đăng ký trên WCA", "Register on WCA"],
   "wca.mine.watchLive": ["Xem trực tiếp", "Watch live"],
+  "wca.mine.watchLiveOurs": ["Xem kết quả trực tiếp trên CFOP Solver", "Watch live results on CFOP Solver"],
   "wca.mine.openOnWca": ["Trang giải trên WCA", "Competition on WCA"],
   "wca.mine.reg.notYet": ["Chưa mở đăng ký", "Registration not open yet"],
   "wca.mine.reg.open": ["Đang mở đăng ký", "Registration open"],

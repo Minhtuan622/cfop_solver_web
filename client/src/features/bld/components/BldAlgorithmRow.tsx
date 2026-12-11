@@ -24,8 +24,8 @@ function algorithmText(
           ? "Đang đối chiếu danh mục…"
           : "Matching catalog…"
         : vi
-          ? "Chưa có kết quả khớp chính xác trong danh mục."
-          : "No exact catalog match.")
+          ? "Chưa có công thức khớp trong danh mục."
+          : "No catalog match yet.")
   );
 }
 
@@ -55,14 +55,14 @@ export function BldAlgorithmRow({
   const preferred = profile.preferredAlgorithms[key]?.algorithm;
   const active = preferred ?? catalogAlgorithm;
   return (
-    <article className="block px-4 py-3 text-sm">
+    <article className="block px-4 py-3 text-sm even:bg-surface-2">
       <div className="flex flex-wrap justify-between items-center gap-2">
         <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold leading-none tracking-wide bg-surface-3 text-ink">
           {label}
         </span>
         <strong className="font-mono break-words">{exactKey}</strong>
       </div>
-      <p className="font-mono break-words text-sm mt-2 mb-2">
+      <p className="mb-2 mt-2 break-words font-mono text-sm leading-relaxed">
         {preferred ? (
           <>
             <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold leading-none tracking-wide bg-success text-on-success mr-1">
@@ -75,7 +75,11 @@ export function BldAlgorithmRow({
         )}
       </p>
       {catalogAlgorithm && (
-        <div className="flex w-full items-stretch text-xs">
+        <details className="group text-xs" open={Boolean(preferred)}>
+          <summary className="cursor-pointer select-none font-semibold text-primary">
+            {vi ? "Công thức riêng của tôi" : "My own algorithm"}
+          </summary>
+          <div className="mt-2 flex w-full items-stretch">
           <Input
             aria-label={`${label} preferred algorithm`}
             value={preferred ?? ""}
@@ -96,7 +100,8 @@ export function BldAlgorithmRow({
               className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold leading-none transition focus-visible:ring-4 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50 bg-transparent text-danger hover:bg-danger-soft"
             />
           )}
-        </div>
+          </div>
+        </details>
       )}
     </article>
   );

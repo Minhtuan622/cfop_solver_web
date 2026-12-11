@@ -98,7 +98,7 @@ export function BldReport({
             ? "Tiếp tục học 3-Style trong Study"
             : "Continue 3-Style learning in Study"}
         </RouteLink>
-        <div className="grid grid-cols-12 gap-4">
+        <div className="grid grid-cols-1 gap-3">
           <BldMemoTokens
             title={vi ? "Ghi nhớ cạnh" : "Edge memo"}
             memo={plan.edges.memo}
@@ -230,8 +230,8 @@ export function BldReport({
             </div>
           )}
         </section>
-        <div className="grid grid-cols-12 gap-2 mt-4">
-          <div className="col-span-12 md:col-span-4">
+        <div className="mt-4 grid grid-cols-3 gap-2">
+          <div className="min-w-0">
             <StatTile
               label="Parity"
               value={special.parity ? (vi ? "CÓ" : "YES") : "—"}
@@ -239,7 +239,7 @@ export function BldReport({
               tone={special.parity ? "warning" : "default"}
             />
           </div>
-          <div className="col-span-12 md:col-span-4">
+          <div className="min-w-0">
             <StatTile
               label="Flip"
               value={
@@ -249,7 +249,7 @@ export function BldReport({
               tone={special.edge_flips.length > 0 ? "warning" : "default"}
             />
           </div>
-          <div className="col-span-12 md:col-span-4">
+          <div className="min-w-0">
             <StatTile
               label="Twist"
               value={
