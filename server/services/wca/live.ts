@@ -1,4 +1,5 @@
 import { fetchWcaLive, resolveWcaLiveCompetitionId, WcaApiError, type WcaCallerKey } from "./http";
+import { ongoingQueryWindow } from "../../../shared/wcaOngoing";
 import { getWcaCompetitions } from "./queries";
 import { getWcaCompetitionSchedule } from "./explore";
 import {
@@ -202,7 +203,7 @@ const isoDay = (date: Date) => date.toISOString().slice(0, 10);
 
 export async function getLiveCompetitions(caller: WcaCallerKey): Promise<WcaLiveCompetitionSummary[]> {
   const today = isoDay(new Date());
-  const list = await getWcaCompetitions({ start: today, end: today }, caller);
+  const list = await getWcaCompetitions(ongoingQueryWindow(today), caller);
   return list
     .filter(competition => competition.startDate <= today && competition.endDate >= today)
     .map(competition => {

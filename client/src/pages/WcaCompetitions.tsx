@@ -23,6 +23,7 @@ import {
   matchesQuery,
   toIsoDate,
 } from "@/features/wca";
+import { isRunningOn, ongoingQueryWindow } from "@shared/wcaOngoing";
 
 const TABS = ["calendar", "rankings", "community"] as const;
 type Tab = (typeof TABS)[number];
@@ -81,16 +82,14 @@ export default function WcaCompetitions() {
 
   const today = toIsoDate(now);
   const ongoingQuery = useQuery(trpc.wca.competitions.queryOptions(
-    { start: today, end: today, countryIso2: countryIso2 || null },
+    { ...ongoingQueryWindow(today), countryIso2: countryIso2 || null },
     { staleTime: 5 * 60 * 1000, refetchInterval: 5 * 60 * 1000, retry: 1 }
   ));
   const ongoingAll = useMemo(
     () =>
       (ongoingQuery.data ?? []).filter(
         competition =>
-          competition.status === "approved" &&
-          competition.startDate <= today &&
-          competition.endDate >= today
+          competition.status === "approved" && isRunningOn(competition, today)
       ),
     [ongoingQuery.data, today]
   );
