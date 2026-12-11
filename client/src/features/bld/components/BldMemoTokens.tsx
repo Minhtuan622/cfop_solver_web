@@ -11,7 +11,7 @@ export function BldMemoTokens({
 }) {
   return (
     <section>
-      <div className="rounded-panel bg-surface-2 h-full">
+      <div className="h-full rounded-panel bg-surface-2">
         <div className="p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-sm font-semibold tracking-tight mb-0">

@@ -24,8 +24,8 @@ function algorithmText(
           ? "Đang đối chiếu danh mục…"
           : "Matching catalog…"
         : vi
-          ? "Chưa có công thức khớp trong danh mục."
-          : "No catalog match yet.")
+          ? "Chưa có công thức"
+          : "No algorithm yet")
   );
 }
 
@@ -54,55 +54,43 @@ export function BldAlgorithmRow({
   const key = preferenceKey(type, exactKey);
   const preferred = profile.preferredAlgorithms[key]?.algorithm;
   const active = preferred ?? catalogAlgorithm;
+  const missing = !preferred && !active;
   return (
-    <article className="block px-4 py-3 text-sm even:bg-surface-2">
-      <div className="flex flex-wrap justify-between items-center gap-2">
-        <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold leading-none tracking-wide bg-surface-3 text-ink">
+    <article className="block px-3 py-2 text-sm even:bg-surface-2">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <span className="inline-flex items-center rounded-full bg-surface-3 px-2 py-0.5 text-[0.65rem] font-semibold leading-none tracking-wide text-ink">
           {label}
         </span>
-        <strong className="font-mono break-words">{exactKey}</strong>
-      </div>
-      <p className="mb-2 mt-2 break-words font-mono text-sm leading-relaxed">
-        {preferred ? (
-          <>
-            <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold leading-none tracking-wide bg-success text-on-success mr-1">
-              Profile
-            </span>
-            {preferred}
-          </>
-        ) : (
-          algorithmText(active, loading, failed, vi)
+        <strong className="font-mono">{exactKey}</strong>
+        {missing ? <span className="min-w-0 flex-1 text-xs text-muted">{algorithmText(active, loading, failed, vi)}</span> : null}
+        {catalogAlgorithm && (
+          <details className="ml-auto text-xs" open={Boolean(preferred)}>
+            <summary className="cursor-pointer select-none list-none font-semibold text-primary">{vi ? "Của tôi" : "Mine"}</summary>
+            <div className="mt-2 flex w-full items-stretch">
+              <Input
+                aria-label={`${label} preferred algorithm`}
+                value={preferred ?? ""}
+                onChange={event => onProfile(setPreferredAlgorithm(profile, key, event.target.value))}
+                placeholder={vi ? "Ưu tiên cá nhân (tùy chọn)" : "Personal preference (optional)"}
+              />
+              {preferred && (
+                <IconButton
+                  label={vi ? "Xóa ưu tiên" : "Clear preference"}
+                  icon={<X className="text-base" />}
+                  onClick={() => onProfile(setPreferredAlgorithm(profile, key, ""))}
+                  className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold leading-none transition focus-visible:ring-4 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50 bg-transparent text-danger hover:bg-danger-soft"
+                />
+              )}
+            </div>
+          </details>
         )}
-      </p>
-      {catalogAlgorithm && (
-        <details className="group text-xs" open={Boolean(preferred)}>
-          <summary className="cursor-pointer select-none font-semibold text-primary">
-            {vi ? "Công thức riêng của tôi" : "My own algorithm"}
-          </summary>
-          <div className="mt-2 flex w-full items-stretch">
-          <Input
-            aria-label={`${label} preferred algorithm`}
-            value={preferred ?? ""}
-            onChange={event =>
-              onProfile(setPreferredAlgorithm(profile, key, event.target.value))
-            }
-            placeholder={
-              vi
-                ? "Ưu tiên cá nhân (tùy chọn)"
-                : "Personal preference (optional)"
-            }
-          />
-          {preferred && (
-            <IconButton
-              label={vi ? "Xóa ưu tiên" : "Clear preference"}
-              icon={<X className="text-base" />}
-              onClick={() => onProfile(setPreferredAlgorithm(profile, key, ""))}
-              className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold leading-none transition focus-visible:ring-4 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50 bg-transparent text-danger hover:bg-danger-soft"
-            />
-          )}
-          </div>
-        </details>
-      )}
+      </div>
+      {!missing ? (
+        <p className="mb-0 mt-1 break-words font-mono text-sm leading-snug">
+          {preferred ? <span className="mr-1 rounded-full bg-success px-2 py-0.5 text-[0.65rem] font-semibold text-on-success">Profile</span> : null}
+          {preferred ?? active}
+        </p>
+      ) : null}
     </article>
   );
 }
