@@ -76,7 +76,7 @@ import {
   type SolveChoice,
   type OtherPuzzleId,
 } from "@/features/puzzle-solver";
-import { readBldProfile, writeBldProfile, bldExecutionMoves, useBldRuntimeCatalogs } from "@/features/bld";
+import { readBldProfile, writeBldProfile, planBldPlayback, useBldRuntimeCatalogs } from "@/features/bld";
 import {
   analyzeBldInBrowser,
   cancelSolverInBrowser,
@@ -89,6 +89,8 @@ import {
   type CrossColor,
   type SolverResult,
 } from "@/lib/solverRuntime";
+
+const EMPTY_MOVES: string[] = [];
 
 export default function Home() {
   const { language, t } = useLanguage();
@@ -150,10 +152,22 @@ export default function Home() {
   const [bldResult, setBldResult] = useState<BldResult | null>(null);
   const [bldProfile, setBldProfile] = useState(() => readBldProfile());
   const { catalogs: bldCatalogs } = useBldRuntimeCatalogs();
-  const bldMoves = useMemo(
-    () => (solverKind === "bld" && mode === "scramble" && bldResult ? bldExecutionMoves(bldResult.analysis, bldCatalogs, bldProfile) : []),
-    [solverKind, mode, bldResult, bldCatalogs, bldProfile]
-  );
+  const [bldPlan, setBldPlan] = useState<{ moves: string[]; solved: boolean } | null>(null);
+  useEffect(() => {
+    setBldPlan(null);
+    if (!(solverKind === "bld" && mode === "scramble" && bldResult && bldCatalogs)) return;
+    const timer = window.setTimeout(() => {
+      try {
+        setBldPlan(planBldPlayback({ scramble: savedScramble, catalogs: bldCatalogs, profile: bldProfile }));
+      } catch {
+        setBldPlan(null);
+      }
+    }, 30);
+    return () => window.clearTimeout(timer);
+    // chỉ tính lại khi có kết quả mới, không tính lại mỗi lần gõ công thức riêng
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [solverKind, mode, bldResult, bldCatalogs, savedScramble]);
+  const bldMoves = bldPlan?.moves ?? EMPTY_MOVES;
   const playbackSource = useMemo(
     () => result ?? (puzzleResult ? { trace: puzzleMoves } : bldMoves.length ? { trace: bldMoves } : null),
     [result, puzzleResult, puzzleMoves, bldMoves]
@@ -530,11 +544,10 @@ export default function Home() {
       : activePhase
         ? simplePhase(activePhase.name, language)
         : t("home.solutionTitle");
-  const bldCycleTotal = bldResult ? bldResult.analysis.edges.execution_keys.length + bldResult.analysis.corners.execution_keys.length : 0;
-  const bldCycleNote =
+    const bldCycleNote =
     language === "vi"
-      ? `Xoay theo công thức các vòng 3 đã có trong danh mục (không gồm parity/flip/twist hay vòng thiếu công thức). Dùng bảng Thực hiện bên phải để xem đủ ${bldCycleTotal} vòng.`
-      : `Plays the 3-cycle algorithms found in the catalog (no parity/flip/twist or cycles without an algorithm). Use the Execution tab for all ${bldCycleTotal} cycles.`;
+      ? "Khối xoay theo từng vòng 3 cạnh và góc (kèm parity, flip, twist). Công thức nào danh mục chưa có thì được tự tính bằng commutator, nên chuỗi này có thể khác công thức ở bảng Thực hiện."
+      : "The cube plays every edge and corner 3-cycle (plus parity, flip, twist). Algorithms missing from the catalog are generated as commutators, so this sequence can differ from the Execution tab.";
   const solutionSubtitle =
     solverKind === "bld"
       ? bldResult
@@ -1025,7 +1038,7 @@ export default function Home() {
               }
               move={solutionMove}
               moveLabel={
-                solverKind === "bld" ? t("home.edgesCorners") : t("guide.move")
+                solverKind === "bld" && !bldMoves.length ? t("home.edgesCorners") : t("guide.move")
               }
               turnCount={totalMoves}
               hasResult={hasResult}

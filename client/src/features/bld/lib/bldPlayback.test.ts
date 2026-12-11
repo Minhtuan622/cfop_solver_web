@@ -1,0 +1,33 @@
+import { describe, expect, it } from "vitest";
+import { applyFastMoves, isSolvedAnyOrientation, stateFromScramble } from "@/lib/fastCube";
+import type { BldRuntimeCatalogs } from "./bldExecution";
+import { cyclePermutation, findCycleAlgorithm } from "./bldCycleSearch";
+import { planBldPlayback } from "./bldPlayback";
+
+const emptyCatalogs = { edge: {}, corner: {}, parity: {}, flip: {}, twist: {} } as unknown as BldRuntimeCatalogs;
+
+describe("planBldPlayback", () => {
+  it("solves a 3-cycle scramble with generated commutators only", () => {
+    const scramble = "R U R' U' R' F R2 U' R' U' R U R' F'";
+    const plan = planBldPlayback({ scramble, catalogs: emptyCatalogs, profile: { preferredAlgorithms: {} } });
+    expect(plan.solved).toBe(true);
+    expect(isSolvedAnyOrientation(applyFastMoves(stateFromScramble(scramble), plan.moves.join(" ")))).toBe(true);
+  }, 30_000);
+
+  it("fixes parity cases", () => {
+    const scramble = "R U R' F' R U R' U' R' F R2 U' R' U'";
+    const plan = planBldPlayback({ scramble, catalogs: emptyCatalogs, profile: { preferredAlgorithms: {} } });
+    expect(plan.solved).toBe(true);
+  }, 30_000);
+});
+
+describe("cycle search", () => {
+  it("finds an algorithm whose effect is exactly the requested corner 3-cycle", () => {
+    const perm = cyclePermutation("corner", ["A", "M", "N"]);
+    const algorithm = findCycleAlgorithm("corner", perm);
+    expect(algorithm).not.toBeNull();
+    const labels = Array.from({ length: 54 }, (_, index) => String.fromCharCode(0x4e00 + index)).join("");
+    const after = applyFastMoves(labels, (algorithm as string[]).join(" "));
+    perm.forEach((target, source) => expect(after[target]).toBe(labels[source]));
+  }, 30_000);
+});

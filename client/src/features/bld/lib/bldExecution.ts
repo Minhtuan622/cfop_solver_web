@@ -167,23 +167,3 @@ export function parityKeyOf(
     ];
   return edge && corner ? `${edge}${corner}` : "";
 }
-
-const PLAYABLE_MOVE = /^(?:[URFDLB]w?|[urfdlb]|[MESxyz])(?:2'?|'|2)?$/;
-
-/** Ghép công thức của từng vòng 3 (cạnh rồi góc) thành một chuỗi nước đi để xoay khối 3D. Bỏ qua vòng chưa có công thức; parity/flip/twist không được ghép. */
-export function bldExecutionMoves(
-  analysis: { edges: { execution_keys: string[] }; corners: { execution_keys: string[] } },
-  catalogs: BldRuntimeCatalogs | null,
-  profile: { preferredAlgorithms: Record<string, { algorithm: string }> }
-): string[] {
-  if (!catalogs) return [];
-  const moves: string[] = [];
-  const append = (kind: "edge" | "corner", key: string) => {
-    const text = profile.preferredAlgorithms[`${kind}:${key}`]?.algorithm ?? catalogs[kind][key];
-    const tokens = text?.split(/\s+/).filter(Boolean) ?? [];
-    if (tokens.length && tokens.every(token => PLAYABLE_MOVE.test(token))) moves.push(...tokens);
-  };
-  analysis.edges.execution_keys.forEach(key => append("edge", key));
-  analysis.corners.execution_keys.forEach(key => append("corner", key));
-  return moves;
-}
