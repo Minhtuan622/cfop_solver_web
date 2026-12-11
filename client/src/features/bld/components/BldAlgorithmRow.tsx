@@ -24,8 +24,8 @@ function algorithmText(
           ? "Đang đối chiếu danh mục…"
           : "Matching catalog…"
         : vi
-          ? "Chưa có công thức"
-          : "No algorithm yet")
+          ? "Kiểu twist, xem tab Đặc biệt"
+          : "Twist case, see the Special tab")
   );
 }
 
@@ -39,6 +39,7 @@ export function BldAlgorithmRow({
   loading,
   failed,
   language,
+  generated = false,
 }: {
   type: "edge" | "corner" | "parity" | "flip" | "twist";
   label: string;
@@ -49,6 +50,7 @@ export function BldAlgorithmRow({
   loading: boolean;
   failed: boolean;
   language: "vi" | "en";
+  generated?: boolean;
 }) {
   const vi = language === "vi";
   const key = preferenceKey(type, exactKey);
@@ -62,6 +64,11 @@ export function BldAlgorithmRow({
           {label}
         </span>
         <strong className="font-mono">{exactKey}</strong>
+        {generated && !preferred ? (
+          <span className="rounded-full bg-primary-soft px-2 py-0.5 text-[0.65rem] font-semibold leading-none text-primary" title={vi ? "Danh mục chưa có, app tự tính bằng commutator" : "Not in the catalog; generated as a commutator"}>
+            {vi ? "Tự tính" : "Generated"}
+          </span>
+        ) : null}
         {missing ? <span className="min-w-0 flex-1 text-xs text-muted">{algorithmText(active, loading, failed, vi)}</span> : null}
         {catalogAlgorithm && (
           <details className="ml-auto text-xs" open={Boolean(preferred)}>

@@ -109,3 +109,10 @@ export function findCycleAlgorithm(kind: CycleKind, perm: Perm): string[] | null
   const table = (tables[kind] ??= buildTable(kind));
   return table.get(permKey(perm)) ?? null;
 }
+
+/** Công thức tự tính (setup + commutator) cho khoá vòng 3 như "CGH"; `null` nếu không có. */
+export function generateCycleAlgorithm(kind: CycleKind, key: string): string | null {
+  const perm = cyclePermutation(kind, Array.from(key) as [string, string, string]);
+  if (new Set(perm).size !== 54) return null;
+  return findCycleAlgorithm(kind, perm)?.join(" ") ?? null;
+}

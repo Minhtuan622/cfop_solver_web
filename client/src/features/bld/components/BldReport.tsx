@@ -1,11 +1,12 @@
 import { ExternalLink, Link2, ShieldCheck } from "@/components/ui/Icon";
 import { SkeletonList } from "@/components/ui/StudioUI";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link as RouteLink } from "wouter";
 import type { BldResult } from "@/lib/solverRuntime";
 import type { BldProfile } from "../lib/bldProfile";
 import { flipPairsOf, parityKeyOf, twistKeyOf } from "../lib/bldExecution";
 import { useBldRuntimeCatalogs } from "../lib/useBldRuntimeCatalogs";
+import { generateCycleAlgorithm } from "../lib/bldCycleSearch";
 import { BldAlgorithmRow } from "./BldAlgorithmRow";
 import { BldMemoTokens } from "./BldMemoTokens";
 import { BldParityPicker } from "./BldParityPicker";
@@ -34,22 +35,49 @@ export function BldReport({
   ]);
   const plan = result.analysis;
   const special = plan.special;
+  const [generated, setGenerated] = useState<Record<string, string>>({});
+  const missingKeys = useMemo(
+    () =>
+      catalogs
+        ? [
+            ...plan.edges.execution_keys.filter(key => !catalogs.edge[key]).map(key => ["edge", key] as const),
+            ...plan.corners.execution_keys.filter(key => !catalogs.corner[key]).map(key => ["corner", key] as const),
+          ]
+        : [],
+    [catalogs, plan]
+  );
+  useEffect(() => {
+    if (tab !== "execution" || !missingKeys.length) return;
+    const timer = window.setTimeout(() => {
+      setGenerated(
+        Object.fromEntries(
+          missingKeys.flatMap(([kind, key]) => {
+            const algorithm = generateCycleAlgorithm(kind, key);
+            return algorithm ? [[`${kind}:${key}`, algorithm]] : [];
+          })
+        )
+      );
+    }, 30);
+    return () => window.clearTimeout(timer);
+  }, [tab, missingKeys]);
   const executions = useMemo(
     () => [
       ...plan.edges.execution_keys.map(key => ({
         type: "edge" as const,
         label: vi ? "CẠNH" : "EDGE",
         key,
-        algorithm: catalogs?.edge[key],
+        algorithm: catalogs?.edge[key] ?? generated[`edge:${key}`],
+        generated: !catalogs?.edge[key] && Boolean(generated[`edge:${key}`]),
       })),
       ...plan.corners.execution_keys.map(key => ({
         type: "corner" as const,
         label: vi ? "GÓC" : "CORNER",
         key,
-        algorithm: catalogs?.corner[key],
+        algorithm: catalogs?.corner[key] ?? generated[`corner:${key}`],
+        generated: !catalogs?.corner[key] && Boolean(generated[`corner:${key}`]),
       })),
     ],
-    [catalogs, plan, vi]
+    [catalogs, plan, vi, generated]
   );
   const flipPairs = useMemo(
     () => flipPairsOf(special.edge_flips),
@@ -114,7 +142,7 @@ export function BldReport({
           ) : executions.length ? (
             <div className="overflow-hidden rounded-panel bg-surface">
               {executions.map((entry, index) => (
-                <BldAlgorithmRow key={`${entry.label}-${entry.key}-${index}`} type={entry.type} label={entry.label} exactKey={entry.key} catalogAlgorithm={entry.algorithm} {...rowProps} />
+                <BldAlgorithmRow key={`${entry.label}-${entry.key}-${index}`} type={entry.type} label={entry.label} exactKey={entry.key} catalogAlgorithm={entry.algorithm} generated={entry.generated} {...rowProps} />
               ))}
             </div>
           ) : (
