@@ -3,6 +3,7 @@ import { accountRouter } from "./routers/account";
 import { competitionRouter } from "./routers/competition";
 import { dailyRouter } from "./routers/daily";
 import { pushRouter } from "./routers/push";
+import { algorithmsRouter } from "./routers/algorithms";
 import { alertsRouter } from "./routers/alerts";
 import { telemetryRouter } from "./routers/telemetry";
 import { wcaRouter } from "./routers/wca";
@@ -14,6 +15,7 @@ export const appRouter = router({
   push: pushRouter,
   alerts: alertsRouter,
   daily: dailyRouter,
+  algorithms: algorithmsRouter,
   telemetry: telemetryRouter,
 });
 

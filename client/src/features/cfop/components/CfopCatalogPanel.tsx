@@ -9,7 +9,15 @@ import {
   CatalogExplorer,
   type CatalogExplorerPreviewProps,
 } from "@/features/last-layer/components/CatalogExplorer";
+import { Button } from "@/components/ui/Button";
+import { Printer } from "@/components/ui/Icon";
 import type { CfopCatalogCase } from "../lib/cfopCatalog";
+import { CFOP_CASES } from "../lib/cfopCatalogData";
+import type { CfopCustomAlgorithms } from "../lib/cfopCustomAlgorithms";
+import { CfopAlgorithmEditor } from "./CfopAlgorithmEditor";
+import { CfopSheetDialog } from "./CfopSheetDialog";
+
+const DEFAULT_ALGORITHMS = new Map(CFOP_CASES.map(row => [row.id, row.algorithm]));
 
 const LAST_LAYER_FAMILIES = new Set(["oll", "pll", "coll", "ollcp", "oh-oll", "oh-pll"]);
 
@@ -104,16 +112,26 @@ export function CfopCatalogPanel({
   activeCase,
   onSelect,
   onMasteredChange,
+  customAlgorithms,
+  onCustomAlgorithmChange,
+  practicedKeys,
 }: {
   cases: readonly CfopCatalogCase[];
   masteredKeys: Set<string>;
   activeCase: CfopCatalogCase | null;
   onSelect: (item: CfopCatalogCase) => void;
   onMasteredChange?: (keys: Set<string>) => void;
+  customAlgorithms: CfopCustomAlgorithms;
+  /** Đổi công thức riêng của một case; chuỗi rỗng là về mặc định. */
+  onCustomAlgorithmChange: (caseId: string, algorithm: string) => void;
+  /** Khoá `family:id` của các case đã có lịch sử luyện. */
+  practicedKeys: ReadonlySet<string>;
 }) {
   const { t } = useLanguage();
   const [family, setFamily] = useState<string>("all");
+  const [sheetOpen, setSheetOpen] = useState(false);
   return (
+    <>
     <CatalogExplorer
       catalog={cases}
       family={family}
@@ -129,6 +147,32 @@ export function CfopCatalogPanel({
       dialogReplayLabel={t("study.replayAlgorithm")}
       catalogTitle={t("cfop.catalogTitle")}
       previewHint={t("study.previewHintReplay")}
+      toolbarExtra={
+        <Button size="sm" variant="soft" icon={<Printer className="text-base" aria-hidden="true" />} onClick={() => setSheetOpen(true)}>
+          {t("cfop.sheet.open")}
+        </Button>
+      }
+      dialogExtra={item => {
+        const defaultAlgorithm = DEFAULT_ALGORITHMS.get(item.id);
+        if (!defaultAlgorithm) return null;
+        return (
+          <CfopAlgorithmEditor
+            caseId={item.id}
+            defaultAlgorithm={defaultAlgorithm}
+            customAlgorithm={customAlgorithms[item.id]?.algorithm ?? ""}
+            onChange={algorithm => onCustomAlgorithmChange(item.id, algorithm)}
+          />
+        );
+      }}
     />
+    <CfopSheetDialog
+      open={sheetOpen}
+      onOpenChange={setSheetOpen}
+      cases={cases}
+      custom={customAlgorithms}
+      practicedKeys={practicedKeys}
+      masteredKeys={masteredKeys}
+    />
+    </>
   );
 }

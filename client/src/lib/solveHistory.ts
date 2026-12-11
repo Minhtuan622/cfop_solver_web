@@ -11,6 +11,7 @@ import { formatMultiBlindTime, multiBlindResult, type MultiBlindAttempt } from "
 import { normalizeTimerEventId, type TimerEventId } from "./timerEvents";
 import { readSolverSettings } from "./appSettings";
 import { orientForCross, scrambledState } from "./scrambleOrientation";
+import { translate } from "./i18n";
 
 export const SPLIT_PHASES = ["Cross", "F2L", "OLL", "PLL"] as const;
 export type SplitPhase = (typeof SPLIT_PHASES)[number];
@@ -33,6 +34,8 @@ export type SolveHistoryEntry = {
   source?: SolveSource;
   multiBlind?: MultiBlindAttempt;
   multiBlindScrambles?: string[];
+  /** Lượt FMC: `moves` là số nước (OBTM), `elapsedMs` = moves × 1000 như csTimer để thống kê/xếp hạng dùng chung; đây là thời gian dùng thật và ghi chú. */
+  fmc?: { timeUsedMs: number; notes: string };
   /** Phiên chứa lượt giải; thiếu nghĩa là phiên "Mặc định" của event. */
   sessionId?: string;
   deletedAt?: number;
@@ -132,6 +135,14 @@ const multiBlindScramblesSchema = z
   .optional()
   .catch(() => undefined);
 
+const fmcSchema = z
+  .object({
+    timeUsedMs: nonNegativeNumber().transform(value => Math.round(value)).catch(0),
+    notes: z.string().transform(value => value.slice(0, 20_000)).catch(""),
+  })
+  .optional()
+  .catch(undefined);
+
 const solveHistoryEntrySchema = z.object({
   id: z.string().min(1).catch(() => crypto.randomUUID()),
   createdAt: finiteNumber().catch(() => Date.now()),
@@ -153,6 +164,7 @@ const solveHistoryEntrySchema = z.object({
   source: z.enum(["manual", "bluetooth", "smartcube", "video"]).optional().catch(undefined),
   multiBlind: multiBlindSchema,
   multiBlindScrambles: multiBlindScramblesSchema,
+  fmc: fmcSchema,
   sessionId: z.string().min(1).max(64).optional().catch(undefined),
   deletedAt: finiteNumber().min(0).optional().catch(undefined),
 });
@@ -315,8 +327,15 @@ export function formatSolveTime(ms: number) {
   return `${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}.${(centis % 100).toString().padStart(2, "0")}`;
 }
 export function formatTimerReadout(ms: number) { return formatSolveTime(Math.max(0, ms)); }
+export const isFmcEntry = (entry: Pick<SolveHistoryEntry, "eventId">) => entry.eventId === "333fm";
+/** Số nước FMC kèm đơn vị theo ngôn ngữ đang chọn. */
+export function fmcMoveLabel(moves: number) {
+  const language = typeof localStorage !== "undefined" && localStorage.getItem("cfop-language") === "en" ? "en" : "vi";
+  return translate(language, "timer.fmc.moveCount", { count: moves });
+}
 export function formatSolveResult(entry: SolveHistoryEntry) {
   const time = effectiveTime(entry);
+  if (isFmcEntry(entry)) return time === null ? "DNF" : fmcMoveLabel(entry.moves);
   if (entry.multiBlind) {
     const result = multiBlindResult(entry.multiBlind, entry.elapsedMs);
     const summary = `${result.solved}/${result.attempted} · ${result.score}đ · ${formatMultiBlindTime(entry.elapsedMs)}`;

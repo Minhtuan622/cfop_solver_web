@@ -89,6 +89,7 @@ import { SessionBar } from "@/features/timer/components/SessionBar";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { ScrambleSpeakButton } from "@/features/timer/components/ScrambleSpeakButton";
 import { CrossLengthStrip } from "@/features/timer/components/CrossLengthStrip";
+import { FmcPanel, type FmcSubmission } from "@/features/timer/components/FmcPanel";
 import { MultiBlindAttemptPanel } from "@/features/timer/components/MultiBlindAttemptPanel";
 import { TimerAnalyticsPanel } from "@/features/timer/components/TimerAnalyticsPanel";
 import { TimerCubeNetDialog } from "@/features/timer/components/TimerCubeNetDialog";
@@ -208,6 +209,7 @@ export default function TimerLab() {
   }, [timerRunning]);
   const isThreeByThree = isThreeByThreeEvent(eventId);
   const isMultiBlind = eventId === "333mbf";
+  const isFmc = eventId === "333fm";
   const practiceEvent = eventId === "333" || eventId === "333oh";
   const multiBlindReady =
     multiBlindScrambles.length === multiBlindAttempted &&
@@ -452,6 +454,25 @@ export default function TimerLab() {
     setEntries(previous => [item, ...previous].slice(0, 500));
     void nextScramble(false);
   };
+  const saveFmc = (submission: FmcSubmission) => {
+    const item = addSolveHistory({
+      // Như csTimer: số nước × 1000 nằm ở elapsedMs để thống kê dùng chung; thời gian thật nằm trong `fmc`.
+      elapsedMs: (submission.moves ?? 0) * 1000,
+      inspectionMs: 0,
+      penalty: submission.moves === null ? "DNF" : "none",
+      phaseSplits: [],
+      input: submission.scramble,
+      inputKind: "scramble",
+      moves: submission.moves ?? 0,
+      solution: submission.solution,
+      tags: [],
+      eventId,
+      fmc: { timeUsedMs: submission.timeUsedMs, notes: submission.notes },
+      ...(activeSessionId !== DEFAULT_SESSION_ID ? { sessionId: activeSessionId } : {}),
+    });
+    announceRecords(detectPersonalRecords(eventEntries, item));
+    setEntries(previous => [item, ...previous].slice(0, 500));
+  };
   const saveMultiBlind = () => {
     if (!pendingMultiBlind || !multiBlindReady) return;
     const multiBlind = {
@@ -577,7 +598,7 @@ export default function TimerLab() {
       latestEfficiency={latestEfficiency}
     />
   );
-  const stageScramble = !isMultiBlind && !scrambleLoading && !smartCubeActive && !bleTimer;
+  const stageScramble = !isMultiBlind && !isFmc && !scrambleLoading && !smartCubeActive && !bleTimer;
   const scrambleBlock = (
               <div
                 data-focus-hide
@@ -712,7 +733,7 @@ export default function TimerLab() {
                   {practiceBar}
                 </div>
               ) : null}
-              {stageScramble ? null : <div className="mt-6 short:mt-2">{scrambleBlock}</div>}
+              {stageScramble || isFmc ? null : <div className="mt-6 short:mt-2">{scrambleBlock}</div>}
               <div className="mt-5 short:mt-1">
                 <div>
                   <div data-focus-hide>
@@ -729,7 +750,15 @@ export default function TimerLab() {
                       />
                     )}
                   </div>
-                  {scrambleLoading ? (
+                  {isFmc ? (
+                    <FmcPanel
+                      scramble={scramble}
+                      loading={scrambleLoading}
+                      entries={eventEntries}
+                      onSubmit={saveFmc}
+                      onNextScramble={() => void nextScramble(false)}
+                    />
+                  ) : scrambleLoading ? (
                     <div className="rounded-card bg-surface p-5 sm:p-6 text-center">
                       <span className="block h-3 rounded-full bg-surface-3 w-8/12 mx-auto" />
                       <span className="block h-3 rounded-full bg-surface-3 w-5/12 mx-auto mt-4" />

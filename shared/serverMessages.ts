@@ -21,6 +21,11 @@ export const serverMessageKeys: Record<string, string> = {
   "Thông báo WCA chưa được bật trên máy chủ.": "alerts.error.unavailable",
   "CFOP_ACCOUNT_REQUIRED": "account.error.required",
 
+  "Công thức này không giải đúng case đã chọn.": "algorithm.error.wrong",
+  "Công thức không hợp lệ hoặc có ký hiệu chưa hỗ trợ.": "algorithm.error.invalid",
+  "Case này không tồn tại.": "algorithm.error.caseMissing",
+  "Bạn đã gửi quá nhiều công thức hôm nay. Hãy thử lại vào ngày mai.": "algorithm.error.dailyLimit",
+
   "Dữ liệu đồng bộ quá lớn. Hãy xuất backup cục bộ trước.": "profile.errorSyncTooLarge",
 
   "Mật khẩu cần ít nhất 10 ký tự.": "common.error.passwordTooShort",

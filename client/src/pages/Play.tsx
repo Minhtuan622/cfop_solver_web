@@ -12,6 +12,8 @@ import { PlayHistoryPanel } from "@/features/play/components/PlayHistoryPanel";
 import { PlayKeysPanel } from "@/features/play/components/PlayKeysPanel";
 import { PlayModeTabs } from "@/features/play/components/PlayModeTabs";
 import { PlayPuzzleTabs } from "@/features/play/components/PlayPuzzleTabs";
+import { PlayPatternsPanel } from "@/features/play/components/PlayPatternsPanel";
+import { CubeNet } from "@/components/common/CubeNet";
 import { PlayRacePanel } from "@/features/play/components/PlayRacePanel";
 import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
 import type { PlayMode, RaceStatus } from "@/features/play/lib/playTypes";
@@ -20,6 +22,12 @@ import { buttonClass } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Cube3DGuide } from "@/components/common/Cube3DGuide";
+import {
+  matchesPatternAnyRotation,
+  patternState,
+  readPatternParam,
+  type PlayPattern,
+} from "@/features/play/lib/patterns";
 import {
   isPlayMoveAllowed,
   isPlaySolved,
@@ -59,8 +67,13 @@ const PLAY_LAYOUT_BLOCKS: readonly BlockDef[] = [
 ];
 
 export default function PlayPage() {
-  const { t } = useLanguage();
-  const [mode, setMode] = useState<PlayMode>("free");
+  const { t, language } = useLanguage();
+  const [patternId, setPatternId] = useState<string | null>(() =>
+    typeof window === "undefined" ? null : readPatternParam(window.location.search),
+  );
+  const [mode, setMode] = useState<PlayMode>(() => (patternId ? "patterns" : "free"));
+  const [patternTarget, setPatternTarget] = useState<PlayPattern | null>(null);
+  const patternTargetRef = useRef<PlayPattern | null>(null);
   const [puzzle, setPuzzle] = useState<PlayPuzzle>(readPlayPuzzle);
   const [state, setState] = useState(() => playSolvedState(puzzle));
   const stateRef = useRef(state);
@@ -163,6 +176,36 @@ export default function PlayPage() {
       moveCountRef.current += 1;
       setMoveCount(moveCountRef.current);
     }
+    checkPatternTarget(next);
+  };
+
+  const checkPatternTarget = (cubeState: string) => {
+    const target = patternTargetRef.current;
+    if (!target || puzzle !== "333" || !matchesPatternAnyRotation(cubeState, patternState(target))) return;
+    toast.success(t("play.patternMatched", { name: language === "vi" ? target.nameVi : target.nameEn }));
+    updatePatternTarget(null);
+  };
+
+  const updatePatternTarget = (target: PlayPattern | null) => {
+    patternTargetRef.current = target;
+    setPatternTarget(target);
+  };
+
+  const selectPattern = (id: string | null) => {
+    setPatternId(id);
+    if (typeof window === "undefined") return;
+    window.history.replaceState(null, "", id ? `/play?pattern=${encodeURIComponent(id)}` : "/play");
+  };
+
+  const practicePattern = (pattern: PlayPattern) => {
+    if (puzzle !== "333") {
+      writePlayPuzzle("333");
+      setPuzzle("333");
+    }
+    setMode("free");
+    resetCube(false, "333");
+    updatePatternTarget(pattern);
+    selectPattern(null);
   };
 
   const dispatchMove = (token: string, rotation: boolean) => {
@@ -260,7 +303,7 @@ export default function PlayPage() {
 
   const handlerRef = useRef<(event: KeyboardEvent) => void>(() => undefined);
   handlerRef.current = event => {
-    if (clearOpen) return;
+    if (clearOpen || mode === "patterns") return;
     const target = event.target as HTMLElement | null;
     if (
       target &&
@@ -313,6 +356,8 @@ export default function PlayPage() {
     if (next === mode) return;
     setMode(next);
     resetCube(false);
+    if (next !== "patterns") selectPattern(null);
+    if (next === "race") updatePatternTarget(null);
   };
 
   const switchPuzzle = (next: PlayPuzzle) => {
@@ -348,9 +393,11 @@ export default function PlayPage() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2">
                 <PlayModeTabs mode={mode} onChange={switchMode} />
-                <div className="max-sm:hidden">
-                  <PlayPuzzleTabs puzzle={puzzle} onChange={switchPuzzle} disabled={raceBusy} />
-                </div>
+                {mode !== "patterns" ? (
+                  <div className="max-sm:hidden">
+                    <PlayPuzzleTabs puzzle={puzzle} onChange={switchPuzzle} disabled={raceBusy} />
+                  </div>
+                ) : null}
                 <div className="ml-auto flex items-center gap-2 sm:hidden">
                   <RoundButton
                     label={t("play.resetCube")}
@@ -369,10 +416,12 @@ export default function PlayPage() {
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-muted max-sm:hidden">
-                <span className="rounded-full bg-surface-2 px-3 py-1.5">
-                  {t("play.movesLabel", { count: moveCount })}
-                </span>
-                {usesLayerSelection(puzzle) ? (
+                {mode !== "patterns" ? (
+                  <span className="rounded-full bg-surface-2 px-3 py-1.5">
+                    {t("play.movesLabel", { count: moveCount })}
+                  </span>
+                ) : null}
+                {mode !== "patterns" && usesLayerSelection(puzzle) ? (
                   <span className="rounded-full bg-surface-2 px-3 py-1.5">
                     {t("play.layersLabel", { oSl: selection.oSl, oSr: selection.oSr })}
                   </span>
@@ -383,6 +432,15 @@ export default function PlayPage() {
               </div>
             </div>
 
+            {mode === "patterns" ? (
+              <PlayPatternsPanel
+                selectedId={patternId}
+                onSelect={selectPattern}
+                onPractice={practicePattern}
+                stageHeight={narrowScreen ? 280 : 360}
+              />
+            ) : (
+            <>
             <div className="relative mt-2">
               <Cube3DGuide
                 state={state}
@@ -406,6 +464,23 @@ export default function PlayPage() {
                 inspectionLeft={inspectionLeft}
               />
             </div>
+
+            {patternTarget && mode === "free" ? (
+              <div className="mt-2 flex items-center gap-3 rounded-panel bg-surface-2 p-3">
+                <span className="w-16 shrink-0" aria-hidden="true">
+                  <CubeNet state={patternState(patternTarget)} compact />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="m-0 text-sm font-bold text-ink">
+                    {t("play.patternTarget", { name: language === "vi" ? patternTarget.nameVi : patternTarget.nameEn })}
+                  </p>
+                  <p className="m-0 text-xs text-muted">{t("play.patternTargetHint")}</p>
+                </div>
+                <button type="button" className={buttonClass("soft", "sm")} onClick={() => updatePatternTarget(null)}>
+                  {t("play.patternTargetClear")}
+                </button>
+              </div>
+            ) : null}
 
             {mode === "race" ? (
               <PlayRacePanel
@@ -460,6 +535,8 @@ export default function PlayPage() {
                 {t("play.resetCube")}
               </button>
             </div>
+            </>
+            )}
           </div>
         </section>
 

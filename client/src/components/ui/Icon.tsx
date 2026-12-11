@@ -45,6 +45,7 @@ import {
   Eye as EyeGlyph,
   EyeOff as EyeOffGlyph,
   FileDown as FileDownGlyph,
+  Printer as PrinterGlyph,
   FileJson as FileJsonGlyph,
   FileUp as FileUpGlyph,
   Grid3x3 as GridGlyph,
@@ -158,6 +159,7 @@ export const ExternalLink = icon(ExternalLinkGlyph);
 export const Eye = icon(EyeGlyph);
 export const EyeOff = icon(EyeOffGlyph);
 export const FileDown = icon(FileDownGlyph);
+export const Printer = icon(PrinterGlyph);
 export const FileJson = icon(FileJsonGlyph);
 export const FileUp = icon(FileUpGlyph);
 export const GeoAlt = icon(GeoAltGlyph);

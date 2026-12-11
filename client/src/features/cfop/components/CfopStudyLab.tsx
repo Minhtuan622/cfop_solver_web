@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import {
   CaseStudyLaneShell,
@@ -13,8 +13,9 @@ import {
   type CfopCatalogCase,
 } from "../lib/cfopCatalog";
 import { cfopLaneStore as STORE, exportCfopStudy } from "../lib/cfopStudy";
+import { effectiveAlgorithm } from "../lib/cfopCustomAlgorithms";
+import { useCfopCustomAlgorithms } from "../lib/useCfopCustomAlgorithms";
 
-const CATALOG: CfopCatalogCase[] = [...CFOP_CATALOG];
 
 export function CfopStudyLab({
   language,
@@ -25,12 +26,29 @@ export function CfopStudyLab({
 }) {
   const { t } = useLanguage();
   const [caseView, setCaseView] = useState<"2d" | "3d">("2d");
-  const catalog = CATALOG;
+  const { custom, setAlgorithm } = useCfopCustomAlgorithms();
+  /** Danh mục dùng công thức người dùng đã chọn; ảnh case giữ nguyên trạng thái mặc định. */
+  const catalog = useMemo(
+    () => CFOP_CATALOG.map(item => {
+      const algorithm = effectiveAlgorithm(custom, item.id, item.algorithm);
+      return algorithm === item.algorithm ? item : { ...item, algorithm };
+    }),
+    [custom],
+  );
   const lane = useCaseStudyLane<CfopCatalogCase, ReturnType<typeof STORE.grade>>({
     store: STORE,
     catalog,
     onStatsChange,
   });
+
+  const practicedKeys = useMemo(() => new Set(Object.keys(lane.study.records)), [lane.study.records]);
+  const { activeCase, onSelect: selectCase } = lane.catalogPanelProps;
+  useEffect(() => {
+    // Đổi công thức riêng thì case đang luyện phải lấy công thức mới.
+    if (!activeCase) return;
+    const fresh = catalog.find(item => item.id === activeCase.id && item.family === activeCase.family);
+    if (fresh && fresh.algorithm !== activeCase.algorithm) selectCase(fresh);
+  }, [catalog, activeCase, selectCase]);
 
   return (
     <CaseStudyLaneShell
@@ -55,7 +73,12 @@ export function CfopStudyLab({
         />
       }
       catalogPanel={
-        <CfopCatalogPanel {...lane.catalogPanelProps} />
+        <CfopCatalogPanel
+          {...lane.catalogPanelProps}
+          customAlgorithms={custom}
+          onCustomAlgorithmChange={setAlgorithm}
+          practicedKeys={practicedKeys}
+        />
       }
     />
   );

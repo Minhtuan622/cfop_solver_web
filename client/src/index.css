@@ -501,3 +501,26 @@ body[data-timer-focus="true"] [data-focus-hide] {
     transition: none;
   }
 }
+
+/* Bảng công thức in được: lớp này chỉ hiện khi in, mỗi ảnh là một trang A4 đã vẽ sẵn. */
+.cfop-print-sheet {
+  display: none;
+}
+@media print {
+  @page {
+    size: A4;
+    margin: 0;
+  }
+  body.cfop-printing > *:not(.cfop-print-sheet) {
+    display: none !important;
+  }
+  body.cfop-printing .cfop-print-sheet {
+    display: block;
+  }
+  .cfop-print-sheet img {
+    display: block;
+    width: 210mm;
+    height: 297mm;
+    break-after: page;
+  }
+}

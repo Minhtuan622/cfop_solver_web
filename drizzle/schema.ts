@@ -166,6 +166,25 @@ export const cfopDailyScrambles = mysqlTable("cfop_daily_scrambles", {
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 }, (table) => [uniqueIndex("cfop_daily_scrambles_day_event_unique").on(table.dateKey, table.eventId)]);
 
+export const cfopAlgorithmSubmissions = mysqlTable("cfop_algorithm_submissions", {
+  id: int("id").autoincrement().primaryKey(),
+  caseId: varchar("caseId", { length: 64 }).notNull(),
+  algorithm: varchar("algorithm", { length: 600 }).notNull(),
+  /** SHA-256 của chuỗi nước đã chuẩn hoá: hai cách viết cùng công thức chỉ có một dòng. */
+  algorithmKey: varchar("algorithmKey", { length: 64 }).notNull(),
+  accountId: int("accountId").notNull().references(() => cfopAccounts.id, { onDelete: "cascade" }),
+  status: mysqlEnum("status", ["approved", "hidden"]).notNull().default("approved"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+}, (table) => [uniqueIndex("cfop_algorithm_submissions_case_key_unique").on(table.caseId, table.algorithmKey), index("cfop_algorithm_submissions_account_idx").on(table.accountId, table.createdAt)]);
+
+export const cfopAlgorithmAdoptions = mysqlTable("cfop_algorithm_adoptions", {
+  id: int("id").autoincrement().primaryKey(),
+  accountId: int("accountId").notNull().references(() => cfopAccounts.id, { onDelete: "cascade" }),
+  caseId: varchar("caseId", { length: 64 }).notNull(),
+  submissionId: int("submissionId").notNull().references(() => cfopAlgorithmSubmissions.id, { onDelete: "cascade" }),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+}, (table) => [uniqueIndex("cfop_algorithm_adoptions_account_case_unique").on(table.accountId, table.caseId), index("cfop_algorithm_adoptions_submission_idx").on(table.submissionId)]);
+
 export type CfopAccount = typeof cfopAccounts.$inferSelect;
 export type InsertCfopAccount = typeof cfopAccounts.$inferInsert;
 export type CfopAccountCloudState = typeof cfopAccountCloudStates.$inferSelect;

@@ -20,6 +20,7 @@ export function PlayModeTabs({
         [
           { id: "free", label: t("play.modeFree") },
           { id: "race", label: t("play.modeRace") },
+          { id: "patterns", label: t("play.modePatterns") },
         ] as const
       ).map(tab => (
         <button
