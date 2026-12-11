@@ -62,7 +62,7 @@ export function CaseDiagramImage({
           draggable={false}
           loading="lazy"
           onError={() => setFailed(true)}
-          className="h-auto w-full select-none rounded-2xl bg-ink"
+          className="h-auto w-full select-none rounded-2xl"
         />
       )}
     </div>
