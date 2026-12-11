@@ -1,2 +1,85 @@
-<!-- Case diagram by CubeRoot (cuberoot.me/alg/pyraminx), vendored with attribution. -->
-<svg xmlns="http://www.w3.org/2000/svg" width="88" height="88" viewBox="15.79 15.68 43.77 52.11"><path d="M43.67 18.78L56.46 41.36L55.87 64.69Z" fill="#000000" stroke="#000000" stroke-width="3.2" stroke-linejoin="round"></path><path d="M18.89 50.68L43.67 18.78L55.87 64.69Z" fill="#000000" stroke="#000000" stroke-width="3.2" stroke-linejoin="round"></path><path d="M57.28 41.35L53.88 35.35L57.12 47.51Z" fill="#0000f2"></path><path d="M56.9 47.52L53.66 35.36L53.28 41.51Z" fill="#0000f2"></path><path d="M53.24 34.25L49.45 27.55L52.87 40.4Z" fill="#fefe00"></path><path d="M57.08 48.64L53.46 42.63L56.9 55.56Z" fill="#0000f2"></path><path d="M18.87 50.87L29.17 54.77L25.82 41.93Z" fill="#00d800"></path><path d="M30.22 54.46L37.74 45.34L26.87 41.63Z" fill="#00d800"></path><path d="M27.1 40.31L37.98 44.03L34.49 30.8Z" fill="#0000f2"></path><path d="M42.09 59.64L38.58 46.34L31.06 55.46Z" fill="#ee0000"></path><path d="M49.19 27.51L48.54 33.61L52.61 40.37Z" fill="#0000f2"></path><path d="M56.67 55.62L53.23 42.69L52.8 49.65Z" fill="#0000f2"></path><path d="M47.11 33.94L35.61 30.45L39.09 43.67Z" fill="#00d800"></path><path d="M44.46 18.78L48.09 32.41L48.73 26.31Z" fill="#0000f2"></path><path d="M43.22 59.34L51.38 50.02L39.71 46.04Z" fill="#00d800"></path><path d="M52.36 48.49L52.78 41.53L48.72 34.77Z" fill="#00d800"></path><path d="M56.66 64.67L56.86 56.84L52.99 50.87Z" fill="#0000f2"></path><path d="M43.75 18.93L35.87 29.07L47.37 32.56Z" fill="#00d800"></path><path d="M51.65 48.67L48 34.95L39.98 44.68Z" fill="#ee0000"></path><path d="M55.95 64.87L52.28 51.07L44.12 60.38Z" fill="#00d800"></path></svg>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-52.76 -52.76 611.52 545.52"><rect x="-52.76" y="-52.76" width="611.52" height="545.52" rx="52.416" fill="#f4efe4"/>
+  <defs>
+  </defs>
+  <title>pyraminx</title>
+  <defs>
+    <g id="stickerA" transform="scale(1, 0.577350269)">
+      <path
+         d="m 0,1.732050808 1,-1.732050808 1,1.732050808 z"
+         stroke="black" stroke-width="0.04px" stroke-linecap="butt" stroke-linejoin="round"
+      />
+    </g>
+    <g id="stickerV" transform="scale(1, 0.577350269)">
+      <path
+         d="m 0,0 1,1.732050808 1,-1.732050808 z"
+         stroke="black" stroke-width="0.04px" stroke-linecap="butt" stroke-linejoin="round"
+      />
+    </g>
+  </defs>
+
+
+
+
+
+
+
+
+
+
+  <g id="puzzle" transform="translate(5, 5) scale(40, 69.28203232)">
+    
+    <use id="CORNERS-l0-o0" href="#stickerV" transform="translate(5.2, 1.066666667)" style="fill: limegreen"/>
+    <use id="CORNERS-l0-o1" href="#stickerA" transform="translate(3, 0)" style="fill: red"/>
+    <use id="CORNERS-l0-o2" href="#stickerA" transform="translate(7.4, 0)" style="fill: #26f"/>
+
+    <use id="CORNERS-l3-o0" href="#stickerA" transform="translate(4.2, 3.2)" style="fill: yellow"/>
+    <use id="CORNERS-l3-o1" href="#stickerA" transform="translate(2, 1)" style="fill: red"/>
+    <use id="CORNERS-l3-o2" href="#stickerV" transform="translate(4.2, 2.066666667)" style="fill: limegreen"/>
+
+    <use id="CORNERS-l2-o0" href="#stickerA" transform="translate(6.2, 3.2)" style="fill: yellow"/>
+    <use id="CORNERS-l2-o1" href="#stickerV" transform="translate(6.2, 2.066666667)" style="fill: limegreen"/>
+    <use id="CORNERS-l2-o2" href="#stickerA" transform="translate(8.4, 1)" style="fill: #26f"/>
+
+    <use id="CORNERS-l1-o1" href="#stickerA" transform="translate(9.4, 0)" style="fill: #26f"/>
+    <use id="CORNERS-l1-o2" href="#stickerA" transform="translate(1, 0)" style="fill: red"/>
+    <use id="CORNERS-l1-o0" href="#stickerA" transform="translate(5.2, 4.2)" style="fill: yellow"/>
+
+    
+    
+    <use id="CORNERS2-l0-o0" href="#stickerA" transform="translate(5.2, 0.066666667)" style="fill: limegreen"/>
+    <use id="CORNERS2-l0-o1" href="#stickerV" transform="translate(4, 0)" style="fill: red"/>
+    <use id="CORNERS2-l0-o2" href="#stickerV" transform="translate(6.4, 0)" style="fill: #26f"/>
+
+    <use id="CORNERS2-l3-o0" href="#stickerV" transform="translate(3.2, 3.2)" style="fill: yellow"/>
+    <use id="CORNERS2-l3-o1" href="#stickerV" transform="translate(2, 2)" style="fill: red"/>
+    <use id="CORNERS2-l3-o2" href="#stickerA" transform="translate(3.2, 2.066666667)" style="fill: limegreen"/>
+
+    <use id="CORNERS2-l2-o0" href="#stickerV" transform="translate(7.2, 3.2)" style="fill: yellow"/>
+    <use id="CORNERS2-l2-o1" href="#stickerA" transform="translate(7.2, 2.066666667)" style="fill: limegreen"/>
+    <use id="CORNERS2-l2-o2" href="#stickerV" transform="translate(8.4, 2)" style="fill: #26f"/>
+
+    <use id="CORNERS2-l1-o1" href="#stickerV" transform="translate(10.4,0)" style="fill: #26f"/>
+    <use id="CORNERS2-l1-o2" href="#stickerV" transform="translate(0, 0)" style="fill: red"/>
+    <use id="CORNERS2-l1-o0" href="#stickerV" transform="translate(5.2, 5.2)" style="fill: yellow"/>
+
+    
+    <use id="EDGES-l0-o0" href="#stickerV" transform="translate(3, 1)" style="fill: limegreen"/>
+    <use id="EDGES-l0-o1" href="#stickerA" transform="translate(4.2, 1.066666667)" style="fill: #26f"/>
+
+    <use id="EDGES-l5-o0" href="#stickerA" transform="translate(6.2, 1.066666667)" style="fill: red"/>
+    <use id="EDGES-l5-o1" href="#stickerV" transform="translate(7.4, 1)" style="fill: limegreen"/>
+
+    <use id="EDGES-l1-o0" href="#stickerV" transform="translate(8.4, 0)" style="fill: yellow"/>
+    <use id="EDGES-l1-o1" href="#stickerV" transform="translate(2, 0)" style="fill: limegreen"/>
+
+    <use id="EDGES-l2-o0" href="#stickerV" transform="translate(5.2, 3.2)" style="fill: #26f"/>
+    <use id="EDGES-l2-o1" href="#stickerA" transform="translate(5.2, 2.066666667)" style="fill: red"/>
+
+    <use id="EDGES-l3-o0" href="#stickerV" transform="translate(9.4, 1)" style="fill: #26f"/>
+    <use id="EDGES-l3-o1" href="#stickerV" transform="translate(6.2, 4.2)" style="fill: yellow"/>
+
+    <use id="EDGES-l4-o0" href="#stickerV" transform="translate(4.2, 4.2)" style="fill: yellow"/>
+    <use id="EDGES-l4-o1" href="#stickerV" transform="translate(1, 1)" style="fill: red"/>
+  </g>
+
+</svg>
