@@ -33,6 +33,17 @@ export const PLAY_PATTERNS: readonly PlayPattern[] = [
   { id: "python", nameVi: "Trăn Python", nameEn: "Python", algorithm: "F2 R' B' U R' L F' L F' B D' R B L2" },
   { id: "black-mamba", nameVi: "Rắn Mamba đen", nameEn: "Black mamba", algorithm: "R D L F' R L' D R' U D' B U' R' D'" },
   { id: "twister", nameVi: "Cơn lốc", nameEn: "Twister", algorithm: "F R' U L F2 L' U' R U L F2 L2 U L2" },
+  { id: "turned-belt", nameVi: "Đai xoay", nameEn: "Turned belt", algorithm: "U2 D2" },
+  { id: "four-bands", nameVi: "Bốn đai", nameEn: "Four bands", algorithm: "R2 L2 U2 D2" },
+  { id: "face-and-slice", nameVi: "Mặt và lát cắt", nameEn: "Faces and slice", algorithm: "U2 D2 F2 M2" },
+  { id: "three-columns", nameVi: "Ba cột", nameEn: "Three columns", algorithm: "R2 L2 M2" },
+  { id: "cross-belts", nameVi: "Đai chéo", nameEn: "Cross belts", algorithm: "R2 F2 B2 E2" },
+  {
+    id: "checkered-superflip",
+    nameVi: "Superflip kẻ ô",
+    nameEn: "Checkered superflip",
+    algorithm: "U R2 F B R B2 R U2 L B2 R U' D' R2 F R' L B2 U2 F2 R2 L2 U2 D2 F2 B2",
+  },
   { id: "superflip", nameVi: "Superflip", nameEn: "Superflip", algorithm: "U R2 F B R B2 R U2 L B2 R U' D' R2 F R' L B2 U2 F2" },
 ];
 

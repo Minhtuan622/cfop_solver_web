@@ -1,3 +1,5 @@
+DROP TABLE IF EXISTS `cfop_algorithm_adoptions`;--> statement-breakpoint
+DROP TABLE IF EXISTS `cfop_algorithm_submissions`;--> statement-breakpoint
 CREATE TABLE `cfop_algorithm_adoptions` (
 	`id` int AUTO_INCREMENT NOT NULL,
 	`accountId` int NOT NULL,
@@ -21,7 +23,7 @@ CREATE TABLE `cfop_algorithm_submissions` (
 );
 --> statement-breakpoint
 ALTER TABLE `cfop_algorithm_adoptions` ADD CONSTRAINT `cfop_algorithm_adoptions_accountId_cfop_accounts_id_fk` FOREIGN KEY (`accountId`) REFERENCES `cfop_accounts`(`id`) ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
-ALTER TABLE `cfop_algorithm_adoptions` ADD CONSTRAINT `cfop_algorithm_adoptions_submissionId_cfop_algorithm_submissions_id_fk` FOREIGN KEY (`submissionId`) REFERENCES `cfop_algorithm_submissions`(`id`) ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE `cfop_algorithm_adoptions` ADD CONSTRAINT `cfop_algo_adoptions_submission_fk` FOREIGN KEY (`submissionId`) REFERENCES `cfop_algorithm_submissions`(`id`) ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE `cfop_algorithm_submissions` ADD CONSTRAINT `cfop_algorithm_submissions_accountId_cfop_accounts_id_fk` FOREIGN KEY (`accountId`) REFERENCES `cfop_accounts`(`id`) ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 CREATE INDEX `cfop_algorithm_adoptions_submission_idx` ON `cfop_algorithm_adoptions` (`submissionId`);--> statement-breakpoint
 CREATE INDEX `cfop_algorithm_submissions_account_idx` ON `cfop_algorithm_submissions` (`accountId`,`createdAt`);

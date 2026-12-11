@@ -1,4 +1,4 @@
-import { bigint, boolean, index, int, json, mediumtext, mysqlEnum, mysqlTable, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/mysql-core";
+import { bigint, boolean, foreignKey, index, int, json, mediumtext, mysqlEnum, mysqlTable, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/mysql-core";
 
 export const cfopAccounts = mysqlTable("cfop_accounts", {
   id: int("id").autoincrement().primaryKey(),
@@ -181,9 +181,9 @@ export const cfopAlgorithmAdoptions = mysqlTable("cfop_algorithm_adoptions", {
   id: int("id").autoincrement().primaryKey(),
   accountId: int("accountId").notNull().references(() => cfopAccounts.id, { onDelete: "cascade" }),
   caseId: varchar("caseId", { length: 64 }).notNull(),
-  submissionId: int("submissionId").notNull().references(() => cfopAlgorithmSubmissions.id, { onDelete: "cascade" }),
+  submissionId: int("submissionId").notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
-}, (table) => [uniqueIndex("cfop_algorithm_adoptions_account_case_unique").on(table.accountId, table.caseId), index("cfop_algorithm_adoptions_submission_idx").on(table.submissionId)]);
+}, (table) => [uniqueIndex("cfop_algorithm_adoptions_account_case_unique").on(table.accountId, table.caseId), index("cfop_algorithm_adoptions_submission_idx").on(table.submissionId), foreignKey({ name: "cfop_algo_adoptions_submission_fk", columns: [table.submissionId], foreignColumns: [cfopAlgorithmSubmissions.id] }).onDelete("cascade")]);
 
 export type CfopAccount = typeof cfopAccounts.$inferSelect;
 export type InsertCfopAccount = typeof cfopAccounts.$inferInsert;
