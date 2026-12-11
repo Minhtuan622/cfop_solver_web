@@ -76,7 +76,7 @@ import {
   type SolveChoice,
   type OtherPuzzleId,
 } from "@/features/puzzle-solver";
-import { readBldProfile, writeBldProfile } from "@/features/bld";
+import { readBldProfile, writeBldProfile, planBldPlayback, useBldRuntimeCatalogs } from "@/features/bld";
 import {
   analyzeBldInBrowser,
   cancelSolverInBrowser,
@@ -89,6 +89,8 @@ import {
   type CrossColor,
   type SolverResult,
 } from "@/lib/solverRuntime";
+
+const EMPTY_MOVES: string[] = [];
 
 export default function Home() {
   const { language, t } = useLanguage();
@@ -147,12 +149,29 @@ export default function Home() {
     () => (puzzleResult?.solution ? puzzleResult.solution.split(" ") : []),
     [puzzleResult]
   );
-  const playbackSource = useMemo(
-    () => result ?? (puzzleResult ? { trace: puzzleMoves } : null),
-    [result, puzzleResult, puzzleMoves]
-  );
   const [bldResult, setBldResult] = useState<BldResult | null>(null);
   const [bldProfile, setBldProfile] = useState(() => readBldProfile());
+  const { catalogs: bldCatalogs } = useBldRuntimeCatalogs();
+  const [bldPlan, setBldPlan] = useState<{ moves: string[]; solved: boolean } | null>(null);
+  useEffect(() => {
+    setBldPlan(null);
+    if (!(solverKind === "bld" && mode === "scramble" && bldResult && bldCatalogs)) return;
+    const timer = window.setTimeout(() => {
+      try {
+        setBldPlan(planBldPlayback({ scramble: savedScramble, catalogs: bldCatalogs, profile: bldProfile }));
+      } catch {
+        setBldPlan(null);
+      }
+    }, 30);
+    return () => window.clearTimeout(timer);
+    // chỉ tính lại khi có kết quả mới, không tính lại mỗi lần gõ công thức riêng
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [solverKind, mode, bldResult, bldCatalogs, savedScramble]);
+  const bldMoves = bldPlan?.moves ?? EMPTY_MOVES;
+  const playbackSource = useMemo(
+    () => result ?? (puzzleResult ? { trace: puzzleMoves } : bldMoves.length ? { trace: bldMoves } : null),
+    [result, puzzleResult, puzzleMoves, bldMoves]
+  );
   const {
     cursor,
     setCursor,
@@ -224,7 +243,7 @@ export default function Home() {
   );
   const currentStepLabel = displayResult?.trace[cursor - 1]?.move;
   const activePhase = phaseAt(result, cursor);
-  const totalMoves = result?.trace.length ?? 0;
+  const totalMoves = result?.trace.length ?? bldMoves.length;
   const openingTelemetry = result?.opening;
   const lastLayerTelemetry = result?.last_layer;
   const openingOutcome = useMemo(() => openingOutcomeOf(result), [result]);
@@ -502,15 +521,15 @@ export default function Home() {
     setError("");
   };
 
-  const hasResult = Boolean(result);
+  const hasResult = Boolean(result) || bldMoves.length > 0;
   const bldDisplayState = bldResult
     ? mode === "state"
       ? bldResult.initial_state
       : wcaLettersToStudio(bldResult.initial_state)
     : undefined;
   const stageMoves = useMemo(
-    () => (result ? result.trace.map(step => step.move) : []),
-    [result]
+    () => (result ? result.trace.map(step => step.move) : bldMoves),
+    [result, bldMoves]
   );
   const stageSetup = result
     ? invertAlgorithm(stageMoves.join(" "))
@@ -525,10 +544,16 @@ export default function Home() {
       : activePhase
         ? simplePhase(activePhase.name, language)
         : t("home.solutionTitle");
+    const bldCycleNote =
+    language === "vi"
+      ? "Khối xoay theo từng vòng 3 cạnh và góc (kèm parity, flip, twist). Công thức nào danh mục chưa có thì được tự tính bằng commutator, nên chuỗi này có thể khác công thức ở bảng Thực hiện."
+      : "The cube plays every edge and corner 3-cycle (plus parity, flip, twist). Algorithms missing from the catalog are generated as commutators, so this sequence can differ from the Execution tab.";
   const solutionSubtitle =
     solverKind === "bld"
       ? bldResult
-        ? t("home.memoSeparated")
+        ? bldMoves.length
+          ? bldCycleNote
+          : t("home.memoSeparated")
         : t("home.memoStudioOnly")
       : currentStep
         ? `${t("guide.move")}: ${currentStepLabel ?? currentStep.move}`
@@ -537,9 +562,8 @@ export default function Home() {
           : t("guide.help");
   const solutionMove =
     solverKind === "bld"
-      ? bldResult
-        ? `${bldResult.analysis.edges.memo.length} / ${bldResult.analysis.corners.memo.length}`
-        : "—"
+      ? bldMoves[cursor - 1] ??
+        (bldResult ? `${bldResult.analysis.edges.memo.length} / ${bldResult.analysis.corners.memo.length}` : "—")
       : (currentStepLabel ?? currentStep?.move ?? "—");
 
   const firstStepsBanner =
@@ -996,7 +1020,7 @@ export default function Home() {
             }
           />
 
-          {mode === "state" && !hasResult ? null : (
+          {mode === "state" && !hasResult && !bldResult ? null : (
           <div>
             <SolverSolutionPanel
               view={cubeView}
@@ -1004,7 +1028,7 @@ export default function Home() {
               title={solutionTitle}
               subtitle={solutionSubtitle}
               eyebrow={
-                solverKind === "bld"
+                solverKind === "bld" && !bldMoves.length
                   ? language === "vi"
                     ? "3-STYLE · GHI NHỚ"
                     : "3-STYLE · MEMO"
@@ -1014,7 +1038,7 @@ export default function Home() {
               }
               move={solutionMove}
               moveLabel={
-                solverKind === "bld" ? t("home.edgesCorners") : t("guide.move")
+                solverKind === "bld" && !bldMoves.length ? t("home.edgesCorners") : t("guide.move")
               }
               turnCount={totalMoves}
               hasResult={hasResult}
@@ -1047,7 +1071,7 @@ export default function Home() {
                   puzzle="3x3x3"
                   setup={stageSetup}
                   moves={stageMoves}
-                  cursor={solverKind === "bld" ? 0 : cursor}
+                  cursor={cursor}
                   direction={cubeMotion.direction}
                   motionId={cubeMotion.id}
                   speed={playbackSpeed}

@@ -7,3 +7,6 @@ export * from './lib/bldLearningPath';
 export * from './lib/bldProfile';
 export * from './lib/bldStudy';
 export * from './lib/bldMemoCheck';
+export * from './lib/bldExecution';
+export * from './lib/useBldRuntimeCatalogs';
+export * from './lib/bldPlayback';

@@ -19,7 +19,7 @@ export function BldParityPicker({
 }) {
   return (
     <div className="rounded-card bg-surface">
-      <div className="p-5 sm:p-6">
+      <div className="p-4">
         <h4 className="text-sm font-semibold tracking-tight text-warning">
           Parity ·{" "}
           {vi ? "chọn cặp tích hợp" : "select integration pairs"}
@@ -29,7 +29,7 @@ export function BldParityPicker({
             (selection, familyIndex) => (
               <div
                 key={familyIndex}
-                className="col-span-12 md:col-span-6"
+                className="col-span-12"
               >
                 <label className="mb-1.5 block text-sm font-medium text-ink">
                   {familyIndex === 0
