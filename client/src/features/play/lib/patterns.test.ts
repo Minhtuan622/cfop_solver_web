@@ -85,6 +85,18 @@ describe("PLAY_PATTERNS", () => {
   });
 });
 
+describe("hoa văn có khuôn riêng", () => {
+  const mask = (face: string) => face.split("").map(sticker => (sticker === face[4] ? "1" : "0")).join("");
+
+  it("dấu cộng: mọi mặt có tâm và bốn cạnh cùng màu, góc khác màu", () => {
+    for (const face of faces(patternState(findPattern("plus")!))) expect(mask(face)).toBe("010111010");
+  });
+
+  it("chữ X: mọi mặt có tâm và bốn góc cùng màu, cạnh khác màu", () => {
+    for (const face of faces(patternState(findPattern("x-pattern")!))) expect(mask(face)).toBe("101010101");
+  });
+});
+
 describe("độ khó và chia sẻ", () => {
   it("chia mức dễ, vừa, khó theo số nước", () => {
     expect(patternDifficulty(1)).toBe("easy");
