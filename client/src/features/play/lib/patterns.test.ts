@@ -23,6 +23,12 @@ describe("PLAY_PATTERNS", () => {
     }
   });
 
+  it("đủ ít nhất 20 hoa văn và không hoa văn nào trùng trạng thái với hoa văn khác", () => {
+    expect(PLAY_PATTERNS.length).toBeGreaterThanOrEqual(20);
+    const states = PLAY_PATTERNS.map(pattern => patternState(pattern));
+    expect(new Set(states).size).toBe(states.length);
+  });
+
   it.each(PLAY_PATTERNS.map(pattern => [pattern.id, pattern] as const))(
     "%s: áp lên khối đã giải không lỗi và cho trạng thái khác khối đã giải",
     (_id, pattern) => {
