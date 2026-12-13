@@ -585,6 +585,7 @@ export const studyWords: Dictionary = {
   "bld.practice.reason.bufferLetter": ["{kind}: chữ thứ {position} (“{letter}”) nằm ở mảnh buffer.", "{kind}: letter {position} (“{letter}”) is on the buffer piece."],
   "bld.practice.reason.wrongLetter": ["{kind}: sai từ chữ thứ {position} (“{letter}”): không đưa mảnh về đúng chỗ cũng không phải cách phá chu trình hợp lệ.", "{kind}: wrong from letter {position} (“{letter}”): it neither places the buffer piece nor is a valid cycle break."],
   "bld.practice.reason.incomplete": ["{kind}: memo còn thiếu chữ (sau chữ thứ {position} vẫn còn mảnh chưa về chỗ).", "{kind}: memo is incomplete (pieces are still unsolved after letter {position})."],
+  "bld.practice.reason.empty": ["{kind}: bạn chưa nhập memo.", "{kind}: no memo entered yet."],
   "bld.practice.reason.orientation": ["{kind}: các mảnh về đúng chỗ nhưng hướng bị lệch; kiểm tra sticker chọn khi phá chu trình (chữ thứ {position}).", "{kind}: pieces end up in place but twisted or flipped; check the sticker chosen at the cycle break (letter {position})."],
   "bld.practice.referenceTitle": ["Memo chuẩn theo bảng chữ của bạn", "Reference memo in your letter scheme"],
   "bld.practice.wrongPairsSaved": ["Cặp sai đã được thêm vào danh sách ôn tập.", "The wrong pair was added to your review list."],
