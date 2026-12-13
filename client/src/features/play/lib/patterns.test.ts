@@ -118,6 +118,21 @@ describe("hoa văn có khuôn riêng", () => {
     }
     expect(striped).toBe(4);
   });
+
+  it("cơn lốc: dải màu vắt qua cả sáu mặt, mỗi mặt đúng hai màu", () => {
+    for (const face of faces(patternState(findPattern("twister")!))) expect(new Set(face).size).toBe(2);
+  });
+
+  it("sọc giữa: bốn mặt có một sọc màu khác chạy qua tâm, hai mặt còn lại nguyên màu", () => {
+    const stripe = new Set(["010010010", "000111000"]);
+    let striped = 0;
+    for (const face of faces(patternState(findPattern("bars")!))) {
+      if (new Set(face).size === 1) continue;
+      striped += 1;
+      expect(stripe.has(mask(face))).toBe(true);
+    }
+    expect(striped).toBe(4);
+  });
 });
 
 describe("độ khó và chia sẻ", () => {
