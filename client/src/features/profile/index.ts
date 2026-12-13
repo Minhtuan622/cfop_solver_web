@@ -1,7 +1,6 @@
 export * from './components/CfopAuthDialog';
 export * from './components/AccountIdentitiesCard';
 export * from './components/AccountSessionsCard';
-export * from './components/ProfileProgressChart';
 export * from './components/CfopCloudSync';
 export * from './lib/accountNavItems';
 export * from './lib/profileProgress';
