@@ -4,6 +4,8 @@ import { ExternalLink } from "@/components/ui/Icon";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { wcaEventShortName } from "@/lib/wcaEvents";
 import { cn } from "@/lib/utils";
+import { hasStartedAt } from "@shared/wcaOngoing";
+import { toIsoDate } from "../lib/wcaCalendar";
 import {
   formatAttempt,
   formatDateTime,
@@ -246,7 +248,8 @@ export function Team({ info }: { info: CompetitionInfo }) {
 
 export function Links({ info }: { info: CompetitionInfo }) {
   const { t } = useLanguage();
-  const started = info.startDate <= new Date().toISOString().slice(0, 10);
+  // So theo ngày ở nơi tổ chức: so ngày UTC thì ở Việt Nam phải tới 7 giờ sáng ngày đầu nút mới hiện.
+  const started = hasStartedAt(info, new Date(), toIsoDate(new Date()));
   const links = [
     { href: info.wcaUrl, label: t("wca.mine.link.wca") },
     { href: info.liveUrl, label: t("wca.mine.link.live") },

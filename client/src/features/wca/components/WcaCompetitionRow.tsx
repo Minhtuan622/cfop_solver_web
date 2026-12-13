@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { Language } from "@/lib/i18n";
 import { wcaEventName, wcaEventShortName } from "@/lib/wcaEvents";
+import { isRunningAt } from "@shared/wcaOngoing";
 import {
   competitionStatusLabel,
   flagEmoji,
@@ -35,9 +36,8 @@ export function WcaCompetitionRow({
     language
   );
   const cancelled = competition.status !== "approved";
-  const today = toIsoDate(new Date());
   const ongoing =
-    !cancelled && competition.startDate <= today && competition.endDate >= today;
+    !cancelled && isRunningAt(competition, new Date(), toIsoDate(new Date()));
   const detailHref = `/wca/competitions/${encodeURIComponent(competition.id)}`;
 
   const eventsText = competition.eventIds

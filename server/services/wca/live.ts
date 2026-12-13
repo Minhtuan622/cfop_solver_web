@@ -1,5 +1,5 @@
 import { fetchWcaLive, resolveWcaLiveCompetitionId, WcaApiError, type WcaCallerKey } from "./http";
-import { ongoingQueryWindow } from "../../../shared/wcaOngoing";
+import { isRunningAt, ongoingQueryWindow, venueToday } from "../../../shared/wcaOngoing";
 import { getWcaCompetitions } from "./queries";
 import { getWcaCompetitionSchedule } from "./explore";
 import {
@@ -73,6 +73,8 @@ export function roundSlotsFromActivities(
  * and `active` means 3+ results were entered in the last 15 minutes. So "live" needs `active`,
  * or an opened, unfinished round whose scheduled window contains now.
  */
+export const LATE_ROUND_GRACE_MS = 90 * 60 * 1000;
+
 export function liveRoundStatus(
   round: RawLiveRound,
   slot: RoundSlot | undefined,
@@ -82,8 +84,11 @@ export function liveRoundStatus(
   if (round.finished) return "done";
   if (!round.open) return "upcoming";
   if (slot) {
-    if (now >= Date.parse(slot.start) && now <= Date.parse(slot.end)) return "live";
-    if (now > Date.parse(slot.end)) return "done";
+    // Giải hay trễ lịch 30 tới 60 phút: vòng đã mở mà chưa xong thì vẫn tính đang chạy
+    // thêm một lúc sau giờ kết thúc trên lịch.
+    const end = Date.parse(slot.end) + LATE_ROUND_GRACE_MS;
+    if (now >= Date.parse(slot.start) && now <= end) return "live";
+    if (now > end) return "done";
   }
   return "upcoming";
 }
@@ -202,13 +207,15 @@ const dayMs = 24 * 60 * 60 * 1000;
 const isoDay = (date: Date) => date.toISOString().slice(0, 10);
 
 export async function getLiveCompetitions(caller: WcaCallerKey): Promise<WcaLiveCompetitionSummary[]> {
-  const today = isoDay(new Date());
+  const now = new Date();
+  const today = isoDay(now);
   const list = await getWcaCompetitions(ongoingQueryWindow(today), caller);
   return list
-    .filter(competition => competition.startDate <= today && competition.endDate >= today)
+    .filter(competition => isRunningAt(competition, now, today))
     .map(competition => {
       const start = Date.parse(competition.startDate);
       const end = Date.parse(competition.endDate);
+      const localToday = venueToday(now, competition.longitude, today);
       return {
         id: competition.id,
         name: competition.name,
@@ -217,7 +224,7 @@ export async function getLiveCompetitions(caller: WcaCallerKey): Promise<WcaLive
         countryIso2: competition.countryIso2,
         startDate: competition.startDate,
         endDate: competition.endDate,
-        dayIndex: Math.floor((Date.parse(today) - start) / dayMs) + 1,
+        dayIndex: Math.floor((Date.parse(localToday) - start) / dayMs) + 1,
         dayCount: Math.floor((end - start) / dayMs) + 1,
       };
     });
