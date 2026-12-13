@@ -61,7 +61,9 @@ export function FmcPanel({
   const [unlimited, setUnlimited] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const [outcome, setOutcome] = useState<Outcome | null>(null);
-  const [machine, setMachine] = useState<{ status: "idle" | "loading" | "failed" | "done"; solution?: string; moves?: number }>({ status: "idle" });
+  // `scramble` ghi lời giải máy thuộc lượt nào, để kết quả trả về muộn không hiện sang lượt sau.
+  const [machine, setMachine] = useState<{ status: "idle" | "loading" | "failed" | "done"; scramble?: string; solution?: string; moves?: number }>({ status: "idle" });
+  const machineFor = useRef<string | null>(null);
   const warned = useRef(false);
 
   useEffect(() => {
@@ -100,10 +102,19 @@ export function FmcPanel({
     if (!scramble.trim() || loading) return;
     warned.current = false;
     setOutcome(null);
-    setMachine({ status: "idle" });
+    resetMachine();
     const fresh = { ...emptyFmcAttempt(scramble), unlimited, mo3: mo3.enabled, mo3Results: mo3.results };
     setNow(fresh.startedAt);
     update(fresh);
+  };
+
+  /** Ghi một kết quả vào Mo3 đang chơi; Mo3 đã đủ ba lượt thì bắt đầu bộ mới. */
+  const recordMo3 = (moves: number | null) => {
+    if (!mo3.enabled) return;
+    const results = mo3.results.length >= 3 ? [] : mo3.results;
+    const nextMo3 = { enabled: true, results: [...results, moves] };
+    setMo3(nextMo3);
+    writeFmcMo3(nextMo3);
   };
 
   const submit = () => {
@@ -116,38 +127,43 @@ export function FmcPanel({
       return;
     }
     const submission: FmcSubmission = { scramble: attempt.scramble, moves, solution: solution.join(" "), notes: attempt.notes, timeUsedMs };
-    if (mo3.enabled) {
-      const results = mo3.results.length >= 3 ? [] : mo3.results;
-      const nextMo3 = { enabled: true, results: [...results, moves] };
-      setMo3(nextMo3);
-      writeFmcMo3(nextMo3);
-    }
+    recordMo3(moves);
     onSubmit(submission);
     setOutcome({ ...submission, validation });
     update(null);
   };
 
   const abandon = () => {
-    if (typeof window !== "undefined" && !window.confirm(t("timer.fmc.confirmAbandon"))) return;
+    if (typeof window !== "undefined" && !window.confirm(t(mo3.enabled ? "timer.fmc.confirmAbandonMo3" : "timer.fmc.confirmAbandon"))) return;
+    // Theo luật, bỏ ngang một lượt trong Mo3 là DNF, nên cả Mo3 thành DNF.
+    recordMo3(null);
     update(null);
     setOutcome(null);
   };
 
   const askMachine = async () => {
     if (!outcome) return;
-    setMachine({ status: "loading" });
+    const asked = outcome.scramble;
+    machineFor.current = asked;
+    setMachine({ status: "loading", scramble: asked });
     try {
       const { solveOtherPuzzle } = await import("@/features/puzzle-solver/lib/puzzleSolve");
-      const result = await solveOtherPuzzle("333fm", outcome.scramble);
-      setMachine({ status: "done", solution: result.solution, moves: countObtm(result.solution.split(/\s+/).filter(Boolean)) });
+      const result = await solveOtherPuzzle("333fm", asked);
+      if (machineFor.current !== asked) return;
+      setMachine({ status: "done", scramble: asked, solution: result.solution, moves: countObtm(result.solution.split(/\s+/).filter(Boolean)) });
     } catch {
-      setMachine({ status: "failed" });
+      if (machineFor.current === asked) setMachine({ status: "failed", scramble: asked });
     }
+  };
+
+  const resetMachine = () => {
+    machineFor.current = null;
+    setMachine({ status: "idle" });
   };
 
   const next = () => {
     setOutcome(null);
-    setMachine({ status: "idle" });
+    resetMachine();
     if (mo3.enabled && mo3.results.length >= 3) {
       const reset = { enabled: true, results: [] };
       setMo3(reset);
@@ -218,8 +234,8 @@ export function FmcPanel({
           </Button>
           <Button type="button" variant="primary" size="sm" onClick={next}>{t("timer.fmc.next")}</Button>
         </div>
-        {machine.status === "failed" ? <p role="alert" className="mt-2 text-sm text-danger">{t("timer.fmc.machineFailed")}</p> : null}
-        {machine.status === "done" && machine.solution ? (
+        {machine.status === "failed" && machine.scramble === outcome.scramble ? <p role="alert" className="mt-2 text-sm text-danger">{t("timer.fmc.machineFailed")}</p> : null}
+        {machine.status === "done" && machine.scramble === outcome.scramble && machine.solution ? (
           <div className="mt-3 text-sm">
             <p className="font-medium text-ink">{t("timer.fmc.machineResult", { count: machine.moves ?? 0 })}</p>
             <p className="mt-1 break-words font-mono text-ink">{machine.solution}</p>
