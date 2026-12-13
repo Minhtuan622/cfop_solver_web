@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Volume2, VolumeX } from "@/components/ui/Icon";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { scrambleToSpeech, speak, speechSupported, stopSpeaking } from "@/lib/speech";
+import { scrambleToSpeech, speak, speechSupported, stopSpeaking } from "../lib/speech";
 
 /** Reads the scramble aloud, one move at a time, so BLD solvers can practise without looking at the screen. */
 export function ScrambleSpeakButton({ scramble }: { scramble: string }) {

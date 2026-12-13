@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { CFOP_CLOUD_SYNC_EVENT } from "@/lib/cloudSyncSignal";
-import { appBadgeSupported, setAppBadgeCount } from "@/lib/appBadge";
+import { appBadgeSupported, setAppBadgeCount } from "../lib/appBadge";
 import { readCurrentReviewSchedule } from "../lib/useReviewReminders";
 
 /** Keeps the installed app's icon badge equal to the number of review cases due now. */
