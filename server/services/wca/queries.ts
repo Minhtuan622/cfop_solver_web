@@ -160,6 +160,11 @@ export async function getWcaCompetitions(
             (id): id is string => typeof id === "string"
           )
         : [],
+      longitude:
+        typeof competition.longitude_degrees === "number" &&
+        Number.isFinite(competition.longitude_degrees)
+          ? competition.longitude_degrees
+          : null,
     } satisfies WcaCompetition;
   });
 }

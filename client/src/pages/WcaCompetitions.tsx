@@ -23,7 +23,7 @@ import {
   matchesQuery,
   toIsoDate,
 } from "@/features/wca";
-import { isRunningOn, ongoingQueryWindow } from "@shared/wcaOngoing";
+import { isRunningAt, ongoingQueryWindow } from "@shared/wcaOngoing";
 
 const TABS = ["calendar", "rankings", "community"] as const;
 type Tab = (typeof TABS)[number];
@@ -89,8 +89,9 @@ export default function WcaCompetitions() {
     () =>
       (ongoingQuery.data ?? []).filter(
         competition =>
-          competition.status === "approved" && isRunningOn(competition, today)
+          competition.status === "approved" && isRunningAt(competition, new Date(), today)
       ),
+    // Tính lại khi có dữ liệu mới (5 phút một lần) hoặc sang ngày mới.
     [ongoingQuery.data, today]
   );
   const ongoing = useMemo(() => ongoingAll.filter(competition => matchesQuery(competition, query)), [ongoingAll, query]);
