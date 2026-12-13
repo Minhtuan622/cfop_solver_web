@@ -327,7 +327,11 @@ export function formatSolveTime(ms: number) {
   return `${minutes.toString().padStart(2, "0")}:${seconds.toString().padStart(2, "0")}.${(centis % 100).toString().padStart(2, "0")}`;
 }
 export function formatTimerReadout(ms: number) { return formatSolveTime(Math.max(0, ms)); }
-export const isFmcEntry = (entry: Pick<SolveHistoryEntry, "eventId">) => entry.eventId === "333fm";
+/**
+ * Lượt FMC theo kiểu mới (lưu số nước, có trường `fmc`). Trước khi có chế độ FMC, 333fm là môn bấm giờ thường
+ * và lưu thời gian thật, nên chỉ dựa vào eventId sẽ biến các lượt cũ thành "0 nước" và trộn ms với số nước.
+ */
+export const isFmcEntry = (entry: Pick<SolveHistoryEntry, "eventId" | "fmc">) => entry.eventId === "333fm" && Boolean(entry.fmc);
 /** Số nước FMC kèm đơn vị theo ngôn ngữ đang chọn. */
 export function fmcMoveLabel(moves: number) {
   const language = typeof localStorage !== "undefined" && localStorage.getItem("cfop-language") === "en" ? "en" : "vi";

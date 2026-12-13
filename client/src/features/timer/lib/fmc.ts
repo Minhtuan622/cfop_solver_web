@@ -197,7 +197,7 @@ export function readFmcMo3(): FmcMo3State {
 }
 export function writeFmcMo3(state: FmcMo3State) { writeStoredValue(MO3_KEY, JSON.stringify(state)); }
 
-/** Kết quả hợp lệ (không DNF) của event FMC, mới nhất trước. */
-export function fmcResults(entries: readonly { penalty: string; moves: number; eventId?: string }[]) {
-  return entries.filter(entry => entry.eventId === "333fm" && entry.penalty !== "DNF" && entry.moves > 0).map(entry => entry.moves);
+/** Kết quả hợp lệ (không DNF) của event FMC, mới nhất trước. Bỏ qua lượt 333fm bấm giờ kiểu cũ (không có `fmc`). */
+export function fmcResults(entries: readonly { penalty: string; moves: number; eventId?: string; fmc?: unknown }[]) {
+  return entries.filter(entry => entry.eventId === "333fm" && Boolean(entry.fmc) && entry.penalty !== "DNF" && entry.moves > 0).map(entry => entry.moves);
 }

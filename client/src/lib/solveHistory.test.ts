@@ -349,6 +349,15 @@ describe("lượt FMC trong lịch sử chung", () => {
     expect(formatSolveResult({ ...stored, penalty: "DNF" })).toBe("DNF");
   });
 
+  it("lượt 333fm bấm giờ kiểu cũ (không có fmc) vẫn hiện thời gian thật", async () => {
+    const { formatSolveResult, isFmcEntry } = await import("./solveHistory");
+    addSolveHistory({ elapsedMs: 2_700_000, inspectionMs: 0, input: solvedScramble, inputKind: "scramble", moves: 0, eventId: "333fm", solution: "" });
+    const [stored] = readSolveHistory();
+    expect(stored.fmc).toBeUndefined();
+    expect(isFmcEntry(stored)).toBe(false);
+    expect(formatSolveResult(stored)).toBe("45:00.00");
+  });
+
   it("bỏ qua dữ liệu fmc hỏng và vẫn xuất/nhập được", () => {
     importSolveHistory([validEntry({ eventId: "333fm", moves: 28, fmc: { timeUsedMs: "x", notes: 5 } })]);
     expect(readSolveHistory()[0].fmc).toEqual({ timeUsedMs: 0, notes: "" });

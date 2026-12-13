@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { invertAlgorithm } from "@/lib/fastCube";
 import {
-  assembleFmcSolution, countObtm, emptyFmcAttempt, fmcMean, fmcRemainingMs, FMC_TIME_LIMIT_MS, normalizeFmcMove, parseFmcNotes,
+  assembleFmcSolution, countObtm, emptyFmcAttempt, fmcMean, fmcResults, fmcRemainingMs, FMC_TIME_LIMIT_MS, normalizeFmcMove, parseFmcNotes,
   readFmcAttempt, validateFmcSolution, writeFmcAttempt,
 } from "./fmc";
 
@@ -108,5 +108,17 @@ describe("lưu bài đang làm", () => {
     expect(fmcRemainingMs(attempt, 0)).toBe(FMC_TIME_LIMIT_MS);
     expect(fmcRemainingMs(attempt, FMC_TIME_LIMIT_MS + 5)).toBe(0);
     expect(fmcRemainingMs({ ...attempt, unlimited: true }, 5)).toBe(Infinity);
+  });
+});
+
+describe("kết quả FMC", () => {
+  it("chỉ lấy lượt FMC kiểu mới, bỏ lượt 333fm bấm giờ cũ và DNF", () => {
+    const fmc = { timeUsedMs: 0, notes: "" };
+    expect(fmcResults([
+      { eventId: "333fm", penalty: "none", moves: 31, fmc },
+      { eventId: "333fm", penalty: "none", moves: 12 },
+      { eventId: "333fm", penalty: "DNF", moves: 40, fmc },
+      { eventId: "333", penalty: "none", moves: 50, fmc },
+    ])).toEqual([31]);
   });
 });

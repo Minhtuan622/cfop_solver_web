@@ -60,6 +60,7 @@ import {
   updateSolveHistory,
   formatSolveTime,
   initialStateFor,
+  isFmcEntry,
   readSolveHistory,
   type SolveHistoryEntry,
   type SolvePenalty,
@@ -243,11 +244,20 @@ export default function TimerLab() {
           entry.tags.some(tag => tag.toLocaleLowerCase().includes(needle)))
     );
   }, [eventEntries, noteQuery, tagFilter]);
-  const { progress, pb, averages } = useTimerMetrics(visibleEntries, isMultiBlind);
+  // Ở FMC, lượt 333fm bấm giờ kiểu cũ (thời gian thật) không được trộn vào PB và trung bình tính bằng số nước.
+  const statEntries = useMemo(
+    () => (isFmc ? eventEntries.filter(isFmcEntry) : eventEntries),
+    [eventEntries, isFmc]
+  );
+  const visibleStatEntries = useMemo(
+    () => (isFmc ? visibleEntries.filter(isFmcEntry) : visibleEntries),
+    [visibleEntries, isFmc]
+  );
+  const { progress, pb, averages } = useTimerMetrics(visibleStatEntries, isMultiBlind);
   const selectedMetricDetail = useMemo(
     () =>
-      selectedMetric ? metricEvidence(visibleEntries, selectedMetric) : null,
-    [selectedMetric, visibleEntries]
+      selectedMetric ? metricEvidence(visibleStatEntries, selectedMetric) : null,
+    [selectedMetric, visibleStatEntries]
   );
   const latestSolution = useMemo(
     () => visibleEntries.find(entry => entry.solution.trim()),
@@ -450,7 +460,7 @@ export default function TimerLab() {
       source,
       ...(activeSessionId !== DEFAULT_SESSION_ID ? { sessionId: activeSessionId } : {}),
     });
-    announceRecords(detectPersonalRecords(eventEntries, item));
+    announceRecords(detectPersonalRecords(statEntries, item));
     setEntries(previous => [item, ...previous].slice(0, 500));
     void nextScramble(false);
   };
@@ -470,7 +480,7 @@ export default function TimerLab() {
       fmc: { timeUsedMs: submission.timeUsedMs, notes: submission.notes },
       ...(activeSessionId !== DEFAULT_SESSION_ID ? { sessionId: activeSessionId } : {}),
     });
-    announceRecords(detectPersonalRecords(eventEntries, item));
+    announceRecords(detectPersonalRecords(statEntries, item));
     setEntries(previous => [item, ...previous].slice(0, 500));
   };
   const saveMultiBlind = () => {
@@ -498,7 +508,7 @@ export default function TimerLab() {
       multiBlindScrambles,
       ...(activeSessionId !== DEFAULT_SESSION_ID ? { sessionId: activeSessionId } : {}),
     });
-    announceRecords(detectPersonalRecords(eventEntries, item));
+    announceRecords(detectPersonalRecords(statEntries, item));
     setEntries(previous => [item, ...previous].slice(0, 500));
     setPendingMultiBlind(null);
     void nextScramble(false);
@@ -583,7 +593,7 @@ export default function TimerLab() {
       isMultiBlind={isMultiBlind}
       eventId={eventId}
       eventLabel={eventLabel}
-      eventEntries={eventEntries}
+      eventEntries={statEntries}
       progress={progress}
       eventWcaRows={eventWcaRows}
       hasWcaId={Boolean(accountQuery.data?.wcaId)}
@@ -754,7 +764,7 @@ export default function TimerLab() {
                     <FmcPanel
                       scramble={scramble}
                       loading={scrambleLoading}
-                      entries={eventEntries}
+                      entries={statEntries}
                       onSubmit={saveFmc}
                       onNextScramble={() => void nextScramble(false)}
                     />
