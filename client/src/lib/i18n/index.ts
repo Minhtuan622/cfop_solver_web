@@ -6,11 +6,6 @@ import { commonWords } from "./common";
 import { historyWords } from "./history";
 import { infoWords } from "./info";
 import { learnWords } from "./learn";
-import { learnFiveWords } from "./learn5x5";
-import { learnSixWords } from "./learn6x6";
-import { learnSevenWords } from "./learn7x7";
-import { learnEventWords } from "./learnEvents";
-import { learnTrackWords } from "./learnTracks";
 import { playWords } from "./play";
 import { privacyWords } from "./privacy";
 import { profileWords } from "./profile";
@@ -32,6 +27,10 @@ export type Dictionary = Record<string, WordPair>;
 export type WordParams = Record<string, string | number>;
 export type Translate = (key: string, params?: WordParams) => string;
 
+/**
+ * Từ điển nạp ngay khi mở app. Nội dung bài học của các lộ trình 2×2, 4×4 đến 7×7 và các event WCA khác
+ * nằm trong `learnPack.ts`; trang Học tự nạp gói đó qua `registerWords` để lần tải đầu nhẹ hơn.
+ */
 export const words: Dictionary = {
   ...commonWords,
   ...alertsWords,
@@ -55,12 +54,12 @@ export const words: Dictionary = {
   ...infoWords,
   ...privacyWords,
   ...learnWords,
-  ...learnTrackWords,
-  ...learnEventWords,
-  ...learnFiveWords,
-  ...learnSixWords,
-  ...learnSevenWords,
 };
+
+/** Gộp thêm một gói từ vào từ điển. Gọi lúc module được nạp, trước khi trang dùng các khoá đó. */
+export function registerWords(pack: Dictionary): void {
+  Object.assign(words, pack);
+}
 
 export function translate(language: Language, key: string, params?: WordParams): string {
   const entry = words[key];

@@ -4,6 +4,8 @@ import { PageTabs } from "@/components/common/PageTabs";
 import { BookOpenCheck, GraduationCap, Puzzle } from "@/components/ui/Icon";
 import { SkeletonCard, pageContainerClass, pageGutterClass } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
+// Chữ bài học của các lộ trình ngoài 3×3; nạp cùng trang này thay vì trong lần tải đầu.
+import "@/lib/i18n/learnPack";
 
 const Home = lazy(() => import("./Home"));
 const LearnPath = lazy(() =>
