@@ -506,11 +506,8 @@ body[data-timer-focus="true"] [data-focus-hide] {
 .cfop-print-sheet {
   display: none;
 }
+/* Khổ A4 lề 0 chỉ thêm lúc in bảng công thức (cfopSheetExport.ts), để in trang khác vẫn có lề bình thường. */
 @media print {
-  @page {
-    size: A4;
-    margin: 0;
-  }
   body.cfop-printing > *:not(.cfop-print-sheet) {
     display: none !important;
   }
