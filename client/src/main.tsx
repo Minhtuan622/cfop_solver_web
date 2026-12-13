@@ -6,6 +6,7 @@ import type { AppRouter } from "../../server/routers";
 import { apiBaseUrl, apiFetch, isNativeApp, listenForNativeSignIn, syncNativeStatusBar } from "@/lib/nativeApp";
 import { listenForNativePushTap } from "@/lib/nativePush";
 import { installVirtualKeyboard } from "@/lib/virtualKeyboard";
+import { installStaleBuildReload } from "@/lib/staleBuildReload";
 import { startErrorReports, startWebVitals } from "@/lib/webVitals";
 import { createRoot } from "react-dom/client";
 import type { ComponentType, ReactElement } from "react";
@@ -16,6 +17,7 @@ import "./index.css";
 import "./styles/cube.css";
 
 installVirtualKeyboard();
+installStaleBuildReload();
 
 window.addEventListener("unhandledrejection", event => {
   const reason = event.reason as
