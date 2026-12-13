@@ -36,7 +36,7 @@ export const PLAY_PATTERNS: readonly PlayPattern[] = [
   { id: "turned-belt", nameVi: "Đai xoay", nameEn: "Turned belt", algorithm: "U2 D2" },
   { id: "four-bands", nameVi: "Bốn đai", nameEn: "Four bands", algorithm: "R2 L2 U2 D2" },
   { id: "face-and-slice", nameVi: "Mặt và lát cắt", nameEn: "Faces and slice", algorithm: "U2 D2 F2 M2" },
-  { id: "three-columns", nameVi: "Ba cột", nameEn: "Three columns", algorithm: "R2 L2 M2" },
+  { id: "three-columns", nameVi: "Ba cột", nameEn: "Three columns", algorithm: "R L" },
   { id: "cross-belts", nameVi: "Đai chéo", nameEn: "Cross belts", algorithm: "R2 F2 B2 E2" },
   {
     id: "checkered-superflip",
@@ -45,7 +45,13 @@ export const PLAY_PATTERNS: readonly PlayPattern[] = [
     algorithm: "U R2 F B R B2 R U2 L B2 R U' D' R2 F R' L B2 U2 F2 R2 L2 U2 D2 F2 B2",
   },
   { id: "plus", nameVi: "Dấu cộng", nameEn: "Plus", algorithm: "U F B' L2 U2 L2 F' B U2 L2 U" },
-  { id: "x-pattern", nameVi: "Chữ X", nameEn: "X pattern", algorithm: "R2 L2 E2 S2" },
+  {
+    // Mỗi mặt: tâm và bốn góc giữ màu mặt, bốn cạnh mang màu của một mặt kề (khác bàn cờ, nơi cạnh mang màu đối diện).
+    id: "x-pattern",
+    nameVi: "Chữ X",
+    nameEn: "X pattern",
+    algorithm: "L2 D B2 F2 L2 R2 U B2 D2 B2 U2 R B' F' D' U L' R' D2 U2 F'",
+  },
   { id: "bars", nameVi: "Thanh ngang dọc", nameEn: "Crossed bars", algorithm: "U2 D2 M2 E2" },
   { id: "superflip", nameVi: "Superflip", nameEn: "Superflip", algorithm: "U R2 F B R B2 R U2 L B2 R U' D' R2 F R' L B2 U2 F2" },
 ];

@@ -29,6 +29,16 @@ describe("PLAY_PATTERNS", () => {
     expect(new Set(states).size).toBe(states.length);
   });
 
+  it("không hoa văn nào chỉ là khối đã giải bị xoay nguyên khối, và không trùng nhau ở mọi hướng xoay", () => {
+    const states = PLAY_PATTERNS.map(pattern => [pattern.id, patternState(pattern)] as const);
+    for (const [id, state] of states) expect(matchesPatternAnyRotation(state, SOLVED_FAST_STATE), id).toBe(false);
+    for (let i = 0; i < states.length; i += 1) {
+      for (let j = i + 1; j < states.length; j += 1) {
+        expect(matchesPatternAnyRotation(states[i][1], states[j][1]), `${states[i][0]} / ${states[j][0]}`).toBe(false);
+      }
+    }
+  });
+
   it.each(PLAY_PATTERNS.map(pattern => [pattern.id, pattern] as const))(
     "%s: áp lên khối đã giải không lỗi và cho trạng thái khác khối đã giải",
     (_id, pattern) => {
@@ -94,6 +104,19 @@ describe("hoa văn có khuôn riêng", () => {
 
   it("chữ X: mọi mặt có tâm và bốn góc cùng màu, cạnh khác màu", () => {
     for (const face of faces(patternState(findPattern("x-pattern")!))) expect(mask(face)).toBe("101010101");
+  });
+
+  it("ba cột: bốn mặt có ba cột dọc ba màu khác nhau, hai mặt còn lại nguyên màu", () => {
+    const columns = (face: string) => [0, 1, 2].map(column => face[column] + face[column + 3] + face[column + 6]);
+    let striped = 0;
+    for (const face of faces(patternState(findPattern("three-columns")!))) {
+      if (new Set(face).size === 1) continue;
+      striped += 1;
+      const [left, middle, right] = columns(face);
+      for (const column of [left, middle, right]) expect(new Set(column).size).toBe(1);
+      expect(new Set([left[0], middle[0], right[0]]).size).toBe(3);
+    }
+    expect(striped).toBe(4);
   });
 });
 

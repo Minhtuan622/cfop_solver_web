@@ -76,7 +76,7 @@ import {
   type SolveChoice,
   type OtherPuzzleId,
 } from "@/features/puzzle-solver";
-import { readBldProfile, writeBldProfile, planBldPlayback, useBldRuntimeCatalogs } from "@/features/bld";
+import { readBldProfile, writeBldProfile, planBldPlayback, playableBldMoves, useBldRuntimeCatalogs } from "@/features/bld";
 import {
   analyzeBldInBrowser,
   cancelSolverInBrowser,
@@ -89,8 +89,6 @@ import {
   type CrossColor,
   type SolverResult,
 } from "@/lib/solverRuntime";
-
-const EMPTY_MOVES: string[] = [];
 
 export default function Home() {
   const { language, t } = useLanguage();
@@ -167,7 +165,8 @@ export default function Home() {
     // chỉ tính lại khi có kết quả mới, không tính lại mỗi lần gõ công thức riêng
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [solverKind, mode, bldResult, bldCatalogs, savedScramble]);
-  const bldMoves = bldPlan?.moves ?? EMPTY_MOVES;
+  // Chuỗi chưa giải xong khối thì không diễn; giao diện quay về chế độ ghi nhớ như khi chưa có lời giải.
+  const bldMoves = playableBldMoves(bldPlan);
   const playbackSource = useMemo(
     () => result ?? (puzzleResult ? { trace: puzzleMoves } : bldMoves.length ? { trace: bldMoves } : null),
     [result, puzzleResult, puzzleMoves, bldMoves]

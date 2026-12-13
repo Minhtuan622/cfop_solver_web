@@ -48,6 +48,11 @@ describe("checkSubmission", () => {
     expect(checkSubmission("KHONG-CO", SUNE)).toEqual({ ok: false, reason: "caseMissing" });
   });
 
+  it("OLL thay thế để lại PLL khác vẫn được nhận, PLL thì phải giải hết", () => {
+    expect(checkSubmission("OLL-21", "R U R' U R U' R' U R U2 R'")).toMatchObject({ ok: true, isDefault: false });
+    expect(checkSubmission("PLL-Ua", "R' U R' U' R' U' R' U R U R2")).toEqual({ ok: false, reason: "wrong" });
+  });
+
   it("hai cách viết cùng công thức cho cùng một khoá", () => {
     const a = checkSubmission(SUNE_CASE, "R U R' U R U2 R'");
     const b = checkSubmission(SUNE_CASE, "(R U R') (U R U2 R')");

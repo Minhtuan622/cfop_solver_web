@@ -17,7 +17,7 @@ import type { CfopCustomAlgorithms } from "../lib/cfopCustomAlgorithms";
 import { CfopAlgorithmEditor } from "./CfopAlgorithmEditor";
 import { CfopSheetDialog } from "./CfopSheetDialog";
 
-const DEFAULT_ALGORITHMS = new Map(CFOP_CASES.map(row => [row.id, row.algorithm]));
+const DEFAULT_CASES = new Map(CFOP_CASES.map(row => [row.id, row]));
 
 const LAST_LAYER_FAMILIES = new Set(["oll", "pll", "coll", "ollcp", "oh-oll", "oh-pll"]);
 
@@ -153,12 +153,13 @@ export function CfopCatalogPanel({
         </Button>
       }
       dialogExtra={item => {
-        const defaultAlgorithm = DEFAULT_ALGORITHMS.get(item.id);
-        if (!defaultAlgorithm) return null;
+        const defaultCase = DEFAULT_CASES.get(item.id);
+        if (!defaultCase) return null;
         return (
           <CfopAlgorithmEditor
             caseId={item.id}
-            defaultAlgorithm={defaultAlgorithm}
+            defaultAlgorithm={defaultCase.algorithm}
+            family={defaultCase.family}
             customAlgorithm={customAlgorithms[item.id]?.algorithm ?? ""}
             onChange={algorithm => onCustomAlgorithmChange(item.id, algorithm)}
           />
