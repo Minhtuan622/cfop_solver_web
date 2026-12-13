@@ -40,6 +40,22 @@ describe("đọc ghi chú FMC", () => {
     expect(parseFmcNotes("(R").errors.some(error => error.kind === "unbalanced")).toBe(true);
   });
 
+  it("nhận dấu phẩy kiểu ′ và cách viết R'2", () => {
+    expect(normalizeFmcMove("R′")).toBe("R'");
+    expect(normalizeFmcMove("R'2")).toBe("R2");
+    expect(parseFmcNotes("F′ U'2 Rw′").normal).toEqual(["F'", "U2", "r'"]);
+  });
+
+  it("không nhận nước lát giữa M, E, S vì luật WCA không cho", () => {
+    const parse = parseFmcNotes("R M' U\nE2 S");
+    expect(parse.errors).toEqual([
+      { kind: "sliceMove", line: 1, token: "M'" },
+      { kind: "sliceMove", line: 2, token: "E2" },
+      { kind: "sliceMove", line: 2, token: "S" },
+    ]);
+    expect(parse.normal).toEqual(["R", "U"]);
+  });
+
   it("normalizeFmcMove chặn ký hiệu sai", () => {
     expect(normalizeFmcMove("R3")).toBe("R'");
     expect(normalizeFmcMove("Rx")).toBeNull();
