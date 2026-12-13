@@ -64,9 +64,9 @@ describe("trang chủ", () => {
     expect(screen.queryByText("PLL")).toBeNull();
   });
 
-  it("mở hộp bố cục từ nút Bố cục", () => {
+  it("mở hộp bố cục từ nút Bố cục", async () => {
     renderWelcome();
     fireEvent.click(screen.getByRole("button", { name: "Bố cục" }));
-    expect(screen.getByRole("switch", { name: "Thống kê và 4 giai đoạn" })).toBeTruthy();
+    expect(await screen.findByRole("switch", { name: "Thống kê và 4 giai đoạn" })).toBeTruthy();
   });
 });
