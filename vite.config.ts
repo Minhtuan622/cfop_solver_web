@@ -170,7 +170,7 @@ const plugins = [
           options: {
             // Đổi tên khi vẽ lại hình ở cùng đường dẫn (#261), để máy đã cài PWA không giữ hình cũ tới 180 ngày.
             // push-sw.js xoá các cache hình cũ khi service worker mới kích hoạt.
-            cacheName: "cfop-diagrams-v2",
+            cacheName: "cfop-diagrams-v3",
             expiration: { maxEntries: 5000, maxAgeSeconds: 60 * 60 * 24 * 180 },
             cacheableResponse: { statuses: [0, 200] },
           },
