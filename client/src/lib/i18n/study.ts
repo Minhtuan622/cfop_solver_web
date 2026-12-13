@@ -602,6 +602,7 @@ export const studyWords: Dictionary = {
   "bld.scheme.corner": ["Góc", "Corners"],
   "bld.scheme.buffer": ["Buffer", "Buffer"],
   "bld.scheme.empty": ["Mỗi ô cần đúng một chữ.", "Each cell needs one letter."],
+  "bld.scheme.invalid": ["Không dùng khoảng trắng hay dấu câu như , . ; : - _ / ( ) [ ], vì ô nhập memo bỏ qua các ký tự đó.", "Spaces and punctuation such as , . ; : - _ / ( ) [ ] can't be used, because the memo box skips them."],
   "bld.scheme.duplicate": ["Có chữ bị trùng trong bộ này.", "A letter is used twice in this set."],
   "bld.scheme.save": ["Lưu bảng chữ", "Save letter scheme"],
   "bld.scheme.reset": ["Về Speffz mặc định", "Reset to Speffz"],

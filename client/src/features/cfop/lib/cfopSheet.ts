@@ -1,6 +1,9 @@
 import { effectiveAlgorithm, type CfopCustomAlgorithms } from "./cfopCustomAlgorithms";
 import type { CfopCatalogCase } from "./cfopCatalog";
-import type { CfopFamily } from "./cfopCatalogData";
+import { CFOP_CASES, type CfopFamily } from "./cfopCatalogData";
+
+/** Công thức mặc định theo id case. Danh mục truyền vào đã gộp công thức riêng, nên phải so với bảng gốc. */
+const DEFAULT_ALGORITHMS = new Map(CFOP_CASES.map(row => [row.id, row.algorithm]));
 
 export const SHEET_FAMILIES: readonly { value: CfopFamily; label: string }[] = [
   { value: "oll", label: "OLL" },
@@ -55,7 +58,7 @@ export function buildSheetEntries(input: {
       family: item.family as CfopFamily,
       algorithm,
       state: item.state,
-      custom: algorithm !== item.algorithm,
+      custom: algorithm !== (DEFAULT_ALGORITHMS.get(item.id) ?? item.algorithm),
     });
   }
   return rows;

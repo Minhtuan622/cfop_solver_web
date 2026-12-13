@@ -155,6 +155,14 @@ export const isDefaultLetterScheme = (scheme: LetterScheme) => JSON.stringify(sc
 export function schemeLetters(scheme: LetterScheme, kind: BldPieceKind) { return kind === "edge" ? scheme.edgeLetters : scheme.cornerLetters; }
 export function schemeBuffer(scheme: LetterScheme, kind: BldPieceKind) { return kind === "edge" ? scheme.edgeBuffer : scheme.cornerBuffer; }
 
+/**
+ * Chữ dùng được trong bảng chữ: một ký tự mà ô nhập memo không lọc mất và lúc lưu không bị từ chối.
+ * Dấu phẩy chẳng hạn làm cả bộ quay về Speffz khi lưu, còn dấu gạch ngang thì lưu được nhưng không gõ được trong memo.
+ */
+export function isSchemeLetter(letter: string): boolean {
+  return Array.from(letter).length === 1 && !/[\s(),]/.test(letter) && parseMemoLetters(letter).length === 1;
+}
+
 /** Tách chuỗi nhập thành từng chữ; bỏ khoảng trắng, dấu phẩy, dấu ngoặc. */
 export function parseMemoLetters(text: string): string[] {
   return Array.from(text.toUpperCase()).filter(char => !/[\s,.;:()[\]\-_/]/.test(char));
