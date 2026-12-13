@@ -63,6 +63,17 @@ export function CfopAlgorithmEditor({ caseId, defaultAlgorithm, family, customAl
 
   const refreshCommunity = () => queryClient.invalidateQueries({ queryKey: trpc.algorithms.list.queryKey({ caseId }) });
 
+  /** Bỏ lượt chọn công thức cộng đồng cũ, để số người chọn không còn đếm người đã đổi sang công thức khác. */
+  const dropAdoption = async () => {
+    if (!signedIn) return;
+    try {
+      await adopt.mutateAsync({ caseId, submissionId: null });
+      await refreshCommunity();
+    } catch {
+      // Chỉ là thống kê cộng đồng; công thức riêng trên máy đã lưu.
+    }
+  };
+
   const save = async (share: boolean) => {
     if (!checked || !checked.ok) return;
     const algorithm = checked.algorithm;
@@ -70,20 +81,26 @@ export function CfopAlgorithmEditor({ caseId, defaultAlgorithm, family, customAl
       onChange("");
       toast.success(t("cfop.algo.resetDone"));
       setDraft("");
+      await dropAdoption();
       return;
     }
     onChange(algorithm);
     setDraft("");
     setOpen(false);
     toast.success(t("cfop.algo.saved"));
-    if (!share || !signedIn) return;
+    if (!share || !signedIn) {
+      await dropAdoption();
+      return;
+    }
     try {
       const result = await submit.mutateAsync({ caseId, algorithm });
       if (result.id) await adopt.mutateAsync({ caseId, submissionId: result.id });
+      else await adopt.mutateAsync({ caseId, submissionId: null });
       toast.success(t(result.created ? "cfop.algo.shared" : "cfop.algo.alreadyShared"));
       await refreshCommunity();
     } catch (error) {
       toast.error(errorMessage(error, t));
+      await dropAdoption();
     }
   };
 
@@ -102,13 +119,7 @@ export function CfopAlgorithmEditor({ caseId, defaultAlgorithm, family, customAl
   const reset = async () => {
     onChange("");
     toast.success(t("cfop.algo.resetDone"));
-    if (!signedIn) return;
-    try {
-      await adopt.mutateAsync({ caseId, submissionId: null });
-      await refreshCommunity();
-    } catch {
-      // Chỉ là thống kê cộng đồng; công thức riêng trên máy đã về mặc định.
-    }
+    await dropAdoption();
   };
 
   return (
