@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { applyFastMoves, isSolvedAnyOrientation, stateFromScramble } from "@/lib/fastCube";
 import type { BldRuntimeCatalogs } from "./bldExecution";
 import { cyclePermutation, findCycleAlgorithm } from "./bldCycleSearch";
-import { planBldPlayback } from "./bldPlayback";
+import { planBldPlayback, playableBldMoves } from "./bldPlayback";
 
 const emptyCatalogs = { edge: {}, corner: {}, parity: {}, flip: {}, twist: {} } as unknown as BldRuntimeCatalogs;
 
@@ -30,4 +30,16 @@ describe("cycle search", () => {
     const after = applyFastMoves(labels, (algorithm as string[]).join(" "));
     perm.forEach((target, source) => expect(after[target]).toBe(labels[source]));
   }, 30_000);
+});
+
+describe("playableBldMoves", () => {
+  it("chỉ trả về nước đi khi chuỗi giải xong khối", () => {
+    expect(playableBldMoves({ moves: ["R", "U"], solved: true })).toEqual(["R", "U"]);
+    expect(playableBldMoves({ moves: ["R", "U"], solved: false })).toEqual([]);
+    expect(playableBldMoves(null)).toEqual([]);
+  });
+
+  it("trả về cùng một mảng rỗng để không làm hoạt cảnh tính lại", () => {
+    expect(playableBldMoves(null)).toBe(playableBldMoves({ moves: ["R"], solved: false }));
+  });
 });

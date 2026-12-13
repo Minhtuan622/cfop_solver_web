@@ -71,6 +71,16 @@ function slotPermutationParity(state: string, kind: Kind) {
   return swaps % 2;
 }
 
+const NO_PLAYABLE_MOVES: string[] = [];
+
+/**
+ * Nước đi được phép diễn trên khối 3D: chỉ khi mô phỏng xác nhận chuỗi giải xong khối. Khi tìm công thức dừng sớm
+ * (thiếu công thức, thiếu tổ hợp lật/xoay, chạm giới hạn) thì không diễn, tránh trình bày một chuỗi dở dang như lời giải.
+ */
+export function playableBldMoves(plan: { moves: string[]; solved: boolean } | null | undefined): string[] {
+  return plan?.solved && plan.moves.length ? plan.moves : NO_PLAYABLE_MOVES;
+}
+
 /** Chuỗi nước đi giải khối theo 3-Style: vòng 3 cạnh/góc (kèm parity), rồi flip/twist, kiểm chứng bằng mô phỏng. */
 export function planBldPlayback({
   scramble,
