@@ -337,6 +337,10 @@ export function fmcMoveLabel(moves: number) {
   const language = typeof localStorage !== "undefined" && localStorage.getItem("cfop-language") === "en" ? "en" : "vi";
   return translate(language, "timer.fmc.moveCount", { count: moves });
 }
+/** Giá trị thống kê của FMC (số nước × 1000, xem `saveFmc`) thành số nước; trung bình giữ hai chữ số lẻ như WCA. */
+export function fmcValueLabel(value: number) {
+  return fmcMoveLabel(Math.round(value / 10) / 100);
+}
 export function formatSolveResult(entry: SolveHistoryEntry) {
   const time = effectiveTime(entry);
   if (isFmcEntry(entry)) return time === null ? "DNF" : fmcMoveLabel(entry.moves);

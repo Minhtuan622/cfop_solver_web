@@ -61,6 +61,7 @@ import {
   formatSolveTime,
   initialStateFor,
   isFmcEntry,
+  fmcValueLabel,
   readSolveHistory,
   type SolveHistoryEntry,
   type SolvePenalty,
@@ -290,7 +291,7 @@ export default function TimerLab() {
   );
 
   const metric = (value: number | null | undefined) =>
-    value === undefined ? "—" : value === null ? "DNF" : formatSolveTime(value);
+    value === undefined ? "—" : value === null ? "DNF" : isFmc ? fmcValueLabel(value) : formatSolveTime(value);
   const recordLabel = (record: PersonalRecord) =>
     record.key === "single" ? "PB SINGLE" : record.key.toUpperCase();
   const announceRecords = (records: PersonalRecord[]) => {
@@ -299,7 +300,7 @@ export default function TimerLab() {
       description: records
         .map(
           record =>
-            `${isMultiBlind ? t("timer.newScore") : recordLabel(record)} ${isMultiBlind ? `${record.value}\u0111` : formatSolveTime(record.value)}`
+            `${isMultiBlind ? t("timer.newScore") : recordLabel(record)} ${isMultiBlind ? `${record.value}\u0111` : isFmc ? fmcValueLabel(record.value) : formatSolveTime(record.value)}`
         )
         .join(" \u00b7 "),
       duration: 5600,
