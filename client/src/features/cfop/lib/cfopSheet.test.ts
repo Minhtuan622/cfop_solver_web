@@ -45,4 +45,13 @@ describe("paginateSheet", () => {
     expect(pages.map(page => page.length)).toEqual([24, 24, 2]);
     expect(paginateSheet([])).toEqual([]);
   });
+
+  it("vẫn đánh dấu công thức riêng khi danh mục truyền vào đã gộp sẵn công thức đó", () => {
+    const custom = { "OLL-27": { algorithm: "R U R' U R U2 R' U", updatedAt: 1 } };
+    // Trang Học truyền danh mục đã thay công thức riêng vào, như CfopStudyLab.
+    const merged = CFOP_CATALOG.map(item => (custom[item.id as keyof typeof custom] ? { ...item, algorithm: custom[item.id as keyof typeof custom].algorithm } : item));
+    const rows = buildSheetEntries({ ...base, cases: merged, family: "oll", scope: "all", custom });
+    expect(rows.find(row => row.id === "OLL-27")!.custom).toBe(true);
+    expect(rows.find(row => row.id === "OLL-28")!.custom).toBe(false);
+  });
 });
