@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { translate } from "@/lib/i18n";
+import "@/lib/i18n/learnPack";
 import { learnWords } from "@/lib/i18n/learn";
 import { learnFiveWords } from "@/lib/i18n/learn5x5";
 import { learnSixWords } from "@/lib/i18n/learn6x6";
