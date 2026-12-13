@@ -8,10 +8,13 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
 import { useTRPC } from "@/lib/trpc";
 import { algorithmKey, checkCfopAlgorithm } from "../lib/cfopAlgorithmCheck";
+import type { CfopFamily } from "../lib/cfopCatalogData";
 
 type Props = {
   caseId: string;
   defaultAlgorithm: string;
+  /** Nhóm case, quyết định công thức cần đạt tới đâu (OLL chỉ cần định hướng, PLL phải giải hết). */
+  family?: CfopFamily;
   /** Công thức riêng đang dùng, rỗng nếu đang dùng mặc định. */
   customAlgorithm: string;
   onChange: (algorithm: string) => void;
@@ -42,7 +45,7 @@ function CommunityAlgorithms({ caseId, current, onUse }: { caseId: string; curre
 }
 
 /** Chọn công thức riêng cho một case: máy tự kiểm, đúng mới lưu; có thể chia sẻ để cộng đồng cùng dùng. */
-export function CfopAlgorithmEditor({ caseId, defaultAlgorithm, customAlgorithm, onChange }: Props) {
+export function CfopAlgorithmEditor({ caseId, defaultAlgorithm, family, customAlgorithm, onChange }: Props) {
   const { t } = useLanguage();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
@@ -53,7 +56,7 @@ export function CfopAlgorithmEditor({ caseId, defaultAlgorithm, customAlgorithm,
   const [open, setOpen] = useState(false);
   const signedIn = Boolean(account.data);
   const trimmed = draft.trim();
-  const checked = trimmed ? checkCfopAlgorithm(defaultAlgorithm, trimmed) : null;
+  const checked = trimmed ? checkCfopAlgorithm(defaultAlgorithm, trimmed, family) : null;
   const failure = checked && !checked.ok ? checked : null;
   const reasonText = failure ? t(`cfop.algo.error.${failure.reason}`, { token: failure.token ?? "" }) : "";
   const usingCustom = Boolean(customAlgorithm);
