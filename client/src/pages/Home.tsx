@@ -76,7 +76,7 @@ import {
   type SolveChoice,
   type OtherPuzzleId,
 } from "@/features/puzzle-solver";
-import { readBldProfile, writeBldProfile, planBldPlayback, playableBldMoves, useBldRuntimeCatalogs } from "@/features/bld";
+import { readBldProfile, writeBldProfile, planBldPlaybackOffThread, playableBldMoves, useBldRuntimeCatalogs } from "@/features/bld";
 import {
   analyzeBldInBrowser,
   cancelSolverInBrowser,
@@ -154,14 +154,18 @@ export default function Home() {
   useEffect(() => {
     setBldPlan(null);
     if (!(solverKind === "bld" && mode === "scramble" && bldResult && bldCatalogs)) return;
-    const timer = window.setTimeout(() => {
-      try {
-        setBldPlan(planBldPlayback({ scramble: savedScramble, catalogs: bldCatalogs, profile: bldProfile }));
-      } catch {
-        setBldPlan(null);
+    let cancelled = false;
+    planBldPlaybackOffThread({ scramble: savedScramble, catalogs: bldCatalogs, profile: bldProfile }).then(
+      plan => {
+        if (!cancelled) setBldPlan(plan);
+      },
+      () => {
+        if (!cancelled) setBldPlan(null);
       }
-    }, 30);
-    return () => window.clearTimeout(timer);
+    );
+    return () => {
+      cancelled = true;
+    };
     // chỉ tính lại khi có kết quả mới, không tính lại mỗi lần gõ công thức riêng
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [solverKind, mode, bldResult, bldCatalogs, savedScramble]);
