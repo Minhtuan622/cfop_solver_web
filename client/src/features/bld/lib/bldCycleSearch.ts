@@ -135,3 +135,13 @@ export function generateCycleAlgorithm(kind: CycleKind, key: string): string | n
   if (new Set(perm).size !== 54) return null;
   return findCycleAlgorithm(kind, perm)?.join(" ") ?? null;
 }
+
+/** Khoá `kind:key` → công thức tự tính, bỏ những vòng không có công thức. */
+export function generateCycleAlgorithms(items: readonly (readonly [CycleKind, string])[]): Record<string, string> {
+  return Object.fromEntries(
+    items.flatMap(([kind, key]) => {
+      const algorithm = generateCycleAlgorithm(kind, key);
+      return algorithm ? [[`${kind}:${key}`, algorithm]] : [];
+    }),
+  );
+}
