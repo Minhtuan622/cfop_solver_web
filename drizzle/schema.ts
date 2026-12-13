@@ -172,7 +172,8 @@ export const cfopAlgorithmSubmissions = mysqlTable("cfop_algorithm_submissions",
   algorithm: varchar("algorithm", { length: 600 }).notNull(),
   /** SHA-256 của chuỗi nước đã chuẩn hoá: hai cách viết cùng công thức chỉ có một dòng. */
   algorithmKey: varchar("algorithmKey", { length: 64 }).notNull(),
-  accountId: int("accountId").notNull().references(() => cfopAccounts.id, { onDelete: "cascade" }),
+  /** Người gửi. Thành null khi họ xoá tài khoản: công thức vẫn ở lại cho người khác đang dùng. */
+  accountId: int("accountId").references(() => cfopAccounts.id, { onDelete: "set null" }),
   status: mysqlEnum("status", ["approved", "hidden"]).notNull().default("approved"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 }, (table) => [uniqueIndex("cfop_algorithm_submissions_case_key_unique").on(table.caseId, table.algorithmKey), index("cfop_algorithm_submissions_account_idx").on(table.accountId, table.createdAt)]);
