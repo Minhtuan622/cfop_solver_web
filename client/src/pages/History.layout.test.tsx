@@ -1,5 +1,5 @@
 import { cleanup, render } from "@testing-library/react";
-import { fireEvent, screen, within } from "@testing-library/dom";
+import { screen } from "@testing-library/dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { translate } from "@/lib/i18n";
 import History from "./History";

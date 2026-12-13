@@ -30,7 +30,6 @@ import { BluetoothTimerBar } from "@/features/timer/components/BluetoothTimerBar
 import { BluetoothTimerHero } from "@/features/timer/components/BluetoothTimerHero";
 import { SmartCubeBar } from "@/features/timer/components/SmartCubeBar";
 import { SmartCubeHero } from "@/features/timer/components/SmartCubeHero";
-import { validateRecordedSolution } from "@/lib/fastCube";
 import {
   detectPersonalRecords,
   metricEvidence,
@@ -61,7 +60,6 @@ import {
   deleteSolveHistory,
   updateSolveHistory,
   formatSolveTime,
-  initialStateFor,
   isFmcEntry,
   fmcValueLabel,
   readSolveHistory,

@@ -228,12 +228,6 @@ export default function Home() {
       ? result.initial_state
       : (result.trace[cursor - 1]?.state ?? result.final_state);
   }, [cursor, previewState, result]);
-  const previousState = useMemo(() => {
-    if (!result || cursor === 0) return undefined;
-    return cursor === 1
-      ? result.initial_state
-      : result.trace[cursor - 2]?.state;
-  }, [cursor, result]);
   const currentStep = result?.trace[cursor - 1];
   const solvedFrom = useRef<"scramble" | "state">("scramble");
   const displayResult = useMemo(

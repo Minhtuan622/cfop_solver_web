@@ -9,7 +9,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
 import { wcaEventName } from "@/lib/wcaEvents";
 import { cn } from "@/lib/utils";
-import { EXPORT_EVENT_IDS, type ExportRankType, type ExportScope } from "../../../../../shared/wcaExport";
+import { EXPORT_EVENT_IDS, type ExportRankType } from "../../../../../shared/wcaExport";
 import { flagEmoji } from "../lib/wcaCalendar";
 import { formatWcaRecordValue } from "../lib/wcaRecords";
 import { holdDays, holdDuration, holdLabel } from "../lib/exportView";

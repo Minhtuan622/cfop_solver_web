@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, Calendar3, ChevronDown, Layers, Medal, Trophy } from "@/components/ui/Icon";
+import { ArrowDown, ArrowUp, Calendar3, Layers, Medal, Trophy } from "@/components/ui/Icon";
 import { LoadingTransition } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { formatSolveTime, type SolveHistoryEntry } from "@/lib/solveHistory";
@@ -8,7 +8,6 @@ import {
   comparisonMessage,
   formatWcaTime,
   rankParts,
-  rankSummary,
   wcaEventName,
   type WcaProfileData,
   type WcaRecordRow,
