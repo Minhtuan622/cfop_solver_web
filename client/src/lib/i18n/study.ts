@@ -155,6 +155,7 @@ export const studyWords: Dictionary = {
   "algorithm.error.wrong": ["Công thức này không giải đúng case đã chọn.", "This algorithm does not solve the selected case."],
   "algorithm.error.invalid": ["Công thức không hợp lệ hoặc có ký hiệu chưa hỗ trợ.", "Invalid algorithm, or it uses a move we do not support."],
   "algorithm.error.caseMissing": ["Case này không tồn tại.", "This case does not exist."],
+  "algorithm.error.hidden": ["Công thức này đã bị ẩn khỏi danh sách cộng đồng nên không chia sẻ lại được. Bạn vẫn dùng được nó làm công thức riêng.", "This algorithm was hidden from the community list, so it can't be shared again. You can still use it as your own algorithm."],
   "algorithm.error.dailyLimit": ["Bạn đã gửi quá nhiều công thức hôm nay. Hãy thử lại vào ngày mai.", "You have shared too many algorithms today. Try again tomorrow."],
   "cfop.sheet.open": ["In bảng công thức", "Print algorithm sheet"],
   "cfop.sheet.title": ["Bảng công thức in được", "Printable algorithm sheet"],
