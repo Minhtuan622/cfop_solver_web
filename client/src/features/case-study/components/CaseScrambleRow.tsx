@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/Button";
 import { Check, Copy, Dices, MoreHorizontal, Timer } from "@/components/ui/Icon";
 import { RoundButton } from "@/components/ui/DesignSystem";
 import { OptionsGroup, OptionsRow, OptionsSheet } from "@/components/common/OptionsSheet";
-import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
+import { useMediaQuery } from "@/lib/useMediaQuery";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { TimerEventId } from "@/lib/timerEvents";
 import { buildTimerPath } from "@/lib/timerLink";

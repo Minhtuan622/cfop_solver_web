@@ -5,7 +5,7 @@ import { OptionsGroup } from "@/components/common/OptionsSheet";
 import { SearchFilterBar } from "@/components/common/SearchFilterBar";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { PHONE_FILTER_QUERY } from "@/components/common/SearchFilterBar";
-import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
+import { useMediaQuery } from "@/lib/useMediaQuery";
 import { wcaEventName } from "@/lib/wcaEvents";
 import { EXPORT_EVENT_IDS, type ExportRankType } from "../../../../../shared/wcaExport";
 import type { TagFilter } from "../lib/recordsView";

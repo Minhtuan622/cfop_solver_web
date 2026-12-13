@@ -4,7 +4,7 @@ import { PanelHeader, PillInput, Surface } from "@/components/ui/DesignSystem";
 import { Field, StatusFeedback } from "@/components/ui/StudioUI";
 import { CameraScanner } from "./CameraScanner";
 import { useLanguage } from "@/contexts/LanguageContext";
-import type { CrossColor, CubeValidation } from "@/lib/solverRuntime";
+import type { CubeValidation } from "@/lib/solverRuntime";
 import { cn } from "@/lib/utils";
 import { useState, type ReactNode } from "react";
 import {

@@ -20,7 +20,7 @@ import {
   type BugReportInput,
 } from "@/features/info/lib/bugReport";
 import { ISSUES_URL } from "@/features/info/lib/links";
-import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
+import { useMediaQuery } from "@/lib/useMediaQuery";
 
 export default function ReportBug() {
   const { t, language } = useLanguage();

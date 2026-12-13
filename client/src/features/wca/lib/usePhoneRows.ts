@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
+import { useMediaQuery } from "@/lib/useMediaQuery";
 
 export const PHONE_ROW_LIMIT = 20;
 

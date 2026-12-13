@@ -140,14 +140,6 @@ function runMacro(steps: number[], tail: [number, number]) {
   return pairArrays(turnLayers(state, tail[0], tail[1]));
 }
 
-const invert8 = (permutation: number[]) => {
-  const inverse = new Array<number>(8);
-  permutation.forEach((source, position) => {
-    inverse[source] = position;
-  });
-  return inverse;
-};
-
 // Turning a layer costs nothing, so two macros that differ only by turns before
 // or after them are the same move. Keeping one of each keeps the tables small.
 const composePositions = (outer: readonly number[], inner: readonly number[]) => inner.map(position => outer[position]);
@@ -577,7 +569,7 @@ function solveSeparation(writer: MoveWriter, parity: number) {
 }
 
 function solveLayers(writer: MoveWriter, parity: number) {
-  const { distance, generators, turns } = layerDistances();
+  const { distance, generators } = layerDistances();
   let remaining = parity;
   for (;;) {
     const { edges, corners } = readPairs(writer);

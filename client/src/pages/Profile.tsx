@@ -30,7 +30,7 @@ import { SkeletonCard, pageContainerClass } from "@/components/ui/StudioUI";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
 import { competitiveEntries, readSessions } from "@/lib/solveSessions";
-import { readSolveHistory, effectiveTime, formatSolveTime } from "@/lib/solveHistory";
+import { readSolveHistory, effectiveTime } from "@/lib/solveHistory";
 import { rollingAverage } from "@/lib/timerRecords";
 import { DEFAULT_TIMER_EVENT, normalizeTimerEventId } from "@/lib/timerEvents";
 import {

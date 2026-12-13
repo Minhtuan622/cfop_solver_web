@@ -15,7 +15,7 @@ import { PlayPuzzleTabs } from "@/features/play/components/PlayPuzzleTabs";
 import { PlayPatternsPanel } from "@/features/play/components/PlayPatternsPanel";
 import { CubeNet } from "@/components/common/CubeNet";
 import { PlayRacePanel } from "@/features/play/components/PlayRacePanel";
-import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
+import { useMediaQuery } from "@/lib/useMediaQuery";
 import type { PlayMode, RaceStatus } from "@/features/play/lib/playTypes";
 import { PlayMovePad } from "@/features/play/components/PlayMovePad";
 import { buttonClass } from "@/components/ui/Button";

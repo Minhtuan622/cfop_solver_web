@@ -30,10 +30,6 @@ const FACE_NORMAL: Record<Face, [number, number, number]> = {
   U: [0, 1, 0], R: [1, 0, 0], F: [0, 0, 1], D: [0, -1, 0], L: [-1, 0, 0], B: [0, 0, -1],
 };
 
-function faceOfNormal(normal: [number, number, number]): Face {
-  return FACE_ORDER.find(face => FACE_NORMAL[face].every((value, index) => value === normal[index]))!;
-}
-
 /** Toạ độ ô (x phải, y lên, z trước) của facelet `index` trong chuỗi 54 ký tự U R F D L B. */
 function facelet(face: Face, index: number): [number, number, number] {
   const row = Math.floor(index / 3);

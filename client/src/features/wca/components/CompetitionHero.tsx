@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import { Calendar3, ExternalLink, GeoAlt } from "@/components/ui/Icon";
+import { ExternalLink, GeoAlt } from "@/components/ui/Icon";
 import { buttonClass } from "@/components/ui/Button";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { wcaEventName, wcaEventShortName } from "@/lib/wcaEvents";

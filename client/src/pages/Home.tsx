@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { PillTabs, RoundButton } from "@/components/ui/DesignSystem";
 import { MoreHorizontal } from "@/components/ui/Icon";
-import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
+import { useMediaQuery } from "@/lib/useMediaQuery";
 import { StatusFeedback, pageGutterClass } from "@/components/ui/StudioUI";
 import { CubeNet, SOLVED_STATE } from "@/components/common/CubeNet";
 import { BldReport } from "@/features/bld";
@@ -228,12 +228,6 @@ export default function Home() {
       ? result.initial_state
       : (result.trace[cursor - 1]?.state ?? result.final_state);
   }, [cursor, previewState, result]);
-  const previousState = useMemo(() => {
-    if (!result || cursor === 0) return undefined;
-    return cursor === 1
-      ? result.initial_state
-      : result.trace[cursor - 2]?.state;
-  }, [cursor, result]);
   const currentStep = result?.trace[cursor - 1];
   const solvedFrom = useRef<"scramble" | "state">("scramble");
   const displayResult = useMemo(

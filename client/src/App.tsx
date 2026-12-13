@@ -4,7 +4,7 @@ import { Redirect, Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ui/ErrorBoundary";
 import { LanguageProvider } from "./contexts/LanguageContext";
 import { ThemeProvider } from "./contexts/ThemeContext";
-import { AppNav } from "./components/AppNav";
+import { AppNav } from "./components/nav/AppNav";
 import { BottomTabBar } from "./components/nav/BottomTabBar";
 import { SideRail } from "./components/nav/SideRail";
 import { SkeletonCard } from "./components/ui/StudioUI";

@@ -3,7 +3,6 @@ import { fetchWcaJson, fetchWcaLive, WcaApiError, type WcaCallerKey } from "./ht
 import type {
   WcaCompetition,
   WcaCompetitionPayload,
-  WcaCountry,
   WcaProfile,
   WcaProfilePayload,
   WcaLiveRecentPayload,

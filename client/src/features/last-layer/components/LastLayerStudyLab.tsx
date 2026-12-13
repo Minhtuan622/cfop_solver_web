@@ -4,7 +4,7 @@ import type { TimerCompletion } from "@/components/common/SolveTimer";
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { Link, useLocation } from "wouter";
 import { buttonClass } from "@/components/ui/Button";
-import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
+import { useMediaQuery } from "@/lib/useMediaQuery";
 import { StudySidebar } from "./StudySidebar";
 import { BldStudyLab } from "@/features/bld";
 import { CfopStudyLab } from "@/features/cfop";

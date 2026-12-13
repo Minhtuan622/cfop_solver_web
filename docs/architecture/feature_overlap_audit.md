@@ -62,7 +62,7 @@
 
 | Khu vực | File chính |
 |---|---|
-| Route và navigation | `client/src/App.tsx`, `client/src/components/AppNav.tsx` |
+| Route và navigation | `client/src/App.tsx`, `client/src/components/nav/AppNav.tsx` |
 | Studio CFOP/3-Style/Last Layer | `client/src/pages/Home.tsx`, `client/src/components/BldReport.tsx` |
 | Timer và solve history | `client/src/pages/TimerLab.tsx`, `client/src/lib/solveHistory.ts` |
 | History analytics | `client/src/pages/History.tsx` |

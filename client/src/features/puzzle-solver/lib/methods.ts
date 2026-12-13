@@ -1,6 +1,6 @@
 import { Move } from "cubing/alg";
 import { MethodUnavailableError, type MethodPhase, type MoveTable, type OrbitSizes, type PuzzleState } from "./methodSolver";
-import { KPUZZLE_IDS, SPECS, methodPhases, type MethodPuzzleId, type PatternData } from "./methodPlan";
+import { KPUZZLE_IDS, SPECS, type MethodPuzzleId, type PatternData } from "./methodPlan";
 import { solveMethodPhases } from "./methodEngine";
 
 export { MethodUnavailableError };
