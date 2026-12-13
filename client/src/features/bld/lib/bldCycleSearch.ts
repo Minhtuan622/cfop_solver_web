@@ -69,24 +69,42 @@ function sequences(maxLength: number, moves: readonly string[]): string[][] {
 
 const tables: Partial<Record<CycleKind, Map<string, string[]>>> = {};
 
+/**
+ * Bảng hoán vị → công thức. Cách dò giữ nguyên (cùng thứ tự, cùng luật chọn công thức ngắn hơn) nên kết quả không đổi,
+ * nhưng hoán vị của từng đoạn được tính một lần rồi ghép bằng chỉ số, và chỉ dựng khoá chuỗi khi commutator
+ * đúng là vòng 3. Trước đây mỗi tổ hợp đều ghép lại từng nước và dựng chuỗi, làm trang đứng vài giây lần đầu.
+ */
 function buildTable(kind: CycleKind) {
   const moves = movesFor(kind);
   const pieceSize = kind === "corner" ? 9 : 6;
+  const withPerms = (list: string[][]) =>
+    list.map(sequence => {
+      const perm = sequencePerm(sequence);
+      return { sequence, perm, inverse: inverse(perm) };
+    });
+  const shorter = withPerms(sequences(1, moves).filter(item => item.length));
+  const short = withPerms(sequences(2, moves).filter(item => item.length));
+  const longer = withPerms(sequences(3, moves).filter(item => item.length));
+  const families = [[longer, shorter], [shorter, longer], [short, short]] as const;
   const bases = new Map<string, string[]>();
-  const shorter = sequences(1, moves).filter(item => item.length);
-  const short = sequences(2, moves).filter(item => item.length);
-  const longer = sequences(3, moves).filter(item => item.length);
-  const families: [string[][], string[][]][] = [[longer, shorter], [shorter, longer], [short, short]];
+  const scratch = new Array<number>(54);
   for (const [firsts, seconds] of families)
     for (const first of firsts)
       for (const second of seconds) {
-        if (first[0][0] === second[0][0]) continue;
-        const algorithm = [...first, ...second, ...invertSequence(first), ...invertSequence(second)];
-        const key = permKey(sequencePerm(algorithm));
-        const changed = key.split(",").length - 1;
+        if (first.sequence[0][0] === second.sequence[0][0]) continue;
+        // Cùng hoán vị với sequencePerm(first + second + first⁻¹ + second⁻¹).
+        let changed = 0;
+        for (let index = 0; index < 54; index += 1) {
+          const target = second.inverse[first.inverse[second.perm[first.perm[index]]]];
+          scratch[index] = target;
+          if (target !== index && ++changed > pieceSize) break;
+        }
         if (changed !== pieceSize) continue;
+        const key = permKey(scratch);
+        const length = 2 * (first.sequence.length + second.sequence.length);
         const known = bases.get(key);
-        if (!known || known.length > algorithm.length) bases.set(key, algorithm);
+        if (!known || known.length > length)
+          bases.set(key, [...first.sequence, ...second.sequence, ...invertSequence(first.sequence), ...invertSequence(second.sequence)]);
       }
   const result = new Map<string, string[]>();
   const baseList = [...bases.values()].map(algorithm => ({ algorithm, perm: sequencePerm(algorithm) }));
@@ -95,10 +113,11 @@ function buildTable(kind: CycleKind) {
     const setupInverse = inverse(setupPerm);
     const setupBack = invertSequence(setup);
     for (const base of baseList) {
-      const key = permKey(compose(compose(setupPerm, base.perm), setupInverse));
-      const algorithm = [...setup, ...base.algorithm, ...setupBack];
+      for (let index = 0; index < 54; index += 1) scratch[index] = setupInverse[base.perm[setupPerm[index]]];
+      const key = permKey(scratch);
+      const length = 2 * setup.length + base.algorithm.length;
       const known = result.get(key);
-      if (!known || known.length > algorithm.length) result.set(key, algorithm);
+      if (!known || known.length > length) result.set(key, [...setup, ...base.algorithm, ...setupBack]);
     }
   }
   return result;
