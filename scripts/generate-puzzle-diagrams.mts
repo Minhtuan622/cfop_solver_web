@@ -61,11 +61,20 @@ async function makeRecolor(name: "pyraminx" | "square1"): Promise<{
   return { kpuzzle, recolor };
 }
 
+function stripComments(text: string): string {
+  // Lặp tới khi hết, vì bỏ một chú thích có thể ghép phần còn lại thành chú thích mới.
+  let previous: string;
+  do {
+    previous = text;
+    text = text.replace(/<!--[\s\S]*?-->/g, "");
+  } while (text !== previous);
+  return text;
+}
+
 function frame(svg: string, strokeWidth?: string): string {
-  const body = svg
-    .replace(/<\?xml[^>]*>\s*/, "")
-    .replace(/<!DOCTYPE[^>]*>\s*/, "")
-    .replace(/<!--[\s\S]*?-->/g, "");
+  const body = stripComments(
+    svg.replace(/<\?xml[^>]*>\s*/, "").replace(/<!DOCTYPE[^>]*>\s*/, ""),
+  );
   const open = /<svg\b[^>]*>/.exec(body)![0];
   const viewBox = /viewBox="([^"]+)"/.exec(open)![1]!.split(/\s+/).map(Number);
   const [x, y, w, h] = viewBox as [number, number, number, number];
@@ -80,7 +89,29 @@ function frame(svg: string, strokeWidth?: string): string {
   );
 }
 
+/**
+ * Thu gọn SVG sinh từ template cubing.js: bỏ title/desc của Sketch và khoảng trắng giữa thẻ,
+ * đổi style="fill: X" thành thuộc tính fill, làm tròn toạ độ tới 2 chữ số và bỏ id khi không có
+ * CSS nào dựa vào id. Hình vẽ ra giữ nguyên, chỉ nhẹ đi (Square-1 nặng 36 KB mỗi file).
+ */
+function compactSvg(svg: string): string {
+  const keepIds = svg.includes("<style>");
+  let out = svg
+    .replace(/<title>[\s\S]*?<\/title>/g, "")
+    .replace(/<desc>[\s\S]*?<\/desc>/g, "")
+    .replace(/>\s+</g, "><")
+    .replace(/\sstyle="\s*fill:\s*([^;"]+?)\s*;?\s*"/g, ' fill="$1"')
+    .replace(/<(rect|polygon|path|line|use)\b([^>]*?)\s*><\/\1>/g, "<$1$2/>")
+    .replace(/-?\d+\.\d+(?:e[-+]?\d+)?|-?\d+e[-+]?\d+/gi, value => {
+      const rounded = Math.round(Number(value) * 100) / 100;
+      return String(Object.is(rounded, -0) ? 0 : rounded);
+    });
+  if (!keepIds) out = out.replace(/\sid="[^"]*"/g, "");
+  return out;
+}
+
 function write(lane: string, id: string, svg: string) {
+  svg = compactSvg(svg);
   if (svg.includes("undefined") || svg.includes("NaN")) throw new Error(`${id}: bad svg`);
   const file = join(OUT, lane, `${encodeURIComponent(id)}.svg`);
   mkdirSync(dirname(file), { recursive: true });
