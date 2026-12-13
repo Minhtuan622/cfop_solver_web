@@ -384,6 +384,19 @@ html {
   text-size-adjust: 100%;
 }
 
+/* Bấm, chạm đúp hay giữ chuột trên giao diện không bôi đen chữ như trang tài liệu.
+ * Ô nhập vẫn chọn chữ được, chỗ nào cần cho chép tay thì thêm class `select-text`. */
+body {
+  -webkit-user-select: none;
+  user-select: none;
+}
+input,
+textarea,
+[contenteditable]:not([contenteditable="false"]) {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
 a,
 button,
 [role="button"],
