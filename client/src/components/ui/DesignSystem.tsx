@@ -7,7 +7,7 @@ import {
   type ReactNode,
 } from "react";
 import { cn } from "@/lib/utils";
-import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
+import { useMediaQuery } from "@/lib/useMediaQuery";
 import { Check, ChevronDown } from "./Icon";
 import { Sheet } from "./Sheet";
 import { IconButton } from "./StudioUI";

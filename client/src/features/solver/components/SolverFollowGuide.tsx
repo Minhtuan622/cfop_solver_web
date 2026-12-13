@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import { MoreHorizontal } from "@/components/ui/Icon";
 import { RoundButton } from "@/components/ui/DesignSystem";
 import { OptionsGroup, OptionsSheet } from "@/components/common/OptionsSheet";
-import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
+import { useMediaQuery } from "@/lib/useMediaQuery";
 import { ChevronLeftIcon as ChevronLeft, ChevronRight } from "@/components/ui/Icon";
 import { Button } from "@/components/ui/Button";
 import { useLanguage } from "@/contexts/LanguageContext";

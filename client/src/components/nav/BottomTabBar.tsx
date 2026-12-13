@@ -6,7 +6,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
 import { MoreAccountCard } from "./MoreAccountCard";
 import { CfopAuthDialog, useCfopAccountSession } from "@/features/profile";
-import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
+import { useMediaQuery } from "@/lib/useMediaQuery";
 import { SIGN_IN_EVENT } from "@/lib/signInRequest";
 import { MORE_GROUPS, PRIMARY_TABS, type NavDestination } from "./navDestinations";
 

@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import { Check, Dices, Eye, EyeOff, MoreHorizontal } from "@/components/ui/Icon";
 import { RoundButton } from "@/components/ui/DesignSystem";
 import { OptionsGroup, OptionsRow, OptionsSheet } from "@/components/common/OptionsSheet";
-import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
+import { useMediaQuery } from "@/lib/useMediaQuery";
 import {
   SolveTimer,
   type TimerCompletion,

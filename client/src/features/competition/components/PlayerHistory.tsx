@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/StudioUI";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { PhoneCollapse } from "@/components/common/PhoneCollapse";
-import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
+import { useMediaQuery } from "@/lib/useMediaQuery";
 import { CompetitionTabs } from "@/components/common/CompetitionTabs";
 import { useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";

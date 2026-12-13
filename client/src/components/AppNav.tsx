@@ -21,7 +21,7 @@ import { NavUtilityMenu } from "@/components/NavUtilityMenu";
 import { AlertBell } from "@/features/alerts";
 import { NavOverflowMenu } from "@/components/NavOverflowMenu";
 import { cn } from "@/lib/utils";
-import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
+import { useMediaQuery } from "@/lib/useMediaQuery";
 
 type NavLinkEntry = { kind: "link"; item: AccountNavItem };
 type NavGroupEntry = {
