@@ -61,11 +61,20 @@ async function makeRecolor(name: "pyraminx" | "square1"): Promise<{
   return { kpuzzle, recolor };
 }
 
+function stripComments(text: string): string {
+  // Lặp tới khi hết, vì bỏ một chú thích có thể ghép phần còn lại thành chú thích mới.
+  let previous: string;
+  do {
+    previous = text;
+    text = text.replace(/<!--[\s\S]*?-->/g, "");
+  } while (text !== previous);
+  return text;
+}
+
 function frame(svg: string, strokeWidth?: string): string {
-  const body = svg
-    .replace(/<\?xml[^>]*>\s*/, "")
-    .replace(/<!DOCTYPE[^>]*>\s*/, "")
-    .replace(/<!--[\s\S]*?-->/g, "");
+  const body = stripComments(
+    svg.replace(/<\?xml[^>]*>\s*/, "").replace(/<!DOCTYPE[^>]*>\s*/, ""),
+  );
   const open = /<svg\b[^>]*>/.exec(body)![0];
   const viewBox = /viewBox="([^"]+)"/.exec(open)![1]!.split(/\s+/).map(Number);
   const [x, y, w, h] = viewBox as [number, number, number, number];
