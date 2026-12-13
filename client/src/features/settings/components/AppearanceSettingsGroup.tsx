@@ -1,5 +1,5 @@
-import { LanguageSwitcher } from "@/components/LanguageSwitcher";
-import { ThemeSwitcher } from "@/components/ThemeSwitcher";
+import { LanguageSwitcher } from "@/components/nav/LanguageSwitcher";
+import { ThemeSwitcher } from "@/components/nav/ThemeSwitcher";
 import { ColorCustomizer } from "./ColorCustomizer";
 import { SettingRow } from "./SettingRow";
 import { SettingSheetRow } from "./SettingSheetRow";
