@@ -66,6 +66,7 @@ export function CfopSheetDialog({
         const [{ canvasesToJpegPages }, { savePdf }] = await Promise.all([import("../lib/cfopSheetRender"), import("../lib/cfopSheetExport")]);
         const outcome = await savePdf(await canvasesToJpegPages(canvases), `cfop-${family}-sheet.pdf`, t("cfop.sheet.pageTitle", { family: familyLabel }));
         if (outcome === "downloaded") toast.success(t("cfop.sheet.pdfSaved"));
+        else if (outcome === "unavailable") toast.error(t("cfop.sheet.pdfUnavailable"));
       }
     } catch {
       toast.error(t("cfop.sheet.failed"));
