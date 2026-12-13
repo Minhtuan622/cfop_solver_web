@@ -5,6 +5,7 @@ import { listLastLayerDirectCases } from "../client/src/features/last-layer/lib/
 import { listTwoByTwoCases } from "../client/src/features/twoByTwo/lib/twoByTwoCatalog";
 import { listCfopCases } from "../client/src/features/cfop/lib/cfopCatalog";
 import {
+  caseDiagramSvg,
   cubeStateSvg,
   f2lSvg,
   topViewSvg,
@@ -68,10 +69,12 @@ function main() {
   const cfopCount = writeLane("cfop", cfop, (row) =>
     row.family === "f2l" ? f2lSvg(row.state, row.id) : topViewSvg(row.state, 3),
   );
+  // Chỉ case mà tầng dưới đã giải mới vẽ nhìn từ trên. EG1 và EG2 khác nhau ở tầng
+  // dưới nên vẽ khối 3D hai góc, không thì EG1 và EG2 cùng tên ra hình giống hệt nhau.
   const twoByTwoCount = writeLane("twoByTwo", twoByTwo, (row) =>
     row.family === "pbl"
       ? cubeStateSvg(row.state, 2, ["UFR", "DBL"])
-      : topViewSvg(row.state, 2),
+      : caseDiagramSvg(row.state, { id: row.id, family: row.family }),
   );
   const lastLayerCount = writeLane("lastLayer", lastLayer, (row) =>
     topViewSvg(row.state, 3),
