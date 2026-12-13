@@ -14,6 +14,8 @@ import { OptionsGroup, OptionsRow, OptionsSheet } from "@/components/common/Opti
 import { Sheet } from "@/components/ui/Sheet";
 import { useSearch } from "wouter";
 import {
+  lazy,
+  Suspense,
   useEffect,
   useMemo,
   useRef,
@@ -61,6 +63,7 @@ import {
   formatSolveTime,
   initialStateFor,
   isFmcEntry,
+  fmcValueLabel,
   readSolveHistory,
   type SolveHistoryEntry,
   type SolvePenalty,
@@ -92,12 +95,12 @@ import { ScrambleSpeakButton } from "@/features/timer/components/ScrambleSpeakBu
 import { CrossLengthStrip } from "@/features/timer/components/CrossLengthStrip";
 import { FmcPanel, type FmcSubmission } from "@/features/timer/components/FmcPanel";
 import { MultiBlindAttemptPanel } from "@/features/timer/components/MultiBlindAttemptPanel";
-import { TimerAnalyticsPanel } from "@/features/timer/components/TimerAnalyticsPanel";
 import { TimerCubeNetDialog } from "@/features/timer/components/TimerCubeNetDialog";
 import { TimerMetricDialog } from "@/features/timer/components/TimerMetricDialog";
 import { TimerFocusStats, TimerPhaseStrip, TimerRecentContent, TimerRecentSheet } from "@/features/timer/components/TimerRecentPanel";
 import { useSolveReplay } from "@/features/timer/lib/useSolveReplay";
-import { ConfirmDeleteDialog } from "@/features/history";
+// Đường dẫn cụ thể, không qua barrel: barrel history kéo theo biểu đồ recharts vào trang Bấm giờ.
+import { ConfirmDeleteDialog } from "@/features/history/components/ConfirmDeleteDialog";
 import { useTimerMetrics } from "@/features/timer/lib/useTimerMetrics";
 import { useTimerPreferences } from "@/features/timer/lib/useTimerPreferences";
 import { TimerSolveEditDialog } from "@/features/timer/components/TimerSolveEditDialog";
@@ -109,6 +112,13 @@ import { Select } from "@/components/ui/Select";
 
 import type { TimerWcaRecord } from "@/features/timer/lib/timerLabTypes";
 import { MultiBlindResultCard, MultiBlindScrambleList } from "@/features/timer/components/MultiBlindCards";
+
+// Phần phân tích kéo theo thư viện biểu đồ (~110 KB gzip). Tải sau để đồng hồ hiện ngay.
+const TimerAnalyticsPanel = lazy(() =>
+  import("@/features/timer/components/TimerAnalyticsPanel").then(module => ({
+    default: module.TimerAnalyticsPanel,
+  }))
+);
 
 const TIMER_LAYOUT_BLOCKS: readonly BlockDef[] = [
   { id: "stats", presets: ["focus", "balanced", "analysis"] },
@@ -290,7 +300,7 @@ export default function TimerLab() {
   );
 
   const metric = (value: number | null | undefined) =>
-    value === undefined ? "—" : value === null ? "DNF" : formatSolveTime(value);
+    value === undefined ? "—" : value === null ? "DNF" : isFmc ? fmcValueLabel(value) : formatSolveTime(value);
   const recordLabel = (record: PersonalRecord) =>
     record.key === "single" ? "PB SINGLE" : record.key.toUpperCase();
   const announceRecords = (records: PersonalRecord[]) => {
@@ -299,7 +309,7 @@ export default function TimerLab() {
       description: records
         .map(
           record =>
-            `${isMultiBlind ? t("timer.newScore") : recordLabel(record)} ${isMultiBlind ? `${record.value}\u0111` : formatSolveTime(record.value)}`
+            `${isMultiBlind ? t("timer.newScore") : recordLabel(record)} ${isMultiBlind ? `${record.value}\u0111` : isFmc ? fmcValueLabel(record.value) : formatSolveTime(record.value)}`
         )
         .join(" \u00b7 "),
       duration: 5600,
@@ -588,25 +598,39 @@ export default function TimerLab() {
     <PracticeBar selection={practiceKind} draw={practiceKind === "standard" ? null : practiceDraw} loading={scrambleLoading} onSelect={choosePractice} />
   );
   const renderAnalytics = (defaultOpen = false) => (
-    <TimerAnalyticsPanel
-      defaultOpen={defaultOpen}
-      isMultiBlind={isMultiBlind}
-      eventId={eventId}
-      eventLabel={eventLabel}
-      eventEntries={statEntries}
-      progress={progress}
-      eventWcaRows={eventWcaRows}
-      hasWcaId={Boolean(accountQuery.data?.wcaId)}
-      wcaLoading={wcaProfileQuery.isLoading}
-      wcaUnavailable={wcaProfileQuery.isError}
-      hasWcaRecord={Boolean(eventWcaRecord)}
-      pb={pb}
-      averages={averages}
-      totalCount={visibleEntries.length}
-      formatMetric={metric}
-      latestSolution={latestSolution}
-      latestEfficiency={latestEfficiency}
-    />
+    <Suspense
+      fallback={
+        <div
+          data-focus-hide
+          aria-busy="true"
+          className={defaultOpen ? "rounded-card bg-surface" : "mt-6 rounded-card bg-surface"}
+        >
+          <p className="m-0 px-5 py-4 text-base font-semibold tracking-tight sm:px-6">
+            {t("timer.analyticsTitle")}
+          </p>
+        </div>
+      }
+    >
+      <TimerAnalyticsPanel
+        defaultOpen={defaultOpen}
+        isMultiBlind={isMultiBlind}
+        eventId={eventId}
+        eventLabel={eventLabel}
+        eventEntries={statEntries}
+        progress={progress}
+        eventWcaRows={eventWcaRows}
+        hasWcaId={Boolean(accountQuery.data?.wcaId)}
+        wcaLoading={wcaProfileQuery.isLoading}
+        wcaUnavailable={wcaProfileQuery.isError}
+        hasWcaRecord={Boolean(eventWcaRecord)}
+        pb={pb}
+        averages={averages}
+        totalCount={visibleEntries.length}
+        formatMetric={metric}
+        latestSolution={latestSolution}
+        latestEfficiency={latestEfficiency}
+      />
+    </Suspense>
   );
   const stageScramble = !isMultiBlind && !isFmc && !scrambleLoading && !smartCubeActive && !bleTimer;
   const scrambleBlock = (

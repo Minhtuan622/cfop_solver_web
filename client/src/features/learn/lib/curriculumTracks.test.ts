@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { translate } from "@/lib/i18n";
+import "@/lib/i18n/learnPack";
 import { applyFastMoves, invertAlgorithm, SOLVED_FAST_STATE } from "@/lib/fastCube";
 import { applyNxnMoves, nxnSolvedState, parseNxnMoves } from "@/lib/nxnCube";
 import { getCubeModel, pieceHomes, rotationToCornerHome } from "@/features/beginner/lib/bigCube/bigCubeModel";

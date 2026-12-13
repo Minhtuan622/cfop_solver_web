@@ -118,6 +118,7 @@ describe("WCA public API adapter", () => {
             status: "approved",
             country_iso2: "VN",
             event_ids: ["333", "222", "444"],
+            longitude_degrees: 105.85,
           },
         ])
       )
@@ -135,6 +136,7 @@ describe("WCA public API adapter", () => {
       countryIso2: "VN",
       venueName: "Cube Hall",
       eventIds: ["333", "222", "444"],
+      longitude: 105.85,
     });
   });
 

@@ -13,6 +13,8 @@ export type WcaCompetition = {
   website: string | null;
   wcaUrl: string;
   eventIds: string[];
+  /** Kinh độ nơi tổ chức, dùng để ước ngày ở đó. Null khi WCA không gửi. */
+  longitude: number | null;
 };
 
 export type WcaPersonalRecord = {
@@ -114,6 +116,7 @@ export type WcaCompetitionPayload = {
   registration_close?: string | null;
   announced_at?: string | null;
   cancelled_at?: string | null;
+  longitude_degrees?: number | null;
 };
 
 export type WcaProfilePayload = {

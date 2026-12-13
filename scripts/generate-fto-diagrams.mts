@@ -54,6 +54,7 @@ const project = (p: number[]) => [dot(p, xCam), dot(p, yCam)] as const;
 const VIEW_W = 279.92;
 const VIEW_H = 301.94;
 const MARGIN = 8;
+// Nền kem giống các lane khác, để viền đen của khối vẫn thấy được ở chế độ tối.
 
 const render = (caseId: string, label: string, st: string) => {
   const cells = [];
@@ -93,7 +94,7 @@ const render = (caseId: string, label: string, st: string) => {
     })
     .join("");
 
-  return `<svg viewBox="0 0 ${VIEW_W} ${VIEW_H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${label} case, FTO"><!-- TCP "(2)" inverse-hold variant, drawn from the HCubist/Bencisco case state (scripts/generate-fto-diagrams.mts). Not CubeRoot artwork. -->${body}${stickersSvg}</svg>\n`;
+  return `<svg viewBox="0 0 ${VIEW_W} ${VIEW_H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${label} case, FTO"><!-- TCP "(2)" inverse-hold variant, drawn from the HCubist/Bencisco case state (scripts/generate-fto-diagrams.mts). Not CubeRoot artwork. --><rect x="0" y="0" width="${VIEW_W}" height="${VIEW_H}" rx="22" fill="#f4efe4"/>${body}${stickersSvg}</svg>\n`;
 };
 
 const isInverseVariant = (row: { id: string }) => /^TCP-[ABC]\d+-2$/.test(row.id);

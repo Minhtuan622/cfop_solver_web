@@ -14,6 +14,15 @@ describe("planBldPlayback", () => {
     expect(isSolvedAnyOrientation(applyFastMoves(stateFromScramble(scramble), plan.moves.join(" ")))).toBe(true);
   }, 30_000);
 
+  it("solves scrambles that end in wide moves or cube rotations", () => {
+    for (const tail of ["Rw Uw", "y", "Fw'", "x2 z"]) {
+      const scramble = `R U R' U' R' F R2 U' R' U' R U R' F' ${tail}`;
+      const plan = planBldPlayback({ scramble, catalogs: emptyCatalogs, profile: { preferredAlgorithms: {} } });
+      expect(plan.solved).toBe(true);
+      expect(isSolvedAnyOrientation(applyFastMoves(stateFromScramble(scramble), plan.moves.join(" ")))).toBe(true);
+    }
+  }, 60_000);
+
   it("fixes parity cases", () => {
     const scramble = "R U R' F' R U R' U' R' F R2 U' R' U'";
     const plan = planBldPlayback({ scramble, catalogs: emptyCatalogs, profile: { preferredAlgorithms: {} } });

@@ -108,4 +108,38 @@ describe("FmcPanel", () => {
     expect(readFmcMo3().results).toHaveLength(3);
     expect(screen.getAllByText(/Mo3: /).length).toBeGreaterThan(0);
   });
+
+  it("Mo3: bỏ ngang một lượt thì lượt đó tính DNF", () => {
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    setup();
+    fireEvent.click(screen.getByLabelText(/Mo3/));
+    start();
+    type("R U");
+    fireEvent.click(screen.getByRole("button", { name: /Bỏ lượt|Abandon/ }));
+    expect(readFmcMo3().results).toEqual([null]);
+    expect(window.confirm).toHaveBeenCalledWith(expect.stringMatching(/DNF/));
+  });
+
+  it("lời giải máy của lượt trước không hiện sang lượt sau", async () => {
+    let finish: ((value: { solution: string }) => void) | null = null;
+    vi.doMock("@/features/puzzle-solver/lib/puzzleSolve", () => ({
+      solveOtherPuzzle: () => new Promise(resolve => (finish = resolve)),
+    }));
+    setup();
+    start();
+    type(ANSWER);
+    fireEvent.click(screen.getByRole("button", { name: /Nộp lời giải|Submit solution/ }));
+    fireEvent.click(screen.getByRole("button", { name: /máy|machine/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Lượt tiếp theo|Next attempt/ }));
+    start();
+    type(ANSWER);
+    fireEvent.click(screen.getByRole("button", { name: /Nộp lời giải|Submit solution/ }));
+    await act(async () => {
+      await vi.waitFor(() => expect(finish).not.toBeNull());
+      finish!({ solution: "D2 F2 L2" });
+      await Promise.resolve();
+    });
+    expect(screen.queryByText("D2 F2 L2")).not.toBeInTheDocument();
+    vi.doUnmock("@/features/puzzle-solver/lib/puzzleSolve");
+  });
 });

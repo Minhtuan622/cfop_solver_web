@@ -32,7 +32,7 @@ export const PLAY_PATTERNS: readonly PlayPattern[] = [
   { id: "anaconda", nameVi: "Trăn Anaconda", nameEn: "Anaconda", algorithm: "L U B' U' R L' B R' F B' D R D' F'" },
   { id: "python", nameVi: "Trăn Python", nameEn: "Python", algorithm: "F2 R' B' U R' L F' L F' B D' R B L2" },
   { id: "black-mamba", nameVi: "Rắn Mamba đen", nameEn: "Black mamba", algorithm: "R D L F' R L' D R' U D' B U' R' D'" },
-  { id: "twister", nameVi: "Cơn lốc", nameEn: "Twister", algorithm: "F R' U L F2 L' U' R U L F2 L2 U L2" },
+  { id: "twister", nameVi: "Cơn lốc", nameEn: "Twister", algorithm: "F R' U L F' L' F U' R U L' U' L F'" },
   { id: "turned-belt", nameVi: "Đai xoay", nameEn: "Turned belt", algorithm: "U2 D2" },
   { id: "four-bands", nameVi: "Bốn đai", nameEn: "Four bands", algorithm: "R2 L2 U2 D2" },
   { id: "face-and-slice", nameVi: "Mặt và lát cắt", nameEn: "Faces and slice", algorithm: "U2 D2 F2 M2" },
@@ -52,7 +52,7 @@ export const PLAY_PATTERNS: readonly PlayPattern[] = [
     nameEn: "X pattern",
     algorithm: "L2 D B2 F2 L2 R2 U B2 D2 B2 U2 R B' F' D' U L' R' D2 U2 F'",
   },
-  { id: "bars", nameVi: "Thanh ngang dọc", nameEn: "Crossed bars", algorithm: "U2 D2 M2 E2" },
+  { id: "bars", nameVi: "Sọc giữa", nameEn: "Center stripes", algorithm: "U2 D2 M2 E2" },
   { id: "superflip", nameVi: "Superflip", nameEn: "Superflip", algorithm: "U R2 F B R B2 R U2 L B2 R U' D' R2 F R' L B2 U2 F2" },
 ];
 

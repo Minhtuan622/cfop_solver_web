@@ -6,7 +6,8 @@ import { MAX_ALGORITHM_LENGTH } from "./cfopAlgorithmCheck";
 export type CfopCustomAlgorithm = { algorithm: string; updatedAt: number };
 export type CfopCustomAlgorithms = Record<string, CfopCustomAlgorithm>;
 
-const STORE = "cfop-custom-algorithms-v1";
+export const CUSTOM_ALGORITHMS_STORE = "cfop-custom-algorithms-v1";
+const STORE = CUSTOM_ALGORITHMS_STORE;
 export const MAX_CUSTOM_ALGORITHMS = 2000;
 
 const cleanId = (value: string) => value.slice(0, 64);

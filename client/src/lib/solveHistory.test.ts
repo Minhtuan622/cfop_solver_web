@@ -4,6 +4,7 @@ import {
   deleteSolveHistoryMany,
   addSolveHistory,
   formatSolveTime,
+  fmcValueLabel,
   exportSolveHistory,
   importSolveHistory,
   readSolveHistory,
@@ -364,5 +365,17 @@ describe("lượt FMC trong lịch sử chung", () => {
     const exported = exportSolveHistory();
     importSolveHistory(exported);
     expect(readSolveHistory()).toHaveLength(1);
+  });
+});
+
+describe("fmcValueLabel", () => {
+  it("reads an FMC record as a move count, not a time", () => {
+    expect(fmcValueLabel(31_000)).toBe("31 bước");
+    window.localStorage.setItem("cfop-language", "en");
+    expect(fmcValueLabel(31_000)).toBe("31 moves");
+  });
+
+  it("keeps two decimals for an FMC mean, as the WCA does", () => {
+    expect(fmcValueLabel(31_333.333)).toBe("31.33 bước");
   });
 });

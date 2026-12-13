@@ -17,3 +17,29 @@ export function ongoingQueryWindow(today: string): { start: string; end: string 
 export function isRunningOn(competition: { startDate: string; endDate: string }, today: string): boolean {
   return competition.startDate <= today && competition.endDate >= today;
 }
+
+const HOUR_MS = 60 * 60 * 1000;
+
+/**
+ * Ngày hôm nay ở nơi tổ chức giải. Danh sách giải của WCA không kèm múi giờ nên ước theo
+ * kinh độ (15° một giờ, kẹp trong UTC−12..UTC+14). Lệch một hai giờ so với múi giờ thật
+ * vẫn đúng ngày ở hầu hết thời điểm, còn lấy ngày theo máy người xem có thể lệch cả ngày.
+ * Không có kinh độ thì dùng ngày của người xem như trước.
+ */
+export function venueToday(now: Date, longitude: number | null | undefined, viewerToday: string): string {
+  if (typeof longitude !== "number" || !Number.isFinite(longitude)) return viewerToday;
+  const offsetHours = Math.min(14, Math.max(-12, Math.round(longitude / 15)));
+  return new Date(now.getTime() + offsetHours * HOUR_MS).toISOString().slice(0, 10);
+}
+
+type DatedCompetition = { startDate: string; endDate: string; longitude?: number | null };
+
+/** Giải đang diễn ra theo ngày ở nơi tổ chức. */
+export function isRunningAt(competition: DatedCompetition, now: Date, viewerToday: string): boolean {
+  return isRunningOn(competition, venueToday(now, competition.longitude, viewerToday));
+}
+
+/** Giải đã bắt đầu theo ngày ở nơi tổ chức. */
+export function hasStartedAt(competition: DatedCompetition, now: Date, viewerToday: string): boolean {
+  return competition.startDate <= venueToday(now, competition.longitude, viewerToday);
+}

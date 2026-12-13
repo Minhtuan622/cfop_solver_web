@@ -25,6 +25,7 @@ export const serverMessageKeys: Record<string, string> = {
   "Công thức không hợp lệ hoặc có ký hiệu chưa hỗ trợ.": "algorithm.error.invalid",
   "Case này không tồn tại.": "algorithm.error.caseMissing",
   "Bạn đã gửi quá nhiều công thức hôm nay. Hãy thử lại vào ngày mai.": "algorithm.error.dailyLimit",
+  "Công thức này đã bị ẩn khỏi danh sách cộng đồng nên không chia sẻ lại được. Bạn vẫn dùng được nó làm công thức riêng.": "algorithm.error.hidden",
 
   "Dữ liệu đồng bộ quá lớn. Hãy xuất backup cục bộ trước.": "profile.errorSyncTooLarge",
 
