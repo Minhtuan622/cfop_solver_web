@@ -9,6 +9,7 @@ import {
   cellName,
   cellPiece,
   defaultLetterScheme,
+  isSchemeLetter,
   normalizeLetterScheme,
   SPEFFZ_CORNER_CELLS,
   SPEFFZ_EDGE_CELLS,
@@ -18,10 +19,11 @@ import {
 
 const KINDS: BldPieceKind[] = ["edge", "corner"];
 
-/** Lỗi trùng chữ trong một bộ (cạnh hoặc góc); bộ trống hoặc trùng thì chưa lưu được. */
+/** Lỗi của một bộ (cạnh hoặc góc); bộ trống, có ký tự không dùng được hoặc trùng thì chưa lưu được. */
 export function schemeDraftError(letters: string[]) {
   const filled = letters.map(letter => letter.trim());
   if (filled.some(letter => !letter)) return "empty";
+  if (filled.some(letter => !isSchemeLetter(letter.toUpperCase()))) return "invalid";
   return new Set(filled.map(letter => letter.toUpperCase())).size === filled.length ? null : "duplicate";
 }
 
@@ -81,7 +83,7 @@ export function BldLetterSchemeEditor({ scheme, onSave }: { scheme: LetterScheme
                 );
               })}
             </div>
-            {error ? <p role="alert" className="mt-2 text-sm text-danger">{t(error === "empty" ? "bld.scheme.empty" : "bld.scheme.duplicate")}</p> : null}
+            {error ? <p role="alert" className="mt-2 text-sm text-danger">{t(`bld.scheme.${error}`)}</p> : null}
           </section>
         );
       })}
