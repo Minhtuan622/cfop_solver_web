@@ -222,7 +222,8 @@ function StudyStepSession({
                     <span className="text-sm font-semibold text-ink">
                       {t(item.labelKey)}
                       {item.family ? (
-                        <span className="font-normal text-muted">
+                        // Trên điện thoại dòng "0/21 đã thuộc" bên dưới đã có tổng số, ẩn để khỏi trùng.
+                        <span className="font-normal text-muted max-sm:hidden">
                           {" · "}
                           {t("study.path.cases", { count: info.total })}
                         </span>
@@ -231,7 +232,7 @@ function StudyStepSession({
                     <span className="text-xs text-muted max-sm:hidden">{t(item.descKey)}</span>
                     {item.family ? (
                       <>
-                        <span className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-surface-3" aria-hidden="true">
+                        <span className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-surface-3 max-sm:hidden" aria-hidden="true">
                           <span className="block h-full rounded-full bg-primary" style={{ width: `${percent}%` }} />
                         </span>
                         <span className="text-xs tabular-nums text-muted">
