@@ -66,7 +66,7 @@ export function RoomLobby({
     status ? t(`rooms.lobby.status.${status}`) : null;
   return (
     <div className="grid gap-4 sm:gap-5 lg:grid-cols-12">
-        <section data-theme="light" className="flex flex-col rounded-card bg-tile-yellow p-5 text-on-tile-light sm:p-7 lg:col-span-5">
+        <section data-theme="light" className="flex flex-col rounded-card bg-tile-yellow p-5 text-on-tile-light sm:p-7 max-lg:order-1 lg:col-span-5">
           <h2 className="mb-2 font-display text-2xl font-bold tracking-tight sm:text-4xl">{t("rooms.lobby.joinByCode")}</h2>
           <p className="mb-5 mt-0 text-sm max-sm:hidden">{t("rooms.lobby.joinHint")}</p>
           <form
@@ -93,7 +93,7 @@ export function RoomLobby({
             </PendingButton>
           </form>
         </section>
-        <section className="rounded-card bg-surface p-5 sm:p-7 lg:col-span-7 lg:row-span-2">
+        <section className="rounded-card bg-surface p-5 sm:p-7 max-lg:order-3 lg:col-span-7 lg:row-span-2">
           <h2 className="mb-4 font-display text-xl font-bold tracking-tight">{t("rooms.lobby.createTitle")}</h2>
           <form
             onSubmit={form => {
@@ -196,7 +196,7 @@ export function RoomLobby({
             </PendingButton>
           </form>
         </section>
-      <section aria-labelledby="rooms-mine-heading" className="rounded-card bg-surface p-2 sm:p-4 lg:col-span-5">
+      <section aria-labelledby="rooms-mine-heading" className="rounded-card bg-surface p-2 sm:p-4 max-lg:order-2 lg:col-span-5">
         <h2 id="rooms-mine-heading" className="mb-2 px-3 pt-2 font-display text-xl font-bold tracking-tight">
           {t("rooms.lobby.myRooms")}
         </h2>
@@ -252,8 +252,8 @@ export function RoomLobby({
         )}
       </section>
 
-      <LeaderboardTeaser className="max-sm:hidden lg:col-span-12" />
-      {error ? <div className="lg:col-span-12 rounded-panel bg-danger-soft px-4 py-3 text-sm text-ink">{error}</div> : null}
+      <LeaderboardTeaser className="max-sm:hidden max-lg:order-4 lg:col-span-12" />
+      {error ? <div className="max-lg:order-4 lg:col-span-12 rounded-panel bg-danger-soft px-4 py-3 text-sm text-ink">{error}</div> : null}
     </div>
   );
 }

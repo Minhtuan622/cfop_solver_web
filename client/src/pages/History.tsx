@@ -321,8 +321,8 @@ export default function History() {
             >
               <div className="mb-3 flex items-center justify-between gap-2 px-2">
                 <h2 id="history-list-heading" className="m-0 font-display text-xl font-bold tracking-tight text-ink">
-                  {t("history.listLabel")}
-                  <span className="ml-2 text-base font-semibold tabular-nums text-muted">{filtered.length}</span>
+                  {t("history.listLabel")}{" "}
+                  <span className="ml-1 text-base font-semibold tabular-nums text-muted">{filtered.length}</span>
                 </h2>
                 <div className="flex items-center gap-2">
                   <Button

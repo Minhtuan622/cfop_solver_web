@@ -65,8 +65,8 @@ export const roomsWords: Dictionary = {
   "rooms.lobby.loadingRooms": ["Đang tải phòng của bạn", "Loading your rooms"],
   "rooms.lobby.emptyTitle": ["Chưa có phòng.", "No rooms yet."],
   "rooms.lobby.emptyDetail": [
-    "Tạo phòng mới ở ô bên cạnh hoặc tham gia bằng mã để bắt đầu lượt thi.",
-    "Create a room in the panel next to this one, or join by code to start a round.",
+    "Tạo phòng mới hoặc tham gia bằng mã để bắt đầu lượt thi.",
+    "Create a new room or join one by code to start a round.",
   ],
 
   "rooms.round.bundle": [

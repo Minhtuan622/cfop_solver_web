@@ -64,4 +64,11 @@ describe("History bố cục tùy chỉnh", () => {
     const list = screen.getByRole("heading", { name: new RegExp(translate("vi", "history.listLabel")) });
     expect(list.compareDocumentPosition(metrics() as Node) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
+
+  it("keeps a space between the list heading and its count", () => {
+    setLayout({ preset: "balanced" });
+    render(<History />);
+    const heading = screen.getByRole("heading", { name: new RegExp(`^${translate("vi", "history.listLabel")} \\d+$`) });
+    expect(heading).toBeTruthy();
+  });
 });
