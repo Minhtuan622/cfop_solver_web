@@ -143,7 +143,7 @@ export default function Welcome() {
     <div
       className={pageContainerClass(
         "wide",
-        "grid content-center gap-6 sm:gap-8 lg:min-h-[calc(100dvh-9rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:grid-rows-[auto_auto] lg:gap-x-16 lg:gap-y-0 short:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] short:grid-rows-[auto_auto] short:gap-x-8 short:gap-y-0"
+        "grid content-center gap-4 sm:gap-8 lg:min-h-[calc(100dvh-9rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:grid-rows-[auto_auto] lg:gap-x-16 lg:gap-y-0 short:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] short:grid-rows-[auto_auto] short:gap-x-8 short:gap-y-0"
       )}
     >
       <section className="min-w-0 lg:self-end short:self-end">
@@ -184,14 +184,14 @@ export default function Welcome() {
           </div>
         )}
 
-        <div className="mt-8 flex flex-wrap items-center gap-2 short:mt-4" role="group" aria-label={t("welcome.paths.label")}>
+        <div className="mt-8 flex flex-wrap items-center gap-2 short:mt-4 max-sm:mt-4 max-sm:flex-nowrap" role="group" aria-label={t("welcome.paths.label")}>
           {(["new", "fast"] as const).map(id => (
             <Button key={id} variant={experience === id ? "selected" : "soft"} size="sm" aria-pressed={experience === id} onClick={() => choose(id)}>
               {t(`welcome.path.${id}.short`)}
             </Button>
           ))}
-          <Button variant="ghost" size="sm" aria-haspopup="dialog" onClick={() => setLayoutOpen(true)} icon={<LayoutGrid aria-hidden="true" />}>
-            {t("layout.open")}
+          <Button variant="ghost" size="sm" aria-haspopup="dialog" aria-label={t("layout.open")} className="max-sm:ml-auto max-sm:px-2" onClick={() => setLayoutOpen(true)} icon={<LayoutGrid aria-hidden="true" />}>
+            <span className="max-sm:sr-only">{t("layout.open")}</span>
           </Button>
         </div>
       </section>

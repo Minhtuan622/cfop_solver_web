@@ -115,7 +115,7 @@ function StudyStepSession({
       : activeCase?.id;
 
   return (
-    <div className="flex flex-col gap-4 lg:gap-6">
+    <div className="flex flex-col gap-4 max-sm:gap-3 lg:gap-6">
       {step.family && activeCase ? (
         <section
           className="grid grid-cols-[6rem_minmax(0,1fr)] items-center gap-4 rounded-card bg-surface p-4 sm:grid-cols-[minmax(0,13.75rem)_minmax(0,1fr)] sm:gap-8 sm:p-6 lg:grid-cols-[minmax(0,14rem)_minmax(0,1fr)] lg:gap-8 lg:p-8"
@@ -205,7 +205,7 @@ function StudyStepSession({
                   aria-current={active ? "step" : undefined}
                   onClick={() => (item.family ? onStepChange(item.id) : onOpenLibrary())}
                   className={cn(
-                    "flex w-full items-start gap-3 rounded-panel p-4 text-left transition-colors focus-visible:ring-4 focus-visible:ring-primary/20",
+                    "flex w-full items-start gap-3 rounded-panel p-4 max-sm:p-3 text-left transition-colors focus-visible:ring-4 focus-visible:ring-primary/20",
                     active ? "bg-primary-soft" : "bg-surface-2 hover:bg-surface-3"
                   )}
                 >
@@ -252,7 +252,8 @@ function StudyStepSession({
         </ol>
       </section>
 
-      <section className="flex flex-wrap items-center justify-between gap-3 rounded-card bg-surface p-4 sm:p-6 lg:p-8">
+      {/* Trên điện thoại tab Thư viện đã nằm ngay trên đầu, thẻ này trùng nên ẩn đi. */}
+      <section className="flex flex-wrap items-center justify-between gap-3 rounded-card bg-surface p-4 sm:p-6 lg:p-8 max-sm:hidden">
         <div className="min-w-0">
           <h2 className="text-base font-semibold tracking-tight text-ink">{t("study.home.libraryTitle")}</h2>
           <p className="text-sm text-muted max-sm:hidden">{t("study.home.libraryHint")}</p>

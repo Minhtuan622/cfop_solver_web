@@ -16,6 +16,7 @@ import { PlayPatternsPanel } from "@/features/play/components/PlayPatternsPanel"
 import { CubeNet } from "@/components/common/CubeNet";
 import { PlayRacePanel } from "@/features/play/components/PlayRacePanel";
 import { useMediaQuery } from "@/lib/useMediaQuery";
+import { useFitStage } from "@/lib/useFitStage";
 import type { PlayMode, RaceStatus } from "@/features/play/lib/playTypes";
 import { PlayMovePad } from "@/features/play/components/PlayMovePad";
 import { buttonClass } from "@/components/ui/Button";
@@ -108,6 +109,10 @@ export default function PlayPage() {
   const layoutPrefs = useLayoutPrefs("play", PLAY_LAYOUT_BLOCKS);
   const asideBlocks = layoutPrefs.orderedDefs.filter(def => layoutPrefs.isVisible(def.id));
   const narrowScreen = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
+  const playContentRef = useRef<HTMLDivElement>(null);
+  // Điện thoại đứng: khối 3D co giãn cho vừa chỗ trống để cả màn không phải cuộn.
+  const phonePortrait = useMediaQuery("(max-width: 639px)");
+  const fittedStage = useFitStage(playContentRef, { enabled: phonePortrait, base: narrowScreen ? 300 : 420, min: 200, max: 360 });
 
   const commitCube = (prev: string, next: string, token?: string) => {
     prevStateRef.current = prev;
@@ -389,7 +394,7 @@ export default function PlayPage() {
 
       <div className="grid grid-cols-12 gap-3 sm:gap-6 max-sm:mt-1">
         <section className={asideBlocks.length ? "col-span-12 xl:col-span-8" : "col-span-12"}>
-          <div className="sm:px-2">
+          <div ref={playContentRef} className="sm:px-2">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2">
                 <PlayModeTabs mode={mode} onChange={switchMode} />
@@ -455,7 +460,7 @@ export default function PlayPage() {
                 initialOrbit={0.55}
                 initialPitch={0.3}
                 orbitKeys
-                stageHeight={narrowScreen ? 300 : 420}
+                stageHeight={fittedStage}
               />
               <PlayCubeOverlay
                 mode={mode}
@@ -500,7 +505,7 @@ export default function PlayPage() {
               </>
             )}
 
-            <div className={cn("mt-4", padOpen ? "" : "lg:hidden")}>
+            <div className={cn("mt-4 max-sm:mt-3", padOpen ? "" : "lg:hidden")}>
               <PlayMovePad
                 puzzle={puzzle}
                 onMove={dispatchMove}
@@ -508,7 +513,7 @@ export default function PlayPage() {
               />
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 max-sm:hidden">
               <div className="hidden lg:block">
                 <button
                   type="button"
