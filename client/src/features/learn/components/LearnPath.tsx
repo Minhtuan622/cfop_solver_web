@@ -131,18 +131,18 @@ export function LearnPath() {
         <IconButton label={t("layout.open")} icon={<LayoutGrid aria-hidden="true" />} onClick={() => setLayoutOpen(true)} className="inline-flex size-9 shrink-0 items-center justify-center rounded-full text-muted transition hover:bg-surface-2" />
         </div>
         </div>
-        <h2 className="m-0 mt-6 text-balance font-display text-3xl font-bold leading-[1.02] tracking-tight text-ink sm:text-5xl xl:text-6xl short:!text-3xl">
+        <h2 className="m-0 mt-6 text-balance font-display text-3xl font-bold leading-[1.02] tracking-tight text-ink sm:text-5xl xl:text-6xl max-md:mt-2 max-md:text-xl max-md:leading-tight short:!mt-2 short:!text-xl">
           {t(track === "333" ? "learn.path.title" : `learn.path.title.${track}`)}
         </h2>
         {layoutPrefs.isVisible("progress") ? (
-        <div className="mt-4 flex w-full max-w-sm items-center gap-3">
+        <div className="mt-4 flex w-full max-w-sm items-center gap-3 max-md:mt-0 max-md:justify-center short:mt-0 short:justify-center">
           <div
             role="progressbar"
             aria-label={t("learn.path.overview")}
             aria-valuemin={0}
             aria-valuemax={trackLessons.length}
             aria-valuenow={overallDone}
-            className="h-2 flex-1 overflow-hidden rounded-full bg-surface-3"
+            className="h-2 flex-1 overflow-hidden rounded-full bg-surface-3 max-md:hidden short:hidden"
           >
             <div className="h-full rounded-full bg-primary" style={{ width: `${trackLessons.length ? (overallDone / trackLessons.length) * 100 : 0}%` }} />
           </div>

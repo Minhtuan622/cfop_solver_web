@@ -69,7 +69,7 @@ function CfopNetPreview(props: CatalogExplorerPreviewProps) {
     <CaseDiagramImage
       lane="cfop"
       {...props}
-      state={`cfop:${props.label}`}
+      state={`cfop:${props.caseId ?? props.label}`}
       fallback={<CfopInlinePreview {...props} />}
     />
   );

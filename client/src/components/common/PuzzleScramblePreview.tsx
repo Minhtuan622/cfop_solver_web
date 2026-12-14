@@ -57,7 +57,10 @@ export function PuzzleScramblePreview({
   tempoScale,
   wcaFrame = false,
   only3d = false,
+  toggleSideOnPhone = false,
 }: {
+  /** Điện thoại: nút 3D/2D xếp dọc cạnh khung xem trước. */
+  toggleSideOnPhone?: boolean;
   eventId: TimerEventId;
   scramble: string;
   language: "vi" | "en";
@@ -107,6 +110,7 @@ export function PuzzleScramblePreview({
         animationAlg={animationAlg}
         animationRunId={animationRunId}
         only3d={only3d}
+        toggleSideOnPhone={toggleSideOnPhone}
         focusFtoWhiteFace={focusFtoWhiteFace}
         focusFtoFace={focusFtoFace}
       />

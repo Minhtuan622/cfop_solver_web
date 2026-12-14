@@ -1,3 +1,4 @@
+import { cn } from "@/lib/utils";
 import { LayoutSheet } from "@/components/common/LayoutSheet";
 import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
 import { pageContainerClass } from "@/components/ui/StudioUI";
@@ -120,7 +121,8 @@ const TimerAnalyticsPanel = lazy(() =>
 
 const TIMER_LAYOUT_BLOCKS: readonly BlockDef[] = [
   { id: "stats", presets: ["focus", "balanced", "analysis"] },
-  { id: "phase", presets: ["balanced", "analysis"] },
+  // Thanh giai đoạn Cross/F2L/OLL/PLL ẩn mặc định; bật lại trong Bố cục nếu cần.
+  { id: "phase", presets: [] },
   { id: "cube", presets: ["balanced", "analysis"] },
   { id: "recent", presets: ["analysis"] },
   { id: "analytics", presets: ["analysis"] },
@@ -209,6 +211,14 @@ export default function TimerLab() {
   const [timerRunning, setTimerRunning] = useState(false);
   const [timerMode, setTimerMode] = useState<"ready" | "inspection" | "running" | "completed">("ready");
   useWakeLock(keepAwake && (timerMode === "inspection" || timerMode === "running"));
+  // Trang Bấm giờ trên điện thoại vừa đúng một màn hình: khoá cuộn của trang (CSS chỉ áp dụng dưới md).
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.scrollLock = "timer";
+    return () => {
+      if (root.dataset.scrollLock === "timer") delete root.dataset.scrollLock;
+    };
+  }, []);
   useEffect(() => {
     if (timerRunning) document.body.dataset.timerFocus = "true";
     else delete document.body.dataset.timerFocus;
@@ -675,7 +685,7 @@ export default function TimerLab() {
   );
 
   const previewBlock = (
-  <div data-focus-hide className={`mt-6 lg:absolute lg:right-0 lg:top-0 lg:mt-0 lg:w-44 short:hidden${layoutPrefs.isVisible("cube") ? "" : " hidden"}`}>
+  <div data-focus-hide className={`timer-preview-slot mt-6 max-md:mt-2 max-md:min-h-0 max-md:flex-[2_1_0%] lg:absolute lg:right-0 lg:top-0 lg:mt-0 lg:w-44 short:hidden${layoutPrefs.isVisible("cube") ? "" : " hidden"}`}>
     {!isMultiBlind &&
     timerPreviewPuzzleId(eventId) &&
     scramble &&
@@ -683,20 +693,22 @@ export default function TimerLab() {
       <div
         className={
           scrambleSize === "sm"
-            ? "mx-auto h-44 max-w-44"
+            ? "mx-auto h-44 max-w-44 max-md:!h-full max-md:!max-h-64 max-md:!max-w-full"
             : scrambleSize === "lg"
-              ? "mx-auto h-80 max-w-sm"
-              : "mx-auto h-40 max-w-40 sm:h-56 sm:max-w-52"
+              ? "mx-auto h-80 max-w-sm max-md:!h-full max-md:!max-h-64 max-md:!max-w-full"
+              : "mx-auto h-40 max-w-40 sm:h-56 sm:max-w-52 max-md:!h-full max-md:!max-h-64 max-md:!max-w-full"
         }
+
       >
         <PuzzleScramblePreview
           eventId={eventId}
           scramble={scramble}
           language={language}
+          toggleSideOnPhone
         />
       </div>
     ) : (
-      <div className="mx-auto max-w-xs rounded-card bg-surface p-5 sm:p-6 flex flex-col items-center justify-center text-center">
+      <div className="mx-auto max-w-xs rounded-card bg-surface p-5 sm:p-6 flex flex-col items-center justify-center text-center max-md:hidden">
         <Timer className="text-4xl text-muted mb-4" />
         <p className="font-semibold mb-1">{eventLabel}</p>
         <p className="text-sm text-muted mb-0">
@@ -717,7 +729,11 @@ export default function TimerLab() {
             <div className="mt-1 sm:mt-4 short:mt-0">
               <section
                 aria-label={t("timer.title")}
-                className="relative isolate flex w-full flex-col lg:min-h-[calc(100dvh-9.5rem)]"
+                className={cn(
+                  "relative isolate flex w-full flex-col lg:min-h-[calc(100dvh-9.5rem)] max-md:timer-phone-frame max-md:fixed max-md:inset-x-0 max-md:overflow-hidden max-md:px-4",
+                  // Lúc quan sát hay đang giải, đồng hồ phủ cả màn hình nên khung này phải nổi trên thanh tab.
+                  (timerMode === "inspection" || timerMode === "running") && "z-50"
+                )}
               >
               <div
                 data-focus-hide
@@ -765,9 +781,11 @@ export default function TimerLab() {
                   {practiceBar}
                 </div>
               ) : null}
-              {stageScramble || isFmc ? null : <div className="mt-6 short:mt-2">{scrambleBlock}</div>}
-              <div className="mt-5 short:mt-1">
-                <div>
+              {stageScramble || isFmc ? null : (
+                <div className="mt-6 short:mt-2 max-md:mt-3 max-md:max-h-[30dvh] max-md:shrink-0 max-md:overflow-y-auto">{scrambleBlock}</div>
+              )}
+              <div className="mt-5 short:mt-1 max-md:mt-1 max-md:flex max-md:min-h-0 max-md:flex-[0_1_auto] max-md:flex-col max-md:overflow-y-auto">
+                <div className="max-md:flex max-md:min-h-0 max-md:flex-1 max-md:flex-col">
                   <div data-focus-hide>
                     {isMultiBlind && (
                       <MultiBlindAttemptPanel
@@ -833,6 +851,7 @@ export default function TimerLab() {
                     <SolveTimer
                       key={timerVersion}
                       header={stageScramble ? scrambleBlock : undefined}
+                      fillOnPhone
                       onComplete={recordSolve}
                       onModeChange={mode => {
                         setTimerRunning(mode === "running");
@@ -879,7 +898,7 @@ export default function TimerLab() {
                       return timerRunning ? null : <TimerPhaseStrip key="phase" entry={visibleEntries[0]} />;
                     case "recent":
                       return (
-                        <div key="recent" data-focus-hide className="mx-auto w-full max-w-3xl">
+                        <div key="recent" data-focus-hide className="mx-auto w-full max-w-3xl max-md:hidden">
                           <h2 className="mb-2 px-1 text-base font-semibold tracking-tight">{t("timer.recent.title")}</h2>
                           <TimerRecentContent
                             entries={visibleEntries}
@@ -897,7 +916,7 @@ export default function TimerLab() {
                       );
                     case "analytics":
                       return (
-                        <div key="analytics" data-focus-hide className="mx-auto w-full max-w-3xl">
+                        <div key="analytics" data-focus-hide className="mx-auto w-full max-w-3xl max-md:hidden">
                           {renderAnalytics(true)}
                         </div>
                       );

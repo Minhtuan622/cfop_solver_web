@@ -48,7 +48,7 @@ function TwoByTwoNetPreview(props: CatalogExplorerPreviewProps) {
     <CaseDiagramImage
       lane="twoByTwo"
       {...props}
-      state={`twoByTwo:${props.label}`}
+      state={`twoByTwo:${props.caseId ?? props.label}`}
       fallback={<TwoByTwoInlinePreview {...props} />}
     />
   );

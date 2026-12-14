@@ -11,6 +11,8 @@ export type CatalogExplorerCase = {
 export type CatalogExplorerPreviewProps = {
   state: string;
   label: string;
+  /** Mã trường hợp dùng để tìm ảnh sơ đồ. Ô nhóm có tên nhóm làm label nên phải truyền mã trường hợp đầu tiên ở đây. */
+  caseId?: string;
   compact?: boolean;
   onClick?: () => void;
   family?: string;

@@ -663,6 +663,7 @@ export default function Home() {
       </div>
       <SolverInputPanel
         solverKind={solverKind}
+        moveKeypad
         mode={mode}
         value={value}
         loading={loading}
@@ -905,7 +906,7 @@ export default function Home() {
     );
 
   return (
-    <div className={pageGutterClass("default", "pb-24 lg:pb-12")}>
+    <div className={pageGutterClass("default", "pb-24 max-md:pb-2 lg:pb-12")}>
       {legacy ? (
         <>
       <section className="my-8">
@@ -970,6 +971,7 @@ export default function Home() {
         <div className="col-span-12 xl:col-span-8 flex flex-col gap-6">
           <SolverInputPanel
             solverKind={solverKind}
+            moveKeypad
             mode={mode}
             value={value}
             loading={loading}

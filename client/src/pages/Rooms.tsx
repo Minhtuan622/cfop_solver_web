@@ -210,7 +210,7 @@ export default function Rooms() {
     );
   if (!code)
     return (
-      <div className={pageContainerClass("wide")}>
+      <div className={pageContainerClass("wide", "max-md:pb-2")}>
         <CompetitionTabs active="rooms" />
         <PageHeader quiet className="mt-6" title={t("rooms.title")} description={t("rooms.lead")} />
         <div>
