@@ -386,7 +386,7 @@ export function SolveTimer({
             "mb-0 max-w-full font-display font-bold leading-none tracking-tight tabular-nums",
             isFullscreen
               ? "text-[clamp(4.5rem,min(28cqw,55dvh),28rem)]"
-              : "text-[clamp(4.5rem,min(30cqw,38dvh),24rem)] tracking-[-0.05em] coarse:!text-[clamp(4.5rem,min(30cqw,31dvh),24rem)] pad:!text-[clamp(4.5rem,min(28cqw,25dvh),24rem)] short:!text-[clamp(3.5rem,28dvh,24rem)]",
+              : "text-[clamp(4.5rem,min(30cqw,38dvh),24rem)] tracking-[-0.05em] coarse:!text-[clamp(4.5rem,min(30cqw,31dvh),24rem)] pad:!text-[clamp(4.5rem,min(28cqw,25dvh),24rem)] pad:landscape:!text-[clamp(4.5rem,min(28cqw,20dvh),24rem)] short:!text-[clamp(3.5rem,28dvh,24rem)]",
             isInspection ? "text-warning" : "text-ink"
           )}
         >
@@ -411,7 +411,7 @@ export function SolveTimer({
         )}
       </div>
       {(mode === "ready" || mode === "completed") && !armed ? (
-        <p className={cn("mt-4 mb-0 hidden text-sm text-muted coarse:block", fillOnPhone && "max-md:[@media(max-height:46rem)]:!hidden")}>
+        <p className={cn("mt-4 mb-0 hidden text-sm text-muted coarse:block pad:landscape:!hidden", fillOnPhone && "max-md:[@media(max-height:46rem)]:!hidden")}>
           {language === "vi"
             ? "Chạm giữ vào vùng này, thả tay để bắt đầu. Chạm lần nữa để dừng."
             : "Touch and hold here, release to start. Tap again to stop."}

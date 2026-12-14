@@ -112,7 +112,7 @@ export default function Daily() {
 
       <div className="mb-6 flex items-center justify-center gap-2 max-sm:hidden short:!hidden pad:mb-4">
       {/* Máy tính bảng: một hàng vuốt ngang thay vì hai, ba hàng nút. */}
-      <div role="tablist" aria-label={t("daily.events")} className="flex flex-wrap justify-center gap-2 coarse:min-w-0 coarse:flex-nowrap coarse:justify-start coarse:overflow-x-auto coarse:scrollbar-none">
+      <div role="tablist" aria-label={t("daily.events")} className="flex flex-wrap justify-center gap-2 coarse:min-w-0 coarse:flex-nowrap coarse:justify-start coarse:[&>*]:shrink-0 coarse:overflow-x-auto coarse:scrollbar-none">
         {DAILY_EVENTS.map(id => (
           <Button
             key={id}

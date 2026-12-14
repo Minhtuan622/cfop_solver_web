@@ -782,9 +782,9 @@ export default function TimerLab() {
                 </div>
               ) : null}
               {stageScramble || isFmc ? null : (
-                <div className="mt-6 short:mt-2 max-md:mt-3 max-md:max-h-[30dvh] max-md:shrink-0 max-md:overflow-y-auto">{scrambleBlock}</div>
+                <div className="mt-6 pad:mt-3 short:mt-2 max-md:mt-3 max-md:max-h-[30dvh] max-md:shrink-0 max-md:overflow-y-auto">{scrambleBlock}</div>
               )}
-              <div className="mt-5 short:mt-1 max-md:mt-1 max-md:flex max-md:min-h-0 max-md:flex-[0_1_auto] max-md:flex-col max-md:overflow-y-auto">
+              <div className="mt-5 pad:mt-2 short:mt-1 max-md:mt-1 max-md:flex max-md:min-h-0 max-md:flex-[0_1_auto] max-md:flex-col max-md:overflow-y-auto">
                 <div className="max-md:flex max-md:min-h-0 max-md:flex-1 max-md:flex-col">
                   <div data-focus-hide>
                     {isMultiBlind && (
