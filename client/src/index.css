@@ -382,7 +382,7 @@ html[data-kb="open"] [data-kb-hide] {
     container-type: size;
   }
 }
-@container (max-height: 6.5rem) {
+@container (max-height: 5.5rem) {
   .timer-preview-slot > * {
     display: none;
   }
