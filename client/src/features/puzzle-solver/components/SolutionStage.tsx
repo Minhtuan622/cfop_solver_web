@@ -38,7 +38,7 @@ export function SolutionStage({
   const ready = setup.trim() !== "" && playable;
   if (!ready)
     return (
-      <div className="mx-auto grid h-80 w-full max-w-xl place-items-center px-6 text-center text-sm text-muted">
+      <div className="mx-auto grid h-64 w-full max-w-xl place-items-center sm:h-80 px-6 text-center text-sm text-muted">
         {placeholder}
       </div>
     );
@@ -46,7 +46,7 @@ export function SolutionStage({
   const applied = moves.slice(0, forward ? cursor - 1 : cursor).join(" ");
   const step = forward ? (moves[cursor - 1] ?? "") : "";
   return (
-    <div className="mx-auto h-80 w-full max-w-xl">
+    <div className="mx-auto h-64 w-full max-w-xl sm:h-80">
       <CubeAlgorithmReplay
         eventId={eventId}
         puzzle={puzzle}

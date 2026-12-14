@@ -6,6 +6,7 @@ import { LanguageProvider } from "./contexts/LanguageContext";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { AppNav } from "./components/nav/AppNav";
 import { BottomTabBar } from "./components/nav/BottomTabBar";
+import { ScrollToTop } from "./components/nav/ScrollToTop";
 import { SideRail } from "./components/nav/SideRail";
 import { SkeletonCard } from "./components/ui/StudioUI";
 import { AppToaster } from "./components/ui/AppToaster";
@@ -141,6 +142,7 @@ function AppShell() {
         <ReviewBadgeSync />
       </Suspense>
       <CompetitionOutcomeCelebration />
+      <ScrollToTop />
       <a
         className="sr-only focus-visible:not-sr-only focus-visible:fixed focus-visible:left-4 focus-visible:top-4 focus-visible:z-50 focus-visible:rounded-full focus-visible:bg-primary focus-visible:px-5 focus-visible:py-2.5 focus-visible:text-sm focus-visible:font-semibold focus-visible:text-on-primary"
         href="#main-content"

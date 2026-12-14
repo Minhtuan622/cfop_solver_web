@@ -114,11 +114,18 @@ export function BottomTabBar() {
 
 function TabLink({ tab, active }: { tab: NavDestination; active: boolean }) {
   const { t } = useLanguage();
+  const [location] = useLocation();
   const Icon = tab.icon;
   return (
     <Link
       href={tab.href}
       aria-current={active ? "page" : undefined}
+      onClick={event => {
+        // Bấm lại tab đang mở: cuộn lên đầu trang như app, không thêm một mục lịch sử trùng.
+        if (location.split("?")[0] !== tab.href) return;
+        event.preventDefault();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }}
       className={cn(TAB_CLASS, active ? "bg-canvas text-ink" : "text-muted")}
     >
       <Icon aria-hidden="true" className="text-xl" />

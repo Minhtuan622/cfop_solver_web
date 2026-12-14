@@ -306,6 +306,11 @@ export const solverWords: Dictionary = {
   "home.scrambleBadge": ["SCRAMBLE", "SCRAMBLE"],
   "home.stateBadge": ["TRẠNG THÁI", "STATE"],
   "home.scrambleField": ["Các nước scramble", "The scrambling moves"],
+  "home.keypad.label": ["Bàn phím nước xoay", "Move keypad"],
+  "home.keypad.undo": ["Xoá nước cuối", "Remove last move"],
+  "home.keypad.clear": ["Xoá hết", "Clear all"],
+  "home.keypad.useSystem": ["Gõ bằng bàn phím máy", "Type with the phone keyboard"],
+  "home.keypad.useKeypad": ["Dùng bàn phím nước xoay", "Use the move keypad"],
   "home.stateField": ["Chuỗi 54 sticker", "54-sticker string"],
   "home.randomScramble": ["Scramble ngẫu nhiên", "Random scramble"],
   "home.solvePrompt": [

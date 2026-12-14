@@ -4,7 +4,7 @@ import { buttonClass } from "@/components/ui/Button";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { wcaEventShortName } from "@/lib/wcaEvents";
 import { cn } from "@/lib/utils";
-import { flagEmoji, formatDayRange } from "../lib/wcaCalendar";
+import { flagEmoji, formatDayRange, parseVenue } from "../lib/wcaCalendar";
 import {
   daysUntil,
   formatEntryFee,
@@ -113,7 +113,9 @@ export function MyCompetitionCard({ entry }: { entry: MyCompetition }) {
   const fee = formatEntryFee(competition.entryFee, language);
   const map = mapsUrl(competition);
   const closeDays = competition.registrationClose ? daysUntil(competition.registrationClose.slice(0, 10), todayIso) : null;
-  const venueLine = [competition.venue, competition.city].filter(Boolean).join(" · ");
+  // WCA ghi tên địa điểm dạng markdown "[Tên](link)", chỉ hiện phần tên.
+  const venueName = parseVenue(competition.venue).text;
+  const venueLine = [venueName, competition.city].filter(Boolean).join(" · ");
 
   const toggle = (
     <Link href={`/wca/competitions/${encodeURIComponent(competition.id)}`} className={buttonClass("soft", "xs")}>
@@ -140,7 +142,7 @@ export function MyCompetitionCard({ entry }: { entry: MyCompetition }) {
             <p className="mb-0 mt-1.5 text-xs text-muted">
               {flag ? <span aria-hidden="true">{flag} </span> : null}
               <GeoAlt className="inline text-xs align-[-0.1em]" aria-hidden="true" /> {competition.city}
-              {competition.venue ? <span className="text-ink"> · {competition.venue}</span> : null}
+              {venueName ? <span className="text-ink"> · {venueName}</span> : null}
             </p>
             <p className="mb-0 mt-1 text-xs text-muted">{competition.eventIds.map(eventId => wcaEventShortName(eventId, language)).join(" · ")}</p>
           </div>

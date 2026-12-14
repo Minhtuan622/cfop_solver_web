@@ -31,6 +31,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
 import { competitiveEntries, readSessions } from "@/lib/solveSessions";
 import { readSolveHistory, effectiveTime } from "@/lib/solveHistory";
+import { useCloudStateVersion } from "@/lib/useCloudStateVersion";
 import { rollingAverage } from "@/lib/timerRecords";
 import { DEFAULT_TIMER_EVENT, normalizeTimerEventId } from "@/lib/timerEvents";
 import {
@@ -66,9 +67,11 @@ export default function Profile() {
     retry: false,
   }));
   const account = accountQuery.data;
-  const [entries] = useState(() => competitiveEntries(readSolveHistory(), readSessions()));
-  const [bld] = useState(() => readBldProfile());
-  const [lastLayer] = useState(() => readLastLayerStudy());
+  // Đọc lại khi dữ liệu cloud vừa về (ngay sau khi đăng nhập), kẻo thống kê đứng ở 0 đến lúc tải lại trang.
+  const cloudVersion = useCloudStateVersion();
+  const entries = useMemo(() => competitiveEntries(readSolveHistory(), readSessions()), [cloudVersion]);
+  const bld = useMemo(() => readBldProfile(), [cloudVersion]);
+  const lastLayer = useMemo(() => readLastLayerStudy(), [cloudVersion]);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [confirmUnlink, setConfirmUnlink] = useState(false);

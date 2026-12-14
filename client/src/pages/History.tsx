@@ -22,6 +22,7 @@ import { useMediaQuery } from "@/lib/useMediaQuery";
 import { useSolveReplay } from "@/features/timer/lib/useSolveReplay";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { readSessions } from "@/lib/solveSessions";
+import { useCloudStateVersion } from "@/lib/useCloudStateVersion";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { downloadFile as saveFile } from "@/lib/browserDownload";
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
@@ -67,6 +68,11 @@ export default function History() {
   const [entries, setEntries] = useState<SolveHistoryEntry[]>(() =>
     readSolveHistory()
   );
+  // Dữ liệu cloud về sau khi trang đã mở (vừa đăng nhập) thì đọc lại danh sách.
+  const cloudVersion = useCloudStateVersion();
+  useEffect(() => {
+    if (cloudVersion > 0) setEntries(readSolveHistory());
+  }, [cloudVersion]);
   const [filter, setFilter] = useState<HistoryFilter>({
     query: "",
     tag: "all",

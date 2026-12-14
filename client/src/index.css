@@ -367,6 +367,10 @@
 html[data-kb="open"] [data-kb-hide] {
   display: none !important;
 }
+/* Thanh thao tác dính đáy trên điện thoại, nằm ngay trên thanh tab. */
+@utility bottom-tabbar {
+  bottom: calc(5.25rem + env(safe-area-inset-bottom));
+}
 @utility pb-tabbar-bar {
   padding-bottom: calc(0.375rem + env(safe-area-inset-bottom));
 }
