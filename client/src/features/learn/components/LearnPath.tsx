@@ -135,14 +135,14 @@ export function LearnPath() {
           {t(track === "333" ? "learn.path.title" : `learn.path.title.${track}`)}
         </h2>
         {layoutPrefs.isVisible("progress") ? (
-        <div className="mt-4 flex w-full max-w-sm items-center gap-3">
+        <div className="mt-4 flex w-full max-w-sm items-center gap-3 max-md:justify-center short:justify-center">
           <div
             role="progressbar"
             aria-label={t("learn.path.overview")}
             aria-valuemin={0}
             aria-valuemax={trackLessons.length}
             aria-valuenow={overallDone}
-            className="h-2 flex-1 overflow-hidden rounded-full bg-surface-3"
+            className="h-2 flex-1 overflow-hidden rounded-full bg-surface-3 max-md:hidden short:hidden"
           >
             <div className="h-full rounded-full bg-primary" style={{ width: `${trackLessons.length ? (overallDone / trackLessons.length) * 100 : 0}%` }} />
           </div>

@@ -906,7 +906,7 @@ export default function Home() {
     );
 
   return (
-    <div className={pageGutterClass("default", "pb-24 lg:pb-12")}>
+    <div className={pageGutterClass("default", "pb-24 max-md:pb-2 lg:pb-12")}>
       {legacy ? (
         <>
       <section className="my-8">
