@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hasStartedAt, isRunningAt, isRunningOn, ongoingQueryWindow, venueToday } from "@shared/wcaOngoing";
+import { hasEndedAt, hasStartedAt, isRunningAt, isRunningOn, ongoingQueryWindow, venueToday } from "@shared/wcaOngoing";
 
 describe("ongoing competitions", () => {
   it("queries a wide window so multi-day competitions are not missed", () => {
@@ -47,5 +47,20 @@ describe("ngày ở nơi tổ chức", () => {
   it("kẹp độ lệch trong UTC−12 tới UTC+14", () => {
     expect(venueToday(new Date("2026-12-12T11:00:00Z"), 179.9, "x")).toBe("2026-12-12");
     expect(venueToday(new Date("2026-12-12T11:00:00Z"), -179.9, "x")).toBe("2026-12-11");
+  });
+});
+
+describe("giải đã kết thúc", () => {
+  it("coi giải có ngày cuối trước hôm nay ở nơi tổ chức là đã xong", () => {
+    const now = new Date("2026-12-14T03:00:00Z");
+    const hcmc = { startDate: "2026-12-12", endDate: "2026-12-13", longitude: 106.7 };
+    expect(hasEndedAt(hcmc, now, "2026-12-14")).toBe(true);
+    expect(hasEndedAt({ ...hcmc, endDate: "2026-12-14" }, now, "2026-12-14")).toBe(false);
+  });
+
+  it("chưa coi là xong khi nơi tổ chức vẫn đang ở ngày cuối", () => {
+    // 13/12 01:00 giờ Việt Nam, Los Angeles vẫn là 12/12.
+    const now = new Date("2026-12-12T18:00:00Z");
+    expect(hasEndedAt({ startDate: "2026-12-11", endDate: "2026-12-12", longitude: -118.2 }, now, "2026-12-13")).toBe(false);
   });
 });

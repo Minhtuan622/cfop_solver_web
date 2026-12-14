@@ -96,8 +96,8 @@ export const shellWords: Dictionary = {
   "account.dialog.loginTitle": ["Đăng nhập CFOP Solver", "Sign in to CFOP Solver"],
   "account.dialog.registerTitle": ["Tạo tài khoản CFOP Solver", "Create a CFOP Solver account"],
   "account.dialog.description": [
-    "Tài khoản này riêng cho CFOP Solver Studio, không liên quan đến tài khoản Manus.",
-    "This account belongs to CFOP Solver Studio only and is unrelated to Manus accounts.",
+    "Đăng nhập để lưu kết quả lên mây, dùng trên nhiều máy và tham gia thi đấu.",
+    "Sign in to back up your results, use them on any device and join competitions.",
   ],
   "account.dialog.actionLabel": ["Chọn thao tác tài khoản", "Choose an account action"],
   "account.dialog.displayName": ["Tên hiển thị", "Display name"],

@@ -41,8 +41,14 @@ function competition(overrides: Record<string, unknown> = {}) {
   };
 }
 
-afterEach(() => cleanup());
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 beforeEach(() => {
+  // Giữ "hôm nay" trước các giải mẫu, kẻo giải mẫu bị coi là đã kết thúc khi ngày thật trôi qua.
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-10-01T05:00:00Z"));
   localStorage.clear();
   mocks.countries = { data: [{ id: "1", name: "Hungary", iso2: "HU" }], isLoading: false };
   mocks.competitions = { data: undefined, isLoading: false, isError: false, isFetching: false, error: null };
@@ -118,6 +124,22 @@ describe("the WCA competition calendar", () => {
     expect(screen.getByRole("link", { name: "Kết quả trực tiếp" })).toHaveAttribute("href", "/wca/live/Live2026");
     expect(screen.getByRole("link", { name: "Chi tiết giải" })).toHaveAttribute("href", "/wca/competitions/Live2026");
     expect(screen.queryByRole("heading", { name: "Các giải sắp diễn ra" })).toBeNull();
+  });
+});
+
+describe("competitions that already ended", () => {
+  it("drops a competition that ended yesterday from the upcoming list", () => {
+    vi.setSystemTime(new Date("2026-12-14T03:00:00Z"));
+    mocks.competitions.data = [
+      competition({ id: "Done", name: "Master Cube Done 2026", startDate: "2026-12-12", endDate: "2026-12-13", longitude: 106.7 }),
+      competition({ id: "Next", name: "Next Open 2026", startDate: "2026-12-20", endDate: "2026-12-20" }),
+    ];
+
+    render(<WcaCompetitions />);
+
+    expect(screen.getByRole("heading", { name: "Các giải sắp diễn ra" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Master Cube Done 2026/ })).toBeNull();
+    expect(screen.getByRole("link", { name: /Next Open 2026/ })).toBeInTheDocument();
   });
 });
 
