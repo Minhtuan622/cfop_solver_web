@@ -364,7 +364,7 @@ export function SolveTimer({
           : cn(
               "relative coarse:flex coarse:min-h-72 coarse:flex-col coarse:items-center coarse:justify-center",
               fillOnPhone &&
-                "max-md:flex max-md:!min-h-0 max-md:flex-1 max-md:flex-col max-md:items-center max-md:justify-center max-md:!pt-1 max-md:!pb-2",
+                "max-md:flex max-md:!min-h-0 max-md:flex-1 max-md:flex-col max-md:items-center max-md:!justify-start max-md:!pt-1 max-md:!pb-2",
               isInspection
                 ? "bg-warning-soft/40"
                 : armed
@@ -408,7 +408,7 @@ export function SolveTimer({
         )}
       </div>
       {(mode === "ready" || mode === "completed") && !armed ? (
-        <p className="mt-4 mb-0 hidden text-sm text-muted coarse:block">
+        <p className={cn("mt-4 mb-0 hidden text-sm text-muted coarse:block", fillOnPhone && "max-md:[@media(max-height:46rem)]:!hidden")}>
           {language === "vi"
             ? "Chạm giữ vào vùng này, thả tay để bắt đầu. Chạm lần nữa để dừng."
             : "Touch and hold here, release to start. Tap again to stop."}
