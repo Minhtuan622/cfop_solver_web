@@ -189,7 +189,7 @@ function StudyStepSession({
       )}
 
       <section className="rounded-card bg-surface p-4 sm:p-6 lg:p-8" aria-label={t("study.path.label")}>
-        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2 sm:mb-4">
+        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2 max-sm:mb-2 sm:mb-4">
           <h2 className="text-lg font-semibold tracking-tight text-ink">{t("study.path.title")}</h2>
           <p className="text-sm text-muted max-sm:hidden">{t("study.path.hint")}</p>
         </div>
@@ -205,13 +205,13 @@ function StudyStepSession({
                   aria-current={active ? "step" : undefined}
                   onClick={() => (item.family ? onStepChange(item.id) : onOpenLibrary())}
                   className={cn(
-                    "flex w-full items-start gap-3 rounded-panel p-4 max-sm:p-3 text-left transition-colors focus-visible:ring-4 focus-visible:ring-primary/20",
+                    "flex w-full items-start gap-3 rounded-panel p-4 max-sm:gap-2 max-sm:p-3 text-left transition-colors focus-visible:ring-4 focus-visible:ring-primary/20",
                     active ? "bg-primary-soft" : "bg-surface-2 hover:bg-surface-3"
                   )}
                 >
                   <span
                     className={cn(
-                      "grid size-7 shrink-0 place-items-center rounded-full text-sm font-semibold",
+                      "grid size-7 shrink-0 place-items-center rounded-full text-sm font-semibold max-sm:size-6 max-sm:text-xs",
                       active ? "bg-ink text-canvas" : "bg-surface-3 text-ink"
                     )}
                     aria-hidden="true"
@@ -235,7 +235,7 @@ function StudyStepSession({
                         <span className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-surface-3 max-sm:hidden" aria-hidden="true">
                           <span className="block h-full rounded-full bg-primary" style={{ width: `${percent}%` }} />
                         </span>
-                        <span className="text-xs tabular-nums text-muted">
+                        <span className="text-xs tabular-nums text-muted max-sm:whitespace-nowrap">
                           {t("study.laneProgress", { mastered: info.mastered, total: info.total })}
                           {info.due > 0 ? (
                             <span className="ml-2 font-semibold text-warning">
