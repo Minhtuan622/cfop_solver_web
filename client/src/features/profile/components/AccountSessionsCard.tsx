@@ -8,7 +8,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
 import type { DeviceType } from "../../../../../shared/deviceInfo";
 
-const DEVICE_ICON = { phone: Smartphone, pad: Tablet, desktop: Monitor } as const;
+const DEVICE_ICON = { phone: Smartphone, tablet: Tablet, desktop: Monitor } as const;
 
 function relativeTime(date: Date, language: "vi" | "en") {
   const minutes = Math.max(0, Math.round((Date.now() - date.getTime()) / 60_000));
