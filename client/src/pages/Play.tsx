@@ -112,7 +112,7 @@ export default function PlayPage() {
   const playContentRef = useRef<HTMLDivElement>(null);
   // Điện thoại đứng: khối 3D co giãn cho vừa chỗ trống để cả màn không phải cuộn.
   const phonePortrait = useMediaQuery("(max-width: 639px)");
-  const fittedStage = useFitStage(playContentRef, { enabled: phonePortrait, base: narrowScreen ? 300 : 420, min: 200, max: 360 });
+  const fittedStage = useFitStage(playContentRef, { enabled: phonePortrait, base: narrowScreen ? 300 : 420, min: 176, max: 360 });
 
   const commitCube = (prev: string, next: string, token?: string) => {
     prevStateRef.current = prev;
