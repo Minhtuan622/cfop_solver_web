@@ -123,6 +123,7 @@ function Router() {
         <Route path="/about" component={About} />
         <Route path="/donate" component={Donate} />
         <Route path="/report-bug" component={ReportBug} />
+        <Route path="/guide/:group" component={Guide} />
         <Route path="/guide" component={Guide} />
         <Route path="/privacy" component={Privacy} />
         <Route path="/404" component={NotFound} />
