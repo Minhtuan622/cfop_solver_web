@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import NotFound from "@/pages/NotFound";
 import { Redirect, Route, Switch } from "wouter";
+import { isLegacyShareSearch } from "@/lib/legacyShareLink";
 import ErrorBoundary from "./components/ui/ErrorBoundary";
 import { LanguageProvider } from "./contexts/LanguageContext";
 import { ThemeProvider } from "./contexts/ThemeContext";
@@ -77,8 +78,8 @@ function Router() {
     <Suspense fallback={<RouteLoading />}>
       <Switch>
         <Route path="/">
-          {/* Liên kết chia sẻ cũ mang tham số khối: vẫn mở bộ giải. */}
-          {window.location.search ? (
+          {/* Chỉ liên kết chia sẻ cũ mang tham số khối mới mở bộ giải; tham số khác về trang chủ. */}
+          {isLegacyShareSearch(window.location.search) ? (
             <Redirect to={`/learn/solve${window.location.search}`} replace />
           ) : (
             <Welcome />
