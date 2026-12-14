@@ -168,35 +168,35 @@ export default function Welcome() {
     <div
       className={pageContainerClass(
         "wide",
-        "max-md:pb-2 grid content-center gap-4 max-sm:gap-3 sm:gap-8 lg:min-h-[calc(100dvh-9rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:grid-rows-[auto_auto] lg:gap-x-16 lg:gap-y-0 short:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] short:grid-rows-[auto_auto] short:gap-x-8 short:gap-y-0"
+        "max-md:pb-2 grid content-center gap-4 max-sm:gap-3 sm:gap-8 lg:landscape:min-h-[calc(100dvh-9rem)] lg:landscape:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:landscape:grid-rows-[auto_auto] lg:landscape:gap-x-16 lg:landscape:gap-y-0 sm:portrait:grid-cols-[minmax(0,1fr)_auto] sm:portrait:gap-x-8 sm:portrait:gap-y-6 short:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] short:grid-rows-[auto_auto] short:gap-x-8 short:gap-y-0"
       )}
     >
-      <section className="min-w-0 lg:self-end short:self-end">
+      <section className="min-w-0 lg:landscape:self-end sm:portrait:self-end short:self-end">
         <p className="m-0 text-sm font-semibold text-muted first-letter:uppercase">{today}</p>
-        <h1 className="mt-3 text-balance font-display text-4xl font-bold leading-[0.95] tracking-tight text-ink sm:text-7xl xl:text-8xl short:!text-4xl">
+        <h1 className="mt-3 text-balance font-display text-4xl font-bold leading-[0.95] tracking-tight text-ink sm:text-7xl xl:text-8xl sm:portrait:!text-5xl lg:portrait:!text-6xl short:!text-4xl">
           {name ? t("welcome.greeting.named", { name }) : t("welcome.greeting")}
           <span className="block text-muted">{t("welcome.greeting.question")}</span>
         </h1>
-        <p className="mt-5 max-w-md text-base leading-relaxed text-muted max-sm:hidden sm:text-lg short:hidden">{t("welcome.lead")}</p>
+        <p className="mt-5 max-w-md text-base leading-relaxed text-muted max-sm:hidden sm:text-lg sm:portrait:hidden short:hidden">{t("welcome.lead")}</p>
       </section>
 
-      <div className="mx-auto w-full max-w-[min(100%,calc(100dvh-10rem))] max-sm:max-w-[min(100%,calc(100dvh-25rem))] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:max-w-[min(100%,calc(100dvh-9rem))] lg:-rotate-3 lg:self-center lg:p-4 motion-reduce:rotate-0 short:col-start-2 short:row-span-2 short:row-start-1 short:max-w-[calc(100dvh-6rem)] short:self-center">
+      <div className="mx-auto w-full max-w-[min(100%,calc(100dvh-10rem))] max-sm:max-w-[min(100%,calc(100dvh-25rem))] sm:portrait:col-span-2 sm:portrait:row-start-2 sm:portrait:max-w-[min(100%,calc(100dvh-16rem))] lg:landscape:col-start-2 lg:landscape:row-span-2 lg:landscape:row-start-1 lg:landscape:max-w-[min(100%,calc(100dvh-9rem))] lg:landscape:-rotate-3 lg:landscape:self-center lg:landscape:p-4 motion-reduce:rotate-0 short:col-start-2 short:row-span-2 short:row-start-1 short:max-w-[calc(100dvh-6rem)] short:self-center">
         <CubeFaceNav tiles={orderedTiles} size={faceSize} label={t("welcome.doors.label")} />
       </div>
 
-      <section className="min-w-0 lg:col-start-1 lg:row-start-2 lg:self-start short:col-start-1 short:row-start-2 short:self-start">
+      <section className="min-w-0 lg:landscape:col-start-1 lg:landscape:row-start-2 lg:landscape:self-start sm:portrait:col-start-2 sm:portrait:row-start-1 sm:portrait:self-end short:col-start-1 short:row-start-2 short:self-start">
 
         {!showStats ? null : statItems.length ? (
-          <dl className="grid lg:mt-8 short:mt-4 max-w-lg grid-cols-3 gap-4 sm:gap-8">
+          <dl className="grid lg:landscape:mt-8 short:mt-4 max-w-lg grid-cols-3 gap-4 sm:gap-8 sm:portrait:gap-6">
             {statItems.map(item => (
               <div key={item.label}>
                 <dt className="text-xs font-semibold text-muted">{item.label}</dt>
-                <dd className="m-0 mt-1 font-display text-2xl font-bold tabular-nums tracking-tight text-ink sm:text-4xl short:!text-2xl">{item.value}</dd>
+                <dd className="m-0 mt-1 font-display text-2xl font-bold tabular-nums tracking-tight text-ink sm:text-4xl sm:portrait:text-3xl short:!text-2xl">{item.value}</dd>
               </div>
             ))}
           </dl>
         ) : (
-          <div className="max-w-md lg:mt-8">
+          <div className="max-w-md lg:landscape:mt-8">
             <p className="m-0 text-xs font-semibold text-muted">{t("welcome.phases.title")}</p>
             <ol className="m-0 mt-3 grid list-none grid-cols-4 gap-2 p-0">
               {PHASES.map(phase => (
@@ -209,7 +209,7 @@ export default function Welcome() {
           </div>
         )}
 
-        <div className="mt-8 flex flex-wrap items-center gap-2 short:mt-4 max-sm:mt-3 max-sm:flex-nowrap" role="group" aria-label={t("welcome.paths.label")}>
+        <div className="mt-8 flex flex-wrap items-center gap-2 sm:portrait:mt-4 short:mt-4 max-sm:mt-3 max-sm:flex-nowrap" role="group" aria-label={t("welcome.paths.label")}>
           {(["new", "fast"] as const).map(id => (
             <Button key={id} variant={experience === id ? "selected" : "soft"} size="sm" aria-pressed={experience === id} onClick={() => choose(id)}>
               {t(`welcome.path.${id}.short`)}

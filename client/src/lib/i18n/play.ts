@@ -66,8 +66,8 @@ export const playWords: Dictionary = {
     "Press any mapped key to turn. Drag to orbit the view, scroll to zoom.",
   ],
   "play.freeHintTouch": [
-    "Chạm nút bên dưới để xoay. Kéo một ngón để xoay góc nhìn, chụm hai ngón để thu phóng.",
-    "Tap the buttons below to turn. Drag with one finger to orbit, pinch to zoom.",
+    "Chạm các nút xoay để xoay khối. Kéo một ngón để xoay góc nhìn, chụm hai ngón để thu phóng.",
+    "Tap the turn buttons to turn. Drag with one finger to orbit, pinch to zoom.",
   ],
   "play.options.puzzle": ["Loại khối", "Puzzle"],
   "play.options.history": ["Lịch sử", "History"],
