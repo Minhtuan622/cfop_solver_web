@@ -294,7 +294,7 @@ export default function Profile() {
 
   return (
     <div className={pageContainerClass("wide", "grid items-start gap-4 lg:grid-cols-12 lg:gap-6 max-md:gap-3")}>
-      <div className="rounded-card bg-surface p-5 sm:p-6 lg:sticky lg:top-24 lg:col-span-4 max-md:p-4">
+      <div className="min-w-0 rounded-card bg-surface p-5 sm:p-6 lg:sticky lg:top-24 lg:col-span-4 max-md:p-4">
       <ProfileHero
         account={account}
         goalLabel={goalLabel}

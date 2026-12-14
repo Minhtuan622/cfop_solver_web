@@ -37,8 +37,8 @@ import { lessonsOfTrack } from "@/features/learn/lib/curriculum";
 import { cn } from "@/lib/utils";
 
 const CENTER_INDEX = 4;
-/** Mặt 4×4 chỉ khi màn đủ rộng và đủ cao; iPhone SE, mini và điện thoại xoay ngang giữ 3×3. */
-const ROOMY_QUERY = "(min-width: 380px) and (min-height: 600px)";
+/** Mặt 4×4 chỉ khi màn đủ rộng và đủ cao để mỗi ô còn to (khoảng 75px); iPhone SE, mini, Safari còn thanh công cụ và điện thoại xoay ngang giữ 3×3. */
+const ROOMY_QUERY = "(min-width: 380px) and (min-height: 720px)";
 
 const PHASES = [
   { id: "cross", bar: "bg-phase-cross" },
