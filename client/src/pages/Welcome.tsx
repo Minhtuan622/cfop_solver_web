@@ -143,7 +143,7 @@ export default function Welcome() {
     <div
       className={pageContainerClass(
         "wide",
-        "grid content-center gap-4 sm:gap-8 lg:min-h-[calc(100dvh-9rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:grid-rows-[auto_auto] lg:gap-x-16 lg:gap-y-0 short:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] short:grid-rows-[auto_auto] short:gap-x-8 short:gap-y-0"
+        "max-md:pb-2 grid content-center gap-4 sm:gap-8 lg:min-h-[calc(100dvh-9rem)] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:grid-rows-[auto_auto] lg:gap-x-16 lg:gap-y-0 short:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] short:grid-rows-[auto_auto] short:gap-x-8 short:gap-y-0"
       )}
     >
       <section className="min-w-0 lg:self-end short:self-end">
@@ -155,7 +155,7 @@ export default function Welcome() {
         <p className="mt-5 max-w-md text-base leading-relaxed text-muted max-sm:hidden sm:text-lg short:hidden">{t("welcome.lead")}</p>
       </section>
 
-      <div className="mx-auto w-full max-w-[min(100%,calc(100dvh-10rem))] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:max-w-[min(100%,calc(100dvh-9rem))] lg:-rotate-3 lg:self-center lg:p-4 motion-reduce:rotate-0 short:col-start-2 short:row-span-2 short:row-start-1 short:max-w-[calc(100dvh-6rem)] short:self-center">
+      <div className="mx-auto w-full max-w-[min(100%,calc(100dvh-10rem))] max-sm:max-w-[min(100%,calc(100dvh-26rem))] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:max-w-[min(100%,calc(100dvh-9rem))] lg:-rotate-3 lg:self-center lg:p-4 motion-reduce:rotate-0 short:col-start-2 short:row-span-2 short:row-start-1 short:max-w-[calc(100dvh-6rem)] short:self-center">
         <CubeFaceNav tiles={orderedTiles} label={t("welcome.doors.label")} />
       </div>
 

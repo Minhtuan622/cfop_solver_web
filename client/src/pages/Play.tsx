@@ -382,7 +382,7 @@ export default function PlayPage() {
   const puzzleEntries = entries.filter(entry => playEntryPuzzle(entry) === puzzle);
 
   return (
-    <div className={pageContainerClass("wide")}>
+    <div className={pageContainerClass("wide", "max-md:pb-2")}>
       <h1 className="sr-only sm:hidden">{t("play.title")}</h1>
       <div className="max-sm:hidden">
       <PageHeader
@@ -461,6 +461,7 @@ export default function PlayPage() {
                 initialPitch={0.3}
                 orbitKeys
                 stageHeight={fittedStage}
+                fitStage={phonePortrait}
               />
               <PlayCubeOverlay
                 mode={mode}

@@ -23,7 +23,15 @@ export function useFitStage(
       frame = requestAnimationFrame(() => {
         const tabBar = document.querySelector<HTMLElement>("[data-bottom-tabbar]");
         const tabTop = tabBar && tabBar.offsetParent !== null ? tabBar.getBoundingClientRect().top : window.innerHeight;
-        const limit = tabTop - 12;
+        // Phần đệm dưới đáy của các khung cha cũng làm trang cuộn, nên chừa luôn khoảng đó.
+        let trailing = 0;
+        for (let node = element.parentElement; node && node !== document.documentElement; node = node.parentElement) {
+          const style = getComputedStyle(node);
+          trailing += parseFloat(style.paddingBottom) || 0;
+          trailing += parseFloat(style.marginBottom) || 0;
+        }
+        trailing += parseFloat(getComputedStyle(element).marginBottom) || 0;
+        const limit = Math.min(tabTop - 12, window.innerHeight - trailing - 1);
         const bottom = element.getBoundingClientRect().bottom + window.scrollY;
         const delta = limit - bottom;
         setStage(previous => {

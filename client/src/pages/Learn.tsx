@@ -57,7 +57,7 @@ export default function Learn() {
         ) : tab === "catalog" ? (
           <LastLayerCatalogPage />
         ) : tab === "review" ? (
-          <div className={pageContainerClass("default")}>
+          <div className={pageContainerClass("default", "max-md:pb-2")}>
             <LastLayerStudyLab language={language} />
           </div>
         ) : (

@@ -70,7 +70,7 @@ export default function Daily() {
   const onComplete = (completion: TimerCompletion) => setPending({ ...completion, penalty: completion.automaticPenalty });
 
   return (
-    <div ref={pageRef} className={pageContainerClass("wide")}>
+    <div ref={pageRef} className={pageContainerClass("wide", "max-md:pb-2")}>
       <CompetitionTabs active="daily" />
       <PageHeader quiet className="mt-4" compactOnMobile title={t("daily.title")} description={t("daily.description", { date: today.data?.dateKey ?? "" })} />
 
