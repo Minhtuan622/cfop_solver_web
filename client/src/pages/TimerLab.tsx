@@ -722,7 +722,7 @@ export default function TimerLab() {
   );
   return (
     <div>
-      <div className={pageContainerClass("wide", "lg:pb-6")}>
+      <div className={pageContainerClass("wide", "lg:pb-6 pad:lg:pb-2")}>
         {
           <>
             <h1 className="sr-only">{t("timer.title")}</h1>
