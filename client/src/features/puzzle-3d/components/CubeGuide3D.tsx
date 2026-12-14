@@ -336,6 +336,8 @@ export function CubeGuide3D({
         className="interactive-cube-stage h-full w-full"
         style={{
           minHeight: stageHeight,
+          // Khung co giãn: cần chiều cao cố định, nếu không khung vẽ giữ cỡ cũ và không co lại được.
+          height: fitStage ? stageHeight : undefined,
           touchAction: "none",
           cursor: "grab",
           background: surface === "light" ? "transparent" : undefined,
