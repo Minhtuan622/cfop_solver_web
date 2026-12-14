@@ -26,10 +26,10 @@ export function ScrambleKeypad({
             return (
               <Button
                 key={move}
-                variant="secondary"
+                variant="soft"
                 size="sm"
                 type="button"
-                className="h-11 min-w-0 px-0 font-mono text-base"
+                className="h-11 min-w-0 px-0 font-mono text-base font-semibold"
                 disabled={disabled}
                 onClick={() => onChange(appendMove(value, move))}
               >
@@ -41,7 +41,7 @@ export function ScrambleKeypad({
       </div>
       <div className="grid grid-cols-2 gap-1.5">
         <Button
-          variant="soft"
+          variant="ghost"
           size="sm"
           type="button"
           className="h-11"
@@ -52,7 +52,7 @@ export function ScrambleKeypad({
           {t("home.keypad.undo")}
         </Button>
         <Button
-          variant="soft"
+          variant="ghost"
           size="sm"
           type="button"
           className="h-11"
