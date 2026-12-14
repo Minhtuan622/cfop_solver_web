@@ -2,17 +2,24 @@ import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   BookOpenCheck,
+  Bug,
   Calendar3,
   Camera,
   GraduationCap,
   Globe,
   LayoutGrid,
   History,
+  Info,
+  Layers,
+  PersonCircle,
   Play,
   Puzzle,
+  Settings,
   Swords,
   Timer,
+  Trophy,
 } from "@/components/ui/Icon";
+import { useMediaQuery } from "@/lib/useMediaQuery";
 import { Button } from "@/components/ui/Button";
 import { LayoutSheet } from "@/components/common/LayoutSheet";
 import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
@@ -30,6 +37,8 @@ import { lessonsOfTrack } from "@/features/learn/lib/curriculum";
 import { cn } from "@/lib/utils";
 
 const CENTER_INDEX = 4;
+/** Mặt 4×4 chỉ khi màn đủ rộng và đủ cao; iPhone SE, mini và điện thoại xoay ngang giữ 3×3. */
+const ROOMY_QUERY = "(min-width: 380px) and (min-height: 600px)";
 
 const PHASES = [
   { id: "cross", bar: "bg-phase-cross" },
@@ -118,7 +127,22 @@ export default function Welcome() {
       : { href: "/play", title: t("nav.play"), detail: t("welcome.tile.play"), tone: "red", icon: Play },
   ];
 
-  const outerTiles = tiles.filter((_, index) => index !== CENTER_INDEX);
+  // Các ô chỉ hiện trên mặt 4×4; bỏ ô nào đã có trên mặt để không trùng đích.
+  const extraTiles: CubeFaceTile[] = [
+    { href: "/learn/catalog", title: t("study.tab.library"), tone: "blue", icon: Layers },
+    { href: "/competition", title: t("nav.rankings"), tone: "yellow", icon: Trophy },
+    { href: "/video", title: t("nav.video"), tone: "white", icon: Camera },
+    { href: "/wca", title: t("nav.wca"), tone: "green", icon: Globe },
+    { href: "/play", title: t("nav.play"), tone: "red", icon: Play },
+    { href: "/profile", title: t("account.profile"), tone: "orange", icon: PersonCircle },
+    { href: "/settings", title: t("nav.settings"), tone: "white", icon: Settings },
+    { href: "/guide", title: t("nav.guide.short"), tone: "blue", icon: Info },
+    { href: "/report-bug", title: t("nav.reportBug"), tone: "yellow", icon: Bug },
+  ].filter(tile => !tiles.some(used => used.href === tile.href)).slice(0, 7) as CubeFaceTile[];
+  const roomy = useMediaQuery(ROOMY_QUERY);
+  const faceSize = roomy ? 4 : 3;
+  const centerIndex = roomy ? 5 : CENTER_INDEX;
+  const outerTiles = [...tiles.filter((_, index) => index !== CENTER_INDEX), ...extraTiles];
   const layoutDefs = useMemo<BlockDef[]>(
     () => [
       ...outerTiles.map(tile => ({ id: tile.href, presets: ["focus", "balanced", "analysis"] as const })),
@@ -130,7 +154,8 @@ export default function Welcome() {
   const orderedOuter = layoutPrefs.orderedDefs
     .map(def => outerTiles.find(tile => tile.href === def.id))
     .filter((tile): tile is CubeFaceTile => Boolean(tile));
-  const orderedTiles = [...orderedOuter.slice(0, CENTER_INDEX), tiles[CENTER_INDEX], ...orderedOuter.slice(CENTER_INDEX)];
+  const shownOuter = orderedOuter.slice(0, faceSize * faceSize - 1);
+  const orderedTiles = [...shownOuter.slice(0, centerIndex), tiles[CENTER_INDEX], ...shownOuter.slice(centerIndex)];
   const showStats = layoutPrefs.isVisible("stats");
 
   const statItems = [
@@ -156,7 +181,7 @@ export default function Welcome() {
       </section>
 
       <div className="mx-auto w-full max-w-[min(100%,calc(100dvh-10rem))] max-sm:max-w-[min(100%,calc(100dvh-25rem))] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:max-w-[min(100%,calc(100dvh-9rem))] lg:-rotate-3 lg:self-center lg:p-4 motion-reduce:rotate-0 short:col-start-2 short:row-span-2 short:row-start-1 short:max-w-[calc(100dvh-6rem)] short:self-center">
-        <CubeFaceNav tiles={orderedTiles} label={t("welcome.doors.label")} />
+        <CubeFaceNav tiles={orderedTiles} size={faceSize} label={t("welcome.doors.label")} />
       </div>
 
       <section className="min-w-0 lg:col-start-1 lg:row-start-2 lg:self-start short:col-start-1 short:row-start-2 short:self-start">

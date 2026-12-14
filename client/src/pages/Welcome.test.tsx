@@ -58,6 +58,23 @@ describe("trang chủ", () => {
     expect(hrefs[4]).toBe("/learn");
   });
 
+  it("màn đủ rộng thì mặt 4×4 có 16 ô, ô Học tiếp ở vị trí 5 và có thêm Thư viện, Hồ sơ", () => {
+    const matchMedia = vi.fn().mockReturnValue({ matches: true, addEventListener: () => undefined, removeEventListener: () => undefined });
+    vi.stubGlobal("matchMedia", matchMedia);
+    try {
+      renderWelcome();
+      const hrefs = Array.from(screen.getByRole("navigation", { name: "Khám phá" }).querySelectorAll("a")).map(link => link.getAttribute("href"));
+      expect(hrefs).toHaveLength(16);
+      // Ô Học tiếp và ô Lộ trình cùng mở /learn, các ô còn lại mỗi ô một đích.
+      expect(new Set(hrefs).size).toBe(15);
+      expect(hrefs[5]).toBe("/learn");
+      expect(hrefs).toContain("/learn/catalog");
+      expect(hrefs).toContain("/profile");
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("ẩn phần thống kê khi tắt trong bố cục", () => {
     window.localStorage.setItem("cfop-layout-v1", JSON.stringify({ home: { overrides: { stats: false } } }));
     renderWelcome();

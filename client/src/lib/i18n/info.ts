@@ -6,6 +6,7 @@ export const infoWords: Dictionary = {
   "nav.about": ["Về chúng tôi", "About us"],
   "nav.donate": ["Ủng hộ", "Donate"],
   "nav.guide": ["Hướng dẫn sử dụng", "User guide"],
+  "nav.guide.short": ["Hướng dẫn", "Guide"],
 
   "about.title": ["Về chúng tôi", "About us"],
   "about.subtitle": [
