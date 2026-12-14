@@ -371,6 +371,18 @@ html[data-kb="open"] [data-kb-hide] {
 @utility bottom-tabbar {
   bottom: calc(5.25rem + env(safe-area-inset-bottom));
 }
+/* Trang Bấm giờ trên điện thoại: khung cố định giữa mép trên và thanh tab, trang không cuộn. */
+@utility timer-phone-frame {
+  top: calc(0.5rem + env(safe-area-inset-top));
+  bottom: calc(5.5rem + env(safe-area-inset-bottom));
+}
+@media (max-width: 47.999rem) {
+  html[data-scroll-lock="timer"],
+  html[data-scroll-lock="timer"] body {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+}
 @utility pb-tabbar-bar {
   padding-bottom: calc(0.375rem + env(safe-area-inset-bottom));
 }

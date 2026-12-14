@@ -35,7 +35,10 @@ export function SolveTimer({
   hideRunningTime = false,
   onModeChange,
   header,
+  fillOnPhone = false,
 }: {
+  /** Điện thoại: thẻ giãn hết phần còn lại của trang Bấm giờ (trang không cuộn). */
+  fillOnPhone?: boolean;
   /** Nội dung đặt trong cùng thẻ, phía trên số đo (scramble). Ẩn khi đang chạy. */
   header?: ReactNode;
   onComplete?: (completion: TimerCompletion) => void;
@@ -360,6 +363,8 @@ export function SolveTimer({
           ? "fixed inset-0 z-50 flex flex-col items-center justify-center rounded-none bg-surface"
           : cn(
               "relative coarse:flex coarse:min-h-72 coarse:flex-col coarse:items-center coarse:justify-center",
+              fillOnPhone &&
+                "max-md:flex max-md:!min-h-0 max-md:flex-1 max-md:flex-col max-md:items-center max-md:justify-center max-md:!pt-1 max-md:!pb-2",
               isInspection
                 ? "bg-warning-soft/40"
                 : armed
@@ -369,8 +374,10 @@ export function SolveTimer({
       )}
       aria-live="polite"
     >
-      {header && !isRunning ? <div className="mb-8 w-full">{header}</div> : null}
-      <div className="flex flex-col items-center justify-center gap-4">
+      {header && !isRunning ? (
+        <div className={cn("mb-8 w-full", fillOnPhone && "max-md:!mb-2 max-md:min-h-0 max-md:shrink max-md:overflow-y-auto")}>{header}</div>
+      ) : null}
+      <div className={cn("flex flex-col items-center justify-center gap-4", fillOnPhone && "max-md:shrink-0")}>
         <p
           className={cn(
             "mb-0 max-w-full font-display font-bold leading-none tracking-tight tabular-nums",
