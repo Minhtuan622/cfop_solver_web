@@ -205,13 +205,13 @@ function StudyStepSession({
                   aria-current={active ? "step" : undefined}
                   onClick={() => (item.family ? onStepChange(item.id) : onOpenLibrary())}
                   className={cn(
-                    "flex w-full items-start gap-3 rounded-panel p-4 max-sm:gap-2 max-sm:p-3 text-left transition-colors focus-visible:ring-4 focus-visible:ring-primary/20",
+                    "flex w-full items-start gap-3 rounded-panel p-4 max-sm:p-3 max-md:gap-2 short:gap-2 short:p-3 text-left transition-colors focus-visible:ring-4 focus-visible:ring-primary/20",
                     active ? "bg-primary-soft" : "bg-surface-2 hover:bg-surface-3"
                   )}
                 >
                   <span
                     className={cn(
-                      "grid size-7 shrink-0 place-items-center rounded-full text-sm font-semibold max-sm:size-6 max-sm:text-xs",
+                      "grid size-7 shrink-0 place-items-center rounded-full text-sm font-semibold max-md:size-6 max-md:text-xs short:size-6 short:text-xs",
                       active ? "bg-ink text-canvas" : "bg-surface-3 text-ink"
                     )}
                     aria-hidden="true"
@@ -222,20 +222,20 @@ function StudyStepSession({
                     <span className="text-sm font-semibold text-ink">
                       {t(item.labelKey)}
                       {item.family ? (
-                        // Trên điện thoại dòng "0/21 đã thuộc" bên dưới đã có tổng số, ẩn để khỏi trùng.
-                        <span className="font-normal text-muted max-sm:hidden">
+                        // Trên điện thoại (kể cả xoay ngang) dòng "0/21 đã thuộc" bên dưới đã có tổng số, ẩn để khỏi trùng.
+                        <span className="font-normal text-muted max-md:hidden short:hidden">
                           {" · "}
                           {t("study.path.cases", { count: info.total })}
                         </span>
                       ) : null}
                     </span>
-                    <span className="text-xs text-muted max-sm:hidden">{t(item.descKey)}</span>
+                    <span className="text-xs text-muted max-md:hidden short:hidden">{t(item.descKey)}</span>
                     {item.family ? (
                       <>
-                        <span className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-surface-3 max-sm:hidden" aria-hidden="true">
+                        <span className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-surface-3 max-md:hidden short:hidden" aria-hidden="true">
                           <span className="block h-full rounded-full bg-primary" style={{ width: `${percent}%` }} />
                         </span>
-                        <span className="text-xs tabular-nums text-muted max-sm:whitespace-nowrap">
+                        <span className="text-xs tabular-nums text-muted max-md:whitespace-nowrap short:whitespace-nowrap">
                           {t("study.laneProgress", { mastered: info.mastered, total: info.total })}
                           {info.due > 0 ? (
                             <span className="ml-2 font-semibold text-warning">
