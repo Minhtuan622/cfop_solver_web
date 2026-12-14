@@ -25,7 +25,7 @@ function LastLayerDiagramPreview(props: CatalogExplorerPreviewProps) {
     <CaseDiagramImage
       lane="lastLayer"
       {...props}
-      state={`lastLayer:${props.label}`}
+      state={`lastLayer:${props.caseId ?? props.label}`}
       fallback={<PracticeGroupPreview {...props} />}
     />
   );

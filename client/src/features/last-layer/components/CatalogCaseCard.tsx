@@ -54,6 +54,7 @@ export function CatalogCaseCard({
           <Preview
             state={catalogCase.state}
             label={catalogCase.id}
+            caseId={catalogCase.id}
             compact
             family={catalogCase.family}
             algorithm={catalogCase.algorithm}
