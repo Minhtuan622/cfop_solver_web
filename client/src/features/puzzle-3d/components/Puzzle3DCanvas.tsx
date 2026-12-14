@@ -22,6 +22,7 @@ import { Puzzle3DErrorCard } from "./Puzzle3DErrorCard";
 import { PreviewViewToggle } from "./PreviewViewToggle";
 import { SquareOneCanvas } from "./SquareOneCanvas";
 import { usePreviewView } from "../lib/previewView";
+import { supportsWebGL } from "../lib/webglSupport";
 import { collectShownPoints } from "../lib/puzzleFitPoints";
 import { usePuzzleOrbitControls } from "../lib/usePuzzleOrbitControls";
 import {
@@ -53,7 +54,10 @@ export function Puzzle3DCanvas(props: Puzzle3DCanvasProps) {
   const [view, setView] = usePreviewView();
   // Clock only has a flat diagram, and a Square-1 case that cannot be drawn on
   // the 3D model asks for the diagram; neither has a choice to offer.
-  const fixedFlat = props.puzzle === "clock" || (props.puzzle === "square1" && props.model3d === false);
+  // Máy không dựng được WebGL: vẽ 2D luôn, không để khung đứng ở "Đang tải" rồi báo lỗi.
+  const webgl = supportsWebGL();
+  const fixedFlat =
+    props.puzzle === "clock" || (props.puzzle === "square1" && props.model3d === false) || !webgl;
   const flat = fixedFlat || (!props.only3d && view === "2d");
   const canvas =
     !flat && props.puzzle === "square1" ? (
@@ -67,6 +71,17 @@ export function Puzzle3DCanvas(props: Puzzle3DCanvasProps) {
       />
     ) : (
       <TwistyPuzzleCanvas {...props} force2d={flat} />
+    );
+  if (!webgl && props.puzzle !== "clock")
+    return (
+      <div className="flex h-full flex-col">
+        <div className="min-h-0 flex-1">{canvas}</div>
+        <p className="m-0 mt-2 text-center text-xs text-muted">
+          {props.language === "vi"
+            ? "Máy này chưa hiển thị được 3D nên đang xem 2D."
+            : "This device can't show 3D, so you're seeing 2D."}
+        </p>
+      </div>
     );
   if (fixedFlat || props.only3d) return canvas;
   return (

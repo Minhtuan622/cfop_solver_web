@@ -113,6 +113,7 @@ export const wcaWords: Dictionary = {
   "records.tag.CR": ["Châu lục", "Continental"],
   "records.tag.NR": ["Quốc gia", "National"],
   "wca.agendaTitle": ["Các giải sắp diễn ra", "Upcoming competitions"],
+  "wca.pastTitle": ["Các giải đã diễn ra", "Past competitions"],
   "wca.agendaSubtitle": ["{count} giải trong khoảng đã chọn", "{count} competitions in the selected period"],
   "wca.agendaSubtitleEmpty": ["Chưa có giải nào trong khoảng đã chọn", "No competitions in the selected period"],
 

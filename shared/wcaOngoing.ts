@@ -43,3 +43,8 @@ export function isRunningAt(competition: DatedCompetition, now: Date, viewerToda
 export function hasStartedAt(competition: DatedCompetition, now: Date, viewerToday: string): boolean {
   return competition.startDate <= venueToday(now, competition.longitude, viewerToday);
 }
+
+/** Giải đã kết thúc theo ngày ở nơi tổ chức (ngày cuối đã qua). */
+export function hasEndedAt(competition: DatedCompetition, now: Date, viewerToday: string): boolean {
+  return competition.endDate < venueToday(now, competition.longitude, viewerToday);
+}
