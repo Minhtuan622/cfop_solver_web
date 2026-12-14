@@ -336,6 +336,8 @@ export function SolveTimer({
   });
   const isInspection = mode === "inspection";
   const isRunning = mode === "running";
+  // Đang quan sát hay đang giải đều chiếm trọn màn hình, chạm chỗ nào cũng được.
+  const isFullscreen = isRunning || isInspection;
   const readout = isInspection
     ? formatTimerReadout(inspectionRemaining)
     : isRunning && hideRunningTime
@@ -359,29 +361,30 @@ export function SolveTimer({
       }}
       className={cn(
         "rounded-card px-4 pt-10 pb-6 text-center transition-colors duration-150 @container",
-        isRunning
-          ? "fixed inset-0 z-50 flex flex-col items-center justify-center rounded-none bg-surface"
+        isFullscreen
+          ? cn(
+              "fixed inset-0 z-50 flex flex-col items-center justify-center rounded-none",
+              isRunning ? "bg-surface" : armed ? "bg-primary-soft" : "bg-warning-soft"
+            )
           : cn(
               "relative coarse:flex coarse:min-h-72 coarse:flex-col coarse:items-center coarse:justify-center",
               fillOnPhone &&
                 "max-md:flex max-md:!min-h-0 max-md:flex-1 max-md:flex-col max-md:items-center max-md:!justify-start max-md:!pt-1 max-md:!pb-2",
-              isInspection
-                ? "bg-warning-soft/40"
-                : armed
+              armed
                   ? "bg-primary-soft/60"
                   : "bg-transparent"
             )
       )}
       aria-live="polite"
     >
-      {header && !isRunning ? (
+      {header && !isFullscreen ? (
         <div className={cn("mb-8 w-full", fillOnPhone && "max-md:!mb-2 max-md:max-h-[40dvh] max-md:shrink-0 max-md:overflow-y-auto")}>{header}</div>
       ) : null}
-      <div className={cn("flex flex-col items-center justify-center gap-4", fillOnPhone && "max-md:shrink-0")}>
+      <div className={cn("flex flex-col items-center justify-center gap-4", fillOnPhone && !isFullscreen && "max-md:shrink-0")}>
         <p
           className={cn(
             "mb-0 max-w-full font-display font-bold leading-none tracking-tight tabular-nums",
-            isRunning
+            isFullscreen
               ? "text-[clamp(4.5rem,min(28cqw,55dvh),28rem)]"
               : "text-[clamp(4.5rem,min(30cqw,38dvh),24rem)] tracking-[-0.05em] coarse:!text-[clamp(4.5rem,min(30cqw,31dvh),24rem)] short:!text-[clamp(3.5rem,28dvh,24rem)]",
             isInspection ? "text-warning" : "text-ink"
@@ -420,12 +423,12 @@ export function SolveTimer({
         </div>
       )}
       {isInspection && (
-        <p className="mt-4 mb-0 text-sm text-muted">
+        <p className="mt-4 mb-0 text-sm text-muted coarse:hidden">
           {labels.cancelInspection}
         </p>
       )}
       {helper && (
-        <div className="rounded-panel px-4 py-3 text-sm bg-warning-soft text-ink py-2 mt-4 mb-0 text-left">
+        <div className={cn("rounded-panel px-4 py-3 text-sm text-ink py-2 mt-4 mb-0 text-left", isFullscreen ? "bg-surface" : "bg-warning-soft")}>
           {helper}
         </div>
       )}
