@@ -120,7 +120,8 @@ const TimerAnalyticsPanel = lazy(() =>
 
 const TIMER_LAYOUT_BLOCKS: readonly BlockDef[] = [
   { id: "stats", presets: ["focus", "balanced", "analysis"] },
-  { id: "phase", presets: ["balanced", "analysis"] },
+  // Thanh giai đoạn Cross/F2L/OLL/PLL ẩn mặc định; bật lại trong Bố cục nếu cần.
+  { id: "phase", presets: [] },
   { id: "cube", presets: ["balanced", "analysis"] },
   { id: "recent", presets: ["analysis"] },
   { id: "analytics", presets: ["analysis"] },
