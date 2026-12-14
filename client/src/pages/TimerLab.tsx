@@ -644,7 +644,7 @@ export default function TimerLab() {
   const scrambleBlock = (
               <div
                 data-focus-hide
-                className="mx-auto max-w-4xl text-center lg:max-w-5xl short:max-w-2xl short:[&>p]:mb-1 short:[&>p]:!text-base short:[&>p]:leading-snug"
+                className="mx-auto max-w-4xl text-center lg:max-w-[min(64rem,calc(100%-24rem))] short:max-w-2xl short:[&>p]:mb-1 short:[&>p]:!text-base short:[&>p]:leading-snug"
               >
                 {isMultiBlind ? (
                   <MultiBlindScrambleList
@@ -655,10 +655,10 @@ export default function TimerLab() {
                   <p
                     className={
                       scrambleSize === "sm"
-                        ? "break-words text-balance mb-4 font-mono text-base sm:text-lg font-semibold leading-relaxed tracking-wide"
+                        ? "break-words text-balance mb-4 pad:mb-2 font-mono text-base sm:text-lg font-semibold leading-relaxed tracking-wide"
                         : scrambleSize === "lg"
-                          ? "break-words text-balance mb-4 font-mono text-xl sm:text-3xl font-semibold leading-relaxed tracking-wide"
-                          : "break-words text-balance mb-4 font-mono text-lg sm:text-2xl font-semibold leading-relaxed tracking-wide"
+                          ? "break-words text-balance mb-4 pad:mb-2 font-mono text-xl sm:text-3xl font-semibold leading-relaxed tracking-wide"
+                          : "break-words text-balance mb-4 pad:mb-2 font-mono text-lg sm:text-2xl font-semibold leading-relaxed tracking-wide"
                     }
                     aria-live="polite"
                   >
@@ -685,7 +685,7 @@ export default function TimerLab() {
   );
 
   const previewBlock = (
-  <div data-focus-hide className={`timer-preview-slot mt-6 max-md:mt-2 max-md:min-h-0 max-md:flex-[2_1_0%] lg:absolute lg:right-0 lg:top-0 lg:mt-0 lg:w-44 short:hidden${layoutPrefs.isVisible("cube") ? "" : " hidden"}`}>
+  <div data-focus-hide className={`timer-preview-slot mt-6 pad:mt-3 max-md:mt-2 max-md:min-h-0 max-md:flex-[2_1_0%] lg:absolute lg:right-0 lg:top-0 lg:mt-0 lg:w-44 short:hidden${layoutPrefs.isVisible("cube") ? "" : " hidden"}`}>
     {!isMultiBlind &&
     timerPreviewPuzzleId(eventId) &&
     scramble &&
@@ -693,10 +693,10 @@ export default function TimerLab() {
       <div
         className={
           scrambleSize === "sm"
-            ? "mx-auto h-44 max-w-44 max-md:!h-full max-md:!max-h-64 max-md:!max-w-full"
+            ? "mx-auto h-44 max-w-44 max-md:!h-full max-md:!max-h-64 sm:max-md:!max-h-96 max-md:!max-w-full"
             : scrambleSize === "lg"
-              ? "mx-auto h-80 max-w-sm max-md:!h-full max-md:!max-h-64 max-md:!max-w-full"
-              : "mx-auto h-40 max-w-40 sm:h-56 sm:max-w-52 max-md:!h-full max-md:!max-h-64 max-md:!max-w-full"
+              ? "mx-auto h-80 max-w-sm max-md:!h-full max-md:!max-h-64 sm:max-md:!max-h-96 max-md:!max-w-full"
+              : "mx-auto h-40 max-w-40 sm:h-56 sm:max-w-52 max-md:!h-full max-md:!max-h-64 sm:max-md:!max-h-96 max-md:!max-w-full"
         }
 
       >
@@ -726,11 +726,11 @@ export default function TimerLab() {
         {
           <>
             <h1 className="sr-only">{t("timer.title")}</h1>
-            <div className="mt-1 sm:mt-4 short:mt-0">
+            <div className="mt-1 sm:mt-4 short:mt-0 pad:mt-0">
               <section
                 aria-label={t("timer.title")}
                 className={cn(
-                  "relative isolate flex w-full flex-col lg:min-h-[calc(100dvh-9.5rem)] max-md:timer-phone-frame max-md:fixed max-md:inset-x-0 max-md:overflow-hidden max-md:px-4",
+                  "relative isolate flex w-full flex-col lg:min-h-[calc(100dvh-13.5rem)] max-md:timer-phone-frame max-md:fixed max-md:inset-x-0 max-md:overflow-hidden max-md:px-4",
                   // Lúc quan sát hay đang giải, đồng hồ phủ cả màn hình nên khung này phải nổi trên thanh tab.
                   (timerMode === "inspection" || timerMode === "running") && "z-50"
                 )}

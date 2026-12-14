@@ -360,7 +360,7 @@ export function SolveTimer({
         setArmed(false);
       }}
       className={cn(
-        "rounded-card px-4 pt-10 pb-6 text-center transition-colors duration-150 @container",
+        "rounded-card px-4 pt-10 pb-6 pad:pt-3 pad:pb-3 text-center transition-colors duration-150 @container",
         isFullscreen
           ? cn(
               "fixed inset-0 z-50 flex flex-col items-center justify-center rounded-none",
@@ -378,7 +378,7 @@ export function SolveTimer({
       aria-live="polite"
     >
       {header && !isFullscreen ? (
-        <div className={cn("mb-8 w-full", fillOnPhone && "max-md:!mb-2 max-md:max-h-[40dvh] max-md:shrink-0 max-md:overflow-y-auto")}>{header}</div>
+        <div className={cn("mb-8 w-full pad:mb-3", fillOnPhone && "max-md:!mb-2 max-md:max-h-[40dvh] max-md:shrink-0 max-md:overflow-y-auto")}>{header}</div>
       ) : null}
       <div className={cn("flex flex-col items-center justify-center gap-4", fillOnPhone && !isFullscreen && "max-md:shrink-0")}>
         <p
@@ -386,7 +386,7 @@ export function SolveTimer({
             "mb-0 max-w-full font-display font-bold leading-none tracking-tight tabular-nums",
             isFullscreen
               ? "text-[clamp(4.5rem,min(28cqw,55dvh),28rem)]"
-              : "text-[clamp(4.5rem,min(30cqw,38dvh),24rem)] tracking-[-0.05em] coarse:!text-[clamp(4.5rem,min(30cqw,31dvh),24rem)] short:!text-[clamp(3.5rem,28dvh,24rem)]",
+              : "text-[clamp(4.5rem,min(30cqw,38dvh),24rem)] tracking-[-0.05em] coarse:!text-[clamp(4.5rem,min(30cqw,31dvh),24rem)] pad:!text-[clamp(4.5rem,min(28cqw,25dvh),24rem)] short:!text-[clamp(3.5rem,28dvh,24rem)]",
             isInspection ? "text-warning" : "text-ink"
           )}
         >

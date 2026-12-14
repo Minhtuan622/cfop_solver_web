@@ -37,9 +37,9 @@ export function ProfileHero({
 }) {
   const { t } = useLanguage();
   return (
-    <section className="px-1 py-4 sm:py-8 max-md:py-0">
-      <div className="relative flex items-start justify-center max-md:items-center max-md:gap-3">
-        <div className="flex min-w-0 flex-col items-center gap-3 px-10 text-center sm:gap-4 max-md:flex-1 max-md:flex-row max-md:px-0 max-md:text-left">
+    <section className="px-1 py-4 sm:py-8 max-md:py-0 md:max-lg:py-2">
+      <div className="relative flex items-start justify-center max-md:items-center max-md:gap-3 md:max-lg:items-center md:max-lg:gap-5">
+        <div className="flex min-w-0 flex-col items-center gap-3 px-10 text-center sm:gap-4 max-md:flex-1 max-md:flex-row max-md:px-0 max-md:text-left md:max-lg:flex-1 md:max-lg:flex-row md:max-lg:gap-5 md:max-lg:px-0 md:max-lg:text-left">
           <div
             className="grid size-20 shrink-0 place-items-center overflow-hidden rounded-full bg-surface-3 text-2xl font-semibold text-ink sm:size-24 sm:text-3xl max-md:size-14 max-md:text-lg"
             aria-label={t("profile.avatarAlt")}
@@ -51,7 +51,7 @@ export function ProfileHero({
             )}
           </div>
           <div className="min-w-0">
-            <h1 className="m-0 break-words font-display text-3xl font-bold tracking-tight text-ink sm:text-5xl lg:text-4xl short:!text-3xl max-md:line-clamp-2 max-md:text-xl max-md:leading-tight">
+            <h1 className="m-0 break-words font-display text-3xl font-bold tracking-tight text-ink sm:text-5xl lg:text-4xl short:!text-3xl max-md:line-clamp-2 max-md:text-xl max-md:leading-tight md:max-lg:line-clamp-2 md:max-lg:text-4xl md:max-lg:leading-tight">
               {account.displayName}
             </h1>
             {account.bio ? <p className="m-0 mt-1 text-sm text-muted max-md:line-clamp-1">{account.bio}</p> : null}
@@ -61,7 +61,7 @@ export function ProfileHero({
           id="profile-menu"
           variant="soft"
           label={t("profile.menu")}
-          className="absolute right-0 top-0 shrink-0 max-md:static"
+          className="absolute right-0 top-0 shrink-0 max-md:static md:max-lg:static"
           button={
             <>
               <Settings aria-hidden="true" />
@@ -125,7 +125,7 @@ export function ProfileHero({
           ) : null}
         </Dropdown>
       </div>
-      <div className="mt-3 mb-4 flex flex-wrap justify-center gap-2 max-md:mb-0 max-md:justify-start">
+      <div className="mt-3 mb-4 flex flex-wrap justify-center gap-2 max-md:mb-0 max-md:justify-start md:max-lg:mb-0 md:max-lg:justify-start">
         <span className={`${chipClass} bg-surface-2 text-muted`}>
           <Target className="text-sm" aria-hidden="true" />
           {t("profile.goalChip", { goal: goalLabel })}

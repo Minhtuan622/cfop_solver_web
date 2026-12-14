@@ -222,8 +222,8 @@ function StudyStepSession({
                     <span className="text-sm font-semibold text-ink">
                       {t(item.labelKey)}
                       {item.family ? (
-                        // Trên điện thoại (kể cả xoay ngang) dòng "0/21 đã thuộc" bên dưới đã có tổng số, ẩn để khỏi trùng.
-                        <span className="font-normal text-muted max-md:hidden short:hidden">
+                        // Trên điện thoại (kể cả xoay ngang) và máy tính bảng, dòng "0/21 đã thuộc" bên dưới đã có tổng số, ẩn để khỏi trùng.
+                        <span className="font-normal text-muted max-md:hidden short:hidden pad:hidden">
                           {" · "}
                           {t("study.path.cases", { count: info.total })}
                         </span>
@@ -232,7 +232,7 @@ function StudyStepSession({
                     <span className="text-xs text-muted max-md:hidden short:hidden">{t(item.descKey)}</span>
                     {item.family ? (
                       <>
-                        <span className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-surface-3 max-md:hidden short:hidden" aria-hidden="true">
+                        <span className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-surface-3 max-md:hidden short:hidden pad:hidden" aria-hidden="true">
                           <span className="block h-full rounded-full bg-primary" style={{ width: `${percent}%` }} />
                         </span>
                         <span className="text-xs tabular-nums text-muted max-md:whitespace-nowrap short:whitespace-nowrap">
@@ -254,7 +254,7 @@ function StudyStepSession({
       </section>
 
       {/* Trên điện thoại tab Thư viện đã nằm ngay trên đầu, thẻ này trùng nên ẩn đi. */}
-      <section className="flex flex-wrap items-center justify-between gap-3 rounded-card bg-surface p-4 sm:p-6 lg:p-8 max-sm:hidden">
+      <section className="flex flex-wrap items-center justify-between gap-3 rounded-card bg-surface p-4 sm:p-6 lg:p-8 max-sm:hidden pad:hidden">
         <div className="min-w-0">
           <h2 className="text-base font-semibold tracking-tight text-ink">{t("study.home.libraryTitle")}</h2>
           <p className="text-sm text-muted max-sm:hidden">{t("study.home.libraryHint")}</p>

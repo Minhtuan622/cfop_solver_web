@@ -446,6 +446,8 @@ export default function PlayPage() {
               />
             ) : (
             <>
+            {/* Máy tính bảng xoay ngang: bàn nút xoay nằm cạnh khối, không phải cuộn xuống mới bấm được. */}
+            <div className="pad:landscape:grid pad:landscape:grid-cols-[minmax(0,1fr)_17rem] pad:landscape:items-center pad:landscape:gap-x-6">
             <div className="relative mt-2">
               <Cube3DGuide
                 state={state}
@@ -506,16 +508,17 @@ export default function PlayPage() {
               </>
             )}
 
-            <div className={cn("mt-4 max-sm:mt-3", padOpen ? "" : "lg:hidden")}>
+            <div className={cn("mt-4 max-sm:mt-3 pad:landscape:col-start-2 pad:landscape:row-span-4 pad:landscape:row-start-1 pad:landscape:mt-0", padOpen ? "" : "lg:hidden pad:!block")}>
               <PlayMovePad
                 puzzle={puzzle}
                 onMove={dispatchMove}
                 disabled={mode === "race" && status === "idle"}
               />
             </div>
+            </div>
 
             <div className="mt-4 flex flex-wrap items-center justify-between gap-2 max-sm:hidden">
-              <div className="hidden lg:block">
+              <div className="hidden lg:block pad:!hidden">
                 <button
                   type="button"
                   className={buttonClass("soft", "sm")}
