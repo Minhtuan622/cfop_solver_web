@@ -293,8 +293,8 @@ export default function Profile() {
   const dialogOpen = editOpen || passwordOpen || deleteOpen;
 
   return (
-    <div className={pageContainerClass("wide", "grid items-start gap-4 lg:grid-cols-12 lg:gap-6")}>
-      <div className="rounded-card bg-surface p-5 sm:p-6 lg:sticky lg:top-24 lg:col-span-4">
+    <div className={pageContainerClass("wide", "grid items-start gap-4 lg:grid-cols-12 lg:gap-6 max-md:gap-3")}>
+      <div className="rounded-card bg-surface p-5 sm:p-6 lg:sticky lg:top-24 lg:col-span-4 max-md:p-4">
       <ProfileHero
         account={account}
         goalLabel={goalLabel}
@@ -333,7 +333,7 @@ export default function Profile() {
       </ProfileHero>
       </div>
 
-      <div className="flex min-w-0 flex-col gap-4 lg:col-span-8 lg:gap-6">
+      <div className="flex min-w-0 flex-col gap-4 lg:col-span-8 lg:gap-6 max-md:gap-3">
       {message ? (
         <div
           className="rounded-panel px-4 py-3 text-sm bg-success-soft text-ink flex items-start gap-2"
@@ -353,7 +353,7 @@ export default function Profile() {
         </div>
       ) : null}
 
-      <div className="grid gap-4 md:grid-cols-2 lg:gap-6">
+      <div className="grid gap-4 md:grid-cols-2 lg:gap-6 max-md:gap-3">
         {profileBlocks.map(({ id, full }) => (
           <div key={id} className={full ? "min-w-0 md:col-span-2" : "min-w-0"}>
             {id === "stats" ? (

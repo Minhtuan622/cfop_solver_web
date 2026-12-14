@@ -15,7 +15,7 @@ export type ProfileHeroWca = {
   onUnlink: () => void;
 };
 
-/** Một card duy nhất cho danh tính, mọi nút chức năng (gom trong một menu) và phần WCA (children). */
+/** Một card duy nhất cho danh tính (trên điện thoại xếp thành một hàng gọn: ảnh, tên, nút menu), mọi nút chức năng (gom trong một menu) và phần WCA (children). */
 export function ProfileHero({
   account,
   goalLabel,
@@ -37,11 +37,11 @@ export function ProfileHero({
 }) {
   const { t } = useLanguage();
   return (
-    <section className="px-1 py-4 sm:py-8">
-      <div className="relative flex items-start justify-center">
-        <div className="flex min-w-0 flex-col items-center gap-3 px-10 text-center sm:gap-4">
+    <section className="px-1 py-4 sm:py-8 max-md:py-0">
+      <div className="relative flex items-start justify-center max-md:items-center max-md:gap-3">
+        <div className="flex min-w-0 flex-col items-center gap-3 px-10 text-center sm:gap-4 max-md:flex-1 max-md:flex-row max-md:px-0 max-md:text-left">
           <div
-            className="grid size-20 shrink-0 place-items-center overflow-hidden rounded-full bg-surface-3 text-2xl font-semibold text-ink sm:size-24 sm:text-3xl"
+            className="grid size-20 shrink-0 place-items-center overflow-hidden rounded-full bg-surface-3 text-2xl font-semibold text-ink sm:size-24 sm:text-3xl max-md:size-14 max-md:text-lg"
             aria-label={t("profile.avatarAlt")}
           >
             {account.avatarUrl ? (
@@ -51,17 +51,17 @@ export function ProfileHero({
             )}
           </div>
           <div className="min-w-0">
-            <h1 className="m-0 break-words font-display text-3xl font-bold tracking-tight text-ink sm:text-5xl lg:text-4xl short:!text-3xl">
+            <h1 className="m-0 break-words font-display text-3xl font-bold tracking-tight text-ink sm:text-5xl lg:text-4xl short:!text-3xl max-md:truncate max-md:text-2xl max-md:leading-tight">
               {account.displayName}
             </h1>
-            {account.bio ? <p className="m-0 mt-1 text-sm text-muted">{account.bio}</p> : null}
+            {account.bio ? <p className="m-0 mt-1 text-sm text-muted max-md:line-clamp-1">{account.bio}</p> : null}
           </div>
         </div>
         <Dropdown
           id="profile-menu"
           variant="soft"
           label={t("profile.menu")}
-          className="absolute right-0 top-0 shrink-0"
+          className="absolute right-0 top-0 shrink-0 max-md:static"
           button={
             <>
               <Settings aria-hidden="true" />
@@ -125,7 +125,7 @@ export function ProfileHero({
           ) : null}
         </Dropdown>
       </div>
-      <div className="mt-3 mb-4 flex flex-wrap justify-center gap-2">
+      <div className="mt-3 mb-4 flex flex-wrap justify-center gap-2 max-md:mb-0 max-md:justify-start">
         <span className={`${chipClass} bg-surface-2 text-muted`}>
           <Target className="text-sm" aria-hidden="true" />
           {t("profile.goalChip", { goal: goalLabel })}
