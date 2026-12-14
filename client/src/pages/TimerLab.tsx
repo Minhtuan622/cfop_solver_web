@@ -1,3 +1,4 @@
+import { cn } from "@/lib/utils";
 import { LayoutSheet } from "@/components/common/LayoutSheet";
 import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
 import { pageContainerClass } from "@/components/ui/StudioUI";
@@ -728,7 +729,11 @@ export default function TimerLab() {
             <div className="mt-1 sm:mt-4 short:mt-0">
               <section
                 aria-label={t("timer.title")}
-                className="relative isolate flex w-full flex-col lg:min-h-[calc(100dvh-9.5rem)] max-md:timer-phone-frame max-md:fixed max-md:inset-x-0 max-md:overflow-hidden max-md:px-4"
+                className={cn(
+                  "relative isolate flex w-full flex-col lg:min-h-[calc(100dvh-9.5rem)] max-md:timer-phone-frame max-md:fixed max-md:inset-x-0 max-md:overflow-hidden max-md:px-4",
+                  // Lúc quan sát hay đang giải, đồng hồ phủ cả màn hình nên khung này phải nổi trên thanh tab.
+                  (timerMode === "inspection" || timerMode === "running") && "z-50"
+                )}
               >
               <div
                 data-focus-hide
