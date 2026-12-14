@@ -691,10 +691,10 @@ export default function TimerLab() {
       <div
         className={
           scrambleSize === "sm"
-            ? "mx-auto h-44 max-w-44 max-md:!h-full max-md:!max-h-52 max-md:!max-w-48"
+            ? "mx-auto h-44 max-w-44 max-md:!h-full max-md:!max-h-64 max-md:!max-w-full"
             : scrambleSize === "lg"
-              ? "mx-auto h-80 max-w-sm max-md:!h-full max-md:!max-h-52 max-md:!max-w-48"
-              : "mx-auto h-40 max-w-40 sm:h-56 sm:max-w-52 max-md:!h-full max-md:!max-h-52 max-md:!max-w-48"
+              ? "mx-auto h-80 max-w-sm max-md:!h-full max-md:!max-h-64 max-md:!max-w-full"
+              : "mx-auto h-40 max-w-40 sm:h-56 sm:max-w-52 max-md:!h-full max-md:!max-h-64 max-md:!max-w-full"
         }
 
       >
@@ -702,6 +702,7 @@ export default function TimerLab() {
           eventId={eventId}
           scramble={scramble}
           language={language}
+          toggleSideOnPhone
         />
       </div>
     ) : (
