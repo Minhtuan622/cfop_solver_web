@@ -375,7 +375,7 @@ export function SolveTimer({
       aria-live="polite"
     >
       {header && !isRunning ? (
-        <div className={cn("mb-8 w-full", fillOnPhone && "max-md:!mb-2 max-md:min-h-0 max-md:shrink max-md:overflow-y-auto")}>{header}</div>
+        <div className={cn("mb-8 w-full", fillOnPhone && "max-md:!mb-2 max-md:max-h-[40dvh] max-md:shrink-0 max-md:overflow-y-auto")}>{header}</div>
       ) : null}
       <div className={cn("flex flex-col items-center justify-center gap-4", fillOnPhone && "max-md:shrink-0")}>
         <p

@@ -376,6 +376,17 @@ html[data-kb="open"] [data-kb-hide] {
   top: calc(0.5rem + env(safe-area-inset-top));
   bottom: calc(5.5rem + env(safe-area-inset-bottom));
 }
+/* Ô xem trước khối lập phương lấy phần trống còn lại; thấp quá thì ẩn hẳn thay vì bị bóp méo. */
+@media (max-width: 47.999rem) {
+  .timer-preview-slot {
+    container-type: size;
+  }
+}
+@container (max-height: 7.5rem) {
+  .timer-preview-slot > * {
+    display: none;
+  }
+}
 @media (max-width: 47.999rem) {
   html[data-scroll-lock="timer"],
   html[data-scroll-lock="timer"] body {

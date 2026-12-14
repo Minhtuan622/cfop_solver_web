@@ -683,7 +683,7 @@ export default function TimerLab() {
   );
 
   const previewBlock = (
-  <div data-focus-hide className={`mt-6 max-md:mt-2 max-md:shrink-0 lg:absolute lg:right-0 lg:top-0 lg:mt-0 lg:w-44 short:hidden${layoutPrefs.isVisible("cube") ? "" : " hidden"}`}>
+  <div data-focus-hide className={`timer-preview-slot mt-6 max-md:mt-2 max-md:min-h-0 max-md:flex-[2_1_0%] lg:absolute lg:right-0 lg:top-0 lg:mt-0 lg:w-44 short:hidden${layoutPrefs.isVisible("cube") ? "" : " hidden"}`}>
     {!isMultiBlind &&
     timerPreviewPuzzleId(eventId) &&
     scramble &&
@@ -691,10 +691,10 @@ export default function TimerLab() {
       <div
         className={
           scrambleSize === "sm"
-            ? "mx-auto h-44 max-w-44 max-md:!h-[min(9rem,17dvh)] max-md:!max-w-[min(9rem,17dvh)]"
+            ? "mx-auto h-44 max-w-44 max-md:!h-full max-md:!max-h-52 max-md:!max-w-48"
             : scrambleSize === "lg"
-              ? "mx-auto h-80 max-w-sm max-md:!h-[min(11rem,21dvh)] max-md:!max-w-[min(11rem,21dvh)]"
-              : "mx-auto h-40 max-w-40 sm:h-56 sm:max-w-52 max-md:!h-[min(9rem,17dvh)] max-md:!max-w-[min(9rem,17dvh)]"
+              ? "mx-auto h-80 max-w-sm max-md:!h-full max-md:!max-h-52 max-md:!max-w-48"
+              : "mx-auto h-40 max-w-40 sm:h-56 sm:max-w-52 max-md:!h-full max-md:!max-h-52 max-md:!max-w-48"
         }
 
       >
@@ -777,7 +777,7 @@ export default function TimerLab() {
               {stageScramble || isFmc ? null : (
                 <div className="mt-6 short:mt-2 max-md:mt-3 max-md:max-h-[30dvh] max-md:shrink-0 max-md:overflow-y-auto">{scrambleBlock}</div>
               )}
-              <div className="mt-5 short:mt-1 max-md:mt-1 max-md:flex max-md:min-h-0 max-md:flex-1 max-md:flex-col max-md:overflow-y-auto">
+              <div className="mt-5 short:mt-1 max-md:mt-1 max-md:flex max-md:min-h-0 max-md:flex-[1_1_auto] max-md:flex-col max-md:overflow-y-auto">
                 <div className="max-md:flex max-md:min-h-0 max-md:flex-1 max-md:flex-col">
                   <div data-focus-hide>
                     {isMultiBlind && (
