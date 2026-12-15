@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/Button";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
 import { Check, ChevronRight } from "@/components/ui/Icon";
-import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
+import { useMediaQuery } from "@/lib/useMediaQuery";
 import type { SolveMethod } from "../lib/solveMethods";
 import { SolverDetails } from "./SolverDetails";
 

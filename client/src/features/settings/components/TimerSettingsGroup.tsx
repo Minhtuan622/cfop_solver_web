@@ -3,7 +3,7 @@ import { SectionCard, Switch } from "@/components/ui/StudioUI";
 import { Select } from "@/components/ui/Select";
 import { SettingRow } from "./SettingRow";
 import { SettingChoiceRow } from "./SettingSheetRow";
-import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
+import { useMediaQuery } from "@/lib/useMediaQuery";
 
 export function TimerSettingsGroup({
   sound,

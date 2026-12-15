@@ -19,6 +19,7 @@ export function Cube3DGuide({
   stageHeight,
   turnDurationMs = 340,
   orbitKeys = false,
+  fitStage = false,
 }: {
   state: string;
   previousState?: string;
@@ -35,6 +36,7 @@ export function Cube3DGuide({
   initialPitch?: number;
   surface?: "dark" | "light";
   stageHeight?: number;
+  fitStage?: boolean;
 }) {
   return (
     <div
@@ -46,7 +48,7 @@ export function Cube3DGuide({
         <div className="relative">
           <Suspense
             fallback={
-              <div className="grid min-h-84 place-items-center rounded-card bg-surface-2 text-sm text-muted">
+              <div className={`grid place-items-center rounded-card bg-surface-2 text-sm text-muted ${fitStage ? "" : "min-h-84"}`} style={fitStage ? { minHeight: stageHeight } : undefined}>
                 Đang dựng mô hình 3D…
               </div>
             }
@@ -63,6 +65,7 @@ export function Cube3DGuide({
               initialPitch={initialPitch || 0.3}
               orbitKeys={orbitKeys}
               stageHeight={stageHeight}
+              fitStage={fitStage}
             />
           </Suspense>
           {transition === "phase" && phaseLabel ? (

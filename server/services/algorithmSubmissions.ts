@@ -13,11 +13,11 @@ export type SubmissionCheck =
 
 export const hashAlgorithmKey = (key: string) => createHash("sha256").update(key).digest("hex");
 
-/** Server kiểm bằng đúng logic ở client: công thức phải giải đúng case (cho lệch AUF). */
+/** Server kiểm bằng đúng logic ở client: công thức phải đạt mục tiêu của nhóm case (cho lệch AUF). */
 export function checkSubmission(caseId: string, text: string): SubmissionCheck {
   const row = casesById.get(caseId);
   if (!row) return { ok: false, reason: "caseMissing" };
-  const checked = checkCfopAlgorithm(row.algorithm, text);
+  const checked = checkCfopAlgorithm(row.algorithm, text, row.family);
   if (!checked.ok) return { ok: false, reason: checked.reason };
   const key = hashAlgorithmKey(algorithmKey(checked.algorithm));
   return { ok: true, algorithm: checked.algorithm, key, isDefault: key === hashAlgorithmKey(algorithmKey(row.algorithm)) };

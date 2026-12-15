@@ -1,13 +1,16 @@
 import {
   forwardRef,
+  useLayoutEffect,
+  useRef,
   useState,
   type ButtonHTMLAttributes,
   type ElementType,
   type InputHTMLAttributes,
   type ReactNode,
+  type TextareaHTMLAttributes,
 } from "react";
 import { cn } from "@/lib/utils";
-import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
+import { useMediaQuery } from "@/lib/useMediaQuery";
 import { Check, ChevronDown } from "./Icon";
 import { Sheet } from "./Sheet";
 import { IconButton } from "./StudioUI";
@@ -309,6 +312,47 @@ export const PillInput = forwardRef<
       ref={ref}
       className={cn(
         "h-11 w-full rounded-full bg-surface-2 px-5 font-mono text-sm text-ink transition placeholder:text-placeholder focus:bg-surface focus:ring-4 focus:ring-primary/15",
+        className
+      )}
+      {...rest}
+    />
+  );
+});
+
+/**
+ * Ô nhập một dòng nhưng tự xuống dòng và cao lên theo nội dung, để scramble dài vẫn đọc
+ * hết được trên điện thoại. Enter (không Shift) gọi `onSubmit` thay vì xuống dòng.
+ */
+export const PillTextarea = forwardRef<
+  HTMLTextAreaElement,
+  TextareaHTMLAttributes<HTMLTextAreaElement> & { onSubmit?: () => void }
+>(function PillTextarea({ className, onSubmit, onKeyDown, value, ...rest }, forwardedRef) {
+  const innerRef = useRef<HTMLTextAreaElement | null>(null);
+  useLayoutEffect(() => {
+    const element = innerRef.current;
+    if (!element) return;
+    element.style.height = "auto";
+    element.style.height = `${element.scrollHeight}px`;
+  }, [value]);
+  return (
+    <textarea
+      ref={element => {
+        innerRef.current = element;
+        if (typeof forwardedRef === "function") forwardedRef(element);
+        else if (forwardedRef) forwardedRef.current = element;
+      }}
+      rows={1}
+      value={value}
+      onKeyDown={event => {
+        onKeyDown?.(event);
+        if (event.defaultPrevented || !onSubmit) return;
+        if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+          event.preventDefault();
+          onSubmit();
+        }
+      }}
+      className={cn(
+        "block min-h-11 w-full resize-none overflow-hidden rounded-panel bg-surface-2 px-5 py-3 font-mono text-sm leading-relaxed break-words text-ink transition placeholder:text-placeholder focus:bg-surface focus:ring-4 focus:ring-primary/15",
         className
       )}
       {...rest}

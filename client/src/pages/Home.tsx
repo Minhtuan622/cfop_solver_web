@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { PillTabs, RoundButton } from "@/components/ui/DesignSystem";
 import { MoreHorizontal } from "@/components/ui/Icon";
-import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
+import { useMediaQuery } from "@/lib/useMediaQuery";
 import { StatusFeedback, pageGutterClass } from "@/components/ui/StudioUI";
 import { CubeNet, SOLVED_STATE } from "@/components/common/CubeNet";
 import { BldReport } from "@/features/bld";
@@ -76,7 +76,7 @@ import {
   type SolveChoice,
   type OtherPuzzleId,
 } from "@/features/puzzle-solver";
-import { readBldProfile, writeBldProfile, planBldPlayback, useBldRuntimeCatalogs } from "@/features/bld";
+import { readBldProfile, writeBldProfile, planBldPlaybackOffThread, playableBldMoves, useBldRuntimeCatalogs } from "@/features/bld";
 import {
   analyzeBldInBrowser,
   cancelSolverInBrowser,
@@ -89,8 +89,6 @@ import {
   type CrossColor,
   type SolverResult,
 } from "@/lib/solverRuntime";
-
-const EMPTY_MOVES: string[] = [];
 
 export default function Home() {
   const { language, t } = useLanguage();
@@ -156,18 +154,23 @@ export default function Home() {
   useEffect(() => {
     setBldPlan(null);
     if (!(solverKind === "bld" && mode === "scramble" && bldResult && bldCatalogs)) return;
-    const timer = window.setTimeout(() => {
-      try {
-        setBldPlan(planBldPlayback({ scramble: savedScramble, catalogs: bldCatalogs, profile: bldProfile }));
-      } catch {
-        setBldPlan(null);
+    let cancelled = false;
+    planBldPlaybackOffThread({ scramble: savedScramble, catalogs: bldCatalogs, profile: bldProfile }).then(
+      plan => {
+        if (!cancelled) setBldPlan(plan);
+      },
+      () => {
+        if (!cancelled) setBldPlan(null);
       }
-    }, 30);
-    return () => window.clearTimeout(timer);
+    );
+    return () => {
+      cancelled = true;
+    };
     // chỉ tính lại khi có kết quả mới, không tính lại mỗi lần gõ công thức riêng
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [solverKind, mode, bldResult, bldCatalogs, savedScramble]);
-  const bldMoves = bldPlan?.moves ?? EMPTY_MOVES;
+  // Chuỗi chưa giải xong khối thì không diễn; giao diện quay về chế độ ghi nhớ như khi chưa có lời giải.
+  const bldMoves = playableBldMoves(bldPlan);
   const playbackSource = useMemo(
     () => result ?? (puzzleResult ? { trace: puzzleMoves } : bldMoves.length ? { trace: bldMoves } : null),
     [result, puzzleResult, puzzleMoves, bldMoves]
@@ -225,12 +228,6 @@ export default function Home() {
       ? result.initial_state
       : (result.trace[cursor - 1]?.state ?? result.final_state);
   }, [cursor, previewState, result]);
-  const previousState = useMemo(() => {
-    if (!result || cursor === 0) return undefined;
-    return cursor === 1
-      ? result.initial_state
-      : result.trace[cursor - 2]?.state;
-  }, [cursor, result]);
   const currentStep = result?.trace[cursor - 1];
   const solvedFrom = useRef<"scramble" | "state">("scramble");
   const displayResult = useMemo(
@@ -666,6 +663,7 @@ export default function Home() {
       </div>
       <SolverInputPanel
         solverKind={solverKind}
+        moveKeypad
         mode={mode}
         value={value}
         loading={loading}
@@ -908,7 +906,7 @@ export default function Home() {
     );
 
   return (
-    <div className={pageGutterClass("default", "pb-24 lg:pb-12")}>
+    <div className={pageGutterClass("default", "pb-24 max-md:pb-2 lg:pb-12")}>
       {legacy ? (
         <>
       <section className="my-8">
@@ -973,6 +971,7 @@ export default function Home() {
         <div className="col-span-12 xl:col-span-8 flex flex-col gap-6">
           <SolverInputPanel
             solverKind={solverKind}
+            moveKeypad
             mode={mode}
             value={value}
             loading={loading}

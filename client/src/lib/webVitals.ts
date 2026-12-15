@@ -82,11 +82,19 @@ export function startWebVitals(send: Send, random: () => number = Math.random) {
   window.addEventListener("pagehide", flush);
 }
 
+// Lỗi do trình duyệt trong app chèn script của họ vào trang (Zalo chẳng hạn),
+// không đến từ code của mình nên bỏ qua cho telemetry đỡ nhiễu.
+const IN_APP_BROWSER_NOISE = [/\bzaloJSV2\b/];
+
+export function isInAppBrowserNoise(message: string) {
+  return IN_APP_BROWSER_NOISE.some(pattern => pattern.test(message));
+}
+
 export function startErrorReports(send: Send) {
   if (!telemetryAllowed()) return;
   let count = 0;
   const report = (message: string) => {
-    if (count >= MAX_ERRORS_PER_SESSION || !message) return;
+    if (count >= MAX_ERRORS_PER_SESSION || !message || isInAppBrowserNoise(message)) return;
     count += 1;
     send({ kind: "error", route: telemetryRoute(window.location.pathname), message: scrubErrorMessage(message) });
   };

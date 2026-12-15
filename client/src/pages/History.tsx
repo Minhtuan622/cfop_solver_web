@@ -22,6 +22,7 @@ import { useMediaQuery } from "@/lib/useMediaQuery";
 import { useSolveReplay } from "@/features/timer/lib/useSolveReplay";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { readSessions } from "@/lib/solveSessions";
+import { useCloudStateVersion } from "@/lib/useCloudStateVersion";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { downloadFile as saveFile } from "@/lib/browserDownload";
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
@@ -67,6 +68,11 @@ export default function History() {
   const [entries, setEntries] = useState<SolveHistoryEntry[]>(() =>
     readSolveHistory()
   );
+  // Dữ liệu cloud về sau khi trang đã mở (vừa đăng nhập) thì đọc lại danh sách.
+  const cloudVersion = useCloudStateVersion();
+  useEffect(() => {
+    if (cloudVersion > 0) setEntries(readSolveHistory());
+  }, [cloudVersion]);
   const [filter, setFilter] = useState<HistoryFilter>({
     query: "",
     tag: "all",
@@ -315,8 +321,8 @@ export default function History() {
             >
               <div className="mb-3 flex items-center justify-between gap-2 px-2">
                 <h2 id="history-list-heading" className="m-0 font-display text-xl font-bold tracking-tight text-ink">
-                  {t("history.listLabel")}
-                  <span className="ml-2 text-base font-semibold tabular-nums text-muted">{filtered.length}</span>
+                  {t("history.listLabel")}{" "}
+                  <span className="ml-1 text-base font-semibold tabular-nums text-muted">{filtered.length}</span>
                 </h2>
                 <div className="flex items-center gap-2">
                   <Button

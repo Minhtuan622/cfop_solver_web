@@ -154,6 +154,31 @@ describe("my WCA competitions", () => {
     expect(screen.getByRole("button", { name: /Hiện thêm giải/ })).toBeInTheDocument();
   });
 
+  it("shows the venue name instead of the markdown link WCA sends", () => {
+    mocks.account.data = { id: 1, wcaId: "2020NGUY01" };
+    mocks.mine.data = {
+      wcaId: "2020NGUY01",
+      upcoming: [],
+      past: {
+        total: 1,
+        items: [
+          {
+            status: "past",
+            competition: info("AeonTanPhu", {
+              startDate: "2024-09-21",
+              endDate: "2024-09-22",
+              venue: "[AEON MALL Tan Phu](https://aeonmall-vietnam.com/en/)",
+            }),
+            summary: null,
+          },
+        ],
+      },
+    };
+    render(<MyCompetitionsPanel />);
+    expect(screen.getByText(/AEON MALL Tan Phu/)).toBeInTheDocument();
+    expect(screen.queryByText(/aeonmall-vietnam\.com/)).not.toBeInTheDocument();
+  });
+
   it("explains an empty upcoming list and shows details on demand", () => {
     mocks.account.data = { id: 1, wcaId: "2020NGUY01" };
     mocks.mine.data = {

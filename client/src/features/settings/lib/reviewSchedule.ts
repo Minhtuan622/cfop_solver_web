@@ -1,4 +1,4 @@
-import type { CaseStudyRecord } from "./caseStudy";
+import type { CaseStudyRecord } from "@/lib/caseStudy";
 
 export type ReviewSchedule = {
   nextDueAt: number | null;

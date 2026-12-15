@@ -49,12 +49,20 @@ export const wcaSearchInput = z.object({ q: z.string().trim().min(2, "Từ khoá
 export const wcaPsychSheetInput = wcaCompetitionIdInput.extend({ eventId: z.string().trim().regex(/^[a-z0-9]{3,8}$/, "Mã môn không hợp lệ.") });
 export const wcaPersonInput = z.object({ wcaId: z.string().trim().min(1).max(10) });
 export const wcaCompareInput = z.object({ a: z.string().trim().min(1).max(10), b: z.string().trim().min(1).max(10) });
+/** Continents as the WCA names them in its records ("_Asia", "_North America", ...). */
+export const WCA_CONTINENT_IDS = ["_Africa", "_Asia", "_Europe", "_North America", "_Oceania", "_South America"] as const;
 export const wcaExportRankingInput = z.object({
-  scope: z.union([z.literal("world"), z.string().regex(/^[A-Z]{2}$/)]),
+  scope: z.union([z.literal("world"), z.string().regex(/^[A-Z]{2}$/), z.enum(WCA_CONTINENT_IDS)]),
   eventId: z.enum(EXPORT_EVENT_IDS),
   type: z.enum(["single", "average"]),
 });
 export const wcaScramblesInput = wcaCompetitionIdInput;
+export const wcaRecordDetailInput = z.object({
+  personId: z.string().trim().regex(/^\d{4}[A-Za-z]{4}\d{2}$/, "WCA ID cần theo dạng 2016ABCD01."),
+  eventId: z.enum(EXPORT_EVENT_IDS),
+  kind: z.enum(["single", "average"]),
+  value: z.number().int().positive(),
+});
 export const wcaExportWrInput = z.object({ eventId: z.enum(EXPORT_EVENT_IDS), type: z.enum(["single", "average"]) });
 export const wcaNearbyInput = z.object({
   countryIso2: z.string().trim().regex(/^[A-Za-z]{2}$/, "Mã quốc gia không hợp lệ.").transform((value) => value.toUpperCase()),

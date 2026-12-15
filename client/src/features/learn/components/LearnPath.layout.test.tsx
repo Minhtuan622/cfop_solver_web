@@ -2,6 +2,7 @@ import "@testing-library/jest-dom/vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { translate } from "@/lib/i18n";
+import "@/lib/i18n/learnPack";
 import { LearnPath } from "./LearnPath";
 
 beforeEach(() => localStorage.clear());

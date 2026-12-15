@@ -17,11 +17,11 @@ import {
   VIDEO,
   WCA,
 } from "@/components/nav/navDestinations";
-import { NavUtilityMenu } from "@/components/NavUtilityMenu";
+import { NavUtilityMenu } from "@/components/nav/NavUtilityMenu";
 import { AlertBell } from "@/features/alerts";
-import { NavOverflowMenu } from "@/components/NavOverflowMenu";
+import { NavOverflowMenu } from "@/components/nav/NavOverflowMenu";
 import { cn } from "@/lib/utils";
-import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
+import { useMediaQuery } from "@/lib/useMediaQuery";
 
 type NavLinkEntry = { kind: "link"; item: AccountNavItem };
 type NavGroupEntry = {

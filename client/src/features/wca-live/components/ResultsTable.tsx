@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/Button";
 import { Sheet } from "@/components/ui/Sheet";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
+import { useMediaQuery } from "@/lib/useMediaQuery";
 import { flagEmoji } from "@/features/wca/lib/wcaCalendar";
 import type { WcaLiveAttempt, WcaLiveRoundResults, WcaLiveRow } from "@shared/wcaLive";
 import { countryName, LIVE_VISIBLE_ROWS, liveStats, rankTone, recordClass, type LiveStat } from "../lib/liveTable";

@@ -64,14 +64,14 @@ describe("trang chi tiết giải: bố cục tùy chỉnh", () => {
     expect(screen.queryByText("team-card")).toBeNull();
   });
 
-  it("opens the layout sheet and hides a tab", () => {
+  it("opens the layout sheet and hides a tab", async () => {
     renderPage();
     fireEvent.click(screen.getByRole("button", { name: /^(Bố cục|Layout)$/ }));
-    fireEvent.click(screen.getByRole("switch", { name: /Psych sheet/ }));
+    fireEvent.click(await screen.findByRole("switch", { name: /Psych sheet/ }));
     expect(screen.getByTestId("explorer")).toHaveTextContent("info,results,schedule,rounds,scrambles");
   });
 
-  it("keeps at least one tab on", () => {
+  it("keeps at least one tab on", async () => {
     localStorage.setItem(
       "cfop-layout-v1",
       JSON.stringify({ "wca-competition": { preset: "balanced", overrides: { info: false, results: false, psych: false, schedule: false, rounds: false }, order: [] } })
@@ -79,7 +79,7 @@ describe("trang chi tiết giải: bố cục tùy chỉnh", () => {
     renderPage();
     expect(screen.getByTestId("explorer")).toHaveTextContent(/^scrambles$/);
     fireEvent.click(screen.getByRole("button", { name: /^(Bố cục|Layout)$/ }));
-    fireEvent.click(screen.getByRole("switch", { name: /Scramble/ }));
+    fireEvent.click(await screen.findByRole("switch", { name: /Scramble/ }));
     expect(screen.getByTestId("explorer")).toHaveTextContent(/^scrambles$/);
   });
 });

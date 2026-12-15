@@ -249,7 +249,7 @@ export default function VideoAnalysis() {
   ) : null;
 
   return (
-    <div className={pageContainerClass("wide")}>
+    <div className={pageContainerClass("wide", "max-md:pb-2")}>
       <h1 className="sr-only">{t("video.title")}</h1>
       <div className="mx-auto max-w-5xl">
       <div className="space-y-4">

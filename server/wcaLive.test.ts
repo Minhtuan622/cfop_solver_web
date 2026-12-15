@@ -80,6 +80,9 @@ describe("wca live normalisation", () => {
     expect(liveRoundStatus({ open: true }, slot, at("2026-12-10T08:00:00Z"))).toBe("done");
     expect(liveRoundStatus({ open: true }, slot, at("2026-12-09T08:00:00Z"))).toBe("upcoming");
     expect(liveRoundStatus({ open: true }, slot, at("2026-12-10T03:00:00Z"))).toBe("live");
+    // trễ lịch dưới 90 phút: vòng mở chưa xong vẫn đang chạy
+    expect(liveRoundStatus({ open: true }, slot, at("2026-12-10T05:00:00Z"))).toBe("live");
+    expect(liveRoundStatus({ open: true }, slot, at("2026-12-10T05:31:00Z"))).toBe("done");
     expect(liveRoundStatus({ open: true }, undefined, at("2026-12-10T03:00:00Z"))).toBe("upcoming");
     expect(liveRoundStatus({ open: true, active: true }, undefined)).toBe("live");
     expect(liveRoundStatus({ open: true, finished: true }, slot)).toBe("done");

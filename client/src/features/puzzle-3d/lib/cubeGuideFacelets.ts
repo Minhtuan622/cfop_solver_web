@@ -168,12 +168,4 @@ const WHOLE_CUBE_PERM: Record<string, number[]> = {
     31, 28, 35, 32, 29, 47, 50, 53, 46, 49, 52, 45, 48, 51,
   ],
 };
-const ALIGN_PERM_KEY: Record<string, keyof typeof WHOLE_CUBE_PERM | null> = {
-  U: "z2",
-  D: null,
-  F: "x'",
-  B: "x",
-  R: "z",
-  L: "z'",
-};
 WHOLE_CUBE_PERM.z2 = WHOLE_CUBE_PERM.z.map(index => WHOLE_CUBE_PERM.z[index]);

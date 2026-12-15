@@ -204,7 +204,7 @@ export function TimerFocusStats({
   return (
     <div
       data-focus-hide
-      className="mt-6 grid grid-cols-3 gap-x-2 gap-y-4 text-center [grid-template-areas:'ao5_ao12_best'_'strip_strip_strip'] lg:mt-auto lg:grid-cols-[minmax(9rem,auto)_minmax(0,1fr)_minmax(9rem,auto)] lg:items-end lg:gap-x-8 lg:gap-y-3 lg:text-left lg:[grid-template-areas:'ao5_strip_best'_'ao12_strip_count']"
+      className="mt-6 pad:mt-2 grid grid-cols-3 gap-x-2 gap-y-4 text-center max-md:mt-2 max-md:shrink-0 max-md:gap-y-2 [grid-template-areas:'ao5_ao12_best'_'strip_strip_strip'] lg:mt-auto lg:grid-cols-[minmax(9rem,auto)_minmax(0,1fr)_minmax(9rem,auto)] lg:items-end lg:gap-x-8 lg:gap-y-3 lg:text-left lg:[grid-template-areas:'ao5_strip_best'_'ao12_strip_count']"
     >
       {!isMultiBlind ? (
         <>
@@ -295,7 +295,7 @@ export function TimerPhaseStrip({ entry }: { entry: SolveHistoryEntry | null | u
   const phases = entry?.phaseSplits.filter(split => split.elapsedMs > 0) ?? [];
   if (!phases.length) return null;
   return (
-    <div data-focus-hide className="mx-auto mt-2 w-full max-w-4xl">
+    <div data-focus-hide className="mx-auto mt-2 w-full max-w-4xl max-md:shrink-0">
       <div className="flex gap-1.5" aria-hidden="true">
         {phases.map(split => (
           <span key={split.phase} className={cn("h-3 rounded-full", PHASE_BAR[split.phase])} style={{ flexGrow: split.elapsedMs }} />

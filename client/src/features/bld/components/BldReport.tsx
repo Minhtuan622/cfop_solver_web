@@ -6,7 +6,7 @@ import type { BldResult } from "@/lib/solverRuntime";
 import type { BldProfile } from "../lib/bldProfile";
 import { flipPairsOf, parityKeyOf, twistKeyOf } from "../lib/bldExecution";
 import { useBldRuntimeCatalogs } from "../lib/useBldRuntimeCatalogs";
-import { generateCycleAlgorithm } from "../lib/bldCycleSearch";
+import { generateCycleAlgorithmsOffThread } from "../lib/bldCycleEngine";
 import { BldAlgorithmRow } from "./BldAlgorithmRow";
 import { BldMemoTokens } from "./BldMemoTokens";
 import { BldParityPicker } from "./BldParityPicker";
@@ -48,17 +48,16 @@ export function BldReport({
   );
   useEffect(() => {
     if (tab !== "execution" || !missingKeys.length) return;
-    const timer = window.setTimeout(() => {
-      setGenerated(
-        Object.fromEntries(
-          missingKeys.flatMap(([kind, key]) => {
-            const algorithm = generateCycleAlgorithm(kind, key);
-            return algorithm ? [[`${kind}:${key}`, algorithm]] : [];
-          })
-        )
-      );
-    }, 30);
-    return () => window.clearTimeout(timer);
+    let cancelled = false;
+    generateCycleAlgorithmsOffThread(missingKeys).then(
+      found => {
+        if (!cancelled) setGenerated(found);
+      },
+      () => undefined
+    );
+    return () => {
+      cancelled = true;
+    };
   }, [tab, missingKeys]);
   const executions = useMemo(
     () => [

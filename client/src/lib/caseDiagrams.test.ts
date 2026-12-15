@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { listCfopCases } from "@/features/cfop/lib/cfopCatalog";
 import { listTwoByTwoCases } from "@/features/twoByTwo/lib/twoByTwoCatalog";
@@ -45,6 +45,28 @@ describe("generated case diagrams", () => {
       expect(content.startsWith("<svg ")).toBe(true);
       expect(content).toContain("</svg>");
       expect(content).not.toContain("undefined");
+    }
+  });
+});
+
+describe("diagram details the eye relies on", () => {
+  it("draws EG1 and EG2 cases with the same name differently, since only the bottom layer tells them apart", () => {
+    const dir = path.join(root, "client", "public", "diagrams", "twoByTwo");
+    const eg1 = readdirSync(dir).filter((name) => name.startsWith("EG1-"));
+    expect(eg1.length).toBeGreaterThan(0);
+    for (const name of eg1) {
+      const twin = path.join(dir, name.replace(/^EG1-/, "EG2-"));
+      if (!existsSync(twin)) continue;
+      expect(readFileSync(path.join(dir, name), "utf8"), name).not.toBe(readFileSync(twin, "utf8"));
+    }
+  });
+
+  it("gives every FTO diagram the light tile, so its black outline stays visible in dark mode", () => {
+    for (const lane of ["ftoL3t", "fto2LookL3t"]) {
+      const dir = path.join(root, "client", "public", "diagrams", lane);
+      for (const name of readdirSync(dir).filter((file) => file.endsWith(".svg"))) {
+        expect(readFileSync(path.join(dir, name), "utf8"), `${lane}/${name}`).toContain('fill="#f4efe4"');
+      }
     }
   });
 });

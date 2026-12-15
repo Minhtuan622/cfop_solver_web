@@ -1,5 +1,5 @@
 import { cleanup, render } from "@testing-library/react";
-import { fireEvent, screen, within } from "@testing-library/dom";
+import { screen } from "@testing-library/dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { translate } from "@/lib/i18n";
 import History from "./History";
@@ -63,5 +63,12 @@ describe("History bố cục tùy chỉnh", () => {
     render(<History />);
     const list = screen.getByRole("heading", { name: new RegExp(translate("vi", "history.listLabel")) });
     expect(list.compareDocumentPosition(metrics() as Node) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("keeps a space between the list heading and its count", () => {
+    setLayout({ preset: "balanced" });
+    render(<History />);
+    const heading = screen.getByRole("heading", { name: new RegExp(`^${translate("vi", "history.listLabel")} \\d+$`) });
+    expect(heading).toBeTruthy();
   });
 });

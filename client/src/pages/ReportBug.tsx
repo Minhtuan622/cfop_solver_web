@@ -1,9 +1,10 @@
 import { useMemo, useState } from "react";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { Input, Textarea } from "@/components/ui/FormControls";
-import { Bug, Copy, ExternalLink } from "@/components/ui/Icon";
+import { Bug, Copy, ExternalLink, Send } from "@/components/ui/Icon";
 import { Select } from "@/components/ui/Select";
 import { Field, PageSplit, pageContainerClass } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -20,7 +21,9 @@ import {
   type BugReportInput,
 } from "@/features/info/lib/bugReport";
 import { ISSUES_URL } from "@/features/info/lib/links";
-import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
+import { useMediaQuery } from "@/lib/useMediaQuery";
+import { errorMessage } from "@/lib/apiError";
+import { useTRPC } from "@/lib/trpc";
 
 export default function ReportBug() {
   const { t, language } = useLanguage();
@@ -29,6 +32,23 @@ export default function ReportBug() {
   const [steps, setSteps] = useState("");
   const [expected, setExpected] = useState("");
   const [attachEnv, setAttachEnv] = useState(true);
+  const [contact, setContact] = useState("");
+  const [sent, setSent] = useState(false);
+  const trpc = useTRPC();
+  const status = useQuery(trpc.feedback.bugReportStatus.queryOptions(undefined, { staleTime: 10 * 60 * 1000, retry: false }));
+  const byEmail = status.data?.email === true;
+  const mail = useMutation(
+    trpc.feedback.reportBug.mutationOptions({
+      onSuccess: () => {
+        toast.success(t("report.sent"));
+        setSent(true);
+        setTitle("");
+        setSteps("");
+        setExpected("");
+      },
+      onError: error => toast.error(errorMessage(error, t)),
+    })
+  );
 
   const input = useMemo<BugReportInput>(
     () => ({
@@ -43,8 +63,13 @@ export default function ReportBug() {
   const ready = isReportReady(input);
   const wide = useMediaQuery("(min-width: 1024px)");
 
-  const send = () => {
+  const openIssue = () => {
     window.open(buildIssueUrl(input), "_blank", "noopener,noreferrer");
+  };
+  // Mặc định gửi thẳng qua email cho người làm app; GitHub chỉ là lựa chọn thêm (hoặc dự phòng khi máy chủ chưa bật email).
+  const send = () => {
+    if (byEmail) mail.mutate({ ...input, contact: contact.trim() });
+    else openIssue();
   };
 
   const copy = async () => {
@@ -104,6 +129,15 @@ export default function ReportBug() {
     <div className={pageContainerClass("wide")}>
       <PageSplit title={t("report.title")} side={wide ? help : undefined}>
         <div className="flex flex-col gap-6">
+          {sent ? (
+            <section aria-live="polite" className="flex flex-col items-start gap-3 rounded-card bg-success-soft p-5 sm:p-7">
+              <h2 className="m-0 font-display text-2xl font-bold tracking-tight text-ink">{t("report.sentTitle")}</h2>
+              <p className="m-0 text-sm text-muted">{t("report.sentBody")}</p>
+              <Button variant="secondary" onClick={() => setSent(false)}>
+                {t("report.another")}
+              </Button>
+            </section>
+          ) : (
           <section aria-labelledby="report-form-title" className="rounded-card bg-surface p-5 sm:p-7">
             <div className="mb-5 flex items-center gap-3">
               <Bug className="size-6 shrink-0 text-primary" aria-hidden="true" />
@@ -155,20 +189,36 @@ export default function ReportBug() {
                   onChange={event => setExpected(event.target.value)}
                 />
               </Field>
+              {byEmail ? (
+                <Field id="report-contact" label={t("report.contact")} hint={t("report.contactHint")}>
+                  <Input id="report-contact" type="email" autoComplete="email" maxLength={320} value={contact} onChange={event => setContact(event.target.value)} />
+                </Field>
+              ) : null}
               <div className="flex flex-col gap-1">
                 <Checkbox checked={attachEnv} onChange={setAttachEnv} label={<span className="text-sm font-medium text-ink">{t("report.attachEnv")}</span>} />
                 <p className="m-0 text-xs text-muted">{t("report.attachEnvHint")}</p>
               </div>
               <div className="flex flex-wrap gap-2">
-                <Button type="submit" variant="primary" disabled={!ready} icon={<ExternalLink aria-hidden="true" />}>
-                  {t("report.submit")}
+                <Button
+                  type="submit"
+                  variant="primary"
+                  disabled={!ready || mail.isPending}
+                  icon={byEmail ? <Send aria-hidden="true" /> : <ExternalLink aria-hidden="true" />}
+                >
+                  {t(byEmail ? "report.submit" : "report.githubOnly")}
                 </Button>
+                {byEmail ? (
+                  <Button variant="outline" disabled={!ready} onClick={openIssue} icon={<ExternalLink aria-hidden="true" />}>
+                    {t("report.github")}
+                  </Button>
+                ) : null}
                 <Button variant="outline" disabled={!ready} onClick={copy} icon={<Copy aria-hidden="true" />}>
                   {t("report.copy")}
                 </Button>
               </div>
             </form>
           </section>
+          )}
           {wide ? null : help}
         </div>
       </PageSplit>

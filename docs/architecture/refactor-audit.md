@@ -142,7 +142,7 @@ Nhánh `refactor/round-3-uiux`, 3 commit, **11 file, +800 / −90 dòng**. Hai v
 
 **Từ điển.** Thêm 65 key: `common.error.*` (16), `rooms.error.*` (32), `wca.error*` (11), `profile.error*` (4), `account.error.*` (2). `client/src/lib/i18n/index.test.ts` kiểm từ điển: mỗi key đủ hai ngôn ngữ, không key nào nằm ở hai namespace, hai ngôn ngữ dùng cùng bộ placeholder, và mọi key trong bảng câu của server đều có mặt trong từ điển.
 
-**Chọn ngôn ngữ.** `client/src/components/LanguageSwitcher.tsx` (menu `role="menu"` + `menuitemradio`, đóng bằng Escape và bấm ra ngoài) đặt ở navbar và ở trang cài đặt — cùng cách `ThemeSwitcher` làm. Lựa chọn nhớ trong `localStorage["cfop-language"]`; `<html lang>` đi theo (màn hình đọc đúng giọng), và script inline trong `client/index.html` set nó **trước first paint** như theme.
+**Chọn ngôn ngữ.** `client/src/components/nav/LanguageSwitcher.tsx` (menu `role="menu"` + `menuitemradio`, đóng bằng Escape và bấm ra ngoài) đặt ở navbar và ở trang cài đặt — cùng cách `ThemeSwitcher` làm. Lựa chọn nhớ trong `localStorage["cfop-language"]`; `<html lang>` đi theo (màn hình đọc đúng giọng), và script inline trong `client/index.html` set nó **trước first paint** như theme.
 
 **Một test đang chập chờn được sửa.** `timerEvents.test.ts` đòi scramble 3×3 có ít nhất 20 nước, nhưng cubing.js sinh scramble ngẫu nhiên 17–21 nước (đo 300 lần: 17×1, 18×4, 19×15, 20×83, 21×197) — test fail khoảng 1 lần trong 20. Mốc hạ xuống 17 (scramble 17 nước vẫn xáo đủ).
 
@@ -155,7 +155,7 @@ Nhánh `redesign/settings-navbar`, 27 file, **+917 / −219 dòng**. Yêu cầu:
 **Navbar.** Trước đây thanh điều hướng để tên brand ("Giải Rubik") trùng với mục "Giải Rubik" của trang chính, và bốn route còn lại nằm dạng chữ trần rải rác cùng nhóm nút. Nay:
 
 - **4 route dùng hằng ngày** nằm trực tiếp trên thanh — Giải · Bấm giờ · Kết quả · Học thêm.
-- **4 route còn lại** (Thi đấu, Xếp hạng, Giải WCA, Cài đặt) nằm trong menu **"Thêm"** ngay trên thanh (`components/NavOverflowMenu.tsx`). Menu nằm trong navbar chứ không giấu sau avatar, nên vẫn tới được khi chưa đăng nhập.
+- **4 route còn lại** (Thi đấu, Xếp hạng, Giải WCA, Cài đặt) nằm trong menu **"Thêm"** ngay trên thanh (`components/nav/NavOverflowMenu.tsx`). Menu nằm trong navbar chứ không giấu sau avatar, nên vẫn tới được khi chưa đăng nhập.
 - Nút **ngôn ngữ** và **giao diện** thu gọn còn **một biểu tượng** (`compact`), accessible name giữ nguyên nên screen reader vẫn đọc được. Trang cài đặt vẫn hiện tên đầy đủ.
 - Nút tài khoản chỉ hiện **avatar** dưới `xl`; từ `xl` trở lên hiện thêm tên bị cắt ở 10 ký tự. `aria-label` là tên đầy đủ nên locator E2E `getByRole("button", { name: displayName })` vẫn khớp chính xác.
 - `nav.solve` đổi từ "Giải Rubik" thành "Giải" để không lặp với brand.
@@ -363,7 +363,7 @@ Thêm tính năng, không đổi key `localStorage`, ID event, format export hay
 |---|---|
 | Phòng thi cập nhật tức thì | `GET /api/competition/events?code=…` (Server-Sent Events, `server/services/competitionEvents.ts`) + bus trong bộ nhớ `competitionEventBus.ts`. Các procedure `join/spectate/leave/delete/finish/rematch/startRound/submit/sendMessage` và nhóm moderation gọi `publishCompetitionEvent`. Client: `features/rooms/lib/useRoomEvents.ts`; `Rooms.tsx` hạ polling từ 2,5 s xuống 30 s khi kênh sống và giữ 2,5 s khi chưa kết nối. Nhịp tim 15 s ghi `lastSeen`; tối đa 6 kết nối/tài khoản. |
 | Thống kê Timer sâu hơn | `features/timer/lib/timerInsights.ts` (hàm thuần: phân bố thời gian, bản đồ nhiệt 84 ngày, chuỗi sub-X, so sánh tuần/tháng) và `components/TimerInsightsPanel.tsx` trong mục "Phân tích". Chỉ đọc nhật ký solve, không ghi gì. |
-| Nhắc ôn tập (Web Push) | Bảng `cfop_push_subscriptions` (migration `0013`), router `push` (`config/subscribe/sync/unsubscribe`), `services/pushReminders.ts` (quét 5 phút một lần), service worker nhận push ở `client/public/push-sw.js` nạp qua `workbox.importScripts`. Client tự tính lịch (`lib/reviewSchedule.ts`) rồi báo `nextDueAt`; server không đọc payload cloud. Công tắc nằm ở Cài đặt → Study. |
+| Nhắc ôn tập (Web Push) | Bảng `cfop_push_subscriptions` (migration `0013`), router `push` (`config/subscribe/sync/unsubscribe`), `services/pushReminders.ts` (quét 5 phút một lần), service worker nhận push ở `client/public/push-sw.js` nạp qua `workbox.importScripts`. Client tự tính lịch (`features/settings/lib/reviewSchedule.ts`) rồi báo `nextDueAt`; server không đọc payload cloud. Công tắc nằm ở Cài đặt → Study. |
 | Chống gian lận phòng thi | Cột `cfop_competition_results.flags` (migration `0014`), `services/competitionIntegrity.ts`: `impossible_time`, `too_fast`, `repeated_time`. **Chỉ gắn cờ**, kết quả vẫn được tính; chỉ chủ phòng và moderator thấy (mục "Cảnh báo kết quả"). |
 | Roux | Lane Roux trong Học thêm (42 CMLL + 16 LSE, đã kiểm chứng bằng mô phỏng) và bộ giải Roux từng giai đoạn (FB, SB, CMLL, LSE) trong trang Giải; xem project-guide. |
 | Giải 2×2 / Pyraminx / Skewb / Megaminx | Bộ chọn khối ở đầu trang Giải (`PuzzleKindPicker`: 3×3, 2×2, Pyraminx, Skewb; `features/puzzle-solver`), dùng `cubing/search` (`experimentalSolve2x2x2`, `solvePyraminx`, `solveSkewb`) nạp lười khi bấm Giải; xem lại bằng `CubeAlgorithmReplay`. |

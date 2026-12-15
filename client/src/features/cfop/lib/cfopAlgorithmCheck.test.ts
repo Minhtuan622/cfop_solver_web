@@ -4,6 +4,7 @@ import { CFOP_CASES } from "./cfopCatalogData";
 
 const SUNE = "R U R' U R U2 R'";
 const ANTI_SUNE = "R U2 R' U' R U' R'";
+const T_PERM = "R U R' U' R' F R2 U' R' U' R U R' F'";
 
 describe("normalizeAlgorithmText", () => {
   it("bỏ ngoặc, dấu phẩy và đổi R2' thành R2", () => {
@@ -37,7 +38,42 @@ describe("checkCfopAlgorithm", () => {
   it("mọi case trong catalog đều qua chính công thức của nó", () => {
     for (const row of CFOP_CASES) {
       expect(checkCfopAlgorithm(row.algorithm, row.algorithm).ok, row.id).toBe(true);
+      expect(checkCfopAlgorithm(row.algorithm, row.algorithm, row.family).ok, row.id).toBe(true);
     }
+  });
+
+  it("OLL nhận công thức thay thế để lại hoán vị tầng trên khác", () => {
+    const oll21 = "R U2 R' U' R U R' U' R U' R'";
+    const alternative = "R U R' U R U' R' U R U2 R'";
+    expect(checkCfopAlgorithm(oll21, alternative, "oll").ok).toBe(true);
+    expect(checkCfopAlgorithm(oll21, `${oll21} ${T_PERM}`, "oll").ok).toBe(true);
+    expect(checkCfopAlgorithm(oll21, `${oll21} ${T_PERM}`, "oh-oll").ok).toBe(true);
+    // Không truyền nhóm case thì vẫn đòi giải hết như PLL.
+    expect(checkCfopAlgorithm(oll21, alternative).ok).toBe(false);
+  });
+
+  it("OLL vẫn từ chối công thức định hướng sai hoặc phá F2L", () => {
+    expect(checkCfopAlgorithm(SUNE, ANTI_SUNE, "oll")).toEqual({ ok: false, reason: "wrong" });
+    expect(checkCfopAlgorithm(SUNE, `${SUNE} R U R'`, "oll")).toEqual({ ok: false, reason: "wrong" });
+  });
+
+  it("F2L chỉ cần hai tầng dưới nguyên vẹn", () => {
+    expect(checkCfopAlgorithm("U R U' R'", `U R U' R' ${SUNE}`, "f2l").ok).toBe(true);
+    expect(checkCfopAlgorithm("U R U' R'", "R U R'", "f2l")).toEqual({ ok: false, reason: "wrong" });
+  });
+
+  it("COLL và OLLCP cần góc đúng chỗ, cạnh tầng trên tuỳ ý", () => {
+    const coll = "R' U' R U' R' U2 R";
+    expect(checkCfopAlgorithm(coll, `${coll} M2 U M U2 M' U M2`, "coll").ok).toBe(true);
+    expect(checkCfopAlgorithm(coll, `${coll} M2 U M U2 M' U M2`, "ollcp").ok).toBe(true);
+    expect(checkCfopAlgorithm(coll, `${coll} ${T_PERM}`, "coll")).toEqual({ ok: false, reason: "wrong" });
+  });
+
+  it("PLL vẫn phải giải xong cả khối", () => {
+    const ua = "R U' R U R U R U' R' U' R2";
+    expect(checkCfopAlgorithm(ua, "M2 U M U2 M' U M2", "pll").ok).toBe(true);
+    expect(checkCfopAlgorithm(ua, "R' U R' U' R' U' R' U R U R2", "pll")).toEqual({ ok: false, reason: "wrong" });
+    expect(checkCfopAlgorithm(ua, `${ua} ${T_PERM}`, "pll")).toEqual({ ok: false, reason: "wrong" });
   });
 });
 

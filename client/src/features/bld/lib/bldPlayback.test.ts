@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { applyFastMoves, isSolvedAnyOrientation, stateFromScramble } from "@/lib/fastCube";
 import type { BldRuntimeCatalogs } from "./bldExecution";
 import { cyclePermutation, findCycleAlgorithm } from "./bldCycleSearch";
-import { planBldPlayback } from "./bldPlayback";
+import { planBldPlayback, playableBldMoves } from "./bldPlayback";
 
 const emptyCatalogs = { edge: {}, corner: {}, parity: {}, flip: {}, twist: {} } as unknown as BldRuntimeCatalogs;
 
@@ -13,6 +13,15 @@ describe("planBldPlayback", () => {
     expect(plan.solved).toBe(true);
     expect(isSolvedAnyOrientation(applyFastMoves(stateFromScramble(scramble), plan.moves.join(" ")))).toBe(true);
   }, 30_000);
+
+  it("solves scrambles that end in wide moves or cube rotations", () => {
+    for (const tail of ["Rw Uw", "y", "Fw'", "x2 z"]) {
+      const scramble = `R U R' U' R' F R2 U' R' U' R U R' F' ${tail}`;
+      const plan = planBldPlayback({ scramble, catalogs: emptyCatalogs, profile: { preferredAlgorithms: {} } });
+      expect(plan.solved).toBe(true);
+      expect(isSolvedAnyOrientation(applyFastMoves(stateFromScramble(scramble), plan.moves.join(" ")))).toBe(true);
+    }
+  }, 60_000);
 
   it("fixes parity cases", () => {
     const scramble = "R U R' F' R U R' U' R' F R2 U' R' U'";
@@ -30,4 +39,16 @@ describe("cycle search", () => {
     const after = applyFastMoves(labels, (algorithm as string[]).join(" "));
     perm.forEach((target, source) => expect(after[target]).toBe(labels[source]));
   }, 30_000);
+});
+
+describe("playableBldMoves", () => {
+  it("chỉ trả về nước đi khi chuỗi giải xong khối", () => {
+    expect(playableBldMoves({ moves: ["R", "U"], solved: true })).toEqual(["R", "U"]);
+    expect(playableBldMoves({ moves: ["R", "U"], solved: false })).toEqual([]);
+    expect(playableBldMoves(null)).toEqual([]);
+  });
+
+  it("trả về cùng một mảng rỗng để không làm hoạt cảnh tính lại", () => {
+    expect(playableBldMoves(null)).toBe(playableBldMoves({ moves: ["R"], solved: false }));
+  });
 });

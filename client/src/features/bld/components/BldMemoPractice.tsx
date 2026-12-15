@@ -94,6 +94,8 @@ export function BldMemoPractice() {
   const referenceLetters = (set: BldMemoSet) => toLetters(set.reference, scheme, set.kind);
 
   const check = () => {
+    // Đã chấm bài này rồi (chưa sửa memo, chưa đổi scramble) thì không ghi thêm lượt nữa.
+    if (result) return;
     if (!analysis) {
       setScrambleError(true);
       return;
@@ -134,7 +136,11 @@ export function BldMemoPractice() {
     const { verdict } = item;
     if (verdict.ok) return t("bld.practice.kindOk", { kind: t(`bld.scheme.${kind}`) });
     const letter = item.typed[verdict.wrongIndex] ?? "";
-    return t(`bld.practice.reason.${verdict.reason}`, { kind: t(`bld.scheme.${kind}`), position: verdict.wrongIndex + 1, letter });
+    const kindLabel = t(`bld.scheme.${kind}`);
+    // Thiếu chữ: wrongIndex là số chữ đã gõ, nên "sau chữ thứ" chính là số đó, không cộng thêm 1.
+    if (verdict.reason === "incomplete")
+      return verdict.wrongIndex === 0 ? t("bld.practice.reason.empty", { kind: kindLabel }) : t("bld.practice.reason.incomplete", { kind: kindLabel, position: verdict.wrongIndex });
+    return t(`bld.practice.reason.${verdict.reason}`, { kind: kindLabel, position: verdict.wrongIndex + 1, letter });
   };
 
   const renderReference = () => analysis ? (
@@ -239,7 +245,7 @@ export function BldMemoPractice() {
                 </div>
               ))}
               <div className="flex flex-wrap gap-2">
-                <Button type="button" variant="primary" disabled={!analysis || !scrambleReady} onClick={check}>{t("bld.practice.check")}</Button>
+                <Button type="button" variant="primary" disabled={!analysis || !scrambleReady || Boolean(result)} onClick={check}>{t("bld.practice.check")}</Button>
                 {mode === "memo" ? <Button type="button" variant="secondary" onClick={() => reset()}>{t("bld.practice.newScramble")}</Button> : null}
               </div>
             </>

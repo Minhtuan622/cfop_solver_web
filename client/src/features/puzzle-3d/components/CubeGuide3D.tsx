@@ -1,3 +1,4 @@
+import { cn } from "@/lib/utils";
 import {
   useEffect,
   useRef,
@@ -36,6 +37,8 @@ export type CubeGuide3DProps = {
   initialPitch?: number;
   orbitKeys?: boolean;
   stageHeight?: number;
+  /** Cho khung co theo `stageHeight` (bỏ mức sàn 21rem), dùng khi trang tự tính chỗ trống. */
+  fitStage?: boolean;
 };
 
 export function CubeGuide3D({
@@ -50,6 +53,7 @@ export function CubeGuide3D({
   initialPitch = 0.3,
   orbitKeys = false,
   stageHeight = 288,
+  fitStage = false,
 }: CubeGuide3DProps) {
   const { language } = useLanguage();
   const hostRef = useRef<HTMLDivElement | null>(null);
@@ -325,13 +329,15 @@ export function CubeGuide3D({
     );
 
   return (
-    <div className="relative grid min-h-84 w-full place-items-center overflow-hidden rounded-card" style={{ background: stageBackground }}>
+    <div className={cn("relative grid w-full place-items-center overflow-hidden rounded-card", !fitStage && "min-h-84")} style={{ background: stageBackground }}>
       <div
         ref={hostRef}
         role="img"
         className="interactive-cube-stage h-full w-full"
         style={{
           minHeight: stageHeight,
+          // Khung co giãn: cần chiều cao cố định, nếu không khung vẽ giữ cỡ cũ và không co lại được.
+          height: fitStage ? stageHeight : undefined,
           touchAction: "none",
           cursor: "grab",
           background: surface === "light" ? "transparent" : undefined,

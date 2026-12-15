@@ -1,7 +1,7 @@
 import { Check, Dices, MoreHorizontal, Sparkles } from "@/components/ui/Icon";
 import { OptionsGroup, OptionsRow, OptionsSheet } from "@/components/common/OptionsSheet";
 import { RoundButton } from "@/components/ui/DesignSystem";
-import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
+import { useMediaQuery } from "@/lib/useMediaQuery";
 import { lazy, Suspense, useState } from "react";
 import { CaseDiagram } from "./CaseDiagram";
 import {

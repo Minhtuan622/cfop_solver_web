@@ -6,12 +6,12 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
 import { MoreAccountCard } from "./MoreAccountCard";
 import { CfopAuthDialog, useCfopAccountSession } from "@/features/profile";
-import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
+import { useMediaQuery } from "@/lib/useMediaQuery";
 import { SIGN_IN_EVENT } from "@/lib/signInRequest";
 import { MORE_GROUPS, PRIMARY_TABS, type NavDestination } from "./navDestinations";
 
 const TAB_CLASS =
-  "flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 text-xs font-semibold leading-tight transition-colors";
+  "flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 text-xs font-semibold leading-tight whitespace-nowrap transition-colors";
 
 /** Thanh tab dưới cho điện thoại: bốn đích dùng nhiều nhất, còn lại trong sheet "Thêm". */
 export function BottomTabBar() {
@@ -38,6 +38,7 @@ export function BottomTabBar() {
         data-focus-hide
         data-kb-hide
         aria-label={t("nav.main")}
+        data-bottom-tabbar=""
         className="fixed inset-x-2 bottom-2 z-40 flex items-stretch gap-1 rounded-card bg-surface px-1.5 pt-1.5 pb-tabbar-bar md:hidden"
       >
         {PRIMARY_TABS.map(tab => (
@@ -114,11 +115,18 @@ export function BottomTabBar() {
 
 function TabLink({ tab, active }: { tab: NavDestination; active: boolean }) {
   const { t } = useLanguage();
+  const [location] = useLocation();
   const Icon = tab.icon;
   return (
     <Link
       href={tab.href}
       aria-current={active ? "page" : undefined}
+      onClick={event => {
+        // Bấm lại tab đang mở: cuộn lên đầu trang như app, không thêm một mục lịch sử trùng.
+        if (location.split("?")[0] !== tab.href) return;
+        event.preventDefault();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }}
       className={cn(TAB_CLASS, active ? "bg-canvas text-ink" : "text-muted")}
     >
       <Icon aria-hidden="true" className="text-xl" />

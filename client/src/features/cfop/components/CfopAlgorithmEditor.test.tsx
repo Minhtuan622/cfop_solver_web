@@ -101,6 +101,16 @@ describe("CfopAlgorithmEditor", () => {
     expect(onChange).toHaveBeenCalledWith(`U ${SUNE}`);
   });
 
+  it("đã đăng nhập: lưu công thức riêng không chia sẻ thì bỏ lượt chọn công thức cộng đồng cũ", async () => {
+    signedIn = true;
+    setup();
+    open();
+    type(`U ${SUNE}`);
+    fireEvent.click(screen.getByRole("button", { name: /^(Lưu|Save)$/ }));
+    await vi.waitFor(() => expect(adopt).toHaveBeenCalledWith({ caseId: "OLL-27", submissionId: null }));
+    expect(submit).not.toHaveBeenCalled();
+  });
+
   it("danh sách cộng đồng cho chọn một công thức và báo cho server", async () => {
     signedIn = true;
     community = [{ id: 4, algorithm: `${SUNE} U`, adopters: 3 }];

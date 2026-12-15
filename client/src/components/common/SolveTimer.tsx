@@ -35,7 +35,10 @@ export function SolveTimer({
   hideRunningTime = false,
   onModeChange,
   header,
+  fillOnPhone = false,
 }: {
+  /** Điện thoại: thẻ giãn hết phần còn lại của trang Bấm giờ (trang không cuộn). */
+  fillOnPhone?: boolean;
   /** Nội dung đặt trong cùng thẻ, phía trên số đo (scramble). Ẩn khi đang chạy. */
   header?: ReactNode;
   onComplete?: (completion: TimerCompletion) => void;
@@ -333,6 +336,8 @@ export function SolveTimer({
   });
   const isInspection = mode === "inspection";
   const isRunning = mode === "running";
+  // Đang quan sát hay đang giải đều chiếm trọn màn hình, chạm chỗ nào cũng được.
+  const isFullscreen = isRunning || isInspection;
   const readout = isInspection
     ? formatTimerReadout(inspectionRemaining)
     : isRunning && hideRunningTime
@@ -355,28 +360,33 @@ export function SolveTimer({
         setArmed(false);
       }}
       className={cn(
-        "rounded-card px-4 pt-10 pb-6 text-center transition-colors duration-150 @container",
-        isRunning
-          ? "fixed inset-0 z-50 flex flex-col items-center justify-center rounded-none bg-surface"
+        "rounded-card px-4 pt-10 pb-6 pad:pt-3 pad:pb-3 text-center transition-colors duration-150 @container",
+        isFullscreen
+          ? cn(
+              "fixed inset-0 z-50 flex flex-col items-center justify-center rounded-none",
+              isRunning ? "bg-surface" : armed ? "bg-primary-soft" : "bg-warning-soft"
+            )
           : cn(
-              "relative coarse:flex coarse:min-h-72 coarse:flex-col coarse:items-center coarse:justify-center",
-              isInspection
-                ? "bg-warning-soft/40"
-                : armed
+              "relative coarse:flex coarse:min-h-72 coarse:flex-col coarse:items-center coarse:justify-center desk:!pt-3 desk:!pb-2",
+              fillOnPhone &&
+                "max-md:flex max-md:!min-h-0 max-md:flex-1 max-md:flex-col max-md:items-center max-md:!justify-start max-md:!pt-1 max-md:!pb-2",
+              armed
                   ? "bg-primary-soft/60"
                   : "bg-transparent"
             )
       )}
       aria-live="polite"
     >
-      {header && !isRunning ? <div className="mb-8 w-full">{header}</div> : null}
-      <div className="flex flex-col items-center justify-center gap-4">
+      {header && !isFullscreen ? (
+        <div className={cn("mb-8 w-full pad:mb-3", fillOnPhone && "max-md:!mb-2 max-md:max-h-[40dvh] max-md:shrink-0 max-md:overflow-y-auto")}>{header}</div>
+      ) : null}
+      <div className={cn("flex flex-col items-center justify-center gap-4", fillOnPhone && !isFullscreen && "max-md:shrink-0")}>
         <p
           className={cn(
             "mb-0 max-w-full font-display font-bold leading-none tracking-tight tabular-nums",
-            isRunning
+            isFullscreen
               ? "text-[clamp(4.5rem,min(28cqw,55dvh),28rem)]"
-              : "text-[clamp(4.5rem,min(30cqw,38dvh),24rem)] tracking-[-0.05em] coarse:!text-[clamp(4.5rem,min(30cqw,31dvh),24rem)] short:!text-[clamp(3.5rem,28dvh,24rem)]",
+              : "text-[clamp(4.5rem,min(30cqw,38dvh),24rem)] tracking-[-0.05em] coarse:!text-[clamp(4.5rem,min(30cqw,31dvh),24rem)] pad:!text-[clamp(4.5rem,min(28cqw,25dvh),24rem)] pad:landscape:!text-[clamp(4.5rem,min(28cqw,20dvh),24rem)] short:!text-[clamp(3.5rem,28dvh,24rem)] desk:!text-[clamp(4.5rem,min(30cqw,28dvh),24rem)]",
             isInspection ? "text-warning" : "text-ink"
           )}
         >
@@ -401,7 +411,7 @@ export function SolveTimer({
         )}
       </div>
       {(mode === "ready" || mode === "completed") && !armed ? (
-        <p className="mt-4 mb-0 hidden text-sm text-muted coarse:block">
+        <p className={cn("mt-4 mb-0 hidden text-sm text-muted coarse:block pad:landscape:!hidden", fillOnPhone && "max-md:[@media(max-height:46rem)]:!hidden")}>
           {language === "vi"
             ? "Chạm giữ vào vùng này, thả tay để bắt đầu. Chạm lần nữa để dừng."
             : "Touch and hold here, release to start. Tap again to stop."}
@@ -413,12 +423,12 @@ export function SolveTimer({
         </div>
       )}
       {isInspection && (
-        <p className="mt-4 mb-0 text-sm text-muted">
+        <p className="mt-4 mb-0 text-sm text-muted coarse:hidden">
           {labels.cancelInspection}
         </p>
       )}
       {helper && (
-        <div className="rounded-panel px-4 py-3 text-sm bg-warning-soft text-ink py-2 mt-4 mb-0 text-left">
+        <div className={cn("rounded-panel px-4 py-3 text-sm text-ink py-2 mt-4 mb-0 text-left", isFullscreen ? "bg-surface" : "bg-warning-soft")}>
           {helper}
         </div>
       )}

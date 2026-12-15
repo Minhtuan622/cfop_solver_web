@@ -5,7 +5,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { Button } from "@/components/ui/Button";
 import { StudySchedulePanel } from "@/features/last-layer/components/StudySchedulePanel";
 import { PillTabs } from "@/components/ui/DesignSystem";
-import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
+import { useMediaQuery } from "@/lib/useMediaQuery";
 import { PhoneCollapse } from "@/components/common/PhoneCollapse";
 import type { CaseStudyLane } from "../useCaseStudyLane";
 

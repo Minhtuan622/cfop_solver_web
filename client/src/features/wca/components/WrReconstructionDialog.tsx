@@ -23,7 +23,7 @@ import {
   type WrKind,
 } from "../lib/wrReconstructions";
 
-function CopyBlock({ label, text, mono = true, steps = false }: { label: string; text: string; mono?: boolean; steps?: boolean }) {
+export function CopyBlock({ label, text, mono = true, steps = false }: { label: string; text: string; mono?: boolean; steps?: boolean }) {
   const { t } = useLanguage();
   const [done, setDone] = useState(false);
   const copy = () => {
@@ -51,7 +51,7 @@ function CopyBlock({ label, text, mono = true, steps = false }: { label: string;
   );
 }
 
-function Attempt({ eventId, kind, attempt }: { eventId: string; kind: WrKind; attempt: WrAttempt }) {
+export function Attempt({ eventId, kind, attempt }: { eventId: string; kind: WrKind; attempt: WrAttempt }) {
   const { t } = useLanguage();
   const replay = replayHref(eventId, attempt);
   const practice = practiceHref(eventId, attempt);

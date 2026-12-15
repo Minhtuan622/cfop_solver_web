@@ -1,10 +1,12 @@
 import { Camera, Dices, PencilSquare, Play, RotateCcw } from "@/components/ui/Icon";
 import { OptionsGroup, OptionsRow, OptionsSheet } from "@/components/common/OptionsSheet";
-import { PanelHeader, PillInput, Surface } from "@/components/ui/DesignSystem";
+import { PanelHeader, PillTextarea, Surface } from "@/components/ui/DesignSystem";
+import { useMediaQuery } from "@/lib/useMediaQuery";
+import { ScrambleKeypad } from "./ScrambleKeypad";
 import { Field, StatusFeedback } from "@/components/ui/StudioUI";
 import { CameraScanner } from "./CameraScanner";
 import { useLanguage } from "@/contexts/LanguageContext";
-import type { CrossColor, CubeValidation } from "@/lib/solverRuntime";
+import type { CubeValidation } from "@/lib/solverRuntime";
 import { cn } from "@/lib/utils";
 import { useState, type ReactNode } from "react";
 import {
@@ -51,6 +53,8 @@ export type SolverInputPanelProps = {
   stateHint?: string;
   /** Nút quét camera nổi bật hơn (dùng ở luồng người mới). */
   cameraProminent?: boolean;
+  /** Điện thoại: hiện bàn phím nước xoay R U F L D B dưới ô scramble (chỉ khối 3×3). */
+  moveKeypad?: boolean;
   /**
    * Điện thoại, chế độ tô màu: các thao tác phụ (khối ngẫu nhiên, camera, Smart Cube, về khối đã giải,
    * khối gần đây, dán chuỗi) gom vào bảng trượt do trang mở bằng nút ⋯.
@@ -89,6 +93,7 @@ export function SolverInputPanel({
   solveLabel,
   stateHint,
   cameraProminent = false,
+  moveKeypad = false,
   compactMenu,
 }: SolverInputPanelProps) {
   const { t } = useLanguage();
@@ -96,6 +101,9 @@ export function SolverInputPanel({
   const solving = solverKind === "bld";
   const solveText = solveLabel ?? t("input.solve");
   const compact = Boolean(compactMenu) && mode === "state";
+  const phone = useMediaQuery("(max-width: 767px)");
+  const [systemKeyboard, setSystemKeyboard] = useState(false);
+  const keypad = moveKeypad && phone && !systemKeyboard;
 
   return (
     <Surface>
@@ -126,16 +134,34 @@ export function SolverInputPanel({
               <label htmlFor="home-scramble" className="sr-only">
                 {t("home.scrambleField")}
               </label>
-              <PillInput
+              <PillTextarea
                 id="home-scramble"
-                type="text"
                 value={value}
                 onChange={event => onValueChange(event.target.value)}
+                onSubmit={() => {
+                  if (!loading && value.trim()) onSolve();
+                }}
                 placeholder={scramblePlaceholder ?? t("home.scramblePlaceholder")}
                 spellCheck={false}
                 autoComplete="off"
+                autoCapitalize="characters"
+                enterKeyHint="go"
+                // Đang dùng bàn phím nước xoay thì chạm vào ô không bật bàn phím máy che mất nửa màn hình.
+                inputMode={keypad ? "none" : "text"}
                 className="md:h-full"
               />
+              {keypad ? <ScrambleKeypad value={value} onChange={onValueChange} disabled={loading} /> : null}
+              {moveKeypad && phone ? (
+                <Button
+                  variant="link"
+                  size="sm"
+                  type="button"
+                  className="mt-1 p-0 no-underline"
+                  onClick={() => setSystemKeyboard(current => !current)}
+                >
+                  {systemKeyboard ? t("home.keypad.useKeypad") : t("home.keypad.useSystem")}
+                </Button>
+              ) : null}
             </div>
             {loading ? (
               <div className="flex gap-2">

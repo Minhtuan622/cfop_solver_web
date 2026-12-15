@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import { MoreHorizontal } from "@/components/ui/Icon";
 import { RoundButton } from "@/components/ui/DesignSystem";
 import { OptionsGroup, OptionsSheet } from "@/components/common/OptionsSheet";
-import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
+import { useMediaQuery } from "@/lib/useMediaQuery";
 import { ChevronLeftIcon as ChevronLeft, ChevronRight } from "@/components/ui/Icon";
 import { Button } from "@/components/ui/Button";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -147,7 +147,8 @@ export function SolverFollowGuide({
           {cursor === 0 ? (
             <p className="mb-0 text-sm text-muted">{t("solverWizard.follow.start")}</p>
           ) : null}
-          <div className="flex gap-2">
+          {/* Điện thoại: Lùi/Tiếp dính ngay trên thanh tab, khỏi cuộn xuống tìm nút sau mỗi nước. */}
+          <div className="flex gap-2 max-sm:sticky max-sm:bottom-tabbar max-sm:z-10 max-sm:-mx-4 max-sm:rounded-b-card max-sm:bg-surface max-sm:px-4 max-sm:py-2">
             <Button type="button" variant="soft" size="lg" disabled={cursor <= 0} onClick={() => onStep(-1)}>
               <ChevronLeft className="text-base" aria-hidden="true" />
               {t("solverWizard.follow.back")}

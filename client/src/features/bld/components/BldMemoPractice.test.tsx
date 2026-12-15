@@ -45,6 +45,27 @@ describe("BldMemoPractice", () => {
     expect(profile.practiceAttempts[0]).toMatchObject({ mode: "memo", ok: false });
   });
 
+  it("bấm Kiểm tra hay Enter nhiều lần chỉ ghi một lượt", () => {
+    render(<BldMemoPractice />);
+    fireEvent.change(document.getElementById("bld-memo-edge")!, { target: { value: "XX" } });
+    const check = screen.getByRole("button", { name: /Kiểm tra|Check/ });
+    fireEvent.click(check);
+    fireEvent.click(check);
+    fireEvent.keyDown(document.getElementById("bld-memo-corner")!, { key: "Enter" });
+    expect(readBldProfile().practiceAttempts).toHaveLength(1);
+  });
+
+  it("memo thiếu chữ nói đúng số chữ đã gõ, memo trống thì nói chưa nhập", () => {
+    render(<BldMemoPractice />);
+    fireEvent.click(screen.getByRole("tab", { name: /Execution only|Chỉ thực hiện/ }));
+    const edge = reference("edge").replace(/\s+/g, "");
+    fireEvent.click(screen.getByRole("tab", { name: /Memo only|Chỉ ghi nhớ/ }));
+    fireEvent.change(document.getElementById("bld-memo-edge")!, { target: { value: edge.slice(0, 2) } });
+    fireEvent.click(screen.getByRole("button", { name: /Kiểm tra|Check/ }));
+    expect(screen.getByText(/sau chữ thứ 2 |after letter 2\)/)).toBeInTheDocument();
+    expect(screen.getByText(/chưa nhập memo|no memo entered/)).toBeInTheDocument();
+  });
+
   it("lưu bảng chữ tuỳ chỉnh và dùng nó để chấm", () => {
     render(<BldMemoPractice />);
     fireEvent.click(screen.getByRole("button", { name: /Bảng chữ|Letter scheme/ }));

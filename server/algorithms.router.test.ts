@@ -48,6 +48,11 @@ describe("checkSubmission", () => {
     expect(checkSubmission("KHONG-CO", SUNE)).toEqual({ ok: false, reason: "caseMissing" });
   });
 
+  it("OLL thay thế để lại PLL khác vẫn được nhận, PLL thì phải giải hết", () => {
+    expect(checkSubmission("OLL-21", "R U R' U R U' R' U R U2 R'")).toMatchObject({ ok: true, isDefault: false });
+    expect(checkSubmission("PLL-Ua", "R' U R' U' R' U' R' U R U R2")).toEqual({ ok: false, reason: "wrong" });
+  });
+
   it("hai cách viết cùng công thức cho cùng một khoá", () => {
     const a = checkSubmission(SUNE_CASE, "R U R' U R U2 R'");
     const b = checkSubmission(SUNE_CASE, "(R U R') (U R U2 R')");
@@ -87,6 +92,41 @@ describe("algorithms.submit", () => {
   it("giới hạn số lần gửi mỗi ngày", async () => {
     vi.mocked(countAccountAlgorithmSubmissionsSince).mockResolvedValue(SUBMISSIONS_PER_DAY);
     await expect(caller(ctx).algorithms.submit({ caseId: SUNE_CASE, algorithm: SUNE_WITH_AUF })).rejects.toMatchObject({ code: "TOO_MANY_REQUESTS" });
+    expect(insertAlgorithmSubmission).not.toHaveBeenCalled();
+  });
+
+  it("hai lượt gửi song song không vượt giới hạn mỗi ngày", async () => {
+    let stored = SUBMISSIONS_PER_DAY - 1;
+    vi.mocked(countAccountAlgorithmSubmissionsSince).mockImplementation(async () => stored);
+    vi.mocked(insertAlgorithmSubmission).mockImplementation(async () => {
+      await new Promise(resolve => setTimeout(resolve, 5));
+      stored += 1;
+      return stored;
+    });
+    const results = await Promise.allSettled([
+      caller(ctx).algorithms.submit({ caseId: SUNE_CASE, algorithm: SUNE_WITH_AUF }),
+      caller(ctx).algorithms.submit({ caseId: SUNE_CASE, algorithm: SUNE_ALT }),
+    ]);
+    expect(results.filter(result => result.status === "fulfilled")).toHaveLength(1);
+    expect(insertAlgorithmSubmission).toHaveBeenCalledTimes(1);
+  });
+
+  it("lỗi DB không phải trùng khoá thì không bị nuốt", async () => {
+    const failure = Object.assign(new Error("connection lost"), { code: "PROTOCOL_CONNECTION_LOST" });
+    vi.mocked(insertAlgorithmSubmission).mockRejectedValue(failure);
+    await expect(caller(ctx).algorithms.submit({ caseId: SUNE_CASE, algorithm: SUNE_WITH_AUF })).rejects.toMatchObject({ code: "INTERNAL_SERVER_ERROR" });
+    expect(findAlgorithmSubmission).toHaveBeenCalledTimes(1);
+  });
+
+  it("trùng khoá vì người khác vừa gửi thì trả dòng của người đó", async () => {
+    vi.mocked(insertAlgorithmSubmission).mockRejectedValue(Object.assign(new Error("dup"), { code: "ER_DUP_ENTRY" }));
+    vi.mocked(findAlgorithmSubmission).mockResolvedValueOnce(null).mockResolvedValueOnce({ id: 9, algorithm: SUNE_ALT, status: "approved" } as never);
+    expect(await caller(ctx).algorithms.submit({ caseId: SUNE_CASE, algorithm: SUNE_WITH_AUF })).toEqual({ id: 9, created: false, algorithm: SUNE_ALT });
+  });
+
+  it("công thức đã bị ẩn thì báo rõ, không báo là đã có người chia sẻ", async () => {
+    vi.mocked(findAlgorithmSubmission).mockResolvedValue({ id: 5, algorithm: SUNE_ALT, status: "hidden" } as never);
+    await expect(caller(ctx).algorithms.submit({ caseId: SUNE_CASE, algorithm: SUNE_ALT })).rejects.toMatchObject({ code: "FORBIDDEN" });
     expect(insertAlgorithmSubmission).not.toHaveBeenCalled();
   });
 

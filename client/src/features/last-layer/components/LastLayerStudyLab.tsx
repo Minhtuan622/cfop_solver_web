@@ -4,7 +4,7 @@ import type { TimerCompletion } from "@/components/common/SolveTimer";
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { Link, useLocation } from "wouter";
 import { buttonClass } from "@/components/ui/Button";
-import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
+import { useMediaQuery } from "@/lib/useMediaQuery";
 import { StudySidebar } from "./StudySidebar";
 import { BldStudyLab } from "@/features/bld";
 import { CfopStudyLab } from "@/features/cfop";
@@ -630,8 +630,9 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
         }
       />
 
-      {wide ? (
-        <div className="mt-2 grid grid-cols-[16rem_minmax(0,1fr)] items-start gap-6">
+      {/* Cùng một cây ở cả hai bố cục: xoay iPad qua lại mốc màn hình rộng không gắn lại phần luyện nên không mất phiên đang chạy. */}
+      <div className={wide ? "mt-2 grid grid-cols-[16rem_minmax(0,1fr)] items-start gap-6" : undefined}>
+        {wide ? (
           <StudySidebar
             view={studyView}
             onViewChange={setStudyView}
@@ -646,11 +647,9 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
             progress={laneProgress}
             footer={backupMenu}
           />
-          <div className="min-w-0">{body}</div>
-        </div>
-      ) : (
-        body
-      )}
+        ) : null}
+        <div className="min-w-0">{body}</div>
+      </div>
     </div>
   );
 }

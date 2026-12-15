@@ -115,7 +115,7 @@ function StudyStepSession({
       : activeCase?.id;
 
   return (
-    <div className="flex flex-col gap-4 lg:gap-6">
+    <div className="flex flex-col gap-4 max-sm:gap-3 lg:gap-6">
       {step.family && activeCase ? (
         <section
           className="grid grid-cols-[6rem_minmax(0,1fr)] items-center gap-4 rounded-card bg-surface p-4 sm:grid-cols-[minmax(0,13.75rem)_minmax(0,1fr)] sm:gap-8 sm:p-6 lg:grid-cols-[minmax(0,14rem)_minmax(0,1fr)] lg:gap-8 lg:p-8"
@@ -189,7 +189,7 @@ function StudyStepSession({
       )}
 
       <section className="rounded-card bg-surface p-4 sm:p-6 lg:p-8" aria-label={t("study.path.label")}>
-        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2 sm:mb-4">
+        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2 max-sm:mb-2 sm:mb-4">
           <h2 className="text-lg font-semibold tracking-tight text-ink">{t("study.path.title")}</h2>
           <p className="text-sm text-muted max-sm:hidden">{t("study.path.hint")}</p>
         </div>
@@ -205,13 +205,13 @@ function StudyStepSession({
                   aria-current={active ? "step" : undefined}
                   onClick={() => (item.family ? onStepChange(item.id) : onOpenLibrary())}
                   className={cn(
-                    "flex w-full items-start gap-3 rounded-panel p-4 text-left transition-colors focus-visible:ring-4 focus-visible:ring-primary/20",
+                    "flex w-full items-start gap-3 rounded-panel p-4 max-sm:p-3 max-md:gap-2 short:gap-2 short:p-3 text-left transition-colors focus-visible:ring-4 focus-visible:ring-primary/20",
                     active ? "bg-primary-soft" : "bg-surface-2 hover:bg-surface-3"
                   )}
                 >
                   <span
                     className={cn(
-                      "grid size-7 shrink-0 place-items-center rounded-full text-sm font-semibold",
+                      "grid size-7 shrink-0 place-items-center rounded-full text-sm font-semibold max-md:size-6 max-md:text-xs short:size-6 short:text-xs",
                       active ? "bg-ink text-canvas" : "bg-surface-3 text-ink"
                     )}
                     aria-hidden="true"
@@ -222,19 +222,20 @@ function StudyStepSession({
                     <span className="text-sm font-semibold text-ink">
                       {t(item.labelKey)}
                       {item.family ? (
-                        <span className="font-normal text-muted">
+                        // Trên điện thoại (kể cả xoay ngang) và máy tính bảng, dòng "0/21 đã thuộc" bên dưới đã có tổng số, ẩn để khỏi trùng.
+                        <span className="font-normal text-muted max-md:hidden short:hidden pad:hidden">
                           {" · "}
                           {t("study.path.cases", { count: info.total })}
                         </span>
                       ) : null}
                     </span>
-                    <span className="text-xs text-muted max-sm:hidden">{t(item.descKey)}</span>
+                    <span className="text-xs text-muted max-md:hidden short:hidden">{t(item.descKey)}</span>
                     {item.family ? (
                       <>
-                        <span className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-surface-3" aria-hidden="true">
+                        <span className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-surface-3 max-md:hidden short:hidden pad:hidden" aria-hidden="true">
                           <span className="block h-full rounded-full bg-primary" style={{ width: `${percent}%` }} />
                         </span>
-                        <span className="text-xs tabular-nums text-muted">
+                        <span className="text-xs tabular-nums text-muted max-md:whitespace-nowrap short:whitespace-nowrap">
                           {t("study.laneProgress", { mastered: info.mastered, total: info.total })}
                           {info.due > 0 ? (
                             <span className="ml-2 font-semibold text-warning">
@@ -252,7 +253,8 @@ function StudyStepSession({
         </ol>
       </section>
 
-      <section className="flex flex-wrap items-center justify-between gap-3 rounded-card bg-surface p-4 sm:p-6 lg:p-8">
+      {/* Trên điện thoại tab Thư viện đã nằm ngay trên đầu, thẻ này trùng nên ẩn đi. */}
+      <section className="flex flex-wrap items-center justify-between gap-3 rounded-card bg-surface p-4 sm:p-6 lg:p-8 max-sm:hidden pad:hidden">
         <div className="min-w-0">
           <h2 className="text-base font-semibold tracking-tight text-ink">{t("study.home.libraryTitle")}</h2>
           <p className="text-sm text-muted max-sm:hidden">{t("study.home.libraryHint")}</p>
