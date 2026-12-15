@@ -1,5 +1,8 @@
 export const serverMessageKeys: Record<string, string> = {
   "Có lỗi xảy ra, vui lòng thử lại.": "common.error.internal",
+  "Báo lỗi cần tóm tắt và các bước để gặp lỗi.": "report.error.incomplete",
+  "Gửi báo lỗi qua email chưa được bật trên máy chủ.": "report.error.notConfigured",
+  "Chưa gửi được báo lỗi, bạn thử lại sau hoặc gửi qua GitHub nhé.": "report.error.failed",
   "Dữ liệu không hợp lệ:": "common.error.invalidData",
   "Dữ liệu gửi lên quá lớn.": "common.error.payloadTooLarge",
   "Không tìm thấy.": "common.error.notFound",

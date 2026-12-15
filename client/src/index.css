@@ -429,6 +429,8 @@ html[data-kb="open"] [data-kb-hide] {
 @custom-variant short (@media (orientation: landscape) and (max-height: 540px) and (pointer: coarse));
 /* Máy tính bảng: màn cảm ứng từ 768px trở lên (iPad dọc và ngang). */
 @custom-variant pad (@media (min-width: 48rem) and (pointer: coarse));
+/* Máy tính dùng chuột, màn từ 1024px: trang phải vừa một màn hình, không thêm khoảng trống thừa trên dưới. */
+@custom-variant desk (@media (min-width: 64rem) and (pointer: fine));
 
 html {
   -webkit-tap-highlight-color: transparent;

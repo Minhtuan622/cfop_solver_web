@@ -722,15 +722,15 @@ export default function TimerLab() {
   );
   return (
     <div>
-      <div className={pageContainerClass("wide", "lg:pb-6 pad:lg:pb-2")}>
+      <div className={pageContainerClass("wide", "lg:pb-6 pad:lg:pb-2 desk:!pb-0")}>
         {
           <>
             <h1 className="sr-only">{t("timer.title")}</h1>
-            <div className="mt-1 sm:mt-4 short:mt-0 pad:mt-0">
+            <div className="mt-1 sm:mt-4 short:mt-0 pad:mt-0 desk:!mt-0">
               <section
                 aria-label={t("timer.title")}
                 className={cn(
-                  "relative isolate flex w-full flex-col lg:min-h-[calc(100dvh-13.5rem)] max-md:timer-phone-frame max-md:fixed max-md:inset-x-0 max-md:overflow-hidden max-md:px-4",
+                  "relative isolate flex w-full flex-col lg:min-h-[calc(100dvh-13.5rem)] desk:!min-h-[calc(100dvh-7.5rem)] max-md:timer-phone-frame max-md:fixed max-md:inset-x-0 max-md:overflow-hidden max-md:px-4",
                   // Lúc quan sát hay đang giải, đồng hồ phủ cả màn hình nên khung này phải nổi trên thanh tab.
                   (timerMode === "inspection" || timerMode === "running") && "z-50"
                 )}
@@ -782,9 +782,9 @@ export default function TimerLab() {
                 </div>
               ) : null}
               {stageScramble || isFmc ? null : (
-                <div className="mt-6 pad:mt-3 short:mt-2 max-md:mt-3 max-md:max-h-[30dvh] max-md:shrink-0 max-md:overflow-y-auto">{scrambleBlock}</div>
+                <div className="mt-6 pad:mt-3 short:mt-2 desk:!mt-3 max-md:mt-3 max-md:max-h-[30dvh] max-md:shrink-0 max-md:overflow-y-auto">{scrambleBlock}</div>
               )}
-              <div className="mt-5 pad:mt-2 short:mt-1 max-md:mt-1 max-md:flex max-md:min-h-0 max-md:flex-[0_1_auto] max-md:flex-col max-md:overflow-y-auto">
+              <div className="mt-5 pad:mt-2 short:mt-1 desk:!mt-0 max-md:mt-1 max-md:flex max-md:min-h-0 max-md:flex-[0_1_auto] max-md:flex-col max-md:overflow-y-auto">
                 <div className="max-md:flex max-md:min-h-0 max-md:flex-1 max-md:flex-col">
                   <div data-focus-hide>
                     {isMultiBlind && (

@@ -367,7 +367,7 @@ export function SolveTimer({
               isRunning ? "bg-surface" : armed ? "bg-primary-soft" : "bg-warning-soft"
             )
           : cn(
-              "relative coarse:flex coarse:min-h-72 coarse:flex-col coarse:items-center coarse:justify-center",
+              "relative coarse:flex coarse:min-h-72 coarse:flex-col coarse:items-center coarse:justify-center desk:!pt-3 desk:!pb-2",
               fillOnPhone &&
                 "max-md:flex max-md:!min-h-0 max-md:flex-1 max-md:flex-col max-md:items-center max-md:!justify-start max-md:!pt-1 max-md:!pb-2",
               armed
@@ -386,7 +386,7 @@ export function SolveTimer({
             "mb-0 max-w-full font-display font-bold leading-none tracking-tight tabular-nums",
             isFullscreen
               ? "text-[clamp(4.5rem,min(28cqw,55dvh),28rem)]"
-              : "text-[clamp(4.5rem,min(30cqw,38dvh),24rem)] tracking-[-0.05em] coarse:!text-[clamp(4.5rem,min(30cqw,31dvh),24rem)] pad:!text-[clamp(4.5rem,min(28cqw,25dvh),24rem)] pad:landscape:!text-[clamp(4.5rem,min(28cqw,20dvh),24rem)] short:!text-[clamp(3.5rem,28dvh,24rem)]",
+              : "text-[clamp(4.5rem,min(30cqw,38dvh),24rem)] tracking-[-0.05em] coarse:!text-[clamp(4.5rem,min(30cqw,31dvh),24rem)] pad:!text-[clamp(4.5rem,min(28cqw,25dvh),24rem)] pad:landscape:!text-[clamp(4.5rem,min(28cqw,20dvh),24rem)] short:!text-[clamp(3.5rem,28dvh,24rem)] desk:!text-[clamp(4.5rem,min(30cqw,28dvh),24rem)]",
             isInspection ? "text-warning" : "text-ink"
           )}
         >
