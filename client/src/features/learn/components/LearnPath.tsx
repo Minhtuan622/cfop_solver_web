@@ -104,7 +104,7 @@ export function LearnPath() {
   return (
     <div className={pageGutterClass("wide", "py-3 pb-24 sm:py-6 lg:pb-12 desk:h-full desk:!pb-0 desk:!pt-4")}>
       <div className="grid gap-3 sm:gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16 xl:gap-24 desk:h-full desk:grid-rows-[minmax(0,1fr)]">
-      <div className="flex flex-col gap-3 sm:gap-6 lg:sticky lg:top-24 lg:self-start desk:max-h-full desk:overflow-y-auto desk:scroll-hidden">
+      <div className="flex flex-col gap-3 sm:gap-6 lg:sticky lg:top-24 lg:self-start desk:!top-0 desk:max-h-full desk:overflow-y-auto desk:scroll-hidden">
       <header className="flex flex-col items-center gap-2 text-center lg:items-start lg:text-left">
         <div className="flex flex-row flex-wrap items-center justify-center gap-2 sm:flex-col lg:items-start short:!flex-row">
         <PillTabs<TrackGroupId>

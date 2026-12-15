@@ -751,7 +751,7 @@ export default function Home() {
     </div>
   ) : (
     <div className="grid grid-cols-12 items-start gap-6">
-      <div className="order-1 col-span-12 lg:sticky lg:top-20 lg:col-span-6">
+      <div className="order-1 col-span-12 lg:sticky lg:top-20 desk:!top-2 lg:col-span-6">
         <SolverSolutionPanel
           view="3d"
           onViewChange={() => undefined}
