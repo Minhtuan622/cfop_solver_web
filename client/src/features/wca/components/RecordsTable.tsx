@@ -13,11 +13,14 @@ import {
 import { formatWcaRecordValue } from "../lib/wcaRecords";
 import { wrEntriesFor } from "../lib/wrReconstructions";
 import { WrReconstructionDialog } from "./WrReconstructionDialog";
+import { RecordDetailDialog, type RecordTarget } from "./RecordDetailDialog";
 
 type Props = {
   rows: readonly RecordRow[];
   world: readonly RecordRow[];
   isWorld: boolean;
+  /** "world", a continent id or an ISO2 code: where the holder of a record is looked up. */
+  scope?: string;
   ownBests: Readonly<Record<string, OwnBest | null>>;
 };
 
@@ -28,6 +31,7 @@ function Cell({
   world,
   isWorld,
   ownMs,
+  onOpen,
 }: {
   eventId: string;
   field: "single" | "average";
@@ -35,15 +39,27 @@ function Cell({
   world: readonly RecordRow[];
   isWorld: boolean;
   ownMs: number | null | undefined;
+  onOpen?: () => void;
 }) {
   const { t } = useLanguage();
   const ratio = isWorld ? null : ratioToWorld(eventId, field, value, world);
   const gap = gapMs(ownMs ?? null, value);
   return (
     <div>
-      <p className="m-0 text-lg font-bold tabular-nums tracking-tight text-ink">
-        {formatWcaRecordValue(eventId, field, value)}
-      </p>
+      {onOpen && value !== null && value > 0 ? (
+        <button
+          type="button"
+          className="-mx-1.5 rounded-md px-1.5 text-left text-lg font-bold tabular-nums tracking-tight text-ink hover:bg-surface-2 hover:text-primary focus-visible:ring-2 focus-visible:ring-primary"
+          aria-label={t("wcax.detail.open", { value: formatWcaRecordValue(eventId, field, value) })}
+          onClick={onOpen}
+        >
+          {formatWcaRecordValue(eventId, field, value)}
+        </button>
+      ) : (
+        <p className="m-0 text-lg font-bold tabular-nums tracking-tight text-ink">
+          {formatWcaRecordValue(eventId, field, value)}
+        </p>
+      )}
       {ratio !== null ? (
         <p className="m-0 text-xs tabular-nums text-muted">
           {t("records.vsWorld", { ratio: formatRatio(ratio) })}
@@ -62,9 +78,12 @@ function Cell({
   );
 }
 
-export function RecordsTable({ rows, world, isWorld, ownBests }: Props) {
+export function RecordsTable({ rows, world, isWorld, ownBests, scope }: Props) {
   const { language, t } = useLanguage();
   const [openEvent, setOpenEvent] = useState<string | null>(null);
+  const [detail, setDetail] = useState<RecordTarget | null>(null);
+  const openDetail = (eventId: string, kind: "single" | "average", value: number | null) =>
+    scope && value !== null && value > 0 ? () => setDetail({ eventId, kind, value, scope }) : undefined;
   const reconstructions = (eventId: string) => {
     if (!isWorld) return [];
     const row = rows.find(item => item.eventId === eventId);
@@ -102,6 +121,7 @@ export function RecordsTable({ rows, world, isWorld, ownBests }: Props) {
                     world={world}
                     isWorld={isWorld}
                     ownMs={own?.singleMs}
+                    onOpen={openDetail(row.eventId, "single", row.single)}
                   />
                 </dd>
               </div>
@@ -117,6 +137,7 @@ export function RecordsTable({ rows, world, isWorld, ownBests }: Props) {
                     world={world}
                     isWorld={isWorld}
                     ownMs={own?.averageMs}
+                    onOpen={openDetail(row.eventId, "average", row.average)}
                   />
                 </dd>
               </div>
@@ -136,6 +157,7 @@ export function RecordsTable({ rows, world, isWorld, ownBests }: Props) {
         }}
       />
     ) : null}
+    <RecordDetailDialog target={detail} onClose={() => setDetail(null)} />
     </>
   );
 }

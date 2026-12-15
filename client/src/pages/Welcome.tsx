@@ -35,6 +35,7 @@ import { dailyDigest } from "@/features/timer/lib/dailyDigest";
 import { nextLesson, readLearnProgress } from "@/features/learn/lib/progress";
 import { lessonsOfTrack } from "@/features/learn/lib/curriculum";
 import { cn } from "@/lib/utils";
+import { featureScores, sortByUsage } from "@/lib/featureUsage";
 
 const CENTER_INDEX = 4;
 /** Mặt 4×4 chỉ khi màn đủ rộng và đủ cao để mỗi ô còn to (khoảng 75px); iPhone SE, mini, Safari còn thanh công cụ và điện thoại xoay ngang giữ 3×3. */
@@ -151,9 +152,12 @@ export default function Welcome() {
     [outerTiles.map(tile => tile.href).join("|")]
   );
   const layoutPrefs = useLayoutPrefs("home", layoutDefs);
-  const orderedOuter = layoutPrefs.orderedDefs
+  const scores = useMemo(() => featureScores(), []);
+  const arranged = layoutPrefs.orderedDefs
     .map(def => outerTiles.find(tile => tile.href === def.id))
     .filter((tile): tile is CubeFaceTile => Boolean(tile));
+  // Chưa tự xếp thì các ô đổi chỗ theo tính năng dùng nhiều gần đây; đã kéo thả thì giữ đúng thứ tự người dùng chọn.
+  const orderedOuter = layoutPrefs.layout.order.length ? arranged : sortByUsage(arranged, tile => tile.href, scores);
   const shownOuter = orderedOuter.slice(0, faceSize * faceSize - 1);
   const orderedTiles = [...shownOuter.slice(0, centerIndex), tiles[CENTER_INDEX], ...shownOuter.slice(centerIndex)];
   const showStats = layoutPrefs.isVisible("stats");
@@ -180,7 +184,7 @@ export default function Welcome() {
         <p className="mt-5 max-w-md text-base leading-relaxed text-muted max-sm:hidden sm:text-lg sm:portrait:hidden short:hidden">{t("welcome.lead")}</p>
       </section>
 
-      <div className="mx-auto w-full max-w-[min(100%,calc(100dvh-10rem))] max-sm:max-w-[min(100%,calc(100dvh-25rem))] sm:portrait:col-span-2 sm:portrait:row-start-2 sm:portrait:max-w-[min(100%,calc(100dvh-16rem))] lg:landscape:col-start-2 lg:landscape:row-span-2 lg:landscape:row-start-1 lg:landscape:max-w-[min(100%,calc(100dvh-9rem))] lg:landscape:-rotate-3 lg:landscape:self-center lg:landscape:p-4 motion-reduce:rotate-0 short:col-start-2 short:row-span-2 short:row-start-1 short:max-w-[calc(100dvh-6rem)] short:self-center">
+      <div className="mx-auto w-full max-w-[min(100%,calc(100dvh-10rem))] max-sm:max-w-[min(100%,calc(100dvh-25rem))] sm:portrait:col-span-2 sm:portrait:row-start-2 sm:portrait:max-w-[min(100%,calc(100dvh-16rem))] lg:landscape:col-start-2 lg:landscape:row-span-2 lg:landscape:row-start-1 lg:landscape:max-w-[min(100%,calc(100dvh-9rem))] desk:landscape:!max-w-[min(100%,calc(100dvh-11rem))] lg:landscape:-rotate-3 lg:landscape:self-center lg:landscape:p-4 motion-reduce:rotate-0 short:col-start-2 short:row-span-2 short:row-start-1 short:max-w-[calc(100dvh-6rem)] short:self-center">
         <CubeFaceNav tiles={orderedTiles} size={faceSize} label={t("welcome.doors.label")} />
       </div>
 
@@ -227,9 +231,7 @@ export default function Welcome() {
         preset={layoutPrefs.layout.preset}
         presets={[]}
         blocksLabel={t("welcome.layout.order")}
-        blocks={layoutPrefs.orderedDefs
-          .filter(def => def.id !== "stats")
-          .map(def => ({ id: def.id, label: outerTiles.find(tile => tile.href === def.id)?.title ?? def.id, visible: true, locked: true }))}
+        blocks={orderedOuter.map(tile => ({ id: tile.href, label: tile.title, visible: true, locked: true }))}
         extraToggles={[{ id: "stats", label: t("welcome.layout.stats"), visible: showStats }]}
         onPreset={layoutPrefs.setPreset}
         onToggle={layoutPrefs.setVisible}

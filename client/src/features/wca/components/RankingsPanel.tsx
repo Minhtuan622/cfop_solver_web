@@ -17,8 +17,15 @@ import { foldText, matchesPerson } from "../lib/textSearch";
 import { RankingsFilters, controlsFor, type RankingsFilterState } from "./RankingsFilters";
 import { RecordsPanel } from "./RecordsPanel";
 import { RecentRecordsList } from "./RecentRecordsList";
+import { RecordDetailDialog, type RecordTarget } from "./RecordDetailDialog";
 
 const PAGE = 50;
+/** Row and rank-disc colors of the podium places in a ranking. */
+const MEDAL: Record<number, { row: string; disc: string }> = {
+  1: { row: "bg-medal-gold-soft", disc: "bg-medal-gold text-on-medal" },
+  2: { row: "bg-medal-silver-soft", disc: "bg-medal-silver text-on-medal" },
+  3: { row: "bg-medal-bronze-soft", disc: "bg-medal-bronze text-on-medal" },
+};
 const DEFAULT_FILTERS: RankingsFilterState = { view: "top", query: "", scope: "VN", eventId: "333", recordsEventId: "", type: "single", tag: "ALL" };
 
 function Person({ id, name }: { id: string; name: string }) {
@@ -45,8 +52,9 @@ function TopList({ scope, eventId, type, query }: { scope: string; eventId: stri
   const { t } = useLanguage();
   const trpc = useTRPC();
   const [limit, setLimit] = useState(PAGE);
+  const [detail, setDetail] = useState<RecordTarget | null>(null);
   useEffect(() => setLimit(PAGE), [scope, eventId, type, query]);
-  const rankScope = scope.startsWith("_") ? "world" : scope;
+  const rankScope = scope;
   const result = useQuery(trpc.wca.exportRanking.queryOptions({ scope: rankScope, eventId: eventId as (typeof EXPORT_EVENT_IDS)[number], type }, { staleTime: 60 * 60 * 1000, retry: false }));
   const needle = foldText(query);
   const entries = (result.data?.entries ?? []).filter(entry => matchesPerson(entry, needle));
@@ -55,20 +63,38 @@ function TopList({ scope, eventId, type, query }: { scope: string; eventId: stri
   return (
     <div className="flex flex-col gap-3">
       <ol className="m-0 flex list-none flex-col gap-1 p-0">
-        {entries.slice(0, limit).map(entry => (
-          <li
-            key={`${entry.personId}-${entry.rank}`}
-            className={cn("grid grid-cols-[2.75rem_1fr_auto] items-center gap-3 rounded-lg px-3 py-2", entry.rank <= 3 ? "bg-primary-soft" : "odd:bg-surface-2/60")}
-          >
-            <span className={cn("tabular-nums", entry.rank <= 3 ? "font-display text-xl text-ink" : "text-sm text-muted")}>{entry.rank}</span>
-            <span className="min-w-0 truncate text-sm font-medium">
-              {rankScope === "world" ? <span className="mr-1.5" aria-hidden="true">{flagEmoji(entry.countryIso2)}</span> : null}
-              <Person id={entry.personId} name={entry.name} />
-            </span>
-            <span className="tabular-nums text-sm font-semibold text-ink">{formatWcaRecordValue(eventId, type, entry.best)}</span>
-          </li>
-        ))}
+        {entries.slice(0, limit).map(entry => {
+          const medal = MEDAL[entry.rank];
+          const value = formatWcaRecordValue(eventId, type, entry.best);
+          return (
+            <li
+              key={`${entry.personId}-${entry.rank}`}
+              className={cn("grid grid-cols-[2.75rem_1fr_auto] items-center gap-3 rounded-lg px-3 py-2", medal ? medal.row : "odd:bg-surface-2/60")}
+            >
+              {medal ? (
+                <span className={cn("grid size-8 place-items-center rounded-full font-display text-base tabular-nums", medal.disc)}>{entry.rank}</span>
+              ) : (
+                <span className="pl-2.5 text-sm tabular-nums text-muted">{entry.rank}</span>
+              )}
+              <span className="min-w-0 truncate text-sm font-medium">
+                {rankScope === "world" || rankScope.startsWith("_") ? <span className="mr-1.5" aria-hidden="true">{flagEmoji(entry.countryIso2)}</span> : null}
+                <Person id={entry.personId} name={entry.name} />
+              </span>
+              <button
+                type="button"
+                className="rounded-md px-1.5 py-0.5 text-sm font-semibold tabular-nums text-ink hover:bg-surface-3 hover:text-primary focus-visible:ring-2 focus-visible:ring-primary"
+                aria-label={t("wcax.detail.open", { value })}
+                onClick={() =>
+                  setDetail({ eventId, kind: type, value: entry.best, scope: rankScope, person: { id: entry.personId, name: entry.name, countryIso2: entry.countryIso2 } })
+                }
+              >
+                {value}
+              </button>
+            </li>
+          );
+        })}
       </ol>
+      <RecordDetailDialog target={detail} onClose={() => setDetail(null)} />
       {entries.length > limit ? (
         <Button type="button" variant="soft" size="sm" className="w-full" onClick={() => setLimit(limit + PAGE)}>
           {t("wcax.showMoreRows", { count: entries.length - limit })}
@@ -297,13 +323,9 @@ export function RankingsPanel() {
   const [filters, setFilters] = useState<RankingsFilterState>(DEFAULT_FILTERS);
   const meta = useQuery(trpc.wca.exportMeta.queryOptions(undefined, { staleTime: 60 * 60 * 1000, retry: false }));
   const countries = useQuery(trpc.wca.countries.queryOptions(undefined, { staleTime: 24 * 60 * 60 * 1000, retry: 1 }));
-  const records = useQuery(trpc.wca.records.queryOptions(undefined, { staleTime: 60 * 60 * 1000, retry: 1, enabled: filters.view === "records" }));
   const scopeOptions = useMemo(
-    () => ({
-      continents: records.data?.continents ?? [],
-      countries: (countries.data ?? []).filter(country => /^[A-Z]{2}$/.test(country.iso2)),
-    }),
-    [records.data, countries.data]
+    () => ({ countries: (countries.data ?? []).filter(country => /^[A-Z]{2}$/.test(country.iso2)) }),
+    [countries.data]
   );
   const date = meta.data?.exportDate?.slice(0, 10);
   const { view, query, scope, eventId, recordsEventId, type, tag } = filters;

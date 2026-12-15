@@ -22,7 +22,7 @@ export function pageGutterClass(width: keyof typeof PAGE_WIDTH = "default", clas
 }
 
 export function pageContainerClass(width: keyof typeof PAGE_WIDTH = "default", className?: string) {
-  return pageGutterClass(width, cn("py-4 pb-24 lg:py-6 lg:pb-12", className));
+  return pageGutterClass(width, cn("py-4 pb-24 lg:py-6 lg:pb-12 desk:pt-2 desk:pb-4", className));
 }
 
 /** Khung trang duy nhất: cùng độ rộng, lề và khoảng trống dưới thanh tab ở mọi trang. */
