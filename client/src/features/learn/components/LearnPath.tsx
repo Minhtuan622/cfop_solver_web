@@ -8,7 +8,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { readSolveHistory } from "@/lib/solveHistory";
 import { cn } from "@/lib/utils";
 import { PillTabs } from "@/components/ui/DesignSystem";
-import { useDesk } from "@/lib/useDesk";
+import { DESK_QUERY, useDesk } from "@/lib/useDesk";
 import {
   TRACKS,
   TRACK_GROUPS,
@@ -70,9 +70,9 @@ export function LearnPath() {
   const upNext = nextLesson(progress, track);
   const trackLessons = lessonsOfTrack(track);
   const overallDone = trackLessons.filter(lesson => progress.done.includes(lesson.id)).length;
-  // Điện thoại: không mở sẵn bài nào để danh sách bài nằm gọn trong một màn hình.
+  // Điện thoại và máy tính: không mở sẵn bài nào để danh sách bài của chặng nằm gọn trong một màn hình.
   const [openId, setOpenId] = useState<string | null>(() =>
-    typeof window !== "undefined" && window.matchMedia?.("(max-width: 639px)").matches ? null : (upNext?.id ?? null)
+    typeof window !== "undefined" && window.matchMedia?.(`(max-width: 639px), ${DESK_QUERY}`).matches ? null : (upNext?.id ?? null)
   );
   /** Điện thoại: chỉ chặng đang học mở sẵn, các chặng khác gập lại cho trang ngắn. Desktop luôn mở. */
   const [openStages, setOpenStages] = useState<Set<number>>(() => new Set(upNext ? [upNext.stage] : [0]));
@@ -95,7 +95,7 @@ export function LearnPath() {
     setTrack(next);
     writeLearnTrack(next);
     const nextUp = nextLesson(progress, next);
-    setOpenId(nextUp?.id ?? null);
+    setOpenId(desk ? null : (nextUp?.id ?? null));
     setDeskStage(nextUp?.stage ?? TRACK_STAGES[next][0]?.id ?? 0);
   };
 
