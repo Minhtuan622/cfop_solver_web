@@ -1,7 +1,11 @@
 import { cleanup, render } from "@testing-library/react";
 import { fireEvent, screen, within } from "@testing-library/dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { translate } from "@/lib/i18n";
 import History from "./History";
+
+// Trên màn rộng, khung chi tiết cũng hiện lượt đầu, nên tìm trong danh sách thôi.
+const listRegion = () => screen.getByRole("region", { name: new RegExp(`^${translate("vi", "history.listLabel")}`) });
 
 const entries = [
   { id: "three", createdAt: 1_700_000_000_000, eventId: "333", input: "R U R' U'", inputKind: "scramble" as const, elapsedMs: 12_340, inspectionMs: 0, penalty: "none" as const, solution: "", moves: 0, note: "", tags: [], phaseSplits: [] },
@@ -34,15 +38,16 @@ describe("History theo loại Rubik", () => {
   it("labels every solve and filters the mixed history by event", () => {
     render(<History />);
 
-    expect(screen.getByText("R U R' U'")).toBeTruthy();
-    expect(screen.getByText("U R F'")).toBeTruthy();
-    expect(screen.getByText("3×3×3")).toBeTruthy();
-    expect(screen.getByText("FTO")).toBeTruthy();
+    const list = within(listRegion());
+    expect(list.getByText("R U R' U'")).toBeTruthy();
+    expect(list.getByText("U R F'")).toBeTruthy();
+    expect(list.getByText("3×3×3")).toBeTruthy();
+    expect(list.getByText("FTO")).toBeTruthy();
 
     fireEvent.click(screen.getByLabelText("Loại khối"));
     fireEvent.click(screen.getByRole("option", { name: "FTO" }));
-    expect(screen.queryByText("R U R' U'")) .toBeNull();
-    expect(screen.getByText("U R F'")) .toBeTruthy();
+    expect(screen.queryByText("R U R' U'")).toBeNull();
+    expect(within(listRegion()).getByText("U R F'")).toBeTruthy();
   });
 
   it("shows the solution editor for every event with solution input, including in All mode", () => {

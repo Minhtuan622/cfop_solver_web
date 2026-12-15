@@ -1,5 +1,5 @@
 import { cleanup, render } from "@testing-library/react";
-import { screen } from "@testing-library/dom";
+import { screen, within } from "@testing-library/dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { translate } from "@/lib/i18n";
 import History from "./History";
@@ -35,6 +35,8 @@ afterEach(cleanup);
 const setLayout = (value: unknown) => localStorage.setItem("cfop-layout-v1", JSON.stringify({ history: value }));
 const metrics = () => screen.queryByRole("region", { name: translate("vi", "history.metricsLabel") });
 const detailPanel = () => screen.queryByRole("region", { name: translate("vi", "history.detail.title") });
+// Trên màn rộng, khung chi tiết cũng hiện scramble của lượt đầu, nên tìm trong danh sách thôi.
+const listRegion = () => screen.getByRole("region", { name: new RegExp(`^${translate("vi", "history.listLabel")}`) });
 
 describe("History bố cục tùy chỉnh", () => {
   it("shows charts and the detail column by default", () => {
@@ -47,7 +49,7 @@ describe("History bố cục tùy chỉnh", () => {
     setLayout({ preset: "focus" });
     render(<History />);
     expect(metrics()).toBeNull();
-    expect(screen.getByText("R U R' U'")).toBeTruthy();
+    expect(within(listRegion()).getByText("R U R' U'")).toBeTruthy();
     expect(detailPanel()).toBeTruthy();
   });
 
@@ -55,7 +57,7 @@ describe("History bố cục tùy chỉnh", () => {
     setLayout({ preset: "balanced", overrides: { detail: false, list: false } });
     render(<History />);
     expect(detailPanel()).toBeNull();
-    expect(screen.getByText("R U R' U'")).toBeTruthy();
+    expect(within(listRegion()).getByText("R U R' U'")).toBeTruthy();
   });
 
   it("follows the saved block order", () => {
