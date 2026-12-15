@@ -9,7 +9,7 @@ export function SolverSolutionSidebar({ children }: { children?: ReactNode }) {
   return (
     <aside className="col-span-12 xl:col-span-4">
       <Surface
-        className="p-4 lg:p-6 xl:sticky"
+        className="p-4 lg:p-6 xl:sticky desk:!top-2"
         style={{ top: "6rem" }}
         aria-label={t("home.solutionTitle")}
       >

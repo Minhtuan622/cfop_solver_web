@@ -86,7 +86,7 @@ export default function WcaCompetitionPage() {
               />
             </div>
             {showSidebar ? (
-            <aside className="flex min-w-0 flex-col gap-4 sm:gap-5 lg:sticky lg:top-20">
+            <aside className="flex min-w-0 flex-col gap-4 sm:gap-5 lg:sticky lg:top-20 desk:!top-2">
               {mineDetail ? (
                 <div className={`${card} empty:hidden`}>
                   <Counts detail={mineDetail} />

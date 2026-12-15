@@ -29,7 +29,7 @@ export function DonateQrPanel({ items }: { items: readonly DonateQr[] }) {
   };
 
   return (
-    <div className="flex flex-col items-center gap-5 rounded-panel bg-surface-2 p-6">
+    <div className="flex flex-col items-center gap-5 rounded-panel bg-surface-2 p-6 desk:gap-3 desk:p-5">
       {items.length > 1 ? (
         <div
           role="tablist"
@@ -61,7 +61,7 @@ export function DonateQrPanel({ items }: { items: readonly DonateQr[] }) {
             alt={t("donate.qr.alt", { label: active.label })}
             width={697}
             height={780}
-            className="h-auto w-64 max-w-full rounded-2xl bg-white"
+            className="h-auto w-64 max-w-full rounded-2xl bg-white desk:w-52"
           />
           <div className="text-center">
             <p className="m-0 text-sm font-semibold text-ink">{active.note}</p>

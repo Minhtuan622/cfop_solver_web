@@ -8,6 +8,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { readSolveHistory } from "@/lib/solveHistory";
 import { cn } from "@/lib/utils";
 import { PillTabs } from "@/components/ui/DesignSystem";
+import { DESK_QUERY, useDesk } from "@/lib/useDesk";
 import {
   TRACKS,
   TRACK_GROUPS,
@@ -69,9 +70,9 @@ export function LearnPath() {
   const upNext = nextLesson(progress, track);
   const trackLessons = lessonsOfTrack(track);
   const overallDone = trackLessons.filter(lesson => progress.done.includes(lesson.id)).length;
-  // Điện thoại: không mở sẵn bài nào để danh sách bài nằm gọn trong một màn hình.
+  // Điện thoại và máy tính: không mở sẵn bài nào để danh sách bài của chặng nằm gọn trong một màn hình.
   const [openId, setOpenId] = useState<string | null>(() =>
-    typeof window !== "undefined" && window.matchMedia?.("(max-width: 639px)").matches ? null : (upNext?.id ?? null)
+    typeof window !== "undefined" && window.matchMedia?.(`(max-width: 639px), ${DESK_QUERY}`).matches ? null : (upNext?.id ?? null)
   );
   /** Điện thoại: chỉ chặng đang học mở sẵn, các chặng khác gập lại cho trang ngắn. Desktop luôn mở. */
   const [openStages, setOpenStages] = useState<Set<number>>(() => new Set(upNext ? [upNext.stage] : [0]));
@@ -83,10 +84,19 @@ export function LearnPath() {
       return next;
     });
 
+  /** Máy tính: mỗi lần chỉ hiện một chặng, chọn chặng bằng hàng tab để cả trang vừa một màn hình. */
+  const desk = useDesk();
+  const [deskStage, setDeskStage] = useState<number>(() => upNext?.stage ?? TRACK_STAGES[track][0]?.id ?? 0);
+  const stages = TRACK_STAGES[track];
+  const activeStage = stages.some(stage => stage.id === deskStage) ? deskStage : (stages[0]?.id ?? 0);
+  const shownStages = desk ? stages.filter(stage => stage.id === activeStage) : stages;
+
   const chooseTrack = (next: TrackId) => {
     setTrack(next);
     writeLearnTrack(next);
-    setOpenId(nextLesson(progress, next)?.id ?? null);
+    const nextUp = nextLesson(progress, next);
+    setOpenId(desk ? null : (nextUp?.id ?? null));
+    setDeskStage(nextUp?.stage ?? TRACK_STAGES[next][0]?.id ?? 0);
   };
 
   useEffect(() => {
@@ -96,15 +106,16 @@ export function LearnPath() {
   const openLesson = (lesson: LearnLesson) => {
     setOpenId(lesson.id);
     setOpenStages(current => new Set(current).add(lesson.stage));
+    setDeskStage(lesson.stage);
     window.requestAnimationFrame(() =>
       document.getElementById(`lesson-${lesson.id}`)?.scrollIntoView({ block: "start", behavior: "smooth" })
     );
   };
 
   return (
-    <div className={pageGutterClass("wide", "py-3 pb-24 sm:py-6 lg:pb-12")}>
-      <div className="grid gap-3 sm:gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16 xl:gap-24">
-      <div className="flex flex-col gap-3 sm:gap-6 lg:sticky lg:top-24 lg:self-start">
+    <div className={pageGutterClass("wide", "py-3 pb-24 sm:py-6 lg:pb-12 desk:h-full desk:!pb-0 desk:!pt-4")}>
+      <div className="grid gap-3 sm:gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16 xl:gap-24 desk:h-full desk:grid-rows-[minmax(0,1fr)]">
+      <div className="flex flex-col gap-3 sm:gap-6 lg:sticky lg:top-24 lg:self-start desk:!top-0 desk:max-h-full desk:overflow-y-auto desk:scroll-hidden">
       <header className="flex flex-col items-center gap-2 text-center lg:items-start lg:text-left">
         <div className="flex flex-row flex-wrap items-center justify-center gap-2 sm:flex-col lg:items-start short:!flex-row">
         <PillTabs<TrackGroupId>
@@ -131,7 +142,7 @@ export function LearnPath() {
         <IconButton label={t("layout.open")} icon={<LayoutGrid aria-hidden="true" />} onClick={() => setLayoutOpen(true)} className="inline-flex size-9 shrink-0 items-center justify-center rounded-full text-muted transition hover:bg-surface-2" />
         </div>
         </div>
-        <h2 className="m-0 mt-6 text-balance font-display text-3xl font-bold leading-[1.02] tracking-tight text-ink sm:text-5xl xl:text-6xl max-md:mt-2 max-md:text-xl max-md:leading-tight short:!mt-2 short:!text-xl">
+        <h2 className="m-0 mt-6 text-balance font-display text-3xl font-bold leading-[1.02] tracking-tight text-ink sm:text-5xl xl:text-6xl desk:!mt-3 desk:!text-5xl max-md:mt-2 max-md:text-xl max-md:leading-tight short:!mt-2 short:!text-xl">
           {t(track === "333" ? "learn.path.title" : `learn.path.title.${track}`)}
         </h2>
         {layoutPrefs.isVisible("progress") ? (
@@ -173,9 +184,22 @@ export function LearnPath() {
       ) : null}
       </div>
 
-      <div className="flex flex-col gap-3 sm:gap-8">
+      {/* Máy tính: hàng tab chọn chặng đứng yên, bài của chặng đang chọn cuộn trong cột của nó. */}
+      <div className="desk:flex desk:min-h-0 desk:flex-col desk:gap-4">
+      {desk && stages.length > 1 ? (
+        <PillTabs<string>
+          variant="soft"
+          size="sm"
+          className="shrink-0 self-start"
+          label={t("learn.path.stagesLabel")}
+          value={String(activeStage)}
+          onChange={value => setDeskStage(Number(value))}
+          options={stages.map(stage => ({ value: String(stage.id), label: t("learn.path.stageLabel", { n: stage.id }) }))}
+        />
+      ) : null}
+      <div className="flex flex-col gap-3 sm:gap-8 desk:min-h-0 desk:overflow-y-auto desk:scroll-hidden desk:pb-6">
 
-      {TRACK_STAGES[track].map(stage => {
+      {shownStages.map(stage => {
         const counts = stageProgress(progress, stage.id, track);
         const milestone = milestoneFor(stage.milestone, progress, history, counts);
         const stageOpen = openStages.has(stage.id);
@@ -265,6 +289,7 @@ export function LearnPath() {
           </section>
         );
       })}
+      </div>
       </div>
       </div>
       <LayoutSheet

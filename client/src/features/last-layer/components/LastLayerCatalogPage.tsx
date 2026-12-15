@@ -33,7 +33,7 @@ export function LastLayerCatalogPage() {
 
   return (
     <div className={pageContainerClass("default")}>
-      <Link href="/learn/review?tab=library" className={`${buttonClass("soft", "sm")} mb-4 inline-flex items-center gap-1`}>
+      <Link href="/learn/review?tab=library" className={`${buttonClass("soft", "sm")} mb-4 inline-flex items-center gap-1 desk:mb-3`}>
         <ChevronLeftIcon className="text-base" aria-hidden="true" />
         {t("study.catalog.back")}
       </Link>

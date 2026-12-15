@@ -16,6 +16,7 @@ export const learnWords: Dictionary = {
   "learn.path.allDone": ["Bạn đã học hết lộ trình. Luyện tập tiếp ở tab Ôn tập và Bấm giờ.", "You finished the roadmap. Keep going with Review and the Timer."],
   "learn.path.lessonsDone": ["{done}/{total} bài", "{done}/{total} lessons"],
   "learn.path.stageLabel": ["Chặng {n}", "Stage {n}"],
+  "learn.path.stagesLabel": ["Chọn chặng", "Choose a stage"],
   "learn.path.markDone": ["Đánh dấu đã học", "Mark as learned"],
   "learn.path.markUndone": ["Bỏ đánh dấu", "Unmark"],
   "learn.path.open": ["Mở bài", "Open lesson"],

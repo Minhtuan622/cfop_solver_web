@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, within } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import About from "./About";
 import Donate from "./Donate";
@@ -11,6 +11,12 @@ function renderPage(page: React.ReactNode) {
   return render(<LanguageProvider>{page}</LanguageProvider>);
 }
 
+function stubMatchMedia(matches: boolean) {
+  window.matchMedia = ((query: string) => ({ matches, media: query, onchange: null, addEventListener: () => undefined, removeEventListener: () => undefined, addListener: () => undefined, removeListener: () => undefined, dispatchEvent: () => false })) as typeof window.matchMedia;
+}
+
+// Mặc định là điện thoại/máy tính bảng; ca máy tính tự bật lại.
+beforeEach(() => stubMatchMedia(false));
 afterEach(cleanup);
 
 describe("trang thông tin", () => {
@@ -48,5 +54,17 @@ describe("trang thông tin", () => {
     for (const name of ["Dữ liệu chỉ nằm trên thiết bị", "Xóa dữ liệu và tài khoản", "Liên hệ"]) {
       expect(screen.getByText(name)).toBeTruthy();
     }
+  });
+
+  it("Quyền riêng tư trên máy tính: mục lục bên trái, chỉ hiện nội dung mục đang chọn", () => {
+    stubMatchMedia(true);
+    renderPage(<Privacy />);
+    const toc = screen.getByRole("navigation");
+    const first = within(toc).getByRole("button", { name: "Dữ liệu chỉ nằm trên thiết bị" });
+    expect(first.getAttribute("aria-current")).toBe("true");
+    expect(screen.getByRole("heading", { level: 2, name: "Dữ liệu chỉ nằm trên thiết bị" })).toBeTruthy();
+    fireEvent.click(within(toc).getByRole("button", { name: "Xóa dữ liệu và tài khoản" }));
+    expect(screen.getByRole("heading", { level: 2, name: "Xóa dữ liệu và tài khoản" })).toBeTruthy();
+    expect(screen.queryByRole("heading", { level: 2, name: "Dữ liệu chỉ nằm trên thiết bị" })).toBeNull();
   });
 });

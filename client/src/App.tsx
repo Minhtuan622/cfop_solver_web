@@ -138,7 +138,7 @@ function Router() {
 function AppShell() {
   const { t } = useLanguage();
   return (
-    <div className="relative flex min-h-screen flex-col overflow-x-clip">
+    <div className="relative flex min-h-screen flex-col overflow-x-clip desk:h-dvh desk:min-h-0">
       <Suspense fallback={null}>
         <CfopCloudSync />
         <ReviewReminderSync />
@@ -154,10 +154,10 @@ function AppShell() {
         {t("nav.skip")}
       </a>
       <AppNav />
-      <div className="flex flex-1 gap-3 md:px-3 lg:block lg:px-0">
+      <div className="flex flex-1 gap-3 md:px-3 lg:block lg:px-0 desk:min-h-0">
         <SideRail className="hidden md:flex lg:hidden" />
-        <div className="flex min-w-0 flex-1 flex-col pb-tabbar md:pb-0">
-          <main id="main-content" className="flex-1 py-5 lg:py-7 pad:py-3 short:py-2 desk:py-4">
+        <div className="flex min-w-0 flex-1 flex-col pb-tabbar md:pb-0 desk:h-full">
+          <main id="main-content" data-page-scroll className="flex-1 py-5 lg:py-7 pad:py-3 short:py-2 desk:min-h-0 desk:overflow-y-auto desk:py-4 desk:scroll-hidden">
             <Router />
           </main>
         </div>

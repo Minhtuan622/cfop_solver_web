@@ -432,6 +432,14 @@ html[data-kb="open"] [data-kb-hide] {
 /* Máy tính dùng chuột, màn từ 1024px: trang phải vừa một màn hình, không thêm khoảng trống thừa trên dưới. */
 @custom-variant desk (@media (min-width: 64rem) and (pointer: fine));
 
+/* Vùng cuộn không hiện thanh cuộn (vẫn cuộn bằng chuột, bàn phím, cảm ứng). */
+@utility scroll-hidden {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 html {
   -webkit-tap-highlight-color: transparent;
   -webkit-text-size-adjust: 100%;

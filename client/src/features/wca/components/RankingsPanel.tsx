@@ -333,7 +333,7 @@ export function RankingsPanel() {
   const show = controlsFor(view);
   const activeCount = (Object.keys(DEFAULT_FILTERS) as Array<keyof RankingsFilterState>).filter(key => key !== "view" && filters[key] !== DEFAULT_FILTERS[key]).length;
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-col gap-4 sm:gap-5">
+    <div className="mx-auto flex w-full max-w-4xl flex-col gap-4 sm:gap-5 desk:h-full desk:min-h-0">
       <RankingsFilters
         state={filters}
         scopeOptions={scopeOptions}
@@ -341,6 +341,8 @@ export function RankingsPanel() {
         onChange={patch => setFilters(current => ({ ...current, ...patch }))}
         onReset={() => setFilters(current => ({ ...DEFAULT_FILTERS, view: current.view }))}
       />
+      {/* Máy tính: bảng xếp hạng cuộn trong khung riêng, bộ lọc và nguồn dữ liệu đứng yên, trang vừa một màn hình. */}
+      <div className="flex flex-col gap-4 sm:gap-5 desk:-mx-1 desk:min-h-0 desk:flex-1 desk:overflow-y-auto desk:px-1 desk:scroll-hidden">
       <div role="region" aria-label={t(`wcax.view.${view}`)}>
         {view === "top" ? (
           <TopList scope={show.scope ? scope : "world"} eventId={eventId} type={type} query={query} />
@@ -355,6 +357,7 @@ export function RankingsPanel() {
         )}
       </div>
       <GlobalPeopleSearch query={query} />
+      </div>
       {fromExport ? (
         <p className="m-0 px-1 text-xs text-muted">
           {date ? t("wcax.rank.source", { date }) : t("wcax.rank.sourceNoDate")}

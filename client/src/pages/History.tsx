@@ -18,6 +18,8 @@ import { EmptyState, IconButton, Switch, pageContainerClass } from "@/components
 import { Sheet } from "@/components/ui/Sheet";
 import { PageHeader } from "@/components/ui/StudioUI";
 import { normalizeTimerEventId } from "@/lib/timerEvents";
+import { useDesk } from "@/lib/useDesk";
+import { cn } from "@/lib/utils";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { useSolveReplay } from "@/features/timer/lib/useSolveReplay";
 import { Checkbox } from "@/components/ui/Checkbox";
@@ -102,6 +104,9 @@ export default function History() {
   const phaseChart = useMemo(() => phaseTrend(filtered), [filtered]);
   const [visibleCount, setVisibleCount] = useState(HISTORY_PAGE_SIZE);
   const desktop = useMediaQuery("(min-width: 1024px)");
+  /** Máy tính dùng chuột: bảng tổng quan và danh sách nằm hai cột, mỗi cột tự cuộn, chi tiết lượt giải mở trong hộp riêng. */
+  const desk = useDesk();
+  const sidebarDetail = desktop && !desk;
   const phone = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
   /** Điện thoại: chỉ hiện vài lượt gần nhất, ai cần xem đủ thì bấm mở. Bộ lọc cũng gập lại. */
   const [listOpen, setListOpen] = useState(false);
@@ -116,10 +121,10 @@ export default function History() {
   const { openReplay, openAnalysis, dialogs: replayDialogs } = useSolveReplay();
   const groups = useMemo(() => groupSolvesByDay(visibleEntries), [visibleEntries]);
   const activeItem =
-    filtered.find(item => item.id === activeId) ?? (desktop ? filtered[0] : undefined);
+    filtered.find(item => item.id === activeId) ?? (sidebarDetail ? filtered[0] : undefined);
   const openSolve = (item: SolveHistoryEntry) => {
     setActiveId(item.id);
-    if (!desktop) setSheetOpen(true);
+    if (!sidebarDetail) setSheetOpen(true);
   };
   const groupLabel = (time: number) => {
     const now = Date.now();
@@ -259,7 +264,11 @@ export default function History() {
     <HistorySolveDetail
       item={activeItem}
       onPenalty={updatePenalty}
-      onEdit={item => editor.open(item)}
+      onEdit={item => {
+        // Đóng ngăn chi tiết trước để hộp sửa không chồng lên một hộp thoại khác.
+        setSheetOpen(false);
+        editor.open(item);
+      }}
       onDelete={setDeleteTarget}
       onReplay={item => void openReplay(item)}
       onAnalyze={openAnalysis}
@@ -269,55 +278,21 @@ export default function History() {
     <p className="mb-0 text-sm text-muted">{t("history.detail.empty")}</p>
   );
 
-  return (
-    <div className={pageContainerClass("wide")}>
-      <PageHeader quiet className="mt-6" title={t("history.title")} description={t("history.lead")} />
-      <input
-        ref={fileRef}
-        onChange={onImport}
-        accept="application/json,.json"
-        type="file"
-        className="hidden"
-        aria-hidden="true"
-        tabIndex={-1}
-      />
-      <input
-        ref={cstimerFileRef}
-        onChange={onImportCstimer}
-        accept="application/json,.json,.txt,text/plain"
-        type="file"
-        className="hidden"
-        aria-hidden="true"
-        tabIndex={-1}
-      />
-      {importError ? (
-        <div className="mt-3 rounded-card bg-danger-soft px-4 py-3 text-sm text-ink">{importError}</div>
-      ) : null}
-      {cstimerMessage ? (
-        <div className="mt-3 rounded-card bg-success-soft px-4 py-3 text-sm text-ink">{cstimerMessage}</div>
-      ) : null}
-      {entries.length ? (
-        <>
-          <div className="mt-2 flex flex-col gap-6">
-            {layoutPrefs.orderedDefs.map(def => {
-              if (def.id === "summary" && layoutPrefs.isVisible("summary"))
-                return (
-                  <div key="summary">
-                    <HistoryBento filtered={filtered} valid={valid} chart={chart} />
-                  </div>
-                );
-              if (def.id === "phase" && layoutPrefs.isVisible("phase"))
-                return (
-                  <div key="phase">
-                    <HistoryPhaseTrendChart rows={phaseChart} />
-                  </div>
-                );
-              if (def.id !== "list") return null;
-              return (
+  const summaryBlock = (
+    <div key="summary">
+      <HistoryBento filtered={filtered} valid={valid} chart={chart} narrow={desk} />
+    </div>
+  );
+  const phaseBlock = (
+    <div key="phase">
+      <HistoryPhaseTrendChart rows={phaseChart} />
+    </div>
+  );
+  const listBlock = (
                 <div key="list" className="grid grid-cols-12 items-start gap-4 lg:gap-6">
             <section
               aria-labelledby="history-list-heading"
-              className={showDetail ? "col-span-12 lg:col-span-8" : "col-span-12"}
+              className={showDetail && !desk ? "col-span-12 lg:col-span-8" : "col-span-12"}
             >
               <div className="mb-3 flex items-center justify-between gap-2 px-2">
                 <h2 id="history-list-heading" className="m-0 font-display text-xl font-bold tracking-tight text-ink">
@@ -389,7 +364,7 @@ export default function History() {
                             key={item.id}
                             item={item}
                             showEvent={showEvent}
-                            active={activeItem?.id === item.id && (desktop || sheetOpen)}
+                            active={activeItem?.id === item.id && (sidebarDetail || sheetOpen)}
                             checked={selectedIds.has(item.id)}
                             showCheck={selectMode}
                             onOpen={() => openSolve(item)}
@@ -431,7 +406,7 @@ export default function History() {
               )}
             </section>
 
-            {showDetail ? (
+            {showDetail && !desk ? (
             <div className="col-span-12 hidden lg:col-span-4 lg:block">
               <div className="sticky top-24 flex flex-col gap-4">
                 <section className="rounded-card bg-surface p-5 sm:p-6" aria-label={t("history.detail.title")}>
@@ -441,7 +416,56 @@ export default function History() {
             </div>
             ) : null}
                 </div>
-              );
+  );
+
+  const deskSide = layoutPrefs.orderedDefs.filter(def => (def.id === "summary" || def.id === "phase") && layoutPrefs.isVisible(def.id));
+
+  return (
+    <div className={pageContainerClass("wide", desk ? "flex h-full flex-col" : undefined)}>
+      <PageHeader quiet className={desk ? "mt-0 shrink-0" : "mt-6"} title={t("history.title")} description={t("history.lead")} />
+      <input
+        ref={fileRef}
+        onChange={onImport}
+        accept="application/json,.json"
+        type="file"
+        className="hidden"
+        aria-hidden="true"
+        tabIndex={-1}
+      />
+      <input
+        ref={cstimerFileRef}
+        onChange={onImportCstimer}
+        accept="application/json,.json,.txt,text/plain"
+        type="file"
+        className="hidden"
+        aria-hidden="true"
+        tabIndex={-1}
+      />
+      {importError ? (
+        <div className="mt-3 rounded-card bg-danger-soft px-4 py-3 text-sm text-ink">{importError}</div>
+      ) : null}
+      {cstimerMessage ? (
+        <div className="mt-3 rounded-card bg-success-soft px-4 py-3 text-sm text-ink">{cstimerMessage}</div>
+      ) : null}
+      {entries.length && desk ? (
+        <div className="mt-2 grid min-h-0 flex-1 grid-cols-[minmax(0,7fr)_minmax(0,5fr)] grid-rows-[minmax(0,1fr)] gap-6">
+          {deskSide.length ? (
+            <div className="flex min-h-0 flex-col gap-6 overflow-y-auto pb-2 scroll-hidden">
+              {deskSide.map(def => (def.id === "summary" ? summaryBlock : phaseBlock))}
+            </div>
+          ) : null}
+          <div className={cn("min-h-0 overflow-y-auto pb-2 scroll-hidden", !deskSide.length && "col-span-2")}>{listBlock}</div>
+        </div>
+      ) : entries.length ? (
+        <>
+          <div className="mt-2 flex flex-col gap-6">
+            {layoutPrefs.orderedDefs.map(def => {
+              if (def.id === "summary" && layoutPrefs.isVisible("summary"))
+                return summaryBlock;
+              if (def.id === "phase" && layoutPrefs.isVisible("phase"))
+                return phaseBlock;
+              if (def.id !== "list") return null;
+              return listBlock;
             })}
           </div>
         </>
@@ -453,7 +477,7 @@ export default function History() {
           />
         </div>
       )}
-      {!desktop ? (
+      {!sidebarDetail ? (
         <Sheet open={sheetOpen && Boolean(activeItem)} onOpenChange={setSheetOpen} title={t("history.detail.title")}>
           <div className="px-2 pb-2">{detail}</div>
         </Sheet>

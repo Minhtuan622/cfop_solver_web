@@ -350,6 +350,8 @@ export function CatalogExplorer({
           />
         ) : null}
 
+        {/* Trang danh mục riêng trên máy tính: lưới case cuộn trong thẻ, trang vẫn vừa một màn hình. */}
+        <div className={standalone ? "desk:-mx-2 desk:max-h-[calc(100dvh-22rem)] desk:overflow-y-auto desk:px-2 desk:scroll-hidden" : undefined}>
         {openGroup ? (
           <div className="mt-3 sm:mt-4">
             <div className="mb-3 flex flex-wrap items-center gap-2 sm:mb-4">
@@ -426,6 +428,7 @@ export function CatalogExplorer({
             onOpenGroup={openGroupName}
           />
         )}
+        </div>
       </div>
 
       <CatalogPreviewDialog

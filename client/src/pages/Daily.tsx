@@ -70,7 +70,7 @@ export default function Daily() {
   const onComplete = (completion: TimerCompletion) => setPending({ ...completion, penalty: completion.automaticPenalty });
 
   return (
-    <div ref={pageRef} className={pageContainerClass("wide", "max-md:pb-2")}>
+    <div ref={pageRef} className={pageContainerClass("wide", "max-md:pb-2 desk:flex desk:h-full desk:flex-col")}>
       <CompetitionTabs active="daily" />
       <PageHeader quiet className="mt-4" compactOnMobile title={t("daily.title")} description={t("daily.description", { date: today.data?.dateKey ?? "" })} />
 
@@ -110,7 +110,7 @@ export default function Daily() {
       <IconButton label={t("layout.open")} icon={<LayoutGrid aria-hidden="true" />} onClick={() => setLayoutOpen(true)} className="inline-flex size-9 shrink-0 items-center justify-center rounded-full text-muted transition hover:bg-surface-2" />
       </div>
 
-      <div className="mb-6 flex items-center justify-center gap-2 max-sm:hidden short:!hidden pad:mb-4">
+      <div className="mb-6 flex items-center justify-center gap-2 max-sm:hidden short:!hidden pad:mb-4 desk:mb-4 desk:shrink-0">
       {/* Máy tính bảng: một hàng vuốt ngang thay vì hai, ba hàng nút. */}
       <div role="tablist" aria-label={t("daily.events")} className="flex flex-wrap justify-center gap-2 coarse:min-w-0 coarse:flex-nowrap coarse:justify-start coarse:[&>*]:shrink-0 coarse:overflow-x-auto coarse:scrollbar-none">
         {DAILY_EVENTS.map(id => (
@@ -134,15 +134,15 @@ export default function Daily() {
       <IconButton label={t("layout.open")} icon={<LayoutGrid aria-hidden="true" />} onClick={() => setLayoutOpen(true)} className="inline-flex size-9 shrink-0 items-center justify-center rounded-full text-muted transition hover:bg-surface-2" />
       </div>
 
-      <div className="grid gap-6 max-sm:gap-3 sm:gap-8 lg:grid-cols-12 lg:items-start lg:gap-x-12">
+      <div className="grid gap-6 max-sm:gap-3 sm:gap-8 lg:grid-cols-12 lg:items-start lg:gap-x-12 desk:lg:min-h-0 desk:lg:flex-1 desk:lg:grid-rows-[auto_minmax(0,1fr)] desk:lg:gap-y-6">
         <div className="flex min-w-0 flex-col gap-6 max-sm:gap-3 sm:gap-8 lg:contents sm:max-lg:portrait:grid sm:max-lg:portrait:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] sm:max-lg:portrait:gap-4">
-          <section aria-label={t("daily.scramble")} className="flex flex-col items-center text-center lg:sticky lg:top-24 lg:col-span-5 lg:row-span-2 lg:rounded-card lg:bg-surface lg:p-8 sm:max-lg:portrait:justify-center sm:max-lg:portrait:rounded-card sm:max-lg:portrait:bg-surface sm:max-lg:portrait:p-5">
+          <section aria-label={t("daily.scramble")} className="flex flex-col items-center text-center lg:sticky lg:top-24 desk:!top-2 lg:col-span-5 lg:row-span-2 lg:rounded-card lg:bg-surface lg:p-8 desk:lg:p-6 sm:max-lg:portrait:justify-center sm:max-lg:portrait:rounded-card sm:max-lg:portrait:bg-surface sm:max-lg:portrait:p-5">
             <h2 className="sr-only">{t("daily.scramble")}</h2>
             {scrambleQuery.data ? (
               <>
                 <p className="m-0 max-w-2xl text-balance break-words font-mono text-lg font-semibold leading-relaxed tracking-wide text-ink sm:text-2xl sm:max-lg:portrait:text-lg">{scrambleQuery.data.scramble}</p>
                 <p className="m-0 mt-2 text-xs text-muted max-sm:hidden pad:hidden sm:max-lg:portrait:hidden">{t("daily.scrambleNote")}</p>
-                <div className="mt-4 h-56 w-full max-w-xs max-sm:mt-2 sm:mt-6 sm:h-64 lg:h-80 lg:max-w-sm sm:max-lg:portrait:mt-4 sm:max-lg:portrait:h-52" style={phone ? { height: previewHeight } : undefined}>
+                <div className="mt-4 h-56 w-full max-w-xs max-sm:mt-2 sm:mt-6 sm:h-64 lg:h-80 lg:max-w-sm desk:lg:mt-4 desk:lg:h-64 sm:max-lg:portrait:mt-4 sm:max-lg:portrait:h-52" style={phone ? { height: previewHeight } : undefined}>
                   <PuzzleScramblePreview eventId={eventId as TimerEventId} scramble={scrambleQuery.data.scramble} language={language} toggleSideOnPhone />
                 </div>
               </>
@@ -200,7 +200,7 @@ export default function Daily() {
           </SectionCard>
         </div>
 
-        <div className="flex min-w-0 flex-col gap-4 lg:col-span-7 lg:col-start-6">
+        <div className="flex min-w-0 flex-col gap-4 lg:col-span-7 lg:col-start-6 desk:lg:max-h-full desk:lg:overflow-y-auto desk:lg:pb-2 desk:lg:scroll-hidden">
           {layoutPrefs.orderedDefs.map(def => {
             if (!layoutPrefs.isVisible(def.id)) return null;
             if (def.id === "streak")

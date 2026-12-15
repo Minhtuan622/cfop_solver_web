@@ -56,10 +56,13 @@ export function HistoryBento({
   filtered,
   valid,
   chart,
+  narrow = false,
 }: {
   filtered: SolveHistoryEntry[];
   valid: number[];
   chart: HistoryTrendPoint[];
+  /** Nằm trong cột hẹp (bố cục máy tính một màn hình): lưới 6 cột để ô số không bị bóp. */
+  narrow?: boolean;
 }) {
   const { t } = useLanguage();
   const best = valid.length ? Math.min(...valid) : null;
@@ -76,22 +79,27 @@ export function HistoryBento({
   const dnf = filtered.filter(item => item.penalty === "DNF").length;
   const plusTwo = filtered.filter(item => item.penalty === "+2").length;
 
+  /** Cách chia cột của từng ô: lưới 12 cột khi rộng cả trang, 6 cột khi nằm trong cột hẹp. */
+  const span = narrow
+    ? { chart: "lg:col-span-4 lg:row-span-2", stat: "lg:col-span-2", half: "lg:col-span-3", phase: "lg:col-span-3" }
+    : { chart: "lg:col-span-8 lg:row-span-2", stat: "lg:col-span-2", half: "lg:col-span-4", phase: "lg:col-span-4 pad:lg:col-span-8" };
+
   return (
-    <section aria-label={t("history.metricsLabel")} className="grid grid-cols-2 gap-3 lg:grid-cols-12 lg:gap-4">
+    <section aria-label={t("history.metricsLabel")} className={cn("grid grid-cols-2 gap-3 lg:gap-4", narrow ? "lg:grid-cols-6" : "lg:grid-cols-12")}>
       <HistoryTrendChart
         chart={chart}
-        className="col-span-2 lg:col-span-8 lg:row-span-2"
+        className={cn("col-span-2", span.chart)}
         chartClassName="sm:h-64 lg:h-auto lg:min-h-64 lg:flex-1"
       />
-      <div className={cn(tile, "bg-ink text-canvas lg:col-span-2")}>
+      <div className={cn(tile, "bg-ink text-canvas", span.stat)}>
         <p className={cn(labelClass, "text-canvas/75")}>{t("history.bestSingle")}</p>
         <p className={cn(bigNumber, "text-3xl sm:text-4xl lg:text-2xl xl:text-3xl 2xl:text-4xl")}>{best === null ? "—" : short(best)}</p>
       </div>
-      <div className={cn(tile, "bg-surface lg:col-span-2")}>
+      <div className={cn(tile, "bg-surface", span.stat)}>
         <p className={cn(labelClass, "text-muted")}>{t("history.filteredAverage")}</p>
         <p className={cn(bigNumber, "text-3xl text-ink sm:text-4xl lg:text-2xl xl:text-3xl 2xl:text-4xl")}>{mean === null ? "—" : short(mean)}</p>
       </div>
-      <div className={cn(tile, "col-span-2 flex items-center justify-between gap-4 bg-tile-yellow text-on-tile-light lg:col-span-4")}>
+      <div className={cn(tile, "col-span-2 flex items-center justify-between gap-4 bg-tile-yellow text-on-tile-light", span.half)}>
         <div>
           <p className={labelClass}>{t("history.bento.compare", { count: COMPARE_WINDOW })}</p>
           <p className="m-0 mt-1 text-sm">
@@ -103,7 +111,7 @@ export function HistoryBento({
         </p>
       </div>
 
-      <div className={cn(tile, "col-span-2 flex flex-col bg-surface lg:col-span-4")}>
+      <div className={cn(tile, "col-span-2 flex flex-col bg-surface", span.half)}>
         <p className={cn(labelClass, "text-muted")}>{t("history.bento.distribution")}</p>
         {dist ? (
           <>
@@ -125,7 +133,7 @@ export function HistoryBento({
         )}
       </div>
 
-      <div className={cn(tile, "col-span-2 bg-surface lg:col-span-4 pad:lg:col-span-8")}>
+      <div className={cn(tile, "col-span-2 bg-surface", span.phase)}>
         <p className={cn(labelClass, "text-muted")}>{phases ? t("history.bento.phases") : t("history.validSolves")}</p>
         {phases ? (
           <>
@@ -159,7 +167,7 @@ export function HistoryBento({
       </div>
 
       {/* Trên điện thoại và máy tính bảng, dòng "Hôm nay" đầu danh sách lượt giải đã có số lượt và lượt tốt nhất, ẩn thẻ này để khỏi trùng. */}
-      <div className={cn(tile, "col-span-2 flex flex-col justify-between bg-tile-blue text-on-tile lg:col-span-4 max-md:hidden short:hidden pad:hidden")}>
+      <div className={cn(tile, "col-span-2 flex flex-col justify-between bg-tile-blue text-on-tile max-md:hidden short:hidden pad:hidden", span.half)}>
         <p className={labelClass}>{t("history.today")}</p>
         <div className="mt-4 flex items-end justify-between gap-4">
           <p className={cn(bigNumber, "text-4xl sm:text-5xl")}>{t("history.bento.solves", { count: today.length })}</p>

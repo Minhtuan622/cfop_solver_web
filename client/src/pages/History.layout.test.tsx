@@ -29,7 +29,15 @@ vi.mock("@/lib/timerEvents", () => ({ TIMER_EVENTS: [{ id: "333", labelVi: "3×3
 vi.mock("@/lib/solutionNotation", () => ({ hasSolutionPreview: () => false, supportsSolutionInput: () => true, tokenizeSolution: (_: string, s: string) => s.split(/\s+/).filter(Boolean), solutionNotationFor: () => ({ kind: "none" }) }));
 vi.mock("@/lib/solveHistory", () => ({ readSolveHistory: () => entries, effectiveTime: (entry: { elapsedMs: number; penalty: string }) => entry.penalty === "DNF" ? null : entry.elapsedMs, exportSolveHistory: () => entries, importSolveHistory: () => entries, formatSolveResult: (entry: { elapsedMs: number }) => `${entry.elapsedMs / 1000}s`, formatSolveTime: (value: number) => `${value / 1000}s`, updateSolveHistory: () => entries, deleteSolveHistory: () => entries, deleteSolveHistoryMany: () => entries }));
 
-beforeEach(() => localStorage.clear());
+function stubMatchMedia(matches: boolean) {
+  window.matchMedia = ((query: string) => ({ matches, media: query, onchange: null, addEventListener: () => undefined, removeEventListener: () => undefined, addListener: () => undefined, removeListener: () => undefined, dispatchEvent: () => false })) as typeof window.matchMedia;
+}
+
+// Mặc định là màn hình không phải máy tính (có cột chi tiết); ca máy tính tự bật lại.
+beforeEach(() => {
+  localStorage.clear();
+  stubMatchMedia(false);
+});
 afterEach(cleanup);
 
 const setLayout = (value: unknown) => localStorage.setItem("cfop-layout-v1", JSON.stringify({ history: value }));
@@ -65,6 +73,14 @@ describe("History bố cục tùy chỉnh", () => {
     render(<History />);
     const list = screen.getByRole("heading", { name: new RegExp(translate("vi", "history.listLabel")) });
     expect(list.compareDocumentPosition(metrics() as Node) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("on desktop keeps charts and list on one screen and opens solve details in a dialog", () => {
+    stubMatchMedia(true);
+    render(<History />);
+    expect(metrics()).toBeTruthy();
+    expect(screen.getByText("R U R' U'")).toBeTruthy();
+    expect(detailPanel()).toBeNull();
   });
 
   it("keeps a space between the list heading and its count", () => {

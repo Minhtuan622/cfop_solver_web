@@ -23,7 +23,12 @@ test("nhập solution: tự nhận diện case OLL và gợi ý công thức th�
     window.localStorage.setItem("cfop-solve-history-v1", JSON.stringify([solve]));
   }, SOLVE);
   await page.goto("/history");
-  await page.getByRole("button", { name: /Sửa|Chỉnh sửa/ }).first().click();
+  const edit = page.getByRole("button", { name: /Sửa|Chỉnh sửa/ }).first();
+  // Màn hình máy tính mở chi tiết lượt giải trong hộp thoại: chọn lượt giải trước rồi mới có nút Sửa.
+  if (!(await edit.isVisible())) {
+    await page.locator("li > button").filter({ hasText: /12[.,]00/ }).first().click();
+  }
+  await edit.click();
   const dialog = page.getByRole("dialog");
 
   const steps = dialog.locator("section[aria-live=polite] li");

@@ -1,11 +1,28 @@
 import "@testing-library/jest-dom/vitest";
-import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { translate } from "@/lib/i18n";
 import "@/lib/i18n/learnPack";
 import { LearnPath } from "./LearnPath";
 
-beforeEach(() => localStorage.clear());
+/** Bật hoặc tắt bố cục máy tính (màn rộng, chuột) cho useDesk. */
+function stubMatchMedia(matches: boolean) {
+  vi.stubGlobal("matchMedia", (query: string) => ({
+    matches: query.includes("pointer: fine") ? matches : false,
+    media: query,
+    onchange: null,
+    addEventListener: () => undefined,
+    removeEventListener: () => undefined,
+    addListener: () => undefined,
+    removeListener: () => undefined,
+    dispatchEvent: () => false,
+  }));
+}
+
+beforeEach(() => {
+  localStorage.clear();
+  stubMatchMedia(false);
+});
 afterEach(cleanup);
 
 const setLayout = (value: unknown) => localStorage.setItem("cfop-layout-v1", JSON.stringify({ learn: value }));
@@ -31,5 +48,25 @@ describe("Learn bố cục tùy chỉnh", () => {
     render(<LearnPath />);
     expect(next()).toBeNull();
     expect(progress()).toBeTruthy();
+  });
+});
+
+describe("Learn trên máy tính", () => {
+  it("shows one stage at a time and switches with the stage tabs", () => {
+    stubMatchMedia(true);
+    render(<LearnPath />);
+    const stage0 = translate("vi", "learn.stage.0.title");
+    const stage1 = translate("vi", "learn.stage.1.title");
+    expect(screen.getByRole("heading", { name: stage0 })).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: stage1 })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: translate("vi", "learn.path.stageLabel", { n: 1 }) }));
+    expect(screen.getByRole("heading", { name: stage1 })).toBeTruthy();
+    expect(screen.queryByRole("heading", { name: stage0 })).toBeNull();
+  });
+
+  it("lists every stage below a phone or tablet layout", () => {
+    render(<LearnPath />);
+    expect(screen.getByRole("heading", { name: translate("vi", "learn.stage.0.title") })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: translate("vi", "learn.stage.1.title") })).toBeTruthy();
   });
 });

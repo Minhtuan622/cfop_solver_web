@@ -35,8 +35,8 @@ export default function Learn() {
   const tab: LearnTab = params?.tab === "review" ? "review" : params?.tab === "catalog" ? "catalog" : params?.tab === "solve" ? "solve" : "path";
 
   return (
-    <div>
-      <div className={pageGutterClass("wide", "pt-4 max-md:pt-0")}>
+    <div className="desk:flex desk:h-full desk:min-h-0 desk:flex-col">
+      <div className={pageGutterClass("wide", "pt-4 max-md:pt-0 desk:shrink-0 desk:pt-0")}>
         {tab === "solve" ? null : <h1 className="sr-only">{t("learn.title")}</h1>}
         <div className="max-w-full overflow-x-auto">
         <PageTabs
@@ -51,19 +51,21 @@ export default function Learn() {
         />
         </div>
       </div>
+      <div className="desk:min-h-0 desk:flex-1">
       <Suspense fallback={<SkeletonCard />}>
         {tab === "path" ? (
           <LearnPath />
         ) : tab === "catalog" ? (
           <LastLayerCatalogPage />
         ) : tab === "review" ? (
-          <div className={pageContainerClass("default", "max-md:pb-2")}>
+          <div className={pageContainerClass("default", "max-md:pb-2 desk:h-full")}>
             <LastLayerStudyLab language={language} />
           </div>
         ) : (
           <Home />
         )}
       </Suspense>
+      </div>
     </div>
   );
 }
