@@ -135,14 +135,14 @@ export default function WcaCompetitions() {
   };
 
   return (
-    <div className={pageContainerClass("wide")}>
+    <div className={pageContainerClass("wide", tab === "rankings" ? "desk:flex desk:h-full desk:flex-col" : undefined)}>
       <PageHeader
         quiet
         title={t("wca.title")}
         description={t("wca.description")}
         compactOnMobile
       />
-      <div className="mb-3 flex justify-center sm:mb-6">
+      <div className="mb-3 flex justify-center sm:mb-6 desk:mb-4 desk:shrink-0">
         {phone ? (
           <PillTabs
             className="w-full"
@@ -175,7 +175,7 @@ export default function WcaCompetitions() {
         )}
       </div>
       {tab === "rankings" ? (
-        <div role="tabpanel" id="wca-panel-rankings" aria-labelledby="wca-tab-rankings">
+        <div role="tabpanel" id="wca-panel-rankings" aria-labelledby="wca-tab-rankings" className="desk:min-h-0 desk:flex-1">
           <RankingsPanel />
         </div>
       ) : tab === "community" ? (

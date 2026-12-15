@@ -204,18 +204,18 @@ export function PageSplit({
 }) {
   return (
     <div className={cn("grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16 xl:gap-24", className)}>
-      <header className="min-w-0 lg:sticky lg:top-24 lg:self-start lg:pt-6">
+      <header className="min-w-0 lg:sticky lg:top-24 lg:self-start lg:pt-6 desk:!pt-2">
         {eyebrow ? <p className="m-0 mb-3 text-sm font-semibold text-muted">{eyebrow}</p> : null}
-        <h1 className="m-0 text-balance font-display text-4xl font-bold leading-[0.98] tracking-tight text-ink sm:text-6xl xl:text-7xl short:!text-4xl">
+        <h1 className="m-0 text-balance font-display text-4xl font-bold leading-[0.98] tracking-tight text-ink sm:text-6xl xl:text-7xl short:!text-4xl desk:!text-5xl">
           {title}
         </h1>
         {description ? (
           <p className="m-0 mt-4 max-w-md text-base leading-relaxed text-muted max-sm:hidden sm:text-lg">{description}</p>
         ) : null}
         {actions ? <div className="mt-5 flex flex-wrap items-center gap-2">{actions}</div> : null}
-        {side ? <div className="mt-6 lg:mt-10">{side}</div> : null}
+        {side ? <div className="mt-6 lg:mt-10 desk:!mt-6">{side}</div> : null}
       </header>
-      <div className="min-w-0 lg:pt-6">{children}</div>
+      <div className="min-w-0 lg:pt-6 desk:!pt-2">{children}</div>
     </div>
   );
 }

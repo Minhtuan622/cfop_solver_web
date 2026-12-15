@@ -29,6 +29,8 @@ export function ScrollToTop() {
     // Liên kết tới một mục trong trang (#…) thì để trang tự cuộn tới đó.
     if (window.location.hash) return;
     window.scrollTo({ top: 0, left: 0 });
+    // Trên máy tính, phần nội dung cuộn trong khung riêng (xem AppShell), nên đưa khung đó lên đầu luôn.
+    document.querySelector<HTMLElement>("[data-page-scroll]")?.scrollTo?.({ top: 0, left: 0 });
   }, [path]);
 
   return null;

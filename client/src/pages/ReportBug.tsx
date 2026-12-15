@@ -22,6 +22,7 @@ import {
 } from "@/features/info/lib/bugReport";
 import { ISSUES_URL } from "@/features/info/lib/links";
 import { useMediaQuery } from "@/lib/useMediaQuery";
+import { useDesk } from "@/lib/useDesk";
 import { errorMessage } from "@/lib/apiError";
 import { useTRPC } from "@/lib/trpc";
 
@@ -62,6 +63,7 @@ export default function ReportBug() {
   );
   const ready = isReportReady(input);
   const wide = useMediaQuery("(min-width: 1024px)");
+  const desk = useDesk();
 
   const openIssue = () => {
     window.open(buildIssueUrl(input), "_blank", "noopener,noreferrer");
@@ -138,8 +140,8 @@ export default function ReportBug() {
               </Button>
             </section>
           ) : (
-          <section aria-labelledby="report-form-title" className="rounded-card bg-surface p-5 sm:p-7">
-            <div className="mb-5 flex items-center gap-3">
+          <section aria-labelledby="report-form-title" className="rounded-card bg-surface p-5 sm:p-7 desk:!p-6">
+            <div className="mb-5 flex items-center gap-3 desk:mb-4">
               <Bug className="size-6 shrink-0 text-primary" aria-hidden="true" />
               <h2 id="report-form-title" className="m-0 font-display text-2xl font-bold tracking-tight text-ink">
                 {t("report.form.title")}
@@ -152,6 +154,7 @@ export default function ReportBug() {
                 if (ready) send();
               }}
             >
+              <div className="flex flex-col gap-4 desk:grid desk:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
               <Field id="report-category" label={t("report.category")}>
                 <Select id="report-category" value={category} onChange={event => setCategory(event.target.value as BugCategory)}>
                   {BUG_CATEGORIES.map(id => (
@@ -170,10 +173,12 @@ export default function ReportBug() {
                   placeholder={t("report.summaryPlaceholder")}
                 />
               </Field>
+              </div>
+              <div className="flex flex-col gap-4 desk:grid desk:grid-cols-2">
               <Field id="report-steps" label={t("report.steps")} hint={t("report.stepsHint")} required>
                 <Textarea
                   id="report-steps"
-                  rows={6}
+                  rows={desk ? 5 : 6}
                   maxLength={TEXT_MAX}
                   value={steps}
                   onChange={event => setSteps(event.target.value)}
@@ -183,12 +188,13 @@ export default function ReportBug() {
               <Field id="report-expected" label={t("report.expected")}>
                 <Textarea
                   id="report-expected"
-                  rows={3}
+                  rows={desk ? 5 : 3}
                   maxLength={TEXT_MAX}
                   value={expected}
                   onChange={event => setExpected(event.target.value)}
                 />
               </Field>
+              </div>
               {byEmail ? (
                 <Field id="report-contact" label={t("report.contact")} hint={t("report.contactHint")}>
                   <Input id="report-contact" type="email" autoComplete="email" maxLength={320} value={contact} onChange={event => setContact(event.target.value)} />

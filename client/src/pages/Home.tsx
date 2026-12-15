@@ -872,7 +872,7 @@ export default function Home() {
   );
 
   const wizardHeader = (
-    <section className="mb-5 mt-2 sm:mb-8">
+    <section className="mb-5 mt-2 sm:mb-8 desk:mb-4 desk:mt-0">
       <div className="flex flex-col items-center gap-5 text-center sm:gap-7">
         <h1 className="sr-only">{t("home.title.solve")}</h1>
         <SolverWizardStepper

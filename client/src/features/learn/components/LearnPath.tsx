@@ -102,9 +102,9 @@ export function LearnPath() {
   };
 
   return (
-    <div className={pageGutterClass("wide", "py-3 pb-24 sm:py-6 lg:pb-12")}>
-      <div className="grid gap-3 sm:gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16 xl:gap-24">
-      <div className="flex flex-col gap-3 sm:gap-6 lg:sticky lg:top-24 lg:self-start">
+    <div className={pageGutterClass("wide", "py-3 pb-24 sm:py-6 lg:pb-12 desk:h-full desk:!pb-0 desk:!pt-4")}>
+      <div className="grid gap-3 sm:gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16 xl:gap-24 desk:h-full desk:grid-rows-[minmax(0,1fr)]">
+      <div className="flex flex-col gap-3 sm:gap-6 lg:sticky lg:top-24 lg:self-start desk:max-h-full desk:overflow-y-auto desk:scroll-hidden">
       <header className="flex flex-col items-center gap-2 text-center lg:items-start lg:text-left">
         <div className="flex flex-row flex-wrap items-center justify-center gap-2 sm:flex-col lg:items-start short:!flex-row">
         <PillTabs<TrackGroupId>
@@ -131,7 +131,7 @@ export function LearnPath() {
         <IconButton label={t("layout.open")} icon={<LayoutGrid aria-hidden="true" />} onClick={() => setLayoutOpen(true)} className="inline-flex size-9 shrink-0 items-center justify-center rounded-full text-muted transition hover:bg-surface-2" />
         </div>
         </div>
-        <h2 className="m-0 mt-6 text-balance font-display text-3xl font-bold leading-[1.02] tracking-tight text-ink sm:text-5xl xl:text-6xl max-md:mt-2 max-md:text-xl max-md:leading-tight short:!mt-2 short:!text-xl">
+        <h2 className="m-0 mt-6 text-balance font-display text-3xl font-bold leading-[1.02] tracking-tight text-ink sm:text-5xl xl:text-6xl desk:!mt-3 desk:!text-5xl max-md:mt-2 max-md:text-xl max-md:leading-tight short:!mt-2 short:!text-xl">
           {t(track === "333" ? "learn.path.title" : `learn.path.title.${track}`)}
         </h2>
         {layoutPrefs.isVisible("progress") ? (
@@ -173,7 +173,8 @@ export function LearnPath() {
       ) : null}
       </div>
 
-      <div className="flex flex-col gap-3 sm:gap-8">
+      {/* Máy tính: danh sách chặng cuộn trong cột của nó, cột trái đứng yên, cả trang vừa một màn hình. */}
+      <div className="flex flex-col gap-3 sm:gap-8 desk:min-h-0 desk:overflow-y-auto desk:scroll-hidden desk:pb-6">
 
       {TRACK_STAGES[track].map(stage => {
         const counts = stageProgress(progress, stage.id, track);

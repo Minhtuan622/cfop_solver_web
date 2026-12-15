@@ -578,7 +578,7 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
   );
 
   return (
-    <div>
+    <div className="desk:flex desk:h-full desk:min-h-0 desk:flex-col">
       <PageHeader
         quiet
         compactOnMobile
@@ -631,8 +631,15 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
       />
 
       {/* Cùng một cây ở cả hai bố cục: xoay iPad qua lại mốc màn hình rộng không gắn lại phần luyện nên không mất phiên đang chạy. */}
-      <div className={wide ? "mt-2 grid grid-cols-[16rem_minmax(0,1fr)] items-start gap-6" : undefined}>
+      <div
+        className={
+          wide
+            ? "mt-2 grid grid-cols-[16rem_minmax(0,1fr)] items-start gap-6 desk:min-h-0 desk:flex-1 desk:grid-rows-[minmax(0,1fr)] desk:items-stretch"
+            : undefined
+        }
+      >
         {wide ? (
+          <div className="desk:min-h-0 desk:overflow-y-auto desk:scroll-hidden">
           <StudySidebar
             view={studyView}
             onViewChange={setStudyView}
@@ -647,8 +654,9 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
             progress={laneProgress}
             footer={backupMenu}
           />
+          </div>
         ) : null}
-        <div className="min-w-0">{body}</div>
+        <div className="min-w-0 desk:min-h-0 desk:overflow-y-auto desk:pb-4 desk:scroll-hidden">{body}</div>
       </div>
     </div>
   );

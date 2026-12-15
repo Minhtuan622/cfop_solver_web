@@ -382,9 +382,9 @@ export default function PlayPage() {
   const puzzleEntries = entries.filter(entry => playEntryPuzzle(entry) === puzzle);
 
   return (
-    <div className={pageContainerClass("wide", "max-md:pb-2")}>
+    <div className={pageContainerClass("wide", "max-md:pb-2 desk:flex desk:h-full desk:flex-col")}>
       <h1 className="sr-only sm:hidden">{t("play.title")}</h1>
-      <div className="max-sm:hidden">
+      <div className="max-sm:hidden desk:shrink-0">
       <PageHeader
         quiet
         title={t("play.title")}
@@ -392,8 +392,8 @@ export default function PlayPage() {
       />
       </div>
 
-      <div className="grid grid-cols-12 gap-3 sm:gap-6 max-sm:mt-1">
-        <section className={asideBlocks.length ? "col-span-12 xl:col-span-8" : "col-span-12"}>
+      <div className="grid grid-cols-12 gap-3 sm:gap-6 max-sm:mt-1 xl:desk:min-h-0 xl:desk:flex-1 xl:desk:grid-rows-[minmax(0,1fr)]">
+        <section className={cn(asideBlocks.length ? "col-span-12 xl:col-span-8" : "col-span-12", "xl:desk:min-h-0 xl:desk:overflow-y-auto xl:desk:scroll-hidden")}>
           <div ref={playContentRef} className="sm:px-2">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2">
@@ -550,7 +550,7 @@ export default function PlayPage() {
         </section>
 
         {asideBlocks.length ? (
-          <aside className="col-span-12 flex flex-col gap-6 max-sm:hidden xl:col-span-4">
+          <aside className="col-span-12 flex flex-col gap-6 max-sm:hidden xl:col-span-4 xl:desk:min-h-0 xl:desk:overflow-y-auto xl:desk:pb-2 xl:desk:scroll-hidden">
             {asideBlocks.map(def =>
               def.id === "history" ? (
                 <PlayHistoryPanel

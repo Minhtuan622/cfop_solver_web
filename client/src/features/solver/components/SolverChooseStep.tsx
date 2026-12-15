@@ -96,9 +96,9 @@ export function SolverChooseStep({
     );
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 lg:max-w-none">
+    <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 lg:max-w-none desk:gap-3">
       <div
-        className="flex flex-col gap-2 lg:grid lg:grid-cols-3 lg:gap-4"
+        className="flex flex-col gap-2 lg:grid lg:grid-cols-3 lg:gap-4 desk:lg:gap-3"
         role="group"
         aria-label={t("solverWizard.choiceLabel")}
       >
@@ -111,12 +111,12 @@ export function SolverChooseStep({
               aria-pressed={active}
               onClick={() => onSelect(method.id)}
               className={cn(
-                "flex flex-col gap-1.5 rounded-card p-4 text-left transition-[background-color,transform] focus-visible:ring-4 focus-visible:ring-primary/20 sm:px-6 sm:py-5 lg:min-h-52 lg:gap-3 lg:p-7 lg:hover:-translate-y-1",
+                "flex flex-col gap-1.5 rounded-card p-4 text-left transition-[background-color,transform] focus-visible:ring-4 focus-visible:ring-primary/20 sm:px-6 sm:py-5 lg:min-h-52 lg:gap-3 lg:p-7 lg:hover:-translate-y-1 desk:lg:min-h-0 desk:lg:gap-2 desk:lg:p-5",
                 active ? "bg-primary-soft" : "bg-surface hover:bg-surface-2"
               )}
             >
               <span className="flex flex-wrap items-center justify-between gap-2 lg:order-2">
-                <span className="text-lg font-semibold tracking-tight text-ink lg:font-display lg:text-3xl lg:font-bold">
+                <span className="text-lg font-semibold tracking-tight text-ink lg:font-display lg:text-3xl lg:font-bold desk:lg:text-2xl">
                   {t(method.labelKey)}
                 </span>
                 {method.badgeKey ? (
@@ -153,7 +153,7 @@ export function SolverChooseStep({
         </div>
       </SolverDetails>
 
-      <div className="mt-2 flex justify-center">
+      <div className="mt-2 flex justify-center desk:mt-0">
         <Button type="button" variant="primary" size="lg" className="max-sm:w-full" onClick={onContinue}>
           {t("solverWizard.continue")}
         </Button>
