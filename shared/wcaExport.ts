@@ -4,7 +4,7 @@ export const EXPORT_EVENT_IDS = [
 ] as const;
 export type ExportEventId = (typeof EXPORT_EVENT_IDS)[number];
 export type ExportRankType = "single" | "average";
-/** "world" or an ISO2 country code ("VN", "US", ...). */
+/** "world", an ISO2 country code ("VN", "US", ...) or a WCA continent id ("_Asia"). */
 export type ExportScope = "world" | (string & {});
 
 export type ExportRankEntry = { rank: number; personId: string; name: string; countryIso2: string; best: number };
@@ -25,7 +25,7 @@ export type ExportVnStats = {
   biggestCompetitions: ExportBigCompetition[];
 };
 
-export type ExportMeta = { exportDate: string; formatVersion: string; ingestedAt: number; scrambles?: boolean; countryRanks?: boolean };
+export type ExportMeta = { exportDate: string; formatVersion: string; ingestedAt: number; scrambles?: boolean; countryRanks?: boolean; continentRanks?: boolean };
 
 /** Official scrambles of one finished competition: events in WCA order, rounds in play order, groups A, B, ... */
 export type ExportScrambleGroup = { id: string; scrambles: string[]; extras: string[] };

@@ -43,6 +43,14 @@
 
   --placeholder: #5f554c;
 
+  --medal-gold: #e8c15a;
+  --medal-gold-soft: #f6ecd0;
+  --medal-silver: #c7ccd2;
+  --medal-silver-soft: #e6e6e1;
+  --medal-bronze: #dba27a;
+  --medal-bronze-soft: #f3e0d0;
+  --on-medal: #2a2420;
+
   --phase-cross: #2563eb;
   --phase-f2l: #0c7e57;
   --phase-oll: #d9a406;
@@ -128,6 +136,14 @@
 
   --placeholder: #aaa195;
 
+  --medal-gold: #e8c15a;
+  --medal-gold-soft: #352e19;
+  --medal-silver: #c7ccd2;
+  --medal-silver-soft: #2d2f31;
+  --medal-bronze: #d89a6c;
+  --medal-bronze-soft: #36281e;
+  --on-medal: #1c1a18;
+
   --phase-cross: #7aa2ff;
   --phase-f2l: #34d399;
   --phase-oll: #fbbf24;
@@ -209,6 +225,13 @@
   --color-on-danger: var(--on-danger);
   --color-on-warning: var(--on-warning);
   --color-placeholder: var(--placeholder);
+  --color-medal-gold: var(--medal-gold);
+  --color-medal-gold-soft: var(--medal-gold-soft);
+  --color-medal-silver: var(--medal-silver);
+  --color-medal-silver-soft: var(--medal-silver-soft);
+  --color-medal-bronze: var(--medal-bronze);
+  --color-medal-bronze-soft: var(--medal-bronze-soft);
+  --color-on-medal: var(--on-medal);
   --color-tile-red: var(--tile-red);
   --color-tile-orange: var(--tile-orange);
   --color-tile-green: var(--tile-green);
@@ -406,6 +429,8 @@ html[data-kb="open"] [data-kb-hide] {
 @custom-variant short (@media (orientation: landscape) and (max-height: 540px) and (pointer: coarse));
 /* Máy tính bảng: màn cảm ứng từ 768px trở lên (iPad dọc và ngang). */
 @custom-variant pad (@media (min-width: 48rem) and (pointer: coarse));
+/* Máy tính dùng chuột, màn từ 1024px: trang phải vừa một màn hình, không thêm khoảng trống thừa trên dưới. */
+@custom-variant desk (@media (min-width: 64rem) and (pointer: fine));
 
 html {
   -webkit-tap-highlight-color: transparent;
