@@ -79,7 +79,7 @@ export default function About() {
             <li key={feature.id} className="flex">
               <Link
                 href={feature.href}
-                className="flex w-full flex-col gap-4 rounded-card bg-surface p-5 transition-colors hover:bg-menu sm:p-6 desk:gap-3 desk:!p-4"
+                className="flex w-full flex-col gap-4 rounded-card bg-surface p-5 transition-colors hover:bg-menu sm:p-6 desk:flex-row desk:items-start desk:gap-3 desk:!p-4"
               >
                 <InfoIconBox icon={feature.icon} />
                 <span className="min-w-0">
