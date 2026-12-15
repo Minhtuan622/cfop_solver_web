@@ -14,10 +14,19 @@ import { flagEmoji } from "../lib/wcaCalendar";
 export const RANKING_VIEWS = ["top", "records", "recent", "history", "stats"] as const;
 export type RankingView = (typeof RANKING_VIEWS)[number];
 
+export const CONTINENT_IDS = ["_Asia", "_Europe", "_North America", "_South America", "_Africa", "_Oceania"] as const;
+
 export type ScopeOptions = {
-  continents: ReadonlyArray<{ id: string }>;
-  countries: ReadonlyArray<{ iso2: string; name: string }>;
+  countries: ReadonlyArray<{ iso2: string; name: string; continentId?: string }>;
 };
+
+/** Splits a scope ("world", a continent id or an ISO2 code) into the values of the continent and country dropdowns. */
+export function splitScope(scope: string, countries: ScopeOptions["countries"]): { continent: string; country: string } {
+  if (scope === "world") return { continent: "world", country: "" };
+  if (scope.startsWith("_")) return { continent: scope, country: "" };
+  const continent = countries.find(item => item.iso2 === scope)?.continentId;
+  return { continent: continent ?? "world", country: scope };
+}
 
 export type RankingsFilterState = {
   view: RankingView;
@@ -33,31 +42,37 @@ export type RankingsFilterState = {
 export function controlsFor(view: RankingView) {
   return {
     scope: view === "top" || view === "records",
-    continents: view === "records",
     event: view === "top" || view === "history" || view === "records",
     type: view === "top" || view === "history",
     tag: view === "recent",
   };
 }
 
-function ScopeSelect({ value, onChange, options, withContinents }: { value: string; onChange: (value: string) => void; options: ScopeOptions; withContinents: boolean }) {
+function ScopeSelect({ value, onChange, options }: { value: string; onChange: (value: string) => void; options: ScopeOptions }) {
   const { t } = useLanguage();
+  const { continent, country } = splitScope(value, options.countries);
+  const inContinent = options.countries.filter(item => item.continentId === continent);
   return (
-    <Select aria-label={t("wcax.rank.scope")} className="min-w-0 sm:w-auto" value={value} onChange={event => onChange(event.target.value)}>
-      <option value="world">🌐 {t("wcax.rank.world")}</option>
-      {withContinents
-        ? options.continents.map(item => (
-            <option key={item.id} value={item.id}>
-              🗺️ {t(`records.continent.${item.id}`)}
+    <>
+      <Select aria-label={t("wcax.rank.continent")} className="min-w-0 sm:w-auto" value={continent} onChange={event => onChange(event.target.value)}>
+        <option value="world">🌐 {t("wcax.rank.world")}</option>
+        {CONTINENT_IDS.map(id => (
+          <option key={id} value={id}>
+            {t(`records.continent.${id}`)}
+          </option>
+        ))}
+      </Select>
+      {continent !== "world" ? (
+        <Select aria-label={t("wcax.rank.country")} className="min-w-0 sm:w-auto" value={country} onChange={event => onChange(event.target.value || continent)}>
+          <option value="">{t("wcax.rank.wholeContinent")}</option>
+          {inContinent.map(item => (
+            <option key={item.iso2} value={item.iso2}>
+              {flagEmoji(item.iso2)} {item.name}
             </option>
-          ))
-        : null}
-      {options.countries.map(item => (
-        <option key={item.iso2} value={item.iso2}>
-          {flagEmoji(item.iso2)} {item.name}
-        </option>
-      ))}
-    </Select>
+          ))}
+        </Select>
+      ) : null}
+    </>
   );
 }
 
@@ -138,13 +153,13 @@ export function RankingsFilters({
   const { language, t } = useLanguage();
   const phone = useMediaQuery(PHONE_FILTER_QUERY);
   const show = controlsFor(state.view);
-  const scopeValue = !show.continents && state.scope.startsWith("_") ? "world" : state.scope;
+  const scopeValue = state.scope;
   const eventValue = show.type ? state.eventId : state.recordsEventId;
   const setEvent = (value: string) => onChange(show.type ? { eventId: value } : { recordsEventId: value });
 
   const controls: Array<{ key: string; label: string; node: ReactNode }> = [];
   if (show.scope)
-    controls.push({ key: "scope", label: t("wcax.rank.scope"), node: <ScopeSelect value={scopeValue} onChange={scope => onChange({ scope })} options={scopeOptions} withContinents={show.continents} /> });
+    controls.push({ key: "scope", label: t("wcax.rank.scope"), node: <ScopeSelect value={scopeValue} onChange={scope => onChange({ scope })} options={scopeOptions} /> });
   if (show.event) controls.push({ key: "event", label: t("wcax.event"), node: <EventSelect value={eventValue} onChange={setEvent} allowAll={!show.type} /> });
   if (show.tag) controls.push({ key: "tag", label: t("records.recent.filter"), node: <TagSelect value={state.tag} onChange={tag => onChange({ tag })} /> });
   if (show.type) controls.push({ key: "type", label: t("wcax.rank.type"), node: <TypeToggle value={state.type} onChange={type => onChange({ type })} /> });

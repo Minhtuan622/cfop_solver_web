@@ -51,7 +51,7 @@ export function RecordsPanel({ scope = "world", eventId = "", query = "" }: { sc
     <div className="flex flex-col gap-3">
       {recordsQuery.isFetching ? <RefreshIndicator label={t("wca.refreshing")} /> : null}
       {hasOwn ? <p className="m-0 px-1 text-xs text-muted">{t("records.ownHint")}</p> : null}
-      <RecordsTable rows={rows} world={data.world} isWorld={region.kind === "world"} ownBests={ownBests} />
+      <RecordsTable rows={rows} world={data.world} isWorld={region.kind === "world"} ownBests={ownBests} scope={scope} />
     </div>
   );
 }

@@ -92,6 +92,7 @@ export const serverMessageKeys: Record<string, string> = {
 
   "Không thể xử lý dữ liệu WCA.": "wca.errorData",
   "Không tìm thấy WCA ID hoặc dữ liệu WCA.": "wca.errorNotFound",
+  "Không tìm thấy lượt giải lập kỉ lục này trong dữ liệu WCA.": "wcax.detail.notFound",
   "WCA hiện chưa phản hồi dữ liệu. Hãy thử lại sau.": "wca.errorUnavailable",
   "Không thể kết nối WCA lúc này. Hãy thử lại sau.": "wca.errorUnreachable",
   "WCA ID cần theo dạng 2016ABCD01.": "wca.errorIdFormat",

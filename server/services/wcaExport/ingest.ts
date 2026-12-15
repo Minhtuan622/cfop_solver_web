@@ -17,6 +17,7 @@ import { TsvReader, findColumn, requireColumns } from "./tsv";
 const EVENTS = new Set<string>(EXPORT_EVENT_IDS);
 const WORLD_TOP = 100;
 const COUNTRY_TOP = 300;
+const CONTINENT_TOP = 100;
 const STATS_TOP = 10;
 const ROUND_ORDER = ["0", "d", "1", "e", "2", "g", "3", "b", "c", "f"];
 /** Countries whose competitions keep their scrambles. The whole table is too large to store, so it is limited to what the site's users look at. */
@@ -25,7 +26,7 @@ const keepsScrambles = (country: string) => SCRAMBLE_COUNTRIES.some(code => (cod
 const naturalCompare = (left: string, right: string) => left.localeCompare(right, "en", { numeric: true });
 
 type Person = { name: string; country: string };
-type RankRow = { personId: string; eventId: string; type: ExportRankType; best: number; worldRank: number; countryRank: number };
+type RankRow = { personId: string; eventId: string; type: ExportRankType; best: number; worldRank: number; continentRank: number; countryRank: number };
 type ScrambleRow = { eventId: string; roundTypeId: string; groupId: string; extra: boolean; num: number; scramble: string };
 type TaggedRow = { eventId: string; type: ExportRankType; value: number; personId: string; competitionId: string };
 
@@ -39,6 +40,8 @@ const toInt = (value: string | undefined) => {
 export class ExportIngest {
   private readonly persons = new Map<string, Person>();
   private readonly countryIso2 = new Map<string, string>();
+  /** Country id or name → WCA continent id ("_Asia"). */
+  private readonly countryContinent = new Map<string, string>();
   private readonly competitionDate = new Map<string, string>();
   private readonly ranks: RankRow[] = [];
   private readonly worldRecords: TaggedRow[] = [];
@@ -79,7 +82,13 @@ export class ExportIngest {
     }
     if (kind === "countries") {
       const c = requireColumns(kind, header, { id: ["id"], name: ["name"], iso2: ["iso2"] });
+      const continentColumn = findColumn(header, "continent_id");
       return row => {
+        const continent = continentColumn >= 0 ? (row[continentColumn] ?? "") : "";
+        if (continent.startsWith("_")) {
+          this.countryContinent.set(row[c.id] ?? "", continent);
+          this.countryContinent.set(row[c.name] ?? "", continent);
+        }
         const iso2 = row[c.iso2];
         if (iso2) {
           this.countryIso2.set(row[c.id] ?? "", iso2);
@@ -99,14 +108,17 @@ export class ExportIngest {
     if (kind === "ranks_single" || kind === "ranks_average") {
       const type: ExportRankType = kind === "ranks_single" ? "single" : "average";
       const c = requireColumns(kind, header, { person: ["person_id"], event: ["event_id"], best: ["best"], world: ["world_rank"], country: ["country_rank"] });
+      const continentColumn = findColumn(header, "continent_rank");
       return row => {
         const eventId = row[c.event] ?? "";
         if (!EVENTS.has(eventId)) return;
         const worldRank = toInt(row[c.world]);
+        const continentRank = continentColumn >= 0 ? toInt(row[continentColumn]) : 0;
         const countryRank = toInt(row[c.country]);
         const best = toInt(row[c.best]);
-        if (best <= 0 || (worldRank > WORLD_TOP && countryRank > COUNTRY_TOP)) return;
-        this.ranks.push({ personId: row[c.person] ?? "", eventId, type, best, worldRank, countryRank });
+        const inContinentTop = continentRank >= 1 && continentRank <= CONTINENT_TOP;
+        if (best <= 0 || (worldRank > WORLD_TOP && countryRank > COUNTRY_TOP && !inContinentTop)) return;
+        this.ranks.push({ personId: row[c.person] ?? "", eventId, type, best, worldRank, continentRank, countryRank });
       };
     }
     if (kind === "scrambles") {
@@ -192,7 +204,7 @@ export class ExportIngest {
     for (const needed of ["persons", "ranks_single", "ranks_average", "results", "competitions"])
       if (!this.filesSeen.has(needed)) throw new Error(`WCA export is missing ${needed}.tsv`);
     const snapshots = new Map<string, unknown>();
-    const meta: ExportMeta = { exportDate, formatVersion, ingestedAt: now, scrambles: true, countryRanks: true };
+    const meta: ExportMeta = { exportDate, formatVersion, ingestedAt: now, scrambles: true, countryRanks: true, continentRanks: true };
     snapshots.set(exportKeys.meta, meta);
 
     for (const type of ["single", "average"] as const) {
@@ -204,6 +216,19 @@ export class ExportIngest {
         };
         const world = rows.filter(row => row.worldRank >= 1 && row.worldRank <= WORLD_TOP).sort((l, r) => l.worldRank - r.worldRank || l.best - r.best);
         snapshots.set(exportKeys.ranking("world", eventId, type), { entries: world.map(row => toEntry(row, row.worldRank)) });
+        const byContinent = new Map<string, RankRow[]>();
+        for (const row of rows) {
+          if (row.continentRank < 1 || row.continentRank > CONTINENT_TOP) continue;
+          const continent = this.countryContinent.get(this.persons.get(row.personId)?.country ?? "");
+          if (!continent) continue;
+          const list = byContinent.get(continent) ?? [];
+          list.push(row);
+          byContinent.set(continent, list);
+        }
+        for (const [continent, list] of byContinent) {
+          list.sort((l, r) => l.continentRank - r.continentRank || l.best - r.best);
+          snapshots.set(exportKeys.ranking(continent, eventId, type), { entries: list.map(row => toEntry(row, row.continentRank)) });
+        }
         const byCountry = new Map<string, RankRow[]>();
         for (const row of rows) {
           if (row.countryRank < 1 || row.countryRank > COUNTRY_TOP) continue;
