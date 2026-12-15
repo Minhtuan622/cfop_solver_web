@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
@@ -35,6 +35,10 @@ export default function ReportBug() {
   const [attachEnv, setAttachEnv] = useState(true);
   const [contact, setContact] = useState("");
   const [sent, setSent] = useState(false);
+  // Nút luôn bấm được; bấm khi còn thiếu thì báo ngay ô nào cần điền thêm thay vì để nút xám không giải thích.
+  const [tried, setTried] = useState(false);
+  const titleRef = useRef<HTMLInputElement>(null);
+  const stepsRef = useRef<HTMLTextAreaElement>(null);
   const trpc = useTRPC();
   const status = useQuery(trpc.feedback.bugReportStatus.queryOptions(undefined, { staleTime: 10 * 60 * 1000, retry: false }));
   const byEmail = status.data?.email === true;
@@ -46,6 +50,7 @@ export default function ReportBug() {
         setTitle("");
         setSteps("");
         setExpected("");
+        setTried(false);
       },
       onError: error => toast.error(errorMessage(error, t)),
     })
@@ -62,6 +67,19 @@ export default function ReportBug() {
     [category, title, steps, expected, attachEnv, language],
   );
   const ready = isReportReady(input);
+  const titleShort = title.trim().length < 5;
+  const stepsShort = steps.trim().length < 10;
+  const titleError = tried && titleShort ? t("report.summaryTooShort") : undefined;
+  const stepsError = tried && stepsShort ? t("report.stepsTooShort") : undefined;
+  /** Chạy hành động khi đã đủ nội dung, còn thiếu thì hiện lỗi và đưa con trỏ tới ô đầu tiên cần sửa. */
+  const whenReady = (action: () => void) => () => {
+    if (ready) {
+      action();
+      return;
+    }
+    setTried(true);
+    (titleShort ? titleRef.current : stepsRef.current)?.focus();
+  };
   const wide = useMediaQuery("(min-width: 1024px)");
   const desk = useDesk();
 
@@ -151,7 +169,7 @@ export default function ReportBug() {
               className="flex flex-col gap-4"
               onSubmit={event => {
                 event.preventDefault();
-                if (ready) send();
+                whenReady(send)();
               }}
             >
               <div className="flex flex-col gap-4 desk:grid desk:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
@@ -164,9 +182,11 @@ export default function ReportBug() {
                   ))}
                 </Select>
               </Field>
-              <Field id="report-title" label={t("report.summary")} required>
+              <Field id="report-title" label={t("report.summary")} hint={t("report.summaryHint")} error={titleError} required>
                 <Input
+                  ref={titleRef}
                   id="report-title"
+                  aria-invalid={titleError ? true : undefined}
                   maxLength={TITLE_MAX}
                   value={title}
                   onChange={event => setTitle(event.target.value)}
@@ -175,9 +195,11 @@ export default function ReportBug() {
               </Field>
               </div>
               <div className="flex flex-col gap-4 desk:grid desk:grid-cols-2">
-              <Field id="report-steps" label={t("report.steps")} hint={t("report.stepsHint")} required>
+              <Field id="report-steps" label={t("report.steps")} hint={t("report.stepsHint")} error={stepsError} required>
                 <Textarea
+                  ref={stepsRef}
                   id="report-steps"
+                  aria-invalid={stepsError ? true : undefined}
                   rows={desk ? 5 : 6}
                   maxLength={TEXT_MAX}
                   value={steps}
@@ -208,17 +230,17 @@ export default function ReportBug() {
                 <Button
                   type="submit"
                   variant="primary"
-                  disabled={!ready || mail.isPending}
+                  disabled={mail.isPending}
                   icon={byEmail ? <Send aria-hidden="true" /> : <ExternalLink aria-hidden="true" />}
                 >
                   {t(byEmail ? "report.submit" : "report.githubOnly")}
                 </Button>
                 {byEmail ? (
-                  <Button variant="outline" disabled={!ready} onClick={openIssue} icon={<ExternalLink aria-hidden="true" />}>
+                  <Button variant="outline" onClick={whenReady(openIssue)} icon={<ExternalLink aria-hidden="true" />}>
                     {t("report.github")}
                   </Button>
                 ) : null}
-                <Button variant="outline" disabled={!ready} onClick={copy} icon={<Copy aria-hidden="true" />}>
+                <Button variant="outline" onClick={whenReady(() => void copy())} icon={<Copy aria-hidden="true" />}>
                   {t("report.copy")}
                 </Button>
               </div>

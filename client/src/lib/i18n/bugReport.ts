@@ -20,6 +20,9 @@ export const bugReportWords: Dictionary = {
   "report.category.other": ["Khác", "Other"],
   "report.summary": ["Tóm tắt", "Summary"],
   "report.summaryPlaceholder": ["Ví dụ: Đồng hồ không dừng khi thả phím cách", "e.g. Timer does not stop when I release space"],
+  "report.summaryHint": ["Ít nhất 5 ký tự.", "At least 5 characters."],
+  "report.summaryTooShort": ["Tóm tắt cần ít nhất 5 ký tự.", "The summary needs at least 5 characters."],
+  "report.stepsTooShort": ["Các bước cần ít nhất 10 ký tự.", "The steps need at least 10 characters."],
   "report.steps": ["Các bước để gặp lỗi", "Steps to reproduce"],
   "report.stepsPlaceholder": [
     "1. Mở trang Bấm giờ\n2. Giữ phím cách rồi thả\n3. Đồng hồ vẫn chạy",

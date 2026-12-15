@@ -42,7 +42,7 @@ describe("trang báo lỗi", () => {
     const open = vi.spyOn(window, "open").mockReturnValue(null);
     render(<LanguageProvider><ReportBug /></LanguageProvider>);
     const send = screen.getByRole("button", { name: "Gửi báo lỗi" }) as HTMLButtonElement;
-    expect(send.disabled).toBe(true);
+    expect(send.disabled).toBe(false);
     fill();
     fireEvent.change(screen.getByLabelText(/Email để mình phản hồi/), { target: { value: "cuber@example.test" } });
     fireEvent.click(send);
@@ -57,14 +57,27 @@ describe("trang báo lỗi", () => {
     const open = vi.spyOn(window, "open").mockReturnValue(null);
     render(<LanguageProvider><ReportBug /></LanguageProvider>);
     const send = screen.getByRole("button", { name: /Gửi báo lỗi/ }) as HTMLButtonElement;
-    expect(send.disabled).toBe(true);
     fill();
-    expect(send.disabled).toBe(false);
     fireEvent.click(send);
     const url = String(open.mock.calls[0]?.[0]);
     expect(url).toContain("/issues/new?");
     expect(decodeURIComponent(url.replace(/\+/g, " "))).toContain("Timer không dừng");
     expect(state.mutate).not.toHaveBeenCalled();
     open.mockRestore();
+  });
+
+  it("bấm gửi khi tóm tắt quá ngắn thì báo lỗi ngay ô đó và không gửi", () => {
+    state.email = true;
+    render(<LanguageProvider><ReportBug /></LanguageProvider>);
+    fireEvent.change(screen.getByLabelText(/Tóm tắt/), { target: { value: "test" } });
+    fireEvent.change(screen.getByLabelText(/Các bước để gặp lỗi/), { target: { value: "Giữ phím cách rồi thả ra" } });
+    fireEvent.click(screen.getByRole("button", { name: "Gửi báo lỗi" }));
+    expect(state.mutate).not.toHaveBeenCalled();
+    expect(screen.getByRole("alert").textContent).toContain("Tóm tắt cần ít nhất 5 ký tự");
+    expect(document.activeElement).toBe(screen.getByLabelText(/Tóm tắt/));
+    fireEvent.change(screen.getByLabelText(/Tóm tắt/), { target: { value: "Timer không dừng" } });
+    expect(screen.queryByRole("alert")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Gửi báo lỗi" }));
+    expect(state.mutate).toHaveBeenCalledTimes(1);
   });
 });
