@@ -64,15 +64,38 @@ test("mô hình 3D trên Timer lấp đầy khung và cuộn chuột không thu 
   const beforeWheel = await previewFill(host);
   expect(beforeWheel!.height).toBeGreaterThan(0.6);
 
-  await page.evaluate(() => window.scrollTo(0, 0));
+  // Trên máy tính trang cuộn bên trong main thay vì cửa sổ, và có trang vừa khít một màn hình nên không còn gì để cuộn.
+  // Vì vậy đo tổng vị trí cuộn của cửa sổ và mọi khung cuộn bao quanh khung 3D, và luôn kiểm tra cú lăn chuột không bị chặn.
+  const scrollState = () =>
+    host.evaluate(element => {
+      let total = window.scrollY;
+      let canScroll = document.documentElement.scrollHeight > window.innerHeight + 1;
+      for (let node = element.parentElement; node; node = node.parentElement) {
+        const overflow = getComputedStyle(node).overflowY;
+        if ((overflow === "auto" || overflow === "scroll") && node.scrollHeight > node.clientHeight + 1) {
+          canScroll = true;
+          total += node.scrollTop;
+        }
+      }
+      return { total, canScroll };
+    });
+  await page.evaluate(() => {
+    window.scrollTo(0, 0);
+    document.querySelectorAll<HTMLElement>("[data-page-scroll]").forEach(element => element.scrollTo(0, 0));
+    (window as unknown as { __wheelBlocked?: boolean }).__wheelBlocked = false;
+    document.addEventListener("wheel", event => {
+      if (event.defaultPrevented) (window as unknown as { __wheelBlocked?: boolean }).__wheelBlocked = true;
+    });
+  });
   const box = await host.boundingBox();
   expect(box).not.toBeNull();
-  const beforeScroll = await page.evaluate(() => window.scrollY);
+  const beforeScroll = await scrollState();
   await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
   await page.mouse.wheel(0, 400);
   await page.waitForTimeout(400);
-  const afterScroll = await page.evaluate(() => window.scrollY);
-  expect(afterScroll).toBeGreaterThan(beforeScroll);
+  const afterScroll = await scrollState();
+  expect(await page.evaluate(() => (window as unknown as { __wheelBlocked?: boolean }).__wheelBlocked)).toBe(false);
+  if (beforeScroll.canScroll) expect(afterScroll.total).toBeGreaterThan(beforeScroll.total);
 
   const afterWheel = await previewFill(host);
   expect(afterWheel).not.toBeNull();

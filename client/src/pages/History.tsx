@@ -264,7 +264,11 @@ export default function History() {
     <HistorySolveDetail
       item={activeItem}
       onPenalty={updatePenalty}
-      onEdit={item => editor.open(item)}
+      onEdit={item => {
+        // Đóng ngăn chi tiết trước để hộp sửa không chồng lên một hộp thoại khác.
+        setSheetOpen(false);
+        editor.open(item);
+      }}
       onDelete={setDeleteTarget}
       onReplay={item => void openReplay(item)}
       onAnalyze={openAnalysis}
@@ -276,7 +280,7 @@ export default function History() {
 
   const summaryBlock = (
     <div key="summary">
-      <HistoryBento filtered={filtered} valid={valid} chart={chart} />
+      <HistoryBento filtered={filtered} valid={valid} chart={chart} narrow={desk} />
     </div>
   );
   const phaseBlock = (

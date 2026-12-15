@@ -4,10 +4,22 @@ async function cardsBeyondFooter(page: import("@playwright/test").Page) {
   return page.evaluate(() => {
     const main = document.querySelector("main");
     if (!main) return [];
-    const limit = main.getBoundingClientRect().bottom + scrollY + 2;
+    // Trên máy tính trang cuộn bên trong main (hoặc trong cột con), nên so đáy card với đáy nội dung của khung
+    // đang cuộn gần nhất; nếu không có khung cuộn nào thì so với đáy main trên trang như trước.
+    const scroller = (element: Element) => {
+      for (let node = element.parentElement; node && main.contains(node); node = node.parentElement) {
+        const overflow = getComputedStyle(node).overflowY;
+        if ((overflow === "auto" || overflow === "scroll") && node.scrollHeight > node.clientHeight) return node;
+        if (node === main) break;
+      }
+      return null;
+    };
     const found: { cls: string; bottom: number; limit: number; text: string }[] = [];
     for (const element of document.querySelectorAll("main .bg-surface")) {
-      const bottom = element.getBoundingClientRect().bottom + scrollY;
+      const box = scroller(element);
+      const rect = element.getBoundingClientRect();
+      const bottom = box ? rect.bottom - box.getBoundingClientRect().top + box.scrollTop : rect.bottom + scrollY;
+      const limit = box ? box.scrollHeight + 2 : main.getBoundingClientRect().bottom + scrollY + 2;
       if (bottom > limit) {
         found.push({
           cls: element.className.toString().slice(0, 60),
