@@ -27,8 +27,16 @@ function renderWelcome() {
 }
 
 describe("trang chủ", () => {
-  beforeEach(() => window.localStorage.clear());
-  afterEach(cleanup);
+  beforeEach(() => {
+    window.localStorage.clear();
+    // jsdom 31.2 có matchMedia và cửa sổ mặc định 1024×768 nên mặt khối sẽ thành 4×4.
+    // Các test dưới mặc định màn nhỏ (mặt 3×3); test màn rộng tự thay matchMedia.
+    vi.stubGlobal("matchMedia", vi.fn().mockReturnValue({ matches: false, addEventListener: () => undefined, removeEventListener: () => undefined }));
+  });
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+  });
 
   it("mặt khối có 9 ô, ô giữa dẫn người mới vào lộ trình, khi chưa có lượt giải thì giới thiệu 4 giai đoạn", () => {
     renderWelcome();
