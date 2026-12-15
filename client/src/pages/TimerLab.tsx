@@ -1,3 +1,4 @@
+import { cn } from "@/lib/utils";
 import { LayoutSheet } from "@/components/common/LayoutSheet";
 import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
 import { pageContainerClass } from "@/components/ui/StudioUI";
@@ -14,6 +15,8 @@ import { OptionsGroup, OptionsRow, OptionsSheet } from "@/components/common/Opti
 import { Sheet } from "@/components/ui/Sheet";
 import { useSearch } from "wouter";
 import {
+  lazy,
+  Suspense,
   useEffect,
   useMemo,
   useRef,
@@ -28,7 +31,6 @@ import { BluetoothTimerBar } from "@/features/timer/components/BluetoothTimerBar
 import { BluetoothTimerHero } from "@/features/timer/components/BluetoothTimerHero";
 import { SmartCubeBar } from "@/features/timer/components/SmartCubeBar";
 import { SmartCubeHero } from "@/features/timer/components/SmartCubeHero";
-import { validateRecordedSolution } from "@/lib/fastCube";
 import {
   detectPersonalRecords,
   metricEvidence,
@@ -59,7 +61,8 @@ import {
   deleteSolveHistory,
   updateSolveHistory,
   formatSolveTime,
-  initialStateFor,
+  isFmcEntry,
+  fmcValueLabel,
   readSolveHistory,
   type SolveHistoryEntry,
   type SolvePenalty,
@@ -91,12 +94,12 @@ import { ScrambleSpeakButton } from "@/features/timer/components/ScrambleSpeakBu
 import { CrossLengthStrip } from "@/features/timer/components/CrossLengthStrip";
 import { FmcPanel, type FmcSubmission } from "@/features/timer/components/FmcPanel";
 import { MultiBlindAttemptPanel } from "@/features/timer/components/MultiBlindAttemptPanel";
-import { TimerAnalyticsPanel } from "@/features/timer/components/TimerAnalyticsPanel";
 import { TimerCubeNetDialog } from "@/features/timer/components/TimerCubeNetDialog";
 import { TimerMetricDialog } from "@/features/timer/components/TimerMetricDialog";
 import { TimerFocusStats, TimerPhaseStrip, TimerRecentContent, TimerRecentSheet } from "@/features/timer/components/TimerRecentPanel";
 import { useSolveReplay } from "@/features/timer/lib/useSolveReplay";
-import { ConfirmDeleteDialog } from "@/features/history";
+// Đường dẫn cụ thể, không qua barrel: barrel history kéo theo biểu đồ recharts vào trang Bấm giờ.
+import { ConfirmDeleteDialog } from "@/features/history/components/ConfirmDeleteDialog";
 import { useTimerMetrics } from "@/features/timer/lib/useTimerMetrics";
 import { useTimerPreferences } from "@/features/timer/lib/useTimerPreferences";
 import { TimerSolveEditDialog } from "@/features/timer/components/TimerSolveEditDialog";
@@ -109,9 +112,17 @@ import { Select } from "@/components/ui/Select";
 import type { TimerWcaRecord } from "@/features/timer/lib/timerLabTypes";
 import { MultiBlindResultCard, MultiBlindScrambleList } from "@/features/timer/components/MultiBlindCards";
 
+// Phần phân tích kéo theo thư viện biểu đồ (~110 KB gzip). Tải sau để đồng hồ hiện ngay.
+const TimerAnalyticsPanel = lazy(() =>
+  import("@/features/timer/components/TimerAnalyticsPanel").then(module => ({
+    default: module.TimerAnalyticsPanel,
+  }))
+);
+
 const TIMER_LAYOUT_BLOCKS: readonly BlockDef[] = [
   { id: "stats", presets: ["focus", "balanced", "analysis"] },
-  { id: "phase", presets: ["balanced", "analysis"] },
+  // Thanh giai đoạn Cross/F2L/OLL/PLL ẩn mặc định; bật lại trong Bố cục nếu cần.
+  { id: "phase", presets: [] },
   { id: "cube", presets: ["balanced", "analysis"] },
   { id: "recent", presets: ["analysis"] },
   { id: "analytics", presets: ["analysis"] },
@@ -200,6 +211,14 @@ export default function TimerLab() {
   const [timerRunning, setTimerRunning] = useState(false);
   const [timerMode, setTimerMode] = useState<"ready" | "inspection" | "running" | "completed">("ready");
   useWakeLock(keepAwake && (timerMode === "inspection" || timerMode === "running"));
+  // Trang Bấm giờ trên điện thoại vừa đúng một màn hình: khoá cuộn của trang (CSS chỉ áp dụng dưới md).
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.scrollLock = "timer";
+    return () => {
+      if (root.dataset.scrollLock === "timer") delete root.dataset.scrollLock;
+    };
+  }, []);
   useEffect(() => {
     if (timerRunning) document.body.dataset.timerFocus = "true";
     else delete document.body.dataset.timerFocus;
@@ -243,11 +262,20 @@ export default function TimerLab() {
           entry.tags.some(tag => tag.toLocaleLowerCase().includes(needle)))
     );
   }, [eventEntries, noteQuery, tagFilter]);
-  const { progress, pb, averages } = useTimerMetrics(visibleEntries, isMultiBlind);
+  // Ở FMC, lượt 333fm bấm giờ kiểu cũ (thời gian thật) không được trộn vào PB và trung bình tính bằng số nước.
+  const statEntries = useMemo(
+    () => (isFmc ? eventEntries.filter(isFmcEntry) : eventEntries),
+    [eventEntries, isFmc]
+  );
+  const visibleStatEntries = useMemo(
+    () => (isFmc ? visibleEntries.filter(isFmcEntry) : visibleEntries),
+    [visibleEntries, isFmc]
+  );
+  const { progress, pb, averages } = useTimerMetrics(visibleStatEntries, isMultiBlind);
   const selectedMetricDetail = useMemo(
     () =>
-      selectedMetric ? metricEvidence(visibleEntries, selectedMetric) : null,
-    [selectedMetric, visibleEntries]
+      selectedMetric ? metricEvidence(visibleStatEntries, selectedMetric) : null,
+    [selectedMetric, visibleStatEntries]
   );
   const latestSolution = useMemo(
     () => visibleEntries.find(entry => entry.solution.trim()),
@@ -280,7 +308,7 @@ export default function TimerLab() {
   );
 
   const metric = (value: number | null | undefined) =>
-    value === undefined ? "—" : value === null ? "DNF" : formatSolveTime(value);
+    value === undefined ? "—" : value === null ? "DNF" : isFmc ? fmcValueLabel(value) : formatSolveTime(value);
   const recordLabel = (record: PersonalRecord) =>
     record.key === "single" ? "PB SINGLE" : record.key.toUpperCase();
   const announceRecords = (records: PersonalRecord[]) => {
@@ -289,7 +317,7 @@ export default function TimerLab() {
       description: records
         .map(
           record =>
-            `${isMultiBlind ? t("timer.newScore") : recordLabel(record)} ${isMultiBlind ? `${record.value}\u0111` : formatSolveTime(record.value)}`
+            `${isMultiBlind ? t("timer.newScore") : recordLabel(record)} ${isMultiBlind ? `${record.value}\u0111` : isFmc ? fmcValueLabel(record.value) : formatSolveTime(record.value)}`
         )
         .join(" \u00b7 "),
       duration: 5600,
@@ -450,7 +478,7 @@ export default function TimerLab() {
       source,
       ...(activeSessionId !== DEFAULT_SESSION_ID ? { sessionId: activeSessionId } : {}),
     });
-    announceRecords(detectPersonalRecords(eventEntries, item));
+    announceRecords(detectPersonalRecords(statEntries, item));
     setEntries(previous => [item, ...previous].slice(0, 500));
     void nextScramble(false);
   };
@@ -470,7 +498,7 @@ export default function TimerLab() {
       fmc: { timeUsedMs: submission.timeUsedMs, notes: submission.notes },
       ...(activeSessionId !== DEFAULT_SESSION_ID ? { sessionId: activeSessionId } : {}),
     });
-    announceRecords(detectPersonalRecords(eventEntries, item));
+    announceRecords(detectPersonalRecords(statEntries, item));
     setEntries(previous => [item, ...previous].slice(0, 500));
   };
   const saveMultiBlind = () => {
@@ -498,7 +526,7 @@ export default function TimerLab() {
       multiBlindScrambles,
       ...(activeSessionId !== DEFAULT_SESSION_ID ? { sessionId: activeSessionId } : {}),
     });
-    announceRecords(detectPersonalRecords(eventEntries, item));
+    announceRecords(detectPersonalRecords(statEntries, item));
     setEntries(previous => [item, ...previous].slice(0, 500));
     setPendingMultiBlind(null);
     void nextScramble(false);
@@ -578,31 +606,45 @@ export default function TimerLab() {
     <PracticeBar selection={practiceKind} draw={practiceKind === "standard" ? null : practiceDraw} loading={scrambleLoading} onSelect={choosePractice} />
   );
   const renderAnalytics = (defaultOpen = false) => (
-    <TimerAnalyticsPanel
-      defaultOpen={defaultOpen}
-      isMultiBlind={isMultiBlind}
-      eventId={eventId}
-      eventLabel={eventLabel}
-      eventEntries={eventEntries}
-      progress={progress}
-      eventWcaRows={eventWcaRows}
-      hasWcaId={Boolean(accountQuery.data?.wcaId)}
-      wcaLoading={wcaProfileQuery.isLoading}
-      wcaUnavailable={wcaProfileQuery.isError}
-      hasWcaRecord={Boolean(eventWcaRecord)}
-      pb={pb}
-      averages={averages}
-      totalCount={visibleEntries.length}
-      formatMetric={metric}
-      latestSolution={latestSolution}
-      latestEfficiency={latestEfficiency}
-    />
+    <Suspense
+      fallback={
+        <div
+          data-focus-hide
+          aria-busy="true"
+          className={defaultOpen ? "rounded-card bg-surface" : "mt-6 rounded-card bg-surface"}
+        >
+          <p className="m-0 px-5 py-4 text-base font-semibold tracking-tight sm:px-6">
+            {t("timer.analyticsTitle")}
+          </p>
+        </div>
+      }
+    >
+      <TimerAnalyticsPanel
+        defaultOpen={defaultOpen}
+        isMultiBlind={isMultiBlind}
+        eventId={eventId}
+        eventLabel={eventLabel}
+        eventEntries={statEntries}
+        progress={progress}
+        eventWcaRows={eventWcaRows}
+        hasWcaId={Boolean(accountQuery.data?.wcaId)}
+        wcaLoading={wcaProfileQuery.isLoading}
+        wcaUnavailable={wcaProfileQuery.isError}
+        hasWcaRecord={Boolean(eventWcaRecord)}
+        pb={pb}
+        averages={averages}
+        totalCount={visibleEntries.length}
+        formatMetric={metric}
+        latestSolution={latestSolution}
+        latestEfficiency={latestEfficiency}
+      />
+    </Suspense>
   );
   const stageScramble = !isMultiBlind && !isFmc && !scrambleLoading && !smartCubeActive && !bleTimer;
   const scrambleBlock = (
               <div
                 data-focus-hide
-                className="mx-auto max-w-4xl text-center lg:max-w-5xl short:max-w-2xl short:[&>p]:mb-1 short:[&>p]:!text-base short:[&>p]:leading-snug"
+                className="mx-auto max-w-4xl text-center lg:max-w-[min(64rem,calc(100%-24rem))] short:max-w-2xl short:[&>p]:mb-1 short:[&>p]:!text-base short:[&>p]:leading-snug"
               >
                 {isMultiBlind ? (
                   <MultiBlindScrambleList
@@ -613,10 +655,10 @@ export default function TimerLab() {
                   <p
                     className={
                       scrambleSize === "sm"
-                        ? "break-words text-balance mb-4 font-mono text-base sm:text-lg font-semibold leading-relaxed tracking-wide"
+                        ? "break-words text-balance mb-4 pad:mb-2 font-mono text-base sm:text-lg font-semibold leading-relaxed tracking-wide"
                         : scrambleSize === "lg"
-                          ? "break-words text-balance mb-4 font-mono text-xl sm:text-3xl font-semibold leading-relaxed tracking-wide"
-                          : "break-words text-balance mb-4 font-mono text-lg sm:text-2xl font-semibold leading-relaxed tracking-wide"
+                          ? "break-words text-balance mb-4 pad:mb-2 font-mono text-xl sm:text-3xl font-semibold leading-relaxed tracking-wide"
+                          : "break-words text-balance mb-4 pad:mb-2 font-mono text-lg sm:text-2xl font-semibold leading-relaxed tracking-wide"
                     }
                     aria-live="polite"
                   >
@@ -643,7 +685,7 @@ export default function TimerLab() {
   );
 
   const previewBlock = (
-  <div data-focus-hide className={`mt-6 lg:absolute lg:right-0 lg:top-0 lg:mt-0 lg:w-44 short:hidden${layoutPrefs.isVisible("cube") ? "" : " hidden"}`}>
+  <div data-focus-hide className={`timer-preview-slot mt-6 pad:mt-3 max-md:mt-2 max-md:min-h-0 max-md:flex-[2_1_0%] lg:absolute lg:right-0 lg:top-0 lg:mt-0 lg:w-44 short:hidden${layoutPrefs.isVisible("cube") ? "" : " hidden"}`}>
     {!isMultiBlind &&
     timerPreviewPuzzleId(eventId) &&
     scramble &&
@@ -651,20 +693,22 @@ export default function TimerLab() {
       <div
         className={
           scrambleSize === "sm"
-            ? "mx-auto h-44 max-w-44"
+            ? "mx-auto h-44 max-w-44 max-md:!h-full max-md:!max-h-64 sm:max-md:!max-h-96 max-md:!max-w-full"
             : scrambleSize === "lg"
-              ? "mx-auto h-80 max-w-sm"
-              : "mx-auto h-40 max-w-40 sm:h-56 sm:max-w-52"
+              ? "mx-auto h-80 max-w-sm max-md:!h-full max-md:!max-h-64 sm:max-md:!max-h-96 max-md:!max-w-full"
+              : "mx-auto h-40 max-w-40 sm:h-56 sm:max-w-52 max-md:!h-full max-md:!max-h-64 sm:max-md:!max-h-96 max-md:!max-w-full"
         }
+
       >
         <PuzzleScramblePreview
           eventId={eventId}
           scramble={scramble}
           language={language}
+          toggleSideOnPhone
         />
       </div>
     ) : (
-      <div className="mx-auto max-w-xs rounded-card bg-surface p-5 sm:p-6 flex flex-col items-center justify-center text-center">
+      <div className="mx-auto max-w-xs rounded-card bg-surface p-5 sm:p-6 flex flex-col items-center justify-center text-center max-md:hidden">
         <Timer className="text-4xl text-muted mb-4" />
         <p className="font-semibold mb-1">{eventLabel}</p>
         <p className="text-sm text-muted mb-0">
@@ -678,14 +722,18 @@ export default function TimerLab() {
   );
   return (
     <div>
-      <div className={pageContainerClass("wide", "lg:pb-6")}>
+      <div className={pageContainerClass("wide", "lg:pb-6 pad:lg:pb-2 desk:!pb-0")}>
         {
           <>
             <h1 className="sr-only">{t("timer.title")}</h1>
-            <div className="mt-1 sm:mt-4 short:mt-0">
+            <div className="mt-1 sm:mt-4 short:mt-0 pad:mt-0 desk:!mt-0">
               <section
                 aria-label={t("timer.title")}
-                className="relative isolate flex w-full flex-col lg:min-h-[calc(100dvh-9.5rem)]"
+                className={cn(
+                  "relative isolate flex w-full flex-col lg:min-h-[calc(100dvh-13.5rem)] desk:!min-h-[calc(100dvh-7.5rem)] max-md:timer-phone-frame max-md:fixed max-md:inset-x-0 max-md:overflow-hidden max-md:px-4",
+                  // Lúc quan sát hay đang giải, đồng hồ phủ cả màn hình nên khung này phải nổi trên thanh tab.
+                  (timerMode === "inspection" || timerMode === "running") && "z-50"
+                )}
               >
               <div
                 data-focus-hide
@@ -733,9 +781,11 @@ export default function TimerLab() {
                   {practiceBar}
                 </div>
               ) : null}
-              {stageScramble || isFmc ? null : <div className="mt-6 short:mt-2">{scrambleBlock}</div>}
-              <div className="mt-5 short:mt-1">
-                <div>
+              {stageScramble || isFmc ? null : (
+                <div className="mt-6 pad:mt-3 short:mt-2 desk:!mt-3 max-md:mt-3 max-md:max-h-[30dvh] max-md:shrink-0 max-md:overflow-y-auto">{scrambleBlock}</div>
+              )}
+              <div className="mt-5 pad:mt-2 short:mt-1 desk:!mt-0 max-md:mt-1 max-md:flex max-md:min-h-0 max-md:flex-[0_1_auto] max-md:flex-col max-md:overflow-y-auto">
+                <div className="max-md:flex max-md:min-h-0 max-md:flex-1 max-md:flex-col">
                   <div data-focus-hide>
                     {isMultiBlind && (
                       <MultiBlindAttemptPanel
@@ -754,7 +804,7 @@ export default function TimerLab() {
                     <FmcPanel
                       scramble={scramble}
                       loading={scrambleLoading}
-                      entries={eventEntries}
+                      entries={statEntries}
                       onSubmit={saveFmc}
                       onNextScramble={() => void nextScramble(false)}
                     />
@@ -801,6 +851,7 @@ export default function TimerLab() {
                     <SolveTimer
                       key={timerVersion}
                       header={stageScramble ? scrambleBlock : undefined}
+                      fillOnPhone
                       onComplete={recordSolve}
                       onModeChange={mode => {
                         setTimerRunning(mode === "running");
@@ -847,7 +898,7 @@ export default function TimerLab() {
                       return timerRunning ? null : <TimerPhaseStrip key="phase" entry={visibleEntries[0]} />;
                     case "recent":
                       return (
-                        <div key="recent" data-focus-hide className="mx-auto w-full max-w-3xl">
+                        <div key="recent" data-focus-hide className="mx-auto w-full max-w-3xl max-md:hidden">
                           <h2 className="mb-2 px-1 text-base font-semibold tracking-tight">{t("timer.recent.title")}</h2>
                           <TimerRecentContent
                             entries={visibleEntries}
@@ -865,7 +916,7 @@ export default function TimerLab() {
                       );
                     case "analytics":
                       return (
-                        <div key="analytics" data-focus-hide className="mx-auto w-full max-w-3xl">
+                        <div key="analytics" data-focus-hide className="mx-auto w-full max-w-3xl max-md:hidden">
                           {renderAnalytics(true)}
                         </div>
                       );

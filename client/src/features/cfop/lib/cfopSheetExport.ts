@@ -2,7 +2,7 @@ import { downloadFile } from "@/lib/browserDownload";
 import { isNativeApp } from "@/lib/nativeApp";
 import { buildPdf, type PdfJpegPage } from "@/lib/pdfWriter";
 
-export type PdfSaveOutcome = "shared" | "downloaded";
+export type PdfSaveOutcome = "shared" | "downloaded" | "unavailable";
 
 /**
  * Lưu PDF: trên app điện thoại (WebView không tải được blob) và trình duyệt di động dùng bảng chia sẻ của hệ điều hành
@@ -12,7 +12,8 @@ export async function savePdf(pages: readonly PdfJpegPage[], fileName: string, t
   const bytes = buildPdf(pages, { title });
   const file = new File([bytes as BlobPart], fileName, { type: "application/pdf" });
   const canShareFile = typeof navigator !== "undefined" && typeof navigator.share === "function" && (navigator.canShare?.({ files: [file] }) ?? false);
-  if (canShareFile && (isNativeApp() || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent))) {
+  const native = isNativeApp();
+  if (canShareFile && (native || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent))) {
     try {
       await navigator.share({ files: [file], title });
       return "shared";
@@ -21,6 +22,8 @@ export async function savePdf(pages: readonly PdfJpegPage[], fileName: string, t
       if (error instanceof DOMException && error.name === "AbortError") return "shared";
     }
   }
+  // WebView của app không tải được blob, nên tải xuống ở đây sẽ không ra file nào; báo cho người dùng thay vì báo đã lưu.
+  if (native) return "unavailable";
   downloadFile(fileName, "application/pdf", bytes as BlobPart);
   return "downloaded";
 }
@@ -36,13 +39,18 @@ export function printCanvases(canvases: readonly HTMLCanvasElement[]): Promise<v
       image.src = canvas.toDataURL("image/jpeg", 0.92);
       root.append(image);
     }
+    // Khổ A4 lề 0 chỉ cho lần in này; để trong index.css thì mọi trang in khác cũng mất lề.
+    const pageStyle = document.createElement("style");
+    pageStyle.textContent = "@page { size: A4; margin: 0; }";
     const cleanup = () => {
       window.removeEventListener("afterprint", cleanup);
       document.body.classList.remove("cfop-printing");
       root.remove();
+      pageStyle.remove();
       resolve();
     };
     window.addEventListener("afterprint", cleanup);
+    document.head.append(pageStyle);
     document.body.append(root);
     document.body.classList.add("cfop-printing");
     // Chờ ảnh nạp xong rồi mới mở hộp thoại in.

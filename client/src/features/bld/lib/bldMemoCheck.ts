@@ -30,10 +30,6 @@ const FACE_NORMAL: Record<Face, [number, number, number]> = {
   U: [0, 1, 0], R: [1, 0, 0], F: [0, 0, 1], D: [0, -1, 0], L: [-1, 0, 0], B: [0, 0, -1],
 };
 
-function faceOfNormal(normal: [number, number, number]): Face {
-  return FACE_ORDER.find(face => FACE_NORMAL[face].every((value, index) => value === normal[index]))!;
-}
-
 /** Toạ độ ô (x phải, y lên, z trước) của facelet `index` trong chuỗi 54 ký tự U R F D L B. */
 function facelet(face: Face, index: number): [number, number, number] {
   const row = Math.floor(index / 3);
@@ -154,6 +150,14 @@ export const isDefaultLetterScheme = (scheme: LetterScheme) => JSON.stringify(sc
 
 export function schemeLetters(scheme: LetterScheme, kind: BldPieceKind) { return kind === "edge" ? scheme.edgeLetters : scheme.cornerLetters; }
 export function schemeBuffer(scheme: LetterScheme, kind: BldPieceKind) { return kind === "edge" ? scheme.edgeBuffer : scheme.cornerBuffer; }
+
+/**
+ * Chữ dùng được trong bảng chữ: một ký tự mà ô nhập memo không lọc mất và lúc lưu không bị từ chối.
+ * Dấu phẩy chẳng hạn làm cả bộ quay về Speffz khi lưu, còn dấu gạch ngang thì lưu được nhưng không gõ được trong memo.
+ */
+export function isSchemeLetter(letter: string): boolean {
+  return Array.from(letter).length === 1 && !/[\s(),]/.test(letter) && parseMemoLetters(letter).length === 1;
+}
 
 /** Tách chuỗi nhập thành từng chữ; bỏ khoảng trắng, dấu phẩy, dấu ngoặc. */
 export function parseMemoLetters(text: string): string[] {

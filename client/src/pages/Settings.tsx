@@ -39,7 +39,7 @@ export default function Settings() {
         : t("settings.autoSave");
 
   return (
-    <div className={pageContainerClass("wide")}>
+    <div className={pageContainerClass("wide", "max-md:pb-2")}>
       <PageSplit
         title={t("settings.title")}
         actions={

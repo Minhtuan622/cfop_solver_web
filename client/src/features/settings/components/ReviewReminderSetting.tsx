@@ -4,7 +4,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { useReviewReminders } from "../lib/useReviewReminders";
 import { SettingRow } from "./SettingRow";
 import { SettingSheetRow } from "./SettingSheetRow";
-import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
+import { useMediaQuery } from "@/lib/useMediaQuery";
 
 export function ReviewReminderSetting() {
   const { t } = useLanguage();

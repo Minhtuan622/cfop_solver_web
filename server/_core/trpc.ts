@@ -100,6 +100,10 @@ export const AUTH_RATE_LIMITS = {
     address: { limit: 120, windowMs: 15 * MINUTE },
     subject: null,
   },
+  bugReport: {
+    address: { limit: 5, windowMs: 60 * MINUTE },
+    subject: null,
+  },
 } as const satisfies Record<
   string,
   { address: RateLimitRule; subject: RateLimitRule | null }

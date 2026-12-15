@@ -1,7 +1,7 @@
 import { TIMER_EVENTS, timerEventLabel, type TimerEventId } from "@/lib/timerEvents";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { PillTabs } from "@/components/ui/DesignSystem";
-import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
+import { useMediaQuery } from "@/lib/useMediaQuery";
 import { Select } from "@/components/ui/Select";
 import { SearchFilterBar } from "@/components/common/SearchFilterBar";
 

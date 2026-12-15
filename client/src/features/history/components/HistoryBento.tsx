@@ -125,7 +125,7 @@ export function HistoryBento({
         )}
       </div>
 
-      <div className={cn(tile, "col-span-2 bg-surface lg:col-span-4")}>
+      <div className={cn(tile, "col-span-2 bg-surface lg:col-span-4 pad:lg:col-span-8")}>
         <p className={cn(labelClass, "text-muted")}>{phases ? t("history.bento.phases") : t("history.validSolves")}</p>
         {phases ? (
           <>
@@ -158,7 +158,8 @@ export function HistoryBento({
         )}
       </div>
 
-      <div className={cn(tile, "col-span-2 flex flex-col justify-between bg-tile-blue text-on-tile lg:col-span-4")}>
+      {/* Trên điện thoại và máy tính bảng, dòng "Hôm nay" đầu danh sách lượt giải đã có số lượt và lượt tốt nhất, ẩn thẻ này để khỏi trùng. */}
+      <div className={cn(tile, "col-span-2 flex flex-col justify-between bg-tile-blue text-on-tile lg:col-span-4 max-md:hidden short:hidden pad:hidden")}>
         <p className={labelClass}>{t("history.today")}</p>
         <div className="mt-4 flex items-end justify-between gap-4">
           <p className={cn(bigNumber, "text-4xl sm:text-5xl")}>{t("history.bento.solves", { count: today.length })}</p>

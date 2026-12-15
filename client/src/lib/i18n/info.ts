@@ -6,6 +6,7 @@ export const infoWords: Dictionary = {
   "nav.about": ["Về chúng tôi", "About us"],
   "nav.donate": ["Ủng hộ", "Donate"],
   "nav.guide": ["Hướng dẫn sử dụng", "User guide"],
+  "nav.guide.short": ["Hướng dẫn", "Guide"],
 
   "about.title": ["Về chúng tôi", "About us"],
   "about.subtitle": [
@@ -110,9 +111,10 @@ export const infoWords: Dictionary = {
 
   "guide.title": ["Hướng dẫn sử dụng", "User guide"],
   "guide.subtitle": [
-    "Tóm tắt cách dùng từng trang. Bấm “Mở trang” để đi thẳng tới trang đó.",
-    "A short tour of every page. Press “Open page” to jump straight to it.",
+    "Chọn một phần để xem hướng dẫn chi tiết của phần đó.",
+    "Pick a part to read its detailed guide.",
   ],
+  "guide.back": ["Hướng dẫn", "Guide"],
   "guide.open": ["Mở trang", "Open page"],
   "guide.group.learn": ["Giải và học", "Solve and learn"],
   "guide.group.practice": ["Luyện tập", "Practice"],

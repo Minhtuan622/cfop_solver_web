@@ -2,6 +2,7 @@ import type { Dictionary } from "./index";
 
 export const videoWords: Dictionary = {
   "nav.video": ["Phân tích video", "Video analysis"],
+  "nav.video.short": ["Video", "Video"],
   "video.drop.title": ["Thả video lượt giải vào đây", "Drop your solve video here"],
   "video.drop.dragging": ["Thả để đọc video này", "Drop to read this video"],
   "video.drop.hint": ["mp4, mov hoặc webm · tối đa 60 giây · thấy rõ khối Rubik", "mp4, mov or webm · up to 60 seconds · the cube clearly visible"],

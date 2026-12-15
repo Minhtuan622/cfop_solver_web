@@ -8,10 +8,13 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
 import { useTRPC } from "@/lib/trpc";
 import { algorithmKey, checkCfopAlgorithm } from "../lib/cfopAlgorithmCheck";
+import type { CfopFamily } from "../lib/cfopCatalogData";
 
 type Props = {
   caseId: string;
   defaultAlgorithm: string;
+  /** Nhóm case, quyết định công thức cần đạt tới đâu (OLL chỉ cần định hướng, PLL phải giải hết). */
+  family?: CfopFamily;
   /** Công thức riêng đang dùng, rỗng nếu đang dùng mặc định. */
   customAlgorithm: string;
   onChange: (algorithm: string) => void;
@@ -42,7 +45,7 @@ function CommunityAlgorithms({ caseId, current, onUse }: { caseId: string; curre
 }
 
 /** Chọn công thức riêng cho một case: máy tự kiểm, đúng mới lưu; có thể chia sẻ để cộng đồng cùng dùng. */
-export function CfopAlgorithmEditor({ caseId, defaultAlgorithm, customAlgorithm, onChange }: Props) {
+export function CfopAlgorithmEditor({ caseId, defaultAlgorithm, family, customAlgorithm, onChange }: Props) {
   const { t } = useLanguage();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
@@ -53,12 +56,23 @@ export function CfopAlgorithmEditor({ caseId, defaultAlgorithm, customAlgorithm,
   const [open, setOpen] = useState(false);
   const signedIn = Boolean(account.data);
   const trimmed = draft.trim();
-  const checked = trimmed ? checkCfopAlgorithm(defaultAlgorithm, trimmed) : null;
+  const checked = trimmed ? checkCfopAlgorithm(defaultAlgorithm, trimmed, family) : null;
   const failure = checked && !checked.ok ? checked : null;
   const reasonText = failure ? t(`cfop.algo.error.${failure.reason}`, { token: failure.token ?? "" }) : "";
   const usingCustom = Boolean(customAlgorithm);
 
   const refreshCommunity = () => queryClient.invalidateQueries({ queryKey: trpc.algorithms.list.queryKey({ caseId }) });
+
+  /** Bỏ lượt chọn công thức cộng đồng cũ, để số người chọn không còn đếm người đã đổi sang công thức khác. */
+  const dropAdoption = async () => {
+    if (!signedIn) return;
+    try {
+      await adopt.mutateAsync({ caseId, submissionId: null });
+      await refreshCommunity();
+    } catch {
+      // Chỉ là thống kê cộng đồng; công thức riêng trên máy đã lưu.
+    }
+  };
 
   const save = async (share: boolean) => {
     if (!checked || !checked.ok) return;
@@ -67,20 +81,26 @@ export function CfopAlgorithmEditor({ caseId, defaultAlgorithm, customAlgorithm,
       onChange("");
       toast.success(t("cfop.algo.resetDone"));
       setDraft("");
+      await dropAdoption();
       return;
     }
     onChange(algorithm);
     setDraft("");
     setOpen(false);
     toast.success(t("cfop.algo.saved"));
-    if (!share || !signedIn) return;
+    if (!share || !signedIn) {
+      await dropAdoption();
+      return;
+    }
     try {
       const result = await submit.mutateAsync({ caseId, algorithm });
       if (result.id) await adopt.mutateAsync({ caseId, submissionId: result.id });
+      else await adopt.mutateAsync({ caseId, submissionId: null });
       toast.success(t(result.created ? "cfop.algo.shared" : "cfop.algo.alreadyShared"));
       await refreshCommunity();
     } catch (error) {
       toast.error(errorMessage(error, t));
+      await dropAdoption();
     }
   };
 
@@ -99,13 +119,7 @@ export function CfopAlgorithmEditor({ caseId, defaultAlgorithm, customAlgorithm,
   const reset = async () => {
     onChange("");
     toast.success(t("cfop.algo.resetDone"));
-    if (!signedIn) return;
-    try {
-      await adopt.mutateAsync({ caseId, submissionId: null });
-      await refreshCommunity();
-    } catch {
-      // Chỉ là thống kê cộng đồng; công thức riêng trên máy đã về mặc định.
-    }
+    await dropAdoption();
   };
 
   return (

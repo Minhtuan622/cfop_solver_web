@@ -71,6 +71,29 @@ function slotPermutationParity(state: string, kind: Kind) {
   return swaps % 2;
 }
 
+const NO_PLAYABLE_MOVES: string[] = [];
+
+/**
+ * Nước đi được phép diễn trên khối 3D: chỉ khi mô phỏng xác nhận chuỗi giải xong khối. Khi tìm công thức dừng sớm
+ * (thiếu công thức, thiếu tổ hợp lật/xoay, chạm giới hạn) thì không diễn, tránh trình bày một chuỗi dở dang như lời giải.
+ */
+export function playableBldMoves(plan: { moves: string[]; solved: boolean } | null | undefined): string[] {
+  return plan?.solved && plan.moves.length ? plan.moves : NO_PLAYABLE_MOVES;
+}
+
+const CENTER_FACELETS = [4, 13, 22, 31, 40, 49];
+
+/**
+ * Xáo trộn BLD của WCA kết thúc bằng wide move hay xoay khối nên tâm không còn ở chỗ chuẩn.
+ * Người giải cầm khối nguyên như vậy mà memo theo màu tâm đang thấy (giống bldMemoCheck), nên đổi
+ * màu từng sticker sang mặt có tâm cùng màu. Nước đi giải trạng thái đã đổi màu cũng giải khối thật.
+ */
+export function relativeToCenters(state: string): string {
+  const faceOfColor = new Map(CENTER_FACELETS.map((index, face) => [state[index], FACE_LETTERS[face]]));
+  if (faceOfColor.size !== 6) return state;
+  return Array.from(state, color => faceOfColor.get(color) ?? color).join("");
+}
+
 /** Chuỗi nước đi giải khối theo 3-Style: vòng 3 cạnh/góc (kèm parity), rồi flip/twist, kiểm chứng bằng mô phỏng. */
 export function planBldPlayback({
   scramble,
@@ -81,7 +104,7 @@ export function planBldPlayback({
   catalogs: BldRuntimeCatalogs;
   profile: Profile;
 }): BldPlayback {
-  let state = stateFromScramble(scramble);
+  let state = relativeToCenters(stateFromScramble(scramble));
   const moves: string[] = [];
   let generated = 0;
   const apply = (tokens: string[]) => {

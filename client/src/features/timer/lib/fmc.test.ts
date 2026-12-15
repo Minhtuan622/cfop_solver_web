@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { invertAlgorithm } from "@/lib/fastCube";
 import {
-  assembleFmcSolution, countObtm, emptyFmcAttempt, fmcMean, fmcRemainingMs, FMC_TIME_LIMIT_MS, normalizeFmcMove, parseFmcNotes,
+  assembleFmcSolution, countObtm, emptyFmcAttempt, fmcMean, fmcResults, fmcRemainingMs, FMC_TIME_LIMIT_MS, normalizeFmcMove, parseFmcNotes,
   readFmcAttempt, validateFmcSolution, writeFmcAttempt,
 } from "./fmc";
 
@@ -38,6 +38,22 @@ describe("đọc ghi chú FMC", () => {
     expect(parseFmcNotes("((R))").errors.some(error => error.kind === "nested")).toBe(true);
     expect(parseFmcNotes("R)").errors.some(error => error.kind === "unbalanced")).toBe(true);
     expect(parseFmcNotes("(R").errors.some(error => error.kind === "unbalanced")).toBe(true);
+  });
+
+  it("nhận dấu phẩy kiểu ′ và cách viết R'2", () => {
+    expect(normalizeFmcMove("R′")).toBe("R'");
+    expect(normalizeFmcMove("R'2")).toBe("R2");
+    expect(parseFmcNotes("F′ U'2 Rw′").normal).toEqual(["F'", "U2", "r'"]);
+  });
+
+  it("không nhận nước lát giữa M, E, S vì luật WCA không cho", () => {
+    const parse = parseFmcNotes("R M' U\nE2 S");
+    expect(parse.errors).toEqual([
+      { kind: "sliceMove", line: 1, token: "M'" },
+      { kind: "sliceMove", line: 2, token: "E2" },
+      { kind: "sliceMove", line: 2, token: "S" },
+    ]);
+    expect(parse.normal).toEqual(["R", "U"]);
   });
 
   it("normalizeFmcMove chặn ký hiệu sai", () => {
@@ -108,5 +124,17 @@ describe("lưu bài đang làm", () => {
     expect(fmcRemainingMs(attempt, 0)).toBe(FMC_TIME_LIMIT_MS);
     expect(fmcRemainingMs(attempt, FMC_TIME_LIMIT_MS + 5)).toBe(0);
     expect(fmcRemainingMs({ ...attempt, unlimited: true }, 5)).toBe(Infinity);
+  });
+});
+
+describe("kết quả FMC", () => {
+  it("chỉ lấy lượt FMC kiểu mới, bỏ lượt 333fm bấm giờ cũ và DNF", () => {
+    const fmc = { timeUsedMs: 0, notes: "" };
+    expect(fmcResults([
+      { eventId: "333fm", penalty: "none", moves: 31, fmc },
+      { eventId: "333fm", penalty: "none", moves: 12 },
+      { eventId: "333fm", penalty: "DNF", moves: 40, fmc },
+      { eventId: "333", penalty: "none", moves: 50, fmc },
+    ])).toEqual([31]);
   });
 });

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { serverMessageKeys } from "@shared/serverMessages";
 import { words, translate } from "@/lib/i18n";
+// Gộp cả gói chữ của trang Học để các kiểm tra bên dưới phủ hết từ điển.
+import "@/lib/i18n/learnPack";
 import { commonWords } from "./common";
 import { competitionWords } from "./competition";
 import { historyWords } from "./history";

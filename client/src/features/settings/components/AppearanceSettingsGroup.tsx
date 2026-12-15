@@ -1,10 +1,10 @@
-import { LanguageSwitcher } from "@/components/LanguageSwitcher";
-import { ThemeSwitcher } from "@/components/ThemeSwitcher";
+import { LanguageSwitcher } from "@/components/nav/LanguageSwitcher";
+import { ThemeSwitcher } from "@/components/nav/ThemeSwitcher";
 import { ColorCustomizer } from "./ColorCustomizer";
 import { SettingRow } from "./SettingRow";
 import { SettingSheetRow } from "./SettingSheetRow";
 import { LayoutSettingsSection } from "./LayoutSettingsSection";
-import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
+import { useMediaQuery } from "@/lib/useMediaQuery";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { SectionCard } from "@/components/ui/StudioUI";
 import { Button } from "@/components/ui/Button";

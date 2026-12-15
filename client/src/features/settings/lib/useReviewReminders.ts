@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { createCfopCloudState } from "@/lib/cloudSync";
-import { reviewSchedule } from "@/lib/reviewSchedule";
+import { reviewSchedule } from "./reviewSchedule";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";

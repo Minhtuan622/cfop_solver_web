@@ -139,8 +139,8 @@ importers:
         specifier: ^0.1.1
         version: 0.1.1(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15))
       '@capacitor/android':
-        specifier: ^9.0.0
-        version: 9.0.0(@capacitor/core@9.1.0)
+        specifier: ^9.1.0
+        version: 9.1.0(@capacitor/core@9.1.0)
       '@capacitor/app':
         specifier: ^9.0.2
         version: 9.0.2(@capacitor/core@9.1.0)
@@ -801,10 +801,10 @@ packages:
     peerDependencies:
       vite: ^4.0.0 || ^5.0.0
 
-  '@capacitor/android@9.0.0':
-    resolution: {integrity: sha512-Utw6UPfVUytTRgcaN7ijBci8YJGLqQnzpvfYIvmSwjm/3h4i9AHoUNlae+rlCoDbgXfVTYpoCkH9Z+hthLZDmQ==}
+  '@capacitor/android@9.1.0':
+    resolution: {integrity: sha512-aP5oOStCT8VkeZBvKRnQ9Ovv7hRX/1HhV1Any3B/0msJ2e2IEVP2O60wLy5jExCKKHIrovh3HnNhZpOgKFbNrQ==}
     peerDependencies:
-      '@capacitor/core': ^9.0.0
+      '@capacitor/core': ^9.1.0
 
   '@capacitor/app@9.0.2':
     resolution: {integrity: sha512-uTlqFQC+bEBcTyH04CuxlObCEpM4vckKTsydJmt7jZViKv/+j1unhqIRI85EPB7DBnEDq+mfJBKksvdEEfJMqA==}
@@ -5313,7 +5313,7 @@ snapshots:
       '@builder.io/jsx-loc-internals': 0.0.1
       vite: 8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)
 
-  '@capacitor/android@9.0.0(@capacitor/core@9.1.0)':
+  '@capacitor/android@9.1.0(@capacitor/core@9.1.0)':
     dependencies:
       '@capacitor/core': 9.1.0
 

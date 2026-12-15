@@ -1,5 +1,8 @@
 export const serverMessageKeys: Record<string, string> = {
   "Có lỗi xảy ra, vui lòng thử lại.": "common.error.internal",
+  "Báo lỗi cần tóm tắt và các bước để gặp lỗi.": "report.error.incomplete",
+  "Gửi báo lỗi qua email chưa được bật trên máy chủ.": "report.error.notConfigured",
+  "Chưa gửi được báo lỗi, bạn thử lại sau hoặc gửi qua GitHub nhé.": "report.error.failed",
   "Dữ liệu không hợp lệ:": "common.error.invalidData",
   "Dữ liệu gửi lên quá lớn.": "common.error.payloadTooLarge",
   "Không tìm thấy.": "common.error.notFound",
@@ -25,6 +28,7 @@ export const serverMessageKeys: Record<string, string> = {
   "Công thức không hợp lệ hoặc có ký hiệu chưa hỗ trợ.": "algorithm.error.invalid",
   "Case này không tồn tại.": "algorithm.error.caseMissing",
   "Bạn đã gửi quá nhiều công thức hôm nay. Hãy thử lại vào ngày mai.": "algorithm.error.dailyLimit",
+  "Công thức này đã bị ẩn khỏi danh sách cộng đồng nên không chia sẻ lại được. Bạn vẫn dùng được nó làm công thức riêng.": "algorithm.error.hidden",
 
   "Dữ liệu đồng bộ quá lớn. Hãy xuất backup cục bộ trước.": "profile.errorSyncTooLarge",
 
@@ -91,6 +95,7 @@ export const serverMessageKeys: Record<string, string> = {
 
   "Không thể xử lý dữ liệu WCA.": "wca.errorData",
   "Không tìm thấy WCA ID hoặc dữ liệu WCA.": "wca.errorNotFound",
+  "Không tìm thấy lượt giải lập kỉ lục này trong dữ liệu WCA.": "wcax.detail.notFound",
   "WCA hiện chưa phản hồi dữ liệu. Hãy thử lại sau.": "wca.errorUnavailable",
   "Không thể kết nối WCA lúc này. Hãy thử lại sau.": "wca.errorUnreachable",
   "WCA ID cần theo dạng 2016ABCD01.": "wca.errorIdFormat",

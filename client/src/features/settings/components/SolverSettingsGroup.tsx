@@ -1,6 +1,6 @@
 import { SettingRow } from "./SettingRow";
 import { SettingChoiceRow, SettingSheetRow } from "./SettingSheetRow";
-import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
+import { useMediaQuery } from "@/lib/useMediaQuery";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { ChevronRight, Info } from "@/components/ui/Icon";
 import { SectionCard, Switch } from "@/components/ui/StudioUI";

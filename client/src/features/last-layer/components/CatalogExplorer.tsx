@@ -13,7 +13,7 @@ import {
   type ReactNode,
 } from "react";
 import { Button } from "@/components/ui/Button";
-import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
+import { useMediaQuery } from "@/lib/useMediaQuery";
 import { SearchFilterBar, PHONE_FILTER_QUERY } from "@/components/common/SearchFilterBar";
 import { Select } from "@/components/ui/Select";
 import { buttonClass } from "@/components/ui/Button";

@@ -46,7 +46,7 @@ export const ABOUT = dest("/about", "nav.about", exact("/about"), Info);
 export const DONATE = dest("/donate", "nav.donate", exact("/donate"), Heart);
 export const REPORT_BUG = dest("/report-bug", "nav.reportBug", exact("/report-bug"), Bug);
 export const PRIVACY = dest("/privacy", "nav.privacy", exact("/privacy"), ShieldCheck);
-export const GUIDE = dest("/guide", "nav.guide", exact("/guide"), BookOpenCheck);
+export const GUIDE = dest("/guide", "nav.guide", section("/guide"), BookOpenCheck);
 
 /** Bốn tab luôn hiện ở thanh dưới trên điện thoại; Video và Rubik ảo nằm trong nhóm "Luyện tập" của sheet "Thêm". */
 export const PRIMARY_TABS: readonly NavDestination[] = [HOME, LEARN, TIMER, HISTORY];

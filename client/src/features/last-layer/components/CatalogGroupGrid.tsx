@@ -33,6 +33,7 @@ export function CatalogGroupGrid({
                   <Preview
                     state={entry.previewState}
                     label={entry.name}
+                    caseId={entry.items[0]?.id}
                     compact
                     family={entry.family}
                   />

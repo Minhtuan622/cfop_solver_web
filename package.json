@@ -72,7 +72,7 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@builder.io/vite-plugin-jsx-loc": "^0.1.1",
-    "@capacitor/android": "^9.0.0",
+    "@capacitor/android": "^9.1.0",
     "@capacitor/app": "^9.0.2",
     "@capacitor/browser": "^9.0.2",
     "@capacitor/cli": "^9.1.0",

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "wouter";
 import { ChevronDown, ChevronRight, Swords } from "@/components/ui/Icon";
 import { Field, LoadingTransition, PendingButton, SkeletonList } from "@/components/ui/StudioUI";
@@ -62,11 +63,13 @@ export function RoomLobby({
   error,
 }: Props) {
   const { language, t } = useLanguage();
+  // Trên điện thoại, form tạo phòng gấp lại sau một nút để màn này nằm gọn.
+  const [createOpen, setCreateOpen] = useState(false);
   const statusLabel = (status: RoomSummary["status"]) =>
     status ? t(`rooms.lobby.status.${status}`) : null;
   return (
     <div className="grid gap-4 sm:gap-5 lg:grid-cols-12">
-        <section data-theme="light" className="flex flex-col rounded-card bg-tile-yellow p-5 text-on-tile-light sm:p-7 lg:col-span-5">
+        <section data-theme="light" className="flex flex-col rounded-card bg-tile-yellow p-5 text-on-tile-light sm:p-7 max-lg:order-1 lg:col-span-5">
           <h2 className="mb-2 font-display text-2xl font-bold tracking-tight sm:text-4xl">{t("rooms.lobby.joinByCode")}</h2>
           <p className="mb-5 mt-0 text-sm max-sm:hidden">{t("rooms.lobby.joinHint")}</p>
           <form
@@ -93,9 +96,21 @@ export function RoomLobby({
             </PendingButton>
           </form>
         </section>
-        <section className="rounded-card bg-surface p-5 sm:p-7 lg:col-span-7 lg:row-span-2">
-          <h2 className="mb-4 font-display text-xl font-bold tracking-tight">{t("rooms.lobby.createTitle")}</h2>
+        <section className="rounded-card bg-surface p-5 sm:p-7 max-lg:order-3 lg:col-span-7 lg:row-span-2 max-sm:py-4">
+          <h2 className="mb-4 font-display text-xl font-bold tracking-tight max-sm:hidden">{t("rooms.lobby.createTitle")}</h2>
+          <button
+            type="button"
+            aria-expanded={createOpen}
+            aria-controls="room-create-form"
+            onClick={() => setCreateOpen(open => !open)}
+            className={cn("flex w-full items-center justify-between gap-3 text-left font-display text-xl font-bold tracking-tight text-ink sm:hidden", createOpen && "mb-4")}
+          >
+            {t("rooms.lobby.createTitle")}
+            <ChevronDown aria-hidden="true" className={cn("text-base text-muted transition-transform", createOpen && "rotate-180")} />
+          </button>
           <form
+            id="room-create-form"
+            className={createOpen ? undefined : "max-sm:hidden"}
             onSubmit={form => {
               form.preventDefault();
               onCreate();
@@ -196,7 +211,7 @@ export function RoomLobby({
             </PendingButton>
           </form>
         </section>
-      <section aria-labelledby="rooms-mine-heading" className="rounded-card bg-surface p-2 sm:p-4 lg:col-span-5">
+      <section aria-labelledby="rooms-mine-heading" className="rounded-card bg-surface p-2 sm:p-4 max-lg:order-2 lg:col-span-5">
         <h2 id="rooms-mine-heading" className="mb-2 px-3 pt-2 font-display text-xl font-bold tracking-tight">
           {t("rooms.lobby.myRooms")}
         </h2>
@@ -252,8 +267,8 @@ export function RoomLobby({
         )}
       </section>
 
-      <LeaderboardTeaser className="max-sm:hidden lg:col-span-12" />
-      {error ? <div className="lg:col-span-12 rounded-panel bg-danger-soft px-4 py-3 text-sm text-ink">{error}</div> : null}
+      <LeaderboardTeaser className="max-sm:hidden max-lg:order-4 lg:col-span-12" />
+      {error ? <div className="max-lg:order-4 lg:col-span-12 rounded-panel bg-danger-soft px-4 py-3 text-sm text-ink">{error}</div> : null}
     </div>
   );
 }

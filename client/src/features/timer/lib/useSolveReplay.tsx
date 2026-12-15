@@ -1,8 +1,12 @@
 import { lazy, Suspense, useMemo, useState, type ReactNode } from "react";
 import { validateEntrySolution } from "@/lib/entrySolution";
 import type { SolveHistoryEntry } from "@/lib/solveHistory";
-import { TimerReplayDialog } from "../components/TimerReplayDialog";
 import { phaseTpsFromSolution } from "./timerAnalysis";
+
+// Hộp phát lại có biểu đồ TPS (recharts): chỉ tải khi mở lần đầu.
+const TimerReplayDialog = lazy(async () => ({
+  default: (await import("../components/TimerReplayDialog")).TimerReplayDialog,
+}));
 
 const SolveAnalysisDialog = lazy(async () => ({
   default: (await import("../components/SolveAnalysisDialog")).SolveAnalysisDialog,
@@ -20,10 +24,13 @@ export function useSolveReplay(): {
   const [replay, setReplay] = useState<SolveHistoryEntry | null>(null);
   const [replayRunId, setReplayRunId] = useState(0);
   const [analysisEntry, setAnalysisEntry] = useState<SolveHistoryEntry | null>(null);
+  // Giữ hộp phát lại trong cây sau lần mở đầu, để hiệu ứng đóng vẫn chạy như cũ.
+  const [replayMounted, setReplayMounted] = useState(false);
 
   const openReplay = async (entry: SolveHistoryEntry) => {
     const validation = await validateEntrySolution(entry, entry.solution);
     if (!validation.ok || validation.moveCount === 0) return;
+    setReplayMounted(true);
     setReplay({ ...entry, solution: validation.normalized, moves: validation.moveCount });
     setReplayRunId(0);
   };
@@ -34,19 +41,23 @@ export function useSolveReplay(): {
 
   const dialogs = (
     <>
-      <TimerReplayDialog
-        replay={replay}
-        replayText={replayText}
-        replayTps={replayTps}
-        phaseTps={phaseTps}
-        replayRunId={replayRunId}
-        onPlay={() => setReplayRunId(value => value + 1)}
-        onClose={() => setReplay(null)}
-        onAnalyze={entry => {
-          setReplay(null);
-          setAnalysisEntry(entry);
-        }}
-      />
+      {replayMounted ? (
+        <Suspense fallback={null}>
+          <TimerReplayDialog
+            replay={replay}
+            replayText={replayText}
+            replayTps={replayTps}
+            phaseTps={phaseTps}
+            replayRunId={replayRunId}
+            onPlay={() => setReplayRunId(value => value + 1)}
+            onClose={() => setReplay(null)}
+            onAnalyze={entry => {
+              setReplay(null);
+              setAnalysisEntry(entry);
+            }}
+          />
+        </Suspense>
+      ) : null}
       {analysisEntry ? (
         <Suspense fallback={null}>
           <SolveAnalysisDialog entry={analysisEntry} onClose={() => setAnalysisEntry(null)} />

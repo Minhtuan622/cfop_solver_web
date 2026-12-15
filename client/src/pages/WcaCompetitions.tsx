@@ -10,7 +10,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
 import { errorMessage } from "@/lib/apiError";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
+import { useMediaQuery } from "@/lib/useMediaQuery";
 import { Button } from "@/components/ui/Button";
 import { PillTabs } from "@/components/ui/DesignSystem";
 import {
@@ -23,7 +23,7 @@ import {
   matchesQuery,
   toIsoDate,
 } from "@/features/wca";
-import { isRunningOn, ongoingQueryWindow } from "@shared/wcaOngoing";
+import { hasEndedAt, isRunningAt, ongoingQueryWindow } from "@shared/wcaOngoing";
 
 const TABS = ["calendar", "rankings", "community"] as const;
 type Tab = (typeof TABS)[number];
@@ -89,17 +89,24 @@ export default function WcaCompetitions() {
     () =>
       (ongoingQuery.data ?? []).filter(
         competition =>
-          competition.status === "approved" && isRunningOn(competition, today)
+          competition.status === "approved" && isRunningAt(competition, new Date(), today)
       ),
+    // Tính lại khi có dữ liệu mới (5 phút một lần) hoặc sang ngày mới.
     [ongoingQuery.data, today]
   );
   const ongoing = useMemo(() => ongoingAll.filter(competition => matchesQuery(competition, query)), [ongoingAll, query]);
   const ongoingIds = useMemo(() => new Set(ongoingAll.map(competition => competition.id)), [ongoingAll]);
 
-  const competitions = useMemo(
-    () => competitionsQuery.data?.filter(competition => !ongoingIds.has(competition.id)),
-    [competitionsQuery.data, ongoingIds]
-  );
+  // Khoảng đã chọn nằm hẳn trong quá khứ thì liệt kê các giải đã xong; còn khoảng có
+  // hôm nay trở đi thì bỏ giải đã kết thúc, kẻo giải hôm qua vẫn nằm trong "sắp diễn ra".
+  const pastPeriod = calendarInput.end < today;
+  const competitions = useMemo(() => {
+    const checkedAt = new Date();
+    return competitionsQuery.data?.filter(
+      competition =>
+        !ongoingIds.has(competition.id) && (pastPeriod || !hasEndedAt(competition, checkedAt, today))
+    );
+  }, [competitionsQuery.data, ongoingIds, pastPeriod, today]);
   const visible = useMemo(
     () => (competitions ?? []).filter(competition => matchesQuery(competition, query)),
     [competitions, query]
@@ -222,7 +229,7 @@ export default function WcaCompetitions() {
                 id="wca-agenda-title"
                 className="text-sm font-semibold tracking-tight text-ink"
               >
-                {t("wca.agendaTitle")}
+                {t(pastPeriod ? "wca.pastTitle" : "wca.agendaTitle")}
               </h2>
               {competitions ? (
                 <p

@@ -11,6 +11,7 @@ const VALID_MOVES = new Set(FAST_MOVE_NAMES);
 
 export type FmcError =
   | { kind: "unknownMove"; line: number; token: string }
+  | { kind: "sliceMove"; line: number; token: string }
   | { kind: "nested"; line: number }
   | { kind: "unbalanced"; line: number };
 
@@ -27,14 +28,18 @@ export type FmcParse = {
 
 /** Chuẩn hoá một ký hiệu nước: dấu nháy kiểu khác, R2', Rw, R3… ; trả null nếu không hợp lệ. */
 export function normalizeFmcMove(raw: string): string | null {
-  let token = raw.trim().replace(/[’‘`´]/g, "'");
+  let token = raw.trim().replace(/[’‘`´′ʼ]/g, "'");
   if (!token) return null;
+  // "R'2" là cách viết khác của R2.
+  if (/'2$/.test(token)) token = `${token.slice(0, -2)}2`;
   token = token.replace(/^([URFDLB])w/, (_, face: string) => face.toLowerCase());
   if (/2'$/.test(token)) token = token.slice(0, -1);
   if (/3'$/.test(token)) token = token.slice(0, -2);
   else if (/3$/.test(token)) token = `${token.slice(0, -1)}'`;
   return VALID_MOVES.has(token) ? token : null;
 }
+
+const isSliceMove = (move: string) => "MES".includes(move[0]);
 
 /** Nhãn đứng trước dấu hai chấm (EO, Block, Skeleton, Insertion…); phần sau `//` là ghi chú. */
 export function parseFmcNotes(text: string): FmcParse {
@@ -66,6 +71,11 @@ export function parseFmcNotes(text: string): FmcParse {
         const move = normalizeFmcMove(part);
         if (!move) {
           errors.push({ kind: "unknownMove", line, token: part });
+          continue;
+        }
+        // Luật WCA E2b chỉ cho nước mặt, lớp ngoài và xoay khối; M, E, S phải viết lại bằng nước mặt.
+        if (isSliceMove(move)) {
+          errors.push({ kind: "sliceMove", line, token: part });
           continue;
         }
         const inside = depth > 0;
@@ -197,7 +207,7 @@ export function readFmcMo3(): FmcMo3State {
 }
 export function writeFmcMo3(state: FmcMo3State) { writeStoredValue(MO3_KEY, JSON.stringify(state)); }
 
-/** Kết quả hợp lệ (không DNF) của event FMC, mới nhất trước. */
-export function fmcResults(entries: readonly { penalty: string; moves: number; eventId?: string }[]) {
-  return entries.filter(entry => entry.eventId === "333fm" && entry.penalty !== "DNF" && entry.moves > 0).map(entry => entry.moves);
+/** Kết quả hợp lệ (không DNF) của event FMC, mới nhất trước. Bỏ qua lượt 333fm bấm giờ kiểu cũ (không có `fmc`). */
+export function fmcResults(entries: readonly { penalty: string; moves: number; eventId?: string; fmc?: unknown }[]) {
+  return entries.filter(entry => entry.eventId === "333fm" && Boolean(entry.fmc) && entry.penalty !== "DNF" && entry.moves > 0).map(entry => entry.moves);
 }

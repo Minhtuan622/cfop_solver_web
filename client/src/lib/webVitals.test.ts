@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { rateVital, scrubErrorMessage, telemetryRoute } from "../../../shared/telemetry";
-import { telemetryAllowed } from "./webVitals";
+import { isInAppBrowserNoise, telemetryAllowed } from "./webVitals";
 
 describe("telemetry helpers", () => {
   it("rates vitals against the web.dev thresholds", () => {
@@ -29,5 +29,11 @@ describe("telemetry helpers", () => {
     Object.defineProperty(navigator, "doNotTrack", { value: "1", configurable: true });
     expect(telemetryAllowed()).toBe(false);
     Object.defineProperty(navigator, "doNotTrack", { value: null, configurable: true });
+  });
+
+  it("ignores errors injected by the Zalo in-app browser", () => {
+    expect(isInAppBrowserNoise("ReferenceError: zaloJSV2 is not defined")).toBe(true);
+    expect(isInAppBrowserNoise("zaloJSV2 is not defined")).toBe(true);
+    expect(isInAppBrowserNoise("ReferenceError: solveCube is not defined")).toBe(false);
   });
 });

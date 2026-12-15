@@ -26,6 +26,10 @@ test("bộ giải không gọi CDN ngoài và vẫn giải được khi offline"
   const origin = new URL(page.url()).origin;
   for (const url of solverWasm) expect(new URL(url).origin).toBe(origin);
 
+  // Chờ trang tải xong các phần còn lại của bước giải (dev server nạp từng module
+  // khi cần) rồi mới tắt mạng. Nếu tắt mạng lúc một module đang tải dở, lần import
+  // đó có thể hỏng luôn trong phiên và lần giải offline sau không hiện được.
+  await page.waitForLoadState("networkidle");
   await context.setOffline(true);
   await page
     .getByRole("navigation", { name: "Các bước giải" })

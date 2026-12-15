@@ -44,8 +44,8 @@ export const privacyWords: Dictionary = {
 
   "privacy.delete.title": ["Xóa dữ liệu và tài khoản", "Deleting your data and account"],
   "privacy.delete.body": [
-    "Bạn có thể xóa tài khoản bất cứ lúc nào trong Hồ sơ → Menu → Xóa tài khoản. Việc này xóa vĩnh viễn tài khoản, các phiên đăng nhập, liên kết Google/Facebook/WCA, bản đồng bộ đám mây, dữ liệu phòng thi và đăng ký thông báo gắn với tài khoản. Dữ liệu lưu trên thiết bị vẫn còn cho đến khi bạn tự xóa.",
-    "You can delete your account at any time from Profile → Menu → Delete account. This permanently removes the account, sign-in sessions, Google/Facebook/WCA links, the cloud copy, room data and notification subscriptions tied to the account. Data stored on your device remains until you clear it.",
+    "Bạn có thể xóa tài khoản bất cứ lúc nào trong Hồ sơ → Menu → Xóa tài khoản. Việc này xóa vĩnh viễn tài khoản, các phiên đăng nhập, liên kết Google/Facebook/WCA, bản đồng bộ đám mây, dữ liệu phòng thi và đăng ký thông báo gắn với tài khoản. Công thức bạn đã chia sẻ cho cộng đồng vẫn được giữ để người khác dùng tiếp, nhưng không còn gắn với tài khoản nào. Dữ liệu lưu trên thiết bị vẫn còn cho đến khi bạn tự xóa.",
+    "You can delete your account at any time from Profile → Menu → Delete account. This permanently removes the account, sign-in sessions, Google/Facebook/WCA links, the cloud copy, room data and notification subscriptions tied to the account. Algorithms you shared with the community stay available to others but are no longer linked to any account. Data stored on your device remains until you clear it.",
   ],
 
   "privacy.children.title": ["Trẻ em", "Children"],
@@ -65,8 +65,8 @@ export const privacyWords: Dictionary = {
   "profile.deleteAccount": ["Xóa tài khoản", "Delete account"],
   "profile.deleteTitle": ["Xóa tài khoản vĩnh viễn?", "Delete account permanently?"],
   "profile.deleteHint": [
-    "Tài khoản, bản đồng bộ đám mây, dữ liệu phòng thi và các liên kết sẽ bị xóa và không khôi phục được. Dữ liệu trên thiết bị này vẫn còn. Nhập email của bạn để xác nhận.",
-    "Your account, cloud copy, room data and links will be removed and cannot be restored. Data on this device is kept. Type your email to confirm.",
+    "Tài khoản, bản đồng bộ đám mây, dữ liệu phòng thi và các liên kết sẽ bị xóa và không khôi phục được. Công thức đã chia sẻ cho cộng đồng vẫn ở lại nhưng không còn gắn với bạn. Dữ liệu trên thiết bị này vẫn còn. Nhập email của bạn để xác nhận.",
+    "Your account, cloud copy, room data and links will be removed and cannot be restored. Algorithms you shared with the community stay but are no longer linked to you. Data on this device is kept. Type your email to confirm.",
   ],
   "profile.deleteEmail": ["Email xác nhận", "Confirmation email"],
   "profile.deleteConfirm": ["Xóa vĩnh viễn", "Delete permanently"],

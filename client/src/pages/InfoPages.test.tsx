@@ -24,16 +24,12 @@ describe("trang thông tin", () => {
     expect(screen.getAllByRole("link", { name: /Mở trên GitHub/ })).toHaveLength(2);
   });
 
-  it("Hướng dẫn: mục lục có bốn nhóm và mọi ô dẫn tới trang, trừ Tài khoản", () => {
+  it("Hướng dẫn: trang đầu có bốn nhóm, mỗi nhóm mở trang hướng dẫn riêng", () => {
     renderPage(<Guide />);
     const toc = screen.getByRole("navigation", { name: "Mục lục" });
-    expect(within(toc).getAllByRole("link")).toHaveLength(4);
-    const tiles = screen.getAllByRole("region").flatMap(region => within(region).queryAllByRole("link"));
-    expect(tiles.map(link => link.getAttribute("href"))).toEqual([
-      "/learn/solve", "/learn/review", "/play", "/timer", "/history", "/rooms", "/competition", "/wca", "/settings",
+    expect(within(toc).getAllByRole("link").map(link => link.getAttribute("href"))).toEqual([
+      "/guide/learn", "/guide/practice", "/guide/compete", "/guide/wca",
     ]);
-    const account = screen.getByRole("heading", { name: "Tài khoản và đồng bộ" });
-    expect(account.closest("a")).toBeNull();
   });
 
   it("Ủng hộ: có mã QR ngân hàng kèm số tài khoản và bốn cách ủng hộ miễn phí đều bấm được", () => {

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { Link } from "wouter";
 import { Dropdown, DropdownItem, MENU_ITEM_CLASS, MENU_LABEL_CLASS } from "@/components/ui/Dropdown";
 import { Bell, Settings } from "@/components/ui/Icon";
@@ -8,7 +8,11 @@ import { useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
 import { alertText, daysUntilStart, type AlertEvent } from "../../../../../shared/wcaAlerts";
 import { useAlertFeed } from "../lib/useAlerts";
-import { AlertSettingsDialog } from "./AlertSettingsDialog";
+
+// Hộp cài đặt chỉ tải khi mở, để thanh điều hướng không kéo theo Select/Checkbox ở lần tải đầu.
+const AlertSettingsDialog = lazy(() =>
+  import("./AlertSettingsDialog").then(module => ({ default: module.AlertSettingsDialog }))
+);
 
 function relativeTime(createdAt: number, language: "vi" | "en") {
   const minutes = Math.max(1, Math.round((Date.now() - createdAt) / 60_000));
@@ -111,7 +115,11 @@ export function AlertBell() {
           {t("alerts.settingsOpen")}
         </DropdownItem>
       </Dropdown>
-      {settingsOpen ? <AlertSettingsDialog open onOpenChange={setSettingsOpen} prefs={prefs} setPrefs={setPrefs} /> : null}
+      {settingsOpen ? (
+        <Suspense fallback={null}>
+          <AlertSettingsDialog open onOpenChange={setSettingsOpen} prefs={prefs} setPrefs={setPrefs} />
+        </Suspense>
+      ) : null}
     </>
   );
 }

@@ -1,6 +1,7 @@
 import { readWcaExportSnapshot } from "../db/wcaExport";
 import { exportKeys, type ExportCompetitionScrambles, type ExportMeta, type ExportRanking, type ExportVnStats, type ExportWrHistory } from "../../shared/wcaExport";
 import { getWcaComparison } from "../services/wca/compare";
+import { getWcaRecordDetail } from "../services/wca/recordDetail";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { cfopAccountProcedure, publicProcedure, rateLimitMiddleware, router } from "../_core/trpc";
@@ -49,6 +50,7 @@ import {
   wcaCompareInput,
   wcaExportRankingInput,
   wcaExportWrInput,
+  wcaRecordDetailInput,
   wcaScramblesInput,
   wcaNearbyInput,
   wcaPersonInput,
@@ -330,6 +332,13 @@ export const wcaRouter = router({
   competitionScrambles: publicProcedure
     .input(wcaScramblesInput)
     .query(({ input }) => readWcaExportSnapshot<ExportCompetitionScrambles>(exportKeys.scrambles(input.id))),
+  recordDetail: publicProcedure.input(wcaRecordDetailInput).query(async ({ ctx, input }) => {
+    try {
+      return await getWcaRecordDetail(input, callerKey(ctx.req));
+    } catch (error) {
+      return wcaError(error);
+    }
+  }),
   exportVnStats: publicProcedure.query(() => readWcaExportSnapshot<ExportVnStats>(exportKeys.vnStats)),
   compare: publicProcedure.input(wcaCompareInput).query(async ({ ctx, input }) => {
     try {

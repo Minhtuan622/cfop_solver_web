@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/Button";
 import { RoundButton } from "@/components/ui/DesignSystem";
 import { OptionsSheet } from "@/components/common/OptionsSheet";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { useMediaQuery } from "@/features/play/lib/useMediaQuery";
+import { useMediaQuery } from "@/lib/useMediaQuery";
 import { cn } from "@/lib/utils";
 
 export const PHONE_FILTER_QUERY =
