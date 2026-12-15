@@ -8,6 +8,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { readSolveHistory } from "@/lib/solveHistory";
 import { cn } from "@/lib/utils";
 import { PillTabs } from "@/components/ui/DesignSystem";
+import { useDesk } from "@/lib/useDesk";
 import {
   TRACKS,
   TRACK_GROUPS,
@@ -83,10 +84,19 @@ export function LearnPath() {
       return next;
     });
 
+  /** Máy tính: mỗi lần chỉ hiện một chặng, chọn chặng bằng hàng tab để cả trang vừa một màn hình. */
+  const desk = useDesk();
+  const [deskStage, setDeskStage] = useState<number>(() => upNext?.stage ?? TRACK_STAGES[track][0]?.id ?? 0);
+  const stages = TRACK_STAGES[track];
+  const activeStage = stages.some(stage => stage.id === deskStage) ? deskStage : (stages[0]?.id ?? 0);
+  const shownStages = desk ? stages.filter(stage => stage.id === activeStage) : stages;
+
   const chooseTrack = (next: TrackId) => {
     setTrack(next);
     writeLearnTrack(next);
-    setOpenId(nextLesson(progress, next)?.id ?? null);
+    const nextUp = nextLesson(progress, next);
+    setOpenId(nextUp?.id ?? null);
+    setDeskStage(nextUp?.stage ?? TRACK_STAGES[next][0]?.id ?? 0);
   };
 
   useEffect(() => {
@@ -96,6 +106,7 @@ export function LearnPath() {
   const openLesson = (lesson: LearnLesson) => {
     setOpenId(lesson.id);
     setOpenStages(current => new Set(current).add(lesson.stage));
+    setDeskStage(lesson.stage);
     window.requestAnimationFrame(() =>
       document.getElementById(`lesson-${lesson.id}`)?.scrollIntoView({ block: "start", behavior: "smooth" })
     );
@@ -173,10 +184,22 @@ export function LearnPath() {
       ) : null}
       </div>
 
-      {/* Máy tính: danh sách chặng cuộn trong cột của nó, cột trái đứng yên, cả trang vừa một màn hình. */}
+      {/* Máy tính: hàng tab chọn chặng đứng yên, bài của chặng đang chọn cuộn trong cột của nó. */}
+      <div className="desk:flex desk:min-h-0 desk:flex-col desk:gap-4">
+      {desk && stages.length > 1 ? (
+        <PillTabs<string>
+          variant="soft"
+          size="sm"
+          className="shrink-0 self-start"
+          label={t("learn.path.stagesLabel")}
+          value={String(activeStage)}
+          onChange={value => setDeskStage(Number(value))}
+          options={stages.map(stage => ({ value: String(stage.id), label: t("learn.path.stageLabel", { n: stage.id }) }))}
+        />
+      ) : null}
       <div className="flex flex-col gap-3 sm:gap-8 desk:min-h-0 desk:overflow-y-auto desk:scroll-hidden desk:pb-6">
 
-      {TRACK_STAGES[track].map(stage => {
+      {shownStages.map(stage => {
         const counts = stageProgress(progress, stage.id, track);
         const milestone = milestoneFor(stage.milestone, progress, history, counts);
         const stageOpen = openStages.has(stage.id);
@@ -266,6 +289,7 @@ export function LearnPath() {
           </section>
         );
       })}
+      </div>
       </div>
       </div>
       <LayoutSheet
