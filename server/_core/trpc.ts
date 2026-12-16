@@ -104,6 +104,10 @@ export const AUTH_RATE_LIMITS = {
     address: { limit: 5, windowMs: 60 * MINUTE },
     subject: null,
   },
+  contact: {
+    address: { limit: 5, windowMs: 60 * MINUTE },
+    subject: null,
+  },
 } as const satisfies Record<
   string,
   { address: RateLimitRule; subject: RateLimitRule | null }

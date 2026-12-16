@@ -6,6 +6,7 @@ import About from "./About";
 import Donate from "./Donate";
 import Guide from "./Guide";
 import Privacy from "./Privacy";
+import Terms from "./Terms";
 
 function renderPage(page: React.ReactNode) {
   return render(<LanguageProvider>{page}</LanguageProvider>);
@@ -67,5 +68,31 @@ describe("trang thông tin", () => {
     fireEvent.click(within(toc).getByRole("button", { name: "Xóa dữ liệu và tài khoản" }));
     expect(screen.getByRole("heading", { level: 2, name: "Xóa dữ liệu và tài khoản" })).toBeTruthy();
     expect(screen.queryByRole("heading", { level: 2, name: "Dữ liệu chỉ nằm trên thiết bị" })).toBeNull();
+  });
+
+  it("Điều khoản: đủ các mục chính, không có nút dẫn sang trang khác trong app", () => {
+    renderPage(<Terms />);
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toContain("Điều khoản sử dụng");
+    for (const name of ["Tài khoản", "Chơi đẹp", "Dữ liệu WCA", "Giới hạn trách nhiệm", "Liên hệ"]) {
+      expect(screen.getByRole("heading", { level: 2, name })).toBeTruthy();
+    }
+    const internal = screen.queryAllByRole("link").filter(link => link.getAttribute("href")?.startsWith("/"));
+    expect(internal).toHaveLength(0);
+  });
+
+  it("Điều khoản trên máy tính: mục lục bên trái, mục Liên hệ chỉ sang trang Liên hệ bằng chữ, không có nút", () => {
+    stubMatchMedia(true);
+    renderPage(<Terms />);
+    const toc = screen.getByRole("navigation");
+    expect(within(toc).getByRole("button", { name: "Khi bạn dùng ứng dụng" }).getAttribute("aria-current")).toBe("true");
+    fireEvent.click(within(toc).getByRole("button", { name: "Liên hệ" }));
+    expect(screen.getByText(/trang Liên hệ trong mục Thông tin/)).toBeTruthy();
+    expect(screen.queryAllByRole("link")).toHaveLength(0);
+  });
+
+  it("Quyền riêng tư không còn bảo gửi yêu cầu dữ liệu lên GitHub công khai", () => {
+    renderPage(<Privacy />);
+    expect(screen.getByText(/trang Liên hệ trong mục Thông tin/)).toBeTruthy();
+    expect(screen.queryAllByRole("link", { name: /GitHub/ })).toHaveLength(0);
   });
 });
