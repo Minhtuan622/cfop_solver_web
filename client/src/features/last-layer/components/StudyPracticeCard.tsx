@@ -1,4 +1,5 @@
-import { lazy, Suspense, useState } from "react";
+import { useState } from "react";
+import { LazyPuzzle3DCanvas } from "@/components/common/LazyPuzzle3DCanvas";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { ArrowLeft, Check, Dices, Eye, EyeOff, MoreHorizontal } from "@/components/ui/Icon";
 import { CubeNet } from "@/components/common/CubeNet";
@@ -13,10 +14,6 @@ import { formatTimerReadout } from "@/lib/solveHistory";
 import type { CaseStudyGrade } from "@/lib/caseStudy";
 import type { LastLayerCatalogCase } from "@/lib/solverRuntime";
 import { CaseDiagramImage } from "./CaseDiagramImage";
-
-const Puzzle3DCanvas = lazy(async () => ({
-  default: (await import("@/features/puzzle-3d/components/Puzzle3DCanvas")).Puzzle3DCanvas,
-}));
 
 export type StudyPracticeCardProps = {
   activeCase: (LastLayerCatalogCase & { name?: string }) | null;
@@ -137,20 +134,17 @@ export function StudyPracticeCard({
                 </div>
               ) : (
                 <div className="relative h-64 w-full overflow-hidden rounded-xl">
-                  <Suspense
+                  <LazyPuzzle3DCanvas
                     fallback={
                       <div className="flex h-64 items-center justify-center text-sm text-muted">
                         {t("twoByTwo.loading3d")}
                       </div>
                     }
-                  >
-                    <Puzzle3DCanvas
-                      eventId="333"
-                      puzzle="3x3x3"
-                      scramble={invertAlgorithm(activeCase.algorithm)}
-                      language={language}
-                    />
-                  </Suspense>
+                    eventId="333"
+                    puzzle="3x3x3"
+                    scramble={invertAlgorithm(activeCase.algorithm)}
+                    language={language}
+                  />
                 </div>
               )}
             </div>

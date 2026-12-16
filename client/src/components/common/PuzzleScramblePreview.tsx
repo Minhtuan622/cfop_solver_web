@@ -1,4 +1,5 @@
-import { lazy, Suspense, useMemo } from "react";
+import { useMemo } from "react";
+import { LazyPuzzle3DCanvas } from "./LazyPuzzle3DCanvas";
 import { readSolverSettings } from "@/lib/appSettings";
 import { previewSetupAlg } from "@/lib/scrambleOrientation";
 import type { CrossColor } from "@/lib/solverRuntime";
@@ -16,11 +17,6 @@ export function scramblePreviewSetup(
     ? { setup: previewSetupAlg(scramble, crossColor), nativeColors: false }
     : { setup: scramble, nativeColors: true };
 }
-
-const Puzzle3DCanvas = lazy(async () => ({
-  default: (await import("@/features/puzzle-3d/components/Puzzle3DCanvas"))
-    .Puzzle3DCanvas,
-}));
 
 export function puzzleScramblePreviewConfig(
   eventId: TimerEventId,
@@ -89,7 +85,7 @@ export function PuzzleScramblePreview({
   if (!config) return null;
   const modelLabel = config.puzzle === "clock" ? "2D" : "3D";
   return (
-    <Suspense
+    <LazyPuzzle3DCanvas
       fallback={
         <div className="rounded-card bg-surface h-full">
           <div className="p-5 sm:p-6 flex items-center justify-center text-sm text-muted">
@@ -99,21 +95,18 @@ export function PuzzleScramblePreview({
           </div>
         </div>
       }
-    >
-      <Puzzle3DCanvas
-        eventId={eventId}
-        puzzle={config.puzzle}
-        scramble={setupAlg.trim() ? `${preview.setup} ${setupAlg.trim()}` : preview.setup}
-        tempoScale={tempoScale}
-        nativeColors={preview.nativeColors}
-        language={language}
-        animationAlg={animationAlg}
-        animationRunId={animationRunId}
-        only3d={only3d}
-        toggleSideOnPhone={toggleSideOnPhone}
-        focusFtoWhiteFace={focusFtoWhiteFace}
-        focusFtoFace={focusFtoFace}
-      />
-    </Suspense>
+      eventId={eventId}
+      puzzle={config.puzzle}
+      scramble={setupAlg.trim() ? `${preview.setup} ${setupAlg.trim()}` : preview.setup}
+      tempoScale={tempoScale}
+      nativeColors={preview.nativeColors}
+      language={language}
+      animationAlg={animationAlg}
+      animationRunId={animationRunId}
+      only3d={only3d}
+      toggleSideOnPhone={toggleSideOnPhone}
+      focusFtoWhiteFace={focusFtoWhiteFace}
+      focusFtoFace={focusFtoFace}
+    />
   );
 }

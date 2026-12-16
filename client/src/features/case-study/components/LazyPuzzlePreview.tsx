@@ -1,10 +1,6 @@
-import { lazy, Suspense, type ComponentProps } from "react";
+import type { ComponentProps } from "react";
 import type { Puzzle3DCanvas as Puzzle3DCanvasComponent } from "@/features/puzzle-3d/components/Puzzle3DCanvas";
-
-const Puzzle3DCanvas = lazy(async () => ({
-  default: (await import("@/features/puzzle-3d/components/Puzzle3DCanvas"))
-    .Puzzle3DCanvas,
-}));
+import { LazyPuzzle3DCanvas } from "@/components/common/LazyPuzzle3DCanvas";
 
 export type LazyPuzzlePreviewProps = Pick<
   ComponentProps<typeof Puzzle3DCanvasComponent>,
@@ -25,21 +21,18 @@ export function LazyPuzzlePreview({
 }: LazyPuzzlePreviewProps) {
   return (
     <div className={frameClassName}>
-      <Suspense
+      <LazyPuzzle3DCanvas
         fallback={
           <div className="flex h-64 items-center justify-center text-sm text-muted">
             {loadingLabel}
           </div>
         }
-      >
-        <Puzzle3DCanvas
-          eventId={eventId}
-          puzzle={puzzle}
-          scramble={scramble}
-          language={language}
-          model3d={model3d}
-        />
-      </Suspense>
+        eventId={eventId}
+        puzzle={puzzle}
+        scramble={scramble}
+        language={language}
+        model3d={model3d}
+      />
     </div>
   );
 }
