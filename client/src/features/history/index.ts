@@ -2,7 +2,6 @@ export { ConfirmDeleteDialog } from "./components/ConfirmDeleteDialog";
 export { HistoryEmptyState } from "./components/HistoryEmptyState";
 export { HistoryFilters } from "./components/HistoryFilters";
 export { HistoryPhaseTrendChart } from "./components/HistoryPhaseTrendChart";
-export { HistoryTransferMenu } from "./components/HistoryTransferMenu";
 export { HistoryTrendChart } from "./components/HistoryTrendChart";
 export { HistoryStats } from "./components/HistoryStats";
 export { HistoryBento } from "./components/HistoryBento";

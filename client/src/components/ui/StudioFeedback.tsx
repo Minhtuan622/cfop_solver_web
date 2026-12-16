@@ -3,6 +3,7 @@ import {
 } from "react";
 import { cn } from "@/lib/utils";
 import { Button } from "./Button";
+import { Spinner } from "./Spinner";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 const feedbackTones = {
@@ -20,9 +21,11 @@ export function StatusFeedback({
   title,
   action,
   onRetry,
+  className,
   children,
 }: {
   tone?: keyof typeof feedbackTones;
+  className?: string;
   title?: string;
   action?: ReactNode;
   /** Có thì hiện nút "Thử lại" gọi lại phép tải đã lỗi. */
@@ -35,7 +38,8 @@ export function StatusFeedback({
       className={cn(
         "flex flex-col gap-1 text-sm",
         tone !== "plain" && "rounded-panel px-4 py-3",
-        feedbackTones[tone]
+        feedbackTones[tone],
+        className
       )}
       role={tone === "danger" ? "alert" : "status"}
     >
@@ -107,10 +111,7 @@ export function RefreshIndicator({
       role="status"
       aria-live="polite"
     >
-      <span
-        className="h-3.5 w-3.5 animate-spin rounded-full"
-        aria-hidden="true"
-      />
+      <Spinner className="size-3.5" />
       {label}
     </span>
   );

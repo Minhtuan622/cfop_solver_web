@@ -1,4 +1,5 @@
 import { Camera, Dices, PencilSquare, Play, RotateCcw } from "@/components/ui/Icon";
+import { Spinner } from "@/components/ui/Spinner";
 import { OptionsGroup, OptionsRow, OptionsSheet } from "@/components/common/OptionsSheet";
 import { PanelHeader, PillTextarea, Surface } from "@/components/ui/DesignSystem";
 import { useMediaQuery } from "@/lib/useMediaQuery";
@@ -121,11 +122,11 @@ export function SolverInputPanel({
 
       <div className={cn("px-4 pb-4 sm:px-6 sm:pb-6", compact && "pt-4")}>
         {solving ? (
-          <div className="rounded-panel px-4 py-3 text-sm bg-info-soft text-ink mb-4">
+          <StatusFeedback tone="info" className="mb-4">
             <strong>BUFFER / UF (C)</strong> · UBL (A)
             <br />
             {t("home.bldPrepare")}
-          </div>
+          </StatusFeedback>
         ) : null}
 
         {mode === "scramble" ? (
@@ -170,10 +171,7 @@ export function SolverInputPanel({
                   role="status"
                   aria-live="polite"
                 >
-                  <span
-                    className="inline-block h-4 w-4 animate-spin rounded-full align-[-0.125em] h-3.5 w-3.5 mr-2"
-                    aria-hidden="true"
-                  />
+                  <Spinner className="mr-2 inline-block size-3.5 align-[-0.125em]" />
                   {status || t("home.preparing")}
                 </div>
                 <Button
@@ -399,10 +397,7 @@ export function SolverInputPanel({
               role="status"
               aria-live="polite"
             >
-              <span
-                className="inline-block h-4 w-4 animate-spin rounded-full align-[-0.125em] h-3.5 w-3.5 mr-2"
-                aria-hidden="true"
-              />
+              <Spinner className="mr-2 inline-block size-3.5 align-[-0.125em]" />
               {status || t("home.preparing")}
             </div>
             <Button

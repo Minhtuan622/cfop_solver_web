@@ -66,7 +66,8 @@ describe("trang chi tiết giải: bố cục tùy chỉnh", () => {
 
   it("opens the layout sheet and hides a tab", async () => {
     renderPage();
-    fireEvent.click(screen.getByRole("button", { name: /^(Bố cục|Layout)$/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^(Tùy chọn|Options)$/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /^(Bố cục|Layout)/ }));
     fireEvent.click(await screen.findByRole("switch", { name: /Psych sheet/ }));
     expect(screen.getByTestId("explorer")).toHaveTextContent("info,results,schedule,rounds,scrambles");
   });
@@ -78,7 +79,8 @@ describe("trang chi tiết giải: bố cục tùy chỉnh", () => {
     );
     renderPage();
     expect(screen.getByTestId("explorer")).toHaveTextContent(/^scrambles$/);
-    fireEvent.click(screen.getByRole("button", { name: /^(Bố cục|Layout)$/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^(Tùy chọn|Options)$/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /^(Bố cục|Layout)/ }));
     fireEvent.click(await screen.findByRole("switch", { name: /Scramble/ }));
     expect(screen.getByTestId("explorer")).toHaveTextContent(/^scrambles$/);
   });

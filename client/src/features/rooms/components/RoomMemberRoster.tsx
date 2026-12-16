@@ -1,4 +1,5 @@
 import { PendingButton } from "@/components/ui/StudioUI";
+import { StatusFeedback } from "@/components/ui/StudioFeedback";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { RemovalTarget, RoomMember } from "../lib/roomTypes";
 import { Button } from "@/components/ui/Button";
@@ -105,12 +106,9 @@ export function RoomMemberRoster({
         </p>
       )}
       {notice ? (
-        <div
-          className="rounded-panel px-4 py-3 text-sm bg-warning-soft text-ink mt-4 mb-0"
-          role="status"
-        >
+        <StatusFeedback tone="warning" className="mt-4 mb-0">
           {notice}
-        </div>
+        </StatusFeedback>
       ) : null}
     </>
   );

@@ -1,10 +1,10 @@
-import { LayoutSheet } from "@/components/common/LayoutSheet";
+import { PageOptions, type PageLayoutOptions } from "@/components/common/PageOptions";
 import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
-import { Grid, LayoutGrid, MoreHorizontal, RotateCcw } from "@/components/ui/Icon";
+import { Grid, RotateCcw } from "@/components/ui/Icon";
 import { RoundButton } from "@/components/ui/DesignSystem";
-import { OptionsGroup, OptionsSheet } from "@/components/common/OptionsSheet";
+import { OptionsGroup, OptionsRow } from "@/components/common/OptionsSheet";
 import { PageHeader, pageContainerClass } from "@/components/ui/StudioUI";
 import { PlayClearDialog } from "@/features/play/components/PlayClearDialog";
 import { PlayCubeOverlay } from "@/features/play/components/PlayCubeOverlay";
@@ -104,8 +104,6 @@ export default function PlayPage() {
   );
   const [padOpen, setPadOpen] = useState(false);
   /** Điện thoại: chọn loại khối, số nước, lịch sử và phím tắt gom sau nút ⋯; màn chính chỉ còn khối, bàn nút và chế độ. */
-  const [moreOpen, setMoreOpen] = useState(false);
-  const [layoutOpen, setLayoutOpen] = useState(false);
   const layoutPrefs = useLayoutPrefs("play", PLAY_LAYOUT_BLOCKS);
   const asideBlocks = layoutPrefs.orderedDefs.filter(def => layoutPrefs.isVisible(def.id));
   const narrowScreen = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
@@ -381,6 +379,18 @@ export default function PlayPage() {
   const raceBusy = mode === "race" && status !== "idle";
   const puzzleEntries = entries.filter(entry => playEntryPuzzle(entry) === puzzle);
 
+  const playLayout: PageLayoutOptions = {
+    title: t("play.layout.title"),
+    preset: layoutPrefs.layout.preset,
+    presets: PLAY_PRESETS,
+    blocks: layoutPrefs.orderedDefs.map(def => ({ id: def.id, label: t(`play.layout.${def.id}`), visible: layoutPrefs.isVisible(def.id) })),
+    onPreset: layoutPrefs.setPreset,
+    onToggle: layoutPrefs.setVisible,
+    onReorder: layoutPrefs.setOrder,
+    onReset: layoutPrefs.reset,
+    custom: layoutPrefs.custom,
+    device: layoutPrefs.device,
+  };
   return (
     <div className={pageContainerClass("wide", "max-md:pb-2 desk:flex desk:h-full desk:flex-col")}>
       <h1 className="sr-only sm:hidden">{t("play.title")}</h1>
@@ -395,7 +405,7 @@ export default function PlayPage() {
       <div className="grid grid-cols-12 gap-3 sm:gap-6 max-sm:mt-1 xl:desk:min-h-0 xl:desk:flex-1 xl:desk:grid-rows-[minmax(0,1fr)]">
         <section className={cn(asideBlocks.length ? "col-span-12 xl:col-span-8" : "col-span-12", "xl:desk:min-h-0 xl:desk:overflow-y-auto xl:desk:scroll-hidden")}>
           <div ref={playContentRef} className="sm:px-2">
-            <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <div className="flex flex-wrap items-center gap-2">
                 <PlayModeTabs mode={mode} onChange={switchMode} />
                 {mode !== "patterns" ? (
@@ -403,37 +413,67 @@ export default function PlayPage() {
                     <PlayPuzzleTabs puzzle={puzzle} onChange={switchPuzzle} disabled={raceBusy} />
                   </div>
                 ) : null}
-                <div className="ml-auto flex items-center gap-2 sm:hidden">
-                  <RoundButton
-                    label={t("play.resetCube")}
-                    icon={<RotateCcw />}
-                    onClick={event => {
-                      event.currentTarget.blur();
-                      resetCube(false);
-                    }}
-                  />
-                  <RoundButton
-                    label={t("timer.moreOptions")}
-                    icon={<MoreHorizontal />}
-                    aria-haspopup="dialog"
-                    onClick={() => setMoreOpen(true)}
-                  />
-                </div>
               </div>
-              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-muted max-sm:hidden">
+              <div className="ml-auto flex items-center gap-2 text-xs font-semibold text-muted">
                 {mode !== "patterns" ? (
-                  <span className="rounded-full bg-surface-2 px-3 py-1.5">
+                  <span className="rounded-full bg-surface-2 px-3 py-1.5 max-sm:hidden">
                     {t("play.movesLabel", { count: moveCount })}
                   </span>
                 ) : null}
                 {mode !== "patterns" && usesLayerSelection(puzzle) ? (
-                  <span className="rounded-full bg-surface-2 px-3 py-1.5">
+                  <span className="rounded-full bg-surface-2 px-3 py-1.5 max-sm:hidden">
                     {t("play.layersLabel", { oSl: selection.oSl, oSr: selection.oSr })}
                   </span>
                 ) : null}
-                <span className="ml-auto">
-                  <RoundButton label={t("layout.open")} icon={<LayoutGrid />} aria-haspopup="dialog" onClick={() => setLayoutOpen(true)} />
-                </span>
+                <RoundButton
+                  label={t("play.resetCube")}
+                  icon={<RotateCcw />}
+                  className="sm:hidden"
+                  onClick={event => {
+                    event.currentTarget.blur();
+                    resetCube(false);
+                  }}
+                />
+                <PageOptions layout={playLayout}>
+                  {close => (
+                    <>
+                      {mode !== "patterns" ? (
+                        <div className="sm:hidden">
+                          <OptionsGroup title={t("play.options.puzzle")}>
+                            <PlayPuzzleTabs puzzle={puzzle} onChange={switchPuzzle} disabled={raceBusy} />
+                          </OptionsGroup>
+                        </div>
+                      ) : null}
+                      {mode !== "patterns" ? (
+                        <div className="hidden lg:block pad:!hidden">
+                          <OptionsGroup title={t("play.options.pad")}>
+                            <OptionsRow
+                              icon={<Grid aria-hidden="true" />}
+                              label={padOpen ? t("play.hidePad") : t("play.showPad")}
+                              onClick={() => {
+                                setPadOpen(value => !value);
+                                close();
+                              }}
+                            />
+                          </OptionsGroup>
+                        </div>
+                      ) : null}
+                      <div className="flex flex-col gap-5 sm:hidden">
+                        <OptionsGroup title={t("play.options.history")}>
+                          <PlayHistoryPanel
+                            entries={puzzleEntries}
+                            puzzleLabel={playPuzzleLabel(puzzle)}
+                            onDelete={id => setEntries(deletePlayHistory(id))}
+                            onClear={() => setClearOpen(true)}
+                          />
+                        </OptionsGroup>
+                        <OptionsGroup title={t("play.options.keys")}>
+                          <PlayKeysPanel open={keysOpen} onToggle={() => setKeysOpen(open => !open)} puzzle={puzzle} />
+                        </OptionsGroup>
+                      </div>
+                    </>
+                  )}
+                </PageOptions>
               </div>
             </div>
 
@@ -517,21 +557,7 @@ export default function PlayPage() {
             </div>
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 max-sm:hidden">
-              <div className="hidden lg:block pad:!hidden">
-                <button
-                  type="button"
-                  className={buttonClass("soft", "sm")}
-                  aria-pressed={padOpen}
-                  onClick={event => {
-                    event.currentTarget.blur();
-                    setPadOpen(open => !open);
-                  }}
-                >
-                  <Grid className="text-base" aria-hidden="true" />
-                  {padOpen ? t("play.hidePad") : t("play.showPad")}
-                </button>
-              </div>
+            <div className="mt-4 flex flex-wrap items-center justify-end gap-2 max-sm:hidden">
               <button
                 type="button"
                 className={cn(buttonClass("soft", "sm"), "ml-auto max-sm:hidden")}
@@ -568,37 +594,7 @@ export default function PlayPage() {
         ) : null}
       </div>
 
-      <OptionsSheet open={moreOpen} onOpenChange={setMoreOpen} title={t("timer.moreOptions")}>
-        <OptionsGroup title={t("play.options.puzzle")}>
-          <PlayPuzzleTabs puzzle={puzzle} onChange={switchPuzzle} disabled={raceBusy} />
-        </OptionsGroup>
-        <OptionsGroup title={t("play.options.history")}>
-          <PlayHistoryPanel
-            entries={puzzleEntries}
-            puzzleLabel={playPuzzleLabel(puzzle)}
-            onDelete={id => setEntries(deletePlayHistory(id))}
-            onClear={() => setClearOpen(true)}
-          />
-        </OptionsGroup>
-        <OptionsGroup title={t("play.options.keys")}>
-          <PlayKeysPanel open={keysOpen} onToggle={() => setKeysOpen(open => !open)} puzzle={puzzle} />
-        </OptionsGroup>
-      </OptionsSheet>
 
-      <LayoutSheet
-        open={layoutOpen}
-        onOpenChange={setLayoutOpen}
-        title={t("play.layout.title")}
-        preset={layoutPrefs.layout.preset}
-        presets={PLAY_PRESETS}
-        blocks={layoutPrefs.orderedDefs.map(def => ({ id: def.id, label: t(`play.layout.${def.id}`), visible: layoutPrefs.isVisible(def.id) }))}
-        onPreset={layoutPrefs.setPreset}
-        onToggle={layoutPrefs.setVisible}
-        onReorder={layoutPrefs.setOrder}
-        onReset={layoutPrefs.reset}
-        custom={layoutPrefs.custom}
-        device={layoutPrefs.device}
-      />
 
       <PlayClearDialog
         open={clearOpen}

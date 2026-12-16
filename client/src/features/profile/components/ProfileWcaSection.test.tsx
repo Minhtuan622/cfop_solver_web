@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom/vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { ProfileHero } from "./ProfileHero";
@@ -40,22 +40,31 @@ function renderHero(wca: Parameters<typeof ProfileHero>[0]["wca"]) {
 }
 const linked = { id: "2016ABCD01", country: "Việt Nam", profileUrl: "https://www.worldcubeassociation.org/persons/2016ABCD01", unlinkPending: false, onUnlink: () => undefined };
 
-describe("ProfileHero: một menu cho mọi nút chức năng", () => {
-  it("chưa liên kết WCA: menu chỉ có Chỉnh sửa hồ sơ, Đổi mật khẩu, Xóa tài khoản", async () => {
+describe("ProfileHero: một nút Tùy chọn cho mọi chức năng", () => {
+  const rowNames = () =>
+    within(screen.getByRole("dialog"))
+      .getAllByRole("button")
+      .map(button => button.textContent)
+      .filter(name => name && !/Đóng|Close/.test(name));
+
+  it("chưa liên kết WCA: bảng tùy chọn chỉ có Chỉnh sửa hồ sơ, Đổi mật khẩu, Xóa tài khoản", async () => {
     const user = userEvent.setup();
     renderHero(null);
     await user.click(screen.getByRole("button", { name: "Tùy chọn" }));
-    expect(screen.getAllByRole("menuitem").map(item => item.textContent)).toEqual(["Chỉnh sửa hồ sơ", "Đổi mật khẩu", "Xóa tài khoản"]);
+    expect(rowNames()).toEqual(["Chỉnh sửa hồ sơ", "Đổi mật khẩu", "Xóa tài khoản"]);
   });
 
   it("đã liên kết: thêm Mở WCA và Gỡ liên kết, hiện WCA ID và quốc gia ngay trên card", async () => {
     const user = userEvent.setup();
+    const open = vi.spyOn(window, "open").mockReturnValue(null);
     renderHero(linked);
     expect(screen.getByText("2016ABCD01")).toBeInTheDocument();
     expect(screen.getByText("Việt Nam")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Tùy chọn" }));
-    expect(screen.getByRole("menuitem", { name: /Mở WCA/ })).toHaveAttribute("href", expect.stringContaining("2016ABCD01"));
-    expect(screen.getByRole("menuitem", { name: "Gỡ liên kết" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Gỡ liên kết" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Mở WCA" }));
+    expect(open).toHaveBeenCalledWith(expect.stringContaining("2016ABCD01"), "_blank", "noopener,noreferrer");
+    open.mockRestore();
   });
 
   it("chọn Gỡ liên kết thì gọi onUnlink; đang gỡ thì mục bị khoá", async () => {
@@ -63,12 +72,12 @@ describe("ProfileHero: một menu cho mọi nút chức năng", () => {
     const onUnlink = vi.fn();
     renderHero({ ...linked, onUnlink });
     await user.click(screen.getByRole("button", { name: "Tùy chọn" }));
-    await user.click(screen.getByRole("menuitem", { name: "Gỡ liên kết" }));
+    await user.click(screen.getByRole("button", { name: "Gỡ liên kết" }));
     expect(onUnlink).toHaveBeenCalledTimes(1);
     cleanup();
     renderHero({ ...linked, unlinkPending: true });
     await user.click(screen.getByRole("button", { name: "Tùy chọn" }));
-    expect(screen.getByRole("menuitem", { name: "Đang gỡ…" })).toHaveAttribute("aria-disabled", "true");
+    expect(screen.getByRole("button", { name: "Đang gỡ…" })).toBeDisabled();
   });
 });
 

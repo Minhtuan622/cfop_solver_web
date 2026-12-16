@@ -9,6 +9,9 @@ export const commonWords: Dictionary = {
   "common.clearSearch": ["Xóa nội dung tìm", "Clear search"],
   "common.filters": ["Bộ lọc", "Filters"],
   "common.resetFilters": ["Đặt lại bộ lọc", "Reset filters"],
+  "options.title": ["Tùy chọn", "Options"],
+  "options.layout": ["Giao diện trang", "Page layout"],
+  "options.layoutHint": ["Ẩn, hiện và sắp xếp các khối", "Show, hide and reorder blocks"],
 
   "common.error.unknown": ["Không thể hoàn tất. Hãy thử lại.", "Something went wrong. Please try again."],
   "common.error.server": [

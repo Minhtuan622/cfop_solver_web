@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
-import { ExternalLink, GeoAlt, KeyRound, LayoutGrid, Pencil, Settings, Target, Trash2, Unlink } from "@/components/ui/Icon";
-import { Dropdown, DropdownItem, MENU_ITEM_CLASS } from "@/components/ui/Dropdown";
+import { ExternalLink, GeoAlt, KeyRound, Pencil, Target, Trash2, Unlink } from "@/components/ui/Icon";
+import { PageOptions, type PageLayoutOptions } from "@/components/common/PageOptions";
+import { OptionsGroup, OptionsRow } from "@/components/common/OptionsSheet";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { initials } from "../lib/profilePresentation";
 
@@ -14,7 +15,7 @@ export type ProfileHeroWca = {
   onUnlink: () => void;
 };
 
-/** Một card duy nhất cho danh tính (trên điện thoại xếp thành một hàng gọn: ảnh, tên, nút menu), mọi nút chức năng (gom trong một menu) và phần WCA (children). */
+/** Một card duy nhất cho danh tính (trên điện thoại xếp thành một hàng gọn: ảnh, tên, nút menu), mọi tùy chọn (gom trong một nút Tùy chọn) và phần WCA (children). */
 export function ProfileHero({
   account,
   goalLabel,
@@ -22,7 +23,7 @@ export function ProfileHero({
   onEdit,
   onChangePassword,
   onDelete,
-  onOpenLayout,
+  layout,
   children,
 }: {
   account: { displayName: string; bio?: string | null; avatarUrl?: string | null };
@@ -31,7 +32,7 @@ export function ProfileHero({
   onEdit: () => void;
   onChangePassword: () => void;
   onDelete: () => void;
-  onOpenLayout?: () => void;
+  layout?: PageLayoutOptions;
   children?: ReactNode;
 }) {
   const { t } = useLanguage();
@@ -56,61 +57,39 @@ export function ProfileHero({
             {account.bio ? <p className="m-0 mt-1 text-sm text-muted max-md:line-clamp-1">{account.bio}</p> : null}
           </div>
         </div>
-        <Dropdown
-          id="profile-menu"
-          variant="soft"
-          label={t("profile.menu")}
-          className="absolute right-0 top-0 shrink-0 max-md:static md:max-lg:static"
-          button={
+        <PageOptions layout={layout} className="absolute right-0 top-0 shrink-0 max-md:static md:max-lg:static">
+          {close => (
             <>
-              <Settings aria-hidden="true" />
-              <span className="hidden sm:inline">{t("profile.menu")}</span>
+              <OptionsGroup title={t("profile.options.account")}>
+                <OptionsRow icon={<Pencil aria-hidden="true" />} label={t("profile.editProfile")} onClick={() => { close(); onEdit(); }} />
+                <OptionsRow icon={<KeyRound aria-hidden="true" />} label={t("profile.changePassword")} onClick={() => { close(); onChangePassword(); }} />
+                <OptionsRow icon={<Trash2 aria-hidden="true" />} label={t("profile.deleteAccount")} tone="danger" onClick={() => { close(); onDelete(); }} />
+              </OptionsGroup>
+              {wca ? (
+                <OptionsGroup title="WCA">
+                  <OptionsRow
+                    icon={<ExternalLink aria-hidden="true" />}
+                    label={t("profile.wcaOpen")}
+                    onClick={() => {
+                      close();
+                      window.open(wca.profileUrl, "_blank", "noopener,noreferrer");
+                    }}
+                  />
+                  <OptionsRow
+                    icon={<Unlink aria-hidden="true" />}
+                    label={wca.unlinkPending ? t("profile.wcaUnlinkPending") : t("profile.wcaUnlink")}
+                    tone="danger"
+                    disabled={wca.unlinkPending}
+                    onClick={() => {
+                      close();
+                      wca.onUnlink();
+                    }}
+                  />
+                </OptionsGroup>
+              ) : null}
             </>
-          }
-        >
-          <DropdownItem asChild onSelect={onEdit}>
-            <button type="button" className={MENU_ITEM_CLASS}>
-              <Pencil aria-hidden="true" />
-              {t("profile.editProfile")}
-            </button>
-          </DropdownItem>
-          <DropdownItem asChild onSelect={onChangePassword}>
-            <button type="button" className={MENU_ITEM_CLASS}>
-              <KeyRound aria-hidden="true" />
-              {t("profile.changePassword")}
-            </button>
-          </DropdownItem>
-          {onOpenLayout ? (
-            <DropdownItem asChild onSelect={onOpenLayout}>
-              <button type="button" className={MENU_ITEM_CLASS}>
-                <LayoutGrid aria-hidden="true" />
-                {t("layout.open")}
-              </button>
-            </DropdownItem>
-          ) : null}
-          <DropdownItem asChild onSelect={onDelete}>
-            <button type="button" className={`${MENU_ITEM_CLASS} text-danger`}>
-              <Trash2 aria-hidden="true" />
-              {t("profile.deleteAccount")}
-            </button>
-          </DropdownItem>
-          {wca ? (
-            <>
-              <DropdownItem asChild>
-                <a className={MENU_ITEM_CLASS} href={wca.profileUrl} target="_blank" rel="noreferrer">
-                  <ExternalLink aria-hidden="true" />
-                  {t("profile.wcaOpen")}
-                </a>
-              </DropdownItem>
-              <DropdownItem asChild disabled={wca.unlinkPending} onSelect={wca.onUnlink}>
-                <button type="button" className={`${MENU_ITEM_CLASS} text-danger`}>
-                  <Unlink aria-hidden="true" />
-                  {wca.unlinkPending ? t("profile.wcaUnlinkPending") : t("profile.wcaUnlink")}
-                </button>
-              </DropdownItem>
-            </>
-          ) : null}
-        </Dropdown>
+          )}
+        </PageOptions>
       </div>
       <div className="mt-3 mb-4 flex flex-wrap justify-center gap-2 max-md:mb-0 max-md:justify-start md:max-lg:mb-0 md:max-lg:justify-start">
         <span className={`${chipClass} bg-surface-2 text-muted`}>

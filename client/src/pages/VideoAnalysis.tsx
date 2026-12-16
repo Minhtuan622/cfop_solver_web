@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ChangeEvent } from "react";
+import { ProgressBar } from "@/components/ui/ProgressBar";
 import { invertAlgorithm } from "@/lib/fastCube";
 import { Button } from "@/components/ui/Button";
-import { Dropdown, DropdownItem, MENU_ITEM_CLASS } from "@/components/ui/Dropdown";
-import { Download, FileUp, Link2, MoreHorizontal, Pencil, RotateCcw } from "@/components/ui/Icon";
+import { PageOptions } from "@/components/common/PageOptions";
+import { OptionsGroup, OptionsRow } from "@/components/common/OptionsSheet";
+import { Download, FileUp, Link2, Pencil, RotateCcw } from "@/components/ui/Icon";
 import { pageContainerClass } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import {
@@ -262,9 +264,7 @@ export default function VideoAnalysis() {
         {reading ? (
           <div className="space-y-3 rounded-card bg-surface-2 px-6 py-10 text-center" data-testid="video-reading">
             <h2 className="text-lg font-semibold">{t("video.reading.title")}</h2>
-            <div className="mx-auto h-2 max-w-sm overflow-hidden rounded-full bg-surface-3" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round((progress ?? 0) * 100)}>
-              <div className="h-full bg-primary transition-[width]" style={{ width: `${Math.round((progress ?? 0) * 100)}%` }} />
-            </div>
+            <ProgressBar value={Math.round((progress ?? 0) * 100)} label={t("video.reading.title")} size="md" animated className="mx-auto max-w-sm" />
             <p className="text-sm tabular-nums text-muted">{Math.round((progress ?? 0) * 100)}%</p>
             <p className="text-sm text-muted">{t(youtubeId ? "video.reading.youtubeHint" : "video.reading.hint")}</p>
             <div className="flex justify-center gap-2">
@@ -299,37 +299,27 @@ export default function VideoAnalysis() {
                   {t("video.openAnalysis")}
                 </Button>
               ) : null}
-              <Dropdown
-                id="video-menu"
-                label={t("video.menu")}
-                variant="nav"
-                showChevron={false}
-                openOnHover={false}
-                className="ml-auto"
-                buttonClassName="size-9 px-0 py-0 coarse:size-11"
-                button={<MoreHorizontal className="text-base" aria-hidden="true" />}
-              >
-                <DropdownItem className={MENU_ITEM_CLASS} onSelect={() => setEditing(open => !open)}>
-                  <Pencil className="text-base" aria-hidden="true" />
-                  {t(editing ? "video.menu.editDone" : "video.menu.edit")}
-                </DropdownItem>
-                <DropdownItem className={MENU_ITEM_CLASS} onSelect={copyShareLink} data-testid="video-share">
-                  <Link2 className="text-base" aria-hidden="true" />
-                  {t("video.share")}
-                </DropdownItem>
-                <DropdownItem className={MENU_ITEM_CLASS} onSelect={exportJson}>
-                  <Download className="text-base" aria-hidden="true" />
-                  {t("video.exportJson")}
-                </DropdownItem>
-                <DropdownItem className={MENU_ITEM_CLASS} onSelect={() => importInput.current?.click()}>
-                  <FileUp className="text-base" aria-hidden="true" />
-                  {t("video.importJson")}
-                </DropdownItem>
-                <DropdownItem className={MENU_ITEM_CLASS} onSelect={startOver}>
-                  <RotateCcw className="text-base" aria-hidden="true" />
-                  {t("video.menu.another")}
-                </DropdownItem>
-              </Dropdown>
+              <PageOptions className="ml-auto">
+                {close => {
+                  const pick = (action: () => void) => () => {
+                    close();
+                    action();
+                  };
+                  return (
+                    <>
+                      <OptionsGroup title={t("video.options.analysis")}>
+                        <OptionsRow icon={<Pencil aria-hidden="true" />} label={t(editing ? "video.menu.editDone" : "video.menu.edit")} onClick={pick(() => setEditing(open => !open))} />
+                        <OptionsRow icon={<RotateCcw aria-hidden="true" />} label={t("video.menu.another")} onClick={pick(startOver)} />
+                      </OptionsGroup>
+                      <OptionsGroup title={t("video.options.share")}>
+                        <OptionsRow icon={<Link2 aria-hidden="true" />} label={t("video.share")} onClick={pick(copyShareLink)} data-testid="video-share" />
+                        <OptionsRow icon={<Download aria-hidden="true" />} label={t("video.exportJson")} onClick={pick(exportJson)} />
+                        <OptionsRow icon={<FileUp aria-hidden="true" />} label={t("video.importJson")} onClick={pick(() => importInput.current?.click())} />
+                      </OptionsGroup>
+                    </>
+                  );
+                }}
+              </PageOptions>
             </div>
             {editing || manual ? <ManualEditor moves={session.moves} dispatch={dispatch} nowMs={now} onSelect={setSelected} /> : null}
             {session.endMs !== null && timeMs > 0 ? <p className="text-xs tabular-nums text-muted">{t("video.time", { time: formatSolveTime(timeMs) })}</p> : null}

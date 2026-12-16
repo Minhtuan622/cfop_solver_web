@@ -89,9 +89,10 @@ describe("trang chủ", () => {
     expect(screen.queryByText("PLL")).toBeNull();
   });
 
-  it("mở hộp bố cục từ nút Bố cục", async () => {
+  it("mở hộp bố cục từ nút Tùy chọn", async () => {
     renderWelcome();
-    fireEvent.click(screen.getByRole("button", { name: "Bố cục" }));
+    fireEvent.click(screen.getByRole("button", { name: "Tùy chọn" }));
+    fireEvent.click(await screen.findByRole("button", { name: /^Bố cục/ }));
     expect(await screen.findByRole("switch", { name: "Thống kê và 4 giai đoạn" })).toBeTruthy();
   });
 });

@@ -1,8 +1,6 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useRoute } from "wouter";
-import { LayoutGrid } from "@/components/ui/Icon";
-import { RoundButton } from "@/components/ui/DesignSystem";
-import { LayoutSheet } from "@/components/common/LayoutSheet";
+import { PageOptions, type PageLayoutOptions } from "@/components/common/PageOptions";
 import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
 import { SkeletonList, StatusFeedback, pageContainerClass } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -27,7 +25,6 @@ export default function WcaCompetitionPage() {
   const [, params] = useRoute("/wca/competitions/:id");
   const id = params?.id ?? "";
   const trpc = useTRPC();
-  const [layoutOpen, setLayoutOpen] = useState(false);
   const layoutPrefs = useLayoutPrefs("wca-competition", COMPETITION_LAYOUT_BLOCKS);
   const sectionDefs = layoutPrefs.orderedDefs.filter(def => isSection(def.id));
   const chosenSections = sectionDefs.filter(def => layoutPrefs.isVisible(def.id)).map(def => def.id as CompetitionSection);
@@ -47,10 +44,28 @@ export default function WcaCompetitionPage() {
   );
   const today = new Date().toISOString().slice(0, 10);
   const started = info ? info.startDate <= today : false;
+  const competitionLayout: PageLayoutOptions = {
+    title: t("wcax.layout.title"),
+    preset: layoutPrefs.layout.preset,
+    presets: [],
+    blocksLabel: t("wcax.layout.tabs"),
+    blocks: sectionDefs.map(def => ({ id: def.id, label: t(`wcax.section.${def.id}`), visible: sections.includes(def.id as CompetitionSection) })),
+    extraToggles: [{ id: "sidebar", label: t("wcax.layout.sidebar"), visible: showSidebar }],
+    onPreset: layoutPrefs.setPreset,
+    onToggle: (id, visible) => {
+      // Luôn giữ ít nhất một tab.
+      if (!visible && isSection(id) && sections.length === 1 && sections[0] === id) return;
+      layoutPrefs.setVisible(id, visible);
+    },
+    onReorder: order => layoutPrefs.setOrder([...order, "sidebar"]),
+    onReset: layoutPrefs.reset,
+    custom: layoutPrefs.custom,
+    device: layoutPrefs.device,
+  };
   return (
     <div className={pageContainerClass("default", "flex flex-col gap-4 sm:gap-5")}>
       <div className="flex items-center justify-end gap-3">
-        <RoundButton label={t("layout.open")} icon={<LayoutGrid />} aria-haspopup="dialog" onClick={() => setLayoutOpen(true)} />
+        <PageOptions layout={competitionLayout} />
       </div>
       {query.isLoading ? <SkeletonList rows={4} label={t("wcax.loading")} /> : null}
       {query.isError ? (
@@ -97,26 +112,6 @@ export default function WcaCompetitionPage() {
           </div>
         </>
       ) : null}
-      <LayoutSheet
-        open={layoutOpen}
-        onOpenChange={setLayoutOpen}
-        title={t("wcax.layout.title")}
-        preset={layoutPrefs.layout.preset}
-        presets={[]}
-        blocksLabel={t("wcax.layout.tabs")}
-        blocks={sectionDefs.map(def => ({ id: def.id, label: t(`wcax.section.${def.id}`), visible: sections.includes(def.id as CompetitionSection) }))}
-        extraToggles={[{ id: "sidebar", label: t("wcax.layout.sidebar"), visible: showSidebar }]}
-        onPreset={layoutPrefs.setPreset}
-        onToggle={(id, visible) => {
-          // Luôn giữ ít nhất một tab.
-          if (!visible && isSection(id) && sections.length === 1 && sections[0] === id) return;
-          layoutPrefs.setVisible(id, visible);
-        }}
-        onReorder={order => layoutPrefs.setOrder([...order, "sidebar"])}
-        onReset={layoutPrefs.reset}
-        custom={layoutPrefs.custom}
-        device={layoutPrefs.device}
-      />
     </div>
   );
 }

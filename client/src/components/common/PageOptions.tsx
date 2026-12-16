@@ -1,0 +1,102 @@
+import { useState, type ComponentProps, type ReactNode } from "react";
+import { LayoutGrid, SlidersHorizontal } from "@/components/ui/Icon";
+import { RoundButton } from "@/components/ui/DesignSystem";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { LayoutSheet } from "./LayoutSheet";
+import { OptionsGroup, OptionsRow, OptionsSheet } from "./OptionsSheet";
+
+type LayoutSheetProps = ComponentProps<typeof LayoutSheet>;
+
+/** Cấu hình bảng bố cục của trang; nút "Bố cục" luôn nằm cuối bảng tùy chọn. */
+export type PageLayoutOptions = Omit<LayoutSheetProps, "open" | "onOpenChange">;
+
+/** Nút mở bảng tùy chọn: cùng biểu tượng, cỡ và nhãn ở mọi màn hình. */
+export function OptionsButton({
+  label,
+  expanded,
+  onClick,
+  className,
+}: {
+  label?: string;
+  expanded?: boolean;
+  onClick: () => void;
+  className?: string;
+}) {
+  const { t } = useLanguage();
+  return (
+    <RoundButton
+      label={label ?? t("options.title")}
+      icon={<SlidersHorizontal aria-hidden="true" />}
+      size="sm"
+      aria-haspopup="dialog"
+      aria-expanded={expanded}
+      data-page-options
+      className={className}
+      onClick={event => {
+        event.currentTarget.blur();
+        onClick();
+      }}
+    />
+  );
+}
+
+/**
+ * Nút "Tùy chọn" duy nhất của một màn hình. Mọi tùy chọn của trang (bố cục, nhập xuất, chế độ, thiết bị…)
+ * nằm trong bảng này thay vì rải nút khắp giao diện. Điện thoại: bảng trượt từ dưới; máy lớn: hộp giữa màn hình.
+ *
+ * `children` có thể là hàm nhận `close` để một hàng đóng bảng trước khi mở hộp thoại khác.
+ */
+export function PageOptions({
+  title,
+  label,
+  layout,
+  children,
+  open: openProp,
+  onOpenChange,
+  className,
+}: {
+  /** Tiêu đề bảng; mặc định "Tùy chọn". */
+  title?: string;
+  /** Nhãn đọc màn hình và chú thích của nút; mặc định "Tùy chọn". */
+  label?: string;
+  layout?: PageLayoutOptions;
+  children?: ReactNode | ((close: () => void) => ReactNode);
+  /** Điều khiển từ ngoài khi trang cần tự mở bảng (ví dụ phím tắt). */
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  className?: string;
+}) {
+  const { t } = useLanguage();
+  const [ownOpen, setOwnOpen] = useState(false);
+  const [layoutOpen, setLayoutOpen] = useState(false);
+  const open = openProp ?? ownOpen;
+  const setOpen = (next: boolean) => {
+    if (openProp === undefined) setOwnOpen(next);
+    onOpenChange?.(next);
+  };
+  const close = () => setOpen(false);
+  const text = label ?? t("options.title");
+
+  return (
+    <>
+      <OptionsButton label={text} expanded={open} className={className} onClick={() => setOpen(true)} />
+      <OptionsSheet open={open} onOpenChange={setOpen} title={title ?? text}>
+        {typeof children === "function" ? children(close) : children}
+        {layout ? (
+          <OptionsGroup title={t("options.layout")}>
+            <OptionsRow
+              icon={<LayoutGrid aria-hidden="true" />}
+              label={t("layout.open")}
+              hint={t("options.layoutHint")}
+              onClick={() => {
+                close();
+                setLayoutOpen(true);
+              }}
+            />
+          </OptionsGroup>
+        ) : null}
+      </OptionsSheet>
+      {layout ? <LayoutSheet {...layout} open={layoutOpen} onOpenChange={setLayoutOpen} /> : null}
+    </>
+  );
+}

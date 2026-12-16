@@ -49,25 +49,40 @@ export function OptionsRow({
   label,
   hint,
   onClick,
+  tone = "default",
+  disabled,
+  "data-testid": testId,
 }: {
   icon?: ReactNode;
   label: string;
   hint?: string;
   onClick: () => void;
+  /** "danger" cho thao tác xoá, rời phòng…: chữ và biểu tượng màu đỏ. */
+  tone?: "default" | "danger";
+  disabled?: boolean;
+  "data-testid"?: string;
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className="flex min-h-12 w-full items-center gap-3 rounded-panel bg-surface-2 px-3.5 py-2.5 text-left transition-colors hover:bg-surface-3 focus-visible:ring-4 focus-visible:ring-primary/20"
+      disabled={disabled}
+      data-testid={testId}
+      className="flex min-h-12 w-full items-center gap-3 rounded-panel bg-surface-2 px-3.5 py-2.5 text-left transition-colors hover:bg-surface-3 focus-visible:ring-4 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50"
     >
       {icon ? (
-        <span className="grid size-8 shrink-0 place-items-center rounded-full bg-surface text-base text-ink" aria-hidden="true">
+        <span
+          className={cn(
+            "grid size-8 shrink-0 place-items-center rounded-full bg-surface text-base",
+            tone === "danger" ? "text-danger" : "text-ink"
+          )}
+          aria-hidden="true"
+        >
           {icon}
         </span>
       ) : null}
       <span className="min-w-0 flex-1">
-        <span className="block text-sm font-semibold text-ink">{label}</span>
+        <span className={cn("block text-sm font-semibold", tone === "danger" ? "text-danger" : "text-ink")}>{label}</span>
         {hint ? <span className="block truncate text-xs text-muted">{hint}</span> : null}
       </span>
       <ChevronRight className="shrink-0 text-base text-muted" aria-hidden="true" />

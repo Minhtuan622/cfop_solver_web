@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { ProgressBar } from "@/components/ui/ProgressBar";
 import { Check, Dices } from "@/components/ui/Icon";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
@@ -63,16 +64,7 @@ export function StudySidebar({
             {reviewedToday}
             <span className="ml-1 text-base font-normal text-muted">/ {dailyGoal}</span>
           </p>
-          <div
-            className="my-3 h-1.5 overflow-hidden rounded-full bg-surface-3"
-            role="progressbar"
-            aria-label={t("study.goalProgress")}
-            aria-valuenow={goalPercent}
-            aria-valuemin={0}
-            aria-valuemax={100}
-          >
-            <div className="h-full rounded-full bg-primary" style={{ width: `${goalPercent}%` }} />
-          </div>
+          <ProgressBar value={goalPercent} label={t("study.goalProgress")} className="my-3" />
           <p className="mb-0 text-xs text-muted">
             <strong className="font-semibold text-ink">{queueCount}</strong> {t("study.inlineQueue")}
           </p>

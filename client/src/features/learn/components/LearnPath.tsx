@@ -1,9 +1,10 @@
-import { LayoutSheet } from "@/components/common/LayoutSheet";
+import { PageOptions, type PageLayoutOptions } from "@/components/common/PageOptions";
+import { ProgressBar } from "@/components/ui/ProgressBar";
 import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
-import { IconButton, pageGutterClass } from "@/components/ui/StudioUI";
+import { pageGutterClass } from "@/components/ui/StudioUI";
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/Button";
-import { Check, ChevronDown, ChevronUp, LayoutGrid, Target } from "@/components/ui/Icon";
+import { Check, ChevronDown, ChevronUp, Target } from "@/components/ui/Icon";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { readSolveHistory } from "@/lib/solveHistory";
 import { cn } from "@/lib/utils";
@@ -62,8 +63,20 @@ const LEARN_LAYOUT_BLOCKS: readonly BlockDef[] = [
 
 export function LearnPath() {
   const { t } = useLanguage();
-  const [layoutOpen, setLayoutOpen] = useState(false);
   const layoutPrefs = useLayoutPrefs("learn", LEARN_LAYOUT_BLOCKS);
+  const learnLayout: PageLayoutOptions = {
+    title: t("learn.layout.title"),
+    preset: layoutPrefs.layout.preset,
+    presets: LEARN_PRESETS,
+    blocks: [],
+    extraToggles: layoutPrefs.orderedDefs.map(def => ({ id: def.id, label: t(`learn.layout.${def.id}`), visible: layoutPrefs.isVisible(def.id) })),
+    onPreset: layoutPrefs.setPreset,
+    onToggle: layoutPrefs.setVisible,
+    onReorder: layoutPrefs.setOrder,
+    onReset: layoutPrefs.reset,
+    custom: layoutPrefs.custom,
+    device: layoutPrefs.device,
+  };
   const [progress, setProgress] = useState<LearnProgress>(() => readLearnProgress());
   const [track, setTrack] = useState<TrackId>(() => readLearnTrack());
   const history = useMemo(() => readSolveHistory(), []);
@@ -139,7 +152,7 @@ export function LearnPath() {
             label: t(`learn.track.${id}`),
           }))}
         />
-        <IconButton label={t("layout.open")} icon={<LayoutGrid aria-hidden="true" />} onClick={() => setLayoutOpen(true)} className="inline-flex size-9 shrink-0 items-center justify-center rounded-full text-muted transition hover:bg-surface-2" />
+        <PageOptions layout={learnLayout} className="shrink-0" />
         </div>
         </div>
         <h2 className="m-0 mt-6 text-balance font-display text-3xl font-bold leading-[1.02] tracking-tight text-ink sm:text-5xl xl:text-6xl desk:!mt-3 desk:!text-5xl max-md:mt-2 max-md:text-xl max-md:leading-tight short:!mt-2 short:!text-xl">
@@ -147,16 +160,7 @@ export function LearnPath() {
         </h2>
         {layoutPrefs.isVisible("progress") ? (
         <div className="mt-4 flex w-full max-w-sm items-center gap-3 max-md:mt-0 max-md:justify-center short:mt-0 short:justify-center">
-          <div
-            role="progressbar"
-            aria-label={t("learn.path.overview")}
-            aria-valuemin={0}
-            aria-valuemax={trackLessons.length}
-            aria-valuenow={overallDone}
-            className="h-2 flex-1 overflow-hidden rounded-full bg-surface-3 max-md:hidden short:hidden"
-          >
-            <div className="h-full rounded-full bg-primary" style={{ width: `${trackLessons.length ? (overallDone / trackLessons.length) * 100 : 0}%` }} />
-          </div>
+          <ProgressBar value={overallDone} max={trackLessons.length} label={t("learn.path.overview")} valueText={`${overallDone}/${trackLessons.length}`} size="md" className="flex-1 max-md:hidden short:hidden" />
           <span className="shrink-0 text-sm tabular-nums text-muted">
             {t("learn.path.overallDone", { done: overallDone, total: trackLessons.length })}
           </span>
@@ -292,21 +296,6 @@ export function LearnPath() {
       </div>
       </div>
       </div>
-      <LayoutSheet
-        open={layoutOpen}
-        onOpenChange={setLayoutOpen}
-        title={t("learn.layout.title")}
-        preset={layoutPrefs.layout.preset}
-        presets={LEARN_PRESETS}
-        blocks={[]}
-        extraToggles={layoutPrefs.orderedDefs.map(def => ({ id: def.id, label: t(`learn.layout.${def.id}`), visible: layoutPrefs.isVisible(def.id) }))}
-        onPreset={layoutPrefs.setPreset}
-        onToggle={layoutPrefs.setVisible}
-        onReorder={layoutPrefs.setOrder}
-        onReset={layoutPrefs.reset}
-        custom={layoutPrefs.custom}
-        device={layoutPrefs.device}
-      />
     </div>
   );
 }

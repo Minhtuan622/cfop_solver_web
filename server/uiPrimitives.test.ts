@@ -75,4 +75,26 @@ describe("giao diện dùng bộ thành phần dùng chung", () => {
     }
     expect(offenders).toEqual([]);
   });
+
+  it("hộp bố cục chỉ mở qua nút Tùy chọn chung của trang", () => {
+    const offenders = sourceFiles(clientSrc)
+      .filter((file) => !/\.test\.tsx$/.test(file))
+      .filter((file) => /import[^;]*\bLayoutSheet\b[^;]*from/.test(readFileSync(file, "utf8")))
+      .map((file) => path.relative(root, file))
+      .filter((file) => file !== "client/src/components/common/PageOptions.tsx");
+    expect(offenders).toEqual([]);
+  });
+
+  it("vòng xoay chờ và thanh tiến độ dùng thành phần chung", () => {
+    const offenders: string[] = [];
+    for (const file of sourceFiles(clientSrc)) {
+      if (/\.test\.tsx$/.test(file)) continue;
+      const rel = path.relative(root, file);
+      if (rel === "client/src/components/ui/Spinner.tsx" || rel === "client/src/components/ui/ProgressBar.tsx") continue;
+      const source = readFileSync(file, "utf8");
+      if (/animate-spin/.test(source)) offenders.push(`${rel} animate-spin`);
+      if (/role="progressbar"/.test(source)) offenders.push(`${rel} progressbar`);
+    }
+    expect(offenders).toEqual([]);
+  });
 });

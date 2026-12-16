@@ -1,4 +1,5 @@
-import { LayoutSheet } from "@/components/common/LayoutSheet";
+import type { PageLayoutOptions } from "@/components/common/PageOptions";
+import { StatusFeedback } from "@/components/ui/StudioFeedback";
 import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
 import { requestSignIn } from "@/lib/signInRequest";
 import { useEffect, useMemo, useState } from "react";
@@ -76,7 +77,6 @@ export default function Profile() {
   const [error, setError] = useState("");
   const [confirmUnlink, setConfirmUnlink] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
-  const [layoutOpen, setLayoutOpen] = useState(false);
   const layoutPrefs = useLayoutPrefs("profile", PROFILE_LAYOUT_BLOCKS);
   const [passwordOpen, setPasswordOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -289,6 +289,18 @@ export default function Profile() {
   };
   const dialogOpen = editOpen || passwordOpen || deleteOpen;
 
+  const profileLayout: PageLayoutOptions = {
+    title: t("profile.layout.title"),
+    preset: layoutPrefs.layout.preset,
+    presets: PROFILE_PRESETS,
+    blocks: layoutPrefs.orderedDefs.map(def => ({ id: def.id, label: t(`profile.layout.${def.id}`), visible: layoutPrefs.isVisible(def.id) })),
+    onPreset: layoutPrefs.setPreset,
+    onToggle: layoutPrefs.setVisible,
+    onReorder: layoutPrefs.setOrder,
+    onReset: layoutPrefs.reset,
+    custom: layoutPrefs.custom,
+    device: layoutPrefs.device,
+  };
   return (
     <div className={pageContainerClass("wide", "grid items-start gap-4 lg:grid-cols-12 lg:gap-6 max-md:gap-3 desk:h-full desk:grid-rows-[minmax(0,1fr)]")}>
       <div className="min-w-0 rounded-card bg-surface p-5 sm:p-6 lg:sticky lg:top-24 lg:col-span-4 max-md:p-4 desk:static desk:max-h-full desk:overflow-y-auto desk:scroll-hidden">
@@ -311,7 +323,7 @@ export default function Profile() {
         onEdit={openEdit}
         onChangePassword={openPassword}
         onDelete={openDelete}
-        onOpenLayout={() => setLayoutOpen(true)}
+        layout={profileLayout}
       >
         <ProfileWcaSection
           wcaId={account.wcaId}
@@ -332,22 +344,20 @@ export default function Profile() {
 
       <div className="flex min-w-0 flex-col gap-4 lg:col-span-8 lg:gap-6 max-md:gap-3 desk:max-h-full desk:overflow-y-auto desk:pb-2 desk:scroll-hidden">
       {message ? (
-        <div
-          className="rounded-panel px-4 py-3 text-sm bg-success-soft text-ink flex items-start gap-2"
-          role="status"
-        >
-          <CheckCircleFill className="mt-1" />
-          <span>{message}</span>
-        </div>
+        <StatusFeedback tone="success">
+          <span className="flex items-start gap-2">
+            <CheckCircleFill className="mt-1 shrink-0" />
+            <span>{message}</span>
+          </span>
+        </StatusFeedback>
       ) : null}
       {error && !dialogOpen ? (
-        <div
-          className="rounded-panel px-4 py-3 text-sm bg-danger-soft text-ink flex items-start gap-2"
-          role="alert"
-        >
-          <AlertTriangle className="mt-1" />
-          <span>{error}</span>
-        </div>
+        <StatusFeedback tone="danger">
+          <span className="flex items-start gap-2">
+            <AlertTriangle className="mt-1 shrink-0" />
+            <span>{error}</span>
+          </span>
+        </StatusFeedback>
       ) : null}
 
       <div className="grid gap-4 md:grid-cols-2 lg:gap-6 max-md:gap-3">
@@ -402,20 +412,6 @@ export default function Profile() {
       {account.wcaId ? <ProfileWcaCompetitions /> : null}
       </div>
 
-      <LayoutSheet
-        open={layoutOpen}
-        onOpenChange={setLayoutOpen}
-        title={t("profile.layout.title")}
-        preset={layoutPrefs.layout.preset}
-        presets={PROFILE_PRESETS}
-        blocks={layoutPrefs.orderedDefs.map(def => ({ id: def.id, label: t(`profile.layout.${def.id}`), visible: layoutPrefs.isVisible(def.id) }))}
-        onPreset={layoutPrefs.setPreset}
-        onToggle={layoutPrefs.setVisible}
-        onReorder={layoutPrefs.setOrder}
-        onReset={layoutPrefs.reset}
-        custom={layoutPrefs.custom}
-        device={layoutPrefs.device}
-      />
       <ProfileEditDialog
         open={editOpen}
         onOpenChange={setEditOpen}

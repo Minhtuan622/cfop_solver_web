@@ -1,5 +1,5 @@
-import { LayoutGrid, SlidersHorizontal, Trash2 } from "@/components/ui/Icon";
-import { LayoutSheet } from "@/components/common/LayoutSheet";
+import { Download, FileDown, FileUp, Trash2 } from "@/components/ui/Icon";
+import { PageOptions, type PageLayoutOptions } from "@/components/common/PageOptions";
 import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
 import {
   deleteSolveHistory,
@@ -29,7 +29,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { downloadFile as saveFile } from "@/lib/browserDownload";
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { Button } from "@/components/ui/Button";
-import { OptionsGroup, OptionsRow, OptionsSheet } from "@/components/common/OptionsSheet";
+import { OptionsGroup, OptionsRow } from "@/components/common/OptionsSheet";
 import {
   ConfirmDeleteDialog,
   HISTORY_PAGE_SIZE,
@@ -41,7 +41,6 @@ import {
   HistorySolveRow,
   groupSolvesByDay,
   isSameDay,
-  HistoryTransferMenu,
   SolveEditDialog,
   filterHistory,
   historyCsv,
@@ -111,7 +110,6 @@ export default function History() {
   /** Điện thoại: chỉ hiện vài lượt gần nhất, ai cần xem đủ thì bấm mở. Bộ lọc cũng gập lại. */
   const [listOpen, setListOpen] = useState(false);
   const [toolsOpen, setToolsOpen] = useState(false);
-  const [layoutOpen, setLayoutOpen] = useState(false);
   const layoutPrefs = useLayoutPrefs("history", HISTORY_LAYOUT_BLOCKS);
   const [selectMode, setSelectMode] = useState(false);
   const collapsed = phone && !listOpen;
@@ -283,6 +281,70 @@ export default function History() {
       <HistoryBento filtered={filtered} valid={valid} chart={chart} narrow={desk} />
     </div>
   );
+  const historyLayout: PageLayoutOptions = {
+    title: t("history.layout.title"),
+    preset: layoutPrefs.layout.preset,
+    presets: HISTORY_PRESETS,
+    blocks: layoutPrefs.orderedDefs
+        .filter(def => def.id !== "detail")
+        .map(def => ({ id: def.id, label: t(`history.layout.${def.id}`), visible: layoutPrefs.isVisible(def.id), locked: def.id === "list" })),
+    extraToggles: [{ id: "detail", label: t("history.layout.detail"), visible: layoutPrefs.isVisible("detail") }],
+    onPreset: layoutPrefs.setPreset,
+    onToggle: layoutPrefs.setVisible,
+    onReorder: layoutPrefs.setOrder,
+    onReset: layoutPrefs.reset,
+    custom: layoutPrefs.custom,
+    device: layoutPrefs.device,
+  };
+  const historyOptions = (
+    <>
+        <div className="flex flex-col gap-5 sm:hidden">
+        <OptionsGroup title={t("history.options.filter")}>
+          <HistoryFilters filter={filter} tags={tags} sessions={sessions} onChange={changeFilter} inSheet />
+        </OptionsGroup>
+        {filtered.length ? (
+          <OptionsGroup title={t("history.options.select")}>
+            <div className="rounded-panel bg-surface-2 px-3.5 py-3">
+              <Switch
+                id="history-select-mode"
+                checked={selectMode}
+                onChange={on => {
+                  setSelectMode(on);
+                  if (!on) setSelectedIds(new Set());
+                }}
+                label={t("history.options.selectMode")}
+              />
+            </div>
+            {selectMode ? (
+              <div className="flex items-center justify-between gap-2 rounded-panel bg-surface-2 px-3.5 py-2.5">
+                <div className="flex items-center gap-2">
+                  <Checkbox checked={allSelected} onChange={toggleVisible} ariaLabel={t("history.selectFiltered")} />
+                  <span className="text-sm text-ink">{t("history.selectedCount", { count: selectedIds.size })}</span>
+                </div>
+                <IconButton
+                  label={t("history.deleteSelected")}
+                  icon={<Trash2 className="text-base" />}
+                  disabled={!selectedIds.size}
+                  onClick={() => {
+                    setToolsOpen(false);
+                    setBulkDeleteOpen(true);
+                  }}
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full text-danger transition hover:bg-danger-soft disabled:cursor-not-allowed disabled:opacity-40"
+                />
+              </div>
+            ) : null}
+          </OptionsGroup>
+        ) : null}
+        </div>
+        <OptionsGroup title={t("history.transferMenu")}>
+          <OptionsRow icon={<FileUp aria-hidden="true" />} label={t("history.importJson")} onClick={() => { setToolsOpen(false); fileRef.current?.click(); }} />
+          <OptionsRow icon={<FileUp aria-hidden="true" />} label={t("history.importCstimer")} onClick={() => { setToolsOpen(false); cstimerFileRef.current?.click(); }} />
+          <OptionsRow icon={<FileDown aria-hidden="true" />} label={t("history.exportJson")} onClick={() => { setToolsOpen(false); onExportJson(); }} />
+          <OptionsRow icon={<FileDown aria-hidden="true" />} label={t("history.exportCstimer")} onClick={() => { setToolsOpen(false); onExportCstimer(); }} />
+          <OptionsRow icon={<Download aria-hidden="true" />} label={t("history.exportCsv")} onClick={() => { setToolsOpen(false); exportCsv(); }} />
+        </OptionsGroup>
+    </>
+  );
   const phaseBlock = (
     <div key="phase">
       <HistoryPhaseTrendChart rows={phaseChart} />
@@ -300,24 +362,9 @@ export default function History() {
                   <span className="ml-1 text-base font-semibold tabular-nums text-muted">{filtered.length}</span>
                 </h2>
                 <div className="flex items-center gap-2">
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    aria-haspopup="dialog"
-                    onClick={() => setToolsOpen(true)}
-                    icon={<SlidersHorizontal aria-hidden="true" />}
-                    className="sm:hidden"
-                  >
-                    {t("history.filtersToggle")}
-                  </Button>
-                  <HistoryTransferMenu
-          onImportJson={() => fileRef.current?.click()}
-          onImportCstimer={() => cstimerFileRef.current?.click()}
-          onExportJson={onExportJson}
-          onExportCstimer={onExportCstimer}
-          onExportCsv={exportCsv}
-          onOpenLayout={() => setLayoutOpen(true)}
-        />
+                  <PageOptions layout={historyLayout} open={toolsOpen} onOpenChange={setToolsOpen}>
+                    {historyOptions}
+                  </PageOptions>
                 </div>
               </div>
               <div id="history-tools" className="max-sm:hidden">
@@ -482,71 +529,6 @@ export default function History() {
           <div className="px-2 pb-2">{detail}</div>
         </Sheet>
       ) : null}
-      <OptionsSheet open={toolsOpen} onOpenChange={setToolsOpen} title={t("history.filtersToggle")}>
-        <OptionsGroup title={t("history.options.filter")}>
-          <HistoryFilters filter={filter} tags={tags} sessions={sessions} onChange={changeFilter} inSheet />
-        </OptionsGroup>
-        {filtered.length ? (
-          <OptionsGroup title={t("history.options.select")}>
-            <div className="rounded-panel bg-surface-2 px-3.5 py-3">
-              <Switch
-                id="history-select-mode"
-                checked={selectMode}
-                onChange={on => {
-                  setSelectMode(on);
-                  if (!on) setSelectedIds(new Set());
-                }}
-                label={t("history.options.selectMode")}
-              />
-            </div>
-            {selectMode ? (
-              <div className="flex items-center justify-between gap-2 rounded-panel bg-surface-2 px-3.5 py-2.5">
-                <div className="flex items-center gap-2">
-                  <Checkbox checked={allSelected} onChange={toggleVisible} ariaLabel={t("history.selectFiltered")} />
-                  <span className="text-sm text-ink">{t("history.selectedCount", { count: selectedIds.size })}</span>
-                </div>
-                <IconButton
-                  label={t("history.deleteSelected")}
-                  icon={<Trash2 className="text-base" />}
-                  disabled={!selectedIds.size}
-                  onClick={() => {
-                    setToolsOpen(false);
-                    setBulkDeleteOpen(true);
-                  }}
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-full text-danger transition hover:bg-danger-soft disabled:cursor-not-allowed disabled:opacity-40"
-                />
-              </div>
-            ) : null}
-          </OptionsGroup>
-        ) : null}
-        <OptionsGroup title={t("history.layout.title")}>
-          <OptionsRow
-            icon={<LayoutGrid aria-hidden="true" />}
-            label={t("layout.open")}
-            onClick={() => {
-              setToolsOpen(false);
-              setLayoutOpen(true);
-            }}
-          />
-        </OptionsGroup>
-      </OptionsSheet>
-      <LayoutSheet
-        open={layoutOpen}
-        onOpenChange={setLayoutOpen}
-        title={t("history.layout.title")}
-        preset={layoutPrefs.layout.preset}
-        presets={HISTORY_PRESETS}
-        blocks={layoutPrefs.orderedDefs
-          .filter(def => def.id !== "detail")
-          .map(def => ({ id: def.id, label: t(`history.layout.${def.id}`), visible: layoutPrefs.isVisible(def.id), locked: def.id === "list" }))}
-        extraToggles={[{ id: "detail", label: t("history.layout.detail"), visible: layoutPrefs.isVisible("detail") }]}
-        onPreset={layoutPrefs.setPreset}
-        onToggle={layoutPrefs.setVisible}
-        onReorder={layoutPrefs.setOrder}
-        onReset={layoutPrefs.reset}
-        custom={layoutPrefs.custom}
-        device={layoutPrefs.device}
-      />
       <SolveEditDialog editor={editor} />
       {replayDialogs}
       <ConfirmDeleteDialog

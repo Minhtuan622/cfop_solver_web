@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ProgressBar } from "@/components/ui/ProgressBar";
 import { Check, ChevronDown } from "@/components/ui/Icon";
 import { OptionsGroup, OptionsSheet } from "@/components/common/OptionsSheet";
 import { useMediaQuery } from "@/lib/useMediaQuery";
@@ -66,16 +67,7 @@ export function StudyToolbar({
         <strong className="font-semibold text-ink">{queueCount}</strong>{" "}
         {t("study.inlineQueue")}
       </p>
-      <div
-        className="h-1 min-w-12 flex-1 overflow-hidden rounded-full bg-surface-3"
-        role="progressbar"
-        aria-label={t("study.goalProgress")}
-        aria-valuenow={goalPercent}
-        aria-valuemin={0}
-        aria-valuemax={100}
-      >
-        <div className="h-full rounded-full bg-primary" style={{ width: `${goalPercent}%` }} />
-      </div>
+      <ProgressBar value={goalPercent} label={t("study.goalProgress")} size="xs" className="min-w-12 flex-1" />
     </div>
   );
 
@@ -196,15 +188,7 @@ export function StudyToolbar({
                   {known.mastered}/{known.total}
                 </span>
               ) : null}
-              <span
-                className="h-1 w-full overflow-hidden rounded-full bg-surface-3 max-sm:hidden lg:hidden"
-                aria-hidden="true"
-              >
-                <span
-                  className="block h-full rounded-full bg-primary"
-                  style={{ width: `${percent}%` }}
-                />
-              </span>
+              <ProgressBar value={percent} size="xs" className="w-full max-sm:hidden lg:hidden" />
             </button>
           );
         })}
@@ -233,19 +217,7 @@ export function StudyToolbar({
             <strong className="font-semibold text-ink">{queueCount}</strong>{" "}
             {t("study.inlineQueue")}
           </p>
-          <div
-            className="h-1.5 min-w-24 flex-1 overflow-hidden rounded-full bg-surface-3"
-            role="progressbar"
-            aria-label={t("study.goalProgress")}
-            aria-valuenow={goalPercent}
-            aria-valuemin={0}
-            aria-valuemax={100}
-          >
-            <div
-              className="h-full rounded-full bg-primary"
-              style={{ width: `${goalPercent}%` }}
-            />
-          </div>
+          <ProgressBar value={goalPercent} label={t("study.goalProgress")} className="min-w-24 flex-1" />
         </div>
       </div>
     </div>

@@ -43,15 +43,13 @@ import { StudySchedulePanel } from "./StudySchedulePanel";
 import { StudyToolbar, type StudyLane } from "./StudyToolbar";
 import { StudyHome } from "./StudyHome";
 import { PillTabs } from "@/components/ui/DesignSystem";
-import { Dropdown, DropdownItem, MENU_ITEM_CLASS } from "@/components/ui/Dropdown";
+import { PageOptions } from "@/components/common/PageOptions";
+import { OptionsGroup, OptionsRow } from "@/components/common/OptionsSheet";
 import {
   readLaneProgress,
   writeLaneProgress,
   type LaneProgressMap,
 } from "../lib/studyLaneProgress";
-
-const BACKUP_ITEM_CLASS =
-  MENU_ITEM_CLASS;
 
 function download(name: string, value: unknown) {
   const url = URL.createObjectURL(
@@ -411,37 +409,28 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
                 type="file"
                 className="hidden"
               />
-              <Dropdown
-                id="study-backup-menu"
-                label={t("study.backupMenu")}
-                variant="soft"
-                button={
-                  <>
-                    <Download className="text-base" aria-hidden="true" />
-                    <span className="max-sm:sr-only">{t("study.backupMenu")}</span>
-                  </>
-                }
-              >
-                <DropdownItem
-                  className={BACKUP_ITEM_CLASS}
-                  onSelect={() => backupRef.current?.click()}
-                >
-                  <FileUp className="text-base" aria-hidden="true" />
-                  {t("study.importProgress")}
-                </DropdownItem>
-                <DropdownItem
-                  className={BACKUP_ITEM_CLASS}
-                  onSelect={() =>
-                    download(
-                      "cfop-last-layer-study-backup.json",
-                      exportLastLayerStudy(study, masteredKeys)
-                    )
-                  }
-                >
-                  <Download className="text-base" aria-hidden="true" />
-                  {t("study.exportBackup")}
-                </DropdownItem>
-              </Dropdown>
+              <PageOptions>
+                {close => (
+                  <OptionsGroup title={t("study.backupMenu")}>
+                    <OptionsRow
+                      icon={<FileUp aria-hidden="true" />}
+                      label={t("study.importProgress")}
+                      onClick={() => {
+                        close();
+                        backupRef.current?.click();
+                      }}
+                    />
+                    <OptionsRow
+                      icon={<Download aria-hidden="true" />}
+                      label={t("study.exportBackup")}
+                      onClick={() => {
+                        close();
+                        download("cfop-last-layer-study-backup.json", exportLastLayerStudy(study, masteredKeys));
+                      }}
+                    />
+                  </OptionsGroup>
+                )}
+              </PageOptions>
             </>
     ) : null;
 

@@ -1,4 +1,5 @@
 import { lazy, Suspense, useState } from "react";
+import { ProgressBar } from "@/components/ui/ProgressBar";
 import { ArrowLeft, Check, Dices, Eye, EyeOff, MoreHorizontal } from "@/components/ui/Icon";
 import { CubeNet } from "@/components/common/CubeNet";
 import { SolveTimer, type TimerCompletion } from "@/components/common/SolveTimer";
@@ -67,16 +68,7 @@ export function StudyPracticeCard({
         {t("study.practice.exit")}
       </Button>
       <div className="flex max-w-xs flex-1 items-center gap-3">
-        <div
-          className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-3"
-          role="progressbar"
-          aria-label={t("study.goalProgress")}
-          aria-valuenow={percent}
-          aria-valuemin={0}
-          aria-valuemax={100}
-        >
-          <div className="h-full rounded-full bg-primary" style={{ width: `${percent}%` }} />
-        </div>
+        <ProgressBar value={percent} label={t("study.goalProgress")} className="flex-1" />
         <span className="whitespace-nowrap text-sm tabular-nums text-muted">
           {t("study.practice.today", { done: reviewedToday, goal: dailyGoal })}
         </span>
