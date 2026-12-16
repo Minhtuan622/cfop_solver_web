@@ -747,7 +747,8 @@ export default function Home() {
     </div>
   ) : (
     <div className="grid grid-cols-12 items-start gap-6">
-      <div className="order-1 col-span-12 lg:sticky lg:top-20 desk:!top-2 lg:col-span-6">
+      {/* Máy tính: khung khối 5 phần, lời giải 7 phần để dòng nước đi trải ngang, trang không bị kéo dài. */}
+      <div className="order-1 col-span-12 lg:sticky lg:top-20 desk:!top-2 lg:col-span-5">
         <SolverSolutionPanel
           view="3d"
           onViewChange={() => undefined}
@@ -790,15 +791,22 @@ export default function Home() {
             speed={playbackSpeed}
             language={language}
             placeholder={t("home.stagePlaceholder")}
+            compactOnDesk
           />
         </SolverSolutionPanel>
         {method.engine === "cfop" && lastLayerTelemetry ? (
-          <div className="max-sm:hidden">
+          <div className="max-sm:hidden lg:hidden">
             <LastLayerOutcomeBanner telemetry={lastLayerTelemetry} />
           </div>
         ) : null}
       </div>
-      <div className="order-2 col-span-12 flex flex-col gap-4 lg:col-span-6">
+      <div className="order-2 col-span-12 flex flex-col gap-4 lg:col-span-7">
+        {/* Máy tính: dòng tầng cuối nằm ở cột lời giải để cột khối không dài quá màn hình. */}
+        {method.engine === "cfop" && lastLayerTelemetry ? (
+          <div className="max-lg:hidden">
+            <LastLayerOutcomeBanner telemetry={lastLayerTelemetry} />
+          </div>
+        ) : null}
         {guideSteps.length === 0 ? (
           <section className="flex flex-col items-start gap-3 rounded-card bg-surface p-5 sm:p-6">
             <h2 className="text-xl font-semibold tracking-tight text-ink">
@@ -902,7 +910,7 @@ export default function Home() {
     );
 
   return (
-    <div className={pageGutterClass("default", "pb-24 max-md:pb-2 lg:pb-12")}>
+    <div className={pageGutterClass(!legacy && step === "follow" && hasFollowResult ? "wide" : "default", "pb-24 max-md:pb-2 lg:pb-12")}>
       {legacy ? (
         <>
       <section className="my-8">

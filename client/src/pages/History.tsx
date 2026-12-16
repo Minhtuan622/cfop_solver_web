@@ -465,7 +465,10 @@ export default function History() {
                 </div>
   );
 
-  const deskSide = layoutPrefs.orderedDefs.filter(def => (def.id === "summary" || def.id === "phase") && layoutPrefs.isVisible(def.id));
+  // Máy tính: cột trái chỉ giữ phần tổng quan (vừa một màn, không cuộn), biểu đồ giai đoạn
+  // dời sang đầu cột danh sách để cả trang chỉ còn một vùng cuộn.
+  const deskSummary = layoutPrefs.isVisible("summary");
+  const deskPhase = layoutPrefs.isVisible("phase");
 
   return (
     <div className={pageContainerClass("wide", desk ? "flex h-full flex-col" : undefined)}>
@@ -496,12 +499,11 @@ export default function History() {
       ) : null}
       {entries.length && desk ? (
         <div className="mt-2 grid min-h-0 flex-1 grid-cols-[minmax(0,7fr)_minmax(0,5fr)] grid-rows-[minmax(0,1fr)] gap-6">
-          {deskSide.length ? (
-            <div className="flex min-h-0 flex-col gap-6 overflow-y-auto pb-2 scroll-hidden">
-              {deskSide.map(def => (def.id === "summary" ? summaryBlock : phaseBlock))}
-            </div>
-          ) : null}
-          <div className={cn("min-h-0 overflow-y-auto pb-2 scroll-hidden", !deskSide.length && "col-span-2")}>{listBlock}</div>
+          {deskSummary ? <div className="min-h-0 overflow-y-auto pb-2 scroll-hidden">{summaryBlock}</div> : null}
+          <div className={cn("flex min-h-0 flex-col gap-6 overflow-y-auto pb-2 scroll-hidden", !deskSummary && "col-span-2")}>
+            {deskPhase ? phaseBlock : null}
+            {listBlock}
+          </div>
         </div>
       ) : entries.length ? (
         <>

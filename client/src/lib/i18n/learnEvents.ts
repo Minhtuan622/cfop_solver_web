@@ -10,7 +10,7 @@ type Lesson = { title: WordPair; summary: WordPair; steps: readonly WordPair[] }
 const LESSONS: Record<string, Lesson> = {
   // ───────────── 3×3 một tay ─────────────
   "oh-rules": {
-    title: ["Luật 3×3 một tay", "3×3 one-handed rules"],
+    title: ["Luật 3×3 OH", "3×3 OH rules"],
     summary: ["Chỉ một tay được chạm khối; kết quả tính Average of 5.", "Only one hand may touch the cube; results are an Average of 5."],
     steps: [
       ["3×3 OH thi theo định dạng Average of 5 như 3×3 hai tay (WCA điều 9b1), scramble cùng dạng.", "3×3 OH uses the same Average of 5 format as the two-handed 3×3 (WCA article 9b1) with the same kind of scramble."],
@@ -29,7 +29,7 @@ const LESSONS: Record<string, Lesson> = {
     ],
   },
   "oh-f2l": {
-    title: ["Cross và F2L một tay", "One-handed cross and F2L"],
+    title: ["Cross và F2L cho OH", "Cross and F2L for OH"],
     summary: ["Ưu tiên chuỗi nước chỉ dùng R, U, F, D và ít đổi tay cầm.", "Favour sequences of R, U, F, D with few regrips."],
     steps: [
       ["Cross: làm ở mặt dưới như 3×3, nhưng chọn chuỗi nước ít xoay cả khối. Dùng 15 giây quan sát để lên kế hoạch.", "Cross: build it on the bottom as on the 3×3, but pick sequences with few cube rotations. Plan it during the 15 seconds of inspection."],
@@ -38,7 +38,7 @@ const LESSONS: Record<string, Lesson> = {
     ],
   },
   "oh-ll": {
-    title: ["OLL và PLL một tay", "One-handed OLL and PLL"],
+    title: ["OLL và PLL cho OH", "OLL and PLL for OH"],
     summary: ["Chọn công thức chỉ dùng R, U, F; tra thư viện OH cho các case còn lại.", "Pick algorithms using only R, U, F; look up OH versions for the rest."],
     steps: [
       ["Bắt đầu với OLL hai bước và PLL hai bước của 3×3, rồi thay dần bằng OLL và PLL đầy đủ khi tay đã quen.", "Start with the two-look OLL and PLL of the 3×3 and replace them with full OLL and PLL as your hands get used to it."],
@@ -48,7 +48,7 @@ const LESSONS: Record<string, Lesson> = {
     ],
   },
   "oh-speed": {
-    title: ["Tăng tốc một tay", "Getting faster one-handed"],
+    title: ["Tăng tốc OH", "Getting faster at OH"],
     summary: ["Giảm xoay khối, nhìn trước nhiều hơn, ghi lượt ở Bấm giờ.", "Fewer rotations, more look-ahead, log solves in the Timer."],
     steps: [
       ["Quay lại một lượt giải và đếm số lần xoay cả khối. Mỗi lần bỏ được một lần xoay là bớt một khoảng dừng.", "Review a solve and count the whole-cube rotations. Every rotation you remove is one pause less."],
@@ -283,7 +283,7 @@ const LESSONS: Record<string, Lesson> = {
 
   // ───────────── 3×3 FMC ─────────────
   "fm-rules": {
-    title: ["Luật Fewest Moves", "Fewest Moves rules"],
+    title: ["Luật FMC", "FMC rules"],
     summary: ["Một giờ để tìm lời giải ngắn nhất trên giấy.", "One hour to find the shortest solution on paper."],
     steps: [
       ["Bạn nhận một scramble và tìm lời giải ngắn nhất, viết ra giấy. Thi đấu theo định dạng Best of 1, Best of 2 hoặc Mean of 3 (WCA 9b4); lời giải ngắn hơn là kết quả tốt hơn.", "You get a scramble and write down the shortest solution you can find. Rounds are Best of 1, Best of 2 or Mean of 3 (WCA 9b4); a shorter solution is a better result."],
@@ -704,9 +704,9 @@ const LESSONS: Record<string, Lesson> = {
 
 const STAGES: Record<string, readonly [WordPair, WordPair][]> = {
   "333oh": [
-    [["Làm quen 3×3 một tay", "Getting started one-handed"], ["Luật thi, cách cầm khối và các nước hợp với một tay. Nên giải được 3×3 bằng CFOP hoặc phương pháp cơ bản trước.", "The rules, the grip and the moves that suit one hand. Be able to solve the 3×3 with CFOP or the beginner method first."]],
-    [["CFOP một tay", "One-handed CFOP"], ["Cross, F2L, OLL và PLL với công thức hợp một tay. Mục tiêu: 5 lần liên tiếp dưới 2 phút.", "Cross, F2L, OLL and PLL with one-hand-friendly algorithms. Goal: 5 consecutive solves under 2 minutes."]],
-    [["Tăng tốc một tay", "Speed one-handed"], ["Giảm xoay khối và đổi tay cầm. Mục tiêu: Ao5 dưới 60 giây.", "Cut rotations and regrips. Goal: Ao5 under 60 seconds."]],
+    [["Làm quen 3×3 OH", "Getting started with 3×3 OH"], ["Luật thi, cách cầm khối và các nước hợp với một tay. Nên giải được 3×3 bằng CFOP hoặc phương pháp cơ bản trước.", "The rules, the grip and the moves that suit one hand. Be able to solve the 3×3 with CFOP or the beginner method first."]],
+    [["CFOP cho OH", "CFOP for OH"], ["Cross, F2L, OLL và PLL với công thức hợp một tay. Mục tiêu: 5 lần liên tiếp dưới 2 phút.", "Cross, F2L, OLL and PLL with one-hand-friendly algorithms. Goal: 5 consecutive solves under 2 minutes."]],
+    [["Tăng tốc OH", "OH speed"], ["Giảm xoay khối và đổi tay cầm. Mục tiêu: Ao5 dưới 60 giây.", "Cut rotations and regrips. Goal: Ao5 under 60 seconds."]],
   ],
   "333bf": [
     [["Làm quen BLD", "Getting started with BLD"], ["Luật thi, mảnh và hướng, chữ Speffz. Nên giải 3×3 thành thạo trước.", "The rules, pieces and orientation, and Speffz letters. Be comfortable on the 3×3 first."]],
@@ -729,7 +729,7 @@ const STAGES: Record<string, readonly [WordPair, WordPair][]> = {
     [["Chiến thuật thi đấu", "Competition strategy"], ["Chọn số khối, tăng dần và rút kinh nghiệm sau mỗi lượt.", "Choosing the cube count, building up and learning from every attempt."]],
   ],
   "333fm": [
-    [["Làm quen Fewest Moves", "Getting started with Fewest Moves"], ["Luật thi và cách đếm nước.", "The rules and how moves are counted."]],
+    [["Làm quen FMC", "Getting started with FMC"], ["Luật thi và cách đếm nước.", "The rules and how moves are counted."]],
     [["Quy trình EO, DR và hoàn thành", "The EO, DR and finish procedure"], ["Ba bước đáng tin cậy để có một lời giải khá tốt trong một giờ.", "Three reliable steps to a good solution within an hour."]],
     [["Nâng cao FMC", "Advanced FMC"], ["Skeleton, insertion, NISS, premove và kế hoạch luyện.", "Skeletons, insertions, NISS, premoves and a practice plan."]],
   ],
@@ -766,9 +766,9 @@ const STAGES: Record<string, readonly [WordPair, WordPair][]> = {
 };
 
 const TRACKS: Record<string, { label: WordPair; title: WordPair; subtitle: WordPair }> = {
-  "333oh": { label: ["3×3 OH", "3×3 OH"], title: ["Học giải 3×3 một tay", "Learn one-handed 3×3"], subtitle: ["Ba chặng: luật và cách cầm, CFOP một tay, rồi tăng tốc. Nên giải được 3×3 trước.", "Three stages: rules and grip, one-handed CFOP, then speed. Be able to solve the 3×3 first."] },
+  "333oh": { label: ["3×3 OH", "3×3 OH"], title: ["Học 3×3 OH", "Learn 3×3 OH"], subtitle: ["Ba chặng: luật và cách cầm, CFOP một tay, rồi tăng tốc. Nên giải được 3×3 trước.", "Three stages: rules and grip, one-handed CFOP, then speed. Be able to solve the 3×3 first."] },
   "333bf": { label: ["3×3 BLD", "3×3 BLD"], title: ["Học giải 3×3 BLD", "Learn 3×3 BLD"], subtitle: ["Ba chặng: làm quen, Old Pochmann, rồi 3-style. Nên giải 3×3 thành thạo trước.", "Three stages: basics, Old Pochmann, then 3-style. Be comfortable on the 3×3 first."] },
-  "333fm": { label: ["3×3 FMC", "3×3 FMC"], title: ["Học Fewest Moves", "Learn Fewest Moves"], subtitle: ["Ba chặng: luật, quy trình EO và DR, rồi insertion và NISS. Nên giải 3×3 thành thạo trước.", "Three stages: rules, the EO and DR procedure, then insertions and NISS. Be comfortable on the 3×3 first."] },
+  "333fm": { label: ["3×3 FMC", "3×3 FMC"], title: ["Học 3×3 FMC", "Learn 3×3 FMC"], subtitle: ["Ba chặng: luật, quy trình EO và DR, rồi insertion và NISS. Nên giải 3×3 thành thạo trước.", "Three stages: rules, the EO and DR procedure, then insertions and NISS. Be comfortable on the 3×3 first."] },
   "333mbf": { label: ["3×3 MBLD", "3×3 MBLD"], title: ["Học Multi-Blind", "Learn Multi-Blind"], subtitle: ["Ba chặng: luật và nền tảng, ghi nhớ nhiều khối, rồi chiến thuật. Cần 3×3 BLD ổn định trước.", "Three stages: rules and base, memorising several cubes, then strategy. Steady 3×3 BLD is needed first."] },
   "444bf": { label: ["4×4 BLD", "4×4 BLD"], title: ["Học giải 4×4 BLD", "Learn 4×4 BLD"], subtitle: ["Ba chặng: luật và loại mảnh, thực thi, rồi luyện tập. Nên có 3×3 BLD ổn định trước.", "Three stages: rules and piece types, execution, then practice. Have steady 3×3 BLD first."] },
   "555bf": { label: ["5×5 BLD", "5×5 BLD"], title: ["Học giải 5×5 BLD", "Learn 5×5 BLD"], subtitle: ["Ba chặng: luật và loại mảnh, thực thi, rồi luyện tập. Nên có 3×3 và 4×4 BLD ổn định trước.", "Three stages: rules and piece types, execution, then practice. Have steady 3×3 and 4×4 BLD first."] },
@@ -861,7 +861,7 @@ const build = (): Dictionary => {
   Object.assign(out, ACTIONS, ALGS);
   out["learn.group.label"] = ["Nhóm event", "Event group"];
   out["learn.group.cube"] = ["Khối vuông", "Cubes"];
-  out["learn.group.special"] = ["Một tay, BLD và ít nước", "One-handed, BLD and fewest moves"];
+  out["learn.group.special"] = ["OH, BLD và FMC", "OH, BLD and FMC"];
   out["learn.group.other"] = ["Puzzle khác", "Other puzzles"];
   return out;
 };

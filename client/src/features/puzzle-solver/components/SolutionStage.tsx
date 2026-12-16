@@ -22,6 +22,7 @@ export function SolutionStage({
   language,
   placeholder,
   speed = 1,
+  compactOnDesk = false,
 }: {
   eventId: TimerEventId;
   puzzle: PuzzleId;
@@ -33,12 +34,14 @@ export function SolutionStage({
   language: "vi" | "en";
   placeholder?: ReactNode;
   speed?: number;
+  /** Máy tính: khối thấp hơn một chút để cả màn Làm theo vừa một màn hình. */
+  compactOnDesk?: boolean;
 }) {
   const playable = puzzle === "square1" ? isSquareOneAlgorithm(setup) : isPlayableAlgorithm(setup);
   const ready = setup.trim() !== "" && playable;
   if (!ready)
     return (
-      <div className="mx-auto grid h-64 w-full max-w-xl place-items-center sm:h-80 px-6 text-center text-sm text-muted">
+      <div className={`mx-auto grid h-64 w-full max-w-xl place-items-center sm:h-80 px-6 text-center text-sm text-muted${compactOnDesk ? " desk:h-60" : ""}`}>
         {placeholder}
       </div>
     );
@@ -46,7 +49,7 @@ export function SolutionStage({
   const applied = moves.slice(0, forward ? cursor - 1 : cursor).join(" ");
   const step = forward ? (moves[cursor - 1] ?? "") : "";
   return (
-    <div className="mx-auto h-64 w-full max-w-xl sm:h-80">
+    <div className={`mx-auto h-64 w-full max-w-xl sm:h-80${compactOnDesk ? " desk:h-60" : ""}`}>
       <CubeAlgorithmReplay
         eventId={eventId}
         puzzle={puzzle}

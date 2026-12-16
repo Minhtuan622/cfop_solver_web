@@ -48,3 +48,27 @@ export function hasStartedAt(competition: DatedCompetition, now: Date, viewerTod
 export function hasEndedAt(competition: DatedCompetition, now: Date, viewerToday: string): boolean {
   return competition.endDate < venueToday(now, competition.longitude, viewerToday);
 }
+
+/** Một năm gần nhất khi lọc theo một nước, 60 ngày khi xem cả thế giới (đỡ phải tải hàng nghìn giải). */
+const PAST_WINDOW_DAYS_COUNTRY = 365;
+const PAST_WINDOW_DAYS_WORLD = 60;
+
+/**
+ * Khoảng ngày để lấy các giải vừa diễn ra gần đây, kết thúc ở ngày hôm qua.
+ * WCA lọc `start`/`end` theo ngày của giải nên giải kết thúc hôm qua vẫn nằm trong khoảng.
+ */
+export function recentPastQueryWindow(today: string, hasCountry: boolean): { start: string; end: string } {
+  const days = hasCountry ? PAST_WINDOW_DAYS_COUNTRY : PAST_WINDOW_DAYS_WORLD;
+  return { start: shiftIsoDate(today, -days), end: shiftIsoDate(today, -1) };
+}
+
+/** Giải đã kết thúc (theo ngày ở nơi tổ chức), không tính giải bị huỷ, mới kết thúc xếp trước. */
+export function recentPastCompetitions<T extends DatedCompetition & { status?: string; id: string }>(
+  competitions: readonly T[],
+  now: Date,
+  viewerToday: string
+): T[] {
+  return competitions
+    .filter(competition => competition.status === "approved" && hasEndedAt(competition, now, viewerToday))
+    .sort((a, b) => b.endDate.localeCompare(a.endDate) || b.startDate.localeCompare(a.startDate) || a.id.localeCompare(b.id));
+}

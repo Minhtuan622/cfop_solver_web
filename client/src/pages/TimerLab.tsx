@@ -102,6 +102,7 @@ import { useTimerMetrics } from "@/features/timer/lib/useTimerMetrics";
 import { useTimerPreferences } from "@/features/timer/lib/useTimerPreferences";
 import { TimerSolveEditDialog } from "@/features/timer/components/TimerSolveEditDialog";
 import { useTimerSolveEditor } from "@/features/timer/lib/useTimerSolveEditor";
+import { scrambleTextClass } from "@/features/timer/lib/scrambleText";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
 
@@ -650,13 +651,7 @@ export default function TimerLab() {
                   />
                 ) : (
                   <p
-                    className={
-                      scrambleSize === "sm"
-                        ? "break-words text-balance mb-4 pad:mb-2 font-mono text-base sm:text-lg font-semibold leading-relaxed tracking-wide"
-                        : scrambleSize === "lg"
-                          ? "break-words text-balance mb-4 pad:mb-2 font-mono text-xl sm:text-3xl font-semibold leading-relaxed tracking-wide"
-                          : "break-words text-balance mb-4 pad:mb-2 font-mono text-lg sm:text-2xl font-semibold leading-relaxed tracking-wide"
-                    }
+                    className={scrambleTextClass(scrambleSize, scrambleLoading ? "" : scramble)}
                     aria-live="polite"
                   >
                     {scrambleLoading
@@ -938,7 +933,7 @@ export default function TimerLab() {
                           formatMetric={metric}
                           onSelectMetric={setSelectedMetric}
                           entries={visibleEntries}
-                          onOpenRecent={() => setRecentOpen(true)}
+                          onEditEntry={entry => editor.open(entry)}
                         />
                       );
                     case "phase":

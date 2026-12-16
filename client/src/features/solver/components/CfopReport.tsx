@@ -176,17 +176,18 @@ function CfopPhaseRow({
   return (
     <article
       className={cn(
-        "mb-2.5 rounded-panel p-3 transition",
+        "mb-2 rounded-panel px-3 py-2.5 transition",
         selected ? "bg-primary-soft/60" : "bg-surface-2"
       )}
     >
-      <div className="flex items-center gap-3">
+      {/* Một giai đoạn một dòng: số, tên, các nước, nút. Màn hẹp thì các nước xuống dòng dưới. */}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <Button
           type="button"
           variant={selected ? "selected" : "soft"}
           size="plain"
           className={cn(
-            "grid h-11 w-11 shrink-0 place-items-center rounded-full text-sm font-bold tabular-nums",
+            "grid h-11 w-11 shrink-0 place-items-center rounded-full text-sm font-bold tabular-nums desk:h-9 desk:w-9",
             !selected && "bg-surface text-muted"
           )}
           onClick={() => onSelect(phase)}
@@ -197,9 +198,9 @@ function CfopPhaseRow({
         <button
           type="button"
           onClick={() => onSelect(phase)}
-          className="grow text-left text-ink"
+          className="min-w-0 shrink-0 text-left text-ink sm:w-28"
         >
-          <strong className="block text-base font-semibold">
+          <strong className="block text-sm font-semibold sm:text-base">
             {compactName}
             {phaseCaseLabel(phase.name, phase.case_id) ? (
               <span className="ml-2 text-xs font-semibold text-muted">
@@ -211,52 +212,56 @@ function CfopPhaseRow({
             {phase.moves.length} {t("home.turnsUnit")}
           </small>
         </button>
-        <span
-          className={
-            invariantOK ? "text-lg text-success" : "text-lg text-danger"
-          }
-          title={studyNote}
-          role="img"
-          aria-label={invariantOK ? "OK" : "!"}
-        >
-          {invariantOK ? <CheckCircleFill /> : "!"}
-        </span>
-        <a
-          href={lessonUrl}
-          target="_blank"
-          rel="noreferrer"
-          className="grid h-8 w-8 place-items-center rounded-full bg-surface text-ink transition hover:bg-surface-3"
-          aria-label={t("home.learnMore")}
-        >
-          <Info className="text-base" />
-        </a>
-        <IconButton
-          label={t("home.copyTurns")}
-          icon={<ClipboardCopy className="text-base" />}
-          onClick={() => navigator.clipboard?.writeText(notation)}
-          className="h-8 w-8 bg-surface text-ink transition hover:bg-surface-3"
-        />
-      </div>
-      {phase.moves.length > 0 && (
-        <div
-          className="mt-3 flex flex-wrap gap-1.5"
-          role="group"
-          aria-label={compactName}
-        >
-          {phase.moves.map((move, moveIndex) => {
-            const movePosition = phase.start + moveIndex + 1;
-            return (
-              <Chip
-                key={`${phase.name}-${movePosition}-${move}`}
-                active={cursor === movePosition}
-                onClick={() => onSelectMove(movePosition)}
-              >
-                {move}
-              </Chip>
-            );
-          })}
+        {phase.moves.length > 0 ? (
+          <div
+            className="order-last flex min-w-0 basis-full flex-wrap gap-1.5 sm:order-none sm:basis-0 sm:flex-1"
+            role="group"
+            aria-label={compactName}
+          >
+            {phase.moves.map((move, moveIndex) => {
+              const movePosition = phase.start + moveIndex + 1;
+              return (
+                <Chip
+                  key={`${phase.name}-${movePosition}-${move}`}
+                  active={cursor === movePosition}
+                  onClick={() => onSelectMove(movePosition)}
+                >
+                  {move}
+                </Chip>
+              );
+            })}
+          </div>
+        ) : (
+          <span className="hidden flex-1 sm:block" />
+        )}
+        <div className="ml-auto flex shrink-0 items-center gap-2 sm:ml-0">
+          <span
+            className={
+              invariantOK ? "text-lg text-success" : "text-lg text-danger"
+            }
+            title={studyNote}
+            role="img"
+            aria-label={invariantOK ? "OK" : "!"}
+          >
+            {invariantOK ? <CheckCircleFill /> : "!"}
+          </span>
+          <a
+            href={lessonUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="grid h-8 w-8 place-items-center rounded-full bg-surface text-ink transition hover:bg-surface-3"
+            aria-label={t("home.learnMore")}
+          >
+            <Info className="text-base" />
+          </a>
+          <IconButton
+            label={t("home.copyTurns")}
+            icon={<ClipboardCopy className="text-base" />}
+            onClick={() => navigator.clipboard?.writeText(notation)}
+            className="h-8 w-8 bg-surface text-ink transition hover:bg-surface-3"
+          />
         </div>
-      )}
+      </div>
     </article>
   );
 }

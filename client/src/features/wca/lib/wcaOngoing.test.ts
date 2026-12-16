@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hasEndedAt, hasStartedAt, isRunningAt, isRunningOn, ongoingQueryWindow, venueToday } from "@shared/wcaOngoing";
+import { hasEndedAt, hasStartedAt, isRunningAt, isRunningOn, ongoingQueryWindow, recentPastCompetitions, recentPastQueryWindow, venueToday } from "@shared/wcaOngoing";
 
 describe("ongoing competitions", () => {
   it("queries a wide window so multi-day competitions are not missed", () => {
@@ -62,5 +62,24 @@ describe("giải đã kết thúc", () => {
     // 13/12 01:00 giờ Việt Nam, Los Angeles vẫn là 12/12.
     const now = new Date("2026-12-12T18:00:00Z");
     expect(hasEndedAt({ startDate: "2026-12-11", endDate: "2026-12-12", longitude: -118.2 }, now, "2026-12-13")).toBe(false);
+  });
+});
+
+describe("giải đã diễn ra gần đây", () => {
+  it("lấy một năm khi lọc theo nước, 60 ngày khi xem cả thế giới, dừng ở hôm qua", () => {
+    expect(recentPastQueryWindow("2026-12-16", true)).toEqual({ start: "2025-12-16", end: "2026-12-15" });
+    expect(recentPastQueryWindow("2026-12-16", false)).toEqual({ start: "2026-10-17", end: "2026-12-15" });
+  });
+
+  it("chỉ giữ giải đã xong, bỏ giải bị huỷ, giải mới xong xếp trước", () => {
+    const now = new Date("2026-12-16T03:00:00Z");
+    const today = "2026-12-16";
+    const list = [
+      { id: "Old2026", startDate: "2026-03-01", endDate: "2026-03-01", status: "approved" },
+      { id: "MasterCube2026", startDate: "2026-12-12", endDate: "2026-12-13", status: "approved" },
+      { id: "Cancelled2026", startDate: "2026-11-01", endDate: "2026-11-01", status: "cancelled" },
+      { id: "Running2026", startDate: "2026-12-15", endDate: "2026-12-17", status: "approved" },
+    ];
+    expect(recentPastCompetitions(list, now, today).map(item => item.id)).toEqual(["MasterCube2026", "Old2026"]);
   });
 });

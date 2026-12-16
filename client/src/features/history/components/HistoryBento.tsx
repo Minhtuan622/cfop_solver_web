@@ -79,9 +79,10 @@ export function HistoryBento({
   const dnf = filtered.filter(item => item.penalty === "DNF").length;
   const plusTwo = filtered.filter(item => item.penalty === "+2").length;
 
-  /** Cách chia cột của từng ô: lưới 12 cột khi rộng cả trang, 6 cột khi nằm trong cột hẹp. */
+  /** Cách chia cột của từng ô: lưới 12 cột khi rộng cả trang, 6 cột khi nằm trong cột hẹp.
+   *  Cột hẹp (máy tính) xếp so sánh, phân bố và giai đoạn chung một hàng để cả khối vừa một màn, không phải cuộn. */
   const span = narrow
-    ? { chart: "lg:col-span-4 lg:row-span-2", stat: "lg:col-span-2", half: "lg:col-span-3", phase: "lg:col-span-3" }
+    ? { chart: "lg:col-span-4 lg:row-span-2", stat: "lg:col-span-2", half: "lg:col-span-2", phase: "lg:col-span-2" }
     : { chart: "lg:col-span-8 lg:row-span-2", stat: "lg:col-span-2", half: "lg:col-span-4", phase: "lg:col-span-4 pad:lg:col-span-8" };
 
   return (
@@ -99,14 +100,14 @@ export function HistoryBento({
         <p className={cn(labelClass, "text-muted")}>{t("history.filteredAverage")}</p>
         <p className={cn(bigNumber, "text-3xl text-ink sm:text-4xl lg:text-2xl xl:text-3xl 2xl:text-4xl")}>{mean === null ? "—" : short(mean)}</p>
       </div>
-      <div className={cn(tile, "col-span-2 flex items-center justify-between gap-4 bg-tile-yellow text-on-tile-light", span.half)}>
+      <div className={cn(tile, "col-span-2 flex items-center justify-between gap-4 bg-tile-yellow text-on-tile-light", narrow && "lg:flex-col lg:items-start", span.half)}>
         <div>
           <p className={labelClass}>{t("history.bento.compare", { count: COMPARE_WINDOW })}</p>
           <p className="m-0 mt-1 text-sm">
             {delta === null ? t("history.bento.compareEmpty") : delta <= 0 ? t("history.bento.faster") : t("history.bento.slower")}
           </p>
         </div>
-        <p className={cn(bigNumber, "mt-0 shrink-0 text-4xl sm:text-5xl")}>
+        <p className={cn(bigNumber, "mt-0 shrink-0 text-4xl sm:text-5xl", narrow && "lg:text-4xl")}>
           {delta === null ? "—" : `${delta <= 0 ? "−" : "+"}${(Math.abs(delta) / 1000).toFixed(2)}s`}
         </p>
       </div>
@@ -115,7 +116,7 @@ export function HistoryBento({
         <p className={cn(labelClass, "text-muted")}>{t("history.bento.distribution")}</p>
         {dist ? (
           <>
-            <div className="mt-4 flex h-32 items-end gap-1.5 sm:h-40" aria-hidden="true">
+            <div className={cn("mt-4 flex h-32 items-end gap-1.5 sm:h-40", narrow && "lg:h-28")} aria-hidden="true">
               {dist.counts.map((count, index) => (
                 <span
                   key={index}
@@ -166,8 +167,8 @@ export function HistoryBento({
         )}
       </div>
 
-      {/* Trên điện thoại và máy tính bảng, dòng "Hôm nay" đầu danh sách lượt giải đã có số lượt và lượt tốt nhất, ẩn thẻ này để khỏi trùng. */}
-      <div className={cn(tile, "col-span-2 flex flex-col justify-between bg-tile-blue text-on-tile max-md:hidden short:hidden pad:hidden", span.half)}>
+      {/* Trên điện thoại, máy tính bảng và cột hẹp máy tính, dòng "Hôm nay" đầu danh sách lượt giải đã có số lượt và lượt tốt nhất, ẩn thẻ này để khỏi trùng. */}
+      <div className={cn(tile, "col-span-2 flex flex-col justify-between bg-tile-blue text-on-tile max-md:hidden short:hidden pad:hidden", narrow && "lg:hidden", span.half)}>
         <p className={labelClass}>{t("history.today")}</p>
         <div className="mt-4 flex items-end justify-between gap-4">
           <p className={cn(bigNumber, "text-4xl sm:text-5xl")}>{t("history.bento.solves", { count: today.length })}</p>

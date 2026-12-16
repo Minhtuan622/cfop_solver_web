@@ -23,7 +23,7 @@ import {
   matchesQuery,
   toIsoDate,
 } from "@/features/wca";
-import { hasEndedAt, isRunningAt, ongoingQueryWindow } from "@shared/wcaOngoing";
+import { hasEndedAt, isRunningAt, ongoingQueryWindow, recentPastCompetitions, recentPastQueryWindow } from "@shared/wcaOngoing";
 
 const TABS = ["calendar", "rankings", "community"] as const;
 type Tab = (typeof TABS)[number];
@@ -111,10 +111,29 @@ export default function WcaCompetitions() {
     () => (competitions ?? []).filter(competition => matchesQuery(competition, query)),
     [competitions, query]
   );
+  // Giải đã kết thúc gần đây: khoảng đã chọn còn tới hôm nay trở đi thì giải xong bị ẩn khỏi lịch,
+  // nên liệt kê riêng ở dưới. Khoảng đã chọn nằm hẳn trong quá khứ thì lịch đã là danh sách giải xong.
+  const PAST_STEP = phone ? 4 : 6;
+  const [pastLimit, setPastLimit] = useState(PAST_STEP);
+  const pastInput = useMemo(
+    () => ({ ...recentPastQueryWindow(today, Boolean(countryIso2)), countryIso2: countryIso2 || null }),
+    [today, countryIso2]
+  );
+  const showRecentPast = tab === "calendar" && !pastPeriod;
+  const pastQuery = useQuery(trpc.wca.competitions.queryOptions(pastInput, {
+    staleTime: 30 * 60 * 1000,
+    retry: 1,
+    enabled: showRecentPast,
+  }));
+  const recentPast = useMemo(
+    () => recentPastCompetitions(pastQuery.data ?? [], new Date(), today).filter(competition => matchesQuery(competition, query)),
+    [pastQuery.data, today, query]
+  );
   useEffect(() => {
     setPage(1);
     setPhoneLimit(PHONE_STEP);
-  }, [year, month, countryIso2, query]);
+    setPastLimit(PAST_STEP);
+  }, [year, month, countryIso2, query, PAST_STEP]);
   const totalPages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
   const paginatedVisible = phone
@@ -337,6 +356,50 @@ export default function WcaCompetitions() {
             ) : null}
           </section>
           )}
+
+          {showRecentPast ? (
+            <section className="mt-6 sm:mt-8" aria-labelledby="wca-recent-past-title">
+              <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-3">
+                <h2 id="wca-recent-past-title" className="text-sm font-semibold tracking-tight text-ink">
+                  {t("wca.recentPastTitle")}
+                </h2>
+                {pastQuery.data ? (
+                  <p className="text-xs tabular-nums text-muted">
+                    {t(countryIso2 ? "wca.recentPastYear" : "wca.recentPastWorld", { count: recentPast.length })}
+                  </p>
+                ) : null}
+              </div>
+              {pastQuery.isLoading ? <SkeletonList rows={3} label={t("wca.loading")} /> : null}
+              {pastQuery.isError ? (
+                <StatusFeedback tone="danger" title={t("wca.loadFailed")} onRetry={() => void pastQuery.refetch()}>
+                  {errorMessage(pastQuery.error, t)}
+                </StatusFeedback>
+              ) : null}
+              {pastQuery.data && recentPast.length === 0 ? (
+                <p className="mb-0 px-3 text-sm text-muted">{t("wca.recentPastEmpty")}</p>
+              ) : null}
+              {recentPast.length ? (
+                <>
+                  <ul className="m-0 grid list-none grid-cols-1 gap-2 p-0 md:grid-cols-2 xl:grid-cols-3" aria-labelledby="wca-recent-past-title">
+                    {recentPast.slice(0, pastLimit).map(competition => (
+                      <WcaCompetitionRow key={competition.id} competition={competition} language={language} />
+                    ))}
+                  </ul>
+                  {recentPast.length > pastLimit ? (
+                    <Button
+                      type="button"
+                      variant="soft"
+                      size="sm"
+                      className="mt-4 w-full sm:mx-auto sm:flex sm:w-auto"
+                      onClick={() => setPastLimit(value => value + PAST_STEP * 2)}
+                    >
+                      {t("wca.showMore", { count: recentPast.length - pastLimit })}
+                    </Button>
+                  ) : null}
+                </>
+              ) : null}
+            </section>
+          ) : null}
 
           <p className="mt-6 text-sm text-muted max-sm:hidden">{t("wca.footer")}</p>
         </div>

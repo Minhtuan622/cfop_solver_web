@@ -60,7 +60,7 @@ function RecentRow({
   onEdit: TimerRecentProps["onEdit"];
   onDelete: TimerRecentProps["onDelete"];
 }) {
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const clock = new Date(entry.createdAt).toLocaleTimeString(language === "vi" ? "vi-VN" : "en-US", {
     hour: "2-digit",
     minute: "2-digit",
@@ -68,21 +68,29 @@ function RecentRow({
   const scramble = entry.inputKind === "scramble" && !entry.multiBlind ? entry.input : "";
   return (
     <li className="flex items-center gap-3 rounded-panel px-3 py-2 transition-colors hover:bg-surface-2">
-      <strong
-        className={cn(
-          "min-w-[4.5rem] shrink-0 text-base font-semibold tabular-nums",
-          entry.penalty === "DNF" ? "text-danger" : "text-ink"
-        )}
+      {/* Bấm vào lượt giải là mở luôn hộp chỉnh sửa; menu bên phải vẫn giữ +2, DNF, xóa. */}
+      <button
+        type="button"
+        onClick={() => onEdit(entry)}
+        aria-label={`${t("timer.edit")} ${formatSolveResult(entry)}`}
+        className="flex min-w-0 flex-1 items-center gap-3 rounded-panel text-left"
       >
-        {formatSolveResult(entry)}
-      </strong>
-      <span className="shrink-0 text-xs tabular-nums text-muted">{clock}</span>
-      <span className="min-w-0 flex-1 truncate font-mono text-xs text-muted" title={scramble || undefined}>
-        {scramble}
-      </span>
-      {entry.penalty === "+2" ? (
-        <PenaltyBadge penalty="+2" />
-      ) : null}
+        <strong
+          className={cn(
+            "min-w-[4.5rem] shrink-0 text-base font-semibold tabular-nums",
+            entry.penalty === "DNF" ? "text-danger" : "text-ink"
+          )}
+        >
+          {formatSolveResult(entry)}
+        </strong>
+        <span className="shrink-0 text-xs tabular-nums text-muted">{clock}</span>
+        <span className="min-w-0 flex-1 truncate font-mono text-xs text-muted" title={scramble || undefined}>
+          {scramble}
+        </span>
+        {entry.penalty === "+2" ? (
+          <PenaltyBadge penalty="+2" />
+        ) : null}
+      </button>
       <SolveActionsMenu entry={entry} onPenalty={onPenalty} onEdit={onEdit} onDelete={onDelete} />
     </li>
   );
@@ -186,11 +194,12 @@ export function TimerFocusStats({
   formatMetric,
   onSelectMetric,
   entries = [],
-  onOpenRecent,
+  onEditEntry,
 }: Pick<TimerRecentProps, "isMultiBlind" | "pb" | "averages" | "formatMetric" | "onSelectMetric"> & {
   count: number;
   entries?: SolveHistoryEntry[];
-  onOpenRecent?: () => void;
+  /** Bấm một lượt trong dải gần đây là mở thẳng hộp chỉnh sửa lượt đó. */
+  onEditEntry?: (entry: SolveHistoryEntry) => void;
 }) {
   const { t } = useLanguage();
   const recent = entries.slice(0, 10);
@@ -216,13 +225,15 @@ export function TimerFocusStats({
       />
       <FocusStat area="[grid-area:count] max-lg:hidden lg:!text-right" label={t("timer.focus.count")} value={String(count)} enabled={false} onClick={() => undefined} />
       {recent.length ? (
-        <div className="scroll-fade-x-narrow min-w-0 overflow-x-auto [grid-area:strip] lg:self-end">
-          <ol className="m-0 flex w-max list-none gap-1.5 p-0 lg:mx-auto lg:gap-2">
+        // Màn rộng: chỉ hiện số lượt vừa một hàng, không thêm thanh cuộn ngang. Màn hẹp vẫn vuốt ngang.
+        <div className="scroll-fade-x-narrow min-w-0 overflow-x-auto [grid-area:strip] lg:self-end lg:overflow-hidden">
+          <ol className="m-0 flex w-max list-none gap-1.5 p-0 lg:mx-auto lg:h-11 lg:w-auto lg:flex-wrap lg:justify-center lg:gap-2 lg:overflow-hidden">
             {recent.map(entry => (
               <li key={entry.id}>
                 <button
                   type="button"
-                  onClick={onOpenRecent}
+                  onClick={() => onEditEntry?.(entry)}
+                  aria-label={`${t("timer.edit")} ${formatSolveResult(entry)}`}
                   className={cn(
                     "rounded-2xl px-3 py-2 font-display text-sm font-bold tabular-nums tracking-tight transition-colors lg:px-4 lg:py-2.5 lg:text-base",
                     entry === pbEntry ? "bg-ink text-canvas" : "bg-surface text-ink hover:bg-surface-2"

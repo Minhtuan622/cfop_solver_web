@@ -1,5 +1,5 @@
 import "@testing-library/jest-dom/vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import WcaCompetitions, { tabFromSearch } from "./WcaCompetitions";
 import { toIsoDate } from "@/features/wca";
@@ -137,9 +137,23 @@ describe("competitions that already ended", () => {
 
     render(<WcaCompetitions />);
 
-    expect(screen.getByRole("heading", { name: "Các giải sắp diễn ra" })).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: /Master Cube Done 2026/ })).toBeNull();
-    expect(screen.getByRole("link", { name: /Next Open 2026/ })).toBeInTheDocument();
+    const upcoming = screen.getByRole("heading", { name: "Các giải sắp diễn ra" }).closest("section") as HTMLElement;
+    expect(within(upcoming).queryByRole("link", { name: /Master Cube Done 2026/ })).toBeNull();
+    expect(within(upcoming).getByRole("link", { name: /Next Open 2026/ })).toBeInTheDocument();
+  });
+
+  it("lists competitions that ended recently in their own section", () => {
+    vi.setSystemTime(new Date("2026-12-14T03:00:00Z"));
+    mocks.competitions.data = [
+      competition({ id: "Done", name: "Master Cube Done 2026", startDate: "2026-12-12", endDate: "2026-12-13", longitude: 106.7 }),
+      competition({ id: "Next", name: "Next Open 2026", startDate: "2026-12-20", endDate: "2026-12-20" }),
+    ];
+
+    render(<WcaCompetitions />);
+
+    const past = screen.getByRole("heading", { name: "Giải đã diễn ra gần đây" }).closest("section") as HTMLElement;
+    expect(within(past).getByRole("link", { name: /Master Cube Done 2026/ })).toHaveAttribute("href", "/wca/competitions/Done");
+    expect(within(past).queryByRole("link", { name: /Next Open 2026/ })).toBeNull();
   });
 });
 

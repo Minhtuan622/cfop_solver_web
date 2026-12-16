@@ -48,7 +48,7 @@ export function SolutionPhaseBar({
           const active = cursor > phase.start && cursor <= phase.end;
           const progress = active ? (cursor - phase.start) / length : cursor > phase.end ? 1 : 0;
           return (
-            <li key={`${phase.name}-${phase.start}`} style={{ flexGrow: Math.max(length, 3), flexBasis: 0, minWidth: "4.25rem" }}>
+            <li key={`${phase.name}-${phase.start}`} style={{ flexGrow: Math.max(length, 3), flexBasis: 0, minWidth: "3.25rem" }}>
               <button
                 type="button"
                 aria-current={active ? "step" : undefined}
