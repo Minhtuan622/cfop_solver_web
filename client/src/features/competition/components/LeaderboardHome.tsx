@@ -2,7 +2,6 @@ import { PageHeader, pageContainerClass } from "@/components/ui/StudioUI";
 import { useMemo, useState } from "react";
 import { Link } from "wouter";
 import { ChevronDown } from "@/components/ui/Icon";
-import { CompetitionTabs } from "@/components/common/CompetitionTabs";
 import {
   RefreshIndicator,
   SectionCard,
@@ -49,10 +48,8 @@ export function LeaderboardHome() {
   const mine = account ? players.find(player => player.accountId === account.id) : undefined;
   return (
     <div className={pageContainerClass("wide")}>
-      <CompetitionTabs active="rankings" />
       <PageHeader
         quiet
-        className="mt-6"
         title={t("competition.leaderboard.title")}
         description={t("competition.leaderboard.lead")}
       />
@@ -111,11 +108,6 @@ export function LeaderboardHome() {
             <StatusFeedback
               tone="plain"
               title={t("competition.emptyTitle")}
-              action={
-                <Link href="/rooms" className={buttonClass("primary", "sm")}>
-                  {t("competition.leaderboard.cta")}
-                </Link>
-              }
             >
               {t("competition.emptyDetail")}
             </StatusFeedback>

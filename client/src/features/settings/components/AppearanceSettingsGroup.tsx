@@ -10,6 +10,28 @@ import { SectionCard } from "@/components/ui/StudioUI";
 import { Button } from "@/components/ui/Button";
 import { readExperience, writeExperience, type Experience } from "@/lib/experience";
 import { useState } from "react";
+import { TABLET_NAV_POSITIONS, useNavMode, useTabletNavPosition } from "@/lib/navLayout";
+
+/** Chỗ đặt navbar; chỉ hiện trên máy tính bảng (máy tính luôn ở trên, điện thoại dùng thanh dưới). */
+function TabletNavPositionSwitch() {
+  const { t } = useLanguage();
+  const [position, setPosition] = useTabletNavPosition();
+  return (
+    <div className="flex flex-wrap gap-2" role="group" aria-label={t("nav.position.label")}>
+      {TABLET_NAV_POSITIONS.map(id => (
+        <Button
+          key={id}
+          size="sm"
+          variant={position === id ? "selected" : "secondary"}
+          aria-pressed={position === id}
+          onClick={() => setPosition(id)}
+        >
+          {t(`nav.position.${id}`)}
+        </Button>
+      ))}
+    </div>
+  );
+}
 
 function ExperienceSwitch() {
   const { t } = useLanguage();
@@ -37,6 +59,7 @@ function ExperienceSwitch() {
 export function AppearanceSettingsGroup() {
   const { t } = useLanguage();
   const phone = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
+  const tablet = useNavMode() === "tablet";
 
   // Điện thoại: ngôn ngữ và giao diện sáng/tối nằm ở thẻ tài khoản trong tab "Thêm".
   if (phone)
@@ -67,6 +90,11 @@ export function AppearanceSettingsGroup() {
         <SettingRow label={t("settings.theme")} help={t("settings.themeHelp")}>
           <ThemeSwitcher />
         </SettingRow>
+        {tablet ? (
+          <SettingRow label={t("nav.position.label")} help={t("nav.position.hint")}>
+            <TabletNavPositionSwitch />
+          </SettingRow>
+        ) : null}
         <div className="flex flex-col gap-3">
           <div>
             <p className="mb-0 text-sm font-medium text-ink">{t("settings.colors")}</p>

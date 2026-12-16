@@ -58,12 +58,12 @@ describe("TimerRecentContent", () => {
     expect(screen.getByText("Chuỗi 3 ngày · Hôm nay · 2 lượt giải")).toBeInTheDocument();
   });
 
-  it("liệt kê lượt gần đây, giới hạn RECENT_SOLVES và dẫn sang Kết quả", () => {
+  it("liệt kê lượt gần đây, giới hạn RECENT_SOLVES, không có nút sang Kết quả", () => {
     localStorage.setItem("cfop-language", "vi");
     const many = Array.from({ length: RECENT_SOLVES + 4 }, (_, index) => solve(`s${index}`, 10_000 + index * 100));
     view(base({ entries: many }));
     expect(screen.getAllByRole("listitem")).toHaveLength(RECENT_SOLVES);
-    expect(screen.getByRole("link", { name: "Mở Kết quả →" })).toHaveAttribute("href", "/history");
+    expect(screen.queryByRole("link", { name: /Kết quả/ })).toBeNull();
   });
 
   it("menu ⋯ của dòng gọi đúng thao tác +2, DNF, sửa, xóa", () => {

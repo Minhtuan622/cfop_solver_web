@@ -12,6 +12,8 @@ export type DropdownProps = {
   menuLabel?: string;
   id: string;
   align?: "start" | "end";
+  /** Phía menu mở ra so với nút; mặc định bên dưới (navbar ở đáy hoặc cạnh màn hình thì đổi). */
+  side?: "top" | "right" | "bottom" | "left";
   variant?: "button" | "nav" | "soft";
   className?: string;
   buttonClassName?: string;
@@ -53,6 +55,7 @@ export function Dropdown({
   menuLabel,
   id,
   align = "end",
+  side = "bottom",
   variant = "button",
   className,
   buttonClassName,
@@ -164,6 +167,7 @@ export function Dropdown({
             data-dropdown-sheet={sheet ? "true" : undefined}
             id={id}
             align={align}
+            side={side}
             sideOffset={6}
             collisionPadding={8}
             aria-label={menuLabel ?? label}

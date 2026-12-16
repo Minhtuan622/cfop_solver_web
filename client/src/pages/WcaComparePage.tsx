@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "wouter";
-import { Button, buttonClass } from "@/components/ui/Button";
+import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/FormControls";
 import { PersonCircle } from "@/components/ui/Icon";
 import { EmptyState, PageHeader, SkeletonList, StatusFeedback, pageContainerClass } from "@/components/ui/StudioUI";
@@ -58,11 +58,6 @@ export default function WcaComparePage() {
         title={t("wcax.compare.title")}
         description={t("wcax.compare.description")}
         compactOnMobile
-        actions={
-          <Link href="/wca?tab=rankings" className={buttonClass("secondary", "md")}>
-            {t("wcax.backToSearch")}
-          </Link>
-        }
       />
       <form onSubmit={submit} className="mb-6 grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
         <Input value={draftA} onChange={event => setDraftA(event.target.value)} placeholder="2016ABCD01" aria-label={t("wcax.compare.a")} maxLength={10} autoCapitalize="characters" />

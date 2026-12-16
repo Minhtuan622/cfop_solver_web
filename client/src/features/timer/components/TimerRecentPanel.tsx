@@ -1,6 +1,4 @@
 import { useState, type ReactNode } from "react";
-import { Link } from "wouter";
-import { buttonClass } from "@/components/ui/Button";
 import { SolveActionsMenu } from "@/components/common/SolveActionsMenu";
 import { ChevronUp } from "@/components/ui/Icon";
 import { Sheet } from "@/components/ui/Sheet";
@@ -122,11 +120,6 @@ export function TimerRecentContent(props: TimerRecentProps) {
       ) : (
         <p className="mb-0 mt-4 px-1 text-sm text-muted">{t("timer.recent.empty")}</p>
       )}
-      <div className="mt-3 flex justify-center">
-        <Link href="/history" className={buttonClass("link", "sm")}>
-          {t("timer.recent.openResults")} →
-        </Link>
-      </div>
     </>
   );
 }

@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { Link } from "wouter";
+import { requestSignIn } from "@/lib/signInRequest";
 import { Calendar3, Trophy } from "@/components/ui/Icon";
-import { buttonClass, Button } from "@/components/ui/Button";
+import { Button } from "@/components/ui/Button";
 import { EmptyState, RefreshIndicator, SkeletonList, StatusFeedback } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
@@ -85,9 +85,9 @@ export function MyCompetitionsPanel({ compact = false }: { compact?: boolean } =
         title={t("wca.mine.loginTitle")}
         description={t("wca.mine.loginBody")}
         action={
-          <Link href="/profile" className={buttonClass("primary", "md")}>
-            {t("wca.mine.openProfile")}
-          </Link>
+          <Button variant="primary" size="md" onClick={requestSignIn}>
+            {t("account.signIn")}
+          </Button>
         }
       />
     );
@@ -97,11 +97,6 @@ export function MyCompetitionsPanel({ compact = false }: { compact?: boolean } =
         icon={<Trophy className="text-2xl" />}
         title={t("wca.mine.linkTitle")}
         description={t("wca.mine.linkBody")}
-        action={
-          <Link href="/profile" className={buttonClass("primary", "md")}>
-            {t("wca.mine.openProfile")}
-          </Link>
-        }
       />
     );
   if (mineQuery.isLoading) return <SkeletonList rows={4} label={t("wca.mine.loading")} />;

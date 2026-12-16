@@ -80,7 +80,6 @@ export default function Donate() {
               icon={Bug}
               title={t("donate.free.reportTitle")}
               body={t("donate.free.report")}
-              href="/report-bug"
             />
             <InfoTile
               icon={GitPullRequest}

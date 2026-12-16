@@ -15,8 +15,6 @@ export const profileWords: Dictionary = {
   "profile.guestBenefit.sync": ["Đồng bộ lượt giải giữa điện thoại và máy tính", "Sync your solves between phone and computer"],
   "profile.guestBenefit.goal": ["Đặt mục tiêu thời gian và theo dõi tiến bộ", "Set a time goal and follow your progress"],
   "profile.guestBenefit.wca": ["Liên kết WCA ID để so sánh với kỷ lục của bạn", "Link your WCA ID to compare with your records"],
-  "profile.guestCta": ["Về trang Giải Rubik", "Back to the solver"],
-  "profile.openTimer": ["Bấm giờ", "Open Timer"],
   "profile.goalUnset": ["Chưa đặt", "Not set"],
   "profile.goalFormat": ["sub-{seconds}", "sub-{seconds}"],
   "profile.statsLabel": ["Thống kê Timer", "Timer statistics"],
@@ -55,7 +53,6 @@ export const profileWords: Dictionary = {
   "profile.studyBldStreakValue": ["{count} ngày", "{count} days"],
   "profile.studyBldReviewed": ["Đã đánh giá BLD", "BLD cases reviewed"],
   "profile.studyLastLayer": ["Trường hợp tầng cuối", "Last Layer cases"],
-  "profile.openStudy": ["Mở Study", "Open Study"],
 
   "profile.syncTitle": ["Đồng bộ dữ liệu", "Data sync"],
   "profile.syncHint": ["Timer, BLD và tầng cuối.", "Timer, BLD and Last Layer."],

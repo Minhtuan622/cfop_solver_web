@@ -70,7 +70,7 @@ function MyCountdown({ wcaId }: { wcaId: string | null }) {
 }
 
 /** Chuông thông báo kỷ lục và giải đấu WCA; không cần đăng nhập, cài đặt lưu trên thiết bị. */
-export function AlertBell() {
+export function AlertBell({ side, align }: { side?: "top" | "right" | "bottom" | "left"; align?: "start" | "end" } = {}) {
   const { t } = useLanguage();
   const { events, unread, markAllRead, prefs, setPrefs, loading, failed } = useAlertFeed();
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -79,6 +79,8 @@ export function AlertBell() {
     <>
       <Dropdown
         id="cfop-alerts-menu"
+        side={side}
+        align={align}
         label={label}
         title={t("alerts.bell")}
         menuLabel={t("alerts.menuTitle")}

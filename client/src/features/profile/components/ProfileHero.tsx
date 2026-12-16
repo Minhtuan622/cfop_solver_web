@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
-import { Link } from "wouter";
-import { ExternalLink, GeoAlt, KeyRound, LayoutGrid, Pencil, Settings, ShieldCheck, Target, Timer, Trash2, Unlink } from "@/components/ui/Icon";
+import { ExternalLink, GeoAlt, KeyRound, LayoutGrid, Pencil, Settings, Target, Trash2, Unlink } from "@/components/ui/Icon";
 import { Dropdown, DropdownItem, MENU_ITEM_CLASS } from "@/components/ui/Dropdown";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { initials } from "../lib/profilePresentation";
@@ -69,12 +68,6 @@ export function ProfileHero({
             </>
           }
         >
-          <DropdownItem asChild>
-            <Link href="/timer" className={MENU_ITEM_CLASS}>
-              <Timer aria-hidden="true" />
-              {t("profile.openTimer")}
-            </Link>
-          </DropdownItem>
           <DropdownItem asChild onSelect={onEdit}>
             <button type="button" className={MENU_ITEM_CLASS}>
               <Pencil aria-hidden="true" />
@@ -95,12 +88,6 @@ export function ProfileHero({
               </button>
             </DropdownItem>
           ) : null}
-          <DropdownItem asChild>
-            <Link href="/privacy" className={MENU_ITEM_CLASS}>
-              <ShieldCheck aria-hidden="true" />
-              {t("privacy.link")}
-            </Link>
-          </DropdownItem>
           <DropdownItem asChild onSelect={onDelete}>
             <button type="button" className={`${MENU_ITEM_CLASS} text-danger`}>
               <Trash2 aria-hidden="true" />

@@ -13,7 +13,6 @@ vi.mock("@/features/rooms", async importOriginal => ({
   RoomSidebarSheet: () => null,
   useRoomEvents: () => undefined,
 }));
-vi.mock("@/components/common/CompetitionTabs", () => ({ CompetitionTabs: () => null }));
 
 const idle = { mutate: vi.fn(), isPending: false };
 const roomState = {

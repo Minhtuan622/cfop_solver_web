@@ -1,6 +1,5 @@
 import { pageContainerClass } from "@/components/ui/StudioUI";
 import { useState } from "react";
-import { Link } from "wouter";
 import {
   PageHeader,
   SectionCard,
@@ -8,10 +7,9 @@ import {
   StatTile,
   StatusFeedback,
 } from "@/components/ui/StudioUI";
-import { Button, buttonClass } from "@/components/ui/Button";
+import { Button } from "@/components/ui/Button";
 import { PhoneCollapse } from "@/components/common/PhoneCollapse";
 import { useMediaQuery } from "@/lib/useMediaQuery";
-import { CompetitionTabs } from "@/components/common/CompetitionTabs";
 import { useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -68,21 +66,10 @@ export function PlayerHistory({ accountId }: { accountId: number }) {
   );
   return (
     <div className={pageContainerClass("default")}>
-      <div className="mb-4">
-        <CompetitionTabs active="rankings" />
-      </div>
       <PageHeader
         title={t("competition.player.title", { name: displayName })}
         description={t("competition.player.description")}
         compactOnMobile
-        actions={
-          <Link
-            href="/competition"
-            className={`${buttonClass("secondary", "md")}`}
-          >
-            {t("competition.player.back")}
-          </Link>
-        }
       />
       <div className="grid grid-cols-3 gap-2 mb-4 sm:gap-4 sm:mb-6">
         <div>

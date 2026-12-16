@@ -420,6 +420,20 @@ html[data-kb="open"] [data-kb-hide] {
 @utility pb-tabbar-bar {
   padding-bottom: calc(0.375rem + env(safe-area-inset-bottom));
 }
+/* Điện thoại xoay ngang: thanh tab thấp hơn nên chừa ít chỗ hơn. */
+@utility pb-tabbar-short {
+  padding-bottom: calc(3.5rem + env(safe-area-inset-bottom));
+}
+/* Máy tính bảng: chừa chỗ cho navbar đặt ở cạnh dưới hoặc hai bên (Cài đặt, Giao diện). */
+@utility pb-navbar-bottom {
+  padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+}
+@utility pl-navrail {
+  padding-left: 6.75rem;
+}
+@utility pr-navrail {
+  padding-right: 6.75rem;
+}
 
 /* ---- Cảm ứng ----
  * Vùng chạm tối thiểu 44px, không trễ khi chạm đúp, không zoom khi nhập chữ trên iOS.

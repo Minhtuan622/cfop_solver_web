@@ -1,5 +1,4 @@
-import { Link, useRoute } from "wouter";
-import { buttonClass } from "@/components/ui/Button";
+import { useRoute } from "wouter";
 import { PageHeader, SkeletonList, StatusFeedback, pageContainerClass } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
@@ -23,11 +22,6 @@ export default function WcaPersonDetailsPage() {
       <PageHeader
         title={person?.name ?? t("wcax.person.title")}
         description={person ? `${person.wcaId} · ${flagEmoji(person.countryIso2)} ${person.countryName}` : undefined}
-        actions={
-          <Link href={`/wca/persons/${wcaId}`} className={buttonClass("secondary", "md")}>
-            {t("wcax.backToPerson")}
-          </Link>
-        }
       />
       {query.isLoading ? <SkeletonList rows={4} label={t("wcax.loading")} /> : null}
       {query.isError ? (

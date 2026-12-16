@@ -27,12 +27,12 @@ describe("hướng dẫn tách theo phần", () => {
     expect(screen.queryByText(/Nhập scramble hoặc tô trạng thái sáu mặt/)).toBeNull();
   });
 
-  it("trang một phần mở đủ hướng dẫn của phần đó và nút quay lại", () => {
+  it("trang một phần mở đủ hướng dẫn của phần đó, không có nút quay lại", () => {
     renderAt("/guide/practice");
     expect(screen.getByRole("heading", { level: 1, name: "Luyện tập" })).toBeTruthy();
     expect(screen.getByRole("heading", { level: 2, name: "Bấm giờ" })).toBeTruthy();
     expect(screen.getByRole("heading", { level: 2, name: "Kết quả" })).toBeTruthy();
     expect(screen.queryByRole("heading", { name: "Giải khối" })).toBeNull();
-    expect(screen.getByRole("link", { name: /Hướng dẫn/ }).getAttribute("href")).toBe("/guide");
+    expect(screen.queryByRole("link", { name: /Hướng dẫn/ })).toBeNull();
   });
 });

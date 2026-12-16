@@ -9,7 +9,8 @@ import { AppNav } from "./components/nav/AppNav";
 import { BottomTabBar } from "./components/nav/BottomTabBar";
 import { ScrollToTop } from "./components/nav/ScrollToTop";
 import { FeatureUsageTracker } from "@/components/nav/FeatureUsageTracker";
-import { SideRail } from "./components/nav/SideRail";
+import { useNavMode, useTabletNavPosition } from "./lib/navLayout";
+import { cn } from "./lib/utils";
 import { SkeletonCard } from "./components/ui/StudioUI";
 import { AppToaster } from "./components/ui/AppToaster";
 import { useLanguage } from "./contexts/LanguageContext";
@@ -135,8 +136,26 @@ function Router() {
   );
 }
 
+/**
+ * Đệm nội dung chừa chỗ cho thanh điều hướng: điện thoại có thanh tab dưới; máy tính bảng đặt navbar
+ * ở trên, dưới, trái hoặc phải; máy tính luôn có navbar trên (nằm trong luồng trang nên không cần đệm).
+ */
+function contentPadding(mode: ReturnType<typeof useNavMode>, position: ReturnType<typeof useTabletNavPosition>[0]) {
+  if (mode === "phone") return "pb-tabbar short:pb-tabbar-short";
+  if (mode === "desktop") return "";
+  if (position === "bottom") return "pb-navbar-bottom";
+  if (position === "left") return "pl-navrail pr-3";
+  if (position === "right") return "pr-navrail pl-3";
+  return "";
+}
+
 function AppShell() {
   const { t } = useLanguage();
+  const mode = useNavMode();
+  const [tabletPosition] = useTabletNavPosition();
+  const placement = mode === "tablet" ? tabletPosition : "top";
+  // Không có thanh ngang ở trên (điện thoại, hoặc navbar máy tính bảng ở dưới/cạnh): chừa tai thỏ ở đỉnh.
+  const topBar = mode !== "phone" && placement === "top";
   return (
     <div className="relative flex min-h-screen flex-col overflow-x-clip desk:h-dvh desk:min-h-0">
       <Suspense fallback={null}>
@@ -153,16 +172,15 @@ function AppShell() {
       >
         {t("nav.skip")}
       </a>
-      <AppNav />
-      <div className="flex flex-1 gap-3 md:px-3 lg:block lg:px-0 desk:min-h-0">
-        <SideRail className="hidden md:flex lg:hidden" />
-        <div className="flex min-w-0 flex-1 flex-col pb-tabbar md:pb-0 desk:h-full">
+      {topBar ? <AppNav placement="top" /> : <div aria-hidden="true" className="pt-nav" />}
+      <div className="flex flex-1 desk:min-h-0">
+        <div className={cn("flex min-w-0 flex-1 flex-col desk:h-full", contentPadding(mode, placement))}>
           <main id="main-content" data-page-scroll className="flex-1 py-5 lg:py-7 pad:py-3 short:py-2 desk:min-h-0 desk:overflow-y-auto desk:py-4 desk:scroll-hidden">
             <Router />
           </main>
         </div>
       </div>
-      <BottomTabBar />
+      {mode === "phone" ? <BottomTabBar /> : !topBar ? <AppNav placement={placement} /> : null}
       <AppToaster />
     </div>
   );

@@ -66,14 +66,38 @@ test.describe("điện thoại cảm ứng", () => {
 test.describe("tablet cảm ứng", () => {
   test.use({ viewport: { width: 820, height: 1180 }, hasTouch: true, isMobile: true });
 
-  test("thanh dọc bên trái, không có thanh tab dưới", async ({ page }) => {
+  test("mặc định navbar nằm trên, không có thanh tab dưới", async ({ page }) => {
     await page.goto("/learn/solve");
-    const rail = page.getByRole("navigation", { name: "Điều hướng chính" });
-    await expect(rail).toBeVisible();
-    const box = await rail.boundingBox();
+    const bar = page.getByRole("navigation", { name: "Điều hướng chính" });
+    await expect(bar).toBeVisible();
+    const box = await bar.boundingBox();
+    expect(box!.y).toBeLessThan(80);
+    await expect(bar.getByRole("button", { name: "Luyện tập" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Thêm" })).toHaveCount(0);
+  });
+
+  test("đổi vị trí navbar trong Cài đặt, Giao diện", async ({ page }) => {
+    await page.goto("/settings");
+    await page.getByRole("tab", { name: "Giao diện" }).tap();
+    const choices = page.getByRole("group", { name: "Vị trí thanh điều hướng" });
+    await expect(choices).toBeVisible();
+    await choices.getByRole("button", { name: "Trái" }).tap();
+    const bar = page.getByRole("navigation", { name: "Điều hướng chính" });
+    await expect(bar.getByRole("link", { name: "Trang chủ" })).toBeVisible();
+    const box = await bar.boundingBox();
     expect(box!.x).toBeLessThan(60);
     expect(box!.height).toBeGreaterThan(300);
-    await expect(rail.getByRole("link", { name: "Bấm giờ" })).toBeVisible();
-    await expect(rail.getByRole("button", { name: "Thêm" })).toHaveCount(0);
+    expect(await page.evaluate(() => localStorage.getItem("cfop-tablet-nav-position"))).toBe("left");
+  });
+});
+
+test.describe("máy tính", () => {
+  test.use({ viewport: { width: 1366, height: 768 } });
+
+  test("không có tùy chọn vị trí navbar", async ({ page }) => {
+    await page.goto("/settings");
+    await page.getByRole("tab", { name: "Giao diện" }).click();
+    await expect(page.getByRole("tabpanel", { name: "Giao diện" })).toBeVisible();
+    await expect(page.getByRole("group", { name: "Vị trí thanh điều hướng" })).toHaveCount(0);
   });
 });

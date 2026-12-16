@@ -1,8 +1,7 @@
-import { Link, Redirect, useRoute } from "wouter";
+import { Redirect, useRoute } from "wouter";
 import {
   BarChart3,
   BookOpenCheck,
-  ChevronLeftIcon,
   Globe,
   PersonCircle,
   Puzzle,
@@ -12,12 +11,11 @@ import {
   Timer,
   Trophy,
 } from "@/components/ui/Icon";
-import { buttonClass } from "@/components/ui/Button";
 import { PageSplit, pageContainerClass } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { InfoTile } from "@/features/info/components/InfoTile";
 
-type Section = { id: string; icon: typeof Puzzle; href: string | null };
+type Section = { id: string; icon: typeof Puzzle };
 type Group = { id: string; icon: typeof Puzzle; sections: readonly Section[] };
 
 export const GUIDE_GROUPS: readonly Group[] = [
@@ -25,34 +23,34 @@ export const GUIDE_GROUPS: readonly Group[] = [
     id: "learn",
     icon: Puzzle,
     sections: [
-      { id: "solve", icon: Puzzle, href: "/learn/solve" },
-      { id: "study", icon: BookOpenCheck, href: "/learn/review" },
-      { id: "play", icon: Rotate3D, href: "/play" },
+      { id: "solve", icon: Puzzle },
+      { id: "study", icon: BookOpenCheck },
+      { id: "play", icon: Rotate3D },
     ],
   },
   {
     id: "practice",
     icon: Timer,
     sections: [
-      { id: "timer", icon: Timer, href: "/timer" },
-      { id: "history", icon: BarChart3, href: "/history" },
+      { id: "timer", icon: Timer },
+      { id: "history", icon: BarChart3 },
     ],
   },
   {
     id: "compete",
     icon: Swords,
     sections: [
-      { id: "rooms", icon: Swords, href: "/rooms" },
-      { id: "rankings", icon: Trophy, href: "/competition" },
+      { id: "rooms", icon: Swords },
+      { id: "rankings", icon: Trophy },
     ],
   },
   {
     id: "wca",
     icon: Globe,
     sections: [
-      { id: "wca", icon: Globe, href: "/wca" },
-      { id: "settings", icon: Settings, href: "/settings" },
-      { id: "account", icon: PersonCircle, href: null },
+      { id: "wca", icon: Globe },
+      { id: "settings", icon: Settings },
+      { id: "account", icon: PersonCircle },
     ],
   },
 ];
@@ -92,10 +90,6 @@ function GuideGroupPage({ group }: { group: Group }) {
   const { t } = useLanguage();
   return (
     <div className={pageContainerClass("default", "max-md:pb-2")}>
-      <Link href="/guide" className={`${buttonClass("soft", "sm")} mb-4 inline-flex items-center gap-1 max-md:mb-3`}>
-        <ChevronLeftIcon className="text-base" aria-hidden="true" />
-        {t("guide.back")}
-      </Link>
       <h1 className="m-0 font-display text-3xl font-bold tracking-tight text-ink sm:text-5xl short:!text-3xl">
         {t(`guide.group.${group.id}`)}
       </h1>
@@ -117,11 +111,6 @@ function GuideGroupPage({ group }: { group: Group }) {
                 </h2>
               </div>
               <p className="m-0 mt-3 text-base leading-relaxed text-muted">{t(`guide.${section.id}.body`)}</p>
-              {section.href ? (
-                <Link href={section.href} className={`${buttonClass("soft", "sm")} mt-4 inline-flex`}>
-                  {t("guide.open")}
-                </Link>
-              ) : null}
             </section>
           );
         })}

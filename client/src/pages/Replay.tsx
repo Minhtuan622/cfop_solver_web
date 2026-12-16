@@ -73,9 +73,6 @@ export default function Replay() {
         <div className="w-full max-w-xl">
           <EmptyState title={t("replay.invalid")} description={t("replay.invalidHelp")} />
         </div>
-        <Link href="/timer" className={`${buttonClass("primary", "md")} mt-4 inline-flex`}>
-          {t("replay.openTimer")}
-        </Link>
       </div>
     );
   }

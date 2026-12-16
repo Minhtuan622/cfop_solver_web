@@ -1,4 +1,3 @@
-import { CompetitionTabs } from "@/components/common/CompetitionTabs";
 import { useRef, useState } from "react";
 import { PuzzleScramblePreview } from "@/components/common/PuzzleScramblePreview";
 import { SolveTimer, type TimerCompletion } from "@/components/common/SolveTimer";
@@ -71,8 +70,7 @@ export default function Daily() {
 
   return (
     <div ref={pageRef} className={pageContainerClass("wide", "max-md:pb-2 desk:flex desk:h-full desk:flex-col")}>
-      <CompetitionTabs active="daily" />
-      <PageHeader quiet className="mt-4" compactOnMobile title={t("daily.title")} description={t("daily.description", { date: today.data?.dateKey ?? "" })} />
+      <PageHeader quiet compactOnMobile title={t("daily.title")} description={t("daily.description", { date: today.data?.dateKey ?? "" })} />
 
       <div className="mb-3 flex items-center gap-3 sm:hidden short:!flex short:mx-auto short:max-w-xl">
       <label className="block min-w-0 flex-1">

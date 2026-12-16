@@ -60,7 +60,6 @@ export const privacyWords: Dictionary = {
     "For any question or data request, open an issue on the project's GitHub. When this policy changes, the date at the top will change with it.",
   ],
   "privacy.contact.link": ["Mở Issues trên GitHub", "Open GitHub Issues"],
-  "privacy.link": ["Chính sách quyền riêng tư", "Privacy policy"],
 
   "profile.deleteAccount": ["Xóa tài khoản", "Delete account"],
   "profile.deleteTitle": ["Xóa tài khoản vĩnh viễn?", "Delete account permanently?"],

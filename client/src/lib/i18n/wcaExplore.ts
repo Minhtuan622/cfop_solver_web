@@ -7,13 +7,10 @@ export const wcaExploreWords: Dictionary = {
   "wcax.failed": ["Không tải được dữ liệu WCA", "Could not load WCA data"],
   "wcax.showMoreRows": ["Xem thêm {count} dòng", "Show {count} more rows"],
   "wcax.viewDetails": ["Xem chi tiết", "View details"],
-  "wcax.backToPerson": ["Về trang người chơi", "Back to player"],
   "wcax.person.medals": ["Huy chương", "Medals"],
-  "wcax.backToWca": ["Về trang WCA", "Back to WCA"],
   "wcax.layout.title": ["Bố cục trang giải", "Competition page layout"],
   "wcax.layout.tabs": ["Các tab (kéo để đổi thứ tự)", "Tabs (drag to reorder)"],
   "wcax.layout.sidebar": ["Cột bên phải (ban tổ chức, liên kết)", "Right column (organizers, links)"],
-  "wcax.backToSearch": ["Về tìm kiếm", "Back to search"],
   "wcax.event": ["Nội dung thi đấu", "Event"],
   "wcax.rows": ["{count} dòng", "{count} rows"],
 

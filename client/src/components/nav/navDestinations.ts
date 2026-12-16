@@ -4,6 +4,8 @@ import {
   Bug,
   Camera,
   Globe,
+  GraduationCap,
+  Layers,
   Calendar3,
   Heart,
   Home,
@@ -34,6 +36,10 @@ const dest = (href: string, labelKey: string, active: (path: string) => boolean,
 
 export const HOME = dest("/", "nav.home", exact("/"), Home);
 export const LEARN = dest("/learn", "nav.learn", section("/learn"), Puzzle);
+export const LEARN_PATH = dest("/learn", "learn.tabs.path", exact("/learn"), GraduationCap);
+export const SOLVE = dest("/learn/solve", "learn.tabs.solve", exact("/learn/solve"), Puzzle);
+export const REVIEW = dest("/learn/review", "learn.tabs.review", exact("/learn/review"), BookOpenCheck);
+export const CATALOG = dest("/learn/catalog", "nav.catalog", exact("/learn/catalog"), Layers);
 export const TIMER = dest("/timer", "nav.timer", exact("/timer"), Timer);
 export const HISTORY = dest("/history", "nav.history", exact("/history"), History);
 export const VIDEO = dest("/video", "nav.video", exact("/video"), Camera);
@@ -48,31 +54,35 @@ export const REPORT_BUG = dest("/report-bug", "nav.reportBug", exact("/report-bu
 export const PRIVACY = dest("/privacy", "nav.privacy", exact("/privacy"), ShieldCheck);
 export const GUIDE = dest("/guide", "nav.guide", section("/guide"), BookOpenCheck);
 
-/** Bốn tab luôn hiện ở thanh dưới trên điện thoại; Video và Rubik ảo nằm trong nhóm "Luyện tập" của sheet "Thêm". */
+/** Bốn tab luôn hiện ở thanh dưới trên điện thoại; các trang còn lại nằm trong sheet "Thêm". */
 export const PRIMARY_TABS: readonly NavDestination[] = [HOME, LEARN, TIMER, HISTORY];
 
-/** Các nhóm trong sheet "Thêm" (điện thoại) và trên thanh dọc (tablet). */
-export const MORE_GROUPS: readonly { id: string; labelKey: string; items: readonly NavDestination[] }[] = [
-  { id: "practice", labelKey: "nav.group.practice", items: [VIDEO, PLAY] },
-  { id: "compete", labelKey: "nav.group.compete", items: [DAILY, ROOMS, RANKINGS] },
-  { id: "wca", labelKey: "nav.group.wca", items: [WCA] },
-  { id: "info", labelKey: "nav.info", items: [ABOUT, GUIDE, DONATE, REPORT_BUG, PRIVACY] },
+export type NavGroup = {
+  id: string;
+  labelKey: string;
+  /** Tên đầy đủ của menu, đọc cho trình đọc màn hình. */
+  menuLabelKey: string;
+  icon: NavIcon;
+  items: readonly NavDestination[];
+};
+
+/**
+ * Toàn bộ các trang, chia nhóm. Navbar (máy tính, máy tính bảng) và sheet "Thêm" (điện thoại) cùng đọc danh sách này,
+ * nên không còn chỗ nào khác trong trang cần nút chuyển trang.
+ */
+export const NAV_GROUPS: readonly NavGroup[] = [
+  { id: "learn", labelKey: "nav.learn", menuLabelKey: "learn.tabs.label", icon: Puzzle, items: [LEARN_PATH, SOLVE, REVIEW, CATALOG] },
+  { id: "practice", labelKey: "nav.group.practice", menuLabelKey: "nav.group.practiceLabel", icon: Timer, items: [TIMER, HISTORY, VIDEO, PLAY] },
+  { id: "compete", labelKey: "nav.group.compete", menuLabelKey: "nav.group.competeLabel", icon: Trophy, items: [DAILY, ROOMS, RANKINGS] },
+  { id: "wca", labelKey: "nav.group.wca", menuLabelKey: "nav.group.wca", icon: Globe, items: [WCA] },
+  { id: "info", labelKey: "nav.info", menuLabelKey: "nav.infoLabel", icon: Info, items: [ABOUT, GUIDE, DONATE, REPORT_BUG, PRIVACY] },
 ];
 
-/** Mọi đích đến, theo thứ tự trên thanh dọc của tablet. */
-export const RAIL_DESTINATIONS: readonly NavDestination[] = [
-  HOME,
-  LEARN,
-  TIMER,
-  HISTORY,
-  VIDEO,
-  PLAY,
-  DAILY,
-  ROOMS,
-  RANKINGS,
-  WCA,
-  GUIDE,
-];
+/** Các nhóm trong sheet "Thêm" của điện thoại: mọi trang trừ bốn tab đã có ở thanh dưới. */
+export const MORE_GROUPS: readonly NavGroup[] = NAV_GROUPS.map(group => ({
+  ...group,
+  items: group.items.filter(item => !PRIMARY_TABS.some(tab => tab.href === item.href)),
+})).filter(group => group.items.length > 0);
 
 export function destinationActive(destination: NavDestination, path: string) {
   return destination.active(path);

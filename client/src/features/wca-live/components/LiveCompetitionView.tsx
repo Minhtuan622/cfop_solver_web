@@ -1,9 +1,8 @@
 import { useEffect, useState } from "react";
-import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
 import { useLanguage, type Language } from "@/contexts/LanguageContext";
-import { ArrowLeft, Maximize2, X } from "@/components/ui/Icon";
+import { Maximize2, X } from "@/components/ui/Icon";
 import { Select } from "@/components/ui/Select";
 import { SkeletonList, StatusFeedback } from "@/components/ui/StudioUI";
 import { errorMessage } from "@/lib/apiError";
@@ -188,13 +187,7 @@ export function LiveCompetitionView({
     <div className="flex flex-col gap-5 sm:gap-7">
       <header className="flex flex-col gap-4 sm:gap-5">
         <div className="flex items-center justify-between gap-3">
-          <Link
-            href="/wca"
-            className="inline-flex min-w-0 items-center gap-2 rounded-full py-1 pr-3 text-sm font-semibold text-muted transition-colors hover:text-ink"
-          >
-            <ArrowLeft className="shrink-0" aria-hidden="true" />
-            <span className="truncate">{name}</span>
-          </Link>
+          <span className="min-w-0 truncate py-1 pr-3 text-sm font-semibold text-muted">{name}</span>
           <span className="inline-flex shrink-0 items-center gap-2 text-xs font-semibold text-tile-red">
             <LiveDot />
             {seconds === null

@@ -1,7 +1,6 @@
 import { StickerCube } from "@/components/common/StickerCube";
-import { Link } from "wouter";
 import { buttonClass } from "@/components/ui/Button";
-import { ArrowRight, BookOpenCheck, ExternalLink, Puzzle, Timer, Trophy } from "@/components/ui/Icon";
+import { BookOpenCheck, ExternalLink, Puzzle, Timer, Trophy } from "@/components/ui/Icon";
 import { pageContainerClass } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
@@ -10,10 +9,10 @@ import { InfoIconBox } from "@/features/info/components/InfoIconBox";
 import { REPOSITORY_URL } from "@/features/info/lib/links";
 
 const FEATURES = [
-  { id: "solve", icon: Puzzle, href: "/learn/solve" },
-  { id: "timer", icon: Timer, href: "/timer" },
-  { id: "study", icon: BookOpenCheck, href: "/learn/review" },
-  { id: "compete", icon: Trophy, href: "/rooms" },
+  { id: "solve", icon: Puzzle },
+  { id: "timer", icon: Timer },
+  { id: "study", icon: BookOpenCheck },
+  { id: "compete", icon: Trophy },
 ] as const;
 
 export default function About() {
@@ -31,13 +30,6 @@ export default function About() {
       <p className="mb-0 mt-3 text-base leading-relaxed text-ink desk:mt-2 desk:text-sm">{t("about.tech.body")}</p>
     </section>
   );
-  const privacyLink = (
-    <p className="m-0 text-sm text-muted">
-      <Link href="/privacy" className="underline">
-        {t("privacy.link")}
-      </Link>
-    </p>
-  );
   return (
     <div className={pageContainerClass("wide", "flex flex-col gap-6 sm:gap-10 desk:gap-4")}>
       <header className="grid items-center gap-8 py-6 sm:py-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:py-16 desk:!py-2">
@@ -52,12 +44,8 @@ export default function About() {
           {t("about.subtitle")}
         </p>
         <div className="mt-8 flex w-full flex-col gap-2 sm:flex-row desk:mt-5">
-          <Link href="/learn" className={cn(buttonClass("primary", "md"), "w-full sm:w-auto")}>
-            {t("about.hero.cta")}
-            <ArrowRight aria-hidden="true" />
-          </Link>
           <a
-            className={cn(buttonClass("secondary", "md"), "w-full sm:w-auto")}
+            className={cn(buttonClass("primary", "md"), "w-full sm:w-auto")}
             href={REPOSITORY_URL}
             target="_blank"
             rel="noopener noreferrer"
@@ -77,10 +65,7 @@ export default function About() {
         <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2 xl:grid-cols-4">
           {FEATURES.map(feature => (
             <li key={feature.id} className="flex">
-              <Link
-                href={feature.href}
-                className="flex w-full flex-col gap-4 rounded-card bg-surface p-5 transition-colors hover:bg-menu sm:p-6 desk:flex-row desk:items-start desk:gap-3 desk:!p-4"
-              >
+              <div className="flex w-full flex-col gap-4 rounded-card bg-surface p-5 sm:p-6 desk:flex-row desk:items-start desk:gap-3 desk:!p-4">
                 <InfoIconBox icon={feature.icon} />
                 <span className="min-w-0">
                   <span className="block text-base font-semibold text-ink">
@@ -90,7 +75,7 @@ export default function About() {
                     {t(`about.features.${feature.id}`)}
                   </span>
                 </span>
-              </Link>
+              </div>
             </li>
           ))}
         </ul>
@@ -109,7 +94,6 @@ export default function About() {
                 {t("about.open.link")}
                 <ExternalLink aria-hidden="true" />
               </a>
-              {privacyLink}
             </div>
           </section>
         </div>
@@ -135,7 +119,6 @@ export default function About() {
               <ExternalLink aria-hidden="true" />
             </a>
           </section>
-          {privacyLink}
         </>
       )}
     </div>

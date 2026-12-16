@@ -2,7 +2,7 @@ import { LayoutSheet } from "@/components/common/LayoutSheet";
 import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
 import { requestSignIn } from "@/lib/signInRequest";
 import { useEffect, useMemo, useState } from "react";
-import { Link, useLocation } from "wouter";
+import { useLocation } from "wouter";
 import { ProfileEditDialog, type ProfileDetailsValues } from "@/features/profile/components/ProfileEditDialog";
 import { ProfileHero } from "@/features/profile/components/ProfileHero";
 import { ProfileDeleteDialog } from "@/features/profile/components/ProfileDeleteDialog";
@@ -46,7 +46,7 @@ import {
 import type { WcaProfileData } from "@/features/profile/lib/profilePresentation";
 import { errorMessage } from "@/lib/apiError";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { Button, buttonClass } from "@/components/ui/Button";
+import { Button } from "@/components/ui/Button";
 import { AlertTriangle, CheckCircleFill } from "@/components/ui/Icon";
 
 const PROFILE_PRESETS = ["focus", "balanced"] as const;
@@ -256,9 +256,6 @@ export default function Profile() {
             <Button variant="primary" size="lg" onClick={requestSignIn}>
               {t("account.signIn")}
             </Button>
-            <Link href="/learn/solve" className={buttonClass("secondary", "lg")}>
-              {t("profile.guestCta")}
-            </Link>
           </div>
         </section>
       </div>

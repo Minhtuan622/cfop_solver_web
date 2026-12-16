@@ -25,11 +25,12 @@ vi.mock("@tanstack/react-query", async importOriginal => (await import("@/test/t
 
 import { AppNav } from "./AppNav";
 import { ThemeProvider } from "@/contexts/ThemeContext";
+import type { TabletNavPosition } from "@/lib/navLayout";
 
-function renderNav() {
+function renderNav(placement?: TabletNavPosition) {
   return render(
     <ThemeProvider>
-      <AppNav />
+      <AppNav placement={placement} />
     </ThemeProvider>
   );
 }
@@ -37,24 +38,26 @@ function renderNav() {
 describe("AppNav", () => {
   afterEach(() => {
     cleanup();
+    window.history.pushState({}, "", "/");
   });
 
-  it("chỉ hiện Giải và các nhóm trên thanh điều hướng; Cài đặt nằm trong menu tài khoản", () => {
+  it("navbar chứa mọi trang: các nhóm là menu, WCA là liên kết, Cài đặt nằm trong menu tài khoản", () => {
     renderNav();
 
-    expect(screen.getByRole("link", { name: "Giải Rubik" }).getAttribute("href")).toBe("/learn");
-    expect(screen.queryByRole("link", { name: "Cài đặt" })).toBeNull();
-    for (const group of ["Luyện tập", "Cạnh tranh", "Thông tin"]) {
+    for (const group of ["Giải Rubik", "Luyện tập", "Cạnh tranh", "Thông tin"]) {
       expect(screen.getByRole("button", { name: group })).toBeTruthy();
     }
+    expect(screen.getByRole("link", { name: "Giải WCA" }).getAttribute("href")).toBe("/wca");
+    expect(screen.queryByRole("link", { name: "Cài đặt" })).toBeNull();
     for (const hidden of ["Bấm giờ", "Kết quả", "Rubik ảo", "Thi đấu", "Xếp hạng", "Ủng hộ"]) {
       expect(screen.queryByRole("link", { name: hidden })).toBeNull();
     }
   });
 
   it.each([
+    ["Giải Rubik", [["Lộ trình", "/learn"], ["Giải khối", "/learn/solve"], ["Ôn tập", "/learn/review"], ["Thư viện công thức", "/learn/catalog"]]],
     ["Luyện tập", [["Bấm giờ", "/timer"], ["Kết quả", "/history"], ["Rubik ảo", "/play"]]],
-    ["Cạnh tranh", [["Thi đấu", "/rooms"], ["Xếp hạng", "/competition"]]],
+    ["Cạnh tranh", [["Hằng ngày", "/daily"], ["Thi đấu", "/rooms"], ["Xếp hạng", "/competition"]]],
     ["Thông tin", [["Về chúng tôi", "/about"], ["Ủng hộ", "/donate"], ["Hướng dẫn sử dụng", "/guide"]]],
   ] as const)("nhóm %s mở ra đúng các trang", async (group, routes) => {
     const user = userEvent.setup();
@@ -76,30 +79,39 @@ describe("AppNav", () => {
     expect(bar?.className).not.toMatch(/backdrop-|shadow|border|gradient|from-/);
   });
 
-  it("đánh dấu route đang mở bằng aria-current", () => {
+  it("đánh dấu trang đang mở trong menu bằng aria-current", async () => {
     window.history.pushState({}, "", "/learn/review");
+    const user = userEvent.setup();
     renderNav();
 
-    expect(
-      screen.getByRole("link", { name: "Giải Rubik" }).getAttribute("aria-current")
-    ).toBe("page");
+    await user.click(screen.getByRole("button", { name: "Giải Rubik" }));
+    expect(screen.getByRole("menuitem", { name: "Ôn tập" }).getAttribute("aria-current")).toBe("page");
+    expect(screen.getByRole("menuitem", { name: "Giải khối" }).getAttribute("aria-current")).toBeNull();
+  });
+
+  it.each(["top", "bottom", "left", "right"] as const)("máy tính bảng: thanh đặt ở %s", placement => {
+    const { container } = renderNav(placement);
+    expect(container.querySelector(`[data-app-nav="${placement}"]`)).not.toBeNull();
+    expect(screen.getByRole("button", { name: /Luyện tập/ })).toBeTruthy();
+  });
+
+  it("thanh dọc có Trang chủ và mọi nhóm", () => {
+    renderNav("left");
+    expect(screen.getByRole("link", { name: "Trang chủ" }).getAttribute("href")).toBe("/");
+    for (const group of [/Giải Rubik/, /Luyện tập/, /Cạnh tranh/, /Thông tin/]) {
+      expect(screen.getByRole("button", { name: group })).toBeTruthy();
+    }
   });
 
   it("gộp ngôn ngữ, giao diện và tài khoản vào một menu", async () => {
     const user = userEvent.setup();
     renderNav();
 
-    expect(
-      screen.getByRole("button", { name: "Tài khoản và tuỳ chọn" })
-    ).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Tài khoản và tuỳ chọn" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Đổi ngôn ngữ" })).toBeNull();
-    expect(
-      screen.queryByRole("button", { name: /Đổi giao diện/ })
-    ).toBeNull();
+    expect(screen.queryByRole("button", { name: /Đổi giao diện/ })).toBeNull();
 
-    await user.click(
-      screen.getByRole("button", { name: "Tài khoản và tuỳ chọn" })
-    );
+    await user.click(screen.getByRole("button", { name: "Tài khoản và tuỳ chọn" }));
 
     expect(screen.getByText("Bạn chưa đăng nhập")).toBeTruthy();
     expect(screen.getByText("Đăng nhập để đồng bộ và thi đấu")).toBeTruthy();

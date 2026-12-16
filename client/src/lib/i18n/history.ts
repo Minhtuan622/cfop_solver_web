@@ -86,7 +86,6 @@ export const historyWords: Dictionary = {
     "Khi bạn hoàn thành một lượt trong Timer, quản lý và phân tích lượt giải sẽ hiện ở đây.",
     "When you complete a Timer solve, management and analysis will appear here.",
   ],
-  "history.openTimer": ["Mở Timer", "Open Timer"],
   "history.editTitle": ["Chỉnh sửa lượt giải", "Edit solve"],
   "history.baseTime": ["Thời gian gốc", "Base time"],
   "history.penalty": ["Phạt", "Penalty"],
