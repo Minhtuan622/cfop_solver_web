@@ -1,4 +1,5 @@
 import { Check, Dices, MoreHorizontal, Sparkles } from "@/components/ui/Icon";
+import { Spinner } from "@/components/ui/Spinner";
 import { OptionsGroup, OptionsRow, OptionsSheet } from "@/components/common/OptionsSheet";
 import { RoundButton } from "@/components/ui/DesignSystem";
 import { useMediaQuery } from "@/lib/useMediaQuery";
@@ -75,10 +76,7 @@ export function StudyCasePanel({
               className="mt-4 flex items-center gap-2 text-sm text-muted"
               role="status"
             >
-              <span
-                className="inline-block h-4 w-4 animate-spin rounded-full"
-                aria-hidden="true"
-              />
+              <Spinner />
               {t("study.loadingCatalog")}
             </p>
           ) : null}

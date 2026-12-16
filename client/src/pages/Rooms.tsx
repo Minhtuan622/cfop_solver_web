@@ -1,4 +1,5 @@
-import { LayoutSheet } from "@/components/common/LayoutSheet";
+import { PageOptions, type PageLayoutOptions } from "@/components/common/PageOptions";
+import { StatusFeedback } from "@/components/ui/StudioFeedback";
 import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
 import { useEffect, useMemo, useState } from "react";
 import { useLocation } from "wouter";
@@ -36,12 +37,10 @@ import { useTRPC } from "@/lib/trpc";
 import { useAsync } from "@/lib/useAsync";
 import { LeaderboardTeaser } from "@/features/competition/components/LeaderboardTeaser";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { Button } from "@/components/ui/Button";
 import { buttonClass } from "@/components/ui/Button";
 import { requestSignIn } from "@/lib/signInRequest";
-import { ClipboardCheck, BoxArrowRight, LayoutGrid, MoreHorizontal, RotateCcw, Swords, Trash2 } from "@/components/ui/Icon";
-import { RoundButton } from "@/components/ui/DesignSystem";
-import { OptionsGroup, OptionsRow, OptionsSheet } from "@/components/common/OptionsSheet";
+import { ClipboardCheck, BoxArrowRight, RotateCcw, Swords, Trash2 } from "@/components/ui/Icon";
+import { OptionsGroup, OptionsRow } from "@/components/common/OptionsSheet";
 
 const ROOMS_PRESETS = ["focus", "balanced"] as const;
 const ROOMS_LAYOUT_BLOCKS: readonly BlockDef[] = [{ id: "sidebar", presets: ["balanced", "analysis"] }];
@@ -74,8 +73,6 @@ export default function Rooms() {
   );
   const [removalReason, setRemovalReason] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [actionsOpen, setActionsOpen] = useState(false);
-  const [layoutOpen, setLayoutOpen] = useState(false);
   const layoutPrefs = useLayoutPrefs("rooms", ROOMS_LAYOUT_BLOCKS);
   const showSidebar = layoutPrefs.isVisible("sidebar");
   const copyInvite = useAsync(async () => {
@@ -260,37 +257,20 @@ export default function Rooms() {
   if (!room)
     return (
       <div className={pageContainerClass("default")}>
-        <div className="rounded-panel px-4 py-3 text-sm bg-surface-2 text-ink">
-          <h1 className="text-lg font-semibold tracking-tight">
+        <section className="mx-auto flex max-w-xl flex-col gap-3 rounded-card bg-surface px-4 py-5 sm:px-6 sm:py-8">
+          <h1 className="m-0 text-lg font-semibold tracking-tight text-ink">
             {t("rooms.roomTitle", { code })}
           </h1>
-          <p>{t("rooms.pickRole")}</p>
-          <div className="flex gap-2">
-            <PendingButton
-              type="button"
-              className={`${buttonClass("primary", "md")}`}
-              pending={join.isPending}
-              onClick={() => join.mutate({ code })}
-            >
+          <p className="m-0 text-sm text-muted">{t("rooms.pickRole")}</p>
+          <div className="flex flex-wrap gap-2">
+            <PendingButton variant="primary" size="md" pending={join.isPending} onClick={() => join.mutate({ code })}>
               {t("rooms.join")}
             </PendingButton>
-            <RoundButton
-              label={t("timer.moreOptions")}
-              icon={<MoreHorizontal />}
-              aria-haspopup="dialog"
-              onClick={() => setActionsOpen(true)}
-              className="sm:hidden"
-            />
-            <PendingButton
-              type="button"
-              className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold leading-none transition focus-visible:ring-4 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50 bg-transparent text-primary hover:bg-primary-soft"
-              pending={spectate.isPending}
-              onClick={() => spectate.mutate({ code })}
-            >
+            <PendingButton variant="outline" size="md" pending={spectate.isPending} onClick={() => spectate.mutate({ code })}>
               {t("rooms.spectate")}
             </PendingButton>
           </div>
-        </div>
+        </section>
       </div>
     );
   const event = isTimerEventId(room.room.eventId)
@@ -356,6 +336,19 @@ export default function Rooms() {
     />
   );
 
+  const roomsLayout: PageLayoutOptions = {
+    title: t("rooms.layout.title"),
+    preset: layoutPrefs.layout.preset,
+    presets: ROOMS_PRESETS,
+    blocks: [],
+    extraToggles: layoutPrefs.orderedDefs.map(def => ({ id: def.id, label: t(`rooms.layout.${def.id}`), visible: layoutPrefs.isVisible(def.id) })),
+    onPreset: layoutPrefs.setPreset,
+    onToggle: layoutPrefs.setVisible,
+    onReorder: layoutPrefs.setOrder,
+    onReset: layoutPrefs.reset,
+    custom: layoutPrefs.custom,
+    device: layoutPrefs.device,
+  };
   return (
     <>
       <div className={pageContainerClass("default")}>
@@ -392,50 +385,59 @@ export default function Rooms() {
                 {room.roundLimit === null ? t("rooms.round.newScramble") : t("rooms.round.next")}
               </PendingButton>
             ) : null}
-            <RoundButton label={t("layout.open")} icon={<LayoutGrid />} aria-haspopup="dialog" onClick={() => setLayoutOpen(true)} className="max-lg:hidden" />
-            <PendingButton
-              type="button"
-              className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold leading-none transition focus-visible:ring-4 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50 bg-transparent text-primary hover:bg-primary-soft px-3 py-1.5 text-xs max-sm:hidden"
-              pending={copyInvite.pending}
-              onClick={() => void copyInvite.run()}
-            >
-              {t("rooms.copyInvite")}
-            </PendingButton>
-            {room.isHost && room.room.status === "finished" && room.room.format !== "free" ? (
-              <PendingButton
-                type="button"
-                className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold leading-none transition focus-visible:ring-4 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50 bg-success text-on-success hover:brightness-95 px-3 py-1.5 text-xs max-sm:hidden"
-                pending={rematch.isPending}
-                onClick={() => rematch.mutate({ code })}
-              >
-                {t("rooms.rematch")}
-              </PendingButton>
-            ) : null}
-            {room.isHost && room.room.status !== "active" ? (
-              <Button
-                variant="danger"
-                size="sm"
-                type="button"
-                className="max-sm:hidden"
-                onClick={deleteCurrentRoom}
-              >
-                {t("rooms.delete")}
-              </Button>
-            ) : null}
-            {!room.isHost || room.room.format === "free" ? (
-              <PendingButton
-                type="button"
-                className={`${buttonClass("secondary", "sm")} max-sm:hidden`}
-                pending={leave.isPending}
-                onClick={() => leave.mutate({ code })}
-              >
-                {t("rooms.leave")}
-              </PendingButton>
-            ) : null}
+            <PageOptions title={t("rooms.options.title")} layout={roomsLayout}>
+              {close => (
+                <OptionsGroup title={t("rooms.options.room")}>
+                  <OptionsRow
+                    icon={<ClipboardCheck aria-hidden="true" />}
+                    label={t("rooms.copyInvite")}
+                    disabled={copyInvite.pending}
+                    onClick={() => {
+                      close();
+                      void copyInvite.run();
+                    }}
+                  />
+                  {room.isHost && room.room.status === "finished" && room.room.format !== "free" ? (
+                    <OptionsRow
+                      icon={<RotateCcw aria-hidden="true" />}
+                      label={t("rooms.rematch")}
+                      disabled={rematch.isPending}
+                      onClick={() => {
+                        close();
+                        rematch.mutate({ code });
+                      }}
+                    />
+                  ) : null}
+                  {!room.isHost || room.room.format === "free" ? (
+                    <OptionsRow
+                      icon={<BoxArrowRight aria-hidden="true" />}
+                      label={t("rooms.leave")}
+                      tone="danger"
+                      disabled={leave.isPending}
+                      onClick={() => {
+                        close();
+                        leave.mutate({ code });
+                      }}
+                    />
+                  ) : null}
+                  {room.isHost && room.room.status !== "active" ? (
+                    <OptionsRow
+                      icon={<Trash2 aria-hidden="true" />}
+                      label={t("rooms.delete")}
+                      tone="danger"
+                      onClick={() => {
+                        close();
+                        deleteCurrentRoom();
+                      }}
+                    />
+                  ) : null}
+                </OptionsGroup>
+              )}
+            </PageOptions>
           </div>
         </div>
         {room.isSpectator ? (
-          <div className="rounded-panel px-4 py-3 text-sm bg-info-soft text-ink">
+          <StatusFeedback tone="info">
             {t("rooms.spectatorNoticePrefix")}{" "}
             <strong>
               {room.isModerator
@@ -446,7 +448,7 @@ export default function Rooms() {
             {room.isModerator
               ? t("rooms.ability.moderator")
               : t("rooms.ability.spectator")}
-          </div>
+          </StatusFeedback>
         ) : null}
         <div className="grid grid-cols-12 items-start gap-4">
           <section className={showSidebar ? "col-span-12 lg:col-span-8" : "col-span-12"}>
@@ -499,73 +501,16 @@ export default function Rooms() {
           {sidebar}
         </RoomSidebarSheet>
         {message ? (
-          <div className="rounded-panel px-4 py-3 text-sm bg-success-soft text-ink mt-6">
+          <StatusFeedback tone="success" className="mt-6">
             {message}
-          </div>
+          </StatusFeedback>
         ) : null}
         {error ? (
-          <div className="rounded-panel px-4 py-3 text-sm bg-danger-soft text-ink mt-6">
+          <StatusFeedback tone="danger" className="mt-6">
             {error}
-          </div>
+          </StatusFeedback>
         ) : null}
       </div>
-      <LayoutSheet
-        open={layoutOpen}
-        onOpenChange={setLayoutOpen}
-        title={t("rooms.layout.title")}
-        preset={layoutPrefs.layout.preset}
-        presets={ROOMS_PRESETS}
-        blocks={[]}
-        extraToggles={layoutPrefs.orderedDefs.map(def => ({ id: def.id, label: t(`rooms.layout.${def.id}`), visible: layoutPrefs.isVisible(def.id) }))}
-        onPreset={layoutPrefs.setPreset}
-        onToggle={layoutPrefs.setVisible}
-        onReorder={layoutPrefs.setOrder}
-        onReset={layoutPrefs.reset}
-        custom={layoutPrefs.custom}
-        device={layoutPrefs.device}
-      />
-      <OptionsSheet open={actionsOpen} onOpenChange={setActionsOpen} title={t("rooms.options.title")}>
-        <OptionsGroup title={t("rooms.options.room")}>
-          <OptionsRow
-            icon={<ClipboardCheck aria-hidden="true" />}
-            label={t("rooms.copyInvite")}
-            onClick={() => {
-              setActionsOpen(false);
-              void copyInvite.run();
-            }}
-          />
-          {room.isHost && room.room.status === "finished" && room.room.format !== "free" ? (
-            <OptionsRow
-              icon={<RotateCcw aria-hidden="true" />}
-              label={t("rooms.rematch")}
-              onClick={() => {
-                setActionsOpen(false);
-                rematch.mutate({ code });
-              }}
-            />
-          ) : null}
-          {!room.isHost || room.room.format === "free" ? (
-            <OptionsRow
-              icon={<BoxArrowRight aria-hidden="true" />}
-              label={t("rooms.leave")}
-              onClick={() => {
-                setActionsOpen(false);
-                leave.mutate({ code });
-              }}
-            />
-          ) : null}
-          {room.isHost && room.room.status !== "active" ? (
-            <OptionsRow
-              icon={<Trash2 aria-hidden="true" />}
-              label={t("rooms.delete")}
-              onClick={() => {
-                setActionsOpen(false);
-                deleteCurrentRoom();
-              }}
-            />
-          ) : null}
-        </OptionsGroup>
-      </OptionsSheet>
       <RemoveSpectatorDialog
         open={Boolean(removalTarget)}
         targetName={removalTarget?.displayName ?? ""}

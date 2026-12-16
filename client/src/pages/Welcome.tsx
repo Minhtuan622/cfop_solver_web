@@ -7,7 +7,6 @@ import {
   Camera,
   GraduationCap,
   Globe,
-  LayoutGrid,
   History,
   Info,
   Layers,
@@ -21,7 +20,7 @@ import {
 } from "@/components/ui/Icon";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { Button } from "@/components/ui/Button";
-import { LayoutSheet } from "@/components/common/LayoutSheet";
+import { PageOptions, type PageLayoutOptions } from "@/components/common/PageOptions";
 import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
 import { CubeFaceNav, type CubeFaceTile } from "@/components/common/CubeFaceNav";
 import { pageContainerClass } from "@/components/ui/StudioLayout";
@@ -60,7 +59,6 @@ export default function Welcome() {
   const { t, language } = useLanguage();
   const trpc = useTRPC();
   const account = useQuery(trpc.cfopAccount.me.queryOptions(undefined, { retry: false, staleTime: 30_000 }));
-  const [layoutOpen, setLayoutOpen] = useState(false);
   const [experience, setExperience] = useState<Experience | null>(readExperience);
   const choose = (value: Experience) => {
     writeExperience(value);
@@ -168,6 +166,20 @@ export default function Welcome() {
     { label: t("welcome.stat.streak"), value: stats.streak ? t("welcome.stat.days", { count: stats.streak }) : null },
   ].filter((item): item is { label: string; value: string } => item.value !== null);
 
+  const welcomeLayout: PageLayoutOptions = {
+    title: t("welcome.layout.title"),
+    preset: layoutPrefs.layout.preset,
+    presets: [],
+    blocksLabel: t("welcome.layout.order"),
+    blocks: orderedOuter.map(tile => ({ id: tile.href, label: tile.title, visible: true, locked: true })),
+    extraToggles: [{ id: "stats", label: t("welcome.layout.stats"), visible: showStats }],
+    onPreset: layoutPrefs.setPreset,
+    onToggle: layoutPrefs.setVisible,
+    onReorder: layoutPrefs.setOrder,
+    onReset: layoutPrefs.reset,
+    custom: layoutPrefs.custom,
+    device: layoutPrefs.device,
+  };
   return (
     <div
       className={pageContainerClass(
@@ -219,27 +231,9 @@ export default function Welcome() {
               {t(`welcome.path.${id}.short`)}
             </Button>
           ))}
-          <Button variant="ghost" size="sm" aria-haspopup="dialog" aria-label={t("layout.open")} className="max-sm:ml-auto max-sm:px-2" onClick={() => setLayoutOpen(true)} icon={<LayoutGrid aria-hidden="true" />}>
-            <span className="max-sm:sr-only">{t("layout.open")}</span>
-          </Button>
+          <PageOptions layout={welcomeLayout} className="max-sm:ml-auto" />
         </div>
       </section>
-      <LayoutSheet
-        open={layoutOpen}
-        onOpenChange={setLayoutOpen}
-        title={t("welcome.layout.title")}
-        preset={layoutPrefs.layout.preset}
-        presets={[]}
-        blocksLabel={t("welcome.layout.order")}
-        blocks={orderedOuter.map(tile => ({ id: tile.href, label: tile.title, visible: true, locked: true }))}
-        extraToggles={[{ id: "stats", label: t("welcome.layout.stats"), visible: showStats }]}
-        onPreset={layoutPrefs.setPreset}
-        onToggle={layoutPrefs.setVisible}
-        onReorder={layoutPrefs.setOrder}
-        onReset={layoutPrefs.reset}
-        custom={layoutPrefs.custom}
-        device={layoutPrefs.device}
-      />
     </div>
   );
 }

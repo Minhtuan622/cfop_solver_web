@@ -1,4 +1,5 @@
 import { Check } from "@/components/ui/Icon";
+import { StatusFeedback } from "@/components/ui/StudioFeedback";
 import { LiveSolutionPreview } from "@/components/common/LiveSolutionPreview";
 import { LiveCaseHints } from "@/features/timer";
 import { hasSolutionPreview } from "@/lib/solutionNotation";
@@ -102,9 +103,9 @@ export function SolveEditDialog({ editor }: { editor: SolveEditor }) {
             ) : null}
             {editor.solutionError ? (
               <div className="col-span-12">
-                <div className="rounded-panel px-4 py-3 text-sm bg-danger-soft text-ink mb-0">
+                <StatusFeedback tone="danger" className="mb-0">
                   {editor.solutionError}
-                </div>
+                </StatusFeedback>
               </div>
             ) : null}
             <label className="col-span-12">

@@ -114,7 +114,7 @@ test("link chia sẻ mở lại đúng danh sách nước", async ({ page, conte
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/video");
   await importSession(page, solvedSession);
-  await page.getByRole("button", { name: "Thêm tuỳ chọn" }).click();
+  await page.getByRole("button", { name: "Tùy chọn", exact: true }).click();
   await page.getByTestId("video-share").click();
   const link = await page.evaluate(() => navigator.clipboard.readText());
   expect(link).toContain("#s=");
@@ -124,12 +124,12 @@ test("link chia sẻ mở lại đúng danh sách nước", async ({ page, conte
   await expect(page.getByTestId("video-move-list").locator("button")).toHaveCount(2);
 });
 
-test("sửa từng nước nằm trong menu ⋯", async ({ page }) => {
+test("sửa từng nước nằm trong nút Tùy chọn", async ({ page }) => {
   await page.goto("/video");
   await importSession(page, solvedSession);
   await expect(page.getByTestId("video-editor")).toHaveCount(0);
-  await page.getByRole("button", { name: "Thêm tuỳ chọn" }).click();
-  await page.getByRole("menuitem", { name: "Sửa từng nước" }).click();
+  await page.getByRole("button", { name: "Tùy chọn", exact: true }).click();
+  await page.getByRole("button", { name: "Sửa từng nước" }).click();
   await expect(page.getByTestId("video-editor")).toBeVisible();
 });
 

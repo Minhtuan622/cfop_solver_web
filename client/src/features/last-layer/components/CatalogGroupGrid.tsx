@@ -1,4 +1,5 @@
 import type { ComponentType } from "react";
+import { ProgressBar } from "@/components/ui/ProgressBar";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type {
   CatalogExplorerPreviewProps,
@@ -46,12 +47,7 @@ export function CatalogGroupGrid({
                   </small>
                 </span>
               </div>
-              <span className="bg-surface-3 mt-2 block h-1.5 max-sm:hidden w-full overflow-hidden rounded-full">
-                <span
-                  className="h-full rounded-full bg-primary transition-[width]"
-                  style={{ width: `${percent}%` }}
-                />
-              </span>
+              <ProgressBar value={percent} animated className="mt-2 w-full max-sm:hidden" />
             </button>
           </div>
         );

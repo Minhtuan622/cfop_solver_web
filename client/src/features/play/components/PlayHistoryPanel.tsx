@@ -1,7 +1,7 @@
 import { Trash2 } from "@/components/ui/Icon";
+import { PenaltyBadge } from "@/components/ui/Badge";
 import { IconButton, StatTile } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { cn } from "@/lib/utils";
 import {
   formatPlayTime,
   playEffectiveTime,
@@ -66,18 +66,7 @@ export function PlayHistoryPanel({
                 <span className="font-mono text-sm font-semibold tabular-nums text-ink">
                   {effective !== null ? formatPlayTime(effective) : "DNF"}
                 </span>
-                {entry.penalty !== "none" ? (
-                  <span
-                    className={cn(
-                      "rounded-full px-2 py-0.5 text-xs font-bold",
-                      entry.penalty === "+2"
-                        ? "bg-warning-soft text-ink"
-                        : "bg-danger-soft text-danger"
-                    )}
-                  >
-                    {entry.penalty}
-                  </span>
-                ) : null}
+                <PenaltyBadge penalty={entry.penalty} />
                 <span className="text-xs text-muted">
                   {t("play.movesLabel", { count: entry.moves })}
                 </span>

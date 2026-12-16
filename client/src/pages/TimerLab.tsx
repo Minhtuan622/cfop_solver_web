@@ -1,17 +1,15 @@
 import { cn } from "@/lib/utils";
-import { LayoutSheet } from "@/components/common/LayoutSheet";
+import { PageOptions, type PageLayoutOptions } from "@/components/common/PageOptions";
 import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
 import { pageContainerClass } from "@/components/ui/StudioUI";
 import {
   ClipboardCheck,
   BarChart3,
-  LayoutGrid,
   History,
-  MoreHorizontal,
   Timer,
   RefreshCw,
 } from "@/components/ui/Icon";
-import { OptionsGroup, OptionsRow, OptionsSheet } from "@/components/common/OptionsSheet";
+import { OptionsGroup, OptionsRow } from "@/components/common/OptionsSheet";
 import { Sheet } from "@/components/ui/Sheet";
 import { useSearch } from "wouter";
 import {
@@ -200,7 +198,6 @@ export default function TimerLab() {
   const { openReplay, openAnalysis, dialogs: replayDialogs } = useSolveReplay();
   /** Điện thoại: phiên, luyện case và thiết bị gom vào một menu để scramble, đồng hồ và ảnh xem trước gọn trong màn hình. */
   const [moreOpen, setMoreOpen] = useState(false);
-  const [layoutOpen, setLayoutOpen] = useState(false);
   const layoutPrefs = useLayoutPrefs("timer", TIMER_LAYOUT_BLOCKS);
   // Chỉ dựng một bản xem trước 3D: cột phải từ lg, dưới ô bấm giờ khi hẹp hơn.
   const [recentOpen, setRecentOpen] = useState(false);
@@ -720,6 +717,62 @@ export default function TimerLab() {
     )}
   </div>
   );
+  const timerOptions = (
+    <>
+      <OptionsGroup title={t("timer.session.label")}>{renderSessionBar("w-full")}</OptionsGroup>
+      {practiceEvent ? <OptionsGroup title={t("timer.practice.label")}>{practiceBar}</OptionsGroup> : null}
+      {!isMultiBlind ? <OptionsGroup title={t("timer.devices")}>{deviceBars}</OptionsGroup> : null}
+      {!isMultiBlind && !scrambleLoading && scramble ? (
+        <OptionsGroup title={t("timer.scrambleTools")}>
+          <div className="flex flex-col items-start gap-3">
+            <ScrambleSpeakButton scramble={scramble} />
+          </div>
+        </OptionsGroup>
+      ) : null}
+      <OptionsGroup title={t("timer.options.data")}>
+        <OptionsRow
+          icon={<ClipboardCheck aria-hidden="true" />}
+          label={t("timer.copy")}
+          onClick={() => {
+            setMoreOpen(false);
+            void navigator.clipboard?.writeText(
+              isMultiBlind
+                ? multiBlindScrambles.map((item, index) => `${index + 1}. ${item}`).join("\n")
+                : scramble
+            );
+          }}
+        />
+        <OptionsRow
+          icon={<History aria-hidden="true" />}
+          label={t("timer.recent.title")}
+          hint={t("timer.digestAo5", { value: metric(averages.ao5) })}
+          onClick={() => {
+            setMoreOpen(false);
+            setRecentOpen(true);
+          }}
+        />
+        <OptionsRow
+          icon={<BarChart3 aria-hidden="true" />}
+          label={t("timer.analyticsTitle")}
+          onClick={() => {
+            setMoreOpen(false);
+            setAnalyticsOpen(true);
+          }}
+        />
+      </OptionsGroup>
+    </>
+  );
+  const timerLayout: PageLayoutOptions = {
+    title: t("layout.title"),
+    preset: layoutPrefs.layout.preset,
+    blocks: layoutPrefs.orderedDefs.map(def => ({ id: def.id, label: t(`layout.block.${def.id}`), visible: layoutPrefs.isVisible(def.id) })),
+    onPreset: layoutPrefs.setPreset,
+    onToggle: layoutPrefs.setVisible,
+    onReorder: layoutPrefs.setOrder,
+    onReset: layoutPrefs.reset,
+    custom: layoutPrefs.custom,
+    device: layoutPrefs.device,
+  };
   return (
     <div>
       <div className={pageContainerClass("wide", "lg:pb-6 pad:lg:pb-2 desk:!pb-0")}>
@@ -756,15 +809,9 @@ export default function TimerLab() {
                   </Select>
                 </label>
                 {renderSessionBar("max-sm:hidden short:hidden")}
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  aria-haspopup="dialog"
-                  onClick={() => setMoreOpen(true)}
-                  icon={<MoreHorizontal aria-hidden="true" />}
-                >
-                  {t("timer.moreOptions")}
-                </Button>
+                <PageOptions layout={timerLayout} open={moreOpen} onOpenChange={setMoreOpen}>
+                  {timerOptions}
+                </PageOptions>
                 <Button
                   variant="ghost"
                   size="sm"
@@ -942,72 +989,6 @@ export default function TimerLab() {
               onDelete={setDeleteTarget}
             />
 
-            <OptionsSheet open={moreOpen} onOpenChange={setMoreOpen} title={t("timer.moreOptions")}>
-              <OptionsGroup title={t("timer.session.label")}>{renderSessionBar("w-full")}</OptionsGroup>
-              {practiceEvent ? <OptionsGroup title={t("timer.practice.label")}>{practiceBar}</OptionsGroup> : null}
-              {!isMultiBlind ? <OptionsGroup title={t("timer.devices")}>{deviceBars}</OptionsGroup> : null}
-              {!isMultiBlind && !scrambleLoading && scramble ? (
-                <OptionsGroup title={t("timer.scrambleTools")}>
-                  <div className="flex flex-col items-start gap-3">
-                    <ScrambleSpeakButton scramble={scramble} />
-                  </div>
-                </OptionsGroup>
-              ) : null}
-              <OptionsGroup title={t("layout.title")}>
-                <OptionsRow
-                  icon={<LayoutGrid aria-hidden="true" />}
-                  label={t("layout.open")}
-                  onClick={() => {
-                    setMoreOpen(false);
-                    setLayoutOpen(true);
-                  }}
-                />
-              </OptionsGroup>
-              <OptionsGroup title={t("timer.options.data")}>
-                <OptionsRow
-                  icon={<ClipboardCheck aria-hidden="true" />}
-                  label={t("timer.copy")}
-                  onClick={() => {
-                    setMoreOpen(false);
-                    void navigator.clipboard?.writeText(
-                      isMultiBlind
-                        ? multiBlindScrambles.map((item, index) => `${index + 1}. ${item}`).join("\n")
-                        : scramble
-                    );
-                  }}
-                />
-                <OptionsRow
-                  icon={<History aria-hidden="true" />}
-                  label={t("timer.recent.title")}
-                  hint={t("timer.digestAo5", { value: metric(averages.ao5) })}
-                  onClick={() => {
-                    setMoreOpen(false);
-                    setRecentOpen(true);
-                  }}
-                />
-                <OptionsRow
-                  icon={<BarChart3 aria-hidden="true" />}
-                  label={t("timer.analyticsTitle")}
-                  onClick={() => {
-                    setMoreOpen(false);
-                    setAnalyticsOpen(true);
-                  }}
-                />
-              </OptionsGroup>
-            </OptionsSheet>
-            <LayoutSheet
-              open={layoutOpen}
-              onOpenChange={setLayoutOpen}
-              title={t("layout.title")}
-              preset={layoutPrefs.layout.preset}
-              blocks={layoutPrefs.orderedDefs.map(def => ({ id: def.id, label: t(`layout.block.${def.id}`), visible: layoutPrefs.isVisible(def.id) }))}
-              onPreset={layoutPrefs.setPreset}
-              onToggle={layoutPrefs.setVisible}
-              onReorder={layoutPrefs.setOrder}
-              onReset={layoutPrefs.reset}
-              custom={layoutPrefs.custom}
-              device={layoutPrefs.device}
-            />
             <Sheet open={analyticsOpen} onOpenChange={setAnalyticsOpen} title={t("timer.analyticsTitle")}>
               {renderAnalytics(true)}
             </Sheet>

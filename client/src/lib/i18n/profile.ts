@@ -70,6 +70,7 @@ export const profileWords: Dictionary = {
   "profile.syncConflict": ["Dữ liệu trên cloud liên tục thay đổi ở thiết bị khác. Hãy thử đồng bộ lại.", "The cloud data keeps changing on another device. Please sync again."],
 
   "profile.wcaOpen": ["Mở WCA", "Open WCA"],
+  "profile.options.account": ["Tài khoản", "Account"],
   "profile.wcaIdLabel": ["WCA ID", "WCA ID"],
   "profile.wcaIdPlaceholder": ["Ví dụ: 2016ABCD01", "For example: 2016ABCD01"],
   "profile.wcaLookup": ["Tra cứu WCA ID", "Look up WCA ID"],

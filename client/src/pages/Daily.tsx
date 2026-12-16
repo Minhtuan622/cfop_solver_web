@@ -2,11 +2,11 @@ import { useRef, useState } from "react";
 import { PuzzleScramblePreview } from "@/components/common/PuzzleScramblePreview";
 import { SolveTimer, type TimerCompletion } from "@/components/common/SolveTimer";
 import { Button, buttonClass } from "@/components/ui/Button";
-import { ChevronDown, ChevronUp, Flame, LayoutGrid, Trophy } from "@/components/ui/Icon";
-import { LayoutSheet } from "@/components/common/LayoutSheet";
+import { ChevronDown, ChevronUp, Flame, Trophy } from "@/components/ui/Icon";
+import { PageOptions, type PageLayoutOptions } from "@/components/common/PageOptions";
 import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
 import { Select } from "@/components/ui/Select";
-import { EmptyState, IconButton, PageHeader, PendingButton, SectionCard, SkeletonList, StatusFeedback, pageContainerClass } from "@/components/ui/StudioUI";
+import { EmptyState, PageHeader, PendingButton, SectionCard, SkeletonList, StatusFeedback, pageContainerClass } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
 import { formatSolveTime } from "@/lib/solveHistory";
@@ -60,8 +60,19 @@ export default function Daily() {
     onError: failure => setError(errorMessage(failure, t)),
   }));
 
-  const [layoutOpen, setLayoutOpen] = useState(false);
   const layoutPrefs = useLayoutPrefs("daily", DAILY_LAYOUT_BLOCKS);
+  const dailyLayout: PageLayoutOptions = {
+    title: t("daily.layout.title"),
+    preset: layoutPrefs.layout.preset,
+    presets: DAILY_PRESETS,
+    blocks: layoutPrefs.orderedDefs.map(def => ({ id: def.id, label: t(`daily.layout.${def.id}`), visible: layoutPrefs.isVisible(def.id) })),
+    onPreset: layoutPrefs.setPreset,
+    onToggle: layoutPrefs.setVisible,
+    onReorder: layoutPrefs.setOrder,
+    onReset: layoutPrefs.reset,
+    custom: layoutPrefs.custom,
+    device: layoutPrefs.device,
+  };
 
   const entry = today.data?.events.find(item => item.eventId === eventId);
   const signedIn = Boolean(account.data);
@@ -105,7 +116,7 @@ export default function Daily() {
           </span>
         </p>
       ) : null}
-      <IconButton label={t("layout.open")} icon={<LayoutGrid aria-hidden="true" />} onClick={() => setLayoutOpen(true)} className="inline-flex size-9 shrink-0 items-center justify-center rounded-full text-muted transition hover:bg-surface-2" />
+      <PageOptions layout={dailyLayout} className="shrink-0" />
       </div>
 
       <div className="mb-6 flex items-center justify-center gap-2 max-sm:hidden short:!hidden pad:mb-4 desk:mb-4 desk:shrink-0">
@@ -129,7 +140,7 @@ export default function Daily() {
           </Button>
         ))}
       </div>
-      <IconButton label={t("layout.open")} icon={<LayoutGrid aria-hidden="true" />} onClick={() => setLayoutOpen(true)} className="inline-flex size-9 shrink-0 items-center justify-center rounded-full text-muted transition hover:bg-surface-2" />
+      <PageOptions layout={dailyLayout} className="shrink-0" />
       </div>
 
       <div className="grid gap-6 max-sm:gap-3 sm:gap-8 lg:grid-cols-12 lg:items-start lg:gap-x-12 desk:lg:min-h-0 desk:lg:flex-1 desk:lg:grid-rows-[auto_minmax(0,1fr)] desk:lg:gap-y-6">
@@ -286,20 +297,6 @@ export default function Daily() {
           })}
         </div>
       </div>
-      <LayoutSheet
-        open={layoutOpen}
-        onOpenChange={setLayoutOpen}
-        title={t("daily.layout.title")}
-        preset={layoutPrefs.layout.preset}
-        presets={DAILY_PRESETS}
-        blocks={layoutPrefs.orderedDefs.map(def => ({ id: def.id, label: t(`daily.layout.${def.id}`), visible: layoutPrefs.isVisible(def.id) }))}
-        onPreset={layoutPrefs.setPreset}
-        onToggle={layoutPrefs.setVisible}
-        onReorder={layoutPrefs.setOrder}
-        onReset={layoutPrefs.reset}
-        custom={layoutPrefs.custom}
-        device={layoutPrefs.device}
-      />
     </div>
   );
 }

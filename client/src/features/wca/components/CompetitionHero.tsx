@@ -1,4 +1,5 @@
 import { Link } from "wouter";
+import { ProgressBar } from "@/components/ui/ProgressBar";
 import { ExternalLink, GeoAlt } from "@/components/ui/Icon";
 import { buttonClass } from "@/components/ui/Button";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -80,9 +81,7 @@ function SpotsBar({ info }: { info: CompetitionInfo }) {
       <span>{full ? t("wca.mine.full") : left === null ? t("wca.mine.limitValue", { count: limit }) : t("wca.mine.spotsLeft", { count: left })}</span>
       {taken !== null ? (
         <>
-          <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-surface-2" role="img" aria-label={`${taken}/${limit}`}>
-            <span className={cn("block h-full rounded-full", full ? "bg-danger" : percent >= 85 ? "bg-warning" : "bg-primary")} style={{ width: `${percent}%` }} />
-          </span>
+          <ProgressBar value={taken} max={limit} label={`${taken}/${limit}`} valueText={`${taken}/${limit}`} track="surface-2" tone={full ? "danger" : percent >= 85 ? "warning" : "primary"} className="mt-2" />
           <span className="mt-1 block text-xs font-normal tabular-nums text-muted">
             {taken}/{limit}
             {info.waitingListCount ? ` · ${t("wca.mine.waitingList", { count: info.waitingListCount })}` : ""}

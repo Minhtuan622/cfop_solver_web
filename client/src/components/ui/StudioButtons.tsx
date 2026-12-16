@@ -3,6 +3,8 @@ import {
   type ReactNode,
 } from "react";
 import { cn } from "@/lib/utils";
+import { buttonClass, type ButtonSize, type ButtonVariant } from "./Button";
+import { Spinner } from "./Spinner";
 
 export type IconButtonProps = Omit<
   ButtonHTMLAttributes<HTMLButtonElement>,
@@ -39,6 +41,9 @@ export function IconButton({
 
 export type PendingButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   pending?: boolean;
+  /** Kiểu nút chung (giống `Button`); bỏ trống thì chỉ dùng `className`. */
+  variant?: ButtonVariant;
+  size?: ButtonSize;
 };
 
 export function PendingButton({
@@ -46,20 +51,19 @@ export function PendingButton({
   disabled,
   className,
   children,
+  variant,
+  size,
   ...rest
 }: PendingButtonProps) {
   return (
     <button
-      className={cn("inline-flex items-center justify-center gap-2", className)}
+      className={cn(variant || size ? buttonClass(variant, size) : "inline-flex items-center justify-center gap-2", className)}
       disabled={disabled || pending}
       aria-busy={pending || undefined}
       {...rest}
     >
       {pending ? (
-        <span
-          className="h-4 w-4 animate-spin rounded-full"
-          aria-hidden="true"
-        />
+        <Spinner />
       ) : null}
       {children}
     </button>

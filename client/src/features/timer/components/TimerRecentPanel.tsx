@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { PenaltyBadge } from "@/components/ui/Badge";
 import { SolveActionsMenu } from "@/components/common/SolveActionsMenu";
 import { ChevronUp } from "@/components/ui/Icon";
 import { Sheet } from "@/components/ui/Sheet";
@@ -80,7 +81,7 @@ function RecentRow({
         {scramble}
       </span>
       {entry.penalty === "+2" ? (
-        <span className="rounded-full bg-warning-soft px-2 py-0.5 text-xs font-semibold leading-none text-ink">+2</span>
+        <PenaltyBadge penalty="+2" />
       ) : null}
       <SolveActionsMenu entry={entry} onPenalty={onPenalty} onEdit={onEdit} onDelete={onDelete} />
     </li>

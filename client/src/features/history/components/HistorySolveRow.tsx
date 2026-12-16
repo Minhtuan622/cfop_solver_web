@@ -1,4 +1,5 @@
 import { SolveActionsMenu } from "@/components/common/SolveActionsMenu";
+import { Badge, PenaltyBadge } from "@/components/ui/Badge";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { formatSolveResult, type SolveHistoryEntry, type SolvePenalty } from "@/lib/solveHistory";
@@ -67,13 +68,11 @@ export function HistorySolveRow({
         </span>
         <span className="flex-1 md:hidden" />
         {showEvent ? (
-          <span className="hidden shrink-0 rounded-full bg-surface-2 px-2 py-0.5 text-xs font-semibold leading-none text-muted sm:inline">
+          <Badge className="hidden sm:inline-flex">
             {timerEventLabel(normalizeTimerEventId(item.eventId), language)}
-          </span>
+          </Badge>
         ) : null}
-        {item.penalty === "+2" ? (
-          <span className="shrink-0 rounded-full bg-warning-soft px-2 py-0.5 text-xs font-semibold leading-none text-ink">+2</span>
-        ) : null}
+        {item.penalty === "+2" ? <PenaltyBadge penalty="+2" /> : null}
       </button>
       <SolveActionsMenu entry={item} onPenalty={onPenalty} onEdit={onEdit} onDelete={onDelete} />
     </li>

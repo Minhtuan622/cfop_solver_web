@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { ProgressBar } from "@/components/ui/ProgressBar";
 import { CubeNet } from "@/components/common/CubeNet";
 import { Button } from "@/components/ui/Button";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -232,9 +233,7 @@ function StudyStepSession({
                     <span className="text-xs text-muted max-md:hidden short:hidden">{t(item.descKey)}</span>
                     {item.family ? (
                       <>
-                        <span className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-surface-3 max-md:hidden short:hidden pad:hidden" aria-hidden="true">
-                          <span className="block h-full rounded-full bg-primary" style={{ width: `${percent}%` }} />
-                        </span>
+                        <ProgressBar value={percent} className="mt-1 w-full max-md:hidden short:hidden pad:hidden" />
                         <span className="text-xs tabular-nums text-muted max-md:whitespace-nowrap short:whitespace-nowrap">
                           {t("study.laneProgress", { mastered: info.mastered, total: info.total })}
                           {info.due > 0 ? (

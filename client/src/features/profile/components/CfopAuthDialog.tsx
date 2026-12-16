@@ -1,4 +1,5 @@
 import type { FormEvent } from "react";
+import { StatusFeedback } from "@/components/ui/StudioFeedback";
 import { X } from "@/components/ui/Icon";
 import {
   Dialog,
@@ -190,12 +191,9 @@ export function CfopAuthDialog({
               </div>
             ) : null}
             {error ? (
-              <div
-                className="rounded-panel px-4 py-3 text-sm bg-danger-soft text-ink mt-4 mb-0"
-                role="alert"
-              >
+              <StatusFeedback tone="danger" className="mt-4 mb-0">
                 {error}
-              </div>
+              </StatusFeedback>
             ) : null}
           </div>
           <DialogFooter className="flex-wrap justify-end gap-2">

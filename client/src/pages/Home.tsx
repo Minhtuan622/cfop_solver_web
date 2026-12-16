@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Spinner } from "@/components/ui/Spinner";
 import { Button } from "@/components/ui/Button";
-import { PillTabs, RoundButton } from "@/components/ui/DesignSystem";
-import { MoreHorizontal } from "@/components/ui/Icon";
+import { PillTabs } from "@/components/ui/DesignSystem";
+import { OptionsButton } from "@/components/common/PageOptions";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { StatusFeedback, pageGutterClass } from "@/components/ui/StudioUI";
 import { CubeNet, SOLVED_STATE } from "@/components/common/CubeNet";
@@ -648,12 +649,7 @@ export default function Home() {
         />
         {mode === "state" ? (
           phone ? (
-            <RoundButton
-              label={t("timer.moreOptions")}
-              icon={<MoreHorizontal />}
-              aria-haspopup="dialog"
-              onClick={() => setInputMenuOpen(true)}
-            />
+            <OptionsButton expanded={inputMenuOpen} onClick={() => setInputMenuOpen(true)} />
           ) : (
             <Button type="button" variant="ghost" size="sm" disabled={loading} onClick={tryRandomCube}>
               {t("solverWizard.tryRandom")}
@@ -729,7 +725,7 @@ export default function Home() {
     <div className="flex flex-col items-start gap-4 rounded-card bg-surface p-6 sm:p-8" role="status" aria-live="polite">
       {loading ? (
         <>
-          <span className="inline-block size-6 animate-spin rounded-full" aria-hidden="true" />
+          <Spinner className="size-6 text-primary" />
           <strong>{t("solverWizard.follow.loading")}</strong>
           <p className="mb-0 text-muted">{t("solverWizard.follow.loadingHint")}</p>
           <Button type="button" variant="danger" size="md" onClick={cancelSolver}>

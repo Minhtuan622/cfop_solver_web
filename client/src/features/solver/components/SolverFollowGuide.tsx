@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { ProgressBar } from "@/components/ui/ProgressBar";
 import { MoreHorizontal } from "@/components/ui/Icon";
 import { RoundButton } from "@/components/ui/DesignSystem";
 import { OptionsGroup, OptionsSheet } from "@/components/common/OptionsSheet";
@@ -100,16 +101,7 @@ export function SolverFollowGuide({
 
       {notice}
 
-      <div
-        className="h-1.5 w-full overflow-hidden rounded-full bg-surface-3"
-        role="progressbar"
-        aria-label={t("solverWizard.follow.progress")}
-        aria-valuenow={percent}
-        aria-valuemin={0}
-        aria-valuemax={100}
-      >
-        <div className="h-full rounded-full bg-primary" style={{ width: `${percent}%` }} />
-      </div>
+      <ProgressBar value={percent} label={t("solverWizard.follow.progress")} className="w-full" />
 
       <ol className="m-0 flex list-none flex-wrap gap-2 p-0" data-testid="follow-moves">
         {step.moves.map((move, index) => {

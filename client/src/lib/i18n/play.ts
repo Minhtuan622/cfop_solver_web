@@ -72,6 +72,7 @@ export const playWords: Dictionary = {
   "play.options.puzzle": ["Loại khối", "Puzzle"],
   "play.options.history": ["Lịch sử", "History"],
   "play.options.keys": ["Phím tắt", "Shortcuts"],
+  "play.options.pad": ["Bàn nút xoay", "Move pad"],
   "play.resetCube": ["Về khối giải được", "Reset to solved"],
 
   "play.inspectionLabel": ["15 giây kiểm tra (WCA)", "15s inspection (WCA)"],

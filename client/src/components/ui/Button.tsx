@@ -1,5 +1,6 @@
 import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { Spinner } from "./Spinner";
 
 export type ButtonVariant =
   | "primary"
@@ -85,10 +86,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       {...rest}
     >
       {loading ? (
-        <span
-          className="h-4 w-4 animate-spin rounded-full"
-          aria-hidden="true"
-        />
+        <Spinner />
       ) : (
         icon
       )}
