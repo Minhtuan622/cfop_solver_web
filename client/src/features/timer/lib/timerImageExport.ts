@@ -296,7 +296,7 @@ export function exportSolveImage(entry: SolveHistoryEntry, language: "vi" | "en"
   context.fillStyle = palette.muted;
   context.font = "600 21px monospace";
   context.fillText(
-    "CFOP SOLVER STUDIO · cfop-solver.studio",
+    "CFOP SOLVER STUDIO · cfopsolver.up.railway.app",
     width / 2,
     height - 40
   );

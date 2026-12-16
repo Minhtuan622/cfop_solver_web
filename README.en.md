@@ -7,7 +7,7 @@ Open-source web app to solve, practise, time and compete at CFOP (3×3 Rubik's C
 
 ## Demo
 
-Try the live app: [cfop-solver.studio](https://cfop-solver.studio) (if available).
+Try the live app: [cfopsolver.up.railway.app](https://cfopsolver.up.railway.app).
 
 ## Screenshots
 
