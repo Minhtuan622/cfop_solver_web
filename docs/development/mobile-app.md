@@ -6,7 +6,7 @@ App Android/iOS bọc bản web trong WebView bằng Capacitor. Mã định danh
 ## Cách app nói chuyện với backend
 
 - Backend vẫn chạy trên Railway. Build cho app phải có `VITE_API_BASE_URL` (URL tuyệt đối, không có `/` cuối),
-  ví dụ `https://cfopsolverweb-production.up.railway.app`.
+  ví dụ `https://cfopsolver.up.railway.app`.
 - Cookie chéo origin không ổn định trong WebView (đặc biệt iOS), nên app gửi `Authorization: Bearer <token>`.
   Khi đăng nhập/đăng ký, request có header `x-cfop-client: native` thì server trả thêm token trong header
   `x-cfop-session-token`; `client/src/lib/nativeApp.ts` lưu và gửi lại. Trình duyệt web không đổi gì (vẫn cookie httpOnly).
@@ -18,7 +18,7 @@ App Android/iOS bọc bản web trong WebView bằng Capacitor. Mã định danh
 Capacitor CLI 9 cần Node ≥ 24.
 
 ```bash
-VITE_API_BASE_URL=https://cfopsolverweb-production.up.railway.app pnpm cap:sync
+VITE_API_BASE_URL=https://cfopsolver.up.railway.app pnpm cap:sync
 ```
 
 Android (cần Android Studio hoặc Android SDK + JDK 21):
@@ -38,7 +38,7 @@ pnpm exec cap open ios
 Chuẩn bị chung (Node ≥ 24, đã `pnpm install`):
 
 ```bash
-VITE_API_BASE_URL=https://cfopsolverweb-production.up.railway.app pnpm cap:sync
+VITE_API_BASE_URL=https://cfopsolver.up.railway.app pnpm cap:sync
 ```
 
 ### Android
@@ -69,7 +69,7 @@ Server giữ mã trong bộ nhớ nên chỉ đúng khi chạy một instance (n
 Cần cấu hình thêm ở nhà cung cấp:
 
 - **Google** (Web client đang dùng cho `VITE_GOOGLE_CLIENT_ID`): thêm Authorized redirect URI
-  `https://cfopsolverweb-production.up.railway.app/api/native-auth/callback` (đổi host nếu dùng domain riêng).
+  `https://cfopsolver.up.railway.app/api/native-auth/callback` (đổi host nếu dùng domain riêng). Khi đổi tên miền, nhớ cập nhật lại URL này ở cả Google và Facebook, và build lại app với `VITE_API_BASE_URL` mới.
 - **Facebook**: thêm cùng URL vào Valid OAuth Redirect URIs, bật Client OAuth Login (luồng implicit `response_type=token`).
 - **WCA**: dùng lại `WCA_OAUTH_REDIRECT_URI` sẵn có, không cần thêm.
 

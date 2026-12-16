@@ -3,7 +3,7 @@
 import { spawnSync } from "node:child_process";
 
 if (!process.env.VITE_API_BASE_URL) {
-  console.error("Thiếu VITE_API_BASE_URL (ví dụ https://cfopsolverweb-production.up.railway.app).");
+  console.error("Thiếu VITE_API_BASE_URL (ví dụ https://cfopsolver.up.railway.app).");
   process.exit(1);
 }
 const run = (cmd, args) => {

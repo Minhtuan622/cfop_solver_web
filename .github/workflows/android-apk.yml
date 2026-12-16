@@ -7,7 +7,7 @@ on:
     inputs:
       api_base_url:
         description: URL API production (VITE_API_BASE_URL)
-        default: https://cfopsolverweb-production.up.railway.app
+        default: https://cfopsolver.up.railway.app
         required: true
 
 permissions:

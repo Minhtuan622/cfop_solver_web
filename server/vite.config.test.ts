@@ -45,11 +45,12 @@ describe("the site address in the page", () => {
     expect(out).not.toContain("cfop-solver.studio");
   });
 
-  it("falls back to the studio address when the variable is unset", () => {
+  it("falls back to the Railway address when the variable is unset", () => {
     delete process.env.VITE_SITE_URL;
     const out = transformed();
 
-    expect(out).toContain("https://cfop-solver.studio/");
+    expect(out).toContain("https://cfopsolver.up.railway.app/");
+    expect(out).not.toContain("cfop-solver.studio");
     expect(out).not.toContain("example.test");
   });
 });

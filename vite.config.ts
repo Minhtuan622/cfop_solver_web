@@ -64,7 +64,7 @@ export function cubingWorkerAliasPlugin(): Plugin {
 
 export function siteUrlPlugin(): Plugin {
   const siteUrl =
-    process.env.VITE_SITE_URL ?? environment.VITE_SITE_URL ?? "https://cfop-solver.studio/";
+    process.env.VITE_SITE_URL ?? environment.VITE_SITE_URL ?? "https://cfopsolver.up.railway.app/";
   const prefix = "https://cfop-solver.studio/";
   return {
     name: "cfop-site-url",

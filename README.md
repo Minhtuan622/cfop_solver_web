@@ -7,7 +7,7 @@
 
 ## Demo
 
-Thử ứng dụng trực tiếp: [cfop-solver.studio](https://cfop-solver.studio) (nếu có sẵn).
+Thử ứng dụng trực tiếp: [cfopsolver.up.railway.app](https://cfopsolver.up.railway.app).
 
 ## Ảnh chụp màn hình
 
