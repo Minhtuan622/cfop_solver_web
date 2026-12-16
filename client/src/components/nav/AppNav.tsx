@@ -102,7 +102,7 @@ function HorizontalNav({ bottom, path }: { bottom: boolean; path: string }) {
 
 const railItemClass = (active: boolean) =>
   cn(
-    "flex min-h-16 w-full shrink-0 flex-col items-center justify-center gap-1 rounded-2xl px-1 text-center text-xs font-semibold leading-tight transition-colors",
+    "flex h-[4.5rem] w-full shrink-0 flex-col items-center justify-center gap-1.5 rounded-2xl px-1 text-center text-xs font-semibold leading-tight transition-colors",
     active ? "bg-ink text-canvas" : "text-muted hover:bg-surface-2 hover:text-ink"
   );
 
@@ -118,12 +118,12 @@ function VerticalNav({ side, path }: { side: "left" | "right"; path: string }) {
       data-app-nav={side}
       aria-label={t("nav.main")}
       className={cn(
-        "fixed bottom-3 top-[calc(0.75rem+env(safe-area-inset-top))] z-40 flex w-[5.5rem] flex-col items-center gap-1 overflow-y-auto rounded-card bg-surface p-1.5 scroll-hidden",
+        "fixed bottom-3 top-[calc(0.75rem+env(safe-area-inset-top))] z-40 flex w-24 flex-col items-center gap-2 overflow-y-auto rounded-card bg-surface p-2 scroll-hidden",
         side === "left" ? "left-3" : "right-3"
       )}
     >
       <Link href={HOME.href} aria-current={homeActive ? "page" : undefined} className={railItemClass(homeActive)}>
-        <HomeIcon aria-hidden="true" className="text-xl" />
+        <HomeIcon aria-hidden="true" className="text-[1.375rem]" />
         <span className="max-w-full truncate">{t(HOME.labelKey)}</span>
       </Link>
       {NAV_GROUPS.map(group => {
@@ -133,7 +133,7 @@ function VerticalNav({ side, path }: { side: "left" | "right"; path: string }) {
           const active = item.active(path);
           return (
             <Link key={group.id} href={item.href} aria-current={active ? "page" : undefined} className={railItemClass(active)}>
-              <Icon aria-hidden="true" className="text-xl" />
+              <Icon aria-hidden="true" className="text-[1.375rem]" />
               <span className="max-w-full truncate">{t(group.labelKey)}</span>
             </Link>
           );
@@ -157,15 +157,15 @@ function VerticalNav({ side, path }: { side: "left" | "right"; path: string }) {
               active && "!bg-ink !text-canvas"
             )}
             button={
-              <span className="flex max-w-full flex-col items-center gap-1">
-                <Icon aria-hidden="true" className="text-xl" />
+              <span className="flex max-w-full flex-col items-center gap-1.5">
+                <Icon aria-hidden="true" className="text-[1.375rem]" />
                 <span className="max-w-full truncate">{t(group.labelKey)}</span>
               </span>
             }
           />
         );
       })}
-      <div className="mt-auto flex shrink-0 flex-col items-center gap-1 pt-2">
+      <div className="mt-auto flex shrink-0 flex-col items-center gap-2 pt-3">
         <AlertBell side={menuSide} align="end" />
         <NavUtilityMenu side={menuSide} align="end" />
       </div>
