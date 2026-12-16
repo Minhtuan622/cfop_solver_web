@@ -26,9 +26,10 @@ test("bộ giải không gọi CDN ngoài và vẫn giải được khi offline"
   const origin = new URL(page.url()).origin;
   for (const url of solverWasm) expect(new URL(url).origin).toBe(origin);
 
-  // Chờ trang tải xong các phần còn lại của bước giải (dev server nạp từng module
-  // khi cần) rồi mới tắt mạng. Nếu tắt mạng lúc một module đang tải dở, lần import
-  // đó có thể hỏng luôn trong phiên và lần giải offline sau không hiện được.
+  // Chờ mô hình 3D của bước giải tải xong rồi mới tắt mạng. Dev server nạp từng
+  // module khi cần, và cây module 3D có lúc ngừng gửi request hơn 500 ms giữa chừng
+  // nên chỉ chờ networkidle là chưa đủ (CI #1342): mạng tắt khi chunk 3D còn tải dở.
+  await expect(page.getByText(/Đang tải mô hình 3D/)).toHaveCount(0, { timeout: 60_000 });
   await page.waitForLoadState("networkidle");
   await context.setOffline(true);
   await page
@@ -43,6 +44,7 @@ test("bộ giải không gọi CDN ngoài và vẫn giải được khi offline"
 
   await expect(page.getByTestId("follow-moves")).toBeVisible({ timeout: 60_000 });
   await expect(page.getByText("Không thể chạy bộ giải")).toHaveCount(0);
+  await expect(page.getByText("Đã xảy ra lỗi không mong muốn")).toHaveCount(0);
   expect(cdnRequests).toEqual([]);
 
   await context.setOffline(false);

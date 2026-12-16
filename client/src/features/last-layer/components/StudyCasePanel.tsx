@@ -3,7 +3,8 @@ import { Spinner } from "@/components/ui/Spinner";
 import { OptionsGroup, OptionsRow, OptionsSheet } from "@/components/common/OptionsSheet";
 import { RoundButton } from "@/components/ui/DesignSystem";
 import { useMediaQuery } from "@/lib/useMediaQuery";
-import { lazy, Suspense, useState } from "react";
+import { useState } from "react";
+import { LazyPuzzle3DCanvas } from "@/components/common/LazyPuzzle3DCanvas";
 import { CaseDiagram } from "./CaseDiagram";
 import {
   SolveTimer,
@@ -16,11 +17,6 @@ import { invertAlgorithm } from "@/lib/fastCube";
 import { Button } from "@/components/ui/Button";
 import { CaseScrambleRow } from "@/features/case-study";
 import type { TimerEventId } from "@/lib/timerEvents";
-
-const Puzzle3DCanvas = lazy(async () => ({
-  default: (await import("@/features/puzzle-3d/components/Puzzle3DCanvas"))
-    .Puzzle3DCanvas,
-}));
 
 export type StudyCasePanelProps = {
   scrambleEvent?: TimerEventId;
@@ -181,20 +177,17 @@ export function StudyCasePanel({
               </div>
             ) : (
               <div className="relative h-64 w-full overflow-hidden rounded-xl bg-surface-2">
-                <Suspense
+                <LazyPuzzle3DCanvas
                   fallback={
                     <div className="flex h-64 items-center justify-center text-sm text-muted">
                       {t("twoByTwo.loading3d")}
                     </div>
                   }
-                >
-                  <Puzzle3DCanvas
-                    eventId="333"
-                    puzzle="3x3x3"
-                    scramble={invertAlgorithm(activeCase.algorithm)}
-                    language={language}
-                  />
-                </Suspense>
+                  eventId="333"
+                  puzzle="3x3x3"
+                  scramble={invertAlgorithm(activeCase.algorithm)}
+                  language={language}
+                />
               </div>
             )}
 
