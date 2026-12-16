@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import { bigint, boolean, foreignKey, index, int, json, mediumtext, mysqlEnum, mysqlTable, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/mysql-core";
 
 export const cfopAccounts = mysqlTable("cfop_accounts", {
@@ -156,7 +157,19 @@ export const cfopDailyResults = mysqlTable("cfop_daily_results", {
   penalty: mysqlEnum("penalty", ["none", "+2", "DNF"]).notNull().default("none"),
   flags: varchar("flags", { length: 80 }).notNull().default(""),
   submittedAt: timestamp("submittedAt").defaultNow().notNull(),
-}, (table) => [uniqueIndex("cfop_daily_results_account_day_event_unique").on(table.accountId, table.dateKey, table.eventId), index("cfop_daily_results_day_event_idx").on(table.dateKey, table.eventId, table.elapsedMs)]);
+  // Thời gian dùng để xếp hạng: +2 cộng 2 giây, DNF là số lớn nhất để luôn xếp cuối.
+  effectiveMs: int("effectiveMs").generatedAlwaysAs(sql`(case when \`penalty\` = 'DNF' then 2147483647 when \`penalty\` = '+2' then \`elapsedMs\` + 2000 else \`elapsedMs\` end)`, { mode: "stored" }),
+}, (table) => [uniqueIndex("cfop_daily_results_account_day_event_unique").on(table.accountId, table.dateKey, table.eventId), index("cfop_daily_results_rank_idx").on(table.dateKey, table.eventId, table.effectiveMs, table.accountId)]);
+
+/** Thành tích tốt nhất của mỗi tài khoản trong một tuần (thứ Hai đầu tuần), cập nhật mỗi lần nộp kết quả hằng ngày. */
+export const cfopDailyWeekBests = mysqlTable("cfop_daily_week_bests", {
+  id: int("id").autoincrement().primaryKey(),
+  accountId: int("accountId").notNull().references(() => cfopAccounts.id, { onDelete: "cascade" }),
+  weekStart: varchar("weekStart", { length: 10 }).notNull(),
+  eventId: varchar("eventId", { length: 16 }).notNull(),
+  bestMs: int("bestMs").notNull(),
+  days: int("days").notNull().default(1),
+}, (table) => [uniqueIndex("cfop_daily_week_bests_account_week_event_unique").on(table.accountId, table.weekStart, table.eventId), index("cfop_daily_week_bests_rank_idx").on(table.weekStart, table.eventId, table.bestMs, table.accountId)]);
 
 export const cfopDailyScrambles = mysqlTable("cfop_daily_scrambles", {
   id: int("id").autoincrement().primaryKey(),

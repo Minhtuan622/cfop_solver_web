@@ -25,6 +25,9 @@ export class TtlCache<T> {
       return undefined;
     }
     entry.touchedAt = now;
+    // Đưa về cuối Map để thứ tự chèn của Map luôn là thứ tự dùng gần nhất (LRU), khỏi phải sắp xếp khi dọn.
+    this.entries.delete(key);
+    this.entries.set(key, entry);
     return entry.value;
   }
 
@@ -35,16 +38,23 @@ export class TtlCache<T> {
     const existing = this.entries.get(key)?.pending;
     if (existing) return existing;
 
+    const marker: CacheEntry<T> = { expiresAt: Number.POSITIVE_INFINITY, touchedAt: now };
     const pending = load().then((value) => {
-      const timestamp = Date.now();
-      this.entries.set(key, { value, expiresAt: timestamp + this.options.ttlMs, touchedAt: timestamp });
-      this.evictIfNeeded();
+      // Nếu khoá đã bị xoá (invalidate) trong lúc đang tải thì không ghi giá trị cũ đè lại.
+      if (this.entries.get(key) === marker) {
+        const timestamp = Date.now();
+        this.entries.delete(key);
+        this.entries.set(key, { value, expiresAt: timestamp + this.options.ttlMs, touchedAt: timestamp });
+        this.evictIfNeeded();
+      }
       return value;
     }).catch((error) => {
-      this.entries.delete(key);
+      if (this.entries.get(key) === marker) this.entries.delete(key);
       throw error;
     });
-    this.entries.set(key, { pending, expiresAt: Number.POSITIVE_INFINITY, touchedAt: now });
+    marker.pending = pending;
+    this.entries.set(key, marker);
+    this.evictIfNeeded();
     return pending;
   }
 
@@ -57,11 +67,12 @@ export class TtlCache<T> {
     return { size: this.entries.size, keys: Array.from(this.entries.keys()) };
   }
 
+  /** Xoá mục dùng lâu nhất (đầu Map). O(1) mỗi lần thay vì sắp xếp toàn bộ cache. */
   private evictIfNeeded() {
     while (this.entries.size > this.maxEntries) {
-      const oldest = Array.from(this.entries.entries()).sort(([, left], [, right]) => left.touchedAt - right.touchedAt)[0];
-      if (!oldest) return;
-      this.entries.delete(oldest[0]);
+      const oldest = this.entries.keys().next();
+      if (oldest.done) return;
+      this.entries.delete(oldest.value);
     }
   }
 }
