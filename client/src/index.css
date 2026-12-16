@@ -429,10 +429,10 @@ html[data-kb="open"] [data-kb-hide] {
   padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
 }
 @utility pl-navrail {
-  padding-left: 6.75rem;
+  padding-left: 7.5rem;
 }
 @utility pr-navrail {
-  padding-right: 6.75rem;
+  padding-right: 7.5rem;
 }
 
 /* ---- Cảm ứng ----
