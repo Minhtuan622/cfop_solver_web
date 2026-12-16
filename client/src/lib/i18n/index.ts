@@ -8,6 +8,7 @@ import { infoWords } from "./info";
 import { learnWords } from "./learn";
 import { playWords } from "./play";
 import { privacyWords } from "./privacy";
+import { termsWords } from "./terms";
 import { profileWords } from "./profile";
 import { roomsWords } from "./rooms";
 import { settingsWords } from "./settings";
@@ -53,6 +54,7 @@ export const words: Dictionary = {
   ...playWords,
   ...infoWords,
   ...privacyWords,
+  ...termsWords,
   ...learnWords,
 };
 

@@ -28,9 +28,9 @@ import {
 } from "@/features/profile";
 import { initials } from "@/features/profile/lib/profilePresentation";
 import type { Theme } from "@/lib/theme";
-import { ABOUT, DONATE, PRIVACY, REPORT_BUG } from "@/components/nav/navDestinations";
+import { ABOUT, DONATE, PRIVACY, REPORT_BUG, TERMS } from "@/components/nav/navDestinations";
 
-const INFO_LINKS = [ABOUT, DONATE, REPORT_BUG, PRIVACY];
+const INFO_LINKS = [ABOUT, DONATE, REPORT_BUG, PRIVACY, TERMS];
 
 const THEMES: { value: Theme; icon: typeof SunFill }[] = [
   { value: "light", icon: SunFill },
