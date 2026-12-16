@@ -2,6 +2,16 @@ import { and, desc, eq, gt, lt, ne } from "drizzle-orm";
 import { CfopAccount, cfopAccountCloudStates, cfopAccountIdentities, cfopAccountSessions, cfopAccounts, cfopPasswordResetTokens, cfopWcaOauthStates } from "../../drizzle/schema";
 import { requireDb, getDb } from "./core";
 import { cfopAccountPublicSelect, cfopAccountWcaSelect } from "./accountSelectors";
+import { SessionCache } from "../infrastructure/sessionCache";
+
+/** Phiên → tài khoản, giữ ngắn trong tiến trình để mỗi request không phải hỏi MySQL. */
+export const sessionAccountCache = new SessionCache<CfopAccount>({
+  ttlMs: Math.max(0, Number(process.env.SESSION_CACHE_TTL_MS ?? 30_000)),
+  maxEntries: 50_000,
+});
+
+/** `lastSeenAt` chỉ cần chính xác tới vài phút; ghi mỗi request sẽ làm MySQL quá tải. */
+export const LAST_SEEN_REFRESH_MS = 5 * 60 * 1000;
 
 export async function findCfopAccountByEmail(email: string) {
   const db = await requireDb();
@@ -70,11 +80,13 @@ export async function unlinkCfopIdentity(accountId: number, provider: OAuthProvi
 export async function markCfopAccountSignedIn(accountId: number) {
   const db = await requireDb();
   await db.update(cfopAccounts).set({ lastSignedIn: new Date() }).where(eq(cfopAccounts.id, accountId));
+  sessionAccountCache.invalidateAccount(accountId);
 }
 
 export async function updateCfopAccountProfile(accountId: number, patch: { displayName: string; bio: string; goalMs: number | null }) {
   const db = await requireDb();
   await db.update(cfopAccounts).set({ ...patch, updatedAt: new Date() }).where(eq(cfopAccounts.id, accountId));
+  sessionAccountCache.invalidateAccount(accountId);
   const account = await findCfopAccountById(accountId);
   if (!account) throw new Error("Account not found after profile update");
   return account;
@@ -83,6 +95,7 @@ export async function updateCfopAccountProfile(accountId: number, patch: { displ
 export async function updateCfopAccountWcaId(accountId: number, wcaId: string | null) {
   const db = await requireDb();
   await db.update(cfopAccounts).set({ wcaId, updatedAt: new Date() }).where(eq(cfopAccounts.id, accountId));
+  sessionAccountCache.invalidateAccount(accountId);
   const account = await findCfopAccountById(accountId);
   if (!account) throw new Error("Account not found after WCA update");
   return account;
@@ -91,6 +104,7 @@ export async function updateCfopAccountWcaId(accountId: number, wcaId: string | 
 export async function updateCfopAccountAvatar(accountId: number, avatarUrl: string | null) {
   const db = await requireDb();
   await db.update(cfopAccounts).set({ avatarUrl: avatarUrl ?? "", updatedAt: new Date() }).where(eq(cfopAccounts.id, accountId));
+  sessionAccountCache.invalidateAccount(accountId);
   const account = await findCfopAccountById(accountId);
   if (!account) throw new Error("Account not found after avatar update");
   return account;
@@ -104,6 +118,7 @@ export async function updateCfopAccountPassword(accountId: number, passwordHash:
   } else {
     await db.delete(cfopAccountSessions).where(eq(cfopAccountSessions.accountId, accountId));
   }
+  sessionAccountCache.invalidateAccount(accountId);
 }
 
 export const MAX_SESSIONS_PER_ACCOUNT = 10;
@@ -120,11 +135,13 @@ export async function createCfopAccountSession(accountId: number, tokenHash: str
     sessions.shift();
   }
   await db.insert(cfopAccountSessions).values({ accountId, tokenHash, expiresAt, lastSeenAt: new Date(), ...meta });
+  sessionAccountCache.invalidateAccount(accountId);
 }
 
 export async function revokeOtherCfopAccountSessions(accountId: number, keepTokenHash: string) {
   const db = await requireDb();
   await db.delete(cfopAccountSessions).where(and(eq(cfopAccountSessions.accountId, accountId), ne(cfopAccountSessions.tokenHash, keepTokenHash)));
+  sessionAccountCache.invalidateAccount(accountId);
 }
 
 export async function listCfopAccountSessions(accountId: number) {
@@ -149,6 +166,7 @@ export async function listCfopAccountSessions(accountId: number) {
 export async function revokeCfopAccountSessionById(accountId: number, sessionId: number) {
   const db = await requireDb();
   await db.delete(cfopAccountSessions).where(and(eq(cfopAccountSessions.accountId, accountId), eq(cfopAccountSessions.id, sessionId)));
+  sessionAccountCache.invalidateAccount(accountId);
 }
 
 export async function cleanExpiredAuthData() {
@@ -160,19 +178,32 @@ export async function cleanExpiredAuthData() {
 }
 
 export async function findCfopAccountBySessionHash(tokenHash: string): Promise<CfopAccount | null> {
+  const cached = sessionAccountCache.get(tokenHash);
+  if (cached) return cached;
   const db = await getDb();
   if (!db) return null;
-  const session = (await db.select().from(cfopAccountSessions).where(and(eq(cfopAccountSessions.tokenHash, tokenHash), gt(cfopAccountSessions.expiresAt, new Date()))).limit(1))[0];
-  if (!session) return null;
-  const account = (await db.select().from(cfopAccounts).where(eq(cfopAccounts.id, session.accountId)).limit(1))[0] ?? null;
-  if (account) await db.update(cfopAccountSessions).set({ lastSeenAt: new Date() }).where(eq(cfopAccountSessions.id, session.id));
-  return account;
+  const generation = sessionAccountCache.generation();
+  const now = new Date();
+  // Một truy vấn JOIN thay cho hai truy vấn nối tiếp (phiên rồi tài khoản).
+  const row = (await db
+    .select({ account: cfopAccounts, sessionId: cfopAccountSessions.id, expiresAt: cfopAccountSessions.expiresAt, lastSeenAt: cfopAccountSessions.lastSeenAt })
+    .from(cfopAccountSessions)
+    .innerJoin(cfopAccounts, eq(cfopAccounts.id, cfopAccountSessions.accountId))
+    .where(and(eq(cfopAccountSessions.tokenHash, tokenHash), gt(cfopAccountSessions.expiresAt, now)))
+    .limit(1))[0];
+  if (!row) return null;
+  if (now.getTime() - row.lastSeenAt.getTime() >= LAST_SEEN_REFRESH_MS) {
+    await db.update(cfopAccountSessions).set({ lastSeenAt: now }).where(eq(cfopAccountSessions.id, row.sessionId));
+  }
+  sessionAccountCache.set(tokenHash, row.account.id, row.account, row.expiresAt.getTime(), generation);
+  return row.account;
 }
 
 export async function revokeCfopAccountSession(tokenHash: string) {
   const db = await getDb();
   if (!db) return;
   await db.delete(cfopAccountSessions).where(eq(cfopAccountSessions.tokenHash, tokenHash));
+  sessionAccountCache.invalidateToken(tokenHash);
 }
 
 export async function getCfopAccountCloudState(accountId: number) {
@@ -232,6 +263,7 @@ export async function consumeCfopPasswordResetToken(tokenHash: string, passwordH
   await db.update(cfopAccounts).set({ passwordHash, updatedAt: new Date() }).where(eq(cfopAccounts.id, reset.accountId));
   await db.delete(cfopAccountSessions).where(eq(cfopAccountSessions.accountId, reset.accountId));
   await db.delete(cfopPasswordResetTokens).where(eq(cfopPasswordResetTokens.id, reset.id));
+  sessionAccountCache.invalidateAccount(reset.accountId);
   return findCfopAccountById(reset.accountId);
 }
 
@@ -239,4 +271,5 @@ export async function consumeCfopPasswordResetToken(tokenHash: string, passwordH
 export async function deleteCfopAccount(accountId: number) {
   const db = await requireDb();
   await db.delete(cfopAccounts).where(eq(cfopAccounts.id, accountId));
+  sessionAccountCache.invalidateAccount(accountId);
 }

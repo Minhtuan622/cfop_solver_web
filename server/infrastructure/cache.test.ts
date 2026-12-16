@@ -24,4 +24,24 @@ describe("TtlCache", () => {
     await new Promise((resolve) => setTimeout(resolve, 10));
     await expect(cache.getOrSet("wca", async () => "refreshed")).resolves.toBe("refreshed");
   });
+
+  it("bỏ mục dùng lâu nhất khi đầy", async () => {
+    const cache = new TtlCache<string>({ ttlMs: 60_000, maxEntries: 2 });
+    await cache.getOrSet("a", async () => "1");
+    await cache.getOrSet("b", async () => "2");
+    expect(cache.get("a")).toBe("1");
+    await cache.getOrSet("c", async () => "3");
+    expect(cache.stats().keys).toEqual(["a", "c"]);
+  });
+
+  it("không ghi lại giá trị đang tải nếu khoá vừa bị xoá", async () => {
+    const cache = new TtlCache<string>({ ttlMs: 60_000 });
+    let release!: (value: string) => void;
+    const loading = cache.getOrSet("rank", () => new Promise<string>((resolve) => { release = resolve; }));
+    cache.invalidate("rank");
+    release("cũ");
+    await expect(loading).resolves.toBe("cũ");
+    expect(cache.get("rank")).toBeUndefined();
+  });
 });
+

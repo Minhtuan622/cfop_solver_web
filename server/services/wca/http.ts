@@ -20,16 +20,21 @@ export const WCA_GLOBAL_RATE_LIMIT: RateLimitRule = {
 const wcaCallerLimiter = new RateLimiter();
 const wcaGlobalLimiter = new RateLimiter();
 
+let lastPruneAt = 0;
+
+/** Dọn mục hết hạn tối đa mỗi giây một lần; khi vẫn đầy thì bỏ mục chèn sớm nhất (đầu Map), không sắp xếp. */
 function pruneCache() {
   const now = Date.now();
-  for (const [key, entry] of memoryCache.entries()) {
-    if (entry.expiresAt <= now && !entry.pending) memoryCache.delete(key);
+  if (memoryCache.size > MAX_CACHE_ENTRIES || now - lastPruneAt >= 1_000) {
+    lastPruneAt = now;
+    for (const [key, entry] of memoryCache.entries()) {
+      if (entry.expiresAt <= now && !entry.pending) memoryCache.delete(key);
+    }
   }
   while (memoryCache.size > MAX_CACHE_ENTRIES) {
-    const oldest = Array.from(memoryCache.entries()).sort(
-      ([, a], [, b]) => a.expiresAt - b.expiresAt
-    )[0];
-    if (oldest) memoryCache.delete(oldest[0]);
+    const oldest = memoryCache.keys().next();
+    if (oldest.done) return;
+    memoryCache.delete(oldest.value);
   }
 }
 

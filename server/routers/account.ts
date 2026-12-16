@@ -45,7 +45,8 @@ export async function resolveOAuthAccount(provider: OAuthProvider, identity: Goo
 }
 
 export const accountRouter = router({
-  me: publicProcedure.query(async ({ ctx }) => ctx.cfopAccount ? findCfopAccountPublicById(ctx.cfopAccount.id) : null),
+  // ctx.cfopAccount đã có đủ các trường công khai (đọc cùng lúc với phiên), không cần hỏi DB lần nữa.
+  me: publicProcedure.query(({ ctx }) => ctx.cfopAccount ?? null),
   googleConfigured: publicProcedure.query(() => Boolean(configuredGoogleClientId())),
   googleLogin: publicProcedure
     .input(z.object({ idToken: z.string().min(1).max(4096) }))
@@ -88,7 +89,7 @@ export const accountRouter = router({
     return findCfopAccountPublicById(account.id);
   }),
   logout: publicProcedure.mutation(async ({ ctx }) => { await clearCfopAccountBrowserSession(ctx.req, ctx.res); return { success: true } as const; }),
-  profile: cfopAccountProcedure.query(async ({ ctx }) => findCfopAccountPublicById(ctx.cfopAccount.id)),
+  profile: cfopAccountProcedure.query(({ ctx }) => ctx.cfopAccount),
   identities: cfopAccountProcedure.query(async ({ ctx }) => listCfopIdentities(ctx.cfopAccount.id)),
   linkIdentity: cfopAccountProcedure
     .input(z.object({ provider: z.enum(["google", "facebook"]), token: z.string().min(1).max(4096) }))

@@ -81,6 +81,25 @@ describe("RateLimiter", () => {
     limiter.consume("d", rule, 0);
     expect(limiter.consume("a", rule, 0).allowed).toBe(true);
   });
+
+  it("giữ đúng giới hạn với rất nhiều khoá mà không chậm dần", () => {
+    const limiter = new RateLimiter(1_000);
+    const rule = { limit: 1, windowMs: 60_000 };
+    const started = performance.now();
+    for (let index = 0; index < 50_000; index += 1) limiter.consume(`ip-${index}`, rule, index);
+    expect(limiter.size()).toBe(1_000);
+    expect(limiter.consume("ip-49999", rule, 50_000).allowed).toBe(false);
+    expect(performance.now() - started).toBeLessThan(2_000);
+  });
+
+  it("dọn bucket hết hạn", () => {
+    const limiter = new RateLimiter();
+    const rule = { limit: 1, windowMs: 100 };
+    limiter.consume("a", rule, 0);
+    limiter.consume("b", rule, 0);
+    limiter.consume("c", rule, 5_000);
+    expect(limiter.size()).toBe(1);
+  });
 });
 
 describe("clientAddress", () => {

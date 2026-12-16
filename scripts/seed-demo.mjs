@@ -212,6 +212,16 @@ export async function seed(db, { accounts: count = 100, days = 21 } = {}) {
     }
   }
   await insertMany(db, "INSERT IGNORE INTO cfop_daily_results (accountId, dateKey, eventId, elapsedMs, penalty, flags, submittedAt) VALUES ?", daily);
+  // Bảng xếp hạng tuần đọc từ cfop_daily_week_bests, nên dựng lại thành tích tốt nhất của tuần cho tài khoản demo.
+  if (people.length) {
+    await db.query(
+      `INSERT INTO cfop_daily_week_bests (accountId, weekStart, eventId, bestMs, days)
+       SELECT accountId, DATE_FORMAT(STR_TO_DATE(dateKey, '%Y-%m-%d') - INTERVAL WEEKDAY(STR_TO_DATE(dateKey, '%Y-%m-%d')) DAY, '%Y-%m-%d'), eventId, MIN(effectiveMs), COUNT(*)
+       FROM cfop_daily_results WHERE accountId IN (?) GROUP BY accountId, 2, eventId
+       ON DUPLICATE KEY UPDATE bestMs = VALUES(bestMs), days = VALUES(days)`,
+      [people.map(p => p.id)]
+    );
+  }
 
   // Phòng thi: hầu hết đã kết thúc, vài phòng đang chờ / đang thi.
   const roomCount = Math.max(6, Math.round(count / 4));

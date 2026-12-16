@@ -15,8 +15,12 @@ type Bucket = {
   resetAt: number;
 };
 
+/** Khoảng cách tối thiểu giữa hai lần quét bucket hết hạn. */
+const SWEEP_INTERVAL_MS = 1_000;
+
 export class RateLimiter {
   private readonly buckets = new Map<string, Bucket>();
+  private lastSweepAt = Number.NEGATIVE_INFINITY;
 
   constructor(private readonly maxBuckets = 10_000) {}
 
@@ -26,6 +30,8 @@ export class RateLimiter {
 
     if (!active) {
       const fresh: Bucket = { count: 1, resetAt: now + rule.windowMs };
+      // Xoá rồi chèn lại để bucket mới nhất luôn nằm cuối Map; bucket cũ nhất nằm đầu.
+      this.buckets.delete(key);
       this.buckets.set(key, fresh);
       this.evictIfNeeded(now);
       return {
@@ -81,17 +87,23 @@ export class RateLimiter {
     return this.buckets.size;
   }
 
+  /**
+   * Trước đây mỗi khoá mới đều quét toàn bộ Map và sắp xếp khi đầy, nên khi có rất nhiều IP
+   * thì mỗi request tốn O(n log n). Giờ chỉ quét bucket hết hạn tối đa mỗi giây một lần
+   * (hoặc khi đầy), và khi vẫn đầy thì bỏ bucket tạo sớm nhất ở đầu Map.
+   */
   private evictIfNeeded(now: number) {
-    for (const [key, bucket] of Array.from(this.buckets.entries())) {
-      if (bucket.resetAt <= now) this.buckets.delete(key);
+    const full = this.buckets.size > this.maxBuckets;
+    if (full || now - this.lastSweepAt >= SWEEP_INTERVAL_MS || now < this.lastSweepAt) {
+      this.lastSweepAt = now;
+      for (const [key, bucket] of this.buckets) {
+        if (bucket.resetAt <= now) this.buckets.delete(key);
+      }
     }
-    if (this.buckets.size <= this.maxBuckets) return;
     while (this.buckets.size > this.maxBuckets) {
-      const oldest = Array.from(this.buckets.entries()).sort(
-        ([, left], [, right]) => left.resetAt - right.resetAt
-      )[0];
-      if (!oldest) return;
-      this.buckets.delete(oldest[0]);
+      const oldest = this.buckets.keys().next();
+      if (oldest.done) return;
+      this.buckets.delete(oldest.value);
     }
   }
 }
