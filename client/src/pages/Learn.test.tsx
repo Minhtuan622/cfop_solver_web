@@ -30,19 +30,18 @@ describe("trang Giải Rubik", () => {
   it("/learn mở lộ trình", async () => {
     renderAt("/learn");
     expect(await screen.findByText("path-page")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Lộ trình" }).getAttribute("aria-current")).toBe("page");
+    expect(screen.queryAllByRole("link")).toHaveLength(0);
   });
 
   it.each(["/learn/solve"])("%s mở bộ giải", async path => {
     renderAt(path);
     expect(await screen.findByText("solver-page")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Giải khối" }).getAttribute("aria-current")).toBe("page");
+    expect(screen.queryByRole("tablist")).toBeNull();
   });
 
   it("/learn/review mở phần ôn tập", async () => {
     renderAt("/learn/review");
     expect(await screen.findByText("review-page")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Ôn tập" }).getAttribute("aria-current")).toBe("page");
-    expect(screen.getByRole("link", { name: "Giải khối" }).getAttribute("aria-current")).toBeNull();
+    expect(screen.queryAllByRole("link")).toHaveLength(0);
   });
 });

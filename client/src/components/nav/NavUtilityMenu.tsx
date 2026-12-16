@@ -77,7 +77,7 @@ const LANGUAGES = [
   { value: "en" as const, label: "English" },
 ];
 
-export function NavUtilityMenu() {
+export function NavUtilityMenu({ side, align }: { side?: "top" | "right" | "bottom" | "left"; align?: "start" | "end" } = {}) {
   const { language, setLanguage, t } = useLanguage();
   const { theme, setTheme } = useTheme();
   const session = useCfopAccountSession();
@@ -102,6 +102,8 @@ export function NavUtilityMenu() {
     <>
       <Dropdown
         id="cfop-utility-menu"
+        side={side}
+        align={align}
         label={t("nav.utilities")}
         title={t("nav.utilities")}
         menuLabel={t("nav.utilities")}

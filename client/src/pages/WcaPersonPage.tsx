@@ -27,9 +27,6 @@ export default function WcaPersonPage() {
         description={person ? `${person.wcaId} · ${flagEmoji(person.countryIso2)} ${person.countryName}` : undefined}
         actions={
           <>
-            <Link href="/wca?tab=rankings" className={buttonClass("secondary", "md")}>
-              {t("wcax.backToSearch")}
-            </Link>
             {person ? (
               <Link href={`/wca/compare?a=${person.wcaId}`} className={buttonClass("secondary", "md")}>
                 {t("wcax.compare.open")}

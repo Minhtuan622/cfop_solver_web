@@ -3,7 +3,6 @@ import type { Dictionary } from "./index";
 export const competitionWords: Dictionary = {
   "competition.leaderboard.title": ["Xếp hạng", "Rankings"],
   "competition.leaderboard.lead": ["Điểm từ các phòng thi đấu trong tuần và trong tháng.", "Points from competition rooms this week and this month."],
-  "competition.leaderboard.cta": ["Vào phòng thi", "Enter a room"],
 
 
   "competition.table.caption": ["Bảng xếp hạng người chơi", "Player leaderboard"],
@@ -61,7 +60,6 @@ export const competitionWords: Dictionary = {
   "competition.player.title": ["Lịch sử thi đấu của {name}", "Competition history of {name}"],
   "competition.player.description": ["Thành tích qua từng phòng và vòng thi.", "Results across rooms and rounds."],
   "competition.player.showMore": ["Xem thêm {count} phòng", "Show {count} more rooms"],
-  "competition.player.back": ["Quay lại xếp hạng", "Back to the leaderboard"],
   "competition.player.loading": ["Đang tải lịch sử thi đấu người chơi", "Loading the player history"],
   "competition.player.failedTitle": ["Không thể tải lịch sử", "Could not load the history"],
   "competition.player.failedDetail": [
@@ -116,7 +114,6 @@ export const competitionWords: Dictionary = {
   "competition.filter.points": ["{points} điểm", "{points} points"],
   "competition.teaser.title": ["Dẫn đầu tuần này", "Leading this week"],
   "competition.teaser.empty": ["Chưa có phòng nào hoàn tất tuần này.", "No finished rooms this week yet."],
-  "competition.teaser.viewAll": ["Xem bảng xếp hạng", "View rankings"],
   "competition.podium.label": ["Ba người dẫn đầu", "Top three"],
   "competition.filter.fullBoard": ["Xem bảng đầy đủ", "See the full leaderboard"],
 

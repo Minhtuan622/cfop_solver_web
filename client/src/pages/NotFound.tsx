@@ -1,11 +1,8 @@
 import { pageContainerClass } from "@/components/ui/StudioUI";
-import { AlertCircle, Home } from "@/components/ui/Icon";
-import { Button } from "@/components/ui/Button";
+import { AlertCircle } from "@/components/ui/Icon";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { useLocation } from "wouter";
 
 export default function NotFound() {
-  const [, setLocation] = useLocation();
   const { t } = useLanguage();
   return (
     <div className={pageContainerClass("wide")}>
@@ -16,15 +13,7 @@ export default function NotFound() {
           <h2 className="m-0 font-display text-3xl font-bold tracking-tight sm:text-5xl">
             {t("notFound.title")}
           </h2>
-          <p className="mb-6 mt-3 text-base text-muted sm:text-lg">{t("notFound.detail")}</p>
-          <Button
-            variant="secondary"
-            size="md"
-            icon={<Home className="text-base" />}
-            onClick={() => setLocation("/")}
-          >
-            {t("notFound.home")}
-          </Button>
+          <p className="mb-0 mt-3 text-base text-muted sm:text-lg">{t("notFound.detail")}</p>
         </div>
       </div>
     </div>

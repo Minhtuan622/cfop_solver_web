@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
-import { Link, useRoute } from "wouter";
-import { ArrowLeft, LayoutGrid } from "@/components/ui/Icon";
+import { useRoute } from "wouter";
+import { LayoutGrid } from "@/components/ui/Icon";
 import { RoundButton } from "@/components/ui/DesignSystem";
 import { LayoutSheet } from "@/components/common/LayoutSheet";
 import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
@@ -49,11 +49,7 @@ export default function WcaCompetitionPage() {
   const started = info ? info.startDate <= today : false;
   return (
     <div className={pageContainerClass("default", "flex flex-col gap-4 sm:gap-5")}>
-      <div className="flex items-center justify-between gap-3">
-        <Link href="/wca" className="inline-flex w-fit items-center gap-1 text-sm font-semibold text-muted hover:text-ink">
-          <ArrowLeft aria-hidden="true" className="text-base" />
-          {t("wcax.backToWca")}
-        </Link>
+      <div className="flex items-center justify-end gap-3">
         <RoundButton label={t("layout.open")} icon={<LayoutGrid />} aria-haspopup="dialog" onClick={() => setLayoutOpen(true)} />
       </div>
       {query.isLoading ? <SkeletonList rows={4} label={t("wcax.loading")} /> : null}

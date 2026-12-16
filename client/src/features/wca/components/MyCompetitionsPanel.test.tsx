@@ -97,7 +97,8 @@ describe("my WCA competitions", () => {
   it("asks visitors to sign in", () => {
     render(<MyCompetitionsPanel />);
     expect(screen.getByText(/Đăng nhập để xem giải/)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Mở trang hồ sơ/ })).toHaveAttribute("href", "/profile");
+    expect(screen.getByRole("button", { name: "Đăng nhập" })).toBeInTheDocument();
+    expect(screen.queryByRole("link")).toBeNull();
   });
 
   it("asks signed-in people without a WCA ID to link one", () => {

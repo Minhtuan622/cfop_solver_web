@@ -18,7 +18,6 @@ export const infoWords: Dictionary = {
     "Giải, luyện và thi đấu Rubik trong một nơi, miễn phí.",
     "Solve, practice and compete at Rubik in one place, for free.",
   ],
-  "about.hero.cta": ["Thử giải khối", "Try the solver"],
   "about.featureTitle.solve": ["Giải khối", "Solve"],
   "about.featureTitle.timer": ["Bấm giờ", "Timer"],
   "about.featureTitle.study": ["Học công thức", "Learn algorithms"],
@@ -81,8 +80,8 @@ export const infoWords: Dictionary = {
     "With friends who cube.",
   ],
   "donate.free.report": [
-    "Ghi lại lỗi gặp phải để mình sửa.",
-    "Tell us what broke so we can fix it.",
+    "Gặp lỗi thì ghi lại ở mục Báo lỗi trong nhóm Thông tin để mình sửa.",
+    "Found a bug? Tell us under Info, Report a bug, so we can fix it.",
   ],
   "donate.free.contribute": [
     "Mã nguồn, bản dịch hoặc tài liệu.",
@@ -114,8 +113,6 @@ export const infoWords: Dictionary = {
     "Chọn một phần để xem hướng dẫn chi tiết của phần đó.",
     "Pick a part to read its detailed guide.",
   ],
-  "guide.back": ["Hướng dẫn", "Guide"],
-  "guide.open": ["Mở trang", "Open page"],
   "guide.group.learn": ["Giải và học", "Solve and learn"],
   "guide.group.practice": ["Luyện tập", "Practice"],
   "guide.group.compete": ["Thi đấu", "Compete"],

@@ -4,7 +4,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { translate } from "@/lib/i18n";
 import Daily from "./Daily";
 
-vi.mock("@/components/common/CompetitionTabs", () => ({ CompetitionTabs: () => null }));
 vi.mock("@/components/common/SolveTimer", () => ({ SolveTimer: () => <div>timer</div> }));
 vi.mock("@/components/common/PuzzleScramblePreview", () => ({ PuzzleScramblePreview: () => null }));
 vi.mock("@/lib/trpc", async () =>

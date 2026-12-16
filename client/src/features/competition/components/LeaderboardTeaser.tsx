@@ -1,5 +1,4 @@
 import { Link } from "wouter";
-import { buttonClass } from "@/components/ui/Button";
 import { useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -19,12 +18,7 @@ export function LeaderboardTeaser({ className }: { className?: string }) {
   const mine = account.data ? players.find(player => player.accountId === account.data?.id) : undefined;
   return (
     <section className={cn("rounded-card bg-surface p-4 sm:p-5", className)} aria-label={t("competition.teaser.title")}>
-      <div className="flex items-baseline justify-between gap-3 px-1">
-        <h2 className="mb-0 text-base font-semibold tracking-tight text-ink">{t("competition.teaser.title")}</h2>
-        <Link href="/competition" className={buttonClass("link", "sm")}>
-          {t("competition.teaser.viewAll")} →
-        </Link>
-      </div>
+      <h2 className="mb-0 px-1 text-base font-semibold tracking-tight text-ink">{t("competition.teaser.title")}</h2>
       {query.isLoading ? (
         <p className="mb-0 mt-3 px-1 text-sm text-muted">{t("competition.loading")}</p>
       ) : top.length ? (

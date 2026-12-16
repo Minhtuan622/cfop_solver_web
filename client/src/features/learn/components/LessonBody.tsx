@@ -61,7 +61,8 @@ export function LessonBody({
       {demoItems.length ? <LessonDemo items={demoItems} puzzle={lesson.demo ?? "333"} /> : null}
 
       <div className="flex flex-wrap items-center gap-3">
-        {lesson.action ? (
+        {/* Chỉ giữ nút mở đúng nội dung của bài (khối mẫu, nhánh ôn riêng); trang chung thì mở từ thanh điều hướng. */}
+        {lesson.action && opensLessonContent(lesson.action.href) ? (
           <Link href={lesson.action.href} className={buttonClass("primary", "md")}>
             {t(lesson.action.labelKey)}
           </Link>
@@ -73,4 +74,9 @@ export function LessonBody({
       </div>
     </div>
   );
+}
+
+/** Link có tham số (vd `/learn/solve?k=…&s=…`) mở nội dung riêng của bài; link trơn chỉ là lối tắt sang một trang. */
+export function opensLessonContent(href: string) {
+  return href.includes("?");
 }

@@ -2,8 +2,7 @@ import { Download, FileUp } from "@/components/ui/Icon";
 import { PageHeader, StatusFeedback } from "@/components/ui/StudioUI";
 import type { TimerCompletion } from "@/components/common/SolveTimer";
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
-import { Link, useLocation } from "wouter";
-import { buttonClass } from "@/components/ui/Button";
+import { useLocation } from "wouter";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { StudySidebar } from "./StudySidebar";
 import { BldStudyLab } from "@/features/bld";
@@ -446,21 +445,6 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
             </>
     ) : null;
 
-  const catalogLink = (
-    <Link
-      href="/learn/catalog"
-      className="mt-6 flex items-center justify-between gap-3 rounded-card bg-surface px-5 py-4 transition-colors hover:bg-surface-2 sm:px-6 sm:py-5"
-    >
-      <span className="min-w-0">
-        <strong className="block text-base text-ink">{t("study.catalogTitle")}</strong>
-        <small className="text-muted">
-          {t("study.catalogSummary", { cases: catalog.length, groups: new Set(catalog.map(item => `${item.family}:${item.group}`)).size })}
-        </small>
-      </span>
-      <span className={buttonClass("soft", "sm")}>{t("study.catalog.open")}</span>
-    </Link>
-  );
-
   const body = (
     <>
       {studyView === "train" ? (
@@ -524,8 +508,6 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
               </PhoneCollapse>
             </div>
           </div>
-
-          {catalogLink}
         </>
       ) : studyLane === "cfop" ? (
         <div className="mt-6">

@@ -20,13 +20,13 @@ beforeEach(() => stubMatchMedia(false));
 afterEach(cleanup);
 
 describe("trang thông tin", () => {
-  it("Về chúng tôi: tiêu đề, nút hành động và bốn tính năng dẫn vào đúng trang", () => {
+  it("Về chúng tôi: tiêu đề, bốn tính năng chỉ để đọc, không có nút dẫn sang trang khác", () => {
     renderPage(<About />);
     expect(screen.getByRole("heading", { level: 1 }).textContent).toContain("Rubik");
-    expect(screen.getByRole("link", { name: /Thử giải khối/ }).getAttribute("href")).toBe("/learn");
     const features = screen.getByRole("region", { name: "Bạn có thể làm gì" });
-    const hrefs = within(features).getAllByRole("link").map(link => link.getAttribute("href"));
-    expect(hrefs).toEqual(["/learn/solve", "/timer", "/learn/review", "/rooms"]);
+    expect(within(features).queryAllByRole("link")).toHaveLength(0);
+    const internal = screen.queryAllByRole("link").filter(link => link.getAttribute("href")?.startsWith("/"));
+    expect(internal).toHaveLength(0);
     expect(screen.getAllByRole("link", { name: /Mở trên GitHub/ })).toHaveLength(2);
   });
 
@@ -44,7 +44,8 @@ describe("trang thông tin", () => {
     expect(screen.getByText("1903 4880 7190 11")).toBeTruthy();
     expect(screen.getByRole("link", { name: /Tặng một sao/ }).getAttribute("href")).toContain("github.com");
     expect(screen.getByRole("button", { name: /Chia sẻ/ })).toBeTruthy();
-    expect(screen.getByRole("link", { name: /Báo lỗi, góp ý/ }).getAttribute("href")).toBe("/report-bug");
+    expect(screen.getAllByText(/Báo lỗi, góp ý/).length).toBeGreaterThan(0);
+    expect(screen.queryByRole("link", { name: /Báo lỗi, góp ý/ })).toBeNull();
     expect(screen.getByRole("link", { name: /Đóng góp/ }).getAttribute("href")).toContain("/pulls");
   });
 

@@ -1,7 +1,7 @@
 import { LayoutSheet } from "@/components/common/LayoutSheet";
 import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
 import { useEffect, useMemo, useState } from "react";
-import { Link, useLocation } from "wouter";
+import { useLocation } from "wouter";
 import type { TimerCompletion } from "@/components/common/SolveTimer";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import {
@@ -39,7 +39,6 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { Button } from "@/components/ui/Button";
 import { buttonClass } from "@/components/ui/Button";
 import { requestSignIn } from "@/lib/signInRequest";
-import { CompetitionTabs } from "@/components/common/CompetitionTabs";
 import { ClipboardCheck, BoxArrowRight, LayoutGrid, MoreHorizontal, RotateCcw, Swords, Trash2 } from "@/components/ui/Icon";
 import { RoundButton } from "@/components/ui/DesignSystem";
 import { OptionsGroup, OptionsRow, OptionsSheet } from "@/components/common/OptionsSheet";
@@ -188,8 +187,7 @@ export default function Rooms() {
   if (!account.data)
     return (
       <div className={pageContainerClass("default")}>
-        <CompetitionTabs active="rooms" />
-        <PageHeader quiet className="mt-6" title={t("rooms.title")} description={t("rooms.lead")} />
+        <PageHeader quiet title={t("rooms.title")} description={t("rooms.lead")} />
         <div className="mx-auto max-w-xl rounded-card bg-surface px-4 py-5 text-center sm:px-6 sm:py-8">
           <span className="mx-auto grid size-12 place-items-center rounded-full bg-primary-soft text-primary">
             <Swords className="text-2xl" aria-hidden="true" />
@@ -200,9 +198,6 @@ export default function Rooms() {
             <button type="button" onClick={requestSignIn} className={buttonClass("primary", "md")}>
               {t("account.signIn")}
             </button>
-            <Link href="/competition" className={buttonClass("soft", "md")}>
-              {t("rooms.signIn.viewRankings")}
-            </Link>
           </div>
         </div>
         <LeaderboardTeaser className="mt-6 max-sm:hidden" />
@@ -211,8 +206,7 @@ export default function Rooms() {
   if (!code)
     return (
       <div className={pageContainerClass("wide", "max-md:pb-2")}>
-        <CompetitionTabs active="rooms" />
-        <PageHeader quiet className="mt-6" title={t("rooms.title")} description={t("rooms.lead")} />
+        <PageHeader quiet title={t("rooms.title")} description={t("rooms.lead")} />
         <div>
         <RoomLobby
           name={name}
@@ -365,8 +359,7 @@ export default function Rooms() {
   return (
     <>
       <div className={pageContainerClass("default")}>
-        <CompetitionTabs active="rooms" />
-        <div className="mb-4 mt-4 flex flex-wrap items-end justify-between gap-4">
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-muted text-sm mb-2">
               {competitionEventLabel(event, language)} ·{" "}

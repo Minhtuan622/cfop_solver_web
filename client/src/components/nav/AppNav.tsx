@@ -1,134 +1,174 @@
 import { Link, useLocation } from "wouter";
 import { useLanguage } from "@/contexts/LanguageContext";
-import type { AccountNavItem } from "@/features/profile/lib/accountNavItems";
-import {
-  ABOUT,
-  PRIVACY,
-  DONATE,
-  REPORT_BUG,
-  DAILY,
-  GUIDE,
-  HISTORY,
-  PLAY,
-  RANKINGS,
-  ROOMS,
-  LEARN,
-  TIMER,
-  VIDEO,
-  WCA,
-} from "@/components/nav/navDestinations";
+import { HOME, NAV_GROUPS, type NavGroup } from "@/components/nav/navDestinations";
 import { NavUtilityMenu } from "@/components/nav/NavUtilityMenu";
 import { AlertBell } from "@/features/alerts";
 import { NavOverflowMenu } from "@/components/nav/NavOverflowMenu";
 import { cn } from "@/lib/utils";
-import { useMediaQuery } from "@/lib/useMediaQuery";
+import type { TabletNavPosition } from "@/lib/navLayout";
 
-type NavLinkEntry = { kind: "link"; item: AccountNavItem };
-type NavGroupEntry = {
-  kind: "group";
-  id: string;
-  labelKey: string;
-  menuLabelKey: string;
-  items: AccountNavItem[];
-};
-
-// Tabs that belong together share one dropdown so the bar stays short.
-const navEntries: Array<NavLinkEntry | NavGroupEntry> = [
-  { kind: "link", item: LEARN },
-  {
-    kind: "group",
-    id: "cfop-practice-menu",
-    labelKey: "nav.group.practice",
-    menuLabelKey: "nav.group.practiceLabel",
-    items: [TIMER, HISTORY, VIDEO, PLAY],
-  },
-  {
-    kind: "group",
-    id: "cfop-compete-menu",
-    labelKey: "nav.group.compete",
-    menuLabelKey: "nav.group.competeLabel",
-    items: [DAILY, ROOMS, RANKINGS],
-  },
-  { kind: "link", item: WCA },
-  {
-    kind: "group",
-    id: "cfop-info-menu",
-    labelKey: "nav.info",
-    menuLabelKey: "nav.infoLabel",
-    items: [ABOUT, DONATE, GUIDE, REPORT_BUG, PRIVACY],
-  },
-];
-
-export function AppNav() {
+/**
+ * Navbar: chỗ chuyển trang duy nhất trên máy tính và máy tính bảng (điện thoại dùng thanh tab dưới).
+ * Máy tính luôn đặt ở trên; máy tính bảng đặt ở trên, dưới, trái hoặc phải theo Cài đặt.
+ */
+export function AppNav({ placement = "top" }: { placement?: TabletNavPosition }) {
   const [location] = useLocation();
-  const { t } = useLanguage();
   const [path] = location.split("?");
-  // Điện thoại: không có thanh trên; tài khoản, ngôn ngữ, giao diện nằm ở thẻ đầu sheet "Thêm".
-  const phone = useMediaQuery("(max-width: 767px)");
-  if (phone) return <div aria-hidden="true" className="pt-nav" />;
+  return placement === "left" || placement === "right" ? (
+    <VerticalNav side={placement} path={path} />
+  ) : (
+    <HorizontalNav bottom={placement === "bottom"} path={path} />
+  );
+}
 
+function BrandMark() {
   return (
-    <header data-focus-hide className="sticky top-0 z-40 bg-canvas px-3 pb-2 pt-nav sm:px-4 lg:px-6 short:fixed short:bottom-2 short:left-3 short:top-auto short:w-14 short:bg-transparent short:p-0">
-      <div className="mx-auto flex w-full max-w-[1600px] items-center gap-2 px-1 py-1 sm:px-2 lg:px-4 short:w-auto short:flex-col short:gap-1 short:rounded-2xl short:bg-surface short:p-1">
+    <span aria-hidden="true" className="grid h-10 w-10 shrink-0 grid-cols-2 gap-0.5 rounded-2xl bg-surface p-1.5">
+      <span className="rounded-md bg-phase-cross" />
+      <span className="rounded-md bg-phase-oll" />
+      <span className="rounded-md bg-phase-f2l" />
+      <span className="rounded-md bg-phase-pll" />
+    </span>
+  );
+}
+
+const linkClass = (active: boolean) =>
+  cn(
+    "flex items-center whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium transition",
+    active ? "bg-ink text-canvas" : "text-muted hover:bg-surface-2 hover:text-ink"
+  );
+
+function GroupEntry({ group, path, side }: { group: NavGroup; path: string; side: "top" | "bottom" }) {
+  const { t } = useLanguage();
+  if (group.items.length === 1) {
+    const item = group.items[0];
+    const active = item.active(path);
+    return (
+      <Link href={item.href} className={linkClass(active)} aria-current={active ? "page" : undefined}>
+        {t(item.labelKey)}
+      </Link>
+    );
+  }
+  return (
+    <NavOverflowMenu
+      id={`cfop-${group.id}-menu`}
+      labelKey={group.labelKey}
+      menuLabelKey={group.menuLabelKey}
+      items={group.items}
+      path={path}
+      side={side}
+    />
+  );
+}
+
+function HorizontalNav({ bottom, path }: { bottom: boolean; path: string }) {
+  const { t } = useLanguage();
+  const menuSide = bottom ? "top" : "bottom";
+  return (
+    <header
+      data-focus-hide
+      data-app-nav={bottom ? "bottom" : "top"}
+      data-kb-hide={bottom ? "" : undefined}
+      className={
+        bottom
+          ? "fixed inset-x-2 bottom-2 z-40 rounded-card bg-surface px-1 pt-1 pb-tabbar-bar"
+          : "sticky top-0 z-40 bg-canvas px-3 pb-2 pt-nav sm:px-4 lg:px-6"
+      }
+    >
+      <div className="mx-auto flex w-full max-w-[1600px] items-center gap-2 px-1 py-1 sm:px-2 lg:px-4">
         <Link
-          href="/"
-          className="group flex min-w-0 items-center gap-2.5 rounded-xl focus-visible:ring-4 focus-visible:ring-primary/20 short:hidden"
+          href={HOME.href}
+          className="group flex min-w-0 shrink-0 items-center gap-2.5 rounded-xl focus-visible:ring-4 focus-visible:ring-primary/20"
           aria-label={t("nav.brandLabel")}
         >
-          <span aria-hidden="true" className="grid h-10 w-10 shrink-0 grid-cols-2 gap-0.5 rounded-2xl bg-surface p-1.5">
-            <span className="rounded-md bg-phase-cross" />
-            <span className="rounded-md bg-phase-oll" />
-            <span className="rounded-md bg-phase-f2l" />
-            <span className="rounded-md bg-phase-pll" />
-          </span>
-          <span className="min-w-0">
-            <span className="block truncate font-display text-sm font-bold tracking-tight text-ink sm:text-lg">
-              {t("nav.brand")}
-            </span>
+          <BrandMark />
+          <span className="hidden min-w-0 truncate font-display text-lg font-bold tracking-tight text-ink lg:block">
+            {t("nav.brand")}
           </span>
         </Link>
-
-        {/* Dưới 1024px: điều hướng nằm ở thanh dưới (điện thoại) hoặc thanh dọc (tablet). */}
-        <nav
-          className="ml-auto hidden items-center gap-1 lg:flex"
-          aria-label={t("nav.main")}
-        >
-          {navEntries.map(entry => {
-            if (entry.kind === "group")
-              return (
-                <NavOverflowMenu
-                  key={entry.id}
-                  id={entry.id}
-                  labelKey={entry.labelKey}
-                  menuLabelKey={entry.menuLabelKey}
-                  items={entry.items}
-                  path={path}
-                />
-              );
-            const { item } = entry;
-            const active = item.active(path);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={cn(
-                  "flex items-center whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium transition",
-                  active
-                    ? "bg-ink text-canvas"
-                    : "text-muted hover:bg-surface-2 hover:text-ink"
-                )}
-                aria-current={active ? "page" : undefined}
-              >
-                {t(item.labelKey)}
-              </Link>
-            );
-          })}
+        <nav className="ml-auto flex min-w-0 items-center gap-1" aria-label={t("nav.main")}>
+          {NAV_GROUPS.map(group => (
+            <GroupEntry key={group.id} group={group} path={path} side={menuSide} />
+          ))}
         </nav>
-        <div className="ml-auto flex items-center gap-1 lg:ml-2 short:m-0 short:flex-col">
-          <AlertBell />
-          <NavUtilityMenu />
+        <div className="flex shrink-0 items-center gap-1 lg:ml-2">
+          <AlertBell side={menuSide} />
+          <NavUtilityMenu side={menuSide} />
         </div>
       </div>
     </header>
+  );
+}
+
+const railItemClass = (active: boolean) =>
+  cn(
+    "flex min-h-16 w-full shrink-0 flex-col items-center justify-center gap-1 rounded-2xl px-1 text-center text-xs font-semibold leading-tight transition-colors",
+    active ? "bg-ink text-canvas" : "text-muted hover:bg-surface-2 hover:text-ink"
+  );
+
+/** Navbar dọc cho máy tính bảng: icon trên, chữ dưới; nhóm nhiều trang mở menu sang bên cạnh. */
+function VerticalNav({ side, path }: { side: "left" | "right"; path: string }) {
+  const { t } = useLanguage();
+  const menuSide = side === "left" ? "right" : "left";
+  const homeActive = HOME.active(path);
+  const HomeIcon = HOME.icon;
+  return (
+    <nav
+      data-focus-hide
+      data-app-nav={side}
+      aria-label={t("nav.main")}
+      className={cn(
+        "fixed bottom-3 top-[calc(0.75rem+env(safe-area-inset-top))] z-40 flex w-[5.5rem] flex-col items-center gap-1 overflow-y-auto rounded-card bg-surface p-1.5 scroll-hidden",
+        side === "left" ? "left-3" : "right-3"
+      )}
+    >
+      <Link href={HOME.href} aria-current={homeActive ? "page" : undefined} className={railItemClass(homeActive)}>
+        <HomeIcon aria-hidden="true" className="text-xl" />
+        <span className="max-w-full truncate">{t(HOME.labelKey)}</span>
+      </Link>
+      {NAV_GROUPS.map(group => {
+        const Icon = group.icon;
+        if (group.items.length === 1) {
+          const item = group.items[0];
+          const active = item.active(path);
+          return (
+            <Link key={group.id} href={item.href} aria-current={active ? "page" : undefined} className={railItemClass(active)}>
+              <Icon aria-hidden="true" className="text-xl" />
+              <span className="max-w-full truncate">{t(group.labelKey)}</span>
+            </Link>
+          );
+        }
+        const active = group.items.some(item => item.active(path));
+        return (
+          <NavOverflowMenu
+            key={group.id}
+            id={`cfop-${group.id}-menu`}
+            labelKey={group.labelKey}
+            menuLabelKey={group.menuLabelKey}
+            items={group.items}
+            path={path}
+            side={menuSide}
+            align="start"
+            showChevron={false}
+            className="w-full shrink-0"
+            buttonClassName={cn(
+              railItemClass(active),
+              "!rounded-2xl !px-1 !py-0",
+              active && "!bg-ink !text-canvas"
+            )}
+            button={
+              <span className="flex max-w-full flex-col items-center gap-1">
+                <Icon aria-hidden="true" className="text-xl" />
+                <span className="max-w-full truncate">{t(group.labelKey)}</span>
+              </span>
+            }
+          />
+        );
+      })}
+      <div className="mt-auto flex shrink-0 flex-col items-center gap-1 pt-2">
+        <AlertBell side={menuSide} align="end" />
+        <NavUtilityMenu side={menuSide} align="end" />
+      </div>
+    </nav>
   );
 }

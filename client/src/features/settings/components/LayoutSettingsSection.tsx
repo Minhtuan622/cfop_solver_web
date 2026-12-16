@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { CFOP_CLOUD_SYNC_EVENT } from "@/lib/cloudSyncSignal";
-import { Link } from "wouter";
 import { Button } from "@/components/ui/Button";
 import { SectionCard } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -48,13 +47,7 @@ export function LayoutSettingsSection() {
           return (
             <li key={page.id} className="flex items-center gap-3 rounded-panel bg-surface-2 px-3 py-2">
               <div className="min-w-0 flex-1">
-                {page.href ? (
-                  <Link href={page.href} className="text-sm font-medium text-ink hover:underline">
-                    {label}
-                  </Link>
-                ) : (
-                  <span className="text-sm font-medium text-ink">{label}</span>
-                )}
+                <span className="text-sm font-medium text-ink">{label}</span>
                 <p className="m-0 text-xs text-muted">
                   {changed ? t("settings.layout.changed") : t("settings.layout.default")}
                   {saved ? ` · ${t("settings.layout.savedCount", { count: saved })}` : ""}

@@ -225,7 +225,6 @@ export const wcaWords: Dictionary = {
     "Liên kết WCA ID trong trang hồ sơ để xem các giải bạn đã, đang và sẽ tham gia.",
     "Link your WCA ID on the profile page to see the competitions you attended, are attending and will attend.",
   ],
-  "wca.mine.openProfile": ["Mở trang hồ sơ", "Open profile"],
   "wca.mine.loadFailed": ["Không tải được giải của bạn", "Could not load your competitions"],
   "wca.mine.loading": ["Đang tải giải của bạn…", "Loading your competitions…"],
   "wca.ongoing": ["Đang diễn ra", "Happening now"],

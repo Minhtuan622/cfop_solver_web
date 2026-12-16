@@ -10,6 +10,13 @@ export const shellWords: Dictionary = {
   "learn.tabs.label": ["Các phần của Giải Rubik", "Learn Rubik sections"],
   "learn.tabs.solve": ["Giải khối", "Solver"],
   "learn.tabs.review": ["Ôn tập", "Review"],
+  "nav.catalog": ["Thư viện công thức", "Algorithm library"],
+  "nav.position.label": ["Vị trí thanh điều hướng", "Navigation bar position"],
+  "nav.position.hint": ["Đặt thanh điều hướng ở cạnh nào của màn hình máy tính bảng.", "Which edge of the tablet screen the navigation bar sits on."],
+  "nav.position.top": ["Trên", "Top"],
+  "nav.position.bottom": ["Dưới", "Bottom"],
+  "nav.position.left": ["Trái", "Left"],
+  "nav.position.right": ["Phải", "Right"],
   "nav.timer": ["Bấm giờ", "Timer"],
   "nav.history": ["Kết quả", "History"],
   "nav.daily": ["Hằng ngày", "Daily"],
@@ -142,8 +149,7 @@ export const shellWords: Dictionary = {
   "language.english": ["Tiếng Anh", "English"],
 
   "notFound.title": ["Không tìm thấy trang", "Page Not Found"],
-  "notFound.detail": ["Trang không tồn tại hoặc đã được chuyển.", "This page does not exist or has been moved."],
-  "notFound.home": ["Về trang chủ", "Go home"],
+  "notFound.detail": ["Trang không tồn tại hoặc đã được chuyển. Bạn chọn trang khác trên thanh điều hướng nhé.", "This page does not exist or has been moved. Pick another page from the navigation bar."],
 
   "error.title": ["Đã xảy ra lỗi không mong muốn.", "An unexpected error occurred."],
   "error.detail": ["Tải lại trang để khôi phục ứng dụng.", "Reload the page to restore the application."],

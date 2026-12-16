@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ChangeEvent } from "react";
-import { Link } from "wouter";
 import { invertAlgorithm } from "@/lib/fastCube";
-import { Button, buttonClass } from "@/components/ui/Button";
+import { Button } from "@/components/ui/Button";
 import { Dropdown, DropdownItem, MENU_ITEM_CLASS } from "@/components/ui/Dropdown";
 import { Download, FileUp, Link2, MoreHorizontal, Pencil, RotateCcw } from "@/components/ui/Icon";
 import { pageContainerClass } from "@/components/ui/StudioUI";
@@ -296,14 +295,9 @@ export default function VideoAnalysis() {
                 {t("video.save")}
               </Button>
               {saved ? (
-                <>
-                  <Button type="button" variant="soft" onClick={() => setAnalysis(saved)}>
-                    {t("video.openAnalysis")}
-                  </Button>
-                  <Link href="/history" className={buttonClass("soft", "md")}>
-                    {t("nav.history")}
-                  </Link>
-                </>
+                <Button type="button" variant="soft" onClick={() => setAnalysis(saved)}>
+                  {t("video.openAnalysis")}
+                </Button>
               ) : null}
               <Dropdown
                 id="video-menu"

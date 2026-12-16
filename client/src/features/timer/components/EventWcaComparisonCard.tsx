@@ -1,4 +1,3 @@
-import { Link } from "wouter";
 import { type TimerEventId } from "@/lib/timerEvents";
 import { wcaRecordTargets, type WcaTimerComparisonRow } from "@/features/wca/lib/wcaTimerComparison";
 import { useQuery } from "@tanstack/react-query";
@@ -6,7 +5,6 @@ import { useTRPC } from "@/lib/trpc";
 import { formatSolveTime } from "@/lib/solveHistory";
 import { useLanguage } from "@/contexts/LanguageContext";
 
-import { buttonClass } from "@/components/ui/Button";
 
 import type { Translate } from "../lib/timerLabTypes";
 
@@ -72,21 +70,6 @@ export function EventWcaComparisonCard({
             </h2>
             <p className="text-sm text-muted mb-0">{t("timer.wcaHint")}</p>
           </div>
-          {hasWcaId ? (
-            <Link
-              href="/profile"
-              className={`${buttonClass("secondary", "sm")}`}
-            >
-              {t("timer.wcaProfile")}
-            </Link>
-          ) : (
-            <Link
-              href="/profile"
-              className={`${buttonClass("secondary", "sm")}`}
-            >
-              {t("timer.wcaLink")}
-            </Link>
-          )}
         </div>
         {!hasWcaId ? (
           <div className="rounded-panel px-4 py-3 text-sm bg-surface-2 text-ink mt-4 mb-0">

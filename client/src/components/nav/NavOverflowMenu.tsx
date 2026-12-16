@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Link } from "wouter";
 import { Dropdown, DropdownItem, MENU_ITEM_CLASS } from "@/components/ui/Dropdown";
 import { Check } from "@/components/ui/Icon";
@@ -12,6 +13,12 @@ export function NavOverflowMenu({
   id = "cfop-overflow-menu",
   labelKey = "nav.more",
   menuLabelKey = "nav.moreLabel",
+  side,
+  align,
+  className,
+  buttonClassName,
+  button,
+  showChevron,
 }: {
   items: readonly AccountNavItem[];
   path: string;
@@ -19,6 +26,14 @@ export function NavOverflowMenu({
   id?: string;
   labelKey?: string;
   menuLabelKey?: string;
+  side?: "top" | "right" | "bottom" | "left";
+  align?: "start" | "end";
+  className?: string;
+  /** Lớp cho nút; mặc định là nút chữ của navbar ngang (tô đậm khi đang ở một trang trong nhóm). */
+  buttonClassName?: string;
+  /** Nội dung nút; mặc định là tên nhóm. */
+  button?: ReactNode;
+  showChevron?: boolean;
 }) {
   const { t } = useLanguage();
   const anyActive = items.some(item => item.active(path));
@@ -28,13 +43,18 @@ export function NavOverflowMenu({
       id={id}
       menuLabel={t(menuLabelKey)}
       variant="nav"
-      className="w-full lg:w-auto"
-      buttonClassName={cn(
-        "w-full justify-between lg:w-auto lg:justify-center",
-        anyActive &&
-          "bg-ink! text-canvas! hover:bg-ink! hover:text-canvas! data-[state=open]:bg-ink! data-[state=open]:text-canvas!"
-      )}
-      button={<span>{t(labelKey)}</span>}
+      side={side}
+      align={align}
+      showChevron={showChevron}
+      className={className}
+      buttonClassName={
+        buttonClassName ??
+        cn(
+          anyActive &&
+            "bg-ink! text-canvas! hover:bg-ink! hover:text-canvas! data-[state=open]:bg-ink! data-[state=open]:text-canvas!"
+        )
+      }
+      button={button ?? <span>{t(labelKey)}</span>}
     >
       {items.map(item => {
         const active = item.active(path);

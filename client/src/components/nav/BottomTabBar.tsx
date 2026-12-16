@@ -6,14 +6,18 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
 import { MoreAccountCard } from "./MoreAccountCard";
 import { CfopAuthDialog, useCfopAccountSession } from "@/features/profile";
-import { useMediaQuery } from "@/lib/useMediaQuery";
 import { SIGN_IN_EVENT } from "@/lib/signInRequest";
 import { MORE_GROUPS, PRIMARY_TABS, type NavDestination } from "./navDestinations";
 
+// Điện thoại xoay ngang (short): màn thấp nên thanh gọn lại, chỉ còn icon, chữ vẫn đọc được bằng trình đọc màn hình.
 const TAB_CLASS =
-  "flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 text-xs font-semibold leading-tight whitespace-nowrap transition-colors";
+  "flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 text-xs font-semibold leading-tight whitespace-nowrap transition-colors short:min-h-10";
+const TAB_LABEL_CLASS = "short:sr-only";
 
-/** Thanh tab dưới cho điện thoại: bốn đích dùng nhiều nhất, còn lại trong sheet "Thêm". */
+/**
+ * Thanh tab dưới, chỉ có trên điện thoại (App chỉ gắn nó ở chế độ điện thoại):
+ * bốn đích dùng nhiều nhất, còn lại trong sheet "Thêm".
+ */
 export function BottomTabBar() {
   const [location] = useLocation();
   const path = location.split("?")[0];
@@ -22,15 +26,14 @@ export function BottomTabBar() {
   // Phiên tài khoản nằm ở đây (không trong sheet) để hộp thoại đăng nhập còn khi sheet đóng.
   const session = useCfopAccountSession();
   const showSession = session.show;
-  // Chỉ nghe yêu cầu đăng nhập khi là điện thoại; máy lớn đã có menu tài khoản ở thanh trên.
-  const phone = useMediaQuery("(max-width: 767px)");
   useEffect(() => {
-    if (!phone) return undefined;
     const open = () => showSession("login");
     window.addEventListener(SIGN_IN_EVENT, open);
     return () => window.removeEventListener(SIGN_IN_EVENT, open);
-  }, [phone, showSession]);
-  const moreActive = MORE_GROUPS.some(group => group.items.some(item => item.active(path)));
+  }, [showSession]);
+  // "Thêm" sáng khi trang đang mở không thuộc bốn tab chính (vd Bộ giải nằm dưới Giải Rubik nên tab đó sáng).
+  const primaryActive = PRIMARY_TABS.some(tab => tab.active(path));
+  const moreActive = !primaryActive && MORE_GROUPS.some(group => group.items.some(item => item.active(path)));
 
   return (
     <>
@@ -39,7 +42,7 @@ export function BottomTabBar() {
         data-kb-hide
         aria-label={t("nav.main")}
         data-bottom-tabbar=""
-        className="fixed inset-x-2 bottom-2 z-40 flex items-stretch gap-1 rounded-card bg-surface px-1.5 pt-1.5 pb-tabbar-bar md:hidden"
+        className="fixed inset-x-2 bottom-2 z-40 flex items-stretch gap-1 rounded-card bg-surface px-1.5 pt-1.5 pb-tabbar-bar short:inset-x-auto short:left-1/2 short:w-[min(30rem,calc(100%-1rem))] short:-translate-x-1/2 short:pt-1"
       >
         {PRIMARY_TABS.map(tab => (
           <TabLink key={tab.href} tab={tab} active={tab.active(path)} />
@@ -52,7 +55,7 @@ export function BottomTabBar() {
           onClick={() => setMoreOpen(true)}
         >
           <MoreHorizontal aria-hidden="true" className="text-xl" />
-          {t("nav.more")}
+          <span className={TAB_LABEL_CLASS}>{t("nav.more")}</span>
         </button>
       </nav>
       <Sheet open={moreOpen} onOpenChange={setMoreOpen} title={t("nav.moreLabel")}>
@@ -130,7 +133,7 @@ function TabLink({ tab, active }: { tab: NavDestination; active: boolean }) {
       className={cn(TAB_CLASS, active ? "bg-canvas text-ink" : "text-muted")}
     >
       <Icon aria-hidden="true" className="text-xl" />
-      {t(tab.labelKey)}
+      <span className={TAB_LABEL_CLASS}>{t(tab.labelKey)}</span>
     </Link>
   );
 }
