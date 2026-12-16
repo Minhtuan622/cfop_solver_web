@@ -80,12 +80,19 @@ describe("trang thông tin", () => {
     expect(internal).toHaveLength(0);
   });
 
-  it("Điều khoản trên máy tính: mục lục bên trái, bấm mục Liên hệ thì hiện nút mở GitHub", () => {
+  it("Điều khoản trên máy tính: mục lục bên trái, mục Liên hệ chỉ sang trang Liên hệ bằng chữ, không có nút", () => {
     stubMatchMedia(true);
     renderPage(<Terms />);
     const toc = screen.getByRole("navigation");
     expect(within(toc).getByRole("button", { name: "Khi bạn dùng ứng dụng" }).getAttribute("aria-current")).toBe("true");
     fireEvent.click(within(toc).getByRole("button", { name: "Liên hệ" }));
-    expect(screen.getByRole("link", { name: "Mở Issues trên GitHub" }).getAttribute("href")).toContain("github.com");
+    expect(screen.getByText(/trang Liên hệ trong mục Thông tin/)).toBeTruthy();
+    expect(screen.queryAllByRole("link")).toHaveLength(0);
+  });
+
+  it("Quyền riêng tư không còn bảo gửi yêu cầu dữ liệu lên GitHub công khai", () => {
+    renderPage(<Privacy />);
+    expect(screen.getByText(/trang Liên hệ trong mục Thông tin/)).toBeTruthy();
+    expect(screen.queryAllByRole("link", { name: /GitHub/ })).toHaveLength(0);
   });
 });

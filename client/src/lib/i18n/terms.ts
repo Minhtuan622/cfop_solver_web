@@ -78,8 +78,7 @@ export const termsWords: Dictionary = {
 
   "terms.contact.title": ["Liên hệ", "Contact"],
   "terms.contact.body": [
-    "Có câu hỏi về các điều khoản này, hãy mở một issue trên GitHub của dự án hoặc gửi qua trang Báo lỗi trong mục Thông tin.",
-    "For any question about these terms, open an issue on the project's GitHub or write to us from the Report a bug page in the Info menu.",
+    "Có câu hỏi về các điều khoản này, bạn gửi qua trang Liên hệ trong mục Thông tin, mình sẽ trả lời qua email.",
+    "For any question about these terms, write to us from the Contact page in the Info menu and we'll reply by email.",
   ],
-  "terms.contact.link": ["Mở Issues trên GitHub", "Open GitHub Issues"],
 };

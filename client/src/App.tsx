@@ -56,6 +56,7 @@ const ReportBug = lazy(() => import("./pages/ReportBug"));
 const Guide = lazy(() => import("./pages/Guide"));
 const Privacy = lazy(() => import("./pages/Privacy"));
 const Terms = lazy(() => import("./pages/Terms"));
+const Contact = lazy(() => import("./pages/Contact"));
 
 function RouteLoading() {
   const { t } = useLanguage();
@@ -131,6 +132,7 @@ function Router() {
         <Route path="/guide" component={Guide} />
         <Route path="/privacy" component={Privacy} />
         <Route path="/terms" component={Terms} />
+          <Route path="/contact" component={Contact} />
         <Route path="/404" component={NotFound} />
         <Route component={NotFound} />
       </Switch>

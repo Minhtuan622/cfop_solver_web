@@ -13,6 +13,8 @@ const NOT_INTERFACE_TEXT = [
   // Email báo lỗi gửi cho người làm app, không hiện ở giao diện client.
   "[Báo lỗi] ${",
   "(không để lại)",
+  // Email liên hệ gửi cho người làm app.
+  "[Liên hệ] [${",
   "${source.name}",
   // Meta chia sẻ mặc định (og:title/og:description) cho crawler, không phải lỗi gửi cho client.
   "CFOP Solver Studio — Giải Rubik CFOP",

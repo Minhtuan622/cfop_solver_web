@@ -17,6 +17,7 @@ import {
   ArrowUp as ArrowUpGlyph,
   Layers as LayersGlyph,
   Medal as MedalGlyph,
+  Mail as MailGlyph,
   Send as SendGlyph,
   ArrowLeft as ArrowLeftGlyph,
   ArrowRight as ArrowRightGlyph,
@@ -133,6 +134,7 @@ export const AlertCircle = icon(AlertCircleGlyph);
 export const AlertTriangle = icon(AlertTriangleGlyph);
 export const ArrowLeft = icon(ArrowLeftGlyph);
 export const Send = icon(SendGlyph);
+export const Mail = icon(MailGlyph);
 export const ArrowRight = icon(ArrowRightGlyph);
 export const BarChart3 = icon(BarChart3Glyph);
 export const Bluetooth = icon(BluetoothGlyph);

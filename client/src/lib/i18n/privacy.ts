@@ -56,10 +56,9 @@ export const privacyWords: Dictionary = {
 
   "privacy.contact.title": ["Liên hệ", "Contact"],
   "privacy.contact.body": [
-    "Mọi câu hỏi hoặc yêu cầu về dữ liệu, hãy mở một issue trên GitHub của dự án. Khi chính sách thay đổi, ngày cập nhật ở đầu trang sẽ đổi theo.",
-    "For any question or data request, open an issue on the project's GitHub. When this policy changes, the date at the top will change with it.",
+    "Mọi câu hỏi hoặc yêu cầu xem, sửa, xóa dữ liệu, bạn gửi qua trang Liên hệ trong mục Thông tin. Tin nhắn đi thẳng tới người làm app, không công khai ở đâu cả. Khi chính sách thay đổi, ngày cập nhật ở đầu trang sẽ đổi theo.",
+    "For any question, or to see, fix or delete your data, write to us from the Contact page in the Info menu. Messages go straight to the person who builds the app and are never made public. When this policy changes, the date at the top will change with it.",
   ],
-  "privacy.contact.link": ["Mở Issues trên GitHub", "Open GitHub Issues"],
 
   "profile.deleteAccount": ["Xóa tài khoản", "Delete account"],
   "profile.deleteTitle": ["Xóa tài khoản vĩnh viễn?", "Delete account permanently?"],

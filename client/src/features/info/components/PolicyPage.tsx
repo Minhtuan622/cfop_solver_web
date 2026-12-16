@@ -1,14 +1,12 @@
 import { useState } from "react";
-import { buttonClass } from "@/components/ui/Button";
 import { PageSplit, pageContainerClass } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { ISSUES_URL } from "@/features/info/lib/links";
 import { useDesk } from "@/lib/useDesk";
 import { cn } from "@/lib/utils";
 
 /**
  * Khung chung cho các trang văn bản pháp lý (Quyền riêng tư, Điều khoản). Khoá i18n đi theo mẫu
- * `<ns>.title`, `<ns>.subtitle`, `<ns>.updated`, `<ns>.<mục>.title|body` và `<ns>.contact.title|body|link`.
+ * `<ns>.title`, `<ns>.subtitle`, `<ns>.updated`, `<ns>.<mục>.title|body` và `<ns>.contact.title|body`.
  */
 type PolicyPageProps = {
   ns: string;
@@ -20,9 +18,6 @@ function ContactBlock({ ns }: { ns: string }) {
   return (
     <div className="mt-3 flex flex-col items-start gap-4">
       <p className="m-0 text-base leading-relaxed text-ink">{t(`${ns}.contact.body`)}</p>
-      <a className={buttonClass("outline", "md")} href={ISSUES_URL} target="_blank" rel="noopener noreferrer">
-        {t(`${ns}.contact.link`)}
-      </a>
     </div>
   );
 }
