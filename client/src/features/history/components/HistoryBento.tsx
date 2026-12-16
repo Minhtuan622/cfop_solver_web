@@ -116,7 +116,7 @@ export function HistoryBento({
         <p className={cn(labelClass, "text-muted")}>{t("history.bento.distribution")}</p>
         {dist ? (
           <>
-            <div className="mt-4 flex h-32 items-end gap-1.5 sm:h-40" aria-hidden="true">
+            <div className={cn("mt-4 flex h-32 items-end gap-1.5 sm:h-40", narrow && "lg:h-28")} aria-hidden="true">
               {dist.counts.map((count, index) => (
                 <span
                   key={index}
