@@ -19,6 +19,7 @@ import { errorMessage } from "@/lib/apiError";
 import { useTRPC } from "@/lib/trpc";
 import type { TimerEventId } from "@shared/timerEvents";
 import { feedEventLabel } from "../lib/feedFormat";
+import type { SocialPerson } from "../lib/useSocialActions";
 import { PersonAvatar } from "./PersonAvatar";
 
 const NEW_ROOM = "__new__";
@@ -109,37 +110,13 @@ export function InviteFriendsDialog({
                 </Select>
               </Field>
             )}
-            <fieldset className="m-0 flex flex-col gap-1 p-0">
-              <legend className="mb-1 text-sm font-semibold text-ink">{t("friends.invite.friends")}</legend>
-              {overview.isPending ? (
-                <p className="m-0 text-sm text-muted">{t("community.loading")}</p>
-              ) : friends.length === 0 ? (
-                <p className="m-0 text-sm text-muted">{t("friends.invite.noFriends")}</p>
-              ) : (
-                <ul className="m-0 flex max-h-72 list-none flex-col gap-1 overflow-y-auto p-0">
-                  {friends.map(friend => (
-                    <li key={friend.id} className="flex items-center gap-3 py-1">
-                      <Checkbox
-                        checked={picked.has(friend.id)}
-                        ariaLabel={friend.displayName}
-                        onChange={next => setPicked(current => {
-                          const copy = new Set(current);
-                          if (next) copy.add(friend.id);
-                          else copy.delete(friend.id);
-                          return copy;
-                        })}
-                        label={
-                          <span className="flex items-center gap-3">
-                            <PersonAvatar name={friend.displayName} url={friend.avatarUrl} />
-                            <span className="truncate text-sm font-semibold text-ink">{friend.displayName}</span>
-                          </span>
-                        }
-                      />
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </fieldset>
+            <FriendChecklist
+              friends={friends}
+              loading={overview.isPending}
+              emptyText={t("friends.invite.noFriends")}
+              picked={picked}
+              onChange={setPicked}
+            />
             {error ? <p role="alert" className="m-0 text-sm text-danger">{error}</p> : null}
           </div>
           <DialogFooter>
@@ -153,5 +130,56 @@ export function InviteFriendsDialog({
         </form>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** Danh sách bạn bè có ô chọn, dùng khi mời bạn vào phòng thi đấu hay vào nhóm. */
+export function FriendChecklist({
+  friends,
+  loading,
+  emptyText,
+  picked,
+  onChange,
+}: {
+  friends: SocialPerson[];
+  loading: boolean;
+  emptyText: string;
+  picked: ReadonlySet<number>;
+  onChange: (next: Set<number>) => void;
+}) {
+  const { t } = useLanguage();
+  const toggle = (id: number, on: boolean) => {
+    const copy = new Set(picked);
+    if (on) copy.add(id);
+    else copy.delete(id);
+    onChange(copy);
+  };
+  return (
+    <fieldset className="m-0 flex flex-col gap-1 p-0">
+      <legend className="mb-1 text-sm font-semibold text-ink">{t("friends.invite.friends")}</legend>
+      {loading ? (
+        <p className="m-0 text-sm text-muted">{t("community.loading")}</p>
+      ) : friends.length === 0 ? (
+        <p className="m-0 text-sm text-muted">{emptyText}</p>
+      ) : (
+        <ul className="m-0 flex max-h-72 list-none flex-col gap-1 overflow-y-auto p-0">
+          {friends.map(friend => (
+            <li key={friend.id} className="flex items-center gap-3 py-1">
+              <Checkbox
+                checked={picked.has(friend.id)}
+                ariaLabel={friend.displayName}
+                onChange={next => toggle(friend.id, next)}
+                label={
+                  <span className="flex items-center gap-3">
+                    <PersonAvatar name={friend.displayName} url={friend.avatarUrl} />
+                    <span className="truncate text-sm font-semibold text-ink">{friend.displayName}</span>
+                  </span>
+                }
+              />
+            </li>
+          ))}
+        </ul>
+      )}
+    </fieldset>
   );
 }

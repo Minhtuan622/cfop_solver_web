@@ -31,6 +31,8 @@ export type FeedPostView = {
   commentCount: number;
   likedByMe: boolean;
   mine: boolean;
+  /** Mình là tác giả, hoặc chủ nhóm/quản trị viên khi bài nằm trong nhóm. */
+  canDelete?: boolean;
 };
 
 const ACHIEVEMENT_ICON = { pb: Trophy, competition: Medal, streak: Flame } as const;
@@ -270,7 +272,7 @@ export function FeedPost({ post, signedIn }: { post: FeedPostView; signedIn: boo
           <ItemMenu
             id={`feed-post-${post.id}`}
             label={t("feed.action.postMenu", { name })}
-            canDelete={post.mine}
+            canDelete={post.canDelete ?? post.mine}
             canReport={!post.mine}
             onDelete={() => setConfirmDelete(true)}
             onReport={() => setReporting("post")}

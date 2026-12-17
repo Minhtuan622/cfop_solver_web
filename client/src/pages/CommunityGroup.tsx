@@ -1,0 +1,249 @@
+import { useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { useLocation, useRoute } from "wouter";
+import { canInviteToGroup, canManageGroup } from "@shared/groups";
+import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { Dropdown, DropdownItem, MENU_ITEM_CLASS } from "@/components/ui/Dropdown";
+import { BoxArrowRight, Flag, MoreHorizontal, Pencil, Trash2, UserPlus } from "@/components/ui/Icon";
+import { EmptyState, PendingButton, StatusFeedback, pageContainerClass } from "@/components/ui/StudioUI";
+import { useLanguage } from "@/contexts/LanguageContext";
+import {
+  FeedComposer,
+  FeedList,
+  GroupAvatar,
+  GroupEmpty,
+  GroupFormDialog,
+  GroupInviteDialog,
+  GroupLeaderboard,
+  GroupMembers,
+  ReportDialog,
+} from "@/features/community";
+import { errorMessage } from "@/lib/apiError";
+import { requestSignIn } from "@/lib/signInRequest";
+import { useTRPC } from "@/lib/trpc";
+import { cn } from "@/lib/utils";
+
+const GROUP_TABS = ["posts", "ranking", "members"] as const;
+type GroupTab = (typeof GROUP_TABS)[number];
+
+function isCode(error: unknown, code: string) {
+  return (error as { data?: { code?: unknown } } | null)?.data?.code === code;
+}
+
+type Dialog = "edit" | "invite" | "leave" | "delete" | "report" | null;
+
+export default function CommunityGroup() {
+  const { t } = useLanguage();
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  const [, setLocation] = useLocation();
+  const [, params] = useRoute("/community/g/:groupId");
+  const groupId = Number(params?.groupId);
+  const valid = Number.isInteger(groupId) && groupId > 0;
+  const [tab, setTab] = useState<GroupTab>("posts");
+  const [dialog, setDialog] = useState<Dialog>(null);
+  const account = useQuery(trpc.cfopAccount.me.queryOptions(undefined, { staleTime: 30_000, retry: false }));
+  const group = useQuery(trpc.groups.get.queryOptions({ groupId }, { enabled: valid, retry: false, staleTime: 15_000 }));
+  const signedIn = Boolean(account.data);
+  const refresh = () => Promise.all([
+    queryClient.invalidateQueries(trpc.groups.pathFilter()),
+    queryClient.invalidateQueries(trpc.feed.pathFilter()),
+  ]);
+  const onError = (error: unknown) => toast.error(errorMessage(error, t));
+  const join = useMutation(trpc.groups.join.mutationOptions({
+    onSuccess: () => {
+      toast.success(t("groups.toast.joined", { name: group.data?.name ?? "" }));
+      void refresh();
+    },
+    onError,
+  }));
+  const leave = useMutation(trpc.groups.leave.mutationOptions({ onError }));
+  const remove = useMutation(trpc.groups.delete.mutationOptions({ onError }));
+
+  if (!valid || (group.isError && isCode(group.error, "NOT_FOUND"))) {
+    return (
+      <div className={pageContainerClass("default")}>
+        <GroupEmpty kind="notFound" />
+      </div>
+    );
+  }
+  if (group.isError) {
+    return (
+      <div className={pageContainerClass("default")}>
+        <StatusFeedback tone="danger" onRetry={() => void group.refetch()}>{errorMessage(group.error, t)}</StatusFeedback>
+      </div>
+    );
+  }
+  if (!group.data) {
+    return (
+      <div className={pageContainerClass("default")}>
+        <EmptyState flat title={t("community.loading")} />
+      </div>
+    );
+  }
+
+  const data = group.data;
+  const role = data.myRole;
+  const canEdit = canManageGroup(role);
+  const canInvite = canInviteToGroup(role, data.joinPolicy);
+  const canJoin = signedIn && !role && (data.joinPolicy === "open" || data.invited);
+  const menu = signedIn;
+
+  const doLeave = async () => {
+    try {
+      await leave.mutateAsync({ groupId });
+      toast.success(t("groups.toast.left", { name: data.name }));
+      setDialog(null);
+      setTab("posts");
+      void refresh();
+    } catch {
+      // onError đã báo lỗi.
+    }
+  };
+  const doDelete = async () => {
+    try {
+      await remove.mutateAsync({ groupId });
+      toast.success(t("groups.toast.deleted"));
+      setDialog(null);
+      void refresh();
+      setLocation("/community?tab=groups");
+    } catch {
+      // onError đã báo lỗi.
+    }
+  };
+
+  return (
+    <div className={pageContainerClass("default")}>
+      <section className="flex flex-col items-center gap-3 pt-4 text-center sm:gap-4 sm:pt-8">
+        <GroupAvatar name={data.name} size="lg" />
+        <div className="min-w-0">
+          <h1 className="m-0 break-words font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">{data.name}</h1>
+          <div className="mt-2 flex flex-wrap justify-center gap-1.5">
+            <Badge>{t(data.joinPolicy === "open" ? "groups.policy.open" : "groups.policy.invite")}</Badge>
+            <Badge>{t("groups.members", { count: data.memberCount })}</Badge>
+            {role ? <Badge tone="primary">{t(`groups.role.${role}`)}</Badge> : null}
+          </div>
+          {data.description ? <p className="m-0 mx-auto mt-3 max-w-xl whitespace-pre-line text-sm text-muted">{data.description}</p> : null}
+          {data.invited && !role ? <p className="m-0 mt-3 text-sm font-medium text-ink">{t("groups.page.invitedDetail")}</p> : null}
+        </div>
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          {!signedIn ? (
+            <Button type="button" variant="primary" onClick={requestSignIn}>{t("groups.page.signInToJoin")}</Button>
+          ) : canJoin ? (
+            <PendingButton type="button" variant="primary" size="md" pending={join.isPending} onClick={() => join.mutate({ groupId })}>
+              {t("groups.page.join")}
+            </PendingButton>
+          ) : null}
+          {canInvite ? (
+            <Button type="button" variant="soft" onClick={() => setDialog("invite")}>
+              <UserPlus aria-hidden="true" />
+              {t("groups.page.invite")}
+            </Button>
+          ) : null}
+          {menu ? (
+            <Dropdown
+              id="group-menu"
+              label={t("groups.page.menu")}
+              variant="nav"
+              showChevron={false}
+              openOnHover={false}
+              buttonClassName="size-10 shrink-0 px-0 py-0 coarse:size-11"
+              button={<MoreHorizontal className="text-base" aria-hidden="true" />}
+            >
+              {canEdit ? (
+                <DropdownItem className={MENU_ITEM_CLASS} onSelect={() => setDialog("edit")}>
+                  <Pencil className="text-base" aria-hidden="true" />
+                  {t("groups.page.edit")}
+                </DropdownItem>
+              ) : null}
+              {role && role !== "owner" ? (
+                <DropdownItem className={MENU_ITEM_CLASS} onSelect={() => setDialog("leave")}>
+                  <BoxArrowRight className="text-base" aria-hidden="true" />
+                  {t("groups.page.leave")}
+                </DropdownItem>
+              ) : null}
+              {role === "owner" ? (
+                <DropdownItem className={cn(MENU_ITEM_CLASS, "text-danger")} onSelect={() => setDialog("delete")}>
+                  <Trash2 className="text-base" aria-hidden="true" />
+                  {t("groups.page.delete")}
+                </DropdownItem>
+              ) : (
+                <DropdownItem className={cn(MENU_ITEM_CLASS, "text-danger")} onSelect={() => setDialog("report")}>
+                  <Flag className="text-base" aria-hidden="true" />
+                  {t("groups.page.report")}
+                </DropdownItem>
+              )}
+            </Dropdown>
+          ) : null}
+        </div>
+      </section>
+
+      {!data.canRead ? (
+        <div className="mt-6 sm:mt-8">
+          <GroupEmpty kind="membersOnly" />
+        </div>
+      ) : (
+        <section className="mt-6 sm:mt-8">
+          <div role="tablist" aria-label={t("groups.page.tabs")} className="-mx-1 mb-5 flex gap-2 overflow-x-auto px-1 pb-1 sm:justify-center [scrollbar-width:none] [&>*]:shrink-0">
+            {GROUP_TABS.map(id => (
+              <Button
+                key={id}
+                type="button"
+                role="tab"
+                id={`group-tab-${id}`}
+                aria-selected={tab === id}
+                aria-controls="group-tab-panel"
+                variant={tab === id ? "selected" : "secondary"}
+                size="sm"
+                onClick={() => setTab(id)}
+              >
+                {t(`groups.page.tab.${id}`)}
+              </Button>
+            ))}
+          </div>
+          <div id="group-tab-panel" role="tabpanel" aria-labelledby={`group-tab-${tab}`} className="flex flex-col gap-3 sm:gap-4">
+            {tab === "posts" ? (
+              <>
+                {role ? <FeedComposer groupId={groupId} /> : null}
+                <FeedList source={{ kind: "group", groupId }} signedIn={signedIn} />
+              </>
+            ) : null}
+            {tab === "ranking" ? (
+              signedIn ? <GroupLeaderboard groupId={groupId} /> : <EmptyState flat title={t("groups.board.signIn")} />
+            ) : null}
+            {tab === "members" ? <GroupMembers groupId={groupId} myRole={role} meId={account.data?.id ?? null} /> : null}
+          </div>
+        </section>
+      )}
+
+      {dialog === "edit" ? <GroupFormDialog open group={data} onClose={() => setDialog(null)} /> : null}
+      {dialog === "invite" ? <GroupInviteDialog open groupId={groupId} onClose={() => setDialog(null)} /> : null}
+      {dialog === "report" ? (
+        <ReportDialog open targetType="group" targetId={groupId} name={data.name} onClose={() => setDialog(null)} />
+      ) : null}
+      <ConfirmDialog
+        open={dialog === "leave"}
+        title={t("groups.page.leaveTitle", { name: data.name })}
+        description={t(data.joinPolicy === "invite" ? "groups.page.leaveInviteDetail" : "groups.page.leaveDetail")}
+        confirmLabel={t("groups.page.leave")}
+        tone="danger"
+        pending={leave.isPending}
+        onConfirm={() => void doLeave()}
+        onClose={() => setDialog(null)}
+      />
+      <ConfirmDialog
+        open={dialog === "delete"}
+        title={t("groups.page.deleteTitle", { name: data.name })}
+        description={t("groups.page.deleteDetail")}
+        confirmLabel={t("groups.page.delete")}
+        tone="danger"
+        pending={remove.isPending}
+        onConfirm={() => void doDelete()}
+        onClose={() => setDialog(null)}
+      />
+    </div>
+  );
+}

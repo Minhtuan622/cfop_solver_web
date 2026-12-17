@@ -4,8 +4,9 @@ import type { TrpcContext } from "./_core/context";
 vi.mock("./db", async () => {
   const social = await vi.importActual<typeof import("./db/social")>("./db/social");
   const feed = await vi.importActual<typeof import("./db/feed")>("./db/feed");
+  const groups = await vi.importActual<typeof import("./db/groups")>("./db/groups");
   return Object.fromEntries(
-    Object.entries({ ...social, ...feed }).map(([key, value]) => [key, typeof value === "function" ? vi.fn() : value])
+    Object.entries({ ...social, ...feed, ...groups }).map(([key, value]) => [key, typeof value === "function" ? vi.fn() : value])
   );
 });
 
@@ -87,7 +88,7 @@ describe("writing posts", () => {
   it("posts trimmed text", async () => {
     mocked.insertFeedPost.mockResolvedValue(12);
     await expect(caller(9).feed.create({ text: "  Sub 10 rồi  " })).resolves.toEqual({ id: 12 });
-    expect(mocked.insertFeedPost).toHaveBeenCalledWith({ accountId: 9, kind: "text", details: null, text: "Sub 10 rồi", dedupeKey: null });
+    expect(mocked.insertFeedPost).toHaveBeenCalledWith({ accountId: 9, kind: "text", details: null, text: "Sub 10 rồi", dedupeKey: null, groupId: null });
   });
 
   it("refuses an empty post", async () => {
@@ -194,5 +195,45 @@ describe("reporting posts and comments", () => {
     await expect(caller(5).social.report({ targetType: "post", targetId: 1, reason: "spam" })).rejects.toMatchObject({ code: "BAD_REQUEST" });
     mocked.findFeedComment.mockResolvedValue({ id: 8, postId: 1, accountId: 6, hiddenAt: new Date() } as Awaited<ReturnType<typeof db.findFeedComment>>);
     await expect(caller(9).social.report({ targetType: "comment", targetId: 8, reason: "spam" })).rejects.toMatchObject({ code: "NOT_FOUND" });
+  });
+});
+
+describe("group posts", () => {
+  const openGroup = { id: 4, name: "CLB", description: "", joinPolicy: "open", ownerId: 1, memberCount: 3, createdAt: new Date(0) } as const;
+
+  it("only lets members post in a group", async () => {
+    mocked.groupRole.mockResolvedValue(null);
+    await expect(caller(9).feed.create({ text: "Chào nhóm", groupId: 4 })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    mocked.groupRole.mockResolvedValue("member");
+    mocked.insertFeedPost.mockResolvedValue(20);
+    await expect(caller(9).feed.create({ text: "Chào nhóm", groupId: 4 })).resolves.toEqual({ id: 20 });
+    expect(mocked.insertFeedPost).toHaveBeenCalledWith(expect.objectContaining({ accountId: 9, groupId: 4 }));
+  });
+
+  it("shows an open group's posts to anyone but an invite group's only to members", async () => {
+    mocked.findGroup.mockResolvedValue({ ...openGroup });
+    mocked.listFeedPosts.mockResolvedValue([postRow(7)]);
+    await expect(caller(null).feed.group({ groupId: 4 })).resolves.toMatchObject({ posts: [{ id: 7, canDelete: false }] });
+    mocked.findGroup.mockResolvedValue({ ...openGroup, joinPolicy: "invite" });
+    mocked.groupRole.mockResolvedValue(null);
+    await expect(caller(9).feed.group({ groupId: 4 })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    mocked.groupRole.mockResolvedValue("admin");
+    await expect(caller(9).feed.group({ groupId: 4 })).resolves.toMatchObject({ posts: [{ id: 7, canDelete: true }] });
+  });
+
+  it("lets group managers delete members' posts", async () => {
+    mocked.findFeedPost.mockResolvedValue({ id: 3, accountId: 5, groupId: 4 } as Awaited<ReturnType<typeof db.findFeedPost>>);
+    mocked.groupRole.mockResolvedValue("member");
+    await expect(caller(9).feed.delete({ postId: 3 })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    mocked.groupRole.mockResolvedValue("owner");
+    await caller(9).feed.delete({ postId: 3 });
+    expect(mocked.deleteFeedPost).toHaveBeenCalledWith(3);
+  });
+
+  it("asks people outside the group to join before liking", async () => {
+    mocked.findVisibleFeedPost.mockResolvedValue({ id: 1, accountId: 5, groupId: 4 });
+    mocked.groupRole.mockResolvedValue(null);
+    await expect(caller(9).feed.like({ postId: 1, liked: true })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    expect(mocked.setFeedLike).not.toHaveBeenCalled();
   });
 });

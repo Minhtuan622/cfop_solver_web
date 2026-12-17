@@ -1,0 +1,205 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { TrpcContext } from "./_core/context";
+import { canInviteToGroup, canManageGroup, canRemoveGroupMember, type GroupRole } from "../shared/groups";
+
+vi.mock("./db", async () => {
+  const social = await vi.importActual<typeof import("./db/social")>("./db/social");
+  const bests = await vi.importActual<typeof import("./db/personalBests")>("./db/personalBests");
+  const groups = await vi.importActual<typeof import("./db/groups")>("./db/groups");
+  return Object.fromEntries(
+    Object.entries({ ...social, ...bests, ...groups }).map(([key, value]) => [key, typeof value === "function" ? vi.fn() : value])
+  );
+});
+
+import { appRouter } from "./routers";
+import * as db from "./db";
+
+const mocked = vi.mocked(db);
+
+function caller(accountId: number | null) {
+  return appRouter.createCaller({
+    cfopAccount: accountId === null ? null : { id: accountId },
+    req: { headers: {}, socket: { remoteAddress: `10.3.${accountId ?? 0}.1` } },
+    res: { setHeader: vi.fn() },
+  } as unknown as TrpcContext);
+}
+
+const person = (id: number) => ({ id, displayName: `Người ${id}`, avatarUrl: "", wcaId: null, isPrivate: false });
+const group = (overrides: Partial<db.GroupSummary> = {}): db.GroupSummary => ({
+  id: 5,
+  name: "CLB Rubik Sài Gòn",
+  description: "",
+  joinPolicy: "open",
+  ownerId: 1,
+  memberCount: 3,
+  createdAt: new Date(0),
+  ...overrides,
+});
+let roles: Record<number, GroupRole>;
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  roles = { 1: "owner", 2: "admin", 3: "member" };
+  mocked.findGroup.mockResolvedValue(group());
+  mocked.groupRole.mockImplementation(async (_groupId, accountId) => roles[accountId] ?? null);
+  mocked.isBlockedEitherWay.mockResolvedValue(false);
+  mocked.areFriends.mockResolvedValue(true);
+  mocked.findGroupInvite.mockResolvedValue(null);
+  mocked.countOwnedGroups.mockResolvedValue(0);
+  mocked.countJoinedGroups.mockResolvedValue(0);
+  mocked.groupMembersAmong.mockResolvedValue(new Set());
+  mocked.accountsWithStaleBests.mockResolvedValue([]);
+});
+
+describe("group role rules", () => {
+  it("lets owners and admins manage, and only owners remove admins", () => {
+    expect(canManageGroup("owner")).toBe(true);
+    expect(canManageGroup("admin")).toBe(true);
+    expect(canManageGroup("member")).toBe(false);
+    expect(canManageGroup(null)).toBe(false);
+    expect(canRemoveGroupMember("owner", "admin")).toBe(true);
+    expect(canRemoveGroupMember("owner", "owner")).toBe(false);
+    expect(canRemoveGroupMember("admin", "member")).toBe(true);
+    expect(canRemoveGroupMember("admin", "admin")).toBe(false);
+    expect(canRemoveGroupMember("member", "member")).toBe(false);
+  });
+
+  it("lets any member invite to an open group but only managers to an invite group", () => {
+    expect(canInviteToGroup("member", "open")).toBe(true);
+    expect(canInviteToGroup("member", "invite")).toBe(false);
+    expect(canInviteToGroup("admin", "invite")).toBe(true);
+    expect(canInviteToGroup(null, "open")).toBe(false);
+  });
+});
+
+describe("groups.create", () => {
+  it("creates a group owned by me", async () => {
+    mocked.createGroup.mockResolvedValue(9);
+    await expect(caller(4).groups.create({ name: "  Nhóm OH  ", description: "", joinPolicy: "invite" })).resolves.toEqual({ id: 9 });
+    expect(mocked.createGroup).toHaveBeenCalledWith({ ownerId: 4, name: "Nhóm OH", description: "", joinPolicy: "invite" });
+  });
+
+  it("stops at five owned groups", async () => {
+    mocked.countOwnedGroups.mockResolvedValue(5);
+    await expect(caller(4).groups.create({ name: "Nhóm 6", joinPolicy: "open" })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    expect(mocked.createGroup).not.toHaveBeenCalled();
+  });
+
+  it("needs an account", async () => {
+    await expect(caller(null).groups.create({ name: "Nhóm", joinPolicy: "open" })).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+  });
+});
+
+describe("groups.get", () => {
+  it("shows an open group to anyone, read only", async () => {
+    await expect(caller(null).groups.get({ groupId: 5 })).resolves.toMatchObject({ id: 5, myRole: null, canRead: true, invited: false });
+  });
+
+  it("hides posts of an invite group from people outside it but tells them about their invite", async () => {
+    mocked.findGroup.mockResolvedValue(group({ joinPolicy: "invite" }));
+    mocked.findGroupInvite.mockResolvedValue({ id: 1 } as Awaited<ReturnType<typeof db.findGroupInvite>>);
+    await expect(caller(7).groups.get({ groupId: 5 })).resolves.toMatchObject({ canRead: false, invited: true });
+    await expect(caller(7).groups.members({ groupId: 5 })).rejects.toMatchObject({ code: "FORBIDDEN" });
+  });
+
+  it("treats the group as missing when its owner and I block each other", async () => {
+    mocked.isBlockedEitherWay.mockResolvedValue(true);
+    await expect(caller(7).groups.get({ groupId: 5 })).rejects.toMatchObject({ code: "NOT_FOUND" });
+  });
+});
+
+describe("joining and leaving", () => {
+  it("joins an open group", async () => {
+    await expect(caller(7).groups.join({ groupId: 5 })).resolves.toEqual({ role: "member" });
+    expect(mocked.addGroupMember).toHaveBeenCalledWith(5, 7);
+  });
+
+  it("needs an invite for an invite group", async () => {
+    mocked.findGroup.mockResolvedValue(group({ joinPolicy: "invite" }));
+    await expect(caller(7).groups.join({ groupId: 5 })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    mocked.findGroupInvite.mockResolvedValue({ id: 1 } as Awaited<ReturnType<typeof db.findGroupInvite>>);
+    await expect(caller(7).groups.join({ groupId: 5 })).resolves.toEqual({ role: "member" });
+  });
+
+  it("stops at fifty joined groups", async () => {
+    mocked.countJoinedGroups.mockResolvedValue(50);
+    await expect(caller(7).groups.join({ groupId: 5 })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    expect(mocked.addGroupMember).not.toHaveBeenCalled();
+  });
+
+  it("keeps the owner in until they hand the group over", async () => {
+    await expect(caller(1).groups.leave({ groupId: 5 })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    await expect(caller(3).groups.leave({ groupId: 5 })).resolves.toEqual({ success: true });
+    expect(mocked.removeGroupMember).toHaveBeenCalledWith(5, 3);
+  });
+});
+
+describe("managing a group", () => {
+  it("lets admins edit but only the owner delete", async () => {
+    await expect(caller(2).groups.update({ groupId: 5, name: "Tên mới", description: "Chào", joinPolicy: "open" })).resolves.toEqual({ success: true });
+    await expect(caller(3).groups.update({ groupId: 5, name: "Tên mới", joinPolicy: "open" })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(caller(2).groups.delete({ groupId: 5 })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(caller(1).groups.delete({ groupId: 5 })).resolves.toEqual({ success: true });
+    expect(mocked.deleteGroup).toHaveBeenCalledWith(5);
+  });
+
+  it("lets admins remove members but not other admins or the owner", async () => {
+    await expect(caller(2).groups.removeMember({ groupId: 5, accountId: 3 })).resolves.toEqual({ success: true });
+    roles[4] = "admin";
+    await expect(caller(2).groups.removeMember({ groupId: 5, accountId: 4 })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(caller(2).groups.removeMember({ groupId: 5, accountId: 1 })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(caller(1).groups.removeMember({ groupId: 5, accountId: 4 })).resolves.toEqual({ success: true });
+  });
+
+  it("lets only the owner change roles and hand over the group", async () => {
+    await expect(caller(2).groups.setRole({ groupId: 5, accountId: 3, role: "admin" })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(caller(1).groups.setRole({ groupId: 5, accountId: 3, role: "admin" })).resolves.toEqual({ success: true });
+    expect(mocked.setGroupMemberRole).toHaveBeenCalledWith(5, 3, "admin");
+    await expect(caller(1).groups.transferOwnership({ groupId: 5, accountId: 3 })).resolves.toEqual({ success: true });
+    expect(mocked.transferGroupOwnership).toHaveBeenCalledWith(5, 1, 3);
+  });
+
+  it("won't hand a group to someone who already owns five", async () => {
+    mocked.countOwnedGroups.mockResolvedValue(5);
+    await expect(caller(1).groups.transferOwnership({ groupId: 5, accountId: 3 })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    expect(mocked.transferGroupOwnership).not.toHaveBeenCalled();
+  });
+});
+
+describe("groups.invite", () => {
+  it("invites only friends who are not in the group and not blocked", async () => {
+    mocked.groupMembersAmong.mockResolvedValue(new Set([8]));
+    mocked.areFriends.mockImplementation(async (_me, other) => other !== 9);
+    mocked.isBlockedEitherWay.mockImplementation(async (_me, other) => other === 10);
+    await expect(caller(3).groups.invite({ groupId: 5, accountIds: [7, 8, 9, 10, 3] })).resolves.toEqual({ sent: 1 });
+    expect(mocked.saveGroupInvite).toHaveBeenCalledTimes(1);
+    expect(mocked.saveGroupInvite).toHaveBeenCalledWith(5, 3, 7);
+  });
+
+  it("lets only managers invite to an invite group", async () => {
+    mocked.findGroup.mockResolvedValue(group({ joinPolicy: "invite" }));
+    await expect(caller(3).groups.invite({ groupId: 5, accountIds: [7] })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(caller(2).groups.invite({ groupId: 5, accountIds: [7] })).resolves.toEqual({ sent: 1 });
+  });
+
+  it("refuses when nobody can be invited", async () => {
+    mocked.areFriends.mockResolvedValue(false);
+    await expect(caller(3).groups.invite({ groupId: 5, accountIds: [7] })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+  });
+});
+
+describe("groups.leaderboard", () => {
+  it("ranks the members I can see", async () => {
+    mocked.listGroupMembers.mockResolvedValue([
+      { person: person(1), role: "owner", joinedAt: new Date(0) },
+      { person: person(3), role: "member", joinedAt: new Date(0) },
+    ]);
+    mocked.listBestsFor.mockResolvedValue([
+      { accountId: 1, singleMs: 12000, averageMs: null },
+      { accountId: 3, singleMs: 9000, averageMs: null },
+    ]);
+    const board = await caller(3).groups.leaderboard({ groupId: 5, eventId: "333", type: "single" });
+    expect(board.memberCount).toBe(2);
+    expect(board.rows.map(row => [row.rank, row.person.id, row.isMe])).toEqual([[1, 3, true], [2, 1, false]]);
+  });
+});

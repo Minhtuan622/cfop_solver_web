@@ -9,3 +9,4 @@ export * from "./db/algorithms";
 export * from "./db/social";
 export * from "./db/feed";
 export * from "./db/personalBests";
+export * from "./db/groups";

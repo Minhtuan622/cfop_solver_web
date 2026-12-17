@@ -1,5 +1,5 @@
-import { computeBests, mergeBestMark, timerEntryIds, type StoredBests } from "../../shared/personalBests";
-import { accountsWithStaleBests, getStoredBests, replaceStoredBests } from "../db";
+import { computeBests, mergeBestMark, timerEntryIds, type LeaderboardEventId, type LeaderboardType, type StoredBests } from "../../shared/personalBests";
+import { accountsWithStaleBests, getStoredBests, listBestsFor, replaceStoredBests, type SocialPerson } from "../db";
 import { isBelowHardFloor } from "./competitionIntegrity";
 
 function timerOf(payload: unknown): unknown[] {
@@ -34,4 +34,28 @@ export async function refreshStaleBests(accountIds: readonly number[], limit = 2
       console.warn("[personalBests] refresh failed", row.accountId, error);
     }
   }
+}
+
+export type LeaderboardRow = { rank: number; person: SocialPerson; valueMs: number; isMe: boolean };
+
+/**
+ * Xếp hạng một nhóm người theo kỷ lục single hoặc ao5 của một nội dung. Ai chưa có kỷ lục,
+ * hay chặn mọi người xem hoạt động (trừ chính người xem), thì không có trong bảng.
+ * Bằng nhau thì cùng hạng.
+ */
+export async function rankPeople(viewerId: number, people: ReadonlyMap<number, SocialPerson>, eventId: LeaderboardEventId, type: LeaderboardType) {
+  const ids = [...people.keys()];
+  await refreshStaleBests(ids);
+  const bests = await listBestsFor(viewerId, ids, eventId);
+  const scored = bests
+    .map(row => ({ accountId: row.accountId, valueMs: type === "single" ? row.singleMs : row.averageMs }))
+    .filter((row): row is { accountId: number; valueMs: number } => row.valueMs !== null && people.has(row.accountId))
+    .sort((a, b) => a.valueMs - b.valueMs || a.accountId - b.accountId);
+  const rows: LeaderboardRow[] = [];
+  scored.forEach((row, index) => {
+    const previous = rows[index - 1];
+    const rank = previous && previous.valueMs === row.valueMs ? previous.rank : index + 1;
+    rows.push({ rank, person: people.get(row.accountId)!, valueMs: row.valueMs, isMe: row.accountId === viewerId });
+  });
+  return rows;
 }

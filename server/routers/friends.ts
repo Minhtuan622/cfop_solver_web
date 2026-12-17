@@ -7,7 +7,6 @@ import {
   findCompetitionMember,
   findSocialAccount,
   isBlockedEitherWay,
-  listBestsFor,
   listFriends,
   listRoomInvites,
   roomMemberIds,
@@ -15,7 +14,7 @@ import {
   type SocialPerson,
 } from "../db";
 import { cfopAccountProcedure, rateLimitMiddleware, router } from "../_core/trpc";
-import { refreshStaleBests } from "../services/personalBests";
+import { rankPeople } from "../services/personalBests";
 import { requireCompetitionRoom } from "./competitionShared";
 
 /** Số bạn mời được trong một lần. */
@@ -28,8 +27,6 @@ const INVITE_GONE = "Lời mời này không còn nữa.";
 
 const friendsAction = rateLimitMiddleware("social", () => "");
 
-export type LeaderboardRow = { rank: number; person: SocialPerson; valueMs: number; isMe: boolean };
-
 export const friendsRouter = router({
   /** Bảng xếp hạng giữa mình và bạn bè theo kỷ lục single hoặc ao5 của một nội dung. */
   leaderboard: cfopAccountProcedure
@@ -39,19 +36,7 @@ export const friendsRouter = router({
       const [self, friends] = await Promise.all([findSocialAccount(me), listFriends(me)]);
       const people = new Map<number, SocialPerson>(friends.map(person => [person.id, person]));
       if (self) people.set(me, { id: self.id, displayName: self.displayName, avatarUrl: self.avatarUrl, wcaId: self.wcaId, isPrivate: self.isPrivate });
-      const ids = [...people.keys()];
-      await refreshStaleBests(ids);
-      const bests = await listBestsFor(me, ids, input.eventId);
-      const scored = bests
-        .map(row => ({ accountId: row.accountId, valueMs: input.type === "single" ? row.singleMs : row.averageMs }))
-        .filter((row): row is { accountId: number; valueMs: number } => row.valueMs !== null && people.has(row.accountId))
-        .sort((a, b) => a.valueMs - b.valueMs || a.accountId - b.accountId);
-      const rows: LeaderboardRow[] = [];
-      scored.forEach((row, index) => {
-        const previous = rows[index - 1];
-        const rank = previous && previous.valueMs === row.valueMs ? previous.rank : index + 1;
-        rows.push({ rank, person: people.get(row.accountId)!, valueMs: row.valueMs, isMe: row.accountId === me });
-      });
+      const rows = await rankPeople(me, people, input.eventId, input.type);
       return { eventId: input.eventId, type: input.type, friendCount: friends.length, rows };
     }),
 

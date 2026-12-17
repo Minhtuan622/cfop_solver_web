@@ -11,10 +11,14 @@ import { errorMessage } from "@/lib/apiError";
 import { useTRPC } from "@/lib/trpc";
 import { FeedPost } from "./FeedPost";
 
-export type FeedSource = { kind: "home" } | { kind: "explore" } | { kind: "account"; accountId: number; self?: boolean };
+export type FeedSource =
+  | { kind: "home" }
+  | { kind: "explore" }
+  | { kind: "account"; accountId: number; self?: boolean }
+  | { kind: "group"; groupId: number };
 
-/** Ô viết bài chỉ có lời nhắn, đặt trên đầu bảng tin. */
-export function FeedComposer() {
+/** Ô viết bài chỉ có lời nhắn, đặt trên đầu bảng tin; có groupId thì đăng vào nhóm đó. */
+export function FeedComposer({ groupId }: { groupId?: number } = {}) {
   const { t } = useLanguage();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
@@ -33,13 +37,13 @@ export function FeedComposer() {
       onSubmit={event => {
         event.preventDefault();
         const value = text.trim();
-        if (value) create.mutate({ text: value });
+        if (value) create.mutate({ text: value, groupId: groupId ?? null });
       }}
     >
       <Textarea
         id="feed-composer"
         aria-label={t("feed.composer.label")}
-        placeholder={t("feed.composer.placeholder")}
+        placeholder={t(groupId ? "feed.composer.groupPlaceholder" : "feed.composer.placeholder")}
         rows={2}
         maxLength={FEED_TEXT_MAX}
         value={text}
@@ -65,7 +69,11 @@ function useFeedQuery(source: FeedSource) {
     ...trpc.feed.account.infiniteQueryOptions({ accountId: source.kind === "account" ? source.accountId : 0 }, options),
     enabled: source.kind === "account",
   });
-  return source.kind === "home" ? home : source.kind === "explore" ? explore : account;
+  const group = useInfiniteQuery({
+    ...trpc.feed.group.infiniteQueryOptions({ groupId: source.kind === "group" ? source.groupId : 0 }, options),
+    enabled: source.kind === "group",
+  });
+  return source.kind === "home" ? home : source.kind === "explore" ? explore : source.kind === "group" ? group : account;
 }
 
 export function FeedList({ source, signedIn }: { source: FeedSource; signedIn: boolean }) {

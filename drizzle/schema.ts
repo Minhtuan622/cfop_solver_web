@@ -337,10 +337,13 @@ export const cfopFeedPosts = mysqlTable("cfop_feed_posts", {
   details: json("details"),
   text: varchar("text", { length: 500 }).default("").notNull(),
   dedupeKey: varchar("dedupeKey", { length: 80 }),
+  // Bài đăng trong một nhóm; null là bài trên trang cá nhân. Bài trong nhóm chỉ hiện ở bảng tin của nhóm.
+  groupId: int("groupId").references(() => cfopGroups.id, { onDelete: "cascade" }),
   hiddenAt: timestamp("hiddenAt"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 }, (table) => [
   index("cfop_feed_posts_account_idx").on(table.accountId, table.id),
+  index("cfop_feed_posts_group_idx").on(table.groupId, table.id),
   uniqueIndex("cfop_feed_posts_dedupe_unique").on(table.accountId, table.dedupeKey),
 ]);
 
@@ -401,4 +404,44 @@ export const cfopRoomInvites = mysqlTable("cfop_room_invites", {
 }, (table) => [
   uniqueIndex("cfop_room_invites_room_to_unique").on(table.roomId, table.toAccountId),
   index("cfop_room_invites_to_idx").on(table.toAccountId, table.createdAt),
+]);
+
+/**
+ * Nhóm, câu lạc bộ. joinPolicy "open": ai cũng vào được; "invite": chỉ vào khi được mời.
+ * Chủ nhóm luôn có một dòng role "owner" trong cfop_group_members.
+ */
+export const cfopGroups = mysqlTable("cfop_groups", {
+  id: int("id").autoincrement().primaryKey(),
+  name: varchar("name", { length: 60 }).notNull(),
+  description: varchar("description", { length: 300 }).default("").notNull(),
+  joinPolicy: varchar("joinPolicy", { length: 8 }).default("open").notNull(),
+  ownerId: int("ownerId").notNull().references(() => cfopAccounts.id, { onDelete: "cascade" }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+}, (table) => [
+  index("cfop_groups_owner_idx").on(table.ownerId),
+  index("cfop_groups_name_idx").on(table.name),
+]);
+
+/** Thành viên nhóm. role: "owner" | "admin" | "member". */
+export const cfopGroupMembers = mysqlTable("cfop_group_members", {
+  groupId: int("groupId").notNull().references(() => cfopGroups.id, { onDelete: "cascade" }),
+  accountId: int("accountId").notNull().references(() => cfopAccounts.id, { onDelete: "cascade" }),
+  role: varchar("role", { length: 8 }).default("member").notNull(),
+  joinedAt: timestamp("joinedAt").defaultNow().notNull(),
+}, (table) => [
+  primaryKey({ columns: [table.groupId, table.accountId], name: "cfop_group_members_pk" }),
+  index("cfop_group_members_account_idx").on(table.accountId),
+]);
+
+/** Lời mời vào nhóm. Mời lại cùng người thì làm mới lời mời cũ; vào nhóm hay bỏ qua thì xoá. */
+export const cfopGroupInvites = mysqlTable("cfop_group_invites", {
+  id: int("id").autoincrement().primaryKey(),
+  groupId: int("groupId").notNull().references(() => cfopGroups.id, { onDelete: "cascade" }),
+  fromAccountId: int("fromAccountId").notNull().references(() => cfopAccounts.id, { onDelete: "cascade" }),
+  toAccountId: int("toAccountId").notNull().references(() => cfopAccounts.id, { onDelete: "cascade" }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+}, (table) => [
+  uniqueIndex("cfop_group_invites_group_to_unique").on(table.groupId, table.toAccountId),
+  index("cfop_group_invites_to_idx").on(table.toAccountId, table.createdAt),
 ]);
