@@ -30,6 +30,8 @@ export function securityHeaders() {
           "'self'",
           "https://raw.githubusercontent.com",
           "https://www.worldcubeassociation.org",
+          // Sentry nhận báo lỗi (chỉ khi bản build có VITE_SENTRY_DSN).
+          "https://*.ingest.sentry.io",
         ],
         workerSrc: ["blob:", "'self'"],
         // Helmet tự thêm `upgrade-insecure-requests`; trình duyệt bỏ qua và báo cảnh báo ở mỗi
