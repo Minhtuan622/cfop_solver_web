@@ -53,7 +53,7 @@ describe("FriendSuggestions", () => {
     ];
     view();
     const items = within(screen.getByRole("list")).getAllByRole("listitem");
-    expect(items[0]).toHaveTextContent("Cùng thi Master Cube HCMC 2026 và 2 giải khác · 2 bạn chung");
+    expect(items[0]).toHaveTextContent("2 bạn chung · Cùng thi Master Cube HCMC 2026 và 2 giải khác");
     expect(items[1]).toHaveTextContent("Cùng nhóm CLB Rubik Sài Gòn");
     expect(items[2]).toHaveTextContent(/Cùng ở (TP\. )?Hồ Chí Minh/);
   });

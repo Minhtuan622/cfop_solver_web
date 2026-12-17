@@ -25,10 +25,10 @@ function reasonText(reason: SuggestionReason, t: Translate) {
   return t("community.suggestion.province", { province: provinceName(reason.province) ?? reason.province });
 }
 
-/** Dòng phụ dưới tên: lý do mạnh nhất, kèm số bạn chung nếu có. */
+/** Dòng phụ dưới tên: số bạn chung (nếu có) đứng trước vì ngắn, rồi lý do mạnh nhất; trên điện thoại phần cuối có thể bị cắt. */
 export function suggestionDetail(person: { reasons: SuggestionReason[]; mutualFriends: number }, t: Translate) {
-  const parts = person.reasons.slice(0, 1).map(reason => reasonText(reason, t));
-  if (person.mutualFriends > 0) parts.push(t("community.mutual", { count: person.mutualFriends }));
+  const parts = person.mutualFriends > 0 ? [t("community.mutual", { count: person.mutualFriends })] : [];
+  parts.push(...person.reasons.slice(0, 1).map(reason => reasonText(reason, t)));
   return parts.join(" · ");
 }
 
