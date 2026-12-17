@@ -36,6 +36,8 @@ Bộ đếm nằm trong bộ nhớ tiến trình. Railway chạy một bản nê
 
 Dữ liệu MySQL nằm trên volume gắn vào dịch vụ `MySQL`. Railway sao lưu nguyên volume theo lịch hoặc bấm tay. Bản sao lưu được tính phí lưu trữ như dung lượng volume.
 
+Trạng thái hiện tại (17/12/2026): lịch sao lưu đang **tắt**, chủ dự án quyết định chưa bật để chưa tốn thêm phí. Trong lúc đó, cách duy nhất có bản sao là bấm **Backup now** bằng tay trước thay đổi rủi ro, hoặc chép bằng mysqldump như mục bên dưới. Khi bật lịch thì sửa dòng này.
+
 | Lịch | Giữ trong |
 | --- | --- |
 | Daily | 6 ngày |
