@@ -41,9 +41,13 @@ function escapeText(value: string): string {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
+function escapeRegExp(value: string): string {
+  return value.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&");
+}
+
 function setMeta(html: string, attribute: "name" | "property", key: string, value: string): string {
   const tag = `<meta ${attribute}="${key}" content="${escapeAttribute(value)}" />`;
-  const pattern = new RegExp(`<meta ${attribute}="${key.replace(/[.:]/g, "\\$&")}"[^>]*>`);
+  const pattern = new RegExp(`<meta ${attribute}="${escapeRegExp(key)}"[^>]*>`);
   return pattern.test(html) ? html.replace(pattern, () => tag) : html.replace("</head>", () => `    ${tag}\n  </head>`);
 }
 
