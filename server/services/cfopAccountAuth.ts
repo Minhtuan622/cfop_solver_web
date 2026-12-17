@@ -24,7 +24,7 @@ function derivePasswordKey(password: string, salt: string, N: number, r: number,
 }
 
 export function toPublicCfopAccount(account: CfopAccount): PublicCfopAccount {
-  return { id: account.id, email: account.email, displayName: account.displayName, bio: account.bio, avatarUrl: account.avatarUrl, goalMs: account.goalMs, wcaId: account.wcaId, createdAt: account.createdAt, lastSignedIn: account.lastSignedIn };
+  return { id: account.id, email: account.email, displayName: account.displayName, bio: account.bio, avatarUrl: account.customAvatarAt ? `/api/avatar/${account.id}?v=${account.customAvatarAt}` : account.avatarUrl, goalMs: account.goalMs, wcaId: account.wcaId, createdAt: account.createdAt, lastSignedIn: account.lastSignedIn };
 }
 
 export function normalizeEmail(email: string) {

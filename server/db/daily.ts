@@ -1,6 +1,7 @@
 import { and, asc, count, desc, eq, gte, inArray, lt, lte, or, sql } from "drizzle-orm";
 import { cfopAccounts, cfopDailyResults, cfopDailyScrambles, cfopDailyWeekBests } from "../../drizzle/schema";
 import { requireDb } from "./core";
+import { effectiveAvatarUrl } from "./accountSelectors";
 
 /** Giống cột sinh `effectiveMs`: DNF là số nguyên 32-bit lớn nhất để luôn xếp cuối. */
 export const DAILY_DNF_MS = 2_147_483_647;
@@ -68,7 +69,7 @@ export async function topDailyResults(dateKey: string, eventId: string, limit: n
     .select({
       accountId: cfopDailyResults.accountId,
       displayName: cfopAccounts.displayName,
-      avatarUrl: cfopAccounts.avatarUrl,
+      avatarUrl: effectiveAvatarUrl,
       elapsedMs: cfopDailyResults.elapsedMs,
       penalty: cfopDailyResults.penalty,
     })
@@ -168,7 +169,7 @@ export async function topWeeklyResults(weekStart: string, toKey: string, eventId
     .select({
       accountId: cfopDailyWeekBests.accountId,
       displayName: cfopAccounts.displayName,
-      avatarUrl: cfopAccounts.avatarUrl,
+      avatarUrl: effectiveAvatarUrl,
       bestMs: cfopDailyWeekBests.bestMs,
       days: cfopDailyWeekBests.days,
     })

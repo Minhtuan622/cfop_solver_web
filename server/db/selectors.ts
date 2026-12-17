@@ -1,4 +1,5 @@
 import { cfopAccounts, cfopCompetitionMembers, cfopCompetitionMessages, cfopCompetitionResults, cfopCompetitionRooms, cfopCompetitionRounds } from "../../drizzle/schema";
+import { effectiveAvatarUrl } from "./accountSelectors";
 
 export const competitionRoomMembershipSelect = {
   room: cfopCompetitionRooms,
@@ -8,7 +9,7 @@ export const competitionRoomMembershipSelect = {
 export const competitionMemberSelect = {
   accountId: cfopCompetitionMembers.accountId,
   displayName: cfopAccounts.displayName,
-  avatarUrl: cfopAccounts.avatarUrl,
+  avatarUrl: effectiveAvatarUrl,
   role: cfopCompetitionMembers.role,
   joinedAt: cfopCompetitionMembers.joinedAt,
   lastSeen: cfopCompetitionMembers.lastSeen,
@@ -20,7 +21,7 @@ export const competitionMessageSelect = {
   content: cfopCompetitionMessages.content,
   createdAt: cfopCompetitionMessages.createdAt,
   displayName: cfopAccounts.displayName,
-  avatarUrl: cfopAccounts.avatarUrl,
+  avatarUrl: effectiveAvatarUrl,
 };
 
 export const competitionResultSelect = {
@@ -28,7 +29,7 @@ export const competitionResultSelect = {
   roundId: cfopCompetitionRounds.id,
   accountId: cfopCompetitionResults.accountId,
   displayName: cfopAccounts.displayName,
-  avatarUrl: cfopAccounts.avatarUrl,
+  avatarUrl: effectiveAvatarUrl,
   elapsedMs: cfopCompetitionResults.elapsedMs,
   inspectionMs: cfopCompetitionResults.inspectionMs,
   penalty: cfopCompetitionResults.penalty,
@@ -45,7 +46,7 @@ export const finishedCompetitionResultSelect = {
   roomEventId: cfopCompetitionRooms.eventId,
   accountId: cfopCompetitionResults.accountId,
   displayName: cfopAccounts.displayName,
-  avatarUrl: cfopAccounts.avatarUrl,
+  avatarUrl: effectiveAvatarUrl,
   elapsedMs: cfopCompetitionResults.elapsedMs,
   penalty: cfopCompetitionResults.penalty,
   multiBlindAttempted: cfopCompetitionResults.multiBlindAttempted,

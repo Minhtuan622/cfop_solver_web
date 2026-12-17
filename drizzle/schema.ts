@@ -7,6 +7,8 @@ export const cfopAccounts = mysqlTable("cfop_accounts", {
   displayName: varchar("displayName", { length: 80 }).notNull(),
   bio: varchar("bio", { length: 280 }).default("").notNull(),
   avatarUrl: varchar("avatarUrl", { length: 512 }).default("").notNull(),
+  // Mốc (ms) của ảnh đại diện tự tải lên; null = đang dùng ảnh WCA. Ảnh nằm ở cfop_account_avatars.
+  customAvatarAt: bigint("customAvatarAt", { mode: "number" }),
   goalMs: int("goalMs"),
   wcaId: varchar("wcaId", { length: 10 }).unique(),
   passwordHash: varchar("passwordHash", { length: 255 }).notNull(),
@@ -52,6 +54,15 @@ export const cfopAccountCloudStates = mysqlTable("cfop_account_cloud_states", {
 // mã hoá thành data URL (webp/jpeg/png, tối đa ~2 MB) trước khi gửi; xem
 // server/services/backgroundImage.ts. updatedAt tính bằng mili giây để client so khớp.
 export const cfopAccountBackgrounds = mysqlTable("cfop_account_backgrounds", {
+  accountId: int("accountId").primaryKey().references(() => cfopAccounts.id, { onDelete: "cascade" }),
+  image: mediumtext("image").notNull(),
+  updatedAt: bigint("updatedAt", { mode: "number" }).notNull(),
+});
+
+// Ảnh đại diện người dùng tự tải lên: trình duyệt cắt vuông, thu về 384px rồi mã hoá thành
+// data URL (webp/jpeg/png, tối đa ~256 KB); xem server/services/avatarImage.ts. Phục vụ qua
+// GET /api/avatar/:accountId để mọi nơi hiện avatar chỉ cần một URL ngắn.
+export const cfopAccountAvatars = mysqlTable("cfop_account_avatars", {
   accountId: int("accountId").primaryKey().references(() => cfopAccounts.id, { onDelete: "cascade" }),
   image: mediumtext("image").notNull(),
   updatedAt: bigint("updatedAt", { mode: "number" }).notNull(),
