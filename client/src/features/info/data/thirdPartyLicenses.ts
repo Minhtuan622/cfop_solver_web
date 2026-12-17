@@ -122,6 +122,22 @@ export const THIRD_PARTY_LICENSES: readonly LicensedPackage[] = [
     "homepage": "https://fontsource.org/fonts/be-vietnam-pro"
   },
   {
+    "name": "@isaacs/nonrecursive-glob-match",
+    "license": "BlueOak-1.0.0"
+  },
+  {
+    "name": "@jridgewell/sourcemap-codec",
+    "license": "MIT",
+    "author": "Justin Ridgewell",
+    "homepage": "https://github.com/jridgewell/sourcemaps/tree/main/packages/sourcemap-codec"
+  },
+  {
+    "name": "@opentelemetry/api",
+    "license": "Apache-2.0",
+    "author": "OpenTelemetry Authors",
+    "homepage": "https://github.com/open-telemetry/opentelemetry-js/tree/main/api"
+  },
+  {
     "name": "@optique/core",
     "license": "MIT",
     "author": "Hong Minhee",
@@ -132,6 +148,18 @@ export const THIRD_PARTY_LICENSES: readonly LicensedPackage[] = [
     "license": "MIT",
     "author": "Hong Minhee",
     "homepage": "https://optique.dev/"
+  },
+  {
+    "name": "@oxc-parser/binding-linux-x64-gnu",
+    "license": "MIT",
+    "author": "Boshen and oxc contributors",
+    "homepage": "https://oxc.rs/docs/guide/usage/parser"
+  },
+  {
+    "name": "@oxc-project/types",
+    "license": "MIT",
+    "author": "Boshen and oxc contributors",
+    "homepage": "https://oxc.rs"
   },
   {
     "name": "@radix-ui/react-arrow",
@@ -286,6 +314,83 @@ export const THIRD_PARTY_LICENSES: readonly LicensedPackage[] = [
     "homepage": "https://redux-toolkit.js.org"
   },
   {
+    "name": "@rollup/rollup-linux-x64-gnu",
+    "license": "MIT",
+    "author": "Lukas Taegert-Atkinson",
+    "homepage": "https://rollupjs.org/"
+  },
+  {
+    "name": "@sentry/browser",
+    "license": "MIT",
+    "author": "Sentry",
+    "homepage": "https://github.com/getsentry/sentry-javascript/tree/master/packages/browser"
+  },
+  {
+    "name": "@sentry/browser-utils",
+    "license": "MIT",
+    "author": "Sentry",
+    "homepage": "https://github.com/getsentry/sentry-javascript/tree/master/packages/browser-utils"
+  },
+  {
+    "name": "@sentry/bundler-plugins",
+    "license": "MIT",
+    "author": "Sentry",
+    "homepage": "https://github.com/getsentry/sentry-javascript/tree/main/packages/bundler-plugins"
+  },
+  {
+    "name": "@sentry/conventions",
+    "license": "MIT",
+    "homepage": "https://github.com/getsentry/sentry-conventions#readme"
+  },
+  {
+    "name": "@sentry/core",
+    "license": "MIT",
+    "author": "Sentry",
+    "homepage": "https://github.com/getsentry/sentry-javascript/tree/master/packages/core"
+  },
+  {
+    "name": "@sentry/feedback",
+    "license": "MIT",
+    "author": "Sentry",
+    "homepage": "https://github.com/getsentry/sentry-javascript/tree/master/packages/feedback"
+  },
+  {
+    "name": "@sentry/node",
+    "license": "MIT",
+    "author": "Sentry",
+    "homepage": "https://github.com/getsentry/sentry-javascript/tree/master/packages/node"
+  },
+  {
+    "name": "@sentry/opentelemetry",
+    "license": "MIT",
+    "author": "Sentry",
+    "homepage": "https://github.com/getsentry/sentry-javascript/tree/master/packages/opentelemetry"
+  },
+  {
+    "name": "@sentry/replay",
+    "license": "MIT",
+    "author": "Sentry",
+    "homepage": "https://docs.sentry.io/platforms/javascript/session-replay/"
+  },
+  {
+    "name": "@sentry/replay-canvas",
+    "license": "MIT",
+    "author": "Sentry",
+    "homepage": "https://docs.sentry.io/platforms/javascript/session-replay/"
+  },
+  {
+    "name": "@sentry/server-runtime-injection",
+    "license": "MIT",
+    "author": "Sentry",
+    "homepage": "https://github.com/getsentry/sentry-javascript/tree/master/packages/server-runtime-injection"
+  },
+  {
+    "name": "@sentry/server-utils",
+    "license": "MIT",
+    "author": "Sentry",
+    "homepage": "https://github.com/getsentry/sentry-javascript/tree/master/packages/server-utils"
+  },
+  {
     "name": "@standard-schema/spec",
     "license": "MIT",
     "author": "Colin McDonnell",
@@ -387,6 +492,11 @@ export const THIRD_PARTY_LICENSES: readonly LicensedPackage[] = [
     "name": "@types/d3-timer",
     "license": "MIT",
     "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-timer"
+  },
+  {
+    "name": "@types/estree",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/estree"
   },
   {
     "name": "@types/express",
@@ -504,6 +614,11 @@ export const THIRD_PARTY_LICENSES: readonly LicensedPackage[] = [
     "homepage": "https://github.com/mysqljs/aws-ssl-profiles#readme"
   },
   {
+    "name": "balanced-match",
+    "license": "MIT",
+    "homepage": "https://github.com/juliangruber/balanced-match#readme"
+  },
+  {
     "name": "bn.js",
     "license": "MIT",
     "author": "Fedor Indutny",
@@ -513,6 +628,11 @@ export const THIRD_PARTY_LICENSES: readonly LicensedPackage[] = [
     "name": "body-parser",
     "license": "MIT",
     "homepage": "https://github.com/expressjs/body-parser#readme"
+  },
+  {
+    "name": "brace-expansion",
+    "license": "MIT",
+    "homepage": "https://github.com/juliangruber/brace-expansion#readme"
   },
   {
     "name": "buffer-equal-constant-time",
@@ -837,6 +957,12 @@ export const THIRD_PARTY_LICENSES: readonly LicensedPackage[] = [
     "homepage": "https://github.com/ljharb/get-proto#readme"
   },
   {
+    "name": "glob",
+    "license": "BlueOak-1.0.0",
+    "author": "Isaac Z. Schlueter",
+    "homepage": "https://github.com/isaacs/node-glob#readme"
+  },
+  {
     "name": "gopd",
     "license": "MIT",
     "author": "Jordan Harband",
@@ -944,6 +1070,12 @@ export const THIRD_PARTY_LICENSES: readonly LicensedPackage[] = [
     "homepage": "https://github.com/dcodeIO/long.js#readme"
   },
   {
+    "name": "lru-cache",
+    "license": "BlueOak-1.0.0",
+    "author": "Isaac Z. Schlueter",
+    "homepage": "https://github.com/isaacs/node-lru-cache#readme"
+  },
+  {
     "name": "lru.min",
     "license": "MIT",
     "author": "https://github.com/wellwelwel",
@@ -954,6 +1086,12 @@ export const THIRD_PARTY_LICENSES: readonly LicensedPackage[] = [
     "license": "ISC",
     "author": "Eric Fennis",
     "homepage": "https://lucide.dev"
+  },
+  {
+    "name": "magic-string",
+    "license": "MIT",
+    "author": "Rich Harris",
+    "homepage": "https://github.com/Rich-Harris/magic-string#readme"
   },
   {
     "name": "math-intrinsics",
@@ -992,6 +1130,18 @@ export const THIRD_PARTY_LICENSES: readonly LicensedPackage[] = [
     "name": "minimalistic-assert",
     "license": "ISC",
     "homepage": "https://github.com/calvinmetcalf/minimalistic-assert"
+  },
+  {
+    "name": "minimatch",
+    "license": "BlueOak-1.0.0",
+    "author": "Isaac Z. Schlueter",
+    "homepage": "https://github.com/isaacs/minimatch#readme"
+  },
+  {
+    "name": "minipass",
+    "license": "BlueOak-1.0.0",
+    "author": "Isaac Z. Schlueter",
+    "homepage": "https://github.com/isaacs/minipass#readme"
   },
   {
     "name": "ms",
@@ -1039,6 +1189,12 @@ export const THIRD_PARTY_LICENSES: readonly LicensedPackage[] = [
     "homepage": "https://github.com/isaacs/once#readme"
   },
   {
+    "name": "oxc-parser",
+    "license": "MIT",
+    "author": "Boshen and oxc contributors",
+    "homepage": "https://oxc.rs/docs/guide/usage/parser"
+  },
+  {
     "name": "papaparse",
     "license": "MIT",
     "author": "Matthew Holt",
@@ -1048,6 +1204,12 @@ export const THIRD_PARTY_LICENSES: readonly LicensedPackage[] = [
     "name": "parseurl",
     "license": "MIT",
     "homepage": "https://github.com/pillarjs/parseurl#readme"
+  },
+  {
+    "name": "path-scurry",
+    "license": "BlueOak-1.0.0",
+    "author": "Isaac Z. Schlueter",
+    "homepage": "https://github.com/isaacs/path-scurry#readme"
   },
   {
     "name": "path-to-regexp",
@@ -1162,6 +1324,12 @@ export const THIRD_PARTY_LICENSES: readonly LicensedPackage[] = [
     "homepage": "https://github.com/reduxjs/reselect#readme"
   },
   {
+    "name": "rollup",
+    "license": "MIT",
+    "author": "Rich Harris",
+    "homepage": "https://rollupjs.org/"
+  },
+  {
     "name": "router",
     "license": "MIT",
     "author": "Douglas Christopher Wilson",
@@ -1195,6 +1363,11 @@ export const THIRD_PARTY_LICENSES: readonly LicensedPackage[] = [
     "license": "MIT",
     "author": "TJ Holowaychuk",
     "homepage": "https://github.com/pillarjs/send#readme"
+  },
+  {
+    "name": "sentry",
+    "license": "FSL-1.1-Apache-2.0",
+    "homepage": "https://github.com/getsentry/toolkit#readme"
   },
   {
     "name": "serve-static",
@@ -1347,6 +1520,12 @@ export const THIRD_PARTY_LICENSES: readonly LicensedPackage[] = [
     "license": "MPL-2.0",
     "author": "Marco Castelluccio",
     "homepage": "https://github.com/web-push-libs/web-push#readme"
+  },
+  {
+    "name": "web-vitals",
+    "license": "Apache-2.0",
+    "author": "Philip Walton",
+    "homepage": "https://github.com/GoogleChrome/web-vitals#readme"
   },
   {
     "name": "workbox-background-sync",

@@ -22,10 +22,12 @@ import { applyBodyLimits } from "./bodyLimits";
 import { configureProxyTrust } from "./proxy";
 import { securityHeaders } from "./securityHeaders";
 import { nativeCors } from "./nativeCors";
-import { databaseReady } from "../db/core";
+import { registerHealthRoutes } from "./health";
+import { captureServerError, initServerSentry, registerSentryErrorHandler } from "./sentry";
 
 dotenv.config();
 dotenv.config({ path: ".env.local" });
+initServerSentry();
 
 function isPortAvailable(port: number): Promise<boolean> {
   return new Promise(resolve => {
@@ -55,15 +57,7 @@ async function startServer() {
   configureProxyTrust(app, process.env.TRUST_PROXY);
   app.use("/api", nativeCors());
   applyBodyLimits(app);
-  app.get("/_app/health", (_req, res) => {
-    res.status(200).json({ ok: true });
-  });
-  app.get("/_app/ready", (_req, res) => {
-    databaseReady().then((ready) => {
-      if (ready) return res.status(200).json({ ok: true, database: true });
-      res.status(503).json({ ok: false, database: false });
-    });
-  });
+  registerHealthRoutes(app);
   registerStorageProxy(app);
   registerWcaOAuthRoutes(app);
   registerNativeAuthRoutes(app);
@@ -75,6 +69,9 @@ async function startServer() {
     createExpressMiddleware({
       router: appRouter,
       createContext,
+      onError: ({ error, path, type }) => {
+        if (error.code === "INTERNAL_SERVER_ERROR") captureServerError(error.cause ?? error, { trpcPath: path ?? "", trpcType: type });
+      },
     }),
   );
   app.use("/api", (_req, res) => {
@@ -86,6 +83,7 @@ async function startServer() {
   } else {
     serveStatic(app);
   }
+  registerSentryErrorHandler(app);
 
   const preferredPort = parseInt(process.env.PORT || "3000");
   const port = await findAvailablePort(preferredPort);

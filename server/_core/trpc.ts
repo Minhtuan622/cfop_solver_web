@@ -69,11 +69,43 @@ const t = initTRPC.context<TrpcContext>().create({
 });
 
 export const router = t.router;
-export const publicProcedure = t.procedure;
-
 export const authRateLimiter = new RateLimiter();
 
 const MINUTE = 60 * 1000;
+
+/**
+ * Trần chung cho mọi thao tác ghi (mutation) chưa có giới hạn riêng: theo địa chỉ và theo tài khoản. Đủ rộng cho
+ * người dùng thật (40 lần ghi mỗi phút suốt 15 phút), chỉ chặn script spam vào các API như phòng thi, công thức,
+ * thử thách ngày hay đăng ký thông báo. Các thao tác đăng nhập, đăng ký, gửi thư vẫn có giới hạn chặt hơn bên dưới.
+ */
+export const WRITE_RATE_LIMIT: RateLimitRule = { limit: 600, windowMs: 15 * MINUTE };
+
+const writeGuard = t.middleware(async ({ ctx, type, next }) => {
+  if (type !== "mutation" || !ctx.req) return next();
+  const address = clientAddress(
+    ctx.req as {
+      headers: Record<string, string | string[] | undefined>;
+      socket?: { remoteAddress?: string };
+    },
+    proxyTrustEnabled()
+  );
+  const keys = [`write:address:${address}`];
+  const accountId = (ctx as { cfopAccount?: { id?: unknown } | null }).cfopAccount?.id;
+  if (accountId !== undefined && accountId !== null) keys.push(`write:account:${String(accountId)}`);
+  for (const key of keys) {
+    const result = authRateLimiter.consume(key, WRITE_RATE_LIMIT);
+    if (!result.allowed) {
+      ctx.res?.setHeader("Retry-After", String(Math.ceil(result.retryAfterMs / 1000)));
+      throw new TRPCError({
+        code: "TOO_MANY_REQUESTS",
+        message: "Bạn đã thử quá nhiều lần. Vui lòng thử lại sau.",
+      });
+    }
+  }
+  return next();
+});
+
+export const publicProcedure = t.procedure.use(writeGuard);
 
 export const AUTH_RATE_LIMITS = {
   login: {
@@ -189,7 +221,7 @@ export function rateLimitMiddleware<TAction extends AuthRateLimitAction>(
   });
 }
 
-export const cfopAccountProcedure = t.procedure.use(
+export const cfopAccountProcedure = publicProcedure.use(
   t.middleware(async ({ ctx, next }) => {
     if (!ctx.cfopAccount)
       throw new TRPCError({

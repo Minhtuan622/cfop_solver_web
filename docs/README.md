@@ -8,6 +8,7 @@ Tài liệu được tập trung trong thư mục này. Các file ở root chỉ
 - [Hướng dẫn môi trường Preview/Dev](development/dev-preview.md)
 - [App di động (Capacitor)](development/mobile-app.md)
 - [Ghi chú license bên thứ ba](development/third-party-licenses.md)
+- [Vận hành: theo dõi, báo lỗi, sao lưu và khôi phục](operations/van-hanh.md)
 - [Bộ giải Rust/WebAssembly: kiểm chứng và benchmark](validation/rust-wasm-solver.md)
 - [Bộ giải và mô hình 3D của Square-1](validation/square-one-solver.md)
 - [Phân tích video: bộ đo và dữ liệu test](validation/video-analysis.md)

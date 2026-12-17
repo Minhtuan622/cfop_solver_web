@@ -8,6 +8,7 @@ import { listenForNativePushTap } from "@/lib/nativePush";
 import { installVirtualKeyboard } from "@/lib/virtualKeyboard";
 import { installStaleBuildReload } from "@/lib/staleBuildReload";
 import { startErrorReports, startWebVitals } from "@/lib/webVitals";
+import { startSentry } from "@/lib/sentry";
 import { createRoot } from "react-dom/client";
 import type { ComponentType, ReactElement } from "react";
 import superjson from "superjson";
@@ -18,6 +19,7 @@ import "./styles/cube.css";
 
 installVirtualKeyboard();
 installStaleBuildReload();
+void startSentry().catch(() => undefined);
 
 window.addEventListener("unhandledrejection", event => {
   const reason = event.reason as
