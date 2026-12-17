@@ -1,0 +1,334 @@
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link } from "wouter";
+import { toast } from "sonner";
+import { CHAT_MESSAGE_MAX, seenByCount } from "@shared/chat";
+import { Textarea } from "@/components/ui/FormControls";
+import { Lock, MessageCircle, Send } from "@/components/ui/Icon";
+import { EmptyState, PendingButton, StatusFeedback } from "@/components/ui/StudioUI";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { errorMessage } from "@/lib/apiError";
+import { useTRPC } from "@/lib/trpc";
+import { cn } from "@/lib/utils";
+import { feedRelativeTime } from "../lib/feedFormat";
+import { chatPollInterval } from "../lib/useChatEvents";
+import { communityGroupHref, GroupAvatar } from "./Groups";
+import { PersonAvatar } from "./PersonAvatar";
+import { communityProfileHref } from "./PersonRow";
+
+export function communityChatHref(conversationId: number) {
+  return `/community/chat/${conversationId}`;
+}
+
+/** Tin cũ hơn chừng này phút mới hiện giờ gửi, để luồng tin không bị chữ giờ chen kín. */
+const TIME_GAP_MS = 10 * 60_000;
+
+function UnreadDot({ count }: { count: number }) {
+  if (count <= 0) return null;
+  return (
+    <span className="grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-danger px-1.5 text-[11px] font-semibold leading-none text-on-danger">
+      {count > 99 ? "99+" : count}
+    </span>
+  );
+}
+
+/** Số cuộc trò chuyện chưa xem, hiện cạnh chữ Tin nhắn trên thanh tab. */
+export function ChatUnreadBadge({ live }: { live: boolean }) {
+  const trpc = useTRPC();
+  const unread = useQuery(trpc.chat.unreadCount.queryOptions(undefined, { refetchInterval: chatPollInterval(live), staleTime: 5_000 }));
+  return <UnreadDot count={unread.data ?? 0} />;
+}
+
+/** Tab Tin nhắn: các cuộc trò chuyện đã có tin, mới nhất trước. */
+export function ConversationList({ live }: { live: boolean }) {
+  const { language, t } = useLanguage();
+  const trpc = useTRPC();
+  const list = useQuery(trpc.chat.conversations.queryOptions(undefined, { refetchInterval: chatPollInterval(live), staleTime: 5_000 }));
+
+  if (list.isError) {
+    return <StatusFeedback tone="danger" onRetry={() => void list.refetch()}>{errorMessage(list.error, t)}</StatusFeedback>;
+  }
+  if (!list.data) return <EmptyState flat title={t("community.loading")} />;
+  if (!list.data.length) {
+    return <EmptyState icon={<MessageCircle />} title={t("chat.list.emptyTitle")} description={t("chat.list.emptyDetail")} />;
+  }
+
+  return (
+    <ul className="mx-auto flex max-w-2xl flex-col gap-0.5 rounded-card bg-surface p-2">
+      {list.data.map(item => {
+        const title = item.kind === "group" ? item.groupName ?? "" : item.person?.displayName ?? "";
+        const preview = item.lastMessage
+          ? item.lastMessage.mine ? t("chat.list.mine", { text: item.lastMessage.content }) : item.lastMessage.content
+          : "";
+        const unread = item.unread > 0;
+        return (
+          <li key={item.id}>
+            <Link href={communityChatHref(item.id)} className="flex items-center gap-3 rounded-xl px-2 py-3 hover:bg-surface-2">
+              {item.kind === "group" ? <GroupAvatar name={title} /> : <PersonAvatar name={title} url={item.person?.avatarUrl} />}
+              <span className="min-w-0 flex-1">
+                <span className="flex items-baseline gap-2">
+                  <span className={cn("truncate text-sm text-ink", unread ? "font-bold" : "font-semibold")}>{title}</span>
+                  {item.lastMessage ? (
+                    <span className="ml-auto shrink-0 text-xs text-muted">{feedRelativeTime(item.lastMessage.createdAt, language)}</span>
+                  ) : null}
+                </span>
+                <span className="mt-0.5 flex items-center gap-2">
+                  <span className={cn("truncate text-sm", unread ? "font-semibold text-ink" : "text-muted")}>{preview}</span>
+                  <span className="ml-auto"><UnreadDot count={item.unread} /></span>
+                </span>
+              </span>
+            </Link>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+type ChatMessage = {
+  id: number;
+  author: { id: number; displayName: string; avatarUrl: string };
+  content: string;
+  createdAt: Date | string;
+  mine: boolean;
+};
+
+function timeLabel(createdAt: Date | string, language: "vi" | "en") {
+  const date = new Date(createdAt);
+  const sameDay = new Date().toDateString() === date.toDateString();
+  const format = new Intl.DateTimeFormat(language === "vi" ? "vi-VN" : "en-US", sameDay
+    ? { hour: "2-digit", minute: "2-digit" }
+    : { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  return format.format(date);
+}
+
+/**
+ * Một cuộc trò chuyện: luồng tin (cũ trên, mới dưới), dòng đã xem dưới tin cuối của mình
+ * và ô soạn tin. embedded dùng trong tab Trò chuyện của trang nhóm.
+ */
+export function ChatThread({ conversationId, live, embedded = false }: { conversationId: number; live: boolean; embedded?: boolean }) {
+  const { language, t } = useLanguage();
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  const poll = chatPollInterval(live);
+  const thread = useQuery(trpc.chat.thread.queryOptions({ conversationId }, { refetchInterval: poll, retry: false }));
+  const messages = useInfiniteQuery(trpc.chat.messages.infiniteQueryOptions(
+    { conversationId },
+    { getNextPageParam: page => page.nextCursor, refetchInterval: poll, retry: false },
+  ));
+  const [draft, setDraft] = useState("");
+  const listRef = useRef<HTMLDivElement>(null);
+  const stickToBottom = useRef(true);
+  const lastMarked = useRef(0);
+
+  const ordered = useMemo<ChatMessage[]>(
+    () => (messages.data?.pages.flatMap(page => page.messages) ?? []).slice().reverse(),
+    [messages.data],
+  );
+  const newestId = ordered.length ? ordered[ordered.length - 1]!.id : 0;
+
+  const refresh = () => void queryClient.invalidateQueries(trpc.chat.pathFilter());
+  const send = useMutation(trpc.chat.send.mutationOptions({
+    onSuccess: () => {
+      setDraft("");
+      stickToBottom.current = true;
+      refresh();
+    },
+    onError: error => toast.error(errorMessage(error, t)),
+  }));
+  const markRead = useMutation(trpc.chat.markRead.mutationOptions({
+    onSuccess: () => {
+      void queryClient.invalidateQueries(trpc.chat.unreadCount.queryFilter());
+      void queryClient.invalidateQueries(trpc.chat.conversations.queryFilter());
+    },
+  }));
+
+  // Đánh dấu đã xem khi tin mới nhất hiện ra và trang đang mở trước mắt.
+  useEffect(() => {
+    if (!newestId || newestId <= lastMarked.current) return;
+    const mark = () => {
+      if (document.visibilityState !== "visible" || newestId <= lastMarked.current) return;
+      lastMarked.current = newestId;
+      markRead.mutate({ conversationId, messageId: newestId });
+    };
+    mark();
+    document.addEventListener("visibilitychange", mark);
+    return () => document.removeEventListener("visibilitychange", mark);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [conversationId, newestId]);
+
+  // Có tin mới thì cuộn xuống cuối, trừ khi người dùng đang kéo lên đọc tin cũ.
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    if (list && stickToBottom.current) list.scrollTop = list.scrollHeight;
+  }, [newestId]);
+
+  const onScroll = () => {
+    const list = listRef.current;
+    if (!list) return;
+    stickToBottom.current = list.scrollHeight - list.scrollTop - list.clientHeight < 80;
+  };
+
+  const submit = (event?: FormEvent) => {
+    event?.preventDefault();
+    const content = draft.trim();
+    if (!content || send.isPending) return;
+    send.mutate({ conversationId, content });
+  };
+  const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+      event.preventDefault();
+      submit();
+    }
+  };
+
+  if (thread.isError || messages.isError) {
+    return (
+      <StatusFeedback tone="danger" onRetry={() => { void thread.refetch(); void messages.refetch(); }}>
+        {errorMessage(thread.error ?? messages.error, t)}
+      </StatusFeedback>
+    );
+  }
+  if (!thread.data || !messages.data) return <EmptyState flat title={t("community.loading")} />;
+
+  const info = thread.data;
+  const group = info.kind === "group";
+  const lastMine = [...ordered].reverse().find(message => message.mine);
+  const seen = lastMine ? seenByCount(lastMine.id, info.reads) : 0;
+
+  return (
+    <div className={cn("flex min-h-0 flex-col overflow-hidden rounded-card bg-surface", embedded ? "h-[28rem] sm:h-[32rem]" : "h-[calc(100dvh-8.5rem)] min-h-[24rem] sm:h-[calc(100dvh-8rem)]")}>
+      {embedded ? null : (
+        <header className="flex items-center gap-3 bg-surface-2 px-4 py-3">
+          {info.person ? (
+            <Link href={communityProfileHref(info.person.id)} className="flex min-w-0 items-center gap-3 rounded-xl">
+              <PersonAvatar name={info.person.displayName} url={info.person.avatarUrl} />
+              <span className="truncate font-semibold text-ink">{info.person.displayName}</span>
+            </Link>
+          ) : info.group ? (
+            <Link href={communityGroupHref(info.group.id)} className="flex min-w-0 items-center gap-3 rounded-xl">
+              <GroupAvatar name={info.group.name} />
+              <span className="min-w-0">
+                <span className="block truncate font-semibold text-ink">{info.group.name}</span>
+                <span className="block text-xs text-muted">{t("chat.thread.members", { count: info.group.memberCount })}</span>
+              </span>
+            </Link>
+          ) : null}
+        </header>
+      )}
+
+      <div ref={listRef} onScroll={onScroll} className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-3 py-4 sm:px-4" aria-live="polite">
+        {messages.hasNextPage ? (
+          <div className="mb-2 flex justify-center">
+            <PendingButton
+              type="button"
+              variant="ghost"
+              size="sm"
+              pending={messages.isFetchingNextPage}
+              onClick={() => {
+                stickToBottom.current = false;
+                void messages.fetchNextPage();
+              }}
+            >
+              {t("chat.thread.older")}
+            </PendingButton>
+          </div>
+        ) : null}
+        {!ordered.length ? (
+          <p className="m-auto max-w-xs text-center text-sm text-muted">
+            {group ? t("chat.thread.emptyGroup") : t("chat.thread.empty", { name: info.person?.displayName ?? "" })}
+          </p>
+        ) : null}
+        {ordered.map((message, index) => {
+          const previous = ordered[index - 1];
+          const showTime = !previous || new Date(message.createdAt).getTime() - new Date(previous.createdAt).getTime() > TIME_GAP_MS;
+          const firstOfRun = showTime || previous?.author.id !== message.author.id;
+          return (
+            <div key={message.id} className="flex flex-col">
+              {showTime ? <p className="my-2 text-center text-xs text-muted">{timeLabel(message.createdAt, language)}</p> : null}
+              <div className={cn("flex items-end gap-2", message.mine ? "justify-end" : "justify-start", firstOfRun && index > 0 ? "mt-2" : null)}>
+                {group && !message.mine ? (
+                  firstOfRun ? (
+                    <Link href={communityProfileHref(message.author.id)} className="rounded-full" aria-label={message.author.displayName}>
+                      <PersonAvatar name={message.author.displayName} url={message.author.avatarUrl} size="xs" />
+                    </Link>
+                  ) : <span className="w-7 shrink-0" aria-hidden="true" />
+                ) : null}
+                <div className={cn("flex max-w-[78%] flex-col", message.mine ? "items-end" : "items-start")}>
+                  {group && !message.mine && firstOfRun ? (
+                    <span className="mb-0.5 px-1 text-xs text-muted">{message.author.displayName}</span>
+                  ) : null}
+                  <p
+                    className={cn(
+                      "m-0 whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2 text-sm",
+                      message.mine ? "bg-primary text-on-primary" : "bg-surface-2 text-ink",
+                    )}
+                    title={timeLabel(message.createdAt, language)}
+                  >
+                    {message.content}
+                  </p>
+                </div>
+              </div>
+              {message.id === lastMine?.id && seen > 0 ? (
+                <p className="m-0 mt-1 px-1 text-right text-xs text-muted">
+                  {group ? t("chat.thread.seenBy", { count: seen }) : t("chat.thread.seen")}
+                </p>
+              ) : null}
+            </div>
+          );
+        })}
+      </div>
+
+      {info.canSend ? (
+        <form onSubmit={submit} className="flex items-end gap-2 px-3 pb-3 pt-1">
+          <Textarea
+            aria-label={t("chat.composer.label")}
+            placeholder={t("chat.composer.placeholder")}
+            value={draft}
+            maxLength={CHAT_MESSAGE_MAX}
+            rows={1}
+            onChange={event => setDraft(event.target.value)}
+            onKeyDown={onKeyDown}
+            className="max-h-32 min-h-10 flex-1 !resize-none"
+          />
+          <PendingButton type="submit" variant="primary" pending={send.isPending} disabled={!draft.trim()} aria-label={t("chat.composer.send")}>
+            <Send aria-hidden="true" />
+          </PendingButton>
+        </form>
+      ) : (
+        <p className="m-0 flex items-center justify-center gap-2 bg-surface-2 p-4 text-center text-sm text-muted">
+          <Lock aria-hidden="true" />
+          {t("chat.thread.cannotSend", { name: info.person?.displayName ?? "" })}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** Nút Nhắn tin trên trang cá nhân: mở cuộc trò chuyện với người này. */
+export function MessageButton({ accountId, onOpen }: { accountId: number; onOpen: (conversationId: number) => void }) {
+  const { t } = useLanguage();
+  const trpc = useTRPC();
+  const open = useMutation(trpc.chat.direct.mutationOptions({
+    onSuccess: result => onOpen(result.conversationId),
+    onError: error => toast.error(errorMessage(error, t)),
+  }));
+  return (
+    <PendingButton type="button" variant="secondary" pending={open.isPending} onClick={() => open.mutate({ accountId })}>
+      <MessageCircle aria-hidden="true" />
+      {t("chat.action.message")}
+    </PendingButton>
+  );
+}
+
+/** Tab Trò chuyện trên trang nhóm. */
+export function GroupChat({ groupId, live }: { groupId: number; live: boolean }) {
+  const { t } = useLanguage();
+  const trpc = useTRPC();
+  const conversation = useQuery(trpc.chat.group.queryOptions({ groupId }, { staleTime: Infinity, retry: false }));
+  if (conversation.isError) {
+    return <StatusFeedback tone="danger" onRetry={() => void conversation.refetch()}>{errorMessage(conversation.error, t)}</StatusFeedback>;
+  }
+  if (!conversation.data) return <EmptyState flat title={t("community.loading")} />;
+  return <ChatThread conversationId={conversation.data.conversationId} live={live} embedded />;
+}

@@ -445,3 +445,44 @@ export const cfopGroupInvites = mysqlTable("cfop_group_invites", {
   uniqueIndex("cfop_group_invites_group_to_unique").on(table.groupId, table.toAccountId),
   index("cfop_group_invites_to_idx").on(table.toAccountId, table.createdAt),
 ]);
+
+/**
+ * Cuộc trò chuyện: giữa hai người (accountA < accountB) hoặc chat của một nhóm (groupId).
+ * lastMessageAt rỗng nghĩa là chưa ai nhắn gì, không hiện trong danh sách tin nhắn.
+ */
+export const cfopConversations = mysqlTable("cfop_conversations", {
+  id: int("id").autoincrement().primaryKey(),
+  kind: varchar("kind", { length: 8 }).notNull(),
+  accountA: int("accountA").references(() => cfopAccounts.id, { onDelete: "cascade" }),
+  accountB: int("accountB").references(() => cfopAccounts.id, { onDelete: "cascade" }),
+  groupId: int("groupId").references(() => cfopGroups.id, { onDelete: "cascade" }),
+  lastMessageAt: timestamp("lastMessageAt"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+}, (table) => [
+  uniqueIndex("cfop_conversations_pair_unique").on(table.accountA, table.accountB),
+  uniqueIndex("cfop_conversations_group_unique").on(table.groupId),
+  index("cfop_conversations_b_idx").on(table.accountB),
+]);
+
+/** Tin nhắn chỉ có chữ và emoji, giữ mãi. */
+export const cfopMessages = mysqlTable("cfop_messages", {
+  id: int("id").autoincrement().primaryKey(),
+  conversationId: int("conversationId").notNull().references(() => cfopConversations.id, { onDelete: "cascade" }),
+  accountId: int("accountId").notNull().references(() => cfopAccounts.id, { onDelete: "cascade" }),
+  content: varchar("content", { length: 1000 }).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+}, (table) => [
+  index("cfop_messages_conversation_idx").on(table.conversationId, table.id),
+  index("cfop_messages_account_idx").on(table.accountId, table.createdAt),
+]);
+
+/** Tin cuối cùng mỗi người đã xem trong một cuộc trò chuyện. */
+export const cfopConversationReads = mysqlTable("cfop_conversation_reads", {
+  conversationId: int("conversationId").notNull().references(() => cfopConversations.id, { onDelete: "cascade" }),
+  accountId: int("accountId").notNull().references(() => cfopAccounts.id, { onDelete: "cascade" }),
+  lastReadMessageId: int("lastReadMessageId").default(0).notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+}, (table) => [
+  primaryKey({ columns: [table.conversationId, table.accountId] }),
+  index("cfop_conversation_reads_account_idx").on(table.accountId),
+]);

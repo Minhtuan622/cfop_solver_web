@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/Button";
 import { Users } from "@/components/ui/Icon";
@@ -6,6 +6,8 @@ import { EmptyState, PageHeader, pageContainerClass } from "@/components/ui/Stud
 import { useLanguage } from "@/contexts/LanguageContext";
 import {
   COMMUNITY_TABS,
+  ChatUnreadBadge,
+  ConversationList,
   FeedComposer,
   FeedList,
   FriendsLeaderboard,
@@ -14,6 +16,7 @@ import {
   RoomInvites,
   initialCommunityTab,
   type CommunityTab,
+  useChatEvents,
 } from "@/features/community";
 import { requestSignIn } from "@/lib/signInRequest";
 import { useTRPC } from "@/lib/trpc";
@@ -37,6 +40,24 @@ function SignInPrompt() {
 function CommunityTabs({ signedIn }: { signedIn: boolean }) {
   const { t } = useLanguage();
   const [tab, setTab] = useState<CommunityTab>(() => initialCommunityTab(window.location.search, signedIn));
+  const live = useChatEvents(signedIn);
+  // Trên điện thoại thanh tab cuộn ngang, nên kéo tab đang chọn vào tầm nhìn (vd. mở thẳng ?tab=messages).
+  // Số chưa đọc tải xong sau làm tab rộng ra, nên kéo lại khi tab đổi cỡ lúc mới mở.
+  useEffect(() => {
+    const button = document.getElementById(`community-tab-${tab}`);
+    if (!button) return;
+    const reveal = () => button.scrollIntoView({ block: "nearest", inline: "nearest" });
+    reveal();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(reveal);
+    observer.observe(button);
+    // Chỉ kéo lúc mới mở trang, để về sau trang không tự nhảy khi số chưa đọc thay đổi.
+    const stop = window.setTimeout(() => observer.disconnect(), 3000);
+    return () => {
+      window.clearTimeout(stop);
+      observer.disconnect();
+    };
+  }, [tab]);
   const pick = (next: CommunityTab) => {
     setTab(next);
     const url = new URL(window.location.href);
@@ -59,6 +80,7 @@ function CommunityTabs({ signedIn }: { signedIn: boolean }) {
             onClick={() => pick(id)}
           >
             {t(`community.tab.${id}`)}
+            {id === "messages" && signedIn ? <ChatUnreadBadge live={live} /> : null}
           </Button>
         ))}
       </div>
@@ -93,6 +115,7 @@ function CommunityTabs({ signedIn }: { signedIn: boolean }) {
           ) : <SignInPrompt />
         ) : null}
         {tab === "groups" ? (signedIn ? <GroupsPanel /> : <SignInPrompt />) : null}
+        {tab === "messages" ? (signedIn ? <ConversationList live={live} /> : <SignInPrompt />) : null}
       </div>
     </section>
   );

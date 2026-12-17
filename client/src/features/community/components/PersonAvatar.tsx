@@ -9,6 +9,7 @@ function initialsOf(name: string) {
 }
 
 const sizes = {
+  xs: "size-7 text-[11px]",
   sm: "size-10 text-sm",
   md: "size-12 text-base",
   lg: "size-20 text-2xl sm:size-24 sm:text-3xl",

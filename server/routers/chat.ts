@@ -1,0 +1,175 @@
+import { TRPCError } from "@trpc/server";
+import { z } from "zod";
+import { CHAT_MESSAGE_MAX, CHAT_PAGE_SIZE, normalizeChatText, type ChatKind } from "../../shared/chat";
+import {
+  areFriends,
+  conversationAudience,
+  countUnreadConversations,
+  ensureDirectConversation,
+  ensureGroupConversation,
+  findChatMessage,
+  findConversation,
+  findGroup,
+  findSocialAccount,
+  groupRole,
+  hasMessageFrom,
+  insertChatMessage,
+  isBlockedEitherWay,
+  listChatMessages,
+  listConversations,
+  markConversationRead,
+  otherReads,
+  type ConversationRow,
+  type SocialPerson,
+} from "../db";
+import { cfopAccountProcedure, rateLimitMiddleware, router } from "../_core/trpc";
+import { publishChatEvent } from "../services/chatEventBus";
+
+const CONVERSATION_NOT_FOUND = "Không tìm thấy cuộc trò chuyện này.";
+const PERSON_NOT_FOUND = "Không tìm thấy người này.";
+const CANNOT_MESSAGE_SELF = "Bạn không tự nhắn cho mình được.";
+const GROUP_MEMBERS_ONLY = "Chỉ thành viên nhóm mới vào được phòng chat của nhóm.";
+const CANNOT_SEND = "Người này chỉ nhận tin nhắn từ những người họ cho phép.";
+const EMPTY_MESSAGE = "Tin nhắn chưa có nội dung.";
+const MESSAGE_TOO_LONG = "Tin nhắn tối đa 1000 ký tự.";
+
+const chatWrite = rateLimitMiddleware("chatWrite", () => "");
+const conversationInput = z.object({ conversationId: z.number().int().positive() });
+
+type ChatAccess = {
+  conversation: ConversationRow;
+  kind: ChatKind;
+  other: (SocialPerson & { canSend: boolean }) | null;
+  group: { id: number; name: string; memberCount: number } | null;
+};
+
+/**
+ * Mở một cuộc trò chuyện như người xem thấy: chat hai người mà chặn nhau thì coi như không có,
+ * chat nhóm chỉ thành viên mới vào được.
+ */
+async function accessConversation(conversationId: number, me: number): Promise<ChatAccess> {
+  const conversation = await findConversation(conversationId);
+  if (!conversation) throw new TRPCError({ code: "NOT_FOUND", message: CONVERSATION_NOT_FOUND });
+  if (conversation.kind === "group") {
+    const group = conversation.groupId != null ? await findGroup(conversation.groupId) : null;
+    if (!group) throw new TRPCError({ code: "NOT_FOUND", message: CONVERSATION_NOT_FOUND });
+    if (!(await groupRole(group.id, me))) throw new TRPCError({ code: "FORBIDDEN", message: GROUP_MEMBERS_ONLY });
+    return { conversation, kind: "group", other: null, group: { id: group.id, name: group.name, memberCount: group.memberCount } };
+  }
+  if (conversation.accountA !== me && conversation.accountB !== me)
+    throw new TRPCError({ code: "NOT_FOUND", message: CONVERSATION_NOT_FOUND });
+  const otherId = conversation.accountA === me ? conversation.accountB! : conversation.accountA!;
+  const [account, blocked] = await Promise.all([findSocialAccount(otherId), isBlockedEitherWay(me, otherId)]);
+  if (!account || blocked) throw new TRPCError({ code: "NOT_FOUND", message: CONVERSATION_NOT_FOUND });
+  const canSend = account.messagePolicy === "everyone"
+    || (account.messagePolicy === "friends" && (await areFriends(me, otherId)))
+    || (await hasMessageFrom(conversation.id, otherId));
+  const other = {
+    id: account.id,
+    displayName: account.displayName,
+    avatarUrl: account.avatarUrl,
+    wcaId: account.wcaId,
+    isPrivate: Boolean(account.isPrivate),
+    canSend,
+  };
+  return { conversation, kind: "direct", other, group: null };
+}
+
+export const chatRouter = router({
+  /** Các cuộc trò chuyện đã có tin, mới nhất trước. */
+  conversations: cfopAccountProcedure.query(async ({ ctx }) => {
+    const me = ctx.cfopAccount.id;
+    return (await listConversations(me)).map(row => ({
+      id: row.id,
+      kind: row.kind,
+      groupId: row.groupId,
+      groupName: row.groupName,
+      person: row.other,
+      lastMessage: row.lastMessage
+        ? { content: row.lastMessage.content, createdAt: row.lastMessage.createdAt, mine: row.lastMessage.authorId === me }
+        : null,
+      unread: row.unread,
+    }));
+  }),
+
+  /** Số cuộc trò chuyện còn tin chưa xem. */
+  unreadCount: cfopAccountProcedure.query(async ({ ctx }) => countUnreadConversations(ctx.cfopAccount.id)),
+
+  /** Mở (hoặc tạo) cuộc trò chuyện với một người. */
+  direct: cfopAccountProcedure
+    .input(z.object({ accountId: z.number().int().positive() }))
+    .use(chatWrite)
+    .mutation(async ({ ctx, input }) => {
+      const me = ctx.cfopAccount.id;
+      if (input.accountId === me) throw new TRPCError({ code: "BAD_REQUEST", message: CANNOT_MESSAGE_SELF });
+      const [account, blocked] = await Promise.all([findSocialAccount(input.accountId), isBlockedEitherWay(me, input.accountId)]);
+      if (!account || blocked) throw new TRPCError({ code: "NOT_FOUND", message: PERSON_NOT_FOUND });
+      return { conversationId: await ensureDirectConversation(me, input.accountId) };
+    }),
+
+  /** Phòng chat của một nhóm mình đang ở. */
+  group: cfopAccountProcedure
+    .input(z.object({ groupId: z.number().int().positive() }))
+    .query(async ({ ctx, input }) => {
+      if (!(await groupRole(input.groupId, ctx.cfopAccount.id)))
+        throw new TRPCError({ code: "FORBIDDEN", message: GROUP_MEMBERS_ONLY });
+      return { conversationId: await ensureGroupConversation(input.groupId) };
+    }),
+
+  /** Đầu trang cuộc trò chuyện: là ai hay nhóm nào, có gửi được không, và mọi người đã xem tới đâu. */
+  thread: cfopAccountProcedure.input(conversationInput).query(async ({ ctx, input }) => {
+    const me = ctx.cfopAccount.id;
+    const access = await accessConversation(input.conversationId, me);
+    const reads = await otherReads(input.conversationId, me);
+    return {
+      id: access.conversation.id,
+      kind: access.kind,
+      person: access.other,
+      group: access.group,
+      canSend: access.kind === "group" || Boolean(access.other?.canSend),
+      reads: reads.map(read => read.lastReadMessageId),
+    };
+  }),
+
+  /** Một trang tin, mới nhất trước; cursor là id tin cũ nhất đã có. */
+  messages: cfopAccountProcedure
+    .input(conversationInput.extend({ cursor: z.number().int().positive().nullish() }))
+    .query(async ({ ctx, input }) => {
+      const me = ctx.cfopAccount.id;
+      await accessConversation(input.conversationId, me);
+      const rows = await listChatMessages(input.conversationId, me, input.cursor ?? null, CHAT_PAGE_SIZE);
+      return {
+        messages: rows.map(row => ({ id: row.id, author: row.author, content: row.content, createdAt: row.createdAt, mine: row.author.id === me })),
+        nextCursor: rows.length === CHAT_PAGE_SIZE ? rows[rows.length - 1]!.id : null,
+      };
+    }),
+
+  send: cfopAccountProcedure
+    .input(conversationInput.extend({ content: z.string().max(CHAT_MESSAGE_MAX * 2) }))
+    .use(chatWrite)
+    .mutation(async ({ ctx, input }) => {
+      const me = ctx.cfopAccount.id;
+      const content = normalizeChatText(input.content);
+      if (!content) throw new TRPCError({ code: "BAD_REQUEST", message: EMPTY_MESSAGE });
+      if (content.length > CHAT_MESSAGE_MAX) throw new TRPCError({ code: "BAD_REQUEST", message: MESSAGE_TOO_LONG });
+      const access = await accessConversation(input.conversationId, me);
+      if (access.other && !access.other.canSend) throw new TRPCError({ code: "FORBIDDEN", message: CANNOT_SEND });
+      const message = await insertChatMessage(input.conversationId, me, content);
+      publishChatEvent(await conversationAudience(access.conversation), "message", input.conversationId);
+      return message;
+    }),
+
+  /** Ghi lại mình đã xem tới tin nào, để người kia thấy chữ đã xem. */
+  markRead: cfopAccountProcedure
+    .input(conversationInput.extend({ messageId: z.number().int().positive() }))
+    .mutation(async ({ ctx, input }) => {
+      const me = ctx.cfopAccount.id;
+      const access = await accessConversation(input.conversationId, me);
+      const message = await findChatMessage(input.messageId);
+      if (!message || message.conversationId !== input.conversationId)
+        throw new TRPCError({ code: "NOT_FOUND", message: CONVERSATION_NOT_FOUND });
+      await markConversationRead(input.conversationId, me, input.messageId);
+      publishChatEvent(await conversationAudience(access.conversation), "read", input.conversationId);
+      return { success: true } as const;
+    }),
+});

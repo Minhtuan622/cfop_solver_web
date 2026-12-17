@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Dropdown, DropdownItem, MENU_ITEM_CLASS } from "@/components/ui/Dropdown";
-import { BoxArrowRight, Flag, MoreHorizontal, Pencil, Trash2, UserPlus } from "@/components/ui/Icon";
+import { BoxArrowRight, Flag, MessageCircle, MoreHorizontal, Pencil, Trash2, UserPlus } from "@/components/ui/Icon";
 import { EmptyState, PendingButton, StatusFeedback, pageContainerClass } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import {
@@ -18,15 +18,17 @@ import {
   GroupFormDialog,
   GroupInviteDialog,
   GroupLeaderboard,
+  GroupChat,
   GroupMembers,
   ReportDialog,
+  useChatEvents,
 } from "@/features/community";
 import { errorMessage } from "@/lib/apiError";
 import { requestSignIn } from "@/lib/signInRequest";
 import { useTRPC } from "@/lib/trpc";
 import { cn } from "@/lib/utils";
 
-const GROUP_TABS = ["posts", "ranking", "members"] as const;
+const GROUP_TABS = ["posts", "chat", "ranking", "members"] as const;
 type GroupTab = (typeof GROUP_TABS)[number];
 
 function isCode(error: unknown, code: string) {
@@ -48,6 +50,7 @@ export default function CommunityGroup() {
   const account = useQuery(trpc.cfopAccount.me.queryOptions(undefined, { staleTime: 30_000, retry: false }));
   const group = useQuery(trpc.groups.get.queryOptions({ groupId }, { enabled: valid, retry: false, staleTime: 15_000 }));
   const signedIn = Boolean(account.data);
+  const chatLive = useChatEvents(signedIn && tab === "chat");
   const refresh = () => Promise.all([
     queryClient.invalidateQueries(trpc.groups.pathFilter()),
     queryClient.invalidateQueries(trpc.feed.pathFilter()),
@@ -213,6 +216,9 @@ export default function CommunityGroup() {
             ) : null}
             {tab === "ranking" ? (
               signedIn ? <GroupLeaderboard groupId={groupId} /> : <EmptyState flat title={t("groups.board.signIn")} />
+            ) : null}
+            {tab === "chat" ? (
+              role ? <GroupChat groupId={groupId} live={chatLive} /> : <EmptyState flat icon={<MessageCircle />} title={t("chat.group.joinTitle")} description={t("chat.group.joinDetail")} />
             ) : null}
             {tab === "members" ? <GroupMembers groupId={groupId} myRole={role} meId={account.data?.id ?? null} /> : null}
           </div>

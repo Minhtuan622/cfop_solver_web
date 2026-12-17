@@ -1,4 +1,4 @@
-export const COMMUNITY_TABS = ["feed", "explore", "friends", "groups"] as const;
+export const COMMUNITY_TABS = ["feed", "explore", "friends", "groups", "messages"] as const;
 export type CommunityTab = (typeof COMMUNITY_TABS)[number];
 
 /** Tab mở sẵn: lấy từ ?tab= nếu hợp lệ, không thì Bảng tin khi đã đăng nhập và Khám phá khi chưa. */
