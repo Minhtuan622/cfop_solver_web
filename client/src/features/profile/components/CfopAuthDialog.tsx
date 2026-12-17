@@ -1,4 +1,5 @@
 import type { FormEvent } from "react";
+import { Link } from "wouter";
 import { StatusFeedback } from "@/components/ui/StudioFeedback";
 import { X } from "@/components/ui/Icon";
 import {
@@ -190,6 +191,17 @@ export function CfopAuthDialog({
                 </Button>
               </div>
             ) : null}
+            <p className="mt-4 mb-0 text-xs leading-relaxed text-muted" data-testid="auth-legal-consent">
+              {t("legal.consent.before")}
+              <Link href="/terms" onClick={onClose} className="text-ink underline underline-offset-2 hover:text-accent">
+                {t("legal.consent.terms")}
+              </Link>
+              {t("legal.consent.and")}
+              <Link href="/privacy" onClick={onClose} className="text-ink underline underline-offset-2 hover:text-accent">
+                {t("legal.consent.privacy")}
+              </Link>
+              {t("legal.consent.after")}
+            </p>
             {error ? (
               <StatusFeedback tone="danger" className="mt-4 mb-0">
                 {error}
