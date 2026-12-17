@@ -1,6 +1,8 @@
 import { PageOptions, type PageLayoutOptions } from "@/components/common/PageOptions";
 import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
-import { useEffect, useRef, useState } from "react";
+import { useDeskLayout, type DeskColumn, type DeskPanelDef } from "@/lib/deskLayout";
+import { DeskLayout, type DeskPanel } from "@/components/common/DeskLayout";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Grid, RotateCcw } from "@/components/ui/Icon";
 import { RoundButton } from "@/components/ui/DesignSystem";
@@ -67,6 +69,12 @@ const PLAY_LAYOUT_BLOCKS: readonly BlockDef[] = [
   { id: "keys", presets: ["balanced", "analysis"] },
 ];
 
+const PLAY_DESK_PANELS: readonly DeskPanelDef[] = [{ id: "cube", locked: true }, { id: "history" }, { id: "keys" }];
+const PLAY_DESK_DEFAULT: readonly DeskColumn[] = [
+  { span: 8, ids: ["cube"] },
+  { span: 4, ids: ["history", "keys"] },
+];
+
 export default function PlayPage() {
   const { t, language } = useLanguage();
   const [patternId, setPatternId] = useState<string | null>(() =>
@@ -105,6 +113,7 @@ export default function PlayPage() {
   const [padOpen, setPadOpen] = useState(false);
   /** Điện thoại: chọn loại khối, số nước, lịch sử và phím tắt gom sau nút ⋯; màn chính chỉ còn khối, bàn nút và chế độ. */
   const layoutPrefs = useLayoutPrefs("play", PLAY_LAYOUT_BLOCKS);
+  const desk = useDeskLayout("play", PLAY_DESK_PANELS, PLAY_DESK_DEFAULT, layoutPrefs.isVisible);
   const asideBlocks = layoutPrefs.orderedDefs.filter(def => layoutPrefs.isVisible(def.id));
   const narrowScreen = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
   const playContentRef = useRef<HTMLDivElement>(null);
@@ -380,6 +389,7 @@ export default function PlayPage() {
   const puzzleEntries = entries.filter(entry => playEntryPuzzle(entry) === puzzle);
 
   const playLayout: PageLayoutOptions = {
+    desk,
     title: t("play.layout.title"),
     preset: layoutPrefs.layout.preset,
     presets: PLAY_PRESETS,
@@ -391,19 +401,7 @@ export default function PlayPage() {
     custom: layoutPrefs.custom,
     device: layoutPrefs.device,
   };
-  return (
-    <div className={pageContainerClass("wide", "max-md:pb-2 desk:flex desk:h-full desk:flex-col")}>
-      <h1 className="sr-only sm:hidden">{t("play.title")}</h1>
-      <div className="max-sm:hidden desk:shrink-0">
-      <PageHeader
-        quiet
-        title={t("play.title")}
-        description={t("play.subtitle")}
-      />
-      </div>
-
-      <div className="grid grid-cols-12 gap-3 sm:gap-6 max-sm:mt-1 xl:desk:min-h-0 xl:desk:flex-1 xl:desk:grid-rows-[minmax(0,1fr)]">
-        <section className={cn(asideBlocks.length ? "col-span-12 xl:col-span-8" : "col-span-12", "xl:desk:min-h-0 xl:desk:overflow-y-auto xl:desk:scroll-hidden")}>
+  const cubeBody = (
           <div ref={playContentRef} className="sm:px-2">
             <div className="flex flex-wrap items-center gap-3">
               <div className="flex flex-wrap items-center gap-2">
@@ -573,26 +571,49 @@ export default function PlayPage() {
             </>
             )}
           </div>
+  );
+  const historyNode = (
+    <PlayHistoryPanel
+      entries={puzzleEntries}
+      puzzleLabel={playPuzzleLabel(puzzle)}
+      onDelete={id => setEntries(deletePlayHistory(id))}
+      onClear={() => setClearOpen(true)}
+    />
+  );
+  const keysNode = <PlayKeysPanel open={keysOpen} onToggle={() => setKeysOpen(open => !open)} puzzle={puzzle} />;
+  const deskPanels: DeskPanel[] = [
+    { id: "cube", label: t("play.title"), locked: true, node: <section className="min-w-0">{cubeBody}</section> },
+    { id: "history", label: t("play.layout.history"), node: historyNode },
+    { id: "keys", label: t("play.layout.keys"), node: keysNode },
+  ];
+  return (
+    <div className={pageContainerClass("wide", "max-md:pb-2 desk:flex desk:h-full desk:flex-col")}>
+      <h1 className="sr-only sm:hidden">{t("play.title")}</h1>
+      <div className="max-sm:hidden desk:shrink-0">
+      <PageHeader
+        quiet
+        title={t("play.title")}
+        description={t("play.subtitle")}
+      />
+      </div>
+
+      {desk.custom ? (
+        <DeskLayout controls={desk} panels={deskPanels} />
+      ) : (
+      <div className="grid grid-cols-12 gap-3 sm:gap-6 max-sm:mt-1 xl:desk:min-h-0 xl:desk:flex-1 xl:desk:grid-rows-[minmax(0,1fr)]">
+        <section className={cn(asideBlocks.length ? "col-span-12 xl:col-span-8" : "col-span-12", "xl:desk:min-h-0 xl:desk:overflow-y-auto xl:desk:scroll-hidden")}>
+          {cubeBody}
         </section>
 
         {asideBlocks.length ? (
           <aside className="col-span-12 flex flex-col gap-6 max-sm:hidden xl:col-span-4 xl:desk:min-h-0 xl:desk:overflow-y-auto xl:desk:pb-2 xl:desk:scroll-hidden">
-            {asideBlocks.map(def =>
-              def.id === "history" ? (
-                <PlayHistoryPanel
-                  key="history"
-                  entries={puzzleEntries}
-                  puzzleLabel={playPuzzleLabel(puzzle)}
-                  onDelete={id => setEntries(deletePlayHistory(id))}
-                  onClear={() => setClearOpen(true)}
-                />
-              ) : (
-                <PlayKeysPanel key="keys" open={keysOpen} onToggle={() => setKeysOpen(open => !open)} puzzle={puzzle} />
-              )
-            )}
+            {asideBlocks.map(def => (
+              <Fragment key={def.id}>{def.id === "history" ? historyNode : keysNode}</Fragment>
+            ))}
           </aside>
         ) : null}
       </div>
+      )}
 
 
 

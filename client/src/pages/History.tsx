@@ -1,6 +1,8 @@
 import { Download, FileDown, FileUp, Trash2 } from "@/components/ui/Icon";
 import { PageOptions, type PageLayoutOptions } from "@/components/common/PageOptions";
 import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
+import { useDeskLayout, type DeskColumn, type DeskPanelDef } from "@/lib/deskLayout";
+import { DeskLayout, type DeskPanel } from "@/components/common/DeskLayout";
 import {
   deleteSolveHistory,
   deleteSolveHistoryMany,
@@ -64,6 +66,18 @@ const HISTORY_LAYOUT_BLOCKS: readonly BlockDef[] = [
   { id: "detail", presets: ["focus", "balanced", "analysis"] },
 ];
 
+const HISTORY_DESK_PANELS: readonly DeskPanelDef[] = [
+  { id: "summary" },
+  { id: "phase" },
+  { id: "list", locked: true },
+  // Chi tiết lượt giải: mặc định mở trong hộp riêng; người dùng có thể đặt nó thành một cột trên trang.
+  { id: "detail", hidden: true },
+];
+const HISTORY_DESK_DEFAULT: readonly DeskColumn[] = [
+  { span: 7, ids: ["summary"] },
+  { span: 5, ids: ["phase", "list", "detail"] },
+];
+
 export default function History() {
   const { language, t } = useLanguage();
   const [entries, setEntries] = useState<SolveHistoryEntry[]>(() =>
@@ -105,12 +119,17 @@ export default function History() {
   const desktop = useMediaQuery("(min-width: 1024px)");
   /** Máy tính dùng chuột: bảng tổng quan và danh sách nằm hai cột, mỗi cột tự cuộn, chi tiết lượt giải mở trong hộp riêng. */
   const desk = useDesk();
-  const sidebarDetail = desktop && !desk;
   const phone = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
   /** Điện thoại: chỉ hiện vài lượt gần nhất, ai cần xem đủ thì bấm mở. Bộ lọc cũng gập lại. */
   const [listOpen, setListOpen] = useState(false);
   const [toolsOpen, setToolsOpen] = useState(false);
   const layoutPrefs = useLayoutPrefs("history", HISTORY_LAYOUT_BLOCKS);
+  // Trên máy tính, ô Chi tiết chỉ dùng cho bố cục tự do; ẩn/hiện chung không áp vào nó.
+  const deskLayout = useDeskLayout("history", HISTORY_DESK_PANELS, HISTORY_DESK_DEFAULT, id =>
+    id === "detail" ? true : layoutPrefs.isVisible(id)
+  );
+  const deskDetail = deskLayout.custom && deskLayout.layout.columns.some(column => column.ids.includes("detail"));
+  const sidebarDetail = (desktop && !desk) || deskDetail;
   const [selectMode, setSelectMode] = useState(false);
   const collapsed = phone && !listOpen;
   const visibleEntries = filtered.slice(0, collapsed ? PHONE_PREVIEW_COUNT : visibleCount);
@@ -282,6 +301,7 @@ export default function History() {
     </div>
   );
   const historyLayout: PageLayoutOptions = {
+    desk: deskLayout,
     title: t("history.layout.title"),
     preset: layoutPrefs.layout.preset,
     presets: HISTORY_PRESETS,
@@ -465,6 +485,21 @@ export default function History() {
                 </div>
   );
 
+  const historyDeskPanels: DeskPanel[] = [
+    { id: "summary", label: t("history.layout.summary"), node: summaryBlock },
+    { id: "phase", label: t("history.layout.phase"), node: phaseBlock },
+    { id: "list", label: t("history.layout.list"), locked: true, node: listBlock },
+    {
+      id: "detail",
+      label: t("history.layout.detail"),
+      node: (
+        <section key="detail" className="rounded-card bg-surface p-5" aria-label={t("history.detail.title")}>
+          {detail}
+        </section>
+      ),
+    },
+  ];
+
   // Máy tính: cột trái chỉ giữ phần tổng quan (vừa một màn, không cuộn), biểu đồ giai đoạn
   // dời sang đầu cột danh sách để cả trang chỉ còn một vùng cuộn.
   const deskSummary = layoutPrefs.isVisible("summary");
@@ -497,7 +532,9 @@ export default function History() {
       {cstimerMessage ? (
         <div className="mt-3 rounded-card bg-success-soft px-4 py-3 text-sm text-ink">{cstimerMessage}</div>
       ) : null}
-      {entries.length && desk ? (
+      {entries.length && deskLayout.custom ? (
+        <DeskLayout className="mt-2" controls={deskLayout} panels={historyDeskPanels} />
+      ) : entries.length && desk ? (
         <div className="mt-2 grid min-h-0 flex-1 grid-cols-[minmax(0,7fr)_minmax(0,5fr)] grid-rows-[minmax(0,1fr)] gap-6">
           {deskSummary ? <div className="min-h-0 overflow-y-auto pb-2 scroll-hidden">{summaryBlock}</div> : null}
           <div className={cn("flex min-h-0 flex-col gap-6 overflow-y-auto pb-2 scroll-hidden", !deskSummary && "col-span-2")}>
