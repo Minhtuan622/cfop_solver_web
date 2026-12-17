@@ -15,6 +15,8 @@ export default defineConfig({
   timeout: 90_000,
   use: {
     baseURL: "http://127.0.0.1:3000",
+    // Các bài e2e kiểm tra chữ tiếng Việt; app chọn ngôn ngữ theo trình duyệt khi người dùng chưa chọn.
+    locale: "vi-VN",
     browserName: "chromium",
     headless: true,
     launchOptions: chromiumPath ? { executablePath: chromiumPath, args: ["--no-sandbox"] } : undefined,

@@ -18,6 +18,7 @@ import { startWcaExportScheduler } from "../services/wcaExport/job";
 import { appRouter } from "../routers";
 import { createContext } from "./context";
 import { serveStatic } from "./vite";
+import { registerSeoRoutes } from "../services/pageMeta";
 import { applyBodyLimits } from "./bodyLimits";
 import { configureProxyTrust } from "./proxy";
 import { securityHeaders } from "./securityHeaders";
@@ -77,6 +78,7 @@ async function startServer() {
   app.use("/api", (_req, res) => {
     res.status(404).json({ message: "Không tìm thấy." });
   });
+  registerSeoRoutes(app);
   if (process.env.NODE_ENV === "development") {
     const { setupVite } = await import("./vite");
     await setupVite(app, server);

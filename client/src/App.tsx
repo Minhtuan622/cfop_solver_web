@@ -8,6 +8,8 @@ import { ThemeProvider } from "./contexts/ThemeContext";
 import { AppNav } from "./components/nav/AppNav";
 import { BottomTabBar } from "./components/nav/BottomTabBar";
 import { ScrollToTop } from "./components/nav/ScrollToTop";
+import { usePageMeta } from "./lib/pageMeta";
+import { useAnalyticsPageViews } from "./lib/umami";
 import { FeatureUsageTracker } from "@/components/nav/FeatureUsageTracker";
 import { useNavMode, useTabletNavPosition } from "./lib/navLayout";
 import { cn } from "./lib/utils";
@@ -164,7 +166,9 @@ function contentPadding(mode: ReturnType<typeof useNavMode>, position: ReturnTyp
 }
 
 function AppShell() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  usePageMeta(language);
+  useAnalyticsPageViews();
   const mode = useNavMode();
   const [tabletPosition] = useTabletNavPosition();
   const placement = mode === "tablet" ? tabletPosition : "top";

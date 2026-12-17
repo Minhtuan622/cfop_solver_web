@@ -1,6 +1,17 @@
 import helmet from "helmet";
 
+/** Gốc (origin) của máy chủ Umami nếu đã cấu hình, để CSP cho phép tải script và gửi lượt xem. */
+export function umamiOrigin(src = process.env.VITE_UMAMI_SRC): string[] {
+  try {
+    const url = new URL(src ?? "");
+    return url.protocol === "https:" ? [url.origin] : [];
+  } catch {
+    return [];
+  }
+}
+
 export function securityHeaders() {
+  const umami = umamiOrigin();
   return [
     helmet({ contentSecurityPolicy: false }),
     helmet.contentSecurityPolicy({
@@ -23,6 +34,7 @@ export function securityHeaders() {
           "'wasm-unsafe-eval'",
           "blob:",
           "https://www.youtube.com",
+          ...umami,
         ],
         scriptSrcAttr: ["'unsafe-inline'"],
         styleSrc: ["'self'", "'unsafe-inline'"],
@@ -32,6 +44,7 @@ export function securityHeaders() {
           "https://www.worldcubeassociation.org",
           // Sentry nhận báo lỗi (chỉ khi bản build có VITE_SENTRY_DSN).
           "https://*.ingest.sentry.io",
+          ...umami,
         ],
         workerSrc: ["blob:", "'self'"],
         // Helmet tự thêm `upgrade-insecure-requests`; trình duyệt bỏ qua và báo cảnh báo ở mỗi
