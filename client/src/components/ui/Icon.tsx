@@ -112,6 +112,11 @@ import {
   VolumeX as VolumeXGlyph,
   Star as StarGlyph,
   Swords as SwordsGlyph,
+  Lock as LockGlyph,
+  UserPlus as UserPlusGlyph,
+  UserCheck as UserCheckGlyph,
+  Flag as FlagGlyph,
+  Ban as BanGlyph,
   type LucideProps,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -182,6 +187,11 @@ export const Pencil = icon(PencilGlyph);
 export const PencilSquare = icon(PencilSquareGlyph);
 export const PersonCircle = icon(PersonCircleGlyph);
 export const Users = icon(UsersGlyph);
+export const Lock = icon(LockGlyph);
+export const UserPlus = icon(UserPlusGlyph);
+export const UserCheck = icon(UserCheckGlyph);
+export const Flag = icon(FlagGlyph);
+export const Ban = icon(BanGlyph);
 export const Play = icon(PlayGlyph);
 export const Puzzle = icon(PuzzleGlyph);
 export const Redo2 = icon(Redo2Glyph);

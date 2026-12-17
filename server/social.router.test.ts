@@ -1,0 +1,215 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { TrpcContext } from "./_core/context";
+
+vi.mock("./db", async () => {
+  const actual = await vi.importActual<typeof import("./db/social")>("./db/social");
+  const mocked = Object.fromEntries(
+    Object.entries(actual).map(([key, value]) => [key, typeof value === "function" ? vi.fn() : value])
+  );
+  return mocked;
+});
+
+import { appRouter } from "./routers";
+import * as db from "./db";
+import { NO_RELATION } from "./db/social";
+
+const mocked = vi.mocked(db);
+
+function caller(accountId: number | null) {
+  return appRouter.createCaller({
+    cfopAccount: accountId === null ? null : { id: accountId },
+    req: { headers: {}, socket: { remoteAddress: `10.0.${accountId ?? 0}.1` } },
+    res: { setHeader: vi.fn() },
+  } as unknown as TrpcContext);
+}
+
+function account(id: number, extra: Partial<Awaited<ReturnType<typeof db.findSocialAccount>>> = {}) {
+  return {
+    id,
+    displayName: `Người ${id}`,
+    avatarUrl: "",
+    wcaId: null,
+    isPrivate: false,
+    bio: "Giải 3x3",
+    province: "ha-noi",
+    messagePolicy: "friends" as const,
+    activityVisibility: "everyone" as const,
+    createdAt: new Date("2026-01-01T00:00:00Z"),
+    ...extra,
+  };
+}
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  mocked.relationBetween.mockResolvedValue(NO_RELATION);
+  mocked.isBlockedEitherWay.mockResolvedValue(false);
+  mocked.areFriends.mockResolvedValue(false);
+  mocked.findFriendRequest.mockResolvedValue(null);
+  mocked.socialCounts.mockResolvedValue({ followers: 3, following: 2, friends: 1 });
+});
+
+describe("social profile", () => {
+  it("shows a public profile with counts to anyone", async () => {
+    mocked.findSocialAccount.mockResolvedValue(account(5));
+    const profile = await caller(null).social.profile({ accountId: 5 });
+    expect(profile.limited).toBe(false);
+    expect(profile).toMatchObject({ bio: "Giải 3x3", counts: { followers: 3 } });
+  });
+
+  it("only shows name and avatar of a private account to strangers", async () => {
+    mocked.findSocialAccount.mockResolvedValue(account(5, { isPrivate: true }));
+    const profile = await caller(9).social.profile({ accountId: 5 });
+    expect(profile.limited).toBe(true);
+    expect(profile).not.toHaveProperty("bio");
+    expect(profile).not.toHaveProperty("counts");
+  });
+
+  it("opens a private account to an approved follower", async () => {
+    mocked.findSocialAccount.mockResolvedValue(account(5, { isPrivate: true }));
+    mocked.relationBetween.mockResolvedValue({ ...NO_RELATION, following: true });
+    expect((await caller(9).social.profile({ accountId: 5 })).limited).toBe(false);
+  });
+
+  it("hides the profile from someone the owner blocked", async () => {
+    mocked.findSocialAccount.mockResolvedValue(account(5));
+    mocked.relationBetween.mockResolvedValue({ ...NO_RELATION, blockedByThem: true });
+    await expect(caller(9).social.profile({ accountId: 5 })).rejects.toMatchObject({ code: "NOT_FOUND" });
+  });
+
+  it("lets friends message when the policy is friends only", async () => {
+    mocked.findSocialAccount.mockResolvedValue(account(5));
+    expect((await caller(9).social.profile({ accountId: 5 })).canMessage).toBe(false);
+    mocked.relationBetween.mockResolvedValue({ ...NO_RELATION, friend: true });
+    expect((await caller(9).social.profile({ accountId: 5 })).canMessage).toBe(true);
+  });
+});
+
+describe("follow and friends", () => {
+  it("needs a signed-in account", async () => {
+    await expect(caller(null).social.follow({ accountId: 5 })).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+  });
+
+  it("follows a public account straight away and a private one as a request", async () => {
+    mocked.findSocialAccount.mockResolvedValue(account(5));
+    await caller(9).social.follow({ accountId: 5 });
+    expect(mocked.saveFollow).toHaveBeenLastCalledWith(9, 5, false);
+
+    mocked.findSocialAccount.mockResolvedValue(account(5, { isPrivate: true }));
+    await caller(9).social.follow({ accountId: 5 });
+    expect(mocked.saveFollow).toHaveBeenLastCalledWith(9, 5, true);
+  });
+
+  it("lets a friend follow a private account without waiting", async () => {
+    mocked.findSocialAccount.mockResolvedValue(account(5, { isPrivate: true }));
+    mocked.areFriends.mockResolvedValue(true);
+    await caller(9).social.follow({ accountId: 5 });
+    expect(mocked.saveFollow).toHaveBeenLastCalledWith(9, 5, false);
+  });
+
+  it("refuses to follow yourself or someone in a block", async () => {
+    await expect(caller(5).social.follow({ accountId: 5 })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    mocked.findSocialAccount.mockResolvedValue(account(5));
+    mocked.isBlockedEitherWay.mockResolvedValue(true);
+    await expect(caller(9).social.follow({ accountId: 5 })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    expect(mocked.saveFollow).not.toHaveBeenCalled();
+  });
+
+  it("turns a request into a friendship when the other side already asked", async () => {
+    mocked.findSocialAccount.mockResolvedValue(account(5));
+    mocked.findFriendRequest.mockImplementation(async (from, to) => (from === 5 && to === 9 ? { fromId: 5, toId: 9, createdAt: new Date() } : null));
+    await caller(9).social.sendFriendRequest({ accountId: 5 });
+    expect(mocked.createFriendship).toHaveBeenCalledWith(9, 5);
+    expect(mocked.createFriendRequest).not.toHaveBeenCalled();
+  });
+
+  it("caps open outgoing friend requests", async () => {
+    mocked.findSocialAccount.mockResolvedValue(account(5));
+    mocked.countOutgoingFriendRequests.mockResolvedValue(200);
+    await expect(caller(9).social.sendFriendRequest({ accountId: 5 })).rejects.toMatchObject({ code: "TOO_MANY_REQUESTS" });
+  });
+
+  it("accepts only a request that exists", async () => {
+    await expect(caller(9).social.respondFriendRequest({ accountId: 5, accept: true })).rejects.toMatchObject({ code: "NOT_FOUND" });
+    mocked.findFriendRequest.mockResolvedValue({ fromId: 5, toId: 9, createdAt: new Date() });
+    mocked.findSocialAccount.mockResolvedValue(account(5));
+    await caller(9).social.respondFriendRequest({ accountId: 5, accept: true });
+    expect(mocked.createFriendship).toHaveBeenCalledWith(9, 5);
+    await caller(9).social.respondFriendRequest({ accountId: 5, accept: false });
+    expect(mocked.deleteFriendRequest).toHaveBeenCalledWith(5, 9);
+  });
+
+  it("approves or declines a pending follow request", async () => {
+    mocked.findFollow.mockResolvedValue({ followerId: 5, followeeId: 9, pending: true, createdAt: new Date() });
+    await caller(9).social.respondFollowRequest({ accountId: 5, accept: true });
+    expect(mocked.approveFollow).toHaveBeenCalledWith(5, 9);
+    await caller(9).social.respondFollowRequest({ accountId: 5, accept: false });
+    expect(mocked.deleteFollow).toHaveBeenCalledWith(5, 9);
+  });
+});
+
+describe("block and report", () => {
+  it("blocks an existing account", async () => {
+    mocked.findSocialAccount.mockResolvedValue(account(5));
+    await caller(9).social.block({ accountId: 5 });
+    expect(mocked.blockAccount).toHaveBeenCalledWith(9, 5);
+  });
+
+  it("does not add a second open report on the same person", async () => {
+    mocked.findSocialAccount.mockResolvedValue(account(5));
+    mocked.findOpenReport.mockResolvedValue({ id: 1 });
+    await caller(9).social.report({ targetType: "account", targetId: 5, reason: "spam", details: "" });
+    expect(mocked.createReport).not.toHaveBeenCalled();
+
+    mocked.findOpenReport.mockResolvedValue(null);
+    mocked.countReportsSince.mockResolvedValue(0);
+    await caller(9).social.report({ targetType: "account", targetId: 5, reason: "harassment", details: "nói tục" });
+    expect(mocked.createReport).toHaveBeenCalledWith({ reporterId: 9, targetType: "account", targetId: 5, reason: "harassment", details: "nói tục" });
+  });
+
+  it("limits reports per day", async () => {
+    mocked.findSocialAccount.mockResolvedValue(account(5));
+    mocked.findOpenReport.mockResolvedValue(null);
+    mocked.countReportsSince.mockResolvedValue(30);
+    await expect(caller(9).social.report({ targetType: "account", targetId: 5, reason: "spam", details: "" })).rejects.toMatchObject({ code: "TOO_MANY_REQUESTS" });
+  });
+});
+
+describe("privacy settings", () => {
+  it("accepts a known province and rejects others", async () => {
+    mocked.updateSocialPrivacy.mockImplementation(async (_id, patch) => patch);
+    const input = { province: "ho-chi-minh", isPrivate: true, messagePolicy: "friends" as const, activityVisibility: "everyone" as const };
+    expect(await caller(9).social.updatePrivacy(input)).toEqual(input);
+    await expect(caller(9).social.updatePrivacy({ ...input, province: "atlantis" })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+  });
+});
+
+describe("lists carry the viewer's relation", () => {
+  const person = (id: number) => ({ id, displayName: `Người ${id}`, avatarUrl: null, wcaId: null, isPrivate: false });
+
+  it("adds a relation to each search result for signed-in viewers only", async () => {
+    mocked.searchSocialAccounts.mockResolvedValue([person(5), person(6)]);
+    mocked.relationsWith.mockResolvedValue(new Map([[5, { ...NO_RELATION, friend: true }]]));
+    const results = await caller(9).social.search({ query: "Người" });
+    expect(results[0]?.relation).toMatchObject({ friend: true });
+    expect(results[1]?.relation).toEqual(NO_RELATION);
+    const guest = await caller(null).social.search({ query: "Người" });
+    expect(guest.every(row => row.relation === null)).toBe(true);
+  });
+
+  it("adds relations and mutual friends to the overview", async () => {
+    mocked.listFriends.mockResolvedValue([person(5)]);
+    mocked.listFollowing.mockResolvedValue([person(5)]);
+    mocked.listFollowers.mockResolvedValue([]);
+    mocked.listIncomingFriendRequests.mockResolvedValue([person(7)]);
+    mocked.listOutgoingFriendRequests.mockResolvedValue([]);
+    mocked.listPendingFollowRequests.mockResolvedValue([]);
+    mocked.mutualFriendCounts.mockResolvedValue(new Map([[7, 2]]));
+    mocked.relationsWith.mockResolvedValue(new Map([
+      [5, { ...NO_RELATION, friend: true, following: true }],
+      [7, { ...NO_RELATION, requestReceived: true }],
+    ]));
+    const overview = await caller(9).social.overview();
+    expect(overview.friends[0]?.relation).toMatchObject({ friend: true, following: true });
+    expect(overview.incomingFriendRequests[0]).toMatchObject({ mutualFriends: 2, relation: { requestReceived: true } });
+  });
+});

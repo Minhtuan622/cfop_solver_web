@@ -1,0 +1,94 @@
+import { useState } from "react";
+import { useMutation } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/Button";
+import { Textarea } from "@/components/ui/FormControls";
+import { Select } from "@/components/ui/Select";
+import { Field, PendingButton } from "@/components/ui/StudioUI";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/StudioDialog";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { errorMessage } from "@/lib/apiError";
+import { useTRPC } from "@/lib/trpc";
+
+export const REPORT_REASONS = ["spam", "harassment", "inappropriate", "impersonation", "other"] as const;
+type ReportReason = (typeof REPORT_REASONS)[number];
+
+export function ReportDialog({
+  open,
+  accountId,
+  name,
+  onClose,
+}: {
+  open: boolean;
+  accountId: number;
+  name: string;
+  onClose: () => void;
+}) {
+  const { t } = useLanguage();
+  const trpc = useTRPC();
+  const [reason, setReason] = useState<ReportReason>("spam");
+  const [details, setDetails] = useState("");
+  const [error, setError] = useState("");
+  const report = useMutation(trpc.social.report.mutationOptions({
+    onSuccess: () => {
+      toast.success(t("community.toast.reported"));
+      setDetails("");
+      setError("");
+      onClose();
+    },
+    onError: next => setError(errorMessage(next, t)),
+  }));
+  return (
+    <Dialog open={open} onOpenChange={next => { if (!next) onClose(); }}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{t("community.report.title", { name })}</DialogTitle>
+          <DialogDescription>{t("community.report.detail", { name })}</DialogDescription>
+        </DialogHeader>
+        <form
+          className="flex flex-col gap-4"
+          onSubmit={event => {
+            event.preventDefault();
+            report.mutate({ targetType: "account", targetId: accountId, reason, details: details.trim() });
+          }}
+        >
+          <Field id="community-report-reason" label={t("community.report.reason")}>
+            <Select
+              id="community-report-reason"
+              value={reason}
+              onChange={event => setReason(event.target.value as ReportReason)}
+            >
+              {REPORT_REASONS.map(id => (
+                <option key={id} value={id}>{t(`community.report.reason.${id}`)}</option>
+              ))}
+            </Select>
+          </Field>
+          <Field id="community-report-details" label={t("community.report.details")} error={error || undefined}>
+            <Textarea
+              id="community-report-details"
+              rows={3}
+              maxLength={500}
+              value={details}
+              onChange={event => setDetails(event.target.value)}
+            />
+          </Field>
+          <DialogFooter>
+            <Button type="button" variant="secondary" onClick={onClose} disabled={report.isPending}>
+              {t("common.cancel")}
+            </Button>
+            <PendingButton type="submit" variant="dangerSolid" size="md" pending={report.isPending}>
+              {t("community.report.submit")}
+            </PendingButton>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}

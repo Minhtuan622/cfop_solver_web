@@ -23,6 +23,7 @@ export const shellWords: Dictionary = {
   "nav.rooms": ["Thi đấu", "Rooms"],
   "nav.rankings": ["Xếp hạng", "Rankings"],
   "nav.wca": ["Giải WCA", "WCA"],
+  "nav.community": ["Cộng đồng", "Community"],
   "nav.settings": ["Cài đặt", "Settings"],
   "nav.group.practice": ["Luyện tập", "Practice"],
   "nav.group.practiceLabel": ["Bấm giờ, kết quả, video và Rubik ảo", "Timer, history, video and virtual cube"],

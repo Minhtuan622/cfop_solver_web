@@ -8,6 +8,7 @@ import { alertsRouter } from "./routers/alerts";
 import { telemetryRouter } from "./routers/telemetry";
 import { wcaRouter } from "./routers/wca";
 import { feedbackRouter } from "./routers/feedback";
+import { socialRouter } from "./routers/social";
 
 export const appRouter = router({
   cfopAccount: accountRouter,
@@ -19,6 +20,7 @@ export const appRouter = router({
   algorithms: algorithmsRouter,
   telemetry: telemetryRouter,
   feedback: feedbackRouter,
+  social: socialRouter,
 });
 
 export type AppRouter = typeof appRouter;

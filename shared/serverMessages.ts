@@ -132,4 +132,13 @@ export const serverMessageKeys: Record<string, string> = {
   "Địa chỉ nhận thông báo không hợp lệ.": "push.errorEndpoint",
   "Bạn đã bật thông báo trên quá nhiều trình duyệt.": "push.errorTooMany",
   "Bạn đã nộp kết quả hằng ngày cho nội dung này.": "daily.errorAlreadySubmitted",
+
+  "Không tìm thấy người dùng này.": "community.error.notFound",
+  "Bạn không thể tương tác với tài khoản này.": "community.error.blocked",
+  "Bạn không thể làm việc này với chính mình.": "community.error.self",
+  "Yêu cầu này không còn nữa.": "community.error.requestGone",
+  "Bạn đang có quá nhiều lời mời kết bạn chưa được trả lời.": "community.error.tooManyRequests",
+  "Bạn đã gửi quá nhiều báo cáo hôm nay. Hãy thử lại vào ngày mai.": "community.error.tooManyReports",
+  "Mô tả tối đa 500 ký tự.": "community.error.detailsTooLong",
+  "Tỉnh/thành không hợp lệ.": "community.error.province",
 };

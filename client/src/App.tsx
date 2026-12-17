@@ -67,6 +67,8 @@ const Terms = lazy(() => import("./pages/Terms"));
 const Licenses = lazy(() => import("./pages/Licenses"));
 const DataDeletion = lazy(() => import("./pages/DataDeletion"));
 const Contact = lazy(() => import("./pages/Contact"));
+const Community = lazy(() => import("./pages/Community"));
+const CommunityProfile = lazy(() => import("./pages/CommunityProfile"));
 
 function RouteLoading() {
   const { t } = useLanguage();
@@ -132,6 +134,8 @@ function Router() {
         <Route path="/wca/persons/:wcaId/details" component={WcaPersonDetailsPage} />
         <Route path="/wca/persons/:wcaId" component={WcaPersonPage} />
         <Route path="/wca" component={WcaCompetitions} />
+        <Route path="/community/u/:accountId" component={CommunityProfile} />
+        <Route path="/community" component={Community} />
         <Route path="/records">
           <Redirect to="/wca?tab=rankings" replace />
         </Route>

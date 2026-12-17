@@ -1,4 +1,4 @@
-export type SettingsGroupId = "solver" | "timer" | "study" | "appearance" | "account";
+export type SettingsGroupId = "solver" | "timer" | "study" | "appearance" | "privacy" | "account";
 
 export type SettingsGroup = {
   id: SettingsGroupId;
@@ -11,12 +11,15 @@ export const SETTINGS_GROUPS: readonly SettingsGroup[] = [
   { id: "timer", labelKey: "settings.group.timer", descriptionKey: "settings.group.timerHelp" },
   { id: "study", labelKey: "settings.group.study", descriptionKey: "settings.group.studyHelp" },
   { id: "appearance", labelKey: "settings.group.appearance", descriptionKey: "settings.group.appearanceHelp" },
+  { id: "privacy", labelKey: "community.privacy.title", descriptionKey: "community.privacy.help" },
   { id: "account", labelKey: "settings.group.account", descriptionKey: "settings.group.accountHelp" },
 ];
 
-/** Nhóm "Tài khoản" chỉ có nghĩa khi đã đăng nhập. */
+const SIGNED_IN_ONLY: readonly SettingsGroupId[] = ["privacy", "account"];
+
+/** Nhóm "Riêng tư" và "Tài khoản" chỉ có nghĩa khi đã đăng nhập. */
 export function visibleSettingsGroups(signedIn: boolean): readonly SettingsGroup[] {
-  return signedIn ? SETTINGS_GROUPS : SETTINGS_GROUPS.filter(group => group.id !== "account");
+  return signedIn ? SETTINGS_GROUPS : SETTINGS_GROUPS.filter(group => !SIGNED_IN_ONLY.includes(group.id));
 }
 
 export const DEFAULT_SETTINGS_GROUP: SettingsGroupId = "solver";

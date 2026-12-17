@@ -3,6 +3,7 @@ import { bugReportWords } from "./bugReport";
 import { dailyWords } from "./daily";
 import { competitionWords } from "./competition";
 import { commonWords } from "./common";
+import { communityWords } from "./community";
 import { historyWords } from "./history";
 import { infoWords } from "./info";
 import { learnWords } from "./learn";
@@ -50,6 +51,7 @@ export const words: Dictionary = {
   ...videoWords,
   ...profileWords,
   ...competitionWords,
+  ...communityWords,
   ...wcaWords,
   ...wcaExploreWords,
   ...wcaLiveWords,
