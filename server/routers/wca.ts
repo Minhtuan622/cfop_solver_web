@@ -40,8 +40,10 @@ import {
   findCfopAccountWcaById,
   updateCfopAccountAvatar,
   updateCfopAccountWcaId,
+  clearWcaCompetitionLinks,
 } from "../db";
 import { clientAddress } from "../infrastructure/rateLimit";
+import { rememberWcaCompetitions } from "../services/suggestions";
 import { proxyTrustEnabled } from "../_core/proxy";
 import {
   wcaCalendarInput,
@@ -120,7 +122,9 @@ export const accountWcaRouter = router({
     const account = await findCfopAccountWcaById(ctx.cfopAccount.id);
     if (!account?.wcaId) return null;
     try {
-      return await getWcaMyCompetitions(account.wcaId, callerKey(ctx.req));
+      const result = await getWcaMyCompetitions(account.wcaId, callerKey(ctx.req));
+      void rememberWcaCompetitions(ctx.cfopAccount.id, result);
+      return result;
     } catch (error) {
       return wcaError(error);
     }
@@ -198,6 +202,7 @@ export const accountWcaRouter = router({
   unlink: cfopAccountProcedure.mutation(async ({ ctx }) => {
     await updateCfopAccountWcaId(ctx.cfopAccount.id, null);
     await updateCfopAccountAvatar(ctx.cfopAccount.id, null);
+    await clearWcaCompetitionLinks(ctx.cfopAccount.id);
     return findCfopAccountPublicById(ctx.cfopAccount.id);
   }),
 });

@@ -253,6 +253,13 @@
       "when": 1797547635956,
       "tag": "0035_community_notifications",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "5",
+      "when": 1797549708699,
+      "tag": "0036_friend_suggestions",
+      "breakpoints": true
     }
   ]
 }

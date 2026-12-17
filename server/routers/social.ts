@@ -39,7 +39,11 @@ import {
   findGroup,
   findVisibleFeedPost,
   deleteNotificationGroup,
+  dismissSuggestion,
 } from "../db";
+import { friendSuggestions } from "../services/suggestions";
+import { clientAddress } from "../infrastructure/rateLimit";
+import { proxyTrustEnabled } from "../_core/proxy";
 import { cfopAccountProcedure, publicProcedure, rateLimitMiddleware, router } from "../_core/trpc";
 import { queueNotification } from "../services/notifications";
 import { notificationGroupKey } from "../../shared/notifications";
@@ -155,6 +159,17 @@ export const socialRouter = router({
       outgoingFriendRequests: withRelation(outgoingFriendRequests),
       followRequests: withRelation(followRequests),
     };
+  }),
+
+  /** Gợi ý kết bạn: người cùng thi giải WCA, cùng nhóm hay cùng tỉnh mà mình chưa kết nối. */
+  suggestions: cfopAccountProcedure.query(async ({ ctx }) =>
+    friendSuggestions(ctx.cfopAccount.id, clientAddress(ctx.req, proxyTrustEnabled()))),
+
+  dismissSuggestion: cfopAccountProcedure.input(accountInput).use(socialAction).mutation(async ({ ctx, input }) => {
+    if (input.accountId === ctx.cfopAccount.id) throw new TRPCError({ code: "BAD_REQUEST", message: SELF });
+    if (!(await findSocialAccount(input.accountId))) throw new TRPCError({ code: "NOT_FOUND", message: NOT_FOUND });
+    await dismissSuggestion(ctx.cfopAccount.id, input.accountId);
+    return { ok: true as const };
   }),
 
   follow: cfopAccountProcedure.input(accountInput).use(socialAction).mutation(async ({ ctx, input }) => {
