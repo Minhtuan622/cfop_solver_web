@@ -48,6 +48,15 @@ export const cfopAccountCloudStates = mysqlTable("cfop_account_cloud_states", {
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });
 
+// Ảnh nền người dùng tự tải lên, đi theo tài khoản. Ảnh đã được trình duyệt thu nhỏ và
+// mã hoá thành data URL (webp/jpeg/png, tối đa ~2 MB) trước khi gửi; xem
+// server/services/backgroundImage.ts. updatedAt tính bằng mili giây để client so khớp.
+export const cfopAccountBackgrounds = mysqlTable("cfop_account_backgrounds", {
+  accountId: int("accountId").primaryKey().references(() => cfopAccounts.id, { onDelete: "cascade" }),
+  image: mediumtext("image").notNull(),
+  updatedAt: bigint("updatedAt", { mode: "number" }).notNull(),
+});
+
 export const cfopPasswordResetTokens = mysqlTable("cfop_password_reset_tokens", {
   id: int("id").autoincrement().primaryKey(),
   accountId: int("accountId").notNull().references(() => cfopAccounts.id, { onDelete: "cascade" }),
@@ -202,6 +211,7 @@ export const cfopAlgorithmAdoptions = mysqlTable("cfop_algorithm_adoptions", {
 export type CfopAccount = typeof cfopAccounts.$inferSelect;
 export type InsertCfopAccount = typeof cfopAccounts.$inferInsert;
 export type CfopAccountCloudState = typeof cfopAccountCloudStates.$inferSelect;
+export type CfopAccountBackground = typeof cfopAccountBackgrounds.$inferSelect;
 export type CfopWcaOauthState = typeof cfopWcaOauthStates.$inferSelect;
 export type CfopCompetitionRoom = typeof cfopCompetitionRooms.$inferSelect;
 export const cfopAlertEvents = mysqlTable("cfop_alert_events", {

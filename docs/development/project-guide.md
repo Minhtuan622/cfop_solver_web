@@ -519,6 +519,7 @@ Schema nằm trong `drizzle/schema.ts`; migration SQL nằm trong `drizzle/`. Da
 |---|---|
 | `cfop_accounts`, `cfop_account_sessions` | Account CFOP riêng và session hash. |
 | `cfop_account_cloud_states` | Snapshot versioned của Timer/Study để đồng bộ tài khoản. |
+| `cfop_account_backgrounds` | Ảnh nền người dùng tự tải lên (data URL WebP/JPEG/PNG, tối đa 2 MB), mỗi tài khoản một dòng. |
 | `cfop_password_reset_tokens`, `cfop_wca_oauth_states` | Token reset/OAuth dạng hash, có thời hạn. |
 | `cfop_competition_rooms`, `members`, `rounds`, `results`, `messages` | Phòng thi, thành viên, lượt thi, kết quả và chat. |
 | `cfop_competition_moderation_logs` | Nhật ký moderator loại spectator. |
@@ -771,6 +772,8 @@ Account CFOP lưu profile/session trong MySQL. Khi người dùng đăng nhập,
 2. Cloud account là snapshot đồng bộ, không nên bị ghi đè bằng payload chưa kiểm tra.
 3. Không thay đổi key localStorage, shape cloud payload hoặc version mà không có migration và regression.
 4. Trước migration database hoặc thay đổi sync, phải backup dữ liệu và kiểm tra conflict/last-write behavior.
+
+Ảnh nền tự tải lên (Cài đặt → Giao diện → Ảnh nền) đi đường riêng, không nằm trong cloud payload. Trình duyệt thu nhỏ và nén ảnh (WebP, tối đa 2 MB), giữ trong IndexedDB `cfop-background` (`client/src/lib/backgroundImage.ts`) và vẽ sau toàn trang bằng `AppBackground`. `BackgroundSync` đẩy ảnh lên `cfopAccount.background.save` khi đã đăng nhập; máy khác hỏi `background.get` với mốc `knownUpdatedAt` nên chỉ tải ảnh khi ảnh thật sự đổi. Máy chủ kiểm tra lại kích thước và chữ ký tệp (`server/services/backgroundImage.ts`). Độ rõ của ảnh (`cfop-background-prefs-v1`) và màu giao diện vẫn chỉ lưu trên máy. Gam màu của ảnh do `client/src/lib/imagePalette.ts` tìm (OKLCH, gom theo sắc độ), rồi gợi ý cặp màu chủ đạo và màu nhấn cho `customColors`.
 
 ## 12. Build production và Railway
 

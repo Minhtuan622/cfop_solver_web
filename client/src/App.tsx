@@ -13,6 +13,7 @@ import { useNavMode, useTabletNavPosition } from "./lib/navLayout";
 import { cn } from "./lib/utils";
 import { SkeletonCard } from "./components/ui/StudioUI";
 import { AppToaster } from "./components/ui/AppToaster";
+import { AppBackground } from "./components/common/AppBackground";
 import { useLanguage } from "./contexts/LanguageContext";
 import { CompetitionOutcomeCelebration } from "./features/competition/components/CompetitionOutcomeCelebration";
 const CfopCloudSync = lazy(() =>
@@ -23,6 +24,11 @@ const CfopCloudSync = lazy(() =>
 const ReviewReminderSync = lazy(() =>
   import("./features/settings/components/ReviewReminderSync").then(module => ({
     default: module.ReviewReminderSync,
+  }))
+);
+const BackgroundSync = lazy(() =>
+  import("./features/settings/components/BackgroundSync").then(module => ({
+    default: module.BackgroundSync,
   }))
 );
 const ReviewBadgeSync = lazy(() =>
@@ -166,7 +172,9 @@ function AppShell() {
         <CfopCloudSync />
         <ReviewReminderSync />
         <ReviewBadgeSync />
+        <BackgroundSync />
       </Suspense>
+      <AppBackground />
       <CompetitionOutcomeCelebration />
       <ScrollToTop />
       <FeatureUsageTracker />

@@ -11,6 +11,9 @@ function procedureKeys(router: typeof appRouter) {
 describe("domain router composition", () => {
   it("exports focused Account, Competition and WCA routers", () => {
     expect(Object.keys(accountRouter._def.procedures).sort()).toEqual([
+      "background.get",
+      "background.remove",
+      "background.save",
       "changePassword",
       "cloudState.get",
       "cloudState.save",

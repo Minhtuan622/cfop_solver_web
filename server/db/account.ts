@@ -1,5 +1,5 @@
 import { and, desc, eq, gt, lt, ne } from "drizzle-orm";
-import { CfopAccount, cfopAccountCloudStates, cfopAccountIdentities, cfopAccountSessions, cfopAccounts, cfopPasswordResetTokens, cfopWcaOauthStates } from "../../drizzle/schema";
+import { CfopAccount, cfopAccountBackgrounds, cfopAccountCloudStates, cfopAccountIdentities, cfopAccountSessions, cfopAccounts, cfopPasswordResetTokens, cfopWcaOauthStates } from "../../drizzle/schema";
 import { requireDb, getDb } from "./core";
 import { cfopAccountPublicSelect, cfopAccountWcaSelect } from "./accountSelectors";
 import { SessionCache } from "../infrastructure/sessionCache";
@@ -243,6 +243,41 @@ export async function saveCfopAccountCloudState(accountId: number, payload: unkn
     }
   }
   return getCfopAccountCloudState(accountId);
+}
+
+/** Chỉ đọc mốc thời gian, để client không phải tải lại cả ảnh khi ảnh chưa đổi. */
+export async function getCfopAccountBackgroundUpdatedAt(accountId: number): Promise<number | null> {
+  const db = await requireDb();
+  const row = (
+    await db
+      .select({ updatedAt: cfopAccountBackgrounds.updatedAt })
+      .from(cfopAccountBackgrounds)
+      .where(eq(cfopAccountBackgrounds.accountId, accountId))
+      .limit(1)
+  )[0];
+  return row?.updatedAt ?? null;
+}
+
+export async function getCfopAccountBackground(accountId: number) {
+  const db = await requireDb();
+  return (await db.select().from(cfopAccountBackgrounds).where(eq(cfopAccountBackgrounds.accountId, accountId)).limit(1))[0] ?? null;
+}
+
+export async function saveCfopAccountBackground(accountId: number, image: string): Promise<number> {
+  const db = await requireDb();
+  const previous = await getCfopAccountBackgroundUpdatedAt(accountId);
+  // Luôn tăng mốc thời gian, kể cả khi đồng hồ máy chủ lùi, để client nhận ra ảnh đã đổi.
+  const updatedAt = Math.max(Date.now(), (previous ?? 0) + 1);
+  await db
+    .insert(cfopAccountBackgrounds)
+    .values({ accountId, image, updatedAt })
+    .onDuplicateKeyUpdate({ set: { image, updatedAt } });
+  return updatedAt;
+}
+
+export async function deleteCfopAccountBackground(accountId: number) {
+  const db = await requireDb();
+  await db.delete(cfopAccountBackgrounds).where(eq(cfopAccountBackgrounds.accountId, accountId));
 }
 
 export async function createCfopPasswordResetToken(accountId: number, tokenHash: string, expiresAt: Date) {
