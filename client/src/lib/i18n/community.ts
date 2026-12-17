@@ -217,7 +217,7 @@ export const communityWords: Dictionary = {
   "friends.invite.sent": ["Đã gửi lời mời cho {count} người.", "Invited {count} people."],
   "friends.invite.option": ["Mời bạn bè", "Invite friends"],
   "friends.invites.title": ["Lời mời vào phòng", "Room invites"],
-  "friends.invites.detail": ["{name} mời bạn vào {room} · {event}", "{name} invited you to {room} · {event}"],
+  "friends.invites.detail": ["Mời bạn vào {room} · {event}", "Invited you to {room} · {event}"],
   "friends.invites.join": ["Vào phòng", "Join"],
   "friends.invites.dismiss": ["Bỏ qua", "Dismiss"],
 };
