@@ -14,6 +14,7 @@ import {
   puzzlePreviewBaseRoll,
   puzzlePreviewDistance,
   puzzlePreviewSetupAlgorithm,
+  puzzle2DSetupAlgorithm,
 } from "../lib/puzzleFraming";
 import { recolorCubeStickerColors, type ColoredObject } from "../lib/recolorCubeStickerColors";
 import { IconButton } from "@/components/ui/StudioUI";
@@ -167,7 +168,7 @@ function TwistyPuzzleCanvas({
         if (disposed) return;
         player = document.createElement("twisty-player") as PuzzlePlayer;
         player.puzzle = puzzle;
-        player.experimentalSetupAlg = scramble;
+        player.experimentalSetupAlg = puzzle2DSetupAlgorithm(puzzle, scramble, nativeColors);
         player.alg = animationAlg;
         player.visualization = "2D";
         player.tempoScale = tempoRef.current;
@@ -396,7 +397,7 @@ function TwistyPuzzleCanvas({
     const player = playerRef.current;
     if (!player) return;
     player.experimentalSetupAlg = isTwoD
-      ? scramble
+      ? puzzle2DSetupAlgorithm(puzzle, scramble, nativeColors)
       : puzzlePreviewSetupAlgorithm(puzzle, scramble, focusFtoWhiteFace);
     player.alg = animationAlg;
     player.tempoScale = tempoScale;

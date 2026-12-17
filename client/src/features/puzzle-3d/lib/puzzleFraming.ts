@@ -1,5 +1,5 @@
 import type { BufferAttribute, Object3D } from "three";
-import type { FtoTeachingFace, PuzzleId } from "./puzzleIds";
+import { isCubeFamilyPuzzle, type FtoTeachingFace, type PuzzleId } from "./puzzleIds";
 import type { ThreeModule } from "./threeTypes";
 
 export function puzzleBaseRoll(puzzle: PuzzleId) { return puzzle === "fto" ? Math.PI / 2 : 0; }
@@ -21,6 +21,15 @@ export function puzzlePreviewDistance(puzzle: PuzzleId, defaultDistance: number,
 
 export function puzzlePreviewSetupAlgorithm(puzzle: PuzzleId, scramble: string, focusFtoWhiteFace = false) {
   return scramble;
+}
+
+// The 3D view swaps white/yellow and orange/red on cube stickers (yellow on
+// top). The 2D net can't be recolored, so it shows the same picture by
+// turning the whole cube with z2 first: that rotation moves every sticker
+// colour exactly the same way the recolor does.
+export function puzzle2DSetupAlgorithm(puzzle: PuzzleId, scramble: string, nativeColors = false) {
+  if (!isCubeFamilyPuzzle(puzzle) || nativeColors) return scramble;
+  return scramble.trim() ? `z2 ${scramble}` : "z2";
 }
 
 type FtoStickerMesh = Object3D & {
