@@ -20,10 +20,10 @@ function renderAt(path: string) {
 describe("hướng dẫn tách theo phần", () => {
   afterEach(cleanup);
 
-  it("trang đầu chỉ liệt kê bốn phần lớn, mỗi phần dẫn tới trang riêng", () => {
+  it("trang đầu chỉ liệt kê năm phần lớn (gồm câu hỏi thường gặp), mỗi phần dẫn tới trang riêng", () => {
     renderAt("/guide");
     const hrefs = Array.from(screen.getByRole("navigation", { name: "Mục lục" }).querySelectorAll("a")).map(link => link.getAttribute("href"));
-    expect(hrefs).toEqual(["/guide/learn", "/guide/practice", "/guide/compete", "/guide/wca"]);
+    expect(hrefs).toEqual(["/guide/learn", "/guide/practice", "/guide/compete", "/guide/wca", "/guide/faq"]);
     expect(screen.queryByText(/Nhập scramble hoặc tô trạng thái sáu mặt/)).toBeNull();
   });
 
@@ -34,5 +34,10 @@ describe("hướng dẫn tách theo phần", () => {
     expect(screen.getByRole("heading", { level: 2, name: "Kết quả" })).toBeTruthy();
     expect(screen.queryByRole("heading", { name: "Giải khối" })).toBeNull();
     expect(screen.queryByRole("link", { name: /Hướng dẫn/ })).toBeNull();
+  });
+
+  it("trang câu hỏi thường gặp mở đủ các câu hỏi", () => {
+    renderAt("/guide/faq");
+    expect(screen.getAllByRole("heading", { level: 2 }).length).toBe(9);
   });
 });

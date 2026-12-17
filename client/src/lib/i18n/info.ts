@@ -25,7 +25,7 @@ export const infoWords: Dictionary = {
   "about.mission.title": ["Mục tiêu", "Our goal"],
   "about.mission.body": [
     "Giúp người mới hiểu lời giải CFOP từng bước, và giúp người đã thạo có chỗ luyện tập, theo dõi tiến bộ và thi đấu với nhau, tất cả trong một nơi, miễn phí.",
-    "To help beginners understand a CFOP solution step by step, and give experienced cubers one place to practise, track progress and compete — free of charge.",
+    "To help beginners understand a CFOP solution step by step, and give experienced cubers one place to practise, track progress and compete, all for free.",
   ],
   "about.features.title": ["Bạn có thể làm gì", "What you can do"],
   "about.features.solve": [
@@ -63,8 +63,8 @@ export const infoWords: Dictionary = {
   ],
   "donate.money.title": ["Ủng hộ bằng tiền", "Donate money"],
   "donate.money.body": [
-    "Khoản ủng hộ giúp chi trả máy chủ, tên miền và thời gian phát triển.",
-    "Donations help pay for servers, the domain name and development time.",
+    "Khoản ủng hộ giúp chi trả máy chủ và thời gian phát triển.",
+    "Donations help pay for the server and development time.",
   ],
   "donate.money.none": [
     "Hiện chưa có kênh nhận ủng hộ tiền. Khi có, các liên kết sẽ xuất hiện ở đây.",
@@ -117,6 +117,56 @@ export const infoWords: Dictionary = {
   "guide.group.practice": ["Luyện tập", "Practice"],
   "guide.group.compete": ["Thi đấu", "Compete"],
   "guide.group.wca": ["WCA và tài khoản", "WCA and account"],
+  "guide.group.faq": ["Câu hỏi thường gặp", "FAQ"],
+  "guide.faq.summary": [
+    "Miễn phí không, có cần tài khoản không, dữ liệu đi đâu, xóa tài khoản thế nào.",
+    "Is it free, do I need an account, where does my data go, how do I delete my account.",
+  ],
+  "guide.faq.free.title": ["Có mất phí không?", "Is it free?"],
+  "guide.faq.free.body": [
+    "Không. Mọi tính năng đều miễn phí, không có quảng cáo và không có gói trả phí. Mã nguồn mở theo giấy phép MIT.",
+    "Yes. Every feature is free, there are no ads and no paid plan. The source code is open under the MIT license.",
+  ],
+  "guide.faq.account.title": ["Có cần tạo tài khoản không?", "Do I need an account?"],
+  "guide.faq.account.body": [
+    "Không cần. Giải khối, bấm giờ, học công thức và Rubik ảo đều dùng được ngay. Tài khoản chỉ cần khi bạn muốn đồng bộ giữa các máy, vào phòng thi đấu hoặc lên bảng xếp hạng. Bạn đăng nhập bằng email, Google, Facebook hoặc WCA.",
+    "No. Solving, the timer, algorithm training and the virtual cube all work right away. You only need an account to sync between devices, join racing rooms or appear on the leaderboard. You can sign in with email, Google, Facebook or the WCA.",
+  ],
+  "guide.faq.data.title": ["Dữ liệu của tôi được lưu ở đâu?", "Where is my data stored?"],
+  "guide.faq.data.body": [
+    "Khi chưa đăng nhập, lịch sử solve và tiến độ học chỉ nằm trong trình duyệt của bạn. Khi đăng nhập, chúng được lưu thêm trên máy chủ để đồng bộ. Trang Chính sách quyền riêng tư trong mục Thông tin nói rõ từng loại dữ liệu.",
+    "Before you sign in, your solve history and learning progress stay in your browser only. Once you sign in, they are also stored on the server so they can sync. The Privacy policy page under Info lists every kind of data.",
+  ],
+  "guide.faq.offline.title": ["Có dùng được khi không có mạng không?", "Does it work offline?"],
+  "guide.faq.offline.body": [
+    "Được, sau lần mở đầu tiên. Bộ giải chạy ngay trong trình duyệt nên giải khối, bấm giờ và học công thức vẫn chạy khi mất mạng. Những phần cần máy chủ như phòng thi đấu, bảng xếp hạng và dữ liệu WCA thì cần có mạng.",
+    "Yes, after the first visit. The solver runs in your browser, so solving, the timer and algorithm training keep working without a connection. Parts that need the server, such as racing rooms, the leaderboard and WCA data, need to be online.",
+  ],
+  "guide.faq.install.title": ["Có cài lên điện thoại được không?", "Can I install it on my phone?"],
+  "guide.faq.install.body": [
+    "Được. Mở trang bằng Chrome trên Android rồi chọn Thêm vào màn hình chính, hoặc mở bằng Safari trên iPhone, bấm nút Chia sẻ rồi chọn Thêm vào MH chính. App sẽ mở toàn màn hình như một ứng dụng bình thường.",
+    "Yes. Open the site in Chrome on Android and choose Add to Home screen, or open it in Safari on iPhone, tap Share and choose Add to Home Screen. It then opens full screen like a regular app.",
+  ],
+  "guide.faq.solution.title": ["Lời giải có phải ngắn nhất không?", "Is the solution the shortest one?"],
+  "guide.faq.solution.body": [
+    "Không, và đó là chủ ý. Bộ giải tìm lời giải CFOP theo cách người thật giải (Cross, F2L, OLL, PLL) để bạn học theo được, chứ không tìm số nước ít nhất như bộ giải máy. Bạn có thể chọn mở đầu XCross hoặc Tự động để lời giải ngắn hơn.",
+    "No, on purpose. The solver finds a CFOP solution the way a person would solve it (Cross, F2L, OLL, PLL) so you can learn from it, rather than the fewest moves a computer solver would find. You can pick an XCross or Auto opening for a shorter solution.",
+  ],
+  "guide.faq.wca.title": ["Ứng dụng có thuộc WCA không?", "Is this an official WCA app?"],
+  "guide.faq.wca.body": [
+    "Không. CFOP Solver Studio là dự án độc lập. Thông tin giải đấu và xếp hạng lấy từ dữ liệu công khai của World Cube Association. Kết quả chính thức luôn nằm trên worldcubeassociation.org.",
+    "No. CFOP Solver Studio is an independent project. Competition and ranking information comes from the World Cube Association's public data. Official results always live on worldcubeassociation.org.",
+  ],
+  "guide.faq.delete.title": ["Xóa tài khoản thế nào?", "How do I delete my account?"],
+  "guide.faq.delete.body": [
+    "Vào trang Hồ sơ, mở Menu ở góc trên của thẻ hồ sơ, chọn Xóa tài khoản, nhập email để xác nhận rồi bấm Xóa vĩnh viễn. Tài khoản và dữ liệu trên máy chủ bị xóa ngay. Trang Xóa dữ liệu trong mục Thông tin có thêm cách gửi yêu cầu xóa từ Facebook.",
+    "Go to the Profile page, open the Menu at the top of the profile card, choose Delete account, type your email to confirm and press Delete permanently. Your account and its server data are removed right away. The Data deletion page under Info also explains how to request deletion from Facebook.",
+  ],
+  "guide.faq.bug.title": ["Gặp lỗi thì báo ở đâu?", "Where do I report a bug?"],
+  "guide.faq.bug.body": [
+    "Mở mục Thông tin rồi chọn Báo lỗi, ghi lại bạn đã làm gì và thấy gì. Bạn cũng có thể mở issue trên GitHub của dự án.",
+    "Open Info and choose Report a bug, then describe what you did and what you saw. You can also open an issue on the project's GitHub.",
+  ],
   "guide.toc": ["Mục lục", "Contents"],
   "guide.solve.summary": [
     "Học từ con số 0 ở tab Lộ trình, rồi nhập scramble hoặc tô trạng thái sáu mặt để được chỉ cách giải từng giai đoạn (cơ bản, CFOP, Roux).",

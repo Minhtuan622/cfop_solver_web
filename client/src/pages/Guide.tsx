@@ -2,6 +2,7 @@ import { Redirect, useRoute } from "wouter";
 import {
   BarChart3,
   BookOpenCheck,
+  CircleHelp,
   Globe,
   PersonCircle,
   Puzzle,
@@ -16,7 +17,8 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { InfoTile } from "@/features/info/components/InfoTile";
 
 type Section = { id: string; icon: typeof Puzzle };
-type Group = { id: string; icon: typeof Puzzle; sections: readonly Section[] };
+/** `summary`: khóa i18n cho dòng mô tả ở trang mục lục, thay cho danh sách tiêu đề các phần. */
+type Group = { id: string; icon: typeof Puzzle; sections: readonly Section[]; summary?: string };
 
 export const GUIDE_GROUPS: readonly Group[] = [
   {
@@ -53,6 +55,22 @@ export const GUIDE_GROUPS: readonly Group[] = [
       { id: "account", icon: PersonCircle },
     ],
   },
+  {
+    id: "faq",
+    icon: CircleHelp,
+    summary: "guide.faq.summary",
+    sections: [
+      { id: "faq.free", icon: CircleHelp },
+      { id: "faq.account", icon: CircleHelp },
+      { id: "faq.data", icon: CircleHelp },
+      { id: "faq.offline", icon: CircleHelp },
+      { id: "faq.install", icon: CircleHelp },
+      { id: "faq.solution", icon: CircleHelp },
+      { id: "faq.wca", icon: CircleHelp },
+      { id: "faq.delete", icon: CircleHelp },
+      { id: "faq.bug", icon: CircleHelp },
+    ],
+  },
 ];
 
 /** Hướng dẫn: trang đầu chỉ liệt kê các phần lớn, bấm vào một phần mới mở hướng dẫn chi tiết của phần đó ở trang riêng. */
@@ -76,7 +94,7 @@ function GuideIndex() {
               icon={group.icon}
               headingLevel={2}
               title={t(`guide.group.${group.id}`)}
-              body={group.sections.map(section => t(`guide.${section.id}.title`)).join(" · ")}
+              body={group.summary ? t(group.summary) : group.sections.map(section => t(`guide.${section.id}.title`)).join(" · ")}
               href={`/guide/${group.id}`}
             />
           ))}
