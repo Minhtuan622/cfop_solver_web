@@ -299,7 +299,7 @@ export const communityWords: Dictionary = {
   "groups.page.leaveInviteDetail": ["Nhóm cần lời mời, muốn vào lại bạn phải được mời lần nữa.", "This group is invite only, so you'll need a new invite to come back."],
   "groups.page.deleteTitle": ["Xoá nhóm {name}?", "Delete {name}?"],
   "groups.page.deleteDetail": ["Mọi bài viết và bình luận trong nhóm sẽ bị xoá luôn, không lấy lại được.", "All posts and comments in the group will be deleted for good."],
-  "groups.board.title": ["Nhóm xếp hạng", "Group ranking"],
+  "groups.board.title": ["Bảng xếp hạng nhóm", "Group ranking"],
   "groups.board.empty": ["Chưa ai trong nhóm có kỷ lục {event}.", "No one in the group has a {event} record yet."],
   "groups.board.signIn": ["Đăng nhập để xem bảng xếp hạng của nhóm.", "Sign in to see the group ranking."],
   "groups.member.menu": ["Tuỳ chọn cho {name}", "Options for {name}"],

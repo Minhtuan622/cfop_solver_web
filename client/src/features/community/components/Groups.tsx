@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Link, useLocation } from "wouter";
-import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Dropdown, DropdownItem, MENU_ITEM_CLASS } from "@/components/ui/Dropdown";
@@ -524,9 +523,7 @@ export function GroupMembers({ groupId, myRole, meId }: { groupId: number; myRol
                         </DropdownItem>
                       ) : null}
                     </Dropdown>
-                  ) : row.role === "member" ? null : (
-                    <Badge>{t(`groups.role.${row.role}`)}</Badge>
-                  )
+                  ) : null
                 }
               />
             );
