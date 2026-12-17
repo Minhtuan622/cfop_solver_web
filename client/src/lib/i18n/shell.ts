@@ -31,6 +31,7 @@ export const shellWords: Dictionary = {
   "nav.group.competeLabel": ["Phòng thi đấu và xếp hạng", "Rooms and rankings"],
   "nav.group.wca": ["WCA", "WCA"],
   "nav.more": ["Thêm", "More"],
+  "nav.moreUnread": ["Thêm, {count} thông báo chưa đọc", "More, {count} unread notifications"],
   "nav.moreLabel": ["Các mục khác", "More pages"],
   "share.previewTitle": ["CFOP Solver Studio — Giải Rubik CFOP", "CFOP Solver Studio — Rubik Solver"],
   "nav.skip": ["Bỏ qua điều hướng", "Skip to navigation"],

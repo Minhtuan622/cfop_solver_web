@@ -5,6 +5,7 @@ export const alertsWords: Dictionary = {
   "alerts.bellUnread": ["Thông báo WCA, {count} chưa đọc", "WCA notifications, {count} unread"],
   "alerts.menuTitle": ["Kỷ lục và giải đấu", "Records and competitions"],
   "alerts.bellAll": ["Thông báo", "Notifications"],
+  "alerts.showAll": ["Xem thêm {count} thông báo", "Show {count} more"],
   "alerts.bellAllUnread": ["Thông báo, {count} chưa đọc", "Notifications, {count} unread"],
   "alerts.community.title": ["Cộng đồng", "Community"],
   "alerts.community.empty": ["Chưa có thông báo nào từ cộng đồng.", "No community notifications yet."],

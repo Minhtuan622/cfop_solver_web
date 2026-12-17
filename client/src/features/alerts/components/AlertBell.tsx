@@ -24,12 +24,19 @@ function relativeTime(createdAt: number, language: "vi" | "en") {
   return format.format(-Math.round(minutes / 1440), "day");
 }
 
-function AlertRow({ event, unread }: { event: AlertEvent; unread: boolean }) {
+/** Trong chuông mỗi dòng là một mục menu; trong sheet "Thêm" trên điện thoại thì là liên kết thường. */
+function RowShell({ inMenu, children }: { inMenu: boolean; children: React.ReactElement }) {
+  return inMenu ? <DropdownItem asChild>{children}</DropdownItem> : children;
+}
+
+const SHEET_ROW_CLASS = "flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm text-ink";
+
+function AlertRow({ event, unread, inMenu, onNavigate }: { event: AlertEvent; unread: boolean; inMenu: boolean; onNavigate?: () => void }) {
   const { language, t } = useLanguage();
   const text = alertText(event.payload, language);
   return (
-    <DropdownItem asChild>
-      <Link href={text.url} className={cn(MENU_ITEM_CLASS, "items-start", unread && "bg-primary-soft")}>
+    <RowShell inMenu={inMenu}>
+      <Link href={text.url} onClick={onNavigate} className={cn(inMenu ? MENU_ITEM_CLASS : SHEET_ROW_CLASS, "items-start", unread && "bg-primary-soft")}>
         <span className="flex min-w-0 flex-col gap-0.5">
           <span className="flex items-center gap-2 text-sm font-semibold text-ink">
             {text.title}
@@ -39,7 +46,7 @@ function AlertRow({ event, unread }: { event: AlertEvent; unread: boolean }) {
           <span className="text-xs text-muted">{relativeTime(event.createdAt, language)}</span>
         </span>
       </Link>
-    </DropdownItem>
+    </RowShell>
   );
 }
 
@@ -53,14 +60,18 @@ function MiniAvatar({ name, src }: { name: string; src: string }) {
 }
 
 /** Một thông báo cộng đồng: ảnh người làm, câu chính (in đậm tên), trích dẫn nếu có và thời gian. */
-function CommunityRow({ item, viewerId }: { item: NotificationItem; viewerId: number }) {
+function CommunityRow({ item, viewerId, inMenu, onNavigate }: { item: NotificationItem; viewerId: number; inMenu: boolean; onNavigate?: () => void }) {
   const { language } = useLanguage();
   const sentence = notificationSentence(item, language);
   const name = item.actor.displayName;
   const startsWithName = sentence.startsWith(name);
   return (
-    <DropdownItem asChild>
-      <Link href={notificationHref(item, viewerId)} className={cn(MENU_ITEM_CLASS, "items-start gap-3", !item.read && "bg-primary-soft")}>
+    <RowShell inMenu={inMenu}>
+      <Link
+        href={notificationHref(item, viewerId)}
+        onClick={onNavigate}
+        className={cn(inMenu ? MENU_ITEM_CLASS : SHEET_ROW_CLASS, "items-start gap-3", !item.read && "bg-primary-soft")}
+      >
         <MiniAvatar name={name} src={item.actor.avatarUrl} />
         <span className="flex min-w-0 flex-col gap-0.5">
           <span className="text-sm text-ink">
@@ -77,12 +88,12 @@ function CommunityRow({ item, viewerId }: { item: NotificationItem; viewerId: nu
           <span className="text-xs text-muted">{relativeTime(item.updatedAt, language)}</span>
         </span>
       </Link>
-    </DropdownItem>
+    </RowShell>
   );
 }
 
 /** Đếm ngược các giải đã đăng ký (cần tài khoản đã liên kết WCA ID). */
-function MyCountdown({ wcaId }: { wcaId: string | null }) {
+function MyCountdown({ wcaId, inMenu, onNavigate }: { wcaId: string | null; inMenu: boolean; onNavigate?: () => void }) {
   const { t } = useLanguage();
   const trpc = useTRPC();
   const mine = useQuery(trpc.cfopAccount.wca.myCompetitions.queryOptions(undefined, { enabled: Boolean(wcaId), staleTime: 5 * 60_000, retry: false }));
@@ -95,14 +106,18 @@ function MyCountdown({ wcaId }: { wcaId: string | null }) {
       {items.map(({ competition }) => {
         const days = daysUntilStart(competition.startDate, now);
         return (
-          <DropdownItem asChild key={competition.id}>
-            <Link href={`/wca/competitions/${encodeURIComponent(competition.id)}`} className={cn(MENU_ITEM_CLASS, "justify-between")}>
+          <RowShell inMenu={inMenu} key={competition.id}>
+            <Link
+              href={`/wca/competitions/${encodeURIComponent(competition.id)}`}
+              onClick={onNavigate}
+              className={cn(inMenu ? MENU_ITEM_CLASS : SHEET_ROW_CLASS, "justify-between")}
+            >
               <span className="min-w-0 truncate text-sm text-ink">{competition.name}</span>
               <span className="shrink-0 text-sm font-semibold tabular-nums text-primary">
                 {days === null ? t("alerts.mine.today") : days === 1 ? t("alerts.mine.day") : t("alerts.mine.days", { count: days })}
               </span>
             </Link>
-          </DropdownItem>
+          </RowShell>
         );
       })}
     </div>
@@ -110,22 +125,116 @@ function MyCountdown({ wcaId }: { wcaId: string | null }) {
 }
 
 /**
- * Chuông thông báo: kỷ lục và giải đấu WCA (không cần đăng nhập, cài đặt lưu trên thiết bị), và khi đã
- * đăng nhập thì thêm thông báo cộng đồng (theo dõi, kết bạn, thích, bình luận, tin nhắn, lời mời).
+ * Tất cả những gì chuông cần: thông báo WCA (lưu trên thiết bị) và, khi đã đăng nhập, thông báo cộng đồng.
+ * `open` là chuông (hay sheet "Thêm" trên điện thoại) đang mở; đóng lại thì gọi `markAllRead`.
+ */
+export function useNotificationCenter(open: boolean) {
+  const trpc = useTRPC();
+  const feed = useAlertFeed();
+  const account = useQuery(trpc.cfopAccount.me.queryOptions(undefined, { staleTime: 60_000, retry: false }));
+  const accountId = account.data?.id ?? null;
+  const community = useCommunityNotifications(accountId, open);
+  useAlertAccountLink(accountId, account.isSuccess, feed.prefs);
+  const markFeedRead = feed.markAllRead;
+  const markCommunityRead = community.markAllRead;
+  return {
+    feed,
+    community,
+    accountId,
+    unread: feed.unread + community.unread,
+    markAllRead: () => {
+      markFeedRead();
+      markCommunityRead();
+    },
+  };
+}
+
+export type NotificationCenter = ReturnType<typeof useNotificationCenter>;
+
+/** Danh sách thông báo dùng chung cho chuông (menu) và sheet "Thêm" trên điện thoại. */
+export function NotificationList({
+  center,
+  inMenu,
+  limit,
+  onNavigate,
+}: {
+  center: NotificationCenter;
+  inMenu: boolean;
+  /** Số dòng tối đa mỗi phần; bỏ trống là hiện hết. */
+  limit?: number;
+  onNavigate?: () => void;
+}) {
+  const { t } = useLanguage();
+  const { feed, community, accountId } = center;
+  const communityItems = limit ? community.items.slice(0, limit) : community.items;
+  const events = limit ? feed.events.slice(0, limit) : feed.events;
+  return (
+    <>
+      {community.signedIn && accountId !== null ? (
+        <div className="mb-1 pb-1">
+          <div className={MENU_LABEL_CLASS}>{t("alerts.community.title")}</div>
+          {community.loading ? <p className="px-3 py-2 text-sm text-muted">{t("alerts.loading")}</p> : null}
+          {community.failed && community.items.length === 0 ? <p className="px-3 py-2 text-sm text-muted">{t("alerts.failed")}</p> : null}
+          {!community.loading && !community.failed && community.items.length === 0 ? (
+            <p className="px-3 py-2 text-sm text-muted">{t("alerts.community.empty")}</p>
+          ) : null}
+          {communityItems.map(item => (
+            <CommunityRow key={item.id} item={item} viewerId={accountId} inMenu={inMenu} onNavigate={onNavigate} />
+          ))}
+        </div>
+      ) : null}
+      <MyCountdown wcaId={feed.prefs.wcaId} inMenu={inMenu} onNavigate={onNavigate} />
+      <div className={MENU_LABEL_CLASS}>{t("alerts.menuTitle")}</div>
+      {feed.loading ? <p className="px-3 py-2 text-sm text-muted">{t("alerts.loading")}</p> : null}
+      {feed.failed && feed.events.length === 0 ? <p className="px-3 py-2 text-sm text-muted">{t("alerts.failed")}</p> : null}
+      {!feed.loading && !feed.failed && feed.events.length === 0 ? <p className="px-3 py-2 text-sm text-muted">{t("alerts.empty")}</p> : null}
+      {events.map((event, index) => (
+        <AlertRow key={event.id} event={event} unread={index < feed.unread} inMenu={inMenu} onNavigate={onNavigate} />
+      ))}
+    </>
+  );
+}
+
+/** Hộp cài đặt thông báo, chỉ tải khi mở. */
+export function NotificationSettings({ center, open, onOpenChange }: { center: NotificationCenter; open: boolean; onOpenChange: (open: boolean) => void }) {
+  if (!open) return null;
+  return (
+    <Suspense fallback={null}>
+      <AlertSettingsDialog open onOpenChange={onOpenChange} prefs={center.feed.prefs} setPrefs={center.feed.setPrefs} />
+    </Suspense>
+  );
+}
+
+/** Số chưa đọc trên chuông, hiện 9+ khi nhiều. */
+export function UnreadBadge({ count, className }: { count: number; className?: string }) {
+  if (count <= 0) return null;
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        "absolute grid min-w-4 place-items-center rounded-full bg-danger px-1 text-xs font-semibold leading-4 text-on-danger",
+        className ?? "-right-0.5 -top-0.5"
+      )}
+    >
+      {count > 9 ? "9+" : count}
+    </span>
+  );
+}
+
+/**
+ * Chuông thông báo trên thanh điều hướng máy tính: kỷ lục và giải đấu WCA (không cần đăng nhập, cài đặt
+ * lưu trên thiết bị), và khi đã đăng nhập thì thêm thông báo cộng đồng (theo dõi, kết bạn, thích,
+ * bình luận, tin nhắn, lời mời).
  */
 export function AlertBell({ side, align }: { side?: "top" | "right" | "bottom" | "left"; align?: "start" | "end" } = {}) {
   const { t } = useLanguage();
-  const trpc = useTRPC();
-  const { events, unread: wcaUnread, markAllRead, prefs, setPrefs, loading, failed } = useAlertFeed();
-  const account = useQuery(trpc.cfopAccount.me.queryOptions(undefined, { staleTime: 60_000, retry: false }));
-  const accountId = account.data?.id ?? null;
   const [open, setOpen] = useState(false);
-  const community = useCommunityNotifications(accountId, open);
-  useAlertAccountLink(accountId, account.isSuccess, prefs);
+  const center = useNotificationCenter(open);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const unread = wcaUnread + community.unread;
-  const bellName = community.signedIn ? t("alerts.bellAll") : t("alerts.bell");
-  const label = unread > 0 ? t(community.signedIn ? "alerts.bellAllUnread" : "alerts.bellUnread", { count: unread }) : bellName;
+  const signedIn = center.community.signedIn;
+  const unread = center.unread;
+  const bellName = signedIn ? t("alerts.bellAll") : t("alerts.bell");
+  const label = unread > 0 ? t(signedIn ? "alerts.bellAllUnread" : "alerts.bellUnread", { count: unread }) : bellName;
   return (
     <>
       <Dropdown
@@ -134,62 +243,28 @@ export function AlertBell({ side, align }: { side?: "top" | "right" | "bottom" |
         align={align}
         label={label}
         title={bellName}
-        menuLabel={community.signedIn ? t("alerts.bellAll") : t("alerts.menuTitle")}
+        menuLabel={signedIn ? t("alerts.bellAll") : t("alerts.menuTitle")}
         menuClassName="max-h-[70dvh] w-96 max-w-[calc(100vw-1rem)]"
         buttonClassName="relative bg-transparent px-2 hover:bg-surface-3"
         showChevron={false}
         onOpenChange={next => {
           setOpen(next);
-          if (!next) {
-            markAllRead();
-            community.markAllRead();
-          }
+          if (!next) center.markAllRead();
         }}
         button={
           <>
             <Bell className="text-base" />
-            {unread > 0 ? (
-              <span
-                aria-hidden="true"
-                className="absolute -right-0.5 -top-0.5 grid min-w-4 place-items-center rounded-full bg-danger px-1 text-xs font-semibold leading-4 text-on-danger"
-              >
-                {unread > 9 ? "9+" : unread}
-              </span>
-            ) : null}
+            <UnreadBadge count={unread} />
           </>
         }
       >
-        {community.signedIn && accountId !== null ? (
-          <div className="mb-1 pb-1">
-            <div className={MENU_LABEL_CLASS}>{t("alerts.community.title")}</div>
-            {community.loading ? <p className="px-3 py-2 text-sm text-muted">{t("alerts.loading")}</p> : null}
-            {community.failed && community.items.length === 0 ? <p className="px-3 py-2 text-sm text-muted">{t("alerts.failed")}</p> : null}
-            {!community.loading && !community.failed && community.items.length === 0 ? (
-              <p className="px-3 py-2 text-sm text-muted">{t("alerts.community.empty")}</p>
-            ) : null}
-            {community.items.map(item => (
-              <CommunityRow key={item.id} item={item} viewerId={accountId} />
-            ))}
-          </div>
-        ) : null}
-        <MyCountdown wcaId={prefs.wcaId} />
-        <div className={MENU_LABEL_CLASS}>{t("alerts.menuTitle")}</div>
-        {loading ? <p className="px-3 py-2 text-sm text-muted">{t("alerts.loading")}</p> : null}
-        {failed && events.length === 0 ? <p className="px-3 py-2 text-sm text-muted">{t("alerts.failed")}</p> : null}
-        {!loading && !failed && events.length === 0 ? <p className="px-3 py-2 text-sm text-muted">{t("alerts.empty")}</p> : null}
-        {events.map((event, index) => (
-          <AlertRow key={event.id} event={event} unread={index < wcaUnread} />
-        ))}
+        <NotificationList center={center} inMenu />
         <DropdownItem className={cn(MENU_ITEM_CLASS, "mt-1")} onSelect={() => setSettingsOpen(true)}>
           <Settings className="text-base" aria-hidden="true" />
           {t("alerts.settingsOpen")}
         </DropdownItem>
       </Dropdown>
-      {settingsOpen ? (
-        <Suspense fallback={null}>
-          <AlertSettingsDialog open onOpenChange={setSettingsOpen} prefs={prefs} setPrefs={setPrefs} />
-        </Suspense>
-      ) : null}
+      <NotificationSettings center={center} open={settingsOpen} onOpenChange={setSettingsOpen} />
     </>
   );
 }
