@@ -77,6 +77,7 @@ export function BackgroundSync() {
       try {
         if (current.blob) {
           const result = await save.mutateAsync({ image: await blobToDataUrl(current.blob) });
+          if (!result) throw new Error("background.save returned nothing");
           await markSynced(current.revision, result.updatedAt);
         } else {
           await remove.mutateAsync();
@@ -91,8 +92,9 @@ export function BackgroundSync() {
 
     const run = async () => {
       if (record.accountId === accountId && record.dirty) return push(record);
-      if (!remote.isSuccess) return;
-      const data = remote.data;
+      const data = remote.isSuccess ? remote.data : null;
+      // Máy chủ cũ chưa có thủ tục này (hoặc trả rỗng): coi như chưa biết, không làm gì.
+      if (!data) return;
       if (record.accountId !== accountId) {
         if (data.updatedAt === null && record.accountId === null && record.blob) {
           // Ảnh đặt lúc chưa đăng nhập, tài khoản chưa có ảnh: đưa ảnh này lên tài khoản.
