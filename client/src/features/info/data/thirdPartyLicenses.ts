@@ -1,0 +1,1459 @@
+// File sinh tự động bởi scripts/gen-licenses.mjs (`pnpm licenses:gen`). Đừng sửa tay.
+export type LicensedPackage = { name: string; license: string; author?: string; homepage?: string };
+
+export const THIRD_PARTY_LICENSES: readonly LicensedPackage[] = [
+  {
+    "name": "@capacitor/android",
+    "license": "MIT",
+    "author": "Ionic Team",
+    "homepage": "https://capacitorjs.com"
+  },
+  {
+    "name": "@capacitor/app",
+    "license": "MIT",
+    "author": "Ionic",
+    "homepage": "https://github.com/ionic-team/capacitor-plugins#readme"
+  },
+  {
+    "name": "@capacitor/browser",
+    "license": "MIT",
+    "author": "Ionic",
+    "homepage": "https://github.com/ionic-team/capacitor-plugins#readme"
+  },
+  {
+    "name": "@capacitor/core",
+    "license": "MIT",
+    "author": "Ionic Team",
+    "homepage": "https://capacitorjs.com"
+  },
+  {
+    "name": "@capacitor/haptics",
+    "license": "MIT",
+    "author": "Ionic",
+    "homepage": "https://github.com/ionic-team/capacitor-haptics#readme"
+  },
+  {
+    "name": "@capacitor/ios",
+    "license": "MIT",
+    "author": "Ionic Team",
+    "homepage": "https://capacitorjs.com"
+  },
+  {
+    "name": "@capacitor/push-notifications",
+    "license": "MIT",
+    "author": "Ionic",
+    "homepage": "https://github.com/ionic-team/capacitor-plugins#readme"
+  },
+  {
+    "name": "@capacitor/splash-screen",
+    "license": "MIT",
+    "author": "Ionic",
+    "homepage": "https://github.com/ionic-team/capacitor-plugins#readme"
+  },
+  {
+    "name": "@capacitor/status-bar",
+    "license": "MIT",
+    "author": "Ionic",
+    "homepage": "https://github.com/ionic-team/capacitor-plugins#readme"
+  },
+  {
+    "name": "@cubing/lazy-promise",
+    "license": "MIT",
+    "author": "Lucas Garron"
+  },
+  {
+    "name": "@dnd-kit/accessibility",
+    "license": "MIT",
+    "author": "Claudéric Demers",
+    "homepage": "https://github.com/clauderic/dnd-kit#readme"
+  },
+  {
+    "name": "@dnd-kit/core",
+    "license": "MIT",
+    "author": "Claudéric Demers",
+    "homepage": "https://github.com/clauderic/dnd-kit#readme"
+  },
+  {
+    "name": "@dnd-kit/sortable",
+    "license": "MIT",
+    "author": "Claudéric Demers",
+    "homepage": "https://github.com/clauderic/dnd-kit#readme"
+  },
+  {
+    "name": "@dnd-kit/utilities",
+    "license": "MIT",
+    "author": "Claudéric Demers",
+    "homepage": "https://github.com/clauderic/dnd-kit#readme"
+  },
+  {
+    "name": "@floating-ui/core",
+    "license": "MIT",
+    "author": "atomiks",
+    "homepage": "https://floating-ui.com"
+  },
+  {
+    "name": "@floating-ui/dom",
+    "license": "MIT",
+    "author": "atomiks",
+    "homepage": "https://floating-ui.com"
+  },
+  {
+    "name": "@floating-ui/react-dom",
+    "license": "MIT",
+    "author": "atomiks",
+    "homepage": "https://floating-ui.com/docs/react-dom"
+  },
+  {
+    "name": "@floating-ui/utils",
+    "license": "MIT",
+    "author": "atomiks",
+    "homepage": "https://floating-ui.com"
+  },
+  {
+    "name": "@fontsource-variable/bricolage-grotesque",
+    "license": "OFL-1.1",
+    "author": "Google Inc.",
+    "homepage": "https://fontsource.org/fonts/bricolage-grotesque"
+  },
+  {
+    "name": "@fontsource/be-vietnam-pro",
+    "license": "OFL-1.1",
+    "author": "Google Inc.",
+    "homepage": "https://fontsource.org/fonts/be-vietnam-pro"
+  },
+  {
+    "name": "@optique/core",
+    "license": "MIT",
+    "author": "Hong Minhee",
+    "homepage": "https://optique.dev/"
+  },
+  {
+    "name": "@optique/run",
+    "license": "MIT",
+    "author": "Hong Minhee",
+    "homepage": "https://optique.dev/"
+  },
+  {
+    "name": "@radix-ui/react-arrow",
+    "license": "MIT",
+    "homepage": "https://radix-ui.com/primitives"
+  },
+  {
+    "name": "@radix-ui/react-checkbox",
+    "license": "MIT",
+    "homepage": "https://radix-ui.com/primitives"
+  },
+  {
+    "name": "@radix-ui/react-collection",
+    "license": "MIT",
+    "homepage": "https://radix-ui.com/primitives"
+  },
+  {
+    "name": "@radix-ui/react-compose-refs",
+    "license": "MIT",
+    "homepage": "https://radix-ui.com/primitives"
+  },
+  {
+    "name": "@radix-ui/react-context",
+    "license": "MIT",
+    "homepage": "https://radix-ui.com/primitives"
+  },
+  {
+    "name": "@radix-ui/react-dialog",
+    "license": "MIT",
+    "homepage": "https://radix-ui.com/primitives"
+  },
+  {
+    "name": "@radix-ui/react-direction",
+    "license": "MIT",
+    "homepage": "https://radix-ui.com/primitives"
+  },
+  {
+    "name": "@radix-ui/react-dismissable-layer",
+    "license": "MIT",
+    "homepage": "https://radix-ui.com/primitives"
+  },
+  {
+    "name": "@radix-ui/react-dropdown-menu",
+    "license": "MIT",
+    "homepage": "https://radix-ui.com/primitives"
+  },
+  {
+    "name": "@radix-ui/react-focus-guards",
+    "license": "MIT",
+    "homepage": "https://radix-ui.com/primitives"
+  },
+  {
+    "name": "@radix-ui/react-focus-scope",
+    "license": "MIT",
+    "homepage": "https://radix-ui.com/primitives"
+  },
+  {
+    "name": "@radix-ui/react-id",
+    "license": "MIT",
+    "homepage": "https://radix-ui.com/primitives"
+  },
+  {
+    "name": "@radix-ui/react-menu",
+    "license": "MIT",
+    "homepage": "https://radix-ui.com/primitives"
+  },
+  {
+    "name": "@radix-ui/react-popper",
+    "license": "MIT",
+    "homepage": "https://radix-ui.com/primitives"
+  },
+  {
+    "name": "@radix-ui/react-portal",
+    "license": "MIT",
+    "homepage": "https://radix-ui.com/primitives"
+  },
+  {
+    "name": "@radix-ui/react-presence",
+    "license": "MIT",
+    "homepage": "https://radix-ui.com/primitives"
+  },
+  {
+    "name": "@radix-ui/react-primitive",
+    "license": "MIT",
+    "homepage": "https://radix-ui.com/primitives"
+  },
+  {
+    "name": "@radix-ui/react-roving-focus",
+    "license": "MIT",
+    "homepage": "https://radix-ui.com/primitives"
+  },
+  {
+    "name": "@radix-ui/react-select",
+    "license": "MIT",
+    "homepage": "https://radix-ui.com/primitives"
+  },
+  {
+    "name": "@radix-ui/react-slot",
+    "license": "MIT",
+    "homepage": "https://radix-ui.com/primitives"
+  },
+  {
+    "name": "@radix-ui/react-use-callback-ref",
+    "license": "MIT",
+    "homepage": "https://radix-ui.com/primitives"
+  },
+  {
+    "name": "@radix-ui/react-use-controllable-state",
+    "license": "MIT",
+    "homepage": "https://radix-ui.com/primitives"
+  },
+  {
+    "name": "@radix-ui/react-use-effect-event",
+    "license": "MIT",
+    "homepage": "https://radix-ui.com/primitives"
+  },
+  {
+    "name": "@radix-ui/react-use-is-hydrated",
+    "license": "MIT",
+    "homepage": "https://radix-ui.com/primitives"
+  },
+  {
+    "name": "@radix-ui/react-use-layout-effect",
+    "license": "MIT",
+    "homepage": "https://radix-ui.com/primitives"
+  },
+  {
+    "name": "@radix-ui/react-use-size",
+    "license": "MIT",
+    "homepage": "https://radix-ui.com/primitives"
+  },
+  {
+    "name": "@radix-ui/react-visually-hidden",
+    "license": "MIT",
+    "homepage": "https://radix-ui.com/primitives"
+  },
+  {
+    "name": "@radix-ui/utils",
+    "license": "MIT",
+    "homepage": "https://radix-ui.com/primitives"
+  },
+  {
+    "name": "@react-buddy/ide-toolbox",
+    "license": "Apache-2.0",
+    "author": "React Buddy",
+    "homepage": "https://github.com/react-buddy/ide-toolbox/tree/master#readme"
+  },
+  {
+    "name": "@reduxjs/toolkit",
+    "license": "MIT",
+    "author": "Mark Erikson",
+    "homepage": "https://redux-toolkit.js.org"
+  },
+  {
+    "name": "@standard-schema/spec",
+    "license": "MIT",
+    "author": "Colin McDonnell",
+    "homepage": "https://standardschema.dev"
+  },
+  {
+    "name": "@standard-schema/utils",
+    "license": "MIT",
+    "author": "Fabian Hiller",
+    "homepage": "https://github.com/standard-schema/standard-schema#readme"
+  },
+  {
+    "name": "@tanstack/query-core",
+    "license": "MIT",
+    "author": "tannerlinsley",
+    "homepage": "https://tanstack.com/query"
+  },
+  {
+    "name": "@tanstack/react-query",
+    "license": "MIT",
+    "author": "tannerlinsley",
+    "homepage": "https://tanstack.com/query"
+  },
+  {
+    "name": "@trpc/client",
+    "license": "MIT",
+    "author": "KATT",
+    "homepage": "https://trpc.io"
+  },
+  {
+    "name": "@trpc/server",
+    "license": "MIT",
+    "author": "KATT",
+    "homepage": "https://trpc.io"
+  },
+  {
+    "name": "@trpc/tanstack-react-query",
+    "license": "MIT",
+    "author": "juliusmarminge",
+    "homepage": "https://trpc.io/docs/client/tanstack-react-query/setup"
+  },
+  {
+    "name": "@tweenjs/tween.js",
+    "license": "MIT",
+    "author": "tween.js contributors",
+    "homepage": "https://github.com/tweenjs/tween.js"
+  },
+  {
+    "name": "@types/body-parser",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/body-parser"
+  },
+  {
+    "name": "@types/connect",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/connect"
+  },
+  {
+    "name": "@types/d3-array",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-array"
+  },
+  {
+    "name": "@types/d3-color",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-color"
+  },
+  {
+    "name": "@types/d3-ease",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-ease"
+  },
+  {
+    "name": "@types/d3-interpolate",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-interpolate"
+  },
+  {
+    "name": "@types/d3-path",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-path"
+  },
+  {
+    "name": "@types/d3-scale",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-scale"
+  },
+  {
+    "name": "@types/d3-shape",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-shape"
+  },
+  {
+    "name": "@types/d3-time",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-time"
+  },
+  {
+    "name": "@types/d3-timer",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/d3-timer"
+  },
+  {
+    "name": "@types/express",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/express"
+  },
+  {
+    "name": "@types/express-serve-static-core",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/express-serve-static-core"
+  },
+  {
+    "name": "@types/http-errors",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/http-errors"
+  },
+  {
+    "name": "@types/node",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/node"
+  },
+  {
+    "name": "@types/qs",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/qs"
+  },
+  {
+    "name": "@types/range-parser",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/range-parser"
+  },
+  {
+    "name": "@types/react",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/react"
+  },
+  {
+    "name": "@types/react-dom",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/react-dom"
+  },
+  {
+    "name": "@types/send",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/send"
+  },
+  {
+    "name": "@types/serve-static",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/serve-static"
+  },
+  {
+    "name": "@types/stats.js",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/stats.js"
+  },
+  {
+    "name": "@types/three",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/three"
+  },
+  {
+    "name": "@types/use-sync-external-store",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/use-sync-external-store"
+  },
+  {
+    "name": "@types/web-bluetooth",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/web-bluetooth"
+  },
+  {
+    "name": "@types/webxr",
+    "license": "MIT",
+    "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/webxr"
+  },
+  {
+    "name": "@typescript/typescript-linux-x64",
+    "license": "Apache-2.0",
+    "author": "Microsoft Corp.",
+    "homepage": "https://www.typescriptlang.org/"
+  },
+  {
+    "name": "@webgpu/types",
+    "license": "BSD-3-Clause",
+    "homepage": "https://github.com/gpuweb/types"
+  },
+  {
+    "name": "accepts",
+    "license": "MIT",
+    "homepage": "https://github.com/jshttp/accepts#readme"
+  },
+  {
+    "name": "aes-js",
+    "license": "MIT",
+    "author": "Richard Moore",
+    "homepage": "https://github.com/ricmoo/aes-js#readme"
+  },
+  {
+    "name": "agent-base",
+    "license": "MIT",
+    "author": "Nathan Rajlich",
+    "homepage": "https://github.com/TooTallNate/proxy-agents#readme"
+  },
+  {
+    "name": "asn1.js",
+    "license": "MIT",
+    "author": "Fedor Indutny",
+    "homepage": "https://github.com/indutny/asn1.js"
+  },
+  {
+    "name": "aws-ssl-profiles",
+    "license": "MIT",
+    "author": "https://github.com/wellwelwel",
+    "homepage": "https://github.com/mysqljs/aws-ssl-profiles#readme"
+  },
+  {
+    "name": "bn.js",
+    "license": "MIT",
+    "author": "Fedor Indutny",
+    "homepage": "https://github.com/indutny/bn.js"
+  },
+  {
+    "name": "body-parser",
+    "license": "MIT",
+    "homepage": "https://github.com/expressjs/body-parser#readme"
+  },
+  {
+    "name": "buffer-equal-constant-time",
+    "license": "BSD-3-Clause",
+    "author": "GoInstant Inc., a salesforce.com company",
+    "homepage": "https://github.com/goinstant/buffer-equal-constant-time#readme"
+  },
+  {
+    "name": "bytes",
+    "license": "MIT",
+    "author": "TJ Holowaychuk",
+    "homepage": "https://github.com/visionmedia/bytes.js#readme"
+  },
+  {
+    "name": "call-bind-apply-helpers",
+    "license": "MIT",
+    "author": "Jordan Harband",
+    "homepage": "https://github.com/ljharb/call-bind-apply-helpers#readme"
+  },
+  {
+    "name": "call-bound",
+    "license": "MIT",
+    "author": "Jordan Harband",
+    "homepage": "https://github.com/ljharb/call-bound#readme"
+  },
+  {
+    "name": "clsx",
+    "license": "MIT",
+    "author": "Luke Edwards",
+    "homepage": "https://github.com/lukeed/clsx#readme"
+  },
+  {
+    "name": "compressible",
+    "license": "MIT",
+    "homepage": "https://github.com/jshttp/compressible#readme"
+  },
+  {
+    "name": "compression",
+    "license": "MIT",
+    "homepage": "https://github.com/expressjs/compression#readme"
+  },
+  {
+    "name": "content-disposition",
+    "license": "MIT",
+    "author": "Douglas Christopher Wilson",
+    "homepage": "https://github.com/jshttp/content-disposition#readme"
+  },
+  {
+    "name": "content-type",
+    "license": "MIT",
+    "author": "Douglas Christopher Wilson",
+    "homepage": "https://github.com/jshttp/content-type#readme"
+  },
+  {
+    "name": "cookie",
+    "license": "MIT",
+    "author": "Roman Shtylman",
+    "homepage": "https://github.com/jshttp/cookie#readme"
+  },
+  {
+    "name": "cookie-signature",
+    "license": "MIT",
+    "author": "TJ Holowaychuk",
+    "homepage": "https://github.com/visionmedia/node-cookie-signature#readme"
+  },
+  {
+    "name": "copy-anything",
+    "license": "MIT",
+    "author": "Luca Ban - Mesqueeb",
+    "homepage": "https://github.com/mesqueeb/copy-anything#readme"
+  },
+  {
+    "name": "csstype",
+    "license": "MIT",
+    "author": "Fredrik Nicol",
+    "homepage": "https://github.com/frenic/csstype#readme"
+  },
+  {
+    "name": "cubing",
+    "license": "MPL-2.0 OR GPL-3.0-or-later",
+    "author": "The js.cubing.net team",
+    "homepage": "https://github.com/cubing/cubing.js#readme"
+  },
+  {
+    "name": "d3-array",
+    "license": "ISC",
+    "author": "Mike Bostock",
+    "homepage": "https://d3js.org/d3-array/"
+  },
+  {
+    "name": "d3-color",
+    "license": "ISC",
+    "author": "Mike Bostock",
+    "homepage": "https://d3js.org/d3-color/"
+  },
+  {
+    "name": "d3-ease",
+    "license": "BSD-3-Clause",
+    "author": "Mike Bostock",
+    "homepage": "https://d3js.org/d3-ease/"
+  },
+  {
+    "name": "d3-format",
+    "license": "ISC",
+    "author": "Mike Bostock",
+    "homepage": "https://d3js.org/d3-format/"
+  },
+  {
+    "name": "d3-interpolate",
+    "license": "ISC",
+    "author": "Mike Bostock",
+    "homepage": "https://d3js.org/d3-interpolate/"
+  },
+  {
+    "name": "d3-path",
+    "license": "ISC",
+    "author": "Mike Bostock",
+    "homepage": "https://d3js.org/d3-path/"
+  },
+  {
+    "name": "d3-scale",
+    "license": "ISC",
+    "author": "Mike Bostock",
+    "homepage": "https://d3js.org/d3-scale/"
+  },
+  {
+    "name": "d3-shape",
+    "license": "ISC",
+    "author": "Mike Bostock",
+    "homepage": "https://d3js.org/d3-shape/"
+  },
+  {
+    "name": "d3-time",
+    "license": "ISC",
+    "author": "Mike Bostock",
+    "homepage": "https://d3js.org/d3-time/"
+  },
+  {
+    "name": "d3-time-format",
+    "license": "ISC",
+    "author": "Mike Bostock",
+    "homepage": "https://d3js.org/d3-time-format/"
+  },
+  {
+    "name": "d3-timer",
+    "license": "ISC",
+    "author": "Mike Bostock",
+    "homepage": "https://d3js.org/d3-timer/"
+  },
+  {
+    "name": "debug",
+    "license": "MIT",
+    "author": "Josh Junon",
+    "homepage": "https://github.com/debug-js/debug#readme"
+  },
+  {
+    "name": "decimal.js-light",
+    "license": "MIT",
+    "author": "Michael Mclaughlin",
+    "homepage": "https://github.com/MikeMcl/decimal.js-light#readme"
+  },
+  {
+    "name": "depd",
+    "license": "MIT",
+    "author": "Douglas Christopher Wilson",
+    "homepage": "https://github.com/dougwilson/nodejs-depd#readme"
+  },
+  {
+    "name": "destroy",
+    "license": "MIT",
+    "author": "Jonathan Ong",
+    "homepage": "https://github.com/stream-utils/destroy#readme"
+  },
+  {
+    "name": "detect-node-es",
+    "license": "MIT",
+    "author": "Ilya Kantor",
+    "homepage": "https://github.com/thekashey/detect-node"
+  },
+  {
+    "name": "dotenv",
+    "license": "BSD-2-Clause",
+    "homepage": "https://github.com/motdotla/dotenv#readme"
+  },
+  {
+    "name": "drizzle-orm",
+    "license": "Apache-2.0",
+    "author": "Drizzle Team",
+    "homepage": "https://orm.drizzle.team"
+  },
+  {
+    "name": "dunder-proto",
+    "license": "MIT",
+    "author": "Jordan Harband",
+    "homepage": "https://github.com/es-shims/dunder-proto#readme"
+  },
+  {
+    "name": "ecdsa-sig-formatter",
+    "license": "Apache-2.0",
+    "author": "D2L Corporation",
+    "homepage": "https://github.com/Brightspace/node-ecdsa-sig-formatter#readme"
+  },
+  {
+    "name": "ee-first",
+    "license": "MIT",
+    "author": "Jonathan Ong",
+    "homepage": "https://github.com/jonathanong/ee-first#readme"
+  },
+  {
+    "name": "encodeurl",
+    "license": "MIT",
+    "homepage": "https://github.com/pillarjs/encodeurl#readme"
+  },
+  {
+    "name": "es-define-property",
+    "license": "MIT",
+    "author": "Jordan Harband",
+    "homepage": "https://github.com/ljharb/es-define-property#readme"
+  },
+  {
+    "name": "es-errors",
+    "license": "MIT",
+    "author": "Jordan Harband",
+    "homepage": "https://github.com/ljharb/es-errors#readme"
+  },
+  {
+    "name": "es-object-atoms",
+    "license": "MIT",
+    "author": "Jordan Harband",
+    "homepage": "https://github.com/ljharb/es-object-atoms#readme"
+  },
+  {
+    "name": "es-toolkit",
+    "license": "MIT",
+    "homepage": "https://es-toolkit.dev"
+  },
+  {
+    "name": "escape-html",
+    "license": "MIT",
+    "homepage": "https://github.com/component/escape-html#readme"
+  },
+  {
+    "name": "etag",
+    "license": "MIT",
+    "homepage": "https://github.com/jshttp/etag#readme"
+  },
+  {
+    "name": "eventemitter3",
+    "license": "MIT",
+    "author": "Arnout Kazemier",
+    "homepage": "https://github.com/primus/eventemitter3#readme"
+  },
+  {
+    "name": "express",
+    "license": "MIT",
+    "author": "TJ Holowaychuk",
+    "homepage": "https://expressjs.com/"
+  },
+  {
+    "name": "express-rate-limit",
+    "license": "MIT",
+    "author": "Nathan Friedly",
+    "homepage": "https://github.com/express-rate-limit/express-rate-limit"
+  },
+  {
+    "name": "fflate",
+    "license": "MIT",
+    "author": "Arjun Barrett",
+    "homepage": "https://101arrowz.github.io/fflate"
+  },
+  {
+    "name": "finalhandler",
+    "license": "MIT",
+    "author": "Douglas Christopher Wilson",
+    "homepage": "https://github.com/pillarjs/finalhandler#readme"
+  },
+  {
+    "name": "forwarded",
+    "license": "MIT",
+    "homepage": "https://github.com/jshttp/forwarded#readme"
+  },
+  {
+    "name": "fresh",
+    "license": "MIT",
+    "author": "TJ Holowaychuk",
+    "homepage": "https://github.com/jshttp/fresh#readme"
+  },
+  {
+    "name": "function-bind",
+    "license": "MIT",
+    "author": "Raynos",
+    "homepage": "https://github.com/Raynos/function-bind"
+  },
+  {
+    "name": "gan-web-bluetooth",
+    "license": "MIT",
+    "author": "Andy Fedotov",
+    "homepage": "https://github.com/afedotov/gan-web-bluetooth#readme"
+  },
+  {
+    "name": "generate-function",
+    "license": "MIT",
+    "author": "Mathias Buus",
+    "homepage": "https://github.com/mafintosh/generate-function"
+  },
+  {
+    "name": "get-intrinsic",
+    "license": "MIT",
+    "author": "Jordan Harband",
+    "homepage": "https://github.com/ljharb/get-intrinsic#readme"
+  },
+  {
+    "name": "get-nonce",
+    "license": "MIT",
+    "author": "Anton Korzunov",
+    "homepage": "https://github.com/theKashey/get-nonce"
+  },
+  {
+    "name": "get-proto",
+    "license": "MIT",
+    "author": "Jordan Harband",
+    "homepage": "https://github.com/ljharb/get-proto#readme"
+  },
+  {
+    "name": "gopd",
+    "license": "MIT",
+    "author": "Jordan Harband",
+    "homepage": "https://github.com/ljharb/gopd#readme"
+  },
+  {
+    "name": "has-symbols",
+    "license": "MIT",
+    "author": "Jordan Harband",
+    "homepage": "https://github.com/ljharb/has-symbols#readme"
+  },
+  {
+    "name": "hasown",
+    "license": "MIT",
+    "author": "Jordan Harband",
+    "homepage": "https://github.com/inspect-js/hasOwn#readme"
+  },
+  {
+    "name": "helmet",
+    "license": "MIT",
+    "author": "Adam Baldwin",
+    "homepage": "https://helmet.js.org/"
+  },
+  {
+    "name": "http_ece",
+    "license": "MIT",
+    "author": "Martin Thomson",
+    "homepage": "https://github.com/martinthomson/encrypted-content-encoding"
+  },
+  {
+    "name": "http-errors",
+    "license": "MIT",
+    "author": "Jonathan Ong",
+    "homepage": "https://github.com/jshttp/http-errors#readme"
+  },
+  {
+    "name": "https-proxy-agent",
+    "license": "MIT",
+    "author": "Nathan Rajlich",
+    "homepage": "https://github.com/TooTallNate/proxy-agents#readme"
+  },
+  {
+    "name": "iconv-lite",
+    "license": "MIT",
+    "author": "Alexander Shtuchkin",
+    "homepage": "https://github.com/pillarjs/iconv-lite"
+  },
+  {
+    "name": "immer",
+    "license": "MIT",
+    "author": "Michel Weststrate",
+    "homepage": "https://github.com/immerjs/immer#readme"
+  },
+  {
+    "name": "inherits",
+    "license": "ISC",
+    "homepage": "https://github.com/isaacs/inherits#readme"
+  },
+  {
+    "name": "internmap",
+    "license": "ISC",
+    "author": "Mike Bostock",
+    "homepage": "https://github.com/mbostock/internmap/"
+  },
+  {
+    "name": "ip-address",
+    "license": "MIT",
+    "author": "Beau Gunderson",
+    "homepage": "https://github.com/beaugunderson/ip-address#readme"
+  },
+  {
+    "name": "ipaddr.js",
+    "license": "MIT",
+    "author": "whitequark",
+    "homepage": "https://github.com/whitequark/ipaddr.js#readme"
+  },
+  {
+    "name": "is-promise",
+    "license": "MIT",
+    "author": "ForbesLindesay",
+    "homepage": "https://github.com/then/is-promise#readme"
+  },
+  {
+    "name": "is-property",
+    "license": "MIT",
+    "author": "Mikola Lysenko",
+    "homepage": "https://github.com/mikolalysenko/is-property#readme"
+  },
+  {
+    "name": "jwa",
+    "license": "MIT",
+    "author": "Brian J. Brennan",
+    "homepage": "https://github.com/brianloveswords/node-jwa#readme"
+  },
+  {
+    "name": "jws",
+    "license": "MIT",
+    "author": "Brian J Brennan",
+    "homepage": "https://github.com/brianloveswords/node-jws#readme"
+  },
+  {
+    "name": "long",
+    "license": "Apache-2.0",
+    "author": "Daniel Wirtz",
+    "homepage": "https://github.com/dcodeIO/long.js#readme"
+  },
+  {
+    "name": "lru.min",
+    "license": "MIT",
+    "author": "https://github.com/wellwelwel",
+    "homepage": "https://github.com/wellwelwel/lru.min#readme"
+  },
+  {
+    "name": "lucide-react",
+    "license": "ISC",
+    "author": "Eric Fennis",
+    "homepage": "https://lucide.dev"
+  },
+  {
+    "name": "math-intrinsics",
+    "license": "MIT",
+    "author": "Jordan Harband",
+    "homepage": "https://github.com/es-shims/math-intrinsics#readme"
+  },
+  {
+    "name": "media-typer",
+    "license": "MIT",
+    "author": "Douglas Christopher Wilson",
+    "homepage": "https://github.com/jshttp/media-typer#readme"
+  },
+  {
+    "name": "merge-descriptors",
+    "license": "MIT",
+    "homepage": "https://github.com/sindresorhus/merge-descriptors#readme"
+  },
+  {
+    "name": "meshoptimizer",
+    "license": "MIT",
+    "author": "Arseny Kapoulkine",
+    "homepage": "https://github.com/zeux/meshoptimizer"
+  },
+  {
+    "name": "mime-db",
+    "license": "MIT",
+    "homepage": "https://github.com/jshttp/mime-db#readme"
+  },
+  {
+    "name": "mime-types",
+    "license": "MIT",
+    "homepage": "https://github.com/jshttp/mime-types#readme"
+  },
+  {
+    "name": "minimalistic-assert",
+    "license": "ISC",
+    "homepage": "https://github.com/calvinmetcalf/minimalistic-assert"
+  },
+  {
+    "name": "ms",
+    "license": "MIT",
+    "homepage": "https://github.com/vercel/ms#readme"
+  },
+  {
+    "name": "mysql2",
+    "license": "MIT",
+    "author": "Andrey Sidorov",
+    "homepage": "https://sidorares.github.io/node-mysql2/docs"
+  },
+  {
+    "name": "nanoid",
+    "license": "MIT",
+    "author": "Andrey Sitnik",
+    "homepage": "https://github.com/ai/nanoid#readme"
+  },
+  {
+    "name": "negotiator",
+    "license": "MIT",
+    "homepage": "https://github.com/jshttp/negotiator#readme"
+  },
+  {
+    "name": "object-inspect",
+    "license": "MIT",
+    "author": "James Halliday",
+    "homepage": "https://github.com/inspect-js/object-inspect"
+  },
+  {
+    "name": "on-finished",
+    "license": "MIT",
+    "homepage": "https://github.com/jshttp/on-finished#readme"
+  },
+  {
+    "name": "on-headers",
+    "license": "MIT",
+    "author": "Douglas Christopher Wilson",
+    "homepage": "https://github.com/jshttp/on-headers#readme"
+  },
+  {
+    "name": "once",
+    "license": "ISC",
+    "author": "Isaac Z. Schlueter",
+    "homepage": "https://github.com/isaacs/once#readme"
+  },
+  {
+    "name": "papaparse",
+    "license": "MIT",
+    "author": "Matthew Holt",
+    "homepage": "https://www.papaparse.com/"
+  },
+  {
+    "name": "parseurl",
+    "license": "MIT",
+    "homepage": "https://github.com/pillarjs/parseurl#readme"
+  },
+  {
+    "name": "path-to-regexp",
+    "license": "MIT",
+    "homepage": "https://github.com/pillarjs/path-to-regexp#readme"
+  },
+  {
+    "name": "proxy-addr",
+    "license": "MIT",
+    "author": "Douglas Christopher Wilson",
+    "homepage": "https://github.com/jshttp/proxy-addr#readme"
+  },
+  {
+    "name": "proxy-agent-negotiate",
+    "license": "MIT",
+    "author": "Nathan Rajlich",
+    "homepage": "https://github.com/TooTallNate/proxy-agents#readme"
+  },
+  {
+    "name": "qs",
+    "license": "BSD-3-Clause",
+    "homepage": "https://github.com/ljharb/qs"
+  },
+  {
+    "name": "random-uint-below",
+    "license": "Unlicense",
+    "author": "Lucas Garron",
+    "homepage": "https://github.com/lgarron/random-uint-below.js#readme"
+  },
+  {
+    "name": "range-parser",
+    "license": "MIT",
+    "author": "TJ Holowaychuk",
+    "homepage": "https://github.com/jshttp/range-parser#readme"
+  },
+  {
+    "name": "raw-body",
+    "license": "MIT",
+    "author": "Jonathan Ong",
+    "homepage": "https://github.com/stream-utils/raw-body#readme"
+  },
+  {
+    "name": "react",
+    "license": "MIT",
+    "homepage": "https://react.dev/"
+  },
+  {
+    "name": "react-dom",
+    "license": "MIT",
+    "homepage": "https://react.dev/"
+  },
+  {
+    "name": "react-error-boundary",
+    "license": "MIT",
+    "author": "Brian Vaughn",
+    "homepage": "https://react-error-boundary-lib.vercel.app/"
+  },
+  {
+    "name": "react-is",
+    "license": "MIT",
+    "homepage": "https://reactjs.org/"
+  },
+  {
+    "name": "react-redux",
+    "license": "MIT",
+    "author": "Dan Abramov",
+    "homepage": "https://github.com/reduxjs/react-redux"
+  },
+  {
+    "name": "react-remove-scroll",
+    "license": "MIT",
+    "author": "Anton Korzunov",
+    "homepage": "https://github.com/theKashey/react-remove-scroll#readme"
+  },
+  {
+    "name": "react-remove-scroll-bar",
+    "license": "MIT",
+    "author": "Anton Korzunov",
+    "homepage": "https://github.com/theKashey/react-remove-scroll-bar#readme"
+  },
+  {
+    "name": "react-style-singleton",
+    "license": "MIT",
+    "author": "Anton Korzunov",
+    "homepage": "https://github.com/theKashey/react-style-singleton#readme"
+  },
+  {
+    "name": "recharts",
+    "license": "MIT",
+    "author": "recharts group",
+    "homepage": "https://github.com/recharts/recharts"
+  },
+  {
+    "name": "redux",
+    "license": "MIT"
+  },
+  {
+    "name": "redux-thunk",
+    "license": "MIT",
+    "author": "Dan Abramov",
+    "homepage": "https://github.com/reduxjs/redux-thunk"
+  },
+  {
+    "name": "regexparam",
+    "license": "MIT",
+    "author": "Luke Edwards",
+    "homepage": "https://github.com/lukeed/regexparam#readme"
+  },
+  {
+    "name": "reselect",
+    "license": "MIT",
+    "homepage": "https://github.com/reduxjs/reselect#readme"
+  },
+  {
+    "name": "router",
+    "license": "MIT",
+    "author": "Douglas Christopher Wilson",
+    "homepage": "https://github.com/pillarjs/router#readme"
+  },
+  {
+    "name": "rxjs",
+    "license": "Apache-2.0",
+    "author": "Ben Lesh",
+    "homepage": "https://rxjs.dev"
+  },
+  {
+    "name": "safe-buffer",
+    "license": "MIT",
+    "author": "Feross Aboukhadijeh",
+    "homepage": "https://github.com/feross/safe-buffer"
+  },
+  {
+    "name": "safer-buffer",
+    "license": "MIT",
+    "author": "Nikita Skovoroda",
+    "homepage": "https://github.com/ChALkeR/safer-buffer#readme"
+  },
+  {
+    "name": "scheduler",
+    "license": "MIT",
+    "homepage": "https://react.dev/"
+  },
+  {
+    "name": "send",
+    "license": "MIT",
+    "author": "TJ Holowaychuk",
+    "homepage": "https://github.com/pillarjs/send#readme"
+  },
+  {
+    "name": "serve-static",
+    "license": "MIT",
+    "author": "Douglas Christopher Wilson",
+    "homepage": "https://github.com/expressjs/serve-static#readme"
+  },
+  {
+    "name": "setprototypeof",
+    "license": "ISC",
+    "author": "Wes Todd",
+    "homepage": "https://github.com/wesleytodd/setprototypeof"
+  },
+  {
+    "name": "side-channel",
+    "license": "MIT",
+    "author": "Jordan Harband",
+    "homepage": "https://github.com/ljharb/side-channel#readme"
+  },
+  {
+    "name": "side-channel-list",
+    "license": "MIT",
+    "author": "Jordan Harband",
+    "homepage": "https://github.com/ljharb/side-channel-list#readme"
+  },
+  {
+    "name": "side-channel-map",
+    "license": "MIT",
+    "author": "Jordan Harband",
+    "homepage": "https://github.com/ljharb/side-channel-map#readme"
+  },
+  {
+    "name": "side-channel-weakmap",
+    "license": "MIT",
+    "author": "Jordan Harband",
+    "homepage": "https://github.com/ljharb/side-channel-weakmap#readme"
+  },
+  {
+    "name": "sonner",
+    "license": "MIT",
+    "author": "Emil Kowalski",
+    "homepage": "https://sonner.emilkowal.ski/"
+  },
+  {
+    "name": "sql-escaper",
+    "license": "MIT",
+    "author": "https://github.com/mysqljs",
+    "homepage": "https://github.com/mysqljs/sql-escaper#readme"
+  },
+  {
+    "name": "statuses",
+    "license": "MIT",
+    "homepage": "https://github.com/jshttp/statuses#readme"
+  },
+  {
+    "name": "superjson",
+    "license": "MIT",
+    "author": "Simon Knott",
+    "homepage": "https://github.com/blitz-js/superjson#readme"
+  },
+  {
+    "name": "tagged-tag",
+    "license": "MIT",
+    "author": "Sindre Sorhus",
+    "homepage": "https://github.com/sindresorhus/tagged-tag#readme"
+  },
+  {
+    "name": "three",
+    "license": "MIT",
+    "author": "mrdoob",
+    "homepage": "https://threejs.org/"
+  },
+  {
+    "name": "tiny-invariant",
+    "license": "MIT",
+    "author": "Alex Reardon",
+    "homepage": "https://github.com/alexreardon/tiny-invariant#readme"
+  },
+  {
+    "name": "toidentifier",
+    "license": "MIT",
+    "author": "Douglas Christopher Wilson",
+    "homepage": "https://github.com/component/toidentifier#readme"
+  },
+  {
+    "name": "tslib",
+    "license": "0BSD",
+    "author": "Microsoft Corp.",
+    "homepage": "https://www.typescriptlang.org/"
+  },
+  {
+    "name": "type-fest",
+    "license": "(MIT OR CC0-1.0)",
+    "author": "Sindre Sorhus",
+    "homepage": "https://github.com/sindresorhus/type-fest#readme"
+  },
+  {
+    "name": "type-is",
+    "license": "MIT",
+    "homepage": "https://github.com/jshttp/type-is#readme"
+  },
+  {
+    "name": "typescript",
+    "license": "Apache-2.0",
+    "author": "Microsoft Corp.",
+    "homepage": "https://www.typescriptlang.org/"
+  },
+  {
+    "name": "undici-types",
+    "license": "MIT",
+    "homepage": "https://undici.nodejs.org"
+  },
+  {
+    "name": "unpipe",
+    "license": "MIT",
+    "author": "Douglas Christopher Wilson",
+    "homepage": "https://github.com/stream-utils/unpipe#readme"
+  },
+  {
+    "name": "use-callback-ref",
+    "license": "MIT",
+    "author": "theKashey",
+    "homepage": "https://github.com/theKashey/use-callback-ref#readme"
+  },
+  {
+    "name": "use-sidecar",
+    "license": "MIT",
+    "author": "theKashey",
+    "homepage": "https://github.com/theKashey/use-sidecar"
+  },
+  {
+    "name": "use-sync-external-store",
+    "license": "MIT",
+    "homepage": "https://github.com/react/react#readme"
+  },
+  {
+    "name": "vary",
+    "license": "MIT",
+    "author": "Douglas Christopher Wilson",
+    "homepage": "https://github.com/jshttp/vary#readme"
+  },
+  {
+    "name": "victory-vendor",
+    "license": "MIT AND ISC AND BSD-3-Clause",
+    "author": "Formidable",
+    "homepage": "https://commerce.nearform.com/open-source/victory"
+  },
+  {
+    "name": "web-push",
+    "license": "MPL-2.0",
+    "author": "Marco Castelluccio",
+    "homepage": "https://github.com/web-push-libs/web-push#readme"
+  },
+  {
+    "name": "workbox-background-sync",
+    "license": "MIT",
+    "author": "Google's Web DevRel Team and Google's Aurora Team",
+    "homepage": "https://github.com/GoogleChrome/workbox"
+  },
+  {
+    "name": "workbox-broadcast-update",
+    "license": "MIT",
+    "author": "Google's Web DevRel Team and Google's Aurora Team",
+    "homepage": "https://github.com/GoogleChrome/workbox"
+  },
+  {
+    "name": "workbox-cacheable-response",
+    "license": "MIT",
+    "author": "Google's Web DevRel Team and Google's Aurora Team",
+    "homepage": "https://github.com/GoogleChrome/workbox"
+  },
+  {
+    "name": "workbox-core",
+    "license": "MIT",
+    "author": "Google's Web DevRel Team and Google's Aurora Team",
+    "homepage": "https://github.com/GoogleChrome/workbox"
+  },
+  {
+    "name": "workbox-expiration",
+    "license": "MIT",
+    "author": "Google's Web DevRel Team and Google's Aurora Team",
+    "homepage": "https://github.com/GoogleChrome/workbox"
+  },
+  {
+    "name": "workbox-google-analytics",
+    "license": "MIT",
+    "author": "Google's Web DevRel Team and Google's Aurora Team",
+    "homepage": "https://github.com/GoogleChrome/workbox"
+  },
+  {
+    "name": "workbox-navigation-preload",
+    "license": "MIT",
+    "author": "Google's Web DevRel Team and Google's Aurora Team",
+    "homepage": "https://github.com/GoogleChrome/workbox"
+  },
+  {
+    "name": "workbox-precaching",
+    "license": "MIT",
+    "author": "Google's Web DevRel Team and Google's Aurora Team",
+    "homepage": "https://github.com/GoogleChrome/workbox"
+  },
+  {
+    "name": "workbox-range-requests",
+    "license": "MIT",
+    "author": "Google's Web DevRel Team and Google's Aurora Team",
+    "homepage": "https://github.com/GoogleChrome/workbox"
+  },
+  {
+    "name": "workbox-recipes",
+    "license": "MIT",
+    "author": "Google's Web DevRel Team and Google's Aurora Team",
+    "homepage": "https://github.com/GoogleChrome/workbox"
+  },
+  {
+    "name": "workbox-routing",
+    "license": "MIT",
+    "author": "Google's Web DevRel Team and Google's Aurora Team",
+    "homepage": "https://github.com/GoogleChrome/workbox"
+  },
+  {
+    "name": "workbox-strategies",
+    "license": "MIT",
+    "author": "Google's Web DevRel Team and Google's Aurora Team",
+    "homepage": "https://github.com/GoogleChrome/workbox"
+  },
+  {
+    "name": "workbox-streams",
+    "license": "MIT",
+    "author": "Google's Web DevRel Team and Google's Aurora Team",
+    "homepage": "https://github.com/GoogleChrome/workbox"
+  },
+  {
+    "name": "workbox-sw",
+    "license": "MIT",
+    "author": "Google's Web DevRel Team and Google's Aurora Team",
+    "homepage": "https://github.com/GoogleChrome/workbox"
+  },
+  {
+    "name": "workbox-window",
+    "license": "MIT",
+    "author": "Google's Web DevRel Team and Google's Aurora Team",
+    "homepage": "https://github.com/GoogleChrome/workbox"
+  },
+  {
+    "name": "wouter",
+    "license": "Unlicense",
+    "author": "Alexey Taktarov",
+    "homepage": "https://github.com/molefrog/wouter#readme"
+  },
+  {
+    "name": "wrappy",
+    "license": "ISC",
+    "author": "Isaac Z. Schlueter",
+    "homepage": "https://github.com/npm/wrappy"
+  },
+  {
+    "name": "zod",
+    "license": "MIT",
+    "author": "Colin McDonnell",
+    "homepage": "https://zod.dev"
+  }
+];

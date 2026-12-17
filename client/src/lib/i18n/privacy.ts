@@ -6,24 +6,42 @@ export const privacyWords: Dictionary = {
     "CFOP Solver Studio thu thập ít dữ liệu nhất có thể. Trang này nói rõ dữ liệu nào được lưu, lưu ở đâu và bạn xóa nó thế nào.",
     "CFOP Solver Studio collects as little data as possible. This page explains what is stored, where, and how you can delete it.",
   ],
-  "privacy.updated": ["Cập nhật lần cuối: 12/2026", "Last updated: December 2026"],
+  "privacy.updated": ["Cập nhật lần cuối: 17/12/2026", "Last updated: 17 December 2026"],
 
   "privacy.local.title": ["Dữ liệu chỉ nằm trên thiết bị", "Data that stays on your device"],
   "privacy.local.body": [
-    "Lịch sử solve, phiên bấm giờ, tiến độ lộ trình, thiết lập và dữ liệu luyện tập được lưu trong bộ nhớ của trình duyệt hoặc ứng dụng (localStorage). Khi bạn không đăng nhập, những dữ liệu này không bao giờ được gửi lên máy chủ. Xóa dữ liệu trình duyệt hoặc gỡ ứng dụng sẽ xóa chúng.",
-    "Your solve history, timer sessions, roadmap progress, settings and practice data are kept in the browser or app storage (localStorage). While you are signed out they are never sent to the server. Clearing browser data or uninstalling the app removes them.",
+    "Lịch sử solve (tối đa 500 lượt gần nhất), phiên bấm giờ, tiến độ lộ trình, thiết lập và dữ liệu luyện tập được lưu trong bộ nhớ của trình duyệt hoặc ứng dụng (localStorage). Khi bạn không đăng nhập, những dữ liệu này không bao giờ được gửi lên máy chủ. Xóa dữ liệu trình duyệt hoặc gỡ ứng dụng sẽ xóa chúng.",
+    "Your solve history (up to the latest 500 solves), timer sessions, roadmap progress, settings and practice data are kept in the browser or app storage (localStorage). While you are signed out they are never sent to the server. Clearing browser data or uninstalling the app removes them.",
   ],
 
   "privacy.account.title": ["Dữ liệu khi bạn tạo tài khoản", "Data when you create an account"],
   "privacy.account.body": [
-    "Email, tên hiển thị, giới thiệu và mục tiêu thời gian bạn nhập; mật khẩu được băm bằng scrypt trên máy chủ (không lưu dạng chữ thường); mã phiên đăng nhập; ngày tạo và lần đăng nhập gần nhất.",
-    "The email, display name, bio and time goal you enter; your password hashed with scrypt on the server (never stored in plain text); sign-in session tokens; creation date and last sign-in.",
+    "Email, tên hiển thị, giới thiệu và mục tiêu thời gian bạn nhập; mật khẩu được băm bằng scrypt trên máy chủ (không lưu dạng chữ thường); ngày tạo và lần đăng nhập gần nhất. Nếu bạn tải ảnh đại diện hoặc ảnh nền lên, ảnh được cắt nhỏ ngay trên thiết bị rồi lưu trong cơ sở dữ liệu của chúng tôi; ảnh đại diện hiện cho người dùng khác ở phòng thi và bảng xếp hạng, ảnh nền chỉ mình bạn thấy. Bạn xóa ảnh bất cứ lúc nào trong Hồ sơ.",
+    "The email, display name, bio and time goal you enter; your password hashed with scrypt on the server (never stored in plain text); creation date and last sign-in. If you upload a profile photo or a background image, it is cropped and shrunk on your device and then stored in our database; your profile photo is shown to other users in rooms and leaderboards, while the background is visible only to you. You can remove either at any time from Profile.",
   ],
 
-  "privacy.sync.title": ["Đồng bộ đám mây", "Cloud sync"],
+  "privacy.sessions.title": ["Phiên đăng nhập", "Sign-in sessions"],
+  "privacy.sessions.body": [
+    "Mỗi lần đăng nhập tạo một phiên hết hạn sau 30 ngày. Máy chủ chỉ giữ bản băm của mã phiên, kèm loại thiết bị, hệ điều hành, trình duyệt, lần hoạt động gần nhất và địa chỉ IP đã che bớt (ví dụ 113.161.x.x), để bạn nhận ra các thiết bị đang đăng nhập và đăng xuất từ xa trong Hồ sơ. Trình duyệt giữ mã phiên trong một cookie bắt buộc để đăng nhập; ngoài cookie này, ứng dụng không dùng cookie nào khác.",
+    "Each sign-in creates a session that expires after 30 days. The server keeps only a hash of the session token, together with the device type, operating system, browser, last activity and a partly hidden IP address (for example 113.161.x.x), so you can recognise signed-in devices and sign them out remotely from Profile. The browser keeps the session token in a cookie that sign-in needs; apart from that cookie the app uses no cookies.",
+  ],
+
+  "privacy.signIn.title": ["Đăng nhập bằng Google, Facebook và WCA", "Signing in with Google, Facebook and WCA"],
+  "privacy.signIn.body": [
+    "Khi đăng nhập bằng Google hoặc Facebook, ứng dụng chỉ nhận email, tên và mã định danh của nhà cung cấp đó để nhận ra tài khoản, và chỉ lưu mã định danh cùng email. Khi liên kết WCA, ứng dụng lưu WCA ID của bạn và đọc dữ liệu công khai (hồ sơ, ảnh đại diện, thành tích, các giải đã đăng ký) từ World Cube Association. Bạn gỡ từng liên kết trong Hồ sơ. Việc bạn dùng các nút đăng nhập này còn chịu chính sách riêng của Google, Meta và WCA.",
+    "When you sign in with Google or Facebook, the app receives only your email, name and that provider's identifier to recognise your account, and stores only the identifier and the email. When you link WCA, the app stores your WCA ID and reads public data (profile, photo, results, registered competitions) from the World Cube Association. You can remove each link from Profile. Using these sign-in buttons is also covered by Google's, Meta's and the WCA's own policies.",
+  ],
+
+  "privacy.sync.title": ["Đồng bộ đám mây và thi đấu", "Cloud sync and competition"],
   "privacy.sync.body": [
-    "Nếu bạn bật đồng bộ, bản sao lịch sử solve, phiên và tiến độ học được lưu kèm tài khoản để dùng trên nhiều thiết bị. Dữ liệu thi đấu (phòng thi, kết quả, bảng xếp hạng) cũng gắn với tài khoản và hiển thị tên hiển thị của bạn cho người chơi khác.",
-    "If you enable sync, a copy of your solve history, sessions and study progress is stored with your account so you can use several devices. Competition data (rooms, results, leaderboards) is also tied to your account and shows your display name to other players.",
+    "Khi đã đăng nhập, bản sao lịch sử solve (tối đa 500 lượt), phiên và tiến độ học được lưu kèm tài khoản để dùng trên nhiều thiết bị. Dữ liệu thi đấu (phòng thi, tin nhắn trong phòng, kết quả, thử thách hằng ngày, bảng xếp hạng) cũng gắn với tài khoản và hiển thị tên, ảnh đại diện của bạn cho người chơi khác.",
+    "While you are signed in, a copy of your solve history (up to 500 solves), sessions and study progress is stored with your account so you can use several devices. Competition data (rooms, room messages, results, daily challenges, leaderboards) is also tied to your account and shows your name and profile photo to other players.",
+  ],
+
+  "privacy.notifications.title": ["Thông báo", "Notifications"],
+  "privacy.notifications.body": [
+    "Thông báo chỉ bật khi bạn cho phép. Nhắc ôn tập và thử thách hằng ngày lưu địa chỉ đăng ký push của thiết bị kèm tài khoản; cảnh báo kỷ lục và giải WCA lưu địa chỉ đăng ký, múi giờ, ngôn ngữ và loại cảnh báo bạn chọn, không cần tài khoản. Nội dung thông báo được chuyển qua dịch vụ push của trình duyệt, hoặc Firebase Cloud Messaging (Android) và Apple Push Notification (iPhone) trong ứng dụng di động. Tắt thông báo trong ứng dụng hoặc trong cài đặt thiết bị sẽ xóa đăng ký.",
+    "Notifications are on only if you allow them. Review and daily challenge reminders store your device's push subscription with your account; WCA record and competition alerts store the subscription, time zone, language and the alert types you chose, without needing an account. Notifications are delivered through your browser's push service, or through Firebase Cloud Messaging (Android) and Apple Push Notification service (iPhone) in the mobile apps. Turning notifications off in the app or in your device settings removes the subscription.",
   ],
 
   "privacy.video.title": ["Phân tích video", "Video analysis"],
@@ -36,22 +54,35 @@ export const privacyWords: Dictionary = {
     "Với khoảng một phần năm lượt truy cập, trình duyệt gửi về máy chủ của chúng tôi các chỉ số tốc độ tải trang (LCP, CLS, INP, FCP, TTFB), loại màn hình (điện thoại hay máy tính) và nhóm trang đang xem; khi có lỗi JavaScript, gửi tối đa 5 thông báo lỗi mỗi phiên, đã lược bỏ đường dẫn, email và số dài. Các báo cáo này không gắn với tài khoản, không lưu địa chỉ IP, không dùng cookie và không gửi cho bên thứ ba; chúng chỉ nằm trong nhật ký máy chủ. Nếu trình duyệt bật Do Not Track hoặc Global Privacy Control thì ứng dụng không gửi gì cả. Ứng dụng di động (Capacitor) không gửi.",
     "For about one in five visits the browser sends our server page-load metrics (LCP, CLS, INP, FCP, TTFB), the screen type (phone or desktop) and the page group being viewed; on a JavaScript error it sends at most 5 error messages per session, with URLs, emails and long numbers removed. These reports are not tied to an account, no IP address is stored, no cookies are used and nothing goes to third parties; they live only in the server logs. If your browser sends Do Not Track or Global Privacy Control, the app sends nothing. The mobile (Capacitor) apps do not send reports.",
   ],
-  "privacy.thirdParty.title": ["Dịch vụ bên thứ ba", "Third-party services"],
+
+  "privacy.email.title": ["Liên hệ, báo lỗi và quên mật khẩu", "Contact, bug reports and password reset"],
+  "privacy.email.body": [
+    "Tin nhắn ở trang Liên hệ, báo lỗi và email đặt lại mật khẩu được gửi qua dịch vụ email Resend. Tin nhắn liên hệ kèm email bạn nhập để chúng tôi trả lời, và chúng tôi chỉ dùng email đó để trả lời bạn. Báo lỗi không cần email; nếu bạn chọn, nó kèm thông tin trình duyệt như trang đang xem, ngôn ngữ, giao diện và kích thước màn hình.",
+    "Messages from the Contact page, bug reports and password reset emails are sent through the Resend email service. Contact messages include the email you enter so we can reply, and we use that email only to answer you. Bug reports need no email; if you choose, they include browser details such as the current page, language, theme and screen size.",
+  ],
+
+  "privacy.thirdParty.title": ["Nơi dữ liệu được xử lý", "Where data is processed"],
   "privacy.thirdParty.body": [
-    "Đăng nhập bằng Google hoặc Facebook chỉ nhận email, tên và mã định danh của nhà cung cấp đó để nhận ra tài khoản. Liên kết WCA lưu WCA ID của bạn và lấy dữ liệu công khai từ World Cube Association. Thông báo nhắc ôn tập (nếu bật) lưu địa chỉ đăng ký push của thiết bị. Ứng dụng không chứa quảng cáo và không bán dữ liệu.",
-    "Signing in with Google or Facebook only receives your email, name and that provider's identifier to recognise your account. Linking WCA stores your WCA ID and reads public data from the World Cube Association. Review reminders (if enabled) store your device's push subscription. The app has no ads and never sells data.",
+    "Máy chủ và cơ sở dữ liệu chạy trên Railway; email gửi qua Resend; đăng nhập qua Google, Meta (Facebook) và WCA; thông báo qua dịch vụ push của trình duyệt, Firebase (Google) và Apple. Các dịch vụ này có thể đặt máy chủ ngoài Việt Nam. Ứng dụng không chứa quảng cáo, không bán dữ liệu và không chia sẻ dữ liệu cho mục đích quảng cáo.",
+    "The server and database run on Railway; email goes through Resend; sign-in goes through Google, Meta (Facebook) and the WCA; notifications go through your browser's push service, Firebase (Google) and Apple. These services may store data outside Vietnam. The app has no ads, never sells data and never shares data for advertising.",
+  ],
+
+  "privacy.retention.title": ["Giữ dữ liệu bao lâu", "How long data is kept"],
+  "privacy.retention.body": [
+    "Dữ liệu tài khoản được giữ tới khi bạn xóa tài khoản. Phiên đăng nhập hết hạn sau 30 ngày, mã đặt lại mật khẩu hết hạn sau 30 phút. Nhật ký máy chủ (gồm báo cáo hiệu năng ẩn danh) chỉ được giữ trong thời gian ngắn theo nhà cung cấp máy chủ. Bản sao lưu cơ sở dữ liệu được ghi đè xoay vòng, nên dữ liệu đã xóa cũng biến mất khỏi bản sao lưu sau tối đa vài tuần.",
+    "Account data is kept until you delete your account. Sign-in sessions expire after 30 days and password reset links after 30 minutes. Server logs (including the anonymous performance reports) are kept only briefly by the hosting provider. Database backups rotate, so deleted data also disappears from backups within a few weeks at most.",
   ],
 
   "privacy.delete.title": ["Xóa dữ liệu và tài khoản", "Deleting your data and account"],
   "privacy.delete.body": [
-    "Bạn có thể xóa tài khoản bất cứ lúc nào trong Hồ sơ → Menu → Xóa tài khoản. Việc này xóa vĩnh viễn tài khoản, các phiên đăng nhập, liên kết Google/Facebook/WCA, bản đồng bộ đám mây, dữ liệu phòng thi và đăng ký thông báo gắn với tài khoản. Công thức bạn đã chia sẻ cho cộng đồng vẫn được giữ để người khác dùng tiếp, nhưng không còn gắn với tài khoản nào. Dữ liệu lưu trên thiết bị vẫn còn cho đến khi bạn tự xóa.",
-    "You can delete your account at any time from Profile → Menu → Delete account. This permanently removes the account, sign-in sessions, Google/Facebook/WCA links, the cloud copy, room data and notification subscriptions tied to the account. Algorithms you shared with the community stay available to others but are no longer linked to any account. Data stored on your device remains until you clear it.",
+    "Bạn có thể xóa tài khoản bất cứ lúc nào trong Hồ sơ → Menu → Xóa tài khoản. Việc này xóa vĩnh viễn tài khoản, ảnh đại diện, ảnh nền, các phiên đăng nhập, liên kết Google/Facebook/WCA, bản đồng bộ đám mây, dữ liệu phòng thi và thử thách, và đăng ký thông báo gắn với tài khoản. Công thức bạn đã chia sẻ cho cộng đồng vẫn được giữ để người khác dùng tiếp, nhưng không còn gắn với tài khoản nào. Dữ liệu lưu trên thiết bị vẫn còn cho đến khi bạn tự xóa. Nếu bạn đăng nhập bằng Facebook, trang Xóa dữ liệu (đường dẫn /data-deletion) hướng dẫn thêm cách gửi yêu cầu xóa từ chính Facebook.",
+    "You can delete your account at any time from Profile → Menu → Delete account. This permanently removes the account, profile photo, background image, sign-in sessions, Google/Facebook/WCA links, the cloud copy, room and challenge data and notification subscriptions tied to the account. Algorithms you shared with the community stay available to others but are no longer linked to any account. Data stored on your device remains until you clear it. If you sign in with Facebook, the Data deletion page (at /data-deletion) also explains how to send a deletion request from Facebook itself.",
   ],
 
   "privacy.children.title": ["Trẻ em", "Children"],
   "privacy.children.body": [
-    "Ứng dụng không nhắm đến trẻ dưới 13 tuổi và không chủ ý thu thập dữ liệu của trẻ. Hãy dùng chế độ không đăng nhập nếu bạn không muốn chia sẻ bất kỳ thông tin nào.",
-    "The app is not aimed at children under 13 and does not knowingly collect their data. Use the signed-out mode if you do not want to share any information.",
+    "Ứng dụng không nhắm đến trẻ dưới 13 tuổi và không chủ ý thu thập dữ liệu của trẻ. Tài khoản chỉ dành cho người từ 13 tuổi. Hãy dùng chế độ không đăng nhập nếu bạn không muốn chia sẻ bất kỳ thông tin nào.",
+    "The app is not aimed at children under 13 and does not knowingly collect their data. Accounts are for people aged 13 and over. Use the signed-out mode if you do not want to share any information.",
   ],
 
   "privacy.contact.title": ["Liên hệ", "Contact"],

@@ -19,6 +19,8 @@ import {
   ShieldCheck,
   ClipboardCheck,
   Mail,
+  ScrollText,
+  Trash2,
 } from "@/components/ui/Icon";
 import type { AccountNavItem } from "@/features/profile/lib/accountNavItems";
 
@@ -56,6 +58,8 @@ export const REPORT_BUG = dest("/report-bug", "nav.reportBug", exact("/report-bu
 export const PRIVACY = dest("/privacy", "nav.privacy", exact("/privacy"), ShieldCheck);
 export const CONTACT = dest("/contact", "nav.contact", exact("/contact"), Mail);
 export const TERMS = dest("/terms", "nav.terms", exact("/terms"), ClipboardCheck);
+export const LICENSES = dest("/licenses", "nav.licenses", exact("/licenses"), ScrollText);
+export const DATA_DELETION = dest("/data-deletion", "nav.dataDeletion", exact("/data-deletion"), Trash2);
 export const GUIDE = dest("/guide", "nav.guide", section("/guide"), BookOpenCheck);
 
 /** Bốn tab luôn hiện ở thanh dưới trên điện thoại; các trang còn lại nằm trong sheet "Thêm". */
@@ -79,7 +83,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
   { id: "practice", labelKey: "nav.group.practice", menuLabelKey: "nav.group.practiceLabel", icon: Timer, items: [TIMER, HISTORY, VIDEO, PLAY] },
   { id: "compete", labelKey: "nav.group.compete", menuLabelKey: "nav.group.competeLabel", icon: Trophy, items: [DAILY, ROOMS, RANKINGS] },
   { id: "wca", labelKey: "nav.group.wca", menuLabelKey: "nav.group.wca", icon: Globe, items: [WCA] },
-  { id: "info", labelKey: "nav.info", menuLabelKey: "nav.infoLabel", icon: Info, items: [ABOUT, GUIDE, DONATE, REPORT_BUG, CONTACT, PRIVACY, TERMS] },
+  { id: "info", labelKey: "nav.info", menuLabelKey: "nav.infoLabel", icon: Info, items: [ABOUT, GUIDE, DONATE, REPORT_BUG, CONTACT, PRIVACY, TERMS, LICENSES, DATA_DELETION] },
 ];
 
 /** Các nhóm trong sheet "Thêm" của điện thoại: mọi trang trừ bốn tab đã có ở thanh dưới. */

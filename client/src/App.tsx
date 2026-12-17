@@ -62,6 +62,8 @@ const ReportBug = lazy(() => import("./pages/ReportBug"));
 const Guide = lazy(() => import("./pages/Guide"));
 const Privacy = lazy(() => import("./pages/Privacy"));
 const Terms = lazy(() => import("./pages/Terms"));
+const Licenses = lazy(() => import("./pages/Licenses"));
+const DataDeletion = lazy(() => import("./pages/DataDeletion"));
 const Contact = lazy(() => import("./pages/Contact"));
 
 function RouteLoading() {
@@ -138,6 +140,8 @@ function Router() {
         <Route path="/guide" component={Guide} />
         <Route path="/privacy" component={Privacy} />
         <Route path="/terms" component={Terms} />
+        <Route path="/licenses" component={Licenses} />
+        <Route path="/data-deletion" component={DataDeletion} />
           <Route path="/contact" component={Contact} />
         <Route path="/404" component={NotFound} />
         <Route component={NotFound} />

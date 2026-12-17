@@ -9,6 +9,7 @@ import { registerWcaOAuthRoutes } from "../services/wcaOAuthRoutes";
 import { registerAvatarRoute } from "../services/avatarRoute";
 import { registerNativeAuthRoutes } from "../services/nativeAuth";
 import { registerCompetitionEventRoutes } from "../services/competitionEvents";
+import { registerFacebookDataDeletionRoute } from "../services/facebookDataDeletion";
 import { setVapidDetails } from "web-push";
 import { readVapidConfig, startReminderScheduler } from "../services/pushReminders";
 import { nativePushStatus } from "../services/nativePush";
@@ -68,6 +69,7 @@ async function startServer() {
   registerNativeAuthRoutes(app);
   registerAvatarRoute(app);
   registerCompetitionEventRoutes(app);
+  registerFacebookDataDeletionRoute(app);
   app.use(
     "/api/trpc",
     createExpressMiddleware({
