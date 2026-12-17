@@ -6,3 +6,4 @@ export * from "./db/push";
 export * from "./db/alerts";
 export * from "./db/daily";
 export * from "./db/algorithms";
+export * from "./db/social";

@@ -48,6 +48,7 @@ describe("AppNav", () => {
       expect(screen.getByRole("button", { name: group })).toBeTruthy();
     }
     expect(screen.getByRole("link", { name: "Giải WCA" }).getAttribute("href")).toBe("/wca");
+    expect(screen.getByRole("link", { name: "Cộng đồng" }).getAttribute("href")).toBe("/community");
     expect(screen.queryByRole("link", { name: "Cài đặt" })).toBeNull();
     for (const hidden of ["Bấm giờ", "Kết quả", "Rubik ảo", "Thi đấu", "Xếp hạng", "Ủng hộ"]) {
       expect(screen.queryByRole("link", { name: hidden })).toBeNull();

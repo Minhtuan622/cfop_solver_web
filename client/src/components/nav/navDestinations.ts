@@ -21,6 +21,7 @@ import {
   Mail,
   ScrollText,
   Trash2,
+  Users,
 } from "@/components/ui/Icon";
 import type { AccountNavItem } from "@/features/profile/lib/accountNavItems";
 
@@ -51,6 +52,7 @@ export const PLAY = dest("/play", "nav.play", exact("/play"), Play);
 export const DAILY = dest("/daily", "nav.daily", exact("/daily"), Calendar3);
 export const ROOMS = dest("/rooms", "nav.rooms", section("/rooms"), Swords);
 export const RANKINGS = dest("/competition", "nav.rankings", section("/competition"), Trophy);
+export const COMMUNITY = dest("/community", "nav.community", section("/community"), Users);
 export const WCA = dest("/wca", "nav.wca", section("/wca"), Globe);
 export const ABOUT = dest("/about", "nav.about", exact("/about"), Info);
 export const DONATE = dest("/donate", "nav.donate", exact("/donate"), Heart);
@@ -62,8 +64,8 @@ export const LICENSES = dest("/licenses", "nav.licenses", exact("/licenses"), Sc
 export const DATA_DELETION = dest("/data-deletion", "nav.dataDeletion", exact("/data-deletion"), Trash2);
 export const GUIDE = dest("/guide", "nav.guide", section("/guide"), BookOpenCheck);
 
-/** Bốn tab luôn hiện ở thanh dưới trên điện thoại; các trang còn lại nằm trong sheet "Thêm". */
-export const PRIMARY_TABS: readonly NavDestination[] = [HOME, LEARN, TIMER, HISTORY];
+/** Bốn tab luôn hiện ở thanh dưới trên điện thoại; các trang còn lại (cả Giải Rubik) nằm trong sheet "Thêm". */
+export const PRIMARY_TABS: readonly NavDestination[] = [HOME, COMMUNITY, TIMER, HISTORY];
 
 export type NavGroup = {
   id: string;
@@ -82,6 +84,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
   { id: "learn", labelKey: "nav.learn", menuLabelKey: "learn.tabs.label", icon: Puzzle, items: [LEARN_PATH, SOLVE, REVIEW, CATALOG] },
   { id: "practice", labelKey: "nav.group.practice", menuLabelKey: "nav.group.practiceLabel", icon: Timer, items: [TIMER, HISTORY, VIDEO, PLAY] },
   { id: "compete", labelKey: "nav.group.compete", menuLabelKey: "nav.group.competeLabel", icon: Trophy, items: [DAILY, ROOMS, RANKINGS] },
+  { id: "community", labelKey: "nav.community", menuLabelKey: "nav.community", icon: Users, items: [COMMUNITY] },
   { id: "wca", labelKey: "nav.group.wca", menuLabelKey: "nav.group.wca", icon: Globe, items: [WCA] },
   { id: "info", labelKey: "nav.info", menuLabelKey: "nav.infoLabel", icon: Info, items: [ABOUT, GUIDE, DONATE, REPORT_BUG, CONTACT, PRIVACY, TERMS, LICENSES, DATA_DELETION] },
 ];

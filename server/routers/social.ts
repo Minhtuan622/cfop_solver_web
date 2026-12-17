@@ -1,0 +1,249 @@
+import { TRPCError } from "@trpc/server";
+import { z } from "zod";
+import { PROVINCE_IDS } from "../../shared/provinces";
+import {
+  NO_RELATION,
+  approveFollow,
+  areFriends,
+  blockAccount,
+  countOutgoingFriendRequests,
+  countReportsSince,
+  createFriendRequest,
+  createFriendship,
+  createReport,
+  deleteFollow,
+  deleteFriendRequest,
+  deleteFriendship,
+  findFollow,
+  findFriendRequest,
+  findOpenReport,
+  findSocialAccount,
+  getSocialPrivacy,
+  isBlockedEitherWay,
+  listBlockedAccounts,
+  listFollowers,
+  listFollowing,
+  listFriends,
+  listIncomingFriendRequests,
+  listOutgoingFriendRequests,
+  listPendingFollowRequests,
+  mutualFriendCounts,
+  relationBetween,
+  relationsWith,
+  saveFollow,
+  searchSocialAccounts,
+  socialCounts,
+  unblockAccount,
+  updateSocialPrivacy,
+} from "../db";
+import { cfopAccountProcedure, publicProcedure, rateLimitMiddleware, router } from "../_core/trpc";
+
+/** Lời mời kết bạn đang chờ tối đa của một người, chặn việc gửi lời mời hàng loạt. */
+export const MAX_OUTGOING_FRIEND_REQUESTS = 200;
+/** Số báo cáo một người gửi được trong 24 giờ. */
+export const MAX_REPORTS_PER_DAY = 30;
+
+const accountInput = z.object({ accountId: z.number().int().positive() });
+const respondInput = accountInput.extend({ accept: z.boolean() });
+
+export const REPORT_REASONS = ["spam", "harassment", "inappropriate", "impersonation", "other"] as const;
+
+const NOT_FOUND = "Không tìm thấy người dùng này.";
+const BLOCKED = "Bạn không thể tương tác với tài khoản này.";
+const SELF = "Bạn không thể làm việc này với chính mình.";
+
+const socialAction = rateLimitMiddleware("social", () => "");
+
+async function requireReachable(viewerId: number, targetId: number) {
+  if (viewerId === targetId) throw new TRPCError({ code: "BAD_REQUEST", message: SELF });
+  const target = await findSocialAccount(targetId);
+  if (!target) throw new TRPCError({ code: "NOT_FOUND", message: NOT_FOUND });
+  if (await isBlockedEitherWay(viewerId, targetId)) throw new TRPCError({ code: "FORBIDDEN", message: BLOCKED });
+  return target;
+}
+
+export const socialRouter = router({
+  /**
+   * Hồ sơ một người như người xem thấy. Người chặn mình thì coi như không tồn tại;
+   * tài khoản riêng tư chỉ hiện tên và ảnh cho người chưa được duyệt.
+   */
+  profile: publicProcedure.input(accountInput).query(async ({ ctx, input }) => {
+    const account = await findSocialAccount(input.accountId);
+    if (!account) throw new TRPCError({ code: "NOT_FOUND", message: NOT_FOUND });
+    const viewerId = ctx.cfopAccount?.id ?? null;
+    const self = viewerId === account.id;
+    const relation = viewerId !== null && !self ? await relationBetween(viewerId, account.id) : NO_RELATION;
+    if (relation.blockedByThem) throw new TRPCError({ code: "NOT_FOUND", message: NOT_FOUND });
+    const canSeeDetails = self || !account.isPrivate || relation.friend || relation.following;
+    const person = { id: account.id, displayName: account.displayName, avatarUrl: account.avatarUrl, isPrivate: account.isPrivate };
+    const canMessage = !self && !relation.blockedByMe && (
+      account.messagePolicy === "everyone" || (account.messagePolicy === "friends" && relation.friend)
+    );
+    if (!canSeeDetails) return { ...person, self, limited: true as const, relation, canMessage };
+    return {
+      ...person,
+      self,
+      limited: false as const,
+      relation,
+      canMessage,
+      bio: account.bio,
+      wcaId: account.wcaId,
+      province: account.province,
+      createdAt: account.createdAt,
+      counts: await socialCounts(account.id),
+    };
+  }),
+
+  search: publicProcedure
+    .input(z.object({ query: z.string().trim().min(2, "Từ khoá cần ít nhất 2 ký tự.").max(60, "Từ khoá tối đa 60 ký tự.") }))
+    .use(rateLimitMiddleware("socialSearch", () => ""))
+    .query(async ({ ctx, input }) => {
+      const viewerId = ctx.cfopAccount?.id ?? null;
+      const people = await searchSocialAccounts(input.query, viewerId);
+      if (viewerId === null) return people.map(person => ({ ...person, relation: null }));
+      const relations = await relationsWith(viewerId, people.map(person => person.id));
+      return people.map(person => ({ ...person, relation: relations.get(person.id) ?? NO_RELATION }));
+    }),
+
+  /** Mọi thứ cho tab Bạn bè: bạn bè, đang theo dõi, người theo dõi và các lời mời đang chờ. */
+  overview: cfopAccountProcedure.query(async ({ ctx }) => {
+    const id = ctx.cfopAccount.id;
+    const [friends, following, followers, incomingFriendRequests, outgoingFriendRequests, followRequests] = await Promise.all([
+      listFriends(id),
+      listFollowing(id),
+      listFollowers(id),
+      listIncomingFriendRequests(id),
+      listOutgoingFriendRequests(id),
+      listPendingFollowRequests(id),
+    ]);
+    const everyone = [friends, following, followers, incomingFriendRequests, outgoingFriendRequests, followRequests]
+      .flatMap(list => list.map(person => person.id));
+    const [mutual, relations] = await Promise.all([
+      mutualFriendCounts(id, incomingFriendRequests.map(person => person.id)),
+      relationsWith(id, everyone),
+    ]);
+    const withRelation = <T extends { id: number }>(list: T[]) =>
+      list.map(person => ({ ...person, relation: relations.get(person.id) ?? NO_RELATION }));
+    return {
+      friends: withRelation(friends),
+      following: withRelation(following),
+      followers: withRelation(followers),
+      incomingFriendRequests: withRelation(incomingFriendRequests).map(person => ({ ...person, mutualFriends: mutual.get(person.id) ?? 0 })),
+      outgoingFriendRequests: withRelation(outgoingFriendRequests),
+      followRequests: withRelation(followRequests),
+    };
+  }),
+
+  follow: cfopAccountProcedure.input(accountInput).use(socialAction).mutation(async ({ ctx, input }) => {
+    const target = await requireReachable(ctx.cfopAccount.id, input.accountId);
+    const pending = target.isPrivate && !(await areFriends(ctx.cfopAccount.id, target.id));
+    await saveFollow(ctx.cfopAccount.id, target.id, pending);
+    return relationBetween(ctx.cfopAccount.id, target.id);
+  }),
+
+  /** Bỏ theo dõi, cũng dùng để rút lại yêu cầu theo dõi đang chờ duyệt. */
+  unfollow: cfopAccountProcedure.input(accountInput).use(socialAction).mutation(async ({ ctx, input }) => {
+    await deleteFollow(ctx.cfopAccount.id, input.accountId);
+    return relationBetween(ctx.cfopAccount.id, input.accountId);
+  }),
+
+  respondFollowRequest: cfopAccountProcedure.input(respondInput).use(socialAction).mutation(async ({ ctx, input }) => {
+    const request = await findFollow(input.accountId, ctx.cfopAccount.id);
+    if (!request?.pending) throw new TRPCError({ code: "NOT_FOUND", message: "Yêu cầu này không còn nữa." });
+    if (input.accept) await approveFollow(input.accountId, ctx.cfopAccount.id);
+    else await deleteFollow(input.accountId, ctx.cfopAccount.id);
+    return { success: true } as const;
+  }),
+
+  removeFollower: cfopAccountProcedure.input(accountInput).use(socialAction).mutation(async ({ ctx, input }) => {
+    await deleteFollow(input.accountId, ctx.cfopAccount.id);
+    return relationBetween(ctx.cfopAccount.id, input.accountId);
+  }),
+
+  sendFriendRequest: cfopAccountProcedure.input(accountInput).use(socialAction).mutation(async ({ ctx, input }) => {
+    const me = ctx.cfopAccount.id;
+    const target = await requireReachable(me, input.accountId);
+    if (await areFriends(me, target.id)) return relationBetween(me, target.id);
+    // Người kia đã mời mình trước: gửi lại coi như đồng ý.
+    if (await findFriendRequest(target.id, me)) {
+      await createFriendship(me, target.id);
+      return relationBetween(me, target.id);
+    }
+    if (!(await findFriendRequest(me, target.id)) && (await countOutgoingFriendRequests(me)) >= MAX_OUTGOING_FRIEND_REQUESTS)
+      throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: "Bạn đang có quá nhiều lời mời kết bạn chưa được trả lời." });
+    await createFriendRequest(me, target.id);
+    return relationBetween(me, target.id);
+  }),
+
+  cancelFriendRequest: cfopAccountProcedure.input(accountInput).use(socialAction).mutation(async ({ ctx, input }) => {
+    await deleteFriendRequest(ctx.cfopAccount.id, input.accountId);
+    return relationBetween(ctx.cfopAccount.id, input.accountId);
+  }),
+
+  respondFriendRequest: cfopAccountProcedure.input(respondInput).use(socialAction).mutation(async ({ ctx, input }) => {
+    const me = ctx.cfopAccount.id;
+    if (!(await findFriendRequest(input.accountId, me))) throw new TRPCError({ code: "NOT_FOUND", message: "Yêu cầu này không còn nữa." });
+    if (input.accept) {
+      await requireReachable(me, input.accountId);
+      await createFriendship(me, input.accountId);
+    } else {
+      await deleteFriendRequest(input.accountId, me);
+    }
+    return relationBetween(me, input.accountId);
+  }),
+
+  unfriend: cfopAccountProcedure.input(accountInput).use(socialAction).mutation(async ({ ctx, input }) => {
+    await deleteFriendship(ctx.cfopAccount.id, input.accountId);
+    return relationBetween(ctx.cfopAccount.id, input.accountId);
+  }),
+
+  block: cfopAccountProcedure.input(accountInput).use(socialAction).mutation(async ({ ctx, input }) => {
+    if (ctx.cfopAccount.id === input.accountId) throw new TRPCError({ code: "BAD_REQUEST", message: SELF });
+    if (!(await findSocialAccount(input.accountId))) throw new TRPCError({ code: "NOT_FOUND", message: NOT_FOUND });
+    await blockAccount(ctx.cfopAccount.id, input.accountId);
+    return relationBetween(ctx.cfopAccount.id, input.accountId);
+  }),
+
+  unblock: cfopAccountProcedure.input(accountInput).use(socialAction).mutation(async ({ ctx, input }) => {
+    await unblockAccount(ctx.cfopAccount.id, input.accountId);
+    return relationBetween(ctx.cfopAccount.id, input.accountId);
+  }),
+
+  blocked: cfopAccountProcedure.query(async ({ ctx }) => listBlockedAccounts(ctx.cfopAccount.id)),
+
+  report: cfopAccountProcedure
+    .input(z.object({
+      targetType: z.literal("account"),
+      targetId: z.number().int().positive(),
+      reason: z.enum(REPORT_REASONS),
+      details: z.string().trim().max(500, "Mô tả tối đa 500 ký tự.").default(""),
+    }))
+    .use(rateLimitMiddleware("socialReport", () => ""))
+    .mutation(async ({ ctx, input }) => {
+      const me = ctx.cfopAccount.id;
+      if (input.targetId === me) throw new TRPCError({ code: "BAD_REQUEST", message: SELF });
+      if (!(await findSocialAccount(input.targetId))) throw new TRPCError({ code: "NOT_FOUND", message: NOT_FOUND });
+      // Báo lại cùng một người khi báo cáo trước còn chờ xử lý thì không tạo thêm dòng.
+      if (await findOpenReport(me, input.targetType, input.targetId)) return { success: true } as const;
+      if ((await countReportsSince(me, new Date(Date.now() - 24 * 60 * 60 * 1000))) >= MAX_REPORTS_PER_DAY)
+        throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: "Bạn đã gửi quá nhiều báo cáo hôm nay. Hãy thử lại vào ngày mai." });
+      await createReport({ reporterId: me, ...input });
+      return { success: true } as const;
+    }),
+
+  privacy: cfopAccountProcedure.query(async ({ ctx }) => {
+    const privacy = await getSocialPrivacy(ctx.cfopAccount.id);
+    if (!privacy) throw new TRPCError({ code: "NOT_FOUND", message: NOT_FOUND });
+    return privacy;
+  }),
+
+  updatePrivacy: cfopAccountProcedure
+    .input(z.object({
+      province: z.string().refine(value => value === "" || PROVINCE_IDS.includes(value), "Tỉnh/thành không hợp lệ."),
+      isPrivate: z.boolean(),
+      messagePolicy: z.enum(["everyone", "friends", "nobody"]),
+      activityVisibility: z.enum(["everyone", "friends", "nobody"]),
+    }))
+    .use(socialAction)
+    .mutation(async ({ ctx, input }) => updateSocialPrivacy(ctx.cfopAccount.id, input)),
+});

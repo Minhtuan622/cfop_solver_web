@@ -8,6 +8,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { Button } from "@/components/ui/Button";
 import {
   AppearanceSettingsGroup,
+  PrivacySettingsGroup,
   DEFAULT_SETTINGS_GROUP,
   SettingsGroupTabs,
   SolverSettingsGroup,
@@ -107,6 +108,7 @@ export default function Settings() {
                 />
               ) : null}
               {group.id === "appearance" ? <AppearanceSettingsGroup /> : null}
+              {group.id === "privacy" ? <PrivacySettingsGroup /> : null}
               {group.id === "account" ? (
                 <div className="flex flex-col gap-6">
                   <AccountIdentitiesCard />

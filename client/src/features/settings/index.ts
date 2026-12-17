@@ -7,3 +7,4 @@ export * from './components/StudySettingsGroup';
 export * from './components/ReviewReminderSync';
 export * from './components/TimerSettingsGroup';
 export * from './components/LayoutSettingsSection';
+export * from './components/PrivacySettingsGroup';

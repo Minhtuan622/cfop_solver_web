@@ -117,6 +117,19 @@ export const AUTH_RATE_LIMITS = {
     address: { limit: 30, windowMs: 60 * MINUTE },
     subject: null,
   },
+  // Theo dõi, kết bạn, chặn: bấm qua lại nhiều vẫn thoải mái, chỉ chặn script gửi lời mời hàng loạt.
+  social: {
+    address: { limit: 300, windowMs: 15 * MINUTE },
+    subject: null,
+  },
+  socialSearch: {
+    address: { limit: 120, windowMs: 15 * MINUTE },
+    subject: null,
+  },
+  socialReport: {
+    address: { limit: 20, windowMs: 60 * MINUTE },
+    subject: null,
+  },
 } as const satisfies Record<
   string,
   { address: RateLimitRule; subject: RateLimitRule | null }

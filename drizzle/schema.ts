@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { bigint, boolean, foreignKey, index, int, json, mediumtext, mysqlEnum, mysqlTable, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/mysql-core";
+import { bigint, boolean, foreignKey, index, int, json, mediumtext, mysqlEnum, mysqlTable, primaryKey, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/mysql-core";
 
 export const cfopAccounts = mysqlTable("cfop_accounts", {
   id: int("id").autoincrement().primaryKey(),
@@ -11,6 +11,14 @@ export const cfopAccounts = mysqlTable("cfop_accounts", {
   customAvatarAt: bigint("customAvatarAt", { mode: "number" }),
   goalMs: int("goalMs"),
   wcaId: varchar("wcaId", { length: 10 }).unique(),
+  // Cộng đồng: tỉnh/thành (gợi ý kết bạn cùng tỉnh) và quyền riêng tư. "" = chưa chọn tỉnh.
+  province: varchar("province", { length: 64 }).default("").notNull(),
+  // Tài khoản riêng tư: người lạ chỉ thấy tên và ảnh, theo dõi phải chờ duyệt.
+  isPrivate: boolean("isPrivate").default(false).notNull(),
+  // Ai được nhắn tin: "everyone" | "friends" | "nobody".
+  messagePolicy: varchar("messagePolicy", { length: 16 }).default("friends").notNull(),
+  // Ai xem được hoạt động trên bảng tin: "everyone" | "friends" | "nobody".
+  activityVisibility: varchar("activityVisibility", { length: 16 }).default("everyone").notNull(),
   passwordHash: varchar("passwordHash", { length: 255 }).notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
@@ -256,3 +264,61 @@ export const cfopWcaExport = mysqlTable("cfop_wca_export", {
   payload: mediumtext("payload").notNull(),
   updatedAt: bigint("updatedAt", { mode: "number" }).notNull(),
 });
+
+/** Theo dõi một chiều. `pending` = đang chờ chủ tài khoản riêng tư duyệt. */
+export const cfopSocialFollows = mysqlTable("cfop_social_follows", {
+  followerId: int("followerId").notNull().references(() => cfopAccounts.id, { onDelete: "cascade" }),
+  followeeId: int("followeeId").notNull().references(() => cfopAccounts.id, { onDelete: "cascade" }),
+  pending: boolean("pending").default(false).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+}, (table) => [
+  primaryKey({ columns: [table.followerId, table.followeeId], name: "cfop_social_follows_pk" }),
+  index("cfop_social_follows_followee_idx").on(table.followeeId, table.pending),
+]);
+
+/** Lời mời kết bạn đang chờ; đồng ý thì chuyển thành hai dòng trong cfop_social_friendships, từ chối hay hủy thì xóa. */
+export const cfopSocialFriendRequests = mysqlTable("cfop_social_friend_requests", {
+  fromId: int("fromId").notNull().references(() => cfopAccounts.id, { onDelete: "cascade" }),
+  toId: int("toId").notNull().references(() => cfopAccounts.id, { onDelete: "cascade" }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+}, (table) => [
+  primaryKey({ columns: [table.fromId, table.toId], name: "cfop_social_friend_requests_pk" }),
+  index("cfop_social_friend_requests_to_idx").on(table.toId),
+]);
+
+/** Bạn bè hai chiều, lưu cả hai hướng (A→B và B→A) để đọc danh sách bạn của ai cũng chỉ cần một điều kiện. */
+export const cfopSocialFriendships = mysqlTable("cfop_social_friendships", {
+  accountId: int("accountId").notNull().references(() => cfopAccounts.id, { onDelete: "cascade" }),
+  friendId: int("friendId").notNull().references(() => cfopAccounts.id, { onDelete: "cascade" }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+}, (table) => [
+  primaryKey({ columns: [table.accountId, table.friendId], name: "cfop_social_friendships_pk" }),
+]);
+
+export const cfopSocialBlocks = mysqlTable("cfop_social_blocks", {
+  blockerId: int("blockerId").notNull().references(() => cfopAccounts.id, { onDelete: "cascade" }),
+  blockedId: int("blockedId").notNull().references(() => cfopAccounts.id, { onDelete: "cascade" }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+}, (table) => [
+  primaryKey({ columns: [table.blockerId, table.blockedId], name: "cfop_social_blocks_pk" }),
+  index("cfop_social_blocks_blocked_idx").on(table.blockedId),
+]);
+
+/**
+ * Báo cáo người dùng, bình luận, nhóm hay tin nhắn. targetType: "account" | "comment" | "group" | "message";
+ * status: "open" | "dismissed" | "actioned". Người báo bị xóa tài khoản thì báo cáo vẫn giữ (reporterId = null).
+ */
+export const cfopSocialReports = mysqlTable("cfop_social_reports", {
+  id: int("id").autoincrement().primaryKey(),
+  reporterId: int("reporterId").references(() => cfopAccounts.id, { onDelete: "set null" }),
+  targetType: varchar("targetType", { length: 16 }).notNull(),
+  targetId: int("targetId").notNull(),
+  reason: varchar("reason", { length: 24 }).notNull(),
+  details: varchar("details", { length: 500 }).default("").notNull(),
+  status: varchar("status", { length: 16 }).default("open").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  resolvedAt: timestamp("resolvedAt"),
+}, (table) => [
+  index("cfop_social_reports_status_idx").on(table.status, table.createdAt),
+  index("cfop_social_reports_target_idx").on(table.targetType, table.targetId),
+]);

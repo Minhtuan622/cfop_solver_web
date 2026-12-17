@@ -1,5 +1,5 @@
 import { useRef, type KeyboardEvent } from "react";
-import { Calculator, GraduationCap, Link2 as LinkIcon, Palette, Timer } from "@/components/ui/Icon";
+import { Calculator, GraduationCap, Link2 as LinkIcon, Lock, Palette, Timer } from "@/components/ui/Icon";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
 import type { SettingsGroup, SettingsGroupId } from "../lib/settingsGroups";
@@ -9,6 +9,7 @@ const GROUP_ICONS: Record<SettingsGroupId, typeof Timer> = {
   timer: Timer,
   study: GraduationCap,
   appearance: Palette,
+  privacy: Lock,
   account: LinkIcon,
 };
 

@@ -211,6 +211,13 @@
       "when": 1797489051102,
       "tag": "0029_account_avatars",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "5",
+      "when": 1797517047569,
+      "tag": "0030_social_graph",
+      "breakpoints": true
     }
   ]
 }
