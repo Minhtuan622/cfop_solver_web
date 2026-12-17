@@ -22,6 +22,7 @@ import {
   createGroup,
   deleteGroup,
   dismissGroupInvite,
+  markNotificationsRead,
   findGroup,
   findGroupInvite,
   groupMembersAmong,
@@ -40,6 +41,8 @@ import {
   type SocialPerson,
 } from "../db";
 import { cfopAccountProcedure, publicProcedure, rateLimitMiddleware, router } from "../_core/trpc";
+import { queueNotification } from "../services/notifications";
+import { notificationGroupKey } from "../../shared/notifications";
 import { rankPeople } from "../services/personalBests";
 
 const GROUP_NOT_FOUND = "Không tìm thấy nhóm này.";
@@ -173,6 +176,7 @@ export const groupsRouter = router({
       throw new TRPCError({ code: "FORBIDDEN", message: INVITE_REQUIRED });
     if ((await countJoinedGroups(me)) >= GROUP_JOINED_LIMIT) throw new TRPCError({ code: "BAD_REQUEST", message: JOINED_LIMIT });
     await addGroupMember(group.id, me);
+    await markNotificationsRead(me, { groupKey: notificationGroupKey("group_invite", 0, group.id) });
     return { role: "member" as GroupRole };
   }),
 
@@ -204,6 +208,7 @@ export const groupsRouter = router({
       }
       if (allowed.length === 0) throw new TRPCError({ code: "BAD_REQUEST", message: ONLY_FRIENDS });
       for (const id of allowed) await saveGroupInvite(group.id, me, id);
+      queueNotification({ kind: "group_invite", actorId: me, recipients: allowed, refId: group.id, ref: { groupId: group.id, groupName: group.name } });
       return { sent: allowed.length };
     }),
 

@@ -47,9 +47,9 @@ export const alertsRouter = router({
         prefs: prefsInput,
       })
     )
-    .mutation(async ({ input }) => {
+    .mutation(async ({ ctx, input }) => {
       if (!readVapidConfig()) throw new TRPCError({ code: "PRECONDITION_FAILED", message: "Thông báo WCA chưa được bật trên máy chủ." });
-      await upsertAlertSubscription({ ...input, prefs: JSON.stringify(input.prefs) });
+      await upsertAlertSubscription({ ...input, prefs: JSON.stringify(input.prefs), accountId: ctx.cfopAccount?.id ?? null });
       return { subscribed: true } as const;
     }),
   subscribeNative: limited
@@ -62,7 +62,7 @@ export const alertsRouter = router({
         prefs: prefsInput,
       })
     )
-    .mutation(async ({ input }) => {
+    .mutation(async ({ ctx, input }) => {
       if (!nativePushStatus()[input.platform]) throw new TRPCError({ code: "PRECONDITION_FAILED", message: "Thông báo WCA chưa được bật trên máy chủ." });
       const endpoint = nativeEndpoint(input.platform, input.token);
       await upsertAlertSubscription({
@@ -72,15 +72,17 @@ export const alertsRouter = router({
         tzOffsetMinutes: input.tzOffsetMinutes,
         locale: input.locale,
         prefs: JSON.stringify(input.prefs),
+        accountId: ctx.cfopAccount?.id ?? null,
       });
       return { endpoint } as const;
     }),
   updatePrefs: limited
     .input(z.object({ endpoint: endpointInput, prefs: prefsInput, tzOffsetMinutes: timezoneInput, locale: localeInput }))
-    .mutation(async ({ input }) => {
+    .mutation(async ({ ctx, input }) => {
       const known = await findAlertSubscription(input.endpoint);
       if (!known) return { subscribed: false } as const;
-      await updateAlertSubscription(input.endpoint, { prefs: JSON.stringify(input.prefs), tzOffsetMinutes: input.tzOffsetMinutes, locale: input.locale });
+      // Gắn thiết bị với tài khoản đang đăng nhập (hoặc gỡ ra khi đã đăng xuất) để thông báo cộng đồng đến đúng người.
+      await updateAlertSubscription(input.endpoint, { prefs: JSON.stringify(input.prefs), tzOffsetMinutes: input.tzOffsetMinutes, locale: input.locale, accountId: ctx.cfopAccount?.id ?? null });
       return { subscribed: true } as const;
     }),
   unsubscribe: limited.input(z.object({ endpoint: endpointInput })).mutation(async ({ input }) => {

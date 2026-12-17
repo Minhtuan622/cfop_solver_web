@@ -16,6 +16,7 @@ import {
 import { cfopAccountProcedure, rateLimitMiddleware, router } from "../_core/trpc";
 import { rankPeople } from "../services/personalBests";
 import { requireCompetitionRoom } from "./competitionShared";
+import { queueNotification } from "../services/notifications";
 
 /** Số bạn mời được trong một lần. */
 export const MAX_INVITES_PER_CALL = 20;
@@ -60,6 +61,7 @@ export const friendsRouter = router({
       }
       if (allowed.length === 0) throw new TRPCError({ code: "BAD_REQUEST", message: ONLY_FRIENDS });
       for (const id of allowed) await saveRoomInvite(room.id, me, id);
+      queueNotification({ kind: "room_invite", actorId: me, recipients: allowed, refId: room.id, ref: { roomCode: room.code } });
       return { sent: allowed.length };
     }),
 

@@ -6,10 +6,12 @@ vi.mock("./db", async () => {
   const social = await vi.importActual<typeof import("./db/social")>("./db/social");
   const bests = await vi.importActual<typeof import("./db/personalBests")>("./db/personalBests");
   const groups = await vi.importActual<typeof import("./db/groups")>("./db/groups");
+  const notifications = await vi.importActual<typeof import("./db/notifications")>("./db/notifications");
   return Object.fromEntries(
-    Object.entries({ ...social, ...bests, ...groups }).map(([key, value]) => [key, typeof value === "function" ? vi.fn() : value])
+    Object.entries({ ...notifications, ...social, ...bests, ...groups }).map(([key, value]) => [key, typeof value === "function" ? vi.fn() : value])
   );
 });
+vi.mock("./services/notifications", () => ({ queueNotification: vi.fn() }));
 
 import { appRouter } from "./routers";
 import * as db from "./db";

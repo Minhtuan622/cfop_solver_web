@@ -9,6 +9,7 @@ vi.mock("./db", async () => {
     Object.entries({ ...social, ...bests, ...competition }).map(([key, value]) => [key, typeof value === "function" ? vi.fn() : value])
   );
 });
+vi.mock("./services/notifications", () => ({ queueNotification: vi.fn() }));
 
 import { appRouter } from "./routers";
 import * as db from "./db";

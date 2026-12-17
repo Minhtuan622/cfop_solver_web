@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { MoreAccountCard } from "./MoreAccountCard";
 import { CfopAuthDialog, useCfopAccountSession } from "@/features/profile";
 import { SIGN_IN_EVENT } from "@/lib/signInRequest";
+import { MoreSheetNotifications, NotificationSettings, UnreadBadge, useNotificationCenter } from "@/features/alerts";
 import { MORE_GROUPS, PRIMARY_TABS, type NavDestination } from "./navDestinations";
 
 // Điện thoại xoay ngang (short): màn thấp nên thanh gọn lại, chỉ còn icon, chữ vẫn đọc được bằng trình đọc màn hình.
@@ -22,7 +23,14 @@ export function BottomTabBar() {
   const [location] = useLocation();
   const path = location.split("?")[0];
   const { t } = useLanguage();
-  const [moreOpen, setMoreOpen] = useState(false);
+  const [moreOpen, setMoreOpenState] = useState(false);
+  // Điện thoại không có chuông ở đầu trang: thông báo nằm trong sheet "Thêm", số chưa đọc hiện trên nút "Thêm".
+  const notifications = useNotificationCenter(moreOpen);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const setMoreOpen = (next: boolean) => {
+    setMoreOpenState(next);
+    if (!next && moreOpen) notifications.markAllRead();
+  };
   // Phiên tài khoản nằm ở đây (không trong sheet) để hộp thoại đăng nhập còn khi sheet đóng.
   const session = useCfopAccountSession();
   const showSession = session.show;
@@ -52,15 +60,27 @@ export function BottomTabBar() {
           className={cn(TAB_CLASS, moreActive ? "bg-canvas text-ink" : "text-muted")}
           aria-haspopup="dialog"
           aria-expanded={moreOpen}
+          aria-label={notifications.unread > 0 ? t("nav.moreUnread", { count: notifications.unread }) : undefined}
           onClick={() => setMoreOpen(true)}
         >
-          <MoreHorizontal aria-hidden="true" className="text-xl" />
+          <span className="relative">
+            <MoreHorizontal aria-hidden="true" className="text-xl" />
+            <UnreadBadge count={notifications.unread} className="-right-3 -top-1.5" />
+          </span>
           <span className={TAB_LABEL_CLASS}>{t("nav.more")}</span>
         </button>
       </nav>
       <Sheet open={moreOpen} onOpenChange={setMoreOpen} title={t("nav.moreLabel")}>
         <div className="flex flex-col gap-4">
           <MoreAccountCard session={session} onNavigate={() => setMoreOpen(false)} />
+          <MoreSheetNotifications
+            center={notifications}
+            onNavigate={() => setMoreOpen(false)}
+            onOpenSettings={() => {
+              setMoreOpen(false);
+              setSettingsOpen(true);
+            }}
+          />
           {MORE_GROUPS.map(group => (
             <section key={group.id} aria-label={t(group.labelKey)}>
               <p className="m-0 px-2 pb-1.5 text-xs font-semibold text-muted">
@@ -91,6 +111,7 @@ export function BottomTabBar() {
           ))}
         </div>
       </Sheet>
+      <NotificationSettings center={notifications} open={settingsOpen} onOpenChange={setSettingsOpen} />
       <CfopAuthDialog
         open={session.open}
         mode={session.mode}

@@ -12,15 +12,19 @@ export function chatPollInterval(live: boolean) {
 }
 
 /**
- * Nghe tin mới và tin đã xem của tài khoản đang đăng nhập rồi tải lại các danh sách tin nhắn.
+ * Nghe tin mới, tin đã xem và thông báo mới của tài khoản đang đăng nhập rồi tải lại tin nhắn và chuông.
  * App điện thoại không dùng EventSource nên trả về false để trang tự hỏi lại theo chu kỳ.
  */
 export function useChatEvents(enabled: boolean) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const [live, setLive] = useState(false);
-  const refresh = useRef(() => void queryClient.invalidateQueries(trpc.chat.pathFilter()));
-  refresh.current = () => void queryClient.invalidateQueries(trpc.chat.pathFilter());
+  const reload = () => {
+    void queryClient.invalidateQueries(trpc.chat.pathFilter());
+    void queryClient.invalidateQueries(trpc.notifications.pathFilter());
+  };
+  const refresh = useRef(reload);
+  refresh.current = reload;
 
   useEffect(() => {
     if (!enabled || typeof EventSource === "undefined" || isNativeApp()) {

@@ -2,6 +2,7 @@ import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { CHAT_MESSAGE_MAX, CHAT_PAGE_SIZE, normalizeChatText, type ChatKind } from "../../shared/chat";
 import {
+  markNotificationsRead,
   areFriends,
   conversationAudience,
   countUnreadConversations,
@@ -24,6 +25,8 @@ import {
 } from "../db";
 import { cfopAccountProcedure, rateLimitMiddleware, router } from "../_core/trpc";
 import { publishChatEvent } from "../services/chatEventBus";
+import { queueNotification } from "../services/notifications";
+import { notificationGroupKey } from "../../shared/notifications";
 
 const CONVERSATION_NOT_FOUND = "Không tìm thấy cuộc trò chuyện này.";
 const PERSON_NOT_FOUND = "Không tìm thấy người này.";
@@ -155,7 +158,16 @@ export const chatRouter = router({
       const access = await accessConversation(input.conversationId, me);
       if (access.other && !access.other.canSend) throw new TRPCError({ code: "FORBIDDEN", message: CANNOT_SEND });
       const message = await insertChatMessage(input.conversationId, me, content);
-      publishChatEvent(await conversationAudience(access.conversation), "message", input.conversationId);
+      const audience = await conversationAudience(access.conversation);
+      publishChatEvent(audience, "message", input.conversationId);
+      queueNotification({
+        kind: "message",
+        actorId: me,
+        recipients: audience,
+        refId: input.conversationId,
+        snippet: content,
+        ref: { conversationId: input.conversationId, groupName: access.group?.name ?? null },
+      });
       return message;
     }),
 
@@ -169,6 +181,8 @@ export const chatRouter = router({
       if (!message || message.conversationId !== input.conversationId)
         throw new TRPCError({ code: "NOT_FOUND", message: CONVERSATION_NOT_FOUND });
       await markConversationRead(input.conversationId, me, input.messageId);
+      // Đã đọc tin trong trang thì thông báo tin nhắn của cuộc trò chuyện này trong chuông cũng coi như đã đọc.
+      await markNotificationsRead(me, { groupKey: notificationGroupKey("message", 0, input.conversationId) });
       publishChatEvent(await conversationAudience(access.conversation), "read", input.conversationId);
       return { success: true } as const;
     }),

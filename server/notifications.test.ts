@@ -1,0 +1,187 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { TrpcContext } from "./_core/context";
+
+vi.mock("./db", async () => {
+  const notifications = await vi.importActual<typeof import("./db/notifications")>("./db/notifications");
+  const social = await vi.importActual<typeof import("./db/social")>("./db/social");
+  const alerts = await vi.importActual<typeof import("./db/alerts")>("./db/alerts");
+  return Object.fromEntries(
+    Object.entries({ ...notifications, ...social, ...alerts }).map(([key, value]) => [key, typeof value === "function" ? vi.fn() : value])
+  );
+});
+vi.mock("./services/chatEventBus", () => ({ publishChatEvent: vi.fn(), hasChatListener: vi.fn(() => false) }));
+
+import * as db from "./db";
+import { appRouter } from "./routers";
+import { hasChatListener, publishChatEvent } from "./services/chatEventBus";
+import { deliverNotification, type DevicePushSender } from "./services/notifications";
+import {
+  notificationGroupKey,
+  notificationHref,
+  notificationPushText,
+  notificationSentence,
+  notificationSnippet,
+  parseDisabledToggles,
+  type NotificationItem,
+} from "../shared/notifications";
+
+const mocked = vi.mocked(db);
+
+const actor = { id: 9, displayName: "Lan", avatarUrl: "" };
+const emptyRef = { postGroupId: null, groupId: null, groupName: null, roomCode: null, conversationId: null };
+
+/** 12 giờ trưa giờ Việt Nam, ngoài giờ yên lặng mặc định. */
+const MIDDAY = Date.UTC(2026, 11, 17, 5);
+
+function device(accountId: number, extra: Record<string, unknown> = {}) {
+  return { id: accountId * 10, accountId, endpoint: `https://push.example/${accountId}`, p256dh: "k", auth: "a", locale: "vi", tzOffsetMinutes: -420, prefs: "{}", ...extra };
+}
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  mocked.disabledTogglesFor.mockResolvedValue(new Map());
+  mocked.blockedAmong.mockResolvedValue(new Set());
+  mocked.existingNotifications.mockResolvedValue(new Map());
+  mocked.upsertNotifications.mockResolvedValue(undefined as never);
+  mocked.listAccountAlertSubscriptions.mockResolvedValue([]);
+  mocked.findSocialAccount.mockResolvedValue({ ...actor, wcaId: null, isPrivate: false } as never);
+  vi.mocked(hasChatListener).mockReturnValue(false);
+});
+
+describe("deliverNotification", () => {
+  it("skips the actor, people who blocked each other and people who turned the kind off", async () => {
+    mocked.blockedAmong.mockResolvedValue(new Set([3]));
+    mocked.disabledTogglesFor.mockResolvedValue(new Map([[4, ["follow" as const]]]));
+    const result = await deliverNotification({ kind: "follow_request", actorId: 9, recipients: [9, 3, 4, 5, 5] }, null);
+    expect(result.stored).toEqual([5]);
+    expect(mocked.upsertNotifications).toHaveBeenCalledWith(
+      { kind: "follow_request", groupKey: "follow_request:9", actorId: 9, refId: null, snippet: "" },
+      [5],
+      expect.any(Number)
+    );
+    expect(publishChatEvent).toHaveBeenCalledWith([5], "notify", 0);
+  });
+
+  it("does nothing when nobody is left", async () => {
+    const result = await deliverNotification({ kind: "like", actorId: 9, recipients: [9] }, null);
+    expect(result).toEqual({ stored: [], pushed: 0 });
+    expect(mocked.upsertNotifications).not.toHaveBeenCalled();
+  });
+
+  it("does not count the same person liking again while the old notice is unread", async () => {
+    mocked.existingNotifications.mockResolvedValue(new Map([[5, { accountId: 5, actorId: 9, readAt: null }]]));
+    const result = await deliverNotification({ kind: "like", actorId: 9, recipients: [5], refId: 1 }, null);
+    expect(result.stored).toEqual([]);
+  });
+
+  it("pushes only when the notice turns unread and outside quiet hours", async () => {
+    const send = vi.fn<DevicePushSender>(async () => undefined);
+    mocked.existingNotifications.mockResolvedValue(
+      new Map([
+        [5, { accountId: 5, actorId: 2, readAt: null }],
+        [6, { accountId: 6, actorId: 2, readAt: 1 }],
+      ])
+    );
+    mocked.listAccountAlertSubscriptions.mockResolvedValue([device(6), device(7)] as never);
+    const result = await deliverNotification({ kind: "comment", actorId: 9, recipients: [5, 6, 7], refId: 1, snippet: "  Sub   10 " }, send, MIDDAY);
+    expect(mocked.listAccountAlertSubscriptions).toHaveBeenCalledWith([6, 7]);
+    expect(result).toEqual({ stored: [5, 6, 7], pushed: 2 });
+    expect(send).toHaveBeenCalledWith(
+      expect.objectContaining({ endpoint: "https://push.example/6", locale: "vi" }),
+      { title: "Lan đã bình luận về bài viết của bạn.", body: "Sub 10", url: "/community/u/6", tag: "community-comment:1" }
+    );
+  });
+
+  it("keeps quiet hours of the device", async () => {
+    const send = vi.fn<DevicePushSender>(async () => undefined);
+    const quiet = JSON.stringify({ quiet: { enabled: true, startHour: 0, endHour: 23 } });
+    mocked.listAccountAlertSubscriptions.mockResolvedValue([device(5, { prefs: quiet, tzOffsetMinutes: 0 })] as never);
+    const noon = Date.UTC(2026, 11, 17, 12);
+    await deliverNotification({ kind: "follow", actorId: 9, recipients: [5] }, send, noon);
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it("does not push a message to someone who has the community page open", async () => {
+    const send = vi.fn<DevicePushSender>(async () => undefined);
+    vi.mocked(hasChatListener).mockReturnValue(true);
+    mocked.listAccountAlertSubscriptions.mockResolvedValue([device(5)] as never);
+    const result = await deliverNotification({ kind: "message", actorId: 9, recipients: [5], refId: 3, snippet: "hi" }, send, MIDDAY);
+    expect(result).toEqual({ stored: [5], pushed: 0 });
+  });
+
+  it("forgets a device the push service no longer knows", async () => {
+    const send = vi.fn<DevicePushSender>(async () => {
+      throw Object.assign(new Error("gone"), { statusCode: 410 });
+    });
+    mocked.deleteAlertSubscriptionById.mockResolvedValue(undefined as never);
+    mocked.listAccountAlertSubscriptions.mockResolvedValue([device(5)] as never);
+    await deliverNotification({ kind: "follow", actorId: 9, recipients: [5] }, send, MIDDAY);
+    expect(mocked.deleteAlertSubscriptionById).toHaveBeenCalledWith(50);
+  });
+});
+
+describe("notification text", () => {
+  const item = (extra: Partial<NotificationItem>): NotificationItem => ({
+    id: 1,
+    kind: "like",
+    count: 1,
+    snippet: "",
+    updatedAt: 0,
+    read: false,
+    actor,
+    ref: emptyRef,
+    ...extra,
+  });
+
+  it("groups likes and comments by post, others by person", () => {
+    expect(notificationGroupKey("like", 9, 4)).toBe("like:4");
+    expect(notificationGroupKey("friend_request", 9, null)).toBe("friend_request:9");
+  });
+
+  it("writes who did what", () => {
+    expect(notificationSentence(item({ count: 3 }), "vi")).toBe("Lan và 2 người khác đã thích bài viết của bạn.");
+    expect(notificationSentence(item({ kind: "follow" }), "en")).toMatch(/^Lan /);
+  });
+
+  it("opens the right page", () => {
+    expect(notificationHref(item({ kind: "friend_request" }), 5)).toBe("/community?tab=friends");
+    expect(notificationHref(item({ kind: "message", ref: { ...emptyRef, conversationId: 7 } }), 5)).toBe("/community/chat/7");
+    expect(notificationHref(item({ kind: "room_invite", ref: { ...emptyRef, roomCode: "ABC123" } }), 5)).toBe("/rooms/ABC123");
+    expect(notificationHref(item({ kind: "follow" }), 5)).toBe("/community/u/9");
+  });
+
+  it("shows a message as the text from its sender", () => {
+    expect(notificationPushText(item({ kind: "message", snippet: "Tối nay luyện OH không?" }), "vi")).toEqual({ title: "Lan", body: "Tối nay luyện OH không?" });
+  });
+
+  it("shortens long text and ignores unknown toggles", () => {
+    expect(notificationSnippet("a".repeat(200))).toHaveLength(160);
+    expect(parseDisabledToggles("like,nope,message")).toEqual(["like", "message"]);
+  });
+});
+
+describe("notifications router", () => {
+  const caller = (accountId: number | null) =>
+    appRouter.createCaller({
+      cfopAccount: accountId === null ? null : { id: accountId },
+      req: { headers: {}, socket: { remoteAddress: `10.9.${accountId ?? 0}.1` } },
+      res: { setHeader: vi.fn() },
+    } as unknown as TrpcContext);
+
+  it("needs an account", async () => {
+    await expect(caller(null).notifications.unreadCount()).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+  });
+
+  it("marks everything or chosen rows read", async () => {
+    await caller(5).notifications.markRead({});
+    expect(mocked.markNotificationsRead).toHaveBeenLastCalledWith(5, {});
+    await caller(5).notifications.markRead({ ids: [1, 2] });
+    expect(mocked.markNotificationsRead).toHaveBeenLastCalledWith(5, { ids: [1, 2] });
+  });
+
+  it("saves only known toggles", async () => {
+    mocked.getNotificationSettings.mockResolvedValue(["like"]);
+    await expect(caller(5).notifications.updateSettings({ disabled: ["like"] })).resolves.toEqual({ disabled: ["like"] });
+    await expect(caller(5).notifications.updateSettings({ disabled: ["nope" as never] })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+  });
+});

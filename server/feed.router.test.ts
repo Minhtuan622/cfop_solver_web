@@ -5,13 +5,16 @@ vi.mock("./db", async () => {
   const social = await vi.importActual<typeof import("./db/social")>("./db/social");
   const feed = await vi.importActual<typeof import("./db/feed")>("./db/feed");
   const groups = await vi.importActual<typeof import("./db/groups")>("./db/groups");
+  const notifications = await vi.importActual<typeof import("./db/notifications")>("./db/notifications");
   return Object.fromEntries(
-    Object.entries({ ...social, ...feed, ...groups }).map(([key, value]) => [key, typeof value === "function" ? vi.fn() : value])
+    Object.entries({ ...notifications, ...social, ...feed, ...groups }).map(([key, value]) => [key, typeof value === "function" ? vi.fn() : value])
   );
 });
+vi.mock("./services/notifications", () => ({ queueNotification: vi.fn() }));
 
 import { appRouter } from "./routers";
 import * as db from "./db";
+import { queueNotification } from "./services/notifications";
 import { MAX_COMMENTS_PER_HOUR, MAX_TEXT_POSTS_PER_DAY } from "./routers/feed";
 
 const mocked = vi.mocked(db);
@@ -143,6 +146,21 @@ describe("likes and comments", () => {
   it("likes a post the viewer can see", async () => {
     mocked.setFeedLike.mockResolvedValue(3);
     await expect(caller(9).feed.like({ postId: 1, liked: true })).resolves.toEqual({ likeCount: 3, liked: true });
+    expect(queueNotification).toHaveBeenCalledWith(expect.objectContaining({ kind: "like", actorId: 9, recipients: [5], refId: 1 }));
+  });
+
+  it("notifies the author only for a new like", async () => {
+    mocked.setFeedLike.mockResolvedValue(3);
+    mocked.hasFeedLike.mockResolvedValue(true);
+    await caller(9).feed.like({ postId: 1, liked: true });
+    await caller(9).feed.like({ postId: 1, liked: false });
+    expect(queueNotification).not.toHaveBeenCalled();
+  });
+
+  it("notifies the author of a comment with its text", async () => {
+    mocked.insertFeedComment.mockResolvedValue(4);
+    await caller(9).feed.comment({ postId: 1, content: "Sub 10 rồi kìa" });
+    expect(queueNotification).toHaveBeenCalledWith(expect.objectContaining({ kind: "comment", recipients: [5], snippet: "Sub 10 rồi kìa" }));
   });
 
   it("hides posts the viewer cannot see", async () => {
