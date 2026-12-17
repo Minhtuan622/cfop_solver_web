@@ -5,6 +5,8 @@ import { Button, buttonClass } from "@/components/ui/Button";
 import { ChevronDown, ChevronUp, Flame, Trophy } from "@/components/ui/Icon";
 import { PageOptions, type PageLayoutOptions } from "@/components/common/PageOptions";
 import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
+import { useDeskLayout, type DeskColumn, type DeskPanelDef } from "@/lib/deskLayout";
+import { DeskLayout, type DeskPanel } from "@/components/common/DeskLayout";
 import { Select } from "@/components/ui/Select";
 import { EmptyState, PageHeader, PendingButton, SectionCard, SkeletonList, StatusFeedback, pageContainerClass } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -30,6 +32,16 @@ const DAILY_PRESETS = ["focus", "balanced"] as const;
 const DAILY_LAYOUT_BLOCKS: readonly BlockDef[] = [
   { id: "streak", presets: ["balanced", "analysis"] },
   { id: "board", presets: ["balanced", "analysis"] },
+];
+const DAILY_DESK_PANELS: readonly DeskPanelDef[] = [
+  { id: "scramble", locked: true },
+  { id: "attempt", locked: true },
+  { id: "streak" },
+  { id: "board" },
+];
+const DAILY_DESK_DEFAULT: readonly DeskColumn[] = [
+  { span: 5, ids: ["scramble"] },
+  { span: 7, ids: ["attempt", "streak", "board"] },
 ];
 
 export default function Daily() {
@@ -61,6 +73,7 @@ export default function Daily() {
   }));
 
   const layoutPrefs = useLayoutPrefs("daily", DAILY_LAYOUT_BLOCKS);
+  const desk = useDeskLayout("daily", DAILY_DESK_PANELS, DAILY_DESK_DEFAULT, layoutPrefs.isVisible);
   const dailyLayout: PageLayoutOptions = {
     title: t("daily.layout.title"),
     preset: layoutPrefs.layout.preset,
@@ -72,12 +85,172 @@ export default function Daily() {
     onReset: layoutPrefs.reset,
     custom: layoutPrefs.custom,
     device: layoutPrefs.device,
+    desk,
   };
 
   const entry = today.data?.events.find(item => item.eventId === eventId);
   const signedIn = Boolean(account.data);
 
   const onComplete = (completion: TimerCompletion) => setPending({ ...completion, penalty: completion.automaticPenalty });
+
+  const scrambleBody = (
+    <>
+      {scrambleQuery.data ? (
+              <>
+                <p className="m-0 max-w-2xl text-balance break-words font-mono text-lg font-semibold leading-relaxed tracking-wide text-ink sm:text-2xl sm:max-lg:portrait:text-lg">{scrambleQuery.data.scramble}</p>
+                <p className="m-0 mt-2 text-xs text-muted max-sm:hidden pad:hidden sm:max-lg:portrait:hidden">{t("daily.scrambleNote")}</p>
+                <div className="mt-4 h-56 w-full max-w-xs max-sm:mt-2 sm:mt-6 sm:h-64 lg:h-80 lg:max-w-sm desk:lg:mt-4 desk:lg:h-64 sm:max-lg:portrait:mt-4 sm:max-lg:portrait:h-52" style={phone ? { height: previewHeight } : undefined}>
+                  <PuzzleScramblePreview eventId={eventId as TimerEventId} scramble={scrambleQuery.data.scramble} language={language} toggleSideOnPhone />
+                </div>
+              </>
+            ) : scrambleQuery.isError ? (
+              <StatusFeedback tone="danger" title={t("daily.scrambleFailed")} onRetry={() => void scrambleQuery.refetch()}>{errorMessage(scrambleQuery.error, t)}</StatusFeedback>
+            ) : (
+              <SkeletonList rows={2} />
+            )}
+    </>
+  );
+  const attemptBody = (
+    <>
+            {!signedIn ? (
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="m-0 text-sm text-muted">{t("daily.signInHint")}</p>
+                <Button variant="primary" size="md" type="button" onClick={requestSignIn}>
+                  {t("daily.signIn")}
+                </Button>
+              </div>
+            ) : entry?.mine ? (
+              <div className="rounded-panel bg-success-soft px-4 py-3 text-sm text-ink">
+                {t("daily.submitted", { result: resultLabel(entry.mine.elapsedMs, entry.mine.penalty) })}
+              </div>
+            ) : pending ? (
+              <div className="flex flex-col gap-3">
+                <p className="m-0 text-3xl font-semibold tabular-nums text-ink">{resultLabel(pending.elapsedMs, pending.penalty)}</p>
+                <p className="m-0 text-xs text-muted">{t("daily.oneAttempt")}</p>
+                <div className="flex flex-wrap gap-2">
+                  {(["none", "+2", "DNF"] as const).map(option => (
+                    <Button key={option} variant={pending.penalty === option ? "selected" : "secondary"} size="sm" type="button" onClick={() => setPending({ ...pending, penalty: option })}>
+                      {option === "none" ? t("timer.noPenalty") : option}
+                    </Button>
+                  ))}
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <PendingButton
+                    className={buttonClass("primary", "md")}
+                    pending={submit.isPending}
+                    onClick={() => submit.mutate({ eventId, elapsedMs: pending.elapsedMs, inspectionMs: pending.inspectionMs, penalty: pending.penalty })}
+                  >
+                    {t("daily.submit")}
+                  </PendingButton>
+                  <Button variant="secondary" size="md" type="button" onClick={() => setPending(null)}>
+                    {t("daily.discard")}
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <SolveTimer key={eventId} onComplete={onComplete} fillOnPhone />
+            )}
+            {error ? (
+              <div role="alert" className="mt-3 rounded-panel bg-danger-soft px-4 py-3 text-sm text-ink">
+                {error}
+              </div>
+            ) : null}
+    </>
+  );
+  const streakNode = (
+          <section aria-label={t("daily.streak")}>
+            {signedIn ? (
+              <div className="flex justify-center gap-10 text-center">
+                {[
+                  [t("daily.streakCurrent"), stats.data?.streak ?? 0, true],
+                  [t("daily.streakBest"), stats.data?.bestStreak ?? 0, false],
+                  [t("daily.daysPlayed"), stats.data?.totalDays ?? 0, false],
+                ].map(([label, value, hot]) => (
+                  <div key={String(label)} className="min-w-24">
+                    <p className={cn("m-0 flex items-center justify-center gap-1 font-display text-4xl font-bold tabular-nums", hot ? "text-primary" : "text-ink")}>
+                      {hot ? <Flame className="text-xl" aria-hidden="true" /> : null}
+                      {value}
+                    </p>
+                    <p className="m-0 mt-1 text-xs text-muted">{label}</p>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="m-0 text-center text-sm text-muted">{t("daily.streakSignedOut")}</p>
+            )}
+          </section>
+  );
+  const boardNode = (
+    <>
+          <Button
+            variant="soft"
+            size="md"
+            type="button"
+            className="w-full justify-between sm:hidden"
+            aria-expanded={boardOpen}
+            onClick={() => setBoardOpen(open => !open)}
+          >
+            {t(period === "week" ? "daily.leaderboardWeek" : "daily.leaderboard")}
+            {boardOpen ? <ChevronUp aria-hidden="true" /> : <ChevronDown aria-hidden="true" />}
+          </Button>
+          <SectionCard
+            title={t(period === "week" ? "daily.leaderboardWeek" : "daily.leaderboard")}
+            className={boardOpen ? "max-sm:[&>div:first-child]:hidden" : "max-sm:hidden"}
+          >
+            <div role="tablist" aria-label={t("daily.period")} className="mb-3 flex gap-2">
+              {(["day", "week"] as const).map(option => (
+                <Button key={option} role="tab" aria-selected={period === option} variant={period === option ? "selected" : "secondary"} size="sm" type="button" onClick={() => setPeriod(option)}>
+                  {t(option === "day" ? "daily.periodDay" : "daily.periodWeek")}
+                </Button>
+              ))}
+            </div>
+            {board.isLoading ? (
+              <SkeletonList rows={5} />
+            ) : board.isError ? (
+              <StatusFeedback tone="danger" title={t("competition.loadFailedTitle")} onRetry={() => void board.refetch()}>
+                {errorMessage(board.error, t)}
+              </StatusFeedback>
+            ) : board.data?.top.length ? (
+              <ol className="m-0 flex list-none flex-col gap-1 p-0">
+                {board.data.top.map(row => (
+                  <li
+                    key={row.accountId}
+                    className={cn("flex items-center gap-3 rounded-panel px-3 py-2 text-sm", row.accountId === account.data?.id ? "bg-primary-soft" : "bg-surface-2")}
+                  >
+                    <span className="w-6 shrink-0 text-center font-semibold tabular-nums text-muted">
+                      {row.rank === 1 ? <Trophy className="inline text-base text-primary" aria-label="1" /> : row.rank}
+                    </span>
+                    <span className="min-w-0 flex-1 truncate font-medium text-ink">{row.displayName}</span>
+                    {period === "week" ? <span className="shrink-0 text-xs text-muted">{t("daily.daysCount", { count: row.days })}</span> : null}
+                    <b className="shrink-0 tabular-nums text-ink">{resultLabel(row.elapsedMs, row.penalty)}</b>
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <EmptyState title={t(period === "week" ? "daily.emptyBoardWeek" : "daily.emptyBoard")} />
+            )}
+            {board.data?.myRank && board.data.myRank > board.data.top.length ? (
+              <p className="m-0 mt-2 text-xs text-muted">{t("daily.myRank", { rank: board.data.myRank, total: board.data.total })}</p>
+            ) : null}
+          </SectionCard>
+    </>
+  );
+  const deskPanels: DeskPanel[] = [
+    {
+      id: "scramble",
+      label: t("daily.scramble"),
+      locked: true,
+      node: (
+        <section aria-label={t("daily.scramble")} className="flex flex-col items-center rounded-card bg-surface p-6 text-center">
+          <h2 className="sr-only">{t("daily.scramble")}</h2>
+          {scrambleBody}
+        </section>
+      ),
+    },
+    { id: "attempt", label: t("daily.attempt"), locked: true, node: <SectionCard title={t("daily.attempt")}>{attemptBody}</SectionCard> },
+    { id: "streak", label: t("daily.layout.streak"), node: streakNode },
+    { id: "board", label: t("daily.layout.board"), node: <div className="flex flex-col gap-4">{boardNode}</div> },
+  ];
 
   return (
     <div ref={pageRef} className={pageContainerClass("wide", "max-md:pb-2 desk:flex desk:h-full desk:flex-col")}>
@@ -143,69 +316,18 @@ export default function Daily() {
       <PageOptions layout={dailyLayout} className="shrink-0" />
       </div>
 
+      {desk.custom ? (
+        <DeskLayout controls={desk} panels={deskPanels} />
+      ) : (
       <div className="grid gap-6 max-sm:gap-3 sm:gap-8 lg:grid-cols-12 lg:items-start lg:gap-x-12 desk:lg:min-h-0 desk:lg:flex-1 desk:lg:grid-rows-[auto_minmax(0,1fr)] desk:lg:gap-y-6">
         <div className="flex min-w-0 flex-col gap-6 max-sm:gap-3 sm:gap-8 lg:contents sm:max-lg:portrait:grid sm:max-lg:portrait:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] sm:max-lg:portrait:gap-4">
           <section aria-label={t("daily.scramble")} className="flex flex-col items-center text-center lg:sticky lg:top-24 desk:!top-2 lg:col-span-5 lg:row-span-2 lg:rounded-card lg:bg-surface lg:p-8 desk:lg:p-6 sm:max-lg:portrait:justify-center sm:max-lg:portrait:rounded-card sm:max-lg:portrait:bg-surface sm:max-lg:portrait:p-5">
             <h2 className="sr-only">{t("daily.scramble")}</h2>
-            {scrambleQuery.data ? (
-              <>
-                <p className="m-0 max-w-2xl text-balance break-words font-mono text-lg font-semibold leading-relaxed tracking-wide text-ink sm:text-2xl sm:max-lg:portrait:text-lg">{scrambleQuery.data.scramble}</p>
-                <p className="m-0 mt-2 text-xs text-muted max-sm:hidden pad:hidden sm:max-lg:portrait:hidden">{t("daily.scrambleNote")}</p>
-                <div className="mt-4 h-56 w-full max-w-xs max-sm:mt-2 sm:mt-6 sm:h-64 lg:h-80 lg:max-w-sm desk:lg:mt-4 desk:lg:h-64 sm:max-lg:portrait:mt-4 sm:max-lg:portrait:h-52" style={phone ? { height: previewHeight } : undefined}>
-                  <PuzzleScramblePreview eventId={eventId as TimerEventId} scramble={scrambleQuery.data.scramble} language={language} toggleSideOnPhone />
-                </div>
-              </>
-            ) : scrambleQuery.isError ? (
-              <StatusFeedback tone="danger" title={t("daily.scrambleFailed")} onRetry={() => void scrambleQuery.refetch()}>{errorMessage(scrambleQuery.error, t)}</StatusFeedback>
-            ) : (
-              <SkeletonList rows={2} />
-            )}
+            {scrambleBody}
           </section>
 
           <SectionCard title={t("daily.attempt")} className="lg:col-span-7 max-sm:[&>div:first-child]:hidden">
-            {!signedIn ? (
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="m-0 text-sm text-muted">{t("daily.signInHint")}</p>
-                <Button variant="primary" size="md" type="button" onClick={requestSignIn}>
-                  {t("daily.signIn")}
-                </Button>
-              </div>
-            ) : entry?.mine ? (
-              <div className="rounded-panel bg-success-soft px-4 py-3 text-sm text-ink">
-                {t("daily.submitted", { result: resultLabel(entry.mine.elapsedMs, entry.mine.penalty) })}
-              </div>
-            ) : pending ? (
-              <div className="flex flex-col gap-3">
-                <p className="m-0 text-3xl font-semibold tabular-nums text-ink">{resultLabel(pending.elapsedMs, pending.penalty)}</p>
-                <p className="m-0 text-xs text-muted">{t("daily.oneAttempt")}</p>
-                <div className="flex flex-wrap gap-2">
-                  {(["none", "+2", "DNF"] as const).map(option => (
-                    <Button key={option} variant={pending.penalty === option ? "selected" : "secondary"} size="sm" type="button" onClick={() => setPending({ ...pending, penalty: option })}>
-                      {option === "none" ? t("timer.noPenalty") : option}
-                    </Button>
-                  ))}
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  <PendingButton
-                    className={buttonClass("primary", "md")}
-                    pending={submit.isPending}
-                    onClick={() => submit.mutate({ eventId, elapsedMs: pending.elapsedMs, inspectionMs: pending.inspectionMs, penalty: pending.penalty })}
-                  >
-                    {t("daily.submit")}
-                  </PendingButton>
-                  <Button variant="secondary" size="md" type="button" onClick={() => setPending(null)}>
-                    {t("daily.discard")}
-                  </Button>
-                </div>
-              </div>
-            ) : (
-              <SolveTimer key={eventId} onComplete={onComplete} fillOnPhone />
-            )}
-            {error ? (
-              <div role="alert" className="mt-3 rounded-panel bg-danger-soft px-4 py-3 text-sm text-ink">
-                {error}
-              </div>
-            ) : null}
+            {attemptBody}
           </SectionCard>
         </div>
 
@@ -215,88 +337,19 @@ export default function Daily() {
             if (def.id === "streak")
               return (
                 <div key="streak" className="max-sm:hidden">
-          <section aria-label={t("daily.streak")}>
-            {signedIn ? (
-              <div className="flex justify-center gap-10 text-center">
-                {[
-                  [t("daily.streakCurrent"), stats.data?.streak ?? 0, true],
-                  [t("daily.streakBest"), stats.data?.bestStreak ?? 0, false],
-                  [t("daily.daysPlayed"), stats.data?.totalDays ?? 0, false],
-                ].map(([label, value, hot]) => (
-                  <div key={String(label)} className="min-w-24">
-                    <p className={cn("m-0 flex items-center justify-center gap-1 font-display text-4xl font-bold tabular-nums", hot ? "text-primary" : "text-ink")}>
-                      {hot ? <Flame className="text-xl" aria-hidden="true" /> : null}
-                      {value}
-                    </p>
-                    <p className="m-0 mt-1 text-xs text-muted">{label}</p>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <p className="m-0 text-center text-sm text-muted">{t("daily.streakSignedOut")}</p>
-            )}
-          </section>
+          {streakNode}
 
                 </div>
               );
             return (
               <div key="board" className="flex flex-col gap-4">
-          <Button
-            variant="soft"
-            size="md"
-            type="button"
-            className="w-full justify-between sm:hidden"
-            aria-expanded={boardOpen}
-            onClick={() => setBoardOpen(open => !open)}
-          >
-            {t(period === "week" ? "daily.leaderboardWeek" : "daily.leaderboard")}
-            {boardOpen ? <ChevronUp aria-hidden="true" /> : <ChevronDown aria-hidden="true" />}
-          </Button>
-          <SectionCard
-            title={t(period === "week" ? "daily.leaderboardWeek" : "daily.leaderboard")}
-            className={boardOpen ? "max-sm:[&>div:first-child]:hidden" : "max-sm:hidden"}
-          >
-            <div role="tablist" aria-label={t("daily.period")} className="mb-3 flex gap-2">
-              {(["day", "week"] as const).map(option => (
-                <Button key={option} role="tab" aria-selected={period === option} variant={period === option ? "selected" : "secondary"} size="sm" type="button" onClick={() => setPeriod(option)}>
-                  {t(option === "day" ? "daily.periodDay" : "daily.periodWeek")}
-                </Button>
-              ))}
-            </div>
-            {board.isLoading ? (
-              <SkeletonList rows={5} />
-            ) : board.isError ? (
-              <StatusFeedback tone="danger" title={t("competition.loadFailedTitle")} onRetry={() => void board.refetch()}>
-                {errorMessage(board.error, t)}
-              </StatusFeedback>
-            ) : board.data?.top.length ? (
-              <ol className="m-0 flex list-none flex-col gap-1 p-0">
-                {board.data.top.map(row => (
-                  <li
-                    key={row.accountId}
-                    className={cn("flex items-center gap-3 rounded-panel px-3 py-2 text-sm", row.accountId === account.data?.id ? "bg-primary-soft" : "bg-surface-2")}
-                  >
-                    <span className="w-6 shrink-0 text-center font-semibold tabular-nums text-muted">
-                      {row.rank === 1 ? <Trophy className="inline text-base text-primary" aria-label="1" /> : row.rank}
-                    </span>
-                    <span className="min-w-0 flex-1 truncate font-medium text-ink">{row.displayName}</span>
-                    {period === "week" ? <span className="shrink-0 text-xs text-muted">{t("daily.daysCount", { count: row.days })}</span> : null}
-                    <b className="shrink-0 tabular-nums text-ink">{resultLabel(row.elapsedMs, row.penalty)}</b>
-                  </li>
-                ))}
-              </ol>
-            ) : (
-              <EmptyState title={t(period === "week" ? "daily.emptyBoardWeek" : "daily.emptyBoard")} />
-            )}
-            {board.data?.myRank && board.data.myRank > board.data.top.length ? (
-              <p className="m-0 mt-2 text-xs text-muted">{t("daily.myRank", { rank: board.data.myRank, total: board.data.total })}</p>
-            ) : null}
-          </SectionCard>
+          {boardNode}
               </div>
             );
           })}
         </div>
       </div>
+      )}
     </div>
   );
 }

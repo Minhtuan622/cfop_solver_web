@@ -2,13 +2,17 @@ import { useState, type ComponentProps, type ReactNode } from "react";
 import { LayoutGrid, SlidersHorizontal } from "@/components/ui/Icon";
 import { RoundButton } from "@/components/ui/DesignSystem";
 import { useLanguage } from "@/contexts/LanguageContext";
+import type { DeskLayoutControls } from "@/lib/deskLayout";
 import { LayoutSheet } from "./LayoutSheet";
 import { OptionsGroup, OptionsRow, OptionsSheet } from "./OptionsSheet";
 
 type LayoutSheetProps = ComponentProps<typeof LayoutSheet>;
 
-/** Cấu hình bảng bố cục của trang; nút "Bố cục" luôn nằm cuối bảng tùy chọn. */
-export type PageLayoutOptions = Omit<LayoutSheetProps, "open" | "onOpenChange">;
+/**
+ * Cấu hình bảng bố cục của trang; nút "Bố cục" luôn nằm cuối bảng tùy chọn.
+ * `desk`: trang có bố cục tự do trên máy tính; ở máy tính nút này mở chế độ sửa ngay trên trang.
+ */
+export type PageLayoutOptions = Omit<LayoutSheetProps, "open" | "onOpenChange"> & { desk?: DeskLayoutControls };
 
 /** Nút mở bảng tùy chọn: cùng biểu tượng, cỡ và nhãn ở mọi màn hình. */
 export function OptionsButton({
@@ -76,6 +80,8 @@ export function PageOptions({
   };
   const close = () => setOpen(false);
   const text = label ?? t("options.title");
+  const { desk, ...sheetLayout } = layout ?? ({} as Partial<PageLayoutOptions>);
+  const deskActive = Boolean(desk?.active);
 
   return (
     <>
@@ -84,19 +90,32 @@ export function PageOptions({
         {typeof children === "function" ? children(close) : children}
         {layout ? (
           <OptionsGroup title={t("options.layout")}>
-            <OptionsRow
-              icon={<LayoutGrid aria-hidden="true" />}
-              label={t("layout.open")}
-              hint={t("options.layoutHint")}
-              onClick={() => {
-                close();
-                setLayoutOpen(true);
-              }}
-            />
+            {deskActive ? (
+              <OptionsRow
+                icon={<LayoutGrid aria-hidden="true" />}
+                label={t("layout.desk.edit")}
+                hint={t("layout.desk.editHint")}
+                data-testid="desk-layout-edit"
+                onClick={() => {
+                  close();
+                  desk?.startEditing();
+                }}
+              />
+            ) : (
+              <OptionsRow
+                icon={<LayoutGrid aria-hidden="true" />}
+                label={t("layout.open")}
+                hint={t("options.layoutHint")}
+                onClick={() => {
+                  close();
+                  setLayoutOpen(true);
+                }}
+              />
+            )}
           </OptionsGroup>
         ) : null}
       </OptionsSheet>
-      {layout ? <LayoutSheet {...layout} open={layoutOpen} onOpenChange={setLayoutOpen} /> : null}
+      {layout && !deskActive ? <LayoutSheet {...(sheetLayout as PageLayoutOptions)} open={layoutOpen} onOpenChange={setLayoutOpen} /> : null}
     </>
   );
 }

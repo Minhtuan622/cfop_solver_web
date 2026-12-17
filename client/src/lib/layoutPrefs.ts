@@ -28,7 +28,27 @@ export type PageLayout = LayoutArrangement & {
   custom?: CustomLayout[];
   /** Bố cục riêng cho từng loại thiết bị; thiếu thì thiết bị đó dùng bố cục chung ở trên. */
   devices?: Partial<Record<DeviceType, LayoutArrangement>>;
+  /** Bố cục tự do trên máy tính (chia cột, kéo thả ngay trên trang); điện thoại và máy tính bảng không dùng. */
+  desk?: StoredDeskLayout;
 };
+
+/** Một cột của bố cục máy tính: độ rộng theo lưới 12 phần và các khối xếp từ trên xuống. */
+export type DeskColumn = { span: number; ids: string[] };
+export type StoredDeskLayout = { columns: DeskColumn[]; hidden: string[] };
+
+export const DESK_GRID = 12;
+export const DESK_MAX_COLUMNS = 4;
+export const DESK_MIN_SPAN = 2;
+
+const deskColumnSchema = z.object({
+  span: z.number().int().min(1).max(DESK_GRID),
+  ids: z.array(z.string().min(1).max(80)).max(40),
+});
+
+export const storedDeskSchema = z.object({
+  columns: z.array(deskColumnSchema).min(1).max(DESK_MAX_COLUMNS),
+  hidden: z.array(z.string().min(1).max(80)).max(40).catch([]),
+});
 
 export const MAX_CUSTOM_LAYOUTS = 5;
 export const MAX_CUSTOM_NAME_LENGTH = 24;
@@ -63,6 +83,7 @@ const pageLayoutSchema = z.object({
   overrides: z.record(z.string(), z.boolean()).catch({}),
   order: z.array(z.string()).catch([]),
   devices: z.unknown().optional().transform(parseDevices),
+  desk: storedDeskSchema.optional().catch(undefined),
   custom: z
     .array(z.unknown())
     .catch([])
@@ -105,6 +126,7 @@ export function normalizePageLayout(
     order: orderBlocks(value.order, defs),
     ...(custom.length ? { custom } : {}),
     ...(Object.keys(devices).length ? { devices } : {}),
+    ...(value.desk ? { desk: value.desk } : {}),
   };
 }
 
@@ -180,6 +202,7 @@ export function isPageCustomized(raw: unknown): boolean {
     value.preset !== DEFAULT_PAGE_LAYOUT.preset ||
     Object.keys(value.overrides).length > 0 ||
     value.order.length > 0 ||
+    Boolean(value.desk) ||
     DEVICE_TYPES.some(device => {
       const own = value.devices?.[device];
       return own && (own.preset !== DEFAULT_PAGE_LAYOUT.preset || Object.keys(own.overrides).length > 0 || own.order.length > 0);

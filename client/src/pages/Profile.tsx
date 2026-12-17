@@ -1,6 +1,8 @@
 import type { PageLayoutOptions } from "@/components/common/PageOptions";
 import { StatusFeedback } from "@/components/ui/StudioFeedback";
 import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
+import { useDeskLayout, type DeskColumn, type DeskPanelDef } from "@/lib/deskLayout";
+import { DeskLayout, type DeskPanel } from "@/components/common/DeskLayout";
 import { requestSignIn } from "@/lib/signInRequest";
 import { useEffect, useMemo, useState } from "react";
 import { useLocation } from "wouter";
@@ -58,6 +60,20 @@ const PROFILE_LAYOUT_BLOCKS: readonly BlockDef[] = [
   { id: "sync", presets: ["balanced", "analysis"] },
 ];
 
+const PROFILE_DESK_PANELS: readonly DeskPanelDef[] = [
+  { id: "account", locked: true },
+  { id: "stats" },
+  { id: "progress" },
+  { id: "study" },
+  { id: "sync" },
+];
+const PROFILE_DESK_COMPETITIONS: DeskPanelDef = { id: "competitions" };
+// Giống cách bày sẵn có: thẻ tài khoản 4 phần, các khối còn lại 8 phần.
+const PROFILE_DESK_DEFAULT: readonly DeskColumn[] = [
+  { span: 4, ids: ["account"] },
+  { span: 8, ids: ["stats", "progress", "study", "sync", "competitions"] },
+];
+
 export default function Profile() {
   const { language, t } = useLanguage();
   const locale = language === "vi" ? "vi-VN" : "en-US";
@@ -78,6 +94,12 @@ export default function Profile() {
   const [confirmUnlink, setConfirmUnlink] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const layoutPrefs = useLayoutPrefs("profile", PROFILE_LAYOUT_BLOCKS);
+  const hasWca = Boolean(account?.wcaId);
+  const deskPanelDefs = useMemo(
+    () => (hasWca ? [...PROFILE_DESK_PANELS, PROFILE_DESK_COMPETITIONS] : PROFILE_DESK_PANELS),
+    [hasWca]
+  );
+  const desk = useDeskLayout("profile", deskPanelDefs, PROFILE_DESK_DEFAULT, layoutPrefs.isVisible);
   const [passwordOpen, setPasswordOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [progressRange, setProgressRange] =
@@ -290,6 +312,7 @@ export default function Profile() {
   const dialogOpen = editOpen || passwordOpen || deleteOpen;
 
   const profileLayout: PageLayoutOptions = {
+    desk,
     title: t("profile.layout.title"),
     preset: layoutPrefs.layout.preset,
     presets: PROFILE_PRESETS,
@@ -301,9 +324,7 @@ export default function Profile() {
     custom: layoutPrefs.custom,
     device: layoutPrefs.device,
   };
-  return (
-    <div className={pageContainerClass("wide", "grid items-start gap-4 lg:grid-cols-12 lg:gap-6 max-md:gap-3 desk:h-full desk:grid-rows-[minmax(0,1fr)]")}>
-      <div className="min-w-0 rounded-card bg-surface p-5 sm:p-6 lg:sticky lg:top-24 lg:col-span-4 max-md:p-4 desk:static desk:max-h-full desk:overflow-y-auto desk:scroll-hidden">
+  const heroNode = (
       <ProfileHero
         account={account}
         goalLabel={goalLabel}
@@ -340,9 +361,9 @@ export default function Profile() {
           }}
         />
       </ProfileHero>
-      </div>
-
-      <div className="flex min-w-0 flex-col gap-4 lg:col-span-8 lg:gap-6 max-md:gap-3 desk:max-h-full desk:overflow-y-auto desk:pb-2 desk:scroll-hidden">
+  );
+  const feedbackNode = (
+    <>
       {message ? (
         <StatusFeedback tone="success">
           <span className="flex items-start gap-2">
@@ -359,11 +380,10 @@ export default function Profile() {
           </span>
         </StatusFeedback>
       ) : null}
-
-      <div className="grid gap-4 md:grid-cols-2 lg:gap-6 max-md:gap-3">
-        {profileBlocks.map(({ id, full }) => (
-          <div key={id} className={full ? "min-w-0 md:col-span-2" : "min-w-0"}>
-            {id === "stats" ? (
+    </>
+  );
+  const blockNode = (id: string) => (
+            id === "stats" ? (
               <ProfileTimerStats
         solveCount={timerEntries.length}
         best={best}
@@ -405,13 +425,27 @@ export default function Profile() {
             }}
           />
           </PhoneCollapse>
-            )}
-          </div>
-        ))}
-      </div>
-      {account.wcaId ? <ProfileWcaCompetitions /> : null}
-      </div>
+            )
+  );
+  const deskPanels: DeskPanel[] = [
+    {
+      id: "account",
+      label: t("profile.layout.account"),
+      locked: true,
+      node: <div className="min-w-0 rounded-card bg-surface p-6">{heroNode}</div>,
+    },
+    ...PROFILE_LAYOUT_BLOCKS.map(def => ({
+      id: def.id,
+      label: t(`profile.layout.${def.id}`),
+      node: <div className="min-w-0">{blockNode(def.id)}</div>,
+    })),
+    ...(account.wcaId
+      ? [{ id: "competitions", label: t("profile.layout.competitions"), node: <ProfileWcaCompetitions /> }]
+      : []),
+  ];
 
+  const dialogs = (
+    <>
       <ProfileEditDialog
         open={editOpen}
         onOpenChange={setEditOpen}
@@ -443,6 +477,37 @@ export default function Profile() {
         error={error}
         onSubmit={submitPassword}
       />
+    </>
+  );
+
+  if (desk.custom)
+    return (
+      <div className={pageContainerClass("wide", "flex h-full flex-col gap-4")}>
+        {message || (error && !dialogOpen) ? <div className="flex shrink-0 flex-col gap-4">{feedbackNode}</div> : null}
+        <DeskLayout controls={desk} panels={deskPanels} />
+        {dialogs}
+      </div>
+    );
+
+  return (
+    <div className={pageContainerClass("wide", "grid items-start gap-4 lg:grid-cols-12 lg:gap-6 max-md:gap-3 desk:h-full desk:grid-rows-[minmax(0,1fr)]")}>
+      <div className="min-w-0 rounded-card bg-surface p-5 sm:p-6 lg:sticky lg:top-24 lg:col-span-4 max-md:p-4 desk:static desk:max-h-full desk:overflow-y-auto desk:scroll-hidden">
+      {heroNode}
+      </div>
+
+      <div className="flex min-w-0 flex-col gap-4 lg:col-span-8 lg:gap-6 max-md:gap-3 desk:max-h-full desk:overflow-y-auto desk:pb-2 desk:scroll-hidden">
+      {feedbackNode}
+      <div className="grid gap-4 md:grid-cols-2 lg:gap-6 max-md:gap-3">
+        {profileBlocks.map(({ id, full }) => (
+          <div key={id} className={full ? "min-w-0 md:col-span-2" : "min-w-0"}>
+            {blockNode(id)}
+          </div>
+        ))}
+      </div>
+      {account.wcaId ? <ProfileWcaCompetitions /> : null}
+      </div>
+
+      {dialogs}
     </div>
   );
 }

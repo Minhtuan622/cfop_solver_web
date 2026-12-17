@@ -6,6 +6,8 @@ export const profileWords: Dictionary = {
   "profile.layout.progress": ["Tiến bộ", "Progress"],
   "profile.layout.study": ["Học tập", "Study"],
   "profile.layout.sync": ["Đồng bộ", "Sync"],
+  "profile.layout.account": ["Tài khoản", "Account"],
+  "profile.layout.competitions": ["Giải WCA", "WCA competitions"],
   "profile.loading": ["Đang tải hồ sơ tài khoản", "Loading your profile"],
   "profile.guestTitle": ["Hồ sơ CFOP", "CFOP profile"],
   "profile.guestDetail": [
