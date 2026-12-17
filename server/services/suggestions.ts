@@ -60,7 +60,7 @@ export async function friendSuggestions(accountId: number, caller: WcaCallerKey,
     sharedCompetitionCandidates(accountId),
     sharedGroupCandidates(accountId),
   ]);
-  // "Ở nước ngoài" không phải một nơi cụ thể nên không dùng để gợi ý.
+  // Ở nước ngoài không phải một nơi cụ thể nên không dùng để gợi ý.
   const province = viewer?.province && viewer.province !== PROVINCE_ABROAD ? viewer.province : "";
   const nearby = await sameProvinceCandidates(accountId, province, exclude);
 
