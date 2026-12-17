@@ -25,7 +25,8 @@ import {
   resultInput,
   roomCodeInput,
 } from "./inputs";
-import { requireCompetitionMember, requireCompetitionRoom } from "./competitionShared";
+import { finalRoomStandings, requireCompetitionMember, requireCompetitionRoom } from "./competitionShared";
+import { postCompetitionFinished } from "../services/feedAchievements";
 import {
   leaderboardCache,
   chatLimiter,
@@ -226,6 +227,7 @@ export const roundProcedures = {
           await finishCompetitionRound(activeRound.id);
           await finishCompetitionRoom(room.id);
           leaderboardCache.invalidate();
+          void postCompetitionFinished(room, () => finalRoomStandings(room));
         }
       }
       publishCompetitionEvent(room.id, "result");

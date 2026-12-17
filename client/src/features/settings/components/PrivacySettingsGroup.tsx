@@ -10,7 +10,7 @@ import { useTRPC } from "@/lib/trpc";
 import { SettingRow } from "./SettingRow";
 
 type Policy = "everyone" | "friends" | "nobody";
-type PrivacyInput = { province: string; isPrivate: boolean; messagePolicy: Policy; activityVisibility: Policy };
+type PrivacyInput = { province: string; isPrivate: boolean; messagePolicy: Policy; activityVisibility: Policy; autoPostAchievements: boolean };
 
 function UnblockButton({ accountId, name }: { accountId: number; name: string }) {
   const { t } = useLanguage();
@@ -30,7 +30,7 @@ function UnblockButton({ accountId, name }: { accountId: number; name: string })
   );
 }
 
-/** Nhóm "Riêng tư" trong Cài đặt: tài khoản riêng tư, ai nhắn tin, ai thấy hoạt động, tỉnh/thành và danh sách đã chặn. */
+/** Nhóm "Riêng tư" trong Cài đặt: tài khoản riêng tư, ai nhắn tin, ai thấy hoạt động, tự đăng thành tích, tỉnh/thành và danh sách đã chặn. */
 export function PrivacySettingsGroup() {
   const { t } = useLanguage();
   const trpc = useTRPC();
@@ -39,7 +39,7 @@ export function PrivacySettingsGroup() {
   const blocked = useQuery(trpc.social.blocked.queryOptions(undefined, { staleTime: 60_000 }));
   const update = useMutation(trpc.social.updatePrivacy.mutationOptions({
     onMutate: next => {
-      queryClient.setQueryData(trpc.social.privacy.queryKey(), next);
+      queryClient.setQueryData(trpc.social.privacy.queryKey(), previous => (previous ? { ...previous, ...next, autoPostAchievements: next.autoPostAchievements ?? previous.autoPostAchievements } : previous));
     },
     onError: error => {
       toast.error(errorMessage(error, t));
@@ -92,6 +92,13 @@ export function PrivacySettingsGroup() {
                 <option value="nobody">{t("community.privacy.option.onlyMe")}</option>
               </Select>
             </SettingRow>
+            <Switch
+              id="privacy-autopost"
+              checked={current.autoPostAchievements}
+              onChange={next => save({ autoPostAchievements: next })}
+              label={t("community.privacy.autoPost")}
+              help={t("community.privacy.autoPostHelp")}
+            />
             <SettingRow label={t("community.privacy.province")} help={t("community.privacy.provinceHelp")} htmlFor="privacy-province">
               <Select
                 id="privacy-province"

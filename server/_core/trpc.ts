@@ -162,6 +162,11 @@ export const AUTH_RATE_LIMITS = {
     address: { limit: 20, windowMs: 60 * MINUTE },
     subject: null,
   },
+  // Đăng bài, thích, bình luận trên bảng tin: đủ cho người dùng thật, chặn script spam.
+  feedWrite: {
+    address: { limit: 300, windowMs: 15 * MINUTE },
+    subject: null,
+  },
 } as const satisfies Record<
   string,
   { address: RateLimitRule; subject: RateLimitRule | null }

@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Lock } from "@/components/ui/Icon";
 import { EmptyState, SectionCard, StatusFeedback, pageContainerClass } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { PersonAvatar, RelationshipActions } from "@/features/community";
+import { FeedList, PersonAvatar, RelationshipActions } from "@/features/community";
 import { errorMessage } from "@/lib/apiError";
 import { requestSignIn } from "@/lib/signInRequest";
 import { useTRPC } from "@/lib/trpc";
@@ -124,6 +124,10 @@ export default function CommunityProfile() {
               </div>
             </dl>
           </SectionCard>
+          <section aria-labelledby="community-profile-posts" className="flex flex-col gap-3 sm:gap-4">
+            <h2 id="community-profile-posts" className="m-0 font-display text-xl font-bold text-ink">{t("feed.profile.title")}</h2>
+            <FeedList source={{ kind: "account", accountId: person.id, self: person.self }} signedIn={signedIn} />
+          </section>
         </div>
       )}
     </div>

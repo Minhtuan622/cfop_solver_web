@@ -19,6 +19,8 @@ export const cfopAccounts = mysqlTable("cfop_accounts", {
   messagePolicy: varchar("messagePolicy", { length: 16 }).default("friends").notNull(),
   // Ai xem được hoạt động trên bảng tin: "everyone" | "friends" | "nobody".
   activityVisibility: varchar("activityVisibility", { length: 16 }).default("everyone").notNull(),
+  // Tự đăng thành tích (PB, giải xong, chuỗi ngày) lên bảng tin.
+  autoPostAchievements: boolean("autoPostAchievements").default(true).notNull(),
   passwordHash: varchar("passwordHash", { length: 255 }).notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
@@ -305,7 +307,7 @@ export const cfopSocialBlocks = mysqlTable("cfop_social_blocks", {
 ]);
 
 /**
- * Báo cáo người dùng, bình luận, nhóm hay tin nhắn. targetType: "account" | "comment" | "group" | "message";
+ * Báo cáo người dùng, bình luận, nhóm hay tin nhắn. targetType: "account" | "post" | "comment" | "group" | "message";
  * status: "open" | "dismissed" | "actioned". Người báo bị xóa tài khoản thì báo cáo vẫn giữ (reporterId = null).
  */
 export const cfopSocialReports = mysqlTable("cfop_social_reports", {
@@ -321,4 +323,44 @@ export const cfopSocialReports = mysqlTable("cfop_social_reports", {
 }, (table) => [
   index("cfop_social_reports_status_idx").on(table.status, table.createdAt),
   index("cfop_social_reports_target_idx").on(table.targetType, table.targetId),
+]);
+
+/**
+ * Bài trên bảng tin: một thành tích (kind "pb" | "competition" | "streak") kèm lời nhắn, hoặc chỉ lời nhắn (kind "text").
+ * details là JSON nhỏ tuỳ loại (pb: { record, eventId, valueMs }; competition: { roomName, rank, players, ... };
+ * streak: { days }). dedupeKey chặn đăng trùng một thành tích. hiddenAt do quản trị viên ẩn.
+ */
+export const cfopFeedPosts = mysqlTable("cfop_feed_posts", {
+  id: int("id").autoincrement().primaryKey(),
+  accountId: int("accountId").notNull().references(() => cfopAccounts.id, { onDelete: "cascade" }),
+  kind: varchar("kind", { length: 16 }).notNull(),
+  details: json("details"),
+  text: varchar("text", { length: 500 }).default("").notNull(),
+  dedupeKey: varchar("dedupeKey", { length: 80 }),
+  hiddenAt: timestamp("hiddenAt"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+}, (table) => [
+  index("cfop_feed_posts_account_idx").on(table.accountId, table.id),
+  uniqueIndex("cfop_feed_posts_dedupe_unique").on(table.accountId, table.dedupeKey),
+]);
+
+export const cfopFeedLikes = mysqlTable("cfop_feed_likes", {
+  postId: int("postId").notNull().references(() => cfopFeedPosts.id, { onDelete: "cascade" }),
+  accountId: int("accountId").notNull().references(() => cfopAccounts.id, { onDelete: "cascade" }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+}, (table) => [
+  primaryKey({ columns: [table.postId, table.accountId], name: "cfop_feed_likes_pk" }),
+  index("cfop_feed_likes_account_idx").on(table.accountId),
+]);
+
+export const cfopFeedComments = mysqlTable("cfop_feed_comments", {
+  id: int("id").autoincrement().primaryKey(),
+  postId: int("postId").notNull().references(() => cfopFeedPosts.id, { onDelete: "cascade" }),
+  accountId: int("accountId").notNull().references(() => cfopAccounts.id, { onDelete: "cascade" }),
+  content: varchar("content", { length: 500 }).notNull(),
+  hiddenAt: timestamp("hiddenAt"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+}, (table) => [
+  index("cfop_feed_comments_post_idx").on(table.postId, table.id),
+  index("cfop_feed_comments_account_idx").on(table.accountId),
 ]);

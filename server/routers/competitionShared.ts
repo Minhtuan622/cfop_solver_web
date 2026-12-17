@@ -71,6 +71,12 @@ export async function competitionRoomState(code: string, accountId: number, opti
   return { room, members, isHost: room.hostAccountId === accountId, isSpectator: membership.role !== "player", isModerator: membership.role === "moderator", onlineSpectatorCount: onlineSpectators.length, onlineSpectators, roundLimit: competitionRoundLimit(room.format, room.eventId), canStartRound, activeRound: activeRound ? { id: activeRound.id, sequence: activeRound.sequence, scramble: activeRound.scramble, scrambleBundle, startedAt: activeRound.startedAt } : null, players, standings, ...(options.includeResults ? { results: publicResults } : {}), messages, moderationLogs: isStaff ? moderationLogs : [], integrityFlags };
 }
 
+/** Bảng xếp hạng cuối của một phòng (mọi vòng), dùng khi phòng vừa kết thúc. */
+export async function finalRoomStandings(room: RoomFormatInfo & { id: number }) {
+  const [members, results] = await Promise.all([listCompetitionMembers(room.id), listCompetitionResults(room.id)]);
+  return rankRoomPlayers(room, buildRoomPlayers(room, members, results, null));
+}
+
 export async function competitionHistory(accountId: number) {
   const rooms = await listFinishedCompetitionRoomsForAccount(accountId);
   if (rooms.length === 0) return [];

@@ -23,6 +23,7 @@ import { DAILY_EVENTS, dailyDateKey, dailyStreak, isDateKey, longestDailyStreak,
 import { competitionIntegrityFlags, isBelowHardFloor, serializeIntegrityFlags } from "../services/competitionIntegrity";
 import { createCompetitionScramble } from "../services/competition";
 import { dailyScramble } from "../services/dailyScramble";
+import { postDailyStreak } from "../services/feedAchievements";
 
 const eventInput = z.enum(DAILY_EVENTS);
 const LEADERBOARD_SIZE = 20;
@@ -166,6 +167,7 @@ export const dailyRouter = router({
         throw new TRPCError({ code: "CONFLICT", message: "Bạn đã nộp kết quả hằng ngày cho nội dung này." });
       }
       forgetAccountRank(ctx.cfopAccount.id, dateKey, input.eventId);
+      void postDailyStreak(ctx.cfopAccount.id);
       return { dateKey };
     }),
 });

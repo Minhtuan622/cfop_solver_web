@@ -35,6 +35,8 @@ import {
   socialCounts,
   unblockAccount,
   updateSocialPrivacy,
+  findFeedComment,
+  findVisibleFeedPost,
 } from "../db";
 import { cfopAccountProcedure, publicProcedure, rateLimitMiddleware, router } from "../_core/trpc";
 
@@ -60,6 +62,17 @@ async function requireReachable(viewerId: number, targetId: number) {
   if (!target) throw new TRPCError({ code: "NOT_FOUND", message: NOT_FOUND });
   if (await isBlockedEitherWay(viewerId, targetId)) throw new TRPCError({ code: "FORBIDDEN", message: BLOCKED });
   return target;
+}
+
+const TARGET_GONE = "Nội dung này không còn nữa.";
+
+/** Người đứng sau thứ bị báo cáo, hoặc null khi nó không còn hay người báo cáo không xem được. */
+async function reportTargetAuthor(targetType: "account" | "post" | "comment", targetId: number, viewerId: number) {
+  if (targetType === "account") return (await findSocialAccount(targetId)) ? targetId : null;
+  if (targetType === "post") return (await findVisibleFeedPost(targetId, viewerId))?.accountId ?? null;
+  const comment = await findFeedComment(targetId);
+  if (!comment || comment.hiddenAt) return null;
+  return (await findVisibleFeedPost(comment.postId, viewerId)) ? comment.accountId : null;
 }
 
 export const socialRouter = router({
@@ -213,7 +226,7 @@ export const socialRouter = router({
 
   report: cfopAccountProcedure
     .input(z.object({
-      targetType: z.literal("account"),
+      targetType: z.enum(["account", "post", "comment"]),
       targetId: z.number().int().positive(),
       reason: z.enum(REPORT_REASONS),
       details: z.string().trim().max(500, "Mô tả tối đa 500 ký tự.").default(""),
@@ -221,8 +234,9 @@ export const socialRouter = router({
     .use(rateLimitMiddleware("socialReport", () => ""))
     .mutation(async ({ ctx, input }) => {
       const me = ctx.cfopAccount.id;
-      if (input.targetId === me) throw new TRPCError({ code: "BAD_REQUEST", message: SELF });
-      if (!(await findSocialAccount(input.targetId))) throw new TRPCError({ code: "NOT_FOUND", message: NOT_FOUND });
+      const authorId = await reportTargetAuthor(input.targetType, input.targetId, me);
+      if (authorId === null) throw new TRPCError({ code: "NOT_FOUND", message: input.targetType === "account" ? NOT_FOUND : TARGET_GONE });
+      if (authorId === me) throw new TRPCError({ code: "BAD_REQUEST", message: SELF });
       // Báo lại cùng một người khi báo cáo trước còn chờ xử lý thì không tạo thêm dòng.
       if (await findOpenReport(me, input.targetType, input.targetId)) return { success: true } as const;
       if ((await countReportsSince(me, new Date(Date.now() - 24 * 60 * 60 * 1000))) >= MAX_REPORTS_PER_DAY)
@@ -243,6 +257,7 @@ export const socialRouter = router({
       isPrivate: z.boolean(),
       messagePolicy: z.enum(["everyone", "friends", "nobody"]),
       activityVisibility: z.enum(["everyone", "friends", "nobody"]),
+      autoPostAchievements: z.boolean().optional(),
     }))
     .use(socialAction)
     .mutation(async ({ ctx, input }) => updateSocialPrivacy(ctx.cfopAccount.id, input)),

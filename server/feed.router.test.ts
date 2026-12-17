@@ -1,0 +1,198 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { TrpcContext } from "./_core/context";
+
+vi.mock("./db", async () => {
+  const social = await vi.importActual<typeof import("./db/social")>("./db/social");
+  const feed = await vi.importActual<typeof import("./db/feed")>("./db/feed");
+  return Object.fromEntries(
+    Object.entries({ ...social, ...feed }).map(([key, value]) => [key, typeof value === "function" ? vi.fn() : value])
+  );
+});
+
+import { appRouter } from "./routers";
+import * as db from "./db";
+import { MAX_COMMENTS_PER_HOUR, MAX_TEXT_POSTS_PER_DAY } from "./routers/feed";
+
+const mocked = vi.mocked(db);
+
+function caller(accountId: number | null) {
+  return appRouter.createCaller({
+    cfopAccount: accountId === null ? null : { id: accountId },
+    req: { headers: {}, socket: { remoteAddress: `10.1.${accountId ?? 0}.1` } },
+    res: { setHeader: vi.fn() },
+  } as unknown as TrpcContext);
+}
+
+const author = { id: 5, displayName: "Người 5", avatarUrl: "", wcaId: null, isPrivate: false };
+
+function postRow(id: number, extra: Partial<db.FeedPostRow> = {}): db.FeedPostRow {
+  return {
+    id,
+    kind: "pb",
+    details: { record: "single", eventId: "333", valueMs: 9840 },
+    text: "",
+    createdAt: new Date("2026-12-17T08:00:00Z"),
+    author,
+    likeCount: 2,
+    commentCount: 1,
+    likedByMe: false,
+    ...extra,
+  } as db.FeedPostRow;
+}
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  mocked.isBlockedEitherWay.mockResolvedValue(false);
+  mocked.findVisibleFeedPost.mockResolvedValue({ id: 1, accountId: 5 });
+  mocked.countFeedPostsSince.mockResolvedValue(0);
+  mocked.countFeedCommentsSince.mockResolvedValue(0);
+  mocked.accountsWithAutoPost.mockResolvedValue(new Set([9]));
+});
+
+describe("feed lists", () => {
+  it("needs an account for the home feed", async () => {
+    await expect(caller(null).feed.home({})).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+  });
+
+  it("lets anyone read explore and turns stored details into an achievement", async () => {
+    mocked.listFeedPosts.mockResolvedValue([postRow(7)]);
+    const page = await caller(null).feed.explore({});
+    expect(mocked.listFeedPosts).toHaveBeenCalledWith({ kind: "explore", viewerId: null }, null, 20);
+    expect(page.nextCursor).toBeNull();
+    expect(page.posts[0]).toMatchObject({
+      id: 7,
+      mine: false,
+      achievement: { kind: "pb", record: "single", eventId: "333", valueMs: 9840 },
+    });
+  });
+
+  it("shows broken details as a plain post", async () => {
+    mocked.listFeedPosts.mockResolvedValue([postRow(7, { details: { eventId: "nope" } })]);
+    expect((await caller(9).feed.home({})).posts[0]!.achievement).toEqual({ kind: "text" });
+  });
+
+  it("gives a cursor when the page is full", async () => {
+    mocked.listFeedPosts.mockResolvedValue(Array.from({ length: 20 }, (_, index) => postRow(100 - index)));
+    expect((await caller(9).feed.home({ cursor: 200 })).nextCursor).toBe(81);
+    expect(mocked.listFeedPosts).toHaveBeenCalledWith({ kind: "home", viewerId: 9 }, 200, 20);
+  });
+
+  it("marks the viewer's own posts", async () => {
+    mocked.listFeedPosts.mockResolvedValue([postRow(7)]);
+    expect((await caller(5).feed.account({ accountId: 5 })).posts[0]!.mine).toBe(true);
+  });
+});
+
+describe("writing posts", () => {
+  it("posts trimmed text", async () => {
+    mocked.insertFeedPost.mockResolvedValue(12);
+    await expect(caller(9).feed.create({ text: "  Sub 10 rồi  " })).resolves.toEqual({ id: 12 });
+    expect(mocked.insertFeedPost).toHaveBeenCalledWith({ accountId: 9, kind: "text", details: null, text: "Sub 10 rồi", dedupeKey: null });
+  });
+
+  it("refuses an empty post", async () => {
+    await expect(caller(9).feed.create({ text: "   " })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+  });
+
+  it("caps text posts per day", async () => {
+    mocked.countFeedPostsSince.mockResolvedValue(MAX_TEXT_POSTS_PER_DAY);
+    await expect(caller(9).feed.create({ text: "Một bài nữa" })).rejects.toMatchObject({ code: "TOO_MANY_REQUESTS" });
+    expect(mocked.insertFeedPost).not.toHaveBeenCalled();
+  });
+
+  it("only deletes the author's own post", async () => {
+    mocked.findFeedPost.mockResolvedValue({ id: 3, accountId: 5 } as Awaited<ReturnType<typeof db.findFeedPost>>);
+    await expect(caller(9).feed.delete({ postId: 3 })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await caller(5).feed.delete({ postId: 3 });
+    expect(mocked.deleteFeedPost).toHaveBeenCalledWith(3);
+  });
+});
+
+describe("sharing PBs", () => {
+  it("posts a new PB once per event, record and day", async () => {
+    mocked.findFeedPostByDedupe.mockResolvedValue(null);
+    mocked.insertFeedPost.mockResolvedValue(4);
+    await expect(caller(9).feed.shareRecord({ record: "ao5", eventId: "333", valueMs: 11234 })).resolves.toEqual({ posted: true });
+    expect(mocked.insertFeedPost).toHaveBeenCalledWith(expect.objectContaining({
+      accountId: 9,
+      kind: "pb",
+      dedupeKey: expect.stringMatching(/^pb:333:ao5:\d{4}-\d{2}-\d{2}$/),
+    }));
+  });
+
+  it("updates today's post when the same PB gets better", async () => {
+    mocked.findFeedPostByDedupe.mockResolvedValue({ id: 4, details: { record: "single", eventId: "333", valueMs: 9900 } } as Awaited<ReturnType<typeof db.findFeedPostByDedupe>>);
+    await expect(caller(9).feed.shareRecord({ record: "single", eventId: "333", valueMs: 9500 })).resolves.toEqual({ posted: true });
+    expect(mocked.updateFeedPostDetails).toHaveBeenCalledWith(4, { record: "single", eventId: "333", valueMs: 9500 });
+    await expect(caller(9).feed.shareRecord({ record: "single", eventId: "333", valueMs: 9950 })).resolves.toEqual({ posted: false });
+  });
+
+  it("does nothing when the person turned auto-posting off", async () => {
+    mocked.accountsWithAutoPost.mockResolvedValue(new Set());
+    await expect(caller(9).feed.shareRecord({ record: "single", eventId: "333", valueMs: 9500 })).resolves.toEqual({ posted: false });
+    expect(mocked.insertFeedPost).not.toHaveBeenCalled();
+  });
+
+  it("refuses events whose score is not a time", async () => {
+    await expect(caller(9).feed.shareRecord({ record: "single", eventId: "333fm" as "333", valueMs: 28000 })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+  });
+});
+
+describe("likes and comments", () => {
+  it("likes a post the viewer can see", async () => {
+    mocked.setFeedLike.mockResolvedValue(3);
+    await expect(caller(9).feed.like({ postId: 1, liked: true })).resolves.toEqual({ likeCount: 3, liked: true });
+  });
+
+  it("hides posts the viewer cannot see", async () => {
+    mocked.findVisibleFeedPost.mockResolvedValue(null);
+    await expect(caller(9).feed.like({ postId: 1, liked: true })).rejects.toMatchObject({ code: "NOT_FOUND" });
+    await expect(caller(9).feed.comment({ postId: 1, content: "Đỉnh quá" })).rejects.toMatchObject({ code: "NOT_FOUND" });
+    expect(mocked.setFeedLike).not.toHaveBeenCalled();
+    expect(mocked.insertFeedComment).not.toHaveBeenCalled();
+  });
+
+  it("caps comments per hour", async () => {
+    mocked.countFeedCommentsSince.mockResolvedValue(MAX_COMMENTS_PER_HOUR);
+    await expect(caller(9).feed.comment({ postId: 1, content: "Thêm một câu" })).rejects.toMatchObject({ code: "TOO_MANY_REQUESTS" });
+  });
+
+  it("lets the post's author delete anyone's comment but not a stranger", async () => {
+    mocked.findFeedComment.mockResolvedValue({ id: 8, postId: 1, accountId: 9 } as Awaited<ReturnType<typeof db.findFeedComment>>);
+    mocked.findFeedPost.mockResolvedValue({ id: 1, accountId: 5 } as Awaited<ReturnType<typeof db.findFeedPost>>);
+    await expect(caller(6).feed.deleteComment({ commentId: 8 })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await caller(5).feed.deleteComment({ commentId: 8 });
+    await caller(9).feed.deleteComment({ commentId: 8 });
+    expect(mocked.deleteFeedComment).toHaveBeenCalledTimes(2);
+  });
+
+  it("tells each comment whether the viewer may delete it", async () => {
+    mocked.listFeedComments.mockResolvedValue([
+      { id: 1, postId: 1, content: "a", createdAt: new Date(), author: { ...author, id: 9 } },
+      { id: 2, postId: 1, content: "b", createdAt: new Date(), author: { ...author, id: 6 } },
+    ]);
+    const { comments, nextCursor } = await caller(9).feed.comments({ postId: 1 });
+    expect(nextCursor).toBeNull();
+    expect(comments.map(row => [row.mine, row.canDelete])).toEqual([[true, true], [false, false]]);
+    const asAuthor = await caller(5).feed.comments({ postId: 1 });
+    expect(asAuthor.comments.every(row => row.canDelete)).toBe(true);
+  });
+});
+
+describe("reporting posts and comments", () => {
+  beforeEach(() => {
+    mocked.findOpenReport.mockResolvedValue(null);
+    mocked.countReportsSince.mockResolvedValue(0);
+  });
+
+  it("reports a visible post", async () => {
+    await caller(9).social.report({ targetType: "post", targetId: 1, reason: "spam" });
+    expect(mocked.createReport).toHaveBeenCalledWith(expect.objectContaining({ reporterId: 9, targetType: "post", targetId: 1 }));
+  });
+
+  it("refuses to report one's own post or a hidden comment", async () => {
+    await expect(caller(5).social.report({ targetType: "post", targetId: 1, reason: "spam" })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    mocked.findFeedComment.mockResolvedValue({ id: 8, postId: 1, accountId: 6, hiddenAt: new Date() } as Awaited<ReturnType<typeof db.findFeedComment>>);
+    await expect(caller(9).social.report({ targetType: "comment", targetId: 8, reason: "spam" })).rejects.toMatchObject({ code: "NOT_FOUND" });
+  });
+});

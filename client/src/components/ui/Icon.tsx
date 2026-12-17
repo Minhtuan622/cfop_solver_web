@@ -11,6 +11,8 @@ import {
   Unlink as UnlinkGlyph,
   Calculator as CalculatorGlyph,
   Heart as HeartGlyph,
+  MessageCircle as MessageCircleGlyph,
+  Newspaper as NewspaperGlyph,
   ScrollText as ScrollTextGlyph,
   CircleHelp as CircleHelpGlyph,
   MoreHorizontal as MoreHorizontalGlyph,
@@ -246,6 +248,8 @@ export const Target = icon(TargetGlyph);
 export const Unlink = icon(UnlinkGlyph);
 export const Calculator = icon(CalculatorGlyph);
 export const Heart = icon(HeartGlyph);
+export const MessageCircle = icon(MessageCircleGlyph);
+export const Newspaper = icon(NewspaperGlyph);
 export const ScrollText = icon(ScrollTextGlyph);
 export const CircleHelp = icon(CircleHelpGlyph);
 export const MoreHorizontal = icon(MoreHorizontalGlyph);
