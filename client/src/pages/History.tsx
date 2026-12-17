@@ -491,7 +491,7 @@ export default function History() {
     { id: "list", label: t("history.layout.list"), locked: true, node: listBlock },
     {
       id: "detail",
-      label: t("history.layout.detail"),
+      label: t("history.detail.title"),
       node: (
         <section key="detail" className="rounded-card bg-surface p-5" aria-label={t("history.detail.title")}>
           {detail}
