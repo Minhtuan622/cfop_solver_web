@@ -67,9 +67,11 @@ RUN --mount=type=cache,id=s/eb7ab89b-d1f4-4cd1-a08c-40976b5b2ae9-/root/.local/sh
 ARG VITE_GOOGLE_CLIENT_ID
 ARG VITE_FACEBOOK_APP_ID
 ARG VITE_SITE_URL
+ARG VITE_SENTRY_DSN
 ENV VITE_GOOGLE_CLIENT_ID=$VITE_GOOGLE_CLIENT_ID \
     VITE_FACEBOOK_APP_ID=$VITE_FACEBOOK_APP_ID \
-    VITE_SITE_URL=$VITE_SITE_URL
+    VITE_SITE_URL=$VITE_SITE_URL \
+    VITE_SENTRY_DSN=$VITE_SENTRY_DSN
 
 COPY . .
 COPY --from=solver /app/packages/solver/solver-wasm/pkg ./packages/solver/solver-wasm/pkg
