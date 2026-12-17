@@ -5,7 +5,7 @@ import { nanoid } from "nanoid";
 import path from "path";
 import type { InlineConfig, ViteDevServer } from "vite";
 import { cacheControlForFile } from "./staticCache";
-import { injectSharePreview, readSharePreview } from "../services/sharePreview";
+import { renderPageForRequest } from "../services/pageMeta";
 
 export function isAssetPath(requestPath: string): boolean {
   return requestPath === "/assets" || requestPath.startsWith("/assets/");
@@ -47,13 +47,13 @@ export async function setupVite(app: Express, server: Server) {
       );
 
       let template = await fs.promises.readFile(clientTemplate, "utf-8");
-      template = injectSharePreview(template, readSharePreview(clientTemplate));
+      template = renderPageForRequest(template, req);
       template = template.replace(
         `src="/src/main.tsx"`,
         `src="/src/main.tsx?v=${nanoid()}"`
       );
       const page = await vite.transformIndexHtml(url, template);
-      res.status(200).set({ "Content-Type": "text/html" }).end(page);
+      res.status(200).set({ "Content-Type": "text/html", Vary: "Accept-Language" }).end(page);
     } catch (e) {
       vite.ssrFixStacktrace(e as Error);
       next(e);
@@ -74,6 +74,8 @@ export function serveStatic(app: Express) {
 
   app.use(
     express.static(distPath, {
+      // index.html đi qua bước ghép thẻ bên dưới, kể cả trang chủ.
+      index: false,
       setHeaders(res, filePath) {
         const cacheControl = cacheControlForFile(filePath);
         if (cacheControl) {
@@ -85,10 +87,7 @@ export function serveStatic(app: Express) {
 
   const indexHtmlPath = path.resolve(distPath, "index.html");
   const indexHtml = fs.existsSync(indexHtmlPath)
-    ? injectSharePreview(
-        fs.readFileSync(indexHtmlPath, "utf8"),
-        readSharePreview(indexHtmlPath)
-      )
+    ? fs.readFileSync(indexHtmlPath, "utf8")
     : undefined;
 
   app.use("/{*splat}", (req, res) => {
@@ -100,6 +99,10 @@ export function serveStatic(app: Express) {
       res.status(404).send("Chưa xây dựng ứng dụng, chạy pnpm build.");
       return;
     }
-    res.status(200).type("text/html").send(indexHtml);
+    res
+      .status(200)
+      .set({ "Cache-Control": "no-cache", Vary: "Accept-Language" })
+      .type("text/html")
+      .send(renderPageForRequest(indexHtml, req));
   });
 }

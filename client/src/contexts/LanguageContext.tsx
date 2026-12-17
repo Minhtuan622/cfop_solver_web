@@ -19,11 +19,22 @@ const Context = createContext<LanguageValue>({
 
 const STORAGE_KEY = "cfop-language";
 
+/**
+ * Ngôn ngữ lúc mở app: lựa chọn đã lưu, nếu chưa chọn thì theo trình duyệt (tiếng Việt khi trình duyệt
+ * để tiếng Việt, còn lại tiếng Anh). Bộ test giữ tiếng Việt vì các bài test viết theo chữ tiếng Việt.
+ */
+export function initialLanguage(
+  stored: string | null = localStorage.getItem(STORAGE_KEY),
+  browserLanguage: string = typeof navigator === "undefined" ? "" : navigator.language ?? "",
+  testMode: boolean = import.meta.env.MODE === "test",
+): Language {
+  if (stored === "vi" || stored === "en") return stored;
+  if (testMode) return "vi";
+  return /^vi\b/i.test(browserLanguage) ? "vi" : "en";
+}
+
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [language, setLanguageState] = useState<Language>(() => {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    return stored === "en" ? "en" : "vi";
-  });
+  const [language, setLanguageState] = useState<Language>(initialLanguage);
 
   useEffect(() => {
     document.documentElement.lang = language;

@@ -16,9 +16,6 @@ const NOT_INTERFACE_TEXT = [
   // Email liên hệ gửi cho người làm app.
   "[Liên hệ] [${",
   "${source.name}",
-  // Meta chia sẻ mặc định (og:title/og:description) cho crawler, không phải lỗi gửi cho client.
-  "CFOP Solver Studio — Giải Rubik CFOP",
-  "Giải khối Rubik 3x3 trực tuyến miễn phí",
   // Nội dung thông báo đẩy native: hệ điều hành hiển thị, không đi qua giao diện client (giống nội dung email).
   "Thử thách hôm nay đang chờ",
   "Giải ngay để giữ chuỗi",

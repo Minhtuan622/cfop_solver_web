@@ -32,3 +32,25 @@ export function scrubErrorMessage(message: string): string {
     .replace(/\d{6,}/g, "<n>")
     .slice(0, 200);
 }
+
+const MASKED_SECOND_SEGMENT: Record<string, readonly string[]> = {
+  learn: ["*"],
+  guide: ["*"],
+  wca: ["compare", "persons", "competitions", "live"],
+  competition: ["player"],
+};
+
+// Path reported to page-view analytics: two segments at most, and any id after them (room codes,
+// WCA IDs, account ids) replaced by `:id`, so no visitor or room can be told apart.
+export function analyticsPath(pathname: string): string {
+  const clean = pathname.split(/[?#]/)[0];
+  const segments = clean.split("/").filter(Boolean);
+  const first = telemetryRoute(clean);
+  if (segments.length < 2) return first;
+  const allowed = MASKED_SECOND_SEGMENT[first.slice(1)];
+  const second = segments[1].slice(0, 32).toLowerCase().replace(/[^a-z0-9-]/g, "");
+  if (!allowed || !(allowed.includes("*") || allowed.includes(second))) {
+    return `${first}/:id`;
+  }
+  return segments.length > 2 ? `${first}/${second}/:id` : `${first}/${second}`;
+}
