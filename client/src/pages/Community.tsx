@@ -42,7 +42,7 @@ function CommunityTabs({ signedIn }: { signedIn: boolean }) {
   };
   return (
     <section>
-      <div role="tablist" aria-label={t("community.tabs")} className="-mx-1 mb-5 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&>*]:shrink-0">
+      <div role="tablist" aria-label={t("community.tabs")} className="-mx-1 mb-5 flex gap-2 overflow-x-auto px-1 pb-1 sm:justify-center [scrollbar-width:none] [&>*]:shrink-0">
         {COMMUNITY_TABS.map(id => (
           <Button
             key={id}
