@@ -129,7 +129,7 @@ export function FriendsPanel() {
         <EmptyState flat title={t("community.loading")} />
       ) : (
         <div className="grid gap-4 sm:gap-6 lg:grid-cols-2 lg:items-start">
-          <div className="flex flex-col gap-4 sm:gap-6">
+          <div className="flex min-w-0 flex-col gap-4 sm:gap-6">
             <ListSection title={t("community.section.incoming")} people={data.incomingFriendRequests}>
               <PeopleList
                 people={data.incomingFriendRequests}
@@ -146,7 +146,7 @@ export function FriendsPanel() {
               <PeopleList people={data.friends} />
             </ListSection>
           </div>
-          <div className="flex flex-col gap-4 sm:gap-6">
+          <div className="flex min-w-0 flex-col gap-4 sm:gap-6">
             <ListSection title={t("community.section.outgoing")} people={data.outgoingFriendRequests}>
               <PeopleList people={data.outgoingFriendRequests} />
             </ListSection>
