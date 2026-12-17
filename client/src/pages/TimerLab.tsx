@@ -51,6 +51,7 @@ import { solutionEfficiency } from "@/features/timer/lib/timerAnalysis";
 import { wcaTimerComparison } from "@/features/wca/lib/wcaTimerComparison";
 import { useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
+import { useShareRecords } from "@/features/community";
 import { readStoredValue, writeStoredValue } from "@/lib/browserStorage";
 import { randomThreeByThreeScramble } from "@/lib/cubeScramble";
 import { haptic, useWakeLock } from "@/lib/touchFeedback";
@@ -134,6 +135,7 @@ export default function TimerLab() {
     staleTime: 30_000,
     retry: false,
   }));
+  const shareRecords = useShareRecords(Boolean(accountQuery.data));
   const wcaProfileQuery = useQuery(trpc.cfopAccount.wca.profile.queryOptions(undefined, {
     enabled: Boolean(accountQuery.data?.wcaId),
     staleTime: 10 * 60 * 1000,
@@ -476,7 +478,10 @@ export default function TimerLab() {
       source,
       ...(activeSessionId !== DEFAULT_SESSION_ID ? { sessionId: activeSessionId } : {}),
     });
-    announceRecords(detectPersonalRecords(statEntries, item));
+    const records = detectPersonalRecords(statEntries, item);
+    announceRecords(records);
+    // Lượt luyện tập (chỉ cross, chỉ F2L...) có trộn riêng nên không tính là PB thật.
+    shareRecords(eventId, statEntries.length, records, item.tags.length > 0);
     setEntries(previous => [item, ...previous].slice(0, 500));
     void nextScramble(false);
   };

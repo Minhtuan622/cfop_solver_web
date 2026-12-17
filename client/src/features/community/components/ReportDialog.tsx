@@ -20,14 +20,26 @@ import { useTRPC } from "@/lib/trpc";
 export const REPORT_REASONS = ["spam", "harassment", "inappropriate", "impersonation", "other"] as const;
 type ReportReason = (typeof REPORT_REASONS)[number];
 
+export type ReportTargetType = "account" | "post" | "comment";
+
+const REPORT_TITLE: Record<ReportTargetType, string> = {
+  account: "community.report.title",
+  post: "community.report.titlePost",
+  comment: "community.report.titleComment",
+};
+
 export function ReportDialog({
   open,
-  accountId,
+  targetType = "account",
+  targetId,
   name,
   onClose,
 }: {
   open: boolean;
-  accountId: number;
+  /** Báo cáo một người, một bài trên bảng tin hay một bình luận. */
+  targetType?: ReportTargetType;
+  targetId: number;
+  /** Tên người đứng sau thứ bị báo cáo. */
   name: string;
   onClose: () => void;
 }) {
@@ -49,14 +61,14 @@ export function ReportDialog({
     <Dialog open={open} onOpenChange={next => { if (!next) onClose(); }}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{t("community.report.title", { name })}</DialogTitle>
+          <DialogTitle>{t(REPORT_TITLE[targetType], { name })}</DialogTitle>
           <DialogDescription>{t("community.report.detail", { name })}</DialogDescription>
         </DialogHeader>
         <form
           className="flex flex-col gap-4"
           onSubmit={event => {
             event.preventDefault();
-            report.mutate({ targetType: "account", targetId: accountId, reason, details: details.trim() });
+            report.mutate({ targetType, targetId, reason, details: details.trim() });
           }}
         >
           <Field id="community-report-reason" label={t("community.report.reason")}>

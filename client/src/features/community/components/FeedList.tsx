@@ -1,0 +1,99 @@
+import { useState } from "react";
+import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { FEED_TEXT_MAX } from "@shared/feed";
+import { Button } from "@/components/ui/Button";
+import { Textarea } from "@/components/ui/FormControls";
+import { Newspaper } from "@/components/ui/Icon";
+import { EmptyState, PendingButton, StatusFeedback } from "@/components/ui/StudioUI";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { errorMessage } from "@/lib/apiError";
+import { useTRPC } from "@/lib/trpc";
+import { FeedPost } from "./FeedPost";
+
+export type FeedSource = { kind: "home" } | { kind: "explore" } | { kind: "account"; accountId: number; self?: boolean };
+
+/** Ô viết bài chỉ có lời nhắn, đặt trên đầu bảng tin. */
+export function FeedComposer() {
+  const { t } = useLanguage();
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  const [text, setText] = useState("");
+  const create = useMutation(trpc.feed.create.mutationOptions({
+    onSuccess: () => {
+      setText("");
+      toast.success(t("feed.toast.posted"));
+      void queryClient.invalidateQueries(trpc.feed.pathFilter());
+    },
+    onError: error => toast.error(errorMessage(error, t)),
+  }));
+  return (
+    <form
+      className="flex flex-col gap-3 rounded-card bg-surface p-4 sm:p-5"
+      onSubmit={event => {
+        event.preventDefault();
+        const value = text.trim();
+        if (value) create.mutate({ text: value });
+      }}
+    >
+      <Textarea
+        id="feed-composer"
+        aria-label={t("feed.composer.label")}
+        placeholder={t("feed.composer.placeholder")}
+        rows={2}
+        maxLength={FEED_TEXT_MAX}
+        value={text}
+        onChange={event => setText(event.target.value)}
+        disabled={create.isPending}
+      />
+      <div className="flex items-center justify-between gap-3">
+        <span className="text-xs text-muted tabular-nums">{text.length ? `${text.length}/${FEED_TEXT_MAX}` : ""}</span>
+        <PendingButton type="submit" variant="primary" size="md" pending={create.isPending} disabled={!text.trim()}>
+          {t("feed.composer.submit")}
+        </PendingButton>
+      </div>
+    </form>
+  );
+}
+
+function useFeedQuery(source: FeedSource) {
+  const trpc = useTRPC();
+  const options = { getNextPageParam: (last: { nextCursor: number | null }) => last.nextCursor ?? undefined, staleTime: 15_000 };
+  const home = useInfiniteQuery({ ...trpc.feed.home.infiniteQueryOptions({}, options), enabled: source.kind === "home" });
+  const explore = useInfiniteQuery({ ...trpc.feed.explore.infiniteQueryOptions({}, options), enabled: source.kind === "explore" });
+  const account = useInfiniteQuery({
+    ...trpc.feed.account.infiniteQueryOptions({ accountId: source.kind === "account" ? source.accountId : 0 }, options),
+    enabled: source.kind === "account",
+  });
+  return source.kind === "home" ? home : source.kind === "explore" ? explore : account;
+}
+
+export function FeedList({ source, signedIn }: { source: FeedSource; signedIn: boolean }) {
+  const { t } = useLanguage();
+  const feed = useFeedQuery(source);
+  const posts = feed.data?.pages.flatMap(page => page.posts) ?? [];
+
+  if (feed.isPending) return <EmptyState flat title={t("community.loading")} />;
+  if (feed.isError)
+    return <StatusFeedback tone="danger" onRetry={() => void feed.refetch()}>{errorMessage(feed.error, t)}</StatusFeedback>;
+  if (!posts.length) {
+    const empty = source.kind === "account" ? (source.self ? "self" : "account") : source.kind;
+    return <EmptyState icon={<Newspaper />} title={t(`feed.empty.${empty}.title`)} description={t(`feed.empty.${empty}.detail`)} />;
+  }
+  return (
+    <div className="flex flex-col gap-3 sm:gap-4">
+      {posts.map(post => <FeedPost key={post.id} post={post} signedIn={signedIn} />)}
+      {feed.hasNextPage ? (
+        <Button
+          type="button"
+          variant="secondary"
+          className="self-center"
+          disabled={feed.isFetchingNextPage}
+          onClick={() => void feed.fetchNextPage()}
+        >
+          {t(feed.isFetchingNextPage ? "community.loading" : "feed.more")}
+        </Button>
+      ) : null}
+    </div>
+  );
+}

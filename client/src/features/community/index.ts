@@ -4,3 +4,8 @@ export * from "./components/PersonRow";
 export * from "./components/RelationshipActions";
 export * from "./components/ReportDialog";
 export * from "./components/FriendsPanel";
+export * from "./components/FeedPost";
+export * from "./components/FeedList";
+export * from "./lib/feedFormat";
+export * from "./lib/communityTabs";
+export * from "./lib/useShareRecords";

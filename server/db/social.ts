@@ -15,6 +15,7 @@ export type SocialPrivacy = {
   isPrivate: boolean;
   messagePolicy: MessagePolicy;
   activityVisibility: ActivityVisibility;
+  autoPostAchievements: boolean;
 };
 
 /** Những gì hiện được về một người trong danh sách: không có email hay thông tin riêng. */
@@ -68,6 +69,7 @@ export async function findSocialAccount(id: number) {
     province: cfopAccounts.province,
     messagePolicy: cfopAccounts.messagePolicy,
     activityVisibility: cfopAccounts.activityVisibility,
+    autoPostAchievements: cfopAccounts.autoPostAchievements,
     createdAt: cfopAccounts.createdAt,
   }).from(cfopAccounts).where(eq(cfopAccounts.id, id)).limit(1))[0];
   if (!row) return null;
@@ -86,10 +88,12 @@ export async function getSocialPrivacy(accountId: number): Promise<SocialPrivacy
     isPrivate: account.isPrivate,
     messagePolicy: account.messagePolicy,
     activityVisibility: account.activityVisibility,
+    autoPostAchievements: account.autoPostAchievements,
   };
 }
 
-export async function updateSocialPrivacy(accountId: number, patch: SocialPrivacy) {
+/** Bản app cũ chưa gửi autoPostAchievements: bỏ trống thì giữ nguyên giá trị đang có. */
+export async function updateSocialPrivacy(accountId: number, patch: Omit<SocialPrivacy, "autoPostAchievements"> & { autoPostAchievements?: boolean }) {
   const db = await requireDb();
   await db.update(cfopAccounts).set({ ...patch, updatedAt: new Date() }).where(eq(cfopAccounts.id, accountId));
   sessionAccountCache.invalidateAccount(accountId);
@@ -422,7 +426,7 @@ export async function mutualFriendCounts(accountId: number, others: number[]) {
   return new Map(rows.map(row => [row.accountId, Number(row.n)]));
 }
 
-export type ReportTargetType = "account" | "comment" | "group" | "message";
+export type ReportTargetType = "account" | "post" | "comment" | "group" | "message";
 
 export async function findOpenReport(reporterId: number, targetType: ReportTargetType, targetId: number) {
   const db = await requireDb();

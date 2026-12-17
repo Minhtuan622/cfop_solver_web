@@ -7,3 +7,4 @@ export * from "./db/alerts";
 export * from "./db/daily";
 export * from "./db/algorithms";
 export * from "./db/social";
+export * from "./db/feed";

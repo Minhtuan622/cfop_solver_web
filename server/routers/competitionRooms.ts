@@ -17,10 +17,12 @@ import {
   setCompetitionRoomHost,
 } from "../db";
 import { publishCompetitionEvent } from "../services/competitionEventBus";
+import { postCompetitionFinished } from "../services/feedAchievements";
 import { createRoomInput, roomCodeInput } from "./inputs";
 import {
   competitionHistory,
   competitionRoomState,
+  finalRoomStandings,
   requireCompetitionMember,
   requireCompetitionRoom,
 } from "./competitionShared";
@@ -192,6 +194,7 @@ export const roomProcedures = {
       await finishCompetitionRoom(room.id);
       publishCompetitionEvent(room.id, "room");
       leaderboardCache.invalidate();
+      void postCompetitionFinished(room, () => finalRoomStandings(room));
       return { success: true } as const;
     }),
   rematch: cfopAccountProcedure

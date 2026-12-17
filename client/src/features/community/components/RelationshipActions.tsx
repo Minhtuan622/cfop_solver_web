@@ -192,7 +192,7 @@ export function RelationshipActions({
         onClose={() => setConfirm(null)}
         onConfirm={() => actions.unfriend.mutate(target, { onSuccess: () => setConfirm(null) })}
       />
-      <ReportDialog open={reporting} accountId={person.id} name={name} onClose={() => setReporting(false)} />
+      <ReportDialog open={reporting} targetId={person.id} name={name} onClose={() => setReporting(false)} />
     </>
   );
 }
