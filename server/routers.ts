@@ -11,6 +11,7 @@ import { feedbackRouter } from "./routers/feedback";
 import { socialRouter } from "./routers/social";
 import { feedRouter } from "./routers/feed";
 import { friendsRouter } from "./routers/friends";
+import { groupsRouter } from "./routers/groups";
 
 export const appRouter = router({
   cfopAccount: accountRouter,
@@ -25,6 +26,7 @@ export const appRouter = router({
   social: socialRouter,
   feed: feedRouter,
   friends: friendsRouter,
+  groups: groupsRouter,
 });
 
 export type AppRouter = typeof appRouter;

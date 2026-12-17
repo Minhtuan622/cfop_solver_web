@@ -36,6 +36,7 @@ import {
   unblockAccount,
   updateSocialPrivacy,
   findFeedComment,
+  findGroup,
   findVisibleFeedPost,
 } from "../db";
 import { cfopAccountProcedure, publicProcedure, rateLimitMiddleware, router } from "../_core/trpc";
@@ -67,8 +68,9 @@ async function requireReachable(viewerId: number, targetId: number) {
 const TARGET_GONE = "Nội dung này không còn nữa.";
 
 /** Người đứng sau thứ bị báo cáo, hoặc null khi nó không còn hay người báo cáo không xem được. */
-async function reportTargetAuthor(targetType: "account" | "post" | "comment", targetId: number, viewerId: number) {
+async function reportTargetAuthor(targetType: "account" | "post" | "comment" | "group", targetId: number, viewerId: number) {
   if (targetType === "account") return (await findSocialAccount(targetId)) ? targetId : null;
+  if (targetType === "group") return (await findGroup(targetId))?.ownerId ?? null;
   if (targetType === "post") return (await findVisibleFeedPost(targetId, viewerId))?.accountId ?? null;
   const comment = await findFeedComment(targetId);
   if (!comment || comment.hiddenAt) return null;
@@ -226,7 +228,7 @@ export const socialRouter = router({
 
   report: cfopAccountProcedure
     .input(z.object({
-      targetType: z.enum(["account", "post", "comment"]),
+      targetType: z.enum(["account", "post", "comment", "group"]),
       targetId: z.number().int().positive(),
       reason: z.enum(REPORT_REASONS),
       details: z.string().trim().max(500, "Mô tả tối đa 500 ký tự.").default(""),

@@ -12,3 +12,4 @@ export * from "./components/RoomInvites";
 export * from "./lib/feedFormat";
 export * from "./lib/communityTabs";
 export * from "./lib/useShareRecords";
+export * from "./components/Groups";

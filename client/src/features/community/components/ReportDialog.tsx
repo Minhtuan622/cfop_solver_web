@@ -20,12 +20,13 @@ import { useTRPC } from "@/lib/trpc";
 export const REPORT_REASONS = ["spam", "harassment", "inappropriate", "impersonation", "other"] as const;
 type ReportReason = (typeof REPORT_REASONS)[number];
 
-export type ReportTargetType = "account" | "post" | "comment";
+export type ReportTargetType = "account" | "post" | "comment" | "group";
 
 const REPORT_TITLE: Record<ReportTargetType, string> = {
   account: "community.report.title",
   post: "community.report.titlePost",
   comment: "community.report.titleComment",
+  group: "community.report.titleGroup",
 };
 
 export function ReportDialog({

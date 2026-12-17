@@ -1,9 +1,11 @@
-import { and, desc, eq, inArray, isNull, lt, or, sql, type SQL } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull, isNull, lt, or, sql, type SQL } from "drizzle-orm";
 import {
   cfopAccounts,
   cfopFeedComments,
   cfopFeedLikes,
   cfopFeedPosts,
+  cfopGroupMembers,
+  cfopGroups,
   cfopSocialBlocks,
   cfopSocialFollows,
   cfopSocialFriendships,
@@ -17,7 +19,11 @@ export const FEED_PAGE_SIZE = 20;
 export const COMMENT_PAGE_SIZE = 30;
 
 export type FeedPostKind = "pb" | "competition" | "streak" | "text";
-export type FeedScope = { kind: "home"; viewerId: number } | { kind: "explore"; viewerId: number | null } | { kind: "account"; viewerId: number | null; accountId: number };
+export type FeedScope =
+  | { kind: "home"; viewerId: number }
+  | { kind: "explore"; viewerId: number | null }
+  | { kind: "account"; viewerId: number | null; accountId: number }
+  | { kind: "group"; viewerId: number | null; groupId: number };
 
 const authorSelect = {
   id: cfopAccounts.id,
@@ -27,7 +33,7 @@ const authorSelect = {
   isPrivate: cfopAccounts.isPrivate,
 };
 
-function blockedEitherWay(viewerId: number, authorColumn: SQL | typeof cfopAccounts.id) {
+export function blockedEitherWay(viewerId: number, authorColumn: SQL | typeof cfopAccounts.id) {
   return sql`exists (select 1 from ${cfopSocialBlocks} where (${cfopSocialBlocks.blockerId} = ${viewerId} and ${cfopSocialBlocks.blockedId} = ${authorColumn}) or (${cfopSocialBlocks.blockerId} = ${authorColumn} and ${cfopSocialBlocks.blockedId} = ${viewerId}))`;
 }
 
@@ -60,11 +66,26 @@ export function activityVisibleTo(viewerId: number | null): SQL {
   )!;
 }
 
+/**
+ * Bài trong nhóm: người chặn nhau không thấy bài của nhau; nhóm mở thì ai cũng đọc được,
+ * nhóm cần lời mời thì chỉ thành viên. Bài trong nhóm không theo quyền xem hoạt động của từng người
+ * vì người đăng đã chọn đăng vào nhóm.
+ */
+function groupPostVisibleTo(viewerId: number | null): SQL {
+  const open = eq(cfopGroups.joinPolicy, "open");
+  if (viewerId === null) return open;
+  const member = sql`exists (select 1 from ${cfopGroupMembers} where ${cfopGroupMembers.groupId} = ${cfopFeedPosts.groupId} and ${cfopGroupMembers.accountId} = ${viewerId})`;
+  return and(sql`not ${blockedEitherWay(viewerId, cfopAccounts.id)}`, or(open, member))!;
+}
+
 function scopeFilter(scope: FeedScope): SQL {
-  if (scope.kind === "account") return eq(cfopFeedPosts.accountId, scope.accountId);
-  if (scope.kind === "explore") return and(eq(cfopAccounts.activityVisibility, "everyone"), eq(cfopAccounts.isPrivate, false))!;
+  if (scope.kind === "group") return eq(cfopFeedPosts.groupId, scope.groupId);
+  // Bài trong nhóm chỉ hiện ở bảng tin của nhóm.
+  const personal = isNull(cfopFeedPosts.groupId);
+  if (scope.kind === "account") return and(personal, eq(cfopFeedPosts.accountId, scope.accountId))!;
+  if (scope.kind === "explore") return and(personal, eq(cfopAccounts.activityVisibility, "everyone"), eq(cfopAccounts.isPrivate, false))!;
   // Bảng tin: bài của mình, của bạn bè và của người mình theo dõi.
-  return or(eq(cfopFeedPosts.accountId, scope.viewerId), isFriend(scope.viewerId), isApprovedFollower(scope.viewerId))!;
+  return and(personal, or(eq(cfopFeedPosts.accountId, scope.viewerId), isFriend(scope.viewerId), isApprovedFollower(scope.viewerId)))!;
 }
 
 function likedBy(viewerId: number | null) {
@@ -105,10 +126,11 @@ export async function listFeedPosts(scope: FeedScope, cursor: number | null, lim
   })
     .from(cfopFeedPosts)
     .innerJoin(cfopAccounts, eq(cfopFeedPosts.accountId, cfopAccounts.id))
+    .leftJoin(cfopGroups, eq(cfopGroups.id, cfopFeedPosts.groupId))
     .where(and(
       isNull(cfopFeedPosts.hiddenAt),
       scopeFilter(scope),
-      activityVisibleTo(viewerId),
+      scope.kind === "group" ? groupPostVisibleTo(viewerId) : activityVisibleTo(viewerId),
       cursor !== null ? lt(cfopFeedPosts.id, cursor) : undefined,
     ))
     .orderBy(desc(cfopFeedPosts.id))
@@ -119,10 +141,18 @@ export async function listFeedPosts(scope: FeedScope, cursor: number | null, lim
 /** Một bài nếu người xem được thấy nó, kèm tác giả; null nếu không có hoặc không được thấy. */
 export async function findVisibleFeedPost(postId: number, viewerId: number | null) {
   const db = await requireDb();
-  const row = (await db.select({ id: cfopFeedPosts.id, accountId: cfopFeedPosts.accountId })
+  const row = (await db.select({ id: cfopFeedPosts.id, accountId: cfopFeedPosts.accountId, groupId: cfopFeedPosts.groupId })
     .from(cfopFeedPosts)
     .innerJoin(cfopAccounts, eq(cfopFeedPosts.accountId, cfopAccounts.id))
-    .where(and(eq(cfopFeedPosts.id, postId), isNull(cfopFeedPosts.hiddenAt), activityVisibleTo(viewerId)))
+    .leftJoin(cfopGroups, eq(cfopGroups.id, cfopFeedPosts.groupId))
+    .where(and(
+      eq(cfopFeedPosts.id, postId),
+      isNull(cfopFeedPosts.hiddenAt),
+      or(
+        and(isNull(cfopFeedPosts.groupId), activityVisibleTo(viewerId)),
+        and(isNotNull(cfopFeedPosts.groupId), groupPostVisibleTo(viewerId)),
+      ),
+    ))
     .limit(1))[0];
   return row ?? null;
 }
@@ -133,7 +163,7 @@ export async function findFeedPost(postId: number) {
 }
 
 /** Thêm bài; trả về id, hoặc null khi thành tích này đã được đăng (trùng dedupeKey). */
-export async function insertFeedPost(values: { accountId: number; kind: FeedPostKind; details: unknown; text: string; dedupeKey: string | null }) {
+export async function insertFeedPost(values: { accountId: number; kind: FeedPostKind; details: unknown; text: string; dedupeKey: string | null; groupId?: number | null }) {
   const db = await requireDb();
   if (values.dedupeKey) {
     const existing = await db.select({ id: cfopFeedPosts.id }).from(cfopFeedPosts)

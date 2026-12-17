@@ -10,6 +10,7 @@ import {
   FeedList,
   FriendsLeaderboard,
   FriendsPanel,
+  GroupsPanel,
   RoomInvites,
   initialCommunityTab,
   type CommunityTab,
@@ -91,6 +92,7 @@ function CommunityTabs({ signedIn }: { signedIn: boolean }) {
             </div>
           ) : <SignInPrompt />
         ) : null}
+        {tab === "groups" ? (signedIn ? <GroupsPanel /> : <SignInPrompt />) : null}
       </div>
     </section>
   );
