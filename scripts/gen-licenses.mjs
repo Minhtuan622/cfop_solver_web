@@ -37,15 +37,9 @@ for (const pkg of [
   ...list([]).filter(pkg => shippedDev(pkg.name)),
 ]) {
   if (byName.has(pkg.name)) continue;
+  // "Tên <email> (url)" → chỉ giữ phần tên đứng trước dấu < hoặc ( đầu tiên.
   const author =
-    typeof pkg.author === "string"
-      ? pkg.author
-          .replace(/\s*<[^>]*>/g, "")
-          .replace(/\s*\([^)]*\)/g, "")
-          // Bỏ hẳn mọi dấu < > còn sót (email viết thiếu dấu đóng), chỉ giữ tên.
-          .replace(/[<>]/g, "")
-          .trim()
-      : "";
+    typeof pkg.author === "string" ? pkg.author.split(/[<(]/)[0].trim() : "";
   const homepage =
     typeof pkg.homepage === "string" && /^https:\/\//.test(pkg.homepage)
       ? pkg.homepage
