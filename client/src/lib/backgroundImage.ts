@@ -211,7 +211,7 @@ export class BackgroundImageError extends Error {
   }
 }
 
-async function decode(source: Blob): Promise<ImageBitmap | HTMLImageElement> {
+export async function decode(source: Blob): Promise<ImageBitmap | HTMLImageElement> {
   if (typeof createImageBitmap === "function") {
     try {
       return await createImageBitmap(source, { imageOrientation: "from-image" });
@@ -230,7 +230,7 @@ async function decode(source: Blob): Promise<ImageBitmap | HTMLImageElement> {
   }
 }
 
-function sizeOf(image: ImageBitmap | HTMLImageElement): { width: number; height: number } {
+export function sizeOf(image: ImageBitmap | HTMLImageElement): { width: number; height: number } {
   return "naturalWidth" in image
     ? { width: image.naturalWidth, height: image.naturalHeight }
     : { width: image.width, height: image.height };
@@ -249,7 +249,7 @@ function draw(image: ImageBitmap | HTMLImageElement, longSide: number): HTMLCanv
   return canvas;
 }
 
-function encode(canvas: HTMLCanvasElement, quality: number): Promise<Blob> {
+export function encode(canvas: HTMLCanvasElement, quality: number): Promise<Blob> {
   return new Promise((resolve, reject) => {
     canvas.toBlob(
       webp => {
@@ -270,7 +270,7 @@ function paletteOf(image: ImageBitmap | HTMLImageElement): ImagePalette {
   return extractPalette(context.getImageData(0, 0, canvas.width, canvas.height).data);
 }
 
-function release(image: ImageBitmap | HTMLImageElement): void {
+export function release(image: ImageBitmap | HTMLImageElement): void {
   if ("close" in image) image.close();
 }
 

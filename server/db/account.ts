@@ -1,5 +1,5 @@
 import { and, desc, eq, gt, lt, ne } from "drizzle-orm";
-import { CfopAccount, cfopAccountBackgrounds, cfopAccountCloudStates, cfopAccountIdentities, cfopAccountSessions, cfopAccounts, cfopPasswordResetTokens, cfopWcaOauthStates } from "../../drizzle/schema";
+import { CfopAccount, cfopAccountAvatars, cfopAccountBackgrounds, cfopAccountCloudStates, cfopAccountIdentities, cfopAccountSessions, cfopAccounts, cfopPasswordResetTokens, cfopWcaOauthStates } from "../../drizzle/schema";
 import { requireDb, getDb } from "./core";
 import { cfopAccountPublicSelect, cfopAccountWcaSelect } from "./accountSelectors";
 import { SessionCache } from "../infrastructure/sessionCache";
@@ -278,6 +278,29 @@ export async function saveCfopAccountBackground(accountId: number, image: string
 export async function deleteCfopAccountBackground(accountId: number) {
   const db = await requireDb();
   await db.delete(cfopAccountBackgrounds).where(eq(cfopAccountBackgrounds.accountId, accountId));
+}
+
+export async function getCfopAccountAvatar(accountId: number) {
+  const db = await requireDb();
+  return (await db.select().from(cfopAccountAvatars).where(eq(cfopAccountAvatars.accountId, accountId)).limit(1))[0] ?? null;
+}
+
+/** Lưu ảnh và đặt mốc trên tài khoản; trả về tài khoản đã cập nhật để client đổi avatar ngay. */
+export async function saveCfopAccountAvatar(accountId: number, image: string) {
+  const db = await requireDb();
+  const previous = (await getCfopAccountAvatar(accountId))?.updatedAt ?? 0;
+  const updatedAt = Math.max(Date.now(), previous + 1);
+  await db.insert(cfopAccountAvatars).values({ accountId, image, updatedAt }).onDuplicateKeyUpdate({ set: { image, updatedAt } });
+  await db.update(cfopAccounts).set({ customAvatarAt: updatedAt }).where(eq(cfopAccounts.id, accountId));
+  sessionAccountCache.invalidateAccount(accountId);
+  return updatedAt;
+}
+
+export async function deleteCfopAccountAvatar(accountId: number) {
+  const db = await requireDb();
+  await db.delete(cfopAccountAvatars).where(eq(cfopAccountAvatars.accountId, accountId));
+  await db.update(cfopAccounts).set({ customAvatarAt: null }).where(eq(cfopAccounts.id, accountId));
+  sessionAccountCache.invalidateAccount(accountId);
 }
 
 export async function createCfopPasswordResetToken(accountId: number, tokenHash: string, expiresAt: Date) {

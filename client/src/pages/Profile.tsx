@@ -126,6 +126,29 @@ export default function Profile() {
     },
     onError: next => setError(errorMessage(next, t)),
   }));
+  const [avatarError, setAvatarError] = useState("");
+  const saveAvatar = useMutation(trpc.cfopAccount.avatar.save.mutationOptions());
+  const removeAvatar = useMutation(trpc.cfopAccount.avatar.remove.mutationOptions());
+  const saveAvatarImage = async (image: string) => {
+    setAvatarError("");
+    try {
+      await saveAvatar.mutateAsync({ image });
+      await queryClient.invalidateQueries(trpc.cfopAccount.me.queryFilter());
+      return true;
+    } catch (next) {
+      setAvatarError(errorMessage(next, t));
+      return false;
+    }
+  };
+  const removeAvatarImage = async () => {
+    setAvatarError("");
+    try {
+      await removeAvatar.mutateAsync();
+      await queryClient.invalidateQueries(trpc.cfopAccount.me.queryFilter());
+    } catch (next) {
+      setAvatarError(errorMessage(next, t));
+    }
+  };
   const changePassword = useMutation(trpc.cfopAccount.changePassword.mutationOptions({
     onSuccess: () => {
       setMessage(t("profile.passwordChanged"));
@@ -453,6 +476,7 @@ export default function Profile() {
         savePending={updateProfile.isPending}
         error={error}
         onSubmit={submitProfile}
+        avatar={{ pending: saveAvatar.isPending || removeAvatar.isPending, error: avatarError, onSave: saveAvatarImage, onRemove: removeAvatarImage }}
       />
       <WcaUnlinkDialog
         open={confirmUnlink}

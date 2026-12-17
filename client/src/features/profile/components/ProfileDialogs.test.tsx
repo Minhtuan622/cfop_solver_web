@@ -24,9 +24,17 @@ const editProps = {
   savePending: false,
   error: "",
   onSubmit: () => undefined,
+  avatar: { pending: false, error: "", onSave: async () => true, onRemove: () => undefined },
 };
 
 describe("hộp thoại chỉnh sửa hồ sơ", () => {
+  it("chỉ hiện nút Xóa ảnh khi đang dùng ảnh tự tải lên", () => {
+    const { rerender } = render(<ProfileEditDialog {...editProps} />);
+    expect(screen.queryByRole("button", { name: /Xóa ảnh|Remove photo/ })).toBeNull();
+    rerender(<ProfileEditDialog {...editProps} account={{ ...account, avatarUrl: "/api/avatar/7?v=1" }} />);
+    expect(screen.getByRole("button", { name: /Xóa ảnh|Remove photo/ })).toBeTruthy();
+  });
+
   it("mở ra với giá trị đã lưu và gửi đủ ba trường khi Lưu", () => {
     const onSubmit = vi.fn();
     render(<ProfileEditDialog {...editProps} onSubmit={onSubmit} />);

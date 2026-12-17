@@ -32,12 +32,17 @@ export type BackgroundImageCheck =
   | { ok: false; reason: "invalid" | "tooLarge" };
 
 export function checkBackgroundImage(dataUrl: string): BackgroundImageCheck {
-  if (dataUrl.length > BACKGROUND_IMAGE_MAX_DATA_URL_LENGTH) return { ok: false, reason: "tooLarge" };
+  return checkRasterDataUrl(dataUrl, BACKGROUND_IMAGE_MAX_BYTES);
+}
+
+/** Kiểm data URL ảnh raster (webp/jpeg/png) không quá maxBytes; dùng chung cho ảnh nền và avatar. */
+export function checkRasterDataUrl(dataUrl: string, maxBytes: number): BackgroundImageCheck {
+  if (dataUrl.length > Math.ceil(maxBytes / 3) * 4 + 64) return { ok: false, reason: "tooLarge" };
   const match = DATA_URL_PATTERN.exec(dataUrl);
   if (!match) return { ok: false, reason: "invalid" };
   const mime = match[1] as BackgroundImageMime;
   const bytes = Buffer.from(match[2], "base64");
-  if (bytes.length > BACKGROUND_IMAGE_MAX_BYTES) return { ok: false, reason: "tooLarge" };
+  if (bytes.length > maxBytes) return { ok: false, reason: "tooLarge" };
   if (!matchesSignature(mime, bytes)) return { ok: false, reason: "invalid" };
   return { ok: true, mime, bytes: bytes.length };
 }
