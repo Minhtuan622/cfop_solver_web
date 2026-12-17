@@ -1,6 +1,7 @@
 import { LanguageSwitcher } from "@/components/nav/LanguageSwitcher";
 import { ThemeSwitcher } from "@/components/nav/ThemeSwitcher";
 import { ColorCustomizer } from "./ColorCustomizer";
+import { BackgroundImageSetting } from "./BackgroundImageSetting";
 import { SettingRow } from "./SettingRow";
 import { SettingSheetRow } from "./SettingSheetRow";
 import { LayoutSettingsSection } from "./LayoutSettingsSection";
@@ -66,9 +67,14 @@ export function AppearanceSettingsGroup() {
     return (
       <div className="flex flex-col gap-4">
         <SectionCard title={t("settings.group.appearance")}>
-          <SettingSheetRow label={t("settings.colors")} help={t("settings.colorsHelp")}>
-            {() => <ColorCustomizer />}
-          </SettingSheetRow>
+          <div className="flex flex-col gap-2">
+            <SettingSheetRow label={t("settings.colors")} help={t("settings.colorsHelp")}>
+              {() => <ColorCustomizer />}
+            </SettingSheetRow>
+            <SettingSheetRow label={t("settings.background")} help={t("settings.backgroundHelp")}>
+              {() => <BackgroundImageSetting />}
+            </SettingSheetRow>
+          </div>
         </SectionCard>
         <LayoutSettingsSection />
       </div>
@@ -101,6 +107,13 @@ export function AppearanceSettingsGroup() {
             <p className="mb-0 mt-0.5 text-xs leading-relaxed text-muted">{t("settings.colorsHelp")}</p>
           </div>
           <ColorCustomizer />
+        </div>
+        <div className="flex flex-col gap-3">
+          <div>
+            <p className="mb-0 text-sm font-medium text-ink">{t("settings.background")}</p>
+            <p className="mb-0 mt-0.5 text-xs leading-relaxed text-muted">{t("settings.backgroundHelp")}</p>
+          </div>
+          <BackgroundImageSetting />
         </div>
       </div>
     </SectionCard>

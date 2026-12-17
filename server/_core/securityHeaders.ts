@@ -10,7 +10,8 @@ export function securityHeaders() {
         baseUri: ["'self'"],
         fontSrc: ["'self'", "https:", "data:"],
         frameAncestors: ["'self'"],
-        imgSrc: ["'self'", "data:", "https:"],
+        // blob: cho ảnh nền người dùng tự tải lên (giữ trong IndexedDB rồi vẽ qua blob: URL).
+        imgSrc: ["'self'", "data:", "https:", "blob:"],
         // Trang Phân tích video phát file người dùng chọn qua blob: URL (không tải lên máy chủ).
         mediaSrc: ["'self'", "blob:"],
         // Phân tích video nhúng trình phát YouTube (youtube-nocookie) qua IFrame API.

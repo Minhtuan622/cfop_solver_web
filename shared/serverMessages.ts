@@ -34,6 +34,8 @@ export const serverMessageKeys: Record<string, string> = {
   "Công thức này đã bị ẩn khỏi danh sách cộng đồng nên không chia sẻ lại được. Bạn vẫn dùng được nó làm công thức riêng.": "algorithm.error.hidden",
 
   "Dữ liệu đồng bộ quá lớn. Hãy xuất backup cục bộ trước.": "profile.errorSyncTooLarge",
+  "Ảnh nền không hợp lệ. Hãy chọn ảnh JPG, PNG hoặc WebP.": "settings.background.errorInvalid",
+  "Ảnh nền quá lớn. Hãy chọn ảnh nhỏ hơn.": "settings.background.errorTooLarge",
 
   "Mật khẩu cần ít nhất 10 ký tự.": "common.error.passwordTooShort",
   "Mật khẩu quá dài.": "common.error.passwordTooLong",

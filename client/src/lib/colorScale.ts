@@ -63,7 +63,7 @@ export function normalizeHex(value: string): string | null {
   return short ? `#${short[1]}${short[1]}${short[2]}${short[2]}${short[3]}${short[3]}` : null;
 }
 
-type Oklch = { l: number; c: number; h: number };
+export type Oklch = { l: number; c: number; h: number };
 
 function toLinear(channel: number): number {
   return channel <= 0.04045 ? channel / 12.92 : Math.pow((channel + 0.055) / 1.055, 2.4);
@@ -82,8 +82,16 @@ function hexToRgb(hex: string): [number, number, number] {
   ];
 }
 
-function hexToOklch(hex: string): Oklch {
-  const [r, g, b] = hexToRgb(hex).map(value => toLinear(value / 255));
+export function hexToOklch(hex: string): Oklch {
+  const [r, g, b] = hexToRgb(hex);
+  return rgbToOklch(r, g, b);
+}
+
+/** Đổi một điểm ảnh sRGB (0–255 mỗi kênh) sang OKLCH; h tính bằng radian. */
+export function rgbToOklch(red: number, green: number, blue: number): Oklch {
+  const r = toLinear(red / 255);
+  const g = toLinear(green / 255);
+  const b = toLinear(blue / 255);
   const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
   const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
   const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
@@ -110,7 +118,7 @@ function inGamut(color: Oklch): boolean {
   return linearRgb(color).every(channel => channel >= -0.0005 && channel <= 1.0005);
 }
 
-function oklchToHex(color: Oklch): string {
+export function oklchToHex(color: Oklch): string {
   let { c } = color;
   if (!inGamut({ ...color, c })) {
     let low = 0;

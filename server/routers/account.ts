@@ -5,11 +5,12 @@ import { configuredGoogleClientId, verifyGoogleIdToken } from "../services/googl
 import { configuredFacebookApp, verifyFacebookAccessToken } from "../services/facebookAuth";
 import { clearCfopAccountBrowserSession, createCfopAccountBrowserSession, currentSessionTokenHash, hashPassword, hashSessionToken, normalizeEmail, verifyPassword } from "../services/cfopAccountAuth";
 import { passwordResetEmailConfigured, sendCfopPasswordResetEmail } from "../services/cfopPasswordResetMail";
-import { listCfopAccountSessions, revokeCfopAccountSessionById, revokeOtherCfopAccountSessions, createCfopAccount, createCfopPasswordResetToken, consumeCfopPasswordResetToken, findCfopAccountByEmail, findCfopAccountPublicById, getCfopAccountCloudState, markCfopAccountSignedIn, saveCfopAccountCloudState, updateCfopAccountPassword, updateCfopAccountProfile, deleteCfopAccount, findCfopIdentity, linkCfopIdentity, unlinkCfopIdentity, listCfopIdentities, type OAuthProvider } from "../db";
+import { listCfopAccountSessions, revokeCfopAccountSessionById, revokeOtherCfopAccountSessions, createCfopAccount, createCfopPasswordResetToken, consumeCfopPasswordResetToken, findCfopAccountByEmail, findCfopAccountPublicById, getCfopAccountCloudState, getCfopAccountBackground, getCfopAccountBackgroundUpdatedAt, saveCfopAccountBackground, deleteCfopAccountBackground, markCfopAccountSignedIn, saveCfopAccountCloudState, updateCfopAccountPassword, updateCfopAccountProfile, deleteCfopAccount, findCfopIdentity, linkCfopIdentity, unlinkCfopIdentity, listCfopIdentities, type OAuthProvider } from "../db";
 import type { GoogleIdentity } from "../services/googleAuth";
 import type { FacebookIdentity } from "../services/facebookAuth";
 import { cfopAccountProcedure, publicProcedure, rateLimitMiddleware, router } from "../_core/trpc";
 import { accountWcaRouter } from "./wca";
+import { BACKGROUND_IMAGE_INVALID_MESSAGE, BACKGROUND_IMAGE_MAX_DATA_URL_LENGTH, BACKGROUND_IMAGE_TOO_LARGE_MESSAGE, checkBackgroundImage } from "../services/backgroundImage";
 import { cloudStateInput, credentialsInput, passwordInput, profileInput } from "./inputs";
 
 function emailSubject(input: unknown) {
@@ -146,6 +147,35 @@ export const accountRouter = router({
         }
         throw error;
       }
+    }),
+  }),
+  background: router({
+    // knownUpdatedAt là mốc client đang giữ: trùng thì chỉ trả mốc, không gửi lại cả ảnh.
+    get: cfopAccountProcedure
+      .input(z.object({ knownUpdatedAt: z.number().int().nonnegative().nullable() }))
+      .query(async ({ ctx, input }) => {
+        const updatedAt = await getCfopAccountBackgroundUpdatedAt(ctx.cfopAccount.id);
+        if (updatedAt === null) return { updatedAt: null, image: null };
+        if (updatedAt === input.knownUpdatedAt) return { updatedAt, image: null };
+        const row = await getCfopAccountBackground(ctx.cfopAccount.id);
+        return row ? { updatedAt: row.updatedAt, image: row.image } : { updatedAt: null, image: null };
+      }),
+    save: cfopAccountProcedure
+      .input(z.object({ image: z.string().min(1).max(BACKGROUND_IMAGE_MAX_DATA_URL_LENGTH, BACKGROUND_IMAGE_TOO_LARGE_MESSAGE) }))
+      .use(rateLimitMiddleware("backgroundUpload", () => ""))
+      .mutation(async ({ ctx, input }) => {
+        const check = checkBackgroundImage(input.image);
+        if (!check.ok) {
+          throw new TRPCError({
+            code: check.reason === "tooLarge" ? "PAYLOAD_TOO_LARGE" : "BAD_REQUEST",
+            message: check.reason === "tooLarge" ? BACKGROUND_IMAGE_TOO_LARGE_MESSAGE : BACKGROUND_IMAGE_INVALID_MESSAGE,
+          });
+        }
+        return { updatedAt: await saveCfopAccountBackground(ctx.cfopAccount.id, input.image) };
+      }),
+    remove: cfopAccountProcedure.mutation(async ({ ctx }) => {
+      await deleteCfopAccountBackground(ctx.cfopAccount.id);
+      return { updatedAt: null };
     }),
   }),
   changePassword: cfopAccountProcedure.input(z.object({ currentPassword: passwordInput, newPassword: passwordInput })).mutation(async ({ ctx, input }) => {

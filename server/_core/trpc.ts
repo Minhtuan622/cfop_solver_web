@@ -108,6 +108,11 @@ export const AUTH_RATE_LIMITS = {
     address: { limit: 5, windowMs: 60 * MINUTE },
     subject: null,
   },
+  // Mỗi lần tải ảnh nền ghi tới 2 MB vào MySQL; người dùng thật đổi ảnh vài lần là cùng.
+  backgroundUpload: {
+    address: { limit: 30, windowMs: 60 * MINUTE },
+    subject: null,
+  },
 } as const satisfies Record<
   string,
   { address: RateLimitRule; subject: RateLimitRule | null }

@@ -15,6 +15,7 @@ describe("the body limit of a request path", () => {
 
   it("raises the limit for the procedures that carry user content", () => {
     expect(jsonBodyLimit("/api/trpc/cfopAccount.cloudState.save")).toBe(LARGE_BODY_LIMIT);
+    expect(jsonBodyLimit("/api/trpc/cfopAccount.background.save")).toBe(LARGE_BODY_LIMIT);
   });
 
   it("raises the limit when a batched call names one large procedure", () => {
