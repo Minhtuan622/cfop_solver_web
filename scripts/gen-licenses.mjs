@@ -42,6 +42,8 @@ for (const pkg of [
       ? pkg.author
           .replace(/\s*<[^>]*>/g, "")
           .replace(/\s*\([^)]*\)/g, "")
+          // Bỏ hẳn mọi dấu < > còn sót (email viết thiếu dấu đóng), chỉ giữ tên.
+          .replace(/[<>]/g, "")
           .trim()
       : "";
   const homepage =
