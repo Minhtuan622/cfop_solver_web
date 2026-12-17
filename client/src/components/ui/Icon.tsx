@@ -12,6 +12,7 @@ import {
   Calculator as CalculatorGlyph,
   Heart as HeartGlyph,
   ScrollText as ScrollTextGlyph,
+  CircleHelp as CircleHelpGlyph,
   MoreHorizontal as MoreHorizontalGlyph,
   Palette as PaletteGlyph,
   ArrowDown as ArrowDownGlyph,
@@ -236,6 +237,7 @@ export const Unlink = icon(UnlinkGlyph);
 export const Calculator = icon(CalculatorGlyph);
 export const Heart = icon(HeartGlyph);
 export const ScrollText = icon(ScrollTextGlyph);
+export const CircleHelp = icon(CircleHelpGlyph);
 export const MoreHorizontal = icon(MoreHorizontalGlyph);
 export const Palette = icon(PaletteGlyph);
 export const ArrowDown = icon(ArrowDownGlyph);

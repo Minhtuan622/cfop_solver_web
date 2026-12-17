@@ -31,11 +31,11 @@ describe("trang thông tin", () => {
     expect(screen.getAllByRole("link", { name: /Mở trên GitHub/ })).toHaveLength(2);
   });
 
-  it("Hướng dẫn: trang đầu có bốn nhóm, mỗi nhóm mở trang hướng dẫn riêng", () => {
+  it("Hướng dẫn: trang đầu có năm nhóm, mỗi nhóm mở trang hướng dẫn riêng", () => {
     renderPage(<Guide />);
     const toc = screen.getByRole("navigation", { name: "Mục lục" });
     expect(within(toc).getAllByRole("link").map(link => link.getAttribute("href"))).toEqual([
-      "/guide/learn", "/guide/practice", "/guide/compete", "/guide/wca",
+      "/guide/learn", "/guide/practice", "/guide/compete", "/guide/wca", "/guide/faq",
     ]);
   });
 
