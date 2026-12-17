@@ -20,6 +20,7 @@ vi.mock("@/lib/trpc", async () =>
       me: { useQuery: () => ({ data: { id: 1, displayName: "An", goalMs: null, wcaId: null }, isLoading: false }) },
       cloudState: { get: { useQuery: () => ({ data: undefined, isSuccess: false }) }, save: { useMutation: () => idle } },
       updateProfile: { useMutation: () => idle },
+      avatar: { save: { useMutation: () => idle }, remove: { useMutation: () => idle } },
       changePassword: { useMutation: () => idle },
       deleteAccount: { useMutation: () => idle },
       wca: {
