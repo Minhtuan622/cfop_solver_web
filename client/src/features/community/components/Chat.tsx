@@ -197,7 +197,7 @@ export function ChatThread({ conversationId, live, embedded = false }: { convers
   const seen = lastMine ? seenByCount(lastMine.id, info.reads) : 0;
 
   return (
-    <div className={cn("flex min-h-0 flex-col overflow-hidden rounded-card bg-surface", embedded ? "h-[32rem]" : "h-[calc(100dvh-13rem)] min-h-[24rem] sm:h-[calc(100dvh-14rem)]")}>
+    <div className={cn("flex min-h-0 flex-col overflow-hidden rounded-card bg-surface", embedded ? "h-[28rem] sm:h-[32rem]" : "h-[calc(100dvh-8.5rem)] min-h-[24rem] sm:h-[calc(100dvh-8rem)]")}>
       {embedded ? null : (
         <header className="flex items-center gap-3 bg-surface-2 px-4 py-3">
           {info.person ? (
@@ -289,7 +289,7 @@ export function ChatThread({ conversationId, live, embedded = false }: { convers
             rows={1}
             onChange={event => setDraft(event.target.value)}
             onKeyDown={onKeyDown}
-            className="max-h-32 min-h-10 flex-1 resize-none"
+            className="max-h-32 min-h-10 flex-1 !resize-none"
           />
           <PendingButton type="submit" variant="primary" pending={send.isPending} disabled={!draft.trim()} aria-label={t("chat.composer.send")}>
             <Send aria-hidden="true" />

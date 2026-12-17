@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/Button";
 import { Users } from "@/components/ui/Icon";
@@ -41,6 +41,10 @@ function CommunityTabs({ signedIn }: { signedIn: boolean }) {
   const { t } = useLanguage();
   const [tab, setTab] = useState<CommunityTab>(() => initialCommunityTab(window.location.search, signedIn));
   const live = useChatEvents(signedIn);
+  // Trên điện thoại thanh tab cuộn ngang, nên kéo tab đang chọn vào tầm nhìn (vd. mở thẳng ?tab=messages).
+  useEffect(() => {
+    document.getElementById(`community-tab-${tab}`)?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [tab]);
   const pick = (next: CommunityTab) => {
     setTab(next);
     const url = new URL(window.location.href);
