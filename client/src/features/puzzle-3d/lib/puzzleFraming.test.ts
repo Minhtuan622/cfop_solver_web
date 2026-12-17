@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { puzzleBaseRoll, puzzleDefaultYaw, puzzleInitialOrbit, puzzlePreviewBaseRoll, puzzlePreviewDistance, puzzlePreviewSetupAlgorithm } from "./puzzleFraming";
+import { puzzleBaseRoll, puzzleDefaultYaw, puzzleInitialOrbit, puzzlePreviewBaseRoll, puzzlePreviewDistance, puzzlePreviewSetupAlgorithm, puzzle2DSetupAlgorithm } from "./puzzleFraming";
 
 describe("Puzzle3DCanvas framing", () => {
   it("moves the default white U face of FTO to the viewer's left without rolling other puzzles", () => {
@@ -22,4 +22,11 @@ describe("Puzzle3DCanvas framing", () => {
     expect(puzzlePreviewSetupAlgorithm("fto", "R U' 2R")).toBe("R U' 2R");
   });
 
+  it("turns the 2D cube net with z2 so its colours match the recolored 3D view", () => {
+    expect(puzzle2DSetupAlgorithm("3x3x3", "R U R' U'")).toBe("z2 R U R' U'");
+    expect(puzzle2DSetupAlgorithm("3x3x3", "")).toBe("z2");
+    expect(puzzle2DSetupAlgorithm("4x4x4", "Rw U")).toBe("z2 Rw U");
+    expect(puzzle2DSetupAlgorithm("3x3x3", "R U", true)).toBe("R U");
+    expect(puzzle2DSetupAlgorithm("pyraminx", "R U")).toBe("R U");
+  });
 });
