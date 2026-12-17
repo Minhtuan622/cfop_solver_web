@@ -90,7 +90,7 @@ export function AlertSettingsDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{signedIn ? t("alerts.titleAll") : t("alerts.title")}</DialogTitle>
-          <DialogDescription>{t("alerts.description")}</DialogDescription>
+          <DialogDescription>{signedIn ? t("alerts.descriptionAll") : t("alerts.description")}</DialogDescription>
         </DialogHeader>
         <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-4 pb-4 sm:px-6">
           {signedIn ? <CommunitySection /> : null}

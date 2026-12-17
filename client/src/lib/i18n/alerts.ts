@@ -9,6 +9,10 @@ export const alertsWords: Dictionary = {
   "alerts.bellAllUnread": ["Thông báo, {count} chưa đọc", "Notifications, {count} unread"],
   "alerts.community.title": ["Cộng đồng", "Community"],
   "alerts.community.empty": ["Chưa có thông báo nào từ cộng đồng.", "No community notifications yet."],
+  "alerts.descriptionAll": [
+    "Phần Cộng đồng lưu theo tài khoản, các phần còn lại lưu trên thiết bị này. Bật thông báo đẩy để nhận cả khi không mở web.",
+    "Community choices are saved to your account, the rest on this device. Turn on push to get them even when the site is closed.",
+  ],
   "alerts.titleAll": ["Cài đặt thông báo", "Notification settings"],
   "alerts.section.community": ["Cộng đồng", "Community"],
   "alerts.community.hint": [
