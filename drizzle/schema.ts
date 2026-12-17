@@ -253,8 +253,10 @@ export const cfopAlertSubscriptions = mysqlTable("cfop_alert_subscriptions", {
   locale: varchar("locale", { length: 5 }).default("vi").notNull(),
   prefs: text("prefs").notNull(),
   lastEventId: int("lastEventId").default(0).notNull(),
+  // Tài khoản đang đăng nhập trên thiết bị khi bật thông báo đẩy; nhận thêm thông báo cộng đồng. Đăng xuất thì về null.
+  accountId: int("accountId").references(() => cfopAccounts.id, { onDelete: "set null" }),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
-}, (table) => [uniqueIndex("cfop_alert_subscriptions_endpoint_idx").on(table.endpoint)]);
+}, (table) => [uniqueIndex("cfop_alert_subscriptions_endpoint_idx").on(table.endpoint), index("cfop_alert_subscriptions_account_idx").on(table.accountId)]);
 
 export type CfopPushSubscription = typeof cfopPushSubscriptions.$inferSelect;
 
@@ -486,3 +488,31 @@ export const cfopConversationReads = mysqlTable("cfop_conversation_reads", {
   primaryKey({ columns: [table.conversationId, table.accountId] }),
   index("cfop_conversation_reads_account_idx").on(table.accountId),
 ]);
+
+/**
+ * Thông báo cộng đồng trong chuông. Những sự việc cùng groupKey (vd mọi lượt thích một bài) gộp vào một dòng:
+ * count đếm số lần từ lúc người nhận đọc lần trước, actorId là người gần nhất. refId là bài, nhóm, phòng hay cuộc trò chuyện.
+ */
+export const cfopNotifications = mysqlTable("cfop_notifications", {
+  id: int("id").autoincrement().primaryKey(),
+  accountId: int("accountId").notNull().references(() => cfopAccounts.id, { onDelete: "cascade" }),
+  kind: varchar("kind", { length: 16 }).notNull(),
+  groupKey: varchar("groupKey", { length: 48 }).notNull(),
+  actorId: int("actorId").notNull().references(() => cfopAccounts.id, { onDelete: "cascade" }),
+  refId: int("refId"),
+  count: int("count").default(1).notNull(),
+  snippet: varchar("snippet", { length: 160 }).default("").notNull(),
+  readAt: bigint("readAt", { mode: "number" }),
+  updatedAt: bigint("updatedAt", { mode: "number" }).notNull(),
+}, (table) => [
+  uniqueIndex("cfop_notifications_group_unique").on(table.accountId, table.groupKey),
+  index("cfop_notifications_recent_idx").on(table.accountId, table.updatedAt),
+  index("cfop_notifications_actor_idx").on(table.actorId),
+]);
+
+/** Loại thông báo cộng đồng người dùng đã tắt, cách nhau bằng dấu phẩy. Không có dòng là bật hết. */
+export const cfopNotificationSettings = mysqlTable("cfop_notification_settings", {
+  accountId: int("accountId").primaryKey().references(() => cfopAccounts.id, { onDelete: "cascade" }),
+  disabled: varchar("disabled", { length: 255 }).default("").notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});

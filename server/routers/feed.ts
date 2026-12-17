@@ -25,9 +25,11 @@ import {
   listFeedComments,
   listFeedPosts,
   setFeedLike,
+  hasFeedLike,
   type FeedPostRow,
 } from "../db";
 import { shareRecord } from "../services/feedAchievements";
+import { queueNotification } from "../services/notifications";
 import { cfopAccountProcedure, publicProcedure, rateLimitMiddleware, router } from "../_core/trpc";
 
 /** Bài chỉ có lời nhắn một người đăng được trong 24 giờ. */
@@ -160,9 +162,13 @@ export const feedRouter = router({
     .input(postInput.extend({ liked: z.boolean() }))
     .use(feedWrite)
     .mutation(async ({ ctx, input }) => {
-      const post = await requireVisiblePost(input.postId, ctx.cfopAccount.id);
-      await requireInteractable(post, ctx.cfopAccount.id);
-      return { likeCount: await setFeedLike(input.postId, ctx.cfopAccount.id, input.liked), liked: input.liked };
+      const me = ctx.cfopAccount.id;
+      const post = await requireVisiblePost(input.postId, me);
+      await requireInteractable(post, me);
+      const fresh = input.liked && !(await hasFeedLike(input.postId, me));
+      const likeCount = await setFeedLike(input.postId, me, input.liked);
+      if (fresh) queueNotification({ kind: "like", actorId: me, recipients: [post.accountId], refId: post.id, ref: { postGroupId: post.groupId ?? null } });
+      return { likeCount, liked: input.liked };
     }),
 
   comments: publicProcedure
@@ -193,6 +199,7 @@ export const feedRouter = router({
       if ((await countFeedCommentsSince(me, new Date(Date.now() - 60 * 60 * 1000))) >= MAX_COMMENTS_PER_HOUR)
         throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: "Bạn bình luận quá nhanh. Hãy nghỉ một lát rồi thử lại." });
       const id = await insertFeedComment({ postId: input.postId, accountId: me, content: input.content });
+      queueNotification({ kind: "comment", actorId: me, recipients: [post.accountId], refId: post.id, snippet: input.content, ref: { postGroupId: post.groupId ?? null } });
       return { id };
     }),
 

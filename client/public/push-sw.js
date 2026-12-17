@@ -13,13 +13,14 @@ self.addEventListener("push", event => {
   }
   const vi = String(self.navigator.language || "").toLowerCase().startsWith("vi");
   const safeUrl = typeof data.url === "string" && data.url.startsWith("/") ? data.url : "/";
-  if (data.kind === "wca-alert") {
+  // Thông báo WCA và thông báo cộng đồng: server đã dựng sẵn tiêu đề và nội dung theo ngôn ngữ người dùng.
+  if (data.kind === "wca-alert" || data.kind === "community") {
     event.waitUntil(
-      self.registration.showNotification(String(data.title || "WCA").slice(0, 120), {
+      self.registration.showNotification(String(data.title || (data.kind === "community" ? "CFOP Solver Studio" : "WCA")).slice(0, 120), {
         body: String(data.body || "").slice(0, 300),
         icon: "/icon-192.png",
         badge: "/icon-192.png",
-        tag: typeof data.tag === "string" ? data.tag : "wca-alert",
+        tag: typeof data.tag === "string" ? data.tag : data.kind,
         data: { url: safeUrl },
       })
     );

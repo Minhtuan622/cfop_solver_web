@@ -1,5 +1,8 @@
-/** Báo cho từng tài khoản biết có tin mới hay có người vừa xem tin, để trang tin nhắn tải lại. */
-export type ChatEventType = "message" | "read";
+/**
+ * Báo cho từng tài khoản biết có tin mới, có người vừa xem tin hay có thông báo mới,
+ * để trang tin nhắn và chuông tải lại. "notify" không gắn với cuộc trò chuyện nào (conversationId = 0).
+ */
+export type ChatEventType = "message" | "read" | "notify";
 
 export type ChatEvent = { type: ChatEventType; conversationId: number; at: number };
 
@@ -35,6 +38,11 @@ export function subscribeChatEvents(accountId: number, listener: Listener): () =
     current.delete(listener);
     if (!current.size) listeners.delete(accountId);
   };
+}
+
+/** Người này đang mở luồng sự kiện (đang ở trang cộng đồng), nên không cần đẩy thông báo tin nhắn ra máy. */
+export function hasChatListener(accountId: number) {
+  return (listeners.get(accountId)?.size ?? 0) > 0;
 }
 
 export const MAX_CHAT_STREAMS_PER_ACCOUNT = 6;

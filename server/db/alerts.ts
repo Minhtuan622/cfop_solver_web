@@ -1,4 +1,4 @@
-import { and, desc, eq, gt, lt, max, sql } from "drizzle-orm";
+import { and, desc, eq, gt, inArray, lt, max, sql } from "drizzle-orm";
 import { cfopAlertEvents, cfopAlertSubscriptions } from "../../drizzle/schema";
 import { requireDb } from "./core";
 
@@ -52,6 +52,8 @@ export type AlertSubscriptionInput = {
   tzOffsetMinutes: number;
   locale: "vi" | "en";
   prefs: string;
+  /** Tài khoản đang đăng nhập trên thiết bị, null khi chưa đăng nhập. */
+  accountId: number | null;
 };
 
 export async function upsertAlertSubscription(input: AlertSubscriptionInput) {
@@ -61,7 +63,7 @@ export async function upsertAlertSubscription(input: AlertSubscriptionInput) {
     .insert(cfopAlertSubscriptions)
     .values({ ...input, lastEventId })
     .onDuplicateKeyUpdate({
-      set: { p256dh: input.p256dh, auth: input.auth, tzOffsetMinutes: input.tzOffsetMinutes, locale: input.locale, prefs: input.prefs },
+      set: { p256dh: input.p256dh, auth: input.auth, tzOffsetMinutes: input.tzOffsetMinutes, locale: input.locale, prefs: input.prefs, accountId: input.accountId },
     });
 }
 
@@ -70,7 +72,7 @@ export async function findAlertSubscription(endpoint: string) {
   return (await db.select().from(cfopAlertSubscriptions).where(eq(cfopAlertSubscriptions.endpoint, endpoint)).limit(1))[0] ?? null;
 }
 
-export async function updateAlertSubscription(endpoint: string, patch: { prefs: string; tzOffsetMinutes: number; locale: "vi" | "en" }) {
+export async function updateAlertSubscription(endpoint: string, patch: { prefs: string; tzOffsetMinutes: number; locale: "vi" | "en"; accountId: number | null }) {
   const db = await requireDb();
   await db.update(cfopAlertSubscriptions).set(patch).where(eq(cfopAlertSubscriptions.endpoint, endpoint));
 }
@@ -93,4 +95,11 @@ export async function listAlertSubscriptions() {
 export async function setAlertCursor(id: number, lastEventId: number) {
   const db = await requireDb();
   await db.update(cfopAlertSubscriptions).set({ lastEventId }).where(eq(cfopAlertSubscriptions.id, id));
+}
+
+/** Thiết bị đã bật thông báo đẩy của những tài khoản này (để gửi thông báo cộng đồng). */
+export async function listAccountAlertSubscriptions(accountIds: readonly number[]) {
+  if (accountIds.length === 0) return [];
+  const db = await requireDb();
+  return db.select().from(cfopAlertSubscriptions).where(inArray(cfopAlertSubscriptions.accountId, [...accountIds]));
 }

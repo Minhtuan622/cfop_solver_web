@@ -192,6 +192,12 @@ export async function countFeedPostsSince(accountId: number, kind: FeedPostKind,
   return Number(rows[0]?.n ?? 0);
 }
 
+export async function hasFeedLike(postId: number, accountId: number) {
+  const db = await requireDb();
+  const rows = await db.select({ postId: cfopFeedLikes.postId }).from(cfopFeedLikes).where(and(eq(cfopFeedLikes.postId, postId), eq(cfopFeedLikes.accountId, accountId))).limit(1);
+  return rows.length > 0;
+}
+
 export async function setFeedLike(postId: number, accountId: number, liked: boolean) {
   const db = await requireDb();
   if (liked) await db.insert(cfopFeedLikes).values({ postId, accountId }).onDuplicateKeyUpdate({ set: { postId } });

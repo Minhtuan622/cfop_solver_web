@@ -38,8 +38,11 @@ import {
   findFeedComment,
   findGroup,
   findVisibleFeedPost,
+  deleteNotificationGroup,
 } from "../db";
 import { cfopAccountProcedure, publicProcedure, rateLimitMiddleware, router } from "../_core/trpc";
+import { queueNotification } from "../services/notifications";
+import { notificationGroupKey } from "../../shared/notifications";
 
 /** Lời mời kết bạn đang chờ tối đa của một người, chặn việc gửi lời mời hàng loạt. */
 export const MAX_OUTGOING_FRIEND_REQUESTS = 200;
@@ -63,6 +66,11 @@ async function requireReachable(viewerId: number, targetId: number) {
   if (!target) throw new TRPCError({ code: "NOT_FOUND", message: NOT_FOUND });
   if (await isBlockedEitherWay(viewerId, targetId)) throw new TRPCError({ code: "FORBIDDEN", message: BLOCKED });
   return target;
+}
+
+/** Rút lại lời mời hay bỏ theo dõi thì xoá luôn thông báo người kia chưa kịp xem. */
+async function clearNotifications(recipientId: number, actorId: number, kinds: readonly ("follow" | "follow_request" | "friend_request")[]) {
+  for (const kind of kinds) await deleteNotificationGroup(recipientId, notificationGroupKey(kind, actorId, null));
 }
 
 const TARGET_GONE = "Nội dung này không còn nữa.";
@@ -151,22 +159,30 @@ export const socialRouter = router({
 
   follow: cfopAccountProcedure.input(accountInput).use(socialAction).mutation(async ({ ctx, input }) => {
     const target = await requireReachable(ctx.cfopAccount.id, input.accountId);
-    const pending = target.isPrivate && !(await areFriends(ctx.cfopAccount.id, target.id));
-    await saveFollow(ctx.cfopAccount.id, target.id, pending);
-    return relationBetween(ctx.cfopAccount.id, target.id);
+    const me = ctx.cfopAccount.id;
+    const pending = target.isPrivate && !(await areFriends(me, target.id));
+    const before = await findFollow(me, target.id);
+    await saveFollow(me, target.id, pending);
+    if (!before) queueNotification({ kind: pending ? "follow_request" : "follow", actorId: me, recipients: [target.id] });
+    return relationBetween(me, target.id);
   }),
 
   /** Bỏ theo dõi, cũng dùng để rút lại yêu cầu theo dõi đang chờ duyệt. */
   unfollow: cfopAccountProcedure.input(accountInput).use(socialAction).mutation(async ({ ctx, input }) => {
     await deleteFollow(ctx.cfopAccount.id, input.accountId);
+    await clearNotifications(input.accountId, ctx.cfopAccount.id, ["follow", "follow_request"]);
     return relationBetween(ctx.cfopAccount.id, input.accountId);
   }),
 
   respondFollowRequest: cfopAccountProcedure.input(respondInput).use(socialAction).mutation(async ({ ctx, input }) => {
     const request = await findFollow(input.accountId, ctx.cfopAccount.id);
     if (!request?.pending) throw new TRPCError({ code: "NOT_FOUND", message: "Yêu cầu này không còn nữa." });
-    if (input.accept) await approveFollow(input.accountId, ctx.cfopAccount.id);
-    else await deleteFollow(input.accountId, ctx.cfopAccount.id);
+    if (input.accept) {
+      await approveFollow(input.accountId, ctx.cfopAccount.id);
+      queueNotification({ kind: "follow_accept", actorId: ctx.cfopAccount.id, recipients: [input.accountId] });
+    } else {
+      await deleteFollow(input.accountId, ctx.cfopAccount.id);
+    }
     return { success: true } as const;
   }),
 
@@ -182,16 +198,20 @@ export const socialRouter = router({
     // Người kia đã mời mình trước: gửi lại coi như đồng ý.
     if (await findFriendRequest(target.id, me)) {
       await createFriendship(me, target.id);
+      queueNotification({ kind: "friend_accept", actorId: me, recipients: [target.id] });
       return relationBetween(me, target.id);
     }
     if (!(await findFriendRequest(me, target.id)) && (await countOutgoingFriendRequests(me)) >= MAX_OUTGOING_FRIEND_REQUESTS)
       throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: "Bạn đang có quá nhiều lời mời kết bạn chưa được trả lời." });
+    const already = await findFriendRequest(me, target.id);
     await createFriendRequest(me, target.id);
+    if (!already) queueNotification({ kind: "friend_request", actorId: me, recipients: [target.id] });
     return relationBetween(me, target.id);
   }),
 
   cancelFriendRequest: cfopAccountProcedure.input(accountInput).use(socialAction).mutation(async ({ ctx, input }) => {
     await deleteFriendRequest(ctx.cfopAccount.id, input.accountId);
+    await clearNotifications(input.accountId, ctx.cfopAccount.id, ["friend_request"]);
     return relationBetween(ctx.cfopAccount.id, input.accountId);
   }),
 
@@ -201,6 +221,7 @@ export const socialRouter = router({
     if (input.accept) {
       await requireReachable(me, input.accountId);
       await createFriendship(me, input.accountId);
+      queueNotification({ kind: "friend_accept", actorId: me, recipients: [input.accountId] });
     } else {
       await deleteFriendRequest(input.accountId, me);
     }

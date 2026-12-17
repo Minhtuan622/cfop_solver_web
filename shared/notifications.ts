@@ -1,0 +1,138 @@
+/** Thông báo cộng đồng: loại, nhóm bật/tắt và chữ hiển thị dùng chung cho chuông (client) và thông báo đẩy (server). */
+
+export const NOTIFICATION_KINDS = [
+  "follow",
+  "follow_request",
+  "follow_accept",
+  "friend_request",
+  "friend_accept",
+  "like",
+  "comment",
+  "message",
+  "group_invite",
+  "room_invite",
+] as const;
+export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
+
+/** Những gì người dùng bật/tắt được. Yêu cầu theo dõi đi chung với theo dõi; đồng ý kết bạn hay cho theo dõi là "accepted". */
+export const NOTIFICATION_TOGGLES = ["follow", "friend_request", "accepted", "like", "comment", "message", "group_invite", "room_invite"] as const;
+export type NotificationToggle = (typeof NOTIFICATION_TOGGLES)[number];
+
+export const NOTIFICATION_LIST_LIMIT = 50;
+export const NOTIFICATION_SNIPPET_MAX = 160;
+
+export function isNotificationKind(value: string): value is NotificationKind {
+  return (NOTIFICATION_KINDS as readonly string[]).includes(value);
+}
+
+export function toggleOf(kind: NotificationKind): NotificationToggle {
+  if (kind === "follow_request") return "follow";
+  if (kind === "follow_accept" || kind === "friend_accept") return "accepted";
+  return kind;
+}
+
+/** Danh sách loại đã tắt, đọc từ chuỗi lưu trong DB hoặc từ dữ liệu gửi lên; bỏ giá trị lạ và trùng. */
+export function parseDisabledToggles(raw: unknown): NotificationToggle[] {
+  const list = typeof raw === "string" ? raw.split(",") : Array.isArray(raw) ? raw : [];
+  return NOTIFICATION_TOGGLES.filter(toggle => list.includes(toggle));
+}
+
+/** Khoá gộp: mọi lượt thích một bài thành một dòng, theo dõi/kết bạn thì mỗi người một dòng. */
+export function notificationGroupKey(kind: NotificationKind, actorId: number, refId: number | null) {
+  switch (kind) {
+    case "like":
+    case "comment":
+    case "message":
+    case "group_invite":
+    case "room_invite":
+      return `${kind}:${refId ?? 0}`;
+    default:
+      return `${kind}:${actorId}`;
+  }
+}
+
+/** Rút gọn chữ trích dẫn (bình luận, tin nhắn) về một dòng. */
+export function notificationSnippet(text: string, max = NOTIFICATION_SNIPPET_MAX) {
+  const line = text.replace(/\s+/g, " ").trim();
+  return line.length > max ? `${line.slice(0, max - 1).trimEnd()}…` : line;
+}
+
+export type NotificationItem = {
+  id: number;
+  kind: NotificationKind;
+  count: number;
+  snippet: string;
+  updatedAt: number;
+  read: boolean;
+  actor: { id: number; displayName: string; avatarUrl: string };
+  /** Bài trong nhóm thì có postGroupId; tin nhắn có conversationId, kèm groupName nếu là chat nhóm. */
+  ref: { postGroupId: number | null; groupId: number | null; groupName: string | null; roomCode: string | null; conversationId: number | null };
+};
+
+type Locale = "vi" | "en";
+
+/** Đường dẫn khi bấm vào thông báo. Chưa có trang riêng cho một bài, nên bài mở ở trang cá nhân hoặc trang nhóm. */
+export function notificationHref(item: Pick<NotificationItem, "kind" | "actor" | "ref">, viewerId: number) {
+  switch (item.kind) {
+    case "follow_request":
+    case "friend_request":
+      return "/community?tab=friends";
+    case "like":
+    case "comment":
+      return item.ref.postGroupId ? `/community/g/${item.ref.postGroupId}` : `/community/u/${viewerId}`;
+    case "message":
+      return item.ref.conversationId ? `/community/chat/${item.ref.conversationId}` : "/community?tab=messages";
+    case "group_invite":
+      return item.ref.groupId ? `/community/g/${item.ref.groupId}` : "/community?tab=groups";
+    case "room_invite":
+      return item.ref.roomCode ? `/rooms/${item.ref.roomCode}` : "/community?tab=friends";
+    default:
+      return `/community/u/${item.actor.id}`;
+  }
+}
+
+/** Câu chính của thông báo, luôn mở đầu bằng tên người (trừ khi gộp nhiều tin nhắn nhóm) để chuông in đậm phần tên. */
+export function notificationSentence(item: Pick<NotificationItem, "kind" | "count" | "actor" | "ref">, locale: Locale): string {
+  const en = locale === "en";
+  const name = item.actor.displayName;
+  const others = item.count - 1;
+  const group = item.ref.groupName ?? "";
+  switch (item.kind) {
+    case "follow":
+      return en ? `${name} started following you.` : `${name} đã bắt đầu theo dõi bạn.`;
+    case "follow_request":
+      return en ? `${name} wants to follow you.` : `${name} muốn theo dõi bạn.`;
+    case "follow_accept":
+      return en ? `${name} accepted your follow request.` : `${name} đã đồng ý cho bạn theo dõi.`;
+    case "friend_request":
+      return en ? `${name} sent you a friend request.` : `${name} đã gửi lời mời kết bạn.`;
+    case "friend_accept":
+      return en ? `${name} accepted your friend request.` : `${name} đã đồng ý kết bạn với bạn.`;
+    case "like":
+      if (others > 0) return en ? `${name} and ${others} others liked your post.` : `${name} và ${others} người khác đã thích bài viết của bạn.`;
+      return en ? `${name} liked your post.` : `${name} đã thích bài viết của bạn.`;
+    case "comment":
+      if (others > 0) return en ? `${name} and others left ${item.count} comments on your post.` : `${name} và mọi người đã để lại ${item.count} bình luận về bài viết của bạn.`;
+      return en ? `${name} commented on your post.` : `${name} đã bình luận về bài viết của bạn.`;
+    case "message":
+      if (item.ref.groupName) {
+        if (others > 0) return en ? `${item.count} new messages in ${group}.` : `${item.count} tin nhắn mới trong nhóm ${group}.`;
+        return en ? `${name} sent a message in ${group}.` : `${name} đã nhắn trong nhóm ${group}.`;
+      }
+      if (others > 0) return en ? `${name} sent you ${item.count} messages.` : `${name} đã gửi bạn ${item.count} tin nhắn.`;
+      return en ? `${name} sent you a message.` : `${name} đã nhắn tin cho bạn.`;
+    case "group_invite":
+      return en ? `${name} invited you to join ${group || "a group"}.` : `${name} đã mời bạn vào nhóm ${group || "của họ"}.`;
+    case "room_invite":
+      return en ? `${name} invited you to competition room ${item.ref.roomCode ?? ""}.`.replace(" .", ".") : `${name} đã mời bạn vào phòng thi đấu ${item.ref.roomCode ?? ""}.`.replace(" .", ".");
+  }
+}
+
+/** Chữ cho thông báo đẩy: tin nhắn hiện nội dung tin như ứng dụng chat, còn lại là câu chính kèm trích dẫn nếu có. */
+export function notificationPushText(item: Pick<NotificationItem, "kind" | "count" | "actor" | "ref" | "snippet">, locale: Locale) {
+  if (item.kind === "message") {
+    if (item.ref.groupName) return { title: item.ref.groupName, body: `${item.actor.displayName}: ${item.snippet}` };
+    return { title: item.actor.displayName, body: item.snippet };
+  }
+  return { title: notificationSentence(item, locale), body: item.snippet };
+}

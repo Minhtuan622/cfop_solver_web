@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { Select } from "@/components/ui/Select";
@@ -9,6 +9,7 @@ import { errorMessage } from "@/lib/apiError";
 import { useTRPC } from "@/lib/trpc";
 import { wcaEventName } from "@/lib/wcaEvents";
 import { ALERT_EVENT_IDS, DEFAULT_ALERT_PREFS, MAX_ALERT_COUNTRIES, sanitizeAlertPrefs, type AlertPrefs } from "../../../../../shared/wcaAlerts";
+import { NOTIFICATION_TOGGLES, type NotificationToggle } from "../../../../../shared/notifications";
 import { toggleInList } from "../lib/alertStorage";
 import { useAlertPush } from "../lib/useAlertPush";
 
@@ -21,6 +22,38 @@ function Section({ title, children }: { title: string; children: React.ReactNode
       <h3 className="text-xs font-semibold text-muted">{title}</h3>
       {children}
     </section>
+  );
+}
+
+/** Bật/tắt từng loại thông báo cộng đồng; lưu ngay trên tài khoản. */
+function CommunitySection() {
+  const { t } = useLanguage();
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  const settingsQuery = trpc.notifications.settings.queryOptions(undefined, { staleTime: 60_000, retry: false });
+  const settings = useQuery(settingsQuery);
+  const save = useMutation(
+    trpc.notifications.updateSettings.mutationOptions({
+      onSuccess: data => queryClient.setQueryData(settingsQuery.queryKey, data),
+    })
+  );
+  const disabled = save.isPending && save.variables ? save.variables.disabled : (settings.data?.disabled ?? []);
+  const change = (toggle: NotificationToggle, on: boolean) =>
+    save.mutate({ disabled: on ? disabled.filter(item => item !== toggle) : [...disabled.filter(item => item !== toggle), toggle] });
+  return (
+    <Section title={t("alerts.section.community")}>
+      <p className="text-sm text-muted">{t("alerts.community.hint")}</p>
+      {NOTIFICATION_TOGGLES.map(toggle => (
+        <Checkbox
+          key={toggle}
+          checked={!disabled.includes(toggle)}
+          disabled={settings.isLoading}
+          onChange={on => change(toggle, on)}
+          label={t(`alerts.community.toggle.${toggle}`)}
+        />
+      ))}
+      {save.isError ? <p role="alert" className="text-sm text-danger">{t("alerts.community.saveFailed")}</p> : null}
+    </Section>
   );
 }
 
@@ -39,6 +72,8 @@ export function AlertSettingsDialog({
   const trpc = useTRPC();
   const countries = useQuery(trpc.wca.countries.queryOptions(undefined, { staleTime: 24 * 60 * 60 * 1000, retry: 1, enabled: open }));
   const push = useAlertPush(prefs);
+  const account = useQuery(trpc.cfopAccount.me.queryOptions(undefined, { staleTime: 60_000, retry: false }));
+  const signedIn = Boolean(account.data);
   const byIso = useMemo(() => new Map((countries.data ?? []).map(country => [country.iso2, country])), [countries.data]);
   const nameOf = (iso2: string) => byIso.get(iso2)?.name ?? iso2;
 
@@ -54,10 +89,12 @@ export function AlertSettingsDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{t("alerts.title")}</DialogTitle>
+          <DialogTitle>{signedIn ? t("alerts.titleAll") : t("alerts.title")}</DialogTitle>
           <DialogDescription>{t("alerts.description")}</DialogDescription>
         </DialogHeader>
         <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-4 pb-4 sm:px-6">
+          {signedIn ? <CommunitySection /> : null}
+
           <Section title={t("alerts.section.records")}>
             {(["WR", "CR", "NR"] as const).map(tag => (
               <Checkbox key={tag} checked={prefs.tags[tag]} onChange={on => change({ tags: { ...prefs.tags, [tag]: on } })} label={t(`alerts.tag.${tag}`)} />
@@ -161,6 +198,7 @@ export function AlertSettingsDialog({
                 </Button>
               </div>
             )}
+            {signedIn && push.status === "on" ? <p className="text-xs text-muted">{t("alerts.push.community")}</p> : null}
             {push.error ? <p role="alert" className="text-sm text-danger">{errorMessage(push.error, t)}</p> : null}
           </Section>
         </div>

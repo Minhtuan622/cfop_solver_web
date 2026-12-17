@@ -3,15 +3,18 @@ import type { TrpcContext } from "./_core/context";
 
 vi.mock("./db", async () => {
   const actual = await vi.importActual<typeof import("./db/social")>("./db/social");
+  const notifications = await vi.importActual<typeof import("./db/notifications")>("./db/notifications");
   const mocked = Object.fromEntries(
-    Object.entries(actual).map(([key, value]) => [key, typeof value === "function" ? vi.fn() : value])
+    Object.entries({ ...notifications, ...actual }).map(([key, value]) => [key, typeof value === "function" ? vi.fn() : value])
   );
   return mocked;
 });
+vi.mock("./services/notifications", () => ({ queueNotification: vi.fn() }));
 
 import { appRouter } from "./routers";
 import * as db from "./db";
 import { NO_RELATION } from "./db/social";
+import { queueNotification } from "./services/notifications";
 
 const mocked = vi.mocked(db);
 
@@ -93,10 +96,24 @@ describe("follow and friends", () => {
     mocked.findSocialAccount.mockResolvedValue(account(5));
     await caller(9).social.follow({ accountId: 5 });
     expect(mocked.saveFollow).toHaveBeenLastCalledWith(9, 5, false);
+    expect(queueNotification).toHaveBeenLastCalledWith({ kind: "follow", actorId: 9, recipients: [5] });
 
     mocked.findSocialAccount.mockResolvedValue(account(5, { isPrivate: true }));
     await caller(9).social.follow({ accountId: 5 });
     expect(mocked.saveFollow).toHaveBeenLastCalledWith(9, 5, true);
+    expect(queueNotification).toHaveBeenLastCalledWith({ kind: "follow_request", actorId: 9, recipients: [5] });
+  });
+
+  it("does not notify again when following someone already followed", async () => {
+    mocked.findSocialAccount.mockResolvedValue(account(5));
+    mocked.findFollow.mockResolvedValue({ followerId: 9, followeeId: 5, pending: false, createdAt: new Date() } as never);
+    await caller(9).social.follow({ accountId: 5 });
+    expect(queueNotification).not.toHaveBeenCalled();
+  });
+
+  it("clears the follow notification after an unfollow", async () => {
+    await caller(9).social.unfollow({ accountId: 5 });
+    expect(mocked.deleteNotificationGroup).toHaveBeenCalled();
   });
 
   it("lets a friend follow a private account without waiting", async () => {
@@ -120,6 +137,7 @@ describe("follow and friends", () => {
     await caller(9).social.sendFriendRequest({ accountId: 5 });
     expect(mocked.createFriendship).toHaveBeenCalledWith(9, 5);
     expect(mocked.createFriendRequest).not.toHaveBeenCalled();
+    expect(queueNotification).toHaveBeenCalledWith({ kind: "friend_accept", actorId: 9, recipients: [5] });
   });
 
   it("caps open outgoing friend requests", async () => {
