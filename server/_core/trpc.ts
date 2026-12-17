@@ -167,6 +167,11 @@ export const AUTH_RATE_LIMITS = {
     address: { limit: 300, windowMs: 15 * MINUTE },
     subject: null,
   },
+  // Gửi tin nhắn: người nhắn nhanh tay vẫn thoải mái, script gửi tin hàng loạt thì bị chặn.
+  chatWrite: {
+    address: { limit: 120, windowMs: 5 * MINUTE },
+    subject: null,
+  },
 } as const satisfies Record<
   string,
   { address: RateLimitRule; subject: RateLimitRule | null }

@@ -239,6 +239,13 @@
       "when": 1797531566889,
       "tag": "0033_community_groups",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "5",
+      "when": 1797545105639,
+      "tag": "0034_community_chat",
+      "breakpoints": true
     }
   ]
 }

@@ -13,3 +13,5 @@ export * from "./lib/feedFormat";
 export * from "./lib/communityTabs";
 export * from "./lib/useShareRecords";
 export * from "./components/Groups";
+export * from "./components/Chat";
+export * from "./lib/useChatEvents";

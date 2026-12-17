@@ -6,6 +6,8 @@ import { EmptyState, PageHeader, pageContainerClass } from "@/components/ui/Stud
 import { useLanguage } from "@/contexts/LanguageContext";
 import {
   COMMUNITY_TABS,
+  ChatUnreadBadge,
+  ConversationList,
   FeedComposer,
   FeedList,
   FriendsLeaderboard,
@@ -14,6 +16,7 @@ import {
   RoomInvites,
   initialCommunityTab,
   type CommunityTab,
+  useChatEvents,
 } from "@/features/community";
 import { requestSignIn } from "@/lib/signInRequest";
 import { useTRPC } from "@/lib/trpc";
@@ -37,6 +40,7 @@ function SignInPrompt() {
 function CommunityTabs({ signedIn }: { signedIn: boolean }) {
   const { t } = useLanguage();
   const [tab, setTab] = useState<CommunityTab>(() => initialCommunityTab(window.location.search, signedIn));
+  const live = useChatEvents(signedIn);
   const pick = (next: CommunityTab) => {
     setTab(next);
     const url = new URL(window.location.href);
@@ -59,6 +63,7 @@ function CommunityTabs({ signedIn }: { signedIn: boolean }) {
             onClick={() => pick(id)}
           >
             {t(`community.tab.${id}`)}
+            {id === "messages" && signedIn ? <ChatUnreadBadge live={live} /> : null}
           </Button>
         ))}
       </div>
@@ -93,6 +98,7 @@ function CommunityTabs({ signedIn }: { signedIn: boolean }) {
           ) : <SignInPrompt />
         ) : null}
         {tab === "groups" ? (signedIn ? <GroupsPanel /> : <SignInPrompt />) : null}
+        {tab === "messages" ? (signedIn ? <ConversationList live={live} /> : <SignInPrompt />) : null}
       </div>
     </section>
   );

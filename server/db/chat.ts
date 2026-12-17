@@ -1,0 +1,257 @@
+import { and, desc, eq, inArray, isNotNull, lt, or, sql } from "drizzle-orm";
+import {
+  cfopAccounts,
+  cfopConversationReads,
+  cfopConversations,
+  cfopGroupMembers,
+  cfopGroups,
+  cfopMessages,
+  cfopSocialBlocks,
+} from "../../drizzle/schema";
+import { asChatKind, CHAT_LIST_LIMIT, CHAT_PAGE_SIZE, directPair, type ChatKind } from "../../shared/chat";
+import { requireDb } from "./core";
+import { blockedEitherWay } from "./feed";
+import { socialPersonSelect, type SocialPerson } from "./social";
+
+export type ConversationRow = {
+  id: number;
+  kind: ChatKind;
+  accountA: number | null;
+  accountB: number | null;
+  groupId: number | null;
+};
+
+export type ChatMessageRow = {
+  id: number;
+  conversationId: number;
+  author: SocialPerson;
+  content: string;
+  createdAt: Date;
+};
+
+export type ConversationListRow = {
+  id: number;
+  kind: ChatKind;
+  groupId: number | null;
+  groupName: string | null;
+  other: SocialPerson | null;
+  lastMessage: { id: number; authorId: number; content: string; createdAt: Date } | null;
+  unread: number;
+};
+
+const conversationSelect = {
+  id: cfopConversations.id,
+  kind: cfopConversations.kind,
+  accountA: cfopConversations.accountA,
+  accountB: cfopConversations.accountB,
+  groupId: cfopConversations.groupId,
+};
+
+function toConversation(row: { id: number; kind: string; accountA: number | null; accountB: number | null; groupId: number | null }): ConversationRow {
+  return { ...row, kind: asChatKind(row.kind) };
+}
+
+export async function findConversation(id: number): Promise<ConversationRow | null> {
+  const db = await requireDb();
+  const row = (await db.select(conversationSelect).from(cfopConversations).where(eq(cfopConversations.id, id)).limit(1))[0];
+  return row ? toConversation(row) : null;
+}
+
+/** Cuộc trò chuyện giữa hai người, tạo mới khi chưa có. */
+export async function ensureDirectConversation(a: number, b: number): Promise<number> {
+  const db = await requireDb();
+  const [accountA, accountB] = directPair(a, b);
+  const where = and(eq(cfopConversations.accountA, accountA), eq(cfopConversations.accountB, accountB));
+  const existing = (await db.select({ id: cfopConversations.id }).from(cfopConversations).where(where).limit(1))[0];
+  if (existing) return existing.id;
+  await db.insert(cfopConversations).values({ kind: "direct", accountA, accountB }).onDuplicateKeyUpdate({ set: { accountA } });
+  const row = (await db.select({ id: cfopConversations.id }).from(cfopConversations).where(where).limit(1))[0];
+  return row!.id;
+}
+
+/** Cuộc trò chuyện của nhóm, tạo mới khi chưa có. */
+export async function ensureGroupConversation(groupId: number): Promise<number> {
+  const db = await requireDb();
+  const where = eq(cfopConversations.groupId, groupId);
+  const existing = (await db.select({ id: cfopConversations.id }).from(cfopConversations).where(where).limit(1))[0];
+  if (existing) return existing.id;
+  await db.insert(cfopConversations).values({ kind: "group", groupId }).onDuplicateKeyUpdate({ set: { groupId } });
+  const row = (await db.select({ id: cfopConversations.id }).from(cfopConversations).where(where).limit(1))[0];
+  return row!.id;
+}
+
+/** Ghi tin mới, đánh dấu người gửi đã xem tới tin đó. */
+export async function insertChatMessage(conversationId: number, accountId: number, content: string) {
+  const db = await requireDb();
+  return db.transaction(async tx => {
+    const [result] = await tx.insert(cfopMessages).values({ conversationId, accountId, content });
+    const id = Number(result.insertId);
+    const now = new Date();
+    await tx.update(cfopConversations).set({ lastMessageAt: now }).where(eq(cfopConversations.id, conversationId));
+    await tx.insert(cfopConversationReads).values({ conversationId, accountId, lastReadMessageId: id })
+      .onDuplicateKeyUpdate({ set: { lastReadMessageId: sql`greatest(${cfopConversationReads.lastReadMessageId}, ${id})` } });
+    return { id, createdAt: now };
+  });
+}
+
+/**
+ * Một trang tin, mới nhất trước. Tin của người chặn mình hoặc bị mình chặn không hiện
+ * (chỉ có ý nghĩa trong chat nhóm, vì chat hai người đã bị ẩn khi chặn nhau).
+ */
+export async function listChatMessages(conversationId: number, viewerId: number, cursor: number | null, limit = CHAT_PAGE_SIZE): Promise<ChatMessageRow[]> {
+  const db = await requireDb();
+  const rows = await db
+    .select({
+      id: cfopMessages.id,
+      conversationId: cfopMessages.conversationId,
+      content: cfopMessages.content,
+      createdAt: cfopMessages.createdAt,
+      author: socialPersonSelect,
+    })
+    .from(cfopMessages)
+    .innerJoin(cfopAccounts, eq(cfopAccounts.id, cfopMessages.accountId))
+    .where(and(
+      eq(cfopMessages.conversationId, conversationId),
+      cursor ? lt(cfopMessages.id, cursor) : undefined,
+      sql`not ${blockedEitherWay(viewerId, cfopMessages.accountId)}`,
+    ))
+    .orderBy(desc(cfopMessages.id))
+    .limit(limit);
+  return rows.map(row => ({ ...row, author: { ...row.author, isPrivate: Boolean(row.author.isPrivate) } }));
+}
+
+export async function findChatMessage(id: number) {
+  const db = await requireDb();
+  return (await db.select().from(cfopMessages).where(eq(cfopMessages.id, id)).limit(1))[0] ?? null;
+}
+
+/** Ghi lại tin cuối mình đã xem, không bao giờ lùi lại. */
+export async function markConversationRead(conversationId: number, accountId: number, messageId: number) {
+  const db = await requireDb();
+  await db.insert(cfopConversationReads).values({ conversationId, accountId, lastReadMessageId: messageId })
+    .onDuplicateKeyUpdate({ set: { lastReadMessageId: sql`greatest(${cfopConversationReads.lastReadMessageId}, ${messageId})` } });
+}
+
+/** Tin cuối mỗi người khác đã xem, bỏ qua người chặn mình hoặc bị mình chặn. */
+export async function otherReads(conversationId: number, viewerId: number) {
+  const db = await requireDb();
+  const rows = await db
+    .select({ accountId: cfopConversationReads.accountId, lastReadMessageId: cfopConversationReads.lastReadMessageId })
+    .from(cfopConversationReads)
+    .where(and(
+      eq(cfopConversationReads.conversationId, conversationId),
+      sql`${cfopConversationReads.accountId} <> ${viewerId}`,
+      sql`not ${blockedEitherWay(viewerId, cfopConversationReads.accountId)}`,
+    ));
+  return rows;
+}
+
+function otherOf(viewerId: number) {
+  return sql`(case when ${cfopConversations.accountA} = ${viewerId} then ${cfopConversations.accountB} else ${cfopConversations.accountA} end)`;
+}
+
+/** Những cuộc trò chuyện mình thấy được: chat hai người không bị chặn, và chat các nhóm mình đang ở. */
+function visibleTo(viewerId: number) {
+  const direct = and(
+    eq(cfopConversations.kind, "direct"),
+    or(eq(cfopConversations.accountA, viewerId), eq(cfopConversations.accountB, viewerId)),
+    sql`not exists (select 1 from ${cfopSocialBlocks} where (${cfopSocialBlocks.blockerId} = ${viewerId} and ${cfopSocialBlocks.blockedId} = ${otherOf(viewerId)}) or (${cfopSocialBlocks.blockerId} = ${otherOf(viewerId)} and ${cfopSocialBlocks.blockedId} = ${viewerId}))`,
+  );
+  const group = and(
+    eq(cfopConversations.kind, "group"),
+    sql`exists (select 1 from ${cfopGroupMembers} where ${cfopGroupMembers.groupId} = ${cfopConversations.groupId} and ${cfopGroupMembers.accountId} = ${viewerId})`,
+  );
+  return and(isNotNull(cfopConversations.lastMessageAt), or(direct, group))!;
+}
+
+function unreadCount(viewerId: number) {
+  return sql<number>`(select count(*) from ${cfopMessages} where ${cfopMessages.conversationId} = ${cfopConversations.id}
+    and ${cfopMessages.accountId} <> ${viewerId}
+    and ${cfopMessages.id} > coalesce((select ${cfopConversationReads.lastReadMessageId} from ${cfopConversationReads} where ${cfopConversationReads.conversationId} = ${cfopConversations.id} and ${cfopConversationReads.accountId} = ${viewerId}), 0)
+    and not ${blockedEitherWay(viewerId, cfopMessages.accountId)})`;
+}
+
+function lastMessageId(viewerId: number) {
+  return sql<number | null>`(select max(${cfopMessages.id}) from ${cfopMessages} where ${cfopMessages.conversationId} = ${cfopConversations.id}
+    and not ${blockedEitherWay(viewerId, cfopMessages.accountId)})`;
+}
+
+export async function listConversations(viewerId: number): Promise<ConversationListRow[]> {
+  const db = await requireDb();
+  const rows = await db
+    .select({
+      ...conversationSelect,
+      unread: unreadCount(viewerId),
+      lastId: lastMessageId(viewerId),
+      groupName: cfopGroups.name,
+    })
+    .from(cfopConversations)
+    .leftJoin(cfopGroups, eq(cfopGroups.id, cfopConversations.groupId))
+    .where(visibleTo(viewerId))
+    .orderBy(desc(cfopConversations.lastMessageAt))
+    .limit(CHAT_LIST_LIMIT);
+  if (!rows.length) return [];
+
+  const otherIds = rows
+    .filter(row => row.kind === "direct")
+    .map(row => (row.accountA === viewerId ? row.accountB : row.accountA))
+    .filter((id): id is number => typeof id === "number");
+  const lastIds = rows.map(row => row.lastId).filter((id): id is number => id != null).map(Number);
+  const [people, messages] = await Promise.all([
+    otherIds.length
+      ? db.select(socialPersonSelect).from(cfopAccounts).where(inArray(cfopAccounts.id, otherIds))
+      : Promise.resolve([]),
+    lastIds.length
+      ? db.select({ id: cfopMessages.id, authorId: cfopMessages.accountId, content: cfopMessages.content, createdAt: cfopMessages.createdAt })
+        .from(cfopMessages).where(inArray(cfopMessages.id, lastIds))
+      : Promise.resolve([]),
+  ]);
+  const personById = new Map(people.map(person => [person.id, { ...person, isPrivate: Boolean(person.isPrivate) }]));
+  const messageById = new Map(messages.map(message => [message.id, message]));
+
+  return rows.flatMap(row => {
+    const kind = asChatKind(row.kind);
+    const otherId = kind === "direct" ? (row.accountA === viewerId ? row.accountB : row.accountA) : null;
+    const other = otherId != null ? personById.get(otherId) ?? null : null;
+    if (kind === "direct" && !other) return [];
+    return [{
+      id: row.id,
+      kind,
+      groupId: row.groupId,
+      groupName: row.groupName ?? null,
+      other,
+      lastMessage: row.lastId != null ? messageById.get(Number(row.lastId)) ?? null : null,
+      unread: Number(row.unread),
+    }];
+  });
+}
+
+/** Số cuộc trò chuyện còn tin chưa xem, để hiện trên tab Tin nhắn. */
+export async function countUnreadConversations(viewerId: number) {
+  const db = await requireDb();
+  const rows = await db
+    .select({ n: sql<number>`count(*)` })
+    .from(cfopConversations)
+    .where(and(visibleTo(viewerId), sql`${unreadCount(viewerId)} > 0`));
+  return Number(rows[0]?.n ?? 0);
+}
+
+/** Những người cần nhận tin báo khi có tin mới trong cuộc trò chuyện này. */
+export async function conversationAudience(conversation: ConversationRow): Promise<number[]> {
+  if (conversation.kind === "direct") {
+    return [conversation.accountA, conversation.accountB].filter((id): id is number => id != null);
+  }
+  if (conversation.groupId == null) return [];
+  const db = await requireDb();
+  const rows = await db.select({ accountId: cfopGroupMembers.accountId }).from(cfopGroupMembers)
+    .where(eq(cfopGroupMembers.groupId, conversation.groupId));
+  return rows.map(row => row.accountId);
+}
+
+/** Người này đã từng nhắn trong cuộc trò chuyện chưa (để người kia trả lời được). */
+export async function hasMessageFrom(conversationId: number, accountId: number) {
+  const db = await requireDb();
+  const rows = await db.select({ id: cfopMessages.id }).from(cfopMessages)
+    .where(and(eq(cfopMessages.conversationId, conversationId), eq(cfopMessages.accountId, accountId))).limit(1);
+  return rows.length > 0;
+}

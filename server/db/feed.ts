@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray, isNotNull, isNull, lt, or, sql, type SQL } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull, isNull, lt, or, sql, type AnyColumn, type SQL } from "drizzle-orm";
 import {
   cfopAccounts,
   cfopFeedComments,
@@ -33,7 +33,7 @@ const authorSelect = {
   isPrivate: cfopAccounts.isPrivate,
 };
 
-export function blockedEitherWay(viewerId: number, authorColumn: SQL | typeof cfopAccounts.id) {
+export function blockedEitherWay(viewerId: number, authorColumn: SQL | AnyColumn) {
   return sql`exists (select 1 from ${cfopSocialBlocks} where (${cfopSocialBlocks.blockerId} = ${viewerId} and ${cfopSocialBlocks.blockedId} = ${authorColumn}) or (${cfopSocialBlocks.blockerId} = ${authorColumn} and ${cfopSocialBlocks.blockedId} = ${viewerId}))`;
 }
 
