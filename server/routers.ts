@@ -10,6 +10,7 @@ import { wcaRouter } from "./routers/wca";
 import { feedbackRouter } from "./routers/feedback";
 import { socialRouter } from "./routers/social";
 import { feedRouter } from "./routers/feed";
+import { friendsRouter } from "./routers/friends";
 
 export const appRouter = router({
   cfopAccount: accountRouter,
@@ -23,6 +24,7 @@ export const appRouter = router({
   feedback: feedbackRouter,
   social: socialRouter,
   feed: feedRouter,
+  friends: friendsRouter,
 });
 
 export type AppRouter = typeof appRouter;

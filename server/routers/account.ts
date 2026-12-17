@@ -12,6 +12,7 @@ import { cfopAccountProcedure, publicProcedure, rateLimitMiddleware, router } fr
 import { accountWcaRouter } from "./wca";
 import { AVATAR_IMAGE_INVALID_MESSAGE, AVATAR_IMAGE_MAX_DATA_URL_LENGTH, AVATAR_IMAGE_TOO_LARGE_MESSAGE, checkAvatarImage } from "../services/avatarImage";
 import { BACKGROUND_IMAGE_INVALID_MESSAGE, BACKGROUND_IMAGE_MAX_DATA_URL_LENGTH, BACKGROUND_IMAGE_TOO_LARGE_MESSAGE, checkBackgroundImage } from "../services/backgroundImage";
+import { syncPersonalBests } from "../services/personalBests";
 import { cloudStateInput, credentialsInput, passwordInput, profileInput } from "./inputs";
 
 function emailSubject(input: unknown) {
@@ -140,7 +141,12 @@ export const accountRouter = router({
         });
       }
       try {
-        const state = await saveCfopAccountCloudState(ctx.cfopAccount.id, validateCloudPayload(normalizeCloudPayload(input)), input.baseVersion);
+        const payload = validateCloudPayload(normalizeCloudPayload(input));
+        const state = await saveCfopAccountCloudState(ctx.cfopAccount.id, payload, input.baseVersion);
+        if (state) {
+          // Bảng xếp hạng bạn bè đọc kỷ lục đã tính sẵn; lỗi ở đây không được làm hỏng việc đồng bộ.
+          void syncPersonalBests(ctx.cfopAccount.id, payload, state.version).catch(error => console.warn("[personalBests] sync failed", error));
+        }
         return { updatedAt: state?.updatedAt ?? new Date(), revision: state?.version ?? 0 };
       } catch (error) {
         if ((error as { code?: string }).code === "CONFLICT") {

@@ -364,3 +364,41 @@ export const cfopFeedComments = mysqlTable("cfop_feed_comments", {
   index("cfop_feed_comments_post_idx").on(table.postId, table.id),
   index("cfop_feed_comments_account_idx").on(table.accountId),
 ]);
+
+/**
+ * Kỷ lục cá nhân theo từng nội dung, tính lại trên server mỗi lần đồng bộ lịch sử bấm giờ
+ * (cfop_account_cloud_states). Dùng cho bảng xếp hạng bạn bè. `*SourceIds` là id các lượt giải
+ * tạo nên kỷ lục: khi những lượt đó đã trôi khỏi 500 lượt gần nhất mà không bị xoá thì giữ kỷ lục cũ.
+ */
+export const cfopPersonalBests = mysqlTable("cfop_personal_bests", {
+  accountId: int("accountId").notNull().references(() => cfopAccounts.id, { onDelete: "cascade" }),
+  eventId: varchar("eventId", { length: 10 }).notNull(),
+  singleMs: int("singleMs"),
+  singleSourceIds: json("singleSourceIds"),
+  averageMs: int("averageMs"),
+  averageSourceIds: json("averageSourceIds"),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+}, (table) => [
+  primaryKey({ columns: [table.accountId, table.eventId], name: "cfop_personal_bests_pk" }),
+  index("cfop_personal_bests_event_idx").on(table.eventId),
+]);
+
+/** Bản đồng bộ (revision của cloud state) đã được tính kỷ lục, để không tính lại lần nữa. */
+export const cfopPersonalBestSyncs = mysqlTable("cfop_personal_best_syncs", {
+  accountId: int("accountId").primaryKey().references(() => cfopAccounts.id, { onDelete: "cascade" }),
+  revision: int("revision").notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+/** Lời mời bạn bè vào phòng thi đấu. Mời lại cùng người cùng phòng thì làm mới lời mời cũ. */
+export const cfopRoomInvites = mysqlTable("cfop_room_invites", {
+  id: int("id").autoincrement().primaryKey(),
+  roomId: int("roomId").notNull().references(() => cfopCompetitionRooms.id, { onDelete: "cascade" }),
+  fromAccountId: int("fromAccountId").notNull().references(() => cfopAccounts.id, { onDelete: "cascade" }),
+  toAccountId: int("toAccountId").notNull().references(() => cfopAccounts.id, { onDelete: "cascade" }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  dismissedAt: timestamp("dismissedAt"),
+}, (table) => [
+  uniqueIndex("cfop_room_invites_room_to_unique").on(table.roomId, table.toAccountId),
+  index("cfop_room_invites_to_idx").on(table.toAccountId, table.createdAt),
+]);
