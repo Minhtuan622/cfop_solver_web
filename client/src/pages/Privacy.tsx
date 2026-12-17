@@ -9,6 +9,7 @@ const SECTIONS = [
   "notifications",
   "video",
   "telemetry",
+  "analytics",
   "email",
   "thirdParty",
   "retention",

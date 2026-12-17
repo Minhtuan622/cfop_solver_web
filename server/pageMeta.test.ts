@@ -74,6 +74,7 @@ describe("robots.txt và sitemap.xml", () => {
     const xml = sitemapXml(site);
     expect(xml).toContain("<loc>https://example.test/</loc>");
     expect(xml).toContain("<loc>https://example.test/timer</loc>");
+    expect(xml).toContain("<loc>https://example.test/privacy</loc>");
     expect(xml).not.toContain("/history");
     expect(xml).not.toContain("/settings");
     expect(xml.match(/<url>/g)).toHaveLength(ROUTE_SEO.filter(route => route.index).length);
