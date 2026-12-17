@@ -54,7 +54,7 @@ export function ConversationList({ live }: { live: boolean }) {
   }
 
   return (
-    <ul className="mx-auto flex max-w-2xl flex-col divide-y divide-surface-3 rounded-card bg-surface px-3 sm:px-4">
+    <ul className="mx-auto flex max-w-2xl flex-col gap-0.5 rounded-card bg-surface p-2">
       {list.data.map(item => {
         const title = item.kind === "group" ? item.groupName ?? "" : item.person?.displayName ?? "";
         const preview = item.lastMessage
@@ -63,7 +63,7 @@ export function ConversationList({ live }: { live: boolean }) {
         const unread = item.unread > 0;
         return (
           <li key={item.id}>
-            <Link href={communityChatHref(item.id)} className="flex items-center gap-3 rounded-xl py-3">
+            <Link href={communityChatHref(item.id)} className="flex items-center gap-3 rounded-xl px-2 py-3 hover:bg-surface-2">
               {item.kind === "group" ? <GroupAvatar name={title} /> : <PersonAvatar name={title} url={item.person?.avatarUrl} />}
               <span className="min-w-0 flex-1">
                 <span className="flex items-baseline gap-2">
@@ -199,7 +199,7 @@ export function ChatThread({ conversationId, live, embedded = false }: { convers
   return (
     <div className={cn("flex min-h-0 flex-col overflow-hidden rounded-card bg-surface", embedded ? "h-[32rem]" : "h-[calc(100dvh-13rem)] min-h-[24rem] sm:h-[calc(100dvh-14rem)]")}>
       {embedded ? null : (
-        <header className="flex items-center gap-3 border-b border-surface-3 px-4 py-3">
+        <header className="flex items-center gap-3 bg-surface-2 px-4 py-3">
           {info.person ? (
             <Link href={communityProfileHref(info.person.id)} className="flex min-w-0 items-center gap-3 rounded-xl">
               <PersonAvatar name={info.person.displayName} url={info.person.avatarUrl} />
@@ -280,7 +280,7 @@ export function ChatThread({ conversationId, live, embedded = false }: { convers
       </div>
 
       {info.canSend ? (
-        <form onSubmit={submit} className="flex items-end gap-2 border-t border-surface-3 p-3">
+        <form onSubmit={submit} className="flex items-end gap-2 px-3 pb-3 pt-1">
           <Textarea
             aria-label={t("chat.composer.label")}
             placeholder={t("chat.composer.placeholder")}
@@ -296,7 +296,7 @@ export function ChatThread({ conversationId, live, embedded = false }: { convers
           </PendingButton>
         </form>
       ) : (
-        <p className="m-0 flex items-center justify-center gap-2 border-t border-surface-3 p-4 text-center text-sm text-muted">
+        <p className="m-0 flex items-center justify-center gap-2 bg-surface-2 p-4 text-center text-sm text-muted">
           <Lock aria-hidden="true" />
           {t("chat.thread.cannotSend", { name: info.person?.displayName ?? "" })}
         </p>
