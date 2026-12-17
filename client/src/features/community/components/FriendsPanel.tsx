@@ -82,8 +82,8 @@ function ListSection({ title, people, empty, children }: {
   );
 }
 
-/** Tab Bạn bè: ô tìm người, các lời mời đang chờ và ba danh sách bạn bè, đang theo dõi, người theo dõi. */
-export function FriendsPanel() {
+/** Tab Bạn bè: ô tìm người, các lời mời đang chờ, bảng xếp hạng (nếu có) và ba danh sách bạn bè, đang theo dõi, người theo dõi. */
+export function FriendsPanel({ leaderboard }: { leaderboard?: ReactNode } = {}) {
   const { t } = useLanguage();
   const trpc = useTRPC();
   const [query, setQuery] = useState("");
@@ -147,6 +147,7 @@ export function FriendsPanel() {
             </ListSection>
           </div>
           <div className="flex min-w-0 flex-col gap-4 sm:gap-6">
+            {leaderboard}
             <ListSection title={t("community.section.outgoing")} people={data.outgoingFriendRequests}>
               <PeopleList people={data.outgoingFriendRequests} />
             </ListSection>

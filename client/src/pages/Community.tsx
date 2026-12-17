@@ -8,7 +8,9 @@ import {
   COMMUNITY_TABS,
   FeedComposer,
   FeedList,
+  FriendsLeaderboard,
   FriendsPanel,
+  RoomInvites,
   initialCommunityTab,
   type CommunityTab,
 } from "@/features/community";
@@ -62,9 +64,17 @@ function CommunityTabs({ signedIn }: { signedIn: boolean }) {
       <div id="community-tab-panel" role="tabpanel" aria-labelledby={`community-tab-${tab}`}>
         {tab === "feed" ? (
           signedIn ? (
-            <div className="mx-auto flex max-w-2xl flex-col gap-3 sm:gap-4">
-              <FeedComposer />
-              <FeedList source={{ kind: "home" }} signedIn />
+            <div className="mx-auto grid max-w-2xl gap-4 sm:gap-6 lg:max-w-5xl lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
+              <div className="flex min-w-0 flex-col gap-3 sm:gap-4">
+                <RoomInvites className="lg:hidden" />
+                <FeedComposer />
+                <FeedList source={{ kind: "home" }} signedIn />
+              </div>
+              {/* Máy tính: cột phải như bản mẫu. Điện thoại xem bảng xếp hạng ở tab Bạn bè. */}
+              <aside className="hidden min-w-0 flex-col gap-4 lg:sticky lg:top-24 lg:flex">
+                <RoomInvites />
+                <FriendsLeaderboard />
+              </aside>
             </div>
           ) : <SignInPrompt />
         ) : null}
@@ -73,7 +83,14 @@ function CommunityTabs({ signedIn }: { signedIn: boolean }) {
             <FeedList source={{ kind: "explore" }} signedIn={signedIn} />
           </div>
         ) : null}
-        {tab === "friends" ? (signedIn ? <FriendsPanel /> : <SignInPrompt />) : null}
+        {tab === "friends" ? (
+          signedIn ? (
+            <div className="flex flex-col gap-4 sm:gap-6">
+              <RoomInvites />
+              <FriendsPanel leaderboard={<FriendsLeaderboard />} />
+            </div>
+          ) : <SignInPrompt />
+        ) : null}
       </div>
     </section>
   );

@@ -71,26 +71,28 @@ export function ReportDialog({
             report.mutate({ targetType, targetId, reason, details: details.trim() });
           }}
         >
-          <Field id="community-report-reason" label={t("community.report.reason")}>
-            <Select
-              id="community-report-reason"
-              value={reason}
-              onChange={event => setReason(event.target.value as ReportReason)}
-            >
-              {REPORT_REASONS.map(id => (
-                <option key={id} value={id}>{t(`community.report.reason.${id}`)}</option>
-              ))}
-            </Select>
-          </Field>
-          <Field id="community-report-details" label={t("community.report.details")} error={error || undefined}>
-            <Textarea
-              id="community-report-details"
-              rows={3}
-              maxLength={500}
-              value={details}
-              onChange={event => setDetails(event.target.value)}
-            />
-          </Field>
+          <div className="flex flex-col gap-4 px-4 sm:px-6">
+            <Field id="community-report-reason" label={t("community.report.reason")}>
+              <Select
+                id="community-report-reason"
+                value={reason}
+                onChange={event => setReason(event.target.value as ReportReason)}
+              >
+                {REPORT_REASONS.map(id => (
+                  <option key={id} value={id}>{t(`community.report.reason.${id}`)}</option>
+                ))}
+              </Select>
+            </Field>
+            <Field id="community-report-details" label={t("community.report.details")} error={error || undefined}>
+              <Textarea
+                id="community-report-details"
+                rows={3}
+                maxLength={500}
+                value={details}
+                onChange={event => setDetails(event.target.value)}
+              />
+            </Field>
+          </div>
           <DialogFooter>
             <Button type="button" variant="secondary" onClick={onClose} disabled={report.isPending}>
               {t("common.cancel")}

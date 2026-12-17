@@ -225,6 +225,13 @@
       "when": 1797527154017,
       "tag": "0031_feed",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "5",
+      "when": 1797529544092,
+      "tag": "0032_friends_leaderboard",
+      "breakpoints": true
     }
   ]
 }

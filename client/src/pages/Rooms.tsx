@@ -39,7 +39,8 @@ import { LeaderboardTeaser } from "@/features/competition/components/Leaderboard
 import { useLanguage } from "@/contexts/LanguageContext";
 import { buttonClass } from "@/components/ui/Button";
 import { requestSignIn } from "@/lib/signInRequest";
-import { ClipboardCheck, BoxArrowRight, RotateCcw, Swords, Trash2 } from "@/components/ui/Icon";
+import { ClipboardCheck, BoxArrowRight, RotateCcw, Swords, Trash2, UserPlus } from "@/components/ui/Icon";
+import { InviteFriendsDialog } from "@/features/community";
 import { OptionsGroup, OptionsRow } from "@/components/common/OptionsSheet";
 
 const ROOMS_PRESETS = ["focus", "balanced"] as const;
@@ -73,6 +74,7 @@ export default function Rooms() {
   );
   const [removalReason, setRemovalReason] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [inviting, setInviting] = useState(false);
   const layoutPrefs = useLayoutPrefs("rooms", ROOMS_LAYOUT_BLOCKS);
   const showSidebar = layoutPrefs.isVisible("sidebar");
   const copyInvite = useAsync(async () => {
@@ -397,6 +399,16 @@ export default function Rooms() {
                       void copyInvite.run();
                     }}
                   />
+                  {room.room.status !== "finished" ? (
+                    <OptionsRow
+                      icon={<UserPlus aria-hidden="true" />}
+                      label={t("friends.invite.option")}
+                      onClick={() => {
+                        close();
+                        setInviting(true);
+                      }}
+                    />
+                  ) : null}
                   {room.isHost && room.room.status === "finished" && room.room.format !== "free" ? (
                     <OptionsRow
                       icon={<RotateCcw aria-hidden="true" />}
@@ -540,6 +552,7 @@ export default function Rooms() {
         onConfirm={() => deleteRoom.mutate({ code })}
         onClose={() => setConfirmDelete(false)}
       />
+      {inviting ? <InviteFriendsDialog open onClose={() => setInviting(false)} roomCode={code} /> : null}
     </>
   );
 }
