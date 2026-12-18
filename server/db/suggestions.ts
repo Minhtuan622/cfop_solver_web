@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray, ne, notInArray, or, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, ne, notInArray, or, sql } from "drizzle-orm";
 import {
   cfopAccounts,
   cfopGroupMembers,
@@ -119,6 +119,7 @@ export async function sameProvinceCandidates(accountId: number, province: string
     .where(and(
       eq(cfopAccounts.province, province),
       eq(cfopAccounts.isPrivate, false),
+      isNull(cfopAccounts.lockedAt),
       ne(cfopAccounts.id, accountId),
       skip.length > 0 ? notInArray(cfopAccounts.id, skip) : sql`true`,
     ))
@@ -132,5 +133,5 @@ export async function suggestionPeople(ids: readonly number[]): Promise<(SocialP
   if (ids.length === 0) return [];
   const db = await requireDb();
   return db.select({ ...socialPersonSelect, province: cfopAccounts.province }).from(cfopAccounts)
-    .where(and(inArray(cfopAccounts.id, [...ids]), eq(cfopAccounts.isPrivate, false)));
+    .where(and(inArray(cfopAccounts.id, [...ids]), eq(cfopAccounts.isPrivate, false), isNull(cfopAccounts.lockedAt)));
 }

@@ -5,6 +5,7 @@ import { rateLimit } from "express-rate-limit";
 import { AUTH_RATE_LIMITS } from "../_core/trpc";
 import { clientAddress } from "../infrastructure/rateLimit";
 import { createCfopAccountBrowserSession, getCfopAccountFromRequest } from "./cfopAccountAuth";
+import { isAccountLockedError } from "./communityAdmin";
 import { finishNativeLogin, nativeLoginNonce } from "./nativeAuth";
 import { clearWcaLoginCookie, completeWcaLogin, completeWcaOAuth, isWcaLoginCallback, WcaOAuthError, wcaOAuthCallbackReturnPath } from "./wcaOAuth";
 
@@ -47,6 +48,7 @@ export function registerWcaOAuthRoutes(app: Express) {
       } catch (error) {
         if (native) return finishNativeLogin(req, res, null);
         const reason = error instanceof WcaOAuthError ? error.code : "";
+        if (isAccountLockedError(error)) return res.redirect(wcaOAuthCallbackReturnPath(req, "loginLocked"));
         res.redirect(wcaOAuthCallbackReturnPath(req, reason === "EMAIL_TAKEN" ? "loginEmail" : reason === "NO_WCA_ID" ? "loginNoId" : "loginError"));
       }
       return;

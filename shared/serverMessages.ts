@@ -178,4 +178,12 @@ export const serverMessageKeys: Record<string, string> = {
   "Bình luận tối đa 500 ký tự.": "feed.error.commentTooLong",
   "Bạn bình luận quá nhanh. Hãy nghỉ một lát rồi thử lại.": "feed.error.tooManyComments",
   "Nội dung này không còn nữa.": "community.error.targetGone",
+
+  "Tài khoản này đã bị khoá vì vi phạm quy định cộng đồng.": "account.error.locked",
+  "Bạn không có quyền vào trang quản trị.": "admin.error.forbidden",
+  "Không tìm thấy báo cáo này.": "admin.error.reportMissing",
+  "Chỉ ẩn được bài viết và bình luận.": "admin.error.cannotHide",
+  "Không tìm thấy người đứng sau nội dung này.": "admin.error.noAuthor",
+  "Không thể khoá tài khoản quản trị.": "admin.error.cannotLockAdmin",
+  "Lý do tối đa 200 ký tự.": "admin.error.reasonTooLong",
 };

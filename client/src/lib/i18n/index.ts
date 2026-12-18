@@ -1,3 +1,4 @@
+import { adminWords } from "./admin";
 import { alertsWords } from "./alerts";
 import { bugReportWords } from "./bugReport";
 import { dailyWords } from "./daily";
@@ -52,6 +53,7 @@ export const words: Dictionary = {
   ...profileWords,
   ...competitionWords,
   ...communityWords,
+  ...adminWords,
   ...wcaWords,
   ...wcaExploreWords,
   ...wcaLiveWords,

@@ -1,0 +1,144 @@
+import { and, desc, eq, inArray, isNotNull, sql } from "drizzle-orm";
+import {
+  cfopAccountSessions,
+  cfopAccounts,
+  cfopFeedComments,
+  cfopFeedPosts,
+  cfopGroups,
+  cfopSocialReports,
+} from "../../drizzle/schema";
+import { requireDb } from "./core";
+import { sessionAccountCache } from "./account";
+import { socialPersonSelect, type ReportTargetType, type SocialPerson } from "./social";
+
+export const ADMIN_REPORT_PAGE = 50;
+
+export async function findAccountLock(accountId: number) {
+  const db = await requireDb();
+  return (await db.select({ lockedAt: cfopAccounts.lockedAt, lockReason: cfopAccounts.lockReason })
+    .from(cfopAccounts).where(eq(cfopAccounts.id, accountId)).limit(1))[0] ?? null;
+}
+
+/** Khoá tài khoản và đăng xuất mọi thiết bị của người đó. */
+export async function lockAccount(accountId: number, reason: string, now = new Date()) {
+  const db = await requireDb();
+  await db.update(cfopAccounts).set({ lockedAt: now, lockReason: reason }).where(eq(cfopAccounts.id, accountId));
+  await db.delete(cfopAccountSessions).where(eq(cfopAccountSessions.accountId, accountId));
+  sessionAccountCache.invalidateAccount(accountId);
+}
+
+/** Một tài khoản kể cả khi đã bị khoá, kèm email để không khoá nhầm quản trị viên. */
+export async function findSocialAccountForAdmin(accountId: number) {
+  const db = await requireDb();
+  return (await db.select({ ...socialPersonSelect, email: cfopAccounts.email, lockedAt: cfopAccounts.lockedAt })
+    .from(cfopAccounts).where(eq(cfopAccounts.id, accountId)).limit(1))[0] ?? null;
+}
+
+export async function unlockAccount(accountId: number) {
+  const db = await requireDb();
+  await db.update(cfopAccounts).set({ lockedAt: null, lockReason: "" }).where(eq(cfopAccounts.id, accountId));
+  sessionAccountCache.invalidateAccount(accountId);
+}
+
+export async function listLockedAccounts(limit = 200) {
+  const db = await requireDb();
+  return db.select({ ...socialPersonSelect, email: cfopAccounts.email, lockedAt: cfopAccounts.lockedAt, lockReason: cfopAccounts.lockReason })
+    .from(cfopAccounts).where(isNotNull(cfopAccounts.lockedAt)).orderBy(desc(cfopAccounts.lockedAt)).limit(limit);
+}
+
+export type AdminReportStatus = "open" | "resolved";
+
+export async function listReports(status: AdminReportStatus, limit = ADMIN_REPORT_PAGE) {
+  const db = await requireDb();
+  return db.select({
+    id: cfopSocialReports.id,
+    reporterId: cfopSocialReports.reporterId,
+    targetType: cfopSocialReports.targetType,
+    targetId: cfopSocialReports.targetId,
+    reason: cfopSocialReports.reason,
+    details: cfopSocialReports.details,
+    status: cfopSocialReports.status,
+    resolution: cfopSocialReports.resolution,
+    createdAt: cfopSocialReports.createdAt,
+    resolvedAt: cfopSocialReports.resolvedAt,
+  }).from(cfopSocialReports)
+    .where(status === "open" ? eq(cfopSocialReports.status, "open") : sql`${cfopSocialReports.status} <> 'open'`)
+    .orderBy(status === "open" ? cfopSocialReports.createdAt : desc(cfopSocialReports.resolvedAt))
+    .limit(limit);
+}
+
+export async function countOpenReports() {
+  const db = await requireDb();
+  const rows = await db.select({ n: sql<number>`count(*)` }).from(cfopSocialReports).where(eq(cfopSocialReports.status, "open"));
+  return Number(rows[0]?.n ?? 0);
+}
+
+export async function findReport(reportId: number) {
+  const db = await requireDb();
+  return (await db.select().from(cfopSocialReports).where(eq(cfopSocialReports.id, reportId)).limit(1))[0] ?? null;
+}
+
+/** Đóng mọi báo cáo đang mở về cùng một thứ, ghi lại ai xử lý và đã làm gì. */
+export async function resolveReportsFor(targetType: ReportTargetType, targetId: number, adminId: number, resolution: "dismiss" | "hide" | "lock", now = new Date()) {
+  const db = await requireDb();
+  await db.update(cfopSocialReports)
+    .set({ status: resolution === "dismiss" ? "dismissed" : "actioned", resolution, resolvedBy: adminId, resolvedAt: now })
+    .where(and(eq(cfopSocialReports.targetType, targetType), eq(cfopSocialReports.targetId, targetId), eq(cfopSocialReports.status, "open")));
+}
+
+export type HideableTarget = "post" | "comment";
+
+export async function setContentHidden(targetType: HideableTarget, targetId: number, hidden: boolean, now = new Date()) {
+  const db = await requireDb();
+  const hiddenAt = hidden ? now : null;
+  if (targetType === "post") await db.update(cfopFeedPosts).set({ hiddenAt }).where(eq(cfopFeedPosts.id, targetId));
+  else await db.update(cfopFeedComments).set({ hiddenAt }).where(eq(cfopFeedComments.id, targetId));
+}
+
+export type ReportTargetPreview = {
+  /** Người đứng sau thứ bị báo cáo (chủ tài khoản, tác giả bài, bình luận hay chủ nhóm). */
+  author: (SocialPerson & { lockedAt: Date | null }) | null;
+  /** Nội dung để quản trị viên đọc: lời nhắn, bình luận, tên và mô tả nhóm. */
+  text: string;
+  hiddenAt: Date | null;
+  /** Bài chứa bình luận, để mở xem. */
+  postId: number | null;
+  gone: boolean;
+};
+
+/** Nội dung và người đứng sau từng thứ bị báo cáo, đọc một lần cho cả danh sách. */
+export async function reportTargetPreviews(targets: readonly { targetType: string; targetId: number }[]) {
+  const db = await requireDb();
+  const ids = (type: string) => [...new Set(targets.filter(target => target.targetType === type).map(target => target.targetId))];
+  const accountIds = ids("account");
+  const postIds = ids("post");
+  const commentIds = ids("comment");
+  const groupIds = ids("group");
+  const [posts, comments, groups] = await Promise.all([
+    postIds.length ? db.select({ id: cfopFeedPosts.id, authorId: cfopFeedPosts.accountId, text: cfopFeedPosts.text, kind: cfopFeedPosts.kind, hiddenAt: cfopFeedPosts.hiddenAt }).from(cfopFeedPosts).where(inArray(cfopFeedPosts.id, postIds)) : [],
+    commentIds.length ? db.select({ id: cfopFeedComments.id, authorId: cfopFeedComments.accountId, text: cfopFeedComments.content, postId: cfopFeedComments.postId, hiddenAt: cfopFeedComments.hiddenAt }).from(cfopFeedComments).where(inArray(cfopFeedComments.id, commentIds)) : [],
+    groupIds.length ? db.select({ id: cfopGroups.id, authorId: cfopGroups.ownerId, name: cfopGroups.name, description: cfopGroups.description }).from(cfopGroups).where(inArray(cfopGroups.id, groupIds)) : [],
+  ]);
+  const authorIds = [...new Set([...accountIds, ...posts, ...comments, ...groups].map(row => typeof row === "number" ? row : row.authorId))];
+  const people = authorIds.length
+    ? await db.select({ ...socialPersonSelect, lockedAt: cfopAccounts.lockedAt }).from(cfopAccounts).where(inArray(cfopAccounts.id, authorIds))
+    : [];
+  const personById = new Map(people.map(person => [person.id, person]));
+  const byKey = new Map<string, ReportTargetPreview>();
+  const gone: ReportTargetPreview = { author: null, text: "", hiddenAt: null, postId: null, gone: true };
+  for (const id of accountIds) {
+    const author = personById.get(id) ?? null;
+    byKey.set(`account:${id}`, author ? { author, text: "", hiddenAt: null, postId: null, gone: false } : gone);
+  }
+  for (const row of posts) byKey.set(`post:${row.id}`, { author: personById.get(row.authorId) ?? null, text: row.text, hiddenAt: row.hiddenAt, postId: row.id, gone: false });
+  for (const row of comments) byKey.set(`comment:${row.id}`, { author: personById.get(row.authorId) ?? null, text: row.text, hiddenAt: row.hiddenAt, postId: row.postId, gone: false });
+  for (const row of groups) byKey.set(`group:${row.id}`, { author: personById.get(row.authorId) ?? null, text: [row.name, row.description].filter(Boolean).join(" · "), hiddenAt: null, postId: null, gone: false });
+  return (targetType: string, targetId: number) => byKey.get(`${targetType}:${targetId}`) ?? gone;
+}
+
+export async function reportersById(ids: readonly number[]) {
+  if (ids.length === 0) return new Map<number, SocialPerson>();
+  const db = await requireDb();
+  const rows = await db.select(socialPersonSelect).from(cfopAccounts).where(inArray(cfopAccounts.id, [...ids]));
+  return new Map(rows.map(row => [row.id, row]));
+}

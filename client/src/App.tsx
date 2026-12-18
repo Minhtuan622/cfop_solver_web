@@ -71,6 +71,7 @@ const Community = lazy(() => import("./pages/Community"));
 const CommunityProfile = lazy(() => import("./pages/CommunityProfile"));
 const CommunityGroup = lazy(() => import("./pages/CommunityGroup"));
 const CommunityChat = lazy(() => import("./pages/CommunityChat"));
+const Admin = lazy(() => import("./pages/Admin"));
 
 function RouteLoading() {
   const { t } = useLanguage();
@@ -140,6 +141,7 @@ function Router() {
         <Route path="/community/g/:groupId" component={CommunityGroup} />
         <Route path="/community/chat/:conversationId" component={CommunityChat} />
         <Route path="/community" component={Community} />
+        <Route path="/admin" component={Admin} />
         <Route path="/records">
           <Redirect to="/wca?tab=rankings" replace />
         </Route>

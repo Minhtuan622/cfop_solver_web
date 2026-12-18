@@ -1,4 +1,4 @@
-import { and, desc, eq, gt, lt, ne } from "drizzle-orm";
+import { and, desc, eq, gt, isNull, lt, ne } from "drizzle-orm";
 import { CfopAccount, cfopAccountAvatars, cfopAccountBackgrounds, cfopAccountCloudStates, cfopAccountIdentities, cfopAccountSessions, cfopAccounts, cfopPasswordResetTokens, cfopWcaOauthStates } from "../../drizzle/schema";
 import { requireDb, getDb } from "./core";
 import { cfopAccountPublicSelect, cfopAccountWcaSelect } from "./accountSelectors";
@@ -189,7 +189,7 @@ export async function findCfopAccountBySessionHash(tokenHash: string): Promise<C
     .select({ account: cfopAccounts, sessionId: cfopAccountSessions.id, expiresAt: cfopAccountSessions.expiresAt, lastSeenAt: cfopAccountSessions.lastSeenAt })
     .from(cfopAccountSessions)
     .innerJoin(cfopAccounts, eq(cfopAccounts.id, cfopAccountSessions.accountId))
-    .where(and(eq(cfopAccountSessions.tokenHash, tokenHash), gt(cfopAccountSessions.expiresAt, now)))
+    .where(and(eq(cfopAccountSessions.tokenHash, tokenHash), gt(cfopAccountSessions.expiresAt, now), isNull(cfopAccounts.lockedAt)))
     .limit(1))[0];
   if (!row) return null;
   if (now.getTime() - row.lastSeenAt.getTime() >= LAST_SEEN_REFRESH_MS) {

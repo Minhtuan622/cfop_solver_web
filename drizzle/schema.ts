@@ -21,6 +21,9 @@ export const cfopAccounts = mysqlTable("cfop_accounts", {
   activityVisibility: varchar("activityVisibility", { length: 16 }).default("everyone").notNull(),
   // Tự đăng thành tích (PB, giải xong, chuỗi ngày) lên bảng tin.
   autoPostAchievements: boolean("autoPostAchievements").default(true).notNull(),
+  // Quản trị viên khoá tài khoản (vi phạm): không đăng nhập được, bài và bình luận không hiện với ai.
+  lockedAt: timestamp("lockedAt"),
+  lockReason: varchar("lockReason", { length: 200 }).default("").notNull(),
   passwordHash: varchar("passwordHash", { length: 255 }).notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
@@ -322,6 +325,9 @@ export const cfopSocialReports = mysqlTable("cfop_social_reports", {
   status: varchar("status", { length: 16 }).default("open").notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   resolvedAt: timestamp("resolvedAt"),
+  // Quản trị viên xử lý báo cáo và việc đã làm: "dismiss" | "hide" | "lock".
+  resolvedBy: int("resolvedBy").references(() => cfopAccounts.id, { onDelete: "set null" }),
+  resolution: varchar("resolution", { length: 16 }).default("").notNull(),
 }, (table) => [
   index("cfop_social_reports_status_idx").on(table.status, table.createdAt),
   index("cfop_social_reports_target_idx").on(table.targetType, table.targetId),

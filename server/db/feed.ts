@@ -95,7 +95,7 @@ function likedBy(viewerId: number | null) {
 
 function commentCount(viewerId: number | null) {
   const hideBlocked = viewerId === null ? sql`` : sql` and not ${blockedEitherWay(viewerId, sql`${cfopFeedComments.accountId}`)}`;
-  return sql<number>`(select count(*) from ${cfopFeedComments} where ${cfopFeedComments.postId} = ${cfopFeedPosts.id} and ${cfopFeedComments.hiddenAt} is null${hideBlocked})`;
+  return sql<number>`(select count(*) from ${cfopFeedComments} where ${cfopFeedComments.postId} = ${cfopFeedPosts.id} and ${cfopFeedComments.hiddenAt} is null and not exists (select 1 from ${cfopAccounts} where ${cfopAccounts.id} = ${cfopFeedComments.accountId} and ${cfopAccounts.lockedAt} is not null)${hideBlocked})`;
 }
 
 export type FeedPostRow = {
@@ -129,6 +129,7 @@ export async function listFeedPosts(scope: FeedScope, cursor: number | null, lim
     .leftJoin(cfopGroups, eq(cfopGroups.id, cfopFeedPosts.groupId))
     .where(and(
       isNull(cfopFeedPosts.hiddenAt),
+      isNull(cfopAccounts.lockedAt),
       scopeFilter(scope),
       scope.kind === "group" ? groupPostVisibleTo(viewerId) : activityVisibleTo(viewerId),
       cursor !== null ? lt(cfopFeedPosts.id, cursor) : undefined,
@@ -148,6 +149,7 @@ export async function findVisibleFeedPost(postId: number, viewerId: number | nul
     .where(and(
       eq(cfopFeedPosts.id, postId),
       isNull(cfopFeedPosts.hiddenAt),
+      isNull(cfopAccounts.lockedAt),
       or(
         and(isNull(cfopFeedPosts.groupId), activityVisibleTo(viewerId)),
         and(isNotNull(cfopFeedPosts.groupId), groupPostVisibleTo(viewerId)),
@@ -229,6 +231,7 @@ export async function listFeedComments(postId: number, viewerId: number | null, 
     .where(and(
       eq(cfopFeedComments.postId, postId),
       isNull(cfopFeedComments.hiddenAt),
+      isNull(cfopAccounts.lockedAt),
       viewerId !== null ? sql`not ${blockedEitherWay(viewerId, cfopAccounts.id)}` : undefined,
       afterId !== null ? sql`${cfopFeedComments.id} > ${afterId}` : undefined,
     ))
