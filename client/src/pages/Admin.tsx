@@ -229,7 +229,7 @@ function LockedRow({ account }: { account: LockedAccount }) {
         <p className="m-0 truncate text-sm font-semibold text-ink">{account.displayName}</p>
         <p className="m-0 truncate text-xs text-muted">{account.email}</p>
         <p className="m-0 truncate text-xs text-muted">
-          {account.lockedAt ? t("admin.lockedAt", { time: feedRelativeTime(account.lockedAt, language) }) : null}
+          {account.lockedAt ? t("admin.lockedAt", { time: feedRelativeTime(account.lockedAt, language).replace(/^\p{Lu}/u, letter => letter.toLocaleLowerCase()) }) : null}
           {account.lockReason ? ` · ${account.lockReason}` : null}
         </p>
       </div>

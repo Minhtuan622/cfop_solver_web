@@ -92,6 +92,7 @@ describe("Admin", () => {
     view();
     fireEvent.click(screen.getByRole("tab", { name: "Tài khoản bị khoá" }));
     expect(screen.getByText("shop@example.com")).toBeInTheDocument();
+    expect(screen.getByText(/^Khoá [a-zà-ỹ0-9]/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Mở khoá" }));
     expect(unlock).toHaveBeenCalledWith({ accountId: 9 });
   });
