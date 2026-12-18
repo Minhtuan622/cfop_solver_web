@@ -17,6 +17,8 @@ import {
   insertChatMessage,
   isBlockedEitherWay,
   listChatMessages,
+  listMessageReactions,
+  setMessageReaction,
   listConversations,
   markConversationRead,
   otherReads,
@@ -28,7 +30,7 @@ import { cfopAccountProcedure, rateLimitMiddleware, router } from "../_core/trpc
 import { publishChatEvent } from "../services/chatEventBus";
 import { queueNotification } from "../services/notifications";
 import { notificationGroupKey } from "../../shared/notifications";
-import { FEED_IMAGE_MAX_DATA_URL_LENGTH } from "../../shared/feed";
+import { FEED_IMAGE_MAX_DATA_URL_LENGTH, FEED_REACTIONS, emptyReactionCounts } from "../../shared/feed";
 import { FEED_IMAGE_INVALID_MESSAGE, FEED_IMAGE_TOO_LARGE_MESSAGE, checkFeedImage, newFeedImageToken } from "../services/feedImage";
 
 const CONVERSATION_NOT_FOUND = "Không tìm thấy cuộc trò chuyện này.";
@@ -41,8 +43,22 @@ const MESSAGE_TOO_LONG = "Tin nhắn tối đa 1000 ký tự.";
 const RECALL_NOT_FOUND = "Không tìm thấy tin nhắn này.";
 const RECALL_NOT_YOURS = "Bạn chỉ thu hồi được tin nhắn của mình.";
 const RECALL_ALREADY = "Tin nhắn này đã được thu hồi.";
+const REACT_GONE = "Tin nhắn này không còn để thả cảm xúc.";
 
 const chatWrite = rateLimitMiddleware("chatWrite", () => "");
+const chatTyping = rateLimitMiddleware("chatTyping", () => "");
+
+/**
+ * Lần cuối mỗi người báo đang nhập trong từng cuộc trò chuyện. Trang đã tự giãn ra mỗi 3 giây một lần,
+ * máy chủ giãn thêm để nhiều tab cùng gõ cũng không dội sự kiện và không hỏi cơ sở dữ liệu liên tục.
+ */
+export const CHAT_TYPING_THROTTLE_MS = 2_000;
+const TYPING_TRACK_LIMIT = 50_000;
+const lastTyping = new Map<string, number>();
+
+export function resetChatTyping() {
+  lastTyping.clear();
+}
 const conversationInput = z.object({ conversationId: z.number().int().positive() });
 const imageInput = z.object({
   dataUrl: z.string().max(FEED_IMAGE_MAX_DATA_URL_LENGTH, FEED_IMAGE_TOO_LARGE_MESSAGE),
@@ -163,6 +179,7 @@ export const chatRouter = router({
       const me = ctx.cfopAccount.id;
       await accessConversation(input.conversationId, me);
       const rows = await listChatMessages(input.conversationId, me, input.cursor ?? null, CHAT_PAGE_SIZE);
+      const reactions = await listMessageReactions(rows.filter(row => !row.hidden && !row.recalled).map(row => row.id), me);
       return {
         messages: rows.map(row => ({
           id: row.id,
@@ -173,6 +190,8 @@ export const chatRouter = router({
           image: presentImage(row.image),
           createdAt: row.createdAt,
           mine: row.author.id === me,
+          reactions: reactions.get(row.id)?.reactions ?? emptyReactionCounts(),
+          myReaction: reactions.get(row.id)?.myReaction ?? null,
         })),
         nextCursor: rows.length === CHAT_PAGE_SIZE ? rows[rows.length - 1]!.id : null,
       };
@@ -197,7 +216,8 @@ export const chatRouter = router({
       if (access.other && !access.other.canSend) throw new TRPCError({ code: "FORBIDDEN", message: CANNOT_SEND });
       const message = await insertChatMessage(input.conversationId, me, content, image);
       const audience = await conversationAudience(access.conversation);
-      publishChatEvent(audience, "message", input.conversationId);
+      publishChatEvent(audience, "message", input.conversationId, { id: me, name: ctx.cfopAccount.displayName });
+      lastTyping.delete(`${me}:${input.conversationId}`);
       queueNotification({
         kind: "message",
         actorId: me,
@@ -225,6 +245,41 @@ export const chatRouter = router({
       if (message.recalledAt) throw new TRPCError({ code: "BAD_REQUEST", message: RECALL_ALREADY });
       await recallChatMessage({ id: message.id, conversationId: message.conversationId, accountId: me });
       publishChatEvent(await conversationAudience(access.conversation), "message", message.conversationId);
+      return { success: true } as const;
+    }),
+
+  /** Thả, đổi hoặc bỏ (reaction null) cảm xúc vào một tin nhắn mình đọc được. */
+  react: cfopAccountProcedure
+    .input(z.object({ messageId: z.number().int().positive(), reaction: z.enum(FEED_REACTIONS).nullable() }))
+    .use(chatWrite)
+    .mutation(async ({ ctx, input }) => {
+      const me = ctx.cfopAccount.id;
+      const message = await findChatMessage(input.messageId);
+      if (!message) throw new TRPCError({ code: "NOT_FOUND", message: RECALL_NOT_FOUND });
+      const access = await accessConversation(message.conversationId, me);
+      if (message.accountId !== me && (await isBlockedEitherWay(me, message.accountId)))
+        throw new TRPCError({ code: "NOT_FOUND", message: RECALL_NOT_FOUND });
+      if (message.hiddenAt || message.recalledAt) throw new TRPCError({ code: "BAD_REQUEST", message: REACT_GONE });
+      await setMessageReaction(message.id, me, input.reaction);
+      publishChatEvent(await conversationAudience(access.conversation), "message", message.conversationId);
+      return { success: true } as const;
+    }),
+
+  /** Báo cho những người khác trong cuộc trò chuyện là mình đang nhập. Không ghi gì vào cơ sở dữ liệu. */
+  typing: cfopAccountProcedure
+    .input(conversationInput)
+    .use(chatTyping)
+    .mutation(async ({ ctx, input }) => {
+      const me = ctx.cfopAccount.id;
+      const key = `${me}:${input.conversationId}`;
+      const now = Date.now();
+      if ((lastTyping.get(key) ?? 0) > now - CHAT_TYPING_THROTTLE_MS) return { success: true } as const;
+      if (lastTyping.size >= TYPING_TRACK_LIMIT) lastTyping.clear();
+      lastTyping.set(key, now);
+      const access = await accessConversation(input.conversationId, me);
+      if (access.other && !access.other.canSend) return { success: true } as const;
+      const others = (await conversationAudience(access.conversation)).filter(id => id !== me);
+      publishChatEvent(others, "typing", input.conversationId, { id: me, name: ctx.cfopAccount.displayName });
       return { success: true } as const;
     }),
 

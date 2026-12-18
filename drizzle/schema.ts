@@ -582,6 +582,17 @@ export const cfopMessageImages = mysqlTable("cfop_message_images", {
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
 
+/** Cảm xúc thả vào tin nhắn: mỗi người một cảm xúc cho mỗi tin, chọn lại thì đổi. */
+export const cfopMessageReactions = mysqlTable("cfop_message_reactions", {
+  messageId: int("messageId").notNull().references(() => cfopMessages.id, { onDelete: "cascade" }),
+  accountId: int("accountId").notNull().references(() => cfopAccounts.id, { onDelete: "cascade" }),
+  reaction: varchar("reaction", { length: 8 }).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+}, (table) => [
+  primaryKey({ columns: [table.messageId, table.accountId], name: "cfop_message_reactions_pk" }),
+  index("cfop_message_reactions_account_idx").on(table.accountId),
+]);
+
 /** Tin cuối cùng mỗi người đã xem trong một cuộc trò chuyện. */
 export const cfopConversationReads = mysqlTable("cfop_conversation_reads", {
   conversationId: int("conversationId").notNull().references(() => cfopConversations.id, { onDelete: "cascade" }),

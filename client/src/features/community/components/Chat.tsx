@@ -3,6 +3,7 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tansta
 import { Link } from "wouter";
 import { toast } from "sonner";
 import { CHAT_MESSAGE_MAX, seenByCount } from "@shared/chat";
+import { FEED_REACTION_EMOJI, FEED_REACTIONS, type FeedReaction, type FeedReactionCounts } from "@shared/feed";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Dropdown, DropdownItem, MENU_ITEM_CLASS } from "@/components/ui/Dropdown";
 import { Textarea } from "@/components/ui/FormControls";
@@ -17,6 +18,9 @@ import { feedRelativeTime } from "../lib/feedFormat";
 import { FeedImagePrepareError, prepareFeedImage, type PreparedFeedImage } from "../lib/feedImages";
 import { FeedImageGallery } from "./FeedImages";
 import { chatPollInterval } from "../lib/useChatEvents";
+import { createTypingNotifier, useChatTyping, type ChatTypist } from "../lib/chatTyping";
+import { withMessageReaction } from "../lib/chatReactions";
+import { reactionTotal } from "./FeedReactions";
 import { communityGroupHref, GroupAvatar } from "./Groups";
 import { PersonAvatar } from "./PersonAvatar";
 import { communityProfileHref } from "./PersonRow";
@@ -105,22 +109,28 @@ type ChatMessage = {
   image: { url: string; width: number; height: number } | null;
   createdAt: Date | string;
   mine: boolean;
+  reactions: FeedReactionCounts;
+  myReaction: FeedReaction | null;
 };
 
 /**
- * Nút ba chấm cạnh tin: tin của mình có mục Thu hồi, tin của người khác có mục Báo cáo.
+ * Nút ba chấm cạnh tin: hàng cảm xúc ở trên, rồi mục Thu hồi với tin của mình hoặc Báo cáo với tin người khác.
  * Trên máy tính hiện khi rê chuột vào tin, trên điện thoại hiện khi chạm vào tin đó.
  */
 function MessageMenu({
   messageId,
   shown,
   mine,
+  myReaction,
+  onReact,
   onReport,
   onRecall,
 }: {
   messageId: number;
   shown: boolean;
   mine: boolean;
+  myReaction: FeedReaction | null;
+  onReact: (reaction: FeedReaction | null) => void;
   onReport: () => void;
   onRecall: () => void;
 }) {
@@ -142,6 +152,18 @@ function MessageMenu({
         buttonClassName="size-7 shrink-0 px-0 py-0 text-muted coarse:size-9"
         button={<MoreHorizontal className="text-base" aria-hidden="true" />}
       >
+        <div className="flex gap-1 pb-1" role="group" aria-label={t("feed.reaction.pick")}>
+          {FEED_REACTIONS.map(reaction => (
+            <DropdownItem
+              key={reaction}
+              className={cn(MENU_ITEM_CLASS, "w-auto flex-1 flex-col gap-0.5 px-2.5 py-1.5 text-xs", reaction === myReaction && "bg-primary-soft")}
+              onSelect={() => onReact(reaction === myReaction ? null : reaction)}
+            >
+              <span aria-hidden="true" className="text-2xl leading-none">{FEED_REACTION_EMOJI[reaction]}</span>
+              {t(`feed.reaction.${reaction}`)}
+            </DropdownItem>
+          ))}
+        </div>
         {mine ? (
           <DropdownItem className={MENU_ITEM_CLASS} onSelect={onRecall}>
             <Undo2 className="text-base" aria-hidden="true" />
@@ -155,6 +177,63 @@ function MessageMenu({
         )}
       </Dropdown>
     </span>
+  );
+}
+
+/** Cảm xúc đã thả vào tin, đặt dưới bong bóng. Bấm để thả Thích, hoặc bỏ cảm xúc của mình. */
+function ReactionPill({
+  reactions,
+  myReaction,
+  onReact,
+}: {
+  reactions: FeedReactionCounts;
+  myReaction: FeedReaction | null;
+  onReact: (reaction: FeedReaction | null) => void;
+}) {
+  const { t } = useLanguage();
+  const total = reactionTotal(reactions);
+  if (!total) return null;
+  const top = FEED_REACTIONS.filter(reaction => reactions[reaction] > 0).sort((a, b) => reactions[b] - reactions[a]);
+  return (
+    <button
+      type="button"
+      aria-pressed={myReaction !== null}
+      title={t("feed.reaction.summary", { count: total })}
+      className={cn(
+        "mt-0.5 flex items-center gap-1 rounded-full px-1.5 py-0.5 text-xs text-muted transition-colors coarse:px-2.5 coarse:py-1",
+        myReaction ? "bg-primary-soft text-ink" : "bg-surface-2 hover:bg-surface-3",
+      )}
+      onClick={() => onReact(myReaction ? null : "like")}
+    >
+      <span aria-hidden="true" className="flex leading-none">
+        {top.map(reaction => <span key={reaction}>{FEED_REACTION_EMOJI[reaction]}</span>)}
+      </span>
+      <span className="sr-only">{t("feed.reaction.summary", { count: total })}</span>
+      {total > 1 ? <span aria-hidden="true" className="tabular-nums">{total}</span> : null}
+    </button>
+  );
+}
+
+function typingLabel(people: ChatTypist[], t: ReturnType<typeof useLanguage>["t"]) {
+  if (people.length === 1) return t("chat.typing.one", { name: people[0]!.name });
+  if (people.length === 2) return t("chat.typing.two", { first: people[0]!.name, second: people[1]!.name });
+  return t("chat.typing.many");
+}
+
+/** Dòng nhỏ dưới tin nhắn cho biết ai đang nhập, kèm ba chấm nhấp nháy. */
+function TypingLine({ conversationId }: { conversationId: number }) {
+  const { t } = useLanguage();
+  const people = useChatTyping(conversationId);
+  if (!people.length) return null;
+  return (
+    <p className="m-0 flex items-center gap-1.5 px-4 pb-1 text-xs text-muted" role="status">
+      <span className="flex gap-0.5" aria-hidden="true">
+        <span className="size-1 animate-bounce rounded-full bg-current" />
+        <span className="size-1 animate-bounce rounded-full bg-current [animation-delay:150ms]" />
+        <span className="size-1 animate-bounce rounded-full bg-current [animation-delay:300ms]" />
+      </span>
+      <span className="truncate">{typingLabel(people, t)}</span>
+    </p>
   );
 }
 
@@ -211,8 +290,16 @@ export function ChatThread({
   const newestId = ordered.length ? ordered[ordered.length - 1]!.id : 0;
 
   const refresh = () => void queryClient.invalidateQueries(trpc.chat.pathFilter());
+  const typing = useMutation(trpc.chat.typing.mutationOptions());
+  const typingRef = useRef(typing.mutate);
+  typingRef.current = typing.mutate;
+  const typingNotifier = useMemo(
+    () => createTypingNotifier(() => typingRef.current({ conversationId }, { onError: () => undefined })),
+    [conversationId],
+  );
   const send = useMutation(trpc.chat.send.mutationOptions({
     onSuccess: () => {
+      typingNotifier.reset();
       setDraft("");
       setImage(null);
       stickToBottom.current = true;
@@ -220,6 +307,21 @@ export function ChatThread({
     },
     onError: error => toast.error(errorMessage(error, t)),
   }));
+  const messagesKey = trpc.chat.messages.infiniteQueryKey({ conversationId });
+  const react = useMutation(trpc.chat.react.mutationOptions({
+    onMutate: async ({ messageId, reaction }) => {
+      await queryClient.cancelQueries({ queryKey: messagesKey });
+      const before = queryClient.getQueryData(messagesKey);
+      queryClient.setQueryData(messagesKey, data => withMessageReaction(data, messageId, reaction));
+      return { before };
+    },
+    onError: (error, _input, context) => {
+      if (context?.before) queryClient.setQueryData(messagesKey, context.before);
+      toast.error(errorMessage(error, t));
+    },
+    onSettled: () => void queryClient.invalidateQueries({ queryKey: messagesKey }),
+  }));
+  const reactTo = (messageId: number) => (reaction: FeedReaction | null) => react.mutate({ messageId, reaction });
   const recall = useMutation(trpc.chat.recall.mutationOptions({
     onSuccess: () => {
       setRecalling(null);
@@ -377,6 +479,8 @@ export function ChatThread({
               messageId={message.id}
               shown={activeId === message.id}
               mine={message.mine}
+              myReaction={message.myReaction}
+              onReact={reactTo(message.id)}
               onReport={() => setReporting({ id: message.id, name: message.author.displayName })}
               onRecall={() => setRecalling(message.id)}
             />
@@ -422,6 +526,9 @@ export function ChatThread({
                       {message.content}
                     </p>
                   ) : null}
+                  {!message.hidden && !message.recalled ? (
+                    <ReactionPill reactions={message.reactions} myReaction={message.myReaction} onReact={reactTo(message.id)} />
+                  ) : null}
                 </div>
                 {!message.mine && menu}
               </div>
@@ -434,6 +541,8 @@ export function ChatThread({
           );
         })}
       </div>
+
+      <TypingLine conversationId={conversationId} />
 
       {info.canSend ? (
         <form onSubmit={submit} className="flex flex-col gap-2 px-3 pb-3 pt-1">
@@ -477,7 +586,10 @@ export function ChatThread({
             value={draft}
             maxLength={CHAT_MESSAGE_MAX}
             rows={1}
-            onChange={event => setDraft(event.target.value)}
+            onChange={event => {
+              setDraft(event.target.value);
+              if (event.target.value.trim()) typingNotifier.typed();
+            }}
             onKeyDown={onKeyDown}
             className="max-h-32 min-h-10 flex-1 !resize-none"
           />

@@ -172,6 +172,11 @@ export const AUTH_RATE_LIMITS = {
     address: { limit: 120, windowMs: 5 * MINUTE },
     subject: null,
   },
+  // Báo đang nhập: trang gửi tối đa mỗi 3 giây một lần khi đang gõ, nên gõ liền 5 phút cũng chưa chạm trần.
+  chatTyping: {
+    address: { limit: 240, windowMs: 5 * MINUTE },
+    subject: null,
+  },
 } as const satisfies Record<
   string,
   { address: RateLimitRule; subject: RateLimitRule | null }

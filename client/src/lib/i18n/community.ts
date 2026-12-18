@@ -413,6 +413,9 @@ export const communityWords: Dictionary = {
   "chat.thread.emptyGroup": ["Nhóm chưa ai nhắn gì. Mở lời đi nào.", "Nobody has said anything yet. Start the chat."],
   "chat.thread.seen": ["Đã xem", "Seen"],
   "chat.thread.seenBy": ["{count} người đã xem", "Seen by {count}"],
+  "chat.typing.one": ["{name} đang nhập…", "{name} is typing…"],
+  "chat.typing.two": ["{first} và {second} đang nhập…", "{first} and {second} are typing…"],
+  "chat.typing.many": ["Vài người đang nhập…", "Several people are typing…"],
   "chat.thread.cannotSend": ["{name} chỉ nhận tin nhắn từ những người họ cho phép.", "{name} only accepts messages from people they allow."],
   "chat.thread.notFoundTitle": ["Không tìm thấy cuộc trò chuyện", "Conversation not found"],
   "chat.thread.notFoundDetail": ["Cuộc trò chuyện này không còn hoặc bạn không xem được.", "This conversation is gone or you can't see it."],
@@ -439,4 +442,5 @@ export const communityWords: Dictionary = {
   "chat.error.recallMissing": ["Không tìm thấy tin nhắn này.", "Message not found."],
   "chat.error.recallNotYours": ["Bạn chỉ thu hồi được tin nhắn của mình.", "You can only unsend your own messages."],
   "chat.error.recallAlready": ["Tin nhắn này đã được thu hồi.", "This message was already unsent."],
+  "chat.error.reactGone": ["Tin nhắn này không còn để thả cảm xúc.", "This message is gone, so you can't react to it."],
 };

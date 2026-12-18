@@ -32,6 +32,10 @@ export type FeedReaction = (typeof FEED_REACTIONS)[number];
 export type FeedReactionCounts = Record<FeedReaction, number>;
 export const FEED_REACTION_EMOJI: Record<FeedReaction, string> = { like: "❤️", haha: "😆", wow: "😮" };
 
+export function emptyReactionCounts(): FeedReactionCounts {
+  return { like: 0, haha: 0, wow: 0 };
+}
+
 export function isFeedReaction(value: unknown): value is FeedReaction {
   return (FEED_REACTIONS as readonly unknown[]).includes(value);
 }

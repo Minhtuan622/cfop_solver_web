@@ -330,6 +330,13 @@
       "when": 1797596298731,
       "tag": "0046_people_search_ngram",
       "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "5",
+      "when": 1797600415022,
+      "tag": "0047_chat_message_reactions",
+      "breakpoints": true
     }
   ]
 }
