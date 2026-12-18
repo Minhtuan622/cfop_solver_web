@@ -7,6 +7,7 @@ import {
   cfopFeedPosts,
   cfopGroups,
   cfopMessages,
+  cfopNotifications,
   cfopSocialReports,
 } from "../../drizzle/schema";
 import { requireDb } from "./core";
@@ -98,7 +99,20 @@ export async function setContentHidden(targetType: HideableTarget, targetId: num
   const db = await requireDb();
   const hiddenAt = hidden ? now : null;
   if (targetType === "post") await db.update(cfopFeedPosts).set({ hiddenAt }).where(eq(cfopFeedPosts.id, targetId));
-  else if (targetType === "message") await db.update(cfopMessages).set({ hiddenAt }).where(eq(cfopMessages.id, targetId));
+  else if (targetType === "message") {
+    await db.update(cfopMessages).set({ hiddenAt }).where(eq(cfopMessages.id, targetId));
+    if (hidden) {
+      // Dòng thông báo tin nhắn trong chuông có thể đang giữ đúng câu vừa bị ẩn: xoá đoạn trích của người gửi đó trong cuộc trò chuyện này.
+      const [row] = await db.select({ conversationId: cfopMessages.conversationId, accountId: cfopMessages.accountId }).from(cfopMessages).where(eq(cfopMessages.id, targetId)).limit(1);
+      if (row) {
+        await db.update(cfopNotifications).set({ snippet: "" }).where(and(
+          eq(cfopNotifications.kind, "message"),
+          eq(cfopNotifications.refId, row.conversationId),
+          eq(cfopNotifications.actorId, row.accountId),
+        ));
+      }
+    }
+  }
   else {
     await db.update(cfopFeedComments).set({ hiddenAt }).where(eq(cfopFeedComments.id, targetId));
     const [row] = await db.select({ postId: cfopFeedComments.postId }).from(cfopFeedComments).where(eq(cfopFeedComments.id, targetId)).limit(1);
