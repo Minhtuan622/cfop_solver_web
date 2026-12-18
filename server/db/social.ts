@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, inArray, isNull, like, or, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, isNull, like, or, sql, type SQL } from "drizzle-orm";
 import { cfopAccounts, cfopSocialBlocks, cfopSocialFollows, cfopSocialFriendRequests, cfopSocialFriendships, cfopSocialReports } from "../../drizzle/schema";
 import { requireDb } from "./core";
 import { effectiveAvatarUrl } from "./accountSelectors";
@@ -228,21 +228,35 @@ export function likePattern(query: string) {
   return `%${query.replace(/[\\%_]/g, char => `\\${char}`)}%`;
 }
 
+export function prefixPattern(query: string) {
+  return `${query.replace(/[\\%_]/g, char => `\\${char}`)}%`;
+}
+
+/**
+ * Tìm người theo tên hoặc WCA ID. Lần đầu tìm theo đầu tên (đi theo index displayName), chỉ khi chưa đủ
+ * kết quả mới tìm chữ nằm giữa tên, nên phần lớn lượt tìm không phải quét cả bảng tài khoản.
+ */
 export async function searchSocialAccounts(query: string, viewerId: number | null, limit = 20) {
   const db = await requireDb();
-  const wcaId = query.trim().toUpperCase();
-  const match = /^\d{4}[A-Z]{4}\d{2}$/.test(wcaId)
-    ? or(eq(cfopAccounts.wcaId, wcaId), like(cfopAccounts.displayName, likePattern(query)))
-    : like(cfopAccounts.displayName, likePattern(query));
+  const text = query.trim();
+  const wcaId = text.toUpperCase();
   // Tài khoản bị khoá không hiện khi tìm.
-  const conditions = [match, isNull(cfopAccounts.lockedAt)];
+  const base = [isNull(cfopAccounts.lockedAt)];
   if (viewerId !== null) {
-    conditions.push(sql`${cfopAccounts.id} <> ${viewerId}`);
+    base.push(sql`${cfopAccounts.id} <> ${viewerId}`);
     // Ai chặn mình hoặc bị mình chặn thì không hiện trong kết quả.
-    conditions.push(sql`NOT EXISTS (SELECT 1 FROM ${cfopSocialBlocks} WHERE (${cfopSocialBlocks.blockerId} = ${viewerId} AND ${cfopSocialBlocks.blockedId} = ${cfopAccounts.id}) OR (${cfopSocialBlocks.blockerId} = ${cfopAccounts.id} AND ${cfopSocialBlocks.blockedId} = ${viewerId}))`);
+    base.push(sql`NOT EXISTS (SELECT 1 FROM ${cfopSocialBlocks} WHERE (${cfopSocialBlocks.blockerId} = ${viewerId} AND ${cfopSocialBlocks.blockedId} = ${cfopAccounts.id}) OR (${cfopSocialBlocks.blockerId} = ${cfopAccounts.id} AND ${cfopSocialBlocks.blockedId} = ${viewerId}))`);
   }
-  return db.select(socialPersonSelect).from(cfopAccounts).where(and(...conditions))
-    .orderBy(cfopAccounts.displayName).limit(limit);
+  const run = (match: SQL | undefined, max: number) => db.select(socialPersonSelect).from(cfopAccounts)
+    .where(and(match, ...base)).orderBy(cfopAccounts.displayName).limit(max);
+  const byPrefix = /^\d{4}[A-Z]{4}\d{2}$/.test(wcaId)
+    ? or(eq(cfopAccounts.wcaId, wcaId), like(cfopAccounts.displayName, prefixPattern(text)))
+    : like(cfopAccounts.displayName, prefixPattern(text));
+  const first = await run(byPrefix, limit);
+  if (first.length >= limit || !text) return first;
+  const seen = new Set(first.map(row => row.id));
+  const more = await run(and(like(cfopAccounts.displayName, likePattern(text)), sql`${cfopAccounts.displayName} not like ${prefixPattern(text)}`), limit - first.length);
+  return [...first, ...more.filter(row => !seen.has(row.id))];
 }
 
 export async function findFollow(followerId: number, followeeId: number) {

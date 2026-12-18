@@ -9,6 +9,7 @@ import {
 } from "../../drizzle/schema";
 import { requireDb } from "./core";
 import { sessionAccountCache } from "./account";
+import { countersTouchedBy, recountPostComments } from "./counters";
 import { socialPersonSelect, type ReportTargetType, type SocialPerson } from "./social";
 
 export const ADMIN_REPORT_PAGE = 50;
@@ -25,6 +26,8 @@ export async function lockAccount(accountId: number, reason: string, now = new D
   await db.update(cfopAccounts).set({ lockedAt: now, lockReason: reason }).where(eq(cfopAccounts.id, accountId));
   await db.delete(cfopAccountSessions).where(eq(cfopAccountSessions.accountId, accountId));
   sessionAccountCache.invalidateAccount(accountId);
+  // Bình luận của tài khoản bị khoá không hiện nữa nên số bình luận trên các bài đó phải đếm lại.
+  await recountPostComments((await countersTouchedBy(accountId)).commentPosts);
 }
 
 /** Một tài khoản kể cả khi đã bị khoá, kèm email để không khoá nhầm quản trị viên. */
@@ -38,6 +41,7 @@ export async function unlockAccount(accountId: number) {
   const db = await requireDb();
   await db.update(cfopAccounts).set({ lockedAt: null, lockReason: "" }).where(eq(cfopAccounts.id, accountId));
   sessionAccountCache.invalidateAccount(accountId);
+  await recountPostComments((await countersTouchedBy(accountId)).commentPosts);
 }
 
 export async function listLockedAccounts(limit = 200) {
@@ -92,7 +96,11 @@ export async function setContentHidden(targetType: HideableTarget, targetId: num
   const db = await requireDb();
   const hiddenAt = hidden ? now : null;
   if (targetType === "post") await db.update(cfopFeedPosts).set({ hiddenAt }).where(eq(cfopFeedPosts.id, targetId));
-  else await db.update(cfopFeedComments).set({ hiddenAt }).where(eq(cfopFeedComments.id, targetId));
+  else {
+    await db.update(cfopFeedComments).set({ hiddenAt }).where(eq(cfopFeedComments.id, targetId));
+    const [row] = await db.select({ postId: cfopFeedComments.postId }).from(cfopFeedComments).where(eq(cfopFeedComments.id, targetId)).limit(1);
+    if (row) await recountPostComments([row.postId]);
+  }
 }
 
 export type ReportTargetPreview = {

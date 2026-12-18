@@ -28,7 +28,10 @@ export const cfopAccounts = mysqlTable("cfop_accounts", {
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   lastSignedIn: timestamp("lastSignedIn").defaultNow().notNull(),
-});
+}, (table) => [
+  // Tìm người theo đầu tên dùng được index thay vì quét cả bảng.
+  index("cfop_accounts_display_name_idx").on(table.displayName),
+]);
 
 export const cfopAccountIdentities = mysqlTable("cfop_account_identities", {
   id: int("id").autoincrement().primaryKey(),
@@ -372,6 +375,8 @@ export const cfopFeedPosts = mysqlTable("cfop_feed_posts", {
   likeCount: int("likeCount").default(0).notNull(),
   hahaCount: int("hahaCount").default(0).notNull(),
   wowCount: int("wowCount").default(0).notNull(),
+  // Số bình luận chưa bị ẩn, đếm lại từ cfop_feed_comments mỗi khi có bình luận thêm, xoá hay bị ẩn.
+  commentCount: int("commentCount").default(0).notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 }, (table) => [
   index("cfop_feed_posts_account_idx").on(table.accountId, table.id),
@@ -493,11 +498,14 @@ export const cfopGroups = mysqlTable("cfop_groups", {
   description: varchar("description", { length: 300 }).default("").notNull(),
   joinPolicy: varchar("joinPolicy", { length: 8 }).default("open").notNull(),
   ownerId: int("ownerId").notNull().references(() => cfopAccounts.id, { onDelete: "cascade" }),
+  // Số thành viên, đếm lại từ cfop_group_members mỗi khi có người vào hay rời nhóm.
+  memberCount: int("memberCount").default(0).notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 }, (table) => [
   index("cfop_groups_owner_idx").on(table.ownerId),
   index("cfop_groups_name_idx").on(table.name),
+  index("cfop_groups_member_count_idx").on(table.memberCount, table.id),
 ]);
 
 /** Thành viên nhóm. role: "owner" | "admin" | "member". */
