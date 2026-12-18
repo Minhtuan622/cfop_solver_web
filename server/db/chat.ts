@@ -38,7 +38,13 @@ export type ChatMessageRow = {
   recalled: boolean;
   image: ChatImageRef | null;
   createdAt: Date;
+  replyToId: number | null;
 };
+
+/** Phần tin gốc hiện trên tin trả lời. unavailable: tin gốc đã bị ẩn, thu hồi, xoá hay của người đã chặn nhau. */
+export type ChatReplyPreview =
+  | { id: number; unavailable: false; author: { id: number; displayName: string }; content: string; hasImage: boolean }
+  | { id: number; unavailable: true };
 
 export type ConversationListRow = {
   id: number;
@@ -97,10 +103,11 @@ export async function insertChatMessage(
   accountId: number,
   content: string,
   image: (ChatImageRef & { image: string }) | null = null,
+  replyToId: number | null = null,
 ) {
   const db = await requireDb();
   return db.transaction(async tx => {
-    const [result] = await tx.insert(cfopMessages).values({ conversationId, accountId, content });
+    const [result] = await tx.insert(cfopMessages).values({ conversationId, accountId, content, replyToId });
     const id = Number(result.insertId);
     if (image) await tx.insert(cfopMessageImages).values({ messageId: id, ...image });
     const now = new Date();
@@ -125,6 +132,7 @@ export async function listChatMessages(conversationId: number, viewerId: number,
       hiddenAt: cfopMessages.hiddenAt,
       recalledAt: cfopMessages.recalledAt,
       createdAt: cfopMessages.createdAt,
+      replyToId: cfopMessages.replyToId,
       author: socialPersonSelect,
       imageToken: cfopMessageImages.token,
       imageWidth: cfopMessageImages.width,
@@ -151,6 +159,38 @@ export async function listChatMessages(conversationId: number, viewerId: number,
       author: { ...row.author, isPrivate: Boolean(row.author.isPrivate) },
     };
   });
+}
+
+/** Tin gốc của các tin trả lời trong một trang, trong đúng cuộc trò chuyện đó. */
+export async function listReplyPreviews(conversationId: number, ids: readonly number[], viewerId: number): Promise<Map<number, ChatReplyPreview>> {
+  const previews = new Map<number, ChatReplyPreview>();
+  const unique = [...new Set(ids)];
+  if (!unique.length) return previews;
+  const db = await requireDb();
+  const rows = await db.select({
+    id: cfopMessages.id,
+    content: cfopMessages.content,
+    hiddenAt: cfopMessages.hiddenAt,
+    recalledAt: cfopMessages.recalledAt,
+    authorId: cfopAccounts.id,
+    authorName: cfopAccounts.displayName,
+    imageId: cfopMessageImages.id,
+  })
+    .from(cfopMessages)
+    .innerJoin(cfopAccounts, eq(cfopAccounts.id, cfopMessages.accountId))
+    .leftJoin(cfopMessageImages, eq(cfopMessageImages.messageId, cfopMessages.id))
+    .where(and(
+      inArray(cfopMessages.id, unique),
+      eq(cfopMessages.conversationId, conversationId),
+      sql`not ${blockedEitherWay(viewerId, cfopMessages.accountId)}`,
+    ));
+  for (const row of rows) {
+    previews.set(row.id, row.hiddenAt != null || row.recalledAt != null
+      ? { id: row.id, unavailable: true }
+      : { id: row.id, unavailable: false, author: { id: row.authorId, displayName: row.authorName }, content: row.content, hasImage: row.imageId != null });
+  }
+  for (const id of unique) if (!previews.has(id)) previews.set(id, { id, unavailable: true });
+  return previews;
 }
 
 export type MessageReactionSummary = { reactions: FeedReactionCounts; myReaction: FeedReaction | null };

@@ -93,6 +93,7 @@ import {
   Trash2 as Trash2Glyph,
   Trophy as TrophyGlyph,
   Undo2 as Undo2Glyph,
+  Reply as ReplyGlyph,
   X as XGlyph,
   Flame as FlameGlyph,
   Minus as MinusGlyph,
@@ -219,6 +220,7 @@ export const SlidersHorizontal = icon(SlidersHorizontalGlyph);
 export const Trash2 = icon(Trash2Glyph);
 export const Trophy = icon(TrophyGlyph);
 export const Undo2 = icon(Undo2Glyph);
+export const Reply = icon(ReplyGlyph);
 export const X = icon(XGlyph);
 export const Maximize2 = icon(Maximize2Glyph);
 export const Flame = icon(FlameGlyph);

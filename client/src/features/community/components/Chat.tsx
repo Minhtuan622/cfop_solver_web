@@ -7,7 +7,7 @@ import { FEED_REACTION_EMOJI, FEED_REACTIONS, type FeedReaction, type FeedReacti
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Dropdown, DropdownItem, MENU_ITEM_CLASS } from "@/components/ui/Dropdown";
 import { Textarea } from "@/components/ui/FormControls";
-import { Flag, ImagePlus, Lock, MessageCircle, MoreHorizontal, Send, Undo2, X } from "@/components/ui/Icon";
+import { Flag, ImagePlus, Lock, MessageCircle, MoreHorizontal, Reply, Send, Undo2, X } from "@/components/ui/Icon";
 import { IconButton } from "@/components/ui/StudioButtons";
 import { EmptyState, PendingButton, StatusFeedback } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -111,10 +111,19 @@ type ChatMessage = {
   mine: boolean;
   reactions: FeedReactionCounts;
   myReaction: FeedReaction | null;
+  /** Tin gốc khi tin này là tin trả lời. */
+  replyTo: ChatReplyTo | null;
 };
 
+type ChatReplyTo =
+  | { id: number; unavailable: false; author: { id: number; displayName: string }; content: string; hasImage: boolean }
+  | { id: number; unavailable: true; author: null; content: string; hasImage: boolean };
+
+/** Tin đang được trả lời trong khung soạn. */
+type ReplyDraft = { id: number; authorName: string; mine: boolean; content: string; hasImage: boolean };
+
 /**
- * Nút ba chấm cạnh tin: hàng cảm xúc ở trên, rồi mục Thu hồi với tin của mình hoặc Báo cáo với tin người khác.
+ * Nút ba chấm cạnh tin: hàng cảm xúc ở trên, mục Trả lời, rồi Thu hồi với tin của mình hoặc Báo cáo với tin người khác.
  * Trên máy tính hiện khi rê chuột vào tin, trên điện thoại hiện khi chạm vào tin đó.
  */
 function MessageMenu({
@@ -123,6 +132,7 @@ function MessageMenu({
   mine,
   myReaction,
   onReact,
+  onReply,
   onReport,
   onRecall,
 }: {
@@ -131,6 +141,7 @@ function MessageMenu({
   mine: boolean;
   myReaction: FeedReaction | null;
   onReact: (reaction: FeedReaction | null) => void;
+  onReply: () => void;
   onReport: () => void;
   onRecall: () => void;
 }) {
@@ -164,6 +175,10 @@ function MessageMenu({
             </DropdownItem>
           ))}
         </div>
+        <DropdownItem className={MENU_ITEM_CLASS} onSelect={onReply}>
+          <Reply className="text-base" aria-hidden="true" />
+          {t("chat.message.reply")}
+        </DropdownItem>
         {mine ? (
           <DropdownItem className={MENU_ITEM_CLASS} onSelect={onRecall}>
             <Undo2 className="text-base" aria-hidden="true" />
@@ -176,6 +191,29 @@ function MessageMenu({
           </DropdownItem>
         )}
       </Dropdown>
+    </span>
+  );
+}
+
+/** Tin gốc thu gọn, hiện trên tin trả lời và trên khung soạn. */
+function ReplySnippet({ author, content, hasImage, unavailable }: { author: string | null; content: string; hasImage: boolean; unavailable: boolean }) {
+  const { t } = useLanguage();
+  return (
+    <span className="flex min-w-0 items-stretch gap-2">
+      <span className="w-0.5 shrink-0 rounded-full bg-primary" aria-hidden="true" />
+      <span className="min-w-0">
+        {unavailable ? (
+          <span className="block italic text-muted">{t("chat.reply.unavailable")}</span>
+        ) : (
+          <>
+            {author ? <span className="block truncate font-semibold text-ink">{author}</span> : null}
+            <span className="line-clamp-2 break-words text-muted">
+              {content || (hasImage ? t("chat.reply.photo") : "")}
+              {content && hasImage ? ` · ${t("chat.reply.photo")}` : null}
+            </span>
+          </>
+        )}
+      </span>
     </span>
   );
 }
@@ -277,6 +315,10 @@ export function ChatThread({
   const [recalling, setRecalling] = useState<number | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const [reporting, setReporting] = useState<{ id: number; name: string } | null>(null);
+  const [replying, setReplying] = useState<ReplyDraft | null>(null);
+  // Tin gốc vừa bấm tới từ một tin trả lời, tô nhẹ một lúc cho dễ thấy.
+  const [flashId, setFlashId] = useState<number | null>(null);
+  const composer = useRef<HTMLTextAreaElement>(null);
   // Tin vừa chạm vào trên điện thoại, để hiện nút ba chấm của tin đó.
   const [activeId, setActiveId] = useState<number | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -302,6 +344,7 @@ export function ChatThread({
       typingNotifier.reset();
       setDraft("");
       setImage(null);
+      setReplying(null);
       stickToBottom.current = true;
       refresh();
     },
@@ -387,6 +430,32 @@ export function ChatThread({
     };
   }, [listReady]);
 
+  useEffect(() => setReplying(null), [conversationId]);
+  useEffect(() => {
+    if (flashId === null) return;
+    const timer = window.setTimeout(() => setFlashId(null), 1600);
+    return () => window.clearTimeout(timer);
+  }, [flashId]);
+
+  const startReply = (message: ChatMessage) => {
+    setReplying({
+      id: message.id,
+      authorName: message.author.displayName,
+      mine: message.mine,
+      content: message.content,
+      hasImage: message.image !== null,
+    });
+    setActiveId(null);
+    window.requestAnimationFrame(() => composer.current?.focus());
+  };
+  const jumpTo = (messageId: number) => {
+    const target = listRef.current?.querySelector<HTMLElement>(`[data-chat-message="${messageId}"]`);
+    if (!target) return;
+    stickToBottom.current = false;
+    target.scrollIntoView({ block: "center", behavior: "smooth" });
+    setFlashId(messageId);
+  };
+
   const onScroll = () => {
     const list = listRef.current;
     if (!list) return;
@@ -397,9 +466,14 @@ export function ChatThread({
     event?.preventDefault();
     const content = draft.trim();
     if ((!content && !image) || send.isPending || preparing) return;
-    send.mutate({ conversationId, content, image });
+    send.mutate({ conversationId, content, image, replyToId: replying?.id ?? null });
   };
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (event.key === "Escape" && replying) {
+      event.preventDefault();
+      setReplying(null);
+      return;
+    }
     if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
       event.preventDefault();
       submit();
@@ -481,12 +555,17 @@ export function ChatThread({
               mine={message.mine}
               myReaction={message.myReaction}
               onReact={reactTo(message.id)}
+              onReply={() => startReply(message)}
               onReport={() => setReporting({ id: message.id, name: message.author.displayName })}
               onRecall={() => setRecalling(message.id)}
             />
           ) : null;
           return (
-            <div key={message.id} className="flex flex-col">
+            <div
+              key={message.id}
+              data-chat-message={message.id}
+              className={cn("-mx-2 flex flex-col rounded-2xl px-2 transition-colors duration-500", flashId === message.id ? "bg-primary-soft" : null)}
+            >
               {showTime ? <p className="my-2 text-center text-xs text-muted">{timeLabel(message.createdAt, language)}</p> : null}
               <div className={cn("group/message flex items-end gap-2", message.mine ? "justify-end" : "justify-start", firstOfRun && index > 0 ? "mt-2" : null)}>
                 {group && !message.mine ? (
@@ -505,6 +584,21 @@ export function ChatThread({
                     <p className="m-0 rounded-2xl bg-surface-2 px-3.5 py-2 text-sm italic text-muted" title={timeLabel(message.createdAt, language)}>
                       {message.hidden ? t("chat.message.hidden") : t(message.mine ? "chat.message.recalledMine" : "chat.message.recalled")}
                     </p>
+                  ) : null}
+                  {!message.hidden && !message.recalled && message.replyTo ? (
+                    <button
+                      type="button"
+                      className="mb-0.5 max-w-full rounded-xl bg-surface-3 px-3 py-1.5 text-left text-xs transition-colors hover:bg-surface-2"
+                      aria-label={t("chat.reply.jump")}
+                      onClick={() => jumpTo(message.replyTo!.id)}
+                    >
+                      <ReplySnippet
+                        author={message.replyTo.author?.displayName ?? null}
+                        content={message.replyTo.content}
+                        hasImage={message.replyTo.hasImage}
+                        unavailable={message.replyTo.unavailable}
+                      />
+                    </button>
                   ) : null}
                   {!message.hidden && !message.recalled && message.image ? (
                     <div
@@ -546,6 +640,25 @@ export function ChatThread({
 
       {info.canSend ? (
         <form onSubmit={submit} className="flex flex-col gap-2 px-3 pb-3 pt-1">
+          {replying ? (
+            <div className="flex items-start gap-2 rounded-xl bg-surface-2 px-3 py-2 text-xs">
+              <Reply className="mt-0.5 shrink-0 text-sm text-muted" aria-hidden="true" />
+              <div className="min-w-0 flex-1">
+                <p className="m-0 mb-0.5 text-muted">
+                  {replying.mine ? t("chat.reply.toSelf") : t("chat.reply.to", { name: replying.authorName })}
+                </p>
+                <ReplySnippet author={null} content={replying.content} hasImage={replying.hasImage} unavailable={false} />
+              </div>
+              <IconButton
+                type="button"
+                label={t("chat.reply.cancel")}
+                icon={<X className="text-sm" aria-hidden="true" />}
+                className="size-7 shrink-0 text-muted hover:bg-surface-3 hover:text-ink coarse:size-9"
+                disabled={send.isPending}
+                onClick={() => setReplying(null)}
+              />
+            </div>
+          ) : null}
           {image ? (
             <div className="relative w-20 overflow-hidden rounded-xl bg-surface-2">
               <img src={image.dataUrl} alt={t("chat.composer.imageAlt")} className="block aspect-square size-20 object-cover" />
@@ -581,6 +694,7 @@ export function ChatThread({
             onClick={() => fileInput.current?.click()}
           />
           <Textarea
+            ref={composer}
             aria-label={t("chat.composer.label")}
             placeholder={t("chat.composer.placeholder")}
             value={draft}
