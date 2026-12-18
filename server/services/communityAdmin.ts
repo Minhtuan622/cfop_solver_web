@@ -1,5 +1,5 @@
 import { TRPCError } from "@trpc/server";
-import { findAccountLock } from "../db";
+import { findAccountLock, listCfopIdentities } from "../db";
 
 export const ACCOUNT_LOCKED_MESSAGE = "Tài khoản này đã bị khoá vì vi phạm quy định cộng đồng.";
 
@@ -10,6 +10,18 @@ export function communityAdminEmails(value = process.env.CFOP_ADMIN_EMAILS ?? ""
 
 export function isCommunityAdminEmail(email: string, value?: string) {
   return communityAdminEmails(value).has(email.trim().toLocaleLowerCase("en-US"));
+}
+
+/**
+ * Quản trị viên khi email chính, hoặc email của Google/Facebook đã liên kết, nằm trong CFOP_ADMIN_EMAILS.
+ * Email chính có thể là email WCA hay email đăng ký ban đầu, nên chỉ so email chính là chưa đủ.
+ */
+export async function isCommunityAdminAccount(account: { id: number; email: string }, value?: string) {
+  const admins = communityAdminEmails(value);
+  if (admins.size === 0) return false;
+  if (admins.has(account.email.trim().toLocaleLowerCase("en-US"))) return true;
+  const identities = await listCfopIdentities(account.id);
+  return identities.some(identity => admins.has(identity.email.trim().toLocaleLowerCase("en-US")));
 }
 
 export function accountLockedError() {

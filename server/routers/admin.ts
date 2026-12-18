@@ -15,7 +15,7 @@ import {
   unlockAccount,
 } from "../db";
 import { cfopAccountProcedure, rateLimitMiddleware, router } from "../_core/trpc";
-import { isCommunityAdminEmail } from "../services/communityAdmin";
+import { isCommunityAdminAccount } from "../services/communityAdmin";
 import type { ReportTargetType } from "../db/social";
 
 const NOT_ADMIN = "Bạn không có quyền vào trang quản trị.";
@@ -25,9 +25,9 @@ const NOTHING_TO_LOCK = "Không tìm thấy người đứng sau nội dung này
 const CANNOT_LOCK_ADMIN = "Không thể khoá tài khoản quản trị.";
 const ACCOUNT_MISSING = "Không tìm thấy người dùng này.";
 
-/** Chỉ email nằm trong CFOP_ADMIN_EMAILS mới gọi được, kiểm lại ở mỗi lần gọi. */
+/** Chỉ tài khoản có email (chính hoặc đã liên kết) nằm trong CFOP_ADMIN_EMAILS mới gọi được, kiểm lại ở mỗi lần gọi. */
 export const adminProcedure = cfopAccountProcedure.use(async ({ ctx, next }) => {
-  if (!isCommunityAdminEmail(ctx.cfopAccount.email)) throw new TRPCError({ code: "FORBIDDEN", message: NOT_ADMIN });
+  if (!(await isCommunityAdminAccount(ctx.cfopAccount))) throw new TRPCError({ code: "FORBIDDEN", message: NOT_ADMIN });
   return next();
 });
 
@@ -38,7 +38,7 @@ async function lockTarget(accountId: number, adminId: number, reason: string) {
   if (accountId === adminId) throw new TRPCError({ code: "BAD_REQUEST", message: CANNOT_LOCK_ADMIN });
   const account = await findSocialAccountForAdmin(accountId);
   if (!account) throw new TRPCError({ code: "NOT_FOUND", message: ACCOUNT_MISSING });
-  if (isCommunityAdminEmail(account.email)) throw new TRPCError({ code: "BAD_REQUEST", message: CANNOT_LOCK_ADMIN });
+  if (await isCommunityAdminAccount({ id: accountId, email: account.email })) throw new TRPCError({ code: "BAD_REQUEST", message: CANNOT_LOCK_ADMIN });
   await lockAccount(accountId, reason);
   // Mọi báo cáo khác về chính tài khoản này cũng xong.
   await resolveReportsFor("account", accountId, adminId, "lock");
