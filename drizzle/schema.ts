@@ -563,6 +563,8 @@ export const cfopMessages = mysqlTable("cfop_messages", {
   hiddenAt: timestamp("hiddenAt"),
   // Người gửi thu hồi tin: mọi người chỉ thấy "đã thu hồi"; nội dung bị xoá trừ khi tin đang bị báo cáo.
   recalledAt: timestamp("recalledAt"),
+  // Tin này trả lời tin nào trong cùng cuộc trò chuyện. Không gắn khoá ngoại: tin gốc mất thì chỉ hiện là không còn.
+  replyToId: int("replyToId"),
 }, (table) => [
   index("cfop_messages_conversation_idx").on(table.conversationId, table.id),
   index("cfop_messages_account_idx").on(table.accountId, table.createdAt),

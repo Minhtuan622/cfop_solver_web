@@ -614,6 +614,12 @@ export const THIRD_PARTY_LICENSES: readonly LicensedPackage[] = [
     "homepage": "https://github.com/mysqljs/aws-ssl-profiles#readme"
   },
   {
+    "name": "aws4fetch",
+    "license": "MIT",
+    "author": "Michael Hart",
+    "homepage": "https://github.com/mhart/aws4fetch#readme"
+  },
+  {
     "name": "balanced-match",
     "license": "MIT",
     "homepage": "https://github.com/juliangruber/balanced-match#readme"

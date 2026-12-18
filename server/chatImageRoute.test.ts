@@ -75,4 +75,14 @@ describe("ảnh trong tin nhắn", () => {
     expect((await get("ngan")).status).toBe(404);
     expect(find).not.toHaveBeenCalled();
   });
+
+  it("ảnh đã có trong máy thì chỉ kiểm quyền rồi trả 304, không gửi lại", async () => {
+    const etag = (await get()).headers.get("etag");
+    expect(etag).toBe(`"${TOKEN}"`);
+    const again = await fetch(`http://127.0.0.1:${port}/api/chat-image/${TOKEN}`, { headers: { "If-None-Match": etag! } });
+    expect(again.status).toBe(304);
+    canView.mockResolvedValue(false);
+    const denied = await fetch(`http://127.0.0.1:${port}/api/chat-image/${TOKEN}`, { headers: { "If-None-Match": etag! } });
+    expect(denied.status).toBe(404);
+  });
 });

@@ -344,6 +344,13 @@
       "when": 1797612526420,
       "tag": "0048_chat_message_replies",
       "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "5",
+      "when": 1797613807251,
+      "tag": "0049_chat_conversation_mutes",
+      "breakpoints": true
     }
   ]
 }

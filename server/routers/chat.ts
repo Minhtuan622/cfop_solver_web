@@ -1,6 +1,6 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
-import { CHAT_MESSAGE_MAX, CHAT_MUTE_OPTIONS, CHAT_PAGE_SIZE, chatImageUrl, chatMuteUntil, normalizeChatText, type ChatKind } from "../../shared/chat";
+import { CHAT_MESSAGE_MAX, CHAT_MUTE_OPTIONS, CHAT_PAGE_SIZE, CHAT_REPLY_PREVIEW_MAX, chatImageUrl, chatMuteUntil, normalizeChatText, type ChatKind } from "../../shared/chat";
 import {
   markNotificationsRead,
   areFriends,
@@ -19,6 +19,7 @@ import {
   isBlockedEitherWay,
   listChatMessages,
   listMessageReactions,
+  listReplyPreviews,
   setMessageReaction,
   listConversations,
   markConversationRead,
@@ -30,12 +31,14 @@ import {
   type ConversationRow,
   type SocialPerson,
 } from "../db";
+import type { ChatReplyPreview } from "../db/chat";
 import { cfopAccountProcedure, rateLimitMiddleware, router } from "../_core/trpc";
 import { publishChatEvent } from "../services/chatEventBus";
 import { queueNotification } from "../services/notifications";
 import { notificationGroupKey } from "../../shared/notifications";
 import { FEED_IMAGE_MAX_DATA_URL_LENGTH, FEED_REACTIONS, emptyReactionCounts } from "../../shared/feed";
 import { FEED_IMAGE_INVALID_MESSAGE, FEED_IMAGE_TOO_LARGE_MESSAGE, checkFeedImage, newFeedImageToken } from "../services/feedImage";
+import { storeImage } from "../services/imageStore";
 
 const CONVERSATION_NOT_FOUND = "Không tìm thấy cuộc trò chuyện này.";
 const PERSON_NOT_FOUND = "Không tìm thấy người này.";
@@ -48,6 +51,7 @@ const RECALL_NOT_FOUND = "Không tìm thấy tin nhắn này.";
 const RECALL_NOT_YOURS = "Bạn chỉ thu hồi được tin nhắn của mình.";
 const RECALL_ALREADY = "Tin nhắn này đã được thu hồi.";
 const REACT_GONE = "Tin nhắn này không còn để thả cảm xúc.";
+const REPLY_GONE = "Tin nhắn bạn trả lời không còn nữa.";
 
 const chatWrite = rateLimitMiddleware("chatWrite", () => "");
 const chatTyping = rateLimitMiddleware("chatTyping", () => "");
@@ -69,6 +73,13 @@ const imageInput = z.object({
   width: z.number().int().min(1).max(8192),
   height: z.number().int().min(1).max(8192),
 });
+
+function presentReply(preview: ChatReplyPreview | null) {
+  if (!preview) return null;
+  if (preview.unavailable) return { id: preview.id, unavailable: true as const, author: null, content: "", hasImage: false };
+  const content = preview.content.length > CHAT_REPLY_PREVIEW_MAX ? `${preview.content.slice(0, CHAT_REPLY_PREVIEW_MAX - 1)}…` : preview.content;
+  return { id: preview.id, unavailable: false as const, author: preview.author, content, hasImage: preview.hasImage };
+}
 
 function presentImage(image: { token: string; width: number; height: number } | null) {
   return image ? { url: chatImageUrl(image.token), width: image.width, height: image.height } : null;
@@ -203,7 +214,11 @@ export const chatRouter = router({
       const me = ctx.cfopAccount.id;
       await accessConversation(input.conversationId, me);
       const rows = await listChatMessages(input.conversationId, me, input.cursor ?? null, CHAT_PAGE_SIZE);
-      const reactions = await listMessageReactions(rows.filter(row => !row.hidden && !row.recalled).map(row => row.id), me);
+      const visible = rows.filter(row => !row.hidden && !row.recalled);
+      const [reactions, replies] = await Promise.all([
+        listMessageReactions(visible.map(row => row.id), me),
+        listReplyPreviews(input.conversationId, visible.flatMap(row => (row.replyToId ? [row.replyToId] : [])), me),
+      ]);
       return {
         messages: rows.map(row => ({
           id: row.id,
@@ -216,13 +231,18 @@ export const chatRouter = router({
           mine: row.author.id === me,
           reactions: reactions.get(row.id)?.reactions ?? emptyReactionCounts(),
           myReaction: reactions.get(row.id)?.myReaction ?? null,
+          replyTo: presentReply(row.hidden || row.recalled || !row.replyToId ? null : replies.get(row.replyToId) ?? null),
         })),
         nextCursor: rows.length === CHAT_PAGE_SIZE ? rows[rows.length - 1]!.id : null,
       };
     }),
 
   send: cfopAccountProcedure
-    .input(conversationInput.extend({ content: z.string().max(CHAT_MESSAGE_MAX * 2), image: imageInput.nullish() }))
+    .input(conversationInput.extend({
+      content: z.string().max(CHAT_MESSAGE_MAX * 2),
+      image: imageInput.nullish(),
+      replyToId: z.number().int().positive().nullish(),
+    }))
     .use(chatWrite)
     .mutation(async ({ ctx, input }) => {
       const me = ctx.cfopAccount.id;
@@ -238,7 +258,13 @@ export const chatRouter = router({
       }
       const access = await accessConversation(input.conversationId, me);
       if (access.other && !access.other.canSend) throw new TRPCError({ code: "FORBIDDEN", message: CANNOT_SEND });
-      const message = await insertChatMessage(input.conversationId, me, content, image);
+      if (input.replyToId) {
+        const original = await findChatMessage(input.replyToId);
+        if (!original || original.conversationId !== input.conversationId || original.hiddenAt || original.recalledAt)
+          throw new TRPCError({ code: "BAD_REQUEST", message: REPLY_GONE });
+      }
+      if (image) image = { ...image, image: await storeImage("chat", image.token, image.image) };
+      const message = await insertChatMessage(input.conversationId, me, content, image, input.replyToId ?? null);
       const audience = await conversationAudience(access.conversation);
       publishChatEvent(audience, "message", input.conversationId, { id: me, name: ctx.cfopAccount.displayName });
       lastTyping.delete(`${me}:${input.conversationId}`);
