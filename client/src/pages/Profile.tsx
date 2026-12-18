@@ -225,6 +225,7 @@ export default function Profile() {
     if (state === "loginError") setError(t("profile.wcaLoginFailed"));
     if (state === "loginEmail") setError(t("profile.wcaLoginEmail"));
     if (state === "loginNoId") setError(t("profile.wcaLoginNoId"));
+    if (state === "loginLocked") setError(t("account.error.locked"));
   }, [location, queryClient, trpc]);
 
   const timerEntries = entries.filter(

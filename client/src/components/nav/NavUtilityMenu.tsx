@@ -15,6 +15,7 @@ import {
   MoonStars,
   PersonCircle,
   Settings,
+  ShieldCheck,
   SunFill,
   Trophy,
 } from "@/components/ui/Icon";
@@ -169,6 +170,14 @@ export function NavUtilityMenu({ side, align }: { side?: "top" | "right" | "bott
                 {t("account.myCompetitions")}
               </Link>
             </DropdownItem>
+            {session.account.isAdmin ? (
+              <DropdownItem asChild>
+                <Link href="/admin" className={MENU_ITEM_CLASS}>
+                  <ShieldCheck className="text-base text-muted" />
+                  {t("admin.title")}
+                </Link>
+              </DropdownItem>
+            ) : null}
           </div>
         ) : (
           <div className="mt-2 flex gap-2 px-3 pb-1">

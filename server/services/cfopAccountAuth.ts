@@ -7,13 +7,17 @@ import { isSecureRequest } from "../_core/cookies";
 import { proxyTrustEnabled } from "../_core/proxy";
 import { clientAddress } from "../infrastructure/rateLimit";
 import { maskIpAddress, parseDeviceInfo } from "../../shared/deviceInfo";
+import { assertAccountNotLocked, isCommunityAdminEmail } from "./communityAdmin";
 
 const HASH_PREFIX = "scrypt";
 const HASH_PARAMS = { N: 16_384, r: 8, p: 1, keyLength: 64 };
 const SESSION_DAYS = 30;
 const CFOP_ACCOUNT_COOKIE = "cfop_account_session";
 
-export type PublicCfopAccount = Pick<CfopAccount, "id" | "email" | "displayName" | "bio" | "avatarUrl" | "goalMs" | "wcaId" | "createdAt" | "lastSignedIn">;
+export type PublicCfopAccount = Pick<CfopAccount, "id" | "email" | "displayName" | "bio" | "avatarUrl" | "goalMs" | "wcaId" | "createdAt" | "lastSignedIn"> & {
+  /** Quản trị cộng đồng (email nằm trong CFOP_ADMIN_EMAILS): thấy trang xử lý báo cáo. */
+  isAdmin?: boolean;
+};
 
 function derivePasswordKey(password: string, salt: string, N: number, r: number, p: number) {
   return new Promise<Buffer>((resolve, reject) => {
@@ -24,7 +28,7 @@ function derivePasswordKey(password: string, salt: string, N: number, r: number,
 }
 
 export function toPublicCfopAccount(account: CfopAccount): PublicCfopAccount {
-  return { id: account.id, email: account.email, displayName: account.displayName, bio: account.bio, avatarUrl: account.customAvatarAt ? `/api/avatar/${account.id}?v=${account.customAvatarAt}` : account.avatarUrl, goalMs: account.goalMs, wcaId: account.wcaId, createdAt: account.createdAt, lastSignedIn: account.lastSignedIn };
+  return { id: account.id, email: account.email, displayName: account.displayName, bio: account.bio, avatarUrl: account.customAvatarAt ? `/api/avatar/${account.id}?v=${account.customAvatarAt}` : account.avatarUrl, goalMs: account.goalMs, wcaId: account.wcaId, createdAt: account.createdAt, lastSignedIn: account.lastSignedIn, isAdmin: isCommunityAdminEmail(account.email) };
 }
 
 export function normalizeEmail(email: string) {
@@ -70,6 +74,7 @@ function readSessionToken(req: Request): string | undefined {
 }
 
 export async function createCfopAccountBrowserSession(req: Request, res: Response, accountId: number): Promise<string> {
+  await assertAccountNotLocked(accountId);
   const rawToken = randomBytes(32).toString("base64url");
   const expiresAt = new Date(Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000);
   const device = parseDeviceInfo(req.headers["user-agent"], req.headers[NATIVE_CLIENT_HEADER] === "native");

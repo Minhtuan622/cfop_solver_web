@@ -136,6 +136,10 @@ export const shellWords: Dictionary = {
     "Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.",
     "That password reset link is invalid or has expired.",
   ],
+  "account.error.locked": [
+    "Tài khoản này đã bị khoá vì vi phạm quy định cộng đồng.",
+    "This account was locked for breaking the community rules.",
+  ],
   "account.error.required": [
     "Bạn cần đăng nhập để thực hiện việc này.",
     "You need to sign in to do this.",

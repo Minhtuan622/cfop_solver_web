@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, inArray, like, or, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, isNull, like, or, sql } from "drizzle-orm";
 import { cfopAccounts, cfopSocialBlocks, cfopSocialFollows, cfopSocialFriendRequests, cfopSocialFriendships, cfopSocialReports } from "../../drizzle/schema";
 import { requireDb } from "./core";
 import { effectiveAvatarUrl } from "./accountSelectors";
@@ -71,7 +71,7 @@ export async function findSocialAccount(id: number) {
     activityVisibility: cfopAccounts.activityVisibility,
     autoPostAchievements: cfopAccounts.autoPostAchievements,
     createdAt: cfopAccounts.createdAt,
-  }).from(cfopAccounts).where(eq(cfopAccounts.id, id)).limit(1))[0];
+  }).from(cfopAccounts).where(and(eq(cfopAccounts.id, id), isNull(cfopAccounts.lockedAt))).limit(1))[0];
   if (!row) return null;
   return {
     ...row,
@@ -234,7 +234,8 @@ export async function searchSocialAccounts(query: string, viewerId: number | nul
   const match = /^\d{4}[A-Z]{4}\d{2}$/.test(wcaId)
     ? or(eq(cfopAccounts.wcaId, wcaId), like(cfopAccounts.displayName, likePattern(query)))
     : like(cfopAccounts.displayName, likePattern(query));
-  const conditions = [match];
+  // Tài khoản bị khoá không hiện khi tìm.
+  const conditions = [match, isNull(cfopAccounts.lockedAt)];
   if (viewerId !== null) {
     conditions.push(sql`${cfopAccounts.id} <> ${viewerId}`);
     // Ai chặn mình hoặc bị mình chặn thì không hiện trong kết quả.

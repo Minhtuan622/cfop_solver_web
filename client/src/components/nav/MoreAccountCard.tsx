@@ -1,5 +1,5 @@
 import { Link } from "wouter";
-import { BoxArrowRight, PersonCircle, Settings } from "@/components/ui/Icon";
+import { BoxArrowRight, PersonCircle, Settings, ShieldCheck } from "@/components/ui/Icon";
 import { Button } from "@/components/ui/Button";
 import { PillGroup } from "@/components/ui/DesignSystem";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -137,6 +137,16 @@ export function MoreAccountCard({ session, onNavigate }: { session: AccountSessi
               <BoxArrowRight aria-hidden="true" className="text-base" />
               {t("account.logout")}
             </Button>
+          ) : null}
+          {account?.isAdmin ? (
+            <Link
+              href="/admin"
+              onClick={onNavigate}
+              className="col-span-2 flex min-h-11 items-center justify-center gap-2 rounded-full bg-surface text-sm font-semibold text-ink"
+            >
+              <ShieldCheck aria-hidden="true" className="text-base text-muted" />
+              {t("admin.title")}
+            </Link>
           ) : null}
         </div>
       </section>

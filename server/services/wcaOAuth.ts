@@ -186,7 +186,7 @@ export async function completeWcaLogin(code: string) {
   }
 }
 
-export function wcaOAuthCallbackReturnPath(req: Request, outcome: "linked" | "error" | "login" | "loginError" | "loginEmail" | "loginNoId") {
+export function wcaOAuthCallbackReturnPath(req: Request, outcome: "linked" | "error" | "login" | "loginError" | "loginEmail" | "loginNoId" | "loginLocked") {
   const baseUrl = new URL(req.originalUrl, `${req.protocol}://${req.get("host")}`);
   return `${baseUrl.origin}/profile?wca=${outcome}`;
 }
