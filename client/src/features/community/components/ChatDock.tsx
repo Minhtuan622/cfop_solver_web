@@ -49,20 +49,20 @@ function DockPanel({ conversationId, live }: { conversationId: number; live: boo
   return (
     <section
       aria-label={title ? t("chat.dock.window", { name: title }) : t("chat.menu.label")}
-      className="pointer-events-auto flex h-[28rem] max-h-[calc(100dvh-6rem)] w-80 flex-col overflow-hidden rounded-t-2xl bg-surface shadow-[0_8px_32px_rgba(0,0,0,0.18)]"
+      className="pointer-events-auto flex h-[28rem] max-h-[calc(100dvh-6rem)] w-80 flex-col overflow-hidden rounded-t-2xl bg-surface"
     >
-      <header className="flex items-center gap-2 bg-surface-2 py-1.5 pl-2 pr-1">
-        <Link href={href} className="flex min-w-0 flex-1 items-center gap-2 rounded-xl p-1 hover:bg-surface-3">
+      <header className="flex items-center gap-1 bg-primary py-1.5 pl-2 pr-1 text-on-primary">
+        <Link href={href} className="flex min-w-0 flex-1 items-center gap-2 rounded-xl p-1 hover:bg-on-primary/10">
           {info?.group ? <GroupAvatar name={title} size="xs" /> : <PersonAvatar name={title} url={info?.person?.avatarUrl} size="xs" />}
           <span className="min-w-0">
-            <span className="block truncate text-sm font-semibold text-ink">{title || t("community.loading")}</span>
-            {info?.group ? <span className="block text-xs text-muted">{t("chat.thread.members", { count: info.group.memberCount })}</span> : null}
+            <span className="block truncate text-sm font-semibold">{title || t("community.loading")}</span>
+            {info?.group ? <span className="block text-xs opacity-80">{t("chat.thread.members", { count: info.group.memberCount })}</span> : null}
           </span>
         </Link>
         <button
           type="button"
           onClick={() => minimizeChat(conversationId)}
-          className="grid size-8 place-items-center rounded-full text-muted hover:bg-surface-3 hover:text-ink"
+          className="grid size-8 place-items-center rounded-full opacity-85 hover:bg-on-primary/15 hover:opacity-100"
           aria-label={t("chat.dock.minimize")}
           title={t("chat.dock.minimize")}
         >
@@ -71,7 +71,7 @@ function DockPanel({ conversationId, live }: { conversationId: number; live: boo
         <button
           type="button"
           onClick={() => closeChat(conversationId)}
-          className="grid size-8 place-items-center rounded-full text-muted hover:bg-surface-3 hover:text-ink"
+          className="grid size-8 place-items-center rounded-full opacity-85 hover:bg-on-primary/15 hover:opacity-100"
           aria-label={t("chat.dock.close")}
           title={t("chat.dock.close")}
         >
@@ -95,7 +95,7 @@ function DockHead({ conversationId, conversation }: { conversationId: number; co
       <button
         type="button"
         onClick={() => openChat(conversationId)}
-        className="block rounded-full shadow-[0_4px_16px_rgba(0,0,0,0.18)] focus-visible:ring-4 focus-visible:ring-primary/30"
+        className="block rounded-full bg-primary p-0.5 focus-visible:ring-4 focus-visible:ring-primary/30"
         aria-label={t("chat.dock.expand", { name: title })}
         title={title}
       >
@@ -113,7 +113,7 @@ function DockHead({ conversationId, conversation }: { conversationId: number; co
       <button
         type="button"
         onClick={() => closeChat(conversationId)}
-        className="absolute -left-1.5 -top-1.5 grid size-5 place-items-center rounded-full bg-surface text-xs text-muted opacity-0 shadow transition-opacity hover:text-ink focus-visible:opacity-100 group-hover:opacity-100"
+        className="absolute -left-1.5 -top-1.5 grid size-5 place-items-center rounded-full bg-ink text-xs text-canvas opacity-0 transition-opacity hover:text-ink focus-visible:opacity-100 group-hover:opacity-100"
         aria-label={t("chat.dock.closeNamed", { name: title })}
       >
         <X aria-hidden="true" />
