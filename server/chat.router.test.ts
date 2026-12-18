@@ -13,12 +13,14 @@ vi.mock("./db", async () => {
 });
 vi.mock("./services/notifications", () => ({ queueNotification: vi.fn() }));
 
+
 vi.mock("./services/chatEventBus", () => ({ publishChatEvent: vi.fn() }));
 
 import { appRouter } from "./routers";
 import { CHAT_TYPING_THROTTLE_MS, resetChatTyping } from "./routers/chat";
 import * as db from "./db";
 import { publishChatEvent } from "./services/chatEventBus";
+import { queueNotification } from "./services/notifications";
 
 const mocked = vi.mocked(db);
 const published = vi.mocked(publishChatEvent);
@@ -66,6 +68,8 @@ beforeEach(() => {
   mocked.insertChatMessage.mockResolvedValue({ id: 99, createdAt: new Date(0) });
   mocked.conversationAudience.mockResolvedValue([1, 2]);
   mocked.otherReads.mockResolvedValue([]);
+  mocked.conversationMute.mockResolvedValue(null);
+  mocked.mutedAmong.mockResolvedValue(new Set());
   mocked.listChatMessages.mockResolvedValue([]);
   mocked.listMessageReactions.mockResolvedValue(new Map());
   mocked.listReplyPreviews.mockResolvedValue(new Map());
@@ -297,5 +301,38 @@ describe("group chat", () => {
     const page = await caller(1).chat.messages({ conversationId: 8 });
     expect(page.nextCursor).toBe(61);
     expect(page.messages[0]).toMatchObject({ id: 100, mine: false });
+  });
+});
+
+describe("mute", () => {
+  it("mutes for a while or until turned back on, and unmutes", async () => {
+    vi.useFakeTimers({ now: new Date("2026-12-18T10:00:00Z") });
+    await expect(caller(1).chat.mute({ conversationId: 7, option: "8h" }))
+      .resolves.toEqual({ muted: true, mutedUntil: new Date("2026-12-18T18:00:00Z") });
+    expect(mocked.muteConversation).toHaveBeenCalledWith(7, 1, new Date("2026-12-18T18:00:00Z"));
+    await expect(caller(1).chat.mute({ conversationId: 8, option: "forever" })).resolves.toEqual({ muted: true, mutedUntil: null });
+    expect(mocked.muteConversation).toHaveBeenLastCalledWith(8, 1, null);
+    await expect(caller(1).chat.mute({ conversationId: 7, option: null })).resolves.toEqual({ muted: false, mutedUntil: null });
+    expect(mocked.unmuteConversation).toHaveBeenCalledWith(7, 1);
+  });
+
+  it("only lets people in the conversation mute it", async () => {
+    await expect(caller(3).chat.mute({ conversationId: 7, option: "1h" })).rejects.toMatchObject({ code: "NOT_FOUND" });
+    await expect(caller(4).chat.mute({ conversationId: 8, option: "1h" })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    expect(mocked.muteConversation).not.toHaveBeenCalled();
+  });
+
+  it("shows the mute in the thread header", async () => {
+    mocked.conversationMute.mockResolvedValue({ until: null });
+    await expect(caller(1).chat.thread({ conversationId: 7 })).resolves.toMatchObject({ muted: true, mutedUntil: null });
+  });
+
+  it("still delivers the message but skips the bell for people who muted", async () => {
+    mocked.conversationAudience.mockResolvedValue([1, 2, 3]);
+    mocked.mutedAmong.mockResolvedValue(new Set([3]));
+    await caller(1).chat.send({ conversationId: 8, content: "chủ nhật tập nha" });
+    expect(mocked.mutedAmong).toHaveBeenCalledWith(8, [1, 2, 3]);
+    expect(published).toHaveBeenCalledWith([1, 2, 3], "message", 8, { id: 1, name: "Người 1" });
+    expect(vi.mocked(queueNotification)).toHaveBeenCalledWith(expect.objectContaining({ recipients: [1, 2] }));
   });
 });

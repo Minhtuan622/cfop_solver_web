@@ -35,3 +35,14 @@ export function seenByCount(messageId: number, lastReads: readonly number[]) {
 export function chatImageUrl(token: string) {
   return `/api/chat-image/${token}`;
 }
+
+/** Các mức tắt thông báo một cuộc trò chuyện; forever là tới khi tự bật lại. */
+export const CHAT_MUTE_OPTIONS = ["1h", "8h", "24h", "forever"] as const;
+export type ChatMuteOption = (typeof CHAT_MUTE_OPTIONS)[number];
+
+const MUTE_HOURS: Record<Exclude<ChatMuteOption, "forever">, number> = { "1h": 1, "8h": 8, "24h": 24 };
+
+/** Lúc hết tắt thông báo, hoặc null nếu tắt tới khi tự bật lại. */
+export function chatMuteUntil(option: ChatMuteOption, now = Date.now()): Date | null {
+  return option === "forever" ? null : new Date(now + MUTE_HOURS[option] * 3_600_000);
+}

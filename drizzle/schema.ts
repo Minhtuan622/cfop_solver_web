@@ -606,6 +606,17 @@ export const cfopConversationReads = mysqlTable("cfop_conversation_reads", {
   index("cfop_conversation_reads_account_idx").on(table.accountId),
 ]);
 
+/** Người tắt thông báo một cuộc trò chuyện. mutedUntil rỗng là tắt cho tới khi tự bật lại. */
+export const cfopConversationMutes = mysqlTable("cfop_conversation_mutes", {
+  conversationId: int("conversationId").notNull().references(() => cfopConversations.id, { onDelete: "cascade" }),
+  accountId: int("accountId").notNull().references(() => cfopAccounts.id, { onDelete: "cascade" }),
+  mutedUntil: timestamp("mutedUntil"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+}, (table) => [
+  primaryKey({ columns: [table.conversationId, table.accountId] }),
+  index("cfop_conversation_mutes_account_idx").on(table.accountId),
+]);
+
 /**
  * Thông báo cộng đồng trong chuông. Những sự việc cùng groupKey (vd mọi lượt thích một bài) gộp vào một dòng:
  * count đếm số lần từ lúc người nhận đọc lần trước, actorId là người gần nhất. refId là bài, nhóm, phòng hay cuộc trò chuyện.

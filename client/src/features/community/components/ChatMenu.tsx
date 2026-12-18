@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation } from "wouter";
 import { Dropdown, DropdownItem, MENU_ITEM_CLASS, MENU_LABEL_CLASS } from "@/components/ui/Dropdown";
-import { MessageCircle } from "@/components/ui/Icon";
+import { BellOff, MessageCircle } from "@/components/ui/Icon";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useTRPC } from "@/lib/trpc";
 import { cn } from "@/lib/utils";
@@ -61,11 +61,13 @@ export function ChatMenuButton({ side, align }: { side?: "top" | "right" | "bott
       {list.data && !items.length ? <p className="px-3 py-2 text-sm text-muted">{t("chat.list.emptyTitle")}</p> : null}
       {items.map(item => {
         const title = item.kind === "group" ? item.groupName ?? "" : item.person?.displayName ?? "";
-        const isUnread = item.unread > 0;
-        const preview = item.lastMessage
-          ? item.lastMessage.hidden ? t("chat.message.hidden")
-            : item.lastMessage.mine ? t("chat.list.mine", { text: item.lastMessage.content }) : item.lastMessage.content
-          : "";
+        const isUnread = item.unread > 0 && !item.muted;
+        const last = item.lastMessage;
+        const text = last ? last.content || (last.hasImage ? t("chat.list.photo") : "") : "";
+        const preview = !last ? ""
+          : last.hidden ? t("chat.message.hidden")
+            : last.recalled ? t(last.mine ? "chat.message.recalledMine" : "chat.message.recalled")
+              : last.mine ? t("chat.list.mine", { text }) : text;
         return (
           <DropdownItem key={item.id} className={cn(MENU_ITEM_CLASS, "gap-3")} onSelect={() => open(item.id)}>
             <PersonAvatar
@@ -76,6 +78,7 @@ export function ChatMenuButton({ side, align }: { side?: "top" | "right" | "bott
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="flex items-baseline gap-2">
                 <span className={cn("truncate text-sm text-ink", isUnread ? "font-bold" : "font-semibold")}>{title}</span>
+                {item.muted ? <BellOff className="shrink-0 text-xs text-muted" aria-label={t("chat.mute.badge")} /> : null}
                 {item.lastMessage ? (
                   <span className="ml-auto shrink-0 text-xs text-muted">{feedRelativeTime(item.lastMessage.createdAt, language)}</span>
                 ) : null}
