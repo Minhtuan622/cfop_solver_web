@@ -809,7 +809,7 @@ export function ChatThread({
             <Textarea
               ref={element => { draft.ref.current = element; }}
               aria-label={t("chat.composer.label")}
-              placeholder={t(group ? "chat.composer.placeholderGroup" : "chat.composer.placeholder")}
+              placeholder={t("chat.composer.placeholder")}
               maxLength={CHAT_MESSAGE_MAX}
               rows={1}
               {...draft.fieldProps}
