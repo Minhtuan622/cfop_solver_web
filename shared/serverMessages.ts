@@ -168,6 +168,7 @@ export const serverMessageKeys: Record<string, string> = {
   "Không tìm thấy tin nhắn này.": "chat.error.recallMissing",
   "Bạn chỉ thu hồi được tin nhắn của mình.": "chat.error.recallNotYours",
   "Tin nhắn này đã được thu hồi.": "chat.error.recallAlready",
+  "Tin nhắn này không còn để thả cảm xúc.": "chat.error.reactGone",
   "Hãy vào nhóm để thả cảm xúc, bình chọn hoặc bình luận.": "groups.error.joinToInteract",
   "Tên nhóm cần ít nhất 2 ký tự.": "groups.error.nameShort",
   "Tên nhóm tối đa 60 ký tự.": "groups.error.nameLong",

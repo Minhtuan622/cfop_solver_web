@@ -16,6 +16,7 @@ vi.mock("./services/notifications", () => ({ queueNotification: vi.fn() }));
 vi.mock("./services/chatEventBus", () => ({ publishChatEvent: vi.fn() }));
 
 import { appRouter } from "./routers";
+import { CHAT_TYPING_THROTTLE_MS, resetChatTyping } from "./routers/chat";
 import * as db from "./db";
 import { publishChatEvent } from "./services/chatEventBus";
 
@@ -24,7 +25,7 @@ const published = vi.mocked(publishChatEvent);
 
 function caller(accountId: number) {
   return appRouter.createCaller({
-    cfopAccount: { id: accountId },
+    cfopAccount: { id: accountId, displayName: `Người ${accountId}` },
     req: { headers: {}, socket: { remoteAddress: `10.4.${accountId}.1` } },
     res: { setHeader: vi.fn() },
   } as unknown as TrpcContext);
@@ -52,6 +53,8 @@ const PNG = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCA
 
 beforeEach(() => {
   vi.clearAllMocks();
+  vi.useRealTimers();
+  resetChatTyping();
   policy = "everyone";
   mocked.findConversation.mockImplementation(async id => (id === 7 ? direct : id === 8 ? groupChat : null));
   mocked.findSocialAccount.mockImplementation(async id => account(id, policy));
@@ -64,6 +67,7 @@ beforeEach(() => {
   mocked.conversationAudience.mockResolvedValue([1, 2]);
   mocked.otherReads.mockResolvedValue([]);
   mocked.listChatMessages.mockResolvedValue([]);
+  mocked.listMessageReactions.mockResolvedValue(new Map());
   mocked.ensureDirectConversation.mockResolvedValue(7);
   mocked.ensureGroupConversation.mockResolvedValue(8);
 });
@@ -87,7 +91,7 @@ describe("direct chat", () => {
   it("sends trimmed text and tells both people", async () => {
     await caller(1).chat.send({ conversationId: 7, content: "  chào 👋  " });
     expect(mocked.insertChatMessage).toHaveBeenCalledWith(7, 1, "chào 👋", null);
-    expect(published).toHaveBeenCalledWith([1, 2], "message", 7);
+    expect(published).toHaveBeenCalledWith([1, 2], "message", 7, { id: 1, name: "Người 1" });
   });
 
   it("rejects empty and too long messages", async () => {
@@ -168,6 +172,69 @@ describe("direct chat", () => {
   });
 });
 
+describe("reactions", () => {
+  const message = { id: 70, conversationId: 7, accountId: 2, content: "x", createdAt: new Date(0), hiddenAt: null, recalledAt: null };
+
+  it("reacts, changes and removes a reaction, and tells the conversation", async () => {
+    mocked.findChatMessage.mockResolvedValue(message);
+    await caller(1).chat.react({ messageId: 70, reaction: "haha" });
+    expect(mocked.setMessageReaction).toHaveBeenCalledWith(70, 1, "haha");
+    await caller(1).chat.react({ messageId: 70, reaction: null });
+    expect(mocked.setMessageReaction).toHaveBeenLastCalledWith(70, 1, null);
+    expect(published).toHaveBeenCalledWith([1, 2], "message", 7);
+  });
+
+  it("refuses outsiders, gone messages and blocked authors", async () => {
+    mocked.findChatMessage.mockResolvedValue(message);
+    await expect(caller(3).chat.react({ messageId: 70, reaction: "wow" })).rejects.toMatchObject({ code: "NOT_FOUND" });
+    mocked.findChatMessage.mockResolvedValue({ ...message, recalledAt: new Date(0) });
+    await expect(caller(1).chat.react({ messageId: 70, reaction: "wow" })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    mocked.findChatMessage.mockResolvedValue({ ...message, conversationId: 8, accountId: 3 });
+    mocked.isBlockedEitherWay.mockImplementation(async (a, b) => a === 1 && b === 3);
+    await expect(caller(1).chat.react({ messageId: 70, reaction: "wow" })).rejects.toMatchObject({ code: "NOT_FOUND" });
+    expect(mocked.setMessageReaction).not.toHaveBeenCalled();
+  });
+
+  it("returns counts and your own reaction with each message, skipping gone ones", async () => {
+    const author = { id: 2, displayName: "B", avatarUrl: "", wcaId: null, isPrivate: false };
+    mocked.listChatMessages.mockResolvedValue([
+      { id: 71, conversationId: 7, content: "chào", hidden: false, recalled: false, image: null, createdAt: new Date(0), author },
+      { id: 70, conversationId: 7, content: "", hidden: false, recalled: true, image: null, createdAt: new Date(0), author },
+    ]);
+    mocked.listMessageReactions.mockResolvedValue(new Map([[71, { reactions: { like: 2, haha: 1, wow: 0 }, myReaction: "like" as const }]]));
+    const page = await caller(1).chat.messages({ conversationId: 7 });
+    expect(mocked.listMessageReactions).toHaveBeenCalledWith([71], 1);
+    expect(page.messages[0]).toMatchObject({ reactions: { like: 2, haha: 1, wow: 0 }, myReaction: "like" });
+    expect(page.messages[1]).toMatchObject({ reactions: { like: 0, haha: 0, wow: 0 }, myReaction: null });
+  });
+});
+
+describe("typing", () => {
+  it("tells only the other people, and not more than once every two seconds", async () => {
+    vi.useFakeTimers();
+    await caller(1).chat.typing({ conversationId: 7 });
+    expect(published).toHaveBeenCalledWith([2], "typing", 7, { id: 1, name: "Người 1" });
+    await caller(1).chat.typing({ conversationId: 7 });
+    expect(published).toHaveBeenCalledTimes(1);
+    vi.advanceTimersByTime(CHAT_TYPING_THROTTLE_MS + 1);
+    await caller(1).chat.typing({ conversationId: 7 });
+    expect(published).toHaveBeenCalledTimes(2);
+  });
+
+  it("stays quiet for outsiders and when you cannot message the person", async () => {
+    await expect(caller(3).chat.typing({ conversationId: 7 })).rejects.toMatchObject({ code: "NOT_FOUND" });
+    policy = "nobody";
+    await caller(1).chat.typing({ conversationId: 7 });
+    expect(published).not.toHaveBeenCalled();
+  });
+
+  it("tells the whole group except the typist", async () => {
+    mocked.conversationAudience.mockResolvedValue([1, 2, 3]);
+    await caller(2).chat.typing({ conversationId: 8 });
+    expect(published).toHaveBeenCalledWith([1, 3], "typing", 8, { id: 2, name: "Người 2" });
+  });
+});
+
 describe("group chat", () => {
   it("is for members only", async () => {
     await expect(caller(2).chat.group({ groupId: 5 })).resolves.toEqual({ conversationId: 8 });
@@ -178,7 +245,7 @@ describe("group chat", () => {
   it("lets members send and tells the whole group", async () => {
     mocked.conversationAudience.mockResolvedValue([1, 2, 3]);
     await caller(3).chat.send({ conversationId: 8, content: "tối nay ai luyện 3x3 OH không" });
-    expect(published).toHaveBeenCalledWith([1, 2, 3], "message", 8);
+    expect(published).toHaveBeenCalledWith([1, 2, 3], "message", 8, { id: 3, name: "Người 3" });
   });
 
   it("pages messages with a cursor", async () => {

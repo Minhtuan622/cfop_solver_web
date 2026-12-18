@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { isNativeApp } from "@/lib/nativeApp";
 import { useTRPC } from "@/lib/trpc";
+import { clearTyping, noteTyping } from "./chatTyping";
 
 /** Khi luồng sự kiện chạy thì chỉ cần hỏi lại thưa thưa cho chắc; không có luồng thì hỏi dày hơn. */
 export const CHAT_POLL_FALLBACK_MS = 4_000;
@@ -25,12 +26,31 @@ function setLive(next: boolean) {
   for (const subscriber of subscribers) subscriber.onLive(next);
 }
 
+type ChatEventData = { type?: string; conversationId: number; actor?: { id: number; name: string } };
+
+function readEvent(event: Event): ChatEventData | null {
+  try {
+    const data = JSON.parse((event as MessageEvent<string>).data) as ChatEventData;
+    return typeof data?.conversationId === "number" ? data : null;
+  } catch {
+    return null;
+  }
+}
+
 function connect() {
   if (source) return;
   source = new EventSource("/api/chat/events", { withCredentials: true });
   source.addEventListener("ready", () => setLive(true));
   // Mọi người nghe dùng chung một bộ đệm truy vấn, nên một người tải lại là đủ.
-  source.addEventListener("change", () => subscribers.values().next().value?.onChange());
+  source.addEventListener("change", event => {
+    const change = readEvent(event);
+    if (change?.type === "message" && change.actor) clearTyping(change.conversationId, change.actor.id);
+    subscribers.values().next().value?.onChange();
+  });
+  source.addEventListener("typing", event => {
+    const change = readEvent(event);
+    if (change?.actor) noteTyping(change.conversationId, change.actor);
+  });
   source.onerror = () => setLive(false);
 }
 

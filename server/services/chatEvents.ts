@@ -42,7 +42,8 @@ export function registerChatEventRoutes(app: Express) {
     };
 
     const unsubscribe = subscribeChatEvents(account.id, (event: ChatEvent) => {
-      if (!closed) writeEvent(res, "change", event);
+      // Đang nhập chỉ là tín hiệu thoáng qua, gửi riêng để trang không tải lại tin nhắn mỗi lần có người gõ phím.
+      if (!closed) writeEvent(res, event.type === "typing" ? "typing" : "change", event);
     });
     const heartbeat = setInterval(() => {
       if (!closed) res.write(": ping\n\n");

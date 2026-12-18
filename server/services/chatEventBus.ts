@@ -2,16 +2,24 @@
  * Báo cho từng tài khoản biết có tin mới, có người vừa xem tin hay có thông báo mới,
  * để trang tin nhắn và chuông tải lại. "notify" không gắn với cuộc trò chuyện nào (conversationId = 0).
  */
-export type ChatEventType = "message" | "read" | "notify";
+export type ChatEventType = "message" | "read" | "notify" | "typing";
 
-export type ChatEvent = { type: ChatEventType; conversationId: number; at: number };
+/** Người gây ra sự kiện: người vừa gửi tin hoặc người đang nhập, để trang biết ai đang nhập. */
+export type ChatEventActor = { id: number; name: string };
+
+export type ChatEvent = { type: ChatEventType; conversationId: number; at: number; actor?: ChatEventActor };
 
 type Listener = (event: ChatEvent) => void;
 
 const listeners = new Map<number, Set<Listener>>();
 
-export function publishChatEvent(accountIds: readonly number[], type: ChatEventType, conversationId: number) {
-  const event: ChatEvent = { type, conversationId, at: Date.now() };
+export function publishChatEvent(
+  accountIds: readonly number[],
+  type: ChatEventType,
+  conversationId: number,
+  actor?: ChatEventActor,
+) {
+  const event: ChatEvent = actor ? { type, conversationId, at: Date.now(), actor } : { type, conversationId, at: Date.now() };
   for (const accountId of new Set(accountIds)) {
     const subscribers = listeners.get(accountId);
     if (!subscribers?.size) continue;

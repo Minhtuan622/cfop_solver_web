@@ -6,12 +6,14 @@ import {
   cfopGroupMembers,
   cfopGroups,
   cfopMessageImages,
+  cfopMessageReactions,
   cfopMessages,
   cfopNotifications,
   cfopSocialBlocks,
   cfopSocialReports,
 } from "../../drizzle/schema";
 import { asChatKind, CHAT_LIST_LIMIT, CHAT_PAGE_SIZE, directPair, type ChatKind } from "../../shared/chat";
+import { emptyReactionCounts, isFeedReaction, type FeedReaction, type FeedReactionCounts } from "../../shared/feed";
 import { requireDb } from "./core";
 import { blockedEitherWay } from "./feed";
 import { socialPersonSelect, type SocialPerson } from "./social";
@@ -149,6 +151,44 @@ export async function listChatMessages(conversationId: number, viewerId: number,
       author: { ...row.author, isPrivate: Boolean(row.author.isPrivate) },
     };
   });
+}
+
+export type MessageReactionSummary = { reactions: FeedReactionCounts; myReaction: FeedReaction | null };
+
+/** Cảm xúc của một trang tin: đếm theo từng loại và cảm xúc người xem đã thả. Hai truy vấn theo khoá chính. */
+export async function listMessageReactions(messageIds: readonly number[], viewerId: number): Promise<Map<number, MessageReactionSummary>> {
+  const summaries = new Map<number, MessageReactionSummary>();
+  if (!messageIds.length) return summaries;
+  const db = await requireDb();
+  const ids = Array.from(new Set(messageIds));
+  const [counts, mine] = await Promise.all([
+    db.select({ messageId: cfopMessageReactions.messageId, reaction: cfopMessageReactions.reaction, count: sql<number>`count(*)` })
+      .from(cfopMessageReactions)
+      .where(inArray(cfopMessageReactions.messageId, ids))
+      .groupBy(cfopMessageReactions.messageId, cfopMessageReactions.reaction),
+    db.select({ messageId: cfopMessageReactions.messageId, reaction: cfopMessageReactions.reaction })
+      .from(cfopMessageReactions)
+      .where(and(inArray(cfopMessageReactions.messageId, ids), eq(cfopMessageReactions.accountId, viewerId))),
+  ]);
+  const summary = (messageId: number) => {
+    let current = summaries.get(messageId);
+    if (!current) {
+      current = { reactions: emptyReactionCounts(), myReaction: null };
+      summaries.set(messageId, current);
+    }
+    return current;
+  };
+  for (const row of counts) if (isFeedReaction(row.reaction)) summary(row.messageId).reactions[row.reaction] += Number(row.count);
+  for (const row of mine) if (isFeedReaction(row.reaction)) summary(row.messageId).myReaction = row.reaction;
+  return summaries;
+}
+
+/** Thả, đổi hoặc bỏ (reaction null) cảm xúc của một người với một tin. */
+export async function setMessageReaction(messageId: number, accountId: number, reaction: FeedReaction | null) {
+  const db = await requireDb();
+  const where = and(eq(cfopMessageReactions.messageId, messageId), eq(cfopMessageReactions.accountId, accountId));
+  if (reaction === null) await db.delete(cfopMessageReactions).where(where);
+  else await db.insert(cfopMessageReactions).values({ messageId, accountId, reaction }).onDuplicateKeyUpdate({ set: { reaction } });
 }
 
 /**
