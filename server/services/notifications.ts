@@ -67,7 +67,7 @@ export async function deliverNotification(event: NotifyEvent, send: DevicePushSe
     const row = existing.get(id);
     if (row && row.readAt === null) return false;
     // Đang mở trang cộng đồng thì tin nhắn đã hiện ngay trong trang.
-    return !(event.kind === "message" && hasChatListener(id));
+    return !((event.kind === "message" || event.kind === "chat_mention") && hasChatListener(id));
   });
   return { stored, pushed: await pushTo(fresh, event, snippet, send, now) };
 }

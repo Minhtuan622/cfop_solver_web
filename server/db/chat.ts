@@ -1,4 +1,4 @@
-import { and, desc, eq, gt, inArray, isNotNull, isNull, lt, or, sql } from "drizzle-orm";
+import { and, desc, eq, gt, inArray, isNotNull, isNull, like, lt, or, sql } from "drizzle-orm";
 import {
   cfopAccounts,
   cfopConversationMutes,
@@ -14,10 +14,11 @@ import {
   cfopSocialReports,
 } from "../../drizzle/schema";
 import { asChatKind, CHAT_LIST_LIMIT, CHAT_PAGE_SIZE, directPair, type ChatKind } from "../../shared/chat";
-import { emptyReactionCounts, isFeedReaction, type FeedReaction, type FeedReactionCounts } from "../../shared/feed";
+import { emptyReactionCounts, isFeedReaction, parseFeedMentions, type FeedMention, type FeedReaction, type FeedReactionCounts } from "../../shared/feed";
+import { effectiveAvatarUrl } from "./accountSelectors";
 import { requireDb } from "./core";
 import { blockedEitherWay } from "./feed";
-import { socialPersonSelect, type SocialPerson } from "./social";
+import { likePattern, socialPersonSelect, type SocialPerson } from "./social";
 
 export type ConversationRow = {
   id: number;
@@ -40,6 +41,8 @@ export type ChatMessageRow = {
   image: ChatImageRef | null;
   createdAt: Date;
   replyToId: number | null;
+  /** Người được nhắc tên trong tin; rỗng khi tin đã bị ẩn hay thu hồi. */
+  mentions: FeedMention[];
 };
 
 /** Phần tin gốc hiện trên tin trả lời. unavailable: tin gốc đã bị ẩn, thu hồi, xoá hay của người đã chặn nhau. */
@@ -108,10 +111,11 @@ export async function insertChatMessage(
   content: string,
   image: (ChatImageRef & { image: string }) | null = null,
   replyToId: number | null = null,
+  mentions: readonly FeedMention[] = [],
 ) {
   const db = await requireDb();
   return db.transaction(async tx => {
-    const [result] = await tx.insert(cfopMessages).values({ conversationId, accountId, content, replyToId });
+    const [result] = await tx.insert(cfopMessages).values({ conversationId, accountId, content, replyToId, mentions: mentions.length ? mentions : null });
     const id = Number(result.insertId);
     if (image) await tx.insert(cfopMessageImages).values({ messageId: id, ...image });
     const now = new Date();
@@ -137,6 +141,7 @@ export async function listChatMessages(conversationId: number, viewerId: number,
       recalledAt: cfopMessages.recalledAt,
       createdAt: cfopMessages.createdAt,
       replyToId: cfopMessages.replyToId,
+      mentions: cfopMessages.mentions,
       author: socialPersonSelect,
       imageToken: cfopMessageImages.token,
       imageWidth: cfopMessageImages.width,
@@ -152,11 +157,12 @@ export async function listChatMessages(conversationId: number, viewerId: number,
     ))
     .orderBy(desc(cfopMessages.id))
     .limit(limit);
-  return rows.map(({ hiddenAt, recalledAt, imageToken, imageWidth, imageHeight, ...row }) => {
+  return rows.map(({ hiddenAt, recalledAt, imageToken, imageWidth, imageHeight, mentions, ...row }) => {
     const gone = hiddenAt != null || recalledAt != null;
     return {
       ...row,
       content: gone ? "" : row.content,
+      mentions: gone ? [] : parseFeedMentions(mentions),
       hidden: hiddenAt != null,
       recalled: hiddenAt == null && recalledAt != null,
       image: !gone && imageToken ? { token: imageToken, width: imageWidth ?? 0, height: imageHeight ?? 0 } : null,
@@ -499,6 +505,34 @@ export async function conversationAudience(conversation: ConversationRow): Promi
   const rows = await db.select({ accountId: cfopGroupMembers.accountId }).from(cfopGroupMembers)
     .where(eq(cfopGroupMembers.groupId, conversation.groupId));
   return rows.map(row => row.accountId);
+}
+
+/** Những người trong danh sách còn là thành viên nhóm và chưa bị khoá, kèm tên hiện tại để ghi vào tin. */
+export async function findGroupMentionTargets(groupId: number, ids: readonly number[]): Promise<FeedMention[]> {
+  if (!ids.length) return [];
+  const db = await requireDb();
+  return db.select({ id: cfopAccounts.id, name: cfopAccounts.displayName }).from(cfopGroupMembers)
+    .innerJoin(cfopAccounts, eq(cfopAccounts.id, cfopGroupMembers.accountId))
+    .where(and(eq(cfopGroupMembers.groupId, groupId), inArray(cfopGroupMembers.accountId, [...ids]), isNull(cfopAccounts.lockedAt)));
+}
+
+/**
+ * Gợi ý khi gõ "@" trong chat nhóm: thành viên nhóm trừ mình và người chặn nhau. Đi theo khoá chính
+ * (groupId, accountId) và dừng ở người thứ limit, không sắp xếp cả nhóm, nên nhóm đông vẫn nhẹ.
+ */
+export async function listGroupMentionCandidates(groupId: number, viewerId: number, query: string, limit = 8) {
+  const db = await requireDb();
+  const name = query.trim() ? like(cfopAccounts.displayName, likePattern(query.trim())) : undefined;
+  return db.select({ id: cfopAccounts.id, displayName: cfopAccounts.displayName, avatarUrl: effectiveAvatarUrl }).from(cfopGroupMembers)
+    .innerJoin(cfopAccounts, eq(cfopAccounts.id, cfopGroupMembers.accountId))
+    .where(and(
+      eq(cfopGroupMembers.groupId, groupId),
+      sql`${cfopGroupMembers.accountId} <> ${viewerId}`,
+      isNull(cfopAccounts.lockedAt),
+      name,
+      sql`not ${blockedEitherWay(viewerId, cfopGroupMembers.accountId)}`,
+    ))
+    .limit(limit);
 }
 
 /** Người này đã từng nhắn trong cuộc trò chuyện chưa (để người kia trả lời được). */

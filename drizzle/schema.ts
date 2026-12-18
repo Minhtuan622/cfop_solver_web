@@ -565,6 +565,8 @@ export const cfopMessages = mysqlTable("cfop_messages", {
   recalledAt: timestamp("recalledAt"),
   // Tin này trả lời tin nào trong cùng cuộc trò chuyện. Không gắn khoá ngoại: tin gốc mất thì chỉ hiện là không còn.
   replyToId: int("replyToId"),
+  // Người được nhắc tên bằng "@Tên" trong chat nhóm: [{ id, name }], rỗng khi không nhắc ai.
+  mentions: json("mentions"),
 }, (table) => [
   index("cfop_messages_conversation_idx").on(table.conversationId, table.id),
   index("cfop_messages_account_idx").on(table.accountId, table.createdAt),

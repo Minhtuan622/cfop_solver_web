@@ -162,10 +162,10 @@ export async function listNotifications(accountId: number, limit = NOTIFICATION_
     .from(n)
     .innerJoin(cfopAccounts, eq(cfopAccounts.id, n.actorId))
     .leftJoin(cfopFeedPosts, and(inArray(n.kind, ["like", "comment", "mention"]), eq(cfopFeedPosts.id, n.refId)))
-    .leftJoin(cfopConversations, and(eq(n.kind, "message"), eq(cfopConversations.id, n.refId)))
+    .leftJoin(cfopConversations, and(inArray(n.kind, ["message", "chat_mention"]), eq(cfopConversations.id, n.refId)))
     .leftJoin(cfopGroups, or(
       and(eq(n.kind, "group_invite"), eq(cfopGroups.id, n.refId)),
-      and(eq(n.kind, "message"), eq(cfopGroups.id, cfopConversations.groupId)),
+      and(inArray(n.kind, ["message", "chat_mention"]), eq(cfopGroups.id, cfopConversations.groupId)),
     ))
     .leftJoin(cfopCompetitionRooms, and(eq(n.kind, "room_invite"), eq(cfopCompetitionRooms.id, n.refId)))
     .leftJoin(cfopSocialReports, and(eq(n.kind, "report_done"), eq(cfopSocialReports.id, n.refId)))
@@ -176,7 +176,7 @@ export async function listNotifications(accountId: number, limit = NOTIFICATION_
   for (const row of rows) {
     if (!isNotificationKind(row.kind)) continue;
     if ((row.kind === "like" || row.kind === "comment" || row.kind === "mention") && (row.postId === null || row.postHidden !== null)) continue;
-    if (row.kind === "message" && row.conversationId === null) continue;
+    if ((row.kind === "message" || row.kind === "chat_mention") && row.conversationId === null) continue;
     if (row.kind === "group_invite" && row.groupId === null) continue;
     if (row.kind === "room_invite" && row.roomCode === null) continue;
     const report = row.kind === "report_done" && row.reportTargetType && row.reportResolution && isReportResolution(row.reportResolution)

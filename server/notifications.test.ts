@@ -22,6 +22,7 @@ import {
   notificationSentence,
   notificationSnippet,
   parseDisabledToggles,
+  toggleOf,
   type NotificationItem,
 } from "../shared/notifications";
 
@@ -152,6 +153,15 @@ describe("notification text", () => {
 
   it("shows a message as the text from its sender", () => {
     expect(notificationPushText(item({ kind: "message", snippet: "Tối nay luyện OH không?" }), "vi")).toEqual({ title: "Lan", body: "Tối nay luyện OH không?" });
+  });
+
+  it("treats a mention in group chat as a mention that opens the chat", () => {
+    const mention = item({ kind: "chat_mention", ref: { ...emptyRef, conversationId: 8, groupName: "CLB Rubik" } });
+    expect(toggleOf("chat_mention")).toBe("mention");
+    expect(notificationGroupKey("chat_mention", 9, 8)).toBe("chat_mention:8");
+    expect(notificationHref(mention, 5)).toBe("/community/chat/8");
+    expect(notificationSentence(mention, "vi")).toBe("Lan đã nhắc đến bạn trong nhóm CLB Rubik.");
+    expect(notificationSentence({ ...mention, count: 3 }, "vi")).toBe("Lan và mọi người đã nhắc đến bạn 3 lần trong nhóm CLB Rubik.");
   });
 
   it("shortens long text and ignores unknown toggles", () => {

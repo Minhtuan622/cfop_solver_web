@@ -70,6 +70,9 @@ beforeEach(() => {
   mocked.otherReads.mockResolvedValue([]);
   mocked.conversationMute.mockResolvedValue(null);
   mocked.mutedAmong.mockResolvedValue(new Set());
+  mocked.blockedAmong.mockResolvedValue(new Set());
+  mocked.findGroupMentionTargets.mockImplementation(async (_groupId, ids) =>
+    ids.filter(id => id <= 3).map(id => ({ id, name: `Người ${id}` })));
   mocked.listChatMessages.mockResolvedValue([]);
   mocked.listMessageReactions.mockResolvedValue(new Map());
   mocked.listReplyPreviews.mockResolvedValue(new Map());
@@ -95,7 +98,7 @@ describe("direct chat", () => {
 
   it("sends trimmed text and tells both people", async () => {
     await caller(1).chat.send({ conversationId: 7, content: "  chào 👋  " });
-    expect(mocked.insertChatMessage).toHaveBeenCalledWith(7, 1, "chào 👋", null, null);
+    expect(mocked.insertChatMessage).toHaveBeenCalledWith(7, 1, "chào 👋", null, null, []);
     expect(published).toHaveBeenCalledWith([1, 2], "message", 7, { id: 1, name: "Người 1" });
   });
 
@@ -136,7 +139,7 @@ describe("direct chat", () => {
 
   it("sends a photo without text and checks the file", async () => {
     await caller(1).chat.send({ conversationId: 7, content: "", image: { dataUrl: PNG, width: 1, height: 1 } });
-    expect(mocked.insertChatMessage).toHaveBeenCalledWith(7, 1, "", expect.objectContaining({ image: PNG, width: 1, height: 1 }), null);
+    expect(mocked.insertChatMessage).toHaveBeenCalledWith(7, 1, "", expect.objectContaining({ image: PNG, width: 1, height: 1 }), null, []);
     const token = mocked.insertChatMessage.mock.calls[0]![3]!.token;
     expect(token).toMatch(/^[A-Za-z0-9_-]{16,32}$/);
     await expect(caller(1).chat.send({ conversationId: 7, content: "", image: { dataUrl: "data:image/png;base64,aGVsbG8=", width: 1, height: 1 } }))
@@ -146,8 +149,8 @@ describe("direct chat", () => {
 
   it("shows photos through the guarded route and blanks recalled messages", async () => {
     mocked.listChatMessages.mockResolvedValue([
-      { id: 61, conversationId: 7, author: { ...account(2), isPrivate: false }, content: "", hidden: false, recalled: false, image: { token: "abcdefghijklmnopqrstuv", width: 4, height: 3 }, createdAt: new Date(0) },
-      { id: 60, conversationId: 7, author: { ...account(1), isPrivate: false }, content: "", hidden: false, recalled: true, image: null, createdAt: new Date(0) },
+      { id: 61, conversationId: 7, author: { ...account(2), isPrivate: false }, content: "", hidden: false, recalled: false, image: { token: "abcdefghijklmnopqrstuv", width: 4, height: 3 }, createdAt: new Date(0), mentions: [] },
+      { id: 60, conversationId: 7, author: { ...account(1), isPrivate: false }, content: "", hidden: false, recalled: true, image: null, createdAt: new Date(0), mentions: [] },
     ]);
     const page = await caller(1).chat.messages({ conversationId: 7 });
     expect(page.messages[0]).toMatchObject({ image: { url: "/api/chat-image/abcdefghijklmnopqrstuv", width: 4, height: 3 }, recalled: false });
@@ -203,8 +206,8 @@ describe("reactions", () => {
   it("returns counts and your own reaction with each message, skipping gone ones", async () => {
     const author = { id: 2, displayName: "B", avatarUrl: "", wcaId: null, isPrivate: false };
     mocked.listChatMessages.mockResolvedValue([
-      { id: 71, conversationId: 7, content: "chào", hidden: false, recalled: false, image: null, createdAt: new Date(0), author, replyToId: null },
-      { id: 70, conversationId: 7, content: "", hidden: false, recalled: true, image: null, createdAt: new Date(0), author, replyToId: null },
+      { id: 71, conversationId: 7, content: "chào", hidden: false, recalled: false, image: null, createdAt: new Date(0), author, replyToId: null, mentions: [] },
+      { id: 70, conversationId: 7, content: "", hidden: false, recalled: true, image: null, createdAt: new Date(0), author, replyToId: null, mentions: [] },
     ]);
     mocked.listMessageReactions.mockResolvedValue(new Map([[71, { reactions: { like: 2, haha: 1, wow: 0 }, myReaction: "like" as const }]]));
     const page = await caller(1).chat.messages({ conversationId: 7 });
@@ -220,7 +223,7 @@ describe("replies", () => {
   it("saves the message it answers when that message is in the same conversation", async () => {
     mocked.findChatMessage.mockResolvedValue(original);
     await caller(1).chat.send({ conversationId: 7, content: "ừ", replyToId: 60 });
-    expect(mocked.insertChatMessage).toHaveBeenCalledWith(7, 1, "ừ", null, 60);
+    expect(mocked.insertChatMessage).toHaveBeenCalledWith(7, 1, "ừ", null, 60, []);
   });
 
   it("refuses a reply to a message from another conversation, or one that is gone", async () => {
@@ -236,9 +239,9 @@ describe("replies", () => {
   it("shows a short preview of the original, or that it is no longer there", async () => {
     const author = { id: 2, displayName: "B", avatarUrl: "", wcaId: null, isPrivate: false };
     mocked.listChatMessages.mockResolvedValue([
-      { id: 73, conversationId: 7, content: "a", hidden: false, recalled: false, image: null, createdAt: new Date(0), author, replyToId: 60 },
-      { id: 72, conversationId: 7, content: "b", hidden: false, recalled: false, image: null, createdAt: new Date(0), author, replyToId: 61 },
-      { id: 71, conversationId: 7, content: "", hidden: false, recalled: true, image: null, createdAt: new Date(0), author, replyToId: 60 },
+      { id: 73, conversationId: 7, content: "a", hidden: false, recalled: false, image: null, createdAt: new Date(0), author, replyToId: 60, mentions: [] },
+      { id: 72, conversationId: 7, content: "b", hidden: false, recalled: false, image: null, createdAt: new Date(0), author, replyToId: 61, mentions: [] },
+      { id: 71, conversationId: 7, content: "", hidden: false, recalled: true, image: null, createdAt: new Date(0), author, replyToId: 60, mentions: [] },
     ]);
     mocked.listReplyPreviews.mockResolvedValue(new Map([
       [60, { id: 60, unavailable: false as const, author: { id: 2, displayName: "B" }, content: "x".repeat(300), hasImage: true }],
@@ -294,7 +297,7 @@ describe("group chat", () => {
 
   it("pages messages with a cursor", async () => {
     const rows = Array.from({ length: 40 }, (_, i) => ({
-      id: 100 - i, conversationId: 8, content: "x", createdAt: new Date(0),
+      id: 100 - i, conversationId: 8, content: "x", createdAt: new Date(0), mentions: [],
       author: { id: 2, displayName: "B", avatarUrl: "", wcaId: null, isPrivate: false },
     }));
     mocked.listChatMessages.mockResolvedValue(rows);
@@ -334,5 +337,54 @@ describe("mute", () => {
     expect(mocked.mutedAmong).toHaveBeenCalledWith(8, [1, 2, 3]);
     expect(published).toHaveBeenCalledWith([1, 2, 3], "message", 8, { id: 1, name: "Người 1" });
     expect(vi.mocked(queueNotification)).toHaveBeenCalledWith(expect.objectContaining({ recipients: [1, 2] }));
+  });
+});
+
+describe("mentions", () => {
+  it("notifies the people named in a group message, even when they muted it", async () => {
+    mocked.conversationAudience.mockResolvedValue([1, 2, 3]);
+    mocked.mutedAmong.mockResolvedValue(new Set([2]));
+    await caller(1).chat.send({ conversationId: 8, content: "@Người 2 mai tập F2L nha", mentions: [2] });
+    expect(mocked.insertChatMessage).toHaveBeenCalledWith(8, 1, "@Người 2 mai tập F2L nha", null, null, [{ id: 2, name: "Người 2" }]);
+    const queued = vi.mocked(queueNotification).mock.calls.map(([event]) => event);
+    expect(queued).toEqual([
+      expect.objectContaining({ kind: "message", recipients: [1, 3] }),
+      expect.objectContaining({ kind: "chat_mention", recipients: [2], refId: 8, ref: { conversationId: 8, groupName: "CLB" } }),
+    ]);
+  });
+
+  it("drops names that are not in the text, outside the group, blocked or the sender", async () => {
+    mocked.blockedAmong.mockResolvedValue(new Set([3]));
+    await caller(1).chat.send({ conversationId: 8, content: "@Người 1 @Người 3 @Người 9 chào", mentions: [1, 2, 3, 9] });
+    expect(mocked.findGroupMentionTargets).toHaveBeenCalledWith(5, [2, 3, 9]);
+    expect(mocked.insertChatMessage).toHaveBeenCalledWith(8, 1, "@Người 1 @Người 3 @Người 9 chào", null, null, []);
+    expect(vi.mocked(queueNotification)).toHaveBeenCalledTimes(1);
+  });
+
+  it("ignores mentions in a direct chat", async () => {
+    await caller(1).chat.send({ conversationId: 7, content: "@Người 2 ơi", mentions: [2] });
+    expect(mocked.findGroupMentionTargets).not.toHaveBeenCalled();
+    expect(mocked.insertChatMessage).toHaveBeenCalledWith(7, 1, "@Người 2 ơi", null, null, []);
+  });
+
+  it("suggests group members only in a group chat the person belongs to", async () => {
+    mocked.listGroupMentionCandidates.mockResolvedValue([{ id: 2, displayName: "Người 2", avatarUrl: "" }]);
+    await expect(caller(1).chat.mentionCandidates({ conversationId: 8, query: "ng" })).resolves.toEqual({
+      people: [{ id: 2, displayName: "Người 2", avatarUrl: "" }],
+    });
+    expect(mocked.listGroupMentionCandidates).toHaveBeenCalledWith(5, 1, "ng");
+    await expect(caller(1).chat.mentionCandidates({ conversationId: 7, query: "" })).resolves.toEqual({ people: [] });
+    await expect(caller(4).chat.mentionCandidates({ conversationId: 8, query: "" })).rejects.toMatchObject({ code: "FORBIDDEN" });
+  });
+
+  it("marks messages that mention the viewer", async () => {
+    const row = (id: number, mentions: { id: number; name: string }[]) => ({
+      id, conversationId: 8, author: account(2), content: "@Người 1 ơi", hidden: false, recalled: false, image: null,
+      createdAt: new Date(0), replyToId: null, mentions,
+    });
+    mocked.listChatMessages.mockResolvedValue([row(2, [{ id: 1, name: "Người 1" }]), row(1, [])] as never);
+    const page = await caller(1).chat.messages({ conversationId: 8 });
+    expect(page.messages.map(message => message.mentionsMe)).toEqual([true, false]);
+    expect(page.messages[0].mentions).toEqual([{ id: 1, name: "Người 1" }]);
   });
 });

@@ -440,6 +440,7 @@ export const communityWords: Dictionary = {
   "chat.thread.notFoundDetail": ["Cuộc trò chuyện này không còn hoặc bạn không xem được.", "This conversation is gone or you can't see it."],
   "chat.composer.label": ["Tin nhắn", "Message"],
   "chat.composer.placeholder": ["Nhập tin nhắn…", "Write a message…"],
+  "chat.composer.placeholderGroup": ["Nhập tin nhắn, gõ @ để nhắc tên…", "Write a message, type @ to mention…"],
   "chat.composer.send": ["Gửi", "Send"],
   "chat.menu.label": ["Tin nhắn", "Messages"],
   "chat.menu.labelUnread": ["Tin nhắn, {count} cuộc trò chuyện chưa xem", "Messages, {count} unread conversations"],
