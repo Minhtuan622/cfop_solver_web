@@ -42,8 +42,11 @@ export function securityHeaders() {
           "'self'",
           "https://raw.githubusercontent.com",
           "https://www.worldcubeassociation.org",
-          // Sentry nhận báo lỗi (chỉ khi bản build có VITE_SENTRY_DSN).
+          // Sentry nhận báo lỗi (chỉ khi bản build có VITE_SENTRY_DSN). DSN mới của Sentry
+          // trỏ về host theo vùng (o123.ingest.us.sentry.io), không khớp *.ingest.sentry.io.
           "https://*.ingest.sentry.io",
+          "https://*.ingest.us.sentry.io",
+          "https://*.ingest.de.sentry.io",
           ...umami,
         ],
         workerSrc: ["blob:", "'self'"],
