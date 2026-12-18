@@ -1,6 +1,7 @@
-import { and, desc, eq, inArray, isNotNull, lt, or, sql } from "drizzle-orm";
+import { and, desc, eq, gt, inArray, isNotNull, isNull, lt, or, sql } from "drizzle-orm";
 import {
   cfopAccounts,
+  cfopConversationMutes,
   cfopConversationReads,
   cfopConversations,
   cfopGroupMembers,
@@ -48,6 +49,9 @@ export type ConversationListRow = {
   other: SocialPerson | null;
   lastMessage: { id: number; authorId: number; content: string; hidden: boolean; recalled: boolean; hasImage: boolean; createdAt: Date } | null;
   unread: number;
+  /** Mình đang tắt thông báo cuộc trò chuyện này; mutedUntil rỗng là tắt tới khi tự bật lại. */
+  muted: boolean;
+  mutedUntil: Date | null;
 };
 
 const conversationSelect = {
@@ -308,6 +312,18 @@ function unreadCount(viewerId: number) {
     and not ${blockedEitherWay(viewerId, cfopMessages.accountId)})`;
 }
 
+/** Mình đang tắt thông báo cuộc trò chuyện này (chưa hết hạn). */
+function mutedNow(viewerId: number) {
+  return sql<number>`exists (select 1 from ${cfopConversationMutes} where ${cfopConversationMutes.conversationId} = ${cfopConversations.id}
+    and ${cfopConversationMutes.accountId} = ${viewerId}
+    and (${cfopConversationMutes.mutedUntil} is null or ${cfopConversationMutes.mutedUntil} > now()))`;
+}
+
+function mutedUntilOf(viewerId: number) {
+  return sql<Date | string | null>`(select ${cfopConversationMutes.mutedUntil} from ${cfopConversationMutes} where ${cfopConversationMutes.conversationId} = ${cfopConversations.id}
+    and ${cfopConversationMutes.accountId} = ${viewerId})`;
+}
+
 function lastMessageId(viewerId: number) {
   return sql<number | null>`(select max(${cfopMessages.id}) from ${cfopMessages} where ${cfopMessages.conversationId} = ${cfopConversations.id}
     and not ${blockedEitherWay(viewerId, cfopMessages.accountId)})`;
@@ -320,6 +336,8 @@ export async function listConversations(viewerId: number): Promise<ConversationL
       ...conversationSelect,
       unread: unreadCount(viewerId),
       lastId: lastMessageId(viewerId),
+      muted: mutedNow(viewerId),
+      mutedUntil: mutedUntilOf(viewerId),
       groupName: cfopGroups.name,
     })
     .from(cfopConversations)
@@ -378,6 +396,8 @@ export async function listConversations(viewerId: number): Promise<ConversationL
       other,
       lastMessage: row.lastId != null ? messageById.get(Number(row.lastId)) ?? null : null,
       unread: Number(row.unread),
+      muted: Boolean(Number(row.muted)),
+      mutedUntil: Number(row.muted) && row.mutedUntil != null ? new Date(row.mutedUntil) : null,
     }];
   });
 }
@@ -388,8 +408,45 @@ export async function countUnreadConversations(viewerId: number) {
   const rows = await db
     .select({ n: sql<number>`count(*)` })
     .from(cfopConversations)
-    .where(and(visibleTo(viewerId), sql`${unreadCount(viewerId)} > 0`));
+    .where(and(visibleTo(viewerId), sql`not ${mutedNow(viewerId)}`, sql`${unreadCount(viewerId)} > 0`));
   return Number(rows[0]?.n ?? 0);
+}
+
+/** Tắt thông báo một cuộc trò chuyện tới until (null là tới khi tự bật lại). */
+export async function muteConversation(conversationId: number, accountId: number, until: Date | null) {
+  const db = await requireDb();
+  await db.insert(cfopConversationMutes).values({ conversationId, accountId, mutedUntil: until })
+    .onDuplicateKeyUpdate({ set: { mutedUntil: until } });
+}
+
+export async function unmuteConversation(conversationId: number, accountId: number) {
+  const db = await requireDb();
+  await db.delete(cfopConversationMutes)
+    .where(and(eq(cfopConversationMutes.conversationId, conversationId), eq(cfopConversationMutes.accountId, accountId)));
+}
+
+/** Mình tắt thông báo cuộc trò chuyện này tới bao giờ: null là đang bật, until null là tắt tới khi tự bật lại. */
+export async function conversationMute(conversationId: number, accountId: number, now = new Date()) {
+  const db = await requireDb();
+  const rows = await db.select({ mutedUntil: cfopConversationMutes.mutedUntil }).from(cfopConversationMutes)
+    .where(and(eq(cfopConversationMutes.conversationId, conversationId), eq(cfopConversationMutes.accountId, accountId)))
+    .limit(1);
+  const row = rows[0];
+  if (!row || (row.mutedUntil && row.mutedUntil <= now)) return null;
+  return { until: row.mutedUntil };
+}
+
+/** Những người trong danh sách đang tắt thông báo cuộc trò chuyện này. */
+export async function mutedAmong(conversationId: number, accountIds: readonly number[], now = new Date()) {
+  if (!accountIds.length) return new Set<number>();
+  const db = await requireDb();
+  const rows = await db.select({ accountId: cfopConversationMutes.accountId }).from(cfopConversationMutes)
+    .where(and(
+      eq(cfopConversationMutes.conversationId, conversationId),
+      inArray(cfopConversationMutes.accountId, [...accountIds]),
+      or(isNull(cfopConversationMutes.mutedUntil), gt(cfopConversationMutes.mutedUntil, now)),
+    ));
+  return new Set(rows.map(row => row.accountId));
 }
 
 /** Những người cần nhận tin báo khi có tin mới trong cuộc trò chuyện này. */

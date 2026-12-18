@@ -1,10 +1,11 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
-import { CHAT_MESSAGE_MAX, CHAT_PAGE_SIZE, chatImageUrl, normalizeChatText, type ChatKind } from "../../shared/chat";
+import { CHAT_MESSAGE_MAX, CHAT_MUTE_OPTIONS, CHAT_PAGE_SIZE, chatImageUrl, chatMuteUntil, normalizeChatText, type ChatKind } from "../../shared/chat";
 import {
   markNotificationsRead,
   areFriends,
   conversationAudience,
+  conversationMute,
   countUnreadConversations,
   ensureDirectConversation,
   ensureGroupConversation,
@@ -21,6 +22,9 @@ import {
   setMessageReaction,
   listConversations,
   markConversationRead,
+  muteConversation,
+  mutedAmong,
+  unmuteConversation,
   otherReads,
   recallChatMessage,
   type ConversationRow,
@@ -130,6 +134,8 @@ export const chatRouter = router({
         }
         : null,
       unread: row.unread,
+      muted: row.muted,
+      mutedUntil: row.mutedUntil,
     }));
   }),
 
@@ -161,7 +167,7 @@ export const chatRouter = router({
   thread: cfopAccountProcedure.input(conversationInput).query(async ({ ctx, input }) => {
     const me = ctx.cfopAccount.id;
     const access = await accessConversation(input.conversationId, me);
-    const reads = await otherReads(input.conversationId, me);
+    const [reads, mute] = await Promise.all([otherReads(input.conversationId, me), conversationMute(input.conversationId, me)]);
     return {
       id: access.conversation.id,
       kind: access.kind,
@@ -169,8 +175,26 @@ export const chatRouter = router({
       group: access.group,
       canSend: access.kind === "group" || Boolean(access.other?.canSend),
       reads: reads.map(read => read.lastReadMessageId),
+      muted: mute != null,
+      mutedUntil: mute?.until ?? null,
     };
   }),
+
+  /** Tắt thông báo cuộc trò chuyện một lúc hay tới khi tự bật lại; option rỗng là bật lại. Tin vẫn tới, chỉ không báo. */
+  mute: cfopAccountProcedure
+    .input(conversationInput.extend({ option: z.enum(CHAT_MUTE_OPTIONS).nullable() }))
+    .use(chatWrite)
+    .mutation(async ({ ctx, input }) => {
+      const me = ctx.cfopAccount.id;
+      await accessConversation(input.conversationId, me);
+      if (!input.option) {
+        await unmuteConversation(input.conversationId, me);
+        return { muted: false, mutedUntil: null };
+      }
+      const until = chatMuteUntil(input.option);
+      await muteConversation(input.conversationId, me, until);
+      return { muted: true, mutedUntil: until };
+    }),
 
   /** Một trang tin, mới nhất trước; cursor là id tin cũ nhất đã có. */
   messages: cfopAccountProcedure
@@ -218,10 +242,11 @@ export const chatRouter = router({
       const audience = await conversationAudience(access.conversation);
       publishChatEvent(audience, "message", input.conversationId, { id: me, name: ctx.cfopAccount.displayName });
       lastTyping.delete(`${me}:${input.conversationId}`);
+      const muted = await mutedAmong(input.conversationId, audience);
       queueNotification({
         kind: "message",
         actorId: me,
-        recipients: audience,
+        recipients: audience.filter(id => !muted.has(id)),
         refId: input.conversationId,
         snippet: content,
         ref: { conversationId: input.conversationId, groupName: access.group?.name ?? null },

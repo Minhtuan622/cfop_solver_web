@@ -7,7 +7,7 @@ import { useTRPC } from "@/lib/trpc";
 import { cn } from "@/lib/utils";
 import { closeChat, dockChat, minimizeChat, openChat, setChatDockAvailable, useChatDock, CHAT_DOCK_MAX_OPEN } from "../lib/chatDock";
 import { chatPollInterval, useChatEvents } from "../lib/useChatEvents";
-import { ChatThread, communityChatHref } from "./Chat";
+import { ChatMuteMenu, ChatThread, communityChatHref } from "./Chat";
 import { communityGroupHref, GroupAvatar } from "./Groups";
 import { PersonAvatar } from "./PersonAvatar";
 import { communityProfileHref } from "./PersonRow";
@@ -19,6 +19,7 @@ type Conversation = {
   person: { id: number; displayName: string; avatarUrl: string } | null;
   lastMessage: { content: string; createdAt: Date | string; mine: boolean } | null;
   unread: number;
+  muted: boolean;
 };
 
 function conversationTitle(item: Pick<Conversation, "kind" | "groupName" | "person">) {
@@ -59,6 +60,7 @@ function DockPanel({ conversationId, live }: { conversationId: number; live: boo
             {info?.group ? <span className="block text-xs opacity-80">{t("chat.thread.members", { count: info.group.memberCount })}</span> : null}
           </span>
         </Link>
+        {info ? <ChatMuteMenu conversationId={conversationId} muted={info.muted} mutedUntil={info.mutedUntil} onPrimary /> : null}
         <button
           type="button"
           onClick={() => minimizeChat(conversationId)}
@@ -89,7 +91,7 @@ function DockPanel({ conversationId, live }: { conversationId: number; live: boo
 function DockHead({ conversationId, conversation }: { conversationId: number; conversation: Conversation | undefined }) {
   const { t } = useLanguage();
   const title = conversation ? conversationTitle(conversation) : "";
-  const unread = conversation?.unread ?? 0;
+  const unread = conversation?.muted ? 0 : conversation?.unread ?? 0;
   return (
     <div className="group pointer-events-auto relative">
       <button
@@ -141,7 +143,7 @@ export function ChatDock() {
     return () => setChatDockAvailable(false);
   }, [signedIn]);
 
-  // Tin nhắn riêng mới (không phải mình gửi) tới sau khi trang đã mở thì bật cửa sổ cho cuộc đó.
+  // Tin nhắn riêng mới (không phải mình gửi) tới sau khi trang đã mở thì bật cửa sổ cho cuộc đó, trừ cuộc đã tắt thông báo.
   useEffect(() => {
     const list = conversations.data;
     if (!list) return;
@@ -154,7 +156,7 @@ export function ChatDock() {
       const at = stamp(item);
       const before = seen.current.get(item.id) ?? 0;
       seen.current.set(item.id, at);
-      if (at <= before || !item.lastMessage || item.lastMessage.mine || item.unread <= 0) continue;
+      if (at <= before || !item.lastMessage || item.lastMessage.mine || item.unread <= 0 || item.muted) continue;
       if (item.kind !== "direct" || item.id === pageConversation) continue;
       const openCount = dock.windows.filter(entry => !entry.minimized).length;
       if (dock.windows.some(entry => entry.conversationId === item.id)) continue;

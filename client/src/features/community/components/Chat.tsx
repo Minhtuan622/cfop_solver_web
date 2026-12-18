@@ -2,12 +2,12 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, 
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { toast } from "sonner";
-import { CHAT_MESSAGE_MAX, seenByCount } from "@shared/chat";
+import { CHAT_MESSAGE_MAX, CHAT_MUTE_OPTIONS, seenByCount, type ChatMuteOption } from "@shared/chat";
 import { FEED_REACTION_EMOJI, FEED_REACTIONS, type FeedReaction, type FeedReactionCounts } from "@shared/feed";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
-import { Dropdown, DropdownItem, MENU_ITEM_CLASS } from "@/components/ui/Dropdown";
+import { Dropdown, DropdownItem, MENU_ITEM_CLASS, MENU_LABEL_CLASS } from "@/components/ui/Dropdown";
 import { Textarea } from "@/components/ui/FormControls";
-import { Flag, ImagePlus, Lock, MessageCircle, MoreHorizontal, Send, Undo2, X } from "@/components/ui/Icon";
+import { Bell, BellOff, Flag, ImagePlus, Lock, MessageCircle, MoreHorizontal, Send, Undo2, X } from "@/components/ui/Icon";
 import { IconButton } from "@/components/ui/StudioButtons";
 import { EmptyState, PendingButton, StatusFeedback } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -33,10 +33,15 @@ export function communityChatHref(conversationId: number) {
 /** Tin cũ hơn chừng này phút mới hiện giờ gửi, để luồng tin không bị chữ giờ chen kín. */
 const TIME_GAP_MS = 10 * 60_000;
 
-function UnreadDot({ count }: { count: number }) {
+function UnreadDot({ count, muted = false }: { count: number; muted?: boolean }) {
   if (count <= 0) return null;
   return (
-    <span className="grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-danger px-1.5 text-[11px] font-semibold leading-none text-on-danger">
+    <span
+      className={cn(
+        "grid h-5 min-w-5 shrink-0 place-items-center rounded-full px-1.5 text-[11px] font-semibold leading-none",
+        muted ? "bg-surface-3 text-muted" : "bg-danger text-on-danger",
+      )}
+    >
       {count > 99 ? "99+" : count}
     </span>
   );
@@ -47,6 +52,79 @@ export function ChatUnreadBadge({ live }: { live: boolean }) {
   const trpc = useTRPC();
   const unread = useQuery(trpc.chat.unreadCount.queryOptions(undefined, { refetchInterval: chatPollInterval(live), staleTime: 5_000 }));
   return <UnreadDot count={unread.data ?? 0} />;
+}
+
+/** Giờ hết tắt thông báo: hôm nay thì chỉ giờ, ngày khác thì thêm ngày. */
+function muteUntilLabel(until: Date | string, language: "vi" | "en") {
+  const date = new Date(until);
+  const locale = language === "vi" ? "vi-VN" : "en-US";
+  const sameDay = date.toDateString() === new Date().toDateString();
+  return new Intl.DateTimeFormat(locale, sameDay
+    ? { hour: "2-digit", minute: "2-digit" }
+    : { hour: "2-digit", minute: "2-digit", day: "numeric", month: "numeric" }).format(date);
+}
+
+/**
+ * Nút chuông ở đầu cuộc trò chuyện: tắt thông báo 1, 8, 24 giờ hay tới khi tự bật lại.
+ * Tin vẫn tới và vẫn hiện trong danh sách, chỉ không báo chuông, không đẩy lên máy và không tính vào số trên tab.
+ */
+export function ChatMuteMenu({
+  conversationId,
+  muted,
+  mutedUntil,
+  onPrimary = false,
+}: {
+  conversationId: number;
+  muted: boolean;
+  mutedUntil: Date | string | null;
+  onPrimary?: boolean;
+}) {
+  const { language, t } = useLanguage();
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  const mute = useMutation(trpc.chat.mute.mutationOptions({
+    onSuccess: result => {
+      toast.success(t(result.muted ? "chat.mute.done" : "chat.mute.undone"));
+      void queryClient.invalidateQueries(trpc.chat.thread.queryFilter({ conversationId }));
+      void queryClient.invalidateQueries(trpc.chat.conversations.queryFilter());
+      void queryClient.invalidateQueries(trpc.chat.unreadCount.queryFilter());
+    },
+    onError: error => toast.error(errorMessage(error, t)),
+  }));
+  const set = (option: ChatMuteOption | null) => mute.mutate({ conversationId, option });
+  const status = !muted ? t("chat.mute.on")
+    : mutedUntil ? t("chat.mute.until", { time: muteUntilLabel(mutedUntil, language) })
+      : t("chat.mute.forever");
+  return (
+    <Dropdown
+      id={`chat-mute-${conversationId}`}
+      label={t("chat.mute.menu")}
+      title={status}
+      variant="nav"
+      showChevron={false}
+      openOnHover={false}
+      buttonClassName={cn(
+        "size-9 shrink-0 px-0 py-0",
+        onPrimary ? "text-on-primary opacity-85 hover:bg-on-primary/15 hover:text-on-primary hover:opacity-100 data-[state=open]:bg-on-primary/15 data-[state=open]:text-on-primary" : null,
+        muted && !onPrimary ? "text-ink" : null,
+      )}
+      button={muted ? <BellOff aria-hidden="true" /> : <Bell aria-hidden="true" />}
+    >
+      <p className={MENU_LABEL_CLASS}>{status}</p>
+      {muted ? (
+        <DropdownItem className={MENU_ITEM_CLASS} disabled={mute.isPending} onSelect={() => set(null)}>
+          <Bell aria-hidden="true" />
+          {t("chat.mute.unmute")}
+        </DropdownItem>
+      ) : null}
+      {CHAT_MUTE_OPTIONS.map(option => (
+        <DropdownItem key={option} className={MENU_ITEM_CLASS} disabled={mute.isPending} onSelect={() => set(option)}>
+          <BellOff aria-hidden="true" />
+          {t(option === "forever" ? "chat.mute.foreverOption" : `chat.mute.${option}`)}
+        </DropdownItem>
+      ))}
+    </Dropdown>
+  );
 }
 
 /** Tab Tin nhắn: các cuộc trò chuyện đã có tin, mới nhất trước. */
@@ -73,7 +151,7 @@ export function ConversationList({ live }: { live: boolean }) {
           : last.hidden ? t("chat.message.hidden")
             : last.recalled ? t(last.mine ? "chat.message.recalledMine" : "chat.message.recalled")
               : last.mine ? t("chat.list.mine", { text }) : text;
-        const unread = item.unread > 0;
+        const unread = item.unread > 0 && !item.muted;
         return (
           <li key={item.id}>
             <Link href={communityChatHref(item.id)} className="flex items-center gap-3 rounded-xl px-2 py-3 hover:bg-surface-2">
@@ -81,13 +159,14 @@ export function ConversationList({ live }: { live: boolean }) {
               <span className="min-w-0 flex-1">
                 <span className="flex items-baseline gap-2">
                   <span className={cn("truncate text-sm text-ink", unread ? "font-bold" : "font-semibold")}>{title}</span>
+                  {item.muted ? <BellOff className="shrink-0 text-xs text-muted" aria-label={t("chat.mute.badge")} /> : null}
                   {item.lastMessage ? (
                     <span className="ml-auto shrink-0 text-xs text-muted">{feedRelativeTime(item.lastMessage.createdAt, language)}</span>
                   ) : null}
                 </span>
                 <span className="mt-0.5 flex items-center gap-2">
                   <span className={cn("truncate text-sm", unread ? "font-semibold text-ink" : "text-muted")}>{preview}</span>
-                  <span className="ml-auto"><UnreadDot count={item.unread} /></span>
+                  <span className="ml-auto"><UnreadDot count={item.unread} muted={item.muted} /></span>
                 </span>
               </span>
             </Link>
@@ -445,6 +524,9 @@ export function ChatThread({
               </span>
             </Link>
           ) : null}
+          <span className="ml-auto">
+            <ChatMuteMenu conversationId={conversationId} muted={info.muted} mutedUntil={info.mutedUntil} />
+          </span>
         </header>
       )}
 
