@@ -179,7 +179,7 @@ describe("photos and edits", () => {
   it("lets only the author edit a comment", async () => {
     mocked.findFeedComment.mockResolvedValue({ id: 4, postId: 1, accountId: 9, content: "cũ", hiddenAt: null } as never);
     await caller(9).feed.editComment({ commentId: 4, content: " sửa rồi " });
-    expect(mocked.updateFeedComment).toHaveBeenCalledWith(4, "sửa rồi");
+    expect(mocked.updateFeedComment).toHaveBeenCalledWith(4, "sửa rồi", []);
     await expect(caller(5).feed.editComment({ commentId: 4, content: "của tôi" })).rejects.toMatchObject({ code: "FORBIDDEN" });
     expect(mocked.updateFeedComment).toHaveBeenCalledTimes(1);
   });
@@ -388,5 +388,49 @@ describe("polls", () => {
     mocked.groupRole.mockResolvedValue(null);
     await expect(caller(9).feed.vote({ postId: 1, optionId: 11 })).rejects.toMatchObject({ code: "FORBIDDEN" });
     expect(mocked.voteFeedPoll).not.toHaveBeenCalled();
+  });
+});
+
+describe("mentions in comments", () => {
+  beforeEach(() => {
+    mocked.insertFeedComment.mockResolvedValue(4);
+    mocked.findMentionTargets.mockImplementation(async ids =>
+      [...ids].map(id => ({ id, name: `Người ${id}` })));
+  });
+
+  it("notifies people named in the text, but not the post author twice or the writer", async () => {
+    await caller(9).feed.comment({ postId: 1, content: "@Người 7 @Người 5 @Người 9 xem nè", mentions: [7, 5, 9, 8] });
+    expect(mocked.findMentionTargets).toHaveBeenCalledWith([7, 5, 8]);
+    expect(mocked.insertFeedComment).toHaveBeenCalledWith(expect.objectContaining({
+      mentions: [{ id: 7, name: "Người 7" }, { id: 5, name: "Người 5" }],
+    }));
+    expect(queueNotification).toHaveBeenCalledWith(expect.objectContaining({ kind: "comment", recipients: [5] }));
+    expect(queueNotification).toHaveBeenCalledWith(expect.objectContaining({
+      kind: "mention", recipients: [7], refId: 1, ref: { postGroupId: null, postAuthorId: 5 },
+    }));
+  });
+
+  it("drops people who are blocked or cannot see the post", async () => {
+    mocked.isBlockedEitherWay.mockImplementation(async (_me, other) => other === 7);
+    mocked.findVisibleFeedPost.mockImplementation(async (_postId, viewerId) => (viewerId === 8 ? null : { id: 1, accountId: 5 }) as never);
+    await caller(9).feed.comment({ postId: 1, content: "@Người 7 @Người 8 @Người 6", mentions: [7, 8, 6] });
+    expect(mocked.insertFeedComment).toHaveBeenCalledWith(expect.objectContaining({ mentions: [{ id: 6, name: "Người 6" }] }));
+    expect(queueNotification).toHaveBeenCalledWith(expect.objectContaining({ kind: "mention", recipients: [6] }));
+  });
+
+  it("only notifies people newly named when a comment is edited", async () => {
+    mocked.findFeedComment.mockResolvedValue({ id: 4, postId: 1, accountId: 9, content: "@Người 7 hi", mentions: [{ id: 7, name: "Người 7" }], hiddenAt: null } as never);
+    mocked.findFeedPost.mockResolvedValue({ id: 1, accountId: 5, groupId: null } as never);
+    await caller(9).feed.editComment({ commentId: 4, content: "@Người 7 @Người 6 hi", mentions: [6] });
+    expect(mocked.updateFeedComment).toHaveBeenCalledWith(4, "@Người 7 @Người 6 hi", [{ id: 7, name: "Người 7" }, { id: 6, name: "Người 6" }]);
+    expect(queueNotification).toHaveBeenCalledTimes(1);
+    expect(queueNotification).toHaveBeenCalledWith(expect.objectContaining({ kind: "mention", recipients: [6] }));
+  });
+
+  it("suggests friends and followees for the @ list", async () => {
+    mocked.listMentionCandidates.mockResolvedValue([{ id: 7, displayName: "Người 7", avatarUrl: null }]);
+    const result = await caller(9).feed.mentionCandidates({ query: "Ng" });
+    expect(mocked.listMentionCandidates).toHaveBeenCalledWith(9, "Ng");
+    expect(result.people).toHaveLength(1);
   });
 });

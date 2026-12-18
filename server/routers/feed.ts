@@ -4,6 +4,7 @@ import {
   FEED_COMMENT_MAX,
   FEED_IMAGE_MAX_DATA_URL_LENGTH,
   FEED_IMAGES_MAX,
+  FEED_MENTIONS_MAX,
   FEED_POLL_MAX_OPTIONS,
   FEED_POLL_MIN_OPTIONS,
   FEED_POLL_OPTION_MAX,
@@ -11,7 +12,10 @@ import {
   FEED_RECORD_EVENTS,
   FEED_RECORD_KEYS,
   FEED_TEXT_MAX,
+  mentionsInText,
   parseFeedAchievement,
+  parseFeedMentions,
+  type FeedMention,
 } from "../../shared/feed";
 import { canManageGroup, type GroupRole } from "../../shared/groups";
 import {
@@ -38,6 +42,8 @@ import {
   insertFeedPoll,
   listFeedPolls,
   voteFeedPoll,
+  findMentionTargets,
+  listMentionCandidates,
   type FeedPostRow,
 } from "../db";
 import { shareRecord } from "../services/feedAchievements";
@@ -79,6 +85,7 @@ const pollInput = z.array(z.string().trim().min(1, POLL_OPTIONS_INVALID).max(FEE
   .max(FEED_POLL_MAX_OPTIONS, POLL_OPTIONS_INVALID)
   .refine(labels => new Set(labels.map(label => label.toLocaleLowerCase("vi"))).size === labels.length, POLL_OPTIONS_INVALID);
 const reactionInput = z.enum(FEED_REACTIONS).nullable();
+const mentionIds = z.array(z.number().int().positive()).max(FEED_MENTIONS_MAX).default([]);
 
 /** Kiểm từng ảnh mới (đúng định dạng, không quá cỡ) rồi gắn token để lưu. */
 function prepareImages(images: z.infer<typeof newImages>) {
@@ -140,6 +147,25 @@ async function requireInteractable(post: { groupId?: number | null }, viewerId: 
 }
 
 const PAGE = 20;
+
+/**
+ * Người được nhắc thật sự: còn tên sau dấu @ trong nội dung, không phải chính mình, không chặn nhau với mình,
+ * và xem được bài (bài trong nhóm thì phải là thành viên nếu nhóm cần lời mời).
+ */
+async function resolveMentions(content: string, ids: readonly number[], me: number, postId: number): Promise<FeedMention[]> {
+  const wanted = [...new Set(ids)].filter(id => id !== me);
+  if (!wanted.length) return [];
+  const named = mentionsInText(content, await findMentionTargets(wanted));
+  const allowed = await Promise.all(named.map(async mention =>
+    !(await isBlockedEitherWay(me, mention.id)) && (await findVisibleFeedPost(postId, mention.id)) !== null));
+  return named.filter((_, index) => allowed[index]);
+}
+
+function notifyMentions(mentions: readonly FeedMention[], skip: readonly number[], me: number, post: { id: number; accountId: number; groupId?: number | null }, content: string) {
+  const recipients = mentions.map(mention => mention.id).filter(id => !skip.includes(id));
+  if (recipients.length)
+    queueNotification({ kind: "mention", actorId: me, recipients, refId: post.id, snippet: content, ref: { postGroupId: post.groupId ?? null, postAuthorId: post.accountId } });
+}
 
 export const feedRouter = router({
   /** Bảng tin: bài của mình, bạn bè và người mình theo dõi. */
@@ -311,8 +337,13 @@ export const feedRouter = router({
       return { comments, nextCursor: rows.length === COMMENT_PAGE_SIZE ? rows[rows.length - 1]!.id : null };
     }),
 
+  /** Gợi ý người để nhắc tên khi gõ "@" trong bình luận. */
+  mentionCandidates: cfopAccountProcedure
+    .input(z.object({ query: z.string().max(40).default("") }))
+    .query(async ({ ctx, input }) => ({ people: await listMentionCandidates(ctx.cfopAccount.id, input.query) })),
+
   comment: cfopAccountProcedure
-    .input(postInput.extend({ content: commentContent }))
+    .input(postInput.extend({ content: commentContent, mentions: mentionIds }))
     .use(feedWrite)
     .mutation(async ({ ctx, input }) => {
       const me = ctx.cfopAccount.id;
@@ -322,8 +353,11 @@ export const feedRouter = router({
         throw new TRPCError({ code: "NOT_FOUND", message: POST_NOT_FOUND });
       if ((await countFeedCommentsSince(me, new Date(Date.now() - 60 * 60 * 1000))) >= MAX_COMMENTS_PER_HOUR)
         throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: "Bạn bình luận quá nhanh. Hãy nghỉ một lát rồi thử lại." });
-      const id = await insertFeedComment({ postId: input.postId, accountId: me, content: input.content });
+      const mentions = await resolveMentions(input.content, input.mentions, me, post.id);
+      const id = await insertFeedComment({ postId: input.postId, accountId: me, content: input.content, mentions });
       queueNotification({ kind: "comment", actorId: me, recipients: [post.accountId], refId: post.id, snippet: input.content, ref: { postGroupId: post.groupId ?? null } });
+      // Chủ bài đã có thông báo bình luận nên không báo thêm lần nhắc tên.
+      notifyMentions(mentions, [post.accountId], me, post, input.content);
       return { id };
     }),
 
@@ -345,13 +379,20 @@ export const feedRouter = router({
 
   /** Tác giả sửa bình luận của mình. */
   editComment: cfopAccountProcedure
-    .input(z.object({ commentId: z.number().int().positive(), content: commentContent }))
+    .input(z.object({ commentId: z.number().int().positive(), content: commentContent, mentions: mentionIds }))
     .use(feedWrite)
     .mutation(async ({ ctx, input }) => {
+      const me = ctx.cfopAccount.id;
       const comment = await findFeedComment(input.commentId);
       if (!comment || comment.hiddenAt) throw new TRPCError({ code: "NOT_FOUND", message: COMMENT_NOT_FOUND });
-      if (comment.accountId !== ctx.cfopAccount.id) throw new TRPCError({ code: "FORBIDDEN", message: EDIT_NOT_YOURS });
-      if (input.content !== comment.content) await updateFeedComment(comment.id, input.content);
+      if (comment.accountId !== me) throw new TRPCError({ code: "FORBIDDEN", message: EDIT_NOT_YOURS });
+      const before = parseFeedMentions(comment.mentions);
+      // Người đã nhắc từ trước vẫn giữ nếu tên còn trong nội dung; chỉ người mới nhắc mới được báo.
+      const mentions = await resolveMentions(input.content, [...before.map(mention => mention.id), ...input.mentions], me, comment.postId);
+      const unchanged = input.content === comment.content && mentions.length === before.length && mentions.every(mention => before.some(old => old.id === mention.id));
+      if (!unchanged) await updateFeedComment(comment.id, input.content, mentions);
+      const post = await findFeedPost(comment.postId);
+      if (post) notifyMentions(mentions, [post.accountId, ...before.map(mention => mention.id)], me, post, input.content);
       return { success: true } as const;
     }),
 });

@@ -41,6 +41,56 @@ export const FEED_POLL_MIN_OPTIONS = 2;
 export const FEED_POLL_MAX_OPTIONS = 4;
 export const FEED_POLL_OPTION_MAX = 80;
 
+/** Số người nhắc tên được trong một bình luận. */
+export const FEED_MENTIONS_MAX = 10;
+export type FeedMention = { id: number; name: string };
+
+/** Đọc lại danh sách nhắc tên đã lưu, bỏ mục hỏng. */
+export function parseFeedMentions(value: unknown): FeedMention[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap(item => {
+    const data = record(item);
+    const id = finite(data?.id);
+    return data && id !== null && id > 0 && typeof data.name === "string" && data.name ? [{ id, name: data.name }] : [];
+  }).slice(0, FEED_MENTIONS_MAX);
+}
+
+/** Chỉ giữ người còn được nhắc "@Tên" trong nội dung (người dùng có thể đã xoá chữ đó đi). */
+export function mentionsInText(text: string, mentions: readonly FeedMention[]): FeedMention[] {
+  const seen = new Set<number>();
+  return mentions.filter(mention => {
+    if (seen.has(mention.id) || !text.includes(`@${mention.name}`)) return false;
+    seen.add(mention.id);
+    return true;
+  });
+}
+
+/**
+ * Chia nội dung thành đoạn chữ thường và đoạn nhắc tên để hiện thành liên kết.
+ * Tên dài khớp trước để "@Minh Tuấn" không bị cắt thành "@Minh".
+ */
+export function splitMentions(text: string, mentions: readonly FeedMention[]): ({ text: string } | { text: string; mention: FeedMention })[] {
+  const ordered = [...mentions].sort((a, b) => b.name.length - a.name.length);
+  const parts: ({ text: string } | { text: string; mention: FeedMention })[] = [];
+  let rest = text;
+  while (rest) {
+    let best: { index: number; mention: FeedMention } | null = null;
+    for (const mention of ordered) {
+      const index = rest.indexOf(`@${mention.name}`);
+      if (index >= 0 && (!best || index < best.index)) best = { index, mention };
+    }
+    if (!best) {
+      parts.push({ text: rest });
+      break;
+    }
+    if (best.index > 0) parts.push({ text: rest.slice(0, best.index) });
+    const token = `@${best.mention.name}`;
+    parts.push({ text: token, mention: best.mention });
+    rest = rest.slice(best.index + token.length);
+  }
+  return parts;
+}
+
 export type FeedPbDetails = { record: FeedRecordKey; eventId: TimerEventId; valueMs: number };
 export type FeedCompetitionDetails = { roomName: string; eventId: string; format: string; rank: number; players: number; scoreMs: number | null };
 export type FeedStreakDetails = { days: number };

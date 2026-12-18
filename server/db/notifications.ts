@@ -148,6 +148,7 @@ export async function listNotifications(accountId: number, limit = NOTIFICATION_
       actor: { id: socialPersonSelect.id, displayName: socialPersonSelect.displayName, avatarUrl: socialPersonSelect.avatarUrl },
       postId: cfopFeedPosts.id,
       postGroupId: cfopFeedPosts.groupId,
+      postAuthorId: cfopFeedPosts.accountId,
       postHidden: cfopFeedPosts.hiddenAt,
       conversationId: cfopConversations.id,
       groupId: cfopGroups.id,
@@ -156,7 +157,7 @@ export async function listNotifications(accountId: number, limit = NOTIFICATION_
     })
     .from(n)
     .innerJoin(cfopAccounts, eq(cfopAccounts.id, n.actorId))
-    .leftJoin(cfopFeedPosts, and(inArray(n.kind, ["like", "comment"]), eq(cfopFeedPosts.id, n.refId)))
+    .leftJoin(cfopFeedPosts, and(inArray(n.kind, ["like", "comment", "mention"]), eq(cfopFeedPosts.id, n.refId)))
     .leftJoin(cfopConversations, and(eq(n.kind, "message"), eq(cfopConversations.id, n.refId)))
     .leftJoin(cfopGroups, or(
       and(eq(n.kind, "group_invite"), eq(cfopGroups.id, n.refId)),
@@ -169,7 +170,7 @@ export async function listNotifications(accountId: number, limit = NOTIFICATION_
   const items: NotificationItem[] = [];
   for (const row of rows) {
     if (!isNotificationKind(row.kind)) continue;
-    if ((row.kind === "like" || row.kind === "comment") && (row.postId === null || row.postHidden !== null)) continue;
+    if ((row.kind === "like" || row.kind === "comment" || row.kind === "mention") && (row.postId === null || row.postHidden !== null)) continue;
     if (row.kind === "message" && row.conversationId === null) continue;
     if (row.kind === "group_invite" && row.groupId === null) continue;
     if (row.kind === "room_invite" && row.roomCode === null) continue;
@@ -183,6 +184,7 @@ export async function listNotifications(accountId: number, limit = NOTIFICATION_
       actor: row.actor,
       ref: {
         postGroupId: row.postGroupId ?? null,
+        postAuthorId: row.postAuthorId ?? null,
         groupId: row.groupId ?? null,
         groupName: row.groupName ?? null,
         roomCode: row.roomCode ?? null,

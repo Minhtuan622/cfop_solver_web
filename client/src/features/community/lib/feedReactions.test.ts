@@ -21,3 +21,20 @@ describe("poll draft", () => {
     expect(pollReady(null)).toBe(true);
   });
 });
+
+describe("mention helpers", () => {
+  it("finds the @word before the caret", async () => {
+    const { mentionQueryAt, insertMention } = await import("../components/FeedMentions");
+    expect(mentionQueryAt("chào @Ng", 8)).toEqual({ start: 5, query: "Ng" });
+    expect(mentionQueryAt("mail@abc", 8)).toBeNull();
+    expect(mentionQueryAt("@a\nb", 4)).toBeNull();
+    expect(insertMention("chào @Ng ơi", 5, 8, "Người 7")).toEqual({ value: "chào @Người 7  ơi", caret: 14 });
+  });
+
+  it("splits text into mention links and keeps only named people", async () => {
+    const { splitMentions, mentionsInText } = await import("@shared/feed");
+    const people = [{ id: 1, name: "An" }, { id: 2, name: "An Bình" }, { id: 3, name: "Chi" }];
+    expect(mentionsInText("@An Bình ơi @An", people).map(person => person.id)).toEqual([1, 2]);
+    expect(splitMentions("hi @An Bình!", people)).toEqual([{ text: "hi " }, { text: "@An Bình", mention: people[1] }, { text: "!" }]);
+  });
+});

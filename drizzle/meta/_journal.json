@@ -281,6 +281,13 @@
       "when": 1797565890087,
       "tag": "0039_feed_reactions_polls",
       "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "5",
+      "when": 1797566220564,
+      "tag": "0040_feed_comment_mentions",
+      "breakpoints": true
     }
   ]
 }

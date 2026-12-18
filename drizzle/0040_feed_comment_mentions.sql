@@ -1,0 +1,1 @@
+ALTER TABLE `cfop_feed_comments` ADD `mentions` json;
