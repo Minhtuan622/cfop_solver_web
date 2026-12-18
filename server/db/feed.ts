@@ -3,6 +3,8 @@ import {
   cfopAccounts,
   cfopFeedComments,
   cfopFeedLikes,
+  cfopFeedPollOptions,
+  cfopFeedPollVotes,
   cfopFeedPostImages,
   cfopFeedPosts,
   cfopGroupMembers,
@@ -11,6 +13,8 @@ import {
   cfopSocialFollows,
   cfopSocialFriendships,
 } from "../../drizzle/schema";
+import type { FeedReaction, FeedReactionCounts } from "../../shared/feed";
+import { isFeedReaction } from "../../shared/feed";
 import { requireDb } from "./core";
 import { effectiveAvatarUrl } from "./accountSelectors";
 
@@ -89,11 +93,6 @@ function scopeFilter(scope: FeedScope): SQL {
   return and(personal, or(eq(cfopFeedPosts.accountId, scope.viewerId), isFriend(scope.viewerId), isApprovedFollower(scope.viewerId)))!;
 }
 
-function likedBy(viewerId: number | null) {
-  if (viewerId === null) return sql<number>`0`;
-  return sql<number>`exists (select 1 from ${cfopFeedLikes} where ${cfopFeedLikes.postId} = ${cfopFeedPosts.id} and ${cfopFeedLikes.accountId} = ${viewerId})`;
-}
-
 function commentCount(viewerId: number | null) {
   const hideBlocked = viewerId === null ? sql`` : sql` and not ${blockedEitherWay(viewerId, sql`${cfopFeedComments.accountId}`)}`;
   return sql<number>`(select count(*) from ${cfopFeedComments} where ${cfopFeedComments.postId} = ${cfopFeedPosts.id} and ${cfopFeedComments.hiddenAt} is null and not exists (select 1 from ${cfopAccounts} where ${cfopAccounts.id} = ${cfopFeedComments.accountId} and ${cfopAccounts.lockedAt} is not null)${hideBlocked})`;
@@ -110,9 +109,16 @@ export type FeedPostRow = {
   editedAt: Date | null;
   images: FeedImageRow[];
   author: { id: number; displayName: string; avatarUrl: string; wcaId: string | null; isPrivate: boolean };
-  likeCount: number;
+  reactions: FeedReactionCounts;
   commentCount: number;
-  likedByMe: boolean;
+  myReaction: FeedReaction | null;
+  poll: FeedPollRow | null;
+};
+
+export type FeedPollRow = {
+  options: { id: number; label: string; votes: number }[];
+  totalVotes: number;
+  myOptionId: number | null;
 };
 
 export async function listFeedPosts(scope: FeedScope, cursor: number | null, limit = FEED_PAGE_SIZE): Promise<FeedPostRow[]> {
@@ -126,9 +132,10 @@ export async function listFeedPosts(scope: FeedScope, cursor: number | null, lim
     createdAt: cfopFeedPosts.createdAt,
     editedAt: cfopFeedPosts.editedAt,
     author: authorSelect,
-    likeCount: sql<number>`(select count(*) from ${cfopFeedLikes} where ${cfopFeedLikes.postId} = ${cfopFeedPosts.id})`,
+    likeCount: cfopFeedPosts.likeCount,
+    hahaCount: cfopFeedPosts.hahaCount,
+    wowCount: cfopFeedPosts.wowCount,
     commentCount: commentCount(viewerId),
-    likedByMe: likedBy(viewerId),
   })
     .from(cfopFeedPosts)
     .innerJoin(cfopAccounts, eq(cfopFeedPosts.accountId, cfopAccounts.id))
@@ -142,14 +149,83 @@ export async function listFeedPosts(scope: FeedScope, cursor: number | null, lim
     ))
     .orderBy(desc(cfopFeedPosts.id))
     .limit(limit);
-  const images = await listFeedImages(rows.map(row => row.id));
-  return rows.map(row => ({
+  // Ảnh, cảm xúc của người xem và bình chọn lấy gộp một lần cho cả trang, không truy vấn từng bài.
+  const ids = rows.map(row => row.id);
+  const [images, mine, polls] = await Promise.all([listFeedImages(ids), listMyReactions(ids, viewerId), listFeedPolls(ids, viewerId)]);
+  return rows.map(({ likeCount, hahaCount, wowCount, ...row }) => ({
     ...row,
     images: images.get(row.id) ?? [],
-    likeCount: Number(row.likeCount),
+    reactions: { like: Math.max(0, likeCount), haha: Math.max(0, hahaCount), wow: Math.max(0, wowCount) },
     commentCount: Number(row.commentCount),
-    likedByMe: Boolean(Number(row.likedByMe)),
+    myReaction: mine.get(row.id) ?? null,
+    poll: polls.get(row.id) ?? null,
   }));
+}
+
+/** Cảm xúc người xem đã thả cho từng bài trong danh sách. */
+export async function listMyReactions(postIds: readonly number[], viewerId: number | null) {
+  const byPost = new Map<number, FeedReaction>();
+  if (!postIds.length || viewerId === null) return byPost;
+  const db = await requireDb();
+  const rows = await db.select({ postId: cfopFeedLikes.postId, reaction: cfopFeedLikes.reaction }).from(cfopFeedLikes)
+    .where(and(eq(cfopFeedLikes.accountId, viewerId), inArray(cfopFeedLikes.postId, [...postIds])));
+  for (const row of rows) byPost.set(row.postId, isFeedReaction(row.reaction) ? row.reaction : "like");
+  return byPost;
+}
+
+/** Bình chọn của nhiều bài, kèm lựa chọn của người xem; bài không có bình chọn thì không có trong Map. */
+export async function listFeedPolls(postIds: readonly number[], viewerId: number | null) {
+  const byPost = new Map<number, FeedPollRow>();
+  if (!postIds.length) return byPost;
+  const db = await requireDb();
+  const [options, votes] = await Promise.all([
+    db.select({ id: cfopFeedPollOptions.id, postId: cfopFeedPollOptions.postId, label: cfopFeedPollOptions.label, votes: cfopFeedPollOptions.voteCount })
+      .from(cfopFeedPollOptions)
+      .where(inArray(cfopFeedPollOptions.postId, [...postIds]))
+      .orderBy(cfopFeedPollOptions.postId, cfopFeedPollOptions.position),
+    viewerId === null ? Promise.resolve([] as { postId: number; optionId: number }[]) :
+      db.select({ postId: cfopFeedPollVotes.postId, optionId: cfopFeedPollVotes.optionId }).from(cfopFeedPollVotes)
+        .where(and(eq(cfopFeedPollVotes.accountId, viewerId), inArray(cfopFeedPollVotes.postId, [...postIds]))),
+  ]);
+  for (const { postId, ...option } of options) {
+    const poll = byPost.get(postId) ?? { options: [], totalVotes: 0, myOptionId: null };
+    const votesFor = Math.max(0, option.votes);
+    poll.options.push({ ...option, votes: votesFor });
+    poll.totalVotes += votesFor;
+    byPost.set(postId, poll);
+  }
+  for (const vote of votes) {
+    const poll = byPost.get(vote.postId);
+    if (poll) poll.myOptionId = vote.optionId;
+  }
+  return byPost;
+}
+
+export async function insertFeedPoll(postId: number, labels: readonly string[]) {
+  const db = await requireDb();
+  await db.insert(cfopFeedPollOptions).values(labels.map((label, position) => ({ postId, position, label })));
+}
+
+/**
+ * Chọn, đổi hoặc bỏ phiếu (optionId null). Đếm phiếu cộng trừ ngay trên dòng lựa chọn trong cùng giao dịch,
+ * nên bảng tin không phải đếm lại cfop_feed_poll_votes. Trả về bình chọn sau khi đổi.
+ */
+export async function voteFeedPoll(postId: number, accountId: number, optionId: number | null) {
+  const db = await requireDb();
+  await db.transaction(async tx => {
+    const previous = (await tx.select({ optionId: cfopFeedPollVotes.optionId }).from(cfopFeedPollVotes)
+      .where(and(eq(cfopFeedPollVotes.postId, postId), eq(cfopFeedPollVotes.accountId, accountId))).for("update").limit(1))[0]?.optionId ?? null;
+    if (previous === optionId) return;
+    if (previous !== null)
+      await tx.update(cfopFeedPollOptions).set({ voteCount: sql`greatest(${cfopFeedPollOptions.voteCount} - 1, 0)` }).where(eq(cfopFeedPollOptions.id, previous));
+    if (optionId === null) {
+      await tx.delete(cfopFeedPollVotes).where(and(eq(cfopFeedPollVotes.postId, postId), eq(cfopFeedPollVotes.accountId, accountId)));
+      return;
+    }
+    await tx.insert(cfopFeedPollVotes).values({ postId, accountId, optionId }).onDuplicateKeyUpdate({ set: { optionId, createdAt: new Date() } });
+    await tx.update(cfopFeedPollOptions).set({ voteCount: sql`${cfopFeedPollOptions.voteCount} + 1` }).where(eq(cfopFeedPollOptions.id, optionId));
+  });
+  return (await listFeedPolls([postId], accountId)).get(postId) ?? null;
 }
 
 /** Ảnh của nhiều bài, theo thứ tự đã đính kèm (không kèm dữ liệu ảnh). */
@@ -270,18 +346,31 @@ export async function countFeedPostsSince(accountId: number, kind: FeedPostKind,
   return Number(rows[0]?.n ?? 0);
 }
 
-export async function hasFeedLike(postId: number, accountId: number) {
-  const db = await requireDb();
-  const rows = await db.select({ postId: cfopFeedLikes.postId }).from(cfopFeedLikes).where(and(eq(cfopFeedLikes.postId, postId), eq(cfopFeedLikes.accountId, accountId))).limit(1);
-  return rows.length > 0;
-}
+const REACTION_COLUMN = { like: cfopFeedPosts.likeCount, haha: cfopFeedPosts.hahaCount, wow: cfopFeedPosts.wowCount } as const;
+const REACTION_KEY = { like: "likeCount", haha: "hahaCount", wow: "wowCount" } as const;
 
-export async function setFeedLike(postId: number, accountId: number, liked: boolean) {
+/**
+ * Thả, đổi hoặc bỏ cảm xúc (reaction null). Số đếm trên bài cộng trừ trong cùng giao dịch với dòng cảm xúc,
+ * nên bài có nhiều người thả cũng không phải đếm lại. Trả về cảm xúc trước đó và số đếm mới.
+ */
+export async function setFeedReaction(postId: number, accountId: number, reaction: FeedReaction | null) {
   const db = await requireDb();
-  if (liked) await db.insert(cfopFeedLikes).values({ postId, accountId }).onDuplicateKeyUpdate({ set: { postId } });
-  else await db.delete(cfopFeedLikes).where(and(eq(cfopFeedLikes.postId, postId), eq(cfopFeedLikes.accountId, accountId)));
-  const rows = await db.select({ n: sql<number>`count(*)` }).from(cfopFeedLikes).where(eq(cfopFeedLikes.postId, postId));
-  return Number(rows[0]?.n ?? 0);
+  return db.transaction(async tx => {
+    const stored = (await tx.select({ reaction: cfopFeedLikes.reaction }).from(cfopFeedLikes)
+      .where(and(eq(cfopFeedLikes.postId, postId), eq(cfopFeedLikes.accountId, accountId))).for("update").limit(1))[0]?.reaction;
+    const previous: FeedReaction | null = stored === undefined ? null : isFeedReaction(stored) ? stored : "like";
+    if (previous !== reaction) {
+      if (reaction === null) await tx.delete(cfopFeedLikes).where(and(eq(cfopFeedLikes.postId, postId), eq(cfopFeedLikes.accountId, accountId)));
+      else await tx.insert(cfopFeedLikes).values({ postId, accountId, reaction }).onDuplicateKeyUpdate({ set: { reaction } });
+      const set: Record<string, SQL> = {};
+      if (previous) set[REACTION_KEY[previous]] = sql`greatest(${REACTION_COLUMN[previous]} - 1, 0)`;
+      if (reaction) set[REACTION_KEY[reaction]] = sql`${REACTION_COLUMN[reaction]} + 1`;
+      await tx.update(cfopFeedPosts).set(set).where(eq(cfopFeedPosts.id, postId));
+    }
+    const counts = (await tx.select({ like: cfopFeedPosts.likeCount, haha: cfopFeedPosts.hahaCount, wow: cfopFeedPosts.wowCount })
+      .from(cfopFeedPosts).where(eq(cfopFeedPosts.id, postId)).limit(1))[0] ?? { like: 0, haha: 0, wow: 0 };
+    return { previous, reactions: counts as FeedReactionCounts };
+  });
 }
 
 export type FeedCommentRow = {

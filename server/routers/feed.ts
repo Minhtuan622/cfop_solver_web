@@ -4,6 +4,10 @@ import {
   FEED_COMMENT_MAX,
   FEED_IMAGE_MAX_DATA_URL_LENGTH,
   FEED_IMAGES_MAX,
+  FEED_POLL_MAX_OPTIONS,
+  FEED_POLL_MIN_OPTIONS,
+  FEED_POLL_OPTION_MAX,
+  FEED_REACTIONS,
   FEED_RECORD_EVENTS,
   FEED_RECORD_KEYS,
   FEED_TEXT_MAX,
@@ -30,8 +34,10 @@ import {
   replaceFeedImages,
   updateFeedComment,
   updateFeedPostText,
-  setFeedLike,
-  hasFeedLike,
+  setFeedReaction,
+  insertFeedPoll,
+  listFeedPolls,
+  voteFeedPoll,
   type FeedPostRow,
 } from "../db";
 import { shareRecord } from "../services/feedAchievements";
@@ -48,12 +54,14 @@ const POST_NOT_FOUND = "Bài này không còn hoặc bạn không xem được."
 const GROUP_NOT_FOUND = "Không tìm thấy nhóm này.";
 const MEMBERS_ONLY = "Nhóm này chỉ thành viên mới xem được.";
 const JOIN_TO_POST = "Hãy vào nhóm để đăng bài.";
-const JOIN_TO_INTERACT = "Hãy vào nhóm để thích hoặc bình luận.";
+const JOIN_TO_INTERACT = "Hãy vào nhóm để thả cảm xúc, bình chọn hoặc bình luận.";
 const COMMENT_NOT_FOUND = "Bình luận này không còn nữa.";
 const NOT_YOURS = "Bạn không có quyền xoá mục này.";
 const EDIT_NOT_YOURS = "Bạn chỉ sửa được bài và bình luận của mình.";
 const EMPTY_POST = "Hãy viết gì đó hoặc thêm ảnh trước khi đăng.";
 const TOO_MANY_IMAGES = "Mỗi bài có tối đa 4 ảnh.";
+const POLL_OPTIONS_INVALID = "Bình chọn cần từ 2 đến 4 lựa chọn khác nhau.";
+const POLL_NOT_FOUND = "Bài này không có bình chọn đó.";
 
 const feedWrite = rateLimitMiddleware("feedWrite", () => "");
 const cursorInput = z.object({ cursor: z.number().int().positive().nullish() });
@@ -66,6 +74,11 @@ const newImage = z.object({
   height: z.number().int().min(1).max(8192),
 });
 const newImages = z.array(newImage).max(FEED_IMAGES_MAX, TOO_MANY_IMAGES).default([]);
+const pollInput = z.array(z.string().trim().min(1, POLL_OPTIONS_INVALID).max(FEED_POLL_OPTION_MAX, "Mỗi lựa chọn tối đa 80 ký tự."))
+  .min(FEED_POLL_MIN_OPTIONS, POLL_OPTIONS_INVALID)
+  .max(FEED_POLL_MAX_OPTIONS, POLL_OPTIONS_INVALID)
+  .refine(labels => new Set(labels.map(label => label.toLocaleLowerCase("vi"))).size === labels.length, POLL_OPTIONS_INVALID);
+const reactionInput = z.enum(FEED_REACTIONS).nullable();
 
 /** Kiểm từng ảnh mới (đúng định dạng, không quá cỡ) rồi gắn token để lưu. */
 function prepareImages(images: z.infer<typeof newImages>) {
@@ -90,9 +103,12 @@ function present(rows: FeedPostRow[], viewerId: number | null, groupModerator = 
     images: presentImages(row.images),
     createdAt: row.createdAt,
     editedAt: row.editedAt,
-    likeCount: row.likeCount,
+    likeCount: row.reactions.like + row.reactions.haha + row.reactions.wow,
+    reactions: row.reactions,
+    myReaction: row.myReaction,
+    likedByMe: row.myReaction !== null,
     commentCount: row.commentCount,
-    likedByMe: row.likedByMe,
+    poll: row.poll,
     mine: viewerId === row.author.id,
     // Chỉ tác giả sửa được bài của mình.
     canEdit: viewerId === row.author.id,
@@ -164,26 +180,27 @@ export const feedRouter = router({
     .input(z.object({
       text: postText,
       images: newImages,
+      poll: pollInput.nullish(),
       groupId: z.number().int().positive().nullish(),
     }))
     .use(feedWrite)
     .mutation(async ({ ctx, input }) => {
       const me = ctx.cfopAccount.id;
-      if (!input.text && !input.images.length) throw new TRPCError({ code: "BAD_REQUEST", message: EMPTY_POST });
+      // Bình chọn cần một câu hỏi, nên bài có bình chọn vẫn phải có lời nhắn.
+      if (!input.text && (input.poll || !input.images.length)) throw new TRPCError({ code: "BAD_REQUEST", message: EMPTY_POST });
       const images = prepareImages(input.images);
       if (input.groupId && !(await groupRole(input.groupId, me))) throw new TRPCError({ code: "FORBIDDEN", message: JOIN_TO_POST });
       if ((await countFeedPostsSince(me, "text", new Date(Date.now() - 24 * 60 * 60 * 1000))) >= MAX_TEXT_POSTS_PER_DAY)
         throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: "Bạn đã đăng quá nhiều bài hôm nay. Hãy thử lại vào ngày mai." });
       const id = await insertFeedPost({ accountId: me, kind: "text", details: null, text: input.text, dedupeKey: null, groupId: input.groupId ?? null });
       if (id === null) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
-      if (images.length) {
-        try {
-          await replaceFeedImages(id, [], images);
-        } catch (error) {
-          // Lưu ảnh hỏng thì bỏ luôn bài, để không còn bài thiếu ảnh.
-          await deleteFeedPost(id);
-          throw error;
-        }
+      try {
+        if (images.length) await replaceFeedImages(id, [], images);
+        if (input.poll) await insertFeedPoll(id, input.poll);
+      } catch (error) {
+        // Lưu ảnh hay bình chọn hỏng thì bỏ luôn bài, để không còn bài thiếu phần đính kèm.
+        await deleteFeedPost(id);
+        throw error;
       }
       return { id };
     }),
@@ -235,6 +252,21 @@ export const feedRouter = router({
     return { success: true } as const;
   }),
 
+  /** Thả, đổi hoặc bỏ cảm xúc (null). Chỉ báo cho tác giả lần đầu người này thả cảm xúc cho bài. */
+  react: cfopAccountProcedure
+    .input(postInput.extend({ reaction: reactionInput }))
+    .use(feedWrite)
+    .mutation(async ({ ctx, input }) => {
+      const me = ctx.cfopAccount.id;
+      const post = await requireVisiblePost(input.postId, me);
+      await requireInteractable(post, me);
+      const { previous, reactions } = await setFeedReaction(input.postId, me, input.reaction);
+      if (previous === null && input.reaction !== null)
+        queueNotification({ kind: "like", actorId: me, recipients: [post.accountId], refId: post.id, ref: { postGroupId: post.groupId ?? null } });
+      return { reactions, myReaction: input.reaction };
+    }),
+
+  /** Nút Thích cũ, giữ cho bản app cũ: thích là cảm xúc "like", bỏ thích là bỏ cảm xúc. */
   like: cfopAccountProcedure
     .input(postInput.extend({ liked: z.boolean() }))
     .use(feedWrite)
@@ -242,10 +274,24 @@ export const feedRouter = router({
       const me = ctx.cfopAccount.id;
       const post = await requireVisiblePost(input.postId, me);
       await requireInteractable(post, me);
-      const fresh = input.liked && !(await hasFeedLike(input.postId, me));
-      const likeCount = await setFeedLike(input.postId, me, input.liked);
-      if (fresh) queueNotification({ kind: "like", actorId: me, recipients: [post.accountId], refId: post.id, ref: { postGroupId: post.groupId ?? null } });
-      return { likeCount, liked: input.liked };
+      const { previous, reactions } = await setFeedReaction(input.postId, me, input.liked ? "like" : null);
+      if (previous === null && input.liked)
+        queueNotification({ kind: "like", actorId: me, recipients: [post.accountId], refId: post.id, ref: { postGroupId: post.groupId ?? null } });
+      return { likeCount: reactions.like + reactions.haha + reactions.wow, liked: input.liked };
+    }),
+
+  /** Chọn, đổi hoặc bỏ phiếu (optionId null) trong bình chọn của bài. */
+  vote: cfopAccountProcedure
+    .input(postInput.extend({ optionId: z.number().int().positive().nullable() }))
+    .use(feedWrite)
+    .mutation(async ({ ctx, input }) => {
+      const me = ctx.cfopAccount.id;
+      const post = await requireVisiblePost(input.postId, me);
+      await requireInteractable(post, me);
+      const poll = (await listFeedPolls([post.id], me)).get(post.id);
+      if (!poll || (input.optionId !== null && !poll.options.some(option => option.id === input.optionId)))
+        throw new TRPCError({ code: "BAD_REQUEST", message: POLL_NOT_FOUND });
+      return { poll: await voteFeedPoll(post.id, me, input.optionId) };
     }),
 
   comments: publicProcedure

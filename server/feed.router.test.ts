@@ -39,9 +39,10 @@ function postRow(id: number, extra: Partial<db.FeedPostRow> = {}): db.FeedPostRo
     editedAt: null,
     images: [],
     author,
-    likeCount: 2,
+    reactions: { like: 2, haha: 1, wow: 0 },
     commentCount: 1,
-    likedByMe: false,
+    myReaction: null,
+    poll: null,
     ...extra,
   } as db.FeedPostRow;
 }
@@ -216,17 +217,37 @@ describe("sharing PBs", () => {
 
 describe("likes and comments", () => {
   it("likes a post the viewer can see", async () => {
-    mocked.setFeedLike.mockResolvedValue(3);
+    mocked.setFeedReaction.mockResolvedValue({ previous: null, reactions: { like: 2, haha: 1, wow: 0 } });
     await expect(caller(9).feed.like({ postId: 1, liked: true })).resolves.toEqual({ likeCount: 3, liked: true });
+    expect(mocked.setFeedReaction).toHaveBeenCalledWith(1, 9, "like");
     expect(queueNotification).toHaveBeenCalledWith(expect.objectContaining({ kind: "like", actorId: 9, recipients: [5], refId: 1 }));
   });
 
-  it("notifies the author only for a new like", async () => {
-    mocked.setFeedLike.mockResolvedValue(3);
-    mocked.hasFeedLike.mockResolvedValue(true);
-    await caller(9).feed.like({ postId: 1, liked: true });
+  it("notifies the author only for a first reaction", async () => {
+    mocked.setFeedReaction.mockResolvedValue({ previous: "like", reactions: { like: 0, haha: 1, wow: 0 } });
+    await caller(9).feed.react({ postId: 1, reaction: "haha" });
     await caller(9).feed.like({ postId: 1, liked: false });
     expect(queueNotification).not.toHaveBeenCalled();
+  });
+
+  it("sets, switches and removes a reaction", async () => {
+    mocked.setFeedReaction.mockResolvedValue({ previous: null, reactions: { like: 0, haha: 0, wow: 1 } });
+    await expect(caller(9).feed.react({ postId: 1, reaction: "wow" })).resolves.toEqual({ reactions: { like: 0, haha: 0, wow: 1 }, myReaction: "wow" });
+    expect(queueNotification).toHaveBeenCalledTimes(1);
+    mocked.setFeedReaction.mockResolvedValue({ previous: "wow", reactions: { like: 0, haha: 0, wow: 0 } });
+    await expect(caller(9).feed.react({ postId: 1, reaction: null })).resolves.toMatchObject({ myReaction: null });
+    expect(mocked.setFeedReaction).toHaveBeenLastCalledWith(1, 9, null);
+    await expect(caller(9).feed.react({ postId: 1, reaction: "angry" as "wow" })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+  });
+
+  it("shows reaction counts, the viewer's reaction and the total like count", async () => {
+    mocked.listFeedPosts.mockResolvedValue([postRow(7, { myReaction: "haha" })]);
+    expect((await caller(9).feed.home({})).posts[0]).toMatchObject({
+      likeCount: 3,
+      reactions: { like: 2, haha: 1, wow: 0 },
+      myReaction: "haha",
+      likedByMe: true,
+    });
   });
 
   it("notifies the author of a comment with its text", async () => {
@@ -239,7 +260,7 @@ describe("likes and comments", () => {
     mocked.findVisibleFeedPost.mockResolvedValue(null);
     await expect(caller(9).feed.like({ postId: 1, liked: true })).rejects.toMatchObject({ code: "NOT_FOUND" });
     await expect(caller(9).feed.comment({ postId: 1, content: "Đỉnh quá" })).rejects.toMatchObject({ code: "NOT_FOUND" });
-    expect(mocked.setFeedLike).not.toHaveBeenCalled();
+    expect(mocked.setFeedReaction).not.toHaveBeenCalled();
     expect(mocked.insertFeedComment).not.toHaveBeenCalled();
   });
 
@@ -324,6 +345,48 @@ describe("group posts", () => {
     mocked.findVisibleFeedPost.mockResolvedValue({ id: 1, accountId: 5, groupId: 4 });
     mocked.groupRole.mockResolvedValue(null);
     await expect(caller(9).feed.like({ postId: 1, liked: true })).rejects.toMatchObject({ code: "FORBIDDEN" });
-    expect(mocked.setFeedLike).not.toHaveBeenCalled();
+    expect(mocked.setFeedReaction).not.toHaveBeenCalled();
+  });
+});
+
+describe("polls", () => {
+  const poll = { options: [{ id: 11, label: "Roux", votes: 1 }, { id: 12, label: "CFOP", votes: 3 }], totalVotes: 4, myOptionId: null };
+
+  it("creates a post with a poll", async () => {
+    mocked.insertFeedPost.mockResolvedValue(30);
+    await caller(9).feed.create({ text: "Bạn giải 3x3 theo cách nào?", poll: [" CFOP ", "Roux", "ZZ"] });
+    expect(mocked.insertFeedPoll).toHaveBeenCalledWith(30, ["CFOP", "Roux", "ZZ"]);
+  });
+
+  it("needs a question and 2 to 4 different options", async () => {
+    await expect(caller(9).feed.create({ text: "", poll: ["CFOP", "Roux"] })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    await expect(caller(9).feed.create({ text: "Chọn đi", poll: ["CFOP"] })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    await expect(caller(9).feed.create({ text: "Chọn đi", poll: ["CFOP", "cfop"] })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    await expect(caller(9).feed.create({ text: "Chọn đi", poll: ["a", "b", "c", "d", "e"] })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    expect(mocked.insertFeedPost).not.toHaveBeenCalled();
+  });
+
+  it("drops the post when saving the poll fails", async () => {
+    mocked.insertFeedPost.mockResolvedValue(31);
+    mocked.insertFeedPoll.mockRejectedValue(new Error("db down"));
+    await expect(caller(9).feed.create({ text: "Chọn đi", poll: ["CFOP", "Roux"] })).rejects.toThrow();
+    expect(mocked.deleteFeedPost).toHaveBeenCalledWith(31);
+  });
+
+  it("votes only for an option of that post", async () => {
+    mocked.listFeedPolls.mockResolvedValue(new Map([[1, poll]]));
+    mocked.voteFeedPoll.mockResolvedValue({ ...poll, myOptionId: 12 });
+    await expect(caller(9).feed.vote({ postId: 1, optionId: 12 })).resolves.toMatchObject({ poll: { myOptionId: 12 } });
+    expect(mocked.voteFeedPoll).toHaveBeenCalledWith(1, 9, 12);
+    await expect(caller(9).feed.vote({ postId: 1, optionId: 99 })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    mocked.listFeedPolls.mockResolvedValue(new Map());
+    await expect(caller(9).feed.vote({ postId: 1, optionId: null })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+  });
+
+  it("keeps non-members of a group from voting", async () => {
+    mocked.findVisibleFeedPost.mockResolvedValue({ id: 1, accountId: 5, groupId: 3 });
+    mocked.groupRole.mockResolvedValue(null);
+    await expect(caller(9).feed.vote({ postId: 1, optionId: 11 })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    expect(mocked.voteFeedPoll).not.toHaveBeenCalled();
   });
 });

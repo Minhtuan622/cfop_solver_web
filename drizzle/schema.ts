@@ -350,6 +350,10 @@ export const cfopFeedPosts = mysqlTable("cfop_feed_posts", {
   hiddenAt: timestamp("hiddenAt"),
   // Lần cuối tác giả sửa lời nhắn hay ảnh; null là chưa sửa.
   editedAt: timestamp("editedAt"),
+  // Số người thả từng cảm xúc, cộng trừ ngay khi thả hay bỏ để bảng tin không phải đếm lại cfop_feed_likes.
+  likeCount: int("likeCount").default(0).notNull(),
+  hahaCount: int("hahaCount").default(0).notNull(),
+  wowCount: int("wowCount").default(0).notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 }, (table) => [
   index("cfop_feed_posts_account_idx").on(table.accountId, table.id),
@@ -374,13 +378,38 @@ export const cfopFeedPostImages = mysqlTable("cfop_feed_post_images", {
   index("cfop_feed_post_images_post_idx").on(table.postId, table.position),
 ]);
 
+/** Cảm xúc thả cho bài: mỗi người một cảm xúc mỗi bài. reaction: "like" | "haha" | "wow". */
 export const cfopFeedLikes = mysqlTable("cfop_feed_likes", {
   postId: int("postId").notNull().references(() => cfopFeedPosts.id, { onDelete: "cascade" }),
   accountId: int("accountId").notNull().references(() => cfopAccounts.id, { onDelete: "cascade" }),
+  reaction: varchar("reaction", { length: 8 }).default("like").notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 }, (table) => [
   primaryKey({ columns: [table.postId, table.accountId], name: "cfop_feed_likes_pk" }),
   index("cfop_feed_likes_account_idx").on(table.accountId),
+]);
+
+/** Bình chọn trong bài: 2 đến 4 lựa chọn, không sửa được sau khi đăng. */
+export const cfopFeedPollOptions = mysqlTable("cfop_feed_poll_options", {
+  id: int("id").autoincrement().primaryKey(),
+  postId: int("postId").notNull().references(() => cfopFeedPosts.id, { onDelete: "cascade" }),
+  position: int("position").notNull(),
+  label: varchar("label", { length: 80 }).notNull(),
+  // Cộng trừ khi có người chọn hay đổi lựa chọn, để không phải đếm lại phiếu mỗi lần tải bảng tin.
+  voteCount: int("voteCount").default(0).notNull(),
+}, (table) => [
+  index("cfop_feed_poll_options_post_idx").on(table.postId, table.position),
+]);
+
+/** Phiếu bình chọn: mỗi người một phiếu mỗi bài, đổi được. */
+export const cfopFeedPollVotes = mysqlTable("cfop_feed_poll_votes", {
+  postId: int("postId").notNull().references(() => cfopFeedPosts.id, { onDelete: "cascade" }),
+  accountId: int("accountId").notNull().references(() => cfopAccounts.id, { onDelete: "cascade" }),
+  optionId: int("optionId").notNull().references(() => cfopFeedPollOptions.id, { onDelete: "cascade" }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+}, (table) => [
+  primaryKey({ columns: [table.postId, table.accountId], name: "cfop_feed_poll_votes_pk" }),
+  index("cfop_feed_poll_votes_account_idx").on(table.accountId),
 ]);
 
 export const cfopFeedComments = mysqlTable("cfop_feed_comments", {
