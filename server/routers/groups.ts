@@ -26,6 +26,11 @@ import {
   findGroup,
   findGroupInvite,
   groupMembersAmong,
+  countGroupOhResults,
+  findOhWeeklyResult,
+  groupOhRankOf,
+  insertOhWeeklyResult,
+  topGroupOhResults,
   groupRole,
   isBlockedEitherWay,
   listGroupInvites,
@@ -44,6 +49,20 @@ import { cfopAccountProcedure, publicProcedure, rateLimitMiddleware, router } fr
 import { queueNotification } from "../services/notifications";
 import { notificationGroupKey } from "../../shared/notifications";
 import { rankPeople } from "../services/personalBests";
+import { TtlCache, cacheKey } from "../infrastructure/cache";
+import { isBelowHardFloor } from "../services/competitionIntegrity";
+import { ohWeekScrambles } from "../services/ohChallenge";
+import {
+  OH_CHALLENGE_ATTEMPTS,
+  OH_CHALLENGE_EVENT,
+  OH_CHALLENGE_MAX_MS,
+  OH_DNF_RANK_MS,
+  ohAverage,
+  ohBest,
+  ohWeekEndsAt,
+  ohWeekStart,
+  type OhAttempt,
+} from "../../shared/ohChallenge";
 
 const GROUP_NOT_FOUND = "Không tìm thấy nhóm này.";
 const MEMBERS_ONLY = "Nhóm này chỉ thành viên mới xem được.";
@@ -57,6 +76,25 @@ const NOT_IN_GROUP = "Người này không ở trong nhóm.";
 const CANNOT_REMOVE = "Bạn không mời được người này ra khỏi nhóm.";
 const ONLY_FRIENDS = "Chỉ mời được bạn bè chưa ở trong nhóm.";
 const INVITE_GONE = "Lời mời này không còn nữa.";
+const JOIN_FOR_CHALLENGE = "Hãy vào nhóm để tham gia thử thách tuần.";
+const CHALLENGE_WEEK_CHANGED = "Tuần thử thách đã sang tuần mới, hãy giải lại với scramble mới.";
+const CHALLENGE_ALREADY = "Bạn đã nộp kết quả thử thách tuần này rồi.";
+const CHALLENGE_TOO_FAST = "Có lượt nhanh bất thường, bạn kiểm tra lại giúp nhé.";
+
+const OH_BOARD_SIZE = 20;
+const ohBoardCache = new TtlCache<{ total: number; rows: Awaited<ReturnType<typeof topGroupOhResults>> }>({ ttlMs: 15_000, maxEntries: 2_000 });
+const ohAttemptInput = z.object({ elapsedMs: z.number().int().min(0).max(OH_CHALLENGE_MAX_MS), penalty: z.enum(["none", "+2", "DNF"]) });
+
+function ohAttempts(value: unknown): OhAttempt[] {
+  return Array.isArray(value)
+    ? value.flatMap(item => {
+        const parsed = ohAttemptInput.safeParse(item);
+        return parsed.success ? [parsed.data] : [];
+      })
+    : [];
+}
+
+const rankValue = (ms: number) => (ms >= OH_DNF_RANK_MS ? null : ms);
 
 const groupAction = rateLimitMiddleware("social", () => "");
 const groupInput = z.object({ groupId: z.number().int().positive() });
@@ -144,6 +182,60 @@ export const groupsRouter = router({
       const people = new Map<number, SocialPerson>(members.map(row => [row.person.id, row.person]));
       const rows = await rankPeople(me, people, input.eventId, input.type);
       return { eventId: input.eventId, type: input.type, memberCount: members.length, rows };
+    }),
+
+  /** Thử thách 3x3 OH tuần này của nhóm: 5 scramble chung, kết quả của mình và bảng xếp hạng thành viên. */
+  ohWeek: cfopAccountProcedure.input(groupInput).query(async ({ ctx, input }) => {
+    const me = ctx.cfopAccount.id;
+    const view = await requireReadable(input.groupId, me);
+    const weekStart = ohWeekStart();
+    const [scrambles, mine, board] = await Promise.all([
+      ohWeekScrambles(weekStart),
+      findOhWeeklyResult(weekStart, me),
+      ohBoardCache.getOrSet(cacheKey([input.groupId, weekStart]), async () => {
+        const [total, rows] = await Promise.all([countGroupOhResults(input.groupId, weekStart), topGroupOhResults(input.groupId, weekStart, OH_BOARD_SIZE)]);
+        return { total, rows };
+      }),
+    ]);
+    const inBoard = board.rows.findIndex(row => row.accountId === me);
+    const myRank = !mine || !view.role ? null : inBoard >= 0 ? inBoard + 1 : await groupOhRankOf(input.groupId, weekStart, mine);
+    return {
+      weekStart,
+      endsAt: ohWeekEndsAt(weekStart),
+      scrambles,
+      member: view.role !== null,
+      mine: mine ? { attempts: ohAttempts(mine.attempts), averageMs: rankValue(mine.averageMs), bestMs: rankValue(mine.bestMs), rank: myRank } : null,
+      total: board.total,
+      rows: board.rows.map((row, index) => ({
+        rank: index + 1,
+        person: { id: row.accountId, displayName: row.displayName, avatarUrl: row.avatarUrl },
+        isMe: row.accountId === me,
+        attempts: ohAttempts(row.attempts),
+        averageMs: rankValue(row.averageMs),
+        bestMs: rankValue(row.bestMs),
+      })),
+    };
+  }),
+
+  /** Nộp 5 lượt của tuần, mỗi tuần một lần như thi đấu thật. Kết quả hiện ở mọi nhóm mình đang ở. */
+  submitOhWeek: cfopAccountProcedure
+    .input(groupInput.extend({ weekStart: z.string().length(10), attempts: z.array(ohAttemptInput).length(OH_CHALLENGE_ATTEMPTS) }))
+    .use(groupAction)
+    .mutation(async ({ ctx, input }) => {
+      const me = ctx.cfopAccount.id;
+      const { role } = await viewGroup(input.groupId, me);
+      if (!role) throw new TRPCError({ code: "FORBIDDEN", message: JOIN_FOR_CHALLENGE });
+      const weekStart = ohWeekStart();
+      if (input.weekStart !== weekStart) throw new TRPCError({ code: "BAD_REQUEST", message: CHALLENGE_WEEK_CHANGED });
+      const attempts = input.attempts.map(attempt => (attempt.penalty === "DNF" ? { elapsedMs: 0, penalty: "DNF" as const } : attempt));
+      if (attempts.some(attempt => attempt.penalty !== "DNF" && (attempt.elapsedMs === 0 || isBelowHardFloor(OH_CHALLENGE_EVENT, attempt.elapsedMs))))
+        throw new TRPCError({ code: "BAD_REQUEST", message: CHALLENGE_TOO_FAST });
+      const averageMs = ohAverage(attempts) ?? OH_DNF_RANK_MS;
+      const bestMs = ohBest(attempts) ?? OH_DNF_RANK_MS;
+      if (!(await insertOhWeeklyResult({ accountId: me, weekStart, attempts, averageMs, bestMs })))
+        throw new TRPCError({ code: "CONFLICT", message: CHALLENGE_ALREADY });
+      ohBoardCache.invalidate(cacheKey([input.groupId, weekStart]));
+      return { averageMs: rankValue(averageMs), bestMs: rankValue(bestMs) };
     }),
 
   create: cfopAccountProcedure.input(groupFields).use(groupAction).mutation(async ({ ctx, input }) => {
