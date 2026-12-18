@@ -12,11 +12,12 @@ export const NOTIFICATION_KINDS = [
   "message",
   "group_invite",
   "room_invite",
+  "report_done",
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 
 /** Những gì người dùng bật/tắt được. Yêu cầu theo dõi đi chung với theo dõi; đồng ý kết bạn hay cho theo dõi là "accepted". */
-export const NOTIFICATION_TOGGLES = ["follow", "friend_request", "accepted", "like", "comment", "mention", "message", "group_invite", "room_invite"] as const;
+export const NOTIFICATION_TOGGLES = ["follow", "friend_request", "accepted", "like", "comment", "mention", "message", "group_invite", "room_invite", "report_done"] as const;
 export type NotificationToggle = (typeof NOTIFICATION_TOGGLES)[number];
 
 export const NOTIFICATION_LIST_LIMIT = 50;
@@ -47,6 +48,7 @@ export function notificationGroupKey(kind: NotificationKind, actorId: number, re
     case "message":
     case "group_invite":
     case "room_invite":
+    case "report_done":
       return `${kind}:${refId ?? 0}`;
     default:
       return `${kind}:${actorId}`;
@@ -71,8 +73,24 @@ export type NotificationItem = {
    * Bài trong nhóm thì có postGroupId, postAuthorId là người đăng bài (để mở đúng trang có bài khi được nhắc tên);
    * tin nhắn có conversationId, kèm groupName nếu là chat nhóm.
    */
-  ref: { postGroupId: number | null; postAuthorId?: number | null; groupId: number | null; groupName: string | null; roomCode: string | null; conversationId: number | null };
+  ref: {
+    postGroupId: number | null;
+    postAuthorId?: number | null;
+    groupId: number | null;
+    groupName: string | null;
+    roomCode: string | null;
+    conversationId: number | null;
+    /** Báo cáo của chính người nhận đã được quản trị viên xử lý: báo cáo về thứ gì và kết quả. */
+    report?: { targetType: string; resolution: ReportResolution } | null;
+  };
 };
+
+/** Quản trị viên xử lý báo cáo: bỏ qua (không vi phạm), ẩn nội dung, hay khoá tài khoản. */
+export type ReportResolution = "dismiss" | "hide" | "lock";
+
+export function isReportResolution(value: string): value is ReportResolution {
+  return value === "dismiss" || value === "hide" || value === "lock";
+}
 
 type Locale = "vi" | "en";
 
@@ -93,6 +111,8 @@ export function notificationHref(item: Pick<NotificationItem, "kind" | "actor" |
       return item.ref.groupId ? `/community/g/${item.ref.groupId}` : "/community?tab=groups";
     case "room_invite":
       return item.ref.roomCode ? `/rooms/${item.ref.roomCode}` : "/community?tab=friends";
+    case "report_done":
+      return "/community";
     default:
       return `/community/u/${item.actor.id}`;
   }
@@ -133,9 +153,33 @@ export function notificationSentence(item: Pick<NotificationItem, "kind" | "coun
       return en ? `${name} sent you a message.` : `${name} đã nhắn tin cho bạn.`;
     case "group_invite":
       return en ? `${name} invited you to join ${group || "a group"}.` : `${name} đã mời bạn vào nhóm ${group || "của họ"}.`;
+    case "report_done":
+      return reportDoneSentence(item.ref.report ?? null, en);
     case "room_invite":
       return en ? `${name} invited you to competition room ${item.ref.roomCode ?? ""}.`.replace(" .", ".") : `${name} đã mời bạn vào phòng thi đấu ${item.ref.roomCode ?? ""}.`.replace(" .", ".");
   }
+}
+
+const REPORT_TARGET_VI: Record<string, string> = { account: "tài khoản", post: "bài viết", comment: "bình luận", group: "nhóm", message: "tin nhắn" };
+const REPORT_TARGET_EN: Record<string, string> = { account: "account", post: "post", comment: "comment", group: "group", message: "message" };
+
+/** Câu báo kết quả xử lý báo cáo. Không nêu tên quản trị viên nào đã xử lý. */
+function reportDoneSentence(report: { targetType: string; resolution: ReportResolution } | null, en: boolean) {
+  const target = en ? REPORT_TARGET_EN[report?.targetType ?? ""] ?? "content" : REPORT_TARGET_VI[report?.targetType ?? ""] ?? "nội dung";
+  switch (report?.resolution) {
+    case "hide":
+      return en ? `Thanks for your report. The ${target} you reported has been removed.` : `Cảm ơn bạn đã báo cáo. ${capitalize(target)} bạn báo cáo đã bị gỡ.`;
+    case "lock":
+      return en ? "Thanks for your report. The account behind it has been locked." : "Cảm ơn bạn đã báo cáo. Tài khoản vi phạm đã bị khoá.";
+    case "dismiss":
+      return en ? `We reviewed the ${target} you reported and found no rule broken.` : `Quản trị viên đã xem ${target} bạn báo cáo và thấy không vi phạm quy định.`;
+    default:
+      return en ? "Your report has been reviewed." : "Báo cáo của bạn đã được xem xét.";
+  }
+}
+
+function capitalize(text: string) {
+  return text.charAt(0).toLocaleUpperCase("vi-VN") + text.slice(1);
 }
 
 /** Chữ cho thông báo đẩy: tin nhắn hiện nội dung tin như ứng dụng chat, còn lại là câu chính kèm trích dẫn nếu có. */

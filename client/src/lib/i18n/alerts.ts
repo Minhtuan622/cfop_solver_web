@@ -28,6 +28,7 @@ export const alertsWords: Dictionary = {
   "alerts.community.toggle.group_invite": ["Lời mời vào nhóm", "Group invites"],
   "alerts.community.toggle.mention": ["Có người nhắc đến bạn", "Mentions"],
   "alerts.community.toggle.room_invite": ["Lời mời vào phòng thi đấu", "Competition room invites"],
+  "alerts.community.toggle.report_done": ["Kết quả xử lý báo cáo của bạn", "Results of your reports"],
   "alerts.community.saveFailed": ["Chưa lưu được cài đặt. Hãy thử lại.", "Could not save. Please try again."],
   "alerts.push.community": [
     "Bạn đang đăng nhập, nên thông báo đẩy trên thiết bị này có cả thông báo cộng đồng của tài khoản.",

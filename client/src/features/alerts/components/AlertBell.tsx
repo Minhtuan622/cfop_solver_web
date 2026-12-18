@@ -1,7 +1,7 @@
 import { lazy, Suspense, useState } from "react";
 import { Link } from "wouter";
 import { Dropdown, DropdownItem, MENU_ITEM_CLASS, MENU_LABEL_CLASS } from "@/components/ui/Dropdown";
-import { Bell, Settings } from "@/components/ui/Icon";
+import { Bell, Settings, ShieldCheck } from "@/components/ui/Icon";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
 import { useQuery } from "@tanstack/react-query";
@@ -64,7 +64,7 @@ function CommunityRow({ item, viewerId, inMenu, onNavigate }: { item: Notificati
   const { language } = useLanguage();
   const sentence = notificationSentence(item, language);
   const name = item.actor.displayName;
-  const startsWithName = sentence.startsWith(name);
+  const startsWithName = item.kind !== "report_done" && sentence.startsWith(name);
   return (
     <RowShell inMenu={inMenu}>
       <Link
@@ -72,7 +72,14 @@ function CommunityRow({ item, viewerId, inMenu, onNavigate }: { item: Notificati
         onClick={onNavigate}
         className={cn(inMenu ? MENU_ITEM_CLASS : SHEET_ROW_CLASS, "items-start gap-3", !item.read && "bg-primary-soft")}
       >
-        <MiniAvatar name={name} src={item.actor.avatarUrl} />
+        {item.kind === "report_done" ? (
+          // Kết quả báo cáo đến từ ban quản trị, không hiện ảnh hay tên quản trị viên nào đã xử lý.
+          <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-primary-soft text-primary">
+            <ShieldCheck className="text-lg" />
+          </span>
+        ) : (
+          <MiniAvatar name={name} src={item.actor.avatarUrl} />
+        )}
         <span className="flex min-w-0 flex-col gap-0.5">
           <span className="text-sm text-ink">
             {startsWithName ? (

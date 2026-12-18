@@ -5,8 +5,10 @@ vi.mock("./db", async () => {
   const actual = await vi.importActual<typeof import("./db/social")>("./db/social");
   const notifications = await vi.importActual<typeof import("./db/notifications")>("./db/notifications");
   const chat = await vi.importActual<typeof import("./db/chat")>("./db/chat");
+  const admin = await vi.importActual<typeof import("./db/admin")>("./db/admin");
+  const feed = await vi.importActual<typeof import("./db/feed")>("./db/feed");
   const mocked = Object.fromEntries(
-    Object.entries({ ...chat, ...notifications, ...actual }).map(([key, value]) => [key, typeof value === "function" ? vi.fn() : value])
+    Object.entries({ ...feed, ...admin, ...chat, ...notifications, ...actual }).map(([key, value]) => [key, typeof value === "function" ? vi.fn() : value])
   );
   return mocked;
 });
@@ -205,6 +207,46 @@ describe("block and report", () => {
     mocked.findChatMessage.mockResolvedValue({ ...message, accountId: 9 });
     await expect(caller(9).social.report({ targetType: "message", targetId: 77, reason: "spam", details: "" })).rejects.toMatchObject({ code: "BAD_REQUEST" });
     expect(mocked.createReport).not.toHaveBeenCalled();
+  });
+
+  it("auto-hides a comment once enough different people report it", async () => {
+    const comment = { id: 40, postId: 5, accountId: 6, content: "mua hàng đi", hiddenAt: null };
+    mocked.findFeedComment.mockResolvedValue(comment as never);
+    mocked.findVisibleFeedPost.mockResolvedValue({ id: 5, accountId: 6 } as never);
+    mocked.findOpenReport.mockResolvedValue(null);
+    mocked.countReportsSince.mockResolvedValue(0);
+    mocked.reportTargetPreviews.mockResolvedValue(() => ({ author: account(6), text: "mua hàng đi", hiddenAt: null, postId: 5, gone: false }) as never);
+    mocked.findSocialAccountForAdmin.mockResolvedValue({ ...account(6), email: "six@example.com", lockedAt: null } as never);
+
+    mocked.countOpenReporters.mockResolvedValue(2);
+    await caller(7).social.report({ targetType: "comment", targetId: 40, reason: "spam", details: "" });
+    expect(mocked.setContentHidden).not.toHaveBeenCalled();
+
+    mocked.countOpenReporters.mockResolvedValue(3);
+    await caller(8).social.report({ targetType: "comment", targetId: 40, reason: "spam", details: "" });
+    expect(mocked.setContentHidden).toHaveBeenCalledWith("comment", 40, true);
+    expect(mocked.markReportsAutoHidden).toHaveBeenCalledWith("comment", 40);
+    // Chỉ tính người có tài khoản tạo từ ít nhất một ngày trước.
+    const cutoff = mocked.countOpenReporters.mock.calls.at(-1)?.[2] as Date;
+    expect(Date.now() - cutoff.getTime()).toBeGreaterThanOrEqual(24 * 60 * 60 * 1000 - 1000);
+  });
+
+  it("never auto-hides accounts or groups, and a failed auto-hide still keeps the report", async () => {
+    mocked.findSocialAccount.mockResolvedValue(account(5));
+    mocked.findOpenReport.mockResolvedValue(null);
+    mocked.countReportsSince.mockResolvedValue(0);
+    mocked.countOpenReporters.mockResolvedValue(10);
+    await caller(6).social.report({ targetType: "account", targetId: 5, reason: "spam", details: "" });
+    expect(mocked.countOpenReporters).not.toHaveBeenCalled();
+
+    const comment = { id: 41, postId: 5, accountId: 6, content: "x", hiddenAt: null };
+    mocked.findFeedComment.mockResolvedValue(comment as never);
+    mocked.findVisibleFeedPost.mockResolvedValue({ id: 5, accountId: 6 } as never);
+    mocked.countOpenReporters.mockRejectedValue(new Error("db down"));
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    await expect(caller(4).social.report({ targetType: "comment", targetId: 41, reason: "spam", details: "" })).resolves.toEqual({ success: true });
+    expect(mocked.createReport).toHaveBeenCalledWith(expect.objectContaining({ targetType: "comment", targetId: 41 }));
+    warn.mockRestore();
   });
 
   it("limits reports per day", async () => {

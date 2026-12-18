@@ -47,6 +47,7 @@ import { friendSuggestions } from "../services/suggestions";
 import { clientAddress } from "../infrastructure/rateLimit";
 import { proxyTrustEnabled } from "../_core/proxy";
 import { cfopAccountProcedure, publicProcedure, rateLimitMiddleware, router } from "../_core/trpc";
+import { autoHideIfReported } from "../services/moderation";
 import { queueNotification } from "../services/notifications";
 import { notificationGroupKey } from "../../shared/notifications";
 
@@ -290,6 +291,8 @@ export const socialRouter = router({
       if ((await countReportsSince(me, new Date(Date.now() - 24 * 60 * 60 * 1000))) >= MAX_REPORTS_PER_DAY)
         throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: "Bạn đã gửi quá nhiều báo cáo hôm nay. Hãy thử lại vào ngày mai." });
       await createReport({ reporterId: me, ...input });
+      // Đủ nhiều người cùng báo cáo thì ẩn ngay, không đợi quản trị viên. Lỗi ở bước này không làm hỏng báo cáo.
+      await autoHideIfReported(input.targetType, input.targetId).catch(error => console.warn("[Moderation] Auto hide failed:", error));
       return { success: true } as const;
     }),
 

@@ -8,9 +8,11 @@ import {
   cfopNotifications,
   cfopNotificationSettings,
   cfopSocialBlocks,
+  cfopSocialReports,
 } from "../../drizzle/schema";
 import {
   isNotificationKind,
+  isReportResolution,
   NOTIFICATION_LIST_LIMIT,
   parseDisabledToggles,
   type NotificationItem,
@@ -154,6 +156,8 @@ export async function listNotifications(accountId: number, limit = NOTIFICATION_
       groupId: cfopGroups.id,
       groupName: cfopGroups.name,
       roomCode: cfopCompetitionRooms.code,
+      reportTargetType: cfopSocialReports.targetType,
+      reportResolution: cfopSocialReports.resolution,
     })
     .from(n)
     .innerJoin(cfopAccounts, eq(cfopAccounts.id, n.actorId))
@@ -164,6 +168,7 @@ export async function listNotifications(accountId: number, limit = NOTIFICATION_
       and(eq(n.kind, "message"), eq(cfopGroups.id, cfopConversations.groupId)),
     ))
     .leftJoin(cfopCompetitionRooms, and(eq(n.kind, "room_invite"), eq(cfopCompetitionRooms.id, n.refId)))
+    .leftJoin(cfopSocialReports, and(eq(n.kind, "report_done"), eq(cfopSocialReports.id, n.refId)))
     .where(and(eq(n.accountId, accountId), sql`not ${blockedEitherWay(accountId, n.actorId)}`))
     .orderBy(desc(n.updatedAt), desc(n.id))
     .limit(limit);
@@ -174,6 +179,10 @@ export async function listNotifications(accountId: number, limit = NOTIFICATION_
     if (row.kind === "message" && row.conversationId === null) continue;
     if (row.kind === "group_invite" && row.groupId === null) continue;
     if (row.kind === "room_invite" && row.roomCode === null) continue;
+    const report = row.kind === "report_done" && row.reportTargetType && row.reportResolution && isReportResolution(row.reportResolution)
+      ? { targetType: row.reportTargetType, resolution: row.reportResolution }
+      : null;
+    if (row.kind === "report_done" && !report) continue;
     items.push({
       id: row.id,
       kind: row.kind,
@@ -189,6 +198,7 @@ export async function listNotifications(accountId: number, limit = NOTIFICATION_
         groupName: row.groupName ?? null,
         roomCode: row.roomCode ?? null,
         conversationId: row.conversationId ?? null,
+        report,
       },
     });
   }

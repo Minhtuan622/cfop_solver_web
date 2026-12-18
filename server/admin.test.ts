@@ -9,12 +9,14 @@ vi.mock("./db", async () => {
   );
   return { ...mocked, listCfopIdentities: vi.fn() };
 });
+vi.mock("./services/notifications", () => ({ queueNotification: vi.fn() }));
 
 import { appRouter } from "./routers";
 import * as db from "./db";
 import { ACCOUNT_LOCKED_MESSAGE, assertAccountNotLocked, communityAdminEmails, isCommunityAdminEmail } from "./services/communityAdmin";
 import { serverMessageKeys } from "../shared/serverMessages";
 import { subscribeChatEvents } from "./services/chatEventBus";
+import { queueNotification } from "./services/notifications";
 
 const mocked = vi.mocked(db);
 const ADMIN_EMAIL = "admin@example.com";
@@ -40,6 +42,7 @@ beforeEach(() => {
   mocked.reportTargetPreviews.mockResolvedValue(() => ({ author: author(9), text: "mua hàng đi", hiddenAt: null, postId: 5, gone: false }));
   mocked.findSocialAccountForAdmin.mockResolvedValue({ ...author(9), email: "someone@example.com" } as never);
   mocked.listCfopIdentities.mockResolvedValue([]);
+  mocked.resolveReportsFor.mockResolvedValue([]);
 });
 
 afterEach(() => {
@@ -104,6 +107,42 @@ describe("xử lý báo cáo", () => {
     expect(mocked.setContentHidden).not.toHaveBeenCalled();
     expect(mocked.lockAccount).not.toHaveBeenCalled();
     expect(mocked.resolveReportsFor).toHaveBeenCalledWith("comment", 40, 1, "dismiss");
+  });
+
+  it("bỏ qua báo cáo về nội dung đã tự ẩn thì hiện lại và báo cho từng người báo cáo", async () => {
+    mocked.reportTargetPreviews.mockResolvedValue(() => ({ author: author(9), text: "mua hàng đi", hiddenAt: new Date(), postId: 5, gone: false }));
+    mocked.resolveReportsFor.mockResolvedValue([
+      { id: 7, reporterId: 3, autoHidden: true },
+      { id: 8, reporterId: 4, autoHidden: true },
+      { id: 9, reporterId: null, autoHidden: true },
+    ]);
+    await caller(1, ADMIN_EMAIL).admin.resolve({ reportId: 7, action: "dismiss" });
+    expect(mocked.setContentHidden).toHaveBeenCalledWith("comment", 40, false);
+    expect(queueNotification).toHaveBeenCalledTimes(2);
+    expect(queueNotification).toHaveBeenCalledWith(expect.objectContaining({
+      kind: "report_done",
+      actorId: 1,
+      recipients: [3],
+      refId: 7,
+      snippet: "mua hàng đi",
+      ref: { report: { targetType: "comment", resolution: "dismiss" } },
+    }));
+    expect(queueNotification).toHaveBeenCalledWith(expect.objectContaining({ recipients: [4], refId: 8 }));
+  });
+
+  it("bỏ qua báo cáo bình thường thì không đụng tới nội dung", async () => {
+    mocked.resolveReportsFor.mockResolvedValue([{ id: 7, reporterId: 3, autoHidden: false }]);
+    await caller(1, ADMIN_EMAIL).admin.resolve({ reportId: 7, action: "dismiss" });
+    expect(mocked.setContentHidden).not.toHaveBeenCalled();
+    expect(queueNotification).toHaveBeenCalledWith(expect.objectContaining({ recipients: [3], ref: { report: { targetType: "comment", resolution: "dismiss" } } }));
+  });
+
+  it("giữ ẩn nội dung đã tự ẩn và báo người báo cáo là đã gỡ", async () => {
+    mocked.resolveReportsFor.mockResolvedValue([{ id: 7, reporterId: 3, autoHidden: true }]);
+    await caller(1, ADMIN_EMAIL).admin.resolve({ reportId: 7, action: "hide" });
+    expect(mocked.setContentHidden).toHaveBeenCalledWith("comment", 40, true);
+    expect(mocked.setContentHidden).not.toHaveBeenCalledWith("comment", 40, false);
+    expect(queueNotification).toHaveBeenCalledWith(expect.objectContaining({ recipients: [3], ref: { report: { targetType: "comment", resolution: "hide" } } }));
   });
 
   it("ẩn bình luận rồi đóng mọi báo cáo về nó", async () => {
