@@ -18,6 +18,7 @@ import { isFeedReaction, parseFeedMentions } from "../../shared/feed";
 import { requireDb } from "./core";
 import { effectiveAvatarUrl } from "./accountSelectors";
 import { likePattern } from "./social";
+import { recountPostComments } from "./counters";
 
 /** Số bài mỗi trang bảng tin. */
 export const FEED_PAGE_SIZE = 20;
@@ -84,19 +85,33 @@ function groupPostVisibleTo(viewerId: number | null): SQL {
   return and(sql`not ${blockedEitherWay(viewerId, cfopAccounts.id)}`, or(open, member))!;
 }
 
-function scopeFilter(scope: FeedScope): SQL {
+/** Tối đa số người lấy bài cho bảng tin của một người (mình, bạn bè và người mình theo dõi). */
+export const HOME_AUTHOR_LIMIT = 5000;
+
+/**
+ * Id những người có bài hiện ở bảng tin của người xem: chính mình, bạn bè và người mình theo dõi đã duyệt.
+ * Đọc theo khóa chính của hai bảng quan hệ rồi lọc bài bằng accountId IN (...), để MySQL đi theo index
+ * (accountId, id) thay vì chạy hai câu exists cho từng bài khi quét ngược cả bảng bài.
+ */
+export async function homeFeedAuthorIds(viewerId: number) {
+  const db = await requireDb();
+  const [friends, following] = await Promise.all([
+    db.select({ id: cfopSocialFriendships.friendId }).from(cfopSocialFriendships)
+      .where(eq(cfopSocialFriendships.accountId, viewerId)).limit(HOME_AUTHOR_LIMIT),
+    db.select({ id: cfopSocialFollows.followeeId }).from(cfopSocialFollows)
+      .where(and(eq(cfopSocialFollows.followerId, viewerId), eq(cfopSocialFollows.pending, false))).limit(HOME_AUTHOR_LIMIT),
+  ]);
+  return [...new Set([viewerId, ...friends.map(row => row.id), ...following.map(row => row.id)])].slice(0, HOME_AUTHOR_LIMIT);
+}
+
+function scopeFilter(scope: FeedScope, homeAuthors: readonly number[]): SQL {
   if (scope.kind === "group") return eq(cfopFeedPosts.groupId, scope.groupId);
   // Bài trong nhóm chỉ hiện ở bảng tin của nhóm.
   const personal = isNull(cfopFeedPosts.groupId);
   if (scope.kind === "account") return and(personal, eq(cfopFeedPosts.accountId, scope.accountId))!;
   if (scope.kind === "explore") return and(personal, eq(cfopAccounts.activityVisibility, "everyone"), eq(cfopAccounts.isPrivate, false))!;
   // Bảng tin: bài của mình, của bạn bè và của người mình theo dõi.
-  return and(personal, or(eq(cfopFeedPosts.accountId, scope.viewerId), isFriend(scope.viewerId), isApprovedFollower(scope.viewerId)))!;
-}
-
-function commentCount(viewerId: number | null) {
-  const hideBlocked = viewerId === null ? sql`` : sql` and not ${blockedEitherWay(viewerId, sql`${cfopFeedComments.accountId}`)}`;
-  return sql<number>`(select count(*) from ${cfopFeedComments} where ${cfopFeedComments.postId} = ${cfopFeedPosts.id} and ${cfopFeedComments.hiddenAt} is null and not exists (select 1 from ${cfopAccounts} where ${cfopAccounts.id} = ${cfopFeedComments.accountId} and ${cfopAccounts.lockedAt} is not null)${hideBlocked})`;
+  return and(personal, inArray(cfopFeedPosts.accountId, [...homeAuthors]))!;
 }
 
 export type FeedImageRow = { id: number; token: string; width: number; height: number };
@@ -125,6 +140,7 @@ export type FeedPollRow = {
 export async function listFeedPosts(scope: FeedScope, cursor: number | null, limit = FEED_PAGE_SIZE): Promise<FeedPostRow[]> {
   const db = await requireDb();
   const viewerId = scope.viewerId;
+  const homeAuthors = scope.kind === "home" ? await homeFeedAuthorIds(scope.viewerId) : [];
   const rows = await db.select({
     id: cfopFeedPosts.id,
     kind: cfopFeedPosts.kind,
@@ -136,7 +152,7 @@ export async function listFeedPosts(scope: FeedScope, cursor: number | null, lim
     likeCount: cfopFeedPosts.likeCount,
     hahaCount: cfopFeedPosts.hahaCount,
     wowCount: cfopFeedPosts.wowCount,
-    commentCount: commentCount(viewerId),
+    commentCount: cfopFeedPosts.commentCount,
   })
     .from(cfopFeedPosts)
     .innerJoin(cfopAccounts, eq(cfopFeedPosts.accountId, cfopAccounts.id))
@@ -144,7 +160,7 @@ export async function listFeedPosts(scope: FeedScope, cursor: number | null, lim
     .where(and(
       isNull(cfopFeedPosts.hiddenAt),
       isNull(cfopAccounts.lockedAt),
-      scopeFilter(scope),
+      scopeFilter(scope, homeAuthors),
       scope.kind === "group" ? groupPostVisibleTo(viewerId) : activityVisibleTo(viewerId),
       cursor !== null ? lt(cfopFeedPosts.id, cursor) : undefined,
     ))
@@ -449,12 +465,15 @@ export async function findFeedComment(commentId: number) {
 export async function insertFeedComment(values: { postId: number; accountId: number; content: string; mentions?: readonly FeedMention[] }) {
   const db = await requireDb();
   const [result] = await db.insert(cfopFeedComments).values({ ...values, mentions: values.mentions?.length ? values.mentions : null });
+  await recountPostComments([values.postId]);
   return Number(result.insertId);
 }
 
 export async function deleteFeedComment(commentId: number) {
   const db = await requireDb();
+  const [row] = await db.select({ postId: cfopFeedComments.postId }).from(cfopFeedComments).where(eq(cfopFeedComments.id, commentId)).limit(1);
   await db.delete(cfopFeedComments).where(eq(cfopFeedComments.id, commentId));
+  if (row) await recountPostComments([row.postId]);
 }
 
 export async function countFeedCommentsSince(accountId: number, since: Date) {
