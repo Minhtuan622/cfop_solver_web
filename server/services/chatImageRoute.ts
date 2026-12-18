@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { canViewConversation, findChatImageForServing } from "../db";
 import { getCfopAccountFromRequest } from "./cfopAccountAuth";
 import { isCommunityAdminAccount } from "./communityAdmin";
-import { decodeFeedImage } from "./feedImage";
+import { loadImage } from "./imageStore";
 
 /**
  * GET /api/chat-image/:token — ảnh gửi trong tin nhắn. Khác ảnh bảng tin, ảnh này chỉ người đang
@@ -21,11 +21,16 @@ export function registerChatImageRoute(app: Express) {
       const gone = row.hiddenAt != null || row.recalledAt != null;
       const allowed = !gone && (await canViewConversation(row.conversationId, viewer.id))
         || (await isCommunityAdminAccount({ id: viewer.id, email: viewer.email }));
-      const image = allowed ? decodeFeedImage(row.image) : null;
+      if (!allowed) return void res.status(404).end();
+      // Ảnh không đổi theo token: trình duyệt hỏi lại mỗi lần (để kiểm quyền) nhưng không phải tải lại.
+      const etag = `"${token}"`;
+      res.setHeader("Cache-Control", "private, no-cache");
+      res.setHeader("ETag", etag);
+      if (req.headers["if-none-match"] === etag) return void res.status(304).end();
+      const image = await loadImage("chat", token, row.image);
       if (!image) return void res.status(404).end();
       res.setHeader("Content-Type", image.mime);
       res.setHeader("X-Content-Type-Options", "nosniff");
-      res.setHeader("Cache-Control", "private, no-cache");
       res.send(image.bytes);
     } catch {
       res.status(500).end();

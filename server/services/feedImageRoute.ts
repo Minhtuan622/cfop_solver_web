@@ -1,6 +1,6 @@
 import type { Express } from "express";
 import { findFeedImageForServing } from "../db";
-import { decodeFeedImage } from "./feedImage";
+import { loadImage } from "./imageStore";
 
 /**
  * GET /api/feed-image/:token — ảnh đính kèm bài trên bảng tin. Token ngẫu nhiên, ảnh không đổi
@@ -12,8 +12,9 @@ export function registerFeedImageRoute(app: Express) {
     if (!/^[A-Za-z0-9_-]{16,32}$/.test(token)) return void res.status(404).end();
     try {
       const row = await findFeedImageForServing(token);
-      const image = row ? decodeFeedImage(row.image) : null;
+      const image = row ? await loadImage("feed", token, row.image) : null;
       if (!image) return void res.status(404).end();
+      res.setHeader("ETag", `"${token}"`);
       res.setHeader("Content-Type", image.mime);
       res.setHeader("X-Content-Type-Options", "nosniff");
       res.setHeader("Cache-Control", "private, max-age=31536000, immutable");
