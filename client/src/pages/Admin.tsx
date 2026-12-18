@@ -126,7 +126,7 @@ function ReportCard({ report, onLock }: { report: AdminReport; onLock: (request:
   const { target } = report;
   const author = target.author;
   const open = report.status === "open";
-  const hideable = (report.targetType === "post" || report.targetType === "comment") && !target.gone;
+  const hideable = (report.targetType === "post" || report.targetType === "comment" || report.targetType === "message") && !target.gone;
   const busy = resolve.isPending || unhide.isPending;
   return (
     <article className="flex flex-col gap-3 rounded-card bg-surface p-4">
@@ -158,6 +158,11 @@ function ReportCard({ report, onLock }: { report: AdminReport; onLock: (request:
             {report.targetType !== "account" ? (
               <p className="m-0 whitespace-pre-wrap break-words text-sm text-ink">{target.text || t("admin.noText")}</p>
             ) : null}
+            {report.targetType === "message" ? (
+              <p className="m-0 text-xs text-muted">
+                {target.chatGroup ? t("admin.chatGroup", { name: target.chatGroup }) : t("admin.chatDirect")}
+              </p>
+            ) : null}
           </>
         )}
       </div>
@@ -186,7 +191,7 @@ function ReportCard({ report, onLock }: { report: AdminReport; onLock: (request:
               variant="soft"
               size="sm"
               disabled={busy}
-              onClick={() => unhide.mutate({ targetType: report.targetType as "post" | "comment", targetId: report.targetId })}
+              onClick={() => unhide.mutate({ targetType: report.targetType as "post" | "comment" | "message", targetId: report.targetId })}
             >
               {t("admin.action.unhide")}
             </Button>

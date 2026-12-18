@@ -2,9 +2,12 @@ import { and, desc, eq, inArray, isNotNull, sql } from "drizzle-orm";
 import {
   cfopAccountSessions,
   cfopAccounts,
+  cfopConversations,
   cfopFeedComments,
   cfopFeedPosts,
   cfopGroups,
+  cfopMessages,
+  cfopNotifications,
   cfopSocialReports,
 } from "../../drizzle/schema";
 import { requireDb } from "./core";
@@ -90,12 +93,26 @@ export async function resolveReportsFor(targetType: ReportTargetType, targetId: 
     .where(and(eq(cfopSocialReports.targetType, targetType), eq(cfopSocialReports.targetId, targetId), eq(cfopSocialReports.status, "open")));
 }
 
-export type HideableTarget = "post" | "comment";
+export type HideableTarget = "post" | "comment" | "message";
 
 export async function setContentHidden(targetType: HideableTarget, targetId: number, hidden: boolean, now = new Date()) {
   const db = await requireDb();
   const hiddenAt = hidden ? now : null;
   if (targetType === "post") await db.update(cfopFeedPosts).set({ hiddenAt }).where(eq(cfopFeedPosts.id, targetId));
+  else if (targetType === "message") {
+    await db.update(cfopMessages).set({ hiddenAt }).where(eq(cfopMessages.id, targetId));
+    if (hidden) {
+      // Dòng thông báo tin nhắn trong chuông có thể đang giữ đúng câu vừa bị ẩn: xoá đoạn trích của người gửi đó trong cuộc trò chuyện này.
+      const [row] = await db.select({ conversationId: cfopMessages.conversationId, accountId: cfopMessages.accountId }).from(cfopMessages).where(eq(cfopMessages.id, targetId)).limit(1);
+      if (row) {
+        await db.update(cfopNotifications).set({ snippet: "" }).where(and(
+          eq(cfopNotifications.kind, "message"),
+          eq(cfopNotifications.refId, row.conversationId),
+          eq(cfopNotifications.actorId, row.accountId),
+        ));
+      }
+    }
+  }
   else {
     await db.update(cfopFeedComments).set({ hiddenAt }).where(eq(cfopFeedComments.id, targetId));
     const [row] = await db.select({ postId: cfopFeedComments.postId }).from(cfopFeedComments).where(eq(cfopFeedComments.id, targetId)).limit(1);
@@ -111,6 +128,10 @@ export type ReportTargetPreview = {
   hiddenAt: Date | null;
   /** Bài chứa bình luận, để mở xem. */
   postId: number | null;
+  /** Tin nhắn: nằm trong chat của nhóm nào (tên nhóm), hay chat riêng giữa hai người (null). */
+  chatGroup?: string | null;
+  /** Tin nhắn: cuộc trò chuyện chứa nó, để xoá thông báo hay báo cho người đang mở chat. */
+  conversationId?: number | null;
   gone: boolean;
 };
 
@@ -122,12 +143,20 @@ export async function reportTargetPreviews(targets: readonly { targetType: strin
   const postIds = ids("post");
   const commentIds = ids("comment");
   const groupIds = ids("group");
-  const [posts, comments, groups] = await Promise.all([
+  const messageIds = ids("message");
+  const [posts, comments, groups, messages] = await Promise.all([
     postIds.length ? db.select({ id: cfopFeedPosts.id, authorId: cfopFeedPosts.accountId, text: cfopFeedPosts.text, kind: cfopFeedPosts.kind, hiddenAt: cfopFeedPosts.hiddenAt }).from(cfopFeedPosts).where(inArray(cfopFeedPosts.id, postIds)) : [],
     commentIds.length ? db.select({ id: cfopFeedComments.id, authorId: cfopFeedComments.accountId, text: cfopFeedComments.content, postId: cfopFeedComments.postId, hiddenAt: cfopFeedComments.hiddenAt }).from(cfopFeedComments).where(inArray(cfopFeedComments.id, commentIds)) : [],
     groupIds.length ? db.select({ id: cfopGroups.id, authorId: cfopGroups.ownerId, name: cfopGroups.name, description: cfopGroups.description }).from(cfopGroups).where(inArray(cfopGroups.id, groupIds)) : [],
+    messageIds.length
+      ? db.select({ id: cfopMessages.id, authorId: cfopMessages.accountId, text: cfopMessages.content, hiddenAt: cfopMessages.hiddenAt, conversationId: cfopMessages.conversationId, groupName: cfopGroups.name })
+        .from(cfopMessages)
+        .innerJoin(cfopConversations, eq(cfopConversations.id, cfopMessages.conversationId))
+        .leftJoin(cfopGroups, eq(cfopGroups.id, cfopConversations.groupId))
+        .where(inArray(cfopMessages.id, messageIds))
+      : [],
   ]);
-  const authorIds = [...new Set([...accountIds, ...posts, ...comments, ...groups].map(row => typeof row === "number" ? row : row.authorId))];
+  const authorIds = [...new Set([...accountIds, ...posts, ...comments, ...groups, ...messages].map(row => typeof row === "number" ? row : row.authorId))];
   const people = authorIds.length
     ? await db.select({ ...socialPersonSelect, lockedAt: cfopAccounts.lockedAt }).from(cfopAccounts).where(inArray(cfopAccounts.id, authorIds))
     : [];
@@ -140,6 +169,17 @@ export async function reportTargetPreviews(targets: readonly { targetType: strin
   }
   for (const row of posts) byKey.set(`post:${row.id}`, { author: personById.get(row.authorId) ?? null, text: row.text, hiddenAt: row.hiddenAt, postId: row.id, gone: false });
   for (const row of comments) byKey.set(`comment:${row.id}`, { author: personById.get(row.authorId) ?? null, text: row.text, hiddenAt: row.hiddenAt, postId: row.postId, gone: false });
+  for (const row of messages) {
+    byKey.set(`message:${row.id}`, {
+      author: personById.get(row.authorId) ?? null,
+      text: row.text,
+      hiddenAt: row.hiddenAt,
+      postId: null,
+      chatGroup: row.groupName ?? null,
+      conversationId: row.conversationId,
+      gone: false,
+    });
+  }
   for (const row of groups) byKey.set(`group:${row.id}`, { author: personById.get(row.authorId) ?? null, text: [row.name, row.description].filter(Boolean).join(" · "), hiddenAt: null, postId: null, gone: false });
   return (targetType: string, targetId: number) => byKey.get(`${targetType}:${targetId}`) ?? gone;
 }

@@ -3,8 +3,9 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tansta
 import { Link } from "wouter";
 import { toast } from "sonner";
 import { CHAT_MESSAGE_MAX, seenByCount } from "@shared/chat";
+import { Dropdown, DropdownItem, MENU_ITEM_CLASS } from "@/components/ui/Dropdown";
 import { Textarea } from "@/components/ui/FormControls";
-import { Lock, MessageCircle, Send } from "@/components/ui/Icon";
+import { Flag, Lock, MessageCircle, MoreHorizontal, Send } from "@/components/ui/Icon";
 import { EmptyState, PendingButton, StatusFeedback } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
@@ -15,6 +16,7 @@ import { chatPollInterval } from "../lib/useChatEvents";
 import { communityGroupHref, GroupAvatar } from "./Groups";
 import { PersonAvatar } from "./PersonAvatar";
 import { communityProfileHref } from "./PersonRow";
+import { ReportDialog } from "./ReportDialog";
 
 export function communityChatHref(conversationId: number) {
   return `/community/chat/${conversationId}`;
@@ -58,7 +60,8 @@ export function ConversationList({ live }: { live: boolean }) {
       {list.data.map(item => {
         const title = item.kind === "group" ? item.groupName ?? "" : item.person?.displayName ?? "";
         const preview = item.lastMessage
-          ? item.lastMessage.mine ? t("chat.list.mine", { text: item.lastMessage.content }) : item.lastMessage.content
+          ? item.lastMessage.hidden ? t("chat.message.hidden")
+            : item.lastMessage.mine ? t("chat.list.mine", { text: item.lastMessage.content }) : item.lastMessage.content
           : "";
         const unread = item.unread > 0;
         return (
@@ -89,9 +92,43 @@ type ChatMessage = {
   id: number;
   author: { id: number; displayName: string; avatarUrl: string };
   content: string;
+  /** Quản trị viên đã ẩn tin này sau khi có người báo cáo. */
+  hidden: boolean;
   createdAt: Date | string;
   mine: boolean;
 };
+
+/**
+ * Nút ba chấm cạnh tin của người khác, mở mục Báo cáo. Trên máy tính hiện khi rê chuột vào tin,
+ * trên điện thoại hiện khi chạm vào tin đó.
+ */
+function MessageMenu({ messageId, shown, onReport }: { messageId: number; shown: boolean; onReport: () => void }) {
+  const { t } = useLanguage();
+  return (
+    <span
+      className={cn(
+        "shrink-0 opacity-0 transition-opacity group-hover/message:opacity-100 focus-within:opacity-100 has-[[data-state=open]]:opacity-100",
+        shown ? "opacity-100" : null,
+      )}
+    >
+      <Dropdown
+        id={`chat-message-${messageId}-menu`}
+        label={t("chat.message.options")}
+        variant="nav"
+        showChevron={false}
+        openOnHover={false}
+        align="start"
+        buttonClassName="size-7 shrink-0 px-0 py-0 text-muted coarse:size-9"
+        button={<MoreHorizontal className="text-base" aria-hidden="true" />}
+      >
+        <DropdownItem className={cn(MENU_ITEM_CLASS, "text-danger")} onSelect={onReport}>
+          <Flag className="text-base" aria-hidden="true" />
+          {t("community.action.report")}
+        </DropdownItem>
+      </Dropdown>
+    </span>
+  );
+}
 
 function timeLabel(createdAt: Date | string, language: "vi" | "en") {
   const date = new Date(createdAt);
@@ -128,6 +165,9 @@ export function ChatThread({
     { getNextPageParam: page => page.nextCursor, refetchInterval: poll, retry: false },
   ));
   const [draft, setDraft] = useState("");
+  const [reporting, setReporting] = useState<{ id: number; name: string } | null>(null);
+  // Tin vừa chạm vào trên điện thoại, để hiện nút ba chấm của tin đó.
+  const [activeId, setActiveId] = useState<number | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const stickToBottom = useRef(true);
   const lastMarked = useRef(0);
@@ -264,7 +304,7 @@ export function ChatThread({
           return (
             <div key={message.id} className="flex flex-col">
               {showTime ? <p className="my-2 text-center text-xs text-muted">{timeLabel(message.createdAt, language)}</p> : null}
-              <div className={cn("flex items-end gap-2", message.mine ? "justify-end" : "justify-start", firstOfRun && index > 0 ? "mt-2" : null)}>
+              <div className={cn("group/message flex items-end gap-2", message.mine ? "justify-end" : "justify-start", firstOfRun && index > 0 ? "mt-2" : null)}>
                 {group && !message.mine ? (
                   firstOfRun ? (
                     <Link href={communityProfileHref(message.author.id)} className="rounded-full" aria-label={message.author.displayName}>
@@ -276,16 +316,30 @@ export function ChatThread({
                   {group && !message.mine && firstOfRun ? (
                     <span className="mb-0.5 px-1 text-xs text-muted">{message.author.displayName}</span>
                   ) : null}
-                  <p
-                    className={cn(
-                      "m-0 whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2 text-sm",
-                      message.mine ? "bg-primary text-on-primary" : "bg-surface-2 text-ink",
-                    )}
-                    title={timeLabel(message.createdAt, language)}
-                  >
-                    {message.content}
-                  </p>
+                  {message.hidden ? (
+                    <p className="m-0 rounded-2xl bg-surface-2 px-3.5 py-2 text-sm italic text-muted" title={timeLabel(message.createdAt, language)}>
+                      {t("chat.message.hidden")}
+                    </p>
+                  ) : (
+                    <p
+                      className={cn(
+                        "m-0 whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2 text-sm",
+                        message.mine ? "bg-primary text-on-primary" : "bg-surface-2 text-ink",
+                      )}
+                      title={timeLabel(message.createdAt, language)}
+                      onClick={message.mine ? undefined : () => setActiveId(current => (current === message.id ? null : message.id))}
+                    >
+                      {message.content}
+                    </p>
+                  )}
                 </div>
+                {!message.mine && !message.hidden ? (
+                  <MessageMenu
+                    messageId={message.id}
+                    shown={activeId === message.id}
+                    onReport={() => setReporting({ id: message.id, name: message.author.displayName })}
+                  />
+                ) : null}
               </div>
               {message.id === lastMine?.id && seen > 0 ? (
                 <p className="m-0 mt-1 px-1 text-right text-xs text-muted">
@@ -319,6 +373,9 @@ export function ChatThread({
           {t("chat.thread.cannotSend", { name: info.person?.displayName ?? "" })}
         </p>
       )}
+      {reporting ? (
+        <ReportDialog open targetType="message" targetId={reporting.id} name={reporting.name} onClose={() => setReporting(null)} />
+      ) : null}
     </div>
   );
 }

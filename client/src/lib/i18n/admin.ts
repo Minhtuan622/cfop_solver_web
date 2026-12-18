@@ -29,6 +29,8 @@ export const adminWords: Dictionary = {
   "admin.hiddenBadge": ["Đã ẩn", "Hidden"],
   "admin.lockedBadge": ["Đang bị khoá", "Locked"],
   "admin.noText": ["Không có lời nhắn.", "No text."],
+  "admin.chatGroup": ["Trong chat nhóm {name}", "In the {name} group chat"],
+  "admin.chatDirect": ["Trong chat riêng", "In a private chat"],
 
   "admin.action.dismiss": ["Bỏ qua", "Dismiss"],
   "admin.action.hide": ["Ẩn nội dung", "Hide content"],
@@ -58,7 +60,7 @@ export const adminWords: Dictionary = {
 
   "admin.error.forbidden": ["Bạn không có quyền vào trang quản trị.", "You don't have access to the admin page."],
   "admin.error.reportMissing": ["Không tìm thấy báo cáo này.", "That report wasn't found."],
-  "admin.error.cannotHide": ["Chỉ ẩn được bài viết và bình luận.", "Only posts and comments can be hidden."],
+  "admin.error.cannotHide": ["Chỉ ẩn được bài viết, bình luận và tin nhắn.", "Only posts, comments and messages can be hidden."],
   "admin.error.noAuthor": ["Không tìm thấy người đứng sau nội dung này.", "Couldn't find who posted this."],
   "admin.error.cannotLockAdmin": ["Không thể khoá tài khoản quản trị.", "Admin accounts can't be locked."],
   "admin.error.reasonTooLong": ["Lý do tối đa 200 ký tự.", "The reason can be at most 200 characters."],

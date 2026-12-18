@@ -25,7 +25,9 @@ export type ChatMessageRow = {
   id: number;
   conversationId: number;
   author: SocialPerson;
+  /** Tin quản trị viên đã ẩn: content để trống, máy chủ không gửi nội dung cũ đi đâu nữa. */
   content: string;
+  hidden: boolean;
   createdAt: Date;
 };
 
@@ -35,7 +37,7 @@ export type ConversationListRow = {
   groupId: number | null;
   groupName: string | null;
   other: SocialPerson | null;
-  lastMessage: { id: number; authorId: number; content: string; createdAt: Date } | null;
+  lastMessage: { id: number; authorId: number; content: string; hidden: boolean; createdAt: Date } | null;
   unread: number;
 };
 
@@ -105,6 +107,7 @@ export async function listChatMessages(conversationId: number, viewerId: number,
       id: cfopMessages.id,
       conversationId: cfopMessages.conversationId,
       content: cfopMessages.content,
+      hiddenAt: cfopMessages.hiddenAt,
       createdAt: cfopMessages.createdAt,
       author: socialPersonSelect,
     })
@@ -117,12 +120,29 @@ export async function listChatMessages(conversationId: number, viewerId: number,
     ))
     .orderBy(desc(cfopMessages.id))
     .limit(limit);
-  return rows.map(row => ({ ...row, author: { ...row.author, isPrivate: Boolean(row.author.isPrivate) } }));
+  return rows.map(({ hiddenAt, ...row }) => ({
+    ...row,
+    content: hiddenAt ? "" : row.content,
+    hidden: hiddenAt != null,
+    author: { ...row.author, isPrivate: Boolean(row.author.isPrivate) },
+  }));
 }
 
 export async function findChatMessage(id: number) {
   const db = await requireDb();
   return (await db.select().from(cfopMessages).where(eq(cfopMessages.id, id)).limit(1))[0] ?? null;
+}
+
+/**
+ * Người này có đang đọc được cuộc trò chuyện không: chat hai người mà mình ở trong và không chặn nhau,
+ * hoặc chat của nhóm mình đang ở. Dùng khi báo cáo một tin nhắn.
+ */
+export async function canViewConversation(conversationId: number, viewerId: number) {
+  const db = await requireDb();
+  const rows = await db.select({ id: cfopConversations.id }).from(cfopConversations)
+    .where(and(eq(cfopConversations.id, conversationId), visibleTo(viewerId)))
+    .limit(1);
+  return rows.length > 0;
 }
 
 /** Ghi lại tin cuối mình đã xem, không bao giờ lùi lại. */
@@ -202,12 +222,15 @@ export async function listConversations(viewerId: number): Promise<ConversationL
       ? db.select(socialPersonSelect).from(cfopAccounts).where(inArray(cfopAccounts.id, otherIds))
       : Promise.resolve([]),
     lastIds.length
-      ? db.select({ id: cfopMessages.id, authorId: cfopMessages.accountId, content: cfopMessages.content, createdAt: cfopMessages.createdAt })
+      ? db.select({ id: cfopMessages.id, authorId: cfopMessages.accountId, content: cfopMessages.content, hiddenAt: cfopMessages.hiddenAt, createdAt: cfopMessages.createdAt })
         .from(cfopMessages).where(inArray(cfopMessages.id, lastIds))
       : Promise.resolve([]),
   ]);
   const personById = new Map(people.map(person => [person.id, { ...person, isPrivate: Boolean(person.isPrivate) }]));
-  const messageById = new Map(messages.map(message => [message.id, message]));
+  const messageById = new Map(messages.map(({ hiddenAt, ...message }) => [
+    message.id,
+    { ...message, content: hiddenAt ? "" : message.content, hidden: hiddenAt != null },
+  ]));
 
   return rows.flatMap(row => {
     const kind = asChatKind(row.kind);

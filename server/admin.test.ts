@@ -3,8 +3,9 @@ import type { TrpcContext } from "./_core/context";
 
 vi.mock("./db", async () => {
   const admin = await vi.importActual<typeof import("./db/admin")>("./db/admin");
+  const chat = await vi.importActual<typeof import("./db/chat")>("./db/chat");
   const mocked = Object.fromEntries(
-    Object.entries(admin).map(([key, value]) => [key, typeof value === "function" ? vi.fn() : value])
+    Object.entries({ ...chat, ...admin }).map(([key, value]) => [key, typeof value === "function" ? vi.fn() : value])
   );
   return { ...mocked, listCfopIdentities: vi.fn() };
 });
@@ -13,6 +14,7 @@ import { appRouter } from "./routers";
 import * as db from "./db";
 import { ACCOUNT_LOCKED_MESSAGE, assertAccountNotLocked, communityAdminEmails, isCommunityAdminEmail } from "./services/communityAdmin";
 import { serverMessageKeys } from "../shared/serverMessages";
+import { subscribeChatEvents } from "./services/chatEventBus";
 
 const mocked = vi.mocked(db);
 const ADMIN_EMAIL = "admin@example.com";
@@ -110,9 +112,29 @@ describe("xử lý báo cáo", () => {
     expect(mocked.resolveReportsFor).toHaveBeenCalledWith("comment", 40, 1, "hide");
   });
 
+  it("ẩn tin nhắn và báo cho những người trong cuộc trò chuyện để màn hình cập nhật", async () => {
+    mocked.findReport.mockResolvedValue({ ...openReport, targetType: "message", targetId: 77 } as never);
+    mocked.reportTargetPreviews.mockResolvedValue(() => ({ author: author(9), text: "mua acc không", hiddenAt: null, postId: null, chatGroup: "CLB Hà Nội", conversationId: 12, gone: false }));
+    mocked.findConversation.mockResolvedValue({ id: 12, kind: "group", accountA: null, accountB: null, groupId: 3 });
+    mocked.conversationAudience.mockResolvedValue([9, 3]);
+    const events: unknown[] = [];
+    const stop = subscribeChatEvents(3, event => events.push(event));
+    try {
+      await caller(1, ADMIN_EMAIL).admin.resolve({ reportId: 7, action: "hide" });
+    } finally {
+      stop();
+    }
+    expect(mocked.setContentHidden).toHaveBeenCalledWith("message", 77, true);
+    expect(mocked.resolveReportsFor).toHaveBeenCalledWith("message", 77, 1, "hide");
+    expect(events).toEqual([expect.objectContaining({ type: "message", conversationId: 12 })]);
+
+    await caller(1, ADMIN_EMAIL).admin.unhide({ targetType: "message", targetId: 77 });
+    expect(mocked.setContentHidden).toHaveBeenCalledWith("message", 77, false);
+  });
+
   it("không ẩn được một tài khoản hay một nhóm", async () => {
     mocked.findReport.mockResolvedValue({ ...openReport, targetType: "group" } as never);
-    await expect(caller(1, ADMIN_EMAIL).admin.resolve({ reportId: 7, action: "hide" })).rejects.toThrow("Chỉ ẩn được bài viết và bình luận.");
+    await expect(caller(1, ADMIN_EMAIL).admin.resolve({ reportId: 7, action: "hide" })).rejects.toThrow("Chỉ ẩn được bài viết, bình luận và tin nhắn.");
     expect(mocked.resolveReportsFor).not.toHaveBeenCalled();
   });
 
