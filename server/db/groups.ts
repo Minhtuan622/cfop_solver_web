@@ -2,6 +2,7 @@ import { and, asc, desc, eq, inArray, like, sql } from "drizzle-orm";
 import { cfopAccounts, cfopGroupInvites, cfopGroupMembers, cfopGroups } from "../../drizzle/schema";
 import { asGroupRole, asJoinPolicy, type GroupJoinPolicy, type GroupRole } from "../../shared/groups";
 import { requireDb } from "./core";
+import { recountGroupMembers } from "./counters";
 import { blockedEitherWay } from "./feed";
 import { socialPersonSelect, type SocialPerson } from "./social";
 
@@ -20,15 +21,13 @@ export type GroupSummary = {
   createdAt: Date;
 };
 
-const memberCount = sql<number>`(select count(*) from ${cfopGroupMembers} where ${cfopGroupMembers.groupId} = ${cfopGroups.id})`;
-
 const groupSelect = {
   id: cfopGroups.id,
   name: cfopGroups.name,
   description: cfopGroups.description,
   joinPolicy: cfopGroups.joinPolicy,
   ownerId: cfopGroups.ownerId,
-  memberCount,
+  memberCount: cfopGroups.memberCount,
   createdAt: cfopGroups.createdAt,
 };
 
@@ -39,7 +38,7 @@ function toSummary(row: { id: number; name: string; description: string; joinPol
 export async function createGroup(values: { ownerId: number; name: string; description: string; joinPolicy: GroupJoinPolicy }) {
   const db = await requireDb();
   return db.transaction(async tx => {
-    const [result] = await tx.insert(cfopGroups).values(values);
+    const [result] = await tx.insert(cfopGroups).values({ ...values, memberCount: 1 });
     const id = Number(result.insertId);
     await tx.insert(cfopGroupMembers).values({ groupId: id, accountId: values.ownerId, role: "owner" });
     return id;
@@ -109,7 +108,7 @@ export async function searchGroups(query: string, viewerId: number | null, limit
       query ? like(cfopGroups.name, `%${escapeLike(query)}%`) : undefined,
       viewerId !== null ? sql`not ${blockedEitherWay(viewerId, sql`${cfopGroups.ownerId}`)}` : undefined,
     ))
-    .orderBy(desc(memberCount), desc(cfopGroups.id))
+    .orderBy(desc(cfopGroups.memberCount), desc(cfopGroups.id))
     .limit(limit);
   return rows.map(toSummary);
 }
@@ -157,11 +156,13 @@ export async function addGroupMember(groupId: number, accountId: number) {
     await tx.insert(cfopGroupMembers).values({ groupId, accountId, role: "member" }).onDuplicateKeyUpdate({ set: { groupId } });
     await tx.delete(cfopGroupInvites).where(and(eq(cfopGroupInvites.groupId, groupId), eq(cfopGroupInvites.toAccountId, accountId)));
   });
+  await recountGroupMembers([groupId]);
 }
 
 export async function removeGroupMember(groupId: number, accountId: number) {
   const db = await requireDb();
   await db.delete(cfopGroupMembers).where(and(eq(cfopGroupMembers.groupId, groupId), eq(cfopGroupMembers.accountId, accountId)));
+  await recountGroupMembers([groupId]);
 }
 
 export async function setGroupMemberRole(groupId: number, accountId: number, role: "admin" | "member") {

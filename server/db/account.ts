@@ -1,6 +1,7 @@
 import { and, desc, eq, gt, isNull, lt, ne } from "drizzle-orm";
 import { CfopAccount, cfopAccountAvatars, cfopAccountBackgrounds, cfopAccountCloudStates, cfopAccountIdentities, cfopAccountSessions, cfopAccounts, cfopPasswordResetTokens, cfopWcaOauthStates } from "../../drizzle/schema";
 import { requireDb, getDb } from "./core";
+import { countersTouchedBy, recountTouched } from "./counters";
 import { cfopAccountPublicSelect, cfopAccountWcaSelect } from "./accountSelectors";
 import { SessionCache } from "../infrastructure/sessionCache";
 
@@ -328,6 +329,9 @@ export async function consumeCfopPasswordResetToken(tokenHash: string, passwordH
 /** Xóa tài khoản; mọi bảng con (phiên, identity, cloud state, phòng thi, push…) tự xóa theo `onDelete: cascade`. */
 export async function deleteCfopAccount(accountId: number) {
   const db = await requireDb();
+  // Cảm xúc, phiếu bầu, bình luận và tư cách thành viên nhóm xóa theo cascade, nên ghi lại chỗ cần đếm lại trước.
+  const touched = await countersTouchedBy(accountId);
   await db.delete(cfopAccounts).where(eq(cfopAccounts.id, accountId));
   sessionAccountCache.invalidateAccount(accountId);
+  await recountTouched(touched);
 }
