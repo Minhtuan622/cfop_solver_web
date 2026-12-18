@@ -3,12 +3,13 @@ import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-q
 import { Link } from "wouter";
 import { toast } from "sonner";
 import type { FeedAchievement } from "@shared/feed";
-import { FEED_COMMENT_MAX } from "@shared/feed";
+import { FEED_COMMENT_MAX, FEED_TEXT_MAX } from "@shared/feed";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Dropdown, DropdownItem, MENU_ITEM_CLASS } from "@/components/ui/Dropdown";
-import { Input } from "@/components/ui/FormControls";
-import { Flag, Flame, Heart, Medal, MessageCircle, MoreHorizontal, Send, Trash2, Trophy } from "@/components/ui/Icon";
+import { Input, Textarea } from "@/components/ui/FormControls";
+import { Flag, Flame, Heart, Medal, MessageCircle, MoreHorizontal, Pencil, Send, Trash2, Trophy } from "@/components/ui/Icon";
+import { PendingButton } from "@/components/ui/StudioUI";
 import { IconButton } from "@/components/ui/StudioButtons";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
@@ -16,6 +17,7 @@ import { requestSignIn } from "@/lib/signInRequest";
 import { useTRPC } from "@/lib/trpc";
 import { cn } from "@/lib/utils";
 import { feedAchievementParts, feedRelativeTime } from "../lib/feedFormat";
+import { FeedImageGallery, FeedImagePicker, draftFromExisting, draftPayload, type DraftImage, type FeedImageView } from "./FeedImages";
 import { PersonAvatar } from "./PersonAvatar";
 import { ReportDialog, type ReportTargetType } from "./ReportDialog";
 
@@ -26,11 +28,15 @@ export type FeedPostView = {
   author: FeedAuthor;
   achievement: FeedAchievement;
   text: string;
+  images?: FeedImageView[];
   createdAt: Date | string;
+  editedAt?: Date | string | null;
   likeCount: number;
   commentCount: number;
   likedByMe: boolean;
   mine: boolean;
+  /** Chỉ tác giả sửa được bài. */
+  canEdit?: boolean;
   /** Mình là tác giả, hoặc chủ nhóm/quản trị viên khi bài nằm trong nhóm. */
   canDelete?: boolean;
 };
@@ -58,20 +64,24 @@ function AchievementBlock({ achievement }: { achievement: FeedAchievement }) {
 function ItemMenu({
   id,
   label,
+  canEdit = false,
   canDelete,
   canReport,
+  onEdit,
   onDelete,
   onReport,
 }: {
   id: string;
   label: string;
+  canEdit?: boolean;
   canDelete: boolean;
   canReport: boolean;
+  onEdit?: () => void;
   onDelete: () => void;
   onReport: () => void;
 }) {
   const { t } = useLanguage();
-  if (!canDelete && !canReport) return null;
+  if (!canEdit && !canDelete && !canReport) return null;
   return (
     <Dropdown
       id={id}
@@ -82,6 +92,12 @@ function ItemMenu({
       buttonClassName="size-8 shrink-0 px-0 py-0 coarse:size-11"
       button={<MoreHorizontal className="text-base" aria-hidden="true" />}
     >
+      {canEdit && onEdit ? (
+        <DropdownItem className={MENU_ITEM_CLASS} onSelect={onEdit}>
+          <Pencil className="text-base" aria-hidden="true" />
+          {t("feed.action.edit")}
+        </DropdownItem>
+      ) : null}
       {canDelete ? (
         <DropdownItem className={cn(MENU_ITEM_CLASS, "text-danger")} onSelect={onDelete}>
           <Trash2 className="text-base" aria-hidden="true" />
@@ -98,12 +114,120 @@ function ItemMenu({
   );
 }
 
-function PostComments({ postId, signedIn }: { postId: number; signedIn: boolean }) {
+/** Thời gian đăng, kèm "đã sửa" khi tác giả đã sửa. */
+function PostedTime({ at, editedAt, className }: { at: Date | string; editedAt?: Date | string | null; className?: string }) {
   const { language, t } = useLanguage();
+  return (
+    <span className={cn("text-xs text-muted", className)}>
+      <time dateTime={new Date(at).toISOString()}>{feedRelativeTime(at, language)}</time>
+      {editedAt ? (
+        <span title={new Date(editedAt).toLocaleString(language === "en" ? "en-GB" : "vi-VN")}>{` · ${t("feed.edited")}`}</span>
+      ) : null}
+    </span>
+  );
+}
+
+/** Sửa một bình luận ngay tại chỗ. */
+function CommentEditor({ commentId, initial, onDone }: { commentId: number; initial: string; onDone: () => void }) {
+  const { t } = useLanguage();
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  const [value, setValue] = useState(initial);
+  const save = useMutation(trpc.feed.editComment.mutationOptions({
+    onSuccess: () => {
+      onDone();
+      void queryClient.invalidateQueries(trpc.feed.pathFilter());
+    },
+    onError: error => toast.error(errorMessage(error, t)),
+  }));
+  return (
+    <form
+      className="mt-1 flex flex-col gap-2"
+      onSubmit={event => {
+        event.preventDefault();
+        const content = value.trim();
+        if (content) save.mutate({ commentId, content });
+      }}
+      onKeyDown={event => { if (event.key === "Escape") onDone(); }}
+    >
+      <Input
+        aria-label={t("feed.comments.editLabel")}
+        maxLength={FEED_COMMENT_MAX}
+        value={value}
+        autoFocus
+        onChange={event => setValue(event.target.value)}
+        disabled={save.isPending}
+      />
+      <div className="flex justify-end gap-2">
+        <Button type="button" variant="ghost" size="sm" onClick={onDone} disabled={save.isPending}>{t("common.cancel")}</Button>
+        <PendingButton type="submit" variant="primary" size="sm" pending={save.isPending} disabled={!value.trim()}>
+          {t("feed.action.save")}
+        </PendingButton>
+      </div>
+    </form>
+  );
+}
+
+/** Sửa lời nhắn và ảnh của bài ngay tại chỗ. */
+function PostEditor({ post, onDone }: { post: FeedPostView; onDone: () => void }) {
+  const { t } = useLanguage();
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  const [text, setText] = useState(post.text);
+  const [images, setImages] = useState<DraftImage[]>(() => draftFromExisting(post.images ?? []));
+  const save = useMutation(trpc.feed.edit.mutationOptions({
+    onSuccess: () => {
+      onDone();
+      toast.success(t("feed.toast.postEdited"));
+      void queryClient.invalidateQueries(trpc.feed.pathFilter());
+    },
+    onError: error => toast.error(errorMessage(error, t)),
+  }));
+  // Bài thành tích đã có thành tích nên được để trống lời nhắn.
+  const empty = !text.trim() && !images.length && post.achievement.kind === "text";
+  return (
+    <form
+      className="flex flex-col gap-3"
+      onSubmit={event => {
+        event.preventDefault();
+        if (!empty) save.mutate({ postId: post.id, text: text.trim(), ...draftPayload(images) });
+      }}
+    >
+      <Textarea
+        id={`feed-post-${post.id}-edit`}
+        aria-label={t("feed.composer.editLabel")}
+        rows={3}
+        maxLength={FEED_TEXT_MAX}
+        value={text}
+        autoFocus
+        onChange={event => setText(event.target.value)}
+        disabled={save.isPending}
+      />
+      <FeedImagePicker
+        id={`feed-post-${post.id}-edit-images`}
+        images={images}
+        onChange={setImages}
+        disabled={save.isPending}
+        actions={
+          <>
+            <Button type="button" variant="ghost" size="md" onClick={onDone} disabled={save.isPending}>{t("common.cancel")}</Button>
+            <PendingButton type="submit" variant="primary" size="md" pending={save.isPending} disabled={empty}>
+              {t("feed.action.save")}
+            </PendingButton>
+          </>
+        }
+      />
+    </form>
+  );
+}
+
+function PostComments({ postId, signedIn }: { postId: number; signedIn: boolean }) {
+  const { t } = useLanguage();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const [draft, setDraft] = useState("");
   const [deleting, setDeleting] = useState<number | null>(null);
+  const [editing, setEditing] = useState<number | null>(null);
   const [reporting, setReporting] = useState<{ id: number; name: string } | null>(null);
   const comments = useInfiniteQuery(trpc.feed.comments.infiniteQueryOptions(
     { postId },
@@ -143,16 +267,22 @@ function PostComments({ postId, signedIn }: { postId: number; signedIn: boolean 
                   <Link href={`/community/u/${comment.author.id}`} className="truncate text-sm font-semibold text-ink hover:underline">
                     {comment.author.displayName}
                   </Link>
-                  <span className="shrink-0 text-xs text-muted">{feedRelativeTime(comment.createdAt, language)}</span>
+                  <PostedTime at={comment.createdAt} editedAt={comment.editedAt} className="shrink-0" />
                 </div>
-                <p className="m-0 whitespace-pre-line break-words text-sm text-ink">{comment.content}</p>
+                {editing === comment.id ? (
+                  <CommentEditor commentId={comment.id} initial={comment.content} onDone={() => setEditing(null)} />
+                ) : (
+                  <p className="m-0 whitespace-pre-line break-words text-sm text-ink">{comment.content}</p>
+                )}
               </div>
-              {signedIn ? (
+              {signedIn && editing !== comment.id ? (
                 <ItemMenu
                   id={`feed-comment-${comment.id}`}
                   label={t("feed.action.commentMenu", { name: comment.author.displayName })}
+                  canEdit={comment.canEdit}
                   canDelete={comment.canDelete}
                   canReport={!comment.mine}
+                  onEdit={() => setEditing(comment.id)}
                   onDelete={() => setDeleting(comment.id)}
                   onReport={() => setReporting({ id: comment.id, name: comment.author.displayName })}
                 />
@@ -216,13 +346,14 @@ function PostComments({ postId, signedIn }: { postId: number; signedIn: boolean 
 }
 
 export function FeedPost({ post, signedIn }: { post: FeedPostView; signedIn: boolean }) {
-  const { language, t } = useLanguage();
+  const { t } = useLanguage();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const [liked, setLiked] = useState(post.likedByMe);
   const [likeCount, setLikeCount] = useState(post.likeCount);
   const [showComments, setShowComments] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [editing, setEditing] = useState(false);
   const [reporting, setReporting] = useState<ReportTargetType | null>(null);
   const name = post.author.displayName;
 
@@ -264,16 +395,16 @@ export function FeedPost({ post, signedIn }: { post: FeedPostView; signedIn: boo
           >
             {name}
           </Link>
-          <time className="text-xs text-muted" dateTime={new Date(post.createdAt).toISOString()}>
-            {feedRelativeTime(post.createdAt, language)}
-          </time>
+          <PostedTime at={post.createdAt} editedAt={post.editedAt} className="block" />
         </div>
-        {signedIn ? (
+        {signedIn && !editing ? (
           <ItemMenu
             id={`feed-post-${post.id}`}
             label={t("feed.action.postMenu", { name })}
+            canEdit={post.canEdit ?? false}
             canDelete={post.canDelete ?? post.mine}
             canReport={!post.mine}
+            onEdit={() => setEditing(true)}
             onDelete={() => setConfirmDelete(true)}
             onReport={() => setReporting("post")}
           />
@@ -282,7 +413,14 @@ export function FeedPost({ post, signedIn }: { post: FeedPostView; signedIn: boo
 
       <div className="mt-3 flex flex-col gap-3">
         <AchievementBlock achievement={post.achievement} />
-        {post.text ? <p className="m-0 whitespace-pre-line break-words text-sm text-ink">{post.text}</p> : null}
+        {editing ? (
+          <PostEditor post={post} onDone={() => setEditing(false)} />
+        ) : (
+          <>
+            {post.text ? <p className="m-0 whitespace-pre-line break-words text-sm text-ink">{post.text}</p> : null}
+            <FeedImageGallery images={post.images ?? []} author={name} />
+          </>
+        )}
       </div>
 
       <div className="mt-3 flex items-center gap-1">

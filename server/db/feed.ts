@@ -3,6 +3,7 @@ import {
   cfopAccounts,
   cfopFeedComments,
   cfopFeedLikes,
+  cfopFeedPostImages,
   cfopFeedPosts,
   cfopGroupMembers,
   cfopGroups,
@@ -98,12 +99,16 @@ function commentCount(viewerId: number | null) {
   return sql<number>`(select count(*) from ${cfopFeedComments} where ${cfopFeedComments.postId} = ${cfopFeedPosts.id} and ${cfopFeedComments.hiddenAt} is null and not exists (select 1 from ${cfopAccounts} where ${cfopAccounts.id} = ${cfopFeedComments.accountId} and ${cfopAccounts.lockedAt} is not null)${hideBlocked})`;
 }
 
+export type FeedImageRow = { id: number; token: string; width: number; height: number };
+
 export type FeedPostRow = {
   id: number;
   kind: string;
   details: unknown;
   text: string;
   createdAt: Date;
+  editedAt: Date | null;
+  images: FeedImageRow[];
   author: { id: number; displayName: string; avatarUrl: string; wcaId: string | null; isPrivate: boolean };
   likeCount: number;
   commentCount: number;
@@ -119,6 +124,7 @@ export async function listFeedPosts(scope: FeedScope, cursor: number | null, lim
     details: cfopFeedPosts.details,
     text: cfopFeedPosts.text,
     createdAt: cfopFeedPosts.createdAt,
+    editedAt: cfopFeedPosts.editedAt,
     author: authorSelect,
     likeCount: sql<number>`(select count(*) from ${cfopFeedLikes} where ${cfopFeedLikes.postId} = ${cfopFeedPosts.id})`,
     commentCount: commentCount(viewerId),
@@ -136,7 +142,77 @@ export async function listFeedPosts(scope: FeedScope, cursor: number | null, lim
     ))
     .orderBy(desc(cfopFeedPosts.id))
     .limit(limit);
-  return rows.map(row => ({ ...row, likeCount: Number(row.likeCount), commentCount: Number(row.commentCount), likedByMe: Boolean(Number(row.likedByMe)) }));
+  const images = await listFeedImages(rows.map(row => row.id));
+  return rows.map(row => ({
+    ...row,
+    images: images.get(row.id) ?? [],
+    likeCount: Number(row.likeCount),
+    commentCount: Number(row.commentCount),
+    likedByMe: Boolean(Number(row.likedByMe)),
+  }));
+}
+
+/** Ảnh của nhiều bài, theo thứ tự đã đính kèm (không kèm dữ liệu ảnh). */
+export async function listFeedImages(postIds: readonly number[]) {
+  const byPost = new Map<number, FeedImageRow[]>();
+  if (!postIds.length) return byPost;
+  const db = await requireDb();
+  const rows = await db.select({
+    id: cfopFeedPostImages.id,
+    postId: cfopFeedPostImages.postId,
+    token: cfopFeedPostImages.token,
+    width: cfopFeedPostImages.width,
+    height: cfopFeedPostImages.height,
+  }).from(cfopFeedPostImages)
+    .where(inArray(cfopFeedPostImages.postId, [...postIds]))
+    .orderBy(cfopFeedPostImages.postId, cfopFeedPostImages.position, cfopFeedPostImages.id);
+  for (const { postId, ...image } of rows) {
+    const list = byPost.get(postId) ?? [];
+    list.push(image);
+    byPost.set(postId, list);
+  }
+  return byPost;
+}
+
+export type NewFeedImage = { token: string; image: string; width: number; height: number };
+
+/**
+ * Đặt lại ảnh của một bài: giữ các ảnh cũ có id trong keepIds (theo đúng thứ tự đó), xoá ảnh cũ còn lại,
+ * rồi thêm ảnh mới vào sau.
+ */
+export async function replaceFeedImages(postId: number, keepIds: readonly number[], added: readonly NewFeedImage[]) {
+  const db = await requireDb();
+  await db.transaction(async tx => {
+    const existing = await tx.select({ id: cfopFeedPostImages.id }).from(cfopFeedPostImages).where(eq(cfopFeedPostImages.postId, postId));
+    const keep = keepIds.filter(id => existing.some(row => row.id === id));
+    const drop = existing.map(row => row.id).filter(id => !keep.includes(id));
+    if (drop.length) await tx.delete(cfopFeedPostImages).where(inArray(cfopFeedPostImages.id, drop));
+    for (const [position, id] of keep.entries())
+      await tx.update(cfopFeedPostImages).set({ position }).where(eq(cfopFeedPostImages.id, id));
+    if (added.length)
+      await tx.insert(cfopFeedPostImages).values(added.map((image, index) => ({ postId, position: keep.length + index, ...image })));
+  });
+}
+
+/** Ảnh để phục vụ qua /api/feed-image; null khi bài đã bị ẩn hay tác giả bị khoá. */
+export async function findFeedImageForServing(token: string) {
+  const db = await requireDb();
+  return (await db.select({ image: cfopFeedPostImages.image })
+    .from(cfopFeedPostImages)
+    .innerJoin(cfopFeedPosts, eq(cfopFeedPosts.id, cfopFeedPostImages.postId))
+    .innerJoin(cfopAccounts, eq(cfopAccounts.id, cfopFeedPosts.accountId))
+    .where(and(eq(cfopFeedPostImages.token, token), isNull(cfopFeedPosts.hiddenAt), isNull(cfopAccounts.lockedAt)))
+    .limit(1))[0] ?? null;
+}
+
+export async function updateFeedPostText(postId: number, text: string) {
+  const db = await requireDb();
+  await db.update(cfopFeedPosts).set({ text, editedAt: new Date() }).where(eq(cfopFeedPosts.id, postId));
+}
+
+export async function updateFeedComment(commentId: number, content: string) {
+  const db = await requireDb();
+  await db.update(cfopFeedComments).set({ content, editedAt: new Date() }).where(eq(cfopFeedComments.id, commentId));
 }
 
 /** Một bài nếu người xem được thấy nó, kèm tác giả; null nếu không có hoặc không được thấy. */
@@ -213,6 +289,7 @@ export type FeedCommentRow = {
   postId: number;
   content: string;
   createdAt: Date;
+  editedAt: Date | null;
   author: { id: number; displayName: string; avatarUrl: string; wcaId: string | null; isPrivate: boolean };
 };
 
@@ -224,6 +301,7 @@ export async function listFeedComments(postId: number, viewerId: number | null, 
     postId: cfopFeedComments.postId,
     content: cfopFeedComments.content,
     createdAt: cfopFeedComments.createdAt,
+    editedAt: cfopFeedComments.editedAt,
     author: authorSelect,
   })
     .from(cfopFeedComments)

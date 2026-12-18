@@ -10,6 +10,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
 import { useTRPC } from "@/lib/trpc";
 import { FeedPost } from "./FeedPost";
+import { FeedImagePicker, draftPayload, type DraftImage } from "./FeedImages";
 
 export type FeedSource =
   | { kind: "home" }
@@ -17,15 +18,17 @@ export type FeedSource =
   | { kind: "account"; accountId: number; self?: boolean }
   | { kind: "group"; groupId: number };
 
-/** Ô viết bài chỉ có lời nhắn, đặt trên đầu bảng tin; có groupId thì đăng vào nhóm đó. */
+/** Ô viết bài (lời nhắn và tối đa 4 ảnh), đặt trên đầu bảng tin; có groupId thì đăng vào nhóm đó. */
 export function FeedComposer({ groupId }: { groupId?: number } = {}) {
   const { t } = useLanguage();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const [text, setText] = useState("");
+  const [images, setImages] = useState<DraftImage[]>([]);
   const create = useMutation(trpc.feed.create.mutationOptions({
     onSuccess: () => {
       setText("");
+      setImages([]);
       toast.success(t("feed.toast.posted"));
       void queryClient.invalidateQueries(trpc.feed.pathFilter());
     },
@@ -37,7 +40,7 @@ export function FeedComposer({ groupId }: { groupId?: number } = {}) {
       onSubmit={event => {
         event.preventDefault();
         const value = text.trim();
-        if (value) create.mutate({ text: value, groupId: groupId ?? null });
+        if (value || images.length) create.mutate({ text: value, images: draftPayload(images).images, groupId: groupId ?? null });
       }}
     >
       <Textarea
@@ -50,12 +53,20 @@ export function FeedComposer({ groupId }: { groupId?: number } = {}) {
         onChange={event => setText(event.target.value)}
         disabled={create.isPending}
       />
-      <div className="flex items-center justify-between gap-3">
-        <span className="text-xs text-muted tabular-nums">{text.length ? `${text.length}/${FEED_TEXT_MAX}` : ""}</span>
-        <PendingButton type="submit" variant="primary" size="md" pending={create.isPending} disabled={!text.trim()}>
-          {t("feed.composer.submit")}
-        </PendingButton>
-      </div>
+      <FeedImagePicker
+        id={groupId ? `feed-composer-images-${groupId}` : "feed-composer-images"}
+        images={images}
+        onChange={setImages}
+        disabled={create.isPending}
+        actions={
+          <>
+            <span className="text-xs text-muted tabular-nums">{text.length ? `${text.length}/${FEED_TEXT_MAX}` : ""}</span>
+            <PendingButton type="submit" variant="primary" size="md" pending={create.isPending} disabled={!text.trim() && !images.length}>
+              {t("feed.composer.submit")}
+            </PendingButton>
+          </>
+        }
+      />
     </form>
   );
 }
