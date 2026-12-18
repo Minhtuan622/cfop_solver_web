@@ -28,3 +28,8 @@ export function normalizeChatText(text: string) {
 export function seenByCount(messageId: number, lastReads: readonly number[]) {
   return lastReads.filter(id => id >= messageId).length;
 }
+
+/** Đường dẫn ảnh gửi trong tin nhắn; máy chủ kiểm người xem có đọc được cuộc trò chuyện không rồi mới trả ảnh. */
+export function chatImageUrl(token: string) {
+  return `/api/chat-image/${token}`;
+}

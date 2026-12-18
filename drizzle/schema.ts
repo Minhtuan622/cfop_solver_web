@@ -559,10 +559,26 @@ export const cfopMessages = mysqlTable("cfop_messages", {
   content: varchar("content", { length: 1000 }).notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   hiddenAt: timestamp("hiddenAt"),
+  // Người gửi thu hồi tin: mọi người chỉ thấy "đã thu hồi"; nội dung bị xoá trừ khi tin đang bị báo cáo.
+  recalledAt: timestamp("recalledAt"),
 }, (table) => [
   index("cfop_messages_conversation_idx").on(table.conversationId, table.id),
   index("cfop_messages_account_idx").on(table.accountId, table.createdAt),
 ]);
+
+/**
+ * Ảnh gửi trong tin nhắn, mỗi tin tối đa một ảnh, lưu ngay trong MySQL như ảnh bài viết.
+ * Mở qua /api/chat-image/:token, chỉ người đọc được cuộc trò chuyện (và quản trị viên) mới xem được.
+ */
+export const cfopMessageImages = mysqlTable("cfop_message_images", {
+  id: int("id").autoincrement().primaryKey(),
+  messageId: int("messageId").notNull().unique().references(() => cfopMessages.id, { onDelete: "cascade" }),
+  token: varchar("token", { length: 32 }).notNull().unique(),
+  image: mediumtext("image").notNull(),
+  width: int("width").notNull(),
+  height: int("height").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
 
 /** Tin cuối cùng mỗi người đã xem trong một cuộc trò chuyện. */
 export const cfopConversationReads = mysqlTable("cfop_conversation_reads", {

@@ -156,9 +156,15 @@ function ReportCard({ report, onLock }: { report: AdminReport; onLock: (request:
                 </Link>
                 {author.lockedAt ? <Badge tone="danger">{t("admin.lockedBadge")}</Badge> : null}
                 {target.hiddenAt && !autoHidden ? <Badge>{t("admin.hiddenBadge")}</Badge> : null}
+                {target.recalledAt ? <Badge>{t("admin.recalledBadge")}</Badge> : null}
               </div>
             ) : null}
-            {report.targetType !== "account" ? (
+            {target.imageUrl ? (
+              <a href={target.imageUrl} target="_blank" rel="noreferrer" className="block w-40 overflow-hidden rounded-xl bg-surface-2">
+                <img src={target.imageUrl} alt={t("admin.messageImage")} loading="lazy" className="block max-h-48 w-full object-cover" />
+              </a>
+            ) : null}
+            {report.targetType !== "account" && (target.text || !target.imageUrl) ? (
               <p className="m-0 whitespace-pre-wrap break-words text-sm text-ink">{target.text || t("admin.noText")}</p>
             ) : null}
             {report.targetType === "message" ? (

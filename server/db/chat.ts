@@ -5,8 +5,11 @@ import {
   cfopConversations,
   cfopGroupMembers,
   cfopGroups,
+  cfopMessageImages,
   cfopMessages,
+  cfopNotifications,
   cfopSocialBlocks,
+  cfopSocialReports,
 } from "../../drizzle/schema";
 import { asChatKind, CHAT_LIST_LIMIT, CHAT_PAGE_SIZE, directPair, type ChatKind } from "../../shared/chat";
 import { requireDb } from "./core";
@@ -21,13 +24,17 @@ export type ConversationRow = {
   groupId: number | null;
 };
 
+export type ChatImageRef = { token: string; width: number; height: number };
+
 export type ChatMessageRow = {
   id: number;
   conversationId: number;
   author: SocialPerson;
-  /** Tin quản trị viên đã ẩn: content để trống, máy chủ không gửi nội dung cũ đi đâu nữa. */
+  /** Tin quản trị viên đã ẩn hay người gửi đã thu hồi: content để trống, máy chủ không gửi nội dung cũ đi đâu nữa. */
   content: string;
   hidden: boolean;
+  recalled: boolean;
+  image: ChatImageRef | null;
   createdAt: Date;
 };
 
@@ -37,7 +44,7 @@ export type ConversationListRow = {
   groupId: number | null;
   groupName: string | null;
   other: SocialPerson | null;
-  lastMessage: { id: number; authorId: number; content: string; hidden: boolean; createdAt: Date } | null;
+  lastMessage: { id: number; authorId: number; content: string; hidden: boolean; recalled: boolean; hasImage: boolean; createdAt: Date } | null;
   unread: number;
 };
 
@@ -82,12 +89,18 @@ export async function ensureGroupConversation(groupId: number): Promise<number> 
   return row!.id;
 }
 
-/** Ghi tin mới, đánh dấu người gửi đã xem tới tin đó. */
-export async function insertChatMessage(conversationId: number, accountId: number, content: string) {
+/** Ghi tin mới (kèm ảnh nếu có), đánh dấu người gửi đã xem tới tin đó. */
+export async function insertChatMessage(
+  conversationId: number,
+  accountId: number,
+  content: string,
+  image: (ChatImageRef & { image: string }) | null = null,
+) {
   const db = await requireDb();
   return db.transaction(async tx => {
     const [result] = await tx.insert(cfopMessages).values({ conversationId, accountId, content });
     const id = Number(result.insertId);
+    if (image) await tx.insert(cfopMessageImages).values({ messageId: id, ...image });
     const now = new Date();
     await tx.update(cfopConversations).set({ lastMessageAt: now }).where(eq(cfopConversations.id, conversationId));
     await tx.insert(cfopConversationReads).values({ conversationId, accountId, lastReadMessageId: id })
@@ -108,11 +121,16 @@ export async function listChatMessages(conversationId: number, viewerId: number,
       conversationId: cfopMessages.conversationId,
       content: cfopMessages.content,
       hiddenAt: cfopMessages.hiddenAt,
+      recalledAt: cfopMessages.recalledAt,
       createdAt: cfopMessages.createdAt,
       author: socialPersonSelect,
+      imageToken: cfopMessageImages.token,
+      imageWidth: cfopMessageImages.width,
+      imageHeight: cfopMessageImages.height,
     })
     .from(cfopMessages)
     .innerJoin(cfopAccounts, eq(cfopAccounts.id, cfopMessages.accountId))
+    .leftJoin(cfopMessageImages, eq(cfopMessageImages.messageId, cfopMessages.id))
     .where(and(
       eq(cfopMessages.conversationId, conversationId),
       cursor ? lt(cfopMessages.id, cursor) : undefined,
@@ -120,12 +138,71 @@ export async function listChatMessages(conversationId: number, viewerId: number,
     ))
     .orderBy(desc(cfopMessages.id))
     .limit(limit);
-  return rows.map(({ hiddenAt, ...row }) => ({
-    ...row,
-    content: hiddenAt ? "" : row.content,
-    hidden: hiddenAt != null,
-    author: { ...row.author, isPrivate: Boolean(row.author.isPrivate) },
-  }));
+  return rows.map(({ hiddenAt, recalledAt, imageToken, imageWidth, imageHeight, ...row }) => {
+    const gone = hiddenAt != null || recalledAt != null;
+    return {
+      ...row,
+      content: gone ? "" : row.content,
+      hidden: hiddenAt != null,
+      recalled: hiddenAt == null && recalledAt != null,
+      image: !gone && imageToken ? { token: imageToken, width: imageWidth ?? 0, height: imageHeight ?? 0 } : null,
+      author: { ...row.author, isPrivate: Boolean(row.author.isPrivate) },
+    };
+  });
+}
+
+/**
+ * Người gửi thu hồi tin. Nội dung và ảnh bị xoá hẳn, trừ khi tin đang có báo cáo chờ xử lý
+ * (giữ lại để quản trị viên còn xem được; người trong cuộc trò chuyện vẫn chỉ thấy dòng đã thu hồi).
+ * Đoạn trích tin đó trong chuông thông báo của người khác cũng bị xoá.
+ */
+export async function recallChatMessage(message: { id: number; conversationId: number; accountId: number }, now = new Date()) {
+  const db = await requireDb();
+  const reported = (await db.select({ id: cfopSocialReports.id }).from(cfopSocialReports).where(and(
+    eq(cfopSocialReports.targetType, "message"),
+    eq(cfopSocialReports.targetId, message.id),
+    eq(cfopSocialReports.status, "open"),
+  )).limit(1)).length > 0;
+  await db.transaction(async tx => {
+    await tx.update(cfopMessages).set(reported ? { recalledAt: now } : { recalledAt: now, content: "" }).where(eq(cfopMessages.id, message.id));
+    if (!reported) await tx.delete(cfopMessageImages).where(eq(cfopMessageImages.messageId, message.id));
+    await tx.update(cfopNotifications).set({ snippet: "" }).where(and(
+      eq(cfopNotifications.kind, "message"),
+      eq(cfopNotifications.refId, message.conversationId),
+      eq(cfopNotifications.actorId, message.accountId),
+    ));
+  });
+  return { keptForReview: reported };
+}
+
+/** Xoá hẳn nội dung và ảnh của tin đã thu hồi khi không còn báo cáo nào đang chờ xét. */
+export async function purgeRecalledMessage(messageId: number) {
+  const db = await requireDb();
+  const open = await db.select({ id: cfopSocialReports.id }).from(cfopSocialReports).where(and(
+    eq(cfopSocialReports.targetType, "message"),
+    eq(cfopSocialReports.targetId, messageId),
+    eq(cfopSocialReports.status, "open"),
+  )).limit(1);
+  if (open.length) return;
+  await db.transaction(async tx => {
+    await tx.update(cfopMessages).set({ content: "" }).where(and(eq(cfopMessages.id, messageId), isNotNull(cfopMessages.recalledAt)));
+    await tx.delete(cfopMessageImages).where(eq(cfopMessageImages.messageId, messageId));
+  });
+}
+
+/** Ảnh trong tin nhắn kèm cuộc trò chuyện và người gửi, để kiểm quyền trước khi trả ảnh. */
+export async function findChatImageForServing(token: string) {
+  const db = await requireDb();
+  return (await db.select({
+    image: cfopMessageImages.image,
+    messageId: cfopMessages.id,
+    conversationId: cfopMessages.conversationId,
+    authorId: cfopMessages.accountId,
+    hiddenAt: cfopMessages.hiddenAt,
+    recalledAt: cfopMessages.recalledAt,
+  }).from(cfopMessageImages)
+    .innerJoin(cfopMessages, eq(cfopMessages.id, cfopMessageImages.messageId))
+    .where(eq(cfopMessageImages.token, token)).limit(1))[0] ?? null;
 }
 
 export async function findChatMessage(id: number) {
@@ -222,15 +299,31 @@ export async function listConversations(viewerId: number): Promise<ConversationL
       ? db.select(socialPersonSelect).from(cfopAccounts).where(inArray(cfopAccounts.id, otherIds))
       : Promise.resolve([]),
     lastIds.length
-      ? db.select({ id: cfopMessages.id, authorId: cfopMessages.accountId, content: cfopMessages.content, hiddenAt: cfopMessages.hiddenAt, createdAt: cfopMessages.createdAt })
-        .from(cfopMessages).where(inArray(cfopMessages.id, lastIds))
+      ? db.select({
+        id: cfopMessages.id,
+        authorId: cfopMessages.accountId,
+        content: cfopMessages.content,
+        hiddenAt: cfopMessages.hiddenAt,
+        recalledAt: cfopMessages.recalledAt,
+        imageId: cfopMessageImages.id,
+        createdAt: cfopMessages.createdAt,
+      })
+        .from(cfopMessages)
+        .leftJoin(cfopMessageImages, eq(cfopMessageImages.messageId, cfopMessages.id))
+        .where(inArray(cfopMessages.id, lastIds))
       : Promise.resolve([]),
   ]);
   const personById = new Map(people.map(person => [person.id, { ...person, isPrivate: Boolean(person.isPrivate) }]));
-  const messageById = new Map(messages.map(({ hiddenAt, ...message }) => [
-    message.id,
-    { ...message, content: hiddenAt ? "" : message.content, hidden: hiddenAt != null },
-  ]));
+  const messageById = new Map(messages.map(({ hiddenAt, recalledAt, imageId, ...message }) => {
+    const gone = hiddenAt != null || recalledAt != null;
+    return [message.id, {
+      ...message,
+      content: gone ? "" : message.content,
+      hidden: hiddenAt != null,
+      recalled: hiddenAt == null && recalledAt != null,
+      hasImage: !gone && imageId != null,
+    }];
+  }));
 
   return rows.flatMap(row => {
     const kind = asChatKind(row.kind);

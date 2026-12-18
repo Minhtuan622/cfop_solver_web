@@ -8,6 +8,7 @@ import { registerStorageProxy } from "./storageProxy";
 import { registerWcaOAuthRoutes } from "../services/wcaOAuthRoutes";
 import { registerAvatarRoute } from "../services/avatarRoute";
 import { registerFeedImageRoute } from "../services/feedImageRoute";
+import { registerChatImageRoute } from "../services/chatImageRoute";
 import { registerNativeAuthRoutes } from "../services/nativeAuth";
 import { registerCompetitionEventRoutes } from "../services/competitionEvents";
 import { registerChatEventRoutes } from "../services/chatEvents";
@@ -66,6 +67,7 @@ async function startServer() {
   registerNativeAuthRoutes(app);
   registerAvatarRoute(app);
   registerFeedImageRoute(app);
+  registerChatImageRoute(app);
   registerCompetitionEventRoutes(app);
   registerChatEventRoutes(app);
   registerFacebookDataDeletionRoute(app);

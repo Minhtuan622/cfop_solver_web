@@ -1,6 +1,6 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
-import { CHAT_MESSAGE_MAX, CHAT_PAGE_SIZE, normalizeChatText, type ChatKind } from "../../shared/chat";
+import { CHAT_MESSAGE_MAX, CHAT_PAGE_SIZE, chatImageUrl, normalizeChatText, type ChatKind } from "../../shared/chat";
 import {
   markNotificationsRead,
   areFriends,
@@ -20,6 +20,7 @@ import {
   listConversations,
   markConversationRead,
   otherReads,
+  recallChatMessage,
   type ConversationRow,
   type SocialPerson,
 } from "../db";
@@ -27,6 +28,8 @@ import { cfopAccountProcedure, rateLimitMiddleware, router } from "../_core/trpc
 import { publishChatEvent } from "../services/chatEventBus";
 import { queueNotification } from "../services/notifications";
 import { notificationGroupKey } from "../../shared/notifications";
+import { FEED_IMAGE_MAX_DATA_URL_LENGTH } from "../../shared/feed";
+import { FEED_IMAGE_INVALID_MESSAGE, FEED_IMAGE_TOO_LARGE_MESSAGE, checkFeedImage, newFeedImageToken } from "../services/feedImage";
 
 const CONVERSATION_NOT_FOUND = "Không tìm thấy cuộc trò chuyện này.";
 const PERSON_NOT_FOUND = "Không tìm thấy người này.";
@@ -35,9 +38,21 @@ const GROUP_MEMBERS_ONLY = "Chỉ thành viên nhóm mới vào được phòng 
 const CANNOT_SEND = "Người này chỉ nhận tin nhắn từ những người họ cho phép.";
 const EMPTY_MESSAGE = "Tin nhắn chưa có nội dung.";
 const MESSAGE_TOO_LONG = "Tin nhắn tối đa 1000 ký tự.";
+const RECALL_NOT_FOUND = "Không tìm thấy tin nhắn này.";
+const RECALL_NOT_YOURS = "Bạn chỉ thu hồi được tin nhắn của mình.";
+const RECALL_ALREADY = "Tin nhắn này đã được thu hồi.";
 
 const chatWrite = rateLimitMiddleware("chatWrite", () => "");
 const conversationInput = z.object({ conversationId: z.number().int().positive() });
+const imageInput = z.object({
+  dataUrl: z.string().max(FEED_IMAGE_MAX_DATA_URL_LENGTH, FEED_IMAGE_TOO_LARGE_MESSAGE),
+  width: z.number().int().min(1).max(8192),
+  height: z.number().int().min(1).max(8192),
+});
+
+function presentImage(image: { token: string; width: number; height: number } | null) {
+  return image ? { url: chatImageUrl(image.token), width: image.width, height: image.height } : null;
+}
 
 type ChatAccess = {
   conversation: ConversationRow;
@@ -89,7 +104,14 @@ export const chatRouter = router({
       groupName: row.groupName,
       person: row.other,
       lastMessage: row.lastMessage
-        ? { content: row.lastMessage.content, hidden: row.lastMessage.hidden, createdAt: row.lastMessage.createdAt, mine: row.lastMessage.authorId === me }
+        ? {
+          content: row.lastMessage.content,
+          hidden: row.lastMessage.hidden,
+          recalled: row.lastMessage.recalled,
+          hasImage: row.lastMessage.hasImage,
+          createdAt: row.lastMessage.createdAt,
+          mine: row.lastMessage.authorId === me,
+        }
         : null,
       unread: row.unread,
     }));
@@ -142,22 +164,38 @@ export const chatRouter = router({
       await accessConversation(input.conversationId, me);
       const rows = await listChatMessages(input.conversationId, me, input.cursor ?? null, CHAT_PAGE_SIZE);
       return {
-        messages: rows.map(row => ({ id: row.id, author: row.author, content: row.content, hidden: row.hidden, createdAt: row.createdAt, mine: row.author.id === me })),
+        messages: rows.map(row => ({
+          id: row.id,
+          author: row.author,
+          content: row.content,
+          hidden: row.hidden,
+          recalled: row.recalled,
+          image: presentImage(row.image),
+          createdAt: row.createdAt,
+          mine: row.author.id === me,
+        })),
         nextCursor: rows.length === CHAT_PAGE_SIZE ? rows[rows.length - 1]!.id : null,
       };
     }),
 
   send: cfopAccountProcedure
-    .input(conversationInput.extend({ content: z.string().max(CHAT_MESSAGE_MAX * 2) }))
+    .input(conversationInput.extend({ content: z.string().max(CHAT_MESSAGE_MAX * 2), image: imageInput.nullish() }))
     .use(chatWrite)
     .mutation(async ({ ctx, input }) => {
       const me = ctx.cfopAccount.id;
       const content = normalizeChatText(input.content);
-      if (!content) throw new TRPCError({ code: "BAD_REQUEST", message: EMPTY_MESSAGE });
+      if (!content && !input.image) throw new TRPCError({ code: "BAD_REQUEST", message: EMPTY_MESSAGE });
       if (content.length > CHAT_MESSAGE_MAX) throw new TRPCError({ code: "BAD_REQUEST", message: MESSAGE_TOO_LONG });
+      let image: { token: string; image: string; width: number; height: number } | null = null;
+      if (input.image) {
+        const check = checkFeedImage(input.image.dataUrl);
+        if (!check.ok)
+          throw new TRPCError({ code: "BAD_REQUEST", message: check.reason === "tooLarge" ? FEED_IMAGE_TOO_LARGE_MESSAGE : FEED_IMAGE_INVALID_MESSAGE });
+        image = { token: newFeedImageToken(), image: input.image.dataUrl, width: input.image.width, height: input.image.height };
+      }
       const access = await accessConversation(input.conversationId, me);
       if (access.other && !access.other.canSend) throw new TRPCError({ code: "FORBIDDEN", message: CANNOT_SEND });
-      const message = await insertChatMessage(input.conversationId, me, content);
+      const message = await insertChatMessage(input.conversationId, me, content, image);
       const audience = await conversationAudience(access.conversation);
       publishChatEvent(audience, "message", input.conversationId);
       queueNotification({
@@ -169,6 +207,25 @@ export const chatRouter = router({
         ref: { conversationId: input.conversationId, groupName: access.group?.name ?? null },
       });
       return message;
+    }),
+
+  /**
+   * Thu hồi tin của mình. Người trong cuộc trò chuyện chỉ còn thấy dòng tin nhắn đã thu hồi;
+   * tin đang bị báo cáo thì máy chủ giữ nội dung lại cho quản trị viên xem.
+   */
+  recall: cfopAccountProcedure
+    .input(z.object({ messageId: z.number().int().positive() }))
+    .use(chatWrite)
+    .mutation(async ({ ctx, input }) => {
+      const me = ctx.cfopAccount.id;
+      const message = await findChatMessage(input.messageId);
+      if (!message) throw new TRPCError({ code: "NOT_FOUND", message: RECALL_NOT_FOUND });
+      const access = await accessConversation(message.conversationId, me);
+      if (message.accountId !== me) throw new TRPCError({ code: "FORBIDDEN", message: RECALL_NOT_YOURS });
+      if (message.recalledAt) throw new TRPCError({ code: "BAD_REQUEST", message: RECALL_ALREADY });
+      await recallChatMessage({ id: message.id, conversationId: message.conversationId, accountId: me });
+      publishChatEvent(await conversationAudience(access.conversation), "message", message.conversationId);
+      return { success: true } as const;
     }),
 
   /** Ghi lại mình đã xem tới tin nào, để người kia thấy chữ đã xem. */

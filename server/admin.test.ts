@@ -171,6 +171,24 @@ describe("xử lý báo cáo", () => {
     expect(mocked.setContentHidden).toHaveBeenCalledWith("message", 77, false);
   });
 
+  it("tin đã thu hồi mà không vi phạm thì xoá hẳn, không trích lại nội dung cho người báo cáo", async () => {
+    mocked.findReport.mockResolvedValue({ ...openReport, targetType: "message", targetId: 78 } as never);
+    mocked.reportTargetPreviews.mockResolvedValue(() => ({ author: author(9), text: "lời đã thu hồi", hiddenAt: null, recalledAt: new Date(), postId: null, chatGroup: null, conversationId: 12, gone: false }));
+    mocked.resolveReportsFor.mockResolvedValue([{ id: 7, reporterId: 3, autoHidden: false }]);
+    await caller(1, ADMIN_EMAIL).admin.resolve({ reportId: 7, action: "dismiss" });
+    expect(mocked.purgeRecalledMessage).toHaveBeenCalledWith(78);
+    expect(queueNotification).toHaveBeenCalledWith(expect.objectContaining({ recipients: [3], snippet: "" }));
+  });
+
+  it("ẩn tin đã thu hồi thì giữ lại nội dung làm bằng chứng", async () => {
+    mocked.findReport.mockResolvedValue({ ...openReport, targetType: "message", targetId: 78 } as never);
+    mocked.reportTargetPreviews.mockResolvedValue(() => ({ author: author(9), text: "lời đã thu hồi", hiddenAt: null, recalledAt: new Date(), postId: null, chatGroup: null, conversationId: 12, gone: false }));
+    mocked.findConversation.mockResolvedValue({ id: 12, kind: "direct", accountA: 3, accountB: 9, groupId: null });
+    mocked.conversationAudience.mockResolvedValue([9, 3]);
+    await caller(1, ADMIN_EMAIL).admin.resolve({ reportId: 7, action: "hide" });
+    expect(mocked.purgeRecalledMessage).not.toHaveBeenCalled();
+  });
+
   it("không ẩn được một tài khoản hay một nhóm", async () => {
     mocked.findReport.mockResolvedValue({ ...openReport, targetType: "group" } as never);
     await expect(caller(1, ADMIN_EMAIL).admin.resolve({ reportId: 7, action: "hide" })).rejects.toThrow("Chỉ ẩn được bài viết, bình luận và tin nhắn.");

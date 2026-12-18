@@ -8,6 +8,7 @@ import {
   listLockedAccounts,
   listReports,
   lockAccount,
+  purgeRecalledMessage,
   reportTargetPreviews,
   reportersById,
   resolveReportsFor,
@@ -83,7 +84,10 @@ export const adminRouter = router({
       if (input.action === "dismiss" && isHideableTarget(targetType) && closed.some(row => row.autoHidden)) {
         await setHidden(targetType, report.targetId, false);
       }
-      notifyReporters(closed, adminId, { targetType, resolution: input.action, snippet: preview.text || preview.author?.displayName || "" });
+      // Tin người gửi đã thu hồi chỉ được giữ lại để xét báo cáo; không vi phạm thì xoá hẳn như người gửi muốn.
+      if (input.action === "dismiss" && targetType === "message" && preview.recalledAt) await purgeRecalledMessage(report.targetId);
+      const snippet = preview.recalledAt ? "" : preview.text || preview.author?.displayName || "";
+      notifyReporters(closed, adminId, { targetType, resolution: input.action, snippet });
       return { success: true } as const;
     }),
 
