@@ -1,10 +1,15 @@
 import { TRPCError } from "@trpc/server";
+import { isTimerEventId } from "../../shared/timerEvents";
 import { z } from "zod";
 import {
   FEED_COMMENT_MAX,
   FEED_IMAGE_MAX_DATA_URL_LENGTH,
   FEED_IMAGES_MAX,
   FEED_MENTIONS_MAX,
+  FEED_SOLVE_PENALTIES,
+  FEED_SOLVE_SAFE_TEXT,
+  FEED_SOLVE_SCRAMBLE_MAX,
+  FEED_SOLVE_SOLUTION_MAX,
   FEED_POLL_MAX_OPTIONS,
   FEED_POLL_MIN_OPTIONS,
   FEED_POLL_OPTION_MAX,
@@ -85,6 +90,16 @@ const pollInput = z.array(z.string().trim().min(1, POLL_OPTIONS_INVALID).max(FEE
   .max(FEED_POLL_MAX_OPTIONS, POLL_OPTIONS_INVALID)
   .refine(labels => new Set(labels.map(label => label.toLocaleLowerCase("vi"))).size === labels.length, POLL_OPTIONS_INVALID);
 const reactionInput = z.enum(FEED_REACTIONS).nullable();
+const moveText = (max: number) => z.string().trim().max(max).regex(FEED_SOLVE_SAFE_TEXT).transform(value => value.replace(/\s+/g, " "));
+const solveInput = z.object({
+  eventId: z.string().refine(isTimerEventId),
+  elapsedMs: z.number().int().min(0).max(24 * 60 * 60 * 1000),
+  penalty: z.enum(FEED_SOLVE_PENALTIES),
+  scramble: moveText(FEED_SOLVE_SCRAMBLE_MAX).pipe(z.string().min(1)),
+  solution: moveText(FEED_SOLVE_SOLUTION_MAX).default(""),
+  moves: z.number().int().min(0).max(10_000).default(0),
+  splits: z.array(z.object({ phase: z.string().trim().min(1).max(16), ms: z.number().int().min(0).max(24 * 60 * 60 * 1000) })).max(8).default([]),
+});
 const mentionIds = z.array(z.number().int().positive()).max(FEED_MENTIONS_MAX).default([]);
 
 /** Kiểm từng ảnh mới (đúng định dạng, không quá cỡ) rồi gắn token để lưu. */
@@ -207,18 +222,26 @@ export const feedRouter = router({
       text: postText,
       images: newImages,
       poll: pollInput.nullish(),
+      solve: solveInput.nullish(),
       groupId: z.number().int().positive().nullish(),
     }))
     .use(feedWrite)
     .mutation(async ({ ctx, input }) => {
       const me = ctx.cfopAccount.id;
-      // Bình chọn cần một câu hỏi, nên bài có bình chọn vẫn phải có lời nhắn.
-      if (!input.text && (input.poll || !input.images.length)) throw new TRPCError({ code: "BAD_REQUEST", message: EMPTY_POST });
+      // Bình chọn cần một câu hỏi, nên bài có bình chọn vẫn phải có lời nhắn. Bài gắn lần giải thì để trống cũng được.
+      if (!input.text && (input.poll || (!input.images.length && !input.solve))) throw new TRPCError({ code: "BAD_REQUEST", message: EMPTY_POST });
       const images = prepareImages(input.images);
       if (input.groupId && !(await groupRole(input.groupId, me))) throw new TRPCError({ code: "FORBIDDEN", message: JOIN_TO_POST });
-      if ((await countFeedPostsSince(me, "text", new Date(Date.now() - 24 * 60 * 60 * 1000))) >= MAX_TEXT_POSTS_PER_DAY)
+      if ((await countFeedPostsSince(me, ["text", "solve"], new Date(Date.now() - 24 * 60 * 60 * 1000))) >= MAX_TEXT_POSTS_PER_DAY)
         throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: "Bạn đã đăng quá nhiều bài hôm nay. Hãy thử lại vào ngày mai." });
-      const id = await insertFeedPost({ accountId: me, kind: "text", details: null, text: input.text, dedupeKey: null, groupId: input.groupId ?? null });
+      const id = await insertFeedPost({
+        accountId: me,
+        kind: input.solve ? "solve" : "text",
+        details: input.solve ?? null,
+        text: input.text,
+        dedupeKey: null,
+        groupId: input.groupId ?? null,
+      });
       if (id === null) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
       try {
         if (images.length) await replaceFeedImages(id, [], images);

@@ -21,6 +21,7 @@ import { MentionSuggestions, MentionText, useMentionDraft } from "./FeedMentions
 import { FeedImageGallery, FeedImagePicker, draftFromExisting, draftPayload, type DraftImage, type FeedImageView } from "./FeedImages";
 import { FeedPollBlock, type FeedPollView } from "./FeedPoll";
 import { ReactionButton, ReactionSummary } from "./FeedReactions";
+import { FeedSolveCard } from "./FeedSolve";
 import { PersonAvatar } from "./PersonAvatar";
 import { ReportDialog, type ReportTargetType } from "./ReportDialog";
 
@@ -52,6 +53,7 @@ const ACHIEVEMENT_ICON = { pb: Trophy, competition: Medal, streak: Flame } as co
 
 function AchievementBlock({ achievement }: { achievement: FeedAchievement }) {
   const { language, t } = useLanguage();
+  if (achievement.kind === "solve") return <FeedSolveCard solve={achievement} />;
   const parts = feedAchievementParts(achievement, language, t);
   if (!parts || achievement.kind === "text") return null;
   const Icon = ACHIEVEMENT_ICON[achievement.kind];

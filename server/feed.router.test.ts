@@ -434,3 +434,23 @@ describe("mentions in comments", () => {
     expect(result.people).toHaveLength(1);
   });
 });
+
+describe("attaching a solve", () => {
+  const solve = { eventId: "333oh", elapsedMs: 15230, penalty: "+2" as const, scramble: "R U  R' F2", solution: "y R U R'", moves: 3, splits: [{ phase: "Cross", ms: 2100 }] };
+
+  it("saves the solve as a solve post, text optional", async () => {
+    mocked.insertFeedPost.mockResolvedValue(11);
+    await caller(9).feed.create({ text: "", solve });
+    expect(mocked.insertFeedPost).toHaveBeenCalledWith(expect.objectContaining({
+      kind: "solve",
+      details: expect.objectContaining({ eventId: "333oh", scramble: "R U R' F2", penalty: "+2" }),
+    }));
+    expect(mocked.countFeedPostsSince).toHaveBeenCalledWith(9, ["text", "solve"], expect.any(Date));
+  });
+
+  it("rejects scrambles with anything but move notation", async () => {
+    await expect(caller(9).feed.create({ text: "", solve: { ...solve, scramble: "<img src=x>" } })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    await expect(caller(9).feed.create({ text: "", solve: { ...solve, eventId: "abc" } })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    expect(mocked.insertFeedPost).not.toHaveBeenCalled();
+  });
+});
