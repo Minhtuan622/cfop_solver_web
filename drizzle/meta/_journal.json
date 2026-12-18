@@ -316,6 +316,13 @@
       "when": 1797595425323,
       "tag": "0044_report_auto_hide",
       "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "5",
+      "when": 1797595824974,
+      "tag": "0045_chat_recall_images",
+      "breakpoints": true
     }
   ]
 }

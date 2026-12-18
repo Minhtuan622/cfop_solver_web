@@ -28,6 +28,8 @@ export const adminWords: Dictionary = {
   "admin.gone": ["Nội dung này đã bị xoá.", "This content was deleted."],
   "admin.hiddenBadge": ["Đã ẩn", "Hidden"],
   "admin.autoHiddenBadge": ["Đã tự ẩn vì nhiều người báo cáo", "Auto-hidden after several reports"],
+  "admin.recalledBadge": ["Người gửi đã thu hồi", "Unsent by sender"],
+  "admin.messageImage": ["Ảnh trong tin nhắn bị báo cáo", "Photo in the reported message"],
   "admin.lockedBadge": ["Đang bị khoá", "Locked"],
   "admin.noText": ["Không có lời nhắn.", "No text."],
   "admin.chatGroup": ["Trong chat nhóm {name}", "In the {name} group chat"],

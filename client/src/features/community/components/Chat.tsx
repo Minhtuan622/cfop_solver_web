@@ -3,15 +3,19 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tansta
 import { Link } from "wouter";
 import { toast } from "sonner";
 import { CHAT_MESSAGE_MAX, seenByCount } from "@shared/chat";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Dropdown, DropdownItem, MENU_ITEM_CLASS } from "@/components/ui/Dropdown";
 import { Textarea } from "@/components/ui/FormControls";
-import { Flag, Lock, MessageCircle, MoreHorizontal, Send } from "@/components/ui/Icon";
+import { Flag, ImagePlus, Lock, MessageCircle, MoreHorizontal, Send, Undo2, X } from "@/components/ui/Icon";
+import { IconButton } from "@/components/ui/StudioButtons";
 import { EmptyState, PendingButton, StatusFeedback } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
 import { useTRPC } from "@/lib/trpc";
 import { cn } from "@/lib/utils";
 import { feedRelativeTime } from "../lib/feedFormat";
+import { FeedImagePrepareError, prepareFeedImage, type PreparedFeedImage } from "../lib/feedImages";
+import { FeedImageGallery } from "./FeedImages";
 import { chatPollInterval } from "../lib/useChatEvents";
 import { communityGroupHref, GroupAvatar } from "./Groups";
 import { PersonAvatar } from "./PersonAvatar";
@@ -59,10 +63,12 @@ export function ConversationList({ live }: { live: boolean }) {
     <ul className="mx-auto flex max-w-2xl flex-col gap-0.5 rounded-card bg-surface p-2">
       {list.data.map(item => {
         const title = item.kind === "group" ? item.groupName ?? "" : item.person?.displayName ?? "";
-        const preview = item.lastMessage
-          ? item.lastMessage.hidden ? t("chat.message.hidden")
-            : item.lastMessage.mine ? t("chat.list.mine", { text: item.lastMessage.content }) : item.lastMessage.content
-          : "";
+        const last = item.lastMessage;
+        const text = last ? last.content || (last.hasImage ? t("chat.list.photo") : "") : "";
+        const preview = !last ? ""
+          : last.hidden ? t("chat.message.hidden")
+            : last.recalled ? t(last.mine ? "chat.message.recalledMine" : "chat.message.recalled")
+              : last.mine ? t("chat.list.mine", { text }) : text;
         const unread = item.unread > 0;
         return (
           <li key={item.id}>
@@ -94,15 +100,30 @@ type ChatMessage = {
   content: string;
   /** Quản trị viên đã ẩn tin này sau khi có người báo cáo. */
   hidden: boolean;
+  /** Người gửi đã thu hồi tin này. */
+  recalled: boolean;
+  image: { url: string; width: number; height: number } | null;
   createdAt: Date | string;
   mine: boolean;
 };
 
 /**
- * Nút ba chấm cạnh tin của người khác, mở mục Báo cáo. Trên máy tính hiện khi rê chuột vào tin,
- * trên điện thoại hiện khi chạm vào tin đó.
+ * Nút ba chấm cạnh tin: tin của mình có mục Thu hồi, tin của người khác có mục Báo cáo.
+ * Trên máy tính hiện khi rê chuột vào tin, trên điện thoại hiện khi chạm vào tin đó.
  */
-function MessageMenu({ messageId, shown, onReport }: { messageId: number; shown: boolean; onReport: () => void }) {
+function MessageMenu({
+  messageId,
+  shown,
+  mine,
+  onReport,
+  onRecall,
+}: {
+  messageId: number;
+  shown: boolean;
+  mine: boolean;
+  onReport: () => void;
+  onRecall: () => void;
+}) {
   const { t } = useLanguage();
   return (
     <span
@@ -121,10 +142,17 @@ function MessageMenu({ messageId, shown, onReport }: { messageId: number; shown:
         buttonClassName="size-7 shrink-0 px-0 py-0 text-muted coarse:size-9"
         button={<MoreHorizontal className="text-base" aria-hidden="true" />}
       >
-        <DropdownItem className={cn(MENU_ITEM_CLASS, "text-danger")} onSelect={onReport}>
-          <Flag className="text-base" aria-hidden="true" />
-          {t("community.action.report")}
-        </DropdownItem>
+        {mine ? (
+          <DropdownItem className={MENU_ITEM_CLASS} onSelect={onRecall}>
+            <Undo2 className="text-base" aria-hidden="true" />
+            {t("chat.message.recall")}
+          </DropdownItem>
+        ) : (
+          <DropdownItem className={cn(MENU_ITEM_CLASS, "text-danger")} onSelect={onReport}>
+            <Flag className="text-base" aria-hidden="true" />
+            {t("community.action.report")}
+          </DropdownItem>
+        )}
       </Dropdown>
     </span>
   );
@@ -165,6 +193,10 @@ export function ChatThread({
     { getNextPageParam: page => page.nextCursor, refetchInterval: poll, retry: false },
   ));
   const [draft, setDraft] = useState("");
+  const [image, setImage] = useState<PreparedFeedImage | null>(null);
+  const [preparing, setPreparing] = useState(false);
+  const [recalling, setRecalling] = useState<number | null>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
   const [reporting, setReporting] = useState<{ id: number; name: string } | null>(null);
   // Tin vừa chạm vào trên điện thoại, để hiện nút ba chấm của tin đó.
   const [activeId, setActiveId] = useState<number | null>(null);
@@ -182,11 +214,32 @@ export function ChatThread({
   const send = useMutation(trpc.chat.send.mutationOptions({
     onSuccess: () => {
       setDraft("");
+      setImage(null);
       stickToBottom.current = true;
       refresh();
     },
     onError: error => toast.error(errorMessage(error, t)),
   }));
+  const recall = useMutation(trpc.chat.recall.mutationOptions({
+    onSuccess: () => {
+      setRecalling(null);
+      refresh();
+    },
+    onError: error => toast.error(errorMessage(error, t)),
+  }));
+
+  async function pickImage(file: File | undefined) {
+    if (!file) return;
+    setPreparing(true);
+    try {
+      setImage(await prepareFeedImage(file));
+    } catch (error) {
+      const reason = error instanceof FeedImagePrepareError ? error.reason : "unreadable";
+      toast.error(t(reason === "tooLarge" ? "feed.error.imageTooLarge" : "feed.error.imageInvalid"));
+    } finally {
+      setPreparing(false);
+    }
+  }
   const markRead = useMutation(trpc.chat.markRead.mutationOptions({
     onSuccess: () => {
       void queryClient.invalidateQueries(trpc.chat.unreadCount.queryFilter());
@@ -214,6 +267,24 @@ export function ChatThread({
     if (list && stickToBottom.current) list.scrollTop = list.scrollHeight;
   }, [newestId]);
 
+  const listReady = Boolean(thread.data && messages.data) && !thread.isError && !messages.isError;
+  // Ảnh trong tin tải xong sau khi đã cuộn, hoặc khung chat đổi cỡ (thêm ảnh chờ gửi, bàn phím điện thoại)
+  // thì vẫn giữ ở cuối nếu người dùng đang ở cuối.
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const stick = () => {
+      if (stickToBottom.current) list.scrollTop = list.scrollHeight;
+    };
+    list.addEventListener("load", stick, true);
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(stick);
+    observer?.observe(list);
+    return () => {
+      list.removeEventListener("load", stick, true);
+      observer?.disconnect();
+    };
+  }, [listReady]);
+
   const onScroll = () => {
     const list = listRef.current;
     if (!list) return;
@@ -223,8 +294,8 @@ export function ChatThread({
   const submit = (event?: FormEvent) => {
     event?.preventDefault();
     const content = draft.trim();
-    if (!content || send.isPending) return;
-    send.mutate({ conversationId, content });
+    if ((!content && !image) || send.isPending || preparing) return;
+    send.mutate({ conversationId, content, image });
   };
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
@@ -301,6 +372,15 @@ export function ChatThread({
           const previous = ordered[index - 1];
           const showTime = !previous || new Date(message.createdAt).getTime() - new Date(previous.createdAt).getTime() > TIME_GAP_MS;
           const firstOfRun = showTime || previous?.author.id !== message.author.id;
+          const menu = !message.hidden && !message.recalled ? (
+            <MessageMenu
+              messageId={message.id}
+              shown={activeId === message.id}
+              mine={message.mine}
+              onReport={() => setReporting({ id: message.id, name: message.author.displayName })}
+              onRecall={() => setRecalling(message.id)}
+            />
+          ) : null;
           return (
             <div key={message.id} className="flex flex-col">
               {showTime ? <p className="my-2 text-center text-xs text-muted">{timeLabel(message.createdAt, language)}</p> : null}
@@ -312,34 +392,38 @@ export function ChatThread({
                     </Link>
                   ) : <span className="w-7 shrink-0" aria-hidden="true" />
                 ) : null}
+                {message.mine && menu}
                 <div className={cn("flex flex-col", popup ? "max-w-[85%]" : "max-w-[78%]", message.mine ? "items-end" : "items-start")}>
                   {group && !message.mine && firstOfRun ? (
                     <span className="mb-0.5 px-1 text-xs text-muted">{message.author.displayName}</span>
                   ) : null}
-                  {message.hidden ? (
+                  {message.hidden || message.recalled ? (
                     <p className="m-0 rounded-2xl bg-surface-2 px-3.5 py-2 text-sm italic text-muted" title={timeLabel(message.createdAt, language)}>
-                      {t("chat.message.hidden")}
+                      {message.hidden ? t("chat.message.hidden") : t(message.mine ? "chat.message.recalledMine" : "chat.message.recalled")}
                     </p>
-                  ) : (
+                  ) : null}
+                  {!message.hidden && !message.recalled && message.image ? (
+                    <div
+                      className={cn("w-56 max-w-full sm:w-64", message.content ? "mb-1" : null)}
+                      onClick={() => setActiveId(current => (current === message.id ? null : message.id))}
+                    >
+                      <FeedImageGallery images={[{ id: message.id, ...message.image }]} author={message.author.displayName} />
+                    </div>
+                  ) : null}
+                  {!message.hidden && !message.recalled && message.content ? (
                     <p
                       className={cn(
                         "m-0 whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2 text-sm",
                         message.mine ? "bg-primary text-on-primary" : "bg-surface-2 text-ink",
                       )}
                       title={timeLabel(message.createdAt, language)}
-                      onClick={message.mine ? undefined : () => setActiveId(current => (current === message.id ? null : message.id))}
+                      onClick={() => setActiveId(current => (current === message.id ? null : message.id))}
                     >
                       {message.content}
                     </p>
-                  )}
+                  ) : null}
                 </div>
-                {!message.mine && !message.hidden ? (
-                  <MessageMenu
-                    messageId={message.id}
-                    shown={activeId === message.id}
-                    onReport={() => setReporting({ id: message.id, name: message.author.displayName })}
-                  />
-                ) : null}
+                {!message.mine && menu}
               </div>
               {message.id === lastMine?.id && seen > 0 ? (
                 <p className="m-0 mt-1 px-1 text-right text-xs text-muted">
@@ -352,7 +436,41 @@ export function ChatThread({
       </div>
 
       {info.canSend ? (
-        <form onSubmit={submit} className="flex items-end gap-2 px-3 pb-3 pt-1">
+        <form onSubmit={submit} className="flex flex-col gap-2 px-3 pb-3 pt-1">
+          {image ? (
+            <div className="relative w-20 overflow-hidden rounded-xl bg-surface-2">
+              <img src={image.dataUrl} alt={t("chat.composer.imageAlt")} className="block aspect-square size-20 object-cover" />
+              <IconButton
+                type="button"
+                label={t("chat.composer.removeImage")}
+                icon={<X className="text-sm" aria-hidden="true" />}
+                className="absolute right-1 top-1 size-7 bg-ink/70 text-surface hover:bg-ink/85 coarse:size-9"
+                disabled={send.isPending}
+                onClick={() => setImage(null)}
+              />
+            </div>
+          ) : null}
+          <div className="flex items-end gap-2">
+          <input
+            ref={fileInput}
+            type="file"
+            accept="image/*"
+            className="sr-only"
+            tabIndex={-1}
+            onChange={event => {
+              const file = event.target.files?.[0];
+              event.target.value = "";
+              void pickImage(file);
+            }}
+          />
+          <IconButton
+            type="button"
+            label={t(preparing ? "feed.images.preparing" : "chat.composer.addImage")}
+            icon={<ImagePlus className="text-lg" aria-hidden="true" />}
+            className="size-10 shrink-0 text-muted hover:bg-surface-2 hover:text-ink"
+            disabled={preparing || send.isPending}
+            onClick={() => fileInput.current?.click()}
+          />
           <Textarea
             aria-label={t("chat.composer.label")}
             placeholder={t("chat.composer.placeholder")}
@@ -363,9 +481,16 @@ export function ChatThread({
             onKeyDown={onKeyDown}
             className="max-h-32 min-h-10 flex-1 !resize-none"
           />
-          <PendingButton type="submit" variant="primary" pending={send.isPending} disabled={!draft.trim()} aria-label={t("chat.composer.send")}>
+          <PendingButton
+            type="submit"
+            variant="primary"
+            pending={send.isPending}
+            disabled={(!draft.trim() && !image) || preparing}
+            aria-label={t("chat.composer.send")}
+          >
             <Send aria-hidden="true" />
           </PendingButton>
+          </div>
         </form>
       ) : (
         <p className="m-0 flex items-center justify-center gap-2 bg-surface-2 p-4 text-center text-sm text-muted">
@@ -373,6 +498,15 @@ export function ChatThread({
           {t("chat.thread.cannotSend", { name: info.person?.displayName ?? "" })}
         </p>
       )}
+      <ConfirmDialog
+        open={recalling !== null}
+        title={t("chat.confirm.recallTitle")}
+        description={t("chat.confirm.recallDetail")}
+        confirmLabel={t("chat.message.recall")}
+        pending={recall.isPending}
+        onConfirm={() => { if (recalling !== null) recall.mutate({ messageId: recalling }); }}
+        onClose={() => setRecalling(null)}
+      />
       {reporting ? (
         <ReportDialog open targetType="message" targetId={reporting.id} name={reporting.name} onClose={() => setReporting(null)} />
       ) : null}

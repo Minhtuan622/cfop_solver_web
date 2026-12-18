@@ -185,8 +185,10 @@ function capitalize(text: string) {
 /** Chữ cho thông báo đẩy: tin nhắn hiện nội dung tin như ứng dụng chat, còn lại là câu chính kèm trích dẫn nếu có. */
 export function notificationPushText(item: Pick<NotificationItem, "kind" | "count" | "actor" | "ref" | "snippet">, locale: Locale) {
   if (item.kind === "message") {
-    if (item.ref.groupName) return { title: item.ref.groupName, body: `${item.actor.displayName}: ${item.snippet}` };
-    return { title: item.actor.displayName, body: item.snippet };
+    // Tin chỉ có ảnh thì không có chữ để trích, báo là đã gửi ảnh.
+    const body = item.snippet || (locale === "en" ? "Sent a photo" : "Đã gửi một ảnh");
+    if (item.ref.groupName) return { title: item.ref.groupName, body: `${item.actor.displayName}: ${body}` };
+    return { title: item.actor.displayName, body };
   }
   return { title: notificationSentence(item, locale), body: item.snippet };
 }

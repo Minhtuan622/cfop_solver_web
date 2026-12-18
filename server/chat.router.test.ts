@@ -47,6 +47,8 @@ const account = (id: number, messagePolicy: Policy = "everyone") => ({
 const direct: db.ConversationRow = { id: 7, kind: "direct", accountA: 1, accountB: 2, groupId: null };
 const groupChat: db.ConversationRow = { id: 8, kind: "group", accountA: null, accountB: null, groupId: 5 };
 let policy: Policy;
+/** Ảnh PNG 1x1 thật, để kiểm tra định dạng ảnh đi qua được. */
+const PNG = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -84,7 +86,7 @@ describe("direct chat", () => {
 
   it("sends trimmed text and tells both people", async () => {
     await caller(1).chat.send({ conversationId: 7, content: "  chào 👋  " });
-    expect(mocked.insertChatMessage).toHaveBeenCalledWith(7, 1, "chào 👋");
+    expect(mocked.insertChatMessage).toHaveBeenCalledWith(7, 1, "chào 👋", null);
     expect(published).toHaveBeenCalledWith([1, 2], "message", 7);
   });
 
@@ -121,6 +123,42 @@ describe("direct chat", () => {
     expect(published).toHaveBeenCalledWith([1, 2], "read", 7);
     mocked.findChatMessage.mockResolvedValue({ id: 51, conversationId: 9, accountId: 2, content: "x", createdAt: new Date(0) });
     await expect(caller(1).chat.markRead({ conversationId: 7, messageId: 51 })).rejects.toMatchObject({ code: "NOT_FOUND" });
+  });
+
+  it("sends a photo without text and checks the file", async () => {
+    await caller(1).chat.send({ conversationId: 7, content: "", image: { dataUrl: PNG, width: 1, height: 1 } });
+    expect(mocked.insertChatMessage).toHaveBeenCalledWith(7, 1, "", expect.objectContaining({ image: PNG, width: 1, height: 1 }));
+    const token = mocked.insertChatMessage.mock.calls[0]![3]!.token;
+    expect(token).toMatch(/^[A-Za-z0-9_-]{16,32}$/);
+    await expect(caller(1).chat.send({ conversationId: 7, content: "", image: { dataUrl: "data:image/png;base64,aGVsbG8=", width: 1, height: 1 } }))
+      .rejects.toMatchObject({ code: "BAD_REQUEST" });
+    expect(mocked.insertChatMessage).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows photos through the guarded route and blanks recalled messages", async () => {
+    mocked.listChatMessages.mockResolvedValue([
+      { id: 61, conversationId: 7, author: { ...account(2), isPrivate: false }, content: "", hidden: false, recalled: false, image: { token: "abcdefghijklmnopqrstuv", width: 4, height: 3 }, createdAt: new Date(0) },
+      { id: 60, conversationId: 7, author: { ...account(1), isPrivate: false }, content: "", hidden: false, recalled: true, image: null, createdAt: new Date(0) },
+    ]);
+    const page = await caller(1).chat.messages({ conversationId: 7 });
+    expect(page.messages[0]).toMatchObject({ image: { url: "/api/chat-image/abcdefghijklmnopqrstuv", width: 4, height: 3 }, recalled: false });
+    expect(page.messages[1]).toMatchObject({ image: null, recalled: true, content: "" });
+  });
+
+  it("lets only the sender recall a message, once", async () => {
+    const message = { id: 70, conversationId: 7, accountId: 1, content: "x", hiddenAt: null, recalledAt: null, createdAt: new Date(0) };
+    mocked.findChatMessage.mockResolvedValue(message);
+    mocked.recallChatMessage.mockResolvedValue({ keptForReview: false });
+    await expect(caller(2).chat.recall({ messageId: 70 })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(caller(3).chat.recall({ messageId: 70 })).rejects.toMatchObject({ code: "NOT_FOUND" });
+    await expect(caller(1).chat.recall({ messageId: 70 })).resolves.toEqual({ success: true });
+    expect(mocked.recallChatMessage).toHaveBeenCalledWith({ id: 70, conversationId: 7, accountId: 1 });
+    expect(published).toHaveBeenCalledWith([1, 2], "message", 7);
+    mocked.findChatMessage.mockResolvedValue({ ...message, recalledAt: new Date() });
+    await expect(caller(1).chat.recall({ messageId: 70 })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    mocked.findChatMessage.mockResolvedValue(null);
+    await expect(caller(1).chat.recall({ messageId: 70 })).rejects.toMatchObject({ code: "NOT_FOUND" });
+    expect(mocked.recallChatMessage).toHaveBeenCalledTimes(1);
   });
 
   it("returns what others have read for the seen line", async () => {

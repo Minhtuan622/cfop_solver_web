@@ -6,10 +6,12 @@ import {
   cfopFeedComments,
   cfopFeedPosts,
   cfopGroups,
+  cfopMessageImages,
   cfopMessages,
   cfopNotifications,
   cfopSocialReports,
 } from "../../drizzle/schema";
+import { chatImageUrl } from "../../shared/chat";
 import { requireDb } from "./core";
 import { sessionAccountCache } from "./account";
 import { countersTouchedBy, recountPostComments } from "./counters";
@@ -169,6 +171,10 @@ export type ReportTargetPreview = {
   chatGroup?: string | null;
   /** Tin nhắn: cuộc trò chuyện chứa nó, để xoá thông báo hay báo cho người đang mở chat. */
   conversationId?: number | null;
+  /** Tin nhắn: ảnh đính kèm (quản trị viên mở được dù tin đã ẩn hay đã thu hồi lúc đang bị báo cáo). */
+  imageUrl?: string | null;
+  /** Tin nhắn: lúc người gửi thu hồi, nếu đã thu hồi. */
+  recalledAt?: Date | null;
   gone: boolean;
 };
 
@@ -186,10 +192,20 @@ export async function reportTargetPreviews(targets: readonly { targetType: strin
     commentIds.length ? db.select({ id: cfopFeedComments.id, authorId: cfopFeedComments.accountId, text: cfopFeedComments.content, postId: cfopFeedComments.postId, hiddenAt: cfopFeedComments.hiddenAt }).from(cfopFeedComments).where(inArray(cfopFeedComments.id, commentIds)) : [],
     groupIds.length ? db.select({ id: cfopGroups.id, authorId: cfopGroups.ownerId, name: cfopGroups.name, description: cfopGroups.description }).from(cfopGroups).where(inArray(cfopGroups.id, groupIds)) : [],
     messageIds.length
-      ? db.select({ id: cfopMessages.id, authorId: cfopMessages.accountId, text: cfopMessages.content, hiddenAt: cfopMessages.hiddenAt, conversationId: cfopMessages.conversationId, groupName: cfopGroups.name })
+      ? db.select({
+        id: cfopMessages.id,
+        authorId: cfopMessages.accountId,
+        text: cfopMessages.content,
+        hiddenAt: cfopMessages.hiddenAt,
+        recalledAt: cfopMessages.recalledAt,
+        conversationId: cfopMessages.conversationId,
+        groupName: cfopGroups.name,
+        imageToken: cfopMessageImages.token,
+      })
         .from(cfopMessages)
         .innerJoin(cfopConversations, eq(cfopConversations.id, cfopMessages.conversationId))
         .leftJoin(cfopGroups, eq(cfopGroups.id, cfopConversations.groupId))
+        .leftJoin(cfopMessageImages, eq(cfopMessageImages.messageId, cfopMessages.id))
         .where(inArray(cfopMessages.id, messageIds))
       : [],
   ]);
@@ -214,6 +230,8 @@ export async function reportTargetPreviews(targets: readonly { targetType: strin
       postId: null,
       chatGroup: row.groupName ?? null,
       conversationId: row.conversationId,
+      imageUrl: row.imageToken ? chatImageUrl(row.imageToken) : null,
+      recalledAt: row.recalledAt,
       gone: false,
     });
   }
