@@ -38,7 +38,7 @@ jobs:
           pkill -f "tsx watch" || true; sleep 3
       - name: Before shots
         run: |
-          git checkout origin/main -- client server shared drizzle e2e
+          git checkout $(git merge-base HEAD origin/main) -- client server shared drizzle e2e
           (pnpm dev > dev-before.log 2>&1 &)
           npx wait-on -t 180000 http://127.0.0.1:3000 || (tail -50 dev-before.log; exit 1)
           SHOT_MODE=before node tmp-shots/chat-mute-shots.mjs
