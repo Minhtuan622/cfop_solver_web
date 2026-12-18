@@ -267,6 +267,7 @@ export function ChatThread({
     if (list && stickToBottom.current) list.scrollTop = list.scrollHeight;
   }, [newestId]);
 
+  const listReady = Boolean(thread.data && messages.data) && !thread.isError && !messages.isError;
   // Ảnh trong tin tải xong sau khi đã cuộn, hoặc khung chat đổi cỡ (thêm ảnh chờ gửi, bàn phím điện thoại)
   // thì vẫn giữ ở cuối nếu người dùng đang ở cuối.
   useEffect(() => {
@@ -282,7 +283,7 @@ export function ChatThread({
       list.removeEventListener("load", stick, true);
       observer?.disconnect();
     };
-  }, [thread.isError, messages.isError]);
+  }, [listReady]);
 
   const onScroll = () => {
     const list = listRef.current;
