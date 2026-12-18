@@ -1,4 +1,5 @@
 import { and, desc, eq, gte, inArray, isNull, like, or, sql, type SQL } from "drizzle-orm";
+import type { AnyMySqlColumn } from "drizzle-orm/mysql-core";
 import { cfopAccounts, cfopSocialBlocks, cfopSocialFollows, cfopSocialFriendRequests, cfopSocialFriendships, cfopSocialReports } from "../../drizzle/schema";
 import { requireDb } from "./core";
 import { effectiveAvatarUrl } from "./accountSelectors";
@@ -233,8 +234,25 @@ export function prefixPattern(query: string) {
 }
 
 /**
+ * Cụm từ cho MATCH ... AGAINST (IN BOOLEAN MODE) trên index FULLTEXT ngram: bọc trong ngoặc kép để tìm
+ * đúng cả cụm chữ liền nhau. Index ngram cắt chữ thành từng cặp 2 ký tự, nên dưới 2 ký tự (không kể
+ * khoảng trắng) thì không tìm được bằng index, trả null để bên gọi chỉ tìm theo đầu tên.
+ */
+export function fulltextPhrase(query: string) {
+  const text = query.replace(/"/g, " ").replace(/\s+/g, " ").trim();
+  if (text.replace(/\s/g, "").length < 2) return null;
+  return `"${text}"`;
+}
+
+/** Điều kiện chữ nằm ở đâu đó trong cột, đi theo index FULLTEXT ngram thay vì LIKE '%...%' quét cả bảng. */
+export function containsText(column: AnyMySqlColumn, query: string): SQL | null {
+  const phrase = fulltextPhrase(query);
+  return phrase ? sql`match(${column}) against (${phrase} in boolean mode)` : null;
+}
+
+/**
  * Tìm người theo tên hoặc WCA ID. Lần đầu tìm theo đầu tên (đi theo index displayName), chỉ khi chưa đủ
- * kết quả mới tìm chữ nằm giữa tên, nên phần lớn lượt tìm không phải quét cả bảng tài khoản.
+ * kết quả mới tìm chữ nằm giữa tên qua index FULLTEXT ngram, nên không lượt tìm nào phải quét cả bảng tài khoản.
  */
 export async function searchSocialAccounts(query: string, viewerId: number | null, limit = 20) {
   const db = await requireDb();
@@ -255,7 +273,9 @@ export async function searchSocialAccounts(query: string, viewerId: number | nul
   const first = await run(byPrefix, limit);
   if (first.length >= limit || !text) return first;
   const seen = new Set(first.map(row => row.id));
-  const more = await run(and(like(cfopAccounts.displayName, likePattern(text)), sql`${cfopAccounts.displayName} not like ${prefixPattern(text)}`), limit - first.length);
+  const contains = containsText(cfopAccounts.displayName, text);
+  if (!contains) return first;
+  const more = await run(and(contains, sql`${cfopAccounts.displayName} not like ${prefixPattern(text)}`), limit - first.length);
   return [...first, ...more.filter(row => !seen.has(row.id))];
 }
 
