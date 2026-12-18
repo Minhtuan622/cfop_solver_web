@@ -16,3 +16,4 @@ export * from "./db/suggestions";
 export * from "./db/admin";
 export * from "./db/ohChallenge";
 export * from "./db/counters";
+export * from "./db/images";

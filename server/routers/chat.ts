@@ -32,6 +32,7 @@ import { queueNotification } from "../services/notifications";
 import { notificationGroupKey } from "../../shared/notifications";
 import { FEED_IMAGE_MAX_DATA_URL_LENGTH, FEED_REACTIONS, emptyReactionCounts } from "../../shared/feed";
 import { FEED_IMAGE_INVALID_MESSAGE, FEED_IMAGE_TOO_LARGE_MESSAGE, checkFeedImage, newFeedImageToken } from "../services/feedImage";
+import { storeImage } from "../services/imageStore";
 
 const CONVERSATION_NOT_FOUND = "Không tìm thấy cuộc trò chuyện này.";
 const PERSON_NOT_FOUND = "Không tìm thấy người này.";
@@ -214,6 +215,7 @@ export const chatRouter = router({
       }
       const access = await accessConversation(input.conversationId, me);
       if (access.other && !access.other.canSend) throw new TRPCError({ code: "FORBIDDEN", message: CANNOT_SEND });
+      if (image) image = { ...image, image: await storeImage("chat", image.token, image.image) };
       const message = await insertChatMessage(input.conversationId, me, content, image);
       const audience = await conversationAudience(access.conversation);
       publishChatEvent(audience, "message", input.conversationId, { id: me, name: ctx.cfopAccount.displayName });

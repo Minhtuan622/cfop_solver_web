@@ -53,6 +53,7 @@ import {
 } from "../db";
 import { shareRecord } from "../services/feedAchievements";
 import { FEED_IMAGE_INVALID_MESSAGE, FEED_IMAGE_TOO_LARGE_MESSAGE, checkFeedImage, feedImageUrl, newFeedImageToken } from "../services/feedImage";
+import { storeImage } from "../services/imageStore";
 import { queueNotification } from "../services/notifications";
 import { cfopAccountProcedure, publicProcedure, rateLimitMiddleware, router } from "../_core/trpc";
 
@@ -110,6 +111,11 @@ function prepareImages(images: z.infer<typeof newImages>) {
       throw new TRPCError({ code: "BAD_REQUEST", message: check.reason === "tooLarge" ? FEED_IMAGE_TOO_LARGE_MESSAGE : FEED_IMAGE_INVALID_MESSAGE });
     return { token: newFeedImageToken(), image: image.dataUrl, width: image.width, height: image.height };
   });
+}
+
+/** Đưa ảnh đã kiểm lên kho ảnh (R2 khi đã cấu hình), ngay trước khi ghi vào MySQL. */
+async function uploadImages(images: ReturnType<typeof prepareImages>) {
+  return Promise.all(images.map(async image => ({ ...image, image: await storeImage("feed", image.token, image.image) })));
 }
 
 function presentImages(images: { id: number; token: string; width: number; height: number }[]) {
@@ -244,7 +250,7 @@ export const feedRouter = router({
       });
       if (id === null) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
       try {
-        if (images.length) await replaceFeedImages(id, [], images);
+        if (images.length) await replaceFeedImages(id, [], await uploadImages(images));
         if (input.poll) await insertFeedPoll(id, input.poll);
       } catch (error) {
         // Lưu ảnh hay bình chọn hỏng thì bỏ luôn bài, để không còn bài thiếu phần đính kèm.
@@ -277,7 +283,7 @@ export const feedRouter = router({
         throw new TRPCError({ code: "BAD_REQUEST", message: EMPTY_POST });
       const added = prepareImages(input.images);
       const imagesChanged = added.length > 0 || keep.length !== current.length || keep.some((id, index) => current[index]?.id !== id);
-      if (imagesChanged) await replaceFeedImages(post.id, keep, added);
+      if (imagesChanged) await replaceFeedImages(post.id, keep, await uploadImages(added));
       if (imagesChanged || input.text !== post.text) await updateFeedPostText(post.id, input.text);
       return { success: true } as const;
     }),
