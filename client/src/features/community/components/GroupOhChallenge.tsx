@@ -132,7 +132,9 @@ export function GroupOhChallenge({ groupId }: { groupId: number }) {
                     <PersonAvatar name={row.person.displayName} url={row.person.avatarUrl} />
                     <span className="min-w-0">
                       <span className="block truncate text-sm font-semibold text-ink">{row.isMe ? t("friends.board.you") : row.person.displayName}</span>
-                      <span className="block truncate text-xs tabular-nums text-muted">{row.attempts.map(ohAttemptLabel).join("  ")}</span>
+                      <span className="flex flex-wrap gap-x-2 text-xs tabular-nums text-muted">
+                        {row.attempts.map((attempt, index) => <span key={index}>{ohAttemptLabel(attempt)}</span>)}
+                      </span>
                     </span>
                   </Link>
                   <span className="shrink-0 text-right">
