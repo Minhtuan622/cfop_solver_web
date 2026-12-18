@@ -8,6 +8,10 @@ export const LARGE_BODY_LIMIT = "4mb";
 
 const LARGE_BODY_PROCEDURES = ["cfopAccount.cloudState.save", "cfopAccount.background.save", "cfopAccount.avatar.save"] as const;
 
+/** Đăng hay sửa bài kèm tối đa 4 ảnh, mỗi ảnh tới 800 KB (base64 dài hơn khoảng 4/3). */
+export const FEED_BODY_LIMIT = "5mb";
+const FEED_BODY_PROCEDURES = ["feed.create", "feed.edit"] as const;
+
 const TRPC_PROCEDURES_PREFIX = "/api/trpc/";
 
 export const OVERSIZED_BODY_MESSAGE = "Dữ liệu gửi lên quá lớn.";
@@ -15,6 +19,8 @@ export const OVERSIZED_BODY_MESSAGE = "Dữ liệu gửi lên quá lớn.";
 export function jsonBodyLimit(path: string | undefined): string {
   if (!path || !path.startsWith(TRPC_PROCEDURES_PREFIX)) return DEFAULT_BODY_LIMIT;
   const procedures = path.slice(TRPC_PROCEDURES_PREFIX.length).split(",");
+  if (procedures.some((procedure) => FEED_BODY_PROCEDURES.includes(procedure as (typeof FEED_BODY_PROCEDURES)[number])))
+    return FEED_BODY_LIMIT;
   return procedures.some((procedure) => LARGE_BODY_PROCEDURES.includes(procedure as (typeof LARGE_BODY_PROCEDURES)[number]))
     ? LARGE_BODY_LIMIT
     : DEFAULT_BODY_LIMIT;

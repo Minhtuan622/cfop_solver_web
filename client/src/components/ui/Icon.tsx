@@ -58,6 +58,7 @@ import {
   History as HistoryGlyph,
   House as HomeGlyph,
   ImageDown as ImageDownGlyph,
+  ImagePlus as ImagePlusGlyph,
   Info as InfoGlyph,
   Languages as TranslateGlyph,
   Link2 as Link2Glyph,
@@ -180,6 +181,7 @@ export const Grid = icon(GridGlyph);
 export const History = icon(HistoryGlyph);
 export const Home = icon(HomeGlyph);
 export const ImageDown = icon(ImageDownGlyph);
+export const ImagePlus = icon(ImagePlusGlyph);
 export const Info = icon(InfoGlyph);
 export const Link2 = icon(Link2Glyph);
 export const ListUl = icon(ListUlGlyph);

@@ -46,7 +46,7 @@ const BOOTSTRAP_EXACT = new Set([
   "clearfix", "h1", "h2", "h3", "h4", "h5", "h6",
 ]);
 
-const TAILWIND_PREFIXES = ["col-span-", "col-start-", "col-end-", "leading-", "placeholder"];
+const TAILWIND_PREFIXES = ["col-span-", "col-start-", "col-end-", "row-span-", "row-start-", "row-end-", "leading-", "placeholder"];
 
 const DEAD_CLASSES = [
   "sticky-xl-top",

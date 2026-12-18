@@ -36,6 +36,8 @@ function postRow(id: number, extra: Partial<db.FeedPostRow> = {}): db.FeedPostRo
     details: { record: "single", eventId: "333", valueMs: 9840 },
     text: "",
     createdAt: new Date("2026-12-17T08:00:00Z"),
+    editedAt: null,
+    images: [],
     author,
     likeCount: 2,
     commentCount: 1,
@@ -109,6 +111,76 @@ describe("writing posts", () => {
     await expect(caller(9).feed.delete({ postId: 3 })).rejects.toMatchObject({ code: "FORBIDDEN" });
     await caller(5).feed.delete({ postId: 3 });
     expect(mocked.deleteFeedPost).toHaveBeenCalledWith(3);
+  });
+});
+
+// Ảnh WebP nhỏ nhất hợp lệ về chữ ký file: "RIFF" + 4 byte + "WEBP" + phần còn lại.
+const webp = `data:image/webp;base64,${Buffer.concat([Buffer.from("RIFF"), Buffer.alloc(4), Buffer.from("WEBPVP8 "), Buffer.alloc(8)]).toString("base64")}`;
+const photo = { dataUrl: webp, width: 1600, height: 1200 };
+
+describe("photos and edits", () => {
+  it("posts photos without text and keeps their order", async () => {
+    mocked.insertFeedPost.mockResolvedValue(12);
+    await expect(caller(9).feed.create({ text: "", images: [photo, { ...photo, width: 900 }] })).resolves.toEqual({ id: 12 });
+    const [postId, keep, added] = mocked.replaceFeedImages.mock.calls[0]!;
+    expect(postId).toBe(12);
+    expect(keep).toEqual([]);
+    expect(added.map(image => image.width)).toEqual([1600, 900]);
+    expect(new Set(added.map(image => image.token)).size).toBe(2);
+  });
+
+  it("refuses a fifth photo and files that are not images", async () => {
+    await expect(caller(9).feed.create({ text: "a", images: Array(5).fill(photo) })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    await expect(caller(9).feed.create({ text: "a", images: [{ ...photo, dataUrl: "data:image/png;base64,PHN2Zz4=" }] }))
+      .rejects.toThrow("Ảnh đính kèm không hợp lệ. Hãy chọn ảnh JPG, PNG hoặc WebP.");
+    expect(mocked.insertFeedPost).not.toHaveBeenCalled();
+  });
+
+  it("drops the post when its photos fail to save", async () => {
+    mocked.insertFeedPost.mockResolvedValue(12);
+    mocked.replaceFeedImages.mockRejectedValueOnce(new Error("db down"));
+    await expect(caller(9).feed.create({ text: "", images: [photo] })).rejects.toThrow();
+    expect(mocked.deleteFeedPost).toHaveBeenCalledWith(12);
+  });
+
+  it("lists photos as image URLs and says when a post was edited", async () => {
+    const editedAt = new Date("2026-12-18T01:00:00Z");
+    mocked.listFeedPosts.mockResolvedValue([postRow(1, { editedAt, images: [{ id: 3, token: "abcdefghijklmnopqrstuvwx", width: 800, height: 600 }] })]);
+    const { posts } = await caller(9).feed.explore({});
+    expect(posts[0]).toMatchObject({ editedAt, canEdit: false, images: [{ id: 3, url: "/api/feed-image/abcdefghijklmnopqrstuvwx", width: 800, height: 600 }] });
+  });
+
+  it("lets the author edit text and photos, keeping chosen old photos", async () => {
+    mocked.findFeedPost.mockResolvedValue({ id: 7, accountId: 9, kind: "text", text: "cũ", hiddenAt: null } as never);
+    mocked.listFeedImages.mockResolvedValue(new Map([[7, [{ id: 1, token: "a", width: 1, height: 1 }, { id: 2, token: "b", width: 1, height: 1 }]]]));
+    await caller(9).feed.edit({ postId: 7, text: " mới ", keepImageIds: [2, 99], images: [photo] });
+    const [postId, keep, added] = mocked.replaceFeedImages.mock.calls[0]!;
+    expect([postId, keep, added.length]).toEqual([7, [2], 1]);
+    expect(mocked.updateFeedPostText).toHaveBeenCalledWith(7, "mới");
+  });
+
+  it("does not touch photos when only the text changes", async () => {
+    mocked.findFeedPost.mockResolvedValue({ id: 7, accountId: 9, kind: "pb", text: "cũ", hiddenAt: null } as never);
+    mocked.listFeedImages.mockResolvedValue(new Map([[7, [{ id: 1, token: "a", width: 1, height: 1 }]]]));
+    await caller(9).feed.edit({ postId: 7, text: "", keepImageIds: [1] });
+    expect(mocked.replaceFeedImages).not.toHaveBeenCalled();
+    expect(mocked.updateFeedPostText).toHaveBeenCalledWith(7, "");
+  });
+
+  it("refuses edits from anyone but the author, and empty text posts", async () => {
+    mocked.findFeedPost.mockResolvedValue({ id: 7, accountId: 5, kind: "text", text: "cũ", hiddenAt: null } as never);
+    mocked.listFeedImages.mockResolvedValue(new Map());
+    await expect(caller(9).feed.edit({ postId: 7, text: "chen ngang" })).rejects.toThrow("Bạn chỉ sửa được bài và bình luận của mình.");
+    await expect(caller(5).feed.edit({ postId: 7, text: "" })).rejects.toThrow("Hãy viết gì đó hoặc thêm ảnh trước khi đăng.");
+    expect(mocked.updateFeedPostText).not.toHaveBeenCalled();
+  });
+
+  it("lets only the author edit a comment", async () => {
+    mocked.findFeedComment.mockResolvedValue({ id: 4, postId: 1, accountId: 9, content: "cũ", hiddenAt: null } as never);
+    await caller(9).feed.editComment({ commentId: 4, content: " sửa rồi " });
+    expect(mocked.updateFeedComment).toHaveBeenCalledWith(4, "sửa rồi");
+    await expect(caller(5).feed.editComment({ commentId: 4, content: "của tôi" })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    expect(mocked.updateFeedComment).toHaveBeenCalledTimes(1);
   });
 });
 
