@@ -14,3 +14,4 @@ export * from "./db/chat";
 export * from "./db/notifications";
 export * from "./db/suggestions";
 export * from "./db/admin";
+export * from "./db/ohChallenge";

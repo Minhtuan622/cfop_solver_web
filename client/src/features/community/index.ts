@@ -18,3 +18,4 @@ export * from "./lib/useChatEvents";
 export * from "./lib/chatDock";
 export * from "./components/ChatDock";
 export * from "./components/ChatMenu";
+export * from "./components/GroupOhChallenge";

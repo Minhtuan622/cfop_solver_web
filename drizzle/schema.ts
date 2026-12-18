@@ -204,6 +204,24 @@ export const cfopDailyWeekBests = mysqlTable("cfop_daily_week_bests", {
   days: int("days").notNull().default(1),
 }, (table) => [uniqueIndex("cfop_daily_week_bests_account_week_event_unique").on(table.accountId, table.weekStart, table.eventId), index("cfop_daily_week_bests_rank_idx").on(table.weekStart, table.eventId, table.bestMs, table.accountId)]);
 
+/**
+ * Kết quả thử thách 3x3 OH hằng tuần: mỗi tài khoản một lượt nộp 5 lần giải cho mỗi tuần. Nhóm nào cũng xếp hạng
+ * từ bảng này theo thành viên của nhóm, nên nộp một lần là hiện ở mọi nhóm mình đang ở.
+ */
+export const cfopOhWeeklyResults = mysqlTable("cfop_oh_weekly_results", {
+  id: int("id").autoincrement().primaryKey(),
+  accountId: int("accountId").notNull().references(() => cfopAccounts.id, { onDelete: "cascade" }),
+  weekStart: varchar("weekStart", { length: 10 }).notNull(),
+  attempts: json("attempts").notNull(),
+  /** Ao5; DNF lưu số lớn nhất để xếp cuối. */
+  averageMs: int("averageMs").notNull(),
+  bestMs: int("bestMs").notNull(),
+  submittedAt: timestamp("submittedAt").defaultNow().notNull(),
+}, (table) => [
+  uniqueIndex("cfop_oh_weekly_results_week_account_unique").on(table.weekStart, table.accountId),
+  index("cfop_oh_weekly_results_rank_idx").on(table.weekStart, table.averageMs, table.bestMs, table.accountId),
+]);
+
 export const cfopDailyScrambles = mysqlTable("cfop_daily_scrambles", {
   id: int("id").autoincrement().primaryKey(),
   dateKey: varchar("dateKey", { length: 10 }).notNull(),

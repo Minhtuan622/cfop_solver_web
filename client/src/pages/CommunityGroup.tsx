@@ -20,6 +20,7 @@ import {
   GroupLeaderboard,
   GroupChat,
   GroupMembers,
+  GroupOhChallenge,
   ReportDialog,
   useChatEvents,
 } from "@/features/community";
@@ -215,7 +216,12 @@ export default function CommunityGroup() {
               </>
             ) : null}
             {tab === "ranking" ? (
-              signedIn ? <GroupLeaderboard groupId={groupId} /> : <EmptyState flat title={t("groups.board.signIn")} />
+              signedIn ? (
+                <>
+                  <GroupOhChallenge groupId={groupId} />
+                  <GroupLeaderboard groupId={groupId} />
+                </>
+              ) : <EmptyState flat title={t("groups.board.signIn")} />
             ) : null}
             {tab === "chat" ? (
               role ? <GroupChat groupId={groupId} live={chatLive} /> : <EmptyState flat icon={<MessageCircle />} title={t("chat.group.joinTitle")} description={t("chat.group.joinDetail")} />
