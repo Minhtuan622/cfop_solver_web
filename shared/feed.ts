@@ -18,6 +18,13 @@ export const FEED_STREAK_MILESTONES = [7, 30, 100, 365] as const;
 
 export const FEED_TEXT_MAX = 500;
 export const FEED_COMMENT_MAX = 500;
+/** Số ảnh tối đa đính kèm một bài. */
+export const FEED_IMAGES_MAX = 4;
+/** Mỗi ảnh sau khi trình duyệt thu nhỏ (cạnh dài tối đa 1600px) và nén lại. */
+export const FEED_IMAGE_MAX_BYTES = 800 * 1024;
+export const FEED_IMAGE_MAX_DATA_URL_LENGTH = Math.ceil(FEED_IMAGE_MAX_BYTES / 3) * 4 + 64;
+/** Cạnh dài ảnh trình duyệt thu về trước khi gửi. */
+export const FEED_IMAGE_LONG_SIDE = 1600;
 
 export type FeedPbDetails = { record: FeedRecordKey; eventId: TimerEventId; valueMs: number };
 export type FeedCompetitionDetails = { roomName: string; eventId: string; format: string; rank: number; players: number; scoreMs: number | null };

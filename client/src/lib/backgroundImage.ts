@@ -236,7 +236,7 @@ export function sizeOf(image: ImageBitmap | HTMLImageElement): { width: number; 
     : { width: image.width, height: image.height };
 }
 
-function draw(image: ImageBitmap | HTMLImageElement, longSide: number): HTMLCanvasElement {
+export function draw(image: ImageBitmap | HTMLImageElement, longSide: number): HTMLCanvasElement {
   const { width, height } = sizeOf(image);
   const scale = Math.min(1, longSide / Math.max(width, height));
   const canvas = document.createElement("canvas");

@@ -348,11 +348,30 @@ export const cfopFeedPosts = mysqlTable("cfop_feed_posts", {
   // Bài đăng trong một nhóm; null là bài trên trang cá nhân. Bài trong nhóm chỉ hiện ở bảng tin của nhóm.
   groupId: int("groupId").references(() => cfopGroups.id, { onDelete: "cascade" }),
   hiddenAt: timestamp("hiddenAt"),
+  // Lần cuối tác giả sửa lời nhắn hay ảnh; null là chưa sửa.
+  editedAt: timestamp("editedAt"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 }, (table) => [
   index("cfop_feed_posts_account_idx").on(table.accountId, table.id),
   index("cfop_feed_posts_group_idx").on(table.groupId, table.id),
   uniqueIndex("cfop_feed_posts_dedupe_unique").on(table.accountId, table.dedupeKey),
+]);
+
+/**
+ * Ảnh đính kèm bài trên bảng tin (tối đa 4 ảnh một bài), lưu dạng data URL như ảnh đại diện.
+ * token ngẫu nhiên nằm trong URL /api/feed-image/:token nên không đoán được ảnh của bài riêng tư.
+ */
+export const cfopFeedPostImages = mysqlTable("cfop_feed_post_images", {
+  id: int("id").autoincrement().primaryKey(),
+  postId: int("postId").notNull().references(() => cfopFeedPosts.id, { onDelete: "cascade" }),
+  position: int("position").notNull(),
+  token: varchar("token", { length: 32 }).notNull().unique(),
+  image: mediumtext("image").notNull(),
+  width: int("width").notNull(),
+  height: int("height").notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+}, (table) => [
+  index("cfop_feed_post_images_post_idx").on(table.postId, table.position),
 ]);
 
 export const cfopFeedLikes = mysqlTable("cfop_feed_likes", {
@@ -370,6 +389,7 @@ export const cfopFeedComments = mysqlTable("cfop_feed_comments", {
   accountId: int("accountId").notNull().references(() => cfopAccounts.id, { onDelete: "cascade" }),
   content: varchar("content", { length: 500 }).notNull(),
   hiddenAt: timestamp("hiddenAt"),
+  editedAt: timestamp("editedAt"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 }, (table) => [
   index("cfop_feed_comments_post_idx").on(table.postId, table.id),

@@ -2,6 +2,8 @@ import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import {
   FEED_COMMENT_MAX,
+  FEED_IMAGE_MAX_DATA_URL_LENGTH,
+  FEED_IMAGES_MAX,
   FEED_RECORD_EVENTS,
   FEED_RECORD_KEYS,
   FEED_TEXT_MAX,
@@ -24,11 +26,16 @@ import {
   isBlockedEitherWay,
   listFeedComments,
   listFeedPosts,
+  listFeedImages,
+  replaceFeedImages,
+  updateFeedComment,
+  updateFeedPostText,
   setFeedLike,
   hasFeedLike,
   type FeedPostRow,
 } from "../db";
 import { shareRecord } from "../services/feedAchievements";
+import { FEED_IMAGE_INVALID_MESSAGE, FEED_IMAGE_TOO_LARGE_MESSAGE, checkFeedImage, feedImageUrl, newFeedImageToken } from "../services/feedImage";
 import { queueNotification } from "../services/notifications";
 import { cfopAccountProcedure, publicProcedure, rateLimitMiddleware, router } from "../_core/trpc";
 
@@ -44,10 +51,35 @@ const JOIN_TO_POST = "Hãy vào nhóm để đăng bài.";
 const JOIN_TO_INTERACT = "Hãy vào nhóm để thích hoặc bình luận.";
 const COMMENT_NOT_FOUND = "Bình luận này không còn nữa.";
 const NOT_YOURS = "Bạn không có quyền xoá mục này.";
+const EDIT_NOT_YOURS = "Bạn chỉ sửa được bài và bình luận của mình.";
+const EMPTY_POST = "Hãy viết gì đó hoặc thêm ảnh trước khi đăng.";
+const TOO_MANY_IMAGES = "Mỗi bài có tối đa 4 ảnh.";
 
 const feedWrite = rateLimitMiddleware("feedWrite", () => "");
 const cursorInput = z.object({ cursor: z.number().int().positive().nullish() });
 const postInput = z.object({ postId: z.number().int().positive() });
+const postText = z.string().trim().max(FEED_TEXT_MAX, "Bài viết tối đa 500 ký tự.");
+const commentContent = z.string().trim().min(1, "Hãy viết gì đó trước khi gửi.").max(FEED_COMMENT_MAX, "Bình luận tối đa 500 ký tự.");
+const newImage = z.object({
+  dataUrl: z.string().max(FEED_IMAGE_MAX_DATA_URL_LENGTH, FEED_IMAGE_TOO_LARGE_MESSAGE),
+  width: z.number().int().min(1).max(8192),
+  height: z.number().int().min(1).max(8192),
+});
+const newImages = z.array(newImage).max(FEED_IMAGES_MAX, TOO_MANY_IMAGES).default([]);
+
+/** Kiểm từng ảnh mới (đúng định dạng, không quá cỡ) rồi gắn token để lưu. */
+function prepareImages(images: z.infer<typeof newImages>) {
+  return images.map(image => {
+    const check = checkFeedImage(image.dataUrl);
+    if (!check.ok)
+      throw new TRPCError({ code: "BAD_REQUEST", message: check.reason === "tooLarge" ? FEED_IMAGE_TOO_LARGE_MESSAGE : FEED_IMAGE_INVALID_MESSAGE });
+    return { token: newFeedImageToken(), image: image.dataUrl, width: image.width, height: image.height };
+  });
+}
+
+function presentImages(images: { id: number; token: string; width: number; height: number }[]) {
+  return images.map(image => ({ id: image.id, url: feedImageUrl(image.token), width: image.width, height: image.height }));
+}
 
 function present(rows: FeedPostRow[], viewerId: number | null, groupModerator = false) {
   return rows.map(row => ({
@@ -55,11 +87,15 @@ function present(rows: FeedPostRow[], viewerId: number | null, groupModerator = 
     author: row.author,
     achievement: parseFeedAchievement(row.kind, row.details),
     text: row.text,
+    images: presentImages(row.images),
     createdAt: row.createdAt,
+    editedAt: row.editedAt,
     likeCount: row.likeCount,
     commentCount: row.commentCount,
     likedByMe: row.likedByMe,
     mine: viewerId === row.author.id,
+    // Chỉ tác giả sửa được bài của mình.
+    canEdit: viewerId === row.author.id,
     // Chủ nhóm và quản trị viên xoá được bài trong nhóm.
     canDelete: viewerId === row.author.id || groupModerator,
   }));
@@ -123,20 +159,61 @@ export const feedRouter = router({
       return page(present(rows, viewerId, canManageGroup(role)), PAGE);
     }),
 
-  /** Đăng một lời nhắn (không ảnh, không link xem trước), lên trang cá nhân hoặc vào một nhóm mình đang ở. */
+  /** Đăng lời nhắn kèm tối đa 4 ảnh, lên trang cá nhân hoặc vào một nhóm mình đang ở. */
   create: cfopAccountProcedure
     .input(z.object({
-      text: z.string().trim().min(1, "Hãy viết gì đó trước khi đăng.").max(FEED_TEXT_MAX, "Bài viết tối đa 500 ký tự."),
+      text: postText,
+      images: newImages,
       groupId: z.number().int().positive().nullish(),
     }))
     .use(feedWrite)
     .mutation(async ({ ctx, input }) => {
       const me = ctx.cfopAccount.id;
+      if (!input.text && !input.images.length) throw new TRPCError({ code: "BAD_REQUEST", message: EMPTY_POST });
+      const images = prepareImages(input.images);
       if (input.groupId && !(await groupRole(input.groupId, me))) throw new TRPCError({ code: "FORBIDDEN", message: JOIN_TO_POST });
       if ((await countFeedPostsSince(me, "text", new Date(Date.now() - 24 * 60 * 60 * 1000))) >= MAX_TEXT_POSTS_PER_DAY)
         throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: "Bạn đã đăng quá nhiều bài hôm nay. Hãy thử lại vào ngày mai." });
       const id = await insertFeedPost({ accountId: me, kind: "text", details: null, text: input.text, dedupeKey: null, groupId: input.groupId ?? null });
+      if (id === null) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+      if (images.length) {
+        try {
+          await replaceFeedImages(id, [], images);
+        } catch (error) {
+          // Lưu ảnh hỏng thì bỏ luôn bài, để không còn bài thiếu ảnh.
+          await deleteFeedPost(id);
+          throw error;
+        }
+      }
       return { id };
+    }),
+
+  /**
+   * Tác giả sửa lời nhắn và ảnh: keepImageIds là ảnh cũ giữ lại (theo thứ tự mới), images là ảnh thêm vào sau.
+   * Bài thành tích vẫn giữ thành tích, chỉ đổi lời nhắn và ảnh.
+   */
+  edit: cfopAccountProcedure
+    .input(postInput.extend({
+      text: postText,
+      keepImageIds: z.array(z.number().int().positive()).max(FEED_IMAGES_MAX, TOO_MANY_IMAGES).default([]),
+      images: newImages,
+    }))
+    .use(feedWrite)
+    .mutation(async ({ ctx, input }) => {
+      const post = await findFeedPost(input.postId);
+      if (!post || post.hiddenAt) throw new TRPCError({ code: "NOT_FOUND", message: POST_NOT_FOUND });
+      if (post.accountId !== ctx.cfopAccount.id) throw new TRPCError({ code: "FORBIDDEN", message: EDIT_NOT_YOURS });
+      const current = (await listFeedImages([post.id])).get(post.id) ?? [];
+      const keep = [...new Set(input.keepImageIds)].filter(id => current.some(image => image.id === id));
+      if (keep.length + input.images.length > FEED_IMAGES_MAX) throw new TRPCError({ code: "BAD_REQUEST", message: TOO_MANY_IMAGES });
+      // Bài chỉ có lời nhắn thì sửa xong vẫn phải còn chữ hoặc ảnh; bài thành tích đã có thành tích.
+      if (post.kind === "text" && !input.text && !keep.length && !input.images.length)
+        throw new TRPCError({ code: "BAD_REQUEST", message: EMPTY_POST });
+      const added = prepareImages(input.images);
+      const imagesChanged = added.length > 0 || keep.length !== current.length || keep.some((id, index) => current[index]?.id !== id);
+      if (imagesChanged) await replaceFeedImages(post.id, keep, added);
+      if (imagesChanged || input.text !== post.text) await updateFeedPostText(post.id, input.text);
+      return { success: true } as const;
     }),
 
   /** Máy bấm giờ báo một PB mới; máy chủ chỉ đăng khi người dùng bật tự đăng thành tích. */
@@ -181,6 +258,7 @@ export const feedRouter = router({
       const comments = rows.map(row => ({
         ...row,
         mine: viewerId === row.author.id,
+        canEdit: viewerId === row.author.id,
         // Chủ bài, chủ nhóm và quản trị viên nhóm xoá được mọi bình luận trên bài.
         canDelete: viewerId !== null && (viewerId === row.author.id || viewerId === post.accountId || moderator),
       }));
@@ -188,7 +266,7 @@ export const feedRouter = router({
     }),
 
   comment: cfopAccountProcedure
-    .input(postInput.extend({ content: z.string().trim().min(1, "Hãy viết gì đó trước khi gửi.").max(FEED_COMMENT_MAX, "Bình luận tối đa 500 ký tự.") }))
+    .input(postInput.extend({ content: commentContent }))
     .use(feedWrite)
     .mutation(async ({ ctx, input }) => {
       const me = ctx.cfopAccount.id;
@@ -216,6 +294,18 @@ export const feedRouter = router({
           throw new TRPCError({ code: "FORBIDDEN", message: NOT_YOURS });
       }
       await deleteFeedComment(comment.id);
+      return { success: true } as const;
+    }),
+
+  /** Tác giả sửa bình luận của mình. */
+  editComment: cfopAccountProcedure
+    .input(z.object({ commentId: z.number().int().positive(), content: commentContent }))
+    .use(feedWrite)
+    .mutation(async ({ ctx, input }) => {
+      const comment = await findFeedComment(input.commentId);
+      if (!comment || comment.hiddenAt) throw new TRPCError({ code: "NOT_FOUND", message: COMMENT_NOT_FOUND });
+      if (comment.accountId !== ctx.cfopAccount.id) throw new TRPCError({ code: "FORBIDDEN", message: EDIT_NOT_YOURS });
+      if (input.content !== comment.content) await updateFeedComment(comment.id, input.content);
       return { success: true } as const;
     }),
 });

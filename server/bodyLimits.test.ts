@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { AddressInfo } from "node:net";
 import express from "express";
 import { createServer, type Server } from "node:http";
-import { DEFAULT_BODY_LIMIT, LARGE_BODY_LIMIT, applyBodyLimits, jsonBodyLimit } from "./_core/bodyLimits";
+import { DEFAULT_BODY_LIMIT, FEED_BODY_LIMIT, LARGE_BODY_LIMIT, applyBodyLimits, jsonBodyLimit } from "./_core/bodyLimits";
 
 describe("the body limit of a request path", () => {
   it("stays small for every route that carries no user content", () => {
@@ -17,6 +17,12 @@ describe("the body limit of a request path", () => {
     expect(jsonBodyLimit("/api/trpc/cfopAccount.cloudState.save")).toBe(LARGE_BODY_LIMIT);
     expect(jsonBodyLimit("/api/trpc/cfopAccount.background.save")).toBe(LARGE_BODY_LIMIT);
     expect(jsonBodyLimit("/api/trpc/cfopAccount.avatar.save")).toBe(LARGE_BODY_LIMIT);
+  });
+
+  it("leaves room for four photos when posting or editing a post", () => {
+    expect(jsonBodyLimit("/api/trpc/feed.create")).toBe(FEED_BODY_LIMIT);
+    expect(jsonBodyLimit("/api/trpc/feed.edit")).toBe(FEED_BODY_LIMIT);
+    expect(jsonBodyLimit("/api/trpc/feed.comment")).toBe(DEFAULT_BODY_LIMIT);
   });
 
   it("raises the limit when a batched call names one large procedure", () => {
