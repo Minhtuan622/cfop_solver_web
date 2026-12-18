@@ -38,3 +38,26 @@ describe("mention helpers", () => {
     expect(splitMentions("hi @An Bình!", people)).toEqual([{ text: "hi " }, { text: "@An Bình", mention: people[1] }, { text: "!" }]);
   });
 });
+
+describe("solve posts", () => {
+  it("reads stored solve details and labels penalties", async () => {
+    const { parseFeedAchievement } = await import("@shared/feed");
+    const { feedSolveLabel } = await import("../components/FeedSolve");
+    const parsed = parseFeedAchievement("solve", { eventId: "333", elapsedMs: 9840, penalty: "DNF", scramble: "R U", solution: "", moves: 0, splits: [] });
+    expect(parsed).toMatchObject({ kind: "solve", penalty: "DNF" });
+    expect(parseFeedAchievement("solve", { eventId: "333", elapsedMs: 1, scramble: "<b>" }).kind).toBe("text");
+    expect(feedSolveLabel({ elapsedMs: 9840, penalty: "DNF" })).toBe("DNF(9.84)");
+    expect(feedSolveLabel({ elapsedMs: 9840, penalty: "+2" })).toBe("11.84+");
+  });
+
+  it("turns a timer history entry into per-phase splits", async () => {
+    const { solveFromHistory } = await import("../components/FeedSolve");
+    const solve = solveFromHistory({
+      id: "a", createdAt: 1, elapsedMs: 10000, inspectionMs: 0, input: "R U  F", inputKind: "scramble", moves: 40, penalty: "none",
+      solution: "R U R'", note: "", tags: [], eventId: "333",
+      phaseSplits: [{ phase: "Cross", markedAtMs: 2000, elapsedMs: 2000 }, { phase: "F2L", markedAtMs: 7000, elapsedMs: 7000 }],
+    });
+    expect(solve).toMatchObject({ scramble: "R U F", splits: [{ phase: "Cross", ms: 2000 }, { phase: "F2L", ms: 5000 }] });
+    expect(solveFromHistory({ id: "b", createdAt: 1, elapsedMs: 1, inspectionMs: 0, input: "x", inputKind: "state", moves: 0, penalty: "none", solution: "", note: "", tags: [], phaseSplits: [] })).toBeNull();
+  });
+});

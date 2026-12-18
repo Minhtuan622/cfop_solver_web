@@ -24,7 +24,7 @@ export const FEED_PAGE_SIZE = 20;
 /** Số bình luận mỗi lần tải. */
 export const COMMENT_PAGE_SIZE = 30;
 
-export type FeedPostKind = "pb" | "competition" | "streak" | "text";
+export type FeedPostKind = "pb" | "competition" | "streak" | "solve" | "text";
 export type FeedScope =
   | { kind: "home"; viewerId: number }
   | { kind: "explore"; viewerId: number | null }
@@ -340,10 +340,11 @@ export async function deleteFeedPost(postId: number) {
   await db.delete(cfopFeedPosts).where(eq(cfopFeedPosts.id, postId));
 }
 
-export async function countFeedPostsSince(accountId: number, kind: FeedPostKind, since: Date) {
+export async function countFeedPostsSince(accountId: number, kind: FeedPostKind | readonly FeedPostKind[], since: Date) {
   const db = await requireDb();
+  const kinds = typeof kind === "string" ? [kind] : [...kind];
   const rows = await db.select({ n: sql<number>`count(*)` }).from(cfopFeedPosts)
-    .where(and(eq(cfopFeedPosts.accountId, accountId), eq(cfopFeedPosts.kind, kind), sql`${cfopFeedPosts.createdAt} >= ${since}`));
+    .where(and(eq(cfopFeedPosts.accountId, accountId), inArray(cfopFeedPosts.kind, kinds), sql`${cfopFeedPosts.createdAt} >= ${since}`));
   return Number(rows[0]?.n ?? 0);
 }
 

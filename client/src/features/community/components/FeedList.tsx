@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import type { FeedSolveDetails } from "@shared/feed";
 import { FEED_TEXT_MAX } from "@shared/feed";
 import { Button } from "@/components/ui/Button";
 import { Textarea } from "@/components/ui/FormControls";
@@ -12,6 +13,7 @@ import { useTRPC } from "@/lib/trpc";
 import { FeedPost } from "./FeedPost";
 import { FeedImagePicker, draftPayload, type DraftImage } from "./FeedImages";
 import { PollDraftEditor, PollToggle, pollPayload, pollReady } from "./FeedPoll";
+import { SolveDraftPicker, SolveToggle } from "./FeedSolve";
 
 export type FeedSource =
   | { kind: "home" }
@@ -27,25 +29,28 @@ export function FeedComposer({ groupId }: { groupId?: number } = {}) {
   const [text, setText] = useState("");
   const [images, setImages] = useState<DraftImage[]>([]);
   const [poll, setPoll] = useState<string[] | null>(null);
+  // undefined: đóng; null: đang mở danh sách để chọn; còn lại là lần giải đã chọn.
+  const [solve, setSolve] = useState<FeedSolveDetails | null | undefined>(undefined);
   const create = useMutation(trpc.feed.create.mutationOptions({
     onSuccess: () => {
       setText("");
       setImages([]);
       setPoll(null);
+      setSolve(undefined);
       toast.success(t("feed.toast.posted"));
       void queryClient.invalidateQueries(trpc.feed.pathFilter());
     },
     onError: error => toast.error(errorMessage(error, t)),
   }));
   // Bình chọn cần câu hỏi ở ô lời nhắn và ít nhất 2 lựa chọn khác nhau.
-  const canPost = poll ? Boolean(text.trim()) && pollReady(poll) : Boolean(text.trim() || images.length);
+  const canPost = poll ? Boolean(text.trim()) && pollReady(poll) : Boolean(text.trim() || images.length || solve);
   return (
     <form
       className="flex flex-col gap-3 rounded-card bg-surface p-4 sm:p-5"
       onSubmit={event => {
         event.preventDefault();
         const value = text.trim();
-        if (canPost) create.mutate({ text: value, images: draftPayload(images).images, poll: pollPayload(poll), groupId: groupId ?? null });
+        if (canPost) create.mutate({ text: value, images: draftPayload(images).images, poll: pollPayload(poll), solve: solve ?? null, groupId: groupId ?? null });
       }}
     >
       <Textarea
@@ -58,6 +63,7 @@ export function FeedComposer({ groupId }: { groupId?: number } = {}) {
         onChange={event => setText(event.target.value)}
         disabled={create.isPending}
       />
+      {solve !== undefined ? <SolveDraftPicker value={solve} onChange={setSolve} disabled={create.isPending} /> : null}
       {poll ? (
         <PollDraftEditor id={groupId ? `feed-composer-poll-${groupId}` : "feed-composer-poll"} options={poll} onChange={setPoll} disabled={create.isPending} />
       ) : null}
@@ -66,7 +72,12 @@ export function FeedComposer({ groupId }: { groupId?: number } = {}) {
         images={images}
         onChange={setImages}
         disabled={create.isPending}
-        tools={<PollToggle active={poll !== null} disabled={create.isPending} onToggle={() => setPoll(current => (current ? null : ["", ""]))} />}
+        tools={
+          <>
+            <SolveToggle active={solve !== undefined} disabled={create.isPending} onToggle={() => setSolve(current => (current === undefined ? null : undefined))} />
+            <PollToggle active={poll !== null} disabled={create.isPending} onToggle={() => setPoll(current => (current ? null : ["", ""]))} />
+          </>
+        }
         actions={
           <>
             <span className="text-xs text-muted tabular-nums">{text.length ? `${text.length}/${FEED_TEXT_MAX}` : ""}</span>

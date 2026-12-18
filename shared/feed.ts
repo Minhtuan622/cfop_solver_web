@@ -95,10 +95,35 @@ export type FeedPbDetails = { record: FeedRecordKey; eventId: TimerEventId; valu
 export type FeedCompetitionDetails = { roomName: string; eventId: string; format: string; rank: number; players: number; scoreMs: number | null };
 export type FeedStreakDetails = { days: number };
 
+/** Lần giải gắn vào bài: lấy từ lịch sử bấm giờ của người đăng. */
+export const FEED_SOLVE_SCRAMBLE_MAX = 800;
+export const FEED_SOLVE_SOLUTION_MAX = 2500;
+export const FEED_SOLVE_PENALTIES = ["none", "+2", "DNF"] as const;
+export type FeedSolvePenalty = (typeof FEED_SOLVE_PENALTIES)[number];
+export type FeedSolveSplit = { phase: string; ms: number };
+export type FeedSolveDetails = {
+  eventId: TimerEventId;
+  elapsedMs: number;
+  penalty: FeedSolvePenalty;
+  scramble: string;
+  /** Cách giải thu được từ khối thông minh hay người giải tự nhập; trống nếu không có. */
+  solution: string;
+  moves: number;
+  splits: FeedSolveSplit[];
+};
+/** Chỉ chữ ký hiệu nước xoay, để scramble và lời giải không mang theo thứ gì lạ. */
+export const FEED_SOLVE_SAFE_TEXT = /^[A-Za-z0-9'+\-(),/{}\s]*$/;
+
+/** Thời gian tính điểm của lần giải: +2 cộng thêm hai giây, DNF không có thời gian. */
+export function feedSolveResultMs(solve: Pick<FeedSolveDetails, "elapsedMs" | "penalty">) {
+  return solve.penalty === "DNF" ? null : solve.elapsedMs + (solve.penalty === "+2" ? 2000 : 0);
+}
+
 export type FeedAchievement =
   | ({ kind: "pb" } & FeedPbDetails)
   | ({ kind: "competition" } & FeedCompetitionDetails)
   | ({ kind: "streak" } & FeedStreakDetails)
+  | ({ kind: "solve" } & FeedSolveDetails)
   | { kind: "text" };
 
 function record(value: unknown): Record<string, unknown> | null {
@@ -134,6 +159,23 @@ export function parseFeedAchievement(kind: string, details: unknown): FeedAchiev
   if (kind === "streak" && data) {
     const days = finite(data.days);
     if (days !== null && days > 0) return { kind: "streak", days };
+  }
+  if (kind === "solve" && data) {
+    const elapsedMs = finite(data.elapsedMs);
+    const moves = finite(data.moves) ?? 0;
+    const scramble = typeof data.scramble === "string" ? data.scramble : "";
+    const solution = typeof data.solution === "string" ? data.solution : "";
+    const penalty = (FEED_SOLVE_PENALTIES as readonly unknown[]).includes(data.penalty) ? (data.penalty as FeedSolvePenalty) : "none";
+    if (isTimerEventId(data.eventId) && elapsedMs !== null && elapsedMs >= 0 && scramble && FEED_SOLVE_SAFE_TEXT.test(scramble) && FEED_SOLVE_SAFE_TEXT.test(solution)) {
+      const splits = Array.isArray(data.splits)
+        ? data.splits.flatMap(item => {
+            const split = record(item);
+            const ms = finite(split?.ms);
+            return split && typeof split.phase === "string" && ms !== null && ms >= 0 ? [{ phase: split.phase.slice(0, 16), ms }] : [];
+          }).slice(0, 8)
+        : [];
+      return { kind: "solve", eventId: data.eventId, elapsedMs, penalty, scramble, solution, moves, splits };
+    }
   }
   return { kind: "text" };
 }
