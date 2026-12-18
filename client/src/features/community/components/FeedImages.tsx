@@ -166,8 +166,8 @@ export function FeedImageGallery({ images, author }: { images: FeedImageView[]; 
           ))}
         </div>
       )}
-      <Dialog open={viewing !== null} onOpenChange={next => { if (!next) setOpen(null); }} dialogClassName="sm:max-w-5xl bg-ink">
-        <DialogContent className="relative">
+      <Dialog open={viewing !== null} onOpenChange={next => { if (!next) setOpen(null); }} dialogClassName="sm:max-w-5xl">
+        <DialogContent className="relative justify-center bg-ink">
           <DialogTitle className="sr-only">{t("feed.images.viewerTitle", { name: author })}</DialogTitle>
           {viewing ? (
             <img

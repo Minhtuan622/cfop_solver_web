@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { Lock } from "@/components/ui/Icon";
 import { EmptyState, SectionCard, StatusFeedback, pageContainerClass } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { communityChatHref, FeedList, MessageButton, PersonAvatar, RelationshipActions } from "@/features/community";
+import { communityChatHref, FeedList, MessageButton, openChat, PersonAvatar, RelationshipActions, useChatDock } from "@/features/community";
 import { errorMessage } from "@/lib/apiError";
 import { requestSignIn } from "@/lib/signInRequest";
 import { useTRPC } from "@/lib/trpc";
@@ -19,6 +19,7 @@ export default function CommunityProfile() {
   const { language, t } = useLanguage();
   const trpc = useTRPC();
   const [, setLocation] = useLocation();
+  const chatDock = useChatDock();
   const [, params] = useRoute("/community/u/:accountId");
   const accountId = Number(params?.accountId);
   const valid = Number.isInteger(accountId) && accountId > 0;
@@ -69,7 +70,7 @@ export default function CommunityProfile() {
         {person.self ? null : signedIn ? (
           <div className="flex flex-wrap items-center justify-center gap-2">
             <RelationshipActions full person={person} relation={relation} />
-            {person.canMessage ? <MessageButton accountId={person.id} onOpen={id => setLocation(communityChatHref(id))} /> : null}
+            {person.canMessage ? <MessageButton accountId={person.id} onOpen={id => (chatDock.available ? openChat(id) : setLocation(communityChatHref(id)))} /> : null}
           </div>
         ) : (
           <Button type="button" variant="primary" onClick={requestSignIn}>

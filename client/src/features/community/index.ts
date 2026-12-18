@@ -15,3 +15,6 @@ export * from "./lib/useShareRecords";
 export * from "./components/Groups";
 export * from "./components/Chat";
 export * from "./lib/useChatEvents";
+export * from "./lib/chatDock";
+export * from "./components/ChatDock";
+export * from "./components/ChatMenu";

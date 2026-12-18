@@ -12,13 +12,42 @@ export function chatPollInterval(live: boolean) {
 }
 
 /**
+ * Một luồng sự kiện dùng chung cho cả tab: trang Cộng đồng, trang chat và các cửa sổ chat nổi cùng nghe
+ * một kết nối, để không mở nhiều kết nối tới máy chủ cho cùng một người.
+ */
+type Subscriber = { onChange: () => void; onLive: (live: boolean) => void };
+const subscribers = new Set<Subscriber>();
+let source: EventSource | null = null;
+let live = false;
+
+function setLive(next: boolean) {
+  live = next;
+  for (const subscriber of subscribers) subscriber.onLive(next);
+}
+
+function connect() {
+  if (source) return;
+  source = new EventSource("/api/chat/events", { withCredentials: true });
+  source.addEventListener("ready", () => setLive(true));
+  // Mọi người nghe dùng chung một bộ đệm truy vấn, nên một người tải lại là đủ.
+  source.addEventListener("change", () => subscribers.values().next().value?.onChange());
+  source.onerror = () => setLive(false);
+}
+
+function disconnect() {
+  source?.close();
+  source = null;
+  live = false;
+}
+
+/**
  * Nghe tin mới, tin đã xem và thông báo mới của tài khoản đang đăng nhập rồi tải lại tin nhắn và chuông.
  * App điện thoại không dùng EventSource nên trả về false để trang tự hỏi lại theo chu kỳ.
  */
 export function useChatEvents(enabled: boolean) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
-  const [live, setLive] = useState(false);
+  const [isLive, setIsLive] = useState(false);
   const reload = () => {
     void queryClient.invalidateQueries(trpc.chat.pathFilter());
     void queryClient.invalidateQueries(trpc.notifications.pathFilter());
@@ -28,18 +57,19 @@ export function useChatEvents(enabled: boolean) {
 
   useEffect(() => {
     if (!enabled || typeof EventSource === "undefined" || isNativeApp()) {
-      setLive(false);
+      setIsLive(false);
       return;
     }
-    const source = new EventSource("/api/chat/events", { withCredentials: true });
-    source.addEventListener("ready", () => setLive(true));
-    source.addEventListener("change", () => refresh.current());
-    source.onerror = () => setLive(false);
+    const subscriber: Subscriber = { onChange: () => refresh.current(), onLive: setIsLive };
+    subscribers.add(subscriber);
+    connect();
+    setIsLive(live);
     return () => {
-      source.close();
-      setLive(false);
+      subscribers.delete(subscriber);
+      if (subscribers.size === 0) disconnect();
+      setIsLive(false);
     };
   }, [enabled]);
 
-  return live;
+  return isLive;
 }

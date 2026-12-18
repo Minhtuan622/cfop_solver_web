@@ -9,6 +9,10 @@ vi.mock("@/lib/trpc", async () => (await import("@/test/trpcMock")).trpcModule({
       feed: { useQuery: () => ({ data: [], isLoading: false, isError: false }) },
       updatePrefs: { useMutation: () => ({ mutate: vi.fn(), mutateAsync: vi.fn(async () => ({})) }) },
     },
+    chat: {
+      unreadCount: { useQuery: () => ({ data: undefined }) },
+      conversations: { useQuery: () => ({ data: undefined, isPending: true }) },
+    },
     notifications: {
       unreadCount: { useQuery: () => ({ data: undefined }) },
       list: { useQuery: () => ({ data: undefined, isLoading: false, isError: false }) },

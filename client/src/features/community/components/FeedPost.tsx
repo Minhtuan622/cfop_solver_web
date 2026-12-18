@@ -150,13 +150,23 @@ function CommentEditor({ commentId, initial, onDone }: { commentId: number; init
       }}
       onKeyDown={event => { if (event.key === "Escape") onDone(); }}
     >
-      <Input
+      {/* Ô nhiều dòng để thấy cả bình luận khi sửa; Enter lưu, Shift+Enter xuống dòng như ô chat. */}
+      <Textarea
         aria-label={t("feed.comments.editLabel")}
         maxLength={FEED_COMMENT_MAX}
         value={value}
+        rows={2}
         autoFocus
+        onFocus={event => event.currentTarget.setSelectionRange(event.currentTarget.value.length, event.currentTarget.value.length)}
         onChange={event => setValue(event.target.value)}
+        onKeyDown={event => {
+          if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+            event.preventDefault();
+            event.currentTarget.form?.requestSubmit();
+          }
+        }}
         disabled={save.isPending}
+        className="min-h-16 !resize-none"
       />
       <div className="flex justify-end gap-2">
         <Button type="button" variant="ghost" size="sm" onClick={onDone} disabled={save.isPending}>{t("common.cancel")}</Button>
