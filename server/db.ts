@@ -12,3 +12,4 @@ export * from "./db/personalBests";
 export * from "./db/groups";
 export * from "./db/chat";
 export * from "./db/notifications";
+export * from "./db/suggestions";

@@ -8,6 +8,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
 import { useTRPC } from "@/lib/trpc";
 import { useSocialActions, type SocialPerson, type SocialRelation } from "../lib/useSocialActions";
+import { FriendSuggestions } from "./FriendSuggestions";
 import { PersonRow } from "./PersonRow";
 import { RelationshipActions } from "./RelationshipActions";
 
@@ -82,7 +83,7 @@ function ListSection({ title, people, empty, children }: {
   );
 }
 
-/** Tab Bạn bè: ô tìm người, các lời mời đang chờ, bảng xếp hạng (nếu có) và ba danh sách bạn bè, đang theo dõi, người theo dõi. */
+/** Tab Bạn bè: ô tìm người, các lời mời đang chờ, gợi ý kết bạn, bảng xếp hạng (nếu có) và ba danh sách bạn bè, đang theo dõi, người theo dõi. */
 export function FriendsPanel({ leaderboard }: { leaderboard?: ReactNode } = {}) {
   const { t } = useLanguage();
   const trpc = useTRPC();
@@ -142,6 +143,7 @@ export function FriendsPanel({ leaderboard }: { leaderboard?: ReactNode } = {}) 
             <ListSection title={t("community.section.followRequests")} people={data.followRequests}>
               <PeopleList people={data.followRequests} actions={person => <FollowRequestActions accountId={person.id} />} />
             </ListSection>
+            <FriendSuggestions />
             <ListSection title={t("community.section.friends")} people={data.friends} empty={t("community.empty.friends")}>
               <PeopleList people={data.friends} />
             </ListSection>

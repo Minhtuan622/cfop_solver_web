@@ -516,3 +516,33 @@ export const cfopNotificationSettings = mysqlTable("cfop_notification_settings",
   disabled: varchar("disabled", { length: 255 }).default("").notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });
+
+/**
+ * Giải WCA (đã thi và đã đăng ký) của từng tài khoản đã liên kết WCA ID, chép từ API công khai của WCA
+ * để gợi ý kết bạn với người cùng giải. Làm mới khi người đó mở trang có dữ liệu giải của mình.
+ */
+export const cfopWcaCompetitionLinks = mysqlTable("cfop_wca_competition_links", {
+  accountId: int("accountId").notNull().references(() => cfopAccounts.id, { onDelete: "cascade" }),
+  competitionId: varchar("competitionId", { length: 48 }).notNull(),
+  name: varchar("name", { length: 128 }).notNull(),
+  startDate: varchar("startDate", { length: 10 }).notNull(),
+}, (table) => [
+  primaryKey({ columns: [table.accountId, table.competitionId], name: "cfop_wca_competition_links_pk" }),
+  index("cfop_wca_competition_links_competition_idx").on(table.competitionId),
+]);
+
+/** Lần chép danh sách giải WCA gần nhất của một tài khoản, để không gọi WCA quá thường. */
+export const cfopWcaCompetitionSyncs = mysqlTable("cfop_wca_competition_syncs", {
+  accountId: int("accountId").primaryKey().references(() => cfopAccounts.id, { onDelete: "cascade" }),
+  wcaId: varchar("wcaId", { length: 10 }).notNull(),
+  syncedAt: bigint("syncedAt", { mode: "number" }).notNull(),
+});
+
+/** Người đã bấm Ẩn trên một gợi ý kết bạn; gợi ý đó không hiện lại. */
+export const cfopSuggestionDismissals = mysqlTable("cfop_suggestion_dismissals", {
+  accountId: int("accountId").notNull().references(() => cfopAccounts.id, { onDelete: "cascade" }),
+  targetId: int("targetId").notNull().references(() => cfopAccounts.id, { onDelete: "cascade" }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+}, (table) => [
+  primaryKey({ columns: [table.accountId, table.targetId], name: "cfop_suggestion_dismissals_pk" }),
+]);
