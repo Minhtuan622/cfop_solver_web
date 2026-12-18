@@ -214,6 +214,8 @@ export const communityWords: Dictionary = {
   "feed.comments.empty": ["Chưa có bình luận nào.", "No comments yet."],
   "feed.comments.more": ["Xem thêm bình luận", "More comments"],
   "feed.comments.placeholder": ["Viết bình luận", "Write a comment"],
+  "feed.comments.mentionPlaceholder": ["Viết bình luận, gõ @ để nhắc bạn bè", "Write a comment, type @ to mention a friend"],
+  "feed.mention.suggestions": ["Bạn bè có thể nhắc tên", "Friends to mention"],
   "feed.comments.send": ["Gửi bình luận", "Send comment"],
   "feed.signInToComment": ["Đăng nhập để thích và bình luận", "Sign in to like and comment"],
   "feed.confirm.deletePostTitle": ["Xoá bài này?", "Delete this post?"],

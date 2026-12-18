@@ -26,6 +26,7 @@ export const alertsWords: Dictionary = {
   "alerts.community.toggle.comment": ["Bình luận về bài viết", "Comments on your posts"],
   "alerts.community.toggle.message": ["Tin nhắn mới", "New messages"],
   "alerts.community.toggle.group_invite": ["Lời mời vào nhóm", "Group invites"],
+  "alerts.community.toggle.mention": ["Có người nhắc đến bạn", "Mentions"],
   "alerts.community.toggle.room_invite": ["Lời mời vào phòng thi đấu", "Competition room invites"],
   "alerts.community.saveFailed": ["Chưa lưu được cài đặt. Hãy thử lại.", "Could not save. Please try again."],
   "alerts.push.community": [

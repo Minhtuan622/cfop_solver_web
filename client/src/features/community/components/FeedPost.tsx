@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { toast } from "sonner";
-import type { FeedAchievement, FeedReaction, FeedReactionCounts } from "@shared/feed";
+import type { FeedAchievement, FeedMention, FeedReaction, FeedReactionCounts } from "@shared/feed";
 import { FEED_COMMENT_MAX, FEED_TEXT_MAX } from "@shared/feed";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
@@ -17,6 +17,7 @@ import { requestSignIn } from "@/lib/signInRequest";
 import { useTRPC } from "@/lib/trpc";
 import { cn } from "@/lib/utils";
 import { feedAchievementParts, feedRelativeTime } from "../lib/feedFormat";
+import { MentionSuggestions, MentionText, useMentionDraft } from "./FeedMentions";
 import { FeedImageGallery, FeedImagePicker, draftFromExisting, draftPayload, type DraftImage, type FeedImageView } from "./FeedImages";
 import { FeedPollBlock, type FeedPollView } from "./FeedPoll";
 import { ReactionButton, ReactionSummary } from "./FeedReactions";
@@ -134,11 +135,12 @@ function PostedTime({ at, editedAt, className }: { at: Date | string; editedAt?:
 }
 
 /** Sửa một bình luận ngay tại chỗ. */
-function CommentEditor({ commentId, initial, onDone }: { commentId: number; initial: string; onDone: () => void }) {
+function CommentEditor({ commentId, initial, mentions, onDone }: { commentId: number; initial: string; mentions: readonly FeedMention[]; onDone: () => void }) {
   const { t } = useLanguage();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
-  const [value, setValue] = useState(initial);
+  const draft = useMentionDraft(initial, mentions);
+  const value = draft.value;
   const save = useMutation(trpc.feed.editComment.mutationOptions({
     onSuccess: () => {
       onDone();
@@ -152,20 +154,23 @@ function CommentEditor({ commentId, initial, onDone }: { commentId: number; init
       onSubmit={event => {
         event.preventDefault();
         const content = value.trim();
-        if (content) save.mutate({ commentId, content });
+        if (content) save.mutate({ commentId, content, mentions: draft.mentionIds() });
       }}
-      onKeyDown={event => { if (event.key === "Escape") onDone(); }}
+      onKeyDown={event => { if (event.key === "Escape" && !event.defaultPrevented) onDone(); }}
     >
       {/* Ô nhiều dòng để thấy cả bình luận khi sửa; Enter lưu, Shift+Enter xuống dòng như ô chat. */}
+      <div className="relative">
+      <MentionSuggestions draft={draft} id={`feed-comment-${commentId}-mentions`} />
       <Textarea
+        ref={element => { draft.ref.current = element; }}
         aria-label={t("feed.comments.editLabel")}
         maxLength={FEED_COMMENT_MAX}
-        value={value}
+        {...draft.fieldProps}
         rows={2}
         autoFocus
         onFocus={event => event.currentTarget.setSelectionRange(event.currentTarget.value.length, event.currentTarget.value.length)}
-        onChange={event => setValue(event.target.value)}
         onKeyDown={event => {
+          if (draft.handleKey(event)) return;
           if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
             event.preventDefault();
             event.currentTarget.form?.requestSubmit();
@@ -174,6 +179,7 @@ function CommentEditor({ commentId, initial, onDone }: { commentId: number; init
         disabled={save.isPending}
         className="min-h-16 !resize-none"
       />
+      </div>
       <div className="flex justify-end gap-2">
         <Button type="button" variant="ghost" size="sm" onClick={onDone} disabled={save.isPending}>{t("common.cancel")}</Button>
         <PendingButton type="submit" variant="primary" size="sm" pending={save.isPending} disabled={!value.trim()}>
@@ -241,7 +247,7 @@ function PostComments({ postId, signedIn }: { postId: number; signedIn: boolean 
   const { t } = useLanguage();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
-  const [draft, setDraft] = useState("");
+  const draft = useMentionDraft();
   const [deleting, setDeleting] = useState<number | null>(null);
   const [editing, setEditing] = useState<number | null>(null);
   const [reporting, setReporting] = useState<{ id: number; name: string } | null>(null);
@@ -252,7 +258,7 @@ function PostComments({ postId, signedIn }: { postId: number; signedIn: boolean 
   const refresh = () => queryClient.invalidateQueries(trpc.feed.pathFilter());
   const send = useMutation(trpc.feed.comment.mutationOptions({
     onSuccess: () => {
-      setDraft("");
+      draft.reset();
       void refresh();
     },
     onError: error => toast.error(errorMessage(error, t)),
@@ -286,9 +292,9 @@ function PostComments({ postId, signedIn }: { postId: number; signedIn: boolean 
                   <PostedTime at={comment.createdAt} editedAt={comment.editedAt} className="shrink-0" />
                 </div>
                 {editing === comment.id ? (
-                  <CommentEditor commentId={comment.id} initial={comment.content} onDone={() => setEditing(null)} />
+                  <CommentEditor commentId={comment.id} initial={comment.content} mentions={comment.mentions} onDone={() => setEditing(null)} />
                 ) : (
-                  <p className="m-0 whitespace-pre-line break-words text-sm text-ink">{comment.content}</p>
+                  <p className="m-0 whitespace-pre-line break-words text-sm text-ink"><MentionText text={comment.content} mentions={comment.mentions} /></p>
                 )}
               </div>
               {signedIn && editing !== comment.id ? (
@@ -319,24 +325,28 @@ function PostComments({ postId, signedIn }: { postId: number; signedIn: boolean 
           className="flex items-center gap-2"
           onSubmit={event => {
             event.preventDefault();
-            const content = draft.trim();
-            if (content) send.mutate({ postId, content });
+            const content = draft.value.trim();
+            if (content) send.mutate({ postId, content, mentions: draft.mentionIds() });
           }}
         >
-          <Input
-            aria-label={t("feed.comments.placeholder")}
-            placeholder={t("feed.comments.placeholder")}
-            maxLength={FEED_COMMENT_MAX}
-            value={draft}
-            onChange={event => setDraft(event.target.value)}
-            disabled={send.isPending}
-          />
+          <div className="relative min-w-0 flex-1">
+            <MentionSuggestions draft={draft} id={`feed-post-${postId}-mentions`} />
+            <Input
+              ref={element => { draft.ref.current = element; }}
+              aria-label={t("feed.comments.placeholder")}
+              placeholder={t("feed.comments.mentionPlaceholder")}
+              maxLength={FEED_COMMENT_MAX}
+              {...draft.fieldProps}
+              onKeyDown={event => { draft.handleKey(event); }}
+              disabled={send.isPending}
+            />
+          </div>
           <IconButton
             type="submit"
             label={t("feed.comments.send")}
             icon={<Send className="text-base" aria-hidden="true" />}
             className="size-10 shrink-0 bg-primary text-on-primary hover:bg-primary-hover"
-            disabled={send.isPending || !draft.trim()}
+            disabled={send.isPending || !draft.value.trim()}
           />
         </form>
       ) : (

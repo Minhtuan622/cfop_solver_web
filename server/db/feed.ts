@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray, isNotNull, isNull, lt, or, sql, type AnyColumn, type SQL } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull, isNull, like, lt, or, sql, type AnyColumn, type SQL } from "drizzle-orm";
 import {
   cfopAccounts,
   cfopFeedComments,
@@ -13,10 +13,11 @@ import {
   cfopSocialFollows,
   cfopSocialFriendships,
 } from "../../drizzle/schema";
-import type { FeedReaction, FeedReactionCounts } from "../../shared/feed";
-import { isFeedReaction } from "../../shared/feed";
+import type { FeedMention, FeedReaction, FeedReactionCounts } from "../../shared/feed";
+import { isFeedReaction, parseFeedMentions } from "../../shared/feed";
 import { requireDb } from "./core";
 import { effectiveAvatarUrl } from "./accountSelectors";
+import { likePattern } from "./social";
 
 /** Số bài mỗi trang bảng tin. */
 export const FEED_PAGE_SIZE = 20;
@@ -286,9 +287,9 @@ export async function updateFeedPostText(postId: number, text: string) {
   await db.update(cfopFeedPosts).set({ text, editedAt: new Date() }).where(eq(cfopFeedPosts.id, postId));
 }
 
-export async function updateFeedComment(commentId: number, content: string) {
+export async function updateFeedComment(commentId: number, content: string, mentions: readonly FeedMention[] = []) {
   const db = await requireDb();
-  await db.update(cfopFeedComments).set({ content, editedAt: new Date() }).where(eq(cfopFeedComments.id, commentId));
+  await db.update(cfopFeedComments).set({ content, mentions: mentions.length ? mentions : null, editedAt: new Date() }).where(eq(cfopFeedComments.id, commentId));
 }
 
 /** Một bài nếu người xem được thấy nó, kèm tác giả; null nếu không có hoặc không được thấy. */
@@ -377,6 +378,7 @@ export type FeedCommentRow = {
   id: number;
   postId: number;
   content: string;
+  mentions: FeedMention[];
   createdAt: Date;
   editedAt: Date | null;
   author: { id: number; displayName: string; avatarUrl: string; wcaId: string | null; isPrivate: boolean };
@@ -385,10 +387,11 @@ export type FeedCommentRow = {
 /** Bình luận cũ trước, mới sau; bỏ bình luận đã ẩn và của người chặn hoặc bị người xem chặn. */
 export async function listFeedComments(postId: number, viewerId: number | null, afterId: number | null, limit = COMMENT_PAGE_SIZE): Promise<FeedCommentRow[]> {
   const db = await requireDb();
-  return db.select({
+  const rows = await db.select({
     id: cfopFeedComments.id,
     postId: cfopFeedComments.postId,
     content: cfopFeedComments.content,
+    mentions: cfopFeedComments.mentions,
     createdAt: cfopFeedComments.createdAt,
     editedAt: cfopFeedComments.editedAt,
     author: authorSelect,
@@ -404,6 +407,37 @@ export async function listFeedComments(postId: number, viewerId: number | null, 
     ))
     .orderBy(cfopFeedComments.id)
     .limit(limit);
+  return rows.map(row => ({ ...row, mentions: parseFeedMentions(row.mentions) }));
+}
+
+/** Tên hiện tại của những người được nhắc (bỏ tài khoản bị khoá hay không còn). */
+export async function findMentionTargets(ids: readonly number[]) {
+  if (!ids.length) return [] as FeedMention[];
+  const db = await requireDb();
+  return db.select({ id: cfopAccounts.id, name: cfopAccounts.displayName }).from(cfopAccounts)
+    .where(and(inArray(cfopAccounts.id, [...ids]), isNull(cfopAccounts.lockedAt)));
+}
+
+/**
+ * Gợi ý khi gõ "@" trong bình luận: bạn bè trước, rồi người mình theo dõi. Chỉ tìm trong hai danh sách này
+ * (đi theo khoá chính của bảng bạn bè và theo dõi) nên không phải quét cả bảng tài khoản.
+ */
+export async function listMentionCandidates(viewerId: number, query: string, limit = 8) {
+  const db = await requireDb();
+  const name = query.trim() ? like(cfopAccounts.displayName, likePattern(query.trim())) : undefined;
+  const base = { id: cfopAccounts.id, displayName: cfopAccounts.displayName, avatarUrl: effectiveAvatarUrl };
+  const [friends, following] = await Promise.all([
+    db.select(base).from(cfopSocialFriendships)
+      .innerJoin(cfopAccounts, eq(cfopAccounts.id, cfopSocialFriendships.friendId))
+      .where(and(eq(cfopSocialFriendships.accountId, viewerId), isNull(cfopAccounts.lockedAt), name))
+      .orderBy(cfopAccounts.displayName).limit(limit),
+    db.select(base).from(cfopSocialFollows)
+      .innerJoin(cfopAccounts, eq(cfopAccounts.id, cfopSocialFollows.followeeId))
+      .where(and(eq(cfopSocialFollows.followerId, viewerId), eq(cfopSocialFollows.pending, false), isNull(cfopAccounts.lockedAt), name))
+      .orderBy(cfopAccounts.displayName).limit(limit),
+  ]);
+  const seen = new Set<number>();
+  return [...friends, ...following].filter(person => !seen.has(person.id) && seen.add(person.id)).slice(0, limit);
 }
 
 export async function findFeedComment(commentId: number) {
@@ -411,9 +445,9 @@ export async function findFeedComment(commentId: number) {
   return (await db.select().from(cfopFeedComments).where(eq(cfopFeedComments.id, commentId)).limit(1))[0] ?? null;
 }
 
-export async function insertFeedComment(values: { postId: number; accountId: number; content: string }) {
+export async function insertFeedComment(values: { postId: number; accountId: number; content: string; mentions?: readonly FeedMention[] }) {
   const db = await requireDb();
-  const [result] = await db.insert(cfopFeedComments).values(values);
+  const [result] = await db.insert(cfopFeedComments).values({ ...values, mentions: values.mentions?.length ? values.mentions : null });
   return Number(result.insertId);
 }
 
