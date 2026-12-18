@@ -3,6 +3,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { HOME, NAV_GROUPS, type NavGroup } from "@/components/nav/navDestinations";
 import { NavUtilityMenu } from "@/components/nav/NavUtilityMenu";
 import { AlertBell } from "@/features/alerts";
+import { ChatMenuButton } from "@/features/community/components/ChatMenu";
 import { NavOverflowMenu } from "@/components/nav/NavOverflowMenu";
 import { cn } from "@/lib/utils";
 import type { TabletNavPosition } from "@/lib/navLayout";
@@ -92,6 +93,7 @@ function HorizontalNav({ bottom, path }: { bottom: boolean; path: string }) {
           ))}
         </nav>
         <div className="flex shrink-0 items-center gap-1 lg:ml-2">
+          <ChatMenuButton side={menuSide} />
           <AlertBell side={menuSide} />
           <NavUtilityMenu side={menuSide} />
         </div>
@@ -166,6 +168,7 @@ function VerticalNav({ side, path }: { side: "left" | "right"; path: string }) {
         );
       })}
       <div className="mt-auto flex shrink-0 flex-col items-center gap-2 pt-3">
+        <ChatMenuButton side={menuSide} align="end" />
         <AlertBell side={menuSide} align="end" />
         <NavUtilityMenu side={menuSide} align="end" />
       </div>

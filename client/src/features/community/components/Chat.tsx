@@ -104,9 +104,20 @@ function timeLabel(createdAt: Date | string, language: "vi" | "en") {
 
 /**
  * Một cuộc trò chuyện: luồng tin (cũ trên, mới dưới), dòng đã xem dưới tin cuối của mình
- * và ô soạn tin. embedded dùng trong tab Trò chuyện của trang nhóm.
+ * và ô soạn tin. embedded dùng trong tab Trò chuyện của trang nhóm, popup dùng trong cửa sổ chat nổi.
  */
-export function ChatThread({ conversationId, live, embedded = false }: { conversationId: number; live: boolean; embedded?: boolean }) {
+export function ChatThread({
+  conversationId,
+  live,
+  embedded = false,
+  popup = false,
+}: {
+  conversationId: number;
+  live: boolean;
+  embedded?: boolean;
+  /** Trong cửa sổ chat nổi: cửa sổ tự có đầu (tên, nút thu nhỏ, đóng) nên ở đây bỏ đầu và lấp đầy chiều cao. */
+  popup?: boolean;
+}) {
   const { language, t } = useLanguage();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
@@ -189,7 +200,9 @@ export function ChatThread({ conversationId, live, embedded = false }: { convers
       </StatusFeedback>
     );
   }
-  if (!thread.data || !messages.data) return <EmptyState flat title={t("community.loading")} />;
+  if (!thread.data || !messages.data) {
+    return popup ? <p className="m-auto p-4 text-center text-sm text-muted">{t("community.loading")}</p> : <EmptyState flat title={t("community.loading")} />;
+  }
 
   const info = thread.data;
   const group = info.kind === "group";
@@ -197,8 +210,13 @@ export function ChatThread({ conversationId, live, embedded = false }: { convers
   const seen = lastMine ? seenByCount(lastMine.id, info.reads) : 0;
 
   return (
-    <div className={cn("flex min-h-0 flex-col overflow-hidden rounded-card bg-surface", embedded ? "h-[28rem] sm:h-[32rem]" : "h-[calc(100dvh-8.5rem)] min-h-[24rem] sm:h-[calc(100dvh-8rem)]")}>
-      {embedded ? null : (
+    <div
+      className={cn(
+        "flex min-h-0 flex-col overflow-hidden bg-surface",
+        popup ? "h-full" : embedded ? "h-[28rem] rounded-card sm:h-[32rem]" : "h-[calc(100dvh-8.5rem)] min-h-[24rem] rounded-card sm:h-[calc(100dvh-8rem)]",
+      )}
+    >
+      {embedded || popup ? null : (
         <header className="flex items-center gap-3 bg-surface-2 px-4 py-3">
           {info.person ? (
             <Link href={communityProfileHref(info.person.id)} className="flex min-w-0 items-center gap-3 rounded-xl">
@@ -217,7 +235,7 @@ export function ChatThread({ conversationId, live, embedded = false }: { convers
         </header>
       )}
 
-      <div ref={listRef} onScroll={onScroll} className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-3 py-4 sm:px-4" aria-live="polite">
+      <div ref={listRef} onScroll={onScroll} className={cn("flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-3 sm:px-4", popup ? "py-3" : "py-4")} aria-live="polite">
         {messages.hasNextPage ? (
           <div className="mb-2 flex justify-center">
             <PendingButton
@@ -254,7 +272,7 @@ export function ChatThread({ conversationId, live, embedded = false }: { convers
                     </Link>
                   ) : <span className="w-7 shrink-0" aria-hidden="true" />
                 ) : null}
-                <div className={cn("flex max-w-[78%] flex-col", message.mine ? "items-end" : "items-start")}>
+                <div className={cn("flex flex-col", popup ? "max-w-[85%]" : "max-w-[78%]", message.mine ? "items-end" : "items-start")}>
                   {group && !message.mine && firstOfRun ? (
                     <span className="mb-0.5 px-1 text-xs text-muted">{message.author.displayName}</span>
                   ) : null}

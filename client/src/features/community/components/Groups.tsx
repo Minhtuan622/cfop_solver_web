@@ -47,7 +47,9 @@ export function communityGroupHref(groupId: number) {
 }
 
 const groupAvatarSizes = {
+  xs: "size-7 rounded-lg text-[11px]",
   sm: "size-10 rounded-xl text-sm",
+  md: "size-12 rounded-full text-base",
   lg: "size-20 rounded-2xl text-2xl sm:size-24 sm:text-3xl",
 };
 
