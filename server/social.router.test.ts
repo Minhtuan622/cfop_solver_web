@@ -4,8 +4,9 @@ import type { TrpcContext } from "./_core/context";
 vi.mock("./db", async () => {
   const actual = await vi.importActual<typeof import("./db/social")>("./db/social");
   const notifications = await vi.importActual<typeof import("./db/notifications")>("./db/notifications");
+  const chat = await vi.importActual<typeof import("./db/chat")>("./db/chat");
   const mocked = Object.fromEntries(
-    Object.entries({ ...notifications, ...actual }).map(([key, value]) => [key, typeof value === "function" ? vi.fn() : value])
+    Object.entries({ ...chat, ...notifications, ...actual }).map(([key, value]) => [key, typeof value === "function" ? vi.fn() : value])
   );
   return mocked;
 });
@@ -182,6 +183,28 @@ describe("block and report", () => {
     mocked.countReportsSince.mockResolvedValue(0);
     await caller(9).social.report({ targetType: "account", targetId: 5, reason: "harassment", details: "nói tục" });
     expect(mocked.createReport).toHaveBeenCalledWith({ reporterId: 9, targetType: "account", targetId: 5, reason: "harassment", details: "nói tục" });
+  });
+
+  it("reports a chat message only while the reporter can read it", async () => {
+    const message = { id: 77, conversationId: 12, accountId: 5, content: "mua acc không", createdAt: new Date(), hiddenAt: null };
+    mocked.findChatMessage.mockResolvedValue(message);
+    mocked.canViewConversation.mockResolvedValue(true);
+    mocked.isBlockedEitherWay.mockResolvedValue(false);
+    mocked.findOpenReport.mockResolvedValue(null);
+    mocked.countReportsSince.mockResolvedValue(0);
+    await caller(9).social.report({ targetType: "message", targetId: 77, reason: "spam", details: "" });
+    expect(mocked.canViewConversation).toHaveBeenCalledWith(12, 9);
+    expect(mocked.createReport).toHaveBeenCalledWith({ reporterId: 9, targetType: "message", targetId: 77, reason: "spam", details: "" });
+
+    mocked.createReport.mockClear();
+    mocked.canViewConversation.mockResolvedValue(false);
+    await expect(caller(9).social.report({ targetType: "message", targetId: 77, reason: "spam", details: "" })).rejects.toMatchObject({ code: "NOT_FOUND" });
+    mocked.canViewConversation.mockResolvedValue(true);
+    mocked.findChatMessage.mockResolvedValue({ ...message, hiddenAt: new Date() });
+    await expect(caller(9).social.report({ targetType: "message", targetId: 77, reason: "spam", details: "" })).rejects.toMatchObject({ code: "NOT_FOUND" });
+    mocked.findChatMessage.mockResolvedValue({ ...message, accountId: 9 });
+    await expect(caller(9).social.report({ targetType: "message", targetId: 77, reason: "spam", details: "" })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    expect(mocked.createReport).not.toHaveBeenCalled();
   });
 
   it("limits reports per day", async () => {

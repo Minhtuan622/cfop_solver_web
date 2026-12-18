@@ -549,13 +549,14 @@ export const cfopConversations = mysqlTable("cfop_conversations", {
   index("cfop_conversations_b_idx").on(table.accountB),
 ]);
 
-/** Tin nhắn chỉ có chữ và emoji, giữ mãi. */
+/** Tin nhắn chỉ có chữ và emoji, giữ mãi. hiddenAt do quản trị viên ẩn sau khi có người báo cáo. */
 export const cfopMessages = mysqlTable("cfop_messages", {
   id: int("id").autoincrement().primaryKey(),
   conversationId: int("conversationId").notNull().references(() => cfopConversations.id, { onDelete: "cascade" }),
   accountId: int("accountId").notNull().references(() => cfopAccounts.id, { onDelete: "cascade" }),
   content: varchar("content", { length: 1000 }).notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
+  hiddenAt: timestamp("hiddenAt"),
 }, (table) => [
   index("cfop_messages_conversation_idx").on(table.conversationId, table.id),
   index("cfop_messages_account_idx").on(table.accountId, table.createdAt),

@@ -20,13 +20,14 @@ import { useTRPC } from "@/lib/trpc";
 export const REPORT_REASONS = ["spam", "harassment", "inappropriate", "impersonation", "other"] as const;
 type ReportReason = (typeof REPORT_REASONS)[number];
 
-export type ReportTargetType = "account" | "post" | "comment" | "group";
+export type ReportTargetType = "account" | "post" | "comment" | "group" | "message";
 
 const REPORT_TITLE: Record<ReportTargetType, string> = {
   account: "community.report.title",
   post: "community.report.titlePost",
   comment: "community.report.titleComment",
   group: "community.report.titleGroup",
+  message: "community.report.titleMessage",
 };
 
 export function ReportDialog({
@@ -37,7 +38,7 @@ export function ReportDialog({
   onClose,
 }: {
   open: boolean;
-  /** Báo cáo một người, một bài trên bảng tin hay một bình luận. */
+  /** Báo cáo một người, một bài trên bảng tin, một bình luận, một nhóm hay một tin nhắn. */
   targetType?: ReportTargetType;
   targetId: number;
   /** Tên người đứng sau thứ bị báo cáo. */

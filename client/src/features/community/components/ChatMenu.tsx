@@ -63,7 +63,8 @@ export function ChatMenuButton({ side, align }: { side?: "top" | "right" | "bott
         const title = item.kind === "group" ? item.groupName ?? "" : item.person?.displayName ?? "";
         const isUnread = item.unread > 0;
         const preview = item.lastMessage
-          ? item.lastMessage.mine ? t("chat.list.mine", { text: item.lastMessage.content }) : item.lastMessage.content
+          ? item.lastMessage.hidden ? t("chat.message.hidden")
+            : item.lastMessage.mine ? t("chat.list.mine", { text: item.lastMessage.content }) : item.lastMessage.content
           : "";
         return (
           <DropdownItem key={item.id} className={cn(MENU_ITEM_CLASS, "gap-3")} onSelect={() => open(item.id)}>

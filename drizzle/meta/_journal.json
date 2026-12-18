@@ -302,6 +302,13 @@
       "when": 1797567374111,
       "tag": "0042_community_counters",
       "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "5",
+      "when": 1797572368496,
+      "tag": "0043_chat_message_hidden",
+      "breakpoints": true
     }
   ]
 }

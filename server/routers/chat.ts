@@ -89,7 +89,7 @@ export const chatRouter = router({
       groupName: row.groupName,
       person: row.other,
       lastMessage: row.lastMessage
-        ? { content: row.lastMessage.content, createdAt: row.lastMessage.createdAt, mine: row.lastMessage.authorId === me }
+        ? { content: row.lastMessage.content, hidden: row.lastMessage.hidden, createdAt: row.lastMessage.createdAt, mine: row.lastMessage.authorId === me }
         : null,
       unread: row.unread,
     }));
@@ -142,7 +142,7 @@ export const chatRouter = router({
       await accessConversation(input.conversationId, me);
       const rows = await listChatMessages(input.conversationId, me, input.cursor ?? null, CHAT_PAGE_SIZE);
       return {
-        messages: rows.map(row => ({ id: row.id, author: row.author, content: row.content, createdAt: row.createdAt, mine: row.author.id === me })),
+        messages: rows.map(row => ({ id: row.id, author: row.author, content: row.content, hidden: row.hidden, createdAt: row.createdAt, mine: row.author.id === me })),
         nextCursor: rows.length === CHAT_PAGE_SIZE ? rows[rows.length - 1]!.id : null,
       };
     }),

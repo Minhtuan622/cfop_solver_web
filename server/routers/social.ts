@@ -36,6 +36,8 @@ import {
   unblockAccount,
   updateSocialPrivacy,
   findFeedComment,
+  findChatMessage,
+  canViewConversation,
   findGroup,
   findVisibleFeedPost,
   deleteNotificationGroup,
@@ -80,8 +82,16 @@ async function clearNotifications(recipientId: number, actorId: number, kinds: r
 const TARGET_GONE = "Nội dung này không còn nữa.";
 
 /** Người đứng sau thứ bị báo cáo, hoặc null khi nó không còn hay người báo cáo không xem được. */
-async function reportTargetAuthor(targetType: "account" | "post" | "comment" | "group", targetId: number, viewerId: number) {
+async function reportTargetAuthor(targetType: "account" | "post" | "comment" | "group" | "message", targetId: number, viewerId: number) {
   if (targetType === "account") return (await findSocialAccount(targetId)) ? targetId : null;
+  if (targetType === "message") {
+    // Chỉ báo cáo được tin mình đang đọc được: tin còn hiện, trong cuộc trò chuyện mình ở, của người không chặn nhau với mình.
+    const message = await findChatMessage(targetId);
+    if (!message || message.hiddenAt) return null;
+    if (!(await canViewConversation(message.conversationId, viewerId))) return null;
+    if (message.accountId !== viewerId && (await isBlockedEitherWay(viewerId, message.accountId))) return null;
+    return message.accountId;
+  }
   if (targetType === "group") return (await findGroup(targetId))?.ownerId ?? null;
   if (targetType === "post") return (await findVisibleFeedPost(targetId, viewerId))?.accountId ?? null;
   const comment = await findFeedComment(targetId);
@@ -264,7 +274,7 @@ export const socialRouter = router({
 
   report: cfopAccountProcedure
     .input(z.object({
-      targetType: z.enum(["account", "post", "comment", "group"]),
+      targetType: z.enum(["account", "post", "comment", "group", "message"]),
       targetId: z.number().int().positive(),
       reason: z.enum(REPORT_REASONS),
       details: z.string().trim().max(500, "Mô tả tối đa 500 ký tự.").default(""),

@@ -1,8 +1,10 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import {
+  conversationAudience,
   countOpenReports,
   findAccountLock,
+  findConversation,
   findReport,
   findSocialAccountForAdmin,
   listLockedAccounts,
@@ -17,10 +19,12 @@ import {
 import { cfopAccountProcedure, rateLimitMiddleware, router } from "../_core/trpc";
 import { isCommunityAdminAccount } from "../services/communityAdmin";
 import type { ReportTargetType } from "../db/social";
+import type { HideableTarget } from "../db/admin";
+import { publishChatEvent } from "../services/chatEventBus";
 
 const NOT_ADMIN = "Bạn không có quyền vào trang quản trị.";
 const REPORT_MISSING = "Không tìm thấy báo cáo này.";
-const CANNOT_HIDE = "Chỉ ẩn được bài viết và bình luận.";
+const CANNOT_HIDE = "Chỉ ẩn được bài viết, bình luận và tin nhắn.";
 const NOTHING_TO_LOCK = "Không tìm thấy người đứng sau nội dung này.";
 const CANNOT_LOCK_ADMIN = "Không thể khoá tài khoản quản trị.";
 const ACCOUNT_MISSING = "Không tìm thấy người dùng này.";
@@ -33,6 +37,15 @@ export const adminProcedure = cfopAccountProcedure.use(async ({ ctx, next }) => 
 
 const adminAction = rateLimitMiddleware("social", () => "");
 const lockReason = z.string().trim().max(200, "Lý do tối đa 200 ký tự.").default("");
+
+/** Ẩn hay hiện lại một thứ; với tin nhắn thì báo cho những ai đang mở cuộc trò chuyện đó để màn hình cập nhật ngay. */
+async function setHidden(targetType: HideableTarget, targetId: number, hidden: boolean) {
+  await setContentHidden(targetType, targetId, hidden);
+  if (targetType !== "message") return;
+  const conversationId = (await reportTargetPreviews([{ targetType, targetId }]))(targetType, targetId).conversationId;
+  const conversation = conversationId ? await findConversation(conversationId) : null;
+  if (conversation) publishChatEvent(await conversationAudience(conversation), "message", conversation.id);
+}
 
 async function lockTarget(accountId: number, adminId: number, reason: string) {
   if (accountId === adminId) throw new TRPCError({ code: "BAD_REQUEST", message: CANNOT_LOCK_ADMIN });
@@ -69,8 +82,8 @@ export const adminRouter = router({
       const targetType = report.targetType as ReportTargetType;
       const adminId = ctx.cfopAccount.id;
       if (input.action === "hide") {
-        if (targetType !== "post" && targetType !== "comment") throw new TRPCError({ code: "BAD_REQUEST", message: CANNOT_HIDE });
-        await setContentHidden(targetType, report.targetId, true);
+        if (targetType !== "post" && targetType !== "comment" && targetType !== "message") throw new TRPCError({ code: "BAD_REQUEST", message: CANNOT_HIDE });
+        await setHidden(targetType, report.targetId, true);
       }
       if (input.action === "lock") {
         const author = (await reportTargetPreviews([report]))(report.targetType, report.targetId).author;
@@ -81,12 +94,12 @@ export const adminRouter = router({
       return { success: true } as const;
     }),
 
-  /** Hiện lại bài hay bình luận đã ẩn nhầm. */
+  /** Hiện lại bài, bình luận hay tin nhắn đã ẩn nhầm. */
   unhide: adminProcedure
-    .input(z.object({ targetType: z.enum(["post", "comment"]), targetId: z.number().int().positive() }))
+    .input(z.object({ targetType: z.enum(["post", "comment", "message"]), targetId: z.number().int().positive() }))
     .use(adminAction)
     .mutation(async ({ input }) => {
-      await setContentHidden(input.targetType, input.targetId, false);
+      await setHidden(input.targetType, input.targetId, false);
       return { success: true } as const;
     }),
 
