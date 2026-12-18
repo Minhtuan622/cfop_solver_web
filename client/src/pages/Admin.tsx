@@ -128,12 +128,15 @@ function ReportCard({ report, onLock }: { report: AdminReport; onLock: (request:
   const open = report.status === "open";
   const hideable = (report.targetType === "post" || report.targetType === "comment" || report.targetType === "message") && !target.gone;
   const busy = resolve.isPending || unhide.isPending;
+  // Tự ẩn vì nhiều người báo cáo: quản trị viên chọn hiện lại (không vi phạm) hay giữ ẩn.
+  const autoHidden = open && report.autoHidden && Boolean(target.hiddenAt);
   return (
     <article className="flex flex-col gap-3 rounded-card bg-surface p-4">
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <span className="font-semibold text-ink">{t(`admin.target.${report.targetType}`)}</span>
         <span className="text-muted">·</span>
         <span className="text-ink">{t(`community.report.reason.${report.reason}`)}</span>
+        {autoHidden ? <Badge tone="danger">{t("admin.autoHiddenBadge")}</Badge> : null}
         <span className="ml-auto text-xs text-muted">{feedRelativeTime(report.createdAt, language)}</span>
       </div>
       <p className="m-0 text-xs text-muted">
@@ -152,7 +155,7 @@ function ReportCard({ report, onLock }: { report: AdminReport; onLock: (request:
                   {author.displayName}
                 </Link>
                 {author.lockedAt ? <Badge tone="danger">{t("admin.lockedBadge")}</Badge> : null}
-                {target.hiddenAt ? <Badge>{t("admin.hiddenBadge")}</Badge> : null}
+                {target.hiddenAt && !autoHidden ? <Badge>{t("admin.hiddenBadge")}</Badge> : null}
               </div>
             ) : null}
             {report.targetType !== "account" ? (
@@ -169,11 +172,11 @@ function ReportCard({ report, onLock }: { report: AdminReport; onLock: (request:
       {open ? (
         <div className="flex flex-wrap gap-2">
           <Button type="button" variant="soft" size="sm" disabled={busy} onClick={() => resolve.mutate({ reportId: report.id, action: "dismiss", reason: "" })}>
-            {t("admin.action.dismiss")}
+            {t(autoHidden ? "admin.action.dismissAndShow" : "admin.action.dismiss")}
           </Button>
-          {hideable && !target.hiddenAt ? (
+          {hideable && (!target.hiddenAt || autoHidden) ? (
             <Button type="button" variant="soft" size="sm" disabled={busy} onClick={() => resolve.mutate({ reportId: report.id, action: "hide", reason: "" })}>
-              {t("admin.action.hide")}
+              {t(autoHidden ? "admin.action.keepHidden" : "admin.action.hide")}
             </Button>
           ) : null}
           {author && !author.lockedAt ? (

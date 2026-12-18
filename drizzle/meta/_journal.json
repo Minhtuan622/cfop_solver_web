@@ -309,6 +309,13 @@
       "when": 1797572368496,
       "tag": "0043_chat_message_hidden",
       "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "5",
+      "when": 1797595425323,
+      "tag": "0044_report_auto_hide",
+      "breakpoints": true
     }
   ]
 }

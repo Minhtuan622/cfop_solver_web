@@ -1,0 +1,1 @@
+ALTER TABLE `cfop_social_reports` ADD `autoHidden` boolean DEFAULT false NOT NULL;

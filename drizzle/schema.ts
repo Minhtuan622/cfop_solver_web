@@ -349,6 +349,8 @@ export const cfopSocialReports = mysqlTable("cfop_social_reports", {
   // Quản trị viên xử lý báo cáo và việc đã làm: "dismiss" | "hide" | "lock".
   resolvedBy: int("resolvedBy").references(() => cfopAccounts.id, { onDelete: "set null" }),
   resolution: varchar("resolution", { length: 16 }).default("").notNull(),
+  // Nội dung đã tự ẩn vì nhiều người cùng báo cáo, đang chờ quản trị viên xem; bỏ qua báo cáo thì hiện lại.
+  autoHidden: boolean("autoHidden").default(false).notNull(),
 }, (table) => [
   index("cfop_social_reports_status_idx").on(table.status, table.createdAt),
   index("cfop_social_reports_target_idx").on(table.targetType, table.targetId),

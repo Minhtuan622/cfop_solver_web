@@ -1,10 +1,8 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import {
-  conversationAudience,
   countOpenReports,
   findAccountLock,
-  findConversation,
   findReport,
   findSocialAccountForAdmin,
   listLockedAccounts,
@@ -13,14 +11,12 @@ import {
   reportTargetPreviews,
   reportersById,
   resolveReportsFor,
-  setContentHidden,
   unlockAccount,
 } from "../db";
 import { cfopAccountProcedure, rateLimitMiddleware, router } from "../_core/trpc";
 import { isCommunityAdminAccount } from "../services/communityAdmin";
 import type { ReportTargetType } from "../db/social";
-import type { HideableTarget } from "../db/admin";
-import { publishChatEvent } from "../services/chatEventBus";
+import { isHideableTarget, notifyReporters, setHidden } from "../services/moderation";
 
 const NOT_ADMIN = "Bạn không có quyền vào trang quản trị.";
 const REPORT_MISSING = "Không tìm thấy báo cáo này.";
@@ -38,23 +34,15 @@ export const adminProcedure = cfopAccountProcedure.use(async ({ ctx, next }) => 
 const adminAction = rateLimitMiddleware("social", () => "");
 const lockReason = z.string().trim().max(200, "Lý do tối đa 200 ký tự.").default("");
 
-/** Ẩn hay hiện lại một thứ; với tin nhắn thì báo cho những ai đang mở cuộc trò chuyện đó để màn hình cập nhật ngay. */
-async function setHidden(targetType: HideableTarget, targetId: number, hidden: boolean) {
-  await setContentHidden(targetType, targetId, hidden);
-  if (targetType !== "message") return;
-  const conversationId = (await reportTargetPreviews([{ targetType, targetId }]))(targetType, targetId).conversationId;
-  const conversation = conversationId ? await findConversation(conversationId) : null;
-  if (conversation) publishChatEvent(await conversationAudience(conversation), "message", conversation.id);
-}
-
 async function lockTarget(accountId: number, adminId: number, reason: string) {
   if (accountId === adminId) throw new TRPCError({ code: "BAD_REQUEST", message: CANNOT_LOCK_ADMIN });
   const account = await findSocialAccountForAdmin(accountId);
   if (!account) throw new TRPCError({ code: "NOT_FOUND", message: ACCOUNT_MISSING });
   if (await isCommunityAdminAccount({ id: accountId, email: account.email })) throw new TRPCError({ code: "BAD_REQUEST", message: CANNOT_LOCK_ADMIN });
   await lockAccount(accountId, reason);
-  // Mọi báo cáo khác về chính tài khoản này cũng xong.
-  await resolveReportsFor("account", accountId, adminId, "lock");
+  // Mọi báo cáo khác về chính tài khoản này cũng xong, người báo cáo được báo lại.
+  const closed = await resolveReportsFor("account", accountId, adminId, "lock");
+  notifyReporters(closed, adminId, { targetType: "account", resolution: "lock", snippet: account.displayName });
 }
 
 export const adminRouter = router({
@@ -81,16 +69,21 @@ export const adminRouter = router({
       if (!report) throw new TRPCError({ code: "NOT_FOUND", message: REPORT_MISSING });
       const targetType = report.targetType as ReportTargetType;
       const adminId = ctx.cfopAccount.id;
+      const preview = (await reportTargetPreviews([report]))(report.targetType, report.targetId);
       if (input.action === "hide") {
-        if (targetType !== "post" && targetType !== "comment" && targetType !== "message") throw new TRPCError({ code: "BAD_REQUEST", message: CANNOT_HIDE });
+        if (!isHideableTarget(targetType)) throw new TRPCError({ code: "BAD_REQUEST", message: CANNOT_HIDE });
         await setHidden(targetType, report.targetId, true);
       }
       if (input.action === "lock") {
-        const author = (await reportTargetPreviews([report]))(report.targetType, report.targetId).author;
-        if (!author) throw new TRPCError({ code: "NOT_FOUND", message: NOTHING_TO_LOCK });
-        await lockTarget(author.id, adminId, input.reason);
+        if (!preview.author) throw new TRPCError({ code: "NOT_FOUND", message: NOTHING_TO_LOCK });
+        await lockTarget(preview.author.id, adminId, input.reason);
       }
-      await resolveReportsFor(targetType, report.targetId, adminId, input.action);
+      const closed = await resolveReportsFor(targetType, report.targetId, adminId, input.action);
+      // Nội dung tự ẩn vì nhiều người báo cáo mà quản trị viên thấy không vi phạm thì hiện lại.
+      if (input.action === "dismiss" && isHideableTarget(targetType) && closed.some(row => row.autoHidden)) {
+        await setHidden(targetType, report.targetId, false);
+      }
+      notifyReporters(closed, adminId, { targetType, resolution: input.action, snippet: preview.text || preview.author?.displayName || "" });
       return { success: true } as const;
     }),
 
