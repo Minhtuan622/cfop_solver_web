@@ -26,6 +26,21 @@ export const FEED_IMAGE_MAX_DATA_URL_LENGTH = Math.ceil(FEED_IMAGE_MAX_BYTES / 3
 /** Cạnh dài ảnh trình duyệt thu về trước khi gửi. */
 export const FEED_IMAGE_LONG_SIDE = 1600;
 
+/** Cảm xúc thả cho bài. "like" là nút Thích quen thuộc. */
+export const FEED_REACTIONS = ["like", "haha", "wow"] as const;
+export type FeedReaction = (typeof FEED_REACTIONS)[number];
+export type FeedReactionCounts = Record<FeedReaction, number>;
+export const FEED_REACTION_EMOJI: Record<FeedReaction, string> = { like: "❤️", haha: "😆", wow: "😮" };
+
+export function isFeedReaction(value: unknown): value is FeedReaction {
+  return (FEED_REACTIONS as readonly unknown[]).includes(value);
+}
+
+/** Bình chọn trong bài: 2 đến 4 lựa chọn, mỗi lựa chọn tối đa 80 ký tự. */
+export const FEED_POLL_MIN_OPTIONS = 2;
+export const FEED_POLL_MAX_OPTIONS = 4;
+export const FEED_POLL_OPTION_MAX = 80;
+
 export type FeedPbDetails = { record: FeedRecordKey; eventId: TimerEventId; valueMs: number };
 export type FeedCompetitionDetails = { roomName: string; eventId: string; format: string; rank: number; players: number; scoreMs: number | null };
 export type FeedStreakDetails = { days: number };

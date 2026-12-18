@@ -11,6 +11,7 @@ import { errorMessage } from "@/lib/apiError";
 import { useTRPC } from "@/lib/trpc";
 import { FeedPost } from "./FeedPost";
 import { FeedImagePicker, draftPayload, type DraftImage } from "./FeedImages";
+import { PollDraftEditor, PollToggle, pollPayload, pollReady } from "./FeedPoll";
 
 export type FeedSource =
   | { kind: "home" }
@@ -25,22 +26,26 @@ export function FeedComposer({ groupId }: { groupId?: number } = {}) {
   const queryClient = useQueryClient();
   const [text, setText] = useState("");
   const [images, setImages] = useState<DraftImage[]>([]);
+  const [poll, setPoll] = useState<string[] | null>(null);
   const create = useMutation(trpc.feed.create.mutationOptions({
     onSuccess: () => {
       setText("");
       setImages([]);
+      setPoll(null);
       toast.success(t("feed.toast.posted"));
       void queryClient.invalidateQueries(trpc.feed.pathFilter());
     },
     onError: error => toast.error(errorMessage(error, t)),
   }));
+  // Bình chọn cần câu hỏi ở ô lời nhắn và ít nhất 2 lựa chọn khác nhau.
+  const canPost = poll ? Boolean(text.trim()) && pollReady(poll) : Boolean(text.trim() || images.length);
   return (
     <form
       className="flex flex-col gap-3 rounded-card bg-surface p-4 sm:p-5"
       onSubmit={event => {
         event.preventDefault();
         const value = text.trim();
-        if (value || images.length) create.mutate({ text: value, images: draftPayload(images).images, groupId: groupId ?? null });
+        if (canPost) create.mutate({ text: value, images: draftPayload(images).images, poll: pollPayload(poll), groupId: groupId ?? null });
       }}
     >
       <Textarea
@@ -53,15 +58,19 @@ export function FeedComposer({ groupId }: { groupId?: number } = {}) {
         onChange={event => setText(event.target.value)}
         disabled={create.isPending}
       />
+      {poll ? (
+        <PollDraftEditor id={groupId ? `feed-composer-poll-${groupId}` : "feed-composer-poll"} options={poll} onChange={setPoll} disabled={create.isPending} />
+      ) : null}
       <FeedImagePicker
         id={groupId ? `feed-composer-images-${groupId}` : "feed-composer-images"}
         images={images}
         onChange={setImages}
         disabled={create.isPending}
+        tools={<PollToggle active={poll !== null} disabled={create.isPending} onToggle={() => setPoll(current => (current ? null : ["", ""]))} />}
         actions={
           <>
             <span className="text-xs text-muted tabular-nums">{text.length ? `${text.length}/${FEED_TEXT_MAX}` : ""}</span>
-            <PendingButton type="submit" variant="primary" size="md" pending={create.isPending} disabled={!text.trim() && !images.length}>
+            <PendingButton type="submit" variant="primary" size="md" pending={create.isPending} disabled={!canPost}>
               {t("feed.composer.submit")}
             </PendingButton>
           </>

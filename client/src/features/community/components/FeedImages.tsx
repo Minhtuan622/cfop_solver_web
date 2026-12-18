@@ -36,12 +36,15 @@ export function FeedImagePicker({
   images,
   onChange,
   disabled,
+  tools,
   actions,
 }: {
   id: string;
   images: DraftImage[];
   onChange: (next: DraftImage[]) => void;
   disabled?: boolean;
+  /** Nút đính kèm khác (bình chọn…) nằm cạnh nút thêm ảnh. */
+  tools?: ReactNode;
   /** Nút của form (Đăng, Lưu…) nằm cùng hàng, bên phải nút thêm ảnh. */
   actions?: ReactNode;
 }) {
@@ -105,6 +108,7 @@ export function FeedImagePicker({
         }}
       />
       <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-1">
         {room > 0 ? (
           <Button
             type="button"
@@ -119,6 +123,8 @@ export function FeedImagePicker({
         ) : (
           <span className="text-xs text-muted">{t("feed.images.full")}</span>
         )}
+        {tools}
+        </div>
         {actions ? <div className="ml-auto flex items-center gap-3">{actions}</div> : null}
       </div>
     </div>

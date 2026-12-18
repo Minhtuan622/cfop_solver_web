@@ -2,13 +2,13 @@ import { useState } from "react";
 import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { toast } from "sonner";
-import type { FeedAchievement } from "@shared/feed";
+import type { FeedAchievement, FeedReaction, FeedReactionCounts } from "@shared/feed";
 import { FEED_COMMENT_MAX, FEED_TEXT_MAX } from "@shared/feed";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Dropdown, DropdownItem, MENU_ITEM_CLASS } from "@/components/ui/Dropdown";
 import { Input, Textarea } from "@/components/ui/FormControls";
-import { Flag, Flame, Heart, Medal, MessageCircle, MoreHorizontal, Pencil, Send, Trash2, Trophy } from "@/components/ui/Icon";
+import { Flag, Flame, Medal, MessageCircle, MoreHorizontal, Pencil, Send, Trash2, Trophy } from "@/components/ui/Icon";
 import { PendingButton } from "@/components/ui/StudioUI";
 import { IconButton } from "@/components/ui/StudioButtons";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -18,6 +18,8 @@ import { useTRPC } from "@/lib/trpc";
 import { cn } from "@/lib/utils";
 import { feedAchievementParts, feedRelativeTime } from "../lib/feedFormat";
 import { FeedImageGallery, FeedImagePicker, draftFromExisting, draftPayload, type DraftImage, type FeedImageView } from "./FeedImages";
+import { FeedPollBlock, type FeedPollView } from "./FeedPoll";
+import { ReactionButton, ReactionSummary } from "./FeedReactions";
 import { PersonAvatar } from "./PersonAvatar";
 import { ReportDialog, type ReportTargetType } from "./ReportDialog";
 
@@ -32,8 +34,12 @@ export type FeedPostView = {
   createdAt: Date | string;
   editedAt?: Date | string | null;
   likeCount: number;
+  /** Số người thả từng cảm xúc; bản cũ chỉ có likeCount. */
+  reactions?: FeedReactionCounts;
+  myReaction?: FeedReaction | null;
   commentCount: number;
   likedByMe: boolean;
+  poll?: FeedPollView | null;
   mine: boolean;
   /** Chỉ tác giả sửa được bài. */
   canEdit?: boolean;
@@ -359,29 +365,16 @@ export function FeedPost({ post, signedIn }: { post: FeedPostView; signedIn: boo
   const { t } = useLanguage();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
-  const [liked, setLiked] = useState(post.likedByMe);
-  const [likeCount, setLikeCount] = useState(post.likeCount);
+  const [reaction, setReaction] = useState(() => ({
+    myReaction: post.myReaction ?? (post.likedByMe ? ("like" as const) : null),
+    counts: post.reactions ?? { like: post.likeCount, haha: 0, wow: 0 },
+  }));
   const [showComments, setShowComments] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [editing, setEditing] = useState(false);
   const [reporting, setReporting] = useState<ReportTargetType | null>(null);
   const name = post.author.displayName;
 
-  const like = useMutation(trpc.feed.like.mutationOptions({
-    onMutate: next => {
-      setLiked(next.liked);
-      setLikeCount(count => Math.max(0, count + (next.liked ? 1 : -1)));
-    },
-    onSuccess: result => {
-      setLiked(result.liked);
-      setLikeCount(result.likeCount);
-    },
-    onError: (error, next) => {
-      setLiked(!next.liked);
-      setLikeCount(count => Math.max(0, count + (next.liked ? -1 : 1)));
-      toast.error(errorMessage(error, t));
-    },
-  }));
   const remove = useMutation(trpc.feed.delete.mutationOptions({
     onSuccess: () => {
       setConfirmDelete(false);
@@ -428,24 +421,20 @@ export function FeedPost({ post, signedIn }: { post: FeedPostView; signedIn: boo
         ) : (
           <>
             {post.text ? <p className="m-0 whitespace-pre-line break-words text-sm text-ink">{post.text}</p> : null}
+            {post.poll ? <FeedPollBlock postId={post.id} poll={post.poll} signedIn={signedIn} /> : null}
             <FeedImageGallery images={post.images ?? []} author={name} />
           </>
         )}
       </div>
 
       <div className="mt-3 flex items-center gap-1">
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          aria-pressed={liked}
-          className={cn(liked && "text-danger hover:text-danger")}
-          onClick={() => (signedIn ? like.mutate({ postId: post.id, liked: !liked }) : requestSignIn())}
-        >
-          <Heart className={cn("text-base", liked && "fill-current")} aria-hidden="true" />
-          {t("feed.action.like")}
-          {likeCount ? <span className="tabular-nums">{likeCount}</span> : null}
-        </Button>
+        <ReactionButton
+          postId={post.id}
+          signedIn={signedIn}
+          myReaction={reaction.myReaction}
+          counts={reaction.counts}
+          onChange={setReaction}
+        />
         <Button
           type="button"
           variant="ghost"
@@ -457,6 +446,7 @@ export function FeedPost({ post, signedIn }: { post: FeedPostView; signedIn: boo
           {t("feed.action.comment")}
           {post.commentCount ? <span className="tabular-nums">{post.commentCount}</span> : null}
         </Button>
+        <ReactionSummary counts={reaction.counts} />
       </div>
 
       {showComments ? <PostComments postId={post.id} signedIn={signedIn} /> : null}
