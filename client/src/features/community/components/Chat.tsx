@@ -267,6 +267,23 @@ export function ChatThread({
     if (list && stickToBottom.current) list.scrollTop = list.scrollHeight;
   }, [newestId]);
 
+  // Ảnh trong tin tải xong sau khi đã cuộn, hoặc khung chat đổi cỡ (thêm ảnh chờ gửi, bàn phím điện thoại)
+  // thì vẫn giữ ở cuối nếu người dùng đang ở cuối.
+  useEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const stick = () => {
+      if (stickToBottom.current) list.scrollTop = list.scrollHeight;
+    };
+    list.addEventListener("load", stick, true);
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(stick);
+    observer?.observe(list);
+    return () => {
+      list.removeEventListener("load", stick, true);
+      observer?.disconnect();
+    };
+  }, [thread.isError, messages.isError]);
+
   const onScroll = () => {
     const list = listRef.current;
     if (!list) return;
