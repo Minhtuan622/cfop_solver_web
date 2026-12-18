@@ -4,7 +4,7 @@ import { asGroupRole, asJoinPolicy, type GroupJoinPolicy, type GroupRole } from 
 import { requireDb } from "./core";
 import { recountGroupMembers } from "./counters";
 import { blockedEitherWay } from "./feed";
-import { socialPersonSelect, type SocialPerson } from "./social";
+import { containsText, socialPersonSelect, type SocialPerson } from "./social";
 
 /** Lời mời vào nhóm hết hạn sau chừng này. */
 export const GROUP_INVITE_TTL_MS = 14 * 24 * 60 * 60 * 1000;
@@ -98,14 +98,14 @@ function escapeLike(value: string) {
 }
 
 /**
- * Tìm nhóm theo tên; không gõ gì thì ra nhóm đông người nhất. Nhóm của người chặn mình
+ * Tìm nhóm theo chữ trong tên (index FULLTEXT ngram, gõ 1 ký tự thì tìm theo đầu tên); không gõ gì thì ra nhóm đông người nhất. Nhóm của người chặn mình
  * hoặc bị mình chặn không hiện.
  */
 export async function searchGroups(query: string, viewerId: number | null, limit = 20) {
   const db = await requireDb();
   const rows = await db.select(groupSelect).from(cfopGroups)
     .where(and(
-      query ? like(cfopGroups.name, `%${escapeLike(query)}%`) : undefined,
+      query ? containsText(cfopGroups.name, query) ?? like(cfopGroups.name, `${escapeLike(query)}%`) : undefined,
       viewerId !== null ? sql`not ${blockedEitherWay(viewerId, sql`${cfopGroups.ownerId}`)}` : undefined,
     ))
     .orderBy(desc(cfopGroups.memberCount), desc(cfopGroups.id))

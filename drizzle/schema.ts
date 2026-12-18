@@ -29,7 +29,8 @@ export const cfopAccounts = mysqlTable("cfop_accounts", {
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   lastSignedIn: timestamp("lastSignedIn").defaultNow().notNull(),
 }, (table) => [
-  // Tìm người theo đầu tên dùng được index thay vì quét cả bảng.
+  // Tìm người theo đầu tên dùng được index thay vì quét cả bảng. Chữ giữa tên đi theo index FULLTEXT ngram
+  // cfop_accounts_display_name_ft, tạo tay trong migration 0046 vì drizzle chưa khai báo được loại index này.
   index("cfop_accounts_display_name_idx").on(table.displayName),
 ]);
 
@@ -506,6 +507,7 @@ export const cfopGroups = mysqlTable("cfop_groups", {
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 }, (table) => [
   index("cfop_groups_owner_idx").on(table.ownerId),
+  // Tìm chữ trong tên nhóm: index FULLTEXT ngram cfop_groups_name_ft, tạo tay trong migration 0046.
   index("cfop_groups_name_idx").on(table.name),
   index("cfop_groups_member_count_idx").on(table.memberCount, table.id),
 ]);
