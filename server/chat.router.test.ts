@@ -68,6 +68,7 @@ beforeEach(() => {
   mocked.otherReads.mockResolvedValue([]);
   mocked.listChatMessages.mockResolvedValue([]);
   mocked.listMessageReactions.mockResolvedValue(new Map());
+  mocked.listReplyPreviews.mockResolvedValue(new Map());
   mocked.ensureDirectConversation.mockResolvedValue(7);
   mocked.ensureGroupConversation.mockResolvedValue(8);
 });
@@ -90,7 +91,7 @@ describe("direct chat", () => {
 
   it("sends trimmed text and tells both people", async () => {
     await caller(1).chat.send({ conversationId: 7, content: "  chào 👋  " });
-    expect(mocked.insertChatMessage).toHaveBeenCalledWith(7, 1, "chào 👋", null);
+    expect(mocked.insertChatMessage).toHaveBeenCalledWith(7, 1, "chào 👋", null, null);
     expect(published).toHaveBeenCalledWith([1, 2], "message", 7, { id: 1, name: "Người 1" });
   });
 
@@ -131,7 +132,7 @@ describe("direct chat", () => {
 
   it("sends a photo without text and checks the file", async () => {
     await caller(1).chat.send({ conversationId: 7, content: "", image: { dataUrl: PNG, width: 1, height: 1 } });
-    expect(mocked.insertChatMessage).toHaveBeenCalledWith(7, 1, "", expect.objectContaining({ image: PNG, width: 1, height: 1 }));
+    expect(mocked.insertChatMessage).toHaveBeenCalledWith(7, 1, "", expect.objectContaining({ image: PNG, width: 1, height: 1 }), null);
     const token = mocked.insertChatMessage.mock.calls[0]![3]!.token;
     expect(token).toMatch(/^[A-Za-z0-9_-]{16,32}$/);
     await expect(caller(1).chat.send({ conversationId: 7, content: "", image: { dataUrl: "data:image/png;base64,aGVsbG8=", width: 1, height: 1 } }))
@@ -198,14 +199,53 @@ describe("reactions", () => {
   it("returns counts and your own reaction with each message, skipping gone ones", async () => {
     const author = { id: 2, displayName: "B", avatarUrl: "", wcaId: null, isPrivate: false };
     mocked.listChatMessages.mockResolvedValue([
-      { id: 71, conversationId: 7, content: "chào", hidden: false, recalled: false, image: null, createdAt: new Date(0), author },
-      { id: 70, conversationId: 7, content: "", hidden: false, recalled: true, image: null, createdAt: new Date(0), author },
+      { id: 71, conversationId: 7, content: "chào", hidden: false, recalled: false, image: null, createdAt: new Date(0), author, replyToId: null },
+      { id: 70, conversationId: 7, content: "", hidden: false, recalled: true, image: null, createdAt: new Date(0), author, replyToId: null },
     ]);
     mocked.listMessageReactions.mockResolvedValue(new Map([[71, { reactions: { like: 2, haha: 1, wow: 0 }, myReaction: "like" as const }]]));
     const page = await caller(1).chat.messages({ conversationId: 7 });
     expect(mocked.listMessageReactions).toHaveBeenCalledWith([71], 1);
     expect(page.messages[0]).toMatchObject({ reactions: { like: 2, haha: 1, wow: 0 }, myReaction: "like" });
     expect(page.messages[1]).toMatchObject({ reactions: { like: 0, haha: 0, wow: 0 }, myReaction: null });
+  });
+});
+
+describe("replies", () => {
+  const original = { id: 60, conversationId: 7, accountId: 2, content: "x", createdAt: new Date(0), hiddenAt: null, recalledAt: null, replyToId: null };
+
+  it("saves the message it answers when that message is in the same conversation", async () => {
+    mocked.findChatMessage.mockResolvedValue(original);
+    await caller(1).chat.send({ conversationId: 7, content: "ừ", replyToId: 60 });
+    expect(mocked.insertChatMessage).toHaveBeenCalledWith(7, 1, "ừ", null, 60);
+  });
+
+  it("refuses a reply to a message from another conversation, or one that is gone", async () => {
+    mocked.findChatMessage.mockResolvedValue({ ...original, conversationId: 8 });
+    await expect(caller(1).chat.send({ conversationId: 7, content: "ừ", replyToId: 60 })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    mocked.findChatMessage.mockResolvedValue({ ...original, recalledAt: new Date(0) });
+    await expect(caller(1).chat.send({ conversationId: 7, content: "ừ", replyToId: 60 })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    mocked.findChatMessage.mockResolvedValue(null);
+    await expect(caller(1).chat.send({ conversationId: 7, content: "ừ", replyToId: 60 })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    expect(mocked.insertChatMessage).not.toHaveBeenCalled();
+  });
+
+  it("shows a short preview of the original, or that it is no longer there", async () => {
+    const author = { id: 2, displayName: "B", avatarUrl: "", wcaId: null, isPrivate: false };
+    mocked.listChatMessages.mockResolvedValue([
+      { id: 73, conversationId: 7, content: "a", hidden: false, recalled: false, image: null, createdAt: new Date(0), author, replyToId: 60 },
+      { id: 72, conversationId: 7, content: "b", hidden: false, recalled: false, image: null, createdAt: new Date(0), author, replyToId: 61 },
+      { id: 71, conversationId: 7, content: "", hidden: false, recalled: true, image: null, createdAt: new Date(0), author, replyToId: 60 },
+    ]);
+    mocked.listReplyPreviews.mockResolvedValue(new Map([
+      [60, { id: 60, unavailable: false as const, author: { id: 2, displayName: "B" }, content: "x".repeat(300), hasImage: true }],
+      [61, { id: 61, unavailable: true as const }],
+    ]));
+    const page = await caller(1).chat.messages({ conversationId: 7 });
+    expect(mocked.listReplyPreviews).toHaveBeenCalledWith(7, [60, 61], 1);
+    expect(page.messages[0].replyTo).toMatchObject({ id: 60, unavailable: false, author: { displayName: "B" }, hasImage: true });
+    expect(page.messages[0].replyTo?.content.length).toBe(140);
+    expect(page.messages[1].replyTo).toMatchObject({ id: 61, unavailable: true });
+    expect(page.messages[2].replyTo).toBeNull();
   });
 });
 
