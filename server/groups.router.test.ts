@@ -7,11 +7,13 @@ vi.mock("./db", async () => {
   const bests = await vi.importActual<typeof import("./db/personalBests")>("./db/personalBests");
   const groups = await vi.importActual<typeof import("./db/groups")>("./db/groups");
   const notifications = await vi.importActual<typeof import("./db/notifications")>("./db/notifications");
+  const oh = await vi.importActual<typeof import("./db/ohChallenge")>("./db/ohChallenge");
   return Object.fromEntries(
-    Object.entries({ ...notifications, ...social, ...bests, ...groups }).map(([key, value]) => [key, typeof value === "function" ? vi.fn() : value])
+    Object.entries({ ...notifications, ...social, ...bests, ...groups, ...oh }).map(([key, value]) => [key, typeof value === "function" ? vi.fn() : value])
   );
 });
 vi.mock("./services/notifications", () => ({ queueNotification: vi.fn() }));
+vi.mock("./services/ohChallenge", () => ({ ohWeekScrambles: vi.fn(async () => ["R U", "F2", "L'", "B", "D2"]) }));
 
 import { appRouter } from "./routers";
 import * as db from "./db";
@@ -203,5 +205,54 @@ describe("groups.leaderboard", () => {
     const board = await caller(3).groups.leaderboard({ groupId: 5, eventId: "333", type: "single" });
     expect(board.memberCount).toBe(2);
     expect(board.rows.map(row => [row.rank, row.person.id, row.isMe])).toEqual([[1, 3, true], [2, 1, false]]);
+  });
+});
+
+describe("weekly 3x3 OH challenge", () => {
+  const attempts = [12000, 13000, 11000, 15000, 14000].map(elapsedMs => ({ elapsedMs, penalty: "none" as const }));
+
+  beforeEach(() => {
+    mocked.findOhWeeklyResult.mockResolvedValue(null);
+    mocked.countGroupOhResults.mockResolvedValue(0);
+    mocked.topGroupOhResults.mockResolvedValue([]);
+  });
+
+  it("lets a member submit once with the Ao5 worked out on the server", async () => {
+    const { ohWeekStart } = await import("../shared/ohChallenge");
+    mocked.insertOhWeeklyResult.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+    const result = await caller(3).groups.submitOhWeek({ groupId: 7, weekStart: ohWeekStart(), attempts });
+    expect(result).toEqual({ averageMs: 13000, bestMs: 11000 });
+    expect(mocked.insertOhWeeklyResult).toHaveBeenCalledWith(expect.objectContaining({ accountId: 3, averageMs: 13000, bestMs: 11000 }));
+    await expect(caller(3).groups.submitOhWeek({ groupId: 7, weekStart: ohWeekStart(), attempts })).rejects.toMatchObject({ code: "CONFLICT" });
+  });
+
+  it("refuses outsiders, stale weeks and impossible times", async () => {
+    const { ohWeekStart } = await import("../shared/ohChallenge");
+    await expect(caller(9).groups.submitOhWeek({ groupId: 7, weekStart: ohWeekStart(), attempts })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(caller(3).groups.submitOhWeek({ groupId: 7, weekStart: "2020-01-06", attempts })).rejects.toThrow("Tuần thử thách đã sang tuần mới");
+    const fast = attempts.map((attempt, index) => (index ? attempt : { elapsedMs: 900, penalty: "none" as const }));
+    await expect(caller(3).groups.submitOhWeek({ groupId: 7, weekStart: ohWeekStart(), attempts: fast })).rejects.toThrow("nhanh bất thường");
+    expect(mocked.insertOhWeeklyResult).not.toHaveBeenCalled();
+  });
+
+  it("stores DNF averages so they sort last and shows them as DNF", async () => {
+    const { ohWeekStart, OH_DNF_RANK_MS } = await import("../shared/ohChallenge");
+    mocked.insertOhWeeklyResult.mockResolvedValue(true);
+    const dnfs = attempts.map((attempt, index) => (index < 2 ? { elapsedMs: 0, penalty: "DNF" as const } : attempt));
+    const result = await caller(2).groups.submitOhWeek({ groupId: 7, weekStart: ohWeekStart(), attempts: dnfs });
+    expect(result.averageMs).toBeNull();
+    expect(mocked.insertOhWeeklyResult).toHaveBeenCalledWith(expect.objectContaining({ averageMs: OH_DNF_RANK_MS }));
+  });
+
+  it("returns scrambles, my result with rank and the group board", async () => {
+    mocked.findOhWeeklyResult.mockResolvedValue({ id: 1, accountId: 3, weekStart: "x", attempts, averageMs: 13000, bestMs: 11000, submittedAt: new Date() });
+    mocked.countGroupOhResults.mockResolvedValue(30);
+    mocked.topGroupOhResults.mockResolvedValue([{ accountId: 2, displayName: "B", avatarUrl: null, attempts, averageMs: 12000, bestMs: 11000 }]);
+    mocked.groupOhRankOf.mockResolvedValue(25);
+    const week = await caller(3).groups.ohWeek({ groupId: 77 });
+    expect(week.scrambles).toHaveLength(5);
+    expect(week.mine).toMatchObject({ averageMs: 13000, rank: 25 });
+    expect(week.rows[0]).toMatchObject({ rank: 1, isMe: false, averageMs: 12000 });
+    expect(week.total).toBe(30);
   });
 });
