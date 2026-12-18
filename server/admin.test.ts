@@ -6,7 +6,7 @@ vi.mock("./db", async () => {
   const mocked = Object.fromEntries(
     Object.entries(admin).map(([key, value]) => [key, typeof value === "function" ? vi.fn() : value])
   );
-  return mocked;
+  return { ...mocked, listCfopIdentities: vi.fn() };
 });
 
 import { appRouter } from "./routers";
@@ -37,6 +37,7 @@ beforeEach(() => {
   mocked.findReport.mockResolvedValue(openReport as never);
   mocked.reportTargetPreviews.mockResolvedValue(() => ({ author: author(9), text: "mua hàng đi", hiddenAt: null, postId: 5, gone: false }));
   mocked.findSocialAccountForAdmin.mockResolvedValue({ ...author(9), email: "someone@example.com" } as never);
+  mocked.listCfopIdentities.mockResolvedValue([]);
 });
 
 afterEach(() => {
@@ -55,6 +56,28 @@ describe("quyền quản trị", () => {
     await expect(caller(2, "someone@example.com").admin.openCount()).rejects.toThrow("Bạn không có quyền vào trang quản trị.");
     await expect(caller(2, "someone@example.com").admin.resolve({ reportId: 7, action: "dismiss" })).rejects.toMatchObject({ code: "FORBIDDEN" });
     expect(mocked.resolveReportsFor).not.toHaveBeenCalled();
+  });
+
+  it("email Google hay Facebook đã liên kết cũng tính là quản trị viên", async () => {
+    // Email chính của tài khoản là email WCA, còn email quản trị là Gmail đã liên kết.
+    mocked.listCfopIdentities.mockResolvedValue([{ provider: "google", email: "Admin@Example.com", createdAt: new Date() }] as never);
+    mocked.countOpenReports.mockResolvedValue(2 as never);
+    const wcaOnly = caller(4, "cuber@wca.example");
+    await expect(wcaOnly.admin.openCount()).resolves.toEqual({ count: 2 });
+    await expect(wcaOnly.cfopAccount.me()).resolves.toMatchObject({ id: 4, isAdmin: true });
+    expect(mocked.listCfopIdentities).toHaveBeenCalledWith(4);
+  });
+
+  it("email chính trùng thì không cần xem email liên kết", async () => {
+    await expect(caller(1, ADMIN_EMAIL).cfopAccount.me()).resolves.toMatchObject({ isAdmin: true });
+    await expect(caller(2, "someone@example.com").cfopAccount.me()).resolves.toMatchObject({ isAdmin: false });
+    expect(mocked.listCfopIdentities).toHaveBeenCalledTimes(1);
+  });
+
+  it("không khoá được người có email quản trị đã liên kết", async () => {
+    mocked.listCfopIdentities.mockResolvedValue([{ provider: "facebook", email: "mod@example.com", createdAt: new Date() }] as never);
+    await expect(caller(1, ADMIN_EMAIL).admin.lockAccount({ accountId: 9 })).rejects.toThrow("Không thể khoá tài khoản quản trị.");
+    expect(mocked.lockAccount).not.toHaveBeenCalled();
   });
 
   it("mọi thông báo lỗi mới đều có bản dịch", () => {

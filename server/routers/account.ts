@@ -13,6 +13,7 @@ import { accountWcaRouter } from "./wca";
 import { AVATAR_IMAGE_INVALID_MESSAGE, AVATAR_IMAGE_MAX_DATA_URL_LENGTH, AVATAR_IMAGE_TOO_LARGE_MESSAGE, checkAvatarImage } from "../services/avatarImage";
 import { BACKGROUND_IMAGE_INVALID_MESSAGE, BACKGROUND_IMAGE_MAX_DATA_URL_LENGTH, BACKGROUND_IMAGE_TOO_LARGE_MESSAGE, checkBackgroundImage } from "../services/backgroundImage";
 import { syncPersonalBests } from "../services/personalBests";
+import { isCommunityAdminAccount } from "../services/communityAdmin";
 import { cloudStateInput, credentialsInput, passwordInput, profileInput } from "./inputs";
 
 function emailSubject(input: unknown) {
@@ -48,8 +49,12 @@ export async function resolveOAuthAccount(provider: OAuthProvider, identity: Goo
 }
 
 export const accountRouter = router({
-  // ctx.cfopAccount đã có đủ các trường công khai (đọc cùng lúc với phiên), không cần hỏi DB lần nữa.
-  me: publicProcedure.query(({ ctx }) => ctx.cfopAccount ?? null),
+  // ctx.cfopAccount đã có đủ các trường công khai (đọc cùng lúc với phiên). Riêng quyền quản trị
+  // phải xét cả email Google/Facebook đã liên kết, nên tính lại ở đây.
+  me: publicProcedure.query(async ({ ctx }) => {
+    if (!ctx.cfopAccount) return null;
+    return { ...ctx.cfopAccount, isAdmin: await isCommunityAdminAccount(ctx.cfopAccount) };
+  }),
   googleConfigured: publicProcedure.query(() => Boolean(configuredGoogleClientId())),
   googleLogin: publicProcedure
     .input(z.object({ idToken: z.string().min(1).max(4096) }))
