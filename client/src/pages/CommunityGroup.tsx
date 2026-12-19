@@ -19,6 +19,7 @@ import {
   GroupInviteDialog,
   GroupLeaderboard,
   GroupChat,
+  GroupEvents,
   GroupMembers,
   GroupOhChallenge,
   ReportDialog,
@@ -211,6 +212,7 @@ export default function CommunityGroup() {
           <div id="group-tab-panel" role="tabpanel" aria-labelledby={`group-tab-${tab}`} className="flex flex-col gap-3 sm:gap-4">
             {tab === "posts" ? (
               <>
+                <GroupEvents groupId={groupId} member={role !== null} />
                 {role ? <FeedComposer groupId={groupId} /> : null}
                 <FeedList source={{ kind: "group", groupId }} signedIn={signedIn} />
               </>

@@ -58,6 +58,7 @@ import {
   setCommentLike,
   setPinnedPost,
   findPinnedPostId,
+  searchFloorPostId,
   listTrendingTags,
   suggestFeedTags,
   type FeedPostRow,
@@ -90,6 +91,10 @@ const PIN_GROUP_POST = "Chỉ ghim được bài trên trang cá nhân của b�
 
 const feedWrite = rateLimitMiddleware("feedWrite", () => "");
 const tagSuggest = rateLimitMiddleware("feedTagSuggest", () => "");
+const postSearch = rateLimitMiddleware("feedSearch", () => "");
+
+/** Số chữ tối thiểu để tìm bài, cho đỡ phải quét khi mới gõ một chữ. */
+export const FEED_SEARCH_MIN = 2;
 
 /** Hashtag thịnh hành tính trong 7 ngày, giữ trong bộ nhớ 10 phút vì ai mở bảng tin cũng hỏi. */
 const TRENDING_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
@@ -308,6 +313,18 @@ export const feedRouter = router({
       const tag = normalizeFeedTag(input.tag);
       if (!isFeedTag(tag)) return { posts: [], nextCursor: null };
       return page(present(await listFeedPosts({ kind: "tag", viewerId, tag }, input.cursor ?? null, PAGE), viewerId), PAGE);
+    }),
+
+  /** Tìm bài theo chữ trong lời nhắn, trong những bài người xem đọc được. */
+  search: publicProcedure
+    .input(cursorInput.extend({ query: z.string().max(60) }))
+    .use(postSearch)
+    .query(async ({ ctx, input }) => {
+      const viewerId = ctx.cfopAccount?.id ?? null;
+      const query = input.query.replace(/\s+/g, " ").trim();
+      if (query.length < FEED_SEARCH_MIN) return { posts: [], nextCursor: null };
+      const floorId = await searchFloorPostId();
+      return page(present(await listFeedPosts({ kind: "search", viewerId, query, floorId }, input.cursor ?? null, PAGE), viewerId), PAGE);
     }),
 
   /** Hashtag được dùng nhiều nhất trong các bài công khai 7 ngày qua. */

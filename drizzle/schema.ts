@@ -568,6 +568,31 @@ export const cfopGroupMembers = mysqlTable("cfop_group_members", {
   index("cfop_group_members_account_idx").on(table.accountId),
 ]);
 
+/** Buổi tập (offline hay online) do thành viên nhóm hẹn; thành viên bấm Tham gia. */
+export const cfopGroupEvents = mysqlTable("cfop_group_events", {
+  id: int("id").autoincrement().primaryKey(),
+  groupId: int("groupId").notNull().references(() => cfopGroups.id, { onDelete: "cascade" }),
+  creatorId: int("creatorId").notNull().references(() => cfopAccounts.id, { onDelete: "cascade" }),
+  title: varchar("title", { length: 80 }).notNull(),
+  place: varchar("place", { length: 120 }).default("").notNull(),
+  startsAt: timestamp("startsAt").notNull(),
+  // Số người tham gia, đổi cùng lúc với cfop_group_event_rsvps trong một transaction.
+  goingCount: int("goingCount").default(0).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+}, (table) => [
+  index("cfop_group_events_group_starts_idx").on(table.groupId, table.startsAt),
+  index("cfop_group_events_creator_idx").on(table.creatorId),
+]);
+
+export const cfopGroupEventRsvps = mysqlTable("cfop_group_event_rsvps", {
+  eventId: int("eventId").notNull().references(() => cfopGroupEvents.id, { onDelete: "cascade" }),
+  accountId: int("accountId").notNull().references(() => cfopAccounts.id, { onDelete: "cascade" }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+}, (table) => [
+  primaryKey({ columns: [table.eventId, table.accountId], name: "cfop_group_event_rsvps_pk" }),
+  index("cfop_group_event_rsvps_account_idx").on(table.accountId),
+]);
+
 /** Lời mời vào nhóm. Mời lại cùng người thì làm mới lời mời cũ; vào nhóm hay bỏ qua thì xoá. */
 export const cfopGroupInvites = mysqlTable("cfop_group_invites", {
   id: int("id").autoincrement().primaryKey(),

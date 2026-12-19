@@ -1,3 +1,4 @@
+import { getHeapStatistics } from "node:v8";
 import { readWcaExportSnapshot, replaceWcaExportSnapshots } from "../../db/wcaExport";
 import { exportKeys, type ExportMeta } from "../../../shared/wcaExport";
 import { ingestExportZip } from "./ingest";
@@ -52,9 +53,27 @@ export async function runWcaExportSync(deps: ExportJobDeps = defaultDeps): Promi
   return "imported";
 }
 
+/**
+ * Smallest V8 heap the import runs with. The import keeps the ranking snapshots in memory while it reads the
+ * export, and on a 512 MB heap it ran the server out of memory about 20 seconds in, killing the whole site
+ * in a restart loop. Override with WCA_EXPORT_MIN_HEAP_MB.
+ */
+export const WCA_EXPORT_MIN_HEAP_MB = 1024;
+
+export function wcaExportHeapIsEnough(env: NodeJS.ProcessEnv = process.env, heapLimitBytes = getHeapStatistics().heap_size_limit) {
+  const configured = Number(env.WCA_EXPORT_MIN_HEAP_MB);
+  const minMb = Number.isFinite(configured) && configured > 0 ? configured : WCA_EXPORT_MIN_HEAP_MB;
+  return heapLimitBytes >= minMb * 1024 * 1024;
+}
+
 /** Rankings change slowly, so one check every 12 hours is enough; an import runs at most once every two days. */
 export function startWcaExportScheduler(): () => void {
   if (process.env.WCA_EXPORT_DISABLED === "1" || !process.env.DATABASE_URL) return () => undefined;
+  if (!wcaExportHeapIsEnough()) {
+    const limitMb = Math.round(getHeapStatistics().heap_size_limit / 1024 / 1024);
+    console.warn(`[WcaExport] Import off: the heap limit is ${limitMb} MB, below the ${WCA_EXPORT_MIN_HEAP_MB} MB the import needs.`);
+    return () => undefined;
+  }
   let running = false;
   const tick = () => {
     if (running) return;

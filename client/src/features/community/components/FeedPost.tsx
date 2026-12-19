@@ -374,7 +374,12 @@ function CommentLikeButton({ commentId, liked, count, signedIn }: { commentId: n
       onClick={() => (signedIn ? like.mutate({ commentId, liked: !state.liked }) : requestSignIn())}
     >
       {t(state.liked ? "feed.comments.liked" : "feed.comments.like")}
-      {state.count > 0 ? <span className="font-emoji" aria-label={t("feed.comments.likeCount", { count: state.count })}>{`❤️ ${state.count}`}</span> : null}
+      {state.count > 0 ? (
+        <span className="ml-1 inline-flex items-center gap-0.5 font-normal text-muted" aria-label={t("feed.comments.likeCount", { count: state.count })}>
+          <span className="font-emoji" aria-hidden="true">❤️</span>
+          <span aria-hidden="true">{state.count}</span>
+        </span>
+      ) : null}
     </button>
   );
 }

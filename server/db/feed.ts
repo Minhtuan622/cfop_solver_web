@@ -41,7 +41,9 @@ export type FeedScope =
   /** Bài có một hashtag, ở trang cá nhân hay trong nhóm mình đọc được. */
   | { kind: "tag"; viewerId: number | null; tag: string }
   /** Một bài, để mở riêng bằng đường dẫn. */
-  | { kind: "post"; viewerId: number | null; postId: number };
+  | { kind: "post"; viewerId: number | null; postId: number }
+  /** Bài có chữ cần tìm trong lời nhắn, chỉ trong SEARCH_SCAN_POSTS bài mới nhất (floorId là id nhỏ nhất được xét). */
+  | { kind: "search"; viewerId: number | null; query: string; floorId: number };
 
 const authorSelect = {
   id: cfopAccounts.id,
@@ -125,7 +127,7 @@ function anyPostVisibleTo(viewerId: number | null): SQL {
 
 function scopeVisibility(scope: FeedScope): SQL {
   if (scope.kind === "group") return groupPostVisibleTo(scope.viewerId);
-  if (scope.kind === "saved" || scope.kind === "tag" || scope.kind === "post") return anyPostVisibleTo(scope.viewerId);
+  if (scope.kind === "saved" || scope.kind === "tag" || scope.kind === "post" || scope.kind === "search") return anyPostVisibleTo(scope.viewerId);
   return activityVisibleTo(scope.viewerId);
 }
 
@@ -138,6 +140,8 @@ function notHiddenBy(scope: FeedScope): SQL | undefined {
 function scopeFilter(scope: FeedScope, homeAuthors: readonly number[]): SQL {
   if (scope.kind === "group") return eq(cfopFeedPosts.groupId, scope.groupId);
   if (scope.kind === "post") return eq(cfopFeedPosts.id, scope.postId);
+  if (scope.kind === "search")
+    return and(gte(cfopFeedPosts.id, scope.floorId), like(cfopFeedPosts.text, likePattern(scope.query)))!;
   if (scope.kind === "saved")
     return sql`${cfopFeedPosts.id} in (select ${cfopFeedSaves.postId} from ${cfopFeedSaves} where ${cfopFeedSaves.accountId} = ${scope.viewerId})`;
   if (scope.kind === "tag")
@@ -225,6 +229,19 @@ export async function listFeedPosts(scope: FeedScope, cursor: number | null, lim
     poll: polls.get(row.id) ?? null,
     saved: saved.has(row.id),
   }));
+}
+
+/**
+ * Tìm chữ chỉ xét chừng này bài mới nhất: LIKE có ký tự đại diện ở đầu không dùng được index, nên giới hạn số dòng phải đọc
+ * để một lần tìm không quét cả bảng bài khi bảng lớn.
+ */
+export const SEARCH_SCAN_POSTS = 20_000;
+
+/** Id nhỏ nhất trong SEARCH_SCAN_POSTS bài mới nhất (đọc theo khoá chính, không quét bảng). */
+export async function searchFloorPostId() {
+  const db = await requireDb();
+  const [row] = await db.select({ maxId: sql<number | null>`max(${cfopFeedPosts.id})` }).from(cfopFeedPosts);
+  return Math.max(0, Number(row?.maxId ?? 0) - SEARCH_SCAN_POSTS);
 }
 
 /** Bài nào trong danh sách người xem đã lưu. */

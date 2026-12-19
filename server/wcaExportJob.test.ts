@@ -60,3 +60,14 @@ describe("runWcaExportSync", () => {
     expect(d.save).not.toHaveBeenCalled();
   });
 });
+
+describe("WCA export import and memory", () => {
+  it("stays off when the heap is too small, so it cannot take the site down", async () => {
+    const { wcaExportHeapIsEnough } = await import("./services/wcaExport/job");
+    const mb = 1024 * 1024;
+    expect(wcaExportHeapIsEnough({}, 512 * mb)).toBe(false);
+    expect(wcaExportHeapIsEnough({}, 2048 * mb)).toBe(true);
+    expect(wcaExportHeapIsEnough({ WCA_EXPORT_MIN_HEAP_MB: "256" }, 512 * mb)).toBe(true);
+    expect(wcaExportHeapIsEnough({ WCA_EXPORT_MIN_HEAP_MB: "abc" }, 512 * mb)).toBe(false);
+  });
+});

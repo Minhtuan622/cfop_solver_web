@@ -121,6 +121,11 @@ const DATA = {
     ] : []),
   ], nextCursor: null }),
   "feed.pin": input => ({ pinned: input.pinned }),
+  "feed.search": () => ({ posts: [POSTS[1], POSTS[3]], nextCursor: null }),
+  "groups.events": () => MODE !== "after" ? [] : [
+    { id: 1, title: "Tập 3x3 OH tối thứ Bảy", place: "Nhà văn hoá Thanh niên, quận 1", startsAt: new Date(Date.now() + 2 * 86400000).toISOString(), goingCount: 9, going: true, creator: { id: 5, displayName: "Phạm Quốc Anh" }, canDelete: false },
+    { id: 2, title: "Thi thử ao5 trước Master Cube", place: "Phòng thi online", startsAt: new Date(Date.now() + 6 * 86400000).toISOString(), goingCount: 4, going: false, creator: { id: 1, displayName: "Nguyễn Minh Tuấn" }, canDelete: true },
+  ],
   "feed.likeComment": input => ({ liked: input.liked, likeCount: 4 }),
   "social.blocked": () => [p(11, "Tài khoản spam")],
   "friends.leaderboard": input => ({ eventId: input.eventId ?? "333", type: input.type ?? "single", friendCount: 4, rows: [
@@ -166,10 +171,10 @@ const DATA = {
   ], nextCursor: null }),
   "chat.unreadCount": () => MODE === "after" ? 1 : 2,
   "chat.conversations": () => [
-    { id: 7, kind: "direct", groupId: null, groupName: null, person: p(2, "Trần Gia Huy", { wcaId: "2018TRAN05" }), lastMessage: { content: "", hasImage: true, recalled: false, createdAt: ago(3), mine: false }, unread: 2 },
+    { id: 7, kind: "direct", groupId: null, groupName: null, person: p(2, "Trần Gia Huy", { wcaId: "2018TRAN05" }), online: MODE === "after", lastMessage: { content: "", hasImage: true, recalled: false, createdAt: ago(3), mine: false }, unread: 2 },
     { id: 8, kind: "group", groupId: 1, groupName: "CLB Rubik Sài Gòn", person: null, lastMessage: { content: "Chủ nhật này tập ở Nhà văn hoá Thanh niên", createdAt: ago(42), mine: false }, unread: 5, muted: true, mutedUntil: null },
     { id: 9, kind: "direct", groupId: null, groupName: null, person: p(4, "Lê Bảo Ngọc"), lastMessage: { content: "", recalled: true, hasImage: false, createdAt: ago(60 * 5), mine: true }, unread: 0 },
-    { id: 10, kind: "direct", groupId: null, groupName: null, person: p(5, "Phạm Quốc Anh", { wcaId: "2021PHAM02" }), lastMessage: { content: "Gửi bạn alg PLL Na nè 👌", createdAt: ago(60 * 30), mine: false }, unread: 0 },
+    { id: 10, kind: "direct", groupId: null, groupName: null, person: p(5, "Phạm Quốc Anh", { wcaId: "2021PHAM02" }), online: MODE === "after", lastMessage: { content: "Gửi bạn alg PLL Na nè 👌", createdAt: ago(60 * 30), mine: false }, unread: 0 },
   ],
   "chat.group": () => ({ conversationId: 8 }),
   "chat.search": input => {
@@ -195,7 +200,7 @@ const DATA = {
       : { canPin: true, pins: [{ id: 105, author: me, content: "Mình tạo phòng rồi, mã QX7K2P", hasImage: false, pinnedAt: ago(10) }] };
     return input.conversationId === 8
       ? { id: 8, kind: "group", person: null, group: { id: 1, name: "CLB Rubik Sài Gòn", memberCount: 42 }, canSend: true, reads: [210, 210, 207], muted: true, mutedUntil: null, lastRead: 210, ...pins }
-      : { id: 7, kind: "direct", person: { ...p(2, "Trần Gia Huy", { wcaId: "2018TRAN05" }), canSend: true }, group: null, canSend: true, reads: [105], muted: false, mutedUntil: null, ...pins };
+      : { id: 7, kind: "direct", person: { ...p(2, "Trần Gia Huy", { wcaId: "2018TRAN05" }), canSend: true }, online: MODE === "after", group: null, canSend: true, reads: [105], muted: false, mutedUntil: null, ...pins };
   },
   "chat.messages": input => {
     const m = (id, author, content, minutes, hidden = false, extra = {}) => ({ id, author, content: hidden || extra.recalled ? "" : content, hidden, recalled: false, image: null, createdAt: ago(minutes), mine: author.id === 1, mentions: [], mentionsMe: false, pinned: MODE === "after" && [203, 201, 105].includes(id), edited: false, canEdit: author.id === 1 && minutes < 15, reactions: { like: 0, haha: 0, wow: 0 }, myReaction: null, ...(MODE === "after" ? RX[id] ?? {} : {}), ...extra });
@@ -463,16 +468,20 @@ const openShare = async page => {
   await page.getByRole("menuitem", { name: "Gửi qua tin nhắn" }).click().catch(() => {});
   await page.waitForTimeout(1500);
 };
-const openMyPostMenu = async page => {
-  await page.getByRole("button", { name: /Tuỳ chọn cho bài/ }).filter({ visible: true }).first().click().catch(() => {});
-  await page.waitForTimeout(900);
+const typeSearch = async page => {
+  const box = page.getByRole("searchbox", { name: "Tìm bài viết" }).first();
+  await box.click().catch(() => {});
+  await box.pressSequentially("sub 9", { delay: 40 }).catch(() => {});
+  await page.waitForTimeout(1800);
 };
-const replyFirst = async page => {
-  await page.getByRole("button", { name: "Trả lời" }).filter({ visible: true }).first().click().catch(() => {});
-  await page.waitForTimeout(1200);
+const openEventDialog = async page => {
+  await page.getByRole("button", { name: "Hẹn buổi tập" }).first().click().catch(() => {});
+  await page.waitForTimeout(1000);
 };
-await shot("desk-post.png", "/community/p/101");
-await shot("phone-post-reply.png", "/community/p/101", { phone: true, before: replyFirst });
-await shot("phone-profile.png", "/community/u/2", { phone: true });
-await shot("phone-my-post-menu.png", "/community?tab=feed", { phone: true, before: openMyPostMenu });
+await shot("desk-group.png", "/community/g/1");
+await shot("phone-group.png", "/community/g/1", { phone: true });
+await shot("phone-group-new-event.png", "/community/g/1", { phone: true, before: openEventDialog });
+await shot("phone-search.png", "/community?tab=explore", { phone: true, before: typeSearch });
+await shot("phone-messages.png", "/community?tab=messages", { phone: true });
+await shot("desk-chat.png", "/community/chat/7");
 await browser.close();
