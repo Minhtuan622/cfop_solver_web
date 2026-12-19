@@ -21,6 +21,10 @@ export async function getDb() {
         connectionLimit: databasePoolSize(),
         waitForConnections: true,
         enableKeepAlive: true,
+        // MySQL 8 dùng caching_sha2_password: sau mỗi lần MySQL khởi động lại (hoặc ngủ rồi
+        // thức trên gói Free), lần đăng nhập đầu cần lấy khóa RSA của server. Kết nối đi qua
+        // mạng nội bộ Railway nên cho phép lấy khóa, nếu không web sẽ mất kết nối DB.
+        allowPublicKeyRetrieval: true,
       });
       _db = drizzle({ client: pool });
     } catch (error) { console.warn("[Database] Failed to connect:", error); _db = null; }
