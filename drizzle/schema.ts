@@ -597,6 +597,19 @@ export const cfopMessageReactions = mysqlTable("cfop_message_reactions", {
   index("cfop_message_reactions_account_idx").on(table.accountId),
 ]);
 
+/**
+ * Tin được ghim ở đầu cuộc trò chuyện, tối đa CHAT_PINS_MAX tin; ghim thêm thì tin ghim cũ nhất tự bỏ.
+ * Tin bị ẩn hay thu hồi thì không hiện nữa và được dọn ở lần ghim sau.
+ */
+export const cfopMessagePins = mysqlTable("cfop_message_pins", {
+  messageId: int("messageId").primaryKey().references(() => cfopMessages.id, { onDelete: "cascade" }),
+  conversationId: int("conversationId").notNull().references(() => cfopConversations.id, { onDelete: "cascade" }),
+  pinnedBy: int("pinnedBy").notNull().references(() => cfopAccounts.id, { onDelete: "cascade" }),
+  pinnedAt: timestamp("pinnedAt").defaultNow().notNull(),
+}, (table) => [
+  index("cfop_message_pins_conversation_idx").on(table.conversationId, table.pinnedAt),
+]);
+
 /** Tin cuối cùng mỗi người đã xem trong một cuộc trò chuyện. */
 export const cfopConversationReads = mysqlTable("cfop_conversation_reads", {
   conversationId: int("conversationId").notNull().references(() => cfopConversations.id, { onDelete: "cascade" }),

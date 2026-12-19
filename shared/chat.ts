@@ -5,6 +5,9 @@ export const CHAT_PAGE_SIZE = 40;
 /** Số ký tự tin gốc hiện trên tin trả lời. */
 export const CHAT_REPLY_PREVIEW_MAX = 140;
 /** Danh sách tin nhắn hiện tối đa chừng này cuộc trò chuyện gần nhất. */
+/** Số tin ghim tối đa ở đầu một cuộc trò chuyện. */
+export const CHAT_PINS_MAX = 3;
+
 export const CHAT_LIST_LIMIT = 100;
 
 export const CHAT_KINDS = ["direct", "group"] as const;

@@ -111,6 +111,8 @@ import {
   QrCode as QrCodeGlyph,
   Bell as BellGlyph,
   BellOff as BellOffGlyph,
+  Pin as PinGlyph,
+  PinOff as PinOffGlyph,
   Settings as SettingsGlyph,
   Share2 as Share2Glyph,
   Volume2 as Volume2Glyph,
@@ -241,6 +243,8 @@ export const QrCode = icon(QrCodeGlyph);
 export const Settings = icon(SettingsGlyph);
 export const Bell = icon(BellGlyph);
 export const BellOff = icon(BellOffGlyph);
+export const Pin = icon(PinGlyph);
+export const PinOff = icon(PinOffGlyph);
 export const Share2 = icon(Share2Glyph);
 export const Volume2 = icon(Volume2Glyph);
 export const VolumeX = icon(VolumeXGlyph);

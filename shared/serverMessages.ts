@@ -170,6 +170,8 @@ export const serverMessageKeys: Record<string, string> = {
   "Tin nhắn này đã được thu hồi.": "chat.error.recallAlready",
   "Tin nhắn này không còn để thả cảm xúc.": "chat.error.reactGone",
   "Tin nhắn bạn trả lời không còn nữa.": "chat.error.replyGone",
+  "Chỉ chủ nhóm và quản trị viên mới ghim được tin trong nhóm.": "chat.error.pinNotAllowed",
+  "Tin nhắn này không còn để ghim.": "chat.error.pinGone",
   "Hãy vào nhóm để thả cảm xúc, bình chọn hoặc bình luận.": "groups.error.joinToInteract",
   "Tên nhóm cần ít nhất 2 ký tự.": "groups.error.nameShort",
   "Tên nhóm tối đa 60 ký tự.": "groups.error.nameLong",

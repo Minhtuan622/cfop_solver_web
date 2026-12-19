@@ -76,6 +76,7 @@ beforeEach(() => {
   mocked.listChatMessages.mockResolvedValue([]);
   mocked.listMessageReactions.mockResolvedValue(new Map());
   mocked.listReplyPreviews.mockResolvedValue(new Map());
+  mocked.listConversationPins.mockResolvedValue([]);
   mocked.ensureDirectConversation.mockResolvedValue(7);
   mocked.ensureGroupConversation.mockResolvedValue(8);
 });
@@ -386,5 +387,64 @@ describe("mentions", () => {
     const page = await caller(1).chat.messages({ conversationId: 8 });
     expect(page.messages.map(message => message.mentionsMe)).toEqual([true, false]);
     expect(page.messages[0].mentions).toEqual([{ id: 1, name: "Người 1" }]);
+  });
+});
+
+describe("pins", () => {
+  const message = (id: number, conversationId: number, extra: Record<string, unknown> = {}) =>
+    ({ id, conversationId, accountId: 2, content: "x", createdAt: new Date(0), hiddenAt: null, recalledAt: null, ...extra }) as never;
+
+  it("lets either person pin in a direct chat and tells them both", async () => {
+    mocked.findChatMessage.mockResolvedValue(message(50, 7));
+    await expect(caller(1).chat.pin({ messageId: 50, pinned: true })).resolves.toEqual({ pinned: true });
+    expect(mocked.pinChatMessage).toHaveBeenCalledWith({ id: 50, conversationId: 7 }, 1);
+    expect(published).toHaveBeenCalledWith([1, 2], "message", 7);
+    await caller(2).chat.pin({ messageId: 50, pinned: false });
+    expect(mocked.unpinChatMessage).toHaveBeenCalledWith(50);
+  });
+
+  it("only lets the group owner and admins pin in a group", async () => {
+    mocked.findChatMessage.mockResolvedValue(message(60, 8));
+    await expect(caller(2).chat.pin({ messageId: 60, pinned: true })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    expect((await caller(2).chat.thread({ conversationId: 8 })).canPin).toBe(false);
+    mocked.groupRole.mockImplementation(async (_groupId, accountId) => (accountId === 1 ? "admin" : accountId <= 3 ? "member" : null));
+    await expect(caller(1).chat.pin({ messageId: 60, pinned: true })).resolves.toEqual({ pinned: true });
+    expect((await caller(1).chat.thread({ conversationId: 8 })).canPin).toBe(true);
+    await expect(caller(4).chat.pin({ messageId: 60, pinned: true })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    expect(mocked.pinChatMessage).toHaveBeenCalledTimes(1);
+  });
+
+  it("refuses to pin a recalled or hidden message, but still unpins it", async () => {
+    mocked.findChatMessage.mockResolvedValue(message(50, 7, { recalledAt: new Date(0) }));
+    await expect(caller(1).chat.pin({ messageId: 50, pinned: true })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    await expect(caller(1).chat.pin({ messageId: 50, pinned: false })).resolves.toEqual({ pinned: false });
+    mocked.findChatMessage.mockResolvedValue(message(50, 7, { hiddenAt: new Date(0) }));
+    await expect(caller(1).chat.pin({ messageId: 50, pinned: true })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    expect(mocked.pinChatMessage).not.toHaveBeenCalled();
+  });
+
+  it("hides pinning from someone blocked with the author", async () => {
+    mocked.findChatMessage.mockResolvedValue(message(60, 8));
+    mocked.groupRole.mockResolvedValue("owner");
+    mocked.isBlockedEitherWay.mockResolvedValue(true);
+    await expect(caller(1).chat.pin({ messageId: 60, pinned: true })).rejects.toMatchObject({ code: "NOT_FOUND" });
+  });
+
+  it("shows pins at the top and marks pinned messages", async () => {
+    const long = "a".repeat(200);
+    mocked.listConversationPins.mockResolvedValue([
+      { id: 2, author: { id: 2, displayName: "Người 2" }, content: long, hasImage: false, pinnedAt: new Date(0) },
+    ]);
+    const thread = await caller(1).chat.thread({ conversationId: 7 });
+    expect(thread.canPin).toBe(true);
+    expect(thread.pins).toHaveLength(1);
+    expect(thread.pins[0]!.content.length).toBe(140);
+    const row = (id: number) => ({
+      id, conversationId: 7, author: account(2), content: "x", hidden: false, recalled: false, image: null,
+      createdAt: new Date(0), replyToId: null, mentions: [],
+    });
+    mocked.listChatMessages.mockResolvedValue([row(2), row(1)] as never);
+    const page = await caller(1).chat.messages({ conversationId: 7 });
+    expect(page.messages.map(item => item.pinned)).toEqual([true, false]);
   });
 });
