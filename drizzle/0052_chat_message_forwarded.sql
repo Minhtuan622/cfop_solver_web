@@ -1,0 +1,1 @@
+ALTER TABLE `cfop_messages` ADD `forwarded` boolean DEFAULT false NOT NULL;
