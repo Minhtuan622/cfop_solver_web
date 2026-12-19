@@ -6,6 +6,7 @@ export * from "./components/ReportDialog";
 export * from "./components/FriendsPanel";
 export * from "./components/FeedPost";
 export * from "./components/FeedList";
+export * from "./components/FeedTags";
 export * from "./components/FriendsLeaderboard";
 export * from "./components/InviteFriendsDialog";
 export * from "./components/RoomInvites";

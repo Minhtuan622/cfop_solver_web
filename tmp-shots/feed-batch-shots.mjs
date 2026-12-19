@@ -101,6 +101,12 @@ const DATA = {
   "feed.tag": () => ({ posts: POSTS.slice(0, 2), nextCursor: null }),
   "feed.post": input => POSTS.find(post => post.id === input.postId) ?? POSTS[1],
   "feed.save": input => ({ saved: input.saved }),
+  "feed.hide": input => ({ hidden: input.hidden }),
+  "feed.trendingTags": () => ({ tags: [
+    { tag: "3x3oh", posts: 48 }, { tag: "cfop", posts: 31 }, { tag: "sub10", posts: 22 }, { tag: "f2l", posts: 17 },
+    { tag: "mastercube2026", posts: 12 }, { tag: "4x4", posts: 9 }, { tag: "bld", posts: 6 },
+  ] }),
+  "feed.tagSuggest": () => ({ tags: [{ tag: "3x3oh", posts: 48 }, { tag: "3x3", posts: 20 }, { tag: "3x3bld", posts: 4 }] }),
   "feed.account": () => ({ posts: POSTS.filter(post => post.author.id === 2), nextCursor: null }),
   "feed.comments": () => ({ comments: [
     { id: 1, postId: 101, content: "Ghê vậy, sub 9 luôn rồi", createdAt: ago(40), author: p(4, "Lê Bảo Ngọc"), mine: false, canDelete: false, mentions: [] },
@@ -447,14 +453,20 @@ const openShare = async page => {
   await page.getByRole("menuitem", { name: "Gửi qua tin nhắn" }).click().catch(() => {});
   await page.waitForTimeout(1500);
 };
-const metrics = async page => {
-  const info = await page.evaluate(() => {
-    const list = document.querySelector('[role="tablist"]');
-    const last = list?.lastElementChild;
-    const r = el => el ? (({ left, right, width }) => ({ left, right, width }))(el.getBoundingClientRect()) : null;
-    return { scrollLeft: list?.scrollLeft, scrollWidth: list?.scrollWidth, clientWidth: list?.clientWidth, list: r(list), last: r(last), parent: r(list?.parentElement), docW: document.documentElement.scrollWidth, style: list ? getComputedStyle(list).cssText.length : 0, pad: list ? getComputedStyle(list).paddingRight : "" };
-  });
-  (await import("node:fs")).appendFileSync(`${OUT}/errors.txt`, `${MODE} ${JSON.stringify(info)}\n`);
+const typeTag = async page => {
+  const box = page.locator("#feed-composer").filter({ visible: true }).first();
+  await box.click().catch(() => {});
+  await box.pressSequentially("Tối nay luyện tiếp #3x", { delay: 40 }).catch(() => {});
+  await page.waitForTimeout(1800);
 };
-await shot("phone-saved.png", "/community?tab=saved", { phone: true, before: metrics });
+const hideSecond = async page => {
+  await openPostMenu(page);
+  await page.getByRole("menuitem", { name: "Ẩn bài này" }).click().catch(() => {});
+  await page.waitForTimeout(1200);
+};
+await shot("desk-feed.png", "/community?tab=feed");
+await shot("phone-explore.png", "/community?tab=explore", { phone: true });
+await shot("phone-composer-tag.png", "/community?tab=feed", { phone: true, before: typeTag });
+await shot("phone-feed-menu.png", "/community?tab=feed", { phone: true, before: openPostMenu });
+await shot("phone-feed-hidden.png", "/community?tab=feed", { phone: true, before: hideSecond });
 await browser.close();

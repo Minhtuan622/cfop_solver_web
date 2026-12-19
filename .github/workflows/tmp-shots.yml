@@ -1,7 +1,7 @@
 name: tmp feed batch shots
 on:
   push:
-    branches: [tmp/feed-batch-shots]
+    branches: [tmp/feed-trending-shots]
 permissions:
   contents: write
 jobs:

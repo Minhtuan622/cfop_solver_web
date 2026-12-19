@@ -23,6 +23,24 @@ export const SHARE_IMAGE_ALT: Words = [
   "CFOP Solver Studio: solve, learn and time the 3x3",
 ];
 
+const COMMUNITY_DESCRIPTION: Words = [
+  "Bảng tin, nhóm và tin nhắn của cộng đồng cuber trên CFOP Solver Studio.",
+  "Feed, groups and messages from the cuber community on CFOP Solver Studio.",
+];
+
+/** Thẻ chia sẻ cho đường dẫn một bài (`/community/p/:id`) và một hashtag (`/community/tag/:tag`). */
+export const COMMUNITY_POST_SEO = {
+  /** `{name}` là tên người đăng. */
+  title: ["Bài của {name}", "Post by {name}"] as Words,
+  /** Bài chỉ có ảnh hay thành tích, không có lời nhắn. */
+  description: ["Xem bài viết trong cộng đồng CFOP Solver Studio.", "See this post in the CFOP Solver Studio community."] as Words,
+  tagTitle: ["#{tag}", "#{tag}"] as Words,
+  tagDescription: [
+    "Bài viết có hashtag #{tag} trong cộng đồng CFOP Solver Studio.",
+    "Posts tagged #{tag} in the CFOP Solver Studio community.",
+  ] as Words,
+};
+
 const HOME: RouteSeo = {
   path: "/",
   title: ["Giải Rubik 3x3 theo CFOP, từng bước", "Free CFOP solver, timer and trainer for the 3x3"],
@@ -205,6 +223,8 @@ export const ROUTE_SEO: readonly RouteSeo[] = [
   { path: "/study", title: ["Ôn tập", "Study"], description: HOME.description, index: false },
   { path: "/replay", title: ["Xem lại", "Replay"], description: HOME.description, index: false },
   { path: "/rooms/", title: ["Phòng thi đấu", "Racing room"], description: HOME.description, index: false, prefix: true },
+  // Bài và hashtag do người dùng viết: máy chủ ghép tiêu đề riêng (xem COMMUNITY_POST_SEO), không lập chỉ mục.
+  { path: "/community", title: ["Cộng đồng", "Community"], description: COMMUNITY_DESCRIPTION, index: false, prefix: true },
 ];
 
 export type ResolvedSeo = {
