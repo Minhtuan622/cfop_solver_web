@@ -97,6 +97,12 @@ export function useMentionDraft(initial = "", initialMentions: readonly FeedMent
       setMentions([]);
       setActive(null);
     },
+    /** Nạp sẵn một nội dung cùng những người đã nhắc trong đó, vd khi sửa một tin đã gửi. */
+    load: (text: string, people: readonly FeedMention[]) => {
+      setValue(text);
+      setMentions([...people]);
+      setActive(null);
+    },
     fieldProps: {
       value,
       onChange: (event: ChangeEvent<Field>) => {

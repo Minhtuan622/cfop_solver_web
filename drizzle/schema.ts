@@ -569,6 +569,8 @@ export const cfopMessages = mysqlTable("cfop_messages", {
   mentions: json("mentions"),
   // Tin được chuyển tiếp từ một cuộc trò chuyện khác; không giữ tin gốc để khỏi lộ cuộc trò chuyện đó.
   forwarded: boolean("forwarded").default(false).notNull(),
+  // Người gửi sửa chữ trong tin lần cuối lúc nào; chỉ sửa được ít phút sau khi gửi.
+  editedAt: timestamp("editedAt"),
 }, (table) => [
   index("cfop_messages_conversation_idx").on(table.conversationId, table.id),
   index("cfop_messages_account_idx").on(table.accountId, table.createdAt),

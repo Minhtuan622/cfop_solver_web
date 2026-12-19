@@ -8,7 +8,7 @@ import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/StudioDialog";
 import { Dropdown, DropdownItem, MENU_ITEM_CLASS, MENU_LABEL_CLASS } from "@/components/ui/Dropdown";
 import { Input, Textarea } from "@/components/ui/FormControls";
-import { ArrowDown, Bell, BellOff, Flag, Forward, ImagePlus, Lock, MessageCircle, MoreHorizontal, Pin, PinOff, Reply, Search, Send, Undo2, X } from "@/components/ui/Icon";
+import { ArrowDown, Bell, BellOff, Copy, Flag, Forward, Pencil, ImagePlus, Lock, MessageCircle, MoreHorizontal, Pin, PinOff, Reply, Search, Send, Undo2, X } from "@/components/ui/Icon";
 import { IconButton } from "@/components/ui/StudioButtons";
 import { EmptyState, PendingButton, StatusFeedback } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -204,11 +204,42 @@ type ChatMessage = {
   pinned: boolean;
   /** Tin được chuyển tiếp từ cuộc trò chuyện khác. */
   forwarded: boolean;
+  /** Người gửi đã sửa chữ trong tin, và mình còn sửa được tin này không. */
+  edited: boolean;
+  canEdit: boolean;
 };
 
-/** Chữ trong bong bóng tin, tên được nhắc thành liên kết tới trang của người đó. */
+const LINK_PATTERN = /(https?:\/\/[^\s<>"']+[^\s<>"'.,;:!?)\]])/gi;
+
+/** Đoạn chữ thường trong tin: địa chỉ web thành liên kết mở tab mới. */
+function LinkedText({ text, mine }: { text: string; mine: boolean }) {
+  const parts = text.split(LINK_PATTERN);
+  if (parts.length === 1) return <>{text}</>;
+  return (
+    <>
+      {parts.map((part, index) =>
+        index % 2 === 1 ? (
+          <a
+            key={index}
+            href={part}
+            target="_blank"
+            rel="noopener noreferrer nofollow ugc"
+            className={cn("break-all underline underline-offset-2", mine ? null : "text-primary")}
+            onClick={event => event.stopPropagation()}
+          >
+            {part}
+          </a>
+        ) : (
+          <span key={index}>{part}</span>
+        ),
+      )}
+    </>
+  );
+}
+
+/** Chữ trong bong bóng tin: tên được nhắc thành liên kết tới trang của người đó, địa chỉ web bấm được. */
 function ChatMessageText({ text, mentions, mine }: { text: string; mentions: readonly FeedMention[]; mine: boolean }) {
-  if (!mentions.length) return <>{text}</>;
+  if (!mentions.length) return <LinkedText text={text} mine={mine} />;
   return (
     <>
       {splitMentions(text, mentions).map((part, index) =>
@@ -222,7 +253,7 @@ function ChatMessageText({ text, mentions, mine }: { text: string; mentions: rea
             {part.text}
           </Link>
         ) : (
-          <span key={index}>{part.text}</span>
+          <LinkedText key={index} text={part.text} mine={mine} />
         ),
       )}
     </>
@@ -249,6 +280,8 @@ function MessageMenu({
   onReact,
   onReply,
   onForward,
+  onCopy,
+  onEdit,
   pin,
   onReport,
   onRecall,
@@ -260,6 +293,10 @@ function MessageMenu({
   onReact: (reaction: FeedReaction | null) => void;
   onReply: () => void;
   onForward: () => void;
+  /** Có khi tin có chữ để chép. */
+  onCopy: (() => void) | null;
+  /** Có khi tin là của mình và còn trong thời gian sửa được. */
+  onEdit: (() => void) | null;
   /** Có khi mình ghim được tin trong cuộc trò chuyện này. */
   pin: { pinned: boolean; onToggle: () => void } | null;
   onReport: () => void;
@@ -290,7 +327,7 @@ function MessageMenu({
               className={cn(MENU_ITEM_CLASS, "w-auto flex-1 flex-col gap-0.5 px-2.5 py-1.5 text-xs", reaction === myReaction && "bg-primary-soft")}
               onSelect={() => onReact(reaction === myReaction ? null : reaction)}
             >
-              <span aria-hidden="true" className="text-2xl leading-none">{FEED_REACTION_EMOJI[reaction]}</span>
+              <span aria-hidden="true" className="font-emoji text-2xl leading-none">{FEED_REACTION_EMOJI[reaction]}</span>
               {t(`feed.reaction.${reaction}`)}
             </DropdownItem>
           ))}
@@ -303,6 +340,18 @@ function MessageMenu({
           <Forward className="text-base" aria-hidden="true" />
           {t("chat.message.forward")}
         </DropdownItem>
+        {onCopy ? (
+          <DropdownItem className={MENU_ITEM_CLASS} onSelect={onCopy}>
+            <Copy className="text-base" aria-hidden="true" />
+            {t("chat.message.copy")}
+          </DropdownItem>
+        ) : null}
+        {onEdit ? (
+          <DropdownItem className={MENU_ITEM_CLASS} onSelect={onEdit}>
+            <Pencil className="text-base" aria-hidden="true" />
+            {t("chat.message.edit")}
+          </DropdownItem>
+        ) : null}
         {pin ? (
           <DropdownItem className={MENU_ITEM_CLASS} onSelect={pin.onToggle}>
             {pin.pinned ? <PinOff className="text-base" aria-hidden="true" /> : <Pin className="text-base" aria-hidden="true" />}
@@ -374,7 +423,7 @@ function ReactionPill({
       onClick={() => onReact(myReaction ? null : "like")}
     >
       <span aria-hidden="true" className="flex leading-none">
-        {top.map(reaction => <span key={reaction}>{FEED_REACTION_EMOJI[reaction]}</span>)}
+        {top.map(reaction => <span key={reaction} className="font-emoji">{FEED_REACTION_EMOJI[reaction]}</span>)}
       </span>
       <span className="sr-only">{t("feed.reaction.summary", { count: total })}</span>
       {total > 1 ? <span aria-hidden="true" className="tabular-nums">{total}</span> : null}
@@ -582,15 +631,38 @@ function ForwardDialog({ messageId, fromConversationId, onClose }: { messageId: 
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const list = useQuery(trpc.chat.conversations.queryOptions(undefined, { staleTime: 10_000 }));
-  const [sent, setSent] = useState<ReadonlySet<number>>(new Set());
+  const overview = useQuery(trpc.social.overview.queryOptions(undefined, { staleTime: 60_000 }));
+  // Khoá "c<id>" là cuộc trò chuyện đã có, "p<id>" là bạn bè chưa nhắn lần nào.
+  const [sent, setSent] = useState<ReadonlySet<string>>(new Set());
+  const keyOf = (input: { conversationId?: number; accountId?: number }) =>
+    input.conversationId != null ? `c${input.conversationId}` : `p${input.accountId}`;
   const forward = useMutation(trpc.chat.forward.mutationOptions({
     onSuccess: (_result, input) => {
-      setSent(current => new Set(current).add(input.conversationId));
+      setSent(current => new Set(current).add(keyOf(input)));
       void queryClient.invalidateQueries(trpc.chat.conversations.queryFilter());
     },
     onError: error => toast.error(errorMessage(error, t)),
   }));
   const targets = (list.data ?? []).filter(item => item.id !== fromConversationId);
+  const talkedTo = new Set((list.data ?? []).flatMap(item => (item.person ? [item.person.id] : [])));
+  const friends = (overview.data?.friends ?? []).filter(friend => !talkedTo.has(friend.id));
+  const sendButton = (input: { messageId: number; conversationId?: number; accountId?: number }) => {
+    const key = keyOf(input);
+    const done = sent.has(key);
+    const pending = forward.isPending && forward.variables != null && keyOf(forward.variables) === key;
+    return (
+      <PendingButton
+        type="button"
+        size="sm"
+        variant={done ? "ghost" : "secondary"}
+        pending={pending}
+        disabled={done || pending}
+        onClick={() => forward.mutate(input)}
+      >
+        {t(done ? "chat.forward.sent" : "chat.forward.send")}
+      </PendingButton>
+    );
+  };
   return (
     <Dialog open onOpenChange={next => { if (!next) onClose(); }}>
       <DialogContent>
@@ -603,31 +675,30 @@ function ForwardDialog({ messageId, fromConversationId, onClose }: { messageId: 
             <p className="m-0 px-2 py-3 text-sm text-danger">{errorMessage(list.error, t)}</p>
           ) : !list.data ? (
             <p className="m-0 px-2 py-3 text-sm text-muted">{t("community.loading")}</p>
-          ) : !targets.length ? (
+          ) : !targets.length && !friends.length ? (
             <p className="m-0 px-2 py-3 text-sm text-muted">{t("chat.forward.empty")}</p>
           ) : (
             <ul className="m-0 flex list-none flex-col gap-0.5 p-0">
               {targets.map(item => {
                 const title = item.kind === "group" ? item.groupName ?? "" : item.person?.displayName ?? "";
-                const done = sent.has(item.id);
-                const pending = forward.isPending && forward.variables?.conversationId === item.id;
                 return (
-                  <li key={item.id} className="flex items-center gap-3 rounded-xl px-2 py-2">
+                  <li key={`c${item.id}`} className="flex items-center gap-3 rounded-xl px-2 py-2">
                     {item.kind === "group" ? <GroupAvatar name={title} /> : <PersonAvatar name={title} url={item.person?.avatarUrl} />}
                     <span className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">{title}</span>
-                    <PendingButton
-                      type="button"
-                      size="sm"
-                      variant={done ? "ghost" : "secondary"}
-                      pending={pending}
-                      disabled={done || pending}
-                      onClick={() => forward.mutate({ messageId, conversationId: item.id })}
-                    >
-                      {t(done ? "chat.forward.sent" : "chat.forward.send")}
-                    </PendingButton>
+                    {sendButton({ messageId, conversationId: item.id })}
                   </li>
                 );
               })}
+              {friends.length ? (
+                <li className="px-2 pb-1 pt-3 text-xs font-semibold text-muted">{t("chat.forward.friends")}</li>
+              ) : null}
+              {friends.map(friend => (
+                <li key={`p${friend.id}`} className="flex items-center gap-3 rounded-xl px-2 py-2">
+                  <PersonAvatar name={friend.displayName} url={friend.avatarUrl} />
+                  <span className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">{friend.displayName}</span>
+                  {sendButton({ messageId, accountId: friend.id })}
+                </li>
+              ))}
             </ul>
           )}
         </div>
@@ -703,6 +774,10 @@ export function ChatThread({
   const [replying, setReplying] = useState<ReplyDraft | null>(null);
   const [searching, setSearching] = useState(false);
   const [forwarding, setForwarding] = useState<number | null>(null);
+  // Tin của mình đang sửa trong khung soạn.
+  const [editing, setEditing] = useState<{ id: number } | null>(null);
+  // Lần chạm trước lên một bong bóng, để nhận ra chạm hai lần liền là thả tim.
+  const lastTap = useRef<{ id: number; at: number } | null>(null);
   // Tin cuối mình đã xem lúc mở cuộc trò chuyện, giữ nguyên trong lúc đọc để vạch "Tin mới" không nhảy.
   const [readMark, setReadMark] = useState<number | null>(null);
   // Người dùng đã kéo lên xa khỏi cuối: hiện nút về tin mới nhất.
@@ -760,6 +835,45 @@ export function ChatThread({
     onSettled: () => void queryClient.invalidateQueries({ queryKey: messagesKey }),
   }));
   const reactTo = (messageId: number) => (reaction: FeedReaction | null) => react.mutate({ messageId, reaction });
+  const edit = useMutation(trpc.chat.edit.mutationOptions({
+    onSuccess: () => {
+      draft.reset();
+      setEditing(null);
+      refresh();
+    },
+    onError: error => toast.error(errorMessage(error, t)),
+  }));
+  const startEdit = (message: ChatMessage) => {
+    setReplying(null);
+    setImage(null);
+    setActiveId(null);
+    setEditing({ id: message.id });
+    draft.load(message.content, message.mentions);
+    window.requestAnimationFrame(() => draft.ref.current?.focus());
+  };
+  const cancelEdit = () => {
+    setEditing(null);
+    draft.reset();
+  };
+  const copyText = (message: ChatMessage) => {
+    setActiveId(null);
+    void navigator.clipboard?.writeText(message.content).then(
+      () => toast.success(t("chat.message.copied")),
+      () => toast.error(t("chat.message.copyFailed")),
+    );
+  };
+  // Bấm vào bong bóng: hiện nút ba chấm trên điện thoại; bấm hai lần liền thì thả hoặc bỏ tim.
+  const tapBubble = (message: ChatMessage) => {
+    const now = Date.now();
+    const previous = lastTap.current;
+    if (previous && previous.id === message.id && now - previous.at < 320) {
+      lastTap.current = null;
+      reactTo(message.id)(message.myReaction === "like" ? null : "like");
+      return;
+    }
+    lastTap.current = { id: message.id, at: now };
+    setActiveId(current => (current === message.id ? null : message.id));
+  };
   const recall = useMutation(trpc.chat.recall.mutationOptions({
     onSuccess: () => {
       setRecalling(null);
@@ -856,6 +970,7 @@ export function ChatThread({
     setSearching(false);
     setReadMark(null);
     setFarFromBottom(false);
+    setEditing(null);
     placedInitial.current = false;
     stickToBottom.current = true;
   }, [conversationId]);
@@ -915,15 +1030,21 @@ export function ChatThread({
   const submit = (event?: FormEvent) => {
     event?.preventDefault();
     const content = draft.value.trim();
+    if (editing) {
+      if (edit.isPending) return;
+      edit.mutate({ messageId: editing.id, content, mentions: draft.mentionIds() });
+      return;
+    }
     if ((!content && !image) || send.isPending || preparing) return;
     send.mutate({ conversationId, content, image, replyToId: replying?.id ?? null, mentions: draft.mentionIds() });
   };
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     // Đang mở gợi ý "@" thì mũi tên, Enter, Tab, Esc dùng để chọn người.
     if (draft.handleKey(event)) return;
-    if (event.key === "Escape" && replying) {
+    if (event.key === "Escape" && (replying || editing)) {
       event.preventDefault();
-      setReplying(null);
+      if (editing) cancelEdit();
+      else setReplying(null);
       return;
     }
     if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
@@ -1043,6 +1164,8 @@ export function ChatThread({
                 setActiveId(null);
                 setForwarding(message.id);
               }}
+              onCopy={message.content ? () => copyText(message) : null}
+              onEdit={message.canEdit ? () => startEdit(message) : null}
               pin={info.canPin ? { pinned: message.pinned, onToggle: () => pin.mutate({ messageId: message.id, pinned: !message.pinned }) } : null}
               onReport={() => setReporting({ id: message.id, name: message.author.displayName })}
               onRecall={() => setRecalling(message.id)}
@@ -1104,7 +1227,7 @@ export function ChatThread({
                   {!message.hidden && !message.recalled && message.image ? (
                     <div
                       className={cn("w-56 max-w-full sm:w-64", message.content ? "mb-1" : null)}
-                      onClick={() => setActiveId(current => (current === message.id ? null : message.id))}
+                      onClick={() => tapBubble(message)}
                     >
                       <FeedImageGallery images={[{ id: message.id, ...message.image }]} author={message.author.displayName} />
                     </div>
@@ -1116,10 +1239,13 @@ export function ChatThread({
                         message.mine ? "bg-primary text-on-primary" : message.mentionsMe ? "bg-primary/15 text-ink" : "bg-surface-2 text-ink",
                       )}
                       title={timeLabel(message.createdAt, language)}
-                      onClick={() => setActiveId(current => (current === message.id ? null : message.id))}
+                      onClick={() => tapBubble(message)}
                     >
                       <ChatMessageText text={message.content} mentions={message.mentions} mine={message.mine} />
                     </p>
+                  ) : null}
+                  {!message.hidden && !message.recalled && message.edited ? (
+                    <span className="px-1 text-[11px] text-muted">{t("chat.message.edited")}</span>
                   ) : null}
                   {!message.hidden && !message.recalled ? (
                     <ReactionPill reactions={message.reactions} myReaction={message.myReaction} onReact={reactTo(message.id)} />
@@ -1160,6 +1286,20 @@ export function ChatThread({
 
       {info.canSend ? (
         <form onSubmit={submit} className="flex flex-col gap-2 px-3 pb-3 pt-1">
+          {editing ? (
+            <div className="flex items-center gap-2 rounded-xl bg-surface-2 px-3 py-2 text-xs">
+              <Pencil className="shrink-0 text-sm text-muted" aria-hidden="true" />
+              <p className="m-0 min-w-0 flex-1 text-muted">{t("chat.edit.banner")}</p>
+              <IconButton
+                type="button"
+                label={t("chat.edit.cancel")}
+                icon={<X className="text-sm" aria-hidden="true" />}
+                className="size-7 shrink-0 text-muted hover:bg-surface-3 hover:text-ink coarse:size-9"
+                disabled={edit.isPending}
+                onClick={cancelEdit}
+              />
+            </div>
+          ) : null}
           {replying ? (
             <div className="flex items-start gap-2 rounded-xl bg-surface-2 px-3 py-2 text-xs">
               <Reply className="mt-0.5 shrink-0 text-sm text-muted" aria-hidden="true" />
@@ -1210,7 +1350,7 @@ export function ChatThread({
             label={t(preparing ? "feed.images.preparing" : "chat.composer.addImage")}
             icon={<ImagePlus className="text-lg" aria-hidden="true" />}
             className="size-10 shrink-0 text-muted hover:bg-surface-2 hover:text-ink"
-            disabled={preparing || send.isPending}
+            disabled={preparing || send.isPending || editing !== null}
             onClick={() => fileInput.current?.click()}
           />
           <div className="relative flex min-w-0 flex-1">
@@ -1233,9 +1373,9 @@ export function ChatThread({
           <PendingButton
             type="submit"
             variant="primary"
-            pending={send.isPending}
-            disabled={(!draft.value.trim() && !image) || preparing}
-            aria-label={t("chat.composer.send")}
+            pending={send.isPending || edit.isPending}
+            disabled={editing ? false : (!draft.value.trim() && !image) || preparing}
+            aria-label={t(editing ? "chat.edit.save" : "chat.composer.send")}
           >
             <Send aria-hidden="true" />
           </PendingButton>

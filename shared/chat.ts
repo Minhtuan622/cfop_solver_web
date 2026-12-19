@@ -16,6 +16,14 @@ export const CHAT_SEARCH_LIMIT = 20;
 /** Số người tối đa hiện trong danh sách đã xem một tin của chat nhóm. */
 export const CHAT_SEEN_LIST_LIMIT = 50;
 
+/** Người gửi sửa được chữ trong tin của mình trong chừng này thời gian sau khi gửi. */
+export const CHAT_EDIT_WINDOW_MS = 15 * 60_000;
+
+/** Tin này còn sửa được không, tính từ lúc gửi. */
+export function canEditChatMessage(createdAt: Date | string, now = Date.now()) {
+  return now - new Date(createdAt).getTime() <= CHAT_EDIT_WINDOW_MS;
+}
+
 export const CHAT_LIST_LIMIT = 100;
 
 export const CHAT_KINDS = ["direct", "group"] as const;

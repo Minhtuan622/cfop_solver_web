@@ -442,7 +442,7 @@ describe("pins", () => {
     expect(thread.pins[0]!.content.length).toBe(140);
     const row = (id: number) => ({
       id, conversationId: 7, author: account(2), content: "x", hidden: false, recalled: false, image: null,
-      createdAt: new Date(0), replyToId: null, mentions: [], forwarded: false,
+      createdAt: new Date(0), replyToId: null, mentions: [], forwarded: false, edited: false,
     });
     mocked.listChatMessages.mockResolvedValue([row(2), row(1)] as never);
     const page = await caller(1).chat.messages({ conversationId: 7 });
@@ -518,5 +518,62 @@ describe("forward", () => {
     policy = "nobody";
     await expect(caller(1).chat.forward({ messageId: 60, conversationId: 7 })).rejects.toMatchObject({ code: "FORBIDDEN" });
     expect(mocked.insertChatMessage).not.toHaveBeenCalled();
+  });
+});
+
+describe("edit", () => {
+  const mine = (extra: Record<string, unknown> = {}) =>
+    ({ id: 70, conversationId: 8, accountId: 1, content: "8h sáng", createdAt: new Date(), hiddenAt: null, recalledAt: null, ...extra }) as never;
+
+  beforeEach(() => {
+    mocked.findMessageImage.mockResolvedValue(null);
+    mocked.hasOpenMessageReport.mockResolvedValue(false);
+  });
+
+  it("changes your own message within 15 minutes and recomputes mentions", async () => {
+    mocked.findChatMessage.mockResolvedValue(mine());
+    await expect(caller(1).chat.edit({ messageId: 70, content: " 9h sáng nha @Người 2 ", mentions: [2] })).resolves.toEqual({ success: true });
+    expect(mocked.editChatMessage).toHaveBeenCalledWith(70, "9h sáng nha @Người 2", [{ id: 2, name: "Người 2" }]);
+    expect(published).toHaveBeenCalledWith([1, 2], "message", 8);
+    expect(vi.mocked(queueNotification)).not.toHaveBeenCalled();
+  });
+
+  it("refuses someone else's, an old, a gone or a reported message, and empty text", async () => {
+    mocked.findChatMessage.mockResolvedValue(mine({ accountId: 2 }));
+    await expect(caller(1).chat.edit({ messageId: 70, content: "x" })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    mocked.findChatMessage.mockResolvedValue(mine({ createdAt: new Date(Date.now() - 16 * 60_000) }));
+    await expect(caller(1).chat.edit({ messageId: 70, content: "x" })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    mocked.findChatMessage.mockResolvedValue(mine({ recalledAt: new Date() }));
+    await expect(caller(1).chat.edit({ messageId: 70, content: "x" })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    mocked.findChatMessage.mockResolvedValue(mine());
+    await expect(caller(1).chat.edit({ messageId: 70, content: "   " })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    mocked.hasOpenMessageReport.mockResolvedValue(true);
+    await expect(caller(1).chat.edit({ messageId: 70, content: "x" })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    expect(mocked.editChatMessage).not.toHaveBeenCalled();
+  });
+
+  it("tells the page which messages can still be edited", async () => {
+    const row = (id: number, authorId: number, createdAt: Date) => ({
+      id, conversationId: 7, author: account(authorId), content: "x", hidden: false, recalled: false, image: null,
+      createdAt, replyToId: null, mentions: [], forwarded: false, edited: id === 3,
+    });
+    mocked.listChatMessages.mockResolvedValue([row(3, 1, new Date()), row(2, 2, new Date()), row(1, 1, new Date(0))] as never);
+    const page = await caller(1).chat.messages({ conversationId: 7 });
+    expect(page.messages.map(item => item.canEdit)).toEqual([true, false, false]);
+    expect(page.messages[0]!.edited).toBe(true);
+  });
+});
+
+describe("forward to a person", () => {
+  it("opens a conversation with a friend who has none yet and forwards there", async () => {
+    mocked.findChatMessage.mockResolvedValue({ id: 60, conversationId: 8, accountId: 2, content: "8h sáng nha", createdAt: new Date(0), hiddenAt: null, recalledAt: null } as never);
+    mocked.findMessageImage.mockResolvedValue(null);
+    await expect(caller(1).chat.forward({ messageId: 60, accountId: 2 })).resolves.toMatchObject({ conversationId: 7 });
+    expect(mocked.ensureDirectConversation).toHaveBeenCalledWith(1, 2);
+    expect(mocked.insertChatMessage).toHaveBeenCalledWith(7, 1, "8h sáng nha", null, null, [], true);
+    await expect(caller(1).chat.forward({ messageId: 60, accountId: 1 })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    await expect(caller(1).chat.forward({ messageId: 60 } as never)).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    mocked.isBlockedEitherWay.mockImplementation(async (_a, b) => b === 3);
+    await expect(caller(1).chat.forward({ messageId: 60, accountId: 3 })).rejects.toMatchObject({ code: "NOT_FOUND" });
   });
 });

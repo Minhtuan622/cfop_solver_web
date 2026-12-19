@@ -38,7 +38,7 @@ export function ReactionSummary({ counts }: { counts: FeedReactionCounts }) {
   return (
     <span className="ml-auto flex items-center gap-1 text-xs text-muted" title={t("feed.reaction.summary", { count: total })}>
       <span aria-hidden="true" className="flex -space-x-1">
-        {top.map(reaction => <span key={reaction} className="grid size-5 place-items-center rounded-full bg-surface-2 text-xs">{FEED_REACTION_EMOJI[reaction]}</span>)}
+        {top.map(reaction => <span key={reaction} className="grid size-5 place-items-center rounded-full bg-surface-2 font-emoji text-xs">{FEED_REACTION_EMOJI[reaction]}</span>)}
       </span>
       <span className="sr-only">{t("feed.reaction.summary", { count: total })}</span>
       <span aria-hidden="true" className="tabular-nums">{total}</span>
@@ -100,7 +100,7 @@ export function ReactionButton({
         onClick={() => choose(myReaction ? null : "like")}
       >
         {myReaction && myReaction !== "like" ? (
-          <span aria-hidden="true" className="text-base leading-none">{FEED_REACTION_EMOJI[myReaction]}</span>
+          <span aria-hidden="true" className="font-emoji text-base leading-none">{FEED_REACTION_EMOJI[myReaction]}</span>
         ) : (
           <Heart className={cn("text-base", myReaction && "fill-current")} aria-hidden="true" />
         )}
@@ -123,7 +123,7 @@ export function ReactionButton({
             className={cn(MENU_ITEM_CLASS, "w-auto flex-col gap-0.5 px-2.5 py-1.5 text-xs", reaction === myReaction && "bg-primary-soft")}
             onSelect={() => choose(reaction)}
           >
-            <span aria-hidden="true" className="text-2xl leading-none">{FEED_REACTION_EMOJI[reaction]}</span>
+            <span aria-hidden="true" className="font-emoji text-2xl leading-none">{FEED_REACTION_EMOJI[reaction]}</span>
             {t(`feed.reaction.${reaction}`)}
           </DropdownItem>
         ))}
