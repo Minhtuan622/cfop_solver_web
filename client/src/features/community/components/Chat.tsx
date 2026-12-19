@@ -7,7 +7,7 @@ import { FEED_REACTION_EMOJI, FEED_REACTIONS, splitMentions, type FeedMention, t
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Dropdown, DropdownItem, MENU_ITEM_CLASS, MENU_LABEL_CLASS } from "@/components/ui/Dropdown";
 import { Input, Textarea } from "@/components/ui/FormControls";
-import { Bell, BellOff, Flag, ImagePlus, Lock, MessageCircle, MoreHorizontal, Pin, PinOff, Reply, Search, Send, Undo2, X } from "@/components/ui/Icon";
+import { ArrowDown, Bell, BellOff, Flag, ImagePlus, Lock, MessageCircle, MoreHorizontal, Pin, PinOff, Reply, Search, Send, Undo2, X } from "@/components/ui/Icon";
 import { IconButton } from "@/components/ui/StudioButtons";
 import { EmptyState, PendingButton, StatusFeedback } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -584,6 +584,11 @@ export function ChatThread({
   const [reporting, setReporting] = useState<{ id: number; name: string } | null>(null);
   const [replying, setReplying] = useState<ReplyDraft | null>(null);
   const [searching, setSearching] = useState(false);
+  // Tin cuối mình đã xem lúc mở cuộc trò chuyện, giữ nguyên trong lúc đọc để vạch "Tin mới" không nhảy.
+  const [readMark, setReadMark] = useState<number | null>(null);
+  // Người dùng đã kéo lên xa khỏi cuối: hiện nút về tin mới nhất.
+  const [farFromBottom, setFarFromBottom] = useState(false);
+  const placedInitial = useRef(false);
   // Tin gốc vừa bấm tới từ một tin trả lời, tô nhẹ một lúc cho dễ thấy.
   const [flashId, setFlashId] = useState<number | null>(null);
   // Tin vừa chạm vào trên điện thoại, để hiện nút ba chấm của tin đó.
@@ -599,6 +604,7 @@ export function ChatThread({
     [messages.data],
   );
   const newestId = ordered.length ? ordered[ordered.length - 1]!.id : 0;
+  const firstUnreadId = readMark ? ordered.find(message => message.id > readMark && !message.mine)?.id ?? null : null;
 
   const refresh = () => void queryClient.invalidateQueries(trpc.chat.pathFilter());
   const typing = useMutation(trpc.chat.typing.mutationOptions());
@@ -614,6 +620,7 @@ export function ChatThread({
       draft.reset();
       setImage(null);
       setReplying(null);
+      setReadMark(Number.MAX_SAFE_INTEGER);
       stickToBottom.current = true;
       refresh();
     },
@@ -684,11 +691,28 @@ export function ChatThread({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [conversationId, newestId]);
 
+  useEffect(() => {
+    if (readMark === null && thread.data) setReadMark(thread.data.lastRead);
+  }, [readMark, thread.data]);
+
   // Có tin mới thì cuộn xuống cuối, trừ khi người dùng đang kéo lên đọc tin cũ.
+  // Lần đầu mở mà còn tin chưa xem thì dừng ở vạch "Tin mới" thay vì xuống cuối.
   useLayoutEffect(() => {
     const list = listRef.current;
-    if (list && stickToBottom.current) list.scrollTop = list.scrollHeight;
-  }, [newestId]);
+    if (!list || !newestId || readMark === null) return;
+    if (!placedInitial.current) {
+      placedInitial.current = true;
+      const divider = list.querySelector<HTMLElement>("[data-chat-unread]");
+      if (divider) {
+        list.scrollTop = Math.max(0, list.scrollTop + divider.getBoundingClientRect().top - list.getBoundingClientRect().top - 16);
+        const atBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 80;
+        stickToBottom.current = atBottom;
+        setFarFromBottom(!atBottom);
+        return;
+      }
+    }
+    if (stickToBottom.current) list.scrollTop = list.scrollHeight;
+  }, [newestId, readMark]);
 
   const listReady = Boolean(thread.data && messages.data) && !thread.isError && !messages.isError;
   // Ảnh trong tin tải xong sau khi đã cuộn, hoặc khung chat đổi cỡ (thêm ảnh chờ gửi, bàn phím điện thoại)
@@ -711,6 +735,10 @@ export function ChatThread({
   useEffect(() => {
     setReplying(null);
     setSearching(false);
+    setReadMark(null);
+    setFarFromBottom(false);
+    placedInitial.current = false;
+    stickToBottom.current = true;
   }, [conversationId]);
   useEffect(() => {
     if (flashId === null) return;
@@ -758,8 +786,11 @@ export function ChatThread({
 
   const onScroll = () => {
     const list = listRef.current;
-    if (!list || Date.now() < jumpingUntil.current) return;
-    stickToBottom.current = list.scrollHeight - list.scrollTop - list.clientHeight < 80;
+    if (!list) return;
+    const distance = list.scrollHeight - list.scrollTop - list.clientHeight;
+    setFarFromBottom(distance > list.clientHeight);
+    if (Date.now() < jumpingUntil.current) return;
+    stickToBottom.current = distance < 80;
   };
 
   const submit = (event?: FormEvent) => {
@@ -854,6 +885,7 @@ export function ChatThread({
         onUnpin={messageId => pin.mutate({ messageId, pinned: false })}
       />
 
+      <div className="relative flex min-h-0 flex-1 flex-col">
       <div ref={listRef} onScroll={onScroll} className={cn("flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-3 sm:px-4", popup ? "py-3" : "py-4")} aria-live="polite">
         {messages.hasNextPage ? (
           <div className="mb-2 flex justify-center">
@@ -899,6 +931,13 @@ export function ChatThread({
               data-chat-message={message.id}
               className={cn("-mx-2 flex flex-col rounded-2xl px-2 transition-colors duration-500", flashId === message.id ? "bg-primary-soft" : null)}
             >
+              {message.id === firstUnreadId ? (
+                <p data-chat-unread className="my-2 flex items-center gap-2 text-xs font-semibold text-primary">
+                  <span className="h-px flex-1 bg-primary/40" aria-hidden="true" />
+                  {t("chat.thread.newMessages")}
+                  <span className="h-px flex-1 bg-primary/40" aria-hidden="true" />
+                </p>
+              ) : null}
               {showTime ? <p className="my-2 text-center text-xs text-muted">{timeLabel(message.createdAt, language)}</p> : null}
               <div className={cn("group/message flex items-end gap-2", message.mine ? "justify-end" : "justify-start", firstOfRun && index > 0 ? "mt-2" : null)}>
                 {group && !message.mine ? (
@@ -967,6 +1006,23 @@ export function ChatThread({
             </div>
           );
         })}
+      </div>
+
+      {farFromBottom ? (
+        <button
+          type="button"
+          className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-ink/85 px-3.5 py-1.5 text-xs font-semibold text-surface hover:bg-ink coarse:py-2.5"
+          onClick={() => {
+            const list = listRef.current;
+            if (!list) return;
+            stickToBottom.current = true;
+            list.scrollTo({ top: list.scrollHeight, behavior: "smooth" });
+          }}
+        >
+          <ArrowDown aria-hidden="true" />
+          {t("chat.thread.toNewest")}
+        </button>
+      ) : null}
       </div>
 
       <TypingLine conversationId={conversationId} />

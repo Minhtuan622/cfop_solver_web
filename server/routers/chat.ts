@@ -30,6 +30,7 @@ import {
   listConversations,
   listGroupMentionCandidates,
   markConversationRead,
+  myLastRead,
   muteConversation,
   mutedAmong,
   unmuteConversation,
@@ -215,10 +216,11 @@ export const chatRouter = router({
   thread: cfopAccountProcedure.input(conversationInput).query(async ({ ctx, input }) => {
     const me = ctx.cfopAccount.id;
     const access = await accessConversation(input.conversationId, me);
-    const [reads, mute, pins] = await Promise.all([
+    const [reads, mute, pins, lastRead] = await Promise.all([
       otherReads(input.conversationId, me),
       conversationMute(input.conversationId, me),
       listConversationPins(input.conversationId, me),
+      myLastRead(input.conversationId, me),
     ]);
     return {
       id: access.conversation.id,
@@ -229,6 +231,8 @@ export const chatRouter = router({
       reads: reads.map(read => read.lastReadMessageId),
       muted: mute != null,
       mutedUntil: mute?.until ?? null,
+      /** Tin cuối mình đã xem, để trang đặt vạch tin mới. */
+      lastRead,
       pins: pins.map(presentPin),
       canPin: canPin(access),
     };
