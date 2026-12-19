@@ -12,7 +12,8 @@ if (!url) throw new Error("DATABASE_URL is required to run migrations");
 // process itself: a lingering handle would keep `node dist/index.js` from ever
 // starting and the deploy would fail its healthcheck.
 let exitCode = 0;
-const connection = await createConnection(url);
+// allowPublicKeyRetrieval: xem server/db/core.ts, cần sau mỗi lần MySQL khởi động lại.
+const connection = await createConnection({ uri: url, allowPublicKeyRetrieval: true });
 try {
   await migrate(drizzle(connection), {
     migrationsFolder: resolve(import.meta.dirname, "..", "drizzle"),
