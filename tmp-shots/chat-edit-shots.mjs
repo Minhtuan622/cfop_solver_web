@@ -70,6 +70,8 @@ const DATA = {
       { ...p(2, "Trần Gia Huy", { wcaId: "2018TRAN05" }), relation: friend() },
       { ...p(4, "Lê Bảo Ngọc"), relation: friend() },
       { ...p(5, "Phạm Quốc Anh", { wcaId: "2021PHAM02" }), relation: friend() },
+      { ...p(12, "Đặng Hoàng Phúc", { wcaId: "2023DANG02" }), relation: friend() },
+      { ...p(7, "Vũ Thảo Vy"), relation: friend() },
     ],
     following: [
       { ...p(2, "Trần Gia Huy", { wcaId: "2018TRAN05" }), relation: friend() },
@@ -407,7 +409,7 @@ const toTop = async page => {
   await page.waitForTimeout(300);
 };
 const openMenuOf = text => async page => {
-  const bubble = page.getByText(text).first();
+  const bubble = page.locator("[data-chat-message] p").filter({ hasText: text }).first();
   await bubble.hover().catch(() => {});
   await bubble.tap().catch(() => {});
   await page.waitForTimeout(600);
@@ -443,9 +445,8 @@ const startEdit = async page => {
   await page.waitForTimeout(900);
 };
 const doubleTap = async page => {
-  const bubble = page.getByText("Ok tối nay 9h vào phòng nhé").first();
-  await bubble.click().catch(() => {});
-  await bubble.click().catch(() => {});
+  const bubble = page.locator("[data-chat-message] p").filter({ hasText: "Ok tối nay 9h vào phòng nhé" }).first();
+  await bubble.dblclick().catch(() => {});
   await page.waitForTimeout(900);
 };
 await shot("phone-chat-direct.png", "/community/chat/7", { phone: true });
