@@ -382,6 +382,8 @@ export const cfopFeedPosts = mysqlTable("cfop_feed_posts", {
   wowCount: int("wowCount").default(0).notNull(),
   // Số bình luận chưa bị ẩn, đếm lại từ cfop_feed_comments mỗi khi có bình luận thêm, xoá hay bị ẩn.
   commentCount: int("commentCount").default(0).notNull(),
+  // Người được nhắc tên bằng "@Tên" trong lời nhắn: [{ id, name }], null khi không nhắc ai.
+  mentions: json("mentions"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 }, (table) => [
   index("cfop_feed_posts_account_idx").on(table.accountId, table.id),
@@ -578,9 +580,12 @@ export const cfopGroupEvents = mysqlTable("cfop_group_events", {
   startsAt: timestamp("startsAt").notNull(),
   // Số người tham gia, đổi cùng lúc với cfop_group_event_rsvps trong một transaction.
   goingCount: int("goingCount").default(0).notNull(),
+  // Đã gửi lời nhắc trước giờ tập cho người tham gia lúc nào; null là chưa nhắc.
+  remindedAt: timestamp("remindedAt"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 }, (table) => [
   index("cfop_group_events_group_starts_idx").on(table.groupId, table.startsAt),
+  index("cfop_group_events_remind_idx").on(table.remindedAt, table.startsAt),
   index("cfop_group_events_creator_idx").on(table.creatorId),
 ]);
 

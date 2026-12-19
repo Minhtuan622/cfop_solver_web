@@ -21,7 +21,7 @@ const G = (id, name, memberCount, joinPolicy, description = "") => ({ id, name, 
 const friend = n => ({ ...NO, friend: true, following: true, followsYou: true, ...n });
 
 const POSTS = [
-  post(100, p(1, "Nguyễn Minh Tuấn"), { kind: "text" }, { text: "Tối nay ai rảnh vào phòng thi 3x3 OH với mình không? #3x3OH #CFOP\nLịch giải mới ở https://www.worldcubeassociation.org/competitions", createdAt: ago(5), mine: true, canEdit: true, canDelete: true, canPin: MODE === "after" }),
+  post(100, p(1, "Nguyễn Minh Tuấn"), { kind: "text" }, { text: "Tối nay @Trần Gia Huy với @Lê Bảo Ngọc vào phòng thi 3x3 OH với mình không? #3x3OH #CFOP", mentions: MODE === "after" ? [{ id: 2, name: "Trần Gia Huy" }, { id: 4, name: "Lê Bảo Ngọc" }] : [], createdAt: ago(5), mine: true, canEdit: true, canDelete: true, canPin: true }),
   post(101, p(2, "Trần Gia Huy", { wcaId: "2018TRAN05" }), { kind: "pb", record: "single", eventId: "333", valueMs: 8730 }, { saved: MODE === "after", text: "Cuối cùng cũng sub 9! #3x3OH", createdAt: ago(55), likeCount: 12, commentCount: 2, likedByMe: true }),
   post(102, p(4, "Lê Bảo Ngọc"), { kind: "competition", roomName: "CLB Rubik Thủ Đức", eventId: "333oh", format: "ao5", rank: 1, players: 8, scoreMs: 17420 }, { createdAt: ago(180), likeCount: 5 }),
   post(103, p(5, "Phạm Quốc Anh", { wcaId: "2021PHAM02" }), { kind: "streak", days: 30 }, { createdAt: ago(60 * 26), likeCount: 3, commentCount: 1 }),
@@ -244,6 +244,8 @@ const DATA = {
     for (const r of rows) r.replyTo = RP[r.id] ?? null;
     return { messages: rows.reverse(), nextCursor: null };
   },
+  "feed.mentionCandidates": () => ({ people: [p(2, "Trần Gia Huy", { wcaId: "2018TRAN05" }), p(9, "Trần Mỹ Linh")] }),
+  "wca.person": () => ({ wcaId: "2018TRAN05", name: "Trần Gia Huy", personalRecords: [{ eventId: "333", singleCentiseconds: 873, averageCentiseconds: 1046, singleRanks: { world: 2140, continental: 612, country: 14 }, averageRanks: { world: 2875, continental: 801, country: 19 } }] }),
   "notifications.unreadCount": () => 4,
   "notifications.markRead": () => ({ success: true }),
   "notifications.settings": () => ({ disabled: ["like"] }),
@@ -253,6 +255,11 @@ const DATA = {
     const ngoc = p(4, "Lê Bảo Ngọc");
     const anh = p(5, "Phạm Quốc Anh", { wcaId: "2021PHAM02" });
     return [
+      ...(MODE === "after" ? [
+        n(12, "event_reminder", anh, 1, { snippet: "Tập 3x3 OH tối thứ Bảy · Nhà văn hoá Thanh niên, quận 1", ref: { groupId: 1, groupName: "CLB Rubik Sài Gòn" } }),
+        n(11, "group_event", anh, 2, { snippet: "Tập 3x3 OH tối thứ Bảy · Nhà văn hoá Thanh niên, quận 1", ref: { groupId: 1, groupName: "CLB Rubik Sài Gòn" } }),
+        n(13, "post_mention", huy, 3, { snippet: "@Nguyễn Minh Tuấn chủ nhật đi giải không?", ref: { postId: 101 } }),
+      ] : []),
       ...(MODE === "after" ? [n(10, "chat_mention", huy, 1, { snippet: "@Nguyễn Minh Tuấn chủ nhật mang giúp mình cây GAN 12 nha", ref: { conversationId: 8, groupName: "CLB Rubik Sài Gòn", groupId: 1 } })] : []),
       ...(MODE === "after" ? [n(9, "report_done", { id: 0, displayName: "", avatarUrl: "" }, 1, { ref: { report: { targetType: "comment", resolution: "hide" } } })] : []),
       n(1, "message", huy, 3, { snippet: "Ok tối nay 9h vào phòng nhé", ref: { conversationId: 7 } }),
@@ -478,10 +485,16 @@ const openEventDialog = async page => {
   await page.getByRole("button", { name: "Hẹn buổi tập" }).first().click().catch(() => {});
   await page.waitForTimeout(1000);
 };
-await shot("desk-group.png", "/community/g/1");
-await shot("phone-group.png", "/community/g/1", { phone: true });
-await shot("phone-group-new-event.png", "/community/g/1", { phone: true, before: openEventDialog });
-await shot("phone-search.png", "/community?tab=explore", { phone: true, before: typeSearch });
-await shot("phone-messages.png", "/community?tab=messages", { phone: true });
-await shot("desk-chat.png", "/community/chat/7");
+const typePostMention = async page => {
+  const box = page.getByRole("textbox", { name: /Viết|bài/ }).filter({ visible: true }).first();
+  await box.click().catch(() => {});
+  await box.pressSequentially("Chủ nhật đi giải không @Tr", { delay: 40 }).catch(() => {});
+  await page.waitForTimeout(1800);
+};
+await shot("desk-profile.png", "/community/u/2");
+await shot("phone-profile.png", "/community/u/2", { phone: true });
+await shot("phone-profile-private.png", "/community/u/3", { phone: true });
+await shot("desk-feed.png", "/community");
+await shot("phone-composer-mention.png", "/community", { phone: true, before: typePostMention });
+await shot("desk-bell.png", "/community", { before: openBell });
 await browser.close();

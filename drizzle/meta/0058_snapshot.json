@@ -1,0 +1,5747 @@
+{
+  "version": "5",
+  "dialect": "mysql",
+  "id": "b2df6869-1dde-4953-b215-25acb93fdb79",
+  "prevId": "473b0609-1a26-4eac-909f-5e42e4ab38e3",
+  "tables": {
+    "cfop_account_avatars": {
+      "name": "cfop_account_avatars",
+      "columns": {
+        "accountId": {
+          "name": "accountId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "image": {
+          "name": "image",
+          "type": "mediumtext",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updatedAt": {
+          "name": "updatedAt",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "cfop_account_avatars_accountId_cfop_accounts_id_fk": {
+          "name": "cfop_account_avatars_accountId_cfop_accounts_id_fk",
+          "tableFrom": "cfop_account_avatars",
+          "tableTo": "cfop_accounts",
+          "columnsFrom": [
+            "accountId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cfop_account_avatars_accountId": {
+          "name": "cfop_account_avatars_accountId",
+          "columns": [
+            "accountId"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "cfop_account_backgrounds": {
+      "name": "cfop_account_backgrounds",
+      "columns": {
+        "accountId": {
+          "name": "accountId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "image": {
+          "name": "image",
+          "type": "mediumtext",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updatedAt": {
+          "name": "updatedAt",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "cfop_account_backgrounds_accountId_cfop_accounts_id_fk": {
+          "name": "cfop_account_backgrounds_accountId_cfop_accounts_id_fk",
+          "tableFrom": "cfop_account_backgrounds",
+          "tableTo": "cfop_accounts",
+          "columnsFrom": [
+            "accountId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cfop_account_backgrounds_accountId": {
+          "name": "cfop_account_backgrounds_accountId",
+          "columns": [
+            "accountId"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "cfop_account_cloud_states": {
+      "name": "cfop_account_cloud_states",
+      "columns": {
+        "accountId": {
+          "name": "accountId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "payload": {
+          "name": "payload",
+          "type": "json",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "version": {
+          "name": "version",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 1
+        },
+        "updatedAt": {
+          "name": "updatedAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "onUpdate": true,
+          "default": "(now())"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "cfop_account_cloud_states_accountId_cfop_accounts_id_fk": {
+          "name": "cfop_account_cloud_states_accountId_cfop_accounts_id_fk",
+          "tableFrom": "cfop_account_cloud_states",
+          "tableTo": "cfop_accounts",
+          "columnsFrom": [
+            "accountId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cfop_account_cloud_states_accountId": {
+          "name": "cfop_account_cloud_states_accountId",
+          "columns": [
+            "accountId"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "cfop_account_identities": {
+      "name": "cfop_account_identities",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "accountId": {
+          "name": "accountId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "provider": {
+          "name": "provider",
+          "type": "varchar(16)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "providerSubject": {
+          "name": "providerSubject",
+          "type": "varchar(191)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "email": {
+          "name": "email",
+          "type": "varchar(320)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        }
+      },
+      "indexes": {
+        "cfop_account_identities_provider_subject_unique": {
+          "name": "cfop_account_identities_provider_subject_unique",
+          "columns": [
+            "provider",
+            "providerSubject"
+          ],
+          "isUnique": true
+        },
+        "cfop_account_identities_account_idx": {
+          "name": "cfop_account_identities_account_idx",
+          "columns": [
+            "accountId"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "cfop_account_identities_accountId_cfop_accounts_id_fk": {
+          "name": "cfop_account_identities_accountId_cfop_accounts_id_fk",
+          "tableFrom": "cfop_account_identities",
+          "tableTo": "cfop_accounts",
+          "columnsFrom": [
+            "accountId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cfop_account_identities_id": {
+          "name": "cfop_account_identities_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "cfop_account_sessions": {
+      "name": "cfop_account_sessions",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "accountId": {
+          "name": "accountId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "tokenHash": {
+          "name": "tokenHash",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "expiresAt": {
+          "name": "expiresAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        },
+        "lastSeenAt": {
+          "name": "lastSeenAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        },
+        "deviceType": {
+          "name": "deviceType",
+          "type": "varchar(16)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'desktop'"
+        },
+        "clientKind": {
+          "name": "clientKind",
+          "type": "varchar(8)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'web'"
+        },
+        "os": {
+          "name": "os",
+          "type": "varchar(32)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "browser": {
+          "name": "browser",
+          "type": "varchar(32)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "ipMasked": {
+          "name": "ipMasked",
+          "type": "varchar(48)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        }
+      },
+      "indexes": {
+        "cfop_account_sessions_account_idx": {
+          "name": "cfop_account_sessions_account_idx",
+          "columns": [
+            "accountId"
+          ],
+          "isUnique": false
+        },
+        "cfop_account_sessions_expires_idx": {
+          "name": "cfop_account_sessions_expires_idx",
+          "columns": [
+            "expiresAt"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "cfop_account_sessions_accountId_cfop_accounts_id_fk": {
+          "name": "cfop_account_sessions_accountId_cfop_accounts_id_fk",
+          "tableFrom": "cfop_account_sessions",
+          "tableTo": "cfop_accounts",
+          "columnsFrom": [
+            "accountId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cfop_account_sessions_id": {
+          "name": "cfop_account_sessions_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "uniqueConstraints": {
+        "cfop_account_sessions_tokenHash_unique": {
+          "name": "cfop_account_sessions_tokenHash_unique",
+          "columns": [
+            "tokenHash"
+          ]
+        }
+      },
+      "checkConstraint": {}
+    },
+    "cfop_accounts": {
+      "name": "cfop_accounts",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "email": {
+          "name": "email",
+          "type": "varchar(320)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "displayName": {
+          "name": "displayName",
+          "type": "varchar(80)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "bio": {
+          "name": "bio",
+          "type": "varchar(280)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "avatarUrl": {
+          "name": "avatarUrl",
+          "type": "varchar(512)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "customAvatarAt": {
+          "name": "customAvatarAt",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "goalMs": {
+          "name": "goalMs",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "wcaId": {
+          "name": "wcaId",
+          "type": "varchar(10)",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "province": {
+          "name": "province",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "isPrivate": {
+          "name": "isPrivate",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "messagePolicy": {
+          "name": "messagePolicy",
+          "type": "varchar(16)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'friends'"
+        },
+        "activityVisibility": {
+          "name": "activityVisibility",
+          "type": "varchar(16)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'everyone'"
+        },
+        "autoPostAchievements": {
+          "name": "autoPostAchievements",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": true
+        },
+        "pinnedPostId": {
+          "name": "pinnedPostId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "lockedAt": {
+          "name": "lockedAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "lockReason": {
+          "name": "lockReason",
+          "type": "varchar(200)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "passwordHash": {
+          "name": "passwordHash",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        },
+        "updatedAt": {
+          "name": "updatedAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "onUpdate": true,
+          "default": "(now())"
+        },
+        "lastSignedIn": {
+          "name": "lastSignedIn",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        }
+      },
+      "indexes": {
+        "cfop_accounts_display_name_idx": {
+          "name": "cfop_accounts_display_name_idx",
+          "columns": [
+            "displayName"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {
+        "cfop_accounts_id": {
+          "name": "cfop_accounts_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "uniqueConstraints": {
+        "cfop_accounts_email_unique": {
+          "name": "cfop_accounts_email_unique",
+          "columns": [
+            "email"
+          ]
+        },
+        "cfop_accounts_wcaId_unique": {
+          "name": "cfop_accounts_wcaId_unique",
+          "columns": [
+            "wcaId"
+          ]
+        }
+      },
+      "checkConstraint": {}
+    },
+    "cfop_alert_events": {
+      "name": "cfop_alert_events",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "dedupeKey": {
+          "name": "dedupeKey",
+          "type": "varchar(160)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "kind": {
+          "name": "kind",
+          "type": "varchar(16)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "payload": {
+          "name": "payload",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "silent": {
+          "name": "silent",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "cfop_alert_events_dedupe_idx": {
+          "name": "cfop_alert_events_dedupe_idx",
+          "columns": [
+            "dedupeKey"
+          ],
+          "isUnique": true
+        },
+        "cfop_alert_events_created_idx": {
+          "name": "cfop_alert_events_created_idx",
+          "columns": [
+            "createdAt"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {
+        "cfop_alert_events_id": {
+          "name": "cfop_alert_events_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "cfop_alert_subscriptions": {
+      "name": "cfop_alert_subscriptions",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "endpoint": {
+          "name": "endpoint",
+          "type": "varchar(512)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "p256dh": {
+          "name": "p256dh",
+          "type": "varchar(160)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "auth": {
+          "name": "auth",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "tzOffsetMinutes": {
+          "name": "tzOffsetMinutes",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "locale": {
+          "name": "locale",
+          "type": "varchar(5)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'vi'"
+        },
+        "prefs": {
+          "name": "prefs",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "lastEventId": {
+          "name": "lastEventId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "accountId": {
+          "name": "accountId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        }
+      },
+      "indexes": {
+        "cfop_alert_subscriptions_endpoint_idx": {
+          "name": "cfop_alert_subscriptions_endpoint_idx",
+          "columns": [
+            "endpoint"
+          ],
+          "isUnique": true
+        },
+        "cfop_alert_subscriptions_account_idx": {
+          "name": "cfop_alert_subscriptions_account_idx",
+          "columns": [
+            "accountId"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "cfop_alert_subscriptions_accountId_cfop_accounts_id_fk": {
+          "name": "cfop_alert_subscriptions_accountId_cfop_accounts_id_fk",
+          "tableFrom": "cfop_alert_subscriptions",
+          "tableTo": "cfop_accounts",
+          "columnsFrom": [
+            "accountId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cfop_alert_subscriptions_id": {
+          "name": "cfop_alert_subscriptions_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "cfop_algorithm_adoptions": {
+      "name": "cfop_algorithm_adoptions",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "accountId": {
+          "name": "accountId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "caseId": {
+          "name": "caseId",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "submissionId": {
+          "name": "submissionId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updatedAt": {
+          "name": "updatedAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "onUpdate": true,
+          "default": "(now())"
+        }
+      },
+      "indexes": {
+        "cfop_algorithm_adoptions_account_case_unique": {
+          "name": "cfop_algorithm_adoptions_account_case_unique",
+          "columns": [
+            "accountId",
+            "caseId"
+          ],
+          "isUnique": true
+        },
+        "cfop_algorithm_adoptions_submission_idx": {
+          "name": "cfop_algorithm_adoptions_submission_idx",
+          "columns": [
+            "submissionId"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "cfop_algorithm_adoptions_accountId_cfop_accounts_id_fk": {
+          "name": "cfop_algorithm_adoptions_accountId_cfop_accounts_id_fk",
+          "tableFrom": "cfop_algorithm_adoptions",
+          "tableTo": "cfop_accounts",
+          "columnsFrom": [
+            "accountId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "cfop_algo_adoptions_submission_fk": {
+          "name": "cfop_algo_adoptions_submission_fk",
+          "tableFrom": "cfop_algorithm_adoptions",
+          "tableTo": "cfop_algorithm_submissions",
+          "columnsFrom": [
+            "submissionId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cfop_algorithm_adoptions_id": {
+          "name": "cfop_algorithm_adoptions_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "cfop_algorithm_submissions": {
+      "name": "cfop_algorithm_submissions",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "caseId": {
+          "name": "caseId",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "algorithm": {
+          "name": "algorithm",
+          "type": "varchar(600)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "algorithmKey": {
+          "name": "algorithmKey",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "accountId": {
+          "name": "accountId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "status": {
+          "name": "status",
+          "type": "enum('approved','hidden')",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'approved'"
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        }
+      },
+      "indexes": {
+        "cfop_algorithm_submissions_case_key_unique": {
+          "name": "cfop_algorithm_submissions_case_key_unique",
+          "columns": [
+            "caseId",
+            "algorithmKey"
+          ],
+          "isUnique": true
+        },
+        "cfop_algorithm_submissions_account_idx": {
+          "name": "cfop_algorithm_submissions_account_idx",
+          "columns": [
+            "accountId",
+            "createdAt"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "cfop_algorithm_submissions_accountId_cfop_accounts_id_fk": {
+          "name": "cfop_algorithm_submissions_accountId_cfop_accounts_id_fk",
+          "tableFrom": "cfop_algorithm_submissions",
+          "tableTo": "cfop_accounts",
+          "columnsFrom": [
+            "accountId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cfop_algorithm_submissions_id": {
+          "name": "cfop_algorithm_submissions_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "cfop_competition_members": {
+      "name": "cfop_competition_members",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "roomId": {
+          "name": "roomId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "accountId": {
+          "name": "accountId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "role": {
+          "name": "role",
+          "type": "enum('player','spectator','moderator')",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'player'"
+        },
+        "joinedAt": {
+          "name": "joinedAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        },
+        "lastSeen": {
+          "name": "lastSeen",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        },
+        "removedAt": {
+          "name": "removedAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "cfop_competition_members_room_account_unique": {
+          "name": "cfop_competition_members_room_account_unique",
+          "columns": [
+            "roomId",
+            "accountId"
+          ],
+          "isUnique": true
+        },
+        "cfop_competition_members_account_idx": {
+          "name": "cfop_competition_members_account_idx",
+          "columns": [
+            "accountId"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "cfop_competition_members_roomId_cfop_competition_rooms_id_fk": {
+          "name": "cfop_competition_members_roomId_cfop_competition_rooms_id_fk",
+          "tableFrom": "cfop_competition_members",
+          "tableTo": "cfop_competition_rooms",
+          "columnsFrom": [
+            "roomId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "cfop_competition_members_accountId_cfop_accounts_id_fk": {
+          "name": "cfop_competition_members_accountId_cfop_accounts_id_fk",
+          "tableFrom": "cfop_competition_members",
+          "tableTo": "cfop_accounts",
+          "columnsFrom": [
+            "accountId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cfop_competition_members_id": {
+          "name": "cfop_competition_members_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "cfop_competition_messages": {
+      "name": "cfop_competition_messages",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "roomId": {
+          "name": "roomId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "accountId": {
+          "name": "accountId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "content": {
+          "name": "content",
+          "type": "varchar(500)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        }
+      },
+      "indexes": {
+        "cfop_competition_messages_room_created_idx": {
+          "name": "cfop_competition_messages_room_created_idx",
+          "columns": [
+            "roomId",
+            "createdAt"
+          ],
+          "isUnique": false
+        },
+        "cfop_competition_messages_account_idx": {
+          "name": "cfop_competition_messages_account_idx",
+          "columns": [
+            "accountId"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "cfop_competition_messages_roomId_cfop_competition_rooms_id_fk": {
+          "name": "cfop_competition_messages_roomId_cfop_competition_rooms_id_fk",
+          "tableFrom": "cfop_competition_messages",
+          "tableTo": "cfop_competition_rooms",
+          "columnsFrom": [
+            "roomId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "cfop_competition_messages_accountId_cfop_accounts_id_fk": {
+          "name": "cfop_competition_messages_accountId_cfop_accounts_id_fk",
+          "tableFrom": "cfop_competition_messages",
+          "tableTo": "cfop_accounts",
+          "columnsFrom": [
+            "accountId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cfop_competition_messages_id": {
+          "name": "cfop_competition_messages_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "cfop_competition_moderation_logs": {
+      "name": "cfop_competition_moderation_logs",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "roomId": {
+          "name": "roomId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "actorAccountId": {
+          "name": "actorAccountId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "targetAccountId": {
+          "name": "targetAccountId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "action": {
+          "name": "action",
+          "type": "enum('remove_spectator')",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'remove_spectator'"
+        },
+        "reason": {
+          "name": "reason",
+          "type": "varchar(280)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        }
+      },
+      "indexes": {
+        "cfop_competition_moderation_room_created_idx": {
+          "name": "cfop_competition_moderation_room_created_idx",
+          "columns": [
+            "roomId",
+            "createdAt"
+          ],
+          "isUnique": false
+        },
+        "cfop_competition_moderation_target_idx": {
+          "name": "cfop_competition_moderation_target_idx",
+          "columns": [
+            "targetAccountId"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "cfop_competition_moderation_logs_roomId_cfop_competition_rooms_id_fk": {
+          "name": "cfop_competition_moderation_logs_roomId_cfop_competition_rooms_id_fk",
+          "tableFrom": "cfop_competition_moderation_logs",
+          "tableTo": "cfop_competition_rooms",
+          "columnsFrom": [
+            "roomId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "cfop_competition_moderation_logs_actorAccountId_cfop_accounts_id_fk": {
+          "name": "cfop_competition_moderation_logs_actorAccountId_cfop_accounts_id_fk",
+          "tableFrom": "cfop_competition_moderation_logs",
+          "tableTo": "cfop_accounts",
+          "columnsFrom": [
+            "actorAccountId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "cfop_competition_moderation_logs_targetAccountId_cfop_accounts_id_fk": {
+          "name": "cfop_competition_moderation_logs_targetAccountId_cfop_accounts_id_fk",
+          "tableFrom": "cfop_competition_moderation_logs",
+          "tableTo": "cfop_accounts",
+          "columnsFrom": [
+            "targetAccountId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cfop_competition_moderation_logs_id": {
+          "name": "cfop_competition_moderation_logs_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "cfop_competition_results": {
+      "name": "cfop_competition_results",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "roundId": {
+          "name": "roundId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "accountId": {
+          "name": "accountId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "elapsedMs": {
+          "name": "elapsedMs",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "inspectionMs": {
+          "name": "inspectionMs",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "penalty": {
+          "name": "penalty",
+          "type": "enum('none','+2','DNF')",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'none'"
+        },
+        "multiBlindAttempted": {
+          "name": "multiBlindAttempted",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "multiBlindSolved": {
+          "name": "multiBlindSolved",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "multiBlindScore": {
+          "name": "multiBlindScore",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "flags": {
+          "name": "flags",
+          "type": "varchar(80)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "submittedAt": {
+          "name": "submittedAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        }
+      },
+      "indexes": {
+        "cfop_competition_results_round_account_unique": {
+          "name": "cfop_competition_results_round_account_unique",
+          "columns": [
+            "roundId",
+            "accountId"
+          ],
+          "isUnique": true
+        },
+        "cfop_competition_results_account_idx": {
+          "name": "cfop_competition_results_account_idx",
+          "columns": [
+            "accountId"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "cfop_competition_results_roundId_cfop_competition_rounds_id_fk": {
+          "name": "cfop_competition_results_roundId_cfop_competition_rounds_id_fk",
+          "tableFrom": "cfop_competition_results",
+          "tableTo": "cfop_competition_rounds",
+          "columnsFrom": [
+            "roundId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "cfop_competition_results_accountId_cfop_accounts_id_fk": {
+          "name": "cfop_competition_results_accountId_cfop_accounts_id_fk",
+          "tableFrom": "cfop_competition_results",
+          "tableTo": "cfop_accounts",
+          "columnsFrom": [
+            "accountId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cfop_competition_results_id": {
+          "name": "cfop_competition_results_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "cfop_competition_rooms": {
+      "name": "cfop_competition_rooms",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "code": {
+          "name": "code",
+          "type": "varchar(10)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(80)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "hostAccountId": {
+          "name": "hostAccountId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "status": {
+          "name": "status",
+          "type": "enum('waiting','active','finished')",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'waiting'"
+        },
+        "format": {
+          "name": "format",
+          "type": "enum('best_of_3','ao5','ao12','free')",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'ao5'"
+        },
+        "eventId": {
+          "name": "eventId",
+          "type": "varchar(10)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'333'"
+        },
+        "multiBlindCubes": {
+          "name": "multiBlindCubes",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 2
+        },
+        "maxPlayers": {
+          "name": "maxPlayers",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 8
+        },
+        "currentRound": {
+          "name": "currentRound",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        },
+        "updatedAt": {
+          "name": "updatedAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "onUpdate": true,
+          "default": "(now())"
+        }
+      },
+      "indexes": {
+        "cfop_competition_rooms_code_unique": {
+          "name": "cfop_competition_rooms_code_unique",
+          "columns": [
+            "code"
+          ],
+          "isUnique": true
+        },
+        "cfop_competition_rooms_host_idx": {
+          "name": "cfop_competition_rooms_host_idx",
+          "columns": [
+            "hostAccountId"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "cfop_competition_rooms_hostAccountId_cfop_accounts_id_fk": {
+          "name": "cfop_competition_rooms_hostAccountId_cfop_accounts_id_fk",
+          "tableFrom": "cfop_competition_rooms",
+          "tableTo": "cfop_accounts",
+          "columnsFrom": [
+            "hostAccountId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cfop_competition_rooms_id": {
+          "name": "cfop_competition_rooms_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "cfop_competition_rounds": {
+      "name": "cfop_competition_rounds",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "roomId": {
+          "name": "roomId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "sequence": {
+          "name": "sequence",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "scramble": {
+          "name": "scramble",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "scrambleBundle": {
+          "name": "scrambleBundle",
+          "type": "json",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "status": {
+          "name": "status",
+          "type": "enum('active','finished')",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'active'"
+        },
+        "startedAt": {
+          "name": "startedAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        },
+        "completedAt": {
+          "name": "completedAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "cfop_competition_rounds_room_sequence_unique": {
+          "name": "cfop_competition_rounds_room_sequence_unique",
+          "columns": [
+            "roomId",
+            "sequence"
+          ],
+          "isUnique": true
+        },
+        "cfop_competition_rounds_room_idx": {
+          "name": "cfop_competition_rounds_room_idx",
+          "columns": [
+            "roomId"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "cfop_competition_rounds_roomId_cfop_competition_rooms_id_fk": {
+          "name": "cfop_competition_rounds_roomId_cfop_competition_rooms_id_fk",
+          "tableFrom": "cfop_competition_rounds",
+          "tableTo": "cfop_competition_rooms",
+          "columnsFrom": [
+            "roomId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cfop_competition_rounds_id": {
+          "name": "cfop_competition_rounds_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "cfop_conversation_mutes": {
+      "name": "cfop_conversation_mutes",
+      "columns": {
+        "conversationId": {
+          "name": "conversationId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "accountId": {
+          "name": "accountId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "mutedUntil": {
+          "name": "mutedUntil",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        }
+      },
+      "indexes": {
+        "cfop_conversation_mutes_account_idx": {
+          "name": "cfop_conversation_mutes_account_idx",
+          "columns": [
+            "accountId"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "cfop_conversation_mutes_conversationId_cfop_conversations_id_fk": {
+          "name": "cfop_conversation_mutes_conversationId_cfop_conversations_id_fk",
+          "tableFrom": "cfop_conversation_mutes",
+          "tableTo": "cfop_conversations",
+          "columnsFrom": [
+            "conversationId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "cfop_conversation_mutes_accountId_cfop_accounts_id_fk": {
+          "name": "cfop_conversation_mutes_accountId_cfop_accounts_id_fk",
+          "tableFrom": "cfop_conversation_mutes",
+          "tableTo": "cfop_accounts",
+          "columnsFrom": [
+            "accountId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cfop_conversation_mutes_conversationId_accountId_pk": {
+          "name": "cfop_conversation_mutes_conversationId_accountId_pk",
+          "columns": [
+            "conversationId",
+            "accountId"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "cfop_conversation_reads": {
+      "name": "cfop_conversation_reads",
+      "columns": {
+        "conversationId": {
+          "name": "conversationId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "accountId": {
+          "name": "accountId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "lastReadMessageId": {
+          "name": "lastReadMessageId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "updatedAt": {
+          "name": "updatedAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "onUpdate": true,
+          "default": "(now())"
+        }
+      },
+      "indexes": {
+        "cfop_conversation_reads_account_idx": {
+          "name": "cfop_conversation_reads_account_idx",
+          "columns": [
+            "accountId"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "cfop_conversation_reads_conversationId_cfop_conversations_id_fk": {
+          "name": "cfop_conversation_reads_conversationId_cfop_conversations_id_fk",
+          "tableFrom": "cfop_conversation_reads",
+          "tableTo": "cfop_conversations",
+          "columnsFrom": [
+            "conversationId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "cfop_conversation_reads_accountId_cfop_accounts_id_fk": {
+          "name": "cfop_conversation_reads_accountId_cfop_accounts_id_fk",
+          "tableFrom": "cfop_conversation_reads",
+          "tableTo": "cfop_accounts",
+          "columnsFrom": [
+            "accountId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cfop_conversation_reads_conversationId_accountId_pk": {
+          "name": "cfop_conversation_reads_conversationId_accountId_pk",
+          "columns": [
+            "conversationId",
+            "accountId"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "cfop_conversations": {
+      "name": "cfop_conversations",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "kind": {
+          "name": "kind",
+          "type": "varchar(8)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "accountA": {
+          "name": "accountA",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "accountB": {
+          "name": "accountB",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "groupId": {
+          "name": "groupId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "lastMessageAt": {
+          "name": "lastMessageAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        }
+      },
+      "indexes": {
+        "cfop_conversations_pair_unique": {
+          "name": "cfop_conversations_pair_unique",
+          "columns": [
+            "accountA",
+            "accountB"
+          ],
+          "isUnique": true
+        },
+        "cfop_conversations_group_unique": {
+          "name": "cfop_conversations_group_unique",
+          "columns": [
+            "groupId"
+          ],
+          "isUnique": true
+        },
+        "cfop_conversations_b_idx": {
+          "name": "cfop_conversations_b_idx",
+          "columns": [
+            "accountB"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "cfop_conversations_accountA_cfop_accounts_id_fk": {
+          "name": "cfop_conversations_accountA_cfop_accounts_id_fk",
+          "tableFrom": "cfop_conversations",
+          "tableTo": "cfop_accounts",
+          "columnsFrom": [
+            "accountA"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "cfop_conversations_accountB_cfop_accounts_id_fk": {
+          "name": "cfop_conversations_accountB_cfop_accounts_id_fk",
+          "tableFrom": "cfop_conversations",
+          "tableTo": "cfop_accounts",
+          "columnsFrom": [
+            "accountB"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "cfop_conversations_groupId_cfop_groups_id_fk": {
+          "name": "cfop_conversations_groupId_cfop_groups_id_fk",
+          "tableFrom": "cfop_conversations",
+          "tableTo": "cfop_groups",
+          "columnsFrom": [
+            "groupId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cfop_conversations_id": {
+          "name": "cfop_conversations_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "cfop_daily_results": {
+      "name": "cfop_daily_results",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "accountId": {
+          "name": "accountId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "dateKey": {
+          "name": "dateKey",
+          "type": "varchar(10)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "eventId": {
+          "name": "eventId",
+          "type": "varchar(16)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "elapsedMs": {
+          "name": "elapsedMs",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "penalty": {
+          "name": "penalty",
+          "type": "enum('none','+2','DNF')",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'none'"
+        },
+        "flags": {
+          "name": "flags",
+          "type": "varchar(80)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "submittedAt": {
+          "name": "submittedAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        },
+        "effectiveMs": {
+          "name": "effectiveMs",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false,
+          "generated": {
+            "as": "(case when `penalty` = 'DNF' then 2147483647 when `penalty` = '+2' then `elapsedMs` + 2000 else `elapsedMs` end)",
+            "type": "stored"
+          }
+        }
+      },
+      "indexes": {
+        "cfop_daily_results_account_day_event_unique": {
+          "name": "cfop_daily_results_account_day_event_unique",
+          "columns": [
+            "accountId",
+            "dateKey",
+            "eventId"
+          ],
+          "isUnique": true
+        },
+        "cfop_daily_results_rank_idx": {
+          "name": "cfop_daily_results_rank_idx",
+          "columns": [
+            "dateKey",
+            "eventId",
+            "effectiveMs",
+            "accountId"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "cfop_daily_results_accountId_cfop_accounts_id_fk": {
+          "name": "cfop_daily_results_accountId_cfop_accounts_id_fk",
+          "tableFrom": "cfop_daily_results",
+          "tableTo": "cfop_accounts",
+          "columnsFrom": [
+            "accountId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cfop_daily_results_id": {
+          "name": "cfop_daily_results_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "cfop_daily_scrambles": {
+      "name": "cfop_daily_scrambles",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "dateKey": {
+          "name": "dateKey",
+          "type": "varchar(10)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "eventId": {
+          "name": "eventId",
+          "type": "varchar(16)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "scramble": {
+          "name": "scramble",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        }
+      },
+      "indexes": {
+        "cfop_daily_scrambles_day_event_unique": {
+          "name": "cfop_daily_scrambles_day_event_unique",
+          "columns": [
+            "dateKey",
+            "eventId"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {
+        "cfop_daily_scrambles_id": {
+          "name": "cfop_daily_scrambles_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "cfop_daily_week_bests": {
+      "name": "cfop_daily_week_bests",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "accountId": {
+          "name": "accountId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "weekStart": {
+          "name": "weekStart",
+          "type": "varchar(10)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "eventId": {
+          "name": "eventId",
+          "type": "varchar(16)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "bestMs": {
+          "name": "bestMs",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "days": {
+          "name": "days",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 1
+        }
+      },
+      "indexes": {
+        "cfop_daily_week_bests_account_week_event_unique": {
+          "name": "cfop_daily_week_bests_account_week_event_unique",
+          "columns": [
+            "accountId",
+            "weekStart",
+            "eventId"
+          ],
+          "isUnique": true
+        },
+        "cfop_daily_week_bests_rank_idx": {
+          "name": "cfop_daily_week_bests_rank_idx",
+          "columns": [
+            "weekStart",
+            "eventId",
+            "bestMs",
+            "accountId"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "cfop_daily_week_bests_accountId_cfop_accounts_id_fk": {
+          "name": "cfop_daily_week_bests_accountId_cfop_accounts_id_fk",
+          "tableFrom": "cfop_daily_week_bests",
+          "tableTo": "cfop_accounts",
+          "columnsFrom": [
+            "accountId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cfop_daily_week_bests_id": {
+          "name": "cfop_daily_week_bests_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "cfop_feed_comment_likes": {
+      "name": "cfop_feed_comment_likes",
+      "columns": {
+        "commentId": {
+          "name": "commentId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "accountId": {
+          "name": "accountId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        }
+      },
+      "indexes": {
+        "cfop_feed_comment_likes_account_idx": {
+          "name": "cfop_feed_comment_likes_account_idx",
+          "columns": [
+            "accountId"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "cfop_feed_comment_likes_commentId_cfop_feed_comments_id_fk": {
+          "name": "cfop_feed_comment_likes_commentId_cfop_feed_comments_id_fk",
+          "tableFrom": "cfop_feed_comment_likes",
+          "tableTo": "cfop_feed_comments",
+          "columnsFrom": [
+            "commentId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "cfop_feed_comment_likes_accountId_cfop_accounts_id_fk": {
+          "name": "cfop_feed_comment_likes_accountId_cfop_accounts_id_fk",
+          "tableFrom": "cfop_feed_comment_likes",
+          "tableTo": "cfop_accounts",
+          "columnsFrom": [
+            "accountId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cfop_feed_comment_likes_pk": {
+          "name": "cfop_feed_comment_likes_pk",
+          "columns": [
+            "commentId",
+            "accountId"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "cfop_feed_comments": {
+      "name": "cfop_feed_comments",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "postId": {
+          "name": "postId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "accountId": {
+          "name": "accountId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "content": {
+          "name": "content",
+          "type": "varchar(500)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "mentions": {
+          "name": "mentions",
+          "type": "json",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "parentId": {
+          "name": "parentId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "likeCount": {
+          "name": "likeCount",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "hiddenAt": {
+          "name": "hiddenAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "editedAt": {
+          "name": "editedAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        }
+      },
+      "indexes": {
+        "cfop_feed_comments_post_idx": {
+          "name": "cfop_feed_comments_post_idx",
+          "columns": [
+            "postId",
+            "id"
+          ],
+          "isUnique": false
+        },
+        "cfop_feed_comments_account_idx": {
+          "name": "cfop_feed_comments_account_idx",
+          "columns": [
+            "accountId"
+          ],
+          "isUnique": false
+        },
+        "cfop_feed_comments_parent_idx": {
+          "name": "cfop_feed_comments_parent_idx",
+          "columns": [
+            "parentId"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "cfop_feed_comments_postId_cfop_feed_posts_id_fk": {
+          "name": "cfop_feed_comments_postId_cfop_feed_posts_id_fk",
+          "tableFrom": "cfop_feed_comments",
+          "tableTo": "cfop_feed_posts",
+          "columnsFrom": [
+            "postId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "cfop_feed_comments_accountId_cfop_accounts_id_fk": {
+          "name": "cfop_feed_comments_accountId_cfop_accounts_id_fk",
+          "tableFrom": "cfop_feed_comments",
+          "tableTo": "cfop_accounts",
+          "columnsFrom": [
+            "accountId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "cfop_feed_comments_parent_fk": {
+          "name": "cfop_feed_comments_parent_fk",
+          "tableFrom": "cfop_feed_comments",
+          "tableTo": "cfop_feed_comments",
+          "columnsFrom": [
+            "parentId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cfop_feed_comments_id": {
+          "name": "cfop_feed_comments_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "cfop_feed_hidden_posts": {
+      "name": "cfop_feed_hidden_posts",
+      "columns": {
+        "accountId": {
+          "name": "accountId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "postId": {
+          "name": "postId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        }
+      },
+      "indexes": {
+        "cfop_feed_hidden_posts_post_idx": {
+          "name": "cfop_feed_hidden_posts_post_idx",
+          "columns": [
+            "postId"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "cfop_feed_hidden_posts_accountId_cfop_accounts_id_fk": {
+          "name": "cfop_feed_hidden_posts_accountId_cfop_accounts_id_fk",
+          "tableFrom": "cfop_feed_hidden_posts",
+          "tableTo": "cfop_accounts",
+          "columnsFrom": [
+            "accountId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "cfop_feed_hidden_posts_postId_cfop_feed_posts_id_fk": {
+          "name": "cfop_feed_hidden_posts_postId_cfop_feed_posts_id_fk",
+          "tableFrom": "cfop_feed_hidden_posts",
+          "tableTo": "cfop_feed_posts",
+          "columnsFrom": [
+            "postId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cfop_feed_hidden_posts_pk": {
+          "name": "cfop_feed_hidden_posts_pk",
+          "columns": [
+            "accountId",
+            "postId"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "cfop_feed_likes": {
+      "name": "cfop_feed_likes",
+      "columns": {
+        "postId": {
+          "name": "postId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "accountId": {
+          "name": "accountId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "reaction": {
+          "name": "reaction",
+          "type": "varchar(8)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'like'"
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        }
+      },
+      "indexes": {
+        "cfop_feed_likes_account_idx": {
+          "name": "cfop_feed_likes_account_idx",
+          "columns": [
+            "accountId"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "cfop_feed_likes_postId_cfop_feed_posts_id_fk": {
+          "name": "cfop_feed_likes_postId_cfop_feed_posts_id_fk",
+          "tableFrom": "cfop_feed_likes",
+          "tableTo": "cfop_feed_posts",
+          "columnsFrom": [
+            "postId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "cfop_feed_likes_accountId_cfop_accounts_id_fk": {
+          "name": "cfop_feed_likes_accountId_cfop_accounts_id_fk",
+          "tableFrom": "cfop_feed_likes",
+          "tableTo": "cfop_accounts",
+          "columnsFrom": [
+            "accountId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cfop_feed_likes_pk": {
+          "name": "cfop_feed_likes_pk",
+          "columns": [
+            "postId",
+            "accountId"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "cfop_feed_poll_options": {
+      "name": "cfop_feed_poll_options",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "postId": {
+          "name": "postId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "position": {
+          "name": "position",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "label": {
+          "name": "label",
+          "type": "varchar(80)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "voteCount": {
+          "name": "voteCount",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        }
+      },
+      "indexes": {
+        "cfop_feed_poll_options_post_idx": {
+          "name": "cfop_feed_poll_options_post_idx",
+          "columns": [
+            "postId",
+            "position"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "cfop_feed_poll_options_postId_cfop_feed_posts_id_fk": {
+          "name": "cfop_feed_poll_options_postId_cfop_feed_posts_id_fk",
+          "tableFrom": "cfop_feed_poll_options",
+          "tableTo": "cfop_feed_posts",
+          "columnsFrom": [
+            "postId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cfop_feed_poll_options_id": {
+          "name": "cfop_feed_poll_options_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "cfop_feed_poll_votes": {
+      "name": "cfop_feed_poll_votes",
+      "columns": {
+        "postId": {
+          "name": "postId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "accountId": {
+          "name": "accountId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "optionId": {
+          "name": "optionId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        }
+      },
+      "indexes": {
+        "cfop_feed_poll_votes_account_idx": {
+          "name": "cfop_feed_poll_votes_account_idx",
+          "columns": [
+            "accountId"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "cfop_feed_poll_votes_postId_cfop_feed_posts_id_fk": {
+          "name": "cfop_feed_poll_votes_postId_cfop_feed_posts_id_fk",
+          "tableFrom": "cfop_feed_poll_votes",
+          "tableTo": "cfop_feed_posts",
+          "columnsFrom": [
+            "postId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "cfop_feed_poll_votes_accountId_cfop_accounts_id_fk": {
+          "name": "cfop_feed_poll_votes_accountId_cfop_accounts_id_fk",
+          "tableFrom": "cfop_feed_poll_votes",
+          "tableTo": "cfop_accounts",
+          "columnsFrom": [
+            "accountId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "cfop_feed_poll_votes_optionId_cfop_feed_poll_options_id_fk": {
+          "name": "cfop_feed_poll_votes_optionId_cfop_feed_poll_options_id_fk",
+          "tableFrom": "cfop_feed_poll_votes",
+          "tableTo": "cfop_feed_poll_options",
+          "columnsFrom": [
+            "optionId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cfop_feed_poll_votes_pk": {
+          "name": "cfop_feed_poll_votes_pk",
+          "columns": [
+            "postId",
+            "accountId"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "cfop_feed_post_images": {
+      "name": "cfop_feed_post_images",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "postId": {
+          "name": "postId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "position": {
+          "name": "position",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "token": {
+          "name": "token",
+          "type": "varchar(32)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "image": {
+          "name": "image",
+          "type": "mediumtext",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "width": {
+          "name": "width",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "height": {
+          "name": "height",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        }
+      },
+      "indexes": {
+        "cfop_feed_post_images_post_idx": {
+          "name": "cfop_feed_post_images_post_idx",
+          "columns": [
+            "postId",
+            "position"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "cfop_feed_post_images_postId_cfop_feed_posts_id_fk": {
+          "name": "cfop_feed_post_images_postId_cfop_feed_posts_id_fk",
+          "tableFrom": "cfop_feed_post_images",
+          "tableTo": "cfop_feed_posts",
+          "columnsFrom": [
+            "postId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cfop_feed_post_images_id": {
+          "name": "cfop_feed_post_images_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "uniqueConstraints": {
+        "cfop_feed_post_images_token_unique": {
+          "name": "cfop_feed_post_images_token_unique",
+          "columns": [
+            "token"
+          ]
+        }
+      },
+      "checkConstraint": {}
+    },
+    "cfop_feed_post_tags": {
+      "name": "cfop_feed_post_tags",
+      "columns": {
+        "tag": {
+          "name": "tag",
+          "type": "varchar(40)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "postId": {
+          "name": "postId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "cfop_feed_post_tags_post_idx": {
+          "name": "cfop_feed_post_tags_post_idx",
+          "columns": [
+            "postId"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "cfop_feed_post_tags_postId_cfop_feed_posts_id_fk": {
+          "name": "cfop_feed_post_tags_postId_cfop_feed_posts_id_fk",
+          "tableFrom": "cfop_feed_post_tags",
+          "tableTo": "cfop_feed_posts",
+          "columnsFrom": [
+            "postId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cfop_feed_post_tags_pk": {
+          "name": "cfop_feed_post_tags_pk",
+          "columns": [
+            "tag",
+            "postId"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "cfop_feed_posts": {
+      "name": "cfop_feed_posts",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "accountId": {
+          "name": "accountId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "kind": {
+          "name": "kind",
+          "type": "varchar(16)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "details": {
+          "name": "details",
+          "type": "json",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "text": {
+          "name": "text",
+          "type": "varchar(500)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "dedupeKey": {
+          "name": "dedupeKey",
+          "type": "varchar(80)",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "groupId": {
+          "name": "groupId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "hiddenAt": {
+          "name": "hiddenAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "editedAt": {
+          "name": "editedAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "likeCount": {
+          "name": "likeCount",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "hahaCount": {
+          "name": "hahaCount",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "wowCount": {
+          "name": "wowCount",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "commentCount": {
+          "name": "commentCount",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "mentions": {
+          "name": "mentions",
+          "type": "json",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        }
+      },
+      "indexes": {
+        "cfop_feed_posts_account_idx": {
+          "name": "cfop_feed_posts_account_idx",
+          "columns": [
+            "accountId",
+            "id"
+          ],
+          "isUnique": false
+        },
+        "cfop_feed_posts_group_idx": {
+          "name": "cfop_feed_posts_group_idx",
+          "columns": [
+            "groupId",
+            "id"
+          ],
+          "isUnique": false
+        },
+        "cfop_feed_posts_dedupe_unique": {
+          "name": "cfop_feed_posts_dedupe_unique",
+          "columns": [
+            "accountId",
+            "dedupeKey"
+          ],
+          "isUnique": true
+        }
+      },
+      "foreignKeys": {
+        "cfop_feed_posts_accountId_cfop_accounts_id_fk": {
+          "name": "cfop_feed_posts_accountId_cfop_accounts_id_fk",
+          "tableFrom": "cfop_feed_posts",
+          "tableTo": "cfop_accounts",
+          "columnsFrom": [
+            "accountId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "cfop_feed_posts_groupId_cfop_groups_id_fk": {
+          "name": "cfop_feed_posts_groupId_cfop_groups_id_fk",
+          "tableFrom": "cfop_feed_posts",
+          "tableTo": "cfop_groups",
+          "columnsFrom": [
+            "groupId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cfop_feed_posts_id": {
+          "name": "cfop_feed_posts_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "cfop_feed_saves": {
+      "name": "cfop_feed_saves",
+      "columns": {
+        "accountId": {
+          "name": "accountId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "postId": {
+          "name": "postId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        }
+      },
+      "indexes": {
+        "cfop_feed_saves_post_idx": {
+          "name": "cfop_feed_saves_post_idx",
+          "columns": [
+            "postId"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "cfop_feed_saves_accountId_cfop_accounts_id_fk": {
+          "name": "cfop_feed_saves_accountId_cfop_accounts_id_fk",
+          "tableFrom": "cfop_feed_saves",
+          "tableTo": "cfop_accounts",
+          "columnsFrom": [
+            "accountId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "cfop_feed_saves_postId_cfop_feed_posts_id_fk": {
+          "name": "cfop_feed_saves_postId_cfop_feed_posts_id_fk",
+          "tableFrom": "cfop_feed_saves",
+          "tableTo": "cfop_feed_posts",
+          "columnsFrom": [
+            "postId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cfop_feed_saves_pk": {
+          "name": "cfop_feed_saves_pk",
+          "columns": [
+            "accountId",
+            "postId"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "cfop_group_event_rsvps": {
+      "name": "cfop_group_event_rsvps",
+      "columns": {
+        "eventId": {
+          "name": "eventId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "accountId": {
+          "name": "accountId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        }
+      },
+      "indexes": {
+        "cfop_group_event_rsvps_account_idx": {
+          "name": "cfop_group_event_rsvps_account_idx",
+          "columns": [
+            "accountId"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "cfop_group_event_rsvps_eventId_cfop_group_events_id_fk": {
+          "name": "cfop_group_event_rsvps_eventId_cfop_group_events_id_fk",
+          "tableFrom": "cfop_group_event_rsvps",
+          "tableTo": "cfop_group_events",
+          "columnsFrom": [
+            "eventId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "cfop_group_event_rsvps_accountId_cfop_accounts_id_fk": {
+          "name": "cfop_group_event_rsvps_accountId_cfop_accounts_id_fk",
+          "tableFrom": "cfop_group_event_rsvps",
+          "tableTo": "cfop_accounts",
+          "columnsFrom": [
+            "accountId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cfop_group_event_rsvps_pk": {
+          "name": "cfop_group_event_rsvps_pk",
+          "columns": [
+            "eventId",
+            "accountId"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "cfop_group_events": {
+      "name": "cfop_group_events",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "groupId": {
+          "name": "groupId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "creatorId": {
+          "name": "creatorId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "title": {
+          "name": "title",
+          "type": "varchar(80)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "place": {
+          "name": "place",
+          "type": "varchar(120)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "startsAt": {
+          "name": "startsAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "goingCount": {
+          "name": "goingCount",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "remindedAt": {
+          "name": "remindedAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        }
+      },
+      "indexes": {
+        "cfop_group_events_group_starts_idx": {
+          "name": "cfop_group_events_group_starts_idx",
+          "columns": [
+            "groupId",
+            "startsAt"
+          ],
+          "isUnique": false
+        },
+        "cfop_group_events_remind_idx": {
+          "name": "cfop_group_events_remind_idx",
+          "columns": [
+            "remindedAt",
+            "startsAt"
+          ],
+          "isUnique": false
+        },
+        "cfop_group_events_creator_idx": {
+          "name": "cfop_group_events_creator_idx",
+          "columns": [
+            "creatorId"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "cfop_group_events_groupId_cfop_groups_id_fk": {
+          "name": "cfop_group_events_groupId_cfop_groups_id_fk",
+          "tableFrom": "cfop_group_events",
+          "tableTo": "cfop_groups",
+          "columnsFrom": [
+            "groupId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "cfop_group_events_creatorId_cfop_accounts_id_fk": {
+          "name": "cfop_group_events_creatorId_cfop_accounts_id_fk",
+          "tableFrom": "cfop_group_events",
+          "tableTo": "cfop_accounts",
+          "columnsFrom": [
+            "creatorId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cfop_group_events_id": {
+          "name": "cfop_group_events_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "cfop_group_invites": {
+      "name": "cfop_group_invites",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "groupId": {
+          "name": "groupId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "fromAccountId": {
+          "name": "fromAccountId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "toAccountId": {
+          "name": "toAccountId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        }
+      },
+      "indexes": {
+        "cfop_group_invites_group_to_unique": {
+          "name": "cfop_group_invites_group_to_unique",
+          "columns": [
+            "groupId",
+            "toAccountId"
+          ],
+          "isUnique": true
+        },
+        "cfop_group_invites_to_idx": {
+          "name": "cfop_group_invites_to_idx",
+          "columns": [
+            "toAccountId",
+            "createdAt"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "cfop_group_invites_groupId_cfop_groups_id_fk": {
+          "name": "cfop_group_invites_groupId_cfop_groups_id_fk",
+          "tableFrom": "cfop_group_invites",
+          "tableTo": "cfop_groups",
+          "columnsFrom": [
+            "groupId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "cfop_group_invites_fromAccountId_cfop_accounts_id_fk": {
+          "name": "cfop_group_invites_fromAccountId_cfop_accounts_id_fk",
+          "tableFrom": "cfop_group_invites",
+          "tableTo": "cfop_accounts",
+          "columnsFrom": [
+            "fromAccountId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "cfop_group_invites_toAccountId_cfop_accounts_id_fk": {
+          "name": "cfop_group_invites_toAccountId_cfop_accounts_id_fk",
+          "tableFrom": "cfop_group_invites",
+          "tableTo": "cfop_accounts",
+          "columnsFrom": [
+            "toAccountId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cfop_group_invites_id": {
+          "name": "cfop_group_invites_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "cfop_group_members": {
+      "name": "cfop_group_members",
+      "columns": {
+        "groupId": {
+          "name": "groupId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "accountId": {
+          "name": "accountId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "role": {
+          "name": "role",
+          "type": "varchar(8)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'member'"
+        },
+        "joinedAt": {
+          "name": "joinedAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        }
+      },
+      "indexes": {
+        "cfop_group_members_account_idx": {
+          "name": "cfop_group_members_account_idx",
+          "columns": [
+            "accountId"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "cfop_group_members_groupId_cfop_groups_id_fk": {
+          "name": "cfop_group_members_groupId_cfop_groups_id_fk",
+          "tableFrom": "cfop_group_members",
+          "tableTo": "cfop_groups",
+          "columnsFrom": [
+            "groupId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "cfop_group_members_accountId_cfop_accounts_id_fk": {
+          "name": "cfop_group_members_accountId_cfop_accounts_id_fk",
+          "tableFrom": "cfop_group_members",
+          "tableTo": "cfop_accounts",
+          "columnsFrom": [
+            "accountId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cfop_group_members_pk": {
+          "name": "cfop_group_members_pk",
+          "columns": [
+            "groupId",
+            "accountId"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "cfop_groups": {
+      "name": "cfop_groups",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(60)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "description": {
+          "name": "description",
+          "type": "varchar(300)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "joinPolicy": {
+          "name": "joinPolicy",
+          "type": "varchar(8)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'open'"
+        },
+        "ownerId": {
+          "name": "ownerId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "memberCount": {
+          "name": "memberCount",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        },
+        "updatedAt": {
+          "name": "updatedAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "onUpdate": true,
+          "default": "(now())"
+        }
+      },
+      "indexes": {
+        "cfop_groups_owner_idx": {
+          "name": "cfop_groups_owner_idx",
+          "columns": [
+            "ownerId"
+          ],
+          "isUnique": false
+        },
+        "cfop_groups_name_idx": {
+          "name": "cfop_groups_name_idx",
+          "columns": [
+            "name"
+          ],
+          "isUnique": false
+        },
+        "cfop_groups_member_count_idx": {
+          "name": "cfop_groups_member_count_idx",
+          "columns": [
+            "memberCount",
+            "id"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "cfop_groups_ownerId_cfop_accounts_id_fk": {
+          "name": "cfop_groups_ownerId_cfop_accounts_id_fk",
+          "tableFrom": "cfop_groups",
+          "tableTo": "cfop_accounts",
+          "columnsFrom": [
+            "ownerId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cfop_groups_id": {
+          "name": "cfop_groups_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "cfop_message_images": {
+      "name": "cfop_message_images",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "messageId": {
+          "name": "messageId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "token": {
+          "name": "token",
+          "type": "varchar(32)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "image": {
+          "name": "image",
+          "type": "mediumtext",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "width": {
+          "name": "width",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "height": {
+          "name": "height",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "cfop_message_images_messageId_cfop_messages_id_fk": {
+          "name": "cfop_message_images_messageId_cfop_messages_id_fk",
+          "tableFrom": "cfop_message_images",
+          "tableTo": "cfop_messages",
+          "columnsFrom": [
+            "messageId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cfop_message_images_id": {
+          "name": "cfop_message_images_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "uniqueConstraints": {
+        "cfop_message_images_messageId_unique": {
+          "name": "cfop_message_images_messageId_unique",
+          "columns": [
+            "messageId"
+          ]
+        },
+        "cfop_message_images_token_unique": {
+          "name": "cfop_message_images_token_unique",
+          "columns": [
+            "token"
+          ]
+        }
+      },
+      "checkConstraint": {}
+    },
+    "cfop_message_pins": {
+      "name": "cfop_message_pins",
+      "columns": {
+        "messageId": {
+          "name": "messageId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "conversationId": {
+          "name": "conversationId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "pinnedBy": {
+          "name": "pinnedBy",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "pinnedAt": {
+          "name": "pinnedAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        }
+      },
+      "indexes": {
+        "cfop_message_pins_conversation_idx": {
+          "name": "cfop_message_pins_conversation_idx",
+          "columns": [
+            "conversationId",
+            "pinnedAt"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "cfop_message_pins_messageId_cfop_messages_id_fk": {
+          "name": "cfop_message_pins_messageId_cfop_messages_id_fk",
+          "tableFrom": "cfop_message_pins",
+          "tableTo": "cfop_messages",
+          "columnsFrom": [
+            "messageId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "cfop_message_pins_conversationId_cfop_conversations_id_fk": {
+          "name": "cfop_message_pins_conversationId_cfop_conversations_id_fk",
+          "tableFrom": "cfop_message_pins",
+          "tableTo": "cfop_conversations",
+          "columnsFrom": [
+            "conversationId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "cfop_message_pins_pinnedBy_cfop_accounts_id_fk": {
+          "name": "cfop_message_pins_pinnedBy_cfop_accounts_id_fk",
+          "tableFrom": "cfop_message_pins",
+          "tableTo": "cfop_accounts",
+          "columnsFrom": [
+            "pinnedBy"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cfop_message_pins_messageId": {
+          "name": "cfop_message_pins_messageId",
+          "columns": [
+            "messageId"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "cfop_message_reactions": {
+      "name": "cfop_message_reactions",
+      "columns": {
+        "messageId": {
+          "name": "messageId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "accountId": {
+          "name": "accountId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "reaction": {
+          "name": "reaction",
+          "type": "varchar(8)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        }
+      },
+      "indexes": {
+        "cfop_message_reactions_account_idx": {
+          "name": "cfop_message_reactions_account_idx",
+          "columns": [
+            "accountId"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "cfop_message_reactions_messageId_cfop_messages_id_fk": {
+          "name": "cfop_message_reactions_messageId_cfop_messages_id_fk",
+          "tableFrom": "cfop_message_reactions",
+          "tableTo": "cfop_messages",
+          "columnsFrom": [
+            "messageId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "cfop_message_reactions_accountId_cfop_accounts_id_fk": {
+          "name": "cfop_message_reactions_accountId_cfop_accounts_id_fk",
+          "tableFrom": "cfop_message_reactions",
+          "tableTo": "cfop_accounts",
+          "columnsFrom": [
+            "accountId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cfop_message_reactions_pk": {
+          "name": "cfop_message_reactions_pk",
+          "columns": [
+            "messageId",
+            "accountId"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "cfop_messages": {
+      "name": "cfop_messages",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "conversationId": {
+          "name": "conversationId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "accountId": {
+          "name": "accountId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "content": {
+          "name": "content",
+          "type": "varchar(1000)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        },
+        "hiddenAt": {
+          "name": "hiddenAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "recalledAt": {
+          "name": "recalledAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "replyToId": {
+          "name": "replyToId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "mentions": {
+          "name": "mentions",
+          "type": "json",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "forwarded": {
+          "name": "forwarded",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "editedAt": {
+          "name": "editedAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "cfop_messages_conversation_idx": {
+          "name": "cfop_messages_conversation_idx",
+          "columns": [
+            "conversationId",
+            "id"
+          ],
+          "isUnique": false
+        },
+        "cfop_messages_account_idx": {
+          "name": "cfop_messages_account_idx",
+          "columns": [
+            "accountId",
+            "createdAt"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "cfop_messages_conversationId_cfop_conversations_id_fk": {
+          "name": "cfop_messages_conversationId_cfop_conversations_id_fk",
+          "tableFrom": "cfop_messages",
+          "tableTo": "cfop_conversations",
+          "columnsFrom": [
+            "conversationId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "cfop_messages_accountId_cfop_accounts_id_fk": {
+          "name": "cfop_messages_accountId_cfop_accounts_id_fk",
+          "tableFrom": "cfop_messages",
+          "tableTo": "cfop_accounts",
+          "columnsFrom": [
+            "accountId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cfop_messages_id": {
+          "name": "cfop_messages_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "cfop_notification_settings": {
+      "name": "cfop_notification_settings",
+      "columns": {
+        "accountId": {
+          "name": "accountId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "disabled": {
+          "name": "disabled",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "updatedAt": {
+          "name": "updatedAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "onUpdate": true,
+          "default": "(now())"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "cfop_notification_settings_accountId_cfop_accounts_id_fk": {
+          "name": "cfop_notification_settings_accountId_cfop_accounts_id_fk",
+          "tableFrom": "cfop_notification_settings",
+          "tableTo": "cfop_accounts",
+          "columnsFrom": [
+            "accountId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cfop_notification_settings_accountId": {
+          "name": "cfop_notification_settings_accountId",
+          "columns": [
+            "accountId"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "cfop_notifications": {
+      "name": "cfop_notifications",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "accountId": {
+          "name": "accountId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "kind": {
+          "name": "kind",
+          "type": "varchar(16)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "groupKey": {
+          "name": "groupKey",
+          "type": "varchar(48)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "actorId": {
+          "name": "actorId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "refId": {
+          "name": "refId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "count": {
+          "name": "count",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 1
+        },
+        "snippet": {
+          "name": "snippet",
+          "type": "varchar(160)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "readAt": {
+          "name": "readAt",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "updatedAt": {
+          "name": "updatedAt",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "cfop_notifications_group_unique": {
+          "name": "cfop_notifications_group_unique",
+          "columns": [
+            "accountId",
+            "groupKey"
+          ],
+          "isUnique": true
+        },
+        "cfop_notifications_recent_idx": {
+          "name": "cfop_notifications_recent_idx",
+          "columns": [
+            "accountId",
+            "updatedAt"
+          ],
+          "isUnique": false
+        },
+        "cfop_notifications_actor_idx": {
+          "name": "cfop_notifications_actor_idx",
+          "columns": [
+            "actorId"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "cfop_notifications_accountId_cfop_accounts_id_fk": {
+          "name": "cfop_notifications_accountId_cfop_accounts_id_fk",
+          "tableFrom": "cfop_notifications",
+          "tableTo": "cfop_accounts",
+          "columnsFrom": [
+            "accountId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "cfop_notifications_actorId_cfop_accounts_id_fk": {
+          "name": "cfop_notifications_actorId_cfop_accounts_id_fk",
+          "tableFrom": "cfop_notifications",
+          "tableTo": "cfop_accounts",
+          "columnsFrom": [
+            "actorId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cfop_notifications_id": {
+          "name": "cfop_notifications_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "cfop_oh_weekly_results": {
+      "name": "cfop_oh_weekly_results",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "accountId": {
+          "name": "accountId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "weekStart": {
+          "name": "weekStart",
+          "type": "varchar(10)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "attempts": {
+          "name": "attempts",
+          "type": "json",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "averageMs": {
+          "name": "averageMs",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "bestMs": {
+          "name": "bestMs",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "submittedAt": {
+          "name": "submittedAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        }
+      },
+      "indexes": {
+        "cfop_oh_weekly_results_week_account_unique": {
+          "name": "cfop_oh_weekly_results_week_account_unique",
+          "columns": [
+            "weekStart",
+            "accountId"
+          ],
+          "isUnique": true
+        },
+        "cfop_oh_weekly_results_rank_idx": {
+          "name": "cfop_oh_weekly_results_rank_idx",
+          "columns": [
+            "weekStart",
+            "averageMs",
+            "bestMs",
+            "accountId"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "cfop_oh_weekly_results_accountId_cfop_accounts_id_fk": {
+          "name": "cfop_oh_weekly_results_accountId_cfop_accounts_id_fk",
+          "tableFrom": "cfop_oh_weekly_results",
+          "tableTo": "cfop_accounts",
+          "columnsFrom": [
+            "accountId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cfop_oh_weekly_results_id": {
+          "name": "cfop_oh_weekly_results_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "cfop_password_reset_tokens": {
+      "name": "cfop_password_reset_tokens",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "accountId": {
+          "name": "accountId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "tokenHash": {
+          "name": "tokenHash",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "expiresAt": {
+          "name": "expiresAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        }
+      },
+      "indexes": {
+        "cfop_password_reset_account_idx": {
+          "name": "cfop_password_reset_account_idx",
+          "columns": [
+            "accountId"
+          ],
+          "isUnique": false
+        },
+        "cfop_password_reset_expires_idx": {
+          "name": "cfop_password_reset_expires_idx",
+          "columns": [
+            "expiresAt"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "cfop_password_reset_tokens_accountId_cfop_accounts_id_fk": {
+          "name": "cfop_password_reset_tokens_accountId_cfop_accounts_id_fk",
+          "tableFrom": "cfop_password_reset_tokens",
+          "tableTo": "cfop_accounts",
+          "columnsFrom": [
+            "accountId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cfop_password_reset_tokens_id": {
+          "name": "cfop_password_reset_tokens_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "uniqueConstraints": {
+        "cfop_password_reset_tokens_tokenHash_unique": {
+          "name": "cfop_password_reset_tokens_tokenHash_unique",
+          "columns": [
+            "tokenHash"
+          ]
+        }
+      },
+      "checkConstraint": {}
+    },
+    "cfop_personal_best_syncs": {
+      "name": "cfop_personal_best_syncs",
+      "columns": {
+        "accountId": {
+          "name": "accountId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "revision": {
+          "name": "revision",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updatedAt": {
+          "name": "updatedAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "onUpdate": true,
+          "default": "(now())"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "cfop_personal_best_syncs_accountId_cfop_accounts_id_fk": {
+          "name": "cfop_personal_best_syncs_accountId_cfop_accounts_id_fk",
+          "tableFrom": "cfop_personal_best_syncs",
+          "tableTo": "cfop_accounts",
+          "columnsFrom": [
+            "accountId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cfop_personal_best_syncs_accountId": {
+          "name": "cfop_personal_best_syncs_accountId",
+          "columns": [
+            "accountId"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "cfop_personal_bests": {
+      "name": "cfop_personal_bests",
+      "columns": {
+        "accountId": {
+          "name": "accountId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "eventId": {
+          "name": "eventId",
+          "type": "varchar(10)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "singleMs": {
+          "name": "singleMs",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "singleSourceIds": {
+          "name": "singleSourceIds",
+          "type": "json",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "averageMs": {
+          "name": "averageMs",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "averageSourceIds": {
+          "name": "averageSourceIds",
+          "type": "json",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "updatedAt": {
+          "name": "updatedAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "onUpdate": true,
+          "default": "(now())"
+        }
+      },
+      "indexes": {
+        "cfop_personal_bests_event_idx": {
+          "name": "cfop_personal_bests_event_idx",
+          "columns": [
+            "eventId"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "cfop_personal_bests_accountId_cfop_accounts_id_fk": {
+          "name": "cfop_personal_bests_accountId_cfop_accounts_id_fk",
+          "tableFrom": "cfop_personal_bests",
+          "tableTo": "cfop_accounts",
+          "columnsFrom": [
+            "accountId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cfop_personal_bests_pk": {
+          "name": "cfop_personal_bests_pk",
+          "columns": [
+            "accountId",
+            "eventId"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "cfop_push_subscriptions": {
+      "name": "cfop_push_subscriptions",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "accountId": {
+          "name": "accountId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "endpoint": {
+          "name": "endpoint",
+          "type": "varchar(512)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "p256dh": {
+          "name": "p256dh",
+          "type": "varchar(160)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "auth": {
+          "name": "auth",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "tzOffsetMinutes": {
+          "name": "tzOffsetMinutes",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "nextDueAt": {
+          "name": "nextDueAt",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "dueCount": {
+          "name": "dueCount",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "lastNotifiedAt": {
+          "name": "lastNotifiedAt",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "dailyReminder": {
+          "name": "dailyReminder",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "lastDailyKey": {
+          "name": "lastDailyKey",
+          "type": "varchar(10)",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "locale": {
+          "name": "locale",
+          "type": "varchar(5)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'vi'"
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        }
+      },
+      "indexes": {
+        "cfop_push_subscriptions_endpoint_idx": {
+          "name": "cfop_push_subscriptions_endpoint_idx",
+          "columns": [
+            "endpoint"
+          ],
+          "isUnique": true
+        },
+        "cfop_push_subscriptions_account_idx": {
+          "name": "cfop_push_subscriptions_account_idx",
+          "columns": [
+            "accountId"
+          ],
+          "isUnique": false
+        },
+        "cfop_push_subscriptions_due_idx": {
+          "name": "cfop_push_subscriptions_due_idx",
+          "columns": [
+            "nextDueAt"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "cfop_push_subscriptions_accountId_cfop_accounts_id_fk": {
+          "name": "cfop_push_subscriptions_accountId_cfop_accounts_id_fk",
+          "tableFrom": "cfop_push_subscriptions",
+          "tableTo": "cfop_accounts",
+          "columnsFrom": [
+            "accountId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cfop_push_subscriptions_id": {
+          "name": "cfop_push_subscriptions_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "cfop_room_invites": {
+      "name": "cfop_room_invites",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "roomId": {
+          "name": "roomId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "fromAccountId": {
+          "name": "fromAccountId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "toAccountId": {
+          "name": "toAccountId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        },
+        "dismissedAt": {
+          "name": "dismissedAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "cfop_room_invites_room_to_unique": {
+          "name": "cfop_room_invites_room_to_unique",
+          "columns": [
+            "roomId",
+            "toAccountId"
+          ],
+          "isUnique": true
+        },
+        "cfop_room_invites_to_idx": {
+          "name": "cfop_room_invites_to_idx",
+          "columns": [
+            "toAccountId",
+            "createdAt"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "cfop_room_invites_roomId_cfop_competition_rooms_id_fk": {
+          "name": "cfop_room_invites_roomId_cfop_competition_rooms_id_fk",
+          "tableFrom": "cfop_room_invites",
+          "tableTo": "cfop_competition_rooms",
+          "columnsFrom": [
+            "roomId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "cfop_room_invites_fromAccountId_cfop_accounts_id_fk": {
+          "name": "cfop_room_invites_fromAccountId_cfop_accounts_id_fk",
+          "tableFrom": "cfop_room_invites",
+          "tableTo": "cfop_accounts",
+          "columnsFrom": [
+            "fromAccountId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "cfop_room_invites_toAccountId_cfop_accounts_id_fk": {
+          "name": "cfop_room_invites_toAccountId_cfop_accounts_id_fk",
+          "tableFrom": "cfop_room_invites",
+          "tableTo": "cfop_accounts",
+          "columnsFrom": [
+            "toAccountId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cfop_room_invites_id": {
+          "name": "cfop_room_invites_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "cfop_social_blocks": {
+      "name": "cfop_social_blocks",
+      "columns": {
+        "blockerId": {
+          "name": "blockerId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "blockedId": {
+          "name": "blockedId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        }
+      },
+      "indexes": {
+        "cfop_social_blocks_blocked_idx": {
+          "name": "cfop_social_blocks_blocked_idx",
+          "columns": [
+            "blockedId"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "cfop_social_blocks_blockerId_cfop_accounts_id_fk": {
+          "name": "cfop_social_blocks_blockerId_cfop_accounts_id_fk",
+          "tableFrom": "cfop_social_blocks",
+          "tableTo": "cfop_accounts",
+          "columnsFrom": [
+            "blockerId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "cfop_social_blocks_blockedId_cfop_accounts_id_fk": {
+          "name": "cfop_social_blocks_blockedId_cfop_accounts_id_fk",
+          "tableFrom": "cfop_social_blocks",
+          "tableTo": "cfop_accounts",
+          "columnsFrom": [
+            "blockedId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cfop_social_blocks_pk": {
+          "name": "cfop_social_blocks_pk",
+          "columns": [
+            "blockerId",
+            "blockedId"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "cfop_social_follows": {
+      "name": "cfop_social_follows",
+      "columns": {
+        "followerId": {
+          "name": "followerId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "followeeId": {
+          "name": "followeeId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "pending": {
+          "name": "pending",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        }
+      },
+      "indexes": {
+        "cfop_social_follows_followee_idx": {
+          "name": "cfop_social_follows_followee_idx",
+          "columns": [
+            "followeeId",
+            "pending"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "cfop_social_follows_followerId_cfop_accounts_id_fk": {
+          "name": "cfop_social_follows_followerId_cfop_accounts_id_fk",
+          "tableFrom": "cfop_social_follows",
+          "tableTo": "cfop_accounts",
+          "columnsFrom": [
+            "followerId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "cfop_social_follows_followeeId_cfop_accounts_id_fk": {
+          "name": "cfop_social_follows_followeeId_cfop_accounts_id_fk",
+          "tableFrom": "cfop_social_follows",
+          "tableTo": "cfop_accounts",
+          "columnsFrom": [
+            "followeeId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cfop_social_follows_pk": {
+          "name": "cfop_social_follows_pk",
+          "columns": [
+            "followerId",
+            "followeeId"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "cfop_social_friend_requests": {
+      "name": "cfop_social_friend_requests",
+      "columns": {
+        "fromId": {
+          "name": "fromId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "toId": {
+          "name": "toId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        }
+      },
+      "indexes": {
+        "cfop_social_friend_requests_to_idx": {
+          "name": "cfop_social_friend_requests_to_idx",
+          "columns": [
+            "toId"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "cfop_social_friend_requests_fromId_cfop_accounts_id_fk": {
+          "name": "cfop_social_friend_requests_fromId_cfop_accounts_id_fk",
+          "tableFrom": "cfop_social_friend_requests",
+          "tableTo": "cfop_accounts",
+          "columnsFrom": [
+            "fromId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "cfop_social_friend_requests_toId_cfop_accounts_id_fk": {
+          "name": "cfop_social_friend_requests_toId_cfop_accounts_id_fk",
+          "tableFrom": "cfop_social_friend_requests",
+          "tableTo": "cfop_accounts",
+          "columnsFrom": [
+            "toId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cfop_social_friend_requests_pk": {
+          "name": "cfop_social_friend_requests_pk",
+          "columns": [
+            "fromId",
+            "toId"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "cfop_social_friendships": {
+      "name": "cfop_social_friendships",
+      "columns": {
+        "accountId": {
+          "name": "accountId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "friendId": {
+          "name": "friendId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "cfop_social_friendships_accountId_cfop_accounts_id_fk": {
+          "name": "cfop_social_friendships_accountId_cfop_accounts_id_fk",
+          "tableFrom": "cfop_social_friendships",
+          "tableTo": "cfop_accounts",
+          "columnsFrom": [
+            "accountId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "cfop_social_friendships_friendId_cfop_accounts_id_fk": {
+          "name": "cfop_social_friendships_friendId_cfop_accounts_id_fk",
+          "tableFrom": "cfop_social_friendships",
+          "tableTo": "cfop_accounts",
+          "columnsFrom": [
+            "friendId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cfop_social_friendships_pk": {
+          "name": "cfop_social_friendships_pk",
+          "columns": [
+            "accountId",
+            "friendId"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "cfop_social_reports": {
+      "name": "cfop_social_reports",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "reporterId": {
+          "name": "reporterId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "targetType": {
+          "name": "targetType",
+          "type": "varchar(16)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "targetId": {
+          "name": "targetId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "reason": {
+          "name": "reason",
+          "type": "varchar(24)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "details": {
+          "name": "details",
+          "type": "varchar(500)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "status": {
+          "name": "status",
+          "type": "varchar(16)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'open'"
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        },
+        "resolvedAt": {
+          "name": "resolvedAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "resolvedBy": {
+          "name": "resolvedBy",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "resolution": {
+          "name": "resolution",
+          "type": "varchar(16)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "autoHidden": {
+          "name": "autoHidden",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        }
+      },
+      "indexes": {
+        "cfop_social_reports_status_idx": {
+          "name": "cfop_social_reports_status_idx",
+          "columns": [
+            "status",
+            "createdAt"
+          ],
+          "isUnique": false
+        },
+        "cfop_social_reports_target_idx": {
+          "name": "cfop_social_reports_target_idx",
+          "columns": [
+            "targetType",
+            "targetId"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "cfop_social_reports_reporterId_cfop_accounts_id_fk": {
+          "name": "cfop_social_reports_reporterId_cfop_accounts_id_fk",
+          "tableFrom": "cfop_social_reports",
+          "tableTo": "cfop_accounts",
+          "columnsFrom": [
+            "reporterId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "cfop_social_reports_resolvedBy_cfop_accounts_id_fk": {
+          "name": "cfop_social_reports_resolvedBy_cfop_accounts_id_fk",
+          "tableFrom": "cfop_social_reports",
+          "tableTo": "cfop_accounts",
+          "columnsFrom": [
+            "resolvedBy"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cfop_social_reports_id": {
+          "name": "cfop_social_reports_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "cfop_suggestion_dismissals": {
+      "name": "cfop_suggestion_dismissals",
+      "columns": {
+        "accountId": {
+          "name": "accountId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "targetId": {
+          "name": "targetId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "cfop_suggestion_dismissals_accountId_cfop_accounts_id_fk": {
+          "name": "cfop_suggestion_dismissals_accountId_cfop_accounts_id_fk",
+          "tableFrom": "cfop_suggestion_dismissals",
+          "tableTo": "cfop_accounts",
+          "columnsFrom": [
+            "accountId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "cfop_suggestion_dismissals_targetId_cfop_accounts_id_fk": {
+          "name": "cfop_suggestion_dismissals_targetId_cfop_accounts_id_fk",
+          "tableFrom": "cfop_suggestion_dismissals",
+          "tableTo": "cfop_accounts",
+          "columnsFrom": [
+            "targetId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cfop_suggestion_dismissals_pk": {
+          "name": "cfop_suggestion_dismissals_pk",
+          "columns": [
+            "accountId",
+            "targetId"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "cfop_wca_competition_links": {
+      "name": "cfop_wca_competition_links",
+      "columns": {
+        "accountId": {
+          "name": "accountId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "competitionId": {
+          "name": "competitionId",
+          "type": "varchar(48)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar(128)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "startDate": {
+          "name": "startDate",
+          "type": "varchar(10)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {
+        "cfop_wca_competition_links_competition_idx": {
+          "name": "cfop_wca_competition_links_competition_idx",
+          "columns": [
+            "competitionId"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "cfop_wca_competition_links_accountId_cfop_accounts_id_fk": {
+          "name": "cfop_wca_competition_links_accountId_cfop_accounts_id_fk",
+          "tableFrom": "cfop_wca_competition_links",
+          "tableTo": "cfop_accounts",
+          "columnsFrom": [
+            "accountId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cfop_wca_competition_links_pk": {
+          "name": "cfop_wca_competition_links_pk",
+          "columns": [
+            "accountId",
+            "competitionId"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "cfop_wca_competition_syncs": {
+      "name": "cfop_wca_competition_syncs",
+      "columns": {
+        "accountId": {
+          "name": "accountId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "wcaId": {
+          "name": "wcaId",
+          "type": "varchar(10)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "syncedAt": {
+          "name": "syncedAt",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "cfop_wca_competition_syncs_accountId_cfop_accounts_id_fk": {
+          "name": "cfop_wca_competition_syncs_accountId_cfop_accounts_id_fk",
+          "tableFrom": "cfop_wca_competition_syncs",
+          "tableTo": "cfop_accounts",
+          "columnsFrom": [
+            "accountId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cfop_wca_competition_syncs_accountId": {
+          "name": "cfop_wca_competition_syncs_accountId",
+          "columns": [
+            "accountId"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "cfop_wca_export": {
+      "name": "cfop_wca_export",
+      "columns": {
+        "key": {
+          "name": "key",
+          "type": "varchar(80)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "exportDate": {
+          "name": "exportDate",
+          "type": "varchar(40)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "payload": {
+          "name": "payload",
+          "type": "mediumtext",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "updatedAt": {
+          "name": "updatedAt",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {
+        "cfop_wca_export_key": {
+          "name": "cfop_wca_export_key",
+          "columns": [
+            "key"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "cfop_wca_oauth_states": {
+      "name": "cfop_wca_oauth_states",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "accountId": {
+          "name": "accountId",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "stateHash": {
+          "name": "stateHash",
+          "type": "varchar(64)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "expiresAt": {
+          "name": "expiresAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        }
+      },
+      "indexes": {
+        "cfop_wca_oauth_account_idx": {
+          "name": "cfop_wca_oauth_account_idx",
+          "columns": [
+            "accountId"
+          ],
+          "isUnique": false
+        },
+        "cfop_wca_oauth_expires_idx": {
+          "name": "cfop_wca_oauth_expires_idx",
+          "columns": [
+            "expiresAt"
+          ],
+          "isUnique": false
+        }
+      },
+      "foreignKeys": {
+        "cfop_wca_oauth_states_accountId_cfop_accounts_id_fk": {
+          "name": "cfop_wca_oauth_states_accountId_cfop_accounts_id_fk",
+          "tableFrom": "cfop_wca_oauth_states",
+          "tableTo": "cfop_accounts",
+          "columnsFrom": [
+            "accountId"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "cfop_wca_oauth_states_id": {
+          "name": "cfop_wca_oauth_states_id",
+          "columns": [
+            "id"
+          ]
+        }
+      },
+      "uniqueConstraints": {
+        "cfop_wca_oauth_states_stateHash_unique": {
+          "name": "cfop_wca_oauth_states_stateHash_unique",
+          "columns": [
+            "stateHash"
+          ]
+        }
+      },
+      "checkConstraint": {}
+    }
+  },
+  "views": {},
+  "_meta": {
+    "schemas": {},
+    "tables": {},
+    "columns": {}
+  },
+  "internal": {
+    "tables": {},
+    "indexes": {}
+  }
+}

@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gte, inArray, like, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, gte, inArray, isNull, like, lte, sql } from "drizzle-orm";
 import { cfopAccounts, cfopGroupEventRsvps, cfopGroupEvents, cfopGroupInvites, cfopGroupMembers, cfopGroups } from "../../drizzle/schema";
 import { asGroupRole, asJoinPolicy, type GroupJoinPolicy, type GroupRole } from "../../shared/groups";
 import { requireDb } from "./core";
@@ -280,7 +280,7 @@ export async function countUpcomingGroupEvents(groupId: number, now = new Date()
   return Number(row?.n ?? 0);
 }
 
-export async function insertGroupEvent(values: { groupId: number; creatorId: number; title: string; place: string; startsAt: Date }) {
+export async function insertGroupEvent(values: { groupId: number; creatorId: number; title: string; place: string; startsAt: Date; remindedAt?: Date | null }) {
   const db = await requireDb();
   return db.transaction(async tx => {
     const [result] = await tx.insert(cfopGroupEvents).values({ ...values, goingCount: 1 });
@@ -317,4 +317,50 @@ export async function setGroupEventRsvp(eventId: number, accountId: number, goin
     const [row] = await tx.select({ goingCount: cfopGroupEvents.goingCount }).from(cfopGroupEvents).where(eq(cfopGroupEvents.id, eventId)).limit(1);
     return Math.max(0, row?.goingCount ?? 0);
   });
+}
+
+/** Một trang id thành viên nhóm, tăng dần sau afterId, để gửi thông báo cho nhóm đông theo từng phần. */
+export async function groupMemberIdsAfter(groupId: number, afterId: number, limit: number) {
+  const db = await requireDb();
+  const rows = await db.select({ accountId: cfopGroupMembers.accountId }).from(cfopGroupMembers)
+    .where(and(eq(cfopGroupMembers.groupId, groupId), gt(cfopGroupMembers.accountId, afterId)))
+    .orderBy(asc(cfopGroupMembers.accountId))
+    .limit(limit);
+  return rows.map(row => row.accountId);
+}
+
+/** Một trang id người tham gia buổi tập, tăng dần sau afterId. */
+export async function groupEventRsvpIdsAfter(eventId: number, afterId: number, limit: number) {
+  const db = await requireDb();
+  const rows = await db.select({ accountId: cfopGroupEventRsvps.accountId }).from(cfopGroupEventRsvps)
+    .where(and(eq(cfopGroupEventRsvps.eventId, eventId), gt(cfopGroupEventRsvps.accountId, afterId)))
+    .orderBy(asc(cfopGroupEventRsvps.accountId))
+    .limit(limit);
+  return rows.map(row => row.accountId);
+}
+
+/**
+ * Giữ lấy những buổi tập sắp bắt đầu (trong vòng aheadMs) mà chưa nhắc. Mỗi buổi chỉ một máy chủ giữ được:
+ * lệnh cập nhật có điều kiện remindedAt còn trống, nên chạy song song cũng không nhắc hai lần.
+ */
+export async function claimDueGroupEvents(now: Date, aheadMs: number, limit: number) {
+  const db = await requireDb();
+  const due = await db.select({
+    id: cfopGroupEvents.id,
+    groupId: cfopGroupEvents.groupId,
+    creatorId: cfopGroupEvents.creatorId,
+    title: cfopGroupEvents.title,
+    place: cfopGroupEvents.place,
+    startsAt: cfopGroupEvents.startsAt,
+  }).from(cfopGroupEvents)
+    .where(and(isNull(cfopGroupEvents.remindedAt), gt(cfopGroupEvents.startsAt, now), lte(cfopGroupEvents.startsAt, new Date(now.getTime() + aheadMs))))
+    .orderBy(asc(cfopGroupEvents.startsAt))
+    .limit(limit);
+  const claimed: typeof due = [];
+  for (const event of due) {
+    const [result] = await db.update(cfopGroupEvents).set({ remindedAt: now })
+      .where(and(eq(cfopGroupEvents.id, event.id), isNull(cfopGroupEvents.remindedAt)));
+    if (Number((result as { affectedRows?: number }).affectedRows ?? 0) === 1) claimed.push(event);
+  }
+  return claimed;
 }

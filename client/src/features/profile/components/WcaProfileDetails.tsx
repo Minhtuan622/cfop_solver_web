@@ -81,6 +81,18 @@ function Counter({ icon, label, value, detail }: { icon: React.ReactNode; label:
   );
 }
 
+/** Kỷ lục 3x3 đơn và trung bình trên WCA, kèm thứ hạng. */
+export function WcaPrTiles({ profile }: { profile: WcaProfileData }) {
+  const { t } = useLanguage();
+  const threeByThree = profile.personalRecords.find(record => record.eventId === "333");
+  return (
+    <div className="grid gap-3 sm:grid-cols-2">
+      <PrTile label={t("profile.compare.single")} time={threeByThree?.singleCentiseconds} ranks={threeByThree?.singleRanks ?? NO_RANKS} />
+      <PrTile label={t("profile.compare.average")} time={threeByThree?.averageCentiseconds} ranks={threeByThree?.averageRanks ?? NO_RANKS} />
+    </div>
+  );
+}
+
 export function WcaProfileDetails({
   profile,
   entries,
@@ -97,10 +109,7 @@ export function WcaProfileDetails({
   );
   return (
     <LoadingTransition className="mt-5 space-y-5">
-      <div className="grid gap-3 sm:grid-cols-2">
-        <PrTile label={t("profile.compare.single")} time={threeByThree?.singleCentiseconds} ranks={threeByThree?.singleRanks ?? NO_RANKS} />
-        <PrTile label={t("profile.compare.average")} time={threeByThree?.averageCentiseconds} ranks={threeByThree?.averageRanks ?? NO_RANKS} />
-      </div>
+      <WcaPrTiles profile={profile} />
 
       <div>
         <h3 className="m-0 text-sm font-semibold text-ink">{t("profile.compare.title")}</h3>

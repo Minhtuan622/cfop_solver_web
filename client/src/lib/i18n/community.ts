@@ -110,6 +110,8 @@ export const communityWords: Dictionary = {
   "community.profile.province": ["Tỉnh/thành", "Province"],
   "community.profile.wcaId": ["WCA ID", "WCA ID"],
   "community.profile.joined": ["Tham gia", "Joined"],
+  "community.profile.joinedOn": ["Tham gia {date}", "Joined {date}"],
+  "community.profile.wcaRecords": ["Thành tích WCA 3x3", "WCA 3x3 records"],
   "community.profile.signInToFollow": ["Đăng nhập để theo dõi hoặc kết bạn", "Sign in to follow or add friend"],
 
   "community.privacy.title": ["Riêng tư", "Privacy"],

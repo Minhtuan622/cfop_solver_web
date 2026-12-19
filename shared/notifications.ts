@@ -15,11 +15,14 @@ export const NOTIFICATION_KINDS = [
   "group_invite",
   "room_invite",
   "report_done",
+  "post_mention",
+  "group_event",
+  "event_reminder",
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 
 /** Những gì người dùng bật/tắt được. Yêu cầu theo dõi đi chung với theo dõi; đồng ý kết bạn hay cho theo dõi là "accepted". */
-export const NOTIFICATION_TOGGLES = ["follow", "friend_request", "accepted", "like", "comment", "mention", "message", "group_invite", "room_invite", "report_done"] as const;
+export const NOTIFICATION_TOGGLES = ["follow", "friend_request", "accepted", "like", "comment", "mention", "message", "group_invite", "room_invite", "group_event", "report_done"] as const;
 export type NotificationToggle = (typeof NOTIFICATION_TOGGLES)[number];
 
 export const NOTIFICATION_LIST_LIMIT = 50;
@@ -34,6 +37,8 @@ export function toggleOf(kind: NotificationKind): NotificationToggle {
   if (kind === "follow_accept" || kind === "friend_accept") return "accepted";
   if (kind === "chat_mention") return "mention";
   if (kind === "reply") return "comment";
+  if (kind === "post_mention") return "mention";
+  if (kind === "event_reminder") return "group_event";
   return kind;
 }
 
@@ -50,9 +55,12 @@ export function notificationGroupKey(kind: NotificationKind, actorId: number, re
     case "comment":
     case "reply":
     case "mention":
+    case "post_mention":
     case "message":
     case "chat_mention":
     case "group_invite":
+    case "group_event":
+    case "event_reminder":
     case "room_invite":
     case "report_done":
       return `${kind}:${refId ?? 0}`;
@@ -112,13 +120,16 @@ export function notificationHref(item: Pick<NotificationItem, "kind" | "actor" |
     case "comment":
     case "reply":
     case "mention":
+    case "post_mention":
       if (item.ref.postId) return `/community/p/${item.ref.postId}`;
       if (item.ref.postGroupId) return `/community/g/${item.ref.postGroupId}`;
-      return item.kind === "mention" || item.kind === "reply" ? `/community/u/${item.ref.postAuthorId ?? item.actor.id}` : `/community/u/${viewerId}`;
+      return item.kind === "mention" || item.kind === "post_mention" || item.kind === "reply" ? `/community/u/${item.ref.postAuthorId ?? item.actor.id}` : `/community/u/${viewerId}`;
     case "message":
     case "chat_mention":
       return item.ref.conversationId ? `/community/chat/${item.ref.conversationId}` : "/community?tab=messages";
     case "group_invite":
+    case "group_event":
+    case "event_reminder":
       return item.ref.groupId ? `/community/g/${item.ref.groupId}` : "/community?tab=groups";
     case "room_invite":
       return item.ref.roomCode ? `/rooms/${item.ref.roomCode}` : "/community?tab=friends";
@@ -158,6 +169,8 @@ export function notificationSentence(item: Pick<NotificationItem, "kind" | "coun
     case "mention":
       if (others > 0) return en ? `${name} and others mentioned you ${item.count} times in comments.` : `${name} và mọi người đã nhắc đến bạn ${item.count} lần trong bình luận.`;
       return en ? `${name} mentioned you in a comment.` : `${name} đã nhắc đến bạn trong một bình luận.`;
+    case "post_mention":
+      return en ? `${name} mentioned you in a post.` : `${name} đã nhắc đến bạn trong một bài viết.`;
     case "message":
       if (item.ref.groupName) {
         if (others > 0) return en ? `${item.count} new messages in ${group}.` : `${item.count} tin nhắn mới trong nhóm ${group}.`;
@@ -170,6 +183,10 @@ export function notificationSentence(item: Pick<NotificationItem, "kind" | "coun
       return en ? `${name} mentioned you in ${group}.` : `${name} đã nhắc đến bạn trong nhóm ${group}.`;
     case "group_invite":
       return en ? `${name} invited you to join ${group || "a group"}.` : `${name} đã mời bạn vào nhóm ${group || "của họ"}.`;
+    case "group_event":
+      return en ? `${name} set up a practice session in ${group || "your group"}.` : `${name} đã hẹn một buổi tập mới trong nhóm ${group || "của bạn"}.`;
+    case "event_reminder":
+      return en ? `A practice session in ${group || "your group"} starts within the hour.` : `Buổi tập của nhóm ${group || "bạn"} sẽ bắt đầu trong vòng một giờ nữa.`;
     case "report_done":
       return reportDoneSentence(item.ref.report ?? null, en);
     case "room_invite":
