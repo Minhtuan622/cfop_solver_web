@@ -4,6 +4,7 @@ import { drizzle } from "drizzle-orm/mysql2";
 import { migrate } from "drizzle-orm/mysql2/migrator";
 import { createConnection } from "mysql2/promise";
 import { resolve } from "node:path";
+import { mysqlOptions } from "./mysqlOptions.mjs";
 
 const url = process.env.DATABASE_URL;
 if (!url) throw new Error("DATABASE_URL is required to run migrations");
@@ -12,7 +13,7 @@ if (!url) throw new Error("DATABASE_URL is required to run migrations");
 // process itself: a lingering handle would keep `node dist/index.js` from ever
 // starting and the deploy would fail its healthcheck.
 let exitCode = 0;
-const connection = await createConnection(url);
+const connection = await createConnection(mysqlOptions(url));
 try {
   await migrate(drizzle(connection), {
     migrationsFolder: resolve(import.meta.dirname, "..", "drizzle"),

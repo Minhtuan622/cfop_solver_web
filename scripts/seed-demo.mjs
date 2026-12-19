@@ -11,6 +11,7 @@ import { randomBytes, scryptSync } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { createConnection } from "mysql2/promise";
+import { mysqlOptions } from "./mysqlOptions.mjs";
 
 export const DEMO_DOMAIN = "cfop-demo.test";
 export const DEMO_PASSWORD = "DemoPass123!";
@@ -279,7 +280,7 @@ async function main() {
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("Thiếu DATABASE_URL (chạy pnpm db:setup hoặc đặt trong .env.local).");
   assertLocalDatabase(url);
-  const db = await createConnection(url);
+  const db = await createConnection(mysqlOptions(url));
   try {
     if (command === "clean") {
       console.log(`Đã xoá ${await clean(db)} tài khoản demo cùng dữ liệu liên quan.`);

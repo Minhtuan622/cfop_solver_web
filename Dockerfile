@@ -102,6 +102,7 @@ COPY --from=build /app/dist ./dist
 # start.mjs runs the migrations, then the server (railway.json startCommand).
 COPY drizzle ./drizzle
 COPY scripts/migrate.mjs ./scripts/migrate.mjs
+COPY scripts/mysqlOptions.mjs ./scripts/mysqlOptions.mjs
 COPY scripts/start.mjs ./scripts/start.mjs
 
 ENV NODE_ENV=production

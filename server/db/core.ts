@@ -1,6 +1,7 @@
 import { drizzle } from "drizzle-orm/mysql2";
 import { sql } from "drizzle-orm";
 import { createPool } from "mysql2";
+import { mysqlOptions } from "../../scripts/mysqlOptions.mjs";
 
 /**
  * Số kết nối tối đa tới MySQL của một tiến trình. Mặc định 10 như trước (mysql2 mặc định),
@@ -17,7 +18,7 @@ export async function getDb() {
   if (!_db && process.env.DATABASE_URL) {
     try {
       const pool = createPool({
-        uri: process.env.DATABASE_URL,
+        ...mysqlOptions(process.env.DATABASE_URL),
         connectionLimit: databasePoolSize(),
         waitForConnections: true,
         enableKeepAlive: true,
