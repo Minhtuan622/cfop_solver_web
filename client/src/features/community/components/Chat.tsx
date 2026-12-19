@@ -534,6 +534,7 @@ function SeenByMenu({ messageId, count }: { messageId: number; count: number }) 
         showChevron={false}
         openOnHover={false}
         align="end"
+        side="top"
         onOpenChange={setOpen}
         buttonClassName="h-auto px-1.5 py-0.5 text-xs font-normal text-muted hover:text-ink coarse:py-1.5"
         button={t("chat.thread.seenBy", { count })}
