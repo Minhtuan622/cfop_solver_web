@@ -446,7 +446,7 @@ function Highlighted({ text, query }: { text: string; query: string }) {
     from = at + needle.length;
   }
   if (from < text.length) parts.push({ text: text.slice(from), hit: false });
-  return <>{parts.map((part, index) => (part.hit ? <mark key={index} className="rounded bg-primary-soft text-ink">{part.text}</mark> : <span key={index}>{part.text}</span>))}</>;
+  return <>{parts.map((part, index) => (part.hit ? <mark key={index} className="rounded bg-primary/20 font-semibold text-ink">{part.text}</mark> : <span key={index}>{part.text}</span>))}</>;
 }
 
 /** Ô tìm chữ trong cuộc trò chuyện, hiện dưới đầu trang. Bấm một kết quả để nhảy tới tin đó. */
@@ -462,7 +462,8 @@ function ChatSearch({ conversationId, onPick, onClose }: { conversationId: numbe
     <div className="flex flex-col gap-1 bg-surface-2 px-3 pb-2 pt-1">
       <div className="flex items-center gap-2">
         <Input
-          type="search"
+          type="text"
+          enterKeyHint="search"
           autoFocus
           value={text}
           maxLength={CHAT_SEARCH_MAX}
@@ -743,7 +744,12 @@ export function ChatThread({
       return;
     }
     stickToBottom.current = false;
-    target.scrollIntoView({ block: "center", behavior: "smooth" });
+    // Chỉ cuộn khung tin, không cuộn cả trang (scrollIntoView đẩy luôn đầu trang chat ra khỏi màn hình trên điện thoại).
+    const list = listRef.current;
+    if (list) {
+      const offset = target.getBoundingClientRect().top - list.getBoundingClientRect().top;
+      list.scrollTo({ top: list.scrollTop + offset - (list.clientHeight - target.clientHeight) / 2, behavior: "smooth" });
+    }
     setFlashId(messageId);
   };
 
