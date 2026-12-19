@@ -3,7 +3,7 @@ import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-q
 import { Link } from "wouter";
 import { toast } from "sonner";
 import type { FeedAchievement, FeedMention, FeedReaction, FeedReactionCounts } from "@shared/feed";
-import { FEED_COMMENT_MAX, FEED_TEXT_MAX, splitFeedText } from "@shared/feed";
+import { FEED_COMMENT_MAX, FEED_TEXT_MAX, splitFeedText, splitMentions } from "@shared/feed";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Dropdown, DropdownItem, MENU_ITEM_CLASS } from "@/components/ui/Dropdown";
@@ -18,6 +18,7 @@ import { useTRPC } from "@/lib/trpc";
 import { cn } from "@/lib/utils";
 import { feedAchievementParts, feedRelativeTime } from "../lib/feedFormat";
 import { MentionSuggestions, MentionText, useMentionDraft } from "./FeedMentions";
+import { TagSuggestions, usePostDraft } from "./FeedTags";
 import { FeedImageGallery, FeedImagePicker, draftFromExisting, draftPayload, type DraftImage, type FeedImageView } from "./FeedImages";
 import { FeedPollBlock, type FeedPollView } from "./FeedPoll";
 import { ReactionButton, ReactionSummary } from "./FeedReactions";
@@ -34,8 +35,22 @@ export function communityTagHref(tag: string) {
   return `/community/tag/${encodeURIComponent(tag)}`;
 }
 
-/** Lời nhắn của bài: hashtag dẫn tới trang hashtag, địa chỉ web mở tab mới. */
-export function FeedText({ text }: { text: string }) {
+/** Lời nhắn của bài: tên được nhắc dẫn tới trang của người đó, hashtag dẫn tới trang hashtag, địa chỉ web mở tab mới. */
+export function FeedText({ text, mentions = [] }: { text: string; mentions?: readonly FeedMention[] }) {
+  if (mentions.length)
+    return (
+      <>
+        {splitMentions(text, mentions).map((part, index) =>
+          "mention" in part ? (
+            <Link key={index} href={`/community/u/${part.mention.id}`} className="font-semibold text-primary hover:underline">
+              {part.text}
+            </Link>
+          ) : (
+            <FeedText key={index} text={part.text} />
+          ),
+        )}
+      </>
+    );
   return (
     <>
       {splitFeedText(text).map((part, index) =>
@@ -83,6 +98,8 @@ export type FeedPostView = {
   canPin?: boolean;
   /** Bài đang ghim, hiện ở đầu trang cá nhân. */
   pinned?: boolean;
+  /** Người được nhắc tên trong lời nhắn. */
+  mentions?: FeedMention[];
 };
 
 const ACHIEVEMENT_ICON = { pb: Trophy, competition: Medal, streak: Flame } as const;
@@ -283,7 +300,8 @@ function PostEditor({ post, onDone }: { post: FeedPostView; onDone: () => void }
   const { t } = useLanguage();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
-  const [text, setText] = useState(post.text);
+  const draft = usePostDraft(post.text, post.mentions ?? []);
+  const text = draft.text;
   const [images, setImages] = useState<DraftImage[]>(() => draftFromExisting(post.images ?? []));
   const save = useMutation(trpc.feed.edit.mutationOptions({
     onSuccess: () => {
@@ -300,19 +318,22 @@ function PostEditor({ post, onDone }: { post: FeedPostView; onDone: () => void }
       className="flex flex-col gap-3"
       onSubmit={event => {
         event.preventDefault();
-        if (!empty) save.mutate({ postId: post.id, text: text.trim(), ...draftPayload(images) });
+        if (!empty) save.mutate({ postId: post.id, text: text.trim(), ...draftPayload(images), mentions: draft.mention.mentionIds() });
       }}
     >
-      <Textarea
-        id={`feed-post-${post.id}-edit`}
-        aria-label={t("feed.composer.editLabel")}
-        rows={3}
-        maxLength={FEED_TEXT_MAX}
-        value={text}
-        autoFocus
-        onChange={event => setText(event.target.value)}
-        disabled={save.isPending}
-      />
+      <div className="relative">
+        <Textarea
+          id={`feed-post-${post.id}-edit`}
+          aria-label={t("feed.composer.editLabel")}
+          rows={3}
+          maxLength={FEED_TEXT_MAX}
+          autoFocus
+          {...draft.fieldProps}
+          disabled={save.isPending}
+        />
+        <TagSuggestions draft={draft.tags} id={`feed-post-${post.id}-edit-tags`} />
+        <MentionSuggestions draft={draft.mention} id={`feed-post-${post.id}-edit-mentions`} />
+      </div>
       <FeedImagePicker
         id={`feed-post-${post.id}-edit-images`}
         images={images}
@@ -700,7 +721,7 @@ export function FeedPost({ post, signedIn, openComments = false }: { post: FeedP
           <PostEditor post={post} onDone={() => setEditing(false)} />
         ) : (
           <>
-            {post.text ? <p className="m-0 whitespace-pre-line break-words text-sm text-ink"><FeedText text={post.text} /></p> : null}
+            {post.text ? <p className="m-0 whitespace-pre-line break-words text-sm text-ink"><FeedText text={post.text} mentions={post.mentions} /></p> : null}
             {post.poll ? <FeedPollBlock postId={post.id} poll={post.poll} signedIn={signedIn} /> : null}
             <FeedImageGallery images={post.images ?? []} author={name} />
           </>

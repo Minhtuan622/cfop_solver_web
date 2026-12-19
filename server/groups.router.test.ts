@@ -13,10 +13,12 @@ vi.mock("./db", async () => {
   );
 });
 vi.mock("./services/notifications", () => ({ queueNotification: vi.fn() }));
+vi.mock("./services/groupEvents", () => ({ GROUP_EVENT_REMIND_AHEAD_MS: 3_600_000, queueGroupEventCreated: vi.fn() }));
 vi.mock("./services/ohChallenge", () => ({ ohWeekScrambles: vi.fn(async () => ["R U", "F2", "L'", "B", "D2"]) }));
 
 import { appRouter } from "./routers";
 import * as db from "./db";
+import { queueGroupEventCreated } from "./services/groupEvents";
 
 const mocked = vi.mocked(db);
 
@@ -266,7 +268,12 @@ describe("group training sessions", () => {
     mocked.insertGroupEvent.mockResolvedValue(40);
     const startsAt = Date.now() + 86_400_000;
     await expect(caller(3).groups.createEvent({ groupId: 10, title: "  Tập OH  ", place: "Quận 3", startsAt })).resolves.toEqual({ id: 40 });
-    expect(mocked.insertGroupEvent).toHaveBeenCalledWith({ groupId: 10, creatorId: 3, title: "Tập OH", place: "Quận 3", startsAt: new Date(startsAt) });
+    expect(mocked.insertGroupEvent).toHaveBeenCalledWith({ groupId: 10, creatorId: 3, title: "Tập OH", place: "Quận 3", startsAt: new Date(startsAt), remindedAt: null });
+    expect(queueGroupEventCreated).toHaveBeenCalledWith({ id: 40, groupId: 10, creatorId: 3, title: "Tập OH", place: "Quận 3" });
+    // Hẹn sát giờ thì coi như đã nhắc, để người tham gia không nhận hai thông báo liền nhau.
+    const soon = Date.now() + 20 * 60_000;
+    await caller(3).groups.createEvent({ groupId: 10, title: "Tập OH", startsAt: soon });
+    expect(mocked.insertGroupEvent).toHaveBeenLastCalledWith(expect.objectContaining({ remindedAt: expect.any(Date) }));
     await expect(caller(9).groups.createEvent({ groupId: 10, title: "Tập OH", startsAt })).rejects.toMatchObject({ code: "FORBIDDEN" });
     await expect(caller(3).groups.createEvent({ groupId: 10, title: "Tập OH", startsAt: Date.now() - 1000 })).rejects.toMatchObject({ code: "BAD_REQUEST" });
     mocked.countUpcomingGroupEvents.mockResolvedValue(20);

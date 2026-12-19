@@ -6,3 +6,5 @@ export * from './lib/accountNavItems';
 export * from './lib/profileProgress';
 export * from './lib/profilePresentation';
 export * from './lib/useCfopAccountSession';
+export { ProfileIdentity, profileChipClass } from './components/ProfileHero';
+export { WcaPrTiles } from './components/WcaProfileDetails';

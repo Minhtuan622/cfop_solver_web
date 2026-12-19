@@ -86,6 +86,8 @@ export function useMentionDraft(initial = "", initialMentions: readonly FeedMent
   return {
     ref,
     value,
+    /** Đặt thẳng nội dung (vd khi chọn một hashtag gợi ý), giữ nguyên những người đã nhắc. */
+    setText: setValue,
     active: active !== null && people.length > 0,
     people,
     highlight,

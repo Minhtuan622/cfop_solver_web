@@ -63,6 +63,11 @@ describe("deliverNotification", () => {
     expect(publishChatEvent).toHaveBeenCalledWith([5], "notify", 0);
   });
 
+  it("reminds the organizer of their own session too", async () => {
+    const result = await deliverNotification({ kind: "event_reminder", actorId: 9, recipients: [9, 5], refId: 40 }, null);
+    expect(result.stored).toEqual([9, 5]);
+  });
+
   it("does nothing when nobody is left", async () => {
     const result = await deliverNotification({ kind: "like", actorId: 9, recipients: [9] }, null);
     expect(result).toEqual({ stored: [], pushed: 0 });
@@ -142,6 +147,18 @@ describe("notification text", () => {
   it("writes who did what", () => {
     expect(notificationSentence(item({ count: 3 }), "vi")).toBe("Lan và 2 người khác đã thích bài viết của bạn.");
     expect(notificationSentence(item({ kind: "follow" }), "en")).toMatch(/^Lan /);
+  });
+
+  it("words session and post mention notices and maps them to their switches", () => {
+    const group = { ...emptyRef, groupId: 10, groupName: "CLB Sài Gòn" };
+    expect(notificationSentence(item({ kind: "group_event", ref: group }), "vi")).toBe("Lan đã hẹn một buổi tập mới trong nhóm CLB Sài Gòn.");
+    expect(notificationSentence(item({ kind: "event_reminder", ref: group }), "vi")).toBe("Buổi tập của nhóm CLB Sài Gòn sẽ bắt đầu trong vòng một giờ nữa.");
+    expect(notificationSentence(item({ kind: "post_mention" }), "vi")).toBe("Lan đã nhắc đến bạn trong một bài viết.");
+    expect(notificationHref(item({ kind: "event_reminder", ref: group }), 5)).toBe("/community/g/10");
+    expect(notificationHref(item({ kind: "post_mention", ref: { ...emptyRef, postId: 12 } }), 5)).toBe("/community/p/12");
+    expect(toggleOf("event_reminder")).toBe("group_event");
+    expect(toggleOf("post_mention")).toBe("mention");
+    expect(notificationGroupKey("group_event", 9, 40)).toBe("group_event:40");
   });
 
   it("opens the right page", () => {

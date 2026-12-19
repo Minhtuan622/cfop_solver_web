@@ -1,12 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
-import { useLocation, useRoute } from "wouter";
+import { Link, useLocation, useRoute } from "wouter";
 import { PROVINCE_ABROAD, provinceName } from "@shared/provinces";
-import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { Lock } from "@/components/ui/Icon";
-import { EmptyState, SectionCard, StatusFeedback, pageContainerClass } from "@/components/ui/StudioUI";
+import { Calendar3, GeoAlt, Lock } from "@/components/ui/Icon";
+import { EmptyState, StatusFeedback, pageContainerClass } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { communityChatHref, FeedList, MessageButton, openChat, PersonAvatar, RelationshipActions, useChatDock } from "@/features/community";
+import { communityChatHref, FeedList, MessageButton, openChat, RelationshipActions, useChatDock } from "@/features/community";
+import { ProfileIdentity, profileChipClass, WcaPrTiles } from "@/features/profile";
 import { errorMessage } from "@/lib/apiError";
 import { requestSignIn } from "@/lib/signInRequest";
 import { useTRPC } from "@/lib/trpc";
@@ -15,6 +15,7 @@ function isNotFound(error: unknown) {
   return (error as { data?: { code?: unknown } } | null)?.data?.code === "NOT_FOUND";
 }
 
+/** Trang cá nhân của một thành viên, cùng bố cục với trang hồ sơ của mình: thẻ danh tính bên trái, bài viết bên phải. */
 export default function CommunityProfile() {
   const { language, t } = useLanguage();
   const trpc = useTRPC();
@@ -25,6 +26,8 @@ export default function CommunityProfile() {
   const valid = Number.isInteger(accountId) && accountId > 0;
   const account = useQuery(trpc.cfopAccount.me.queryOptions(undefined, { staleTime: 30_000, retry: false }));
   const profile = useQuery(trpc.social.profile.queryOptions({ accountId }, { enabled: valid, retry: false, staleTime: 15_000 }));
+  const wcaId = profile.data && !profile.data.limited ? profile.data.wcaId : null;
+  const wca = useQuery(trpc.wca.person.queryOptions({ wcaId: wcaId ?? "" }, { enabled: Boolean(wcaId), staleTime: 10 * 60 * 1000, retry: false }));
   const signedIn = Boolean(account.data);
 
   if (!valid || (profile.isError && isNotFound(profile.error))) {
@@ -51,88 +54,98 @@ export default function CommunityProfile() {
 
   const person = profile.data;
   const relation = person.relation;
+  // Tài khoản riêng tư chưa cho mình theo dõi thì chỉ có tên và ảnh.
+  const details = person.limited ? null : person;
   const dateFormat = new Intl.DateTimeFormat(language === "vi" ? "vi-VN" : "en-US", { month: "long", year: "numeric" });
 
   return (
-    <div className={pageContainerClass("default")}>
-      <section className="flex flex-col items-center gap-3 pt-4 text-center sm:gap-4 sm:pt-8">
-        <PersonAvatar name={person.displayName} url={person.avatarUrl} size="lg" />
-        <div className="min-w-0">
-          <h1 className="m-0 flex items-center justify-center gap-2 break-words font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">
-            {person.displayName}
-            {person.isPrivate ? <Lock className="text-xl text-muted" aria-label={t("community.privateBadge")} /> : null}
-          </h1>
-          <div className="mt-2 flex flex-wrap justify-center gap-1.5">
-            {person.self ? <Badge>{t("community.profile.self")}</Badge> : null}
-            {relation.followsYou ? <Badge>{t("community.profile.followsYou")}</Badge> : null}
+    <div className={pageContainerClass("wide", "grid items-start gap-4 lg:grid-cols-12 lg:gap-6 max-md:gap-3")}>
+      <div className="min-w-0 rounded-card bg-surface p-5 sm:p-6 lg:sticky lg:top-24 lg:col-span-4 max-md:p-4">
+        <section className="px-1 py-4 sm:py-8 max-md:py-0 md:max-lg:py-2">
+          <div className="flex items-start justify-center max-md:items-center md:max-lg:items-center">
+            <ProfileIdentity
+              displayName={person.displayName}
+              bio={details?.bio}
+              avatarUrl={person.avatarUrl}
+              titleAddon={person.isPrivate ? <Lock className="ml-2 inline-block align-middle text-xl text-muted" aria-label={t("community.privateBadge")} /> : null}
+            />
           </div>
-        </div>
-        {person.self ? null : signedIn ? (
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            <RelationshipActions full person={person} relation={relation} />
-            {person.canMessage ? <MessageButton accountId={person.id} onOpen={id => (chatDock.available ? openChat(id) : setLocation(communityChatHref(id)))} /> : null}
+          <div className="mt-3 flex flex-wrap justify-center gap-2 max-md:justify-start md:max-lg:justify-start">
+            {person.self ? <span className={`${profileChipClass} bg-primary-soft text-primary`}>{t("community.profile.self")}</span> : null}
+            {relation.followsYou ? <span className={`${profileChipClass} bg-primary-soft text-primary`}>{t("community.profile.followsYou")}</span> : null}
+            {details?.wcaId ? (
+              <Link href={`/wca/persons/${details.wcaId}`} className={`${profileChipClass} bg-primary-soft text-primary hover:underline`}>
+                {details.wcaId}
+              </Link>
+            ) : null}
+            {details?.province ? (
+              <span className={`${profileChipClass} bg-surface-2 text-muted`}>
+                <GeoAlt className="text-sm" aria-hidden="true" />
+                {details.province === PROVINCE_ABROAD ? t("community.privacy.provinceAbroad") : provinceName(details.province)}
+              </span>
+            ) : null}
+            {details ? (
+              <span className={`${profileChipClass} bg-surface-2 text-muted`}>
+                <Calendar3 className="text-sm" aria-hidden="true" />
+                {t("community.profile.joinedOn", { date: dateFormat.format(new Date(details.createdAt)) })}
+              </span>
+            ) : null}
           </div>
-        ) : (
-          <Button type="button" variant="primary" onClick={requestSignIn}>
-            {t("community.profile.signInToFollow")}
-          </Button>
-        )}
-      </section>
-
-      {person.limited ? (
-        <EmptyState
-          className="mt-6 sm:mt-8"
-          icon={<Lock />}
-          title={t("community.profile.privateTitle")}
-          description={
-            relation.followPending
-              ? t("community.profile.pendingDetail", { name: person.displayName })
-              : t("community.profile.privateDetail", { name: person.displayName })
-          }
-        />
-      ) : (
-        <div className="mt-6 flex flex-col gap-4 sm:mt-8 sm:gap-6">
-          <dl className="m-0 grid grid-cols-3 gap-2 rounded-card bg-surface p-4 text-center sm:p-6">
-            {([
-              ["followers", person.counts.followers],
-              ["following", person.counts.following],
-              ["friends", person.counts.friends],
-            ] as const).map(([key, value]) => (
-              <div key={key} className="flex flex-col-reverse gap-0.5">
-                <dt className="text-xs text-muted">{t(`community.profile.${key}`)}</dt>
-                <dd className="m-0 font-display text-2xl font-bold text-ink">{value}</dd>
-              </div>
-            ))}
-          </dl>
-          <SectionCard>
-            {person.bio ? <p className="m-0 mb-4 whitespace-pre-line text-sm text-ink">{person.bio}</p> : null}
-            <dl className="m-0 grid gap-3 text-sm sm:grid-cols-3">
-              {person.province ? (
-                <div>
-                  <dt className="text-xs text-muted">{t("community.profile.province")}</dt>
-                  <dd className="m-0 font-medium text-ink">
-                    {person.province === PROVINCE_ABROAD ? t("community.privacy.provinceAbroad") : provinceName(person.province)}
-                  </dd>
+          {person.self ? null : (
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-2 max-md:justify-start md:max-lg:justify-start">
+              {signedIn ? (
+                <>
+                  <RelationshipActions full person={person} relation={relation} />
+                  {person.canMessage ? <MessageButton accountId={person.id} onOpen={id => (chatDock.available ? openChat(id) : setLocation(communityChatHref(id)))} /> : null}
+                </>
+              ) : (
+                <Button type="button" variant="primary" onClick={requestSignIn}>
+                  {t("community.profile.signInToFollow")}
+                </Button>
+              )}
+            </div>
+          )}
+          {details ? (
+            <dl className="m-0 mt-5 grid grid-cols-3 gap-2 rounded-panel bg-surface-2 p-3 text-center">
+              {([
+                ["followers", details.counts.followers],
+                ["following", details.counts.following],
+                ["friends", details.counts.friends],
+              ] as const).map(([key, value]) => (
+                <div key={key} className="flex min-w-0 flex-col-reverse gap-0.5">
+                  <dt className="truncate text-xs text-muted">{t(`community.profile.${key}`)}</dt>
+                  <dd className="m-0 font-display text-xl font-bold tabular-nums text-ink">{value}</dd>
                 </div>
-              ) : null}
-              {person.wcaId ? (
-                <div>
-                  <dt className="text-xs text-muted">{t("community.profile.wcaId")}</dt>
-                  <dd className="m-0 font-medium text-ink">{person.wcaId}</dd>
-                </div>
-              ) : null}
-              <div>
-                <dt className="text-xs text-muted">{t("community.profile.joined")}</dt>
-                <dd className="m-0 font-medium text-ink">{dateFormat.format(new Date(person.createdAt))}</dd>
-              </div>
+              ))}
             </dl>
-          </SectionCard>
+          ) : null}
+        </section>
+        {wca.data ? (
+          <section aria-labelledby="community-profile-wca" className="mt-2">
+            <h2 id="community-profile-wca" className="mb-3 mt-0 px-1 text-base font-semibold tracking-tight text-ink">{t("community.profile.wcaRecords")}</h2>
+            <WcaPrTiles profile={wca.data} />
+          </section>
+        ) : null}
+      </div>
+
+      <div className="flex min-w-0 flex-col gap-4 lg:col-span-8 lg:gap-6 max-md:gap-3">
+        {person.limited ? (
+          <EmptyState
+            icon={<Lock />}
+            title={t("community.profile.privateTitle")}
+            description={
+              relation.followPending
+                ? t("community.profile.pendingDetail", { name: person.displayName })
+                : t("community.profile.privateDetail", { name: person.displayName })
+            }
+          />
+        ) : (
           <section aria-labelledby="community-profile-posts" className="flex flex-col gap-3 sm:gap-4">
-            <h2 id="community-profile-posts" className="m-0 font-display text-xl font-bold text-ink">{t("feed.profile.title")}</h2>
+            <h2 id="community-profile-posts" className="m-0 px-1 font-display text-xl font-bold text-ink">{t("feed.profile.title")}</h2>
             <FeedList source={{ kind: "account", accountId: person.id, self: person.self }} signedIn={signedIn} />
           </section>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }

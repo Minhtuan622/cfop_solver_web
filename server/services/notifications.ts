@@ -43,7 +43,8 @@ export type DevicePushSender = (device: PushDevice, message: PushMessage) => Pro
  * trước đó chưa có thông báo chưa đọc cùng loại (nhiều lượt thích liền nhau chỉ đẩy một lần).
  */
 export async function deliverNotification(event: NotifyEvent, send: DevicePushSender | null, now = Date.now()) {
-  const candidates = [...new Set(event.recipients)].filter(id => id !== event.actorId);
+  // Nhắc giờ tập gửi cả người hẹn buổi đó; mọi loại khác không báo cho chính người làm.
+  const candidates = [...new Set(event.recipients)].filter(id => event.kind === "event_reminder" || id !== event.actorId);
   if (candidates.length === 0) return { stored: [], pushed: 0 };
   const toggle = toggleOf(event.kind);
   const [disabled, blocked] = await Promise.all([disabledTogglesFor(candidates), blockedAmong(event.actorId, candidates)]);
@@ -139,5 +140,30 @@ let sender: DevicePushSender | null | undefined;
  */
 export function queueNotification(event: NotifyEvent) {
   if (sender === undefined) sender = createDevicePushSender();
-  void deliverNotification(event, sender).catch(error => console.warn("[Notifications] Deliver failed:", error));
+  const send = sender;
+  void (async () => {
+    // Nhóm đông: gửi từng phần để mỗi lần ghi và đọc thiết bị chỉ chạm một ít dòng.
+    for (let start = 0; start < event.recipients.length; start += NOTIFY_BATCH)
+      await deliverNotification({ ...event, recipients: event.recipients.slice(start, start + NOTIFY_BATCH) }, send)
+        .catch(error => console.warn("[Notifications] Deliver failed:", error));
+  })();
+}
+
+/** Số người nhận tối đa trong một lần ghi thông báo. */
+export const NOTIFY_BATCH = 500;
+
+/**
+ * Gửi một thông báo cho cả một danh sách dài (thành viên nhóm, người tham gia buổi tập) mà không nạp hết id
+ * vào bộ nhớ: page trả từng trang id tăng dần sau afterId.
+ */
+export async function deliverPaged(event: Omit<NotifyEvent, "recipients">, page: (afterId: number, limit: number) => Promise<number[]>) {
+  if (sender === undefined) sender = createDevicePushSender();
+  let after = 0;
+  for (;;) {
+    const ids = await page(after, NOTIFY_BATCH);
+    if (!ids.length) return;
+    await deliverNotification({ ...event, recipients: ids }, sender).catch(error => console.warn("[Notifications] Deliver failed:", error));
+    if (ids.length < NOTIFY_BATCH) return;
+    after = ids[ids.length - 1]!;
+  }
 }

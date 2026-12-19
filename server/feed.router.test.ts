@@ -427,6 +427,26 @@ describe("mentions in comments", () => {
     expect(queueNotification).toHaveBeenCalledWith(expect.objectContaining({ kind: "mention", recipients: [6] }));
   });
 
+  it("saves and notifies people named in a new post", async () => {
+    mocked.insertFeedPost.mockResolvedValue(12);
+    mocked.findVisibleFeedPost.mockResolvedValue({ id: 12, accountId: 9 } as never);
+    await caller(9).feed.create({ text: "Tập OH với @Người 7 không", mentions: [7, 8] });
+    expect(mocked.setFeedPostMentions).toHaveBeenCalledWith(12, [{ id: 7, name: "Người 7" }]);
+    expect(queueNotification).toHaveBeenCalledWith(expect.objectContaining({
+      kind: "post_mention", actorId: 9, recipients: [7], refId: 12, ref: { postId: 12, postGroupId: null, postAuthorId: 9 },
+    }));
+  });
+
+  it("only notifies people newly named when a post is edited", async () => {
+    mocked.findFeedPost.mockResolvedValue({ id: 12, accountId: 9, kind: "text", text: "@Người 7 hi", groupId: null, hiddenAt: null, mentions: [{ id: 7, name: "Người 7" }] } as never);
+    mocked.listFeedImages.mockResolvedValue(new Map());
+    mocked.findVisibleFeedPost.mockResolvedValue({ id: 12, accountId: 9 } as never);
+    await caller(9).feed.edit({ postId: 12, text: "@Người 7 @Người 6 hi", mentions: [6] });
+    expect(mocked.setFeedPostMentions).toHaveBeenCalledWith(12, [{ id: 7, name: "Người 7" }, { id: 6, name: "Người 6" }]);
+    expect(queueNotification).toHaveBeenCalledTimes(1);
+    expect(queueNotification).toHaveBeenCalledWith(expect.objectContaining({ kind: "post_mention", recipients: [6] }));
+  });
+
   it("suggests friends and followees for the @ list", async () => {
     mocked.listMentionCandidates.mockResolvedValue([{ id: 7, displayName: "Người 7", avatarUrl: null }]);
     const result = await caller(9).feed.mentionCandidates({ query: "Ng" });

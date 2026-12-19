@@ -407,6 +407,13 @@
       "when": 1797658989562,
       "tag": "0057_group_events",
       "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "5",
+      "when": 1797661665727,
+      "tag": "0058_post_mentions_event_reminders",
+      "breakpoints": true
     }
   ]
 }
