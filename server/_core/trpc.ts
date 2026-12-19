@@ -177,6 +177,11 @@ export const AUTH_RATE_LIMITS = {
     address: { limit: 240, windowMs: 5 * MINUTE },
     subject: null,
   },
+  // Tìm chữ trong cuộc trò chuyện: trang chờ người dùng ngừng gõ rồi mới hỏi, nên 120 lần trong 5 phút là dư.
+  chatSearch: {
+    address: { limit: 120, windowMs: 5 * MINUTE },
+    subject: null,
+  },
 } as const satisfies Record<
   string,
   { address: RateLimitRule; subject: RateLimitRule | null }

@@ -1,6 +1,6 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
-import { CHAT_MESSAGE_MAX, CHAT_MUTE_OPTIONS, CHAT_PAGE_SIZE, CHAT_REPLY_PREVIEW_MAX, chatImageUrl, chatMuteUntil, normalizeChatText, type ChatKind } from "../../shared/chat";
+import { CHAT_MESSAGE_MAX, CHAT_MUTE_OPTIONS, CHAT_PAGE_SIZE, CHAT_REPLY_PREVIEW_MAX, CHAT_SEARCH_MAX, CHAT_SEARCH_MIN, chatImageUrl, chatMuteUntil, normalizeChatText, type ChatKind } from "../../shared/chat";
 import {
   markNotificationsRead,
   areFriends,
@@ -21,6 +21,7 @@ import {
   isBlockedEitherWay,
   listChatMessages,
   listConversationPins,
+  searchConversation,
   pinChatMessage,
   unpinChatMessage,
   listMessageReactions,
@@ -64,6 +65,7 @@ const PIN_GONE = "Tin nhắn này không còn để ghim.";
 
 const chatWrite = rateLimitMiddleware("chatWrite", () => "");
 const chatTyping = rateLimitMiddleware("chatTyping", () => "");
+const chatSearch = rateLimitMiddleware("chatSearch", () => "");
 
 /**
  * Lần cuối mỗi người báo đang nhập trong từng cuộc trò chuyện. Trang đã tự giãn ra mỗi 3 giây một lần,
@@ -281,6 +283,19 @@ export const chatRouter = router({
         })),
         nextCursor: rows.length === CHAT_PAGE_SIZE ? rows[rows.length - 1]!.id : null,
       };
+    }),
+
+  /** Tìm chữ trong một cuộc trò chuyện mình đọc được; từ khoá quá ngắn thì không tìm. */
+  search: cfopAccountProcedure
+    .input(conversationInput.extend({ query: z.string().max(CHAT_SEARCH_MAX * 2) }))
+    .use(chatSearch)
+    .query(async ({ ctx, input }) => {
+      const me = ctx.cfopAccount.id;
+      const query = input.query.trim().slice(0, CHAT_SEARCH_MAX);
+      await accessConversation(input.conversationId, me);
+      if (query.length < CHAT_SEARCH_MIN) return { results: [] };
+      const rows = await searchConversation(input.conversationId, me, query);
+      return { results: rows.map(row => ({ ...row, mine: row.author.id === me })) };
     }),
 
   /** Gợi ý thành viên nhóm khi gõ "@" trong chat nhóm. Chat hai người không cần nhắc tên. */

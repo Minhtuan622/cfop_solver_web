@@ -8,6 +8,11 @@ export const CHAT_REPLY_PREVIEW_MAX = 140;
 /** Số tin ghim tối đa ở đầu một cuộc trò chuyện. */
 export const CHAT_PINS_MAX = 3;
 
+/** Tìm chữ trong một cuộc trò chuyện: độ dài từ khoá và số kết quả tối đa. */
+export const CHAT_SEARCH_MIN = 2;
+export const CHAT_SEARCH_MAX = 50;
+export const CHAT_SEARCH_LIMIT = 20;
+
 export const CHAT_LIST_LIMIT = 100;
 
 export const CHAT_KINDS = ["direct", "group"] as const;

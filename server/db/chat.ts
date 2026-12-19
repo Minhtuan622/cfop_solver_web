@@ -14,7 +14,7 @@ import {
   cfopSocialBlocks,
   cfopSocialReports,
 } from "../../drizzle/schema";
-import { asChatKind, CHAT_LIST_LIMIT, CHAT_PAGE_SIZE, CHAT_PINS_MAX, directPair, type ChatKind } from "../../shared/chat";
+import { asChatKind, CHAT_LIST_LIMIT, CHAT_PAGE_SIZE, CHAT_PINS_MAX, CHAT_SEARCH_LIMIT, directPair, type ChatKind } from "../../shared/chat";
 import { emptyReactionCounts, isFeedReaction, parseFeedMentions, type FeedMention, type FeedReaction, type FeedReactionCounts } from "../../shared/feed";
 import { effectiveAvatarUrl } from "./accountSelectors";
 import { requireDb } from "./core";
@@ -280,6 +280,35 @@ export async function listConversationPins(conversationId: number, viewerId: num
     hasImage: row.imageId != null,
     pinnedAt: row.pinnedAt,
   }));
+}
+
+export type ChatSearchRow = { id: number; author: { id: number; displayName: string }; content: string; createdAt: Date };
+
+/**
+ * Tin có chứa chữ cần tìm trong một cuộc trò chuyện, mới nhất trước. Đi lùi theo index (conversationId, id)
+ * và dừng khi đủ kết quả, nên không quét cả bảng tin. Bỏ tin đã ẩn, đã thu hồi và của người chặn nhau với người xem.
+ */
+export async function searchConversation(conversationId: number, viewerId: number, query: string, limit = CHAT_SEARCH_LIMIT): Promise<ChatSearchRow[]> {
+  const db = await requireDb();
+  const rows = await db.select({
+    id: cfopMessages.id,
+    content: cfopMessages.content,
+    createdAt: cfopMessages.createdAt,
+    authorId: cfopAccounts.id,
+    authorName: cfopAccounts.displayName,
+  })
+    .from(cfopMessages)
+    .innerJoin(cfopAccounts, eq(cfopAccounts.id, cfopMessages.accountId))
+    .where(and(
+      eq(cfopMessages.conversationId, conversationId),
+      isNull(cfopMessages.hiddenAt),
+      isNull(cfopMessages.recalledAt),
+      like(cfopMessages.content, likePattern(query)),
+      sql`not ${blockedEitherWay(viewerId, cfopMessages.accountId)}`,
+    ))
+    .orderBy(desc(cfopMessages.id))
+    .limit(limit);
+  return rows.map(row => ({ id: row.id, author: { id: row.authorId, displayName: row.authorName }, content: row.content, createdAt: row.createdAt }));
 }
 
 /**

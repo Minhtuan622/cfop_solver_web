@@ -2,12 +2,12 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, 
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { toast } from "sonner";
-import { CHAT_MESSAGE_MAX, CHAT_MUTE_OPTIONS, CHAT_PINS_MAX, seenByCount, type ChatMuteOption } from "@shared/chat";
+import { CHAT_MESSAGE_MAX, CHAT_MUTE_OPTIONS, CHAT_PINS_MAX, CHAT_SEARCH_MAX, CHAT_SEARCH_MIN, seenByCount, type ChatMuteOption } from "@shared/chat";
 import { FEED_REACTION_EMOJI, FEED_REACTIONS, splitMentions, type FeedMention, type FeedReaction, type FeedReactionCounts } from "@shared/feed";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Dropdown, DropdownItem, MENU_ITEM_CLASS, MENU_LABEL_CLASS } from "@/components/ui/Dropdown";
-import { Textarea } from "@/components/ui/FormControls";
-import { Bell, BellOff, Flag, ImagePlus, Lock, MessageCircle, MoreHorizontal, Pin, PinOff, Reply, Send, Undo2, X } from "@/components/ui/Icon";
+import { Input, Textarea } from "@/components/ui/FormControls";
+import { Bell, BellOff, Flag, ImagePlus, Lock, MessageCircle, MoreHorizontal, Pin, PinOff, Reply, Search, Send, Undo2, X } from "@/components/ui/Icon";
 import { IconButton } from "@/components/ui/StudioButtons";
 import { EmptyState, PendingButton, StatusFeedback } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
 import { feedRelativeTime } from "../lib/feedFormat";
 import { FeedImagePrepareError, prepareFeedImage, type PreparedFeedImage } from "../lib/feedImages";
 import { FeedImageGallery } from "./FeedImages";
-import { MentionSuggestions, useMentionDraft } from "./FeedMentions";
+import { MentionSuggestions, useDebounced, useMentionDraft } from "./FeedMentions";
 import { chatPollInterval } from "../lib/useChatEvents";
 import { createTypingNotifier, useChatTyping, type ChatTypist } from "../lib/chatTyping";
 import { withMessageReaction } from "../lib/chatReactions";
@@ -434,6 +434,89 @@ function PinBar({
   );
 }
 
+/** Chữ trong kết quả tìm, phần khớp từ khoá được tô đậm. */
+function Highlighted({ text, query }: { text: string; query: string }) {
+  const lower = text.toLocaleLowerCase();
+  const needle = query.toLocaleLowerCase();
+  const parts: { text: string; hit: boolean }[] = [];
+  let from = 0;
+  for (let at = lower.indexOf(needle); needle && at >= 0; at = lower.indexOf(needle, at + needle.length)) {
+    if (at > from) parts.push({ text: text.slice(from, at), hit: false });
+    parts.push({ text: text.slice(at, at + needle.length), hit: true });
+    from = at + needle.length;
+  }
+  if (from < text.length) parts.push({ text: text.slice(from), hit: false });
+  return <>{parts.map((part, index) => (part.hit ? <mark key={index} className="rounded bg-primary-soft text-ink">{part.text}</mark> : <span key={index}>{part.text}</span>))}</>;
+}
+
+/** Ô tìm chữ trong cuộc trò chuyện, hiện dưới đầu trang. Bấm một kết quả để nhảy tới tin đó. */
+function ChatSearch({ conversationId, onPick, onClose }: { conversationId: number; onPick: (messageId: number) => void; onClose: () => void }) {
+  const { language, t } = useLanguage();
+  const trpc = useTRPC();
+  const [text, setText] = useState("");
+  const term = useDebounced(text.trim(), 300);
+  const ready = term.length >= CHAT_SEARCH_MIN;
+  const search = useQuery(trpc.chat.search.queryOptions({ conversationId, query: term }, { enabled: ready, staleTime: 30_000 }));
+  const results = ready ? search.data?.results : undefined;
+  return (
+    <div className="flex flex-col gap-1 bg-surface-2 px-3 pb-2 pt-1">
+      <div className="flex items-center gap-2">
+        <Input
+          type="search"
+          autoFocus
+          value={text}
+          maxLength={CHAT_SEARCH_MAX}
+          aria-label={t("chat.search.label")}
+          placeholder={t("chat.search.placeholder")}
+          onChange={event => setText(event.target.value)}
+          onKeyDown={event => {
+            if (event.key === "Escape") onClose();
+          }}
+          className="min-w-0 flex-1"
+        />
+        <IconButton
+          type="button"
+          label={t("chat.search.close")}
+          icon={<X className="text-sm" aria-hidden="true" />}
+          className="size-9 shrink-0 text-muted hover:bg-surface-3 hover:text-ink"
+          onClick={onClose}
+        />
+      </div>
+      {ready ? (
+        <div className="max-h-64 overflow-y-auto" role="status">
+          {search.isError ? (
+            <p className="m-0 px-1 py-2 text-sm text-danger">{errorMessage(search.error, t)}</p>
+          ) : !results ? (
+            <p className="m-0 px-1 py-2 text-sm text-muted">{t("community.loading")}</p>
+          ) : !results.length ? (
+            <p className="m-0 px-1 py-2 text-sm text-muted">{t("chat.search.empty")}</p>
+          ) : (
+            <ul className="m-0 flex list-none flex-col p-0">
+              {results.map(result => (
+                <li key={result.id}>
+                  <button
+                    type="button"
+                    className="flex w-full flex-col rounded-xl px-2 py-1.5 text-left text-sm hover:bg-surface-3"
+                    onClick={() => onPick(result.id)}
+                  >
+                    <span className="flex items-baseline gap-2 text-xs text-muted">
+                      <span className="truncate font-semibold text-ink">{result.mine ? t("chat.search.you") : result.author.displayName}</span>
+                      <span className="ml-auto shrink-0">{feedRelativeTime(result.createdAt, language)}</span>
+                    </span>
+                    <span className="line-clamp-2 break-words text-ink"><Highlighted text={result.content} query={term} /></span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      ) : text.trim() ? (
+        <p className="m-0 px-1 py-1 text-xs text-muted">{t("chat.search.tooShort", { count: CHAT_SEARCH_MIN })}</p>
+      ) : null}
+    </div>
+  );
+}
+
 function typingLabel(people: ChatTypist[], t: ReturnType<typeof useLanguage>["t"]) {
   if (people.length === 1) return t("chat.typing.one", { name: people[0]!.name });
   if (people.length === 2) return t("chat.typing.two", { first: people[0]!.name, second: people[1]!.name });
@@ -499,6 +582,7 @@ export function ChatThread({
   const fileInput = useRef<HTMLInputElement>(null);
   const [reporting, setReporting] = useState<{ id: number; name: string } | null>(null);
   const [replying, setReplying] = useState<ReplyDraft | null>(null);
+  const [searching, setSearching] = useState(false);
   // Tin gốc vừa bấm tới từ một tin trả lời, tô nhẹ một lúc cho dễ thấy.
   const [flashId, setFlashId] = useState<number | null>(null);
   // Tin vừa chạm vào trên điện thoại, để hiện nút ba chấm của tin đó.
@@ -621,7 +705,10 @@ export function ChatThread({
     };
   }, [listReady]);
 
-  useEffect(() => setReplying(null), [conversationId]);
+  useEffect(() => {
+    setReplying(null);
+    setSearching(false);
+  }, [conversationId]);
   useEffect(() => {
     if (flashId === null) return;
     const timer = window.setTimeout(() => setFlashId(null), 1600);
@@ -725,11 +812,29 @@ export function ChatThread({
               </span>
             </Link>
           ) : null}
-          <span className="ml-auto">
+          <span className="ml-auto flex items-center gap-1">
+            <IconButton
+              type="button"
+              label={t("chat.search.open")}
+              aria-pressed={searching}
+              icon={<Search aria-hidden="true" />}
+              className={cn("size-9 shrink-0 text-muted hover:bg-surface-3 hover:text-ink", searching ? "bg-surface-3 text-ink" : null)}
+              onClick={() => setSearching(current => !current)}
+            />
             <ChatMuteMenu conversationId={conversationId} muted={info.muted} mutedUntil={info.mutedUntil} />
           </span>
         </header>
       )}
+      {searching && !embedded && !popup ? (
+        <ChatSearch
+          conversationId={conversationId}
+          onClose={() => setSearching(false)}
+          onPick={messageId => {
+            setSearching(false);
+            void jumpTo(messageId);
+          }}
+        />
+      ) : null}
 
       <PinBar
         pins={info.pins}
