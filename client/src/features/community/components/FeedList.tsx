@@ -174,7 +174,10 @@ export function ExploreFeed({ signedIn }: { signedIn: boolean }) {
   return (
     <div className="mx-auto flex max-w-2xl flex-col gap-3 sm:gap-4">
       <Input
-        type="search"
+        type="text"
+        role="searchbox"
+        inputMode="search"
+        enterKeyHint="search"
         aria-label={t("feed.search.label")}
         placeholder={t("feed.search.placeholder")}
         maxLength={60}
