@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { configuredSiteUrl, renderPageMeta, robotsTxt, sitemapXml } from "./services/pageMeta";
+import { communityMeta, configuredSiteUrl, postDescription, renderPageMeta, robotsTxt, sitemapXml } from "./services/pageMeta";
 import { ROUTE_SEO, languageFromAcceptLanguage } from "../shared/seo";
 
 const template = fs.readFileSync(path.resolve("client/index.html"), "utf8");
@@ -84,5 +84,39 @@ describe("robots.txt và sitemap.xml", () => {
     expect(configuredSiteUrl({ VITE_SITE_URL: "https://a.test/x" } as NodeJS.ProcessEnv)).toBe("https://a.test/");
     expect(configuredSiteUrl({ VITE_SITE_URL: "khong-phai-url", CFOP_APP_URL: "https://b.test" } as NodeJS.ProcessEnv)).toBe("https://b.test/");
     expect(configuredSiteUrl({} as NodeJS.ProcessEnv)).toBe("https://cfopsolver.up.railway.app/");
+  });
+});
+
+describe("thẻ chia sẻ cho bài và hashtag", () => {
+  const find = async (postId: number) =>
+    postId === 7 ? { authorName: "Trần Gia Huy", text: "Cuối cùng cũng sub 9!\n#3x3OH", imageToken: "abc123" } : null;
+
+  it("bài công khai có tiêu đề theo người đăng, mô tả là lời nhắn và ảnh đầu tiên", async () => {
+    const override = await communityMeta("/community/p/7", "vi", find);
+    expect(override).toEqual({ title: "Bài của Trần Gia Huy", description: "Cuối cùng cũng sub 9! #3x3OH", imagePath: "/api/feed-image/abc123" });
+    const html = renderPageMeta(template, { pathname: "/community/p/7", language: "vi", siteUrl: site, override });
+    expect(html).toContain("<title>Bài của Trần Gia Huy · CFOP Solver Studio</title>");
+    expect(meta(html, "property", "og:image")).toBe("https://example.test/api/feed-image/abc123");
+    expect(meta(html, "property", "og:url")).toBe("https://example.test/community/p/7");
+    expect(meta(html, "name", "robots")).toBe("noindex, follow");
+  });
+
+  it("bài không xem được thì giữ thẻ chung của trang Cộng đồng", async () => {
+    await expect(communityMeta("/community/p/8", "en", find)).resolves.toBeNull();
+    const html = renderPageMeta(template, { pathname: "/community/p/8", language: "en", siteUrl: site, override: null });
+    expect(html).toContain("<title>Community · CFOP Solver Studio</title>");
+  });
+
+  it("trang hashtag có tiêu đề riêng, bỏ qua hashtag không hợp lệ", async () => {
+    await expect(communityMeta("/community/tag/3x3OH", "en", find)).resolves.toMatchObject({ title: "#3x3oh" });
+    await expect(communityMeta("/community/tag/%E0%A4", "en", find)).resolves.toBeNull();
+    await expect(communityMeta("/community/tag/a", "en", find)).resolves.toBeNull();
+  });
+
+  it("mô tả cắt bớt lời nhắn dài và có câu thay thế khi bài không có chữ", () => {
+    expect(postDescription("", "en")).toContain("CFOP Solver Studio community");
+    const long = postDescription("x".repeat(500), "vi");
+    expect(long.length).toBe(200);
+    expect(long.endsWith("…")).toBe(true);
   });
 });

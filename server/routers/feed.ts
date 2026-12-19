@@ -54,7 +54,11 @@ import {
   listMentionCandidates,
   replaceFeedTags,
   setFeedSave,
+  setFeedHidden,
+  listTrendingTags,
+  suggestFeedTags,
   type FeedPostRow,
+  type FeedTagCount,
 } from "../db";
 import { shareRecord } from "../services/feedAchievements";
 import { FEED_IMAGE_INVALID_MESSAGE, FEED_IMAGE_TOO_LARGE_MESSAGE, checkFeedImage, feedImageUrl, newFeedImageToken } from "../services/feedImage";
@@ -81,6 +85,34 @@ const POLL_OPTIONS_INVALID = "Bình chọn cần từ 2 đến 4 lựa chọn kh
 const POLL_NOT_FOUND = "Bài này không có bình chọn đó.";
 
 const feedWrite = rateLimitMiddleware("feedWrite", () => "");
+const tagSuggest = rateLimitMiddleware("feedTagSuggest", () => "");
+
+/** Hashtag thịnh hành tính trong 7 ngày, giữ trong bộ nhớ 10 phút vì ai mở bảng tin cũng hỏi. */
+const TRENDING_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
+const TRENDING_CACHE_MS = 10 * 60 * 1000;
+const TRENDING_LIMIT = 10;
+let trendingCache: { at: number; tags: FeedTagCount[] } | null = null;
+let trendingLoad: Promise<FeedTagCount[]> | null = null;
+
+async function trendingTags(now = Date.now()): Promise<FeedTagCount[]> {
+  if (trendingCache && now - trendingCache.at < TRENDING_CACHE_MS) return trendingCache.tags;
+  // Nhiều người hỏi cùng lúc khi bộ nhớ vừa hết hạn thì chỉ chạy một câu truy vấn.
+  trendingLoad ??= listTrendingTags(new Date(now - TRENDING_WINDOW_MS), TRENDING_LIMIT)
+    .then(tags => {
+      trendingCache = { at: Date.now(), tags };
+      return tags;
+    })
+    .finally(() => {
+      trendingLoad = null;
+    });
+  return trendingLoad;
+}
+
+/** Cho test: xoá bộ nhớ hashtag thịnh hành. */
+export function resetTrendingTagsCache() {
+  trendingCache = null;
+  trendingLoad = null;
+}
 const cursorInput = z.object({ cursor: z.number().int().positive().nullish() });
 const postInput = z.object({ postId: z.number().int().positive() });
 const postText = z.string().trim().max(FEED_TEXT_MAX, "Bài viết tối đa 500 ký tự.");
@@ -242,6 +274,29 @@ export const feedRouter = router({
       const tag = normalizeFeedTag(input.tag);
       if (!isFeedTag(tag)) return { posts: [], nextCursor: null };
       return page(present(await listFeedPosts({ kind: "tag", viewerId, tag }, input.cursor ?? null, PAGE), viewerId), PAGE);
+    }),
+
+  /** Hashtag được dùng nhiều nhất trong các bài công khai 7 ngày qua. */
+  trendingTags: publicProcedure.query(async () => ({ tags: await trendingTags() })),
+
+  /** Gợi ý hashtag khi gõ "#" trong ô viết bài. */
+  tagSuggest: cfopAccountProcedure
+    .input(z.object({ query: z.string().max(60).default("") }))
+    .use(tagSuggest)
+    .query(async ({ input }) => {
+      const prefix = normalizeFeedTag(input.query);
+      if (!prefix || !/^[\p{L}\p{M}\p{N}_]+$/u.test(prefix)) return { tags: [] };
+      return { tags: await suggestFeedTags(prefix, 6) };
+    }),
+
+  /** Ẩn hay hiện lại một bài trong các bảng tin của mình. */
+  hide: cfopAccountProcedure
+    .input(postInput.extend({ hidden: z.boolean() }))
+    .use(feedWrite)
+    .mutation(async ({ ctx, input }) => {
+      if (input.hidden) await requireVisiblePost(input.postId, ctx.cfopAccount.id);
+      await setFeedHidden(ctx.cfopAccount.id, input.postId, input.hidden);
+      return { hidden: input.hidden };
     }),
 
   /** Một bài, mở bằng đường dẫn chia sẻ; không xem được thì coi như không có. */

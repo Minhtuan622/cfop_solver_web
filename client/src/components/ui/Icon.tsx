@@ -115,6 +115,8 @@ import {
   Bookmark as BookmarkGlyph,
   BookmarkCheck as BookmarkCheckGlyph,
   Forward as ForwardGlyph,
+  Hash as HashGlyph,
+  Share as ShareGlyph,
   PinOff as PinOffGlyph,
   Settings as SettingsGlyph,
   Share2 as Share2Glyph,
@@ -250,6 +252,8 @@ export const Pin = icon(PinGlyph);
 export const Bookmark = icon(BookmarkGlyph);
 export const BookmarkCheck = icon(BookmarkCheckGlyph);
 export const Forward = icon(ForwardGlyph);
+export const Hash = icon(HashGlyph);
+export const Share = icon(ShareGlyph);
 export const PinOff = icon(PinOffGlyph);
 export const Share2 = icon(Share2Glyph);
 export const Volume2 = icon(Volume2Glyph);
