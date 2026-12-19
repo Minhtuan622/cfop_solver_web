@@ -1,5 +1,5 @@
 import { chromium } from "@playwright/test";
-import { appendFileSync, mkdirSync } from "node:fs";
+import { mkdirSync } from "node:fs";
 
 const BASE = "http://127.0.0.1:3000";
 const OUT = process.env.SHOT_OUT || "shots";
@@ -103,8 +103,8 @@ const DATA = {
   "feed.save": input => ({ saved: input.saved }),
   "feed.account": () => ({ posts: POSTS.filter(post => post.author.id === 2), nextCursor: null }),
   "feed.comments": () => ({ comments: [
-    { id: 1, postId: 101, content: "Ghê vậy, sub 9 luôn rồi", createdAt: ago(40), author: p(4, "Lê Bảo Ngọc"), mine: false, canDelete: false },
-    { id: 2, postId: 101, content: "Chúc mừng nha, cuối tuần qua CLB tập chung không?", createdAt: ago(12), author: me, mine: true, canDelete: true },
+    { id: 1, postId: 101, content: "Ghê vậy, sub 9 luôn rồi", createdAt: ago(40), author: p(4, "Lê Bảo Ngọc"), mine: false, canDelete: false, mentions: [] },
+    { id: 2, postId: 101, content: "Chúc mừng nha, cuối tuần qua CLB tập chung không?", createdAt: ago(12), author: me, mine: true, canDelete: true, mentions: [] },
   ], nextCursor: null }),
   "social.blocked": () => [p(11, "Tài khoản spam")],
   "friends.leaderboard": input => ({ eventId: input.eventId ?? "333", type: input.type ?? "single", friendCount: 4, rows: [
@@ -286,8 +286,6 @@ async function shot(file, path, { phone = false, before } = {}) {
     : { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
   await ctx.addInitScript(() => localStorage.setItem("cfop-language", "vi"));
   const page = await ctx.newPage();
-  page.on("pageerror", error => appendFileSync(`${OUT}/errors.txt`, `${file} pageerror: ${error.stack || error.message}\n`));
-  page.on("console", message => { if (message.type() === "error") appendFileSync(`${OUT}/errors.txt`, `${file} console: ${message.text()}\n`); });
   await mock(page);
   await page.goto(`${BASE}${path}`, { waitUntil: "domcontentloaded" });
   await page.waitForTimeout(3500);
@@ -449,6 +447,10 @@ const openShare = async page => {
   await page.getByRole("menuitem", { name: "Gửi qua tin nhắn" }).click().catch(() => {});
   await page.waitForTimeout(1500);
 };
+await shot("phone-feed.png", "/community?tab=feed", { phone: true });
+await shot("phone-feed-menu.png", "/community?tab=feed", { phone: true, before: openPostMenu });
+await shot("phone-feed-share.png", "/community?tab=feed", { phone: true, before: openShare });
+await shot("phone-saved.png", "/community?tab=saved", { phone: true });
+await shot("phone-tag.png", "/community/tag/3x3oh", { phone: true });
 await shot("desk-post.png", "/community/p/101");
-await shot("phone-post.png", "/community/p/101", { phone: true });
 await browser.close();
