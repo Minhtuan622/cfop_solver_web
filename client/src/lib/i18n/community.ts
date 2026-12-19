@@ -473,5 +473,12 @@ export const communityWords: Dictionary = {
   "chat.pin.done": ["Đã ghim tin nhắn", "Message pinned"],
   "chat.pin.undone": ["Đã bỏ ghim tin nhắn", "Message unpinned"],
   "chat.pin.full": ["Đã ghim, tin ghim cũ nhất được bỏ để giữ 3 tin", "Pinned. The oldest pin was removed to keep 3"],
+  "chat.search.open": ["Tìm trong cuộc trò chuyện", "Search this conversation"],
+  "chat.search.label": ["Tìm tin nhắn", "Search messages"],
+  "chat.search.placeholder": ["Tìm tin nhắn", "Search messages"],
+  "chat.search.close": ["Đóng tìm kiếm", "Close search"],
+  "chat.search.empty": ["Không có tin nào khớp", "No messages match"],
+  "chat.search.you": ["Bạn", "You"],
+  "chat.search.tooShort": ["Gõ ít nhất {count} ký tự", "Type at least {count} characters"],
   "chat.pin.notLoaded": ["Tin này nằm xa quá, kéo lên trên để xem", "This message is further back, scroll up to find it"],
 };

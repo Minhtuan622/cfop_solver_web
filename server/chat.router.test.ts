@@ -448,3 +448,19 @@ describe("pins", () => {
     expect(page.messages.map(item => item.pinned)).toEqual([true, false]);
   });
 });
+
+describe("search", () => {
+  it("finds messages only in a conversation the person can read, once the query is long enough", async () => {
+    mocked.searchConversation.mockResolvedValue([
+      { id: 9, author: { id: 1, displayName: "Người 1" }, content: "mang timer nha", createdAt: new Date(0) },
+      { id: 4, author: { id: 2, displayName: "Người 2" }, content: "timer đâu rồi", createdAt: new Date(0) },
+    ]);
+    const found = await caller(1).chat.search({ conversationId: 7, query: "  timer " });
+    expect(mocked.searchConversation).toHaveBeenCalledWith(7, 1, "timer");
+    expect(found.results.map(result => result.mine)).toEqual([true, false]);
+    await expect(caller(1).chat.search({ conversationId: 7, query: "t" })).resolves.toEqual({ results: [] });
+    expect(mocked.searchConversation).toHaveBeenCalledTimes(1);
+    await expect(caller(4).chat.search({ conversationId: 8, query: "timer" })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(caller(3).chat.search({ conversationId: 7, query: "timer" })).rejects.toMatchObject({ code: "NOT_FOUND" });
+  });
+});

@@ -25,7 +25,7 @@ export function insertMention(value: string, start: number, caret: number, name:
   return { value: value.slice(0, start) + token + value.slice(caret), caret: start + token.length };
 }
 
-function useDebounced<T>(value: T, delay: number) {
+export function useDebounced<T>(value: T, delay: number) {
   const [debounced, setDebounced] = useState(value);
   useEffect(() => {
     const timer = window.setTimeout(() => setDebounced(value), delay);
