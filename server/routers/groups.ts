@@ -54,6 +54,7 @@ import {
 } from "../db";
 import { cfopAccountProcedure, publicProcedure, rateLimitMiddleware, router } from "../_core/trpc";
 import { queueNotification } from "../services/notifications";
+import { GROUP_EVENT_REMIND_AHEAD_MS, queueGroupEventCreated } from "../services/groupEvents";
 import { notificationGroupKey } from "../../shared/notifications";
 import { rankPeople } from "../services/personalBests";
 import { TtlCache, cacheKey } from "../infrastructure/cache";
@@ -266,7 +267,10 @@ export const groupsRouter = router({
         throw new TRPCError({ code: "BAD_REQUEST", message: EVENT_TIME });
       if ((await countUpcomingGroupEvents(input.groupId)) >= GROUP_EVENTS_UPCOMING_MAX)
         throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: EVENT_LIMIT });
-      const id = await insertGroupEvent({ groupId: input.groupId, creatorId: me, title: input.title, place: input.place, startsAt: new Date(input.startsAt) });
+      // Buổi hẹn sát giờ thì thông báo buổi mới đã đủ, không nhắc thêm lần nữa.
+      const remindedAt = input.startsAt - now <= GROUP_EVENT_REMIND_AHEAD_MS ? new Date(now) : null;
+      const id = await insertGroupEvent({ groupId: input.groupId, creatorId: me, title: input.title, place: input.place, startsAt: new Date(input.startsAt), remindedAt });
+      queueGroupEventCreated({ id, groupId: input.groupId, creatorId: me, title: input.title, place: input.place });
       return { id };
     }),
 

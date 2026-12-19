@@ -16,15 +16,15 @@ import {
 const chipClass = "inline-flex items-center gap-1 rounded-full bg-surface px-2.5 py-1 text-xs font-semibold text-muted";
 const NO_RANKS = { world: null, continental: null, country: null };
 
-function PrTile({ label, time, ranks }: { label: string; time: number | null | undefined; ranks: WcaRecordRow["singleRanks"] }) {
+function PrTile({ label, time, ranks, compact = false }: { label: string; time: number | null | undefined; ranks: WcaRecordRow["singleRanks"]; compact?: boolean }) {
   const { language } = useLanguage();
   return (
-    <div className="rounded-panel bg-surface-2 p-4">
-      <p className="m-0 text-sm text-muted">{label}</p>
-      <p className="m-0 mt-1 text-4xl font-semibold tabular-nums tracking-tight text-ink">{formatWcaTime(time)}</p>
-      <div className="mt-3 flex flex-wrap gap-1.5">
+    <div className={compact ? "min-w-0 rounded-panel bg-surface-2 p-3" : "rounded-panel bg-surface-2 p-4"}>
+      <p className={compact ? "m-0 text-xs text-muted" : "m-0 text-sm text-muted"}>{label}</p>
+      <p className={compact ? "m-0 mt-1 text-2xl font-semibold tabular-nums tracking-tight text-ink" : "m-0 mt-1 text-4xl font-semibold tabular-nums tracking-tight text-ink"}>{formatWcaTime(time)}</p>
+      <div className={compact ? "mt-2 flex flex-wrap gap-1" : "mt-3 flex flex-wrap gap-1.5"}>
         {rankParts(ranks, language).map(part => (
-          <span key={part} className={chipClass}>
+          <span key={part} className={compact ? `${chipClass} !px-2 !py-0.5` : chipClass}>
             {part}
           </span>
         ))}
@@ -81,6 +81,18 @@ function Counter({ icon, label, value, detail }: { icon: React.ReactNode; label:
   );
 }
 
+/** Kỷ lục 3x3 đơn và trung bình trên WCA, kèm thứ hạng. compact: hai ô luôn nằm cạnh nhau, chữ nhỏ hơn. */
+export function WcaPrTiles({ profile, compact = false }: { profile: WcaProfileData; compact?: boolean }) {
+  const { t } = useLanguage();
+  const threeByThree = profile.personalRecords.find(record => record.eventId === "333");
+  return (
+    <div className={compact ? "grid grid-cols-2 gap-2" : "grid gap-3 sm:grid-cols-2"}>
+      <PrTile compact={compact} label={t("profile.compare.single")} time={threeByThree?.singleCentiseconds} ranks={threeByThree?.singleRanks ?? NO_RANKS} />
+      <PrTile compact={compact} label={t("profile.compare.average")} time={threeByThree?.averageCentiseconds} ranks={threeByThree?.averageRanks ?? NO_RANKS} />
+    </div>
+  );
+}
+
 export function WcaProfileDetails({
   profile,
   entries,
@@ -97,10 +109,7 @@ export function WcaProfileDetails({
   );
   return (
     <LoadingTransition className="mt-5 space-y-5">
-      <div className="grid gap-3 sm:grid-cols-2">
-        <PrTile label={t("profile.compare.single")} time={threeByThree?.singleCentiseconds} ranks={threeByThree?.singleRanks ?? NO_RANKS} />
-        <PrTile label={t("profile.compare.average")} time={threeByThree?.averageCentiseconds} ranks={threeByThree?.averageRanks ?? NO_RANKS} />
-      </div>
+      <WcaPrTiles profile={profile} />
 
       <div>
         <h3 className="m-0 text-sm font-semibold text-ink">{t("profile.compare.title")}</h3>

@@ -15,6 +15,44 @@ export type ProfileHeroWca = {
   onUnlink: () => void;
 };
 
+/** Ảnh, tên và lời giới thiệu ở đầu trang hồ sơ; trang của mình và trang của người khác dùng chung. */
+export function ProfileIdentity({
+  displayName,
+  bio,
+  avatarUrl,
+  titleAddon,
+}: {
+  displayName: string;
+  bio?: string | null;
+  avatarUrl?: string | null;
+  titleAddon?: ReactNode;
+}) {
+  const { t } = useLanguage();
+  return (
+    <div className="flex min-w-0 flex-col items-center gap-3 px-10 text-center sm:gap-4 max-md:flex-1 max-md:flex-row max-md:px-0 max-md:text-left md:max-lg:flex-1 md:max-lg:flex-row md:max-lg:gap-5 md:max-lg:px-0 md:max-lg:text-left">
+      <div
+        className="grid size-20 shrink-0 place-items-center overflow-hidden rounded-full bg-surface-3 text-2xl font-semibold text-ink sm:size-24 sm:text-3xl max-md:size-14 max-md:text-lg"
+        aria-label={t("profile.avatarAlt")}
+      >
+        {avatarUrl ? (
+          <img src={avatarUrl} alt={t("profile.avatarAlt")} referrerPolicy="no-referrer" className="h-full w-full object-cover" />
+        ) : (
+          initials(displayName)
+        )}
+      </div>
+      <div className="min-w-0">
+        <h1 className="m-0 break-words font-display text-3xl font-bold tracking-tight text-ink sm:text-5xl lg:text-4xl short:!text-3xl max-md:line-clamp-2 max-md:text-xl max-md:leading-tight md:max-lg:line-clamp-2 md:max-lg:text-4xl md:max-lg:leading-tight">
+          {displayName}
+          {titleAddon}
+        </h1>
+        {bio ? <p className="m-0 mt-1 text-sm text-muted max-md:line-clamp-1">{bio}</p> : null}
+      </div>
+    </div>
+  );
+}
+
+export const profileChipClass = chipClass;
+
 /** Một card duy nhất cho danh tính (trên điện thoại xếp thành một hàng gọn: ảnh, tên, nút menu), mọi tùy chọn (gom trong một nút Tùy chọn) và phần WCA (children). */
 export function ProfileHero({
   account,
@@ -39,24 +77,7 @@ export function ProfileHero({
   return (
     <section className="px-1 py-4 sm:py-8 max-md:py-0 md:max-lg:py-2">
       <div className="relative flex items-start justify-center max-md:items-center max-md:gap-3 md:max-lg:items-center md:max-lg:gap-5">
-        <div className="flex min-w-0 flex-col items-center gap-3 px-10 text-center sm:gap-4 max-md:flex-1 max-md:flex-row max-md:px-0 max-md:text-left md:max-lg:flex-1 md:max-lg:flex-row md:max-lg:gap-5 md:max-lg:px-0 md:max-lg:text-left">
-          <div
-            className="grid size-20 shrink-0 place-items-center overflow-hidden rounded-full bg-surface-3 text-2xl font-semibold text-ink sm:size-24 sm:text-3xl max-md:size-14 max-md:text-lg"
-            aria-label={t("profile.avatarAlt")}
-          >
-            {account.avatarUrl ? (
-              <img src={account.avatarUrl} alt={t("profile.avatarAlt")} referrerPolicy="no-referrer" className="h-full w-full object-cover" />
-            ) : (
-              initials(account.displayName)
-            )}
-          </div>
-          <div className="min-w-0">
-            <h1 className="m-0 break-words font-display text-3xl font-bold tracking-tight text-ink sm:text-5xl lg:text-4xl short:!text-3xl max-md:line-clamp-2 max-md:text-xl max-md:leading-tight md:max-lg:line-clamp-2 md:max-lg:text-4xl md:max-lg:leading-tight">
-              {account.displayName}
-            </h1>
-            {account.bio ? <p className="m-0 mt-1 text-sm text-muted max-md:line-clamp-1">{account.bio}</p> : null}
-          </div>
-        </div>
+        <ProfileIdentity displayName={account.displayName} bio={account.bio} avatarUrl={account.avatarUrl} />
         <PageOptions layout={layout} className="absolute right-0 top-0 shrink-0 max-md:static md:max-lg:static">
           {close => (
             <>

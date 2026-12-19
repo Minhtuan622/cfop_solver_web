@@ -4,6 +4,7 @@ import {
   cfopCompetitionRooms,
   cfopConversations,
   cfopFeedPosts,
+  cfopGroupEvents,
   cfopGroups,
   cfopNotifications,
   cfopNotificationSettings,
@@ -135,6 +136,10 @@ export async function countUnreadNotifications(accountId: number) {
  * Thông báo mới nhất trước. Bỏ dòng của người chặn hoặc bị chặn, và dòng mà thứ được nhắc tới đã không còn
  * (bài bị xoá hay bị ẩn, nhóm bị xoá, phòng bị xoá, cuộc trò chuyện không còn).
  */
+/** Thông báo về một bài viết, và về một buổi tập của nhóm. */
+const POST_KINDS = ["like", "comment", "reply", "mention", "post_mention"] as const;
+const EVENT_KINDS = ["group_event", "event_reminder"] as const;
+
 export async function listNotifications(accountId: number, limit = NOTIFICATION_LIST_LIMIT): Promise<NotificationItem[]> {
   const db = await requireDb();
   const n = cfopNotifications;
@@ -161,10 +166,12 @@ export async function listNotifications(accountId: number, limit = NOTIFICATION_
     })
     .from(n)
     .innerJoin(cfopAccounts, eq(cfopAccounts.id, n.actorId))
-    .leftJoin(cfopFeedPosts, and(inArray(n.kind, ["like", "comment", "reply", "mention"]), eq(cfopFeedPosts.id, n.refId)))
+    .leftJoin(cfopFeedPosts, and(inArray(n.kind, POST_KINDS), eq(cfopFeedPosts.id, n.refId)))
     .leftJoin(cfopConversations, and(inArray(n.kind, ["message", "chat_mention"]), eq(cfopConversations.id, n.refId)))
+    .leftJoin(cfopGroupEvents, and(inArray(n.kind, EVENT_KINDS), eq(cfopGroupEvents.id, n.refId)))
     .leftJoin(cfopGroups, or(
       and(eq(n.kind, "group_invite"), eq(cfopGroups.id, n.refId)),
+      and(inArray(n.kind, EVENT_KINDS), eq(cfopGroups.id, cfopGroupEvents.groupId)),
       and(inArray(n.kind, ["message", "chat_mention"]), eq(cfopGroups.id, cfopConversations.groupId)),
     ))
     .leftJoin(cfopCompetitionRooms, and(eq(n.kind, "room_invite"), eq(cfopCompetitionRooms.id, n.refId)))
@@ -175,7 +182,9 @@ export async function listNotifications(accountId: number, limit = NOTIFICATION_
   const items: NotificationItem[] = [];
   for (const row of rows) {
     if (!isNotificationKind(row.kind)) continue;
-    if ((row.kind === "like" || row.kind === "comment" || row.kind === "reply" || row.kind === "mention") && (row.postId === null || row.postHidden !== null)) continue;
+    if ((POST_KINDS as readonly string[]).includes(row.kind) && (row.postId === null || row.postHidden !== null)) continue;
+    // Buổi tập đã bị xoá thì bỏ thông báo về nó.
+    if ((EVENT_KINDS as readonly string[]).includes(row.kind) && row.groupId === null) continue;
     if ((row.kind === "message" || row.kind === "chat_mention") && row.conversationId === null) continue;
     if (row.kind === "group_invite" && row.groupId === null) continue;
     if (row.kind === "room_invite" && row.roomCode === null) continue;

@@ -45,6 +45,7 @@ import {
   listFeedImages,
   replaceFeedImages,
   updateFeedComment,
+  setFeedPostMentions,
   updateFeedPostText,
   setFeedReaction,
   insertFeedPoll,
@@ -192,6 +193,7 @@ function present(rows: FeedPostRow[], viewerId: number | null, groupModerator = 
     // Chỉ bài trên trang cá nhân của mình mới ghim lên đầu trang cá nhân được.
     canPin: viewerId === row.author.id && row.groupId === null,
     pinned: false,
+    mentions: row.mentions,
   }));
 }
 
@@ -257,6 +259,23 @@ function notifyMentions(mentions: readonly FeedMention[], skip: readonly number[
   const recipients = mentions.map(mention => mention.id).filter(id => !skip.includes(id));
   if (recipients.length)
     queueNotification({ kind: "mention", actorId: me, recipients, refId: post.id, snippet: content, ref: { postGroupId: post.groupId ?? null, postAuthorId: post.accountId } });
+}
+
+/**
+ * Lưu những người được nhắc trong lời nhắn của bài và báo cho người mới được nhắc (before là danh sách cũ khi sửa bài).
+ * Nhắc tên hỏng thì bài vẫn đăng được, chỉ ghi log.
+ */
+async function mentionInPost(post: { id: number; accountId: number; groupId: number | null }, text: string, ids: readonly number[], before: readonly FeedMention[]) {
+  try {
+    const mentions = await resolveMentions(text, ids, post.accountId, post.id);
+    const same = mentions.length === before.length && mentions.every(mention => before.some(old => old.id === mention.id));
+    if (!same) await setFeedPostMentions(post.id, mentions);
+    const fresh = mentions.map(mention => mention.id).filter(id => !before.some(old => old.id === id));
+    if (fresh.length)
+      queueNotification({ kind: "post_mention", actorId: post.accountId, recipients: fresh, refId: post.id, snippet: text, ref: { postId: post.id, postGroupId: post.groupId, postAuthorId: post.accountId } });
+  } catch (error) {
+    console.warn("[Feed] Post mentions failed:", error);
+  }
 }
 
 export const feedRouter = router({
@@ -377,6 +396,7 @@ export const feedRouter = router({
       poll: pollInput.nullish(),
       solve: solveInput.nullish(),
       groupId: z.number().int().positive().nullish(),
+      mentions: mentionIds,
     }))
     .use(feedWrite)
     .mutation(async ({ ctx, input }) => {
@@ -405,6 +425,7 @@ export const feedRouter = router({
         await deleteFeedPost(id);
         throw error;
       }
+      await mentionInPost({ id, accountId: me, groupId: input.groupId ?? null }, input.text, input.mentions, []);
       return { id };
     }),
 
@@ -417,6 +438,7 @@ export const feedRouter = router({
       text: postText,
       keepImageIds: z.array(z.number().int().positive()).max(FEED_IMAGES_MAX, TOO_MANY_IMAGES).default([]),
       images: newImages,
+      mentions: mentionIds,
     }))
     .use(feedWrite)
     .mutation(async ({ ctx, input }) => {
@@ -434,6 +456,8 @@ export const feedRouter = router({
       if (imagesChanged) await replaceFeedImages(post.id, keep, await uploadImages(added));
       if (imagesChanged || input.text !== post.text) await updateFeedPostText(post.id, input.text);
       if (input.text !== post.text) await replaceFeedTags(post.id, extractFeedTags(input.text));
+      const before = parseFeedMentions(post.mentions);
+      await mentionInPost(post, input.text, [...before.map(mention => mention.id), ...input.mentions], before);
       return { success: true } as const;
     }),
 

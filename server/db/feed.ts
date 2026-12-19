@@ -173,6 +173,8 @@ export type FeedPostRow = {
   poll: FeedPollRow | null;
   /** Người xem đã lưu bài này. */
   saved: boolean;
+  /** Người được nhắc tên trong lời nhắn. */
+  mentions: FeedMention[];
 };
 
 export type FeedPollRow = {
@@ -191,6 +193,7 @@ export async function listFeedPosts(scope: FeedScope, cursor: number | null, lim
     groupId: cfopFeedPosts.groupId,
     details: cfopFeedPosts.details,
     text: cfopFeedPosts.text,
+    mentions: cfopFeedPosts.mentions,
     createdAt: cfopFeedPosts.createdAt,
     editedAt: cfopFeedPosts.editedAt,
     author: authorSelect,
@@ -222,6 +225,7 @@ export async function listFeedPosts(scope: FeedScope, cursor: number | null, lim
   ]);
   return rows.map(({ likeCount, hahaCount, wowCount, ...row }) => ({
     ...row,
+    mentions: parseFeedMentions(row.mentions),
     images: images.get(row.id) ?? [],
     reactions: { like: Math.max(0, likeCount), haha: Math.max(0, hahaCount), wow: Math.max(0, wowCount) },
     commentCount: Number(row.commentCount),
@@ -439,6 +443,11 @@ export async function findFeedImageForServing(token: string) {
 export async function updateFeedPostText(postId: number, text: string) {
   const db = await requireDb();
   await db.update(cfopFeedPosts).set({ text, editedAt: new Date() }).where(eq(cfopFeedPosts.id, postId));
+}
+
+export async function setFeedPostMentions(postId: number, mentions: readonly FeedMention[]) {
+  const db = await requireDb();
+  await db.update(cfopFeedPosts).set({ mentions: mentions.length ? mentions : null }).where(eq(cfopFeedPosts.id, postId));
 }
 
 export async function updateFeedComment(commentId: number, content: string, mentions: readonly FeedMention[] = []) {

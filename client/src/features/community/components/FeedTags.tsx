@@ -6,7 +6,8 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { useTRPC } from "@/lib/trpc";
 import { cn } from "@/lib/utils";
 import { communityTagHref } from "./FeedPost";
-import { useDebounced } from "./FeedMentions";
+import type { FeedMention } from "@shared/feed";
+import { useDebounced, useMentionDraft } from "./FeedMentions";
 
 /** Đoạn "#chữ" ngay trước con trỏ, nếu người dùng đang gõ một hashtag. */
 export function tagQueryAt(value: string, caret: number): { start: number; query: string } | null {
@@ -153,4 +154,42 @@ export function TrendingTags({ layout = "column", className }: { layout?: "colum
       </ol>
     </section>
   );
+}
+
+/**
+ * Ô viết bài vừa gợi ý hashtag vừa nhắc tên được: một nội dung chung, hai danh sách gợi ý.
+ * Gõ "@" thì hiện người để nhắc, gõ "#" thì hiện hashtag.
+ */
+export function usePostDraft(initial = "", initialMentions: readonly FeedMention[] = []) {
+  const mention = useMentionDraft(initial, initialMentions);
+  const tags = useTagDraft(mention.value, mention.setText);
+  const setRef = (node: Field | null) => {
+    mention.ref.current = node;
+    tags.ref.current = node;
+  };
+  return {
+    mention,
+    tags,
+    text: mention.value,
+    reset: mention.reset,
+    fieldProps: {
+      ref: setRef,
+      value: mention.value,
+      onChange: (event: ChangeEvent<Field>) => {
+        mention.fieldProps.onChange(event);
+        tags.fieldProps.onChange(event);
+      },
+      onClick: (event: { currentTarget: Field }) => {
+        mention.fieldProps.onClick(event);
+        tags.fieldProps.onClick(event);
+      },
+      onBlur: () => {
+        mention.fieldProps.onBlur();
+        tags.fieldProps.onBlur();
+      },
+      onKeyDown: (event: KeyboardEvent<Field>) => {
+        if (!mention.handleKey(event)) tags.fieldProps.onKeyDown(event);
+      },
+    },
+  };
 }

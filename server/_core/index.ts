@@ -18,6 +18,7 @@ import { readVapidConfig, startReminderScheduler } from "../services/pushReminde
 import { nativePushStatus } from "../services/nativePush";
 import { createAlertSender, startWcaAlertScheduler } from "../services/wcaAlerts";
 import { startWcaExportScheduler } from "../services/wcaExport/job";
+import { startGroupEventReminders } from "../services/groupEvents";
 import { startImageStoreJobs } from "../services/imageStoreJobs";
 import { appRouter } from "../routers";
 import { createContext } from "./context";
@@ -111,6 +112,7 @@ async function startServer() {
   startWcaAlertScheduler(vapid || native.android || native.ios ? createAlertSender() : null);
   console.log("[WcaAlerts] Record and competition alerts enabled.");
   startWcaExportScheduler();
+  startGroupEventReminders();
   if (startImageStoreJobs()) console.log("[ImageStore] Feed and chat images are stored in R2.");
 }
 

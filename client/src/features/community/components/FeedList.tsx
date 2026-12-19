@@ -14,7 +14,8 @@ import { FeedPost } from "./FeedPost";
 import { FeedImagePicker, draftPayload, type DraftImage } from "./FeedImages";
 import { PollDraftEditor, PollToggle, pollPayload, pollReady } from "./FeedPoll";
 import { SolveDraftPicker, SolveToggle } from "./FeedSolve";
-import { TagSuggestions, TrendingTags, useTagDraft } from "./FeedTags";
+import { TagSuggestions, TrendingTags, usePostDraft } from "./FeedTags";
+import { MentionSuggestions } from "./FeedMentions";
 import { useDebounced } from "./FeedMentions";
 
 export type FeedSource =
@@ -31,8 +32,8 @@ export function FeedComposer({ groupId }: { groupId?: number } = {}) {
   const { t } = useLanguage();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
-  const [text, setText] = useState("");
-  const tags = useTagDraft(text, setText);
+  const draft = usePostDraft();
+  const text = draft.text;
   const composerId = groupId ? `feed-composer-${groupId}` : "feed-composer";
   const [images, setImages] = useState<DraftImage[]>([]);
   const [poll, setPoll] = useState<string[] | null>(null);
@@ -40,7 +41,7 @@ export function FeedComposer({ groupId }: { groupId?: number } = {}) {
   const [solve, setSolve] = useState<FeedSolveDetails | null | undefined>(undefined);
   const create = useMutation(trpc.feed.create.mutationOptions({
     onSuccess: () => {
-      setText("");
+      draft.reset();
       setImages([]);
       setPoll(null);
       setSolve(undefined);
@@ -57,22 +58,21 @@ export function FeedComposer({ groupId }: { groupId?: number } = {}) {
       onSubmit={event => {
         event.preventDefault();
         const value = text.trim();
-        if (canPost) create.mutate({ text: value, images: draftPayload(images).images, poll: pollPayload(poll), solve: solve ?? null, groupId: groupId ?? null });
+        if (canPost) create.mutate({ text: value, images: draftPayload(images).images, poll: pollPayload(poll), solve: solve ?? null, groupId: groupId ?? null, mentions: draft.mention.mentionIds() });
       }}
     >
       <div className="relative">
         <Textarea
-          ref={tags.ref}
           id={composerId}
           aria-label={t("feed.composer.label")}
           placeholder={t(groupId ? "feed.composer.groupPlaceholder" : "feed.composer.placeholder")}
           rows={2}
           maxLength={FEED_TEXT_MAX}
-          value={text}
-          {...tags.fieldProps}
+          {...draft.fieldProps}
           disabled={create.isPending}
         />
-        <TagSuggestions draft={tags} id={`${composerId}-tags`} />
+        <TagSuggestions draft={draft.tags} id={`${composerId}-tags`} />
+        <MentionSuggestions draft={draft.mention} id={`${composerId}-mentions`} />
       </div>
       {solve !== undefined ? <SolveDraftPicker value={solve} onChange={setSolve} disabled={create.isPending} /> : null}
       {poll ? (
