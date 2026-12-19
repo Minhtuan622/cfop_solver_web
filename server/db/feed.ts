@@ -1,7 +1,9 @@
-import { and, desc, eq, inArray, isNotNull, isNull, like, lt, or, sql, type AnyColumn, type SQL } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, isNotNull, isNull, like, lt, or, sql, type AnyColumn, type SQL } from "drizzle-orm";
+import type { SubqueryWithSelection } from "drizzle-orm/mysql-core";
 import {
   cfopAccounts,
   cfopFeedComments,
+  cfopFeedHiddenPosts,
   cfopFeedLikes,
   cfopFeedPollOptions,
   cfopFeedPollVotes,
@@ -19,7 +21,7 @@ import type { FeedMention, FeedReaction, FeedReactionCounts } from "../../shared
 import { isFeedReaction, parseFeedMentions } from "../../shared/feed";
 import { requireDb } from "./core";
 import { effectiveAvatarUrl } from "./accountSelectors";
-import { likePattern } from "./social";
+import { likePattern, prefixPattern } from "./social";
 import { recountPostComments } from "./counters";
 
 /** Số bài mỗi trang bảng tin. */
@@ -126,6 +128,12 @@ function scopeVisibility(scope: FeedScope): SQL {
   return activityVisibleTo(scope.viewerId);
 }
 
+/** Bài người xem đã ẩn không hiện ở các bảng tin, nhưng vẫn mở được bằng đường dẫn và ở mục Đã lưu. */
+function notHiddenBy(scope: FeedScope): SQL | undefined {
+  if (scope.viewerId === null || scope.kind === "saved" || scope.kind === "post") return undefined;
+  return sql`not exists (select 1 from ${cfopFeedHiddenPosts} where ${cfopFeedHiddenPosts.accountId} = ${scope.viewerId} and ${cfopFeedHiddenPosts.postId} = ${cfopFeedPosts.id})`;
+}
+
 function scopeFilter(scope: FeedScope, homeAuthors: readonly number[]): SQL {
   if (scope.kind === "group") return eq(cfopFeedPosts.groupId, scope.groupId);
   if (scope.kind === "post") return eq(cfopFeedPosts.id, scope.postId);
@@ -191,6 +199,7 @@ export async function listFeedPosts(scope: FeedScope, cursor: number | null, lim
       isNull(cfopAccounts.lockedAt),
       scopeFilter(scope, homeAuthors),
       scopeVisibility(scope),
+      notHiddenBy(scope),
       cursor !== null ? lt(cfopFeedPosts.id, cursor) : undefined,
     ))
     .orderBy(desc(cfopFeedPosts.id))
@@ -228,6 +237,55 @@ export async function setFeedSave(accountId: number, postId: number, saved: bool
   if (saved) await db.insert(cfopFeedSaves).values({ accountId, postId }).onDuplicateKeyUpdate({ set: { postId } });
   else await db.delete(cfopFeedSaves).where(and(eq(cfopFeedSaves.accountId, accountId), eq(cfopFeedSaves.postId, postId)));
 }
+
+export async function setFeedHidden(accountId: number, postId: number, hidden: boolean) {
+  const db = await requireDb();
+  if (hidden) await db.insert(cfopFeedHiddenPosts).values({ accountId, postId }).onDuplicateKeyUpdate({ set: { postId } });
+  else await db.delete(cfopFeedHiddenPosts).where(and(eq(cfopFeedHiddenPosts.accountId, accountId), eq(cfopFeedHiddenPosts.postId, postId)));
+}
+
+/** Số dòng hashtag mới nhất được đếm khi tìm hashtag thịnh hành, để câu truy vấn không lớn theo cả bảng. */
+export const TRENDING_TAG_SCAN = 5000;
+/** Số dòng hashtag tối đa được đếm cho mỗi lần gợi ý theo chữ đang gõ. */
+export const TAG_SUGGEST_SCAN = 500;
+
+export type FeedTagCount = { tag: string; posts: number };
+
+/**
+ * Hashtag dùng nhiều nhất trong các bài công khai gần đây. Chỉ đếm bài ai cũng đọc được
+ * (trang cá nhân công khai hay nhóm mở) để tên hashtag trong bài riêng tư không lộ ra.
+ * Đọc ngược theo index postId và dừng ở TRENDING_TAG_SCAN dòng, nên không quét cả bảng.
+ */
+export async function listTrendingTags(since: Date, limit: number): Promise<FeedTagCount[]> {
+  const db = await requireDb();
+  const recent = db.select({ tag: cfopFeedPostTags.tag, postId: cfopFeedPostTags.postId }).from(cfopFeedPostTags)
+    .orderBy(desc(cfopFeedPostTags.postId)).limit(TRENDING_TAG_SCAN).as("tag_rows");
+  return countPublicTags(recent, gte(cfopFeedPosts.createdAt, since), limit);
+}
+
+/** Hashtag công khai bắt đầu bằng chữ đang gõ, dùng nhiều nhất trước. */
+export async function suggestFeedTags(prefix: string, limit: number): Promise<FeedTagCount[]> {
+  const db = await requireDb();
+  const matching = db.select({ tag: cfopFeedPostTags.tag, postId: cfopFeedPostTags.postId }).from(cfopFeedPostTags)
+    .where(like(cfopFeedPostTags.tag, prefixPattern(prefix))).limit(TAG_SUGGEST_SCAN).as("tag_rows");
+  return countPublicTags(matching, undefined, limit);
+}
+
+async function countPublicTags(rows: TagRowsSubquery, extra: SQL | undefined, limit: number): Promise<FeedTagCount[]> {
+  const db = await requireDb();
+  const uses = sql<number>`count(*)`;
+  const result = await db.select({ tag: rows.tag, posts: uses }).from(rows)
+    .innerJoin(cfopFeedPosts, eq(cfopFeedPosts.id, rows.postId))
+    .innerJoin(cfopAccounts, eq(cfopFeedPosts.accountId, cfopAccounts.id))
+    .leftJoin(cfopGroups, eq(cfopGroups.id, cfopFeedPosts.groupId))
+    .where(and(isNull(cfopFeedPosts.hiddenAt), isNull(cfopAccounts.lockedAt), anyPostVisibleTo(null), extra))
+    .groupBy(rows.tag)
+    .orderBy(desc(uses), rows.tag)
+    .limit(limit);
+  return result.map(row => ({ tag: row.tag, posts: Number(row.posts) }));
+}
+
+type TagRowsSubquery = SubqueryWithSelection<{ tag: typeof cfopFeedPostTags.tag; postId: typeof cfopFeedPostTags.postId }, "tag_rows">;
 
 /** Ghi lại hashtag của một bài sau khi đăng hay sửa lời nhắn. */
 export async function replaceFeedTags(postId: number, tags: readonly string[]) {

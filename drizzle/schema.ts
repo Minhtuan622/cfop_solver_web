@@ -457,6 +457,16 @@ export const cfopFeedPostTags = mysqlTable("cfop_feed_post_tags", {
   index("cfop_feed_post_tags_post_idx").on(table.postId),
 ]);
 
+/** Bài một người đã ẩn khỏi bảng tin của mình; vẫn mở được bằng đường dẫn hay ở mục Đã lưu. */
+export const cfopFeedHiddenPosts = mysqlTable("cfop_feed_hidden_posts", {
+  accountId: int("accountId").notNull().references(() => cfopAccounts.id, { onDelete: "cascade" }),
+  postId: int("postId").notNull().references(() => cfopFeedPosts.id, { onDelete: "cascade" }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+}, (table) => [
+  primaryKey({ columns: [table.accountId, table.postId], name: "cfop_feed_hidden_posts_pk" }),
+  index("cfop_feed_hidden_posts_post_idx").on(table.postId),
+]);
+
 export const cfopFeedComments = mysqlTable("cfop_feed_comments", {
   id: int("id").autoincrement().primaryKey(),
   postId: int("postId").notNull().references(() => cfopFeedPosts.id, { onDelete: "cascade" }),

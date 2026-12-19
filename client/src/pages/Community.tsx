@@ -14,6 +14,7 @@ import {
   FriendsPanel,
   GroupsPanel,
   RoomInvites,
+  TrendingTags,
   initialCommunityTab,
   type CommunityTab,
   useChatEvents,
@@ -104,13 +105,15 @@ function CommunityTabs({ signedIn }: { signedIn: boolean }) {
               {/* Máy tính: cột phải như bản mẫu. Điện thoại xem bảng xếp hạng ở tab Bạn bè. */}
               <aside className="hidden min-w-0 flex-col gap-4 lg:sticky lg:top-24 lg:flex">
                 <RoomInvites />
+                <TrendingTags />
                 <FriendsLeaderboard />
               </aside>
             </div>
           ) : <SignInPrompt />
         ) : null}
         {tab === "explore" ? (
-          <div className="mx-auto max-w-2xl">
+          <div className="mx-auto flex max-w-2xl flex-col gap-3 sm:gap-4">
+            <TrendingTags layout="row" />
             <FeedList source={{ kind: "explore" }} signedIn={signedIn} />
           </div>
         ) : null}

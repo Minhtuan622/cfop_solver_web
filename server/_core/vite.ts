@@ -47,7 +47,7 @@ export async function setupVite(app: Express, server: Server) {
       );
 
       let template = await fs.promises.readFile(clientTemplate, "utf-8");
-      template = renderPageForRequest(template, req);
+      template = await renderPageForRequest(template, req);
       template = template.replace(
         `src="/src/main.tsx"`,
         `src="/src/main.tsx?v=${nanoid()}"`
@@ -90,7 +90,7 @@ export function serveStatic(app: Express) {
     ? fs.readFileSync(indexHtmlPath, "utf8")
     : undefined;
 
-  app.use("/{*splat}", (req, res) => {
+  app.use("/{*splat}", async (req, res) => {
     if (isAssetPath(req.originalUrl.split("?")[0])) {
       res.status(404).json({ message: "Không tìm thấy." });
       return;
@@ -103,6 +103,6 @@ export function serveStatic(app: Express) {
       .status(200)
       .set({ "Cache-Control": "no-cache", Vary: "Accept-Language" })
       .type("text/html")
-      .send(renderPageForRequest(indexHtml, req));
+      .send(await renderPageForRequest(indexHtml, req));
   });
 }

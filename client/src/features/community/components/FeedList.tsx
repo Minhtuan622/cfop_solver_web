@@ -14,6 +14,7 @@ import { FeedPost } from "./FeedPost";
 import { FeedImagePicker, draftPayload, type DraftImage } from "./FeedImages";
 import { PollDraftEditor, PollToggle, pollPayload, pollReady } from "./FeedPoll";
 import { SolveDraftPicker, SolveToggle } from "./FeedSolve";
+import { TagSuggestions, useTagDraft } from "./FeedTags";
 
 export type FeedSource =
   | { kind: "home" }
@@ -29,6 +30,8 @@ export function FeedComposer({ groupId }: { groupId?: number } = {}) {
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const [text, setText] = useState("");
+  const tags = useTagDraft(text, setText);
+  const composerId = groupId ? `feed-composer-${groupId}` : "feed-composer";
   const [images, setImages] = useState<DraftImage[]>([]);
   const [poll, setPoll] = useState<string[] | null>(null);
   // undefined: đóng; null: đang mở danh sách để chọn; còn lại là lần giải đã chọn.
@@ -55,16 +58,20 @@ export function FeedComposer({ groupId }: { groupId?: number } = {}) {
         if (canPost) create.mutate({ text: value, images: draftPayload(images).images, poll: pollPayload(poll), solve: solve ?? null, groupId: groupId ?? null });
       }}
     >
-      <Textarea
-        id="feed-composer"
-        aria-label={t("feed.composer.label")}
-        placeholder={t(groupId ? "feed.composer.groupPlaceholder" : "feed.composer.placeholder")}
-        rows={2}
-        maxLength={FEED_TEXT_MAX}
-        value={text}
-        onChange={event => setText(event.target.value)}
-        disabled={create.isPending}
-      />
+      <div className="relative">
+        <Textarea
+          ref={tags.ref}
+          id={composerId}
+          aria-label={t("feed.composer.label")}
+          placeholder={t(groupId ? "feed.composer.groupPlaceholder" : "feed.composer.placeholder")}
+          rows={2}
+          maxLength={FEED_TEXT_MAX}
+          value={text}
+          {...tags.fieldProps}
+          disabled={create.isPending}
+        />
+        <TagSuggestions draft={tags} id={`${composerId}-tags`} />
+      </div>
       {solve !== undefined ? <SolveDraftPicker value={solve} onChange={setSolve} disabled={create.isPending} /> : null}
       {poll ? (
         <PollDraftEditor id={groupId ? `feed-composer-poll-${groupId}` : "feed-composer-poll"} options={poll} onChange={setPoll} disabled={create.isPending} />

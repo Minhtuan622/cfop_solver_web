@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Dropdown, DropdownItem, MENU_ITEM_CLASS } from "@/components/ui/Dropdown";
 import { Input, Textarea } from "@/components/ui/FormControls";
-import { Bookmark, BookmarkCheck, Flag, Flame, Link2, Medal, MessageCircle, MoreHorizontal, Pencil, Send, Share2, Trash2, Trophy } from "@/components/ui/Icon";
+import { Bookmark, BookmarkCheck, EyeOff, Flag, Flame, Link2, Medal, MessageCircle, MoreHorizontal, Pencil, Send, Share, Share2, Trash2, Trophy } from "@/components/ui/Icon";
 import { PendingButton } from "@/components/ui/StudioUI";
 import { IconButton } from "@/components/ui/StudioButtons";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -102,7 +102,16 @@ function AchievementBlock({ achievement }: { achievement: FeedAchievement }) {
   );
 }
 
-type PostActions = { saved: boolean; onToggleSave: () => void; onCopyLink: () => void; onShare: () => void };
+type PostActions = {
+  saved: boolean;
+  onToggleSave: () => void;
+  onCopyLink: () => void;
+  onShare: () => void;
+  /** Chỉ có khi máy hỗ trợ bảng chia sẻ của hệ điều hành (điện thoại). */
+  onSystemShare?: () => void;
+  /** Không có ở bài của chính mình. */
+  onHide?: () => void;
+};
 
 function ItemMenu({
   id,
@@ -152,6 +161,18 @@ function ItemMenu({
             <Link2 className="text-base" aria-hidden="true" />
             {t("feed.action.copyLink")}
           </DropdownItem>
+          {post.onSystemShare ? (
+            <DropdownItem className={MENU_ITEM_CLASS} onSelect={post.onSystemShare}>
+              <Share className="text-base" aria-hidden="true" />
+              {t("feed.action.systemShare")}
+            </DropdownItem>
+          ) : null}
+          {post.onHide ? (
+            <DropdownItem className={MENU_ITEM_CLASS} onSelect={post.onHide}>
+              <EyeOff className="text-base" aria-hidden="true" />
+              {t("feed.action.hide")}
+            </DropdownItem>
+          ) : null}
         </>
       ) : null}
       {canEdit && onEdit ? (
@@ -460,6 +481,20 @@ export function FeedPost({ post, signedIn, openComments = false }: { post: FeedP
       () => toast.error(t("chat.message.copyFailed")),
     );
   };
+  const canSystemShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
+  const systemShare = () => {
+    void navigator.share({ title: t("feed.share.systemTitle", { name }), url: postUrl() }).catch(() => {
+      // Người dùng đóng bảng chia sẻ thì thôi, không báo lỗi.
+    });
+  };
+  const [hidden, setHidden] = useState(false);
+  const hide = useMutation(trpc.feed.hide.mutationOptions({
+    onMutate: input => setHidden(input.hidden),
+    onError: (error, input) => {
+      setHidden(!input.hidden);
+      toast.error(errorMessage(error, t));
+    },
+  }));
   const direct = useMutation(trpc.chat.direct.mutationOptions());
   const sendChat = useMutation(trpc.chat.send.mutationOptions());
   const shareTo = async (target: ChatTarget) => {
@@ -475,6 +510,24 @@ export function FeedPost({ post, signedIn, openComments = false }: { post: FeedP
     },
     onError: error => toast.error(errorMessage(error, t)),
   }));
+
+  if (hidden) {
+    return (
+      <div role="status" className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-card bg-surface px-4 py-3 sm:px-5">
+        <span className="min-w-0 text-sm text-muted">{t("feed.hidden.notice", { name })}</span>
+        <Button
+          type="button"
+          variant="link"
+          size="plain"
+          className="text-sm"
+          disabled={hide.isPending}
+          onClick={() => hide.mutate({ postId: post.id, hidden: false })}
+        >
+          {t("feed.hidden.undo")}
+        </Button>
+      </div>
+    );
+  }
 
   return (
     <article className="rounded-card bg-surface p-4 sm:p-5" aria-labelledby={`feed-post-${post.id}-author`}>
@@ -507,6 +560,8 @@ export function FeedPost({ post, signedIn, openComments = false }: { post: FeedP
               onToggleSave: () => save.mutate({ postId: post.id, saved: !saved }),
               onCopyLink: copyLink,
               onShare: () => setSharing(true),
+              onSystemShare: canSystemShare ? systemShare : undefined,
+              onHide: post.mine || openComments ? undefined : () => hide.mutate({ postId: post.id, hidden: true }),
             }}
           />
         ) : null}

@@ -15,7 +15,7 @@ vi.mock("./services/notifications", () => ({ queueNotification: vi.fn() }));
 import { appRouter } from "./routers";
 import * as db from "./db";
 import { queueNotification } from "./services/notifications";
-import { MAX_COMMENTS_PER_HOUR, MAX_TEXT_POSTS_PER_DAY } from "./routers/feed";
+import { MAX_COMMENTS_PER_HOUR, MAX_TEXT_POSTS_PER_DAY, resetTrendingTagsCache } from "./routers/feed";
 
 const mocked = vi.mocked(db);
 
@@ -493,5 +493,40 @@ describe("saved posts, hashtags and single posts", () => {
     expect(mocked.listFeedPosts).toHaveBeenCalledWith({ kind: "post", viewerId: null, postId: 9 }, null, 1);
     mocked.listFeedPosts.mockResolvedValue([]);
     await expect(caller(null).feed.post({ postId: 9 })).rejects.toMatchObject({ code: "NOT_FOUND" });
+  });
+});
+
+describe("hiding posts and hashtag suggestions", () => {
+  beforeEach(() => resetTrendingTagsCache());
+
+  it("hides a post you can see from your own feeds, and shows it again", async () => {
+    await expect(caller(3).feed.hide({ postId: 1, hidden: true })).resolves.toEqual({ hidden: true });
+    expect(mocked.setFeedHidden).toHaveBeenCalledWith(3, 1, true);
+    mocked.findVisibleFeedPost.mockResolvedValue(null);
+    await expect(caller(3).feed.hide({ postId: 1, hidden: true })).rejects.toMatchObject({ code: "NOT_FOUND" });
+    // Hiện lại thì luôn được, kể cả khi bài đã không còn xem được.
+    await expect(caller(3).feed.hide({ postId: 1, hidden: false })).resolves.toEqual({ hidden: false });
+    expect(mocked.setFeedHidden).toHaveBeenLastCalledWith(3, 1, false);
+    await expect(caller(null).feed.hide({ postId: 1, hidden: true })).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+  });
+
+  it("keeps trending hashtags for a while instead of counting on every request", async () => {
+    mocked.listTrendingTags.mockResolvedValue([{ tag: "3x3oh", posts: 12 }]);
+    await expect(caller(null).feed.trendingTags()).resolves.toEqual({ tags: [{ tag: "3x3oh", posts: 12 }] });
+    await Promise.all([caller(3).feed.trendingTags(), caller(4).feed.trendingTags()]);
+    expect(mocked.listTrendingTags).toHaveBeenCalledTimes(1);
+    const [since, limit] = mocked.listTrendingTags.mock.calls[0]!;
+    expect(Date.now() - since.getTime()).toBeGreaterThan(6.9 * 24 * 60 * 60 * 1000);
+    expect(limit).toBe(10);
+  });
+
+  it("suggests hashtags by what is typed after #", async () => {
+    mocked.suggestFeedTags.mockResolvedValue([{ tag: "cfop", posts: 4 }]);
+    await expect(caller(3).feed.tagSuggest({ query: "#CF" })).resolves.toEqual({ tags: [{ tag: "cfop", posts: 4 }] });
+    expect(mocked.suggestFeedTags).toHaveBeenCalledWith("cf", 6);
+    await expect(caller(3).feed.tagSuggest({ query: "a%" })).resolves.toEqual({ tags: [] });
+    await expect(caller(3).feed.tagSuggest({ query: "" })).resolves.toEqual({ tags: [] });
+    expect(mocked.suggestFeedTags).toHaveBeenCalledTimes(1);
+    await expect(caller(null).feed.tagSuggest({ query: "cf" })).rejects.toMatchObject({ code: "UNAUTHORIZED" });
   });
 });
