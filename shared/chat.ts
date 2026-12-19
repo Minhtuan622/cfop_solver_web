@@ -13,6 +13,9 @@ export const CHAT_SEARCH_MIN = 2;
 export const CHAT_SEARCH_MAX = 50;
 export const CHAT_SEARCH_LIMIT = 20;
 
+/** Số người tối đa hiện trong danh sách đã xem một tin của chat nhóm. */
+export const CHAT_SEEN_LIST_LIMIT = 50;
+
 export const CHAT_LIST_LIMIT = 100;
 
 export const CHAT_KINDS = ["direct", "group"] as const;

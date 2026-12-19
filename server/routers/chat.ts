@@ -31,6 +31,7 @@ import {
   listGroupMentionCandidates,
   markConversationRead,
   myLastRead,
+  listMessageSeenBy,
   muteConversation,
   mutedAmong,
   unmuteConversation,
@@ -287,6 +288,18 @@ export const chatRouter = router({
         })),
         nextCursor: rows.length === CHAT_PAGE_SIZE ? rows[rows.length - 1]!.id : null,
       };
+    }),
+
+  /** Ai đã xem tới một tin của mình trong chat nhóm. Chat hai người đã có chữ Đã xem nên không cần. */
+  seenBy: cfopAccountProcedure
+    .input(z.object({ messageId: z.number().int().positive() }))
+    .query(async ({ ctx, input }) => {
+      const me = ctx.cfopAccount.id;
+      const message = await findChatMessage(input.messageId);
+      if (!message) throw new TRPCError({ code: "NOT_FOUND", message: RECALL_NOT_FOUND });
+      const access = await accessConversation(message.conversationId, me);
+      if (access.kind !== "group") return { people: [] };
+      return { people: await listMessageSeenBy(message.conversationId, message.id, me) };
     }),
 
   /** Tìm chữ trong một cuộc trò chuyện mình đọc được; từ khoá quá ngắn thì không tìm. */

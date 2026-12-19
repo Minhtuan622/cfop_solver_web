@@ -432,6 +432,8 @@ export const communityWords: Dictionary = {
   "chat.thread.emptyGroup": ["Nhóm chưa ai nhắn gì. Mở lời đi nào.", "Nobody has said anything yet. Start the chat."],
   "chat.thread.seen": ["Đã xem", "Seen"],
   "chat.thread.seenBy": ["{count} người đã xem", "Seen by {count}"],
+  "chat.thread.seenByList": ["Những người đã xem", "Seen by"],
+  "chat.thread.seenByMore": ["Và {count} người khác", "And {count} more"],
   "chat.typing.one": ["{name} đang nhập…", "{name} is typing…"],
   "chat.typing.two": ["{first} và {second} đang nhập…", "{first} and {second} are typing…"],
   "chat.typing.many": ["Vài người đang nhập…", "Several people are typing…"],

@@ -14,7 +14,7 @@ import {
   cfopSocialBlocks,
   cfopSocialReports,
 } from "../../drizzle/schema";
-import { asChatKind, CHAT_LIST_LIMIT, CHAT_PAGE_SIZE, CHAT_PINS_MAX, CHAT_SEARCH_LIMIT, directPair, type ChatKind } from "../../shared/chat";
+import { asChatKind, CHAT_LIST_LIMIT, CHAT_PAGE_SIZE, CHAT_PINS_MAX, CHAT_SEARCH_LIMIT, CHAT_SEEN_LIST_LIMIT, directPair, type ChatKind } from "../../shared/chat";
 import { emptyReactionCounts, isFeedReaction, parseFeedMentions, type FeedMention, type FeedReaction, type FeedReactionCounts } from "../../shared/feed";
 import { effectiveAvatarUrl } from "./accountSelectors";
 import { requireDb } from "./core";
@@ -428,6 +428,27 @@ export async function myLastRead(conversationId: number, accountId: number) {
   const row = (await db.select({ id: cfopConversationReads.lastReadMessageId }).from(cfopConversationReads)
     .where(and(eq(cfopConversationReads.conversationId, conversationId), eq(cfopConversationReads.accountId, accountId))).limit(1))[0];
   return row?.id ?? 0;
+}
+
+/**
+ * Những người khác đã xem tới một tin, xem gần nhất trước, tối đa CHAT_SEEN_LIST_LIMIT người.
+ * Bỏ người chặn nhau với người xem và tài khoản đã khoá.
+ */
+export async function listMessageSeenBy(conversationId: number, messageId: number, viewerId: number, limit = CHAT_SEEN_LIST_LIMIT): Promise<SocialPerson[]> {
+  const db = await requireDb();
+  const rows = await db.select(socialPersonSelect)
+    .from(cfopConversationReads)
+    .innerJoin(cfopAccounts, eq(cfopAccounts.id, cfopConversationReads.accountId))
+    .where(and(
+      eq(cfopConversationReads.conversationId, conversationId),
+      sql`${cfopConversationReads.lastReadMessageId} >= ${messageId}`,
+      sql`${cfopConversationReads.accountId} <> ${viewerId}`,
+      isNull(cfopAccounts.lockedAt),
+      sql`not ${blockedEitherWay(viewerId, cfopConversationReads.accountId)}`,
+    ))
+    .orderBy(desc(cfopConversationReads.updatedAt))
+    .limit(limit);
+  return rows.map(row => ({ ...row, isPrivate: Boolean(row.isPrivate) }));
 }
 
 /** Tin cuối mỗi người khác đã xem, bỏ qua người chặn mình hoặc bị mình chặn. */
