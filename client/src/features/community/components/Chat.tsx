@@ -622,34 +622,48 @@ function SeenByMenu({ messageId, count }: { messageId: number; count: number }) 
   );
 }
 
+export type ChatTarget = { conversationId: number } | { accountId: number };
+
 /**
- * Chọn cuộc trò chuyện để chuyển tiếp một tin. Mỗi dòng có nút Gửi riêng, gửi xong đổi thành Đã gửi,
- * để chuyển cho nhiều người mà không phải mở lại.
+ * Chọn nơi gửi: các cuộc trò chuyện đã có và bạn bè chưa nhắn lần nào. Mỗi dòng có nút Gửi riêng,
+ * gửi xong đổi thành Đã gửi, để gửi cho nhiều người mà không phải mở lại.
  */
-function ForwardDialog({ messageId, fromConversationId, onClose }: { messageId: number; fromConversationId: number; onClose: () => void }) {
+export function ChatTargetDialog({
+  title,
+  detail,
+  excludeConversationId,
+  send,
+  onClose,
+}: {
+  title: string;
+  detail: string;
+  excludeConversationId?: number;
+  send: (target: ChatTarget) => Promise<unknown>;
+  onClose: () => void;
+}) {
   const { t } = useLanguage();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const list = useQuery(trpc.chat.conversations.queryOptions(undefined, { staleTime: 10_000 }));
   const overview = useQuery(trpc.social.overview.queryOptions(undefined, { staleTime: 60_000 }));
   // Khoá "c<id>" là cuộc trò chuyện đã có, "p<id>" là bạn bè chưa nhắn lần nào.
+  const keyOf = (target: ChatTarget) => ("conversationId" in target ? `c${target.conversationId}` : `p${target.accountId}`);
   const [sent, setSent] = useState<ReadonlySet<string>>(new Set());
-  const keyOf = (input: { conversationId?: number; accountId?: number }) =>
-    input.conversationId != null ? `c${input.conversationId}` : `p${input.accountId}`;
-  const forward = useMutation(trpc.chat.forward.mutationOptions({
-    onSuccess: (_result, input) => {
-      setSent(current => new Set(current).add(keyOf(input)));
+  const deliver = useMutation({
+    mutationFn: send,
+    onSuccess: (_result, target) => {
+      setSent(current => new Set(current).add(keyOf(target)));
       void queryClient.invalidateQueries(trpc.chat.conversations.queryFilter());
     },
     onError: error => toast.error(errorMessage(error, t)),
-  }));
-  const targets = (list.data ?? []).filter(item => item.id !== fromConversationId);
+  });
+  const targets = (list.data ?? []).filter(item => item.id !== excludeConversationId);
   const talkedTo = new Set((list.data ?? []).flatMap(item => (item.person ? [item.person.id] : [])));
   const friends = (overview.data?.friends ?? []).filter(friend => !talkedTo.has(friend.id));
-  const sendButton = (input: { messageId: number; conversationId?: number; accountId?: number }) => {
-    const key = keyOf(input);
+  const sendButton = (target: ChatTarget) => {
+    const key = keyOf(target);
     const done = sent.has(key);
-    const pending = forward.isPending && forward.variables != null && keyOf(forward.variables) === key;
+    const pending = deliver.isPending && deliver.variables != null && keyOf(deliver.variables) === key;
     return (
       <PendingButton
         type="button"
@@ -657,7 +671,7 @@ function ForwardDialog({ messageId, fromConversationId, onClose }: { messageId: 
         variant={done ? "ghost" : "secondary"}
         pending={pending}
         disabled={done || pending}
-        onClick={() => forward.mutate(input)}
+        onClick={() => deliver.mutate(target)}
       >
         {t(done ? "chat.forward.sent" : "chat.forward.send")}
       </PendingButton>
@@ -667,8 +681,8 @@ function ForwardDialog({ messageId, fromConversationId, onClose }: { messageId: 
     <Dialog open onOpenChange={next => { if (!next) onClose(); }}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{t("chat.forward.title")}</DialogTitle>
-          <DialogDescription>{t("chat.forward.detail")}</DialogDescription>
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>{detail}</DialogDescription>
         </DialogHeader>
         <div className="max-h-[60vh] overflow-y-auto px-2 pb-4 sm:px-4">
           {list.isError ? (
@@ -680,12 +694,12 @@ function ForwardDialog({ messageId, fromConversationId, onClose }: { messageId: 
           ) : (
             <ul className="m-0 flex list-none flex-col gap-0.5 p-0">
               {targets.map(item => {
-                const title = item.kind === "group" ? item.groupName ?? "" : item.person?.displayName ?? "";
+                const name = item.kind === "group" ? item.groupName ?? "" : item.person?.displayName ?? "";
                 return (
                   <li key={`c${item.id}`} className="flex items-center gap-3 rounded-xl px-2 py-2">
-                    {item.kind === "group" ? <GroupAvatar name={title} /> : <PersonAvatar name={title} url={item.person?.avatarUrl} />}
-                    <span className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">{title}</span>
-                    {sendButton({ messageId, conversationId: item.id })}
+                    {item.kind === "group" ? <GroupAvatar name={name} /> : <PersonAvatar name={name} url={item.person?.avatarUrl} />}
+                    <span className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">{name}</span>
+                    {sendButton({ conversationId: item.id })}
                   </li>
                 );
               })}
@@ -696,7 +710,7 @@ function ForwardDialog({ messageId, fromConversationId, onClose }: { messageId: 
                 <li key={`p${friend.id}`} className="flex items-center gap-3 rounded-xl px-2 py-2">
                   <PersonAvatar name={friend.displayName} url={friend.avatarUrl} />
                   <span className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">{friend.displayName}</span>
-                  {sendButton({ messageId, accountId: friend.id })}
+                  {sendButton({ accountId: friend.id })}
                 </li>
               ))}
             </ul>
@@ -704,6 +718,22 @@ function ForwardDialog({ messageId, fromConversationId, onClose }: { messageId: 
         </div>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** Chuyển tiếp một tin sang cuộc trò chuyện khác hay cho một người bạn. */
+function ForwardDialog({ messageId, fromConversationId, onClose }: { messageId: number; fromConversationId: number; onClose: () => void }) {
+  const { t } = useLanguage();
+  const trpc = useTRPC();
+  const forward = useMutation(trpc.chat.forward.mutationOptions());
+  return (
+    <ChatTargetDialog
+      title={t("chat.forward.title")}
+      detail={t("chat.forward.detail")}
+      excludeConversationId={fromConversationId}
+      send={target => forward.mutateAsync({ messageId, ...target })}
+      onClose={onClose}
+    />
   );
 }
 

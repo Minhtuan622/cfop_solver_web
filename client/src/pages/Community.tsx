@@ -116,6 +116,13 @@ function CommunityTabs({ signedIn }: { signedIn: boolean }) {
         ) : null}
         {tab === "groups" ? (signedIn ? <GroupsPanel /> : <SignInPrompt />) : null}
         {tab === "messages" ? (signedIn ? <ConversationList live={live} /> : <SignInPrompt />) : null}
+        {tab === "saved" ? (
+          signedIn ? (
+            <div className="mx-auto max-w-2xl">
+              <FeedList source={{ kind: "saved" }} signedIn />
+            </div>
+          ) : <SignInPrompt />
+        ) : null}
       </div>
     </section>
   );

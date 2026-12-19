@@ -6,7 +6,9 @@ import {
   cfopFeedPollOptions,
   cfopFeedPollVotes,
   cfopFeedPostImages,
+  cfopFeedPostTags,
   cfopFeedPosts,
+  cfopFeedSaves,
   cfopGroupMembers,
   cfopGroups,
   cfopSocialBlocks,
@@ -30,7 +32,13 @@ export type FeedScope =
   | { kind: "home"; viewerId: number }
   | { kind: "explore"; viewerId: number | null }
   | { kind: "account"; viewerId: number | null; accountId: number }
-  | { kind: "group"; viewerId: number | null; groupId: number };
+  | { kind: "group"; viewerId: number | null; groupId: number }
+  /** Bài mình đã lưu, ở trang cá nhân hay trong nhóm. */
+  | { kind: "saved"; viewerId: number }
+  /** Bài có một hashtag, ở trang cá nhân hay trong nhóm mình đọc được. */
+  | { kind: "tag"; viewerId: number | null; tag: string }
+  /** Một bài, để mở riêng bằng đường dẫn. */
+  | { kind: "post"; viewerId: number | null; postId: number };
 
 const authorSelect = {
   id: cfopAccounts.id,
@@ -104,8 +112,27 @@ export async function homeFeedAuthorIds(viewerId: number) {
   return [...new Set([viewerId, ...friends.map(row => row.id), ...following.map(row => row.id)])].slice(0, HOME_AUTHOR_LIMIT);
 }
 
+/** Bài mở được ở bất cứ đâu: bài trang cá nhân theo quyền xem hoạt động, bài trong nhóm theo quyền đọc nhóm. */
+function anyPostVisibleTo(viewerId: number | null): SQL {
+  return or(
+    and(isNull(cfopFeedPosts.groupId), activityVisibleTo(viewerId)),
+    and(isNotNull(cfopFeedPosts.groupId), groupPostVisibleTo(viewerId)),
+  )!;
+}
+
+function scopeVisibility(scope: FeedScope): SQL {
+  if (scope.kind === "group") return groupPostVisibleTo(scope.viewerId);
+  if (scope.kind === "saved" || scope.kind === "tag" || scope.kind === "post") return anyPostVisibleTo(scope.viewerId);
+  return activityVisibleTo(scope.viewerId);
+}
+
 function scopeFilter(scope: FeedScope, homeAuthors: readonly number[]): SQL {
   if (scope.kind === "group") return eq(cfopFeedPosts.groupId, scope.groupId);
+  if (scope.kind === "post") return eq(cfopFeedPosts.id, scope.postId);
+  if (scope.kind === "saved")
+    return sql`${cfopFeedPosts.id} in (select ${cfopFeedSaves.postId} from ${cfopFeedSaves} where ${cfopFeedSaves.accountId} = ${scope.viewerId})`;
+  if (scope.kind === "tag")
+    return sql`${cfopFeedPosts.id} in (select ${cfopFeedPostTags.postId} from ${cfopFeedPostTags} where ${cfopFeedPostTags.tag} = ${scope.tag})`;
   // Bài trong nhóm chỉ hiện ở bảng tin của nhóm.
   const personal = isNull(cfopFeedPosts.groupId);
   if (scope.kind === "account") return and(personal, eq(cfopFeedPosts.accountId, scope.accountId))!;
@@ -129,6 +156,8 @@ export type FeedPostRow = {
   commentCount: number;
   myReaction: FeedReaction | null;
   poll: FeedPollRow | null;
+  /** Người xem đã lưu bài này. */
+  saved: boolean;
 };
 
 export type FeedPollRow = {
@@ -161,14 +190,19 @@ export async function listFeedPosts(scope: FeedScope, cursor: number | null, lim
       isNull(cfopFeedPosts.hiddenAt),
       isNull(cfopAccounts.lockedAt),
       scopeFilter(scope, homeAuthors),
-      scope.kind === "group" ? groupPostVisibleTo(viewerId) : activityVisibleTo(viewerId),
+      scopeVisibility(scope),
       cursor !== null ? lt(cfopFeedPosts.id, cursor) : undefined,
     ))
     .orderBy(desc(cfopFeedPosts.id))
     .limit(limit);
   // Ảnh, cảm xúc của người xem và bình chọn lấy gộp một lần cho cả trang, không truy vấn từng bài.
   const ids = rows.map(row => row.id);
-  const [images, mine, polls] = await Promise.all([listFeedImages(ids), listMyReactions(ids, viewerId), listFeedPolls(ids, viewerId)]);
+  const [images, mine, polls, saved] = await Promise.all([
+    listFeedImages(ids),
+    listMyReactions(ids, viewerId),
+    listFeedPolls(ids, viewerId),
+    listMySaves(ids, viewerId),
+  ]);
   return rows.map(({ likeCount, hahaCount, wowCount, ...row }) => ({
     ...row,
     images: images.get(row.id) ?? [],
@@ -176,7 +210,32 @@ export async function listFeedPosts(scope: FeedScope, cursor: number | null, lim
     commentCount: Number(row.commentCount),
     myReaction: mine.get(row.id) ?? null,
     poll: polls.get(row.id) ?? null,
+    saved: saved.has(row.id),
   }));
+}
+
+/** Bài nào trong danh sách người xem đã lưu. */
+export async function listMySaves(postIds: readonly number[], viewerId: number | null) {
+  if (!postIds.length || viewerId === null) return new Set<number>();
+  const db = await requireDb();
+  const rows = await db.select({ postId: cfopFeedSaves.postId }).from(cfopFeedSaves)
+    .where(and(eq(cfopFeedSaves.accountId, viewerId), inArray(cfopFeedSaves.postId, [...postIds])));
+  return new Set(rows.map(row => row.postId));
+}
+
+export async function setFeedSave(accountId: number, postId: number, saved: boolean) {
+  const db = await requireDb();
+  if (saved) await db.insert(cfopFeedSaves).values({ accountId, postId }).onDuplicateKeyUpdate({ set: { postId } });
+  else await db.delete(cfopFeedSaves).where(and(eq(cfopFeedSaves.accountId, accountId), eq(cfopFeedSaves.postId, postId)));
+}
+
+/** Ghi lại hashtag của một bài sau khi đăng hay sửa lời nhắn. */
+export async function replaceFeedTags(postId: number, tags: readonly string[]) {
+  const db = await requireDb();
+  await db.transaction(async tx => {
+    await tx.delete(cfopFeedPostTags).where(eq(cfopFeedPostTags.postId, postId));
+    if (tags.length) await tx.insert(cfopFeedPostTags).values(tags.map(tag => ({ tag, postId })));
+  });
 }
 
 /** Cảm xúc người xem đã thả cho từng bài trong danh sách. */

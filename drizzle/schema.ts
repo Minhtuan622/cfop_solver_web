@@ -438,6 +438,25 @@ export const cfopFeedPollVotes = mysqlTable("cfop_feed_poll_votes", {
   index("cfop_feed_poll_votes_account_idx").on(table.accountId),
 ]);
 
+/** Bài mình lưu lại để xem sau. Chỉ mình thấy danh sách này. */
+export const cfopFeedSaves = mysqlTable("cfop_feed_saves", {
+  accountId: int("accountId").notNull().references(() => cfopAccounts.id, { onDelete: "cascade" }),
+  postId: int("postId").notNull().references(() => cfopFeedPosts.id, { onDelete: "cascade" }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+}, (table) => [
+  primaryKey({ columns: [table.accountId, table.postId], name: "cfop_feed_saves_pk" }),
+  index("cfop_feed_saves_post_idx").on(table.postId),
+]);
+
+/** Hashtag trong lời nhắn của bài, viết thường; ghi lại mỗi khi đăng hay sửa bài để trang hashtag đọc theo khoá chính. */
+export const cfopFeedPostTags = mysqlTable("cfop_feed_post_tags", {
+  tag: varchar("tag", { length: 40 }).notNull(),
+  postId: int("postId").notNull().references(() => cfopFeedPosts.id, { onDelete: "cascade" }),
+}, (table) => [
+  primaryKey({ columns: [table.tag, table.postId], name: "cfop_feed_post_tags_pk" }),
+  index("cfop_feed_post_tags_post_idx").on(table.postId),
+]);
+
 export const cfopFeedComments = mysqlTable("cfop_feed_comments", {
   id: int("id").autoincrement().primaryKey(),
   postId: int("postId").notNull().references(() => cfopFeedPosts.id, { onDelete: "cascade" }),

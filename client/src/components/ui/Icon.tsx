@@ -112,6 +112,8 @@ import {
   Bell as BellGlyph,
   BellOff as BellOffGlyph,
   Pin as PinGlyph,
+  Bookmark as BookmarkGlyph,
+  BookmarkCheck as BookmarkCheckGlyph,
   Forward as ForwardGlyph,
   PinOff as PinOffGlyph,
   Settings as SettingsGlyph,
@@ -245,6 +247,8 @@ export const Settings = icon(SettingsGlyph);
 export const Bell = icon(BellGlyph);
 export const BellOff = icon(BellOffGlyph);
 export const Pin = icon(PinGlyph);
+export const Bookmark = icon(BookmarkGlyph);
+export const BookmarkCheck = icon(BookmarkCheckGlyph);
 export const Forward = icon(ForwardGlyph);
 export const PinOff = icon(PinOffGlyph);
 export const Share2 = icon(Share2Glyph);

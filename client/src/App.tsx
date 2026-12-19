@@ -74,6 +74,8 @@ const Community = lazy(() => import("./pages/Community"));
 const CommunityProfile = lazy(() => import("./pages/CommunityProfile"));
 const CommunityGroup = lazy(() => import("./pages/CommunityGroup"));
 const CommunityChat = lazy(() => import("./pages/CommunityChat"));
+const CommunityPost = lazy(() => import("./pages/CommunityPost"));
+const CommunityTag = lazy(() => import("./pages/CommunityTag"));
 const Admin = lazy(() => import("./pages/Admin"));
 
 function RouteLoading() {
@@ -143,6 +145,8 @@ function Router() {
         <Route path="/community/u/:accountId" component={CommunityProfile} />
         <Route path="/community/g/:groupId" component={CommunityGroup} />
         <Route path="/community/chat/:conversationId" component={CommunityChat} />
+        <Route path="/community/p/:postId" component={CommunityPost} />
+        <Route path="/community/tag/:tag" component={CommunityTag} />
         <Route path="/community" component={Community} />
         <Route path="/admin" component={Admin} />
         <Route path="/records">
