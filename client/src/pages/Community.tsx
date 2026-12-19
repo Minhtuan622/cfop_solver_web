@@ -46,11 +46,19 @@ function CommunityTabs({ signedIn }: { signedIn: boolean }) {
   useEffect(() => {
     const button = document.getElementById(`community-tab-${tab}`);
     if (!button) return;
-    const reveal = () => button.scrollIntoView({ block: "nearest", inline: "nearest" });
+    const list = button.parentElement;
+    // Canh tab đang chọn vào giữa thanh tab, chỉ cuộn ngang thanh tab chứ không cuộn cả trang.
+    const reveal = () => {
+      if (!list) return;
+      const box = list.getBoundingClientRect();
+      const own = button.getBoundingClientRect();
+      list.scrollTo({ left: list.scrollLeft + own.left - box.left - (box.width - own.width) / 2 });
+    };
     reveal();
     if (typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(reveal);
     observer.observe(button);
+    if (list) observer.observe(list);
     // Chỉ kéo lúc mới mở trang, để về sau trang không tự nhảy khi số chưa đọc thay đổi.
     const stop = window.setTimeout(() => observer.disconnect(), 3000);
     return () => {
@@ -116,6 +124,13 @@ function CommunityTabs({ signedIn }: { signedIn: boolean }) {
         ) : null}
         {tab === "groups" ? (signedIn ? <GroupsPanel /> : <SignInPrompt />) : null}
         {tab === "messages" ? (signedIn ? <ConversationList live={live} /> : <SignInPrompt />) : null}
+        {tab === "saved" ? (
+          signedIn ? (
+            <div className="mx-auto max-w-2xl">
+              <FeedList source={{ kind: "saved" }} signedIn />
+            </div>
+          ) : <SignInPrompt />
+        ) : null}
       </div>
     </section>
   );

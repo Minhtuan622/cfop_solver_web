@@ -17,6 +17,9 @@ import {
   FEED_RECORD_EVENTS,
   FEED_RECORD_KEYS,
   FEED_TEXT_MAX,
+  extractFeedTags,
+  isFeedTag,
+  normalizeFeedTag,
   mentionsInText,
   parseFeedAchievement,
   parseFeedMentions,
@@ -49,6 +52,8 @@ import {
   voteFeedPoll,
   findMentionTargets,
   listMentionCandidates,
+  replaceFeedTags,
+  setFeedSave,
   type FeedPostRow,
 } from "../db";
 import { shareRecord } from "../services/feedAchievements";
@@ -142,6 +147,7 @@ function present(rows: FeedPostRow[], viewerId: number | null, groupModerator = 
     canEdit: viewerId === row.author.id,
     // Chủ nhóm và quản trị viên xoá được bài trong nhóm.
     canDelete: viewerId === row.author.id || groupModerator,
+    saved: row.saved,
   }));
 }
 
@@ -222,6 +228,41 @@ export const feedRouter = router({
       return page(present(rows, viewerId, canManageGroup(role)), PAGE);
     }),
 
+  /** Bài mình đã lưu, bài lưu gần đây nhất ở trên (theo thứ tự bài). */
+  saved: cfopAccountProcedure.input(cursorInput).query(async ({ ctx, input }) => {
+    const viewerId = ctx.cfopAccount.id;
+    return page(present(await listFeedPosts({ kind: "saved", viewerId }, input.cursor ?? null, PAGE), viewerId), PAGE);
+  }),
+
+  /** Bài có một hashtag mà người xem đọc được, ở trang cá nhân hay trong nhóm. */
+  tag: publicProcedure
+    .input(cursorInput.extend({ tag: z.string().max(60) }))
+    .query(async ({ ctx, input }) => {
+      const viewerId = ctx.cfopAccount?.id ?? null;
+      const tag = normalizeFeedTag(input.tag);
+      if (!isFeedTag(tag)) return { posts: [], nextCursor: null };
+      return page(present(await listFeedPosts({ kind: "tag", viewerId, tag }, input.cursor ?? null, PAGE), viewerId), PAGE);
+    }),
+
+  /** Một bài, mở bằng đường dẫn chia sẻ; không xem được thì coi như không có. */
+  post: publicProcedure.input(postInput).query(async ({ ctx, input }) => {
+    const viewerId = ctx.cfopAccount?.id ?? null;
+    const row = (await listFeedPosts({ kind: "post", viewerId, postId: input.postId }, null, 1))[0];
+    if (!row) throw new TRPCError({ code: "NOT_FOUND", message: POST_NOT_FOUND });
+    return present([row], viewerId)[0]!;
+  }),
+
+  /** Lưu hay bỏ lưu một bài mình xem được. */
+  save: cfopAccountProcedure
+    .input(postInput.extend({ saved: z.boolean() }))
+    .use(feedWrite)
+    .mutation(async ({ ctx, input }) => {
+      // Bỏ lưu thì luôn được, kể cả khi bài đã không còn xem được.
+      if (input.saved) await requireVisiblePost(input.postId, ctx.cfopAccount.id);
+      await setFeedSave(ctx.cfopAccount.id, input.postId, input.saved);
+      return { saved: input.saved };
+    }),
+
   /** Đăng lời nhắn kèm tối đa 4 ảnh, lên trang cá nhân hoặc vào một nhóm mình đang ở. */
   create: cfopAccountProcedure
     .input(z.object({
@@ -252,6 +293,7 @@ export const feedRouter = router({
       try {
         if (images.length) await replaceFeedImages(id, [], await uploadImages(images));
         if (input.poll) await insertFeedPoll(id, input.poll);
+        await replaceFeedTags(id, extractFeedTags(input.text));
       } catch (error) {
         // Lưu ảnh hay bình chọn hỏng thì bỏ luôn bài, để không còn bài thiếu phần đính kèm.
         await deleteFeedPost(id);
@@ -285,6 +327,7 @@ export const feedRouter = router({
       const imagesChanged = added.length > 0 || keep.length !== current.length || keep.some((id, index) => current[index]?.id !== id);
       if (imagesChanged) await replaceFeedImages(post.id, keep, await uploadImages(added));
       if (imagesChanged || input.text !== post.text) await updateFeedPostText(post.id, input.text);
+      if (input.text !== post.text) await replaceFeedTags(post.id, extractFeedTags(input.text));
       return { success: true } as const;
     }),
 

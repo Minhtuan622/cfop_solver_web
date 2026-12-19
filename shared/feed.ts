@@ -189,3 +189,47 @@ export function feedDayKey(now: number | Date = Date.now()) {
   const time = typeof now === "number" ? now : now.getTime();
   return new Date(time + 7 * 60 * 60 * 1000).toISOString().slice(0, 10);
 }
+
+/** Số hashtag tối đa ghi cho một bài, và độ dài mỗi tag (không tính dấu #). */
+export const FEED_TAGS_MAX = 10;
+export const FEED_TAG_MIN = 2;
+export const FEED_TAG_MAX = 40;
+
+const FEED_TEXT_TOKEN = /(?<=^|\s)#([\p{L}\p{M}\p{N}_]{2,40})(?![\p{L}\p{M}\p{N}_])|(https?:\/\/[^\s<>"']+[^\s<>"'.,;:!?)\]])/giu;
+
+/** Chuẩn hoá một hashtag để so khớp: bỏ dấu #, viết thường, dựng chữ có dấu về một dạng. */
+export function normalizeFeedTag(tag: string) {
+  return tag.replace(/^#/, "").normalize("NFC").toLocaleLowerCase("vi");
+}
+
+export function isFeedTag(tag: string) {
+  return new RegExp(`^[\\p{L}\\p{M}\\p{N}_]{${FEED_TAG_MIN},${FEED_TAG_MAX}}$`, "u").test(tag);
+}
+
+/** Các hashtag khác nhau trong lời nhắn, theo thứ tự xuất hiện, tối đa FEED_TAGS_MAX. */
+export function extractFeedTags(text: string): string[] {
+  const tags: string[] = [];
+  for (const match of text.matchAll(FEED_TEXT_TOKEN)) {
+    if (!match[1]) continue;
+    const tag = normalizeFeedTag(match[1]);
+    if (!tags.includes(tag)) tags.push(tag);
+    if (tags.length >= FEED_TAGS_MAX) break;
+  }
+  return tags;
+}
+
+export type FeedTextPart = { text: string } | { tag: string; text: string } | { url: string; text: string };
+
+/** Tách lời nhắn thành chữ thường, hashtag và địa chỉ web để trang vẽ thành liên kết. */
+export function splitFeedText(text: string): FeedTextPart[] {
+  const parts: FeedTextPart[] = [];
+  let from = 0;
+  for (const match of text.matchAll(FEED_TEXT_TOKEN)) {
+    const at = match.index ?? 0;
+    if (at > from) parts.push({ text: text.slice(from, at) });
+    parts.push(match[1] ? { tag: normalizeFeedTag(match[1]), text: match[0] } : { url: match[0], text: match[0] });
+    from = at + match[0].length;
+  }
+  if (from < text.length) parts.push({ text: text.slice(from) });
+  return parts;
+}

@@ -19,7 +19,9 @@ export type FeedSource =
   | { kind: "home" }
   | { kind: "explore" }
   | { kind: "account"; accountId: number; self?: boolean }
-  | { kind: "group"; groupId: number };
+  | { kind: "group"; groupId: number }
+  | { kind: "saved" }
+  | { kind: "tag"; tag: string };
 
 /** Ô viết bài (lời nhắn và tối đa 4 ảnh), đặt trên đầu bảng tin; có groupId thì đăng vào nhóm đó. */
 export function FeedComposer({ groupId }: { groupId?: number } = {}) {
@@ -104,7 +106,17 @@ function useFeedQuery(source: FeedSource) {
     ...trpc.feed.group.infiniteQueryOptions({ groupId: source.kind === "group" ? source.groupId : 0 }, options),
     enabled: source.kind === "group",
   });
-  return source.kind === "home" ? home : source.kind === "explore" ? explore : source.kind === "group" ? group : account;
+  const saved = useInfiniteQuery({ ...trpc.feed.saved.infiniteQueryOptions({}, options), enabled: source.kind === "saved" });
+  const tag = useInfiniteQuery({
+    ...trpc.feed.tag.infiniteQueryOptions({ tag: source.kind === "tag" ? source.tag : "" }, options),
+    enabled: source.kind === "tag",
+  });
+  return source.kind === "home" ? home
+    : source.kind === "explore" ? explore
+      : source.kind === "group" ? group
+        : source.kind === "saved" ? saved
+          : source.kind === "tag" ? tag
+            : account;
 }
 
 export function FeedList({ source, signedIn }: { source: FeedSource; signedIn: boolean }) {

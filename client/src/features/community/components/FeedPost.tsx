@@ -3,12 +3,12 @@ import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-q
 import { Link } from "wouter";
 import { toast } from "sonner";
 import type { FeedAchievement, FeedMention, FeedReaction, FeedReactionCounts } from "@shared/feed";
-import { FEED_COMMENT_MAX, FEED_TEXT_MAX } from "@shared/feed";
+import { FEED_COMMENT_MAX, FEED_TEXT_MAX, splitFeedText } from "@shared/feed";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Dropdown, DropdownItem, MENU_ITEM_CLASS } from "@/components/ui/Dropdown";
 import { Input, Textarea } from "@/components/ui/FormControls";
-import { Flag, Flame, Medal, MessageCircle, MoreHorizontal, Pencil, Send, Trash2, Trophy } from "@/components/ui/Icon";
+import { Bookmark, BookmarkCheck, Flag, Flame, Link2, Medal, MessageCircle, MoreHorizontal, Pencil, Send, Share2, Trash2, Trophy } from "@/components/ui/Icon";
 import { PendingButton } from "@/components/ui/StudioUI";
 import { IconButton } from "@/components/ui/StudioButtons";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -24,6 +24,36 @@ import { ReactionButton, ReactionSummary } from "./FeedReactions";
 import { FeedSolveCard } from "./FeedSolve";
 import { PersonAvatar } from "./PersonAvatar";
 import { ReportDialog, type ReportTargetType } from "./ReportDialog";
+import { ChatTargetDialog, type ChatTarget } from "./Chat";
+
+export function communityPostHref(postId: number) {
+  return `/community/p/${postId}`;
+}
+
+export function communityTagHref(tag: string) {
+  return `/community/tag/${encodeURIComponent(tag)}`;
+}
+
+/** Lời nhắn của bài: hashtag dẫn tới trang hashtag, địa chỉ web mở tab mới. */
+export function FeedText({ text }: { text: string }) {
+  return (
+    <>
+      {splitFeedText(text).map((part, index) =>
+        "tag" in part ? (
+          <Link key={index} href={communityTagHref(part.tag)} className="font-semibold text-primary hover:underline">
+            {part.text}
+          </Link>
+        ) : "url" in part ? (
+          <a key={index} href={part.url} target="_blank" rel="noopener noreferrer nofollow ugc" className="break-all text-primary underline underline-offset-2">
+            {part.text}
+          </a>
+        ) : (
+          <span key={index}>{part.text}</span>
+        ),
+      )}
+    </>
+  );
+}
 
 type FeedAuthor = { id: number; displayName: string; avatarUrl: string | null };
 
@@ -47,6 +77,8 @@ export type FeedPostView = {
   canEdit?: boolean;
   /** Mình là tác giả, hoặc chủ nhóm/quản trị viên khi bài nằm trong nhóm. */
   canDelete?: boolean;
+  /** Mình đã lưu bài này để xem sau. */
+  saved?: boolean;
 };
 
 const ACHIEVEMENT_ICON = { pb: Trophy, competition: Medal, streak: Flame } as const;
@@ -70,6 +102,8 @@ function AchievementBlock({ achievement }: { achievement: FeedAchievement }) {
   );
 }
 
+type PostActions = { saved: boolean; onToggleSave: () => void; onCopyLink: () => void; onShare: () => void };
+
 function ItemMenu({
   id,
   label,
@@ -79,6 +113,7 @@ function ItemMenu({
   onEdit,
   onDelete,
   onReport,
+  post,
 }: {
   id: string;
   label: string;
@@ -88,9 +123,11 @@ function ItemMenu({
   onEdit?: () => void;
   onDelete: () => void;
   onReport: () => void;
+  /** Có ở bài viết (không có ở bình luận): lưu bài, chép đường dẫn, gửi vào tin nhắn. */
+  post?: PostActions;
 }) {
   const { t } = useLanguage();
-  if (!canEdit && !canDelete && !canReport) return null;
+  if (!canEdit && !canDelete && !canReport && !post) return null;
   return (
     <Dropdown
       id={id}
@@ -101,6 +138,22 @@ function ItemMenu({
       buttonClassName="size-8 shrink-0 px-0 py-0 coarse:size-11"
       button={<MoreHorizontal className="text-base" aria-hidden="true" />}
     >
+      {post ? (
+        <>
+          <DropdownItem className={MENU_ITEM_CLASS} onSelect={post.onToggleSave}>
+            {post.saved ? <BookmarkCheck className="text-base" aria-hidden="true" /> : <Bookmark className="text-base" aria-hidden="true" />}
+            {t(post.saved ? "feed.action.unsave" : "feed.action.savePost")}
+          </DropdownItem>
+          <DropdownItem className={MENU_ITEM_CLASS} onSelect={post.onShare}>
+            <Share2 className="text-base" aria-hidden="true" />
+            {t("feed.action.shareToChat")}
+          </DropdownItem>
+          <DropdownItem className={MENU_ITEM_CLASS} onSelect={post.onCopyLink}>
+            <Link2 className="text-base" aria-hidden="true" />
+            {t("feed.action.copyLink")}
+          </DropdownItem>
+        </>
+      ) : null}
       {canEdit && onEdit ? (
         <DropdownItem className={MENU_ITEM_CLASS} onSelect={onEdit}>
           <Pencil className="text-base" aria-hidden="true" />
@@ -373,7 +426,7 @@ function PostComments({ postId, signedIn }: { postId: number; signedIn: boolean 
   );
 }
 
-export function FeedPost({ post, signedIn }: { post: FeedPostView; signedIn: boolean }) {
+export function FeedPost({ post, signedIn, openComments = false }: { post: FeedPostView; signedIn: boolean; openComments?: boolean }) {
   const { t } = useLanguage();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
@@ -381,11 +434,38 @@ export function FeedPost({ post, signedIn }: { post: FeedPostView; signedIn: boo
     myReaction: post.myReaction ?? (post.likedByMe ? ("like" as const) : null),
     counts: post.reactions ?? { like: post.likeCount, haha: 0, wow: 0 },
   }));
-  const [showComments, setShowComments] = useState(false);
+  const [showComments, setShowComments] = useState(openComments);
+  const [saved, setSaved] = useState(post.saved ?? false);
+  const [sharing, setSharing] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [editing, setEditing] = useState(false);
   const [reporting, setReporting] = useState<ReportTargetType | null>(null);
   const name = post.author.displayName;
+
+  const save = useMutation(trpc.feed.save.mutationOptions({
+    onMutate: input => setSaved(input.saved),
+    onSuccess: result => {
+      toast.success(t(result.saved ? "feed.toast.saved" : "feed.toast.unsaved"));
+      void queryClient.invalidateQueries(trpc.feed.saved.pathFilter());
+    },
+    onError: (error, input) => {
+      setSaved(!input.saved);
+      toast.error(errorMessage(error, t));
+    },
+  }));
+  const postUrl = () => `${window.location.origin}${communityPostHref(post.id)}`;
+  const copyLink = () => {
+    void navigator.clipboard?.writeText(postUrl()).then(
+      () => toast.success(t("feed.toast.linkCopied")),
+      () => toast.error(t("chat.message.copyFailed")),
+    );
+  };
+  const direct = useMutation(trpc.chat.direct.mutationOptions());
+  const sendChat = useMutation(trpc.chat.send.mutationOptions());
+  const shareTo = async (target: ChatTarget) => {
+    const conversationId = "conversationId" in target ? target.conversationId : (await direct.mutateAsync({ accountId: target.accountId })).conversationId;
+    return sendChat.mutateAsync({ conversationId, content: postUrl() });
+  };
 
   const remove = useMutation(trpc.feed.delete.mutationOptions({
     onSuccess: () => {
@@ -422,6 +502,12 @@ export function FeedPost({ post, signedIn }: { post: FeedPostView; signedIn: boo
             onEdit={() => setEditing(true)}
             onDelete={() => setConfirmDelete(true)}
             onReport={() => setReporting("post")}
+            post={{
+              saved,
+              onToggleSave: () => save.mutate({ postId: post.id, saved: !saved }),
+              onCopyLink: copyLink,
+              onShare: () => setSharing(true),
+            }}
           />
         ) : null}
       </header>
@@ -432,7 +518,7 @@ export function FeedPost({ post, signedIn }: { post: FeedPostView; signedIn: boo
           <PostEditor post={post} onDone={() => setEditing(false)} />
         ) : (
           <>
-            {post.text ? <p className="m-0 whitespace-pre-line break-words text-sm text-ink">{post.text}</p> : null}
+            {post.text ? <p className="m-0 whitespace-pre-line break-words text-sm text-ink"><FeedText text={post.text} /></p> : null}
             {post.poll ? <FeedPollBlock postId={post.id} poll={post.poll} signedIn={signedIn} /> : null}
             <FeedImageGallery images={post.images ?? []} author={name} />
           </>
@@ -475,6 +561,14 @@ export function FeedPost({ post, signedIn }: { post: FeedPostView; signedIn: boo
       />
       {reporting ? (
         <ReportDialog open targetType={reporting} targetId={post.id} name={name} onClose={() => setReporting(null)} />
+      ) : null}
+      {sharing ? (
+        <ChatTargetDialog
+          title={t("feed.share.title")}
+          detail={t("feed.share.detail", { name })}
+          send={shareTo}
+          onClose={() => setSharing(false)}
+        />
       ) : null}
     </article>
   );

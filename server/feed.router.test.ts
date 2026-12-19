@@ -454,3 +454,44 @@ describe("attaching a solve", () => {
     expect(mocked.insertFeedPost).not.toHaveBeenCalled();
   });
 });
+
+describe("saved posts, hashtags and single posts", () => {
+  it("saves a post you can see and lists your saved posts", async () => {
+    await expect(caller(3).feed.save({ postId: 1, saved: true })).resolves.toEqual({ saved: true });
+    expect(mocked.setFeedSave).toHaveBeenCalledWith(3, 1, true);
+    mocked.findVisibleFeedPost.mockResolvedValue(null);
+    await expect(caller(3).feed.save({ postId: 1, saved: true })).rejects.toMatchObject({ code: "NOT_FOUND" });
+    await expect(caller(3).feed.save({ postId: 1, saved: false })).resolves.toEqual({ saved: false });
+    mocked.listFeedPosts.mockResolvedValue([postRow(7, { saved: true })]);
+    const page = await caller(3).feed.saved({});
+    expect(mocked.listFeedPosts).toHaveBeenCalledWith({ kind: "saved", viewerId: 3 }, null, 20);
+    expect(page.posts[0]).toMatchObject({ id: 7, saved: true });
+    await expect(caller(null).feed.saved({})).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+  });
+
+  it("lists posts for a hashtag, matching case and the # sign", async () => {
+    mocked.listFeedPosts.mockResolvedValue([postRow(8)]);
+    await caller(null).feed.tag({ tag: "#3x3OH" });
+    expect(mocked.listFeedPosts).toHaveBeenCalledWith({ kind: "tag", viewerId: null, tag: "3x3oh" }, null, 20);
+    await expect(caller(null).feed.tag({ tag: "a b" })).resolves.toEqual({ posts: [], nextCursor: null });
+    expect(mocked.listFeedPosts).toHaveBeenCalledTimes(1);
+  });
+
+  it("writes the hashtags of a new or edited post", async () => {
+    mocked.insertFeedPost.mockResolvedValue(30);
+    await caller(3).feed.create({ text: "Sub 9 rồi #3x3OH #cfop #CFOP" });
+    expect(mocked.replaceFeedTags).toHaveBeenCalledWith(30, ["3x3oh", "cfop"]);
+    mocked.findFeedPost.mockResolvedValue({ id: 30, accountId: 3, kind: "text", text: "Sub 9 rồi #3x3OH", hiddenAt: null } as never);
+    mocked.listFeedImages.mockResolvedValue(new Map());
+    await caller(3).feed.edit({ postId: 30, text: "Sub 9 rồi #4x4" });
+    expect(mocked.replaceFeedTags).toHaveBeenLastCalledWith(30, ["4x4"]);
+  });
+
+  it("opens one post by link, or says it is not there", async () => {
+    mocked.listFeedPosts.mockResolvedValue([postRow(9)]);
+    await expect(caller(null).feed.post({ postId: 9 })).resolves.toMatchObject({ id: 9 });
+    expect(mocked.listFeedPosts).toHaveBeenCalledWith({ kind: "post", viewerId: null, postId: 9 }, null, 1);
+    mocked.listFeedPosts.mockResolvedValue([]);
+    await expect(caller(null).feed.post({ postId: 9 })).rejects.toMatchObject({ code: "NOT_FOUND" });
+  });
+});
