@@ -20,6 +20,11 @@ export function localInputToMs(value: string): number | null {
   return Number.isFinite(ms) ? ms : null;
 }
 
+/** Tháng ngắn gọn trên ô ngày: "T12" tiếng Việt (tránh "tháng 12" xuống hai dòng), "Dec" tiếng Anh. */
+export function monthLabel(at: Date, language: string) {
+  return language === "en" ? at.toLocaleDateString("en-GB", { month: "short" }) : `T${at.getMonth() + 1}`;
+}
+
 function defaultStart(now = new Date()) {
   // Gợi ý 19:30 ngày mai, giờ mà người đi làm hay đi học thường rảnh.
   const next = new Date(now);
@@ -125,8 +130,8 @@ export function GroupEvents({ groupId, member }: { groupId: number; member: bool
             const at = new Date(event.startsAt);
             return (
               <li key={event.id} className="flex flex-wrap items-center gap-3 rounded-xl bg-surface-2 p-3">
-                <span className="grid w-12 shrink-0 place-items-center rounded-lg bg-primary-soft py-1 text-primary">
-                  <span className="text-xs font-semibold uppercase">{at.toLocaleDateString(locale, { month: "short" })}</span>
+                <span className="grid w-12 shrink-0 place-items-center rounded-lg bg-primary-soft py-1.5 text-primary">
+                  <span className="text-xs font-semibold">{monthLabel(at, language)}</span>
                   <span className="text-lg font-bold leading-none">{at.getDate()}</span>
                 </span>
                 <span className="min-w-0 flex-1">
@@ -145,7 +150,7 @@ export function GroupEvents({ groupId, member }: { groupId: number; member: bool
                     <span>{t("groups.events.going", { count: event.goingCount })}</span>
                   </span>
                 </span>
-                <span className="flex shrink-0 items-center gap-1">
+                <span className="flex shrink-0 items-center gap-1 max-sm:w-full max-sm:justify-end">
                   {member || event.going ? (
                     <Button
                       type="button"
