@@ -447,10 +447,14 @@ const openShare = async page => {
   await page.getByRole("menuitem", { name: "Gửi qua tin nhắn" }).click().catch(() => {});
   await page.waitForTimeout(1500);
 };
-await shot("phone-feed.png", "/community?tab=feed", { phone: true });
-await shot("phone-feed-menu.png", "/community?tab=feed", { phone: true, before: openPostMenu });
-await shot("phone-feed-share.png", "/community?tab=feed", { phone: true, before: openShare });
-await shot("phone-saved.png", "/community?tab=saved", { phone: true });
-await shot("phone-tag.png", "/community/tag/3x3oh", { phone: true });
-await shot("desk-post.png", "/community/p/101");
+const metrics = async page => {
+  const info = await page.evaluate(() => {
+    const list = document.querySelector('[role="tablist"]');
+    const last = list?.lastElementChild;
+    const r = el => el ? (({ left, right, width }) => ({ left, right, width }))(el.getBoundingClientRect()) : null;
+    return { scrollLeft: list?.scrollLeft, scrollWidth: list?.scrollWidth, clientWidth: list?.clientWidth, list: r(list), last: r(last), parent: r(list?.parentElement), docW: document.documentElement.scrollWidth, style: list ? getComputedStyle(list).cssText.length : 0, pad: list ? getComputedStyle(list).paddingRight : "" };
+  });
+  (await import("node:fs")).appendFileSync(`${OUT}/errors.txt`, `${MODE} ${JSON.stringify(info)}\n`);
+};
+await shot("phone-saved.png", "/community?tab=saved", { phone: true, before: metrics });
 await browser.close();
