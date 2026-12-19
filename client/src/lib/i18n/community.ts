@@ -473,6 +473,8 @@ export const communityWords: Dictionary = {
   "chat.pin.done": ["Đã ghim tin nhắn", "Message pinned"],
   "chat.pin.undone": ["Đã bỏ ghim tin nhắn", "Message unpinned"],
   "chat.pin.full": ["Đã ghim, tin ghim cũ nhất được bỏ để giữ 3 tin", "Pinned. The oldest pin was removed to keep 3"],
+  "chat.thread.newMessages": ["Tin mới", "New messages"],
+  "chat.thread.toNewest": ["Tin mới nhất", "Latest messages"],
   "chat.search.open": ["Tìm trong cuộc trò chuyện", "Search this conversation"],
   "chat.search.label": ["Tìm tin nhắn", "Search messages"],
   "chat.search.placeholder": ["Tìm tin nhắn", "Search messages"],

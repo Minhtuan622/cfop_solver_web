@@ -422,6 +422,14 @@ export async function markConversationRead(conversationId: number, accountId: nu
     .onDuplicateKeyUpdate({ set: { lastReadMessageId: sql`greatest(${cfopConversationReads.lastReadMessageId}, ${messageId})` } });
 }
 
+/** Tin cuối chính mình đã xem trong cuộc trò chuyện; 0 khi chưa xem tin nào. Đọc theo khoá chính. */
+export async function myLastRead(conversationId: number, accountId: number) {
+  const db = await requireDb();
+  const row = (await db.select({ id: cfopConversationReads.lastReadMessageId }).from(cfopConversationReads)
+    .where(and(eq(cfopConversationReads.conversationId, conversationId), eq(cfopConversationReads.accountId, accountId))).limit(1))[0];
+  return row?.id ?? 0;
+}
+
 /** Tin cuối mỗi người khác đã xem, bỏ qua người chặn mình hoặc bị mình chặn. */
 export async function otherReads(conversationId: number, viewerId: number) {
   const db = await requireDb();

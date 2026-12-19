@@ -77,6 +77,7 @@ beforeEach(() => {
   mocked.listMessageReactions.mockResolvedValue(new Map());
   mocked.listReplyPreviews.mockResolvedValue(new Map());
   mocked.listConversationPins.mockResolvedValue([]);
+  mocked.myLastRead.mockResolvedValue(0);
   mocked.ensureDirectConversation.mockResolvedValue(7);
   mocked.ensureGroupConversation.mockResolvedValue(8);
 });
@@ -462,5 +463,13 @@ describe("search", () => {
     expect(mocked.searchConversation).toHaveBeenCalledTimes(1);
     await expect(caller(4).chat.search({ conversationId: 8, query: "timer" })).rejects.toMatchObject({ code: "FORBIDDEN" });
     await expect(caller(3).chat.search({ conversationId: 7, query: "timer" })).rejects.toMatchObject({ code: "NOT_FOUND" });
+  });
+});
+
+describe("unread divider", () => {
+  it("tells the page where the viewer stopped reading", async () => {
+    mocked.myLastRead.mockResolvedValue(42);
+    expect((await caller(1).chat.thread({ conversationId: 7 })).lastRead).toBe(42);
+    expect(mocked.myLastRead).toHaveBeenCalledWith(7, 1);
   });
 });
