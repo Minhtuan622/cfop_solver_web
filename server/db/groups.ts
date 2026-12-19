@@ -1,5 +1,5 @@
-import { and, asc, desc, eq, inArray, like, sql } from "drizzle-orm";
-import { cfopAccounts, cfopGroupInvites, cfopGroupMembers, cfopGroups } from "../../drizzle/schema";
+import { and, asc, desc, eq, gte, inArray, like, sql } from "drizzle-orm";
+import { cfopAccounts, cfopGroupEventRsvps, cfopGroupEvents, cfopGroupInvites, cfopGroupMembers, cfopGroups } from "../../drizzle/schema";
 import { asGroupRole, asJoinPolicy, type GroupJoinPolicy, type GroupRole } from "../../shared/groups";
 import { requireDb } from "./core";
 import { recountGroupMembers } from "./counters";
@@ -229,4 +229,92 @@ export async function listGroupInvites(toAccountId: number) {
     .orderBy(desc(cfopGroupInvites.createdAt))
     .limit(20);
   return rows.map(row => ({ ...row, group: toSummary(row.group) }));
+}
+
+/** Buổi tập còn xem được: bắt đầu từ GROUP_EVENT_GRACE_MS trước tới mãi sau. */
+export const GROUP_EVENT_GRACE_MS = 3 * 60 * 60 * 1000;
+/** Số buổi tập sắp tới tối đa một nhóm được hẹn cùng lúc. */
+export const GROUP_EVENTS_UPCOMING_MAX = 20;
+
+export type GroupEventRow = {
+  id: number;
+  groupId: number;
+  title: string;
+  place: string;
+  startsAt: Date;
+  goingCount: number;
+  creator: { id: number; displayName: string };
+  going: boolean;
+};
+
+/** Buổi tập sắp tới của nhóm, gần nhất trước; đọc theo index (groupId, startsAt). */
+export async function listUpcomingGroupEvents(groupId: number, viewerId: number | null, now = new Date()): Promise<GroupEventRow[]> {
+  const db = await requireDb();
+  const rows = await db.select({
+    id: cfopGroupEvents.id,
+    groupId: cfopGroupEvents.groupId,
+    title: cfopGroupEvents.title,
+    place: cfopGroupEvents.place,
+    startsAt: cfopGroupEvents.startsAt,
+    goingCount: cfopGroupEvents.goingCount,
+    creator: { id: cfopAccounts.id, displayName: cfopAccounts.displayName },
+  })
+    .from(cfopGroupEvents)
+    .innerJoin(cfopAccounts, eq(cfopAccounts.id, cfopGroupEvents.creatorId))
+    .where(and(eq(cfopGroupEvents.groupId, groupId), gte(cfopGroupEvents.startsAt, new Date(now.getTime() - GROUP_EVENT_GRACE_MS))))
+    .orderBy(asc(cfopGroupEvents.startsAt), asc(cfopGroupEvents.id))
+    .limit(GROUP_EVENTS_UPCOMING_MAX);
+  const going = new Set<number>();
+  if (viewerId !== null && rows.length) {
+    const mine = await db.select({ eventId: cfopGroupEventRsvps.eventId }).from(cfopGroupEventRsvps)
+      .where(and(eq(cfopGroupEventRsvps.accountId, viewerId), inArray(cfopGroupEventRsvps.eventId, rows.map(row => row.id))));
+    for (const row of mine) going.add(row.eventId);
+  }
+  return rows.map(row => ({ ...row, goingCount: Math.max(0, row.goingCount), going: going.has(row.id) }));
+}
+
+export async function countUpcomingGroupEvents(groupId: number, now = new Date()) {
+  const db = await requireDb();
+  const [row] = await db.select({ n: sql<number>`count(*)` }).from(cfopGroupEvents)
+    .where(and(eq(cfopGroupEvents.groupId, groupId), gte(cfopGroupEvents.startsAt, now)));
+  return Number(row?.n ?? 0);
+}
+
+export async function insertGroupEvent(values: { groupId: number; creatorId: number; title: string; place: string; startsAt: Date }) {
+  const db = await requireDb();
+  return db.transaction(async tx => {
+    const [result] = await tx.insert(cfopGroupEvents).values({ ...values, goingCount: 1 });
+    const id = Number(result.insertId);
+    // Người hẹn tự tham gia buổi của mình.
+    await tx.insert(cfopGroupEventRsvps).values({ eventId: id, accountId: values.creatorId });
+    return id;
+  });
+}
+
+export async function findGroupEvent(eventId: number) {
+  const db = await requireDb();
+  return (await db.select().from(cfopGroupEvents).where(eq(cfopGroupEvents.id, eventId)).limit(1))[0] ?? null;
+}
+
+export async function deleteGroupEvent(eventId: number) {
+  const db = await requireDb();
+  await db.delete(cfopGroupEvents).where(eq(cfopGroupEvents.id, eventId));
+}
+
+/** Tham gia hay thôi tham gia; bộ đếm chỉ đổi khi trạng thái đổi thật. Trả về số người tham gia mới. */
+export async function setGroupEventRsvp(eventId: number, accountId: number, going: boolean) {
+  const db = await requireDb();
+  return db.transaction(async tx => {
+    const where = and(eq(cfopGroupEventRsvps.eventId, eventId), eq(cfopGroupEventRsvps.accountId, accountId));
+    const had = (await tx.select({ eventId: cfopGroupEventRsvps.eventId }).from(cfopGroupEventRsvps).where(where).for("update").limit(1)).length > 0;
+    if (had !== going) {
+      if (going) await tx.insert(cfopGroupEventRsvps).values({ eventId, accountId }).onDuplicateKeyUpdate({ set: { eventId } });
+      else await tx.delete(cfopGroupEventRsvps).where(where);
+      await tx.update(cfopGroupEvents)
+        .set({ goingCount: going ? sql`${cfopGroupEvents.goingCount} + 1` : sql`greatest(${cfopGroupEvents.goingCount} - 1, 0)` })
+        .where(eq(cfopGroupEvents.id, eventId));
+    }
+    const [row] = await tx.select({ goingCount: cfopGroupEvents.goingCount }).from(cfopGroupEvents).where(eq(cfopGroupEvents.id, eventId)).limit(1);
+    return Math.max(0, row?.goingCount ?? 0);
+  });
 }

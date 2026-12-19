@@ -8,6 +8,7 @@ import {
   COMMUNITY_TABS,
   ChatUnreadBadge,
   ConversationList,
+  ExploreFeed,
   FeedComposer,
   FeedList,
   FriendsLeaderboard,
@@ -112,10 +113,7 @@ function CommunityTabs({ signedIn }: { signedIn: boolean }) {
           ) : <SignInPrompt />
         ) : null}
         {tab === "explore" ? (
-          <div className="mx-auto flex max-w-2xl flex-col gap-3 sm:gap-4">
-            <TrendingTags layout="row" />
-            <FeedList source={{ kind: "explore" }} signedIn={signedIn} />
-          </div>
+          <ExploreFeed signedIn={signedIn} />
         ) : null}
         {tab === "friends" ? (
           signedIn ? (

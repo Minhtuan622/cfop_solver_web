@@ -160,7 +160,8 @@ export function ConversationList({ live }: { live: boolean }) {
         return (
           <li key={item.id}>
             <Link href={communityChatHref(item.id)} className="flex items-center gap-3 rounded-xl px-2 py-3 hover:bg-surface-2">
-              {item.kind === "group" ? <GroupAvatar name={title} /> : <PersonAvatar name={title} url={item.person?.avatarUrl} />}
+              {item.kind === "group" ? <GroupAvatar name={title} /> : <PersonAvatar name={title} url={item.person?.avatarUrl} online={item.online} />}
+              {item.online ? <span className="sr-only">{t("chat.online")}</span> : null}
               <span className="min-w-0 flex-1">
                 <span className="flex items-baseline gap-2">
                   <span className={cn("truncate text-sm text-ink", unread ? "font-bold" : "font-semibold")}>{title}</span>
@@ -1110,8 +1111,11 @@ export function ChatThread({
         <header className="flex items-center gap-3 bg-surface-2 px-4 py-3">
           {info.person ? (
             <Link href={communityProfileHref(info.person.id)} className="flex min-w-0 items-center gap-3 rounded-xl">
-              <PersonAvatar name={info.person.displayName} url={info.person.avatarUrl} />
-              <span className="truncate font-semibold text-ink">{info.person.displayName}</span>
+              <PersonAvatar name={info.person.displayName} url={info.person.avatarUrl} online={info.online} />
+              <span className="min-w-0">
+                <span className="block truncate font-semibold text-ink">{info.person.displayName}</span>
+                {info.online ? <span className="block text-xs text-muted">{t("chat.online")}</span> : null}
+              </span>
             </Link>
           ) : info.group ? (
             <Link href={communityGroupHref(info.group.id)} className="flex min-w-0 items-center gap-3 rounded-xl">

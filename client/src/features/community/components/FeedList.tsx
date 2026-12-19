@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import type { FeedSolveDetails } from "@shared/feed";
 import { FEED_TEXT_MAX } from "@shared/feed";
 import { Button } from "@/components/ui/Button";
-import { Textarea } from "@/components/ui/FormControls";
+import { Input, Textarea } from "@/components/ui/FormControls";
 import { Newspaper } from "@/components/ui/Icon";
 import { EmptyState, PendingButton, StatusFeedback } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -14,7 +14,8 @@ import { FeedPost } from "./FeedPost";
 import { FeedImagePicker, draftPayload, type DraftImage } from "./FeedImages";
 import { PollDraftEditor, PollToggle, pollPayload, pollReady } from "./FeedPoll";
 import { SolveDraftPicker, SolveToggle } from "./FeedSolve";
-import { TagSuggestions, useTagDraft } from "./FeedTags";
+import { TagSuggestions, TrendingTags, useTagDraft } from "./FeedTags";
+import { useDebounced } from "./FeedMentions";
 
 export type FeedSource =
   | { kind: "home" }
@@ -22,7 +23,8 @@ export type FeedSource =
   | { kind: "account"; accountId: number; self?: boolean }
   | { kind: "group"; groupId: number }
   | { kind: "saved" }
-  | { kind: "tag"; tag: string };
+  | { kind: "tag"; tag: string }
+  | { kind: "search"; query: string };
 
 /** Ô viết bài (lời nhắn và tối đa 4 ảnh), đặt trên đầu bảng tin; có groupId thì đăng vào nhóm đó. */
 export function FeedComposer({ groupId }: { groupId?: number } = {}) {
@@ -118,12 +120,17 @@ function useFeedQuery(source: FeedSource) {
     ...trpc.feed.tag.infiniteQueryOptions({ tag: source.kind === "tag" ? source.tag : "" }, options),
     enabled: source.kind === "tag",
   });
+  const search = useInfiniteQuery({
+    ...trpc.feed.search.infiniteQueryOptions({ query: source.kind === "search" ? source.query : "" }, options),
+    enabled: source.kind === "search",
+  });
   return source.kind === "home" ? home
     : source.kind === "explore" ? explore
       : source.kind === "group" ? group
         : source.kind === "saved" ? saved
           : source.kind === "tag" ? tag
-            : account;
+            : source.kind === "search" ? search
+              : account;
 }
 
 export function FeedList({ source, signedIn }: { source: FeedSource; signedIn: boolean }) {
@@ -154,6 +161,34 @@ export function FeedList({ source, signedIn }: { source: FeedSource; signedIn: b
           {t(feed.isFetchingNextPage ? "community.loading" : "feed.more")}
         </Button>
       ) : null}
+    </div>
+  );
+}
+
+/** Ô tìm bài trên tab Khám phá: gõ từ 2 chữ thì danh sách đổi thành kết quả tìm. */
+export function ExploreFeed({ signedIn }: { signedIn: boolean }) {
+  const { t } = useLanguage();
+  const [query, setQuery] = useState("");
+  const term = useDebounced(query.replace(/\s+/g, " ").trim(), 350);
+  const searching = term.length >= 2;
+  return (
+    <div className="mx-auto flex max-w-2xl flex-col gap-3 sm:gap-4">
+      <Input
+        type="search"
+        aria-label={t("feed.search.label")}
+        placeholder={t("feed.search.placeholder")}
+        maxLength={60}
+        value={query}
+        onChange={event => setQuery(event.target.value)}
+      />
+      {searching ? (
+        <FeedList source={{ kind: "search", query: term }} signedIn={signedIn} />
+      ) : (
+        <>
+          <TrendingTags layout="row" />
+          <FeedList source={{ kind: "explore" }} signedIn={signedIn} />
+        </>
+      )}
     </div>
   );
 }

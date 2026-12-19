@@ -44,6 +44,13 @@ import {
   updateGroup,
   type GroupSummary,
   type SocialPerson,
+  countUpcomingGroupEvents,
+  deleteGroupEvent,
+  findGroupEvent,
+  insertGroupEvent,
+  listUpcomingGroupEvents,
+  setGroupEventRsvp,
+  GROUP_EVENTS_UPCOMING_MAX,
 } from "../db";
 import { cfopAccountProcedure, publicProcedure, rateLimitMiddleware, router } from "../_core/trpc";
 import { queueNotification } from "../services/notifications";
@@ -80,6 +87,14 @@ const JOIN_FOR_CHALLENGE = "Hãy vào nhóm để tham gia thử thách tuần."
 const CHALLENGE_WEEK_CHANGED = "Tuần thử thách đã sang tuần mới, hãy giải lại với scramble mới.";
 const CHALLENGE_ALREADY = "Bạn đã nộp kết quả thử thách tuần này rồi.";
 const CHALLENGE_TOO_FAST = "Có lượt nhanh bất thường, bạn kiểm tra lại giúp nhé.";
+const JOIN_FOR_EVENT = "Hãy vào nhóm để hẹn hoặc tham gia buổi tập.";
+const EVENT_GONE = "Buổi tập này không còn nữa.";
+const EVENT_TIME = "Hãy chọn giờ bắt đầu trong vòng một năm tới.";
+const EVENT_LIMIT = "Nhóm đã có 20 buổi tập sắp tới, hãy đợi bớt rồi hẹn thêm.";
+const EVENT_NOT_YOURS = "Chỉ người hẹn, chủ nhóm và quản trị viên xoá được buổi tập.";
+
+/** Giờ bắt đầu của buổi tập phải trong khoảng này tính từ lúc hẹn. */
+export const GROUP_EVENT_MAX_AHEAD_MS = 365 * 24 * 60 * 60 * 1000;
 
 const OH_BOARD_SIZE = 20;
 const ohBoardCache = new TtlCache<{ total: number; rows: Awaited<ReturnType<typeof topGroupOhResults>> }>({ ttlMs: 15_000, maxEntries: 2_000 });
@@ -216,6 +231,73 @@ export const groupsRouter = router({
       })),
     };
   }),
+
+  /** Buổi tập sắp tới của nhóm, ai đọc được nhóm thì xem được. */
+  events: publicProcedure.input(groupInput).query(async ({ ctx, input }) => {
+    const viewerId = ctx.cfopAccount?.id ?? null;
+    const { role } = await requireReadable(input.groupId, viewerId);
+    const rows = await listUpcomingGroupEvents(input.groupId, viewerId);
+    return rows.map(row => ({
+      id: row.id,
+      title: row.title,
+      place: row.place,
+      startsAt: row.startsAt,
+      goingCount: row.goingCount,
+      going: row.going,
+      creator: row.creator,
+      canDelete: viewerId !== null && (row.creator.id === viewerId || canManageGroup(role)),
+    }));
+  }),
+
+  /** Thành viên hẹn một buổi tập; người hẹn tự tham gia. */
+  createEvent: cfopAccountProcedure
+    .input(groupInput.extend({
+      title: z.string().trim().min(2).max(80),
+      place: z.string().trim().max(120).default(""),
+      startsAt: z.number().int().positive(),
+    }))
+    .use(groupAction)
+    .mutation(async ({ ctx, input }) => {
+      const me = ctx.cfopAccount.id;
+      const { role } = await viewGroup(input.groupId, me);
+      if (!role) throw new TRPCError({ code: "FORBIDDEN", message: JOIN_FOR_EVENT });
+      const now = Date.now();
+      if (input.startsAt <= now || input.startsAt > now + GROUP_EVENT_MAX_AHEAD_MS)
+        throw new TRPCError({ code: "BAD_REQUEST", message: EVENT_TIME });
+      if ((await countUpcomingGroupEvents(input.groupId)) >= GROUP_EVENTS_UPCOMING_MAX)
+        throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: EVENT_LIMIT });
+      const id = await insertGroupEvent({ groupId: input.groupId, creatorId: me, title: input.title, place: input.place, startsAt: new Date(input.startsAt) });
+      return { id };
+    }),
+
+  /** Tham gia hay thôi tham gia một buổi tập của nhóm mình đang ở. */
+  rsvp: cfopAccountProcedure
+    .input(z.object({ eventId: z.number().int().positive(), going: z.boolean() }))
+    .use(groupAction)
+    .mutation(async ({ ctx, input }) => {
+      const me = ctx.cfopAccount.id;
+      const event = await findGroupEvent(input.eventId);
+      if (!event) throw new TRPCError({ code: "NOT_FOUND", message: EVENT_GONE });
+      // Thôi tham gia thì luôn được, kể cả khi đã rời nhóm.
+      if (input.going) {
+        const { role } = await viewGroup(event.groupId, me);
+        if (!role) throw new TRPCError({ code: "FORBIDDEN", message: JOIN_FOR_EVENT });
+      }
+      return { going: input.going, goingCount: await setGroupEventRsvp(event.id, me, input.going) };
+    }),
+
+  deleteEvent: cfopAccountProcedure
+    .input(z.object({ eventId: z.number().int().positive() }))
+    .use(groupAction)
+    .mutation(async ({ ctx, input }) => {
+      const me = ctx.cfopAccount.id;
+      const event = await findGroupEvent(input.eventId);
+      if (!event) throw new TRPCError({ code: "NOT_FOUND", message: EVENT_GONE });
+      if (event.creatorId !== me && !canManageGroup(await groupRole(event.groupId, me)))
+        throw new TRPCError({ code: "FORBIDDEN", message: EVENT_NOT_YOURS });
+      await deleteGroupEvent(event.id);
+      return { success: true } as const;
+    }),
 
   /** Nộp 5 lượt của tuần, mỗi tuần một lần như thi đấu thật. Kết quả hiện ở mọi nhóm mình đang ở. */
   submitOhWeek: cfopAccountProcedure
