@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Dropdown, DropdownItem, MENU_ITEM_CLASS } from "@/components/ui/Dropdown";
 import { Input, Textarea } from "@/components/ui/FormControls";
-import { Bookmark, BookmarkCheck, EyeOff, Flag, Flame, Link2, Medal, MessageCircle, MoreHorizontal, Pencil, Send, Share, Share2, Trash2, Trophy } from "@/components/ui/Icon";
+import { Bookmark, BookmarkCheck, EyeOff, Flag, Flame, Link2, Medal, MessageCircle, MoreHorizontal, Pencil, Pin, PinOff, Send, Share, Share2, Trash2, Trophy } from "@/components/ui/Icon";
 import { PendingButton } from "@/components/ui/StudioUI";
 import { IconButton } from "@/components/ui/StudioButtons";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -79,6 +79,10 @@ export type FeedPostView = {
   canDelete?: boolean;
   /** Mình đã lưu bài này để xem sau. */
   saved?: boolean;
+  /** Bài của mình trên trang cá nhân, ghim lên đầu được. */
+  canPin?: boolean;
+  /** Bài đang ghim, hiện ở đầu trang cá nhân. */
+  pinned?: boolean;
 };
 
 const ACHIEVEMENT_ICON = { pb: Trophy, competition: Medal, streak: Flame } as const;
@@ -111,6 +115,8 @@ type PostActions = {
   onSystemShare?: () => void;
   /** Không có ở bài của chính mình. */
   onHide?: () => void;
+  /** Chỉ có ở bài của mình trên trang cá nhân. */
+  pin?: { pinned: boolean; onToggle: () => void };
 };
 
 function ItemMenu({
@@ -161,6 +167,12 @@ function ItemMenu({
             <Link2 className="text-base" aria-hidden="true" />
             {t("feed.action.copyLink")}
           </DropdownItem>
+          {post.pin ? (
+            <DropdownItem className={MENU_ITEM_CLASS} onSelect={post.pin.onToggle}>
+              {post.pin.pinned ? <PinOff className="text-base" aria-hidden="true" /> : <Pin className="text-base" aria-hidden="true" />}
+              {t(post.pin.pinned ? "feed.action.unpin" : "feed.action.pin")}
+            </DropdownItem>
+          ) : null}
           {post.onSystemShare ? (
             <DropdownItem className={MENU_ITEM_CLASS} onSelect={post.onSystemShare}>
               <Share className="text-base" aria-hidden="true" />
@@ -319,11 +331,60 @@ function PostEditor({ post, onDone }: { post: FeedPostView; onDone: () => void }
   );
 }
 
+type CommentRow = { id: number; parentId: number | null };
+
+/**
+ * Xếp bình luận để hiện: mỗi bình luận gốc theo sau là các câu trả lời của nó. Câu trả lời mà bình luận gốc
+ * chưa tải tới (ở trang sau) hay đã bị xoá thì đứng riêng như một bình luận gốc, để không mất chữ.
+ */
+export function orderComments<T extends CommentRow>(rows: readonly T[]): { comment: T; reply: boolean }[] {
+  const ids = new Set(rows.map(row => row.id));
+  const replies = new Map<number, T[]>();
+  for (const row of rows) {
+    if (row.parentId !== null && ids.has(row.parentId)) replies.set(row.parentId, [...(replies.get(row.parentId) ?? []), row]);
+  }
+  const out: { comment: T; reply: boolean }[] = [];
+  for (const row of rows) {
+    if (row.parentId !== null && ids.has(row.parentId)) continue;
+    out.push({ comment: row, reply: false });
+    for (const child of replies.get(row.id) ?? []) out.push({ comment: child, reply: true });
+  }
+  return out;
+}
+
+/** Nút thích một bình luận, kèm số lượt thích. */
+function CommentLikeButton({ commentId, liked, count, signedIn }: { commentId: number; liked: boolean; count: number; signedIn: boolean }) {
+  const { t } = useLanguage();
+  const trpc = useTRPC();
+  const [state, setState] = useState({ liked, count });
+  const like = useMutation(trpc.feed.likeComment.mutationOptions({
+    onMutate: input => setState(previous => ({ liked: input.liked, count: Math.max(0, previous.count + (input.liked ? 1 : -1)) })),
+    onSuccess: result => setState({ liked: result.liked, count: result.likeCount }),
+    onError: (error, input) => {
+      setState(previous => ({ liked: !input.liked, count: Math.max(0, previous.count + (input.liked ? -1 : 1)) }));
+      toast.error(errorMessage(error, t));
+    },
+  }));
+  return (
+    <button
+      type="button"
+      aria-pressed={state.liked}
+      className={cn("inline-flex min-h-8 items-center gap-1 rounded-full px-1 text-xs font-semibold transition-colors hover:text-ink coarse:min-h-11", state.liked ? "text-primary" : "text-muted")}
+      disabled={like.isPending}
+      onClick={() => (signedIn ? like.mutate({ commentId, liked: !state.liked }) : requestSignIn())}
+    >
+      {t(state.liked ? "feed.comments.liked" : "feed.comments.like")}
+      {state.count > 0 ? <span className="font-emoji" aria-label={t("feed.comments.likeCount", { count: state.count })}>{`❤️ ${state.count}`}</span> : null}
+    </button>
+  );
+}
+
 function PostComments({ postId, signedIn }: { postId: number; signedIn: boolean }) {
   const { t } = useLanguage();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const draft = useMentionDraft();
+  const [replying, setReplying] = useState<{ rootId: number; name: string } | null>(null);
   const [deleting, setDeleting] = useState<number | null>(null);
   const [editing, setEditing] = useState<number | null>(null);
   const [reporting, setReporting] = useState<{ id: number; name: string } | null>(null);
@@ -335,6 +396,7 @@ function PostComments({ postId, signedIn }: { postId: number; signedIn: boolean 
   const send = useMutation(trpc.feed.comment.mutationOptions({
     onSuccess: () => {
       draft.reset();
+      setReplying(null);
       void refresh();
     },
     onError: error => toast.error(errorMessage(error, t)),
@@ -348,6 +410,17 @@ function PostComments({ postId, signedIn }: { postId: number; signedIn: boolean 
     onError: error => toast.error(errorMessage(error, t)),
   }));
   const rows = comments.data?.pages.flatMap(page => page.comments) ?? [];
+  const startReply = (comment: (typeof rows)[number]) => {
+    setReplying({ rootId: comment.parentId ?? comment.id, name: comment.author.displayName });
+    // Trả lời người khác thì nhắc tên sẵn để họ được báo; trả lời chính mình thì để trống.
+    if (!comment.mine) draft.load(`@${comment.author.displayName} `, [{ id: comment.author.id, name: comment.author.displayName }]);
+    requestAnimationFrame(() => {
+      const field = draft.ref.current;
+      if (!field) return;
+      field.focus();
+      field.setSelectionRange(field.value.length, field.value.length);
+    });
+  };
 
   return (
     <div className="mt-3 flex flex-col gap-3">
@@ -355,12 +428,13 @@ function PostComments({ postId, signedIn }: { postId: number; signedIn: boolean 
       {comments.isError ? <p className="m-0 text-sm text-danger">{errorMessage(comments.error, t)}</p> : null}
       {rows.length ? (
         <ul className="m-0 flex list-none flex-col gap-3 p-0">
-          {rows.map(comment => (
-            <li key={comment.id} className="flex items-start gap-2.5">
+          {orderComments(rows).map(({ comment, reply }) => (
+            <li key={comment.id} className={cn("flex items-start gap-2.5", reply && "pl-10")}>
               <Link href={`/community/u/${comment.author.id}`} className="shrink-0 rounded-full">
-                <PersonAvatar name={comment.author.displayName} url={comment.author.avatarUrl} className="size-8 text-xs" />
+                <PersonAvatar name={comment.author.displayName} url={comment.author.avatarUrl} className={reply ? "size-7 text-[0.65rem]" : "size-8 text-xs"} />
               </Link>
-              <div className="min-w-0 flex-1 rounded-xl bg-surface-2 px-3 py-2">
+              <div className="min-w-0 flex-1">
+              <div className="rounded-xl bg-surface-2 px-3 py-2">
                 <div className="flex items-baseline gap-2">
                   <Link href={`/community/u/${comment.author.id}`} className="truncate text-sm font-semibold text-ink hover:underline">
                     {comment.author.displayName}
@@ -372,6 +446,21 @@ function PostComments({ postId, signedIn }: { postId: number; signedIn: boolean 
                 ) : (
                   <p className="m-0 whitespace-pre-line break-words text-sm text-ink"><MentionText text={comment.content} mentions={comment.mentions} /></p>
                 )}
+              </div>
+              {editing !== comment.id ? (
+                <div className="flex items-center gap-2 px-2">
+                  <CommentLikeButton commentId={comment.id} liked={comment.likedByMe} count={comment.likeCount} signedIn={signedIn} />
+                  {signedIn ? (
+                    <button
+                      type="button"
+                      className="inline-flex min-h-8 items-center rounded-full px-1 text-xs font-semibold text-muted transition-colors hover:text-ink coarse:min-h-11"
+                      onClick={() => startReply(comment)}
+                    >
+                      {t("feed.comments.reply")}
+                    </button>
+                  ) : null}
+                </div>
+              ) : null}
               </div>
               {signedIn && editing !== comment.id ? (
                 <ItemMenu
@@ -396,13 +485,30 @@ function PostComments({ postId, signedIn }: { postId: number; signedIn: boolean 
           {t("feed.comments.more")}
         </Button>
       ) : null}
+      {signedIn && replying ? (
+        <p className="m-0 flex items-center gap-2 text-xs text-muted">
+          <span className="min-w-0 truncate">{t("feed.comments.replyingTo", { name: replying.name })}</span>
+          <Button
+            type="button"
+            variant="link"
+            size="plain"
+            className="text-xs"
+            onClick={() => {
+              setReplying(null);
+              draft.reset();
+            }}
+          >
+            {t("common.cancel")}
+          </Button>
+        </p>
+      ) : null}
       {signedIn ? (
         <form
           className="flex items-center gap-2"
           onSubmit={event => {
             event.preventDefault();
             const content = draft.value.trim();
-            if (content) send.mutate({ postId, content, mentions: draft.mentionIds() });
+            if (content) send.mutate({ postId, content, mentions: draft.mentionIds(), parentId: replying?.rootId ?? null });
           }}
         >
           <div className="relative min-w-0 flex-1">
@@ -488,6 +594,13 @@ export function FeedPost({ post, signedIn, openComments = false }: { post: FeedP
     });
   };
   const [hidden, setHidden] = useState(false);
+  const pin = useMutation(trpc.feed.pin.mutationOptions({
+    onSuccess: result => {
+      toast.success(t(result.pinned ? "feed.toast.pinned" : "feed.toast.unpinned"));
+      void queryClient.invalidateQueries(trpc.feed.account.pathFilter());
+    },
+    onError: error => toast.error(errorMessage(error, t)),
+  }));
   const hide = useMutation(trpc.feed.hide.mutationOptions({
     onMutate: input => setHidden(input.hidden),
     onError: (error, input) => {
@@ -543,7 +656,15 @@ export function FeedPost({ post, signedIn, openComments = false }: { post: FeedP
           >
             {name}
           </Link>
-          <PostedTime at={post.createdAt} editedAt={post.editedAt} className="block" />
+          <span className="flex flex-wrap items-center gap-x-2">
+            <PostedTime at={post.createdAt} editedAt={post.editedAt} />
+            {post.pinned ? (
+              <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary">
+                <Pin className="text-sm" aria-hidden="true" />
+                {t("feed.pinned")}
+              </span>
+            ) : null}
+          </span>
         </div>
         {signedIn && !editing ? (
           <ItemMenu
@@ -562,6 +683,7 @@ export function FeedPost({ post, signedIn, openComments = false }: { post: FeedP
               onShare: () => setSharing(true),
               onSystemShare: canSystemShare ? systemShare : undefined,
               onHide: post.mine || openComments ? undefined : () => hide.mutate({ postId: post.id, hidden: true }),
+              pin: post.canPin ? { pinned: post.pinned ?? false, onToggle: () => pin.mutate({ postId: post.id, pinned: !post.pinned }) } : undefined,
             }}
           />
         ) : null}

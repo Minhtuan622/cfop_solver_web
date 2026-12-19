@@ -161,7 +161,7 @@ export async function listNotifications(accountId: number, limit = NOTIFICATION_
     })
     .from(n)
     .innerJoin(cfopAccounts, eq(cfopAccounts.id, n.actorId))
-    .leftJoin(cfopFeedPosts, and(inArray(n.kind, ["like", "comment", "mention"]), eq(cfopFeedPosts.id, n.refId)))
+    .leftJoin(cfopFeedPosts, and(inArray(n.kind, ["like", "comment", "reply", "mention"]), eq(cfopFeedPosts.id, n.refId)))
     .leftJoin(cfopConversations, and(inArray(n.kind, ["message", "chat_mention"]), eq(cfopConversations.id, n.refId)))
     .leftJoin(cfopGroups, or(
       and(eq(n.kind, "group_invite"), eq(cfopGroups.id, n.refId)),
@@ -175,7 +175,7 @@ export async function listNotifications(accountId: number, limit = NOTIFICATION_
   const items: NotificationItem[] = [];
   for (const row of rows) {
     if (!isNotificationKind(row.kind)) continue;
-    if ((row.kind === "like" || row.kind === "comment" || row.kind === "mention") && (row.postId === null || row.postHidden !== null)) continue;
+    if ((row.kind === "like" || row.kind === "comment" || row.kind === "reply" || row.kind === "mention") && (row.postId === null || row.postHidden !== null)) continue;
     if ((row.kind === "message" || row.kind === "chat_mention") && row.conversationId === null) continue;
     if (row.kind === "group_invite" && row.groupId === null) continue;
     if (row.kind === "room_invite" && row.roomCode === null) continue;
@@ -192,6 +192,7 @@ export async function listNotifications(accountId: number, limit = NOTIFICATION_
       read: row.readAt !== null,
       actor: row.actor,
       ref: {
+        postId: row.postId ?? null,
         postGroupId: row.postGroupId ?? null,
         postAuthorId: row.postAuthorId ?? null,
         groupId: row.groupId ?? null,

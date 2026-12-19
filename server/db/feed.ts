@@ -2,6 +2,7 @@ import { and, desc, eq, gte, inArray, isNotNull, isNull, like, lt, or, sql, type
 import type { SubqueryWithSelection } from "drizzle-orm/mysql-core";
 import {
   cfopAccounts,
+  cfopFeedCommentLikes,
   cfopFeedComments,
   cfopFeedHiddenPosts,
   cfopFeedLikes,
@@ -154,6 +155,8 @@ export type FeedImageRow = { id: number; token: string; width: number; height: n
 export type FeedPostRow = {
   id: number;
   kind: string;
+  /** Nhóm của bài; null là bài trên trang cá nhân. */
+  groupId: number | null;
   details: unknown;
   text: string;
   createdAt: Date;
@@ -181,6 +184,7 @@ export async function listFeedPosts(scope: FeedScope, cursor: number | null, lim
   const rows = await db.select({
     id: cfopFeedPosts.id,
     kind: cfopFeedPosts.kind,
+    groupId: cfopFeedPosts.groupId,
     details: cfopFeedPosts.details,
     text: cfopFeedPosts.text,
     createdAt: cfopFeedPosts.createdAt,
@@ -511,8 +515,12 @@ export async function setFeedReaction(postId: number, accountId: number, reactio
 export type FeedCommentRow = {
   id: number;
   postId: number;
+  /** Bình luận gốc mà bình luận này trả lời; null là bình luận gốc. */
+  parentId: number | null;
   content: string;
   mentions: FeedMention[];
+  likeCount: number;
+  likedByMe: boolean;
   createdAt: Date;
   editedAt: Date | null;
   author: { id: number; displayName: string; avatarUrl: string; wcaId: string | null; isPrivate: boolean };
@@ -524,8 +532,10 @@ export async function listFeedComments(postId: number, viewerId: number | null, 
   const rows = await db.select({
     id: cfopFeedComments.id,
     postId: cfopFeedComments.postId,
+    parentId: cfopFeedComments.parentId,
     content: cfopFeedComments.content,
     mentions: cfopFeedComments.mentions,
+    likeCount: cfopFeedComments.likeCount,
     createdAt: cfopFeedComments.createdAt,
     editedAt: cfopFeedComments.editedAt,
     author: authorSelect,
@@ -541,7 +551,52 @@ export async function listFeedComments(postId: number, viewerId: number | null, 
     ))
     .orderBy(cfopFeedComments.id)
     .limit(limit);
-  return rows.map(row => ({ ...row, mentions: parseFeedMentions(row.mentions) }));
+  const liked = await listMyCommentLikes(rows.map(row => row.id), viewerId);
+  return rows.map(row => ({
+    ...row,
+    mentions: parseFeedMentions(row.mentions),
+    likeCount: Math.max(0, row.likeCount),
+    likedByMe: liked.has(row.id),
+  }));
+}
+
+/** Bình luận nào trong danh sách người xem đã thích, đọc theo khoá chính một lần cho cả trang. */
+export async function listMyCommentLikes(commentIds: readonly number[], viewerId: number | null) {
+  if (!commentIds.length || viewerId === null) return new Set<number>();
+  const db = await requireDb();
+  const rows = await db.select({ commentId: cfopFeedCommentLikes.commentId }).from(cfopFeedCommentLikes)
+    .where(and(eq(cfopFeedCommentLikes.accountId, viewerId), inArray(cfopFeedCommentLikes.commentId, [...commentIds])));
+  return new Set(rows.map(row => row.commentId));
+}
+
+/** Thích hay bỏ thích một bình luận; bộ đếm chỉ đổi khi trạng thái đổi thật. Trả về số lượt thích mới. */
+export async function setCommentLike(commentId: number, accountId: number, liked: boolean) {
+  const db = await requireDb();
+  return db.transaction(async tx => {
+    const where = and(eq(cfopFeedCommentLikes.commentId, commentId), eq(cfopFeedCommentLikes.accountId, accountId));
+    const had = (await tx.select({ commentId: cfopFeedCommentLikes.commentId }).from(cfopFeedCommentLikes).where(where).for("update").limit(1)).length > 0;
+    if (had !== liked) {
+      if (liked) await tx.insert(cfopFeedCommentLikes).values({ commentId, accountId }).onDuplicateKeyUpdate({ set: { commentId } });
+      else await tx.delete(cfopFeedCommentLikes).where(where);
+      await tx.update(cfopFeedComments)
+        .set({ likeCount: liked ? sql`${cfopFeedComments.likeCount} + 1` : sql`greatest(${cfopFeedComments.likeCount} - 1, 0)` })
+        .where(eq(cfopFeedComments.id, commentId));
+    }
+    const [row] = await tx.select({ likeCount: cfopFeedComments.likeCount }).from(cfopFeedComments).where(eq(cfopFeedComments.id, commentId)).limit(1);
+    return Math.max(0, row?.likeCount ?? 0);
+  });
+}
+
+/** Ghim (hay bỏ ghim, với null) một bài lên đầu trang cá nhân. */
+export async function setPinnedPost(accountId: number, postId: number | null) {
+  const db = await requireDb();
+  await db.update(cfopAccounts).set({ pinnedPostId: postId }).where(eq(cfopAccounts.id, accountId));
+}
+
+export async function findPinnedPostId(accountId: number) {
+  const db = await requireDb();
+  const [row] = await db.select({ pinnedPostId: cfopAccounts.pinnedPostId }).from(cfopAccounts).where(eq(cfopAccounts.id, accountId)).limit(1);
+  return row?.pinnedPostId ?? null;
 }
 
 /** Tên hiện tại của những người được nhắc (bỏ tài khoản bị khoá hay không còn). */
@@ -579,7 +634,7 @@ export async function findFeedComment(commentId: number) {
   return (await db.select().from(cfopFeedComments).where(eq(cfopFeedComments.id, commentId)).limit(1))[0] ?? null;
 }
 
-export async function insertFeedComment(values: { postId: number; accountId: number; content: string; mentions?: readonly FeedMention[] }) {
+export async function insertFeedComment(values: { postId: number; accountId: number; content: string; mentions?: readonly FeedMention[]; parentId?: number | null }) {
   const db = await requireDb();
   const [result] = await db.insert(cfopFeedComments).values({ ...values, mentions: values.mentions?.length ? values.mentions : null });
   await recountPostComments([values.postId]);

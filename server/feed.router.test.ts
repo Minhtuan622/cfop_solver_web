@@ -530,3 +530,66 @@ describe("hiding posts and hashtag suggestions", () => {
     await expect(caller(null).feed.tagSuggest({ query: "cf" })).rejects.toMatchObject({ code: "UNAUTHORIZED" });
   });
 });
+
+describe("comment replies, comment likes and pinned posts", () => {
+  const comment = (extra: Record<string, unknown> = {}) =>
+    ({ id: 50, postId: 1, accountId: 6, parentId: null, hiddenAt: null, content: "Hay quá", mentions: null, ...extra }) as never;
+
+  it("attaches a reply to the first comment and tells its author", async () => {
+    mocked.findFeedComment.mockResolvedValue(comment());
+    mocked.insertFeedComment.mockResolvedValue(51);
+    await expect(caller(3).feed.comment({ postId: 1, content: "Cảm ơn nha", parentId: 50 })).resolves.toEqual({ id: 51, parentId: 50 });
+    expect(mocked.insertFeedComment).toHaveBeenCalledWith(expect.objectContaining({ postId: 1, accountId: 3, parentId: 50 }));
+    expect(queueNotification).toHaveBeenCalledWith(expect.objectContaining({ kind: "reply", recipients: [6], refId: 1 }));
+  });
+
+  it("keeps replies one level deep and refuses a comment from another post", async () => {
+    mocked.findFeedComment.mockResolvedValue(comment({ id: 52, parentId: 50 }));
+    mocked.insertFeedComment.mockResolvedValue(53);
+    await caller(3).feed.comment({ postId: 1, content: "Đồng ý", parentId: 52 });
+    expect(mocked.insertFeedComment).toHaveBeenLastCalledWith(expect.objectContaining({ parentId: 50 }));
+    mocked.findFeedComment.mockResolvedValue(comment({ postId: 2 }));
+    await expect(caller(3).feed.comment({ postId: 1, content: "Lạc chỗ", parentId: 50 })).rejects.toMatchObject({ code: "NOT_FOUND" });
+  });
+
+  it("does not send a reply notice to the post author, who already gets the comment notice", async () => {
+    mocked.findFeedComment.mockResolvedValue(comment({ accountId: 5 }));
+    mocked.findVisibleFeedPost.mockResolvedValue({ id: 1, accountId: 5 });
+    mocked.insertFeedComment.mockResolvedValue(54);
+    await caller(3).feed.comment({ postId: 1, content: "Ừ", parentId: 50 });
+    expect(vi.mocked(queueNotification).mock.calls.map(([event]) => event.kind)).toEqual(["comment"]);
+  });
+
+  it("likes and unlikes a comment", async () => {
+    mocked.findFeedComment.mockResolvedValue(comment());
+    mocked.setCommentLike.mockResolvedValue(4);
+    await expect(caller(3).feed.likeComment({ commentId: 50, liked: true })).resolves.toEqual({ liked: true, likeCount: 4 });
+    expect(mocked.setCommentLike).toHaveBeenCalledWith(50, 3, true);
+    mocked.findVisibleFeedPost.mockResolvedValue(null);
+    await expect(caller(3).feed.likeComment({ commentId: 50, liked: true })).rejects.toMatchObject({ code: "NOT_FOUND" });
+    mocked.setCommentLike.mockResolvedValue(3);
+    await expect(caller(3).feed.likeComment({ commentId: 50, liked: false })).resolves.toEqual({ liked: false, likeCount: 3 });
+  });
+
+  it("pins only your own profile post, and shows it first on your profile", async () => {
+    mocked.findFeedPost.mockResolvedValue({ id: 9, accountId: 3, groupId: null, hiddenAt: null } as never);
+    await expect(caller(3).feed.pin({ postId: 9, pinned: true })).resolves.toEqual({ pinned: true });
+    expect(mocked.setPinnedPost).toHaveBeenCalledWith(3, 9);
+    await expect(caller(4).feed.pin({ postId: 9, pinned: true })).rejects.toMatchObject({ code: "NOT_FOUND" });
+    mocked.findFeedPost.mockResolvedValue({ id: 9, accountId: 3, groupId: 7, hiddenAt: null } as never);
+    await expect(caller(3).feed.pin({ postId: 9, pinned: true })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+
+    mocked.findPinnedPostId.mockResolvedValue(9);
+    const own = { ...author, id: 3 };
+    mocked.listFeedPosts.mockImplementation(async scope =>
+      scope.kind === "post" ? [postRow(9, { author: own, groupId: null })] : [postRow(12, { author: own, groupId: null }), postRow(9, { author: own, groupId: null })]);
+    const page = await caller(null).feed.account({ accountId: 3 });
+    expect(page.posts.map(post => [post.id, post.pinned])).toEqual([[9, true], [12, false]]);
+    await caller(null).feed.account({ accountId: 3, cursor: 12 });
+    expect(mocked.findPinnedPostId).toHaveBeenCalledTimes(1);
+
+    mocked.findPinnedPostId.mockResolvedValue(9);
+    await expect(caller(3).feed.pin({ postId: 9, pinned: false })).resolves.toEqual({ pinned: false });
+    expect(mocked.setPinnedPost).toHaveBeenLastCalledWith(3, null);
+  });
+});
