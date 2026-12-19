@@ -590,6 +590,8 @@ export function ChatThread({
   const [activeId, setActiveId] = useState<number | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const stickToBottom = useRef(true);
+  // Đang cuộn mượt tới một tin: tạm không coi là đang ở cuối, kẻo khung đổi cỡ giữa chừng kéo tuột về cuối.
+  const jumpingUntil = useRef(0);
   const lastMarked = useRef(0);
 
   const ordered = useMemo<ChatMessage[]>(
@@ -744,6 +746,7 @@ export function ChatThread({
       return;
     }
     stickToBottom.current = false;
+    jumpingUntil.current = Date.now() + 1200;
     // Chỉ cuộn khung tin, không cuộn cả trang (scrollIntoView đẩy luôn đầu trang chat ra khỏi màn hình trên điện thoại).
     const list = listRef.current;
     if (list) {
@@ -755,7 +758,7 @@ export function ChatThread({
 
   const onScroll = () => {
     const list = listRef.current;
-    if (!list) return;
+    if (!list || Date.now() < jumpingUntil.current) return;
     stickToBottom.current = list.scrollHeight - list.scrollTop - list.clientHeight < 80;
   };
 
@@ -837,7 +840,8 @@ export function ChatThread({
           onClose={() => setSearching(false)}
           onPick={messageId => {
             setSearching(false);
-            void jumpTo(messageId);
+            // Đợi ô tìm đóng và khung tin giãn ra rồi mới tính chỗ cuộn tới.
+            window.requestAnimationFrame(() => void jumpTo(messageId));
           }}
         />
       ) : null}
