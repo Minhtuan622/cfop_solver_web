@@ -20,6 +20,9 @@ import {
   insertChatMessage,
   isBlockedEitherWay,
   listChatMessages,
+  listConversationPins,
+  pinChatMessage,
+  unpinChatMessage,
   listMessageReactions,
   listReplyPreviews,
   setMessageReaction,
@@ -39,6 +42,7 @@ import { cfopAccountProcedure, rateLimitMiddleware, router } from "../_core/trpc
 import { publishChatEvent } from "../services/chatEventBus";
 import { queueNotification } from "../services/notifications";
 import { notificationGroupKey } from "../../shared/notifications";
+import { canManageGroup, type GroupRole } from "../../shared/groups";
 import { FEED_IMAGE_MAX_DATA_URL_LENGTH, FEED_MENTIONS_MAX, FEED_REACTIONS, emptyReactionCounts, mentionsInText, type FeedMention } from "../../shared/feed";
 import { FEED_IMAGE_INVALID_MESSAGE, FEED_IMAGE_TOO_LARGE_MESSAGE, checkFeedImage, newFeedImageToken } from "../services/feedImage";
 import { storeImage } from "../services/imageStore";
@@ -55,6 +59,8 @@ const RECALL_NOT_YOURS = "Bạn chỉ thu hồi được tin nhắn của mình.
 const RECALL_ALREADY = "Tin nhắn này đã được thu hồi.";
 const REACT_GONE = "Tin nhắn này không còn để thả cảm xúc.";
 const REPLY_GONE = "Tin nhắn bạn trả lời không còn nữa.";
+const PIN_NOT_ALLOWED = "Chỉ chủ nhóm và quản trị viên mới ghim được tin trong nhóm.";
+const PIN_GONE = "Tin nhắn này không còn để ghim.";
 
 const chatWrite = rateLimitMiddleware("chatWrite", () => "");
 const chatTyping = rateLimitMiddleware("chatTyping", () => "");
@@ -106,7 +112,19 @@ type ChatAccess = {
   kind: ChatKind;
   other: (SocialPerson & { canSend: boolean }) | null;
   group: { id: number; name: string; memberCount: number } | null;
+  /** Vai trò của mình trong nhóm; chat hai người thì rỗng. */
+  role: GroupRole | null;
 };
+
+/** Chat hai người thì cả hai ghim được; chat nhóm chỉ chủ nhóm và quản trị viên. */
+function canPin(access: ChatAccess) {
+  return access.kind === "direct" || canManageGroup(access.role);
+}
+
+function presentPin(pin: { id: number; author: { id: number; displayName: string }; content: string; hasImage: boolean; pinnedAt: Date }) {
+  const content = pin.content.length > CHAT_REPLY_PREVIEW_MAX ? `${pin.content.slice(0, CHAT_REPLY_PREVIEW_MAX - 1)}…` : pin.content;
+  return { id: pin.id, author: pin.author, content, hasImage: pin.hasImage, pinnedAt: pin.pinnedAt };
+}
 
 /**
  * Mở một cuộc trò chuyện như người xem thấy: chat hai người mà chặn nhau thì coi như không có,
@@ -118,8 +136,9 @@ async function accessConversation(conversationId: number, me: number): Promise<C
   if (conversation.kind === "group") {
     const group = conversation.groupId != null ? await findGroup(conversation.groupId) : null;
     if (!group) throw new TRPCError({ code: "NOT_FOUND", message: CONVERSATION_NOT_FOUND });
-    if (!(await groupRole(group.id, me))) throw new TRPCError({ code: "FORBIDDEN", message: GROUP_MEMBERS_ONLY });
-    return { conversation, kind: "group", other: null, group: { id: group.id, name: group.name, memberCount: group.memberCount } };
+    const role = await groupRole(group.id, me);
+    if (!role) throw new TRPCError({ code: "FORBIDDEN", message: GROUP_MEMBERS_ONLY });
+    return { conversation, kind: "group", other: null, group: { id: group.id, name: group.name, memberCount: group.memberCount }, role };
   }
   if (conversation.accountA !== me && conversation.accountB !== me)
     throw new TRPCError({ code: "NOT_FOUND", message: CONVERSATION_NOT_FOUND });
@@ -137,7 +156,7 @@ async function accessConversation(conversationId: number, me: number): Promise<C
     isPrivate: Boolean(account.isPrivate),
     canSend,
   };
-  return { conversation, kind: "direct", other, group: null };
+  return { conversation, kind: "direct", other, group: null, role: null };
 }
 
 export const chatRouter = router({
@@ -194,7 +213,11 @@ export const chatRouter = router({
   thread: cfopAccountProcedure.input(conversationInput).query(async ({ ctx, input }) => {
     const me = ctx.cfopAccount.id;
     const access = await accessConversation(input.conversationId, me);
-    const [reads, mute] = await Promise.all([otherReads(input.conversationId, me), conversationMute(input.conversationId, me)]);
+    const [reads, mute, pins] = await Promise.all([
+      otherReads(input.conversationId, me),
+      conversationMute(input.conversationId, me),
+      listConversationPins(input.conversationId, me),
+    ]);
     return {
       id: access.conversation.id,
       kind: access.kind,
@@ -204,6 +227,8 @@ export const chatRouter = router({
       reads: reads.map(read => read.lastReadMessageId),
       muted: mute != null,
       mutedUntil: mute?.until ?? null,
+      pins: pins.map(presentPin),
+      canPin: canPin(access),
     };
   }),
 
@@ -231,10 +256,12 @@ export const chatRouter = router({
       await accessConversation(input.conversationId, me);
       const rows = await listChatMessages(input.conversationId, me, input.cursor ?? null, CHAT_PAGE_SIZE);
       const visible = rows.filter(row => !row.hidden && !row.recalled);
-      const [reactions, replies] = await Promise.all([
+      const [reactions, replies, pins] = await Promise.all([
         listMessageReactions(visible.map(row => row.id), me),
         listReplyPreviews(input.conversationId, visible.flatMap(row => (row.replyToId ? [row.replyToId] : [])), me),
+        listConversationPins(input.conversationId, me),
       ]);
+      const pinned = new Set(pins.map(pin => pin.id));
       return {
         messages: rows.map(row => ({
           id: row.id,
@@ -250,6 +277,7 @@ export const chatRouter = router({
           replyTo: presentReply(row.hidden || row.recalled || !row.replyToId ? null : replies.get(row.replyToId) ?? null),
           mentions: row.mentions,
           mentionsMe: row.mentions.some(mention => mention.id === me),
+          pinned: pinned.has(row.id),
         })),
         nextCursor: rows.length === CHAT_PAGE_SIZE ? rows[rows.length - 1]!.id : null,
       };
@@ -348,6 +376,31 @@ export const chatRouter = router({
       await setMessageReaction(message.id, me, input.reaction);
       publishChatEvent(await conversationAudience(access.conversation), "message", message.conversationId);
       return { success: true } as const;
+    }),
+
+  /**
+   * Ghim một tin lên đầu cuộc trò chuyện hoặc bỏ ghim. Chat hai người thì ai cũng ghim được,
+   * chat nhóm chỉ chủ nhóm và quản trị viên. Ghim quá CHAT_PINS_MAX tin thì tin ghim cũ nhất tự bỏ.
+   */
+  pin: cfopAccountProcedure
+    .input(z.object({ messageId: z.number().int().positive(), pinned: z.boolean() }))
+    .use(chatWrite)
+    .mutation(async ({ ctx, input }) => {
+      const me = ctx.cfopAccount.id;
+      const message = await findChatMessage(input.messageId);
+      if (!message) throw new TRPCError({ code: "NOT_FOUND", message: RECALL_NOT_FOUND });
+      const access = await accessConversation(message.conversationId, me);
+      if (message.accountId !== me && (await isBlockedEitherWay(me, message.accountId)))
+        throw new TRPCError({ code: "NOT_FOUND", message: RECALL_NOT_FOUND });
+      if (!canPin(access)) throw new TRPCError({ code: "FORBIDDEN", message: PIN_NOT_ALLOWED });
+      if (input.pinned) {
+        if (message.hiddenAt || message.recalledAt) throw new TRPCError({ code: "BAD_REQUEST", message: PIN_GONE });
+        await pinChatMessage({ id: message.id, conversationId: message.conversationId }, me);
+      } else {
+        await unpinChatMessage(message.id);
+      }
+      publishChatEvent(await conversationAudience(access.conversation), "message", message.conversationId);
+      return { pinned: input.pinned };
     }),
 
   /** Báo cho những người khác trong cuộc trò chuyện là mình đang nhập. Không ghi gì vào cơ sở dữ liệu. */

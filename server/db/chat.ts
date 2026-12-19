@@ -7,13 +7,14 @@ import {
   cfopGroupMembers,
   cfopGroups,
   cfopMessageImages,
+  cfopMessagePins,
   cfopMessageReactions,
   cfopMessages,
   cfopNotifications,
   cfopSocialBlocks,
   cfopSocialReports,
 } from "../../drizzle/schema";
-import { asChatKind, CHAT_LIST_LIMIT, CHAT_PAGE_SIZE, directPair, type ChatKind } from "../../shared/chat";
+import { asChatKind, CHAT_LIST_LIMIT, CHAT_PAGE_SIZE, CHAT_PINS_MAX, directPair, type ChatKind } from "../../shared/chat";
 import { emptyReactionCounts, isFeedReaction, parseFeedMentions, type FeedMention, type FeedReaction, type FeedReactionCounts } from "../../shared/feed";
 import { effectiveAvatarUrl } from "./accountSelectors";
 import { requireDb } from "./core";
@@ -239,6 +240,79 @@ export async function setMessageReaction(messageId: number, accountId: number, r
   const where = and(eq(cfopMessageReactions.messageId, messageId), eq(cfopMessageReactions.accountId, accountId));
   if (reaction === null) await db.delete(cfopMessageReactions).where(where);
   else await db.insert(cfopMessageReactions).values({ messageId, accountId, reaction }).onDuplicateKeyUpdate({ set: { reaction } });
+}
+
+export type ChatPinRow = {
+  id: number;
+  author: { id: number; displayName: string };
+  content: string;
+  hasImage: boolean;
+  pinnedAt: Date;
+};
+
+/** Tin đang ghim, mới ghim trước; bỏ tin đã ẩn, đã thu hồi và tin của người đã chặn nhau với người xem. */
+export async function listConversationPins(conversationId: number, viewerId: number): Promise<ChatPinRow[]> {
+  const db = await requireDb();
+  const rows = await db.select({
+    id: cfopMessages.id,
+    content: cfopMessages.content,
+    authorId: cfopAccounts.id,
+    authorName: cfopAccounts.displayName,
+    imageId: cfopMessageImages.id,
+    pinnedAt: cfopMessagePins.pinnedAt,
+  })
+    .from(cfopMessagePins)
+    .innerJoin(cfopMessages, eq(cfopMessages.id, cfopMessagePins.messageId))
+    .innerJoin(cfopAccounts, eq(cfopAccounts.id, cfopMessages.accountId))
+    .leftJoin(cfopMessageImages, eq(cfopMessageImages.messageId, cfopMessages.id))
+    .where(and(
+      eq(cfopMessagePins.conversationId, conversationId),
+      isNull(cfopMessages.hiddenAt),
+      isNull(cfopMessages.recalledAt),
+      sql`not ${blockedEitherWay(viewerId, cfopMessages.accountId)}`,
+    ))
+    .orderBy(desc(cfopMessagePins.pinnedAt), desc(cfopMessagePins.messageId))
+    .limit(CHAT_PINS_MAX);
+  return rows.map(row => ({
+    id: row.id,
+    author: { id: row.authorId, displayName: row.authorName },
+    content: row.content,
+    hasImage: row.imageId != null,
+    pinnedAt: row.pinnedAt,
+  }));
+}
+
+/**
+ * Ghim một tin. Dọn ghim của tin đã ẩn hay thu hồi, rồi bỏ những tin ghim cũ nhất
+ * để cuộc trò chuyện giữ tối đa CHAT_PINS_MAX tin. Ghim lại tin đã ghim thì đưa nó lên đầu.
+ */
+export async function pinChatMessage(message: { id: number; conversationId: number }, pinnedBy: number, now = new Date()) {
+  const db = await requireDb();
+  await db.transaction(async tx => {
+    const current = await tx.select({
+      messageId: cfopMessagePins.messageId,
+      hiddenAt: cfopMessages.hiddenAt,
+      recalledAt: cfopMessages.recalledAt,
+    })
+      .from(cfopMessagePins)
+      .innerJoin(cfopMessages, eq(cfopMessages.id, cfopMessagePins.messageId))
+      .where(eq(cfopMessagePins.conversationId, message.conversationId))
+      .orderBy(desc(cfopMessagePins.pinnedAt), desc(cfopMessagePins.messageId));
+    const kept = current.filter(pin => pin.hiddenAt == null && pin.recalledAt == null && pin.messageId !== message.id);
+    const drop = [
+      ...current.filter(pin => pin.hiddenAt != null || pin.recalledAt != null).map(pin => pin.messageId),
+      ...kept.slice(CHAT_PINS_MAX - 1).map(pin => pin.messageId),
+    ];
+    if (drop.length) await tx.delete(cfopMessagePins).where(inArray(cfopMessagePins.messageId, drop));
+    await tx.insert(cfopMessagePins)
+      .values({ messageId: message.id, conversationId: message.conversationId, pinnedBy, pinnedAt: now })
+      .onDuplicateKeyUpdate({ set: { pinnedBy, pinnedAt: now } });
+  });
+}
+
+export async function unpinChatMessage(messageId: number) {
+  const db = await requireDb();
+  await db.delete(cfopMessagePins).where(eq(cfopMessagePins.messageId, messageId));
 }
 
 /**

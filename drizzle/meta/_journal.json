@@ -358,6 +358,13 @@
       "when": 1797614000689,
       "tag": "0050_chat_message_mentions",
       "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "5",
+      "when": 1797644931404,
+      "tag": "0051_chat_message_pins",
+      "breakpoints": true
     }
   ]
 }

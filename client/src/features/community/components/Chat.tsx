@@ -2,12 +2,12 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, 
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { toast } from "sonner";
-import { CHAT_MESSAGE_MAX, CHAT_MUTE_OPTIONS, seenByCount, type ChatMuteOption } from "@shared/chat";
+import { CHAT_MESSAGE_MAX, CHAT_MUTE_OPTIONS, CHAT_PINS_MAX, seenByCount, type ChatMuteOption } from "@shared/chat";
 import { FEED_REACTION_EMOJI, FEED_REACTIONS, splitMentions, type FeedMention, type FeedReaction, type FeedReactionCounts } from "@shared/feed";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Dropdown, DropdownItem, MENU_ITEM_CLASS, MENU_LABEL_CLASS } from "@/components/ui/Dropdown";
 import { Textarea } from "@/components/ui/FormControls";
-import { Bell, BellOff, Flag, ImagePlus, Lock, MessageCircle, MoreHorizontal, Reply, Send, Undo2, X } from "@/components/ui/Icon";
+import { Bell, BellOff, Flag, ImagePlus, Lock, MessageCircle, MoreHorizontal, Pin, PinOff, Reply, Send, Undo2, X } from "@/components/ui/Icon";
 import { IconButton } from "@/components/ui/StudioButtons";
 import { EmptyState, PendingButton, StatusFeedback } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -33,6 +33,9 @@ export function communityChatHref(conversationId: number) {
 
 /** Tin cũ hơn chừng này phút mới hiện giờ gửi, để luồng tin không bị chữ giờ chen kín. */
 const TIME_GAP_MS = 10 * 60_000;
+
+/** Số trang tin cũ tải thêm tối đa khi bấm tới một tin ghim hay tin gốc chưa có trên màn hình. */
+const JUMP_PAGE_LIMIT = 5;
 
 function UnreadDot({ count, muted = false }: { count: number; muted?: boolean }) {
   if (count <= 0) return null;
@@ -196,6 +199,8 @@ type ChatMessage = {
   /** Người được nhắc tên bằng "@Tên" trong tin nhóm, và tin có nhắc tới mình không. */
   mentions: FeedMention[];
   mentionsMe: boolean;
+  /** Tin đang được ghim ở đầu cuộc trò chuyện. */
+  pinned: boolean;
 };
 
 /** Chữ trong bong bóng tin, tên được nhắc thành liên kết tới trang của người đó. */
@@ -229,7 +234,8 @@ type ChatReplyTo =
 type ReplyDraft = { id: number; authorName: string; mine: boolean; content: string; hasImage: boolean };
 
 /**
- * Nút ba chấm cạnh tin: hàng cảm xúc ở trên, mục Trả lời, rồi Thu hồi với tin của mình hoặc Báo cáo với tin người khác.
+ * Nút ba chấm cạnh tin: hàng cảm xúc ở trên, mục Trả lời, Ghim (khi mình ghim được), rồi Thu hồi với tin của mình
+ * hoặc Báo cáo với tin người khác.
  * Trên máy tính hiện khi rê chuột vào tin, trên điện thoại hiện khi chạm vào tin đó.
  */
 function MessageMenu({
@@ -239,6 +245,7 @@ function MessageMenu({
   myReaction,
   onReact,
   onReply,
+  pin,
   onReport,
   onRecall,
 }: {
@@ -248,6 +255,8 @@ function MessageMenu({
   myReaction: FeedReaction | null;
   onReact: (reaction: FeedReaction | null) => void;
   onReply: () => void;
+  /** Có khi mình ghim được tin trong cuộc trò chuyện này. */
+  pin: { pinned: boolean; onToggle: () => void } | null;
   onReport: () => void;
   onRecall: () => void;
 }) {
@@ -285,6 +294,12 @@ function MessageMenu({
           <Reply className="text-base" aria-hidden="true" />
           {t("chat.message.reply")}
         </DropdownItem>
+        {pin ? (
+          <DropdownItem className={MENU_ITEM_CLASS} onSelect={pin.onToggle}>
+            {pin.pinned ? <PinOff className="text-base" aria-hidden="true" /> : <Pin className="text-base" aria-hidden="true" />}
+            {t(pin.pinned ? "chat.message.unpin" : "chat.message.pin")}
+          </DropdownItem>
+        ) : null}
         {mine ? (
           <DropdownItem className={MENU_ITEM_CLASS} onSelect={onRecall}>
             <Undo2 className="text-base" aria-hidden="true" />
@@ -355,6 +370,67 @@ function ReactionPill({
       <span className="sr-only">{t("feed.reaction.summary", { count: total })}</span>
       {total > 1 ? <span aria-hidden="true" className="tabular-nums">{total}</span> : null}
     </button>
+  );
+}
+
+type ChatPin = { id: number; author: { id: number; displayName: string }; content: string; hasImage: boolean };
+
+/**
+ * Thanh tin ghim ở đầu cuộc trò chuyện. Mỗi lần bấm nhảy tới một tin ghim rồi chuyển sang tin ghim kế tiếp,
+ * như Messenger. Người ghim được thì có thêm nút bỏ ghim tin đang hiện.
+ */
+function PinBar({
+  pins,
+  canPin,
+  pending,
+  onJump,
+  onUnpin,
+}: {
+  pins: readonly ChatPin[];
+  canPin: boolean;
+  pending: boolean;
+  onJump: (messageId: number) => void;
+  onUnpin: (messageId: number) => void;
+}) {
+  const { t } = useLanguage();
+  const [index, setIndex] = useState(0);
+  if (!pins.length) return null;
+  const at = index % pins.length;
+  const pin = pins[at]!;
+  return (
+    <div className="mx-3 mt-2 flex items-center gap-1 rounded-xl bg-surface-2 py-0.5 pl-2 pr-1">
+      <button
+        type="button"
+        className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl px-1 py-1.5 text-left text-xs transition-colors hover:bg-surface-3"
+        aria-label={t("chat.pin.jump")}
+        onClick={() => {
+          onJump(pin.id);
+          setIndex(at + 1);
+        }}
+      >
+        <Pin className="shrink-0 text-base text-primary" aria-hidden="true" />
+        <span className="min-w-0 flex-1">
+          <span className="block text-muted">
+            {t("chat.pin.label")}
+            {pins.length > 1 ? ` · ${t("chat.pin.position", { index: at + 1, count: pins.length })}` : null}
+          </span>
+          <span className="block truncate text-ink">
+            <span className="font-semibold">{pin.author.displayName}: </span>
+            {pin.content || (pin.hasImage ? t("chat.reply.photo") : "")}
+          </span>
+        </span>
+      </button>
+      {canPin ? (
+        <IconButton
+          type="button"
+          label={t("chat.message.unpin")}
+          icon={<PinOff className="text-sm" aria-hidden="true" />}
+          className="size-8 shrink-0 text-muted hover:bg-surface-3 hover:text-ink coarse:size-10"
+          disabled={pending}
+          onClick={() => onUnpin(pin.id)}
+        />
+      ) : null}
+    </div>
   );
 }
 
@@ -478,6 +554,15 @@ export function ChatThread({
     },
     onError: error => toast.error(errorMessage(error, t)),
   }));
+  const pin = useMutation(trpc.chat.pin.mutationOptions({
+    onSuccess: (result, input) => {
+      const pins = thread.data?.pins ?? [];
+      const replaced = result.pinned && pins.length >= CHAT_PINS_MAX && !pins.some(item => item.id === input.messageId);
+      toast.success(t(!result.pinned ? "chat.pin.undone" : replaced ? "chat.pin.full" : "chat.pin.done"));
+      refresh();
+    },
+    onError: error => toast.error(errorMessage(error, t)),
+  }));
 
   async function pickImage(file: File | undefined) {
     if (!file) return;
@@ -554,9 +639,22 @@ export function ChatThread({
     setActiveId(null);
     window.requestAnimationFrame(() => draft.ref.current?.focus());
   };
-  const jumpTo = (messageId: number) => {
-    const target = listRef.current?.querySelector<HTMLElement>(`[data-chat-message="${messageId}"]`);
-    if (!target) return;
+  // Tin cần tới chưa tải thì tải thêm vài trang tin cũ để tìm, rồi cuộn tới và tô nhẹ.
+  const jumpTo = async (messageId: number) => {
+    const find = () => listRef.current?.querySelector<HTMLElement>(`[data-chat-message="${messageId}"]`) ?? null;
+    let target = find();
+    let more = messages.hasNextPage;
+    for (let page = 0; !target && more && page < JUMP_PAGE_LIMIT; page += 1) {
+      stickToBottom.current = false;
+      const result = await messages.fetchNextPage();
+      more = result.hasNextPage;
+      await new Promise(resolve => window.requestAnimationFrame(resolve));
+      target = find();
+    }
+    if (!target) {
+      toast(t("chat.pin.notLoaded"));
+      return;
+    }
     stickToBottom.current = false;
     target.scrollIntoView({ block: "center", behavior: "smooth" });
     setFlashId(messageId);
@@ -633,6 +731,14 @@ export function ChatThread({
         </header>
       )}
 
+      <PinBar
+        pins={info.pins}
+        canPin={info.canPin}
+        pending={pin.isPending}
+        onJump={messageId => void jumpTo(messageId)}
+        onUnpin={messageId => pin.mutate({ messageId, pinned: false })}
+      />
+
       <div ref={listRef} onScroll={onScroll} className={cn("flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-3 sm:px-4", popup ? "py-3" : "py-4")} aria-live="polite">
         {messages.hasNextPage ? (
           <div className="mb-2 flex justify-center">
@@ -667,6 +773,7 @@ export function ChatThread({
               myReaction={message.myReaction}
               onReact={reactTo(message.id)}
               onReply={() => startReply(message)}
+              pin={info.canPin ? { pinned: message.pinned, onToggle: () => pin.mutate({ messageId: message.id, pinned: !message.pinned }) } : null}
               onReport={() => setReporting({ id: message.id, name: message.author.displayName })}
               onRecall={() => setRecalling(message.id)}
             />
@@ -701,7 +808,7 @@ export function ChatThread({
                       type="button"
                       className="mb-0.5 max-w-full rounded-xl bg-surface-3 px-3 py-1.5 text-left text-xs transition-colors hover:bg-surface-2"
                       aria-label={t("chat.reply.jump")}
-                      onClick={() => jumpTo(message.replyTo!.id)}
+                      onClick={() => void jumpTo(message.replyTo!.id)}
                     >
                       <ReplySnippet
                         author={message.replyTo.author?.displayName ?? null}
