@@ -3,7 +3,7 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tansta
 import { Link } from "wouter";
 import { toast } from "sonner";
 import { CHAT_MESSAGE_MAX, CHAT_MUTE_OPTIONS, seenByCount, type ChatMuteOption } from "@shared/chat";
-import { FEED_REACTION_EMOJI, FEED_REACTIONS, type FeedReaction, type FeedReactionCounts } from "@shared/feed";
+import { FEED_REACTION_EMOJI, FEED_REACTIONS, splitMentions, type FeedMention, type FeedReaction, type FeedReactionCounts } from "@shared/feed";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Dropdown, DropdownItem, MENU_ITEM_CLASS, MENU_LABEL_CLASS } from "@/components/ui/Dropdown";
 import { Textarea } from "@/components/ui/FormControls";
@@ -17,6 +17,7 @@ import { cn } from "@/lib/utils";
 import { feedRelativeTime } from "../lib/feedFormat";
 import { FeedImagePrepareError, prepareFeedImage, type PreparedFeedImage } from "../lib/feedImages";
 import { FeedImageGallery } from "./FeedImages";
+import { MentionSuggestions, useMentionDraft } from "./FeedMentions";
 import { chatPollInterval } from "../lib/useChatEvents";
 import { createTypingNotifier, useChatTyping, type ChatTypist } from "../lib/chatTyping";
 import { withMessageReaction } from "../lib/chatReactions";
@@ -192,7 +193,33 @@ type ChatMessage = {
   myReaction: FeedReaction | null;
   /** Tin gốc khi tin này là tin trả lời. */
   replyTo: ChatReplyTo | null;
+  /** Người được nhắc tên bằng "@Tên" trong tin nhóm, và tin có nhắc tới mình không. */
+  mentions: FeedMention[];
+  mentionsMe: boolean;
 };
+
+/** Chữ trong bong bóng tin, tên được nhắc thành liên kết tới trang của người đó. */
+function ChatMessageText({ text, mentions, mine }: { text: string; mentions: readonly FeedMention[]; mine: boolean }) {
+  if (!mentions.length) return <>{text}</>;
+  return (
+    <>
+      {splitMentions(text, mentions).map((part, index) =>
+        "mention" in part ? (
+          <Link
+            key={index}
+            href={communityProfileHref(part.mention.id)}
+            className={cn("font-semibold hover:underline", mine ? "underline underline-offset-2" : "text-primary")}
+            onClick={event => event.stopPropagation()}
+          >
+            {part.text}
+          </Link>
+        ) : (
+          <span key={index}>{part.text}</span>
+        ),
+      )}
+    </>
+  );
+}
 
 type ChatReplyTo =
   | { id: number; unavailable: false; author: { id: number; displayName: string }; content: string; hasImage: boolean }
@@ -388,7 +415,8 @@ export function ChatThread({
     { conversationId },
     { getNextPageParam: page => page.nextCursor, refetchInterval: poll, retry: false },
   ));
-  const [draft, setDraft] = useState("");
+  // Chỉ chat nhóm mới nhắc tên được; chat hai người thì ô nhập là ô chữ thường.
+  const draft = useMentionDraft("", [], { kind: "chat", conversationId: thread.data?.kind === "group" ? conversationId : null });
   const [image, setImage] = useState<PreparedFeedImage | null>(null);
   const [preparing, setPreparing] = useState(false);
   const [recalling, setRecalling] = useState<number | null>(null);
@@ -397,7 +425,6 @@ export function ChatThread({
   const [replying, setReplying] = useState<ReplyDraft | null>(null);
   // Tin gốc vừa bấm tới từ một tin trả lời, tô nhẹ một lúc cho dễ thấy.
   const [flashId, setFlashId] = useState<number | null>(null);
-  const composer = useRef<HTMLTextAreaElement>(null);
   // Tin vừa chạm vào trên điện thoại, để hiện nút ba chấm của tin đó.
   const [activeId, setActiveId] = useState<number | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
@@ -421,7 +448,7 @@ export function ChatThread({
   const send = useMutation(trpc.chat.send.mutationOptions({
     onSuccess: () => {
       typingNotifier.reset();
-      setDraft("");
+      draft.reset();
       setImage(null);
       setReplying(null);
       stickToBottom.current = true;
@@ -525,7 +552,7 @@ export function ChatThread({
       hasImage: message.image !== null,
     });
     setActiveId(null);
-    window.requestAnimationFrame(() => composer.current?.focus());
+    window.requestAnimationFrame(() => draft.ref.current?.focus());
   };
   const jumpTo = (messageId: number) => {
     const target = listRef.current?.querySelector<HTMLElement>(`[data-chat-message="${messageId}"]`);
@@ -543,11 +570,13 @@ export function ChatThread({
 
   const submit = (event?: FormEvent) => {
     event?.preventDefault();
-    const content = draft.trim();
+    const content = draft.value.trim();
     if ((!content && !image) || send.isPending || preparing) return;
-    send.mutate({ conversationId, content, image, replyToId: replying?.id ?? null });
+    send.mutate({ conversationId, content, image, replyToId: replying?.id ?? null, mentions: draft.mentionIds() });
   };
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    // Đang mở gợi ý "@" thì mũi tên, Enter, Tab, Esc dùng để chọn người.
+    if (draft.handleKey(event)) return;
     if (event.key === "Escape" && replying) {
       event.preventDefault();
       setReplying(null);
@@ -694,12 +723,12 @@ export function ChatThread({
                     <p
                       className={cn(
                         "m-0 whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2 text-sm",
-                        message.mine ? "bg-primary text-on-primary" : "bg-surface-2 text-ink",
+                        message.mine ? "bg-primary text-on-primary" : message.mentionsMe ? "bg-primary/15 text-ink" : "bg-surface-2 text-ink",
                       )}
                       title={timeLabel(message.createdAt, language)}
                       onClick={() => setActiveId(current => (current === message.id ? null : message.id))}
                     >
-                      {message.content}
+                      <ChatMessageText text={message.content} mentions={message.mentions} mine={message.mine} />
                     </p>
                   ) : null}
                   {!message.hidden && !message.recalled ? (
@@ -775,25 +804,28 @@ export function ChatThread({
             disabled={preparing || send.isPending}
             onClick={() => fileInput.current?.click()}
           />
-          <Textarea
-            ref={composer}
-            aria-label={t("chat.composer.label")}
-            placeholder={t("chat.composer.placeholder")}
-            value={draft}
-            maxLength={CHAT_MESSAGE_MAX}
-            rows={1}
-            onChange={event => {
-              setDraft(event.target.value);
-              if (event.target.value.trim()) typingNotifier.typed();
-            }}
-            onKeyDown={onKeyDown}
-            className="max-h-32 min-h-10 flex-1 !resize-none"
-          />
+          <div className="relative flex min-w-0 flex-1">
+            <MentionSuggestions draft={draft} id={`chat-${conversationId}-mentions`} />
+            <Textarea
+              ref={element => { draft.ref.current = element; }}
+              aria-label={t("chat.composer.label")}
+              placeholder={t("chat.composer.placeholder")}
+              maxLength={CHAT_MESSAGE_MAX}
+              rows={1}
+              {...draft.fieldProps}
+              onChange={event => {
+                draft.fieldProps.onChange(event);
+                if (event.target.value.trim()) typingNotifier.typed();
+              }}
+              onKeyDown={onKeyDown}
+              className="max-h-32 min-h-10 flex-1 !resize-none"
+            />
+          </div>
           <PendingButton
             type="submit"
             variant="primary"
             pending={send.isPending}
-            disabled={(!draft.trim() && !image) || preparing}
+            disabled={(!draft.value.trim() && !image) || preparing}
             aria-label={t("chat.composer.send")}
           >
             <Send aria-hidden="true" />

@@ -10,6 +10,7 @@ export const NOTIFICATION_KINDS = [
   "comment",
   "mention",
   "message",
+  "chat_mention",
   "group_invite",
   "room_invite",
   "report_done",
@@ -30,6 +31,7 @@ export function isNotificationKind(value: string): value is NotificationKind {
 export function toggleOf(kind: NotificationKind): NotificationToggle {
   if (kind === "follow_request") return "follow";
   if (kind === "follow_accept" || kind === "friend_accept") return "accepted";
+  if (kind === "chat_mention") return "mention";
   return kind;
 }
 
@@ -46,6 +48,7 @@ export function notificationGroupKey(kind: NotificationKind, actorId: number, re
     case "comment":
     case "mention":
     case "message":
+    case "chat_mention":
     case "group_invite":
     case "room_invite":
     case "report_done":
@@ -106,6 +109,7 @@ export function notificationHref(item: Pick<NotificationItem, "kind" | "actor" |
     case "mention":
       return item.ref.postGroupId ? `/community/g/${item.ref.postGroupId}` : `/community/u/${item.ref.postAuthorId ?? item.actor.id}`;
     case "message":
+    case "chat_mention":
       return item.ref.conversationId ? `/community/chat/${item.ref.conversationId}` : "/community?tab=messages";
     case "group_invite":
       return item.ref.groupId ? `/community/g/${item.ref.groupId}` : "/community?tab=groups";
@@ -151,6 +155,9 @@ export function notificationSentence(item: Pick<NotificationItem, "kind" | "coun
       }
       if (others > 0) return en ? `${name} sent you ${item.count} messages.` : `${name} đã gửi bạn ${item.count} tin nhắn.`;
       return en ? `${name} sent you a message.` : `${name} đã nhắn tin cho bạn.`;
+    case "chat_mention":
+      if (others > 0) return en ? `${name} and others mentioned you ${item.count} times in ${group}.` : `${name} và mọi người đã nhắc đến bạn ${item.count} lần trong nhóm ${group}.`;
+      return en ? `${name} mentioned you in ${group}.` : `${name} đã nhắc đến bạn trong nhóm ${group}.`;
     case "group_invite":
       return en ? `${name} invited you to join ${group || "a group"}.` : `${name} đã mời bạn vào nhóm ${group || "của họ"}.`;
     case "report_done":

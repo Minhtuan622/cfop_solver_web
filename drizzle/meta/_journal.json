@@ -351,6 +351,13 @@
       "when": 1797613807251,
       "tag": "0049_chat_conversation_mutes",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "5",
+      "when": 1797614000689,
+      "tag": "0050_chat_message_mentions",
+      "breakpoints": true
     }
   ]
 }

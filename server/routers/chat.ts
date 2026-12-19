@@ -4,6 +4,7 @@ import { CHAT_MESSAGE_MAX, CHAT_MUTE_OPTIONS, CHAT_PAGE_SIZE, CHAT_REPLY_PREVIEW
 import {
   markNotificationsRead,
   areFriends,
+  blockedAmong,
   conversationAudience,
   conversationMute,
   countUnreadConversations,
@@ -12,6 +13,7 @@ import {
   findChatMessage,
   findConversation,
   findGroup,
+  findGroupMentionTargets,
   findSocialAccount,
   groupRole,
   hasMessageFrom,
@@ -22,6 +24,7 @@ import {
   listReplyPreviews,
   setMessageReaction,
   listConversations,
+  listGroupMentionCandidates,
   markConversationRead,
   muteConversation,
   mutedAmong,
@@ -36,7 +39,7 @@ import { cfopAccountProcedure, rateLimitMiddleware, router } from "../_core/trpc
 import { publishChatEvent } from "../services/chatEventBus";
 import { queueNotification } from "../services/notifications";
 import { notificationGroupKey } from "../../shared/notifications";
-import { FEED_IMAGE_MAX_DATA_URL_LENGTH, FEED_REACTIONS, emptyReactionCounts } from "../../shared/feed";
+import { FEED_IMAGE_MAX_DATA_URL_LENGTH, FEED_MENTIONS_MAX, FEED_REACTIONS, emptyReactionCounts, mentionsInText, type FeedMention } from "../../shared/feed";
 import { FEED_IMAGE_INVALID_MESSAGE, FEED_IMAGE_TOO_LARGE_MESSAGE, checkFeedImage, newFeedImageToken } from "../services/feedImage";
 import { storeImage } from "../services/imageStore";
 
@@ -73,6 +76,19 @@ const imageInput = z.object({
   width: z.number().int().min(1).max(8192),
   height: z.number().int().min(1).max(8192),
 });
+
+/**
+ * Người được nhắc tên trong tin nhắn nhóm: phải còn trong nhóm, chưa bị khoá, không chặn nhau với người gửi
+ * và tên của họ (sau dấu @) còn nằm trong nội dung. Không nhắc được chính mình.
+ */
+async function resolveChatMentions(groupId: number, content: string, ids: readonly number[], me: number): Promise<FeedMention[]> {
+  const wanted = [...new Set(ids)].filter(id => id !== me);
+  if (!wanted.length || !content) return [];
+  const named = mentionsInText(content, await findGroupMentionTargets(groupId, wanted));
+  if (!named.length) return [];
+  const blocked = await blockedAmong(me, named.map(mention => mention.id));
+  return named.filter(mention => !blocked.has(mention.id));
+}
 
 function presentReply(preview: ChatReplyPreview | null) {
   if (!preview) return null;
@@ -232,9 +248,21 @@ export const chatRouter = router({
           reactions: reactions.get(row.id)?.reactions ?? emptyReactionCounts(),
           myReaction: reactions.get(row.id)?.myReaction ?? null,
           replyTo: presentReply(row.hidden || row.recalled || !row.replyToId ? null : replies.get(row.replyToId) ?? null),
+          mentions: row.mentions,
+          mentionsMe: row.mentions.some(mention => mention.id === me),
         })),
         nextCursor: rows.length === CHAT_PAGE_SIZE ? rows[rows.length - 1]!.id : null,
       };
+    }),
+
+  /** Gợi ý thành viên nhóm khi gõ "@" trong chat nhóm. Chat hai người không cần nhắc tên. */
+  mentionCandidates: cfopAccountProcedure
+    .input(conversationInput.extend({ query: z.string().max(40).default("") }))
+    .query(async ({ ctx, input }) => {
+      const me = ctx.cfopAccount.id;
+      const access = await accessConversation(input.conversationId, me);
+      if (!access.group) return { people: [] };
+      return { people: await listGroupMentionCandidates(access.group.id, me, input.query) };
     }),
 
   send: cfopAccountProcedure
@@ -242,6 +270,7 @@ export const chatRouter = router({
       content: z.string().max(CHAT_MESSAGE_MAX * 2),
       image: imageInput.nullish(),
       replyToId: z.number().int().positive().nullish(),
+      mentions: z.array(z.number().int().positive()).max(FEED_MENTIONS_MAX).default([]),
     }))
     .use(chatWrite)
     .mutation(async ({ ctx, input }) => {
@@ -264,19 +293,24 @@ export const chatRouter = router({
           throw new TRPCError({ code: "BAD_REQUEST", message: REPLY_GONE });
       }
       if (image) image = { ...image, image: await storeImage("chat", image.token, image.image) };
-      const message = await insertChatMessage(input.conversationId, me, content, image, input.replyToId ?? null);
+      const mentions = access.group ? await resolveChatMentions(access.group.id, content, input.mentions, me) : [];
+      const message = await insertChatMessage(input.conversationId, me, content, image, input.replyToId ?? null, mentions);
       const audience = await conversationAudience(access.conversation);
       publishChatEvent(audience, "message", input.conversationId, { id: me, name: ctx.cfopAccount.displayName });
       lastTyping.delete(`${me}:${input.conversationId}`);
       const muted = await mutedAmong(input.conversationId, audience);
+      const mentioned = new Set(mentions.map(mention => mention.id));
+      const ref = { conversationId: input.conversationId, groupName: access.group?.name ?? null };
       queueNotification({
         kind: "message",
         actorId: me,
-        recipients: audience.filter(id => !muted.has(id)),
+        recipients: audience.filter(id => !muted.has(id) && !mentioned.has(id)),
         refId: input.conversationId,
         snippet: content,
-        ref: { conversationId: input.conversationId, groupName: access.group?.name ?? null },
+        ref,
       });
+      // Người được nhắc tên vẫn nhận tin báo dù đã tắt thông báo cuộc trò chuyện này.
+      if (mentioned.size) queueNotification({ kind: "chat_mention", actorId: me, recipients: [...mentioned], refId: input.conversationId, snippet: content, ref });
       return message;
     }),
 

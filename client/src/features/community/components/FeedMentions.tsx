@@ -37,8 +37,14 @@ function useDebounced<T>(value: T, delay: number) {
 type Person = { id: number; displayName: string; avatarUrl: string | null };
 type Field = HTMLInputElement | HTMLTextAreaElement;
 
-/** Ô bình luận biết nhắc tên: theo dõi chữ "@" và giữ danh sách người đã chọn. */
-export function useMentionDraft(initial = "", initialMentions: readonly FeedMention[] = []) {
+/**
+ * Nơi lấy gợi ý: bình luận gợi ý bạn bè và người mình theo dõi, chat nhóm gợi ý thành viên nhóm.
+ * conversationId rỗng là ô chat không nhắc tên được (chat hai người).
+ */
+export type MentionSource = { kind: "feed" } | { kind: "chat"; conversationId: number | null };
+
+/** Ô bình luận hay ô chat biết nhắc tên: theo dõi chữ "@" và giữ danh sách người đã chọn. */
+export function useMentionDraft(initial = "", initialMentions: readonly FeedMention[] = [], source: MentionSource = { kind: "feed" }) {
   const trpc = useTRPC();
   const ref = useRef<Field | null>(null);
   const [value, setValue] = useState(initial);
@@ -46,9 +52,18 @@ export function useMentionDraft(initial = "", initialMentions: readonly FeedMent
   const [active, setActive] = useState<{ start: number; query: string } | null>(null);
   const [highlight, setHighlight] = useState(0);
   const term = useDebounced(active?.query.trim() ?? "", 200);
-  const candidates = useQuery(trpc.feed.mentionCandidates.queryOptions({ query: term }, { enabled: active !== null, staleTime: 60_000 }));
+  const chatId = source.kind === "chat" ? source.conversationId : null;
+  const feedCandidates = useQuery(trpc.feed.mentionCandidates.queryOptions(
+    { query: term },
+    { enabled: source.kind === "feed" && active !== null, staleTime: 60_000 },
+  ));
+  const chatCandidates = useQuery(trpc.chat.mentionCandidates.queryOptions(
+    { conversationId: chatId ?? 0, query: term },
+    { enabled: chatId !== null && active !== null, staleTime: 60_000 },
+  ));
+  const candidates = source.kind === "feed" ? feedCandidates : chatCandidates;
   const people: Person[] = active ? (candidates.data?.people ?? []) : [];
-  const full = mentions.length >= FEED_MENTIONS_MAX;
+  const full = mentions.length >= FEED_MENTIONS_MAX || (source.kind === "chat" && chatId === null);
 
   const track = (field: Field) => {
     setActive(full ? null : mentionQueryAt(field.value, field.selectionStart ?? field.value.length));
