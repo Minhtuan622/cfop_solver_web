@@ -21,7 +21,7 @@ const G = (id, name, memberCount, joinPolicy, description = "") => ({ id, name, 
 const friend = n => ({ ...NO, friend: true, following: true, followsYou: true, ...n });
 
 const POSTS = [
-  post(100, p(1, "Nguyễn Minh Tuấn"), { kind: "text" }, { text: "Tối nay ai rảnh vào phòng thi 3x3 OH với mình không? #3x3OH #CFOP\nLịch giải mới ở https://www.worldcubeassociation.org/competitions", createdAt: ago(5), mine: true, canEdit: true, canDelete: true }),
+  post(100, p(1, "Nguyễn Minh Tuấn"), { kind: "text" }, { text: "Tối nay ai rảnh vào phòng thi 3x3 OH với mình không? #3x3OH #CFOP\nLịch giải mới ở https://www.worldcubeassociation.org/competitions", createdAt: ago(5), mine: true, canEdit: true, canDelete: true, canPin: MODE === "after" }),
   post(101, p(2, "Trần Gia Huy", { wcaId: "2018TRAN05" }), { kind: "pb", record: "single", eventId: "333", valueMs: 8730 }, { saved: MODE === "after", text: "Cuối cùng cũng sub 9! #3x3OH", createdAt: ago(55), likeCount: 12, commentCount: 2, likedByMe: true }),
   post(102, p(4, "Lê Bảo Ngọc"), { kind: "competition", roomName: "CLB Rubik Thủ Đức", eventId: "333oh", format: "ao5", rank: 1, players: 8, scoreMs: 17420 }, { createdAt: ago(180), likeCount: 5 }),
   post(103, p(5, "Phạm Quốc Anh", { wcaId: "2021PHAM02" }), { kind: "streak", days: 30 }, { createdAt: ago(60 * 26), likeCount: 3, commentCount: 1 }),
@@ -107,11 +107,21 @@ const DATA = {
     { tag: "mastercube2026", posts: 12 }, { tag: "4x4", posts: 9 }, { tag: "bld", posts: 6 },
   ] }),
   "feed.tagSuggest": () => ({ tags: [{ tag: "3x3oh", posts: 48 }, { tag: "3x3", posts: 20 }, { tag: "3x3bld", posts: 4 }] }),
-  "feed.account": () => ({ posts: POSTS.filter(post => post.author.id === 2), nextCursor: null }),
-  "feed.comments": () => ({ comments: [
-    { id: 1, postId: 101, content: "Ghê vậy, sub 9 luôn rồi", createdAt: ago(40), author: p(4, "Lê Bảo Ngọc"), mine: false, canDelete: false, mentions: [] },
-    { id: 2, postId: 101, content: "Chúc mừng nha, cuối tuần qua CLB tập chung không?", createdAt: ago(12), author: me, mine: true, canDelete: true, mentions: [] },
+  "feed.account": () => ({ posts: [
+    { ...POSTS[1], pinned: MODE === "after" },
+    post(105, p(2, "Trần Gia Huy", { wcaId: "2018TRAN05" }), { kind: "text" }, { text: "Hôm nay tập F2L không nhìn, chậm mà chắc.", createdAt: ago(60 * 5), likeCount: 4 }),
+    post(106, p(2, "Trần Gia Huy", { wcaId: "2018TRAN05" }), { kind: "streak", days: 14 }, { createdAt: ago(60 * 30), likeCount: 2 }),
   ], nextCursor: null }),
+  "feed.comments": () => ({ comments: [
+    { id: 1, postId: 101, parentId: null, content: "Ghê vậy, sub 9 luôn rồi", createdAt: ago(40), author: p(4, "Lê Bảo Ngọc"), mine: false, canDelete: false, mentions: [], likeCount: 3, likedByMe: true },
+    { id: 2, postId: 101, parentId: null, content: "Chúc mừng nha, cuối tuần qua CLB tập chung không?", createdAt: ago(12), author: me, mine: true, canDelete: true, mentions: [], likeCount: 1, likedByMe: false },
+    ...(MODE === "after" ? [
+      { id: 3, postId: 101, parentId: 1, content: "@Lê Bảo Ngọc may mắn thôi, lần này cross đẹp quá", createdAt: ago(30), author: p(2, "Trần Gia Huy", { wcaId: "2018TRAN05" }), mine: false, canDelete: false, mentions: [{ id: 4, name: "Lê Bảo Ngọc" }], likeCount: 2, likedByMe: false },
+      { id: 4, postId: 101, parentId: 2, content: "@Nguyễn Minh Tuấn đi chứ, chủ nhật 8h nha", createdAt: ago(5), author: p(2, "Trần Gia Huy", { wcaId: "2018TRAN05" }), mine: false, canDelete: false, mentions: [{ id: 1, name: "Nguyễn Minh Tuấn" }], likeCount: 0, likedByMe: false },
+    ] : []),
+  ], nextCursor: null }),
+  "feed.pin": input => ({ pinned: input.pinned }),
+  "feed.likeComment": input => ({ liked: input.liked, likeCount: 4 }),
   "social.blocked": () => [p(11, "Tài khoản spam")],
   "friends.leaderboard": input => ({ eventId: input.eventId ?? "333", type: input.type ?? "single", friendCount: 4, rows: [
     { rank: 1, person: p(5, "Phạm Quốc Anh", { wcaId: "2021PHAM02" }), valueMs: 7840, isMe: false },
@@ -453,20 +463,16 @@ const openShare = async page => {
   await page.getByRole("menuitem", { name: "Gửi qua tin nhắn" }).click().catch(() => {});
   await page.waitForTimeout(1500);
 };
-const typeTag = async page => {
-  const box = page.locator("#feed-composer").filter({ visible: true }).first();
-  await box.click().catch(() => {});
-  await box.pressSequentially("Tối nay luyện tiếp #3x", { delay: 40 }).catch(() => {});
-  await page.waitForTimeout(1800);
+const openMyPostMenu = async page => {
+  await page.getByRole("button", { name: /Tuỳ chọn cho bài/ }).filter({ visible: true }).first().click().catch(() => {});
+  await page.waitForTimeout(900);
 };
-const hideSecond = async page => {
-  await openPostMenu(page);
-  await page.getByRole("menuitem", { name: "Ẩn bài này" }).click().catch(() => {});
+const replyFirst = async page => {
+  await page.getByRole("button", { name: "Trả lời" }).filter({ visible: true }).first().click().catch(() => {});
   await page.waitForTimeout(1200);
 };
-await shot("desk-feed.png", "/community?tab=feed");
-await shot("phone-explore.png", "/community?tab=explore", { phone: true });
-await shot("phone-composer-tag.png", "/community?tab=feed", { phone: true, before: typeTag });
-await shot("phone-feed-menu.png", "/community?tab=feed", { phone: true, before: openPostMenu });
-await shot("phone-feed-hidden.png", "/community?tab=feed", { phone: true, before: hideSecond });
+await shot("desk-post.png", "/community/p/101");
+await shot("phone-post-reply.png", "/community/p/101", { phone: true, before: replyFirst });
+await shot("phone-profile.png", "/community/u/2", { phone: true });
+await shot("phone-my-post-menu.png", "/community?tab=feed", { phone: true, before: openMyPostMenu });
 await browser.close();

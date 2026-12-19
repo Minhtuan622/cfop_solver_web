@@ -8,6 +8,7 @@ export const NOTIFICATION_KINDS = [
   "friend_accept",
   "like",
   "comment",
+  "reply",
   "mention",
   "message",
   "chat_mention",
@@ -32,6 +33,7 @@ export function toggleOf(kind: NotificationKind): NotificationToggle {
   if (kind === "follow_request") return "follow";
   if (kind === "follow_accept" || kind === "friend_accept") return "accepted";
   if (kind === "chat_mention") return "mention";
+  if (kind === "reply") return "comment";
   return kind;
 }
 
@@ -46,6 +48,7 @@ export function notificationGroupKey(kind: NotificationKind, actorId: number, re
   switch (kind) {
     case "like":
     case "comment":
+    case "reply":
     case "mention":
     case "message":
     case "chat_mention":
@@ -77,6 +80,8 @@ export type NotificationItem = {
    * tin nhắn có conversationId, kèm groupName nếu là chat nhóm.
    */
   ref: {
+    /** Bài mà thông báo nói tới (thích, bình luận, trả lời, nhắc tên). */
+    postId?: number | null;
     postGroupId: number | null;
     postAuthorId?: number | null;
     groupId: number | null;
@@ -97,7 +102,7 @@ export function isReportResolution(value: string): value is ReportResolution {
 
 type Locale = "vi" | "en";
 
-/** Đường dẫn khi bấm vào thông báo. Chưa có trang riêng cho một bài, nên bài mở ở trang cá nhân hoặc trang nhóm. */
+/** Đường dẫn khi bấm vào thông báo. Thông báo về một bài mở thẳng trang riêng của bài đó. */
 export function notificationHref(item: Pick<NotificationItem, "kind" | "actor" | "ref">, viewerId: number) {
   switch (item.kind) {
     case "follow_request":
@@ -105,9 +110,11 @@ export function notificationHref(item: Pick<NotificationItem, "kind" | "actor" |
       return "/community?tab=friends";
     case "like":
     case "comment":
-      return item.ref.postGroupId ? `/community/g/${item.ref.postGroupId}` : `/community/u/${viewerId}`;
+    case "reply":
     case "mention":
-      return item.ref.postGroupId ? `/community/g/${item.ref.postGroupId}` : `/community/u/${item.ref.postAuthorId ?? item.actor.id}`;
+      if (item.ref.postId) return `/community/p/${item.ref.postId}`;
+      if (item.ref.postGroupId) return `/community/g/${item.ref.postGroupId}`;
+      return item.kind === "mention" || item.kind === "reply" ? `/community/u/${item.ref.postAuthorId ?? item.actor.id}` : `/community/u/${viewerId}`;
     case "message":
     case "chat_mention":
       return item.ref.conversationId ? `/community/chat/${item.ref.conversationId}` : "/community?tab=messages";
@@ -145,6 +152,9 @@ export function notificationSentence(item: Pick<NotificationItem, "kind" | "coun
     case "comment":
       if (others > 0) return en ? `${name} and others left ${item.count} comments on your post.` : `${name} và mọi người đã để lại ${item.count} bình luận về bài viết của bạn.`;
       return en ? `${name} commented on your post.` : `${name} đã bình luận về bài viết của bạn.`;
+    case "reply":
+      if (others > 0) return en ? `${name} and others replied ${item.count} times to your comment.` : `${name} và mọi người đã trả lời ${item.count} lần bình luận của bạn.`;
+      return en ? `${name} replied to your comment.` : `${name} đã trả lời bình luận của bạn.`;
     case "mention":
       if (others > 0) return en ? `${name} and others mentioned you ${item.count} times in comments.` : `${name} và mọi người đã nhắc đến bạn ${item.count} lần trong bình luận.`;
       return en ? `${name} mentioned you in a comment.` : `${name} đã nhắc đến bạn trong một bình luận.`;

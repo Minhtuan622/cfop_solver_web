@@ -21,6 +21,8 @@ export const cfopAccounts = mysqlTable("cfop_accounts", {
   activityVisibility: varchar("activityVisibility", { length: 16 }).default("everyone").notNull(),
   // Tự đăng thành tích (PB, giải xong, chuỗi ngày) lên bảng tin.
   autoPostAchievements: boolean("autoPostAchievements").default(true).notNull(),
+  // Bài ghim lên đầu trang cá nhân; đọc lại mỗi lần và bỏ qua nếu bài đã xoá hay bị ẩn.
+  pinnedPostId: int("pinnedPostId"),
   // Quản trị viên khoá tài khoản (vi phạm): không đăng nhập được, bài và bình luận không hiện với ai.
   lockedAt: timestamp("lockedAt"),
   lockReason: varchar("lockReason", { length: 200 }).default("").notNull(),
@@ -474,12 +476,26 @@ export const cfopFeedComments = mysqlTable("cfop_feed_comments", {
   content: varchar("content", { length: 500 }).notNull(),
   // Người được nhắc tên (@Tên) trong bình luận: [{ id, name }], name là tên lúc nhắc để tô đậm đúng chữ trong content.
   mentions: json("mentions"),
+  // Trả lời một bình luận gốc (chỉ một tầng); xoá bình luận gốc thì xoá luôn các câu trả lời.
+  parentId: int("parentId"),
+  likeCount: int("likeCount").default(0).notNull(),
   hiddenAt: timestamp("hiddenAt"),
   editedAt: timestamp("editedAt"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 }, (table) => [
   index("cfop_feed_comments_post_idx").on(table.postId, table.id),
   index("cfop_feed_comments_account_idx").on(table.accountId),
+  index("cfop_feed_comments_parent_idx").on(table.parentId),
+  foreignKey({ name: "cfop_feed_comments_parent_fk", columns: [table.parentId], foreignColumns: [table.id] }).onDelete("cascade"),
+]);
+
+export const cfopFeedCommentLikes = mysqlTable("cfop_feed_comment_likes", {
+  commentId: int("commentId").notNull().references(() => cfopFeedComments.id, { onDelete: "cascade" }),
+  accountId: int("accountId").notNull().references(() => cfopAccounts.id, { onDelete: "cascade" }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+}, (table) => [
+  primaryKey({ columns: [table.commentId, table.accountId], name: "cfop_feed_comment_likes_pk" }),
+  index("cfop_feed_comment_likes_account_idx").on(table.accountId),
 ]);
 
 /**

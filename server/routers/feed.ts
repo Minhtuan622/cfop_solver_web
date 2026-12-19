@@ -55,6 +55,9 @@ import {
   replaceFeedTags,
   setFeedSave,
   setFeedHidden,
+  setCommentLike,
+  setPinnedPost,
+  findPinnedPostId,
   listTrendingTags,
   suggestFeedTags,
   type FeedPostRow,
@@ -83,6 +86,7 @@ const EMPTY_POST = "Hãy viết gì đó hoặc thêm ảnh trước khi đăng.
 const TOO_MANY_IMAGES = "Mỗi bài có tối đa 4 ảnh.";
 const POLL_OPTIONS_INVALID = "Bình chọn cần từ 2 đến 4 lựa chọn khác nhau.";
 const POLL_NOT_FOUND = "Bài này không có bình chọn đó.";
+const PIN_GROUP_POST = "Chỉ ghim được bài trên trang cá nhân của bạn.";
 
 const feedWrite = rateLimitMiddleware("feedWrite", () => "");
 const tagSuggest = rateLimitMiddleware("feedTagSuggest", () => "");
@@ -180,11 +184,23 @@ function present(rows: FeedPostRow[], viewerId: number | null, groupModerator = 
     // Chủ nhóm và quản trị viên xoá được bài trong nhóm.
     canDelete: viewerId === row.author.id || groupModerator,
     saved: row.saved,
+    // Chỉ bài trên trang cá nhân của mình mới ghim lên đầu trang cá nhân được.
+    canPin: viewerId === row.author.id && row.groupId === null,
+    pinned: false,
   }));
 }
 
 function page(rows: ReturnType<typeof present>, limit: number) {
   return { posts: rows, nextCursor: rows.length === limit ? rows[rows.length - 1]!.id : null };
+}
+
+/** Bài ghim của một người nếu người xem đọc được; bài đã xoá, bị ẩn hay không còn ở trang cá nhân thì bỏ qua. */
+async function pinnedPostOf(accountId: number, viewerId: number | null) {
+  const postId = await findPinnedPostId(accountId);
+  if (postId === null) return null;
+  const row = (await listFeedPosts({ kind: "post", viewerId, postId }, null, 1))[0];
+  if (!row || row.author.id !== accountId || row.groupId !== null) return null;
+  return present([row], viewerId)[0]!;
 }
 
 async function requireVisiblePost(postId: number, viewerId: number | null) {
@@ -220,6 +236,18 @@ async function resolveMentions(content: string, ids: readonly number[], me: numb
   return named.filter((_, index) => allowed[index]);
 }
 
+/**
+ * Bình luận được trả lời phải nằm trên cùng bài và còn hiện. Trả lời một câu trả lời thì gắn vào bình luận gốc
+ * của nó, nên chỉ có một tầng trả lời.
+ */
+async function replyTarget(parentId: number, postId: number, me: number) {
+  const parent = await findFeedComment(parentId);
+  if (!parent || parent.hiddenAt || parent.postId !== postId) throw new TRPCError({ code: "NOT_FOUND", message: COMMENT_NOT_FOUND });
+  if (parent.accountId !== me && (await isBlockedEitherWay(me, parent.accountId)))
+    throw new TRPCError({ code: "NOT_FOUND", message: COMMENT_NOT_FOUND });
+  return { rootId: parent.parentId ?? parent.id, authorId: parent.accountId };
+}
+
 function notifyMentions(mentions: readonly FeedMention[], skip: readonly number[], me: number, post: { id: number; accountId: number; groupId?: number | null }, content: string) {
   const recipients = mentions.map(mention => mention.id).filter(id => !skip.includes(id));
   if (recipients.length)
@@ -244,7 +272,13 @@ export const feedRouter = router({
     .input(cursorInput.extend({ accountId: z.number().int().positive() }))
     .query(async ({ ctx, input }) => {
       const viewerId = ctx.cfopAccount?.id ?? null;
-      return page(present(await listFeedPosts({ kind: "account", viewerId, accountId: input.accountId }, input.cursor ?? null, PAGE), viewerId), PAGE);
+      const cursor = input.cursor ?? null;
+      const result = page(present(await listFeedPosts({ kind: "account", viewerId, accountId: input.accountId }, cursor, PAGE), viewerId), PAGE);
+      if (cursor !== null) return result;
+      // Trang đầu: bài ghim đứng trên cùng và không lặp lại ở chỗ cũ trong danh sách.
+      const pinned = await pinnedPostOf(input.accountId, viewerId);
+      if (!pinned) return result;
+      return { ...result, posts: [{ ...pinned, pinned: true }, ...result.posts.filter(post => post.id !== pinned.id)] };
     }),
 
   /** Bảng tin của một nhóm: nhóm mở ai cũng đọc được, nhóm cần lời mời chỉ thành viên. */
@@ -470,7 +504,7 @@ export const feedRouter = router({
     .query(async ({ ctx, input }) => ({ people: await listMentionCandidates(ctx.cfopAccount.id, input.query) })),
 
   comment: cfopAccountProcedure
-    .input(postInput.extend({ content: commentContent, mentions: mentionIds }))
+    .input(postInput.extend({ content: commentContent, mentions: mentionIds, parentId: z.number().int().positive().nullish() }))
     .use(feedWrite)
     .mutation(async ({ ctx, input }) => {
       const me = ctx.cfopAccount.id;
@@ -480,12 +514,50 @@ export const feedRouter = router({
         throw new TRPCError({ code: "NOT_FOUND", message: POST_NOT_FOUND });
       if ((await countFeedCommentsSince(me, new Date(Date.now() - 60 * 60 * 1000))) >= MAX_COMMENTS_PER_HOUR)
         throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: "Bạn bình luận quá nhanh. Hãy nghỉ một lát rồi thử lại." });
+      const parent = input.parentId ? await replyTarget(input.parentId, post.id, me) : null;
       const mentions = await resolveMentions(input.content, input.mentions, me, post.id);
-      const id = await insertFeedComment({ postId: input.postId, accountId: me, content: input.content, mentions });
+      const id = await insertFeedComment({ postId: input.postId, accountId: me, content: input.content, mentions, parentId: parent?.rootId ?? null });
       queueNotification({ kind: "comment", actorId: me, recipients: [post.accountId], refId: post.id, snippet: input.content, ref: { postGroupId: post.groupId ?? null } });
-      // Chủ bài đã có thông báo bình luận nên không báo thêm lần nhắc tên.
-      notifyMentions(mentions, [post.accountId], me, post, input.content);
-      return { id };
+      // Người được trả lời có thông báo riêng, trừ khi họ là chủ bài (đã có thông báo bình luận).
+      const repliedTo = parent && parent.authorId !== post.accountId ? [parent.authorId] : [];
+      if (repliedTo.length)
+        queueNotification({ kind: "reply", actorId: me, recipients: repliedTo, refId: post.id, snippet: input.content, ref: { postGroupId: post.groupId ?? null, postAuthorId: post.accountId } });
+      // Chủ bài và người được trả lời đã có thông báo nên không báo thêm lần nhắc tên.
+      notifyMentions(mentions, [post.accountId, ...repliedTo], me, post, input.content);
+      return { id, parentId: parent?.rootId ?? null };
+    }),
+
+  /** Thích hay bỏ thích một bình luận trên bài mình xem được. */
+  likeComment: cfopAccountProcedure
+    .input(z.object({ commentId: z.number().int().positive(), liked: z.boolean() }))
+    .use(feedWrite)
+    .mutation(async ({ ctx, input }) => {
+      const me = ctx.cfopAccount.id;
+      const comment = await findFeedComment(input.commentId);
+      if (!comment || comment.hiddenAt) throw new TRPCError({ code: "NOT_FOUND", message: COMMENT_NOT_FOUND });
+      if (input.liked) {
+        await requireVisiblePost(comment.postId, me);
+        if (comment.accountId !== me && (await isBlockedEitherWay(me, comment.accountId)))
+          throw new TRPCError({ code: "NOT_FOUND", message: COMMENT_NOT_FOUND });
+      }
+      return { liked: input.liked, likeCount: await setCommentLike(comment.id, me, input.liked) };
+    }),
+
+  /** Ghim một bài của mình lên đầu trang cá nhân (mỗi người một bài), hay bỏ ghim. */
+  pin: cfopAccountProcedure
+    .input(postInput.extend({ pinned: z.boolean() }))
+    .use(feedWrite)
+    .mutation(async ({ ctx, input }) => {
+      const me = ctx.cfopAccount.id;
+      if (!input.pinned) {
+        if ((await findPinnedPostId(me)) === input.postId) await setPinnedPost(me, null);
+        return { pinned: false };
+      }
+      const post = await findFeedPost(input.postId);
+      if (!post || post.hiddenAt || post.accountId !== me) throw new TRPCError({ code: "NOT_FOUND", message: POST_NOT_FOUND });
+      if (post.groupId !== null) throw new TRPCError({ code: "BAD_REQUEST", message: PIN_GROUP_POST });
+      await setPinnedPost(me, post.id);
+      return { pinned: true };
     }),
 
   deleteComment: cfopAccountProcedure
