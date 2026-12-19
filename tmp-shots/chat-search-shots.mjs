@@ -439,7 +439,7 @@ const searchTimer = async page => {
 const pickResult = async page => {
   await searchTimer(page);
   await page.locator("ul button").filter({ hasText: "8h sáng, nhớ mang" }).first().click().catch(() => {});
-  await page.waitForTimeout(900);
+  await page.waitForTimeout(1300);
 };
 await shot("phone-chat-group.png", "/community/chat/8", { phone: true });
 await shot("phone-chat-search.png", "/community/chat/8", { phone: true, before: searchTimer });
