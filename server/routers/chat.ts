@@ -11,6 +11,7 @@ import {
   ensureDirectConversation,
   ensureGroupConversation,
   findChatMessage,
+  findMessageImage,
   findConversation,
   findGroup,
   findGroupMentionTargets,
@@ -48,7 +49,7 @@ import { notificationGroupKey } from "../../shared/notifications";
 import { canManageGroup, type GroupRole } from "../../shared/groups";
 import { FEED_IMAGE_MAX_DATA_URL_LENGTH, FEED_MENTIONS_MAX, FEED_REACTIONS, emptyReactionCounts, mentionsInText, type FeedMention } from "../../shared/feed";
 import { FEED_IMAGE_INVALID_MESSAGE, FEED_IMAGE_TOO_LARGE_MESSAGE, checkFeedImage, newFeedImageToken } from "../services/feedImage";
-import { storeImage } from "../services/imageStore";
+import { loadImage, storeImage } from "../services/imageStore";
 
 const CONVERSATION_NOT_FOUND = "Không tìm thấy cuộc trò chuyện này.";
 const PERSON_NOT_FOUND = "Không tìm thấy người này.";
@@ -64,6 +65,7 @@ const REACT_GONE = "Tin nhắn này không còn để thả cảm xúc.";
 const REPLY_GONE = "Tin nhắn bạn trả lời không còn nữa.";
 const PIN_NOT_ALLOWED = "Chỉ chủ nhóm và quản trị viên mới ghim được tin trong nhóm.";
 const PIN_GONE = "Tin nhắn này không còn để ghim.";
+const FORWARD_GONE = "Tin nhắn này không còn để chuyển tiếp.";
 
 const chatWrite = rateLimitMiddleware("chatWrite", () => "");
 const chatTyping = rateLimitMiddleware("chatTyping", () => "");
@@ -98,6 +100,35 @@ async function resolveChatMentions(groupId: number, content: string, ids: readon
   if (!named.length) return [];
   const blocked = await blockedAmong(me, named.map(mention => mention.id));
   return named.filter(mention => !blocked.has(mention.id));
+}
+
+/**
+ * Báo cho mọi người trong cuộc trò chuyện là có tin mới: luồng sự kiện cho trang đang mở,
+ * chuông và đẩy lên máy cho người không tắt thông báo, tin nhắc tên cho người được nhắc.
+ */
+async function announceMessage(
+  access: ChatAccess,
+  actor: { id: number; name: string },
+  content: string,
+  mentions: readonly FeedMention[],
+) {
+  const conversationId = access.conversation.id;
+  const audience = await conversationAudience(access.conversation);
+  publishChatEvent(audience, "message", conversationId, actor);
+  lastTyping.delete(`${actor.id}:${conversationId}`);
+  const muted = await mutedAmong(conversationId, audience);
+  const mentioned = new Set(mentions.map(mention => mention.id));
+  const ref = { conversationId, groupName: access.group?.name ?? null };
+  queueNotification({
+    kind: "message",
+    actorId: actor.id,
+    recipients: audience.filter(id => !muted.has(id) && !mentioned.has(id)),
+    refId: conversationId,
+    snippet: content,
+    ref,
+  });
+  // Người được nhắc tên vẫn nhận tin báo dù đã tắt thông báo cuộc trò chuyện này.
+  if (mentioned.size) queueNotification({ kind: "chat_mention", actorId: actor.id, recipients: [...mentioned], refId: conversationId, snippet: content, ref });
 }
 
 function presentReply(preview: ChatReplyPreview | null) {
@@ -285,6 +316,7 @@ export const chatRouter = router({
           mentions: row.mentions,
           mentionsMe: row.mentions.some(mention => mention.id === me),
           pinned: pinned.has(row.id),
+          forwarded: row.forwarded,
         })),
         nextCursor: rows.length === CHAT_PAGE_SIZE ? rows[rows.length - 1]!.id : null,
       };
@@ -355,22 +387,41 @@ export const chatRouter = router({
       if (image) image = { ...image, image: await storeImage("chat", image.token, image.image) };
       const mentions = access.group ? await resolveChatMentions(access.group.id, content, input.mentions, me) : [];
       const message = await insertChatMessage(input.conversationId, me, content, image, input.replyToId ?? null, mentions);
-      const audience = await conversationAudience(access.conversation);
-      publishChatEvent(audience, "message", input.conversationId, { id: me, name: ctx.cfopAccount.displayName });
-      lastTyping.delete(`${me}:${input.conversationId}`);
-      const muted = await mutedAmong(input.conversationId, audience);
-      const mentioned = new Set(mentions.map(mention => mention.id));
-      const ref = { conversationId: input.conversationId, groupName: access.group?.name ?? null };
-      queueNotification({
-        kind: "message",
-        actorId: me,
-        recipients: audience.filter(id => !muted.has(id) && !mentioned.has(id)),
-        refId: input.conversationId,
-        snippet: content,
-        ref,
-      });
-      // Người được nhắc tên vẫn nhận tin báo dù đã tắt thông báo cuộc trò chuyện này.
-      if (mentioned.size) queueNotification({ kind: "chat_mention", actorId: me, recipients: [...mentioned], refId: input.conversationId, snippet: content, ref });
+      await announceMessage(access, { id: me, name: ctx.cfopAccount.displayName }, content, mentions);
+      return message;
+    }),
+
+  /**
+   * Chuyển tiếp một tin mình đọc được sang một cuộc trò chuyện khác của mình, kèm ảnh nếu có.
+   * Tin mới mang dấu đã chuyển tiếp nhưng không trỏ về tin gốc, nên người bên kia không thấy cuộc trò chuyện cũ.
+   * Tên được nhắc trong tin gốc chỉ còn là chữ.
+   */
+  forward: cfopAccountProcedure
+    .input(z.object({ messageId: z.number().int().positive(), conversationId: z.number().int().positive() }))
+    .use(chatWrite)
+    .mutation(async ({ ctx, input }) => {
+      const me = ctx.cfopAccount.id;
+      const source = await findChatMessage(input.messageId);
+      if (!source) throw new TRPCError({ code: "NOT_FOUND", message: RECALL_NOT_FOUND });
+      await accessConversation(source.conversationId, me);
+      if (source.accountId !== me && (await isBlockedEitherWay(me, source.accountId)))
+        throw new TRPCError({ code: "NOT_FOUND", message: RECALL_NOT_FOUND });
+      if (source.hiddenAt || source.recalledAt) throw new TRPCError({ code: "BAD_REQUEST", message: FORWARD_GONE });
+      const target = await accessConversation(input.conversationId, me);
+      if (target.other && !target.other.canSend) throw new TRPCError({ code: "FORBIDDEN", message: CANNOT_SEND });
+      let image: { token: string; image: string; width: number; height: number } | null = null;
+      const original = await findMessageImage(source.id);
+      if (original) {
+        const loaded = await loadImage("chat", original.token, original.image);
+        if (loaded) {
+          const token = newFeedImageToken();
+          const dataUrl = `data:${loaded.mime};base64,${loaded.bytes.toString("base64")}`;
+          image = { token, image: await storeImage("chat", token, dataUrl), width: original.width, height: original.height };
+        }
+      }
+      if (!source.content && !image) throw new TRPCError({ code: "BAD_REQUEST", message: FORWARD_GONE });
+      const message = await insertChatMessage(input.conversationId, me, source.content, image, null, [], true);
+      await announceMessage(target, { id: me, name: ctx.cfopAccount.displayName }, source.content, []);
       return message;
     }),
 

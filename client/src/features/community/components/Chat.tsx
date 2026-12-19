@@ -5,9 +5,10 @@ import { toast } from "sonner";
 import { CHAT_MESSAGE_MAX, CHAT_MUTE_OPTIONS, CHAT_PINS_MAX, CHAT_SEARCH_MAX, CHAT_SEARCH_MIN, seenByCount, type ChatMuteOption } from "@shared/chat";
 import { FEED_REACTION_EMOJI, FEED_REACTIONS, splitMentions, type FeedMention, type FeedReaction, type FeedReactionCounts } from "@shared/feed";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/StudioDialog";
 import { Dropdown, DropdownItem, MENU_ITEM_CLASS, MENU_LABEL_CLASS } from "@/components/ui/Dropdown";
 import { Input, Textarea } from "@/components/ui/FormControls";
-import { ArrowDown, Bell, BellOff, Flag, ImagePlus, Lock, MessageCircle, MoreHorizontal, Pin, PinOff, Reply, Search, Send, Undo2, X } from "@/components/ui/Icon";
+import { ArrowDown, Bell, BellOff, Flag, Forward, ImagePlus, Lock, MessageCircle, MoreHorizontal, Pin, PinOff, Reply, Search, Send, Undo2, X } from "@/components/ui/Icon";
 import { IconButton } from "@/components/ui/StudioButtons";
 import { EmptyState, PendingButton, StatusFeedback } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -201,6 +202,8 @@ type ChatMessage = {
   mentionsMe: boolean;
   /** Tin đang được ghim ở đầu cuộc trò chuyện. */
   pinned: boolean;
+  /** Tin được chuyển tiếp từ cuộc trò chuyện khác. */
+  forwarded: boolean;
 };
 
 /** Chữ trong bong bóng tin, tên được nhắc thành liên kết tới trang của người đó. */
@@ -245,6 +248,7 @@ function MessageMenu({
   myReaction,
   onReact,
   onReply,
+  onForward,
   pin,
   onReport,
   onRecall,
@@ -255,6 +259,7 @@ function MessageMenu({
   myReaction: FeedReaction | null;
   onReact: (reaction: FeedReaction | null) => void;
   onReply: () => void;
+  onForward: () => void;
   /** Có khi mình ghim được tin trong cuộc trò chuyện này. */
   pin: { pinned: boolean; onToggle: () => void } | null;
   onReport: () => void;
@@ -293,6 +298,10 @@ function MessageMenu({
         <DropdownItem className={MENU_ITEM_CLASS} onSelect={onReply}>
           <Reply className="text-base" aria-hidden="true" />
           {t("chat.message.reply")}
+        </DropdownItem>
+        <DropdownItem className={MENU_ITEM_CLASS} onSelect={onForward}>
+          <Forward className="text-base" aria-hidden="true" />
+          {t("chat.message.forward")}
         </DropdownItem>
         {pin ? (
           <DropdownItem className={MENU_ITEM_CLASS} onSelect={pin.onToggle}>
@@ -564,6 +573,69 @@ function SeenByMenu({ messageId, count }: { messageId: number; count: number }) 
   );
 }
 
+/**
+ * Chọn cuộc trò chuyện để chuyển tiếp một tin. Mỗi dòng có nút Gửi riêng, gửi xong đổi thành Đã gửi,
+ * để chuyển cho nhiều người mà không phải mở lại.
+ */
+function ForwardDialog({ messageId, fromConversationId, onClose }: { messageId: number; fromConversationId: number; onClose: () => void }) {
+  const { t } = useLanguage();
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  const list = useQuery(trpc.chat.conversations.queryOptions(undefined, { staleTime: 10_000 }));
+  const [sent, setSent] = useState<ReadonlySet<number>>(new Set());
+  const forward = useMutation(trpc.chat.forward.mutationOptions({
+    onSuccess: (_result, input) => {
+      setSent(current => new Set(current).add(input.conversationId));
+      void queryClient.invalidateQueries(trpc.chat.conversations.queryFilter());
+    },
+    onError: error => toast.error(errorMessage(error, t)),
+  }));
+  const targets = (list.data ?? []).filter(item => item.id !== fromConversationId);
+  return (
+    <Dialog open onOpenChange={next => { if (!next) onClose(); }}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{t("chat.forward.title")}</DialogTitle>
+          <DialogDescription>{t("chat.forward.detail")}</DialogDescription>
+        </DialogHeader>
+        <div className="max-h-[60vh] overflow-y-auto px-2 pb-4 sm:px-4">
+          {list.isError ? (
+            <p className="m-0 px-2 py-3 text-sm text-danger">{errorMessage(list.error, t)}</p>
+          ) : !list.data ? (
+            <p className="m-0 px-2 py-3 text-sm text-muted">{t("community.loading")}</p>
+          ) : !targets.length ? (
+            <p className="m-0 px-2 py-3 text-sm text-muted">{t("chat.forward.empty")}</p>
+          ) : (
+            <ul className="m-0 flex list-none flex-col gap-0.5 p-0">
+              {targets.map(item => {
+                const title = item.kind === "group" ? item.groupName ?? "" : item.person?.displayName ?? "";
+                const done = sent.has(item.id);
+                const pending = forward.isPending && forward.variables?.conversationId === item.id;
+                return (
+                  <li key={item.id} className="flex items-center gap-3 rounded-xl px-2 py-2">
+                    {item.kind === "group" ? <GroupAvatar name={title} /> : <PersonAvatar name={title} url={item.person?.avatarUrl} />}
+                    <span className="min-w-0 flex-1 truncate text-sm font-semibold text-ink">{title}</span>
+                    <PendingButton
+                      type="button"
+                      size="sm"
+                      variant={done ? "ghost" : "secondary"}
+                      pending={pending}
+                      disabled={done || pending}
+                      onClick={() => forward.mutate({ messageId, conversationId: item.id })}
+                    >
+                      {t(done ? "chat.forward.sent" : "chat.forward.send")}
+                    </PendingButton>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 function typingLabel(people: ChatTypist[], t: ReturnType<typeof useLanguage>["t"]) {
   if (people.length === 1) return t("chat.typing.one", { name: people[0]!.name });
   if (people.length === 2) return t("chat.typing.two", { first: people[0]!.name, second: people[1]!.name });
@@ -630,6 +702,7 @@ export function ChatThread({
   const [reporting, setReporting] = useState<{ id: number; name: string } | null>(null);
   const [replying, setReplying] = useState<ReplyDraft | null>(null);
   const [searching, setSearching] = useState(false);
+  const [forwarding, setForwarding] = useState<number | null>(null);
   // Tin cuối mình đã xem lúc mở cuộc trò chuyện, giữ nguyên trong lúc đọc để vạch "Tin mới" không nhảy.
   const [readMark, setReadMark] = useState<number | null>(null);
   // Người dùng đã kéo lên xa khỏi cuối: hiện nút về tin mới nhất.
@@ -966,6 +1039,10 @@ export function ChatThread({
               myReaction={message.myReaction}
               onReact={reactTo(message.id)}
               onReply={() => startReply(message)}
+              onForward={() => {
+                setActiveId(null);
+                setForwarding(message.id);
+              }}
               pin={info.canPin ? { pinned: message.pinned, onToggle: () => pin.mutate({ messageId: message.id, pinned: !message.pinned }) } : null}
               onReport={() => setReporting({ id: message.id, name: message.author.displayName })}
               onRecall={() => setRecalling(message.id)}
@@ -1002,6 +1079,12 @@ export function ChatThread({
                     <p className="m-0 rounded-2xl bg-surface-2 px-3.5 py-2 text-sm italic text-muted" title={timeLabel(message.createdAt, language)}>
                       {message.hidden ? t("chat.message.hidden") : t(message.mine ? "chat.message.recalledMine" : "chat.message.recalled")}
                     </p>
+                  ) : null}
+                  {!message.hidden && !message.recalled && message.forwarded ? (
+                    <span className="mb-0.5 flex items-center gap-1 px-1 text-xs text-muted">
+                      <Forward aria-hidden="true" />
+                      {t("chat.message.forwarded")}
+                    </span>
                   ) : null}
                   {!message.hidden && !message.recalled && message.replyTo ? (
                     <button
@@ -1173,6 +1256,9 @@ export function ChatThread({
         onConfirm={() => { if (recalling !== null) recall.mutate({ messageId: recalling }); }}
         onClose={() => setRecalling(null)}
       />
+      {forwarding !== null ? (
+        <ForwardDialog messageId={forwarding} fromConversationId={conversationId} onClose={() => setForwarding(null)} />
+      ) : null}
       {reporting ? (
         <ReportDialog open targetType="message" targetId={reporting.id} name={reporting.name} onClose={() => setReporting(null)} />
       ) : null}

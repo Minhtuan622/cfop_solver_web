@@ -44,6 +44,8 @@ export type ChatMessageRow = {
   replyToId: number | null;
   /** Người được nhắc tên trong tin; rỗng khi tin đã bị ẩn hay thu hồi. */
   mentions: FeedMention[];
+  /** Tin được chuyển tiếp từ cuộc trò chuyện khác. */
+  forwarded: boolean;
 };
 
 /** Phần tin gốc hiện trên tin trả lời. unavailable: tin gốc đã bị ẩn, thu hồi, xoá hay của người đã chặn nhau. */
@@ -113,10 +115,11 @@ export async function insertChatMessage(
   image: (ChatImageRef & { image: string }) | null = null,
   replyToId: number | null = null,
   mentions: readonly FeedMention[] = [],
+  forwarded = false,
 ) {
   const db = await requireDb();
   return db.transaction(async tx => {
-    const [result] = await tx.insert(cfopMessages).values({ conversationId, accountId, content, replyToId, mentions: mentions.length ? mentions : null });
+    const [result] = await tx.insert(cfopMessages).values({ conversationId, accountId, content, replyToId, mentions: mentions.length ? mentions : null, forwarded });
     const id = Number(result.insertId);
     if (image) await tx.insert(cfopMessageImages).values({ messageId: id, ...image });
     const now = new Date();
@@ -143,6 +146,7 @@ export async function listChatMessages(conversationId: number, viewerId: number,
       createdAt: cfopMessages.createdAt,
       replyToId: cfopMessages.replyToId,
       mentions: cfopMessages.mentions,
+      forwarded: cfopMessages.forwarded,
       author: socialPersonSelect,
       imageToken: cfopMessageImages.token,
       imageWidth: cfopMessageImages.width,
@@ -164,6 +168,7 @@ export async function listChatMessages(conversationId: number, viewerId: number,
       ...row,
       content: gone ? "" : row.content,
       mentions: gone ? [] : parseFeedMentions(mentions),
+      forwarded: Boolean(row.forwarded),
       hidden: hiddenAt != null,
       recalled: hiddenAt == null && recalledAt != null,
       image: !gone && imageToken ? { token: imageToken, width: imageWidth ?? 0, height: imageHeight ?? 0 } : null,
@@ -396,6 +401,17 @@ export async function findChatImageForServing(token: string) {
   }).from(cfopMessageImages)
     .innerJoin(cfopMessages, eq(cfopMessages.id, cfopMessageImages.messageId))
     .where(eq(cfopMessageImages.token, token)).limit(1))[0] ?? null;
+}
+
+/** Ảnh của một tin, để chuyển tiếp sang cuộc trò chuyện khác. */
+export async function findMessageImage(messageId: number) {
+  const db = await requireDb();
+  return (await db.select({
+    token: cfopMessageImages.token,
+    image: cfopMessageImages.image,
+    width: cfopMessageImages.width,
+    height: cfopMessageImages.height,
+  }).from(cfopMessageImages).where(eq(cfopMessageImages.messageId, messageId)).limit(1))[0] ?? null;
 }
 
 export async function findChatMessage(id: number) {

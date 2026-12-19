@@ -442,7 +442,7 @@ describe("pins", () => {
     expect(thread.pins[0]!.content.length).toBe(140);
     const row = (id: number) => ({
       id, conversationId: 7, author: account(2), content: "x", hidden: false, recalled: false, image: null,
-      createdAt: new Date(0), replyToId: null, mentions: [],
+      createdAt: new Date(0), replyToId: null, mentions: [], forwarded: false,
     });
     mocked.listChatMessages.mockResolvedValue([row(2), row(1)] as never);
     const page = await caller(1).chat.messages({ conversationId: 7 });
@@ -484,5 +484,39 @@ describe("seen by", () => {
     mocked.findChatMessage.mockResolvedValue({ id: 50, conversationId: 7, accountId: 1, content: "x", createdAt: new Date(0) } as never);
     await expect(caller(1).chat.seenBy({ messageId: 50 })).resolves.toEqual({ people: [] });
     expect(mocked.listMessageSeenBy).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("forward", () => {
+  const source = (extra: Record<string, unknown> = {}) =>
+    ({ id: 60, conversationId: 8, accountId: 2, content: "8h sáng nha", createdAt: new Date(0), hiddenAt: null, recalledAt: null, ...extra }) as never;
+
+  it("copies the text into another conversation, marked as forwarded, and tells that conversation", async () => {
+    mocked.findChatMessage.mockResolvedValue(source());
+    mocked.findMessageImage.mockResolvedValue(null);
+    await expect(caller(1).chat.forward({ messageId: 60, conversationId: 7 })).resolves.toMatchObject({ id: 99 });
+    expect(mocked.insertChatMessage).toHaveBeenCalledWith(7, 1, "8h sáng nha", null, null, [], true);
+    expect(published).toHaveBeenCalledWith([1, 2], "message", 7, { id: 1, name: "Người 1" });
+    expect(vi.mocked(queueNotification)).toHaveBeenCalledWith(expect.objectContaining({ kind: "message", refId: 7 }));
+  });
+
+  it("copies the photo under a new link", async () => {
+    mocked.findChatMessage.mockResolvedValue(source({ content: "" }));
+    mocked.findMessageImage.mockResolvedValue({ token: "old", image: PNG, width: 1, height: 1 });
+    await caller(1).chat.forward({ messageId: 60, conversationId: 7 });
+    const image = mocked.insertChatMessage.mock.calls[0]![3]!;
+    expect(image.token).not.toBe("old");
+    expect(image.image).toBe(PNG);
+  });
+
+  it("refuses a gone message, a conversation you are not in, and someone who does not take your messages", async () => {
+    mocked.findChatMessage.mockResolvedValue(source({ recalledAt: new Date(0) }));
+    await expect(caller(1).chat.forward({ messageId: 60, conversationId: 7 })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    mocked.findChatMessage.mockResolvedValue(source());
+    await expect(caller(3).chat.forward({ messageId: 60, conversationId: 7 })).rejects.toMatchObject({ code: "NOT_FOUND" });
+    await expect(caller(4).chat.forward({ messageId: 60, conversationId: 7 })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    policy = "nobody";
+    await expect(caller(1).chat.forward({ messageId: 60, conversationId: 7 })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    expect(mocked.insertChatMessage).not.toHaveBeenCalled();
   });
 });

@@ -112,6 +112,7 @@ import {
   Bell as BellGlyph,
   BellOff as BellOffGlyph,
   Pin as PinGlyph,
+  Forward as ForwardGlyph,
   PinOff as PinOffGlyph,
   Settings as SettingsGlyph,
   Share2 as Share2Glyph,
@@ -244,6 +245,7 @@ export const Settings = icon(SettingsGlyph);
 export const Bell = icon(BellGlyph);
 export const BellOff = icon(BellOffGlyph);
 export const Pin = icon(PinGlyph);
+export const Forward = icon(ForwardGlyph);
 export const PinOff = icon(PinOffGlyph);
 export const Share2 = icon(Share2Glyph);
 export const Volume2 = icon(Volume2Glyph);
