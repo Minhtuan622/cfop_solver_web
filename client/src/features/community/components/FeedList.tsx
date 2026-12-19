@@ -129,7 +129,9 @@ function useFeedQuery(source: FeedSource) {
 export function FeedList({ source, signedIn }: { source: FeedSource; signedIn: boolean }) {
   const { t } = useLanguage();
   const feed = useFeedQuery(source);
-  const posts = feed.data?.pages.flatMap(page => page.posts) ?? [];
+  // Bài ghim đứng đầu trang cá nhân rồi nên bỏ lần nó xuất hiện lại ở trang sau.
+  const seen = new Set<number>();
+  const posts = (feed.data?.pages.flatMap(page => page.posts) ?? []).filter(post => !seen.has(post.id) && seen.add(post.id));
 
   if (feed.isPending) return <EmptyState flat title={t("community.loading")} />;
   if (feed.isError)

@@ -182,6 +182,7 @@ export const serverMessageKeys: Record<string, string> = {
   "Tên nhóm tối đa 60 ký tự.": "groups.error.nameLong",
   "Giới thiệu tối đa 300 ký tự.": "groups.error.descriptionLong",
   "Bình luận này không còn nữa.": "feed.error.commentGone",
+  "Chỉ ghim được bài trên trang cá nhân của bạn.": "feed.error.pinGroupPost",
   "Bạn không có quyền xoá mục này.": "feed.error.notYours",
   "Hãy viết gì đó hoặc thêm ảnh trước khi đăng.": "feed.error.emptyPost",
   "Bạn chỉ sửa được bài và bình luận của mình.": "feed.error.editNotYours",
