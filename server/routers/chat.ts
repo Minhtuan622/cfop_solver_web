@@ -1,6 +1,6 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
-import { CHAT_MESSAGE_MAX, CHAT_MUTE_OPTIONS, CHAT_PAGE_SIZE, CHAT_REPLY_PREVIEW_MAX, CHAT_SEARCH_MAX, CHAT_SEARCH_MIN, chatImageUrl, chatMuteUntil, normalizeChatText, type ChatKind } from "../../shared/chat";
+import { CHAT_MESSAGE_MAX, CHAT_MUTE_OPTIONS, canEditChatMessage, CHAT_PAGE_SIZE, CHAT_REPLY_PREVIEW_MAX, CHAT_SEARCH_MAX, CHAT_SEARCH_MIN, chatImageUrl, chatMuteUntil, normalizeChatText, type ChatKind } from "../../shared/chat";
 import {
   markNotificationsRead,
   areFriends,
@@ -12,6 +12,8 @@ import {
   ensureGroupConversation,
   findChatMessage,
   findMessageImage,
+  editChatMessage,
+  hasOpenMessageReport,
   findConversation,
   findGroup,
   findGroupMentionTargets,
@@ -66,6 +68,10 @@ const REPLY_GONE = "Tin nhắn bạn trả lời không còn nữa.";
 const PIN_NOT_ALLOWED = "Chỉ chủ nhóm và quản trị viên mới ghim được tin trong nhóm.";
 const PIN_GONE = "Tin nhắn này không còn để ghim.";
 const FORWARD_GONE = "Tin nhắn này không còn để chuyển tiếp.";
+const EDIT_NOT_YOURS = "Bạn chỉ sửa được tin nhắn của mình.";
+const EDIT_TOO_LATE = "Tin nhắn chỉ sửa được trong 15 phút sau khi gửi.";
+const EDIT_GONE = "Tin nhắn này không còn để sửa.";
+const EDIT_REPORTED = "Tin nhắn đang bị báo cáo nên chưa sửa được.";
 
 const chatWrite = rateLimitMiddleware("chatWrite", () => "");
 const chatTyping = rateLimitMiddleware("chatTyping", () => "");
@@ -317,6 +323,8 @@ export const chatRouter = router({
           mentionsMe: row.mentions.some(mention => mention.id === me),
           pinned: pinned.has(row.id),
           forwarded: row.forwarded,
+          edited: row.edited,
+          canEdit: row.author.id === me && !row.hidden && !row.recalled && canEditChatMessage(row.createdAt),
         })),
         nextCursor: rows.length === CHAT_PAGE_SIZE ? rows[rows.length - 1]!.id : null,
       };
@@ -392,12 +400,46 @@ export const chatRouter = router({
     }),
 
   /**
+   * Sửa chữ trong tin của mình trong 15 phút đầu. Tin đang bị báo cáo thì không sửa được, để quản trị viên
+   * còn xem đúng nội dung bị báo. Sửa không báo chuông lại cho ai, chỉ làm trang đang mở tải lại.
+   */
+  edit: cfopAccountProcedure
+    .input(z.object({
+      messageId: z.number().int().positive(),
+      content: z.string().max(CHAT_MESSAGE_MAX * 2),
+      mentions: z.array(z.number().int().positive()).max(FEED_MENTIONS_MAX).default([]),
+    }))
+    .use(chatWrite)
+    .mutation(async ({ ctx, input }) => {
+      const me = ctx.cfopAccount.id;
+      const message = await findChatMessage(input.messageId);
+      if (!message) throw new TRPCError({ code: "NOT_FOUND", message: RECALL_NOT_FOUND });
+      const access = await accessConversation(message.conversationId, me);
+      if (message.accountId !== me) throw new TRPCError({ code: "FORBIDDEN", message: EDIT_NOT_YOURS });
+      if (message.hiddenAt || message.recalledAt) throw new TRPCError({ code: "BAD_REQUEST", message: EDIT_GONE });
+      if (!canEditChatMessage(message.createdAt)) throw new TRPCError({ code: "BAD_REQUEST", message: EDIT_TOO_LATE });
+      const content = normalizeChatText(input.content);
+      if (content.length > CHAT_MESSAGE_MAX) throw new TRPCError({ code: "BAD_REQUEST", message: MESSAGE_TOO_LONG });
+      if (!content && !(await findMessageImage(message.id))) throw new TRPCError({ code: "BAD_REQUEST", message: EMPTY_MESSAGE });
+      if (await hasOpenMessageReport(message.id)) throw new TRPCError({ code: "BAD_REQUEST", message: EDIT_REPORTED });
+      const mentions = access.group ? await resolveChatMentions(access.group.id, content, input.mentions, me) : [];
+      await editChatMessage(message.id, content, mentions);
+      publishChatEvent(await conversationAudience(access.conversation), "message", message.conversationId);
+      return { success: true } as const;
+    }),
+
+  /**
    * Chuyển tiếp một tin mình đọc được sang một cuộc trò chuyện khác của mình, kèm ảnh nếu có.
    * Tin mới mang dấu đã chuyển tiếp nhưng không trỏ về tin gốc, nên người bên kia không thấy cuộc trò chuyện cũ.
    * Tên được nhắc trong tin gốc chỉ còn là chữ.
    */
   forward: cfopAccountProcedure
-    .input(z.object({ messageId: z.number().int().positive(), conversationId: z.number().int().positive() }))
+    .input(z.object({
+      messageId: z.number().int().positive(),
+      /** Gửi vào cuộc trò chuyện đã có, hoặc cho một người (mở cuộc trò chuyện với họ nếu chưa có). */
+      conversationId: z.number().int().positive().optional(),
+      accountId: z.number().int().positive().optional(),
+    }).refine(value => (value.conversationId == null) !== (value.accountId == null)))
     .use(chatWrite)
     .mutation(async ({ ctx, input }) => {
       const me = ctx.cfopAccount.id;
@@ -407,7 +449,14 @@ export const chatRouter = router({
       if (source.accountId !== me && (await isBlockedEitherWay(me, source.accountId)))
         throw new TRPCError({ code: "NOT_FOUND", message: RECALL_NOT_FOUND });
       if (source.hiddenAt || source.recalledAt) throw new TRPCError({ code: "BAD_REQUEST", message: FORWARD_GONE });
-      const target = await accessConversation(input.conversationId, me);
+      let targetId = input.conversationId ?? 0;
+      if (input.accountId != null) {
+        if (input.accountId === me) throw new TRPCError({ code: "BAD_REQUEST", message: CANNOT_MESSAGE_SELF });
+        const [person, blocked] = await Promise.all([findSocialAccount(input.accountId), isBlockedEitherWay(me, input.accountId)]);
+        if (!person || blocked) throw new TRPCError({ code: "NOT_FOUND", message: PERSON_NOT_FOUND });
+        targetId = await ensureDirectConversation(me, input.accountId);
+      }
+      const target = await accessConversation(targetId, me);
       if (target.other && !target.other.canSend) throw new TRPCError({ code: "FORBIDDEN", message: CANNOT_SEND });
       let image: { token: string; image: string; width: number; height: number } | null = null;
       const original = await findMessageImage(source.id);
@@ -420,9 +469,9 @@ export const chatRouter = router({
         }
       }
       if (!source.content && !image) throw new TRPCError({ code: "BAD_REQUEST", message: FORWARD_GONE });
-      const message = await insertChatMessage(input.conversationId, me, source.content, image, null, [], true);
+      const message = await insertChatMessage(targetId, me, source.content, image, null, [], true);
       await announceMessage(target, { id: me, name: ctx.cfopAccount.displayName }, source.content, []);
-      return message;
+      return { ...message, conversationId: targetId };
     }),
 
   /**

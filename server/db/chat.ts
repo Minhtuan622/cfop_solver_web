@@ -46,6 +46,8 @@ export type ChatMessageRow = {
   mentions: FeedMention[];
   /** Tin được chuyển tiếp từ cuộc trò chuyện khác. */
   forwarded: boolean;
+  /** Người gửi đã sửa chữ trong tin. */
+  edited: boolean;
 };
 
 /** Phần tin gốc hiện trên tin trả lời. unavailable: tin gốc đã bị ẩn, thu hồi, xoá hay của người đã chặn nhau. */
@@ -147,6 +149,7 @@ export async function listChatMessages(conversationId: number, viewerId: number,
       replyToId: cfopMessages.replyToId,
       mentions: cfopMessages.mentions,
       forwarded: cfopMessages.forwarded,
+      editedAt: cfopMessages.editedAt,
       author: socialPersonSelect,
       imageToken: cfopMessageImages.token,
       imageWidth: cfopMessageImages.width,
@@ -162,13 +165,14 @@ export async function listChatMessages(conversationId: number, viewerId: number,
     ))
     .orderBy(desc(cfopMessages.id))
     .limit(limit);
-  return rows.map(({ hiddenAt, recalledAt, imageToken, imageWidth, imageHeight, mentions, ...row }) => {
+  return rows.map(({ hiddenAt, recalledAt, imageToken, imageWidth, imageHeight, mentions, editedAt, ...row }) => {
     const gone = hiddenAt != null || recalledAt != null;
     return {
       ...row,
       content: gone ? "" : row.content,
       mentions: gone ? [] : parseFeedMentions(mentions),
       forwarded: Boolean(row.forwarded),
+      edited: !gone && editedAt != null,
       hidden: hiddenAt != null,
       recalled: hiddenAt == null && recalledAt != null,
       image: !gone && imageToken ? { token: imageToken, width: imageWidth ?? 0, height: imageHeight ?? 0 } : null,
@@ -371,6 +375,24 @@ export async function recallChatMessage(message: { id: number; conversationId: n
     ));
   });
   return { keptForReview: reported };
+}
+
+/** Tin đang có báo cáo chờ xử lý: giữ nguyên nội dung cho quản trị viên xem. */
+export async function hasOpenMessageReport(messageId: number) {
+  const db = await requireDb();
+  return (await db.select({ id: cfopSocialReports.id }).from(cfopSocialReports).where(and(
+    eq(cfopSocialReports.targetType, "message"),
+    eq(cfopSocialReports.targetId, messageId),
+    eq(cfopSocialReports.status, "open"),
+  )).limit(1)).length > 0;
+}
+
+/** Người gửi sửa chữ trong tin của mình; tên được nhắc tính lại theo chữ mới. */
+export async function editChatMessage(messageId: number, content: string, mentions: readonly FeedMention[], now = new Date()) {
+  const db = await requireDb();
+  await db.update(cfopMessages)
+    .set({ content, mentions: mentions.length ? mentions : null, editedAt: now })
+    .where(and(eq(cfopMessages.id, messageId), isNull(cfopMessages.recalledAt), isNull(cfopMessages.hiddenAt)));
 }
 
 /** Xoá hẳn nội dung và ảnh của tin đã thu hồi khi không còn báo cáo nào đang chờ xét. */

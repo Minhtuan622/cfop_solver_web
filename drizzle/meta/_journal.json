@@ -372,6 +372,13 @@
       "when": 1797649960187,
       "tag": "0052_chat_message_forwarded",
       "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "5",
+      "when": 1797650813659,
+      "tag": "0053_chat_message_edited",
+      "breakpoints": true
     }
   ]
 }
