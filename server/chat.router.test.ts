@@ -15,6 +15,7 @@ vi.mock("./services/notifications", () => ({ queueNotification: vi.fn() }));
 
 
 vi.mock("./services/chatEventBus", () => ({ publishChatEvent: vi.fn() }));
+vi.mock("./services/presence", () => ({ onlineAccountIds: vi.fn(async (ids: readonly number[]) => new Set(ids.filter(id => id === 7))) }));
 
 import { appRouter } from "./routers";
 import { CHAT_TYPING_THROTTLE_MS, resetChatTyping } from "./routers/chat";
@@ -575,5 +576,16 @@ describe("forward to a person", () => {
     await expect(caller(1).chat.forward({ messageId: 60 } as never)).rejects.toMatchObject({ code: "BAD_REQUEST" });
     mocked.isBlockedEitherWay.mockImplementation(async (_a, b) => b === 3);
     await expect(caller(1).chat.forward({ messageId: 60, accountId: 3 })).rejects.toMatchObject({ code: "NOT_FOUND" });
+  });
+});
+
+describe("who is online", () => {
+  it("marks the other person of a direct chat as online", async () => {
+    mocked.listConversations.mockResolvedValue([
+      { id: 1, kind: "direct", groupId: null, groupName: null, other: { id: 7, displayName: "Bảy", avatarUrl: "" }, lastMessage: null, unread: 0, muted: false, mutedUntil: null },
+      { id: 2, kind: "direct", groupId: null, groupName: null, other: { id: 8, displayName: "Tám", avatarUrl: "" }, lastMessage: null, unread: 0, muted: false, mutedUntil: null },
+    ] as never);
+    const list = await caller(1).chat.conversations();
+    expect(list.map(row => [row.id, row.online])).toEqual([[1, true], [2, false]]);
   });
 });

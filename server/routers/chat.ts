@@ -1,3 +1,4 @@
+import { onlineAccountIds } from "../services/presence";
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { CHAT_MESSAGE_MAX, CHAT_MUTE_OPTIONS, canEditChatMessage, CHAT_PAGE_SIZE, CHAT_REPLY_PREVIEW_MAX, CHAT_SEARCH_MAX, CHAT_SEARCH_MIN, chatImageUrl, chatMuteUntil, normalizeChatText, type ChatKind } from "../../shared/chat";
@@ -204,12 +205,15 @@ export const chatRouter = router({
   /** Các cuộc trò chuyện đã có tin, mới nhất trước. */
   conversations: cfopAccountProcedure.query(async ({ ctx }) => {
     const me = ctx.cfopAccount.id;
-    return (await listConversations(me)).map(row => ({
+    const rows = await listConversations(me);
+    const online = await onlineAccountIds(rows.flatMap(row => (row.kind === "direct" && row.other ? [row.other.id] : [])));
+    return rows.map(row => ({
       id: row.id,
       kind: row.kind,
       groupId: row.groupId,
       groupName: row.groupName,
       person: row.other,
+      online: row.kind === "direct" && row.other !== null && online.has(row.other.id),
       lastMessage: row.lastMessage
         ? {
           content: row.lastMessage.content,
@@ -264,6 +268,7 @@ export const chatRouter = router({
       id: access.conversation.id,
       kind: access.kind,
       person: access.other,
+      online: access.other ? (await onlineAccountIds([access.other.id])).has(access.other.id) : false,
       group: access.group,
       canSend: access.kind === "group" || Boolean(access.other?.canSend),
       reads: reads.map(read => read.lastReadMessageId),

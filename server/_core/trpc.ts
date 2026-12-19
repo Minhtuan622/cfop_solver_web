@@ -182,6 +182,11 @@ export const AUTH_RATE_LIMITS = {
     address: { limit: 120, windowMs: 5 * MINUTE },
     subject: null,
   },
+  // Tìm bài theo chữ: trang chờ ngừng gõ rồi mới hỏi; mỗi lần đọc tối đa vài chục nghìn dòng nên giữ thấp.
+  feedSearch: {
+    address: { limit: 60, windowMs: 5 * MINUTE },
+    subject: null,
+  },
   // Gợi ý hashtag khi gõ "#": trang chờ ngừng gõ rồi mới hỏi.
   feedTagSuggest: {
     address: { limit: 240, windowMs: 5 * MINUTE },

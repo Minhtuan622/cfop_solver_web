@@ -593,3 +593,15 @@ describe("comment replies, comment likes and pinned posts", () => {
     expect(mocked.setPinnedPost).toHaveBeenLastCalledWith(3, null);
   });
 });
+
+describe("searching posts", () => {
+  it("searches the newest posts by text, and ignores one letter", async () => {
+    mocked.searchFloorPostId.mockResolvedValue(500);
+    mocked.listFeedPosts.mockResolvedValue([postRow(900)]);
+    const page = await caller(null).feed.search({ query: "  sub   10 " });
+    expect(mocked.listFeedPosts).toHaveBeenCalledWith({ kind: "search", viewerId: null, query: "sub 10", floorId: 500 }, null, 20);
+    expect(page.posts.map(post => post.id)).toEqual([900]);
+    await expect(caller(3).feed.search({ query: "a" })).resolves.toEqual({ posts: [], nextCursor: null });
+    expect(mocked.listFeedPosts).toHaveBeenCalledTimes(1);
+  });
+});

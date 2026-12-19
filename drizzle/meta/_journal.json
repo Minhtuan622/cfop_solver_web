@@ -400,6 +400,13 @@
       "when": 1797656763975,
       "tag": "0056_feed_comment_replies_likes_pins",
       "breakpoints": true
+    },
+    {
+      "idx": 57,
+      "version": "5",
+      "when": 1797658989562,
+      "tag": "0057_group_events",
+      "breakpoints": true
     }
   ]
 }

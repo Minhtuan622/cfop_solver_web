@@ -256,3 +256,42 @@ describe("weekly 3x3 OH challenge", () => {
     expect(week.total).toBe(30);
   });
 });
+
+describe("group training sessions", () => {
+  const event = (extra: Record<string, unknown> = {}) =>
+    ({ id: 40, groupId: 10, creatorId: 3, title: "Tập OH", place: "", startsAt: new Date(Date.now() + 86_400_000), goingCount: 1, createdAt: new Date(), ...extra }) as never;
+
+  it("lets members plan a session in the future and joins its organizer", async () => {
+    mocked.countUpcomingGroupEvents.mockResolvedValue(0);
+    mocked.insertGroupEvent.mockResolvedValue(40);
+    const startsAt = Date.now() + 86_400_000;
+    await expect(caller(3).groups.createEvent({ groupId: 10, title: "  Tập OH  ", place: "Quận 3", startsAt })).resolves.toEqual({ id: 40 });
+    expect(mocked.insertGroupEvent).toHaveBeenCalledWith({ groupId: 10, creatorId: 3, title: "Tập OH", place: "Quận 3", startsAt: new Date(startsAt) });
+    await expect(caller(9).groups.createEvent({ groupId: 10, title: "Tập OH", startsAt })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(caller(3).groups.createEvent({ groupId: 10, title: "Tập OH", startsAt: Date.now() - 1000 })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    mocked.countUpcomingGroupEvents.mockResolvedValue(20);
+    await expect(caller(3).groups.createEvent({ groupId: 10, title: "Tập OH", startsAt })).rejects.toMatchObject({ code: "TOO_MANY_REQUESTS" });
+  });
+
+  it("lets members join and anyone leave a session", async () => {
+    mocked.findGroupEvent.mockResolvedValue(event());
+    mocked.setGroupEventRsvp.mockResolvedValue(2);
+    await expect(caller(2).groups.rsvp({ eventId: 40, going: true })).resolves.toEqual({ going: true, goingCount: 2 });
+    await expect(caller(9).groups.rsvp({ eventId: 40, going: true })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    mocked.setGroupEventRsvp.mockResolvedValue(1);
+    await expect(caller(9).groups.rsvp({ eventId: 40, going: false })).resolves.toEqual({ going: false, goingCount: 1 });
+  });
+
+  it("lists upcoming sessions and who may delete them", async () => {
+    mocked.listUpcomingGroupEvents.mockResolvedValue([
+      { id: 40, groupId: 10, title: "Tập OH", place: "", startsAt: new Date(), goingCount: 3, creator: { id: 3, displayName: "C" }, going: true },
+    ]);
+    expect((await caller(3).groups.events({ groupId: 10 }))[0]).toMatchObject({ id: 40, going: true, canDelete: true });
+    expect((await caller(2).groups.events({ groupId: 10 }))[0]).toMatchObject({ canDelete: true });
+    expect((await caller(null).groups.events({ groupId: 10 }))[0]).toMatchObject({ canDelete: false });
+    mocked.findGroupEvent.mockResolvedValue(event());
+    await expect(caller(9).groups.deleteEvent({ eventId: 40 })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(caller(2).groups.deleteEvent({ eventId: 40 })).resolves.toEqual({ success: true });
+    expect(mocked.deleteGroupEvent).toHaveBeenCalledWith(40);
+  });
+});
