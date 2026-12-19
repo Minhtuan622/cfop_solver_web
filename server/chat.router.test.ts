@@ -473,3 +473,16 @@ describe("unread divider", () => {
     expect(mocked.myLastRead).toHaveBeenCalledWith(7, 1);
   });
 });
+
+describe("seen by", () => {
+  it("lists who has seen a group message, and nothing for a direct chat", async () => {
+    mocked.listMessageSeenBy.mockResolvedValue([{ id: 2, displayName: "Người 2", avatarUrl: "", wcaId: null, isPrivate: false }]);
+    mocked.findChatMessage.mockResolvedValue({ id: 60, conversationId: 8, accountId: 1, content: "x", createdAt: new Date(0) } as never);
+    await expect(caller(1).chat.seenBy({ messageId: 60 })).resolves.toMatchObject({ people: [{ id: 2 }] });
+    expect(mocked.listMessageSeenBy).toHaveBeenCalledWith(8, 60, 1);
+    await expect(caller(4).chat.seenBy({ messageId: 60 })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    mocked.findChatMessage.mockResolvedValue({ id: 50, conversationId: 7, accountId: 1, content: "x", createdAt: new Date(0) } as never);
+    await expect(caller(1).chat.seenBy({ messageId: 50 })).resolves.toEqual({ people: [] });
+    expect(mocked.listMessageSeenBy).toHaveBeenCalledTimes(1);
+  });
+});

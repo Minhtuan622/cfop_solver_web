@@ -518,6 +518,52 @@ function ChatSearch({ conversationId, onPick, onClose }: { conversationId: numbe
   );
 }
 
+/** Chữ "N người đã xem" dưới tin cuối của mình trong chat nhóm; bấm vào để xem ai đã xem. */
+function SeenByMenu({ messageId, count }: { messageId: number; count: number }) {
+  const { t } = useLanguage();
+  const trpc = useTRPC();
+  const [open, setOpen] = useState(false);
+  const seen = useQuery(trpc.chat.seenBy.queryOptions({ messageId }, { enabled: open, staleTime: 10_000 }));
+  const people = seen.data?.people ?? [];
+  return (
+    <span className="mt-1 flex justify-end">
+      <Dropdown
+        id={`chat-seen-${messageId}`}
+        label={t("chat.thread.seenByList")}
+        variant="nav"
+        showChevron={false}
+        openOnHover={false}
+        align="end"
+        side="top"
+        onOpenChange={setOpen}
+        buttonClassName="h-auto px-1.5 py-0.5 text-xs font-normal text-muted hover:text-ink coarse:py-1.5"
+        button={t("chat.thread.seenBy", { count })}
+      >
+        <p className={MENU_LABEL_CLASS}>{t("chat.thread.seenByList")}</p>
+        {seen.isError ? (
+          <p className="m-0 px-3 py-2 text-sm text-danger">{errorMessage(seen.error, t)}</p>
+        ) : !seen.data ? (
+          <p className="m-0 px-3 py-2 text-sm text-muted">{t("community.loading")}</p>
+        ) : (
+          <div className="max-h-72 overflow-y-auto">
+            {people.map(person => (
+              <DropdownItem key={person.id} asChild className={MENU_ITEM_CLASS}>
+                <Link href={communityProfileHref(person.id)}>
+                  <PersonAvatar name={person.displayName} url={person.avatarUrl} size="xs" />
+                  <span className="truncate">{person.displayName}</span>
+                </Link>
+              </DropdownItem>
+            ))}
+            {count > people.length ? (
+              <p className="m-0 px-3 py-2 text-xs text-muted">{t("chat.thread.seenByMore", { count: count - people.length })}</p>
+            ) : null}
+          </div>
+        )}
+      </Dropdown>
+    </span>
+  );
+}
+
 function typingLabel(people: ChatTypist[], t: ReturnType<typeof useLanguage>["t"]) {
   if (people.length === 1) return t("chat.typing.one", { name: people[0]!.name });
   if (people.length === 2) return t("chat.typing.two", { first: people[0]!.name, second: people[1]!.name });
@@ -999,9 +1045,11 @@ export function ChatThread({
                 {!message.mine && menu}
               </div>
               {message.id === lastMine?.id && seen > 0 ? (
-                <p className="m-0 mt-1 px-1 text-right text-xs text-muted">
-                  {group ? t("chat.thread.seenBy", { count: seen }) : t("chat.thread.seen")}
-                </p>
+                group ? (
+                  <SeenByMenu messageId={message.id} count={seen} />
+                ) : (
+                  <p className="m-0 mt-1 px-1 text-right text-xs text-muted">{t("chat.thread.seen")}</p>
+                )
               ) : null}
             </div>
           );
