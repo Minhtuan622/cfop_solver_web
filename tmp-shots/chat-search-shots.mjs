@@ -433,12 +433,12 @@ const typeMention = async page => {
 const searchTimer = async page => {
   await page.getByRole("button", { name: "Tìm trong cuộc trò chuyện" }).filter({ visible: true }).first().click().catch(() => {});
   await page.waitForTimeout(600);
-  await page.getByRole("searchbox", { name: "Tìm tin nhắn" }).fill("timer").catch(() => {});
+  await page.getByRole("textbox", { name: "Tìm tin nhắn" }).fill("timer").catch(() => {});
   await page.waitForTimeout(1500);
 };
 const pickResult = async page => {
   await searchTimer(page);
-  await page.getByText("8h sáng, nhớ mang").last().click().catch(() => {});
+  await page.locator("ul button").filter({ hasText: "8h sáng, nhớ mang" }).first().click().catch(() => {});
   await page.waitForTimeout(900);
 };
 await shot("phone-chat-group.png", "/community/chat/8", { phone: true });
