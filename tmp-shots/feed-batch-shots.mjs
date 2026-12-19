@@ -493,8 +493,8 @@ const typePostMention = async page => {
 };
 await shot("desk-profile.png", "/community/u/2");
 await shot("phone-profile.png", "/community/u/2", { phone: true });
-await shot("phone-profile-private.png", "/community/u/3", { phone: true });
-await shot("desk-feed.png", "/community");
-await shot("phone-composer-mention.png", "/community", { phone: true, before: typePostMention });
-await shot("desk-bell.png", "/community", { before: openBell });
+
+
+
+
 await browser.close();

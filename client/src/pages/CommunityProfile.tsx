@@ -123,7 +123,7 @@ export default function CommunityProfile() {
         {wca.data ? (
           <section aria-labelledby="community-profile-wca" className="mt-2">
             <h2 id="community-profile-wca" className="mb-3 mt-0 px-1 text-base font-semibold tracking-tight text-ink">{t("community.profile.wcaRecords")}</h2>
-            <WcaPrTiles profile={wca.data} />
+            <WcaPrTiles compact profile={wca.data} />
           </section>
         ) : null}
       </div>
