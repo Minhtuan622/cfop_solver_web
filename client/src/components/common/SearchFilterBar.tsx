@@ -83,6 +83,10 @@ export type SearchFilterBarProps = {
   trailing?: ReactNode;
   /** false: điện thoại vẫn hiện bộ lọc trên hàng thay vì gom vào bảng. */
   collapseOnPhone?: boolean;
+  /** true: mọi màn hình đều gom bộ lọc vào bảng mở bằng nút lọc, hàng chỉ còn ô tìm. */
+  alwaysCollapse?: boolean;
+  /** Phần đứng trước ô tìm trên cùng hàng (ví dụ ô chọn bộ công thức). */
+  leading?: ReactNode;
   /** Không nền, không đệm: dùng khi thanh nằm trong một khối đã có nền. */
   bare?: boolean;
   className?: string;
@@ -107,6 +111,8 @@ export function SearchFilterBar({
   resetLabel,
   trailing,
   collapseOnPhone = true,
+  alwaysCollapse = false,
+  leading,
   bare = false,
   className,
 }: SearchFilterBarProps) {
@@ -115,7 +121,7 @@ export function SearchFilterBar({
   const [sheetOpen, setSheetOpen] = useState(false);
   const hasSearch = onQueryChange !== undefined;
   const hasFilters = children !== undefined && children !== null && children !== false;
-  const collapsed = phone && collapseOnPhone && hasFilters;
+  const collapsed = hasFilters && (alwaysCollapse || (phone && collapseOnPhone));
   const filtersTitle = filtersLabel ?? t("common.filters");
   const resetText = resetLabel ?? t("common.resetFilters");
 
@@ -126,6 +132,7 @@ export function SearchFilterBar({
       role={hasSearch ? "search" : undefined}
     >
       <div className="flex flex-wrap items-center gap-2">
+        {leading}
         {hasSearch ? (
           <SearchField
             id={inputId}

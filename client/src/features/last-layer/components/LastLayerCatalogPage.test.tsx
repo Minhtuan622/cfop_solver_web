@@ -26,6 +26,11 @@ describe("LastLayerCatalogPage", () => {
     window.history.replaceState(null, "", "/learn/catalog?set=222-cll");
     render(<LastLayerCatalogPage />);
     expect(screen.getByRole("region", { name: "Danh mục 2×2" })).toBeTruthy();
-    expect(screen.getByText(new RegExp(`${TWO_BY_TWO_COUNTS.cll} trường hợp`))).toBeTruthy();
+    expect(screen.getByRole("combobox", { name: "Bộ công thức" }).textContent).toContain(
+      `CLL · ${TWO_BY_TWO_COUNTS.cll}`
+    );
+    // Hàng trên cùng chỉ còn ô chọn, ô tìm và hai nút tròn; các bộ lọc nằm trong bảng lọc.
+    expect(screen.getByRole("button", { name: "Bộ lọc" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Tất cả trường hợp" })).toBeNull();
   });
 });
