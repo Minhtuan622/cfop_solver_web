@@ -106,6 +106,7 @@ export const communityWords: Dictionary = {
   "community.profile.self": ["Đây là trang của bạn", "This is your page"],
   "community.profile.followers": ["Người theo dõi", "Followers"],
   "community.profile.following": ["Đang theo dõi", "Following"],
+  "community.rail.requests": ["{count} lời mời kết bạn đang chờ", "{count} pending friend requests"],
   "community.profile.friends": ["Bạn bè", "Friends"],
   "community.profile.province": ["Tỉnh/thành", "Province"],
   "community.profile.wcaId": ["WCA ID", "WCA ID"],

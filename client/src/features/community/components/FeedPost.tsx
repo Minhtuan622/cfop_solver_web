@@ -609,7 +609,7 @@ export function SharedPostCard({ post, signedIn }: { post: FeedPostView | null; 
   return (
     <div className="flex flex-col gap-2.5 rounded-xl bg-surface-2 p-3 sm:p-4">
       <div className="flex min-w-0 items-center gap-2">
-        <Link href={`/community/u/${post.author.id}`} className="shrink-0 rounded-full">
+        <Link href={`/community/u/${post.author.id}`} className="flex shrink-0 rounded-full">
           <PersonAvatar name={post.author.displayName} url={post.author.avatarUrl} size="xs" />
         </Link>
         <Link href={`/community/u/${post.author.id}`} className="min-w-0 truncate text-sm font-semibold text-ink hover:underline">

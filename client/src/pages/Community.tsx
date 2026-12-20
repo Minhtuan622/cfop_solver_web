@@ -6,6 +6,7 @@ import { Users } from "@/components/ui/Icon";
 import { EmptyState, pageContainerClass } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import {
+  CommunityColumns,
   ConversationList,
   ExploreFeed,
   FeedComposer,
@@ -13,7 +14,10 @@ import {
   FriendsLeaderboard,
   FriendsPanel,
   GroupsPanel,
+  MyCommunityCard,
   RoomInvites,
+  TopPosts,
+  TrendingTags,
   communityTabFromPath,
   communityTabHref,
   legacyCommunityTab,
@@ -39,6 +43,16 @@ function SignInPrompt() {
   );
 }
 
+/** Cột phải của bảng tin trên màn hình rộng: bài nổi bật tuần này và vài hashtag đang được nhắc nhiều. */
+function FeedRail() {
+  return (
+    <>
+      <TopPosts variant="rail" />
+      <TrendingTags limit={6} />
+    </>
+  );
+}
+
 /**
  * Một mục của Cộng đồng, chọn bằng đường dẫn (/community, /community/explore, …). Các mục mở từ menu
  * Cộng đồng trên navbar (máy tính) hay bấm lại tab Cộng đồng ở thanh dưới (điện thoại), nên trang không cần hàng tab.
@@ -50,17 +64,19 @@ function CommunitySection({ tab, signedIn }: { tab: CommunityTab; signedIn: bool
       <div>
         {tab === "feed" ? (
           signedIn ? (
-            // Một cột ở giữa như Threads: chỉ lời mời vào phòng (nếu có), ô viết bài và bài viết.
-            // Hashtag thịnh hành nằm ở Khám phá, bảng xếp hạng bạn bè nằm ở Bạn bè.
-            <div className="mx-auto flex max-w-xl flex-col gap-3">
+            // Cột giữa như Threads: lời mời vào phòng (nếu có), ô viết bài và bài viết. Màn hình rộng có thêm
+            // thẻ của mình bên trái, bài nổi bật và hashtag bên phải, đứng yên khi cuộn như X.
+            <CommunityColumns left={<MyCommunityCard />} right={<FeedRail />}>
               <RoomInvites compact />
               <FeedComposer />
               <FeedList source={{ kind: "home" }} signedIn />
-            </div>
+            </CommunityColumns>
           ) : <SignInPrompt />
         ) : null}
         {tab === "explore" ? (
-          <ExploreFeed signedIn={signedIn} />
+          <CommunityColumns left={signedIn ? <MyCommunityCard /> : undefined} right={<TrendingTags limit={8} />}>
+            <ExploreFeed signedIn={signedIn} />
+          </CommunityColumns>
         ) : null}
         {tab === "friends" ? (
           signedIn ? (
@@ -74,9 +90,9 @@ function CommunitySection({ tab, signedIn }: { tab: CommunityTab; signedIn: bool
         {tab === "messages" ? (signedIn ? <ConversationList live={live} /> : <SignInPrompt />) : null}
         {tab === "saved" ? (
           signedIn ? (
-            <div className="mx-auto max-w-xl">
+            <CommunityColumns left={<MyCommunityCard />} right={<FeedRail />}>
               <FeedList source={{ kind: "saved" }} signedIn />
-            </div>
+            </CommunityColumns>
           ) : <SignInPrompt />
         ) : null}
       </div>

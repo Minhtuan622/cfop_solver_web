@@ -527,10 +527,20 @@ const openComposer = async page => {
   await page.locator("textarea").filter({ visible: true }).first().click().catch(() => {});
   await page.waitForTimeout(900);
 };
+async function wide(file, path, width) {
+  const ctx = await browser.newContext({ viewport: { width, height: 900 }, deviceScaleFactor: 1 });
+  await ctx.addInitScript(() => localStorage.setItem("cfop-language", "vi"));
+  const page = await ctx.newPage();
+  await mock(page);
+  await page.goto(`${BASE}${path}`, { waitUntil: "domcontentloaded" });
+  await page.waitForTimeout(3500);
+  await page.screenshot({ path: `${OUT}/${MODE}-${file}`, fullPage: false });
+  console.log(`✓ ${MODE}-${file}`);
+  await ctx.close();
+}
 await shot("desk-feed.png", "/community");
-await shot("phone-feed.png", "/community", { phone: true });
-await shot("phone-feed-scroll.png", "/community", { phone: true, before: async page => { await page.evaluate(() => window.scrollBy(0, 640)); await page.waitForTimeout(700); } });
-await shot("phone-composer-open.png", "/community", { phone: true, before: openComposer });
+await shot("desk-feed-scroll.png", "/community", { before: async page => { await page.evaluate(() => window.scrollBy(0, 900)); await page.waitForTimeout(800); } });
+await wide("laptop-feed.png", "/community", 1180);
 await shot("desk-explore.png", "/community/explore");
-await shot("phone-explore-top.png", "/community/explore", { phone: true });
+await shot("phone-feed.png", "/community", { phone: true });
 await browser.close();
