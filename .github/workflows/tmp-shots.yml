@@ -1,7 +1,7 @@
 name: tmp feed batch shots
 on:
   push:
-    branches: [tmp/community-h-shots]
+    branches: [tmp/community-i-shots]
 permissions:
   contents: write
 jobs:
@@ -49,4 +49,4 @@ jobs:
           git checkout HEAD -- client server shared drizzle e2e
           git config user.name "shots-bot"; git config user.email "shots@users.noreply.github.com"
           git add shots
-          git commit -m "shots" && git push origin HEAD:tmp/community-h-shots
+          git commit -m "shots" && git push origin HEAD:tmp/community-i-shots

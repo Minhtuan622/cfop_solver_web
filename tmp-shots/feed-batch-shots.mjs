@@ -522,9 +522,15 @@ const openCommunitySheet = async page => {
   await page.getByRole("navigation", { name: "Điều hướng chính" }).getByRole("link", { name: /^Cộng đồng/ }).first().tap().catch(() => {});
   await page.waitForTimeout(1200);
 };
+const openComposer = async page => {
+  await page.getByRole("textbox", { name: /viết bài|Viết bài|bài đăng|Nội dung/i }).first().click().catch(() => {});
+  await page.locator("textarea").filter({ visible: true }).first().click().catch(() => {});
+  await page.waitForTimeout(900);
+};
 await shot("desk-feed.png", "/community");
-await shot("desk-community-menu.png", "/community", { before: openCommunityMenu });
 await shot("phone-feed.png", "/community", { phone: true });
-await shot("phone-community-sheet.png", "/community", { phone: true, before: openCommunitySheet });
-await shot("phone-explore-top.png", MODE === "after" ? "/community/explore" : "/community?tab=explore", { phone: true });
+await shot("phone-feed-scroll.png", "/community", { phone: true, before: async page => { await page.evaluate(() => window.scrollBy(0, 640)); await page.waitForTimeout(700); } });
+await shot("phone-composer-open.png", "/community", { phone: true, before: openComposer });
+await shot("desk-explore.png", "/community/explore");
+await shot("phone-explore-top.png", "/community/explore", { phone: true });
 await browser.close();
