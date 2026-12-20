@@ -8,10 +8,12 @@ export function CatalogFocusPanel({
   families,
   focusSet,
   setFocusSet,
+  groupLabel = name => name,
 }: {
   families: CatalogGroupEntry[];
   focusSet: string[];
   setFocusSet: Dispatch<SetStateAction<string[]>>;
+  groupLabel?: (name: string) => string;
 }) {
   const { t } = useLanguage();
   const focusActive = focusSet.length > 0;
@@ -56,9 +58,9 @@ export function CatalogFocusPanel({
                         : [...current, group.name]
                     )
                   }
-                  aria-label={group.name}
+                  aria-label={groupLabel(group.name)}
                 />
-                {group.name}
+                {groupLabel(group.name)}
                 <span className="tabular-nums opacity-75">
                   {group.mastered}/{group.total}
                 </span>

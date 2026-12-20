@@ -60,6 +60,8 @@ type Props = {
   toolbarExtra?: ReactNode;
   /** Phần thêm trong hộp xem case, ví dụ chọn công thức riêng. */
   dialogExtra?: (catalogCase: CatalogExplorerCase) => ReactNode;
+  /** Tên hiển thị của nhóm, khi tên lưu trong dữ liệu là mã (ví dụ "oh-oll"). */
+  groupLabel?: (name: string) => string;
 };
 
 const keyOf = (catalogCase: CatalogExplorerCase) =>
@@ -83,6 +85,7 @@ export function CatalogExplorer({
   standalone: standaloneProp = false,
   toolbarExtra,
   dialogExtra,
+  groupLabel = name => name,
 }: Props) {
   const { t } = useLanguage();
   const pagePicker = useCatalogPagePicker();
@@ -314,7 +317,7 @@ export function CatalogExplorer({
             <div className="flex flex-col gap-3 [&>*]:w-full">
               {filterControls}
               {focusStorageKey && focusOpen ? (
-                <CatalogFocusPanel families={families} focusSet={focusSet} setFocusSet={setFocusSet} />
+                <CatalogFocusPanel families={families} focusSet={focusSet} setFocusSet={setFocusSet} groupLabel={groupLabel} />
               ) : null}
             </div>
           }
@@ -339,6 +342,7 @@ export function CatalogExplorer({
 
         {focusStorageKey && focusOpen && !phone ? (
           <CatalogFocusPanel
+            groupLabel={groupLabel}
             families={families}
             focusSet={focusSet}
             setFocusSet={setFocusSet}
@@ -357,7 +361,7 @@ export function CatalogExplorer({
                 className="inline-flex items-center justify-center rounded-full bg-surface px-3 py-1.5 text-xs font-semibold text-ink transition hover:bg-surface-2"
               />
               <strong className="text-sm">
-                {openGroup.name} · {openGroup.mastered}/{openGroup.total}
+                {groupLabel(openGroup.name)} · {openGroup.mastered}/{openGroup.total}
               </strong>
               {onMasteredChange ? (
                 <Button
@@ -418,6 +422,7 @@ export function CatalogExplorer({
           </div>
         ) : (
           <CatalogGroupGrid
+            groupLabel={groupLabel}
             groups={visibleGroups}
             Preview={Preview}
             onOpenGroup={openGroupName}

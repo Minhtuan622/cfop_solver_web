@@ -101,7 +101,7 @@ export const studyWords: Dictionary = {
   "study.groupLabel": ["Loại khối", "Puzzle"],
   "library.setLabel": ["Bộ công thức", "Algorithm set"],
   "library.setLastLayer": ["ZBLL · 1LLL · {count}", "ZBLL · 1LLL · {count}"],
-  "library.setCfop": ["CFOP (F2L, OLL, PLL, COLL, OLLCP, OH) · {count}", "CFOP (F2L, OLL, PLL, COLL, OLLCP, OH) · {count}"],
+  "library.setCfop": ["CFOP · F2L · OLL · PLL · {count}", "CFOP · F2L · OLL · PLL · {count}"],
   "library.setRouxCmll": ["Roux CMLL · {count}", "Roux CMLL · {count}"],
   "library.setRouxLse": ["Roux LSE · {count}", "Roux LSE · {count}"],
   "study.group333": ["3×3×3", "3×3×3"],
