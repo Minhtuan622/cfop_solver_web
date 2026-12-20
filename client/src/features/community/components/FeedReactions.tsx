@@ -189,7 +189,7 @@ export function ReactionButton({
         variant="ghost"
         size="sm"
         aria-pressed={myReaction !== null}
-        className={cn("rounded-r-none pr-1.5", myReaction && REACTION_TONE[myReaction])}
+        className={cn("rounded-r-none px-2.5", myReaction && REACTION_TONE[myReaction])}
         onClick={() => choose(myReaction ? null : "like")}
       >
         {myReaction && myReaction !== "like" ? (
@@ -197,7 +197,7 @@ export function ReactionButton({
         ) : (
           <Heart className={cn("text-base", myReaction && "fill-current")} aria-hidden="true" />
         )}
-        {t(`feed.reaction.${myReaction ?? "like"}`)}
+        <span className="sr-only">{t(`feed.reaction.${myReaction ?? "like"}`)}</span>
       </Button>
       <Dropdown
         id={`feed-post-${postId}-reactions`}

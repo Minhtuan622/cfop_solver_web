@@ -10,7 +10,11 @@ import { EmptyState, PendingButton, StatusFeedback } from "@/components/ui/Studi
 import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
 import { useTRPC } from "@/lib/trpc";
-import { FeedPost } from "./FeedPost";
+import { cn } from "@/lib/utils";
+import { communityPostHref, FeedPost } from "./FeedPost";
+import { Link } from "wouter";
+import { feedAchievementParts } from "../lib/feedFormat";
+import { PersonAvatar } from "./PersonAvatar";
 import { FeedImagePicker, draftPayload, type DraftImage } from "./FeedImages";
 import { PollDraftEditor, PollToggle, pollPayload, pollReady } from "./FeedPoll";
 import { SolveDraftPicker, SolveToggle } from "./FeedSolve";
@@ -32,10 +36,14 @@ export function FeedComposer({ groupId }: { groupId?: number } = {}) {
   const trpc = useTRPC();
   const me = useQuery(trpc.cfopAccount.me.queryOptions(undefined, { staleTime: 30_000, retry: false }));
   const draftKey = me.data ? `${me.data.id}:${groupId ?? "home"}` : null;
-  return draftKey ? <ComposerForm key={draftKey} groupId={groupId} draftKey={draftKey} /> : null;
+  return draftKey && me.data ? <ComposerForm key={draftKey} groupId={groupId} draftKey={draftKey} me={me.data} /> : null;
 }
 
-function ComposerForm({ groupId, draftKey }: { groupId?: number; draftKey: string }) {
+/**
+ * Ô viết bài thu gọn một dòng (ảnh mình và lời mời viết) như Threads; bấm vào mới mở rộng ra cùng các công cụ
+ * thêm ảnh, gắn lần giải và bình chọn, để đầu bảng tin không bị chiếm chỗ.
+ */
+function ComposerForm({ groupId, draftKey, me }: { groupId?: number; draftKey: string; me: { displayName: string; avatarUrl?: string | null } }) {
   const { t } = useLanguage();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
@@ -53,8 +61,11 @@ function ComposerForm({ groupId, draftKey }: { groupId?: number; draftKey: strin
   const [poll, setPoll] = useState<string[] | null>(null);
   // undefined: đóng; null: đang mở danh sách để chọn; còn lại là lần giải đã chọn.
   const [solve, setSolve] = useState<FeedSolveDetails | null | undefined>(undefined);
+  const [opened, setOpened] = useState(() => Boolean(saved.text));
+  const expanded = opened || images.length > 0 || poll !== null || solve !== undefined;
   const create = useMutation(trpc.feed.create.mutationOptions({
     onSuccess: () => {
+      setOpened(false);
       draft.reset();
       setImages([]);
       setPoll(null);
@@ -68,26 +79,33 @@ function ComposerForm({ groupId, draftKey }: { groupId?: number; draftKey: strin
   const canPost = poll ? Boolean(text.trim()) && pollReady(poll) : Boolean(text.trim() || images.length || solve);
   return (
     <form
-      className="flex flex-col gap-3 rounded-card bg-surface p-4 sm:p-5"
+      className={cn("flex flex-col gap-3 rounded-card bg-surface", expanded ? "p-4 sm:p-5" : "px-4 py-3 sm:px-5")}
       onSubmit={event => {
         event.preventDefault();
         const value = text.trim();
         if (canPost) create.mutate({ text: value, images: draftPayload(images).images, poll: pollPayload(poll), solve: solve ?? null, groupId: groupId ?? null, mentions: draft.mention.mentionIds() });
       }}
     >
-      <div className="relative">
-        <Textarea
-          id={composerId}
-          aria-label={t("feed.composer.label")}
-          placeholder={t(groupId ? "feed.composer.groupPlaceholder" : "feed.composer.placeholder")}
-          rows={2}
-          maxLength={FEED_TEXT_MAX}
-          {...draft.fieldProps}
-          disabled={create.isPending}
-        />
-        <TagSuggestions draft={draft.tags} id={`${composerId}-tags`} />
-        <MentionSuggestions draft={draft.mention} id={`${composerId}-mentions`} />
+      <div className="flex items-start gap-3">
+        <PersonAvatar name={me.displayName} url={me.avatarUrl ?? null} className="mt-1" />
+        <div className="relative min-w-0 flex-1">
+          <Textarea
+            id={composerId}
+            aria-label={t("feed.composer.label")}
+            placeholder={t(groupId ? "feed.composer.groupPlaceholder" : "feed.composer.placeholder")}
+            rows={expanded ? 3 : 1}
+            maxLength={FEED_TEXT_MAX}
+            {...draft.fieldProps}
+            onFocus={() => setOpened(true)}
+            className={expanded ? undefined : "min-h-0 resize-none"}
+            disabled={create.isPending}
+          />
+          <TagSuggestions draft={draft.tags} id={`${composerId}-tags`} />
+          <MentionSuggestions draft={draft.mention} id={`${composerId}-mentions`} />
+        </div>
       </div>
+      {expanded ? (
+      <>
       {solve !== undefined ? <SolveDraftPicker value={solve} onChange={setSolve} disabled={create.isPending} /> : null}
       {poll ? (
         <PollDraftEditor id={groupId ? `feed-composer-poll-${groupId}` : "feed-composer-poll"} options={poll} onChange={setPoll} disabled={create.isPending} />
@@ -112,6 +130,8 @@ function ComposerForm({ groupId, draftKey }: { groupId?: number; draftKey: strin
           </>
         }
       />
+      </>
+      ) : null}
     </form>
   );
 }
@@ -180,11 +200,21 @@ export function FeedList({ source, signedIn }: { source: FeedSource; signedIn: b
 }
 
 /** Ô tìm bài trên tab Khám phá: gõ từ 2 chữ thì danh sách đổi thành kết quả tìm. */
-const TOP_PREVIEW = 3;
+/** Số thứ tự của bài nổi bật mang màu bốn bước CFOP, lặp lại sau bài thứ tư. */
+const RANK_TONE = [
+  "bg-phase-cross text-on-phase",
+  "bg-phase-f2l text-on-phase",
+  "bg-phase-oll text-on-phase-oll",
+  "bg-phase-pll text-on-phase",
+] as const;
+const TOP_PREVIEW = 5;
 
-/** Bài nổi bật trong tuần: hiện 3 bài đầu, bấm Xem thêm để mở hết. Không có bài nào thì ẩn cả mục. */
-function TopPosts({ signedIn }: { signedIn: boolean }) {
-  const { t } = useLanguage();
+/**
+ * Bài nổi bật trong tuần thành bảng xếp hạng gọn: số thứ tự, tác giả, một dòng nội dung và số lượt.
+ * Bấm vào là mở bài. Không có bài nào thì ẩn cả mục.
+ */
+function TopPosts() {
+  const { language, t } = useLanguage();
   const trpc = useTRPC();
   const top = useQuery(trpc.feed.top.queryOptions(undefined, { staleTime: 5 * 60 * 1000 }));
   const [all, setAll] = useState(false);
@@ -192,14 +222,37 @@ function TopPosts({ signedIn }: { signedIn: boolean }) {
   if (!posts.length) return null;
   const shown = all ? posts : posts.slice(0, TOP_PREVIEW);
   return (
-    <section aria-labelledby="feed-top-title" className="flex flex-col gap-3 sm:gap-4">
-      <h2 id="feed-top-title" className="m-0 flex items-center gap-2 px-1 font-display text-lg font-bold text-ink">
+    <section aria-labelledby="feed-top-title" className="rounded-card bg-surface p-4 sm:p-5">
+      <h2 id="feed-top-title" className="m-0 mb-2 flex items-center gap-2 font-display text-lg font-bold text-ink">
         <Flame className="text-xl text-primary" aria-hidden="true" />
         {t("feed.top.title")}
       </h2>
-      {shown.map(post => <FeedPost key={post.id} post={post} signedIn={signedIn} />)}
+      <ol className="m-0 flex list-none flex-col p-0">
+        {shown.map((post, index) => {
+          const reactions = post.reactions ? post.reactions.like + post.reactions.haha + post.reactions.wow : post.likeCount;
+          const achievement = feedAchievementParts(post.achievement, language, t);
+          const line = post.text || [achievement?.title, achievement?.value].filter(Boolean).join(" ") || t("feed.top.photoPost");
+          return (
+            <li key={post.id}>
+              <Link href={communityPostHref(post.id)} className="-mx-2 flex items-center gap-3 rounded-xl px-2 py-2.5 hover:bg-surface-2">
+                <span aria-hidden="true" className={cn("grid size-8 shrink-0 place-items-center rounded-lg font-display text-sm font-bold", RANK_TONE[index % RANK_TONE.length])}>
+                  {index + 1}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-sm font-semibold text-ink">{post.author.displayName}</span>
+                  <span className="block truncate text-sm text-muted">{line}</span>
+                </span>
+                <span className="flex shrink-0 flex-col items-end text-xs tabular-nums text-muted">
+                  <span>{t("feed.top.reactions", { count: reactions })}</span>
+                  {post.commentCount ? <span>{t("feed.top.comments", { count: post.commentCount })}</span> : null}
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ol>
       {posts.length > TOP_PREVIEW && !all ? (
-        <Button type="button" variant="secondary" size="md" className="self-center" onClick={() => setAll(true)}>
+        <Button type="button" variant="ghost" size="sm" className="mt-1 w-full" onClick={() => setAll(true)}>
           {t("feed.top.more", { count: posts.length - TOP_PREVIEW })}
         </Button>
       ) : null}
@@ -213,7 +266,7 @@ export function ExploreFeed({ signedIn }: { signedIn: boolean }) {
   const term = useDebounced(query.replace(/\s+/g, " ").trim(), 350);
   const searching = term.length >= 2;
   return (
-    <div className="mx-auto flex max-w-2xl flex-col gap-3 sm:gap-4">
+    <div className="mx-auto flex max-w-xl flex-col gap-3 sm:gap-4">
       <Input
         type="text"
         role="searchbox"
@@ -230,7 +283,7 @@ export function ExploreFeed({ signedIn }: { signedIn: boolean }) {
       ) : (
         <>
           <TrendingTags layout="row" />
-          <TopPosts signedIn={signedIn} />
+          <TopPosts />
           <h2 className="m-0 mt-1 px-1 font-display text-lg font-bold text-ink">{t("feed.top.latest")}</h2>
           <FeedList source={{ kind: "explore" }} signedIn={signedIn} />
         </>
