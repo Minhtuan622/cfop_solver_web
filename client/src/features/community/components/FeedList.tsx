@@ -274,7 +274,7 @@ export function TopPosts({ variant = "full" }: { variant?: "full" | "rail" } = {
   );
 }
 
-export function ExploreFeed({ signedIn }: { signedIn: boolean }) {
+export function ExploreFeed({ signedIn, tagsInRail = true }: { signedIn: boolean; tagsInRail?: boolean }) {
   const { t } = useLanguage();
   const [query, setQuery] = useState("");
   const term = useDebounced(query.replace(/\s+/g, " ").trim(), 350);
@@ -296,7 +296,7 @@ export function ExploreFeed({ signedIn }: { signedIn: boolean }) {
         <FeedList source={{ kind: "search", query: term }} signedIn={signedIn} />
       ) : (
         <>
-          <TrendingTags layout="row" className="lg:hidden" />
+          <TrendingTags layout="row" className={tagsInRail ? "lg:hidden" : undefined} />
           <TopPosts />
           <h2 className="m-0 mt-1 px-1 font-display text-lg font-bold text-ink">{t("feed.top.latest")}</h2>
           <FeedList source={{ kind: "explore" }} signedIn={signedIn} />
