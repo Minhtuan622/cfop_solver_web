@@ -213,17 +213,19 @@ const TOP_PREVIEW = 5;
  * Bài nổi bật trong tuần thành bảng xếp hạng gọn: số thứ tự, tác giả, một dòng nội dung và số lượt.
  * Bấm vào là mở bài. Không có bài nào thì ẩn cả mục.
  */
-function TopPosts() {
+export function TopPosts({ variant = "full" }: { variant?: "full" | "rail" } = {}) {
   const { language, t } = useLanguage();
   const trpc = useTRPC();
   const top = useQuery(trpc.feed.top.queryOptions(undefined, { staleTime: 5 * 60 * 1000 }));
   const [all, setAll] = useState(false);
   const posts = top.data?.posts ?? [];
   if (!posts.length) return null;
+  const rail = variant === "rail";
   const shown = all ? posts : posts.slice(0, TOP_PREVIEW);
+  const titleId = rail ? "feed-top-rail-title" : "feed-top-title";
   return (
-    <section aria-labelledby="feed-top-title" className="rounded-card bg-surface p-4 sm:p-5">
-      <h2 id="feed-top-title" className="m-0 mb-2 flex items-center gap-2 font-display text-lg font-bold text-ink">
+    <section aria-labelledby={titleId} className={cn("rounded-card bg-surface", rail ? "p-4" : "p-4 sm:p-5")}>
+      <h2 id={titleId} className={cn("m-0 mb-2 flex items-center gap-2 font-display font-bold text-ink", rail ? "text-base" : "text-lg")}>
         <Flame className="text-xl text-primary" aria-hidden="true" />
         {t("feed.top.title")}
       </h2>
@@ -235,7 +237,7 @@ function TopPosts() {
           return (
             <li key={post.id}>
               <Link href={communityPostHref(post.id)} className="-mx-2 flex items-center gap-3 rounded-xl px-2 py-2.5 hover:bg-surface-2">
-                <span aria-hidden="true" className={cn("grid size-8 shrink-0 place-items-center rounded-lg font-display text-sm font-bold", RANK_TONE[index % RANK_TONE.length])}>
+                <span aria-hidden="true" className={cn("grid shrink-0 place-items-center rounded-lg font-display text-sm font-bold", rail ? "size-7" : "size-8", RANK_TONE[index % RANK_TONE.length])}>
                   {index + 1}
                 </span>
                 <span className="min-w-0 flex-1">
@@ -250,7 +252,7 @@ function TopPosts() {
                       <span className="sr-only">{t("feed.top.reactions", { count: reactions })}</span>
                     </span>
                   ) : null}
-                  {post.commentCount ? (
+                  {post.commentCount && !rail ? (
                     <span className="inline-flex items-center gap-1">
                       <MessageCircle className="text-sm" aria-hidden="true" />
                       {post.commentCount}
@@ -263,7 +265,7 @@ function TopPosts() {
           );
         })}
       </ol>
-      {posts.length > TOP_PREVIEW && !all ? (
+      {!rail && posts.length > TOP_PREVIEW && !all ? (
         <Button type="button" variant="ghost" size="sm" className="mt-1 w-full" onClick={() => setAll(true)}>
           {t("feed.top.more", { count: posts.length - TOP_PREVIEW })}
         </Button>
@@ -278,7 +280,7 @@ export function ExploreFeed({ signedIn }: { signedIn: boolean }) {
   const term = useDebounced(query.replace(/\s+/g, " ").trim(), 350);
   const searching = term.length >= 2;
   return (
-    <div className="mx-auto flex max-w-xl flex-col gap-3 sm:gap-4">
+    <div className="flex flex-col gap-3 sm:gap-4">
       <Input
         type="text"
         role="searchbox"
@@ -294,7 +296,7 @@ export function ExploreFeed({ signedIn }: { signedIn: boolean }) {
         <FeedList source={{ kind: "search", query: term }} signedIn={signedIn} />
       ) : (
         <>
-          <TrendingTags layout="row" />
+          <TrendingTags layout="row" className="lg:hidden" />
           <TopPosts />
           <h2 className="m-0 mt-1 px-1 font-display text-lg font-bold text-ink">{t("feed.top.latest")}</h2>
           <FeedList source={{ kind: "explore" }} signedIn={signedIn} />
