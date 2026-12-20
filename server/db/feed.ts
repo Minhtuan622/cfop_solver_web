@@ -119,6 +119,19 @@ export async function homeFeedAuthorIds(viewerId: number) {
   return [...new Set([viewerId, ...friends.map(row => row.id), ...following.map(row => row.id)])].slice(0, HOME_AUTHOR_LIMIT);
 }
 
+/** Tối đa số nhóm lấy bài cho bảng tin của một người. */
+export const HOME_GROUP_LIMIT = 500;
+
+/** Id các nhóm người xem đang ở, để bài trong nhóm cũng hiện ở bảng tin của họ (đọc theo index accountId của bảng thành viên). */
+export async function homeFeedGroupIds(viewerId: number) {
+  const db = await requireDb();
+  const rows = await db.select({ id: cfopGroupMembers.groupId }).from(cfopGroupMembers)
+    .where(eq(cfopGroupMembers.accountId, viewerId)).limit(HOME_GROUP_LIMIT);
+  return rows.map(row => row.id);
+}
+
+type HomeSources = { authors: readonly number[]; groups: readonly number[] };
+
 /** Bài mở được ở bất cứ đâu: bài trang cá nhân theo quyền xem hoạt động, bài trong nhóm theo quyền đọc nhóm. */
 function anyPostVisibleTo(viewerId: number | null): SQL {
   return or(
@@ -129,7 +142,8 @@ function anyPostVisibleTo(viewerId: number | null): SQL {
 
 function scopeVisibility(scope: FeedScope): SQL {
   if (scope.kind === "group") return groupPostVisibleTo(scope.viewerId);
-  if (scope.kind === "saved" || scope.kind === "tag" || scope.kind === "post" || scope.kind === "posts" || scope.kind === "search") return anyPostVisibleTo(scope.viewerId);
+  if (scope.kind === "saved" || scope.kind === "tag" || scope.kind === "post" || scope.kind === "posts" || scope.kind === "search" || scope.kind === "home")
+    return anyPostVisibleTo(scope.viewerId);
   return activityVisibleTo(scope.viewerId);
 }
 
@@ -139,7 +153,7 @@ function notHiddenBy(scope: FeedScope): SQL | undefined {
   return sql`not exists (select 1 from ${cfopFeedHiddenPosts} where ${cfopFeedHiddenPosts.accountId} = ${scope.viewerId} and ${cfopFeedHiddenPosts.postId} = ${cfopFeedPosts.id})`;
 }
 
-function scopeFilter(scope: FeedScope, homeAuthors: readonly number[]): SQL {
+function scopeFilter(scope: FeedScope, home: HomeSources): SQL {
   if (scope.kind === "group") return eq(cfopFeedPosts.groupId, scope.groupId);
   if (scope.kind === "post") return eq(cfopFeedPosts.id, scope.postId);
   if (scope.kind === "posts") return scope.postIds.length ? inArray(cfopFeedPosts.id, [...scope.postIds]) : sql`false`;
@@ -149,12 +163,13 @@ function scopeFilter(scope: FeedScope, homeAuthors: readonly number[]): SQL {
     return sql`${cfopFeedPosts.id} in (select ${cfopFeedSaves.postId} from ${cfopFeedSaves} where ${cfopFeedSaves.accountId} = ${scope.viewerId})`;
   if (scope.kind === "tag")
     return sql`${cfopFeedPosts.id} in (select ${cfopFeedPostTags.postId} from ${cfopFeedPostTags} where ${cfopFeedPostTags.tag} = ${scope.tag})`;
-  // Bài trong nhóm chỉ hiện ở bảng tin của nhóm.
+  // Bài trong nhóm hiện ở bảng tin của nhóm, và ở bảng tin của người đang ở trong nhóm đó.
   const personal = isNull(cfopFeedPosts.groupId);
   if (scope.kind === "account") return and(personal, eq(cfopFeedPosts.accountId, scope.accountId))!;
   if (scope.kind === "explore") return and(personal, eq(cfopAccounts.activityVisibility, "everyone"), eq(cfopAccounts.isPrivate, false))!;
-  // Bảng tin: bài của mình, của bạn bè và của người mình theo dõi.
-  return and(personal, inArray(cfopFeedPosts.accountId, [...homeAuthors]))!;
+  // Bảng tin: bài của mình, của bạn bè và của người mình theo dõi, cùng bài trong các nhóm mình đang ở.
+  const people = and(personal, inArray(cfopFeedPosts.accountId, [...home.authors]))!;
+  return home.groups.length ? or(people, inArray(cfopFeedPosts.groupId, [...home.groups]))! : people;
 }
 
 export type FeedImageRow = { id: number; token: string; width: number; height: number };
@@ -164,6 +179,8 @@ export type FeedPostRow = {
   kind: string;
   /** Nhóm của bài; null là bài trên trang cá nhân. */
   groupId: number | null;
+  /** Tên nhóm của bài, để bảng tin ghi bài đăng trong nhóm nào. */
+  group: { id: number; name: string } | null;
   details: unknown;
   text: string;
   createdAt: Date;
@@ -189,11 +206,14 @@ export type FeedPollRow = {
 export async function listFeedPosts(scope: FeedScope, cursor: number | null, limit = FEED_PAGE_SIZE): Promise<FeedPostRow[]> {
   const db = await requireDb();
   const viewerId = scope.viewerId;
-  const homeAuthors = scope.kind === "home" ? await homeFeedAuthorIds(scope.viewerId) : [];
+  const [authors, groups] = scope.kind === "home"
+    ? await Promise.all([homeFeedAuthorIds(scope.viewerId), homeFeedGroupIds(scope.viewerId)])
+    : [[], []];
   const rows = await db.select({
     id: cfopFeedPosts.id,
     kind: cfopFeedPosts.kind,
     groupId: cfopFeedPosts.groupId,
+    groupName: cfopGroups.name,
     details: cfopFeedPosts.details,
     text: cfopFeedPosts.text,
     mentions: cfopFeedPosts.mentions,
@@ -211,7 +231,7 @@ export async function listFeedPosts(scope: FeedScope, cursor: number | null, lim
     .where(and(
       isNull(cfopFeedPosts.hiddenAt),
       isNull(cfopAccounts.lockedAt),
-      scopeFilter(scope, homeAuthors),
+      scopeFilter(scope, { authors, groups }),
       scopeVisibility(scope),
       notHiddenBy(scope),
       cursor !== null ? lt(cfopFeedPosts.id, cursor) : undefined,
@@ -226,8 +246,9 @@ export async function listFeedPosts(scope: FeedScope, cursor: number | null, lim
     listFeedPolls(ids, viewerId),
     listMySaves(ids, viewerId),
   ]);
-  return rows.map(({ likeCount, hahaCount, wowCount, ...row }) => ({
+  return rows.map(({ likeCount, hahaCount, wowCount, groupName, ...row }) => ({
     ...row,
+    group: row.groupId !== null && groupName ? { id: row.groupId, name: groupName } : null,
     mentions: parseFeedMentions(row.mentions),
     images: images.get(row.id) ?? [],
     reactions: { like: Math.max(0, likeCount), haha: Math.max(0, hahaCount), wow: Math.max(0, wowCount) },

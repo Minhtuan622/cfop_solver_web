@@ -9,7 +9,7 @@ import { CfopAuthDialog, useCfopAccountSession } from "@/features/profile";
 import { SIGN_IN_EVENT } from "@/lib/signInRequest";
 import { MoreSheetNotifications, NotificationSettings, UnreadBadge, useNotificationCenter } from "@/features/alerts";
 import { useChatUnreadCount } from "@/features/community/components/ChatMenu";
-import { COMMUNITY, COMMUNITY_MESSAGES, COMMUNITY_SECTIONS, MORE_GROUPS, PRIMARY_TABS, type NavDestination } from "./navDestinations";
+import { COMMUNITY, COMMUNITY_LAYOUT, COMMUNITY_MESSAGES, COMMUNITY_SECTIONS, MORE_GROUPS, PRIMARY_TABS, type NavDestination } from "./navDestinations";
 
 // Điện thoại xoay ngang (short): màn thấp nên thanh gọn lại, chỉ còn icon, chữ vẫn đọc được bằng trình đọc màn hình.
 const TAB_CLASS =
@@ -124,7 +124,8 @@ export function BottomTabBar() {
       </Sheet>
       <Sheet open={communityOpen} onOpenChange={setCommunityOpen} title={t("nav.community")}>
         <div className="grid grid-cols-2 gap-2">
-          {COMMUNITY_SECTIONS.map(item => {
+          {/* Điện thoại luôn một cột nên không có mục tuỳ chỉnh bố cục. */}
+          {COMMUNITY_SECTIONS.filter(item => item !== COMMUNITY_LAYOUT).map(item => {
             const Icon = item.icon;
             const active = item.active(path);
             return (

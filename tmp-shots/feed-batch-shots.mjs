@@ -321,6 +321,14 @@ async function mock(page) {
   });
 }
 
+let LONELY = false;
+const origHome = DATA["feed.home"], origOverview = DATA["social.overview"], origExplore = DATA["feed.explore"];
+const groupPost = post(120, p(5, "Phạm Quốc Anh", { wcaId: "2021PHAM02" }), { kind: "text" }, { text: "Thứ Bảy này nhóm tập F2L ở Thảo Cầm Viên nhé, ai rảnh ghé chơi #f2l", createdAt: ago(12), likeCount: 4, commentCount: 1, group: { id: 1, name: "CLB Rubik Sài Gòn" } });
+DATA["feed.home"] = input => LONELY
+  ? { posts: [], nextCursor: null }
+  : (MODE === "after" ? { posts: [groupPost, ...origHome(input).posts.slice(0, 2)], nextCursor: null } : origHome(input));
+DATA["social.overview"] = input => LONELY ? { ...origOverview(input), friends: [], following: [], followers: [], incomingFriendRequests: [] } : origOverview(input);
+DATA["feed.explore"] = input => ({ posts: [...origExplore(input).posts, post(130, p(12, "Đặng Hoàng Phúc", { wcaId: "2023DANG02" }), { kind: "pb", record: "average", eventId: "333", valueMs: 10420 }, { text: "Ao5 đầu tiên sub 11 🎉", createdAt: ago(240), likeCount: 7 })], nextCursor: null });
 const browser = await chromium.launch();
 async function shot(file, path, { phone = false, before, draft } = {}) {
   const ctx = await browser.newContext(phone
@@ -554,11 +562,12 @@ async function shotWith(file, path, setup, { phone = false, before } = {}) {
   console.log(`✓ ${MODE}-${file}`);
   await ctx.close();
 }
+const scrollMain = px => async page => { await page.mouse.move(700, 500); await page.mouse.wheel(0, px); await page.waitForTimeout(1200); };
 await shot("desk-feed.png", "/community");
-await shot("desk-menu.png", "/community", { before: openCommunityMenu });
-await shotWith("desk-dialog.png", "/community?layout=1", null);
-await shotWith("desk-custom.png", "/community", custom({ columns: "three", width: "wide", widgets: [{ id: "top", side: "left", on: true }, { id: "me", side: "right", on: true }, { id: "tags", side: "right", on: true }, { id: "groups", side: "left", on: false }] }));
-await shotWith("desk-postsonly.png", "/community", custom({ columns: "one", width: "wide", widgets: [] }));
-await shot("phone-sheet.png", "/community", { phone: true, before: openCommunitySheet });
-await shotWith("phone-dialog.png", "/community?layout=1", null, { phone: true });
+await shot("desk-feed-end.png", "/community", { before: scrollMain(1600) });
+LONELY = true;
+await shot("desk-lonely.png", "/community");
+await shot("phone-lonely.png", "/community", { phone: true });
+await shot("phone-lonely-scroll.png", "/community", { phone: true, before: async page => { await page.evaluate(() => window.scrollBy(0, 800)); await page.waitForTimeout(800); } });
+LONELY = false;
 await browser.close();
