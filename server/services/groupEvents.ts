@@ -24,6 +24,18 @@ export function queueGroupEventCreated(event: EventNotice) {
   })().catch(error => console.warn("[GroupEvents] Notify failed:", error));
 }
 
+/** Báo cho người đã tham gia (trừ người sửa) khi buổi tập đổi giờ hay địa điểm. */
+export function queueGroupEventChanged(event: EventNotice) {
+  void (async () => {
+    const group = await findGroup(event.groupId);
+    if (!group) return;
+    await deliverPaged(
+      { kind: "event_update", actorId: event.creatorId, refId: event.id, snippet: eventSnippet(event), ref: { groupId: group.id, groupName: group.name } },
+      (afterId, limit) => groupEventRsvpIdsAfter(event.id, afterId, limit),
+    );
+  })().catch(error => console.warn("[GroupEvents] Notify failed:", error));
+}
+
 /** Một lượt quét: giữ các buổi sắp bắt đầu rồi nhắc người tham gia từng buổi. */
 export async function runGroupEventReminderSweep(now = new Date()) {
   const due = await claimDueGroupEvents(now, GROUP_EVENT_REMIND_AHEAD_MS, SWEEP_LIMIT);

@@ -13,12 +13,12 @@ vi.mock("./db", async () => {
   );
 });
 vi.mock("./services/notifications", () => ({ queueNotification: vi.fn() }));
-vi.mock("./services/groupEvents", () => ({ GROUP_EVENT_REMIND_AHEAD_MS: 3_600_000, queueGroupEventCreated: vi.fn() }));
+vi.mock("./services/groupEvents", () => ({ GROUP_EVENT_REMIND_AHEAD_MS: 3_600_000, queueGroupEventCreated: vi.fn(), queueGroupEventChanged: vi.fn() }));
 vi.mock("./services/ohChallenge", () => ({ ohWeekScrambles: vi.fn(async () => ["R U", "F2", "L'", "B", "D2"]) }));
 
 import { appRouter } from "./routers";
 import * as db from "./db";
-import { queueGroupEventCreated } from "./services/groupEvents";
+import { queueGroupEventChanged, queueGroupEventCreated } from "./services/groupEvents";
 
 const mocked = vi.mocked(db);
 
@@ -278,6 +278,28 @@ describe("group training sessions", () => {
     await expect(caller(3).groups.createEvent({ groupId: 10, title: "Tập OH", startsAt: Date.now() - 1000 })).rejects.toMatchObject({ code: "BAD_REQUEST" });
     mocked.countUpcomingGroupEvents.mockResolvedValue(20);
     await expect(caller(3).groups.createEvent({ groupId: 10, title: "Tập OH", startsAt })).rejects.toMatchObject({ code: "TOO_MANY_REQUESTS" });
+  });
+
+  it("lets the organizer move a session and tells people going", async () => {
+    mocked.findGroupEvent.mockResolvedValue(event({ remindedAt: null }));
+    const later = Date.now() + 2 * 86_400_000;
+    await caller(3).groups.editEvent({ eventId: 40, title: "Tập OH tối Chủ nhật", place: "Quận 1", startsAt: later });
+    expect(mocked.updateGroupEvent).toHaveBeenCalledWith(40, { title: "Tập OH tối Chủ nhật", place: "Quận 1", startsAt: new Date(later), remindedAt: null });
+    expect(queueGroupEventChanged).toHaveBeenCalledWith({ id: 40, groupId: 10, creatorId: 3, title: "Tập OH tối Chủ nhật", place: "Quận 1" });
+    await expect(caller(9).groups.editEvent({ eventId: 40, title: "Đổi", startsAt: later })).rejects.toMatchObject({ code: "FORBIDDEN" });
+  });
+
+  it("does not notify when only the name changes", async () => {
+    const startsAt = new Date(Date.now() + 86_400_000);
+    mocked.findGroupEvent.mockResolvedValue(event({ startsAt, remindedAt: null }));
+    await caller(3).groups.editEvent({ eventId: 40, title: "Tập OH vui", startsAt: startsAt.getTime() });
+    expect(queueGroupEventChanged).not.toHaveBeenCalled();
+  });
+
+  it("lists who is going for people who can read the group", async () => {
+    mocked.findGroupEvent.mockResolvedValue(event({ goingCount: 2 }));
+    mocked.listGroupEventGoing.mockResolvedValue([{ id: 3, displayName: "Tuấn", avatarUrl: "", wcaId: null, isPrivate: false }]);
+    await expect(caller(2).groups.eventGoing({ eventId: 40 })).resolves.toMatchObject({ total: 2, people: [{ id: 3 }] });
   });
 
   it("lets members join and anyone leave a session", async () => {

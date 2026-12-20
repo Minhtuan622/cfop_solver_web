@@ -1,11 +1,26 @@
 import { useEffect, useMemo, useState } from "react";
+import { toast } from "sonner";
 import { Link, useSearch } from "wouter";
 import { SolutionSteps } from "@/components/common/SolutionSteps";
 import { PuzzleScramblePreview } from "@/components/common/PuzzleScramblePreview";
 import { Button, buttonClass } from "@/components/ui/Button";
-import { Play } from "@/components/ui/Icon";
+import {
+  AlertCircle,
+  Copy,
+  Play,
+  Puzzle,
+  RotateCcw,
+  Share2,
+  Timer,
+} from "@/components/ui/Icon";
 import { PhoneCollapse } from "@/components/common/PhoneCollapse";
-import { EmptyState, PageHeader, SectionCard, pageContainerClass } from "@/components/ui/StudioUI";
+import { Spinner } from "@/components/ui/Spinner";
+import {
+  EmptyState,
+  PageHeader,
+  SectionCard,
+  pageContainerClass,
+} from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { parseReplayLink } from "@/lib/replayLink";
 import { formatSolveTime } from "@/lib/solveHistory";
@@ -14,10 +29,15 @@ import { readSolverSettings } from "@/lib/appSettings";
 import { orientForCross, scrambledState } from "@/lib/scrambleOrientation";
 import { usesFastCubeValidation } from "@/lib/solutionNotation";
 import { validateSolutionForEvent } from "@/lib/solutionValidation";
+import { shareOrCopy } from "@/lib/share";
 import { timerEventLabel } from "@/lib/timerEvents";
 import { buildTimerPath } from "@/lib/timerLink";
+import { cn } from "@/lib/utils";
 
-type Checked = { status: "checking" } | { status: "ok"; normalized: string; moves: number } | { status: "invalid" };
+type Checked =
+  | { status: "checking" }
+  | { status: "ok"; normalized: string; moves: number }
+  | { status: "invalid" };
 
 /** Trang xem lại lượt giải được chia sẻ bằng link: dữ liệu nằm hoàn toàn trong URL, không cần tài khoản. */
 export default function Replay() {
@@ -35,17 +55,37 @@ export default function Replay() {
     setChecked({ status: "checking" });
     setRunId(0);
     // 3×3 kiểm theo đúng khung của khối 3D (như lúc lưu lượt giải ở trang Bấm giờ), event khác kiểm bằng cubing.js.
-    const validation = usesFastCubeValidation(link.eventId) && link.frame !== "wca"
-      ? Promise.resolve().then(() => {
-          const result = validateRecordedSolution(orientForCross(scrambledState(link.scramble), readSolverSettings().crossColor), link.solution);
-          return result.valid
-            ? { ok: true as const, normalized: result.normalized, moves: result.moves.length }
-            : { ok: false as const, normalized: result.normalized, moves: 0 };
-        })
-      : validateSolutionForEvent(link.eventId, link.scramble, link.solution);
+    const validation =
+      usesFastCubeValidation(link.eventId) && link.frame !== "wca"
+        ? Promise.resolve().then(() => {
+            const result = validateRecordedSolution(
+              orientForCross(
+                scrambledState(link.scramble),
+                readSolverSettings().crossColor,
+              ),
+              link.solution,
+            );
+            return result.valid
+              ? {
+                  ok: true as const,
+                  normalized: result.normalized,
+                  moves: result.moves.length,
+                }
+              : { ok: false as const, normalized: result.normalized, moves: 0 };
+          })
+        : validateSolutionForEvent(link.eventId, link.scramble, link.solution);
     validation
       .then(result => {
-        if (!cancelled) setChecked(result.ok && result.moves > 0 ? { status: "ok", normalized: result.normalized, moves: result.moves } : { status: "invalid" });
+        if (!cancelled)
+          setChecked(
+            result.ok && result.moves > 0
+              ? {
+                  status: "ok",
+                  normalized: result.normalized,
+                  moves: result.moves,
+                }
+              : { status: "invalid" },
+          );
       })
       .catch(() => {
         if (!cancelled) setChecked({ status: "invalid" });
@@ -59,9 +99,14 @@ export default function Replay() {
     setRecoveredSteps(null);
     if (!link || link.steps) return;
     let cancelled = false;
-    void import("@/features/wca/lib/wrReconstructions").then(({ wrStepsForLink }) => {
-      if (!cancelled) setRecoveredSteps(wrStepsForLink(link.eventId, link.scramble, link.solution));
-    });
+    void import("@/features/wca/lib/wrReconstructions").then(
+      ({ wrStepsForLink }) => {
+        if (!cancelled)
+          setRecoveredSteps(
+            wrStepsForLink(link.eventId, link.scramble, link.solution),
+          );
+      },
+    );
     return () => {
       cancelled = true;
     };
@@ -69,62 +114,234 @@ export default function Replay() {
 
   if (!link || checked.status === "invalid") {
     return (
-      <div className={pageContainerClass("narrow", "flex flex-col items-center")}>
-        <div className="w-full max-w-xl">
-          <EmptyState title={t("replay.invalid")} description={t("replay.invalidHelp")} />
+      <div className={pageContainerClass("narrow", "py-10")}>
+        <div className="mx-auto w-full max-w-xl">
+          <EmptyState
+            icon={<AlertCircle className="text-danger" aria-hidden="true" />}
+            title={t("replay.invalid")}
+            description={t("replay.invalidHelp")}
+            action={
+              <div className="flex flex-wrap justify-center gap-2">
+                <Link href="/timer" className={buttonClass("primary", "md")}>
+                  <Timer className="text-sm" aria-hidden="true" />
+                  {t("replay.openTimer")}
+                </Link>
+                <Link
+                  href="/learn/solve"
+                  className={buttonClass("secondary", "md")}
+                >
+                  <Puzzle className="text-sm" aria-hidden="true" />
+                  {t("replay.openSolver")}
+                </Link>
+              </div>
+            }
+          />
         </div>
       </div>
     );
   }
 
-  const result = link.penalty === "DNF" ? "DNF" : link.elapsedMs === null ? "—" : formatSolveTime(link.elapsedMs + (link.penalty === "+2" ? 2000 : 0)) + (link.penalty === "+2" ? "+" : "");
-  const tps = checked.status === "ok" && link.elapsedMs && link.elapsedMs > 0 ? (checked.moves / (link.elapsedMs / 1000)).toFixed(2) : null;
+  const eventLabel = timerEventLabel(link.eventId, language);
+  const result =
+    link.penalty === "DNF"
+      ? "DNF"
+      : link.elapsedMs === null
+        ? "—"
+        : formatSolveTime(
+            link.elapsedMs + (link.penalty === "+2" ? 2000 : 0),
+          ) + (link.penalty === "+2" ? "+" : "");
+  const tps =
+    checked.status === "ok" && link.elapsedMs && link.elapsedMs > 0
+      ? (checked.moves / (link.elapsedMs / 1000)).toFixed(2)
+      : null;
+  const solutionText = link.steps ?? recoveredSteps ?? link.solution;
+  const timerHref = buildTimerPath(link.eventId, link.scramble);
+
+  const copyText = async (text: string, successKey: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast.success(t(successKey));
+    } catch {
+      toast.error(t("common.error.unknown"));
+    }
+  };
+
+  const shareReplay = () => {
+    const url = window.location.href;
+    void shareOrCopy({
+      title: `${t("replay.shareTitle")} · ${eventLabel} ${result}`,
+      url,
+    }).then(outcome => {
+      if (outcome === "copied") toast.success(t("replay.linkCopied"));
+      if (outcome === "failed") toast.error(t("common.error.unknown"));
+    });
+  };
+
+  const resultTone =
+    link.penalty === "DNF"
+      ? "bg-danger-soft"
+      : link.penalty === "+2"
+        ? "bg-warning-soft"
+        : "bg-primary-soft";
 
   return (
-    <div className={pageContainerClass("narrow")}>
-      <PageHeader title={t("replay.title")} description={`${timerEventLabel(link.eventId, language)} · ${result}`} compactOnMobile />
-      <div className="mx-auto flex max-w-3xl flex-col gap-6">
-        <section aria-label={t("replay.cube")} className="flex flex-col items-center">
-          <h2 className="sr-only">{t("replay.cube")}</h2>
-          <div className="h-72 w-full max-w-md sm:h-96">
-            {checked.status === "ok" ? (
-              <PuzzleScramblePreview eventId={link.eventId} scramble={link.scramble} language={language} animationAlg={checked.normalized} animationRunId={runId} wcaFrame={link.frame === "wca"} only3d />
+    <div className={pageContainerClass("default")}>
+      <PageHeader
+        eyebrow={
+          <>
+            <span>{eventLabel}</span>
+            {link.frame === "wca" ? (
+              <span className="text-ink">· {t("replay.wcaFrame")}</span>
             ) : null}
-          </div>
-          <Button variant="primary" size="md" type="button" className="mt-4 gap-1" disabled={checked.status !== "ok"} onClick={() => setRunId(value => value + 1)}>
-            <Play className="text-base" aria-hidden="true" />
-            {t("timer.playSolution")}
-          </Button>
-        </section>
-        <div className="flex flex-col gap-4">
-          <section aria-label={t("replay.stats")}>
-            <h2 className="sr-only">{t("replay.stats")}</h2>
-            <dl className="m-0 flex justify-center gap-10 text-center">
-              {[
-                [t("replay.result"), result],
-                [t("timer.moves"), checked.status === "ok" ? String(checked.moves) : "—"],
-                [t("timer.tps"), tps ?? "—"],
-              ].map(([label, value]) => (
-                <div key={label} className="flex flex-col-reverse">
-                  <dt className="mt-1 text-xs font-semibold text-muted">{label}</dt>
-                  <dd className="m-0 font-display text-3xl font-bold tabular-nums tracking-tight text-ink">{value}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-          <PhoneCollapse title={t("replay.scramble")}>
-          <SectionCard title={t("replay.scramble")}>
-            <p className="m-0 break-words font-mono text-sm text-ink">{link.scramble}</p>
-            <Link href={buildTimerPath(link.eventId, link.scramble)} className={`${buttonClass("secondary", "md")} mt-3 inline-flex`}>
+          </>
+        }
+        title={t("replay.title")}
+        description={`${eventLabel} · ${result}`}
+        compactOnMobile
+        actions={
+          <>
+            <Button
+              type="button"
+              variant="secondary"
+              size="md"
+              icon={<Share2 className="text-sm" aria-hidden="true" />}
+              onClick={shareReplay}
+            >
+              {t("replay.share")}
+            </Button>
+            <Link href={timerHref} className={buttonClass("primary", "md")}>
+              <Timer className="text-sm" aria-hidden="true" />
               {t("replay.tryScramble")}
             </Link>
-          </SectionCard>
+          </>
+        }
+      />
+
+      <div className="grid gap-6 lg:grid-cols-12 lg:items-start">
+        {/* Left: sticky interactive 3D replay stage */}
+        <section
+          aria-label={t("replay.cube")}
+          className="flex flex-col gap-4 rounded-card bg-surface p-4 sm:p-6 lg:sticky lg:top-24 lg:col-span-5"
+        >
+          <h2 className="sr-only">{t("replay.cube")}</h2>
+          <div className="grid h-72 w-full place-items-center overflow-hidden rounded-panel bg-surface-2 sm:h-80 lg:h-96">
+            {checked.status === "ok" ? (
+              <PuzzleScramblePreview
+                eventId={link.eventId}
+                scramble={link.scramble}
+                language={language}
+                animationAlg={checked.normalized}
+                animationRunId={runId}
+                wcaFrame={link.frame === "wca"}
+                only3d
+              />
+            ) : (
+              <div
+                className="flex flex-col items-center gap-3 text-sm text-muted"
+                role="status"
+              >
+                <Spinner className="size-6" />
+                <span>{t("common.loading")}</span>
+              </div>
+            )}
+          </div>
+          <Button
+            variant="primary"
+            size="lg"
+            type="button"
+            className="w-full"
+            disabled={checked.status !== "ok"}
+            icon={
+              runId > 0 ? (
+                <RotateCcw className="text-base" aria-hidden="true" />
+              ) : (
+                <Play className="text-base" aria-hidden="true" />
+              )
+            }
+            onClick={() => setRunId(value => value + 1)}
+          >
+            {runId > 0 ? t("timer.restart") : t("timer.playSolution")}
+          </Button>
+        </section>
+
+        {/* Right: metrics, scramble, and phase-split solution */}
+        <div className="flex min-w-0 flex-col gap-5 lg:col-span-7">
+          <section aria-label={t("replay.stats")}>
+            <h2 className="sr-only">{t("replay.stats")}</h2>
+            <dl className="m-0 grid grid-cols-3 gap-2 sm:gap-3">
+              <div className={cn("flex flex-col-reverse rounded-card p-4 sm:p-5", resultTone)}>
+                <dt className="mt-1 text-xs font-semibold text-muted">
+                  {t("replay.result")}
+                </dt>
+                <dd className="m-0 font-display text-2xl font-bold leading-none tabular-nums tracking-tight text-ink sm:text-4xl">
+                  {result}
+                </dd>
+              </div>
+              <div className="flex flex-col-reverse rounded-card bg-surface p-4 sm:p-5">
+                <dt className="mt-1 text-xs font-semibold text-muted">
+                  {t("timer.moves")}
+                </dt>
+                <dd className="m-0 font-display text-2xl font-bold leading-none tabular-nums tracking-tight text-ink sm:text-4xl">
+                  {checked.status === "ok" ? String(checked.moves) : "—"}
+                </dd>
+              </div>
+              <div className="flex flex-col-reverse rounded-card bg-surface p-4 sm:p-5">
+                <dt className="mt-1 text-xs font-semibold text-muted">
+                  {t("timer.tps")}
+                </dt>
+                <dd className="m-0 font-display text-2xl font-bold leading-none tabular-nums tracking-tight text-ink sm:text-4xl">
+                  {tps ?? "—"}
+                </dd>
+              </div>
+            </dl>
+          </section>
+
+          <PhoneCollapse title={t("replay.scramble")}>
+            <SectionCard
+              title={t("replay.scramble")}
+              actions={
+                <Button
+                  type="button"
+                  variant="soft"
+                  size="sm"
+                  icon={<Copy className="text-xs" aria-hidden="true" />}
+                  onClick={() =>
+                    void copyText(link.scramble, "timer.scrambleCopied")
+                  }
+                >
+                  {t("timer.copyScramble")}
+                </Button>
+              }
+            >
+              <p className="m-0 break-words rounded-panel bg-surface-2 px-4 py-3 font-mono text-sm leading-relaxed text-ink">
+                {link.scramble}
+              </p>
+            </SectionCard>
           </PhoneCollapse>
+
+          <SectionCard
+            title={t("replay.solution")}
+            actions={
+              <Button
+                type="button"
+                variant="soft"
+                size="sm"
+                icon={<Copy className="text-xs" aria-hidden="true" />}
+                onClick={() =>
+                  void copyText(solutionText, "replay.solutionCopied")
+                }
+              >
+                {t("replay.copySolution")}
+              </Button>
+            }
+          >
+            <SolutionSteps
+              text={solutionText}
+              ariaLabel={t("replay.solution")}
+              columns
+            />
+          </SectionCard>
         </div>
-        {/* Cả hàng dưới: lời giải dài (4×4, 5×5 hơn 15 giai đoạn) chảy hai cột thay vì kéo cột phải dài hơn khối 3D. */}
-        <SectionCard title={t("replay.solution")}>
-          <SolutionSteps text={link.steps ?? recoveredSteps ?? link.solution} ariaLabel={t("replay.solution")} columns />
-        </SectionCard>
       </div>
     </div>
   );

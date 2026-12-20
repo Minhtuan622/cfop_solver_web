@@ -30,6 +30,7 @@ import {
   BookOpenCheck as BookOpenCheckGlyph,
   Box as BoxGlyph,
   CalendarDays as CalendarDaysGlyph,
+  CalendarPlus as CalendarPlusGlyph,
   Camera as CameraGlyph,
   Check as CheckGlyph,
   CircleCheckBig as CheckCircleFillGlyph,
@@ -162,6 +163,7 @@ export const BoxArrowRight = icon(BoxArrowRightGlyph);
 export const BoxIcon = icon(BoxGlyph);
 export const BoxSeam = icon(BoxSeamGlyph);
 export const Calendar3 = icon(CalendarDaysGlyph);
+export const CalendarPlus = icon(CalendarPlusGlyph);
 export const Camera = icon(CameraGlyph);
 export const Check = icon(CheckGlyph);
 export const CheckCircleFill = icon(CheckCircleFillGlyph);

@@ -193,3 +193,28 @@ export function usePostDraft(initial = "", initialMentions: readonly FeedMention
     },
   };
 }
+
+const DRAFT_PREFIX = "cfop-feed-draft:";
+
+/** Bài đang viết dở đã giữ trong máy, theo tài khoản và nơi viết (trang cá nhân hay từng nhóm). */
+export function readPostDraft(key: string): { text: string; mentions: FeedMention[] } {
+  try {
+    const raw = JSON.parse(localStorage.getItem(DRAFT_PREFIX + key) ?? "null") as { text?: unknown; mentions?: unknown } | null;
+    if (!raw || typeof raw.text !== "string") return { text: "", mentions: [] };
+    const mentions = Array.isArray(raw.mentions)
+      ? raw.mentions.filter((item): item is FeedMention => typeof item?.id === "number" && typeof item?.name === "string")
+      : [];
+    return { text: raw.text.slice(0, 500), mentions };
+  } catch {
+    return { text: "", mentions: [] };
+  }
+}
+
+export function writePostDraft(key: string, text: string, mentions: readonly FeedMention[]) {
+  try {
+    if (text.trim()) localStorage.setItem(DRAFT_PREFIX + key, JSON.stringify({ text, mentions }));
+    else localStorage.removeItem(DRAFT_PREFIX + key);
+  } catch {
+    // Trình duyệt chặn bộ nhớ (chế độ ẩn danh) thì thôi không giữ bản nháp.
+  }
+}

@@ -87,7 +87,7 @@ const DATA = {
   }),
   "social.profile": input => input.accountId === 3
     ? { ...p(3, "Ngô Khánh Linh", { isPrivate: true }), self: false, limited: true, relation: NO, canMessage: false }
-    : { ...p(2, "Trần Gia Huy", { wcaId: "2018TRAN05" }), self: false, limited: false, relation: friend(), canMessage: true, bio: "Sub-10 3x3, đang tập 3x3 OH", province: "ho-chi-minh", createdAt: "2026-03-01T00:00:00.000Z", counts: { followers: 128, following: 64, friends: 41 } },
+    : { ...p(2, "Trần Gia Huy", { wcaId: "2018TRAN05" }), self: false, limited: false, relation: friend(), canMessage: true, bio: "Sub-10 3x3, đang tập 3x3 OH", province: "ho-chi-minh", createdAt: "2026-03-01T00:00:00.000Z", counts: { followers: 128, following: 64, friends: 41 }, mutual: { friendCount: 6, friends: [p(4, "Lê Bảo Ngọc"), p(5, "Phạm Quốc Anh"), p(7, "Vũ Thảo Vy")], groupCount: 2, groups: [{ id: 1, name: "CLB Rubik Sài Gòn" }] } },
   "social.suggestions": () => [
     { ...p(12, "Đặng Hoàng Phúc", { wcaId: "2023DANG02" }), relation: NO, mutualFriends: 2, reasons: [{ kind: "competition", competitionId: "MasterCubeHCMC2026", name: "Master Cube HCMC 2026", count: 3 }] },
     { ...p(13, "Trịnh Mai Anh"), relation: NO, mutualFriends: 0, reasons: [{ kind: "competition", competitionId: "MasterCubeHCMC2026", name: "Master Cube HCMC 2026", count: 1 }] },
@@ -123,8 +123,8 @@ const DATA = {
   "feed.pin": input => ({ pinned: input.pinned }),
   "feed.search": () => ({ posts: [POSTS[1], POSTS[3]], nextCursor: null }),
   "groups.events": () => MODE !== "after" ? [] : [
-    { id: 1, title: "Tập 3x3 OH tối thứ Bảy", place: "Nhà văn hoá Thanh niên, quận 1", startsAt: new Date(Date.now() + 2 * 86400000).toISOString(), goingCount: 9, going: true, creator: { id: 5, displayName: "Phạm Quốc Anh" }, canDelete: false },
-    { id: 2, title: "Thi thử ao5 trước Master Cube", place: "Phòng thi online", startsAt: new Date(Date.now() + 6 * 86400000).toISOString(), goingCount: 4, going: false, creator: { id: 1, displayName: "Nguyễn Minh Tuấn" }, canDelete: true },
+    { id: 1, title: "Tập 3x3 OH tối thứ Bảy", place: "Nhà văn hoá Thanh niên, quận 1", startsAt: new Date(Date.now() + 2 * 86400000).toISOString(), goingCount: 9, going: true, creator: { id: 5, displayName: "Phạm Quốc Anh" }, canDelete: false, canEdit: false },
+    { id: 2, title: "Thi thử ao5 trước Master Cube", place: "Phòng thi online", startsAt: new Date(Date.now() + 6 * 86400000).toISOString(), goingCount: 4, going: false, creator: { id: 1, displayName: "Nguyễn Minh Tuấn" }, canDelete: true, canEdit: true },
   ],
   "feed.likeComment": input => ({ liked: input.liked, likeCount: 4 }),
   "social.blocked": () => [p(11, "Tài khoản spam")],
@@ -244,6 +244,15 @@ const DATA = {
     for (const r of rows) r.replyTo = RP[r.id] ?? null;
     return { messages: rows.reverse(), nextCursor: null };
   },
+  "feed.reactors": input => {
+    const all = [
+      { ...p(4, "Lê Bảo Ngọc"), reaction: "like" }, { ...p(5, "Phạm Quốc Anh", { wcaId: "2021PHAM02" }), reaction: "haha" },
+      { ...p(7, "Vũ Thảo Vy"), reaction: "like" }, { ...p(12, "Đặng Hoàng Phúc", { wcaId: "2023DANG02" }), reaction: "wow" },
+      { ...p(6, "Đỗ Minh Khang", { wcaId: "2016DOMI01" }), reaction: "like" }, { ...p(8, "Hoàng Nhật Nam"), reaction: "like" },
+    ];
+    return { people: input.reaction ? all.filter(x => x.reaction === input.reaction) : all, nextCursor: null };
+  },
+  "groups.eventGoing": () => ({ total: 9, people: [p(5, "Phạm Quốc Anh", { wcaId: "2021PHAM02" }), me, p(2, "Trần Gia Huy", { wcaId: "2018TRAN05" }), p(4, "Lê Bảo Ngọc"), p(7, "Vũ Thảo Vy")] }),
   "feed.mentionCandidates": () => ({ people: [p(2, "Trần Gia Huy", { wcaId: "2018TRAN05" }), p(9, "Trần Mỹ Linh")] }),
   "wca.person": () => ({ wcaId: "2018TRAN05", name: "Trần Gia Huy", personalRecords: [{ eventId: "333", singleCentiseconds: 873, averageCentiseconds: 1046, singleRanks: { world: 2140, continental: 612, country: 14 }, averageRanks: { world: 2875, continental: 801, country: 19 } }] }),
   "notifications.unreadCount": () => 4,
@@ -308,11 +317,12 @@ async function mock(page) {
 }
 
 const browser = await chromium.launch();
-async function shot(file, path, { phone = false, before } = {}) {
+async function shot(file, path, { phone = false, before, draft } = {}) {
   const ctx = await browser.newContext(phone
     ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }
     : { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
   await ctx.addInitScript(() => localStorage.setItem("cfop-language", "vi"));
+  if (draft) await ctx.addInitScript(value => localStorage.setItem("cfop-feed-draft:1:home", value), JSON.stringify({ text: "Chủ nhật này ai đi giao lưu ở Nhà văn hoá Thanh niên không? Mình mang theo mấy con 3x3 mới", mentions: [] }));
   const page = await ctx.newPage();
   await mock(page);
   await page.goto(`${BASE}${path}`, { waitUntil: "domcontentloaded" });
@@ -485,16 +495,23 @@ const openEventDialog = async page => {
   await page.getByRole("button", { name: "Hẹn buổi tập" }).first().click().catch(() => {});
   await page.waitForTimeout(1000);
 };
-const typePostMention = async page => {
-  const box = page.getByRole("textbox", { name: /Viết|bài/ }).filter({ visible: true }).first();
-  await box.click().catch(() => {});
-  await box.pressSequentially("Chủ nhật đi giải không @Tr", { delay: 40 }).catch(() => {});
-  await page.waitForTimeout(1800);
+const openReactors = async page => {
+  await page.getByRole("button", { name: /12 người đã bày tỏ cảm xúc/ }).first().click().catch(() => {});
+  await page.waitForTimeout(1500);
 };
-await shot("desk-profile.png", "/community/u/2");
+const openEventMenu = async page => {
+  await page.getByRole("button", { name: /Tuỳ chọn cho buổi tập Thi thử/ }).first().click().catch(() => {});
+  await page.waitForTimeout(900);
+};
+const openGoing = async page => {
+  await page.getByRole("button", { name: "9 người tham gia" }).first().click().catch(() => {});
+  await page.waitForTimeout(1500);
+};
+await shot("phone-reactors.png", "/community", { phone: true, before: openReactors });
+await shot("desk-reactors.png", "/community", { before: openReactors });
+await shot("phone-event-menu.png", "/community/g/1", { phone: true, before: openEventMenu });
+await shot("phone-going.png", "/community/g/1", { phone: true, before: openGoing });
 await shot("phone-profile.png", "/community/u/2", { phone: true });
-
-
-
-
+await shot("desk-profile.png", "/community/u/2");
+await shot("phone-draft.png", "/community", { phone: true, draft: true });
 await browser.close();

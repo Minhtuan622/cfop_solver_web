@@ -700,3 +700,36 @@ export async function updateFeedPostDetails(postId: number, details: unknown) {
   const db = await requireDb();
   await db.update(cfopFeedPosts).set({ details }).where(eq(cfopFeedPosts.id, postId));
 }
+
+export const FEED_REACTORS_PAGE = 30;
+
+export type FeedReactor = { id: number; displayName: string; avatarUrl: string; wcaId: string | null; isPrivate: boolean; reaction: FeedReaction };
+
+/**
+ * Những người đã thả cảm xúc cho một bài, mới nhất trước, từng trang theo (thời điểm, id) để không phải đếm bỏ.
+ * Bỏ tài khoản bị khoá và người chặn nhau với người xem.
+ */
+export async function listFeedReactors(
+  postId: number,
+  viewerId: number | null,
+  reaction: FeedReaction | null,
+  cursor: { at: Date; id: number } | null,
+  limit = FEED_REACTORS_PAGE,
+): Promise<{ people: FeedReactor[]; nextCursor: string | null }> {
+  const db = await requireDb();
+  const rows = await db.select({ ...authorSelect, reaction: cfopFeedLikes.reaction, at: cfopFeedLikes.createdAt })
+    .from(cfopFeedLikes)
+    .innerJoin(cfopAccounts, eq(cfopAccounts.id, cfopFeedLikes.accountId))
+    .where(and(
+      eq(cfopFeedLikes.postId, postId),
+      isNull(cfopAccounts.lockedAt),
+      reaction ? eq(cfopFeedLikes.reaction, reaction) : undefined,
+      viewerId !== null ? sql`not ${blockedEitherWay(viewerId, cfopAccounts.id)}` : undefined,
+      cursor ? or(lt(cfopFeedLikes.createdAt, cursor.at), and(eq(cfopFeedLikes.createdAt, cursor.at), lt(cfopFeedLikes.accountId, cursor.id))) : undefined,
+    ))
+    .orderBy(desc(cfopFeedLikes.createdAt), desc(cfopFeedLikes.accountId))
+    .limit(limit);
+  const people = rows.map(({ at: _at, reaction: kind, ...person }) => ({ ...person, reaction: isFeedReaction(kind) ? kind : "like" as const }));
+  const last = rows[rows.length - 1];
+  return { people, nextCursor: rows.length === limit && last ? `${last.at.getTime()}:${last.id}` : null };
+}

@@ -48,13 +48,15 @@ import {
   deleteGroupEvent,
   findGroupEvent,
   insertGroupEvent,
+  listGroupEventGoing,
+  updateGroupEvent,
   listUpcomingGroupEvents,
   setGroupEventRsvp,
   GROUP_EVENTS_UPCOMING_MAX,
 } from "../db";
 import { cfopAccountProcedure, publicProcedure, rateLimitMiddleware, router } from "../_core/trpc";
 import { queueNotification } from "../services/notifications";
-import { GROUP_EVENT_REMIND_AHEAD_MS, queueGroupEventCreated } from "../services/groupEvents";
+import { GROUP_EVENT_REMIND_AHEAD_MS, queueGroupEventChanged, queueGroupEventCreated } from "../services/groupEvents";
 import { notificationGroupKey } from "../../shared/notifications";
 import { rankPeople } from "../services/personalBests";
 import { TtlCache, cacheKey } from "../infrastructure/cache";
@@ -93,6 +95,7 @@ const EVENT_GONE = "Buổi tập này không còn nữa.";
 const EVENT_TIME = "Hãy chọn giờ bắt đầu trong vòng một năm tới.";
 const EVENT_LIMIT = "Nhóm đã có 20 buổi tập sắp tới, hãy đợi bớt rồi hẹn thêm.";
 const EVENT_NOT_YOURS = "Chỉ người hẹn, chủ nhóm và quản trị viên xoá được buổi tập.";
+const EVENT_EDIT_NOT_YOURS = "Chỉ người hẹn, chủ nhóm và quản trị viên sửa được buổi tập.";
 
 /** Giờ bắt đầu của buổi tập phải trong khoảng này tính từ lúc hẹn. */
 export const GROUP_EVENT_MAX_AHEAD_MS = 365 * 24 * 60 * 60 * 1000;
@@ -247,8 +250,46 @@ export const groupsRouter = router({
       going: row.going,
       creator: row.creator,
       canDelete: viewerId !== null && (row.creator.id === viewerId || canManageGroup(role)),
+      // Người hẹn, chủ nhóm và quản trị viên cũng sửa được buổi tập.
+      canEdit: viewerId !== null && (row.creator.id === viewerId || canManageGroup(role)),
     }));
   }),
+
+  /** Ai tham gia một buổi tập, cho người đọc được nhóm. */
+  eventGoing: publicProcedure.input(z.object({ eventId: z.number().int().positive() })).query(async ({ ctx, input }) => {
+    const viewerId = ctx.cfopAccount?.id ?? null;
+    const event = await findGroupEvent(input.eventId);
+    if (!event) throw new TRPCError({ code: "NOT_FOUND", message: EVENT_GONE });
+    await requireReadable(event.groupId, viewerId);
+    return { total: Math.max(0, event.goingCount), people: await listGroupEventGoing(event.id, viewerId) };
+  }),
+
+  /** Đổi tên, giờ hay địa điểm; đổi giờ hay địa điểm thì báo cho người đã tham gia. */
+  editEvent: cfopAccountProcedure
+    .input(z.object({
+      eventId: z.number().int().positive(),
+      title: z.string().trim().min(2).max(80),
+      place: z.string().trim().max(120).default(""),
+      startsAt: z.number().int().positive(),
+    }))
+    .use(groupAction)
+    .mutation(async ({ ctx, input }) => {
+      const me = ctx.cfopAccount.id;
+      const event = await findGroupEvent(input.eventId);
+      if (!event) throw new TRPCError({ code: "NOT_FOUND", message: EVENT_GONE });
+      if (event.creatorId !== me && !canManageGroup(await groupRole(event.groupId, me)))
+        throw new TRPCError({ code: "FORBIDDEN", message: EVENT_EDIT_NOT_YOURS });
+      const now = Date.now();
+      const timeChanged = input.startsAt !== event.startsAt.getTime();
+      if (timeChanged && (input.startsAt <= now || input.startsAt > now + GROUP_EVENT_MAX_AHEAD_MS))
+        throw new TRPCError({ code: "BAD_REQUEST", message: EVENT_TIME });
+      // Dời giờ thì nhắc lại theo giờ mới; dời sát giờ thì thông báo đổi giờ đã đủ.
+      const remindedAt = timeChanged ? (input.startsAt - now <= GROUP_EVENT_REMIND_AHEAD_MS ? new Date(now) : null) : event.remindedAt;
+      await updateGroupEvent(event.id, { title: input.title, place: input.place, startsAt: new Date(input.startsAt), remindedAt });
+      if (timeChanged || input.place !== event.place)
+        queueGroupEventChanged({ id: event.id, groupId: event.groupId, creatorId: me, title: input.title, place: input.place });
+      return { success: true } as const;
+    }),
 
   /** Thành viên hẹn một buổi tập; người hẹn tự tham gia. */
   createEvent: cfopAccountProcedure

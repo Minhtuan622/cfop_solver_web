@@ -18,6 +18,7 @@ export const NOTIFICATION_KINDS = [
   "post_mention",
   "group_event",
   "event_reminder",
+  "event_update",
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 
@@ -38,7 +39,7 @@ export function toggleOf(kind: NotificationKind): NotificationToggle {
   if (kind === "chat_mention") return "mention";
   if (kind === "reply") return "comment";
   if (kind === "post_mention") return "mention";
-  if (kind === "event_reminder") return "group_event";
+  if (kind === "event_reminder" || kind === "event_update") return "group_event";
   return kind;
 }
 
@@ -61,6 +62,7 @@ export function notificationGroupKey(kind: NotificationKind, actorId: number, re
     case "group_invite":
     case "group_event":
     case "event_reminder":
+    case "event_update":
     case "room_invite":
     case "report_done":
       return `${kind}:${refId ?? 0}`;
@@ -130,6 +132,7 @@ export function notificationHref(item: Pick<NotificationItem, "kind" | "actor" |
     case "group_invite":
     case "group_event":
     case "event_reminder":
+    case "event_update":
       return item.ref.groupId ? `/community/g/${item.ref.groupId}` : "/community?tab=groups";
     case "room_invite":
       return item.ref.roomCode ? `/rooms/${item.ref.roomCode}` : "/community?tab=friends";
@@ -185,6 +188,8 @@ export function notificationSentence(item: Pick<NotificationItem, "kind" | "coun
       return en ? `${name} invited you to join ${group || "a group"}.` : `${name} đã mời bạn vào nhóm ${group || "của họ"}.`;
     case "group_event":
       return en ? `${name} set up a practice session in ${group || "your group"}.` : `${name} đã hẹn một buổi tập mới trong nhóm ${group || "của bạn"}.`;
+    case "event_update":
+      return en ? `${name} changed the time or place of a session in ${group || "your group"}.` : `${name} đã đổi giờ hoặc địa điểm một buổi tập trong nhóm ${group || "của bạn"}.`;
     case "event_reminder":
       return en ? `A practice session in ${group || "your group"} starts within the hour.` : `Buổi tập của nhóm ${group || "bạn"} sẽ bắt đầu trong vòng một giờ nữa.`;
     case "report_done":
