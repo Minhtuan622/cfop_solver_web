@@ -115,14 +115,21 @@ function AchievementBlock({ achievement }: { achievement: FeedAchievement }) {
   const parts = feedAchievementParts(achievement, language, t);
   if (!parts || achievement.kind === "text" || achievement.kind === "share") return null;
   const Icon = ACHIEVEMENT_ICON[achievement.kind];
+  // Dải bốn màu bên trái là bốn bước CFOP (Cross, F2L, OLL, PLL), dấu riêng của thành tích trên bảng tin.
   return (
-    <div className="flex items-center gap-3 rounded-xl bg-surface-2 p-3">
-      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary-soft text-lg text-primary" aria-hidden="true">
-        <Icon />
+    <div className="flex items-stretch gap-3 rounded-xl bg-surface-2 p-3">
+      <span aria-hidden="true" className="flex w-1.5 shrink-0 flex-col overflow-hidden rounded-full">
+        <span className="flex-1 bg-phase-cross" />
+        <span className="flex-1 bg-phase-f2l" />
+        <span className="flex-1 bg-phase-oll" />
+        <span className="flex-1 bg-phase-pll" />
       </span>
-      <div className="min-w-0">
-        <p className="m-0 text-sm text-ink">{parts.title}</p>
-        {parts.value ? <p className="m-0 font-display text-2xl font-bold tabular-nums text-ink">{parts.value}</p> : null}
+      <div className="min-w-0 py-0.5">
+        <p className="m-0 flex items-center gap-1.5 text-xs font-semibold text-muted">
+          <Icon className="shrink-0 text-sm" aria-hidden="true" />
+          <span className="min-w-0">{parts.title}</span>
+        </p>
+        {parts.value ? <p className="m-0 mt-0.5 font-display text-3xl font-bold tabular-nums leading-none text-ink">{parts.value}</p> : null}
       </div>
     </div>
   );
@@ -132,7 +139,8 @@ type PostActions = {
   saved: boolean;
   onToggleSave: () => void;
   onCopyLink: () => void;
-  onShare: () => void;
+  /** Gửi vào tin nhắn; bài trên bảng tin đã có nút riêng ở hàng dưới nên không cần trong menu. */
+  onShare?: () => void;
   /** Chia sẻ lại lên trang cá nhân; không có ở bài trong nhóm hay bài của tài khoản riêng tư. */
   onRepost?: () => void;
   /** Chỉ có khi máy hỗ trợ bảng chia sẻ của hệ điều hành (điện thoại). */
@@ -189,10 +197,12 @@ function ItemMenu({
               {t("feed.action.repost")}
             </DropdownItem>
           ) : null}
-          <DropdownItem className={MENU_ITEM_CLASS} onSelect={post.onShare}>
-            <Share2 className="text-base" aria-hidden="true" />
-            {t("feed.action.shareToChat")}
-          </DropdownItem>
+          {post.onShare ? (
+            <DropdownItem className={MENU_ITEM_CLASS} onSelect={post.onShare}>
+              <Share2 className="text-base" aria-hidden="true" />
+              {t("feed.action.shareToChat")}
+            </DropdownItem>
+          ) : null}
           <DropdownItem className={MENU_ITEM_CLASS} onSelect={post.onCopyLink}>
             <Link2 className="text-base" aria-hidden="true" />
             {t("feed.action.copyLink")}
@@ -597,19 +607,17 @@ export function SharedPostCard({ post, signedIn }: { post: FeedPostView | null; 
   const { t } = useLanguage();
   if (!post) return <p className="m-0 rounded-xl bg-surface-2 p-3 text-sm text-muted">{t("feed.share.gone")}</p>;
   return (
-    <div className="flex flex-col gap-3 rounded-xl bg-surface-2 p-3 sm:p-4">
-      <div className="flex items-center gap-2.5">
-        <Link href={`/community/u/${post.author.id}`} className="shrink-0 rounded-full">
-          <PersonAvatar name={post.author.displayName} url={post.author.avatarUrl} className="size-8 text-xs" />
+    <div className="flex flex-col gap-2.5 rounded-xl bg-surface-2 p-3 sm:p-4">
+      <div className="flex min-w-0 items-center gap-2">
+        <Link href={`/community/u/${post.author.id}`} className="flex shrink-0 rounded-full">
+          <PersonAvatar name={post.author.displayName} url={post.author.avatarUrl} size="xs" />
         </Link>
-        <div className="min-w-0">
-          <Link href={`/community/u/${post.author.id}`} className="block truncate text-sm font-semibold text-ink hover:underline">
-            {post.author.displayName}
-          </Link>
-          <Link href={communityPostHref(post.id)} className="block hover:underline">
-            <PostedTime at={post.createdAt} editedAt={post.editedAt} />
-          </Link>
-        </div>
+        <Link href={`/community/u/${post.author.id}`} className="min-w-0 truncate text-sm font-semibold text-ink hover:underline">
+          {post.author.displayName}
+        </Link>
+        <Link href={communityPostHref(post.id)} className="shrink-0 hover:underline">
+          <PostedTime at={post.createdAt} editedAt={post.editedAt} />
+        </Link>
       </div>
       <AchievementBlock achievement={post.achievement} />
       {post.text ? <p className="m-0 whitespace-pre-line break-words text-sm text-ink"><FeedText text={post.text} mentions={post.mentions} /></p> : null}
@@ -769,93 +777,106 @@ export function FeedPost({ post, signedIn, openComments = false }: { post: FeedP
   }
 
   return (
-    <article className="rounded-card bg-surface p-4 sm:p-5" aria-labelledby={`feed-post-${post.id}-author`}>
-      <header className="flex items-center gap-3">
-        <Link href={`/community/u/${post.author.id}`} className="shrink-0 rounded-full">
+    <article className="rounded-card bg-surface px-4 pb-2 pt-4 sm:px-5" aria-labelledby={`feed-post-${post.id}-author`}>
+      <div className="flex gap-3">
+        <Link href={`/community/u/${post.author.id}`} className="shrink-0 self-start rounded-full">
           <PersonAvatar name={name} url={post.author.avatarUrl} />
         </Link>
         <div className="min-w-0 flex-1">
-          <Link
-            id={`feed-post-${post.id}-author`}
-            href={`/community/u/${post.author.id}`}
-            className="block truncate text-sm font-semibold text-ink hover:underline"
-          >
-            {name}
-          </Link>
-          <span className="flex flex-wrap items-center gap-x-2">
-            <PostedTime at={post.createdAt} editedAt={post.editedAt} />
-            {post.achievement.kind === "share" ? (
-              <span className="inline-flex items-center gap-1 text-xs text-muted">
-                <Repost className="text-sm" aria-hidden="true" />
-                {t("feed.share.label")}
-              </span>
+          <header className="flex items-start gap-2">
+            <div className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-1.5 gap-y-0.5 pt-0.5">
+              <Link
+                id={`feed-post-${post.id}-author`}
+                href={`/community/u/${post.author.id}`}
+                className="max-w-full truncate text-sm font-semibold text-ink hover:underline"
+              >
+                {name}
+              </Link>
+              <PostedTime at={post.createdAt} editedAt={post.editedAt} />
+              {post.achievement.kind === "share" ? (
+                <span className="inline-flex items-center gap-1 text-xs text-muted">
+                  <Repost className="text-sm" aria-hidden="true" />
+                  {t("feed.share.label")}
+                </span>
+              ) : null}
+              {post.pinned ? (
+                <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary">
+                  <Pin className="text-sm" aria-hidden="true" />
+                  {t("feed.pinned")}
+                </span>
+              ) : null}
+            </div>
+            {signedIn && !editing ? (
+              <ItemMenu
+                id={`feed-post-${post.id}`}
+                label={t("feed.action.postMenu", { name })}
+                canEdit={post.canEdit ?? false}
+                canDelete={post.canDelete ?? post.mine}
+                canReport={!post.mine}
+                onEdit={() => setEditing(true)}
+                onDelete={() => setConfirmDelete(true)}
+                onReport={() => setReporting("post")}
+                post={{
+                  saved,
+                  onToggleSave: () => save.mutate({ postId: post.id, saved: !saved }),
+                  onCopyLink: copyLink,
+                  onSystemShare: canSystemShare ? systemShare : undefined,
+                  onHide: post.mine || openComments ? undefined : () => hide.mutate({ postId: post.id, hidden: true }),
+                  pin: post.canPin ? { pinned: post.pinned ?? false, onToggle: () => pin.mutate({ postId: post.id, pinned: !post.pinned }) } : undefined,
+                }}
+              />
             ) : null}
-            {post.pinned ? (
-              <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary">
-                <Pin className="text-sm" aria-hidden="true" />
-                {t("feed.pinned")}
-              </span>
+          </header>
+
+          <div className="mt-1.5 flex flex-col gap-3">
+            {editing ? (
+              <PostEditor post={post} onDone={() => setEditing(false)} />
+            ) : (
+              <>
+                {post.text ? <p className="m-0 whitespace-pre-line break-words text-sm text-ink"><FeedText text={post.text} mentions={post.mentions} /></p> : null}
+                <AchievementBlock achievement={post.achievement} />
+                {post.poll ? <FeedPollBlock postId={post.id} poll={post.poll} signedIn={signedIn} /> : null}
+                <FeedImageGallery images={post.images ?? []} author={name} />
+                {post.achievement.kind === "share" ? <SharedPostCard post={post.shared ?? null} signedIn={signedIn} /> : null}
+              </>
+            )}
+          </div>
+
+          <div className="-ml-2.5 mt-1.5 flex items-center gap-0.5">
+            <ReactionButton
+              postId={post.id}
+              signedIn={signedIn}
+              myReaction={reaction.myReaction}
+              counts={reaction.counts}
+              onChange={setReaction}
+            />
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="px-2.5"
+              aria-expanded={showComments}
+              onClick={() => setShowComments(open => !open)}
+            >
+              <MessageCircle className="text-base" aria-hidden="true" />
+              <span className="sr-only">{t("feed.action.comment")}</span>
+              {post.commentCount ? <span className="tabular-nums">{post.commentCount}</span> : null}
+            </Button>
+            {signedIn && post.canShare ? (
+              <Button type="button" variant="ghost" size="sm" className="px-2.5" onClick={() => setReposting(true)}>
+                <Repost className="text-base" aria-hidden="true" />
+                <span className="sr-only">{t("feed.action.repost")}</span>
+              </Button>
             ) : null}
-          </span>
+            {signedIn ? (
+              <Button type="button" variant="ghost" size="sm" className="px-2.5" onClick={() => setSharing(true)}>
+                <Send className="text-base" aria-hidden="true" />
+                <span className="sr-only">{t("feed.action.shareToChat")}</span>
+              </Button>
+            ) : null}
+            <ReactionSummary postId={post.id} counts={reaction.counts} />
+          </div>
         </div>
-        {signedIn && !editing ? (
-          <ItemMenu
-            id={`feed-post-${post.id}`}
-            label={t("feed.action.postMenu", { name })}
-            canEdit={post.canEdit ?? false}
-            canDelete={post.canDelete ?? post.mine}
-            canReport={!post.mine}
-            onEdit={() => setEditing(true)}
-            onDelete={() => setConfirmDelete(true)}
-            onReport={() => setReporting("post")}
-            post={{
-              saved,
-              onToggleSave: () => save.mutate({ postId: post.id, saved: !saved }),
-              onCopyLink: copyLink,
-              onShare: () => setSharing(true),
-              onRepost: post.canShare ? () => setReposting(true) : undefined,
-              onSystemShare: canSystemShare ? systemShare : undefined,
-              onHide: post.mine || openComments ? undefined : () => hide.mutate({ postId: post.id, hidden: true }),
-              pin: post.canPin ? { pinned: post.pinned ?? false, onToggle: () => pin.mutate({ postId: post.id, pinned: !post.pinned }) } : undefined,
-            }}
-          />
-        ) : null}
-      </header>
-
-      <div className="mt-3 flex flex-col gap-3">
-        <AchievementBlock achievement={post.achievement} />
-        {editing ? (
-          <PostEditor post={post} onDone={() => setEditing(false)} />
-        ) : (
-          <>
-            {post.text ? <p className="m-0 whitespace-pre-line break-words text-sm text-ink"><FeedText text={post.text} mentions={post.mentions} /></p> : null}
-            {post.poll ? <FeedPollBlock postId={post.id} poll={post.poll} signedIn={signedIn} /> : null}
-            <FeedImageGallery images={post.images ?? []} author={name} />
-            {post.achievement.kind === "share" ? <SharedPostCard post={post.shared ?? null} signedIn={signedIn} /> : null}
-          </>
-        )}
-      </div>
-
-      <div className="mt-3 flex items-center gap-1">
-        <ReactionButton
-          postId={post.id}
-          signedIn={signedIn}
-          myReaction={reaction.myReaction}
-          counts={reaction.counts}
-          onChange={setReaction}
-        />
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          aria-expanded={showComments}
-          onClick={() => setShowComments(open => !open)}
-        >
-          <MessageCircle className="text-base" aria-hidden="true" />
-          {t("feed.action.comment")}
-          {post.commentCount ? <span className="tabular-nums">{post.commentCount}</span> : null}
-        </Button>
-        <ReactionSummary postId={post.id} counts={reaction.counts} />
       </div>
 
       {showComments ? <PostComments postId={post.id} signedIn={signedIn} /> : null}

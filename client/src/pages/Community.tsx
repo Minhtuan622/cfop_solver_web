@@ -14,7 +14,6 @@ import {
   FriendsPanel,
   GroupsPanel,
   RoomInvites,
-  TrendingTags,
   communityTabFromPath,
   communityTabHref,
   legacyCommunityTab,
@@ -51,18 +50,12 @@ function CommunitySection({ tab, signedIn }: { tab: CommunityTab; signedIn: bool
       <div>
         {tab === "feed" ? (
           signedIn ? (
-            <div className="mx-auto grid max-w-2xl gap-4 sm:gap-6 lg:max-w-5xl lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
-              <div className="flex min-w-0 flex-col gap-3 sm:gap-4">
-                <RoomInvites className="lg:hidden" />
-                <FeedComposer />
-                <FeedList source={{ kind: "home" }} signedIn />
-              </div>
-              {/* Máy tính: cột phải như bản mẫu. Điện thoại xem bảng xếp hạng ở tab Bạn bè. */}
-              <aside className="hidden min-w-0 flex-col gap-4 lg:sticky lg:top-24 lg:flex">
-                <RoomInvites />
-                <TrendingTags />
-                <FriendsLeaderboard />
-              </aside>
+            // Một cột ở giữa như Threads: chỉ lời mời vào phòng (nếu có), ô viết bài và bài viết.
+            // Hashtag thịnh hành nằm ở Khám phá, bảng xếp hạng bạn bè nằm ở Bạn bè.
+            <div className="mx-auto flex max-w-xl flex-col gap-3">
+              <RoomInvites compact />
+              <FeedComposer />
+              <FeedList source={{ kind: "home" }} signedIn />
             </div>
           ) : <SignInPrompt />
         ) : null}
@@ -81,7 +74,7 @@ function CommunitySection({ tab, signedIn }: { tab: CommunityTab; signedIn: bool
         {tab === "messages" ? (signedIn ? <ConversationList live={live} /> : <SignInPrompt />) : null}
         {tab === "saved" ? (
           signedIn ? (
-            <div className="mx-auto max-w-2xl">
+            <div className="mx-auto max-w-xl">
               <FeedList source={{ kind: "saved" }} signedIn />
             </div>
           ) : <SignInPrompt />
