@@ -1,0 +1,1 @@
+CREATE INDEX `cfop_feed_likes_post_created_idx` ON `cfop_feed_likes` (`postId`,`createdAt`);

@@ -94,6 +94,8 @@ export function useMentionDraft(initial = "", initialMentions: readonly FeedMent
     pick,
     /** id của những người còn "@Tên" trong nội dung, để gửi lên máy chủ. */
     mentionIds: () => mentionsInText(value, mentions).map(mention => mention.id),
+    /** Những người còn "@Tên" trong nội dung, kèm tên, để lưu bản nháp. */
+    mentionList: () => mentionsInText(value, mentions),
     reset: () => {
       setValue("");
       setMentions([]);

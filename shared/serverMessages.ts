@@ -187,6 +187,7 @@ export const serverMessageKeys: Record<string, string> = {
   "Hãy chọn giờ bắt đầu trong vòng một năm tới.": "groups.error.eventTime",
   "Nhóm đã có 20 buổi tập sắp tới, hãy đợi bớt rồi hẹn thêm.": "groups.error.eventLimit",
   "Chỉ người hẹn, chủ nhóm và quản trị viên xoá được buổi tập.": "groups.error.eventNotYours",
+  "Chỉ người hẹn, chủ nhóm và quản trị viên sửa được buổi tập.": "groups.error.eventEditNotYours",
   "Chỉ ghim được bài trên trang cá nhân của bạn.": "feed.error.pinGroupPost",
   "Bạn không có quyền xoá mục này.": "feed.error.notYours",
   "Hãy viết gì đó hoặc thêm ảnh trước khi đăng.": "feed.error.emptyPost",

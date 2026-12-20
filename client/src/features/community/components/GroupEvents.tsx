@@ -4,7 +4,8 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Input } from "@/components/ui/FormControls";
-import { Calendar3, GeoAlt, Plus, Trash2 } from "@/components/ui/Icon";
+import { Dropdown, DropdownItem, MENU_ITEM_CLASS } from "@/components/ui/Dropdown";
+import { Calendar3, CalendarPlus, GeoAlt, MoreHorizontal, Pencil, Plus, Trash2, Users } from "@/components/ui/Icon";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/StudioDialog";
 import { Field, PendingButton } from "@/components/ui/StudioUI";
 import { SectionCard } from "@/components/ui/StudioLayout";
@@ -12,6 +13,8 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
 import { useTRPC } from "@/lib/trpc";
 import { cn } from "@/lib/utils";
+import { Link } from "wouter";
+import { PersonAvatar } from "./PersonAvatar";
 
 /** "2026-12-21T19:30" của input datetime-local, theo giờ máy người dùng, thành mốc thời gian. */
 export function localInputToMs(value: string): number | null {
@@ -34,36 +37,102 @@ function defaultStart(now = new Date()) {
   return `${next.getFullYear()}-${pad(next.getMonth() + 1)}-${pad(next.getDate())}T${pad(next.getHours())}:${pad(next.getMinutes())}`;
 }
 
-function EventDialog({ groupId, onClose }: { groupId: number; onClose: () => void }) {
+/** Mốc thời gian thành giá trị của ô datetime-local, theo giờ máy. */
+export function msToLocalInput(ms: number) {
+  const at = new Date(ms);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${at.getFullYear()}-${pad(at.getMonth() + 1)}-${pad(at.getDate())}T${pad(at.getHours())}:${pad(at.getMinutes())}`;
+}
+
+function icsTime(ms: number) {
+  return new Date(ms).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+}
+
+function icsText(value: string) {
+  return value.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+}
+
+/** Tệp lịch (.ics) cho một buổi tập, mặc định dài hai giờ, để thêm vào lịch điện thoại hay Google Calendar. */
+export function eventIcs(event: { id: number; title: string; place: string; startsAt: number }, groupName: string, url: string, now = Date.now()) {
+  return [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//CFOP Solver//Group sessions//VI",
+    "CALSCALE:GREGORIAN",
+    "BEGIN:VEVENT",
+    `UID:group-event-${event.id}@cfopsolver`,
+    `DTSTAMP:${icsTime(now)}`,
+    `DTSTART:${icsTime(event.startsAt)}`,
+    `DTEND:${icsTime(event.startsAt + 2 * 60 * 60 * 1000)}`,
+    `SUMMARY:${icsText(event.title)}`,
+    ...(event.place ? [`LOCATION:${icsText(event.place)}`] : []),
+    `DESCRIPTION:${icsText(groupName)}`,
+    `URL:${url}`,
+    "BEGIN:VALARM",
+    "TRIGGER:-PT1H",
+    "ACTION:DISPLAY",
+    `DESCRIPTION:${icsText(event.title)}`,
+    "END:VALARM",
+    "END:VEVENT",
+    "END:VCALENDAR",
+    "",
+  ].join("\r\n");
+}
+
+function downloadIcs(event: { id: number; title: string; place: string; startsAt: number }, groupName: string, groupId: number) {
+  const url = `${window.location.origin}/community/g/${groupId}`;
+  const blob = new Blob([eventIcs(event, groupName, url)], { type: "text/calendar;charset=utf-8" });
+  const href = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = href;
+  link.download = `buoi-tap-${event.id}.ics`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(href), 10_000);
+}
+
+type EditingEvent = { id: number; title: string; place: string; startsAt: number };
+
+/** Hẹn buổi mới, hoặc sửa một buổi đã hẹn khi có editing. */
+function EventDialog({ groupId, editing, onClose }: { groupId: number; editing?: EditingEvent; onClose: () => void }) {
   const { t } = useLanguage();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
-  const [title, setTitle] = useState("");
-  const [place, setPlace] = useState("");
-  const [start, setStart] = useState(() => defaultStart());
+  const [title, setTitle] = useState(editing?.title ?? "");
+  const [place, setPlace] = useState(editing?.place ?? "");
+  const [start, setStart] = useState(() => (editing ? msToLocalInput(editing.startsAt) : defaultStart()));
   const [error, setError] = useState("");
+  const done = (message: string) => {
+    toast.success(message);
+    void queryClient.invalidateQueries(trpc.groups.events.queryFilter({ groupId }));
+    onClose();
+  };
   const create = useMutation(trpc.groups.createEvent.mutationOptions({
-    onSuccess: () => {
-      toast.success(t("groups.events.created"));
-      void queryClient.invalidateQueries(trpc.groups.events.queryFilter({ groupId }));
-      onClose();
-    },
+    onSuccess: () => done(t("groups.events.created")),
     onError: next => setError(errorMessage(next, t)),
   }));
+  const edit = useMutation(trpc.groups.editEvent.mutationOptions({
+    onSuccess: () => done(t("groups.events.edited")),
+    onError: next => setError(errorMessage(next, t)),
+  }));
+  const pending = create.isPending || edit.isPending;
   const startsAt = localInputToMs(start);
   const ready = title.trim().length >= 2 && startsAt !== null;
   return (
     <Dialog open onOpenChange={next => { if (!next) onClose(); }}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{t("groups.events.createTitle")}</DialogTitle>
-          <DialogDescription>{t("groups.events.createDetail")}</DialogDescription>
+          <DialogTitle>{t(editing ? "groups.events.editTitle" : "groups.events.createTitle")}</DialogTitle>
+          <DialogDescription>{t(editing ? "groups.events.editDetail" : "groups.events.createDetail")}</DialogDescription>
         </DialogHeader>
         <form
           className="flex flex-col gap-4"
           onSubmit={event => {
             event.preventDefault();
-            if (ready) create.mutate({ groupId, title: title.trim(), place: place.trim(), startsAt: startsAt! });
+            if (!ready) return;
+            if (editing) edit.mutate({ eventId: editing.id, title: title.trim(), place: place.trim(), startsAt: startsAt! });
+            else create.mutate({ groupId, title: title.trim(), place: place.trim(), startsAt: startsAt! });
           }}
         >
           <div className="flex flex-col gap-4 px-4 sm:px-6">
@@ -79,9 +148,9 @@ function EventDialog({ groupId, onClose }: { groupId: number; onClose: () => voi
             {error ? <p role="alert" className="m-0 text-sm text-danger">{error}</p> : null}
           </div>
           <DialogFooter>
-            <Button type="button" variant="secondary" onClick={onClose} disabled={create.isPending}>{t("common.cancel")}</Button>
-            <PendingButton type="submit" variant="primary" size="md" pending={create.isPending} disabled={!ready}>
-              {t("groups.events.create")}
+            <Button type="button" variant="secondary" onClick={onClose} disabled={pending}>{t("common.cancel")}</Button>
+            <PendingButton type="submit" variant="primary" size="md" pending={pending} disabled={!ready}>
+              {t(editing ? "feed.action.save" : "groups.events.create")}
             </PendingButton>
           </DialogFooter>
         </form>
@@ -90,13 +159,58 @@ function EventDialog({ groupId, onClose }: { groupId: number; onClose: () => voi
   );
 }
 
+/** Những người đã bấm Tham gia một buổi tập. */
+function GoingDialog({ eventId, title, onClose }: { eventId: number; title: string; onClose: () => void }) {
+  const { t } = useLanguage();
+  const trpc = useTRPC();
+  const going = useQuery(trpc.groups.eventGoing.queryOptions({ eventId }, { staleTime: 15_000 }));
+  const people = going.data?.people ?? [];
+  const more = Math.max(0, (going.data?.total ?? 0) - people.length);
+  return (
+    <Dialog open onOpenChange={next => { if (!next) onClose(); }}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{t("groups.events.goingTitle")}</DialogTitle>
+          <DialogDescription>{title}</DialogDescription>
+        </DialogHeader>
+        <div className="min-h-32 overflow-y-auto px-4 pb-4 sm:px-6">
+          {going.isLoading ? (
+            <p className="m-0 py-6 text-center text-sm text-muted">{t("community.loading")}</p>
+          ) : going.isError ? (
+            <p role="alert" className="m-0 py-6 text-center text-sm text-danger">{errorMessage(going.error, t)}</p>
+          ) : (
+            <>
+              <ul className="m-0 flex list-none flex-col p-0">
+                {people.map(person => (
+                  <li key={person.id}>
+                    <Link href={`/community/u/${person.id}`} onClick={onClose} className="flex items-center gap-3 rounded-xl px-2 py-2 hover:bg-surface-2">
+                      <PersonAvatar name={person.displayName} url={person.avatarUrl} />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-sm font-semibold text-ink">{person.displayName}</span>
+                        {person.wcaId ? <span className="block truncate text-xs text-muted">{person.wcaId}</span> : null}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              {more ? <p className="m-0 mt-2 px-2 text-sm text-muted">{t("groups.events.goingMore", { count: more })}</p> : null}
+            </>
+          )}
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 /** Buổi tập sắp tới của nhóm, đặt trên đầu tab Bài viết. Thành viên hẹn buổi mới và bấm Tham gia. */
-export function GroupEvents({ groupId, member }: { groupId: number; member: boolean }) {
+export function GroupEvents({ groupId, groupName, member }: { groupId: number; groupName: string; member: boolean }) {
   const { language, t } = useLanguage();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
   const events = useQuery(trpc.groups.events.queryOptions({ groupId }, { staleTime: 30_000 }));
   const [creating, setCreating] = useState(false);
+  const [editing, setEditing] = useState<EditingEvent | null>(null);
+  const [showGoing, setShowGoing] = useState<{ id: number; title: string } | null>(null);
   const [deleting, setDeleting] = useState<number | null>(null);
   const refresh = () => queryClient.invalidateQueries(trpc.groups.events.queryFilter({ groupId }));
   const rsvp = useMutation(trpc.groups.rsvp.mutationOptions({
@@ -147,7 +261,13 @@ export function GroupEvents({ groupId, member }: { groupId: number; member: bool
                         <span className="truncate">{event.place}</span>
                       </span>
                     ) : null}
-                    <span>{t("groups.events.going", { count: event.goingCount })}</span>
+                    <button
+                      type="button"
+                      className="rounded font-semibold text-primary hover:underline coarse:py-1"
+                      onClick={() => setShowGoing({ id: event.id, title: event.title })}
+                    >
+                      {t("groups.events.going", { count: event.goingCount })}
+                    </button>
                   </span>
                 </span>
                 <span className="flex shrink-0 items-center gap-1 max-sm:w-full max-sm:justify-end">
@@ -163,18 +283,36 @@ export function GroupEvents({ groupId, member }: { groupId: number; member: bool
                       {t(event.going ? "groups.events.joined" : "groups.events.join")}
                     </Button>
                   ) : null}
-                  {event.canDelete ? (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      className={cn("px-2 text-muted")}
-                      aria-label={t("groups.events.delete", { title: event.title })}
-                      onClick={() => setDeleting(event.id)}
-                    >
-                      <Trash2 className="text-base" aria-hidden="true" />
-                    </Button>
-                  ) : null}
+                  <Dropdown
+                    id={`group-event-${event.id}-menu`}
+                    label={t("groups.events.menu", { title: event.title })}
+                    variant="nav"
+                    showChevron={false}
+                    openOnHover={false}
+                    buttonClassName="size-8 shrink-0 px-0 py-0 coarse:size-11"
+                    button={<MoreHorizontal className="text-base" aria-hidden="true" />}
+                  >
+                    <DropdownItem className={MENU_ITEM_CLASS} onSelect={() => setShowGoing({ id: event.id, title: event.title })}>
+                      <Users className="text-base" aria-hidden="true" />
+                      {t("groups.events.seeGoing")}
+                    </DropdownItem>
+                    <DropdownItem className={MENU_ITEM_CLASS} onSelect={() => downloadIcs({ ...event, startsAt: at.getTime() }, groupName, groupId)}>
+                      <CalendarPlus className="text-base" aria-hidden="true" />
+                      {t("groups.events.addToCalendar")}
+                    </DropdownItem>
+                    {event.canEdit ? (
+                      <DropdownItem className={MENU_ITEM_CLASS} onSelect={() => setEditing({ id: event.id, title: event.title, place: event.place, startsAt: at.getTime() })}>
+                        <Pencil className="text-base" aria-hidden="true" />
+                        {t("groups.events.edit")}
+                      </DropdownItem>
+                    ) : null}
+                    {event.canDelete ? (
+                      <DropdownItem className={cn(MENU_ITEM_CLASS, "text-danger")} onSelect={() => setDeleting(event.id)}>
+                        <Trash2 className="text-base" aria-hidden="true" />
+                        {t("groups.events.deleteAction")}
+                      </DropdownItem>
+                    ) : null}
+                  </Dropdown>
                 </span>
               </li>
             );
@@ -184,6 +322,8 @@ export function GroupEvents({ groupId, member }: { groupId: number; member: bool
         <p className="m-0 text-sm text-muted">{t("groups.events.empty")}</p>
       )}
       {creating ? <EventDialog groupId={groupId} onClose={() => setCreating(false)} /> : null}
+      {editing ? <EventDialog groupId={groupId} editing={editing} onClose={() => setEditing(null)} /> : null}
+      {showGoing ? <GoingDialog eventId={showGoing.id} title={showGoing.title} onClose={() => setShowGoing(null)} /> : null}
       <ConfirmDialog
         open={deleting !== null}
         title={t("groups.events.deleteTitle")}
