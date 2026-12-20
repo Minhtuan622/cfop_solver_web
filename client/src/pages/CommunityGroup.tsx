@@ -114,7 +114,7 @@ export default function CommunityGroup() {
       toast.success(t("groups.toast.deleted"));
       setDialog(null);
       void refresh();
-      setLocation("/community?tab=groups");
+      setLocation("/community/groups");
     } catch {
       // onError đã báo lỗi.
     }

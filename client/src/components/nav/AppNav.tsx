@@ -1,6 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { HOME, NAV_GROUPS, type NavGroup } from "@/components/nav/navDestinations";
+import { HOME, NAV_GROUPS, groupActive, type NavGroup } from "@/components/nav/navDestinations";
 import { NavUtilityMenu } from "@/components/nav/NavUtilityMenu";
 import { AlertBell } from "@/features/alerts";
 import { ChatMenuButton } from "@/features/community/components/ChatMenu";
@@ -58,6 +58,7 @@ function GroupEntry({ group, path, side }: { group: NavGroup; path: string; side
       items={group.items}
       path={path}
       side={side}
+      active={groupActive(group, path)}
     />
   );
 }
@@ -140,7 +141,7 @@ function VerticalNav({ side, path }: { side: "left" | "right"; path: string }) {
             </Link>
           );
         }
-        const active = group.items.some(item => item.active(path));
+        const active = groupActive(group, path);
         return (
           <NavOverflowMenu
             key={group.id}
@@ -150,6 +151,7 @@ function VerticalNav({ side, path }: { side: "left" | "right"; path: string }) {
             items={group.items}
             path={path}
             side={menuSide}
+            active={active}
             align="start"
             showChevron={false}
             className="w-full shrink-0"

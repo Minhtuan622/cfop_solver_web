@@ -514,9 +514,17 @@ const openRepost = async page => {
   await page.locator("textarea").filter({ visible: true }).last().pressSequentially("Huy giỏi quá #3x3OH", { delay: 30 }).catch(() => {});
   await page.waitForTimeout(800);
 };
-await shot("phone-share-post.png", "/community", { phone: true });
-await shot("phone-viewer.png", "/community", { phone: true, before: openViewer });
-await shot("phone-repost.png", "/community", { phone: true, before: openRepost });
-await shot("phone-explore-top.png", "/community?tab=explore", { phone: true });
-await shot("desk-explore-top.png", "/community?tab=explore");
+const openCommunityMenu = async page => {
+  await page.getByRole("navigation", { name: "Điều hướng chính" }).getByRole("button", { name: "Cộng đồng" }).first().click().catch(() => {});
+  await page.waitForTimeout(900);
+};
+const openCommunitySheet = async page => {
+  await page.getByRole("navigation", { name: "Điều hướng chính" }).getByRole("link", { name: /^Cộng đồng/ }).first().tap().catch(() => {});
+  await page.waitForTimeout(1200);
+};
+await shot("desk-feed.png", "/community");
+await shot("desk-community-menu.png", "/community", { before: openCommunityMenu });
+await shot("phone-feed.png", "/community", { phone: true });
+await shot("phone-community-sheet.png", "/community", { phone: true, before: openCommunitySheet });
+await shot("phone-explore-top.png", MODE === "after" ? "/community/explore" : "/community?tab=explore", { phone: true });
 await browser.close();
