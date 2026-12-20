@@ -197,6 +197,9 @@ export function CatalogExplorer({
       onSelect(candidates[Math.floor(Math.random() * candidates.length)]);
   };
 
+  // Bảng không có ô chọn loại (như một bộ Square-1) vẫn nhận `family` cố định: đó không phải bộ lọc người dùng bật.
+  const familyFiltered = familyOptions !== null && family !== "all";
+
   const switchFamily = (next: Family) => {
     onFamily(next);
     setGroup("");
@@ -247,7 +250,8 @@ export function CatalogExplorer({
             <Select
               id="study-catalog-family"
               aria-label={t("study.familySelect")}
-              className="sm:w-40"
+              className="sm:w-auto sm:min-w-40"
+              buttonClassName="whitespace-nowrap"
               value={family}
               onChange={event => switchFamily(event.target.value)}
             >
@@ -305,10 +309,10 @@ export function CatalogExplorer({
           inputId="study-catalog-search"
           maxLength={80}
           activeCount={
-            (family !== "all" ? 1 : 0) + (onlyUnmastered ? 1 : 0) + (focusActive ? 1 : 0)
+            (familyFiltered ? 1 : 0) + (onlyUnmastered ? 1 : 0) + (focusActive ? 1 : 0)
           }
           onReset={() => {
-            if (family !== "all") switchFamily("all");
+            if (familyFiltered) switchFamily("all");
             setOnlyUnmastered(false);
             setFocusSet([]);
             setFocusOpen(false);
