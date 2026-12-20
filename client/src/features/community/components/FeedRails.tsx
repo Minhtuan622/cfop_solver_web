@@ -26,13 +26,13 @@ export function CommunityColumns({ left, right, children }: { left?: ReactNode; 
     >
       {left ? (
         <aside className="hidden xl:block">
-          <div className="sticky top-24 flex flex-col gap-3">{left}</div>
+          <div className="sticky top-2 flex flex-col gap-3">{left}</div>
         </aside>
       ) : null}
       <div className="flex min-w-0 flex-col gap-3">{children}</div>
       {right ? (
         <aside className="hidden lg:block">
-          <div className="sticky top-24 flex flex-col gap-3">{right}</div>
+          <div className="sticky top-2 flex flex-col gap-3">{right}</div>
         </aside>
       ) : null}
     </div>
@@ -70,7 +70,7 @@ export function MyCommunityCard() {
           <dl className="m-0 grid grid-cols-3 gap-2 text-center">
             {counts.map(item => (
               <div key={item.key} className="flex min-w-0 flex-col-reverse">
-                <dt className="truncate text-[11px] text-muted">{item.label}</dt>
+                <dt className="text-[11px] leading-tight text-muted">{item.label}</dt>
                 <dd className="m-0 font-display text-lg font-bold tabular-nums text-ink">{item.value}</dd>
               </div>
             ))}
