@@ -121,11 +121,11 @@ export function TagSuggestions({ draft, id }: { draft: ReturnType<typeof useTagD
  * Hashtag được dùng nhiều nhất tuần này. "column" là thẻ ở cột phải trên máy tính,
  * "row" là một hàng chữ cuộn ngang đặt trên bảng tin Khám phá.
  */
-export function TrendingTags({ layout = "column", className }: { layout?: "column" | "row"; className?: string }) {
+export function TrendingTags({ layout = "column", className, limit }: { layout?: "column" | "row"; className?: string; limit?: number }) {
   const { t } = useLanguage();
   const trpc = useTRPC();
   const trending = useQuery(trpc.feed.trendingTags.queryOptions(undefined, { staleTime: 5 * 60_000 }));
-  const tags = trending.data?.tags ?? [];
+  const tags = (trending.data?.tags ?? []).slice(0, limit);
   if (!tags.length) return null;
   if (layout === "row") {
     return (
