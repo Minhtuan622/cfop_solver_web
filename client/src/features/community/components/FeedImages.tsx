@@ -107,8 +107,8 @@ export function FeedImagePicker({
           void addFiles(files);
         }}
       />
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-1">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-0.5 sm:gap-1">
         {room > 0 ? (
           <Button
             type="button"
@@ -116,16 +116,17 @@ export function FeedImagePicker({
             size="sm"
             disabled={disabled || busy}
             onClick={() => input.current?.click()}
+            title={t(busy ? "feed.images.preparing" : images.length ? "feed.images.addMore" : "feed.images.add")}
           >
             <ImagePlus className="text-base" aria-hidden="true" />
-            {t(busy ? "feed.images.preparing" : images.length ? "feed.images.addMore" : "feed.images.add")}
+            <span className="sr-only sm:not-sr-only">{t(busy ? "feed.images.preparing" : images.length ? "feed.images.addMore" : "feed.images.add")}</span>
           </Button>
         ) : (
           <span className="text-xs text-muted">{t("feed.images.full")}</span>
         )}
         {tools}
         </div>
-        {actions ? <div className="ml-auto flex items-center gap-3">{actions}</div> : null}
+        {actions ? <div className="ml-auto flex shrink-0 items-center gap-3">{actions}</div> : null}
       </div>
     </div>
   );

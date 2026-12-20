@@ -34,9 +34,9 @@ export function pollReady(options: string[] | null) {
 export function PollToggle({ active, disabled, onToggle }: { active: boolean; disabled?: boolean; onToggle: () => void }) {
   const { t } = useLanguage();
   return (
-    <Button type="button" variant="ghost" size="sm" aria-pressed={active} disabled={disabled} onClick={onToggle}>
+    <Button type="button" variant="ghost" size="sm" aria-pressed={active} disabled={disabled} onClick={onToggle} title={t(active ? "feed.poll.remove" : "feed.poll.add")}>
       <BarChart3 className="text-base" aria-hidden="true" />
-      {t(active ? "feed.poll.remove" : "feed.poll.add")}
+      <span className="sr-only sm:not-sr-only">{t(active ? "feed.poll.remove" : "feed.poll.add")}</span>
     </Button>
   );
 }

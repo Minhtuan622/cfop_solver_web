@@ -161,7 +161,7 @@ export function MentionSuggestions({ draft, id }: { draft: ReturnType<typeof use
             onMouseDown={event => event.preventDefault()}
             onClick={() => draft.pick(person)}
           >
-            <PersonAvatar name={person.displayName} url={person.avatarUrl} className="size-7 text-xs" />
+            <PersonAvatar name={person.displayName} url={person.avatarUrl} size="xs" />
             <span className="truncate">{person.displayName}</span>
           </button>
         </li>

@@ -94,9 +94,9 @@ export function FeedSolveCard({ solve, compact = false }: { solve: FeedSolveDeta
 export function SolveToggle({ active, disabled, onToggle }: { active: boolean; disabled?: boolean; onToggle: () => void }) {
   const { t } = useLanguage();
   return (
-    <Button type="button" variant="ghost" size="sm" aria-pressed={active} disabled={disabled} onClick={onToggle}>
+    <Button type="button" variant="ghost" size="sm" aria-pressed={active} disabled={disabled} onClick={onToggle} title={t(active ? "feed.solve.remove" : "feed.solve.add")}>
       <Timer className="text-base" aria-hidden="true" />
-      {t(active ? "feed.solve.remove" : "feed.solve.add")}
+      <span className="sr-only sm:not-sr-only">{t(active ? "feed.solve.remove" : "feed.solve.add")}</span>
     </Button>
   );
 }
