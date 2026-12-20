@@ -21,6 +21,7 @@ import { SolveDraftPicker, SolveToggle } from "./FeedSolve";
 import { readPostDraft, TagSuggestions, TrendingTags, usePostDraft, writePostDraft } from "./FeedTags";
 import { MentionSuggestions } from "./FeedMentions";
 import { useDebounced } from "./FeedMentions";
+import { FriendSuggestions } from "./FriendSuggestions";
 
 export type FeedSource =
   | { kind: "home" }
@@ -167,23 +168,36 @@ function useFeedQuery(source: FeedSource) {
               : account;
 }
 
-export function FeedList({ source, signedIn }: { source: FeedSource; signedIn: boolean }) {
+export function FeedList({
+  source,
+  signedIn,
+  excludeIds,
+  hideEmpty = false,
+}: {
+  source: FeedSource;
+  signedIn: boolean;
+  /** Bài đã hiện ở phần trên (vd. bảng tin của mình trước phần gợi ý), bỏ đi để không lặp. */
+  excludeIds?: ReadonlySet<number>;
+  /** Không có bài thì không hiện gì, để phần bên dưới thế chỗ. */
+  hideEmpty?: boolean;
+}) {
   const { t } = useLanguage();
   const feed = useFeedQuery(source);
   // Bài ghim đứng đầu trang cá nhân rồi nên bỏ lần nó xuất hiện lại ở trang sau.
-  const seen = new Set<number>();
+  const seen = new Set<number>(excludeIds);
   const posts = (feed.data?.pages.flatMap(page => page.posts) ?? []).filter(post => !seen.has(post.id) && seen.add(post.id));
 
   if (feed.isPending) return <EmptyState flat title={t("community.loading")} />;
   if (feed.isError)
     return <StatusFeedback tone="danger" onRetry={() => void feed.refetch()}>{errorMessage(feed.error, t)}</StatusFeedback>;
-  if (!posts.length) {
+  if (!posts.length && !feed.hasNextPage) {
+    if (hideEmpty) return null;
     const empty = source.kind === "account" ? (source.self ? "self" : "account") : source.kind;
     return <EmptyState icon={<Newspaper />} title={t(`feed.empty.${empty}.title`)} description={t(`feed.empty.${empty}.detail`)} />;
   }
   return (
     <div className="flex flex-col gap-3 sm:gap-4">
-      {posts.map(post => <FeedPost key={post.id} post={post} signedIn={signedIn} />)}
+      {posts.map(post => <FeedPost key={post.id} post={post} signedIn={signedIn} hideGroup={source.kind === "group"} />)}
       {feed.hasNextPage ? (
         <Button
           type="button"
@@ -196,6 +210,38 @@ export function FeedList({ source, signedIn }: { source: FeedSource; signedIn: b
         </Button>
       ) : null}
     </div>
+  );
+}
+
+/**
+ * Bảng tin của mình như Threads: bài của bạn bè, người mình theo dõi và các nhóm mình đang ở lên trước.
+ * Đọc hết (hay chưa có ai) thì nối tiếp bài công khai mới nhất của cộng đồng dưới dòng Gợi ý cho bạn,
+ * để bảng tin không bao giờ trống. Chưa có bạn bè thì đầu bảng tin gợi ý vài người nên kết bạn.
+ */
+export function HomeFeed() {
+  const { t } = useLanguage();
+  const trpc = useTRPC();
+  const home = useFeedQuery({ kind: "home" });
+  const overview = useQuery(trpc.social.overview.queryOptions(undefined, { staleTime: 30_000 }));
+  const homeIds = new Set((home.data?.pages ?? []).flatMap(page => page.posts.map(post => post.id)));
+  const homeDone = home.isSuccess && !home.hasNextPage;
+  const lonely = overview.data ? overview.data.friends.length === 0 : false;
+  return (
+    <>
+      {lonely ? <FriendSuggestions limit={3} /> : null}
+      <FeedList source={{ kind: "home" }} signedIn hideEmpty />
+      {homeDone ? (
+        <section aria-labelledby="feed-suggested-title" className="flex flex-col gap-3">
+          <div className="mt-1 px-1">
+            <h2 id="feed-suggested-title" className="m-0 font-display text-lg font-bold text-ink">{t("feed.suggested.title")}</h2>
+            <p className="m-0 text-sm text-muted">
+              {t(homeIds.size ? "feed.suggested.detail" : "feed.suggested.detailEmpty")}
+            </p>
+          </div>
+          <FeedList source={{ kind: "explore" }} signedIn excludeIds={homeIds} />
+        </section>
+      ) : null}
+    </>
   );
 }
 
