@@ -222,6 +222,8 @@ function presentOne(row: FeedPostRow, viewerId: number | null, groupModerator: b
     mentions: row.mentions,
     // Chia sẻ lại được bài trên trang cá nhân, trừ bài của tài khoản riêng tư (của chính mình thì được).
     canShare: row.groupId === null && (!row.author.isPrivate || viewerId === row.author.id),
+    // Bài trong nhóm ghi tên nhóm, vì bảng tin có cả bài trong các nhóm mình đang ở.
+    group: row.group,
   };
 }
 
@@ -332,7 +334,7 @@ function parseReactorCursor(raw: string | null | undefined) {
 }
 
 export const feedRouter = router({
-  /** Bảng tin: bài của mình, bạn bè và người mình theo dõi. */
+  /** Bảng tin: bài của mình, bạn bè, người mình theo dõi và bài trong các nhóm mình đang ở. */
   home: cfopAccountProcedure.input(cursorInput).query(async ({ ctx, input }) => {
     const viewerId = ctx.cfopAccount.id;
     return page(await presentPosts(await listFeedPosts({ kind: "home", viewerId }, input.cursor ?? null, PAGE), viewerId), PAGE);

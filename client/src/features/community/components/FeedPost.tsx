@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Dropdown, DropdownItem, MENU_ITEM_CLASS } from "@/components/ui/Dropdown";
 import { Input, Textarea } from "@/components/ui/FormControls";
-import { Bookmark, BookmarkCheck, EyeOff, Flag, Flame, Link2, Medal, MessageCircle, MoreHorizontal, Pencil, Pin, PinOff, Repost, Send, Share, Share2, Trash2, Trophy } from "@/components/ui/Icon";
+import { Bookmark, BookmarkCheck, EyeOff, Flag, Flame, Link2, Medal, MessageCircle, MoreHorizontal, Pencil, Pin, PinOff, Repost, Send, Share, Share2, Trash2, Trophy, UsersRound } from "@/components/ui/Icon";
 import { PendingButton } from "@/components/ui/StudioUI";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/StudioDialog";
 import { IconButton } from "@/components/ui/StudioButtons";
@@ -105,6 +105,8 @@ export type FeedPostView = {
   canShare?: boolean;
   /** Bài gốc của bài chia sẻ lại; null khi bài gốc không còn hay người xem không xem được. */
   shared?: FeedPostView | null;
+  /** Nhóm của bài; null hay bỏ trống là bài trên trang cá nhân. */
+  group?: { id: number; name: string } | null;
 };
 
 const ACHIEVEMENT_ICON = { pb: Trophy, competition: Medal, streak: Flame } as const;
@@ -686,7 +688,18 @@ function RepostDialog({ post, onClose }: { post: FeedPostView; onClose: () => vo
   );
 }
 
-export function FeedPost({ post, signedIn, openComments = false }: { post: FeedPostView; signedIn: boolean; openComments?: boolean }) {
+export function FeedPost({
+  post,
+  signedIn,
+  openComments = false,
+  hideGroup = false,
+}: {
+  post: FeedPostView;
+  signedIn: boolean;
+  openComments?: boolean;
+  /** Đang ở chính trang nhóm thì không cần ghi bài thuộc nhóm nào. */
+  hideGroup?: boolean;
+}) {
   const { t } = useLanguage();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
@@ -793,6 +806,14 @@ export function FeedPost({ post, signedIn, openComments = false }: { post: FeedP
                 {name}
               </Link>
               <PostedTime at={post.createdAt} editedAt={post.editedAt} />
+              {post.group && !hideGroup ? (
+                <span className="inline-flex min-w-0 items-center gap-1 text-xs text-muted">
+                  <UsersRound className="shrink-0 text-sm" aria-hidden="true" />
+                  <Link href={`/community/g/${post.group.id}`} className="truncate font-medium text-ink hover:underline">
+                    {post.group.name}
+                  </Link>
+                </span>
+              ) : null}
               {post.achievement.kind === "share" ? (
                 <span className="inline-flex items-center gap-1 text-xs text-muted">
                   <Repost className="text-sm" aria-hidden="true" />

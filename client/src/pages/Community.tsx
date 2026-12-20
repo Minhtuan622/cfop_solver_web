@@ -15,6 +15,7 @@ import {
   FriendsLeaderboard,
   FriendsPanel,
   GroupsPanel,
+  HomeFeed,
   RoomInvites,
   railContent,
   railWidgets,
@@ -72,7 +73,7 @@ function CommunitySection({ tab, signedIn, layout }: { tab: CommunityTab; signed
             <CommunityColumns left={left} right={right} width={layout.width}>
               <RoomInvites compact />
               <FeedComposer />
-              <FeedList source={{ kind: "home" }} signedIn />
+              <HomeFeed />
             </CommunityColumns>
           ) : <SignInPrompt />
         ) : null}

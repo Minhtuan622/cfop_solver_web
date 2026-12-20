@@ -33,7 +33,7 @@ export function suggestionDetail(person: { reasons: SuggestionReason[]; mutualFr
 }
 
 /** Gợi ý kết bạn trong tab Bạn bè: người cùng thi giải WCA, cùng nhóm hay cùng tỉnh. Không có ai thì ẩn hẳn. */
-export function FriendSuggestions() {
+export function FriendSuggestions({ limit }: { limit?: number } = {}) {
   const { t } = useLanguage();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
@@ -44,7 +44,7 @@ export function FriendSuggestions() {
       toast.error(errorMessage(error, t));
     },
   }));
-  const people = suggestions.data ?? [];
+  const people = (suggestions.data ?? []).slice(0, limit);
   if (people.length === 0) return null;
 
   return (

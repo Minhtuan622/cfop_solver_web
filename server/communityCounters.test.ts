@@ -21,7 +21,7 @@ const fakeDb = {
 vi.mock("./db/core", () => ({ requireDb: async () => fakeDb, getDb: async () => fakeDb }));
 
 const { recountGroupMembers, recountPostComments } = await import("./db/counters");
-const { homeFeedAuthorIds, HOME_AUTHOR_LIMIT } = await import("./db/feed");
+const { homeFeedAuthorIds, homeFeedGroupIds, HOME_AUTHOR_LIMIT } = await import("./db/feed");
 const schema = await import("../drizzle/schema");
 
 beforeEach(() => {
@@ -60,5 +60,12 @@ describe("người có bài trên bảng tin", () => {
     const ids = await homeFeedAuthorIds(1);
     expect(ids).toHaveLength(HOME_AUTHOR_LIMIT);
     expect(ids[0]).toBe(1);
+  });
+});
+
+describe("nhóm có bài trên bảng tin", () => {
+  it("là các nhóm mình đang ở", async () => {
+    selectRows = [[{ id: 7 }, { id: 9 }]];
+    expect(await homeFeedGroupIds(1)).toEqual([7, 9]);
   });
 });
