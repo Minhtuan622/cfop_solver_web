@@ -36,10 +36,11 @@ function LibrarySetPicker({
   const labelOf = (set: AlgorithmLibrarySet) =>
     t(set.labelKey, { count: set.lane === "lastLayer" ? lastLayerCount : (librarySetCount(set) ?? 0) });
   return (
-    <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 sm:flex-nowrap">
+    <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-none">
       <Select
         aria-label={t("study.groupLabel")}
-        className="w-full sm:w-40"
+        className="min-w-0 sm:w-36"
+        buttonClassName="h-10 whitespace-nowrap [&>span]:truncate"
         value={value.group}
         onChange={event => onChange(librarySetsOfGroup(event.target.value as StudyLaneGroupId)[0])}
       >
@@ -51,7 +52,8 @@ function LibrarySetPicker({
       </Select>
       <Select
         aria-label={t("library.setLabel")}
-        className="w-full sm:w-72"
+        className="min-w-0 sm:w-64"
+        buttonClassName="h-10 whitespace-nowrap [&>span]:truncate"
         value={value.id}
         disabled={sets.length < 2}
         onChange={event => onChange(librarySetById(event.target.value))}

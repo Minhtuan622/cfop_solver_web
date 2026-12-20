@@ -461,6 +461,7 @@ export const studyWords: Dictionary = {
   "study.unmasteredOnly": ["Chỉ chưa thuộc", "Unmastered"],
   "study.unmasteredCount": ["chưa thuộc", "unmastered"],
   "study.randomPractice": ["Luyện ngẫu nhiên", "Random practice"],
+  "study.randomPracticeCount": ["Luyện ngẫu nhiên ({count} chưa thuộc)", "Random practice ({count} unmastered)"],
   "study.focusSet": ["Bộ tập trung", "Focus set"],
   "study.focusSetActive": ["Focus · {count} nhóm", "Focus · {count} groups"],
   "study.focusSetTitle": ["Chỉ luyện các nhóm này", "Focus only these groups"],

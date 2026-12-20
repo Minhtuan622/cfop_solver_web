@@ -13,8 +13,7 @@ import {
   type ReactNode,
 } from "react";
 import { Button } from "@/components/ui/Button";
-import { useMediaQuery } from "@/lib/useMediaQuery";
-import { SearchFilterBar, PHONE_FILTER_QUERY } from "@/components/common/SearchFilterBar";
+import { SearchFilterBar } from "@/components/common/SearchFilterBar";
 import { Select } from "@/components/ui/Select";
 import { buttonClass } from "@/components/ui/Button";
 import { readFocusSet, writeFocusSet } from "../lib/focusSet";
@@ -90,7 +89,6 @@ export function CatalogExplorer({
   const { t } = useLanguage();
   const pagePicker = useCatalogPagePicker();
   const standalone = standaloneProp || pagePicker !== null;
-  const phone = useMediaQuery(PHONE_FILTER_QUERY);
   const [group, setGroup] = useState("");
   const [query, setQuery] = useState("");
   const [onlyUnmastered, setOnlyUnmastered] = useState(false);
@@ -299,9 +297,11 @@ export function CatalogExplorer({
   );
   const content = (
       <>
-      <div className="px-4 pb-4 pt-1 sm:px-5 sm:py-4 lg:px-6 lg:pb-6 lg:pt-0">
+      <div className={pagePicker !== null ? "px-4 py-4 sm:px-5 lg:px-6 lg:py-5" : "px-4 pb-4 pt-1 sm:px-5 sm:py-4 lg:px-6 lg:pb-6 lg:pt-0"}>
         <SearchFilterBar
           bare
+          alwaysCollapse
+          leading={pagePicker}
           query={query}
           onQueryChange={value => setQuery(value.slice(0, 80))}
           searchLabel={t("study.searchCases")}
@@ -323,35 +323,22 @@ export function CatalogExplorer({
               {focusStorageKey && focusOpen ? (
                 <CatalogFocusPanel families={families} focusSet={focusSet} setFocusSet={setFocusSet} groupLabel={groupLabel} />
               ) : null}
+              {toolbarExtra}
             </div>
           }
           trailing={
-            <span className="flex items-center gap-2">
-              {toolbarExtra}
-              <IconButton
-                label={t("study.randomPractice")}
-                icon={<Dices className="text-base" />}
-                onClick={pickRandom}
-                disabled={!unmasteredCount}
-                className={`${buttonClass("soft", "sm")}`}
-              />
-              <span className="text-sm text-muted">
-                {unmasteredCount} {t("study.unmasteredCount")}
-              </span>
-            </span>
+            <IconButton
+              label={t("study.randomPracticeCount", { count: unmasteredCount })}
+              icon={<Dices className="text-base" />}
+              onClick={pickRandom}
+              disabled={!unmasteredCount}
+              className={`${buttonClass("soft", "sm")} h-10 w-10`}
+            />
           }
         >
           {filterControls}
         </SearchFilterBar>
 
-        {focusStorageKey && focusOpen && !phone ? (
-          <CatalogFocusPanel
-            groupLabel={groupLabel}
-            families={families}
-            focusSet={focusSet}
-            setFocusSet={setFocusSet}
-          />
-        ) : null}
 
         {/* Trang danh mục riêng trên máy tính: lưới case cuộn trong thẻ, trang vẫn vừa một màn hình. */}
         <div className={standalone ? "desk:-mx-2 desk:max-h-[calc(100dvh-22rem)] desk:overflow-y-auto desk:px-2 desk:scroll-hidden" : undefined}>
@@ -450,14 +437,10 @@ export function CatalogExplorer({
       </>
   );
 
-  // Trong trang Thư viện công thức: thẻ luôn mở, đầu thẻ là ô chọn bộ công thức thay cho tiêu đề.
+  // Trong trang Thư viện công thức: thẻ luôn mở, ô chọn bộ công thức đứng đầu hàng tìm kiếm thay cho tiêu đề.
   if (pagePicker !== null) {
     return (
       <section className="rounded-card bg-surface" aria-label={catalogTitle}>
-        <div className="flex flex-wrap items-center gap-2 px-4 py-3.5 sm:px-5 sm:py-4 lg:px-6 lg:py-5">
-          {pagePicker}
-          {summaryCount}
-        </div>
         {content}
       </section>
     );
