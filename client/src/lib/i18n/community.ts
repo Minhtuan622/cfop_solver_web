@@ -108,7 +108,7 @@ export const communityWords: Dictionary = {
   "community.profile.following": ["Đang theo dõi", "Following"],
   "community.rail.requests": ["{count} lời mời kết bạn đang chờ", "{count} pending friend requests"],
   "community.layout.title": ["Tuỳ chỉnh bố cục", "Customize layout"],
-  "community.layout.detail": ["Áp dụng cho Bảng tin, Khám phá và Đã lưu trên máy này. Điện thoại luôn hiện một cột.", "Applies to Feed, Explore and Saved on this device. Phones always show one column."],
+  "community.layout.detail": ["Áp dụng cho Bảng tin, Khám phá và Đã lưu trên máy tính này.", "Applies to Feed, Explore and Saved on this computer."],
   "community.layout.columns": ["Kiểu bố cục", "Layout"],
   "community.layout.columns.three": ["Ba cột", "Three columns"],
   "community.layout.columns.one": ["Chỉ cột bài", "Posts only"],
