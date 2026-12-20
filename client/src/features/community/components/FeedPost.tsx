@@ -607,19 +607,17 @@ export function SharedPostCard({ post, signedIn }: { post: FeedPostView | null; 
   const { t } = useLanguage();
   if (!post) return <p className="m-0 rounded-xl bg-surface-2 p-3 text-sm text-muted">{t("feed.share.gone")}</p>;
   return (
-    <div className="flex flex-col gap-3 rounded-xl bg-surface-2 p-3 sm:p-4">
-      <div className="flex items-center gap-2.5">
+    <div className="flex flex-col gap-2.5 rounded-xl bg-surface-2 p-3 sm:p-4">
+      <div className="flex min-w-0 items-center gap-2">
         <Link href={`/community/u/${post.author.id}`} className="shrink-0 rounded-full">
-          <PersonAvatar name={post.author.displayName} url={post.author.avatarUrl} className="size-8 text-xs" />
+          <PersonAvatar name={post.author.displayName} url={post.author.avatarUrl} size="xs" />
         </Link>
-        <div className="min-w-0">
-          <Link href={`/community/u/${post.author.id}`} className="block truncate text-sm font-semibold text-ink hover:underline">
-            {post.author.displayName}
-          </Link>
-          <Link href={communityPostHref(post.id)} className="block hover:underline">
-            <PostedTime at={post.createdAt} editedAt={post.editedAt} />
-          </Link>
-        </div>
+        <Link href={`/community/u/${post.author.id}`} className="min-w-0 truncate text-sm font-semibold text-ink hover:underline">
+          {post.author.displayName}
+        </Link>
+        <Link href={communityPostHref(post.id)} className="shrink-0 hover:underline">
+          <PostedTime at={post.createdAt} editedAt={post.editedAt} />
+        </Link>
       </div>
       <AchievementBlock achievement={post.achievement} />
       {post.text ? <p className="m-0 whitespace-pre-line break-words text-sm text-ink"><FeedText text={post.text} mentions={post.mentions} /></p> : null}

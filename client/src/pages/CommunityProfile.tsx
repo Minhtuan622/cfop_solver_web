@@ -134,7 +134,7 @@ export default function CommunityProfile() {
                 <p className="m-0 flex items-center gap-2">
                   <span aria-hidden="true" className="flex shrink-0 -space-x-2">
                     {details.mutual.friends.map(friend => (
-                      <PersonAvatar key={friend.id} name={friend.displayName} url={friend.avatarUrl} className="size-7 text-[0.65rem]" />
+                      <PersonAvatar key={friend.id} name={friend.displayName} url={friend.avatarUrl} size="xs" />
                     ))}
                   </span>
                   <span className="min-w-0">

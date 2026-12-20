@@ -5,7 +5,7 @@ import type { FeedSolveDetails } from "@shared/feed";
 import { FEED_TEXT_MAX } from "@shared/feed";
 import { Button } from "@/components/ui/Button";
 import { Input, Textarea } from "@/components/ui/FormControls";
-import { Flame, Newspaper } from "@/components/ui/Icon";
+import { Flame, Heart, MessageCircle, Newspaper } from "@/components/ui/Icon";
 import { EmptyState, PendingButton, StatusFeedback } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
@@ -97,7 +97,7 @@ function ComposerForm({ groupId, draftKey, me }: { groupId?: number; draftKey: s
             maxLength={FEED_TEXT_MAX}
             {...draft.fieldProps}
             onFocus={() => setOpened(true)}
-            className={expanded ? undefined : "min-h-0 resize-none"}
+            className={cn("!resize-none", !expanded && "min-h-0")}
             disabled={create.isPending}
           />
           <TagSuggestions draft={draft.tags} id={`${composerId}-tags`} />
@@ -242,9 +242,21 @@ function TopPosts() {
                   <span className="block truncate text-sm font-semibold text-ink">{post.author.displayName}</span>
                   <span className="block truncate text-sm text-muted">{line}</span>
                 </span>
-                <span className="flex shrink-0 flex-col items-end text-xs tabular-nums text-muted">
-                  <span>{t("feed.top.reactions", { count: reactions })}</span>
-                  {post.commentCount ? <span>{t("feed.top.comments", { count: post.commentCount })}</span> : null}
+                <span className="flex shrink-0 items-center gap-2.5 text-xs tabular-nums text-muted">
+                  {reactions ? (
+                    <span className="inline-flex items-center gap-1">
+                      <Heart className="text-sm" aria-hidden="true" />
+                      {reactions}
+                      <span className="sr-only">{t("feed.top.reactions", { count: reactions })}</span>
+                    </span>
+                  ) : null}
+                  {post.commentCount ? (
+                    <span className="inline-flex items-center gap-1">
+                      <MessageCircle className="text-sm" aria-hidden="true" />
+                      {post.commentCount}
+                      <span className="sr-only">{t("feed.top.comments", { count: post.commentCount })}</span>
+                    </span>
+                  ) : null}
                 </span>
               </Link>
             </li>

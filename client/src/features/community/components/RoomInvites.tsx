@@ -41,7 +41,7 @@ export function RoomInvites({ className, compact = false }: { className?: string
       <ul className={cn("m-0 flex list-none flex-col gap-2 p-0", className)} aria-label={t("friends.invites.title")}>
         {rows.map(invite => (
           <li key={invite.id} className="flex items-center gap-3 rounded-card bg-primary-soft py-2 pl-3 pr-2">
-            <PersonAvatar name={invite.from.displayName} url={invite.from.avatarUrl} className="size-8 text-xs" />
+            <PersonAvatar name={invite.from.displayName} url={invite.from.avatarUrl} size="xs" />
             <p className="m-0 min-w-0 flex-1 text-sm text-ink">
               <span className="line-clamp-2">
                 {t("friends.invites.detail", {
