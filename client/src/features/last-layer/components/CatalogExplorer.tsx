@@ -60,6 +60,8 @@ type Props = {
   toolbarExtra?: ReactNode;
   /** Phần thêm trong hộp xem case, ví dụ chọn công thức riêng. */
   dialogExtra?: (catalogCase: CatalogExplorerCase) => ReactNode;
+  /** Tên hiển thị của nhóm, khi tên lưu trong dữ liệu là mã (ví dụ "oh-oll"). */
+  groupLabel?: (name: string) => string;
 };
 
 const keyOf = (catalogCase: CatalogExplorerCase) =>
@@ -83,6 +85,7 @@ export function CatalogExplorer({
   standalone: standaloneProp = false,
   toolbarExtra,
   dialogExtra,
+  groupLabel = name => name,
 }: Props) {
   const { t } = useLanguage();
   const pagePicker = useCatalogPagePicker();
@@ -194,6 +197,9 @@ export function CatalogExplorer({
       onSelect(candidates[Math.floor(Math.random() * candidates.length)]);
   };
 
+  // Bảng không có ô chọn loại (như một bộ Square-1) vẫn nhận `family` cố định: đó không phải bộ lọc người dùng bật.
+  const familyFiltered = familyOptions !== null && family !== "all";
+
   const switchFamily = (next: Family) => {
     onFamily(next);
     setGroup("");
@@ -244,7 +250,8 @@ export function CatalogExplorer({
             <Select
               id="study-catalog-family"
               aria-label={t("study.familySelect")}
-              className="sm:w-40"
+              className="sm:w-auto sm:min-w-40"
+              buttonClassName="whitespace-nowrap"
               value={family}
               onChange={event => switchFamily(event.target.value)}
             >
@@ -302,10 +309,10 @@ export function CatalogExplorer({
           inputId="study-catalog-search"
           maxLength={80}
           activeCount={
-            (family !== "all" ? 1 : 0) + (onlyUnmastered ? 1 : 0) + (focusActive ? 1 : 0)
+            (familyFiltered ? 1 : 0) + (onlyUnmastered ? 1 : 0) + (focusActive ? 1 : 0)
           }
           onReset={() => {
-            if (family !== "all") switchFamily("all");
+            if (familyFiltered) switchFamily("all");
             setOnlyUnmastered(false);
             setFocusSet([]);
             setFocusOpen(false);
@@ -314,7 +321,7 @@ export function CatalogExplorer({
             <div className="flex flex-col gap-3 [&>*]:w-full">
               {filterControls}
               {focusStorageKey && focusOpen ? (
-                <CatalogFocusPanel families={families} focusSet={focusSet} setFocusSet={setFocusSet} />
+                <CatalogFocusPanel families={families} focusSet={focusSet} setFocusSet={setFocusSet} groupLabel={groupLabel} />
               ) : null}
             </div>
           }
@@ -339,6 +346,7 @@ export function CatalogExplorer({
 
         {focusStorageKey && focusOpen && !phone ? (
           <CatalogFocusPanel
+            groupLabel={groupLabel}
             families={families}
             focusSet={focusSet}
             setFocusSet={setFocusSet}
@@ -357,7 +365,7 @@ export function CatalogExplorer({
                 className="inline-flex items-center justify-center rounded-full bg-surface px-3 py-1.5 text-xs font-semibold text-ink transition hover:bg-surface-2"
               />
               <strong className="text-sm">
-                {openGroup.name} · {openGroup.mastered}/{openGroup.total}
+                {groupLabel(openGroup.name)} · {openGroup.mastered}/{openGroup.total}
               </strong>
               {onMasteredChange ? (
                 <Button
@@ -418,6 +426,7 @@ export function CatalogExplorer({
           </div>
         ) : (
           <CatalogGroupGrid
+            groupLabel={groupLabel}
             groups={visibleGroups}
             Preview={Preview}
             onOpenGroup={openGroupName}
