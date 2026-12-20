@@ -539,7 +539,7 @@ async function wide(file, path, width) {
   await ctx.close();
 }
 await shot("desk-feed.png", "/community");
-await shot("desk-feed-scroll.png", "/community", { before: async page => { await page.evaluate(() => window.scrollBy(0, 900)); await page.waitForTimeout(800); } });
+await shot("desk-feed-scroll.png", "/community", { before: async page => { await page.mouse.move(700, 500); await page.mouse.wheel(0, 1200); await page.waitForTimeout(1000); } });
 await wide("laptop-feed.png", "/community", 1180);
 await shot("desk-explore.png", "/community/explore");
 await shot("phone-feed.png", "/community", { phone: true });
