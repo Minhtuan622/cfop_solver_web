@@ -90,6 +90,58 @@ describe("feed lists", () => {
   });
 });
 
+describe("sharing posts", () => {
+  it("shares the original post to the profile and tells its author", async () => {
+    mocked.findFeedPost.mockResolvedValue({ id: 30, accountId: 5, kind: "text", details: null, groupId: null, hiddenAt: null } as never);
+    mocked.findSocialAccount.mockResolvedValue({ ...author, isPrivate: false } as never);
+    mocked.insertFeedPost.mockResolvedValue(31);
+    await expect(caller(9).feed.share({ postId: 30, text: "Hay quá #CFOP" })).resolves.toEqual({ id: 31 });
+    expect(mocked.insertFeedPost).toHaveBeenCalledWith({ accountId: 9, kind: "share", details: { postId: 30 }, text: "Hay quá #CFOP", dedupeKey: null, groupId: null });
+    expect(mocked.replaceFeedTags).toHaveBeenCalledWith(31, ["cfop"]);
+    expect(queueNotification).toHaveBeenCalledWith(expect.objectContaining({ kind: "share", actorId: 9, recipients: [5], refId: 30 }));
+  });
+
+  it("points a share of a share at the original", async () => {
+    mocked.findFeedPost.mockImplementation(async id =>
+      (id === 31 ? { id: 31, accountId: 7, kind: "share", details: { postId: 30 }, groupId: null, hiddenAt: null } : { id: 30, accountId: 5, kind: "text", details: null, groupId: null, hiddenAt: null }) as never);
+    mocked.findSocialAccount.mockResolvedValue({ ...author, isPrivate: false } as never);
+    mocked.insertFeedPost.mockResolvedValue(32);
+    await caller(9).feed.share({ postId: 31, text: "" });
+    expect(mocked.insertFeedPost).toHaveBeenCalledWith(expect.objectContaining({ details: { postId: 30 } }));
+  });
+
+  it("refuses group posts and posts of private accounts", async () => {
+    mocked.findFeedPost.mockResolvedValue({ id: 30, accountId: 5, kind: "text", details: null, groupId: 4, hiddenAt: null } as never);
+    await expect(caller(9).feed.share({ postId: 30, text: "" })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    mocked.findFeedPost.mockResolvedValue({ id: 30, accountId: 5, kind: "text", details: null, groupId: null, hiddenAt: null } as never);
+    mocked.findSocialAccount.mockResolvedValue({ ...author, isPrivate: true } as never);
+    await expect(caller(9).feed.share({ postId: 30, text: "" })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    expect(mocked.insertFeedPost).not.toHaveBeenCalled();
+  });
+
+  it("shows the original under a share, or nothing when the viewer cannot see it", async () => {
+    mocked.listFeedPosts.mockImplementation(async scope =>
+      scope.kind === "posts" ? [postRow(30, { kind: "text", details: null, text: "Gốc" })] : [postRow(31, { kind: "share", details: { postId: 30 } }), postRow(33, { kind: "share", details: { postId: 99 } })]);
+    const { posts } = await caller(9).feed.explore({});
+    expect(posts[0]!.shared).toMatchObject({ id: 30, text: "Gốc" });
+    expect(posts[1]!.shared).toBeNull();
+    expect(mocked.listFeedPosts).toHaveBeenCalledWith({ kind: "posts", viewerId: 9, postIds: [30, 99] }, null, 2);
+  });
+});
+
+describe("top posts of the week", () => {
+  beforeEach(() => resetTrendingTagsCache());
+
+  it("keeps the ranking order and caches the ranking", async () => {
+    mocked.listTopFeedPostIds.mockResolvedValue([8, 3]);
+    mocked.listFeedPosts.mockResolvedValue([postRow(3), postRow(8)]);
+    const first = await caller(null).feed.top();
+    expect(first.posts.map(post => post.id)).toEqual([8, 3]);
+    await caller(9).feed.top();
+    expect(mocked.listTopFeedPostIds).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("who reacted", () => {
   it("lists people who reacted to a post the viewer can see", async () => {
     mocked.findVisibleFeedPost.mockResolvedValue({ id: 1, accountId: 5 } as never);
@@ -476,7 +528,7 @@ describe("attaching a solve", () => {
       kind: "solve",
       details: expect.objectContaining({ eventId: "333oh", scramble: "R U R' F2", penalty: "+2" }),
     }));
-    expect(mocked.countFeedPostsSince).toHaveBeenCalledWith(9, ["text", "solve"], expect.any(Date));
+    expect(mocked.countFeedPostsSince).toHaveBeenCalledWith(9, ["text", "solve", "share"], expect.any(Date));
   });
 
   it("rejects scrambles with anything but move notation", async () => {

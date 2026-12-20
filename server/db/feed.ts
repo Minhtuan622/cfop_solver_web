@@ -30,7 +30,7 @@ export const FEED_PAGE_SIZE = 20;
 /** Số bình luận mỗi lần tải. */
 export const COMMENT_PAGE_SIZE = 30;
 
-export type FeedPostKind = "pb" | "competition" | "streak" | "solve" | "text";
+export type FeedPostKind = "pb" | "competition" | "streak" | "solve" | "text" | "share";
 export type FeedScope =
   | { kind: "home"; viewerId: number }
   | { kind: "explore"; viewerId: number | null }
@@ -42,6 +42,8 @@ export type FeedScope =
   | { kind: "tag"; viewerId: number | null; tag: string }
   /** Một bài, để mở riêng bằng đường dẫn. */
   | { kind: "post"; viewerId: number | null; postId: number }
+  /** Nhiều bài theo id (bài gốc của các bài chia sẻ lại), mỗi bài theo quyền xem của người xem. */
+  | { kind: "posts"; viewerId: number | null; postIds: readonly number[] }
   /** Bài có chữ cần tìm trong lời nhắn, chỉ trong SEARCH_SCAN_POSTS bài mới nhất (floorId là id nhỏ nhất được xét). */
   | { kind: "search"; viewerId: number | null; query: string; floorId: number };
 
@@ -127,19 +129,20 @@ function anyPostVisibleTo(viewerId: number | null): SQL {
 
 function scopeVisibility(scope: FeedScope): SQL {
   if (scope.kind === "group") return groupPostVisibleTo(scope.viewerId);
-  if (scope.kind === "saved" || scope.kind === "tag" || scope.kind === "post" || scope.kind === "search") return anyPostVisibleTo(scope.viewerId);
+  if (scope.kind === "saved" || scope.kind === "tag" || scope.kind === "post" || scope.kind === "posts" || scope.kind === "search") return anyPostVisibleTo(scope.viewerId);
   return activityVisibleTo(scope.viewerId);
 }
 
 /** Bài người xem đã ẩn không hiện ở các bảng tin, nhưng vẫn mở được bằng đường dẫn và ở mục Đã lưu. */
 function notHiddenBy(scope: FeedScope): SQL | undefined {
-  if (scope.viewerId === null || scope.kind === "saved" || scope.kind === "post") return undefined;
+  if (scope.viewerId === null || scope.kind === "saved" || scope.kind === "post" || scope.kind === "posts") return undefined;
   return sql`not exists (select 1 from ${cfopFeedHiddenPosts} where ${cfopFeedHiddenPosts.accountId} = ${scope.viewerId} and ${cfopFeedHiddenPosts.postId} = ${cfopFeedPosts.id})`;
 }
 
 function scopeFilter(scope: FeedScope, homeAuthors: readonly number[]): SQL {
   if (scope.kind === "group") return eq(cfopFeedPosts.groupId, scope.groupId);
   if (scope.kind === "post") return eq(cfopFeedPosts.id, scope.postId);
+  if (scope.kind === "posts") return scope.postIds.length ? inArray(cfopFeedPosts.id, [...scope.postIds]) : sql`false`;
   if (scope.kind === "search")
     return and(gte(cfopFeedPosts.id, scope.floorId), like(cfopFeedPosts.text, likePattern(scope.query)))!;
   if (scope.kind === "saved")
@@ -732,4 +735,33 @@ export async function listFeedReactors(
   const people = rows.map(({ at: _at, reaction: kind, ...person }) => ({ ...person, reaction: isFeedReaction(kind) ? kind : "like" as const }));
   const last = rows[rows.length - 1];
   return { people, nextCursor: rows.length === limit && last ? `${last.at.getTime()}:${last.id}` : null };
+}
+
+/** Bài được xét cho mục Nổi bật: chừng này bài mới nhất, để không phải sắp xếp cả bảng. */
+export const TOP_SCAN_POSTS = 5000;
+
+/**
+ * id các bài công khai trên trang cá nhân trong một khoảng thời gian, được thả cảm xúc và bình luận nhiều nhất
+ * (bình luận tính gấp đôi). Chỉ xét TOP_SCAN_POSTS bài mới nhất; bài chia sẻ lại không tính.
+ */
+export async function listTopFeedPostIds(since: Date, limit: number) {
+  const db = await requireDb();
+  const [row] = await db.select({ maxId: sql<number | null>`max(${cfopFeedPosts.id})` }).from(cfopFeedPosts);
+  const floor = Math.max(0, Number(row?.maxId ?? 0) - TOP_SCAN_POSTS);
+  const score = sql<number>`${cfopFeedPosts.likeCount} + ${cfopFeedPosts.hahaCount} + ${cfopFeedPosts.wowCount} + 2 * ${cfopFeedPosts.commentCount}`;
+  const rows = await db.select({ id: cfopFeedPosts.id, score }).from(cfopFeedPosts)
+    .innerJoin(cfopAccounts, eq(cfopAccounts.id, cfopFeedPosts.accountId))
+    .where(and(
+      gte(cfopFeedPosts.id, floor),
+      gte(cfopFeedPosts.createdAt, since),
+      isNull(cfopFeedPosts.groupId),
+      isNull(cfopFeedPosts.hiddenAt),
+      isNull(cfopAccounts.lockedAt),
+      eq(cfopAccounts.activityVisibility, "everyone"),
+      eq(cfopAccounts.isPrivate, false),
+      sql`${cfopFeedPosts.kind} <> 'share'`,
+    ))
+    .orderBy(desc(score), desc(cfopFeedPosts.id))
+    .limit(limit);
+  return rows.filter(item => Number(item.score) > 0).map(item => item.id);
 }

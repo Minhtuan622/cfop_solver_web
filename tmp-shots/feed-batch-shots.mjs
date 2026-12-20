@@ -22,10 +22,13 @@ const friend = n => ({ ...NO, friend: true, following: true, followsYou: true, .
 
 const POSTS = [
   post(100, p(1, "Nguyễn Minh Tuấn"), { kind: "text" }, { text: "Tối nay @Trần Gia Huy với @Lê Bảo Ngọc vào phòng thi 3x3 OH với mình không? #3x3OH #CFOP", mentions: MODE === "after" ? [{ id: 2, name: "Trần Gia Huy" }, { id: 4, name: "Lê Bảo Ngọc" }] : [], createdAt: ago(5), mine: true, canEdit: true, canDelete: true, canPin: true }),
-  post(101, p(2, "Trần Gia Huy", { wcaId: "2018TRAN05" }), { kind: "pb", record: "single", eventId: "333", valueMs: 8730 }, { saved: MODE === "after", text: "Cuối cùng cũng sub 9! #3x3OH", createdAt: ago(55), likeCount: 12, commentCount: 2, likedByMe: true }),
+  ...(MODE === "after" ? [post(110, p(4, "Lê Bảo Ngọc"), { kind: "share", postId: 101 }, { text: "Huy giỏi quá, tuần sau mình cũng phải sub 10 #3x3OH", createdAt: ago(3), likeCount: 2 })] : []),
+  post(101, p(2, "Trần Gia Huy", { wcaId: "2018TRAN05" }), { kind: "pb", record: "single", eventId: "333", valueMs: 8730 }, { saved: MODE === "after", text: "Cuối cùng cũng sub 9! #3x3OH", createdAt: ago(55), likeCount: 12, commentCount: 2, likedByMe: true, canShare: true, images: [{ id: 1, url: CUBE_SVG, width: 800, height: 600 }, { id: 2, url: CUBE_SVG, width: 800, height: 600 }, { id: 3, url: CUBE_SVG, width: 800, height: 600 }] }),
   post(102, p(4, "Lê Bảo Ngọc"), { kind: "competition", roomName: "CLB Rubik Thủ Đức", eventId: "333oh", format: "ao5", rank: 1, players: 8, scoreMs: 17420 }, { createdAt: ago(180), likeCount: 5 }),
   post(103, p(5, "Phạm Quốc Anh", { wcaId: "2021PHAM02" }), { kind: "streak", days: 30 }, { createdAt: ago(60 * 26), likeCount: 3, commentCount: 1 }),
 ];
+
+for (const item of POSTS) if (item.achievement.kind === "share") item.shared = POSTS.find(other => other.id === item.achievement.postId) ?? null;
 
 const RPT = (id, targetType, reason, details, author, text, minutes, extra = {}) => ({
   id, reporterId: 20 + id, targetType, targetId: 400 + id, reason, details, status: "open", resolution: "", createdAt: ago(minutes), resolvedAt: null,
@@ -244,6 +247,8 @@ const DATA = {
     for (const r of rows) r.replyTo = RP[r.id] ?? null;
     return { messages: rows.reverse(), nextCursor: null };
   },
+  "feed.top": () => ({ posts: [POSTS.find(x => x.id === 101), POSTS.find(x => x.id === 102), POSTS.find(x => x.id === 103), POSTS.find(x => x.id === 100)].filter(Boolean) }),
+  "feed.share": () => ({ id: 120 }),
   "feed.reactors": input => {
     const all = [
       { ...p(4, "Lê Bảo Ngọc"), reaction: "like" }, { ...p(5, "Phạm Quốc Anh", { wcaId: "2021PHAM02" }), reaction: "haha" },
@@ -495,23 +500,23 @@ const openEventDialog = async page => {
   await page.getByRole("button", { name: "Hẹn buổi tập" }).first().click().catch(() => {});
   await page.waitForTimeout(1000);
 };
-const openReactors = async page => {
-  await page.getByRole("button", { name: /12 người đã bày tỏ cảm xúc/ }).first().click().catch(() => {});
-  await page.waitForTimeout(1500);
-};
-const openEventMenu = async page => {
-  await page.getByRole("button", { name: /Tuỳ chọn cho buổi tập Thi thử/ }).first().click().catch(() => {});
+const openViewer = async page => {
+  await page.getByRole("button", { name: /Xem ảnh 1 của/ }).first().click().catch(() => {});
+  await page.waitForTimeout(800);
+  await page.getByRole("button", { name: "Ảnh sau" }).click().catch(() => {});
   await page.waitForTimeout(900);
 };
-const openGoing = async page => {
-  await page.getByRole("button", { name: "9 người tham gia" }).first().click().catch(() => {});
-  await page.waitForTimeout(1500);
+const openRepost = async page => {
+  await page.getByRole("button", { name: /Tuỳ chọn cho bài.*Trần Gia Huy/ }).filter({ visible: true }).first().click().catch(() => {});
+  await page.waitForTimeout(700);
+  await page.getByRole("menuitem", { name: "Chia sẻ lên trang của bạn" }).click().catch(() => {});
+  await page.waitForTimeout(700);
+  await page.locator("textarea").filter({ visible: true }).last().pressSequentially("Huy giỏi quá #3x3OH", { delay: 30 }).catch(() => {});
+  await page.waitForTimeout(800);
 };
-await shot("phone-reactors.png", "/community", { phone: true, before: openReactors });
-await shot("desk-reactors.png", "/community", { before: openReactors });
-await shot("phone-event-menu.png", "/community/g/1", { phone: true, before: openEventMenu });
-await shot("phone-going.png", "/community/g/1", { phone: true, before: openGoing });
-await shot("phone-profile.png", "/community/u/2", { phone: true });
-await shot("desk-profile.png", "/community/u/2");
-await shot("phone-draft.png", "/community", { phone: true, draft: true });
+await shot("phone-share-post.png", "/community", { phone: true });
+await shot("phone-viewer.png", "/community", { phone: true, before: openViewer });
+await shot("phone-repost.png", "/community", { phone: true, before: openRepost });
+await shot("phone-explore-top.png", "/community?tab=explore", { phone: true });
+await shot("desk-explore-top.png", "/community?tab=explore");
 await browser.close();

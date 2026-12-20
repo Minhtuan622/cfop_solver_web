@@ -5,7 +5,7 @@ import type { FeedSolveDetails } from "@shared/feed";
 import { FEED_TEXT_MAX } from "@shared/feed";
 import { Button } from "@/components/ui/Button";
 import { Input, Textarea } from "@/components/ui/FormControls";
-import { Newspaper } from "@/components/ui/Icon";
+import { Flame, Newspaper } from "@/components/ui/Icon";
 import { EmptyState, PendingButton, StatusFeedback } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
@@ -180,6 +180,33 @@ export function FeedList({ source, signedIn }: { source: FeedSource; signedIn: b
 }
 
 /** Ô tìm bài trên tab Khám phá: gõ từ 2 chữ thì danh sách đổi thành kết quả tìm. */
+const TOP_PREVIEW = 3;
+
+/** Bài nổi bật trong tuần: hiện 3 bài đầu, bấm Xem thêm để mở hết. Không có bài nào thì ẩn cả mục. */
+function TopPosts({ signedIn }: { signedIn: boolean }) {
+  const { t } = useLanguage();
+  const trpc = useTRPC();
+  const top = useQuery(trpc.feed.top.queryOptions(undefined, { staleTime: 5 * 60 * 1000 }));
+  const [all, setAll] = useState(false);
+  const posts = top.data?.posts ?? [];
+  if (!posts.length) return null;
+  const shown = all ? posts : posts.slice(0, TOP_PREVIEW);
+  return (
+    <section aria-labelledby="feed-top-title" className="flex flex-col gap-3 sm:gap-4">
+      <h2 id="feed-top-title" className="m-0 flex items-center gap-2 px-1 font-display text-lg font-bold text-ink">
+        <Flame className="text-xl text-primary" aria-hidden="true" />
+        {t("feed.top.title")}
+      </h2>
+      {shown.map(post => <FeedPost key={post.id} post={post} signedIn={signedIn} />)}
+      {posts.length > TOP_PREVIEW && !all ? (
+        <Button type="button" variant="secondary" size="md" className="self-center" onClick={() => setAll(true)}>
+          {t("feed.top.more", { count: posts.length - TOP_PREVIEW })}
+        </Button>
+      ) : null}
+    </section>
+  );
+}
+
 export function ExploreFeed({ signedIn }: { signedIn: boolean }) {
   const { t } = useLanguage();
   const [query, setQuery] = useState("");
@@ -203,6 +230,8 @@ export function ExploreFeed({ signedIn }: { signedIn: boolean }) {
       ) : (
         <>
           <TrendingTags layout="row" />
+          <TopPosts signedIn={signedIn} />
+          <h2 className="m-0 mt-1 px-1 font-display text-lg font-bold text-ink">{t("feed.top.latest")}</h2>
           <FeedList source={{ kind: "explore" }} signedIn={signedIn} />
         </>
       )}
