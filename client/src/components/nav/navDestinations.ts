@@ -26,6 +26,7 @@ import {
   Compass,
   MessageCircle,
   Newspaper,
+  SlidersHorizontal,
   UsersRound,
 } from "@/components/ui/Icon";
 import type { AccountNavItem } from "@/features/profile/lib/accountNavItems";
@@ -65,6 +66,9 @@ export const COMMUNITY_FRIENDS = dest("/community/friends", "community.tab.frien
 export const COMMUNITY_GROUPS = dest("/community/groups", "community.tab.groups", exact("/community/groups"), UsersRound);
 export const COMMUNITY_MESSAGES = dest("/community/messages", "community.tab.messages", exact("/community/messages"), MessageCircle);
 export const COMMUNITY_SAVED = dest("/community/saved", "community.tab.saved", exact("/community/saved"), Bookmark);
+/** Không phải một mục: mở bảng tuỳ chỉnh bố cục bảng tin ngay trên trang Cộng đồng. */
+export const COMMUNITY_LAYOUT_HREF = "/community?layout=1";
+export const COMMUNITY_LAYOUT = dest(COMMUNITY_LAYOUT_HREF, "community.tab.layout", () => false, SlidersHorizontal);
 export const COMMUNITY_SECTIONS: readonly NavDestination[] = [
   COMMUNITY_FEED,
   COMMUNITY_EXPLORE,
@@ -72,6 +76,7 @@ export const COMMUNITY_SECTIONS: readonly NavDestination[] = [
   COMMUNITY_GROUPS,
   COMMUNITY_MESSAGES,
   COMMUNITY_SAVED,
+  COMMUNITY_LAYOUT,
 ];
 export const WCA = dest("/wca", "nav.wca", section("/wca"), Globe);
 export const ABOUT = dest("/about", "nav.about", exact("/about"), Info);
