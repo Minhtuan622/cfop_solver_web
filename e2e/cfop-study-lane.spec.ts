@@ -7,8 +7,13 @@ test("lane CFOP trong tab Học thêm: mở, chọn family, chọn case", async 
   await expect(page.getByText(/F2L 164|41 × 4/)).toBeVisible();
 
   await page.getByText("Danh mục CFOP").click();
-  await page.getByRole("combobox", { name: "Loại trường hợp" }).click();
+  // Bộ lọc gom trong bảng mở bằng nút Bộ lọc cạnh ô tìm.
+  await page.getByRole("button", { name: "Bộ lọc", exact: true }).click();
+  const filters = page.getByRole("dialog", { name: "Bộ lọc" });
+  await filters.getByRole("combobox", { name: "Loại trường hợp" }).click();
   await page.getByRole("option", { name: "OLL", exact: true }).click();
+  await page.keyboard.press("Escape");
+  await expect(filters).toBeHidden();
   await expect(page.getByText("0/57")).toBeVisible();
 
   await page.getByRole("button", { name: /Xem trước oll/ }).click();
