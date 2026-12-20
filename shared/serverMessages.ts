@@ -1,4 +1,6 @@
 export const serverMessageKeys: Record<string, string> = {
+  "Bài trong nhóm chỉ xem được trong nhóm nên không chia sẻ lại được.": "feed.error.shareGroupPost",
+  "Bài của tài khoản riêng tư không chia sẻ lại được.": "feed.error.sharePrivatePost",
   "Có lỗi xảy ra, vui lòng thử lại.": "common.error.internal",
   "Báo lỗi cần tóm tắt và các bước để gặp lỗi.": "report.error.incomplete",
   "Gửi báo lỗi qua email chưa được bật trên máy chủ.": "report.error.notConfigured",

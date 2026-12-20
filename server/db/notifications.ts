@@ -137,7 +137,7 @@ export async function countUnreadNotifications(accountId: number) {
  * (bài bị xoá hay bị ẩn, nhóm bị xoá, phòng bị xoá, cuộc trò chuyện không còn).
  */
 /** Thông báo về một bài viết, và về một buổi tập của nhóm. */
-const POST_KINDS = ["like", "comment", "reply", "mention", "post_mention"] as const;
+const POST_KINDS = ["like", "comment", "reply", "mention", "post_mention", "share"] as const;
 const EVENT_KINDS = ["group_event", "event_reminder", "event_update"] as const;
 
 export async function listNotifications(accountId: number, limit = NOTIFICATION_LIST_LIMIT): Promise<NotificationItem[]> {

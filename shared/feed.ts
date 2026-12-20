@@ -128,6 +128,8 @@ export type FeedAchievement =
   | ({ kind: "competition" } & FeedCompetitionDetails)
   | ({ kind: "streak" } & FeedStreakDetails)
   | ({ kind: "solve" } & FeedSolveDetails)
+  /** Chia sẻ lại một bài khác; bài gốc đi kèm riêng vì người xem có thể không còn xem được nó. */
+  | { kind: "share"; postId: number }
   | { kind: "text" };
 
 function record(value: unknown): Record<string, unknown> | null {
@@ -180,6 +182,10 @@ export function parseFeedAchievement(kind: string, details: unknown): FeedAchiev
         : [];
       return { kind: "solve", eventId: data.eventId, elapsedMs, penalty, scramble, solution, moves, splits };
     }
+  }
+  if (kind === "share" && data) {
+    const postId = finite(data.postId);
+    if (postId !== null && Number.isInteger(postId) && postId > 0) return { kind: "share", postId };
   }
   return { kind: "text" };
 }

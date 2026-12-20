@@ -1,8 +1,8 @@
-import { type ReactNode, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { FEED_IMAGES_MAX } from "@shared/feed";
 import { Button } from "@/components/ui/Button";
-import { ImagePlus, X } from "@/components/ui/Icon";
+import { ChevronLeftIcon, ChevronRight, ImagePlus, X } from "@/components/ui/Icon";
 import { IconButton } from "@/components/ui/StudioButtons";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/StudioDialog";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -135,9 +135,25 @@ export function FeedImagePicker({
 export function FeedImageGallery({ images, author }: { images: FeedImageView[]; author: string }) {
   const { t } = useLanguage();
   const [open, setOpen] = useState<number | null>(null);
+  const touchX = useRef<number | null>(null);
+  const viewerOpen = open !== null;
+  const count = images.length;
+  // Phím mũi tên trái phải đổi ảnh khi đang xem lớn.
+  useEffect(() => {
+    if (!viewerOpen || count < 2) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      event.preventDefault();
+      const delta = event.key === "ArrowLeft" ? -1 : 1;
+      setOpen(index => (index === null ? null : Math.min(count - 1, Math.max(0, index + delta))));
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [viewerOpen, count]);
   if (!images.length) return null;
   const single = images.length === 1 ? images[0]! : null;
   const viewing = open === null ? null : images[open] ?? null;
+  const step = (delta: number) => setOpen(index => (index === null ? null : Math.min(images.length - 1, Math.max(0, index + delta))));
   return (
     <>
       {single ? (
@@ -174,13 +190,50 @@ export function FeedImageGallery({ images, author }: { images: FeedImageView[]; 
       )}
       <Dialog open={viewing !== null} onOpenChange={next => { if (!next) setOpen(null); }} dialogClassName="sm:max-w-5xl">
         <DialogContent className="relative justify-center bg-ink">
-          <DialogTitle className="sr-only">{t("feed.images.viewerTitle", { name: author })}</DialogTitle>
-          {viewing ? (
-            <img
-              src={viewing.url}
-              alt={t("feed.images.viewerAlt", { n: (open ?? 0) + 1, name: author })}
-              className="mx-auto block max-h-[80dvh] w-auto max-w-full object-contain"
-            />
+          <div
+            className="flex min-h-0 flex-1 items-center justify-center"
+            onTouchStart={event => { touchX.current = event.touches[0]?.clientX ?? null; }}
+            onTouchEnd={event => {
+              const start = touchX.current;
+              const end = event.changedTouches[0]?.clientX;
+              touchX.current = null;
+              if (start === null || end === undefined) return;
+              // Vuốt ngang đủ xa mới đổi ảnh, chạm nhẹ thì thôi.
+              if (Math.abs(end - start) > 48) step(end < start ? 1 : -1);
+            }}
+          >
+            <DialogTitle className="sr-only">{t("feed.images.viewerTitle", { name: author })}</DialogTitle>
+            {viewing ? (
+              <img
+                src={viewing.url}
+                alt={t("feed.images.viewerAlt", { n: (open ?? 0) + 1, name: author })}
+                className="mx-auto block max-h-[80dvh] w-auto max-w-full select-none object-contain"
+                draggable={false}
+              />
+            ) : null}
+          </div>
+          {images.length > 1 ? (
+            <>
+              <IconButton
+                type="button"
+                label={t("feed.images.previous")}
+                icon={<ChevronLeftIcon className="text-lg" aria-hidden="true" />}
+                className="absolute left-3 top-1/2 size-10 -translate-y-1/2 bg-ink/70 text-surface hover:bg-ink/85 disabled:opacity-30"
+                disabled={(open ?? 0) === 0}
+                onClick={() => step(-1)}
+              />
+              <IconButton
+                type="button"
+                label={t("feed.images.next")}
+                icon={<ChevronRight className="text-lg" aria-hidden="true" />}
+                className="absolute right-3 top-1/2 size-10 -translate-y-1/2 bg-ink/70 text-surface hover:bg-ink/85 disabled:opacity-30"
+                disabled={(open ?? 0) >= images.length - 1}
+                onClick={() => step(1)}
+              />
+              <span aria-live="polite" className="absolute left-3 top-3 rounded-full bg-ink/70 px-2.5 py-1 text-xs font-semibold tabular-nums text-surface">
+                {(open ?? 0) + 1}/{images.length}
+              </span>
+            </>
           ) : null}
           <IconButton
             type="button"
