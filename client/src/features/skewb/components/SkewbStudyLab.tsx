@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import {
   CaseStudyLaneShell,
+  initialFamilyFromQuery,
   useCaseStudyLane,
   type CaseStudyLaneStats,
 } from "@/features/case-study";
@@ -40,7 +41,9 @@ export function SkewbStudyLab({
   onStatsChange?: (stats: CaseStudyLaneStats) => void;
 }) {
   const { t } = useLanguage();
-  const [family, setFamily] = useState<SkewbFamily>("sarah-intermediate");
+  const [family, setFamily] = useState<SkewbFamily>(() =>
+    initialFamilyFromQuery<SkewbFamily>(["sarah-intermediate", "sarah-advanced"], "sarah-intermediate")
+  );
   const catalog = useMemo(() => [...skewbCatalogOf(family)], [family]);
   const lane = useCaseStudyLane<SkewbCatalogCase, ReturnType<typeof gradeSkewbCase>>({
     store: STORE,

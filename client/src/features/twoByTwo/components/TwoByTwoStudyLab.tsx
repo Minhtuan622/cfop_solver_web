@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import {
   CaseStudyLaneShell,
+  initialFamilyFromQuery,
   useCaseStudyLane,
   type CaseStudyLaneStats,
 } from "@/features/case-study";
@@ -40,7 +41,9 @@ export function TwoByTwoStudyLab({
   onStatsChange?: (stats: CaseStudyLaneStats) => void;
 }) {
   const { t } = useLanguage();
-  const [family, setFamily] = useState<TwoByTwoFamily>("cll");
+  const [family, setFamily] = useState<TwoByTwoFamily>(() =>
+    initialFamilyFromQuery<TwoByTwoFamily>(["cll", "pbl", "eg1", "eg2"], "cll")
+  );
   const [caseView, setCaseView] = useState<"2d" | "3d">("2d");
   const catalog = useMemo(() => [...twoByTwoCatalogOf(family)], [family]);
   const lane = useCaseStudyLane<TwoByTwoCatalogCase, ReturnType<typeof gradeTwoByTwoCase>>({

@@ -245,3 +245,16 @@ export function useCaseStudyLane<Case extends LastLayerCatalogCase, StudyRecord 
 }
 
 export type CaseStudyLane = ReturnType<typeof useCaseStudyLane>;
+
+/**
+ * Bộ mở đầu của lane nhiều bộ: lấy từ `?family=` nếu hợp lệ (link từ Thư viện công thức trỏ tới
+ * một case của bộ đó), không thì dùng bộ mặc định.
+ */
+export function initialFamilyFromQuery<Family extends string>(
+  allowed: readonly Family[],
+  fallback: Family
+): Family {
+  if (typeof window === "undefined") return fallback;
+  const requested = new URLSearchParams(window.location.search).get("family");
+  return allowed.find(family => family === requested) ?? fallback;
+}

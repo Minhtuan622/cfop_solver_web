@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import {
   CaseStudyLaneShell,
+  initialFamilyFromQuery,
   useCaseStudyLane,
   type CaseStudyLaneStats,
 } from "@/features/case-study";
@@ -40,7 +41,9 @@ export function RouxStudyLab({
   onStatsChange?: (stats: CaseStudyLaneStats) => void;
 }) {
   const { t } = useLanguage();
-  const [family, setFamily] = useState<RouxFamily>("cmll");
+  const [family, setFamily] = useState<RouxFamily>(() =>
+    initialFamilyFromQuery<RouxFamily>(["cmll", "lse"], "cmll")
+  );
   const catalog = useMemo(() => [...rouxCatalogOf(family)], [family]);
   const lane = useCaseStudyLane<RouxCatalogCase, ReturnType<typeof gradeRouxCase>>({
     store: STORE,

@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import {
   CaseStudyLaneShell,
+  initialFamilyFromQuery,
   useCaseStudyLane,
   type CaseStudyLaneStats,
 } from "@/features/case-study";
@@ -40,7 +41,9 @@ export function SquareOneStudyLab({
   onStatsChange?: (stats: CaseStudyLaneStats) => void;
 }) {
   const { t } = useLanguage();
-  const [family, setFamily] = useState<SquareOneFamily>("cs");
+  const [family, setFamily] = useState<SquareOneFamily>(() =>
+    initialFamilyFromQuery<SquareOneFamily>(["cp", "cs", "csp", "eo", "ep", "obl"], "cs")
+  );
   const FAMILY_SUMMARIES: Record<SquareOneFamily, string> = {
     cp: t("sq1.laneSummaryCp", { count: SQ1_COUNTS.cp }),
     cs: t("sq1.laneSummaryCs", { count: SQ1_COUNTS.cs }),

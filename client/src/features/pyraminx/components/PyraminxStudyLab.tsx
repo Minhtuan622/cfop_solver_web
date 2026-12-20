@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import {
   CaseStudyLaneShell,
+  initialFamilyFromQuery,
   useCaseStudyLane,
   type CaseStudyLaneStats,
 } from "@/features/case-study";
@@ -40,7 +41,9 @@ export function PyraminxStudyLab({
   onStatsChange?: (stats: CaseStudyLaneStats) => void;
 }) {
   const { t } = useLanguage();
-  const [family, setFamily] = useState<PyraminxFamily>("l4e");
+  const [family, setFamily] = useState<PyraminxFamily>(() =>
+    initialFamilyFromQuery<PyraminxFamily>(["ll", "l4e"], "l4e")
+  );
   const catalog = useMemo(() => [...pyraminxCatalogOf(family)], [family]);
   const lane = useCaseStudyLane<PyraminxCatalogCase, ReturnType<typeof gradePyraminxCase>>({
     store: STORE,
