@@ -24,6 +24,7 @@ import { CatalogCaseCard } from "./CatalogCaseCard";
 import { CatalogFocusPanel } from "./CatalogFocusPanel";
 import { CatalogGroupGrid } from "./CatalogGroupGrid";
 import { CatalogPreviewDialog } from "./CatalogPreviewDialog";
+import { useCatalogPagePicker } from "./CatalogPageContext";
 
 export type {
   CatalogExplorerCase,
@@ -79,11 +80,13 @@ export function CatalogExplorer({
   dialogPreview,
   dialogReplayLabel,
   focusStorageKey,
-  standalone = false,
+  standalone: standaloneProp = false,
   toolbarExtra,
   dialogExtra,
 }: Props) {
   const { t } = useLanguage();
+  const pagePicker = useCatalogPagePicker();
+  const standalone = standaloneProp || pagePicker !== null;
   const phone = useMediaQuery(PHONE_FILTER_QUERY);
   const [group, setGroup] = useState("");
   const [query, setQuery] = useState("");
@@ -279,24 +282,16 @@ export function CatalogExplorer({
     </>
   );
 
-  return (
-    <details className="group rounded-card bg-surface" open={standalone || undefined}>
-      <summary onClick={standalone ? event => event.preventDefault() : undefined} className={`flex list-none ${standalone ? "cursor-default" : "cursor-pointer"} items-center gap-2 rounded-t-card px-4 py-3.5 text-sm sm:px-5 sm:py-4 lg:px-6 lg:py-5 lg:text-lg font-semibold text-ink transition hover:text-primary [&::-webkit-details-marker]:hidden`}>
-        {standalone ? null : (
-          <ChevronRight
-            className="text-base text-muted transition-transform group-open:rotate-90"
-            aria-hidden="true"
-          />
-        )}
-        <span>{catalogTitle}</span>
-        <small className="ml-auto text-muted max-sm:hidden sm:ml-2">
-          {t("study.catalogSummary", {
-            cases: catalog.length,
-            groups: visibleFamilies.length,
-          })}
-        </small>
-      </summary>
-
+  const summaryCount = (
+    <small className="ml-auto text-muted max-sm:hidden sm:ml-2">
+      {t("study.catalogSummary", {
+        cases: catalog.length,
+        groups: visibleFamilies.length,
+      })}
+    </small>
+  );
+  const content = (
+      <>
       <div className="px-4 pb-4 pt-1 sm:px-5 sm:py-4 lg:px-6 lg:pb-6 lg:pt-0">
         <SearchFilterBar
           bare
@@ -443,6 +438,35 @@ export function CatalogExplorer({
         onStudy={selectCase}
         extra={dialogExtra}
       />
+      </>
+  );
+
+  // Trong trang Thư viện công thức: thẻ luôn mở, đầu thẻ là ô chọn bộ công thức thay cho tiêu đề.
+  if (pagePicker !== null) {
+    return (
+      <section className="rounded-card bg-surface" aria-label={catalogTitle}>
+        <div className="flex flex-wrap items-center gap-2 px-4 py-3.5 sm:px-5 sm:py-4 lg:px-6 lg:py-5">
+          {pagePicker}
+          {summaryCount}
+        </div>
+        {content}
+      </section>
+    );
+  }
+
+  return (
+    <details className="group rounded-card bg-surface" open={standalone || undefined}>
+      <summary onClick={standalone ? event => event.preventDefault() : undefined} className={`flex list-none ${standalone ? "cursor-default" : "cursor-pointer"} items-center gap-2 rounded-t-card px-4 py-3.5 text-sm sm:px-5 sm:py-4 lg:px-6 lg:py-5 lg:text-lg font-semibold text-ink transition hover:text-primary [&::-webkit-details-marker]:hidden`}>
+        {standalone ? null : (
+          <ChevronRight
+            className="text-base text-muted transition-transform group-open:rotate-90"
+            aria-hidden="true"
+          />
+        )}
+        <span>{catalogTitle}</span>
+        {summaryCount}
+      </summary>
+      {content}
     </details>
   );
 }

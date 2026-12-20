@@ -1,4 +1,4 @@
-export { useCaseStudyLane } from "./useCaseStudyLane";
+export { initialFamilyFromQuery, useCaseStudyLane } from "./useCaseStudyLane";
 export type { CaseStudyLane, CaseStudyLaneStats, CaseStudyLaneStore } from "./useCaseStudyLane";
 export { CaseStudyLaneShell } from "./components/CaseStudyLaneShell";
 export type { CaseStudySetPicker } from "./components/CaseStudyLaneShell";

@@ -1,15 +1,78 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLocation } from "wouter";
 import { listLastLayerCasesInBrowser, type LastLayerCatalogCase } from "@/lib/solverRuntime";
 import { pageContainerClass } from "@/components/ui/StudioUI";
+import { Select } from "@/components/ui/Select";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { readMasteredCaseKeys, writeMasteredCaseKeys } from "../lib/lastLayerStudy";
+import {
+  LIBRARY_GROUPS,
+  librarySetById,
+  librarySetsOfGroup,
+  reviewHrefForCase,
+  type AlgorithmLibrarySet,
+} from "../lib/algorithmLibrarySets";
+import type { StudyLaneGroupId } from "../lib/studyLaneGroups";
 import { LastLayerExplorer } from "./LastLayerExplorer";
+import { AlgorithmLibraryLane, librarySetCount } from "./AlgorithmLibraryLane";
+import { CatalogPagePickerProvider } from "./CatalogPageContext";
 
 type Family = "all" | "zbll" | "1lll";
 
-/** Trang riêng cho danh mục công thức tầng cuối: chọn một case thì quay về Thư viện để luyện case đó. */
+const readSetFromUrl = () =>
+  librarySetById(typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("set"));
+
+function LibrarySetPicker({
+  value,
+  lastLayerCount,
+  onChange,
+}: {
+  value: AlgorithmLibrarySet;
+  lastLayerCount: number;
+  onChange: (set: AlgorithmLibrarySet) => void;
+}) {
+  const { t } = useLanguage();
+  const sets = librarySetsOfGroup(value.group);
+  const labelOf = (set: AlgorithmLibrarySet) =>
+    t(set.labelKey, { count: set.lane === "lastLayer" ? lastLayerCount : (librarySetCount(set) ?? 0) });
+  return (
+    <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 sm:flex-nowrap">
+      <Select
+        aria-label={t("study.groupLabel")}
+        className="w-full sm:w-40"
+        value={value.group}
+        onChange={event => onChange(librarySetsOfGroup(event.target.value as StudyLaneGroupId)[0])}
+      >
+        {LIBRARY_GROUPS.map(group => (
+          <option key={group.id} value={group.id}>
+            {t(group.labelKey)}
+          </option>
+        ))}
+      </Select>
+      <Select
+        aria-label={t("library.setLabel")}
+        className="w-full sm:w-72"
+        value={value.id}
+        disabled={sets.length < 2}
+        onChange={event => onChange(librarySetById(event.target.value))}
+      >
+        {sets.map(set => (
+          <option key={set.id} value={set.id}>
+            {labelOf(set)}
+          </option>
+        ))}
+      </Select>
+    </div>
+  );
+}
+
+/**
+ * Trang Thư viện công thức: chọn event rồi chọn bộ (ZBLL/1LLL, CFOP, Roux, BLD, 2×2, Pyraminx, Skewb,
+ * Square-1, 4×4, 5×5, FTO). Chọn một case thì mở case đó ở trang Ôn tập để luyện.
+ */
 export function LastLayerCatalogPage() {
   const [, navigate] = useLocation();
+  const [set, setSet] = useState<AlgorithmLibrarySet>(readSetFromUrl);
   const [catalog, setCatalog] = useState<LastLayerCatalogCase[]>([]);
   const [family, setFamily] = useState<Family>("all");
   const [masteredKeys, setMasteredKeys] = useState<Set<string>>(() => readMasteredCaseKeys());
@@ -27,18 +90,39 @@ export function LastLayerCatalogPage() {
     writeMasteredCaseKeys(masteredKeys);
   }, [masteredKeys]);
 
+  const chooseSet = (next: AlgorithmLibrarySet) => {
+    setSet(next);
+    // Giữ bộ đang xem trên địa chỉ, để tải lại hoặc quay lại từ trang Ôn tập vẫn đúng bộ đó.
+    const url = new URL(window.location.href);
+    url.searchParams.set("set", next.id);
+    window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
+  };
+  const openCase = (item: { id: string; family: string }) => navigate(reviewHrefForCase(set, item));
+
+  const picker = useMemo(
+    () => <LibrarySetPicker value={set} lastLayerCount={catalog.length} onChange={chooseSet} />,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [set, catalog.length]
+  );
+
   return (
     <div className={pageContainerClass("default")}>
-      <LastLayerExplorer
-        standalone
-        catalog={catalog}
-        family={family}
-        selectedCase={null}
-        masteredKeys={masteredKeys}
-        onFamily={setFamily}
-        onSelect={item => navigate(`/learn/review?family=${item.family}&case=${encodeURIComponent(item.id)}`)}
-        onMasteredChange={setMasteredKeys}
-      />
+      <CatalogPagePickerProvider value={picker}>
+        {set.lane === "lastLayer" ? (
+          <LastLayerExplorer
+            standalone
+            catalog={catalog}
+            family={family}
+            selectedCase={null}
+            masteredKeys={masteredKeys}
+            onFamily={setFamily}
+            onSelect={openCase}
+            onMasteredChange={setMasteredKeys}
+          />
+        ) : (
+          <AlgorithmLibraryLane key={set.id} set={set} onOpenCase={openCase} />
+        )}
+      </CatalogPagePickerProvider>
     </div>
   );
 }
