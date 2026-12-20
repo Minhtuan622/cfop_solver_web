@@ -1,12 +1,13 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useLocation, useRoute } from "wouter";
+import { useLocation, useRoute, useSearch } from "wouter";
 import { Button } from "@/components/ui/Button";
 import { Users } from "@/components/ui/Icon";
 import { EmptyState, pageContainerClass } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import {
   CommunityColumns,
+  CommunityLayoutDialog,
   ConversationList,
   ExploreFeed,
   FeedComposer,
@@ -14,15 +15,16 @@ import {
   FriendsLeaderboard,
   FriendsPanel,
   GroupsPanel,
-  MyCommunityCard,
   RoomInvites,
-  TopPosts,
-  TrendingTags,
+  railContent,
+  railWidgets,
+  type CommunityLayout,
   communityTabFromPath,
   communityTabHref,
   legacyCommunityTab,
   type CommunityTab,
   useChatEvents,
+  useCommunityLayout,
 } from "@/features/community";
 import { requestSignIn } from "@/lib/signInRequest";
 import { useTRPC } from "@/lib/trpc";
@@ -43,22 +45,23 @@ function SignInPrompt() {
   );
 }
 
-/** Cột phải của bảng tin trên màn hình rộng: bài nổi bật tuần này và vài hashtag đang được nhắc nhiều. */
-function FeedRail() {
-  return (
-    <>
-      <TopPosts variant="rail" />
-      <TrendingTags limit={6} />
-    </>
-  );
-}
-
 /**
  * Một mục của Cộng đồng, chọn bằng đường dẫn (/community, /community/explore, …). Các mục mở từ menu
  * Cộng đồng trên navbar (máy tính) hay bấm lại tab Cộng đồng ở thanh dưới (điện thoại), nên trang không cần hàng tab.
  */
-function CommunitySection({ tab, signedIn }: { tab: CommunityTab; signedIn: boolean }) {
+function CommunitySection({ tab, signedIn, layout }: { tab: CommunityTab; signedIn: boolean; layout: CommunityLayout }) {
   const live = useChatEvents(signedIn);
+  // Khung hai bên theo bố cục người dùng chọn. Khám phá đã có Nổi bật tuần này ở giữa nên bỏ khung đó.
+  const left = signedIn ? railContent(railWidgets(layout, "left")) : undefined;
+  const right = signedIn ? railContent(railWidgets(layout, "right")) : undefined;
+  const skip = signedIn ? (["top"] as const) : (["top", "me", "groups"] as const);
+  const exploreLeftIds = railWidgets(layout, "left", skip);
+  const exploreRightIds = railWidgets(layout, "right", skip);
+  const exploreLeft = railContent(exploreLeftIds);
+  const exploreRight = railContent(exploreRightIds);
+  // Hashtag đã nằm ở cột bên hiện từ màn hình vừa thì bỏ hàng hashtag trong Khám phá. Cột trái chỉ hiện ở màn hình
+  // vừa khi bên phải trống.
+  const tagsInRail = exploreRightIds.includes("tags") || (!exploreRightIds.length && exploreLeftIds.includes("tags"));
   return (
     <section>
       <div>
@@ -66,7 +69,7 @@ function CommunitySection({ tab, signedIn }: { tab: CommunityTab; signedIn: bool
           signedIn ? (
             // Cột giữa như Threads: lời mời vào phòng (nếu có), ô viết bài và bài viết. Màn hình rộng có thêm
             // thẻ của mình bên trái, bài nổi bật và hashtag bên phải, đứng yên khi cuộn như X.
-            <CommunityColumns left={<MyCommunityCard />} right={<FeedRail />}>
+            <CommunityColumns left={left} right={right} width={layout.width}>
               <RoomInvites compact />
               <FeedComposer />
               <FeedList source={{ kind: "home" }} signedIn />
@@ -74,8 +77,8 @@ function CommunitySection({ tab, signedIn }: { tab: CommunityTab; signedIn: bool
           ) : <SignInPrompt />
         ) : null}
         {tab === "explore" ? (
-          <CommunityColumns left={signedIn ? <MyCommunityCard /> : undefined} right={<TrendingTags limit={8} />}>
-            <ExploreFeed signedIn={signedIn} />
+          <CommunityColumns left={exploreLeft} right={exploreRight} width={layout.width}>
+            <ExploreFeed signedIn={signedIn} tagsInRail={tagsInRail} />
           </CommunityColumns>
         ) : null}
         {tab === "friends" ? (
@@ -90,7 +93,7 @@ function CommunitySection({ tab, signedIn }: { tab: CommunityTab; signedIn: bool
         {tab === "messages" ? (signedIn ? <ConversationList live={live} /> : <SignInPrompt />) : null}
         {tab === "saved" ? (
           signedIn ? (
-            <CommunityColumns left={<MyCommunityCard />} right={<FeedRail />}>
+            <CommunityColumns left={left} right={right} width={layout.width}>
               <FeedList source={{ kind: "saved" }} signedIn />
             </CommunityColumns>
           ) : <SignInPrompt />
@@ -108,6 +111,15 @@ export default function Community() {
   const account = useQuery(trpc.cfopAccount.me.queryOptions(undefined, { staleTime: 30_000, retry: false }));
   const signedIn = Boolean(account.data);
   const tab = communityTabFromPath(params?.section ?? null, signedIn);
+  const [layout, saveLayout] = useCommunityLayout(account.data?.id ?? null);
+  const [customizing, setCustomizing] = useState(false);
+  // Mục Tuỳ chỉnh bố cục trong menu Cộng đồng mở /community?layout=1: mở bảng rồi bỏ phần ?layout khỏi đường dẫn.
+  const search = useSearch();
+  useEffect(() => {
+    if (!new URLSearchParams(search).has("layout")) return;
+    setCustomizing(true);
+    setLocation(window.location.pathname, { replace: true });
+  }, [search, setLocation]);
   // Đường dẫn cũ dạng /community?tab=… (thông báo, liên kết đã chia sẻ) chuyển sang đường dẫn mới.
   useEffect(() => {
     const old = legacyCommunityTab(window.location.search);
@@ -127,8 +139,9 @@ export default function Community() {
       {account.isPending ? (
         <EmptyState flat title={t("community.loading")} />
       ) : (
-        <CommunitySection tab={tab ?? "feed"} signedIn={signedIn} />
+        <CommunitySection tab={tab ?? "feed"} signedIn={signedIn} layout={layout} />
       )}
+      {customizing ? <CommunityLayoutDialog layout={layout} onChange={saveLayout} onClose={() => setCustomizing(false)} /> : null}
     </div>
   );
 }

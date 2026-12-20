@@ -538,9 +538,27 @@ async function wide(file, path, width) {
   console.log(`✓ ${MODE}-${file}`);
   await ctx.close();
 }
+const custom = layout => async ctx => ctx.addInitScript(value => localStorage.setItem("cfop-community-layout:1", value), JSON.stringify(layout));
+async function shotWith(file, path, setup, { phone = false, before } = {}) {
+  const ctx = await browser.newContext(phone
+    ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }
+    : { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
+  await ctx.addInitScript(() => localStorage.setItem("cfop-language", "vi"));
+  if (setup) await setup(ctx);
+  const page = await ctx.newPage();
+  await mock(page);
+  await page.goto(`${BASE}${path}`, { waitUntil: "domcontentloaded" });
+  await page.waitForTimeout(3500);
+  if (before) await before(page);
+  await page.screenshot({ path: `${OUT}/${MODE}-${file}`, fullPage: false });
+  console.log(`✓ ${MODE}-${file}`);
+  await ctx.close();
+}
 await shot("desk-feed.png", "/community");
-await shot("desk-feed-scroll.png", "/community", { before: async page => { await page.mouse.move(700, 500); await page.mouse.wheel(0, 1200); await page.waitForTimeout(1000); } });
-await wide("laptop-feed.png", "/community", 1180);
-await shot("desk-explore.png", "/community/explore");
-await shot("phone-feed.png", "/community", { phone: true });
+await shot("desk-menu.png", "/community", { before: openCommunityMenu });
+await shotWith("desk-dialog.png", "/community?layout=1", null);
+await shotWith("desk-custom.png", "/community", custom({ columns: "three", width: "wide", widgets: [{ id: "top", side: "left", on: true }, { id: "me", side: "right", on: true }, { id: "tags", side: "right", on: true }, { id: "groups", side: "left", on: false }] }));
+await shotWith("desk-postsonly.png", "/community", custom({ columns: "one", width: "wide", widgets: [] }));
+await shot("phone-sheet.png", "/community", { phone: true, before: openCommunitySheet });
+await shotWith("phone-dialog.png", "/community?layout=1", null, { phone: true });
 await browser.close();

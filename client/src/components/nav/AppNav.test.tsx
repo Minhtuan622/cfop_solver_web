@@ -70,7 +70,7 @@ describe("AppNav", () => {
     ["Giải Rubik", [["Lộ trình", "/learn"], ["Giải khối", "/learn/solve"], ["Ôn tập", "/learn/review"], ["Thư viện công thức", "/learn/catalog"]]],
     ["Luyện tập", [["Bấm giờ", "/timer"], ["Kết quả", "/history"], ["Rubik ảo", "/play"]]],
     ["Cạnh tranh", [["Hằng ngày", "/daily"], ["Thi đấu", "/rooms"], ["Xếp hạng", "/competition"]]],
-    ["Cộng đồng", [["Bảng tin", "/community"], ["Khám phá", "/community/explore"], ["Bạn bè", "/community/friends"], ["Nhóm", "/community/groups"], ["Tin nhắn", "/community/messages"], ["Đã lưu", "/community/saved"]]],
+    ["Cộng đồng", [["Bảng tin", "/community"], ["Khám phá", "/community/explore"], ["Bạn bè", "/community/friends"], ["Nhóm", "/community/groups"], ["Tin nhắn", "/community/messages"], ["Đã lưu", "/community/saved"], ["Tuỳ chỉnh bố cục", "/community?layout=1"]]],
     ["Thông tin", [["Về chúng tôi", "/about"], ["Ủng hộ", "/donate"], ["Hướng dẫn sử dụng", "/guide"]]],
   ] as const)("nhóm %s mở ra đúng các trang", async (group, routes) => {
     const user = userEvent.setup();
