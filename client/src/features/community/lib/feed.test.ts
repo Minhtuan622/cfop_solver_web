@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { feedAchievementParts, feedRelativeTime } from "./feedFormat";
-import { initialCommunityTab } from "./communityTabs";
+import { communityTabFromPath, communityTabHref, legacyCommunityTab } from "./communityTabs";
 import { shareableRecords } from "./useShareRecords";
 
 const t = (key: string, values: Record<string, string | number> = {}) =>
@@ -31,10 +31,19 @@ describe("feed formatting", () => {
 
 describe("community tabs", () => {
   it("opens the feed for signed-in people and explore for visitors", () => {
-    expect(initialCommunityTab("", true)).toBe("feed");
-    expect(initialCommunityTab("", false)).toBe("explore");
-    expect(initialCommunityTab("?tab=friends", false)).toBe("friends");
-    expect(initialCommunityTab("?tab=nope", true)).toBe("feed");
+    expect(communityTabFromPath(null, true)).toBe("feed");
+    expect(communityTabFromPath(null, false)).toBe("explore");
+    expect(communityTabFromPath("friends", false)).toBe("friends");
+    expect(communityTabFromPath("nope", true)).toBeNull();
+    expect(communityTabFromPath("feed", true)).toBeNull();
+  });
+
+  it("gives each section its own address and moves old ?tab= links", () => {
+    expect(communityTabHref("feed")).toBe("/community");
+    expect(communityTabHref("messages")).toBe("/community/messages");
+    expect(legacyCommunityTab("?tab=groups")).toBe("groups");
+    expect(legacyCommunityTab("?tab=feed")).toBeNull();
+    expect(legacyCommunityTab("?tab=nope")).toBeNull();
   });
 });
 

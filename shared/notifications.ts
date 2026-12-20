@@ -120,7 +120,7 @@ export function notificationHref(item: Pick<NotificationItem, "kind" | "actor" |
   switch (item.kind) {
     case "follow_request":
     case "friend_request":
-      return "/community?tab=friends";
+      return "/community/friends";
     case "like":
     case "comment":
     case "reply":
@@ -132,14 +132,14 @@ export function notificationHref(item: Pick<NotificationItem, "kind" | "actor" |
       return item.kind === "mention" || item.kind === "post_mention" || item.kind === "reply" ? `/community/u/${item.ref.postAuthorId ?? item.actor.id}` : `/community/u/${viewerId}`;
     case "message":
     case "chat_mention":
-      return item.ref.conversationId ? `/community/chat/${item.ref.conversationId}` : "/community?tab=messages";
+      return item.ref.conversationId ? `/community/chat/${item.ref.conversationId}` : "/community/messages";
     case "group_invite":
     case "group_event":
     case "event_reminder":
     case "event_update":
-      return item.ref.groupId ? `/community/g/${item.ref.groupId}` : "/community?tab=groups";
+      return item.ref.groupId ? `/community/g/${item.ref.groupId}` : "/community/groups";
     case "room_invite":
-      return item.ref.roomCode ? `/rooms/${item.ref.roomCode}` : "/community?tab=friends";
+      return item.ref.roomCode ? `/rooms/${item.ref.roomCode}` : "/community/friends";
     case "report_done":
       return "/community";
     default:

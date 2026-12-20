@@ -1,12 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useLocation, useRoute } from "wouter";
 import { Button } from "@/components/ui/Button";
 import { Users } from "@/components/ui/Icon";
-import { EmptyState, PageHeader, pageContainerClass } from "@/components/ui/StudioUI";
+import { EmptyState, pageContainerClass } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import {
-  COMMUNITY_TABS,
-  ChatUnreadBadge,
   ConversationList,
   ExploreFeed,
   FeedComposer,
@@ -16,7 +15,9 @@ import {
   GroupsPanel,
   RoomInvites,
   TrendingTags,
-  initialCommunityTab,
+  communityTabFromPath,
+  communityTabHref,
+  legacyCommunityTab,
   type CommunityTab,
   useChatEvents,
 } from "@/features/community";
@@ -39,62 +40,15 @@ function SignInPrompt() {
   );
 }
 
-function CommunityTabs({ signedIn }: { signedIn: boolean }) {
-  const { t } = useLanguage();
-  const [tab, setTab] = useState<CommunityTab>(() => initialCommunityTab(window.location.search, signedIn));
+/**
+ * Một mục của Cộng đồng, chọn bằng đường dẫn (/community, /community/explore, …). Các mục mở từ menu
+ * Cộng đồng trên navbar (máy tính) hay bấm lại tab Cộng đồng ở thanh dưới (điện thoại), nên trang không cần hàng tab.
+ */
+function CommunitySection({ tab, signedIn }: { tab: CommunityTab; signedIn: boolean }) {
   const live = useChatEvents(signedIn);
-  // Trên điện thoại thanh tab cuộn ngang, nên kéo tab đang chọn vào tầm nhìn (vd. mở thẳng ?tab=messages).
-  // Số chưa đọc tải xong sau làm tab rộng ra, nên kéo lại khi tab đổi cỡ lúc mới mở.
-  useEffect(() => {
-    const button = document.getElementById(`community-tab-${tab}`);
-    if (!button) return;
-    const list = button.parentElement;
-    // Canh tab đang chọn vào giữa thanh tab, chỉ cuộn ngang thanh tab chứ không cuộn cả trang.
-    const reveal = () => {
-      if (!list) return;
-      const box = list.getBoundingClientRect();
-      const own = button.getBoundingClientRect();
-      list.scrollTo({ left: list.scrollLeft + own.left - box.left - (box.width - own.width) / 2 });
-    };
-    reveal();
-    if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(reveal);
-    observer.observe(button);
-    if (list) observer.observe(list);
-    // Chỉ kéo lúc mới mở trang, để về sau trang không tự nhảy khi số chưa đọc thay đổi.
-    const stop = window.setTimeout(() => observer.disconnect(), 3000);
-    return () => {
-      window.clearTimeout(stop);
-      observer.disconnect();
-    };
-  }, [tab]);
-  const pick = (next: CommunityTab) => {
-    setTab(next);
-    const url = new URL(window.location.href);
-    url.searchParams.set("tab", next);
-    window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
-  };
   return (
     <section>
-      <div role="tablist" aria-label={t("community.tabs")} className="-mx-1 mb-5 flex gap-2 overflow-x-auto px-1 pb-1 sm:justify-center [scrollbar-width:none] [&>*]:shrink-0">
-        {COMMUNITY_TABS.map(id => (
-          <Button
-            key={id}
-            type="button"
-            role="tab"
-            id={`community-tab-${id}`}
-            aria-selected={tab === id}
-            aria-controls="community-tab-panel"
-            variant={tab === id ? "selected" : "secondary"}
-            size="sm"
-            onClick={() => pick(id)}
-          >
-            {t(`community.tab.${id}`)}
-            {id === "messages" && signedIn ? <ChatUnreadBadge live={live} /> : null}
-          </Button>
-        ))}
-      </div>
-      <div id="community-tab-panel" role="tabpanel" aria-labelledby={`community-tab-${tab}`}>
+      <div>
         {tab === "feed" ? (
           signedIn ? (
             <div className="mx-auto grid max-w-2xl gap-4 sm:gap-6 lg:max-w-5xl lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
@@ -140,15 +94,31 @@ function CommunityTabs({ signedIn }: { signedIn: boolean }) {
 export default function Community() {
   const { t } = useLanguage();
   const trpc = useTRPC();
+  const [, setLocation] = useLocation();
+  const [, params] = useRoute("/community/:section");
   const account = useQuery(trpc.cfopAccount.me.queryOptions(undefined, { staleTime: 30_000, retry: false }));
+  const signedIn = Boolean(account.data);
+  const tab = communityTabFromPath(params?.section ?? null, signedIn);
+  // Đường dẫn cũ dạng /community?tab=… (thông báo, liên kết đã chia sẻ) chuyển sang đường dẫn mới.
+  useEffect(() => {
+    const old = legacyCommunityTab(window.location.search);
+    if (old) setLocation(communityTabHref(old), { replace: true });
+  }, [setLocation]);
+  if (params?.section && !tab) {
+    return (
+      <div className={pageContainerClass("default")}>
+        <EmptyState title={t("community.profile.notFoundTitle")} />
+      </div>
+    );
+  }
 
   return (
     <div className={pageContainerClass("wide")}>
-      <PageHeader title={t("community.title")} description={t("community.description")} compactOnMobile />
+      <h1 className="sr-only">{t(`community.tab.${tab ?? "feed"}`)}</h1>
       {account.isPending ? (
         <EmptyState flat title={t("community.loading")} />
       ) : (
-        <CommunityTabs signedIn={Boolean(account.data)} />
+        <CommunitySection tab={tab ?? "feed"} signedIn={signedIn} />
       )}
     </div>
   );
