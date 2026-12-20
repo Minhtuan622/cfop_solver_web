@@ -22,7 +22,7 @@ export const alertsWords: Dictionary = {
   "alerts.community.toggle.follow": ["Có người theo dõi hoặc xin theo dõi bạn", "Someone follows you or asks to"],
   "alerts.community.toggle.friend_request": ["Lời mời kết bạn", "Friend requests"],
   "alerts.community.toggle.accepted": ["Lời mời kết bạn hay theo dõi được đồng ý", "Your friend or follow request is accepted"],
-  "alerts.community.toggle.like": ["Lượt thích bài viết", "Likes on your posts"],
+  "alerts.community.toggle.like": ["Lượt thích và chia sẻ bài viết", "Likes and shares of your posts"],
   "alerts.community.toggle.comment": ["Bình luận về bài viết", "Comments on your posts"],
   "alerts.community.toggle.message": ["Tin nhắn mới", "New messages"],
   "alerts.community.toggle.group_invite": ["Lời mời vào nhóm", "Group invites"],

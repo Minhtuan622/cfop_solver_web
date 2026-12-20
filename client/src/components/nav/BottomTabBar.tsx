@@ -8,7 +8,8 @@ import { MoreAccountCard } from "./MoreAccountCard";
 import { CfopAuthDialog, useCfopAccountSession } from "@/features/profile";
 import { SIGN_IN_EVENT } from "@/lib/signInRequest";
 import { MoreSheetNotifications, NotificationSettings, UnreadBadge, useNotificationCenter } from "@/features/alerts";
-import { MORE_GROUPS, PRIMARY_TABS, type NavDestination } from "./navDestinations";
+import { useChatUnreadCount } from "@/features/community/components/ChatMenu";
+import { COMMUNITY, COMMUNITY_MESSAGES, COMMUNITY_SECTIONS, MORE_GROUPS, PRIMARY_TABS, type NavDestination } from "./navDestinations";
 
 // Điện thoại xoay ngang (short): màn thấp nên thanh gọn lại, chỉ còn icon, chữ vẫn đọc được bằng trình đọc màn hình.
 const TAB_CLASS =
@@ -27,6 +28,9 @@ export function BottomTabBar() {
   // Điện thoại không có chuông ở đầu trang: thông báo nằm trong sheet "Thêm", số chưa đọc hiện trên nút "Thêm".
   const notifications = useNotificationCenter(moreOpen);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [communityOpen, setCommunityOpen] = useState(false);
+  // Tin nhắn chưa đọc hiện trên tab Cộng đồng và mục Tin nhắn, vì điện thoại không có nút tin nhắn ở đầu trang.
+  const chatUnread = useChatUnreadCount();
   const setMoreOpen = (next: boolean) => {
     setMoreOpenState(next);
     if (!next && moreOpen) notifications.markAllRead();
@@ -53,7 +57,14 @@ export function BottomTabBar() {
         className="fixed inset-x-2 bottom-2 z-40 flex items-stretch gap-1 rounded-card bg-surface px-1.5 pt-1.5 pb-tabbar-bar short:inset-x-auto short:left-1/2 short:w-[min(30rem,calc(100%-1rem))] short:-translate-x-1/2 short:pt-1"
       >
         {PRIMARY_TABS.map(tab => (
-          <TabLink key={tab.href} tab={tab} active={tab.active(path)} />
+          <TabLink
+            key={tab.href}
+            tab={tab}
+            active={tab.active(path)}
+            // Đang ở Cộng đồng mà bấm lại tab Cộng đồng thì mở danh sách các mục (Bảng tin, Khám phá, Bạn bè…).
+            onReselect={tab.href === COMMUNITY.href && COMMUNITY.active(path) ? () => setCommunityOpen(true) : undefined}
+            badge={tab.href === COMMUNITY.href ? chatUnread : 0}
+          />
         ))}
         <button
           type="button"
@@ -111,6 +122,32 @@ export function BottomTabBar() {
           ))}
         </div>
       </Sheet>
+      <Sheet open={communityOpen} onOpenChange={setCommunityOpen} title={t("nav.community")}>
+        <div className="grid grid-cols-2 gap-2">
+          {COMMUNITY_SECTIONS.map(item => {
+            const Icon = item.icon;
+            const active = item.active(path);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setCommunityOpen(false)}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "flex min-h-14 items-center gap-3 rounded-2xl px-4 text-sm font-semibold",
+                  active ? "bg-primary-soft text-primary" : "bg-surface-2 text-ink"
+                )}
+              >
+                <span className="relative">
+                  <Icon aria-hidden="true" className="text-xl" />
+                  {item.href === COMMUNITY_MESSAGES.href ? <UnreadBadge count={chatUnread} className="-right-3 -top-1.5" /> : null}
+                </span>
+                {t(item.labelKey)}
+              </Link>
+            );
+          })}
+        </div>
+      </Sheet>
       <NotificationSettings center={notifications} open={settingsOpen} onOpenChange={setSettingsOpen} />
       <CfopAuthDialog
         open={session.open}
@@ -137,7 +174,7 @@ export function BottomTabBar() {
   );
 }
 
-function TabLink({ tab, active }: { tab: NavDestination; active: boolean }) {
+function TabLink({ tab, active, onReselect, badge = 0 }: { tab: NavDestination; active: boolean; onReselect?: () => void; badge?: number }) {
   const { t } = useLanguage();
   const [location] = useLocation();
   const Icon = tab.icon;
@@ -145,7 +182,14 @@ function TabLink({ tab, active }: { tab: NavDestination; active: boolean }) {
     <Link
       href={tab.href}
       aria-current={active ? "page" : undefined}
+      aria-haspopup={onReselect ? "dialog" : undefined}
+      aria-label={badge > 0 ? t("nav.tabUnread", { name: t(tab.labelKey), count: badge }) : undefined}
       onClick={event => {
+        if (onReselect) {
+          event.preventDefault();
+          onReselect();
+          return;
+        }
         // Bấm lại tab đang mở: cuộn lên đầu trang như app, không thêm một mục lịch sử trùng.
         if (location.split("?")[0] !== tab.href) return;
         event.preventDefault();
@@ -153,7 +197,10 @@ function TabLink({ tab, active }: { tab: NavDestination; active: boolean }) {
       }}
       className={cn(TAB_CLASS, active ? "bg-canvas text-ink" : "text-muted")}
     >
-      <Icon aria-hidden="true" className="text-xl" />
+      <span className="relative">
+        <Icon aria-hidden="true" className="text-xl" />
+        <UnreadBadge count={badge} className="-right-3 -top-1.5" />
+      </span>
       <span className={TAB_LABEL_CLASS}>{t(tab.labelKey)}</span>
     </Link>
   );

@@ -162,7 +162,7 @@ describe("notification text", () => {
   });
 
   it("opens the right page", () => {
-    expect(notificationHref(item({ kind: "friend_request" }), 5)).toBe("/community?tab=friends");
+    expect(notificationHref(item({ kind: "friend_request" }), 5)).toBe("/community/friends");
     expect(notificationHref(item({ kind: "message", ref: { ...emptyRef, conversationId: 7 } }), 5)).toBe("/community/chat/7");
     expect(notificationHref(item({ kind: "room_invite", ref: { ...emptyRef, roomCode: "ABC123" } }), 5)).toBe("/rooms/ABC123");
     expect(notificationHref(item({ kind: "follow" }), 5)).toBe("/community/u/9");

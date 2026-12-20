@@ -10,7 +10,7 @@ import { feedRelativeTime } from "../lib/feedFormat";
 import { CHAT_POLL_LIVE_MS } from "../lib/useChatEvents";
 import { PersonAvatar } from "./PersonAvatar";
 
-export const CHAT_MESSAGES_HREF = "/community?tab=messages";
+export const CHAT_MESSAGES_HREF = "/community/messages";
 /** Navbar chỉ cần biết sơ số chưa xem; luồng sự kiện của dock tải lại ngay khi có tin. */
 const MENU_POLL_MS = 20_000;
 
@@ -96,4 +96,12 @@ export function ChatMenuButton({ side, align }: { side?: "top" | "right" | "bott
       </DropdownItem>
     </Dropdown>
   );
+}
+
+/** Số tin chưa đọc cho thanh dưới trên điện thoại (chỉ khi đã đăng nhập), vì ở đó không có nút tin nhắn trên đầu trang. */
+export function useChatUnreadCount() {
+  const trpc = useTRPC();
+  const account = useQuery(trpc.cfopAccount.me.queryOptions(undefined, { staleTime: 60_000, retry: false }));
+  const unread = useQuery(trpc.chat.unreadCount.queryOptions(undefined, { enabled: Boolean(account.data), refetchInterval: MENU_POLL_MS, staleTime: 5_000 }));
+  return account.data ? unread.data ?? 0 : 0;
 }

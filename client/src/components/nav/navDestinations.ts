@@ -22,6 +22,11 @@ import {
   ScrollText,
   Trash2,
   Users,
+  Bookmark,
+  Compass,
+  MessageCircle,
+  Newspaper,
+  UsersRound,
 } from "@/components/ui/Icon";
 import type { AccountNavItem } from "@/features/profile/lib/accountNavItems";
 
@@ -53,6 +58,21 @@ export const DAILY = dest("/daily", "nav.daily", exact("/daily"), Calendar3);
 export const ROOMS = dest("/rooms", "nav.rooms", section("/rooms"), Swords);
 export const RANKINGS = dest("/competition", "nav.rankings", section("/competition"), Trophy);
 export const COMMUNITY = dest("/community", "nav.community", section("/community"), Users);
+/** Các mục của trang Cộng đồng, mở từ menu Cộng đồng trên navbar (thay cho hàng tab trong trang). */
+export const COMMUNITY_FEED = dest("/community", "community.tab.feed", exact("/community"), Newspaper);
+export const COMMUNITY_EXPLORE = dest("/community/explore", "community.tab.explore", exact("/community/explore"), Compass);
+export const COMMUNITY_FRIENDS = dest("/community/friends", "community.tab.friends", exact("/community/friends"), Users);
+export const COMMUNITY_GROUPS = dest("/community/groups", "community.tab.groups", exact("/community/groups"), UsersRound);
+export const COMMUNITY_MESSAGES = dest("/community/messages", "community.tab.messages", exact("/community/messages"), MessageCircle);
+export const COMMUNITY_SAVED = dest("/community/saved", "community.tab.saved", exact("/community/saved"), Bookmark);
+export const COMMUNITY_SECTIONS: readonly NavDestination[] = [
+  COMMUNITY_FEED,
+  COMMUNITY_EXPLORE,
+  COMMUNITY_FRIENDS,
+  COMMUNITY_GROUPS,
+  COMMUNITY_MESSAGES,
+  COMMUNITY_SAVED,
+];
 export const WCA = dest("/wca", "nav.wca", section("/wca"), Globe);
 export const ABOUT = dest("/about", "nav.about", exact("/about"), Info);
 export const DONATE = dest("/donate", "nav.donate", exact("/donate"), Heart);
@@ -74,7 +94,13 @@ export type NavGroup = {
   menuLabelKey: string;
   icon: NavIcon;
   items: readonly NavDestination[];
+  /** Nhóm sáng khi đang ở trang này dù không trùng mục nào (vd trang cá nhân hay trang nhóm trong Cộng đồng). */
+  active?: (path: string) => boolean;
 };
+
+export function groupActive(group: NavGroup, path: string) {
+  return group.active ? group.active(path) : group.items.some(item => item.active(path));
+}
 
 /**
  * Toàn bộ các trang, chia nhóm. Navbar (máy tính, máy tính bảng) và sheet "Thêm" (điện thoại) cùng đọc danh sách này,
@@ -84,7 +110,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
   { id: "learn", labelKey: "nav.learn", menuLabelKey: "learn.tabs.label", icon: Puzzle, items: [LEARN_PATH, SOLVE, REVIEW, CATALOG] },
   { id: "practice", labelKey: "nav.group.practice", menuLabelKey: "nav.group.practiceLabel", icon: Timer, items: [TIMER, HISTORY, VIDEO, PLAY] },
   { id: "compete", labelKey: "nav.group.compete", menuLabelKey: "nav.group.competeLabel", icon: Trophy, items: [DAILY, ROOMS, RANKINGS] },
-  { id: "community", labelKey: "nav.community", menuLabelKey: "nav.community", icon: Users, items: [COMMUNITY] },
+  { id: "community", labelKey: "nav.community", menuLabelKey: "nav.community", icon: Users, items: COMMUNITY_SECTIONS, active: section("/community") },
   { id: "wca", labelKey: "nav.group.wca", menuLabelKey: "nav.group.wca", icon: Globe, items: [WCA] },
   { id: "info", labelKey: "nav.info", menuLabelKey: "nav.infoLabel", icon: Info, items: [ABOUT, GUIDE, DONATE, REPORT_BUG, CONTACT, PRIVACY, TERMS, LICENSES, DATA_DELETION] },
 ];

@@ -8,8 +8,9 @@ import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Dropdown, DropdownItem, MENU_ITEM_CLASS } from "@/components/ui/Dropdown";
 import { Input, Textarea } from "@/components/ui/FormControls";
-import { Bookmark, BookmarkCheck, EyeOff, Flag, Flame, Link2, Medal, MessageCircle, MoreHorizontal, Pencil, Pin, PinOff, Send, Share, Share2, Trash2, Trophy } from "@/components/ui/Icon";
+import { Bookmark, BookmarkCheck, EyeOff, Flag, Flame, Link2, Medal, MessageCircle, MoreHorizontal, Pencil, Pin, PinOff, Repost, Send, Share, Share2, Trash2, Trophy } from "@/components/ui/Icon";
 import { PendingButton } from "@/components/ui/StudioUI";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/StudioDialog";
 import { IconButton } from "@/components/ui/StudioButtons";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
@@ -100,6 +101,10 @@ export type FeedPostView = {
   pinned?: boolean;
   /** Người được nhắc tên trong lời nhắn. */
   mentions?: FeedMention[];
+  /** Chia sẻ lại lên trang cá nhân được (bài trên trang cá nhân của tài khoản công khai). */
+  canShare?: boolean;
+  /** Bài gốc của bài chia sẻ lại; null khi bài gốc không còn hay người xem không xem được. */
+  shared?: FeedPostView | null;
 };
 
 const ACHIEVEMENT_ICON = { pb: Trophy, competition: Medal, streak: Flame } as const;
@@ -108,7 +113,7 @@ function AchievementBlock({ achievement }: { achievement: FeedAchievement }) {
   const { language, t } = useLanguage();
   if (achievement.kind === "solve") return <FeedSolveCard solve={achievement} />;
   const parts = feedAchievementParts(achievement, language, t);
-  if (!parts || achievement.kind === "text") return null;
+  if (!parts || achievement.kind === "text" || achievement.kind === "share") return null;
   const Icon = ACHIEVEMENT_ICON[achievement.kind];
   return (
     <div className="flex items-center gap-3 rounded-xl bg-surface-2 p-3">
@@ -128,6 +133,8 @@ type PostActions = {
   onToggleSave: () => void;
   onCopyLink: () => void;
   onShare: () => void;
+  /** Chia sẻ lại lên trang cá nhân; không có ở bài trong nhóm hay bài của tài khoản riêng tư. */
+  onRepost?: () => void;
   /** Chỉ có khi máy hỗ trợ bảng chia sẻ của hệ điều hành (điện thoại). */
   onSystemShare?: () => void;
   /** Không có ở bài của chính mình. */
@@ -176,6 +183,12 @@ function ItemMenu({
             {post.saved ? <BookmarkCheck className="text-base" aria-hidden="true" /> : <Bookmark className="text-base" aria-hidden="true" />}
             {t(post.saved ? "feed.action.unsave" : "feed.action.savePost")}
           </DropdownItem>
+          {post.onRepost ? (
+            <DropdownItem className={MENU_ITEM_CLASS} onSelect={post.onRepost}>
+              <Repost className="text-base" aria-hidden="true" />
+              {t("feed.action.repost")}
+            </DropdownItem>
+          ) : null}
           <DropdownItem className={MENU_ITEM_CLASS} onSelect={post.onShare}>
             <Share2 className="text-base" aria-hidden="true" />
             {t("feed.action.shareToChat")}
@@ -579,6 +592,92 @@ function PostComments({ postId, signedIn }: { postId: number; signedIn: boolean 
   );
 }
 
+/** Bài gốc nằm trong bài chia sẻ lại: tác giả, giờ đăng (mở trang riêng của bài), lời nhắn, thành tích và ảnh. */
+export function SharedPostCard({ post, signedIn }: { post: FeedPostView | null; signedIn: boolean }) {
+  const { t } = useLanguage();
+  if (!post) return <p className="m-0 rounded-xl bg-surface-2 p-3 text-sm text-muted">{t("feed.share.gone")}</p>;
+  return (
+    <div className="flex flex-col gap-3 rounded-xl bg-surface-2 p-3 sm:p-4">
+      <div className="flex items-center gap-2.5">
+        <Link href={`/community/u/${post.author.id}`} className="shrink-0 rounded-full">
+          <PersonAvatar name={post.author.displayName} url={post.author.avatarUrl} className="size-8 text-xs" />
+        </Link>
+        <div className="min-w-0">
+          <Link href={`/community/u/${post.author.id}`} className="block truncate text-sm font-semibold text-ink hover:underline">
+            {post.author.displayName}
+          </Link>
+          <Link href={communityPostHref(post.id)} className="block hover:underline">
+            <PostedTime at={post.createdAt} editedAt={post.editedAt} />
+          </Link>
+        </div>
+      </div>
+      <AchievementBlock achievement={post.achievement} />
+      {post.text ? <p className="m-0 whitespace-pre-line break-words text-sm text-ink"><FeedText text={post.text} mentions={post.mentions} /></p> : null}
+      {post.poll ? <FeedPollBlock postId={post.id} poll={post.poll} signedIn={signedIn} /> : null}
+      <FeedImageGallery images={post.images ?? []} author={post.author.displayName} />
+    </div>
+  );
+}
+
+/** Chia sẻ lại một bài lên trang của mình, kèm vài dòng (nhắc tên và hashtag được). */
+function RepostDialog({ post, onClose }: { post: FeedPostView; onClose: () => void }) {
+  const { t } = useLanguage();
+  const trpc = useTRPC();
+  const queryClient = useQueryClient();
+  const draft = usePostDraft();
+  // Chia sẻ một bài chia sẻ thì xem trước bài gốc, vì bài mới cũng gắn với bài gốc.
+  const original = post.achievement.kind === "share" ? post.shared ?? null : post;
+  const share = useMutation(trpc.feed.share.mutationOptions({
+    onSuccess: () => {
+      toast.success(t("feed.toast.reposted"));
+      void queryClient.invalidateQueries(trpc.feed.pathFilter());
+      onClose();
+    },
+    onError: error => toast.error(errorMessage(error, t)),
+  }));
+  return (
+    <Dialog open onOpenChange={next => { if (!next) onClose(); }}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{t("feed.repost.title")}</DialogTitle>
+          <DialogDescription>{t("feed.repost.detail")}</DialogDescription>
+        </DialogHeader>
+        <form
+          className="flex min-h-0 flex-1 flex-col"
+          onSubmit={event => {
+            event.preventDefault();
+            share.mutate({ postId: post.id, text: draft.text.trim(), mentions: draft.mention.mentionIds() });
+          }}
+        >
+          <div className="flex min-h-0 flex-col gap-3 overflow-y-auto px-4 pb-2 sm:px-6">
+            <div className="relative">
+              <Textarea
+                id={`feed-post-${post.id}-repost`}
+                aria-label={t("feed.repost.label")}
+                placeholder={t("feed.repost.placeholder")}
+                rows={2}
+                maxLength={FEED_TEXT_MAX}
+                autoFocus
+                {...draft.fieldProps}
+                disabled={share.isPending}
+              />
+              <TagSuggestions draft={draft.tags} id={`feed-post-${post.id}-repost-tags`} />
+              <MentionSuggestions draft={draft.mention} id={`feed-post-${post.id}-repost-mentions`} />
+            </div>
+            <SharedPostCard post={original} signedIn />
+          </div>
+          <DialogFooter>
+            <Button type="button" variant="secondary" onClick={onClose} disabled={share.isPending}>{t("common.cancel")}</Button>
+            <PendingButton type="submit" variant="primary" size="md" pending={share.isPending}>
+              {t("feed.repost.submit")}
+            </PendingButton>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 export function FeedPost({ post, signedIn, openComments = false }: { post: FeedPostView; signedIn: boolean; openComments?: boolean }) {
   const { t } = useLanguage();
   const trpc = useTRPC();
@@ -590,6 +689,7 @@ export function FeedPost({ post, signedIn, openComments = false }: { post: FeedP
   const [showComments, setShowComments] = useState(openComments);
   const [saved, setSaved] = useState(post.saved ?? false);
   const [sharing, setSharing] = useState(false);
+  const [reposting, setReposting] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [editing, setEditing] = useState(false);
   const [reporting, setReporting] = useState<ReportTargetType | null>(null);
@@ -684,6 +784,12 @@ export function FeedPost({ post, signedIn, openComments = false }: { post: FeedP
           </Link>
           <span className="flex flex-wrap items-center gap-x-2">
             <PostedTime at={post.createdAt} editedAt={post.editedAt} />
+            {post.achievement.kind === "share" ? (
+              <span className="inline-flex items-center gap-1 text-xs text-muted">
+                <Repost className="text-sm" aria-hidden="true" />
+                {t("feed.share.label")}
+              </span>
+            ) : null}
             {post.pinned ? (
               <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary">
                 <Pin className="text-sm" aria-hidden="true" />
@@ -707,6 +813,7 @@ export function FeedPost({ post, signedIn, openComments = false }: { post: FeedP
               onToggleSave: () => save.mutate({ postId: post.id, saved: !saved }),
               onCopyLink: copyLink,
               onShare: () => setSharing(true),
+              onRepost: post.canShare ? () => setReposting(true) : undefined,
               onSystemShare: canSystemShare ? systemShare : undefined,
               onHide: post.mine || openComments ? undefined : () => hide.mutate({ postId: post.id, hidden: true }),
               pin: post.canPin ? { pinned: post.pinned ?? false, onToggle: () => pin.mutate({ postId: post.id, pinned: !post.pinned }) } : undefined,
@@ -724,6 +831,7 @@ export function FeedPost({ post, signedIn, openComments = false }: { post: FeedP
             {post.text ? <p className="m-0 whitespace-pre-line break-words text-sm text-ink"><FeedText text={post.text} mentions={post.mentions} /></p> : null}
             {post.poll ? <FeedPollBlock postId={post.id} poll={post.poll} signedIn={signedIn} /> : null}
             <FeedImageGallery images={post.images ?? []} author={name} />
+            {post.achievement.kind === "share" ? <SharedPostCard post={post.shared ?? null} signedIn={signedIn} /> : null}
           </>
         )}
       </div>
@@ -751,6 +859,7 @@ export function FeedPost({ post, signedIn, openComments = false }: { post: FeedP
       </div>
 
       {showComments ? <PostComments postId={post.id} signedIn={signedIn} /> : null}
+      {reposting ? <RepostDialog post={post} onClose={() => setReposting(false)} /> : null}
 
       <ConfirmDialog
         open={confirmDelete}

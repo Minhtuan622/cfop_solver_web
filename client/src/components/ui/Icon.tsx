@@ -97,6 +97,9 @@ import {
   Reply as ReplyGlyph,
   X as XGlyph,
   Flame as FlameGlyph,
+  Repeat2 as RepostGlyph,
+  Compass as CompassGlyph,
+  UsersRound as UsersRoundGlyph,
   Minus as MinusGlyph,
   Plus as PlusGlyph,
   ArrowUpRight as ArrowUpRightGlyph,
@@ -234,6 +237,9 @@ export const Reply = icon(ReplyGlyph);
 export const X = icon(XGlyph);
 export const Maximize2 = icon(Maximize2Glyph);
 export const Flame = icon(FlameGlyph);
+export const Repost = icon(RepostGlyph);
+export const Compass = icon(CompassGlyph);
+export const UsersRound = icon(UsersRoundGlyph);
 export const Minus = icon(MinusGlyph);
 export const Plus = icon(PlusGlyph);
 export const ArrowUpRight = icon(ArrowUpRightGlyph);

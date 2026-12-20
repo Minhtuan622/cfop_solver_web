@@ -19,6 +19,7 @@ export function NavOverflowMenu({
   buttonClassName,
   button,
   showChevron,
+  active,
 }: {
   items: readonly AccountNavItem[];
   path: string;
@@ -34,9 +35,11 @@ export function NavOverflowMenu({
   /** Nội dung nút; mặc định là tên nhóm. */
   button?: ReactNode;
   showChevron?: boolean;
+  /** Nhóm đang sáng; mặc định là khi một mục trong nhóm đang mở. */
+  active?: boolean;
 }) {
   const { t } = useLanguage();
-  const anyActive = items.some(item => item.active(path));
+  const anyActive = active ?? items.some(item => item.active(path));
 
   return (
     <Dropdown

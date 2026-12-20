@@ -147,6 +147,7 @@ function Router() {
         <Route path="/community/chat/:conversationId" component={CommunityChat} />
         <Route path="/community/p/:postId" component={CommunityPost} />
         <Route path="/community/tag/:tag" component={CommunityTag} />
+        <Route path="/community/:section" component={Community} />
         <Route path="/community" component={Community} />
         <Route path="/admin" component={Admin} />
         <Route path="/records">

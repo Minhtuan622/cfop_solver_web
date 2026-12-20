@@ -19,6 +19,7 @@ export const NOTIFICATION_KINDS = [
   "group_event",
   "event_reminder",
   "event_update",
+  "share",
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 
@@ -39,6 +40,7 @@ export function toggleOf(kind: NotificationKind): NotificationToggle {
   if (kind === "chat_mention") return "mention";
   if (kind === "reply") return "comment";
   if (kind === "post_mention") return "mention";
+  if (kind === "share") return "like";
   if (kind === "event_reminder" || kind === "event_update") return "group_event";
   return kind;
 }
@@ -57,6 +59,7 @@ export function notificationGroupKey(kind: NotificationKind, actorId: number, re
     case "reply":
     case "mention":
     case "post_mention":
+    case "share":
     case "message":
     case "chat_mention":
     case "group_invite":
@@ -117,25 +120,26 @@ export function notificationHref(item: Pick<NotificationItem, "kind" | "actor" |
   switch (item.kind) {
     case "follow_request":
     case "friend_request":
-      return "/community?tab=friends";
+      return "/community/friends";
     case "like":
     case "comment":
     case "reply":
     case "mention":
     case "post_mention":
+    case "share":
       if (item.ref.postId) return `/community/p/${item.ref.postId}`;
       if (item.ref.postGroupId) return `/community/g/${item.ref.postGroupId}`;
       return item.kind === "mention" || item.kind === "post_mention" || item.kind === "reply" ? `/community/u/${item.ref.postAuthorId ?? item.actor.id}` : `/community/u/${viewerId}`;
     case "message":
     case "chat_mention":
-      return item.ref.conversationId ? `/community/chat/${item.ref.conversationId}` : "/community?tab=messages";
+      return item.ref.conversationId ? `/community/chat/${item.ref.conversationId}` : "/community/messages";
     case "group_invite":
     case "group_event":
     case "event_reminder":
     case "event_update":
-      return item.ref.groupId ? `/community/g/${item.ref.groupId}` : "/community?tab=groups";
+      return item.ref.groupId ? `/community/g/${item.ref.groupId}` : "/community/groups";
     case "room_invite":
-      return item.ref.roomCode ? `/rooms/${item.ref.roomCode}` : "/community?tab=friends";
+      return item.ref.roomCode ? `/rooms/${item.ref.roomCode}` : "/community/friends";
     case "report_done":
       return "/community";
     default:
@@ -172,6 +176,9 @@ export function notificationSentence(item: Pick<NotificationItem, "kind" | "coun
     case "mention":
       if (others > 0) return en ? `${name} and others mentioned you ${item.count} times in comments.` : `${name} và mọi người đã nhắc đến bạn ${item.count} lần trong bình luận.`;
       return en ? `${name} mentioned you in a comment.` : `${name} đã nhắc đến bạn trong một bình luận.`;
+    case "share":
+      if (others > 0) return en ? `${name} and ${others} others shared your post.` : `${name} và ${others} người khác đã chia sẻ bài viết của bạn.`;
+      return en ? `${name} shared your post.` : `${name} đã chia sẻ bài viết của bạn.`;
     case "post_mention":
       return en ? `${name} mentioned you in a post.` : `${name} đã nhắc đến bạn trong một bài viết.`;
     case "message":

@@ -65,6 +65,8 @@ import {
   suggestFeedTags,
   type FeedPostRow,
   type FeedTagCount,
+  findSocialAccount,
+  listTopFeedPostIds,
 } from "../db";
 import { shareRecord } from "../services/feedAchievements";
 import { FEED_IMAGE_INVALID_MESSAGE, FEED_IMAGE_TOO_LARGE_MESSAGE, checkFeedImage, feedImageUrl, newFeedImageToken } from "../services/feedImage";
@@ -86,6 +88,8 @@ const COMMENT_NOT_FOUND = "Bình luận này không còn nữa.";
 const NOT_YOURS = "Bạn không có quyền xoá mục này.";
 const EDIT_NOT_YOURS = "Bạn chỉ sửa được bài và bình luận của mình.";
 const EMPTY_POST = "Hãy viết gì đó hoặc thêm ảnh trước khi đăng.";
+const SHARE_GROUP_POST = "Bài trong nhóm chỉ xem được trong nhóm nên không chia sẻ lại được.";
+const SHARE_PRIVATE_POST = "Bài của tài khoản riêng tư không chia sẻ lại được.";
 const TOO_MANY_IMAGES = "Mỗi bài có tối đa 4 ảnh.";
 const POLL_OPTIONS_INVALID = "Bình chọn cần từ 2 đến 4 lựa chọn khác nhau.";
 const POLL_NOT_FOUND = "Bài này không có bình chọn đó.";
@@ -119,10 +123,31 @@ async function trendingTags(now = Date.now()): Promise<FeedTagCount[]> {
   return trendingLoad;
 }
 
+const TOP_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
+const TOP_LIMIT = 10;
+let topCache: { at: number; ids: number[] } | null = null;
+let topLoad: Promise<number[]> | null = null;
+
+/** id bài nổi bật trong tuần, giữ 10 phút như hashtag thịnh hành; mỗi người xem vẫn chỉ thấy bài mình xem được. */
+async function topPostIds(now = Date.now()): Promise<number[]> {
+  if (topCache && now - topCache.at < TRENDING_CACHE_MS) return topCache.ids;
+  topLoad ??= listTopFeedPostIds(new Date(now - TOP_WINDOW_MS), TOP_LIMIT)
+    .then(ids => {
+      topCache = { at: Date.now(), ids };
+      return ids;
+    })
+    .finally(() => {
+      topLoad = null;
+    });
+  return topLoad;
+}
+
 /** Cho test: xoá bộ nhớ hashtag thịnh hành. */
 export function resetTrendingTagsCache() {
   trendingCache = null;
   trendingLoad = null;
+  topCache = null;
+  topLoad = null;
 }
 const cursorInput = z.object({ cursor: z.number().int().positive().nullish() });
 const postInput = z.object({ postId: z.number().int().positive() });
@@ -170,8 +195,8 @@ function presentImages(images: { id: number; token: string; width: number; heigh
   return images.map(image => ({ id: image.id, url: feedImageUrl(image.token), width: image.width, height: image.height }));
 }
 
-function present(rows: FeedPostRow[], viewerId: number | null, groupModerator = false) {
-  return rows.map(row => ({
+function presentOne(row: FeedPostRow, viewerId: number | null, groupModerator: boolean) {
+  return {
     id: row.id,
     author: row.author,
     achievement: parseFeedAchievement(row.kind, row.details),
@@ -195,10 +220,31 @@ function present(rows: FeedPostRow[], viewerId: number | null, groupModerator = 
     canPin: viewerId === row.author.id && row.groupId === null,
     pinned: false,
     mentions: row.mentions,
-  }));
+    // Chia sẻ lại được bài trên trang cá nhân, trừ bài của tài khoản riêng tư (của chính mình thì được).
+    canShare: row.groupId === null && (!row.author.isPrivate || viewerId === row.author.id),
+  };
 }
 
-function page(rows: ReturnType<typeof present>, limit: number) {
+type PresentedPost = ReturnType<typeof presentOne> & {
+  /** Bài gốc của bài chia sẻ lại; null khi bài gốc đã xoá hay người xem không xem được. */
+  shared?: ReturnType<typeof presentOne> | null;
+};
+
+function present(rows: FeedPostRow[], viewerId: number | null, groupModerator = false): PresentedPost[] {
+  return rows.map(row => presentOne(row, viewerId, groupModerator));
+}
+
+/** Như present, kèm bài gốc của các bài chia sẻ lại, lấy gộp một lần theo quyền xem của người xem. */
+async function presentPosts(rows: FeedPostRow[], viewerId: number | null, groupModerator = false): Promise<PresentedPost[]> {
+  const posts = present(rows, viewerId, groupModerator);
+  const ids = [...new Set(posts.flatMap(post => (post.achievement.kind === "share" ? [post.achievement.postId] : [])))];
+  if (!ids.length) return posts;
+  const originals = await listFeedPosts({ kind: "posts", viewerId, postIds: ids }, null, ids.length);
+  const byId = new Map(originals.map(row => [row.id, presentOne(row, viewerId, false)]));
+  return posts.map(post => (post.achievement.kind === "share" ? { ...post, shared: byId.get(post.achievement.postId) ?? null } : post));
+}
+
+function page(rows: PresentedPost[], limit: number) {
   return { posts: rows, nextCursor: rows.length === limit ? rows[rows.length - 1]!.id : null };
 }
 
@@ -208,7 +254,7 @@ async function pinnedPostOf(accountId: number, viewerId: number | null) {
   if (postId === null) return null;
   const row = (await listFeedPosts({ kind: "post", viewerId, postId }, null, 1))[0];
   if (!row || row.author.id !== accountId || row.groupId !== null) return null;
-  return present([row], viewerId)[0]!;
+  return (await presentPosts([row], viewerId))[0]!;
 }
 
 async function requireVisiblePost(postId: number, viewerId: number | null) {
@@ -289,13 +335,13 @@ export const feedRouter = router({
   /** Bảng tin: bài của mình, bạn bè và người mình theo dõi. */
   home: cfopAccountProcedure.input(cursorInput).query(async ({ ctx, input }) => {
     const viewerId = ctx.cfopAccount.id;
-    return page(present(await listFeedPosts({ kind: "home", viewerId }, input.cursor ?? null, PAGE), viewerId), PAGE);
+    return page(await presentPosts(await listFeedPosts({ kind: "home", viewerId }, input.cursor ?? null, PAGE), viewerId), PAGE);
   }),
 
   /** Khám phá: bài công khai của mọi người, ai cũng xem được (kể cả chưa đăng nhập). */
   explore: publicProcedure.input(cursorInput).query(async ({ ctx, input }) => {
     const viewerId = ctx.cfopAccount?.id ?? null;
-    return page(present(await listFeedPosts({ kind: "explore", viewerId }, input.cursor ?? null, PAGE), viewerId), PAGE);
+    return page(await presentPosts(await listFeedPosts({ kind: "explore", viewerId }, input.cursor ?? null, PAGE), viewerId), PAGE);
   }),
 
   /** Bài của một người trên trang cá nhân, theo quyền riêng tư của họ. */
@@ -304,7 +350,7 @@ export const feedRouter = router({
     .query(async ({ ctx, input }) => {
       const viewerId = ctx.cfopAccount?.id ?? null;
       const cursor = input.cursor ?? null;
-      const result = page(present(await listFeedPosts({ kind: "account", viewerId, accountId: input.accountId }, cursor, PAGE), viewerId), PAGE);
+      const result = page(await presentPosts(await listFeedPosts({ kind: "account", viewerId, accountId: input.accountId }, cursor, PAGE), viewerId), PAGE);
       if (cursor !== null) return result;
       // Trang đầu: bài ghim đứng trên cùng và không lặp lại ở chỗ cũ trong danh sách.
       const pinned = await pinnedPostOf(input.accountId, viewerId);
@@ -322,13 +368,13 @@ export const feedRouter = router({
       const role = viewerId === null ? null : await groupRole(group.id, viewerId);
       if (group.joinPolicy !== "open" && !role) throw new TRPCError({ code: "FORBIDDEN", message: MEMBERS_ONLY });
       const rows = await listFeedPosts({ kind: "group", viewerId, groupId: group.id }, input.cursor ?? null, PAGE);
-      return page(present(rows, viewerId, canManageGroup(role)), PAGE);
+      return page(await presentPosts(rows, viewerId, canManageGroup(role)), PAGE);
     }),
 
   /** Bài mình đã lưu, bài lưu gần đây nhất ở trên (theo thứ tự bài). */
   saved: cfopAccountProcedure.input(cursorInput).query(async ({ ctx, input }) => {
     const viewerId = ctx.cfopAccount.id;
-    return page(present(await listFeedPosts({ kind: "saved", viewerId }, input.cursor ?? null, PAGE), viewerId), PAGE);
+    return page(await presentPosts(await listFeedPosts({ kind: "saved", viewerId }, input.cursor ?? null, PAGE), viewerId), PAGE);
   }),
 
   /** Bài có một hashtag mà người xem đọc được, ở trang cá nhân hay trong nhóm. */
@@ -338,7 +384,7 @@ export const feedRouter = router({
       const viewerId = ctx.cfopAccount?.id ?? null;
       const tag = normalizeFeedTag(input.tag);
       if (!isFeedTag(tag)) return { posts: [], nextCursor: null };
-      return page(present(await listFeedPosts({ kind: "tag", viewerId, tag }, input.cursor ?? null, PAGE), viewerId), PAGE);
+      return page(await presentPosts(await listFeedPosts({ kind: "tag", viewerId, tag }, input.cursor ?? null, PAGE), viewerId), PAGE);
     }),
 
   /** Tìm bài theo chữ trong lời nhắn, trong những bài người xem đọc được. */
@@ -350,11 +396,22 @@ export const feedRouter = router({
       const query = input.query.replace(/\s+/g, " ").trim();
       if (query.length < FEED_SEARCH_MIN) return { posts: [], nextCursor: null };
       const floorId = await searchFloorPostId();
-      return page(present(await listFeedPosts({ kind: "search", viewerId, query, floorId }, input.cursor ?? null, PAGE), viewerId), PAGE);
+      return page(await presentPosts(await listFeedPosts({ kind: "search", viewerId, query, floorId }, input.cursor ?? null, PAGE), viewerId), PAGE);
     }),
 
   /** Hashtag được dùng nhiều nhất trong các bài công khai 7 ngày qua. */
   trendingTags: publicProcedure.query(async () => ({ tags: await trendingTags() })),
+
+  /** Bài nổi bật trong tuần cho tab Khám phá, theo thứ tự điểm. */
+  top: publicProcedure.query(async ({ ctx }) => {
+    const viewerId = ctx.cfopAccount?.id ?? null;
+    const ids = await topPostIds();
+    if (!ids.length) return { posts: [] };
+    const rows = await listFeedPosts({ kind: "posts", viewerId, postIds: ids }, null, ids.length);
+    const order = new Map(ids.map((id, index) => [id, index]));
+    rows.sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
+    return { posts: await presentPosts(rows, viewerId) };
+  }),
 
   /** Gợi ý hashtag khi gõ "#" trong ô viết bài. */
   tagSuggest: cfopAccountProcedure
@@ -390,7 +447,7 @@ export const feedRouter = router({
     const viewerId = ctx.cfopAccount?.id ?? null;
     const row = (await listFeedPosts({ kind: "post", viewerId, postId: input.postId }, null, 1))[0];
     if (!row) throw new TRPCError({ code: "NOT_FOUND", message: POST_NOT_FOUND });
-    return present([row], viewerId)[0]!;
+    return (await presentPosts([row], viewerId))[0]!;
   }),
 
   /** Lưu hay bỏ lưu một bài mình xem được. */
@@ -421,7 +478,7 @@ export const feedRouter = router({
       if (!input.text && (input.poll || (!input.images.length && !input.solve))) throw new TRPCError({ code: "BAD_REQUEST", message: EMPTY_POST });
       const images = prepareImages(input.images);
       if (input.groupId && !(await groupRole(input.groupId, me))) throw new TRPCError({ code: "FORBIDDEN", message: JOIN_TO_POST });
-      if ((await countFeedPostsSince(me, ["text", "solve"], new Date(Date.now() - 24 * 60 * 60 * 1000))) >= MAX_TEXT_POSTS_PER_DAY)
+      if ((await countFeedPostsSince(me, ["text", "solve", "share"], new Date(Date.now() - 24 * 60 * 60 * 1000))) >= MAX_TEXT_POSTS_PER_DAY)
         throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: "Bạn đã đăng quá nhiều bài hôm nay. Hãy thử lại vào ngày mai." });
       const id = await insertFeedPost({
         accountId: me,
@@ -442,6 +499,37 @@ export const feedRouter = router({
         throw error;
       }
       await mentionInPost({ id, accountId: me, groupId: input.groupId ?? null }, input.text, input.mentions, []);
+      return { id };
+    }),
+
+  /**
+   * Chia sẻ lại một bài lên trang cá nhân của mình, kèm vài dòng nếu muốn. Chia sẻ một bài chia sẻ thì
+   * gắn với bài gốc của nó. Bài trong nhóm và bài của tài khoản riêng tư không chia sẻ được.
+   */
+  share: cfopAccountProcedure
+    .input(postInput.extend({ text: postText, mentions: mentionIds }))
+    .use(feedWrite)
+    .mutation(async ({ ctx, input }) => {
+      const me = ctx.cfopAccount.id;
+      await requireVisiblePost(input.postId, me);
+      const target = await findFeedPost(input.postId);
+      if (!target) throw new TRPCError({ code: "NOT_FOUND", message: POST_NOT_FOUND });
+      const achievement = parseFeedAchievement(target.kind, target.details);
+      const rootId = achievement.kind === "share" ? achievement.postId : target.id;
+      if (rootId !== target.id) await requireVisiblePost(rootId, me);
+      const root = rootId === target.id ? target : await findFeedPost(rootId);
+      if (!root || root.hiddenAt) throw new TRPCError({ code: "NOT_FOUND", message: POST_NOT_FOUND });
+      if (root.groupId !== null) throw new TRPCError({ code: "BAD_REQUEST", message: SHARE_GROUP_POST });
+      if (root.accountId !== me && (await findSocialAccount(root.accountId))?.isPrivate)
+        throw new TRPCError({ code: "BAD_REQUEST", message: SHARE_PRIVATE_POST });
+      if ((await countFeedPostsSince(me, ["text", "solve", "share"], new Date(Date.now() - 24 * 60 * 60 * 1000))) >= MAX_TEXT_POSTS_PER_DAY)
+        throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: "Bạn đã đăng quá nhiều bài hôm nay. Hãy thử lại vào ngày mai." });
+      const id = await insertFeedPost({ accountId: me, kind: "share", details: { postId: root.id }, text: input.text, dedupeKey: null, groupId: null });
+      if (id === null) throw new TRPCError({ code: "INTERNAL_SERVER_ERROR" });
+      await replaceFeedTags(id, extractFeedTags(input.text));
+      await mentionInPost({ id, accountId: me, groupId: null }, input.text, input.mentions, []);
+      if (root.accountId !== me)
+        queueNotification({ kind: "share", actorId: me, recipients: [root.accountId], refId: root.id, snippet: input.text, ref: { postId: root.id, postGroupId: null, postAuthorId: root.accountId } });
       return { id };
     }),
 
