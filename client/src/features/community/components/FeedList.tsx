@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import type { FeedSolveDetails } from "@shared/feed";
@@ -22,6 +22,7 @@ import { readPostDraft, TagSuggestions, TrendingTags, usePostDraft, writePostDra
 import { MentionSuggestions } from "./FeedMentions";
 import { useDebounced } from "./FeedMentions";
 import { FriendSuggestions } from "./FriendSuggestions";
+import { TODAY_INTERLUDES } from "./FeedToday";
 
 export type FeedSource =
   | { kind: "home" }
@@ -173,6 +174,7 @@ export function FeedList({
   signedIn,
   excludeIds,
   hideEmpty = false,
+  interludes = [],
 }: {
   source: FeedSource;
   signedIn: boolean;
@@ -180,6 +182,8 @@ export function FeedList({
   excludeIds?: ReadonlySet<number>;
   /** Không có bài thì không hiện gì, để phần bên dưới thế chỗ. */
   hideEmpty?: boolean;
+  /** Thẻ chen giữa bài, mỗi thẻ sau bài thứ `after`; bài ít hơn thì thẻ còn lại nằm cuối danh sách. */
+  interludes?: readonly { after: number; node: ReactNode }[];
 }) {
   const { t } = useLanguage();
   const feed = useFeedQuery(source);
@@ -197,7 +201,15 @@ export function FeedList({
   }
   return (
     <div className="flex flex-col gap-3 sm:gap-4">
-      {posts.map(post => <FeedPost key={post.id} post={post} signedIn={signedIn} hideGroup={source.kind === "group"} />)}
+      {posts.map((post, index) => (
+        <Fragment key={post.id}>
+          <FeedPost post={post} signedIn={signedIn} hideGroup={source.kind === "group"} />
+          {interludes.filter(item => item.after === index + 1).map(item => <Fragment key={`after-${item.after}`}>{item.node}</Fragment>)}
+        </Fragment>
+      ))}
+      {!feed.hasNextPage
+        ? interludes.filter(item => item.after > posts.length).map(item => <Fragment key={`after-${item.after}`}>{item.node}</Fragment>)
+        : null}
       {feed.hasNextPage ? (
         <Button
           type="button"
@@ -229,7 +241,8 @@ export function HomeFeed() {
   return (
     <>
       {lonely ? <FriendSuggestions limit={3} /> : null}
-      <FeedList source={{ kind: "home" }} signedIn hideEmpty />
+      <FeedList source={{ kind: "home" }} signedIn hideEmpty interludes={TODAY_INTERLUDES} />
+      {homeDone && !homeIds.size ? TODAY_INTERLUDES.map(item => <Fragment key={item.after}>{item.node}</Fragment>) : null}
       {homeDone ? (
         <section aria-labelledby="feed-suggested-title" className="flex flex-col gap-3">
           <div className="mt-1 px-1">
