@@ -2,14 +2,23 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation, useRoute } from "wouter";
 import { PROVINCE_ABROAD, provinceName } from "@shared/provinces";
 import { Button } from "@/components/ui/Button";
-import { Calendar3, GeoAlt, Lock } from "@/components/ui/Icon";
+import { Calendar3, GeoAlt, Lock, Users } from "@/components/ui/Icon";
 import { EmptyState, StatusFeedback, pageContainerClass } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { communityChatHref, FeedList, MessageButton, openChat, RelationshipActions, useChatDock } from "@/features/community";
+import { communityChatHref, FeedList, MessageButton, openChat, PersonAvatar, RelationshipActions, useChatDock } from "@/features/community";
 import { ProfileIdentity, profileChipClass, WcaPrTiles } from "@/features/profile";
 import { errorMessage } from "@/lib/apiError";
 import { requestSignIn } from "@/lib/signInRequest";
 import { useTRPC } from "@/lib/trpc";
+
+/** "Bạn chung: Lan, Huy và 3 người khác" gọn trong một câu. */
+function mutualSentence(names: string[], total: number, kind: "friends", t: ReturnType<typeof useLanguage>["t"]) {
+  const shown = names.join(", ");
+  const rest = total - names.length;
+  return rest > 0
+    ? t(`community.profile.mutual.${kind}More`, { names: shown, count: rest })
+    : t(`community.profile.mutual.${kind}`, { names: shown });
+}
 
 function isNotFound(error: unknown) {
   return (error as { data?: { code?: unknown } } | null)?.data?.code === "NOT_FOUND";
@@ -118,6 +127,39 @@ export default function CommunityProfile() {
                 </div>
               ))}
             </dl>
+          ) : null}
+          {details?.mutual && (details.mutual.friendCount > 0 || details.mutual.groupCount > 0) ? (
+            <div className="mt-4 flex flex-col gap-2 text-sm text-muted">
+              {details.mutual.friendCount > 0 ? (
+                <p className="m-0 flex items-center gap-2">
+                  <span aria-hidden="true" className="flex shrink-0 -space-x-2">
+                    {details.mutual.friends.map(friend => (
+                      <PersonAvatar key={friend.id} name={friend.displayName} url={friend.avatarUrl} className="size-7 text-[0.65rem]" />
+                    ))}
+                  </span>
+                  <span className="min-w-0">
+                    {mutualSentence(details.mutual.friends.map(friend => friend.displayName), details.mutual.friendCount, "friends", t)}
+                  </span>
+                </p>
+              ) : null}
+              {details.mutual.groupCount > 0 ? (
+                <p className="m-0 flex items-center gap-2">
+                  <Users className="shrink-0 text-base" aria-hidden="true" />
+                  <span className="min-w-0">
+                    {t("community.profile.sharedGroups")}{" "}
+                    {details.mutual.groups.map((group, index) => (
+                      <span key={group.id}>
+                        {index ? ", " : ""}
+                        <Link href={`/community/g/${group.id}`} className="font-semibold text-ink hover:underline">{group.name}</Link>
+                      </span>
+                    ))}
+                    {details.mutual.groupCount > details.mutual.groups.length
+                      ? ` ${t("community.profile.andMoreGroups", { count: details.mutual.groupCount - details.mutual.groups.length })}`
+                      : ""}
+                  </span>
+                </p>
+              ) : null}
+            </div>
           ) : null}
         </section>
         {wca.data ? (

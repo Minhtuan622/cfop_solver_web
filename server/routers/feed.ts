@@ -46,6 +46,7 @@ import {
   replaceFeedImages,
   updateFeedComment,
   setFeedPostMentions,
+  listFeedReactors,
   updateFeedPostText,
   setFeedReaction,
   insertFeedPoll,
@@ -278,6 +279,12 @@ async function mentionInPost(post: { id: number; accountId: number; groupId: num
   }
 }
 
+/** Con trỏ dạng mốc thời gian, hai chấm, id của trang trước; chuỗi lạ thì coi như trang đầu. */
+function parseReactorCursor(raw: string | null | undefined) {
+  const match = /^(\d{1,15}):(\d{1,10})$/.exec(raw ?? "");
+  return match ? { at: new Date(Number(match[1])), id: Number(match[2]) } : null;
+}
+
 export const feedRouter = router({
   /** Bảng tin: bài của mình, bạn bè và người mình theo dõi. */
   home: cfopAccountProcedure.input(cursorInput).query(async ({ ctx, input }) => {
@@ -367,6 +374,15 @@ export const feedRouter = router({
       if (input.hidden) await requireVisiblePost(input.postId, ctx.cfopAccount.id);
       await setFeedHidden(ctx.cfopAccount.id, input.postId, input.hidden);
       return { hidden: input.hidden };
+    }),
+
+  /** Ai đã thả cảm xúc cho một bài mình xem được, lọc theo một loại nếu muốn. */
+  reactors: publicProcedure
+    .input(postInput.extend({ reaction: z.enum(FEED_REACTIONS).nullish(), cursor: z.string().max(40).nullish() }))
+    .query(async ({ ctx, input }) => {
+      const viewerId = ctx.cfopAccount?.id ?? null;
+      await requireVisiblePost(input.postId, viewerId);
+      return listFeedReactors(input.postId, viewerId, input.reaction ?? null, parseReactorCursor(input.cursor));
     }),
 
   /** Một bài, mở bằng đường dẫn chia sẻ; không xem được thì coi như không có. */

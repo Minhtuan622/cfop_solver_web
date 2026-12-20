@@ -90,6 +90,17 @@ describe("feed lists", () => {
   });
 });
 
+describe("who reacted", () => {
+  it("lists people who reacted to a post the viewer can see", async () => {
+    mocked.findVisibleFeedPost.mockResolvedValue({ id: 1, accountId: 5 } as never);
+    mocked.listFeedReactors.mockResolvedValue({ people: [], nextCursor: null });
+    await caller(9).feed.reactors({ postId: 1, reaction: "haha", cursor: "1734600000000:7" });
+    expect(mocked.listFeedReactors).toHaveBeenCalledWith(1, 9, "haha", { at: new Date(1734600000000), id: 7 });
+    mocked.findVisibleFeedPost.mockResolvedValue(null);
+    await expect(caller(9).feed.reactors({ postId: 1 })).rejects.toMatchObject({ code: "NOT_FOUND" });
+  });
+});
+
 describe("writing posts", () => {
   it("posts trimmed text", async () => {
     mocked.insertFeedPost.mockResolvedValue(12);

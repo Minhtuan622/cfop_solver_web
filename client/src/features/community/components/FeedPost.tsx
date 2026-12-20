@@ -747,7 +747,7 @@ export function FeedPost({ post, signedIn, openComments = false }: { post: FeedP
           {t("feed.action.comment")}
           {post.commentCount ? <span className="tabular-nums">{post.commentCount}</span> : null}
         </Button>
-        <ReactionSummary counts={reaction.counts} />
+        <ReactionSummary postId={post.id} counts={reaction.counts} />
       </div>
 
       {showComments ? <PostComments postId={post.id} signedIn={signedIn} /> : null}

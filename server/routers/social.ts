@@ -28,6 +28,8 @@ import {
   listOutgoingFriendRequests,
   listPendingFollowRequests,
   mutualFriendCounts,
+  mutualFriendsPreview,
+  sharedGroups,
   relationBetween,
   relationsWith,
   saveFollow,
@@ -100,6 +102,16 @@ async function reportTargetAuthor(targetType: "account" | "post" | "comment" | "
   return (await findVisibleFeedPost(comment.postId, viewerId)) ? comment.accountId : null;
 }
 
+/** Bạn chung và nhóm chung giữa người xem và chủ trang cá nhân. */
+async function mutualWith(viewerId: number, otherId: number) {
+  const [counts, friends, groups] = await Promise.all([
+    mutualFriendCounts(viewerId, [otherId]),
+    mutualFriendsPreview(viewerId, otherId),
+    sharedGroups(viewerId, otherId),
+  ]);
+  return { friendCount: counts.get(otherId) ?? 0, friends, groupCount: groups.count, groups: groups.groups };
+}
+
 export const socialRouter = router({
   /**
    * Hồ sơ một người như người xem thấy. Người chặn mình thì coi như không tồn tại;
@@ -129,6 +141,7 @@ export const socialRouter = router({
       province: account.province,
       createdAt: account.createdAt,
       counts: await socialCounts(account.id),
+      mutual: viewerId !== null && !self ? await mutualWith(viewerId, account.id) : null,
     };
   }),
 

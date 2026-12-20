@@ -484,3 +484,15 @@ export async function createReport(values: { reporterId: number; targetType: Rep
   const db = await requireDb();
   await db.insert(cfopSocialReports).values(values);
 }
+
+/** Vài người bạn chung giữa hai người (bỏ tài khoản bị khoá), cho trang cá nhân; đếm tổng bằng mutualFriendCounts. */
+export async function mutualFriendsPreview(viewerId: number, otherId: number, limit = 3): Promise<SocialPerson[]> {
+  const db = await requireDb();
+  const theirs = db.select({ friendId: cfopSocialFriendships.friendId }).from(cfopSocialFriendships)
+    .where(eq(cfopSocialFriendships.accountId, otherId));
+  return db.select(socialPersonSelect).from(cfopSocialFriendships)
+    .innerJoin(cfopAccounts, eq(cfopAccounts.id, cfopSocialFriendships.friendId))
+    .where(and(eq(cfopSocialFriendships.accountId, viewerId), inArray(cfopSocialFriendships.friendId, theirs), isNull(cfopAccounts.lockedAt)))
+    .orderBy(desc(cfopSocialFriendships.createdAt))
+    .limit(limit);
+}

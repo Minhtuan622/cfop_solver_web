@@ -7,8 +7,9 @@ vi.mock("./db", async () => {
   const chat = await vi.importActual<typeof import("./db/chat")>("./db/chat");
   const admin = await vi.importActual<typeof import("./db/admin")>("./db/admin");
   const feed = await vi.importActual<typeof import("./db/feed")>("./db/feed");
+  const groups = await vi.importActual<typeof import("./db/groups")>("./db/groups");
   const mocked = Object.fromEntries(
-    Object.entries({ ...feed, ...admin, ...chat, ...notifications, ...actual }).map(([key, value]) => [key, typeof value === "function" ? vi.fn() : value])
+    Object.entries({ ...groups, ...feed, ...admin, ...chat, ...notifications, ...actual }).map(([key, value]) => [key, typeof value === "function" ? vi.fn() : value])
   );
   return mocked;
 });
@@ -52,6 +53,9 @@ beforeEach(() => {
   mocked.areFriends.mockResolvedValue(false);
   mocked.findFriendRequest.mockResolvedValue(null);
   mocked.socialCounts.mockResolvedValue({ followers: 3, following: 2, friends: 1 });
+  mocked.mutualFriendCounts.mockResolvedValue(new Map());
+  mocked.mutualFriendsPreview.mockResolvedValue([]);
+  mocked.sharedGroups.mockResolvedValue({ count: 0, groups: [] });
 });
 
 describe("social profile", () => {
@@ -60,6 +64,17 @@ describe("social profile", () => {
     const profile = await caller(null).social.profile({ accountId: 5 });
     expect(profile.limited).toBe(false);
     expect(profile).toMatchObject({ bio: "Giải 3x3", counts: { followers: 3 } });
+  });
+
+  it("shows friends and groups shared with the viewer", async () => {
+    mocked.findSocialAccount.mockResolvedValue(account(5));
+    mocked.mutualFriendCounts.mockResolvedValue(new Map([[5, 4]]));
+    mocked.mutualFriendsPreview.mockResolvedValue([{ id: 7, displayName: "Lan", avatarUrl: "", wcaId: null, isPrivate: false }]);
+    mocked.sharedGroups.mockResolvedValue({ count: 2, groups: [{ id: 10, name: "CLB Sài Gòn" }] });
+    const profile = await caller(9).social.profile({ accountId: 5 });
+    expect(profile).toMatchObject({ mutual: { friendCount: 4, friends: [{ id: 7 }], groupCount: 2, groups: [{ id: 10, name: "CLB Sài Gòn" }] } });
+    expect(mocked.mutualFriendsPreview).toHaveBeenCalledWith(9, 5);
+    expect(await caller(null).social.profile({ accountId: 5 })).toMatchObject({ mutual: null });
   });
 
   it("only shows name and avatar of a private account to strangers", async () => {

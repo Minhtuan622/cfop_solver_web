@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import type { FeedSolveDetails } from "@shared/feed";
 import { FEED_TEXT_MAX } from "@shared/feed";
@@ -14,7 +14,7 @@ import { FeedPost } from "./FeedPost";
 import { FeedImagePicker, draftPayload, type DraftImage } from "./FeedImages";
 import { PollDraftEditor, PollToggle, pollPayload, pollReady } from "./FeedPoll";
 import { SolveDraftPicker, SolveToggle } from "./FeedSolve";
-import { TagSuggestions, TrendingTags, usePostDraft } from "./FeedTags";
+import { readPostDraft, TagSuggestions, TrendingTags, usePostDraft, writePostDraft } from "./FeedTags";
 import { MentionSuggestions } from "./FeedMentions";
 import { useDebounced } from "./FeedMentions";
 
@@ -29,11 +29,25 @@ export type FeedSource =
 
 /** Ô viết bài (lời nhắn và tối đa 4 ảnh), đặt trên đầu bảng tin; có groupId thì đăng vào nhóm đó. */
 export function FeedComposer({ groupId }: { groupId?: number } = {}) {
+  const trpc = useTRPC();
+  const me = useQuery(trpc.cfopAccount.me.queryOptions(undefined, { staleTime: 30_000, retry: false }));
+  const draftKey = me.data ? `${me.data.id}:${groupId ?? "home"}` : null;
+  return draftKey ? <ComposerForm key={draftKey} groupId={groupId} draftKey={draftKey} /> : null;
+}
+
+function ComposerForm({ groupId, draftKey }: { groupId?: number; draftKey: string }) {
   const { t } = useLanguage();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
-  const draft = usePostDraft();
+  const [saved] = useState(() => readPostDraft(draftKey));
+  const draft = usePostDraft(saved.text, saved.mentions);
   const text = draft.text;
+  // Giữ bài đang viết dở trong máy, lỡ tắt trang hay chuyển tab vẫn còn.
+  useEffect(() => {
+    const timer = window.setTimeout(() => writePostDraft(draftKey, text, draft.mention.mentionList()), 400);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draftKey, text]);
   const composerId = groupId ? `feed-composer-${groupId}` : "feed-composer";
   const [images, setImages] = useState<DraftImage[]>([]);
   const [poll, setPoll] = useState<string[] | null>(null);

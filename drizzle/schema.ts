@@ -417,6 +417,8 @@ export const cfopFeedLikes = mysqlTable("cfop_feed_likes", {
 }, (table) => [
   primaryKey({ columns: [table.postId, table.accountId], name: "cfop_feed_likes_pk" }),
   index("cfop_feed_likes_account_idx").on(table.accountId),
+  // Danh sách người thả cảm xúc của một bài, mới nhất trước.
+  index("cfop_feed_likes_post_created_idx").on(table.postId, table.createdAt),
 ]);
 
 /** Bình chọn trong bài: 2 đến 4 lựa chọn, không sửa được sau khi đăng. */

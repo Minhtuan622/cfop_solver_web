@@ -364,3 +364,40 @@ export async function claimDueGroupEvents(now: Date, aheadMs: number, limit: num
   }
   return claimed;
 }
+
+export const GROUP_EVENT_GOING_LIST_MAX = 100;
+
+/** Người tham gia một buổi tập, ai bấm trước đứng trước; bỏ tài khoản bị khoá và người chặn nhau với người xem. */
+export async function listGroupEventGoing(eventId: number, viewerId: number | null, limit = GROUP_EVENT_GOING_LIST_MAX): Promise<SocialPerson[]> {
+  const db = await requireDb();
+  return db.select(socialPersonSelect).from(cfopGroupEventRsvps)
+    .innerJoin(cfopAccounts, eq(cfopAccounts.id, cfopGroupEventRsvps.accountId))
+    .where(and(
+      eq(cfopGroupEventRsvps.eventId, eventId),
+      isNull(cfopAccounts.lockedAt),
+      viewerId !== null ? sql`not ${blockedEitherWay(viewerId, cfopAccounts.id)}` : undefined,
+    ))
+    .orderBy(asc(cfopGroupEventRsvps.createdAt), asc(cfopGroupEventRsvps.accountId))
+    .limit(limit);
+}
+
+export async function updateGroupEvent(eventId: number, values: { title: string; place: string; startsAt: Date; remindedAt: Date | null }) {
+  const db = await requireDb();
+  await db.update(cfopGroupEvents).set(values).where(eq(cfopGroupEvents.id, eventId));
+}
+
+/** Những nhóm mà cả hai người cùng ở, nhóm đông trước, kèm tổng số nhóm chung. */
+export async function sharedGroups(viewerId: number, otherId: number, limit = 3) {
+  const db = await requireDb();
+  const theirs = db.select({ groupId: cfopGroupMembers.groupId }).from(cfopGroupMembers).where(eq(cfopGroupMembers.accountId, otherId));
+  const where = and(eq(cfopGroupMembers.accountId, viewerId), inArray(cfopGroupMembers.groupId, theirs));
+  const [groups, [total]] = await Promise.all([
+    db.select({ id: cfopGroups.id, name: cfopGroups.name }).from(cfopGroupMembers)
+      .innerJoin(cfopGroups, eq(cfopGroups.id, cfopGroupMembers.groupId))
+      .where(where)
+      .orderBy(desc(cfopGroups.memberCount), asc(cfopGroups.id))
+      .limit(limit),
+    db.select({ n: sql<number>`count(*)` }).from(cfopGroupMembers).where(where),
+  ]);
+  return { count: Number(total?.n ?? 0), groups };
+}
