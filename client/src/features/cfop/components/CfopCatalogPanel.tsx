@@ -19,6 +19,15 @@ import { CfopSheetDialog } from "./CfopSheetDialog";
 
 const DEFAULT_CASES = new Map(CFOP_CASES.map(row => [row.id, row]));
 
+/** Nhóm OLL/PLL lưu bằng mã viết thường; hiện tên như cuber vẫn gọi. */
+const GROUP_LABELS: Readonly<Record<string, string>> = {
+  oll: "OLL",
+  pll: "PLL",
+  "oh-oll": "OH · OLL",
+  "oh-pll": "OH · PLL",
+};
+const groupLabel = (name: string) => GROUP_LABELS[name] ?? name;
+
 const LAST_LAYER_FAMILIES = new Set(["oll", "pll", "coll", "ollcp", "oh-oll", "oh-pll"]);
 
 function CfopInlinePreview({
@@ -143,6 +152,7 @@ export function CfopCatalogPanel({
       onMasteredChange={onMasteredChange}
       renderPreview={CfopNetPreview}
       focusStorageKey="cfop"
+      groupLabel={groupLabel}
       dialogPreview={CfopReplayPreview}
       dialogReplayLabel={t("study.replayAlgorithm")}
       catalogTitle={t("cfop.catalogTitle")}

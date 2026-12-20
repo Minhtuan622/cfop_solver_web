@@ -563,11 +563,32 @@ async function shotWith(file, path, setup, { phone = false, before } = {}) {
   await ctx.close();
 }
 const scrollMain = px => async page => { await page.mouse.move(700, 500); await page.mouse.wheel(0, px); await page.waitForTimeout(1200); };
-await shot("desk-feed.png", "/community");
-await shot("desk-feed-end.png", "/community", { before: scrollMain(1600) });
+DATA["daily.scramble"] = () => ({ dateKey: "2026-12-20", scramble: "R2 U' F2 D B2 U2 L2 D' R2 U F' L U2 B' R' D2 F U' L' F' R" });
+DATA["daily.today"] = () => ({ dateKey: "2026-12-20", weekStart: "2026-12-14", events: [{ eventId: "333", mine: null }] });
+DATA["daily.me"] = () => ({ streak: 4, bestStreak: 9, totalDays: 23, recent: [] });
+DATA["wca.recentRecords"] = () => [
+  { id: "r1", tag: "WR", type: "single", eventId: "333oh", attemptResult: 589, personName: "Max Park", wcaId: "2012PARK03", countryIso2: "US", competitionId: null, competitionName: "Pacific Open", enteredAt: null },
+  { id: "r2", tag: "AsR", type: "average", eventId: "333", attemptResult: 471, personName: "Yiheng Wang", wcaId: "2019WANY36", countryIso2: "CN", competitionId: null, competitionName: "Shanghai Winter", enteredAt: null },
+  { id: "r3", tag: "NR", type: "single", eventId: "222", attemptResult: 98, personName: "Nguyễn Văn An", wcaId: null, countryIso2: "VN", competitionId: null, competitionName: "Hanoi Open", enteredAt: null },
+];
+DATA["wca.competitions"] = () => [
+  { id: "MasterCubeHCMC2027", name: "Master Cube HCMC 2027", startDate: "2027-01-16", endDate: "2027-01-17", countryName: "Vietnam", countryIso2: "VN", cityName: "Hồ Chí Minh", venueName: null, status: "approved", website: null, wcaUrl: "", eventIds: ["333"] },
+  { id: "HanoiNewYear2027", name: "Hanoi New Year 2027", startDate: "2027-02-06", endDate: "2027-02-06", countryName: "Vietnam", countryIso2: "VN", cityName: "Hà Nội", venueName: null, status: "approved", website: null, wcaUrl: "", eventIds: ["333"] },
+];
+const seedSolves = ctx => ctx.addInitScript(() => {
+  const now = Date.now();
+  const day = 24 * 60 * 60 * 1000;
+  const times = [11870, 10420, 12950, 9870, 11210, 13400, 10980, 12100, 11650, 10230, 12780, 11040, 14010, 10760];
+  const entries = times.map((ms, i) => ({ id: `s${i}`, createdAt: now - (i % 5) * day - i * 60000, elapsedMs: ms, inspectionMs: 0, input: "R U R'", inputKind: "scramble", moves: 0, penalty: "none", solution: "", note: "", tags: [], eventId: "333" }));
+  for (let i = 0; i < 6; i++) entries.push({ id: `p${i}`, createdAt: now - 9 * day - i * 60000, elapsedMs: 12000, inspectionMs: 0, input: "R U R'", inputKind: "scramble", moves: 0, penalty: "none", solution: "", note: "", tags: [], eventId: "333" });
+  localStorage.setItem("cfop-solve-history-v1", JSON.stringify(entries));
+});
 LONELY = true;
-await shot("desk-lonely.png", "/community");
-await shot("phone-lonely.png", "/community", { phone: true });
-await shot("phone-lonely-scroll.png", "/community", { phone: true, before: async page => { await page.evaluate(() => window.scrollBy(0, 800)); await page.waitForTimeout(800); } });
+await shotWith("desk-lonely.png", "/community", seedSolves);
+await shotWith("desk-lonely-scroll.png", "/community", seedSolves, { before: scrollMain(900) });
+await shotWith("phone-lonely.png", "/community", seedSolves, { phone: true });
+await shotWith("phone-lonely-2.png", "/community", seedSolves, { phone: true, before: async page => { await page.evaluate(() => window.scrollBy(0, 760)); await page.waitForTimeout(800); } });
+await shotWith("phone-lonely-3.png", "/community", seedSolves, { phone: true, before: async page => { await page.evaluate(() => window.scrollBy(0, 1500)); await page.waitForTimeout(800); } });
 LONELY = false;
+await shotWith("desk-feed.png", "/community", seedSolves);
 await browser.close();

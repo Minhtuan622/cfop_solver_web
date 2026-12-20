@@ -145,6 +145,17 @@ export function BldStudyLab({
     if (!activeCase && catalog.length) chooseNext();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeCase, catalog.length]);
+  // Link từ Thư viện công thức (?lane=bld&case=...) mở thẳng case đó.
+  const requestedCase = useRef(
+    typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("case")
+  );
+  useEffect(() => {
+    const id = requestedCase.current;
+    if (!id || !catalog.length) return;
+    requestedCase.current = null;
+    const found = catalog.find(item => item.id === id);
+    if (found) selectCase(found);
+  }, [catalog, selectCase]);
   const toggleMastered = () => {
     if (!activeCase) return;
     const key = bldCaseKey(activeCase);

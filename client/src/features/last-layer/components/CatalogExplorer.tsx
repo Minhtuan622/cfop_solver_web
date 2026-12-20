@@ -24,6 +24,7 @@ import { CatalogCaseCard } from "./CatalogCaseCard";
 import { CatalogFocusPanel } from "./CatalogFocusPanel";
 import { CatalogGroupGrid } from "./CatalogGroupGrid";
 import { CatalogPreviewDialog } from "./CatalogPreviewDialog";
+import { useCatalogPagePicker } from "./CatalogPageContext";
 
 export type {
   CatalogExplorerCase,
@@ -59,6 +60,8 @@ type Props = {
   toolbarExtra?: ReactNode;
   /** Phần thêm trong hộp xem case, ví dụ chọn công thức riêng. */
   dialogExtra?: (catalogCase: CatalogExplorerCase) => ReactNode;
+  /** Tên hiển thị của nhóm, khi tên lưu trong dữ liệu là mã (ví dụ "oh-oll"). */
+  groupLabel?: (name: string) => string;
 };
 
 const keyOf = (catalogCase: CatalogExplorerCase) =>
@@ -79,11 +82,14 @@ export function CatalogExplorer({
   dialogPreview,
   dialogReplayLabel,
   focusStorageKey,
-  standalone = false,
+  standalone: standaloneProp = false,
   toolbarExtra,
   dialogExtra,
+  groupLabel = name => name,
 }: Props) {
   const { t } = useLanguage();
+  const pagePicker = useCatalogPagePicker();
+  const standalone = standaloneProp || pagePicker !== null;
   const phone = useMediaQuery(PHONE_FILTER_QUERY);
   const [group, setGroup] = useState("");
   const [query, setQuery] = useState("");
@@ -191,6 +197,9 @@ export function CatalogExplorer({
       onSelect(candidates[Math.floor(Math.random() * candidates.length)]);
   };
 
+  // Bảng không có ô chọn loại (như một bộ Square-1) vẫn nhận `family` cố định: đó không phải bộ lọc người dùng bật.
+  const familyFiltered = familyOptions !== null && family !== "all";
+
   const switchFamily = (next: Family) => {
     onFamily(next);
     setGroup("");
@@ -241,7 +250,8 @@ export function CatalogExplorer({
             <Select
               id="study-catalog-family"
               aria-label={t("study.familySelect")}
-              className="sm:w-40"
+              className="sm:w-auto sm:min-w-40"
+              buttonClassName="whitespace-nowrap"
               value={family}
               onChange={event => switchFamily(event.target.value)}
             >
@@ -279,24 +289,16 @@ export function CatalogExplorer({
     </>
   );
 
-  return (
-    <details className="group rounded-card bg-surface" open={standalone || undefined}>
-      <summary onClick={standalone ? event => event.preventDefault() : undefined} className={`flex list-none ${standalone ? "cursor-default" : "cursor-pointer"} items-center gap-2 rounded-t-card px-4 py-3.5 text-sm sm:px-5 sm:py-4 lg:px-6 lg:py-5 lg:text-lg font-semibold text-ink transition hover:text-primary [&::-webkit-details-marker]:hidden`}>
-        {standalone ? null : (
-          <ChevronRight
-            className="text-base text-muted transition-transform group-open:rotate-90"
-            aria-hidden="true"
-          />
-        )}
-        <span>{catalogTitle}</span>
-        <small className="ml-auto text-muted max-sm:hidden sm:ml-2">
-          {t("study.catalogSummary", {
-            cases: catalog.length,
-            groups: visibleFamilies.length,
-          })}
-        </small>
-      </summary>
-
+  const summaryCount = (
+    <small className="ml-auto text-muted max-sm:hidden sm:ml-2">
+      {t("study.catalogSummary", {
+        cases: catalog.length,
+        groups: visibleFamilies.length,
+      })}
+    </small>
+  );
+  const content = (
+      <>
       <div className="px-4 pb-4 pt-1 sm:px-5 sm:py-4 lg:px-6 lg:pb-6 lg:pt-0">
         <SearchFilterBar
           bare
@@ -307,10 +309,10 @@ export function CatalogExplorer({
           inputId="study-catalog-search"
           maxLength={80}
           activeCount={
-            (family !== "all" ? 1 : 0) + (onlyUnmastered ? 1 : 0) + (focusActive ? 1 : 0)
+            (familyFiltered ? 1 : 0) + (onlyUnmastered ? 1 : 0) + (focusActive ? 1 : 0)
           }
           onReset={() => {
-            if (family !== "all") switchFamily("all");
+            if (familyFiltered) switchFamily("all");
             setOnlyUnmastered(false);
             setFocusSet([]);
             setFocusOpen(false);
@@ -319,7 +321,7 @@ export function CatalogExplorer({
             <div className="flex flex-col gap-3 [&>*]:w-full">
               {filterControls}
               {focusStorageKey && focusOpen ? (
-                <CatalogFocusPanel families={families} focusSet={focusSet} setFocusSet={setFocusSet} />
+                <CatalogFocusPanel families={families} focusSet={focusSet} setFocusSet={setFocusSet} groupLabel={groupLabel} />
               ) : null}
             </div>
           }
@@ -344,6 +346,7 @@ export function CatalogExplorer({
 
         {focusStorageKey && focusOpen && !phone ? (
           <CatalogFocusPanel
+            groupLabel={groupLabel}
             families={families}
             focusSet={focusSet}
             setFocusSet={setFocusSet}
@@ -362,7 +365,7 @@ export function CatalogExplorer({
                 className="inline-flex items-center justify-center rounded-full bg-surface px-3 py-1.5 text-xs font-semibold text-ink transition hover:bg-surface-2"
               />
               <strong className="text-sm">
-                {openGroup.name} · {openGroup.mastered}/{openGroup.total}
+                {groupLabel(openGroup.name)} · {openGroup.mastered}/{openGroup.total}
               </strong>
               {onMasteredChange ? (
                 <Button
@@ -423,6 +426,7 @@ export function CatalogExplorer({
           </div>
         ) : (
           <CatalogGroupGrid
+            groupLabel={groupLabel}
             groups={visibleGroups}
             Preview={Preview}
             onOpenGroup={openGroupName}
@@ -443,6 +447,35 @@ export function CatalogExplorer({
         onStudy={selectCase}
         extra={dialogExtra}
       />
+      </>
+  );
+
+  // Trong trang Thư viện công thức: thẻ luôn mở, đầu thẻ là ô chọn bộ công thức thay cho tiêu đề.
+  if (pagePicker !== null) {
+    return (
+      <section className="rounded-card bg-surface" aria-label={catalogTitle}>
+        <div className="flex flex-wrap items-center gap-2 px-4 py-3.5 sm:px-5 sm:py-4 lg:px-6 lg:py-5">
+          {pagePicker}
+          {summaryCount}
+        </div>
+        {content}
+      </section>
+    );
+  }
+
+  return (
+    <details className="group rounded-card bg-surface" open={standalone || undefined}>
+      <summary onClick={standalone ? event => event.preventDefault() : undefined} className={`flex list-none ${standalone ? "cursor-default" : "cursor-pointer"} items-center gap-2 rounded-t-card px-4 py-3.5 text-sm sm:px-5 sm:py-4 lg:px-6 lg:py-5 lg:text-lg font-semibold text-ink transition hover:text-primary [&::-webkit-details-marker]:hidden`}>
+        {standalone ? null : (
+          <ChevronRight
+            className="text-base text-muted transition-transform group-open:rotate-90"
+            aria-hidden="true"
+          />
+        )}
+        <span>{catalogTitle}</span>
+        {summaryCount}
+      </summary>
+      {content}
     </details>
   );
 }
