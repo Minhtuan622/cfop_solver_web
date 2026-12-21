@@ -21,6 +21,7 @@ import {
   GroupChat,
   GroupEvents,
   GroupMembers,
+  GroupDailyBoard,
   GroupOhChallenge,
   ReportDialog,
   useChatEvents,
@@ -220,6 +221,7 @@ export default function CommunityGroup() {
             {tab === "ranking" ? (
               signedIn ? (
                 <>
+                  {role ? <GroupDailyBoard groupId={groupId} meId={account.data?.id ?? null} /> : null}
                   <GroupOhChallenge groupId={groupId} />
                   <GroupLeaderboard groupId={groupId} />
                 </>
