@@ -63,7 +63,8 @@ export type DailyBoardRow = {
 };
 
 /** Top của một ngày, đọc thẳng theo index (dateKey, eventId, effectiveMs, accountId). */
-export async function topDailyResults(dateKey: string, eventId: string, limit: number): Promise<DailyBoardRow[]> {
+export async function topDailyResults(dateKey: string, eventId: string, limit: number, accountIds?: readonly number[]): Promise<DailyBoardRow[]> {
+  if (accountIds && !accountIds.length) return [];
   const db = await requireDb();
   const rows = await db
     .select({
@@ -75,7 +76,7 @@ export async function topDailyResults(dateKey: string, eventId: string, limit: n
     })
     .from(cfopDailyResults)
     .innerJoin(cfopAccounts, eq(cfopDailyResults.accountId, cfopAccounts.id))
-    .where(and(eq(cfopDailyResults.dateKey, dateKey), eq(cfopDailyResults.eventId, eventId)))
+    .where(and(eq(cfopDailyResults.dateKey, dateKey), eq(cfopDailyResults.eventId, eventId), accountIds ? inArray(cfopDailyResults.accountId, [...accountIds]) : undefined))
     .orderBy(asc(cfopDailyResults.effectiveMs), asc(cfopDailyResults.accountId))
     .limit(limit);
   return rows.map(row => ({ ...row, days: 1 }));
@@ -163,7 +164,8 @@ export async function dailyRankOf(accountId: number, dateKey: string, eventId: s
 }
 
 /** Top của tuần từ bảng thành tích tốt nhất; lấy lại lượt giải tốt nhất để hiện đúng thời gian và penalty. */
-export async function topWeeklyResults(weekStart: string, toKey: string, eventId: string, limit: number): Promise<DailyBoardRow[]> {
+export async function topWeeklyResults(weekStart: string, toKey: string, eventId: string, limit: number, accountIds?: readonly number[]): Promise<DailyBoardRow[]> {
+  if (accountIds && !accountIds.length) return [];
   const db = await requireDb();
   const best = await db
     .select({
@@ -175,7 +177,7 @@ export async function topWeeklyResults(weekStart: string, toKey: string, eventId
     })
     .from(cfopDailyWeekBests)
     .innerJoin(cfopAccounts, eq(cfopDailyWeekBests.accountId, cfopAccounts.id))
-    .where(and(eq(cfopDailyWeekBests.weekStart, weekStart), eq(cfopDailyWeekBests.eventId, eventId)))
+    .where(and(eq(cfopDailyWeekBests.weekStart, weekStart), eq(cfopDailyWeekBests.eventId, eventId), accountIds ? inArray(cfopDailyWeekBests.accountId, [...accountIds]) : undefined))
     .orderBy(asc(cfopDailyWeekBests.bestMs), asc(cfopDailyWeekBests.accountId))
     .limit(limit);
   if (!best.length) return [];
