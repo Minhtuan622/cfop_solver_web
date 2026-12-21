@@ -17,7 +17,7 @@ export const dailyWords: Dictionary = {
   ],
   "daily.scrambleFailed": ["Không tải được scramble hôm nay. Hãy thử lại sau.", "Could not load today's scramble. Please try again later."],
   "daily.period": ["Phạm vi bảng xếp hạng", "Leaderboard range"],
-  "daily.periodDay": ["Hôm nay", "Today"],
+  "daily.periodDay": ["Theo ngày", "By day"],
   "daily.periodWeek": ["Tuần này", "This week"],
   "daily.history": ["14 ngày gần nhất của bạn", "Your last 14 days"],
   "daily.historyBest": ["Tốt nhất {time}", "Best {time}"],
