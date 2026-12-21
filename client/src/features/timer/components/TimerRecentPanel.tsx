@@ -1,13 +1,14 @@
-import { useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { PenaltyBadge } from "@/components/ui/Badge";
 import { SolveActionsMenu } from "@/components/common/SolveActionsMenu";
 import { ChevronUp } from "@/components/ui/Icon";
 import { Sheet } from "@/components/ui/Sheet";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { effectiveTime, formatSolveResult, type SolveHistoryEntry, type SolvePenalty } from "@/lib/solveHistory";
+import { effectiveTime, formatSolveResult, formatSolveTime, isFmcEntry, type SolveHistoryEntry, type SolvePenalty } from "@/lib/solveHistory";
 import type { TimerMetricKey } from "@/lib/timerRecords";
 import { cn } from "@/lib/utils";
 import type { TimerAverages } from "../lib/useTimerMetrics";
+import { ao5Target } from "../lib/ao5Target";
 
 export const RECENT_SOLVES = 10;
 
@@ -204,6 +205,12 @@ export function TimerFocusStats({
   const { t } = useLanguage();
   const recent = entries.slice(0, 10);
   const pbEntry = pb === undefined || pb === null ? null : recent.find(entry => effectiveTime(entry) === pb) ?? null;
+  // FMC tính bằng số nước, nhiều khối bịt mắt không có ao5: chỉ báo mốc cho các nội dung bấm giờ thường.
+  const target = useMemo(
+    () => (isMultiBlind || entries.some(isFmcEntry) ? null : ao5Target(entries)),
+    [entries, isMultiBlind],
+  );
+  const ao5Hint = target?.kind === "under" ? t("timer.focus.ao5Target", { time: formatSolveTime(target.ms).replace(/^00:/, "") }) : undefined;
   return (
     <div
       data-focus-hide
@@ -211,7 +218,7 @@ export function TimerFocusStats({
     >
       {!isMultiBlind ? (
         <>
-          <FocusStat area="[grid-area:ao5]" big label="Ao5" value={formatMetric(averages.ao5)} enabled={averages.ao5 !== undefined} onClick={() => onSelectMetric("ao5")} />
+          <FocusStat area="[grid-area:ao5]" big label="Ao5" value={formatMetric(averages.ao5)} enabled={averages.ao5 !== undefined} onClick={() => onSelectMetric("ao5")} hint={ao5Hint} />
           <FocusStat area="[grid-area:ao12]" label="Ao12" value={formatMetric(averages.ao12)} enabled={averages.ao12 !== undefined} onClick={() => onSelectMetric("ao12")} />
         </>
       ) : null}
@@ -257,6 +264,7 @@ function FocusStat({
   onClick,
   big = false,
   area,
+  hint,
 }: {
   label: string;
   value: string;
@@ -264,6 +272,8 @@ function FocusStat({
   onClick: () => void;
   big?: boolean;
   area: string;
+  /** Một dòng nhỏ dưới số, ví dụ mốc lượt kế cần để phá kỷ lục. */
+  hint?: string;
 }) {
   return (
     <button
@@ -284,6 +294,7 @@ function FocusStat({
       >
         {value.replace(/^00:/, "")}
       </strong>
+      {hint ? <span className="mt-0.5 block text-xs font-medium text-primary">{hint}</span> : null}
     </button>
   );
 }
