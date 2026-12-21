@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dailyEventHistory, shortDateKey } from "./dailyHistory";
+import { dailyEventHistory, formatCountdown, shortDateKey } from "./dailyHistory";
 
 describe("dailyEventHistory", () => {
   it("lấy đúng nội dung, cũ trước mới sau, tính tốt nhất và trung bình bỏ DNF", () => {
@@ -27,4 +27,12 @@ describe("dailyEventHistory", () => {
   });
 
   it("ngày ngắn gọn", () => expect(shortDateKey("2026-12-21")).toBe("21/12"));
+});
+
+describe("đếm ngược thử thách mới", () => {
+  it("hiện giờ:phút:giây, làm tròn lên giây", () => {
+    expect(formatCountdown(5 * 3_600_000 + 7 * 60_000 + 3_200)).toBe("5:07:04");
+    expect(formatCountdown(0)).toBe("0:00:00");
+    expect(formatCountdown(-5)).toBe("0:00:00");
+  });
 });

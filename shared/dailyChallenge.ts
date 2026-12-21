@@ -56,3 +56,24 @@ export function weekStartKey(dateKey: string) {
 }
 
 export type DailyPeriod = "day" | "week";
+
+/** Số ngày trước có thể xem lại bảng xếp hạng và scramble. */
+export const DAILY_PAST_DAYS = 7;
+
+/** Các ngày trước hôm nay, mới nhất trước. */
+export function pastDateKeys(today: string, count = DAILY_PAST_DAYS) {
+  const keys: string[] = [];
+  let cursor = today;
+  for (let index = 0; index < count; index += 1) {
+    cursor = previousDateKey(cursor);
+    keys.push(cursor);
+  }
+  return keys;
+}
+
+/** Còn bao nhiêu mili giây tới lúc đổi ngày thử thách (00:00 giờ Việt Nam). */
+export function msUntilNextDailyDay(now: number = Date.now()) {
+  const day = 86_400_000;
+  const local = now + DAILY_UTC_OFFSET_HOURS * 3_600_000;
+  return day - (((local % day) + day) % day);
+}

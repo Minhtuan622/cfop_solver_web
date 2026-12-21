@@ -1,6 +1,7 @@
 import "@testing-library/jest-dom/vitest";
 import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { translate } from "@/lib/i18n";
 import Daily from "./Daily";
 
@@ -14,6 +15,7 @@ vi.mock("@/lib/trpc", async () =>
       scramble: { useQuery: () => ({ data: { scramble: "R U", eventId: "333" }, isLoading: false }) },
       leaderboard: { useQuery: () => ({ data: { top: [], total: 0, myRank: null }, isLoading: false, isError: false }) },
       me: { useQuery: () => ({ data: undefined }) },
+      pastScramble: { useQuery: () => ({ data: { dateKey: "2026-12-07", scramble: "F2 B2 L" }, isLoading: false }) },
       submit: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
     },
     feed: { create: { useMutation: () => ({ mutate: vi.fn(), isPending: false, isSuccess: false }) } },
@@ -24,6 +26,12 @@ vi.mock("@tanstack/react-query", async importOriginal =>
   (await import("@/test/trpcMock")).reactQueryModule(await importOriginal<typeof import("@tanstack/react-query")>())
 );
 
+beforeAll(() => {
+  Element.prototype.scrollIntoView = () => {};
+  Element.prototype.hasPointerCapture = () => false;
+  Element.prototype.setPointerCapture = () => {};
+  Element.prototype.releasePointerCapture = () => {};
+});
 beforeEach(() => localStorage.clear());
 afterEach(cleanup);
 
@@ -50,5 +58,18 @@ describe("Daily bố cục tùy chỉnh", () => {
     render(<Daily />);
     expect(board()).toBeNull();
     expect(streak()).toBeTruthy();
+  });
+
+  it("xem lại ngày trước: hiện scramble ngày đó và chỗ luyện lại, kèm đếm ngược thử thách mới", async () => {
+    const user = userEvent.setup();
+    render(<Daily />);
+    expect(screen.getByText(/Thử thách mới sau \d+:\d{2}:\d{2}/)).toBeInTheDocument();
+    expect(screen.queryByText("F2 B2 L")).toBeNull();
+    const days = screen.getByRole("combobox", { name: translate("vi", "daily.pickDay") });
+    await user.click(days);
+    await user.click(screen.getByRole("option", { name: translate("vi", "daily.dayYesterday", { date: "07/12" }) }));
+    expect(screen.getByText("F2 B2 L")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: translate("vi", "daily.practicePast") })).toHaveAttribute("href", expect.stringContaining("/"));
+    expect(screen.getAllByText(translate("vi", "daily.leaderboardPast", { date: "07/12" })).length).toBeGreaterThan(0);
   });
 });

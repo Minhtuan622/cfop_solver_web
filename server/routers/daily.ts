@@ -23,7 +23,7 @@ import {
 } from "../db";
 import { wholeMs } from "./inputs";
 import { cacheKey, TtlCache } from "../infrastructure/cache";
-import { DAILY_EVENTS, dailyDateKey, dailyStreak, isDateKey, longestDailyStreak, weekStartKey } from "../../shared/dailyChallenge";
+import { DAILY_EVENTS, dailyDateKey, dailyStreak, isDateKey, longestDailyStreak, pastDateKeys, weekStartKey } from "../../shared/dailyChallenge";
 import { competitionIntegrityFlags, isBelowHardFloor, serializeIntegrityFlags } from "../services/competitionIntegrity";
 import { createCompetitionScramble } from "../services/competition";
 import { dailyScramble } from "../services/dailyScramble";
@@ -80,6 +80,8 @@ const friendsBoardCache = new TtlCache<BoardTop>({ ttlMs: 15_000, maxEntries: 20
 /** Bảng của nhóm dùng chung cho mọi thành viên; giữ 15 giây như bảng chung. */
 const groupBoardCache = new TtlCache<BoardTop>({ ttlMs: 15_000, maxEntries: 5_000 });
 const histogramCache = new TtlCache<RankHistogram>({ ttlMs: 15_000, maxEntries: 256 });
+/** Scramble ngày cũ không đổi nữa nên giữ lâu; mỗi ngày mỗi event một dòng. */
+const pastScrambleCache = new TtlCache<string | null>({ ttlMs: 10 * 60_000, maxEntries: 512 });
 
 async function loadBoardTop(period: "day" | "week", dateKey: string, eventId: string): Promise<BoardTop> {
   if (period === "week") {
@@ -120,6 +122,14 @@ export const dailyRouter = router({
     const dateKey = dailyDateKey();
     return { dateKey, scramble: await dailyScramble(dateKey, input.eventId, scrambleStore) };
   }),
+  /** Scramble của một ngày đã qua (trong 7 ngày gần nhất), để xem lại và luyện, không tạo mới. */
+  pastScramble: publicProcedure
+    .input(z.object({ eventId: eventInput, dateKey: z.string().refine(isDateKey) }))
+    .query(async ({ input }) => {
+      if (!pastDateKeys(dailyDateKey()).includes(input.dateKey)) return { dateKey: input.dateKey, scramble: null };
+      const scramble = await pastScrambleCache.getOrSet(cacheKey([input.dateKey, input.eventId]), () => findDailyScramble(input.dateKey, input.eventId));
+      return { dateKey: input.dateKey, scramble };
+    }),
   leaderboard: publicProcedure
     .input(z.object({ eventId: eventInput, period: z.enum(["day", "week"]).default("day"), dateKey: z.string().refine(isDateKey).optional(), scope: z.enum(["all", "friends", "group"]).default("all"), groupId: z.number().int().positive().optional() }))
     .query(async ({ ctx, input }) => {

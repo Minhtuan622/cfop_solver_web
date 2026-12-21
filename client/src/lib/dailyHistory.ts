@@ -29,3 +29,12 @@ export function shortDateKey(dateKey: string) {
   const [, month, day] = dateKey.split("-");
   return `${day}/${month}`;
 }
+
+/** Thời gian còn lại dạng H:MM:SS. */
+export function formatCountdown(ms: number) {
+  const total = Math.max(0, Math.ceil(ms / 1000));
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const seconds = total % 60;
+  return `${hours}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+}
