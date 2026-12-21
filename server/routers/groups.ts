@@ -1,5 +1,6 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
+import { wholeMs } from "./inputs";
 import {
   GROUP_DESCRIPTION_MAX,
   GROUP_INVITES_PER_CALL,
@@ -102,7 +103,7 @@ export const GROUP_EVENT_MAX_AHEAD_MS = 365 * 24 * 60 * 60 * 1000;
 
 const OH_BOARD_SIZE = 20;
 const ohBoardCache = new TtlCache<{ total: number; rows: Awaited<ReturnType<typeof topGroupOhResults>> }>({ ttlMs: 15_000, maxEntries: 2_000 });
-const ohAttemptInput = z.object({ elapsedMs: z.number().int().min(0).max(OH_CHALLENGE_MAX_MS), penalty: z.enum(["none", "+2", "DNF"]) });
+const ohAttemptInput = z.object({ elapsedMs: wholeMs(0, OH_CHALLENGE_MAX_MS), penalty: z.enum(["none", "+2", "DNF"]) });
 
 function ohAttempts(value: unknown): OhAttempt[] {
   return Array.isArray(value)

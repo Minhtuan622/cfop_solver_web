@@ -400,6 +400,14 @@ export async function listBlockedAccounts(blockerId: number): Promise<SocialPers
     .orderBy(desc(cfopSocialBlocks.createdAt)).limit(SOCIAL_LIST_LIMIT);
 }
 
+/** Id bạn bè (tối đa `limit`), dùng để lọc bảng xếp hạng theo bạn bè mà không kéo cả hồ sơ. */
+export async function listFriendIds(accountId: number, limit = 1_000): Promise<number[]> {
+  const db = await requireDb();
+  const rows = await db.select({ friendId: cfopSocialFriendships.friendId }).from(cfopSocialFriendships)
+    .where(eq(cfopSocialFriendships.accountId, accountId)).limit(limit);
+  return rows.map(row => row.friendId);
+}
+
 export async function listFriends(accountId: number): Promise<SocialPerson[]> {
   const db = await requireDb();
   return db.select(socialPersonSelect).from(cfopSocialFriendships)

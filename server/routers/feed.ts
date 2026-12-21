@@ -1,6 +1,7 @@
 import { TRPCError } from "@trpc/server";
 import { isTimerEventId } from "../../shared/timerEvents";
 import { z } from "zod";
+import { wholeMs } from "./inputs";
 import {
   FEED_COMMENT_MAX,
   FEED_IMAGE_MAX_DATA_URL_LENGTH,
@@ -167,12 +168,12 @@ const reactionInput = z.enum(FEED_REACTIONS).nullable();
 const moveText = (max: number) => z.string().trim().max(max).regex(FEED_SOLVE_SAFE_TEXT).transform(value => value.replace(/\s+/g, " "));
 const solveInput = z.object({
   eventId: z.string().refine(isTimerEventId),
-  elapsedMs: z.number().int().min(0).max(24 * 60 * 60 * 1000),
+  elapsedMs: wholeMs(0, 24 * 60 * 60 * 1000),
   penalty: z.enum(FEED_SOLVE_PENALTIES),
   scramble: moveText(FEED_SOLVE_SCRAMBLE_MAX).pipe(z.string().min(1)),
   solution: moveText(FEED_SOLVE_SOLUTION_MAX).default(""),
   moves: z.number().int().min(0).max(10_000).default(0),
-  splits: z.array(z.object({ phase: z.string().trim().min(1).max(16), ms: z.number().int().min(0).max(24 * 60 * 60 * 1000) })).max(8).default([]),
+  splits: z.array(z.object({ phase: z.string().trim().min(1).max(16), ms: wholeMs(0, 24 * 60 * 60 * 1000) })).max(8).default([]),
 });
 const mentionIds = z.array(z.number().int().positive()).max(FEED_MENTIONS_MAX).default([]);
 

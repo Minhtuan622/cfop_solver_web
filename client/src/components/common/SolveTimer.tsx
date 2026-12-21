@@ -188,10 +188,11 @@ export function SolveTimer({
     carried.current = finalElapsed;
     setElapsed(finalElapsed);
     setMode("completed");
+    // performance.now() cho số lẻ; server và lịch sử chỉ nhận mili giây nguyên.
     if (finalElapsed > 0 || forcedPenalty === "DNF")
       onComplete?.({
-        elapsedMs: finalElapsed,
-        inspectionMs: inspectionDuration.current,
+        elapsedMs: Math.round(finalElapsed),
+        inspectionMs: Math.round(inspectionDuration.current),
         automaticPenalty:
           forcedPenalty ?? penaltyForInspection(inspectionDuration.current),
         phaseSplits: [] as SolvePhaseSplit[],

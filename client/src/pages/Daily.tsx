@@ -20,6 +20,8 @@ import { DAILY_EVENTS, type DailyEventId } from "@shared/dailyChallenge";
 import { cn } from "@/lib/utils";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { useFitStage } from "@/lib/useFitStage";
+import { Link } from "wouter";
+import { PersonAvatar } from "@/features/community";
 
 type Penalty = "none" | "+2" | "DNF";
 
@@ -55,13 +57,14 @@ export default function Daily() {
   const today = useQuery(trpc.daily.today.queryOptions(undefined, { staleTime: 60_000 }));
   const scrambleQuery = useQuery(trpc.daily.scramble.queryOptions({ eventId }, { staleTime: 5 * 60_000 }));
   const [period, setPeriod] = useState<"day" | "week">("day");
+  const [scope, setScope] = useState<"all" | "friends">("all");
   /** Điện thoại: bảng xếp hạng gập lại, bấm mới mở. */
   const [boardOpen, setBoardOpen] = useState(false);
   // Điện thoại: khối xem trước co giãn để cả màn nằm gọn; mở bảng xếp hạng thì cuộn như thường.
   const phone = useMediaQuery("(max-width: 639px)");
   const pageRef = useRef<HTMLDivElement>(null);
   const previewHeight = useFitStage(pageRef, { enabled: phone && !boardOpen, base: 224, min: 112, max: 280 });
-  const board = useQuery(trpc.daily.leaderboard.queryOptions({ eventId, period }, { staleTime: 15_000 }));
+  const board = useQuery(trpc.daily.leaderboard.queryOptions({ eventId, period, scope: account.data ? scope : "all" }, { staleTime: 15_000 }));
   const stats = useQuery(trpc.daily.me.queryOptions(undefined, { enabled: Boolean(account.data), retry: false }));
   const submit = useMutation(trpc.daily.submit.mutationOptions({
     onSuccess: async () => {
@@ -197,12 +200,23 @@ export default function Daily() {
             title={t(period === "week" ? "daily.leaderboardWeek" : "daily.leaderboard")}
             className={boardOpen ? "max-sm:[&>div:first-child]:hidden" : "max-sm:hidden"}
           >
-            <div role="tablist" aria-label={t("daily.period")} className="mb-3 flex gap-2">
-              {(["day", "week"] as const).map(option => (
-                <Button key={option} role="tab" aria-selected={period === option} variant={period === option ? "selected" : "secondary"} size="sm" type="button" onClick={() => setPeriod(option)}>
-                  {t(option === "day" ? "daily.periodDay" : "daily.periodWeek")}
-                </Button>
-              ))}
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div role="tablist" aria-label={t("daily.period")} className="flex gap-2">
+                {(["day", "week"] as const).map(option => (
+                  <Button key={option} role="tab" aria-selected={period === option} variant={period === option ? "selected" : "secondary"} size="sm" type="button" onClick={() => setPeriod(option)}>
+                    {t(option === "day" ? "daily.periodDay" : "daily.periodWeek")}
+                  </Button>
+                ))}
+              </div>
+              {signedIn ? (
+                <div role="tablist" aria-label={t("daily.scope")} className="flex gap-2">
+                  {(["all", "friends"] as const).map(option => (
+                    <Button key={option} role="tab" aria-selected={scope === option} variant={scope === option ? "selected" : "secondary"} size="sm" type="button" onClick={() => setScope(option)}>
+                      {t(option === "all" ? "daily.scopeAll" : "daily.scopeFriends")}
+                    </Button>
+                  ))}
+                </div>
+              ) : null}
             </div>
             {board.isLoading ? (
               <SkeletonList rows={5} />
@@ -220,14 +234,17 @@ export default function Daily() {
                     <span className="w-6 shrink-0 text-center font-semibold tabular-nums text-muted">
                       {row.rank === 1 ? <Trophy className="inline text-base text-primary" aria-label="1" /> : row.rank}
                     </span>
-                    <span className="min-w-0 flex-1 truncate font-medium text-ink">{row.displayName}</span>
+                    <Link href={`/community/u/${row.accountId}`} className="flex min-w-0 flex-1 items-center gap-2 rounded-full hover:text-primary">
+                      <PersonAvatar name={row.displayName} url={row.avatarUrl} size="xs" />
+                      <span className="min-w-0 flex-1 truncate font-medium text-ink">{row.displayName}</span>
+                    </Link>
                     {period === "week" ? <span className="shrink-0 text-xs text-muted">{t("daily.daysCount", { count: row.days })}</span> : null}
                     <b className="shrink-0 tabular-nums text-ink">{resultLabel(row.elapsedMs, row.penalty)}</b>
                   </li>
                 ))}
               </ol>
             ) : (
-              <EmptyState title={t(period === "week" ? "daily.emptyBoardWeek" : "daily.emptyBoard")} />
+              <EmptyState title={t(scope === "friends" && signedIn ? "daily.emptyFriends" : period === "week" ? "daily.emptyBoardWeek" : "daily.emptyBoard")} />
             )}
             {board.data?.myRank && board.data.myRank > board.data.top.length ? (
               <p className="m-0 mt-2 text-xs text-muted">{t("daily.myRank", { rank: board.data.myRank, total: board.data.total })}</p>

@@ -17,7 +17,9 @@ import {
   weeklyRankOf,
   weeklyRankHistogram,
   type RankHistogram,
+  listFriendIds,
 } from "../db";
+import { wholeMs } from "./inputs";
 import { cacheKey, TtlCache } from "../infrastructure/cache";
 import { DAILY_EVENTS, dailyDateKey, dailyStreak, isDateKey, longestDailyStreak, weekStartKey } from "../../shared/dailyChallenge";
 import { competitionIntegrityFlags, isBelowHardFloor, serializeIntegrityFlags } from "../services/competitionIntegrity";
@@ -27,6 +29,8 @@ import { postDailyStreak } from "../services/feedAchievements";
 
 const eventInput = z.enum(DAILY_EVENTS);
 const LEADERBOARD_SIZE = 20;
+/** Bảng bạn bè hiện đủ mọi người có kết quả, tối đa chừng này dòng. */
+const FRIENDS_BOARD_SIZE = 100;
 
 type Penalty = "none" | "+2" | "DNF";
 type Row = { elapsedMs: number; penalty: Penalty };
@@ -69,6 +73,7 @@ type BoardTop = { total: number; top: ReturnType<typeof rankDailyResults> };
 const boardCache = new TtlCache<BoardTop>({ ttlMs: 15_000, maxEntries: 256 });
 const rankCache = new TtlCache<number | null>({ ttlMs: 30_000, maxEntries: 50_000 });
 // Phân bố thời gian của cả bảng, dùng chung cho mọi người để tính hạng mà không đếm lại cả bảng.
+const friendsBoardCache = new TtlCache<BoardTop>({ ttlMs: 15_000, maxEntries: 20_000 });
 const histogramCache = new TtlCache<RankHistogram>({ ttlMs: 15_000, maxEntries: 256 });
 
 async function loadBoardTop(period: "day" | "week", dateKey: string, eventId: string): Promise<BoardTop> {
@@ -83,6 +88,8 @@ async function loadBoardTop(period: "day" | "week", dateKey: string, eventId: st
 
 /** Xoá cache của một người sau khi họ nộp, để họ thấy hạng mới ngay. */
 function forgetAccountRank(accountId: number, dateKey: string, eventId: string) {
+  friendsBoardCache.invalidate(cacheKey(["day", dateKey, eventId, accountId]));
+  friendsBoardCache.invalidate(cacheKey(["week", dateKey, eventId, accountId]));
   rankCache.invalidate(cacheKey(["day", dateKey, eventId, accountId]));
   rankCache.invalidate(cacheKey(["week", weekStartKey(dateKey), eventId, accountId]));
 }
@@ -109,9 +116,23 @@ export const dailyRouter = router({
     return { dateKey, scramble: await dailyScramble(dateKey, input.eventId, scrambleStore) };
   }),
   leaderboard: publicProcedure
-    .input(z.object({ eventId: eventInput, period: z.enum(["day", "week"]).default("day"), dateKey: z.string().refine(isDateKey).optional() }))
+    .input(z.object({ eventId: eventInput, period: z.enum(["day", "week"]).default("day"), dateKey: z.string().refine(isDateKey).optional(), scope: z.enum(["all", "friends"]).default("all") }))
     .query(async ({ ctx, input }) => {
       const dateKey = input.dateKey ?? dailyDateKey();
+      const viewerId = ctx.cfopAccount?.id;
+      if (input.scope === "friends") {
+        // Bảng bạn bè: mình và bạn bè, xếp hạng trong nhóm đó. Giữ theo người xem vì mỗi người một danh sách bạn.
+        if (viewerId === undefined) return { dateKey, period: input.period, total: 0, top: [], myRank: null, scope: input.scope };
+        const board = await friendsBoardCache.getOrSet(cacheKey([input.period, dateKey, input.eventId, viewerId]), async () => {
+          const ids = [viewerId, ...(await listFriendIds(viewerId))];
+          const rows = input.period === "week"
+            ? await topWeeklyResults(weekStartKey(dateKey), dateKey, input.eventId, FRIENDS_BOARD_SIZE, ids)
+            : await topDailyResults(dateKey, input.eventId, FRIENDS_BOARD_SIZE, ids);
+          return { total: rows.length, top: rows.map((row, index) => ({ ...row, rank: index + 1 })) };
+        });
+        const mine = board.top.find(row => row.accountId === viewerId);
+        return { dateKey, period: input.period, total: board.total, top: board.top, myRank: mine?.rank ?? null, scope: input.scope };
+      }
       const { total, top } = await boardCache.getOrSet(cacheKey([input.period, dateKey, input.eventId]), () =>
         loadBoardTop(input.period, dateKey, input.eventId)
       );
@@ -133,7 +154,7 @@ export const dailyRouter = router({
           });
         }
       }
-      return { dateKey, period: input.period, total, top, myRank };
+      return { dateKey, period: input.period, total, top, myRank, scope: input.scope };
     }),
   me: cfopAccountProcedure.query(async ({ ctx }) => {
     const rows = await listAccountDailyResults(ctx.cfopAccount.id);
@@ -146,7 +167,7 @@ export const dailyRouter = router({
     };
   }),
   submit: cfopAccountProcedure
-    .input(z.object({ eventId: eventInput, elapsedMs: z.number().int().min(1).max(3_600_000), penalty: z.enum(["none", "+2", "DNF"]), inspectionMs: z.number().int().min(0).max(60_000).default(0) }))
+    .input(z.object({ eventId: eventInput, elapsedMs: wholeMs(1, 3_600_000), penalty: z.enum(["none", "+2", "DNF"]), inspectionMs: wholeMs(0, 60_000).default(0) }))
     .mutation(async ({ ctx, input }) => {
       const dateKey = dailyDateKey();
       if (await findDailyResult(ctx.cfopAccount.id, dateKey, input.eventId))
