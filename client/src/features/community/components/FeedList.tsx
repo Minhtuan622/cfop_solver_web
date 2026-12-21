@@ -189,7 +189,7 @@ export function FeedList({
   const feed = useFeedQuery(source);
   // Bài ghim đứng đầu trang cá nhân rồi nên bỏ lần nó xuất hiện lại ở trang sau.
   const seen = new Set<number>(excludeIds);
-  const posts = (feed.data?.pages.flatMap(page => page.posts) ?? []).filter(post => !seen.has(post.id) && seen.add(post.id));
+  const posts = (feed.data?.pages.flatMap(page => page?.posts ?? []) ?? []).filter(post => !seen.has(post.id) && seen.add(post.id));
 
   if (feed.isPending) return <EmptyState flat title={t("community.loading")} />;
   if (feed.isError)
@@ -235,7 +235,7 @@ export function HomeFeed() {
   const trpc = useTRPC();
   const home = useFeedQuery({ kind: "home" });
   const overview = useQuery(trpc.social.overview.queryOptions(undefined, { staleTime: 30_000 }));
-  const homeIds = new Set((home.data?.pages ?? []).flatMap(page => page.posts.map(post => post.id)));
+  const homeIds = new Set((home.data?.pages ?? []).flatMap(page => (page?.posts ?? []).map(post => post.id)));
   const homeDone = home.isSuccess && !home.hasNextPage;
   const lonely = overview.data ? overview.data.friends.length === 0 : false;
   return (
