@@ -26,6 +26,7 @@ import { competitionIntegrityFlags, isBelowHardFloor, serializeIntegrityFlags } 
 import { createCompetitionScramble } from "../services/competition";
 import { dailyScramble } from "../services/dailyScramble";
 import { postDailyStreak } from "../services/feedAchievements";
+import { notifyFriendsBeaten } from "../services/dailyBeaten";
 
 const eventInput = z.enum(DAILY_EVENTS);
 const LEADERBOARD_SIZE = 20;
@@ -164,6 +165,8 @@ export const dailyRouter = router({
       bestStreak: longestDailyStreak(days),
       totalDays: new Set(days).size,
       recent: rows.slice(0, 14),
+      /** Đủ để trang vẽ 14 ngày gần nhất của từng nội dung mà không phải hỏi lại server. */
+      history: rows.slice(0, 200),
     };
   }),
   submit: cfopAccountProcedure
@@ -189,6 +192,8 @@ export const dailyRouter = router({
       }
       forgetAccountRank(ctx.cfopAccount.id, dateKey, input.eventId);
       void postDailyStreak(ctx.cfopAccount.id);
+      void notifyFriendsBeaten({ accountId: ctx.cfopAccount.id, dateKey, eventId: input.eventId, elapsedMs: input.elapsedMs, penalty: input.penalty })
+        .catch(error => console.warn("[Daily] Friend notify failed:", error));
       return { dateKey };
     }),
 });
