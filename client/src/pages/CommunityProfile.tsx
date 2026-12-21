@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link, useLocation, useRoute } from "wouter";
+import { Link, Redirect, useLocation, useRoute } from "wouter";
 import { PROVINCE_ABROAD, provinceName } from "@shared/provinces";
 import { Button } from "@/components/ui/Button";
 import { Calendar3, GeoAlt, Lock, Users } from "@/components/ui/Icon";
@@ -39,6 +39,8 @@ export default function CommunityProfile() {
   const wca = useQuery(trpc.wca.person.queryOptions({ wcaId: wcaId ?? "" }, { enabled: Boolean(wcaId), staleTime: 10 * 60 * 1000, retry: false }));
   const signedIn = Boolean(account.data);
 
+  // Trang cá nhân của chính mình là trang Hồ sơ: mọi liên kết tới tên mình đều mở về đó.
+  if (valid && account.data?.id === accountId) return <Redirect to="/profile" replace />;
   if (!valid || (profile.isError && isNotFound(profile.error))) {
     return (
       <div className={pageContainerClass("default")}>

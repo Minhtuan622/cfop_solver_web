@@ -6,6 +6,7 @@ import { DeskLayout, type DeskPanel } from "@/components/common/DeskLayout";
 import { requestSignIn } from "@/lib/signInRequest";
 import { useEffect, useMemo, useState } from "react";
 import { useLocation } from "wouter";
+import { FeedList } from "@/features/community";
 import { ProfileEditDialog, type ProfileDetailsValues } from "@/features/profile/components/ProfileEditDialog";
 import { ProfileHero } from "@/features/profile/components/ProfileHero";
 import { ProfileDeleteDialog } from "@/features/profile/components/ProfileDeleteDialog";
@@ -68,10 +69,11 @@ const PROFILE_DESK_PANELS: readonly DeskPanelDef[] = [
   { id: "sync" },
 ];
 const PROFILE_DESK_COMPETITIONS: DeskPanelDef = { id: "competitions" };
+const PROFILE_DESK_POSTS: DeskPanelDef = { id: "posts" };
 // Giống cách bày sẵn có: thẻ tài khoản 4 phần, các khối còn lại 8 phần.
 const PROFILE_DESK_DEFAULT: readonly DeskColumn[] = [
   { span: 4, ids: ["account"] },
-  { span: 8, ids: ["stats", "progress", "study", "sync", "competitions"] },
+  { span: 8, ids: ["stats", "progress", "study", "sync", "competitions", "posts"] },
 ];
 
 export default function Profile() {
@@ -96,7 +98,7 @@ export default function Profile() {
   const layoutPrefs = useLayoutPrefs("profile", PROFILE_LAYOUT_BLOCKS);
   const hasWca = Boolean(account?.wcaId);
   const deskPanelDefs = useMemo(
-    () => (hasWca ? [...PROFILE_DESK_PANELS, PROFILE_DESK_COMPETITIONS] : PROFILE_DESK_PANELS),
+    () => (hasWca ? [...PROFILE_DESK_PANELS, PROFILE_DESK_COMPETITIONS, PROFILE_DESK_POSTS] : [...PROFILE_DESK_PANELS, PROFILE_DESK_POSTS]),
     [hasWca]
   );
   const desk = useDeskLayout("profile", deskPanelDefs, PROFILE_DESK_DEFAULT, layoutPrefs.isVisible);
@@ -105,6 +107,12 @@ export default function Profile() {
   const [progressRange, setProgressRange] =
     useState<ProfileProgressRange>("30d");
   const [location] = useLocation();
+  // Trang Hồ sơ cũng là trang cá nhân trong Cộng đồng: số người theo dõi, bạn bè và bài viết của mình nằm ở đây.
+  const socialQuery = useQuery(trpc.social.profile.queryOptions({ accountId: account?.id ?? 0 }, {
+    enabled: Boolean(account),
+    staleTime: 30_000,
+    retry: false,
+  }));
   const syncQuery = useQuery(trpc.cfopAccount.cloudState.get.queryOptions(undefined, {
     enabled: Boolean(account),
     retry: false,
@@ -348,7 +356,29 @@ export default function Profile() {
     custom: layoutPrefs.custom,
     device: layoutPrefs.device,
   };
+  const social = socialQuery.data && !socialQuery.data.limited ? socialQuery.data : null;
+  const countsNode = social ? (
+    <dl className="m-0 mt-5 grid grid-cols-3 gap-2 rounded-panel bg-surface-2 p-3 text-center">
+      {([
+        ["followers", social.counts.followers],
+        ["following", social.counts.following],
+        ["friends", social.counts.friends],
+      ] as const).map(([key, value]) => (
+        <div key={key} className="flex min-w-0 flex-col-reverse gap-0.5">
+          <dt className="truncate text-xs text-muted">{t(`community.profile.${key}`)}</dt>
+          <dd className="m-0 font-display text-xl font-bold tabular-nums text-ink">{value}</dd>
+        </div>
+      ))}
+    </dl>
+  ) : null;
+  const postsNode = (
+    <section aria-labelledby="profile-posts" className="flex flex-col gap-3 sm:gap-4">
+      <h2 id="profile-posts" className="m-0 px-1 font-display text-xl font-bold text-ink">{t("feed.profile.title")}</h2>
+      <FeedList source={{ kind: "account", accountId: account.id, self: true }} signedIn />
+    </section>
+  );
   const heroNode = (
+    <>
       <ProfileHero
         account={account}
         goalLabel={goalLabel}
@@ -385,6 +415,8 @@ export default function Profile() {
           }}
         />
       </ProfileHero>
+      {countsNode}
+    </>
   );
   const feedbackNode = (
     <>
@@ -466,6 +498,7 @@ export default function Profile() {
     ...(account.wcaId
       ? [{ id: "competitions", label: t("profile.layout.competitions"), node: <ProfileWcaCompetitions /> }]
       : []),
+    { id: "posts", label: t("feed.profile.title"), node: postsNode },
   ];
 
   const dialogs = (
@@ -530,6 +563,7 @@ export default function Profile() {
         ))}
       </div>
       {account.wcaId ? <ProfileWcaCompetitions /> : null}
+      {postsNode}
       </div>
 
       {dialogs}
