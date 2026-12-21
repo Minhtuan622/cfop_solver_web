@@ -9,7 +9,8 @@ import { useTRPC } from "@/lib/trpc";
 const MAX_EVENTS = 6;
 
 function short(ms: number | null) {
-  return ms === null ? "—" : formatSolveTime(ms).replace(/^00:/, "");
+  // 00:07.84 → 7.84, 01:05.40 → 1:05.40
+  return ms === null ? "—" : formatSolveTime(ms).replace(/^00:0?/, "").replace(/^0(\d:)/, "$1");
 }
 
 /** Thành tích trên web của một hồ sơ: chuỗi Thử thách ngày và kỷ lục bấm giờ đã đồng bộ. Không được xem thì không hiện gì. */
