@@ -17,6 +17,7 @@ vi.mock("@/lib/trpc", async () =>
       submit: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
     },
     feed: { create: { useMutation: () => ({ mutate: vi.fn(), isPending: false, isSuccess: false }) } },
+    groups: { mine: { useQuery: () => ({ data: undefined }) } },
   })
 );
 vi.mock("@tanstack/react-query", async importOriginal =>

@@ -18,6 +18,8 @@ import {
   weeklyRankHistogram,
   type RankHistogram,
   listFriendIds,
+  groupRole,
+  groupMemberIds,
 } from "../db";
 import { wholeMs } from "./inputs";
 import { cacheKey, TtlCache } from "../infrastructure/cache";
@@ -75,6 +77,8 @@ const boardCache = new TtlCache<BoardTop>({ ttlMs: 15_000, maxEntries: 256 });
 const rankCache = new TtlCache<number | null>({ ttlMs: 30_000, maxEntries: 50_000 });
 // Phân bố thời gian của cả bảng, dùng chung cho mọi người để tính hạng mà không đếm lại cả bảng.
 const friendsBoardCache = new TtlCache<BoardTop>({ ttlMs: 15_000, maxEntries: 20_000 });
+/** Bảng của nhóm dùng chung cho mọi thành viên; giữ 15 giây như bảng chung. */
+const groupBoardCache = new TtlCache<BoardTop>({ ttlMs: 15_000, maxEntries: 5_000 });
 const histogramCache = new TtlCache<RankHistogram>({ ttlMs: 15_000, maxEntries: 256 });
 
 async function loadBoardTop(period: "day" | "week", dateKey: string, eventId: string): Promise<BoardTop> {
@@ -117,10 +121,25 @@ export const dailyRouter = router({
     return { dateKey, scramble: await dailyScramble(dateKey, input.eventId, scrambleStore) };
   }),
   leaderboard: publicProcedure
-    .input(z.object({ eventId: eventInput, period: z.enum(["day", "week"]).default("day"), dateKey: z.string().refine(isDateKey).optional(), scope: z.enum(["all", "friends"]).default("all") }))
+    .input(z.object({ eventId: eventInput, period: z.enum(["day", "week"]).default("day"), dateKey: z.string().refine(isDateKey).optional(), scope: z.enum(["all", "friends", "group"]).default("all"), groupId: z.number().int().positive().optional() }))
     .query(async ({ ctx, input }) => {
       const dateKey = input.dateKey ?? dailyDateKey();
       const viewerId = ctx.cfopAccount?.id;
+      if (input.scope === "group") {
+        // Bảng của một nhóm: chỉ thành viên nhóm xem được, xếp hạng giữa các thành viên.
+        if (viewerId === undefined || !input.groupId || !(await groupRole(input.groupId, viewerId)))
+          return { dateKey, period: input.period, total: 0, top: [], myRank: null, scope: input.scope };
+        const groupId = input.groupId;
+        const board = await groupBoardCache.getOrSet(cacheKey([input.period, dateKey, input.eventId, groupId]), async () => {
+          const ids = await groupMemberIds(groupId);
+          const rows = input.period === "week"
+            ? await topWeeklyResults(weekStartKey(dateKey), dateKey, input.eventId, FRIENDS_BOARD_SIZE, ids)
+            : await topDailyResults(dateKey, input.eventId, FRIENDS_BOARD_SIZE, ids);
+          return { total: rows.length, top: rows.map((row, index) => ({ ...row, rank: index + 1 })) };
+        });
+        const mine = board.top.find(row => row.accountId === viewerId);
+        return { dateKey, period: input.period, total: board.total, top: board.top, myRank: mine?.rank ?? null, scope: input.scope };
+      }
       if (input.scope === "friends") {
         // Bảng bạn bè: mình và bạn bè, xếp hạng trong nhóm đó. Giữ theo người xem vì mỗi người một danh sách bạn.
         if (viewerId === undefined) return { dateKey, period: input.period, total: 0, top: [], myRank: null, scope: input.scope };

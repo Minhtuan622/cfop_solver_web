@@ -20,7 +20,7 @@ import { DAILY_EVENTS, type DailyEventId } from "@shared/dailyChallenge";
 import { cn } from "@/lib/utils";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { useFitStage } from "@/lib/useFitStage";
-import { Link } from "wouter";
+import { Link, useSearch } from "wouter";
 import { PersonAvatar } from "@/features/community";
 import { dailyEventHistory, shortDateKey } from "@/lib/dailyHistory";
 
@@ -58,14 +58,25 @@ export default function Daily() {
   const today = useQuery(trpc.daily.today.queryOptions(undefined, { staleTime: 60_000 }));
   const scrambleQuery = useQuery(trpc.daily.scramble.queryOptions({ eventId }, { staleTime: 5 * 60_000 }));
   const [period, setPeriod] = useState<"day" | "week">("day");
-  const [scope, setScope] = useState<"all" | "friends">("all");
+  // /daily?group=12 (từ thẻ trong trang nhóm): mở sẵn bảng của nhóm đó.
+  const search = useSearch();
+  const linkedGroup = Number(new URLSearchParams(search).get("group"));
+  const [scope, setScope] = useState<"all" | "friends" | "group">(Number.isInteger(linkedGroup) && linkedGroup > 0 ? "group" : "all");
+  const [groupId, setGroupId] = useState<number | null>(Number.isInteger(linkedGroup) && linkedGroup > 0 ? linkedGroup : null);
   /** Điện thoại: bảng xếp hạng gập lại, bấm mới mở. */
   const [boardOpen, setBoardOpen] = useState(false);
   // Điện thoại: khối xem trước co giãn để cả màn nằm gọn; mở bảng xếp hạng thì cuộn như thường.
   const phone = useMediaQuery("(max-width: 639px)");
   const pageRef = useRef<HTMLDivElement>(null);
   const previewHeight = useFitStage(pageRef, { enabled: phone && !boardOpen, base: 224, min: 112, max: 280 });
-  const board = useQuery(trpc.daily.leaderboard.queryOptions({ eventId, period, scope: account.data ? scope : "all" }, { staleTime: 15_000 }));
+  const myGroups = useQuery(trpc.groups.mine.queryOptions(undefined, { enabled: Boolean(account.data), staleTime: 60_000, retry: false }));
+  const groups = myGroups.data ?? [];
+  const activeGroupId = groupId ?? groups[0]?.id ?? null;
+  const boardScope = !account.data ? "all" : scope === "group" && activeGroupId === null ? "all" : scope;
+  const board = useQuery(trpc.daily.leaderboard.queryOptions(
+    { eventId, period, scope: boardScope, groupId: boardScope === "group" ? activeGroupId ?? undefined : undefined },
+    { staleTime: 15_000 },
+  ));
   const stats = useQuery(trpc.daily.me.queryOptions(undefined, { enabled: Boolean(account.data), retry: false }));
   const submit = useMutation(trpc.daily.submit.mutationOptions({
     onSuccess: async () => {
@@ -280,14 +291,24 @@ export default function Daily() {
               </div>
               {signedIn ? (
                 <div role="tablist" aria-label={t("daily.scope")} className="flex gap-2">
-                  {(["all", "friends"] as const).map(option => (
+                  {(groups.length ? (["all", "friends", "group"] as const) : (["all", "friends"] as const)).map(option => (
                     <Button key={option} role="tab" aria-selected={scope === option} variant={scope === option ? "selected" : "secondary"} size="sm" type="button" onClick={() => setScope(option)}>
-                      {t(option === "all" ? "daily.scopeAll" : "daily.scopeFriends")}
+                      {t(option === "all" ? "daily.scopeAll" : option === "friends" ? "daily.scopeFriends" : "daily.scopeGroup")}
                     </Button>
                   ))}
                 </div>
               ) : null}
             </div>
+            {signedIn && scope === "group" && groups.length ? (
+              <label className="mb-3 block">
+                <span className="sr-only">{t("daily.pickGroup")}</span>
+                <Select className="rounded-full px-3.5 py-2" value={String(activeGroupId ?? "")} onChange={event => setGroupId(Number(event.target.value))}>
+                  {groups.map(group => (
+                    <option key={group.id} value={group.id}>{group.name}</option>
+                  ))}
+                </Select>
+              </label>
+            ) : null}
             {board.isLoading ? (
               <SkeletonList rows={5} />
             ) : board.isError ? (
@@ -314,7 +335,7 @@ export default function Daily() {
                 ))}
               </ol>
             ) : (
-              <EmptyState title={t(scope === "friends" && signedIn ? "daily.emptyFriends" : period === "week" ? "daily.emptyBoardWeek" : "daily.emptyBoard")} />
+              <EmptyState title={t(scope === "group" && signedIn && groups.length ? "daily.emptyGroup" : scope === "friends" && signedIn ? "daily.emptyFriends" : period === "week" ? "daily.emptyBoardWeek" : "daily.emptyBoard")} />
             )}
             {board.data?.myRank && board.data.myRank > board.data.top.length ? (
               <p className="m-0 mt-2 text-xs text-muted">{t("daily.myRank", { rank: board.data.myRank, total: board.data.total })}</p>
