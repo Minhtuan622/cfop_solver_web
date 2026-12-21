@@ -5,6 +5,8 @@ import { cn } from "@/lib/utils";
 import { average, isSameDay, type HistoryTrendPoint } from "../lib/historyView";
 import { HistoryTrendChart } from "./HistoryTrendChart";
 import { PracticeCalendarTile } from "./PracticeCalendarTile";
+import { RecordJourneyTile } from "./RecordJourneyTile";
+import { SolveHoursTile } from "./SolveHoursTile";
 
 const PHASES = [
   { id: "Cross", text: "text-phase-cross", bar: "bg-phase-cross" },
@@ -181,6 +183,8 @@ export function HistoryBento({
         </div>
       </div>
 
+      <RecordJourneyTile entries={filtered} className="col-span-2 lg:col-span-6" />
+      <SolveHoursTile entries={filtered} className="col-span-2 lg:col-span-6" />
       <PracticeCalendarTile createdAt={createdAt} className={cn("col-span-2", narrow ? "lg:col-span-6" : "lg:col-span-12")} />
     </section>
   );
