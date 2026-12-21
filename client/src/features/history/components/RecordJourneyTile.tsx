@@ -57,7 +57,7 @@ export function RecordJourneyTile({ entries, className }: { entries: SolveHistor
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={data} margin={{ top: 6, right: 8, bottom: 0, left: 0 }}>
                 <XAxis dataKey="time" type="number" scale="time" domain={["dataMin", "dataMax"]} tickFormatter={day} axisLine={false} tickLine={false} minTickGap={24} tick={{ fontSize: 12, fill: "var(--muted)" }} />
-                <YAxis tickFormatter={value => `${value}s`} axisLine={false} tickLine={false} width={44} domain={["auto", "auto"]} tick={{ fontSize: 12, fill: "var(--muted)" }} />
+                <YAxis tickFormatter={value => `${Number(value).toFixed(1)}s`} axisLine={false} tickLine={false} width={52} domain={["auto", "auto"]} tick={{ fontSize: 12, fill: "var(--muted)" }} />
                 <Tooltip
                   cursor={{ stroke: "var(--surface-3)", strokeWidth: 1 }}
                   contentStyle={{ background: "var(--surface-2)", border: "none", borderRadius: 14, boxShadow: "none", color: "var(--ink)" }}
