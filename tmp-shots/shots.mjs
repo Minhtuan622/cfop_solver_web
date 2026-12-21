@@ -28,7 +28,7 @@ const board = input => {
 const NO = { following: false, followPending: false, followsYou: false, friend: false, requestSent: false, requestReceived: false, blockedByMe: false, blockedByThem: false };
 const DATA = {
   "cfopAccount.me": () => me,
-  "social.profile": () => ({ id: 2, displayName: "Trần Gia Huy", avatarUrl: AV("#00897b"), isPrivate: false, self: false, limited: false, relation: { ...NO, friend: true, following: true, followsYou: true }, canMessage: true, bio: "Sub-10 3x3, đang tập 3x3 OH", wcaId: null, province: "ho-chi-minh", createdAt: "2026-03-01T00:00:00.000Z", counts: { followers: 128, following: 64, friends: 41 }, mutual: { friendCount: 2, friends: [{ id: 4, displayName: "Lê Bảo Ngọc", avatarUrl: AV("#c0ca33") }, { id: 5, displayName: "Phạm Quốc Anh", avatarUrl: AV("#f4511e") }], groupCount: 0, groups: [] } }),
+  "social.profile": input => input.accountId === 1 ? ({ id: 1, displayName: me.displayName, avatarUrl: "", isPrivate: false, self: true, limited: false, relation: NO, canMessage: false, bio: "", wcaId: null, province: "ho-chi-minh", createdAt: "2026-01-01T00:00:00.000Z", counts: { followers: 37, following: 25, friends: 18 }, mutual: null }) : ({ id: 2, displayName: "Trần Gia Huy", avatarUrl: AV("#00897b"), isPrivate: false, self: false, limited: false, relation: { ...NO, friend: true, following: true, followsYou: true }, canMessage: true, bio: "Sub-10 3x3, đang tập 3x3 OH", wcaId: null, province: "ho-chi-minh", createdAt: "2026-03-01T00:00:00.000Z", counts: { followers: 128, following: 64, friends: 41 }, mutual: { friendCount: 2, friends: [{ id: 4, displayName: "Lê Bảo Ngọc", avatarUrl: AV("#c0ca33") }, { id: 5, displayName: "Phạm Quốc Anh", avatarUrl: AV("#f4511e") }], groupCount: 0, groups: [] } }),
   "social.stats": () => ({ bests: [
     { eventId: "333", singleMs: 7840, averageMs: 9620 },
     { eventId: "222", singleMs: 1930, averageMs: 3410 },
@@ -36,7 +36,7 @@ const DATA = {
     { eventId: "444", singleMs: 41250, averageMs: 46830 },
     { eventId: "pyram", singleMs: 2810, averageMs: null },
   ], daily: { streak: 9, bestStreak: 23, totalDays: 57 } }),
-  "feed.account": () => ({ posts: [{ id: 101, author: { id: 2, displayName: "Trần Gia Huy", avatarUrl: AV("#00897b"), wcaId: null, isPrivate: false }, achievement: { kind: "text" }, text: "Hôm nay tập F2L không nhìn, chậm mà chắc.", createdAt: new Date(Date.now() - 3600_000).toISOString(), likeCount: 4, commentCount: 1, likedByMe: false, mine: false }], nextCursor: null }),
+  "feed.account": input => input.accountId === 1 ? ({ posts: [{ id: 201, author: { id: 1, displayName: me.displayName, avatarUrl: "", wcaId: null, isPrivate: false }, achievement: { kind: "text" }, text: "Sáng nay tập 3x3 OH, ao5 sub 20 rồi #3x3OH", createdAt: new Date(Date.now() - 7200_000).toISOString(), likeCount: 6, commentCount: 2, likedByMe: false, mine: true, canEdit: true, canDelete: true, canPin: true }], nextCursor: null }) : ({ posts: [{ id: 101, author: { id: 2, displayName: "Trần Gia Huy", avatarUrl: AV("#00897b"), wcaId: null, isPrivate: false }, achievement: { kind: "text" }, text: "Hôm nay tập F2L không nhìn, chậm mà chắc.", createdAt: new Date(Date.now() - 3600_000).toISOString(), likeCount: 4, commentCount: 1, likedByMe: false, mine: false }], nextCursor: null }),
 };
 async function mock(page) {
   await page.route("**/api/trpc/**", async route => {
@@ -70,4 +70,7 @@ async function shot(file, path, { phone = false, before } = {}) {
 }
 await shot("profile-desk.png", "/community/u/2");
 await shot("profile-phone.png", "/community/u/2", { phone: true, before: async page => { await page.getByText(MODE === "after" ? "Thành tích trên CFOP Solver Studio" : "Người theo dõi").first().scrollIntoViewIfNeeded().catch(() => {}); await page.evaluate(() => window.scrollBy(0, 120)); await page.waitForTimeout(600); } });
+await shot("myprofile-desk.png", "/profile");
+await shot("myprofile-phone.png", "/profile", { phone: true, before: async page => { await page.getByText(MODE === "after" ? "Hoạt động" : "Đồng bộ").last().scrollIntoViewIfNeeded().catch(() => {}); await page.waitForTimeout(600); } });
+await shot("self-link-desk.png", "/community/u/1");
 await browser.close();
