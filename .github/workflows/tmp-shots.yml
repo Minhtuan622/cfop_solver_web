@@ -1,0 +1,52 @@
+name: tmp shots
+on:
+  push:
+    branches: [tmp/round6-shots]
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@1.97
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: packages/solver
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-pack@0.15.1
+      - name: Build WASM solver
+        run: node scripts/build-solver.mjs
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: After shots
+        run: |
+          (pnpm dev > dev-after.log 2>&1 &)
+          npx wait-on -t 180000 http://127.0.0.1:3000 || (tail -50 dev-after.log; exit 1)
+          SHOT_MODE=after node tmp-shots/shots.mjs
+          pkill -f "tsx watch" || true; sleep 3
+      - name: Before shots
+        run: |
+          git fetch -q origin +refs/heads/main:refs/remotes/origin/main
+          git checkout origin/main -- client server shared drizzle e2e
+          (pnpm dev > dev-before.log 2>&1 &)
+          npx wait-on -t 180000 http://127.0.0.1:3000 || (tail -50 dev-before.log; exit 1)
+          SHOT_MODE=before node tmp-shots/shots.mjs
+          pkill -f "tsx watch" || true
+      - name: Commit shots
+        run: |
+          git checkout HEAD -- client server shared drizzle e2e
+          git config user.name "shots-bot"; git config user.email "shots@users.noreply.github.com"
+          git add shots
+          git commit -m "shots" && git push origin HEAD:tmp/round6-shots
