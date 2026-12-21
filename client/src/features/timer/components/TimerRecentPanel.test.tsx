@@ -111,14 +111,14 @@ describe("mốc phá kỷ lục ao5 ở màn bấm giờ", () => {
 
   it("hiện mốc lượt kế cần đạt dưới Ao5", () => {
     stats(entries);
-    expect(screen.getByText("Dưới 14.00 là phá kỷ lục")).toBeInTheDocument();
+    expect(screen.getByText("Dưới 14.00 là PB")).toBeInTheDocument();
   });
 
   it("không hiện với nhiều khối bịt mắt hay khi chưa đủ 5 lượt", () => {
     stats(entries, true);
-    expect(screen.queryByText(/là phá kỷ lục/)).toBeNull();
+    expect(screen.queryByText(/là PB/)).toBeNull();
     cleanup();
     stats(entries.slice(0, 4));
-    expect(screen.queryByText(/là phá kỷ lục/)).toBeNull();
+    expect(screen.queryByText(/là PB/)).toBeNull();
   });
 });
