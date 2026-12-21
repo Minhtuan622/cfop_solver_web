@@ -138,6 +138,29 @@ export default function Daily() {
             )}
     </>
   );
+  const historyNode = history && history.rows.length ? (
+              <div className="mx-auto max-w-md">
+                <p className="m-0 text-center text-xs font-semibold text-muted">{t("daily.history")}</p>
+                <ol className="m-0 mt-3 flex h-20 list-none items-end gap-1 p-0">
+                  {history.rows.map(row => {
+                    const label = t("daily.historyBar", { date: shortDateKey(row.dateKey), result: resultLabel(row.elapsedMs, row.penalty) });
+                    return (
+                      <li key={row.dateKey} className="flex h-full min-w-0 flex-1 items-end" title={label} aria-label={label}>
+                        <span
+                          className={cn("block w-full rounded-t-md", row.ms === null ? "bg-surface-3" : row.best ? "bg-primary" : "bg-ink/25")}
+                          style={{ height: `${Math.round(row.height * 100)}%` }}
+                        />
+                      </li>
+                    );
+                  })}
+                </ol>
+                <p className="m-0 mt-2 flex flex-wrap justify-center gap-x-3 text-xs text-muted">
+                  {history.best !== null ? <span>{t("daily.historyBest", { time: formatSolveTime(history.best) })}</span> : null}
+                  {history.mean !== null ? <span>{t("daily.historyMean", { time: formatSolveTime(history.mean) })}</span> : null}
+                  <span>{t("daily.historyDays", { count: history.rows.length })}</span>
+                </p>
+              </div>
+  ) : null;
   const attemptBody = (
     <>
             {!signedIn ? (
@@ -157,7 +180,7 @@ export default function Daily() {
                     <p className="m-0 text-sm text-muted">{t("daily.shared")}</p>
                   ) : (
                     <PendingButton
-                      className={cn(buttonClass("secondary", "md"), "self-start")}
+                      className={cn(buttonClass("soft", "md"), "self-start")}
                       pending={share.isPending}
                       onClick={() => share.mutate({
                         text: t("daily.shareText", { date: shortDateKey(today.data?.dateKey ?? "") }),
@@ -170,6 +193,7 @@ export default function Daily() {
                     </PendingButton>
                   )
                 ) : null}
+                {historyNode ? <div className="mt-2 sm:hidden">{historyNode}</div> : null}
               </div>
             ) : pending ? (
               <div className="flex flex-col gap-3">
@@ -226,29 +250,7 @@ export default function Daily() {
             ) : (
               <p className="m-0 text-center text-sm text-muted">{t("daily.streakSignedOut")}</p>
             )}
-            {history && history.rows.length ? (
-              <div className="mx-auto mt-6 max-w-md">
-                <p className="m-0 text-center text-xs font-semibold text-muted">{t("daily.history")}</p>
-                <ol className="m-0 mt-3 flex h-20 list-none items-end gap-1 p-0">
-                  {history.rows.map(row => {
-                    const label = t("daily.historyBar", { date: shortDateKey(row.dateKey), result: resultLabel(row.elapsedMs, row.penalty) });
-                    return (
-                      <li key={row.dateKey} className="flex h-full min-w-0 flex-1 items-end" title={label} aria-label={label}>
-                        <span
-                          className={cn("block w-full rounded-t-md", row.ms === null ? "bg-surface-3" : row.best ? "bg-primary" : "bg-ink/25")}
-                          style={{ height: `${Math.round(row.height * 100)}%` }}
-                        />
-                      </li>
-                    );
-                  })}
-                </ol>
-                <p className="m-0 mt-2 flex flex-wrap justify-center gap-x-3 text-xs text-muted">
-                  {history.best !== null ? <span>{t("daily.historyBest", { time: formatSolveTime(history.best) })}</span> : null}
-                  {history.mean !== null ? <span>{t("daily.historyMean", { time: formatSolveTime(history.mean) })}</span> : null}
-                  <span>{t("daily.historyDays", { count: history.rows.length })}</span>
-                </p>
-              </div>
-            ) : null}
+            {historyNode ? <div className="mt-6">{historyNode}</div> : null}
           </section>
   );
   const boardNode = (
