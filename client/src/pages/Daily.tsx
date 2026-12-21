@@ -102,6 +102,7 @@ export default function Daily() {
     { eventId, period, scope: boardScope, groupId: boardScope === "group" ? activeGroupId ?? undefined : undefined, dateKey: viewedDay ?? undefined },
     { staleTime: viewedDay ? 60_000 : 15_000 },
   ));
+  const boardTitle = viewedDay ? t("daily.leaderboardPast", { date: shortDateKey(viewedDay) }) : t(period === "week" ? "daily.leaderboardWeek" : "daily.leaderboard");
   const pastScramble = useQuery(trpc.daily.pastScramble.queryOptions({ eventId, dateKey: viewedDay ?? "" }, { enabled: Boolean(viewedDay), staleTime: 10 * 60_000 }));
   const refreshNewDay = () => {
     setPastDay(null);
@@ -305,11 +306,11 @@ export default function Daily() {
             aria-expanded={boardOpen}
             onClick={() => setBoardOpen(open => !open)}
           >
-            {t(period === "week" ? "daily.leaderboardWeek" : "daily.leaderboard")}
+            {boardTitle}
             {boardOpen ? <ChevronUp aria-hidden="true" /> : <ChevronDown aria-hidden="true" />}
           </Button>
           <SectionCard
-            title={viewedDay ? t("daily.leaderboardPast", { date: shortDateKey(viewedDay) }) : t(period === "week" ? "daily.leaderboardWeek" : "daily.leaderboard")}
+            title={boardTitle}
             className={boardOpen ? "max-sm:[&>div:first-child]:hidden" : "max-sm:hidden"}
           >
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
