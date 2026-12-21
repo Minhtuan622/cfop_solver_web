@@ -52,6 +52,30 @@ import { cfopAccountProcedure, publicProcedure, rateLimitMiddleware, router } fr
 import { autoHideIfReported } from "../services/moderation";
 import { queueNotification } from "../services/notifications";
 import { notificationGroupKey } from "../../shared/notifications";
+import { getStoredBests, listAccountDailyResults } from "../db";
+import { LEADERBOARD_EVENTS } from "../../shared/personalBests";
+import { dailyDateKey, dailyStreak, longestDailyStreak } from "../../shared/dailyChallenge";
+import { cacheKey, TtlCache } from "../infrastructure/cache";
+
+type ProfileStats = {
+  bests: { eventId: string; singleMs: number | null; averageMs: number | null }[];
+  daily: { streak: number; bestStreak: number; totalDays: number };
+};
+/** Số liệu thành tích của một hồ sơ, giữ 60 giây vì ai mở trang cá nhân cũng hỏi. Quyền xem kiểm ở mỗi lần gọi. */
+const profileStatsCache = new TtlCache<ProfileStats>({ ttlMs: 60_000, maxEntries: 5_000 });
+
+async function loadProfileStats(accountId: number): Promise<ProfileStats> {
+  const [stored, daily] = await Promise.all([getStoredBests(accountId), listAccountDailyResults(accountId)]);
+  // 3x3 lên đầu vì ai cũng tìm nó trước, các nội dung khác theo thứ tự quen thuộc.
+  const order = ["333", ...LEADERBOARD_EVENTS.filter(id => id !== "333")] as typeof LEADERBOARD_EVENTS[number][];
+  const bests = order.flatMap(eventId => {
+    const value = stored.get(eventId);
+    if (!value || (!value.single && !value.average)) return [];
+    return [{ eventId, singleMs: value.single?.ms ?? null, averageMs: value.average?.ms ?? null }];
+  });
+  const days = daily.map(row => row.dateKey);
+  return { bests, daily: { streak: dailyStreak(days, dailyDateKey()), bestStreak: longestDailyStreak(days), totalDays: new Set(days).size } };
+}
 
 /** Lời mời kết bạn đang chờ tối đa của một người, chặn việc gửi lời mời hàng loạt. */
 export const MAX_OUTGOING_FRIEND_REQUESTS = 200;
@@ -143,6 +167,25 @@ export const socialRouter = router({
       counts: await socialCounts(account.id),
       mutual: viewerId !== null && !self ? await mutualWith(viewerId, account.id) : null,
     };
+  }),
+
+  /**
+   * Thành tích trên web (kỷ lục bấm giờ đã đồng bộ, chuỗi Thử thách ngày) của một hồ sơ.
+   * Theo cài đặt ai thấy hoạt động (activityVisibility): mọi người, chỉ bạn bè, hoặc chỉ chính mình. Không được xem thì trả null.
+   */
+  stats: publicProcedure.input(accountInput).query(async ({ ctx, input }) => {
+    const account = await findSocialAccount(input.accountId);
+    if (!account) throw new TRPCError({ code: "NOT_FOUND", message: NOT_FOUND });
+    const viewerId = ctx.cfopAccount?.id ?? null;
+    const self = viewerId === account.id;
+    if (!self) {
+      const relation = viewerId !== null ? await relationBetween(viewerId, account.id) : NO_RELATION;
+      if (relation.blockedByThem || relation.blockedByMe) return null;
+      const canSeeDetails = !account.isPrivate || relation.friend || relation.following;
+      if (!canSeeDetails || account.activityVisibility === "nobody") return null;
+      if (account.activityVisibility === "friends" && !relation.friend) return null;
+    }
+    return profileStatsCache.getOrSet(cacheKey([account.id]), () => loadProfileStats(account.id));
   }),
 
   search: publicProcedure

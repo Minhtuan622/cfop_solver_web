@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { Calendar3, GeoAlt, Lock, Users } from "@/components/ui/Icon";
 import { EmptyState, StatusFeedback, pageContainerClass } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { communityChatHref, FeedList, MessageButton, openChat, PersonAvatar, RelationshipActions, useChatDock } from "@/features/community";
+import { communityChatHref, FeedList, MessageButton, openChat, PersonAvatar, ProfileWebStats, RelationshipActions, useChatDock } from "@/features/community";
 import { ProfileIdentity, profileChipClass, WcaPrTiles } from "@/features/profile";
 import { errorMessage } from "@/lib/apiError";
 import { requestSignIn } from "@/lib/signInRequest";
@@ -162,8 +162,9 @@ export default function CommunityProfile() {
             </div>
           ) : null}
         </section>
+        {details ? <ProfileWebStats accountId={person.id} /> : null}
         {wca.data ? (
-          <section aria-labelledby="community-profile-wca" className="mt-2">
+          <section aria-labelledby="community-profile-wca" className="mt-4">
             <h2 id="community-profile-wca" className="mb-3 mt-0 px-1 text-base font-semibold tracking-tight text-ink">{t("community.profile.wcaRecords")}</h2>
             <WcaPrTiles compact profile={wca.data} />
           </section>
