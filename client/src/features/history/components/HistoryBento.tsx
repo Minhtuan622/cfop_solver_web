@@ -1,8 +1,10 @@
+import { useMemo } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { effectiveTime, formatSolveTime, type SolveHistoryEntry } from "@/lib/solveHistory";
 import { cn } from "@/lib/utils";
 import { average, isSameDay, type HistoryTrendPoint } from "../lib/historyView";
 import { HistoryTrendChart } from "./HistoryTrendChart";
+import { PracticeCalendarTile } from "./PracticeCalendarTile";
 
 const PHASES = [
   { id: "Cross", text: "text-phase-cross", bar: "bg-phase-cross" },
@@ -78,6 +80,7 @@ export function HistoryBento({
   const todayValid = today.map(effectiveTime).filter((value): value is number => value !== null);
   const dnf = filtered.filter(item => item.penalty === "DNF").length;
   const plusTwo = filtered.filter(item => item.penalty === "+2").length;
+  const createdAt = useMemo(() => filtered.map(entry => entry.createdAt), [filtered]);
 
   /** Cách chia cột của từng ô: lưới 12 cột khi rộng cả trang, 6 cột khi nằm trong cột hẹp.
    *  Cột hẹp (máy tính) xếp so sánh, phân bố và giai đoạn chung một hàng để cả khối vừa một màn, không phải cuộn. */
@@ -177,6 +180,8 @@ export function HistoryBento({
           </p>
         </div>
       </div>
+
+      <PracticeCalendarTile createdAt={createdAt} className={cn("col-span-2", narrow ? "lg:col-span-6" : "lg:col-span-12")} />
     </section>
   );
 }

@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { PuzzleScramblePreview } from "@/components/common/PuzzleScramblePreview";
 import { SolveTimer, type TimerCompletion } from "@/components/common/SolveTimer";
 import { Button, buttonClass } from "@/components/ui/Button";
@@ -16,19 +16,40 @@ import { requestSignIn } from "@/lib/signInRequest";
 import { timerEventLabel, type TimerEventId } from "@/lib/timerEvents";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
-import { DAILY_EVENTS, type DailyEventId } from "@shared/dailyChallenge";
+import { DAILY_EVENTS, msUntilNextDailyDay, pastDateKeys, type DailyEventId } from "@shared/dailyChallenge";
+import { buildTimerPath } from "@/lib/timerLink";
 import { cn } from "@/lib/utils";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { useFitStage } from "@/lib/useFitStage";
 import { Link, useSearch } from "wouter";
 import { PersonAvatar } from "@/features/community";
-import { dailyEventHistory, shortDateKey } from "@/lib/dailyHistory";
+import { dailyEventHistory, formatCountdown, shortDateKey } from "@/lib/dailyHistory";
 
 type Penalty = "none" | "+2" | "DNF";
 
 function resultLabel(elapsedMs: number, penalty: Penalty) {
   if (penalty === "DNF") return "DNF";
   return penalty === "+2" ? `${formatSolveTime(elapsedMs + 2_000)}+` : formatSolveTime(elapsedMs);
+}
+
+/** Đếm ngược tới lúc đổi ngày; chỉ dòng chữ này vẽ lại mỗi giây, cả trang không bị vẽ lại. */
+function NextChallengeCountdown({ onNewDay }: { onNewDay: () => void }) {
+  const { t } = useLanguage();
+  const [left, setLeft] = useState(() => msUntilNextDailyDay());
+  const onNewDayRef = useRef(onNewDay);
+  onNewDayRef.current = onNewDay;
+  useEffect(() => {
+    let previous = msUntilNextDailyDay();
+    const timer = window.setInterval(() => {
+      const next = msUntilNextDailyDay();
+      // Số còn lại nhảy lên lại nghĩa là vừa qua nửa đêm: tải scramble và bảng của ngày mới.
+      if (next > previous) onNewDayRef.current();
+      previous = next;
+      setLeft(next);
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  return <p className="m-0 mt-1 text-xs tabular-nums text-muted">{t("daily.nextIn", { time: formatCountdown(left) })}</p>;
 }
 
 const DAILY_PRESETS = ["focus", "balanced"] as const;
@@ -58,6 +79,8 @@ export default function Daily() {
   const today = useQuery(trpc.daily.today.queryOptions(undefined, { staleTime: 60_000 }));
   const scrambleQuery = useQuery(trpc.daily.scramble.queryOptions({ eventId }, { staleTime: 5 * 60_000 }));
   const [period, setPeriod] = useState<"day" | "week">("day");
+  /** Ngày đang xem trên bảng xếp hạng; null là hôm nay. */
+  const [pastDay, setPastDay] = useState<string | null>(null);
   // /daily?group=12 (từ thẻ trong trang nhóm): mở sẵn bảng của nhóm đó.
   const search = useSearch();
   const linkedGroup = Number(new URLSearchParams(search).get("group"));
@@ -73,10 +96,18 @@ export default function Daily() {
   const groups = myGroups.data ?? [];
   const activeGroupId = groupId ?? groups[0]?.id ?? null;
   const boardScope = !account.data ? "all" : scope === "group" && activeGroupId === null ? "all" : scope;
+  const pastDays = today.data?.dateKey ? pastDateKeys(today.data.dateKey) : [];
+  const viewedDay = period === "day" && pastDay && pastDays.includes(pastDay) ? pastDay : null;
   const board = useQuery(trpc.daily.leaderboard.queryOptions(
-    { eventId, period, scope: boardScope, groupId: boardScope === "group" ? activeGroupId ?? undefined : undefined },
-    { staleTime: 15_000 },
+    { eventId, period, scope: boardScope, groupId: boardScope === "group" ? activeGroupId ?? undefined : undefined, dateKey: viewedDay ?? undefined },
+    { staleTime: viewedDay ? 60_000 : 15_000 },
   ));
+  const boardTitle = viewedDay ? t("daily.leaderboardPast", { date: shortDateKey(viewedDay) }) : t(period === "week" ? "daily.leaderboardWeek" : "daily.leaderboard");
+  const pastScramble = useQuery(trpc.daily.pastScramble.queryOptions({ eventId, dateKey: viewedDay ?? "" }, { enabled: Boolean(viewedDay), staleTime: 10 * 60_000 }));
+  const refreshNewDay = () => {
+    setPastDay(null);
+    void Promise.all([queryClient.invalidateQueries(trpc.daily.today.queryFilter()), queryClient.invalidateQueries(trpc.daily.scramble.queryFilter()), queryClient.invalidateQueries(trpc.daily.leaderboard.queryFilter())]);
+  };
   const stats = useQuery(trpc.daily.me.queryOptions(undefined, { enabled: Boolean(account.data), retry: false }));
   const submit = useMutation(trpc.daily.submit.mutationOptions({
     onSuccess: async () => {
@@ -138,6 +169,7 @@ export default function Daily() {
               <>
                 <p className="m-0 max-w-2xl text-balance break-words font-mono text-lg font-semibold leading-relaxed tracking-wide text-ink sm:text-2xl sm:max-lg:portrait:text-lg">{scrambleQuery.data.scramble}</p>
                 <p className="m-0 mt-2 text-xs text-muted max-sm:hidden pad:hidden sm:max-lg:portrait:hidden">{t("daily.scrambleNote")}</p>
+                <NextChallengeCountdown onNewDay={refreshNewDay} />
                 <div className="mt-4 h-56 w-full max-w-xs max-sm:mt-2 sm:mt-6 sm:h-64 lg:h-80 lg:max-w-sm desk:lg:mt-4 desk:lg:h-64 sm:max-lg:portrait:mt-4 sm:max-lg:portrait:h-52" style={phone ? { height: previewHeight } : undefined}>
                   <PuzzleScramblePreview eventId={eventId as TimerEventId} scramble={scrambleQuery.data.scramble} language={language} toggleSideOnPhone />
                 </div>
@@ -274,11 +306,11 @@ export default function Daily() {
             aria-expanded={boardOpen}
             onClick={() => setBoardOpen(open => !open)}
           >
-            {t(period === "week" ? "daily.leaderboardWeek" : "daily.leaderboard")}
+            {boardTitle}
             {boardOpen ? <ChevronUp aria-hidden="true" /> : <ChevronDown aria-hidden="true" />}
           </Button>
           <SectionCard
-            title={t(period === "week" ? "daily.leaderboardWeek" : "daily.leaderboard")}
+            title={boardTitle}
             className={boardOpen ? "max-sm:[&>div:first-child]:hidden" : "max-sm:hidden"}
           >
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -299,15 +331,50 @@ export default function Daily() {
                 </div>
               ) : null}
             </div>
-            {signedIn && scope === "group" && groups.length ? (
-              <label className="mb-3 block">
-                <span className="sr-only">{t("daily.pickGroup")}</span>
-                <Select className="rounded-full px-3.5 py-2" value={String(activeGroupId ?? "")} onChange={event => setGroupId(Number(event.target.value))}>
-                  {groups.map(group => (
-                    <option key={group.id} value={group.id}>{group.name}</option>
-                  ))}
-                </Select>
-              </label>
+            {(period === "day" && pastDays.length) || (signedIn && scope === "group" && groups.length) ? (
+              <div className="mb-3 flex flex-wrap gap-2">
+                {period === "day" && pastDays.length ? (
+                  <label className="block min-w-36 flex-1">
+                    <span className="sr-only">{t("daily.pickDay")}</span>
+                    <Select className="rounded-full px-3.5 py-2" value={viewedDay ?? ""} onChange={event => setPastDay(event.target.value || null)}>
+                      <option value="">{t("daily.dayToday")}</option>
+                      {pastDays.map((key, index) => (
+                        <option key={key} value={key}>{t(index === 0 ? "daily.dayYesterday" : "daily.dayPast", { date: shortDateKey(key) })}</option>
+                      ))}
+                    </Select>
+                  </label>
+                ) : null}
+                {signedIn && scope === "group" && groups.length ? (
+                  <label className="block min-w-36 flex-1">
+                    <span className="sr-only">{t("daily.pickGroup")}</span>
+                    <Select className="rounded-full px-3.5 py-2" value={String(activeGroupId ?? "")} onChange={event => setGroupId(Number(event.target.value))}>
+                      {groups.map(group => (
+                        <option key={group.id} value={group.id}>{group.name}</option>
+                      ))}
+                    </Select>
+                  </label>
+                ) : null}
+              </div>
+            ) : null}
+            {viewedDay ? (
+              <div className="mb-3 rounded-panel bg-surface-2 px-3 py-2.5 text-sm">
+                <p className="m-0 text-xs font-semibold text-muted">{t("daily.pastScramble", { date: shortDateKey(viewedDay) })}</p>
+                {pastScramble.isLoading ? (
+                  <SkeletonList rows={1} />
+                ) : pastScramble.data?.scramble ? (
+                  <>
+                    <p className="m-0 mt-1 break-words font-mono text-sm text-ink">{pastScramble.data.scramble}</p>
+                    <p className="m-0 mt-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                      <Link href={buildTimerPath(eventId as TimerEventId, pastScramble.data.scramble)} className="font-medium text-primary hover:underline">
+                        {t("daily.practicePast")}
+                      </Link>
+                      <span className="text-xs text-muted">{t("daily.practicePastNote")}</span>
+                    </p>
+                  </>
+                ) : (
+                  <p className="m-0 mt-1 text-muted">{t("daily.pastScrambleMissing")}</p>
+                )}
+              </div>
             ) : null}
             {board.isLoading ? (
               <SkeletonList rows={5} />
@@ -335,7 +402,7 @@ export default function Daily() {
                 ))}
               </ol>
             ) : (
-              <EmptyState title={t(scope === "group" && signedIn && groups.length ? "daily.emptyGroup" : scope === "friends" && signedIn ? "daily.emptyFriends" : period === "week" ? "daily.emptyBoardWeek" : "daily.emptyBoard")} />
+              <EmptyState title={t(viewedDay ? "daily.emptyBoardPast" : scope === "group" && signedIn && groups.length ? "daily.emptyGroup" : scope === "friends" && signedIn ? "daily.emptyFriends" : period === "week" ? "daily.emptyBoardWeek" : "daily.emptyBoard")} />
             )}
             {board.data?.myRank && board.data.myRank > board.data.top.length ? (
               <p className="m-0 mt-2 text-xs text-muted">{t("daily.myRank", { rank: board.data.myRank, total: board.data.total })}</p>
