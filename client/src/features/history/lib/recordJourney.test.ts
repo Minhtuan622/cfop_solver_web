@@ -49,3 +49,12 @@ describe("khung giờ luyện", () => {
     expect(hours.fastest).toBe(7);
   });
 });
+
+describe("nhãn trục hành trình kỷ lục", () => {
+  it("giữ nhãn ngắn kể cả khi thời gian rất dài", async () => {
+    const { axisSeconds } = await import("../components/RecordJourneyTile");
+    expect(axisSeconds(12.345)).toBe("12.3s");
+    expect(axisSeconds(254.4)).toBe("254s");
+    expect(axisSeconds(5000)).toBe("83m");
+  });
+});

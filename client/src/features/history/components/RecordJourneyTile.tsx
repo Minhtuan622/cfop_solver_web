@@ -11,6 +11,14 @@ const day = (time: number) => {
   return `${String(date.getDate()).padStart(2, "0")}/${String(date.getMonth() + 1).padStart(2, "0")}`;
 };
 
+/** Nhãn trục gọn: dưới 100 giây giữ một số lẻ, từ 100 giây đổi sang phút để không tràn khỏi cột nhãn. */
+export function axisSeconds(value: number) {
+  const seconds = Number(value);
+  if (seconds < 100) return `${seconds.toFixed(1)}s`;
+  if (seconds < 600) return `${Math.round(seconds)}s`;
+  return `${Math.round(seconds / 60)}m`;
+}
+
 type Point = { time: number; single?: number; ao5?: number };
 
 function chartData(single: RecordStep[], ao5: RecordStep[]): Point[] {
@@ -57,7 +65,7 @@ export function RecordJourneyTile({ entries, className }: { entries: SolveHistor
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={data} margin={{ top: 6, right: 8, bottom: 0, left: 0 }}>
                 <XAxis dataKey="time" type="number" scale="time" domain={["dataMin", "dataMax"]} tickFormatter={day} axisLine={false} tickLine={false} minTickGap={24} tick={{ fontSize: 12, fill: "var(--muted)" }} />
-                <YAxis tickFormatter={value => `${Number(value).toFixed(1)}s`} axisLine={false} tickLine={false} width={52} domain={["auto", "auto"]} tick={{ fontSize: 12, fill: "var(--muted)" }} />
+                <YAxis tickFormatter={axisSeconds} axisLine={false} tickLine={false} width={56} domain={["auto", "auto"]} tick={{ fontSize: 12, fill: "var(--muted)" }} />
                 <Tooltip
                   cursor={{ stroke: "var(--surface-3)", strokeWidth: 1 }}
                   contentStyle={{ background: "var(--surface-2)", border: "none", borderRadius: 14, boxShadow: "none", color: "var(--ink)" }}
