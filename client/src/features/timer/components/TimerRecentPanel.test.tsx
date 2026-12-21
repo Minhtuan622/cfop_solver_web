@@ -5,7 +5,7 @@ import { fireEvent, screen, within } from "@testing-library/dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import type { SolveHistoryEntry } from "@/lib/solveHistory";
-import { TimerRecentContent, RECENT_SOLVES, type TimerRecentProps } from "./TimerRecentPanel";
+import { TimerFocusStats, TimerRecentContent, RECENT_SOLVES, type TimerRecentProps } from "./TimerRecentPanel";
 
 const solve = (id: string, elapsedMs: number, extra: Partial<SolveHistoryEntry> = {}): SolveHistoryEntry => ({
   id,
@@ -88,5 +88,37 @@ describe("TimerRecentContent", () => {
     view(base({ entries: [], isMultiBlind: true, pb: undefined }));
     expect(screen.getByText("Chưa có lượt giải nào cho nội dung thi đấu này.")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /AO5/ })).not.toBeInTheDocument();
+  });
+});
+
+describe("mốc phá kỷ lục ao5 ở màn bấm giờ", () => {
+  const stats = (entries: SolveHistoryEntry[], isMultiBlind = false) =>
+    render(
+      <LanguageProvider>
+        <TimerFocusStats
+          isMultiBlind={isMultiBlind}
+          pb={11_000}
+          averages={{ ao5: 13_000, ao12: undefined, ao50: undefined, ao100: undefined } as TimerRecentProps["averages"]}
+          count={entries.length}
+          formatMetric={value => (value === undefined || value === null ? "—" : `${(value / 1000).toFixed(2)}`)}
+          onSelectMetric={vi.fn()}
+          entries={entries}
+        />
+      </LanguageProvider>,
+    );
+  // Mới nhất trước: bốn lượt gần nhất 15, 13, 12, 11; kỷ lục ao5 = 13.00 từ 5 lượt cũ (11..15).
+  const entries = [15_000, 13_000, 12_000, 11_000, 15_000, 14_000, 13_000, 12_000, 11_000].map((ms, index) => solve(`m${index}`, ms));
+
+  it("hiện mốc lượt kế cần đạt dưới Ao5", () => {
+    stats(entries);
+    expect(screen.getByText("Dưới 14.00 là PB")).toBeInTheDocument();
+  });
+
+  it("không hiện với nhiều khối bịt mắt hay khi chưa đủ 5 lượt", () => {
+    stats(entries, true);
+    expect(screen.queryByText(/là PB/)).toBeNull();
+    cleanup();
+    stats(entries.slice(0, 4));
+    expect(screen.queryByText(/là PB/)).toBeNull();
   });
 });

@@ -32,6 +32,7 @@ export const timerWords: Dictionary = {
   "timer.pb": ["PB", "PB"],
   "timer.focus.best": ["Tốt nhất", "Best"],
   "timer.focus.count": ["Số lần", "Solves"],
+  "timer.focus.ao5Target": ["Dưới {time} là PB", "Under {time} is a PB"],
   "timer.scrambleTools": ["Scramble", "Scramble"],
   "timer.total": ["Lượt", "Solves"],
   "timer.digestToday": ["Hôm nay · {count} lượt giải", "Today · {count} solves"],
