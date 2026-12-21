@@ -164,6 +164,13 @@ export const communityWords: Dictionary = {
   "community.profile.sharedGroups": ["Cùng ở nhóm", "Both in"],
   "community.profile.andMoreGroups": ["và {count} nhóm khác", "and {count} more groups"],
   "community.profile.joinedOn": ["Tham gia {date}", "Joined {date}"],
+  "community.profile.webStats": ["Thành tích trên CFOP Solver Studio", "On CFOP Solver Studio"],
+  "community.profile.streak": ["Chuỗi ngày", "Streak"],
+  "community.profile.bestStreak": ["Chuỗi dài nhất", "Best streak"],
+  "community.profile.dailyDays": ["Ngày thử thách", "Daily days"],
+  "community.profile.event": ["Nội dung", "Event"],
+  "community.profile.single": ["Đơn", "Single"],
+  "community.profile.average": ["Ao5", "Ao5"],
   "community.profile.wcaRecords": ["Thành tích WCA 3x3", "WCA 3x3 records"],
   "community.profile.signInToFollow": ["Đăng nhập để theo dõi hoặc kết bạn", "Sign in to follow or add friend"],
 

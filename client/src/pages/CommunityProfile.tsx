@@ -1,11 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link, useLocation, useRoute } from "wouter";
+import { Link, Redirect, useLocation, useRoute } from "wouter";
 import { PROVINCE_ABROAD, provinceName } from "@shared/provinces";
 import { Button } from "@/components/ui/Button";
 import { Calendar3, GeoAlt, Lock, Users } from "@/components/ui/Icon";
 import { EmptyState, StatusFeedback, pageContainerClass } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { communityChatHref, FeedList, MessageButton, openChat, PersonAvatar, RelationshipActions, useChatDock } from "@/features/community";
+import { communityChatHref, FeedList, MessageButton, openChat, PersonAvatar, ProfileWebStats, RelationshipActions, useChatDock } from "@/features/community";
 import { ProfileIdentity, profileChipClass, WcaPrTiles } from "@/features/profile";
 import { errorMessage } from "@/lib/apiError";
 import { requestSignIn } from "@/lib/signInRequest";
@@ -39,6 +39,8 @@ export default function CommunityProfile() {
   const wca = useQuery(trpc.wca.person.queryOptions({ wcaId: wcaId ?? "" }, { enabled: Boolean(wcaId), staleTime: 10 * 60 * 1000, retry: false }));
   const signedIn = Boolean(account.data);
 
+  // Trang cá nhân của chính mình là trang Hồ sơ: mọi liên kết tới tên mình đều mở về đó.
+  if (valid && account.data?.id === accountId) return <Redirect to="/profile" replace />;
   if (!valid || (profile.isError && isNotFound(profile.error))) {
     return (
       <div className={pageContainerClass("default")}>
@@ -162,8 +164,9 @@ export default function CommunityProfile() {
             </div>
           ) : null}
         </section>
+        {details ? <ProfileWebStats accountId={person.id} /> : null}
         {wca.data ? (
-          <section aria-labelledby="community-profile-wca" className="mt-2">
+          <section aria-labelledby="community-profile-wca" className="mt-4">
             <h2 id="community-profile-wca" className="mb-3 mt-0 px-1 text-base font-semibold tracking-tight text-ink">{t("community.profile.wcaRecords")}</h2>
             <WcaPrTiles compact profile={wca.data} />
           </section>

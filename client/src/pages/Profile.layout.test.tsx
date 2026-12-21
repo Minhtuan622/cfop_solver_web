@@ -11,6 +11,7 @@ vi.mock("@/features/profile/components/ProfileTimerStats", () => ({ ProfileTimer
 vi.mock("@/features/profile/components/ProfileProgressCard", () => ({ ProfileProgressCard: () => <div data-block="progress" /> }));
 vi.mock("@/features/profile/components/ProfileStudySummary", () => ({ ProfileStudySummary: () => <div data-block="study" /> }));
 vi.mock("@/features/profile/components/ProfileSyncCard", () => ({ ProfileSyncCard: () => <div data-block="sync" /> }));
+vi.mock("@/features/community", () => ({ FeedList: () => <div data-testid="profile-posts" /> }));
 vi.mock("@/components/common/PhoneCollapse", () => ({ PhoneCollapse: ({ children }: { children: React.ReactNode }) => <>{children}</> }));
 
 const idle = { mutate: vi.fn(), isPending: false };
@@ -29,6 +30,9 @@ vi.mock("@/lib/trpc", async () =>
         startOAuth: { useMutation: () => idle },
         unlink: { useMutation: () => idle },
       },
+    },
+    social: {
+      profile: { useQuery: () => ({ data: { id: 1, limited: false, counts: { followers: 12, following: 7, friends: 5 } } }) },
     },
   })
 );
@@ -67,5 +71,12 @@ describe("Hồ sơ bố cục tùy chỉnh", () => {
     localStorage.setItem("cfop-layout-v1", JSON.stringify({ profile: { preset: "balanced", overrides: { progress: false }, order: ["sync", "stats"] } }));
     renderProfile();
     expect(blocks()).toEqual(["sync", "stats", "study"]);
+  });
+
+  it("is also the community profile: follower counts and own posts", () => {
+    const { getByText, getByTestId } = renderProfile();
+    expect(getByText("12")).toBeInTheDocument();
+    expect(getByText("5")).toBeInTheDocument();
+    expect(getByTestId("profile-posts")).toBeInTheDocument();
   });
 });

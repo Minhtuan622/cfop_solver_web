@@ -40,6 +40,7 @@ async function mockAccountSyncAndCompetition(page: Page) {
       if (path === "cfopAccount.cloudState.save") { cloudPayload = { saved: true }; return { updatedAt: "2026-08-27T00:01:00.000Z" }; }
       if (path === "cfopAccount.wca.oauthStatus") return { configured: false };
       if (path === "competition.listMine") return [];
+      if (path === "feed.account") return { posts: [], nextCursor: null };
       if (path === "competition.create") return { code: "E2E701" };
       if (path === "competition.startRound") { roundActive = true; return { success: true }; }
       if (path === "competition.submit") { submitted = true; return { success: true }; }
