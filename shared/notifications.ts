@@ -20,11 +20,12 @@ export const NOTIFICATION_KINDS = [
   "event_reminder",
   "event_update",
   "share",
+  "daily_beaten",
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 
 /** Những gì người dùng bật/tắt được. Yêu cầu theo dõi đi chung với theo dõi; đồng ý kết bạn hay cho theo dõi là "accepted". */
-export const NOTIFICATION_TOGGLES = ["follow", "friend_request", "accepted", "like", "comment", "mention", "message", "group_invite", "room_invite", "group_event", "report_done"] as const;
+export const NOTIFICATION_TOGGLES = ["follow", "friend_request", "accepted", "like", "comment", "mention", "message", "group_invite", "room_invite", "group_event", "report_done", "daily"] as const;
 export type NotificationToggle = (typeof NOTIFICATION_TOGGLES)[number];
 
 export const NOTIFICATION_LIST_LIMIT = 50;
@@ -42,6 +43,7 @@ export function toggleOf(kind: NotificationKind): NotificationToggle {
   if (kind === "post_mention") return "mention";
   if (kind === "share") return "like";
   if (kind === "event_reminder" || kind === "event_update") return "group_event";
+  if (kind === "daily_beaten") return "daily";
   return kind;
 }
 
@@ -142,6 +144,8 @@ export function notificationHref(item: Pick<NotificationItem, "kind" | "actor" |
       return item.ref.roomCode ? `/rooms/${item.ref.roomCode}` : "/community/friends";
     case "report_done":
       return "/community";
+    case "daily_beaten":
+      return "/daily";
     default:
       return `/community/u/${item.actor.id}`;
   }
@@ -201,6 +205,8 @@ export function notificationSentence(item: Pick<NotificationItem, "kind" | "coun
       return en ? `A practice session in ${group || "your group"} starts within the hour.` : `Buổi tập của nhóm ${group || "bạn"} sẽ bắt đầu trong vòng một giờ nữa.`;
     case "report_done":
       return reportDoneSentence(item.ref.report ?? null, en);
+    case "daily_beaten":
+      return en ? `${name} just beat your time in today's Daily challenge.` : `${name} vừa vượt thời gian của bạn ở Thử thách ngày hôm nay.`;
     case "room_invite":
       return en ? `${name} invited you to competition room ${item.ref.roomCode ?? ""}.`.replace(" .", ".") : `${name} đã mời bạn vào phòng thi đấu ${item.ref.roomCode ?? ""}.`.replace(" .", ".");
   }

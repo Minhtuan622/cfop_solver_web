@@ -22,6 +22,7 @@ import { useMediaQuery } from "@/lib/useMediaQuery";
 import { useFitStage } from "@/lib/useFitStage";
 import { Link } from "wouter";
 import { PersonAvatar } from "@/features/community";
+import { dailyEventHistory, shortDateKey } from "@/lib/dailyHistory";
 
 type Penalty = "none" | "+2" | "DNF";
 
@@ -75,6 +76,29 @@ export default function Daily() {
     onError: failure => setError(errorMessage(failure, t)),
   }));
 
+  const sharedKey = `cfop-daily-shared:${today.data?.dateKey ?? ""}:${eventId}`;
+  const [sharedTick, setSharedTick] = useState(0);
+  const alreadyShared = (() => {
+    void sharedTick;
+    try {
+      return Boolean(today.data?.dateKey) && localStorage.getItem(sharedKey) === "1";
+    } catch {
+      return false;
+    }
+  })();
+  const share = useMutation(trpc.feed.create.mutationOptions({
+    onSuccess: () => {
+      try {
+        localStorage.setItem(sharedKey, "1");
+      } catch {
+        // Trình duyệt chặn bộ nhớ: nút vẫn ẩn cho tới khi tải lại trang.
+      }
+      setSharedTick(tick => tick + 1);
+      setError("");
+    },
+    onError: failure => setError(errorMessage(failure, t)),
+  }));
+
   const layoutPrefs = useLayoutPrefs("daily", DAILY_LAYOUT_BLOCKS);
   const desk = useDeskLayout("daily", DAILY_DESK_PANELS, DAILY_DESK_DEFAULT, layoutPrefs.isVisible);
   const dailyLayout: PageLayoutOptions = {
@@ -92,6 +116,7 @@ export default function Daily() {
   };
 
   const entry = today.data?.events.find(item => item.eventId === eventId);
+  const history = stats.data?.history ? dailyEventHistory(stats.data.history, eventId) : null;
   const signedIn = Boolean(account.data);
 
   const onComplete = (completion: TimerCompletion) => setPending({ ...completion, penalty: completion.automaticPenalty });
@@ -123,8 +148,28 @@ export default function Daily() {
                 </Button>
               </div>
             ) : entry?.mine ? (
-              <div className="rounded-panel bg-success-soft px-4 py-3 text-sm text-ink">
-                {t("daily.submitted", { result: resultLabel(entry.mine.elapsedMs, entry.mine.penalty) })}
+              <div className="flex flex-col gap-3">
+                <div className="rounded-panel bg-success-soft px-4 py-3 text-sm text-ink">
+                  {t("daily.submitted", { result: resultLabel(entry.mine.elapsedMs, entry.mine.penalty) })}
+                </div>
+                {scrambleQuery.data ? (
+                  alreadyShared || share.isSuccess ? (
+                    <p className="m-0 text-sm text-muted">{t("daily.shared")}</p>
+                  ) : (
+                    <PendingButton
+                      className={cn(buttonClass("secondary", "md"), "self-start")}
+                      pending={share.isPending}
+                      onClick={() => share.mutate({
+                        text: t("daily.shareText", { date: shortDateKey(today.data?.dateKey ?? "") }),
+                        images: [],
+                        solve: { eventId, elapsedMs: entry.mine!.elapsedMs, penalty: entry.mine!.penalty, scramble: scrambleQuery.data!.scramble },
+                        mentions: [],
+                      })}
+                    >
+                      {t("daily.share")}
+                    </PendingButton>
+                  )
+                ) : null}
               </div>
             ) : pending ? (
               <div className="flex flex-col gap-3">
@@ -181,6 +226,29 @@ export default function Daily() {
             ) : (
               <p className="m-0 text-center text-sm text-muted">{t("daily.streakSignedOut")}</p>
             )}
+            {history && history.rows.length ? (
+              <div className="mx-auto mt-6 max-w-md">
+                <p className="m-0 text-center text-xs font-semibold text-muted">{t("daily.history")}</p>
+                <ol className="m-0 mt-3 flex h-20 list-none items-end gap-1 p-0">
+                  {history.rows.map(row => {
+                    const label = t("daily.historyBar", { date: shortDateKey(row.dateKey), result: resultLabel(row.elapsedMs, row.penalty) });
+                    return (
+                      <li key={row.dateKey} className="flex h-full min-w-0 flex-1 items-end" title={label} aria-label={label}>
+                        <span
+                          className={cn("block w-full rounded-t-md", row.ms === null ? "bg-surface-3" : row.best ? "bg-primary" : "bg-ink/25")}
+                          style={{ height: `${Math.round(row.height * 100)}%` }}
+                        />
+                      </li>
+                    );
+                  })}
+                </ol>
+                <p className="m-0 mt-2 flex flex-wrap justify-center gap-x-3 text-xs text-muted">
+                  {history.best !== null ? <span>{t("daily.historyBest", { time: formatSolveTime(history.best) })}</span> : null}
+                  {history.mean !== null ? <span>{t("daily.historyMean", { time: formatSolveTime(history.mean) })}</span> : null}
+                  <span>{t("daily.historyDays", { count: history.rows.length })}</span>
+                </p>
+              </div>
+            ) : null}
           </section>
   );
   const boardNode = (
