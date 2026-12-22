@@ -448,3 +448,6 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Trang Hướng dẫn và Câu hỏi thường gặp tả đúng giao diện hiện tại: các phần của trang Giải WCA, giải của tôi nằm ở Hồ sơ, chế độ và loại khối đổi bằng nút Tùy chọn, đăng nhập trên điện thoại ở mục Thêm.
 - Câu chỉ dẫn trong bài học ghi "trang Ôn tập" thay cho "tab Ôn tập"; Rubik ảo nhắc chọn Giải có giờ trong Tùy chọn.
 - README tiếng Việt và tiếng Anh sửa phần điều hướng, WCA và Rubik ảo; chụp lại toàn bộ ảnh trong tài liệu.
+
+## Đợt 112 (22/12)
+- Thư viện: các nhóm case thành ô nhỏ với hình to hơn (máy tính 8 cột, điện thoại 4 cột), cả trang cuộn chung thay vì cuộn trong khung.
