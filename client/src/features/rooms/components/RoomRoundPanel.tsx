@@ -213,7 +213,7 @@ export function RoomRoundPanel({
       <p className="mb-0 mt-3 text-xl font-semibold tabular-nums text-ink">
         {t("rooms.round.submitted", { result: myResultLabel })}
       </p>
-      <p className="mb-0 mt-1 text-sm text-muted">
+      <p role="status" className="mb-0 mt-1 text-sm text-muted">
         {allSubmitted
           ? t(canStart ? "rooms.round.allSubmitted" : "rooms.round.waitingHostNext")
           : t("rooms.round.submittedWait", { done: submittedCount, total: playerCount })}
