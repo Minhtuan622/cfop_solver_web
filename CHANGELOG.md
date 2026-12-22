@@ -518,3 +518,6 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Trang xem lại lượt giải: hai nút chung một hàng trên điện thoại, bỏ khung lệch màu quanh khối và dòng lặp dưới tiêu đề.
 
 
+
+## Đợt 139 (22/12)
+- Trang chủ: trên điện thoại nhỏ và máy tính bảng ngang, chữ trong các ô không còn bị cắt.
