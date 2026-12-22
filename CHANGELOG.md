@@ -125,3 +125,8 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Kết quả: chuyển các lượt đã chọn sang một phiên, có Hoàn tác.
 - Kết quả: đang chọn lượt nào thì Xuất CSV chỉ xuất các lượt đó.
 - Kết quả: nút Sao chép trong chi tiết lượt giải, chép thời gian kèm scramble.
+
+## Đợt 37 (#404, 22/12)
+- Kết quả: chọn từ hai lượt cùng loại Rubik thì hiện trung bình và lượt tốt nhất của chúng.
+- Kết quả: giữ Shift bấm ô chọn thứ hai để chọn cả dải.
+- Hồ sơ: bảng PB từng loại Rubik, bấm vào một loại để xem số liệu loại đó.
