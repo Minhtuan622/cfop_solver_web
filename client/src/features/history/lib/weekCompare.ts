@@ -20,12 +20,15 @@ function stats(entries: readonly SolveHistoryEntry[]): WeekStats {
   };
 }
 
-/** So tuần này (từ thứ Hai tới giờ) với cả tuần trước. */
+/**
+ * So tuần này (từ thứ Hai tới giờ) với tuần trước trong cùng khoảng thời gian (từ thứ Hai tới cùng giờ đó),
+ * để sáng thứ Hai không bị so với nguyên một tuần.
+ */
 export function weekCompare(entries: readonly SolveHistoryEntry[], now = Date.now()): WeekCompare {
   const thisStart = weekStart(now);
   const lastStart = weekStart(thisStart - 1);
   return {
     thisWeek: stats(entries.filter(entry => entry.createdAt >= thisStart && entry.createdAt <= now)),
-    lastWeek: stats(entries.filter(entry => entry.createdAt >= lastStart && entry.createdAt < thisStart)),
+    lastWeek: stats(entries.filter(entry => entry.createdAt >= lastStart && entry.createdAt < Math.min(thisStart, lastStart + (now - thisStart)) + 1)),
   };
 }

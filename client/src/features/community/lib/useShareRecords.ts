@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { FEED_RECORD_EVENTS, FEED_RECORD_KEYS, FEED_RECORD_MIN_HISTORY, type FeedRecordKey } from "@shared/feed";
+import { FEED_RECORD_EVENTS, FEED_RECORD_KEYS, FEED_RECORD_MIN_HISTORY, FEED_RECORD_MIN_MS, type FeedRecordKey } from "@shared/feed";
 import type { TimerEventId } from "@shared/timerEvents";
 import { useTRPC } from "@/lib/trpc";
 
@@ -19,7 +19,7 @@ export function shareableRecords(
   if (practice || previousCount < FEED_RECORD_MIN_HISTORY) return [];
   if (!(FEED_RECORD_EVENTS as readonly string[]).includes(eventId)) return [];
   return records
-    .filter(item => (FEED_RECORD_KEYS as readonly string[]).includes(item.key) && Number.isFinite(item.value) && item.value > 0)
+    .filter(item => (FEED_RECORD_KEYS as readonly string[]).includes(item.key) && Number.isFinite(item.value) && Math.round(item.value) >= FEED_RECORD_MIN_MS)
     .map(item => ({ record: item.key as FeedRecordKey, eventId: eventId as ShareableRecord["eventId"], valueMs: Math.round(item.value) }));
 }
 
