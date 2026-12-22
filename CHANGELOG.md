@@ -492,3 +492,8 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 ## Đợt 124 (22/12)
 
 - Kết quả trực tiếp toàn màn hình: trên laptop, máy tính bảng và điện thoại ngang các lượt giải không còn đè chồng lên nhau, bảng tự thu nhỏ cho vừa màn.
+
+## Đợt 115 (#448, 22/12)
+- Thông báo nổi dùng đúng màu của web (trước hiện nền trắng hoặc đen mặc định), nút Hoàn tác tròn theo màu chính.
+- Lịch ôn: mục tiêu mỗi ngày là một ô chọn thay cho hàng nút, và hiện đúng mục tiêu đang đặt.
+- Bảng công thức: nút In có biểu tượng máy in thay cho dấu tích.

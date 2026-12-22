@@ -316,8 +316,9 @@
   }
 }
 
-[data-sonner-toaster] {
-  --normal-bg: var(--surface);
+/* Sonner gán màu theo [data-sonner-theme]; bộ chọn phải cụ thể hơn thì token của app mới thắng. */
+[data-sonner-toaster][data-sonner-theme] {
+  --normal-bg: var(--menu);
   --normal-text: var(--ink);
   --normal-bg-hover: var(--surface-2);
 
@@ -338,6 +339,24 @@
   --info-border: var(--info);
   --border-radius: 1rem;
   font-family: var(--font-sans);
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"] {
+  box-shadow: none;
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-button] {
+  background: var(--primary);
+  color: var(--on-primary);
+  border-radius: 9999px;
+  height: 2rem;
+  padding-inline: 0.75rem;
+}
+
+[data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-close-button] {
+  background: var(--surface-2);
+  color: var(--ink);
+  border-color: transparent;
 }
 
 @keyframes sheet-up {

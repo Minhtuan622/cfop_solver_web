@@ -107,6 +107,8 @@ describe("giao diện phẳng", () => {
     );
     expect(css).toMatch(/--normal-border:\s*transparent/);
     expect(css).toMatch(/--normal-border-hover:\s*transparent/);
+    // Sonner gán màu theo [data-sonner-theme]; thiếu thuộc tính này thì token của app bị đè.
+    expect(css).toContain("[data-sonner-toaster][data-sonner-theme]");
   });
 
   it("giữ chỉ dẫn focus-visible đặc của toàn cục", () => {

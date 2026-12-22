@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { pickOption } from "@/test/pickView";
 import { weeklyReviewSchedule } from "@/lib/caseStudy";
 import { StudySchedulePanel } from "./StudySchedulePanel";
 
@@ -34,7 +35,7 @@ describe("lịch ôn", () => {
     fireEvent.click(screen.getAllByRole("button", { expanded: false }).find(item => !(item as HTMLButtonElement).disabled)!);
     fireEvent.click(screen.getByRole("button", { name: "Aa perm" }));
     expect(onPickCase).toHaveBeenCalledWith("pll:Aa");
-    fireEvent.click(screen.getByRole("button", { name: "20" }));
+    pickOption("study.dailyGoalPick", "20");
     expect(onDailyGoalChange).toHaveBeenCalledWith(20);
   });
 });
