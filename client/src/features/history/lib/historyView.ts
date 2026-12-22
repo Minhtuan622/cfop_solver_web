@@ -57,6 +57,41 @@ export function keywordQuery(query: string, isRecord: (id: string) => boolean): 
   return null;
 }
 
+const searchText = (item: SolveHistoryEntry) =>
+  `${item.input} ${item.multiBlindScrambles?.join(" ") ?? ""} ${item.note} ${item.tags.join(" ")}`.toLocaleLowerCase();
+
+/** Tên loại Rubik gõ trong ô tìm, theo cách dân chơi hay gọi. */
+const EVENT_ALIASES: Record<string, TimerEventId> = {
+  "2x2": "222", "3x3": "333", oh: "333oh", "3x3oh": "333oh", "4x4": "444", "5x5": "555", "6x6": "666", "7x7": "777",
+  "3bld": "333bf", "4bld": "444bf", "5bld": "555bf", mbld: "333mbf", fmc: "333fm",
+  pyra: "pyram", pyraminx: "pyram", skewb: "skewb", mega: "minx", megaminx: "minx", sq1: "sq1", clock: "clock", fto: "fto",
+};
+
+/**
+ * Ô tìm gõ được nhiều từ một lúc, ví dụ "oh <15 pb": mỗi từ khoá (pb, dnf, +2, mốc thời gian, tên loại Rubik)
+ * là một điều kiện (tên loại Rubik khớp cả khi chữ đó nằm trong ghi chú hay tag), phần còn lại tìm trong scramble, ghi chú và tag. Không có từ khoá nào thì giữ nguyên cả câu để tìm.
+ */
+export function parseHistoryQuery(query: string, isRecord: (id: string) => boolean = () => false) {
+  const tokens = query.trim().replace(/(<=|>=|<|>)\s+/g, "$1").split(/\s+/).filter(Boolean);
+  const checks: ((item: SolveHistoryEntry) => boolean)[] = [];
+  const words: string[] = [];
+  for (const token of tokens) {
+    const keyword = keywordQuery(token, isRecord);
+    const time = keyword ? null : timeQuery(token);
+    const event = keyword || time ? undefined : EVENT_ALIASES[token.toLocaleLowerCase()];
+    if (keyword) checks.push(keyword);
+    else if (time) checks.push(item => time(effectiveTime(item)));
+    // Tên loại Rubik cũng có thể nằm trong ghi chú hay tag (ví dụ tag "OH"), nên khớp một trong hai.
+    else if (event) {
+      const word = token.toLocaleLowerCase();
+      checks.push(item => normalizeTimerEventId(item.eventId) === event || searchText(item).includes(word));
+    }
+    else words.push(token);
+  }
+  const needle = (checks.length ? words.join(" ") : query.trim()).toLocaleLowerCase();
+  return { checks, needle };
+}
+
 export function filterHistory(
   entries: SolveHistoryEntry[],
   { query, tag, eventFilter, sessionFilter = "all", rangeDays = "all" }: HistoryFilter,
@@ -64,9 +99,7 @@ export function filterHistory(
   now = Date.now(),
   isRecord: (id: string) => boolean = () => false
 ) {
-  const byKeyword = keywordQuery(query, isRecord);
-  const byTime = byKeyword ? null : timeQuery(query);
-  const needle = byKeyword || byTime ? "" : query.trim().toLocaleLowerCase();
+  const { checks, needle } = parseHistoryQuery(query, isRecord);
   const since = rangeDays === "all" ? Number.NEGATIVE_INFINITY : now - rangeDays * 86_400_000;
   // Điều kiện rẻ trước; chuỗi để tìm chỉ ghép khi có từ khoá, để lịch sử cả chục nghìn lượt lọc vẫn nhanh.
   return entries.filter(item =>
@@ -74,10 +107,8 @@ export function filterHistory(
     (eventFilter === "all" || normalizeTimerEventId(item.eventId) === eventFilter) &&
     (tag === "all" || item.tags.includes(tag)) &&
     (sessionFilter === "all" || entrySessionId(item, sessions) === sessionFilter) &&
-    (!byKeyword || byKeyword(item)) &&
-    (!byTime || byTime(effectiveTime(item))) &&
-    (!needle ||
-      `${item.input} ${item.multiBlindScrambles?.join(" ") ?? ""} ${item.note} ${item.tags.join(" ")}`.toLocaleLowerCase().includes(needle))
+    checks.every(check => check(item)) &&
+    (!needle || searchText(item).includes(needle))
   );
 }
 
