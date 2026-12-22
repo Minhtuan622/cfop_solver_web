@@ -563,7 +563,7 @@ export default function Daily() {
         </Select>
       </label>
       {signedIn ? (
-        <p className="m-0 flex shrink-0 items-center gap-3 text-sm text-muted sm:hidden">
+        <p className={cn("m-0 flex shrink-0 items-center gap-3 text-sm text-muted", layoutPrefs.isVisible("streak") && "sm:hidden")}>
           <span className="inline-flex items-center gap-1 font-semibold text-primary">
             <Flame className="text-base" aria-hidden="true" />
             {stats.data?.streak ?? 0}
