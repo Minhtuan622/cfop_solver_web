@@ -380,6 +380,19 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 ## Đợt 80 (#421, 22/12)
 - Câu hỏi thường gặp: mỗi câu gập lại, bấm mới mở câu trả lời; cả danh sách nằm gọn một màn hình điện thoại.
 
+
+
+## Đợt 77 (#434, 22/12)
+- Hồ sơ không còn đứng vài giây khi lịch sử có hàng nghìn lượt giải; đọc lịch sử cũng nhanh hơn.
+- Kết quả khi chưa có lượt nào: nút chính là "Bấm giờ", nhập file nằm dưới.
+- Lịch giải WCA không còn nội dung nhảy khi đang tải, và máy chủ lỗi chỉ hiện một thông báo.
+- Trang chủ trên điện thoại: hàng số liệu giữ một dòng.
+
+## Đợt 81 (#436, 22/12)
+- Biểu đồ kỷ lục ở Kết quả không còn nhận bàn phím khi đã ẩn với trình đọc màn hình.
+- Thêm test trình duyệt cho các sửa gần đây ở Kết quả, Lịch giải, Trang chủ và Hướng dẫn.
+- Đã thử dựng khung trang Kết quả trước khi đọc 5000 lượt: không đỡ khựng rõ rệt nên không giữ.
+
 ## Đợt 83 (#425, 22/12)
 - Điện thoại: hình 2D của case trong các Thư viện nhỏ lại, nút xem công thức và đồng hồ không còn bị đẩy xuống xa.
 - Nút 3D/2D và nút xem công thức trong Thư viện 3×3 giống các chỗ khác.
@@ -444,3 +457,4 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 
 ## Đợt 103 (#433, 22/12)
 - Học, Thư viện, Luyện: soát trợ năng (tương phản sáng và tối, tên cho trình đọc màn hình, nút đủ 44px) không thấy lỗi; thêm test trình duyệt để giữ như vậy.
+
