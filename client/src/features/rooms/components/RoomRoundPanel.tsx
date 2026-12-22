@@ -4,6 +4,7 @@ import {
   SolveTimer,
   type TimerCompletion,
 } from "@/components/common/SolveTimer";
+import { isBlindEvent } from "@/lib/timerEvents";
 import { useBluetoothTimer } from "@/features/timer/useBluetoothTimer";
 import { BluetoothTimerBar } from "@/features/timer/components/BluetoothTimerBar";
 import { BluetoothTimerHero } from "@/features/timer/components/BluetoothTimerHero";
@@ -379,7 +380,7 @@ export function RoomRoundPanel({
             </PendingButton>
           </div>
         ) : (
-          <SolveTimer key={activeRound.id} onComplete={onComplete} soundEnabled />
+          <SolveTimer key={activeRound.id} onComplete={onComplete} soundEnabled inspectionEnabled={!isBlindEvent(eventId)} />
         )
       ) : submitted ? (
         submittedBox
@@ -406,7 +407,7 @@ export function RoomRoundPanel({
             </div>
           ) : null}
           {smartCubeHero ??
-            bleHero ?? <SolveTimer key={activeRound.id} onComplete={onComplete} soundEnabled />}
+            bleHero ?? <SolveTimer key={activeRound.id} onComplete={onComplete} soundEnabled inspectionEnabled={!isBlindEvent(eventId)} />}
         </>
       )}
       {preview}

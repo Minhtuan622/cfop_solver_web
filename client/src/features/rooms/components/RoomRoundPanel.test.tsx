@@ -7,7 +7,7 @@ import { LanguageProvider } from "@/contexts/LanguageContext";
 import { translate } from "@/lib/i18n";
 import { RoomRoundPanel } from "./RoomRoundPanel";
 
-vi.mock("@/components/common/SolveTimer", () => ({ SolveTimer: () => <div>timer</div> }));
+vi.mock("@/components/common/SolveTimer", () => ({ SolveTimer: ({ inspectionEnabled }: { inspectionEnabled?: boolean }) => <div data-inspection={String(inspectionEnabled)}>timer</div> }));
 vi.mock("@/components/common/PuzzleScramblePreview", () => ({ PuzzleScramblePreview: () => null }));
 
 const props = () => ({
@@ -44,6 +44,18 @@ const props = () => ({
 afterEach(cleanup);
 
 describe("RoomRoundPanel", () => {
+  it("phòng BLD không đếm giờ quan sát, nội dung khác thì có", () => {
+    for (const [eventId, expected] of [["333bf", "false"], ["333mbf", "false"], ["333", "true"]] as const) {
+      render(
+        <LanguageProvider>
+          <RoomRoundPanel {...props()} eventId={eventId} />
+        </LanguageProvider>
+      );
+      expect(screen.getByText("timer")).toHaveAttribute("data-inspection", expected);
+      cleanup();
+    }
+  });
+
   it("lượt vừa giải thay đồng hồ bằng bước chọn phạt rồi nộp", async () => {
     const user = userEvent.setup();
     const given = props();
