@@ -23,7 +23,7 @@ import {
 } from "../db";
 import { wholeMs } from "./inputs";
 import { cacheKey, TtlCache } from "../infrastructure/cache";
-import { DAILY_EVENTS, dailyDateKey, dailyStreak, isDateKey, longestDailyStreak, pastDateKeys, weekStartKey } from "../../shared/dailyChallenge";
+import { DAILY_EVENTS, dailyDateKey, dailySubmitDay, dailyStreak, isDateKey, longestDailyStreak, pastDateKeys, weekStartKey } from "../../shared/dailyChallenge";
 import { competitionIntegrityFlags, isBelowHardFloor, serializeIntegrityFlags } from "../services/competitionIntegrity";
 import { createCompetitionScramble } from "../services/competition";
 import { dailyScramble } from "../services/dailyScramble";
@@ -202,9 +202,12 @@ export const dailyRouter = router({
     };
   }),
   submit: cfopAccountProcedure
-    .input(z.object({ eventId: eventInput, elapsedMs: wholeMs(1, 3_600_000), penalty: z.enum(["none", "+2", "DNF"]), inspectionMs: wholeMs(0, 60_000).default(0) }))
+    .input(z.object({ eventId: eventInput, elapsedMs: wholeMs(1, 3_600_000), penalty: z.enum(["none", "+2", "DNF"]), inspectionMs: wholeMs(0, 60_000).default(0), dateKey: z.string().refine(isDateKey).optional() }))
     .mutation(async ({ ctx, input }) => {
-      const dateKey = dailyDateKey();
+      const dateKey = dailySubmitDay(input.dateKey);
+      // Lượt giải trên scramble của ngày cũ không được tính sang ngày mới.
+      if (!dateKey)
+        throw new TRPCError({ code: "BAD_REQUEST", message: "Đã sang ngày mới theo giờ Việt Nam nên lượt của ngày trước không còn nộp được." });
       if (await findDailyResult(ctx.cfopAccount.id, dateKey, input.eventId))
         throw new TRPCError({ code: "CONFLICT", message: "Bạn đã nộp kết quả hằng ngày cho nội dung này." });
       if (input.penalty !== "DNF" && isBelowHardFloor(input.eventId, input.elapsedMs))
@@ -218,8 +221,10 @@ export const dailyRouter = router({
       });
       try {
         await insertDailyResult({ accountId: ctx.cfopAccount.id, dateKey, weekStart: weekStartKey(dateKey), eventId: input.eventId, elapsedMs: input.elapsedMs, penalty: input.penalty, flags: serializeIntegrityFlags(flags) });
-      } catch {
-        // Hai lần nộp cùng lúc: chỉ lần đầu qua được ràng buộc duy nhất.
+      } catch (error) {
+        // Hai lần nộp cùng lúc: chỉ lần đầu qua được ràng buộc duy nhất. Lỗi khác (mất kết nối
+        // cơ sở dữ liệu…) phải giữ nguyên, kẻo người giải tưởng đã nộp rồi và bỏ lượt.
+        if (!(await findDailyResult(ctx.cfopAccount.id, dateKey, input.eventId))) throw error;
         throw new TRPCError({ code: "CONFLICT", message: "Bạn đã nộp kết quả hằng ngày cho nội dung này." });
       }
       forgetAccountRank(ctx.cfopAccount.id, dateKey, input.eventId);

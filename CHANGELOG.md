@@ -676,3 +676,12 @@ Gom các phần điều khiển dùng ở nhiều trang về một chỗ, mỗi 
 - Nút sao chép, tải file xuống, chọn file để nhập, nút đang chờ, dòng báo lỗi và công tắc bật/tắt giờ dùng chung một thành phần.
 - Nhìn thấy được: nút gửi đang chờ có vòng quay, công tắc trong bảng Bố cục cùng màu với công tắc ở Cài đặt, khung báo lỗi ở Kết quả và phòng thi được đọc màn hình đọc lên.
 - Hộp xác nhận, ô chọn thả xuống và menu Tùy chọn đã dùng chung từ trước, không phải sửa.
+
+## Đợt 176 (22/12)
+
+Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
+
+- Giải trước nửa đêm (giờ Việt Nam) mà bấm Nộp sau nửa đêm: trước đây bị ghi vào ngày mới dù giải scramble của ngày cũ. Giờ tính cho ngày cũ nếu nộp trong 10 phút, quá hạn thì báo rõ và không ghi nhầm.
+- Đăng xuất rồi vào tài khoản khác trên cùng máy: web bỏ dữ liệu đã nhớ của người trước, không còn hiện kết quả của họ cho người sau. Nút đã chia sẻ cũng tính riêng từng tài khoản.
+- Mất kết nối cơ sở dữ liệu lúc nộp không còn bị báo thành "bạn đã nộp". Đã nộp ở máy khác thì trang hiện kết quả đó thay vì kẹt ở nút Nộp.
+- Phòng thi: hai máy cùng nộp một lượt thì máy sau nhận đúng câu "đã nộp".

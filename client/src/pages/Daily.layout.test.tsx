@@ -117,3 +117,14 @@ describe("Daily khi chưa tải xong", () => {
     expect(screen.queryByText("timer")).toBeNull();
   });
 });
+
+describe("Daily qua nửa đêm", () => {
+  it("vẫn hiện lượt đã giải tối hôm trước trong lúc còn hạn nộp", () => {
+    vi.useFakeTimers({ now: Date.parse("2026-12-07T17:05:00Z"), shouldAdvanceTime: true });
+    mocks.signedIn = true;
+    localStorage.setItem("cfop-daily-pending:7:2026-12-07:333", JSON.stringify({ elapsedMs: 12340, inspectionMs: 0, automaticPenalty: "none", penalty: "none", dateKey: "2026-12-07" }));
+    render(<Daily />);
+    expect(screen.getByRole("button", { name: translate("vi", "daily.submit") })).toBeTruthy();
+    vi.useRealTimers();
+  });
+});

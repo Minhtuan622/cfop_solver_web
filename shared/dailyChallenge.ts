@@ -14,6 +14,20 @@ export function dailyDateKey(now: number | Date = Date.now()) {
   return new Date(new Date(now).getTime() + DAILY_UTC_OFFSET_HOURS * 3_600_000).toISOString().slice(0, 10);
 }
 
+/** Giải trước nửa đêm mà bấm nộp ngay sau đó: còn từng này thời gian để tính cho ngày cũ. */
+export const DAILY_LATE_SUBMIT_MS = 10 * 60_000;
+
+/**
+ * Ngày mà một lượt nộp lúc `now` được tính vào. `solvedOn` là ngày của scramble đã giải
+ * (bản cũ của web không gửi: tính cho hôm nay). Trả null khi lượt đã quá hạn nộp.
+ */
+export function dailySubmitDay(solvedOn: string | undefined, now: number = Date.now()) {
+  const today = dailyDateKey(now);
+  if (!solvedOn || solvedOn === today) return today;
+  const sinceMidnight = (now + DAILY_UTC_OFFSET_HOURS * 3_600_000) % 86_400_000;
+  return solvedOn === previousDateKey(today) && sinceMidnight <= DAILY_LATE_SUBMIT_MS ? solvedOn : null;
+}
+
 export function isDateKey(value: string) {
   const time = Date.parse(`${value}T00:00:00Z`);
   return /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(time) && new Date(time).toISOString().slice(0, 10) === value;
