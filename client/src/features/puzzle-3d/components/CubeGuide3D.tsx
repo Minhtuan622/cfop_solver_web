@@ -19,6 +19,7 @@ import {
   BASE_FOV,
   buildCubies,
   disposeObject,
+  paintCubies,
   type Cubie,
   type TrackedScene,
 } from "../lib/cubeGuideScene";
@@ -94,18 +95,10 @@ export function CubeGuide3D({
     nextState: string
   ) => {
     cancelAnimation();
-    const { root } = bundle;
-    for (const cubie of cubiesRef.current) disposeObject(cubie.group);
-    while (root.children.length) {
-      const child = root.children[0];
-      root.remove(child);
-      disposeObject(child);
-    }
-    cubiesRef.current = [];
-
-    cubiesRef.current = buildCubies(root, nextState, dimension);
+    if (cubiesRef.current.length) paintCubies(cubiesRef.current, nextState);
+    else cubiesRef.current = buildCubies(bundle.root, nextState, dimension);
     builtStateRef.current = nextState;
-    bundle.resize();
+    bundle.draw();
   };
 
   useEffect(() => {
@@ -137,6 +130,13 @@ export function CubeGuide3D({
     host.replaceChildren(activeRenderer.domElement);
     activeRenderer.domElement.className = "block h-full w-full";
 
+    const draw = () => {
+      const orbit = orbitRef.current;
+      root.rotation.set(orbit.pitch, orbit.yaw, 0);
+      camera.position.set(0, 0, orbit.distance);
+      camera.lookAt(0, 0, 0);
+      activeRenderer.render(scene, camera);
+    };
     const resize = () => {
       const width = Math.max(200, host.clientWidth);
       const height = Math.max(220, host.clientHeight || (dimension === 2 ? 260 : 320));
@@ -147,17 +147,13 @@ export function CubeGuide3D({
           ? (2 * Math.atan(Math.tan((BASE_FOV * Math.PI) / 360) / camera.aspect) * 180) / Math.PI
           : BASE_FOV;
       camera.updateProjectionMatrix();
-      const orbit = orbitRef.current;
-      root.rotation.set(orbit.pitch, orbit.yaw, 0);
-      camera.position.set(0, 0, orbit.distance);
-      camera.lookAt(0, 0, 0);
-      activeRenderer.render(scene, camera);
+      draw();
     };
     const observer = new ResizeObserver(resize);
     observer.observe(host);
-    sceneRef.current = { renderer: activeRenderer, scene, camera, root, alignGroup, host, resize };
-    builtStateRef.current = state;
+    sceneRef.current = { renderer: activeRenderer, scene, camera, root, alignGroup, host, resize, draw };
     buildFromState(sceneRef.current, state);
+    resize();
 
     setStatus("ready");
     return () => {
@@ -202,7 +198,7 @@ export function CubeGuide3D({
           return;
       }
       event.preventDefault();
-      sceneRef.current?.resize();
+      sceneRef.current?.draw();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
@@ -261,7 +257,7 @@ export function CubeGuide3D({
     const tick = () => {
       const t = Math.min(1, (performance.now() - start) / duration);
       pivot.rotation[axis as "x" | "y" | "z"] = angle * ease(t);
-      bundle.resize();
+      bundle.draw();
       if (t < 1) {
         animFrameRef.current = window.requestAnimationFrame(tick);
       } else {
@@ -275,7 +271,7 @@ export function CubeGuide3D({
   }, [state, move, transition]);
 
   const renderNow = () => {
-    sceneRef.current?.resize();
+    sceneRef.current?.draw();
   };
   const pointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (event.pointerType === "mouse" && event.button !== 0) return;

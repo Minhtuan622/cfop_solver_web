@@ -539,3 +539,9 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 
 ## Đợt 135 (#460, 22/12)
 - Thời gian chặng và chênh lệch giờ cắt xuống phần trăm giây như WCA (trước có chỗ làm tròn lên), thống nhất giữa Kết quả, Bấm giờ, Daily và Rubik ảo.
+
+## Đợt 148 (22/12)
+
+- Rubik ảo và các khối 3D xoay theo từng nước: hết giật. Trên máy giả lập chậm, khung hình chậm nhất khi xoay giảm từ khoảng 100 ms còn 50 ms, khi kéo góc nhìn từ 33 ms còn 17 ms.
+- Bấm giờ và trang Giải Rubik tải ít hơn khi mở (Bấm giờ bớt khoảng 60 KB nén).
+- Bấm giờ: sau khi bấm một nút bằng chuột, phím cách vẫn khởi động đồng hồ thay vì bấm lại nút đó. Đi bằng phím Tab thì phím cách vẫn bấm nút như cũ.
