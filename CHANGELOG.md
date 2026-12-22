@@ -577,3 +577,7 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Nhãn trạng thái (đang diễn ra, đã huỷ, mới, đã thuộc, phạt…) và ô số liệu ở hồ sơ WCA, phân tích video dùng chung một component, cùng một cỡ ở mọi trang.
 
 
+
+## Đợt 161 (22/12)
+
+- Lần mở đầu trên điện thoại chậm nhẹ hơn: trang Kết quả chỉ tải thư viện biểu đồ khi có biểu đồ để vẽ (835 → 721 KB, thấy nội dung chính 6,0 → 5,4 giây khi chưa có lượt giải); trang Cài đặt không còn tải kèm phần nhắn tin (714 → 640 KB, 5,4 → 4,5 giây). Giao diện không đổi.

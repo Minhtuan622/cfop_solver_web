@@ -1,25 +1,11 @@
 import { useMemo } from "react";
-import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { type SolveHistoryEntry } from "@/lib/solveHistory";
 import { formatShortSolveTime, formatSeconds } from "@/lib/formatShortSolveTime";
 import { cn } from "@/lib/utils";
 import { recordJourney, type RecordStep } from "../lib/recordJourney";
-
-const day = (time: number) => {
-  const date = new Date(time);
-  return `${String(date.getDate()).padStart(2, "0")}/${String(date.getMonth() + 1).padStart(2, "0")}`;
-};
-
-/** Nhãn trục gọn: dưới 100 giây giữ một số lẻ, từ 100 giây đổi sang phút để không tràn khỏi cột nhãn. */
-export function axisSeconds(value: number) {
-  const seconds = Number(value);
-  if (seconds < 100) return `${seconds.toFixed(1)}s`;
-  if (seconds < 600) return `${Math.round(seconds)}s`;
-  return `${Math.round(seconds / 60)}m`;
-}
-
-type Point = { time: number; single?: number; ao5?: number };
+import { day, type Point } from "../lib/recordAxis";
+import { RecordPlot } from "./lazyPlots";
 
 function chartData(single: RecordStep[], ao5: RecordStep[]): Point[] {
   const points = new Map<number, Point>();
@@ -62,20 +48,7 @@ export function RecordJourneyTile({ entries, className }: { entries: SolveHistor
             {t("history.records.summary", { single: Math.max(0, journey.single.length - 1), ao5: Math.max(0, journey.ao5.length - 1) })}
           </p>
           <div className="mt-3 h-36 sm:h-40" aria-hidden="true">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart accessibilityLayer={false} data={data} margin={{ top: 6, right: 8, bottom: 0, left: 0 }}>
-                <XAxis dataKey="time" type="number" scale="time" domain={["dataMin", "dataMax"]} tickFormatter={day} axisLine={false} tickLine={false} minTickGap={24} tick={{ fontSize: 12, fill: "var(--muted)" }} />
-                <YAxis tickFormatter={axisSeconds} axisLine={false} tickLine={false} width={56} domain={["auto", "auto"]} tick={{ fontSize: 12, fill: "var(--muted)" }} />
-                <Tooltip
-                  cursor={{ stroke: "var(--surface-3)", strokeWidth: 1 }}
-                  contentStyle={{ background: "var(--surface-2)", border: "none", borderRadius: 14, boxShadow: "none", color: "var(--ink)" }}
-                  labelFormatter={value => day(Number(value))}
-                  formatter={(value, name) => [`${Number(value).toFixed(2)}s`, String(name)]}
-                />
-                <Line type="stepAfter" dataKey="single" stroke="var(--primary)" strokeOpacity={0.45} strokeWidth={1.5} dot={{ r: 2.5, fill: "var(--primary)", fillOpacity: 0.5, strokeWidth: 0 }} connectNulls isAnimationActive={false} />
-                <Line type="stepAfter" dataKey="ao5" stroke="var(--primary)" strokeWidth={2.5} dot={{ r: 3, fill: "var(--primary)", strokeWidth: 0 }} connectNulls isAnimationActive={false} />
-              </LineChart>
-            </ResponsiveContainer>
+            <RecordPlot data={data} />
           </div>
           {latest.length ? (
             <ul className="m-0 mt-3 flex list-none flex-col gap-1 p-0 text-sm">
