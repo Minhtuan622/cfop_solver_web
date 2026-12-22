@@ -410,6 +410,8 @@ export function isTopLayerCase(state: string, n: number): boolean {
   return true;
 }
 
+const TOP_VIEW_FAMILIES = new Set(["oll", "pll", "coll", "ollcp", "oh-oll", "oh-pll", "zbll", "1lll"]);
+
 /** Picks the clearest picture for a case from its sticker state alone. */
 export function caseDiagramSvg(
   state: string,
@@ -417,6 +419,10 @@ export function caseDiagramSvg(
 ): string {
   const n = state.length === 24 ? 2 : 3;
   if (options.family === "f2l" && n === 3) return f2lSvg(state, options.id ?? "");
+  // Bộ tầng cuối luôn nhìn từ trên, kể cả khi công thức làm lệch hai tầng dưới.
+  if (TOP_VIEW_FAMILIES.has(options.family ?? "") && n === 3) return topViewSvg(state, 3);
+  // PBL khác nhau ở tầng dưới, BLD cần thấy góc sau: hai góc nhìn.
+  if (options.family === "pbl" || options.family === "bld") return cubeStateSvg(state, n, ["UFR", "DBL"]);
   if (isTopLayerCase(state, n)) return topViewSvg(state, n);
   return cubeStateSvg(state, n, ["UFR", "DBL"]);
 }

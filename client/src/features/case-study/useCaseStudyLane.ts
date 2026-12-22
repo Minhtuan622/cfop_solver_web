@@ -55,7 +55,12 @@ export function useCaseStudyLane<Case extends LastLayerCatalogCase, StudyRecord 
   const [masteredKeys, setMasteredKeys] = useState<Set<string>>(() =>
     store.readMasteredKeys()
   );
-  const [activeCase, setActiveCase] = useState<Case | null>(null);
+  const [picked, setActiveCase] = useState<Case | null>(null);
+  // Lấy lại từ danh mục hiện tại: đổi ngôn ngữ thì tên case đang mở cũng đổi theo.
+  const activeCase = useMemo(
+    () => picked && (catalog.find(item => caseStudyKey(item) === caseStudyKey(picked)) ?? picked),
+    [catalog, picked]
+  );
   const [timerVersion, setTimerVersion] = useState(0);
   const [lastElapsed, setLastElapsed] = useState<number | null>(null);
   const [showAlgorithm, setShowAlgorithm] = useState(false);

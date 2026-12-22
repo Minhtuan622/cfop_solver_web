@@ -1,3 +1,5 @@
+import { useLanguage } from "@/contexts/LanguageContext";
+import { LoadingNote } from "@/components/ui/StudioFeedback";
 import { useMemo } from "react";
 import { LazyPuzzle3DCanvas } from "./LazyPuzzle3DCanvas";
 import { readSolverSettings } from "@/lib/appSettings";
@@ -79,6 +81,7 @@ export function PuzzleScramblePreview({
   /** Bỏ nút chuyển 2D, luôn vẽ mô hình 3D. */
   only3d?: boolean;
 }) {
+  const { t } = useLanguage();
   const config = useMemo(
     () => puzzleScramblePreviewConfig(eventId, scramble),
     [eventId, scramble]
@@ -103,9 +106,7 @@ export function PuzzleScramblePreview({
       fallback={
         <div className="rounded-card bg-surface h-full">
           <div className="p-5 sm:p-6 flex items-center justify-center text-sm text-muted">
-            {language === "vi"
-              ? `Đang tải mô hình ${modelLabel}…`
-              : `Loading ${modelLabel} model…`}
+            <LoadingNote>{t("common.loadingModel", { model: modelLabel })}</LoadingNote>
           </div>
         </div>
       }

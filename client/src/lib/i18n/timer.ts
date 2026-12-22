@@ -185,7 +185,7 @@ export const timerWords: Dictionary = {
   "replay.shareTitle": ["Xem lại lượt giải Rubik", "Rubik solve replay"],
   "timer.speakScramble": ["Đọc scramble", "Read scramble aloud"],
   "timer.stopSpeaking": ["Dừng đọc", "Stop reading"],
-  "replay.share": ["Chia sẻ link xem lại", "Share replay link"],
+  "replay.share": ["Chia sẻ link", "Share link"],
   "replay.linkCopied": ["Đã sao chép link", "Link copied"],
   "replay.copySolution": ["Sao chép lời giải", "Copy solution"],
   "replay.solutionCopied": ["Đã sao chép lời giải", "Solution copied"],

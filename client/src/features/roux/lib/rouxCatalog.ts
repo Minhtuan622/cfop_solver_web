@@ -26,8 +26,13 @@ export const ROUX_CATALOG: readonly RouxCatalogCase[] = [
   ...ROUX_CATALOGS.lse,
 ];
 
-export function rouxCatalogOf(family: RouxFamily): readonly RouxCatalogCase[] {
-  return ROUX_CATALOGS[family];
+const ENGLISH_CATALOGS: Record<RouxFamily, readonly RouxCatalogCase[]> = {
+  cmll: ROUX_CATALOGS.cmll,
+  lse: ROUX_CATALOGS.lse.map(row => (row.nameEn ? { ...row, name: row.nameEn } : row)),
+};
+
+export function rouxCatalogOf(family: RouxFamily, language: "vi" | "en" = "vi"): readonly RouxCatalogCase[] {
+  return (language === "en" ? ENGLISH_CATALOGS : ROUX_CATALOGS)[family];
 }
 
 export { ROUX_COUNTS, ROUX_GROUPS_BY_SET };

@@ -5,6 +5,8 @@ export type RouxCaseRow = {
   family: RouxFamily;
   group: string;
   name: string;
+  /** Tên tiếng Anh, chỉ có khi tên gốc là tiếng Việt. */
+  nameEn?: string;
   algorithm: string;
 };
 
@@ -61,11 +63,12 @@ export const CMLL_CASES_SOURCE: readonly RouxCaseRow[] = [
   cmll("L", "Adj Column", "R U2 R2 F R F' R U2 R'"),
 ];
 
-const lse = (group: string, name: string, algorithm: string): RouxCaseRow => ({
+const lse = (group: string, name: string, algorithm: string, nameEn?: string): RouxCaseRow => ({
   id: `LSE-${group}-${name}`.replace(/[\s/\\()+]+/g, "-").replace(/-+$/g, ""),
   family: "lse",
   group,
   name: `LSE ${group} · ${name}`,
+  ...(nameEn ? { nameEn: `LSE ${group} · ${nameEn}` } : {}),
   algorithm,
 });
 
@@ -79,11 +82,11 @@ export const LSE_CASES_SOURCE: readonly RouxCaseRow[] = [
   lse("EO", "F Arrow", "M' U M'"),
   lse("EO", "Cross", "M' U2 M' U2 M' U M'"),
   lse("EO", "6 Flip", "M' U M' U M U M U2 M' U M'"),
-  lse("ULUR", "Đưa một cạnh xuống D", "M2"),
-  lse("ULUR", "UL/UR chéo (DF và UB)", "M' U2 M'"),
-  lse("ULUR", "UL/UR chéo (DB và UF)", "M' U2 M"),
-  lse("L4E", "Vòng 3 thuận", "U2 M' U2 M"),
-  lse("L4E", "Vòng 3 nghịch", "M' U2 M U2"),
+  lse("ULUR", "Đưa một cạnh xuống D", "M2", "Bring an edge to D"),
+  lse("ULUR", "UL/UR chéo (DF và UB)", "M' U2 M'", "UL/UR opposite (DF and UB)"),
+  lse("ULUR", "UL/UR chéo (DB và UF)", "M' U2 M", "UL/UR opposite (DB and UF)"),
+  lse("L4E", "Vòng 3 thuận", "U2 M' U2 M", "3-cycle clockwise"),
+  lse("L4E", "Vòng 3 nghịch", "M' U2 M U2", "3-cycle anticlockwise"),
   lse("L4E", "H", "M2 U2 M2 U2"),
   lse("L4E", "Dots", "M' E2 M E2"),
 ];
