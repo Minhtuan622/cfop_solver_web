@@ -375,11 +375,11 @@ async function shot(file, path, { phone = false, before } = {}) {
   await ctx.close();
 }
 const closeDock = async page => { await page.getByRole("button", { name: /Đóng/ }).last().click().catch(() => {}); await page.waitForTimeout(400); };
-const toMonth = async page => {
-  await page.getByText(/Tuần này so với tuần trước/).first().scrollIntoViewIfNeeded().catch(() => {});
-  await page.getByRole("tab", { name: "Tháng" }).first().click().catch(() => {});
-  await page.waitForTimeout(600);
-};
-await shot("month-desk.png", "/history", { before: async page => { await closeDock(page); await toMonth(page); } });
-await shot("month-phone.png", "/history", { phone: true, before: toMonth });
+await shot("subx-desk.png", "/history", { before: async page => { await closeDock(page); await page.getByText(/Tỉ lệ sub-X|Tháng này so với|Tuần này so với/).first().scrollIntoViewIfNeeded().catch(() => {}); await page.waitForTimeout(500); } });
+await shot("subx-phone.png", "/history", { phone: true, before: async page => { await page.getByText(/Tỉ lệ sub-X|Hành trình kỷ lục/).first().scrollIntoViewIfNeeded().catch(() => {}); await page.waitForTimeout(500); } });
+await shot("search-desk.png", "/history", { before: async page => {
+  await closeDock(page);
+  await page.locator("#history-search").first().fill("<11").catch(() => {});
+  await page.waitForTimeout(900);
+} });
 await browser.close();

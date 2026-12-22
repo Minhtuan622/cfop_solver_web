@@ -8,6 +8,7 @@ import { PracticeCalendarTile } from "./PracticeCalendarTile";
 import { RecordJourneyTile } from "./RecordJourneyTile";
 import { SolveHoursTile } from "./SolveHoursTile";
 import { WeekCompareTile } from "./WeekCompareTile";
+import { SubXTile } from "./SubXTile";
 
 const PHASES = [
   { id: "Cross", text: "text-phase-cross", bar: "bg-phase-cross" },
@@ -188,6 +189,7 @@ export function HistoryBento({
       </div>
 
       <WeekCompareTile entries={filtered} className={cn("col-span-2", narrow ? "lg:col-span-6" : "lg:col-span-12")} />
+      <SubXTile entries={filtered} className={cn("col-span-2", narrow ? "lg:col-span-6" : "lg:col-span-12")} />
       <RecordJourneyTile entries={filtered} className="col-span-2 lg:col-span-6" />
       <SolveHoursTile entries={filtered} className="col-span-2 lg:col-span-6" />
       <PracticeCalendarTile createdAt={createdAt} onShowDay={onShowDay} className={cn("col-span-2", narrow ? "lg:col-span-6" : "lg:col-span-12")} />
