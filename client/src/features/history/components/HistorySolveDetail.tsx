@@ -1,5 +1,6 @@
+import { toast } from "sonner";
 import { useMemo } from "react";
-import { Pencil, Play, Trash2, BarChart3 } from "@/components/ui/Icon";
+import { Copy, Pencil, Play, Trash2, BarChart3 } from "@/components/ui/Icon";
 import { Button } from "@/components/ui/Button";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { formatSolveResult, formatSolveTime, type SolveHistoryEntry, type SolvePenalty } from "@/lib/solveHistory";
@@ -26,6 +27,7 @@ export function HistorySolveDetail({
   onAnalyze,
   peers = [],
   averages = null,
+  behindPb = null,
 }: {
   item: SolveHistoryEntry;
   onPenalty: (item: SolveHistoryEntry, penalty: Exclude<SolvePenalty, "none">) => void;
@@ -37,6 +39,8 @@ export function HistorySolveDetail({
   peers?: readonly SolveHistoryEntry[];
   /** Ao5 và Ao12 kết thúc ở lượt này; null là không hiện. */
   averages?: AveragesAt | null;
+  /** Kém PB đơn bao nhiêu ms, 0 là chính PB; null là không hiện. */
+  behindPb?: number | null;
 }) {
   const { language, t } = useLanguage();
   const when = new Date(item.createdAt).toLocaleString(language === "vi" ? "vi-VN" : "en-US", {
@@ -85,6 +89,11 @@ export function HistorySolveDetail({
         {formatSolveResult(item)}
       </strong>
       {meta.length ? <p className="mb-0 mt-1 text-xs text-muted">{meta.join(" · ")}</p> : null}
+      {behindPb === null ? null : (
+        <p className="mb-0 mt-1 text-xs text-muted">
+          {behindPb === 0 ? t("history.detail.isPb") : t("history.detail.behindPb", { time: formatSolveTime(behindPb).replace(/^00:0?/, "") })}
+        </p>
+      )}
       {averages && averages.ao5 !== undefined ? (
         <p className="mb-0 mt-1 text-xs text-muted">
           {[averages.ao5, averages.ao12]
@@ -126,6 +135,20 @@ export function HistorySolveDetail({
       <div className="mt-4 flex flex-wrap items-center gap-2">
         {penaltyButton("+2", "bg-warning-soft text-ink")}
         {penaltyButton("DNF", "bg-danger-soft text-danger")}
+        <Button
+          variant="soft"
+          size="sm"
+          icon={<Copy aria-hidden="true" />}
+          onClick={() => {
+            const text = [formatSolveResult(item), item.inputKind === "scramble" ? item.input : ""].filter(Boolean).join("  ");
+            void Promise.resolve(navigator.clipboard?.writeText(text) ?? Promise.reject()).then(
+              () => toast(t("history.copied")),
+              () => toast(t("history.copyFailed")),
+            );
+          }}
+        >
+          {t("history.copySolve")}
+        </Button>
         <Button variant="soft" size="sm" icon={<Pencil aria-hidden="true" />} onClick={() => onEdit(item)}>
           {t("history.editSolve")}
         </Button>

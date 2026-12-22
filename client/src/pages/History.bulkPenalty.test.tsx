@@ -3,6 +3,7 @@ import { fireEvent, screen, within } from "@testing-library/dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { readSolveHistory } from "@/lib/solveHistory";
+import { createSession } from "@/lib/solveSessions";
 import History from "./History";
 
 const toast = vi.hoisted(() => vi.fn());
@@ -58,5 +59,31 @@ describe("Kết quả: đổi phạt cho nhiều lượt đã chọn", () => {
     fireEvent.click(openDialog().getByRole("button", { name: "Hủy" }));
     expect(penalties()).toEqual({ a: "none", b: "+2", c: "DNF" });
     expect(toast).not.toHaveBeenCalled();
+  });
+});
+
+describe("Kết quả: chuyển lượt đã chọn sang phiên", () => {
+  it("chuyển lượt cùng loại Rubik và hoàn tác trả lại phiên cũ", () => {
+    const session = createSession({ name: "Tập F2L", eventId: "333" });
+    render(<LanguageProvider><History /></LanguageProvider>);
+    fireEvent.click(screen.getAllByRole("checkbox", { name: "Chọn các lượt giải đang lọc" })[0]);
+    fireEvent.click(screen.getAllByRole("button", { name: "Chuyển lượt đã chọn sang phiên" })[0]);
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: /Tập F2L/ }));
+    expect(readSolveHistory().every(item => item.sessionId === session.id)).toBe(true);
+    const [message, options] = toast.mock.calls[0];
+    expect(message).toBe("Đã chuyển 3 lượt");
+    act(() => options.action.onClick());
+    expect(readSolveHistory().every(item => item.sessionId === undefined)).toBe(true);
+  });
+});
+
+describe("Kết quả: chọn dải bằng Shift", () => {
+  it("giữ Shift bấm ô thứ hai thì chọn cả dải và hiện trung bình", () => {
+    render(<LanguageProvider><History /></LanguageProvider>);
+    const boxes = screen.getAllByRole("checkbox", { name: "Chọn lượt giải" });
+    fireEvent.click(boxes[0]);
+    fireEvent.click(boxes[2], { shiftKey: true });
+    expect(screen.getAllByText("Đã chọn 3").length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/^Trung bình .* · tốt nhất .*DNF 1$/).length).toBeGreaterThan(0);
   });
 });

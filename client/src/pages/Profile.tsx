@@ -39,6 +39,7 @@ import { readSolveHistory, effectiveTime } from "@/lib/solveHistory";
 import { useCloudStateVersion } from "@/lib/useCloudStateVersion";
 import { rollingAverage } from "@/lib/timerRecords";
 import { DEFAULT_TIMER_EVENT, normalizeTimerEventId, type TimerEventId } from "@/lib/timerEvents";
+import { ProfilePbList } from "@/features/profile/components/ProfilePbList";
 import { pickStatsEvent, statsEvents, writeStatsEvent } from "@/lib/statsEvent";
 import {
   dueMemoRecords,
@@ -450,8 +451,13 @@ export default function Profile() {
       ) : null}
     </>
   );
+  const chooseEvent = (event: TimerEventId) => {
+    writeStatsEvent(event);
+    setChosenEvent(event);
+  };
   const blockNode = (id: string) => (
             id === "stats" ? (
+              <div className="flex flex-col gap-3 lg:gap-4">
               <ProfileTimerStats
         solveCount={timerEntries.length}
         best={best}
@@ -461,11 +467,10 @@ export default function Profile() {
         goalLabel={goalLabel}
         event={statsEvent}
         events={events}
-        onEventChange={event => {
-          writeStatsEvent(event);
-          setChosenEvent(event);
-        }}
+        onEventChange={chooseEvent}
       />
+              {events.length > 1 ? <ProfilePbList entries={entries} events={events} event={statsEvent} onSelect={chooseEvent} /> : null}
+              </div>
             ) : id === "progress" ? (
               <PhoneCollapse title={t("profile.section.progress")}>
         <ProfileProgressCard

@@ -1,8 +1,11 @@
 import { toast } from "sonner";
 import { SOLVE_HISTORY_RESTORED_EVENT } from "@/lib/solveHistoryEvents";
-import { Download, FileDown, FileUp, Flag, Tag, Trash2 } from "@/components/ui/Icon";
+import { Copy, Download, FileDown, FileUp, Flag, Layers, Tag, Trash2 } from "@/components/ui/Icon";
 import { BulkTagDialog } from "@/features/history/components/BulkTagDialog";
 import { BulkPenaltyDialog } from "@/features/history/components/BulkPenaltyDialog";
+import { selectionSummary } from "@/features/history/lib/selectionSummary";
+import { solveListText } from "@/features/history/lib/solveText";
+import { BulkSessionDialog } from "@/features/history/components/BulkSessionDialog";
 import { SOLVE_HISTORY_LIMIT } from "@shared/solveHistoryLimits";
 import { PageOptions, type PageLayoutOptions } from "@/components/common/PageOptions";
 import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
@@ -10,12 +13,13 @@ import { useDeskLayout, type DeskColumn, type DeskPanelDef } from "@/lib/deskLay
 import { DeskLayout, type DeskPanel } from "@/components/common/DeskLayout";
 import { recordMarks } from "@/features/history/lib/recordMarks";
 import { statsScope } from "@/features/history/lib/statsScope";
-import { averagesAt } from "@/features/history/lib/averagesAt";
+import { averagesAt, behindBest } from "@/features/history/lib/averagesAt";
 import {
   deleteSolveHistory,
   deleteSolveHistoryMany,
   tagSolveHistoryMany,
   setSolvePenalties,
+  setSolveSessions,
   restoreSolveHistory,
   exportSolveHistory,
   exportCstimerSolveHistory,
@@ -37,7 +41,7 @@ import { cn } from "@/lib/utils";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { useSolveReplay } from "@/features/timer/lib/useSolveReplay";
 import { Checkbox } from "@/components/ui/Checkbox";
-import { readSessions } from "@/lib/solveSessions";
+import { DEFAULT_SESSION_ID, readSessions } from "@/lib/solveSessions";
 import { useCloudStateVersion } from "@/lib/useCloudStateVersion";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { downloadFile as saveFile } from "@/lib/browserDownload";
@@ -138,6 +142,7 @@ export default function History() {
   const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
   const [bulkTagOpen, setBulkTagOpen] = useState(false);
   const [bulkPenaltyOpen, setBulkPenaltyOpen] = useState(false);
+  const [bulkSessionOpen, setBulkSessionOpen] = useState(false);
   const [importError, setImportError] = useState("");
   const [cstimerMessage, setCstimerMessage] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
@@ -188,6 +193,18 @@ export default function History() {
   const activeItem =
     listed.find(item => item.id === activeId) ?? (sidebarDetail ? listed[0] : undefined);
   const activeAverages = useMemo(() => (activeItem ? averagesAt(entries, activeItem) : null), [entries, activeItem]);
+  const activeBehindPb = useMemo(() => (activeItem ? behindBest(entries, activeItem) : null), [entries, activeItem]);
+  // Esc bỏ chọn; đang mở hộp thoại hay menu thì Esc là để đóng chúng.
+  const hasSelection = selectedIds.size > 0;
+  useEffect(() => {
+    if (!hasSelection) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented || document.querySelector('[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]')) return;
+      setSelectedIds(new Set());
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [hasSelection]);
   const openSolve = (item: SolveHistoryEntry) => {
     setActiveId(item.id);
     if (!sidebarDetail) setSheetOpen(true);
@@ -217,13 +234,26 @@ export default function History() {
         penalty: entry.penalty === penalty ? "none" : penalty,
       })
     );
-  const toggleSelected = (id: string) =>
+  const lastChecked = useRef<string | null>(null);
+  // Bỏ chọn hết thì quên mốc, để Shift sau đó không chọn cả dải cũ.
+  useEffect(() => {
+    if (!hasSelection) lastChecked.current = null;
+  }, [hasSelection]);
+  const toggleSelected = (id: string, range = false) => {
+    const from = range ? listed.findIndex(entry => entry.id === lastChecked.current) : -1;
+    const to = listed.findIndex(entry => entry.id === id);
+    lastChecked.current = id;
     setSelectedIds(current => {
       const next = new Set(current);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
+      const select = !next.has(id);
+      const ids = from >= 0 && to >= 0 ? listed.slice(Math.min(from, to), Math.max(from, to) + 1).map(entry => entry.id) : [id];
+      for (const item of ids) {
+        if (select) next.add(item);
+        else next.delete(item);
+      }
       return next;
     });
+  };
   const toggleVisible = () =>
     setSelectedIds(current => {
       const next = new Set(current);
@@ -231,12 +261,49 @@ export default function History() {
       else listed.forEach(entry => next.add(entry.id));
       return next;
     });
+  const summary = useMemo(() => selectionSummary(entries.filter(entry => selectedIds.has(entry.id))), [entries, selectedIds]);
+  const summaryText = summary
+    ? [
+        t("history.selection.summary", { mean: formatSolveTime(summary.mean).replace(/^00:/, ""), best: formatSolveTime(summary.best).replace(/^00:/, "") }),
+        summary.dnf ? `DNF ${summary.dnf}` : "",
+      ].filter(Boolean).join(" · ")
+    : "";
+  const copySelected = () => {
+    const text = solveListText(entries.filter(entry => selectedIds.has(entry.id)), summaryText);
+    void Promise.resolve(navigator.clipboard?.writeText(text) ?? Promise.reject()).then(
+      () => toast(t("history.copiedMany", { count: selectedIds.size })),
+      () => toast(t("history.copyFailed")),
+    );
+  };
+  /** Đang chọn lượt nào thì CSV chỉ xuất các lượt đó; không thì xuất theo bộ lọc. */
+  const exportedEntries = selectedIds.size ? entries.filter(entry => selectedIds.has(entry.id)) : filtered;
   const exportCsv = () =>
     saveFile(
       "cfop-solve-history.csv",
       "text/csv;charset=utf-8",
-      historyCsv(filtered, entries),
+      historyCsv(exportedEntries, entries),
     );
+  const selectionSessions = useMemo(() => {
+    const events = new Set(entries.filter(entry => selectedIds.has(entry.id)).map(entry => normalizeTimerEventId(entry.eventId)));
+    return sessions.filter(session => events.has(session.eventId));
+  }, [entries, selectedIds, sessions]);
+  const applyBulkSession = (sessionId: string) => {
+    const session = sessions.find(item => item.id === sessionId);
+    const target = sessionId === DEFAULT_SESSION_ID ? undefined : sessionId;
+    const before = new Map(
+      entries
+        .filter(entry => selectedIds.has(entry.id) && entry.sessionId !== target && (!session || normalizeTimerEventId(entry.eventId) === session.eventId))
+        .map(entry => [entry.id, entry.sessionId])
+    );
+    if (!before.size) {
+      toast(t("history.bulkSession.none"));
+      return;
+    }
+    setEntries(setSolveSessions(new Map(Array.from(before.keys(), id => [id, target]))));
+    toast(t("history.bulkSession.done", { count: before.size }), {
+      action: { label: t("history.undo"), onClick: () => setEntries(setSolveSessions(before)) },
+    });
+  };
   const applyBulkPenalty = (penalty: SolvePenalty) => {
     // Lượt FMC tính bằng số nước, cộng 2 giây thành cộng 2 nước vào thống kê: bỏ qua khi đặt +2.
     const before = new Map(entries.filter(entry => selectedIds.has(entry.id) && entry.penalty !== penalty && !(penalty === "+2" && isFmcEntry(entry))).map(entry => [entry.id, entry.penalty]));
@@ -352,6 +419,7 @@ export default function History() {
       onAnalyze={openAnalysis}
       peers={filtered}
       averages={activeAverages}
+      behindPb={activeBehindPb}
     />
   ) : (
     <p className="mb-0 text-sm text-muted">{t("history.detail.empty")}</p>
@@ -418,7 +486,10 @@ export default function History() {
               <div className="flex items-center justify-between gap-2 rounded-panel bg-surface-2 px-3.5 py-2.5">
                 <div className="flex items-center gap-2">
                   <Checkbox checked={allSelected} onChange={toggleVisible} ariaLabel={t("history.selectFiltered")} />
-                  <span className="text-sm text-ink">{t("history.selectedCount", { count: selectedIds.size })}</span>
+                  <span className="text-sm text-ink">
+                    {t("history.selectedCount", { count: selectedIds.size })}
+                    {summaryText ? <span className="block text-xs tabular-nums text-muted">{summaryText}</span> : null}
+                  </span>
                 </div>
                 <div className="flex items-center gap-1">
                   <IconButton
@@ -431,6 +502,28 @@ export default function History() {
                     }}
                     className="inline-flex h-9 w-9 items-center justify-center rounded-full text-ink transition hover:bg-surface-3 disabled:cursor-not-allowed disabled:opacity-40"
                   />
+                  <IconButton
+                    label={t("history.copySelected")}
+                    icon={<Copy className="text-base" />}
+                    disabled={!selectedIds.size}
+                    onClick={() => {
+                      setToolsOpen(false);
+                      copySelected();
+                    }}
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-full text-ink transition hover:bg-surface-3 disabled:cursor-not-allowed disabled:opacity-40"
+                  />
+                  {selectionSessions.length ? (
+                    <IconButton
+                      label={t("history.bulkSession.title")}
+                      icon={<Layers className="text-base" />}
+                      disabled={!selectedIds.size}
+                      onClick={() => {
+                        setToolsOpen(false);
+                        setBulkSessionOpen(true);
+                      }}
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-full text-ink transition hover:bg-surface-3 disabled:cursor-not-allowed disabled:opacity-40"
+                    />
+                  ) : null}
                   <IconButton
                     label={t("history.bulkTag.title")}
                     icon={<Tag className="text-base" />}
@@ -462,7 +555,7 @@ export default function History() {
           <OptionsRow icon={<FileUp aria-hidden="true" />} label={t("history.importCstimer")} onClick={() => { setToolsOpen(false); cstimerFileRef.current?.click(); }} />
           <OptionsRow icon={<FileDown aria-hidden="true" />} label={t("history.exportJson")} onClick={() => { setToolsOpen(false); onExportJson(); }} />
           <OptionsRow icon={<FileDown aria-hidden="true" />} label={t("history.exportCstimer")} onClick={() => { setToolsOpen(false); onExportCstimer(); }} />
-          <OptionsRow icon={<Download aria-hidden="true" />} label={filtered.length < entries.length ? t("history.exportCsvFiltered", { count: filtered.length }) : t("history.exportCsv")} onClick={() => { setToolsOpen(false); exportCsv(); }} />
+          <OptionsRow icon={<Download aria-hidden="true" />} label={selectedIds.size ? t("history.exportCsvSelected", { count: exportedEntries.length }) : filtered.length < entries.length ? t("history.exportCsvFiltered", { count: filtered.length }) : t("history.exportCsv")} onClick={() => { setToolsOpen(false); exportCsv(); }} />
           <p className="m-0 px-1 text-xs text-muted">
             {t("history.storageNote", { count: entries.length.toLocaleString(numberLocale), limit: SOLVE_HISTORY_LIMIT.toLocaleString(numberLocale) })}
           </p>
@@ -514,6 +607,7 @@ export default function History() {
                     />
                     <span className="text-sm text-muted">
                       {t("history.selectedCount", { count: selectedIds.size })}
+                      {summaryText ? <span className="ml-2 text-xs tabular-nums" role="status">{summaryText}</span> : null}
                     </span>
                   </div>
                   <div className="flex items-center gap-1">
@@ -524,6 +618,22 @@ export default function History() {
                       onClick={() => setBulkPenaltyOpen(true)}
                       className="inline-flex h-9 w-9 items-center justify-center rounded-full text-ink transition hover:bg-surface-3 disabled:cursor-not-allowed disabled:opacity-40"
                     />
+                    <IconButton
+                      label={t("history.copySelected")}
+                      icon={<Copy className="text-base" />}
+                      disabled={!selectedIds.size}
+                      onClick={copySelected}
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-full text-ink transition hover:bg-surface-3 disabled:cursor-not-allowed disabled:opacity-40"
+                    />
+                    {selectionSessions.length ? (
+                      <IconButton
+                        label={t("history.bulkSession.title")}
+                        icon={<Layers className="text-base" />}
+                        disabled={!selectedIds.size}
+                        onClick={() => setBulkSessionOpen(true)}
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-full text-ink transition hover:bg-surface-3 disabled:cursor-not-allowed disabled:opacity-40"
+                      />
+                    ) : null}
                     <IconButton
                       label={t("history.bulkTag.title")}
                       icon={<Tag className="text-base" />}
@@ -568,7 +678,7 @@ export default function History() {
                             checked={selectedIds.has(item.id)}
                             showCheck={selectMode}
                             onOpen={() => openSolve(item)}
-                            onCheck={() => toggleSelected(item.id)}
+                            onCheck={range => toggleSelected(item.id, range)}
                             onPenalty={updatePenalty}
                             onEdit={item => editor.open(item)}
                             onDelete={setDeleteTarget}
@@ -721,6 +831,13 @@ export default function History() {
           }
           setDeleteTarget(null);
         }}
+      />
+      <BulkSessionDialog
+        open={bulkSessionOpen}
+        count={selectedIds.size}
+        sessions={selectionSessions}
+        onClose={() => setBulkSessionOpen(false)}
+        onConfirm={applyBulkSession}
       />
       <BulkPenaltyDialog
         open={bulkPenaltyOpen}

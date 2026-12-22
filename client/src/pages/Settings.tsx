@@ -83,6 +83,10 @@ export default function Settings() {
               ) : null}
               {group.id === "timer" ? (
                 <TimerSettingsGroup
+                  inspection={state.inspection}
+                  holdMs={state.holdMs}
+                  onInspectionChange={state.setInspection}
+                  onHoldMsChange={state.setHoldMs}
                   sound={state.sound}
                   voice={state.voice}
                   metronome={state.metronome}
