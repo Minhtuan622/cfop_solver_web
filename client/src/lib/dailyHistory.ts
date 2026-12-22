@@ -44,6 +44,15 @@ export function dailyResultOn(rows: readonly DailyHistoryRow[], dateKey: string,
   return rows.find(row => row.dateKey === dateKey && row.eventId === eventId) ?? null;
 }
 
+/** Lượt ngày dateKey nhanh hơn mọi ngày khác của nội dung này; cần ít nhất 2 ngày khác mới đáng gọi là kỷ lục. */
+export function isDailyBest(rows: readonly DailyHistoryRow[], dateKey: string, eventId: string) {
+  const current = dailyResultOn(rows, dateKey, eventId);
+  const now = current ? dailyRowMs(current) : null;
+  if (now === null) return false;
+  const others = rows.filter(row => row.eventId === eventId && row.dateKey !== dateKey);
+  return others.length >= 2 && others.every(row => { const ms = dailyRowMs(row); return ms === null || now < ms; });
+}
+
 /**
  * So kết quả ngày dateKey với lần chơi gần nhất trước đó của cùng nội dung.
  * diffMs âm là nhanh hơn; null khi một trong hai lượt là DNF hoặc chưa có lần trước.

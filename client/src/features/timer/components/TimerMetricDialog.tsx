@@ -1,8 +1,8 @@
-import { ClipboardCheck, Eye, EyeOff, ImageDown } from "@/components/ui/Icon";
-import { useEffect, useState } from "react";
+import { ChevronDown, ClipboardCheck, ImageDown } from "@/components/ui/Icon";
+import { useState } from "react";
 import { metricEvidence, type TimerMetricKey } from "@/lib/timerRecords";
-import { readStoredValue, writeStoredValue } from "@/lib/browserStorage";
-import { type SolveHistoryEntry } from "@/lib/solveHistory";
+import { formatSolveResult, type SolveHistoryEntry } from "@/lib/solveHistory";
+import { cn } from "@/lib/utils";
 import { useLanguage } from "@/contexts/LanguageContext";
 import {
   Dialog,
@@ -12,10 +12,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/StudioDialog";
-import { IconButton } from "@/components/ui/StudioUI";
 import { Button } from "@/components/ui/Button";
-
-import { buttonClass } from "@/components/ui/Button";
 
 import { copyText } from "@/lib/copyText";
 import { toast } from "sonner";
@@ -47,12 +44,8 @@ export function TimerMetricDialog({
 }) {
   const { language, t } = useLanguage();
   const [copiedScrambleId, setCopiedScrambleId] = useState<string | null>(null);
-  const [showMetricCubeNets, setShowMetricCubeNets] = useState(
-    () => readStoredValue("cfop-metric-cubenets") !== "off"
-  );
-  useEffect(() => {
-    writeStoredValue("cfop-metric-cubenets", showMetricCubeNets ? "on" : "off");
-  }, [showMetricCubeNets]);
+  // Danh sách gọn trước, bấm vào lượt nào mới mở hình và scramble của lượt đó.
+  const [openId, setOpenId] = useState("");
   const metricLabel = (key: TimerMetricKey) =>
     key === "pb"
       ? t("timer.pb")
@@ -96,51 +89,14 @@ export function TimerMetricDialog({
         </DialogHeader>
         <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
           <div className="flex flex-wrap justify-between items-center gap-2">
-            <div
-              className="inline-flex flex-wrap items-center gap-1 text-xs"
-              role="group"
-            >
-              {isThreeByThree && (
-                <IconButton
-                  label={
-                    showMetricCubeNets
-                      ? t("timer.hideCubeNet")
-                      : t("timer.showCubeNet")
-                  }
-                  icon={
-                    showMetricCubeNets ? (
-                      <EyeOff className="text-base" />
-                    ) : (
-                      <Eye className="text-base" />
-                    )
-                  }
-                  onClick={() => setShowMetricCubeNets(value => !value)}
-                  className={`${buttonClass("secondary", "md")}`}
-                />
-              )}
-              {isThreeByThree &&
-                selectedMetric === "ao5" &&
-                selectedMetricDetail && (
-                  <IconButton
-                    label={t("timer.exportAo5")}
-                    icon={<ImageDown className="text-base" />}
-                    onClick={() =>
-                      exportAo5Image(
-                        selectedMetricDetail.entries,
-                        selectedMetricDetail.exclusions,
-                        selectedMetricDetail.value,
-                        t,
-                        language
-                      )
-                    }
-                    className={`${buttonClass("primary", "md")}`}
-                  />
-                )}
+            <div className="flex flex-wrap items-center gap-2" role="group">
               {(selectedMetric?.startsWith("ao") || selectedMetric === "mo3") &&
                 selectedMetricDetail?.value !== undefined && (
-                  <IconButton
-                    label={t("timer.copyAverage")}
-                    icon={<ClipboardCheck className="text-base" />}
+                  <Button
+                    variant="soft"
+                    size="sm"
+                    type="button"
+                    icon={<ClipboardCheck aria-hidden="true" />}
                     onClick={() => {
                       const text = averageText(
                         `${metricLabel(selectedMetric)}: ${formatMetric(selectedMetricDetail.value)}`,
@@ -151,9 +107,29 @@ export function TimerMetricDialog({
                         copied ? toast.success(t("timer.copyAverageDone")) : toast.error(t("timer.copyAverageFailed")),
                       );
                     }}
-                    className={`${buttonClass("secondary", "md")}`}
-                  />
+                  >
+                    {t("timer.copyAverageShort")}
+                  </Button>
                 )}
+              {isThreeByThree && selectedMetric === "ao5" && selectedMetricDetail && (
+                <Button
+                  variant="soft"
+                  size="sm"
+                  type="button"
+                  icon={<ImageDown aria-hidden="true" />}
+                  onClick={() =>
+                    exportAo5Image(
+                      selectedMetricDetail.entries,
+                      selectedMetricDetail.exclusions,
+                      selectedMetricDetail.value,
+                      t,
+                      language
+                    )
+                  }
+                >
+                  {t("timer.exportAo5")}
+                </Button>
+              )}
             </div>
             <span className="text-sm text-muted">
               {t("timer.solveCount", {
@@ -166,31 +142,41 @@ export function TimerMetricDialog({
               {t("timer.nextRange", { average: metricLabel(selectedMetric), best: formatMetric(nextRange.best), worst: formatMetric(nextRange.worst) })}
             </p>
           ) : null}
-          {selectedMetric?.startsWith("ao") && (
-            <div className="flex flex-wrap gap-1 mt-4">
-              <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold leading-none tracking-wide bg-success text-on-success">
-                {t("timer.bestDiscarded")}
-              </span>
-              <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold leading-none tracking-wide bg-danger text-on-danger">
-                {t("timer.worstDiscarded")}
-              </span>
-            </div>
-          )}
           {selectedMetricDetail?.entries.length ? (
             <div className="overflow-hidden rounded-panel bg-surface mt-4">
-              {selectedMetricDetail.entries.map(entry => (
-                <MetricDetailCard
-                  key={entry.id}
-                  entry={entry}
-                  exclusion={selectedMetricDetail.exclusions[entry.id]}
-                  showCubeNet={showMetricCubeNets}
-                  copied={copiedScrambleId === entry.id}
-                  onCopy={copyMetricScramble}
-                  onExpand={onExpandCube}
-                  onReplay={onReplay}
-                  onAnalyze={onAnalyze}
-                />
-              ))}
+              {selectedMetricDetail.entries.map(entry => {
+                const open = openId === entry.id || selectedMetricDetail.entries.length === 1;
+                const exclusion = selectedMetricDetail.exclusions[entry.id];
+                const result = formatSolveResult(entry).replace(/^00:/, "");
+                return (
+                  <div key={entry.id}>
+                    <button
+                      type="button"
+                      aria-expanded={open}
+                      onClick={() => setOpenId(open ? "" : entry.id)}
+                      className="flex min-h-12 w-full items-center gap-3 px-4 py-2 text-left transition-colors hover:bg-surface-2 focus-visible:ring-4 focus-visible:ring-primary/20"
+                    >
+                      <strong className="font-display text-lg tabular-nums text-ink">{exclusion ? `(${result})` : result}</strong>
+                      {exclusion ? (
+                        <span className="text-xs text-muted">{exclusion === "best" ? t("timer.bestDiscarded") : t("timer.worstDiscarded")}</span>
+                      ) : null}
+                      <ChevronDown aria-hidden="true" className={cn("ml-auto text-base text-muted transition-transform", open && "rotate-180")} />
+                    </button>
+                    {open ? (
+                      <MetricDetailCard
+                        entry={entry}
+                        hideHeader
+                        showCubeNet
+                        copied={copiedScrambleId === entry.id}
+                        onCopy={copyMetricScramble}
+                        onExpand={onExpandCube}
+                        onReplay={onReplay}
+                        onAnalyze={onAnalyze}
+                      />
+                    ) : null}
+                  </div>
+                );
+              })}
             </div>
           ) : (
             <div className="rounded-panel px-4 py-3 text-sm bg-surface-2 text-ink mt-4 mb-0">

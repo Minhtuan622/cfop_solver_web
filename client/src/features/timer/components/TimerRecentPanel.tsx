@@ -234,7 +234,7 @@ export function TimerFocusStats({
 }) {
   const { t } = useLanguage();
   const recent = entries.slice(0, 10);
-  const pbEntry = pb === undefined || pb === null ? null : recent.find(entry => effectiveTime(entry) === pb) ?? null;
+  const pbEntry = isMultiBlind || pb === undefined || pb === null ? null : recent.find(entry => effectiveTime(entry) === pb) ?? null;
   // FMC tính bằng số nước, nhiều khối bịt mắt không có ao5: chỉ báo mốc cho các nội dung bấm giờ thường.
   const targets = useMemo(
     () => (isMultiBlind || entries.some(isFmcEntry) ? null : { ao5: ao5Target(entries, 5), ao12: ao5Target(entries, 12) }),
