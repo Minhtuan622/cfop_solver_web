@@ -11,9 +11,9 @@ Try the live app: [cfopsolver.up.railway.app](https://cfopsolver.up.railway.app)
 
 ## Screenshots
 
-| Solver | CFOP solution | Timer |
+| Home | CFOP solution | Timer |
 |--------|---------------|-------|
-| ![Solver](docs/screenshots/home.png) | ![Solution](docs/screenshots/solver-solution.png) | ![Timer](docs/screenshots/timer.png) |
+| ![Home](docs/screenshots/home.png) | ![Solution](docs/screenshots/solver-solution.png) | ![Timer](docs/screenshots/timer.png) |
 
 | Results | Learning path | Settings |
 |---------|-------|----------|
@@ -31,7 +31,7 @@ Every page has a dark mode, including the solver and the 3D cube. Switch **Light
 
 ### Mobile
 
-The whole app is responsive on small screens (the shots below are taken at 390×844px, iPhone size): a bottom tab bar with four main tabs (Home, Solve, Timer, Results) and a **More** button that opens a sheet with the other pages (plus the account, language and theme card), touch targets of at least 44px, and a timer with vibration and screen wake lock. Tablets use a vertical side rail and desktops a top menu bar; phones in landscape collapse the bar to save height. Content grids collapse to one column and the Timer and solver stay fully usable on a phone.
+The whole app is responsive on small screens (the shots below are taken at 390×844px, iPhone size): a bottom tab bar with four main tabs (Home, Community, Timer, Results) and a **More** button that opens a sheet with the other pages (plus the account, language and theme card), touch targets of at least 44px, and a timer with vibration and screen wake lock. Tablets and desktops use a top menu bar (on a tablet it can be moved to the bottom, left or right in Settings); phones in landscape collapse the bar to save height. Content grids collapse to one column and the Timer and solver stay fully usable on a phone.
 
 | Home | Timer |
 |------|-------|
@@ -39,16 +39,16 @@ The whole app is responsive on small screens (the shots below are taken at 390×
 
 ## Features
 
-- **Solver (CFOP/BLD):** enter a scramble or the six-face state (by hand or with the camera scanner), per-phase report, 2D/3D cube with move-by-move replay. Openings: Cross, XCross … XXXXCross or "Auto" (tries XXXXCross → XXXCross → XXCross → XCross); search depth is set in Settings from 4 to 12 moves (8 by default). Last Layer recognises OLL/PLL, ZBLL and 1LLL. The cross colour is placed on D and the solution starts with the cube rotation.
+- **Solver (CFOP/BLD):** enter a scramble or the six-face state (by hand or with the camera scanner), per-phase report, 3D or 2D cube with move-by-move replay. Openings: Cross, XCross … XXXXCross or "Auto" (tries XXXXCross → XXXCross → XXCross → XCross); search depth is set in Settings from 4 to 12 moves (8 by default). Last Layer recognises OLL/PLL, ZBLL and 1LLL. The cross colour is placed on D and the solution starts with the cube rotation.
 - **Timer:** multiple events, WCA-format scrambles (TNoodle formats) held white U · green F; optimal cross length for all 6 colours of each scramble; inspection with audio cues, +2/DNF, metronome; focus mode (everything hides while solving, the time sits in the middle of the screen) and an option to hide the time while solving; Smart Cube and GAN Timer over Bluetooth; replay, statistics and an adjustable scramble font size.
 - **Sessions and practice mode:** group solves into sessions like csTimer (create, rename, merge, synced across devices); the 3×3 practice mode lets you pick F2L, OLL, PLL, COLL, OLLCP, ZBLL or 1LLL and draws a random case to time, with results kept in a separate practice session that stays out of your profile and WCA comparison.
 - **Solution entry for every event:** a notation palette per event (3×3 with lowercase wide moves and M/E/S; 4×4–7×7 with Rw/3Rw; Pyraminx tips; Megaminx R++/D--; dedicated pads for Square-1 and Clock), validation that the solution solves the scramble, 3D preview and replay, and shareable `/replay` links.
 - **Results:** solve history, stats (PB, Ao5, Ao12…), trend chart, event filter, csTimer import and JSON/CSV import and export.
 - **Study (SRS):** Last Layer (OLL, PLL, ZBLL, 1LLL), CFOP, 3-Style BLD, 2×2, Pyraminx, Skewb, Square-1, 4×4 Parity, 5×5 L2E, FTO L3T and FTO 2-Look; a 7-day review schedule and a daily goal.
-- **Virtual cube:** turn a 3×3 with the keyboard (csTimer-style keys) or on-screen buttons, free play or timed solves.
+- **Virtual cube:** turn a 2×2, 3×3 or 4×4 with the keyboard (csTimer-style keys) or on-screen buttons, free play, timed solves or patterns.
 - **Daily challenge:** one standard WCA scramble per day (the day changes at midnight Vietnam time) shared by everyone for 13 events, one official attempt per account, daily and weekly leaderboards, streaks, and optional push reminders.
 - **Compete:** account, cross-device sync, competition rooms, weekly/monthly leaderboard.
-- **WCA:** the `/wca` page has the competition calendar, **live results** for competitions in progress (with a full-screen mode like a venue projector), world records with scrambles and reconstructed solutions, world and Vietnam **rankings** from the WCA results export, profiles and a **two-person comparison**, competition pages with rounds and **official scrambles per round**, `.ics` schedule export, regulations search, competitions near you and a countdown for the ones you registered for. A bell announces new records and upcoming competitions (optional Web Push).
+- **WCA:** the `/wca` page has the competition calendar, **live results** for competitions in progress (with a full-screen mode like a venue projector), world and Vietnam **rankings** from the WCA results export with records, their scrambles and reconstructed solutions, profiles and a **two-person comparison**, competition pages with rounds and **official scrambles per round**, `.ics` schedule export, regulations search; the competitions you registered for (with a countdown) are on your Profile page. A bell announces new records and upcoming competitions (optional Web Push).
 - **Reconstruct from video:** the `/video` page reads a recording of a 3×3 solve in the browser and rebuilds the solution (with manual entry when automatic reading fails).
 - **Customizable layout:** every main page (Timer, Results, Home, Daily, Profile, Virtual cube, Learning path, Rooms, WCA) has a **Layout** button in its Options menu: pick a Focus/Balanced/Analysis preset, toggle each block and drag to reorder; saved locally and synced with the account.
 - **Mobile apps:** Android/iOS builds wrap the web app with Capacitor, see [docs/development/mobile-app.md](docs/development/mobile-app.md).

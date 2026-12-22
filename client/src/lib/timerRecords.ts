@@ -1,3 +1,4 @@
+import { meanOfCentis, toCentis, trimCount, wcaAverage, wcaMean } from "@shared/wcaAverage";
 import { effectiveTime, type SolveHistoryEntry } from "./solveHistory";
 import { compareMultiBlindResults, multiBlindResult } from "./multiBlind";
 
@@ -23,11 +24,7 @@ function bestMultiBlind(entries: SolveHistoryEntry[]) {
 }
 
 export function rollingAverage(sample: SolveHistoryEntry[]) {
-  const numeric = sample.map(effectiveTime).filter((value): value is number => value !== null).sort((a, b) => a - b);
-  const dnf = sample.length - numeric.length;
-  if (dnf >= 2) return null;
-  const core = dnf === 1 ? numeric.slice(1) : numeric.slice(1, -1);
-  return core.length ? core.reduce((sum, value) => sum + value, 0) / core.length : null;
+  return wcaAverage(sample.map(effectiveTime));
 }
 
 /** Mo3 kiểu WCA: trung bình đủ ba lượt, có một DNF là cả Mo3 DNF (null). */
@@ -35,7 +32,7 @@ export function meanOfThree(sample: SolveHistoryEntry[]) {
   if (sample.length !== 3) return undefined;
   const values = sample.map(effectiveTime);
   if (values.some(value => value === null)) return null;
-  return (values as number[]).reduce((sum, value) => sum + value, 0) / 3;
+  return wcaMean(values as number[]);
 }
 
 function lowerBound(sorted: readonly number[], value: number) {
@@ -50,8 +47,7 @@ function lowerBound(sorted: readonly number[], value: number) {
 }
 
 /**
- * Trung bình kiểu WCA (bỏ nhanh nhất và chậm nhất, DNF là chậm nhất, hai DNF thì không có) của mọi cửa sổ
- * size giá trị liên tiếp: kết quả thứ i là trung bình của values[i..i+size-1], null là DNF.
+ * wcaAverage của mọi cửa sổ size giá trị liên tiếp: kết quả thứ i là trung bình của values[i..i+size-1], null là DNF.
  * Trượt cửa sổ thay vì sắp xếp lại từng cửa sổ, nên lịch sử cả chục nghìn lượt vẫn tính nhanh.
  */
 export function slidingAverages(values: readonly (number | null)[], size: number): (number | null)[] {
@@ -59,19 +55,21 @@ export function slidingAverages(values: readonly (number | null)[], size: number
   if (size < 3) {
     return Array.from({ length: values.length - size + 1 }, () => null);
   }
+  const trim = trimCount(size);
+  const centis = values.map(value => (value === null ? null : toCentis(value)));
   const result: (number | null)[] = [];
   const sorted: number[] = [];
   let sum = 0;
   let dnf = 0;
-  for (let index = 0; index < values.length; index += 1) {
-    const added = values[index];
+  for (let index = 0; index < centis.length; index += 1) {
+    const added = centis[index];
     if (added === null) dnf += 1;
     else {
       sorted.splice(lowerBound(sorted, added), 0, added);
       sum += added;
     }
     if (index >= size) {
-      const removed = values[index - size];
+      const removed = centis[index - size];
       if (removed === null) dnf -= 1;
       else {
         sorted.splice(lowerBound(sorted, removed), 1);
@@ -79,9 +77,15 @@ export function slidingAverages(values: readonly (number | null)[], size: number
       }
     }
     if (index < size - 1) continue;
-    if (dnf >= 2) result.push(null);
-    else if (dnf === 1) result.push((sum - sorted[0]) / (size - 2));
-    else result.push((sum - sorted[0] - sorted[sorted.length - 1]) / (size - 2));
+    if (dnf > trim) {
+      result.push(null);
+      continue;
+    }
+    // DNF đã chiếm sẵn chỗ trong phần chậm nhất bị bỏ.
+    let counted = sum;
+    for (let low = 0; low < trim; low += 1) counted -= sorted[low];
+    for (let high = 0; high < trim - dnf; high += 1) counted -= sorted[sorted.length - 1 - high];
+    result.push(meanOfCentis(counted, size - 2 * trim));
   }
   return result;
 }
@@ -95,13 +99,13 @@ export function bestRollingAverage(entries: SolveHistoryEntry[], windowSize: num
 }
 
 function averageExclusions(sample: SolveHistoryEntry[]): Record<string, AverageExclusion> {
-  const numeric = sample.map((entry, index) => ({ entry, index, value: effectiveTime(entry) })).filter((item): item is { entry: SolveHistoryEntry; index: number; value: number } => item.value !== null);
-  const dnf = sample.find((entry) => effectiveTime(entry) === null);
-  if (!numeric.length || sample.length - numeric.length >= 2) return {};
-  const best = numeric.reduce((current, item) => item.value < current.value ? item : current);
-  if (dnf) return { [best.entry.id]: "best", [dnf.id]: "worst" };
-  const worst = numeric.filter((item) => item.index !== best.index).reduce((current, item) => item.value > current.value ? item : current);
-  return { [best.entry.id]: "best", [worst.entry.id]: "worst" };
+  const trim = trimCount(sample.length);
+  if (sample.filter(entry => effectiveTime(entry) === null).length > trim) return {};
+  const ordered = [...sample].sort((left, right) => (effectiveTime(left) ?? Infinity) - (effectiveTime(right) ?? Infinity));
+  return Object.fromEntries([
+    ...ordered.slice(0, trim).map(entry => [entry.id, "best" as const]),
+    ...ordered.slice(-trim).map(entry => [entry.id, "worst" as const]),
+  ]);
 }
 
 export function metricEvidence(entries: SolveHistoryEntry[], key: TimerMetricKey): MetricEvidence {

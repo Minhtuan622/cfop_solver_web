@@ -17,7 +17,7 @@
 ## Xác minh Last Layer học theo tiến độ
 
 - Explorer tải đúng tổng case theo family, tính số case chưa thuộc từ master marker cục bộ và hiển thị số nhóm có tiến độ.
-- Với ZBLL đã đánh dấu một case, UI hiện 1/519 đã thuộc và 518 case chưa thuộc, sẵn sàng cho filter hoặc random practice.
+- Với ZBLL đã đánh dấu một case, UI hiện 1/472 đã thuộc và 471 case chưa thuộc, sẵn sàng cho filter hoặc random practice.
 - Khi bật **Chỉ chưa thuộc**, case đã đánh dấu biến mất khỏi list và tổng hiển thị giảm còn 518.
 - **Luyện ngẫu nhiên** đã nạp một case ZBLL chưa thuộc khác (ZBLLPi-079) lên CubeNet cùng công thức lớn, không chọn lại case đã đánh dấu.
 - Bảng tiến độ hiển thị từng nhóm ZBLL với phần trăm, ví dụ AS là 1/57 tương ứng 2%.

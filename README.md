@@ -11,9 +11,9 @@ Thử ứng dụng trực tiếp: [cfopsolver.up.railway.app](https://cfopsolver
 
 ## Ảnh chụp màn hình
 
-| Bộ giải | Lời giải CFOP | Bấm giờ |
+| Trang chủ | Lời giải CFOP | Bấm giờ |
 |---------|----------------|---------|
-| ![Trang giải Rubik](docs/screenshots/home.png) | ![Lời giải](docs/screenshots/solver-solution.png) | ![Bấm giờ](docs/screenshots/timer.png) |
+| ![Trang chủ](docs/screenshots/home.png) | ![Lời giải](docs/screenshots/solver-solution.png) | ![Bấm giờ](docs/screenshots/timer.png) |
 
 | Kết quả | Lộ trình học | Cài đặt |
 |---------|----------|---------|
@@ -31,7 +31,7 @@ Thử ứng dụng trực tiếp: [cfopsolver.up.railway.app](https://cfopsolver
 
 ### Giao diện mobile
 
-Toàn bộ ứng dụng responsive trên màn hình nhỏ (ảnh dưới đây chụp ở khung 390×844px, tương đương iPhone): thanh điều hướng dưới cùng với 4 tab chính (Trang chủ, Giải Rubik, Bấm giờ, Kết quả) và nút **Thêm** mở bảng chọn các trang còn lại (kèm thẻ tài khoản, ngôn ngữ, giao diện), vùng chạm tối thiểu 44px, bấm giờ có rung và giữ màn hình sáng. Máy tính bảng dùng thanh điều hướng dọc bên trái; máy tính để bàn dùng thanh menu trên cùng. Điện thoại nằm ngang tự gọn lại để nhường chiều cao. Các lưới nội dung gom thành một cột và Timer, bộ giải vẫn dùng được đầy đủ trên điện thoại.
+Toàn bộ ứng dụng responsive trên màn hình nhỏ (ảnh dưới đây chụp ở khung 390×844px, tương đương iPhone): thanh điều hướng dưới cùng với 4 tab chính (Trang chủ, Cộng đồng, Bấm giờ, Kết quả) và nút **Thêm** mở bảng chọn các trang còn lại (kèm thẻ tài khoản, ngôn ngữ, giao diện), vùng chạm tối thiểu 44px, bấm giờ có rung và giữ màn hình sáng. Máy tính bảng và máy tính để bàn dùng thanh menu trên cùng; trên máy tính bảng có thể chuyển thanh này xuống dưới, sang trái hoặc phải trong Cài đặt. Điện thoại nằm ngang tự gọn lại để nhường chiều cao. Các lưới nội dung gom thành một cột và Timer, bộ giải vẫn dùng được đầy đủ trên điện thoại.
 
 | Trang chủ | Bấm giờ |
 |-----------|---------|
@@ -39,17 +39,17 @@ Toàn bộ ứng dụng responsive trên màn hình nhỏ (ảnh dưới đây c
 
 ## Tính năng chính
 
-- **Giải Rubik (CFOP/BLD):** nhập scramble hoặc trạng thái sáu mặt (gõ tay hoặc quét bằng camera), báo cáo theo phase, khối 2D/3D có phát lại từng nước. Opening chọn được Cross, XCross … XXXXCross hoặc "Tự động" (thử XXXXCross → XXXCross → XXCross → XCross); độ sâu tìm kiếm chỉnh trong Cài đặt từ 4 đến 12 nước (mặc định 8). Last Layer nhận diện OLL/PLL, ZBLL và 1LLL. Màu cross được đặt ở mặt D, lời giải ghi kèm phép xoay khối.
+- **Giải Rubik (CFOP/BLD):** nhập scramble hoặc trạng thái sáu mặt (gõ tay hoặc quét bằng camera), báo cáo theo phase, khối 3D hoặc 2D có phát lại từng nước. Opening chọn được Cross, XCross … XXXXCross hoặc "Tự động" (thử XXXXCross → XXXCross → XXCross → XCross); độ sâu tìm kiếm chỉnh trong Cài đặt từ 4 đến 12 nước (mặc định 8). Last Layer nhận diện OLL/PLL, ZBLL và 1LLL. Màu cross được đặt ở mặt D, lời giải ghi kèm phép xoay khối.
 - **Bấm giờ:** đa event, scramble chuẩn WCA (định dạng TNoodle) với hướng tráo trắng U · xanh lá F; độ dài cross tối ưu của cả 6 màu cho mỗi scramble; inspection có âm báo, +2/DNF, metronome; chế độ tập trung (ẩn mọi thứ khi đang giải, đồng hồ ở giữa màn hình) và tuỳ chọn ẩn thời gian khi giải; kết nối Smart Cube và GAN Timer qua Bluetooth; replay, thống kê và cỡ chữ scramble tuỳ chọn.
 - **Phiên và chế độ luyện:** gom lượt giải theo phiên như csTimer (tạo, đổi tên, gộp, đồng bộ giữa thiết bị); chế độ luyện cho 3×3 chọn loại F2L, OLL, PLL, COLL, OLLCP, ZBLL hoặc 1LLL rồi app random một case để bấm giờ, kết quả vào phiên luyện riêng và không tính vào hồ sơ hay so sánh WCA.
 - **Nhập solution mọi event:** bảng ký hiệu riêng cho từng event (3×3 có nước rộng chữ thường, M/E/S; 4×4–7×7 có Rw/3Rw; Pyraminx có tip; Megaminx có R++/D--; Square-1 và Clock có bảng nút riêng), kiểm tra solution giải xong scramble, xem trước và phát lại 3D, chia sẻ lượt giải bằng link `/replay`.
 - **Kết quả:** lịch sử lượt giải, chỉ số (PB, Ao5, Ao12…), biểu đồ xu hướng, lọc theo event, nhập từ csTimer và nhập/xuất JSON, CSV.
 - **Giải Rubik (học từ con số 0):** lộ trình bốn chặng cho 3×3 (ký hiệu và thuật ngữ, phương pháp cơ bản theo ba layer, chuyển tiếp, CFOP đầy đủ) cùng lộ trình 2×2 (cơ bản, Ortega, CLL) và 4×4 (Reduction, parity), kèm bộ giải phương pháp cơ bản (3×3, 2×2), 4×4 Reduction, CFOP và Roux ở cùng một trang.
 - **Ôn tập (SRS):** Last Layer (OLL, PLL, ZBLL, 1LLL), CFOP, 3-Style BLD, 2×2, Pyraminx, Skewb, Square-1, 4×4 Parity, 5×5 L2E, FTO L3T và FTO 2-Look; lịch ôn 7 ngày và mục tiêu mỗi ngày.
-- **Rubik ảo:** xoay khối 3×3 bằng bàn phím (bộ phím giống csTimer) hoặc nút trên màn hình, chơi tự do hoặc giải có giờ.
+- **Rubik ảo:** xoay khối 2×2, 3×3, 4×4 bằng bàn phím (bộ phím giống csTimer) hoặc nút trên màn hình, chơi tự do, giải có giờ hoặc xếp hoa văn.
 - **Thử thách hằng ngày:** mỗi ngày (đổi lúc 0 giờ giờ Việt Nam) một scramble chuẩn WCA chung cho 13 event, mỗi tài khoản một lượt chính thức, bảng xếp hạng ngày và tuần, chuỗi ngày liên tiếp, nhắc bằng thông báo đẩy (tuỳ chọn).
 - **Thi đấu:** tài khoản, đồng bộ dữ liệu giữa thiết bị, phòng thi đấu, bảng xếp hạng tuần/tháng.
-- **WCA:** trang `/wca` có lịch giải, **kết quả trực tiếp** của giải đang diễn ra (kèm chế độ toàn màn hình như màn chiếu tại địa điểm), kỷ lục thế giới kèm scramble và lời giải dựng lại, **xếp hạng** thế giới và Việt Nam từ bản export kết quả WCA, hồ sơ và **so sánh hai người**, trang giải với vòng thi, **scramble chính thức theo vòng**, lịch xuất `.ics`, tra cứu luật, giải gần bạn và đếm ngược giải đã đăng ký. Chuông thông báo báo kỷ lục mới và giải sắp diễn ra (kèm Web Push tuỳ chọn).
+- **WCA:** trang `/wca` có lịch giải, **kết quả trực tiếp** của giải đang diễn ra (kèm chế độ toàn màn hình như màn chiếu tại địa điểm), **bảng xếp hạng** thế giới và Việt Nam từ bản export kết quả WCA cùng kỷ lục kèm scramble và lời giải dựng lại, hồ sơ và **so sánh hai người**, trang giải với vòng thi, **scramble chính thức theo vòng**, lịch xuất `.ics`, tra cứu luật; giải bạn đã đăng ký (kèm đếm ngược) nằm ở trang Hồ sơ. Chuông thông báo báo kỷ lục mới và giải sắp diễn ra (kèm Web Push tuỳ chọn).
 - **Dựng lại lời giải từ video:** trang `/video` đọc video quay ca giải 3×3 ngay trong trình duyệt để dựng lại lời giải (tuỳ chọn nhập tay khi đọc tự động không được).
 - **Bố cục tuỳ chỉnh:** mỗi trang chính (Bấm giờ, Kết quả, Trang chủ, Hằng ngày, Hồ sơ, Rubik ảo, Lộ trình, Phòng, WCA) có nút **Bố cục** trong menu Tuỳ chọn: chọn preset Tập trung/Cân bằng/Phân tích, bật tắt từng khối và kéo thả sắp xếp; lưu trên máy và đồng bộ theo tài khoản.
 - **Ứng dụng di động:** bản Android/iOS bọc web bằng Capacitor, xem [docs/development/mobile-app.md](docs/development/mobile-app.md).

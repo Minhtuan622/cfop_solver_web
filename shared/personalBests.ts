@@ -1,5 +1,6 @@
 import { FEED_RECORD_EVENTS } from "./feed";
 import type { TimerEventId } from "./timerEvents";
+import { wcaAverage } from "./wcaAverage";
 
 /** Bảng xếp hạng bạn bè dùng chung danh sách nội dung với PB tự đăng: không có FMC và MBLD. */
 export const LEADERBOARD_EVENTS = FEED_RECORD_EVENTS;
@@ -38,15 +39,6 @@ function asSolve(raw: unknown, belowFloor: (eventId: string, ms: number) => bool
   return { id: entry.id, createdAt, eventId, time };
 }
 
-function average(window: Solve[]): number | null {
-  const times = window.map(solve => solve.time);
-  const numeric = times.filter((time): time is number => time !== null).sort((a, b) => a - b);
-  const dnf = times.length - numeric.length;
-  if (dnf >= 2) return null;
-  const core = dnf === 1 ? numeric.slice(1) : numeric.slice(1, -1);
-  return core.length ? Math.round(core.reduce((sum, value) => sum + value, 0) / core.length) : null;
-}
-
 /** Danh sách id của những lượt đã xoá (tombstone) và của những lượt còn trong lịch sử. */
 export function timerEntryIds(timer: readonly unknown[]) {
   const live = new Set<string>();
@@ -80,7 +72,7 @@ export function computeBests(timer: readonly unknown[], belowFloor: (eventId: st
     let best: BestMark | null = null;
     for (let start = 0; start + LEADERBOARD_AVERAGE_WINDOW <= solves.length; start += 1) {
       const window = solves.slice(start, start + LEADERBOARD_AVERAGE_WINDOW);
-      const value = average(window);
+      const value = wcaAverage(window.map(solve => solve.time));
       if (value !== null && (!best || value < best.ms)) best = { ms: value, sourceIds: window.map(solve => solve.id) };
     }
     if (single || best) result.set(eventId, { single, average: best });

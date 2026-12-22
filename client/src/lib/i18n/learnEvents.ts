@@ -95,7 +95,7 @@ const LESSONS: Record<string, Lesson> = {
       ["Old Pochmann (OP) chạy mỗi lần một công thức đổi hai mảnh: mảnh ở buffer và mảnh ở một ô chọn trước. Với cạnh, T-perm đổi cạnh UR (buffer) với cạnh UL.", "Old Pochmann (OP) runs one swap at a time: the piece in the buffer and the piece at a chosen spot. For edges the T-perm swaps the UR edge (buffer) with the UL edge."],
       ["Một chữ = setup đưa ô đích về UL, chạy T-perm, rồi hoàn lại setup. Setup phải không làm hỏng các mảnh đã giải.", "One letter = a setup that brings the target to UL, the T-perm, then the setup undone. The setup must not disturb pieces already solved."],
       ["T-perm cũng đổi hai góc, nên mỗi chữ cạnh đổi một cặp góc. Nếu số chữ cạnh là số lẻ, các góc bị lệch và bạn gặp parity (bài sau).", "The T-perm also swaps two corners, so each edge letter swaps one corner pair. With an odd number of edge letters the corners end up off and you face parity (next lessons)."],
-      ["Luyện từng chữ trên khối ảo ở Giải Rubik để quen các setup trước khi bịt mắt.", "Practise single letters on the virtual cube in Solve until the setups feel natural, before blindfolding."],
+      ["Luyện từng chữ trên khối ảo ở Giải Rubik để quen các setup trước khi giải BLD thật.", "Practise single letters on the virtual cube in Solve until the setups feel natural, before a real BLD solve."],
     ],
   },
   "bf-op-corners": {
@@ -134,7 +134,7 @@ const LESSONS: Record<string, Lesson> = {
       ["3-style: thay vì đổi từng mảnh, mỗi công thức đổi vòng ba mảnh (buffer, ô thứ nhất, ô thứ hai). Mỗi cặp chữ ghi nhớ là một lần chạy.", "3-style: instead of swapping one piece at a time, each algorithm cycles three pieces (buffer, first target, second target). Every memorised pair of letters is one execution."],
       ["Commutator [A, B] = A B A' B'. Khi A và B chỉ chạm nhau ở đúng một mảnh, kết quả là một 3-cycle sạch, các mảnh khác được trả về chỗ cũ.", "A commutator [A, B] = A B A' B'. When A and B touch each other on exactly one piece the result is a clean 3-cycle and everything else returns."],
       ["Ví dụ: [R U R', D] = R U R' D R U' R' D' đổi vòng ba góc; [M', U2] = M' U2 M U2 đổi vòng ba cạnh. Hãy thử trên khối ảo bên dưới.", "Examples: [R U R', D] = R U R' D R U' R' D' cycles three corners; [M', U2] = M' U2 M U2 cycles three edges. Try them on the virtual cube below."],
-      ["Có thể chuyển dần: học 3-style cho cạnh trước, vẫn dùng OP cho góc, rồi đổi nốt. Tab Ôn tập có bộ BLD để luyện các case.", "You can switch gradually: learn 3-style for edges first, keep OP for corners, then switch those too. The Review tab has a BLD set to practise the cases."],
+      ["Có thể chuyển dần: học 3-style cho cạnh trước, vẫn dùng OP cho góc, rồi đổi nốt. Trang Ôn tập có bộ BLD để luyện các case.", "You can switch gradually: learn 3-style for edges first, keep OP for corners, then switch those too. The Review page has a BLD set to practise the cases."],
     ],
   },
   "bf-reliable": {
@@ -172,7 +172,7 @@ const LESSONS: Record<string, Lesson> = {
     steps: [
       ["Mỗi cặp ô trong chuỗi là một 3-cycle: buffer, ô thứ nhất, ô thứ hai. Công thức là commutator đã học ở Reduction, bọc bởi một chuỗi chuẩn bị.", "Every pair of spots in a chain is one 3-cycle: buffer, first, second. The formula is a commutator from Reduction wrapped in a setup."],
       ["Thứ tự gợi ý: parity trước (nếu cần), wing, góc rồi xoắn góc, cuối cùng là tâm.", "A suggested order: parity first (if needed), then wings, corners and corner twists, and centres last."],
-      ["Thử các 3-cycle wing và tâm bên dưới trên khối 4×4 ảo trước khi dùng chúng khi bịt mắt.", "Try the wing and centre 3-cycles below on the virtual 4×4 before using them blindfolded."],
+      ["Thử các 3-cycle wing và tâm bên dưới trên khối 4×4 ảo trước khi dùng chúng trong BLD.", "Try the wing and centre 3-cycles below on the virtual 4×4 before using them in BLD."],
     ],
   },
   "b4-parity": {
@@ -237,7 +237,7 @@ const LESSONS: Record<string, Lesson> = {
     title: ["Luật Multi-Blind", "Multi-Blind rules"],
     summary: ["Giải nhiều khối BLD trong một lượt; điểm là số khối đúng trừ số khối sai.", "Solve several cubes BLD in one attempt; score is solved minus unsolved."],
     steps: [
-      ["Bạn chọn số khối cần thử (ít nhất hai), ghi nhớ tất cả, rồi bịt mắt giải lần lượt. Thi đấu theo định dạng Best of 1, 2 hoặc 3 (WCA 9b5).", "You choose how many cubes to attempt (at least two), memorise all of them, then solve blindfolded one after another. Rounds are Best of 1, 2 or 3 (WCA 9b5)."],
+      ["Bạn chọn số khối cần thử (ít nhất hai), ghi nhớ tất cả, rồi giải BLD lần lượt. Thi đấu theo định dạng Best of 1, 2 hoặc 3 (WCA 9b5).", "You choose how many cubes to attempt (at least two), memorise all of them, then solve them BLD one after another. Rounds are Best of 1, 2 or 3 (WCA 9b5)."],
       ["Điểm = số khối giải đúng trừ số khối sai. Hiệu nhỏ hơn 0, hoặc chỉ đúng một khối, là DNF (WCA 9f12c).", "Score = cubes solved minus cubes unsolved. A difference below 0, or only one cube solved, is a DNF (WCA 9f12c)."],
       ["Điểm bằng nhau thì thời gian ngắn hơn thắng, rồi đến ít khối sai hơn. Thời gian được cắt xuống giây nguyên (WCA 9f2).", "Equal scores are decided by the shorter time, then by fewer unsolved cubes. Times are truncated to whole seconds (WCA 9f2)."],
       ["Giới hạn thời gian phụ thuộc số khối (khoảng mười phút mỗi khối, tối đa một giờ). Đọc điều H của Quy định WCA để biết con số hiện hành.", "The time limit depends on the number of cubes (about ten minutes per cube, up to one hour). Read article H of the WCA Regulations for the current figures."],
@@ -409,7 +409,7 @@ const LESSONS: Record<string, Lesson> = {
     title: ["Luyện L4E trong Ôn tập", "Drill L4E in Review"],
     summary: ["Ôn các trường hợp tầng cuối và L4E với khối 3D.", "Review last-layer and L4E cases with a 3D puzzle."],
     steps: [
-      ["Mở tab Ôn tập, loại Pyraminx, để xem các trường hợp LL và L4E trên khối 3D.", "Open the Review tab, Pyraminx lane, to see the LL and L4E cases on a 3D puzzle."],
+      ["Mở trang Ôn tập, loại Pyraminx, để xem các trường hợp LL và L4E trên khối 3D.", "Open the Review page, Pyraminx lane, to see the LL and L4E cases on a 3D puzzle."],
       ["Học vài trường hợp mới mỗi ngày và lặp lại khi đến hạn; đừng học dồn.", "Learn a few new cases a day and repeat them when due; do not cram."],
     ],
   },
@@ -474,7 +474,7 @@ const LESSONS: Record<string, Lesson> = {
     summary: ["Giải một mặt rồi toàn bộ phần còn lại bằng một công thức.", "Solve a face, then everything else with a single algorithm."],
     steps: [
       ["Advanced chỉ còn hai bước: giải một mặt, rồi giải phần còn lại (góc và tâm) bằng một công thức duy nhất. Tập công thức này gồm hơn một trăm trường hợp nên cần học dần.", "Advanced has only two steps: solve a face, then solve the rest (corners and centres) with one algorithm. The set holds over a hundred cases, so learn it gradually."],
-      ["Mở tab Ôn tập, loại Skewb, để xem các trigger Intermediate và công thức Advanced trên khối 3D và ôn theo lịch.", "Open the Review tab, Skewb lane, to see the Intermediate triggers and Advanced algorithms on a 3D puzzle and review them on a schedule."],
+      ["Mở trang Ôn tập, loại Skewb, để xem các trigger Intermediate và công thức Advanced trên khối 3D và ôn theo lịch.", "Open the Review page, Skewb lane, to see the Intermediate triggers and Advanced algorithms on a 3D puzzle and review them on a schedule."],
       ["Mục tiêu Ao5 dưới 15 giây ở event Skewb trong Bấm giờ.", "Aim for an Ao5 under 15 seconds in the Skewb event of the Timer."],
     ],
   },
@@ -583,7 +583,7 @@ const LESSONS: Record<string, Lesson> = {
     summary: ["Bộ công thức 3-Look và 2-Look để kết thúc nhanh.", "The 3-Look and 2-Look sets for a fast finish."],
     steps: [
       ["L3T (Last Three Triples) giải ba triple cuối bằng công thức riêng cho từng tình huống.", "L3T (Last Three Triples) solves the last three triples with a dedicated algorithm for each case."],
-      ["Ở tab Ôn tập có hai bộ: FTO L3T 3-Look (17 trường hợp, theo thứ tự PF, TL, LT) và FTO 2-Look (44 trường hợp, theo thứ tự PF rồi TCP A/B/C). Bộ 3-Look ít công thức hơn nên học trước.", "The Review tab has two sets: FTO L3T 3-Look (17 cases, in the order PF, TL, LT) and FTO 2-Look (44 cases, PF then TCP A/B/C). The 3-Look set has fewer algorithms, so learn it first."],
+      ["Ở trang Ôn tập có hai bộ: FTO L3T 3-Look (17 trường hợp, theo thứ tự PF, TL, LT) và FTO 2-Look (44 trường hợp, theo thứ tự PF rồi TCP A/B/C). Bộ 3-Look ít công thức hơn nên học trước.", "The Review page has two sets: FTO L3T 3-Look (17 cases, in the order PF, TL, LT) and FTO 2-Look (44 cases, PF then TCP A/B/C). The 3-Look set has fewer algorithms, so learn it first."],
       ["Học vài trường hợp mới mỗi ngày, lặp lại khi đến hạn, và nhận ra trường hợp ngay trên khối thật chứ không chỉ trên hình.", "Learn a few new cases a day, repeat them when due, and recognise the case on a real puzzle, not only on the picture."],
     ],
   },
@@ -654,10 +654,10 @@ const LESSONS: Record<string, Lesson> = {
   },
   "sq-advanced": {
     title: ["Phương pháp nâng cao và Ôn tập", "Advanced methods and Review"],
-    summary: ["CS, CSP, EO, CP, EP và OBL: các bộ công thức trong tab Ôn tập.", "CS, CSP, EO, CP, EP and OBL: the algorithm sets in the Review tab."],
+    summary: ["CS, CSP, EO, CP, EP và OBL: các bộ công thức trong trang Ôn tập.", "CS, CSP, EO, CP, EP and OBL: the algorithm sets in the Review page."],
     steps: [
       ["Người giỏi thay các bước cơ bản bằng các bộ công thức: Cube Shape (CS và CSP), định hướng cạnh (EO), hoán vị góc (CP), hoán vị cạnh (EP) và OBL.", "Strong solvers replace the basic steps with algorithm sets: Cube Shape (CS and CSP), edge orientation (EO), corner permutation (CP), edge permutation (EP) and OBL."],
-      ["Mở tab Ôn tập, loại Square-1, để xem từng bộ trên mô hình 3D và ôn theo lịch.", "Open the Review tab, Square-1 lane, to see every set on the 3D model and review them on a schedule."],
+      ["Mở trang Ôn tập, loại Square-1, để xem từng bộ trên mô hình 3D và ôn theo lịch.", "Open the Review page, Square-1 lane, to see every set on the 3D model and review them on a schedule."],
       ["Mục tiêu Ao5 dưới 60 giây ở event Square-1 trong Bấm giờ.", "Aim for an Ao5 under 60 seconds in the Square-1 event of the Timer."],
     ],
   },
