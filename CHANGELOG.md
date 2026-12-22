@@ -594,3 +594,8 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Điện thoại, trang giải WCA: các lần giải nằm dưới tên nên bảng kết quả không còn gãy tên thành hai, ba dòng.
 - Trang vận động viên: WCA ID và quốc gia nằm ngay dưới tên trên điện thoại.
 - Máy tính bảng, lịch giải: địa điểm xuống dòng thay vì bị cắt "…".
+
+## Đợt 157 (22/12)
+- Bản tiếng Anh: trang Cài đặt và Hồ sơ hiện lại "Timer" (đợt 145 để lọt chữ "Bấm giờ"); chữ gợi ý ô tìm giải đấu và ô tìm vận động viên ngắn lại, đọc đủ ở màn 320px.
+- Trang Kết quả: ô "Best single" ghi bằng tiếng Việt là "Single tốt nhất".
+- Thử thách ngày: nộp xong là bảng xếp hạng hiện ngay kết quả (trước còn ghi "Chưa có ai nộp" trong vài giây).

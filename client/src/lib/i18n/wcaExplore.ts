@@ -194,6 +194,7 @@ export const wcaExploreWords: Dictionary = {
   "wcax.view.stats": ["Thống kê Việt Nam", "Vietnam stats"],
   "wcax.filter.title": ["Bộ lọc", "Filters"],
   "wcax.filter.search": ["Tìm VĐV, WCA ID", "Name or WCA ID"],
+  "wcax.filter.searchShort": ["Tên, ID…", "Name, ID…"],
   "wcax.filter.searchEvent": ["Tìm nội dung thi đấu", "Find an event"],
   "wcax.filter.allEvents": ["Tất cả nội dung", "All events"],
   "wcax.filter.allTags": ["Mọi loại kỷ lục", "All record types"],

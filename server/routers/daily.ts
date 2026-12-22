@@ -99,6 +99,9 @@ function forgetAccountRank(accountId: number, dateKey: string, eventId: string) 
   friendsBoardCache.invalidate(cacheKey(["week", dateKey, eventId, accountId]));
   rankCache.invalidate(cacheKey(["day", dateKey, eventId, accountId]));
   rankCache.invalidate(cacheKey(["week", weekStartKey(dateKey), eventId, accountId]));
+  // Bảng chung cũng phải tính lại, nếu không người vừa nộp thấy "chưa có ai nộp".
+  boardCache.invalidate(cacheKey(["day", dateKey, eventId]));
+  boardCache.invalidate(cacheKey(["week", dateKey, eventId]));
 }
 
 const scrambleStore = {

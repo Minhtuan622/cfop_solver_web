@@ -179,7 +179,7 @@ export function RankingsFilters({
         inputId="wca-rankings-search"
         maxLength={60}
         searchLabel={t("wcax.filter.search")}
-        placeholder={t(state.view === "records" ? "wcax.filter.searchEvent" : "wcax.filter.search")}
+        placeholder={t(state.view === "records" ? "wcax.filter.searchEvent" : "wcax.filter.searchShort")}
         filtersLabel={t("wcax.filter.title")}
         activeCount={activeCount}
         onReset={onReset}

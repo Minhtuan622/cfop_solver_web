@@ -174,7 +174,7 @@ export const profileWords: Dictionary = {
 
   "profile.compare.title": ["So với kết quả bấm giờ của bạn", "Against your Timer"],
   "profile.compare.hint": ["3×3 · thanh ngắn hơn là nhanh hơn", "3×3 · a shorter bar is faster"],
-  "profile.compare.timer": ["Bấm giờ", "Bấm giờ"],
+  "profile.compare.timer": ["Bấm giờ", "Timer"],
   "profile.compare.wca": ["WCA", "WCA"],
   "profile.compare.single": ["3×3 single", "3×3 single"],
   "profile.compare.average": ["3×3 average", "3×3 average"],
