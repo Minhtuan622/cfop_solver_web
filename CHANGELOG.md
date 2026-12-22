@@ -113,6 +113,6 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Thử thách ngày: nội dung đã giải hôm nay có dấu ✓, kèm dòng "đã giải mấy/13 nội dung".
 - Thử thách ngày: lượt chưa nộp được giữ lại khi đổi nội dung hay tải lại trang (trước đây mất và giải lại được).
 - Thử thách ngày: nút "Chép kết quả" để gửi thời gian kèm scramble cho bạn bè.
-- Phòng thi: giải xong được chọn OK, +2 hoặc DNF rồi mới nộp (trước đây nộp ngay).
+- Phòng thi: giải xong được chọn OK, +2 hoặc DNF rồi mới nộp (trước đây nộp ngay); nếu scramble mới mở trước khi bấm nộp thì lượt đó tự được nộp.
 - Phòng thi: nộp xong thấy tên những người còn chưa nộp.
 - Phòng thi: nút "Chép bảng điểm".
