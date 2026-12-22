@@ -1,5 +1,6 @@
 import { toast } from "sonner";
-import { Download, FileDown, FileUp, Trash2 } from "@/components/ui/Icon";
+import { Download, FileDown, FileUp, Tag, Trash2 } from "@/components/ui/Icon";
+import { BulkTagDialog } from "@/features/history/components/BulkTagDialog";
 import { SOLVE_HISTORY_LIMIT } from "@shared/solveHistoryLimits";
 import { PageOptions, type PageLayoutOptions } from "@/components/common/PageOptions";
 import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
@@ -10,6 +11,7 @@ import { averagesAt } from "@/features/history/lib/averagesAt";
 import {
   deleteSolveHistory,
   deleteSolveHistoryMany,
+  tagSolveHistoryMany,
   restoreSolveHistory,
   exportSolveHistory,
   exportCstimerSolveHistory,
@@ -109,6 +111,7 @@ export default function History() {
     null
   );
   const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
+  const [bulkTagOpen, setBulkTagOpen] = useState(false);
   const [importError, setImportError] = useState("");
   const [cstimerMessage, setCstimerMessage] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
@@ -370,16 +373,28 @@ export default function History() {
                   <Checkbox checked={allSelected} onChange={toggleVisible} ariaLabel={t("history.selectFiltered")} />
                   <span className="text-sm text-ink">{t("history.selectedCount", { count: selectedIds.size })}</span>
                 </div>
-                <IconButton
-                  label={t("history.deleteSelected")}
-                  icon={<Trash2 className="text-base" />}
-                  disabled={!selectedIds.size}
-                  onClick={() => {
-                    setToolsOpen(false);
-                    setBulkDeleteOpen(true);
-                  }}
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-full text-danger transition hover:bg-danger-soft disabled:cursor-not-allowed disabled:opacity-40"
-                />
+                <div className="flex items-center gap-1">
+                  <IconButton
+                    label={t("history.bulkTag.title")}
+                    icon={<Tag className="text-base" />}
+                    disabled={!selectedIds.size}
+                    onClick={() => {
+                      setToolsOpen(false);
+                      setBulkTagOpen(true);
+                    }}
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-full text-ink transition hover:bg-surface-3 disabled:cursor-not-allowed disabled:opacity-40"
+                  />
+                  <IconButton
+                    label={t("history.deleteSelected")}
+                    icon={<Trash2 className="text-base" />}
+                    disabled={!selectedIds.size}
+                    onClick={() => {
+                      setToolsOpen(false);
+                      setBulkDeleteOpen(true);
+                    }}
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-full text-danger transition hover:bg-danger-soft disabled:cursor-not-allowed disabled:opacity-40"
+                  />
+                </div>
               </div>
             ) : null}
           </OptionsGroup>
@@ -444,13 +459,22 @@ export default function History() {
                       {t("history.selectedCount", { count: selectedIds.size })}
                     </span>
                   </div>
-                  <IconButton
-                    label={t("history.deleteSelected")}
-                    icon={<Trash2 className="text-base" />}
-                    disabled={!selectedIds.size}
-                    onClick={() => setBulkDeleteOpen(true)}
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-full text-danger transition hover:bg-danger-soft disabled:cursor-not-allowed disabled:opacity-40"
-                  />
+                  <div className="flex items-center gap-1">
+                    <IconButton
+                      label={t("history.bulkTag.title")}
+                      icon={<Tag className="text-base" />}
+                      disabled={!selectedIds.size}
+                      onClick={() => setBulkTagOpen(true)}
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-full text-ink transition hover:bg-surface-3 disabled:cursor-not-allowed disabled:opacity-40"
+                    />
+                    <IconButton
+                      label={t("history.deleteSelected")}
+                      icon={<Trash2 className="text-base" />}
+                      disabled={!selectedIds.size}
+                      onClick={() => setBulkDeleteOpen(true)}
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-full text-danger transition hover:bg-danger-soft disabled:cursor-not-allowed disabled:opacity-40"
+                    />
+                  </div>
                 </div>
               ) : null}
               </div>
@@ -629,6 +653,16 @@ export default function History() {
             });
           }
           setDeleteTarget(null);
+        }}
+      />
+      <BulkTagDialog
+        open={bulkTagOpen}
+        count={selectedIds.size}
+        tags={tags}
+        onClose={() => setBulkTagOpen(false)}
+        onConfirm={tag => {
+          setEntries(tagSolveHistoryMany(selectedIds, tag));
+          toast(t("history.bulkTag.done", { count: selectedIds.size, tag }));
         }}
       />
       <ConfirmDeleteDialog
