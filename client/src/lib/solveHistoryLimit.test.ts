@@ -64,6 +64,18 @@ describe("lịch sử giải không còn dừng ở 500 lượt", () => {
     expect(trimmed).toHaveBeenCalledWith(301 - history.length);
   });
 
+  it("bộ nhớ đầy chỉ bỏ chừng đúng số lượt cần để ghi được", () => {
+    importSolveHistory(Array.from({ length: 300 }, (_, index) => entry(index)));
+    const original = Storage.prototype.setItem;
+    const quota = localStorage.getItem(KEY)!.length;
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(function (this: Storage, key: string, value: string) {
+      if (key === KEY && value.length > quota) throw new DOMException("full", "QuotaExceededError");
+      return original.call(this, key, value);
+    });
+    solve();
+    expect(readSolveHistory().length).toBeGreaterThan(295);
+  });
+
   it("đọc lại khi dữ liệu chưa đổi không phải kiểm tra lại từng lượt, nhưng đổi ở tab khác thì đọc mới", () => {
     localStorage.setItem(KEY, JSON.stringify([entry(1), entry(2)]));
     const first = readStoredSolveHistory();

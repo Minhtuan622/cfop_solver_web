@@ -41,8 +41,8 @@ async function keepUnsentProgress(accountId: number, payload: Record<string, unk
   return payload;
 }
 
-function normalizeCloudPayload(input: { schemaVersion?: 1 | 2; version?: 1 | 2; baseVersion?: number | null } & Record<string, unknown>) {
-  const { schemaVersion, version, baseVersion: _baseVersion, ...rest } = input;
+function normalizeCloudPayload(input: { schemaVersion?: 1 | 2; version?: 1 | 2; baseVersion?: number | null; accountId?: number } & Record<string, unknown>) {
+  const { schemaVersion, version, baseVersion: _baseVersion, accountId: _accountId, ...rest } = input;
   return { ...rest, schema: "cfop-account-cloud-state", schemaVersion: schemaVersion ?? version };
 }
 
@@ -157,6 +157,10 @@ export const accountRouter = router({
           code: "PRECONDITION_FAILED",
           message: "Ứng dụng đã được cập nhật. Hãy tải lại trang để đồng bộ dữ liệu.",
         });
+      }
+      // Tab cũ còn giữ dữ liệu của tài khoản trước, trong khi trình duyệt đã đăng nhập tài khoản khác.
+      if (input.accountId !== undefined && input.accountId !== ctx.cfopAccount.id) {
+        throw new TRPCError({ code: "PRECONDITION_FAILED", message: "Ứng dụng đã được cập nhật. Hãy tải lại trang để đồng bộ dữ liệu." });
       }
       try {
         const payload = validateCloudPayload(await keepUnsentProgress(ctx.cfopAccount.id, normalizeCloudPayload(input)));

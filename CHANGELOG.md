@@ -684,6 +684,8 @@ Soát lỗi Safari trên iPhone bằng cách đọc mã (chưa thử trên Safar
 - Giải Rubik: rời trang rồi quay lại vẫn còn khối đã tô màu.
 - Ghi nhớ BLD từ khối tô màu: bỏ khung 3D trống nằm giữa nút tạo và phần ghi nhớ.
 
+## Đợt 172 (22/12)
+
 ## Đợt 170 (22/12)
 
 - Đồng bộ tài khoản: tiến độ ôn F2L, OLL, PLL, COLL, OLLCP, OH và lịch ôn công thức BLD nay theo tài khoản sang máy khác (trước đây chỉ nằm trên máy đang dùng).
@@ -698,6 +700,13 @@ Soát lỗi Safari trên iPhone bằng cách đọc mã (chưa thử trên Safar
 - Ôn tập: số "cần ôn" chỉ đếm case tới hạn, ôn xong thì giảm (trước đây case từng quên bị đếm mãi).
 - Lộ trình 4×4: sửa công thức PLL parity (công thức cũ làm xáo hai tầng đầu); bộ giải 4×4 dùng cùng công thức nên lời giải ngắn hơn.
 - Lộ trình 4×4, 6×6: chú thích parity nói đúng những mảnh công thức đổi chỗ.
+
+## Đợt 173 (22/12)
+
+- Đăng nhập tài khoản khác trên cùng máy không còn gộp lượt giải của tài khoản trước sang: dữ liệu cũ được cất riêng và trở lại khi đăng nhập lại.
+- Phạt, ghi chú, tag, phiên và tên phiên đã sửa ở một máy không còn bị máy giữ bản cũ ghi đè.
+- Bộ nhớ trình duyệt đầy chỉ bỏ đúng số lượt cần để ghi được (trước đây bỏ cả một phần mười), và không làm lượt trên mây mất theo.
+- Có mạng lại thì gửi ngay phần chưa đồng bộ.
 
 ## Đợt 178 (22/12)
 
