@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { audioContext } from "@/lib/sound";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { formatTimerReadout, type SolvePhaseSplit } from "@/lib/solveHistory";
 import { cn } from "@/lib/utils";
@@ -136,12 +137,8 @@ export function SolveTimer({
   const beep = (frequency: number) => {
     if (!soundEnabled) return;
     try {
-      const Context =
-        window.AudioContext ??
-        (window as typeof window & { webkitAudioContext?: typeof AudioContext })
-          .webkitAudioContext;
-      if (!Context) return;
-      const context = new Context();
+      const context = audioContext();
+      if (!context) return;
       const oscillator = context.createOscillator();
       const gain = context.createGain();
       oscillator.frequency.value = frequency;
@@ -155,7 +152,6 @@ export function SolveTimer({
       oscillator.connect(gain).connect(context.destination);
       oscillator.start();
       oscillator.stop(context.currentTime + 0.14);
-      window.setTimeout(() => void context.close(), 220);
     } catch {
     }
   };

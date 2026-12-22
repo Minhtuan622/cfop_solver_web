@@ -193,7 +193,7 @@ function AppShell() {
   // Không có thanh ngang ở trên (điện thoại, hoặc navbar máy tính bảng ở dưới/cạnh): chừa tai thỏ ở đỉnh.
   const topBar = mode !== "phone" && placement === "top";
   return (
-    <div className="relative flex min-h-screen flex-col overflow-x-clip desk:h-dvh desk:min-h-0">
+    <div className="relative flex min-h-dvh flex-col overflow-x-clip desk:h-dvh desk:min-h-0">
       <Suspense fallback={null}>
         <CfopCloudSync />
         <ReviewReminderSync />

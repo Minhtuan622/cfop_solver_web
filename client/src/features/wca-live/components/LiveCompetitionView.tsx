@@ -158,7 +158,7 @@ export function LiveCompetitionView({
     return (
       <div
         data-theme="light"
-        className="fixed inset-0 z-[60] flex flex-col bg-white px-12 pt-10 text-ink"
+        className="fixed inset-0 z-[60] flex flex-col bg-white live-board-safe text-ink"
       >
         <button
           type="button"
@@ -206,7 +206,7 @@ export function LiveCompetitionView({
                 aria-label={t("live.options.round")}
                 value={round.id}
                 onChange={event => setRoundId(event.target.value)}
-                className="min-w-0 flex-1 sm:w-72 sm:flex-none"
+                className="min-w-0 flex-1 sm:w-80 sm:flex-none"
               >
                 {rounds.map(r => (
                   <option key={r.id} value={r.id}>
