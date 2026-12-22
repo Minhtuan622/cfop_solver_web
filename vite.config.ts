@@ -5,7 +5,7 @@ import { VitePWA } from "vite-plugin-pwa";
 import path from "node:path";
 import { readdirSync, readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { defineConfig, loadEnv, type Plugin } from "vite";
+import { defineConfig, loadEnv, runnerImport, type Plugin } from "vite";
 import { vitePluginManusRuntime } from "vite-plugin-manus-runtime";
 
 
@@ -64,6 +64,53 @@ export function cubingWorkerAliasPlugin(): Plugin {
   };
 }
 
+/**
+ * Mỗi ngôn ngữ một file chữ: người dùng chỉ tải ngôn ngữ đang xem, ngôn ngữ kia tải khi đổi.
+ * Thay `lib/i18n/base.ts` trong bản build; nguồn vẫn viết từng cặp [Việt, Anh] như cũ.
+ */
+export function vitePluginWordsPerLanguage(): Plugin {
+  const base = path.resolve(import.meta.dirname, "client", "src", "lib", "i18n", "base.ts");
+  const languages = ["vi", "en"] as const;
+  let words: Record<string, [string, string]> | undefined;
+  const chunks: Partial<Record<(typeof languages)[number], string>> = {};
+  return {
+    name: "cfop-words-per-language",
+    apply: "build",
+    async load(id) {
+      if (id === base) {
+        const loaders = languages.map(language => `${language}: () => import("virtual:words-${language}")`);
+        return `export const baseWords = {};\nexport const loaders = { ${loaders.join(", ")} };`;
+      }
+      const index = languages.findIndex(language => id === `\0words-${language}`);
+      if (index < 0) return null;
+      words ??= (await runnerImport<{ baseWords: Record<string, [string, string]> }>(base, { configFile: false })).module.baseWords;
+      const table = Object.fromEntries(Object.entries(words).map(([key, pair]) => [key, pair[index]]));
+      return `export default JSON.parse(${JSON.stringify(JSON.stringify(table))});`;
+    },
+    resolveId(id) {
+      return id.startsWith("virtual:words-") ? `\0${id.slice("virtual:".length)}` : null;
+    },
+    generateBundle(_options, bundle) {
+      for (const item of Object.values(bundle)) {
+        if (item.type !== "chunk") continue;
+        const language = languages.find(value => item.facadeModuleId === `\0words-${value}`);
+        if (language) chunks[language] = `/${item.fileName}`;
+      }
+    },
+    // Trình duyệt tải bảng chữ song song với mã chính, khỏi chờ mã chính chạy rồi mới hỏi.
+    transformIndexHtml: {
+      order: "post",
+      handler: () => [
+        {
+          tag: "script",
+          injectTo: "head" as const,
+          children: `(function(){var f=${JSON.stringify(chunks).replace(/</g, "\\u003c")},s;try{s=localStorage.getItem("cfop-language")}catch(e){}var l=f[s]?s:/^vi\\b/i.test(navigator.language||"")?"vi":"en",k=document.createElement("link");k.rel="modulepreload";k.crossOrigin="";k.href=f[l];document.head.appendChild(k)})()`,
+        },
+      ],
+    },
+  };
+}
+
 export function siteUrlPlugin(): Plugin {
   const siteUrl =
     process.env.VITE_SITE_URL ?? environment.VITE_SITE_URL ?? "https://cfopsolver.up.railway.app/";
@@ -96,6 +143,7 @@ const plugins = [
   tailwindcss(),
   jsxLocPlugin(),
   siteUrlPlugin(),
+  vitePluginWordsPerLanguage(),
   cubingWorkerAliasPlugin(),
   VitePWA({
     registerType: "autoUpdate",
