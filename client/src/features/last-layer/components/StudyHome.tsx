@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { CubeNet } from "@/components/common/CubeNet";
 import { Button } from "@/components/ui/Button";
@@ -83,6 +83,11 @@ function StudyStepSession({
   const setLabel = t(step.labelKey);
 
   const startedAt = useRef(0);
+  // Bấm "Bắt đầu học" bằng phím thì nút biến mất; đưa tiêu điểm vào thẻ luyện để Tab đi tiếp từ đó.
+  const practiceRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (practicing) practiceRef.current?.focus({ preventScroll: true });
+  }, [practicing]);
   const startPractice = () => {
     startedAt.current = Date.now();
     onSummary(null);
@@ -97,27 +102,29 @@ function StudyStepSession({
 
   if (practicing && step.family) {
     return (
-      <StudyPracticeCard
-        activeCase={activeCase}
-        setLabel={setLabel}
-        setMastered={current.mastered}
-        setTotal={current.total}
-        mastered={props.mastered}
-        record={props.record}
-        showAlgorithm={props.showAlgorithm}
-        onToggleAlgorithm={props.onToggleAlgorithm}
-        onToggleMastered={props.onToggleMastered}
-        lastElapsed={props.lastElapsed}
-        onTimerComplete={props.onTimerComplete}
-        timerVersion={props.timerVersion}
-        onGrade={props.onGrade}
-        onChooseNext={props.onChooseNext}
-        canChooseNext={props.canChooseNext}
-        reviewedToday={todayReviewCount(lane.study.records)}
-        onDailyGoalChange={lane.setDailyGoal}
-        dailyGoal={lane.study.dailyGoal}
-        onExit={exitPractice}
-      />
+      <div ref={practiceRef} tabIndex={-1} className="focus:outline-none">
+        <StudyPracticeCard
+          activeCase={activeCase}
+          setLabel={setLabel}
+          setMastered={current.mastered}
+          setTotal={current.total}
+          mastered={props.mastered}
+          record={props.record}
+          showAlgorithm={props.showAlgorithm}
+          onToggleAlgorithm={props.onToggleAlgorithm}
+          onToggleMastered={props.onToggleMastered}
+          lastElapsed={props.lastElapsed}
+          onTimerComplete={props.onTimerComplete}
+          timerVersion={props.timerVersion}
+          onGrade={props.onGrade}
+          onChooseNext={props.onChooseNext}
+          canChooseNext={props.canChooseNext}
+          reviewedToday={todayReviewCount(lane.study.records)}
+          onDailyGoalChange={lane.setDailyGoal}
+          dailyGoal={lane.study.dailyGoal}
+          onExit={exitPractice}
+        />
+      </div>
     );
   }
 
@@ -273,10 +280,10 @@ function StudyStepSession({
                     {item.family ? (
                       <>
                         <ProgressBar value={percent} className="mt-1 w-full max-md:hidden short:hidden pad:hidden" />
-                        <span className="text-xs tabular-nums text-muted max-md:whitespace-nowrap short:whitespace-nowrap">
-                          {t("study.laneProgress", { mastered: info.mastered, total: info.total })}
+                        <span className="flex flex-wrap gap-x-2 text-xs tabular-nums text-muted">
+                          <span className="whitespace-nowrap">{t("study.laneProgress", { mastered: info.mastered, total: info.total })}</span>
                           {info.due > 0 ? (
-                            <span className="ml-2 font-semibold text-warning">
+                            <span className="whitespace-nowrap font-semibold text-warning">
                               {t("study.path.dueBadge", { count: info.due })}
                             </span>
                           ) : null}
