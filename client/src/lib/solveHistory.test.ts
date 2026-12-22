@@ -188,7 +188,12 @@ describe("solveHistory: normalization on read", () => {
     );
     const removed = readSolveHistory().filter(entry => entry.id === "b");
     deleteSolveHistory("b");
+    let fired = 0;
+    const onRestored = () => { fired += 1; };
+    window.addEventListener("cfop-solve-history-restored", onRestored);
     const restored = restoreSolveHistory(removed);
+    window.removeEventListener("cfop-solve-history-restored", onRestored);
+    expect(fired).toBe(1);
     expect(restored).toHaveLength(3);
     expect(restored[1].createdAt).toBe(2);
     expect(restored[1].id).not.toBe("b");
@@ -404,9 +409,19 @@ describe("tagSolveHistoryMany", () => {
       KEY,
       JSON.stringify([validEntry({ id: "a", tags: ["OH"] }), validEntry({ id: "b", tags: [] }), validEntry({ id: "c", tags: [] })]),
     );
-    const next = tagSolveHistoryMany(["a", "b"], " OH ");
+    const { entries: next, updated } = tagSolveHistoryMany(["a", "b"], " OH ");
+    expect(updated).toBe(1);
     expect(next.find(entry => entry.id === "a")?.tags).toEqual(["OH"]);
     expect(next.find(entry => entry.id === "b")?.tags).toEqual(["OH"]);
     expect(next.find(entry => entry.id === "c")?.tags).toEqual([]);
+  });
+
+  it("không đếm lượt đã đủ 12 tag", async () => {
+    const { tagSolveHistoryMany } = await import("./solveHistory");
+    const full = Array.from({ length: 12 }, (_, index) => `t${index}`);
+    window.localStorage.setItem(KEY, JSON.stringify([validEntry({ id: "a", tags: full })]));
+    const { entries, updated } = tagSolveHistoryMany(["a"], "OH");
+    expect(updated).toBe(0);
+    expect(entries[0].tags).toEqual(full);
   });
 });
