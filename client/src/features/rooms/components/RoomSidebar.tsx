@@ -166,7 +166,7 @@ export function RoomSidebar({
             <h2 className="text-base font-semibold tracking-tight">
               {t("rooms.sidebar.chat")}
             </h2>
-            <div className="mb-4 max-h-56 overflow-y-auto bg-transparent">
+            <div className="mb-4 max-h-56 overflow-y-auto bg-transparent empty:hidden">
               {messages.map(chatItem => (
                 <div key={chatItem.id} className="block px-4 py-3 text-sm px-0">
                   <strong className="text-sm">{chatItem.displayName}</strong>
@@ -237,7 +237,7 @@ export function RoomSidebar({
           />
         </div>
       </details>
-      {canManageSpectators ? (
+      {canManageSpectators && moderationLogs.length ? (
         <details className="group rounded-card bg-surface ">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 text-base font-semibold tracking-tight sm:px-6">
             {t("rooms.sidebar.moderationLog")}
@@ -250,30 +250,24 @@ export function RoomSidebar({
             <p className="text-muted text-sm">
               {t("rooms.sidebar.moderationHint")}
             </p>
-            {moderationLogs.length ? (
-              <ol className="overflow-hidden rounded-panel bg-surface list-decimal pl-6">
-                {moderationLogs.map(entry => (
-                  <li key={entry.id} className="block px-4 py-3 text-sm">
-                    <strong>{entry.actorDisplayName}</strong>{" "}
-                    {t("rooms.sidebar.moderationVerb")}{" "}
-                    <strong>{entry.targetDisplayName}</strong>
-                    <small className="block text-muted mt-1">
-                      {t("rooms.sidebar.moderationReason", {
-                        reason: entry.reason,
-                      })}{" "}
-                      ·{" "}
-                      {new Date(entry.createdAt).toLocaleString(
-                        language === "vi" ? "vi-VN" : "en-US"
-                      )}
-                    </small>
-                  </li>
-                ))}
-              </ol>
-            ) : (
-              <p className="text-muted text-sm mb-0">
-                {t("rooms.sidebar.noModeration")}
-              </p>
-            )}
+            <ol className="overflow-hidden rounded-panel bg-surface list-decimal pl-6">
+              {moderationLogs.map(entry => (
+                <li key={entry.id} className="block px-4 py-3 text-sm">
+                  <strong>{entry.actorDisplayName}</strong>{" "}
+                  {t("rooms.sidebar.moderationVerb")}{" "}
+                  <strong>{entry.targetDisplayName}</strong>
+                  <small className="block text-muted mt-1">
+                    {t("rooms.sidebar.moderationReason", {
+                      reason: entry.reason,
+                    })}{" "}
+                    ·{" "}
+                    {new Date(entry.createdAt).toLocaleString(
+                      language === "vi" ? "vi-VN" : "en-US"
+                    )}
+                  </small>
+                </li>
+              ))}
+            </ol>
           </div>
         </details>
       ) : null}

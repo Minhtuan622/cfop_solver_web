@@ -28,5 +28,5 @@ export function NotationExplorer({ mode }: { mode: "faces" | "rotations" }) {
       }))
     );
   }, [mode, t]);
-  return <LessonDemo items={items} />;
+  return <LessonDemo items={items} whiteUp />;
 }

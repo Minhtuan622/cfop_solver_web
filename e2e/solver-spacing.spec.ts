@@ -7,7 +7,7 @@ test("panel nhập scramble không dính các khối", async ({ page }) => {
   await pickInputSource(page, "Scramble");
 
   const banner = page
-    .locator("div.rounded-panel", { hasText: "BUFFER / UF (C)" })
+    .locator("p", { hasText: "Buffer UF (C)" })
     .first();
   const input = page.locator("#home-scramble");
   const bannerBox = await banner.boundingBox();

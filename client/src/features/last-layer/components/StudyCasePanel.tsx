@@ -176,10 +176,10 @@ export function StudyCasePanel({
                 />
               </div>
             ) : (
-              <div className="relative h-64 w-full overflow-hidden rounded-xl bg-surface-2">
+              <div className="relative h-64 w-full overflow-hidden rounded-xl bg-surface-2 short:h-44">
                 <LazyPuzzle3DCanvas
                   fallback={
-                    <div className="flex h-64 items-center justify-center text-sm text-muted">
+                    <div className="flex h-64 items-center justify-center text-sm text-muted short:h-44">
                       {t("twoByTwo.loading3d")}
                     </div>
                   }

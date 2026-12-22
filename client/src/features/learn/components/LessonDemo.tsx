@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { CubeAlgorithmReplay } from "@/components/common/CubeAlgorithmReplay";
 import { Button } from "@/components/ui/Button";
-import { PillGroup } from "@/components/ui/DesignSystem";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { invertAlgorithm } from "@/lib/fastCube";
 import { cn } from "@/lib/utils";
@@ -44,7 +43,16 @@ export function invertDemoAlgorithm(puzzle: keyof typeof DEMO_PUZZLES, alg: stri
  * Khối 3D cho một bài: chọn một công thức hoặc một nước, khối dựng lại tình huống rồi quay.
  * Khối bắt đầu ở tình huống trước công thức (đảo ngược công thức từ khối đã giải).
  */
-export function LessonDemo({ items, puzzle = "333" }: { items: readonly DemoItem[]; puzzle?: keyof typeof DEMO_PUZZLES }) {
+export function LessonDemo({
+  items,
+  puzzle = "333",
+  whiteUp = false,
+}: {
+  items: readonly DemoItem[];
+  puzzle?: keyof typeof DEMO_PUZZLES;
+  /** Bài ký hiệu: cầm như lúc scramble, trắng ở trên. Các bài giải để cross trắng ở dưới. */
+  whiteUp?: boolean;
+}) {
   const { language, t } = useLanguage();
   const [selected, setSelected] = useState(0);
   const [token, setToken] = useState(1);
@@ -57,7 +65,7 @@ export function LessonDemo({ items, puzzle = "333" }: { items: readonly DemoItem
   };
   return (
     <div className="flex flex-col gap-3">
-      <div className="h-64 w-full overflow-hidden rounded-card bg-surface-2 sm:h-72">
+      <div className="h-64 w-full overflow-hidden rounded-card bg-surface-2 sm:h-72 short:!h-48">
         <CubeAlgorithmReplay
           eventId={DEMO_PUZZLES[puzzle].eventId}
           puzzle={DEMO_PUZZLES[puzzle].puzzle}
@@ -65,6 +73,7 @@ export function LessonDemo({ items, puzzle = "333" }: { items: readonly DemoItem
           algorithm={item.alg}
           language={language}
           replayToken={token}
+          nativeColors={whiteUp}
           tempoScale={DEMO_SPEEDS.find(entry => entry.id === speed)!.scale}
         />
       </div>
@@ -90,16 +99,18 @@ export function LessonDemo({ items, puzzle = "333" }: { items: readonly DemoItem
           {item.note ? <p className="m-0 mt-1 text-sm text-muted">{item.note}</p> : null}
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <PillGroup<(typeof DEMO_SPEEDS)[number]["id"]>
-            value={speed}
-            onChange={next => {
-              setSpeed(next);
+          <Button
+            type="button"
+            variant="soft"
+            size="sm"
+            onClick={() => {
+              const next = DEMO_SPEEDS[(DEMO_SPEEDS.findIndex(entry => entry.id === speed) + 1) % DEMO_SPEEDS.length]!;
+              setSpeed(next.id);
               setToken(value => value + 1);
             }}
-            label={t("learn.demo.speed")}
-            size="sm"
-            options={DEMO_SPEEDS.map(entry => ({ value: entry.id, label: t(`learn.demo.speed.${entry.id}`) }))}
-          />
+          >
+            {t("learn.demo.speed")}: {t(`learn.demo.speed.${speed}`)}
+          </Button>
           <Button type="button" variant="secondary" size="sm" onClick={() => setToken(value => value + 1)}>
             {t("learn.demo.replay")}
           </Button>

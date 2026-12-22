@@ -29,13 +29,13 @@ describe("Cài đặt: bố cục các trang", () => {
   it("marks customized pages and resets one", () => {
     renderSection();
     const resetHistory = screen.getByRole("button", { name: /(Đặt lại|Reset): (Kết quả|Results)/ });
-    expect(screen.getByRole("button", { name: /(Đặt lại|Reset): (Trang chủ|Home)/ })).toBeDisabled();
+    expect(screen.queryByRole("button", { name: /(Đặt lại|Reset): (Trang chủ|Home)/ })).toBeNull();
     expect(screen.getByText(/· (riêng cho điện thoại|separate for phones)$/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /(Đặt lại|Reset): (Hằng ngày|Daily)/ }));
     expect(screen.queryByText(/· (riêng cho điện thoại|separate for phones)$/)).toBeNull();
-    expect(screen.getByRole("button", { name: /(Đặt lại|Reset): (Hằng ngày|Daily)/ })).toBeDisabled();
+    expect(screen.queryByRole("button", { name: /(Đặt lại|Reset): (Hằng ngày|Daily)/ })).toBeNull();
     fireEvent.click(resetHistory);
-    expect(resetHistory).toBeDisabled();
+    expect(screen.queryByRole("button", { name: /(Đặt lại|Reset): (Kết quả|Results)/ })).toBeNull();
     expect(readLayoutStore().history).toMatchObject({ preset: "balanced", overrides: {} });
   });
 
@@ -47,5 +47,12 @@ describe("Cài đặt: bố cục các trang", () => {
     expect(timer.custom).toHaveLength(1);
     expect(screen.getByRole("button", { name: /^(Đặt lại tất cả|Reset all)$/ })).toBeDisabled();
     expect(screen.getByText(/1 (bố cục đã lưu|saved)/)).toBeInTheDocument();
+  });
+
+  it("shows one line when every page uses the default", () => {
+    localStorage.clear();
+    renderSection();
+    expect(screen.queryByRole("button")).toBeNull();
+    expect(screen.getByText(/(bố cục mặc định|default layout)/)).toBeInTheDocument();
   });
 });
