@@ -23,4 +23,12 @@ describe("recordMarks", () => {
     expect(marks.get("h")).toEqual(["single"]);
     expect(marks.get("oh")).toEqual(["single"]);
   });
+
+  it("đánh dấu lượt chốt ao12 kỷ lục", () => {
+    const entries = Array.from({ length: 14 }, (_, index) => solve(`s${index}`, index, 12_000 - (index >= 12 ? 1_000 : 0)));
+    const marks = recordMarks(entries);
+    expect(marks.get("s11")).toContain("ao12");
+    expect(marks.get("s13")).toContain("ao12");
+    expect(marks.get("s10")?.includes("ao12") ?? false).toBe(false);
+  });
 });

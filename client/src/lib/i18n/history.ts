@@ -12,6 +12,8 @@ export const historyWords: Dictionary = {
   "history.compare.month": ["Tháng", "Month"],
   "history.mark.single": ["PB", "PB"],
   "history.mark.ao5": ["PB ao5", "PB ao5"],
+  "history.mark.ao12": ["PB ao12", "PB ao12"],
+  "history.storageNearLimit": ["Sắp chạm giới hạn, lượt cũ nhất sẽ bị bỏ khi vượt. Xuất JSON để giữ bản đầy đủ.", "Almost at the limit. The oldest solves are dropped past it, so export JSON to keep a full copy."],
   "history.subx.title": ["Tỉ lệ sub-X", "Sub-X rate"],
   "history.subx.targetLabel": ["Mốc giây", "Target seconds"],
   "history.subx.option": ["sub-{seconds}", "sub-{seconds}"],

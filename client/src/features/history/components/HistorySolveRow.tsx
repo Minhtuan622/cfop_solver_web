@@ -5,7 +5,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { formatSolveResult, type SolveHistoryEntry, type SolvePenalty } from "@/lib/solveHistory";
 import { normalizeTimerEventId, timerEventLabel } from "@/lib/timerEvents";
 import { cn } from "@/lib/utils";
-import type { RecordMark } from "../lib/recordMarks";
+import { RECORD_MARK_LABEL, type RecordMark } from "../lib/recordMarks";
 
 /** Một dòng trong danh sách Kết quả. Bấm dòng để xem chi tiết, tick để chọn xóa hàng loạt. */
 export function HistorySolveRow({
@@ -77,7 +77,7 @@ export function HistorySolveRow({
           </Badge>
         ) : null}
         {marks?.map(mark => (
-          <Badge key={mark} tone="primary">{t(mark === "single" ? "history.mark.single" : "history.mark.ao5")}</Badge>
+          <Badge key={mark} tone="primary">{t(RECORD_MARK_LABEL[mark])}</Badge>
         ))}
         {item.penalty === "+2" ? <PenaltyBadge penalty="+2" /> : null}
       </button>
