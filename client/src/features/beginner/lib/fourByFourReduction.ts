@@ -357,9 +357,9 @@ export function solveCenters(state: State, moves: string[], options: CenterOptio
 
 // --- Bước 2: ghép cạnh ----------------------------------------------------------------------------
 
-// OLL parity (lật một cạnh) và PLL parity (đổi chỗ hai cạnh); cả hai giữ tâm, cạnh đã ghép và góc.
+// OLL parity (lật một cạnh) và PLL parity (đổi chỗ hai cạnh); cả hai giữ tâm, cạnh đã ghép và hai tầng đầu.
 export const OLL_PARITY = "Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'".split(" ");
-export const PLL_PARITY = "R2 U2 2R2 U2 2R2 Uw2 2R2 2U2".split(" ");
+export const PLL_PARITY = "2R2 U2 2R2 Uw2 2R2 2U2".split(" ");
 export const PARITY_ALGS = { oll: OLL_PARITY.join(" "), pll: PLL_PARITY.join(" ") } as const;
 
 const SLOT_STICKERS = new Int16Array(

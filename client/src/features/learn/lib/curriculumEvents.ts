@@ -121,7 +121,7 @@ export const FOUR_BLD_LESSONS: readonly LearnLesson[] = [
     demo: "444",
     algs: [
       {
-        name: "Parity (2 góc, 2 wing)",
+        name: "Parity (góc + wing)",
         alg: "Rw2 B2 U2 Lw U2 Rw' U2 Rw U2 F2 Rw F2 Lw' B2 Rw2",
         noteKey: "learn.alg.bldParity",
       },

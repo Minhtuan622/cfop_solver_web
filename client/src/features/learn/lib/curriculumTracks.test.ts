@@ -109,6 +109,16 @@ describe("lộ trình 2×2, 4×4 và 5×5", () => {
     }
     const parity = FOUR_LESSONS.find(lesson => lesson.id === "p4-parity")!.algs!;
     expect(parity.map(alg => alg.alg)).toEqual([PARITY_ALGS.oll, PARITY_ALGS.pll]);
+    // Người học chạy parity khi F2L đã xong: công thức chỉ được đụng tầng cuối.
+    for (const alg of parity) {
+      const state = applyNxnMoves(4, solved, alg.alg);
+      for (let i = 0; i < 96; i += 1) {
+        const face = Math.floor(i / 16);
+        const row = Math.floor((i % 16) / 4);
+        // URFDLB: mặt D và ba hàng dưới của bốn mặt bên thuộc hai tầng đầu.
+        if (face === 3 || (face !== 0 && row > 0)) expect(state[i], `${alg.name} ${i}`).toBe(solved[i]);
+      }
+    }
   });
 
   it("alg 5×5: 3-cycle tâm X, tâm T, wing, cạnh giữa và parity", () => {

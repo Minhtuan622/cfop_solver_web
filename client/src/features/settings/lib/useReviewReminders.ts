@@ -41,6 +41,8 @@ export function readCurrentReviewSchedule(now = Date.now()) {
   const state = createCfopCloudState(now);
   const lanes = [
     state.lastLayer,
+    state.cfop,
+    state.bldStudy,
     state.twoByTwo,
     state.pyraminx,
     state.skewb,

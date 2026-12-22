@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } f
 import type { TimerCompletion } from "@/components/common/SolveTimer";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { LastLayerCatalogCase } from "@/lib/solverRuntime";
+import { useStoredStudyReload } from "@/lib/useStoredStudyReload";
 import {
   caseStudyKey,
   dueAndWeakCases,
@@ -68,6 +69,10 @@ export function useCaseStudyLane<Case extends LastLayerCatalogCase, StudyRecord 
   const [importError, setImportError] = useState("");
   const backupRef = useRef<HTMLInputElement>(null);
 
+  useStoredStudyReload(() => {
+    setStudy(store.read());
+    setMasteredKeys(store.readMasteredKeys());
+  });
   useEffect(() => {
     store.write(study);
   }, [study]);

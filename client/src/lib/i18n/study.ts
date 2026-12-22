@@ -461,6 +461,7 @@ export const studyWords: Dictionary = {
     "3D replay of the algorithm below; press Replay to run it again.",
   ],
   "study.replayAlgorithm": ["Xem lại", "Replay"],
+  "study.searchMore": ["Đang hiện {shown}/{total} case. Gõ thêm để lọc hẹp hơn.", "Showing {shown} of {total} cases. Type more to narrow it down."],
   "study.noCasesMatch": [
     "Không có trường hợp phù hợp bộ lọc.",
     "No cases match this filter.",

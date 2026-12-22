@@ -92,4 +92,14 @@ describe("lộ trình học", () => {
     const records = Object.fromEntries(pll.slice(0, 19).map(item => [caseStudyKey(item), record(item, NOW + 9 * DAY)]));
     expect(todayPlan(pll, records, mastered, NOW)).toEqual({ due: 0, fresh: 2, overdueDays: 0 });
   });
+
+  it("case từng quên nhưng đã ôn xong, chưa tới hẹn lại thì không còn tính là cần ôn", () => {
+    const pll = stepCases("pll").slice(0, 2);
+    const mastered = new Set(pll.map(caseStudyKey));
+    const records = {
+      [caseStudyKey(pll[0]!)]: record(pll[0]!, NOW + 9 * DAY, { lapses: 3 }),
+      [caseStudyKey(pll[1]!)]: record(pll[1]!, NOW - DAY),
+    };
+    expect(todayPlan(pll, records, mastered, NOW).due).toBe(1);
+  });
 });
