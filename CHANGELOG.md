@@ -668,3 +668,11 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Ôn tập: số "cần ôn" chỉ đếm case tới hạn, ôn xong thì giảm (trước đây case từng quên bị đếm mãi).
 - Lộ trình 4×4: sửa công thức PLL parity (công thức cũ làm xáo hai tầng đầu); bộ giải 4×4 dùng cùng công thức nên lời giải ngắn hơn.
 - Lộ trình 4×4, 6×6: chú thích parity nói đúng những mảnh công thức đổi chỗ.
+
+## Đợt 178 (22/12)
+
+- Skewb: vẽ lại đúng cả 103 hình case và mô phỏng 3D (trước đây công thức ký hiệu Sarah bị đọc như ký hiệu WCA); sửa một công thức gõ sai.
+- Square-1: sửa công thức của các case CS, CSP và EP bị sai, bị trùng hoặc tráo tên.
+- Pyraminx: thay công thức của một case L4E bị trùng với case bên cạnh.
+- 4×4: mô phỏng 3D của hai case parity CwO, CcwO quay đúng lát giữa.
+- Thêm kiểm thử chạy mọi công thức trên khối mô hình và vẽ lại mọi hình có sẵn để so, công thức hay hình sai sẽ bị chặn.
