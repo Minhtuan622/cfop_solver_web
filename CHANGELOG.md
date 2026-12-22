@@ -582,3 +582,9 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Nộp bị từ chối hoặc đang mất mạng thì báo ngay cạnh nút Nộp.
 - Chủ phòng bấm Đấu lại, những người còn ở phòng cũ thấy nút "Vào phòng đấu lại".
 - Câu báo cũ không còn đứng lại ở lượt sau; mã phòng vừa màn 320px; tên người chơi ở bảng xếp hạng không bị cắt.
+
+## Đợt 152 (22/12)
+
+- Hướng dẫn: phần Giải khối tả đúng ba bước chọn phương pháp, nhập khối, làm theo; phần Ôn tập nói thêm Thư viện công thức.
+- Quyền riêng tư: đường xóa tài khoản ghi đúng tên nút "Tùy chọn".
+- README: chụp lại ảnh trang Kết quả và trang chủ trên điện thoại.
