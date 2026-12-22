@@ -356,7 +356,7 @@ export const learnSevenWords: Dictionary = {
   ],
   "learn.p7-bld.step6": [
     "Mở lời giải mẫu: mỗi giai đoạn có một dòng Ghi nhớ liệt kê các cặp ô theo thứ tự thực hiện. Tập đọc dòng đó rồi nhắm mắt làm lại từng 3-cycle.",
-    "Open the sample solution: every stage has a Memo line listing the pairs of positions in execution order. Practise reading that line, then redo each 3-cycle blindfolded.",
+    "Open the sample solution: every stage has a Memo line listing the pairs of positions in execution order. Practise reading that line, then redo each 3-cycle with your eyes closed.",
   ],
   "learn.p7-speed.title": [
     "Tăng tốc",
