@@ -37,6 +37,7 @@ const props = () => ({
   submittedCount: 1,
   playerCount: 2,
   roundLimit: null as number | null,
+  title: "Phòng thử · 3x3",
 });
 
 afterEach(() => {

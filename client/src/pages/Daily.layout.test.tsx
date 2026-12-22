@@ -7,11 +7,12 @@ import Daily from "./Daily";
 
 vi.mock("@/components/common/SolveTimer", () => ({ SolveTimer: () => <div>timer</div> }));
 vi.mock("@/components/common/PuzzleScramblePreview", () => ({ PuzzleScramblePreview: () => null }));
+const mocks = vi.hoisted(() => ({ signedIn: false, events: [] as unknown[] }));
 vi.mock("@/lib/trpc", async () =>
   (await import("@/test/trpcMock")).trpcModule({
-    cfopAccount: { me: { useQuery: () => ({ data: undefined }) } },
+    cfopAccount: { me: { useQuery: () => ({ data: mocks.signedIn ? { id: 7, displayName: "Nam" } : undefined }) } },
     daily: {
-      today: { useQuery: () => ({ data: { dateKey: "2026-12-08", events: [] }, isLoading: false }) },
+      today: { useQuery: () => ({ data: { dateKey: "2026-12-08", events: mocks.events }, isLoading: false }) },
       scramble: { useQuery: () => ({ data: { scramble: "R U", eventId: "333" }, isLoading: false }) },
       leaderboard: { useQuery: () => ({ data: { top: [], total: 0, myRank: null }, isLoading: false, isError: false }) },
       me: { useQuery: () => ({ data: undefined }) },
@@ -32,7 +33,11 @@ beforeAll(() => {
   Element.prototype.setPointerCapture = () => {};
   Element.prototype.releasePointerCapture = () => {};
 });
-beforeEach(() => localStorage.clear());
+beforeEach(() => {
+  localStorage.clear();
+  mocks.signedIn = false;
+  mocks.events = [];
+});
 afterEach(cleanup);
 
 const setLayout = (value: unknown) => localStorage.setItem("cfop-layout-v1", JSON.stringify({ daily: value }));
@@ -71,5 +76,24 @@ describe("Daily bố cục tùy chỉnh", () => {
     expect(screen.getByText("F2 B2 L")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: translate("vi", "daily.practicePast") })).toHaveAttribute("href", expect.stringContaining("/"));
     expect(screen.getAllByText(translate("vi", "daily.leaderboardPast", { date: "07/12" })).length).toBeGreaterThan(0);
+  });
+});
+
+describe("Daily lượt chưa nộp và nội dung đã giải", () => {
+  it("mở lại trang vẫn còn kết quả chưa nộp, không được giải lại", () => {
+    mocks.signedIn = true;
+    localStorage.setItem("cfop-daily-pending:7:2026-12-08:333", JSON.stringify({ elapsedMs: 12_340, inspectionMs: 0, automaticPenalty: "none", penalty: "none" }));
+    render(<Daily />);
+    expect(screen.getByRole("button", { name: translate("vi", "daily.submit") })).toBeInTheDocument();
+    expect(screen.queryByText("timer")).toBeNull();
+  });
+
+  it("đánh dấu nội dung đã giải và đếm số đã giải hôm nay", () => {
+    mocks.signedIn = true;
+    mocks.events = [{ eventId: "333", mine: { elapsedMs: 12_340, penalty: "none" } }];
+    render(<Daily />);
+    expect(screen.getByText(translate("vi", "daily.doneToday", { done: 1, total: 13 }))).toBeInTheDocument();
+    expect(screen.getByLabelText(translate("vi", "daily.doneMark"))).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: translate("vi", "daily.copyResult") })).toBeInTheDocument();
   });
 });

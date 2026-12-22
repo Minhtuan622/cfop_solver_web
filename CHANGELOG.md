@@ -108,3 +108,11 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Bấm Hoàn tác sau khi đã chuyển sang trang khác giờ hiện lại lượt vừa khôi phục ngay trên trang đang mở.
 - Lời chúc đủ mục tiêu ngày không còn hiện nhầm ở lượt đầu tiên sau nửa đêm khi trang mở từ hôm trước.
 - Gắn tag nhiều lượt: thông báo chỉ đếm các lượt thật sự được gắn, báo riêng số lượt đã có tag đó hoặc đủ 12 tag.
+
+## Đợt 32 (#PR, 22/12)
+- Thử thách ngày: nội dung đã giải hôm nay có dấu ✓, kèm dòng "đã giải mấy/13 nội dung".
+- Thử thách ngày: lượt chưa nộp được giữ lại khi đổi nội dung hay tải lại trang (trước đây mất và giải lại được).
+- Thử thách ngày: nút "Chép kết quả" để gửi thời gian kèm scramble cho bạn bè.
+- Phòng thi: giải xong được chọn OK, +2 hoặc DNF rồi mới nộp (trước đây nộp ngay).
+- Phòng thi: nộp xong thấy tên những người còn chưa nộp.
+- Phòng thi: nút "Chép bảng điểm".

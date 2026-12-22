@@ -1,0 +1,71 @@
+// @vitest-environment jsdom
+import "@testing-library/jest-dom/vitest";
+import { cleanup, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { LanguageProvider } from "@/contexts/LanguageContext";
+import { translate } from "@/lib/i18n";
+import { RoomRoundPanel } from "./RoomRoundPanel";
+
+vi.mock("@/components/common/SolveTimer", () => ({ SolveTimer: () => <div>timer</div> }));
+vi.mock("@/components/common/PuzzleScramblePreview", () => ({ PuzzleScramblePreview: () => null }));
+
+const props = () => ({
+  status: "active" as const,
+  isHost: false,
+  isSpectator: false,
+  roundLimit: 5,
+  freePlay: false,
+  canStart: false,
+  currentRound: 1,
+  eventId: "333" as const,
+  multiBlindCubes: 2,
+  activeRound: { id: 3, sequence: 1, scramble: "R U", scrambleBundle: ["R U"] },
+  submitted: false,
+  myResultLabel: "",
+  pendingMultiBlind: null,
+  multiBlindSolved: 0,
+  onMultiBlindSolvedChange: vi.fn(),
+  onComplete: vi.fn(),
+  onStartRound: vi.fn(),
+  onFinish: vi.fn(),
+  onSubmitMultiBlind: vi.fn(),
+  startPending: false,
+  finishPending: false,
+  submitPending: false,
+  submittedCount: 0,
+  playerCount: 3,
+  draft: null,
+  onDraftPenalty: vi.fn(),
+  onSubmitDraft: vi.fn(),
+  waitingNames: ["Bảo", "Chi"],
+});
+
+afterEach(cleanup);
+
+describe("RoomRoundPanel", () => {
+  it("lượt vừa giải thay đồng hồ bằng bước chọn phạt rồi nộp", async () => {
+    const user = userEvent.setup();
+    const given = props();
+    render(
+      <LanguageProvider>
+        <RoomRoundPanel {...given} draft={{ elapsedMs: 12_000, inspectionMs: 0, automaticPenalty: "none", penalty: "+2" }} />
+      </LanguageProvider>
+    );
+    expect(screen.queryByText("timer")).toBeNull();
+    expect(screen.getByText("00:14.00+")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "DNF" }));
+    expect(given.onDraftPenalty).toHaveBeenCalledWith("DNF");
+    await user.click(screen.getByRole("button", { name: translate("vi", "daily.submit") }));
+    expect(given.onSubmitDraft).toHaveBeenCalled();
+  });
+
+  it("đã nộp thì hiện tên người còn chưa nộp", () => {
+    render(
+      <LanguageProvider>
+        <RoomRoundPanel {...props()} submitted myResultLabel="00:12.00" />
+      </LanguageProvider>
+    );
+    expect(screen.getByText(translate("vi", "rooms.round.waitingNames", { names: "Bảo, Chi" }))).toBeInTheDocument();
+  });
+});

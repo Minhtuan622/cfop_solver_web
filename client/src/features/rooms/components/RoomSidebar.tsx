@@ -1,4 +1,8 @@
+import { useState } from "react";
 import { ChevronDown } from "@/components/ui/Icon";
+import { Button } from "@/components/ui/Button";
+import { useAsync } from "@/lib/useAsync";
+import { standingsText } from "../lib/standingsText";
 import {
   competitionResultLabel,
   formatDescriptionKey,
@@ -48,6 +52,8 @@ type Props = {
   playerCount: number;
   /** Số lượt tối đa của thể thức, `null` với Multiplayer. */
   roundLimit: number | null;
+  /** Dòng đầu của bảng điểm khi chép ra. */
+  title: string;
 };
 
 export function RoomSidebar({
@@ -75,9 +81,21 @@ export function RoomSidebar({
   submittedCount,
   playerCount,
   roundLimit,
+  title,
 }: Props) {
   const { language, t } = useLanguage();
   const isMultiBlind = eventId === "333mbf";
+  const copyStandings = useAsync(async () => {
+    const text = standingsText(
+      title,
+      standings,
+      isMultiBlind ? player => competitionResultLabel(player.lastResult, eventId, t) : undefined
+    );
+    await navigator.clipboard.writeText(text);
+    setCopiedText(text);
+  });
+  const [copiedText, setCopiedText] = useState("");
+  const copied = copiedText !== "" && copiedText === standingsText(title, standings, isMultiBlind ? player => competitionResultLabel(player.lastResult, eventId, t) : undefined);
   return (
     <div className="flex flex-col gap-4">
       <section className="rounded-card bg-surface p-5">
@@ -142,6 +160,11 @@ export function RoomSidebar({
         ) : (
           <p className="mb-0 mt-3 text-sm text-muted">{t("rooms.sidebar.noResults")}</p>
         )}
+        {standings.length ? (
+          <Button variant="ghost" size="sm" type="button" className="mt-2" onClick={() => void copyStandings.run()}>
+            {t(copied ? "rooms.sidebar.copied" : "rooms.sidebar.copyStandings")}
+          </Button>
+        ) : null}
       </section>
       {isSpectator ? (
         <div className="rounded-card bg-surface">

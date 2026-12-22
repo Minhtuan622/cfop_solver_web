@@ -35,6 +35,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
 import { useAsync } from "@/lib/useAsync";
+import { useSolveDraft } from "@/lib/useSolveDraft";
 import { LeaderboardTeaser } from "@/features/competition/components/LeaderboardTeaser";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { buttonClass } from "@/components/ui/Button";
@@ -96,6 +97,10 @@ export default function Rooms() {
     refetchInterval: code ? roomPollInterval(live) : false,
     retry: false,
   }));
+  const activeRoundId = roomQuery.data?.activeRound?.id;
+  const [draft, setDraft] = useSolveDraft(
+    account.data && activeRoundId ? `cfop-room-pending:${account.data.id}:${activeRoundId}` : null
+  );
   const refresh = async () => {
     if (code) await queryClient.invalidateQueries(trpc.competition.state.queryFilter(roomInput));
     await queryClient.invalidateQueries(trpc.competition.listMine.queryFilter());
@@ -143,6 +148,7 @@ export default function Rooms() {
   }));
   const submit = useMutation(trpc.competition.submit.mutationOptions({
     onSuccess: async () => {
+      setDraft(null);
       setPendingMultiBlind(null);
       setMessage(t("rooms.resultSubmitted"));
       await refresh();
@@ -290,11 +296,10 @@ export default function Rooms() {
       setMultiBlindSolved(0);
       return;
     }
-    submit.mutate({
-      code,
-      roundId: active!.id,
+    setDraft({
       elapsedMs: completion.elapsedMs,
       inspectionMs: completion.inspectionMs,
+      automaticPenalty: completion.automaticPenalty,
       penalty: completion.automaticPenalty,
     });
   };
@@ -335,6 +340,7 @@ export default function Rooms() {
       submittedCount={submittedCount}
       playerCount={playerCount}
       roundLimit={room.roundLimit}
+      title={`${room.room.name} · ${competitionEventLabel(event, language)}`}
     />
   );
 
@@ -377,7 +383,7 @@ export default function Rooms() {
             </span>
           </div>
           <div className="flex flex-wrap gap-2">
-            {active && room.canStartRound && (room.roundLimit === null || active.sequence < room.roundLimit) ? (
+            {active && room.canStartRound && !draft && (room.roundLimit === null || active.sequence < room.roundLimit) ? (
               <PendingButton
                 type="button"
                 className={buttonClass("soft", "sm")}
@@ -485,6 +491,20 @@ export default function Rooms() {
               multiBlindSolved={multiBlindSolved}
               onMultiBlindSolvedChange={setMultiBlindSolved}
               onComplete={onComplete}
+              draft={draft}
+              onDraftPenalty={penalty => draft && setDraft({ ...draft, penalty })}
+              onSubmitDraft={() =>
+                draft && submit.mutate({
+                  code,
+                  roundId: active!.id,
+                  elapsedMs: draft.elapsedMs,
+                  inspectionMs: draft.inspectionMs,
+                  penalty: draft.penalty,
+                })
+              }
+              waitingNames={room.players
+                .filter(player => !player.currentResult && player.accountId !== accountId)
+                .map(player => player.displayName)}
               onStartRound={() => start.mutate({ code })}
               onFinish={() => finish.mutate({ code })}
               onSubmitMultiBlind={() =>
