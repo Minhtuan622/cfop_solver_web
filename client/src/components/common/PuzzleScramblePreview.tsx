@@ -17,7 +17,11 @@ export function scramblePreviewSetup(
   // Scramble luôn cầm U trắng, F xanh. Chỉ khi bắt đầu chạy lời giải mới xoay màu cross xuống đáy.
   const rotation =
     solving && CFOP_FLIP_EVENTS.has(eventId) && !wcaFrame && scramble.trim()
+<<<<<<< HEAD
       ? solutionSetupRotation(crossColor)
+=======
+      ? solutionSetupRotation(crossColor, "scramble")
+>>>>>>> origin/main
       : "";
   return {
     setup: rotation ? `${scramble} ${rotation}` : scramble,

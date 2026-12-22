@@ -32,6 +32,18 @@ export function orientForCross(state: string, crossColor: CrossColor): string {
   return rotation ? applyFastMoves(state, rotation) : state;
 }
 
+<<<<<<< HEAD
+=======
+export function previewSetupAlg(
+  scramble: string,
+  crossColor: CrossColor
+): string {
+  return [studioScrambleAlg(scramble), CROSS_TO_D_ROTATION[crossColor]]
+    .filter(Boolean)
+    .join(" ");
+}
+
+>>>>>>> origin/main
 const WCA_TO_STUDIO_LETTER: Record<string, string> = {
   U: "D",
   D: "U",
