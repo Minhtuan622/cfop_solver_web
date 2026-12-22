@@ -37,8 +37,11 @@ export function SolveTimer({
   onModeChange,
   header,
   fillOnPhone = false,
+  hideTouchHint = false,
   compact = false,
 }: {
+  /** Người đã quen (đã có vài lượt) thì không cần dòng hướng dẫn chạm. */
+  hideTouchHint?: boolean;
   /** Thẻ thấp cho khu ôn tập: số nhỏ hơn, không chiếm nửa màn hình. */
   compact?: boolean;
   /** Điện thoại: thẻ giãn hết phần còn lại của trang Bấm giờ (trang không cuộn). */
@@ -449,7 +452,7 @@ export function SolveTimer({
           </Button>
         )}
       </div>
-      {(mode === "ready" || mode === "completed") && !armed ? (
+      {(mode === "ready" || mode === "completed") && !armed && !hideTouchHint ? (
         <p className={cn("mt-4 mb-0 hidden text-sm text-muted coarse:block pad:landscape:!hidden", compact && "!mt-2 !text-xs", fillOnPhone && "max-md:[@media(max-height:46rem)]:!hidden")}>
           {language === "vi"
             ? "Chạm giữ vào vùng này, thả tay để bắt đầu. Chạm lần nữa để dừng."

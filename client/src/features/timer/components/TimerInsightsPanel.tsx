@@ -7,7 +7,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { PillGroup } from "@/components/ui/DesignSystem";
+import { Select } from "@/components/ui/Select";
 import { StatTile } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { formatSolveTime, type SolveHistoryEntry } from "@/lib/solveHistory";
@@ -220,17 +220,11 @@ export function TimerInsightsPanel({
         </h3>
         {streak && thresholds.length ? (
           <>
-            <PillGroup
-              className="mt-3"
-              size="sm"
-              label={t("timer.insights.subXThreshold")}
-              value={String(threshold)}
-              onChange={setPicked}
-              options={thresholds.map(value => ({
-                value: String(value),
-                label: `Sub-${seconds(value)}`,
-              }))}
-            />
+            <Select className="mt-3 sm:w-40" aria-label={t("timer.insights.subXThreshold")} value={String(threshold)} onChange={event => setPicked(event.target.value)}>
+              {thresholds.map(value => (
+                <option key={value} value={String(value)}>{`Sub-${seconds(value)}`}</option>
+              ))}
+            </Select>
             <div className="grid grid-cols-12 gap-2 mt-4">
               <div className="col-span-6">
                 <StatTile

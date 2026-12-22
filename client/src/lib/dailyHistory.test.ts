@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dailyCompareToPrevious, dailyEventHistory, dailyResultOn, formatCountdown, shortDateKey } from "./dailyHistory";
+import { dailyCompareToPrevious, dailyEventHistory, dailyResultOn, formatCountdown, isDailyBest, shortDateKey } from "./dailyHistory";
 
 describe("dailyEventHistory", () => {
   it("lấy đúng nội dung, cũ trước mới sau, tính tốt nhất và trung bình bỏ DNF", () => {
@@ -49,5 +49,15 @@ describe("so với lần chơi trước", () => {
     expect(dailyCompareToPrevious(rows, "2026-12-18", "333")).toBeNull();
     expect(dailyCompareToPrevious(rows, "2026-12-22", "333")).toBeNull();
     expect(dailyResultOn(rows, "2026-12-20", "222")?.elapsedMs).toBe(3_000);
+  });
+});
+
+describe("isDailyBest", () => {
+  const row = (dateKey: string, elapsedMs: number, penalty: "none" | "+2" | "DNF" = "none") => ({ dateKey, eventId: "333", elapsedMs, penalty });
+  it("chỉ đúng khi nhanh hơn mọi ngày khác và đã có ít nhất 2 ngày khác", () => {
+    const rows = [row("2026-12-22", 9_000), row("2026-12-21", 8_000, "+2"), row("2026-12-20", 1_000, "DNF")];
+    expect(isDailyBest(rows, "2026-12-22", "333")).toBe(true);
+    expect(isDailyBest(rows, "2026-12-21", "333")).toBe(false);
+    expect(isDailyBest(rows.slice(0, 2), "2026-12-22", "333")).toBe(false);
   });
 });

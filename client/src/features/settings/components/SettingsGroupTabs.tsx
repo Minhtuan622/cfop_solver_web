@@ -1,4 +1,5 @@
 import { useRef, type KeyboardEvent } from "react";
+import { Select } from "@/components/ui/Select";
 import { Calculator, GraduationCap, Link2 as LinkIcon, Lock, Palette, Timer } from "@/components/ui/Icon";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
@@ -38,10 +39,24 @@ export function SettingsGroupTabs({
   };
 
   return (
+    <>
+    {/* Điện thoại và máy tính bảng: một menu thay cho cả hàng nút. */}
+    <Select
+      aria-label={label}
+      className="lg:hidden"
+      value={activeId}
+      onChange={event => onSelect(event.target.value as SettingsGroupId)}
+    >
+      {groups.map(group => (
+        <option key={group.id} value={group.id}>
+          {t(group.labelKey)}
+        </option>
+      ))}
+    </Select>
     <div
       role="tablist"
       aria-label={label}
-      className="scroll-fade-x-narrow flex max-w-full gap-1 overflow-x-auto rounded-full bg-surface p-1.5 lg:flex-col lg:overflow-visible lg:rounded-none lg:bg-transparent lg:p-0"
+      className="hidden gap-1 lg:flex lg:flex-col"
     >
       {groups.map((group, index) => {
         const active = group.id === activeId;
@@ -59,7 +74,7 @@ export function SettingsGroupTabs({
             aria-controls={`settings-panel-${group.id}`}
             tabIndex={active ? 0 : -1}
             className={cn(
-              "inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-3.5 py-2 text-sm font-medium transition-colors lg:gap-3 lg:px-5 lg:py-3 lg:text-lg",
+              "inline-flex shrink-0 items-center gap-3 whitespace-nowrap rounded-full px-5 py-3 text-lg font-medium transition-colors",
               active
                 ? "bg-ink font-semibold text-canvas"
                 : "text-muted hover:bg-surface-2 hover:text-ink"
@@ -73,5 +88,6 @@ export function SettingsGroupTabs({
         );
       })}
     </div>
+    </>
   );
 }

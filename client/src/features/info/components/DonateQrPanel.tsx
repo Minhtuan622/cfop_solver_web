@@ -1,8 +1,8 @@
+import { Select } from "@/components/ui/Select";
 import { useEffect, useRef, useState } from "react";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { ClipboardCopy, Download, QrCode } from "@/components/ui/Icon";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { cn } from "@/lib/utils";
 import type { DonateQr } from "../lib/links";
 
 // Khu vực mã QR ủng hộ: một mã lớn ở giữa, thanh chọn kênh khi có từ hai mã trở lên,
@@ -31,27 +31,13 @@ export function DonateQrPanel({ items }: { items: readonly DonateQr[] }) {
   return (
     <div className="flex flex-col items-center gap-5 rounded-panel bg-surface-2 p-6 desk:gap-3 desk:p-5">
       {items.length > 1 ? (
-        <div
-          role="tablist"
-          aria-label={t("donate.qr.channels")}
-          className="inline-flex max-w-full flex-wrap justify-center gap-1 rounded-full bg-surface p-1"
-        >
+        <Select aria-label={t("donate.qr.channels")} className="w-48 max-w-full" value={active?.id ?? ""} onChange={event => setActiveId(event.target.value)}>
           {items.map(item => (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              aria-selected={item.id === active?.id}
-              onClick={() => setActiveId(item.id)}
-              className={cn(
-                "rounded-full px-4 py-2 text-sm font-semibold transition-colors",
-                item.id === active?.id ? "bg-surface-3 text-ink" : "text-muted hover:text-ink"
-              )}
-            >
+            <option key={item.id} value={item.id}>
               {item.label}
-            </button>
+            </option>
           ))}
-        </div>
+        </Select>
       ) : null}
 
       {active ? (

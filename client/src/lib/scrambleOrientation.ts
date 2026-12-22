@@ -41,6 +41,19 @@ export function previewSetupAlg(
     .join(" ");
 }
 
+/**
+ * Thuật toán dựng khối 3D/2D từ khối đã giải tới thế cầm trước khi giải:
+ * xoay cho màu cross xuống đáy rồi đảo ngược các nước đã viết theo thế cầm đó.
+ */
+export function heldSolutionSetup(
+  heldMoves: readonly string[],
+  crossColor: CrossColor
+): string {
+  return [CROSS_TO_D_ROTATION[crossColor], invertAlgorithm(heldMoves.join(" "))]
+    .filter(Boolean)
+    .join(" ");
+}
+
 const WCA_TO_STUDIO_LETTER: Record<string, string> = {
   U: "D",
   D: "U",

@@ -225,12 +225,30 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Trang chủ: thời gian dài thì số liệu xếp hai hàng gọn trên điện thoại.
 - Điện thoại rất hẹp: thanh điều hướng dưới không còn bị cắt mất mục "Thêm".
 
+## Đợt 50 (#406, 22/12)
+- Bấm giờ: lượt giải lưu đúng scramble đang có lúc bắt đầu, kể cả khi scramble kế về giữa chừng; mở trang với 4x4, Megaminx hay chế độ luyện case không còn hiện nhầm scramble 3x3.
+- Multi-BLD: ô tốt nhất hiện số điểm thay vì 00.00; đổi số khối khi đang chờ lưu không làm nút Lưu mất tác dụng.
+- Sửa lượt: chỉ thêm ghi chú không còn làm đổi thời gian; sửa lời giải FMC thì PB và trung bình tính theo số nước mới.
+- Đang luyện case mà đổi giữa 3x3 và 3x3 OH thì lượt vẫn vào phiên luyện.
+- Smart cube không còn ghi lượt khi đang làm FMC; dùng cùng GAN Timer thì lưu giờ của đồng hồ.
+- Đang mở hộp thoại thì Alt+1/2/3, Alt+Z không còn sửa nhầm lượt mới nhất.
+- Tùy chọn của trang Bấm giờ gọn hơn: nút đọc và "Scramble trước" chung một hàng, phần thiết bị chỉ còn một câu khi trình duyệt không hỗ trợ, điện thoại không còn mục "Phím tắt" trống.
+- Máy tính: nút quản lý phiên chuyển vào Tùy chọn, bớt một nút cạnh ô chọn phiên.
+- Bảng chi tiết Ao5: hiện 5 thời gian gọn một màn hình, bấm vào lượt nào mới mở hình khối và scramble; nút chép, xuất ảnh có chữ rõ ràng.
+- Bảng Phân tích: bỏ tiêu đề lặp, PB và Ao5, Ao12 nằm trên cùng.
+- Điện thoại: đã có từ 5 lượt thì không còn dòng hướng dẫn chạm giữ.
+
 ## Đợt 51 (#403, 22/12)
 - Thư viện công thức: bỏ dòng liệt kê số case, hai nút nhập và xuất tiến độ chuyển vào menu ⋯ trên thẻ case.
 - Ôn case: ô bấm giờ thấp và gọn hơn, dừng giờ xong tự cuộn tới nút chấm mức nhớ.
 - Ôn case: scramble chỉ còn một dòng, sao chép, mở trong Timer và AUF nằm trong menu ⋯.
 - Lịch ôn trên điện thoại: hết lặp tiêu đề.
 - Bài ký hiệu: khối 3D nằm trên các nút ký hiệu.
+
+## Đợt 52 (#405, 22/12)
+- Phòng thi: đang ở tab khác mà chủ phòng mở lượt mới thì tiêu đề tab báo "Lượt mới".
+- Thử thách ngày: báo khi lượt hôm nay là thời gian Daily tốt nhất của bạn ở nội dung đó.
+- Phòng thi BLD: bỏ giờ quan sát theo đúng luật thi.
 
 ## Đợt 53 (#408, 22/12)
 - Kết quả: trên điện thoại, danh sách lượt giải nằm trên cùng.
@@ -247,3 +265,22 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Danh mục CFOP: tên nhóm ghi kèm F2L, COLL hoặc OLLCP.
 - Bài kiểm tra ký hiệu và nút "Đánh dấu đã học" nhìn ra là nút.
 - Bài thuật ngữ: chạm vào tên mới mở nghĩa.
+
+## Đợt 56 (#405, 22/12)
+- Phòng thi trên điện thoại: khối Rubik nhỏ lại, nút 3D/2D xếp cạnh; bỏ dòng số lượt ghi hai lần và nhãn "0 người xem"; "Thiết bị" chuyển vào Tùy chọn.
+- Phòng đã kết thúc: bảng chung cuộc nằm giữa trang kèm nút chép, thanh dưới không còn đếm số người nộp.
+- Thử thách ngày: sau khi nộp chỉ còn một dòng phụ và một hàng ba nút.
+- Thử thách ngày trên máy tính: chuỗi ngày và biểu đồ nằm dưới khối Rubik, bảng xếp hạng lên ngang tầm mắt.
+
+## Đợt 57 (#409, 22/12)
+- Giải Rubik: bấm thẻ phương pháp là sang bước nhập luôn, bỏ nút "Tiếp tục".
+- Cài đặt: trên điện thoại và máy tính bảng chọn mục bằng một menu; trên máy tính cột menu gọn hơn và giải thích "Mở đầu" ngắn lại.
+- Rubik ảo: bảng phím tắt gập sẵn.
+
+## Đợt 58 (#410, 22/12)
+- Bỏ các hàng nút kiểu menu; chế độ, tab và loại Rubik được chọn trong nút Tùy chọn hoặc ô chọn.
+- Khung Rubik ảo được thiết kế lại: tiêu đề, số nước và các nút nằm gọn trong một thẻ.
+
+## Đợt 59 (#412, 22/12)
+
+- Trang giải: khối 2D và 3D giờ xoay đúng màu cross đã chọn xuống đáy (trước đó luôn để vàng ở trên dù chọn cross Vàng, Đỏ, Cam...).

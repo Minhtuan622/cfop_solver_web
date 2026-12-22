@@ -1,3 +1,4 @@
+import { pickView } from "./helpers/pickView";
 import { expect, test } from "@playwright/test";
 
 test("bộ giải không gọi CDN ngoài và vẫn giải được khi offline", async ({
@@ -14,8 +15,8 @@ test("bộ giải không gọi CDN ngoài và vẫn giải được khi offline"
   });
 
   await page.goto("/learn/solve");
-  await page.getByRole("button", { name: "Tiếp tục" }).click();
-  await page.getByRole("button", { name: "Ký hiệu scramble" }).click();
+  await page.getByRole("button", { name: /^CFOP/ }).click();
+  await pickView(page, "Ký hiệu scramble");
   await page.locator("#home-scramble").fill("R U R' U'");
   await page.getByRole("button", { name: /Giải khối của tôi/ }).click();
 

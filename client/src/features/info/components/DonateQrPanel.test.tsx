@@ -1,3 +1,4 @@
+import { pickOption } from "@/test/pickView";
 // @vitest-environment jsdom
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -28,7 +29,7 @@ describe("DonateQrPanel", () => {
     renderPanel([]);
     expect(screen.getByText("Chưa có ảnh QR")).toBeTruthy();
     expect(screen.queryByRole("img")).toBeNull();
-    expect(screen.queryByRole("tablist")).toBeNull();
+    expect(screen.queryByRole("combobox")).toBeNull();
   });
 
   it("hiện đúng ảnh, ghi chú và nút tải của một kênh, không có thanh chọn", () => {
@@ -37,16 +38,16 @@ describe("DonateQrPanel", () => {
     expect(image.getAttribute("src")).toBe("/donate/bank.png");
     expect(screen.getByText("Nguyễn Văn A · Vietcombank")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Tải ảnh QR" }).getAttribute("href")).toBe("/donate/bank.png");
-    expect(screen.queryByRole("tablist")).toBeNull();
+    expect(screen.queryByRole("combobox")).toBeNull();
   });
 
   it("có thanh chọn kênh khi có từ hai mã, đổi kênh thì đổi ảnh và ẩn nút sao chép nếu thiếu số", async () => {
     const user = userEvent.setup();
     renderPanel(ITEMS);
-    expect(screen.getByRole("tab", { name: "Ngân hàng", selected: true })).toBeTruthy();
+    expect(screen.getByRole("combobox").textContent).toContain("Ngân hàng");
     expect(screen.getByRole("button", { name: "Sao chép số tài khoản" })).toBeTruthy();
 
-    await user.click(screen.getByRole("tab", { name: "MoMo" }));
+    pickOption(/.*/, "MoMo");
     expect(screen.getByRole("img", { name: "Mã QR ủng hộ: MoMo" }).getAttribute("src")).toBe("/donate/momo.png");
     expect(screen.queryByRole("button", { name: "Sao chép số tài khoản" })).toBeNull();
   });

@@ -1,3 +1,4 @@
+import { ViewPicker, viewGroup } from "@/components/common/ViewPicker";
 import { useState, type ReactNode } from "react";
 import type { inferRouterOutputs } from "@trpc/server";
 import type { AppRouter } from "../../../server/routers";
@@ -283,27 +284,28 @@ function AdminTabs() {
   const waiting = openCount.data?.count ?? 0;
   return (
     <section className="mx-auto max-w-2xl">
-      <div role="tablist" aria-label={t("admin.tabs")} className="-mx-1 mb-5 flex gap-2 overflow-x-auto px-1 pb-1 sm:justify-center [scrollbar-width:none] [&>*]:shrink-0">
-        {ADMIN_TABS.map(id => (
-          <Button
-            key={id}
-            type="button"
-            role="tab"
-            id={`admin-tab-${id}`}
-            aria-selected={tab === id}
-            aria-controls="admin-tab-panel"
-            variant={tab === id ? "selected" : "secondary"}
-            size="sm"
-            onClick={() => pick(id)}
-          >
-            {t(`admin.tab.${id}`)}
-            {id === "open" && waiting > 0 ? (
-              <span className="rounded-full bg-danger px-1.5 text-xs font-semibold text-on-danger">{waiting}</span>
-            ) : null}
-          </Button>
-        ))}
-      </div>
-      <div id="admin-tab-panel" role="tabpanel" aria-labelledby={`admin-tab-${tab}`}>
+      <ViewPicker
+        className="mb-5"
+        groups={[
+          viewGroup(
+            t("admin.tabs"),
+            tab,
+            ADMIN_TABS.map(id => ({
+              value: id,
+              label: (
+                <>
+                  {t(`admin.tab.${id}`)}
+                  {id === "open" && waiting > 0 ? (
+                    <span className="ml-2 rounded-full bg-danger px-1.5 text-xs font-semibold text-on-danger">{waiting}</span>
+                  ) : null}
+                </>
+              ),
+            })),
+            pick
+          ),
+        ]}
+      />
+      <div>
         {tab === "locked" ? <LockedList /> : <ReportList status={tab} onLock={setLocking} />}
       </div>
       <LockDialog request={locking} onClose={() => setLocking(null)} />

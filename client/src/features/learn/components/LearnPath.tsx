@@ -8,7 +8,7 @@ import { Check, ChevronDown, ChevronUp, Target } from "@/components/ui/Icon";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { formatTimerReadout, readSolveHistory } from "@/lib/solveHistory";
 import { cn } from "@/lib/utils";
-import { PillTabs } from "@/components/ui/DesignSystem";
+import { OptionsChoices } from "@/components/common/OptionsSheet";
 import { DESK_QUERY, useDesk } from "@/lib/useDesk";
 import {
   TRACKS,
@@ -97,7 +97,7 @@ export function LearnPath() {
       return next;
     });
 
-  /** Máy tính: mỗi lần chỉ hiện một chặng, chọn chặng bằng hàng tab để cả trang vừa một màn hình. */
+  /** Máy tính: mỗi lần chỉ hiện một chặng, chọn chặng trong bảng Tùy chọn để cả trang vừa một màn hình. */
   const desk = useDesk();
   const [deskStage, setDeskStage] = useState<number>(() => upNext?.stage ?? TRACK_STAGES[track][0]?.id ?? 0);
   const stages = TRACK_STAGES[track];
@@ -129,33 +129,40 @@ export function LearnPath() {
     <div className={pageGutterClass("wide", "py-3 pb-24 sm:py-6 lg:pb-12 desk:h-full desk:!pb-0 desk:!pt-4")}>
       <div className="grid gap-3 sm:gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16 xl:gap-24 desk:h-full desk:grid-rows-[minmax(0,1fr)]">
       <div className="flex flex-col gap-3 sm:gap-6 lg:sticky lg:top-24 lg:self-start desk:!top-0 desk:max-h-full desk:overflow-y-auto desk:scroll-hidden">
-      <header className="flex flex-col items-center gap-2 text-center lg:items-start lg:text-left">
-        <div className="flex flex-row flex-wrap items-center justify-center gap-2 sm:flex-col lg:items-start short:!flex-row">
-        <PillTabs<TrackGroupId>
-          variant="soft"
-          size="sm"
-          phoneLimit={2}
-          label={t("learn.group.label")}
-          value={groupOfTrack(track)}
-          onChange={group => chooseTrack(TRACK_GROUPS.find(item => item.id === group)!.tracks[group === "cube" ? 1 : 0]!)}
-          options={TRACK_GROUPS.map(group => ({ value: group.id, label: t(`learn.group.${group.id}`) }))}
-        />
-        <div className="flex min-w-0 items-center gap-2">
-        <PillTabs<TrackId>
-          variant="soft"
-          size="sm"
-          label={t("learn.track.label")}
-          value={track}
-          onChange={chooseTrack}
-          options={TRACK_GROUPS.find(group => group.id === groupOfTrack(track))!.tracks.map(id => ({
-            value: id,
-            label: t(`learn.track.${id}`),
-          }))}
-        />
-        <PageOptions layout={learnLayout} className="shrink-0" />
-        </div>
-        </div>
-        <h2 className="m-0 mt-6 text-balance font-display text-3xl font-bold leading-[1.02] tracking-tight text-ink sm:text-5xl xl:text-6xl desk:!mt-3 desk:!text-5xl max-md:mt-2 max-md:text-xl max-md:leading-tight short:!mt-2 short:!text-xl">
+      <header className="relative flex flex-col items-center gap-2 px-11 text-center lg:items-start lg:pl-0 lg:text-left">
+        <PageOptions layout={learnLayout} className="absolute right-0 top-0">
+          {close => (
+            <>
+              <OptionsChoices<TrackGroupId>
+                title={t("learn.group.label")}
+                value={groupOfTrack(track)}
+                options={TRACK_GROUPS.map(group => ({ value: group.id, label: t(`learn.group.${group.id}`) }))}
+                onChange={group => chooseTrack(TRACK_GROUPS.find(item => item.id === group)!.tracks[group === "cube" ? 1 : 0]!)}
+              />
+              <OptionsChoices<TrackId>
+                title={t("learn.track.label")}
+                value={track}
+                options={TRACK_GROUPS.find(group => group.id === groupOfTrack(track))!.tracks.map(id => ({ value: id, label: t(`learn.track.${id}`) }))}
+                onChange={next => {
+                  chooseTrack(next);
+                  close();
+                }}
+              />
+              {desk && stages.length > 1 ? (
+                <OptionsChoices<string>
+                  title={t("learn.path.stagesLabel")}
+                  value={String(activeStage)}
+                  options={stages.map(stage => ({ value: String(stage.id), label: t("learn.path.stageLabel", { n: stage.id }) }))}
+                  onChange={value => {
+                    setDeskStage(Number(value));
+                    close();
+                  }}
+                />
+              ) : null}
+            </>
+          )}
+        </PageOptions>
+        <h2 className="m-0 text-balance font-display text-3xl font-bold leading-[1.02] tracking-tight text-ink sm:text-5xl xl:text-6xl desk:!text-5xl max-md:text-xl max-md:leading-tight short:!text-xl">
           {t(track === "333" ? "learn.path.title" : `learn.path.title.${track}`)}
         </h2>
         {layoutPrefs.isVisible("progress") ? (
@@ -188,19 +195,8 @@ export function LearnPath() {
       ) : null}
       </div>
 
-      {/* Máy tính: hàng tab chọn chặng đứng yên, bài của chặng đang chọn cuộn trong cột của nó. */}
+      {/* Máy tính: bài của chặng đang chọn cuộn trong cột của nó (đổi chặng ở nút Tùy chọn). */}
       <div className="desk:flex desk:min-h-0 desk:flex-col desk:gap-4">
-      {desk && stages.length > 1 ? (
-        <PillTabs<string>
-          variant="soft"
-          size="sm"
-          className="shrink-0 self-start"
-          label={t("learn.path.stagesLabel")}
-          value={String(activeStage)}
-          onChange={value => setDeskStage(Number(value))}
-          options={stages.map(stage => ({ value: String(stage.id), label: t("learn.path.stageLabel", { n: stage.id }) }))}
-        />
-      ) : null}
       <div className="flex flex-col gap-3 sm:gap-8 desk:min-h-0 desk:overflow-y-auto desk:scroll-hidden desk:pb-6">
 
       {shownStages.map(stage => {

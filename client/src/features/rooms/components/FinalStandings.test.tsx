@@ -11,7 +11,7 @@ describe("FinalStandings", () => {
   it("xếp đúng thứ tự máy chủ trả về kèm điểm", () => {
     render(
       <LanguageProvider>
-        <FinalStandings eventId="333" accountId={2} standings={[
+        <FinalStandings title="CLB" eventId="333" accountId={2} standings={[
           { accountId: 1, displayName: "Nam", lastResult: null, score: 12_500 },
           { accountId: 2, displayName: "Bảo", lastResult: null, score: null },
         ]} />

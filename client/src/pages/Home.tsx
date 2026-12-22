@@ -1,8 +1,8 @@
+import { ViewPicker, viewGroup } from "@/components/common/ViewPicker";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Spinner } from "@/components/ui/Spinner";
 import { Button } from "@/components/ui/Button";
-import { PillTabs } from "@/components/ui/DesignSystem";
-import { OptionsButton } from "@/components/common/PageOptions";
+import { OptionsGroup, OptionsRow } from "@/components/common/OptionsSheet";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { StatusFeedback, pageGutterClass } from "@/components/ui/StudioUI";
 import { CubeNet, SOLVED_STATE } from "@/components/common/CubeNet";
@@ -48,6 +48,7 @@ import { stateFromScramble } from "@/lib/fastCube";
 import { SmartCubeStateButton } from "@/features/timer";
 import {
   heldNotationResult,
+  heldSolutionSetup,
   orientForCross,
   scrambledState,
   solutionSetupRotation,
@@ -60,7 +61,6 @@ import {
   FaceletStatePainter,
   OtherPuzzleSolver,
   SolutionStage,
-  invertAlgorithm,
   PuzzleKindPicker,
   ShareLinkButton,
   buildShareUrl,
@@ -530,7 +530,7 @@ export default function Home() {
     [result, bldMoves]
   );
   const stageSetup = result
-    ? invertAlgorithm(stageMoves.join(" "))
+    ? heldSolutionSetup(stageMoves, crossColor)
     : mode === "scramble"
       ? savedScramble
       : "";
@@ -635,28 +635,40 @@ export default function Home() {
 
   const inputStep = (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <PillTabs<SolverInputMode>
-          variant="soft"
-          size="sm"
-          label={t("solverWizard.inputTabs")}
-          value={mode}
-          onChange={switchInputMode}
-          options={[
-            { value: "state", label: t("solverWizard.tab.state") },
-            { value: "scramble", label: t("solverWizard.tab.scramble") },
-          ]}
-        />
-        {mode === "state" ? (
-          phone ? (
-            <OptionsButton expanded={inputMenuOpen} onClick={() => setInputMenuOpen(true)} />
-          ) : (
+      <ViewPicker
+        groups={[
+          viewGroup<SolverInputMode>(
+            t("solverWizard.inputTabs"),
+            mode,
+            [
+              { value: "state", label: t("solverWizard.tab.state") },
+              { value: "scramble", label: t("solverWizard.tab.scramble") },
+            ],
+            switchInputMode
+          ),
+        ]}
+        actions={
+          mode === "state" && !phone ? (
             <Button type="button" variant="ghost" size="sm" disabled={loading} onClick={tryRandomCube}>
               {t("solverWizard.tryRandom")}
             </Button>
-          )
-        ) : null}
-      </div>
+          ) : null
+        }
+      >
+        {mode === "state" && phone
+          ? close => (
+              <OptionsGroup title={t("options.layout")}>
+                <OptionsRow
+                  label={t("options.title")}
+                  onClick={() => {
+                    close();
+                    setInputMenuOpen(true);
+                  }}
+                />
+              </OptionsGroup>
+            )
+          : undefined}
+      </ViewPicker>
       <SolverInputPanel
         solverKind={solverKind}
         moveKeypad

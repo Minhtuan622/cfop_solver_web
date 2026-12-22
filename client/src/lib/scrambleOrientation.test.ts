@@ -4,6 +4,7 @@ import {
   CROSS_TO_D_ROTATION,
   heldAlgorithm,
   heldMove,
+  heldSolutionSetup,
   orientForCross,
   previewSetupAlg,
   scrambledState,
@@ -76,4 +77,21 @@ describe("ký hiệu theo hướng đang cầm", () => {
   it("BLD: đổi chữ cái khung WCA sang màu studio", () => {
     expect(wcaLettersToStudio("URFDLB")).toBe("DLFURB");
   });
+});
+
+describe("heldSolutionSetup", () => {
+  const scramble = "R U F2 L' D B";
+  it.each(["U", "R", "F", "D", "L", "B"] as const)(
+    "dựng đúng thế cầm với cross %s ở đáy",
+    color => {
+      // Một lời giải bất kỳ (đảo ngược scramble), viết theo thế cầm của người giải.
+      const held = heldAlgorithm(
+        invertAlgorithm(studioScrambleAlg(scramble)),
+        color
+      ).split(" ");
+      expect(
+        applyFastMoves(SOLVED_FAST_STATE, heldSolutionSetup(held, color))
+      ).toBe(orientForCross(scrambledState(scramble), color));
+    }
+  );
 });

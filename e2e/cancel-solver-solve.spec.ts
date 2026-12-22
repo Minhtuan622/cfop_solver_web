@@ -1,3 +1,4 @@
+import { pickView } from "./helpers/pickView";
 import { expect, test } from "@playwright/test";
 
 test("hủy giải bộ giải không làm gián đoạn giao diện", async ({ page }) => {
@@ -31,8 +32,8 @@ test("hủy giải bộ giải không làm gián đoạn giao diện", async ({ 
 
   await page.goto("/learn/solve");
 
-  await page.getByRole("button", { name: "Tiếp tục" }).click();
-  await page.getByRole("button", { name: "Ký hiệu scramble" }).click();
+  await page.getByRole("button", { name: /^CFOP/ }).click();
+  await pickView(page, "Ký hiệu scramble");
   await page.locator("#home-scramble").fill("R U R' U'");
   await page.getByRole("button", { name: /Giải khối của tôi/ }).click();
 

@@ -1,3 +1,4 @@
+import { pickInputSource } from "./helpers/pickView";
 import { expect, test } from "@playwright/test";
 
 test("tạo memo 3-Style và hiện báo cáo BLD", async ({ page }) => {
@@ -6,8 +7,7 @@ test("tạo memo 3-Style và hiện báo cáo BLD", async ({ page }) => {
 
   await page.goto("/learn/solve");
   await page.getByRole("button", { name: /^3×3 BLD/ }).click();
-  await page.getByRole("button", { name: "Tiếp tục" }).click();
-  await page.getByRole("button", { name: "Scramble", exact: true }).click();
+  await pickInputSource(page, "Scramble");
   await page.locator("#home-scramble").fill("R U R' U'");
   await page.getByRole("button", { name: /TẠO GHI NHỚ 3-STYLE/ }).click();
 

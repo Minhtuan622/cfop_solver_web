@@ -1,3 +1,4 @@
+import { pickView } from "./helpers/pickView";
 import { expect, test } from "@playwright/test";
 
 test("trang đầu không tải .wasm của bộ giải; chỉ tải sau khi bấm giải", async ({
@@ -11,8 +12,8 @@ test("trang đầu không tải .wasm của bộ giải; chỉ tải sau khi b�
 
   await page.goto("/learn/solve");
   await page.waitForLoadState("networkidle");
-  await page.getByRole("button", { name: "Tiếp tục" }).click();
-  await page.getByRole("button", { name: "Ký hiệu scramble" }).click();
+  await page.getByRole("button", { name: /^CFOP/ }).click();
+  await pickView(page, "Ký hiệu scramble");
   await expect(page.locator("#home-scramble")).toBeVisible();
   await page.waitForTimeout(1500);
   expect(solverWasm).toEqual([]);

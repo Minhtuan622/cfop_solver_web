@@ -1,3 +1,4 @@
+import { ViewPicker, viewGroup } from "@/components/common/ViewPicker";
 import { useEffect, useMemo, useState } from "react";
 import {
   EmptyState,
@@ -12,7 +13,6 @@ import { errorMessage } from "@/lib/apiError";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { Button } from "@/components/ui/Button";
-import { PillTabs } from "@/components/ui/DesignSystem";
 import {
   CommunityPanel,
   RankingsPanel,
@@ -161,52 +161,20 @@ export default function WcaCompetitions() {
         description={t("wca.description")}
         compactOnMobile
       />
-      <div className="mb-3 flex justify-center sm:mb-6 desk:mb-4 desk:shrink-0">
-        {phone ? (
-          <PillTabs
-            className="w-full"
-            fill
-            variant="soft"
-            label={t("wca.tabs")}
-            value={tab}
-            onChange={chooseTab}
-            options={TABS.map(id => ({ value: id, label: t(`wca.tab.${id}`) }))}
-          />
-        ) : (
-          <div role="tablist" aria-label={t("wca.tabs")} className="flex flex-wrap justify-center gap-2">
-            {TABS.map(id => (
-              <Button
-                key={id}
-                type="button"
-                role="tab"
-                id={`wca-tab-${id}`}
-                aria-selected={tab === id}
-                aria-controls={`wca-panel-${id}`}
-                variant={tab === id ? "selected" : "secondary"}
-                size="sm"
-                className="shrink-0"
-                onClick={() => chooseTab(id)}
-              >
-                {t(`wca.tab.${id}`)}
-              </Button>
-            ))}
-          </div>
-        )}
-      </div>
+      <ViewPicker
+        className="mb-3 sm:mb-5 desk:mb-4 desk:shrink-0"
+        groups={[viewGroup(t("wca.tabs"), tab, TABS.map(id => ({ value: id, label: t(`wca.tab.${id}`) })), chooseTab)]}
+      />
       {tab === "rankings" ? (
-        <div role="tabpanel" id="wca-panel-rankings" aria-labelledby="wca-tab-rankings" className="desk:min-h-0 desk:flex-1">
+        <div className="desk:min-h-0 desk:flex-1">
           <RankingsPanel />
         </div>
       ) : tab === "community" ? (
-        <div role="tabpanel" id="wca-panel-community" aria-labelledby="wca-tab-community">
+        <div>
           <CommunityPanel />
         </div>
       ) : (
-        <div
-          role="tabpanel"
-          id="wca-panel-calendar"
-          aria-labelledby="wca-tab-calendar"
-        >
+        <div>
           <WcaCalendarFilters
             year={year}
             month={month}

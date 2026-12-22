@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ExternalLink } from "@/components/ui/Icon";
 import { Button } from "@/components/ui/Button";
-import { PillTabs } from "@/components/ui/DesignSystem";
+import { Select } from "@/components/ui/Select";
 import {
   EmptyState,
   SkeletonList,
@@ -84,42 +84,15 @@ export function RecentRecordsList({
 
   return (
     <div>
-      {phone && !controlled ? (
-        <PillTabs
-          className="mb-3"
-          variant="soft"
-          label={t("records.recent.filter")}
-          value={tag}
-          onChange={setTag}
-          options={FILTERS.map(item => ({
-            value: item,
-            label:
-              item === "ALL"
-                ? t("records.recent.all", { count: records.length })
-                : `${t(`records.tag.${item}`)} · ${counts[item]}`,
-          }))}
-        />
-      ) : null}
-      <div
-        role="group"
-        aria-label={t("records.recent.filter")}
-        className={cn("mb-3 flex flex-wrap gap-2 max-sm:hidden short:hidden", controlled && "hidden")}
-      >
-        {FILTERS.map(item => (
-          <Button
-            key={item}
-            type="button"
-            size="xs"
-            variant={tag === item ? "selected" : "secondary"}
-            aria-pressed={tag === item}
-            onClick={() => setTag(item)}
-          >
-            {item === "ALL"
-              ? t("records.recent.all", { count: records.length })
-              : `${t(`records.tag.${item}`)} · ${counts[item]}`}
-          </Button>
-        ))}
-      </div>
+      {controlled ? null : (
+        <Select aria-label={t("records.recent.filter")} className="mb-3 sm:w-60" value={tag} onChange={event => setTag(event.target.value as typeof tag)}>
+          {FILTERS.map(item => (
+            <option key={item} value={item}>
+              {item === "ALL" ? t("records.recent.all", { count: records.length }) : `${t(`records.tag.${item}`)} · ${counts[item]}`}
+            </option>
+          ))}
+        </Select>
+      )}
       <ul className="m-0 grid list-none gap-2 p-0">
         {shown.map(record => (
           <li
