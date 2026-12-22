@@ -7,7 +7,12 @@ export function ProfileSyncCard({
   updatedAt,
   pending,
   onSync,
+  cloudSolves,
+  localSolves,
 }: {
+  /** Số lượt giải đang lưu trên tài khoản và trên máy này, để biết hai bên đã khớp chưa. */
+  cloudSolves?: number | null;
+  localSolves?: number;
   connected: boolean;
   updatedAt: string | number | Date | null | undefined;
   pending: boolean;
@@ -45,6 +50,14 @@ export function ProfileSyncCard({
                         ? ` · ${new Date(updatedAt).toLocaleString(locale)}`
             : ` · ${t("profile.syncNeverSaved")}`}
         </p>
+        {localSolves !== undefined ? (
+          <p className="-mt-2 mb-4 text-xs text-muted">
+            {t("profile.syncCounts", {
+              cloud: cloudSolves === null || cloudSolves === undefined ? "—" : cloudSolves.toLocaleString(locale),
+              local: localSolves.toLocaleString(locale),
+            })}
+          </p>
+        ) : null}
         <Button
           variant="primary"
           size="md"
