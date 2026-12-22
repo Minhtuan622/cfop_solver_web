@@ -328,3 +328,7 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Lịch ôn không có case nào thì hiện một dòng, bỏ dãy bảy ô số 0.
 - Thẻ luyện bỏ dòng "Dừng timer để tự đánh giá"; chữ "hàng đợi" đổi thành "chờ học".
 - Ô tìm trong danh mục ghi ngắn "Tìm case" nên không bị cắt chữ.
+
+## Đợt 72 (22/12)
+
+- Phòng thi: ẩn thẻ Nhật ký kiểm duyệt khi chưa có gì, và khung chat không còn chừa khoảng trống khi chưa có tin nhắn.
