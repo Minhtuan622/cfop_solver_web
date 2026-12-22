@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 test("scramble tự nhập sai ký hiệu thì bị từ chối", async ({ page }) => {
   await page.goto("/timer");
   await page.locator("[data-page-options]").first().click();
-  const own = page.getByRole("textbox", { name: "Nhập scramble của bạn" });
+  const own = page.getByRole("textbox", { name: "Scramble của bạn" });
   await own.fill("abc xyz123");
   await page.getByRole("button", { name: "Dùng", exact: true }).click();
   // Bị từ chối: lời nhắc hiện ra, chữ đã gõ còn nguyên để sửa.

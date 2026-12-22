@@ -560,3 +560,7 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 
 ## Đợt 143 (22/12)
 - Hồ sơ trên màn hẹp (320px): nhãn "Người theo dõi", "Đang theo dõi" hiện đủ; nút liên kết WCA xuống hàng để chữ không bị ép.
+
+## Đợt 145 (22/12)
+- Chữ tiếng Việt thống nhất hơn: "lượt giải", "loại khối", "trường hợp", "Bấm giờ" (thay "Timer"), một cách viết dấu (xóa, hủy, khóa, tùy).
+- Rút gọn vài câu giải thích khó hiểu; chữ gợi ý trong ô tìm kiếm và ô nhập không còn bị cắt ở màn 320px.

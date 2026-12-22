@@ -39,7 +39,7 @@ export const learnSevenWords: Dictionary = {
     "Yau, Hoya, BLD and speed. Goal: Ao5 under 10 minutes.",
   ],
   "learn.milestone.sevenBasic": [
-    "3 lần giải 7×7 liên tiếp dưới 35 phút (ở Bấm giờ)",
+    "3 lượt giải 7×7 liên tiếp dưới 35 phút (ở Bấm giờ)",
     "3 consecutive 7×7 solves under 35 minutes (in the Timer)",
   ],
   "learn.milestone.sevenSpeed": [

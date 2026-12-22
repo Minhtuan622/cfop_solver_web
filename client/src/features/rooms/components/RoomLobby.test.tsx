@@ -65,10 +65,10 @@ describe("RoomLobby", () => {
     expect(within(mine).getByText(/Best of 3 · Đã kết thúc/)).toBeInTheDocument();
   });
 
-  it("form tạo phòng gọn: tên và loại khối, thể thức nằm trong Tuỳ chọn; gửi form gọi onCreate", () => {
+  it("form tạo phòng gọn: tên và loại khối, thể thức nằm trong Tùy chọn; gửi form gọi onCreate", () => {
     const props = view();
     expect(screen.getByLabelText(/Tên phòng/)).toBeInTheDocument();
-    expect(screen.getByText("Tuỳ chọn: thể thức, số người")).toBeInTheDocument();
+    expect(screen.getByText("Tùy chọn: thể thức, số người")).toBeInTheDocument();
     fireEvent.submit(screen.getByLabelText(/Tên phòng/).closest("form")!);
     expect(props.onCreate).toHaveBeenCalled();
   });
@@ -96,7 +96,7 @@ describe("RoomLobby", () => {
     view(free);
     expect(screen.getByText(/không giới hạn scramble/)).toBeInTheDocument();
     expect(screen.queryByLabelText("Thể thức")).not.toBeInTheDocument();
-    expect(screen.getByText("Tuỳ chọn: số người")).toBeInTheDocument();
+    expect(screen.getByText("Tùy chọn: số người")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Thi đấu theo thể thức" }));
     expect(free.onFormatChange).toHaveBeenCalledWith("ao5");
   });
