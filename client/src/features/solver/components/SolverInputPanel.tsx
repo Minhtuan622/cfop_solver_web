@@ -122,7 +122,7 @@ export function SolverInputPanel({
 
       <div className={cn("px-4 pb-4 sm:px-6 sm:pb-6", compact && "pt-4")}>
         {solving ? (
-          <p className="mt-0 mb-3 text-sm text-muted">
+          <p className="mt-0 mb-4 text-sm text-muted">
             <strong className="text-ink">Buffer UF (C)</strong> · UBL (A)
           </p>
         ) : null}
