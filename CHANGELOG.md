@@ -642,3 +642,9 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 ## Đợt 163 (22/12)
 
 - Chỉ tải chữ của ngôn ngữ đang dùng: lần mở đầu nhẹ hơn khoảng 52 KB ở mọi trang. Ngôn ngữ kia tải khi đổi (đã lưu sẵn để đổi được cả khi mất mạng). Giao diện không đổi.
+
+## Đợt 169 (22/12)
+
+- Kết quả: bấm Quay lại thấy đúng bộ lọc, số lượt đang mở và chỗ cuộn.
+- Điện thoại: thấy mình đang lọc gì và bỏ lọc bằng một chạm; chọn nhiều lượt thì nút đổi phạt, chuyển phiên, gắn tag, xoá hiện ngay trên danh sách.
+- Sao lưu JSON giữ cả các phiên; khôi phục file cũ hơn thì hỏi trước khi bỏ những lượt file không có.
