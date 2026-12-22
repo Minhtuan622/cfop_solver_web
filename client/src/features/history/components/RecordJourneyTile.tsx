@@ -42,7 +42,7 @@ export function RecordJourneyTile({ entries, className }: { entries: SolveHistor
   return (
     <section aria-label={t("history.records.title")} className={cn("flex min-w-0 flex-col rounded-card bg-surface p-5 sm:p-6", className)}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <p className="m-0 text-xs font-semibold text-muted">{t("history.records.title")}</p>
+        <p data-tile-title className="m-0 text-xs font-semibold text-muted">{t("history.records.title")}</p>
         {journey ? (
           <div className="flex items-center gap-4 text-xs text-muted">
             <span className="inline-flex items-center gap-1.5">

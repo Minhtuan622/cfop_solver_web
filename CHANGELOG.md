@@ -414,3 +414,6 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 
 - Thêm kiểm thử trình duyệt giữ bốn lỗi đã sửa ở phòng thi, sảnh và Thử thách ngày không quay lại.
 - Trình đọc màn hình đọc được khi cả phòng đã nộp và khi scramble đang tải. Đã soát độ tương phản sáng, tối và vùng chạm trên điện thoại, không thấy lỗi.
+
+## Đợt 85 (#437, 22/12)
+- Kết quả: bảy thẻ phân tích thu thành bảy dòng, mỗi dòng ghi con số chính, bấm mới mở. Trang trên điện thoại ngắn gần một nửa.

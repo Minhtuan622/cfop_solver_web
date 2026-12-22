@@ -14,7 +14,7 @@ import { PracticeCalendarTile } from "./PracticeCalendarTile";
 import { RecordJourneyTile } from "./RecordJourneyTile";
 import { SolveHoursTile } from "./SolveHoursTile";
 import { WeekCompareTile } from "./WeekCompareTile";
-import { SubXTile } from "./SubXTile";
+import { storedSubXTarget, SubXTile } from "./SubXTile";
 
 /** Một dòng phân tích: tên, con số chính; bấm mới dựng cả thẻ. */
 function Row({ title, value, children }: { title: string; value: string; children: ReactNode }) {
@@ -26,7 +26,8 @@ function Row({ title, value, children }: { title: string; value: string; childre
         <span className="shrink-0 font-display text-xl font-bold tabular-nums tracking-tight text-ink">{value}</span>
         <ChevronDown aria-hidden="true" className={cn("shrink-0 text-base text-muted transition-transform", open && "rotate-180")} />
       </button>
-      {open ? <div className="px-0 pb-0">{children}</div> : null}
+      {/* Dòng trên đã ghi tên thẻ: ẩn tiêu đề và khoảng đệm trên của thẻ bên trong để khỏi lặp. */}
+      {open ? <div className="[&_[data-tile-title]]:sr-only [&>section]:pt-0">{children}</div> : null}
     </div>
   );
 }
@@ -120,34 +121,20 @@ export function HistoryBento({
     ? { chart: "lg:col-span-4 lg:row-span-2", stat: "lg:col-span-2", half: "lg:col-span-2", phase: "lg:col-span-2" }
     : { chart: "lg:col-span-8 lg:row-span-2", stat: "lg:col-span-2", half: "lg:col-span-4", phase: "lg:col-span-4 pad:lg:col-span-8" };
 
-  const week = periodCompare(filtered, "week").thisWeek;
-  const subTarget = defaultSubXTarget(filtered);
-  const subx = subTarget === null ? null : subXStats(filtered, subTarget);
-  const lastRecord = recordJourney(filtered)?.single.at(-1);
-  const hours = solveHours(filtered);
-  const practiceDays = practiceCalendar(createdAt).activeDays;
-  const DistributionBars = () => (
-    <div className="px-5 pb-4">
-        {dist ? (
-          <>
-            <div className={cn("mt-4 flex h-32 items-end gap-1.5 sm:h-40", narrow && "lg:h-28")} aria-hidden="true">
-              {dist.counts.map((count, index) => (
-                <span
-                  key={index}
-                  className={cn("flex-1 rounded-lg", index === dist.peak ? "bg-primary" : "bg-surface-3")}
-                  style={{ height: `${Math.max(6, (count / dist.counts[dist.peak]) * 100)}%` }}
-                />
-              ))}
-            </div>
-            <p className="m-0 mt-3 text-sm text-muted">
-              {t("history.bento.peak", { from: (dist.from / 1000).toFixed(1), to: (dist.to / 1000).toFixed(1) })}
-            </p>
-          </>
-        ) : (
-          <p className="m-0 mt-3 text-sm text-muted">{t("history.bento.needMore")}</p>
-        )}
-    </div>
+  // Con số ở đầu mỗi dòng: tính riêng để mở trang không phải dựng cả thẻ.
+  const heads = useMemo(
+    () => ({
+      week: periodCompare(filtered, "week").thisWeek.mean,
+      subTarget: defaultSubXTarget(filtered),
+      record: recordJourney(filtered)?.single.at(-1) ?? null,
+      fastestHour: solveHours(filtered).fastest,
+    }),
+    [filtered]
   );
+  const practiceDays = useMemo(() => practiceCalendar(createdAt).activeDays, [createdAt]);
+  const [chosenTarget, setChosenTarget] = useState<number | null>(storedSubXTarget);
+  const subTarget = chosenTarget ?? heads.subTarget;
+  const subx = subTarget === null ? null : subXStats(filtered, subTarget);
 
   return (
     <section aria-label={t("history.metricsLabel")} className={cn("grid grid-cols-2 gap-3 lg:gap-4", narrow ? "lg:grid-cols-6" : "lg:grid-cols-12")}>
@@ -189,23 +176,69 @@ export function HistoryBento({
 
       <div className={cn("col-span-2 grid grid-cols-1 items-start gap-2 lg:gap-3", narrow ? "lg:col-span-6 lg:grid-cols-2" : "lg:col-span-12 lg:grid-cols-3")}>
         <Row title={t("history.bento.distribution")} value={dist ? `${(dist.from / 1000).toFixed(1)}–${(dist.to / 1000).toFixed(1)}s` : "—"}>
-          <DistributionBars />
+          <div className="px-5 pb-5">
+            {dist ? (
+              <>
+                <div className={cn("mt-4 flex h-32 items-end gap-1.5 sm:h-40", narrow && "lg:h-28")} aria-hidden="true">
+                  {dist.counts.map((count, index) => (
+                    <span
+                      key={index}
+                      className={cn("flex-1 rounded-lg", index === dist.peak ? "bg-primary" : "bg-surface-3")}
+                      style={{ height: `${Math.max(6, (count / dist.counts[dist.peak]) * 100)}%` }}
+                    />
+                  ))}
+                </div>
+                <p className="m-0 mt-3 text-sm text-muted">
+                  {t("history.bento.peak", { from: (dist.from / 1000).toFixed(1), to: (dist.to / 1000).toFixed(1) })}
+                </p>
+              </>
+            ) : (
+              <p className="m-0 mt-3 text-sm text-muted">{t("history.bento.needMore")}</p>
+            )}
+          </div>
         </Row>
         <Row title={t(phases ? "history.bento.phases" : "history.validSolves")} value={phases ? short(phaseTotal) : `${valid.length}/${filtered.length}`}>
-          <p className="m-0 px-5 pb-4 text-sm text-muted">{phases ? phases.map(row => `${row.id} ${row.value === null ? "—" : (row.value / 1000).toFixed(2)}`).join(" · ") : `${t("history.penalties")}: +2 ${plusTwo} · DNF ${dnf}`}</p>
+          <div className="px-5 pb-5">
+            {phases ? (
+              <>
+            <dl className="m-0 mt-3 grid grid-cols-4 gap-2 lg:grid-cols-2 lg:gap-x-4 xl:grid-cols-4">
+                {phases.map(row => (
+                  <div key={row.id}>
+                    <dt className="text-xs font-semibold text-muted">{row.id}</dt>
+                    <dd className={cn("m-0 font-display text-2xl font-bold tabular-nums tracking-tight", row.text)}>
+                      {row.value === null ? "—" : (row.value / 1000).toFixed(2)}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              <div className="mt-4 flex gap-1.5" aria-hidden="true">
+                {phases.map(row => (
+                  <span key={row.id} className={cn("h-3 rounded-full", row.bar)} style={{ flexGrow: row.value ?? 0 }} />
+                ))}
+              </div>
+              {phaseTotal ? (
+                <p className="m-0 mt-3 text-sm text-muted">
+                  {t("history.bento.f2lShare", { percent: Math.round(((phases[1].value ?? 0) / phaseTotal) * 100) })}
+                </p>
+              ) : null}
+              </>
+            ) : (
+              <p className="m-0 text-sm text-muted">{`${t("history.penalties")}: +2 ${plusTwo} · DNF ${dnf}`}</p>
+            )}
+          </div>
         </Row>
-        <Row title={t("history.week.title")} value={week.mean === null ? "—" : short(week.mean)}>
+        <Row title={t("history.week.title")} value={heads.week === null ? "—" : short(heads.week)}>
           <WeekCompareTile entries={filtered} />
         </Row>
         {subx ? (
           <Row title={`Sub-${subTarget}`} value={`${percent(subx.recent)}%`}>
-            <SubXTile entries={filtered} />
+            <SubXTile entries={filtered} onTargetChange={setChosenTarget} />
           </Row>
         ) : null}
-        <Row title={t("history.records.title")} value={lastRecord ? short(lastRecord.value) : "—"}>
+        <Row title={t("history.records.title")} value={heads.record ? short(heads.record.value) : "—"}>
           <RecordJourneyTile entries={filtered} />
         </Row>
-        <Row title={t("history.hours.title")} value={hours.fastest === null ? "—" : `${hours.fastest}h`}>
+        <Row title={t("history.hours.title")} value={heads.fastestHour === null ? "—" : `${heads.fastestHour}h`}>
           <SolveHoursTile entries={filtered} />
         </Row>
         <Row title={t("history.calendar.title")} value={t("welcome.stat.days", { count: practiceDays })}>
