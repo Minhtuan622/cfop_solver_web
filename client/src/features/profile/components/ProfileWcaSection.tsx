@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/StudioDialog";
 import { RefreshIndicator, SkeletonCard } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { cn } from "@/lib/utils";
 import type { SolveHistoryEntry } from "@/lib/solveHistory";
 import type { WcaProfileData } from "../lib/profilePresentation";
 import { WcaProfileDetails } from "./WcaProfileDetails";
@@ -48,7 +49,7 @@ export function ProfileWcaSection({
     );
   }
   return (
-    <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-panel bg-surface-2 p-4 max-md:mt-3 max-md:p-3">
+    <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-panel bg-surface-2 p-4 max-md:mt-3 max-md:flex-nowrap max-md:p-3">
       <div className="flex min-w-0 items-start gap-3">
         <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-primary-soft text-primary max-md:size-8 max-md:rounded-xl">
           <Globe aria-hidden="true" className="text-xl max-md:text-base" />
@@ -56,7 +57,7 @@ export function ProfileWcaSection({
         <div className="min-w-0">
           <h2 className="m-0 text-base font-semibold tracking-tight text-ink">{t("profile.wcaLinkTitle")}</h2>
           <p className="m-0 mt-0.5 text-sm text-muted max-md:hidden">{t("profile.wcaLinkHint")}</p>
-          <p className="m-0 mt-1 text-xs text-muted">
+          <p className={cn("m-0 mt-1 text-xs text-muted", oauthConfigured !== false && "max-md:hidden")}>
             {oauthConfigured === false ? t("profile.wcaOauthOffTitle") : t("profile.wcaLinkPrivacy")}
           </p>
         </div>
@@ -66,10 +67,12 @@ export function ProfileWcaSection({
         type="button"
         disabled={oauthConfigured !== true || oauthPending}
         onClick={onStartOAuth}
-        className="max-md:w-full"
+        aria-label={oauthPending ? undefined : t("profile.wcaOauthLink")}
+        className="shrink-0"
       >
         <LogIn aria-hidden="true" />
-        {oauthPending ? t("profile.wcaOauthLinkPending") : t("profile.wcaOauthLink")}
+        <span className="max-md:hidden">{oauthPending ? t("profile.wcaOauthLinkPending") : t("profile.wcaOauthLink")}</span>
+        <span className="md:hidden">{oauthPending ? t("profile.wcaOauthLinkPending") : t("profile.wcaOauthLinkShort")}</span>
       </Button>
     </div>
   );

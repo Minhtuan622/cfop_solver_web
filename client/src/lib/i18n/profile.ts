@@ -92,6 +92,7 @@ export const profileWords: Dictionary = {
   "profile.wcaUnlinkCancel": ["Hủy", "Cancel"],
   "profile.wcaRefreshing": ["Đang cập nhật thành tích WCA", "Updating WCA results"],
   "profile.wcaLoading": ["Đang tải thành tích WCA", "Loading WCA results"],
+  "profile.wcaOauthLinkShort": ["Liên kết", "Link"],
   "profile.wcaOauthLink": ["Liên kết bằng WCA", "Link with WCA"],
   "profile.wcaLinkTitle": ["Liên kết WCA ID", "Link your WCA ID"],
   "profile.wcaLinkHint": [

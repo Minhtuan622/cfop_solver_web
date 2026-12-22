@@ -157,6 +157,7 @@ export const historyWords: Dictionary = {
   "history.rangeDays": ["{days} ngày qua", "Last {days} days"],
   "history.rangeYear": ["1 năm qua", "Last year"],
   "history.allTags": ["Mọi tag", "All tags"],
+  "history.selectAll": ["Chọn tất cả", "Select all"],
   "history.selectFiltered": ["Chọn các lượt giải đang lọc", "Select filtered solves"],
   "history.deleteSelected": ["Xóa lượt giải đã chọn", "Delete selected solves"],
   "history.emptyFiltered": ["Không có lượt giải phù hợp với bộ lọc này.", "No solves match this filter."],

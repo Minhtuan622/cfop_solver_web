@@ -42,10 +42,6 @@ export const welcomeWords: Dictionary = {
   "welcome.greeting": ["Chào bạn.", "Hello there."],
   "welcome.greeting.named": ["Chào {name}.", "Hi {name}."],
   "welcome.greeting.question": ["Hôm nay xoay gì?", "What are we turning today?"],
-  "welcome.lead": [
-    "Mặt khối bên cạnh là bản đồ của bạn. Mỗi ô là một chỗ để đi, ô giữa là việc nên làm tiếp.",
-    "The cube face is your map. Every sticker is a place to go, and the centre is what to do next.",
-  ],
   "welcome.stat.best": ["Tốt nhất", "Best"],
   "welcome.stat.today": ["Hôm nay", "Today"],
   "welcome.stat.streak": ["Chuỗi", "Streak"],
