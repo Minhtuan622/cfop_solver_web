@@ -135,7 +135,7 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Phòng thi: dán cả link mời vào ô mã phòng cũng được.
 - Phòng thi: phòng kết thúc hiện bảng kết quả chung cuộc ngay giữa trang (trên điện thoại không còn phải mở ngăn bảng điểm).
 
-## Đợt 40 (#PR, 22/12)
+## Đợt 40 (#401, 22/12)
 - Thử thách ngày và Phòng thi: trên máy tính bấm phím 1, 2, 3 để chọn OK, +2, DNF cho lượt vừa giải.
 - Thử thách ngày: bảng xếp hạng ngày cho biết bạn cách người đứng đầu bao nhiêu giây.
 - Phòng thi: phòng chưa bắt đầu có nút "Gửi link mời".
