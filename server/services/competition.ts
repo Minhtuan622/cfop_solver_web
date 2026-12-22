@@ -1,3 +1,4 @@
+import { wcaAverage } from "../../shared/wcaAverage";
 import { randomInt } from "node:crypto";
 import type { TimerEventId } from "../../shared/timerEvents";
 import { compareMultiBlindResults, multiBlindResult, type MultiBlindResult } from "../../shared/multiBlind";
@@ -52,10 +53,7 @@ export function effectiveCompetitionTime(result: CompetitionResultValue) { retur
 export function competitionAverage(results: CompetitionResultValue[], count: number) {
   if (results.length < count) return undefined;
   const values = results.slice(-count).map(effectiveCompetitionTime);
-  if (values.filter((value) => value === null).length >= 2) return null;
-  const sorted = values.map((value) => value ?? Number.POSITIVE_INFINITY).sort((left, right) => left - right);
-  const counted = sorted.slice(1, -1);
-  return counted.some((value) => !Number.isFinite(value)) ? null : counted.reduce((total, value) => total + value, 0) / counted.length;
+  return wcaAverage(values);
 }
 
 export function competitionAo5(results: CompetitionResultValue[]) { return competitionAverage(results, 5); }

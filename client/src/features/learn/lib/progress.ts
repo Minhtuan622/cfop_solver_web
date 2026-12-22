@@ -1,3 +1,4 @@
+import { wcaAverage } from "@shared/wcaAverage";
 import type { SolveHistoryEntry } from "@/lib/solveHistory";
 import { ALL_LESSONS, lessonsOfTrack, type LearnLesson, type MilestoneKind, type StageId, type TrackId } from "./curriculum";
 
@@ -94,10 +95,7 @@ export function averageOfFive(history: readonly SolveHistoryEntry[], eventId = "
   const recent = recentSolves(history, 5, eventId);
   if (recent.length < 5) return null;
   const times = recent.map(solveMs);
-  if (times.filter(time => time === null).length > 1) return null;
-  const valid = times.filter((time): time is number => time !== null).sort((a, b) => a - b);
-  const middle = valid.length === 5 ? valid.slice(1, 4) : valid.slice(1);
-  return middle.reduce((sum, time) => sum + time, 0) / 3;
+  return wcaAverage(times);
 }
 
 /** Các lượt gần nhất của một event (mới trước), tối đa `count`. */
