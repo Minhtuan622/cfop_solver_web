@@ -29,6 +29,18 @@ function validateCloudPayload(payload: unknown) {
   return payload;
 }
 
+/** Phần mà bản web cũ (còn mở ở tab hay máy khác) không biết nên không gửi lên; giữ lại bản đang lưu. */
+const CARRIED_CLOUD_KEYS = ["cfop", "bldStudy"] as const;
+
+async function keepUnsentProgress(accountId: number, payload: Record<string, unknown>) {
+  if (CARRIED_CLOUD_KEYS.every(key => payload[key] !== undefined)) return payload;
+  const stored = (await getCfopAccountCloudState(accountId))?.payload as Record<string, unknown> | undefined;
+  for (const key of CARRIED_CLOUD_KEYS) {
+    if (payload[key] === undefined && stored?.[key] !== undefined) payload = { ...payload, [key]: stored[key] };
+  }
+  return payload;
+}
+
 function normalizeCloudPayload(input: { schemaVersion?: 1 | 2; version?: 1 | 2; baseVersion?: number | null; accountId?: number } & Record<string, unknown>) {
   const { schemaVersion, version, baseVersion: _baseVersion, accountId: _accountId, ...rest } = input;
   return { ...rest, schema: "cfop-account-cloud-state", schemaVersion: schemaVersion ?? version };
@@ -151,7 +163,7 @@ export const accountRouter = router({
         throw new TRPCError({ code: "PRECONDITION_FAILED", message: "Ứng dụng đã được cập nhật. Hãy tải lại trang để đồng bộ dữ liệu." });
       }
       try {
-        const payload = validateCloudPayload(normalizeCloudPayload(input));
+        const payload = validateCloudPayload(await keepUnsentProgress(ctx.cfopAccount.id, normalizeCloudPayload(input)));
         const state = await saveCfopAccountCloudState(ctx.cfopAccount.id, payload, input.baseVersion);
         if (state) {
           // Bảng xếp hạng bạn bè đọc kỷ lục đã tính sẵn; lỗi ở đây không được làm hỏng việc đồng bộ.

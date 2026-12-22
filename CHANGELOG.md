@@ -656,6 +656,13 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 
 ## Đợt 172 (22/12)
 
+- Đồng bộ tài khoản: tiến độ ôn F2L, OLL, PLL, COLL, OLLCP, OH và lịch ôn công thức BLD nay theo tài khoản sang máy khác (trước đây chỉ nằm trên máy đang dùng).
+- Trang ôn đang mở tự đọc lại sau khi đồng bộ, nên lần chấm sau không ghi đè tiến độ vừa kéo về.
+- Chỉ mở trang ôn không còn bị tính là máy đó vừa đổi dữ liệu, nên máy mới không đè mục tiêu ngày trên tài khoản.
+- Tab còn chạy bản web cũ lưu lên tài khoản không làm mất phần tiến độ nó chưa biết.
+
+## Đợt 173 (22/12)
+
 - Đăng nhập tài khoản khác trên cùng máy không còn gộp lượt giải của tài khoản trước sang: dữ liệu cũ được cất riêng và trở lại khi đăng nhập lại.
 - Phạt, ghi chú, tag, phiên và tên phiên đã sửa ở một máy không còn bị máy giữ bản cũ ghi đè.
 - Bộ nhớ trình duyệt đầy không còn làm các lượt cũ trên mây mất theo; có mạng lại thì gửi ngay phần chưa đồng bộ.

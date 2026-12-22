@@ -1,3 +1,4 @@
+import { useStoredStudyReload } from "@/lib/useStoredStudyReload";
 import { downloadJson } from "@/lib/browserDownload";
 import { Download, FileUp } from "@/components/ui/Icon";
 import { PageHeader, StatusFeedback } from "@/components/ui/StudioUI";
@@ -260,6 +261,10 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
   useEffect(() => {
     if (requestedCase) setStudyView("library");
   }, [requestedCase]);
+  useStoredStudyReload(() => {
+    setStudy(readLastLayerStudy());
+    setMasteredKeys(readMasteredCaseKeys());
+  });
   useEffect(() => {
     writeLastLayerStudy(study);
   }, [study]);

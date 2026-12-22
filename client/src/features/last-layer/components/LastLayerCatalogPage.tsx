@@ -1,3 +1,4 @@
+import { useStoredStudyReload } from "@/lib/useStoredStudyReload";
 import { useEffect, useMemo, useState } from "react";
 import { useLocation } from "wouter";
 import { listLastLayerCasesInBrowser, type LastLayerCatalogCase } from "@/lib/solverRuntime";
@@ -78,6 +79,7 @@ export function LastLayerCatalogPage() {
   const [catalog, setCatalog] = useState<LastLayerCatalogCase[]>([]);
   const [family, setFamily] = useState<Family>("all");
   const [masteredKeys, setMasteredKeys] = useState<Set<string>>(() => readMasteredCaseKeys());
+  useStoredStudyReload(() => setMasteredKeys(readMasteredCaseKeys()));
 
   useEffect(() => {
     let live = true;

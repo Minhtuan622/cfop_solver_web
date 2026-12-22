@@ -1,7 +1,7 @@
 import type { LastLayerCatalogCase } from "@/lib/solverRuntime";
 
 import { z } from "zod";
-import { readStoredJson, writeStoredValue } from "@/lib/browserStorage";
+import { readStoredJson, readStoredValue, writeStoredValue } from "@/lib/browserStorage";
 import { notifyCfopCloudStateChanged } from "@/lib/cloudSyncSignal";
 import { spacedRepetitionInterval } from "@/lib/spacedRepetition";
 
@@ -134,17 +134,24 @@ export function createCaseStudyStore<const Families extends readonly [string, ..
     }
   }
 
-  function write(state: StudyState) {
-    writeStoredValue(
-      config.storageKey,
-      JSON.stringify({
-        schema: config.schema,
-        version: 1,
-        records: Object.fromEntries(Object.entries(state.records).slice(0, maxRecords)),
-        dailyGoal: boundedDailyGoal(state.dailyGoal),
-      }),
-    );
+  /** Chỉ ghi khi dữ liệu thật sự đổi: mở trang không được tính là "máy này vừa đổi" khi gộp với tài khoản. */
+  function store(key: string, value: string, empty: string) {
+    if ((readStoredValue(key) ?? empty) === value) return;
+    writeStoredValue(key, value);
     notifyCfopCloudStateChanged();
+  }
+
+  function serialize(state: StudyState) {
+    return JSON.stringify({
+      schema: config.schema,
+      version: 1,
+      records: Object.fromEntries(Object.entries(state.records).slice(0, maxRecords)),
+      dailyGoal: boundedDailyGoal(state.dailyGoal),
+    });
+  }
+
+  function write(state: StudyState) {
+    store(config.storageKey, serialize(state), serialize({ records: {}, dailyGoal: config.defaultDailyGoal }));
   }
 
   function readMasteredKeys() {
@@ -152,8 +159,7 @@ export function createCaseStudyStore<const Families extends readonly [string, ..
   }
 
   function writeMasteredKeys(keys: Set<string>) {
-    writeStoredValue(config.masteredStorageKey, JSON.stringify(Array.from(keys).slice(-maxMasteredKeys)));
-    notifyCfopCloudStateChanged();
+    store(config.masteredStorageKey, JSON.stringify(Array.from(keys).slice(-maxMasteredKeys)), "[]");
   }
 
   function grade(item: LastLayerCatalogCase, existing: StudyRecord | undefined, elapsedMs: number, studyGrade: CaseStudyGrade, now = Date.now()): StudyRecord {

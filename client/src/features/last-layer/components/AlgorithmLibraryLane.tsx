@@ -1,3 +1,4 @@
+import { useStoredStudyReload } from "@/lib/useStoredStudyReload";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import {
@@ -115,6 +116,7 @@ export function librarySetCount(set: AlgorithmLibrarySet): number | undefined {
 /** Case đã thuộc của một lane, đọc và ghi cùng chỗ với trang Ôn tập. */
 function useStoredMastered(read: () => Set<string>, write: (keys: Set<string>) => void) {
   const [keys, setKeys] = useState<Set<string>>(read);
+  useStoredStudyReload(() => setKeys(read()));
   const update = useCallback(
     (next: Set<string>) => {
       write(next);
