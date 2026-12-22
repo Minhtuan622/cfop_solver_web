@@ -620,3 +620,4 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Phòng đấu lại không còn kéo theo người đã bị loại khỏi phòng cũ.
 - Rời phòng giữa trận giờ phải xác nhận, vì rời rồi không vào thi lại được.
 - Thêm test cho rớt mạng, máy chủ lỗi khi nộp, chủ phòng rời phòng và đấu lại.
+- Bảng xếp hạng trên điện thoại: cột điểm không còn bị đẩy ra ngoài màn hình, tên người chơi có thêm chỗ trên máy hẹp.
