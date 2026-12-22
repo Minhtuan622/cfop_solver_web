@@ -7,5 +7,7 @@ export function formatShortSolveTime(ms: number) {
 
 /** Một khoảng thời gian tính bằng giây ("9.50", "72.30"): chặng, chênh lệch. Cắt xuống phần trăm giây như WCA, không làm tròn lên. */
 export function formatSeconds(ms: number) {
-  return (Math.floor(Math.floor(ms + 1e-6) / 10) / 100).toFixed(2);
+  const centis = Math.floor(Math.floor(Math.abs(ms) + 1e-6) / 10);
+  // Chênh lệch âm cũng cắt về phía 0, để mức nhanh hơn không bị phóng lên một phần trăm.
+  return `${ms < 0 && centis > 0 ? "-" : ""}${(centis / 100).toFixed(2)}`;
 }
