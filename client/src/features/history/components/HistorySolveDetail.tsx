@@ -1,10 +1,11 @@
+import { copyText } from "@/lib/copyText";
 import { toast } from "sonner";
 import { useMemo } from "react";
 import { Copy, Pencil, Play, Trash2, BarChart3 } from "@/components/ui/Icon";
 import { Button } from "@/components/ui/Button";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { formatSolveResult, type SolveHistoryEntry, type SolvePenalty } from "@/lib/solveHistory";
-import { formatShortSolveTime } from "@/lib/formatShortSolveTime";
+import { formatShortSolveTime, formatSeconds } from "@/lib/formatShortSolveTime";
 import type { AveragesAt } from "../lib/averagesAt";
 import { normalizeTimerEventId, timerEventLabel } from "@/lib/timerEvents";
 import { cn } from "@/lib/utils";
@@ -142,10 +143,7 @@ export function HistorySolveDetail({
           icon={<Copy aria-hidden="true" />}
           onClick={() => {
             const text = [formatSolveResult(item), item.inputKind === "scramble" ? item.input : ""].filter(Boolean).join("  ");
-            void Promise.resolve(navigator.clipboard?.writeText(text) ?? Promise.reject()).then(
-              () => toast(t("history.copied")),
-              () => toast(t("history.copyFailed")),
-            );
+            void copyText(text).then(ok => toast(t(ok ? "history.copied" : "history.copyFailed")));
           }}
         >
           {t("history.copySolve")}
@@ -171,7 +169,7 @@ export function HistorySolveDetail({
               <div key={split.phase} className="flex items-center gap-1.5">
                 <span className="size-2 shrink-0 rounded-full" style={{ background: phaseColor(split.phase) }} aria-hidden="true" />
                 <dt className="font-semibold text-ink">{split.phase}</dt>
-                <dd className="m-0 tabular-nums">{(split.elapsedMs / 1000).toFixed(2)}</dd>
+                <dd className="m-0 tabular-nums">{formatSeconds(split.elapsedMs)}</dd>
               </div>
             ))}
           </dl>
@@ -188,10 +186,10 @@ export function HistorySolveDetail({
                 className={cn("rounded-lg px-3 py-2", row.slow ? "bg-warning-soft text-ink" : "bg-surface-2 text-ink")}
               >
                 <span className="font-semibold">{row.phase}</span>{" "}
-                <span className="tabular-nums">{(row.ms / 1000).toFixed(2)}s</span>
+                <span className="tabular-nums">{formatSeconds(row.ms)}s</span>
                 {row.averageMs !== null ? (
                   <span className="block text-xs text-muted">
-                    {t("history.detail.pauseAverage", { value: (row.averageMs / 1000).toFixed(2) })}
+                    {t("history.detail.pauseAverage", { value: formatSeconds(row.averageMs) })}
                     {row.slow ? ` · ${t("history.detail.pauseSlow")}` : ""}
                   </span>
                 ) : null}

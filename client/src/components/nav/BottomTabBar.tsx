@@ -13,7 +13,7 @@ import { COMMUNITY, COMMUNITY_LAYOUT, COMMUNITY_MESSAGES, COMMUNITY_SECTIONS, MO
 
 // Điện thoại xoay ngang (short): màn thấp nên thanh gọn lại, chỉ còn icon, chữ vẫn đọc được bằng trình đọc màn hình.
 const TAB_CLASS =
-  "flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 max-[22rem]:px-0 max-[22rem]:text-[0.6875rem] text-xs font-semibold leading-tight whitespace-nowrap transition-colors short:min-h-10";
+  "flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 max-[22rem]:px-0 max-[22rem]:text-[min(0.6875rem,3.4vw)] text-[min(0.75rem,3.2vw)] font-semibold leading-tight whitespace-nowrap transition-colors short:min-h-10";
 const TAB_LABEL_CLASS = "short:sr-only";
 
 /**

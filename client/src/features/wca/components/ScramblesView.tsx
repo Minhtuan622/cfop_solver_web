@@ -1,3 +1,4 @@
+import { copyText } from "@/lib/copyText";
 import { useMemo, useState } from "react";
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
@@ -18,13 +19,12 @@ function ScrambleRow({ eventId, label, scramble }: { eventId: string; label: str
   const timer = timerLinkFor(eventId, scramble);
   const solver = solverLinkFor(eventId, scramble);
   const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(scramble);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1_500);
-    } catch {
+    if (!(await copyText(scramble))) {
       window.prompt(t("caseScramble.manual"), scramble);
+      return;
     }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1_500);
   };
   return (
     <li className="flex flex-col gap-2 rounded-panel bg-surface-2 px-4 py-3 sm:flex-row sm:items-center sm:gap-4">

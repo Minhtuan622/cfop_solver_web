@@ -1,10 +1,5 @@
 import { fiveByFiveL2EScrambleOf } from "../lib/l2eAlg";
-import {
-  CasePracticeEmpty,
-  CasePracticePanel,
-  LazyPuzzlePreview,
-  type CasePracticeProps,
-} from "@/features/case-study";
+import { PuzzleCasePanel, type CasePracticeProps } from "@/features/case-study";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { FiveByFiveL2ECatalogCase } from "../lib/l2eCatalog";
 
@@ -12,26 +7,16 @@ export type FiveByFiveL2ECasePanelProps = CasePracticeProps<FiveByFiveL2ECatalog
   language: "vi" | "en";
 };
 
-export function FiveByFiveL2ECasePanel({ language, ...practice }: FiveByFiveL2ECasePanelProps) {
+export function FiveByFiveL2ECasePanel(props: FiveByFiveL2ECasePanelProps) {
   const { t } = useLanguage();
-  const { activeCase } = practice;
-  if (!activeCase) return <CasePracticeEmpty />;
-
   return (
-    <CasePracticePanel
-      {...practice}
-      activeCase={activeCase}
+    <PuzzleCasePanel
+      {...props}
       caseLabel={t("l2e.caseLabel")}
-      caseScramble={{ eventId: "555", scramble: fiveByFiveL2EScrambleOf(activeCase.algorithm) }}
-      preview={
-        <LazyPuzzlePreview
-          eventId="555"
-          puzzle="5x5x5"
-          scramble={fiveByFiveL2EScrambleOf(activeCase.algorithm)}
-          language={language}
-          loadingLabel={t("l2e.loading3d")}
-        />
-      }
+      eventId="555"
+      puzzle="5x5x5"
+      scrambleOf={fiveByFiveL2EScrambleOf}
+      loadingLabel={t("l2e.loading3d")}
     />
   );
 }

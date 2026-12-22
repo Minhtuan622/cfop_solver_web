@@ -164,7 +164,7 @@ function StudyStepSession({
       ) : null}
       {step.family && activeCase ? (
         <section
-          className="grid grid-cols-[6rem_minmax(0,1fr)] items-center gap-4 rounded-card bg-surface p-4 sm:grid-cols-[minmax(0,13.75rem)_minmax(0,1fr)] sm:gap-8 sm:p-6 lg:grid-cols-[minmax(0,14rem)_minmax(0,1fr)] lg:gap-8 lg:p-8"
+          className="grid grid-cols-[min(6rem,28vw)_minmax(0,1fr)] items-center gap-4 rounded-card bg-surface p-4 sm:grid-cols-[minmax(0,13.75rem)_minmax(0,1fr)] sm:gap-8 sm:p-6 lg:grid-cols-[minmax(0,14rem)_minmax(0,1fr)] lg:gap-8 lg:p-8"
           aria-label={t("study.home.nextLabel")}
         >
           <div className="mx-auto w-full max-w-56 rounded-card bg-surface-2 p-2 sm:p-4">
@@ -200,12 +200,12 @@ function StudyStepSession({
             </h2>
             <p className="text-muted max-sm:hidden">{why}</p>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1">
-              <Button type="button" variant="primary" size="lg" className="max-sm:w-full" onClick={startPractice}>
+              <Button type="button" variant="primary" size="lg" className="max-sm:h-auto max-sm:w-full max-sm:whitespace-normal max-sm:py-2" onClick={startPractice}>
                 {fresh ? t("study.home.start") : t("study.home.continue")}
               </Button>
               <span className="text-sm text-muted lg:hidden max-sm:hidden">{todayLine}</span>
             </div>
-            <dl className="mt-2 hidden grid-cols-3 gap-3 lg:grid">
+            <dl className="mt-2 hidden grid-cols-[repeat(auto-fit,minmax(min(100%,6rem),1fr))] gap-3 lg:grid">
               {[
                 { label: t("study.home.statDue"), value: plan.due },
                 { label: t("study.home.statNew"), value: plan.fresh },
@@ -236,7 +236,7 @@ function StudyStepSession({
           <h2 className="text-lg font-semibold tracking-tight text-ink">{t("study.path.title")}</h2>
           <p className="text-sm text-muted max-sm:hidden">{t("study.path.hint")}</p>
         </div>
-        <ol className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-2">
+        <ol className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-2 sm:gap-3 lg:grid-cols-2">
           {STUDY_PATH.map((item, index) => {
             const info = progress.find(entry => entry.id === item.id)!;
             const active = item.id === stepId;

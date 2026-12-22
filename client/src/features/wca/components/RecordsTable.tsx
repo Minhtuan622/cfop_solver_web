@@ -1,3 +1,4 @@
+import { formatSeconds } from "@/lib/formatShortSolveTime";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -71,7 +72,7 @@ function Cell({
           {" · "}
           {gap <= 0
             ? t("records.beaten")
-            : t("records.behind", { seconds: (gap / 1000).toFixed(2) })}
+            : t("records.behind", { seconds: formatSeconds(gap) })}
         </p>
       ) : null}
     </div>

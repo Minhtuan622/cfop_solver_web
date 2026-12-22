@@ -74,7 +74,7 @@ export function ChooseVideo({ onFile, onRecord, onYoutube }: Props) {
             {t("video.drop.link")}
           </Button>
         </div>
-        <input ref={input} type="file" accept="video/*" className="sr-only" data-testid="video-file" onChange={event => { take(event.target.files?.[0]); event.target.value = ""; }} />
+        <input ref={input} type="file" accept="video/*" className="hidden" data-testid="video-file" onChange={event => { take(event.target.files?.[0]); event.target.value = ""; }} />
       </div>
       {linkOpen ? (
         <div className="mx-auto flex max-w-xl gap-2">

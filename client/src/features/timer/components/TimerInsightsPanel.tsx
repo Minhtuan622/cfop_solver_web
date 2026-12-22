@@ -1,3 +1,4 @@
+import { formatSeconds } from "@/lib/formatShortSolveTime";
 import { useMemo, useState } from "react";
 import {
   Bar,
@@ -38,7 +39,7 @@ function seconds(ms: number) {
 }
 
 function signedSeconds(ms: number) {
-  const value = (ms / 1000).toFixed(2);
+  const value = formatSeconds(ms);
   return ms > 0 ? `+${value}s` : `${value}s`;
 }
 

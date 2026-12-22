@@ -1,3 +1,4 @@
+import { copyText } from "@/lib/copyText";
 import { useState } from "react";
 import { Link } from "wouter";
 import { SolutionSteps } from "@/components/common/SolutionSteps";
@@ -26,8 +27,8 @@ import {
 export function CopyBlock({ label, text, mono = true, steps = false }: { label: string; text: string; mono?: boolean; steps?: boolean }) {
   const { t } = useLanguage();
   const [done, setDone] = useState(false);
-  const copy = () => {
-    void navigator.clipboard?.writeText(text);
+  const copy = async () => {
+    if (!(await copyText(text))) return;
     setDone(true);
     window.setTimeout(() => setDone(false), 1500);
   };
