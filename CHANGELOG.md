@@ -134,18 +134,18 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Phòng thi: nộp xong thấy tên những người còn chưa nộp.
 - Phòng thi: nút "Chép bảng điểm".
 
-## Đợt 36 (#399, 22/12)
+## Đợt 36 (#394, 22/12)
 - Thử thách ngày: mở lại đúng nội dung bạn chọn lần trước, không luôn về 3x3.
 - Phòng thi: form tạo phòng nhớ nội dung, thể thức và số người lần trước.
 - Phòng thi: dán cả link mời vào ô mã phòng cũng được.
 - Phòng thi: phòng kết thúc hiện bảng kết quả chung cuộc ngay giữa trang (trên điện thoại không còn phải mở ngăn bảng điểm).
 
-## Đợt 40 (#401, 22/12)
+## Đợt 40 (#394, 22/12)
 - Thử thách ngày và Phòng thi: trên máy tính bấm phím 1, 2, 3 để chọn OK, +2, DNF cho lượt vừa giải.
 - Thử thách ngày: bảng xếp hạng ngày cho biết bạn cách người đứng đầu bao nhiêu giây.
 - Phòng thi: phòng chưa bắt đầu có nút "Gửi link mời".
 
-## Đợt 44 (#402, 22/12)
+## Đợt 44 (#394, 22/12)
 - Phòng thi MBLD: tải lại trang không còn mất lượt đang chờ nhập số khối (trước đây mất và giải lại được).
 - Phòng thi: nhấn Enter để gửi tin trong chat, Shift+Enter để xuống dòng.
 - Sảnh Thi đấu: danh sách "phòng của bạn" chỉ hiện phòng đang thi và 5 phòng gần nhất, bấm để xem hết.
