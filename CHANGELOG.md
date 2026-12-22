@@ -648,3 +648,9 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Kết quả: bấm Quay lại thấy đúng bộ lọc, số lượt đang mở và chỗ cuộn.
 - Điện thoại: thấy mình đang lọc gì và bỏ lọc bằng một chạm; chọn nhiều lượt thì nút đổi phạt, chuyển phiên, gắn tag, xoá hiện ngay trên danh sách.
 - Sao lưu JSON giữ cả các phiên; khôi phục file cũ hơn thì hỏi trước khi bỏ những lượt file không có.
+
+## Đợt 170 (22/12)
+
+- Xoá một lượt không hỏi nữa vì đã có Hoàn tác (hiện 8 giây), cả ở Bấm giờ; xoá nhiều lượt vẫn hỏi.
+- Cài đặt có đường dẫn tới chỗ sao lưu và khôi phục, mở sẵn bảng Nhập / Xuất.
+- Biểu đồ giai đoạn: thời gian trung bình của Cross, F2L, OLL, PLL nằm cạnh nhau ngay trên các ô chọn.

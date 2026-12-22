@@ -568,8 +568,6 @@ export const timerWords: Dictionary = {
   "timer.recent.empty": ["Chưa có lượt giải nào cho nội dung thi đấu này.", "No solves for this event yet."],
   "timer.recent.menu": ["Tùy chọn lượt giải", "Solve options"],
   "timer.recent.openSheet": ["Mở danh sách lượt gần đây", "Open recent solves"],
-  "timer.recent.deleteTitle": ["Xóa lượt giải này?", "Delete this solve?"],
-  "timer.recent.deleteDetail": ["Lượt giải sẽ bị xóa khỏi nhật ký.", "The solve will be removed from your log."],
   "timer.recent.delete": ["Xóa lượt giải", "Delete solve"],
   "timer.fmc.moveCount": ["{count} bước", "{count} moves"],
   "timer.fmc.title": ["Khu luyện FMC", "FMC practice area"],

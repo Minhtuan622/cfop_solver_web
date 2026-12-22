@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "wouter";
 import { Check, RotateCcw } from "@/components/ui/Icon";
 import { PageSplit, pageContainerClass } from "@/components/ui/StudioUI";
 import { AccountIdentitiesCard, AccountSessionsCard } from "@/features/profile";
@@ -122,7 +123,7 @@ export default function Settings() {
               ) : null}
             </div>
           ))}
-          <div className="mt-6 flex justify-center lg:justify-start">
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-x-2 lg:justify-start">
           <Button
             variant="link"
             size="sm"
@@ -133,6 +134,9 @@ export default function Settings() {
             <RotateCcw className="text-base mr-1" />
             {t("settings.restoreDefaults")}
           </Button>
+          <Link href="/history?backup" className="px-3 py-1.5 text-xs font-medium text-primary hover:underline">
+            {t("settings.backupLink")}
+          </Link>
           </div>
         </div>
       </div>

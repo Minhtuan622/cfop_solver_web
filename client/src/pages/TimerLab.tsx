@@ -61,8 +61,6 @@ import { randomThreeByThreeScramble } from "@/lib/cubeScramble";
 import { haptic, useWakeLock } from "@/lib/touchFeedback";
 import {
   addSolveHistory,
-  deleteSolveHistory,
-  restoreSolveHistory,
   updateSolveHistory,
   formatSolveTime,
   isFmcEntry,
@@ -108,7 +106,7 @@ import { ScramblePicker } from "@/features/timer/components/ScramblePicker";
 import { useScrambleHistory } from "@/features/timer/lib/useScrambleHistory";
 import { useSolveReplay } from "@/features/timer/lib/useSolveReplay";
 // Đường dẫn cụ thể, không qua barrel: barrel history kéo theo biểu đồ recharts vào trang Bấm giờ.
-import { ConfirmDeleteDialog } from "@/features/history/components/ConfirmDeleteDialog";
+import { deleteWithUndo } from "@/features/history/lib/deleteWithUndo";
 import { useTimerMetrics } from "@/features/timer/lib/useTimerMetrics";
 import { solveMilestone } from "@/features/timer/lib/solveMilestone";
 import { DAILY_GOAL_OPTIONS, reachesDailyGoal, useDailyGoal } from "@/features/timer/lib/dailyGoal";
@@ -232,7 +230,6 @@ export default function TimerLab() {
   // Chỉ dựng một bản xem trước 3D: cột phải từ lg, dưới ô bấm giờ khi hẹp hơn.
   const [recentOpen, setRecentOpen] = useState(false);
   const [analyticsOpen, setAnalyticsOpen] = useState(false);
-  const [deleteTarget, setDeleteTarget] = useState<SolveHistoryEntry | null>(null);
   const scrambleRequest = useRef(0);
 
   // Scramble của lượt đang giải: chốt lúc bắt đầu, vì scramble kế có thể về giữa chừng.
@@ -638,12 +635,16 @@ export default function TimerLab() {
     haptic("penalty", haptics);
     setEntries(updateSolveHistory(entry.id, { penalty: next }));
   };
-  // Máy tính: Alt+1/2/3 đổi phạt của lượt vừa giải (bỏ phạt, +2, DNF), Alt+Z hỏi xoá lượt đó.
+  const removeSolve = (entry: SolveHistoryEntry) => {
+    haptic("remove", haptics);
+    deleteWithUndo(entry, setEntries, t);
+  };
+  // Máy tính: Alt+1/2/3 đổi phạt của lượt vừa giải (bỏ phạt, +2, DNF), Alt+Z xoá lượt đó (có Hoàn tác).
   useTimerShortcuts(!timerRunning, shortcut => {
     const latest = visibleEntries[0];
     if (!latest || latest.multiBlind || isFmcEntry(latest)) return;
     if (shortcut.kind === "delete") {
-      setDeleteTarget(latest);
+      removeSolve(latest);
       return;
     }
     if (latest.penalty === shortcut.penalty) return;
@@ -1124,7 +1125,7 @@ export default function TimerLab() {
                             onSelectMetric={setSelectedMetric}
                             onPenalty={recentPenalty}
                             onEdit={entry => editor.open(entry)}
-                            onDelete={setDeleteTarget}
+                            onDelete={removeSolve}
                           />
                         </div>
                       );
@@ -1155,7 +1156,7 @@ export default function TimerLab() {
               onSelectMetric={setSelectedMetric}
               onPenalty={recentPenalty}
               onEdit={entry => editor.open(entry)}
-              onDelete={setDeleteTarget}
+              onDelete={removeSolve}
             />
 
             <Sheet open={analyticsOpen} onOpenChange={setAnalyticsOpen} title={t("timer.analyticsTitle")}>
@@ -1180,24 +1181,6 @@ export default function TimerLab() {
             <TimerSolveEditDialog editor={editor} />
 
             {replayDialogs}
-            <ConfirmDeleteDialog
-              open={Boolean(deleteTarget)}
-              onOpenChange={open => !open && setDeleteTarget(null)}
-              title={t("timer.recent.deleteTitle")}
-              description={t("timer.recent.deleteDetail")}
-              confirmLabel={t("timer.recent.delete")}
-              onConfirm={() => {
-                if (deleteTarget) {
-                  const removed = deleteTarget;
-                  haptic("remove", haptics);
-                  setEntries(deleteSolveHistory(removed.id));
-                  toast(t("history.deletedToast", { count: 1 }), {
-                    action: { label: t("history.undo"), onClick: () => setEntries(restoreSolveHistory([removed])) },
-                  });
-                }
-                setDeleteTarget(null);
-              }}
-            />
           </>
         }
       </div>
