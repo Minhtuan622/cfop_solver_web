@@ -27,11 +27,11 @@ import { cn } from "@/lib/utils";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { useSolveReplay } from "@/features/timer/lib/useSolveReplay";
 import { Checkbox } from "@/components/ui/Checkbox";
-import { DEFAULT_SESSION_ID, readSessions } from "@/lib/solveSessions";
+import { DEFAULT_SESSION_ID, readSessions, restoreSessions } from "@/lib/solveSessions";
 import { useCloudStateVersion } from "@/lib/useCloudStateVersion";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { downloadFile as saveFile } from "@/lib/browserDownload";
-import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type UIEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { OptionsGroup, OptionsRow } from "@/components/common/OptionsSheet";
 import {
@@ -58,8 +58,12 @@ import {
   validTimes,
   type HistoryFilter,
 } from "@/features/history";
+import { ListNotice } from "@/features/history/components/ListNotice";
+import { missingFromBackup } from "@/features/history/lib/backup";
+import { readViewState, writeViewState } from "@/features/history/lib/viewState";
 
 const PHONE_PREVIEW_COUNT = 5;
+const NO_FILTER: HistoryFilter = { query: "", tag: "all", eventFilter: "all", sessionFilter: "all", rangeDays: "all" };
 
 const HISTORY_PRESETS = ["focus", "balanced"] as const;
 const HISTORY_LAYOUT_BLOCKS: readonly BlockDef[] = [
@@ -101,11 +105,8 @@ export default function History() {
     window.addEventListener(SOLVE_HISTORY_RESTORED_EVENT, onRestored);
     return () => window.removeEventListener(SOLVE_HISTORY_RESTORED_EVENT, onRestored);
   }, []);
-  const [filter, setFilter] = useState<HistoryFilter>({
-    query: "",
-    tag: "all",
-    eventFilter: "all",
-  });
+  const [restored] = useState(readViewState);
+  const [filter, setFilter] = useState<HistoryFilter>(() => restored.filter ?? NO_FILTER);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
   // Phím "/" nhảy vào ô tìm, như nhiều trang khác; không bắt khi đang gõ ở ô nhập khác.
   useEffect(() => {
@@ -138,7 +139,7 @@ export default function History() {
   const cstimerFileRef = useRef<HTMLInputElement>(null);
   const tags = useMemo(() => historyTags(entries), [entries]);
   // Nhãn PB tính trên cả lịch sử (không theo bộ lọc), để lọc không làm đổi lượt nào là kỷ lục.
-  const [sessions] = useState(() => readSessions());
+  const [sessions, setSessions] = useState(() => readSessions());
   const marks = useMemo(() => recordMarks(entries), [entries]);
   const filtered = useMemo(
     () => filterHistory(entries, filter, sessions, Date.now(), id => marks.has(id)),
@@ -146,7 +147,7 @@ export default function History() {
   );
 
   /** Ngày đang lọc từ lịch luyện tập (YYYY-MM-DD theo giờ máy); chỉ danh sách bên dưới lọc theo, các thẻ thống kê vẫn tính theo bộ lọc chung. */
-  const [dayFilter, setDayFilter] = useState<string | null>(null);
+  const [dayFilter, setDayFilter] = useState<string | null>(restored.dayFilter ?? null);
   const listed = useMemo(
     () => (dayFilter ? filtered.filter(entry => localDayKey(entry.createdAt) === dayFilter) : filtered),
     [filtered, dayFilter]
@@ -157,14 +158,28 @@ export default function History() {
   const valid = useMemo(() => validTimes(statsEntries), [statsEntries]);
   const chart = useMemo(() => historyTrend(statsEntries), [statsEntries]);
   const phaseChart = useMemo(() => phaseTrend(statsEntries), [statsEntries]);
-  const [visibleCount, setVisibleCount] = useState(HISTORY_PAGE_SIZE);
+  const [visibleCount, setVisibleCount] = useState(restored.visibleCount ?? HISTORY_PAGE_SIZE);
   const desktop = useMediaQuery("(min-width: 1024px)");
   /** Máy tính dùng chuột: bảng tổng quan và danh sách nằm hai cột, mỗi cột tự cuộn, chi tiết lượt giải mở trong hộp riêng. */
   const desk = useDesk();
   const phone = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
   const layoutPrefs = useLayoutPrefs("history", desktop ? HISTORY_LAYOUT_BLOCKS : HISTORY_PHONE_BLOCKS);
   /** Điện thoại: chỉ hiện vài lượt gần nhất, ai cần xem đủ thì bấm mở. Bộ lọc cũng gập lại. */
-  const [listOpen, setListOpen] = useState(false);
+  const [listOpen, setListOpen] = useState(restored.listOpen ?? false);
+  useEffect(() => {
+    writeViewState({ filter, dayFilter, visibleCount, listOpen });
+  }, [filter, dayFilter, visibleCount, listOpen]);
+  const paneScrollTimer = useRef(0);
+  const restorePaneScroll = useCallback((pane: HTMLDivElement | null) => {
+    if (pane && restored.paneScroll) pane.scrollTop = restored.paneScroll;
+  }, [restored]);
+  const rememberPaneScroll = (event: UIEvent<HTMLDivElement>) => {
+    const top = event.currentTarget.scrollTop;
+    window.clearTimeout(paneScrollTimer.current);
+    paneScrollTimer.current = window.setTimeout(() => writeViewState({ paneScroll: top }), 150);
+  };
+  // Rời trang trước khi kịp ghi thì bỏ, để không ghi nhầm vào mục lịch sử của trang mới.
+  useEffect(() => () => window.clearTimeout(paneScrollTimer.current), []);
   const [toolsOpen, setToolsOpen] = useState(false);
   // Trên máy tính, ô Chi tiết chỉ dùng cho bố cục tự do; ẩn/hiện chung không áp vào nó.
   const deskLayout = useDeskLayout("history", HISTORY_DESK_PANELS, HISTORY_DESK_DEFAULT, id =>
@@ -213,6 +228,13 @@ export default function History() {
     new Set(listed.map(item => normalizeTimerEventId(item.eventId))).size > 1;
   const allSelected =
     listed.length > 0 && listed.every(item => selectedIds.has(item.id));
+  const filterParts = [
+    filter.query.trim() ? `“${filter.query.trim()}”` : "",
+    filter.rangeDays && filter.rangeDays !== "all" ? (filter.rangeDays === 365 ? t("history.rangeYear") : t("history.rangeDays", { days: filter.rangeDays })) : "",
+    filter.eventFilter !== "all" ? timerEventLabel(filter.eventFilter, language) : "",
+    filter.sessionFilter && filter.sessionFilter !== "all" ? sessions.find(session => session.id === filter.sessionFilter)?.name ?? t("timer.session.default") : "",
+    filter.tag !== "all" ? `#${filter.tag}` : "",
+  ].filter(Boolean);
   const changeFilter = (patch: Partial<HistoryFilter>) => {
     setFilter(current => ({ ...current, ...patch }));
     setVisibleCount(HISTORY_PAGE_SIZE);
@@ -302,14 +324,28 @@ export default function History() {
       action: { label: t("history.undo"), onClick: () => setEntries(setSolvePenalties(before)) },
     });
   };
+  const [pendingRestore, setPendingRestore] = useState<{ payload: unknown; missing: number } | null>(null);
+  const restoreBackup = (payload: unknown) => {
+    try {
+      setEntries(importSolveHistory(payload));
+      restoreSessions((payload as { sessions?: unknown } | null)?.sessions);
+      setSessions(readSessions());
+      setSelectedIds(new Set());
+      setImportError("");
+      setCstimerMessage("");
+    } catch {
+      setImportError(t("history.importFailed"));
+    }
+  };
   const onImport = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
     try {
-      setEntries(importSolveHistory(JSON.parse(await file.text())));
-      setSelectedIds(new Set());
-      setImportError("");
-      setCstimerMessage("");
+      const payload: unknown = JSON.parse(await file.text());
+      // Khôi phục là thay cả lịch sử: file cũ hơn thì hỏi trước khi bỏ các lượt nó không có.
+      const missing = missingFromBackup(entries, payload);
+      if (missing) setPendingRestore({ payload, missing });
+      else restoreBackup(payload);
     } catch {
       setImportError(t("history.importFailed"));
     } finally {
@@ -379,7 +415,7 @@ export default function History() {
     saveFile(
       "cfop-solve-history.json",
       "application/json",
-      JSON.stringify(exportSolveHistory(), null, 2)
+      JSON.stringify({ ...exportSolveHistory(), sessions: readSessions() }, null, 2)
     );
   const onExportCstimer = () => {
     saveFile(
@@ -449,6 +485,62 @@ export default function History() {
     custom: layoutPrefs.custom,
     device: layoutPrefs.device,
   };
+  const bulkActions = (
+    <div className={cn("flex items-center gap-1", !selectedIds.size && "hidden")}>
+      <IconButton
+        label={t("history.bulkPenalty.title")}
+        icon={<Flag className="text-base" />}
+        disabled={!selectedIds.size}
+        onClick={() => {
+          setToolsOpen(false);
+          setBulkPenaltyOpen(true);
+        }}
+        className="inline-flex h-9 w-9 items-center justify-center rounded-full text-ink transition hover:bg-surface-3 disabled:cursor-not-allowed disabled:opacity-40"
+      />
+      <IconButton
+        label={t("history.copySelected")}
+        icon={<Copy className="text-base" />}
+        disabled={!selectedIds.size}
+        onClick={() => {
+          setToolsOpen(false);
+          copySelected();
+        }}
+        className="inline-flex h-9 w-9 items-center justify-center rounded-full text-ink transition hover:bg-surface-3 disabled:cursor-not-allowed disabled:opacity-40"
+      />
+      {selectionSessions.length ? (
+        <IconButton
+          label={t("history.bulkSession.title")}
+          icon={<Layers className="text-base" />}
+          disabled={!selectedIds.size}
+          onClick={() => {
+            setToolsOpen(false);
+            setBulkSessionOpen(true);
+          }}
+          className="inline-flex h-9 w-9 items-center justify-center rounded-full text-ink transition hover:bg-surface-3 disabled:cursor-not-allowed disabled:opacity-40"
+        />
+      ) : null}
+      <IconButton
+        label={t("history.bulkTag.title")}
+        icon={<Tag className="text-base" />}
+        disabled={!selectedIds.size}
+        onClick={() => {
+          setToolsOpen(false);
+          setBulkTagOpen(true);
+        }}
+        className="inline-flex h-9 w-9 items-center justify-center rounded-full text-ink transition hover:bg-surface-3 disabled:cursor-not-allowed disabled:opacity-40"
+      />
+      <IconButton
+        label={t("history.deleteSelected")}
+        icon={<Trash2 className="text-base" />}
+        disabled={!selectedIds.size}
+        onClick={() => {
+          setToolsOpen(false);
+          setBulkDeleteOpen(true);
+        }}
+        className="inline-flex h-9 w-9 items-center justify-center rounded-full text-danger transition hover:bg-danger-soft disabled:cursor-not-allowed disabled:opacity-40"
+      />
+    </div>
+  );
   const historyOptions = (
     <>
         <div className="flex flex-col gap-5 sm:hidden">
@@ -477,60 +569,7 @@ export default function History() {
                     {summaryText ? <span className="block text-xs tabular-nums text-muted">{summaryText}</span> : null}
                   </span>
                 </div>
-                <div className={cn("flex items-center gap-1", !selectedIds.size && "hidden")}>
-                  <IconButton
-                    label={t("history.bulkPenalty.title")}
-                    icon={<Flag className="text-base" />}
-                    disabled={!selectedIds.size}
-                    onClick={() => {
-                      setToolsOpen(false);
-                      setBulkPenaltyOpen(true);
-                    }}
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-full text-ink transition hover:bg-surface-3 disabled:cursor-not-allowed disabled:opacity-40"
-                  />
-                  <IconButton
-                    label={t("history.copySelected")}
-                    icon={<Copy className="text-base" />}
-                    disabled={!selectedIds.size}
-                    onClick={() => {
-                      setToolsOpen(false);
-                      copySelected();
-                    }}
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-full text-ink transition hover:bg-surface-3 disabled:cursor-not-allowed disabled:opacity-40"
-                  />
-                  {selectionSessions.length ? (
-                    <IconButton
-                      label={t("history.bulkSession.title")}
-                      icon={<Layers className="text-base" />}
-                      disabled={!selectedIds.size}
-                      onClick={() => {
-                        setToolsOpen(false);
-                        setBulkSessionOpen(true);
-                      }}
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-full text-ink transition hover:bg-surface-3 disabled:cursor-not-allowed disabled:opacity-40"
-                    />
-                  ) : null}
-                  <IconButton
-                    label={t("history.bulkTag.title")}
-                    icon={<Tag className="text-base" />}
-                    disabled={!selectedIds.size}
-                    onClick={() => {
-                      setToolsOpen(false);
-                      setBulkTagOpen(true);
-                    }}
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-full text-ink transition hover:bg-surface-3 disabled:cursor-not-allowed disabled:opacity-40"
-                  />
-                  <IconButton
-                    label={t("history.deleteSelected")}
-                    icon={<Trash2 className="text-base" />}
-                    disabled={!selectedIds.size}
-                    onClick={() => {
-                      setToolsOpen(false);
-                      setBulkDeleteOpen(true);
-                    }}
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-full text-danger transition hover:bg-danger-soft disabled:cursor-not-allowed disabled:opacity-40"
-                  />
-                </div>
+                {bulkActions}
               </div>
             ) : null}
           </OptionsGroup>
@@ -575,11 +614,25 @@ export default function History() {
                 </div>
               </div>
               {dayFilter ? (
-                <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-panel bg-primary-soft px-3 py-2 text-sm">
-                  <span className="font-medium text-ink">{t("history.dayFilter", { date: `${dayFilter.slice(8, 10)}/${dayFilter.slice(5, 7)}/${dayFilter.slice(0, 4)}` })}</span>
-                  <Button variant="soft" size="sm" type="button" onClick={() => setDayFilter(null)}>
-                    {t("history.dayFilterClear")}
-                  </Button>
+                <ListNotice
+                  text={t("history.dayFilter", { date: `${dayFilter.slice(8, 10)}/${dayFilter.slice(5, 7)}/${dayFilter.slice(0, 4)}` })}
+                  clearLabel={t("history.dayFilterClear")}
+                  onClear={() => setDayFilter(null)}
+                />
+              ) : null}
+              {/* Điện thoại để bộ lọc trong bảng Tùy chọn, nên đóng bảng rồi vẫn phải thấy mình đang lọc gì. */}
+              {filterParts.length ? (
+                <ListNotice
+                  className="sm:hidden"
+                  text={t("history.filtering", { filters: filterParts.join(" · ") })}
+                  clearLabel={t("history.clearFilters")}
+                  onClear={() => changeFilter(NO_FILTER)}
+                />
+              ) : null}
+              {phone && selectedIds.size ? (
+                <div className="sticky top-2 z-10 mb-2 flex items-center justify-between gap-2 rounded-panel bg-surface px-3 py-2 sm:hidden">
+                  <span className="text-sm text-ink">{t("history.selectedCount", { count: selectedIds.size })}</span>
+                  {bulkActions}
                 </div>
               ) : null}
               <div id="history-tools" className="max-sm:hidden">
@@ -597,45 +650,7 @@ export default function History() {
                       {summaryText ? <span className="ml-2 text-xs tabular-nums" role="status">{summaryText}</span> : null}
                     </span>
                   </div>
-                  <div className={cn("flex items-center gap-1", !selectedIds.size && "hidden")}>
-                    <IconButton
-                      label={t("history.bulkPenalty.title")}
-                      icon={<Flag className="text-base" />}
-                      disabled={!selectedIds.size}
-                      onClick={() => setBulkPenaltyOpen(true)}
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-full text-ink transition hover:bg-surface-3 disabled:cursor-not-allowed disabled:opacity-40"
-                    />
-                    <IconButton
-                      label={t("history.copySelected")}
-                      icon={<Copy className="text-base" />}
-                      disabled={!selectedIds.size}
-                      onClick={copySelected}
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-full text-ink transition hover:bg-surface-3 disabled:cursor-not-allowed disabled:opacity-40"
-                    />
-                    {selectionSessions.length ? (
-                      <IconButton
-                        label={t("history.bulkSession.title")}
-                        icon={<Layers className="text-base" />}
-                        disabled={!selectedIds.size}
-                        onClick={() => setBulkSessionOpen(true)}
-                        className="inline-flex h-9 w-9 items-center justify-center rounded-full text-ink transition hover:bg-surface-3 disabled:cursor-not-allowed disabled:opacity-40"
-                      />
-                    ) : null}
-                    <IconButton
-                      label={t("history.bulkTag.title")}
-                      icon={<Tag className="text-base" />}
-                      disabled={!selectedIds.size}
-                      onClick={() => setBulkTagOpen(true)}
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-full text-ink transition hover:bg-surface-3 disabled:cursor-not-allowed disabled:opacity-40"
-                    />
-                    <IconButton
-                      label={t("history.deleteSelected")}
-                      icon={<Trash2 className="text-base" />}
-                      disabled={!selectedIds.size}
-                      onClick={() => setBulkDeleteOpen(true)}
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-full text-danger transition hover:bg-danger-soft disabled:cursor-not-allowed disabled:opacity-40"
-                    />
-                  </div>
+                  {bulkActions}
                 </div>
               ) : null}
               </div>
@@ -768,7 +783,7 @@ export default function History() {
       ) : entries.length && desk ? (
         <div className="mt-2 grid min-h-0 flex-1 grid-cols-[minmax(0,7fr)_minmax(0,5fr)] grid-rows-[minmax(0,1fr)] gap-6">
           {deskSummary ? <div className="min-h-0 overflow-y-auto pb-2 scroll-hidden">{summaryBlock}</div> : null}
-          <div className={cn("flex min-h-0 flex-col gap-6 overflow-y-auto pb-2 scroll-hidden", !deskSummary && "col-span-2")}>
+          <div ref={restorePaneScroll} onScroll={rememberPaneScroll} className={cn("flex min-h-0 flex-col gap-6 overflow-y-auto pb-2 scroll-hidden", !deskSummary && "col-span-2")}>
             {deskPhase ? phaseBlock : null}
             {listBlock}
           </div>
@@ -817,6 +832,18 @@ export default function History() {
             });
           }
           setDeleteTarget(null);
+        }}
+      />
+      <ConfirmDeleteDialog
+        open={Boolean(pendingRestore)}
+        onOpenChange={open => !open && setPendingRestore(null)}
+        title={t("history.restoreTitle")}
+        description={t("history.restoreDetail", { count: pendingRestore?.missing ?? 0 })}
+        confirmLabel={t("history.restoreConfirm")}
+        confirmIcon={<FileUp className="text-base" />}
+        onConfirm={() => {
+          if (pendingRestore) restoreBackup(pendingRestore.payload);
+          setPendingRestore(null);
         }}
       />
       <BulkSessionDialog

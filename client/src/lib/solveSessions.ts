@@ -63,6 +63,13 @@ export function writeSessions(sessions: readonly SolveSession[]) {
   notifyCfopCloudStateChanged();
 }
 
+/** Đưa lại các phiên có trong file sao lưu mà máy này không còn; phiên đang có thì giữ tên hiện tại. */
+export function restoreSessions(raw: unknown) {
+  const local = readStoredSessions();
+  const added = normalizeSessions(raw).filter(session => !session.deletedAt && !local.some(item => item.id === session.id && !item.deletedAt));
+  if (added.length) writeSessions([...local.filter(item => !added.some(session => session.id === item.id)), ...added]);
+}
+
 export function sessionsForEvent(sessions: readonly SolveSession[], eventId: TimerEventId) {
   return sessions.filter(session => !session.deletedAt && session.eventId === eventId);
 }

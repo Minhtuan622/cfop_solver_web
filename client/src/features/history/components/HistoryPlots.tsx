@@ -84,7 +84,7 @@ export function PhasePlot({ rows, phase }: { rows: PhaseTrendRow[]; phase: Split
           tickFormatter={value => `${value}s`}
           axisLine={false}
           tickLine={false}
-          width={48}
+          width={56}
           domain={["auto", "auto"]}
           tick={{ fontSize: 12, fill: "var(--muted)" }}
         />
