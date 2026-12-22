@@ -428,6 +428,7 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 ## Đợt 103 (#433, 22/12)
 - Học, Thư viện, Luyện: soát trợ năng (tương phản sáng và tối, tên cho trình đọc màn hình, nút đủ 44px) không thấy lỗi; thêm test trình duyệt để giữ như vậy.
 
+
 ## Đợt 100 (22/12)
 
 - Trang Hướng dẫn và Câu hỏi thường gặp tả đúng giao diện hiện tại: các phần của trang Giải WCA, giải của tôi nằm ở Hồ sơ, chế độ và loại khối đổi bằng nút Tùy chọn, đăng nhập trên điện thoại ở mục Thêm.
@@ -439,3 +440,4 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Kết quả khi chưa có lượt nào: nút chính là "Bấm giờ", nhập file nằm dưới.
 - Lịch giải WCA không còn nội dung nhảy khi đang tải, và máy chủ lỗi chỉ hiện một thông báo.
 - Trang chủ trên điện thoại: hàng số liệu giữ một dòng.
+
