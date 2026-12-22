@@ -1,3 +1,4 @@
+import { wcaLettersToStudio } from "@/lib/scrambleOrientation";
 import { useEffect, useRef, useState } from "react";
 import { Bluetooth, CheckCircleFill } from "@/components/ui/Icon";
 import { CubeNet } from "@/components/common/CubeNet";
@@ -127,7 +128,7 @@ export function SmartCubeHero({
       <div className="mt-6 flex items-center justify-center">
         <div className="w-full max-w-[11rem] sm:max-w-[13rem]">
           {state ? (
-            <CubeNet state={state} />
+            <CubeNet state={wcaLettersToStudio(state)} />
           ) : (
             <div className="flex h-40 items-center justify-center text-sm text-muted">
               {t("timer.smartCube.reading")}

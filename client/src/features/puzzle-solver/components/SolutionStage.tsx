@@ -23,6 +23,7 @@ export function SolutionStage({
   placeholder,
   speed = 1,
   compactOnDesk = false,
+  nativeColors = false,
 }: {
   eventId: TimerEventId;
   puzzle: PuzzleId;
@@ -36,6 +37,8 @@ export function SolutionStage({
   speed?: number;
   /** Máy tính: khối thấp hơn một chút để cả màn Làm theo vừa một màn hình. */
   compactOnDesk?: boolean;
+  /** Giữ màu WCA (U trắng, F xanh) cho setup viết theo khung scramble. */
+  nativeColors?: boolean;
 }) {
   const playable = puzzle === "square1" ? isSquareOneAlgorithm(setup) : isPlayableAlgorithm(setup);
   const ready = setup.trim() !== "" && playable;
@@ -58,6 +61,7 @@ export function SolutionStage({
         language={language}
         replayToken={motionId}
         tempoScale={3.4 * speed}
+        nativeColors={nativeColors}
       />
     </div>
   );

@@ -41,19 +41,6 @@ export function previewSetupAlg(
     .join(" ");
 }
 
-/**
- * Thuật toán dựng khối 3D/2D từ khối đã giải tới thế cầm trước khi giải:
- * xoay cho màu cross xuống đáy rồi đảo ngược các nước đã viết theo thế cầm đó.
- */
-export function heldSolutionSetup(
-  heldMoves: readonly string[],
-  crossColor: CrossColor
-): string {
-  return [CROSS_TO_D_ROTATION[crossColor], invertAlgorithm(heldMoves.join(" "))]
-    .filter(Boolean)
-    .join(" ");
-}
-
 const WCA_TO_STUDIO_LETTER: Record<string, string> = {
   U: "D",
   D: "U",
@@ -150,4 +137,19 @@ export function heldNotationResult(
       move: heldMove(step.move, crossColor),
     })),
   };
+}
+
+/**
+ * Khối 3D/2D của bước giải: nước đi viết theo thế cầm (màu cross ở đáy), còn thuật toán
+ * dựng là xoay màu cross xuống đáy rồi đảo ngược các nước đó.
+ */
+export function solutionStage(
+  studioMoves: readonly string[],
+  crossColor: CrossColor
+): { setup: string; moves: string[] } {
+  const moves = studioMoves.map(move => heldMove(move, crossColor));
+  const setup = [CROSS_TO_D_ROTATION[crossColor], invertAlgorithm(moves.join(" "))]
+    .filter(Boolean)
+    .join(" ");
+  return { setup, moves };
 }

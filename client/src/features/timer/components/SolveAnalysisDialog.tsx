@@ -204,6 +204,7 @@ export function SolveAnalysisDialog({
                     eventId="333"
                     puzzle="3x3x3"
                     setup={entry.input}
+                    nativeColors
                     moves={moves}
                     cursor={cursor}
                     direction={playback.cubeMotion.direction}

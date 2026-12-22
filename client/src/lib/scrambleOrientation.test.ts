@@ -4,11 +4,11 @@ import {
   CROSS_TO_D_ROTATION,
   heldAlgorithm,
   heldMove,
-  heldSolutionSetup,
   orientForCross,
   previewSetupAlg,
   scrambledState,
   solutionSetupRotation,
+  solutionStage,
   studioScrambleAlg,
   wcaLettersToStudio,
 } from "./scrambleOrientation";
@@ -79,19 +79,20 @@ describe("ký hiệu theo hướng đang cầm", () => {
   });
 });
 
-describe("heldSolutionSetup", () => {
+describe("solutionStage", () => {
   const scramble = "R U F2 L' D B";
   it.each(["U", "R", "F", "D", "L", "B"] as const)(
-    "dựng đúng thế cầm với cross %s ở đáy",
+    "cross %s: dựng đúng khối đã scramble rồi xoay, chạy hết nước thì khối giải xong",
     color => {
-      // Một lời giải bất kỳ (đảo ngược scramble), viết theo thế cầm của người giải.
-      const held = heldAlgorithm(
-        invertAlgorithm(studioScrambleAlg(scramble)),
-        color
-      ).split(" ");
-      expect(
-        applyFastMoves(SOLVED_FAST_STATE, heldSolutionSetup(held, color))
-      ).toBe(orientForCross(scrambledState(scramble), color));
+      // Bộ giải trả nước đi theo khung studio; đảo ngược scramble là một lời giải.
+      const studioMoves = invertAlgorithm(studioScrambleAlg(scramble)).split(" ");
+      const { setup, moves } = solutionStage(studioMoves, color);
+      expect(applyFastMoves(SOLVED_FAST_STATE, setup)).toBe(
+        orientForCross(scrambledState(scramble), color)
+      );
+      expect(applyFastMoves(SOLVED_FAST_STATE, `${setup} ${moves.join(" ")}`)).toBe(
+        orientForCross(SOLVED_FAST_STATE, color)
+      );
     }
   );
 });

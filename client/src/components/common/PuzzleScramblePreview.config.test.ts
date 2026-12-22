@@ -1,3 +1,5 @@
+import { applyFastMoves, SOLVED_FAST_STATE } from "@/lib/fastCube";
+import { wcaLettersToStudio } from "@/lib/scrambleOrientation";
 import { describe, expect, it } from "vitest";
 import { previewNeedsExternal3DModule, puzzleScramblePreviewConfig, scramblePreviewSetup } from "./PuzzleScramblePreview";
 
@@ -28,6 +30,9 @@ describe("puzzleScramblePreviewConfig", () => {
   });
 });
 
+const CENTER_F = 2 * 9 + 4;
+const CENTER_D = 3 * 9 + 4;
+
 describe("scramblePreviewSetup", () => {
   it("khung WCA (xem lại lượt giải của người khác) dựng đúng scramble và bỏ qua màu cross đang chọn", () => {
     for (const eventId of ["333", "333oh"] as const)
@@ -35,10 +40,21 @@ describe("scramblePreviewSetup", () => {
         expect(scramblePreviewSetup(eventId, "R U F'", crossColor, true)).toEqual({ setup: "R U F'", nativeColors: true });
   });
 
-  it("khung của app vẫn xoay theo màu cross cho 3×3", () => {
-    const flipped = scramblePreviewSetup("333", "R U F'", "R");
-    expect(flipped.nativeColors).toBe(false);
-    expect(flipped.setup).toContain("z2");
-    expect(scramblePreviewSetup("444", "Rw U", "R")).toEqual({ setup: "Rw U", nativeColors: true });
+  it("đang scramble thì luôn U trắng F xanh, không phụ thuộc màu cross", () => {
+    for (const eventId of ["333", "333oh", "333fm", "444"] as const)
+      for (const crossColor of ["U", "R", "F", "D", "L", "B"] as const)
+        expect(scramblePreviewSetup(eventId, "R U F'", crossColor)).toEqual({ setup: "R U F'", nativeColors: true });
   });
+
+  it.each(["U", "R", "F", "D", "L", "B"] as const)(
+    "bắt đầu giải thì xoay màu cross %s xuống mặt D",
+    crossColor => {
+      const { setup, nativeColors } = scramblePreviewSetup("333", "R U F'", crossColor, false, true);
+      expect(nativeColors).toBe(true);
+      // Tâm mặt D sau khi xoay phải là màu cross (đổi chữ WCA sang chữ màu của app).
+      const shown = wcaLettersToStudio(applyFastMoves(SOLVED_FAST_STATE, setup));
+      expect(shown[CENTER_D]).toBe(crossColor);
+      if (crossColor === "D" || crossColor === "U") expect(shown[CENTER_F]).toBe("F");
+    }
+  );
 });

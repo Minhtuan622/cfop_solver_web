@@ -41,8 +41,8 @@ export function MetricDetailCard({
     normalizeTimerEventId(entry.eventId)
   );
   const state = useMemo(
-    () => safeScrambleState(entry.input, entry.eventId),
-    [entry.input, entry.eventId]
+    () => safeScrambleState(entry.input),
+    [entry.input]
   );
   const [canReplay, setCanReplay] = useState(false);
   useEffect(() => {

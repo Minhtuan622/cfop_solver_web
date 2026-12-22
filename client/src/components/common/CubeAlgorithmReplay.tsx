@@ -11,6 +11,7 @@ export function CubeAlgorithmReplay({
   replayToken,
   tempoScale,
   model3d,
+  nativeColors,
 }: {
   eventId: TimerEventId;
   puzzle: PuzzleId;
@@ -20,6 +21,7 @@ export function CubeAlgorithmReplay({
   replayToken?: number;
   tempoScale?: number;
   model3d?: boolean;
+  nativeColors?: boolean;
 }) {
   return (
     <LazyPuzzle3DCanvas
@@ -36,6 +38,7 @@ export function CubeAlgorithmReplay({
       animationRunId={replayToken}
       tempoScale={tempoScale}
       model3d={model3d}
+      nativeColors={nativeColors}
     />
   );
 }
