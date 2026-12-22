@@ -81,6 +81,7 @@ export default function WcaCompetitionPage() {
           <div className={`grid items-start gap-4 sm:gap-5${showSidebar ? " lg:grid-cols-[minmax(0,1fr)_21rem]" : ""}`}>
             <div className={`${card} min-w-0`}>
               <CompetitionExplorer
+                key={info.id}
                 competitionId={info.id}
                 eventIds={info.eventIds}
                 personal={linked}
