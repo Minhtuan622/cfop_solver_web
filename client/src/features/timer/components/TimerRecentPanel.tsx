@@ -1,3 +1,4 @@
+import { ProgressBar } from "@/components/ui/ProgressBar";
 import { useMemo, useState, type ReactNode } from "react";
 import { Badge, PenaltyBadge } from "@/components/ui/Badge";
 import { RECORD_MARK_LABEL, type RecordMark } from "@/features/history/lib/recordMarks";
@@ -20,7 +21,8 @@ export type TimerRecentProps = {
   pb: number | null | undefined;
   averages: TimerAverages;
   formatMetric: (value: number | null | undefined) => string;
-  digest: { streak: number; todayCount: number };
+  /** goal: mục tiêu số lượt mỗi ngày, 0 là tắt. */
+  digest: { streak: number; todayCount: number; goal?: number };
   onSelectMetric: (key: TimerMetricKey) => void;
   onPenalty: (entry: SolveHistoryEntry, penalty: Exclude<SolvePenalty, "none">) => void;
   onEdit: (entry: SolveHistoryEntry) => void;
@@ -115,8 +117,18 @@ export function TimerRecentContent(props: TimerRecentProps) {
     <>
       <p className="mb-0 px-1 text-xs text-muted">
         {digest.streak > 0 ? `${t("timer.digestStreak", { days: digest.streak })} · ` : ""}
-        {t("timer.digestToday", { count: digest.todayCount })}
+        {digest.goal ? t("timer.digestTodayGoal", { count: digest.todayCount, goal: digest.goal }) : t("timer.digestToday", { count: digest.todayCount })}
       </p>
+      {digest.goal ? (
+        <ProgressBar
+          className="mt-2"
+          size="xs"
+          value={Math.min(digest.todayCount, digest.goal)}
+          max={digest.goal}
+          label={t("timer.dailyGoal.title")}
+          valueText={`${digest.todayCount}/${digest.goal}`}
+        />
+      ) : null}
       <div className={cn("mt-3 grid gap-2", isMultiBlind ? "grid-cols-1" : "grid-cols-3")}>
         <StatButton
           label={isMultiBlind ? t("timer.bestScore") : t("timer.pb")}
