@@ -105,6 +105,7 @@ import { TimerFocusStats, TimerPhaseStrip, TimerRecentContent, TimerRecentSheet 
 import { TypedTimeForm } from "@/features/timer/components/TypedTimeForm";
 import { nextAverageRange } from "@/features/timer/lib/ao5Target";
 import { ScramblePicker } from "@/features/timer/components/ScramblePicker";
+import { readPendingScramble, writePendingScramble } from "@/features/timer/lib/pendingScramble";
 import { useScrambleHistory } from "@/features/timer/lib/useScrambleHistory";
 import { useSolveReplay } from "@/features/timer/lib/useSolveReplay";
 // Đường dẫn cụ thể, không qua barrel: barrel history kéo theo biểu đồ recharts vào trang Bấm giờ.
@@ -168,13 +169,18 @@ export default function TimerLab() {
       timerLink?.eventId ??
       normalizeTimerEventId(readStoredValue("cfop-timer-event"))
   );
+  // Scramble đang chờ giải: rời trang rồi quay lại vẫn đúng cái đã xoay lên khối.
+  const [pending] = useState(() => {
+    const stored = readStoredValue("cfop-timer-practice");
+    return timerLink ? null : readPendingScramble(eventId, isPracticeKind(stored) ? stored : "standard");
+  });
   // Chỉ 3x3 thường mới có sẵn scramble ngay; loại khác chờ đúng scramble của nó.
   const [needsScramble] = useState(() => {
     const stored = readStoredValue("cfop-timer-practice");
-    return !timerLink && (eventId !== "333" || isPracticeKind(stored));
+    return !timerLink && !pending && (eventId !== "333" || isPracticeKind(stored));
   });
   const [scramble, setScramble] = useState(
-    () => timerLink?.scramble ?? (needsScramble ? "" : randomThreeByThreeScramble())
+    () => timerLink?.scramble ?? pending?.scramble ?? (needsScramble ? "" : randomThreeByThreeScramble())
   );
   const [scrambleLoading, setScrambleLoading] = useState(needsScramble);
   const [scrambleError, setScrambleError] = useState("");
@@ -189,7 +195,12 @@ export default function TimerLab() {
     const stored = readStoredValue("cfop-timer-practice");
     return isPracticeKind(stored) ? stored : "standard";
   });
-  const [practiceDraw, setPracticeDraw] = useState<PracticeDraw | null>(null);
+  const [practiceDraw, setPracticeDraw] = useState<PracticeDraw | null>(pending?.draw ?? null);
+  useEffect(() => {
+    if (scramble && eventId !== "333mbf") writePendingScramble({ eventId, practiceKind, scramble, draw: practiceDraw });
+    // Đổi loại hay chế độ thì scramble cũ còn hiện một nhịp: chỉ ghi khi chính scramble đổi.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scramble]);
   const scrambleHistory = useScrambleHistory(eventId, scramble, practiceDraw);
   const [dailyGoal, setDailyGoal] = useDailyGoal();
   const baseDigest = useMemo(() => dailyDigest(entries), [entries]);
@@ -556,6 +567,7 @@ export default function TimerLab() {
     shareRecords(eventId, statEntries.length, records, item.tags.length > 0);
     announceMilestone();
     setEntries(previous => [item, ...previous].slice(0, SOLVE_HISTORY_LIMIT));
+    writePendingScramble(null); // đã giải xong scramble này
     void nextScramble(false);
   };
   recordSolveRef.current = recordSolve;
@@ -612,7 +624,7 @@ export default function TimerLab() {
     void nextScramble(false);
   };
   useEffect(() => {
-    if (!timerLink) void nextScramble(needsScramble);
+    if (!timerLink && !pending) void nextScramble(needsScramble);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const appliedLink = useRef(timerLink ? `${timerLink.eventId}|${timerLink.scramble}` : "");
@@ -695,11 +707,16 @@ export default function TimerLab() {
                   sessionId={activeSessionId}
                   counts={sessionCounts}
                   actions={{
-                    onSelect: id => chooseSession(id),
+                    // Chọn hay tạo phiên xong là tập tiếp ngay, không phải tự đóng bảng Tùy chọn.
+                    onSelect: id => {
+                      chooseSession(id);
+                      setMoreOpen(false);
+                    },
                     onCreate: name => {
                       const created = createSession({ name, eventId });
                       setAllSessions(readSessions());
                       chooseSession(created.id);
+                      setMoreOpen(false);
                     },
                     onRename: (id, name) => setAllSessions(renameSession(id, name)),
                     onMergeInto: (fromId, targetId) => {
