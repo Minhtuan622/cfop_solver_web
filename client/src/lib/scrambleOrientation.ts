@@ -32,15 +32,6 @@ export function orientForCross(state: string, crossColor: CrossColor): string {
   return rotation ? applyFastMoves(state, rotation) : state;
 }
 
-export function previewSetupAlg(
-  scramble: string,
-  crossColor: CrossColor
-): string {
-  return [studioScrambleAlg(scramble), CROSS_TO_D_ROTATION[crossColor]]
-    .filter(Boolean)
-    .join(" ");
-}
-
 const WCA_TO_STUDIO_LETTER: Record<string, string> = {
   U: "D",
   D: "U",
@@ -51,6 +42,19 @@ const WCA_TO_STUDIO_LETTER: Record<string, string> = {
 };
 export function wcaLettersToStudio(state: string): string {
   return state.replace(/[URFDLB]/g, letter => WCA_TO_STUDIO_LETTER[letter]);
+}
+
+/**
+ * Đổi qua lại giữa khối đọc theo cách cầm WCA (U trắng, F xanh: camera, smart cube,
+ * khung tô màu) và khung studio của bộ giải. Gọi hai lần là về như cũ.
+ */
+export function wcaStateToStudio(state: string): string {
+  return applyFastMoves(wcaLettersToStudio(state), WCA_SCRAMBLE_FRAME);
+}
+
+/** Khối trong khung studio, quay lại cách cầm U trắng F xanh để vẽ lên màn hình. */
+export function whiteTopView(state: string): string {
+  return applyFastMoves(state, WCA_SCRAMBLE_FRAME);
 }
 
 const LABELED_STATE = Array.from({ length: 54 }, (_, index) =>
@@ -73,14 +77,9 @@ export function rotationBetween(from: string, to: string): string {
   return found;
 }
 
-export function solutionSetupRotation(
-  crossColor: CrossColor,
-  from: "scramble" | "state"
-): string {
-  return rotationBetween(
-    from === "scramble" ? WCA_SCRAMBLE_FRAME : "",
-    CROSS_TO_D_ROTATION[crossColor]
-  );
+/** Phép xoay từ cách cầm lúc scramble (U trắng, F xanh) sang cách cầm có màu cross ở đáy. */
+export function solutionSetupRotation(crossColor: CrossColor): string {
+  return rotationBetween(WCA_SCRAMBLE_FRAME, CROSS_TO_D_ROTATION[crossColor]);
 }
 
 const heldMoveCache = new Map<string, Map<string, string>>();
