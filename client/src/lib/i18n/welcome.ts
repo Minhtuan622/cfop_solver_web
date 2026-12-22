@@ -49,6 +49,7 @@ export const welcomeWords: Dictionary = {
   "welcome.path.new.short": ["Mình mới chơi", "I'm new"],
   "welcome.path.fast.short": ["Mình muốn nhanh hơn", "I want to be faster"],
   "welcome.tile.keepLearning": ["Học tiếp", "Keep learning"],
+  "welcome.tile.startLearning": ["Bắt đầu học", "Start learning"],
   "welcome.tile.keepTiming": ["Luyện tiếp", "Keep practising"],
   "welcome.tile.learnDone": ["Đã học hết lộ trình", "Roadmap finished"],
   "welcome.tile.timerEmpty": ["Bấm thử lượt đầu", "Time your first solve"],

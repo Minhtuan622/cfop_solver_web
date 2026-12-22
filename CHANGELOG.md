@@ -626,3 +626,8 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 ## Đợt 162 (22/12)
 - Hình 2D lúc đang phát lời giải cũng là sơ đồ trải và bộ màu chung, không đổi kiểu giữa chừng.
 - Trang Giải Rubik và các khung lời giải khác: phát hết rồi bấm Phát là chạy lại từ đầu, giống trang Hoa văn.
+
+## Đợt 166 (22/12)
+- Người mới: chọn "Mình mới chơi" đi thẳng vào Lộ trình; ô và nút ghi "Bắt đầu" khi chưa học bài nào; nút cuối bài ghi "Đã học, sang bài tiếp".
+- Ôn tập: chỉ đường về Lộ trình cho người chưa giải được khối; PLL, OLL, F2L có dòng giải thích dễ hiểu cả trên điện thoại.
+- Giải Rubik: nhãn của CFOP đổi thành "Phổ biến nhất".
