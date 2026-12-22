@@ -528,3 +528,8 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Cỡ chữ lớn: ô ở trang chủ, thanh tab điện thoại và thanh menu máy tính không còn bị cắt hay đè nhau; ô "Vào bằng mã", hàng cài đặt và trang Ôn tập tự xuống dòng khi hết chỗ.
 - Nền tối và độ tương phản: chú thích đầu trang giải WCA và nhãn vòng ở trang trực tiếp đậm hơn.
 - Phân tích video: bỏ hai ô chọn file ẩn mà trình đọc màn hình đọc ra không có tên.
+
+## Đợt 139 (22/12)
+
+- Bấm giờ: thời gian từng giai đoạn và thẻ case yếu viết cùng một kiểu với phần còn lại.
+- Dọn mã: hai bảng tô màu dùng chung phím hoàn tác, làm lại; ba bộ giải dùng chung phép đảo nước xoay. Giao diện không đổi.
