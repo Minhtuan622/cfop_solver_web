@@ -4,6 +4,7 @@ import { useTRPC } from "@/lib/trpc";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
 import { EmptyState } from "@/components/ui/StudioFeedback";
+import { RankMark } from "@/components/ui/RankMark";
 
 /** Top 3 tuần này kèm hạng của bạn (nếu đã đăng nhập và nằm trong bảng). Hiện ở sảnh Thi đấu. */
 export function LeaderboardTeaser({ className }: { className?: string }) {
@@ -30,14 +31,7 @@ export function LeaderboardTeaser({ className }: { className?: string }) {
                 href={`/competition/player/${player.accountId}`}
                 className="flex items-center gap-3 rounded-panel px-2 py-2 text-sm no-underline transition-colors hover:bg-surface-2"
               >
-                <span
-                  className={cn(
-                    "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold",
-                    index === 0 ? "bg-ink text-canvas" : "bg-surface-2 text-ink"
-                  )}
-                >
-                  {index + 1}
-                </span>
+                <RankMark rank={index + 1} />
                 <span className="min-w-0 flex-1 truncate font-semibold text-ink">{player.displayName}</span>
                 <span className="tabular-nums text-muted">{t("competition.filter.points", { points: player.points })}</span>
               </Link>

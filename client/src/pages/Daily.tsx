@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { PuzzleScramblePreview } from "@/components/common/PuzzleScramblePreview";
 import { SolveTimer, type TimerCompletion } from "@/components/common/SolveTimer";
 import { Button, buttonClass } from "@/components/ui/Button";
-import { ChevronDown, ChevronUp, Flame, Trophy } from "@/components/ui/Icon";
+import { ChevronDown, ChevronUp, Flame } from "@/components/ui/Icon";
 import { PageOptions, type PageLayoutOptions } from "@/components/common/PageOptions";
 import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
 import { useDeskLayout, type DeskColumn, type DeskPanelDef } from "@/lib/deskLayout";
@@ -29,6 +29,7 @@ import { usePenaltyKeys } from "@/lib/usePenaltyKeys";
 import { Link, useSearch } from "wouter";
 import { PersonAvatar } from "@/features/community";
 import { dailyCompareToPrevious, dailyEventHistory, dailyResultOn, dailyRowMs, formatCountdown, isDailyBest, shortDateKey } from "@/lib/dailyHistory";
+import { RankMark } from "@/components/ui/RankMark";
 
 type Penalty = "none" | "+2" | "DNF";
 
@@ -493,9 +494,7 @@ export default function Daily() {
                     key={row.accountId}
                     className={cn("flex items-center gap-3 rounded-panel px-3 py-2 text-sm", row.accountId === account.data?.id ? "bg-primary-soft" : "bg-surface-2")}
                   >
-                    <span className="w-6 shrink-0 text-center font-semibold tabular-nums text-muted">
-                      {row.rank === 1 ? <Trophy className="inline text-base text-primary" aria-label="1" /> : row.rank}
-                    </span>
+                    <RankMark rank={row.rank} />
                     <Link href={`/community/u/${row.accountId}`} className="flex min-w-0 flex-1 items-center gap-2 rounded-full hover:text-primary">
                       <PersonAvatar name={row.displayName} url={row.avatarUrl} size="xs" />
                       <span className="min-w-0 flex-1 truncate font-medium text-ink">{row.displayName}</span>

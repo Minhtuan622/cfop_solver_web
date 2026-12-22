@@ -37,7 +37,8 @@ export function OptionsButton({
       data-page-options
       className={className}
       onClick={event => {
-        event.currentTarget.blur();
+        // Chỉ bỏ focus khi bấm chuột hoặc chạm; mở bằng bàn phím thì đóng bảng phải quay về đúng nút này.
+        if (event.detail > 0) event.currentTarget.blur();
         onClick();
       }}
     />

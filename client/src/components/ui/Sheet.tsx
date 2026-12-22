@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { cn } from "@/lib/utils";
@@ -23,12 +23,24 @@ export function Sheet({
   className?: string;
 }) {
   const phone = useMediaQuery(PHONE_QUERY);
+  // Bảng được mở bằng state chứ không qua Dialog.Trigger nên Radix không biết trả focus về đâu khi đóng.
+  const opener = useRef<HTMLElement | null>(null);
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-ink/40" data-testid="sheet-backdrop" />
         <DialogPrimitive.Content
           aria-describedby={undefined}
+          onOpenAutoFocus={() => {
+            opener.current = document.activeElement as HTMLElement | null;
+          }}
+          onCloseAutoFocus={event => {
+            const active = document.activeElement;
+            // Bảng này đóng để mở hộp thoại khác thì để hộp thoại đó giữ focus.
+            if (!opener.current?.isConnected || (active && active !== document.body)) return;
+            event.preventDefault();
+            opener.current.focus();
+          }}
           className={cn(
             phone
               ? "animate-sheet-up fixed inset-x-0 bottom-kb z-50 flex max-h-[calc(85dvh-var(--kb-inset))] flex-col rounded-t-[1.6rem] bg-surface pb-safe"

@@ -2,6 +2,7 @@ import { Link } from "wouter";
 import { LoadingTransition } from "@/components/ui/StudioUI";
 import { PersonCircle } from "@/components/ui/Icon";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { RankMark } from "@/components/ui/RankMark";
 
 export type LeaderboardPlayer = {
   accountId: number;
@@ -51,14 +52,7 @@ export function LeaderboardTable({
                   (mine ? "bg-primary-soft" : "hover:bg-surface-2")
                 }
               >
-                <span
-                  className={
-                    "w-7 shrink-0 text-center font-semibold tabular-nums " +
-                    (player.rank <= 3 ? "text-primary" : "text-muted")
-                  }
-                >
-                  {player.rank}
-                </span>
+                <RankMark rank={player.rank} />
                 <PlayerAvatar player={player} size={32} />
                 <span className="min-w-0 flex-1 truncate font-semibold text-ink">
                   {player.displayName}
