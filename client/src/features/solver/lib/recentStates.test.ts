@@ -34,7 +34,7 @@ describe("the recent cube states", () => {
   });
 
   it("labels a state in the language of the interface", () => {
-    expect(recentStateLabel("vi", new Date("2026-10-22T09:05:00Z"))).toContain("State");
-    expect(recentStateLabel("en", new Date("2026-10-22T09:05:00Z"))).toContain("State");
+    expect(recentStateLabel("vi", new Date("2026-10-22T09:05:00Z"))).toContain("Khối");
+    expect(recentStateLabel("en", new Date("2026-10-22T09:05:00Z"))).toContain("Cube");
   });
 });

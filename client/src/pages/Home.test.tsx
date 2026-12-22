@@ -248,8 +248,8 @@ describe("the Rubik solver workspace", () => {
     render(<Home />);
 
     goToInput(/^3×3 BLD/);
-    await waitFor(() => expect(screen.getByRole("button", { name: /TẠO GHI NHỚ 3-STYLE/ })).toBeEnabled());
-    fireEvent.click(screen.getByRole("button", { name: /TẠO GHI NHỚ 3-STYLE/ }));
+    await waitFor(() => expect(screen.getByRole("button", { name: /Tạo ghi nhớ 3-Style/ })).toBeEnabled());
+    fireEvent.click(screen.getByRole("button", { name: /Tạo ghi nhớ 3-Style/ }));
 
     await waitFor(() => expect(mocks.bld).toHaveBeenCalledWith("state", expect.any(String)));
     expect(await screen.findByText("Ghi nhớ và thực hiện")).toBeInTheDocument();

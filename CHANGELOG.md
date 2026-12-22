@@ -290,6 +290,12 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Sang phần giải mới xoay khối cho màu cross đã chọn xuống đáy, kể cả cross trắng.
 - Trang giải: sửa lỗi khối ở bước Làm theo không đúng với các nước hiển thị khi chọn cross khác trắng.
 
+## Đợt 62 (#418, 22/12)
+- Tô màu khối trên điện thoại: nút hoàn tác, làm lại không còn bị cắt mất ở mép phải; ba nút thao tác nằm ở góc trống của hình trải.
+- Giải Rubik và BLD: chưa có lời giải thì không còn thẻ "Chưa có lời giải" trống, máy tính đưa khung nhập vào giữa.
+- Trang ghi nhớ BLD: "Chia sẻ link" chung hàng với "Chọn phương pháp khác"; nút "Tạo ghi nhớ 3-Style" bỏ viết hoa toàn bộ.
+- Danh sách khối đã nhập gần đây ghi "Khối" thay cho "State".
+
 ## Đợt 61 (#417, 22/12)
 - Lịch giải WCA trên điện thoại: thẻ giải gọn lại, địa điểm không còn bị cắt.
 - Luật & đội ngũ: ô tra luật rộng cả hàng trên điện thoại; mỗi đội ngũ gập lại, bấm mới mở.

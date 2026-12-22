@@ -27,7 +27,7 @@ export function PuzzleStatePainter({
   lockedOrbits = [],
   disabled = false,
   compact = false,
-  toolbarExtra,
+  corner,
 }: {
   kpuzzleId: KPuzzleId;
   model: StateModel;
@@ -40,7 +40,8 @@ export function PuzzleStatePainter({
   disabled?: boolean;
   /** Điện thoại: một hàng chip màu, không nút "Về khối đã giải" (nằm trong menu) và bỏ dòng gợi ý. */
   compact?: boolean;
-  toolbarExtra?: ReactNode;
+  /** Nút thao tác nằm ở góc trống của hình trải (bên phải mặt U); khi có thì thay nút "Về khối đã giải". */
+  corner?: ReactNode;
 }) {
   const { t } = useLanguage();
   const fills = new Map(model.faces.map(face => [face.name, face.fill]));
@@ -76,14 +77,13 @@ export function PuzzleStatePainter({
             style={{ background: stateColor(kpuzzleId, face.name, face.fill) }}
           />
         ))}
-        {compact ? (
-          toolbarExtra
-        ) : (
+        {compact || corner ? null : (
           <Button variant="soft" size="sm" onClick={onReset} disabled={disabled}>
             {t("otherPuzzles.state.reset")}
           </Button>
         )}
       </div>
+      <div className="relative">
       <svg
         viewBox={model.viewBox}
         role="group"
@@ -108,6 +108,8 @@ export function PuzzleStatePainter({
           );
         })}
       </svg>
+      {corner ? <div className="absolute right-2 top-2 flex gap-1">{corner}</div> : null}
+      </div>
       {compact && counted ? null : (
         <p
           role="status"

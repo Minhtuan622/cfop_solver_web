@@ -9,7 +9,7 @@ test("tạo memo 3-Style và hiện báo cáo BLD", async ({ page }) => {
   await page.getByRole("button", { name: /^3×3 BLD/ }).click();
   await pickInputSource(page, "Scramble");
   await page.locator("#home-scramble").fill("R U R' U'");
-  await page.getByRole("button", { name: /TẠO GHI NHỚ 3-STYLE/ }).click();
+  await page.getByRole("button", { name: /Tạo ghi nhớ 3-Style/ }).click();
 
   test.setTimeout(240_000);
 
