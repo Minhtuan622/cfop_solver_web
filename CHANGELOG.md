@@ -108,3 +108,9 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Bấm Hoàn tác sau khi đã chuyển sang trang khác giờ hiện lại lượt vừa khôi phục ngay trên trang đang mở.
 - Lời chúc đủ mục tiêu ngày không còn hiện nhầm ở lượt đầu tiên sau nửa đêm khi trang mở từ hôm trước.
 - Gắn tag nhiều lượt: thông báo chỉ đếm các lượt thật sự được gắn, báo riêng số lượt đã có tag đó hoặc đủ 12 tag.
+
+## Đợt 31 (#396, 22/12)
+- Ôn case: nút chấm ghi rõ bao lâu nữa đến hạn ôn lại.
+- Ôn case trên máy tính: phím 1–4 để chấm, H xem công thức, N đổi case.
+- Ôn case: chấm nhầm thì bấm Hoàn tác.
+- Lộ trình học: bài kiểm tra ký hiệu liệt kê lại các nước đã trả lời sai.
