@@ -356,6 +356,14 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 ## Đợt 72 (#421, 22/12)
 - Phòng thi: ẩn thẻ Nhật ký kiểm duyệt khi chưa có gì, và khung chat không còn chừa khoảng trống khi chưa có tin nhắn.
 
+## Đợt 73 (#430, 22/12)
+- Máy tính bảng và cửa sổ hẹp: các mục trên thanh trên cùng không còn bị nút tin nhắn, thông báo đè lên.
+
+## Đợt 74 (22/12)
+- Bấm giờ: ô chọn nội dung không còn gãy "3×3 FMC" thành hai dòng.
+- Máy tính bảng dựng dọc: khối xem trước scramble to hơn.
+- Điện thoại xoay ngang: trang giải bớt tiêu đề và mô tả để khung nhập lên cao hơn.
+
 ## Đợt 75 (#420, 22/12)
 - Bài ký hiệu: khối minh hoạ cầm trắng ở trên, xanh lá ở trước đúng như lời bài (trước đó vàng ở trên).
 - Khối minh hoạ trong bài học: ba nút tốc độ gộp thành một nút, bấm để đổi Chậm, Vừa, Nhanh.
@@ -365,6 +373,11 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 ## Đợt 76 (#421, 22/12)
 - Sảnh phòng thi trên máy tính: bảng dẫn đầu tuần nằm dưới thẻ Tạo phòng, lấp khoảng trống và vừa một màn hình.
 
+## Đợt 78 (22/12)
+- Bấm giờ: nhập scramble sai ký hiệu thì báo lỗi thay vì dùng luôn chuỗi đó.
+- Tô màu: lỗi gọi tên màu ("đúng 9 ô vàng") và hiện đúng tiếng đang chọn.
+- Bản tiếng Anh: bớt chữ tiếng Việt lẫn vào và sửa "Streak 1 days".
+
 ## Đợt 79 (#422, 22/12)
 - Điện thoại xoay ngang: bảng xem trước công thức trong Thư viện hiện lại khối 3D (trước để trống), nút 3D/2D nằm bên cạnh.
 - Điện thoại xoay ngang: hình case và khối trong thẻ luyện, bài học nhỏ lại cho vừa màn hình.
@@ -373,6 +386,41 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 ## Đợt 80 (#421, 22/12)
 - Câu hỏi thường gặp: mỗi câu gập lại, bấm mới mở câu trả lời; cả danh sách nằm gọn một màn hình điện thoại.
 
+## Đợt 83 (#425, 22/12)
+- Điện thoại: hình 2D của case trong các Thư viện nhỏ lại, nút xem công thức và đồng hồ không còn bị đẩy xuống xa.
+- Nút 3D/2D và nút xem công thức trong Thư viện 3×3 giống các chỗ khác.
+- Nhãn "Đang học" không còn bị xuống hai dòng.
+- Gợi ý cách cầm FTO viết "mặt vàng" thay cho "yellow".
+
+## Đợt 84 (22/12)
+
+- Điện thoại xoay ngang, trong phòng thi: đầu trang và scramble nhỏ lại để thấy đồng hồ; nút Bảng điểm · Chat nằm ở góc, không còn chui sau thanh điều hướng.
+- Lỗi máy chủ: sảnh không còn ghi "Chưa có phòng" khi thực ra không tải được, Thử thách ngày chỉ hiện một thông báo lỗi, lịch sử người chơi có nút Thử lại.
+- Chưa có dữ liệu: ẩn các ô số 0 và dòng thừa ở bảng xếp hạng và lịch sử người chơi; chuỗi ngày ghi "—" khi chưa tải xong thay vì 0.
+- Chưa đăng nhập: bớt chữ lặp ở Lịch sử của tôi; thẻ lượt giải trên điện thoại không còn dính sát mép.
+
+## Đợt 87 (#427, 22/12)
+- Thẻ luyện: chuỗi nước dưới hình case có nhãn "Xáo khối để tạo case", người mới không còn nhầm với công thức giải.
+- Lộ trình trên điện thoại: chữ "cần ôn" không còn bị cắt.
+- Dùng bàn phím: bấm "Bắt đầu học" xong phím Tab đi tiếp từ thẻ luyện, không quay về đầu trang.
+- Dùng bàn phím: ô tìm kiếm có viền khi đang chọn.
+
+## Đợt 88 (22/12)
+
+- Phòng thi: khi cả phòng đã nộp, thẻ kết quả ghi "Mọi người đã nộp" thay cho "đợi những người còn lại", chủ phòng bấm Lượt tiếp ngay trong thẻ còn người khác thấy đang đợi chủ phòng.
+
+## Đợt 91 (#429, 22/12)
+- 2×2: hai case EG2 T 1 và EG2 U 2 trước bị vẽ lộn ngược (vàng ở đáy); sửa công thức và hình để vàng ở trên như các case khác.
+
+## Đợt 92 (22/12)
+
+- Thử thách ngày trên điện thoại hết giật khi dữ liệu về: chỗ của scramble và khối được giữ sẵn. Độ xê dịch đo được giảm từ 0,15 xuống 0,03, và từ 0,30 xuống 0,13 khi đã nộp.
+
 ## Đợt 95 (#431, 22/12)
 - ZBLL: đủ 472 case (trước chỉ 355 thế, nhiều tên trùng một thế); 117 thế còn thiếu được thêm công thức.
 - ZBLL: các dòng trùng thành "Công thức khác" của cùng case, xem trong bảng xem trước; tiến độ đã học theo mã cũ được chuyển sang case giữ lại.
+
+## Đợt 96 (22/12)
+
+- Thêm kiểm thử trình duyệt giữ bốn lỗi đã sửa ở phòng thi, sảnh và Thử thách ngày không quay lại.
+- Trình đọc màn hình đọc được khi cả phòng đã nộp và khi scramble đang tải. Đã soát độ tương phản sáng, tối và vùng chạm trên điện thoại, không thấy lỗi.

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "wouter";
 import { ChevronDown, ChevronRight, Swords } from "@/components/ui/Icon";
-import { Field, LoadingTransition, PendingButton, SkeletonList } from "@/components/ui/StudioUI";
+import { Field, LoadingTransition, PendingButton, SkeletonList, StatusFeedback } from "@/components/ui/StudioUI";
 import {
   competitionEventLabel,
   formatLabels,
@@ -36,6 +36,9 @@ type Props = {
   joinPending: boolean;
   myRooms: RoomSummary[];
   myRoomsPending: boolean;
+  /** Không tải được danh sách: không được nói là "chưa có phòng". */
+  myRoomsFailed?: boolean;
+  onRetryMyRooms?: () => void;
   onCreate: () => void;
   onJoin: () => void;
   error: string;
@@ -61,6 +64,8 @@ export function RoomLobby({
   joinPending,
   myRooms,
   myRoomsPending,
+  myRoomsFailed,
+  onRetryMyRooms,
   onCreate,
   onJoin,
   error,
@@ -226,6 +231,8 @@ export function RoomLobby({
         </h2>
         {myRoomsPending ? (
           <SkeletonList rows={3} label={t("rooms.lobby.loadingRooms")} />
+        ) : myRoomsFailed ? (
+          <StatusFeedback tone="danger" onRetry={onRetryMyRooms}>{t("rooms.lobby.loadFailed")}</StatusFeedback>
         ) : myRooms.length ? (
           <LoadingTransition>
             <ul className="m-0 list-none p-0">

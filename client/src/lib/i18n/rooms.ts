@@ -62,6 +62,7 @@ export const roomsWords: Dictionary = {
   "rooms.lobby.codeLabel": ["Mã phòng", "Room code"],
   "rooms.lobby.join": ["Tham gia thi", "Join the competition"],
   "rooms.lobby.myRooms": ["Phòng của bạn", "Your rooms"],
+  "rooms.lobby.loadFailed": ["Không tải được danh sách phòng.", "Could not load your rooms."],
   "rooms.lobby.loadingRooms": ["Đang tải phòng của bạn", "Loading your rooms"],
   "rooms.lobby.emptyTitle": ["Chưa có phòng.", "No rooms yet."],
   "rooms.lobby.emptyDetail": [
@@ -285,6 +286,8 @@ export const roomsWords: Dictionary = {
   "rooms.sheet.summary": ["{done}/{total} đã nộp", "{done}/{total} submitted"],
   "rooms.round.submittedWait": ["{done}/{total} người đã nộp, đợi những người còn lại", "{done}/{total} submitted, waiting for the rest"],
   "rooms.round.pendingTitle": ["Kiểm tra rồi nộp", "Check, then submit"],
+  "rooms.round.allSubmitted": ["Mọi người đã nộp.", "Everyone has submitted."],
+  "rooms.round.waitingHostNext": ["Mọi người đã nộp, đợi chủ phòng mở lượt tiếp.", "Everyone has submitted, waiting for the host to open the next round."],
   "rooms.round.waitingNames": ["Còn chờ: {names}", "Waiting for: {names}"],
   "rooms.sidebar.copyStandings": ["Chép bảng điểm", "Copy standings"],
   "rooms.sidebar.copied": ["Đã chép", "Copied"],

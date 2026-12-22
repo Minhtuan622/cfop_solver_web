@@ -331,13 +331,13 @@ export const studyWords: Dictionary = {
   "l3t.caseLabel": ["Trường hợp FTO L3T đang học", "Active FTO L3T case"],
   "l3t.loading3d": ["Đang tải 3D…", "Loading 3D…"],
   "l3t.gripHint": [
-    "Mở theo sheet (yellow trên U, cạnh U hướng về phía bạn). {A,B} = xoay cả khối: mặt A lên U, mặt B ra trước · S = R' L R L', S' = L R' L' R.",
+    "Mở theo sheet (mặt vàng trên U, cạnh U hướng về phía bạn). {A,B} = xoay cả khối: mặt A lên U, mặt B ra trước · S = R' L R L', S' = L R' L' R.",
     "Start as the sheet (yellow on U, a U edge facing you). {A,B} = puzzle rotation: A to U, B to front · S = R' L R L', S' = L R' L' R.",
   ],
   "l3t.catalogTitle": ["Danh mục FTO L3T", "FTO L3T catalog"],
   "l2t.caseLabel": ["Trường hợp FTO 2-Look L3T đang học", "Active FTO 2-Look L3T case"],
   "l2t.gripHint": [
-    "Mở theo sheet (yellow trên U, cạnh U hướng về phía bạn). {A,B} = xoay cả khối: mặt A lên U, mặt B ra trước · S = R' L R L', S' = L R' L' R.",
+    "Mở theo sheet (mặt vàng trên U, cạnh U hướng về phía bạn). {A,B} = xoay cả khối: mặt A lên U, mặt B ra trước · S = R' L R L', S' = L R' L' R.",
     "Start as the sheet (yellow on U, a U edge facing you). {A,B} = puzzle rotation: A to U, B to front · S = R' L R L', S' = L R' L' R.",
   ],
   "l2t.catalogTitle": ["Danh mục FTO 2-Look L3T", "FTO 2-Look L3T catalog"],
@@ -537,6 +537,7 @@ export const studyWords: Dictionary = {
     "Start from a solved puzzle (white on top, green in front), apply this sequence, then solve the case.",
   ],
   "study.otherAlgorithms": ["Công thức khác", "Other algorithms"],
+  "caseScramble.label": ["Xáo khối để tạo case", "Scramble to set up the case"],
   "caseScramble.copy": ["Sao chép scramble", "Copy scramble"],
   "caseScramble.copied": ["Đã sao chép", "Copied"],
   "caseScramble.manual": ["Sao chép scramble này:", "Copy this scramble:"],
