@@ -296,7 +296,7 @@ const render = (label: string, state: State) => {
 };
 
 const cases = [...SARAH_INTERMEDIATE_CASES_SOURCE, ...SARAH_ADVANCED_CASES_SOURCE];
-const outDir = join(ROOT, "client", "public", "diagrams", "skewb");
+const outDir = join(process.env.DIAGRAM_OUT ?? join(ROOT, "client", "public", "diagrams"), "skewb");
 mkdirSync(outDir, { recursive: true });
 for (const row of cases) {
   const inv = new Alg(row.algorithm).invert().toString();
