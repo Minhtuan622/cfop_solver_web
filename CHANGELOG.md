@@ -467,3 +467,9 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Trang Hướng dẫn và Câu hỏi thường gặp tả đúng giao diện hiện tại: các phần của trang Giải WCA, giải của tôi nằm ở Hồ sơ, chế độ và loại khối đổi bằng nút Tùy chọn, đăng nhập trên điện thoại ở mục Thêm.
 - Câu chỉ dẫn trong bài học ghi "trang Ôn tập" thay cho "tab Ôn tập"; Rubik ảo nhắc chọn Giải có giờ trong Tùy chọn.
 - README tiếng Việt và tiếng Anh sửa phần điều hướng, WCA và Rubik ảo; chụp lại toàn bộ ảnh trong tài liệu.
+
+## Đợt 77 (#434, 22/12)
+- Hồ sơ không còn đứng vài giây khi lịch sử có hàng nghìn lượt giải; đọc lịch sử cũng nhanh hơn.
+- Kết quả khi chưa có lượt nào: nút chính là "Bấm giờ", nhập file nằm dưới.
+- Lịch giải WCA không còn nội dung nhảy khi đang tải, và máy chủ lỗi chỉ hiện một thông báo.
+- Trang chủ trên điện thoại: hàng số liệu giữ một dòng.

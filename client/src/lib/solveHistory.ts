@@ -175,8 +175,8 @@ const solveHistoryEntrySchema = z.object({
   deletedAt: finiteNumber().min(0).optional().catch(undefined),
 });
 
-function normalize(item: Imported): SolveHistoryEntry {
-  const fallback: SolveHistoryEntry = {
+function fallbackEntry(): SolveHistoryEntry {
+  return {
     id: crypto.randomUUID(),
     createdAt: Date.now(),
     elapsedMs: 0,
@@ -190,6 +190,9 @@ function normalize(item: Imported): SolveHistoryEntry {
     tags: [],
     phaseSplits: [],
   };
+}
+
+function normalize(item: Imported): SolveHistoryEntry {
   try {
     const parsed = solveHistoryEntrySchema.parse(item);
     if (parsed.moveTimes) {
@@ -198,7 +201,8 @@ function normalize(item: Imported): SolveHistoryEntry {
     }
     return parsed;
   } catch {
-    return fallback;
+    // Chỉ dựng bản thay thế khi cần: sinh mã cho từng lượt làm đọc vài nghìn lượt chậm hẳn.
+    return fallbackEntry();
   }
 }
 /** Bản đã đọc gần nhất, để mỗi lần đọc không phải kiểm tra lại cả nghìn lượt khi dữ liệu chưa đổi. */

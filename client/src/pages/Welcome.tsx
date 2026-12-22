@@ -218,7 +218,7 @@ export default function Welcome() {
             className={cn(
               "max-w-lg gap-x-4 gap-y-3 lg:landscape:mt-8 short:mt-4 sm:gap-8 sm:portrait:gap-6",
               // Số dài (thời gian từ 1 phút) thì xếp 2×2 thay vì để một ô rớt xuống một mình.
-              statItems.some(item => String(item.value ?? "").length > 7) ? "grid grid-cols-2" : "flex flex-wrap justify-between sm:justify-start"
+              statItems.some(item => String(item.value ?? "").length > 7) ? "grid grid-cols-2" : "flex justify-between sm:flex-wrap sm:justify-start"
             )}
           >
             {statItems.map(item => (
