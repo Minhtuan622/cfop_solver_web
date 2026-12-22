@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Link } from "wouter";
+import { readLearnProgress } from "@/features/learn/lib/progress";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { Button } from "@/components/ui/Button";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -146,6 +148,11 @@ function StudyStepSession({
       : activeCase?.id;
 
   const streak = reviewStreak();
+  // Người chưa học xong phương pháp cơ bản và chưa ôn công thức nào: chỉ đường về Lộ trình.
+  const beginner =
+    !lane.masteredKeys.size &&
+    !Object.keys(lane.study.records).length &&
+    !readLearnProgress().done.includes("s1-topedges");
 
   return (
     <div className="flex flex-col gap-4 max-sm:gap-3 lg:gap-6">
@@ -161,6 +168,14 @@ function StudyStepSession({
             </span>
           ) : null}
           {streak > 1 ? <strong className="font-semibold">{t("study.streak", { days: streak })}</strong> : null}
+        </p>
+      ) : null}
+      {beginner ? (
+        <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-card bg-surface px-4 py-3 text-sm text-muted">
+          <span>{t("study.home.beginnerHint")}</span>
+          <Link href="/learn" className="font-semibold text-primary underline underline-offset-4">
+            {t("study.home.beginnerLink")}
+          </Link>
         </p>
       ) : null}
       {step.family && activeCase ? (
@@ -273,7 +288,7 @@ function StudyStepSession({
                         </span>
                       ) : null}
                     </span>
-                    <span className="text-xs text-muted max-md:hidden short:hidden">{t(item.descKey)}</span>
+                    <span className="text-xs text-muted short:hidden">{t(item.descKey)}</span>
                     {item.family ? (
                       <>
                         <ProgressBar value={percent} className="mt-1 w-full max-md:hidden short:hidden pad:hidden" />

@@ -12,12 +12,14 @@ import { NotationQuiz } from "./NotationQuiz";
 export function LessonBody({
   lesson,
   done,
+  hasNext,
   quizBest,
   onToggle,
   onQuizFinish,
 }: {
   lesson: LearnLesson;
   done: boolean;
+  hasNext: boolean;
   quizBest: number;
   onToggle: () => void;
   onQuizFinish: (score: number) => void;
@@ -74,7 +76,7 @@ export function LessonBody({
         ) : null}
         <Button type="button" variant="soft" onClick={onToggle} aria-pressed={done}>
           {done ? <Check aria-hidden="true" /> : null}
-          {done ? t("learn.path.markUndone") : t("learn.path.markDone")}
+          {done ? t("learn.path.markUndone") : t(hasNext ? "learn.path.markDoneNext" : "learn.path.markDone")}
         </Button>
       </div>
     </div>

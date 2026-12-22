@@ -42,7 +42,7 @@ describe("trang chủ", () => {
     renderWelcome();
     const face = screen.getByRole("navigation", { name: "Khám phá" });
     expect(face.querySelectorAll("a")).toHaveLength(9);
-    expect(screen.getByRole("link", { name: /Học tiếp/ }).getAttribute("href")).toBe("/learn");
+    expect(screen.getByRole("link", { name: /Bắt đầu học/ }).getAttribute("href")).toBe("/learn");
     expect(screen.getByRole("link", { name: /Giải khối/ }).getAttribute("href")).toBe("/learn/solve");
     for (const phase of ["Cross", "F2L", "OLL", "PLL"]) expect(screen.getByText(phase)).toBeTruthy();
   });

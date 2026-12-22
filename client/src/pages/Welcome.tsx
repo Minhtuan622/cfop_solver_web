@@ -1,5 +1,6 @@
 import { formatDate, localeOf } from "@/lib/locale";
 import { useMemo, useState } from "react";
+import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import {
   BookOpenCheck,
@@ -63,10 +64,13 @@ export default function Welcome() {
   const { t, language } = useLanguage();
   const trpc = useTRPC();
   const account = useQuery(trpc.cfopAccount.me.queryOptions(undefined, { retry: false, staleTime: 30_000 }));
+  const [, navigate] = useLocation();
   const [experience, setExperience] = useState<Experience | null>(readExperience);
   const choose = (value: Experience) => {
     writeExperience(value);
     setExperience(value);
+    // Người chưa học bài nào chọn "mới chơi": đưa thẳng vào lộ trình thay vì đứng yên ở trang chủ.
+    if (value === "new" && learn.done === 0) navigate("/learn");
   };
   const fast = experience === "fast";
 
@@ -108,7 +112,7 @@ export default function Welcome() {
     ? { href: "/timer", title: t("welcome.tile.keepTiming"), detail: ao5Text ?? t("welcome.tile.timerEmpty"), tone: "orange", icon: Timer }
     : {
         href: "/learn",
-        title: t("welcome.tile.keepLearning"),
+        title: t(learn.done ? "welcome.tile.keepLearning" : "welcome.tile.startLearning"),
         detail: learn.next ? t(`learn.${learn.next.id}.title`) : t("welcome.tile.learnDone"),
         tone: "orange",
         icon: GraduationCap,
