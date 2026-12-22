@@ -798,7 +798,7 @@ export default function TimerLab() {
             ? "mx-auto h-44 max-w-44 max-md:!h-full max-md:!max-h-64 sm:max-md:!max-h-96 max-md:!max-w-full"
             : scrambleSize === "lg"
               ? "mx-auto h-80 max-w-sm max-md:!h-full max-md:!max-h-64 sm:max-md:!max-h-96 max-md:!max-w-full"
-              : "mx-auto h-40 max-w-40 sm:h-56 sm:max-w-52 max-md:!h-full max-md:!max-h-64 sm:max-md:!max-h-96 max-md:!max-w-full"
+              : "mx-auto h-40 max-w-40 sm:h-56 sm:max-w-52 pad:portrait:!h-80 pad:portrait:!max-w-80 max-md:!h-full max-md:!max-h-64 sm:max-md:!max-h-96 max-md:!max-w-full"
         }
 
       >
@@ -947,10 +947,11 @@ export default function TimerLab() {
                 data-focus-hide
                 className="flex flex-wrap items-center justify-center gap-2"
               >
-                <label className="min-w-0 flex-1 sm:w-32 sm:flex-none">
+                <label className="min-w-0 flex-1 sm:w-40 sm:flex-none">
                   <span className="sr-only">{t("timer.puzzle")}</span>
                   <Select
                     className="rounded-full px-3.5 py-2"
+                    buttonClassName="whitespace-nowrap"
                     value={eventId}
                     onChange={event =>
                       selectTimerEvent(event.target.value as TimerEventId)

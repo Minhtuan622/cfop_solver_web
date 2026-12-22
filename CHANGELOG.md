@@ -304,3 +304,8 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 ## Đợt 70 (#418, 22/12)
 - Ghi nhớ BLD trên điện thoại: bấm tạo ghi nhớ xong thì trang tự cuộn tới phần ghi nhớ.
 - Khung nhập BLD gọn hơn: dòng buffer còn một hàng, bỏ nút "Đặt lại tùy chọn" không liên quan.
+
+## Đợt 74 (22/12)
+- Bấm giờ: ô chọn nội dung không còn gãy "3×3 FMC" thành hai dòng.
+- Máy tính bảng dựng dọc: khối xem trước scramble to hơn.
+- Điện thoại xoay ngang: trang giải bớt tiêu đề và mô tả để khung nhập lên cao hơn.

@@ -928,7 +928,7 @@ export default function Home() {
     <div className={pageGutterClass(!legacy && step === "follow" && hasFollowResult ? "wide" : "default", "pb-24 max-md:pb-2 lg:pb-12")}>
       {legacy ? (
         <>
-      <section className="my-8">
+      <section className="my-8 short:my-2">
         <div className="flex flex-col gap-5">
           <div>
             <div className="mb-3 flex items-center justify-between gap-2">
@@ -937,12 +937,12 @@ export default function Home() {
               </Button>
               <ShareLinkButton url={shareUrl} />
             </div>
-            <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl mb-2">
+            <h1 className="mb-2 text-3xl font-semibold tracking-tight sm:text-4xl short:!text-2xl">
               {solverKind === "bld" && puzzleKind === "333"
                 ? t("home.title.bld")
                 : t("home.title.solve")}
             </h1>
-            <p className="mb-0 text-muted">
+            <p className="mb-0 text-muted short:hidden">
               {puzzleKind !== "333"
                 ? t("home.description.solve")
                 : solverKind === "bld"
