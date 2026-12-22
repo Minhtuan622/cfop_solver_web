@@ -414,3 +414,6 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 
 - Thêm kiểm thử trình duyệt giữ bốn lỗi đã sửa ở phòng thi, sảnh và Thử thách ngày không quay lại.
 - Trình đọc màn hình đọc được khi cả phòng đã nộp và khi scramble đang tải. Đã soát độ tương phản sáng, tối và vùng chạm trên điện thoại, không thấy lỗi.
+
+## Đợt 107 (22/12)
+- Thẻ luyện trên điện thoại gọn lại: hình case nhỏ nằm cạnh tên, hai nút chấm chỉ hiện khi đã dừng đồng hồ, cả thẻ vừa một màn hình.
