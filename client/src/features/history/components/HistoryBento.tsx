@@ -61,12 +61,15 @@ export function HistoryBento({
   valid,
   chart,
   narrow = false,
+  onShowDay,
 }: {
   filtered: SolveHistoryEntry[];
   valid: number[];
   chart: HistoryTrendPoint[];
   /** Nằm trong cột hẹp (bố cục máy tính một màn hình): lưới 6 cột để ô số không bị bóp. */
   narrow?: boolean;
+  /** Bấm "Xem các lượt" ở một ngày trên lịch luyện tập: lọc danh sách theo ngày đó. */
+  onShowDay?: (dayKey: string) => void;
 }) {
   const { t } = useLanguage();
   const best = valid.length ? Math.min(...valid) : null;
@@ -185,7 +188,7 @@ export function HistoryBento({
 
       <RecordJourneyTile entries={filtered} className="col-span-2 lg:col-span-6" />
       <SolveHoursTile entries={filtered} className="col-span-2 lg:col-span-6" />
-      <PracticeCalendarTile createdAt={createdAt} className={cn("col-span-2", narrow ? "lg:col-span-6" : "lg:col-span-12")} />
+      <PracticeCalendarTile createdAt={createdAt} onShowDay={onShowDay} className={cn("col-span-2", narrow ? "lg:col-span-6" : "lg:col-span-12")} />
     </section>
   );
 }

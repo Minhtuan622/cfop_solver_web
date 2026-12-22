@@ -4,7 +4,8 @@ export type PracticeCalendar = { weeks: PracticeDay[][]; activeDays: number; tot
 
 const DAY = 86_400_000;
 
-function localKey(time: number) {
+/** Ngày theo giờ máy dạng YYYY-MM-DD, dùng chung cho lịch và bộ lọc ngày của danh sách. */
+export function localDayKey(time: number) {
   const date = new Date(time);
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
@@ -31,7 +32,7 @@ export function practiceCalendar(createdAt: readonly number[], now: number = Dat
   const counts = new Map<string, number>();
   for (const time of createdAt) {
     if (!Number.isFinite(time)) continue;
-    const key = localKey(time);
+    const key = localDayKey(time);
     counts.set(key, (counts.get(key) ?? 0) + 1);
   }
   const today = startOfLocalDay(now);
@@ -43,7 +44,7 @@ export function practiceCalendar(createdAt: readonly number[], now: number = Dat
   for (let week = 0; week < weekCount; week += 1) {
     const days: PracticeDay[] = [];
     for (let day = 0; day < 7; day += 1) {
-      const key = localKey(cursor);
+      const key = localDayKey(cursor);
       const future = cursor > today;
       const count = future ? 0 : counts.get(key) ?? 0;
       top = Math.max(top, count);
@@ -70,8 +71,8 @@ export function practiceCalendar(createdAt: readonly number[], now: number = Dat
   }
   // Chuỗi hiện tại tính tới hôm nay, hoặc tới hôm qua nếu hôm nay chưa giải.
   let currentRun = 0;
-  let check = counts.has(localKey(today)) ? today : shiftDays(today, -1);
-  while (counts.has(localKey(check))) {
+  let check = counts.has(localDayKey(today)) ? today : shiftDays(today, -1);
+  while (counts.has(localDayKey(check))) {
     currentRun += 1;
     check = shiftDays(check, -1);
   }

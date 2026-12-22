@@ -43,6 +43,7 @@ import {
   HistorySolveRow,
   groupSolvesByDay,
   isSameDay,
+  localDayKey,
   SolveEditDialog,
   filterHistory,
   historyCsv,
@@ -112,6 +113,12 @@ export default function History() {
     () => filterHistory(entries, filter, sessions),
     [entries, filter, sessions]
   );
+  /** Ngày đang lọc từ lịch luyện tập (YYYY-MM-DD theo giờ máy); chỉ danh sách bên dưới lọc theo, các thẻ thống kê vẫn tính theo bộ lọc chung. */
+  const [dayFilter, setDayFilter] = useState<string | null>(null);
+  const listed = useMemo(
+    () => (dayFilter ? filtered.filter(entry => localDayKey(entry.createdAt) === dayFilter) : filtered),
+    [filtered, dayFilter]
+  );
   const valid = useMemo(() => validTimes(filtered), [filtered]);
   const chart = useMemo(() => historyTrend(filtered), [filtered]);
   const phaseChart = useMemo(() => phaseTrend(filtered), [filtered]);
@@ -132,13 +139,13 @@ export default function History() {
   const sidebarDetail = (desktop && !desk) || deskDetail;
   const [selectMode, setSelectMode] = useState(false);
   const collapsed = phone && !listOpen;
-  const visibleEntries = filtered.slice(0, collapsed ? PHONE_PREVIEW_COUNT : visibleCount);
+  const visibleEntries = listed.slice(0, collapsed ? PHONE_PREVIEW_COUNT : visibleCount);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const { openReplay, openAnalysis, dialogs: replayDialogs } = useSolveReplay();
   const groups = useMemo(() => groupSolvesByDay(visibleEntries), [visibleEntries]);
   const activeItem =
-    filtered.find(item => item.id === activeId) ?? (sidebarDetail ? filtered[0] : undefined);
+    listed.find(item => item.id === activeId) ?? (sidebarDetail ? listed[0] : undefined);
   const openSolve = (item: SolveHistoryEntry) => {
     setActiveId(item.id);
     if (!sidebarDetail) setSheetOpen(true);
@@ -155,9 +162,9 @@ export default function History() {
   };
   const showEvent =
     filter.eventFilter === "all" &&
-    new Set(filtered.map(item => normalizeTimerEventId(item.eventId))).size > 1;
+    new Set(listed.map(item => normalizeTimerEventId(item.eventId))).size > 1;
   const allSelected =
-    filtered.length > 0 && filtered.every(item => selectedIds.has(item.id));
+    listed.length > 0 && listed.every(item => selectedIds.has(item.id));
   const changeFilter = (patch: Partial<HistoryFilter>) => {
     setFilter(current => ({ ...current, ...patch }));
     setVisibleCount(HISTORY_PAGE_SIZE);
@@ -178,8 +185,8 @@ export default function History() {
   const toggleVisible = () =>
     setSelectedIds(current => {
       const next = new Set(current);
-      if (allSelected) filtered.forEach(entry => next.delete(entry.id));
-      else filtered.forEach(entry => next.add(entry.id));
+      if (allSelected) listed.forEach(entry => next.delete(entry.id));
+      else listed.forEach(entry => next.add(entry.id));
       return next;
     });
   const exportCsv = () =>
@@ -297,7 +304,18 @@ export default function History() {
 
   const summaryBlock = (
     <div key="summary">
-      <HistoryBento filtered={filtered} valid={valid} chart={chart} narrow={desk} />
+      <HistoryBento
+        filtered={filtered}
+        valid={valid}
+        chart={chart}
+        narrow={desk}
+        onShowDay={key => {
+          setDayFilter(key);
+          setVisibleCount(HISTORY_PAGE_SIZE);
+          setListOpen(true);
+          window.requestAnimationFrame(() => document.getElementById("history-list-heading")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+        }}
+      />
     </div>
   );
   const historyLayout: PageLayoutOptions = {
@@ -322,7 +340,7 @@ export default function History() {
         <OptionsGroup title={t("history.options.filter")}>
           <HistoryFilters filter={filter} tags={tags} sessions={sessions} onChange={changeFilter} inSheet />
         </OptionsGroup>
-        {filtered.length ? (
+        {listed.length ? (
           <OptionsGroup title={t("history.options.select")}>
             <div className="rounded-panel bg-surface-2 px-3.5 py-3">
               <Switch
@@ -379,7 +397,7 @@ export default function History() {
               <div className="mb-3 flex items-center justify-between gap-2 px-2">
                 <h2 id="history-list-heading" className="m-0 font-display text-xl font-bold tracking-tight text-ink">
                   {t("history.listLabel")}{" "}
-                  <span className="ml-1 text-base font-semibold tabular-nums text-muted">{filtered.length}</span>
+                  <span className="ml-1 text-base font-semibold tabular-nums text-muted">{listed.length}</span>
                 </h2>
                 <div className="flex items-center gap-2">
                   <PageOptions layout={historyLayout} open={toolsOpen} onOpenChange={setToolsOpen}>
@@ -387,9 +405,17 @@ export default function History() {
                   </PageOptions>
                 </div>
               </div>
+              {dayFilter ? (
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-panel bg-primary-soft px-3 py-2 text-sm">
+                  <span className="font-medium text-ink">{t("history.dayFilter", { date: `${dayFilter.slice(8, 10)}/${dayFilter.slice(5, 7)}/${dayFilter.slice(0, 4)}` })}</span>
+                  <Button variant="soft" size="sm" type="button" onClick={() => setDayFilter(null)}>
+                    {t("history.dayFilterClear")}
+                  </Button>
+                </div>
+              ) : null}
               <div id="history-tools" className="max-sm:hidden">
               <HistoryFilters filter={filter} tags={tags} sessions={sessions} onChange={changeFilter} />
-              {filtered.length ? (
+              {listed.length ? (
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2 px-2">
                   <div className="flex items-center gap-2">
                     <Checkbox
@@ -412,7 +438,7 @@ export default function History() {
               ) : null}
               </div>
 
-              {filtered.length ? (
+              {listed.length ? (
                 <>
                   {groups.map(group => (
                     <section key={group.key}>
@@ -444,13 +470,13 @@ export default function History() {
                       </ul>
                     </section>
                   ))}
-                  {collapsed && filtered.length > PHONE_PREVIEW_COUNT ? (
+                  {collapsed && listed.length > PHONE_PREVIEW_COUNT ? (
                     <div className="mt-4 flex justify-center">
                       <Button variant="soft" size="sm" type="button" onClick={() => setListOpen(true)}>
-                        {t("history.showAll", { count: filtered.length })}
+                        {t("history.showAll", { count: listed.length })}
                       </Button>
                     </div>
-                  ) : filtered.length > visibleCount ? (
+                  ) : listed.length > visibleCount ? (
                     <div className="mt-5 flex justify-center">
                       <Button
                         variant="soft"
@@ -459,8 +485,8 @@ export default function History() {
                         onClick={() => setVisibleCount(count => count + HISTORY_PAGE_SIZE)}
                       >
                         {t("history.showMore", {
-                          count: Math.min(HISTORY_PAGE_SIZE, filtered.length - visibleCount),
-                          remaining: filtered.length - visibleCount,
+                          count: Math.min(HISTORY_PAGE_SIZE, listed.length - visibleCount),
+                          remaining: listed.length - visibleCount,
                         })}
                       </Button>
                     </div>
