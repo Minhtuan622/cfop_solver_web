@@ -1,17 +1,10 @@
 import { SOLVED_FAST_STATE, stateFromScramble } from "@/lib/fastCube";
-import { normalizeTimerEventId } from "@/lib/timerEvents";
-import { readSolverSettings } from "@/lib/appSettings";
-import { orientForCross, scrambledState, wcaLettersToStudio } from "@/lib/scrambleOrientation";
+import { wcaLettersToStudio } from "@/lib/scrambleOrientation";
 
-export function safeScrambleState(scramble: string, eventId?: string) {
+/** Khối sau khi scramble, cầm U trắng F xanh, theo chữ cái màu của CubeNet. */
+export function safeScrambleState(scramble: string) {
   try {
-    const event = normalizeTimerEventId(eventId);
-    return event === "333bf" || event === "333mbf"
-      ? wcaLettersToStudio(stateFromScramble(scramble))
-      : orientForCross(
-          scrambledState(scramble),
-          readSolverSettings().crossColor
-        );
+    return wcaLettersToStudio(stateFromScramble(scramble));
   } catch {
     return SOLVED_FAST_STATE;
   }

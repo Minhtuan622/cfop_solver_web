@@ -154,7 +154,7 @@ export function exportAo5Image(
     );
     drawMetricCube(
       context,
-      safeScrambleState(entry.input, entry.eventId),
+      safeScrambleState(entry.input),
       cubeX,
       top + 26,
       28,
@@ -259,7 +259,7 @@ export function exportSolveImage(entry: SolveHistoryEntry, language: "vi" | "en"
 
   drawMetricCube(
     context,
-    safeScrambleState(entry.input, entry.eventId),
+    safeScrambleState(entry.input),
     margin,
     448,
     27,

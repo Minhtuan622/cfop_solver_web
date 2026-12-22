@@ -48,7 +48,7 @@ import { stateFromScramble } from "@/lib/fastCube";
 import { SmartCubeStateButton } from "@/features/timer";
 import {
   heldNotationResult,
-  heldSolutionSetup,
+  solutionStage,
   orientForCross,
   scrambledState,
   solutionSetupRotation,
@@ -525,12 +525,16 @@ export default function Home() {
       ? bldResult.initial_state
       : wcaLettersToStudio(bldResult.initial_state)
     : undefined;
-  const stageMoves = useMemo(
-    () => (result ? result.trace.map(step => step.move) : bldMoves),
-    [result, bldMoves]
+  const heldStage = useMemo(
+    () =>
+      result
+        ? solutionStage(result.trace.map(step => step.move), crossColor)
+        : null,
+    [crossColor, result]
   );
-  const stageSetup = result
-    ? heldSolutionSetup(stageMoves, crossColor)
+  const stageMoves = heldStage?.moves ?? bldMoves;
+  const stageSetup = heldStage
+    ? heldStage.setup
     : mode === "scramble"
       ? savedScramble
       : "";
@@ -1086,6 +1090,7 @@ export default function Home() {
                   puzzle="3x3x3"
                   setup={stageSetup}
                   moves={stageMoves}
+                  nativeColors={!result}
                   cursor={cursor}
                   direction={cubeMotion.direction}
                   motionId={cubeMotion.id}

@@ -40,10 +40,7 @@ export function TimerCubeNetDialog({
         <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5 flex justify-center">
           {entry && (
             <CubeNet
-              state={safeScrambleState(
-                entry.input,
-                entry.eventId
-              )}
+              state={safeScrambleState(entry.input)}
             />
           )}
         </div>

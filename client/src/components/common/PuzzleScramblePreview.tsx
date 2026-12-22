@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { LazyPuzzle3DCanvas } from "./LazyPuzzle3DCanvas";
 import { readSolverSettings } from "@/lib/appSettings";
-import { previewSetupAlg } from "@/lib/scrambleOrientation";
+import { solutionSetupRotation } from "@/lib/scrambleOrientation";
 import type { CrossColor } from "@/lib/solverRuntime";
 import { timerPreviewPuzzleId, type TimerEventId } from "@/lib/timerEvents";
 
@@ -11,11 +11,18 @@ export function scramblePreviewSetup(
   eventId: TimerEventId,
   scramble: string,
   crossColor: CrossColor,
-  wcaFrame = false
+  wcaFrame = false,
+  solving = false
 ) {
-  return CFOP_FLIP_EVENTS.has(eventId) && !wcaFrame
-    ? { setup: previewSetupAlg(scramble, crossColor), nativeColors: false }
-    : { setup: scramble, nativeColors: true };
+  // Scramble luôn cầm U trắng, F xanh. Chỉ khi bắt đầu chạy lời giải mới xoay màu cross xuống đáy.
+  const rotation =
+    solving && CFOP_FLIP_EVENTS.has(eventId) && !wcaFrame && scramble.trim()
+      ? solutionSetupRotation(crossColor, "scramble")
+      : "";
+  return {
+    setup: rotation ? `${scramble} ${rotation}` : scramble,
+    nativeColors: true,
+  };
 }
 
 export function puzzleScramblePreviewConfig(
@@ -76,10 +83,17 @@ export function PuzzleScramblePreview({
     () => puzzleScramblePreviewConfig(eventId, scramble),
     [eventId, scramble]
   );
+  const solving = Boolean(setupAlg.trim() || animationAlg?.trim());
   const preview = useMemo(
     () =>
-      scramblePreviewSetup(eventId, scramble, readSolverSettings().crossColor, wcaFrame),
-    [eventId, scramble, wcaFrame]
+      scramblePreviewSetup(
+        eventId,
+        scramble,
+        readSolverSettings().crossColor,
+        wcaFrame,
+        solving
+      ),
+    [eventId, scramble, wcaFrame, solving]
   );
 
   if (!config) return null;
