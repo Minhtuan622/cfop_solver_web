@@ -176,7 +176,7 @@ export default function History() {
   /** Máy tính dùng chuột: bảng tổng quan và danh sách nằm hai cột, mỗi cột tự cuộn, chi tiết lượt giải mở trong hộp riêng. */
   const desk = useDesk();
   const phone = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
-  const layoutPrefs = useLayoutPrefs("history", phone ? HISTORY_PHONE_BLOCKS : HISTORY_LAYOUT_BLOCKS);
+  const layoutPrefs = useLayoutPrefs("history", desktop ? HISTORY_LAYOUT_BLOCKS : HISTORY_PHONE_BLOCKS);
   /** Điện thoại: chỉ hiện vài lượt gần nhất, ai cần xem đủ thì bấm mở. Bộ lọc cũng gập lại. */
   const [listOpen, setListOpen] = useState(false);
   const [toolsOpen, setToolsOpen] = useState(false);

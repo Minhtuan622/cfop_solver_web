@@ -78,7 +78,7 @@ export function CubeFaceNav({
                   {tile.detail ? (
                     <span
                       className={cn(
-                        "mt-1 text-xs font-semibold sm:block sm:truncate sm:text-sm short:!hidden",
+                        "mt-1 text-xs font-semibold sm:line-clamp-2 sm:text-sm short:!hidden",
                         center && !big ? "line-clamp-2 max-sm:hidden" : "hidden"
                       )}
                     >
