@@ -25,6 +25,7 @@ import type {
   RoomStanding,
 } from "../lib/roomTypes";
 import { EmptyState } from "@/components/ui/StudioFeedback";
+import { Badge } from "@/components/ui/Badge";
 
 type Props = {
   eventId: TimerEventId;
@@ -276,9 +277,9 @@ export function RoomSidebar({
           <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 text-base font-semibold tracking-tight sm:px-6">
             {t("rooms.integrity.title")}
             {integrityFlags.length ? (
-              <span className="rounded-full bg-warning-soft px-2.5 py-0.5 text-xs font-semibold text-ink">
+              <Badge tone="warning">
                 {integrityFlags.length}
-              </span>
+              </Badge>
             ) : null}
             <ChevronDown
               aria-hidden="true"

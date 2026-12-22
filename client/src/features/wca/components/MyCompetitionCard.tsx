@@ -14,25 +14,7 @@ import {
   type CompetitionInfo,
   type MyCompetition,
 } from "../lib/myCompetitions";
-
-type Tone = "success" | "primary" | "danger" | "muted" | "warning";
-
-function Badge({ tone, children }: { tone: Tone; children: React.ReactNode }) {
-  return (
-    <span
-      className={cn(
-        "inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold leading-none",
-        tone === "success" && "bg-success-soft text-success",
-        tone === "primary" && "bg-primary-soft text-primary",
-        tone === "danger" && "bg-danger-soft text-danger",
-        tone === "warning" && "bg-warning-soft text-ink",
-        tone === "muted" && "bg-surface-2 text-muted"
-      )}
-    >
-      {children}
-    </span>
-  );
-}
+import { Badge } from "@/components/ui/Badge";
 
 function Fact({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -135,7 +117,7 @@ export function MyCompetitionCard({ entry }: { entry: MyCompetition }) {
             <h3 className="m-0 text-sm font-semibold leading-snug tracking-tight text-ink">{competition.name}</h3>
             <div className="mt-1 flex flex-wrap gap-1.5">
               {competition.cancelledAt ? <Badge tone="danger">{t("wca.status.cancelled")}</Badge> : null}
-              {summary ? <Badge tone="muted">{t("wca.mine.stats", { events: summary.events, rounds: summary.rounds })}</Badge> : null}
+              {summary ? <Badge>{t("wca.mine.stats", { events: summary.events, rounds: summary.rounds })}</Badge> : null}
               {summary && summary.podiums > 0 ? <Badge tone="primary">{t("wca.mine.podiums", { count: summary.podiums })}</Badge> : null}
             </div>
             <p className="mb-0 mt-1.5 text-xs text-muted">
@@ -159,8 +141,8 @@ export function MyCompetitionCard({ entry }: { entry: MyCompetition }) {
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap gap-1.5">
             {!ongoing && reg === "open" ? <Badge tone="success">{t("wca.mine.reg.open")}</Badge> : null}
-            {!ongoing && reg === "notYet" ? <Badge tone="muted">{t("wca.mine.reg.notYet")}</Badge> : null}
-            {!ongoing && reg === "closed" ? <Badge tone="muted">{t("wca.mine.reg.closed")}</Badge> : null}
+            {!ongoing && reg === "notYet" ? <Badge>{t("wca.mine.reg.notYet")}</Badge> : null}
+            {!ongoing && reg === "closed" ? <Badge>{t("wca.mine.reg.closed")}</Badge> : null}
             {competition.cancelledAt ? <Badge tone="danger">{t("wca.status.cancelled")}</Badge> : null}
           </div>
           <h3 className="m-0 mt-2 text-base font-semibold leading-snug tracking-tight text-ink">{competition.name}</h3>

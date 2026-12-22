@@ -41,7 +41,7 @@ describe("CaseScrambleRow", () => {
     render(<CaseScrambleRow eventId="222" scramble="R U R' U'" />);
     expect(screen.getByTestId("case-scramble-text").textContent).toBe("R U R' U'");
     fireEvent.click(screen.getByRole("button", { name: "Scramble để cầm khối luyện" }));
-    fireEvent.click(screen.getByRole("button", { name: "Mở trong Timer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Mở ở Bấm giờ" }));
     expect(navigate).toHaveBeenCalledWith("/timer?event=222&scramble=R+U+R%27+U%27");
     expect(screen.queryByRole("button", { name: "AUF ngẫu nhiên" })).toBeNull();
   });

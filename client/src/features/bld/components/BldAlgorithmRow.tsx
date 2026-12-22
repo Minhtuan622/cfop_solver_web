@@ -6,6 +6,7 @@ import {
   setPreferredAlgorithm,
   type BldProfile,
 } from "../lib/bldProfile";
+import { Badge } from "@/components/ui/Badge";
 
 function algorithmText(
   algorithm: string | undefined,
@@ -60,14 +61,14 @@ export function BldAlgorithmRow({
   return (
     <article className="block px-3 py-2 text-sm even:bg-surface-2">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <span className="inline-flex items-center rounded-full bg-surface-3 px-2 py-0.5 text-[0.65rem] font-semibold leading-none tracking-wide text-ink">
+        <Badge tone="strong">
           {label}
-        </span>
+        </Badge>
         <strong className="font-mono">{exactKey}</strong>
         {generated && !preferred ? (
-          <span className="rounded-full bg-primary-soft px-2 py-0.5 text-[0.65rem] font-semibold leading-none text-primary" title={vi ? "Danh mục chưa có, app tự tính bằng commutator" : "Not in the catalog; generated as a commutator"}>
+          <Badge tone="soft" title={vi ? "Danh mục chưa có, app tự tính bằng commutator" : "Not in the catalog; generated as a commutator"}>
             {vi ? "Tự tính" : "Generated"}
-          </span>
+          </Badge>
         ) : null}
         {missing ? <span className="min-w-0 flex-1 text-xs text-muted">{algorithmText(active, loading, failed, vi)}</span> : null}
         {catalogAlgorithm && (
@@ -94,7 +95,7 @@ export function BldAlgorithmRow({
       </div>
       {!missing ? (
         <p className="mb-0 mt-1 break-words font-mono text-sm leading-snug">
-          {preferred ? <span className="mr-1 rounded-full bg-success px-2 py-0.5 text-[0.65rem] font-semibold text-on-success">Profile</span> : null}
+          {preferred ? <Badge tone="successSolid" className="mr-1">Profile</Badge> : null}
           {preferred ?? active}
         </p>
       ) : null}

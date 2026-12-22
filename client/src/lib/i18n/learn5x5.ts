@@ -39,7 +39,7 @@ export const learnFiveWords: Dictionary = {
     "Yau, Hoya, BLD, L2E drills and speed. Goal: Ao5 under 4 minutes.",
   ],
   "learn.milestone.fiveBasic": [
-    "3 lần giải 5×5 liên tiếp dưới 15 phút (ở Bấm giờ)",
+    "3 lượt giải 5×5 liên tiếp dưới 15 phút (ở Bấm giờ)",
     "3 consecutive 5×5 solves under 15 minutes (in the Timer)",
   ],
   "learn.milestone.fiveSpeed": [
@@ -147,7 +147,7 @@ export const learnFiveWords: Dictionary = {
     "Build X-centres and T-centres separately. The fixed middle centre tells you the colour every face must have, so you can start on any face.",
   ],
   "learn.p5-centers.step3": [
-    "Dùng công thức 3-cycle cho từng loại: mỗi lần đưa ba mảnh sai về đúng chỗ. Chọn công thức tâm X hoặc T tuỳ loại mảnh đang xử lý.",
+    "Dùng công thức 3-cycle cho từng loại: mỗi lần đưa ba mảnh sai về đúng chỗ. Chọn công thức tâm X hoặc T tùy loại mảnh đang xử lý.",
     "Use a 3-cycle for each kind: it moves three wrong pieces into place at a time. Pick the X or T algorithm depending on the kind of piece.",
   ],
   "learn.p5-centers.step4": [

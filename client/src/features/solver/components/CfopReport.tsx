@@ -1,4 +1,5 @@
 import { copyText } from "@/lib/copyText";
+import { MoveChip, moveStateAt } from "@/components/common/MoveChip";
 import { useState } from "react";
 import { toast } from "sonner";
 import {
@@ -10,7 +11,6 @@ import {
   Info,
 } from "@/components/ui/Icon";
 import { IconButton } from "@/components/ui/StudioUI";
-import { Chip } from "@/components/ui/DesignSystem";
 import { simplePhase, useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
 import {
@@ -216,13 +216,13 @@ function CfopPhaseRow({
             {phase.moves.map((move, moveIndex) => {
               const movePosition = phase.start + moveIndex + 1;
               return (
-                <Chip
+                <MoveChip
                   key={`${phase.name}-${movePosition}-${move}`}
-                  active={cursor === movePosition}
+                  state={moveStateAt(movePosition, cursor)}
                   onClick={() => onSelectMove(movePosition)}
                 >
                   {move}
-                </Chip>
+                </MoveChip>
               );
             })}
           </div>

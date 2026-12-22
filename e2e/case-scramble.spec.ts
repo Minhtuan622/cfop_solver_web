@@ -24,7 +24,7 @@ test("lane Roux: case có scramble thật và mở được trong Timer", async 
   expect(withAuf).toContain(scramble);
   await page.getByRole("button", { name: "Tắt AUF" }).click();
 
-  await page.getByRole("button", { name: "Mở trong Timer" }).click();
+  await page.getByRole("button", { name: "Mở ở Bấm giờ" }).click();
   await expect(page).toHaveURL(/\/timer\?event=333&scramble=/);
   await expect(page.getByText(scramble, { exact: false }).first()).toBeVisible({ timeout: 30_000 });
 });

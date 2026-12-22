@@ -81,20 +81,20 @@ describe("Admin", () => {
 
   it("asks before locking the author", () => {
     view();
-    fireEvent.click(screen.getByRole("button", { name: "Khoá tài khoản" }));
-    expect(screen.getByRole("dialog")).toHaveTextContent("Khoá tài khoản Shop Rubik Giá Rẻ?");
+    fireEvent.click(screen.getByRole("button", { name: "Khóa tài khoản" }));
+    expect(screen.getByRole("dialog")).toHaveTextContent("Khóa tài khoản Shop Rubik Giá Rẻ?");
     fireEvent.change(screen.getByLabelText("Lý do (không bắt buộc)"), { target: { value: "Spam" } });
-    fireEvent.click(screen.getAllByRole("button", { name: "Khoá tài khoản" }).at(-1)!);
+    fireEvent.click(screen.getAllByRole("button", { name: "Khóa tài khoản" }).at(-1)!);
     expect(resolve).toHaveBeenCalledWith({ reportId: 7, action: "lock", reason: "Spam" });
   });
 
   it("lists locked accounts and unlocks them", () => {
     state.locked = [{ ...person(9, "Shop Rubik Giá Rẻ", new Date().toISOString()), email: "shop@example.com", lockReason: "Spam" }];
     view();
-    pickView("Tài khoản bị khoá");
+    pickView("Tài khoản bị khóa");
     expect(screen.getByText("shop@example.com")).toBeInTheDocument();
-    expect(screen.getByText(/^Khoá [a-zà-ỹ0-9]/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Mở khoá" }));
+    expect(screen.getByText(/^Khóa [a-zà-ỹ0-9]/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Mở khóa" }));
     expect(unlock).toHaveBeenCalledWith({ accountId: 9 });
   });
 });
