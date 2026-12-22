@@ -656,6 +656,13 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 
 ## Đợt 170 (22/12)
 
+- Xoá một lượt không hỏi nữa vì đã có Hoàn tác (hiện 8 giây), cả ở Bấm giờ; xoá nhiều lượt vẫn hỏi.
+- Cài đặt có đường dẫn tới chỗ sao lưu và khôi phục, mở sẵn bảng Nhập / Xuất.
+- Biểu đồ giai đoạn: thời gian trung bình của Cross, F2L, OLL, PLL nằm cạnh nhau ngay trên các ô chọn.
+- Sửa: nút Hoàn tác trong thông báo nay bấm được khi một bảng đang mở (trước đó điện thoại bấm vào không ăn ở bảng Gần đây).
+
+## Đợt 171 (22/12)
+
 - Bấm giờ: đăng nhập trên máy mới thì lượt và phiên đã đồng bộ hiện ngay, không cần tải lại.
 - Bấm giờ: đổi loại Rubik bằng chuột rồi bấm phím cách thì đồng hồ chạy, ô chọn không còn bật ra làm mất lượt.
 - Bấm giờ: chọn hay tạo phiên trong Tùy chọn xong thì bảng tự đóng.

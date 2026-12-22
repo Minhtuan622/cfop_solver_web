@@ -1,5 +1,6 @@
 import { useRef, type ReactNode } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
+import { keepOpenOnToast } from "./toastLayer";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { cn } from "@/lib/utils";
 
@@ -31,6 +32,7 @@ export function Sheet({
         <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-ink/40" data-testid="sheet-backdrop" />
         <DialogPrimitive.Content
           aria-describedby={undefined}
+          onInteractOutside={keepOpenOnToast}
           onOpenAutoFocus={() => {
             opener.current = document.activeElement as HTMLElement | null;
           }}
