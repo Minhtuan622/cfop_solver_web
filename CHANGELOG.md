@@ -449,5 +449,5 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Câu chỉ dẫn trong bài học ghi "trang Ôn tập" thay cho "tab Ôn tập"; Rubik ảo nhắc chọn Giải có giờ trong Tùy chọn.
 - README tiếng Việt và tiếng Anh sửa phần điều hướng, WCA và Rubik ảo; chụp lại toàn bộ ảnh trong tài liệu.
 
-## Đợt 112 (22/12)
+## Đợt 113 (22/12)
 - Hồ sơ trên máy tính: Học tập và Đồng bộ thành hai dòng gập dưới thẻ tài khoản, Hoạt động hiện ngay dưới biểu đồ.
