@@ -332,7 +332,7 @@ export default function Daily() {
                       <p className="m-0 text-sm text-muted">{t("daily.shared")}</p>
                     ) : (
                       <PendingButton
-                        className={buttonClass("soft", "md")}
+                        variant="soft" size="md"
                         pending={share.isPending}
                         onClick={() => share.mutate({
                           text: t("daily.shareText", { date: shortDateKey(today.data?.dateKey ?? "") }),
@@ -367,7 +367,7 @@ export default function Daily() {
                 <p className="m-0 text-xs text-muted max-lg:hidden coarse:hidden">{t("daily.penaltyKeys")}</p>
                 <div className="flex flex-wrap gap-2">
                   <PendingButton
-                    className={buttonClass("primary", "md")}
+                    variant="primary" size="md"
                     pending={submit.isPending}
                     onClick={() => submit.mutate({ eventId, elapsedMs: pending.elapsedMs, inspectionMs: pending.inspectionMs, penalty: pending.penalty })}
                   >

@@ -73,7 +73,7 @@ export function ProfilePasswordDialog({
           <Button variant="soft" onClick={() => onOpenChange(false)}>
             {t("profile.cancel")}
           </Button>
-          <Button variant="primary" type="submit" form="profile-password-form" disabled={pending}>
+          <Button variant="primary" type="submit" form="profile-password-form" loading={pending}>
             {pending ? t("profile.changePasswordPending") : t("profile.changePassword")}
           </Button>
         </DialogFooter>

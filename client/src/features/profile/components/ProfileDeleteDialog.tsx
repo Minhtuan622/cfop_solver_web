@@ -56,7 +56,7 @@ export function ProfileDeleteDialog({
           <Button variant="soft" onClick={() => onOpenChange(false)}>
             {t("profile.cancel")}
           </Button>
-          <Button variant="primary" type="submit" form="profile-delete-form" disabled={pending}>
+          <Button variant="primary" type="submit" form="profile-delete-form" loading={pending}>
             {pending ? t("profile.deletePending") : t("profile.deleteConfirm")}
           </Button>
         </DialogFooter>

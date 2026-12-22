@@ -128,7 +128,7 @@ export function AvatarCropDialog({
           <Button variant="soft" onClick={onCancel}>
             {t("profile.cancel")}
           </Button>
-          <Button variant="primary" onClick={confirm} disabled={pending || preparing || !image}>
+          <Button variant="primary" onClick={confirm} loading={pending || preparing} disabled={!image}>
             {pending || preparing ? t("profile.avatar.saving") : t("profile.avatar.use")}
           </Button>
         </DialogFooter>
