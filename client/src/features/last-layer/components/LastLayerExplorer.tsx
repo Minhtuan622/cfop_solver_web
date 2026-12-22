@@ -1,4 +1,4 @@
-import { ZBLL_ALTERNATIVES } from "../lib/directCaseCatalogData";
+import { LAST_LAYER_ALTERNATIVES } from "../lib/directCaseCatalogData";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { CatalogExplorer } from "./CatalogExplorer";
 import { CaseDiagramImage } from "./CaseDiagramImage";
@@ -56,7 +56,7 @@ function LastLayerReplayPreview({
 
 function ZbllAlternatives({ caseId }: { caseId: string }) {
   const { t } = useLanguage();
-  const list = ZBLL_ALTERNATIVES[caseId];
+  const list = LAST_LAYER_ALTERNATIVES[caseId];
   if (!list) return null;
   return (
     <div className="w-full text-center">

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { applyFastMoves, invertAlgorithm, SOLVED_FAST_STATE } from "@/lib/fastCube";
-import { ZBLL_ALTERNATIVES } from "./directCaseCatalogData";
-import { ZBLL_CASE_ALIASES } from "./zbllAliases";
+import { LAST_LAYER_ALTERNATIVES } from "./directCaseCatalogData";
+import { LAST_LAYER_CASE_ALIASES } from "./caseAliases";
 import { listLastLayerDirectCases } from "./directCaseCatalog";
 import { ONE_LLL_DIRECT_CASES, ZBLL_DIRECT_CASES } from "./directCaseCatalogData";
 
@@ -62,18 +62,19 @@ describe("bộ ZBLL", () => {
   });
 
   it("công thức khác giải đúng hình của case", () => {
-    const byId = new Map(ZBLL_DIRECT_CASES.map(row => [row.id, row]));
-    for (const [id, list] of Object.entries(ZBLL_ALTERNATIVES))
+    const byId = new Map([...ZBLL_DIRECT_CASES, ...ONE_LLL_DIRECT_CASES].map(row => [row.id, row]));
+    for (const [id, list] of Object.entries(LAST_LAYER_ALTERNATIVES))
       for (const algorithm of list)
         expect(applyFastMoves(applyFastMoves(SOLVED_FAST_STATE, invertAlgorithm(byId.get(id)!.algorithm)), algorithm), `${id}: ${algorithm}`).toBe(SOLVED_FAST_STATE);
   });
 
   it("mã đã gộp trỏ tới case còn lại và vẫn tìm được", () => {
-    const ids = new Set(ZBLL_DIRECT_CASES.map(row => row.id));
-    for (const [from, to] of Object.entries(ZBLL_CASE_ALIASES)) {
+    const ids = new Set([...ZBLL_DIRECT_CASES, ...ONE_LLL_DIRECT_CASES].map(row => row.id));
+    for (const [from, to] of Object.entries(LAST_LAYER_CASE_ALIASES)) {
       expect(ids.has(from)).toBe(false);
       expect(ids.has(to)).toBe(true);
     }
     expect(listLastLayerDirectCases({ family: "zbll", query: "ZBLLAS-004" }).map(row => row.id)).toContain("ZBLLAS-003");
+    expect(listLastLayerDirectCases({ family: "1lll", query: "1LLL-03-009" }).map(row => row.id)).toContain("1LLL-03-008");
   });
 });

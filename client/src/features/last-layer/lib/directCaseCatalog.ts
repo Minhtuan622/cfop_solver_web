@@ -7,12 +7,12 @@
  * (`directCaseCatalogData.ts`, generated from
  * `packages/solver/cfop/src/one_look_data.rs`).
  */
-import { ONE_LLL_DIRECT_CASES, ZBLL_ALTERNATIVES, ZBLL_DIRECT_CASES } from "./directCaseCatalogData";
-import { ZBLL_CASE_ALIASES } from "./zbllAliases";
+import { ONE_LLL_DIRECT_CASES, LAST_LAYER_ALTERNATIVES, ZBLL_DIRECT_CASES } from "./directCaseCatalogData";
+import { LAST_LAYER_CASE_ALIASES } from "./caseAliases";
 
 /** Mã cũ (đã gộp) của từng case, để tìm theo mã cũ vẫn ra. */
 const OLD_IDS = new Map<string, string[]>();
-for (const [from, to] of Object.entries(ZBLL_CASE_ALIASES)) OLD_IDS.set(to, [...(OLD_IDS.get(to) ?? []), from]);
+for (const [from, to] of Object.entries(LAST_LAYER_CASE_ALIASES)) OLD_IDS.set(to, [...(OLD_IDS.get(to) ?? []), from]);
 
 export type LastLayerCatalogCase = {
   id: string;
@@ -87,7 +87,7 @@ function pushCases(
       group !== normalizedGroup
     )
       continue;
-    const extra = [...(ZBLL_ALTERNATIVES[row.id] ?? []), ...(OLD_IDS.get(row.id) ?? [])].join(" ");
+    const extra = [...(LAST_LAYER_ALTERNATIVES[row.id] ?? []), ...(OLD_IDS.get(row.id) ?? [])].join(" ");
     const searchable = `${row.id} ${group} ${row.algorithm} ${extra}`.toUpperCase();
     if (needle && !searchable.includes(needle)) continue;
     rows.push({

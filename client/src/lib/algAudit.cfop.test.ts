@@ -64,11 +64,6 @@ function pairKey(algorithm: string, slot: (typeof F2L_SLOTS)[number]) {
 const KNOWN_OLLCP_TWINS = ["01-1 01-3", "01-4 01-6", "20-1 20-3", "20-3 20-4", "20-4 20-6", "21-1 21-3", "21-4 21-6", "55-4 55-6", "56-4 56-6", "57-1 57-3"]
   .map(pair => pair.split(" ").map(id => `OLLCP-${id}`).join(" = "));
 
-/** Các cặp 1LLL đang trùng thế (cùng một case dưới hai mã). Gộp được cặp nào thì xoá khỏi đây. */
-const KNOWN_1LLL_TWINS = "03-008=03-009 06-003=06-004 07-018=07-019 12-009=12-010 13-002=13-003 13-003=13-004 17-002=17-003 17-007=17-008 18-006=18-007 19-013=19-014 28-003=28-004 28-007=28-008 28-013=28-014 30-001=30-002 30-009=30-010 30-019=30-020 33-001=33-002 33-007=33-008 33-035=33-036 33-037=33-038 34-001=34-002 34-004=34-005 34-006=34-008 34-011=34-012 34-014=34-015 34-022=34-023 34-029=34-030 34-030=34-031 35-003=35-004 38-002=38-003 39-009=39-010 44-003=44-004 45-010=45-011 45-032=45-033 46-006=46-007 46-010=46-011 47-001=47-002 54-005=54-006 55-003=55-004 55-005=55-006 55-007=55-008 55-017=55-018 55-020=55-022 55-033=55-035 55-046=55-047 56-024=56-025 56-028=56-029 57-011=57-013 57-015=57-016 57-022=57-023 57-031=57-032 57-033=57-034"
-  .split(" ")
-  .map(pair => pair.split("=").map(id => `1LLL-${id}`).join(" = "));
-
 describe("kiểm định mọi công thức 3×3", () => {
   it("mọi case tầng cuối giữ nguyên hai tầng đầu", () => {
     const bad = [...CFOP_CATALOG.filter(row => row.family !== "f2l"), ...zbll, ...oneLook]
@@ -108,7 +103,7 @@ describe("kiểm định mọi công thức 3×3", () => {
     expect(duplicates(rows("coll"), cornerKey)).toEqual([]);
     // OLL đối xứng có ít hơn 6 hoán vị góc nên bộ OLLCP có vài cặp trùng thế (hai công thức cho một thế). Không được thêm cặp mới.
     expect(duplicates(rows("ollcp"), llKey)).toEqual(KNOWN_OLLCP_TWINS);
-    expect(duplicates(oneLook, llKey)).toEqual(KNOWN_1LLL_TWINS);
+    expect(duplicates(oneLook, llKey)).toEqual([]);
     expect(duplicates(zbll, llKey)).toEqual([]);
   });
 

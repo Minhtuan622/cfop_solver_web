@@ -48,7 +48,7 @@ import { PhoneCollapse } from "@/components/common/PhoneCollapse";
 import { StudySchedulePanel } from "./StudySchedulePanel";
 import { StudyToolbar, type StudyLane } from "./StudyToolbar";
 import { StudyHome } from "./StudyHome";
-import { ZBLL_CASE_ALIASES } from "../lib/zbllAliases";
+import { LAST_LAYER_CASE_ALIASES } from "../lib/caseAliases";
 import { PageOptions } from "@/components/common/PageOptions";
 import { OptionsGroup, OptionsRow } from "@/components/common/OptionsSheet";
 import {
@@ -213,7 +213,7 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
     const family = params.get("family");
     const id = params.get("case");
     return (family === "zbll" || family === "1lll") && id
-      ? { family: family as "zbll" | "1lll", id: ZBLL_CASE_ALIASES[id] ?? id }
+      ? { family: family as "zbll" | "1lll", id: LAST_LAYER_CASE_ALIASES[id] ?? id }
       : null;
   }, [location]);
   const requestedLane = useMemo(
