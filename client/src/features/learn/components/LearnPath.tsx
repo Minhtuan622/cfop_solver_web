@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Check, ChevronDown, ChevronUp, Target } from "@/components/ui/Icon";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { readSolveHistory } from "@/lib/solveHistory";
+import { formatTimerReadout, readSolveHistory } from "@/lib/solveHistory";
 import { cn } from "@/lib/utils";
 import { PillTabs } from "@/components/ui/DesignSystem";
 import { DESK_QUERY, useDesk } from "@/lib/useDesk";
@@ -240,7 +240,9 @@ export function LearnPath() {
                   {milestone.met
                     ? ` · ${t("learn.path.milestoneMet")}`
                     : isSingleStepMilestone(stage.milestone)
-                      ? ""
+                      ? milestone.currentMs === undefined
+                        ? ""
+                        : ` · ${t("learn.path.milestoneCurrent", { time: formatTimerReadout(milestone.currentMs) })}`
                       : ` · ${t("learn.path.milestoneProgress", {
                           have: milestone.have,
                           need: milestone.need,
@@ -281,7 +283,12 @@ export function LearnPath() {
                           lesson={lesson}
                           done={done}
                           quizBest={progress.quizBest}
-                          onToggle={() => setProgress(value => toggleLesson(value, lesson.id))}
+                          onToggle={() => {
+                            const toggled = toggleLesson(progress, lesson.id);
+                            setProgress(toggled);
+                            const following = done ? null : nextLesson(toggled, track);
+                            if (following) openLesson(following);
+                          }}
                           onQuizFinish={score => setProgress(value => recordQuiz(value, score))}
                         />
                       </div>

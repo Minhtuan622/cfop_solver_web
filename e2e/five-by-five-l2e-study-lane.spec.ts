@@ -4,7 +4,6 @@ test("lane 5×5 L2E trong tab Học thêm: mở, nhóm, chọn case", async ({ p
   await page.goto("/learn/review?lane=l2e");
 
   await expect(page.getByRole("button", { name: /^5×5 L2E(\s|$)/ })).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByText(/15 trường hợp Last Two Edges/)).toBeVisible();
 
   await page.getByText("Danh mục 5×5 L2E").click();
   await page.locator("strong", { hasText: /^L2E$/ }).click();

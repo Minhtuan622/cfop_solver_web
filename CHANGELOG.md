@@ -121,16 +121,19 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Hồ sơ: chọn loại Rubik để xem số lượt, PB, Ao5 và biểu đồ, không còn chỉ tính 3x3. Mục tiêu Ao5 vẫn chỉ so với 3x3.
 - Trang chủ: hiện số liệu của loại đã chọn ở Hồ sơ, chưa giải 3x3 thì hiện loại giải nhiều nhất, có ghi tên loại.
 
+## Đợt 30 (#397, 22/12)
+- Bấm giờ: 3BLD, 4BLD, 5BLD và Multi-BLD không còn đếm 15 giây quan sát (đúng luật WCA).
+- Cài đặt Bấm giờ: tắt được quan sát 15 giây cho các nội dung còn lại.
+- Cài đặt Bấm giờ: chọn giữ tay 0,3 hoặc 0,55 giây rồi thả mới chạy, giữ chưa đủ thì màn hình đỏ và không chạy.
+- Đang giải thì bấm phím nào cũng dừng đồng hồ (Esc vẫn là DNF).
+- Chi tiết Ao5, Ao12, Mo3: nút chép cả average kèm scramble, lượt bị loại nằm trong ngoặc.
+- Chi tiết thành tích không còn hiện số lượt lặp hai lần ("5 5 lượt").
+
 ## Đợt 31 (#396, 22/12)
 - Ôn case: nút chấm ghi rõ bao lâu nữa đến hạn ôn lại.
 - Ôn case trên máy tính: phím 1–4 để chấm, H xem công thức, N đổi case.
 - Ôn case: chấm nhầm thì bấm Hoàn tác.
 - Lộ trình học: bài kiểm tra ký hiệu liệt kê lại các nước đã trả lời sai.
-
-## Đợt 33 (#398, 22/12)
-- Kết quả: chuyển các lượt đã chọn sang một phiên, có Hoàn tác.
-- Kết quả: đang chọn lượt nào thì Xuất CSV chỉ xuất các lượt đó.
-- Kết quả: nút Sao chép trong chi tiết lượt giải, chép thời gian kèm scramble.
 
 ## Đợt 32 (#394, 22/12)
 - Thử thách ngày: nội dung đã giải hôm nay có dấu ✓, kèm dòng "đã giải mấy/13 nội dung".
@@ -140,63 +143,80 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Phòng thi: nộp xong thấy tên những người còn chưa nộp.
 - Phòng thi: nút "Chép bảng điểm".
 
-## Đợt 36 (#394, 22/12)
-- Thử thách ngày: mở lại đúng nội dung bạn chọn lần trước, không luôn về 3x3.
-- Phòng thi: form tạo phòng nhớ nội dung, thể thức và số người lần trước.
-- Phòng thi: dán cả link mời vào ô mã phòng cũng được.
-- Phòng thi: phòng kết thúc hiện bảng kết quả chung cuộc ngay giữa trang (trên điện thoại không còn phải mở ngăn bảng điểm).
-
-## Đợt 40 (#394, 22/12)
-- Thử thách ngày và Phòng thi: trên máy tính bấm phím 1, 2, 3 để chọn OK, +2, DNF cho lượt vừa giải.
-- Thử thách ngày: bảng xếp hạng ngày cho biết bạn cách người đứng đầu bao nhiêu giây.
-- Phòng thi: phòng chưa bắt đầu có nút "Gửi link mời".
-
-## Đợt 44 (#394, 22/12)
-- Phòng thi MBLD: tải lại trang không còn mất lượt đang chờ nhập số khối (trước đây mất và giải lại được).
-- Phòng thi: nhấn Enter để gửi tin trong chat, Shift+Enter để xuống dòng.
-- Sảnh Thi đấu: danh sách "phòng của bạn" chỉ hiện phòng đang thi và 5 phòng gần nhất, bấm để xem hết.
-
-## Đợt 48 (#394, 22/12)
-- Phòng thi: nộp xong thấy ngay thời gian lượt này của những người đã nộp, nhanh xếp trước.
-- Thử thách ngày: giải xong có nút "Luyện lại scramble này".
-- Thử thách ngày: bảng ngày cho biết bạn nhanh hơn bao nhiêu phần trăm người đã giải (khi có từ 4 người).
-
-## Đợt 30 (#397, 22/12)
-- Bấm giờ: 3BLD, 4BLD, 5BLD và Multi-BLD không còn đếm 15 giây quan sát (đúng luật WCA).
-- Cài đặt Bấm giờ: tắt được quan sát 15 giây cho các nội dung còn lại.
-- Cài đặt Bấm giờ: chọn giữ tay 0,3 hoặc 0,55 giây rồi thả mới chạy, giữ chưa đủ thì màn hình đỏ và không chạy.
-- Đang giải thì bấm phím nào cũng dừng đồng hồ (Esc vẫn là DNF).
-- Chi tiết Ao5, Ao12, Mo3: nút chép cả average kèm scramble, lượt bị loại nằm trong ngoặc.
-- Chi tiết thành tích không còn hiện số lượt lặp hai lần ("5 5 lượt").
+## Đợt 33 (#398, 22/12)
+- Kết quả: chuyển các lượt đã chọn sang một phiên, có Hoàn tác.
+- Kết quả: đang chọn lượt nào thì Xuất CSV chỉ xuất các lượt đó.
+- Kết quả: nút Sao chép trong chi tiết lượt giải, chép thời gian kèm scramble.
 
 ## Đợt 34 (#397, 22/12)
 - Bấm giờ: trong Tùy chọn có nút quay lại scramble trước và ô nhập scramble của riêng bạn.
 - Phân tích: Ao5, Ao12, Ao50, Ao100 ghi thêm kỷ lục tốt nhất, ô số lượt ghi thêm thời gian trung bình.
 - Phân tích trên máy tính không còn bị ép cột làm mất số (ví dụ "00:12" thay vì "00:12.00").
 
-## Đợt 38 (#397, 22/12)
-- Bấm giờ: trong Tùy chọn có ô nhập tay thời gian (bấm bằng Stackmat hay đồng hồ ngoài), gõ được 12.34, 1234, 1:02.34 hoặc DNF.
-- Chi tiết Ao5, Ao12 cho biết sau lượt kế average sẽ nằm trong khoảng nào.
+## Đợt 35 (#403, 22/12)
+- Ôn case: dưới tên case hiện số lần đã ôn, thời gian trung bình và số lần quên.
+- Lộ trình học: mốc qua chặng đo bằng thời gian hiện luôn Ao5 hoặc thời gian tốt nhất hiện tại.
+- Lộ trình học: đánh dấu học xong thì tự mở bài kế tiếp.
+- Bài kiểm tra ký hiệu: trả lời bằng phím 1–4.
 
-## Đợt 46 (#397, 22/12)
-- Bấm giờ: đang mở hộp chi tiết hay bảng Tùy chọn thì phím cách, Enter không còn khởi động đồng hồ ở phía sau.
-- Nút "COPY" trong Tùy chọn đổi thành "Chép scramble" và báo khi đã chép.
-- Chép scramble chạy được cả trong trình duyệt của Zalo, Facebook.
+## Đợt 36 (#394, 22/12)
+- Thử thách ngày: mở lại đúng nội dung bạn chọn lần trước, không luôn về 3x3.
+- Phòng thi: form tạo phòng nhớ nội dung, thể thức và số người lần trước.
+- Phòng thi: dán cả link mời vào ô mã phòng cũng được.
+- Phòng thi: phòng kết thúc hiện bảng kết quả chung cuộc ngay giữa trang (trên điện thoại không còn phải mở ngăn bảng điểm).
 
 ## Đợt 37 (#404, 22/12)
 - Kết quả: chọn từ hai lượt cùng loại Rubik thì hiện trung bình và lượt tốt nhất của chúng.
 - Kết quả: giữ Shift bấm ô chọn thứ hai để chọn cả dải.
 - Hồ sơ: bảng PB từng loại Rubik, bấm vào một loại để xem số liệu loại đó.
 
+## Đợt 38 (#397, 22/12)
+- Bấm giờ: trong Tùy chọn có ô nhập tay thời gian (bấm bằng Stackmat hay đồng hồ ngoài), gõ được 12.34, 1234, 1:02.34 hoặc DNF.
+- Chi tiết Ao5, Ao12 cho biết sau lượt kế average sẽ nằm trong khoảng nào.
+
+## Đợt 39 (#403, 22/12)
+- Ôn case: chọn số case muốn ôn mỗi ngày ngay ở Lịch ôn và trong menu ⋯ khi luyện, cho từng bộ.
+- Lịch ôn: bấm vào một ngày để xem case nào đến hạn, bấm tên để mở luôn.
+- Ôn case: nhớ kiểu xem 2D hay 3D.
+
+## Đợt 40 (#394, 22/12)
+- Thử thách ngày và Phòng thi: trên máy tính bấm phím 1, 2, 3 để chọn OK, +2, DNF cho lượt vừa giải.
+- Thử thách ngày: bảng xếp hạng ngày cho biết bạn cách người đứng đầu bao nhiêu giây.
+- Phòng thi: phòng chưa bắt đầu có nút "Gửi link mời".
+
 ## Đợt 41 (#404, 22/12)
 - Kết quả: sao chép các lượt đã chọn thành danh sách chữ kèm trung bình để dán cho bạn bè.
 - Trang chủ: hiện số lượt hôm nay, kèm mục tiêu ngày nếu đã đặt.
 - Hồ sơ: dưới bảng PB có tổng số lượt và tổng thời gian giải.
 
+## Đợt 43 (#403, 22/12)
+- Lộ trình học: chọn tốc độ quay chậm, vừa hoặc nhanh cho khối 3D minh hoạ.
+- Ôn case: khi xem công thức có nút Sao chép.
+- Bài kiểm tra ký hiệu: làm lại riêng các câu đã sai.
+
+## Đợt 44 (#394, 22/12)
+- Phòng thi MBLD: tải lại trang không còn mất lượt đang chờ nhập số khối (trước đây mất và giải lại được).
+- Phòng thi: nhấn Enter để gửi tin trong chat, Shift+Enter để xuống dòng.
+- Sảnh Thi đấu: danh sách "phòng của bạn" chỉ hiện phòng đang thi và 5 phòng gần nhất, bấm để xem hết.
+
 ## Đợt 45 (#404, 22/12)
 - Kết quả: chi tiết lượt giải cho biết chậm hơn PB bao nhiêu, hoặc đó chính là PB.
 - Kết quả: bấm Esc để bỏ chọn các lượt đang chọn.
 - Hồ sơ: bảng PB từng loại Rubik ghi ngày lập PB.
+
+## Đợt 46 (#397, 22/12)
+- Bấm giờ: đang mở hộp chi tiết hay bảng Tùy chọn thì phím cách, Enter không còn khởi động đồng hồ ở phía sau.
+- Nút "COPY" trong Tùy chọn đổi thành "Chép scramble" và báo khi đã chép.
+- Chép scramble chạy được cả trong trình duyệt của Zalo, Facebook.
+
+## Đợt 47 (#403, 22/12)
+- Ôn case: đếm chuỗi ngày ôn liên tiếp, hiện ở trang Luyện và Lịch ôn.
+- Luyện hôm nay: thoát buổi luyện thì có dòng tổng kết số case, số case nhớ và thời gian trung bình.
+
+## Đợt 48 (#394, 22/12)
+- Phòng thi: nộp xong thấy ngay thời gian lượt này của những người đã nộp, nhanh xếp trước.
+- Thử thách ngày: giải xong có nút "Luyện lại scramble này".
+- Thử thách ngày: bảng ngày cho biết bạn nhanh hơn bao nhiêu phần trăm người đã giải (khi có từ 4 người).
 
 ## Đợt 49 (#404, 22/12)
 - Hồ sơ: bảng PB không còn lấy nhầm số nước FMC hay kết quả nhiều khối làm thời gian, và ngày PB là lần lập đầu tiên.
@@ -204,6 +224,13 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Kết quả: sau khi bỏ chọn hết, giữ Shift không còn chọn nhầm cả dải cũ.
 - Trang chủ: thời gian dài thì số liệu xếp hai hàng gọn trên điện thoại.
 - Điện thoại rất hẹp: thanh điều hướng dưới không còn bị cắt mất mục "Thêm".
+
+## Đợt 51 (#403, 22/12)
+- Thư viện công thức: bỏ dòng liệt kê số case, hai nút nhập và xuất tiến độ chuyển vào menu ⋯ trên thẻ case.
+- Ôn case: ô bấm giờ thấp và gọn hơn, dừng giờ xong tự cuộn tới nút chấm mức nhớ.
+- Ôn case: scramble chỉ còn một dòng, sao chép, mở trong Timer và AUF nằm trong menu ⋯.
+- Lịch ôn trên điện thoại: hết lặp tiêu đề.
+- Bài ký hiệu: khối 3D nằm trên các nút ký hiệu.
 
 ## Đợt 53 (#408, 22/12)
 - Kết quả: trên điện thoại, danh sách lượt giải nằm trên cùng.

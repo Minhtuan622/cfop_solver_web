@@ -24,3 +24,14 @@ describe("bài kiểm tra ký hiệu", () => {
     expect(new Set(questions.map(question => question.move)).size).toBeGreaterThan(8);
   });
 });
+
+describe("luyện lại câu sai", () => {
+  it("chỉ hỏi đúng các nước đã sai, mỗi nước một lần", () => {
+    const only = [
+      { face: "R", turn: "ccw" },
+      { face: "U", turn: "half" },
+    ] as const;
+    const questions = buildQuiz(Math.random, 10, only);
+    expect(questions.map(item => item.move).sort()).toEqual(["R'", "U2"]);
+  });
+});

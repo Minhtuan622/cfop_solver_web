@@ -25,7 +25,7 @@ export function sameSpec(a: MoveSpec, b: MoveSpec) {
 }
 
 /** Bài kiểm tra: đưa một ký hiệu, chọn mô tả đúng trong 4 lựa chọn. */
-export function buildQuiz(random: () => number, length: number): QuizQuestion[] {
+export function buildQuiz(random: () => number, length: number, only?: readonly MoveSpec[]): QuizQuestion[] {
   const pick = <T,>(list: readonly T[]) => list[Math.floor(random() * list.length)]!;
   const shuffle = <T,>(list: T[]) => {
     const copy = [...list];
@@ -37,10 +37,12 @@ export function buildQuiz(random: () => number, length: number): QuizQuestion[] 
   };
   const questions: QuizQuestion[] = [];
   let previous = "";
-  while (questions.length < length) {
-    const spec: MoveSpec = { face: pick(FACE_MOVES), turn: pick(TURNS) };
+  // `only`: bài luyện lại, mỗi nước đã sai hỏi đúng một lần theo thứ tự ngẫu nhiên.
+  const fixed = only ? shuffle([...only]) : null;
+  while (questions.length < (fixed ? fixed.length : length)) {
+    const spec: MoveSpec = fixed ? fixed[questions.length]! : { face: pick(FACE_MOVES), turn: pick(TURNS) };
     const move = moveName(spec);
-    if (move === previous) continue;
+    if (!fixed && move === previous) continue;
     previous = move;
     const options: MoveSpec[] = [spec];
     const wrong: MoveSpec[] = [];

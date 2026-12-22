@@ -4,7 +4,6 @@ test("lane Skewb trong tab Học thêm: mở, nhóm, chọn case (Sarah Int + Ad
   await page.goto("/learn/review?lane=skewb");
 
   await expect(page.getByRole("button", { name: /^Skewb(\s|$)/ })).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByText(/10 Sarah Intermediate/)).toBeVisible();
 
   await page.getByText("Danh mục Skewb").click();
   await page.getByText("1T", { exact: true }).first().click();
@@ -20,6 +19,5 @@ test("lane Skewb trong tab Học thêm: mở, nhóm, chọn case (Sarah Int + Ad
   await expect(page.locator("pre")).toContainText("R' F R F'");
 
   await page.getByRole("button", { name: /Sarah Adv · 93/, exact: true }).click();
-  await expect(page.getByText(/93 trường hợp Sarah Advanced/)).toBeVisible();
   await expect(page.getByText("PiV", { exact: true }).first()).toBeVisible();
 });

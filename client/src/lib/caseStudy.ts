@@ -27,7 +27,7 @@ export type CaseStudyState<Family extends string = string> = {
   dailyGoal: number;
 };
 
-export type CaseStudyWeeklyReviewDay = { date: Date; dueCount: number; overdueCount: number; isToday: boolean };
+export type CaseStudyWeeklyReviewDay = { date: Date; dueCount: number; overdueCount: number; isToday: boolean; dueKeys?: string[] };
 
 export type CaseStudyConfig<Families extends readonly [string, ...string[]]> = {
   storageKey: string;
@@ -208,10 +208,10 @@ export function weeklyReviewSchedule(records: Record<string, CaseStudyRecord>, n
   return Array.from({ length: 7 }, (_, index) => {
     const dayStart = start + index * dayMs;
     const dayEnd = dayStart + dayMs;
-    const dueCount = values.filter(record =>
+    const due = values.filter(record =>
       index === 0 ? record.dueAt < dayEnd : record.dueAt >= dayStart && record.dueAt < dayEnd,
-    ).length;
+    );
     const overdueCount = index === 0 ? values.filter(record => record.dueAt < start).length : 0;
-    return { date: new Date(dayStart), dueCount, overdueCount, isToday: index === 0 };
+    return { date: new Date(dayStart), dueCount: due.length, overdueCount, isToday: index === 0, dueKeys: due.map(record => record.key) };
   });
 }
