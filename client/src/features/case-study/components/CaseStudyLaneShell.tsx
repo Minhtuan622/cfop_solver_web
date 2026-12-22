@@ -1,5 +1,6 @@
 import { ViewPicker, viewGroup } from "@/components/common/ViewPicker";
-import type { ReactNode } from "react";
+import { useContext, useEffect, useRef, type ReactNode } from "react";
+import { ToolbarSetContext } from "./ToolbarSetContext";
 import { StatusFeedback } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { StudySchedulePanel } from "@/features/last-layer/components/StudySchedulePanel";
@@ -63,6 +64,36 @@ export function CaseStudyLaneShell<Family extends string>({
     onExport: () => download(backupFileName, exportBackup()),
   };
 
+  const sendToToolbar = useContext(ToolbarSetContext);
+  const setGroup = setPicker
+    ? viewGroup(
+        setPicker.label,
+        setPicker.value,
+        setPicker.options.map(option => ({
+          ...option,
+          heading: option.label.split(" · ")[0],
+        })),
+        value => {
+          setPicker.onChange(value);
+          lane.resetActiveCase();
+        }
+      )
+    : null;
+  const latestGroup = useRef(setGroup);
+  latestGroup.current = setGroup;
+  const setSignature = setPicker
+    ? JSON.stringify([setPicker.label, setPicker.value, setPicker.options])
+    : "";
+  useEffect(() => {
+    if (!sendToToolbar || !latestGroup.current) return;
+    sendToToolbar({
+      ...latestGroup.current,
+      onChange: next => latestGroup.current?.onChange(next),
+    });
+    return () => sendToToolbar(null);
+  }, [sendToToolbar, setSignature]);
+  const ownPicker = setPicker && !sendToToolbar;
+
   return (
     <StudyBackupContext.Provider value={backup}>
     <div>
@@ -74,7 +105,7 @@ export function CaseStudyLaneShell<Family extends string>({
         className="hidden"
         aria-label={t("study.importProgress")}
       />
-      {setPicker ? (
+      {ownPicker ? (
         <ViewPicker
           groups={[
             viewGroup(setPicker.label, setPicker.value, setPicker.options, value => {
@@ -93,7 +124,7 @@ export function CaseStudyLaneShell<Family extends string>({
         </div>
       ) : null}
 
-      <div className={`grid grid-cols-12 gap-4 sm:gap-6 ${setPicker ? "mt-3 sm:mt-4" : ""}`}>
+      <div className={`grid grid-cols-12 gap-4 sm:gap-6 ${ownPicker ? "mt-3 sm:mt-4" : ""}`}>
         <div className="col-span-12">{casePanel}</div>
         <div className="col-span-12">
           <PhoneCollapse title={t("study.scheduleLabel")} summary={t("study.schedule.dueSummary", { count: lane.weeklyTotal })}>

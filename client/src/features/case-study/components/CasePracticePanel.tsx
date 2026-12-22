@@ -184,11 +184,11 @@ export function CasePracticePanel<Case extends { name: string; algorithm: string
                 />
 
                 <div className="mt-4">
-                  <p className="mb-2 text-sm text-muted">
-                    {lastElapsed === null
-                      ? t("study.stopToGrade")
-                      : `${t("study.result")} · ${formatTimerReadout(lastElapsed)}`}
-                  </p>
+                  {lastElapsed === null ? null : (
+                    <p className="mb-2 text-sm text-muted">
+                      {`${t("study.result")} · ${formatTimerReadout(lastElapsed)}`}
+                    </p>
+                  )}
                   {lastElapsed !== null ? <GradeButtons intervalDays={record?.intervalDays ?? 0} onGrade={onGrade} /> : null}
                   <p className="mb-0 mt-3 text-xs text-muted coarse:hidden">{t("study.shortcuts")}</p>
                 </div>

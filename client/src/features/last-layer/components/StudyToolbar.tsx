@@ -1,5 +1,9 @@
 import type { ReactNode } from "react";
-import { ViewPicker, viewGroup } from "@/components/common/ViewPicker";
+import {
+  ViewPicker,
+  viewGroup,
+  type ViewGroup,
+} from "@/components/common/ViewPicker";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { LaneProgressMap } from "../lib/studyLaneProgress";
@@ -26,6 +30,8 @@ export type StudyToolbarProps = {
   progress?: LaneProgressMap;
   view: "train" | "library";
   onViewChange: (view: "train" | "library") => void;
+  /** Lựa chọn bộ công thức của lane đang mở (điện thoại). */
+  setGroup?: ViewGroup | null;
   /** Mục thêm trong bảng tùy chọn (nhập, xuất tiến độ). */
   children?: (close: () => void) => ReactNode;
 };
@@ -42,6 +48,7 @@ export function StudyToolbar({
   progress = {},
   view,
   onViewChange,
+  setGroup,
   children,
 }: StudyToolbarProps) {
   const { t } = useLanguage();
@@ -96,6 +103,8 @@ export function StudyToolbar({
       groups.push(viewGroup(t("study.laneLabel"), lane, activeGroup.lanes.map(id => ({ value: id, label: t(STUDY_LANE_LABEL_KEYS[id]) })), onLaneChange));
     }
   }
+
+  if (view === "library" && setGroup) groups.push(setGroup);
 
   return (
     <div>
