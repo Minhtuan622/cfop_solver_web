@@ -3,6 +3,7 @@ import { Camera, Check, RotateCcw, ScanLine, X } from "@/components/ui/Icon";
 import { IconButton } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { buttonClass } from "@/components/ui/Button";
+import { Badge } from "@/components/ui/Badge";
 
 const ORDER = ["U", "R", "F", "D", "L", "B"] as const;
 type Face = (typeof ORDER)[number];
@@ -198,9 +199,9 @@ export function CameraScanner({
                 ))}
               </div>
             </div>
-            <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold leading-none tracking-wide bg-ink text-surface absolute top-0 left-0 m-2">
+            <Badge tone="ink" className="gap-1 absolute top-0 left-0 m-2">
               FACE {currentFace}
-            </span>
+            </Badge>
           </div>
         )}
         <div

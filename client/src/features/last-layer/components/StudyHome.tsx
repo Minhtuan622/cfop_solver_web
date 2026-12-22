@@ -19,6 +19,7 @@ import {
 } from "../lib/studyPath";
 import { CaseDiagramImage } from "./CaseDiagramImage";
 import { StudyPracticeCard } from "./StudyPracticeCard";
+import { Badge } from "@/components/ui/Badge";
 
 export type StudyHomeProps = {
   onOpenLibrary: () => void;
@@ -184,15 +185,15 @@ function StudyStepSession({
                 {fresh ? t("study.home.startLabel") : t("study.home.nextLabel")}
               </span>
               {nextIsReview ? (
-                <span className="inline-flex items-center rounded-full bg-warning-soft px-2.5 py-0.5 text-xs font-semibold text-warning">
+                <Badge tone="warning">
                   {plan.overdueDays >= 1
                     ? t("study.home.overdue", { days: plan.overdueDays })
                     : t("study.home.dueToday")}
-                </span>
+                </Badge>
               ) : (
-                <span className="inline-flex items-center rounded-full bg-primary-soft px-2.5 py-0.5 text-xs font-semibold text-primary">
+                <Badge tone="soft">
                   {t("study.home.new")}
-                </span>
+                </Badge>
               )}
             </div>
             <h2 className="text-xl font-semibold leading-tight tracking-tight text-ink sm:text-3xl lg:text-4xl">

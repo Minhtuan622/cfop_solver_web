@@ -9,6 +9,7 @@ import { useState } from "react";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { reviewStreak } from "@/features/case-study/reviewStreak";
 import { DAILY_GOAL_CHOICES } from "@/features/case-study/dailyGoal";
+import { Badge } from "@/components/ui/Badge";
 
 export type StudySchedulePanelProps = {
   schedule: WeeklyReviewDay[];
@@ -67,14 +68,14 @@ export function StudySchedulePanel({
             </h2>
           </div>
           {phone ? null : (
-            <span className="inline-flex items-center rounded-full bg-surface-3 px-2.5 py-1 text-xs font-semibold text-ink">
+            <Badge tone="strong">
               {totalDue} {t("study.due")}
-            </span>
+            </Badge>
           )}
           {streak > 1 ? (
-            <span className="inline-flex items-center rounded-full bg-success-soft px-2.5 py-1 text-xs font-semibold text-success">
+            <Badge tone="success">
               {t("study.streak", { days: streak })}
-            </span>
+            </Badge>
           ) : null}
         </div>
 

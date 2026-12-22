@@ -518,3 +518,7 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Trang xem lại lượt giải: hai nút chung một hàng trên điện thoại, bỏ khung lệch màu quanh khối và dòng lặp dưới tiêu đề.
 
 
+
+## Đợt 144 (22/12)
+
+- Nhãn trạng thái (đang diễn ra, đã huỷ, mới, đã thuộc, phạt…) và ô số liệu ở hồ sơ WCA, phân tích video dùng chung một component, cùng một cỡ ở mọi trang.

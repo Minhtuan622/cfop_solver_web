@@ -15,6 +15,7 @@ import {
   toIsoDate,
   type WcaCompetition,
 } from "../lib/wcaCalendar";
+import { Badge } from "@/components/ui/Badge";
 
 export function WcaCompetitionRow({
   competition,
@@ -80,14 +81,14 @@ export function WcaCompetitionRow({
         {ongoing || cancelled ? (
           <div className="mt-1 flex flex-wrap gap-1.5">
             {ongoing && !featured ? (
-              <span className="inline-flex items-center rounded-full bg-success-soft px-2 py-0.5 text-xs font-semibold text-success">
+              <Badge tone="success">
                 {t("wca.ongoing")}
-              </span>
+              </Badge>
             ) : null}
             {cancelled ? (
-              <span className="inline-flex items-center rounded-full bg-danger-soft px-2 py-0.5 text-xs font-semibold text-danger">
+              <Badge tone="danger">
                 {competitionStatusLabel(competition.status, t)}
-              </span>
+              </Badge>
             ) : null}
           </div>
         ) : null}

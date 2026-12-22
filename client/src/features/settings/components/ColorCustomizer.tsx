@@ -11,6 +11,7 @@ import {
   isDefaultColors,
   presetColors,
 } from "@/lib/themeColors";
+import { Badge } from "@/components/ui/Badge";
 
 type ColorField = "primary" | "accent";
 
@@ -118,12 +119,12 @@ export function ColorCustomizer() {
         <Button type="button" size="sm" variant="outline">
           {t("settings.colors.previewOutline")}
         </Button>
-        <span className="rounded-full bg-primary-soft px-3 py-1 text-xs font-semibold text-primary">
+        <Badge tone="soft">
           {t("settings.colors.previewChip")}
-        </span>
-        <span className="rounded-full bg-accent-soft px-3 py-1 text-xs font-semibold text-accent">
+        </Badge>
+        <Badge tone="accent">
           {t("settings.colors.previewChip")}
-        </span>
+        </Badge>
       </div>
 
       {isDefaultColors(colors) ? null : (

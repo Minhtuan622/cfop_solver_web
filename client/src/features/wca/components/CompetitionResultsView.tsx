@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { flagEmoji } from "../lib/wcaCalendar";
 import { formatAttempt, formatResultCell } from "../lib/myCompetitions";
 import { isPodiumRound, podiumRows, type ResultRound, type ResultRow } from "../lib/explore";
+import { Badge } from "@/components/ui/Badge";
 
 const MEDAL_TONE = ["bg-warning-soft text-ink", "bg-surface-3 text-ink", "bg-primary-soft text-ink"];
 
@@ -27,7 +28,7 @@ function Person({ row }: { row: Pick<ResultRow, "name" | "wcaId"> }) {
 
 function RecordTag({ value }: { value: string | null }) {
   if (!value) return null;
-  return <span className="ml-1 rounded-full bg-danger-soft px-1.5 py-0.5 text-xs font-bold text-danger">{value}</span>;
+  return <Badge tone="danger" className="ml-1">{value}</Badge>;
 }
 
 function Podium({ eventId, round }: { eventId: string; round: ResultRound }) {

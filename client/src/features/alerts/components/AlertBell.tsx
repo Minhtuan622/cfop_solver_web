@@ -10,6 +10,7 @@ import { alertText, daysUntilStart, type AlertEvent } from "../../../../../share
 import { notificationHref, notificationSentence, type NotificationItem } from "../../../../../shared/notifications";
 import { useAlertFeed } from "../lib/useAlerts";
 import { useAlertAccountLink, useCommunityNotifications } from "../lib/useCommunityNotifications";
+import { Badge } from "@/components/ui/Badge";
 
 // Hộp cài đặt chỉ tải khi mở, để thanh điều hướng không kéo theo Select/Checkbox ở lần tải đầu.
 const AlertSettingsDialog = lazy(() =>
@@ -40,7 +41,7 @@ function AlertRow({ event, unread, inMenu, onNavigate }: { event: AlertEvent; un
         <span className="flex min-w-0 flex-col gap-0.5">
           <span className="flex items-center gap-2 text-sm font-semibold text-ink">
             {text.title}
-            {unread ? <span className="rounded-full bg-primary px-1.5 py-0.5 text-xs font-semibold text-on-primary">{t("alerts.new")}</span> : null}
+            {unread ? <Badge tone="primary">{t("alerts.new")}</Badge> : null}
           </span>
           <span className="text-sm text-muted">{text.body}</span>
           <span className="text-xs text-muted">{relativeTime(event.createdAt, language)}</span>
