@@ -1,3 +1,4 @@
+import { SwitchTrack } from "./SwitchTrack";
 import {
   type ReactNode,
 } from "react";
@@ -81,14 +82,7 @@ export function Switch({
           disabled={disabled}
           onChange={event => onChange(event.target.checked)}
         />
-        <span
-          className="absolute inset-0 rounded-full bg-surface-3 transition peer-checked:bg-primary peer-focus-visible:ring-4 peer-focus-visible:ring-primary/20 peer-disabled:opacity-50"
-          aria-hidden="true"
-        />
-        <span
-          className="absolute left-0.5 h-5 w-5 rounded-full bg-white transition-transform peer-checked:translate-x-5"
-          aria-hidden="true"
-        />
+        <SwitchTrack checked={checked} className="peer-focus-visible:ring-4 peer-focus-visible:ring-primary/20 peer-disabled:opacity-50" />
       </label>
       <label
         htmlFor={id}

@@ -6,7 +6,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
 import { wcaEventShortName } from "@/lib/wcaEvents";
 import { cn } from "@/lib/utils";
-import { buildIcs, downloadTextFile, type IcsEvent } from "../lib/ics";
+import { downloadFile } from "@/lib/browserDownload";
+import { buildIcs, type IcsEvent } from "../lib/ics";
 import { formatClock, formatDayHeading } from "../lib/myCompetitions";
 import { groupActivitiesByDay, parseActivityCode, type CompetitionSchedule } from "../lib/explore";
 import { EmptyState } from "@/components/ui/StudioFeedback";
@@ -103,7 +104,7 @@ export function ScheduleView({ competitionId, personal }: { competitionId: strin
           end: item.endTime,
           location: [item.roomName, item.venueName].filter(Boolean).join(", "),
         }));
-    downloadTextFile(`${competitionId}.ics`, buildIcs(events, competitionId), "text/calendar;charset=utf-8");
+    downloadFile(`${competitionId}.ics`, "text/calendar;charset=utf-8", buildIcs(events, competitionId));
   };
   const days = groupActivitiesByDay(top);
   return (

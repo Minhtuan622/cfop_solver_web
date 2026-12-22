@@ -1,4 +1,4 @@
-import { copyText } from "@/lib/copyText";
+import { useCopy } from "@/lib/useCopy";
 import { useMemo, useState } from "react";
 import { useLocation } from "wouter";
 import { Check, Copy, Dices, MoreHorizontal, Timer } from "@/components/ui/Icon";
@@ -28,7 +28,7 @@ export function CaseScrambleRow({ eventId, scramble, timerScramble }: CasePracti
   const [, navigate] = useLocation();
   const [auf, setAuf] = useState(false);
   const [roll, setRoll] = useState(0);
-  const [copied, setCopied] = useState(false);
+  const { copied, copy } = useCopy();
   const [menuOpen, setMenuOpen] = useState(false);
   const canAuf = eventId === "333";
   const text = useMemo(
@@ -36,14 +36,7 @@ export function CaseScrambleRow({ eventId, scramble, timerScramble }: CasePracti
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [scramble, auf, canAuf, roll]
   );
-  const copy = async () => {
-    if (!(await copyText(text))) {
-      window.prompt(t("caseScramble.manual"), text);
-      return;
-    }
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1_500);
-  };
+  const copyScramble = () => void copy(text, t("caseScramble.manual"));
   return (
     <div className="mt-3 flex items-center gap-2 rounded-xl bg-surface-2 py-2 pl-3 pr-2" data-testid="case-scramble">
       <div className="min-w-0 flex-1">
@@ -70,7 +63,7 @@ export function CaseScrambleRow({ eventId, scramble, timerScramble }: CasePracti
           <OptionsRow
             icon={copied ? <Check /> : <Copy />}
             label={copied ? t("caseScramble.copied") : t("caseScramble.copy")}
-            onClick={() => void copy()}
+            onClick={() => copyScramble()}
           />
           <OptionsRow
             icon={<Timer />}

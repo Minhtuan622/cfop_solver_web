@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useTabFlag } from "@/lib/useTabFlag";
 import { Link, useLocation } from "wouter";
 import type { TimerCompletion } from "@/components/common/SolveTimer";
+import { buttonClass } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import {
   PendingButton,
@@ -47,7 +48,6 @@ import { LeaderboardTeaser } from "@/features/competition/components/Leaderboard
 import { useLanguage } from "@/contexts/LanguageContext";
 import { findRematch } from "../../../shared/roomRematch";
 import { cn } from "@/lib/utils";
-import { buttonClass } from "@/components/ui/Button";
 import { requestSignIn } from "@/lib/signInRequest";
 import { ClipboardCheck, BoxArrowRight, Swords, Trash2, UserPlus, Bluetooth } from "@/components/ui/Icon";
 import { InviteFriendsDialog } from "@/features/community";
@@ -475,7 +475,7 @@ export default function Rooms() {
             {active && room.canStartRound && !draft && !(submitted && submittedCount >= playerCount) && (room.roundLimit === null || active.sequence < room.roundLimit) ? (
               <PendingButton
                 type="button"
-                className={buttonClass("soft", "sm")}
+                variant="soft" size="sm"
                 pending={start.isPending}
                 onClick={() => start.mutate({ code })}
               >
@@ -489,7 +489,7 @@ export default function Rooms() {
             ) : room.isHost && room.room.status === "finished" && room.room.format !== "free" ? (
               <PendingButton
                 type="button"
-                className={buttonClass("soft", "sm")}
+                variant="soft" size="sm"
                 pending={rematch.isPending}
                 onClick={() => rematch.mutate({ code })}
               >

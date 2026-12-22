@@ -1,3 +1,4 @@
+import { ErrorNote } from "@/components/ui/ErrorNote";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { OptionsRow } from "@/components/common/OptionsSheet";
@@ -70,9 +71,9 @@ export function SmartCubeStateButton({
           }}
         />
         {error ? (
-          <span role="alert" className="px-1 text-sm text-danger">
+          <ErrorNote as="span" className="px-1">
             {error}
-          </span>
+          </ErrorNote>
         ) : null}
       </>
     );
@@ -91,9 +92,9 @@ export function SmartCubeStateButton({
         {busy ? t("timer.ble.connecting") : t("home.smartCubeRead")}
       </Button>
       {error ? (
-        <span role="alert" className="text-sm text-danger">
+        <ErrorNote as="span">
           {error}
-        </span>
+        </ErrorNote>
       ) : null}
     </>
   );

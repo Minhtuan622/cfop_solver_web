@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { TimerCompletion } from "@/components/common/SolveTimer";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { LastLayerCatalogCase } from "@/lib/solverRuntime";
@@ -211,9 +211,7 @@ export function useCaseStudyLane<Case extends LastLayerCatalogCase, StudyRecord 
     });
   }, [reviewedToday, study.dailyGoal, queue.length, masteredCount, catalog.length, onStatsChange]);
 
-  const onImport = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
+  const onImport = async (file: File) => {
     try {
       const restored = store.importStudy(JSON.parse(await file.text()));
       setStudy(restored.state);
@@ -222,8 +220,6 @@ export function useCaseStudyLane<Case extends LastLayerCatalogCase, StudyRecord 
       setCelebrated(false);
     } catch {
       setImportError(t("study.importError"));
-    } finally {
-      event.target.value = "";
     }
   };
 

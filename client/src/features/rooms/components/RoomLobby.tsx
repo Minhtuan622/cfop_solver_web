@@ -1,3 +1,4 @@
+import { ErrorNote } from "@/components/ui/ErrorNote";
 import { useState } from "react";
 import { Link } from "wouter";
 import { ChevronDown, ChevronRight, Swords } from "@/components/ui/Icon";
@@ -104,7 +105,7 @@ export function RoomLobby({
                 placeholder="ABC123"
               />
             </Field>
-            <PendingButton className={`${buttonClass("primary", "md")} mb-px shrink-0`} pending={joinPending}>
+            <PendingButton variant="primary" size="md" className="mb-px shrink-0" pending={joinPending}>
               {t("rooms.lobby.join")}
             </PendingButton>
           </form>
@@ -220,7 +221,7 @@ export function RoomLobby({
                 </Field>
               </div>
             </details>
-            <PendingButton className={`${buttonClass("soft", "md")} mt-4`} pending={createPending}>
+            <PendingButton variant="soft" size="md" className="mt-4" pending={createPending}>
               {t("rooms.lobby.create")}
             </PendingButton>
           </form>
@@ -288,7 +289,7 @@ export function RoomLobby({
         )}
       </section>
 
-      {error ? <div className="max-lg:order-4 lg:col-span-12 rounded-panel bg-danger-soft px-4 py-3 text-sm text-ink">{error}</div> : null}
+      {error ? <ErrorNote boxed as="div" className="max-lg:order-4 lg:col-span-12">{error}</ErrorNote> : null}
     </div>
   );
 }

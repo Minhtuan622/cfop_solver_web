@@ -1,3 +1,4 @@
+import { ErrorNote } from "@/components/ui/ErrorNote";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/FormControls";
@@ -83,7 +84,7 @@ export function BldLetterSchemeEditor({ scheme, onSave }: { scheme: LetterScheme
                 );
               })}
             </div>
-            {error ? <p role="alert" className="mt-2 text-sm text-danger">{t(`bld.scheme.${error}`)}</p> : null}
+            {error ? <ErrorNote className="mt-2">{t(`bld.scheme.${error}`)}</ErrorNote> : null}
           </section>
         );
       })}

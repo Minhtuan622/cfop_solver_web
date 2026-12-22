@@ -1,9 +1,10 @@
+import { FilePicker } from "@/components/common/FilePicker";
 import { useStoredStudyReload } from "@/lib/useStoredStudyReload";
 import { downloadJson } from "@/lib/browserDownload";
 import { Download, FileUp } from "@/components/ui/Icon";
 import { PageHeader, StatusFeedback } from "@/components/ui/StudioUI";
 import type { TimerCompletion } from "@/components/common/SolveTimer";
-import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { StudySidebar } from "./StudySidebar";
@@ -398,9 +399,7 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
   useEffect(() => {
     if (reviewedToday >= study.dailyGoal) setCelebrated(true);
   }, [reviewedToday, study.dailyGoal]);
-  const onImport = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
+  const onImport = async (file: File) => {
     try {
       const restored = importLastLayerStudy(JSON.parse(await file.text()));
       setStudy(restored.state);
@@ -409,8 +408,6 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
       setCelebrated(false);
     } catch {
       setImportError(t("study.importError"));
-    } finally {
-      event.target.value = "";
     }
   };
 
@@ -437,13 +434,7 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
 
   const needsBackup = studyView === "library" && studyLane === "lastLayer";
   const backupInput = needsBackup ? (
-              <input
-                ref={backupRef}
-                onChange={onImport}
-                accept="application/json,.json"
-                type="file"
-                className="hidden"
-              />
+              <FilePicker ref={backupRef} accept="application/json,.json" label={t("study.importProgress")} onFile={onImport} />
   ) : null;
 
   const backupMenu =

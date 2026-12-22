@@ -65,7 +65,7 @@ export function ProfileSyncCard({
           className="w-full"
           type="button"
           onClick={onSync}
-          disabled={pending}
+          loading={pending}
           >
           {pending
             ? t("profile.syncPending")

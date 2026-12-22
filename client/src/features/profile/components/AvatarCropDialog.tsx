@@ -1,3 +1,4 @@
+import { ErrorNote } from "@/components/ui/ErrorNote";
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/StudioDialog";
@@ -119,16 +120,16 @@ export function AvatarCropDialog({
             />
           </label>
           {message ? (
-            <p role="alert" className="m-0 w-full rounded-panel bg-danger-soft px-4 py-3 text-sm text-ink">
+            <ErrorNote boxed className="w-full">
               {message}
-            </p>
+            </ErrorNote>
           ) : null}
         </div>
         <DialogFooter>
           <Button variant="soft" onClick={onCancel}>
             {t("profile.cancel")}
           </Button>
-          <Button variant="primary" onClick={confirm} disabled={pending || preparing || !image}>
+          <Button variant="primary" onClick={confirm} loading={pending || preparing} disabled={!image}>
             {pending || preparing ? t("profile.avatar.saving") : t("profile.avatar.use")}
           </Button>
         </DialogFooter>

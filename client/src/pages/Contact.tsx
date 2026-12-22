@@ -154,7 +154,7 @@ export default function Contact() {
             />
           </Field>
           <div className="flex flex-wrap gap-2">
-            <Button type="submit" variant="primary" disabled={mail.isPending} icon={<Send aria-hidden="true" />}>
+            <Button type="submit" variant="primary" loading={mail.isPending} icon={<Send aria-hidden="true" />}>
               {t("contact.submit")}
             </Button>
           </div>

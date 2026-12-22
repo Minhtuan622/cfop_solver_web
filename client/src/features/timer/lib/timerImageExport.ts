@@ -1,3 +1,4 @@
+import { downloadUrl } from "@/lib/browserDownload";
 import { formatDate, localeOf } from "@/lib/locale";
 import { CUBE_COLORS, CUBE_FALLBACK_COLOR } from "@/features/puzzle-3d/lib/cubeColors";
 import { exportPalette, type ExportPalette } from "./exportPalette";
@@ -194,10 +195,7 @@ export function exportAo5Image(
   context.fillStyle = palette.muted;
   context.font = "600 21px monospace";
   context.fillText(t("timer.exportFooter"), margin, canvas.height - 54);
-  const link = document.createElement("a");
-  link.download = `cfop-ao5-${Date.now()}.png`;
-  link.href = canvas.toDataURL("image/png");
-  link.click();
+  downloadUrl(`cfop-ao5-${Date.now()}.png`, canvas.toDataURL("image/png"));
 }
 export function exportSolveImage(entry: SolveHistoryEntry, language: "vi" | "en") {
   const width = 1080;
@@ -303,9 +301,6 @@ export function exportSolveImage(entry: SolveHistoryEntry, language: "vi" | "en"
   );
   context.textAlign = "left";
 
-  const link = document.createElement("a");
-  link.download = `cfop-solve-${Date.now()}.png`;
-  link.href = canvas.toDataURL("image/png");
-  link.click();
+  downloadUrl(`cfop-solve-${Date.now()}.png`, canvas.toDataURL("image/png"));
 }
 

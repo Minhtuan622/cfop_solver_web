@@ -708,6 +708,24 @@ Soát lỗi Safari trên iPhone bằng cách đọc mã (chưa thử trên Safar
 - Bộ nhớ trình duyệt đầy chỉ bỏ đúng số lượt cần để ghi được (trước đây bỏ cả một phần mười), và không làm lượt trên mây mất theo.
 - Có mạng lại thì gửi ngay phần chưa đồng bộ.
 
+
+## Đợt 175 (22/12)
+
+Gom các phần điều khiển dùng ở nhiều trang về một chỗ, mỗi nhóm có test chặn viết riêng lại.
+
+- Nút sao chép, tải file xuống, chọn file để nhập, nút đang chờ, dòng báo lỗi và công tắc bật/tắt giờ dùng chung một thành phần.
+- Nhìn thấy được: nút gửi đang chờ có vòng quay, công tắc trong bảng Bố cục cùng màu với công tắc ở Cài đặt, khung báo lỗi ở Kết quả và phòng thi được đọc màn hình đọc lên.
+- Hộp xác nhận, ô chọn thả xuống và menu Tùy chọn đã dùng chung từ trước, không phải sửa.
+
+## Đợt 176 (22/12)
+
+Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
+
+- Giải trước nửa đêm (giờ Việt Nam) mà bấm Nộp sau nửa đêm: trước đây bị ghi vào ngày mới dù giải scramble của ngày cũ. Giờ tính cho ngày cũ nếu nộp trong 10 phút, quá hạn thì báo rõ và không ghi nhầm.
+- Đăng xuất rồi vào tài khoản khác trên cùng máy: web bỏ dữ liệu đã nhớ của người trước, không còn hiện kết quả của họ cho người sau. Nút đã chia sẻ cũng tính riêng từng tài khoản.
+- Mất kết nối cơ sở dữ liệu lúc nộp không còn bị báo thành "bạn đã nộp". Đã nộp ở máy khác thì trang hiện kết quả đó thay vì kẹt ở nút Nộp.
+- Phòng thi: hai máy cùng nộp một lượt thì máy sau nhận đúng câu "đã nộp".
+
 ## Đợt 178 (22/12)
 
 - Skewb: vẽ lại đúng cả 103 hình case và mô phỏng 3D (trước đây công thức ký hiệu Sarah bị đọc như ký hiệu WCA); sửa một công thức gõ sai.

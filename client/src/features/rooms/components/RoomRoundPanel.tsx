@@ -1,3 +1,4 @@
+import { ErrorNote } from "@/components/ui/ErrorNote";
 import { useEffect, useRef } from "react";
 import { PuzzleScramblePreview } from "@/components/common/PuzzleScramblePreview";
 import {
@@ -17,7 +18,7 @@ import type { TimerEventId } from "@/lib/timerEvents";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { PendingSolve, RoomActiveRound } from "../lib/roomTypes";
 import { Input } from "@/components/ui/FormControls";
-import { Button, buttonClass } from "@/components/ui/Button";
+import { Button } from "@/components/ui/Button";
 import { Check } from "@/components/ui/Icon";
 import { formatSolveTime } from "@/lib/solveHistory";
 import type { SolveDraft } from "@/lib/solveDraft";
@@ -245,7 +246,7 @@ export function RoomRoundPanel({
       {canStart && (freePlay || hasNextRound) ? (
         <PendingButton
           type="button"
-          className={`${buttonClass("primary", "md")} mt-4`}
+          variant="primary" size="md" className="mt-4"
           pending={startPending}
           onClick={onStartRound}
         >
@@ -257,7 +258,7 @@ export function RoomRoundPanel({
   const submitNote = submitPaused ? (
     <p role="status" className="mb-0 mt-3 text-sm text-ink">{t("rooms.round.offline")}</p>
   ) : submitError ? (
-    <p role="alert" className="mb-0 mt-3 rounded-panel bg-danger-soft px-4 py-3 text-sm text-ink">{submitError}</p>
+    <ErrorNote boxed className="mb-0 mt-3">{submitError}</ErrorNote>
   ) : null;
   const draftBox = draft ? (
     <div className="rounded-card bg-surface px-6 py-8 text-center">
@@ -273,7 +274,7 @@ export function RoomRoundPanel({
         ))}
       </div>
       <p className="m-0 mt-2 text-xs text-muted max-lg:hidden coarse:hidden">{t("daily.penaltyKeys")}</p>
-      <PendingButton type="button" className={`${buttonClass("primary", "md")} mt-4`} pending={submitPending} onClick={onSubmitDraft}>
+      <PendingButton type="button" variant="primary" size="md" className="mt-4" pending={submitPending} onClick={onSubmitDraft}>
         {t("daily.submit")}
       </PendingButton>
       {submitNote}
@@ -316,7 +317,7 @@ export function RoomRoundPanel({
           <div className="mt-8 flex flex-wrap justify-center gap-2 short:mt-3">
             <PendingButton
               type="button"
-              className={buttonClass("primary", "lg")}
+              variant="primary" size="lg"
               pending={startPending}
               onClick={onStartRound}
             >
@@ -325,7 +326,7 @@ export function RoomRoundPanel({
             {currentRound && !freePlay ? (
               <PendingButton
                 type="button"
-                className={buttonClass("success", "lg")}
+                variant="success" size="lg"
                 pending={finishPending}
                 onClick={onFinish}
               >
@@ -400,7 +401,7 @@ export function RoomRoundPanel({
             </p>
             <PendingButton
               type="button"
-              className={buttonClass("primary", "md")}
+              variant="primary" size="md"
               pending={submitPending}
               onClick={onSubmitMultiBlind}
             >

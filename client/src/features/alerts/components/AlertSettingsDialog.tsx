@@ -1,3 +1,4 @@
+import { ErrorNote } from "@/components/ui/ErrorNote";
 import { useMemo } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/Button";
@@ -52,7 +53,7 @@ function CommunitySection() {
           label={t(`alerts.community.toggle.${toggle}`)}
         />
       ))}
-      {save.isError ? <p role="alert" className="text-sm text-danger">{t("alerts.community.saveFailed")}</p> : null}
+      {save.isError ? <ErrorNote>{t("alerts.community.saveFailed")}</ErrorNote> : null}
     </Section>
   );
 }
@@ -199,7 +200,7 @@ export function AlertSettingsDialog({
               </div>
             )}
             {signedIn && push.status === "on" ? <p className="text-xs text-muted">{t("alerts.push.community")}</p> : null}
-            {push.error ? <p role="alert" className="text-sm text-danger">{errorMessage(push.error, t)}</p> : null}
+            {push.error ? <ErrorNote>{errorMessage(push.error, t)}</ErrorNote> : null}
           </Section>
         </div>
         <DialogFooter>
