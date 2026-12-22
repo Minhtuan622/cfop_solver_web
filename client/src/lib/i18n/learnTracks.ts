@@ -412,7 +412,7 @@ export const learnTrackWords: Dictionary = {
   ],
   "learn.p4-bld.step6": [
     "Mở lời giải mẫu: mỗi giai đoạn có một dòng Ghi nhớ liệt kê các cặp ô theo thứ tự thực hiện. Tập đọc dòng đó rồi nhắm mắt làm lại từng 3-cycle.",
-    "Open the sample solution: every stage has a Memo line listing the pairs of positions in execution order. Practise reading that line, then redo each 3-cycle blindfolded.",
+    "Open the sample solution: every stage has a Memo line listing the pairs of positions in execution order. Practise reading that line, then redo each 3-cycle with your eyes closed.",
   ],
   "learn.alg.bldParity": ["Đổi hai góc và hai wing; dùng khi số hoán vị góc lẻ.", "Swaps two corners and two wings; use it when the corner permutation is odd."],
   "learn.p4-parity-review.title": ["Luyện parity", "Drill parity"],

@@ -95,7 +95,7 @@ const LESSONS: Record<string, Lesson> = {
       ["Old Pochmann (OP) chạy mỗi lần một công thức đổi hai mảnh: mảnh ở buffer và mảnh ở một ô chọn trước. Với cạnh, T-perm đổi cạnh UR (buffer) với cạnh UL.", "Old Pochmann (OP) runs one swap at a time: the piece in the buffer and the piece at a chosen spot. For edges the T-perm swaps the UR edge (buffer) with the UL edge."],
       ["Một chữ = setup đưa ô đích về UL, chạy T-perm, rồi hoàn lại setup. Setup phải không làm hỏng các mảnh đã giải.", "One letter = a setup that brings the target to UL, the T-perm, then the setup undone. The setup must not disturb pieces already solved."],
       ["T-perm cũng đổi hai góc, nên mỗi chữ cạnh đổi một cặp góc. Nếu số chữ cạnh là số lẻ, các góc bị lệch và bạn gặp parity (bài sau).", "The T-perm also swaps two corners, so each edge letter swaps one corner pair. With an odd number of edge letters the corners end up off and you face parity (next lessons)."],
-      ["Luyện từng chữ trên khối ảo ở Giải Rubik để quen các setup trước khi bịt mắt.", "Practise single letters on the virtual cube in Solve until the setups feel natural, before blindfolding."],
+      ["Luyện từng chữ trên khối ảo ở Giải Rubik để quen các setup trước khi giải BLD thật.", "Practise single letters on the virtual cube in Solve until the setups feel natural, before a real BLD solve."],
     ],
   },
   "bf-op-corners": {
@@ -172,7 +172,7 @@ const LESSONS: Record<string, Lesson> = {
     steps: [
       ["Mỗi cặp ô trong chuỗi là một 3-cycle: buffer, ô thứ nhất, ô thứ hai. Công thức là commutator đã học ở Reduction, bọc bởi một chuỗi chuẩn bị.", "Every pair of spots in a chain is one 3-cycle: buffer, first, second. The formula is a commutator from Reduction wrapped in a setup."],
       ["Thứ tự gợi ý: parity trước (nếu cần), wing, góc rồi xoắn góc, cuối cùng là tâm.", "A suggested order: parity first (if needed), then wings, corners and corner twists, and centres last."],
-      ["Thử các 3-cycle wing và tâm bên dưới trên khối 4×4 ảo trước khi dùng chúng khi bịt mắt.", "Try the wing and centre 3-cycles below on the virtual 4×4 before using them blindfolded."],
+      ["Thử các 3-cycle wing và tâm bên dưới trên khối 4×4 ảo trước khi dùng chúng trong BLD.", "Try the wing and centre 3-cycles below on the virtual 4×4 before using them in BLD."],
     ],
   },
   "b4-parity": {
@@ -237,7 +237,7 @@ const LESSONS: Record<string, Lesson> = {
     title: ["Luật Multi-Blind", "Multi-Blind rules"],
     summary: ["Giải nhiều khối BLD trong một lượt; điểm là số khối đúng trừ số khối sai.", "Solve several cubes BLD in one attempt; score is solved minus unsolved."],
     steps: [
-      ["Bạn chọn số khối cần thử (ít nhất hai), ghi nhớ tất cả, rồi bịt mắt giải lần lượt. Thi đấu theo định dạng Best of 1, 2 hoặc 3 (WCA 9b5).", "You choose how many cubes to attempt (at least two), memorise all of them, then solve blindfolded one after another. Rounds are Best of 1, 2 or 3 (WCA 9b5)."],
+      ["Bạn chọn số khối cần thử (ít nhất hai), ghi nhớ tất cả, rồi giải BLD lần lượt. Thi đấu theo định dạng Best of 1, 2 hoặc 3 (WCA 9b5).", "You choose how many cubes to attempt (at least two), memorise all of them, then solve them BLD one after another. Rounds are Best of 1, 2 or 3 (WCA 9b5)."],
       ["Điểm = số khối giải đúng trừ số khối sai. Hiệu nhỏ hơn 0, hoặc chỉ đúng một khối, là DNF (WCA 9f12c).", "Score = cubes solved minus cubes unsolved. A difference below 0, or only one cube solved, is a DNF (WCA 9f12c)."],
       ["Điểm bằng nhau thì thời gian ngắn hơn thắng, rồi đến ít khối sai hơn. Thời gian được cắt xuống giây nguyên (WCA 9f2).", "Equal scores are decided by the shorter time, then by fewer unsolved cubes. Times are truncated to whole seconds (WCA 9f2)."],
       ["Giới hạn thời gian phụ thuộc số khối (khoảng mười phút mỗi khối, tối đa một giờ). Đọc điều H của Quy định WCA để biết con số hiện hành.", "The time limit depends on the number of cubes (about ten minutes per cube, up to one hour). Read article H of the WCA Regulations for the current figures."],
