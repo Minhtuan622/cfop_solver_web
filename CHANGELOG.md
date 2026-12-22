@@ -128,3 +128,9 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Phòng thi: giải xong được chọn OK, +2 hoặc DNF rồi mới nộp (trước đây nộp ngay); nếu scramble mới mở trước khi bấm nộp thì lượt đó tự được nộp.
 - Phòng thi: nộp xong thấy tên những người còn chưa nộp.
 - Phòng thi: nút "Chép bảng điểm".
+
+## Đợt 36 (#PR, 22/12)
+- Thử thách ngày: mở lại đúng nội dung bạn chọn lần trước, không luôn về 3x3.
+- Phòng thi: form tạo phòng nhớ nội dung, thể thức và số người lần trước.
+- Phòng thi: dán cả link mời vào ô mã phòng cũng được.
+- Phòng thi: phòng kết thúc hiện bảng kết quả chung cuộc ngay giữa trang (trên điện thoại không phải mở ngăn bảng điểm).
