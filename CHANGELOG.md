@@ -306,7 +306,7 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Thẻ luyện: nút 3D/2D giống hệt ở các khung xem khối khác.
 - Điện thoại: tiêu đề trang Học canh trái như các trang khác; ô chọn bộ công thức đủ rộng, không còn bị cắt chữ.
 
-## Đợt 79 (22/12)
+## Đợt 79 (#422, 22/12)
 - Điện thoại xoay ngang: bảng xem trước công thức trong Thư viện hiện lại khối 3D (trước để trống), nút 3D/2D nằm bên cạnh.
 - Điện thoại xoay ngang: hình case và khối trong thẻ luyện, bài học nhỏ lại cho vừa màn hình.
 - Nền sáng: nút xem lại ở góc khối 3D đã nhìn thấy được (trước là chữ trắng trên nền sáng).
