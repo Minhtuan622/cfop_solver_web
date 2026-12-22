@@ -19,11 +19,13 @@ export async function createCompetitionRematch(sourceRoomId: number, code: strin
   const db = await requireDb();
   const source = (await db.select().from(cfopCompetitionRooms).where(eq(cfopCompetitionRooms.id, sourceRoomId)).limit(1))[0];
   if (!source) throw new Error("Source room not found");
-  const members = await db.select({ accountId: cfopCompetitionMembers.accountId, role: cfopCompetitionMembers.role }).from(cfopCompetitionMembers).where(eq(cfopCompetitionMembers.roomId, sourceRoomId));
+  const members = await db.select({ accountId: cfopCompetitionMembers.accountId, role: cfopCompetitionMembers.role, removedAt: cfopCompetitionMembers.removedAt }).from(cfopCompetitionMembers).where(eq(cfopCompetitionMembers.roomId, sourceRoomId));
   await db.insert(cfopCompetitionRooms).values({ code, name: rematchRoomName(source.name), hostAccountId: source.hostAccountId, maxPlayers: source.maxPlayers, format: source.format, eventId: source.eventId, multiBlindCubes: source.multiBlindCubes });
   const room = (await db.select().from(cfopCompetitionRooms).where(eq(cfopCompetitionRooms.code, code)).limit(1))[0];
   if (!room) throw new Error("Rematch creation did not return a row");
-  if (members.length) await db.insert(cfopCompetitionMembers).values(members.map((member) => ({ roomId: room.id, accountId: member.accountId, role: member.role })));
+  // Người đã bị loại khỏi phòng cũ không được đưa sang phòng đấu lại.
+  const kept = members.filter((member) => !member.removedAt);
+  if (kept.length) await db.insert(cfopCompetitionMembers).values(kept.map((member) => ({ roomId: room.id, accountId: member.accountId, role: member.role })));
   return room;
 }
 

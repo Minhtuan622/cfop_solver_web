@@ -123,6 +123,16 @@ describe("competition router", () => {
     expect(createCompetitionRematch).toHaveBeenCalledWith(room.id, expect.any(String));
   });
 
+  it("chủ phòng tính lượt không rời được phòng, người khác rời được", async () => {
+    vi.mocked(findCompetitionRoomByCode).mockResolvedValue({ ...room, status: "active" });
+    vi.mocked(findCompetitionMember).mockResolvedValue({ id: 3, roomId: room.id, accountId: 1, role: "player", joinedAt: new Date(), lastSeen: new Date() });
+    await expect(appRouter.createCaller(ctx).competition.leave({ code: room.code })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    expect(leaveCompetitionRoom).not.toHaveBeenCalled();
+    const guest = { ...ctx, cfopAccount: { ...ctx.cfopAccount, id: 2 } } as unknown as TrpcContext;
+    await appRouter.createCaller(guest).competition.leave({ code: room.code });
+    expect(leaveCompetitionRoom).toHaveBeenCalledWith(room.id, 2);
+  });
+
   it("trả lịch sử phòng đã kết thúc với thứ hạng cuối của thành viên", async () => {
     const finishedRoom = { ...room, status: "finished" as const, currentRound: 5 };
     vi.mocked(listFinishedCompetitionRoomsForAccount).mockResolvedValue([{ room: finishedRoom, joinedAt: new Date() }]);

@@ -54,7 +54,7 @@ export function LeaderboardHome() {
         title={t("competition.leaderboard.title")}
         description={t("competition.leaderboard.lead")}
       />
-      <div className="mt-3 grid gap-6 sm:mt-8 sm:gap-8 lg:grid-cols-12 lg:items-start">
+      <div className="mt-3 grid grid-cols-1 gap-6 sm:mt-8 sm:gap-8 lg:grid-cols-12 lg:items-start">
         <section className="rounded-card bg-surface p-4 sm:p-6 lg:col-span-8">
           {account && players.length && !leaderboardQuery.isLoading && !leaderboardQuery.isError ? (
             mine ? (
@@ -109,7 +109,7 @@ export function LeaderboardHome() {
             <EmptyState compact title={t("competition.emptyTitle")} description={t("competition.emptyDetail")} />
           )}
         </section>
-        <div className="grid items-start gap-4 md:grid-cols-2 lg:col-span-4 lg:grid-cols-1">
+        <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 lg:col-span-4 lg:grid-cols-1">
           <SectionCard
             title={t("competition.myHistory.title")}
             description={undefined}
