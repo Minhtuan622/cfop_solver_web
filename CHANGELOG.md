@@ -502,5 +502,5 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 
 - Kết quả trực tiếp toàn màn hình: trên laptop, máy tính bảng và điện thoại ngang các lượt giải không còn đè chồng lên nhau, bảng tự thu nhỏ cho vừa màn.
 
-## Đợt 135 (22/12)
+## Đợt 135 (#460, 22/12)
 - Thời gian chặng và chênh lệch giờ cắt xuống phần trăm giây như WCA (trước có chỗ làm tròn lên), thống nhất giữa Kết quả, Bấm giờ, Daily và Rubik ảo.
