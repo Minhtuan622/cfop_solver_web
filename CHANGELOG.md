@@ -518,3 +518,6 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Trang xem lại lượt giải: hai nút chung một hàng trên điện thoại, bỏ khung lệch màu quanh khối và dòng lặp dưới tiêu đề.
 
 
+
+## Đợt 137 (22/12)
+- Phòng thi đấu: khi không tải được tài khoản thì hiện lỗi kèm nút "Thử lại", thay vì khung chờ mãi và gọi máy chủ liên tục.
