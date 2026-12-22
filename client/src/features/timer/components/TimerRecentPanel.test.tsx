@@ -111,12 +111,12 @@ describe("mốc phá kỷ lục ao5 ở màn bấm giờ", () => {
 
   it("hiện mốc lượt kế cần đạt dưới Ao5", () => {
     stats(entries);
-    expect(screen.getByText("Dưới 14.00 là PB")).toBeInTheDocument();
+    expect(screen.getByText("Dưới 13.99 là PB")).toBeInTheDocument();
   });
 
   it("từ một phút trở lên thì dùng câu ngắn để không xuống dòng trên điện thoại", () => {
     stats(entries.map(entry => ({ ...entry, elapsedMs: entry.elapsedMs + 120_000 })));
-    expect(screen.getByText("PB < 02:14.00")).toBeInTheDocument();
+    expect(screen.getByText("PB < 02:13.99")).toBeInTheDocument();
     expect(screen.queryByText(/^Dưới/)).toBeNull();
   });
 
@@ -132,7 +132,7 @@ describe("mốc phá kỷ lục ao5 ở màn bấm giờ", () => {
     const many = [10_000, ...Array.from({ length: 10 }, () => 11_000), ...Array.from({ length: 12 }, () => 12_000)].map((ms, index) => solve(`q${index}`, ms));
     stats(many);
     const ao12 = screen.getByText("Ao12").closest("button") as HTMLElement;
-    expect(within(ao12).getByText("Dưới 11.00 là PB")).toBeInTheDocument();
+    expect(within(ao12).getByText("Dưới 10.95 là PB")).toBeInTheDocument();
   });
 });
 

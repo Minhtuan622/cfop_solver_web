@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from "vitest";
-import { readLastLayerStudy, writeLastLayerStudy } from "./lastLayerStudy";
+import { readLastLayerStudy, readMasteredCaseKeys, writeLastLayerStudy } from "./lastLayerStudy";
 
 const STORE = "cfop-last-layer-study-v1";
 
@@ -59,5 +59,20 @@ describe("lastLayerStudy: normalization on read", () => {
     const study = readLastLayerStudy();
     expect(study.dailyGoal).toBe(20);
     expect(study.records.kept?.group).toBe("AS");
+  });
+
+  it("chuyển tiến độ của case ZBLL đã gộp sang case giữ lại", () => {
+    const records = {
+      "zbll:ZBLLAS-003": record("zbll:ZBLLAS-003", { id: "ZBLLAS-003", attempts: 5, lastReviewedAt: 1 }),
+      "zbll:ZBLLAS-004": record("zbll:ZBLLAS-004", { id: "ZBLLAS-004", attempts: 2, lastReviewedAt: 2, intervalDays: 7 }),
+    };
+    localStorage.setItem(STORE, JSON.stringify({ records }));
+    localStorage.setItem("cfop-studio-mastered-last-layer-v1", JSON.stringify(["zbll:ZBLLAS-004", "zbll:ZBLLAS-003", "zbll:ZBLLAS-016"]));
+    const study = readLastLayerStudy();
+    expect(Object.keys(study.records)).toEqual(["zbll:ZBLLAS-003"]);
+    expect(study.records["zbll:ZBLLAS-003"]).toMatchObject({ id: "ZBLLAS-003", attempts: 5, intervalDays: 7, lastReviewedAt: 2 });
+    expect([...readMasteredCaseKeys()]).toEqual(["zbll:ZBLLAS-003", "zbll:ZBLLAS-015"]);
+    writeLastLayerStudy(study);
+    expect(readLastLayerStudy().records).toEqual(study.records);
   });
 });
