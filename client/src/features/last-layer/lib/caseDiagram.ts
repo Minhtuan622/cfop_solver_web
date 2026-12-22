@@ -355,9 +355,39 @@ export function f2lSlotOf(id: string): keyof typeof F2L_VIEW {
   return (suffix ?? "FR") as keyof typeof F2L_VIEW;
 }
 
+/**
+ * Sticker nào của một case F2L được tô màu: tâm, cặp góc-cạnh cần ghép, cross và
+ * ba cặp đã xong. Mảnh tầng cuối để xám, vì màu của chúng không liên quan tới case.
+ * Đọc theo màu tâm nên công thức có nước rộng (tâm bị xoay) vẫn đúng.
+ */
+export function f2lShownStickers(state: string, id: string): Set<number> {
+  const centre = (face: FaceLetter) => state[FACE_ORDER.indexOf(face) * 9 + 4]!;
+  const [front, side] = f2lSlotOf(id).split("") as [FaceLetter, FaceLetter];
+  const slot = [centre(front), centre(side)];
+  const pair = [slot, [...slot, centre("D")]].map(colors => colors.sort().join(""));
+  const pieces = new Map<string, Sticker[]>();
+  for (const item of cubeStickers(3)) {
+    const [a, b, c, d] = item.corners;
+    const key = [0, 1, 2]
+      .map(axis => Math.round((a[axis]! + b[axis]! + c[axis]! + d[axis]!) / 4 - item.normal[axis]! * 0.5))
+      .join(",");
+    pieces.set(key, [...(pieces.get(key) ?? []), item]);
+  }
+  const shown = new Set<number>();
+  pieces.forEach(stickers => {
+    const colors = stickers.map(item => state[item.index]!);
+    const solved =
+      !colors.includes(centre("U")) && stickers.every(item => state[item.index] === centre(item.face));
+    if (stickers.length === 1 || solved || pair.includes([...colors].sort().join("")))
+      stickers.forEach(item => shown.add(item.index));
+  });
+  return shown;
+}
+
 export function f2lSvg(state: string, id: string): string {
+  const shown = f2lShownStickers(state, id);
   return cubeViewsSvg(state, 3, [F2L_VIEW[f2lSlotOf(id)] ?? "UFR"], {
-    muteSolved: true,
+    mute: index => !shown.has(index),
   });
 }
 

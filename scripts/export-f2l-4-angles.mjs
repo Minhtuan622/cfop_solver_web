@@ -15,6 +15,15 @@ const SLOTS = [
   { key: "Back Left", group: "BL", idSuffix: "-BL", nameSuffix: " · BL" },
 ];
 
+// Công thức trên trang nguồn làm hỏng cross hoặc slot khác (caseDiagram.test.ts bắt được),
+// thay bằng công thức của slot FR quay sang đúng slot.
+const FIXES = {
+  "F2L-17-FL": "y' R U2 R' U' R U R' y",
+  "F2L-25-BR": "y U' R' F R F' R U R' y'",
+  "F2L-26-BL": "y2 U R U' R' F R' F' R y2",
+  "F2L-35-BL": "y2 U' R U R' U F' U' F y2",
+};
+
 const rows = [];
 for (const item of algs) {
   const num = String(item.num).padStart(2, "0");
@@ -22,7 +31,7 @@ for (const item of algs) {
     rows.push({
       id: `F2L-${num}${slot.idSuffix}`,
       group: slot.group,
-      algorithm: item[slot.key],
+      algorithm: FIXES[`F2L-${num}${slot.idSuffix}`] ?? item[slot.key],
       num,
     });
   }
@@ -36,7 +45,8 @@ const literal = row =>
 const output = `/**
  * Generated from https://cubingapp.com/algorithms/F2L — do not hand-edit.
  * F2L 4 slot angles (the 41 F2L cases performed in FR / FL / BR / BL),
- * with the algorithms as published on the source page.
+ * with the algorithms as published on the source page, except the four listed in
+ * the export script whose published version breaks the cross or another slot.
  * Regenerate with: node scripts/export-f2l-4-angles.mjs
  */
 import type { CfopCaseRow } from "./cfopCatalogData";
