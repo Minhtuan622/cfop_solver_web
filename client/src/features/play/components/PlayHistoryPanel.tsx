@@ -4,6 +4,13 @@ import { PenaltyBadge } from "@/components/ui/Badge";
 import { IconButton, StatTile } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { playEffectiveTime, playStats, type PlayHistoryEntry } from "../lib/playHistory";
+import {
+  formatPlayTime,
+  playEffectiveTime,
+  playStats,
+  type PlayHistoryEntry,
+} from "../lib/playHistory";
+import { EmptyState } from "@/components/ui/StudioFeedback";
 
 export function PlayHistoryPanel({
   entries,
@@ -47,9 +54,7 @@ export function PlayHistoryPanel({
       </div>
 
       {entries.length === 0 ? (
-        <p className="mb-0 mt-4 rounded-panel bg-surface-2 px-4 py-6 text-center text-sm text-muted">
-          {t("play.historyEmpty")}
-        </p>
+        <EmptyState compact title={t("play.historyEmpty")} />
       ) : (
         <ul className="mt-4 flex flex-col gap-1">
           {entries.slice(0, 12).map(entry => {

@@ -53,5 +53,5 @@ export function useAlertFeed() {
     const newest = events[0]?.id;
     if (newest && newest > seenId) saveAlertSeenId(newest);
   }, [events, seenId]);
-  return { events, unread, markAllRead, prefs, setPrefs, loading: feed.isLoading, failed: feed.isError };
+  return { events, unread, markAllRead, prefs, setPrefs, loading: feed.isLoading, failed: feed.isError, retry: () => void feed.refetch() };
 }

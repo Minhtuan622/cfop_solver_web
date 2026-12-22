@@ -407,7 +407,7 @@ export default function History() {
       behindPb={activeBehindPb}
     />
   ) : (
-    <p className="mb-0 text-sm text-muted">{t("history.detail.empty")}</p>
+    <EmptyState compact title={t("history.detail.empty")} />
   );
 
   const summaryBlock = (

@@ -7,6 +7,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
 import { useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
+import { EmptyState } from "@/components/ui/StudioFeedback";
 
 const REGULATIONS_URL = "https://www.worldcubeassociation.org/regulations";
 const UPDATES = ["wcax.regs.u1", "wcax.regs.u2", "wcax.regs.u3"] as const;
@@ -51,7 +52,7 @@ export function RegulationsSearch() {
           {errorMessage(query.error, t)}
         </StatusFeedback>
       ) : null}
-      {query.data && query.data.length === 0 ? <p className="m-0 text-sm text-muted">{t("wcax.regs.empty")}</p> : null}
+      {query.data && query.data.length === 0 ? <EmptyState compact title={t("wcax.regs.empty")} /> : null}
       {query.data && query.data.length > 0 ? (
         <ul className="m-0 flex list-none flex-col gap-2 p-0">
           {query.data.map(hit => (

@@ -345,7 +345,7 @@ export default function WcaCompetitions() {
                 </StatusFeedback>
               ) : null}
               {pastQuery.data && recentPast.length === 0 ? (
-                <p className="mb-0 px-3 text-sm text-muted">{t("wca.recentPastEmpty")}</p>
+                <EmptyState compact title={t("wca.recentPastEmpty")} />
               ) : null}
               {recentPast.length ? (
                 <>

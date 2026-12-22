@@ -15,6 +15,7 @@ import {
 } from "@/lib/backgroundImage";
 import { suggestionFor, type ImagePalette } from "@/lib/imagePalette";
 import { customColors } from "@/lib/themeColors";
+import { EmptyState } from "@/components/ui/StudioFeedback";
 
 const ERROR_KEYS = {
   notImage: "settings.background.errorInvalid",
@@ -135,7 +136,7 @@ export function BackgroundImageSetting() {
           className="aspect-video w-full max-w-sm rounded-panel object-cover"
         />
       ) : (
-        <p className="mb-0 text-sm text-muted">{t("settings.background.empty")}</p>
+        <EmptyState compact title={t("settings.background.empty")} />
       )}
       <div className="flex flex-wrap gap-2">
         <Button
