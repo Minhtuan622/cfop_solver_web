@@ -195,7 +195,7 @@ export default function History() {
     saveFile(
       "cfop-solve-history.csv",
       "text/csv;charset=utf-8",
-      historyCsv(entries),
+      historyCsv(filtered),
     );
   const onImport = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -381,7 +381,7 @@ export default function History() {
           <OptionsRow icon={<FileUp aria-hidden="true" />} label={t("history.importCstimer")} onClick={() => { setToolsOpen(false); cstimerFileRef.current?.click(); }} />
           <OptionsRow icon={<FileDown aria-hidden="true" />} label={t("history.exportJson")} onClick={() => { setToolsOpen(false); onExportJson(); }} />
           <OptionsRow icon={<FileDown aria-hidden="true" />} label={t("history.exportCstimer")} onClick={() => { setToolsOpen(false); onExportCstimer(); }} />
-          <OptionsRow icon={<Download aria-hidden="true" />} label={t("history.exportCsv")} onClick={() => { setToolsOpen(false); exportCsv(); }} />
+          <OptionsRow icon={<Download aria-hidden="true" />} label={filtered.length < entries.length ? t("history.exportCsvFiltered", { count: filtered.length }) : t("history.exportCsv")} onClick={() => { setToolsOpen(false); exportCsv(); }} />
           <p className="m-0 px-1 text-xs text-muted">
             {t("history.storageNote", { count: entries.length.toLocaleString(numberLocale), limit: SOLVE_HISTORY_LIMIT.toLocaleString(numberLocale) })}
           </p>
