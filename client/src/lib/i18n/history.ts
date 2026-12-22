@@ -115,7 +115,7 @@ export const historyWords: Dictionary = {
     "Đã nhập {count} lượt từ csTimer ({sessions} phiên · {dupes} trùng bỏ qua · {skipped} phiên không hỗ trợ · {invalid} lượt giải hỏng · {truncated} bị cắt).",
     "Imported {count} solves from csTimer ({sessions} sessions · {dupes} duplicates · {skipped} unsupported sessions · {invalid} bad solves · {truncated} truncated).",
   ],
-  "history.searchLabel": ["Tìm scramble, ghi chú, tag hoặc <10", "Search scramble, note, tag, or <10"],
+  "history.searchLabel": ["Tìm scramble, ghi chú, tag, <10 hoặc pb", "Search scramble, note, tag, <10, or pb"],
   "history.eventFilterLabel": ["Loại khối", "Puzzle type"],
   "history.sessionFilterLabel": ["Lọc theo phiên", "Filter by session"],
   "history.allSessions": ["Mọi phiên", "All sessions"],

@@ -48,14 +48,25 @@ export function historyTags(entries: SolveHistoryEntry[]) {
   );
 }
 
+/** Từ khoá đặc biệt: "pb" là các lượt từng phá kỷ lục, "dnf" và "+2" là lượt bị phạt. Không phân biệt hoa thường. */
+export function keywordQuery(query: string, isRecord: (id: string) => boolean): ((item: SolveHistoryEntry) => boolean) | null {
+  const word = query.trim().toLocaleLowerCase();
+  if (word === "pb") return item => isRecord(item.id);
+  if (word === "dnf") return item => item.penalty === "DNF";
+  if (word === "+2") return item => item.penalty === "+2";
+  return null;
+}
+
 export function filterHistory(
   entries: SolveHistoryEntry[],
   { query, tag, eventFilter, sessionFilter = "all", rangeDays = "all" }: HistoryFilter,
   sessions: readonly SolveSession[] = [],
-  now = Date.now()
+  now = Date.now(),
+  isRecord: (id: string) => boolean = () => false
 ) {
-  const byTime = timeQuery(query);
-  const needle = byTime ? "" : query.trim().toLocaleLowerCase();
+  const byKeyword = keywordQuery(query, isRecord);
+  const byTime = byKeyword ? null : timeQuery(query);
+  const needle = byKeyword || byTime ? "" : query.trim().toLocaleLowerCase();
   const since = rangeDays === "all" ? Number.NEGATIVE_INFINITY : now - rangeDays * 86_400_000;
   // Điều kiện rẻ trước; chuỗi để tìm chỉ ghép khi có từ khoá, để lịch sử cả chục nghìn lượt lọc vẫn nhanh.
   return entries.filter(item =>
@@ -63,6 +74,7 @@ export function filterHistory(
     (eventFilter === "all" || normalizeTimerEventId(item.eventId) === eventFilter) &&
     (tag === "all" || item.tags.includes(tag)) &&
     (sessionFilter === "all" || entrySessionId(item, sessions) === sessionFilter) &&
+    (!byKeyword || byKeyword(item)) &&
     (!byTime || byTime(effectiveTime(item))) &&
     (!needle ||
       `${item.input} ${item.multiBlindScrambles?.join(" ") ?? ""} ${item.note} ${item.tags.join(" ")}`.toLocaleLowerCase().includes(needle))
