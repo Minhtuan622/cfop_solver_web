@@ -309,3 +309,8 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Bấm giờ: ô chọn nội dung không còn gãy "3×3 FMC" thành hai dòng.
 - Máy tính bảng dựng dọc: khối xem trước scramble to hơn.
 - Điện thoại xoay ngang: trang giải bớt tiêu đề và mô tả để khung nhập lên cao hơn.
+
+## Đợt 78 (22/12)
+- Bấm giờ: nhập scramble sai ký hiệu thì báo lỗi thay vì dùng luôn chuỗi đó.
+- Tô màu: lỗi gọi tên màu ("đúng 9 ô vàng") và hiện đúng tiếng đang chọn.
+- Bản tiếng Anh: bớt chữ tiếng Việt lẫn vào và sửa "Streak 1 days".

@@ -1,3 +1,4 @@
+import { stateMessage } from "@/features/solver/lib/stateMessage";
 import { ViewPicker, viewGroup } from "@/components/common/ViewPicker";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Spinner } from "@/components/ui/Spinner";
@@ -246,7 +247,7 @@ export default function Home() {
 
   async function runSolver() {
     if (mode === "state" && !stateValidation?.valid) {
-      setError(stateValidation?.message ?? t("home.validatingState"));
+      setError(stateValidation ? stateMessage(stateValidation, t) : t("home.validatingState"));
       return;
     }
     setLoading(true);
@@ -310,7 +311,7 @@ export default function Home() {
   /** Phương pháp dùng bộ giải puzzle (Roux, FM...) dùng chung bước nhập với CFOP. */
   async function runPuzzleMethod() {
     if (mode === "state" && !stateValidation?.valid) {
-      setError(stateValidation?.message ?? t("home.validatingState"));
+      setError(stateValidation ? stateMessage(stateValidation, t) : t("home.validatingState"));
       return;
     }
     setLoading(true);
