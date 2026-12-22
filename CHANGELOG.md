@@ -135,3 +135,8 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Kết quả: sao chép các lượt đã chọn thành danh sách chữ kèm trung bình để dán cho bạn bè.
 - Trang chủ: hiện số lượt hôm nay, kèm mục tiêu ngày nếu đã đặt.
 - Hồ sơ: dưới bảng PB có tổng số lượt và tổng thời gian giải.
+
+## Đợt 45 (#404, 22/12)
+- Kết quả: chi tiết lượt giải cho biết chậm hơn PB bao nhiêu, hoặc đó chính là PB.
+- Kết quả: bấm Esc để bỏ chọn các lượt đang chọn.
+- Hồ sơ: bảng PB từng loại Rubik ghi ngày lập PB.

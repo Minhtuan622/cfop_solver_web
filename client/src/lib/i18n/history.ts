@@ -12,6 +12,8 @@ export const historyWords: Dictionary = {
   "history.compare.month": ["Tháng", "Month"],
   "history.mark.single": ["PB", "PB"],
   "history.statsScope": ["Số liệu đang tính cho {event}. Chọn loại Rubik ở bộ lọc để xem loại khác.", "Stats are for {event}. Pick a puzzle in the filters to see another."],
+  "history.detail.isPb": ["Đây là PB", "This is your PB"],
+  "history.detail.behindPb": ["Chậm hơn PB {time}", "{time} slower than PB"],
   "history.detail.averageAt": ["{label} lúc đó {value}", "{label} at this solve {value}"],
   "history.deletedToast": ["Đã xoá {count} lượt giải", "Deleted {count} solve(s)"],
   "history.undo": ["Hoàn tác", "Undo"],

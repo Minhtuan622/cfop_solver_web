@@ -40,3 +40,17 @@ export function averagesByEntry(entries: readonly SolveHistoryEntry[]): Map<stri
   }
   return result;
 }
+
+/** Lượt này kém PB đơn cùng loại Rubik bao nhiêu ms (0 là chính PB). null khi không so được. */
+export function behindBest(entries: readonly SolveHistoryEntry[], item: SolveHistoryEntry): number | null {
+  const time = effectiveTime(item);
+  if (time === null || item.fmc || item.multiBlind) return null;
+  const event = normalizeTimerEventId(item.eventId);
+  let best = time;
+  for (const entry of entries) {
+    if (entry.fmc || entry.multiBlind || normalizeTimerEventId(entry.eventId) !== event) continue;
+    const other = effectiveTime(entry);
+    if (other !== null && other < best) best = other;
+  }
+  return time - best;
+}

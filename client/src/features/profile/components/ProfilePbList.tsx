@@ -16,12 +16,12 @@ export function ProfilePbList({
   onSelect: (event: TimerEventId) => void;
 }) {
   const { t, language } = useLanguage();
-  const best = new Map<TimerEventId, number>();
+  const best = new Map<TimerEventId, { time: number; at: number }>();
   for (const entry of entries) {
     const time = effectiveTime(entry);
     if (time === null) continue;
     const id = normalizeTimerEventId(entry.eventId);
-    if (time < (best.get(id) ?? Infinity)) best.set(id, time);
+    if (time < (best.get(id)?.time ?? Infinity)) best.set(id, { time, at: entry.createdAt });
   }
   const totalMs = entries.reduce((sum, entry) => sum + (isFmcEntry(entry) ? 0 : entry.elapsedMs), 0);
   const hours = Math.floor(totalMs / 3_600_000);
@@ -31,7 +31,7 @@ export function ProfilePbList({
       <h2 className="m-0 mb-2 text-sm font-semibold">{t("profile.pbList")}</h2>
       <ul className="m-0 grid list-none grid-cols-2 gap-2 p-0 sm:grid-cols-3 xl:grid-cols-4">
         {events.map(id => {
-          const time = best.get(id);
+          const pb = best.get(id);
           return (
             <li key={id}>
               <button
@@ -44,7 +44,8 @@ export function ProfilePbList({
                 )}
               >
                 <span className="block text-xs text-muted">{timerEventLabel(id, language)}</span>
-                <strong className="block font-display text-lg tabular-nums">{time === undefined ? "DNF" : formatSolveTime(time).replace(/^00:/, "")}</strong>
+                <strong className="block font-display text-lg tabular-nums">{pb ? formatSolveTime(pb.time).replace(/^00:/, "") : "DNF"}</strong>
+                {pb ? <span className="block text-xs text-muted">{new Date(pb.at).toLocaleDateString(language === "vi" ? "vi-VN" : "en-US")}</span> : null}
               </button>
             </li>
           );

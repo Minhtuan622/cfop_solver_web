@@ -13,7 +13,7 @@ import { useDeskLayout, type DeskColumn, type DeskPanelDef } from "@/lib/deskLay
 import { DeskLayout, type DeskPanel } from "@/components/common/DeskLayout";
 import { recordMarks } from "@/features/history/lib/recordMarks";
 import { statsScope } from "@/features/history/lib/statsScope";
-import { averagesAt } from "@/features/history/lib/averagesAt";
+import { averagesAt, behindBest } from "@/features/history/lib/averagesAt";
 import {
   deleteSolveHistory,
   deleteSolveHistoryMany,
@@ -193,6 +193,18 @@ export default function History() {
   const activeItem =
     listed.find(item => item.id === activeId) ?? (sidebarDetail ? listed[0] : undefined);
   const activeAverages = useMemo(() => (activeItem ? averagesAt(entries, activeItem) : null), [entries, activeItem]);
+  const activeBehindPb = useMemo(() => (activeItem ? behindBest(entries, activeItem) : null), [entries, activeItem]);
+  // Esc bỏ chọn; đang mở hộp thoại hay menu thì Esc là để đóng chúng.
+  const hasSelection = selectedIds.size > 0;
+  useEffect(() => {
+    if (!hasSelection) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented || document.querySelector('[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]')) return;
+      setSelectedIds(new Set());
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [hasSelection]);
   const openSolve = (item: SolveHistoryEntry) => {
     setActiveId(item.id);
     if (!sidebarDetail) setSheetOpen(true);
@@ -403,6 +415,7 @@ export default function History() {
       onAnalyze={openAnalysis}
       peers={filtered}
       averages={activeAverages}
+      behindPb={activeBehindPb}
     />
   ) : (
     <p className="mb-0 text-sm text-muted">{t("history.detail.empty")}</p>
