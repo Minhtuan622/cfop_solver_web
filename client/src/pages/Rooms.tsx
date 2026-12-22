@@ -18,13 +18,16 @@ import {
 } from "@/features/competition";
 import {
   RemoveSpectatorDialog,
+  FinalStandings,
   RoomLobby,
   RoomRoundPanel,
   RoomSidebar,
   RoomSidebarSheet,
+  loadRoomPrefs,
+  saveRoomPrefs,
+  sortRoundResults,
   roomPollInterval,
   useRoomEvents,
-  type PendingSolve,
   type RemovalTarget,
 } from "@/features/rooms";
 import {
@@ -35,8 +38,11 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
 import { useAsync } from "@/lib/useAsync";
+import { useSolveDraft } from "@/lib/useSolveDraft";
+import { loadSolveDraft } from "@/lib/solveDraft";
 import { LeaderboardTeaser } from "@/features/competition/components/LeaderboardTeaser";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { cn } from "@/lib/utils";
 import { buttonClass } from "@/components/ui/Button";
 import { requestSignIn } from "@/lib/signInRequest";
 import { ClipboardCheck, BoxArrowRight, RotateCcw, Swords, Trash2, UserPlus } from "@/components/ui/Icon";
@@ -58,14 +64,13 @@ export default function Rooms() {
     retry: false,
   }));
   const [name, setName] = useState("");
-  const [eventId, setEventId] = useState<TimerEventId>(DEFAULT_TIMER_EVENT);
-  const [format, setFormat] = useState<RoomFormat>("ao5");
-  const [maxPlayers, setMaxPlayers] = useState(8);
+  const [savedPrefs] = useState(loadRoomPrefs);
+  const [eventId, setEventId] = useState<TimerEventId>(savedPrefs.eventId ?? DEFAULT_TIMER_EVENT);
+  const [format, setFormat] = useState<RoomFormat>(savedPrefs.format ?? "ao5");
+  const [maxPlayers, setMaxPlayers] = useState(savedPrefs.maxPlayers ?? 8);
   const [multiBlindCubes, setMultiBlindCubes] = useState(2);
   const [joinCode, setJoinCode] = useState("");
   const [chat, setChat] = useState("");
-  const [pendingMultiBlind, setPendingMultiBlind] =
-    useState<PendingSolve | null>(null);
   const [multiBlindSolved, setMultiBlindSolved] = useState(0);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -82,6 +87,14 @@ export default function Rooms() {
       `${window.location.origin}/rooms/${code}`
     );
   });
+  const [inviteSentFor, setInviteSentFor] = useState("");
+  // Điện thoại mở bảng chia sẻ của máy; nơi không có thì chép link.
+  const sendInvite = useAsync(async () => {
+    const url = `${window.location.origin}/rooms/${code}`;
+    if (typeof navigator.share === "function") await navigator.share({ url });
+    else await navigator.clipboard.writeText(url);
+    setInviteSentFor(code);
+  });
   const roomInput = useMemo(() => ({ code }), [code]);
   const mine = useQuery(trpc.competition.listMine.queryOptions(undefined, {
     enabled: Boolean(account.data),
@@ -96,6 +109,10 @@ export default function Rooms() {
     refetchInterval: code ? roomPollInterval(live) : false,
     retry: false,
   }));
+  const activeRoundId = roomQuery.data?.activeRound?.id;
+  const draftKeyFor = (roundId: number | undefined) =>
+    account.data && roundId ? `cfop-room-pending:${account.data.id}:${roundId}` : null;
+  const [draft, setDraft] = useSolveDraft(draftKeyFor(activeRoundId));
   const refresh = async () => {
     if (code) await queryClient.invalidateQueries(trpc.competition.state.queryFilter(roomInput));
     await queryClient.invalidateQueries(trpc.competition.listMine.queryFilter());
@@ -142,8 +159,8 @@ export default function Rooms() {
     onError: next => setError(competitionErrorText(next, t)),
   }));
   const submit = useMutation(trpc.competition.submit.mutationOptions({
-    onSuccess: async () => {
-      setPendingMultiBlind(null);
+    onSuccess: async (_result, variables) => {
+      setDraft(null, draftKeyFor(variables.roundId));
       setMessage(t("rooms.resultSubmitted"));
       await refresh();
     },
@@ -172,8 +189,34 @@ export default function Rooms() {
     },
     onError: next => setError(competitionErrorText(next, t)),
   }));
+  // Scramble mới mở khi lượt vừa giải chưa được bấm nộp: tự nộp để không mất lượt.
+  // Lượt đang theo dõi được ghi vào máy để tải lại trang vẫn tìm lại được.
+  const accountIdForDraft = account.data?.id;
+  const isMultiBlindRoom = roomQuery.data?.room.eventId === "333mbf";
   useEffect(() => {
-    setPendingMultiBlind(null);
+    if (!activeRoundId || !accountIdForDraft) return;
+    const roundKey = `cfop-room-round:${accountIdForDraft}:${code}`;
+    let last = 0;
+    try {
+      last = Number(localStorage.getItem(roundKey));
+      localStorage.setItem(roundKey, String(activeRoundId));
+    } catch {
+      return;
+    }
+    if (!last || last === activeRoundId) return;
+    const key = draftKeyFor(last);
+    // MBLD còn phải nhập số khối giải đúng nên không tự nộp được.
+    const late = key && !isMultiBlindRoom ? loadSolveDraft(key) : null;
+    if (late)
+      submit.mutate({
+        code,
+        roundId: last,
+        elapsedMs: late.elapsedMs,
+        inspectionMs: late.inspectionMs,
+        penalty: late.penalty,
+      });
+  }, [code, activeRoundId, accountIdForDraft]);
+  useEffect(() => {
     setMultiBlindSolved(0);
   }, [roomQuery.data?.activeRound?.id]);
 
@@ -233,15 +276,16 @@ export default function Rooms() {
             })) ?? []
           }
           myRoomsPending={mine.isLoading}
-          onCreate={() =>
+          onCreate={() => {
+            saveRoomPrefs({ eventId, format, maxPlayers });
             create.mutate({
               name,
               eventId,
               format,
               maxPlayers,
               multiBlindCubes,
-            })
-          }
+            });
+          }}
           onJoin={() => join.mutate({ code: joinCode })}
           error={error}
         />
@@ -285,16 +329,11 @@ export default function Rooms() {
   const submitted = Boolean(myPlayer?.currentResult);
   const canManageSpectators = room.isHost || room.isModerator;
   const onComplete = (completion: TimerCompletion) => {
-    if (isMultiBlind) {
-      setPendingMultiBlind(completion);
-      setMultiBlindSolved(0);
-      return;
-    }
-    submit.mutate({
-      code,
-      roundId: active!.id,
+    if (isMultiBlind) setMultiBlindSolved(0);
+    setDraft({
       elapsedMs: completion.elapsedMs,
       inspectionMs: completion.inspectionMs,
+      automaticPenalty: completion.automaticPenalty,
       penalty: completion.automaticPenalty,
     });
   };
@@ -335,6 +374,7 @@ export default function Rooms() {
       submittedCount={submittedCount}
       playerCount={playerCount}
       roundLimit={room.roundLimit}
+      title={`${room.room.name} · ${competitionEventLabel(event, language)}`}
     />
   );
 
@@ -377,7 +417,7 @@ export default function Rooms() {
             </span>
           </div>
           <div className="flex flex-wrap gap-2">
-            {active && room.canStartRound && (room.roundLimit === null || active.sequence < room.roundLimit) ? (
+            {active && room.canStartRound && !draft && (room.roundLimit === null || active.sequence < room.roundLimit) ? (
               <PendingButton
                 type="button"
                 className={buttonClass("soft", "sm")}
@@ -463,7 +503,7 @@ export default function Rooms() {
           </StatusFeedback>
         ) : null}
         <div className="grid grid-cols-12 items-start gap-4">
-          <section className={showSidebar ? "col-span-12 lg:col-span-8" : "col-span-12"}>
+          <section className={cn("flex flex-col gap-4", showSidebar ? "col-span-12 lg:col-span-8" : "col-span-12")}>
             <RoomRoundPanel
               status={room.room.status}
               isHost={room.isHost}
@@ -481,19 +521,41 @@ export default function Rooms() {
                 event,
                 t
               )}
-              pendingMultiBlind={pendingMultiBlind}
+              pendingMultiBlind={isMultiBlind ? draft : null}
               multiBlindSolved={multiBlindSolved}
               onMultiBlindSolvedChange={setMultiBlindSolved}
               onComplete={onComplete}
+              draft={draft}
+              roundResults={sortRoundResults(room.players).map(player => ({
+                accountId: player.accountId,
+                name: player.displayName,
+                label: competitionResultLabel(player.currentResult, event, t),
+                mine: player.accountId === accountId,
+              }))}
+              onInvite={() => void sendInvite.run()}
+              inviteSent={inviteSentFor === code}
+              onDraftPenalty={penalty => draft && setDraft({ ...draft, penalty })}
+              onSubmitDraft={() =>
+                draft && submit.mutate({
+                  code,
+                  roundId: active!.id,
+                  elapsedMs: draft.elapsedMs,
+                  inspectionMs: draft.inspectionMs,
+                  penalty: draft.penalty,
+                })
+              }
+              waitingNames={room.players
+                .filter(player => !player.currentResult && player.accountId !== accountId)
+                .map(player => player.displayName)}
               onStartRound={() => start.mutate({ code })}
               onFinish={() => finish.mutate({ code })}
               onSubmitMultiBlind={() =>
                 submit.mutate({
                   code,
                   roundId: active!.id,
-                  elapsedMs: pendingMultiBlind!.elapsedMs,
-                  inspectionMs: pendingMultiBlind!.inspectionMs,
-                  penalty: pendingMultiBlind!.automaticPenalty,
+                  elapsedMs: draft!.elapsedMs,
+                  inspectionMs: draft!.inspectionMs,
+                  penalty: draft!.penalty,
                   multiBlind: {
                     attempted: room.room.multiBlindCubes,
                     solved: multiBlindSolved,
@@ -506,6 +568,9 @@ export default function Rooms() {
               submittedCount={submittedCount}
               playerCount={playerCount}
             />
+            {room.room.status === "finished" && room.standings.length ? (
+              <FinalStandings eventId={event} standings={room.standings} accountId={accountId} className={showSidebar ? "lg:hidden" : undefined} />
+            ) : null}
           </section>
           {showSidebar ? <aside className="col-span-12 hidden lg:col-span-4 lg:block">{sidebar}</aside> : null}
         </div>

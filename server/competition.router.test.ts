@@ -7,6 +7,7 @@ vi.mock("./db", () => ({
   listCompetitionMembers: vi.fn(),
   listCompetitionMembersForRooms: vi.fn(),
   getCompetitionActiveRound: vi.fn(),
+  getCompetitionRound: vi.fn(),
   findCompetitionResult: vi.fn(),
   submitCompetitionResult: vi.fn(),
   createCompetitionRoom: vi.fn(),
@@ -40,7 +41,7 @@ vi.mock("./services/competition", async (importOriginal) => ({
 import { appRouter } from "./routers";
 import { roundStartLimiter } from "./routers/competitionState";
 import { leaderboardCache } from "./routers/competition";
-import { finishCompetitionRoom, setCompetitionRoomHost, leaveCompetitionRoom, finishCompetitionRound, createCompetitionMessage, createCompetitionModerationLog, createCompetitionRematch, createCompetitionRoom, deleteCompetitionRoom, findCompetitionMember, findCompetitionResult, findCompetitionRoomByCode, findLatestCompetitionModerationLog, getCompetitionActiveRound, joinCompetitionRoom, listCompetitionMembers, listCompetitionMembersForRooms, listCompetitionMessages, listCompetitionModerationLogs, listCompetitionResults, listCompetitionResultsForRooms, listFinishedCompetitionRoomsForAccount, listFinishedCompetitionResultsBetween, markCompetitionSpectatorRemoved, startCompetitionRound, submitCompetitionResult, touchCompetitionMember, updateCompetitionMemberRole } from "./db";
+import { finishCompetitionRoom, setCompetitionRoomHost, leaveCompetitionRoom, finishCompetitionRound, createCompetitionMessage, createCompetitionModerationLog, createCompetitionRematch, createCompetitionRoom, deleteCompetitionRoom, findCompetitionMember, findCompetitionResult, findCompetitionRoomByCode, findLatestCompetitionModerationLog, getCompetitionActiveRound, getCompetitionRound, joinCompetitionRoom, listCompetitionMembers, listCompetitionMembersForRooms, listCompetitionMessages, listCompetitionModerationLogs, listCompetitionResults, listCompetitionResultsForRooms, listFinishedCompetitionRoomsForAccount, listFinishedCompetitionResultsBetween, markCompetitionSpectatorRemoved, startCompetitionRound, submitCompetitionResult, touchCompetitionMember, updateCompetitionMemberRole } from "./db";
 
 const room = { id: 9, code: "ABC123", name: "Test room", hostAccountId: 1, status: "waiting", format: "ao5" as const, eventId: "333", multiBlindCubes: 2, maxPlayers: 8, currentRound: 0, createdAt: new Date(), updatedAt: new Date() };
 const ctx = { cfopAccount: { id: 1, email: "host@example.com", displayName: "Host", bio: "", avatarUrl: "", goalMs: null, createdAt: new Date(), lastSignedIn: new Date() }, req: {}, res: {} } as unknown as TrpcContext;
@@ -82,6 +83,20 @@ describe("competition router", () => {
     vi.mocked(submitCompetitionResult).mockResolvedValue({ id: 5, roundId: 22, accountId: 1, elapsedMs: 90_000, inspectionMs: 0, penalty: "none", submittedAt: new Date() });
     await expect(appRouter.createCaller(ctx).competition.submit({ code: room.code, roundId: 22, elapsedMs: 90_000, inspectionMs: 0, penalty: "none" })).resolves.toEqual({ success: true });
     expect(submitCompetitionResult).toHaveBeenCalledWith(expect.objectContaining({ flags: "impossible_time" }));
+  });
+
+  it("nhận kết quả nộp trễ của lượt liền trước, từ chối lượt cũ hơn", async () => {
+    vi.mocked(findCompetitionRoomByCode).mockResolvedValue(room);
+    vi.mocked(findCompetitionMember).mockResolvedValue({ id: 3, roomId: room.id, accountId: 1, role: "player", joinedAt: new Date() });
+    vi.mocked(getCompetitionActiveRound).mockResolvedValue({ id: 23, roomId: room.id, sequence: 2, scramble: "R", status: "active", startedAt: new Date(), completedAt: null });
+    vi.mocked(getCompetitionRound).mockResolvedValue({ id: 22, roomId: room.id, sequence: 1, scramble: "R", status: "finished", startedAt: new Date(Date.now() - 60_000), completedAt: new Date() });
+    vi.mocked(findCompetitionResult).mockResolvedValue(null);
+    vi.mocked(listCompetitionResults).mockResolvedValue([]);
+    const caller = appRouter.createCaller(ctx);
+    await caller.competition.submit({ code: room.code, roundId: 22, elapsedMs: 10_000, inspectionMs: 0, penalty: "none" });
+    expect(getCompetitionRound).toHaveBeenCalledWith(room.id, 1);
+    expect(submitCompetitionResult).toHaveBeenCalledWith(expect.objectContaining({ roundId: 22 }));
+    await expect(caller.competition.submit({ code: room.code, roundId: 21, elapsedMs: 10_000, inspectionMs: 0, penalty: "none" })).rejects.toMatchObject({ code: "CONFLICT" });
   });
 
   it("gắn tin nhắn chat với thành viên và phòng hiện tại", async () => {
