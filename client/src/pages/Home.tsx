@@ -670,6 +670,7 @@ export default function Home() {
         solveLabel={solveLabel}
         stateHint={t("solverWizard.holdHint")}
         cameraProminent
+        split
         compactMenu={
           phone
             ? {

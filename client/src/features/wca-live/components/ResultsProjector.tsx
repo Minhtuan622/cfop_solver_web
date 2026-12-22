@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { flagEmoji } from "@/features/wca/lib/wcaCalendar";
 import type { WcaLiveRoundResults } from "@shared/wcaLive";
-import { countryName, hasResult, liveStats, rankTone, type LiveStat } from "../lib/liveTable";
+import { countryName, hasResult, liveStats, projectorScale, rankTone, type LiveStat } from "../lib/liveTable";
 import { AttemptText, StatValue } from "./ResultsTable";
 
 // Venue screens, like WCA Live's projector: pages that fit the screen, each held 10 s.
@@ -12,24 +12,27 @@ const FADE_MS = 600;
 const ROW_PX = 64;
 const HEAD_PX = 48;
 
-function useRowsPerPage() {
+/** Rows that fit, and how far to shrink the board on a screen too narrow for its columns. */
+function useFit(rowsData: WcaLiveRoundResults["rows"], attemptCount: number) {
   const ref = useRef<HTMLDivElement>(null);
-  const [rows, setRows] = useState(10);
+  const [size, setSize] = useState({ width: 0, height: 0 });
   useEffect(() => {
     const node = ref.current;
     if (!node) return;
-    const update = () => setRows(Math.max(3, Math.floor((node.clientHeight - HEAD_PX) / ROW_PX)));
+    const update = () => setSize({ width: node.clientWidth, height: node.clientHeight });
     update();
     const observer = new ResizeObserver(update);
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
-  return { ref, rows };
+  const scale = projectorScale(size.width, attemptCount, rowsData);
+  const rows = size.height ? Math.max(3, Math.floor((size.height / scale - HEAD_PX) / ROW_PX)) : 10;
+  return { ref, rows, scale };
 }
 
 export function ResultsProjector({ data, eventId }: { data: WcaLiveRoundResults; eventId: string }) {
   const { t, language } = useLanguage();
-  const { ref, rows: perPage } = useRowsPerPage();
+  const { ref, rows: perPage, scale } = useFit(data.rows, data.attemptCount);
   const [page, setPage] = useState(0);
   const [visible, setVisible] = useState(true);
   const rows = data.rows.filter(hasResult);
@@ -55,7 +58,7 @@ export function ResultsProjector({ data, eventId }: { data: WcaLiveRoundResults;
 
   return (
     <div ref={ref} className="h-full overflow-hidden">
-      <table className="w-full text-left text-3xl" style={{ tableLayout: "fixed" }}>
+      <table className="w-full text-left text-3xl" style={{ tableLayout: "fixed", zoom: scale }}>
         <colgroup>
           <col className="w-24" />
           <col className="w-[24%]" />
