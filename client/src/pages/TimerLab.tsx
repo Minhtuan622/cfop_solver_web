@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { SOLVE_HISTORY_LIMIT } from "@shared/solveHistoryLimits";
 import { PageOptions, type PageLayoutOptions } from "@/components/common/PageOptions";
 import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
 import { pageContainerClass } from "@/components/ui/StudioUI";
@@ -67,6 +68,7 @@ import {
   type SolvePenalty,
   type SolveSource,
   reassignSolveSession,
+  SOLVE_HISTORY_TRIMMED_EVENT,
 } from "@/lib/solveHistory";
 import {
   DEFAULT_SESSION_ID,
@@ -483,7 +485,7 @@ export default function TimerLab() {
     announceRecords(records);
     // Lượt luyện tập (chỉ cross, chỉ F2L...) có trộn riêng nên không tính là PB thật.
     shareRecords(eventId, statEntries.length, records, item.tags.length > 0);
-    setEntries(previous => [item, ...previous].slice(0, 500));
+    setEntries(previous => [item, ...previous].slice(0, SOLVE_HISTORY_LIMIT));
     void nextScramble(false);
   };
   const saveFmc = (submission: FmcSubmission) => {
@@ -503,7 +505,7 @@ export default function TimerLab() {
       ...(activeSessionId !== DEFAULT_SESSION_ID ? { sessionId: activeSessionId } : {}),
     });
     announceRecords(detectPersonalRecords(statEntries, item));
-    setEntries(previous => [item, ...previous].slice(0, 500));
+    setEntries(previous => [item, ...previous].slice(0, SOLVE_HISTORY_LIMIT));
   };
   const saveMultiBlind = () => {
     if (!pendingMultiBlind || !multiBlindReady) return;
@@ -531,7 +533,7 @@ export default function TimerLab() {
       ...(activeSessionId !== DEFAULT_SESSION_ID ? { sessionId: activeSessionId } : {}),
     });
     announceRecords(detectPersonalRecords(statEntries, item));
-    setEntries(previous => [item, ...previous].slice(0, 500));
+    setEntries(previous => [item, ...previous].slice(0, SOLVE_HISTORY_LIMIT));
     setPendingMultiBlind(null);
     void nextScramble(false);
   };
@@ -574,6 +576,12 @@ export default function TimerLab() {
     setEntries(updateSolveHistory(latest.id, { penalty: shortcut.penalty }));
     toast(t("timer.shortcut.applied", { penalty: shortcut.penalty === "none" ? t("timer.shortcut.ok") : shortcut.penalty }));
   });
+  // Bộ nhớ trình duyệt đầy nên phải bỏ bớt lượt cũ nhất: báo để người dùng xuất bản lưu nếu cần.
+  useEffect(() => {
+    const onTrimmed = (event: Event) => toast(t("timer.historyTrimmed", { count: String((event as CustomEvent<number>).detail) }));
+    window.addEventListener(SOLVE_HISTORY_TRIMMED_EVENT, onTrimmed);
+    return () => window.removeEventListener(SOLVE_HISTORY_TRIMMED_EVENT, onTrimmed);
+  }, [t]);
   const deviceBars = (
     <>
                 <SmartCubeBar

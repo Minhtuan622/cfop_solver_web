@@ -2,6 +2,7 @@ import { TRPCProvider } from "@/lib/trpc";
 import { applyTheme, readTheme } from "@/lib/theme";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createTRPCClient, httpBatchLink } from "@trpc/client";
+import { withGzipBodies } from "@/lib/gzipRequest";
 import type { AppRouter } from "../../server/routers";
 import { apiBaseUrl, apiFetch, isNativeApp, listenForNativeSignIn, syncNativeStatusBar } from "@/lib/nativeApp";
 import { listenForNativePushTap } from "@/lib/nativePush";
@@ -65,7 +66,7 @@ const trpcClient = createTRPCClient<AppRouter>({
     httpBatchLink({
       url: `${apiBaseUrl()}/api/trpc`,
       transformer: superjson,
-      fetch: apiFetch,
+      fetch: withGzipBodies(apiFetch),
     }),
   ],
 });

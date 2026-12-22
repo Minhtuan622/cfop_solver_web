@@ -1,4 +1,5 @@
 import { effectiveTime, type SolveHistoryEntry } from "@/lib/solveHistory";
+import { slidingAverages } from "@/lib/timerRecords";
 
 /**
  * Lượt kế phải thế nào để phá kỷ lục ao5: dưới một mốc, hay lượt nào cũng không phá được.
@@ -24,8 +25,7 @@ export function ao5Target(entries: readonly SolveHistoryEntry[], size = 5): Ao5T
   if (entries.length < size) return null;
   const values = entries.map(effectiveTime);
   let best = Number.POSITIVE_INFINITY;
-  for (let start = 0; start + size <= values.length; start += 1) {
-    const mean = average(values.slice(start, start + size));
+  for (const mean of slidingAverages(values, size)) {
     if (mean !== null && mean < best) best = mean;
   }
   if (!Number.isFinite(best)) return null;
