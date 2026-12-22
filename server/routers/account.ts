@@ -14,6 +14,7 @@ import { AVATAR_IMAGE_INVALID_MESSAGE, AVATAR_IMAGE_MAX_DATA_URL_LENGTH, AVATAR_
 import { BACKGROUND_IMAGE_INVALID_MESSAGE, BACKGROUND_IMAGE_MAX_DATA_URL_LENGTH, BACKGROUND_IMAGE_TOO_LARGE_MESSAGE, checkBackgroundImage } from "../services/backgroundImage";
 import { syncPersonalBests } from "../services/personalBests";
 import { isCommunityAdminAccount } from "../services/communityAdmin";
+import { CLOUD_STATE_MAX_BYTES } from "../../shared/solveHistoryLimits";
 import { cloudStateInput, credentialsInput, passwordInput, profileInput } from "./inputs";
 
 function emailSubject(input: unknown) {
@@ -24,7 +25,7 @@ function emailSubject(input: unknown) {
 
 function validateCloudPayload(payload: unknown) {
   const size = Buffer.byteLength(JSON.stringify(payload), "utf8");
-  if (size > 1_500_000) throw new TRPCError({ code: "PAYLOAD_TOO_LARGE", message: "Dữ liệu đồng bộ quá lớn. Hãy xuất backup cục bộ trước." });
+  if (size > CLOUD_STATE_MAX_BYTES) throw new TRPCError({ code: "PAYLOAD_TOO_LARGE", message: "Dữ liệu đồng bộ quá lớn. Hãy xuất backup cục bộ trước." });
   return payload;
 }
 
