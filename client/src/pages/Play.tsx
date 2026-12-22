@@ -6,15 +6,13 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Grid, RotateCcw } from "@/components/ui/Icon";
 import { RoundButton } from "@/components/ui/DesignSystem";
-import { OptionsGroup, OptionsRow } from "@/components/common/OptionsSheet";
+import { OptionsChoices, OptionsGroup, OptionsRow } from "@/components/common/OptionsSheet";
 import { PageHeader, pageContainerClass } from "@/components/ui/StudioUI";
 import { PlayClearDialog } from "@/features/play/components/PlayClearDialog";
 import { PlayCubeOverlay } from "@/features/play/components/PlayCubeOverlay";
 import { PlayHistoryPanel } from "@/features/play/components/PlayHistoryPanel";
 import { PlayKeysPanel } from "@/features/play/components/PlayKeysPanel";
-import { PlayModeTabs } from "@/features/play/components/PlayModeTabs";
-import { PlayPuzzleTabs } from "@/features/play/components/PlayPuzzleTabs";
-import { PlayPatternsPanel } from "@/features/play/components/PlayPatternsPanel";
+import { PlayPatternsPanel, type PatternFilter } from "@/features/play/components/PlayPatternsPanel";
 import { CubeNet } from "@/components/common/CubeNet";
 import { PlayRacePanel } from "@/features/play/components/PlayRacePanel";
 import { useMediaQuery } from "@/lib/useMediaQuery";
@@ -27,6 +25,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { Cube3DGuide } from "@/components/common/Cube3DGuide";
 import {
   matchesPatternAnyRotation,
+  PATTERN_DIFFICULTIES,
   patternState,
   readPatternParam,
   type PlayPattern,
@@ -45,6 +44,7 @@ import {
   usesLayerSelection,
   writePlayPuzzle,
   type PlayPuzzle,
+  PLAY_PUZZLES,
 } from "@/features/play/lib/playPuzzles";
 import {
   DEFAULT_LAYER_SELECTION,
@@ -81,6 +81,7 @@ export default function PlayPage() {
     typeof window === "undefined" ? null : readPatternParam(window.location.search),
   );
   const [mode, setMode] = useState<PlayMode>(() => (patternId ? "patterns" : "free"));
+  const [patternFilter, setPatternFilter] = useState<PatternFilter>("all");
   const [patternTarget, setPatternTarget] = useState<PlayPattern | null>(null);
   const patternTargetRef = useRef<PlayPattern | null>(null);
   const [puzzle, setPuzzle] = useState<PlayPuzzle>(readPlayPuzzle);
@@ -111,7 +112,7 @@ export default function PlayPage() {
     () => typeof window === "undefined" || !window.matchMedia?.("(max-width: 1023px)").matches
   );
   const [padOpen, setPadOpen] = useState(false);
-  /** Điện thoại: số nước, lịch sử và phím tắt gom sau nút ⋯; màn chính chỉ còn khối, bàn nút và hai nút chọn chế độ, loại khối. */
+  /** Điện thoại: số nước, lịch sử và phím tắt gom sau nút ⋯; màn chính chỉ còn khối và bàn nút; chế độ, loại khối cũng nằm trong bảng Tùy chọn. */
   const layoutPrefs = useLayoutPrefs("play", PLAY_LAYOUT_BLOCKS);
   const desk = useDeskLayout("play", PLAY_DESK_PANELS, PLAY_DESK_DEFAULT, layoutPrefs.isVisible);
   const asideBlocks = layoutPrefs.orderedDefs.filter(def => layoutPrefs.isVisible(def.id));
@@ -401,83 +402,118 @@ export default function PlayPage() {
     custom: layoutPrefs.custom,
     device: layoutPrefs.device,
   };
+  const pageTools = (
+    <>
+      <RoundButton
+        label={t("play.resetCube")}
+        icon={<RotateCcw />}
+        className="sm:hidden"
+        onClick={event => {
+          event.currentTarget.blur();
+          resetCube(false);
+        }}
+      />
+      <PageOptions layout={playLayout}>
+        {close => (
+          <>
+            <OptionsChoices<PlayMode>
+              title={t("play.modeLabel")}
+              value={mode}
+              options={[
+                { value: "free", label: t("play.modeFree") },
+                { value: "race", label: t("play.modeRace") },
+                { value: "patterns", label: t("play.modePatterns") },
+              ]}
+              onChange={next => {
+                switchMode(next);
+                close();
+              }}
+            />
+            {mode !== "patterns" ? (
+              <OptionsChoices<PlayPuzzle>
+                title={t("play.puzzleLabel")}
+                value={puzzle}
+                options={PLAY_PUZZLES.map(id => ({ value: id, label: playPuzzleLabel(id) }))}
+                disabled={raceBusy}
+                onChange={next => {
+                  switchPuzzle(next);
+                  close();
+                }}
+              />
+            ) : (
+              <OptionsChoices<PatternFilter>
+                title={t("play.patternFilter")}
+                value={patternFilter}
+                options={(["all", ...PATTERN_DIFFICULTIES] as const).map(value => ({ value, label: t(`play.patternLevel.${value}`) }))}
+                onChange={next => {
+                  setPatternFilter(next);
+                  close();
+                }}
+              />
+            )}
+            {mode !== "patterns" ? (
+              <div className="hidden lg:block pad:!hidden">
+                <OptionsGroup title={t("play.options.pad")}>
+                  <OptionsRow
+                    icon={<Grid aria-hidden="true" />}
+                    label={padOpen ? t("play.hidePad") : t("play.showPad")}
+                    onClick={() => {
+                      setPadOpen(value => !value);
+                      close();
+                    }}
+                  />
+                </OptionsGroup>
+              </div>
+            ) : null}
+            <div className="flex flex-col gap-5 sm:hidden">
+              <OptionsGroup title={t("play.options.history")}>
+                <PlayHistoryPanel
+                  entries={puzzleEntries}
+                  puzzleLabel={playPuzzleLabel(puzzle)}
+                  onDelete={id => setEntries(deletePlayHistory(id))}
+                  onClear={() => setClearOpen(true)}
+                />
+              </OptionsGroup>
+              <OptionsGroup title={t("play.options.keys")}>
+                <PlayKeysPanel open={keysOpen} onToggle={() => setKeysOpen(open => !open)} puzzle={puzzle} />
+              </OptionsGroup>
+            </div>
+          </>
+        )}
+      </PageOptions>
+    </>
+  );
   const cubeBody = (
           <div ref={playContentRef} className="sm:px-2">
-            <div className="flex flex-wrap items-center gap-3">
-              <div className="flex flex-wrap items-center gap-2">
-                <PlayModeTabs mode={mode} onChange={switchMode} />
-                {mode !== "patterns" ? (
-                  <PlayPuzzleTabs puzzle={puzzle} onChange={switchPuzzle} disabled={raceBusy} />
-                ) : null}
-              </div>
-              <div className="ml-auto flex items-center gap-2 text-xs font-semibold text-muted">
-                {mode !== "patterns" ? (
-                  <span className="rounded-full bg-surface-2 px-3 py-1.5 max-sm:hidden">
-                    {t("play.movesLabel", { count: moveCount })}
-                  </span>
-                ) : null}
-                {mode !== "patterns" && usesLayerSelection(puzzle) ? (
-                  <span className="rounded-full bg-surface-2 px-3 py-1.5 max-sm:hidden">
-                    {t("play.layersLabel", { oSl: selection.oSl, oSr: selection.oSr })}
-                  </span>
-                ) : null}
-                <RoundButton
-                  label={t("play.resetCube")}
-                  icon={<RotateCcw />}
-                  className="sm:hidden"
-                  onClick={event => {
-                    event.currentTarget.blur();
-                    resetCube(false);
-                  }}
-                />
-                <PageOptions layout={playLayout}>
-                  {close => (
-                    <>
-                      {mode !== "patterns" ? (
-                        <div className="hidden lg:block pad:!hidden">
-                          <OptionsGroup title={t("play.options.pad")}>
-                            <OptionsRow
-                              icon={<Grid aria-hidden="true" />}
-                              label={padOpen ? t("play.hidePad") : t("play.showPad")}
-                              onClick={() => {
-                                setPadOpen(value => !value);
-                                close();
-                              }}
-                            />
-                          </OptionsGroup>
-                        </div>
-                      ) : null}
-                      <div className="flex flex-col gap-5 sm:hidden">
-                        <OptionsGroup title={t("play.options.history")}>
-                          <PlayHistoryPanel
-                            entries={puzzleEntries}
-                            puzzleLabel={playPuzzleLabel(puzzle)}
-                            onDelete={id => setEntries(deletePlayHistory(id))}
-                            onClear={() => setClearOpen(true)}
-                          />
-                        </OptionsGroup>
-                        <OptionsGroup title={t("play.options.keys")}>
-                          <PlayKeysPanel open={keysOpen} onToggle={() => setKeysOpen(open => !open)} puzzle={puzzle} />
-                        </OptionsGroup>
-                      </div>
-                    </>
-                  )}
-                </PageOptions>
-              </div>
-            </div>
-
             {mode === "patterns" ? (
+              <>
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="m-0 text-base font-bold text-ink">
+                  {t("play.modePatterns")}
+                  {patternFilter !== "all" ? ` · ${t(`play.patternLevel.${patternFilter}`)}` : ""}
+                </h2>
+                {pageTools}
+              </div>
               <PlayPatternsPanel
+                filter={patternFilter}
                 selectedId={patternId}
                 onSelect={selectPattern}
                 onPractice={practicePattern}
                 stageHeight={narrowScreen ? 280 : 360}
               />
+              </>
             ) : (
             <>
             {/* Máy tính bảng xoay ngang: bàn nút xoay nằm cạnh khối, không phải cuộn xuống mới bấm được. */}
             <div className="pad:landscape:grid pad:landscape:grid-cols-[minmax(0,1fr)_17rem] pad:landscape:items-center pad:landscape:gap-x-6">
-            <div className="relative mt-2">
+            <div className="relative">
+              <div className="absolute right-3 top-3 z-10 flex items-center gap-2">{pageTools}</div>
+              <div className="pointer-events-none absolute left-3 top-3 z-10 flex gap-2 text-xs font-semibold text-muted max-sm:hidden">
+                <span className="rounded-full bg-surface px-3 py-1.5">{t("play.movesLabel", { count: moveCount })}</span>
+                {usesLayerSelection(puzzle) ? (
+                  <span className="rounded-full bg-surface px-3 py-1.5">{t("play.layersLabel", { oSl: selection.oSl, oSr: selection.oSr })}</span>
+                ) : null}
+              </div>
               <Cube3DGuide
                 state={state}
                 dimension={playDimension(puzzle)}

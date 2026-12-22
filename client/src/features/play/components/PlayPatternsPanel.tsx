@@ -1,9 +1,8 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { CubeNet } from "@/components/common/CubeNet";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
 import {
-  PATTERN_DIFFICULTIES,
   patternDifficulty,
   patternMoveCount,
   patternState,
@@ -13,21 +12,22 @@ import {
 } from "../lib/patterns";
 import { PlayPatternDetail } from "./PlayPatternDetail";
 
-type Filter = "all" | PatternDifficulty;
+export type PatternFilter = "all" | PatternDifficulty;
 
 export function PlayPatternsPanel({
+  filter,
   selectedId,
   onSelect,
   onPractice,
   stageHeight,
 }: {
+  filter: PatternFilter;
   selectedId: string | null;
   onSelect: (id: string | null) => void;
   onPractice: (pattern: PlayPattern) => void;
   stageHeight: number;
 }) {
   const { t, language } = useLanguage();
-  const [filter, setFilter] = useState<Filter>("all");
   const rows = useMemo(
     () =>
       PLAY_PATTERNS.map(pattern => {
@@ -40,23 +40,6 @@ export function PlayPatternsPanel({
 
   return (
     <div className="mt-3">
-      <div role="group" aria-label={t("play.patternFilter")} className="flex flex-wrap gap-2">
-        {(["all", ...PATTERN_DIFFICULTIES] as const).map(value => (
-          <button
-            key={value}
-            type="button"
-            aria-pressed={filter === value}
-            onClick={() => setFilter(value)}
-            className={cn(
-              "rounded-full px-3.5 py-1.5 text-sm font-semibold transition focus-visible:ring-4 focus-visible:ring-primary/20",
-              filter === value ? "bg-ink text-canvas" : "bg-surface-2 text-muted hover:text-ink",
-            )}
-          >
-            {t(`play.patternLevel.${value}`)}
-          </button>
-        ))}
-      </div>
-
       {selected ? (
         <div className="mt-3">
           <PlayPatternDetail pattern={selected} stageHeight={stageHeight} onPractice={onPractice} />

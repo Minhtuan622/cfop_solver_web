@@ -14,24 +14,23 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-const modeButton = () => screen.getByRole("button", { name: /Chế độ/ });
-function chooseMode(name: string) {
-  fireEvent.keyDown(modeButton(), { key: "Enter" });
-  fireEvent.click(screen.getByRole("menuitemradio", { name }));
+function choose(name: string) {
+  fireEvent.click(screen.getByRole("button", { name: "Tùy chọn" }));
+  fireEvent.click(screen.getByRole("radio", { name }));
 }
 
 describe("Play: hoa văn", () => {
   it("mở tab Hoa văn và liệt kê mọi hoa văn", () => {
     render(<Play />);
-    chooseMode("Hoa văn");
+    choose("Hoa văn");
     const list = screen.getByRole("list", { name: "Danh sách hoa văn" });
     expect(within(list).getAllByRole("listitem")).toHaveLength(PLAY_PATTERNS.length);
   });
 
   it("lọc theo mức dễ chỉ giữ hoa văn tối đa 10 nước", () => {
     render(<Play />);
-    chooseMode("Hoa văn");
-    fireEvent.click(screen.getByRole("button", { name: "Dễ" }));
+    choose("Hoa văn");
+    choose("Dễ");
     const list = screen.getByRole("list", { name: "Danh sách hoa văn" });
     const items = within(list).getAllByRole("listitem");
     expect(items.length).toBeGreaterThan(0);
@@ -41,7 +40,7 @@ describe("Play: hoa văn", () => {
 
   it("chọn một thẻ thì hiện chi tiết và cập nhật link ?pattern=", () => {
     render(<Play />);
-    chooseMode("Hoa văn");
+    choose("Hoa văn");
     fireEvent.click(screen.getByRole("button", { name: /Bàn cờ/ }));
     expect(screen.getByRole("region", { name: "Bàn cờ" })).toBeInTheDocument();
     expect(window.location.search).toBe("?pattern=checkerboard");
@@ -50,21 +49,21 @@ describe("Play: hoa văn", () => {
   it("link ?pattern=<id> mở thẳng đúng hoa văn, không cần đăng nhập", () => {
     window.history.replaceState(null, "", "/play?pattern=superflip");
     render(<Play />);
-    expect(modeButton()).toHaveTextContent("Hoa văn");
+    expect(screen.getByRole("list", { name: "Danh sách hoa văn" })).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Superflip" })).toBeInTheDocument();
   });
 
   it("id lạ trong link bị bỏ qua và mở chế độ tự do", () => {
     window.history.replaceState(null, "", "/play?pattern=khong-co");
     render(<Play />);
-    expect(modeButton()).toHaveTextContent("Tự do");
+    expect(screen.queryByRole("list", { name: "Danh sách hoa văn" })).not.toBeInTheDocument();
   });
 
   it("'Làm trên Rubik ảo' về chế độ tự do và hiện đích", () => {
     window.history.replaceState(null, "", "/play?pattern=checkerboard");
     render(<Play />);
     fireEvent.click(screen.getByRole("button", { name: "Làm trên Rubik ảo" }));
-    expect(modeButton()).toHaveTextContent("Tự do");
+    expect(screen.queryByRole("list", { name: "Danh sách hoa văn" })).not.toBeInTheDocument();
     expect(screen.getByText("Đích: Bàn cờ")).toBeInTheDocument();
     expect(window.location.search).toBe("");
     fireEvent.click(screen.getByRole("button", { name: "Bỏ đích" }));
