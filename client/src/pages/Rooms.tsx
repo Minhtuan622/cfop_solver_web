@@ -55,7 +55,7 @@ import { OptionsGroup, OptionsRow } from "@/components/common/OptionsSheet";
 import { Badge } from "@/components/ui/Badge";
 
 const isRefusal = (error: unknown) =>
-  ["BAD_REQUEST", "CONFLICT"].includes((error as { data?: { code?: string } } | null)?.data?.code ?? "");
+  ["BAD_REQUEST", "CONFLICT", "FORBIDDEN"].includes((error as { data?: { code?: string } } | null)?.data?.code ?? "");
 
 const ROOMS_PRESETS = ["focus", "balanced"] as const;
 const ROOMS_LAYOUT_BLOCKS: readonly BlockDef[] = [{ id: "sidebar", presets: ["balanced", "analysis"] }];
