@@ -19,9 +19,11 @@ export function withRandomAuf(scramble: string, random: () => number = Math.rand
 export type CasePractice = {
   eventId: TimerEventId;
   scramble: string;
+  /** Scramble đưa sang đồng hồ, khi `scramble` hiển thị bằng ký hiệu riêng của bộ công thức. */
+  timerScramble?: string;
 };
 
-export function CaseScrambleRow({ eventId, scramble }: CasePractice) {
+export function CaseScrambleRow({ eventId, scramble, timerScramble }: CasePractice) {
   const { t } = useLanguage();
   const [, navigate] = useLocation();
   const [auf, setAuf] = useState(false);
@@ -73,7 +75,7 @@ export function CaseScrambleRow({ eventId, scramble }: CasePractice) {
           <OptionsRow
             icon={<Timer />}
             label={t("caseScramble.openTimer")}
-            onClick={() => navigate(buildTimerPath(eventId, text))}
+            onClick={() => navigate(buildTimerPath(eventId, timerScramble ?? text))}
           />
           {canAuf ? (
             <OptionsRow

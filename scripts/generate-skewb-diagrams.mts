@@ -70,7 +70,8 @@ const applyMat = (M: number[][], v: Vec): Vec => [
   M[2][0] * v[0] + M[2][1] * v[1] + M[2][2] * v[2],
 ];
 
-const GRIP_AXES: Record<string, number> = { F: 0, U: 3, L: 5, R: 6, B: 7, D: 4, UL: 1, UR: 2 };
+// Ký hiệu Sarah: ba góc của tầng trên. R = trên-trước-phải, F = trên-trước-trái, L = trên-sau-trái.
+const GRIP_AXES: Record<string, number> = { R: 0, F: 1, L: 3 };
 const WHOLE_CUBE: Record<string, { axis: Vec; angle: number }> = {
   x: { axis: [1, 0, 0], angle: rad(90) },
   y: { axis: [0, 1, 0], angle: -rad(90) },
