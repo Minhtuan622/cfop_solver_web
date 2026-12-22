@@ -585,3 +585,7 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 
 ## Đợt 155 (22/12)
 - Hoa văn: xem hết các bước vẫn bấm Phát được để xem lại từ đầu.
+
+## Đợt 150 (22/12)
+
+- Số thứ hạng ở mọi bảng xếp hạng (WCA, điểm tuần, phòng thi, thử thách ngày) giống nhau: hạng 1, 2, 3 là đĩa vàng, bạc, đồng.
