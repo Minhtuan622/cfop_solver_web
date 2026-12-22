@@ -648,3 +648,11 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Kết quả: bấm Quay lại thấy đúng bộ lọc, số lượt đang mở và chỗ cuộn.
 - Điện thoại: thấy mình đang lọc gì và bỏ lọc bằng một chạm; chọn nhiều lượt thì nút đổi phạt, chuyển phiên, gắn tag, xoá hiện ngay trên danh sách.
 - Sao lưu JSON giữ cả các phiên; khôi phục file cũ hơn thì hỏi trước khi bỏ những lượt file không có.
+
+## Đợt 170 (22/12)
+
+- Bấm giờ: đổi loại Rubik bằng chuột rồi bấm phím cách thì đồng hồ chạy, ô chọn không còn bật ra làm mất lượt.
+- Bấm giờ: chọn hay tạo phiên trong Tùy chọn xong thì bảng tự đóng.
+- Bấm giờ: rời trang hay tải lại vẫn giữ scramble đang giải.
+- Giải Rubik: rời trang rồi quay lại vẫn còn khối đã tô màu.
+- Ghi nhớ BLD từ khối tô màu: bỏ khung 3D trống nằm giữa nút tạo và phần ghi nhớ.
