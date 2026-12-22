@@ -1,7 +1,7 @@
 import { PageOptions, type PageLayoutOptions } from "@/components/common/PageOptions";
 import { StatusFeedback } from "@/components/ui/StudioFeedback";
 import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import type { TimerCompletion } from "@/components/common/SolveTimer";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
@@ -36,6 +36,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
 import { useAsync } from "@/lib/useAsync";
 import { useSolveDraft } from "@/lib/useSolveDraft";
+import { loadSolveDraft } from "@/lib/solveDraft";
 import { LeaderboardTeaser } from "@/features/competition/components/LeaderboardTeaser";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { buttonClass } from "@/components/ui/Button";
@@ -98,9 +99,9 @@ export default function Rooms() {
     retry: false,
   }));
   const activeRoundId = roomQuery.data?.activeRound?.id;
-  const [draft, setDraft] = useSolveDraft(
-    account.data && activeRoundId ? `cfop-room-pending:${account.data.id}:${activeRoundId}` : null
-  );
+  const draftKeyFor = (roundId: number | undefined) =>
+    account.data && roundId ? `cfop-room-pending:${account.data.id}:${roundId}` : null;
+  const [draft, setDraft] = useSolveDraft(draftKeyFor(activeRoundId));
   const refresh = async () => {
     if (code) await queryClient.invalidateQueries(trpc.competition.state.queryFilter(roomInput));
     await queryClient.invalidateQueries(trpc.competition.listMine.queryFilter());
@@ -147,8 +148,8 @@ export default function Rooms() {
     onError: next => setError(competitionErrorText(next, t)),
   }));
   const submit = useMutation(trpc.competition.submit.mutationOptions({
-    onSuccess: async () => {
-      setDraft(null);
+    onSuccess: async (_result, variables) => {
+      setDraft(null, draftKeyFor(variables.roundId));
       setPendingMultiBlind(null);
       setMessage(t("rooms.resultSubmitted"));
       await refresh();
@@ -178,6 +179,24 @@ export default function Rooms() {
     },
     onError: next => setError(competitionErrorText(next, t)),
   }));
+  // Scramble mới mở khi lượt vừa giải chưa được bấm nộp: tự nộp để không mất lượt.
+  const lastRound = useRef<{ code: string; id: number } | null>(null);
+  useEffect(() => {
+    if (!activeRoundId) return;
+    const last = lastRound.current;
+    lastRound.current = { code, id: activeRoundId };
+    if (!last || last.code !== code || last.id === activeRoundId) return;
+    const key = draftKeyFor(last.id);
+    const late = key ? loadSolveDraft(key) : null;
+    if (late)
+      submit.mutate({
+        code,
+        roundId: last.id,
+        elapsedMs: late.elapsedMs,
+        inspectionMs: late.inspectionMs,
+        penalty: late.penalty,
+      });
+  }, [code, activeRoundId]);
   useEffect(() => {
     setPendingMultiBlind(null);
     setMultiBlindSolved(0);
