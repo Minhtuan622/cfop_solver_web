@@ -647,3 +647,9 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Người mới: chọn "Mình mới chơi" đi thẳng vào Lộ trình; ô và nút ghi "Bắt đầu" khi chưa học bài nào; nút cuối bài ghi "Đã học, sang bài tiếp".
 - Ôn tập: chỉ đường về Lộ trình cho người chưa giải được khối; PLL, OLL, F2L có dòng giải thích dễ hiểu cả trên điện thoại.
 - Giải Rubik: nhãn của CFOP đổi thành "Phổ biến nhất".
+
+## Đợt 169 (22/12)
+
+- Kết quả: bấm Quay lại thấy đúng bộ lọc, số lượt đang mở và chỗ cuộn.
+- Điện thoại: thấy mình đang lọc gì và bỏ lọc bằng một chạm; chọn nhiều lượt thì nút đổi phạt, chuyển phiên, gắn tag, xoá hiện ngay trên danh sách.
+- Sao lưu JSON giữ cả các phiên; khôi phục file cũ hơn thì hỏi trước khi bỏ những lượt file không có.
