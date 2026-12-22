@@ -557,3 +557,9 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 
 ## Đợt 141 (22/12)
 - Trang chủ: trên điện thoại nhỏ và máy tính bảng ngang, chữ trong các ô không còn bị cắt.
+
+## Đợt 152 (22/12)
+
+- Hướng dẫn: phần Giải khối tả đúng ba bước chọn phương pháp, nhập khối, làm theo; phần Ôn tập nói thêm Thư viện công thức.
+- Quyền riêng tư: đường xóa tài khoản ghi đúng tên nút "Tùy chọn".
+- README: chụp lại ảnh trang Kết quả và trang chủ trên điện thoại.

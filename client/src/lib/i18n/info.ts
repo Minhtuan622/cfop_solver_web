@@ -169,12 +169,12 @@ export const infoWords: Dictionary = {
   ],
   "guide.toc": ["Mục lục", "Contents"],
   "guide.solve.summary": [
-    "Học từ con số 0 ở trang Lộ trình; ở trang Giải khối, nhập scramble hoặc tô sáu mặt để được chỉ cách giải từng giai đoạn (cơ bản, CFOP, Roux).",
-    "Learn from zero on the Roadmap page; on the Solver page, enter a scramble or paint the six faces to see how to solve it stage by stage (beginner, CFOP, Roux).",
+    "Học từ con số 0 ở trang Lộ trình; ở trang Giải khối, chọn phương pháp (Cơ bản, CFOP, Roux, FM hoặc BLD), nhập khối rồi làm theo.",
+    "Learn from zero on the Roadmap page; on the Solver page, pick a method (beginner, CFOP, Roux, FM or BLD), enter your cube and follow along.",
   ],
   "guide.study.summary": [
-    "Học các bộ công thức OLL, PLL, ZBLL, BLD với lịch ôn 7 ngày.",
-    "Learn OLL, PLL, ZBLL and BLD sets with a 7-day review schedule.",
+    "Ôn các bộ công thức OLL, PLL, ZBLL, BLD với lịch 7 ngày, và tra mọi case ở Thư viện công thức.",
+    "Review OLL, PLL, ZBLL and BLD sets on a 7-day schedule, and look up every case in the Algorithm library.",
   ],
   "guide.play.summary": [
     "Xoay khối 2×2, 3×3, 4×4 bằng bàn phím hoặc nút trên màn hình.",
@@ -210,8 +210,8 @@ export const infoWords: Dictionary = {
   ],
   "guide.solve.title": ["Giải khối", "Solve"],
   "guide.solve.body": [
-    "Nhập scramble hoặc tô trạng thái sáu mặt (gõ tay hoặc quét bằng camera), chọn mở đầu (Cross, XCross… hoặc Tự động) rồi bấm giải. Xem lời giải theo từng giai đoạn, trên khối 2D/3D và phát lại từng nước.",
-    "Enter a scramble or colour all six faces (by hand or by camera), choose an opening (Cross, XCross… or Auto) and press solve. Read the solution phase by phase, on the 2D/3D cube, and replay it move by move.",
+    "Trang Giải khối đi theo ba bước. Chọn phương pháp; nhập scramble hoặc tô trạng thái sáu mặt (gõ tay hoặc quét bằng camera), chọn mở đầu (Cross, XCross… hoặc Tự động) rồi bấm giải; sau đó làm theo từng giai đoạn trên khối 2D/3D và phát lại từng nước.",
+    "The Solver page has three steps. Pick a method; enter a scramble or colour all six faces (by hand or by camera), choose an opening (Cross, XCross… or Auto) and press solve; then follow it phase by phase on the 2D/3D cube and replay it move by move.",
   ],
   "guide.timer.title": ["Bấm giờ", "Timer"],
   "guide.timer.body": [
@@ -225,8 +225,8 @@ export const infoWords: Dictionary = {
   ],
   "guide.study.title": ["Ôn tập", "Review"],
   "guide.study.body": [
-    "Học các bộ công thức (OLL, PLL, ZBLL, 3-Style BLD và các khối khác), đổi loại khối bằng nút Tùy chọn. Hệ thống lên lịch ôn 7 ngày và theo dõi mục tiêu mỗi ngày.",
-    "Learn algorithm sets (OLL, PLL, ZBLL, 3-Style BLD and other puzzles); switch puzzle with the Options button. A 7-day review schedule and a daily goal keep you on track.",
+    "Trang Ôn tập gợi ý case nên học tiếp theo, lên lịch ôn 7 ngày và theo dõi mục tiêu mỗi ngày (OLL, PLL, ZBLL, 3-Style BLD và các khối khác). Đổi loại khối ở cột bên trái trên máy tính, hoặc bằng nút Tùy chọn trên điện thoại. Muốn tra công thức thì mở Thư viện công thức: mỗi case là một ô có hình, chọn loại khối, bộ công thức hoặc tìm theo tên.",
+    "The Review page suggests the next case to learn, schedules 7-day reviews and tracks a daily goal (OLL, PLL, ZBLL, 3-Style BLD and other puzzles). Switch puzzle in the left column on a computer, or with the Options button on a phone. To look up an algorithm, open the Algorithm library: every case is a picture tile; pick a puzzle and a set, or search by name.",
   ],
   "guide.play.title": ["Rubik ảo", "Virtual cube"],
   "guide.play.body": [
