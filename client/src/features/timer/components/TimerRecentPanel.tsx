@@ -223,7 +223,10 @@ export function TimerFocusStats({
   entries = [],
   onEditEntry,
   meanOfThree = false,
+  dailyGoal,
 }: Pick<TimerRecentProps, "isMultiBlind" | "pb" | "averages" | "formatMetric" | "onSelectMetric" | "meanOfThree"> & {
+  /** Mục tiêu số lượt hôm nay (mọi loại Rubik); không có hoặc goal 0 thì không hiện. */
+  dailyGoal?: { count: number; goal: number };
   count: number;
   entries?: SolveHistoryEntry[];
   /** Bấm một lượt trong dải gần đây là mở thẳng hộp chỉnh sửa lượt đó. */
@@ -285,6 +288,21 @@ export function TimerFocusStats({
               </li>
             ))}
           </ol>
+        </div>
+      ) : null}
+      {dailyGoal && dailyGoal.goal > 0 ? (
+        <div className="col-span-full flex items-center gap-3 px-1">
+          <ProgressBar
+            className="min-w-0 flex-1"
+            size="xs"
+            value={Math.min(dailyGoal.count, dailyGoal.goal)}
+            max={dailyGoal.goal}
+            label={t("timer.dailyGoal.title")}
+            valueText={`${dailyGoal.count}/${dailyGoal.goal}`}
+          />
+          <span className="shrink-0 text-xs tabular-nums text-muted">
+            {t("timer.dailyGoal.progress", { count: dailyGoal.count, goal: dailyGoal.goal })}
+          </span>
         </div>
       ) : null}
     </div>

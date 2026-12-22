@@ -1005,6 +1005,7 @@ export default function TimerLab() {
                           onSelectMetric={setSelectedMetric}
                           entries={visibleEntries}
                           onEditEntry={entry => editor.open(entry)}
+                          dailyGoal={{ count: digest.todayCount, goal: dailyGoal }}
                         />
                       );
                     case "phase":
