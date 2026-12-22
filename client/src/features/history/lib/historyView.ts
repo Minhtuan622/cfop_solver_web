@@ -142,7 +142,8 @@ export function historyCsv(entries: SolveHistoryEntry[]) {
   return Papa.unparse(rows, { quotes: true, newline: "\n" });
 }
 
-export type SolveDayGroup = { key: string; createdAt: number; entries: SolveHistoryEntry[]; best: number | null };
+/** mixed: ngày đó có nhiều loại Rubik, nên "tốt nhất" so 6x6 với 3x3 là vô nghĩa và không hiện. */
+export type SolveDayGroup = { key: string; createdAt: number; entries: SolveHistoryEntry[]; best: number | null; mixed: boolean };
 
 const dayKey = (time: number) => {
   const date = new Date(time);
@@ -156,12 +157,13 @@ export function groupSolvesByDay(entries: SolveHistoryEntry[]): SolveDayGroup[] 
     const key = dayKey(entry.createdAt);
     let group = groups[groups.length - 1];
     if (!group || group.key !== key) {
-      group = { key, createdAt: entry.createdAt, entries: [], best: null };
+      group = { key, createdAt: entry.createdAt, entries: [], best: null, mixed: false };
       groups.push(group);
     }
+    if (group.entries.length && normalizeTimerEventId(group.entries[0].eventId) !== normalizeTimerEventId(entry.eventId)) group.mixed = true;
     group.entries.push(entry);
     const time = effectiveTime(entry);
-    if (time !== null && !entry.multiBlind && (group.best === null || time < group.best)) group.best = time;
+    if (time !== null && !entry.multiBlind && !entry.fmc && (group.best === null || time < group.best)) group.best = time;
   }
   return groups;
 }

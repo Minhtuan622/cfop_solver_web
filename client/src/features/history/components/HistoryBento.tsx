@@ -64,8 +64,11 @@ export function HistoryBento({
   chart,
   narrow = false,
   onShowDay,
+  calendarEntries,
 }: {
   filtered: SolveHistoryEntry[];
+  /** Lịch luyện tập đếm mọi loại Rubik dù số liệu chỉ tính cho một loại; mặc định là filtered. */
+  calendarEntries?: SolveHistoryEntry[];
   valid: number[];
   chart: HistoryTrendPoint[];
   /** Nằm trong cột hẹp (bố cục máy tính một màn hình): lưới 6 cột để ô số không bị bóp. */
@@ -74,7 +77,7 @@ export function HistoryBento({
   onShowDay?: (dayKey: string) => void;
 }) {
   const { t } = useLanguage();
-  const best = valid.length ? Math.min(...valid) : null;
+  const best = valid.length ? valid.reduce((low, value) => (value < low ? value : low)) : null;
   const mean = valid.length ? average(valid) : null;
   const times = filtered.map(effectiveTime);
   const recent = times.slice(0, COMPARE_WINDOW).filter((value): value is number => value !== null);
@@ -87,7 +90,8 @@ export function HistoryBento({
   const todayValid = today.map(effectiveTime).filter((value): value is number => value !== null);
   const dnf = filtered.filter(item => item.penalty === "DNF").length;
   const plusTwo = filtered.filter(item => item.penalty === "+2").length;
-  const createdAt = useMemo(() => filtered.map(entry => entry.createdAt), [filtered]);
+  const calendarSource = calendarEntries ?? filtered;
+  const createdAt = useMemo(() => calendarSource.map(entry => entry.createdAt), [calendarSource]);
 
   /** Cách chia cột của từng ô: lưới 12 cột khi rộng cả trang, 6 cột khi nằm trong cột hẹp.
    *  Cột hẹp (máy tính) xếp so sánh, phân bố và giai đoạn chung một hàng để cả khối vừa một màn, không phải cuộn. */

@@ -99,6 +99,15 @@ describe("groupSolvesByDay", () => {
     expect(groups[1]?.best).toBe(12_500);
   });
 
+  it("đánh dấu ngày có nhiều loại Rubik", () => {
+    const groups = groupSolvesByDay([
+      solve("a", 14_000, { createdAt: day(0, 20), eventId: "666" }),
+      solve("b", 11_000, { createdAt: day(0, 10) }),
+      solve("c", 12_000, { createdAt: day(1) }),
+    ]);
+    expect(groups.map(group => group.mixed)).toEqual([true, false]);
+  });
+
   it("ngày không có lượt hợp lệ thì best là null", () => {
     const groups = groupSolvesByDay([solve("x", 9_000, { createdAt: day(0), penalty: "DNF" })]);
     expect(groups[0]?.best).toBeNull();
