@@ -1,4 +1,4 @@
-import { localeOf } from "@/lib/locale";
+import { formatDate, localeOf } from "@/lib/locale";
 import type { inferRouterOutputs } from "@trpc/server";
 import type { AppRouter } from "../../../../../server/routers";
 import type { Language, Translate } from "@/lib/i18n";
@@ -65,7 +65,7 @@ export function parseVenue(venue: string | null | undefined): VenueInfo {
 }
 
 function monthName(date: Date, language: Language, style: "short" | "long") {
-  const name = new Intl.DateTimeFormat(localeOf(language), { month: style, timeZone: "UTC" }).format(date);
+  const name = formatDate(date, localeOf(language), { month: style, timeZone: "UTC" });
   if (language !== "vi") return name;
   return name.charAt(0).toLowerCase() + name.slice(1);
 }

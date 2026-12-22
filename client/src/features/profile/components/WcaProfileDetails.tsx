@@ -1,4 +1,4 @@
-import { localeOf } from "@/lib/locale";
+import { formatNumber, localeOf } from "@/lib/locale";
 import { ArrowDown, ArrowUp, Calendar3, Layers, Medal, Trophy } from "@/components/ui/Icon";
 import { LoadingTransition } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -124,18 +124,18 @@ export function WcaProfileDetails({
 
       <div className="@container">
       <div className="grid grid-cols-2 gap-3 @xl:grid-cols-4">
-        <Counter icon={<Calendar3 aria-hidden="true" />} label={t("profile.wcaCompetitions")} value={profile.competitionCount.toLocaleString(locale)} />
-        <Counter icon={<Layers aria-hidden="true" />} label={t("profile.wcaSolves")} value={profile.totalSolves.toLocaleString(locale)} />
+        <Counter icon={<Calendar3 aria-hidden="true" />} label={t("profile.wcaCompetitions")} value={formatNumber(profile.competitionCount, locale)} />
+        <Counter icon={<Layers aria-hidden="true" />} label={t("profile.wcaSolves")} value={formatNumber(profile.totalSolves, locale)} />
         <Counter
           icon={<Medal aria-hidden="true" />}
           label={t("profile.wcaMedals")}
-          value={profile.medals.total.toLocaleString(locale)}
+          value={formatNumber(profile.medals.total, locale)}
           detail={t("profile.wcaMedalsBreakdown", { gold: profile.medals.gold, silver: profile.medals.silver, bronze: profile.medals.bronze })}
         />
         <Counter
           icon={<Trophy aria-hidden="true" />}
           label={t("profile.wcaRecords")}
-          value={profile.records.total.toLocaleString(locale)}
+          value={formatNumber(profile.records.total, locale)}
           detail={t("profile.wcaRecordsBreakdown", { world: profile.records.world, continental: profile.records.continental, national: profile.records.national })}
         />
       </div>

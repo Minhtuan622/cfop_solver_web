@@ -1,5 +1,5 @@
 import { formatSeconds } from "@/lib/formatShortSolveTime";
-import { localeOf } from "@/lib/locale";
+import { formatDate, localeOf } from "@/lib/locale";
 import { useMemo } from "react";
 import { ChevronDown } from "@/components/ui/Icon";
 import {
@@ -233,11 +233,9 @@ export function TimerAnalyticsPanel({
                   </h3>
                   {latestSolution && (
                     <span className="text-sm text-muted">
-                      {new Date(
+                      {formatDate(
                         latestSolution.createdAt
-                      ).toLocaleDateString(
-                        localeOf(language)
-                      )}
+                      , localeOf(language))}
                     </span>
                   )}
                 </div>

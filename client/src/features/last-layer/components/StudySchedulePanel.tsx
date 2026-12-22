@@ -1,4 +1,4 @@
-import { localeOf } from "@/lib/locale";
+import { formatDate, localeOf } from "@/lib/locale";
 import { Sparkles, TimerReset } from "@/components/ui/Icon";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { WeeklyReviewDay } from "../lib/lastLayerStudy";
@@ -90,8 +90,7 @@ export function StudySchedulePanel({
             aria-label={t("study.next7Days")}
           >
             {schedule.map((day, index) => {
-              const weekday = day.date
-                .toLocaleDateString(locale, { weekday: "short" })
+              const weekday = formatDate(day.date, locale, { weekday: "short" })
                 .replace(".", "");
               return (
                 <div key={day.date.toISOString()} role="listitem">

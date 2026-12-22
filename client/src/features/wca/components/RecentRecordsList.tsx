@@ -1,5 +1,5 @@
 import type { Language } from "@/contexts/LanguageContext";
-import { localeOf } from "@/lib/locale";
+import { formatDate, localeOf } from "@/lib/locale";
 import { useState } from "react";
 import { ExternalLink } from "@/components/ui/Icon";
 import { Button } from "@/components/ui/Button";
@@ -43,9 +43,7 @@ function dateLabel(iso: string | null, language: Language) {
   if (!iso) return "";
   const time = Date.parse(iso);
   return Number.isFinite(time)
-    ? new Intl.DateTimeFormat(localeOf(language), {
-        dateStyle: "medium",
-      }).format(time)
+    ? formatDate(time, localeOf(language), { dateStyle: "medium" })
     : "";
 }
 

@@ -1,4 +1,4 @@
-import { localeOf } from "@/lib/locale";
+import { formatNumber, localeOf } from "@/lib/locale";
 import { SettingRow } from "./SettingRow";
 import { SettingChoiceRow, SettingSheetRow } from "./SettingSheetRow";
 import { useMediaQuery } from "@/lib/useMediaQuery";
@@ -79,7 +79,7 @@ export function SolverSettingsGroup({
           {solver.opening !== "cross" ? (
             <SettingSheetRow
               label={t("settings.directSearch")}
-              value={`${solver.openingDepth} · ${solver.directNodeBudget.toLocaleString(localeOf(language))}`}
+              value={`${solver.openingDepth} · ${formatNumber(solver.directNodeBudget, localeOf(language))}`}
               help={t("settings.directNoteDetail")}
             >
               {() => (
@@ -104,7 +104,7 @@ export function SolverSettingsGroup({
                   <label className="block">
                     <span className="mb-1.5 flex justify-between text-sm font-medium text-ink">
                       {t("settings.nodeBudget")}
-                      <strong>{solver.directNodeBudget.toLocaleString(localeOf(language))}</strong>
+                      <strong>{formatNumber(solver.directNodeBudget, localeOf(language))}</strong>
                     </span>
                     <input
                       aria-label={t("settings.nodeBudget")}
@@ -274,7 +274,7 @@ export function SolverSettingsGroup({
               <label className="col-span-12 md:col-span-6">
                 <span className="mb-1.5 block text-sm font-medium text-ink flex justify-between">
                   {t("settings.nodeBudget")}
-                  <strong>{solver.directNodeBudget.toLocaleString(localeOf(language))}</strong>
+                  <strong>{formatNumber(solver.directNodeBudget, localeOf(language))}</strong>
                 </span>
                 <input
                   aria-label={t("settings.nodeBudget")}

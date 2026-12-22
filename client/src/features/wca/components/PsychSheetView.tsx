@@ -1,3 +1,4 @@
+import { formatNumber } from "@/lib/locale";
 import { useState } from "react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/Button";
@@ -14,7 +15,7 @@ import { formatWcaRecordValue } from "../lib/wcaRecords";
 import { EmptyState } from "@/components/ui/StudioFeedback";
 
 function Rank({ rank }: { rank: number | null }) {
-  return rank ? <span className="ml-1 text-xs text-muted">#{rank.toLocaleString("en-US")}</span> : null;
+  return rank ? <span className="ml-1 text-xs text-muted">#{formatNumber(rank, "en-US")}</span> : null;
 }
 
 export function PsychSheetView({

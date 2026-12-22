@@ -1,4 +1,4 @@
-import { localeOf } from "@/lib/locale";
+import { formatNumber, localeOf } from "@/lib/locale";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { SectionCard, Switch } from "@/components/ui/StudioUI";
 import { Select } from "@/components/ui/Select";
@@ -60,7 +60,7 @@ export function TimerSettingsGroup({
 
   const holdOptions = TIMER_HOLD_OPTIONS.map(value => ({
     value: String(value),
-    label: value ? `${(value / 1000).toLocaleString(localeOf(language))} ${t("settings.timerHoldSeconds")}` : t("settings.timerHoldOff"),
+    label: value ? `${formatNumber((value / 1000), localeOf(language))} ${t("settings.timerHoldSeconds")}` : t("settings.timerHoldOff"),
   }));
 
   return (
