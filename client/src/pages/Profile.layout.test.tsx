@@ -58,7 +58,8 @@ afterEach(cleanup);
 describe("Hồ sơ bố cục tùy chỉnh", () => {
   it("shows all four blocks by default", () => {
     renderProfile();
-    expect(blocks()).toEqual(["stats", "progress", "study", "sync"]);
+    // Màn rộng: Học tập và Đồng bộ đứng ở cột trái, dưới thẻ tài khoản.
+    expect(blocks()).toEqual(["study", "sync", "stats", "progress"]);
   });
 
   it("focus keeps only the stats", () => {
@@ -70,7 +71,7 @@ describe("Hồ sơ bố cục tùy chỉnh", () => {
   it("follows the saved order and hidden blocks", () => {
     localStorage.setItem("cfop-layout-v1", JSON.stringify({ profile: { preset: "balanced", overrides: { progress: false }, order: ["sync", "stats"] } }));
     renderProfile();
-    expect(blocks()).toEqual(["sync", "stats", "study"]);
+    expect(blocks()).toEqual(["sync", "study", "stats"]);
   });
 
   it("is also the community profile: follower counts and own posts", () => {

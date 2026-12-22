@@ -1,3 +1,4 @@
+import { useMediaQuery } from "@/lib/useMediaQuery";
 import type { PageLayoutOptions } from "@/components/common/PageOptions";
 import { StatusFeedback } from "@/components/ui/StudioFeedback";
 import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
@@ -75,8 +76,8 @@ const PROFILE_DESK_COMPETITIONS: DeskPanelDef = { id: "competitions" };
 const PROFILE_DESK_POSTS: DeskPanelDef = { id: "posts" };
 // Giống cách bày sẵn có: thẻ tài khoản 4 phần, các khối còn lại 8 phần.
 const PROFILE_DESK_DEFAULT: readonly DeskColumn[] = [
-  { span: 4, ids: ["account"] },
-  { span: 8, ids: ["stats", "progress", "study", "sync", "competitions", "posts"] },
+  { span: 4, ids: ["account", "study", "sync"] },
+  { span: 8, ids: ["stats", "progress", "competitions", "posts"] },
 ];
 
 export default function Profile() {
@@ -106,6 +107,9 @@ export default function Profile() {
     [hasWca]
   );
   const desk = useDeskLayout("profile", deskPanelDefs, PROFILE_DESK_DEFAULT, layoutPrefs.isVisible);
+  /** Máy tính: Học tập và Đồng bộ đứng dưới thẻ tài khoản, lấp cột trái và nhường chỗ cho Hoạt động. */
+  const twoColumns = useMediaQuery("(min-width: 1024px)");
+  const inSide = (id: string) => twoColumns && (id === "study" || id === "sync");
   const [passwordOpen, setPasswordOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [progressRange, setProgressRange] =
@@ -327,7 +331,9 @@ export default function Profile() {
         </section>
       </div>
     );
-  const visibleProfileIds = layoutPrefs.orderedDefs.map(def => def.id).filter(id => layoutPrefs.isVisible(id));
+  const shownIds = layoutPrefs.orderedDefs.map(def => def.id).filter(id => layoutPrefs.isVisible(id));
+  const sideIds = shownIds.filter(inSide);
+  const visibleProfileIds = shownIds.filter(id => !inSide(id));
   // Học tập và Đồng bộ nằm chung một hàng khi liền nhau; còn lại chiếm cả hàng.
   const profileBlocks = visibleProfileIds.map((id, index) => {
     const partner = id === "study" ? "sync" : id === "sync" ? "study" : null;
@@ -480,7 +486,7 @@ export default function Profile() {
         />
         </PhoneCollapse>
             ) : id === "study" ? (
-              <PhoneCollapse title={t("profile.section.study")} summary={t("profile.section.studySummary", { due, streak: streak.current })}>
+              <PhoneCollapse always={inSide("study") && !desk.custom} title={t("profile.section.study")} summary={t("profile.section.studySummary", { due, streak: streak.current })}>
           <ProfileStudySummary
             dueMemoCount={due}
             streakDays={streak.current}
@@ -489,7 +495,7 @@ export default function Profile() {
           />
           </PhoneCollapse>
             ) : (
-              <PhoneCollapse title={t("profile.section.sync")}>
+              <PhoneCollapse always={inSide("sync") && !desk.custom} title={t("profile.section.sync")}>
           <ProfileSyncCard
             cloudSolves={cloudSolveCount}
             localSolves={localSolveCount}
@@ -574,8 +580,9 @@ export default function Profile() {
 
   return (
     <div className={pageContainerClass("wide", "grid items-start gap-4 lg:grid-cols-12 lg:gap-6 max-md:gap-3 desk:h-full desk:grid-rows-[minmax(0,1fr)]")}>
-      <div className="min-w-0 rounded-card bg-surface p-5 sm:p-6 lg:sticky lg:top-24 lg:col-span-4 max-md:p-4 desk:static desk:max-h-full desk:overflow-y-auto desk:scroll-hidden">
-      {heroNode}
+      <div className="flex min-w-0 flex-col gap-4 lg:col-span-4 desk:max-h-full desk:overflow-y-auto desk:scroll-hidden">
+        <div className="min-w-0 rounded-card bg-surface p-5 sm:p-6 max-md:p-4">{heroNode}</div>
+        {sideIds.map(id => <div key={id} className="min-w-0">{blockNode(id)}</div>)}
       </div>
 
       <div className="flex min-w-0 flex-col gap-4 lg:col-span-8 lg:gap-6 max-md:gap-3 desk:max-h-full desk:overflow-y-auto desk:pb-2 desk:scroll-hidden">

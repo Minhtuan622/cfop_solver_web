@@ -9,15 +9,18 @@ import { cn } from "@/lib/utils";
 export function PhoneCollapse({
   title,
   summary,
+  always = false,
   children,
 }: {
   title: string;
   summary?: string;
+  /** Gập cả trên máy lớn, khi mục nằm ở cột hẹp. */
+  always?: boolean;
   children: ReactNode;
 }) {
   const phone = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
   const [open, setOpen] = useState(false);
-  if (!phone) return <>{children}</>;
+  if (!phone && !always) return <>{children}</>;
   return (
     <section className="rounded-card bg-surface">
       <button

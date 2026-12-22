@@ -90,6 +90,8 @@ test("đăng ký, đồng bộ và hoàn tất lượt thi trong phòng bằng d
   await page.getByRole("button", { name: "Tài khoản và tuỳ chọn" }).click();
   await page.getByRole("menuitem", { name: "Hồ sơ" }).click();
   await expect(page.getByRole("heading", { name: account.displayName, exact: true })).toBeVisible();
+  // Máy lớn: mục Đồng bộ gập sẵn ở cột trái.
+  await page.getByRole("button", { name: "Đồng bộ", exact: true }).click();
   await page.getByRole("button", { name: "Đồng bộ ngay" }).click();
   await expect.poll(state.cloudWasSaved).toBe(true);
   await expect(page.getByText("Đã đồng bộ thủ công lúc", { exact: false })).toBeVisible();
