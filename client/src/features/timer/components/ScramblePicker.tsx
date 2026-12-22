@@ -67,12 +67,11 @@ export function ScramblePicker({
           {t("timer.scrambleUse")}
         </Button>
       </form>
-      {rejected ? (
+      {rejected || (value.trim() && !scramble) ? (
         <p role="alert" className="m-0 text-sm text-danger">
           {t("timer.scrambleOwnInvalid")}
         </p>
       ) : null}
-      {value.trim() && !scramble ? <p className="m-0 text-xs text-danger">{t("timer.scrambleOwnInvalid")}</p> : null}
     </div>
   );
 }

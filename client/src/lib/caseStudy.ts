@@ -37,6 +37,8 @@ export type CaseStudyConfig<Families extends readonly [string, ...string[]]> = {
   defaultDailyGoal: number;
   maxRecords?: number;
   maxMasteredKeys?: number;
+  /** Khoá cũ → khoá đang dùng, khi hai case được gộp làm một. Tiến độ đã lưu theo khoá cũ được chuyển sang. */
+  aliases?: Readonly<Record<string, string>>;
 };
 
 export function caseStudyKey(item: Pick<LastLayerCatalogCase, "family" | "id">) {
@@ -88,18 +90,38 @@ export function createCaseStudyStore<const Families extends readonly [string, ..
     return record;
   }
 
+  /** Gộp bản ghi của khoá cũ vào khoá mới: giữ lần ôn gần nhất, số lần lấy lớn nhất (đồng bộ lại nhiều lần không bị cộng dồn). */
+  function applyAliases(records: Record<string, StudyRecord>) {
+    const aliases = config.aliases;
+    if (!aliases) return records;
+    const out: Record<string, StudyRecord> = {};
+    for (const record of Object.values(records)) {
+      const key = aliases[record.key] ?? record.key;
+      const moved = key === record.key ? record : { ...record, key, id: key.slice(key.indexOf(":") + 1) };
+      const other = out[key];
+      if (!other) {
+        out[key] = moved;
+        continue;
+      }
+      const latest = moved.lastReviewedAt > other.lastReviewedAt ? moved : other;
+      out[key] = { ...latest, attempts: Math.max(moved.attempts, other.attempts), lapses: Math.max(moved.lapses, other.lapses) };
+    }
+    return out;
+  }
+
   function normalizeRecords(values: unknown[]): Record<string, StudyRecord> {
-    return Object.fromEntries(
+    return applyAliases(Object.fromEntries(
       values
         .map(normalizeRecord)
         .filter((record): record is StudyRecord => Boolean(record))
         .slice(0, maxRecords)
         .map(record => [record.key, record]),
-    );
+    ));
   }
 
   function normalizeMasteredKeys(values: unknown[]) {
-    return values.filter((item): item is string => typeof item === "string").slice(-maxMasteredKeys);
+    const keys = values.filter((item): item is string => typeof item === "string").map(key => config.aliases?.[key] ?? key);
+    return Array.from(new Set(keys)).slice(-maxMasteredKeys);
   }
 
   function read(): StudyState {
