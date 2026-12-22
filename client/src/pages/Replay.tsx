@@ -1,3 +1,4 @@
+import { copyText } from "@/lib/copyText";
 import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Link, useSearch } from "wouter";
@@ -157,13 +158,9 @@ export default function Replay() {
   const solutionText = link.steps ?? recoveredSteps ?? link.solution;
   const timerHref = buildTimerPath(link.eventId, link.scramble);
 
-  const copyText = async (text: string, successKey: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
-      toast.success(t(successKey));
-    } catch {
-      toast.error(t("common.error.unknown"));
-    }
+  const copyWithToast = async (text: string, successKey: string) => {
+    if (await copyText(text)) toast.success(t(successKey));
+    else toast.error(t("common.error.unknown"));
   };
 
   const shareReplay = () => {
@@ -306,7 +303,7 @@ export default function Replay() {
                   size="sm"
                   icon={<Copy className="text-xs" aria-hidden="true" />}
                   onClick={() =>
-                    void copyText(link.scramble, "timer.scrambleCopied")
+                    void copyWithToast(link.scramble, "timer.scrambleCopied")
                   }
                 >
                   {t("timer.copyScramble")}
@@ -328,7 +325,7 @@ export default function Replay() {
                 size="sm"
                 icon={<Copy className="text-xs" aria-hidden="true" />}
                 onClick={() =>
-                  void copyText(solutionText, "replay.solutionCopied")
+                  void copyWithToast(solutionText, "replay.solutionCopied")
                 }
               >
                 {t("replay.copySolution")}

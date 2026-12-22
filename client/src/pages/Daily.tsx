@@ -1,3 +1,4 @@
+import { copyText } from "@/lib/copyText";
 import { useEffect, useRef, useState } from "react";
 import { PuzzleScramblePreview } from "@/components/common/PuzzleScramblePreview";
 import { SolveTimer, type TimerCompletion } from "@/components/common/SolveTimer";
@@ -224,13 +225,14 @@ export default function Daily() {
   const solvedToday = new Set((today.data?.events ?? []).filter(item => item.mine).map(item => item.eventId));
   const copyResult = useAsync(async () => {
     if (!entry?.mine || !scrambleQuery.data) return;
-    await navigator.clipboard.writeText(
+    const copied = await copyText(
       [
         `${t("daily.shareText", { date: shortDateKey(today.data?.dateKey ?? "") })} · ${timerEventLabel(eventId as TimerEventId, language)}: ${resultLabel(entry.mine.elapsedMs, entry.mine.penalty)}`,
         scrambleQuery.data.scramble,
         `${window.location.origin}/daily`,
       ].join("\n")
     );
+    if (!copied) throw new Error("copy failed");
     setCopiedEvent(eventId);
   });
 

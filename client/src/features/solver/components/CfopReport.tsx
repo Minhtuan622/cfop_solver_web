@@ -1,3 +1,4 @@
+import { copyText } from "@/lib/copyText";
 import { useState } from "react";
 import { toast } from "sonner";
 import {
@@ -79,14 +80,8 @@ export function CfopReport({
             label={t("home.copySolution")}
             icon={<ClipboardCopy className="text-base" />}
             onClick={async () => {
-              try {
-                await navigator.clipboard.writeText(
-                  formatSolutionText(result, language, setupRotation)
-                );
-                toast.success(t("home.solutionCopied"));
-              } catch {
-                toast.error(t("home.solutionCopyFailed"));
-              }
+              if (await copyText(formatSolutionText(result, language, setupRotation))) toast.success(t("home.solutionCopied"));
+              else toast.error(t("home.solutionCopyFailed"));
             }}
             className="rounded-full bg-surface-2 px-3 py-1.5 text-xs text-ink transition hover:bg-surface-3"
           />
@@ -257,7 +252,7 @@ function CfopPhaseRow({
           <IconButton
             label={t("home.copyTurns")}
             icon={<ClipboardCopy className="text-base" />}
-            onClick={() => navigator.clipboard?.writeText(notation)}
+            onClick={() => void copyText(notation)}
             className="h-8 w-8 bg-surface text-ink transition hover:bg-surface-3"
           />
         </div>

@@ -1,3 +1,4 @@
+import { copyText } from "@/lib/copyText";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -12,8 +13,7 @@ export function CopyStandingsButton({ eventId, standings, title }: { eventId: Ti
   const text = standingsText(title, standings, eventId === "333mbf" ? player => competitionResultLabel(player.lastResult, eventId, t) : undefined);
   const [copiedText, setCopiedText] = useState("");
   const copy = useAsync(async () => {
-    await navigator.clipboard.writeText(text);
-    setCopiedText(text);
+    if (await copyText(text)) setCopiedText(text);
   });
   return (
     <Button variant="ghost" size="sm" type="button" className="mt-2" onClick={() => void copy.run()}>

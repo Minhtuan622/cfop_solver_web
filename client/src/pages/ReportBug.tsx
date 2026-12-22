@@ -1,3 +1,4 @@
+import { copyText } from "@/lib/copyText";
 import { useMemo, useRef, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -94,12 +95,8 @@ export default function ReportBug() {
 
   const copy = async () => {
     const text = `${buildBugReportTitle(input)}\n\n${buildBugReportBody(input)}`;
-    try {
-      await navigator.clipboard.writeText(text);
-      toast.success(t("report.copied"));
-    } catch {
-      toast.error(t("report.copyFailed"));
-    }
+    if (await copyText(text)) toast.success(t("report.copied"));
+    else toast.error(t("report.copyFailed"));
   };
 
   const help = (

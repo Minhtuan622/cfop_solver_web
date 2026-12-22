@@ -1,3 +1,4 @@
+import { copyText } from "@/lib/copyText";
 import { PageOptions, type PageLayoutOptions } from "@/components/common/PageOptions";
 import { StatusFeedback } from "@/components/ui/StudioFeedback";
 import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
@@ -85,16 +86,14 @@ export default function Rooms() {
   const layoutPrefs = useLayoutPrefs("rooms", ROOMS_LAYOUT_BLOCKS);
   const showSidebar = layoutPrefs.isVisible("sidebar");
   const copyInvite = useAsync(async () => {
-    await navigator.clipboard?.writeText(
-      `${window.location.origin}/rooms/${code}`
-    );
+    if (!(await copyText(`${window.location.origin}/rooms/${code}`))) throw new Error("copy failed");
   });
   const [inviteSentFor, setInviteSentFor] = useState("");
   // Điện thoại mở bảng chia sẻ của máy; nơi không có thì chép link.
   const sendInvite = useAsync(async () => {
     const url = `${window.location.origin}/rooms/${code}`;
     if (typeof navigator.share === "function") await navigator.share({ url });
-    else await navigator.clipboard.writeText(url);
+    else if (!(await copyText(url))) throw new Error("copy failed");
     setInviteSentFor(code);
   });
   const roomInput = useMemo(() => ({ code }), [code]);

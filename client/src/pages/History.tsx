@@ -1,3 +1,4 @@
+import { copyText } from "@/lib/copyText";
 import { toast } from "sonner";
 import { SOLVE_HISTORY_RESTORED_EVENT } from "@/lib/solveHistoryEvents";
 import { Copy, Download, FileDown, FileUp, Flag, Layers, Tag, Trash2 } from "@/components/ui/Icon";
@@ -273,10 +274,7 @@ export default function History() {
     : "";
   const copySelected = () => {
     const text = solveListText(entries.filter(entry => selectedIds.has(entry.id)), summaryText);
-    void Promise.resolve(navigator.clipboard?.writeText(text) ?? Promise.reject()).then(
-      () => toast(t("history.copiedMany", { count: selectedIds.size })),
-      () => toast(t("history.copyFailed")),
-    );
+    void copyText(text).then(ok => toast(ok ? t("history.copiedMany", { count: selectedIds.size }) : t("history.copyFailed")));
   };
   /** Đang chọn lượt nào thì CSV chỉ xuất các lượt đó; không thì xuất theo bộ lọc. */
   const exportedEntries = selectedIds.size ? entries.filter(entry => selectedIds.has(entry.id)) : filtered;
