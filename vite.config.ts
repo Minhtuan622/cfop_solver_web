@@ -104,7 +104,7 @@ export function vitePluginWordsPerLanguage(): Plugin {
         {
           tag: "script",
           injectTo: "head" as const,
-          children: `(function(){var f=${JSON.stringify(chunks)},s;try{s=localStorage.getItem("cfop-language")}catch(e){}var l=f[s]?s:/^vi\\b/i.test(navigator.language||"")?"vi":"en",k=document.createElement("link");k.rel="modulepreload";k.crossOrigin="";k.href=f[l];document.head.appendChild(k)})()`,
+          children: `(function(){var f=${JSON.stringify(chunks).replace(/</g, "\\u003c")},s;try{s=localStorage.getItem("cfop-language")}catch(e){}var l=f[s]?s:/^vi\\b/i.test(navigator.language||"")?"vi":"en",k=document.createElement("link");k.rel="modulepreload";k.crossOrigin="";k.href=f[l];document.head.appendChild(k)})()`,
         },
       ],
     },
