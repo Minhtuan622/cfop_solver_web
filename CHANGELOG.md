@@ -461,3 +461,9 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 
 ## Đợt 103 (#433, 22/12)
 - Học, Thư viện, Luyện: soát trợ năng (tương phản sáng và tối, tên cho trình đọc màn hình, nút đủ 44px) không thấy lỗi; thêm test trình duyệt để giữ như vậy.
+
+## Đợt 100 (22/12)
+
+- Trang Hướng dẫn và Câu hỏi thường gặp tả đúng giao diện hiện tại: các phần của trang Giải WCA, giải của tôi nằm ở Hồ sơ, chế độ và loại khối đổi bằng nút Tùy chọn, đăng nhập trên điện thoại ở mục Thêm.
+- Câu chỉ dẫn trong bài học ghi "trang Ôn tập" thay cho "tab Ôn tập"; Rubik ảo nhắc chọn Giải có giờ trong Tùy chọn.
+- README tiếng Việt và tiếng Anh sửa phần điều hướng, WCA và Rubik ảo; chụp lại toàn bộ ảnh trong tài liệu.

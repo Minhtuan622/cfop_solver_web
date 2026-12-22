@@ -13,7 +13,7 @@ export const learnWords: Dictionary = {
   ],
   "learn.path.continue": ["Học tiếp", "Continue"],
   "learn.path.next": ["Bài tiếp theo", "Up next"],
-  "learn.path.allDone": ["Bạn đã học hết lộ trình. Luyện tập tiếp ở tab Ôn tập và Bấm giờ.", "You finished the roadmap. Keep going with Review and the Timer."],
+  "learn.path.allDone": ["Bạn đã học hết lộ trình. Luyện tập tiếp ở trang Ôn tập và Bấm giờ.", "You finished the roadmap. Keep going with Review and the Timer."],
   "learn.path.lessonsDone": ["{done}/{total} bài", "{done}/{total} lessons"],
   "learn.path.stageLabel": ["Chặng {n}", "Stage {n}"],
   "learn.path.stagesLabel": ["Chọn chặng", "Choose a stage"],
@@ -52,7 +52,7 @@ export const learnWords: Dictionary = {
   ],
   "learn.stage.3.title": ["CFOP đầy đủ", "Full CFOP"],
   "learn.stage.3.summary": [
-    "Cross hiệu quả, 41 trường hợp F2L, 57 trường hợp OLL, 21 trường hợp PLL, rồi các bộ nâng cao. Dùng tab Ôn tập để nhớ lâu.",
+    "Cross hiệu quả, 41 trường hợp F2L, 57 trường hợp OLL, 21 trường hợp PLL, rồi các bộ nâng cao. Dùng trang Ôn tập để nhớ lâu.",
     "Efficient cross, 41 F2L cases, 57 OLL, 21 PLL, then advanced sets. Use Review to remember them.",
   ],
   "learn.milestone.quiz": ["Đúng ít nhất 8/10 câu kiểm tra ký hiệu", "At least 8/10 on the notation quiz"],
@@ -226,7 +226,7 @@ export const learnWords: Dictionary = {
   "learn.s3-cross.step3": ["Mục tiêu: nhìn xong quan sát là biết bước tiếp theo của F2L.", "Goal: by the end of inspection you already know your first F2L pair."],
   "learn.s3-f2l.title": ["F2L đầy đủ: 41 trường hợp", "Full F2L: 41 cases"],
   "learn.s3-f2l.summary": ["Học các trường hợp F2L theo nhóm, ôn cách quãng.", "Learn the F2L cases in groups with spaced review."],
-  "learn.s3-f2l.step1": ["Mở tab Ôn tập, chọn F2L. Mỗi ngày vài trường hợp mới, lặp lại trường hợp cũ khi đến hạn.", "Open Review and pick F2L. A few new cases a day, repeat old ones when due."],
+  "learn.s3-f2l.step1": ["Mở trang Ôn tập, chọn F2L. Mỗi ngày vài trường hợp mới, lặp lại trường hợp cũ khi đến hạn.", "Open Review and pick F2L. A few new cases a day, repeat old ones when due."],
   "learn.s3-f2l.step2": ["Hiểu vì sao công thức hoạt động còn tốt hơn học thuộc.", "Understanding why a formula works beats memorising it."],
   "learn.s3-f2l.step3": ["Giải thật bằng cách ghép cặp, dùng công thức chỉ khi bí.", "Solve real cubes by joining pairs and use a formula only when stuck."],
   "learn.s3-oll.title": ["OLL đầy đủ: 57 trường hợp", "Full OLL: 57 cases"],
@@ -243,7 +243,7 @@ export const learnWords: Dictionary = {
   "learn.s3-advanced.summary": ["Khi đã quen CFOP đầy đủ, những bộ này giúp bạn nhanh hơn.", "Once you are comfortable with full CFOP, these sets make you faster."],
   "learn.s3-advanced.step1": ["COLL và OLLCP: làm đúng góc tầng cuối ngay khi hướng mặt vàng.", "COLL and OLLCP: place the last-layer corners while orienting."],
   "learn.s3-advanced.step2": ["ZBLL và XCross: bỏ bớt hoặc gộp các bước để ít nước hơn.", "ZBLL and XCross: skip or merge steps for fewer moves."],
-  "learn.s3-advanced.step3": ["Thư viện trong tab Ôn tập có đủ các bộ này.", "The library in Review has all of these sets."],
+  "learn.s3-advanced.step3": ["Thư viện trong trang Ôn tập có đủ các bộ này.", "The library in Review has all of these sets."],
 
   // Thuật ngữ
   "learn.term.cross.name": ["Cross", "Cross"],
