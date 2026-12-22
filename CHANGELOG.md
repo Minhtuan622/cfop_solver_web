@@ -456,6 +456,7 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 ## Đợt 111 (#441, 22/12)
 - Thẻ luyện trong Thư viện (mọi môn) gọn lại trên điện thoại giống thẻ ở phần Luyện, đồng hồ nằm trong màn hình mà không phải cuộn xa.
 
+
 ## Đợt 86 · soát độ đúng
 
 - Sửa ao5, ao12, mo3: cắt từng lượt tới phần trăm giây rồi làm tròn kết quả như WCA (trước đây số trung bình bị cắt đuôi, đôi khi nhỏ hơn 0.01).
@@ -479,3 +480,8 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 
 ## Đợt 107 (#438, 22/12)
 - Thẻ luyện trên điện thoại gọn lại: hình case nhỏ nằm cạnh tên, hai nút chấm chỉ hiện khi đã dừng đồng hồ, cả thẻ vừa một màn hình.
+
+## Đợt 104 (22/12)
+
+- Thử thách ngày trên máy tính: scramble, khối và đồng hồ chung một sân lớn, bảng xếp hạng đứng bên phải nên không phải cuộn.
+- Điện thoại: nộp bài xong thì bảng xếp hạng tự mở, biểu đồ 14 ngày chuyển xuống dưới bảng.
