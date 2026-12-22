@@ -126,7 +126,8 @@ beforeEach(() => {
 
 afterEach(() => cleanup());
 
-const goToInput = () => fireEvent.click(screen.getByRole("button", { name: "Tiếp tục" }));
+/** Bấm thẻ phương pháp là sang bước nhập. */
+const goToInput = (method = /^CFOP/) => fireEvent.click(screen.getByRole("button", { name: method }));
 
 describe("the Rubik solver workspace", () => {
   it("opens on the method step with one heading, a three-step path and every registered method", () => {
@@ -203,8 +204,7 @@ describe("the Rubik solver workspace", () => {
 
   it("solves with Fewest Moves (FM) through the same cube input", async () => {
     render(<Home />);
-    fireEvent.click(screen.getByRole("button", { name: /^FM/ }));
-    goToInput();
+    goToInput(/^FM/);
     fireEvent.click(screen.getByRole("button", { name: "Ký hiệu scramble" }));
     fireEvent.change(screen.getByRole("textbox"), { target: { value: "R U R'" } });
     fireEvent.click(screen.getByRole("button", { name: /Giải khối của tôi/ }));
@@ -229,8 +229,7 @@ describe("the Rubik solver workspace", () => {
       ],
     });
     render(<Home />);
-    fireEvent.click(screen.getByRole("button", { name: /^Roux/ }));
-    goToInput();
+    goToInput(/^Roux/);
     fireEvent.click(screen.getByRole("button", { name: "Ký hiệu scramble" }));
     fireEvent.change(screen.getByRole("textbox"), { target: { value: "R U R'" } });
     fireEvent.click(screen.getByRole("button", { name: /Giải khối của tôi/ }));
@@ -248,10 +247,7 @@ describe("the Rubik solver workspace", () => {
     mocks.bld.mockResolvedValue(bldResult());
     render(<Home />);
 
-    fireEvent.click(screen.getByRole("button", { name: /^3×3 BLD/ }));
-    // Chọn thẻ chưa đổi trang: vẫn ở màn chọn cho tới khi bấm Tiếp tục.
-    expect(screen.getByRole("button", { name: "Tiếp tục" })).toBeInTheDocument();
-    goToInput();
+    goToInput(/^3×3 BLD/);
     await waitFor(() => expect(screen.getByRole("button", { name: /TẠO GHI NHỚ 3-STYLE/ })).toBeEnabled());
     fireEvent.click(screen.getByRole("button", { name: /TẠO GHI NHỚ 3-STYLE/ }));
 

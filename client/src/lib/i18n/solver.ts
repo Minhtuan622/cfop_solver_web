@@ -141,7 +141,6 @@ export const solverWords: Dictionary = {
     "Pick one below to open its own solver.",
   ],
   "solverWizard.other.toggle": ["Chọn loại khác", "Choose another type"],
-  "solverWizard.continue": ["Tiếp tục", "Continue"],
   "solverWizard.backToChoose": ["Chọn phương pháp khác", "Choose another method"],
   "solverWizard.inputTabs": ["Cách nhập khối", "How to enter your cube"],
   "solverWizard.tab.state": ["Tô màu", "Paint colours"],

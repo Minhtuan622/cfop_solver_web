@@ -46,8 +46,8 @@ export const settingsWords: Dictionary = {
   "settings.color.orange": ["Cam", "Orange"],
   "settings.opening": ["Mở đầu", "Opening"],
   "settings.openingHint": [
-    "Chọn mức mở đầu muốn ưu tiên. Ở chế độ Tự động, bộ giải thử XXXXCross → XXXCross → XXCross → XCross trong giới hạn 8 nước, mức nào đạt được thì dừng ở đó; nếu không có mở đầu trực tiếp thì rớt về Cross thường.",
-    "Choose the Opening tier to prioritize. In Auto mode, the solver tries XXXXCross → XXXCross → XXCross → XCross within the 8-move limit and keeps the first tier it achieves; if none fits, it falls back to a normal Cross.",
+    "Tự động thử từ XXXXCross xuống XCross trong 8 nước, không được thì dùng Cross thường.",
+    "Auto tries XXXXCross down to XCross within 8 moves, else a normal Cross.",
   ],
   "settings.opening.cross": ["Cross chuẩn", "Standard Cross"],
   "settings.opening.auto": ["Tự động · mức cao nhất trong 8 nước", "Auto · highest tier within 8 moves"],

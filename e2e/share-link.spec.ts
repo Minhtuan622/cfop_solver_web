@@ -48,7 +48,7 @@ test("mở link FM thì tự giải và hiện từng nhóm nước", async ({ p
 test("nút Chia sẻ link ở màn Làm theo dựng link của đầu vào vừa giải", async ({ page }) => {
   await signedOut(page);
   await page.goto("/learn/solve");
-  await page.getByRole("button", { name: "Tiếp tục" }).click();
+  await page.getByRole("button", { name: /^CFOP/ }).click();
   await page.getByRole("button", { name: "Ký hiệu scramble" }).click();
   await page.locator("#home-scramble").fill("R U F2");
   await page.getByRole("button", { name: /Giải khối của tôi/ }).click();

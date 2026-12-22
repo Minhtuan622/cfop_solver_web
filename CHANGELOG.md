@@ -262,3 +262,8 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Bảng chi tiết Ao5: hiện 5 thời gian gọn một màn hình, bấm vào lượt nào mới mở hình khối và scramble; nút chép, xuất ảnh có chữ rõ ràng.
 - Bảng Phân tích: bỏ tiêu đề lặp, PB và Ao5, Ao12 nằm trên cùng.
 - Điện thoại: đã có từ 5 lượt thì không còn dòng hướng dẫn chạm giữ.
+
+## Đợt 57 (#409, 22/12)
+- Giải Rubik: bấm thẻ phương pháp là sang bước nhập luôn, bỏ nút "Tiếp tục".
+- Cài đặt: trên điện thoại và máy tính bảng chọn mục bằng một menu; trên máy tính cột menu gọn hơn và giải thích "Mở đầu" ngắn lại.
+- Rubik ảo: bảng phím tắt gập sẵn.
