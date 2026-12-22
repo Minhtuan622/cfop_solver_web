@@ -3,6 +3,7 @@ import {
   applyCfopCloudState,
   createCfopCloudState,
   MAX_CLOUD_TIMER_ENTRIES,
+  cloudUploadState,
   MAX_CLOUD_MOVE_TRACES,
   MAX_CLOUD_TIMER_TOMBSTONES,
   mergeCfopCloudStates,
@@ -315,8 +316,8 @@ describe("B3: cloud sync tombstones and merge", () => {
     expect(merged.timer.length).toBe(MAX_CLOUD_TIMER_ENTRIES);
   });
 
-  it("MAX_CLOUD_TIMER_ENTRIES có giá trị 500", () => {
-    expect(MAX_CLOUD_TIMER_ENTRIES).toBe(500);
+  it("MAX_CLOUD_TIMER_ENTRIES có giá trị 10.000", () => {
+    expect(MAX_CLOUD_TIMER_ENTRIES).toBe(10_000);
   });
 
   it("gửi tombstone kèm bản đồng bộ để máy khác cũng xoá theo", () => {
@@ -337,7 +338,7 @@ describe("B3: cloud sync tombstones and merge", () => {
     expect(readSolveHistory().map(entry => entry.id)).toEqual(["keep"]);
   });
 
-  it("gộp giữ tối đa 500 lượt đang hiển thị cộng tối đa 100 tombstone", () => {
+  it("gộp giữ tối đa 10.000 lượt đang hiển thị cộng tối đa 100 tombstone", () => {
     const now = Date.now();
     const live = Array.from({ length: MAX_CLOUD_TIMER_ENTRIES + 20 }, (_, i) => makeEntry(`live-${i}`, now - i));
     const dead = Array.from({ length: MAX_CLOUD_TIMER_TOMBSTONES + 20 }, (_, i) => makeEntry(`dead-${i}`, now - 10_000 - i, now - i));
@@ -361,11 +362,39 @@ describe("B3: cloud sync tombstones and merge", () => {
       solution: "R U R' U'",
     }));
     writeStoredValue("cfop-solve-history-v1", JSON.stringify(entries));
-    const state = createCfopCloudState();
+    const local = createCfopCloudState();
+    expect(local.timer.filter(entry => entry.moveTimes)).toHaveLength(total);
+    const state = cloudUploadState(local);
     const withTrace = state.timer.filter(entry => entry.moveTimes);
     expect(withTrace).toHaveLength(MAX_CLOUD_MOVE_TRACES);
     expect(withTrace.every(entry => entry.createdAt >= 1_000 + 25)).toBe(true);
     expect(state.timer).toHaveLength(total);
+  });
+
+  it("gộp với bản trên mây đã bỏ vết từng nước vẫn giữ vết ở máy này", () => {
+    const local = createCfopCloudState();
+    local.capturedAt = 1;
+    local.timer = [{ ...makeEntry("traced", 5_000), moveTimes: [0, 100, 200, 300], solution: "R U R' U'" }];
+    const remote = createCfopCloudState();
+    remote.capturedAt = 2;
+    remote.timer = [{ ...makeEntry("traced", 5_000), solution: "R U R' U'" }];
+    expect(mergeCfopCloudStates(local, remote).timer[0].moveTimes).toEqual([0, 100, 200, 300]);
+  });
+
+  it("bản gửi lên bỏ bớt lượt cũ nhất khi quá trần kích thước, còn máy này giữ đủ", () => {
+    const now = Date.now();
+    const entries = Array.from({ length: 300 }, (_, index) => makeEntry(`big-${index}`, now - index));
+    const local = createCfopCloudState();
+    local.timer = [...entries, makeEntry("gone", now - 10_000, now)];
+    const small = JSON.stringify({ ...local, timer: [] }).length + 20_000;
+    const upload = cloudUploadState(local, small);
+    const live = upload.timer.filter(entry => !entry.deletedAt);
+    expect(new TextEncoder().encode(JSON.stringify(upload)).length).toBeLessThanOrEqual(small);
+    expect(live.length).toBeGreaterThan(10);
+    expect(live.length).toBeLessThan(300);
+    expect(live[0].id).toBe("big-0");
+    expect(upload.timer.some(entry => entry.id === "gone")).toBe(true);
+    expect(cloudUploadState(local).timer).toHaveLength(301);
   });
 
   it("merges layout per page and prefers the newer side on conflicts", () => {
