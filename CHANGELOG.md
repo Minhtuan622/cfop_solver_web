@@ -373,6 +373,6 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 ## Đợt 80 (#421, 22/12)
 - Câu hỏi thường gặp: mỗi câu gập lại, bấm mới mở câu trả lời; cả danh sách nằm gọn một màn hình điện thoại.
 
-## Đợt 95 (22/12)
+## Đợt 95 (#431, 22/12)
 - ZBLL: đủ 472 case (trước chỉ 355 thế, nhiều tên trùng một thế); 117 thế còn thiếu được thêm công thức.
 - ZBLL: các dòng trùng thành "Công thức khác" của cùng case, xem trong bảng xem trước; tiến độ đã học theo mã cũ được chuyển sang case giữ lại.
