@@ -138,3 +138,7 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Bấm giờ: trong Tùy chọn có nút quay lại scramble trước và ô nhập scramble của riêng bạn.
 - Phân tích: Ao5, Ao12, Ao50, Ao100 ghi thêm kỷ lục tốt nhất, ô số lượt ghi thêm thời gian trung bình.
 - Phân tích trên máy tính không còn bị ép cột làm mất số (ví dụ "00:12" thay vì "00:12.00").
+
+## Đợt 38 (#397, 22/12)
+- Bấm giờ: trong Tùy chọn có ô nhập tay thời gian (bấm bằng Stackmat hay đồng hồ ngoài), gõ được 12.34, 1234, 1:02.34 hoặc DNF.
+- Chi tiết Ao5, Ao12 cho biết sau lượt kế average sẽ nằm trong khoảng nào.

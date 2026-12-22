@@ -32,6 +32,7 @@ export function TimerMetricDialog({
   onExpandCube,
   onReplay,
   onAnalyze,
+  nextRange,
 }: {
   selectedMetric: TimerMetricKey | null;
   selectedMetricDetail: ReturnType<typeof metricEvidence> | null;
@@ -41,6 +42,8 @@ export function TimerMetricDialog({
   onExpandCube: (entry: SolveHistoryEntry) => void;
   onReplay: (entry: SolveHistoryEntry) => void;
   onAnalyze?: (entry: SolveHistoryEntry) => void;
+  /** Khoảng ao5/ao12 sau lượt kế. */
+  nextRange?: { best: number | null; worst: number | null } | null;
 }) {
   const { language, t } = useLanguage();
   const [copiedScrambleId, setCopiedScrambleId] = useState<string | null>(null);
@@ -171,6 +174,11 @@ export function TimerMetricDialog({
               })}
             </span>
           </div>
+          {nextRange && (selectedMetric === "ao5" || selectedMetric === "ao12") ? (
+            <p className="mb-0 mt-4 rounded-panel bg-surface-2 px-4 py-3 text-sm text-ink">
+              {t("timer.nextRange", { average: metricLabel(selectedMetric), best: formatMetric(nextRange.best), worst: formatMetric(nextRange.worst) })}
+            </p>
+          ) : null}
           {selectedMetric?.startsWith("ao") && (
             <div className="flex flex-wrap gap-1 mt-4">
               <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold leading-none tracking-wide bg-success text-on-success">

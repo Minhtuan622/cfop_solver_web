@@ -101,6 +101,8 @@ import { MultiBlindAttemptPanel } from "@/features/timer/components/MultiBlindAt
 import { TimerCubeNetDialog } from "@/features/timer/components/TimerCubeNetDialog";
 import { TimerMetricDialog } from "@/features/timer/components/TimerMetricDialog";
 import { TimerFocusStats, TimerPhaseStrip, TimerRecentContent, TimerRecentSheet } from "@/features/timer/components/TimerRecentPanel";
+import { TypedTimeForm } from "@/features/timer/components/TypedTimeForm";
+import { nextAverageRange } from "@/features/timer/lib/ao5Target";
 import { ScramblePicker } from "@/features/timer/components/ScramblePicker";
 import { useScrambleHistory } from "@/features/timer/lib/useScrambleHistory";
 import { useSolveReplay } from "@/features/timer/lib/useSolveReplay";
@@ -814,6 +816,16 @@ export default function TimerLab() {
           </dl>
         </OptionsGroup>
       ) : null}
+      {!isMultiBlind && !isFmc && !scrambleLoading && scramble ? (
+        <OptionsGroup title={t("timer.typed.title")}>
+          <TypedTimeForm
+            onAdd={({ elapsedMs, dnf }) => {
+              recordSolve({ elapsedMs, inspectionMs: 0, automaticPenalty: dnf ? "DNF" : "none", phaseSplits: [] });
+              toast.success(t("timer.saved"));
+            }}
+          />
+        </OptionsGroup>
+      ) : null}
       <OptionsGroup title={t("timer.dailyGoal.title")}>
         <Select
           id="timer-daily-goal"
@@ -1109,6 +1121,7 @@ export default function TimerLab() {
               onExpandCube={setExpandedMetricCube}
               onReplay={entry => void openReplay(entry)}
               onAnalyze={openAnalysis}
+              nextRange={!isFmc && !isMultiBlind && (selectedMetric === "ao5" || selectedMetric === "ao12") ? nextAverageRange(visibleStatEntries, selectedMetric === "ao5" ? 5 : 12) : null}
             />
             <TimerCubeNetDialog
               entry={expandedMetricCube}
