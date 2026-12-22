@@ -6,6 +6,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { PhoneCollapse } from "@/components/common/PhoneCollapse";
 import { Button } from "@/components/ui/Button";
 import { StudyCasePanel } from "@/features/last-layer/components/StudyCasePanel";
+import { nextIntervalLabel, restoreGrade, useGradeUndoToast } from "@/features/case-study/gradeSupport";
 import { StudySchedulePanel } from "@/features/last-layer/components/StudySchedulePanel";
 import { BldCatalogPanel } from "./BldCatalogPanel";
 import { BldMemoPractice } from "./BldMemoPractice";
@@ -130,6 +131,7 @@ export function BldStudyLab({
     [catalog]
   );
 
+  const showUndo = useGradeUndoToast();
   const selectCase = useCallback((candidate: BldStudyCase) => {
     setActiveCase(candidate);
     setLastElapsed(null);
@@ -174,6 +176,19 @@ export function BldStudyLab({
       study.records[key],
       lastElapsed,
       value
+    );
+    const graded = activeCase;
+    const previous = study.records[key];
+    const wasMastered = masteredKeys.has(key);
+    showUndo(
+      t("study.graded", { when: nextIntervalLabel(t, previous?.intervalDays ?? 0, value) }),
+      t("study.undo"),
+      () => {
+        setStudy(current => restoreGrade(current, key, previous));
+        if (!wasMastered)
+          setMasteredKeys(current => new Set(Array.from(current).filter(item => item !== key)));
+        selectCase(graded);
+      }
     );
     setStudy(current => ({
       ...current,
@@ -272,6 +287,7 @@ export function BldStudyLab({
             activeCase={activeCase}
             loading={loading}
             mastered={activeMastered}
+            intervalDays={activeCase ? (study.records[bldCaseKey(activeCase)]?.intervalDays ?? 0) : 0}
             view={caseView}
             onViewChange={setCaseView}
             showAlgorithm={showAlgorithm}

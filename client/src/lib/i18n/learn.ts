@@ -108,6 +108,7 @@ export const learnWords: Dictionary = {
   "learn.s0-quiz.summary": ["10 câu, đúng ít nhất 8 là qua chặng.", "10 questions, at least 8 correct to pass the stage."],
   "learn.s0-quiz.step1": ["Mỗi câu cho một ký hiệu, chọn mô tả đúng.", "Each question gives a move, pick the right description."],
   "learn.quiz.start": ["Bắt đầu", "Start"],
+  "learn.quiz.missed": ["Các nước đã trả lời sai", "Moves you got wrong"],
   "learn.quiz.again": ["Làm lại", "Try again"],
   "learn.quiz.question": ["Câu {n}/{total}: {move} nghĩa là gì?", "Question {n}/{total}: what does {move} mean?"],
   "learn.quiz.result": ["Bạn đúng {score}/{total}.", "You got {score}/{total}."],

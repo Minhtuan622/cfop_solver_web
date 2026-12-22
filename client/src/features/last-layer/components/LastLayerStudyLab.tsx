@@ -38,6 +38,7 @@ import {
   type StudyState,
 } from "@/features/last-layer";
 import { StudyCasePanel } from "./StudyCasePanel";
+import { nextIntervalLabel, restoreGrade, useGradeUndoToast } from "@/features/case-study/gradeSupport";
 import { PhoneCollapse } from "@/components/common/PhoneCollapse";
 import { StudySchedulePanel } from "./StudySchedulePanel";
 import { StudyToolbar, type StudyLane } from "./StudyToolbar";
@@ -334,6 +335,7 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
     );
   }, [studyLane, currentMastered, currentTotal]);
 
+  const showUndo = useGradeUndoToast(`${studyLane}:${studyView}`);
   const selectCase = (candidate: LastLayerCatalogCase) => {
     setActiveCase(candidate);
     setLastElapsed(null);
@@ -368,6 +370,19 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
       study.records[key],
       lastElapsed,
       value
+    );
+    const graded = activeCase;
+    const previous = study.records[key];
+    const wasMastered = masteredKeys.has(key);
+    showUndo(
+      t("study.graded", { when: nextIntervalLabel(t, previous?.intervalDays ?? 0, value) }),
+      t("study.undo"),
+      () => {
+        setStudy(current => restoreGrade(current, key, previous));
+        if (!wasMastered)
+          setMasteredKeys(current => new Set(Array.from(current).filter(item => item !== key)));
+        selectCase(graded);
+      }
     );
     setStudy(current => ({
       ...current,
@@ -471,6 +486,7 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
                 activeCase={activeCase}
                 loading={loading}
                 mastered={activeMastered}
+                intervalDays={activeCase ? (study.records[caseKey(activeCase)]?.intervalDays ?? 0) : 0}
                 view={caseView}
                 onViewChange={setCaseView}
                 showAlgorithm={showAlgorithm}
