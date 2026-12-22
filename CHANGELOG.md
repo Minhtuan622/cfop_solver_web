@@ -137,3 +137,7 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Ôn case: chọn số case muốn ôn mỗi ngày ngay ở Lịch ôn và trong menu ⋯ khi luyện, cho từng bộ.
 - Lịch ôn: bấm vào một ngày để xem case nào đến hạn, bấm tên để mở luôn.
 - Ôn case: nhớ kiểu xem 2D hay 3D.
+
+## Đợt 47 (#403, 22/12)
+- Ôn case: đếm chuỗi ngày ôn liên tiếp, hiện ở trang Luyện và Lịch ôn.
+- Luyện hôm nay: thoát buổi luyện thì có dòng tổng kết số case, số case nhớ và thời gian trung bình.

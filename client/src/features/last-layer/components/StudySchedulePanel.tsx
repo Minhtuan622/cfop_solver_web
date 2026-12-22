@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { IconButton } from "@/components/ui/StudioUI";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
+import { reviewStreak } from "@/features/case-study/reviewStreak";
 import { DAILY_GOAL_CHOICES } from "@/features/case-study/dailyGoal";
 
 export type StudySchedulePanelProps = {
@@ -38,6 +39,7 @@ export function StudySchedulePanel({
   const openCases = (openDay === null ? [] : (schedule[openDay]?.dueKeys ?? []))
     .map(key => ({ key, name: caseName(key) }))
     .filter((item): item is { key: string; name: string } => item.name !== null);
+  const streak = reviewStreak();
   const locale = language === "vi" ? "vi-VN" : "en-US";
 
   return (
@@ -58,6 +60,11 @@ export function StudySchedulePanel({
           <span className="inline-flex items-center rounded-full bg-surface-3 px-2.5 py-1 text-xs font-semibold text-ink">
             {totalDue} {t("study.due")}
           </span>
+          {streak > 1 ? (
+            <span className="inline-flex items-center rounded-full bg-success-soft px-2.5 py-1 text-xs font-semibold text-success">
+              {t("study.streak", { days: streak })}
+            </span>
+          ) : null}
         </div>
 
         <div

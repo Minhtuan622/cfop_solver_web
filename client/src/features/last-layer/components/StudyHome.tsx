@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { CubeNet } from "@/components/common/CubeNet";
 import { Button } from "@/components/ui/Button";
@@ -7,6 +7,9 @@ import { useCaseStudyLane } from "@/features/case-study";
 import { cfopLaneStore } from "@/features/cfop/lib/cfopStudy";
 import { caseStudyKey, todayReviewCount } from "@/lib/caseStudy";
 import { cn } from "@/lib/utils";
+import { reviewStreak } from "@/features/case-study/reviewStreak";
+import { summarizeSession, type SessionSummary } from "@/features/case-study/sessionSummary";
+import { formatTimerReadout } from "@/lib/solveHistory";
 import {
   STUDY_PATH,
   pathProgress,
@@ -28,8 +31,12 @@ export function StudyHome({ onOpenLibrary }: StudyHomeProps) {
     const study = cfopLaneStore.read();
     return startStepId(pathProgress(cfopLaneStore.readMasteredKeys(), study.records));
   });
+  // Giữ ở đây vì đổi bước sẽ gắn lại phần bên trong.
+  const [summary, setSummary] = useState<SessionSummary | null>(null);
   return (
     <StudyStepSession
+      summary={summary}
+      onSummary={setSummary}
       key={stepId}
       stepId={stepId}
       onStepChange={setStepId}
@@ -42,7 +49,14 @@ function StudyStepSession({
   stepId,
   onStepChange,
   onOpenLibrary,
-}: StudyHomeProps & { stepId: StudyPathStepId; onStepChange: (id: StudyPathStepId) => void }) {
+  summary,
+  onSummary,
+}: StudyHomeProps & {
+  stepId: StudyPathStepId;
+  onStepChange: (id: StudyPathStepId) => void;
+  summary: SessionSummary | null;
+  onSummary: (summary: SessionSummary | null) => void;
+}) {
   const { t } = useLanguage();
   const step = STUDY_PATH.find(item => item.id === stepId)!;
   const catalog = useMemo(() => stepCases(stepId), [stepId]);
@@ -68,8 +82,15 @@ function StudyStepSession({
   const nextIsReview = Boolean(activeCase && lane.masteredKeys.has(caseStudyKey(activeCase)));
   const setLabel = t(step.labelKey);
 
+  const startedAt = useRef(0);
+  const startPractice = () => {
+    startedAt.current = Date.now();
+    onSummary(null);
+    setPracticing(true);
+  };
   const exitPractice = () => {
     setPracticing(false);
+    onSummary(summarizeSession(lane.study.records, startedAt.current));
     const next = startStepId(pathProgress(lane.masteredKeys, lane.study.records));
     if (next !== stepId) onStepChange(next);
   };
@@ -117,8 +138,24 @@ function StudyStepSession({
       ? activeCase.name
       : activeCase?.id;
 
+  const streak = reviewStreak();
+
   return (
     <div className="flex flex-col gap-4 max-sm:gap-3 lg:gap-6">
+      {summary || streak > 1 ? (
+        <p className="m-0 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-card bg-success-soft px-4 py-3 text-sm text-ink" role="status">
+          {summary ? (
+            <span>
+              {t("study.session.summary", {
+                reviewed: summary.reviewed,
+                remembered: summary.remembered,
+                average: formatTimerReadout(summary.averageMs),
+              })}
+            </span>
+          ) : null}
+          {streak > 1 ? <strong className="font-semibold">{t("study.streak", { days: streak })}</strong> : null}
+        </p>
+      ) : null}
       {step.family && activeCase ? (
         <section
           className="grid grid-cols-[6rem_minmax(0,1fr)] items-center gap-4 rounded-card bg-surface p-4 sm:grid-cols-[minmax(0,13.75rem)_minmax(0,1fr)] sm:gap-8 sm:p-6 lg:grid-cols-[minmax(0,14rem)_minmax(0,1fr)] lg:gap-8 lg:p-8"
@@ -160,7 +197,7 @@ function StudyStepSession({
             </h2>
             <p className="text-muted max-sm:hidden">{why}</p>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1">
-              <Button type="button" variant="primary" size="lg" className="max-sm:w-full" onClick={() => setPracticing(true)}>
+              <Button type="button" variant="primary" size="lg" className="max-sm:w-full" onClick={startPractice}>
                 {fresh ? t("study.home.start") : t("study.home.continue")}
               </Button>
               <span className="text-sm text-muted lg:hidden max-sm:hidden">{todayLine}</span>
