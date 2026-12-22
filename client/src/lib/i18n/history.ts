@@ -84,6 +84,7 @@ export const historyWords: Dictionary = {
   "history.importJson": ["Nhập JSON", "Import JSON"],
   "history.exportJson": ["Xuất JSON", "Export JSON"],
   "history.exportCsv": ["Xuất CSV", "Export CSV"],
+  "history.exportCsvFiltered": ["Xuất CSV ({count} lượt đang lọc)", "Export CSV ({count} filtered solves)"],
   "history.importCstimer": ["Nhập csTimer", "Import csTimer"],
   "history.storageNote": ["Máy này đang lưu {count} trên tối đa {limit} lượt giải. Khi đầy, lượt cũ nhất sẽ được bỏ dần.", "This device keeps {count} of up to {limit} solves. When full, the oldest are removed first."],
   "history.exportCstimer": ["Xuất csTimer", "Export csTimer"],
