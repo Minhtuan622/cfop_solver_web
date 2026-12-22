@@ -97,3 +97,13 @@ describe("Daily lượt chưa nộp và nội dung đã giải", () => {
     expect(screen.getByRole("button", { name: translate("vi", "daily.copyResult") })).toBeInTheDocument();
   });
 });
+
+describe("Daily nội dung đã chọn", () => {
+  it("mở lại đúng nội dung lần trước", () => {
+    localStorage.setItem("cfop-daily-event", "222");
+    mocks.signedIn = true;
+    mocks.events = [{ eventId: "222", mine: { elapsedMs: 3_210, penalty: "none" } }];
+    render(<Daily />);
+    expect(screen.getByRole("button", { name: translate("vi", "daily.copyResult") })).toBeInTheDocument();
+  });
+});

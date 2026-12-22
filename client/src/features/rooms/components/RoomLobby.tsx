@@ -13,6 +13,7 @@ import { TIMER_EVENTS, timerEventLabel, type TimerEventId } from "@/lib/timerEve
 import { LeaderboardTeaser } from "@/features/competition/components/LeaderboardTeaser";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { RoomSummary } from "../lib/roomTypes";
+import { roomCodeFrom } from "../lib/roomPrefs";
 import { Input } from "@/components/ui/FormControls";
 import { Select } from "@/components/ui/Select";
 import { buttonClass } from "@/components/ui/Button";
@@ -85,9 +86,8 @@ export function RoomLobby({
                 id="room-join-code"
                 required
                 minLength={4}
-                maxLength={10}
                 value={joinCode}
-                onChange={input => onJoinCodeChange(input.target.value.toUpperCase())}
+                onChange={input => onJoinCodeChange(roomCodeFrom(input.target.value))}
                 placeholder="ABC123"
               />
             </Field>

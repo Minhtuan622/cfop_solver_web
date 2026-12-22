@@ -1,9 +1,11 @@
+export { FinalStandings } from "./components/FinalStandings";
 export { RemoveSpectatorDialog } from "./components/RemoveSpectatorDialog";
 export { RoomLobby } from "./components/RoomLobby";
 export { RoomMemberRoster } from "./components/RoomMemberRoster";
 export { RoomRoundPanel } from "./components/RoomRoundPanel";
 export { RoomSidebar } from "./components/RoomSidebar";
 export { RoomSidebarSheet } from "./components/RoomSidebarSheet";
+export { loadRoomPrefs, saveRoomPrefs } from "./lib/roomPrefs";
 export { roomPollInterval, useRoomEvents } from "./lib/useRoomEvents";
 export type {
   PendingSolve,

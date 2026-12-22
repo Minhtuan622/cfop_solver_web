@@ -16,7 +16,7 @@ import { requestSignIn } from "@/lib/signInRequest";
 import { timerEventLabel, type TimerEventId } from "@/lib/timerEvents";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
-import { DAILY_EVENTS, msUntilNextDailyDay, pastDateKeys, type DailyEventId } from "@shared/dailyChallenge";
+import { DAILY_EVENTS, isDailyEvent, msUntilNextDailyDay, pastDateKeys, type DailyEventId } from "@shared/dailyChallenge";
 import { buildTimerPath } from "@/lib/timerLink";
 import { cn } from "@/lib/utils";
 import { useMediaQuery } from "@/lib/useMediaQuery";
@@ -54,6 +54,17 @@ function NextChallengeCountdown({ onNewDay }: { onNewDay: () => void }) {
   return <p className="m-0 mt-1 text-xs tabular-nums text-muted">{t("daily.nextIn", { time: formatCountdown(left) })}</p>;
 }
 
+const DAILY_EVENT_KEY = "cfop-daily-event";
+
+function savedDailyEvent(): DailyEventId {
+  try {
+    const value = localStorage.getItem(DAILY_EVENT_KEY) ?? "";
+    return isDailyEvent(value) ? value : "333";
+  } catch {
+    return "333";
+  }
+}
+
 const DAILY_PRESETS = ["focus", "balanced"] as const;
 const DAILY_LAYOUT_BLOCKS: readonly BlockDef[] = [
   { id: "streak", presets: ["balanced", "analysis"] },
@@ -73,7 +84,14 @@ const DAILY_DESK_DEFAULT: readonly DeskColumn[] = [
 export default function Daily() {
   const { language, t } = useLanguage();
   const queryClient = useQueryClient();
-  const [eventId, setEventId] = useState<DailyEventId>("333");
+  const [eventId, setEventId] = useState<DailyEventId>(savedDailyEvent);
+  useEffect(() => {
+    try {
+      localStorage.setItem(DAILY_EVENT_KEY, eventId);
+    } catch {
+      // Trình duyệt chặn bộ nhớ: lần sau mở lại ở 3x3.
+    }
+  }, [eventId]);
   const [error, setError] = useState("");
   const [copiedEvent, setCopiedEvent] = useState<DailyEventId | null>(null);
   const trpc = useTRPC();

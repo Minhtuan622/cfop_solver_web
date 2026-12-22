@@ -289,6 +289,7 @@ export const roomsWords: Dictionary = {
   "rooms.round.waitingNames": ["Còn chờ: {names}", "Waiting for: {names}"],
   "rooms.sidebar.copyStandings": ["Chép bảng điểm", "Copy standings"],
   "rooms.sidebar.copied": ["Đã chép", "Copied"],
+  "rooms.final.title": ["Kết quả chung cuộc", "Final results"],
   "rooms.round.devices": ["Thiết bị", "Devices"],
   "rooms.sidebar.membersSummary": ["Thành viên · {players} người thi · {spectators} khán giả", "Members · {players} players · {spectators} spectators"],
   "rooms.error.freeRoomEnded": ["Phòng Multiplayer đã kết thúc vì không còn ai trong phòng.", "The multiplayer room ended because nobody is left in it."],

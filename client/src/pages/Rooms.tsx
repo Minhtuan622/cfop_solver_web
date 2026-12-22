@@ -18,10 +18,13 @@ import {
 } from "@/features/competition";
 import {
   RemoveSpectatorDialog,
+  FinalStandings,
   RoomLobby,
   RoomRoundPanel,
   RoomSidebar,
   RoomSidebarSheet,
+  loadRoomPrefs,
+  saveRoomPrefs,
   roomPollInterval,
   useRoomEvents,
   type PendingSolve,
@@ -39,6 +42,7 @@ import { useSolveDraft } from "@/lib/useSolveDraft";
 import { loadSolveDraft } from "@/lib/solveDraft";
 import { LeaderboardTeaser } from "@/features/competition/components/LeaderboardTeaser";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { cn } from "@/lib/utils";
 import { buttonClass } from "@/components/ui/Button";
 import { requestSignIn } from "@/lib/signInRequest";
 import { ClipboardCheck, BoxArrowRight, RotateCcw, Swords, Trash2, UserPlus } from "@/components/ui/Icon";
@@ -60,9 +64,10 @@ export default function Rooms() {
     retry: false,
   }));
   const [name, setName] = useState("");
-  const [eventId, setEventId] = useState<TimerEventId>(DEFAULT_TIMER_EVENT);
-  const [format, setFormat] = useState<RoomFormat>("ao5");
-  const [maxPlayers, setMaxPlayers] = useState(8);
+  const [savedPrefs] = useState(loadRoomPrefs);
+  const [eventId, setEventId] = useState<TimerEventId>(savedPrefs.eventId ?? DEFAULT_TIMER_EVENT);
+  const [format, setFormat] = useState<RoomFormat>(savedPrefs.format ?? "ao5");
+  const [maxPlayers, setMaxPlayers] = useState(savedPrefs.maxPlayers ?? 8);
   const [multiBlindCubes, setMultiBlindCubes] = useState(2);
   const [joinCode, setJoinCode] = useState("");
   const [chat, setChat] = useState("");
@@ -258,15 +263,16 @@ export default function Rooms() {
             })) ?? []
           }
           myRoomsPending={mine.isLoading}
-          onCreate={() =>
+          onCreate={() => {
+            saveRoomPrefs({ eventId, format, maxPlayers });
             create.mutate({
               name,
               eventId,
               format,
               maxPlayers,
               multiBlindCubes,
-            })
-          }
+            });
+          }}
           onJoin={() => join.mutate({ code: joinCode })}
           error={error}
         />
@@ -488,7 +494,7 @@ export default function Rooms() {
           </StatusFeedback>
         ) : null}
         <div className="grid grid-cols-12 items-start gap-4">
-          <section className={showSidebar ? "col-span-12 lg:col-span-8" : "col-span-12"}>
+          <section className={cn("flex flex-col gap-4", showSidebar ? "col-span-12 lg:col-span-8" : "col-span-12")}>
             <RoomRoundPanel
               status={room.room.status}
               isHost={room.isHost}
@@ -545,6 +551,9 @@ export default function Rooms() {
               submittedCount={submittedCount}
               playerCount={playerCount}
             />
+            {room.room.status === "finished" && room.standings.length ? (
+              <FinalStandings eventId={event} standings={room.standings} accountId={accountId} />
+            ) : null}
           </section>
           {showSidebar ? <aside className="col-span-12 hidden lg:col-span-4 lg:block">{sidebar}</aside> : null}
         </div>
