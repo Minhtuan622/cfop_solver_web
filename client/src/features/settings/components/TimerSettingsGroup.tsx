@@ -4,8 +4,13 @@ import { Select } from "@/components/ui/Select";
 import { SettingRow } from "./SettingRow";
 import { SettingChoiceRow } from "./SettingSheetRow";
 import { useMediaQuery } from "@/lib/useMediaQuery";
+import { TIMER_HOLD_OPTIONS, parseTimerHold, type TimerHoldMs } from "@/lib/appSettings";
 
 export function TimerSettingsGroup({
+  inspection,
+  holdMs,
+  onInspectionChange,
+  onHoldMsChange,
   sound,
   voice,
   metronome,
@@ -23,6 +28,10 @@ export function TimerSettingsGroup({
   onKeepAwakeChange,
   onScrambleSizeChange,
 }: {
+  inspection: boolean;
+  holdMs: TimerHoldMs;
+  onInspectionChange: (next: boolean) => void;
+  onHoldMsChange: (next: TimerHoldMs) => void;
   sound: boolean;
   voice: boolean;
   metronome: boolean;
@@ -48,12 +57,40 @@ export function TimerSettingsGroup({
     { value: "lg" as const, label: language === "vi" ? "Lớn" : "Large" },
   ];
 
+  const holdOptions = TIMER_HOLD_OPTIONS.map(value => ({
+    value: String(value),
+    label: value ? `${(value / 1000).toLocaleString(language === "vi" ? "vi-VN" : "en-US")} ${t("settings.timerHoldSeconds")}` : t("settings.timerHoldOff"),
+  }));
+
   return (
     <SectionCard
       title={t("settings.group.timer")}
       description={phone ? undefined : t("settings.group.timerHelp")}
     >
       <div className="flex flex-col gap-4 sm:gap-6">
+        <Switch
+          id="setting-inspection"
+          checked={inspection}
+          onChange={onInspectionChange}
+          label={t("settings.inspection")}
+          help={phone ? undefined : t("settings.inspectionHelp")}
+        />
+        {phone ? (
+          <SettingChoiceRow
+            label={t("settings.timerHold")}
+            value={String(holdMs)}
+            options={holdOptions}
+            onChange={value => onHoldMsChange(parseTimerHold(value))}
+          />
+        ) : (
+          <SettingRow label={t("settings.timerHold")} htmlFor="setting-timer-hold">
+            <Select id="setting-timer-hold" className="w-40" value={String(holdMs)} onChange={event => onHoldMsChange(parseTimerHold(event.target.value))}>
+              {holdOptions.map(option => (
+                <option key={option.value} value={option.value}>{option.label}</option>
+              ))}
+            </Select>
+          </SettingRow>
+        )}
         <Switch
           id="setting-sound"
           checked={sound}

@@ -160,3 +160,25 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Phòng thi: nộp xong thấy ngay thời gian lượt này của những người đã nộp, nhanh xếp trước.
 - Thử thách ngày: giải xong có nút "Luyện lại scramble này".
 - Thử thách ngày: bảng ngày cho biết bạn nhanh hơn bao nhiêu phần trăm người đã giải (khi có từ 4 người).
+
+## Đợt 30 (#397, 22/12)
+- Bấm giờ: 3BLD, 4BLD, 5BLD và Multi-BLD không còn đếm 15 giây quan sát (đúng luật WCA).
+- Cài đặt Bấm giờ: tắt được quan sát 15 giây cho các nội dung còn lại.
+- Cài đặt Bấm giờ: chọn giữ tay 0,3 hoặc 0,55 giây rồi thả mới chạy, giữ chưa đủ thì màn hình đỏ và không chạy.
+- Đang giải thì bấm phím nào cũng dừng đồng hồ (Esc vẫn là DNF).
+- Chi tiết Ao5, Ao12, Mo3: nút chép cả average kèm scramble, lượt bị loại nằm trong ngoặc.
+- Chi tiết thành tích không còn hiện số lượt lặp hai lần ("5 5 lượt").
+
+## Đợt 34 (#397, 22/12)
+- Bấm giờ: trong Tùy chọn có nút quay lại scramble trước và ô nhập scramble của riêng bạn.
+- Phân tích: Ao5, Ao12, Ao50, Ao100 ghi thêm kỷ lục tốt nhất, ô số lượt ghi thêm thời gian trung bình.
+- Phân tích trên máy tính không còn bị ép cột làm mất số (ví dụ "00:12" thay vì "00:12.00").
+
+## Đợt 38 (#397, 22/12)
+- Bấm giờ: trong Tùy chọn có ô nhập tay thời gian (bấm bằng Stackmat hay đồng hồ ngoài), gõ được 12.34, 1234, 1:02.34 hoặc DNF.
+- Chi tiết Ao5, Ao12 cho biết sau lượt kế average sẽ nằm trong khoảng nào.
+
+## Đợt 46 (#397, 22/12)
+- Bấm giờ: đang mở hộp chi tiết hay bảng Tùy chọn thì phím cách, Enter không còn khởi động đồng hồ ở phía sau.
+- Nút "COPY" trong Tùy chọn đổi thành "Chép scramble" và báo khi đã chép.
+- Chép scramble chạy được cả trong trình duyệt của Zalo, Facebook.

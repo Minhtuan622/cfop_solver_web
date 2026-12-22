@@ -57,3 +57,8 @@ export async function generateTimerScramble(eventId: TimerEventId) {
     return fallbackTimerScramble(eventId);
   }
 }
+
+/** BLD theo luật WCA không có 15 giây quan sát: thời gian đã tính cả phần ghi nhớ. */
+export function isBlindEvent(eventId: TimerEventId) {
+  return eventId.endsWith("bf") || eventId === "333mbf";
+}
