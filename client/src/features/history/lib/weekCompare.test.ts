@@ -26,3 +26,16 @@ describe("tuần này so với tuần trước", () => {
     expect(result.lastWeek).toEqual({ count: 2, mean: 12_500, best: 11_000 });
   });
 });
+
+describe("periodCompare theo tháng", () => {
+  it("so từ ngày 1 tới cùng thời điểm của tháng trước", async () => {
+    const { periodCompare } = await import("./weekCompare");
+    const now = new Date(2026, 11, 10, 12).getTime();
+    const at = (month: number, day: number) => new Date(2026, month, day, 9).getTime();
+    const solve = (createdAt: number, elapsedMs: number) => ({ id: String(createdAt), createdAt, elapsedMs, inspectionMs: 0, input: "", inputKind: "scramble" as const, moves: 0, penalty: "none" as const, solution: "", note: "", tags: [], phaseSplits: [] });
+    const entries = [solve(at(11, 2), 10_000), solve(at(11, 9), 12_000), solve(at(10, 5), 11_000), solve(at(10, 20), 9_000)];
+    const { thisWeek, lastWeek } = periodCompare(entries, "month", now);
+    expect(thisWeek).toEqual({ count: 2, mean: 11_000, best: 10_000 });
+    expect(lastWeek).toEqual({ count: 1, mean: 11_000, best: 11_000 });
+  });
+});
