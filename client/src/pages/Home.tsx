@@ -1,4 +1,5 @@
 import { copyText } from "@/lib/copyText";
+import { readStateDraft, writeStateDraft } from "@/features/solver/lib/stateDraft";
 import { stateMessage } from "@/features/solver/lib/stateMessage";
 import { ViewPicker, viewGroup } from "@/components/common/ViewPicker";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -139,11 +140,14 @@ export default function Home() {
     resetDefaults,
   } = useSolverSettingsState();
   const [initialScramble] = useState(() => sharedCubeScramble ?? "");
-  const [value, setValue] = useState(
-    sharedThreeByThree?.facelets ?? (mode === "state" ? SOLVED_STATE : initialScramble)
-  );
+  // Link chia sẻ thắng bản tô dở.
+  const [startState] = useState(() => sharedThreeByThree?.facelets ?? (shared ? null : readStateDraft()) ?? SOLVED_STATE);
+  const [value, setValue] = useState(mode === "state" ? startState : initialScramble);
   const [savedScramble, setSavedScramble] = useState(initialScramble);
-  const [savedState, setSavedState] = useState(sharedThreeByThree?.facelets ?? SOLVED_STATE);
+  const [savedState, setSavedState] = useState(startState);
+  useEffect(() => {
+    if (mode === "state" && !shared) writeStateDraft(value);
+  }, [mode, value, shared]);
   const [result, setResult] = useState<SolverResult | null>(null);
   const puzzleMoves = useMemo(
     () => (puzzleResult?.solution ? puzzleResult.solution.split(" ") : []),
@@ -1026,9 +1030,11 @@ export default function Home() {
             }
           />
 
-          {mode === "state" && !hasResult && !bldResult ? null : (
+          {/* Tô màu thì chưa có gì để diễn cho tới khi giải được; ghi nhớ BLD từ khối tô màu không có phát lại. */}
+          {mode === "state" && !hasResult && !puzzleResult ? null : (
           <div>
             <SolverSolutionPanel
+              emptyHint={solverKind === "bld" ? t("home.bldPrompt") : undefined}
               view="3d"
               onViewChange={() => undefined}
               hideViewSwitch

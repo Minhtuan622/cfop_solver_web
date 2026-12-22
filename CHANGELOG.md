@@ -654,6 +654,36 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Điện thoại: thấy mình đang lọc gì và bỏ lọc bằng một chạm; chọn nhiều lượt thì nút đổi phạt, chuyển phiên, gắn tag, xoá hiện ngay trên danh sách.
 - Sao lưu JSON giữ cả các phiên; khôi phục file cũ hơn thì hỏi trước khi bỏ những lượt file không có.
 
+## Đợt 164 (22/12)
+
+Soát lỗi Safari trên iPhone bằng cách đọc mã (chưa thử trên Safari thật).
+
+- Tiếng nhắc 8 và 12 giây, máy đếm nhịp và nhạc thắng phòng không còn bị Safari chặn: cả web dùng chung một bộ phát, mở ngay khi bạn chạm.
+- Xoay ngang điện thoại có tai thỏ: nội dung, thanh điều hướng và bảng điểm phòng không còn chui vào dưới tai thỏ.
+- Trang ngắn trên iPhone không còn cuộn thừa một đoạn bằng thanh địa chỉ.
+
+## Đợt 168 (22/12)
+
+- Thử thách ngày: khi hôm nay chưa giải, kết quả lần gần nhất ("Hôm qua 14.20") hiện ngay trên đồng hồ đếm ngược. Ô chọn "Hôm nay" không còn bị xuống dòng trên điện thoại.
+- Giải WCA đang diễn ra: trang giải mở thẳng Lịch thi thay vì mục Kết quả còn trống. Nút thêm vào lịch ngắn lại để không tràn mép trên điện thoại. Ô chọn vòng ở bảng trực tiếp trên máy tính rộng hơn để không gãy hai dòng.
+- Phần WCA chỉ được thử bằng dữ liệu mẫu, chưa thử với dữ liệu thật của WCA.
+
+## Đợt 170 (22/12)
+
+- Xoá một lượt không hỏi nữa vì đã có Hoàn tác (hiện 8 giây), cả ở Bấm giờ; xoá nhiều lượt vẫn hỏi.
+- Cài đặt có đường dẫn tới chỗ sao lưu và khôi phục, mở sẵn bảng Nhập / Xuất.
+- Biểu đồ giai đoạn: thời gian trung bình của Cross, F2L, OLL, PLL nằm cạnh nhau ngay trên các ô chọn.
+- Sửa: nút Hoàn tác trong thông báo nay bấm được khi một bảng đang mở (trước đó điện thoại bấm vào không ăn ở bảng Gần đây).
+
+## Đợt 171 (22/12)
+
+- Bấm giờ: đăng nhập trên máy mới thì lượt và phiên đã đồng bộ hiện ngay, không cần tải lại.
+- Bấm giờ: đổi loại Rubik bằng chuột rồi bấm phím cách thì đồng hồ chạy, ô chọn không còn bật ra làm mất lượt.
+- Bấm giờ: chọn hay tạo phiên trong Tùy chọn xong thì bảng tự đóng.
+- Bấm giờ: rời trang hay tải lại vẫn giữ scramble đang giải.
+- Giải Rubik: rời trang rồi quay lại vẫn còn khối đã tô màu.
+- Ghi nhớ BLD từ khối tô màu: bỏ khung 3D trống nằm giữa nút tạo và phần ghi nhớ.
+
 ## Đợt 170 (22/12)
 
 - Đồng bộ tài khoản: tiến độ ôn F2L, OLL, PLL, COLL, OLLCP, OH và lịch ôn công thức BLD nay theo tài khoản sang máy khác (trước đây chỉ nằm trên máy đang dùng).

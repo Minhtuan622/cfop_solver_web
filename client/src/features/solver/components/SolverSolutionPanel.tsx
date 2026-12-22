@@ -39,6 +39,8 @@ export type SolverSolutionPanelProps = {
   footer?: ReactNode;
   phases?: readonly PhaseSegment[];
   hideViewSwitch?: boolean;
+  /** Gợi ý khi chưa có lời giải, nếu nút giải mang tên khác "Tìm cách giải". */
+  emptyHint?: string;
   children: ReactNode;
 };
 
@@ -63,6 +65,7 @@ export function SolverSolutionPanel({
   phases,
   onSeek,
   hideViewSwitch = false,
+  emptyHint,
   children,
 }: SolverSolutionPanelProps) {
   const { t } = useLanguage();
@@ -140,7 +143,7 @@ export function SolverSolutionPanel({
         </div>
       ) : (
         <p className="text-center text-muted text-sm mt-4 mb-0">
-          {t("home.solvePrompt")}
+          {emptyHint ?? t("home.solvePrompt")}
         </p>
       )}
 

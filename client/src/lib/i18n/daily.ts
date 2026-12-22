@@ -75,6 +75,8 @@ export const dailyWords: Dictionary = {
   "daily.pastScrambleMissing": ["Ngày này chưa có ai mở nội dung này nên không có scramble.", "Nobody opened this event that day, so there is no scramble."],
   "daily.practicePast": ["Luyện lại scramble này", "Practice this scramble"],
   "daily.practicePastNote": ["Luyện lại không tính vào bảng xếp hạng.", "Practice runs do not count on the leaderboard."],
+  "daily.lastYesterday": ["Hôm qua {time}", "Yesterday {time}"],
+  "daily.lastOn": ["Ngày {date}: {time}", "{date}: {time}"],
   "daily.nextIn": ["Thử thách mới sau {time}", "New challenge in {time}"],
   "daily.compareFaster": ["Nhanh hơn lần trước ({date}) {time}s", "{time}s faster than last time ({date})"],
   "daily.compareSlower": ["Chậm hơn lần trước ({date}) {time}s", "{time}s slower than last time ({date})"],

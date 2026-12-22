@@ -56,8 +56,8 @@ export const wcaExploreWords: Dictionary = {
   "wcax.col.average": ["Average", "Average"],
   "wcax.col.attempts": ["Các lượt giải", "Attempts"],
 
-  "wcax.ics.mine": ["Thêm lịch của tôi vào Google/Apple Calendar (.ics)", "Add my agenda to Google/Apple Calendar (.ics)"],
-  "wcax.ics.all": ["Thêm cả lịch giải vào Google/Apple Calendar (.ics)", "Add the whole schedule to Google/Apple Calendar (.ics)"],
+  "wcax.ics.mine": ["Thêm lịch của tôi vào lịch (.ics)", "Add my agenda to calendar (.ics)"],
+  "wcax.ics.all": ["Thêm cả giải vào lịch (.ics)", "Add to calendar (.ics)"],
   "wcax.agenda.title": ["Lịch của bạn tại giải", "Your agenda at this competition"],
   "wcax.agenda.none": [
     "Ban tổ chức chưa công bố phân nhóm cho bạn.",

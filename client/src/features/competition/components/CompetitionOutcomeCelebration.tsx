@@ -1,3 +1,4 @@
+import { audioContext } from "@/lib/sound";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
@@ -11,12 +12,8 @@ const REMOVAL_PREFIX = "Bạn đã bị quản trị viên loại khỏi phòng.
 
 function playCelebrationTone() {
   try {
-    const AudioCtor =
-      window.AudioContext ||
-      (window as typeof window & { webkitAudioContext?: typeof AudioContext })
-        .webkitAudioContext;
-    if (!AudioCtor) return;
-    const context = new AudioCtor();
+    const context = audioContext();
+    if (!context) return;
     [0, 0.12, 0.24].forEach((offset, index) => {
       const oscillator = context.createOscillator();
       const gain = context.createGain();
@@ -30,7 +27,6 @@ function playCelebrationTone() {
       oscillator.start(context.currentTime + offset);
       oscillator.stop(context.currentTime + offset + 0.16);
     });
-    window.setTimeout(() => void context.close(), 520);
   } catch {
   }
 }

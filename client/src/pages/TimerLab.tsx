@@ -61,8 +61,6 @@ import { randomThreeByThreeScramble } from "@/lib/cubeScramble";
 import { haptic, useWakeLock } from "@/lib/touchFeedback";
 import {
   addSolveHistory,
-  deleteSolveHistory,
-  restoreSolveHistory,
   updateSolveHistory,
   formatSolveTime,
   isFmcEntry,
@@ -105,10 +103,12 @@ import { TimerFocusStats, TimerPhaseStrip, TimerRecentContent, TimerRecentSheet 
 import { TypedTimeForm } from "@/features/timer/components/TypedTimeForm";
 import { nextAverageRange } from "@/features/timer/lib/ao5Target";
 import { ScramblePicker } from "@/features/timer/components/ScramblePicker";
+import { readPendingScramble, writePendingScramble } from "@/features/timer/lib/pendingScramble";
+import { useCloudStateVersion } from "@/lib/useCloudStateVersion";
 import { useScrambleHistory } from "@/features/timer/lib/useScrambleHistory";
 import { useSolveReplay } from "@/features/timer/lib/useSolveReplay";
 // Đường dẫn cụ thể, không qua barrel: barrel history kéo theo biểu đồ recharts vào trang Bấm giờ.
-import { ConfirmDeleteDialog } from "@/features/history/components/ConfirmDeleteDialog";
+import { deleteWithUndo } from "@/features/history/lib/deleteWithUndo";
 import { useTimerMetrics } from "@/features/timer/lib/useTimerMetrics";
 import { solveMilestone } from "@/features/timer/lib/solveMilestone";
 import { DAILY_GOAL_OPTIONS, reachesDailyGoal, useDailyGoal } from "@/features/timer/lib/dailyGoal";
@@ -168,13 +168,18 @@ export default function TimerLab() {
       timerLink?.eventId ??
       normalizeTimerEventId(readStoredValue("cfop-timer-event"))
   );
+  // Scramble đang chờ giải: rời trang rồi quay lại vẫn đúng cái đã xoay lên khối.
+  const [pending] = useState(() => {
+    const stored = readStoredValue("cfop-timer-practice");
+    return timerLink ? null : readPendingScramble(eventId, isPracticeKind(stored) ? stored : "standard");
+  });
   // Chỉ 3x3 thường mới có sẵn scramble ngay; loại khác chờ đúng scramble của nó.
   const [needsScramble] = useState(() => {
     const stored = readStoredValue("cfop-timer-practice");
-    return !timerLink && (eventId !== "333" || isPracticeKind(stored));
+    return !timerLink && !pending && (eventId !== "333" || isPracticeKind(stored));
   });
   const [scramble, setScramble] = useState(
-    () => timerLink?.scramble ?? (needsScramble ? "" : randomThreeByThreeScramble())
+    () => timerLink?.scramble ?? pending?.scramble ?? (needsScramble ? "" : randomThreeByThreeScramble())
   );
   const [scrambleLoading, setScrambleLoading] = useState(needsScramble);
   const [scrambleError, setScrambleError] = useState("");
@@ -182,6 +187,13 @@ export default function TimerLab() {
     readSolveHistory()
   );
   const [allSessions, setAllSessions] = useState(() => readSessions());
+  // Lượt và phiên trên cloud về sau khi trang đã mở (vừa đăng nhập trên máy mới) thì đọc lại ngay.
+  const cloudVersion = useCloudStateVersion();
+  useEffect(() => {
+    if (cloudVersion === 0) return;
+    setEntries(readSolveHistory().slice(0, SOLVE_HISTORY_LIMIT));
+    setAllSessions(readSessions());
+  }, [cloudVersion]);
   const [sessionId, setSessionId] = useState(() =>
     readStoredValue(`cfop-timer-session-${normalizeTimerEventId(readStoredValue("cfop-timer-event"))}`) ?? DEFAULT_SESSION_ID
   );
@@ -189,7 +201,12 @@ export default function TimerLab() {
     const stored = readStoredValue("cfop-timer-practice");
     return isPracticeKind(stored) ? stored : "standard";
   });
-  const [practiceDraw, setPracticeDraw] = useState<PracticeDraw | null>(null);
+  const [practiceDraw, setPracticeDraw] = useState<PracticeDraw | null>(pending?.draw ?? null);
+  useEffect(() => {
+    if (scramble && eventId !== "333mbf") writePendingScramble({ eventId, practiceKind, scramble, draw: practiceDraw });
+    // Đổi loại hay chế độ thì scramble cũ còn hiện một nhịp: chỉ ghi khi chính scramble đổi.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [scramble]);
   const scrambleHistory = useScrambleHistory(eventId, scramble, practiceDraw);
   const [dailyGoal, setDailyGoal] = useDailyGoal();
   const baseDigest = useMemo(() => dailyDigest(entries), [entries]);
@@ -232,7 +249,6 @@ export default function TimerLab() {
   // Chỉ dựng một bản xem trước 3D: cột phải từ lg, dưới ô bấm giờ khi hẹp hơn.
   const [recentOpen, setRecentOpen] = useState(false);
   const [analyticsOpen, setAnalyticsOpen] = useState(false);
-  const [deleteTarget, setDeleteTarget] = useState<SolveHistoryEntry | null>(null);
   const scrambleRequest = useRef(0);
 
   // Scramble của lượt đang giải: chốt lúc bắt đầu, vì scramble kế có thể về giữa chừng.
@@ -556,6 +572,7 @@ export default function TimerLab() {
     shareRecords(eventId, statEntries.length, records, item.tags.length > 0);
     announceMilestone();
     setEntries(previous => [item, ...previous].slice(0, SOLVE_HISTORY_LIMIT));
+    writePendingScramble(null); // đã giải xong scramble này
     void nextScramble(false);
   };
   recordSolveRef.current = recordSolve;
@@ -612,7 +629,7 @@ export default function TimerLab() {
     void nextScramble(false);
   };
   useEffect(() => {
-    if (!timerLink) void nextScramble(needsScramble);
+    if (!timerLink && !pending) void nextScramble(needsScramble);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const appliedLink = useRef(timerLink ? `${timerLink.eventId}|${timerLink.scramble}` : "");
@@ -638,12 +655,16 @@ export default function TimerLab() {
     haptic("penalty", haptics);
     setEntries(updateSolveHistory(entry.id, { penalty: next }));
   };
-  // Máy tính: Alt+1/2/3 đổi phạt của lượt vừa giải (bỏ phạt, +2, DNF), Alt+Z hỏi xoá lượt đó.
+  const removeSolve = (entry: SolveHistoryEntry) => {
+    haptic("remove", haptics);
+    deleteWithUndo(entry, setEntries, t);
+  };
+  // Máy tính: Alt+1/2/3 đổi phạt của lượt vừa giải (bỏ phạt, +2, DNF), Alt+Z xoá lượt đó (có Hoàn tác).
   useTimerShortcuts(!timerRunning, shortcut => {
     const latest = visibleEntries[0];
     if (!latest || latest.multiBlind || isFmcEntry(latest)) return;
     if (shortcut.kind === "delete") {
-      setDeleteTarget(latest);
+      removeSolve(latest);
       return;
     }
     if (latest.penalty === shortcut.penalty) return;
@@ -695,11 +716,16 @@ export default function TimerLab() {
                   sessionId={activeSessionId}
                   counts={sessionCounts}
                   actions={{
-                    onSelect: id => chooseSession(id),
+                    // Chọn hay tạo phiên xong là tập tiếp ngay, không phải tự đóng bảng Tùy chọn.
+                    onSelect: id => {
+                      chooseSession(id);
+                      setMoreOpen(false);
+                    },
                     onCreate: name => {
                       const created = createSession({ name, eventId });
                       setAllSessions(readSessions());
                       chooseSession(created.id);
+                      setMoreOpen(false);
                     },
                     onRename: (id, name) => setAllSessions(renameSession(id, name)),
                     onMergeInto: (fromId, targetId) => {
@@ -1124,7 +1150,7 @@ export default function TimerLab() {
                             onSelectMetric={setSelectedMetric}
                             onPenalty={recentPenalty}
                             onEdit={entry => editor.open(entry)}
-                            onDelete={setDeleteTarget}
+                            onDelete={removeSolve}
                           />
                         </div>
                       );
@@ -1155,7 +1181,7 @@ export default function TimerLab() {
               onSelectMetric={setSelectedMetric}
               onPenalty={recentPenalty}
               onEdit={entry => editor.open(entry)}
-              onDelete={setDeleteTarget}
+              onDelete={removeSolve}
             />
 
             <Sheet open={analyticsOpen} onOpenChange={setAnalyticsOpen} title={t("timer.analyticsTitle")}>
@@ -1180,24 +1206,6 @@ export default function TimerLab() {
             <TimerSolveEditDialog editor={editor} />
 
             {replayDialogs}
-            <ConfirmDeleteDialog
-              open={Boolean(deleteTarget)}
-              onOpenChange={open => !open && setDeleteTarget(null)}
-              title={t("timer.recent.deleteTitle")}
-              description={t("timer.recent.deleteDetail")}
-              confirmLabel={t("timer.recent.delete")}
-              onConfirm={() => {
-                if (deleteTarget) {
-                  const removed = deleteTarget;
-                  haptic("remove", haptics);
-                  setEntries(deleteSolveHistory(removed.id));
-                  toast(t("history.deletedToast", { count: 1 }), {
-                    action: { label: t("history.undo"), onClick: () => setEntries(restoreSolveHistory([removed])) },
-                  });
-                }
-                setDeleteTarget(null);
-              }}
-            />
           </>
         }
       </div>

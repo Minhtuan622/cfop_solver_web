@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { SplitPhase } from "@/lib/solveHistory";
-import { PHASE_TREND_ORDER, type PhaseTrendRow } from "../lib/phaseTrend";
+import { PHASE_TREND_ORDER, phaseAverage, type PhaseTrendRow } from "../lib/phaseTrend";
 import { PhasePlot } from "./lazyPlots";
 import { EmptyState } from "@/components/ui/StudioFeedback";
 
@@ -24,25 +24,27 @@ export function HistoryPhaseTrendChart({ rows }: { rows: PhaseTrendRow[] }) {
             {t("history.phaseTrendHint")}
           </p>
         </div>
-        <div
-          className="flex flex-wrap gap-2"
-          role="group"
-          aria-label={t("history.phaseTrendSelect")}
-        >
-          {PHASE_TREND_ORDER.map(item => (
+      </div>
+
+      {/* Trung bình của cả bốn giai đoạn nằm cạnh nhau để so được ngay; bấm một ô để xem đường của nó. */}
+      <div className="mt-3 grid grid-cols-4 gap-2" role="group" aria-label={t("history.phaseTrendSelect")}>
+        {PHASE_TREND_ORDER.map(item => {
+          const average = phaseAverage(rows, item);
+          return (
             <Button
               key={item}
               variant={phase === item ? "selected" : "soft"}
               size="xs"
+              className="h-auto flex-col gap-0 py-1.5"
               aria-pressed={phase === item}
               onClick={() => setPhase(item)}
             >
-              {item}
+              <span>{item}</span>
+              <span className="text-sm font-semibold tabular-nums">{average === null ? "—" : `${average.toFixed(2)}s`}</span>
             </Button>
-          ))}
-        </div>
+          );
+        })}
       </div>
-
       {rows.length ? (
         <>
           <div className="mt-4 flex flex-wrap items-center gap-4 text-xs text-muted">
