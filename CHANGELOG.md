@@ -576,5 +576,11 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 ## Đợt 153 (22/12)
 - Hồ sơ trên màn hẹp (320px): nhãn "Người theo dõi", "Đang theo dõi" hiện đủ; nút liên kết WCA xuống hàng để chữ không bị ép.
 
+## Đợt 155 (22/12)
+- Chế độ 2D của khối 2×2 đến 7×7 dùng cùng một sơ đồ trải và bộ màu với phần còn lại của web, vừa khít khung trên máy tính và điện thoại.
+
 ## Đợt 159 (22/12)
 - Ngày, giờ và số hiện nhanh hơn ở các danh sách dài: bộ định dạng được dựng một lần rồi dùng lại.
+
+## Đợt 162 (22/12)
+- Hình 2D lúc đang phát lời giải cũng là sơ đồ trải và bộ màu chung, không đổi kiểu giữa chừng.
