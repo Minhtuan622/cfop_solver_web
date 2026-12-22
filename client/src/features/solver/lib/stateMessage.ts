@@ -15,6 +15,8 @@ export function stateMessage(
   t: (key: string, values?: Record<string, string | number>) => string,
 ) {
   if (validation.valid) return t("home.state.valid");
+  // Chưa tô đủ 54 ô: lời nhắn đã theo đúng ngôn ngữ, giữ nguyên.
+  if (validation.message === t("home.incompleteState")) return validation.message;
   const count = /^Color ([URFDLB]) must appear/.exec(validation.message);
   if (count) return t("home.state.colorCount", { color: t(FACE_COLOR_KEY[count[1]!]!) });
   return t("home.state.impossible");

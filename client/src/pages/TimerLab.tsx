@@ -838,6 +838,7 @@ export default function TimerLab() {
                   if (step) showScramble(step.scramble, step.extra);
                 }}
                 onUse={own => showScramble(own, null)}
+                squareOne={eventId === "sq1"}
               />
             )}
           </div>
