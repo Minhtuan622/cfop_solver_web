@@ -11,6 +11,7 @@ import { useTRPC } from "@/lib/trpc";
 import { wcaEventName } from "@/lib/wcaEvents";
 import { flagEmoji } from "../lib/wcaCalendar";
 import { formatWcaRecordValue } from "../lib/wcaRecords";
+import { EmptyState } from "@/components/ui/StudioFeedback";
 
 function Rank({ rank }: { rank: number | null }) {
   return rank ? <span className="ml-1 text-xs text-muted">#{rank.toLocaleString("en-US")}</span> : null;
@@ -33,7 +34,7 @@ export function PsychSheetView({
     { enabled: Boolean(eventId), staleTime: 10 * 60 * 1000, retry: false }
   ));
   const cap = usePhoneRows(query.data?.rows ?? []);
-  if (eventIds.length === 0) return <p className="m-0 text-sm text-muted">{t("wcax.psych.empty")}</p>;
+  if (eventIds.length === 0) return <EmptyState compact title={t("wcax.psych.empty")} />;
   const rows = query.data?.rows ?? [];
   const mine = highlightWcaId ? rows.find(row => row.wcaId === highlightWcaId) : undefined;
   const sortField = query.data?.sortBy === "single" ? "single" : "average";
@@ -62,7 +63,7 @@ export function PsychSheetView({
           {errorMessage(query.error, t)}
         </StatusFeedback>
       ) : null}
-      {query.data && rows.length === 0 ? <p className="m-0 text-sm text-muted">{t("wcax.psych.empty")}</p> : null}
+      {query.data && rows.length === 0 ? <EmptyState compact title={t("wcax.psych.empty")} /> : null}
       {mine ? (
         <div className="rounded-lg bg-primary-soft px-4 py-3">
           <p className="m-0 text-sm font-semibold text-ink">

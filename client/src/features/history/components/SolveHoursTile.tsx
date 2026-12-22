@@ -3,6 +3,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { formatSolveTime, type SolveHistoryEntry } from "@/lib/solveHistory";
 import { cn } from "@/lib/utils";
 import { solveHours } from "../lib/solveHours";
+import { EmptyState } from "@/components/ui/StudioFeedback";
 
 const short = (ms: number) => formatSolveTime(ms).replace(/^00:0?/, "").replace(/^0(\d:)/, "$1");
 
@@ -16,7 +17,7 @@ export function SolveHoursTile({ entries, className }: { entries: SolveHistoryEn
     <section aria-label={t("history.hours.title")} className={cn("flex min-w-0 flex-col rounded-card bg-surface p-5 sm:p-6", className)}>
       <p data-tile-title className="m-0 text-xs font-semibold text-muted">{t("history.hours.title")}</p>
       {hours.busiest === null ? (
-        <p className="m-0 mt-2 text-sm text-muted">{t("history.hours.empty")}</p>
+        <EmptyState compact title={t("history.hours.empty")} />
       ) : (
         <>
           <p className="m-0 mt-1 text-sm text-ink">{t("history.hours.busiest", { hour: hours.busiest })}</p>

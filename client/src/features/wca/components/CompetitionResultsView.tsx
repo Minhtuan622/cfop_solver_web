@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { flagEmoji } from "../lib/wcaCalendar";
 import { formatAttempt, formatResultCell } from "../lib/myCompetitions";
 import { isPodiumRound, podiumRows, type ResultRound, type ResultRow } from "../lib/explore";
+import { EmptyState } from "@/components/ui/StudioFeedback";
 
 const MEDAL_TONE = ["bg-warning-soft text-ink", "bg-surface-3 text-ink", "bg-primary-soft text-ink"];
 
@@ -126,7 +127,7 @@ export function CompetitionResultsView({ competitionId }: { competitionId: strin
         {errorMessage(query.error, t)}
       </StatusFeedback>
     );
-  if (events.length === 0) return <p className="m-0 text-sm text-muted">{t("wcax.results.empty")}</p>;
+  if (events.length === 0) return <EmptyState compact title={t("wcax.results.empty")} />;
   const current = events.find(event => event.eventId === eventId) ?? events[0];
   const rounds = [...current.rounds].reverse();
   return (

@@ -10,6 +10,7 @@ import { alertText, daysUntilStart, type AlertEvent } from "../../../../../share
 import { notificationHref, notificationSentence, type NotificationItem } from "../../../../../shared/notifications";
 import { useAlertFeed } from "../lib/useAlerts";
 import { useAlertAccountLink, useCommunityNotifications } from "../lib/useCommunityNotifications";
+import { EmptyState } from "@/components/ui/StudioFeedback";
 
 // Hộp cài đặt chỉ tải khi mở, để thanh điều hướng không kéo theo Select/Checkbox ở lần tải đầu.
 const AlertSettingsDialog = lazy(() =>
@@ -194,7 +195,7 @@ export function NotificationList({
       <div className={MENU_LABEL_CLASS}>{t("alerts.menuTitle")}</div>
       {feed.loading ? <p className="px-3 py-2 text-sm text-muted">{t("alerts.loading")}</p> : null}
       {feed.failed && feed.events.length === 0 ? <p className="px-3 py-2 text-sm text-muted">{t("alerts.failed")}</p> : null}
-      {!feed.loading && !feed.failed && feed.events.length === 0 ? <p className="px-3 py-2 text-sm text-muted">{t("alerts.empty")}</p> : null}
+      {!feed.loading && !feed.failed && feed.events.length === 0 ? <EmptyState compact title={t("alerts.empty")} /> : null}
       {events.map((event, index) => (
         <AlertRow key={event.id} event={event} unread={index < feed.unread} inMenu={inMenu} onNavigate={onNavigate} />
       ))}

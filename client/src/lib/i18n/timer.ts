@@ -14,7 +14,7 @@ export const timerWords: Dictionary = {
   "timer.saved": ["Đã lưu lượt vào nhật ký.", "Solve saved to the log."],
   "timer.stats": ["THÀNH TÍCH CÁ NHÂN", "PERSONAL METRICS"],
   "timer.progress": ["TIẾN ĐỘ AVERAGE", "FILTERED AVERAGE PROGRESS"],
-  "timer.chartEmpty": ["CHỜ DỮ LIỆU ĐÃ LỌC", "WAITING FOR FILTERED DATA"],
+  "timer.chartEmpty": ["Chưa có lượt giải nào để vẽ biểu đồ.", "No solves to chart yet."],
   "timer.edit": ["Chỉnh sửa lượt", "Edit solve"],
   "timer.base": ["THỜI GIAN GỐC", "BASE TIME"],
   "timer.penalty": ["PHẠT", "PENALTY"],

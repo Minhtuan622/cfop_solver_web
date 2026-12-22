@@ -18,6 +18,7 @@ import { Input } from "@/components/ui/FormControls";
 import { Select } from "@/components/ui/Select";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
+import { EmptyState } from "@/components/ui/StudioFeedback";
 
 type Props = {
   name: string;
@@ -282,9 +283,7 @@ export function RoomLobby({
             ) : null}
           </LoadingTransition>
         ) : (
-          <p className="mb-0 px-3 py-6 text-center text-sm text-muted">
-            {t("rooms.lobby.emptyTitle")} {t("rooms.lobby.emptyDetail")}
-          </p>
+          <EmptyState compact title={t("rooms.lobby.emptyTitle")} description={t("rooms.lobby.emptyDetail")} />
         )}
       </section>
 

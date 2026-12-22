@@ -22,6 +22,7 @@ import {
   type HeatmapDay,
   type PeriodComparison,
 } from "../lib/timerInsights";
+import { EmptyState } from "@/components/ui/StudioFeedback";
 
 const HEATMAP_DAYS = 84;
 
@@ -113,9 +114,7 @@ export function TimerInsightsPanel({
 
   if (!entries.length)
     return (
-      <div className="rounded-panel px-4 py-3 text-sm bg-surface-2 text-ink mb-0">
-        {t("timer.insights.empty")}
-      </div>
+      <EmptyState compact title={t("timer.insights.empty")} />
     );
 
   return (
@@ -241,9 +240,7 @@ export function TimerInsightsPanel({
             </div>
           </>
         ) : (
-          <p className="mt-2 mb-0 text-sm text-muted">
-            {t("timer.insights.subXEmpty")}
-          </p>
+          <EmptyState compact title={t("timer.insights.subXEmpty")} />
         )}
       </section>
 

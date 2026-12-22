@@ -497,3 +497,8 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Thông báo nổi dùng đúng màu của web (trước hiện nền trắng hoặc đen mặc định), nút Hoàn tác tròn theo màu chính.
 - Lịch ôn: mục tiêu mỗi ngày là một ô chọn thay cho hàng nút, và hiện đúng mục tiêu đang đặt.
 - Bảng công thức: nút In có biểu tượng máy in thay cho dấu tích.
+
+## Đợt 136 (22/12)
+
+- Các chỗ báo "chưa có dữ liệu" trong danh sách và thẻ (phòng thi, bảng xếp hạng, WCA, bấm giờ, kết quả, chuông báo…) dùng chung một kiểu màn trống: chữ canh giữa, có câu nói bước tiếp theo khi cần.
+- Biểu đồ ở trang Bấm giờ khi chưa có dữ liệu ghi câu dễ hiểu thay cho "CHỜ DỮ LIỆU ĐÃ LỌC".

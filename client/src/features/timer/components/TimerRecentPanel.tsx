@@ -11,6 +11,7 @@ import type { TimerMetricKey } from "@/lib/timerRecords";
 import { cn } from "@/lib/utils";
 import type { TimerAverages } from "../lib/useTimerMetrics";
 import { ao5Target } from "../lib/ao5Target";
+import { EmptyState } from "@/components/ui/StudioFeedback";
 
 export const RECENT_SOLVES = 10;
 
@@ -154,7 +155,7 @@ export function TimerRecentContent(props: TimerRecentProps) {
           ))}
         </ul>
       ) : (
-        <p className="mb-0 mt-4 px-1 text-sm text-muted">{t("timer.recent.empty")}</p>
+        <EmptyState compact title={t("timer.recent.empty")} />
       )}
     </>
   );
