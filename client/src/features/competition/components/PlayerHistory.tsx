@@ -41,6 +41,7 @@ export function PlayerHistory({ accountId }: { accountId: number }) {
         <StatusFeedback
           tone="danger"
           title={t("competition.player.failedTitle")}
+          onRetry={() => void historyQuery.refetch()}
         >
           {t("competition.player.failedDetail")}
         </StatusFeedback>
@@ -71,6 +72,7 @@ export function PlayerHistory({ accountId }: { accountId: number }) {
         description={t("competition.player.description")}
         compactOnMobile
       />
+      {history.length ? (
       <div className="grid grid-cols-3 gap-2 mb-4 sm:gap-4 sm:mb-6">
         <div>
           <StatTile
@@ -91,6 +93,7 @@ export function PlayerHistory({ accountId }: { accountId: number }) {
           />
         </div>
       </div>
+      ) : null}
       {history.length === 0 ? (
         <StatusFeedback
           tone="secondary"

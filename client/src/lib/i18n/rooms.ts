@@ -62,6 +62,7 @@ export const roomsWords: Dictionary = {
   "rooms.lobby.codeLabel": ["Mã phòng", "Room code"],
   "rooms.lobby.join": ["Tham gia thi", "Join the competition"],
   "rooms.lobby.myRooms": ["Phòng của bạn", "Your rooms"],
+  "rooms.lobby.loadFailed": ["Không tải được danh sách phòng.", "Could not load your rooms."],
   "rooms.lobby.loadingRooms": ["Đang tải phòng của bạn", "Loading your rooms"],
   "rooms.lobby.emptyTitle": ["Chưa có phòng.", "No rooms yet."],
   "rooms.lobby.emptyDetail": [

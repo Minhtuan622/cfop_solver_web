@@ -342,3 +342,10 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 ## Đợt 80 (22/12)
 
 - Câu hỏi thường gặp: mỗi câu gập lại, bấm mới mở câu trả lời; cả danh sách nằm gọn một màn hình điện thoại.
+
+## Đợt 84 (22/12)
+
+- Điện thoại xoay ngang, trong phòng thi: đầu trang và scramble nhỏ lại để thấy đồng hồ; nút Bảng điểm · Chat nằm ở góc, không còn chui sau thanh điều hướng.
+- Lỗi máy chủ: sảnh không còn ghi "Chưa có phòng" khi thực ra không tải được, Thử thách ngày chỉ hiện một thông báo lỗi, lịch sử người chơi có nút Thử lại.
+- Chưa có dữ liệu: ẩn các ô số 0 và dòng thừa ở bảng xếp hạng và lịch sử người chơi; chuỗi ngày ghi "—" khi chưa tải xong thay vì 0.
+- Chưa đăng nhập: bớt chữ lặp ở Lịch sử của tôi; thẻ lượt giải trên điện thoại không còn dính sát mép.

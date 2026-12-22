@@ -335,7 +335,7 @@ export function RoomRoundPanel({
             </ol>
           </div>
         ) : (
-          <p className="mb-0 mt-1 break-words text-xl font-semibold leading-snug tracking-wide sm:text-3xl">
+          <p className="mb-0 mt-1 break-words text-xl font-semibold leading-snug tracking-wide sm:text-3xl short:!text-lg">
             {activeRound.scramble}
           </p>
         )}

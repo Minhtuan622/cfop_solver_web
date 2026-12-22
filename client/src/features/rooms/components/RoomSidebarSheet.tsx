@@ -20,15 +20,15 @@ export function RoomSidebarSheet({
   const [open, setOpen] = useState(false);
   return (
     <>
-      <div data-kb-hide className="fixed inset-x-0 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-30 px-4 md:bottom-4 lg:hidden">
+      <div data-kb-hide className="fixed inset-x-0 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-30 px-4 md:bottom-4 short:!bottom-2 short:right-auto short:px-2 lg:hidden">
         <button
           type="button"
           onClick={() => setOpen(true)}
           aria-label={t("rooms.sheet.open")}
-          className="flex w-full items-center justify-between gap-3 rounded-panel bg-surface-3 px-4 py-3 text-sm transition-colors hover:bg-surface-3/80 focus-visible:ring-4 focus-visible:ring-primary/20 coarse:min-h-11"
+          className="flex w-full items-center justify-between gap-3 rounded-panel bg-surface-3 px-4 py-3 text-sm short:gap-1 short:px-3 transition-colors hover:bg-surface-3/80 focus-visible:ring-4 focus-visible:ring-primary/20 coarse:min-h-11"
         >
           <span className="whitespace-nowrap font-semibold">{t(finished ? "rooms.sheet.labelFinished" : "rooms.sheet.label")}</span>
-          <span className="ml-auto truncate tabular-nums text-muted">
+          <span className="ml-auto truncate tabular-nums text-muted short:hidden">
             {finished ? null : t("rooms.sheet.summary", { done: submittedCount, total: playerCount })}
           </span>
           <ChevronUp className="shrink-0 text-base text-muted" aria-hidden="true" />

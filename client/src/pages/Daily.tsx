@@ -242,9 +242,9 @@ export default function Daily() {
                 </div>
               </>
             ) : scrambleQuery.isError ? (
-              <StatusFeedback tone="danger" title={t("daily.scrambleFailed")} onRetry={() => void scrambleQuery.refetch()}>{errorMessage(scrambleQuery.error, t)}</StatusFeedback>
+              <StatusFeedback tone="danger" title={t("daily.scrambleFailed")} onRetry={() => { void scrambleQuery.refetch(); void today.refetch(); }}>{errorMessage(scrambleQuery.error, t)}</StatusFeedback>
             ) : (
-              <SkeletonList rows={2} />
+              <div className="w-full"><SkeletonList rows={2} /></div>
             )}
     </>
   );
@@ -379,9 +379,9 @@ export default function Daily() {
             {signedIn ? (
               <div className="flex justify-center gap-10 text-center">
                 {[
-                  [t("daily.streakCurrent"), stats.data?.streak ?? 0, true],
-                  [t("daily.streakBest"), stats.data?.bestStreak ?? 0, false],
-                  [t("daily.daysPlayed"), stats.data?.totalDays ?? 0, false],
+                  [t("daily.streakCurrent"), stats.data?.streak ?? "—", true],
+                  [t("daily.streakBest"), stats.data?.bestStreak ?? "—", false],
+                  [t("daily.daysPlayed"), stats.data?.totalDays ?? "—", false],
                 ].map(([label, value, hot]) => (
                   <div key={String(label)} className="min-w-24">
                     <p className={cn("m-0 flex items-center justify-center gap-1 font-display text-4xl font-bold tabular-nums", hot ? "text-primary" : "text-ink")}>
@@ -566,13 +566,13 @@ export default function Daily() {
         <p className={cn("m-0 flex shrink-0 items-center gap-3 text-sm text-muted", layoutPrefs.isVisible("streak") && "sm:hidden")}>
           <span className="inline-flex items-center gap-1 font-semibold text-primary">
             <Flame className="text-base" aria-hidden="true" />
-            {stats.data?.streak ?? 0}
+            {stats.data?.streak ?? "—"}
           </span>
           <span>
-            {t("daily.streakBest")} <b className="text-ink">{stats.data?.bestStreak ?? 0}</b>
+            {t("daily.streakBest")} <b className="text-ink">{stats.data?.bestStreak ?? "—"}</b>
           </span>
           <span className="short:inline max-[400px]:hidden">
-            {t("daily.daysPlayed")} <b className="text-ink">{stats.data?.totalDays ?? 0}</b>
+            {t("daily.daysPlayed")} <b className="text-ink">{stats.data?.totalDays ?? "—"}</b>
           </span>
         </p>
       ) : null}
@@ -590,9 +590,12 @@ export default function Daily() {
             {wide && layoutPrefs.isVisible("streak") ? <div className="mt-8 w-full desk:mt-3">{streakNode}</div> : null}
           </section>
 
-          <SectionCard title={t("daily.attempt")} className={cn("lg:col-span-7 max-sm:[&>div:first-child]:hidden", (entry?.mine || pending) && "max-sm:[&>div:last-child]:pt-4")}>
-            {attemptBody}
-          </SectionCard>
+          {/* Cả hai cùng hỏng thì một thông báo ở trên là đủ. */}
+          {scrambleQuery.isError && today.isError ? null : (
+            <SectionCard title={t("daily.attempt")} className={cn("lg:col-span-7 max-sm:[&>div:first-child]:hidden", (!signedIn || entry?.mine || pending) && "max-sm:[&>div:last-child]:pt-4")}>
+              {attemptBody}
+            </SectionCard>
+          )}
         </div>
 
         <div className="flex min-w-0 flex-col gap-4 lg:col-span-7 lg:col-start-6 desk:lg:max-h-full desk:lg:overflow-y-auto desk:lg:pb-2 desk:lg:scroll-hidden">

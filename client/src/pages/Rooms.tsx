@@ -279,6 +279,8 @@ export default function Rooms() {
             })) ?? []
           }
           myRoomsPending={mine.isLoading}
+          myRoomsFailed={mine.isError && !mine.data}
+          onRetryMyRooms={() => void mine.refetch()}
           onCreate={() => {
             saveRoomPrefs({ eventId, format, maxPlayers });
             create.mutate({
@@ -399,9 +401,9 @@ export default function Rooms() {
   return (
     <>
       <div className={pageContainerClass("default")}>
-        <div className="mb-4 flex flex-wrap items-end justify-between gap-4">
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-4 short:mb-1">
           <div>
-            <p className="text-muted text-sm mb-2">
+            <p className="text-muted text-sm mb-2 short:mb-0">
               {competitionEventLabel(event, language)} ·{" "}
               {formatLabels[room.room.format]} ·{" "}
               {room.room.status === "finished"
@@ -415,7 +417,7 @@ export default function Rooms() {
                     limit: room.roundLimit,
                   })}
             </p>
-            <h1 className="mb-2 text-2xl font-semibold tracking-tight sm:text-3xl">
+            <h1 className="mb-2 text-2xl font-semibold tracking-tight sm:text-3xl short:mb-0 short:!text-lg">
               {room.room.name}
             </h1>
             {roomQuery.isFetching ? (
