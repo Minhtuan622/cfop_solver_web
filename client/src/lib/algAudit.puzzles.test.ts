@@ -4,6 +4,7 @@ import { puzzles } from "cubing/puzzles";
 import { describe, expect, it } from "vitest";
 import { FIVE_BY_FIVE_L2E_CASES } from "@/features/fiveByFiveL2E/lib/l2eData";
 import { invertFiveByFiveL2EAlgorithm } from "@/features/fiveByFiveL2E/lib/l2eAlg";
+import { FTO_LESSONS } from "@/features/learn/lib/curriculumEvents";
 import { PLL_PARITY_CASES_SOURCE } from "@/features/fourByFourParity/lib/fourByFourParityData";
 import { fourByFourParityScrambleOf } from "@/features/fourByFourParity/lib/fourByFourParityAlg";
 import { reduceToThreeByThree, threeByThreeParity } from "@/features/beginner/lib/fourByFourReduction";
@@ -136,5 +137,18 @@ describe("kiểm định công thức 4×4, 5×5 và 2×2", () => {
     expect(wrong).toEqual([]);
     expect([...groups.values()].map(signatures => signatures.size)).toEqual(Array(7).fill(1));
     expect(new Set([...groups.values()].map(signatures => [...signatures][0])).size).toBe(7);
+  });
+});
+
+describe("kiểm định công thức trong bài học FTO", () => {
+  it("mỗi vòng ba chỉ đổi đúng những mảnh bài học nói", async () => {
+    const solved = (await puzzles.fto!.kpuzzle()).defaultPattern();
+    const moved = (algorithm: string) =>
+      Object.values(solved.applyAlg(algorithm).patternData)
+        .map(orbit => orbit.pieces.filter((piece, i) => piece !== i || orbit.orientation[i]).length)
+        .filter(Boolean)
+        .sort();
+    const found = Object.fromEntries(FTO_LESSONS.flatMap(lesson => lesson.algs ?? []).filter(item => item.name.endsWith("3-cycle")).map(({ name, alg }) => [name, moved(alg)]));
+    expect(found).toEqual({ "Edge 3-cycle": [3], "Triple 3-cycle": [3, 6], "Triangle 3-cycle": [3] });
   });
 });
