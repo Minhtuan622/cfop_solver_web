@@ -52,6 +52,7 @@ export const timerWords: Dictionary = {
   "timer.digestTodayGoal": ["Hôm nay · {count}/{goal} lượt giải", "Today · {count}/{goal} solves"],
   "timer.dailyGoal.title": ["Mục tiêu mỗi ngày", "Daily goal"],
   "timer.dailyGoal.off": ["Tắt", "Off"],
+  "timer.dailyGoal.progress": ["Hôm nay {count}/{goal}", "Today {count}/{goal}"],
   "timer.dailyGoal.option": ["{count} lượt giải", "{count} solves"],
   "timer.dailyGoal.reached": ["Đủ {goal} lượt hôm nay rồi", "That's {goal} solves today"],
   "timer.digestStreak": ["Chuỗi {days} ngày", "Streak {days} days"],
