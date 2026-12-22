@@ -39,7 +39,7 @@ export function CubeFaceNav({
   const big = size === 4;
   const centerIndex = big ? 5 : 4;
   return (
-    <nav aria-label={label} className={cn("aspect-square w-full", className)}>
+    <nav aria-label={label} className={cn("@container aspect-square w-full", className)}>
       <ul
         className={cn(
           "m-0 grid h-full list-none p-0",
@@ -61,16 +61,16 @@ export function CubeFaceNav({
                   TONE[tile.tone]
                 )}
               >
-                <TileIcon aria-hidden="true" className={cn("opacity-80 short:!text-base", big ? "text-base sm:text-xl" : "text-lg sm:text-2xl")} />
+                <TileIcon aria-hidden="true" className={cn("opacity-80 short:!text-base", big ? "text-[min(1rem,5cqw)] sm:text-[min(1.25rem,4cqw)]" : "text-[min(1.125rem,7cqw)] sm:text-[min(1.5rem,5cqw)]")} />
                 <span className="min-w-0">
                   <span
                     className={cn(
                       "block font-display font-bold leading-[1.05] tracking-tight short:!text-sm",
                       big
-                        ? "text-[0.8125rem] sm:text-lg lg:text-xl"
+                        ? "text-[min(0.8125rem,3.6cqw)] sm:text-[min(1.125rem,3.4cqw)] lg:text-[min(1.25rem,3.4cqw)]"
                         : center
-                          ? "text-lg sm:text-2xl lg:text-3xl"
-                          : "text-base sm:text-xl lg:text-2xl"
+                          ? "text-[min(1.125rem,5.6cqw)] sm:text-[min(1.5rem,4.8cqw)] lg:text-[min(1.875rem,5cqw)]"
+                          : "text-[min(1rem,5cqw)] sm:text-[min(1.25rem,4cqw)] lg:text-[min(1.5rem,4.2cqw)]"
                     )}
                   >
                     {tile.title}
@@ -78,7 +78,7 @@ export function CubeFaceNav({
                   {tile.detail ? (
                     <span
                       className={cn(
-                        "mt-1 text-xs font-semibold sm:line-clamp-2 sm:text-sm short:!hidden",
+                        "mt-1 text-[min(0.75rem,3.4cqw)] font-semibold sm:line-clamp-2 sm:text-[min(0.875rem,2.8cqw)] short:!hidden",
                         center && !big ? "line-clamp-2 max-sm:hidden" : "hidden"
                       )}
                     >

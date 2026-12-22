@@ -471,3 +471,9 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 ## Đợt 90 (22/12)
 
 - Trang Luyện ghi nhớ BLD: máy tính đưa tiêu đề sang cột trái nên thấy ngay bảng tô và nút "Tạo ghi nhớ 3-Style"; điện thoại bỏ tiêu đề lớn, nút chính nằm ngay dưới bảng tô.
+
+## Đợt 132 (22/12)
+
+- Cỡ chữ lớn: ô ở trang chủ, thanh tab điện thoại và thanh menu máy tính không còn bị cắt hay đè nhau; ô "Vào bằng mã", hàng cài đặt và trang Ôn tập tự xuống dòng khi hết chỗ.
+- Nền tối và độ tương phản: chú thích đầu trang giải WCA và nhãn vòng ở trang trực tiếp đậm hơn.
+- Phân tích video: bỏ hai ô chọn file ẩn mà trình đọc màn hình đọc ra không có tên.

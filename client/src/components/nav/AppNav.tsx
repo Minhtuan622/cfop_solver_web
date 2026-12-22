@@ -90,7 +90,7 @@ function HorizontalNav({ bottom, path }: { bottom: boolean; path: string }) {
         </Link>
         {/* Máy tính bảng dọc: thu hẹp đệm và bỏ mũi tên để các mục không đè lên nút tin nhắn. */}
         <nav
-          className="ml-auto flex min-w-0 items-center gap-1 max-lg:gap-0 max-lg:[&>div>a]:px-2 max-lg:[&_[aria-haspopup]]:px-2 max-lg:[&_[aria-haspopup]>svg]:hidden"
+          className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-1 max-lg:gap-0 max-lg:[&>div>a]:px-2 max-lg:[&_[aria-haspopup]]:px-2 max-lg:[&_[aria-haspopup]>svg]:hidden"
           aria-label={t("nav.main")}
         >
           {NAV_GROUPS.map(group => (

@@ -356,7 +356,7 @@ export default function VideoAnalysis() {
         ) : null}
       </div>
       </div>
-      <input ref={importInput} type="file" accept="application/json,.json" className="sr-only" onChange={importJson} />
+      <input ref={importInput} type="file" accept="application/json,.json" className="hidden" onChange={importJson} />
       <SolveAnalysisDialog entry={analysis} onClose={() => setAnalysis(null)} />
     </div>
   );

@@ -53,7 +53,7 @@ function DateBlock({ info, phase, todayIso }: { info: CompetitionInfo; phase: Ph
         <span className="text-sm font-semibold">
           {range.months} {info.startDate.slice(0, 4)}
         </span>
-        <span className="text-xs font-semibold opacity-80">{caption}</span>
+        <span className="text-xs font-semibold">{caption}</span>
       </span>
     </div>
   );
