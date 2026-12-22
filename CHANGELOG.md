@@ -577,3 +577,6 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Nhãn trạng thái (đang diễn ra, đã huỷ, mới, đã thuộc, phạt…) và ô số liệu ở hồ sơ WCA, phân tích video dùng chung một component, cùng một cỡ ở mọi trang.
 
 
+
+## Đợt 157 (22/12)
+- Bản tiếng Anh: trang Cài đặt và Hồ sơ hiện lại "Timer" (đợt 145 để lọt chữ "Bấm giờ"); chữ gợi ý ô tìm giải đấu và ô tìm vận động viên ngắn lại, đọc đủ ở màn 320px.

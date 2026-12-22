@@ -16,7 +16,7 @@ export const settingsWords: Dictionary = {
     "Mặc định của lời giải CFOP: màu Cross, mở đầu và tầng cuối.",
     "The defaults of the CFOP solver: the Cross color, the opening and the last layer.",
   ],
-  "settings.group.timer": ["Bấm giờ", "Bấm giờ"],
+  "settings.group.timer": ["Bấm giờ", "Timer"],
   "settings.group.timerHelp": [
     "Âm báo quan sát, metronome, ẩn thời gian khi giải và cỡ scramble.",
     "Inspection cues, the metronome, hiding the time while solving and the scramble size.",
@@ -162,7 +162,7 @@ export const settingsWords: Dictionary = {
   "settings.layout.reset": ["Đặt lại", "Reset"],
   "settings.layout.resetAll": ["Đặt lại tất cả", "Reset all"],
   "settings.layout.page.home": ["Trang chủ", "Home"],
-  "settings.layout.page.timer": ["Bấm giờ", "Bấm giờ"],
+  "settings.layout.page.timer": ["Bấm giờ", "Timer"],
   "settings.layout.page.history": ["Kết quả", "Results"],
   "settings.layout.page.daily": ["Hằng ngày", "Daily"],
   "settings.layout.page.learn": ["Lộ trình học", "Learning path"],
