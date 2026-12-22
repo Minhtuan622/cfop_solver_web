@@ -45,26 +45,28 @@ export function StudySettingsGroup({
       title={t("settings.group.study")}
       description={t("settings.group.studyHelp")}
     >
-      <SettingRow
-        label={t("settings.dailyGoal")}
-        help={t("settings.dailyGoalHelp")}
-        htmlFor="setting-daily-goal"
-      >
-        <Input
-          id="setting-daily-goal"
-          className="w-28"
-          type="number"
-          min={1}
-          max={200}
-          value={dailyGoal}
-          onChange={event =>
-            onDailyGoalChange(
-              Math.max(1, Math.min(200, Number(event.target.value) || 1))
-            )
-          }
-        />
-      </SettingRow>
-      <ReviewReminderSetting />
+      <div className="flex flex-col gap-4">
+        <SettingRow
+          label={t("settings.dailyGoal")}
+          help={t("settings.dailyGoalHelp")}
+          htmlFor="setting-daily-goal"
+        >
+          <Input
+            id="setting-daily-goal"
+            className="w-28"
+            type="number"
+            min={1}
+            max={200}
+            value={dailyGoal}
+            onChange={event =>
+              onDailyGoalChange(
+                Math.max(1, Math.min(200, Number(event.target.value) || 1))
+              )
+            }
+          />
+        </SettingRow>
+        <ReviewReminderSetting />
+      </div>
     </SectionCard>
   );
 }
