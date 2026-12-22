@@ -200,7 +200,7 @@ export function LiveCompetitionView({
         <div className="flex flex-wrap items-end justify-between gap-4">
           <h1 className="m-0 font-display text-4xl font-bold leading-none tracking-tight sm:text-5xl">
             {eventLabel || name}{" "}
-            <span className="text-muted/60">{roundLabel}</span>
+            <span className="text-muted">{roundLabel}</span>
           </h1>
           <div className="flex w-full items-center gap-2 sm:w-auto">
             {rounds.length > 1 && round ? (

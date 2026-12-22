@@ -522,3 +522,9 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 
 ## Đợt 131 (#455, 22/12)
 - Gom code khung luyện case của Pyraminx, Skewb, Roux, 4×4, 5×5, Square-1 và phần tải file tiến độ về một chỗ chung (giao diện không đổi).
+
+## Đợt 132 (22/12)
+
+- Cỡ chữ lớn: ô ở trang chủ, thanh tab điện thoại và thanh menu máy tính không còn bị cắt hay đè nhau; ô "Vào bằng mã", hàng cài đặt và trang Ôn tập tự xuống dòng khi hết chỗ.
+- Nền tối và độ tương phản: chú thích đầu trang giải WCA và nhãn vòng ở trang trực tiếp đậm hơn.
+- Phân tích video: bỏ hai ô chọn file ẩn mà trình đọc màn hình đọc ra không có tên.

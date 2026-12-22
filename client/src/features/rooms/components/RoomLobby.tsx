@@ -85,13 +85,13 @@ export function RoomLobby({
           <h2 className="mb-2 font-display text-2xl font-bold tracking-tight sm:text-4xl">{t("rooms.lobby.joinByCode")}</h2>
           <p className="mb-5 mt-0 text-sm max-sm:hidden">{t("rooms.lobby.joinHint")}</p>
           <form
-            className="mt-auto flex w-full items-end gap-2 text-left"
+            className="mt-auto flex w-full flex-wrap items-end gap-2 text-left"
             onSubmit={form => {
               form.preventDefault();
               onJoin();
             }}
           >
-            <Field id="room-join-code" label={t("rooms.lobby.codeLabel")} required className="min-w-0 flex-1">
+            <Field id="room-join-code" label={t("rooms.lobby.codeLabel")} required className="min-w-24 flex-1">
               <Input
                 className="uppercase tracking-wide"
                 id="room-join-code"
