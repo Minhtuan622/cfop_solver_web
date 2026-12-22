@@ -290,15 +290,19 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Sang phần giải mới xoay khối cho màu cross đã chọn xuống đáy, kể cả cross trắng.
 - Trang giải: sửa lỗi khối ở bước Làm theo không đúng với các nước hiển thị khi chọn cross khác trắng.
 
-## Đợt 60 (#415, 22/12)
+## Đợt 60 (#416, 22/12)
 - Thử thách ngày trên máy tính: bỏ hàng chuỗi ngày bị lặp ở đầu trang.
 - Thử thách ngày: các ô chọn của bảng xếp hạng nằm chung một hàng.
 - Bảng xếp hạng: hạng của bạn nằm ngay trong bảng, lịch sử thẳng lề, ô chọn nội dung không còn xuống dòng.
 - Ủng hộ trên điện thoại: hai nút "Chép số" và "Tải QR" nằm một hàng.
 
-## Đợt 64 (22/12)
+## Đợt 64 (#416, 22/12)
 
 - Phòng đã kết thúc: bỏ dải "Phòng đã hoàn tất" khi đã có bảng kết quả, dòng đầu trang ghi "Đã kết thúc" thay cho số lượt, và nút Đấu lại của chủ phòng hiện ngay đầu trang thay vì nằm trong menu.
 - Lịch sử thi đấu của người chơi: bỏ mã phòng và ngày tham gia, gộp kết quả tổng và số vòng thành một dòng; ẩn cột quan sát khi không có số liệu và cột giờ nộp trên điện thoại.
 - Hướng dẫn phần Thi đấu có thêm mục Thử thách ngày.
 - Báo lỗi: rút ngắn chữ gợi ý để không bị cắt trên điện thoại.
+
+## Đợt 68 (#416, 22/12)
+
+- Phòng chưa bắt đầu: đầu trang ghi "Đang chờ" thay cho "lượt 0/5".

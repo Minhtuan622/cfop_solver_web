@@ -406,6 +406,8 @@ export default function Rooms() {
               {formatLabels[room.room.format]} ·{" "}
               {room.room.status === "finished"
                 ? t("rooms.lobby.status.finished")
+                : room.room.status === "waiting"
+                  ? t("rooms.lobby.status.waiting")
                 : room.roundLimit === null
                 ? t("rooms.roundFree", { current: room.room.currentRound })
                 : t("rooms.round", {
