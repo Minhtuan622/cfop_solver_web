@@ -1,4 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { applyFastMoves, invertAlgorithm, SOLVED_FAST_STATE } from "@/lib/fastCube";
+import { ZBLL_ALTERNATIVES } from "./directCaseCatalogData";
+import { ZBLL_CASE_ALIASES } from "./zbllAliases";
 import { listLastLayerDirectCases } from "./directCaseCatalog";
 import { ONE_LLL_DIRECT_CASES, ZBLL_DIRECT_CASES } from "./directCaseCatalogData";
 
@@ -40,5 +43,37 @@ describe("directCaseCatalog", () => {
 
   it("returns nothing for an unknown query", () => {
     expect(listLastLayerDirectCases({ query: "NO-SUCH-CASE-XYZ" })).toEqual([]);
+  });
+});
+
+describe("bộ ZBLL", () => {
+  const positionsOf = (algorithm: string) => {
+    // khoá của một thế: bốn góc + bốn cạnh tầng cuối, không phụ thuộc AUF
+    const forms: string[] = [];
+    for (const before of ["", "U", "U2", "U'"])
+      for (const after of ["", "U", "U2", "U'"])
+        forms.push(applyFastMoves(SOLVED_FAST_STATE, `${before} ${invertAlgorithm(algorithm)} ${after}`.trim()));
+    return forms.sort()[0]!;
+  };
+
+  it("đủ 472 case, mỗi case một thế riêng", () => {
+    expect(ZBLL_DIRECT_CASES).toHaveLength(472);
+    expect(new Set(ZBLL_DIRECT_CASES.map(row => positionsOf(row.algorithm))).size).toBe(472);
+  });
+
+  it("công thức khác giải đúng hình của case", () => {
+    const byId = new Map(ZBLL_DIRECT_CASES.map(row => [row.id, row]));
+    for (const [id, list] of Object.entries(ZBLL_ALTERNATIVES))
+      for (const algorithm of list)
+        expect(applyFastMoves(applyFastMoves(SOLVED_FAST_STATE, invertAlgorithm(byId.get(id)!.algorithm)), algorithm), `${id}: ${algorithm}`).toBe(SOLVED_FAST_STATE);
+  });
+
+  it("mã đã gộp trỏ tới case còn lại và vẫn tìm được", () => {
+    const ids = new Set(ZBLL_DIRECT_CASES.map(row => row.id));
+    for (const [from, to] of Object.entries(ZBLL_CASE_ALIASES)) {
+      expect(ids.has(from)).toBe(false);
+      expect(ids.has(to)).toBe(true);
+    }
+    expect(listLastLayerDirectCases({ family: "zbll", query: "ZBLLAS-004" }).map(row => row.id)).toContain("ZBLLAS-003");
   });
 });

@@ -32,7 +32,7 @@ export const learnTrackWords: Dictionary = {
   ],
   "learn.stage.222.2.title": ["Nâng cao", "Advanced"],
   "learn.stage.222.2.summary": [
-    "Ortega rồi CLL: một công thức cho cả tầng cuối. Dùng tab Ôn tập để nhớ 42 trường hợp CLL và EG.",
+    "Ortega rồi CLL: một công thức cho cả tầng cuối. Dùng trang Ôn tập để nhớ 42 trường hợp CLL và EG.",
     "Ortega, then CLL: one algorithm for the whole last layer. Use Review to remember the 42 CLL cases and EG.",
   ],
   "learn.stage.444.0.title": ["Làm quen 4×4", "Getting started with the 4×4"],
@@ -199,8 +199,8 @@ export const learnTrackWords: Dictionary = {
     "Learn it group by group: start with the short, recognisable cases (Sune, Anti-Sune), then move on to the rest.",
   ],
   "learn.p2-cll.step4": [
-    "Dùng tab Ôn tập (loại 2×2) để xem khối 3D, ôn lặp lại và theo dõi số trường hợp đã thuộc.",
-    "Use the Review tab (the 2×2 lane) for the 3D cube, spaced review and a count of mastered cases.",
+    "Dùng trang Ôn tập (loại 2×2) để xem khối 3D, ôn lặp lại và theo dõi số trường hợp đã thuộc.",
+    "Use the Review page (the 2×2 lane) for the 3D cube, spaced review and a count of mastered cases.",
   ],
   "learn.p2-eg.title": ["EG1 và EG2", "EG1 and EG2"],
   "learn.p2-eg.summary": ["Làm tầng 1 kèm định hướng sẵn góc tầng cuối rồi chỉ cần hoán vị.", "Build layer 1 with the last layer's corners already oriented."],
@@ -209,8 +209,8 @@ export const learnTrackWords: Dictionary = {
     "EG has only two steps: build one face, then solve the rest of the puzzle with a single algorithm.",
   ],
   "learn.p2-eg.step2": [
-    "EG gồm hai bộ công thức: EG-1 khi tầng còn lại cần đổi chỗ hai góc cạnh nhau (như T-perm), EG-2 khi cần đổi chỗ hai góc chéo nhau (như Y-perm). Cả hai đã có trong tab Ôn tập (loại 2×2).",
-    "EG has two algorithm sets: EG-1 when the other layer needs two adjacent corners swapped (like a T-perm) and EG-2 when it needs two diagonal corners swapped (like a Y-perm). Both are in the Review tab (the 2×2 lane).",
+    "EG gồm hai bộ công thức: EG-1 khi tầng còn lại cần đổi chỗ hai góc cạnh nhau (như T-perm), EG-2 khi cần đổi chỗ hai góc chéo nhau (như Y-perm). Cả hai đã có trong trang Ôn tập (loại 2×2).",
+    "EG has two algorithm sets: EG-1 when the other layer needs two adjacent corners swapped (like a T-perm) and EG-2 when it needs two diagonal corners swapped (like a Y-perm). Both are in the Review page (the 2×2 lane).",
   ],
   "learn.p2-eg.step3": [
     "Học CLL trước (sau Ortega), rồi mới học EG. Tổng cộng EG và CLL cần khoảng 128 công thức, trong đó 42 công thức là CLL.",
@@ -321,8 +321,8 @@ export const learnTrackWords: Dictionary = {
     "Both algorithms keep the centres, the paired edges and the corners. They use inner layers (2R, Rw, Lw).",
   ],
   "learn.p4-parity.step4": [
-    "Muốn tránh parity, học thêm cách ghép cạnh cuối ở bài nâng cao. Tập từng công thức ở tab Ôn tập (loại 4×4).",
-    "To avoid parity learn the last-edge techniques in the advanced lessons. Drill each algorithm in the Review tab (the 4×4 lane).",
+    "Muốn tránh parity, học thêm cách ghép cạnh cuối ở bài nâng cao. Tập từng công thức ở trang Ôn tập (loại 4×4).",
+    "To avoid parity learn the last-edge techniques in the advanced lessons. Drill each algorithm in the Review page (the 4×4 lane).",
   ],
 
   // 4×4 · chặng 2
@@ -412,14 +412,14 @@ export const learnTrackWords: Dictionary = {
   ],
   "learn.p4-bld.step6": [
     "Mở lời giải mẫu: mỗi giai đoạn có một dòng Ghi nhớ liệt kê các cặp ô theo thứ tự thực hiện. Tập đọc dòng đó rồi nhắm mắt làm lại từng 3-cycle.",
-    "Open the sample solution: every stage has a Memo line listing the pairs of positions in execution order. Practise reading that line, then redo each 3-cycle blindfolded.",
+    "Open the sample solution: every stage has a Memo line listing the pairs of positions in execution order. Practise reading that line, then redo each 3-cycle with your eyes closed.",
   ],
   "learn.alg.bldParity": ["Đổi hai góc và hai wing; dùng khi số hoán vị góc lẻ.", "Swaps two corners and two wings; use it when the corner permutation is odd."],
   "learn.p4-parity-review.title": ["Luyện parity", "Drill parity"],
-  "learn.p4-parity-review.summary": ["Học thuộc các công thức OLL parity và PLL parity trong tab Ôn tập.", "Memorise the OLL parity and PLL parity algorithms in the Review tab."],
+  "learn.p4-parity-review.summary": ["Học thuộc các công thức OLL parity và PLL parity trong trang Ôn tập.", "Memorise the OLL parity and PLL parity algorithms in the Review page."],
   "learn.p4-parity-review.step1": [
-    "Mở tab Ôn tập, loại 4×4, để xem các công thức OLL parity và PLL parity cùng khối 3D.",
-    "Open the Review tab, 4×4 lane, to see the OLL parity and PLL parity algorithms with a 3D cube.",
+    "Mở trang Ôn tập, loại 4×4, để xem các công thức OLL parity và PLL parity cùng khối 3D.",
+    "Open the Review page, 4×4 lane, to see the OLL parity and PLL parity algorithms with a 3D cube.",
   ],
   "learn.p4-parity-review.step2": [
     "Mỗi công thức parity cần luyện cho tay quen, vì mỗi loại parity xuất hiện trong khoảng một nửa số lượt giải, nên phần lớn lượt giải có ít nhất một loại.",

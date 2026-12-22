@@ -6,6 +6,7 @@ import {
   type CaseStudyState,
   type CaseStudyWeeklyReviewDay,
 } from "@/lib/caseStudy";
+import { ZBLL_CASE_ALIASES } from "./zbllAliases";
 
 const FAMILIES = ["zbll", "1lll"] as const;
 
@@ -20,6 +21,7 @@ const store = createCaseStudyStore({
   schema: "cfop-last-layer-study",
   families: FAMILIES,
   defaultDailyGoal: 12,
+  aliases: Object.fromEntries(Object.entries(ZBLL_CASE_ALIASES).map(([from, to]) => [`zbll:${from}`, `zbll:${to}`])),
 });
 
 export const readLastLayerStudy = store.read;

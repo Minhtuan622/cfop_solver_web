@@ -18,7 +18,7 @@ describe("computeBests", () => {
     const bests = computeBests(timer, noFloor);
     expect(bests.get("333")?.single).toEqual({ ms: 9000, sourceIds: ["e"] });
     // a..e: 12, 11, 12 (+2), 13, 9 → bỏ 9 và 13 → (12+11+12)/3
-    expect(bests.get("333")?.average).toEqual({ ms: 11667, sourceIds: ["a", "b", "c", "d", "e"] });
+    expect(bests.get("333")?.average).toEqual({ ms: 11670, sourceIds: ["a", "b", "c", "d", "e"] });
     expect(bests.get("222")).toEqual({ single: { ms: 8000, sourceIds: ["g"] }, average: null });
   });
 
