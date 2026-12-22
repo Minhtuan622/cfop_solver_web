@@ -18,13 +18,14 @@ import { RankingsFilters, controlsFor, type RankingsFilterState } from "./Rankin
 import { RecordsPanel } from "./RecordsPanel";
 import { RecentRecordsList } from "./RecentRecordsList";
 import { RecordDetailDialog, type RecordTarget } from "./RecordDetailDialog";
+import { RankMark } from "@/components/ui/RankMark";
 
 const PAGE = 50;
-/** Row and rank-disc colors of the podium places in a ranking. */
-const MEDAL: Record<number, { row: string; disc: string }> = {
-  1: { row: "bg-medal-gold-soft", disc: "bg-medal-gold text-on-medal" },
-  2: { row: "bg-medal-silver-soft", disc: "bg-medal-silver text-on-medal" },
-  3: { row: "bg-medal-bronze-soft", disc: "bg-medal-bronze text-on-medal" },
+/** Row colors of the podium places in a ranking. */
+const MEDAL_ROW: Record<number, string> = {
+  1: "bg-medal-gold-soft",
+  2: "bg-medal-silver-soft",
+  3: "bg-medal-bronze-soft",
 };
 const DEFAULT_FILTERS: RankingsFilterState = { view: "top", query: "", scope: "VN", eventId: "333", recordsEventId: "", type: "single", tag: "ALL" };
 
@@ -64,18 +65,13 @@ function TopList({ scope, eventId, type, query }: { scope: string; eventId: stri
     <div className="flex flex-col gap-3">
       <ol className="m-0 flex list-none flex-col gap-1 p-0">
         {entries.slice(0, limit).map(entry => {
-          const medal = MEDAL[entry.rank];
           const value = formatWcaRecordValue(eventId, type, entry.best);
           return (
             <li
               key={`${entry.personId}-${entry.rank}`}
-              className={cn("grid grid-cols-[2.75rem_1fr_auto] items-center gap-3 rounded-lg px-3 py-2", medal ? medal.row : "odd:bg-surface-2/60")}
+              className={cn("grid grid-cols-[2.75rem_1fr_auto] items-center gap-3 rounded-lg px-3 py-2", MEDAL_ROW[entry.rank] ?? "odd:bg-surface-2/60")}
             >
-              {medal ? (
-                <span className={cn("grid size-8 place-items-center rounded-full font-display text-base tabular-nums", medal.disc)}>{entry.rank}</span>
-              ) : (
-                <span className="pl-2.5 text-sm tabular-nums text-muted">{entry.rank}</span>
-              )}
+              <RankMark rank={entry.rank} />
               <span className="min-w-0 truncate text-sm font-medium">
                 {rankScope === "world" || rankScope.startsWith("_") ? <span className="mr-1.5" aria-hidden="true">{flagEmoji(entry.countryIso2)}</span> : null}
                 <Person id={entry.personId} name={entry.name} />
