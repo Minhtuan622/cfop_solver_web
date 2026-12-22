@@ -13,6 +13,7 @@ import {
   type CaseStudyState,
 } from "@/lib/caseStudy";
 import type { CasePracticeProps } from "./components/CasePracticePanel";
+import { nextIntervalLabel, restoreGrade, useGradeUndoToast } from "./gradeSupport";
 
 export type CaseStudyLaneStats = {
   reviewedToday: number;
@@ -107,6 +108,7 @@ export function useCaseStudyLane<Case extends LastLayerCatalogCase, StudyRecord 
     ? masteredKeys.has(caseStudyKey(activeCase))
     : false;
 
+  const showUndo = useGradeUndoToast(catalog);
   const selectCase = useCallback((candidate: Case) => {
     setActiveCase(candidate);
     setLastElapsed(null);
@@ -160,6 +162,19 @@ export function useCaseStudyLane<Case extends LastLayerCatalogCase, StudyRecord 
       lastElapsed,
       value
     );
+    const graded = activeCase;
+    const previous = study.records[key];
+    const wasMastered = masteredKeys.has(key);
+    showUndo(
+      t("study.graded", { when: nextIntervalLabel(t, previous?.intervalDays ?? 0, value) }),
+      t("study.undo"),
+      () => {
+        setStudy(current => restoreGrade(current, key, previous));
+        if (!wasMastered)
+          setMasteredKeys(current => new Set(Array.from(current).filter(item => item !== key)));
+        selectCase(graded);
+      }
+    );
     setStudy(current => ({
       ...current,
       records: { ...current.records, [key]: record },
@@ -205,6 +220,7 @@ export function useCaseStudyLane<Case extends LastLayerCatalogCase, StudyRecord 
   const casePanelProps: CasePracticeProps<Case> = {
     activeCase,
     mastered: activeMastered,
+    intervalDays: activeCase ? (study.records[caseStudyKey(activeCase)]?.intervalDays ?? 0) : 0,
     showAlgorithm,
     onToggleAlgorithm: () => setShowAlgorithm(value => !value),
     onToggleMastered: toggleMastered,

@@ -18,6 +18,10 @@ import type { PendingSolve, RoomActiveRound } from "../lib/roomTypes";
 import { Input } from "@/components/ui/FormControls";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { Bluetooth, Check, Users } from "@/components/ui/Icon";
+import { formatSolveTime } from "@/lib/solveHistory";
+import type { SolveDraft } from "@/lib/solveDraft";
+import { cn } from "@/lib/utils";
+import { usePenaltyKeys } from "@/lib/usePenaltyKeys";
 
 type Props = {
   status: "waiting" | "active" | "finished";
@@ -39,6 +43,17 @@ type Props = {
   multiBlindSolved: number;
   onMultiBlindSolvedChange: (value: number) => void;
   onComplete: (completion: TimerCompletion) => void;
+  /** Lượt vừa giải, chờ chọn OK/+2/DNF rồi mới nộp. */
+  draft: SolveDraft | null;
+  onDraftPenalty: (penalty: SolveDraft["penalty"]) => void;
+  onSubmitDraft: () => void;
+  /** Tên những người thi chưa nộp lượt này. */
+  waitingNames: string[];
+  /** Gửi link mời khi phòng còn đang chờ; `inviteSent` là đã chép hoặc chia sẻ xong. */
+  /** Kết quả lượt này của những người đã nộp, nhanh trước; chỉ hiện sau khi mình nộp. */
+  roundResults?: { accountId: number; name: string; label: string; mine: boolean }[];
+  onInvite?: () => void;
+  inviteSent?: boolean;
   onStartRound: () => void;
   onFinish: () => void;
   onSubmitMultiBlind: () => void;
@@ -67,6 +82,13 @@ export function RoomRoundPanel({
   multiBlindSolved,
   onMultiBlindSolvedChange,
   onComplete,
+  draft,
+  onDraftPenalty,
+  onSubmitDraft,
+  waitingNames,
+  onInvite,
+  inviteSent,
+  roundResults = [],
   onStartRound,
   onFinish,
   onSubmitMultiBlind,
@@ -79,6 +101,7 @@ export function RoomRoundPanel({
   const [devicesOpen, setDevicesOpen] = useState(false);
   const { language, t } = useLanguage();
   const isMultiBlind = eventId === "333mbf";
+  usePenaltyKeys(!isMultiBlind && Boolean(draft) && !submitted, onDraftPenalty);
   const bluetooth = useBluetoothTimer();
   const bleTimer =
     !isMultiBlind && bluetooth.status === "connected" ? bluetooth.timer : null;
@@ -111,7 +134,8 @@ export function RoomRoundPanel({
       !isMultiBlind &&
       eventId === "333" &&
       eventScramble.length > 0 &&
-      !submitted,
+      !submitted &&
+      !draft,
     targetScramble: eventScramble,
     onSolveComplete: ({ elapsedMs }) => {
       const stop = bleSolveRef.current;
@@ -187,6 +211,19 @@ export function RoomRoundPanel({
       <p className="mb-0 mt-1 text-sm text-muted">
         {t("rooms.round.submittedWait", { done: submittedCount, total: playerCount })}
       </p>
+      {roundResults.length > 1 ? (
+        <ol aria-label={t("rooms.round.results")} className="mx-auto mb-0 mt-3 flex max-w-xs list-none flex-col gap-1 p-0 text-sm">
+          {roundResults.map(row => (
+            <li key={row.accountId} className={cn("flex items-center gap-3 rounded-panel px-3 py-1.5", row.mine ? "bg-primary-soft" : "bg-surface")}>
+              <span className="min-w-0 flex-1 truncate text-left font-medium text-ink">{row.name}</span>
+              <b className="shrink-0 tabular-nums text-ink">{row.label}</b>
+            </li>
+          ))}
+        </ol>
+      ) : null}
+      {waitingNames.length ? (
+        <p className="mb-0 mt-1 break-words text-sm text-ink">{t("rooms.round.waitingNames", { names: waitingNames.join(", ") })}</p>
+      ) : null}
       {freePlay && canStart ? (
         <PendingButton
           type="button"
@@ -199,6 +236,25 @@ export function RoomRoundPanel({
       ) : null}
     </div>
   );
+  const draftBox = draft ? (
+    <div className="rounded-card bg-surface px-6 py-8 text-center">
+      <h2 className="m-0 text-sm font-semibold text-muted">{t("rooms.round.pendingTitle")}</h2>
+      <p className="mb-0 mt-2 text-4xl font-semibold tabular-nums text-ink">
+        {draft.penalty === "DNF" ? "DNF" : draft.penalty === "+2" ? `${formatSolveTime(draft.elapsedMs + 2_000)}+` : formatSolveTime(draft.elapsedMs)}
+      </p>
+      <div className="mt-4 flex justify-center gap-2">
+        {(["none", "+2", "DNF"] as const).map(option => (
+          <Button key={option} variant={draft.penalty === option ? "selected" : "secondary"} size="md" type="button" aria-pressed={draft.penalty === option} onClick={() => onDraftPenalty(option)}>
+            {option === "none" ? "OK" : option}
+          </Button>
+        ))}
+      </div>
+      <p className="m-0 mt-2 text-xs text-muted max-lg:hidden coarse:hidden">{t("daily.penaltyKeys")}</p>
+      <PendingButton type="button" className={`${buttonClass("primary", "md")} mt-4`} pending={submitPending} onClick={onSubmitDraft}>
+        {t("daily.submit")}
+      </PendingButton>
+    </div>
+  ) : null;
   const preview =
     activeRound && !isMultiBlind ? (
       <div className="mx-auto h-64 w-full max-w-xs">
@@ -246,6 +302,11 @@ export function RoomRoundPanel({
         ) : (
           <p className="mb-0 mt-1 text-sm text-muted">{freePlay ? t("rooms.round.waitingFree") : t("rooms.round.waitingHostShort")}</p>
         )}
+        {onInvite && !currentRound ? (
+          <Button variant="soft" size="md" type="button" className="mt-3" onClick={onInvite}>
+            {t(inviteSent ? "rooms.round.inviteSent" : "rooms.round.invite")}
+          </Button>
+        ) : null}
       </div>
     );
 
@@ -322,6 +383,8 @@ export function RoomRoundPanel({
         )
       ) : submitted ? (
         submittedBox
+      ) : draft ? (
+        draftBox
       ) : (
         <>
           <div className="flex justify-end">

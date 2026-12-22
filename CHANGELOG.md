@@ -121,10 +121,67 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Hồ sơ: chọn loại Rubik để xem số lượt, PB, Ao5 và biểu đồ, không còn chỉ tính 3x3. Mục tiêu Ao5 vẫn chỉ so với 3x3.
 - Trang chủ: hiện số liệu của loại đã chọn ở Hồ sơ, chưa giải 3x3 thì hiện loại giải nhiều nhất, có ghi tên loại.
 
+## Đợt 31 (#396, 22/12)
+- Ôn case: nút chấm ghi rõ bao lâu nữa đến hạn ôn lại.
+- Ôn case trên máy tính: phím 1–4 để chấm, H xem công thức, N đổi case.
+- Ôn case: chấm nhầm thì bấm Hoàn tác.
+- Lộ trình học: bài kiểm tra ký hiệu liệt kê lại các nước đã trả lời sai.
+
 ## Đợt 33 (#398, 22/12)
 - Kết quả: chuyển các lượt đã chọn sang một phiên, có Hoàn tác.
 - Kết quả: đang chọn lượt nào thì Xuất CSV chỉ xuất các lượt đó.
 - Kết quả: nút Sao chép trong chi tiết lượt giải, chép thời gian kèm scramble.
+
+## Đợt 32 (#394, 22/12)
+- Thử thách ngày: nội dung đã giải hôm nay có dấu ✓, kèm dòng "đã giải mấy/13 nội dung".
+- Thử thách ngày: lượt chưa nộp được giữ lại khi đổi nội dung hay tải lại trang (trước đây mất và giải lại được).
+- Thử thách ngày: nút "Chép kết quả" để gửi thời gian kèm scramble cho bạn bè.
+- Phòng thi: giải xong được chọn OK, +2 hoặc DNF rồi mới nộp (trước đây nộp ngay); nếu scramble mới mở trước khi bấm nộp thì lượt đó tự được nộp.
+- Phòng thi: nộp xong thấy tên những người còn chưa nộp.
+- Phòng thi: nút "Chép bảng điểm".
+
+## Đợt 36 (#394, 22/12)
+- Thử thách ngày: mở lại đúng nội dung bạn chọn lần trước, không luôn về 3x3.
+- Phòng thi: form tạo phòng nhớ nội dung, thể thức và số người lần trước.
+- Phòng thi: dán cả link mời vào ô mã phòng cũng được.
+- Phòng thi: phòng kết thúc hiện bảng kết quả chung cuộc ngay giữa trang (trên điện thoại không còn phải mở ngăn bảng điểm).
+
+## Đợt 40 (#394, 22/12)
+- Thử thách ngày và Phòng thi: trên máy tính bấm phím 1, 2, 3 để chọn OK, +2, DNF cho lượt vừa giải.
+- Thử thách ngày: bảng xếp hạng ngày cho biết bạn cách người đứng đầu bao nhiêu giây.
+- Phòng thi: phòng chưa bắt đầu có nút "Gửi link mời".
+
+## Đợt 44 (#394, 22/12)
+- Phòng thi MBLD: tải lại trang không còn mất lượt đang chờ nhập số khối (trước đây mất và giải lại được).
+- Phòng thi: nhấn Enter để gửi tin trong chat, Shift+Enter để xuống dòng.
+- Sảnh Thi đấu: danh sách "phòng của bạn" chỉ hiện phòng đang thi và 5 phòng gần nhất, bấm để xem hết.
+
+## Đợt 48 (#394, 22/12)
+- Phòng thi: nộp xong thấy ngay thời gian lượt này của những người đã nộp, nhanh xếp trước.
+- Thử thách ngày: giải xong có nút "Luyện lại scramble này".
+- Thử thách ngày: bảng ngày cho biết bạn nhanh hơn bao nhiêu phần trăm người đã giải (khi có từ 4 người).
+
+## Đợt 30 (#397, 22/12)
+- Bấm giờ: 3BLD, 4BLD, 5BLD và Multi-BLD không còn đếm 15 giây quan sát (đúng luật WCA).
+- Cài đặt Bấm giờ: tắt được quan sát 15 giây cho các nội dung còn lại.
+- Cài đặt Bấm giờ: chọn giữ tay 0,3 hoặc 0,55 giây rồi thả mới chạy, giữ chưa đủ thì màn hình đỏ và không chạy.
+- Đang giải thì bấm phím nào cũng dừng đồng hồ (Esc vẫn là DNF).
+- Chi tiết Ao5, Ao12, Mo3: nút chép cả average kèm scramble, lượt bị loại nằm trong ngoặc.
+- Chi tiết thành tích không còn hiện số lượt lặp hai lần ("5 5 lượt").
+
+## Đợt 34 (#397, 22/12)
+- Bấm giờ: trong Tùy chọn có nút quay lại scramble trước và ô nhập scramble của riêng bạn.
+- Phân tích: Ao5, Ao12, Ao50, Ao100 ghi thêm kỷ lục tốt nhất, ô số lượt ghi thêm thời gian trung bình.
+- Phân tích trên máy tính không còn bị ép cột làm mất số (ví dụ "00:12" thay vì "00:12.00").
+
+## Đợt 38 (#397, 22/12)
+- Bấm giờ: trong Tùy chọn có ô nhập tay thời gian (bấm bằng Stackmat hay đồng hồ ngoài), gõ được 12.34, 1234, 1:02.34 hoặc DNF.
+- Chi tiết Ao5, Ao12 cho biết sau lượt kế average sẽ nằm trong khoảng nào.
+
+## Đợt 46 (#397, 22/12)
+- Bấm giờ: đang mở hộp chi tiết hay bảng Tùy chọn thì phím cách, Enter không còn khởi động đồng hồ ở phía sau.
+- Nút "COPY" trong Tùy chọn đổi thành "Chép scramble" và báo khi đã chép.
+- Chép scramble chạy được cả trong trình duyệt của Zalo, Facebook.
 
 ## Đợt 37 (#404, 22/12)
 - Kết quả: chọn từ hai lượt cùng loại Rubik thì hiện trung bình và lượt tốt nhất của chúng.

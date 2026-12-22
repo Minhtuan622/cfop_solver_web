@@ -92,6 +92,14 @@ export const settingsWords: Dictionary = {
     "Đọc “tám giây” và “mười hai giây” giống trọng tài giải thật.",
     "Speaks “eight seconds” and “twelve seconds” like a real judge.",
   ],
+  "settings.inspection": ["Quan sát 15 giây", "15 second inspection"],
+  "settings.inspectionHelp": [
+    "Đếm ngược trước khi giải, quá giờ thì +2 hoặc DNF. BLD không bao giờ có phần này.",
+    "Counts down before the solve, with +2 or DNF when over. BLD events never use it.",
+  ],
+  "settings.timerHold": ["Giữ tay trước khi chạy", "Hold before start"],
+  "settings.timerHoldOff": ["Chạy ngay", "No delay"],
+  "settings.timerHoldSeconds": ["giây", "s"],
   "settings.metronome": ["Metronome khi giải", "Solve metronome"],
   "settings.metronomeHelp": [
     "Beep đều nhịp theo BPM đã chọn trong lúc giải.",

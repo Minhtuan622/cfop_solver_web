@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { PuzzleScramblePreview } from "@/components/common/PuzzleScramblePreview";
 import { SolveTimer, type TimerCompletion } from "@/components/common/SolveTimer";
 import { Button, buttonClass } from "@/components/ui/Button";
-import { ChevronDown, ChevronUp, Flame, Trophy } from "@/components/ui/Icon";
+import { Check, ChevronDown, ChevronUp, Flame, Trophy } from "@/components/ui/Icon";
 import { PageOptions, type PageLayoutOptions } from "@/components/common/PageOptions";
 import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
 import { useDeskLayout, type DeskColumn, type DeskPanelDef } from "@/lib/deskLayout";
@@ -16,14 +16,17 @@ import { requestSignIn } from "@/lib/signInRequest";
 import { timerEventLabel, type TimerEventId } from "@/lib/timerEvents";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
-import { DAILY_EVENTS, msUntilNextDailyDay, pastDateKeys, type DailyEventId } from "@shared/dailyChallenge";
+import { DAILY_EVENTS, isDailyEvent, msUntilNextDailyDay, pastDateKeys, type DailyEventId } from "@shared/dailyChallenge";
 import { buildTimerPath } from "@/lib/timerLink";
 import { cn } from "@/lib/utils";
 import { useMediaQuery } from "@/lib/useMediaQuery";
+import { useAsync } from "@/lib/useAsync";
 import { useFitStage } from "@/lib/useFitStage";
+import { useSolveDraft } from "@/lib/useSolveDraft";
+import { usePenaltyKeys } from "@/lib/usePenaltyKeys";
 import { Link, useSearch } from "wouter";
 import { PersonAvatar } from "@/features/community";
-import { dailyCompareToPrevious, dailyEventHistory, dailyResultOn, formatCountdown, shortDateKey } from "@/lib/dailyHistory";
+import { dailyCompareToPrevious, dailyEventHistory, dailyResultOn, dailyRowMs, formatCountdown, shortDateKey } from "@/lib/dailyHistory";
 
 type Penalty = "none" | "+2" | "DNF";
 
@@ -52,6 +55,17 @@ function NextChallengeCountdown({ onNewDay }: { onNewDay: () => void }) {
   return <p className="m-0 mt-1 text-xs tabular-nums text-muted">{t("daily.nextIn", { time: formatCountdown(left) })}</p>;
 }
 
+const DAILY_EVENT_KEY = "cfop-daily-event";
+
+function savedDailyEvent(): DailyEventId {
+  try {
+    const value = localStorage.getItem(DAILY_EVENT_KEY) ?? "";
+    return isDailyEvent(value) ? value : "333";
+  } catch {
+    return "333";
+  }
+}
+
 const DAILY_PRESETS = ["focus", "balanced"] as const;
 const DAILY_LAYOUT_BLOCKS: readonly BlockDef[] = [
   { id: "streak", presets: ["balanced", "analysis"] },
@@ -71,12 +85,23 @@ const DAILY_DESK_DEFAULT: readonly DeskColumn[] = [
 export default function Daily() {
   const { language, t } = useLanguage();
   const queryClient = useQueryClient();
-  const [eventId, setEventId] = useState<DailyEventId>("333");
-  const [pending, setPending] = useState<(TimerCompletion & { penalty: Penalty }) | null>(null);
+  const [eventId, setEventId] = useState<DailyEventId>(savedDailyEvent);
+  useEffect(() => {
+    try {
+      localStorage.setItem(DAILY_EVENT_KEY, eventId);
+    } catch {
+      // Trình duyệt chặn bộ nhớ: lần sau mở lại ở 3x3.
+    }
+  }, [eventId]);
   const [error, setError] = useState("");
+  const [copiedEvent, setCopiedEvent] = useState<DailyEventId | null>(null);
   const trpc = useTRPC();
   const account = useQuery(trpc.cfopAccount.me.queryOptions(undefined, { staleTime: 30_000, retry: false }));
   const today = useQuery(trpc.daily.today.queryOptions(undefined, { staleTime: 60_000 }));
+  const draftKeyFor = (id: DailyEventId) =>
+    account.data && today.data?.dateKey ? `cfop-daily-pending:${account.data.id}:${today.data.dateKey}:${id}` : null;
+  const [pending, setPending] = useSolveDraft(draftKeyFor(eventId));
+  usePenaltyKeys(Boolean(pending), penalty => pending && setPending({ ...pending, penalty }));
   const scrambleQuery = useQuery(trpc.daily.scramble.queryOptions({ eventId }, { staleTime: 5 * 60_000 }));
   const [period, setPeriod] = useState<"day" | "week">("day");
   /** Ngày đang xem trên bảng xếp hạng; null là hôm nay. */
@@ -117,8 +142,8 @@ export default function Daily() {
   };
   const stats = useQuery(trpc.daily.me.queryOptions(undefined, { enabled: Boolean(account.data), retry: false }));
   const submit = useMutation(trpc.daily.submit.mutationOptions({
-    onSuccess: async () => {
-      setPending(null);
+    onSuccess: async (_result, variables) => {
+      setPending(null, draftKeyFor(variables.eventId));
       setError("");
       await Promise.all([queryClient.invalidateQueries(trpc.daily.today.queryFilter()), queryClient.invalidateQueries(trpc.daily.leaderboard.queryFilter()), queryClient.invalidateQueries(trpc.daily.me.queryFilter())]);
     },
@@ -173,7 +198,36 @@ export default function Daily() {
   const boardDay = viewedDay ?? today.data?.dateKey ?? null;
   const myBoardResult = period === "day" && boardDay ? dailyResultOn(myHistory, boardDay, eventId) : null;
 
-  const onComplete = (completion: TimerCompletion) => setPending({ ...completion, penalty: completion.automaticPenalty });
+  const leader = period === "day" ? board.data?.top[0] : undefined;
+  const leaderMs = leader ? dailyRowMs(leader) : null;
+  const myBoardMs = myBoardResult ? dailyRowMs(myBoardResult) : null;
+  const gapToLeader = leader && leader.accountId !== account.data?.id && leaderMs !== null && myBoardMs !== null && myBoardMs > leaderMs ? myBoardMs - leaderMs : null;
+
+  /** Phần trăm người cùng giải mà mình nhanh hơn; ít người quá thì con số không có nghĩa. */
+  const fasterThan = period === "day" && board.data?.myRank && board.data.total >= 4
+    ? Math.round(((board.data.total - board.data.myRank) / (board.data.total - 1)) * 100)
+    : null;
+
+  const onComplete = (completion: TimerCompletion) =>
+    setPending({
+      elapsedMs: completion.elapsedMs,
+      inspectionMs: completion.inspectionMs,
+      automaticPenalty: completion.automaticPenalty,
+      penalty: completion.automaticPenalty,
+    });
+
+  const solvedToday = new Set((today.data?.events ?? []).filter(item => item.mine).map(item => item.eventId));
+  const copyResult = useAsync(async () => {
+    if (!entry?.mine || !scrambleQuery.data) return;
+    await navigator.clipboard.writeText(
+      [
+        `${t("daily.shareText", { date: shortDateKey(today.data?.dateKey ?? "") })} · ${timerEventLabel(eventId as TimerEventId, language)}: ${resultLabel(entry.mine.elapsedMs, entry.mine.penalty)}`,
+        scrambleQuery.data.scramble,
+        `${window.location.origin}/daily`,
+      ].join("\n")
+    );
+    setCopiedEvent(eventId);
+  });
 
   const scrambleBody = (
     <>
@@ -225,6 +279,13 @@ export default function Daily() {
                   {t("daily.signIn")}
                 </Button>
               </div>
+            ) : !today.data ? (
+              // Chưa biết ngày thì chưa giữ được lượt giải, nên chưa cho giải.
+              today.isError ? (
+                <StatusFeedback tone="danger" title={t("daily.scrambleFailed")} onRetry={() => void today.refetch()}>{errorMessage(today.error, t)}</StatusFeedback>
+              ) : (
+                <SkeletonList rows={2} />
+              )
             ) : entry?.mine ? (
               <div className="flex flex-col gap-3">
                 <div className="rounded-panel bg-success-soft px-4 py-3 text-sm text-ink">
@@ -240,23 +301,34 @@ export default function Daily() {
                     </span>
                   ) : null}
                 </div>
+                {solvedToday.size ? (
+                  <p className="m-0 text-xs text-muted">{t("daily.doneToday", { done: solvedToday.size, total: DAILY_EVENTS.length })}</p>
+                ) : null}
                 {scrambleQuery.data ? (
-                  alreadyShared || share.isSuccess ? (
-                    <p className="m-0 text-sm text-muted">{t("daily.shared")}</p>
-                  ) : (
-                    <PendingButton
-                      className={cn(buttonClass("soft", "md"), "self-start")}
-                      pending={share.isPending}
-                      onClick={() => share.mutate({
-                        text: t("daily.shareText", { date: shortDateKey(today.data?.dateKey ?? "") }),
-                        images: [],
-                        solve: { eventId, elapsedMs: entry.mine!.elapsedMs, penalty: entry.mine!.penalty, scramble: scrambleQuery.data!.scramble },
-                        mentions: [],
-                      })}
-                    >
-                      {t("daily.share")}
-                    </PendingButton>
-                  )
+                  <div className="flex flex-wrap items-center gap-2">
+                    {alreadyShared || share.isSuccess ? (
+                      <p className="m-0 text-sm text-muted">{t("daily.shared")}</p>
+                    ) : (
+                      <PendingButton
+                        className={buttonClass("soft", "md")}
+                        pending={share.isPending}
+                        onClick={() => share.mutate({
+                          text: t("daily.shareText", { date: shortDateKey(today.data?.dateKey ?? "") }),
+                          images: [],
+                          solve: { eventId, elapsedMs: entry.mine!.elapsedMs, penalty: entry.mine!.penalty, scramble: scrambleQuery.data!.scramble },
+                          mentions: [],
+                        })}
+                      >
+                        {t("daily.share")}
+                      </PendingButton>
+                    )}
+                    <Link href={buildTimerPath(eventId as TimerEventId, scrambleQuery.data.scramble)} className={buttonClass("ghost", "md")}>
+                      {t("daily.practicePast")}
+                    </Link>
+                    <Button variant="secondary" size="md" type="button" onClick={() => void copyResult.run()}>
+                      {t(copiedEvent === eventId ? "daily.copied" : "daily.copyResult")}
+                    </Button>
+                  </div>
                 ) : null}
                 {historyNode ? <div className="mt-2 sm:hidden">{historyNode}</div> : null}
               </div>
@@ -271,6 +343,7 @@ export default function Daily() {
                     </Button>
                   ))}
                 </div>
+                <p className="m-0 text-xs text-muted max-lg:hidden coarse:hidden">{t("daily.penaltyKeys")}</p>
                 <div className="flex flex-wrap gap-2">
                   <PendingButton
                     className={buttonClass("primary", "md")}
@@ -450,6 +523,12 @@ export default function Daily() {
                 <p className="m-0 mt-2 text-xs text-muted">{t("daily.myRank", { rank: board.data.myRank, total: board.data.total })}</p>
               )
             ) : null}
+            {fasterThan ? (
+              <p className="m-0 mt-2 text-xs text-muted">{t("daily.fasterThan", { percent: fasterThan })}</p>
+            ) : null}
+            {gapToLeader !== null ? (
+              <p className="m-0 mt-2 text-xs text-muted">{t("daily.gapToLeader", { time: (gapToLeader / 1000).toFixed(2) })}</p>
+            ) : null}
           </SectionCard>
     </>
   );
@@ -482,12 +561,12 @@ export default function Daily() {
           value={eventId}
           onChange={event => {
             setEventId(event.target.value as DailyEventId);
-            setPending(null);
             setError("");
           }}
         >
           {DAILY_EVENTS.map(id => (
             <option key={id} value={id}>
+              {solvedToday.has(id) ? "✓ " : ""}
               {timerEventLabel(id as TimerEventId, language)}
             </option>
           ))}
@@ -523,10 +602,10 @@ export default function Daily() {
             type="button"
             onClick={() => {
               setEventId(id);
-              setPending(null);
               setError("");
             }}
           >
+            {solvedToday.has(id) ? <Check aria-label={t("daily.doneMark")} /> : null}
             {timerEventLabel(id as TimerEventId, language)}
           </Button>
         ))}

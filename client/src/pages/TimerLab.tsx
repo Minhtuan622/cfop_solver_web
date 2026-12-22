@@ -41,6 +41,7 @@ import {
   filterTimerEventEntries,
   generateTimerScramble,
   isThreeByThreeEvent,
+  isBlindEvent,
   normalizeTimerEventId,
   timerEventLabel,
   timerPreviewPuzzleId,
@@ -100,6 +101,10 @@ import { MultiBlindAttemptPanel } from "@/features/timer/components/MultiBlindAt
 import { TimerCubeNetDialog } from "@/features/timer/components/TimerCubeNetDialog";
 import { TimerMetricDialog } from "@/features/timer/components/TimerMetricDialog";
 import { TimerFocusStats, TimerPhaseStrip, TimerRecentContent, TimerRecentSheet } from "@/features/timer/components/TimerRecentPanel";
+import { TypedTimeForm } from "@/features/timer/components/TypedTimeForm";
+import { nextAverageRange } from "@/features/timer/lib/ao5Target";
+import { ScramblePicker } from "@/features/timer/components/ScramblePicker";
+import { useScrambleHistory } from "@/features/timer/lib/useScrambleHistory";
 import { useSolveReplay } from "@/features/timer/lib/useSolveReplay";
 // Đường dẫn cụ thể, không qua barrel: barrel history kéo theo biểu đồ recharts vào trang Bấm giờ.
 import { ConfirmDeleteDialog } from "@/features/history/components/ConfirmDeleteDialog";
@@ -113,6 +118,7 @@ import { TimerSolveEditDialog } from "@/features/timer/components/TimerSolveEdit
 import { useTimerSolveEditor } from "@/features/timer/lib/useTimerSolveEditor";
 import { scrambleTextClass } from "@/features/timer/lib/scrambleText";
 import { toast } from "sonner";
+import { copyText } from "@/lib/copyText";
 import { SOLVE_HISTORY_RESTORED_EVENT } from "@/lib/solveHistoryEvents";
 import { Button } from "@/components/ui/Button";
 
@@ -178,6 +184,7 @@ export default function TimerLab() {
     return isPracticeKind(stored) ? stored : "standard";
   });
   const [practiceDraw, setPracticeDraw] = useState<PracticeDraw | null>(null);
+  const scrambleHistory = useScrambleHistory(eventId, scramble, practiceDraw);
   const [dailyGoal, setDailyGoal] = useDailyGoal();
   const baseDigest = useMemo(() => dailyDigest(entries), [entries]);
   const digest = useMemo(() => ({ ...baseDigest, goal: dailyGoal }), [baseDigest, dailyGoal]);
@@ -194,6 +201,8 @@ export default function TimerLab() {
   const [expandedMetricCube, setExpandedMetricCube] =
     useState<SolveHistoryEntry | null>(null);
   const {
+    inspection,
+    holdMs,
     inspectionSound,
     inspectionVoice,
     metronomeEnabled,
@@ -402,6 +411,16 @@ export default function TimerLab() {
       if (request === scrambleRequest.current && clearSaved)
         setScrambleLoading(false);
     }
+  };
+  // Scramble cũ hoặc tự nhập: bỏ lượt sinh đang chờ và đặt lại đồng hồ.
+  const showScramble = (next: string, draw: PracticeDraw | null) => {
+    scrambleRequest.current += 1;
+    setScramble(next);
+    setPracticeDraw(draw);
+    setScrambleLoading(false);
+    setScrambleError("");
+    setTimerVersion(value => value + 1);
+    setMoreOpen(false);
   };
   const choosePractice = (selection: PracticeSelection) => {
     setPracticeKind(selection);
@@ -773,6 +792,16 @@ export default function TimerLab() {
         <OptionsGroup title={t("timer.scrambleTools")}>
           <div className="flex flex-col items-start gap-3">
             <ScrambleSpeakButton scramble={scramble} />
+            {isFmc ? null : (
+              <ScramblePicker
+                canGoBack={Boolean(scrambleHistory.previous)}
+                onBack={() => {
+                  const step = scrambleHistory.back();
+                  if (step) showScramble(step.scramble, step.extra);
+                }}
+                onUse={own => showScramble(own, null)}
+              />
+            )}
           </div>
         </OptionsGroup>
       ) : null}
@@ -786,6 +815,17 @@ export default function TimerLab() {
               </div>
             ))}
           </dl>
+        </OptionsGroup>
+      ) : null}
+      {!isMultiBlind && !isFmc && !scrambleLoading && scramble ? (
+        <OptionsGroup title={t("timer.typed.title")}>
+          <TypedTimeForm
+            onAdd={({ elapsedMs, dnf }) => {
+              recordSolve({ elapsedMs, inspectionMs: 0, automaticPenalty: dnf ? "DNF" : "none", phaseSplits: [] });
+              // Không thêm thông báo: đóng bảng để thấy lượt mới ngay trong dải gần đây.
+              setMoreOpen(false);
+            }}
+          />
         </OptionsGroup>
       ) : null}
       <OptionsGroup title={t("timer.dailyGoal.title")}>
@@ -808,11 +848,11 @@ export default function TimerLab() {
           label={t("timer.copy")}
           onClick={() => {
             setMoreOpen(false);
-            void navigator.clipboard?.writeText(
+            void copyText(
               isMultiBlind
                 ? multiBlindScrambles.map((item, index) => `${index + 1}. ${item}`).join("\n")
                 : scramble
-            );
+            ).then(copied => (copied ? toast.success(t("timer.scrambleCopied")) : toast.error(t("timer.copyFailed"))));
           }}
         />
         <OptionsRow
@@ -979,6 +1019,8 @@ export default function TimerLab() {
                         if (mode === "running") haptic("start", haptics);
                         if (mode === "completed") haptic("stop", haptics);
                       }}
+                      inspectionEnabled={inspection && !isBlindEvent(eventId)}
+                      holdMs={holdMs}
                       soundEnabled={inspectionSound}
                       voiceEnabled={inspectionVoice}
                       metronomeEnabled={metronomeEnabled}
@@ -1081,6 +1123,7 @@ export default function TimerLab() {
               onExpandCube={setExpandedMetricCube}
               onReplay={entry => void openReplay(entry)}
               onAnalyze={openAnalysis}
+              nextRange={!isFmc && !isMultiBlind && (selectedMetric === "ao5" || selectedMetric === "ao12") ? nextAverageRange(visibleStatEntries, selectedMetric === "ao5" ? 5 : 12) : null}
             />
             <TimerCubeNetDialog
               entry={expandedMetricCube}

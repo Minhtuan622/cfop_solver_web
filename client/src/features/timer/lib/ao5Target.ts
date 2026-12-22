@@ -45,3 +45,10 @@ export function ao5Target(entries: readonly SolveHistoryEntry[], size = 5): Ao5T
   const ms = Math.floor(high / 10) * 10;
   return ms > 0 ? { kind: "under", ms } : { kind: "none" };
 }
+
+/** Ao5 hay ao12 sau lượt kế nằm trong khoảng nào: lượt kế nhanh nhất có thể, và lượt kế DNF. */
+export function nextAverageRange(entries: readonly SolveHistoryEntry[], size: number) {
+  if (entries.length < size - 1) return null;
+  const recent = entries.slice(0, size - 1).map(effectiveTime);
+  return { best: average([0, ...recent]), worst: average([null, ...recent]) };
+}
