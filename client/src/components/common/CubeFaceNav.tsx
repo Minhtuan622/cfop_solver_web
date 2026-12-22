@@ -57,20 +57,20 @@ export function CubeFaceNav({
                 href={tile.href}
                 className={cn(
                   "group flex h-full flex-col justify-between overflow-hidden transition-transform duration-200 hover:-translate-y-1 focus-visible:-translate-y-1 motion-reduce:transition-none short:!rounded-2xl short:!p-2.5",
-                  big ? "rounded-2xl p-2.5 sm:rounded-[1.5rem] sm:p-4 sm:@max-[34rem]:!p-2.5" : "rounded-[1.25rem] p-3 sm:rounded-[1.75rem] sm:p-5",
+                  big ? "rounded-2xl p-2.5 sm:rounded-[1.5rem] sm:p-4" : "rounded-[1.25rem] p-3 sm:rounded-[1.75rem] sm:p-5",
                   TONE[tile.tone]
                 )}
               >
-                <TileIcon aria-hidden="true" className={cn("opacity-80 short:!text-base", big ? "text-base sm:text-xl" : "text-lg sm:text-2xl")} />
+                <TileIcon aria-hidden="true" className={cn("opacity-80 short:!text-base", big ? "text-[min(1rem,5cqw)] sm:text-[min(1.25rem,4cqw)]" : "text-[min(1.125rem,7cqw)] sm:text-[min(1.5rem,5cqw)]")} />
                 <span className="min-w-0">
                   <span
                     className={cn(
                       "block font-display font-bold leading-[1.05] tracking-tight short:!text-sm",
                       big
-                        ? "text-[0.8125rem] sm:text-lg lg:text-xl sm:@max-[34rem]:!text-base"
+                        ? "text-[min(0.8125rem,3.6cqw)] sm:text-[min(1.125rem,3.4cqw)] lg:text-[min(1.25rem,3.4cqw)]"
                         : center
-                          ? "text-lg sm:text-2xl lg:text-3xl"
-                          : "text-base sm:text-xl lg:text-2xl"
+                          ? "text-[min(1.125rem,5.6cqw)] sm:text-[min(1.5rem,4.8cqw)] lg:text-[min(1.875rem,5cqw)]"
+                          : "text-[min(1rem,5cqw)] sm:text-[min(1.25rem,4cqw)] lg:text-[min(1.5rem,4.2cqw)]"
                     )}
                   >
                     {tile.title}
@@ -79,7 +79,7 @@ export function CubeFaceNav({
                     <span
                       className={cn(
                         // Mặt khối hẹp (máy tính bảng ngang) thì ô không đủ cao cho dòng phụ.
-                        "mt-1 text-xs font-semibold sm:line-clamp-2 sm:text-sm short:!hidden @max-[34rem]:!hidden",
+                        "mt-1 text-[min(0.75rem,3.4cqw)] font-semibold sm:line-clamp-2 sm:text-[min(0.875rem,2.8cqw)] short:!hidden @max-[34rem]:!hidden",
                         center && !big ? "line-clamp-2 max-sm:hidden" : "hidden"
                       )}
                     >

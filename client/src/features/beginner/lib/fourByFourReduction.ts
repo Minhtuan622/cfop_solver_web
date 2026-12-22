@@ -1,3 +1,4 @@
+import { invertMoves as invertTokens } from "@/lib/invertMove";
 import { SOLVED_FAST_STATE } from "@/lib/fastCube";
 import { nxnMovePerm, nxnSolvedState, nxnStickerAt, parseNxnMoves } from "@/lib/nxnCube";
 import { CENTER_MACRO_SOURCE } from "./fourByFourCenterMacros";
@@ -126,9 +127,7 @@ export function applyTokens(state: State, tokens: readonly string[]): State {
   return current;
 }
 
-const invertToken = (token: string) =>
-  token.endsWith("'") ? token.slice(0, -1) : token.endsWith("2") ? token : `${token}'`;
-export const invertTokens = (tokens: readonly string[]) => [...tokens].reverse().map(invertToken);
+export { invertTokens };
 
 function composeTokens(tokens: readonly string[]): Uint8Array {
   let total = Uint8Array.from({ length: SIZE }, (_, i) => i);

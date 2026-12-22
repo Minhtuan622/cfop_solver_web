@@ -1,3 +1,4 @@
+import { downloadJson } from "@/lib/browserDownload";
 import { Download, FileUp } from "@/components/ui/Icon";
 import { PageHeader, StatusFeedback } from "@/components/ui/StudioUI";
 import type { TimerCompletion } from "@/components/common/SolveTimer";
@@ -55,16 +56,6 @@ import {
   type LaneProgressMap,
 } from "../lib/studyLaneProgress";
 
-function download(name: string, value: unknown) {
-  const url = URL.createObjectURL(
-    new Blob([JSON.stringify(value, null, 2)], { type: "application/json" })
-  );
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = name;
-  link.click();
-  URL.revokeObjectURL(url);
-}
 export const studyLaneForQuery = (lane: string | null): StudyLane =>
   lane === "bld"
     ? "bld"
@@ -433,7 +424,7 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
                       label={t("study.exportBackup")}
                       onClick={() => {
                         close();
-                        download("cfop-last-layer-study-backup.json", exportLastLayerStudy(study, masteredKeys));
+                        downloadJson("cfop-last-layer-study-backup.json", exportLastLayerStudy(study, masteredKeys));
                       }}
                     />
                   </OptionsGroup>

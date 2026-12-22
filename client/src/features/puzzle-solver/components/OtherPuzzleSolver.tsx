@@ -1,3 +1,4 @@
+import { copyText } from "@/lib/copyText";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { SolutionStage } from "./SolutionStage";
@@ -223,12 +224,9 @@ export function OtherPuzzleSolver({
 
   const copy = async () => {
     if (!result) return;
-    try {
-      await navigator.clipboard?.writeText(result.solution);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1_500);
-    } catch {
-    }
+    if (!(await copyText(result.solution))) return;
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1_500);
   };
 
   const cursor = playback.cursor;

@@ -1,3 +1,4 @@
+import { formatSeconds } from "@/lib/formatShortSolveTime";
 import { effectiveTime, type SolveHistoryEntry } from "@/lib/solveHistory";
 import { slidingAverages } from "@/lib/timerRecords";
 
@@ -17,7 +18,7 @@ export function progressSeries(entries: SolveHistoryEntry[]) {
 }
 
 export function splitSummary(entry: SolveHistoryEntry) {
-  return entry.phaseSplits.map((split) => `${split.phase} ${(split.elapsedMs / 1000).toFixed(2)}s`).join(" · ");
+  return entry.phaseSplits.map((split) => `${split.phase} ${formatSeconds(split.elapsedMs)}s`).join(" · ");
 }
 
 const MOVE_TOKEN = /(?:[URFDLBMESxyz](?:w)?(?:2|')?)/g;

@@ -7,3 +7,4 @@ export type { CasePracticePanelProps, CasePracticeProps } from "./components/Cas
 export { CaseScrambleRow, withRandomAuf } from "./components/CaseScrambleRow";
 export type { CasePractice } from "./components/CaseScrambleRow";
 export { LazyPuzzlePreview } from "./components/LazyPuzzlePreview";
+export { PuzzleCasePanel } from "./components/PuzzleCasePanel";

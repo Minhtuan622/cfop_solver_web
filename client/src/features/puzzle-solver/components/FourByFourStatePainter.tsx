@@ -1,5 +1,5 @@
+import { useUndoRedoKeys } from "../lib/useUndoRedoKeys";
 import { CUBE_COLORS } from "@/features/puzzle-3d/lib/cubeColors";
-import { useEffect } from "react";
 import { Button } from "@/components/ui/Button";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
@@ -41,28 +41,7 @@ export function FourByFourStatePainter({
   disabled?: boolean;
 }) {
   const { t } = useLanguage();
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (!(event.ctrlKey || event.metaKey) || event.altKey || disabled) return;
-      const target = event.target;
-      if (
-        target instanceof HTMLInputElement ||
-        target instanceof HTMLTextAreaElement ||
-        target instanceof HTMLSelectElement
-      )
-        return;
-      const key = event.key.toLowerCase();
-      if (key === "z" && !event.shiftKey && canUndo) {
-        event.preventDefault();
-        onUndo?.();
-      } else if ((key === "y" || (key === "z" && event.shiftKey)) && canRedo) {
-        event.preventDefault();
-        onRedo?.();
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [canUndo, canRedo, disabled, onUndo, onRedo]);
+  useUndoRedoKeys({ canUndo, canRedo, disabled, onUndo, onRedo });
   const cell = size === 4 ? 22 : size === 5 ? 18 : size === 6 ? 15 : 13;
   const faceSize = cell * size;
   const width = faceSize * 4 + GAP * 3;

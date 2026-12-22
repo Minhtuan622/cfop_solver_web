@@ -1,3 +1,4 @@
+import { downloadJson } from "@/lib/browserDownload";
 import { ViewPicker, viewGroup } from "@/components/common/ViewPicker";
 import { useContext, useEffect, useRef, type ReactNode } from "react";
 import { ToolbarSetContext } from "./ToolbarSetContext";
@@ -7,17 +8,6 @@ import { StudySchedulePanel } from "@/features/last-layer/components/StudySchedu
 import { PhoneCollapse } from "@/components/common/PhoneCollapse";
 import { StudyBackupContext } from "./CaseOptionsMenu";
 import type { CaseStudyLane } from "../useCaseStudyLane";
-
-function download(name: string, value: unknown) {
-  const url = URL.createObjectURL(
-    new Blob([JSON.stringify(value, null, 2)], { type: "application/json" })
-  );
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = name;
-  link.click();
-  URL.revokeObjectURL(url);
-}
 
 export type CaseStudySetPicker<Family extends string> = {
   label: string;
@@ -61,7 +51,7 @@ export function CaseStudyLaneShell<Family extends string>({
 
   const backup = {
     onImport: () => lane.backupRef.current?.click(),
-    onExport: () => download(backupFileName, exportBackup()),
+    onExport: () => downloadJson(backupFileName, exportBackup()),
   };
 
   const sendToToolbar = useContext(ToolbarSetContext);

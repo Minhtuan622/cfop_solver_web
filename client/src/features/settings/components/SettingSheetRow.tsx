@@ -27,7 +27,7 @@ export function SettingSheetRow({
         onClick={() => setOpen(true)}
         className="flex min-h-12 w-full items-center gap-3 rounded-panel bg-surface-2 px-3.5 py-2.5 text-left transition-colors hover:bg-surface-3 focus-visible:ring-4 focus-visible:ring-primary/20"
       >
-        <span className="min-w-0 flex-1 text-sm font-medium text-ink">{label}</span>
+        <span className="flex-1 text-sm font-medium text-ink">{label}</span>
         {value ? <span className="flex min-w-0 max-w-[55%] items-center gap-2 truncate text-sm text-muted">{value}</span> : null}
         <ChevronRight className="shrink-0 text-base text-muted" aria-hidden="true" />
       </button>

@@ -1,3 +1,4 @@
+import { copyText } from "@/lib/copyText";
 import { stateMessage } from "@/features/solver/lib/stateMessage";
 import { ViewPicker, viewGroup } from "@/components/common/ViewPicker";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -597,11 +598,7 @@ export default function Home() {
       : undefined;
   const activeGuide = activeFollowStep(guideSteps, cursor);
   const copyShortSolution = async () => {
-    try {
-      await navigator.clipboard?.writeText(puzzleResult?.solution ?? "");
-    } catch {
-      /* clipboard không khả dụng: bỏ qua */
-    }
+    await copyText(puzzleResult?.solution ?? "");
   };
   const solveLabel = t("solverWizard.solve");
   const setupNotice =

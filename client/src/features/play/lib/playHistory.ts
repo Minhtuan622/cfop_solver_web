@@ -94,14 +94,3 @@ export function playStats(entries: readonly PlayHistoryEntry[]): PlayStats {
     ao5Ms: ao5 === null ? null : Math.round(ao5),
   };
 }
-
-export function formatPlayTime(ms: number) {
-  const total = ms / 1000;
-  return `${Math.floor(total / 60)
-    .toString()
-    .padStart(2, "0")}:${Math.floor(total % 60)
-    .toString()
-    .padStart(2, "0")}.${Math.floor((total % 1) * 100)
-    .toString()
-    .padStart(2, "0")}`;
-}
