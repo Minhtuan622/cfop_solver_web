@@ -91,6 +91,7 @@ export function PageHeader({
   actions,
   className,
   quiet = false,
+  mobileDescription = false,
 }: {
   title: string;
   description?: string;
@@ -101,6 +102,8 @@ export function PageHeader({
   compactOnMobile?: boolean;
   /** Trang đã có tab báo vị trí: tiêu đề chỉ còn cho trình đọc màn hình, bỏ mô tả. */
   quiet?: boolean;
+  /** Mô tả là thông tin phải thấy (như WCA ID), không phải lời dẫn: hiện cả trên điện thoại. */
+  mobileDescription?: boolean;
 }) {
   if (quiet && !actions) return <h1 className="sr-only">{title}</h1>;
   if (quiet)
@@ -129,7 +132,7 @@ export function PageHeader({
           {title}
         </h1>
         {description ? (
-          <p className={cn("mt-4 max-w-2xl text-balance text-base leading-relaxed text-muted sm:text-lg", "max-sm:hidden")}>
+          <p className={cn("mt-4 max-w-2xl text-balance text-base leading-relaxed text-muted sm:text-lg", mobileDescription ? "max-sm:mt-2 max-sm:text-sm" : "max-sm:hidden")}>
             {description}
           </p>
         ) : null}

@@ -4,6 +4,7 @@ import { cfopAccounts, cfopCompetitionMembers, cfopCompetitionMessages, cfopComp
 import type { TimerEventId } from "../../shared/timerEvents";
 import { requireDb } from "./core";
 import { competitionMemberSelect, competitionMessageSelect, competitionResultSelect, competitionRoomMembershipSelect, finishedCompetitionResultSelect } from "./selectors";
+import { rematchRoomName } from "../../shared/roomRematch";
 
 export async function createCompetitionRoom(values: { code: string; name: string; hostAccountId: number; maxPlayers: number; format: "best_of_3" | "ao5" | "ao12" | "free"; eventId: TimerEventId; multiBlindCubes: number }) {
   const db = await requireDb();
@@ -19,7 +20,7 @@ export async function createCompetitionRematch(sourceRoomId: number, code: strin
   const source = (await db.select().from(cfopCompetitionRooms).where(eq(cfopCompetitionRooms.id, sourceRoomId)).limit(1))[0];
   if (!source) throw new Error("Source room not found");
   const members = await db.select({ accountId: cfopCompetitionMembers.accountId, role: cfopCompetitionMembers.role }).from(cfopCompetitionMembers).where(eq(cfopCompetitionMembers.roomId, sourceRoomId));
-  await db.insert(cfopCompetitionRooms).values({ code, name: `${source.name} · Đấu lại`.slice(0, 80), hostAccountId: source.hostAccountId, maxPlayers: source.maxPlayers, format: source.format, eventId: source.eventId, multiBlindCubes: source.multiBlindCubes });
+  await db.insert(cfopCompetitionRooms).values({ code, name: rematchRoomName(source.name), hostAccountId: source.hostAccountId, maxPlayers: source.maxPlayers, format: source.format, eventId: source.eventId, multiBlindCubes: source.multiBlindCubes });
   const room = (await db.select().from(cfopCompetitionRooms).where(eq(cfopCompetitionRooms.code, code)).limit(1))[0];
   if (!room) throw new Error("Rematch creation did not return a row");
   if (members.length) await db.insert(cfopCompetitionMembers).values(members.map((member) => ({ roomId: room.id, accountId: member.accountId, role: member.role })));

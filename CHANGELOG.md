@@ -584,14 +584,38 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 ## Đợt 151 (22/12)
 - Khối 3D ở trang Giải Rubik, khối scramble và xem lại dùng cùng bộ màu với Rubik ảo và khối 2D (trước là màu chói của thư viện dựng khối).
 
+## Đợt 152 (22/12)
+
+- Hướng dẫn: phần Giải khối tả đúng ba bước chọn phương pháp, nhập khối, làm theo; phần Ôn tập nói thêm Thư viện công thức.
+- Quyền riêng tư: đường xóa tài khoản ghi đúng tên nút "Tùy chọn".
+- README: chụp lại ảnh trang Kết quả, trang chủ trên điện thoại, lời giải và Bấm giờ (khối 3D màu mới).
+
 ## Đợt 153 (22/12)
 - Hồ sơ trên màn hẹp (320px): nhãn "Người theo dõi", "Đang theo dõi" hiện đủ; nút liên kết WCA xuống hàng để chữ không bị ép.
+
+## Đợt 154 (22/12)
+
+- Điện thoại, trang giải WCA: các lần giải nằm dưới tên nên bảng kết quả không còn gãy tên thành hai, ba dòng.
+- Trang vận động viên: WCA ID và quốc gia nằm ngay dưới tên trên điện thoại.
+- Máy tính bảng, lịch giải: địa điểm xuống dòng thay vì bị cắt "…".
 
 ## Đợt 155 (22/12)
 - Chế độ 2D của khối 2×2 đến 7×7 dùng cùng một sơ đồ trải và bộ màu với phần còn lại của web, vừa khít khung trên máy tính và điện thoại.
 
 ## Đợt 155 (22/12)
 - Hoa văn: xem hết các bước vẫn bấm Phát được để xem lại từ đầu.
+
+## Đợt 156 (22/12)
+
+- Phòng thi đấu: lượt giải nhanh hơn thời gian đã quan sát không còn bị máy chủ từ chối (trước đó người chơi kẹt ở nút Nộp).
+- Nộp bị từ chối hoặc đang mất mạng thì báo ngay cạnh nút Nộp.
+- Chủ phòng bấm Đấu lại, những người còn ở phòng cũ thấy nút "Vào phòng đấu lại".
+- Câu báo cũ không còn đứng lại ở lượt sau; mã phòng vừa màn 320px; tên người chơi ở bảng xếp hạng không bị cắt.
+
+## Đợt 157 (22/12)
+- Bản tiếng Anh: trang Cài đặt và Hồ sơ hiện lại "Timer" (đợt 145 để lọt chữ "Bấm giờ"); chữ gợi ý ô tìm giải đấu và ô tìm vận động viên ngắn lại, đọc đủ ở màn 320px.
+- Trang Kết quả: ô "Best single" ghi bằng tiếng Việt là "Single tốt nhất".
+- Thử thách ngày: nộp xong là bảng xếp hạng hiện ngay kết quả (trước còn ghi "Chưa có ai nộp" trong vài giây).
 
 ## Đợt 159 (22/12)
 - Ngày, giờ và số hiện nhanh hơn ở các danh sách dài: bộ định dạng được dựng một lần rồi dùng lại.

@@ -25,6 +25,7 @@ export default function WcaPersonPage() {
       <PageHeader
         title={person?.name ?? t("wcax.person.title")}
         description={person ? `${person.wcaId} · ${flagEmoji(person.countryIso2)} ${person.countryName}` : undefined}
+        mobileDescription
         actions={
           <>
             {person ? (
@@ -52,9 +53,6 @@ export default function WcaPersonPage() {
           {person.avatarUrl ? (
             <img src={person.avatarUrl} alt={person.name} className="mx-auto h-20 w-20 rounded-full object-cover max-sm:hidden" referrerPolicy="no-referrer" />
           ) : null}
-          <p className="m-0 -mt-4 text-center text-sm text-muted sm:hidden">
-            {person.wcaId} · {flagEmoji(person.countryIso2)} {person.countryName}
-          </p>
           <PersonStatsGrid person={person} className="max-sm:hidden" />
           <div className="grid grid-cols-3 gap-2 sm:hidden">
             <Stat label={t("wcax.person.competitions")} value={person.competitionCount} />
