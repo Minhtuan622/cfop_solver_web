@@ -33,6 +33,7 @@ export function SolveTimer({
   metronomeBpm = 60,
   inspectionEnabled = true,
   hideRunningTime = false,
+  holdMs = 0,
   onModeChange,
   header,
   fillOnPhone = false,
@@ -48,6 +49,8 @@ export function SolveTimer({
   metronomeBpm?: number;
   inspectionEnabled?: boolean;
   hideRunningTime?: boolean;
+  /** Phải giữ tay đủ lâu thì thả ra đồng hồ mới chạy (giống Stackmat). Không áp dụng cho lúc mở quan sát. */
+  holdMs?: number;
   onModeChange?: (
     mode: "ready" | "inspection" | "running" | "completed"
   ) => void;
@@ -66,6 +69,8 @@ export function SolveTimer({
   const [inspectionElapsed, setInspectionElapsed] = useState(0);
   const [armed, setArmed] = useState(false);
   const armedRef = useRef(false);
+  const armedAt = useRef(0);
+  const [holding, setHolding] = useState(false);
   const startedAt = useRef(0);
   const carried = useRef(0);
   const inspectionAt = useRef(0);
@@ -84,6 +89,7 @@ export function SolveTimer({
           inspectionDnf: "Quan sát vượt 17 giây: lượt này sẽ DNF.",
           solving: "Đang giải…",
           armed: "THẢ SPACE / ENTER / CHẠM",
+          holding: "GIỮ THÊM…",
           cancelInspection: "ESC · HỦY QUAN SÁT",
         }
       : {
@@ -99,6 +105,7 @@ export function SolveTimer({
             "Inspection exceeded 17 seconds: this solve will be DNF.",
           solving: "Solving…",
           armed: "RELEASE SPACE / ENTER / TOUCH",
+          holding: "KEEP HOLDING…",
           cancelInspection: "ESC · CANCEL INSPECTION",
         };
   const penaltyForInspection = (
@@ -209,9 +216,14 @@ export function SolveTimer({
       beginFromReady();
     else stopSolve();
   };
+  // Thả tay ở trạng thái này có làm đồng hồ chạy ngay không: mở quan sát thì không cần giữ.
+  const requiredHold = () =>
+    mode === "inspection" || !inspectionEnabled ? holdMs : 0;
   const armStart = () => {
     if (mode === "ready" || mode === "completed" || mode === "inspection") {
       armedRef.current = true;
+      armedAt.current = performance.now();
+      setHolding(requiredHold() > 0);
       setArmed(true);
     }
   };
@@ -219,8 +231,15 @@ export function SolveTimer({
     if (!armedRef.current) return;
     armedRef.current = false;
     setArmed(false);
+    // Thả sớm thì thôi: vẫn đang quan sát hoặc sẵn sàng như cũ.
+    if (performance.now() - armedAt.current < requiredHold()) return;
     beginFromReady();
   };
+  useEffect(() => {
+    if (!armed || !holding) return;
+    const id = window.setTimeout(() => setHolding(false), holdMs);
+    return () => window.clearTimeout(id);
+  }, [armed, holding, holdMs]);
   useEffect(() => {
     if (mode !== "running" || !metronomeEnabled) return;
     const bpm = Math.max(30, Math.min(240, Math.round(metronomeBpm) || 60));
@@ -311,11 +330,15 @@ export function SolveTimer({
           return;
         }
       }
+      // Đang giải thì phím nào cũng dừng, như Stackmat và csTimer.
+      if (mode === "running") {
+        event.preventDefault();
+        if (!event.repeat) stopSolve();
+        return;
+      }
       if (!timerKey(event) || isInteractiveTarget(event.target)) return;
       event.preventDefault();
-      if (event.repeat) return;
-      if (mode === "running") stopSolve();
-      else armStart();
+      if (!event.repeat) armStart();
     };
     const onKeyUp = (event: KeyboardEvent) => {
       if (!timerKey(event) || isInteractiveTarget(event.target)) return;
@@ -365,14 +388,14 @@ export function SolveTimer({
         isFullscreen
           ? cn(
               "fixed inset-0 z-50 flex flex-col items-center justify-center rounded-none",
-              isRunning ? "bg-surface" : armed ? "bg-primary-soft" : "bg-warning-soft"
+              isRunning ? "bg-surface" : armed ? (holding ? "bg-danger-soft" : "bg-primary-soft") : "bg-warning-soft"
             )
           : cn(
               "relative coarse:flex coarse:min-h-72 coarse:flex-col coarse:items-center coarse:justify-center desk:!pt-3 desk:!pb-2",
               fillOnPhone &&
                 "max-md:flex max-md:!min-h-0 max-md:flex-1 max-md:flex-col max-md:items-center max-md:!justify-start max-md:!pt-1 max-md:!pb-2",
               armed
-                  ? "bg-primary-soft/60"
+                  ? holding ? "bg-danger-soft" : "bg-primary-soft/60"
                   : "bg-transparent"
             )
       )}
@@ -393,7 +416,8 @@ export function SolveTimer({
         >
           {splitReadout(readout)}
         </p>
-        {!inspectionEnabled && (
+        {/* Trang Bấm giờ (fillOnPhone) bắt đầu bằng phím hoặc chạm, không cần thêm nút. */}
+        {!inspectionEnabled && !fillOnPhone && (
           <Button
             type="button"
             variant={mode === "running" ? "danger" : "primary"}
@@ -419,8 +443,8 @@ export function SolveTimer({
         </p>
       ) : null}
       {armed && (
-        <div className="mt-4 text-sm font-semibold text-primary">
-          {labels.armed}
+        <div className={cn("mt-4 text-sm font-semibold", holding ? "text-danger" : "text-primary")}>
+          {holding ? labels.holding : labels.armed}
         </div>
       )}
       {isInspection && (

@@ -108,3 +108,11 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Bấm Hoàn tác sau khi đã chuyển sang trang khác giờ hiện lại lượt vừa khôi phục ngay trên trang đang mở.
 - Lời chúc đủ mục tiêu ngày không còn hiện nhầm ở lượt đầu tiên sau nửa đêm khi trang mở từ hôm trước.
 - Gắn tag nhiều lượt: thông báo chỉ đếm các lượt thật sự được gắn, báo riêng số lượt đã có tag đó hoặc đủ 12 tag.
+
+## Đợt 30 (#PR, 22/12)
+- Bấm giờ: 3BLD, 4BLD, 5BLD và Multi-BLD không còn đếm 15 giây quan sát (đúng luật WCA).
+- Cài đặt Bấm giờ: tắt được quan sát 15 giây cho các nội dung còn lại.
+- Cài đặt Bấm giờ: chọn giữ tay 0,3 hoặc 0,55 giây rồi thả mới chạy, giữ chưa đủ thì màn hình đỏ và không chạy.
+- Đang giải thì bấm phím nào cũng dừng đồng hồ (Esc vẫn là DNF).
+- Chi tiết Ao5, Ao12, Mo3: nút chép cả average kèm scramble, lượt bị loại nằm trong ngoặc.
+- Chi tiết thành tích không còn hiện số lượt lặp hai lần ("5 5 lượt").

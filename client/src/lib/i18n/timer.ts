@@ -284,6 +284,9 @@ export const timerWords: Dictionary = {
     "Edit, export, and full history management live in History.",
   ],
   "timer.noEventSolves": ["Chưa có lượt giải {event}.", "No {event} solves yet."],
+  "timer.copyAverage": ["Chép average kèm scramble", "Copy average with scrambles"],
+  "timer.copyAverageDone": ["Đã chép average kèm scramble", "Average and scrambles copied"],
+  "timer.copyAverageFailed": ["Trình duyệt không cho chép", "The browser blocked copying"],
   "timer.metricDetail": ["Chi tiết thành tích", "Metric detail"],
   "timer.metricNotEnough": [
     "Chưa đủ lượt hợp lệ để tạo chỉ số này.",

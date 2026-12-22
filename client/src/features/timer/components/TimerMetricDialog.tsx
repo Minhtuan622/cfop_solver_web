@@ -1,4 +1,4 @@
-import { Eye, EyeOff, ImageDown } from "@/components/ui/Icon";
+import { ClipboardCheck, Eye, EyeOff, ImageDown } from "@/components/ui/Icon";
 import { useEffect, useState } from "react";
 import { metricEvidence, type TimerMetricKey } from "@/lib/timerRecords";
 import { readStoredValue, writeStoredValue } from "@/lib/browserStorage";
@@ -17,6 +17,9 @@ import { Button } from "@/components/ui/Button";
 
 import { buttonClass } from "@/components/ui/Button";
 
+import { copyText } from "@/lib/copyText";
+import { toast } from "sonner";
+import { averageText } from "../lib/averageText";
 import { exportAo5Image } from "../lib/timerImageExport";
 import { MetricDetailCard } from "./MetricDetailCard";
 
@@ -143,9 +146,26 @@ export function TimerMetricDialog({
                     className={`${buttonClass("primary", "md")}`}
                   />
                 )}
+              {(selectedMetric?.startsWith("ao") || selectedMetric === "mo3") &&
+                selectedMetricDetail?.value !== undefined && (
+                  <IconButton
+                    label={t("timer.copyAverage")}
+                    icon={<ClipboardCheck className="text-base" />}
+                    onClick={() => {
+                      const text = averageText(
+                        `${metricLabel(selectedMetric)}: ${formatMetric(selectedMetricDetail.value)}`,
+                        selectedMetricDetail.entries,
+                        selectedMetricDetail.exclusions,
+                      );
+                      void copyText(text).then(copied =>
+                        copied ? toast.success(t("timer.copyAverageDone")) : toast.error(t("timer.copyAverageFailed")),
+                      );
+                    }}
+                    className={`${buttonClass("secondary", "md")}`}
+                  />
+                )}
             </div>
             <span className="text-sm text-muted">
-              {selectedMetricDetail?.entries.length ?? 0}{" "}
               {t("timer.solveCount", {
                 count: selectedMetricDetail?.entries.length ?? 0,
               })}

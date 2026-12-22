@@ -41,6 +41,7 @@ import {
   filterTimerEventEntries,
   generateTimerScramble,
   isThreeByThreeEvent,
+  isBlindEvent,
   normalizeTimerEventId,
   timerEventLabel,
   timerPreviewPuzzleId,
@@ -194,6 +195,8 @@ export default function TimerLab() {
   const [expandedMetricCube, setExpandedMetricCube] =
     useState<SolveHistoryEntry | null>(null);
   const {
+    inspection,
+    holdMs,
     inspectionSound,
     inspectionVoice,
     metronomeEnabled,
@@ -979,6 +982,8 @@ export default function TimerLab() {
                         if (mode === "running") haptic("start", haptics);
                         if (mode === "completed") haptic("stop", haptics);
                       }}
+                      inspectionEnabled={inspection && !isBlindEvent(eventId)}
+                      holdMs={holdMs}
                       soundEnabled={inspectionSound}
                       voiceEnabled={inspectionVoice}
                       metronomeEnabled={metronomeEnabled}
