@@ -41,6 +41,7 @@ export const dailyWords: Dictionary = {
   "daily.signInHint": ["Đăng nhập để nộp kết quả và giữ chuỗi ngày liên tiếp.", "Sign in to submit a result and keep your streak."],
   "daily.signIn": ["Đăng nhập", "Sign in"],
   "daily.submitted": ["Đã nộp hôm nay: {result}", "Submitted today: {result}"],
+  "daily.friendsToday": ["{count} bạn bè đã giải hôm nay, nhanh nhất là {name} với {time}", "{count} friends solved today, fastest is {name} with {time}"],
   "daily.oneAttempt": ["Chỉ nộp được một lần cho mỗi ngày và nội dung.", "Only one submission per day and event."],
   "daily.submit": ["Nộp kết quả", "Submit result"],
   "daily.discard": ["Bỏ kết quả này", "Discard this result"],

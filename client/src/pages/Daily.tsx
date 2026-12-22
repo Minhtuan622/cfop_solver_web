@@ -102,6 +102,13 @@ export default function Daily() {
     { eventId, period, scope: boardScope, groupId: boardScope === "group" ? activeGroupId ?? undefined : undefined, dateKey: viewedDay ?? undefined },
     { staleTime: viewedDay ? 60_000 : 15_000 },
   ));
+  // Trước khi giải: bạn bè đã có bao nhiêu người giải hôm nay, ai nhanh nhất. Dùng chung dữ liệu với bảng "Bạn bè".
+  const friendsToday = useQuery(trpc.daily.leaderboard.queryOptions(
+    { eventId, period: "day", scope: "friends" },
+    { enabled: Boolean(account.data), staleTime: 15_000 },
+  ));
+  const friendsSolved = (friendsToday.data?.top ?? []).filter(row => row.accountId !== account.data?.id);
+  const friendsLead = friendsSolved[0] ?? null;
   const boardTitle = viewedDay ? t("daily.leaderboardPast", { date: shortDateKey(viewedDay) }) : t(period === "week" ? "daily.leaderboardWeek" : "daily.leaderboard");
   const pastScramble = useQuery(trpc.daily.pastScramble.queryOptions({ eventId, dateKey: viewedDay ?? "" }, { enabled: Boolean(viewedDay), staleTime: 10 * 60_000 }));
   const refreshNewDay = () => {
@@ -273,7 +280,16 @@ export default function Daily() {
                 </div>
               </div>
             ) : (
-              <SolveTimer key={eventId} onComplete={onComplete} fillOnPhone />
+              <SolveTimer
+                key={eventId}
+                onComplete={onComplete}
+                fillOnPhone
+                header={friendsLead ? (
+                  <p className="m-0 text-xs text-muted">
+                    {t("daily.friendsToday", { count: friendsSolved.length, name: friendsLead.displayName, time: resultLabel(friendsLead.elapsedMs, friendsLead.penalty) })}
+                  </p>
+                ) : undefined}
+              />
             )}
             {error ? (
               <div role="alert" className="mt-3 rounded-panel bg-danger-soft px-4 py-3 text-sm text-ink">

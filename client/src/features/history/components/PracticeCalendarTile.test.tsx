@@ -29,5 +29,14 @@ describe("lịch luyện tập", () => {
     fireEvent.click(screen.getByRole("button", { name: "Xem các lượt" }));
     expect(picked).toEqual([key]);
   });
-});
 
+  it("ghi ngày giải nhiều lượt nhất cạnh tổng số", () => {
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12).getTime();
+    const yesterday = today - 86_400_000;
+    render(<PracticeCalendarTile createdAt={[today, yesterday, yesterday + 1000, yesterday + 2000]} />);
+    const date = new Date(yesterday);
+    const label = `nhiều nhất 3 lượt ngày ${String(date.getDate()).padStart(2, "0")}/${String(date.getMonth() + 1).padStart(2, "0")}`;
+    expect(screen.getByText(label, { exact: false })).toBeInTheDocument();
+  });
+});
