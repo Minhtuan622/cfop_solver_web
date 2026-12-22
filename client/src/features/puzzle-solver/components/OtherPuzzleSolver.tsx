@@ -1,3 +1,4 @@
+import { ErrorNote } from "@/components/ui/ErrorNote";
 import { copyText } from "@/lib/copyText";
 import { MoveChip, moveStateAt } from "@/components/common/MoveChip";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -308,9 +309,9 @@ export function OtherPuzzleSolver({
                 {loading ? t("otherPuzzles.solving") : t("input.solve")}
               </Button>
               {error ? (
-                <p role="alert" className="mt-3 mb-0 text-sm text-danger">
+                <ErrorNote className="mt-3 mb-0">
                   {error}
-                </p>
+                </ErrorNote>
               ) : null}
             </div>
           </Surface>

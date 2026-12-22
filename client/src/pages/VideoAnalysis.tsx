@@ -1,5 +1,7 @@
+import { ErrorNote } from "@/components/ui/ErrorNote";
+import { FilePicker } from "@/components/common/FilePicker";
 import { copyText } from "@/lib/copyText";
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ChangeEvent } from "react";
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { invertAlgorithm } from "@/lib/fastCube";
 import { Button } from "@/components/ui/Button";
@@ -224,10 +226,7 @@ export default function VideoAnalysis() {
     else setMessage({ tone: "error", text: t("video.shareFailed") });
   };
   const exportJson = () => downloadFile("cfop-video-session.json", "application/json", JSON.stringify({ schema: EXPORT_SCHEMA, version: 1, session }, null, 2));
-  const importJson = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    event.target.value = "";
-    if (!file) return;
+  const importJson = async (file: File) => {
     try {
       const payload = JSON.parse(await file.text()) as { schema?: string; session?: unknown };
       if (payload.schema !== EXPORT_SCHEMA) throw new Error("schema");
@@ -253,9 +252,9 @@ export default function VideoAnalysis() {
       <div className="space-y-4">
         {playerNode}
         {videoError ? (
-          <p role="alert" className="text-sm text-danger">
+          <ErrorNote>
             {t(videoError === "long" ? "video.fileTooLong" : videoError === "youtube" ? "video.youtubeFailed" : "video.cannotPlay")}
-          </p>
+          </ErrorNote>
         ) : null}
 
         {reading ? (
@@ -353,7 +352,7 @@ export default function VideoAnalysis() {
         ) : null}
       </div>
       </div>
-      <input ref={importInput} type="file" accept="application/json,.json" className="hidden" onChange={importJson} />
+      <FilePicker ref={importInput} accept="application/json,.json" label={t("video.importJson")} onFile={importJson} />
       <SolveAnalysisDialog entry={analysis} onClose={() => setAnalysis(null)} />
     </div>
   );

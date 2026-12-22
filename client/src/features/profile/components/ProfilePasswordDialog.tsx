@@ -1,3 +1,4 @@
+import { ErrorNote } from "@/components/ui/ErrorNote";
 import { useEffect, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/FormControls";
@@ -64,16 +65,16 @@ export function ProfilePasswordDialog({
             />
           </label>
           {error ? (
-            <p role="alert" className="m-0 rounded-panel bg-danger-soft px-4 py-3 text-sm text-ink">
+            <ErrorNote boxed>
               {error}
-            </p>
+            </ErrorNote>
           ) : null}
         </form>
         <DialogFooter>
           <Button variant="soft" onClick={() => onOpenChange(false)}>
             {t("profile.cancel")}
           </Button>
-          <Button variant="primary" type="submit" form="profile-password-form" disabled={pending}>
+          <Button variant="primary" type="submit" form="profile-password-form" loading={pending}>
             {pending ? t("profile.changePasswordPending") : t("profile.changePassword")}
           </Button>
         </DialogFooter>

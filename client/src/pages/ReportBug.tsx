@@ -227,7 +227,7 @@ export default function ReportBug() {
                 <Button
                   type="submit"
                   variant="primary"
-                  disabled={mail.isPending}
+                  loading={mail.isPending}
                   icon={byEmail ? <Send aria-hidden="true" /> : <ExternalLink aria-hidden="true" />}
                 >
                   {t(byEmail ? "report.submit" : "report.githubOnly")}

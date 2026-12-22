@@ -1,3 +1,4 @@
+import { ErrorNote } from "@/components/ui/ErrorNote";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/FormControls";
@@ -68,9 +69,9 @@ export function ScramblePicker({
         </Button>
       </form>
       {rejected || (value.trim() && !scramble) ? (
-        <p role="alert" className="m-0 text-sm text-danger">
+        <ErrorNote>
           {t("timer.scrambleOwnInvalid")}
-        </p>
+        </ErrorNote>
       ) : null}
     </div>
   );

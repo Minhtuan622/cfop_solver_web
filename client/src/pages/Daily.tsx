@@ -1,3 +1,4 @@
+import { ErrorNote } from "@/components/ui/ErrorNote";
 import { copyText } from "@/lib/copyText";
 import { formatSeconds } from "@/lib/formatShortSolveTime";
 import { useEffect, useRef, useState } from "react";
@@ -18,12 +19,13 @@ import { requestSignIn } from "@/lib/signInRequest";
 import { timerEventLabel, type TimerEventId } from "@/lib/timerEvents";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
-import { DAILY_EVENTS, isDailyEvent, msUntilNextDailyDay, pastDateKeys, type DailyEventId } from "@shared/dailyChallenge";
+import { DAILY_EVENTS, isDailyEvent, msUntilNextDailyDay, pastDateKeys, dailySubmitDay, previousDateKey, type DailyEventId } from "@shared/dailyChallenge";
 import { buildTimerPath } from "@/lib/timerLink";
 import { cn } from "@/lib/utils";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { useAsync } from "@/lib/useAsync";
 import { useFitStage } from "@/lib/useFitStage";
+import type { SolveDraft } from "@/lib/solveDraft";
 import { useSolveDraft } from "@/lib/useSolveDraft";
 import { usePenaltyKeys } from "@/lib/usePenaltyKeys";
 import { Link, useSearch } from "wouter";
@@ -90,6 +92,8 @@ const DAILY_DESK_DEFAULT: readonly DeskColumn[] = [
   { span: 7, ids: ["attempt", "streak", "board"] },
 ];
 
+type DailyDraft = SolveDraft & { dateKey?: string };
+
 export default function Daily() {
   const { language, t } = useLanguage();
   const queryClient = useQueryClient();
@@ -108,7 +112,16 @@ export default function Daily() {
   const today = useQuery(trpc.daily.today.queryOptions(undefined, { staleTime: 60_000 }));
   const draftKeyFor = (id: DailyEventId) =>
     account.data && today.data?.dateKey ? `cfop-daily-pending:${account.data.id}:${today.data.dateKey}:${id}` : null;
-  const [pending, setPending] = useSolveDraft(draftKeyFor(eventId));
+  const [current, setCurrent] = useSolveDraft(draftKeyFor(eventId));
+  // Giải xong trước nửa đêm mà chưa kịp nộp: sang ngày mới vẫn hiện lượt đó trong lúc còn hạn.
+  const lateDay = today.data?.dateKey && dailySubmitDay(previousDateKey(today.data.dateKey)) ? previousDateKey(today.data.dateKey) : null;
+  const [late, setLate] = useSolveDraft(account.data && lateDay ? `cfop-daily-pending:${account.data.id}:${lateDay}:${eventId}` : null);
+  // Lượt do bản web cũ lưu chưa ghi ngày: lấy theo ngày của khóa đang giữ nó.
+  const stored = (current ?? late) as DailyDraft | null;
+  const pending = stored ? { ...stored, dateKey: stored.dateKey ?? (current ? today.data?.dateKey : lateDay ?? undefined) } : null;
+  const setPending = current || !late ? setCurrent : setLate;
+  /** Ngày của scramble lúc bắt đầu bấm giờ: qua nửa đêm giữa chừng vẫn tính cho ngày đó. */
+  const solveDay = useRef<string | null>(null);
   usePenaltyKeys(Boolean(pending), penalty => pending && setPending({ ...pending, penalty }));
   const scrambleQuery = useQuery(trpc.daily.scramble.queryOptions({ eventId }, { staleTime: 5 * 60_000 }));
   const [period, setPeriod] = useState<"day" | "week">("day");
@@ -149,16 +162,27 @@ export default function Daily() {
     void Promise.all([queryClient.invalidateQueries(trpc.daily.today.queryFilter()), queryClient.invalidateQueries(trpc.daily.scramble.queryFilter()), queryClient.invalidateQueries(trpc.daily.leaderboard.queryFilter())]);
   };
   const stats = useQuery(trpc.daily.me.queryOptions(undefined, { enabled: Boolean(account.data), retry: false }));
+  const refreshResults = () =>
+    Promise.all([queryClient.invalidateQueries(trpc.daily.today.queryFilter()), queryClient.invalidateQueries(trpc.daily.leaderboard.queryFilter()), queryClient.invalidateQueries(trpc.daily.me.queryFilter())]);
   const submit = useMutation(trpc.daily.submit.mutationOptions({
-    onSuccess: async (_result, variables) => {
-      setPending(null, draftKeyFor(variables.eventId));
+    onSuccess: async () => {
+      setPending(null);
       setError("");
-      await Promise.all([queryClient.invalidateQueries(trpc.daily.today.queryFilter()), queryClient.invalidateQueries(trpc.daily.leaderboard.queryFilter()), queryClient.invalidateQueries(trpc.daily.me.queryFilter())]);
+      await refreshResults();
     },
-    onError: failure => setError(errorMessage(failure, t)),
+    onError: async failure => {
+      setError(errorMessage(failure, t));
+      // Đã nộp ở máy khác, hoặc đã quá hạn của ngày cũ: lượt này không nộp được nữa, bỏ để trang hiện đúng.
+      const code = (failure as { data?: { code?: string } | null }).data?.code;
+      // Lỗi khác (ví dụ thời gian quá ngắn) thì giữ lượt để còn đổi sang DNF.
+      if (code === "CONFLICT" || code === "PRECONDITION_FAILED") {
+        setPending(null);
+        await refreshResults();
+      }
+    },
   }));
 
-  const sharedKey = `cfop-daily-shared:${today.data?.dateKey ?? ""}:${eventId}`;
+  const sharedKey = `cfop-daily-shared:${account.data?.id ?? ""}:${today.data?.dateKey ?? ""}:${eventId}`;
   const [sharedTick, setSharedTick] = useState(0);
   const alreadyShared = (() => {
     void sharedTick;
@@ -221,13 +245,17 @@ export default function Daily() {
     ? Math.round(((board.data.total - board.data.myRank) / (board.data.total - 1)) * 100)
     : null;
 
-  const onComplete = (completion: TimerCompletion) =>
-    setPending({
+  const onComplete = (completion: TimerCompletion) => {
+    const draft: DailyDraft = {
       elapsedMs: completion.elapsedMs,
       inspectionMs: completion.inspectionMs,
       automaticPenalty: completion.automaticPenalty,
       penalty: completion.automaticPenalty,
-    });
+      dateKey: solveDay.current ?? today.data?.dateKey,
+    };
+    solveDay.current = null;
+    setCurrent(draft);
+  };
 
   const solvedToday = new Set((today.data?.events ?? []).filter(item => item.mine).map(item => item.eventId));
   const copyResult = useAsync(async () => {
@@ -332,7 +360,7 @@ export default function Daily() {
                       <p className="m-0 text-sm text-muted">{t("daily.shared")}</p>
                     ) : (
                       <PendingButton
-                        className={buttonClass("soft", "md")}
+                        variant="soft" size="md"
                         pending={share.isPending}
                         onClick={() => share.mutate({
                           text: t("daily.shareText", { date: shortDateKey(today.data?.dateKey ?? "") }),
@@ -367,9 +395,9 @@ export default function Daily() {
                 <p className="m-0 text-xs text-muted max-lg:hidden coarse:hidden">{t("daily.penaltyKeys")}</p>
                 <div className="flex flex-wrap gap-2">
                   <PendingButton
-                    className={buttonClass("primary", "md")}
+                    variant="primary" size="md"
                     pending={submit.isPending}
-                    onClick={() => submit.mutate({ eventId, elapsedMs: pending.elapsedMs, inspectionMs: pending.inspectionMs, penalty: pending.penalty })}
+                    onClick={() => submit.mutate({ eventId, elapsedMs: pending.elapsedMs, inspectionMs: pending.inspectionMs, penalty: pending.penalty, dateKey: pending.dateKey })}
                   >
                     {t("daily.submit")}
                   </PendingButton>
@@ -381,6 +409,10 @@ export default function Daily() {
             ) : (
               <SolveTimer
                 key={eventId}
+                onModeChange={mode => {
+                  if (mode === "ready") solveDay.current = null;
+                  else solveDay.current ??= scrambleQuery.data?.dateKey ?? null;
+                }}
                 onComplete={onComplete}
                 fillOnPhone
                 header={friendsLead ? (
@@ -391,9 +423,9 @@ export default function Daily() {
               />
             )}
             {error ? (
-              <div role="alert" className="mt-3 rounded-panel bg-danger-soft px-4 py-3 text-sm text-ink">
+              <ErrorNote boxed as="div" className="mt-3">
                 {error}
-              </div>
+              </ErrorNote>
             ) : null}
     </>
   );

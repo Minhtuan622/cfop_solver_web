@@ -224,7 +224,7 @@ export function CfopAuthDialog({
               size="md"
               type="submit"
 
-              disabled={pending}
+              loading={pending}
             >
               {pending
                 ? t("account.dialog.pending")

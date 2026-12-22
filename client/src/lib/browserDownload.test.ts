@@ -15,13 +15,7 @@ describe("downloadFile", () => {
     const revokeObjectURL = vi.fn();
     vi.stubGlobal("URL", { createObjectURL, revokeObjectURL });
 
-    const originalCreate = document.createElement.bind(document);
-    vi.spyOn(document, "createElement").mockImplementation((tagName: string) => {
-      if (tagName === "a") {
-        return { href: "", download: "", click } as unknown as HTMLAnchorElement;
-      }
-      return originalCreate(tagName);
-    });
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(click);
 
     downloadFile("report.csv", "text/csv;charset=utf-8", "content");
 
@@ -29,7 +23,7 @@ describe("downloadFile", () => {
     expect(click).toHaveBeenCalledTimes(1);
     expect(revokeObjectURL).not.toHaveBeenCalled();
 
-    vi.advanceTimersByTime(0);
+    vi.advanceTimersByTime(1000);
     expect(revokeObjectURL).toHaveBeenCalledWith("blob:mock-url");
   });
 });

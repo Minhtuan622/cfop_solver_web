@@ -1,3 +1,4 @@
+import { ErrorNote } from "@/components/ui/ErrorNote";
 import { useState, type KeyboardEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/FormControls";
@@ -69,7 +70,7 @@ export function ManualEditor({ moves, dispatch, nowMs, onSelect }: Props) {
             {t("video.add")}
           </Button>
         </div>
-        {parsed.invalid.length ? <p role="alert" className="text-sm text-danger">{t("video.invalidMoves", { moves: parsed.invalid.join(" ") })}</p> : null}
+        {parsed.invalid.length ? <ErrorNote>{t("video.invalidMoves", { moves: parsed.invalid.join(" ") })}</ErrorNote> : null}
         <MovePad onMove={move => add([move])} />
         <Button type="button" size="sm" variant="soft" disabled={!moves.length} onClick={() => dispatch({ type: "removeLast" })}>
           <Undo2 className="h-4 w-4" aria-hidden />

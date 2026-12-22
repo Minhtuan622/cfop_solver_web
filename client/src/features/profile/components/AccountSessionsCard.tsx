@@ -1,3 +1,4 @@
+import { ErrorNote } from "@/components/ui/ErrorNote";
 import { useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
@@ -93,7 +94,7 @@ export function AccountSessionsCard() {
           </Button>
         </div>
       ) : null}
-      {error ? <p className="mt-3 mb-0 text-sm text-danger" role="alert">{error}</p> : null}
+      {error ? <ErrorNote className="mt-3 mb-0">{error}</ErrorNote> : null}
       <ConfirmDialog
         open={confirmOthers}
         title={t("sessions.confirmTitle")}

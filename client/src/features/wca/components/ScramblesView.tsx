@@ -1,4 +1,4 @@
-import { copyText } from "@/lib/copyText";
+import { useCopy } from "@/lib/useCopy";
 import { useMemo, useState } from "react";
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
@@ -16,17 +16,10 @@ import { EmptyState } from "@/components/ui/StudioFeedback";
 
 function ScrambleRow({ eventId, label, scramble }: { eventId: string; label: string; scramble: string }) {
   const { t } = useLanguage();
-  const [copied, setCopied] = useState(false);
+  const { copied, copy } = useCopy();
   const timer = timerLinkFor(eventId, scramble);
   const solver = solverLinkFor(eventId, scramble);
-  const copy = async () => {
-    if (!(await copyText(scramble))) {
-      window.prompt(t("caseScramble.manual"), scramble);
-      return;
-    }
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1_500);
-  };
+  const copyScramble = () => void copy(scramble, t("caseScramble.manual"));
   return (
     <li className="flex flex-col gap-2 rounded-panel bg-surface-2 px-4 py-3 sm:flex-row sm:items-center sm:gap-4">
       <span className="w-20 shrink-0 text-xs font-semibold text-muted">{label}</span>
@@ -34,7 +27,7 @@ function ScrambleRow({ eventId, label, scramble }: { eventId: string; label: str
         {scramble}
       </p>
       <div className="flex shrink-0 gap-2">
-        <Button variant="soft" size="sm" type="button" onClick={() => void copy()}>
+        <Button variant="soft" size="sm" type="button" onClick={() => copyScramble()}>
           {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
           {copied ? t("caseScramble.copied") : t("wcax.scr.copy")}
         </Button>

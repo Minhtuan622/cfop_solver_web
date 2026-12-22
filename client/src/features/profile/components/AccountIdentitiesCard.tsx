@@ -1,3 +1,4 @@
+import { ErrorNote } from "@/components/ui/ErrorNote";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
 import { Button } from "@/components/ui/Button";
@@ -127,7 +128,7 @@ export function AccountIdentitiesCard() {
         ) : null}
       </div>
       {error ? (
-        <p className="mt-3 text-sm text-danger mb-0" role="alert">{error}</p>
+        <ErrorNote className="mt-3 mb-0">{error}</ErrorNote>
       ) : null}
     </section>
   );

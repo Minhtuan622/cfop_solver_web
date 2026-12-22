@@ -1,3 +1,4 @@
+import { SwitchTrack } from "@/components/ui/SwitchTrack";
 import {
   DndContext,
   KeyboardSensor,
@@ -64,9 +65,7 @@ function BlockSwitch({ block, onToggle }: { block: LayoutBlockItem; onToggle: (v
       className="grid shrink-0 place-items-center rounded-full"
     >
       {/* Màn cảm ứng nới nút lên 44px để dễ chạm; công tắc vẽ bên trong nên vẫn giữ đúng hình. */}
-      <span aria-hidden="true" className={cn("relative block h-6 w-10 rounded-full transition-colors", block.visible ? "bg-ink" : "bg-surface-3")}>
-        <span className={cn("absolute top-1 size-4 rounded-full bg-surface transition-all", block.visible ? "left-5" : "left-1")} />
-      </span>
+      <SwitchTrack checked={block.visible} />
     </button>
   );
 }

@@ -1,3 +1,4 @@
+import { ErrorNote } from "@/components/ui/ErrorNote";
 import { useState } from "react";
 import { Bluetooth, Info } from "@/components/ui/Icon";
 import { Button } from "@/components/ui/Button";
@@ -134,14 +135,14 @@ export function SmartCubeBar({
         </>
       )}
       {status === "lost" ? (
-        <p role="alert" className="inline-flex items-center gap-1.5 text-xs font-medium text-danger">
+        <ErrorNote className="inline-flex items-center gap-1.5 text-xs font-medium">
           {t("timer.smartCube.lost")}
-        </p>
+        </ErrorNote>
       ) : null}
       {errorMessage ? (
-        <p role="alert" className="inline-flex items-center gap-1.5 text-xs font-medium text-danger">
+        <ErrorNote className="inline-flex items-center gap-1.5 text-xs font-medium">
           {errorMessage}
-        </p>
+        </ErrorNote>
       ) : null}
     </div>
   );
