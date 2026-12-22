@@ -92,7 +92,7 @@ export function WcaCompetitionRow({
           </div>
         ) : null}
         <p
-          className="mb-0 mt-1.5 truncate text-xs text-muted"
+          className="mb-0 mt-1.5 truncate text-xs text-muted sm:line-clamp-2 sm:whitespace-normal"
           title={[place || t("wca.locationUnknown"), venue.text].filter(Boolean).join(" · ")}
         >
           {flag ? <span aria-hidden="true">{flag} </span> : null}

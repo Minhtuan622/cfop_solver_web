@@ -74,7 +74,7 @@ function RoundTable({ eventId, round }: { eventId: string; round: ResultRound })
             <th scope="col" className="py-1 pr-3 font-semibold">{t("wcax.col.name")}</th>
             <th scope="col" className="py-1 pr-3 font-semibold">{t("wcax.col.best")}</th>
             <th scope="col" className="py-1 pr-3 font-semibold">{t("wcax.col.average")}</th>
-            {attemptCount > 0 ? <th scope="col" className="py-1 font-semibold">{t("wcax.col.attempts")}</th> : null}
+            {attemptCount > 0 ? <th scope="col" className="py-1 font-semibold max-sm:hidden">{t("wcax.col.attempts")}</th> : null}
           </tr>
         </thead>
         <tbody>
@@ -83,6 +83,12 @@ function RoundTable({ eventId, round }: { eventId: string; round: ResultRound })
               <td className="py-1 pr-3 tabular-nums text-muted">{row.pos ?? "—"}</td>
               <td className="py-1 pr-3">
                 <Person row={row} /> <span className="text-xs text-muted">{flagEmoji(row.countryIso2)}</span>
+                {/* Điện thoại không đủ chỗ cho cột riêng: các lần giải nằm ngay dưới tên. */}
+                {attemptCount > 0 ? (
+                  <span className="block text-xs tabular-nums text-muted sm:hidden">
+                    {row.attempts.map(value => formatAttempt(eventId, value)).join("  ")}
+                  </span>
+                ) : null}
               </td>
               <td className="py-1 pr-3 tabular-nums">
                 {formatResultCell(eventId, "single", row.best ?? 0)}
@@ -93,7 +99,7 @@ function RoundTable({ eventId, round }: { eventId: string; round: ResultRound })
                 <RecordTag value={row.averageRecord} />
               </td>
               {attemptCount > 0 ? (
-                <td className="py-1 text-xs tabular-nums text-muted">
+                <td className="py-1 text-xs tabular-nums text-muted max-sm:hidden">
                   {row.attempts.map(value => formatAttempt(eventId, value)).join("  ")}
                 </td>
               ) : null}

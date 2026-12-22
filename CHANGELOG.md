@@ -557,3 +557,9 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 
 ## Đợt 141 (22/12)
 - Trang chủ: trên điện thoại nhỏ và máy tính bảng ngang, chữ trong các ô không còn bị cắt.
+
+## Đợt 154 (22/12)
+
+- Điện thoại, trang giải WCA: các lần giải nằm dưới tên nên bảng kết quả không còn gãy tên thành hai, ba dòng.
+- Trang vận động viên: WCA ID và quốc gia nằm ngay dưới tên trên điện thoại.
+- Máy tính bảng, lịch giải: địa điểm xuống dòng thay vì bị cắt "…".
