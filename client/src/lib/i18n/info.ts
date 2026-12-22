@@ -159,8 +159,8 @@ export const infoWords: Dictionary = {
   ],
   "guide.faq.delete.title": ["Xóa tài khoản thế nào?", "How do I delete my account?"],
   "guide.faq.delete.body": [
-    "Vào trang Hồ sơ, mở Menu ở góc trên của thẻ hồ sơ, chọn Xóa tài khoản, nhập email để xác nhận rồi bấm Xóa vĩnh viễn. Tài khoản và dữ liệu trên máy chủ bị xóa ngay. Trang Xóa dữ liệu trong mục Thông tin có thêm cách gửi yêu cầu xóa từ Facebook.",
-    "Go to the Profile page, open the Menu at the top of the profile card, choose Delete account, type your email to confirm and press Delete permanently. Your account and its server data are removed right away. The Data deletion page under Info also explains how to request deletion from Facebook.",
+    "Vào trang Hồ sơ, bấm nút Tùy chọn ở góc trên của thẻ hồ sơ, chọn Xóa tài khoản, nhập email để xác nhận rồi bấm Xóa vĩnh viễn. Tài khoản và dữ liệu trên máy chủ bị xóa ngay. Trang Xóa dữ liệu trong mục Thông tin có thêm cách gửi yêu cầu xóa từ Facebook.",
+    "Go to the Profile page, press the Options button at the top of the profile card, choose Delete account, type your email to confirm and press Delete permanently. Your account and its server data are removed right away. The Data deletion page under Info also explains how to request deletion from Facebook.",
   ],
   "guide.faq.bug.title": ["Gặp lỗi thì báo ở đâu?", "Where do I report a bug?"],
   "guide.faq.bug.body": [
@@ -169,16 +169,16 @@ export const infoWords: Dictionary = {
   ],
   "guide.toc": ["Mục lục", "Contents"],
   "guide.solve.summary": [
-    "Học từ con số 0 ở tab Lộ trình, rồi nhập scramble hoặc tô trạng thái sáu mặt để được chỉ cách giải từng giai đoạn (cơ bản, CFOP, Roux).",
-    "Learn from zero in the Roadmap tab, then enter a scramble or paint the six faces to see how to solve it stage by stage (beginner, CFOP, Roux).",
+    "Học từ con số 0 ở trang Lộ trình; ở trang Giải khối, nhập scramble hoặc tô sáu mặt để được chỉ cách giải từng giai đoạn (cơ bản, CFOP, Roux).",
+    "Learn from zero on the Roadmap page; on the Solver page, enter a scramble or paint the six faces to see how to solve it stage by stage (beginner, CFOP, Roux).",
   ],
   "guide.study.summary": [
     "Học các bộ công thức OLL, PLL, ZBLL, BLD với lịch ôn 7 ngày.",
     "Learn OLL, PLL, ZBLL and BLD sets with a 7-day review schedule.",
   ],
   "guide.play.summary": [
-    "Xoay khối 3×3 bằng bàn phím hoặc nút trên màn hình.",
-    "Turn the 3×3 with the keyboard or on-screen buttons.",
+    "Xoay khối 2×2, 3×3, 4×4 bằng bàn phím hoặc nút trên màn hình.",
+    "Turn a 2×2, 3×3 or 4×4 with the keyboard or on-screen buttons.",
   ],
   "guide.timer.summary": [
     "Chọn nội dung thi đấu, làm theo scramble rồi bấm giờ; có quan sát và +2/DNF.",
@@ -197,8 +197,8 @@ export const infoWords: Dictionary = {
     "Weekly and monthly rankings, and each player's profile.",
   ],
   "guide.wca.summary": [
-    "Lịch giải, giải của tôi, giải gần bạn, kết quả và kỷ lục các cấp.",
-    "Calendar, my competitions, competitions near you, results and records.",
+    "Lịch giải, kết quả từng vòng, bảng xếp hạng, kỷ lục và luật WCA.",
+    "Calendar, round results, rankings, records and WCA regulations.",
   ],
   "guide.settings.summary": [
     "Ngôn ngữ, giao diện, màu sắc và tuỳ chọn bấm giờ.",
@@ -215,8 +215,8 @@ export const infoWords: Dictionary = {
   ],
   "guide.timer.title": ["Bấm giờ", "Timer"],
   "guide.timer.body": [
-    "Chọn nội dung thi đấu, làm theo scramble hiển thị rồi bấm giờ. Có quan sát, +2/DNF, chế độ tập trung và hỗ trợ Smart Cube hoặc GAN Timer qua Bluetooth.",
-    "Pick an event, follow the scramble shown, then start the timer. It has inspection, +2/DNF, a focus mode and support for Smart Cubes or GAN Timers over Bluetooth.",
+    "Chọn nội dung thi đấu, làm theo scramble hiển thị rồi bấm giờ. Có quan sát, +2/DNF, chế độ tập trung và hỗ trợ Smart Cube hoặc GAN Timer qua Bluetooth. Phiên, chế độ luyện và cách nhập thời gian nằm trong nút Tùy chọn.",
+    "Pick an event, follow the scramble shown, then start the timer. It has inspection, +2/DNF, a focus mode and support for Smart Cubes or GAN Timers over Bluetooth. Sessions, practice modes and time entry are under the Options button.",
   ],
   "guide.history.title": ["Kết quả", "History"],
   "guide.history.body": [
@@ -225,13 +225,13 @@ export const infoWords: Dictionary = {
   ],
   "guide.study.title": ["Ôn tập", "Review"],
   "guide.study.body": [
-    "Học các bộ công thức (OLL, PLL, ZBLL, 3-Style BLD và các khối khác). Hệ thống lên lịch ôn 7 ngày và theo dõi mục tiêu mỗi ngày.",
-    "Learn algorithm sets (OLL, PLL, ZBLL, 3-Style BLD and other puzzles). A 7-day review schedule and a daily goal keep you on track.",
+    "Học các bộ công thức (OLL, PLL, ZBLL, 3-Style BLD và các khối khác), đổi loại khối bằng nút Tùy chọn. Hệ thống lên lịch ôn 7 ngày và theo dõi mục tiêu mỗi ngày.",
+    "Learn algorithm sets (OLL, PLL, ZBLL, 3-Style BLD and other puzzles); switch puzzle with the Options button. A 7-day review schedule and a daily goal keep you on track.",
   ],
   "guide.play.title": ["Rubik ảo", "Virtual cube"],
   "guide.play.body": [
-    "Xoay khối 3×3 bằng bàn phím hoặc nút trên màn hình, chơi tự do hoặc giải có tính giờ.",
-    "Turn a 3×3 with the keyboard or on-screen buttons, in free play or against the clock.",
+    "Xoay khối bằng bàn phím hoặc nút trên màn hình. Chơi tự do, giải có giờ hoặc xếp hoa văn; đổi chế độ và loại khối (2×2, 3×3, 4×4) bằng nút Tùy chọn.",
+    "Turn the cube with the keyboard or on-screen buttons. Free play, timed solves or patterns; switch mode and puzzle (2×2, 3×3, 4×4) with the Options button.",
   ],
   "guide.rooms.title": ["Phòng thi đấu", "Rooms"],
   "guide.rooms.body": [
@@ -250,8 +250,8 @@ export const infoWords: Dictionary = {
   ],
   "guide.wca.title": ["Giải WCA", "WCA"],
   "guide.wca.body": [
-    "Theo dõi lịch các giải WCA và kỷ lục thế giới. Trang Kỷ lục WCA có kỷ lục thế giới, châu lục, quốc gia và các kỷ lục vừa bị phá. Tab \"Giải của tôi\" liệt kê giải bạn đã, đang và sẽ tham gia (cần liên kết WCA ID trong hồ sơ), kèm lịch thi, nội dung đăng ký và kết quả. Tab \"Giải gần bạn\" liệt kê giải sắp tới theo quốc gia (có thể xếp theo khoảng cách). Tab \"Tìm kiếm\" mở hồ sơ người thi và trang giải, nơi có kết quả từng vòng, psych sheet và lịch thi. Tab \"Xếp hạng\" có bảng top theo môn (thế giới và Việt Nam), lịch sử kỷ lục thế giới và vài thống kê Việt Nam, lấy từ bản export kết quả WCA. Trong trang người thi có nút so sánh hai người. Tab \"Luật & đội ngũ\" có ô tra cứu luật WCA, danh sách delegate và phiên bản TNoodle hiện hành.",
-    "Follow the WCA competition calendar and world records. The WCA records page has world, continental and national records plus the ones broken most recently. The \"My competitions\" tab lists the competitions you attended, are attending and will attend (link your WCA ID in your profile), with the schedule, registered events and results. \"Near you\" lists upcoming competitions by country (sortable by distance). \"Search\" opens competitor profiles and competition pages with round-by-round results, psych sheets and schedules. \"Delegates & teams\" lists WCA delegates and the current TNoodle version.",
+    "Trang Giải WCA có ba phần, đổi bằng nút Tùy chọn. \"Lịch giải\" lọc theo năm, tháng, quốc gia hoặc tên; bấm vào một giải để xem lịch thi, kết quả từng vòng và psych sheet. \"Bảng xếp hạng\" có top theo môn, kỷ lục hiện tại và mới lập, lịch sử kỷ lục thế giới, thống kê Việt Nam và tìm người thi; trang người thi có nút so sánh hai người. \"Luật & đội ngũ\" có ô tra cứu luật WCA, phiên bản TNoodle, danh sách delegate và các đội WCA. Giải bạn đã và sẽ tham gia nằm ở trang Hồ sơ, sau khi liên kết WCA ID.",
+    "The WCA page has three parts, switched with the Options button. \"Calendar\" filters by year, month, country or name; open a competition for its schedule, round-by-round results and psych sheet. \"Rankings\" has top lists per event, current and new records, world record history, Vietnam stats and competitor search; a competitor page has a button to compare two people. \"Rules & teams\" has a WCA regulations search, the TNoodle version, delegates and WCA teams. Competitions you attended or will attend are on your Profile page once your WCA ID is linked.",
   ],
   "guide.settings.title": ["Cài đặt", "Settings"],
   "guide.settings.body": [
@@ -260,7 +260,7 @@ export const infoWords: Dictionary = {
   ],
   "guide.account.title": ["Tài khoản và đồng bộ", "Account and sync"],
   "guide.account.body": [
-    "Bạn dùng được phần lớn ứng dụng mà không cần tài khoản. Đăng nhập (biểu tượng người ở góc phải thanh điều hướng) để đồng bộ dữ liệu giữa các thiết bị, vào phòng thi đấu và lên bảng xếp hạng.",
-    "You can use most of the app without an account. Sign in (the person icon at the right of the navbar) to sync data between devices, join rooms and appear in the rankings.",
+    "Bạn dùng được phần lớn ứng dụng mà không cần tài khoản. Đăng nhập để đồng bộ dữ liệu giữa các thiết bị, vào phòng thi đấu và lên bảng xếp hạng: bấm biểu tượng người ở góc phải thanh trên, hoặc trên điện thoại mở mục Thêm.",
+    "You can use most of the app without an account. Sign in to sync data between devices, join rooms and appear in the rankings: press the person icon at the right of the top bar, or open More on a phone.",
   ],
 };

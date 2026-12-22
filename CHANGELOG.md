@@ -414,3 +414,9 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 
 - Thêm kiểm thử trình duyệt giữ bốn lỗi đã sửa ở phòng thi, sảnh và Thử thách ngày không quay lại.
 - Trình đọc màn hình đọc được khi cả phòng đã nộp và khi scramble đang tải. Đã soát độ tương phản sáng, tối và vùng chạm trên điện thoại, không thấy lỗi.
+
+## Đợt 100 (22/12)
+
+- Trang Hướng dẫn và Câu hỏi thường gặp tả đúng giao diện hiện tại: các phần của trang Giải WCA, giải của tôi nằm ở Hồ sơ, chế độ và loại khối đổi bằng nút Tùy chọn, đăng nhập trên điện thoại ở mục Thêm.
+- Câu chỉ dẫn trong bài học ghi "trang Ôn tập" thay cho "tab Ôn tập"; Rubik ảo nhắc chọn Giải có giờ trong Tùy chọn.
+- README tiếng Việt và tiếng Anh sửa phần điều hướng, WCA và Rubik ảo; chụp lại toàn bộ ảnh trong tài liệu.

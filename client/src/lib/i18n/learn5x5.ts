@@ -219,8 +219,8 @@ export const learnFiveWords: Dictionary = {
     "The 5×5 edge parity algorithm swaps two corners, two midges and six wings; after running it, re-pair the edges it disturbed. Try it on the 3D cube below.",
   ],
   "learn.p5-parity.step4": [
-    "Luyện công thức này cho tay quen. Trong tab Ôn tập, loại 5×5 L2E có các trường hợp hai cạnh cuối để luyện thêm.",
-    "Drill it until your hands know it. The Review tab's 5×5 L2E lane has last-two-edges cases for more practice.",
+    "Luyện công thức này cho tay quen. Trong trang Ôn tập, loại 5×5 L2E có các trường hợp hai cạnh cuối để luyện thêm.",
+    "Drill it until your hands know it. The Review page's 5×5 L2E lane has last-two-edges cases for more practice.",
   ],
   "learn.p5-advanced.title": [
     "Các hướng nâng cao",
@@ -339,12 +339,12 @@ export const learnFiveWords: Dictionary = {
     "Drill L2E",
   ],
   "learn.p5-review.summary": [
-    "Học các trường hợp hai cạnh cuối trong tab Ôn tập.",
-    "Learn the last-two-edges cases in the Review tab.",
+    "Học các trường hợp hai cạnh cuối trong trang Ôn tập.",
+    "Learn the last-two-edges cases in the Review page.",
   ],
   "learn.p5-review.step1": [
-    "Mở tab Ôn tập, loại 5×5 L2E, để xem các trường hợp hai cạnh cuối cùng với sơ đồ 2D.",
-    "Open the Review tab, 5×5 L2E lane, to see the last-two-edges cases with 2D diagrams.",
+    "Mở trang Ôn tập, loại 5×5 L2E, để xem các trường hợp hai cạnh cuối cùng với sơ đồ 2D.",
+    "Open the Review page, 5×5 L2E lane, to see the last-two-edges cases with 2D diagrams.",
   ],
   "learn.p5-review.step2": [
     "Mỗi trường hợp có công thức riêng; luyện cho tay quen vì hai cạnh cuối là chỗ chậm nhất khi ghép cạnh.",

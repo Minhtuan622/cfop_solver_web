@@ -75,6 +75,7 @@ function mockAccount(target) {
 const page = await browser.newPage({
   viewport: { width: 1440, height: 900 },
   deviceScaleFactor: 2,
+  locale: "vi-VN",
 });
 
 await mockAccount(page);
@@ -123,6 +124,7 @@ const darkContext = await browser.newContext({
   viewport: { width: 1440, height: 900 },
   deviceScaleFactor: 2,
   colorScheme: "dark",
+  locale: "vi-VN",
 });
 await darkContext.addInitScript(() => {
   window.localStorage.setItem("cfop-theme", "dark");
@@ -147,6 +149,7 @@ const mobileContext = await browser.newContext({
   deviceScaleFactor: 2,
   isMobile: true,
   hasTouch: true,
+  locale: "vi-VN",
 });
 for (const item of [
   { file: "home-mobile.png", path: "/" },
