@@ -231,3 +231,10 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Ôn case: scramble chỉ còn một dòng, sao chép, mở trong Timer và AUF nằm trong menu ⋯.
 - Lịch ôn trên điện thoại: hết lặp tiêu đề.
 - Bài ký hiệu: khối 3D nằm trên các nút ký hiệu.
+
+## Đợt 53 (#408, 22/12)
+- Kết quả: trên điện thoại, danh sách lượt giải nằm trên cùng.
+- Kết quả: bộ lọc trên máy tính gọn một hàng, các nút thao tác chỉ hiện khi đã chọn lượt, ô xu hướng trống thì ẩn.
+- Hồ sơ: khung liên kết WCA trên điện thoại gọn một dòng.
+- Trang chủ: bỏ câu mô tả không đúng với lưới ô.
+- Máy tính bảng: nút tin nhắn và thông báo không còn đè lên menu.

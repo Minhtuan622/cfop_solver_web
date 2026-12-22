@@ -83,6 +83,9 @@ const HISTORY_LAYOUT_BLOCKS: readonly BlockDef[] = [
   { id: "detail", presets: ["focus", "balanced", "analysis"] },
 ];
 
+/** Điện thoại mở trang là để xem lượt giải: danh sách đứng trước các ô số liệu. */
+const HISTORY_PHONE_BLOCKS: readonly BlockDef[] = [...HISTORY_LAYOUT_BLOCKS].sort((left, right) => Number(right.id === "list") - Number(left.id === "list"));
+
 const HISTORY_DESK_PANELS: readonly DeskPanelDef[] = [
   { id: "summary" },
   { id: "phase" },
@@ -173,10 +176,10 @@ export default function History() {
   /** Máy tính dùng chuột: bảng tổng quan và danh sách nằm hai cột, mỗi cột tự cuộn, chi tiết lượt giải mở trong hộp riêng. */
   const desk = useDesk();
   const phone = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
+  const layoutPrefs = useLayoutPrefs("history", phone ? HISTORY_PHONE_BLOCKS : HISTORY_LAYOUT_BLOCKS);
   /** Điện thoại: chỉ hiện vài lượt gần nhất, ai cần xem đủ thì bấm mở. Bộ lọc cũng gập lại. */
   const [listOpen, setListOpen] = useState(false);
   const [toolsOpen, setToolsOpen] = useState(false);
-  const layoutPrefs = useLayoutPrefs("history", HISTORY_LAYOUT_BLOCKS);
   // Trên máy tính, ô Chi tiết chỉ dùng cho bố cục tự do; ẩn/hiện chung không áp vào nó.
   const deskLayout = useDeskLayout("history", HISTORY_DESK_PANELS, HISTORY_DESK_DEFAULT, id =>
     id === "detail" ? true : layoutPrefs.isVisible(id)
@@ -487,11 +490,11 @@ export default function History() {
                 <div className="flex items-center gap-2">
                   <Checkbox checked={allSelected} onChange={toggleVisible} ariaLabel={t("history.selectFiltered")} />
                   <span className="text-sm text-ink">
-                    {t("history.selectedCount", { count: selectedIds.size })}
+                    {selectedIds.size ? t("history.selectedCount", { count: selectedIds.size }) : t("history.selectAll")}
                     {summaryText ? <span className="block text-xs tabular-nums text-muted">{summaryText}</span> : null}
                   </span>
                 </div>
-                <div className="flex items-center gap-1">
+                <div className={cn("flex items-center gap-1", !selectedIds.size && "hidden")}>
                   <IconButton
                     label={t("history.bulkPenalty.title")}
                     icon={<Flag className="text-base" />}
@@ -565,7 +568,8 @@ export default function History() {
         </OptionsGroup>
     </>
   );
-  const phaseBlock = (
+  // Chưa có lượt nào ghi nhịp từng nước thì không chiếm chỗ.
+  const phaseBlock = phaseChart.length === 0 ? null : (
     <div key="phase">
       <HistoryPhaseTrendChart rows={phaseChart} />
     </div>
@@ -606,11 +610,11 @@ export default function History() {
                       ariaLabel={t("history.selectFiltered")}
                     />
                     <span className="text-sm text-muted">
-                      {t("history.selectedCount", { count: selectedIds.size })}
+                      {selectedIds.size ? t("history.selectedCount", { count: selectedIds.size }) : t("history.selectAll")}
                       {summaryText ? <span className="ml-2 text-xs tabular-nums" role="status">{summaryText}</span> : null}
                     </span>
                   </div>
-                  <div className="flex items-center gap-1">
+                  <div className={cn("flex items-center gap-1", !selectedIds.size && "hidden")}>
                     <IconButton
                       label={t("history.bulkPenalty.title")}
                       icon={<Flag className="text-base" />}
