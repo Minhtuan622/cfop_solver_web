@@ -25,7 +25,7 @@ import { CatalogCaseCard } from "./CatalogCaseCard";
 import { CatalogFocusPanel } from "./CatalogFocusPanel";
 import { CatalogGroupGrid } from "./CatalogGroupGrid";
 import { CatalogPreviewDialog } from "./CatalogPreviewDialog";
-import { useCatalogPagePicker } from "./CatalogPageContext";
+import { useCatalogPagePicker, useCatalogSearch } from "./CatalogPageContext";
 
 export type {
   CatalogExplorerCase,
@@ -96,12 +96,15 @@ export function CatalogExplorer({
   const standalone = standaloneProp || pagePicker !== null;
   const viewKey = `cfopCatalogView:${catalogTitle}`;
   const [group, setGroup] = useState(() => readHistoryView<CatalogView>(viewKey).group ?? "");
-  const [query, setQuery] = useState(() => readHistoryView<CatalogView>(viewKey).query ?? "");
+  const pageSearch = useCatalogSearch();
+  const [query, setQuery] = useState(() => pageSearch?.initialQuery ?? readHistoryView<CatalogView>(viewKey).query ?? "");
   const rootRef = useRef<HTMLDivElement>(null);
   const pendingScroll = useRef(readHistoryView<CatalogView>(viewKey).scroll ?? 0);
   useEffect(() => {
     writeHistoryView<CatalogView>(viewKey, { group, query });
   }, [viewKey, group, query]);
+  const reportQuery = pageSearch?.onQueryChange;
+  useEffect(() => reportQuery?.(query), [query, reportQuery]);
   // Danh mục nạp sau khi mở trang nên chỉ trả lại chỗ cuộn khi case đã hiện.
   useEffect(() => {
     if (!pendingScroll.current || !catalog.length || !rootRef.current) return;
@@ -351,7 +354,10 @@ export function CatalogExplorer({
       })}
     </div>
   ) : (
-    <p className="text-sm text-muted mb-0">{t("study.noCasesMatch")}</p>
+    <>
+      <p className="text-sm text-muted mb-0">{t("study.noCasesMatch")}</p>
+      {searching ? pageSearch?.noMatch(query) : null}
+    </>
   );
 
   const summaryCount = (

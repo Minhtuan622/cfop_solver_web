@@ -113,6 +113,42 @@ export function librarySetCount(set: AlgorithmLibrarySet): number | undefined {
   }
 }
 
+type SearchableCase = { id: string; name?: string; group: string; algorithm: string };
+
+/** Các case của một bộ, để tìm xuyên bộ. BLD tải từ mạng nên không tính. */
+export function librarySetCases(
+  set: AlgorithmLibrarySet,
+  language: "vi" | "en",
+  lastLayer: readonly SearchableCase[],
+): readonly SearchableCase[] {
+  switch (set.lane) {
+    case "lastLayer":
+      return lastLayer;
+    case "cfop":
+      return CFOP_CATALOG;
+    case "roux":
+      return rouxCatalogOf(set.family as RouxFamily, language);
+    case "twoByTwo":
+      return twoByTwoCatalogOf(set.family as TwoByTwoFamily);
+    case "pyraminx":
+      return pyraminxCatalogOf(set.family as PyraminxFamily);
+    case "skewb":
+      return skewbCatalogOf(set.family as SkewbFamily);
+    case "sq1":
+      return squareOneCatalogOf(set.family as SquareOneFamily);
+    case "parity":
+      return PARITY_CATALOG;
+    case "l2e":
+      return L2E_CATALOG;
+    case "l3t":
+      return L3T_CATALOG;
+    case "l3t2":
+      return L2T_CATALOG;
+    default:
+      return [];
+  }
+}
+
 /** Case đã thuộc của một lane, đọc và ghi cùng chỗ với trang Ôn tập. */
 function useStoredMastered(read: () => Set<string>, write: (keys: Set<string>) => void) {
   const [keys, setKeys] = useState<Set<string>>(read);

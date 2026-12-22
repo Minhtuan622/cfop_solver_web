@@ -210,7 +210,8 @@ export function SolveTimer({
     forcedPenalty?: TimerCompletion["automaticPenalty"]
   ) => {
     carried.current = finalElapsed;
-    setElapsed(finalElapsed);
+    // Số hiện trên đồng hồ phải đúng số được lưu (mili giây làm tròn).
+    setElapsed(Math.round(finalElapsed));
     setMode("completed");
     // performance.now() cho số lẻ; server và lịch sử chỉ nhận mili giây nguyên.
     if (finalElapsed > 0 || forcedPenalty === "DNF")

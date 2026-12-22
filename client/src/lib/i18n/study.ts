@@ -101,6 +101,7 @@ export const studyWords: Dictionary = {
   "study.practice.hardEasy": ["Chấm chi tiết", "More precise rating"],
   "study.practice.empty": ["Chưa có trường hợp nào để luyện", "No cases to practise yet"],
   "study.groupLabel": ["Loại khối", "Puzzle"],
+  "library.matchesIn": ["Có {count} trường hợp khớp ở bộ {set}", "{count} matching cases in {set}"],
   "library.setLabel": ["Bộ công thức", "Algorithm set"],
   "library.setLastLayer": ["ZBLL · 1LLL · {count}", "ZBLL · 1LLL · {count}"],
   "library.setCfop": ["CFOP · F2L · OLL · PLL · {count}", "CFOP · F2L · OLL · PLL · {count}"],
@@ -395,6 +396,7 @@ export const studyWords: Dictionary = {
 
   "study.viewLabel": ["Chế độ xem khối", "Cube view"],
   "study.showAlgorithm": ["Xem công thức", "Show algorithm"],
+  "study.algorithmLabel": ["Công thức giải", "Solution algorithm"],
   "study.hideAlgorithm": ["Ẩn công thức", "Hide algorithm"],
   "study.markMastered": ["Đánh dấu đã thuộc", "Mark mastered"],
   "study.unmarkMastered": ["Bỏ đánh dấu", "Unmark mastered"],

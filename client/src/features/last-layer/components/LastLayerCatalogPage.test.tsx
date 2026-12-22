@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/solverRuntime", () => ({
@@ -32,5 +32,14 @@ describe("LastLayerCatalogPage", () => {
     // Hàng trên cùng chỉ còn ô chọn, ô tìm và hai nút tròn; các bộ lọc nằm trong bảng lọc.
     expect(screen.getByRole("button", { name: "Bộ lọc" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Tất cả trường hợp" })).toBeNull();
+  });
+
+  it("tìm không thấy thì chỉ sang bộ cùng loại khối và giữ từ đang tìm", () => {
+    window.history.replaceState(null, "", "/learn/catalog");
+    render(<LastLayerCatalogPage />);
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "T perm" } });
+    fireEvent.click(screen.getByRole("button", { name: /khớp ở bộ CFOP/ }));
+    expect(screen.getByRole("region", { name: "Danh mục CFOP 3×3" })).toBeTruthy();
+    expect((screen.getByRole("searchbox") as HTMLInputElement).value).toBe("T perm");
   });
 });
