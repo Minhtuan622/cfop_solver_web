@@ -1,8 +1,9 @@
 import { entrySessionId, type SolveSession } from "@/lib/solveSessions";
 import Papa from "papaparse";
-import { formatSolveTime,
+import {
   effectiveTime,
   formatSolveResult,
+  formatSolveTime,
   type SolveHistoryEntry,
 } from "@/lib/solveHistory";
 import { averagesByEntry } from "./averagesAt";
@@ -180,7 +181,8 @@ export function historyCsv(entries: SolveHistoryEntry[], history: readonly Solve
       average(averages.get(item.id)?.ao12),
     ]),
   ];
-  return Papa.unparse(rows, { quotes: true, newline: "\n" });
+  // Ghi chú, tag bắt đầu bằng = @ hay +/- (không phải số hay "+2") được chèn dấu ' để Excel, Sheets không chạy như công thức.
+  return Papa.unparse(rows, { quotes: true, newline: "\n", escapeFormulae: /^[=@\t\r]|^[+-](?![\d.]*$)/ });
 }
 
 /** mixed: ngày đó có nhiều loại Rubik, nên "tốt nhất" so 6x6 với 3x3 là vô nghĩa và không hiện. */

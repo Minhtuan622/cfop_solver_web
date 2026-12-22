@@ -20,6 +20,7 @@ import {
   exportCstimerSolveHistory,
   importSolveHistory,
   importCstimerSolveHistory,
+  isFmcEntry,
   formatSolveTime,
   readSolveHistory,
   type SolveHistoryEntry,
@@ -230,8 +231,12 @@ export default function History() {
       historyCsv(filtered, entries),
     );
   const applyBulkPenalty = (penalty: SolvePenalty) => {
-    const before = new Map(entries.filter(entry => selectedIds.has(entry.id) && entry.penalty !== penalty).map(entry => [entry.id, entry.penalty]));
-    if (!before.size) return;
+    // Lượt FMC tính bằng số nước, cộng 2 giây thành cộng 2 nước vào thống kê: bỏ qua khi đặt +2.
+    const before = new Map(entries.filter(entry => selectedIds.has(entry.id) && entry.penalty !== penalty && !(penalty === "+2" && isFmcEntry(entry))).map(entry => [entry.id, entry.penalty]));
+    if (!before.size) {
+      toast(t("history.bulkPenalty.none"));
+      return;
+    }
     setEntries(setSolvePenalties(new Map(Array.from(before.keys(), id => [id, penalty]))));
     toast(t("history.bulkPenalty.done", { count: before.size }), {
       action: { label: t("history.undo"), onClick: () => setEntries(setSolvePenalties(before)) },
@@ -702,6 +707,7 @@ export default function History() {
           if (deleteTarget) {
             const removed = deleteTarget;
             setEntries(deleteSolveHistory(removed.id));
+            setSelectedIds(current => new Set(Array.from(current).filter(id => id !== removed.id)));
             toast(t("history.deletedToast", { count: 1 }), {
               action: { label: t("history.undo"), onClick: () => setEntries(restoreSolveHistory([removed])) },
             });

@@ -84,6 +84,13 @@ describe("historyView", () => {
     expect(row.endsWith('"x|y","",""')).toBe(true);
   });
 
+  it("chặn ô chữ bị Excel chạy như công thức, giữ nguyên +2", () => {
+    const csv = historyCsv([solve("a", 12_340, { penalty: "+2", note: "=1+1", tags: ["-A1"] })]);
+    expect(csv).toContain(`"'=1+1"`);
+    expect(csv).toContain(`"'-A1"`);
+    expect(csv).toContain(`"+2"`);
+  });
+
   it("ghi ao5 lúc đó tính trên cả lịch sử, không theo bộ lọc đang xuất", () => {
     const history = [1, 2, 3, 4, 5, 6].map(n => solve(`s${n}`, n * 1000, { createdAt: 1_700_000_000_000 + n }));
     const rows = historyCsv([history[5], history[3]], history).split(/\n(?=")/);

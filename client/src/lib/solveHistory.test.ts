@@ -8,7 +8,9 @@ import {
   exportSolveHistory,
   importSolveHistory,
   readSolveHistory,
+  readStoredSolveHistory,
   restoreSolveHistory,
+  setSolvePenalties,
   updateSolveHistory,
 } from "./solveHistory";
 
@@ -408,5 +410,28 @@ describe("tagSolveHistoryMany", () => {
     expect(next.find(entry => entry.id === "a")?.tags).toEqual(["OH"]);
     expect(next.find(entry => entry.id === "b")?.tags).toEqual(["OH"]);
     expect(next.find(entry => entry.id === "c")?.tags).toEqual([]);
+  });
+});
+
+describe("setSolvePenalties", () => {
+  const stored = () => new Map(readSolveHistory().map(entry => [entry.id, entry.penalty]));
+
+  it("đổi phạt nhiều lượt, giữ nguyên lượt không chọn và lượt đã xoá, rồi trả lại đúng phạt cũ khi hoàn tác", () => {
+    window.localStorage.setItem(
+      KEY,
+      JSON.stringify([
+        validEntry({ id: "a", penalty: "none" }),
+        validEntry({ id: "b", penalty: "+2" }),
+        validEntry({ id: "c", penalty: "none" }),
+        validEntry({ id: "gone", penalty: "none", deletedAt: 1_700_000_100_000 }),
+      ]),
+    );
+    const next = setSolvePenalties(new Map([["a", "DNF"], ["b", "DNF"], ["gone", "DNF"]]));
+    expect(next.map(entry => [entry.id, entry.penalty])).toEqual([["a", "DNF"], ["b", "DNF"], ["c", "none"]]);
+    expect(stored()).toEqual(new Map([["a", "DNF"], ["b", "DNF"], ["c", "none"]]));
+    expect(readStoredSolveHistory().find(entry => entry.id === "gone")?.penalty).toBe("none");
+
+    setSolvePenalties(new Map([["a", "none"], ["b", "+2"]]));
+    expect(stored()).toEqual(new Map([["a", "none"], ["b", "+2"], ["c", "none"]]));
   });
 });

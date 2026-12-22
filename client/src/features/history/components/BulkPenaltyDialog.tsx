@@ -25,7 +25,7 @@ export function BulkPenaltyDialog({
           <DialogTitle>{t("history.bulkPenalty.title")}</DialogTitle>
           <DialogDescription>{t("history.bulkPenalty.detail", { count })}</DialogDescription>
         </DialogHeader>
-        <div className="grid grid-cols-3 gap-2">
+        <div className="grid grid-cols-3 gap-2 px-4 sm:px-6">
           {PENALTIES.map(penalty => (
             <Button
               key={penalty}
