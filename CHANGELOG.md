@@ -285,15 +285,40 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 
 - Trang giải: khối 2D và 3D giờ xoay đúng màu cross đã chọn xuống đáy (trước đó luôn để vàng ở trên dù chọn cross Vàng, Đỏ, Cam...).
 
-## Đợt 63 (#413, 22/12)
-- Khối scramble (Bấm giờ, Phòng thi, Thử thách ngày, bản 2D và 3D) luôn cầm U trắng, F xanh lá, không đổi theo màu cross.
-- Sang phần giải mới xoay khối cho màu cross đã chọn xuống đáy, kể cả cross trắng.
-- Trang giải: sửa lỗi khối ở bước Làm theo không đúng với các nước hiển thị khi chọn cross khác trắng.
+## Đợt 60 (#416, 22/12)
+- Thử thách ngày trên máy tính: bỏ hàng chuỗi ngày bị lặp ở đầu trang.
+- Thử thách ngày: các ô chọn của bảng xếp hạng nằm chung một hàng.
+- Bảng xếp hạng: hạng của bạn nằm ngay trong bảng, lịch sử thẳng lề, ô chọn nội dung không còn xuống dòng.
+- Ủng hộ trên điện thoại: hai nút "Chép số" và "Tải QR" nằm một hàng.
+
+## Đợt 61 (#417, 22/12)
+- Lịch giải WCA trên điện thoại: thẻ giải gọn lại, địa điểm không còn bị cắt.
+- Luật & đội ngũ: ô tra luật rộng cả hàng trên điện thoại; mỗi đội ngũ gập lại, bấm mới mở.
+- Trang người thi: WCA ID và quốc gia hiện cả trên điện thoại; bỏ biểu tượng người khi không có ảnh.
+- So sánh hai người: bỏ khung hướng dẫn lặp lại dưới form.
 
 ## Đợt 65 (#421, 22/12)
 - Trang chủ: chữ phụ trên các ô không còn bị cắt.
 - Kết quả trên máy tính bảng: danh sách lượt giải và bộ lọc đứng trước các biểu đồ.
 - Hồ sơ: khoảng thời gian của biểu đồ chọn bằng một ô chọn thay cho hàng ba nút.
+
+## Đợt 62 (#418, 22/12)
+- Tô màu khối trên điện thoại: nút hoàn tác, làm lại không còn bị cắt mất ở mép phải; ba nút thao tác nằm ở góc trống của hình trải.
+- Giải Rubik và BLD: chưa có lời giải thì không còn thẻ "Chưa có lời giải" trống, máy tính đưa khung nhập vào giữa.
+- Trang ghi nhớ BLD: "Chia sẻ link" chung hàng với "Chọn phương pháp khác"; nút "Tạo ghi nhớ 3-Style" bỏ viết hoa toàn bộ.
+- Danh sách khối đã nhập gần đây ghi "Khối" thay cho "State".
+
+## Đợt 63 (#413, 22/12)
+- Khối scramble (Bấm giờ, Phòng thi, Thử thách ngày, bản 2D và 3D) luôn cầm U trắng, F xanh lá, không đổi theo màu cross.
+- Sang phần giải mới xoay khối cho màu cross đã chọn xuống đáy, kể cả cross trắng.
+- Trang giải: sửa lỗi khối ở bước Làm theo không đúng với các nước hiển thị khi chọn cross khác trắng.
+
+## Đợt 64 (#416, 22/12)
+
+- Phòng đã kết thúc: bỏ dải "Phòng đã hoàn tất" khi đã có bảng kết quả, dòng đầu trang ghi "Đã kết thúc" thay cho số lượt, và nút Đấu lại của chủ phòng hiện ngay đầu trang thay vì nằm trong menu.
+- Lịch sử thi đấu của người chơi: bỏ mã phòng và ngày tham gia, gộp kết quả tổng và số vòng thành một dòng; ẩn cột quan sát khi không có số liệu và cột giờ nộp trên điện thoại.
+- Hướng dẫn phần Thi đấu có thêm mục Thử thách ngày.
+- Báo lỗi: rút ngắn chữ gợi ý để không bị cắt trên điện thoại.
 
 ## Đợt 67 (#414, 22/12)
 - Trang giải: khung Tô màu, quét camera và đọc từ Smart cube đều cầm trắng ở trên, xanh lá ở trước.
@@ -302,6 +327,10 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 ## Đợt 69 (#423, 22/12)
 - Cài đặt: "Bố cục các trang" chỉ liệt kê trang đã đổi.
 - Cài đặt: nút liên kết Google và Facebook thẳng hàng; mục Học tập không còn dính dòng.
+
+## Đợt 68 (#416, 22/12)
+
+- Phòng chưa bắt đầu: đầu trang ghi "Đang chờ" thay cho "lượt 0/5".
 
 ## Đợt 71 (#419, 22/12)
 - Điện thoại: Thư viện của Roux, 2×2 và các lane khác chỉ còn một nút Tùy chọn (trước có hai nút giống nhau xếp chồng).
@@ -334,3 +363,7 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 ## Đợt 70 (#418, 22/12)
 - Ghi nhớ BLD trên điện thoại: bấm tạo ghi nhớ xong thì trang tự cuộn tới phần ghi nhớ.
 - Khung nhập BLD gọn hơn: dòng buffer còn một hàng, bỏ nút "Đặt lại tùy chọn" không liên quan.
+
+## Đợt 72 (22/12)
+
+- Phòng thi: ẩn thẻ Nhật ký kiểm duyệt khi chưa có gì, và khung chat không còn chừa khoảng trống khi chưa có tin nhắn.

@@ -53,30 +53,30 @@ export function LeaderboardHome() {
         title={t("competition.leaderboard.title")}
         description={t("competition.leaderboard.lead")}
       />
-      {account && !leaderboardQuery.isLoading && !leaderboardQuery.isError ? (
-        mine ? (
-          <section
-            aria-label={t(period === "week" ? "competition.myRank.week" : "competition.myRank.month")}
-            className="mx-auto mt-3 flex w-full max-w-3xl items-center gap-4 rounded-card bg-primary-soft px-4 py-3 sm:mt-4 sm:px-5 sm:py-4"
-          >
-            <span className="grid size-12 shrink-0 place-items-center rounded-full bg-primary text-lg font-bold text-on-primary">
-              {mine.rank}
-            </span>
-            <div className="min-w-0">
-              <p className="mb-0 text-xs text-muted">
-                {t(period === "week" ? "competition.myRank.week" : "competition.myRank.month")}
-              </p>
-              <p className="mb-0 text-xl font-semibold tabular-nums text-ink">
-                {t("competition.filter.points", { points: mine.points })}
-              </p>
-            </div>
-          </section>
-        ) : (
-          <p className="mx-auto mb-0 mt-4 max-w-3xl text-center text-sm text-muted">{t("competition.myRank.none")}</p>
-        )
-      ) : null}
       <div className="mt-3 grid gap-6 sm:mt-8 sm:gap-8 lg:grid-cols-12 lg:items-start">
         <section className="rounded-card bg-surface p-4 sm:p-6 lg:col-span-8">
+          {account && !leaderboardQuery.isLoading && !leaderboardQuery.isError ? (
+            mine ? (
+              <section
+                aria-label={t(period === "week" ? "competition.myRank.week" : "competition.myRank.month")}
+                className="mb-4 flex items-center gap-3 rounded-panel bg-primary-soft px-4 py-3"
+              >
+                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary text-base font-bold text-on-primary">
+                  {mine.rank}
+                </span>
+                <div className="min-w-0">
+                  <p className="mb-0 text-xs text-muted">
+                    {t(period === "week" ? "competition.myRank.week" : "competition.myRank.month")}
+                  </p>
+                  <p className="mb-0 text-xl font-semibold tabular-nums text-ink">
+                    {t("competition.filter.points", { points: mine.points })}
+                  </p>
+                </div>
+              </section>
+            ) : (
+              <p className="mb-3 mt-0 text-sm text-muted">{t("competition.myRank.none")}</p>
+            )
+          ) : null}
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <CompetitionLeaderboardFilters
               period={period}
@@ -153,12 +153,12 @@ export function LeaderboardHome() {
                 {t("competition.myHistory.failedDetail")}
               </StatusFeedback>
             ) : historyQuery.data?.length ? (
-              <div className="overflow-hidden rounded-panel bg-surface">
+              <div className="-mx-3 overflow-hidden rounded-panel">
                 {historyQuery.data.slice(0, 4).map(entry => (
                   <Link
                     key={entry.room.id}
                     href={`/competition/player/${account.id}`}
-                    className="block px-4 py-3 text-sm transition-colors hover:bg-surface-2"
+                    className="block rounded-panel px-3 py-2.5 text-sm transition-colors hover:bg-surface-2"
                   >
                     <span className="font-semibold block truncate">
                       {entry.room.name}

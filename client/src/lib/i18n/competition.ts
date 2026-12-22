@@ -75,7 +75,6 @@ export const competitionWords: Dictionary = {
   "competition.player.statRooms": ["Phòng đã hoàn tất", "Rooms finished"],
   "competition.player.statRank": ["Thứ hạng tốt nhất", "Best rank"],
   "competition.player.statRounds": ["Vòng đã nộp", "Rounds submitted"],
-  "competition.player.roomCode": ["Mã phòng", "Room code"],
   "competition.player.roomMeta": [
     "{event} · {format} · Kết thúc {date}",
     "{event} · {format} · Finished {date}",
@@ -83,7 +82,6 @@ export const competitionWords: Dictionary = {
   "competition.player.inspectionTime": ["{seconds} giây", "{seconds} seconds"],
   "competition.player.totalScore": ["Kết quả tổng", "Total result"],
   "competition.player.roundCount": ["Số vòng", "Rounds"],
-  "competition.player.joined": ["Tham gia", "Joined"],
   "competition.player.roundTitle": ["Kết quả từng vòng của người chơi", "Player round results"],
   "competition.player.round": ["Vòng", "Round"],
   "competition.player.result": ["Kết quả", "Result"],

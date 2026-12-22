@@ -141,8 +141,6 @@ export const wcaExploreWords: Dictionary = {
   "wcax.compare.invalidId": ["WCA ID cần đúng dạng 4 số, 4 chữ, 2 số (vd 2016ABCD01).", "WCA ID must match 4 digits, 4 letters, 2 digits (e.g. 2016ABCD01)."],
   "wcax.compare.findIds": ["Tra cứu WCA ID trên bảng xếp hạng", "Look up WCA IDs in rankings"],
   "wcax.compare.submit": ["So sánh", "Compare"],
-  "wcax.compare.empty": ["Sẵn sàng so sánh đối đầu", "Ready for a head-to-head"],
-  "wcax.compare.emptyHint": ["Nhập hai WCA ID (dạng 2016ABCD01) để xem kỷ lục cá nhân từng môn, tỷ số đối đầu và các vòng gặp nhau gần đây.", "Enter two WCA IDs (like 2016ABCD01) to compare personal records, head-to-head score, and recent shared rounds."],
   "wcax.compare.summary": ["{comps} giải · {medals} huy chương · {records} kỷ lục", "{comps} comps · {medals} medals · {records} records"],
   "wcax.compare.medalsBreakdown": ["{gold}V · {silver}B · {bronze}Đ", "{gold}G · {silver}S · {bronze}B"],
   "wcax.compare.leading": ["Dẫn trước", "Leading"],
