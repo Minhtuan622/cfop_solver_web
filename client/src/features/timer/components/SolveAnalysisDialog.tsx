@@ -1,3 +1,4 @@
+import { formatSeconds } from "@/lib/formatShortSolveTime";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/Button";
@@ -27,7 +28,7 @@ import {
   type SolverComparison,
 } from "../lib/solverComparison";
 
-const seconds = (ms: number) => `${(ms / 1000).toFixed(2)}s`;
+const seconds = (ms: number) => `${formatSeconds(ms)}s`;
 const PHASES: SplitPhase[] = ["Cross", "F2L", "OLL", "PLL"];
 const MIN_STEP_MS = 110;
 const MAX_STEP_MS = 2_500;

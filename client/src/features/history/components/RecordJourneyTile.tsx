@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { type SolveHistoryEntry } from "@/lib/solveHistory";
-import { formatShortSolveTime } from "@/lib/formatShortSolveTime";
+import { formatShortSolveTime, formatSeconds } from "@/lib/formatShortSolveTime";
 import { cn } from "@/lib/utils";
 import { recordJourney, type RecordStep } from "../lib/recordJourney";
 
@@ -83,7 +83,7 @@ export function RecordJourneyTile({ entries, className }: { entries: SolveHistor
                 <li key={`${step.kind}-${step.time}`} className="flex items-baseline justify-between gap-3">
                   <span className="text-muted">{t("history.records.when", { date: day(step.time), kind: step.kind })}</span>
                   <span className="tabular-nums text-ink">
-                    <b>{formatShortSolveTime(step.value)}</b> <span className="text-xs text-muted">{t("history.records.gain", { time: ((step.gain ?? 0) / 1000).toFixed(2) })}</span>
+                    <b>{formatShortSolveTime(step.value)}</b> <span className="text-xs text-muted">{t("history.records.gain", { time: formatSeconds(step.gain ?? 0) })}</span>
                   </span>
                 </li>
               ))}
