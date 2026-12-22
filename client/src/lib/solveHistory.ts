@@ -279,6 +279,16 @@ export function reassignSolveSession(fromSessionId: string, toSessionId: string 
   write(next);
   return liveEntries(next);
 }
+/** Gắn một tag cho nhiều lượt cùng lúc, ghi bộ nhớ một lần. Lượt đã có tag đó hoặc đủ 12 tag thì giữ nguyên. */
+export function tagSolveHistoryMany(ids: Iterable<string>, tag: string): SolveHistoryEntry[] {
+  const clean = tag.trim();
+  const selected = new Set(ids);
+  const next = readStoredSolveHistory().map((entry) =>
+    clean && selected.has(entry.id) && !entry.deletedAt && !entry.tags.includes(clean) ? normalize({ ...entry, tags: [...entry.tags, clean] }) : entry,
+  );
+  write(next);
+  return liveEntries(next);
+}
 export function deleteSolveHistory(id: string): SolveHistoryEntry[] {
   return deleteSolveHistoryMany([id]);
 }
