@@ -20,6 +20,7 @@ import { Button, buttonClass } from "@/components/ui/Button";
 import { Bluetooth, Check, Users } from "@/components/ui/Icon";
 import { formatSolveTime } from "@/lib/solveHistory";
 import type { SolveDraft } from "@/lib/solveDraft";
+import { cn } from "@/lib/utils";
 import { usePenaltyKeys } from "@/lib/usePenaltyKeys";
 
 type Props = {
@@ -49,6 +50,8 @@ type Props = {
   /** Tên những người thi chưa nộp lượt này. */
   waitingNames: string[];
   /** Gửi link mời khi phòng còn đang chờ; `inviteSent` là đã chép hoặc chia sẻ xong. */
+  /** Kết quả lượt này của những người đã nộp, nhanh trước; chỉ hiện sau khi mình nộp. */
+  roundResults?: { accountId: number; name: string; label: string; mine: boolean }[];
   onInvite?: () => void;
   inviteSent?: boolean;
   onStartRound: () => void;
@@ -85,6 +88,7 @@ export function RoomRoundPanel({
   waitingNames,
   onInvite,
   inviteSent,
+  roundResults = [],
   onStartRound,
   onFinish,
   onSubmitMultiBlind,
@@ -207,6 +211,16 @@ export function RoomRoundPanel({
       <p className="mb-0 mt-1 text-sm text-muted">
         {t("rooms.round.submittedWait", { done: submittedCount, total: playerCount })}
       </p>
+      {roundResults.length > 1 ? (
+        <ol aria-label={t("rooms.round.results")} className="mx-auto mb-0 mt-3 flex max-w-xs list-none flex-col gap-1 p-0 text-sm">
+          {roundResults.map(row => (
+            <li key={row.accountId} className={cn("flex items-center gap-3 rounded-panel px-3 py-1.5", row.mine ? "bg-primary-soft" : "bg-surface")}>
+              <span className="min-w-0 flex-1 truncate text-left font-medium text-ink">{row.name}</span>
+              <b className="shrink-0 tabular-nums text-ink">{row.label}</b>
+            </li>
+          ))}
+        </ol>
+      ) : null}
       {waitingNames.length ? (
         <p className="mb-0 mt-1 break-words text-sm text-ink">{t("rooms.round.waitingNames", { names: waitingNames.join(", ") })}</p>
       ) : null}

@@ -203,6 +203,11 @@ export default function Daily() {
   const myBoardMs = myBoardResult ? dailyRowMs(myBoardResult) : null;
   const gapToLeader = leader && leader.accountId !== account.data?.id && leaderMs !== null && myBoardMs !== null && myBoardMs > leaderMs ? myBoardMs - leaderMs : null;
 
+  /** Phần trăm người cùng giải mà mình nhanh hơn; ít người quá thì con số không có nghĩa. */
+  const fasterThan = period === "day" && board.data?.myRank && board.data.total >= 4
+    ? Math.round(((board.data.total - board.data.myRank) / (board.data.total - 1)) * 100)
+    : null;
+
   const onComplete = (completion: TimerCompletion) =>
     setPending({
       elapsedMs: completion.elapsedMs,
@@ -317,6 +322,9 @@ export default function Daily() {
                         {t("daily.share")}
                       </PendingButton>
                     )}
+                    <Link href={buildTimerPath(eventId as TimerEventId, scrambleQuery.data.scramble)} className={buttonClass("ghost", "md")}>
+                      {t("daily.practicePast")}
+                    </Link>
                     <Button variant="secondary" size="md" type="button" onClick={() => void copyResult.run()}>
                       {t(copiedEvent === eventId ? "daily.copied" : "daily.copyResult")}
                     </Button>
@@ -514,6 +522,9 @@ export default function Daily() {
               ) : (
                 <p className="m-0 mt-2 text-xs text-muted">{t("daily.myRank", { rank: board.data.myRank, total: board.data.total })}</p>
               )
+            ) : null}
+            {fasterThan ? (
+              <p className="m-0 mt-2 text-xs text-muted">{t("daily.fasterThan", { percent: fasterThan })}</p>
             ) : null}
             {gapToLeader !== null ? (
               <p className="m-0 mt-2 text-xs text-muted">{t("daily.gapToLeader", { time: (gapToLeader / 1000).toFixed(2) })}</p>

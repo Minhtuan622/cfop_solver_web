@@ -25,6 +25,7 @@ import {
   RoomSidebarSheet,
   loadRoomPrefs,
   saveRoomPrefs,
+  sortRoundResults,
   roomPollInterval,
   useRoomEvents,
   type RemovalTarget,
@@ -525,6 +526,12 @@ export default function Rooms() {
               onMultiBlindSolvedChange={setMultiBlindSolved}
               onComplete={onComplete}
               draft={draft}
+              roundResults={sortRoundResults(room.players).map(player => ({
+                accountId: player.accountId,
+                name: player.displayName,
+                label: competitionResultLabel(player.currentResult, event, t),
+                mine: player.accountId === accountId,
+              }))}
               onInvite={() => void sendInvite.run()}
               inviteSent={inviteSentFor === code}
               onDraftPenalty={penalty => draft && setDraft({ ...draft, penalty })}

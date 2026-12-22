@@ -149,3 +149,8 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Phòng thi MBLD: tải lại trang không còn mất lượt đang chờ nhập số khối (trước đây mất và giải lại được).
 - Phòng thi: nhấn Enter để gửi tin trong chat, Shift+Enter để xuống dòng.
 - Sảnh Thi đấu: danh sách "phòng của bạn" chỉ hiện phòng đang thi và 5 phòng gần nhất, bấm để xem hết.
+
+## Đợt 48 (#PR, 22/12)
+- Phòng thi: nộp xong thấy ngay thời gian lượt này của những người đã nộp, nhanh xếp trước.
+- Thử thách ngày: giải xong có nút "Luyện lại scramble này".
+- Thử thách ngày: bảng ngày cho biết bạn nhanh hơn bao nhiêu phần trăm người đã giải (khi có từ 4 người).

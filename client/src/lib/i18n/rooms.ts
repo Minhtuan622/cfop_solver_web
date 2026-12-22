@@ -293,6 +293,7 @@ export const roomsWords: Dictionary = {
   "rooms.round.invite": ["Gửi link mời", "Send invite link"],
   "rooms.round.inviteSent": ["Đã gửi link", "Link ready"],
   "rooms.lobby.showMore": ["Xem thêm {count} phòng", "Show {count} more rooms"],
+  "rooms.round.results": ["Kết quả lượt này", "This round"],
   "rooms.round.devices": ["Thiết bị", "Devices"],
   "rooms.sidebar.membersSummary": ["Thành viên · {players} người thi · {spectators} khán giả", "Members · {players} players · {spectators} spectators"],
   "rooms.error.freeRoomEnded": ["Phòng Multiplayer đã kết thúc vì không còn ai trong phòng.", "The multiplayer room ended because nobody is left in it."],
