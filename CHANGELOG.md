@@ -126,3 +126,9 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Ôn case trên máy tính: phím 1–4 để chấm, H xem công thức, N đổi case.
 - Ôn case: chấm nhầm thì bấm Hoàn tác.
 - Lộ trình học: bài kiểm tra ký hiệu liệt kê lại các nước đã trả lời sai.
+
+## Đợt 35 (#400, 22/12)
+- Ôn case: dưới tên case hiện số lần đã ôn, thời gian trung bình và số lần quên.
+- Lộ trình học: mốc qua chặng đo bằng thời gian hiện luôn Ao5 hoặc thời gian tốt nhất hiện tại.
+- Lộ trình học: đánh dấu học xong thì tự mở bài kế tiếp.
+- Bài kiểm tra ký hiệu: trả lời bằng phím 1–4.
