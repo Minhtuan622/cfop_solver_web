@@ -26,6 +26,20 @@ function splitReadout(readout: string) {
   );
 }
 
+// Bấm nút bằng chuột thì nút giữ focus; phím cách tiếp theo phải chạy đồng hồ chứ không bấm lại nút đó.
+// Theo dõi ở mức module: đồng hồ có thể được dựng lại sau cú bấm đó (đổi loại Rubik).
+let focusByPointer = false;
+if (typeof window !== "undefined") {
+  window.addEventListener("pointerdown", () => (focusByPointer = true), true);
+  window.addEventListener(
+    "keydown",
+    event => {
+      if (event.key === "Tab" || event.key.startsWith("Arrow")) focusByPointer = false;
+    },
+    true,
+  );
+}
+
 export function SolveTimer({
   onComplete,
   soundEnabled = true,
@@ -319,20 +333,6 @@ export function SolveTimer({
     event.preventDefault();
     releaseStart();
   };
-  // Bấm nút bằng chuột thì nút giữ focus; phím cách tiếp theo phải chạy đồng hồ chứ không bấm lại nút đó.
-  const focusByPointer = useRef(false);
-  useEffect(() => {
-    const onPointer = () => (focusByPointer.current = true);
-    const onNavigate = (event: KeyboardEvent) => {
-      if (event.key === "Tab" || event.key.startsWith("Arrow")) focusByPointer.current = false;
-    };
-    window.addEventListener("pointerdown", onPointer, true);
-    window.addEventListener("keydown", onNavigate, true);
-    return () => {
-      window.removeEventListener("pointerdown", onPointer, true);
-      window.removeEventListener("keydown", onNavigate, true);
-    };
-  }, []);
   useEffect(() => {
     const timerKey = (event: KeyboardEvent) =>
       event.code === "Space" || event.code === "Enter";
@@ -360,11 +360,18 @@ export function SolveTimer({
         if (!event.repeat) stopSolve();
         return;
       }
-      const target = event.target as HTMLElement | null;
-      const clickedButton = focusByPointer.current && target?.tagName === "BUTTON";
-      if (!timerKey(event) || (isInteractiveTarget(target) && !clickedButton) || isBehindDialog()) return;
+      if (!timerKey(event) || isInteractiveTarget(event.target) || isBehindDialog()) return;
       event.preventDefault();
-      if (clickedButton) target.blur();
+      if (!event.repeat) armStart();
+    };
+    // Chạy trước chính nút đó (capture): ô chọn loại Rubik, chọn phiên tự mở bằng phím cách nếu nhận được phím.
+    const onKeyOnClickedButton = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (!focusByPointer || target?.tagName !== "BUTTON") return;
+      if (mode === "running" || !timerKey(event) || isBehindDialog()) return;
+      event.preventDefault();
+      event.stopPropagation();
+      target.blur();
       if (!event.repeat) armStart();
     };
     const onKeyUp = (event: KeyboardEvent) => {
@@ -376,10 +383,12 @@ export function SolveTimer({
       armedRef.current = false;
       setArmed(false);
     };
+    window.addEventListener("keydown", onKeyOnClickedButton, true);
     window.addEventListener("keydown", onKeyDown);
     window.addEventListener("keyup", onKeyUp);
     window.addEventListener("blur", onWindowBlur);
     return () => {
+      window.removeEventListener("keydown", onKeyOnClickedButton, true);
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
       window.removeEventListener("blur", onWindowBlur);
