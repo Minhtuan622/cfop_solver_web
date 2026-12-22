@@ -128,3 +128,8 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Đang giải thì bấm phím nào cũng dừng đồng hồ (Esc vẫn là DNF).
 - Chi tiết Ao5, Ao12, Mo3: nút chép cả average kèm scramble, lượt bị loại nằm trong ngoặc.
 - Chi tiết thành tích không còn hiện số lượt lặp hai lần ("5 5 lượt").
+
+## Đợt 34 (#PR, 22/12)
+- Bấm giờ: trong Tùy chọn có nút quay lại scramble trước và ô nhập scramble của riêng bạn.
+- Phân tích: Ao5, Ao12, Ao50, Ao100 ghi thêm kỷ lục tốt nhất, ô số lượt ghi thêm thời gian trung bình.
+- Phân tích trên máy tính không còn bị ép cột làm mất số (ví dụ "00:12" thay vì "00:12.00").

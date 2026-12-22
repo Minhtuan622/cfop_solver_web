@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { ChevronDown } from "@/components/ui/Icon";
 import {
   Line,
@@ -8,9 +9,10 @@ import {
   YAxis,
 } from "recharts";
 import { type TimerEventId } from "@/lib/timerEvents";
-import { progressSeries, solutionEfficiency } from "../lib/timerAnalysis";
+import { progressSeries, solutionEfficiency, TIMER_AVERAGE_SIZES } from "../lib/timerAnalysis";
+import { bestRollingAverage } from "@/lib/timerRecords";
 import { wcaTimerComparison } from "@/features/wca/lib/wcaTimerComparison";
-import { type SolveHistoryEntry } from "@/lib/solveHistory";
+import { effectiveTime, type SolveHistoryEntry } from "@/lib/solveHistory";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { StatTile } from "@/components/ui/StudioUI";
 
@@ -59,6 +61,16 @@ export function TimerAnalyticsPanel({
   defaultOpen?: boolean;
 }) {
   const { language, t } = useLanguage();
+  // Average tốt nhất từng có và trung bình mọi lượt không DNF của phiên đang xem.
+  const summary = useMemo(() => {
+    const times = eventEntries.map(effectiveTime).filter((time): time is number => time !== null);
+    return {
+      mean: times.length ? times.reduce((sum, time) => sum + time, 0) / times.length : undefined,
+      best: TIMER_AVERAGE_SIZES.map(size => bestRollingAverage(eventEntries, size)),
+    };
+  }, [eventEntries]);
+  const bestDetail = (index: number) =>
+    summary.best[index] === undefined ? undefined : t("timer.bestValue", { value: formatMetric(summary.best[index]) });
   return (
     <details
       data-focus-hide
@@ -104,29 +116,30 @@ export function TimerAnalyticsPanel({
             {t("timer.analyticsTitle")}
           </h2>
           <div className="flex flex-col gap-6">
-            <section className="grid grid-cols-12 gap-6">
-              <div className="col-span-12 xl:col-span-4 rounded-card bg-surface p-5 sm:p-6">
+            {/* Theo bề rộng của khung, không theo màn hình: hộp Phân tích hẹp cả trên máy tính. */}
+            <section className="@container grid grid-cols-12 gap-6">
+              <div className="col-span-12 @4xl:col-span-4 rounded-card bg-surface p-5 sm:p-6">
                 <h3 className="text-sm font-semibold tracking-tight">
                   {t("timer.stats")}
                 </h3>
                 <div className="grid grid-cols-12 gap-2 mt-6">
                   {(
                     [
-                      [t("timer.pb"), formatMetric(pb)],
-                      ["AO5", formatMetric(averages.ao5)],
-                      ["AO12", formatMetric(averages.ao12)],
-                      ["AO50", formatMetric(averages.ao50)],
-                      ["AO100", formatMetric(averages.ao100)],
-                      [t("timer.total"), String(totalCount)],
+                      [t("timer.pb"), formatMetric(pb), undefined],
+                      ["AO5", formatMetric(averages.ao5), bestDetail(0)],
+                      ["AO12", formatMetric(averages.ao12), bestDetail(1)],
+                      ["AO50", formatMetric(averages.ao50), bestDetail(2)],
+                      ["AO100", formatMetric(averages.ao100), bestDetail(3)],
+                      [t("timer.total"), String(totalCount), summary.mean === undefined ? undefined : t("timer.meanValue", { value: formatMetric(summary.mean) })],
                     ] as const
-                  ).map(([label, value]) => (
-                    <div key={label} className="col-span-6">
-                      <StatTile label={label} value={value} />
+                  ).map(([label, value, detail]) => (
+                    <div key={label} className="col-span-6 @lg:col-span-4 @4xl:col-span-6">
+                      <StatTile label={label} value={value} detail={isMultiBlind ? undefined : detail} />
                     </div>
                   ))}
                 </div>
               </div>
-              <div className="col-span-12 xl:col-span-8 rounded-card bg-surface p-5 sm:p-6">
+              <div className="col-span-12 @4xl:col-span-8 rounded-card bg-surface p-5 sm:p-6">
                 <h3 className="text-sm font-semibold tracking-tight">
                   {t("timer.progress")}
                 </h3>

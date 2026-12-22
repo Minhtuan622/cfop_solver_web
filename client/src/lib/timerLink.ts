@@ -5,6 +5,12 @@ const SAFE_SCRAMBLE = /^[A-Za-z0-9'+\-(),/{}\s]+$/;
 
 export type TimerLink = { eventId: TimerEventId; scramble: string };
 
+/** Gọn khoảng trắng; trả về "" nếu chuỗi không thể là scramble. Dấu ’ của bàn phím điện thoại đổi thành '. */
+export function cleanScramble(raw: string) {
+  const scramble = raw.replace(/[’‘′]/g, "'").replace(/\s+/g, " ").trim();
+  return scramble && scramble.length <= MAX_TIMER_LINK_SCRAMBLE && SAFE_SCRAMBLE.test(scramble) ? scramble : "";
+}
+
 export function buildTimerPath(eventId: TimerEventId, scramble: string) {
   const params = new URLSearchParams({ event: eventId, scramble: scramble.replace(/\s+/g, " ").trim() });
   return `/timer?${params.toString()}`;
