@@ -414,3 +414,8 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 
 - Thêm kiểm thử trình duyệt giữ bốn lỗi đã sửa ở phòng thi, sảnh và Thử thách ngày không quay lại.
 - Trình đọc màn hình đọc được khi cả phòng đã nộp và khi scramble đang tải. Đã soát độ tương phản sáng, tối và vùng chạm trên điện thoại, không thấy lỗi.
+
+## Đợt 108 (22/12)
+
+- Phòng đang chờ: mã phòng và tên người đã vào hiện to giữa trang, ngay trên nút Bắt đầu lượt.
+- Phòng đã kết thúc: người thắng cùng thời gian hiện to phía trên bảng chung cuộc.
