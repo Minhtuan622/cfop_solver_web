@@ -5,7 +5,8 @@ import { buttonClass } from "@/components/ui/Button";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { wcaEventName, wcaEventShortName } from "@/lib/wcaEvents";
 import { cn } from "@/lib/utils";
-import { flagEmoji, formatDayRange } from "../lib/wcaCalendar";
+import { flagEmoji, formatDayRange, toIsoDate } from "../lib/wcaCalendar";
+import { venueToday } from "@shared/wcaOngoing";
 import {
   daysUntil,
   formatDateTime,
@@ -96,7 +97,8 @@ function SpotsBar({ info }: { info: CompetitionInfo }) {
 export function CompetitionHero({ info, mine }: { info: CompetitionInfo; mine: ReadonlySet<string> | null }) {
   const { language, t } = useLanguage();
   const now = new Date();
-  const todayIso = now.toISOString().slice(0, 10);
+  // Ngày ở nơi tổ chức, không phải ngày UTC: ở Việt Nam ngày UTC chậm tới 7 giờ sáng.
+  const todayIso = venueToday(now, info.longitude, toIsoDate(now));
   const phase = phaseOf(info, todayIso);
   const reg = registrationState(info, now, todayIso);
   const flag = flagEmoji(info.countryIso2);
