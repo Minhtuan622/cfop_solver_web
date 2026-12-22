@@ -45,6 +45,7 @@ import {
   timerEventLabel,
   timerPreviewPuzzleId,
   type TimerEventId,
+  usesMeanOfThree,
 } from "@/lib/timerEvents";
 import { parseTimerLink } from "@/lib/timerLink";
 import { multiBlindResult } from "@/lib/multiBlind";
@@ -59,6 +60,7 @@ import { haptic, useWakeLock } from "@/lib/touchFeedback";
 import {
   addSolveHistory,
   deleteSolveHistory,
+  restoreSolveHistory,
   updateSolveHistory,
   formatSolveTime,
   isFmcEntry,
@@ -103,6 +105,7 @@ import { useSolveReplay } from "@/features/timer/lib/useSolveReplay";
 import { ConfirmDeleteDialog } from "@/features/history/components/ConfirmDeleteDialog";
 import { useTimerMetrics } from "@/features/timer/lib/useTimerMetrics";
 import { solveMilestone } from "@/features/timer/lib/solveMilestone";
+import { DAILY_GOAL_OPTIONS, reachesDailyGoal, useDailyGoal } from "@/features/timer/lib/dailyGoal";
 import { recordMarks } from "@/features/history/lib/recordMarks";
 import { useTimerShortcuts } from "@/features/timer/lib/timerShortcuts";
 import { useTimerPreferences } from "@/features/timer/lib/useTimerPreferences";
@@ -174,7 +177,9 @@ export default function TimerLab() {
     return isPracticeKind(stored) ? stored : "standard";
   });
   const [practiceDraw, setPracticeDraw] = useState<PracticeDraw | null>(null);
-  const digest = useMemo(() => dailyDigest(entries), [entries]);
+  const [dailyGoal, setDailyGoal] = useDailyGoal();
+  const baseDigest = useMemo(() => dailyDigest(entries), [entries]);
+  const digest = useMemo(() => ({ ...baseDigest, goal: dailyGoal }), [baseDigest, dailyGoal]);
   const recordMarksById = useMemo(() => recordMarks(entries), [entries]);
   const editor = useTimerSolveEditor({
     onSaved: setEntries,
@@ -234,6 +239,7 @@ export default function TimerLab() {
   }, [timerRunning]);
   const isThreeByThree = isThreeByThreeEvent(eventId);
   const isMultiBlind = eventId === "333mbf";
+  const meanOfThreeEvent = usesMeanOfThree(eventId);
   const isFmc = eventId === "333fm";
   const practiceEvent = eventId === "333" || eventId === "333oh";
   const multiBlindReady =
@@ -321,6 +327,7 @@ export default function TimerLab() {
   const announceMilestone = () => {
     const milestone = solveMilestone(entries.length + 1);
     if (milestone) toast.success(t("timer.milestone", { count: milestone.toLocaleString(language === "vi" ? "vi-VN" : "en-US") }));
+    if (reachesDailyGoal(baseDigest.todayCount, dailyGoal)) toast.success(t("timer.dailyGoal.reached", { goal: dailyGoal }));
   };
   const announceRecords = (records: PersonalRecord[]) => {
     if (!records.length) return;
@@ -773,6 +780,20 @@ export default function TimerLab() {
           </dl>
         </OptionsGroup>
       ) : null}
+      <OptionsGroup title={t("timer.dailyGoal.title")}>
+        <Select
+          id="timer-daily-goal"
+          aria-label={t("timer.dailyGoal.title")}
+          value={String(dailyGoal)}
+          onChange={event => setDailyGoal(Number(event.target.value))}
+        >
+          {DAILY_GOAL_OPTIONS.map(value => (
+            <option key={value} value={String(value)}>
+              {value ? t("timer.dailyGoal.option", { count: value }) : t("timer.dailyGoal.off")}
+            </option>
+          ))}
+        </Select>
+      </OptionsGroup>
       <OptionsGroup title={t("timer.options.data")}>
         <OptionsRow
           icon={<ClipboardCheck aria-hidden="true" />}
@@ -976,6 +997,7 @@ export default function TimerLab() {
                         <TimerFocusStats
                           key="stats"
                           isMultiBlind={isMultiBlind}
+                          meanOfThree={meanOfThreeEvent}
                           pb={pb}
                           averages={averages}
                           count={visibleEntries.length}
@@ -995,6 +1017,7 @@ export default function TimerLab() {
                             marks={recordMarksById}
                             entries={visibleEntries}
                             isMultiBlind={isMultiBlind}
+                            meanOfThree={meanOfThreeEvent}
                             pb={pb}
                             averages={averages}
                             formatMetric={metric}
@@ -1025,6 +1048,7 @@ export default function TimerLab() {
               onOpenChange={setRecentOpen}
               entries={visibleEntries}
               isMultiBlind={isMultiBlind}
+              meanOfThree={meanOfThreeEvent}
               pb={pb}
               averages={averages}
               formatMetric={metric}
@@ -1064,8 +1088,12 @@ export default function TimerLab() {
               confirmLabel={t("timer.recent.delete")}
               onConfirm={() => {
                 if (deleteTarget) {
+                  const removed = deleteTarget;
                   haptic("remove", haptics);
-                  setEntries(deleteSolveHistory(deleteTarget.id));
+                  setEntries(deleteSolveHistory(removed.id));
+                  toast(t("history.deletedToast", { count: 1 }), {
+                    action: { label: t("history.undo"), onClick: () => setEntries(restoreSolveHistory([removed])) },
+                  });
                 }
                 setDeleteTarget(null);
               }}

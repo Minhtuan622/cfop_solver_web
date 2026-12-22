@@ -2,7 +2,8 @@ import { useMemo } from "react";
 import { Pencil, Play, Trash2, BarChart3 } from "@/components/ui/Icon";
 import { Button } from "@/components/ui/Button";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { formatSolveResult, type SolveHistoryEntry, type SolvePenalty } from "@/lib/solveHistory";
+import { formatSolveResult, formatSolveTime, type SolveHistoryEntry, type SolvePenalty } from "@/lib/solveHistory";
+import type { AveragesAt } from "../lib/averagesAt";
 import { normalizeTimerEventId, timerEventLabel } from "@/lib/timerEvents";
 import { cn } from "@/lib/utils";
 import { recognitionOf, recognitionPeers, summarizeRecognition } from "../lib/recognitionSummary";
@@ -24,6 +25,7 @@ export function HistorySolveDetail({
   onReplay,
   onAnalyze,
   peers = [],
+  averages = null,
 }: {
   item: SolveHistoryEntry;
   onPenalty: (item: SolveHistoryEntry, penalty: Exclude<SolvePenalty, "none">) => void;
@@ -33,6 +35,8 @@ export function HistorySolveDetail({
   onAnalyze: (item: SolveHistoryEntry) => void;
   /** Recent solves of the same list, newest first; used to tell what a normal pause is for this player. */
   peers?: readonly SolveHistoryEntry[];
+  /** Ao5 và Ao12 kết thúc ở lượt này; null là không hiện. */
+  averages?: AveragesAt | null;
 }) {
   const { language, t } = useLanguage();
   const when = new Date(item.createdAt).toLocaleString(language === "vi" ? "vi-VN" : "en-US", {
@@ -81,6 +85,14 @@ export function HistorySolveDetail({
         {formatSolveResult(item)}
       </strong>
       {meta.length ? <p className="mb-0 mt-1 text-xs text-muted">{meta.join(" · ")}</p> : null}
+      {averages && averages.ao5 !== undefined ? (
+        <p className="mb-0 mt-1 text-xs text-muted">
+          {[averages.ao5, averages.ao12]
+            .map((value, index) => (value === undefined ? null : t("history.detail.averageAt", { label: index ? "Ao12" : "Ao5", value: value === null ? "DNF" : formatSolveTime(value).replace(/^00:/, "") })))
+            .filter(Boolean)
+            .join(" · ")}
+        </p>
+      ) : null}
 
       {bundle?.length ? (
         <details className="mt-4 text-sm">
