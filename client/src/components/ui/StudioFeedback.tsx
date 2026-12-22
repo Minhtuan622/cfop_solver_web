@@ -80,6 +80,8 @@ export function EmptyState({
 }) {
   return (
     <div
+      // Danh sách tải xong mà trống thì trình đọc màn hình cũng được báo.
+      role={compact ? "status" : undefined}
       className={cn(
         "flex flex-col items-center justify-center text-center",
         compact ? "gap-1 px-3 py-4" : "gap-3 px-6 py-12",

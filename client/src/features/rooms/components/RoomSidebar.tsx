@@ -26,6 +26,7 @@ import type {
 } from "../lib/roomTypes";
 import { EmptyState } from "@/components/ui/StudioFeedback";
 import { Badge } from "@/components/ui/Badge";
+import { RankMark } from "@/components/ui/RankMark";
 
 type Props = {
   eventId: TimerEventId;
@@ -112,14 +113,7 @@ export function RoomSidebar({
                   index === 0 ? "bg-primary-soft" : "bg-surface-2"
                 )}
               >
-                <span
-                  className={cn(
-                    "inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold",
-                    index === 0 ? "bg-ink text-canvas" : "bg-surface text-muted"
-                  )}
-                >
-                  {index + 1}
-                </span>
+                <RankMark rank={index + 1} />
                 <span className="min-w-0 flex-1 truncate font-semibold text-ink">{player.displayName}</span>
                 {eventId !== "333mbf" ? (
                   <span className="shrink-0 text-right">

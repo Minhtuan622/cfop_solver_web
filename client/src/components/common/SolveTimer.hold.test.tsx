@@ -66,6 +66,26 @@ describe("SolveTimer hold to start and stop with any key", () => {
   });
 });
 
+describe("SolveTimer and a focused button", () => {
+  it("starts with Space after a button was clicked, but leaves Space to a button reached with Tab", () => {
+    onModeChange.mockClear();
+    const view = mount(0);
+    const button = document.createElement("button");
+    view.container.appendChild(button);
+    button.focus();
+    fireEvent.keyDown(button, { code: "Tab", key: "Tab" });
+    fireEvent.keyDown(button, { code: "Space", key: " " });
+    fireEvent.keyUp(button, { code: "Space", key: " " });
+    expect(onModeChange).not.toHaveBeenCalledWith("running");
+    fireEvent.pointerDown(button);
+    fireEvent.keyDown(button, { code: "Space", key: " " });
+    expect(document.activeElement).not.toBe(button);
+    release("Space");
+    expect(onModeChange).toHaveBeenLastCalledWith("running");
+    cleanup();
+  });
+});
+
 describe("SolveTimer behind a dialog", () => {
   it("ignores Space while a dialog is open over the page", () => {
     onModeChange.mockClear();
