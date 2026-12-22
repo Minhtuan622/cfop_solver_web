@@ -1,7 +1,8 @@
 /**
  * Generated from https://cubingapp.com/algorithms/F2L — do not hand-edit.
  * F2L 4 slot angles (the 41 F2L cases performed in FR / FL / BR / BL),
- * with the algorithms as published on the source page.
+ * with the algorithms as published on the source page, except the four listed in
+ * the export script whose published version breaks the cross or another slot.
  * Regenerate with: node scripts/export-f2l-4-angles.mjs
  */
 import type { CfopCaseRow } from "./cfopCatalogData";
@@ -88,7 +89,7 @@ export const F2L_4ANGLES_ROWS: readonly CfopCaseRow[] = [
   { id: "F2L-16-BR", family: "f2l", group: "BR", name: "F2L 16 · BR", algorithm: "R' U' R U2 R' U R U' R' U R" },
   { id: "F2L-16-BL", family: "f2l", group: "BL", name: "F2L 16 · BL", algorithm: "L U' L' U2 f' L' f" },
   { id: "F2L-17", family: "f2l", group: "FR", name: "F2L 17", algorithm: "R U2 R' U' R U R'" },
-  { id: "F2L-17-FL", family: "f2l", group: "FL", name: "F2L 17 · FL", algorithm: "y R U2 R' U' R U R' y'" },
+  { id: "F2L-17-FL", family: "f2l", group: "FL", name: "F2L 17 · FL", algorithm: "y' R U2 R' U' R U R' y" },
   { id: "F2L-17-BR", family: "f2l", group: "BR", name: "F2L 17 · BR", algorithm: "R' U2 F R U R' U' F' R" },
   { id: "F2L-17-BL", family: "f2l", group: "BL", name: "F2L 17 · BL", algorithm: "L U2 L' U' L U L'" },
   { id: "F2L-18", family: "f2l", group: "FR", name: "F2L 18", algorithm: "y' R' U2 R U R' U' R y" },
@@ -105,12 +106,12 @@ export const F2L_4ANGLES_ROWS: readonly CfopCaseRow[] = [
   { id: "F2L-24-BL", family: "f2l", group: "BL", name: "F2L 24 · BL", algorithm: "U2 r U R' U R U2 B r'" },
   { id: "F2L-25", family: "f2l", group: "FR", name: "F2L 25", algorithm: "U' R' F R F' R U R'" },
   { id: "F2L-25-FL", family: "f2l", group: "FL", name: "F2L 25 · FL", algorithm: "U' L' U L F' L F L'" },
-  { id: "F2L-25-BR", family: "f2l", group: "BR", name: "F2L 25 · BR", algorithm: "L' E' L U' L' E L" },
+  { id: "F2L-25-BR", family: "f2l", group: "BR", name: "F2L 25 · BR", algorithm: "y U' R' F R F' R U R' y'" },
   { id: "F2L-25-BL", family: "f2l", group: "BL", name: "F2L 25 · BL", algorithm: "y' U' L' U L F' L F L' y" },
   { id: "F2L-26", family: "f2l", group: "FR", name: "F2L 26", algorithm: "U R U' R' F R' F' R" },
   { id: "F2L-26-FL", family: "f2l", group: "FL", name: "F2L 26 · FL", algorithm: "U L F' L' F L' U' L" },
   { id: "F2L-26-BR", family: "f2l", group: "BR", name: "F2L 26 · BR", algorithm: "y U R U' R' F R' F' R y'" },
-  { id: "F2L-26-BL", family: "f2l", group: "BL", name: "F2L 26 · BL", algorithm: "R E R' U R E' R'" },
+  { id: "F2L-26-BL", family: "f2l", group: "BL", name: "F2L 26 · BL", algorithm: "y2 U R U' R' F R' F' R y2" },
   { id: "F2L-27", family: "f2l", group: "FR", name: "F2L 27", algorithm: "R U' R' U R U' R'" },
   { id: "F2L-27-FL", family: "f2l", group: "FL", name: "F2L 27 · FL", algorithm: "L' U' L U F' L F L'" },
   { id: "F2L-27-BR", family: "f2l", group: "BR", name: "F2L 27 · BR", algorithm: "R' U2 R' F R F' R" },
@@ -146,7 +147,7 @@ export const F2L_4ANGLES_ROWS: readonly CfopCaseRow[] = [
   { id: "F2L-35", family: "f2l", group: "FR", name: "F2L 35", algorithm: "U' R U R' U F' U' F" },
   { id: "F2L-35-FL", family: "f2l", group: "FL", name: "F2L 35 · FL", algorithm: "U2 L F' L' F U2 L' U' L" },
   { id: "F2L-35-BR", family: "f2l", group: "BR", name: "F2L 35 · BR", algorithm: "U' f R f' U R' U' R" },
-  { id: "F2L-35-BL", family: "f2l", group: "BL", name: "F2L 35 · BL", algorithm: "U2 L U L' U' L f' L f" },
+  { id: "F2L-35-BL", family: "f2l", group: "BL", name: "F2L 35 · BL", algorithm: "y2 U' R U R' U F' U' F y2" },
   { id: "F2L-36", family: "f2l", group: "FR", name: "F2L 36", algorithm: "U F' U' F U' R U R'" },
   { id: "F2L-36-FL", family: "f2l", group: "FL", name: "F2L 36 · FL", algorithm: "U2 L' U' L F' L F L'" },
   { id: "F2L-36-BR", family: "f2l", group: "BR", name: "F2L 36 · BR", algorithm: "U2 R' U' R U f R' f'" },

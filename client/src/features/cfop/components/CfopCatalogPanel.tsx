@@ -26,7 +26,12 @@ const GROUP_LABELS: Readonly<Record<string, string>> = {
   "oh-oll": "OH · OLL",
   "oh-pll": "OH · PLL",
 };
-const groupLabel = (name: string) => GROUP_LABELS[name] ?? name;
+/** Nhóm của F2L, COLL, OLLCP chỉ là "BL", "AS"…: ghi thêm tên bộ để khỏi lẫn. */
+const PREFIXED_FAMILIES: Readonly<Record<string, string>> = { f2l: "F2L", coll: "COLL", ollcp: "OLLCP" };
+const groupLabel = (name: string, family?: string) => {
+  const prefix = family ? PREFIXED_FAMILIES[family] : undefined;
+  return prefix ? `${prefix} · ${name}` : (GROUP_LABELS[name] ?? name);
+};
 
 const LAST_LAYER_FAMILIES = new Set(["oll", "pll", "coll", "ollcp", "oh-oll", "oh-pll"]);
 

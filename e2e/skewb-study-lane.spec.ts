@@ -9,7 +9,7 @@ test("lane Skewb trong tab Học thêm: mở, nhóm, chọn case (Sarah Int + Ad
   await page.getByText("Danh mục Skewb").click();
   await page.getByText("1T", { exact: true }).first().click();
   await expect(page.locator("strong", { hasText: "Sarah Int · Sledgehammer" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Học trường hợp này" }).first()).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Xem trước / }).first()).toBeVisible();
 
   await page.getByRole("button", { name: "Xem trước SI-Sledgehammer" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();

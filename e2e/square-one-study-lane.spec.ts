@@ -9,7 +9,7 @@ test("lane Square-1 trong tab Học thêm: mở, nhóm, chọn case (CS + CP)", 
   await page.getByText("Danh mục Square-1").click();
   await page.getByText("4 Slashes", { exact: true }).first().click();
   await expect(page.locator("strong", { hasText: "Pair / 4-2 Right" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Học trường hợp này" }).first()).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Xem trước / }).first()).toBeVisible();
 
   await page.getByRole("button", { name: "Xem trước CS-Pair-4-2-Right" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
