@@ -49,7 +49,7 @@ export function ProfileWcaSection({
     );
   }
   return (
-    <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-panel bg-surface-2 p-4 max-md:mt-3 max-md:flex-nowrap max-md:p-3">
+    <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-panel bg-surface-2 p-4 max-md:mt-3 max-md:flex-nowrap max-md:p-3 max-[22.5rem]:!flex-wrap">
       <div className="flex min-w-0 items-start gap-3">
         <span className="grid size-10 shrink-0 place-items-center rounded-2xl bg-primary-soft text-primary max-md:size-8 max-md:rounded-xl">
           <Globe aria-hidden="true" className="text-xl max-md:text-base" />
