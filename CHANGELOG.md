@@ -132,3 +132,8 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Lộ trình học: mốc qua chặng đo bằng thời gian hiện luôn Ao5 hoặc thời gian tốt nhất hiện tại.
 - Lộ trình học: đánh dấu học xong thì tự mở bài kế tiếp.
 - Bài kiểm tra ký hiệu: trả lời bằng phím 1–4.
+
+## Đợt 39 (#403, 22/12)
+- Ôn case: chọn số case muốn ôn mỗi ngày ngay ở Lịch ôn và trong menu ⋯ khi luyện, cho từng bộ.
+- Lịch ôn: bấm vào một ngày để xem case nào đến hạn, bấm tên để mở luôn.
+- Ôn case: nhớ kiểu xem 2D hay 3D.
