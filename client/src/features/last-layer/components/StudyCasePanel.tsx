@@ -1,17 +1,18 @@
-import { Check, Dices, MoreHorizontal, Sparkles } from "@/components/ui/Icon";
+import { Check, Dices, Sparkles } from "@/components/ui/Icon";
 import { Spinner } from "@/components/ui/Spinner";
-import { OptionsGroup, OptionsRow, OptionsSheet } from "@/components/common/OptionsSheet";
-import { RoundButton } from "@/components/ui/DesignSystem";
 import { useMediaQuery } from "@/lib/useMediaQuery";
-import { useState } from "react";
 import { LazyPuzzle3DCanvas } from "@/components/common/LazyPuzzle3DCanvas";
 import { CaseDiagram } from "./CaseDiagram";
 import {
   SolveTimer,
   type TimerCompletion,
 } from "@/components/common/SolveTimer";
+import { CaseOptionsMenu } from "@/features/case-study/components/CaseOptionsMenu";
 import { useStudyShortcuts } from "@/features/case-study/gradeSupport";
 import { GradeButtons } from "@/features/case-study/components/GradeButtons";
+import type { CaseStudyRecord } from "@/lib/caseStudy";
+import { CaseStatsLine } from "@/features/case-study/components/CaseStatsLine";
+import { AlgorithmBlock } from "@/features/case-study/components/AlgorithmBlock";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { formatTimerReadout } from "@/lib/solveHistory";
 import type { LastLayerCatalogCase } from "@/lib/solverRuntime";
@@ -25,8 +26,8 @@ export type StudyCasePanelProps = {
   activeCase: LastLayerCatalogCase | null;
   loading: boolean;
   mastered: boolean;
-  /** Khoảng ôn hiện tại của case đang xem, để ghi hạn kế tiếp lên nút chấm. */
-  intervalDays?: number;
+  /** Bản ghi ôn của case đang xem: số liệu và hạn kế tiếp trên nút chấm. */
+  record?: CaseStudyRecord;
   view: "2d" | "3d";
   onViewChange: (view: "2d" | "3d") => void;
   showAlgorithm: boolean;
@@ -49,7 +50,7 @@ export function StudyCasePanel({
   showAlgorithm,
   onToggleAlgorithm,
   onToggleMastered,
-  intervalDays = 0,
+  record,
   lastElapsed,
   onTimerComplete,
   timerVersion,
@@ -60,16 +61,18 @@ export function StudyCasePanel({
 }: StudyCasePanelProps) {
   const { t, language } = useLanguage();
   const phone = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
-  const [menuOpen, setMenuOpen] = useState(false);
   const onModeChange = useStudyShortcuts({ canGrade: lastElapsed !== null, onGrade, onToggleAlgorithm, onChooseNext });
 
   if (!activeCase) {
     return (
       <section className="h-full rounded-card bg-surface">
         <div className="p-5 sm:p-6">
-          <p className="mb-1 text-sm font-semibold text-muted">
+          <div className="flex items-center justify-between gap-3">
+            <p className="mb-1 text-sm font-semibold text-muted">
             {t("study.queueLabel")}
           </p>
+            <CaseOptionsMenu />
+          </div>
           <h2 className="text-base font-semibold tracking-tight text-ink">
             {loading ? t("study.loadingCases") : t("study.emptyCases")}
           </h2>
@@ -102,6 +105,7 @@ export function StudyCasePanel({
               ? activeCase.name
               : `${activeCase.family.toUpperCase()} · ${activeCase.group} · ${activeCase.id}`}
           </h2>
+          <CaseStatsLine record={record} />
         </div>
         <div className="flex items-center gap-2">
           <span
@@ -126,14 +130,7 @@ export function StudyCasePanel({
               {t("study.chooseNext")}
             </Button>
           ) : null}
-          {phone ? (
-            <RoundButton
-              size="sm"
-              label={t("study.practice.options")}
-              icon={<MoreHorizontal />}
-              onClick={() => setMenuOpen(true)}
-            />
-          ) : null}
+          <CaseOptionsMenu mastered={mastered} onChooseNext={onChooseNext} onToggleMastered={onToggleMastered} />
         </div>
       </div>
 
@@ -167,9 +164,6 @@ export function StudyCasePanel({
                   3D
                 </Button>
               </div>
-              <span className="text-sm text-muted max-sm:hidden">
-                {t("study.viewRecallTime")}
-              </span>
             </div>
 
             {view === "2d" ? (
@@ -227,9 +221,7 @@ export function StudyCasePanel({
             </div>
 
             {showAlgorithm ? (
-              <pre className="mt-4 rounded-xl bg-surface-2 p-4 font-mono text-wrap">
-                {activeCase.algorithm}
-              </pre>
+              <AlgorithmBlock key={activeCase.algorithm} algorithm={activeCase.algorithm} className="mt-4" />
             ) : null}
             <CaseScrambleRow
               eventId={scrambleEvent}
@@ -238,22 +230,15 @@ export function StudyCasePanel({
           </div>
 
           <div className="col-span-12 lg:col-span-6">
-            <div className="h-full rounded-card bg-surface-2">
-              <div className="flex h-full flex-col justify-center p-4 sm:p-6 lg:p-8 lg:text-center">
-                <p className="mb-1 text-sm font-semibold text-muted max-sm:hidden">
-                  {t("study.recallTitle")}
-                </p>
-                <h3 className="text-base font-semibold tracking-tight text-ink max-sm:hidden">
-                  {t("study.timeThisCase")}
-                </h3>
-                <p className="text-sm text-muted max-sm:hidden">{t("study.recallHint")}</p>
-
+            <div className="rounded-card bg-surface-2">
+              <div className="p-4 sm:p-6 lg:text-center">
                 <SolveTimer
                   key={timerVersion}
                   onComplete={onTimerComplete}
                   onModeChange={onModeChange}
                   soundEnabled={false}
                   inspectionEnabled={false}
+                  compact
                 />
 
                 <div className="mt-4">
@@ -262,7 +247,7 @@ export function StudyCasePanel({
                       ? t("study.stopToGrade")
                       : `${t("study.result")} · ${formatTimerReadout(lastElapsed)}`}
                   </p>
-                  {lastElapsed !== null ? <GradeButtons intervalDays={intervalDays} onGrade={onGrade} /> : null}
+                  {lastElapsed !== null ? <GradeButtons intervalDays={record?.intervalDays ?? 0} onGrade={onGrade} /> : null}
                   <p className="mb-0 mt-3 text-xs text-muted coarse:hidden">{t("study.shortcuts")}</p>
                 </div>
               </div>
@@ -270,26 +255,6 @@ export function StudyCasePanel({
           </div>
         </div>
       </div>
-      <OptionsSheet open={menuOpen} onOpenChange={setMenuOpen} title={t("study.caseLabel")}>
-        <OptionsGroup title={t("study.practice.options")}>
-          <OptionsRow
-            icon={<Dices />}
-            label={t("study.chooseNext")}
-            onClick={() => {
-              setMenuOpen(false);
-              onChooseNext();
-            }}
-          />
-          <OptionsRow
-            icon={<Check />}
-            label={mastered ? t("study.unmarkMastered") : t("study.markMastered")}
-            onClick={() => {
-              setMenuOpen(false);
-              onToggleMastered();
-            }}
-          />
-        </OptionsGroup>
-      </OptionsSheet>
     </section>
   );
 }

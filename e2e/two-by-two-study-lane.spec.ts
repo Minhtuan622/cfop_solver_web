@@ -4,7 +4,6 @@ test("lane 2×2 trong tab Học thêm: mở, nhóm, chọn case (CLL + PBL)", as
   await page.goto("/learn/review?lane=2x2");
 
   await expect(page.getByRole("button", { name: /^2×2(\s|$)/ })).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByText(/40 trường hợp CLL/)).toBeVisible();
 
   await page.getByText("Danh mục 2×2").click();
   await page.getByText("Sune", { exact: true }).first().click();

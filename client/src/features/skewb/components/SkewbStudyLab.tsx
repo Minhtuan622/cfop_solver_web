@@ -64,15 +64,6 @@ export function SkewbStudyLab({
         value: family,
         onChange: setFamily,
       }}
-      summary={
-        family === "sarah-intermediate"
-          ? t("skewb.laneSummarySarahIntermediate", {
-              count: SKEWB_COUNTS["sarah-intermediate"],
-            })
-          : t("skewb.laneSummarySarahAdvanced", {
-              count: SKEWB_COUNTS["sarah-advanced"],
-            })
-      }
       backupFileName="cfop-skewb-study-backup.json"
       exportBackup={() => exportSkewbStudy(lane.study, lane.masteredKeys)}
       casePanel={

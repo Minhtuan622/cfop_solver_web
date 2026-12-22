@@ -60,3 +60,18 @@ describe("tiến độ học", () => {
     expect(averageOfFive(history.slice(1))).toBeNull();
   });
 });
+
+describe("mốc đo bằng thời gian", () => {
+  const solve = (elapsedMs: number, createdAt: number) =>
+    ({ elapsedMs, createdAt, penalty: "none", eventId: "333bf" }) as never;
+  it("kèm thời gian tốt nhất hiện tại, không có thì bỏ trống", () => {
+    const progress = { done: [], quizBest: 0 };
+    expect(milestoneFor("bfSpeed", progress, [solve(250_000, 1), solve(200_000, 2)])).toEqual({
+      met: false,
+      have: 0,
+      need: 1,
+      currentMs: 200_000,
+    });
+    expect(milestoneFor("bfSpeed", progress, []).currentMs).toBeUndefined();
+  });
+});

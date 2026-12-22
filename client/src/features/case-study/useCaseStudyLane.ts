@@ -217,10 +217,23 @@ export function useCaseStudyLane<Case extends LastLayerCatalogCase, StudyRecord 
     }
   };
 
+  const setDailyGoal = (dailyGoal: number) => {
+    setStudy(current => ({ ...current, dailyGoal }));
+    setCelebrated(false);
+  };
+  const caseName = (key: string) => {
+    const found = catalog.find(item => caseStudyKey(item) === key);
+    return found ? ((found as { name?: string }).name ?? found.id) : null;
+  };
+  const pickCase = (key: string) => {
+    const found = catalog.find(item => caseStudyKey(item) === key);
+    if (found) selectCase(found);
+  };
+
   const casePanelProps: CasePracticeProps<Case> = {
     activeCase,
     mastered: activeMastered,
-    intervalDays: activeCase ? (study.records[caseStudyKey(activeCase)]?.intervalDays ?? 0) : 0,
+    record: activeCase ? study.records[caseStudyKey(activeCase)] : undefined,
     showAlgorithm,
     onToggleAlgorithm: () => setShowAlgorithm(value => !value),
     onToggleMastered: toggleMastered,
@@ -246,6 +259,9 @@ export function useCaseStudyLane<Case extends LastLayerCatalogCase, StudyRecord 
     masteredKeys,
     weeklySchedule,
     weeklyTotal,
+    setDailyGoal,
+    caseName,
+    pickCase,
     queue,
     weakCaseCount: weakest.length,
     reviewWeakest: () => chooseNext(true),
