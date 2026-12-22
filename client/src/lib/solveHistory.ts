@@ -290,6 +290,16 @@ export function deleteSolveHistoryMany(ids: Iterable<string>): SolveHistoryEntry
   write(next);
   return liveEntries(next);
 }
+/**
+ * Hoàn tác xoá: thêm lại các lượt vừa xoá với id mới, giữ nguyên giờ giải. Dùng id mới vì vết xoá cũ có thể đã lên mây,
+ * và khi gộp với mây vết xoá luôn thắng bản còn sống cùng id.
+ */
+export function restoreSolveHistory(removed: readonly SolveHistoryEntry[]): SolveHistoryEntry[] {
+  const copies = removed.map(({ deletedAt: _deletedAt, ...entry }) => normalize({ ...entry, id: crypto.randomUUID() }));
+  const next = [...copies, ...readStoredSolveHistory()].sort((left, right) => right.createdAt - left.createdAt);
+  write(next);
+  return liveEntries(next);
+}
 export function importSolveHistory(payload: unknown): SolveHistoryEntry[] {
   const raw = Array.isArray(payload) ? payload : payload && typeof payload === "object" && Array.isArray((payload as { entries?: unknown }).entries) ? (payload as { entries: unknown[] }).entries : null;
   if (!raw) throw new Error("Invalid backup");
