@@ -110,7 +110,7 @@ export function PuzzleStatePainter({
       </svg>
       {corner ? <div className="absolute right-2 top-2 flex gap-1">{corner}</div> : null}
       </div>
-      {compact && counted ? null : (
+      {(compact && counted) || (corner && !counted) ? null : (
         <p
           role="status"
           className={cn("mt-3 mb-0 text-sm", counted ? "text-muted" : "text-danger")}

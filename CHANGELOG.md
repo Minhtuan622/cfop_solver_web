@@ -303,6 +303,25 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Trang ghi nhớ BLD: "Chia sẻ link" chung hàng với "Chọn phương pháp khác"; nút "Tạo ghi nhớ 3-Style" bỏ viết hoa toàn bộ.
 - Danh sách khối đã nhập gần đây ghi "Khối" thay cho "State".
 
+## Đợt 66 (#418, 22/12)
+- Giải Rubik và BLD: chỉ còn một công tắc 3D/2D thay vì hai cái chồng nhau.
+- Rubik ảo trên điện thoại: hình hoa văn không còn tràn sang thẻ bên cạnh.
+- Rubik ảo giải có giờ: dòng hướng dẫn nằm dưới khối thay vì che giữa khối, điện thoại không còn nhắc phím Space.
+
+## Đợt 70 (#418, 22/12)
+- Ghi nhớ BLD trên điện thoại: bấm tạo ghi nhớ xong thì trang tự cuộn tới phần ghi nhớ.
+- Khung nhập BLD gọn hơn: dòng buffer còn một hàng, bỏ nút "Đặt lại tùy chọn" không liên quan.
+
+## Đợt 74 (22/12)
+- Bấm giờ: ô chọn nội dung không còn gãy "3×3 FMC" thành hai dòng.
+- Máy tính bảng dựng dọc: khối xem trước scramble to hơn.
+- Điện thoại xoay ngang: trang giải bớt tiêu đề và mô tả để khung nhập lên cao hơn.
+
+## Đợt 78 (22/12)
+- Bấm giờ: nhập scramble sai ký hiệu thì báo lỗi thay vì dùng luôn chuỗi đó.
+- Tô màu: lỗi gọi tên màu ("đúng 9 ô vàng") và hiện đúng tiếng đang chọn.
+- Bản tiếng Anh: bớt chữ tiếng Việt lẫn vào và sửa "Streak 1 days".
+
 ## Đợt 63 (#413, 22/12)
 - Khối scramble (Bấm giờ, Phòng thi, Thử thách ngày, bản 2D và 3D) luôn cầm U trắng, F xanh lá, không đổi theo màu cross.
 - Sang phần giải mới xoay khối cho màu cross đã chọn xuống đáy, kể cả cross trắng.

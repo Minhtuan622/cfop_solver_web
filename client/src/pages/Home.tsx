@@ -1,3 +1,4 @@
+import { stateMessage } from "@/features/solver/lib/stateMessage";
 import { ViewPicker, viewGroup } from "@/components/common/ViewPicker";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Spinner } from "@/components/ui/Spinner";
@@ -5,7 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { OptionsGroup, OptionsRow } from "@/components/common/OptionsSheet";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { StatusFeedback, pageGutterClass } from "@/components/ui/StudioUI";
-import { CubeNet, SOLVED_STATE } from "@/components/common/CubeNet";
+import { SOLVED_STATE } from "@/components/common/CubeNet";
 import { BldReport } from "@/features/bld";
 import {
   CROSS_COLOR_KEY,
@@ -44,17 +45,13 @@ import {
   useSolverSettingsState,
   useStateValidation,
 } from "@/features/solver";
-import { stateFromScramble } from "@/lib/fastCube";
 import { SmartCubeStateButton } from "@/features/timer";
 import {
   heldNotationResult,
   solutionStage,
-  orientForCross,
   scrambledState,
   solutionSetupRotation,
-  wcaLettersToStudio,
   wcaStateToStudio,
-  whiteTopView,
 } from "@/lib/scrambleOrientation";
 import { simplePhase, useLanguage } from "@/contexts/LanguageContext";
 import { randomThreeByThreeScramble } from "@/lib/cubeScramble";
@@ -191,7 +188,6 @@ export default function Home() {
   } = useSolverPlayback(playbackSource);
   const [loading, setLoading] = useState(false);
   const [solverStatus, setSolverStatus] = useState("");
-  const [cubeView, setCubeView] = useState<"2d" | "3d">("3d");
   const [error, setError] = useState("");
   const stateValidation = useStateValidation({
     enabled: mode === "state",
@@ -214,23 +210,6 @@ export default function Home() {
   });
   const [, setStateHistoryVersion] = useState(0);
 
-  const previewState = useMemo(() => {
-    if (mode === "state") return stateValidation?.valid ? value : SOLVED_STATE;
-    try {
-      if (!value.trim()) return SOLVED_STATE;
-      return solverKind === "bld"
-        ? wcaLettersToStudio(stateFromScramble(value))
-        : scrambledState(value);
-    } catch {
-      return SOLVED_STATE;
-    }
-  }, [mode, solverKind, value]);
-  const currentState = useMemo(() => {
-    if (!result) return previewState;
-    return cursor === 0
-      ? result.initial_state
-      : (result.trace[cursor - 1]?.state ?? result.final_state);
-  }, [cursor, previewState, result]);
   const currentStep = result?.trace[cursor - 1];
   const displayResult = useMemo(
     () => (result ? heldNotationResult(result, crossColor) : null),
@@ -249,7 +228,7 @@ export default function Home() {
 
   async function runSolver() {
     if (mode === "state" && !stateValidation?.valid) {
-      setError(stateValidation?.message ?? t("home.validatingState"));
+      setError(stateValidation ? stateMessage(stateValidation, t) : t("home.validatingState"));
       return;
     }
     setLoading(true);
@@ -315,7 +294,7 @@ export default function Home() {
   /** Phương pháp dùng bộ giải puzzle (Roux, FM...) dùng chung bước nhập với CFOP. */
   async function runPuzzleMethod() {
     if (mode === "state" && !stateValidation?.valid) {
-      setError(stateValidation?.message ?? t("home.validatingState"));
+      setError(stateValidation ? stateMessage(stateValidation, t) : t("home.validatingState"));
       return;
     }
     setLoading(true);
@@ -523,9 +502,12 @@ export default function Home() {
   };
 
   const hasResult = Boolean(result) || bldMoves.length > 0;
-  const bldDisplayState = bldResult
-    ? wcaLettersToStudio(bldResult.initial_state)
-    : undefined;
+  // Điện thoại: ghi nhớ nằm dưới khối 3D, tạo xong thì cuộn tới để khỏi phải tìm.
+  const memoRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (bldResult && window.matchMedia?.("(max-width: 767px)").matches)
+      memoRef.current?.scrollIntoView?.({ behavior: "smooth", block: "start" });
+  }, [bldResult]);
   const heldStage = useMemo(
     () =>
       result
@@ -930,7 +912,7 @@ export default function Home() {
     <div className={pageGutterClass(!legacy && step === "follow" && hasFollowResult ? "wide" : "default", "pb-24 max-md:pb-2 lg:pb-12")}>
       {legacy ? (
         <>
-      <section className="my-8">
+      <section className="my-8 short:my-2">
         <div className="flex flex-col gap-5">
           <div>
             <div className="mb-3 flex items-center justify-between gap-2">
@@ -939,12 +921,12 @@ export default function Home() {
               </Button>
               <ShareLinkButton url={shareUrl} />
             </div>
-            <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl mb-2">
+            <h1 className="mb-2 text-3xl font-semibold tracking-tight sm:text-4xl short:!text-2xl">
               {solverKind === "bld" && puzzleKind === "333"
                 ? t("home.title.bld")
                 : t("home.title.solve")}
             </h1>
-            <p className="mb-0 text-muted">
+            <p className="mb-0 text-muted short:hidden">
               {puzzleKind !== "333"
                 ? t("home.description.solve")
                 : solverKind === "bld"
@@ -1045,8 +1027,9 @@ export default function Home() {
           {mode === "state" && !hasResult && !bldResult ? null : (
           <div>
             <SolverSolutionPanel
-              view={cubeView}
-              onViewChange={setCubeView}
+              view="3d"
+              onViewChange={() => undefined}
+              hideViewSwitch
               title={solutionTitle}
               subtitle={solutionSubtitle}
               eyebrow={
@@ -1075,36 +1058,19 @@ export default function Home() {
               phases={solverKind === "bld" || !result ? undefined : result.phases}
               footer={firstStepsBanner}
             >
-              {cubeView === "2d" ? (
-                <CubeNet
-                  state={
-                    solverKind === "bld"
-                      ? (bldDisplayState ??
-                        (mode === "state"
-                          ? whiteTopView(currentState)
-                          : currentState))
-                      : mode === "state" && !result
-                        ? whiteTopView(
-                            value.length === 54 ? value : SOLVED_STATE
-                          )
-                        : orientForCross(currentState, crossColor)
-                  }
-                />
-              ) : (
-                <SolutionStage
-                  eventId="333"
-                  puzzle="3x3x3"
-                  setup={stageSetup}
-                  moves={stageMoves}
-                  nativeColors={!result}
-                  cursor={cursor}
-                  direction={cubeMotion.direction}
-                  motionId={cubeMotion.id}
-                  speed={playbackSpeed}
-                  language={language}
-                  placeholder={t("home.stagePlaceholder")}
-                />
-              )}
+              <SolutionStage
+                eventId="333"
+                puzzle="3x3x3"
+                setup={stageSetup}
+                moves={stageMoves}
+                nativeColors={!result}
+                cursor={cursor}
+                direction={cubeMotion.direction}
+                motionId={cubeMotion.id}
+                speed={playbackSpeed}
+                language={language}
+                placeholder={t("home.stagePlaceholder")}
+              />
             </SolverSolutionPanel>
             {solverKind !== "bld" && lastLayerTelemetry ? (
               <LastLayerOutcomeBanner telemetry={lastLayerTelemetry} />
@@ -1115,12 +1081,14 @@ export default function Home() {
 
         <SolverSolutionSidebar>
           {solverKind === "bld" && bldResult ? (
-            <BldReport
-              result={bldResult}
-              language={language}
-              profile={bldProfile}
-              onProfile={setBldProfile}
-            />
+            <div ref={memoRef} className="scroll-mt-4">
+              <BldReport
+                result={bldResult}
+                language={language}
+                profile={bldProfile}
+                onProfile={setBldProfile}
+              />
+            </div>
           ) : result ? (
             <>
             <CfopReport

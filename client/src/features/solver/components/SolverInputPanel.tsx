@@ -18,6 +18,7 @@ import {
   DialogTitle,
 } from "@/components/ui/StudioDialog";
 import type { RecentCubeState } from "../lib/recentStates";
+import { stateMessage } from "../lib/stateMessage";
 import { SolverDetails } from "./SolverDetails";
 import { SolverRecentStates } from "./SolverRecentStates";
 import type { SolverInputMode, SolverKind } from "./SolverToolbar";
@@ -122,11 +123,9 @@ export function SolverInputPanel({
 
       <div className={cn("px-4 pb-4 sm:px-6 sm:pb-6", compact && "pt-4")}>
         {solving ? (
-          <StatusFeedback tone="info" className="mb-4">
-            <strong>BUFFER / UF (C)</strong> · UBL (A)
-            <br />
-            {t("home.bldPrepare")}
-          </StatusFeedback>
+          <p className="mt-0 mb-3 text-sm text-muted">
+            <strong className="text-ink">Buffer UF (C)</strong> · UBL (A)
+          </p>
         ) : null}
 
         {mode === "scramble" ? (
@@ -213,8 +212,10 @@ export function SolverInputPanel({
                 }
               >
                 {stateValidation?.valid
-                  ? `✓ ${stateValidation.message}`
-                  : (stateValidation?.message ?? t("home.waitingValidation"))}
+                  ? `✓ ${stateMessage(stateValidation, t)}`
+                  : stateValidation
+                    ? stateMessage(stateValidation, t)
+                    : t("home.waitingValidation")}
               </StatusFeedback>
             </div>
           </>
@@ -233,7 +234,7 @@ export function SolverInputPanel({
               <Dices className="text-base mr-1" aria-hidden="true" />
               {t("home.randomScramble")}
             </Button>
-            {onResetDefaults ? (
+            {onResetDefaults && !solving ? (
               <Button
                 variant="link"
                 size="sm"
