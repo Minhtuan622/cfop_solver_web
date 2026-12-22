@@ -364,40 +364,6 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Thẻ luyện: nút 3D/2D giống hệt ở các khung xem khối khác.
 - Điện thoại: tiêu đề trang Học canh trái như các trang khác; ô chọn bộ công thức đủ rộng, không còn bị cắt chữ.
 
-## Đợt 79 (#422, 22/12)
-- Điện thoại xoay ngang: bảng xem trước công thức trong Thư viện hiện lại khối 3D (trước để trống), nút 3D/2D nằm bên cạnh.
-- Điện thoại xoay ngang: hình case và khối trong thẻ luyện, bài học nhỏ lại cho vừa màn hình.
-- Nền sáng: nút xem lại ở góc khối 3D đã nhìn thấy được (trước là chữ trắng trên nền sáng).
-
-## Đợt 62 (#418, 22/12)
-- Tô màu khối trên điện thoại: nút hoàn tác, làm lại không còn bị cắt mất ở mép phải; ba nút thao tác nằm ở góc trống của hình trải.
-- Giải Rubik và BLD: chưa có lời giải thì không còn thẻ "Chưa có lời giải" trống, máy tính đưa khung nhập vào giữa.
-- Trang ghi nhớ BLD: "Chia sẻ link" chung hàng với "Chọn phương pháp khác"; nút "Tạo ghi nhớ 3-Style" bỏ viết hoa toàn bộ.
-- Danh sách khối đã nhập gần đây ghi "Khối" thay cho "State".
-
-## Đợt 66 (#418, 22/12)
-- Giải Rubik và BLD: chỉ còn một công tắc 3D/2D thay vì hai cái chồng nhau.
-- Rubik ảo trên điện thoại: hình hoa văn không còn tràn sang thẻ bên cạnh.
-- Rubik ảo giải có giờ: dòng hướng dẫn nằm dưới khối thay vì che giữa khối, điện thoại không còn nhắc phím Space.
-
-## Đợt 70 (#418, 22/12)
-- Ghi nhớ BLD trên điện thoại: bấm tạo ghi nhớ xong thì trang tự cuộn tới phần ghi nhớ.
-- Khung nhập BLD gọn hơn: dòng buffer còn một hàng, bỏ nút "Đặt lại tùy chọn" không liên quan.
-
-## Đợt 72 (#421, 22/12)
-- Phòng thi: ẩn thẻ Nhật ký kiểm duyệt khi chưa có gì, và khung chat không còn chừa khoảng trống khi chưa có tin nhắn.
-
-## Đợt 76 (#421, 22/12)
-- Sảnh phòng thi trên máy tính: bảng dẫn đầu tuần nằm dưới thẻ Tạo phòng, lấp khoảng trống và vừa một màn hình.
-
-## Đợt 80 (#421, 22/12)
-- Câu hỏi thường gặp: mỗi câu gập lại, bấm mới mở câu trả lời; cả danh sách nằm gọn một màn hình điện thoại.
-
-## Đợt 74 (22/12)
-- Bấm giờ: ô chọn nội dung không còn gãy "3×3 FMC" thành hai dòng.
-- Máy tính bảng dựng dọc: khối xem trước scramble to hơn.
-- Điện thoại xoay ngang: trang giải bớt tiêu đề và mô tả để khung nhập lên cao hơn.
-
 ## Đợt 76 (#421, 22/12)
 - Sảnh phòng thi trên máy tính: bảng dẫn đầu tuần nằm dưới thẻ Tạo phòng, lấp khoảng trống và vừa một màn hình.
 
@@ -405,13 +371,6 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Bấm giờ: nhập scramble sai ký hiệu thì báo lỗi thay vì dùng luôn chuỗi đó.
 - Tô màu: lỗi gọi tên màu ("đúng 9 ô vàng") và hiện đúng tiếng đang chọn.
 - Bản tiếng Anh: bớt chữ tiếng Việt lẫn vào và sửa "Streak 1 days".
-
-## Đợt 86 · soát độ đúng
-
-- Sửa ao5, ao12, mo3: cắt từng lượt tới phần trăm giây rồi làm tròn kết quả như WCA (trước đây số trung bình bị cắt đuôi, đôi khi nhỏ hơn 0.01).
-- Sửa ao50, ao100: bỏ 3 và 5 lượt ở mỗi đầu như csTimer, nên có hai lượt DNF không còn biến cả trung bình thành DNF.
-- Chạy ngẫu nhiên scramble qua các bộ giải (3×3, BLD, 2×2, 4×4 đến 7×7, Pyraminx, Skewb, Megaminx, Square-1, Clock): không thấy lời giải sai.
-- Thêm test trình duyệt giữ các lỗi của đợt 74 và 78 không quay lại.
 
 ## Đợt 79 (#422, 22/12)
 - Điện thoại xoay ngang: bảng xem trước công thức trong Thư viện hiện lại khối 3D (trước để trống), nút 3D/2D nằm bên cạnh.
@@ -455,6 +414,13 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 
 - Thêm kiểm thử trình duyệt giữ bốn lỗi đã sửa ở phòng thi, sảnh và Thử thách ngày không quay lại.
 - Trình đọc màn hình đọc được khi cả phòng đã nộp và khi scramble đang tải. Đã soát độ tương phản sáng, tối và vùng chạm trên điện thoại, không thấy lỗi.
+
+## Đợt 86 · soát độ đúng
+
+- Sửa ao5, ao12, mo3: cắt từng lượt tới phần trăm giây rồi làm tròn kết quả như WCA (trước đây số trung bình bị cắt đuôi, đôi khi nhỏ hơn 0.01).
+- Sửa ao50, ao100: bỏ 3 và 5 lượt ở mỗi đầu như csTimer, nên có hai lượt DNF không còn biến cả trung bình thành DNF.
+- Chạy ngẫu nhiên scramble qua các bộ giải (3×3, BLD, 2×2, 4×4 đến 7×7, Pyraminx, Skewb, Megaminx, Square-1, Clock): không thấy lời giải sai.
+- Thêm test trình duyệt giữ các lỗi của đợt 74 và 78 không quay lại.
 
 ## Đợt 99 (#432, 22/12)
 - Bài học: vài câu tả việc giải BLD là "bịt mắt" đổi thành "giải BLD"; tiêu đề "Định hướng góc" ghi rõ góc vàng như bản tiếng Anh.
