@@ -103,3 +103,11 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 
 ## Đợt 27 (#390, 22/12)
 - Kết quả: chọn nhiều lượt rồi gắn tag cho tất cả cùng lúc.
+
+## Đợt 28 (#393, 22/12)
+- Kết quả: chọn nhiều lượt rồi đổi phạt OK, +2 hoặc DNF cho tất cả, có Hoàn tác (+2 không áp vào lượt FMC).
+- Kết quả: file CSV xuất ra có thêm cột ao5 và ao12 tại thời điểm của từng lượt.
+- Kết quả: file CSV không còn để Excel chạy ghi chú hay tag như công thức.
+- Bấm giờ: với thời gian từ 1 phút, dòng mốc kỷ lục gọn thành "PB < X" để không xuống hai dòng trên điện thoại.
+- Kết quả trên điện thoại: ô chọn lượt nhỏ gọn lại, nhiều nhãn PB tự xuống dòng thay vì đè lên nút ⋯, hộp gắn tag có lề.
+- Kết quả: xoá một lượt đang được chọn thì số "Đã chọn" giảm theo.
