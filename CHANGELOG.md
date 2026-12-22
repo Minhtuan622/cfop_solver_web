@@ -294,7 +294,7 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Trang giải: khung Tô màu, quét camera và đọc từ Smart cube đều cầm trắng ở trên, xanh lá ở trước.
 - Khối smart cube ở trang Bấm giờ và phần ghi nhớ BLD từ khối tô màu cũng theo đúng cách cầm đó.
 
-## Đợt 71 (22/12)
+## Đợt 71 (#419, 22/12)
 - Điện thoại: Thư viện của Roux, 2×2 và các lane khác chỉ còn một nút Tùy chọn (trước có hai nút giống nhau xếp chồng).
 - Lịch ôn không có case nào thì hiện một dòng, bỏ dãy bảy ô số 0.
 - Thẻ luyện bỏ dòng "Dừng timer để tự đánh giá"; chữ "hàng đợi" đổi thành "chờ học".
