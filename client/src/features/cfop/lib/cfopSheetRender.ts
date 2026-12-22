@@ -1,4 +1,5 @@
 import { CUBE_COLORS } from "@/features/puzzle-3d/lib/cubeColors";
+import { f2lShownStickers, f2lSlotOf } from "@/features/last-layer/lib/caseDiagram";
 import type { PdfJpegPage } from "@/lib/pdfWriter";
 import { SHEET_COLUMNS, SHEET_ROWS_PER_PAGE, type SheetEntry } from "./cfopSheet";
 
@@ -13,6 +14,9 @@ const FONT = '"Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif
 const INK = "#111111";
 const MUTED = "#555555";
 const UNORIENTED = "#4b5563";
+/** Sticker không liên quan tới case: xám nhạt, không ghi chữ. */
+const MUTE = "-";
+const MUTE_FILL = "#d1d5db";
 
 const LAST_LAYER = new Set(["oll", "pll", "coll", "ollcp", "oh-oll", "oh-pll"]);
 
@@ -28,13 +32,13 @@ function isLight(hex: string) {
 
 function sticker(ctx: Ctx, x: number, y: number, w: number, h: number, letter: string, mode: "label" | "orientation", line: number) {
   const orientation = mode === "orientation";
-  const fill = orientation ? (letter === "U" ? CUBE_COLORS.U : UNORIENTED) : (CUBE_COLORS[letter] ?? "#888888");
+  const fill = letter === MUTE ? MUTE_FILL : orientation ? (letter === "U" ? CUBE_COLORS.U : UNORIENTED) : (CUBE_COLORS[letter] ?? "#888888");
   ctx.fillStyle = fill;
   ctx.fillRect(x, y, w, h);
   ctx.lineWidth = line;
   ctx.strokeStyle = INK;
   ctx.strokeRect(x, y, w, h);
-  if (orientation) return;
+  if (orientation || letter === MUTE) return;
   // In trắng đen vẫn đọc được: mỗi sticker ghi tên mặt của nó.
   ctx.fillStyle = isLight(fill) ? INK : "#ffffff";
   ctx.font = `700 ${Math.min(w, h) * 0.62}px ${FONT}`;
@@ -67,22 +71,13 @@ function drawLastLayer(ctx: Ctx, state: string, x: number, y: number, size: numb
   }
 }
 
-type F2lSlot = "FR" | "BR" | "BL" | "FL";
-
 /** Ô F2L cần nhìn: hai mặt bên kề ô (trái, phải) và số lần xoay mặt U để mặt trái nằm dưới. */
-const F2L_VIEWS: Record<F2lSlot, { left: number; right: number; turns: number; corner: [number, string][] }> = {
-  FR: { left: 18, right: 9, turns: 0, corner: [[29, "D"], [26, "F"], [15, "R"]] },
-  BR: { left: 9, right: 45, turns: 1, corner: [[35, "D"], [17, "R"], [51, "B"]] },
-  BL: { left: 45, right: 36, turns: 2, corner: [[33, "D"], [53, "B"], [42, "L"]] },
-  FL: { left: 36, right: 18, turns: 3, corner: [[27, "D"], [44, "L"], [24, "F"]] },
+const F2L_VIEWS: Record<string, { left: number; right: number; turns: number }> = {
+  FR: { left: 18, right: 9, turns: 0 },
+  BR: { left: 9, right: 45, turns: 1 },
+  BL: { left: 45, right: 36, turns: 2 },
+  FL: { left: 36, right: 18, turns: 3 },
 };
-
-/** Ô chứa cặp đang xét: ô đầu tiên có góc tầng D chưa về đúng chỗ; mặc định là FR. */
-export function f2lSlot(state: string): F2lSlot {
-  for (const slot of ["FR", "BR", "BL", "FL"] as const)
-    if (F2L_VIEWS[slot].corner.some(([index, color]) => state[index] !== color)) return slot;
-  return "FR";
-}
 
 function rotateFaceClockwise(face: string[], turns: number) {
   let current = face;
@@ -95,15 +90,18 @@ function rotateFaceClockwise(face: string[], turns: number) {
 }
 
 /** Mặt U ở trên, hai mặt bên kề ô của cặp ở dưới: đủ để thấy cặp F2L và ô của nó. */
-function drawSlotView(ctx: Ctx, state: string, x: number, y: number, size: number) {
-  const view = F2L_VIEWS[f2lSlot(state)];
+function drawSlotView(ctx: Ctx, state: string, id: string, x: number, y: number, size: number) {
+  const view = F2L_VIEWS[f2lSlotOf(id)]!;
+  // Cùng quy tắc với hình trên màn hình: chỉ tô tâm, cặp cần ghép và phần đã xong.
+  const shown = f2lShownStickers(state, id);
+  const stickersOf = (start: number) => Array.from({ length: 9 }, (_, i) => (shown.has(start + i) ? state[start + i]! : MUTE));
   const spacing = size * 0.012;
   const cell = (size - 5 * spacing) / 6;
   const line = Math.max(1, size * 0.01);
   const faces: { stickers: string[]; col: number; row: number }[] = [
-    { stickers: rotateFaceClockwise(state.slice(0, 9).split(""), view.turns), col: 0, row: 0 },
-    { stickers: state.slice(view.left, view.left + 9).split(""), col: 0, row: 3 },
-    { stickers: state.slice(view.right, view.right + 9).split(""), col: 3, row: 3 },
+    { stickers: rotateFaceClockwise(stickersOf(0), view.turns), col: 0, row: 0 },
+    { stickers: stickersOf(view.left), col: 0, row: 3 },
+    { stickers: stickersOf(view.right), col: 3, row: 3 },
   ];
   for (const { stickers, col: colStart, row: rowStart } of faces)
     for (let row = 0; row < 3; row += 1)
@@ -111,10 +109,10 @@ function drawSlotView(ctx: Ctx, state: string, x: number, y: number, size: numbe
         sticker(ctx, x + (colStart + col) * (cell + spacing), y + (rowStart + row) * (cell + spacing), cell, cell, stickers[row * 3 + col], "label", line);
 }
 
-export function drawCaseDiagram(ctx: Ctx, entry: Pick<SheetEntry, "family" | "state">, x: number, y: number, size: number) {
+export function drawCaseDiagram(ctx: Ctx, entry: Pick<SheetEntry, "id" | "family" | "state">, x: number, y: number, size: number) {
   const state = entry.state.length === 54 ? entry.state : "";
   if (!state) return;
-  if (!LAST_LAYER.has(entry.family)) drawSlotView(ctx, state, x, y, size);
+  if (!LAST_LAYER.has(entry.family)) drawSlotView(ctx, state, entry.id, x, y, size);
   else drawLastLayer(ctx, state, x, y, size, entry.family === "oll" || entry.family === "oh-oll" ? "orientation" : "label");
 }
 

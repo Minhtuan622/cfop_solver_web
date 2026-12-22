@@ -1,11 +1,11 @@
 import { useMemo, useState } from "react";
 import { Select } from "@/components/ui/Select";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { formatSolveTime, type SolveHistoryEntry } from "@/lib/solveHistory";
+import { type SolveHistoryEntry } from "@/lib/solveHistory";
+import { formatShortSolveTime } from "@/lib/formatShortSolveTime";
 import { cn } from "@/lib/utils";
 import { periodCompare, type ComparePeriod } from "../lib/weekCompare";
 
-const short = (ms: number) => formatSolveTime(ms).replace(/^00:0?/, "").replace(/^0(\d:)/, "$1");
 
 /** Tuần này so với tuần trước: số lượt, trung bình và lượt tốt nhất, kèm chênh lệch. */
 export function WeekCompareTile({ entries, className }: { entries: SolveHistoryEntry[]; className?: string }) {
@@ -26,8 +26,8 @@ export function WeekCompareTile({ entries, className }: { entries: SolveHistoryE
     {
       id: "mean",
       label: t("history.week.mean"),
-      now: thisWeek.mean === null ? "—" : short(thisWeek.mean),
-      before: lastWeek.mean === null ? "—" : short(lastWeek.mean),
+      now: thisWeek.mean === null ? "—" : formatShortSolveTime(thisWeek.mean),
+      before: lastWeek.mean === null ? "—" : formatShortSolveTime(lastWeek.mean),
       delta: thisWeek.mean !== null && lastWeek.mean !== null ? thisWeek.mean - lastWeek.mean : null,
       better: (delta: number) => delta < 0,
       deltaText: (delta: number) => `${delta > 0 ? "+" : "−"}${(Math.abs(delta) / 1000).toFixed(2)}s`,
@@ -35,8 +35,8 @@ export function WeekCompareTile({ entries, className }: { entries: SolveHistoryE
     {
       id: "best",
       label: t("history.week.best"),
-      now: thisWeek.best === null ? "—" : short(thisWeek.best),
-      before: lastWeek.best === null ? "—" : short(lastWeek.best),
+      now: thisWeek.best === null ? "—" : formatShortSolveTime(thisWeek.best),
+      before: lastWeek.best === null ? "—" : formatShortSolveTime(lastWeek.best),
       delta: thisWeek.best !== null && lastWeek.best !== null ? thisWeek.best - lastWeek.best : null,
       better: (delta: number) => delta < 0,
       deltaText: (delta: number) => `${delta > 0 ? "+" : "−"}${(Math.abs(delta) / 1000).toFixed(2)}s`,

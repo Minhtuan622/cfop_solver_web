@@ -27,7 +27,8 @@ import { pageContainerClass } from "@/components/ui/StudioLayout";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { readExperience, writeExperience, type Experience } from "@/lib/experience";
 import { useTRPC } from "@/lib/trpc";
-import { effectiveTime, formatSolveTime, readSolveHistory } from "@/lib/solveHistory";
+import { effectiveTime, readSolveHistory } from "@/lib/solveHistory";
+import { formatShortSolveTime } from "@/lib/formatShortSolveTime";
 import { rollingAverage } from "@/lib/timerRecords";
 import { DEFAULT_TIMER_EVENT, normalizeTimerEventId, timerEventLabel } from "@/lib/timerEvents";
 import { pickStatsEvent, statsEvents } from "@/lib/statsEvent";
@@ -100,7 +101,7 @@ export default function Welcome() {
     day: "numeric",
     month: "long",
   });
-  const ao5Text = stats.ao5 === null ? null : `Ao5 ${formatSolveTime(stats.ao5).replace(/^00:/, "")}`;
+  const ao5Text = stats.ao5 === null ? null : `Ao5 ${formatShortSolveTime(stats.ao5)}`;
 
   const center: CubeFaceTile = fast
     ? { href: "/timer", title: t("welcome.tile.keepTiming"), detail: ao5Text ?? t("welcome.tile.timerEmpty"), tone: "orange", icon: Timer }
@@ -169,8 +170,8 @@ export default function Welcome() {
   const showStats = layoutPrefs.isVisible("stats");
 
   const statItems = [
-    { label: t("welcome.stat.best"), value: stats.best === null ? null : formatSolveTime(stats.best).replace(/^00:/, "") },
-    { label: "Ao5", value: stats.ao5 === null ? null : formatSolveTime(stats.ao5).replace(/^00:/, "") },
+    { label: t("welcome.stat.best"), value: stats.best === null ? null : formatShortSolveTime(stats.best) },
+    { label: "Ao5", value: stats.ao5 === null ? null : formatShortSolveTime(stats.ao5) },
     { label: t("welcome.stat.streak"), value: stats.streak ? t("welcome.stat.days", { count: stats.streak }) : null },
     { label: t("welcome.stat.today"), value: stats.goal ? `${stats.today}/${stats.goal}` : stats.today ? String(stats.today) : null },
   ].filter((item): item is { label: string; value: string } => item.value !== null);

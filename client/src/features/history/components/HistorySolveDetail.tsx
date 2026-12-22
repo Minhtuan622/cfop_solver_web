@@ -3,7 +3,8 @@ import { useMemo } from "react";
 import { Copy, Pencil, Play, Trash2, BarChart3 } from "@/components/ui/Icon";
 import { Button } from "@/components/ui/Button";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { formatSolveResult, formatSolveTime, type SolveHistoryEntry, type SolvePenalty } from "@/lib/solveHistory";
+import { formatSolveResult, type SolveHistoryEntry, type SolvePenalty } from "@/lib/solveHistory";
+import { formatShortSolveTime } from "@/lib/formatShortSolveTime";
 import type { AveragesAt } from "../lib/averagesAt";
 import { normalizeTimerEventId, timerEventLabel } from "@/lib/timerEvents";
 import { cn } from "@/lib/utils";
@@ -91,13 +92,13 @@ export function HistorySolveDetail({
       {meta.length ? <p className="mb-0 mt-1 text-xs text-muted">{meta.join(" · ")}</p> : null}
       {behindPb === null ? null : (
         <p className="mb-0 mt-1 text-xs text-muted">
-          {behindPb === 0 ? t("history.detail.isPb") : t("history.detail.behindPb", { time: formatSolveTime(behindPb).replace(/^00:0?/, "") })}
+          {behindPb === 0 ? t("history.detail.isPb") : t("history.detail.behindPb", { time: formatShortSolveTime(behindPb) })}
         </p>
       )}
       {averages && averages.ao5 !== undefined ? (
         <p className="mb-0 mt-1 text-xs text-muted">
           {[averages.ao5, averages.ao12]
-            .map((value, index) => (value === undefined ? null : t("history.detail.averageAt", { label: index ? "Ao12" : "Ao5", value: value === null ? "DNF" : formatSolveTime(value).replace(/^00:/, "") })))
+            .map((value, index) => (value === undefined ? null : t("history.detail.averageAt", { label: index ? "Ao12" : "Ao5", value: value === null ? "DNF" : formatShortSolveTime(value) })))
             .filter(Boolean)
             .join(" · ")}
         </p>
