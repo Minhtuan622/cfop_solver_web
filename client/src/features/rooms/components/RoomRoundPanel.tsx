@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { PuzzleScramblePreview } from "@/components/common/PuzzleScramblePreview";
 import {
   SolveTimer,
@@ -18,7 +18,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import type { PendingSolve, RoomActiveRound } from "../lib/roomTypes";
 import { Input } from "@/components/ui/FormControls";
 import { Button, buttonClass } from "@/components/ui/Button";
-import { Bluetooth, Check, Users } from "@/components/ui/Icon";
+import { Check, Users } from "@/components/ui/Icon";
 import { formatSolveTime } from "@/lib/solveHistory";
 import type { SolveDraft } from "@/lib/solveDraft";
 import { cn } from "@/lib/utils";
@@ -54,6 +54,8 @@ type Props = {
   /** Kết quả lượt này của những người đã nộp, nhanh trước; chỉ hiện sau khi mình nộp. */
   roundResults?: { accountId: number; name: string; label: string; mine: boolean }[];
   onInvite?: () => void;
+  /** Hàng kết nối đồng hồ, cube thông minh; mở từ Tùy chọn của phòng. */
+  devicesOpen?: boolean;
   inviteSent?: boolean;
   onStartRound: () => void;
   onFinish: () => void;
@@ -88,6 +90,7 @@ export function RoomRoundPanel({
   onSubmitDraft,
   waitingNames,
   onInvite,
+  devicesOpen = false,
   inviteSent,
   roundResults = [],
   onStartRound,
@@ -99,7 +102,6 @@ export function RoomRoundPanel({
   submittedCount,
   playerCount,
 }: Props) {
-  const [devicesOpen, setDevicesOpen] = useState(false);
   const { language, t } = useLanguage();
   const isMultiBlind = eventId === "333mbf";
   usePenaltyKeys(!isMultiBlind && Boolean(draft) && !submitted, onDraftPenalty);
@@ -258,8 +260,8 @@ export function RoomRoundPanel({
   ) : null;
   const preview =
     activeRound && !isMultiBlind ? (
-      <div className="mx-auto h-64 w-full max-w-xs">
-        <PuzzleScramblePreview eventId={eventId} scramble={activeRound.scramble} language={language} />
+      <div className="mx-auto h-40 w-full max-w-xs sm:h-64">
+        <PuzzleScramblePreview toggleSideOnPhone eventId={eventId} scramble={activeRound.scramble} language={language} />
       </div>
     ) : null;
 
@@ -314,11 +316,6 @@ export function RoomRoundPanel({
   return (
     <div className="flex flex-col gap-4">
       <div className="text-center">
-        <p className="mb-0 text-xs text-muted">
-          {roundLimit === null
-            ? t("rooms.round.counterFree", { current: activeRound.sequence })
-            : t("rooms.round.counter", { current: activeRound.sequence, limit: roundLimit })}
-        </p>
         {isMultiBlind ? (
           <div className="mt-2 text-left">
             <p>
@@ -388,18 +385,6 @@ export function RoomRoundPanel({
         draftBox
       ) : (
         <>
-          <div className="flex justify-end">
-            <Button
-              variant="ghost"
-              size="md"
-              aria-expanded={devicesOpen}
-              aria-controls="room-devices"
-              onClick={() => setDevicesOpen(open => !open)}
-              icon={<Bluetooth aria-hidden="true" />}
-            >
-              {t("rooms.round.devices")}
-            </Button>
-          </div>
           {devicesOpen ? (
             <div id="room-devices">
               {smartCubeBar}

@@ -46,7 +46,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
 import { buttonClass } from "@/components/ui/Button";
 import { requestSignIn } from "@/lib/signInRequest";
-import { ClipboardCheck, BoxArrowRight, RotateCcw, Swords, Trash2, UserPlus } from "@/components/ui/Icon";
+import { ClipboardCheck, BoxArrowRight, RotateCcw, Swords, Trash2, UserPlus, Bluetooth } from "@/components/ui/Icon";
 import { InviteFriendsDialog } from "@/features/community";
 import { OptionsGroup, OptionsRow } from "@/components/common/OptionsSheet";
 
@@ -73,6 +73,7 @@ export default function Rooms() {
   const [joinCode, setJoinCode] = useState("");
   const [chat, setChat] = useState("");
   const [multiBlindSolved, setMultiBlindSolved] = useState(0);
+  const [devicesOpen, setDevicesOpen] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [removalTarget, setRemovalTarget] = useState<RemovalTarget | null>(
@@ -350,6 +351,7 @@ export default function Rooms() {
   const deleteCurrentRoom = () => setConfirmDelete(true);
   const playerCount = room.members.filter(member => member.role === "player").length;
   const submittedCount = room.players.filter(player => player.currentResult).length;
+  const roomTitle = `${room.room.name} · ${competitionEventLabel(event, language)}`;
   const sidebar = (
     <RoomSidebar
       eventId={event}
@@ -376,7 +378,8 @@ export default function Rooms() {
       submittedCount={submittedCount}
       playerCount={playerCount}
       roundLimit={room.roundLimit}
-      title={`${room.room.name} · ${competitionEventLabel(event, language)}`}
+      title={roomTitle}
+      hideStandings={room.room.status === "finished"}
     />
   );
 
@@ -414,9 +417,11 @@ export default function Rooms() {
             {roomQuery.isFetching ? (
               <RefreshIndicator label={t("rooms.refreshing")} />
             ) : null}
-            <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold leading-none tracking-wide bg-surface-3 text-ink">
-              {t("rooms.spectatorCount", { count: room.onlineSpectatorCount })}
-            </span>
+            {room.onlineSpectatorCount ? (
+              <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold leading-none tracking-wide bg-surface-3 text-ink">
+                {t("rooms.spectatorCount", { count: room.onlineSpectatorCount })}
+              </span>
+            ) : null}
           </div>
           <div className="flex flex-wrap gap-2">
             {active && room.canStartRound && !draft && (room.roundLimit === null || active.sequence < room.roundLimit) ? (
@@ -441,6 +446,16 @@ export default function Rooms() {
                       void copyInvite.run();
                     }}
                   />
+                  {active && !isMultiBlind && !room.isSpectator ? (
+                    <OptionsRow
+                      icon={<Bluetooth aria-hidden="true" />}
+                      label={t("rooms.round.devices")}
+                      onClick={() => {
+                        close();
+                        setDevicesOpen(value => !value);
+                      }}
+                    />
+                  ) : null}
                   {room.room.status !== "finished" ? (
                     <OptionsRow
                       icon={<UserPlus aria-hidden="true" />}
@@ -528,6 +543,7 @@ export default function Rooms() {
               onMultiBlindSolvedChange={setMultiBlindSolved}
               onComplete={onComplete}
               draft={draft}
+              devicesOpen={devicesOpen}
               roundResults={sortRoundResults(room.players).map(player => ({
                 accountId: player.accountId,
                 name: player.displayName,
@@ -571,12 +587,12 @@ export default function Rooms() {
               playerCount={playerCount}
             />
             {room.room.status === "finished" && room.standings.length ? (
-              <FinalStandings eventId={event} standings={room.standings} accountId={accountId} className={showSidebar ? "lg:hidden" : undefined} />
+              <FinalStandings eventId={event} standings={room.standings} accountId={accountId} title={roomTitle} />
             ) : null}
           </section>
           {showSidebar ? <aside className="col-span-12 hidden lg:col-span-4 lg:block">{sidebar}</aside> : null}
         </div>
-        <RoomSidebarSheet submittedCount={submittedCount} playerCount={playerCount}>
+        <RoomSidebarSheet submittedCount={submittedCount} playerCount={playerCount} finished={room.room.status === "finished"}>
           {sidebar}
         </RoomSidebarSheet>
         {message ? (
