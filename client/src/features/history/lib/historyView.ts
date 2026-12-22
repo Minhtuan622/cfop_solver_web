@@ -17,7 +17,12 @@ export type HistoryFilter = {
   eventFilter: "all" | TimerEventId;
   /** "all" hoặc id phiên (kể cả "default"). Thiếu nghĩa là mọi phiên. */
   sessionFilter?: string;
+  /** Chỉ giữ các lượt trong chừng này ngày gần nhất; thiếu hoặc "all" là mọi lúc. */
+  rangeDays?: HistoryRange;
 };
+
+export const HISTORY_RANGES = [7, 30, 90, 365] as const;
+export type HistoryRange = "all" | (typeof HISTORY_RANGES)[number];
 
 export function average(values: number[]) {
   return values.length
@@ -33,20 +38,21 @@ export function historyTags(entries: SolveHistoryEntry[]) {
 
 export function filterHistory(
   entries: SolveHistoryEntry[],
-  { query, tag, eventFilter, sessionFilter = "all" }: HistoryFilter,
-  sessions: readonly SolveSession[] = []
+  { query, tag, eventFilter, sessionFilter = "all", rangeDays = "all" }: HistoryFilter,
+  sessions: readonly SolveSession[] = [],
+  now = Date.now()
 ) {
-  return entries.filter(item => {
-    const haystack =
-      `${item.input} ${item.multiBlindScrambles?.join(" ") ?? ""} ${item.note} ${item.tags.join(" ")}`.toLocaleLowerCase();
-    return (
-      (eventFilter === "all" ||
-        normalizeTimerEventId(item.eventId) === eventFilter) &&
-      (tag === "all" || item.tags.includes(tag)) &&
-      (sessionFilter === "all" || entrySessionId(item, sessions) === sessionFilter) &&
-      (!query.trim() || haystack.includes(query.trim().toLocaleLowerCase()))
-    );
-  });
+  const needle = query.trim().toLocaleLowerCase();
+  const since = rangeDays === "all" ? Number.NEGATIVE_INFINITY : now - rangeDays * 86_400_000;
+  // Điều kiện rẻ trước; chuỗi để tìm chỉ ghép khi có từ khoá, để lịch sử cả chục nghìn lượt lọc vẫn nhanh.
+  return entries.filter(item =>
+    item.createdAt >= since &&
+    (eventFilter === "all" || normalizeTimerEventId(item.eventId) === eventFilter) &&
+    (tag === "all" || item.tags.includes(tag)) &&
+    (sessionFilter === "all" || entrySessionId(item, sessions) === sessionFilter) &&
+    (!needle ||
+      `${item.input} ${item.multiBlindScrambles?.join(" ") ?? ""} ${item.note} ${item.tags.join(" ")}`.toLocaleLowerCase().includes(needle))
+  );
 }
 
 export function validTimes(entries: SolveHistoryEntry[]) {

@@ -7,7 +7,7 @@ import {
   type TimerEventId,
 } from "@/lib/timerEvents";
 import { DEFAULT_SESSION_ID, type SolveSession } from "@/lib/solveSessions";
-import type { HistoryFilter } from "../lib/historyView";
+import { HISTORY_RANGES, type HistoryFilter, type HistoryRange } from "../lib/historyView";
 
 export function HistoryFilters({
   filter,
@@ -25,7 +25,9 @@ export function HistoryFilters({
 }) {
   const { language, t } = useLanguage();
   const sessionFilter = filter.sessionFilter ?? "all";
+  const rangeDays = filter.rangeDays ?? "all";
   const activeCount =
+    Number(rangeDays !== "all") +
     Number(filter.eventFilter !== "all") +
     Number(sessionFilter !== "all") +
     Number(filter.tag !== "all");
@@ -41,8 +43,24 @@ export function HistoryFilters({
       searchLabel={t("history.searchLabel")}
       inputId="history-search"
       activeCount={activeCount}
-      onReset={() => onChange({ eventFilter: "all", sessionFilter: "all", tag: "all" })}
+      onReset={() => onChange({ eventFilter: "all", sessionFilter: "all", tag: "all", rangeDays: "all" })}
     >
+      <Select
+        id="history-range-filter"
+        aria-label={t("history.rangeFilterLabel")}
+        className={selectClass}
+        value={String(rangeDays)}
+        onChange={event =>
+          onChange({ rangeDays: (event.target.value === "all" ? "all" : Number(event.target.value)) as HistoryRange })
+        }
+      >
+        <option value="all">{t("history.rangeAll")}</option>
+        {HISTORY_RANGES.map(days => (
+          <option key={days} value={String(days)}>
+            {days === 365 ? t("history.rangeYear") : t("history.rangeDays", { days })}
+          </option>
+        ))}
+      </Select>
       <Select
         id="history-event-filter"
         aria-label={t("history.eventFilterLabel")}
