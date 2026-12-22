@@ -280,14 +280,16 @@ export default function Daily() {
                 </div>
               </div>
             ) : (
-              <>
-                {friendsLead ? (
-                  <p className="m-0 mb-3 text-xs text-muted">
+              <SolveTimer
+                key={eventId}
+                onComplete={onComplete}
+                fillOnPhone
+                header={friendsLead ? (
+                  <p className="m-0 text-xs text-muted">
                     {t("daily.friendsToday", { count: friendsSolved.length, name: friendsLead.displayName, time: resultLabel(friendsLead.elapsedMs, friendsLead.penalty) })}
                   </p>
-                ) : null}
-                <SolveTimer key={eventId} onComplete={onComplete} fillOnPhone />
-              </>
+                ) : undefined}
+              />
             )}
             {error ? (
               <div role="alert" className="mt-3 rounded-panel bg-danger-soft px-4 py-3 text-sm text-ink">
