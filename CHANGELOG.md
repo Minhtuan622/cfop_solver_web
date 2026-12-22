@@ -441,3 +441,6 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Lịch giải WCA không còn nội dung nhảy khi đang tải, và máy chủ lỗi chỉ hiện một thông báo.
 - Trang chủ trên điện thoại: hàng số liệu giữ một dòng.
 
+
+## Đợt 103 (#433, 22/12)
+- Học, Thư viện, Luyện: soát trợ năng (tương phản sáng và tối, tên cho trình đọc màn hình, nút đủ 44px) không thấy lỗi; thêm test trình duyệt để giữ như vậy.
