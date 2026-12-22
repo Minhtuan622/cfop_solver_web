@@ -1,5 +1,5 @@
 import { useLanguage } from "@/contexts/LanguageContext";
-import { effectiveTime, formatSolveTime, type SolveHistoryEntry } from "@/lib/solveHistory";
+import { effectiveTime, formatSolveTime, isFmcEntry, type SolveHistoryEntry } from "@/lib/solveHistory";
 import { normalizeTimerEventId, timerEventLabel, type TimerEventId } from "@/lib/timerEvents";
 import { cn } from "@/lib/utils";
 
@@ -23,6 +23,9 @@ export function ProfilePbList({
     const id = normalizeTimerEventId(entry.eventId);
     if (time < (best.get(id) ?? Infinity)) best.set(id, time);
   }
+  const totalMs = entries.reduce((sum, entry) => sum + (isFmcEntry(entry) ? 0 : entry.elapsedMs), 0);
+  const hours = Math.floor(totalMs / 3_600_000);
+  const minutes = Math.floor((totalMs % 3_600_000) / 60_000);
   return (
     <section className="rounded-card bg-surface p-4 sm:p-5" aria-label={t("profile.pbList")}>
       <h2 className="m-0 mb-2 text-sm font-semibold">{t("profile.pbList")}</h2>
@@ -47,6 +50,7 @@ export function ProfilePbList({
           );
         })}
       </ul>
+      <p className="m-0 mt-3 text-xs text-muted">{t("profile.totalSolving", { count: entries.length, hours, minutes })}</p>
     </section>
   );
 }

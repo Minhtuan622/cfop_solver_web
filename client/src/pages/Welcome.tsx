@@ -31,6 +31,7 @@ import { effectiveTime, formatSolveTime, readSolveHistory } from "@/lib/solveHis
 import { rollingAverage } from "@/lib/timerRecords";
 import { DEFAULT_TIMER_EVENT, normalizeTimerEventId, timerEventLabel } from "@/lib/timerEvents";
 import { pickStatsEvent, statsEvents } from "@/lib/statsEvent";
+import { readDailyGoal } from "@/features/timer/lib/dailyGoal";
 import { dailyDigest } from "@/features/timer/lib/dailyDigest";
 import { nextLesson, readLearnProgress } from "@/features/learn/lib/progress";
 import { lessonsOfTrack } from "@/features/learn/lib/curriculum";
@@ -78,6 +79,9 @@ export default function Welcome() {
       best: valid.length ? Math.min(...valid) : null,
       ao5: entries.length >= 5 ? rollingAverage(entries.slice(0, 5)) : null,
       streak: dailyDigest(entries).streak,
+      // Mục tiêu ngày đếm mọi loại Rubik, như ở trang Bấm giờ.
+      today: dailyDigest(all).todayCount,
+      goal: readDailyGoal(),
     };
   }, []);
   const learn = useMemo(() => {
@@ -168,6 +172,7 @@ export default function Welcome() {
     { label: t("welcome.stat.best"), value: stats.best === null ? null : formatSolveTime(stats.best).replace(/^00:/, "") },
     { label: "Ao5", value: stats.ao5 === null ? null : formatSolveTime(stats.ao5).replace(/^00:/, "") },
     { label: t("welcome.stat.streak"), value: stats.streak ? t("welcome.stat.days", { count: stats.streak }) : null },
+    { label: t("welcome.stat.today"), value: stats.goal ? `${stats.today}/${stats.goal}` : stats.today ? String(stats.today) : null },
   ].filter((item): item is { label: string; value: string } => item.value !== null);
 
   const welcomeLayout: PageLayoutOptions = {
@@ -210,11 +215,11 @@ export default function Welcome() {
           <p className="m-0 mb-1 text-xs font-semibold text-muted lg:landscape:mt-8 short:mt-4">{timerEventLabel(stats.event, language)}</p>
         ) : null}
         {!showStats ? null : statItems.length ? (
-          <dl className="grid lg:landscape:mt-8 short:mt-4 max-w-lg grid-cols-3 gap-4 sm:gap-8 sm:portrait:gap-6">
+          <dl className="grid lg:landscape:mt-8 short:mt-4 max-w-lg auto-cols-fr grid-flow-col gap-4 sm:gap-8 sm:portrait:gap-6">
             {statItems.map(item => (
               <div key={item.label}>
                 <dt className="text-xs font-semibold text-muted">{item.label}</dt>
-                <dd className="m-0 mt-1 font-display text-2xl font-bold tabular-nums tracking-tight text-ink sm:text-4xl sm:portrait:text-3xl short:!text-2xl">{item.value}</dd>
+                <dd className="m-0 mt-1 whitespace-nowrap font-display text-2xl font-bold tabular-nums tracking-tight text-ink sm:text-4xl sm:portrait:text-3xl short:!text-2xl">{item.value}</dd>
               </div>
             ))}
           </dl>

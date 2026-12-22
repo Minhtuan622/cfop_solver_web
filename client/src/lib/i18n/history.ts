@@ -28,6 +28,8 @@ export const historyWords: Dictionary = {
   "history.bulkSession.done": ["Đã chuyển {count} lượt", "Moved {count} solve(s)"],
   "history.bulkSession.none": ["Không có lượt nào cần chuyển", "No solve needed moving"],
   "history.exportCsvSelected": ["Xuất CSV ({count} lượt đã chọn)", "Export CSV ({count} selected solves)"],
+  "history.copySelected": ["Sao chép lượt đã chọn", "Copy selected solves"],
+  "history.copiedMany": ["Đã sao chép {count} lượt", "Copied {count} solve(s)"],
   "history.copySolve": ["Sao chép", "Copy"],
   "history.copied": ["Đã sao chép lượt giải", "Solve copied"],
   "history.copyFailed": ["Không sao chép được", "Could not copy"],

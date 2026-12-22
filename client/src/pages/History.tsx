@@ -1,9 +1,10 @@
 import { toast } from "sonner";
 import { SOLVE_HISTORY_RESTORED_EVENT } from "@/lib/solveHistoryEvents";
-import { Download, FileDown, FileUp, Flag, Layers, Tag, Trash2 } from "@/components/ui/Icon";
+import { Copy, Download, FileDown, FileUp, Flag, Layers, Tag, Trash2 } from "@/components/ui/Icon";
 import { BulkTagDialog } from "@/features/history/components/BulkTagDialog";
 import { BulkPenaltyDialog } from "@/features/history/components/BulkPenaltyDialog";
 import { selectionSummary } from "@/features/history/lib/selectionSummary";
+import { solveListText } from "@/features/history/lib/solveText";
 import { BulkSessionDialog } from "@/features/history/components/BulkSessionDialog";
 import { SOLVE_HISTORY_LIMIT } from "@shared/solveHistoryLimits";
 import { PageOptions, type PageLayoutOptions } from "@/components/common/PageOptions";
@@ -251,6 +252,13 @@ export default function History() {
         summary.dnf ? `DNF ${summary.dnf}` : "",
       ].filter(Boolean).join(" · ")
     : "";
+  const copySelected = () => {
+    const text = solveListText(entries.filter(entry => selectedIds.has(entry.id)), summaryText);
+    void Promise.resolve(navigator.clipboard?.writeText(text) ?? Promise.reject()).then(
+      () => toast(t("history.copiedMany", { count: selectedIds.size })),
+      () => toast(t("history.copyFailed")),
+    );
+  };
   /** Đang chọn lượt nào thì CSV chỉ xuất các lượt đó; không thì xuất theo bộ lọc. */
   const exportedEntries = selectedIds.size ? entries.filter(entry => selectedIds.has(entry.id)) : filtered;
   const exportCsv = () =>
@@ -477,6 +485,16 @@ export default function History() {
                     }}
                     className="inline-flex h-9 w-9 items-center justify-center rounded-full text-ink transition hover:bg-surface-3 disabled:cursor-not-allowed disabled:opacity-40"
                   />
+                  <IconButton
+                    label={t("history.copySelected")}
+                    icon={<Copy className="text-base" />}
+                    disabled={!selectedIds.size}
+                    onClick={() => {
+                      setToolsOpen(false);
+                      copySelected();
+                    }}
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-full text-ink transition hover:bg-surface-3 disabled:cursor-not-allowed disabled:opacity-40"
+                  />
                   {selectionSessions.length ? (
                     <IconButton
                       label={t("history.bulkSession.title")}
@@ -581,6 +599,13 @@ export default function History() {
                       icon={<Flag className="text-base" />}
                       disabled={!selectedIds.size}
                       onClick={() => setBulkPenaltyOpen(true)}
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-full text-ink transition hover:bg-surface-3 disabled:cursor-not-allowed disabled:opacity-40"
+                    />
+                    <IconButton
+                      label={t("history.copySelected")}
+                      icon={<Copy className="text-base" />}
+                      disabled={!selectedIds.size}
+                      onClick={copySelected}
                       className="inline-flex h-9 w-9 items-center justify-center rounded-full text-ink transition hover:bg-surface-3 disabled:cursor-not-allowed disabled:opacity-40"
                     />
                     {selectionSessions.length ? (
