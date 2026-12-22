@@ -54,8 +54,8 @@ export function WcaCompetitionRow({
         featured ? "bg-success-soft" : "bg-surface hover:bg-surface-2/70"
       )}
     >
-      <div className={cn("flex w-14 shrink-0 flex-col items-center justify-center rounded-xl px-1 py-2 text-center", featured ? "bg-surface" : "bg-surface-2")}>
-        <span className="text-lg font-bold leading-none tabular-nums text-ink">
+      <div className={cn("flex w-16 shrink-0 flex-col items-center justify-center rounded-xl px-1 py-2 text-center", featured ? "bg-surface" : "bg-surface-2")}>
+        <span className="whitespace-nowrap text-lg font-bold leading-none tabular-nums text-ink">
           {range.days}
         </span>
         <span className="mt-1 text-xs font-semibold leading-tight text-muted">

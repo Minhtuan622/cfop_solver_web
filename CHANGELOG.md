@@ -471,3 +471,29 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 ## Đợt 90 (22/12)
 
 - Trang Luyện ghi nhớ BLD: máy tính đưa tiêu đề sang cột trái nên thấy ngay bảng tô và nút "Tạo ghi nhớ 3-Style"; điện thoại bỏ tiêu đề lớn, nút chính nằm ngay dưới bảng tô.
+
+## Đợt 93 (22/12)
+
+- Giải Rubik, bước Nhập khối trên máy tính: bảng tô bên trái, nút "Giải khối của tôi" và các nút phụ ở cột phải nên không phải cuộn.
+
+## Đợt 112 (#443, 22/12)
+- Thư viện: các nhóm case thành ô nhỏ với hình to hơn (máy tính 8 cột, điện thoại 4 cột), cả trang cuộn chung thay vì cuộn trong khung.
+
+## Đợt 116 (22/12)
+
+- Lịch giải: ngày nhiều hôm như 22–23 không còn gãy làm hai dòng.
+- Trang giải: sáng ngày thi đầu tiên đã báo đang diễn ra và có nút xem trực tiếp (trước đây phải đợi tới 7 giờ).
+- Trang giải: bỏ nút xem trực tiếp và liên kết Trang WCA bị lặp ở cột bên.
+
+## Đợt 120 (22/12)
+
+- Trang giải đã bắt đầu: đầu trang chỉ còn tên, ngày và nút để thấy kết quả ngay; địa điểm, lệ phí, đăng ký và các môn nằm ở mục Thông tin.
+
+## Đợt 124 (22/12)
+
+- Kết quả trực tiếp toàn màn hình: trên laptop, máy tính bảng và điện thoại ngang các lượt giải không còn đè chồng lên nhau, bảng tự thu nhỏ cho vừa màn.
+
+## Đợt 115 (#448, 22/12)
+- Thông báo nổi dùng đúng màu của web (trước hiện nền trắng hoặc đen mặc định), nút Hoàn tác tròn theo màu chính.
+- Lịch ôn: mục tiêu mỗi ngày là một ô chọn thay cho hàng nút, và hiện đúng mục tiêu đang đặt.
+- Bảng công thức: nút In có biểu tượng máy in thay cho dấu tích.

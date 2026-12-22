@@ -57,6 +57,8 @@ export type SolverInputPanelProps = {
   cameraProminent?: boolean;
   /** Trang ghi nhớ BLD: bỏ tiêu đề thẻ, khối đúng thì không báo, nút chính nằm ngay dưới bảng tô. */
   focused?: boolean;
+  /** Máy tính, chế độ tô màu: bảng tô bên trái, trạng thái và các nút ở cột phải để không phải cuộn. */
+  split?: boolean;
   /** Điện thoại: hiện bàn phím nước xoay R U F L D B dưới ô scramble (chỉ khối 3×3). */
   moveKeypad?: boolean;
   /**
@@ -100,6 +102,7 @@ export function SolverInputPanel({
   moveKeypad = false,
   compactMenu,
   focused = false,
+  split = false,
 }: SolverInputPanelProps) {
   const { t } = useLanguage();
   const [cameraOpen, setCameraOpen] = useState(false);
@@ -141,7 +144,8 @@ export function SolverInputPanel({
       />
       )}
 
-      <div className={cn("px-4 pb-4 sm:px-6 sm:pb-6", compact && "pt-4", focused && "pt-4 sm:pt-6")}>
+      <div className={cn("px-4 pb-4 sm:px-6 sm:pb-6", compact && "pt-4", focused && "pt-4 sm:pt-6",
+        split && mode === "state" && "lg:grid lg:grid-cols-[minmax(0,1fr)_17rem] lg:grid-rows-[repeat(5,auto)_1fr] lg:items-start lg:gap-x-8 lg:[&>*]:col-start-2 lg:[&>*]:!mt-0 lg:[&>*]:mb-3 lg:[&>[data-net]]:col-start-1 lg:[&>[data-net]]:row-span-6 lg:[&>[data-net]]:row-start-1 lg:[&>button]:-order-1")}>
         {solving ? (
           <p className="mt-0 mb-4 text-sm text-muted">
             <strong className="text-ink">Buffer UF (C)</strong> · UBL (A)
@@ -220,7 +224,7 @@ export function SolverInputPanel({
           </div>
         ) : (
           <>
-            {statePainter}
+            <div data-net>{statePainter}</div>
             {focused && !loading ? solveStateButton : null}
             <div className={cn("mt-3 sm:mt-4", focused && stateValidation?.valid && "hidden")}>
               <StatusFeedback
