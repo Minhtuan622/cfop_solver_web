@@ -290,6 +290,10 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Sang phần giải mới xoay khối cho màu cross đã chọn xuống đáy, kể cả cross trắng.
 - Trang giải: sửa lỗi khối ở bước Làm theo không đúng với các nước hiển thị khi chọn cross khác trắng.
 
+## Đợt 67 (#414, 22/12)
+- Trang giải: khung Tô màu, quét camera và đọc từ Smart cube đều cầm trắng ở trên, xanh lá ở trước.
+- Khối smart cube ở trang Bấm giờ và phần ghi nhớ BLD từ khối tô màu cũng theo đúng cách cầm đó.
+
 ## Đợt 62 (#418, 22/12)
 - Tô màu khối trên điện thoại: nút hoàn tác, làm lại không còn bị cắt mất ở mép phải; ba nút thao tác nằm ở góc trống của hình trải.
 - Giải Rubik và BLD: chưa có lời giải thì không còn thẻ "Chưa có lời giải" trống, máy tính đưa khung nhập vào giữa.

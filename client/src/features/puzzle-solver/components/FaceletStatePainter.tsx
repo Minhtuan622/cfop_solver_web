@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { RoundButton } from "@/components/ui/DesignSystem";
 import { Redo2, RotateCcw, Undo2 } from "@/components/ui/Icon";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { SOLVED_STATE } from "@/components/common/CubeNet";
+import { whiteTopView } from "@/lib/scrambleOrientation";
 import { faceletsToPainting, paintingToFacelets } from "../lib/faceletMap";
 import type { StateModel } from "../lib/puzzleState";
 import { loadStateModel, solvedStatePainting } from "../lib/stateSolve";
@@ -64,9 +66,14 @@ export function FaceletStatePainter({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [canUndo, canRedo, disabled, onUndo, onRedo]);
 
+  // Vẽ và tô theo cách cầm U trắng F xanh; giá trị lưu vẫn ở khung studio của bộ giải.
+  const shown = useMemo(
+    () => whiteTopView(value.length === 54 ? value : SOLVED_STATE),
+    [value]
+  );
   const painting = useMemo(
-    () => (model ? faceletsToPainting(model, value) : {}),
-    [model, value]
+    () => (model ? faceletsToPainting(model, shown) : {}),
+    [model, shown]
   );
 
   const reset = () => {
@@ -85,7 +92,9 @@ export function FaceletStatePainter({
         kpuzzleId="3x3x3"
         model={model}
         painting={painting}
-        onChange={next => onChange(paintingToFacelets(model, next, value))}
+        onChange={next =>
+          onChange(whiteTopView(paintingToFacelets(model, next, shown)))
+        }
         brush={brush}
         onBrushChange={setBrush}
         onReset={reset}
