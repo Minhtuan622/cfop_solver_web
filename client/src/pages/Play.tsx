@@ -108,9 +108,7 @@ export default function PlayPage() {
   const [inspectionEnabled, setInspectionEnabled] = useState(true);
   const [entries, setEntries] = useState<PlayHistoryEntry[]>(() => readPlayHistory());
   const [clearOpen, setClearOpen] = useState(false);
-  const [keysOpen, setKeysOpen] = useState(
-    () => typeof window === "undefined" || !window.matchMedia?.("(max-width: 1023px)").matches
-  );
+  const [keysOpen, setKeysOpen] = useState(false);
   const [padOpen, setPadOpen] = useState(false);
   /** Điện thoại: số nước, lịch sử và phím tắt gom sau nút ⋯; màn chính chỉ còn khối và bàn nút; chế độ, loại khối cũng nằm trong bảng Tùy chọn. */
   const layoutPrefs = useLayoutPrefs("play", PLAY_LAYOUT_BLOCKS);

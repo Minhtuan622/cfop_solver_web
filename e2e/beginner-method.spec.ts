@@ -8,7 +8,6 @@ test("phương pháp cơ bản giải scramble theo giai đoạn", async ({ page
   );
   await page.goto("/learn/solve");
   await page.getByRole("button", { name: /Cơ bản \(từng tầng\)/ }).click();
-  await page.getByRole("button", { name: "Tiếp tục" }).click();
   await page.getByRole("button", { name: "Ký hiệu scramble" }).click();
   await page.locator("#home-scramble").fill("R U R' U' F2 L D2 B' R2 U L' F");
   await page.getByRole("button", { name: /Giải khối của tôi/ }).click();
