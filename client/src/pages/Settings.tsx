@@ -134,7 +134,7 @@ export default function Settings() {
             <RotateCcw className="text-base mr-1" />
             {t("settings.restoreDefaults")}
           </Button>
-          <Link href="/history?backup" className="px-3 py-1.5 text-xs font-medium text-primary hover:underline">
+          <Link href="/history?backup" className="inline-flex items-center px-3 py-1.5 coarse:min-h-11 text-xs font-medium text-primary hover:underline">
             {t("settings.backupLink")}
           </Link>
           </div>
