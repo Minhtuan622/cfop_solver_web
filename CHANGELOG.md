@@ -239,9 +239,6 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Trang chủ: bỏ câu mô tả không đúng với lưới ô.
 - Máy tính bảng: nút tin nhắn và thông báo không còn đè lên menu.
 
-## Đợt 58 (#410, 22/12)
-- Bỏ các hàng nút kiểu menu; chế độ, tab và loại Rubik được chọn trong nút Tùy chọn hoặc ô chọn.
-- Khung Rubik ảo được thiết kế lại: tiêu đề, số nước và các nút nằm gọn trong một thẻ.
 
 ## Đợt 52 (#405, 22/12)
 - Phòng thi: đang ở tab khác mà chủ phòng mở lượt mới thì tiêu đề tab báo "Lượt mới".
@@ -271,3 +268,11 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Giải Rubik: bấm thẻ phương pháp là sang bước nhập luôn, bỏ nút "Tiếp tục".
 - Cài đặt: trên điện thoại và máy tính bảng chọn mục bằng một menu; trên máy tính cột menu gọn hơn và giải thích "Mở đầu" ngắn lại.
 - Rubik ảo: bảng phím tắt gập sẵn.
+
+## Đợt 58 (#410, 22/12)
+- Bỏ các hàng nút kiểu menu; chế độ, tab và loại Rubik được chọn trong nút Tùy chọn hoặc ô chọn.
+- Khung Rubik ảo được thiết kế lại: tiêu đề, số nước và các nút nằm gọn trong một thẻ.
+
+## Đợt 59 (#412, 22/12)
+
+- Trang giải: khối 2D và 3D giờ xoay đúng màu cross đã chọn xuống đáy (trước đó luôn để vàng ở trên dù chọn cross Vàng, Đỏ, Cam...).

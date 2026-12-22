@@ -48,6 +48,7 @@ import { stateFromScramble } from "@/lib/fastCube";
 import { SmartCubeStateButton } from "@/features/timer";
 import {
   heldNotationResult,
+  heldSolutionSetup,
   orientForCross,
   scrambledState,
   solutionSetupRotation,
@@ -60,7 +61,6 @@ import {
   FaceletStatePainter,
   OtherPuzzleSolver,
   SolutionStage,
-  invertAlgorithm,
   PuzzleKindPicker,
   ShareLinkButton,
   buildShareUrl,
@@ -530,7 +530,7 @@ export default function Home() {
     [result, bldMoves]
   );
   const stageSetup = result
-    ? invertAlgorithm(stageMoves.join(" "))
+    ? heldSolutionSetup(stageMoves, crossColor)
     : mode === "scramble"
       ? savedScramble
       : "";
