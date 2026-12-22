@@ -328,3 +328,7 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Lịch ôn không có case nào thì hiện một dòng, bỏ dãy bảy ô số 0.
 - Thẻ luyện bỏ dòng "Dừng timer để tự đánh giá"; chữ "hàng đợi" đổi thành "chờ học".
 - Ô tìm trong danh mục ghi ngắn "Tìm case" nên không bị cắt chữ.
+
+## Đợt 95 (22/12)
+- ZBLL: đủ 472 case (trước chỉ 355 thế, nhiều tên trùng một thế); 117 thế còn thiếu được thêm công thức.
+- ZBLL: các dòng trùng thành "Công thức khác" của cùng case, xem trong bảng xem trước; tiến độ đã học theo mã cũ được chuyển sang case giữ lại.

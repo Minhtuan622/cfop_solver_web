@@ -138,7 +138,7 @@ export function CatalogExplorer({
   const needle = query.trim().toLowerCase();
   const matchesQuery = (item: CatalogExplorerCase) =>
     !needle ||
-    `${item.id} ${item.name ?? ""} ${item.group} ${item.algorithm}`
+    `${item.id} ${item.name ?? ""} ${item.group} ${item.algorithm} ${item.searchText ?? ""}`
       .toLowerCase()
       .includes(needle);
   const isUnmastered = (item: CatalogExplorerCase) =>

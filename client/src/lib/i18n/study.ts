@@ -536,6 +536,7 @@ export const studyWords: Dictionary = {
     "Bắt đầu từ khối đã giải (trắng U, xanh lá F), làm chuỗi này rồi giải trường hợp.",
     "Start from a solved puzzle (white on top, green in front), apply this sequence, then solve the case.",
   ],
+  "study.otherAlgorithms": ["Công thức khác", "Other algorithms"],
   "caseScramble.copy": ["Sao chép scramble", "Copy scramble"],
   "caseScramble.copied": ["Đã sao chép", "Copied"],
   "caseScramble.manual": ["Sao chép scramble này:", "Copy this scramble:"],
