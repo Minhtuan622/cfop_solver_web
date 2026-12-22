@@ -90,7 +90,7 @@ export const historyWords: Dictionary = {
   "history.bento.todayBest": ["Tốt nhất {time}", "Best {time}"],
   "history.bento.todayEmpty": ["Chưa giải hôm nay", "No solves yet today"],
   "history.metricsLabel": ["Chỉ số lịch sử", "History metrics"],
-  "history.bestSingle": ["Best single", "Best single"],
+  "history.bestSingle": ["Single tốt nhất", "Best single"],
   "history.filteredAverage": ["Trung bình đang lọc", "Filtered average"],
   "history.validSolves": ["Lượt giải hợp lệ", "Valid solves"],
   "history.penalties": ["Phạt", "Penalties"],

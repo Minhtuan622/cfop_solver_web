@@ -114,16 +114,9 @@ export function RoomSidebar({
                 )}
               >
                 <RankMark rank={index + 1} />
-                <span className="min-w-0 flex-1 truncate font-semibold text-ink">{player.displayName}</span>
-                {eventId !== "333mbf" ? (
-                  <span className="shrink-0 text-right">
-                    <strong className="block tabular-nums text-ink">
-                      {typeof player.score === "number"
-                        ? formatSolveTime(player.score)
-                        : player.score === null
-                          ? "DNF"
-                          : "—"}
-                    </strong>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-semibold text-ink">{player.displayName}</span>
+                  {eventId !== "333mbf" ? (
                     <small className="block text-xs text-muted">
                       {roundLimit === null
                         ? t("rooms.sidebar.freeStanding", {
@@ -136,12 +129,17 @@ export function RoomSidebar({
                             best: player.best ? formatSolveTime(player.best) : "—",
                           })}
                     </small>
-                  </span>
-                ) : (
-                  <strong className="tabular-nums text-ink">
-                    {competitionResultLabel(player.lastResult, eventId, t)}
-                  </strong>
-                )}
+                  ) : null}
+                </span>
+                <strong className="shrink-0 tabular-nums text-ink">
+                  {eventId === "333mbf"
+                    ? competitionResultLabel(player.lastResult, eventId, t)
+                    : typeof player.score === "number"
+                      ? formatSolveTime(player.score)
+                      : player.score === null
+                        ? "DNF"
+                        : "—"}
+                </strong>
               </li>
             ))}
           </ol>

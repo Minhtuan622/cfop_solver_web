@@ -21,7 +21,7 @@ export const wcaWords: Dictionary = {
   "wca.allCountries": ["Tất cả quốc gia", "All countries"],
   "wca.countriesLoading": ["Đang tải…", "Loading…"],
   "wca.search": ["Tìm giải", "Search"],
-  "wca.searchPlaceholder": ["Tìm giải đấu…", "Search events…"],
+  "wca.searchPlaceholder": ["Tìm giải…", "Search…"],
   "wca.resultsCount": ["{count} giải", "{count} competitions"],
   "wca.resultsFiltered": [
     "{shown} trong {total} giải",
