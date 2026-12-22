@@ -126,3 +126,8 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Ôn case trên máy tính: phím 1–4 để chấm, H xem công thức, N đổi case.
 - Ôn case: chấm nhầm thì bấm Hoàn tác.
 - Lộ trình học: bài kiểm tra ký hiệu liệt kê lại các nước đã trả lời sai.
+
+## Đợt 33 (#398, 22/12)
+- Kết quả: chuyển các lượt đã chọn sang một phiên, có Hoàn tác.
+- Kết quả: đang chọn lượt nào thì Xuất CSV chỉ xuất các lượt đó.
+- Kết quả: nút Sao chép trong chi tiết lượt giải, chép thời gian kèm scramble.
