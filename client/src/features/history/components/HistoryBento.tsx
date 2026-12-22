@@ -6,7 +6,8 @@ import { recordJourney } from "../lib/recordJourney";
 import { solveHours } from "../lib/solveHours";
 import { practiceCalendar } from "../lib/practiceCalendar";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { effectiveTime, formatSolveTime, type SolveHistoryEntry } from "@/lib/solveHistory";
+import { effectiveTime, type SolveHistoryEntry } from "@/lib/solveHistory";
+import { formatShortSolveTime } from "@/lib/formatShortSolveTime";
 import { cn } from "@/lib/utils";
 import { average, isSameDay, type HistoryTrendPoint } from "../lib/historyView";
 import { HistoryTrendChart } from "./HistoryTrendChart";
@@ -45,10 +46,6 @@ const BINS = 9;
 const tile = "min-w-0 rounded-card p-5 sm:p-6";
 const labelClass = "m-0 text-xs font-semibold";
 const bigNumber = "m-0 mt-2 font-display font-bold tabular-nums tracking-tight";
-
-function short(ms: number) {
-  return formatSolveTime(ms).replace(/^00:/, "");
-}
 
 function distribution(valid: number[]) {
   if (valid.length < 5) return null;
@@ -145,11 +142,11 @@ export function HistoryBento({
       />
       <div className={cn(tile, "bg-ink text-canvas", span.stat)}>
         <p className={cn(labelClass, "text-canvas/75")}>{t("history.bestSingle")}</p>
-        <p className={cn(bigNumber, "text-3xl sm:text-4xl lg:text-2xl xl:text-3xl 2xl:text-4xl")}>{best === null ? "—" : short(best)}</p>
+        <p className={cn(bigNumber, "text-3xl sm:text-4xl lg:text-2xl xl:text-3xl 2xl:text-4xl")}>{best === null ? "—" : formatShortSolveTime(best)}</p>
       </div>
       <div className={cn(tile, "bg-surface", span.stat)}>
         <p className={cn(labelClass, "text-muted")}>{t("history.filteredAverage")}</p>
-        <p className={cn(bigNumber, "text-3xl text-ink sm:text-4xl lg:text-2xl xl:text-3xl 2xl:text-4xl")}>{mean === null ? "—" : short(mean)}</p>
+        <p className={cn(bigNumber, "text-3xl text-ink sm:text-4xl lg:text-2xl xl:text-3xl 2xl:text-4xl")}>{mean === null ? "—" : formatShortSolveTime(mean)}</p>
       </div>
       <div className={cn(tile, "col-span-2 flex items-center justify-between gap-4 bg-tile-yellow text-on-tile-light", narrow ? "lg:col-span-6" : span.half)}>
         <div>
@@ -169,7 +166,7 @@ export function HistoryBento({
         <div className="mt-4 flex items-end justify-between gap-4">
           <p className={cn(bigNumber, "text-4xl sm:text-5xl")}>{t("history.bento.solves", { count: today.length })}</p>
           <p className="m-0 text-right text-sm font-semibold">
-            {todayValid.length ? t("history.bento.todayBest", { time: short(Math.min(...todayValid)) }) : t("history.bento.todayEmpty")}
+            {todayValid.length ? t("history.bento.todayBest", { time: formatShortSolveTime(Math.min(...todayValid)) }) : t("history.bento.todayEmpty")}
           </p>
         </div>
       </div>
@@ -197,7 +194,7 @@ export function HistoryBento({
             )}
           </div>
         </Row>
-        <Row title={t(phases ? "history.bento.phases" : "history.validSolves")} value={phases ? short(phaseTotal) : `${valid.length}/${filtered.length}`}>
+        <Row title={t(phases ? "history.bento.phases" : "history.validSolves")} value={phases ? formatShortSolveTime(phaseTotal) : `${valid.length}/${filtered.length}`}>
           <div className="px-5 pb-5">
             {phases ? (
               <>
@@ -227,7 +224,7 @@ export function HistoryBento({
             )}
           </div>
         </Row>
-        <Row title={t("history.week.title")} value={heads.week === null ? "—" : short(heads.week)}>
+        <Row title={t("history.week.title")} value={heads.week === null ? "—" : formatShortSolveTime(heads.week)}>
           <WeekCompareTile entries={filtered} />
         </Row>
         {subx ? (
@@ -235,7 +232,7 @@ export function HistoryBento({
             <SubXTile entries={filtered} onTargetChange={setChosenTarget} />
           </Row>
         ) : null}
-        <Row title={t("history.records.title")} value={heads.record ? short(heads.record.value) : "—"}>
+        <Row title={t("history.records.title")} value={heads.record ? formatShortSolveTime(heads.record.value) : "—"}>
           <RecordJourneyTile entries={filtered} />
         </Row>
         <Row title={t("history.hours.title")} value={heads.fastestHour === null ? "—" : `${heads.fastestHour}h`}>

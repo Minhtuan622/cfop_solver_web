@@ -14,24 +14,8 @@ import { DeskLayout, type DeskPanel } from "@/components/common/DeskLayout";
 import { recordMarks } from "@/features/history/lib/recordMarks";
 import { statsScope } from "@/features/history/lib/statsScope";
 import { averagesAt, behindBest } from "@/features/history/lib/averagesAt";
-import {
-  deleteSolveHistory,
-  deleteSolveHistoryMany,
-  tagSolveHistoryMany,
-  setSolvePenalties,
-  setSolveSessions,
-  restoreSolveHistory,
-  exportSolveHistory,
-  exportCstimerSolveHistory,
-  importSolveHistory,
-  importCstimerSolveHistory,
-  isFmcEntry,
-  formatSolveTime,
-  readSolveHistory,
-  type SolveHistoryEntry,
-  type SolvePenalty,
-  updateSolveHistory,
-} from "@/lib/solveHistory";
+import { deleteSolveHistory, deleteSolveHistoryMany, tagSolveHistoryMany, setSolvePenalties, setSolveSessions, restoreSolveHistory, exportSolveHistory, exportCstimerSolveHistory, importSolveHistory, importCstimerSolveHistory, isFmcEntry, formatSolveTime, readSolveHistory, type SolveHistoryEntry, type SolvePenalty, updateSolveHistory } from "@/lib/solveHistory";
+import { formatShortSolveTime } from "@/lib/formatShortSolveTime";
 import { EmptyState, IconButton, Switch, pageContainerClass } from "@/components/ui/StudioUI";
 import { Sheet } from "@/components/ui/Sheet";
 import { PageHeader } from "@/components/ui/StudioUI";
@@ -267,7 +251,7 @@ export default function History() {
   const summary = useMemo(() => selectionSummary(entries.filter(entry => selectedIds.has(entry.id))), [entries, selectedIds]);
   const summaryText = summary
     ? [
-        t("history.selection.summary", { mean: formatSolveTime(summary.mean).replace(/^00:/, ""), best: formatSolveTime(summary.best).replace(/^00:/, "") }),
+        t("history.selection.summary", { mean: formatShortSolveTime(summary.mean), best: formatShortSolveTime(summary.best) }),
         summary.dnf ? `DNF ${summary.dnf}` : "",
       ].filter(Boolean).join(" · ")
     : "";

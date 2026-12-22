@@ -3,6 +3,7 @@ import { Select } from "@/components/ui/Select";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { timerEventLabel, type TimerEventId } from "@/lib/timerEvents";
 import { formatSolveTime } from "@/lib/solveHistory";
+import { formatShortSolveTime } from "@/lib/formatShortSolveTime";
 import { meetsAo5Goal } from "../lib/profileProgress";
 
 export function ProfileTimerStats({
@@ -45,8 +46,8 @@ export function ProfileTimerStats({
       <section className="grid grid-cols-2 gap-3 lg:gap-4 xl:grid-cols-4 max-md:gap-2 md:max-lg:grid-cols-4" aria-label={t("profile.statsLabel")}>
         {[
           [t("profile.statSolves", { event: eventName }), String(solveCount), t("profile.statSolvesDetail"), "bg-surface text-ink"],
-          [t("profile.statBest", { event: eventName }), best === null ? "—" : formatSolveTime(best).replace(/^00:/, ""), t("profile.statBestDetail"), "bg-ink text-canvas"],
-          [t("profile.statAo5"), ao5 === null ? "—" : formatSolveTime(ao5).replace(/^00:/, ""), t("profile.statAo5Detail"), "bg-tile-yellow text-on-tile-light"],
+          [t("profile.statBest", { event: eventName }), best === null ? "—" : formatShortSolveTime(best), t("profile.statBestDetail"), "bg-ink text-canvas"],
+          [t("profile.statAo5"), ao5 === null ? "—" : formatShortSolveTime(ao5), t("profile.statAo5Detail"), "bg-tile-yellow text-on-tile-light"],
           [t("profile.statReview"), String(reviewedLastLayer), t("profile.statReviewDetail"), "bg-surface text-ink"],
         ].map(([label, value, detail, tone]) => (
           <div key={label} className={`min-w-0 rounded-card p-5 sm:p-6 xl:p-5 2xl:p-6 max-md:rounded-panel max-md:px-4 max-md:py-3 md:max-lg:p-4 ${tone}`}>
