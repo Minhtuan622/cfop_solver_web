@@ -23,7 +23,10 @@ export function MetricDetailCard({
   onExpand,
   onReplay,
   onAnalyze,
+  hideHeader = false,
 }: {
+  /** Thời gian và nhãn đã nằm ở hàng bấm mở phía trên. */
+  hideHeader?: boolean;
   entry: SolveHistoryEntry;
   exclusion?: "best" | "worst";
   showCubeNet: boolean;
@@ -72,7 +75,7 @@ export function MetricDetailCard({
           </div>
         )}
         <div className="col-span-12">
-          <div className="flex flex-wrap items-start justify-between gap-2">
+          <div className={hideHeader ? "hidden" : "flex flex-wrap items-start justify-between gap-2"}>
             <div>
               <strong className="text-lg">{formatSolveResult(entry)}</strong>
               <small className="block text-muted">

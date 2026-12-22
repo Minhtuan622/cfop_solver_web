@@ -38,12 +38,15 @@ test("chế độ luyện OLL random case, lưu vào phiên luyện riêng và �
 
 test("tạo phiên mới và gộp về Mặc định", async ({ page }) => {
   await page.goto("/timer");
+  await page.getByRole("button", { name: "Tùy chọn" }).click();
+  // Ô chọn phiên trong bảng Tùy chọn (ngoài thanh công cụ còn một ô nữa).
+  const phien = page.getByRole("dialog").getByLabel("Phiên");
   await page.getByRole("button", { name: "Quản lý phiên" }).click();
   await page.getByLabel("Tạo phiên mới").fill("Buổi sáng");
   await page.getByRole("button", { name: "Tạo", exact: true }).click();
-  await expect(page.getByLabel("Phiên")).toContainText("Buổi sáng");
+  await expect(phien).toContainText("Buổi sáng");
   await page.getByRole("button", { name: "Quản lý phiên" }).click();
   await page.getByRole("button", { name: "Gộp và xoá phiên" }).click();
-  await expect(page.getByLabel("Phiên")).toContainText("Mặc định");
-  await expect(page.getByLabel("Phiên")).not.toContainText("Buổi sáng");
+  await expect(phien).toContainText("Mặc định");
+  await expect(phien).not.toContainText("Buổi sáng");
 });
