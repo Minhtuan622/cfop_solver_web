@@ -1,3 +1,4 @@
+import { pickView } from "./helpers/pickView";
 import { expect, test } from "@playwright/test";
 
 test("lane 2×2 trong tab Học thêm: mở, nhóm, chọn case (CLL + PBL)", async ({ page }) => {
@@ -23,7 +24,7 @@ test("lane 2×2 trong tab Học thêm: mở, nhóm, chọn case (CLL + PBL)", as
 
   await page.getByRole("button", { name: /3D/, exact: true }).click();
 
-  await page.getByRole("button", { name: /PBL · 6/, exact: true }).click();
+  await pickView(page, /PBL · 6/);
   await expect(page.getByText("Adj", { exact: true }).first()).toBeVisible();
   await expect(page.getByText("Diag", { exact: true }).first()).toBeVisible();
   await page.getByText("Diag", { exact: true }).first().click();

@@ -1,5 +1,5 @@
+import { ViewPicker, viewGroup } from "@/components/common/ViewPicker";
 import { useState } from "react";
-import { Button } from "@/components/ui/Button";
 import { useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -44,21 +44,10 @@ export function CompetitionExplorer({
   const setSection = setPicked;
   return (
     <section>
-      <div role="tablist" aria-label={t("wcax.explorer")} className="-mx-1 mb-5 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&>*]:shrink-0">
-        {available.map(id => (
-          <Button
-            key={id}
-            type="button"
-            role="tab"
-            aria-selected={section === id}
-            variant={section === id ? "selected" : "secondary"}
-            size="sm"
-            onClick={() => setSection(id)}
-          >
-            {t(`wcax.section.${id}`)}
-          </Button>
-        ))}
-      </div>
+      <ViewPicker
+        className="mb-5"
+        groups={[viewGroup(t("wcax.explorer"), section, available.map(id => ({ value: id, label: t(`wcax.section.${id}`) })), setSection)]}
+      />
       {section === "info" ? info : null}
       {section === "results" ? <CompetitionResultsView competitionId={competitionId} /> : null}
       {section === "psych" ? (

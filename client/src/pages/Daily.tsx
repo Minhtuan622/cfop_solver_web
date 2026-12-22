@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { PuzzleScramblePreview } from "@/components/common/PuzzleScramblePreview";
 import { SolveTimer, type TimerCompletion } from "@/components/common/SolveTimer";
 import { Button, buttonClass } from "@/components/ui/Button";
-import { Check, ChevronDown, ChevronUp, Flame, Trophy } from "@/components/ui/Icon";
+import { ChevronDown, ChevronUp, Flame, Trophy } from "@/components/ui/Icon";
 import { PageOptions, type PageLayoutOptions } from "@/components/common/PageOptions";
 import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
 import { useDeskLayout, type DeskColumn, type DeskPanelDef } from "@/lib/deskLayout";
@@ -416,21 +416,16 @@ export default function Daily() {
             className={boardOpen ? "max-sm:[&>div:first-child]:hidden" : "max-sm:hidden"}
           >
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <div role="tablist" aria-label={t("daily.period")} className="flex gap-2">
-                {(["day", "week"] as const).map(option => (
-                  <Button key={option} role="tab" aria-selected={period === option} variant={period === option ? "selected" : "secondary"} size="sm" type="button" onClick={() => setPeriod(option)}>
-                    {t(option === "day" ? "daily.periodDay" : "daily.periodWeek")}
-                  </Button>
-                ))}
-              </div>
+              <Select aria-label={t("daily.period")} className="min-w-28 flex-1" value={period} onChange={event => setPeriod(event.target.value as typeof period)}>
+                <option value="day">{t("daily.periodDay")}</option>
+                <option value="week">{t("daily.periodWeek")}</option>
+              </Select>
               {signedIn ? (
-                <div role="tablist" aria-label={t("daily.scope")} className="flex gap-2">
-                  {(groups.length ? (["all", "friends", "group"] as const) : (["all", "friends"] as const)).map(option => (
-                    <Button key={option} role="tab" aria-selected={scope === option} variant={scope === option ? "selected" : "secondary"} size="sm" type="button" onClick={() => setScope(option)}>
-                      {t(option === "all" ? "daily.scopeAll" : option === "friends" ? "daily.scopeFriends" : "daily.scopeGroup")}
-                    </Button>
-                  ))}
-                </div>
+                <Select aria-label={t("daily.scope")} className="min-w-28 flex-1" value={scope} onChange={event => setScope(event.target.value as typeof scope)}>
+                  <option value="all">{t("daily.scopeAll")}</option>
+                  <option value="friends">{t("daily.scopeFriends")}</option>
+                  {groups.length ? <option value="group">{t("daily.scopeGroup")}</option> : null}
+                </Select>
               ) : null}
             </div>
             {(period === "day" && pastDays.length) || (signedIn && scope === "group" && groups.length) ? (
@@ -551,10 +546,11 @@ export default function Daily() {
     <div ref={pageRef} className={pageContainerClass("wide", "max-md:pb-2 desk:flex desk:h-full desk:flex-col")}>
       <PageHeader quiet compactOnMobile title={t("daily.title")} description={t("daily.description", { date: today.data?.dateKey ?? "" })} />
 
-      <div className="mb-3 flex items-center gap-3 sm:hidden short:!flex short:mx-auto short:max-w-xl">
+      <div className="mb-3 flex w-full items-center gap-3 sm:mx-auto sm:mb-5 sm:max-w-xl desk:mb-4 desk:shrink-0">
       <label className="block min-w-0 flex-1">
         <span className="sr-only">{t("daily.events")}</span>
         <Select
+          aria-label={t("daily.events")}
           className="rounded-full px-3.5 py-2.5"
           value={eventId}
           onChange={event => {
@@ -584,30 +580,6 @@ export default function Daily() {
           </span>
         </p>
       ) : null}
-      <PageOptions layout={dailyLayout} className="shrink-0" />
-      </div>
-
-      <div className="mb-6 flex items-center justify-center gap-2 max-sm:hidden short:!hidden pad:mb-4 desk:mb-4 desk:shrink-0">
-      {/* Máy tính bảng: một hàng vuốt ngang thay vì hai, ba hàng nút. */}
-      <div role="tablist" aria-label={t("daily.events")} className="flex flex-wrap justify-center gap-2 coarse:min-w-0 coarse:flex-nowrap coarse:justify-start coarse:[&>*]:shrink-0 coarse:overflow-x-auto coarse:scrollbar-none">
-        {DAILY_EVENTS.map(id => (
-          <Button
-            key={id}
-            role="tab"
-            aria-selected={id === eventId}
-            variant={id === eventId ? "selected" : "secondary"}
-            size="sm"
-            type="button"
-            onClick={() => {
-              setEventId(id);
-              setError("");
-            }}
-          >
-            {solvedToday.has(id) ? <Check aria-label={t("daily.doneMark")} /> : null}
-            {timerEventLabel(id as TimerEventId, language)}
-          </Button>
-        ))}
-      </div>
       <PageOptions layout={dailyLayout} className="shrink-0" />
       </div>
 

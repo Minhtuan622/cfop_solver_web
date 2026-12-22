@@ -1,3 +1,4 @@
+import { pickView } from "@/test/pickView";
 import "@testing-library/jest-dom/vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -52,14 +53,14 @@ describe("Learn bố cục tùy chỉnh", () => {
 });
 
 describe("Learn trên máy tính", () => {
-  it("shows one stage at a time and switches with the stage tabs", () => {
+  it("shows one stage at a time and switches stage from the options sheet", () => {
     stubMatchMedia(true);
     render(<LearnPath />);
     const stage0 = translate("vi", "learn.stage.0.title");
     const stage1 = translate("vi", "learn.stage.1.title");
     expect(screen.getByRole("heading", { name: stage0 })).toBeTruthy();
     expect(screen.queryByRole("heading", { name: stage1 })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: translate("vi", "learn.path.stageLabel", { n: 1 }) }));
+    pickView(translate("vi", "learn.path.stageLabel", { n: 1 }));
     expect(screen.getByRole("heading", { name: stage1 })).toBeTruthy();
     expect(screen.queryByRole("heading", { name: stage0 })).toBeNull();
   });

@@ -43,7 +43,7 @@ afterEach(cleanup);
 
 const setLayout = (value: unknown) => localStorage.setItem("cfop-layout-v1", JSON.stringify({ daily: value }));
 const streak = () => screen.queryByRole("region", { name: translate("vi", "daily.streak") });
-const board = () => screen.queryByRole("tablist", { name: translate("vi", "daily.period") });
+const board = () => screen.queryByRole("combobox", { name: translate("vi", "daily.period") });
 
 describe("Daily bố cục tùy chỉnh", () => {
   it("shows the streak and the leaderboard by default", () => {
@@ -94,7 +94,7 @@ describe("Daily lượt chưa nộp và nội dung đã giải", () => {
     mocks.events = [{ eventId: "333", mine: { elapsedMs: 12_340, penalty: "none" } }];
     render(<Daily />);
     expect(screen.getByText(translate("vi", "daily.doneToday", { done: 1, total: 13 }))).toBeInTheDocument();
-    expect(screen.getByLabelText(translate("vi", "daily.doneMark"))).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: translate("vi", "daily.events") })).toHaveTextContent("✓");
     expect(screen.getByRole("button", { name: translate("vi", "daily.copyShort") })).toBeInTheDocument();
   });
 });

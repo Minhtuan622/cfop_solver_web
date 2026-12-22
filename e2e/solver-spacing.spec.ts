@@ -1,9 +1,10 @@
+import { pickInputSource } from "./helpers/pickView";
 import { expect, test } from "@playwright/test";
 
 test("panel nhập scramble không dính các khối", async ({ page }) => {
   await page.goto("/learn/solve");
   await page.getByRole("button", { name: /^3×3 BLD/ }).click();
-  await page.getByRole("button", { name: "Scramble", exact: true }).click();
+  await pickInputSource(page, "Scramble");
 
   const banner = page
     .locator("div.rounded-panel", { hasText: "BUFFER / UF (C)" })
@@ -24,7 +25,7 @@ test("panel nhập scramble không dính các khối", async ({ page }) => {
     12
   );
 
-  await page.getByRole("button", { name: "Trạng thái khối" }).click();
+  await pickInputSource(page, "Trạng thái khối");
   await page.getByText("Dán chuỗi 54 sticker").click();
   const gap = await page
     .locator("details", { hasText: "Dán chuỗi 54 sticker" })

@@ -1,7 +1,5 @@
 import { TIMER_EVENTS, timerEventLabel, type TimerEventId } from "@/lib/timerEvents";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { PillTabs } from "@/components/ui/DesignSystem";
-import { useMediaQuery } from "@/lib/useMediaQuery";
 import { Select } from "@/components/ui/Select";
 import { SearchFilterBar } from "@/components/common/SearchFilterBar";
 
@@ -23,25 +21,22 @@ export function CompetitionLeaderboardFilters({
   idPrefix = "competition",
 }: Props) {
   const { language, t } = useLanguage();
-  const phone = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
   return (
     <SearchFilterBar
       bare
       collapseOnPhone={false}
       className="max-sm:w-full"
     >
-      <PillTabs<CompetitionPeriod>
-        variant="soft"
-        size="sm"
-        fill={phone}
+      <Select
+        id={`${idPrefix}-period`}
+        aria-label={t("competition.filter.periodLabel")}
+        className="sm:w-36"
         value={period}
-        onChange={onPeriodChange}
-        label={t("competition.filter.periodLabel")}
-        options={[
-          { value: "week", label: t("competition.filter.week") },
-          { value: "month", label: t("competition.filter.month") },
-        ]}
-      />
+        onChange={event => onPeriodChange(event.target.value as CompetitionPeriod)}
+      >
+        <option value="week">{t("competition.filter.week")}</option>
+        <option value="month">{t("competition.filter.month")}</option>
+      </Select>
       <Select
         id={`${idPrefix}-event`}
         aria-label={t("competition.filter.eventLabel")}

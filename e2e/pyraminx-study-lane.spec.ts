@@ -1,3 +1,4 @@
+import { pickView } from "./helpers/pickView";
 import { expect, test } from "@playwright/test";
 
 test("lane Pyraminx trong tab Học thêm: mở, nhóm, chọn case (LL + L4E)", async ({ page }) => {
@@ -18,7 +19,7 @@ test("lane Pyraminx trong tab Học thêm: mở, nhóm, chọn case (LL + L4E)",
   await page.getByRole("button", { name: /Xem công thức|Show algorithm/i }).click();
   await expect(page.locator("pre")).toContainText("(R U R') U (R U R')");
 
-  await page.getByRole("button", { name: /Tầng cuối · 5/, exact: true }).click();
+  await pickView(page, /Tầng cuối · 5/);
   await page.getByText("LL", { exact: true }).first().click();
   await expect(page.locator("strong", { hasText: "Last Layer Sune" })).toBeVisible();
 });

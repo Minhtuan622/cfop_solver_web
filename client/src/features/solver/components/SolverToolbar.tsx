@@ -1,5 +1,6 @@
-import { BoxIcon, PencilSquare, Puzzle, Shuffle } from "@/components/ui/Icon";
+import { BoxIcon, Puzzle, Shuffle } from "@/components/ui/Icon";
 import { PillBar, PillGroup } from "@/components/ui/DesignSystem";
+import { Select } from "@/components/ui/Select";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 export type SolverKind = "cfop" | "bld" | "fm";
@@ -56,26 +57,15 @@ export function SolverToolbar({
       </PillBar>
       )}
       {hideMode ? null : (
-      <PillBar>
-        <PillGroup<SolverInputMode>
-          tone="soft"
-          label={t("home.inputLabel")}
+        <Select
+          aria-label={t("home.inputLabel")}
+          className="min-w-44"
           value={mode}
-          onChange={onModeChange}
-          options={[
-            {
-              value: "scramble",
-              label: t("home.modeScramble"),
-              icon: <Shuffle aria-hidden="true" />,
-            },
-            {
-              value: "state",
-              label: t("home.modeState"),
-              icon: <PencilSquare aria-hidden="true" />,
-            },
-          ]}
-        />
-      </PillBar>
+          onChange={event => onModeChange(event.target.value as SolverInputMode)}
+        >
+          <option value="scramble">{t("home.modeScramble")}</option>
+          <option value="state">{t("home.modeState")}</option>
+        </Select>
       )}
       <span className="sr-only" role="status" aria-live="polite">
         {loading ? status : t("home.ready")}

@@ -1,3 +1,4 @@
+import { ViewPicker, viewGroup } from "@/components/common/ViewPicker";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -193,24 +194,11 @@ export default function CommunityGroup() {
         </div>
       ) : (
         <section className="mt-6 sm:mt-8">
-          <div role="tablist" aria-label={t("groups.page.tabs")} className="-mx-1 mb-5 flex gap-2 overflow-x-auto px-1 pb-1 sm:justify-center [scrollbar-width:none] [&>*]:shrink-0">
-            {GROUP_TABS.map(id => (
-              <Button
-                key={id}
-                type="button"
-                role="tab"
-                id={`group-tab-${id}`}
-                aria-selected={tab === id}
-                aria-controls="group-tab-panel"
-                variant={tab === id ? "selected" : "secondary"}
-                size="sm"
-                onClick={() => setTab(id)}
-              >
-                {t(`groups.page.tab.${id}`)}
-              </Button>
-            ))}
-          </div>
-          <div id="group-tab-panel" role="tabpanel" aria-labelledby={`group-tab-${tab}`} className="flex flex-col gap-3 sm:gap-4">
+          <ViewPicker
+            className="mx-auto mb-4 max-w-xl"
+            groups={[viewGroup(t("groups.page.tabs"), tab, GROUP_TABS.map(id => ({ value: id, label: t(`groups.page.tab.${id}`) })), setTab)]}
+          />
+          <div className="flex flex-col gap-3 sm:gap-4">
             {tab === "posts" ? (
               <div className="mx-auto flex w-full max-w-xl flex-col gap-3">
                 <GroupEvents groupId={groupId} groupName={data.name} member={role !== null} />

@@ -20,6 +20,7 @@ export function Cube3DGuide({
   turnDurationMs = 340,
   orbitKeys = false,
   fitStage = false,
+  bare = false,
 }: {
   state: string;
   previousState?: string;
@@ -37,14 +38,16 @@ export function Cube3DGuide({
   surface?: "dark" | "light";
   stageHeight?: number;
   fitStage?: boolean;
+  /** Không vẽ khung riêng: trang đã có thẻ bọc ngoài. */
+  bare?: boolean;
 }) {
   return (
     <div
-      className={`w-full overflow-hidden rounded-card bg-surface ${
-        surface === "light" ? "" : "bg-ink"
+      className={`w-full overflow-hidden rounded-card ${
+        bare ? "" : surface === "light" ? "bg-surface" : "bg-surface bg-ink"
       }`}
     >
-      <div className="p-5 sm:p-6 px-4">
+      <div className={bare ? "" : "p-5 sm:p-6 px-4"}>
         <div className="relative">
           <Suspense
             fallback={

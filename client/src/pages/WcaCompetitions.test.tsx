@@ -1,3 +1,4 @@
+import { viewOptions } from "@/test/pickView";
 import "@testing-library/jest-dom/vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -160,7 +161,7 @@ describe("competitions that already ended", () => {
 describe("the WCA tabs", () => {
   it("has three tabs only", () => {
     render(<WcaCompetitions />);
-    expect(screen.getAllByRole("tab").map(tab => tab.textContent)).toEqual(["Lịch giải", "Bảng xếp hạng", "Luật & đội ngũ"]);
+    expect(viewOptions().map(tab => tab.textContent)).toEqual(["Lịch giải", "Bảng xếp hạng", "Luật & đội ngũ"]);
   });
 
   it("sends old tab links to the tab that now holds them", () => {

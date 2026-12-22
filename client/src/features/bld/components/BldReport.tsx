@@ -1,3 +1,4 @@
+import { Select } from "@/components/ui/Select";
 import { ExternalLink, Link2, ShieldCheck } from "@/components/ui/Icon";
 import { SkeletonList } from "@/components/ui/StudioUI";
 import { useEffect, useMemo, useState } from "react";
@@ -113,21 +114,13 @@ export function BldReport({
           UF / UBL
         </span>
       </div>
-      <div role="tablist" aria-label="3-Style" className="mx-4 flex gap-1 rounded-full bg-surface-2 p-1">
+      <Select aria-label="3-Style" className="mx-4" value={tab} onChange={event => setTab(event.target.value as typeof tab)}>
         {tabs.map(item => (
-          <button
-            key={item.id}
-            type="button"
-            role="tab"
-            aria-selected={tab === item.id}
-            onClick={() => setTab(item.id)}
-            className={`flex-1 whitespace-nowrap rounded-full px-2 py-1.5 text-xs font-semibold transition ${tab === item.id ? "bg-ink text-surface" : "text-muted hover:text-ink"}`}
-          >
-            {item.label}
-            <span className="ml-1 opacity-70">{item.count}</span>
-          </button>
+          <option key={item.id} value={item.id}>
+            {item.label} · {item.count}
+          </option>
         ))}
-      </div>
+      </Select>
       <div className="p-4">
         {tab === "memo" ? (
           <div className="grid grid-cols-1 gap-3">

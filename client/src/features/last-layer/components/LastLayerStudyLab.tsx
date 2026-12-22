@@ -44,7 +44,6 @@ import { PhoneCollapse } from "@/components/common/PhoneCollapse";
 import { StudySchedulePanel } from "./StudySchedulePanel";
 import { StudyToolbar, type StudyLane } from "./StudyToolbar";
 import { StudyHome } from "./StudyHome";
-import { PillTabs } from "@/components/ui/DesignSystem";
 import { PageOptions } from "@/components/common/PageOptions";
 import { OptionsGroup, OptionsRow } from "@/components/common/OptionsSheet";
 import {
@@ -415,18 +414,7 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
     }
   };
 
-  const backupMenu =
-    studyView === "library" && studyLane === "lastLayer" ? (
-      <>
-              <input
-                ref={backupRef}
-                onChange={onImport}
-                accept="application/json,.json"
-                type="file"
-                className="hidden"
-              />
-              <PageOptions>
-                {close => (
+  const backupGroup = (close: () => void) => (
                   <OptionsGroup title={t("study.backupMenu")}>
                     <OptionsRow
                       icon={<FileUp aria-hidden="true" />}
@@ -445,20 +433,29 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
                       }}
                     />
                   </OptionsGroup>
-                )}
-              </PageOptions>
+  );
+
+  const needsBackup = studyView === "library" && studyLane === "lastLayer";
+  const backupInput = needsBackup ? (
+              <input
+                ref={backupRef}
+                onChange={onImport}
+                accept="application/json,.json"
+                type="file"
+                className="hidden"
+              />
+  ) : null;
+
+  const backupMenu =
+    needsBackup ? (
+      <>
+              {backupInput}
+              <PageOptions>{backupGroup}</PageOptions>
             </>
     ) : null;
 
   const body = (
     <>
-      {studyView === "train" ? (
-        <div className="mt-6">
-          <StudyHome onOpenLibrary={() => setStudyView("library")} />
-        </div>
-      ) : (
-        <>
-
       {wide ? null : <StudyToolbar
         lane={studyLane}
         onLaneChange={setStudyLane}
@@ -469,8 +466,18 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
         masteredCount={activeLaneStats?.masteredCount ?? masteredKeys.size}
         catalogCount={activeLaneStats?.catalogCount ?? catalog.length}
         progress={laneProgress}
-      />}
-
+        view={studyView}
+        onViewChange={setStudyView}
+      >
+        {backupMenu ? backupGroup : undefined}
+      </StudyToolbar>}
+      {wide ? null : backupInput}
+      {studyView === "train" ? (
+        <div className="mt-6">
+          <StudyHome onOpenLibrary={() => setStudyView("library")} />
+        </div>
+      ) : (
+        <>
       {studyLane === "lastLayer" ? (
         <>
           {importError ? (
@@ -610,24 +617,6 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
                             : studyLane === "l3t2"
                               ? t("study.description.l3t2")
                               : t("study.description.cfop")
-        }
-        actions={
-          wide ? undefined : (
-          <>
-            <PillTabs<StudyView>
-              variant="soft"
-              size="sm"
-              label={t("study.tabLabel")}
-              value={studyView}
-              onChange={setStudyView}
-              options={[
-                { value: "train", label: t("study.tab.train") },
-                { value: "library", label: t("study.tab.library") },
-              ]}
-            />
-            {backupMenu}
-          </>
-          )
         }
       />
 

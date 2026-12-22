@@ -1,12 +1,11 @@
+import { pickView } from "./helpers/pickView";
 import { expect, test } from "@playwright/test";
 
 test("lane Roux: mở, chọn bộ LSE", async ({ page }) => {
   await page.goto("/learn/review?lane=roux");
   await expect(page.getByRole("button", { name: /^Roux(\s|$)/ })).toHaveAttribute("aria-pressed", "true");
-  await page.getByRole("button", { name: /^LSE/ }).click();
-  await expect(page.getByRole("button", { name: /^LSE/ })).toHaveAttribute("aria-pressed", "true");
-
-  await page.getByRole("button", { name: /^CMLL/ }).click();
+  await pickView(page, /^LSE/);
+  await pickView(page, /^CMLL/);
   await page.getByText("Danh mục Roux").click();
   await page.getByText("Pi", { exact: true }).first().click();
   await expect(page.locator('svg[role="img"][aria-label^="CMLL-Pi"]').first()).toBeVisible({ timeout: 30_000 });
@@ -18,7 +17,7 @@ test("trang Giải: Roux là một phương pháp ở màn chọn và giải the
   );
   await page.goto("/learn/solve");
   await page.getByRole("button", { name: /^Roux/ }).click();
-  await page.getByRole("button", { name: "Ký hiệu scramble" }).click();
+  await pickView(page, "Ký hiệu scramble");
   await page.locator("#home-scramble").fill("R U R' F2 D L B' U2 R F' D2 L' U");
   await page.getByRole("button", { name: /Giải khối của tôi/ }).click();
 
