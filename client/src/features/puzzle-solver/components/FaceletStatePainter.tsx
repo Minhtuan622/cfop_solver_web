@@ -83,13 +83,6 @@ export function FaceletStatePainter({
       );
   };
 
-  const reset = () => {
-    if (model)
-      void solvedStatePainting("3x3x3").then(solved =>
-        onChange(paintingToFacelets(model, solved, value))
-      );
-  };
-
   if (!model)
     return <p className="mb-0 text-sm text-muted">{t("common.loading")}</p>;
 
