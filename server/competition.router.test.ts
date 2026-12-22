@@ -74,6 +74,15 @@ describe("competition router", () => {
     expect(submitCompetitionResult).toHaveBeenCalledWith(expect.objectContaining({ roundId: 22, accountId: 1 }));
   });
 
+  it("nhận lượt giải nhanh hơn thời gian đã quan sát", async () => {
+    vi.mocked(findCompetitionRoomByCode).mockResolvedValue(room);
+    vi.mocked(findCompetitionMember).mockResolvedValue({ id: 3, roomId: room.id, accountId: 1, role: "player", joinedAt: new Date() });
+    vi.mocked(getCompetitionActiveRound).mockResolvedValue({ id: 22, roomId: room.id, sequence: 1, scramble: "R U R'", status: "active", startedAt: new Date(Date.now() - 60_000), completedAt: null });
+    vi.mocked(findCompetitionResult).mockResolvedValue(null);
+    vi.mocked(listCompetitionResults).mockResolvedValue([]);
+    await expect(appRouter.createCaller(ctx).competition.submit({ code: room.code, roundId: 22, elapsedMs: 8_000, inspectionMs: 12_000, penalty: "none" })).resolves.toEqual({ success: true });
+  });
+
   it("gắn cờ nhưng vẫn nhận kết quả dài hơn thời gian lượt đã mở", async () => {
     vi.mocked(findCompetitionRoomByCode).mockResolvedValue(room);
     vi.mocked(findCompetitionMember).mockResolvedValue({ id: 3, roomId: room.id, accountId: 1, role: "player", joinedAt: new Date() });

@@ -23,6 +23,7 @@ export const roomsWords: Dictionary = {
   "rooms.options.room": ["Phòng", "Room"],
   "rooms.copyInvite": ["Sao chép link mời", "Copy invite link"],
   "rooms.rematch": ["Đấu lại", "Rematch"],
+  "rooms.joinRematch": ["Vào phòng đấu lại", "Join the rematch"],
   "rooms.delete": ["Xóa phòng", "Delete room"],
   "rooms.leave": ["Rời phòng", "Leave room"],
   "rooms.roundOpened": ["Đã mở lượt mới.", "A new round is open."],
@@ -92,6 +93,7 @@ export const roomsWords: Dictionary = {
   "rooms.round.start": ["Bắt đầu lượt", "Start the round"],
   "rooms.round.finish": ["Hoàn tất thể thức", "Finish the format"],
   "rooms.round.waitingHostShort": ["Đợi chủ phòng bắt đầu lượt.", "Wait for the host to start the round."],
+  "rooms.round.offline": ["Đang mất mạng. Có mạng lại sẽ tự nộp.", "You're offline. It will be submitted when you reconnect."],
 
   "rooms.sidebar.standings": ["Bảng xếp hạng", "Standings"],
   "rooms.sidebar.standingsRule": ["Score → thời gian → unsolved", "Score → time → unsolved"],

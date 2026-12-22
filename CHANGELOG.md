@@ -557,3 +557,10 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 
 ## Đợt 141 (22/12)
 - Trang chủ: trên điện thoại nhỏ và máy tính bảng ngang, chữ trong các ô không còn bị cắt.
+
+## Đợt 156 (22/12)
+
+- Phòng thi đấu: lượt giải nhanh hơn thời gian đã quan sát không còn bị máy chủ từ chối (trước đó người chơi kẹt ở nút Nộp).
+- Nộp bị từ chối hoặc đang mất mạng thì báo ngay cạnh nút Nộp.
+- Chủ phòng bấm Đấu lại, những người còn ở phòng cũ thấy nút "Vào phòng đấu lại".
+- Câu báo cũ không còn đứng lại ở lượt sau; mã phòng vừa màn 320px; tên người chơi ở bảng xếp hạng không bị cắt.

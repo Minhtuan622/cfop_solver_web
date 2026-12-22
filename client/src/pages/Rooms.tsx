@@ -4,7 +4,7 @@ import { StatusFeedback } from "@/components/ui/StudioFeedback";
 import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
 import { useEffect, useMemo, useState } from "react";
 import { useTabFlag } from "@/lib/useTabFlag";
-import { useLocation } from "wouter";
+import { Link, useLocation } from "wouter";
 import type { TimerCompletion } from "@/components/common/SolveTimer";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import {
@@ -29,6 +29,7 @@ import {
   saveRoomPrefs,
   sortRoundResults,
   roomPollInterval,
+  ROOM_POLL_FALLBACK_MS,
   useRoomEvents,
   type RemovalTarget,
 } from "@/features/rooms";
@@ -44,6 +45,7 @@ import { useSolveDraft } from "@/lib/useSolveDraft";
 import { loadSolveDraft } from "@/lib/solveDraft";
 import { LeaderboardTeaser } from "@/features/competition/components/LeaderboardTeaser";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { findRematch } from "../../../shared/roomRematch";
 import { cn } from "@/lib/utils";
 import { buttonClass } from "@/components/ui/Button";
 import { requestSignIn } from "@/lib/signInRequest";
@@ -97,9 +99,12 @@ export default function Rooms() {
     setInviteSentFor(code);
   });
   const roomInput = useMemo(() => ({ code }), [code]);
+  const [waitingRematch, setWaitingRematch] = useState(false);
   const mine = useQuery(trpc.competition.listMine.queryOptions(undefined, {
     enabled: Boolean(account.data),
     retry: false,
+    // Không có kênh cập nhật trực tiếp thì hỏi lại định kỳ để thấy phòng đấu lại.
+    refetchInterval: waitingRematch ? ROOM_POLL_FALLBACK_MS : false,
   }));
   const live = useRoomEvents(code, Boolean(account.data && code), () => {
     void queryClient.invalidateQueries(trpc.competition.state.queryFilter(roomInput));
@@ -111,9 +116,15 @@ export default function Rooms() {
     retry: false,
   }));
   const activeRoundId = roomQuery.data?.activeRound?.id;
+  // Chủ phòng bấm "Đấu lại" thì những người khác vẫn đứng ở phòng cũ: chỉ cho họ lối sang phòng mới.
+  const rematchRoom =
+    roomQuery.data?.room.status === "finished"
+      ? findRematch(roomQuery.data.room, mine.data?.map(item => item.room) ?? [])
+      : null;
   const draftKeyFor = (roundId: number | undefined) =>
     account.data && roundId ? `cfop-room-pending:${account.data.id}:${roundId}` : null;
   const [draft, setDraft] = useSolveDraft(draftKeyFor(activeRoundId));
+  useEffect(() => setWaitingRematch(!live && roomQuery.data?.room.status === "finished"), [live, roomQuery.data?.room.status]);
   const refresh = async () => {
     if (code) await queryClient.invalidateQueries(trpc.competition.state.queryFilter(roomInput));
     await queryClient.invalidateQueries(trpc.competition.listMine.queryFilter());
@@ -165,7 +176,10 @@ export default function Rooms() {
       setMessage(t("rooms.resultSubmitted"));
       await refresh();
     },
-    onError: next => setError(competitionErrorText(next, t)),
+    // Lỗi của lượt đang mở hiện ngay cạnh nút Nộp; lượt trước (tự nộp) thì báo ở cuối trang.
+    onError: (next, variables) => {
+      if (variables.roundId !== activeRoundId) setError(competitionErrorText(next, t));
+    },
   }));
   const send = useMutation(trpc.competition.sendMessage.mutationOptions({
     onSuccess: async () => {
@@ -217,6 +231,11 @@ export default function Rooms() {
         penalty: late.penalty,
       });
   }, [code, activeRoundId, accountIdForDraft]);
+  // Câu báo của lần bấm trước không đứng mãi sang lượt sau hay phòng đấu lại.
+  useEffect(() => {
+    setError("");
+    setMessage("");
+  }, [code, activeRoundId]);
   useTabFlag(roomQuery.data ? (activeRoundId ?? null) : undefined, t("rooms.round.newRound"));
   useEffect(() => {
     setMultiBlindSolved(0);
@@ -449,7 +468,11 @@ export default function Rooms() {
                 {room.roundLimit === null ? t("rooms.round.newScramble") : t("rooms.round.next")}
               </PendingButton>
             ) : null}
-            {room.isHost && room.room.status === "finished" && room.room.format !== "free" ? (
+            {rematchRoom ? (
+              <Link href={`/rooms/${rematchRoom.code}`} className={buttonClass("primary", "sm")}>
+                {t("rooms.joinRematch")}
+              </Link>
+            ) : room.isHost && room.room.status === "finished" && room.room.format !== "free" ? (
               <PendingButton
                 type="button"
                 className={buttonClass("soft", "sm")}
@@ -600,6 +623,8 @@ export default function Rooms() {
                 startPending={start.isPending}
                 finishPending={finish.isPending}
                 submitPending={submit.isPending}
+                submitPaused={submit.isPaused}
+                submitError={submit.error && submit.variables?.roundId === active?.id ? competitionErrorText(submit.error, t) : ""}
                 submittedCount={submittedCount}
                 playerCount={playerCount}
               />

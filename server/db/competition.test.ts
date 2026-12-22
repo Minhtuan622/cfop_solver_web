@@ -15,17 +15,14 @@ describe("competition result validation", () => {
     }
   });
 
-  it("từ chối elapsedMs nhỏ hơn inspectionMs", () => {
+  it("nhận lượt giải ngắn hơn thời gian quan sát: hai khoảng thời gian độc lập", () => {
     const result = resultInput.safeParse({
-      code: "ABCD", roundId: 1, elapsedMs: 500, inspectionMs: 15000, penalty: "none",
+      code: "ABCD", roundId: 1, elapsedMs: 8_000, inspectionMs: 12_000, penalty: "none",
     });
-    expect(result.success).toBe(false);
-    if (!result.success) {
-      expect(result.error.issues.some((issue) => issue.message.includes("không thể ngắn hơn"))).toBe(true);
-    }
+    expect(result.success).toBe(true);
   });
 
-  it("chấp nhận elapsedMs hợp lệ (≥ MIN_ELAPSED_MS và ≥ inspectionMs)", () => {
+  it("chấp nhận elapsedMs hợp lệ (≥ MIN_ELAPSED_MS)", () => {
     const result = resultInput.safeParse({
       code: "ABCD", roundId: 1, elapsedMs: 15000, inspectionMs: 15000, penalty: "none",
     });
