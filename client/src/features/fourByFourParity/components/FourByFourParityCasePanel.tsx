@@ -1,10 +1,5 @@
 import { fourByFourParityScrambleOf } from "../lib/fourByFourParityAlg";
-import {
-  CasePracticeEmpty,
-  CasePracticePanel,
-  LazyPuzzlePreview,
-  type CasePracticeProps,
-} from "@/features/case-study";
+import { PuzzleCasePanel, type CasePracticeProps } from "@/features/case-study";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { FourByFourParityCatalogCase } from "../lib/fourByFourParityCatalog";
 
@@ -12,26 +7,16 @@ export type FourByFourParityCasePanelProps = CasePracticeProps<FourByFourParityC
   language: "vi" | "en";
 };
 
-export function FourByFourParityCasePanel({ language, ...practice }: FourByFourParityCasePanelProps) {
+export function FourByFourParityCasePanel(props: FourByFourParityCasePanelProps) {
   const { t } = useLanguage();
-  const { activeCase } = practice;
-  if (!activeCase) return <CasePracticeEmpty />;
-
   return (
-    <CasePracticePanel
-      {...practice}
-      activeCase={activeCase}
+    <PuzzleCasePanel
+      {...props}
       caseLabel={t("parity.caseLabel")}
-      caseScramble={{ eventId: "444", scramble: fourByFourParityScrambleOf(activeCase.algorithm) }}
-      preview={
-        <LazyPuzzlePreview
-          eventId="444"
-          puzzle="4x4x4"
-          scramble={fourByFourParityScrambleOf(activeCase.algorithm)}
-          language={language}
-          loadingLabel={t("parity.loading3d")}
-        />
-      }
+      eventId="444"
+      puzzle="4x4x4"
+      scrambleOf={fourByFourParityScrambleOf}
+      loadingLabel={t("parity.loading3d")}
     />
   );
 }

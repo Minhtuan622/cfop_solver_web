@@ -1,10 +1,5 @@
 import { invertAlgorithm } from "@/lib/fastCube";
-import {
-  CasePracticeEmpty,
-  CasePracticePanel,
-  LazyPuzzlePreview,
-  type CasePracticeProps,
-} from "@/features/case-study";
+import { PuzzleCasePanel, type CasePracticeProps } from "@/features/case-study";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { RouxCatalogCase } from "../lib/rouxCatalog";
 
@@ -12,26 +7,16 @@ export type RouxCasePanelProps = CasePracticeProps<RouxCatalogCase> & {
   language: "vi" | "en";
 };
 
-export function RouxCasePanel({ language, ...practice }: RouxCasePanelProps) {
+export function RouxCasePanel(props: RouxCasePanelProps) {
   const { t } = useLanguage();
-  const { activeCase } = practice;
-  if (!activeCase) return <CasePracticeEmpty />;
-
   return (
-    <CasePracticePanel
-      {...practice}
-      activeCase={activeCase}
+    <PuzzleCasePanel
+      {...props}
       caseLabel={t("roux.caseLabel")}
-      caseScramble={{ eventId: "333", scramble: invertAlgorithm(activeCase.algorithm) }}
-      preview={
-        <LazyPuzzlePreview
-          eventId="333"
-          puzzle="3x3x3"
-          scramble={invertAlgorithm(activeCase.algorithm)}
-          language={language}
-          loadingLabel={t("roux.loading3d")}
-        />
-      }
+      eventId="333"
+      puzzle="3x3x3"
+      scrambleOf={invertAlgorithm}
+      loadingLabel={t("roux.loading3d")}
     />
   );
 }

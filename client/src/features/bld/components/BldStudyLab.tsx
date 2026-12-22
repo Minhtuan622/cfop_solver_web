@@ -1,3 +1,4 @@
+import { downloadJson } from "@/lib/browserDownload";
 import { StatusFeedback } from "@/components/ui/StudioUI";
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import type { TimerCompletion } from "@/components/common/SolveTimer";
@@ -28,17 +29,6 @@ import {
   type BldStudyGrade,
   type BldStudyState,
 } from "../lib/bldStudy";
-
-function download(name: string, value: unknown) {
-  const url = URL.createObjectURL(
-    new Blob([JSON.stringify(value, null, 2)], { type: "application/json" })
-  );
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = name;
-  link.click();
-  URL.revokeObjectURL(url);
-}
 
 export function BldStudyLab({
   language,
@@ -234,7 +224,7 @@ export function BldStudyLab({
 
   const backup = {
     onImport: () => backupRef.current?.click(),
-    onExport: () => download("cfop-bld-study-backup.json", exportBldStudy(study, masteredKeys)),
+    onExport: () => downloadJson("cfop-bld-study-backup.json", exportBldStudy(study, masteredKeys)),
   };
 
   return (

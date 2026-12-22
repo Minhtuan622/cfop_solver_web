@@ -6,3 +6,7 @@ export function downloadFile(name: string, type: string, value: BlobPart) {
   link.click();
   window.setTimeout(() => URL.revokeObjectURL(url), 0);
 }
+
+/** File sao lưu tiến độ, lịch sử…: JSON thụt 2 dấu cách. */
+export const downloadJson = (name: string, value: unknown) =>
+  downloadFile(name, "application/json", JSON.stringify(value, null, 2));
