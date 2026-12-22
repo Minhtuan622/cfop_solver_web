@@ -1,3 +1,5 @@
+import { useLanguage } from "@/contexts/LanguageContext";
+import { LoadingNote } from "@/components/ui/StudioFeedback";
 import { Suspense, lazy } from "react";
 
 const CubeGuide3D = lazy(() =>
@@ -41,6 +43,7 @@ export function Cube3DGuide({
   /** Không vẽ khung riêng: trang đã có thẻ bọc ngoài. */
   bare?: boolean;
 }) {
+  const { t } = useLanguage();
   return (
     <div
       className={`w-full overflow-hidden rounded-card ${
@@ -51,8 +54,8 @@ export function Cube3DGuide({
         <div className="relative">
           <Suspense
             fallback={
-              <div className={`grid place-items-center rounded-card bg-surface-2 text-sm text-muted ${fitStage ? "" : "min-h-84"}`} style={fitStage ? { minHeight: stageHeight } : undefined}>
-                Đang dựng mô hình 3D…
+              <div className={`grid place-items-center rounded-card bg-surface-2 ${fitStage ? "" : "min-h-84"}`} style={fitStage ? { minHeight: stageHeight } : undefined}>
+                <LoadingNote>{t("common.loadingModel", { model: "3D" })}</LoadingNote>
               </div>
             }
           >

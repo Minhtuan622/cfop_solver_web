@@ -507,3 +507,8 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 
 - Điện thoại ngang: hộp cài đặt thông báo còn chỗ để bấm (bỏ dòng giải thích dài), trang 404 hiện đủ số và lời nhắn trên một màn.
 - Hồ sơ vận động viên và trang chi tiết dùng chung một bảng sáu số liệu.
+
+## Đợt 119 (#451, 22/12)
+- Chỗ đang tải mô hình 3D cùng một kiểu (vòng xoay kèm chữ).
+- Bỏ lượt FMC hỏi bằng hộp thoại của web thay cho hộp mặc định của trình duyệt.
+- Vài chữ còn tiếng Việt khi chọn tiếng Anh: tên case Roux LSE, ghi chú sơ đồ FTO, nhãn đang tải.

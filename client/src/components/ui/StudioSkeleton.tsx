@@ -1,14 +1,17 @@
 import { cn } from "@/lib/utils";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export function SkeletonCard({
   lines = 3,
   className,
-  label = "Đang tải nội dung",
+  label: customLabel,
 }: {
   lines?: number;
   className?: string;
   label?: string;
 }) {
+  const { t } = useLanguage();
+  const label = customLabel ?? t("common.loading");
   return (
     <div
       className={cn(
@@ -35,11 +38,13 @@ export function SkeletonCard({
 
 export function SkeletonList({
   rows = 4,
-  label = "Đang tải danh sách",
+  label: customLabel,
 }: {
   rows?: number;
   label?: string;
 }) {
+  const { t } = useLanguage();
+  const label = customLabel ?? t("common.loading");
   return (
     <div
       className="overflow-hidden rounded-panel bg-surface"
@@ -61,12 +66,14 @@ export function SkeletonList({
 export function SkeletonTable({
   rows = 5,
   columns = 4,
-  label = "Đang tải bảng dữ liệu",
+  label: customLabel,
 }: {
   rows?: number;
   columns?: number;
   label?: string;
 }) {
+  const { t } = useLanguage();
+  const label = customLabel ?? t("common.loading");
   return (
     <div
       className="overflow-x-auto"

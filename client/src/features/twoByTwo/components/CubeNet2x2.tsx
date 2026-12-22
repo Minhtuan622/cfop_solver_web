@@ -1,3 +1,4 @@
+import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
 import { CUBE_COLORS } from "@/features/puzzle-3d/lib/cubeColors";
 
@@ -30,13 +31,14 @@ export function CubeNet2x2({
   compact?: boolean;
   className?: string;
 }) {
+  const { t } = useLanguage();
   const safeState =
     state.length === 24
       ? state
       : "UUUURRRRFFFFDDDDLLLLBBBB";
   return (
     <div
-      aria-label="Trạng thái 2x2 dạng sơ đồ trải"
+      aria-label={t("common.net2x2")}
       className={cn("cube-net-2x2", compact && "cube-net-2x2--compact", className)}
     >
       {FACE_ORDER_2x2.map(face => (

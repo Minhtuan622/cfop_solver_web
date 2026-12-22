@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { invertAlgorithm } from "@/lib/fastCube";
 import { readFmcAttempt, readFmcMo3 } from "../lib/fmc";
@@ -110,14 +110,17 @@ describe("FmcPanel", () => {
   });
 
   it("Mo3: bỏ ngang một lượt thì lượt đó tính DNF", () => {
-    vi.spyOn(window, "confirm").mockReturnValue(true);
     setup();
     fireEvent.click(screen.getByLabelText(/Mo3/));
     start();
     type("R U");
     fireEvent.click(screen.getByRole("button", { name: /Bỏ lượt|Abandon/ }));
+    // Hỏi lại bằng hộp thoại của web, có nhắc DNF, rồi mới tính.
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toHaveTextContent(/DNF|timer\.fmc\.confirmAbandonMo3/);
+    expect(readFmcMo3().results).toEqual([]);
+    fireEvent.click(within(dialog).getByRole("button", { name: /Bỏ lượt|Abandon|timer\.fmc\.abandon/ }));
     expect(readFmcMo3().results).toEqual([null]);
-    expect(window.confirm).toHaveBeenCalledWith(expect.stringMatching(/DNF/));
   });
 
   it("lời giải máy của lượt trước không hiện sang lượt sau", async () => {

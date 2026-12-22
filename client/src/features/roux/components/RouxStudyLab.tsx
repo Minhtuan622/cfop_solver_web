@@ -44,7 +44,7 @@ export function RouxStudyLab({
   const [family, setFamily] = useState<RouxFamily>(() =>
     initialFamilyFromQuery<RouxFamily>(["cmll", "lse"], "cmll")
   );
-  const catalog = useMemo(() => [...rouxCatalogOf(family)], [family]);
+  const catalog = useMemo(() => [...rouxCatalogOf(family, language)], [family, language]);
   const lane = useCaseStudyLane<RouxCatalogCase, ReturnType<typeof gradeRouxCase>>({
     store: STORE,
     catalog,
