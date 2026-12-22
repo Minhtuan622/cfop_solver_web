@@ -502,3 +502,8 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Sửa ảnh case F2L ở trang Ôn tập vẫn hiện bản cũ (máy giữ file hình đã lưu từ trước).
 - Mọi chỗ vẽ hình case (Ôn tập, Thư viện, phiên luyện, BLD) dùng chung một thành phần; hình OLLCP và PBL giờ giống nhau ở mọi nơi.
 - Bảng công thức để in: case F2L chỉ tô cặp cần ghép và phần đã xong, giống trên màn hình.
+
+## Đợt 128 (22/12)
+
+- Điện thoại ngang: hộp cài đặt thông báo còn chỗ để bấm (bỏ dòng giải thích dài), trang 404 hiện đủ số và lời nhắn trên một màn.
+- Hồ sơ vận động viên và trang chi tiết dùng chung một bảng sáu số liệu.
