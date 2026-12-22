@@ -5,6 +5,13 @@ import { randomTwoByTwoScramble } from "./twoByTwoScramble";
 export { DEFAULT_TIMER_EVENT, TIMER_EVENTS, isTimerEventId, timerEventLabel };
 export type { TimerEventId };
 
+/** Nội dung WCA tính theo Mo3 (6x6, 7x7) hoặc Bo3 kèm Mo3 (bịt mắt), nên Mo3 có ích hơn Ao12. */
+const MEAN_OF_THREE_EVENTS = new Set<TimerEventId>(["666", "777", "333bf", "444bf", "555bf"]);
+
+export function usesMeanOfThree(eventId: TimerEventId) {
+  return MEAN_OF_THREE_EVENTS.has(eventId);
+}
+
 const THREE_BY_THREE_EVENTS = new Set<TimerEventId>(["333", "333oh", "333bf", "333fm", "333mbf"]);
 type PreviewPuzzleId = "2x2x2" | "3x3x3" | "4x4x4" | "5x5x5" | "6x6x6" | "7x7x7" | "pyraminx" | "skewb" | "megaminx" | "fto" | "square1" | "clock";
 const EVENT_PREVIEW_PUZZLES: Partial<Record<TimerEventId, PreviewPuzzleId>> = {

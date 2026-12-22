@@ -1,3 +1,4 @@
+import { toast } from "sonner";
 import { Download, FileDown, FileUp, Trash2 } from "@/components/ui/Icon";
 import { SOLVE_HISTORY_LIMIT } from "@shared/solveHistoryLimits";
 import { PageOptions, type PageLayoutOptions } from "@/components/common/PageOptions";
@@ -9,6 +10,7 @@ import { averagesAt } from "@/features/history/lib/averagesAt";
 import {
   deleteSolveHistory,
   deleteSolveHistoryMany,
+  restoreSolveHistory,
   exportSolveHistory,
   exportCstimerSolveHistory,
   importSolveHistory,
@@ -113,12 +115,13 @@ export default function History() {
   const cstimerFileRef = useRef<HTMLInputElement>(null);
   const tags = useMemo(() => historyTags(entries), [entries]);
   // Nhãn PB tính trên cả lịch sử (không theo bộ lọc), để lọc không làm đổi lượt nào là kỷ lục.
-  const marks = useMemo(() => recordMarks(entries), [entries]);
   const [sessions] = useState(() => readSessions());
+  const marks = useMemo(() => recordMarks(entries), [entries]);
   const filtered = useMemo(
-    () => filterHistory(entries, filter, sessions),
-    [entries, filter, sessions]
+    () => filterHistory(entries, filter, sessions, Date.now(), id => marks.has(id)),
+    [entries, filter, sessions, marks]
   );
+
   /** Ngày đang lọc từ lịch luyện tập (YYYY-MM-DD theo giờ máy); chỉ danh sách bên dưới lọc theo, các thẻ thống kê vẫn tính theo bộ lọc chung. */
   const [dayFilter, setDayFilter] = useState<string | null>(null);
   const listed = useMemo(
@@ -391,6 +394,9 @@ export default function History() {
           <p className="m-0 px-1 text-xs text-muted">
             {t("history.storageNote", { count: entries.length.toLocaleString(numberLocale), limit: SOLVE_HISTORY_LIMIT.toLocaleString(numberLocale) })}
           </p>
+          {entries.length >= SOLVE_HISTORY_LIMIT * 0.9 ? (
+            <p className="m-0 px-1 text-xs text-warning">{t("history.storageNearLimit")}</p>
+          ) : null}
         </OptionsGroup>
     </>
   );
@@ -615,7 +621,13 @@ export default function History() {
         description={t("history.deleteDetail")}
         confirmLabel={t("history.deleteSolve")}
         onConfirm={() => {
-          if (deleteTarget) setEntries(deleteSolveHistory(deleteTarget.id));
+          if (deleteTarget) {
+            const removed = deleteTarget;
+            setEntries(deleteSolveHistory(removed.id));
+            toast(t("history.deletedToast", { count: 1 }), {
+              action: { label: t("history.undo"), onClick: () => setEntries(restoreSolveHistory([removed])) },
+            });
+          }
           setDeleteTarget(null);
         }}
       />
@@ -626,7 +638,13 @@ export default function History() {
         description={t("history.bulkDeleteDetail")}
         confirmLabel={t("history.deleteSelected")}
         onConfirm={() => {
+          const removed = entries.filter(entry => selectedIds.has(entry.id));
           setEntries(deleteSolveHistoryMany(selectedIds));
+          if (removed.length) {
+            toast(t("history.deletedToast", { count: removed.length }), {
+              action: { label: t("history.undo"), onClick: () => setEntries(restoreSolveHistory(removed)) },
+            });
+          }
           setSelectedIds(new Set());
           setBulkDeleteOpen(false);
         }}

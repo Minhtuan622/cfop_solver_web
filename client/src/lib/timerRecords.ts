@@ -4,7 +4,7 @@ import { compareMultiBlindResults, multiBlindResult } from "./multiBlind";
 export const RECORD_WINDOWS = [5, 12, 50, 100] as const;
 export type PersonalRecordKey = "single" | `ao${(typeof RECORD_WINDOWS)[number]}`;
 export type PersonalRecord = { key: PersonalRecordKey; value: number };
-export type TimerMetricKey = "pb" | `ao${(typeof RECORD_WINDOWS)[number]}` | "total";
+export type TimerMetricKey = "pb" | `ao${(typeof RECORD_WINDOWS)[number]}` | "mo3" | "total";
 export type AverageExclusion = "best" | "worst";
 export type MetricEvidence = { entries: SolveHistoryEntry[]; value: number | null | undefined; exclusions: Record<string, AverageExclusion> };
 
@@ -28,6 +28,14 @@ export function rollingAverage(sample: SolveHistoryEntry[]) {
   if (dnf >= 2) return null;
   const core = dnf === 1 ? numeric.slice(1) : numeric.slice(1, -1);
   return core.length ? core.reduce((sum, value) => sum + value, 0) / core.length : null;
+}
+
+/** Mo3 kiểu WCA: trung bình đủ ba lượt, có một DNF là cả Mo3 DNF (null). */
+export function meanOfThree(sample: SolveHistoryEntry[]) {
+  if (sample.length !== 3) return undefined;
+  const values = sample.map(effectiveTime);
+  if (values.some(value => value === null)) return null;
+  return (values as number[]).reduce((sum, value) => sum + value, 0) / 3;
 }
 
 function lowerBound(sorted: readonly number[], value: number) {
@@ -104,6 +112,11 @@ export function metricEvidence(entries: SolveHistoryEntry[], key: TimerMetricKey
     const valid = entries.filter((entry) => effectiveTime(entry) !== null);
     const best = valid.reduce<SolveHistoryEntry | undefined>((current, entry) => !current || (effectiveTime(entry) ?? Infinity) < (effectiveTime(current) ?? Infinity) ? entry : current, undefined);
     return { entries: best ? [best] : [], value: best ? effectiveTime(best) : undefined, exclusions: {} };
+  }
+  if (key === "mo3") {
+    const window = entries.slice(0, 3);
+    const value = meanOfThree(window);
+    return { entries: value === undefined ? [] : window, value, exclusions: {} };
   }
   const size = Number(key.slice(2));
   const window = entries.slice(0, size);

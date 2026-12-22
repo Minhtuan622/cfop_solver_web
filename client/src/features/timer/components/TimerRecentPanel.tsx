@@ -1,6 +1,7 @@
+import { ProgressBar } from "@/components/ui/ProgressBar";
 import { useMemo, useState, type ReactNode } from "react";
 import { Badge, PenaltyBadge } from "@/components/ui/Badge";
-import type { RecordMark } from "@/features/history/lib/recordMarks";
+import { RECORD_MARK_LABEL, type RecordMark } from "@/features/history/lib/recordMarks";
 import { SolveActionsMenu } from "@/components/common/SolveActionsMenu";
 import { ChevronUp } from "@/components/ui/Icon";
 import { Sheet } from "@/components/ui/Sheet";
@@ -20,13 +21,16 @@ export type TimerRecentProps = {
   pb: number | null | undefined;
   averages: TimerAverages;
   formatMetric: (value: number | null | undefined) => string;
-  digest: { streak: number; todayCount: number };
+  /** goal: mục tiêu số lượt mỗi ngày, 0 là tắt. */
+  digest: { streak: number; todayCount: number; goal?: number };
   onSelectMetric: (key: TimerMetricKey) => void;
   onPenalty: (entry: SolveHistoryEntry, penalty: Exclude<SolvePenalty, "none">) => void;
   onEdit: (entry: SolveHistoryEntry) => void;
   onDelete: (entry: SolveHistoryEntry) => void;
   /** Nhãn PB tính trên cả lịch sử, theo id lượt giải. */
   marks?: ReadonlyMap<string, RecordMark[]>;
+  /** 6x6, 7x7 và bịt mắt: ô thứ ba là Mo3 thay cho Ao12. */
+  meanOfThree?: boolean;
 };
 
 function StatButton({
@@ -94,7 +98,7 @@ function RecentRow({
           {scramble}
         </span>
         {marks?.map(mark => (
-          <Badge key={mark} tone="primary">{t(mark === "single" ? "history.mark.single" : "history.mark.ao5")}</Badge>
+          <Badge key={mark} tone="primary">{t(RECORD_MARK_LABEL[mark])}</Badge>
         ))}
         {entry.penalty === "+2" ? (
           <PenaltyBadge penalty="+2" />
@@ -107,14 +111,24 @@ function RecentRow({
 
 /** Thống kê nhanh (PB, Ao5, Ao12) và các lượt gần nhất. Dùng trong cột phải và trong bottom sheet. */
 export function TimerRecentContent(props: TimerRecentProps) {
-  const { entries, isMultiBlind, pb, averages, formatMetric, digest, onSelectMetric } = props;
+  const { entries, isMultiBlind, pb, averages, formatMetric, digest, onSelectMetric, meanOfThree } = props;
   const { t } = useLanguage();
   return (
     <>
       <p className="mb-0 px-1 text-xs text-muted">
         {digest.streak > 0 ? `${t("timer.digestStreak", { days: digest.streak })} · ` : ""}
-        {t("timer.digestToday", { count: digest.todayCount })}
+        {digest.goal ? t("timer.digestTodayGoal", { count: digest.todayCount, goal: digest.goal }) : t("timer.digestToday", { count: digest.todayCount })}
       </p>
+      {digest.goal ? (
+        <ProgressBar
+          className="mt-2"
+          size="xs"
+          value={Math.min(digest.todayCount, digest.goal)}
+          max={digest.goal}
+          label={t("timer.dailyGoal.title")}
+          valueText={`${digest.todayCount}/${digest.goal}`}
+        />
+      ) : null}
       <div className={cn("mt-3 grid gap-2", isMultiBlind ? "grid-cols-1" : "grid-cols-3")}>
         <StatButton
           label={isMultiBlind ? t("timer.bestScore") : t("timer.pb")}
@@ -125,7 +139,11 @@ export function TimerRecentContent(props: TimerRecentProps) {
         {!isMultiBlind ? (
           <>
             <StatButton label="AO5" value={formatMetric(averages.ao5)} enabled={averages.ao5 !== undefined} onClick={() => onSelectMetric("ao5")} />
-            <StatButton label="AO12" value={formatMetric(averages.ao12)} enabled={averages.ao12 !== undefined} onClick={() => onSelectMetric("ao12")} />
+            {meanOfThree ? (
+              <StatButton label="MO3" value={formatMetric(averages.mo3)} enabled={averages.mo3 !== undefined} onClick={() => onSelectMetric("mo3")} />
+            ) : (
+              <StatButton label="AO12" value={formatMetric(averages.ao12)} enabled={averages.ao12 !== undefined} onClick={() => onSelectMetric("ao12")} />
+            )}
           </>
         ) : null}
       </div>
@@ -204,7 +222,8 @@ export function TimerFocusStats({
   onSelectMetric,
   entries = [],
   onEditEntry,
-}: Pick<TimerRecentProps, "isMultiBlind" | "pb" | "averages" | "formatMetric" | "onSelectMetric"> & {
+  meanOfThree = false,
+}: Pick<TimerRecentProps, "isMultiBlind" | "pb" | "averages" | "formatMetric" | "onSelectMetric" | "meanOfThree"> & {
   count: number;
   entries?: SolveHistoryEntry[];
   /** Bấm một lượt trong dải gần đây là mở thẳng hộp chỉnh sửa lượt đó. */
@@ -230,7 +249,11 @@ export function TimerFocusStats({
       {!isMultiBlind ? (
         <>
           <FocusStat area="[grid-area:ao5]" big label="Ao5" value={formatMetric(averages.ao5)} enabled={averages.ao5 !== undefined} onClick={() => onSelectMetric("ao5")} hint={ao5Hint} />
-          <FocusStat area="[grid-area:ao12]" label="Ao12" value={formatMetric(averages.ao12)} enabled={averages.ao12 !== undefined} onClick={() => onSelectMetric("ao12")} hint={ao12Hint} />
+          {meanOfThree ? (
+            <FocusStat area="[grid-area:ao12]" label="Mo3" value={formatMetric(averages.mo3)} enabled={averages.mo3 !== undefined} onClick={() => onSelectMetric("mo3")} />
+          ) : (
+            <FocusStat area="[grid-area:ao12]" label="Ao12" value={formatMetric(averages.ao12)} enabled={averages.ao12 !== undefined} onClick={() => onSelectMetric("ao12")} hint={ao12Hint} />
+          )}
         </>
       ) : null}
       <FocusStat
