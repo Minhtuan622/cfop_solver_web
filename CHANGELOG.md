@@ -376,3 +376,7 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 ## Đợt 88 (22/12)
 
 - Phòng thi: khi cả phòng đã nộp, thẻ kết quả ghi "Mọi người đã nộp" thay cho "đợi những người còn lại", chủ phòng bấm Lượt tiếp ngay trong thẻ còn người khác thấy đang đợi chủ phòng.
+
+## Đợt 92 (22/12)
+
+- Thử thách ngày trên điện thoại hết giật khi dữ liệu về: chỗ của scramble và khối được giữ sẵn. Độ xê dịch đo được giảm từ 0,15 xuống 0,03, và từ 0,30 xuống 0,13 khi đã nộp.
