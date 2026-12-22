@@ -668,3 +668,11 @@ Soát lỗi Safari trên iPhone bằng cách đọc mã (chưa thử trên Safar
 - Giải WCA đang diễn ra: trang giải mở thẳng Lịch thi thay vì mục Kết quả còn trống. Nút thêm vào lịch ngắn lại để không tràn mép trên điện thoại. Ô chọn vòng ở bảng trực tiếp trên máy tính rộng hơn để không gãy hai dòng.
 - Phần WCA chỉ được thử bằng dữ liệu mẫu, chưa thử với dữ liệu thật của WCA.
 
+
+## Đợt 172 (22/12)
+
+Gom các phần điều khiển dùng ở nhiều trang về một chỗ, mỗi nhóm có test chặn viết riêng lại.
+
+- Nút sao chép, tải file xuống, chọn file để nhập, nút đang chờ, dòng báo lỗi và công tắc bật/tắt giờ dùng chung một thành phần.
+- Nhìn thấy được: nút gửi đang chờ có vòng quay, công tắc trong bảng Bố cục cùng màu với công tắc ở Cài đặt, khung báo lỗi ở Kết quả và phòng thi được đọc màn hình đọc lên.
+- Hộp xác nhận, ô chọn thả xuống và menu Tùy chọn đã dùng chung từ trước, không phải sửa.
