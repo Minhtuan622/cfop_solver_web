@@ -44,13 +44,16 @@ export function CaseScrambleRow({ eventId, scramble }: CasePractice) {
   };
   return (
     <div className="mt-3 flex items-center gap-2 rounded-xl bg-surface-2 py-2 pl-3 pr-2" data-testid="case-scramble">
-      <p
-        data-testid="case-scramble-text"
-        className="m-0 min-w-0 flex-1 break-words font-mono text-sm text-ink"
-        aria-label={t("caseScramble.title")}
-      >
-        {text}
-      </p>
+      <div className="min-w-0 flex-1">
+        <span className="block text-xs text-muted">{t("caseScramble.label")}</span>
+        <p
+          data-testid="case-scramble-text"
+          className="m-0 break-words font-mono text-sm text-ink"
+          aria-label={t("caseScramble.title")}
+        >
+          {text}
+        </p>
+      </div>
       <RoundButton
         size="sm"
         tone="plain"

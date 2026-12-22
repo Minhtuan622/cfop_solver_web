@@ -329,6 +329,12 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Thẻ luyện bỏ dòng "Dừng timer để tự đánh giá"; chữ "hàng đợi" đổi thành "chờ học".
 - Ô tìm trong danh mục ghi ngắn "Tìm case" nên không bị cắt chữ.
 
+## Đợt 87 (#427, 22/12)
+- Thẻ luyện: chuỗi nước dưới hình case có nhãn "Xáo khối để tạo case", người mới không còn nhầm với công thức giải.
+- Lộ trình trên điện thoại: chữ "cần ôn" không còn bị cắt.
+- Dùng bàn phím: bấm "Bắt đầu học" xong phím Tab đi tiếp từ thẻ luyện, không quay về đầu trang.
+- Dùng bàn phím: ô tìm kiếm có viền khi đang chọn.
+
 ## Đợt 75 (#420, 22/12)
 - Bài ký hiệu: khối minh hoạ cầm trắng ở trên, xanh lá ở trước đúng như lời bài (trước đó vàng ở trên).
 - Khối minh hoạ trong bài học: ba nút tốc độ gộp thành một nút, bấm để đổi Chậm, Vừa, Nhanh.
