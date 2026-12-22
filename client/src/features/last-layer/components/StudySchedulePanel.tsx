@@ -39,9 +39,13 @@ export function StudySchedulePanel({
   const [openDay, setOpenDay] = useState<number | null>(null);
   const openCases = (openDay === null ? [] : (schedule[openDay]?.dueKeys ?? []))
     .map(key => ({ key, name: caseName(key) }))
-    .filter((item): item is { key: string; name: string } => item.name !== null);
+    .filter(
+      (item): item is { key: string; name: string } => item.name !== null
+    );
   const streak = reviewStreak();
-  const phone = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
+  const phone = useMediaQuery(
+    "(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)"
+  );
   const locale = language === "vi" ? "vi-VN" : "en-US";
 
   return (
@@ -71,63 +75,76 @@ export function StudySchedulePanel({
           ) : null}
         </div>
 
-        <div
-          className="mt-4 grid grid-cols-4 gap-1 sm:grid-cols-7 lg:col-span-2 lg:mt-0 lg:gap-2"
-          role="list"
-          aria-label={t("study.next7Days")}
-        >
-          {schedule.map((day, index) => {
-            const weekday = day.date
-              .toLocaleDateString(locale, { weekday: "short" })
-              .replace(".", "");
-            return (
-              <div key={day.date.toISOString()} role="listitem">
-                <button
-                  type="button"
-                  aria-expanded={openDay === index}
-                  disabled={!day.dueCount}
-                  onClick={() => setOpenDay(current => (current === index ? null : index))}
-                  className={cn(
-                    "block w-full rounded-xl px-1.5 py-2 text-center text-sm focus-visible:ring-4 focus-visible:ring-primary/20",
-                    day.isToday
-                      ? "bg-primary font-semibold text-on-primary"
-                      : openDay === index
-                        ? "bg-surface-3 text-ink"
-                        : "bg-surface text-ink enabled:hover:bg-surface-2"
-                  )}
-                >
-                  <span
+        {totalDue === 0 ? (
+          <p className="mb-0 mt-3 text-sm text-muted lg:col-span-2 lg:mt-0">
+            {t("study.nothingDue")}
+          </p>
+        ) : (
+          <div
+            className="mt-4 grid grid-cols-4 gap-1 sm:grid-cols-7 lg:col-span-2 lg:mt-0 lg:gap-2"
+            role="list"
+            aria-label={t("study.next7Days")}
+          >
+            {schedule.map((day, index) => {
+              const weekday = day.date
+                .toLocaleDateString(locale, { weekday: "short" })
+                .replace(".", "");
+              return (
+                <div key={day.date.toISOString()} role="listitem">
+                  <button
+                    type="button"
+                    aria-expanded={openDay === index}
+                    disabled={!day.dueCount}
+                    onClick={() =>
+                      setOpenDay(current => (current === index ? null : index))
+                    }
                     className={cn(
-                      "block text-xs",
-                      day.isToday ? "text-on-primary/90" : "text-muted"
-                    )}
-                  >
-                    {weekday}
-                  </span>
-                  <b className="block text-base">{day.date.getDate()}</b>
-                  <strong
-                    className={cn(
-                      "block text-sm tabular-nums",
+                      "block w-full rounded-xl px-1.5 py-2 text-center text-sm focus-visible:ring-4 focus-visible:ring-primary/20",
                       day.isToday
-                        ? "text-on-primary"
-                        : day.dueCount > 0
-                          ? "text-primary"
-                          : "text-muted"
+                        ? "bg-primary font-semibold text-on-primary"
+                        : openDay === index
+                          ? "bg-surface-3 text-ink"
+                          : "bg-surface text-ink enabled:hover:bg-surface-2"
                     )}
                   >
-                    {day.dueCount}
-                  </strong>
-                </button>
-              </div>
-            );
-          })}
-        </div>
+                    <span
+                      className={cn(
+                        "block text-xs",
+                        day.isToday ? "text-on-primary/90" : "text-muted"
+                      )}
+                    >
+                      {weekday}
+                    </span>
+                    <b className="block text-base">{day.date.getDate()}</b>
+                    <strong
+                      className={cn(
+                        "block text-sm tabular-nums",
+                        day.isToday
+                          ? "text-on-primary"
+                          : day.dueCount > 0
+                            ? "text-primary"
+                            : "text-muted"
+                      )}
+                    >
+                      {day.dueCount}
+                    </strong>
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        )}
 
         {openCases.length ? (
           <ul className="m-0 mt-3 flex list-none flex-wrap gap-2 p-0 lg:col-span-2 lg:mt-0">
             {openCases.map(item => (
               <li key={item.key}>
-                <Button type="button" variant="soft" size="sm" onClick={() => onPickCase(item.key)}>
+                <Button
+                  type="button"
+                  variant="soft"
+                  size="sm"
+                  onClick={() => onPickCase(item.key)}
+                >
                   {item.name}
                 </Button>
               </li>
@@ -135,7 +152,11 @@ export function StudySchedulePanel({
           </ul>
         ) : null}
 
-        <div className="flex flex-wrap items-center gap-2 text-sm text-muted max-lg:mt-4 lg:col-span-2" role="group" aria-label={t("study.dailyGoalPick")}>
+        <div
+          className="flex flex-wrap items-center gap-2 text-sm text-muted max-lg:mt-4 lg:col-span-2"
+          role="group"
+          aria-label={t("study.dailyGoalPick")}
+        >
           <span className="max-sm:w-full">{t("study.dailyGoalPick")}</span>
           {DAILY_GOAL_CHOICES.map(goal => (
             <Button
@@ -164,20 +185,23 @@ export function StudySchedulePanel({
           </div>
         ) : null}
 
-        <div className="mt-6 lg:col-start-2 lg:row-start-1 lg:mt-0">
-          <p className="mb-2 text-sm text-muted lg:hidden">{t("study.weakCases")}</p>
-          <Button
-            type="button"
-            variant="secondary"
-            size="plain"
-            className="w-full px-4 py-2 text-sm lg:w-auto"
-            onClick={onReviewWeakest}
-            disabled={!weakCaseCount}
-          >
-            <TimerReset className="text-base" />
-            {t("study.weakest")}
-          </Button>
-        </div>
+        {weakCaseCount ? (
+          <div className="mt-6 lg:col-start-2 lg:row-start-1 lg:mt-0">
+            <p className="mb-2 text-sm text-muted lg:hidden">
+              {t("study.weakCases")}
+            </p>
+            <Button
+              type="button"
+              variant="secondary"
+              size="plain"
+              className="w-full px-4 py-2 text-sm lg:w-auto"
+              onClick={onReviewWeakest}
+            >
+              <TimerReset className="text-base" />
+              {t("study.weakest")}
+            </Button>
+          </div>
+        ) : null}
       </div>
     </aside>
   );

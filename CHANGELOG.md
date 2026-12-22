@@ -302,3 +302,15 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 ## Đợt 69 (#423, 22/12)
 - Cài đặt: "Bố cục các trang" chỉ liệt kê trang đã đổi.
 - Cài đặt: nút liên kết Google và Facebook thẳng hàng; mục Học tập không còn dính dòng.
+
+## Đợt 71 (#419, 22/12)
+- Điện thoại: Thư viện của Roux, 2×2 và các lane khác chỉ còn một nút Tùy chọn (trước có hai nút giống nhau xếp chồng).
+- Lịch ôn không có case nào thì hiện một dòng, bỏ dãy bảy ô số 0.
+- Thẻ luyện bỏ dòng "Dừng timer để tự đánh giá"; chữ "hàng đợi" đổi thành "chờ học".
+- Ô tìm trong danh mục ghi ngắn "Tìm case" nên không bị cắt chữ.
+
+## Đợt 75 (#420, 22/12)
+- Bài ký hiệu: khối minh hoạ cầm trắng ở trên, xanh lá ở trước đúng như lời bài (trước đó vàng ở trên).
+- Khối minh hoạ trong bài học: ba nút tốc độ gộp thành một nút, bấm để đổi Chậm, Vừa, Nhanh.
+- Thẻ luyện: nút 3D/2D giống hệt ở các khung xem khối khác.
+- Điện thoại: tiêu đề trang Học canh trái như các trang khác; ô chọn bộ công thức đủ rộng, không còn bị cắt chữ.

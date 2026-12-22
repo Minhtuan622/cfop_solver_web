@@ -344,7 +344,7 @@ export const studyWords: Dictionary = {
 
   "study.goalLabel": ["Mục tiêu hôm nay", "Today's goal"],
   "study.inlineToday": ["hôm nay", "today"],
-  "study.inlineQueue": ["hàng đợi", "in queue"],
+  "study.inlineQueue": ["chờ học", "to study"],
   "study.inlineMastered": ["đã thuộc", "mastered"],
   "study.goalProgress": ["Tiến độ mục tiêu hôm nay", "Today's goal progress"],
   "study.reviewedUnit": ["Trường hợp đã ôn", "cases reviewed"],
@@ -382,6 +382,7 @@ export const studyWords: Dictionary = {
   "study.weakest": ["Ôn trường hợp yếu nhất", "Review weakest case"],
   "study.weakCases": ["Trường hợp yếu cần ưu tiên", "Weak cases to prioritize"],
   "study.next7Days": ["7 ngày tới", "Next 7 days"],
+  "study.nothingDue": ["Chưa có case nào cần ôn trong 7 ngày tới.", "Nothing to review in the next 7 days."],
   "study.due": ["cần ôn", "due"],
   "study.goalComplete": ["Hoàn thành mục tiêu hôm nay", "Daily goal complete"],
   "study.dismiss": ["Đóng thông báo", "Dismiss notification"],
@@ -394,10 +395,6 @@ export const studyWords: Dictionary = {
   "study.mastered": ["Đã thuộc", "Mastered"],
   "study.learning": ["Đang học", "Learning"],
 
-  "study.stopToGrade": [
-    "Dừng timer để tự đánh giá",
-    "Stop timer to self-grade",
-  ],
   "study.result": ["Kết quả", "Result"],
   "study.caseStats": ["Đã ôn {attempts} lần · trung bình {average}", "Reviewed {attempts}× · average {average}"],
   "study.caseLapses": ["quên {lapses} lần", "forgotten {lapses}×"],
@@ -438,8 +435,8 @@ export const studyWords: Dictionary = {
   "study.allGroups": ["Tất cả nhóm", "All groups"],
   "study.searchCases": ["Tìm trường hợp", "Search cases"],
   "study.searchPlaceholder": [
-    "Tìm ID, nhóm, công thức",
-    "Search ID, group, algorithm",
+    "Tìm case",
+    "Search cases",
   ],
   "study.allCases": ["Tất cả trường hợp", "All cases"],
   "study.unmasteredOnly": ["Chỉ chưa thuộc", "Unmastered"],
