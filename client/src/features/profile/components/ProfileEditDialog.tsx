@@ -1,3 +1,4 @@
+import { FilePicker } from "@/components/common/FilePicker";
 import { Camera, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
@@ -111,18 +112,7 @@ export function ProfileEditDialog({
                 <span role="alert" className="text-xs text-danger">{pickError || avatar.error}</span>
               ) : null}
             </div>
-            <input
-              ref={fileInput}
-              type="file"
-              accept="image/*"
-              className="sr-only"
-              tabIndex={-1}
-              aria-label={t("profile.avatar.change")}
-              onChange={event => {
-                void pickFile(event.target.files?.[0]);
-                event.target.value = "";
-              }}
-            />
+            <FilePicker ref={fileInput} accept="image/*" label={t("profile.avatar.change")} onFile={file => void pickFile(file)} />
           </div>
           <label className="block text-sm font-medium text-ink">
             {t("profile.displayName")}

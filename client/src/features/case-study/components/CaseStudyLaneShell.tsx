@@ -1,3 +1,4 @@
+import { FilePicker } from "@/components/common/FilePicker";
 import { downloadJson } from "@/lib/browserDownload";
 import { ViewPicker, viewGroup } from "@/components/common/ViewPicker";
 import { useContext, useEffect, useRef, type ReactNode } from "react";
@@ -87,14 +88,7 @@ export function CaseStudyLaneShell<Family extends string>({
   return (
     <StudyBackupContext.Provider value={backup}>
     <div>
-      <input
-        ref={lane.backupRef}
-        onChange={lane.onImport}
-        accept="application/json,.json"
-        type="file"
-        className="hidden"
-        aria-label={t("study.importProgress")}
-      />
+      <FilePicker ref={lane.backupRef} accept="application/json,.json" label={t("study.importProgress")} onFile={lane.onImport} />
       {ownPicker ? (
         <ViewPicker
           groups={[

@@ -1,3 +1,4 @@
+import { FilePicker } from "@/components/common/FilePicker";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
@@ -102,8 +103,7 @@ export function BackgroundImageSetting() {
   const input = useRef<HTMLInputElement>(null);
   const [working, setWorking] = useState(false);
 
-  const choose = async (file: File | undefined) => {
-    if (!file) return;
+  const choose = async (file: File) => {
     setWorking(true);
     try {
       const prepared = await prepareBackgroundImage(file);
@@ -113,7 +113,6 @@ export function BackgroundImageSetting() {
       toast.error(t(ERROR_KEYS[reason]));
     } finally {
       setWorking(false);
-      if (input.current) input.current.value = "";
     }
   };
 
@@ -122,13 +121,7 @@ export function BackgroundImageSetting() {
 
   return (
     <div className="flex flex-col gap-4">
-      <input
-        ref={input}
-        type="file"
-        accept="image/jpeg,image/png,image/webp,image/*"
-        className="hidden"
-        onChange={event => void choose(event.target.files?.[0])}
-      />
+      <FilePicker ref={input} accept="image/jpeg,image/png,image/webp,image/*" label={t("settings.background.choose")} onFile={file => void choose(file)} />
       {url ? (
         <img
           src={url}

@@ -1,6 +1,7 @@
+import { FilePicker } from "@/components/common/FilePicker";
 import { downloadJson } from "@/lib/browserDownload";
 import { StatusFeedback } from "@/components/ui/StudioUI";
-import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { TimerCompletion } from "@/components/common/SolveTimer";
 import { useCaseView } from "@/features/case-study/useCaseView";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -206,9 +207,7 @@ export function BldStudyLab({
       catalogCount: catalog.length,
     });
   }, [reviewedToday, study.dailyGoal, queue.length, masteredKeys.size, catalog.length, onStatsChange]);
-  const onImport = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
+  const onImport = async (file: File) => {
     try {
       const restored = importBldStudy(JSON.parse(await file.text()));
       setStudy(restored.state);
@@ -217,8 +216,6 @@ export function BldStudyLab({
       setCelebrated(false);
     } catch {
       setImportError(t("study.importError"));
-    } finally {
-      event.target.value = "";
     }
   };
 
@@ -230,14 +227,7 @@ export function BldStudyLab({
   return (
     <StudyBackupContext.Provider value={backup}>
     <div>
-      <input
-        ref={backupRef}
-        onChange={onImport}
-        accept="application/json,.json"
-        type="file"
-        className="hidden"
-        aria-label={t("study.importProgress")}
-      />
+      <FilePicker ref={backupRef} accept="application/json,.json" label={t("study.importProgress")} onFile={onImport} />
       {importError ? (
         <div className="mt-4">
           <StatusFeedback tone="danger" title={t("study.importErrorTitle")}>

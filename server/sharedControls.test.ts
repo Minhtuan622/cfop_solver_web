@@ -20,4 +20,8 @@ describe("shared controls", () => {
   it("downloads files through browserDownload", () => {
     expect(offenders(/\.download = /, ["lib/browserDownload.ts"])).toEqual([]);
   });
+
+  it("picks files through FilePicker", () => {
+    expect(offenders(/<input[^>]*type="file"|^\s*type="file"/m, ["components/common/FilePicker.tsx"])).toEqual([]);
+  });
 });
