@@ -382,3 +382,11 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Bấm giờ: nhập scramble sai ký hiệu thì báo lỗi thay vì dùng luôn chuỗi đó.
 - Tô màu: lỗi gọi tên màu ("đúng 9 ô vàng") và hiện đúng tiếng đang chọn.
 - Bản tiếng Anh: bớt chữ tiếng Việt lẫn vào và sửa "Streak 1 days".
+
+## Đợt 86 · soát độ đúng
+
+- Sửa ao5, ao12, mo3: cắt từng lượt tới phần trăm giây rồi làm tròn kết quả như WCA (trước đây số trung bình bị cắt đuôi, đôi khi nhỏ hơn 0.01).
+- Sửa ao50, ao100: bỏ 3 và 5 lượt ở mỗi đầu như csTimer, nên có hai lượt DNF không còn biến cả trung bình thành DNF.
+- Chạy ngẫu nhiên scramble qua các bộ giải (3×3, BLD, 2×2, 4×4 đến 7×7, Pyraminx, Skewb, Megaminx, Square-1, Clock): không thấy lời giải sai.
+- Thêm test trình duyệt giữ các lỗi của đợt 74 và 78 không quay lại.
+

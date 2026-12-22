@@ -13,7 +13,10 @@ describe("trung bình WCA", () => {
   });
 
   it("ao100 bỏ năm lượt mỗi đầu như csTimer", () => {
-    const values: (number | null)[] = Array.from({ length: 100 }, (_, index) => (index + 1) * 1000);
+    const values: (number | null)[] = Array.from(
+      { length: 100 },
+      (_, index) => (index + 1) * 1000
+    );
     expect(wcaAverage(values)).toBe(50_500);
     values.fill(null, 0, 5);
     expect(wcaAverage(values)).not.toBeNull();
