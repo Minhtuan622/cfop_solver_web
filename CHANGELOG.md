@@ -496,3 +496,7 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 
 ## Đợt 111 (#441, 22/12)
 - Thẻ luyện trong Thư viện (mọi môn) gọn lại trên điện thoại giống thẻ ở phần Luyện, đồng hồ nằm trong màn hình mà không phải cuộn xa.
+
+## Đợt 90 (22/12)
+
+- Trang Luyện ghi nhớ BLD: máy tính đưa tiêu đề sang cột trái nên thấy ngay bảng tô và nút "Tạo ghi nhớ 3-Style"; điện thoại bỏ tiêu đề lớn, nút chính nằm ngay dưới bảng tô.
