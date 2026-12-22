@@ -545,3 +545,4 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Rubik ảo và các khối 3D xoay theo từng nước: hết giật. Trên máy giả lập chậm, khung hình chậm nhất khi xoay giảm từ khoảng 100 ms còn 50 ms, khi kéo góc nhìn từ 33 ms còn 17 ms.
 - Bấm giờ và trang Giải Rubik tải ít hơn khi mở (Bấm giờ bớt khoảng 60 KB nén).
 - Bấm giờ: sau khi bấm một nút bằng chuột, phím cách vẫn khởi động đồng hồ thay vì bấm lại nút đó. Đi bằng phím Tab thì phím cách vẫn bấm nút như cũ.
+- Bảng tùy chọn và các bảng trượt: đóng bằng bàn phím thì focus quay về đúng nút đã mở bảng, không nhảy về đầu trang.
