@@ -285,26 +285,11 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 
 - Trang giải: khối 2D và 3D giờ xoay đúng màu cross đã chọn xuống đáy (trước đó luôn để vàng ở trên dù chọn cross Vàng, Đỏ, Cam...).
 
-## Đợt 63 (#413, 22/12)
-- Khối scramble (Bấm giờ, Phòng thi, Thử thách ngày, bản 2D và 3D) luôn cầm U trắng, F xanh lá, không đổi theo màu cross.
-- Sang phần giải mới xoay khối cho màu cross đã chọn xuống đáy, kể cả cross trắng.
-- Trang giải: sửa lỗi khối ở bước Làm theo không đúng với các nước hiển thị khi chọn cross khác trắng.
-
-## Đợt 67 (#414, 22/12)
-- Trang giải: khung Tô màu, quét camera và đọc từ Smart cube đều cầm trắng ở trên, xanh lá ở trước.
-- Khối smart cube ở trang Bấm giờ và phần ghi nhớ BLD từ khối tô màu cũng theo đúng cách cầm đó.
-
-## Đợt 71 (#419, 22/12)
-- Điện thoại: Thư viện của Roux, 2×2 và các lane khác chỉ còn một nút Tùy chọn (trước có hai nút giống nhau xếp chồng).
-- Lịch ôn không có case nào thì hiện một dòng, bỏ dãy bảy ô số 0.
-- Thẻ luyện bỏ dòng "Dừng timer để tự đánh giá"; chữ "hàng đợi" đổi thành "chờ học".
-- Ô tìm trong danh mục ghi ngắn "Tìm case" nên không bị cắt chữ.
-
-## Đợt 62 (#418, 22/12)
-- Tô màu khối trên điện thoại: nút hoàn tác, làm lại không còn bị cắt mất ở mép phải; ba nút thao tác nằm ở góc trống của hình trải.
-- Giải Rubik và BLD: chưa có lời giải thì không còn thẻ "Chưa có lời giải" trống, máy tính đưa khung nhập vào giữa.
-- Trang ghi nhớ BLD: "Chia sẻ link" chung hàng với "Chọn phương pháp khác"; nút "Tạo ghi nhớ 3-Style" bỏ viết hoa toàn bộ.
-- Danh sách khối đã nhập gần đây ghi "Khối" thay cho "State".
+## Đợt 60 (#416, 22/12)
+- Thử thách ngày trên máy tính: bỏ hàng chuỗi ngày bị lặp ở đầu trang.
+- Thử thách ngày: các ô chọn của bảng xếp hạng nằm chung một hàng.
+- Bảng xếp hạng: hạng của bạn nằm ngay trong bảng, lịch sử thẳng lề, ô chọn nội dung không còn xuống dòng.
+- Ủng hộ trên điện thoại: hai nút "Chép số" và "Tải QR" nằm một hàng.
 
 ## Đợt 61 (#417, 22/12)
 - Lịch giải WCA trên điện thoại: thẻ giải gọn lại, địa điểm không còn bị cắt.
@@ -312,11 +297,16 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Trang người thi: WCA ID và quốc gia hiện cả trên điện thoại; bỏ biểu tượng người khi không có ảnh.
 - So sánh hai người: bỏ khung hướng dẫn lặp lại dưới form.
 
-## Đợt 60 (#416, 22/12)
-- Thử thách ngày trên máy tính: bỏ hàng chuỗi ngày bị lặp ở đầu trang.
-- Thử thách ngày: các ô chọn của bảng xếp hạng nằm chung một hàng.
-- Bảng xếp hạng: hạng của bạn nằm ngay trong bảng, lịch sử thẳng lề, ô chọn nội dung không còn xuống dòng.
-- Ủng hộ trên điện thoại: hai nút "Chép số" và "Tải QR" nằm một hàng.
+## Đợt 62 (#418, 22/12)
+- Tô màu khối trên điện thoại: nút hoàn tác, làm lại không còn bị cắt mất ở mép phải; ba nút thao tác nằm ở góc trống của hình trải.
+- Giải Rubik và BLD: chưa có lời giải thì không còn thẻ "Chưa có lời giải" trống, máy tính đưa khung nhập vào giữa.
+- Trang ghi nhớ BLD: "Chia sẻ link" chung hàng với "Chọn phương pháp khác"; nút "Tạo ghi nhớ 3-Style" bỏ viết hoa toàn bộ.
+- Danh sách khối đã nhập gần đây ghi "Khối" thay cho "State".
+
+## Đợt 63 (#413, 22/12)
+- Khối scramble (Bấm giờ, Phòng thi, Thử thách ngày, bản 2D và 3D) luôn cầm U trắng, F xanh lá, không đổi theo màu cross.
+- Sang phần giải mới xoay khối cho màu cross đã chọn xuống đáy, kể cả cross trắng.
+- Trang giải: sửa lỗi khối ở bước Làm theo không đúng với các nước hiển thị khi chọn cross khác trắng.
 
 ## Đợt 64 (#416, 22/12)
 
@@ -325,6 +315,16 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Hướng dẫn phần Thi đấu có thêm mục Thử thách ngày.
 - Báo lỗi: rút ngắn chữ gợi ý để không bị cắt trên điện thoại.
 
+## Đợt 67 (#414, 22/12)
+- Trang giải: khung Tô màu, quét camera và đọc từ Smart cube đều cầm trắng ở trên, xanh lá ở trước.
+- Khối smart cube ở trang Bấm giờ và phần ghi nhớ BLD từ khối tô màu cũng theo đúng cách cầm đó.
+
 ## Đợt 68 (#416, 22/12)
 
 - Phòng chưa bắt đầu: đầu trang ghi "Đang chờ" thay cho "lượt 0/5".
+
+## Đợt 71 (#419, 22/12)
+- Điện thoại: Thư viện của Roux, 2×2 và các lane khác chỉ còn một nút Tùy chọn (trước có hai nút giống nhau xếp chồng).
+- Lịch ôn không có case nào thì hiện một dòng, bỏ dãy bảy ô số 0.
+- Thẻ luyện bỏ dòng "Dừng timer để tự đánh giá"; chữ "hàng đợi" đổi thành "chờ học".
+- Ô tìm trong danh mục ghi ngắn "Tìm case" nên không bị cắt chữ.
