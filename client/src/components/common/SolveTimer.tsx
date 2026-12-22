@@ -334,10 +334,10 @@ export function SolveTimer({
           return;
         }
       }
-      // Đang giải thì phím nào cũng dừng, như Stackmat và csTimer. Trừ các tổ hợp
-      // chuyển cửa sổ và phím âm lượng, để bấm nhầm không lưu một lượt sai.
+      // Đang giải thì phím nào cũng dừng, như Stackmat và csTimer. Trừ tổ hợp phím của
+      // trình duyệt (Ctrl+R, Ctrl+W), phím chuyển cửa sổ và âm lượng, để bấm nhầm không lưu một lượt sai.
       if (mode === "running") {
-        if (event.altKey || event.metaKey || /^(Alt|Meta|Tab|Audio|Media)/.test(event.key)) return;
+        if (event.altKey || event.metaKey || event.ctrlKey || /^(Alt|Meta|Control|Tab|Audio|Media)/.test(event.key)) return;
         event.preventDefault();
         if (!event.repeat) stopSolve();
         return;

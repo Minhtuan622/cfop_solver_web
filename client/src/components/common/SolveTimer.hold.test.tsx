@@ -55,6 +55,8 @@ describe("SolveTimer hold to start and stop with any key", () => {
     release("Space");
     fireEvent.keyDown(window, { code: "AltLeft", key: "Alt", altKey: true });
     fireEvent.keyDown(window, { code: "Tab", key: "Tab" });
+    fireEvent.keyDown(window, { code: "ControlLeft", key: "Control", ctrlKey: true });
+    fireEvent.keyDown(window, { code: "KeyR", key: "r", ctrlKey: true });
     expect(onComplete).not.toHaveBeenCalled();
     const button = document.createElement("button");
     view.container.appendChild(button);
