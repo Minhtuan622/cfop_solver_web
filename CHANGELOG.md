@@ -589,3 +589,7 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 ## Đợt 150 (22/12)
 
 - Số thứ hạng ở mọi bảng xếp hạng (WCA, điểm tuần, phòng thi, thử thách ngày) giống nhau: hạng 1, 2, 3 là đĩa vàng, bạc, đồng.
+
+## Đợt 162 (22/12)
+
+- Chỉ tải chữ của ngôn ngữ đang dùng: lần mở đầu nhẹ hơn khoảng 52 KB ở mọi trang. Ngôn ngữ kia tải khi đổi (đã lưu sẵn để đổi được cả khi mất mạng). Giao diện không đổi.
