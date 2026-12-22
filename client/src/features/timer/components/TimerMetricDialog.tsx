@@ -70,20 +70,7 @@ export function TimerMetricDialog({
         1800
       );
     };
-    if (navigator.clipboard?.writeText) {
-      void navigator.clipboard
-        .writeText(entry.input)
-        .then(complete)
-        .catch(() => undefined);
-      return;
-    }
-    const fallback = document.createElement("textarea");
-    fallback.value = entry.input;
-    document.body.appendChild(fallback);
-    fallback.select();
-    document.execCommand("copy");
-    fallback.remove();
-    complete();
+    void copyText(entry.input).then(copied => (copied ? complete() : toast.error(t("timer.copyFailed"))));
   };
 
   return (

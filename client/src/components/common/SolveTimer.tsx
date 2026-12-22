@@ -69,6 +69,7 @@ export function SolveTimer({
   const [inspectionElapsed, setInspectionElapsed] = useState(0);
   const [armed, setArmed] = useState(false);
   const armedRef = useRef(false);
+  const sectionRef = useRef<HTMLElement>(null);
   const armedAt = useRef(0);
   const [holding, setHolding] = useState(false);
   const startedAt = useRef(0);
@@ -298,6 +299,11 @@ export function SolveTimer({
       tag === "A"
     );
   };
+  /** Đang mở hộp thoại hay bảng Tùy chọn che đồng hồ thì phím cách không được khởi động nó. */
+  const isBehindDialog = () =>
+    Array.from(document.querySelectorAll('[role="dialog"], [role="alertdialog"]')).some(
+      dialog => !dialog.contains(sectionRef.current)
+    );
   const touchStart = (event: PointerEvent<HTMLElement>) => {
     if (event.pointerType !== "touch" || isInteractiveTarget(event.target))
       return;
@@ -338,7 +344,7 @@ export function SolveTimer({
         if (!event.repeat) stopSolve();
         return;
       }
-      if (!timerKey(event) || isInteractiveTarget(event.target)) return;
+      if (!timerKey(event) || isInteractiveTarget(event.target) || isBehindDialog()) return;
       event.preventDefault();
       if (!event.repeat) armStart();
     };
@@ -379,6 +385,7 @@ export function SolveTimer({
     : "";
   return (
     <section
+      ref={sectionRef}
       onPointerDown={touchStart}
       onPointerUp={touchEnd}
       onPointerCancel={() => {

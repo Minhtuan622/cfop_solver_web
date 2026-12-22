@@ -118,6 +118,7 @@ import { TimerSolveEditDialog } from "@/features/timer/components/TimerSolveEdit
 import { useTimerSolveEditor } from "@/features/timer/lib/useTimerSolveEditor";
 import { scrambleTextClass } from "@/features/timer/lib/scrambleText";
 import { toast } from "sonner";
+import { copyText } from "@/lib/copyText";
 import { SOLVE_HISTORY_RESTORED_EVENT } from "@/lib/solveHistoryEvents";
 import { Button } from "@/components/ui/Button";
 
@@ -847,11 +848,11 @@ export default function TimerLab() {
           label={t("timer.copy")}
           onClick={() => {
             setMoreOpen(false);
-            void navigator.clipboard?.writeText(
+            void copyText(
               isMultiBlind
                 ? multiBlindScrambles.map((item, index) => `${index + 1}. ${item}`).join("\n")
                 : scramble
-            );
+            ).then(copied => (copied ? toast.success(t("timer.scrambleCopied")) : toast.error(t("timer.copyFailed"))));
           }}
         />
         <OptionsRow

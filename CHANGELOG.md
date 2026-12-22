@@ -142,3 +142,8 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 ## Đợt 38 (#397, 22/12)
 - Bấm giờ: trong Tùy chọn có ô nhập tay thời gian (bấm bằng Stackmat hay đồng hồ ngoài), gõ được 12.34, 1234, 1:02.34 hoặc DNF.
 - Chi tiết Ao5, Ao12 cho biết sau lượt kế average sẽ nằm trong khoảng nào.
+
+## Đợt 46 (#397, 22/12)
+- Bấm giờ: đang mở hộp chi tiết hay bảng Tùy chọn thì phím cách, Enter không còn khởi động đồng hồ ở phía sau.
+- Nút "COPY" trong Tùy chọn đổi thành "Chép scramble" và báo khi đã chép.
+- Chép scramble chạy được cả trong trình duyệt của Zalo, Facebook.

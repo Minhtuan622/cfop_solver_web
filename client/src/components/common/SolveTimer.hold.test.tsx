@@ -65,3 +65,25 @@ describe("SolveTimer hold to start and stop with any key", () => {
     expect(onComplete.mock.calls[0][0].automaticPenalty).toBe("DNF");
   });
 });
+
+describe("SolveTimer behind a dialog", () => {
+  it("ignores Space while a dialog is open over the page", () => {
+    onModeChange.mockClear();
+    render(
+      <LanguageProvider>
+        <SolveTimer inspectionEnabled={false} onModeChange={onModeChange} />
+      </LanguageProvider>
+    );
+    const dialog = document.body.appendChild(document.createElement("div"));
+    dialog.setAttribute("role", "dialog");
+    onModeChange.mockClear();
+    fireEvent.keyDown(dialog, { code: "Space" });
+    fireEvent.keyUp(dialog, { code: "Space" });
+    expect(onModeChange).not.toHaveBeenCalledWith("running");
+    dialog.remove();
+    fireEvent.keyDown(window, { code: "Space" });
+    fireEvent.keyUp(window, { code: "Space" });
+    expect(onModeChange).toHaveBeenLastCalledWith("running");
+    cleanup();
+  });
+});
