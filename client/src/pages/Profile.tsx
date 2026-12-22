@@ -38,7 +38,8 @@ import { competitiveEntries, readSessions } from "@/lib/solveSessions";
 import { readSolveHistory, effectiveTime } from "@/lib/solveHistory";
 import { useCloudStateVersion } from "@/lib/useCloudStateVersion";
 import { rollingAverage } from "@/lib/timerRecords";
-import { DEFAULT_TIMER_EVENT, normalizeTimerEventId } from "@/lib/timerEvents";
+import { DEFAULT_TIMER_EVENT, normalizeTimerEventId, type TimerEventId } from "@/lib/timerEvents";
+import { pickStatsEvent, statsEvents, writeStatsEvent } from "@/lib/statsEvent";
 import {
   dueMemoRecords,
   readBldProfile,
@@ -92,6 +93,7 @@ export default function Profile() {
   const entries = useMemo(() => competitiveEntries(readSolveHistory(), readSessions()), [cloudVersion]);
   const bld = useMemo(() => readBldProfile(), [cloudVersion]);
   const lastLayer = useMemo(() => readLastLayerStudy(), [cloudVersion]);
+  const [chosenEvent, setChosenEvent] = useState<TimerEventId | null>(null);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [confirmUnlink, setConfirmUnlink] = useState(false);
@@ -243,8 +245,11 @@ export default function Profile() {
     if (state === "loginLocked") setError(t("account.error.locked"));
   }, [location, queryClient, trpc]);
 
-  const timerEntries = entries.filter(
-    entry => normalizeTimerEventId(entry.eventId) === DEFAULT_TIMER_EVENT
+  const events = statsEvents(entries);
+  const statsEvent = pickStatsEvent(events, chosenEvent ?? undefined);
+  const timerEntries = useMemo(
+    () => entries.filter(entry => normalizeTimerEventId(entry.eventId) === statsEvent),
+    [entries, statsEvent]
   );
   const valid = timerEntries
     .map(effectiveTime)
@@ -452,8 +457,14 @@ export default function Profile() {
         best={best}
         ao5={ao5}
         reviewedLastLayer={reviewedLastLayer}
-        goalMs={account.goalMs}
+        goalMs={statsEvent === DEFAULT_TIMER_EVENT ? account.goalMs : null}
         goalLabel={goalLabel}
+        event={statsEvent}
+        events={events}
+        onEventChange={event => {
+          writeStatsEvent(event);
+          setChosenEvent(event);
+        }}
       />
             ) : id === "progress" ? (
               <PhoneCollapse title={t("profile.section.progress")}>
