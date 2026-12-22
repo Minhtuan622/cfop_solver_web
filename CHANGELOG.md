@@ -310,3 +310,9 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Điện thoại xoay ngang: bảng xem trước công thức trong Thư viện hiện lại khối 3D (trước để trống), nút 3D/2D nằm bên cạnh.
 - Điện thoại xoay ngang: hình case và khối trong thẻ luyện, bài học nhỏ lại cho vừa màn hình.
 - Nền sáng: nút xem lại ở góc khối 3D đã nhìn thấy được (trước là chữ trắng trên nền sáng).
+
+## Đợt 83 (22/12)
+- Điện thoại: hình 2D của case trong các Thư viện nhỏ lại, nút xem công thức và đồng hồ không còn bị đẩy xuống xa.
+- Nút 3D/2D và nút xem công thức trong Thư viện 3×3 giống các chỗ khác.
+- Nhãn "Đang học" không còn bị xuống hai dòng.
+- Gợi ý cách cầm FTO viết "mặt vàng" thay cho "yellow".
