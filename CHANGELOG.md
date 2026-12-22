@@ -290,7 +290,7 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Sang phần giải mới xoay khối cho màu cross đã chọn xuống đáy, kể cả cross trắng.
 - Trang giải: sửa lỗi khối ở bước Làm theo không đúng với các nước hiển thị khi chọn cross khác trắng.
 
-## Đợt 60 (#PR, 22/12)
+## Đợt 60 (#415, 22/12)
 - Thử thách ngày trên máy tính: bỏ hàng chuỗi ngày bị lặp ở đầu trang.
 - Thử thách ngày: các ô chọn của bảng xếp hạng nằm chung một hàng.
 - Bảng xếp hạng: hạng của bạn nằm ngay trong bảng, lịch sử thẳng lề, ô chọn nội dung không còn xuống dòng.
