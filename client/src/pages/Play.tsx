@@ -111,7 +111,7 @@ export default function PlayPage() {
     () => typeof window === "undefined" || !window.matchMedia?.("(max-width: 1023px)").matches
   );
   const [padOpen, setPadOpen] = useState(false);
-  /** Điện thoại: chọn loại khối, số nước, lịch sử và phím tắt gom sau nút ⋯; màn chính chỉ còn khối, bàn nút và chế độ. */
+  /** Điện thoại: số nước, lịch sử và phím tắt gom sau nút ⋯; màn chính chỉ còn khối, bàn nút và hai nút chọn chế độ, loại khối. */
   const layoutPrefs = useLayoutPrefs("play", PLAY_LAYOUT_BLOCKS);
   const desk = useDeskLayout("play", PLAY_DESK_PANELS, PLAY_DESK_DEFAULT, layoutPrefs.isVisible);
   const asideBlocks = layoutPrefs.orderedDefs.filter(def => layoutPrefs.isVisible(def.id));
@@ -407,9 +407,7 @@ export default function PlayPage() {
               <div className="flex flex-wrap items-center gap-2">
                 <PlayModeTabs mode={mode} onChange={switchMode} />
                 {mode !== "patterns" ? (
-                  <div className="max-sm:hidden">
-                    <PlayPuzzleTabs puzzle={puzzle} onChange={switchPuzzle} disabled={raceBusy} />
-                  </div>
+                  <PlayPuzzleTabs puzzle={puzzle} onChange={switchPuzzle} disabled={raceBusy} />
                 ) : null}
               </div>
               <div className="ml-auto flex items-center gap-2 text-xs font-semibold text-muted">
@@ -435,13 +433,6 @@ export default function PlayPage() {
                 <PageOptions layout={playLayout}>
                   {close => (
                     <>
-                      {mode !== "patterns" ? (
-                        <div className="sm:hidden">
-                          <OptionsGroup title={t("play.options.puzzle")}>
-                            <PlayPuzzleTabs puzzle={puzzle} onChange={switchPuzzle} disabled={raceBusy} />
-                          </OptionsGroup>
-                        </div>
-                      ) : null}
                       {mode !== "patterns" ? (
                         <div className="hidden lg:block pad:!hidden">
                           <OptionsGroup title={t("play.options.pad")}>
