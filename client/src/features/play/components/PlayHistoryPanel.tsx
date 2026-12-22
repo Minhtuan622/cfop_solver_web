@@ -5,12 +5,6 @@ import { PenaltyBadge } from "@/components/ui/Badge";
 import { IconButton, StatTile } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { playEffectiveTime, playStats, type PlayHistoryEntry } from "../lib/playHistory";
-import {
-  formatPlayTime,
-  playEffectiveTime,
-  playStats,
-  type PlayHistoryEntry,
-} from "../lib/playHistory";
 import { EmptyState } from "@/components/ui/StudioFeedback";
 
 export function PlayHistoryPanel({
