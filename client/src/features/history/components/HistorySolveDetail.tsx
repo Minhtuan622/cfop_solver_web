@@ -1,3 +1,4 @@
+import { copyText } from "@/lib/copyText";
 import { toast } from "sonner";
 import { useMemo } from "react";
 import { Copy, Pencil, Play, Trash2, BarChart3 } from "@/components/ui/Icon";
@@ -142,10 +143,7 @@ export function HistorySolveDetail({
           icon={<Copy aria-hidden="true" />}
           onClick={() => {
             const text = [formatSolveResult(item), item.inputKind === "scramble" ? item.input : ""].filter(Boolean).join("  ");
-            void Promise.resolve(navigator.clipboard?.writeText(text) ?? Promise.reject()).then(
-              () => toast(t("history.copied")),
-              () => toast(t("history.copyFailed")),
-            );
+            void copyText(text).then(ok => toast(t(ok ? "history.copied" : "history.copyFailed")));
           }}
         >
           {t("history.copySolve")}

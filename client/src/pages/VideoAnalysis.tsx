@@ -1,3 +1,4 @@
+import { copyText } from "@/lib/copyText";
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState, type ChangeEvent } from "react";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { invertAlgorithm } from "@/lib/fastCube";
@@ -219,12 +220,8 @@ export default function VideoAnalysis() {
   };
   const copyShareLink = async () => {
     const link = `${window.location.origin}${window.location.pathname}${encodeShareHash(session)}`;
-    try {
-      await navigator.clipboard.writeText(link);
-      setMessage({ tone: "ok", text: t("video.shareCopied") });
-    } catch {
-      setMessage({ tone: "error", text: t("video.shareFailed") });
-    }
+    if (await copyText(link)) setMessage({ tone: "ok", text: t("video.shareCopied") });
+    else setMessage({ tone: "error", text: t("video.shareFailed") });
   };
   const exportJson = () => downloadFile("cfop-video-session.json", "application/json", JSON.stringify({ schema: EXPORT_SCHEMA, version: 1, session }, null, 2));
   const importJson = async (event: ChangeEvent<HTMLInputElement>) => {

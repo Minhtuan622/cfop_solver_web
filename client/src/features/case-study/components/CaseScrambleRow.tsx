@@ -1,3 +1,4 @@
+import { copyText } from "@/lib/copyText";
 import { useMemo, useState } from "react";
 import { useLocation } from "wouter";
 import { Check, Copy, Dices, MoreHorizontal, Timer } from "@/components/ui/Icon";
@@ -34,13 +35,12 @@ export function CaseScrambleRow({ eventId, scramble }: CasePractice) {
     [scramble, auf, canAuf, roll]
   );
   const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1_500);
-    } catch {
+    if (!(await copyText(text))) {
       window.prompt(t("caseScramble.manual"), text);
+      return;
     }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1_500);
   };
   return (
     <div className="mt-3 flex items-center gap-2 rounded-xl bg-surface-2 py-2 pl-3 pr-2" data-testid="case-scramble">

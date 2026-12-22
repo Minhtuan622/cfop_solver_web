@@ -517,4 +517,5 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Trang chủ, Kết quả, Hồ sơ viết thời gian gọn cùng một kiểu (9.50 thay vì 09.50).
 - Trang xem lại lượt giải: hai nút chung một hàng trên điện thoại, bỏ khung lệch màu quanh khối và dòng lặp dưới tiêu đề.
 
-
+## Đợt 127 (#454, 22/12)
+- Chép công thức, scramble, link ở mọi trang (trừ Cộng đồng) đi qua một chỗ chung; mở trong Zalo hay Facebook vẫn chép được, và không còn báo "đã chép" khi chép hỏng.

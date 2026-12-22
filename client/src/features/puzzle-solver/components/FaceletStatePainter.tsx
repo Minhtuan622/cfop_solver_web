@@ -1,3 +1,4 @@
+import { useUndoRedoKeys } from "../lib/useUndoRedoKeys";
 import { useEffect, useMemo, useState } from "react";
 import { RoundButton } from "@/components/ui/DesignSystem";
 import { Redo2, RotateCcw, Undo2 } from "@/components/ui/Icon";
@@ -43,28 +44,7 @@ export function FaceletStatePainter({
     };
   }, []);
 
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (!(event.ctrlKey || event.metaKey) || event.altKey || disabled) return;
-      const target = event.target;
-      if (
-        target instanceof HTMLInputElement ||
-        target instanceof HTMLTextAreaElement ||
-        target instanceof HTMLSelectElement
-      )
-        return;
-      const key = event.key.toLowerCase();
-      if (key === "z" && !event.shiftKey && canUndo) {
-        event.preventDefault();
-        onUndo();
-      } else if ((key === "y" || (key === "z" && event.shiftKey)) && canRedo) {
-        event.preventDefault();
-        onRedo();
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [canUndo, canRedo, disabled, onUndo, onRedo]);
+  useUndoRedoKeys({ canUndo, canRedo, disabled, onUndo, onRedo });
 
   // Vẽ và tô theo cách cầm U trắng F xanh; giá trị lưu vẫn ở khung studio của bộ giải.
   const shown = useMemo(
