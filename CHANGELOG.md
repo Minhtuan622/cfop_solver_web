@@ -211,3 +211,8 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Hồ sơ: khung liên kết WCA trên điện thoại gọn một dòng.
 - Trang chủ: bỏ câu mô tả không đúng với lưới ô.
 - Máy tính bảng: nút tin nhắn và thông báo không còn đè lên menu.
+
+## Đợt 57 (#409, 22/12)
+- Giải Rubik: bấm thẻ phương pháp là sang bước nhập luôn, bỏ nút "Tiếp tục".
+- Cài đặt: trên điện thoại và máy tính bảng chọn mục bằng một menu; trên máy tính cột menu gọn hơn và giải thích "Mở đầu" ngắn lại.
+- Rubik ảo: bảng phím tắt gập sẵn.
