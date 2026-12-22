@@ -46,7 +46,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
 import { buttonClass } from "@/components/ui/Button";
 import { requestSignIn } from "@/lib/signInRequest";
-import { ClipboardCheck, BoxArrowRight, RotateCcw, Swords, Trash2, UserPlus, Bluetooth } from "@/components/ui/Icon";
+import { ClipboardCheck, BoxArrowRight, Swords, Trash2, UserPlus, Bluetooth } from "@/components/ui/Icon";
 import { InviteFriendsDialog } from "@/features/community";
 import { OptionsGroup, OptionsRow } from "@/components/common/OptionsSheet";
 
@@ -404,7 +404,9 @@ export default function Rooms() {
             <p className="text-muted text-sm mb-2">
               {competitionEventLabel(event, language)} ·{" "}
               {formatLabels[room.room.format]} ·{" "}
-              {room.roundLimit === null
+              {room.room.status === "finished"
+                ? t("rooms.lobby.status.finished")
+                : room.roundLimit === null
                 ? t("rooms.roundFree", { current: room.room.currentRound })
                 : t("rooms.round", {
                     current: room.room.currentRound,
@@ -432,6 +434,16 @@ export default function Rooms() {
                 onClick={() => start.mutate({ code })}
               >
                 {room.roundLimit === null ? t("rooms.round.newScramble") : t("rooms.round.next")}
+              </PendingButton>
+            ) : null}
+            {room.isHost && room.room.status === "finished" && room.room.format !== "free" ? (
+              <PendingButton
+                type="button"
+                className={buttonClass("soft", "sm")}
+                pending={rematch.isPending}
+                onClick={() => rematch.mutate({ code })}
+              >
+                {t("rooms.rematch")}
               </PendingButton>
             ) : null}
             <PageOptions title={t("rooms.options.title")} layout={roomsLayout}>
@@ -463,17 +475,6 @@ export default function Rooms() {
                       onClick={() => {
                         close();
                         setInviting(true);
-                      }}
-                    />
-                  ) : null}
-                  {room.isHost && room.room.status === "finished" && room.room.format !== "free" ? (
-                    <OptionsRow
-                      icon={<RotateCcw aria-hidden="true" />}
-                      label={t("rooms.rematch")}
-                      disabled={rematch.isPending}
-                      onClick={() => {
-                        close();
-                        rematch.mutate({ code });
                       }}
                     />
                   ) : null}
@@ -521,71 +522,73 @@ export default function Rooms() {
         ) : null}
         <div className="grid grid-cols-12 items-start gap-4">
           <section className={cn("flex flex-col gap-4", showSidebar ? "col-span-12 lg:col-span-8" : "col-span-12")}>
-            <RoomRoundPanel
-              status={room.room.status}
-              isHost={room.isHost}
-              isSpectator={room.isSpectator}
-              roundLimit={room.roundLimit}
-              freePlay={room.room.format === "free"}
-              canStart={room.canStartRound}
-              currentRound={room.room.currentRound}
-              eventId={event}
-              multiBlindCubes={room.room.multiBlindCubes}
-              activeRound={active}
-              submitted={submitted}
-              myResultLabel={competitionResultLabel(
-                myPlayer?.currentResult,
-                event,
-                t
-              )}
-              pendingMultiBlind={isMultiBlind ? draft : null}
-              multiBlindSolved={multiBlindSolved}
-              onMultiBlindSolvedChange={setMultiBlindSolved}
-              onComplete={onComplete}
-              draft={draft}
-              devicesOpen={devicesOpen}
-              roundResults={sortRoundResults(room.players).map(player => ({
-                accountId: player.accountId,
-                name: player.displayName,
-                label: competitionResultLabel(player.currentResult, event, t),
-                mine: player.accountId === accountId,
-              }))}
-              onInvite={() => void sendInvite.run()}
-              inviteSent={inviteSentFor === code}
-              onDraftPenalty={penalty => draft && setDraft({ ...draft, penalty })}
-              onSubmitDraft={() =>
-                draft && submit.mutate({
-                  code,
-                  roundId: active!.id,
-                  elapsedMs: draft.elapsedMs,
-                  inspectionMs: draft.inspectionMs,
-                  penalty: draft.penalty,
-                })
-              }
-              waitingNames={room.players
-                .filter(player => !player.currentResult && player.accountId !== accountId)
-                .map(player => player.displayName)}
-              onStartRound={() => start.mutate({ code })}
-              onFinish={() => finish.mutate({ code })}
-              onSubmitMultiBlind={() =>
-                submit.mutate({
-                  code,
-                  roundId: active!.id,
-                  elapsedMs: draft!.elapsedMs,
-                  inspectionMs: draft!.inspectionMs,
-                  penalty: draft!.penalty,
-                  multiBlind: {
-                    attempted: room.room.multiBlindCubes,
-                    solved: multiBlindSolved,
-                  },
-                })
-              }
-              startPending={start.isPending}
-              finishPending={finish.isPending}
-              submitPending={submit.isPending}
-              submittedCount={submittedCount}
-              playerCount={playerCount}
-            />
+            {room.room.status === "finished" && room.standings.length ? null : (
+              <RoomRoundPanel
+                status={room.room.status}
+                isHost={room.isHost}
+                isSpectator={room.isSpectator}
+                roundLimit={room.roundLimit}
+                freePlay={room.room.format === "free"}
+                canStart={room.canStartRound}
+                currentRound={room.room.currentRound}
+                eventId={event}
+                multiBlindCubes={room.room.multiBlindCubes}
+                activeRound={active}
+                submitted={submitted}
+                myResultLabel={competitionResultLabel(
+                  myPlayer?.currentResult,
+                  event,
+                  t
+                )}
+                pendingMultiBlind={isMultiBlind ? draft : null}
+                multiBlindSolved={multiBlindSolved}
+                onMultiBlindSolvedChange={setMultiBlindSolved}
+                onComplete={onComplete}
+                draft={draft}
+                devicesOpen={devicesOpen}
+                roundResults={sortRoundResults(room.players).map(player => ({
+                  accountId: player.accountId,
+                  name: player.displayName,
+                  label: competitionResultLabel(player.currentResult, event, t),
+                  mine: player.accountId === accountId,
+                }))}
+                onInvite={() => void sendInvite.run()}
+                inviteSent={inviteSentFor === code}
+                onDraftPenalty={penalty => draft && setDraft({ ...draft, penalty })}
+                onSubmitDraft={() =>
+                  draft && submit.mutate({
+                    code,
+                    roundId: active!.id,
+                    elapsedMs: draft.elapsedMs,
+                    inspectionMs: draft.inspectionMs,
+                    penalty: draft.penalty,
+                  })
+                }
+                waitingNames={room.players
+                  .filter(player => !player.currentResult && player.accountId !== accountId)
+                  .map(player => player.displayName)}
+                onStartRound={() => start.mutate({ code })}
+                onFinish={() => finish.mutate({ code })}
+                onSubmitMultiBlind={() =>
+                  submit.mutate({
+                    code,
+                    roundId: active!.id,
+                    elapsedMs: draft!.elapsedMs,
+                    inspectionMs: draft!.inspectionMs,
+                    penalty: draft!.penalty,
+                    multiBlind: {
+                      attempted: room.room.multiBlindCubes,
+                      solved: multiBlindSolved,
+                    },
+                  })
+                }
+                startPending={start.isPending}
+                finishPending={finish.isPending}
+                submitPending={submit.isPending}
+                submittedCount={submittedCount}
+                playerCount={playerCount}
+              />
+            )}
             {room.room.status === "finished" && room.standings.length ? (
               <FinalStandings eventId={event} standings={room.standings} accountId={accountId} title={roomTitle} />
             ) : null}

@@ -233,10 +233,15 @@ export const infoWords: Dictionary = {
     "Xoay khối 3×3 bằng bàn phím hoặc nút trên màn hình, chơi tự do hoặc giải có tính giờ.",
     "Turn a 3×3 with the keyboard or on-screen buttons, in free play or against the clock.",
   ],
-  "guide.rooms.title": ["Thi đấu", "Rooms"],
+  "guide.rooms.title": ["Phòng thi đấu", "Rooms"],
   "guide.rooms.body": [
     "Tạo hoặc vào phòng thi đấu bằng mã phòng để giải cùng bạn bè. Cần đăng nhập tài khoản.",
     "Create or join a room with a room code to solve together with friends. Signing in is required.",
+  ],
+  "guide.daily.title": ["Thử thách ngày", "Daily challenge"],
+  "guide.daily.body": [
+    "Mỗi ngày mọi người giải chung một scramble, mỗi nội dung một lượt. Trang có bảng xếp hạng trong ngày và chuỗi ngày bạn đã giải liên tiếp.",
+    "Everyone solves the same scramble each day, one attempt per event. The page shows the day's leaderboard and your streak of consecutive days.",
   ],
   "guide.rankings.title": ["Xếp hạng", "Rankings"],
   "guide.rankings.body": [

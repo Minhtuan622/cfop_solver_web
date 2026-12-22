@@ -104,6 +104,7 @@ export function PlayerHistory({ accountId }: { accountId: number }) {
             const mine = entry.results.filter(
               result => result.accountId === accountId
             );
+            const inspected = mine.some(result => result.inspectionMs);
             return (
               <SectionCard
                 key={entry.room.id}
@@ -124,38 +125,16 @@ export function PlayerHistory({ accountId }: { accountId: number }) {
                   </span>
                 }
               >
-                <div className="grid grid-cols-12 gap-4 mb-6 max-sm:hidden">
-                  <div className="col-span-6 lg:col-span-3">
-                    <p className="text-sm text-muted mb-1">
-                      {t("competition.player.roomCode")}
-                    </p>
-                    <p className="mb-0 font-semibold">{entry.room.code}</p>
-                  </div>
-                  <div className="col-span-6 lg:col-span-3">
-                    <p className="text-sm text-muted mb-1">
-                      {t("competition.player.totalScore")}
-                    </p>
-                    <p className="mb-0 font-semibold">
-                      {playerScoreLabel(entry.myScore, entry.room.eventId, t)}
-                    </p>
-                  </div>
-                  <div className="col-span-6 lg:col-span-3">
-                    <p className="text-sm text-muted mb-1">
-                      {t("competition.player.roundCount")}
-                    </p>
-                    <p className="mb-0 font-semibold">
-                      {entry.roundLimit === null ? mine.length : `${mine.length}/${entry.roundLimit}`}
-                    </p>
-                  </div>
-                  <div className="col-span-6 lg:col-span-3">
-                    <p className="text-sm text-muted mb-1">
-                      {t("competition.player.joined")}
-                    </p>
-                    <p className="mb-0 font-semibold">
-                      {formatDate(entry.joinedAt, language)}
-                    </p>
-                  </div>
-                </div>
+                <p className="mb-4 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
+                  <span>
+                    {t("competition.player.totalScore")}{" "}
+                    <strong className="text-ink">{playerScoreLabel(entry.myScore, entry.room.eventId, t)}</strong>
+                  </span>
+                  <span>
+                    {t("competition.player.roundCount")}{" "}
+                    <strong className="text-ink">{entry.roundLimit === null ? mine.length : `${mine.length}/${entry.roundLimit}`}</strong>
+                  </span>
+                </p>
                 <div className="grid grid-cols-12 gap-6">
                   <div className="col-span-12 xl:col-span-7">
                     <h3 className="mb-2 text-sm font-semibold tracking-tight">
@@ -172,10 +151,12 @@ export function PlayerHistory({ accountId }: { accountId: number }) {
                               <th scope="col">
                                 {t("competition.player.result")}
                               </th>
-                              <th scope="col">
-                                {t("competition.player.inspection")}
-                              </th>
-                              <th scope="col">
+                              {inspected ? (
+                                <th scope="col">
+                                  {t("competition.player.inspection")}
+                                </th>
+                              ) : null}
+                              <th scope="col" className="max-sm:hidden">
                                 {t("competition.player.submitted")}
                               </th>
                             </tr>
@@ -191,16 +172,16 @@ export function PlayerHistory({ accountId }: { accountId: number }) {
                                     t
                                   )}
                                 </td>
-                                <td>
-                                  {result.inspectionMs
-                                    ? t("competition.player.inspectionTime", {
-                                        seconds: (
-                                          result.inspectionMs / 1000
-                                        ).toFixed(1),
-                                      })
-                                    : "—"}
-                                </td>
-                                <td>
+                                {inspected ? (
+                                  <td>
+                                    {result.inspectionMs
+                                      ? t("competition.player.inspectionTime", {
+                                          seconds: (result.inspectionMs / 1000).toFixed(1),
+                                        })
+                                      : "—"}
+                                  </td>
+                                ) : null}
+                                <td className="max-sm:hidden">
                                   {formatDate(result.submittedAt, language)}
                                 </td>
                               </tr>
