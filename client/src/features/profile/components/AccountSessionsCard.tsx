@@ -7,6 +7,7 @@ import { Monitor, Smartphone, Tablet } from "@/components/ui/Icon";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
 import type { DeviceType } from "../../../../../shared/deviceInfo";
+import { Badge } from "@/components/ui/Badge";
 
 const DEVICE_ICON = { phone: Smartphone, tablet: Tablet, desktop: Monitor } as const;
 
@@ -69,9 +70,9 @@ export function AccountSessionsCard() {
                 <span className="flex items-center gap-2 text-sm font-medium text-ink">
                   <span className="truncate">{name}</span>
                   {row.current ? (
-                    <span className="shrink-0 rounded-full bg-primary-soft px-2 py-0.5 text-xs font-semibold text-primary">
+                    <Badge tone="soft">
                       {t("sessions.current")}
-                    </span>
+                    </Badge>
                   ) : null}
                 </span>
                 <span className="truncate text-xs text-muted">{details}</span>

@@ -68,7 +68,7 @@ describe("profilePresentation", () => {
 
   it("keeps rank and Timer/WCA comparison messages", () => {
     expect(rankSummary({ world: 10, continental: null, country: 1234 }, "vi")).toBe("TG #10 · QG #1.234");
-    expect(comparisonMessage(-500, t)).toBe("Timer nhanh hơn 00:00.50");
+    expect(comparisonMessage(-500, t)).toBe("Bấm giờ nhanh hơn 00:00.50");
     expect(comparisonMessage(null, t)).toContain("cả hai nguồn");
   });
 

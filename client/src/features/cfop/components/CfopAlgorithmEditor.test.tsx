@@ -46,7 +46,7 @@ describe("CfopAlgorithmEditor", () => {
     const onChange = setup();
     open();
     type("R U R'");
-    expect(screen.getByRole("alert")).toHaveTextContent("không giải đúng case");
+    expect(screen.getByRole("alert")).toHaveTextContent("không giải đúng trường hợp");
     expect(screen.getByRole("button", { name: "Lưu" })).toBeDisabled();
     expect(onChange).not.toHaveBeenCalled();
   });
@@ -62,7 +62,7 @@ describe("CfopAlgorithmEditor", () => {
     const onChange = setup();
     open();
     type(`(U) ${SUNE}, U2'`);
-    expect(screen.getByText("Công thức đúng, giải được case này.")).toBeInTheDocument();
+    expect(screen.getByText("Công thức đúng, giải được trường hợp này.")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Lưu" }));
     expect(onChange).toHaveBeenCalledWith(`U ${SUNE} U2`);
     expect(submit).not.toHaveBeenCalled();

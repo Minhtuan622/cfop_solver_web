@@ -39,7 +39,7 @@ export const learnSixWords: Dictionary = {
     "Yau, Hoya, BLD and speed. Goal: Ao5 under 7 minutes.",
   ],
   "learn.milestone.sixBasic": [
-    "3 lần giải 6×6 liên tiếp dưới 25 phút (ở Bấm giờ)",
+    "3 lượt giải 6×6 liên tiếp dưới 25 phút (ở Bấm giờ)",
     "3 consecutive 6×6 solves under 25 minutes (in the Timer)",
   ],
   "learn.milestone.sixSpeed": [

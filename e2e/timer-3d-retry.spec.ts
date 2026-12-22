@@ -76,7 +76,7 @@ test("hỏng tải chunk một lần thì card lỗi có nút Thử lại, nạp
   });
   expect(
     recovered.reloaded,
-    "nút Thử lại phải nạp lại trang để xoá cache module map"
+    "nút Thử lại phải nạp lại trang để xóa cache module map"
   ).toBe(true);
   expect(
     recovered.hasCanvas,

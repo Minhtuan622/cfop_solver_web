@@ -11,6 +11,7 @@ import { generateCycleAlgorithmsOffThread } from "../lib/bldCycleEngine";
 import { BldAlgorithmRow } from "./BldAlgorithmRow";
 import { BldMemoTokens } from "./BldMemoTokens";
 import { BldParityPicker } from "./BldParityPicker";
+import { Badge } from "@/components/ui/Badge";
 
 export function BldReport({
   result,
@@ -109,10 +110,10 @@ export function BldReport({
             {plan.solved ? (vi ? "Khối đã giải" : "Cube solved") : vi ? "Ghi nhớ và thực hiện" : "Memo and execution"}
           </h3>
         </div>
-        <span className="inline-flex items-center gap-1 rounded-full bg-success px-2.5 py-1 text-xs font-semibold leading-none tracking-wide text-on-success">
+        <Badge tone="successSolid" className="gap-1">
           <ShieldCheck className="text-base" />
           UF / UBL
-        </span>
+        </Badge>
       </div>
       <Select aria-label="3-Style" className="mx-4" value={tab} onChange={event => setTab(event.target.value as typeof tab)}>
         {tabs.map(item => (

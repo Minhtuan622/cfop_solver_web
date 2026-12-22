@@ -1,3 +1,4 @@
+import { Badge } from "@/components/ui/Badge";
 export function BldMemoTokens({
   title,
   memo,
@@ -17,9 +18,9 @@ export function BldMemoTokens({
             <h3 className="text-sm font-semibold tracking-tight mb-0">
               {title}
             </h3>
-            <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold leading-none tracking-wide bg-surface-3 text-ink">
+            <Badge tone="strong" className="gap-1">
               Buffer {buffer}
-            </span>
+            </Badge>
           </div>
           <div className="flex flex-wrap gap-1.5 mt-3">
             {memo.length ? (

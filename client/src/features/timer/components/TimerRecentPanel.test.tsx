@@ -71,7 +71,7 @@ describe("TimerRecentContent", () => {
     const props = base();
     view(props);
     const first = screen.getAllByRole("listitem")[0]!;
-    const open = () => fireEvent.keyDown(within(first).getByLabelText("Tuỳ chọn lượt giải"), { key: "Enter" });
+    const open = () => fireEvent.keyDown(within(first).getByLabelText("Tùy chọn lượt giải"), { key: "Enter" });
     open();
     fireEvent.click(screen.getByRole("menuitem", { name: "DNF" }));
     expect(props.onPenalty).toHaveBeenCalledWith(props.entries[0], "DNF");

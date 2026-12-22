@@ -16,7 +16,7 @@ export const settingsWords: Dictionary = {
     "Mặc định của lời giải CFOP: màu Cross, mở đầu và tầng cuối.",
     "The defaults of the CFOP solver: the Cross color, the opening and the last layer.",
   ],
-  "settings.group.timer": ["Bấm giờ", "Timer"],
+  "settings.group.timer": ["Bấm giờ", "Bấm giờ"],
   "settings.group.timerHelp": [
     "Âm báo quan sát, metronome, ẩn thời gian khi giải và cỡ scramble.",
     "Inspection cues, the metronome, hiding the time while solving and the scramble size.",
@@ -62,7 +62,7 @@ export const settingsWords: Dictionary = {
   ],
   "settings.nodeBudget": ["Ngân sách nút cho mở đầu trực tiếp", "Node budget direct"],
   "settings.nodeBudgetHint": [
-    "Ngân sách cao tìm kỹ hơn nhưng mất thời gian hơn; giữ hữu hạn để trình duyệt không bị treo. Ở độ sâu 12, XXXCross cần khoảng 1–2 triệu nút tìm kiếm.",
+    "Số càng cao thì tìm càng kỹ nhưng lâu hơn. XXXCross ở độ sâu 12 cần khoảng 1–2 triệu nút tìm kiếm.",
     "Higher budget searches harder but takes longer; it remains finite to protect the browser. At depth 12, XXXCross needs about 1–2 million nodes.",
   ],
   "settings.directOnly": ["Ưu tiên mở đầu trực tiếp đúng mức", "Prefer direct result at selected tier"],
@@ -113,7 +113,7 @@ export const settingsWords: Dictionary = {
   ],
   "settings.timerHaptics": ["Rung khi bắt đầu và dừng", "Vibrate on start and stop"],
   "settings.timerHapticsHelp": [
-    "Rung nhẹ trên thiết bị hỗ trợ (Android). iPhone chưa cho web rung nên tuỳ chọn này không có tác dụng.",
+    "Rung nhẹ trên thiết bị hỗ trợ (Android). iPhone chưa cho web rung nên tùy chọn này không có tác dụng.",
     "A short vibration on supported devices (Android). iPhone does not let web pages vibrate, so this has no effect there.",
   ],
   "settings.timerKeepAwake": ["Giữ màn hình sáng khi bấm giờ", "Keep the screen awake while timing"],
@@ -162,7 +162,7 @@ export const settingsWords: Dictionary = {
   "settings.layout.reset": ["Đặt lại", "Reset"],
   "settings.layout.resetAll": ["Đặt lại tất cả", "Reset all"],
   "settings.layout.page.home": ["Trang chủ", "Home"],
-  "settings.layout.page.timer": ["Timer", "Timer"],
+  "settings.layout.page.timer": ["Bấm giờ", "Bấm giờ"],
   "settings.layout.page.history": ["Kết quả", "Results"],
   "settings.layout.page.daily": ["Hằng ngày", "Daily"],
   "settings.layout.page.learn": ["Lộ trình học", "Learning path"],
@@ -182,7 +182,7 @@ export const settingsWords: Dictionary = {
   "settings.colors.preset.rose": ["Hồng đỏ", "Rose"],
   "settings.colors.preset.amber": ["Hổ phách", "Amber"],
   "settings.colors.preset.graphite": ["Than chì", "Graphite"],
-  "settings.colors.preset.custom": ["Tuỳ chỉnh", "Custom"],
+  "settings.colors.preset.custom": ["Tùy chỉnh", "Custom"],
   "settings.colors.primary": ["Màu chủ đạo", "Main color"],
   "settings.colors.accent": ["Màu nhấn", "Accent color"],
   "settings.colors.hex": ["Mã màu (hex)", "Color code (hex)"],
@@ -243,7 +243,7 @@ export const settingsWords: Dictionary = {
   "settings.directSearch": ["Tìm trực tiếp", "Direct search"],
   "settings.directNote": ["Ghi chú về mở đầu trực tiếp", "Direct Opening note"],
   "settings.directNoteDetail": [
-    "XCross đến XXXXCross là một mở đầu không tách rời: Cross và các cặp F2L mục tiêu phải hoàn tất trong cùng một chuỗi. Nếu không có kết quả trực tiếp trong ngân sách, bộ giải hiển thị phương án dự phòng thực tế thay vì gắn nhãn mức cao sai.",
+    "Từ XCross đến XXXXCross, Cross và các cặp F2L được giải chung trong một chuỗi nước. Nếu không tìm được trong ngân sách, bộ giải đưa phương án dự phòng và ghi đúng mức đạt được.",
     "XCross through XXXXCross are atomic openings: Cross and target F2L pairs must finish in the same sequence. If no direct result fits the budget, the Solver shows the actual fallback instead of a false higher tier.",
   ],
 };

@@ -5,6 +5,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import type { BluetoothTimerErrorKey } from "../lib/bluetoothTimer";
 import type { SmartCubeKind } from "../lib/smartCube";
 import type { SmartCubeResync, SmartCubeStatus } from "../useSmartCube";
+import { Badge } from "@/components/ui/Badge";
 
 export function SmartCubeBar({
   status,
@@ -72,7 +73,7 @@ export function SmartCubeBar({
       ) : null}
       {status === "connected" ? (
         <>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-success-soft px-3 py-1.5 text-xs font-semibold text-success">
+          <Badge tone="success" className="gap-1.5">
             <span
               className="h-2 w-2 rounded-full bg-success"
               aria-hidden="true"
@@ -84,7 +85,7 @@ export function SmartCubeBar({
             {batteryPercent !== null ? (
               <span className="text-ink/70">· {batteryPercent}%</span>
             ) : null}
-          </span>
+          </Badge>
           {onResync ? (
             <Button type="button" variant="secondary" size="sm" onClick={() => void resync()}>
               {t("timer.smartCube.resync")}

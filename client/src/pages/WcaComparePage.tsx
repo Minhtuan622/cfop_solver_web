@@ -26,6 +26,7 @@ import { wcaEventName, wcaEventShortName } from "@/lib/wcaEvents";
 import { cn } from "@/lib/utils";
 import { flagEmoji } from "@/features/wca/lib/wcaCalendar";
 import { formatWcaRecordValue } from "@/features/wca/lib/wcaRecords";
+import { Badge } from "@/components/ui/Badge";
 
 const WCA_ID = /^\d{4}[A-Z]{4}\d{2}$/;
 const KNOWN_ROUND_IDS = new Set(["0", "1", "2", "3", "b", "c", "d", "e", "f", "g", "h"]);
@@ -186,9 +187,9 @@ function PlayerCard({
             {t("wcax.compare.leading")}
           </span>
         ) : leadState === "tied" ? (
-          <span className="inline-flex shrink-0 items-center rounded-full bg-surface-2 px-2.5 py-1 text-xs font-semibold text-muted">
+          <Badge>
             {t("wcax.compare.tied")}
-          </span>
+          </Badge>
         ) : null}
       </div>
 
@@ -497,13 +498,13 @@ export default function WcaComparePage() {
                       </span>
                     </div>
 
-                    <span className="mb-1 rounded-full bg-surface-2 px-3 py-1 text-center text-xs font-semibold text-muted">
+                    <Badge className="mb-1 text-center">
                       {t("wcax.compare.rounds", {
                         rounds: h2h.rounds,
                         comps: h2h.competitions,
                         ties: h2h.ties,
                       })}
-                    </span>
+                    </Badge>
 
                     <div className="flex flex-col items-end">
                       <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted">
@@ -651,9 +652,9 @@ export default function WcaComparePage() {
                               >
                                 <div className="min-w-0">
                                   <div className="flex flex-wrap items-center gap-1.5">
-                                    <span className="rounded-full bg-surface px-2 py-0.5 text-xs font-semibold text-ink">
+                                    <Badge tone="surface">
                                       {wcaEventShortName(match.eventId, language)}
-                                    </span>
+                                    </Badge>
                                     <span className="text-xs font-medium text-muted">
                                       {roundLabel(match.roundTypeId)}
                                     </span>
@@ -715,22 +716,22 @@ export default function WcaComparePage() {
             ) : (
               <div className="flex flex-col gap-4">
                 <div className="flex flex-wrap gap-2">
-                  <span className="inline-flex items-center gap-2 rounded-full bg-primary-soft px-3 py-1.5 text-xs font-semibold text-primary tabular-nums">
+                  <Badge tone="soft" className="gap-2 tabular-nums">
                     <PlayerDot side="a" />
                     {t("wcax.compare.prLeads", {
                       name: shortA,
                       single: prLeads.aSingle,
                       avg: prLeads.aAvg,
                     })}
-                  </span>
-                  <span className="inline-flex items-center gap-2 rounded-full bg-accent-soft px-3 py-1.5 text-xs font-semibold text-accent tabular-nums">
+                  </Badge>
+                  <Badge tone="accent" className="gap-2 tabular-nums">
                     <PlayerDot side="b" />
                     {t("wcax.compare.prLeads", {
                       name: shortB,
                       single: prLeads.bSingle,
                       avg: prLeads.bAvg,
                     })}
-                  </span>
+                  </Badge>
                 </div>
 
                 {/* Desktop table */}

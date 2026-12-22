@@ -15,6 +15,7 @@ import {
   registrationState,
   type CompetitionInfo,
 } from "../lib/myCompetitions";
+import { Badge } from "@/components/ui/Badge";
 
 type Phase = "cancelled" | "ongoing" | "upcoming" | "finished";
 
@@ -183,8 +184,8 @@ export function CompetitionHero({ info, mine }: { info: CompetitionInfo; mine: R
       <div className={cn("flex flex-col lg:flex-row lg:justify-between lg:gap-10", compact ? "gap-4 lg:items-center" : "gap-6 lg:items-start")}>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap gap-1.5">
-            {phase === "ongoing" ? <span className="rounded-full bg-success-soft px-2.5 py-1 text-xs font-semibold text-success">{t("wca.ongoing")}</span> : null}
-            {phase === "cancelled" ? <span className="rounded-full bg-danger-soft px-2.5 py-1 text-xs font-semibold text-danger">{t("wca.status.cancelled")}</span> : null}
+            {phase === "ongoing" ? <Badge tone="success">{t("wca.ongoing")}</Badge> : null}
+            {phase === "cancelled" ? <Badge tone="danger">{t("wca.status.cancelled")}</Badge> : null}
             {phase === "upcoming" && reg !== "unknown" ? (
               <span className={cn("rounded-full px-2.5 py-1 text-xs font-semibold", reg === "open" ? "bg-success-soft text-success" : "bg-surface-2 text-muted")}>
                 {t(`wca.mine.reg.${reg}`)}

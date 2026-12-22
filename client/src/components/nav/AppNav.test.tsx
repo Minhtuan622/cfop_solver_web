@@ -120,11 +120,11 @@ describe("AppNav", () => {
     const user = userEvent.setup();
     renderNav();
 
-    expect(screen.getByRole("button", { name: "Tài khoản và tuỳ chọn" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Tài khoản và tùy chọn" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Đổi ngôn ngữ" })).toBeNull();
     expect(screen.queryByRole("button", { name: /Đổi giao diện/ })).toBeNull();
 
-    await user.click(screen.getByRole("button", { name: "Tài khoản và tuỳ chọn" }));
+    await user.click(screen.getByRole("button", { name: "Tài khoản và tùy chọn" }));
 
     expect(screen.getByText("Bạn chưa đăng nhập")).toBeTruthy();
     expect(screen.getByText("Đăng nhập để đồng bộ và thi đấu")).toBeTruthy();
@@ -141,7 +141,7 @@ describe("AppNav", () => {
   it("đổi ngôn ngữ hoặc giao diện trong menu tài khoản thì menu không đóng", async () => {
     const user = userEvent.setup();
     renderNav();
-    await user.click(screen.getByRole("button", { name: "Tài khoản và tuỳ chọn" }));
+    await user.click(screen.getByRole("button", { name: "Tài khoản và tùy chọn" }));
 
     await user.click(screen.getByRole("menuitemradio", { name: "Tối" }));
     expect(screen.getByRole("menu")).toBeTruthy();
