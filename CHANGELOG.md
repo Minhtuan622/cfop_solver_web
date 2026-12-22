@@ -634,3 +634,11 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 ## Đợt 162 (22/12)
 - Hình 2D lúc đang phát lời giải cũng là sơ đồ trải và bộ màu chung, không đổi kiểu giữa chừng.
 - Trang Giải Rubik và các khung lời giải khác: phát hết rồi bấm Phát là chạy lại từ đầu, giống trang Hoa văn.
+
+## Đợt 164 (22/12)
+
+Soát lỗi Safari trên iPhone bằng cách đọc mã (chưa thử trên Safari thật).
+
+- Tiếng nhắc 8 và 12 giây, máy đếm nhịp và nhạc thắng phòng không còn bị Safari chặn: cả web dùng chung một bộ phát, mở ngay khi bạn chạm.
+- Xoay ngang điện thoại có tai thỏ: nội dung, thanh điều hướng và bảng điểm phòng không còn chui vào dưới tai thỏ.
+- Trang ngắn trên iPhone không còn cuộn thừa một đoạn bằng thanh địa chỉ.

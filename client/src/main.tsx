@@ -7,6 +7,7 @@ import type { AppRouter } from "../../server/routers";
 import { apiBaseUrl, apiFetch, isNativeApp, listenForNativeSignIn, syncNativeStatusBar } from "@/lib/nativeApp";
 import { listenForNativePushTap } from "@/lib/nativePush";
 import { installVirtualKeyboard } from "@/lib/virtualKeyboard";
+import { installAudioUnlock } from "@/lib/sound";
 import { installStaleBuildReload } from "@/lib/staleBuildReload";
 import { startErrorReports, startWebVitals } from "@/lib/webVitals";
 import { startSentry } from "@/lib/sentry";
@@ -20,6 +21,7 @@ import "./index.css";
 import "./styles/cube.css";
 
 installVirtualKeyboard();
+installAudioUnlock();
 installStaleBuildReload();
 void startSentry().catch(() => undefined);
 

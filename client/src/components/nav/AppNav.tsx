@@ -73,7 +73,7 @@ function HorizontalNav({ bottom, path }: { bottom: boolean; path: string }) {
       data-kb-hide={bottom ? "" : undefined}
       className={
         bottom
-          ? "fixed inset-x-2 bottom-2 z-40 rounded-card bg-surface px-1 pt-1 pb-tabbar-bar"
+          ? "mx-safe fixed inset-x-2 bottom-2 z-40 rounded-card bg-surface px-1 pt-1 pb-tabbar-bar"
           : "sticky top-0 z-40 bg-canvas px-3 pb-2 pt-nav sm:px-4 lg:px-6"
       }
     >
@@ -128,7 +128,7 @@ function VerticalNav({ side, path }: { side: "left" | "right"; path: string }) {
       data-app-nav={side}
       aria-label={t("nav.main")}
       className={cn(
-        "fixed bottom-3 top-[calc(0.75rem+env(safe-area-inset-top))] z-40 flex w-24 flex-col items-center gap-2 overflow-y-auto rounded-card bg-surface p-2 scroll-hidden",
+        "mx-safe fixed bottom-3 top-[calc(0.75rem+env(safe-area-inset-top))] z-40 flex w-24 flex-col items-center gap-2 overflow-y-auto rounded-card bg-surface p-2 scroll-hidden",
         side === "left" ? "left-3" : "right-3"
       )}
     >
