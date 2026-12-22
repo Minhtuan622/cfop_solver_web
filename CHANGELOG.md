@@ -601,7 +601,7 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 
 - Hướng dẫn: phần Giải khối tả đúng ba bước chọn phương pháp, nhập khối, làm theo; phần Ôn tập nói thêm Thư viện công thức.
 - Quyền riêng tư: đường xóa tài khoản ghi đúng tên nút "Tùy chọn".
-- README: chụp lại ảnh trang Kết quả và trang chủ trên điện thoại.
+- README: chụp lại ảnh trang Kết quả, trang chủ trên điện thoại, lời giải và Bấm giờ (khối 3D màu mới).
 
 ## Đợt 154 (22/12)
 
