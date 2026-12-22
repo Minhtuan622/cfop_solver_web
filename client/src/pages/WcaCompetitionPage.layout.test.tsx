@@ -10,7 +10,7 @@ vi.mock("@/features/wca/components/CompetitionExplorer", async importOriginal =>
   ...(await importOriginal<typeof import("@/features/wca/components/CompetitionExplorer")>()),
   CompetitionExplorer: ({ sections }: { sections: string[] }) => <div data-testid="explorer">{sections.join(",")}</div>,
 }));
-vi.mock("@/features/wca/components/CompetitionHero", () => ({ CompetitionHero: () => <h1>hero</h1> }));
+vi.mock("@/features/wca/components/CompetitionHero", () => ({ CompetitionHero: () => <h1>hero</h1>, CompetitionFacts: () => null, isCompactHero: () => false }));
 vi.mock("@/features/wca/components/MyCompetitionDetail", () => ({
   Counts: () => null,
   Links: () => <div>links-card</div>,

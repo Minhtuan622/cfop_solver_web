@@ -4,7 +4,7 @@ import { ExternalLink } from "@/components/ui/Icon";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { wcaEventShortName } from "@/lib/wcaEvents";
 import { cn } from "@/lib/utils";
-import { hasStartedAt } from "@shared/wcaOngoing";
+import { hasStartedAt, isRunningAt } from "@shared/wcaOngoing";
 import { toIsoDate } from "../lib/wcaCalendar";
 import {
   formatAttempt,
@@ -249,9 +249,10 @@ export function Team({ info }: { info: CompetitionInfo }) {
 export function Links({ info }: { info: CompetitionInfo }) {
   const { t } = useLanguage();
   // So theo ngày ở nơi tổ chức: so ngày UTC thì ở Việt Nam phải tới 7 giờ sáng ngày đầu nút mới hiện.
-  const started = hasStartedAt(info, new Date(), toIsoDate(new Date()));
+  const today = toIsoDate(new Date());
+  // Giải đang diễn ra đã có nút xem trực tiếp ở đầu trang, ở đây chỉ cần cho giải đã xong.
+  const showLive = hasStartedAt(info, new Date(), today) && !(!info.cancelledAt && isRunningAt(info, new Date(), today));
   const links = [
-    { href: info.wcaUrl, label: t("wca.mine.link.wca") },
     { href: info.liveUrl, label: t("wca.mine.link.live") },
     info.website ? { href: info.website, label: t("wca.mine.link.website") } : null,
     info.externalRegistrationPage ? { href: info.externalRegistrationPage, label: t("wca.mine.link.register") } : null,
@@ -259,7 +260,7 @@ export function Links({ info }: { info: CompetitionInfo }) {
   return (
     <section>
       <Heading>{t("wca.mine.links")}</Heading>
-      {started ? (
+      {showLive ? (
         <Link href={`/wca/live/${encodeURIComponent(info.id)}`} className={`${buttonClass("primary", "md")} mb-3 w-full justify-center`}>
           {t("wca.mine.watchLiveOurs")}
         </Link>

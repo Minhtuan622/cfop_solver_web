@@ -5,7 +5,8 @@ import { buttonClass } from "@/components/ui/Button";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { wcaEventName, wcaEventShortName } from "@/lib/wcaEvents";
 import { cn } from "@/lib/utils";
-import { flagEmoji, formatDayRange } from "../lib/wcaCalendar";
+import { flagEmoji, formatDayRange, toIsoDate } from "../lib/wcaCalendar";
+import { hasStartedAt, venueToday } from "@shared/wcaOngoing";
 import {
   daysUntil,
   formatDateTime,
@@ -92,67 +93,21 @@ function SpotsBar({ info }: { info: CompetitionInfo }) {
   );
 }
 
-/** Đầu trang giải: tên, ngày/đếm ngược, hành động chính, các ô thông tin nhanh và danh sách môn. */
-export function CompetitionHero({ info, mine }: { info: CompetitionInfo; mine: ReadonlySet<string> | null }) {
+export function isCompactHero(info: CompetitionInfo, now = new Date()) {
+  return !info.cancelledAt && hasStartedAt(info, now, toIsoDate(now));
+}
+
+/** Các ô thông tin nhanh và danh sách môn. */
+export function CompetitionFacts({ info, mine }: { info: CompetitionInfo; mine: ReadonlySet<string> | null }) {
   const { language, t } = useLanguage();
   const now = new Date();
-  const todayIso = now.toISOString().slice(0, 10);
-  const phase = phaseOf(info, todayIso);
-  const reg = registrationState(info, now, todayIso);
-  const flag = flagEmoji(info.countryIso2);
-  const map = mapsUrl(info);
+  const reg = registrationState(info, now, venueToday(now, info.longitude, toIsoDate(now)));
   const fee = formatEntryFee(info.entryFee, language);
   const close = formatDateTime(info.registrationClose, language);
   const venue = [info.venue, info.venueAddress].filter(Boolean).join(" · ");
-  const canRegister = reg === "open" && phase === "upcoming";
   return (
-    <section className="rounded-[2rem] bg-surface p-5 sm:p-8">
-      <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between lg:gap-10">
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap gap-1.5">
-            {phase === "ongoing" ? <span className="rounded-full bg-success-soft px-2.5 py-1 text-xs font-semibold text-success">{t("wca.ongoing")}</span> : null}
-            {phase === "cancelled" ? <span className="rounded-full bg-danger-soft px-2.5 py-1 text-xs font-semibold text-danger">{t("wca.status.cancelled")}</span> : null}
-            {phase === "upcoming" && reg !== "unknown" ? (
-              <span className={cn("rounded-full px-2.5 py-1 text-xs font-semibold", reg === "open" ? "bg-success-soft text-success" : "bg-surface-2 text-muted")}>
-                {t(`wca.mine.reg.${reg}`)}
-              </span>
-            ) : null}
-          </div>
-          <h1 className="mb-0 mt-3 text-balance font-display text-3xl font-bold leading-[1.08] tracking-tight text-ink sm:text-5xl">{info.name}</h1>
-          <p className="mb-0 mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted sm:text-base">
-            <span className="inline-flex items-center gap-1.5">
-              {flag ? <span aria-hidden="true">{flag}</span> : <GeoAlt className="text-xs" aria-hidden="true" />}
-              {info.city}
-            </span>
-          </p>
-          <div className="mt-5 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center [&>a:first-child:nth-last-child(n+3)]:col-span-2">
-            {canRegister ? (
-              <a href={info.externalRegistrationPage ?? info.wcaUrl} target="_blank" rel="noopener noreferrer" className={buttonClass("primary", "md")}>
-                {t("wca.mine.registerOnWca")}
-                <ExternalLink className="text-xs" aria-hidden="true" />
-              </a>
-            ) : null}
-            {phase === "ongoing" ? (
-              <Link href={`/wca/live/${encodeURIComponent(info.id)}`} className={buttonClass("primary", "md")}>
-                {t("wca.mine.watchLive")}
-              </Link>
-            ) : null}
-            {map ? (
-              <a href={map} target="_blank" rel="noopener noreferrer" className={buttonClass("soft", "md") + " justify-center"}>
-                <GeoAlt className="text-base" aria-hidden="true" />
-                {t("wca.mine.openMap")}
-              </a>
-            ) : null}
-            <a href={info.wcaUrl} target="_blank" rel="noopener noreferrer" className={buttonClass("soft", "md") + " justify-center"}>
-              {t("wca.mine.link.wca")}
-              <ExternalLink className="text-xs" aria-hidden="true" />
-            </a>
-          </div>
-        </div>
-        <DateBlock info={info} phase={phase} todayIso={todayIso} />
-      </div>
-
-      <div className="mt-6 grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+    <div>
+      <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
         <Tile label={t("wca.mine.venue")} className="col-span-2 lg:col-span-1">{venue || info.city}</Tile>
         <Tile label={t("wca.mine.fee")}>
           {info.entryFee ? (info.entryFee.lowestDenomination === 0 ? t("wca.mine.feeFree") : fee) : "—"}
@@ -169,7 +124,7 @@ export function CompetitionHero({ info, mine }: { info: CompetitionInfo; mine: R
         </Tile>
       </div>
 
-      <ul className="m-0 mt-5 flex list-none flex-wrap gap-1.5 p-0" aria-label={t("wca.mine.events")}>
+      <ul className="m-0 mt-4 flex list-none flex-wrap gap-1.5 p-0" aria-label={t("wca.mine.events")}>
         {info.eventIds.map(eventId => (
           <li
             key={eventId}
@@ -180,6 +135,80 @@ export function CompetitionHero({ info, mine }: { info: CompetitionInfo; mine: R
           </li>
         ))}
       </ul>
+    </div>
+  );
+}
+
+/** Đầu trang giải: tên, ngày/đếm ngược, hành động chính, các ô thông tin nhanh và danh sách môn. */
+export function CompetitionHero({ info, mine }: { info: CompetitionInfo; mine: ReadonlySet<string> | null }) {
+  const { language, t } = useLanguage();
+  const now = new Date();
+  // Ngày ở nơi tổ chức, không phải ngày UTC: ở Việt Nam ngày UTC chậm tới 7 giờ sáng.
+  const todayIso = venueToday(now, info.longitude, toIsoDate(now));
+  const phase = phaseOf(info, todayIso);
+  const reg = registrationState(info, now, todayIso);
+  const flag = flagEmoji(info.countryIso2);
+  const map = mapsUrl(info);
+  const canRegister = reg === "open" && phase === "upcoming";
+  // Đã thi thì người xem tìm kết quả: đầu trang chỉ còn tên, ngày và nút, phần còn lại sang mục Thông tin.
+  const compact = isCompactHero(info, now);
+  const range = formatDayRange(info.startDate, info.endDate, language);
+  const actions = (
+    <div className={cn("grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center [&>a:first-child:nth-last-child(n+3)]:col-span-2", compact ? "mt-4 lg:mt-0 lg:shrink-0" : "mt-5")}>
+      {canRegister ? (
+        <a href={info.externalRegistrationPage ?? info.wcaUrl} target="_blank" rel="noopener noreferrer" className={buttonClass("primary", "md")}>
+          {t("wca.mine.registerOnWca")}
+          <ExternalLink className="text-xs" aria-hidden="true" />
+        </a>
+      ) : null}
+      {phase === "ongoing" ? (
+        <Link href={`/wca/live/${encodeURIComponent(info.id)}`} className={buttonClass("primary", "md")}>
+          {t("wca.mine.watchLive")}
+        </Link>
+      ) : null}
+      {map ? (
+        <a href={map} target="_blank" rel="noopener noreferrer" className={buttonClass("soft", "md") + " justify-center"}>
+          <GeoAlt className="text-base" aria-hidden="true" />
+          {t("wca.mine.openMap")}
+        </a>
+      ) : null}
+      <a href={info.wcaUrl} target="_blank" rel="noopener noreferrer" className={buttonClass("soft", "md") + " justify-center"}>
+        {t("wca.mine.link.wca")}
+        <ExternalLink className="text-xs" aria-hidden="true" />
+      </a>
+    </div>
+  );
+  return (
+    <section className={cn("rounded-[2rem] bg-surface p-5", compact ? "sm:px-8 sm:py-6" : "sm:p-8")}>
+      <div className={cn("flex flex-col lg:flex-row lg:justify-between lg:gap-10", compact ? "gap-4 lg:items-center" : "gap-6 lg:items-start")}>
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap gap-1.5">
+            {phase === "ongoing" ? <span className="rounded-full bg-success-soft px-2.5 py-1 text-xs font-semibold text-success">{t("wca.ongoing")}</span> : null}
+            {phase === "cancelled" ? <span className="rounded-full bg-danger-soft px-2.5 py-1 text-xs font-semibold text-danger">{t("wca.status.cancelled")}</span> : null}
+            {phase === "upcoming" && reg !== "unknown" ? (
+              <span className={cn("rounded-full px-2.5 py-1 text-xs font-semibold", reg === "open" ? "bg-success-soft text-success" : "bg-surface-2 text-muted")}>
+                {t(`wca.mine.reg.${reg}`)}
+              </span>
+            ) : null}
+          </div>
+          <h1 className={cn("mb-0 mt-3 text-balance font-display text-3xl font-bold leading-[1.08] tracking-tight text-ink", compact ? "sm:text-4xl" : "sm:text-5xl")}>{info.name}</h1>
+          <p className="mb-0 mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted sm:text-base">
+            <span className="inline-flex items-center gap-1.5">
+              {flag ? <span aria-hidden="true">{flag}</span> : <GeoAlt className="text-xs" aria-hidden="true" />}
+              {info.city}
+            </span>
+            {compact ? <span className="tabular-nums">{range.days} {range.months} {info.startDate.slice(0, 4)}</span> : null}
+          </p>
+          {compact ? null : actions}
+        </div>
+        {compact ? actions : <DateBlock info={info} phase={phase} todayIso={todayIso} />}
+      </div>
+
+      {compact ? null : (
+        <div className="mt-6">
+          <CompetitionFacts info={info} mine={mine} />
+        </div>
+      )}
     </section>
   );
 }
