@@ -1,23 +1,10 @@
 import { useState } from "react";
-import {
-  Line,
-  LineChart,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
 import { Button } from "@/components/ui/Button";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { SplitPhase } from "@/lib/solveHistory";
 import { PHASE_TREND_ORDER, type PhaseTrendRow } from "../lib/phaseTrend";
+import { PhasePlot } from "./lazyPlots";
 import { EmptyState } from "@/components/ui/StudioFeedback";
-
-const METRICS = ["Recognition", "Execution"] as const;
-type Metric = (typeof METRICS)[number];
-
-const lineKey = (phase: SplitPhase, metric: Metric) =>
-  `${phase.toLowerCase()}${metric}` as keyof PhaseTrendRow;
 
 export function HistoryPhaseTrendChart({ rows }: { rows: PhaseTrendRow[] }) {
   const { t } = useLanguage();
@@ -77,66 +64,7 @@ export function HistoryPhaseTrendChart({ rows }: { rows: PhaseTrendRow[] }) {
             </span>
           </div>
           <div className="mt-3 h-56">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart
-                data={rows}
-                margin={{ top: 8, right: 8, bottom: 0, left: 0 }}
-              >
-                <XAxis
-                  dataKey="solve"
-                  axisLine={false}
-                  tickLine={false}
-                  tick={{ fontSize: 12, fill: "var(--muted)" }}
-                />
-                <YAxis
-                  tickFormatter={value => `${value}s`}
-                  axisLine={false}
-                  tickLine={false}
-                  width={48}
-                  domain={["auto", "auto"]}
-                  tick={{ fontSize: 12, fill: "var(--muted)" }}
-                />
-                <Tooltip
-                  cursor={{ stroke: "var(--surface-3)", strokeWidth: 1 }}
-                  contentStyle={{
-                    background: "var(--surface-2)",
-                    border: "none",
-                    borderRadius: 14,
-                    boxShadow: "none",
-                    color: "var(--ink)",
-                  }}
-                  labelFormatter={value =>
-                    t("history.solveNumber", { number: String(value) })
-                  }
-                  formatter={(value, name) => [
-                    value === null || value === undefined ? "—" : `${value}s`,
-                    name === "recognition"
-                      ? t("history.recognition")
-                      : t("history.execution"),
-                  ]}
-                />
-                <Line
-                  type="monotone"
-                  dataKey={lineKey(phase, "Recognition")}
-                  name="recognition"
-                  stroke="var(--chart-2)"
-                  strokeWidth={2}
-                  dot={false}
-                  connectNulls={false}
-                  isAnimationActive={false}
-                />
-                <Line
-                  type="monotone"
-                  dataKey={lineKey(phase, "Execution")}
-                  name="execution"
-                  stroke="var(--chart-1)"
-                  strokeWidth={2.5}
-                  dot={false}
-                  connectNulls={false}
-                  isAnimationActive={false}
-                />
-              </LineChart>
-            </ResponsiveContainer>
+            <PhasePlot rows={rows} phase={phase} />
           </div>
         </>
       ) : (

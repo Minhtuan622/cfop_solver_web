@@ -4,7 +4,7 @@ import { PROVINCES, PROVINCE_ABROAD } from "@shared/provinces";
 import { Select } from "@/components/ui/Select";
 import { PendingButton, SectionCard, StatusFeedback, Switch } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { PersonRow } from "@/features/community";
+import { PersonRow } from "@/features/community/components/PersonRow";
 import { errorMessage } from "@/lib/apiError";
 import { useTRPC } from "@/lib/trpc";
 import { SettingRow } from "./SettingRow";

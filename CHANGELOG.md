@@ -626,3 +626,7 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 ## Đợt 162 (22/12)
 - Hình 2D lúc đang phát lời giải cũng là sơ đồ trải và bộ màu chung, không đổi kiểu giữa chừng.
 - Trang Giải Rubik và các khung lời giải khác: phát hết rồi bấm Phát là chạy lại từ đầu, giống trang Hoa văn.
+
+## Đợt 161 (22/12)
+
+- Lần mở đầu trên điện thoại chậm nhẹ hơn: trang Kết quả chỉ tải thư viện biểu đồ khi có biểu đồ để vẽ (835 → 721 KB, thấy nội dung chính 6,0 → 5,4 giây khi chưa có lượt giải); trang Cài đặt không còn tải kèm phần nhắn tin (714 → 640 KB, 5,4 → 4,5 giây). Giao diện không đổi.
