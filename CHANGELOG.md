@@ -471,3 +471,7 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 ## Đợt 90 (22/12)
 
 - Trang Luyện ghi nhớ BLD: máy tính đưa tiêu đề sang cột trái nên thấy ngay bảng tô và nút "Tạo ghi nhớ 3-Style"; điện thoại bỏ tiêu đề lớn, nút chính nằm ngay dưới bảng tô.
+
+## Đợt 93 (22/12)
+
+- Giải Rubik, bước Nhập khối trên máy tính: bảng tô bên trái, nút "Giải khối của tôi" và các nút phụ ở cột phải nên không phải cuộn.
