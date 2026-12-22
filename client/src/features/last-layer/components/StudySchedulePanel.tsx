@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { IconButton } from "@/components/ui/StudioUI";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
+import { useMediaQuery } from "@/lib/useMediaQuery";
 import { reviewStreak } from "@/features/case-study/reviewStreak";
 import { DAILY_GOAL_CHOICES } from "@/features/case-study/dailyGoal";
 
@@ -40,6 +41,7 @@ export function StudySchedulePanel({
     .map(key => ({ key, name: caseName(key) }))
     .filter((item): item is { key: string; name: string } => item.name !== null);
   const streak = reviewStreak();
+  const phone = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
   const locale = language === "vi" ? "vi-VN" : "en-US";
 
   return (
@@ -49,7 +51,7 @@ export function StudySchedulePanel({
     >
       <div className="p-5 sm:p-6 lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-x-6 lg:gap-y-4">
         <div className="flex items-start justify-between gap-4 lg:justify-start lg:gap-3">
-          <div>
+          <div className={cn(phone && "hidden")}>
             <p className="mb-1 text-sm font-semibold text-muted">
               {t("study.scheduleLabel")}
             </p>
@@ -57,9 +59,11 @@ export function StudySchedulePanel({
               {t("study.next7Days")}
             </h2>
           </div>
-          <span className="inline-flex items-center rounded-full bg-surface-3 px-2.5 py-1 text-xs font-semibold text-ink">
-            {totalDue} {t("study.due")}
-          </span>
+          {phone ? null : (
+            <span className="inline-flex items-center rounded-full bg-surface-3 px-2.5 py-1 text-xs font-semibold text-ink">
+              {totalDue} {t("study.due")}
+            </span>
+          )}
           {streak > 1 ? (
             <span className="inline-flex items-center rounded-full bg-success-soft px-2.5 py-1 text-xs font-semibold text-success">
               {t("study.streak", { days: streak })}

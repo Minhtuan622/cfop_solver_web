@@ -64,11 +64,6 @@ export function RouxStudyLab({
         value: family,
         onChange: setFamily,
       }}
-      summary={
-        family === "cmll"
-          ? t("roux.laneSummaryCmll", { count: ROUX_COUNTS.cmll })
-          : t("roux.laneSummaryLse", { count: ROUX_COUNTS.lse })
-      }
       backupFileName="cfop-roux-study-backup.json"
       exportBackup={() => exportRouxStudy(lane.study, lane.masteredKeys)}
       casePanel={<RouxCasePanel {...lane.casePanelProps} language={language} />}

@@ -17,10 +17,12 @@ test("lane Roux: case có scramble thật và mở được trong Timer", async 
   const scramble = ((await text.textContent()) ?? "").trim();
   expect(scramble).toMatch(/^[A-Za-z0-9'\s]+$/);
 
+  const menu = page.getByRole("button", { name: "Scramble để cầm khối luyện" });
+  await menu.click();
   await page.getByRole("button", { name: "AUF ngẫu nhiên" }).click();
   const withAuf = ((await text.textContent()) ?? "").trim();
   expect(withAuf).toContain(scramble);
-  await page.getByRole("button", { name: "AUF ngẫu nhiên" }).click();
+  await page.getByRole("button", { name: "Tắt AUF" }).click();
 
   await page.getByRole("button", { name: "Mở trong Timer" }).click();
   await expect(page).toHaveURL(/\/timer\?event=333&scramble=/);

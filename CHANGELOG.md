@@ -146,3 +146,10 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 ## Đợt 47 (#403, 22/12)
 - Ôn case: đếm chuỗi ngày ôn liên tiếp, hiện ở trang Luyện và Lịch ôn.
 - Luyện hôm nay: thoát buổi luyện thì có dòng tổng kết số case, số case nhớ và thời gian trung bình.
+
+## Đợt 51 (#403, 22/12)
+- Thư viện công thức: bỏ dòng liệt kê số case, hai nút nhập và xuất tiến độ chuyển vào menu ⋯ trên thẻ case.
+- Ôn case: ô bấm giờ thấp và gọn hơn, dừng giờ xong tự cuộn tới nút chấm mức nhớ.
+- Ôn case: scramble chỉ còn một dòng, sao chép, mở trong Timer và AUF nằm trong menu ⋯.
+- Lịch ôn trên điện thoại: hết lặp tiêu đề.
+- Bài ký hiệu: khối 3D nằm trên các nút ký hiệu.

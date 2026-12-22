@@ -76,7 +76,6 @@ export function SquareOneStudyLab({
         value: family,
         onChange: setFamily,
       }}
-      summary={FAMILY_SUMMARIES[family]}
       backupFileName="cfop-sq1-study-backup.json"
       exportBackup={() => exportSquareOneStudy(lane.study, lane.masteredKeys)}
       casePanel={

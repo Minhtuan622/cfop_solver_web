@@ -57,6 +57,17 @@ export function LessonDemo({ items, puzzle = "333" }: { items: readonly DemoItem
   };
   return (
     <div className="flex flex-col gap-3">
+      <div className="h-64 w-full overflow-hidden rounded-card bg-surface-2 sm:h-72">
+        <CubeAlgorithmReplay
+          eventId={DEMO_PUZZLES[puzzle].eventId}
+          puzzle={DEMO_PUZZLES[puzzle].puzzle}
+          scramble={invertDemoAlgorithm(puzzle, item.alg)}
+          algorithm={item.alg}
+          language={language}
+          replayToken={token}
+          tempoScale={DEMO_SPEEDS.find(entry => entry.id === speed)!.scale}
+        />
+      </div>
       <div className="flex flex-wrap gap-2" role="group" aria-label={t("learn.demo.label")}>
         {items.map((entry, index) => (
           <button
@@ -72,17 +83,6 @@ export function LessonDemo({ items, puzzle = "333" }: { items: readonly DemoItem
             {entry.label}
           </button>
         ))}
-      </div>
-      <div className="h-64 w-full overflow-hidden rounded-card bg-surface-2 sm:h-72">
-        <CubeAlgorithmReplay
-          eventId={DEMO_PUZZLES[puzzle].eventId}
-          puzzle={DEMO_PUZZLES[puzzle].puzzle}
-          scramble={invertDemoAlgorithm(puzzle, item.alg)}
-          algorithm={item.alg}
-          language={language}
-          replayToken={token}
-          tempoScale={DEMO_SPEEDS.find(entry => entry.id === speed)!.scale}
-        />
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">

@@ -1,12 +1,11 @@
 import type { ReactNode } from "react";
-import { Download, FileUp } from "@/components/ui/Icon";
 import { StatusFeedback } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { Button } from "@/components/ui/Button";
 import { StudySchedulePanel } from "@/features/last-layer/components/StudySchedulePanel";
 import { PillTabs } from "@/components/ui/DesignSystem";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { PhoneCollapse } from "@/components/common/PhoneCollapse";
+import { StudyBackupContext } from "./CaseOptionsMenu";
 import type { CaseStudyLane } from "../useCaseStudyLane";
 
 function download(name: string, value: unknown) {
@@ -30,7 +29,6 @@ export type CaseStudySetPicker<Family extends string> = {
 export function CaseStudyLaneShell<Family extends string>({
   lane,
   setPicker,
-  summary,
   backupFileName,
   exportBackup,
   casePanel,
@@ -54,7 +52,6 @@ export function CaseStudyLaneShell<Family extends string>({
     | "pickCase"
   >;
   setPicker?: CaseStudySetPicker<Family>;
-  summary: ReactNode;
   backupFileName: string;
   exportBackup: () => unknown;
   casePanel: ReactNode;
@@ -63,8 +60,14 @@ export function CaseStudyLaneShell<Family extends string>({
   const { t } = useLanguage();
   const phone = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
 
-  const backupActions = (
-    <div className="flex shrink-0 items-center gap-2 sm:flex-wrap">
+  const backup = {
+    onImport: () => lane.backupRef.current?.click(),
+    onExport: () => download(backupFileName, exportBackup()),
+  };
+
+  return (
+    <StudyBackupContext.Provider value={backup}>
+    <div>
       <input
         ref={lane.backupRef}
         onChange={lane.onImport}
@@ -73,29 +76,6 @@ export function CaseStudyLaneShell<Family extends string>({
         className="hidden"
         aria-label={t("study.importProgress")}
       />
-      <Button
-        variant="secondary"
-        size="sm"
-        type="button"
-        onClick={() => lane.backupRef.current?.click()}
-      >
-        <FileUp className="text-base sm:mr-1" />
-        <span className="max-sm:sr-only">{t("study.importProgress")}</span>
-      </Button>
-      <Button
-        variant="secondary"
-        size="sm"
-        type="button"
-        onClick={() => download(backupFileName, exportBackup())}
-      >
-        <Download className="text-base sm:mr-1" />
-        <span className="max-sm:sr-only">{t("study.exportBackup")}</span>
-      </Button>
-    </div>
-  );
-
-  return (
-    <div>
       {setPicker ? (
         <>
           <div className="flex flex-wrap items-center justify-between gap-3 max-sm:hidden">
@@ -120,35 +100,23 @@ export function CaseStudyLaneShell<Family extends string>({
               ))}
             </div>
           </div>
-          <div className="mt-2 flex items-center justify-between gap-3 sm:flex-wrap max-sm:hidden">
-            <div className="min-w-0 text-sm text-muted">{summary}</div>
-            {backupActions}
-          </div>
           {phone ? (
-            <div className="flex items-center justify-between gap-3">
-              <PillTabs
-                variant="soft"
-                label={setPicker.label}
-                value={setPicker.value}
-                onChange={value => {
-                  setPicker.onChange(value);
-                  lane.resetActiveCase();
-                }}
-                options={setPicker.options.map(option => ({
-                  value: option.value,
-                  label: option.label,
-                }))}
-              />
-              {backupActions}
-            </div>
+            <PillTabs
+              variant="soft"
+              label={setPicker.label}
+              value={setPicker.value}
+              onChange={value => {
+                setPicker.onChange(value);
+                lane.resetActiveCase();
+              }}
+              options={setPicker.options.map(option => ({
+                value: option.value,
+                label: option.label,
+              }))}
+            />
           ) : null}
         </>
-      ) : (
-        <div className="flex items-center justify-between gap-3 sm:flex-wrap">
-          <div className="min-w-0 text-sm text-muted max-sm:truncate">{summary}</div>
-          {backupActions}
-        </div>
-      )}
+      ) : null}
 
       {lane.importError ? (
         <div className="mt-4">
@@ -158,7 +126,7 @@ export function CaseStudyLaneShell<Family extends string>({
         </div>
       ) : null}
 
-      <div className="mt-3 grid grid-cols-12 gap-4 sm:mt-4 sm:gap-6">
+      <div className={`grid grid-cols-12 gap-4 sm:gap-6 ${setPicker ? "mt-3 sm:mt-4" : ""}`}>
         <div className="col-span-12">{casePanel}</div>
         <div className="col-span-12">
           <PhoneCollapse title={t("study.scheduleLabel")} summary={t("study.schedule.dueSummary", { count: lane.weeklyTotal })}>
@@ -180,5 +148,6 @@ export function CaseStudyLaneShell<Family extends string>({
 
       <div className="mt-6">{catalogPanel}</div>
     </div>
+    </StudyBackupContext.Provider>
   );
 }

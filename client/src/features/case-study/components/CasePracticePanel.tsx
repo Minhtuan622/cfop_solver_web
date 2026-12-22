@@ -1,12 +1,10 @@
-import { useState, type ReactNode } from "react";
-import { Check, Dices, Eye, EyeOff, MoreHorizontal } from "@/components/ui/Icon";
-import { RoundButton } from "@/components/ui/DesignSystem";
-import { OptionsGroup, OptionsRow, OptionsSheet } from "@/components/common/OptionsSheet";
-import { useMediaQuery } from "@/lib/useMediaQuery";
+import type { ReactNode } from "react";
+import { Check, Dices, Eye, EyeOff } from "@/components/ui/Icon";
 import {
   SolveTimer,
   type TimerCompletion,
 } from "@/components/common/SolveTimer";
+import { CaseOptionsMenu } from "./CaseOptionsMenu";
 import { useStudyShortcuts } from "../gradeSupport";
 import { GradeButtons } from "./GradeButtons";
 import { CaseStatsLine } from "./CaseStatsLine";
@@ -48,9 +46,12 @@ export function CasePracticeEmpty() {
   return (
     <section className="h-full rounded-card bg-surface">
       <div className="p-5 sm:p-6">
-        <p className="mb-1 text-sm font-semibold text-muted">
+        <div className="flex items-center justify-between gap-3">
+          <p className="mb-1 text-sm font-semibold text-muted">
           {t("study.queueLabel")}
         </p>
+          <CaseOptionsMenu />
+        </div>
         <h2 className="text-base font-semibold tracking-tight text-ink">
           {t("study.emptyCases")}
         </h2>
@@ -79,8 +80,6 @@ export function CasePracticePanel<Case extends { name: string; algorithm: string
   caseScramble,
 }: CasePracticePanelProps<Case>) {
   const { t } = useLanguage();
-  const phone = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
-  const [menuOpen, setMenuOpen] = useState(false);
   const onModeChange = useStudyShortcuts({ canGrade: lastElapsed !== null, onGrade, onToggleAlgorithm, onChooseNext });
 
   return (
@@ -108,45 +107,30 @@ export function CasePracticePanel<Case extends { name: string; algorithm: string
           >
             {mastered ? t("study.mastered") : t("study.learning")}
           </span>
-          {phone ? (
-            <RoundButton
-              size="sm"
-              label={t("study.practice.options")}
-              icon={<MoreHorizontal />}
-              onClick={() => setMenuOpen(true)}
-            />
-          ) : null}
-        </div>
-      </div>
-
-      <div className="p-4 pt-0 sm:p-6">
-        <div className="mb-3 flex justify-end max-sm:hidden sm:mb-4">
           <Button
             type="button"
             variant="secondary"
             size="plain"
-            className="px-3 py-1.5 text-xs"
+            className="px-3 py-1.5 text-xs max-sm:hidden"
             onClick={onChooseNext}
             disabled={!canChooseNext}
           >
             <Dices className="text-base" />
             {t("study.chooseNext")}
           </Button>
+          <CaseOptionsMenu mastered={mastered} onChooseNext={onChooseNext} onToggleMastered={onToggleMastered} />
         </div>
+      </div>
 
+      <div className="p-4 pt-0 sm:p-6">
         <div className="grid grid-cols-12 gap-4 sm:gap-6">
           <div className="col-span-12 lg:col-span-7">
             <div
               className={
-                toolbarStart
-                  ? "mb-4 flex flex-wrap items-center justify-between gap-2"
-                  : "mb-4 flex flex-wrap items-center justify-end gap-2"
+                toolbarStart ? "mb-4 flex flex-wrap items-center justify-between gap-2" : "hidden"
               }
             >
               {toolbarStart}
-              <span className="text-sm text-muted max-sm:hidden">
-                {t("study.viewRecallTime")}
-              </span>
             </div>
 
             {preview}
@@ -188,22 +172,15 @@ export function CasePracticePanel<Case extends { name: string; algorithm: string
           </div>
 
           <div className="col-span-12 lg:col-span-5">
-            <div className="h-full rounded-card bg-surface-2">
+            <div className="rounded-card bg-surface-2">
               <div className="p-4 sm:p-6">
-                <p className="mb-1 text-sm font-semibold text-muted max-sm:hidden">
-                  {t("study.recallTitle")}
-                </p>
-                <h3 className="text-base font-semibold tracking-tight text-ink max-sm:hidden">
-                  {t("study.timeThisCase")}
-                </h3>
-                <p className="text-sm text-muted max-sm:hidden">{t("study.recallHint")}</p>
-
                 <SolveTimer
                   key={timerVersion}
                   onComplete={onTimerComplete}
                   onModeChange={onModeChange}
                   soundEnabled={false}
                   inspectionEnabled={false}
+                  compact
                 />
 
                 <div className="mt-4">
@@ -220,26 +197,6 @@ export function CasePracticePanel<Case extends { name: string; algorithm: string
           </div>
         </div>
       </div>
-      <OptionsSheet open={menuOpen} onOpenChange={setMenuOpen} title={t("study.caseLabel")}>
-        <OptionsGroup title={t("study.practice.options")}>
-          <OptionsRow
-            icon={<Dices />}
-            label={t("study.chooseNext")}
-            onClick={() => {
-              setMenuOpen(false);
-              onChooseNext();
-            }}
-          />
-          <OptionsRow
-            icon={<Check />}
-            label={mastered ? t("study.unmarkMastered") : t("study.markMastered")}
-            onClick={() => {
-              setMenuOpen(false);
-              onToggleMastered();
-            }}
-          />
-        </OptionsGroup>
-      </OptionsSheet>
     </section>
   );
 }

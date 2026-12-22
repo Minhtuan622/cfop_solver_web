@@ -40,6 +40,7 @@ describe("CaseScrambleRow", () => {
   it("hiện scramble, mở Timer với đúng event và scramble", () => {
     render(<CaseScrambleRow eventId="222" scramble="R U R' U'" />);
     expect(screen.getByTestId("case-scramble-text").textContent).toBe("R U R' U'");
+    fireEvent.click(screen.getByRole("button", { name: "Scramble để cầm khối luyện" }));
     fireEvent.click(screen.getByRole("button", { name: "Mở trong Timer" }));
     expect(navigate).toHaveBeenCalledWith("/timer?event=222&scramble=R+U+R%27+U%27");
     expect(screen.queryByRole("button", { name: "AUF ngẫu nhiên" })).toBeNull();
@@ -47,11 +48,12 @@ describe("CaseScrambleRow", () => {
 
   it("3×3: bật AUF ngẫu nhiên rồi đổi AUF khác", () => {
     render(<CaseScrambleRow eventId="333" scramble="R U R' U'" />);
-    const button = screen.getByRole("button", { name: "AUF ngẫu nhiên" });
-    fireEvent.click(button);
-    expect(button.getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(screen.getByRole("button", { name: "Scramble để cầm khối luyện" }));
+    fireEvent.click(screen.getByRole("button", { name: "AUF ngẫu nhiên" }));
     expect(screen.getByTestId("case-scramble-text").textContent).toContain("R U R' U'");
     expect(screen.getByRole("button", { name: "AUF khác" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Tắt AUF" }));
+    expect(screen.getByTestId("case-scramble-text").textContent).toBe("R U R' U'");
   });
 
   it("scramble của case đưa khối đã giải về đúng case (nghịch đảo thuật toán)", () => {

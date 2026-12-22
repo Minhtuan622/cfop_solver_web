@@ -36,7 +36,10 @@ export function SolveTimer({
   onModeChange,
   header,
   fillOnPhone = false,
+  compact = false,
 }: {
+  /** Thẻ thấp cho khu ôn tập: số nhỏ hơn, không chiếm nửa màn hình. */
+  compact?: boolean;
   /** Điện thoại: thẻ giãn hết phần còn lại của trang Bấm giờ (trang không cuộn). */
   fillOnPhone?: boolean;
   /** Nội dung đặt trong cùng thẻ, phía trên số đo (scramble). Ẩn khi đang chạy. */
@@ -371,6 +374,7 @@ export function SolveTimer({
               "relative coarse:flex coarse:min-h-72 coarse:flex-col coarse:items-center coarse:justify-center desk:!pt-3 desk:!pb-2",
               fillOnPhone &&
                 "max-md:flex max-md:!min-h-0 max-md:flex-1 max-md:flex-col max-md:items-center max-md:!justify-start max-md:!pt-1 max-md:!pb-2",
+              compact && "!pt-3 !pb-3 coarse:!min-h-0 desk:!pt-2",
               armed
                   ? "bg-primary-soft/60"
                   : "bg-transparent"
@@ -381,14 +385,15 @@ export function SolveTimer({
       {header && !isFullscreen ? (
         <div className={cn("mb-8 w-full pad:mb-3", fillOnPhone && "max-md:!mb-2 max-md:max-h-[40dvh] max-md:shrink-0 max-md:overflow-y-auto")}>{header}</div>
       ) : null}
-      <div className={cn("flex flex-col items-center justify-center gap-4", fillOnPhone && !isFullscreen && "max-md:shrink-0")}>
+      <div className={cn("flex flex-col items-center justify-center gap-4", compact && !isFullscreen && "!gap-2", fillOnPhone && !isFullscreen && "max-md:shrink-0")}>
         <p
           className={cn(
             "mb-0 max-w-full font-display font-bold leading-none tracking-tight tabular-nums",
             isFullscreen
               ? "text-[clamp(4.5rem,min(28cqw,55dvh),28rem)]"
               : "text-[clamp(4.5rem,min(30cqw,38dvh),24rem)] tracking-[-0.05em] coarse:!text-[clamp(4.5rem,min(30cqw,31dvh),24rem)] pad:!text-[clamp(4.5rem,min(28cqw,25dvh),24rem)] pad:landscape:!text-[clamp(4.5rem,min(28cqw,20dvh),24rem)] short:!text-[clamp(3.5rem,28dvh,24rem)] desk:!text-[clamp(4.5rem,min(30cqw,28dvh),24rem)]",
-            isInspection ? "text-warning" : "text-ink"
+            isInspection ? "text-warning" : "text-ink",
+            compact && !isFullscreen && "!text-6xl"
           )}
         >
           {splitReadout(readout)}
@@ -412,7 +417,7 @@ export function SolveTimer({
         )}
       </div>
       {(mode === "ready" || mode === "completed") && !armed ? (
-        <p className={cn("mt-4 mb-0 hidden text-sm text-muted coarse:block pad:landscape:!hidden", fillOnPhone && "max-md:[@media(max-height:46rem)]:!hidden")}>
+        <p className={cn("mt-4 mb-0 hidden text-sm text-muted coarse:block pad:landscape:!hidden", compact && "!mt-2 !text-xs", fillOnPhone && "max-md:[@media(max-height:46rem)]:!hidden")}>
           {language === "vi"
             ? "Chạm giữ vào vùng này, thả tay để bắt đầu. Chạm lần nữa để dừng."
             : "Touch and hold here, release to start. Tap again to stop."}

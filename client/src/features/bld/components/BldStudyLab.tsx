@@ -1,4 +1,3 @@
-import { Download, FileUp } from "@/components/ui/Icon";
 import { StatusFeedback } from "@/components/ui/StudioUI";
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import type { TimerCompletion } from "@/components/common/SolveTimer";
@@ -6,6 +5,7 @@ import { useCaseView } from "@/features/case-study/useCaseView";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { PhoneCollapse } from "@/components/common/PhoneCollapse";
 import { Button } from "@/components/ui/Button";
+import { StudyBackupContext } from "@/features/case-study/components/CaseOptionsMenu";
 import { StudyCasePanel } from "@/features/last-layer/components/StudyCasePanel";
 import { nextIntervalLabel, restoreGrade, useGradeUndoToast } from "@/features/case-study/gradeSupport";
 import { StudySchedulePanel } from "@/features/last-layer/components/StudySchedulePanel";
@@ -232,47 +232,22 @@ export function BldStudyLab({
     }
   };
 
-  return (
-    <div>
-      <div className="flex items-center justify-between gap-3 sm:flex-wrap">
-        <div className="min-w-0 text-sm text-muted max-sm:truncate">
-          {t("study.bldLaneSummary", counts)}
-        </div>
-        <div className="flex shrink-0 items-center gap-2 sm:flex-wrap">
-          <input
-            ref={backupRef}
-            onChange={onImport}
-            accept="application/json,.json"
-            type="file"
-            className="hidden"
-            aria-label={t("study.importProgress")}
-          />
-          <Button
-            variant="secondary"
-            size="sm"
-            type="button"
-            onClick={() => backupRef.current?.click()}
-          >
-            <FileUp className="text-base sm:mr-1" />
-            <span className="max-sm:sr-only">{t("study.importProgress")}</span>
-          </Button>
-          <Button
-            variant="secondary"
-            size="sm"
-            type="button"
-            onClick={() =>
-              download(
-                "cfop-bld-study-backup.json",
-                exportBldStudy(study, masteredKeys)
-              )
-            }
-          >
-            <Download className="text-base sm:mr-1" />
-            <span className="max-sm:sr-only">{t("study.exportBackup")}</span>
-          </Button>
-        </div>
-      </div>
+  const backup = {
+    onImport: () => backupRef.current?.click(),
+    onExport: () => download("cfop-bld-study-backup.json", exportBldStudy(study, masteredKeys)),
+  };
 
+  return (
+    <StudyBackupContext.Provider value={backup}>
+    <div>
+      <input
+        ref={backupRef}
+        onChange={onImport}
+        accept="application/json,.json"
+        type="file"
+        className="hidden"
+        aria-label={t("study.importProgress")}
+      />
       {importError ? (
         <div className="mt-4">
           <StatusFeedback tone="danger" title={t("study.importErrorTitle")}>
@@ -281,7 +256,7 @@ export function BldStudyLab({
         </div>
       ) : null}
 
-      <div className="mt-3 grid grid-cols-12 gap-4 sm:mt-4 sm:gap-6">
+      <div className="grid grid-cols-12 gap-4 sm:gap-6">
         <div className="col-span-12">
           <StudyCasePanel
             scrambleEvent="333bf"
@@ -345,5 +320,6 @@ export function BldStudyLab({
         />
       </div>
     </div>
+    </StudyBackupContext.Provider>
   );
 }

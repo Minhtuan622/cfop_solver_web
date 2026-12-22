@@ -13,7 +13,7 @@ import { AlgorithmBlock } from "@/features/case-study/components/AlgorithmBlock"
 import { useLanguage } from "@/contexts/LanguageContext";
 import { CaseScrambleRow } from "@/features/case-study";
 import { nextIntervalLabel, useStudyShortcuts } from "@/features/case-study/gradeSupport";
-import { KeyHint } from "@/features/case-study/components/GradeButtons";
+import { KeyHint, useRevealOnMount } from "@/features/case-study/components/GradeButtons";
 import { invertAlgorithm } from "@/lib/fastCube";
 import { formatTimerReadout } from "@/lib/solveHistory";
 import type { CaseStudyGrade, CaseStudyRecord } from "@/lib/caseStudy";
@@ -66,6 +66,7 @@ export function StudyPracticeCard({
 }: StudyPracticeCardProps) {
   const { t, language } = useLanguage();
   const [view, setView] = useCaseView();
+  const gradeRef = useRevealOnMount<HTMLDivElement>(lastElapsed !== null);
   const onModeChange = useStudyShortcuts({ canGrade: lastElapsed !== null, onGrade, onToggleAlgorithm, onChooseNext });
   const percent = Math.min(100, Math.round((reviewedToday / Math.max(1, dailyGoal)) * 100));
 
@@ -138,7 +139,7 @@ export function StudyPracticeCard({
           <div className="flex min-w-0 flex-col gap-3">
             <div className="flex items-center justify-center rounded-card bg-surface-2 p-3 sm:p-5">
               {view === "2d" ? (
-                <div className="w-full max-w-52 sm:max-w-64">
+                <div className="w-full max-w-40 sm:max-w-64">
                   <CaseDiagramImage
                     lane="cfop"
                     state={`cfop:${activeCase.id}`}
@@ -196,16 +197,17 @@ export function StudyPracticeCard({
 
           <div className="flex min-w-0 flex-col gap-3">
             <CaseScrambleRow eventId="333" scramble={invertAlgorithm(activeCase.algorithm)} />
-            <div className="rounded-card bg-surface-2 p-3 sm:p-5">
+            <div className="rounded-card bg-surface-2 p-1 sm:p-2">
               <SolveTimer
                 key={timerVersion}
                 onComplete={onTimerComplete}
                 onModeChange={onModeChange}
                 soundEnabled={false}
                 inspectionEnabled={false}
+                compact
               />
             </div>
-            <div className="flex flex-col gap-2">
+            <div ref={gradeRef} className="flex scroll-mb-28 flex-col gap-2">
               <p className="text-center text-sm text-muted" aria-live="polite">
                 {lastElapsed === null
                   ? t("study.practice.stopToGrade")
