@@ -95,7 +95,7 @@ describe("Daily lượt chưa nộp và nội dung đã giải", () => {
     render(<Daily />);
     expect(screen.getByText(translate("vi", "daily.doneToday", { done: 1, total: 13 }))).toBeInTheDocument();
     expect(screen.getByLabelText(translate("vi", "daily.doneMark"))).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: translate("vi", "daily.copyResult") })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: translate("vi", "daily.copyShort") })).toBeInTheDocument();
   });
 });
 
@@ -105,7 +105,7 @@ describe("Daily nội dung đã chọn", () => {
     mocks.signedIn = true;
     mocks.events = [{ eventId: "222", mine: { elapsedMs: 3_210, penalty: "none" } }];
     render(<Daily />);
-    expect(screen.getByRole("button", { name: translate("vi", "daily.copyResult") })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: translate("vi", "daily.copyShort") })).toBeInTheDocument();
   });
 });
 

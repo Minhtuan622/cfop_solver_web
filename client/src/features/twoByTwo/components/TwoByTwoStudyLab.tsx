@@ -67,15 +67,6 @@ export function TwoByTwoStudyLab({
         value: family,
         onChange: setFamily,
       }}
-      summary={
-        family === "cll"
-          ? t("twoByTwo.laneSummaryCll", { count: TWO_BY_TWO_COUNTS.cll })
-          : family === "pbl"
-            ? t("twoByTwo.laneSummaryPbl", { count: TWO_BY_TWO_COUNTS.pbl })
-            : family === "eg1"
-              ? t("twoByTwo.laneSummaryEg1", { count: TWO_BY_TWO_COUNTS.eg1 })
-              : t("twoByTwo.laneSummaryEg2", { count: TWO_BY_TWO_COUNTS.eg2 })
-      }
       backupFileName="cfop-twobytwo-study-backup.json"
       exportBackup={() => exportTwoByTwoStudy(lane.study, lane.masteredKeys)}
       casePanel={

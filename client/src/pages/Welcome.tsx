@@ -31,6 +31,7 @@ import { effectiveTime, formatSolveTime, readSolveHistory } from "@/lib/solveHis
 import { rollingAverage } from "@/lib/timerRecords";
 import { DEFAULT_TIMER_EVENT, normalizeTimerEventId, timerEventLabel } from "@/lib/timerEvents";
 import { pickStatsEvent, statsEvents } from "@/lib/statsEvent";
+import { readDailyGoal } from "@/features/timer/lib/dailyGoal";
 import { dailyDigest } from "@/features/timer/lib/dailyDigest";
 import { nextLesson, readLearnProgress } from "@/features/learn/lib/progress";
 import { lessonsOfTrack } from "@/features/learn/lib/curriculum";
@@ -78,6 +79,9 @@ export default function Welcome() {
       best: valid.length ? Math.min(...valid) : null,
       ao5: entries.length >= 5 ? rollingAverage(entries.slice(0, 5)) : null,
       streak: dailyDigest(entries).streak,
+      // Mục tiêu ngày đếm mọi loại Rubik, như ở trang Bấm giờ.
+      today: dailyDigest(all).todayCount,
+      goal: readDailyGoal(),
     };
   }, []);
   const learn = useMemo(() => {
@@ -168,6 +172,7 @@ export default function Welcome() {
     { label: t("welcome.stat.best"), value: stats.best === null ? null : formatSolveTime(stats.best).replace(/^00:/, "") },
     { label: "Ao5", value: stats.ao5 === null ? null : formatSolveTime(stats.ao5).replace(/^00:/, "") },
     { label: t("welcome.stat.streak"), value: stats.streak ? t("welcome.stat.days", { count: stats.streak }) : null },
+    { label: t("welcome.stat.today"), value: stats.goal ? `${stats.today}/${stats.goal}` : stats.today ? String(stats.today) : null },
   ].filter((item): item is { label: string; value: string } => item.value !== null);
 
   const welcomeLayout: PageLayoutOptions = {
@@ -197,7 +202,6 @@ export default function Welcome() {
           {name ? t("welcome.greeting.named", { name }) : t("welcome.greeting")}
           <span className="block text-muted">{t("welcome.greeting.question")}</span>
         </h1>
-        <p className="mt-5 max-w-md text-base leading-relaxed text-muted max-sm:hidden sm:text-lg sm:portrait:hidden short:hidden">{t("welcome.lead")}</p>
       </section>
 
       <div className="mx-auto w-full max-w-[min(100%,calc(100dvh-10rem))] max-sm:max-w-[min(100%,calc(100dvh-25rem))] sm:portrait:col-span-2 sm:portrait:row-start-2 sm:portrait:max-w-[min(100%,calc(100dvh-16rem))] lg:landscape:col-start-2 lg:landscape:row-span-2 lg:landscape:row-start-1 lg:landscape:max-w-[min(100%,calc(100dvh-9rem))] desk:landscape:!max-w-[min(100%,calc(100dvh-11rem))] lg:landscape:-rotate-3 lg:landscape:self-center lg:landscape:p-4 motion-reduce:rotate-0 short:col-start-2 short:row-span-2 short:row-start-1 short:max-w-[calc(100dvh-6rem)] short:self-center">
@@ -210,11 +214,17 @@ export default function Welcome() {
           <p className="m-0 mb-1 text-xs font-semibold text-muted lg:landscape:mt-8 short:mt-4">{timerEventLabel(stats.event, language)}</p>
         ) : null}
         {!showStats ? null : statItems.length ? (
-          <dl className="grid lg:landscape:mt-8 short:mt-4 max-w-lg grid-cols-3 gap-4 sm:gap-8 sm:portrait:gap-6">
+          <dl
+            className={cn(
+              "max-w-lg gap-x-4 gap-y-3 lg:landscape:mt-8 short:mt-4 sm:gap-8 sm:portrait:gap-6",
+              // Số dài (thời gian từ 1 phút) thì xếp 2×2 thay vì để một ô rớt xuống một mình.
+              statItems.some(item => String(item.value ?? "").length > 7) ? "grid grid-cols-2" : "flex flex-wrap justify-between sm:justify-start"
+            )}
+          >
             {statItems.map(item => (
               <div key={item.label}>
                 <dt className="text-xs font-semibold text-muted">{item.label}</dt>
-                <dd className="m-0 mt-1 font-display text-2xl font-bold tabular-nums tracking-tight text-ink sm:text-4xl sm:portrait:text-3xl short:!text-2xl">{item.value}</dd>
+                <dd className="m-0 mt-1 whitespace-nowrap font-display text-2xl font-bold tabular-nums tracking-tight text-ink sm:text-4xl sm:portrait:text-3xl short:!text-2xl">{item.value}</dd>
               </div>
             ))}
           </dl>

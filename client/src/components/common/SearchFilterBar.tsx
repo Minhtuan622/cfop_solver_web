@@ -85,6 +85,8 @@ export type SearchFilterBarProps = {
   collapseOnPhone?: boolean;
   /** true: mọi màn hình đều gom bộ lọc vào bảng mở bằng nút lọc, hàng chỉ còn ô tìm. */
   alwaysCollapse?: boolean;
+  /** true: các ô lọc chia đều một hàng riêng dưới ô tìm (dùng trong cột hẹp). */
+  stretchFilters?: boolean;
   /** Phần đứng trước ô tìm trên cùng hàng (ví dụ ô chọn bộ công thức). */
   leading?: ReactNode;
   /** Không nền, không đệm: dùng khi thanh nằm trong một khối đã có nền. */
@@ -112,6 +114,7 @@ export function SearchFilterBar({
   trailing,
   collapseOnPhone = true,
   alwaysCollapse = false,
+  stretchFilters = false,
   leading,
   bare = false,
   className,
@@ -168,6 +171,7 @@ export function SearchFilterBar({
               "min-w-0 items-center gap-2",
               "flex flex-wrap",
               phone && "w-full [&>*]:min-w-0 [&>*]:flex-auto",
+              stretchFilters && !phone && "w-full [&>*]:min-w-0 [&>*]:flex-1 [&>*]:basis-28",
               !hasSearch && "flex-1"
             )}
           >

@@ -59,7 +59,13 @@ export function stageProgress(progress: LearnProgress, stage: StageId, track: Tr
   return { done: lessons.filter(lesson => progress.done.includes(lesson.id)).length, total: lessons.length };
 }
 
-export type Milestone = { met: boolean; have: number; need: number };
+export type Milestone = {
+  met: boolean;
+  have: number;
+  need: number;
+  /** Ao5 hoặc thời gian tốt nhất hiện tại, cho mốc đo bằng thời gian. */
+  currentMs?: number;
+};
 
 const solveMs = (entry: SolveHistoryEntry): number | null =>
   entry.penalty === "DNF" ? null : entry.elapsedMs + (entry.penalty === "+2" ? 2000 : 0);
@@ -106,16 +112,23 @@ const successesIn = (history: readonly SolveHistoryEntry[], need: number, window
 
 /** Có lượt nào không DNF nhanh hơn `limitMs` (trong toàn bộ lịch sử event). */
 const bestUnder = (history: readonly SolveHistoryEntry[], limitMs: number, eventId: string): Milestone => {
-  const met = history.some(entry => {
+  let best: number | null = null;
+  for (const entry of history) {
     const time = entry.eventId === eventId ? solveMs(entry) : null;
-    return time !== null && time < limitMs;
-  });
-  return { met, have: met ? 1 : 0, need: 1 };
+    if (time !== null && (best === null || time < best)) best = time;
+  }
+  const met = best !== null && best < limitMs;
+  return { met, have: met ? 1 : 0, need: 1, ...(best === null ? {} : { currentMs: best }) };
 };
 
 const averageUnder = (history: readonly SolveHistoryEntry[], limitMs: number, eventId: string): Milestone => {
   const average = averageOfFive(history, eventId);
-  return { met: average !== null && average < limitMs, have: average === null ? 0 : 1, need: 1 };
+  return {
+    met: average !== null && average < limitMs,
+    have: average === null ? 0 : 1,
+    need: 1,
+    ...(average === null ? {} : { currentMs: Math.round(average) }),
+  };
 };
 
 /** Mốc đo bằng dữ liệu Bấm giờ của từng event; mốc không có ở đây là mốc cũ của 3×3 và 2×2 đến 7×7 (bên dưới). */

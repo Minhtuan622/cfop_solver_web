@@ -76,3 +76,14 @@ describe("Kết quả: chuyển lượt đã chọn sang phiên", () => {
     expect(readSolveHistory().every(item => item.sessionId === undefined)).toBe(true);
   });
 });
+
+describe("Kết quả: chọn dải bằng Shift", () => {
+  it("giữ Shift bấm ô thứ hai thì chọn cả dải và hiện trung bình", () => {
+    render(<LanguageProvider><History /></LanguageProvider>);
+    const boxes = screen.getAllByRole("checkbox", { name: "Chọn lượt giải" });
+    fireEvent.click(boxes[0]);
+    fireEvent.click(boxes[2], { shiftKey: true });
+    expect(screen.getAllByText("Đã chọn 3").length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/^Trung bình .* · tốt nhất .*DNF 1$/).length).toBeGreaterThan(0);
+  });
+});

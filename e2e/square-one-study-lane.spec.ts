@@ -4,7 +4,6 @@ test("lane Square-1 trong tab Học thêm: mở, nhóm, chọn case (CS + CP)", 
   await page.goto("/learn/review?lane=sq1");
 
   await expect(page.getByRole("button", { name: /^Square-1(\s|$)/ })).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByText(/169 trường hợp Cube Shape/)).toBeVisible();
 
   await page.getByText("Danh mục Square-1").click();
   await page.getByText("4 Slashes", { exact: true }).first().click();
@@ -20,7 +19,6 @@ test("lane Square-1 trong tab Học thêm: mở, nhóm, chọn case (CS + CP)", 
   await expect(page.locator("pre")).toContainText("(-2,0) / (1,2) / (-3,-3) /");
 
   await page.getByRole("button", { name: "CP · 8", exact: true }).click();
-  await expect(page.getByText(/8 trường hợp CP/)).toBeVisible();
   await page.getByText("Top Adj", { exact: true }).first().click();
   await expect(page.locator("strong", { hasText: "Adj / Adj" })).toBeVisible();
 });

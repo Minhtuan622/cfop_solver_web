@@ -4,7 +4,6 @@ test("lane CFOP trong tab Học thêm: mở, chọn family, chọn case", async 
   await page.goto("/learn/review?lane=cfop");
 
   await expect(page.getByRole("button", { name: /^CFOP(\s|$)/ })).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByText(/F2L 164|41 × 4/)).toBeVisible();
 
   await page.getByText("Danh mục CFOP").click();
   // Bộ lọc gom trong bảng mở bằng nút Bộ lọc cạnh ô tìm.

@@ -27,6 +27,7 @@ export function HistorySolveDetail({
   onAnalyze,
   peers = [],
   averages = null,
+  behindPb = null,
 }: {
   item: SolveHistoryEntry;
   onPenalty: (item: SolveHistoryEntry, penalty: Exclude<SolvePenalty, "none">) => void;
@@ -38,6 +39,8 @@ export function HistorySolveDetail({
   peers?: readonly SolveHistoryEntry[];
   /** Ao5 và Ao12 kết thúc ở lượt này; null là không hiện. */
   averages?: AveragesAt | null;
+  /** Kém PB đơn bao nhiêu ms, 0 là chính PB; null là không hiện. */
+  behindPb?: number | null;
 }) {
   const { language, t } = useLanguage();
   const when = new Date(item.createdAt).toLocaleString(language === "vi" ? "vi-VN" : "en-US", {
@@ -86,6 +89,11 @@ export function HistorySolveDetail({
         {formatSolveResult(item)}
       </strong>
       {meta.length ? <p className="mb-0 mt-1 text-xs text-muted">{meta.join(" · ")}</p> : null}
+      {behindPb === null ? null : (
+        <p className="mb-0 mt-1 text-xs text-muted">
+          {behindPb === 0 ? t("history.detail.isPb") : t("history.detail.behindPb", { time: formatSolveTime(behindPb).replace(/^00:0?/, "") })}
+        </p>
+      )}
       {averages && averages.ao5 !== undefined ? (
         <p className="mb-0 mt-1 text-xs text-muted">
           {[averages.ao5, averages.ao12]

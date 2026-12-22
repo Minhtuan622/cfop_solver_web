@@ -100,7 +100,7 @@ test("đăng ký, đồng bộ và hoàn tất lượt thi trong phòng bằng d
   await expect(page).toHaveURL(/\/rooms\/E2E701$/);
   await expect(page.getByRole("heading", { name: "Phòng E2E" })).toBeVisible();
   await page.getByRole("button", { name: "Bắt đầu lượt" }).click();
-  await expect(page.getByText("Scramble chung")).toBeVisible();
+  await expect(page.getByText(/lượt 1\//)).toBeVisible();
 
   await page.keyboard.down("Space");
   await page.keyboard.up("Space");

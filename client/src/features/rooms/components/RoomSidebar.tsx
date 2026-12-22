@@ -1,8 +1,6 @@
-import { useState } from "react";
+import { CopyStandingsButton } from "./CopyStandingsButton";
 import { ChevronDown } from "@/components/ui/Icon";
 import { Button } from "@/components/ui/Button";
-import { useAsync } from "@/lib/useAsync";
-import { standingsText } from "../lib/standingsText";
 import {
   competitionResultLabel,
   formatDescriptionKey,
@@ -30,6 +28,8 @@ type Props = {
   eventId: TimerEventId;
   format: RoomFormat;
   standings: RoomStanding[];
+  /** Phòng đã kết thúc: bảng chung cuộc nằm giữa trang. */
+  hideStandings?: boolean;
   canManageSpectators: boolean;
   isHost: boolean;
   isModerator: boolean;
@@ -60,6 +60,7 @@ export function RoomSidebar({
   eventId,
   format,
   standings,
+  hideStandings = false,
   canManageSpectators,
   isHost,
   isModerator,
@@ -85,19 +86,9 @@ export function RoomSidebar({
 }: Props) {
   const { language, t } = useLanguage();
   const isMultiBlind = eventId === "333mbf";
-  const copyStandings = useAsync(async () => {
-    const text = standingsText(
-      title,
-      standings,
-      isMultiBlind ? player => competitionResultLabel(player.lastResult, eventId, t) : undefined
-    );
-    await navigator.clipboard.writeText(text);
-    setCopiedText(text);
-  });
-  const [copiedText, setCopiedText] = useState("");
-  const copied = copiedText !== "" && copiedText === standingsText(title, standings, isMultiBlind ? player => competitionResultLabel(player.lastResult, eventId, t) : undefined);
   return (
     <div className="flex flex-col gap-4">
+      {hideStandings ? null : (
       <section className="rounded-card bg-surface p-5">
         <div className="flex items-baseline justify-between gap-3">
           <h2 className="mb-0 text-base font-semibold tracking-tight">{t("rooms.sidebar.standings")}</h2>
@@ -160,12 +151,9 @@ export function RoomSidebar({
         ) : (
           <p className="mb-0 mt-3 text-sm text-muted">{t("rooms.sidebar.noResults")}</p>
         )}
-        {standings.length ? (
-          <Button variant="ghost" size="sm" type="button" className="mt-2" onClick={() => void copyStandings.run()}>
-            {t(copied ? "rooms.sidebar.copied" : "rooms.sidebar.copyStandings")}
-          </Button>
-        ) : null}
+        {standings.length ? <CopyStandingsButton eventId={eventId} standings={standings} title={title} /> : null}
       </section>
+      )}
       {isSpectator ? (
         <div className="rounded-card bg-surface">
           <div className="p-5 sm:p-6 text-muted text-sm">

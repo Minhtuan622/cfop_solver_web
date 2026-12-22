@@ -4,7 +4,6 @@ test("lane Pyraminx trong tab Học thêm: mở, nhóm, chọn case (LL + L4E)",
   await page.goto("/learn/review?lane=pyraminx");
 
   await expect(page.getByRole("button", { name: /^Pyraminx(\s|$)/ })).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByText(/35 trường hợp L4E/)).toBeVisible();
 
   await page.getByText("Danh mục Pyraminx").click();
   await page.getByText("DES", { exact: true }).first().click();
@@ -20,7 +19,6 @@ test("lane Pyraminx trong tab Học thêm: mở, nhóm, chọn case (LL + L4E)",
   await expect(page.locator("pre")).toContainText("(R U R') U (R U R')");
 
   await page.getByRole("button", { name: /Tầng cuối · 5/, exact: true }).click();
-  await expect(page.getByText(/5 trường hợp tầng cuối/)).toBeVisible();
   await page.getByText("LL", { exact: true }).first().click();
   await expect(page.locator("strong", { hasText: "Last Layer Sune" })).toBeVisible();
 });

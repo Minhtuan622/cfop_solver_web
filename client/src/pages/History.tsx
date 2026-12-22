@@ -1,8 +1,10 @@
 import { toast } from "sonner";
 import { SOLVE_HISTORY_RESTORED_EVENT } from "@/lib/solveHistoryEvents";
-import { Download, FileDown, FileUp, Flag, Layers, Tag, Trash2 } from "@/components/ui/Icon";
+import { Copy, Download, FileDown, FileUp, Flag, Layers, Tag, Trash2 } from "@/components/ui/Icon";
 import { BulkTagDialog } from "@/features/history/components/BulkTagDialog";
 import { BulkPenaltyDialog } from "@/features/history/components/BulkPenaltyDialog";
+import { selectionSummary } from "@/features/history/lib/selectionSummary";
+import { solveListText } from "@/features/history/lib/solveText";
 import { BulkSessionDialog } from "@/features/history/components/BulkSessionDialog";
 import { SOLVE_HISTORY_LIMIT } from "@shared/solveHistoryLimits";
 import { PageOptions, type PageLayoutOptions } from "@/components/common/PageOptions";
@@ -11,7 +13,7 @@ import { useDeskLayout, type DeskColumn, type DeskPanelDef } from "@/lib/deskLay
 import { DeskLayout, type DeskPanel } from "@/components/common/DeskLayout";
 import { recordMarks } from "@/features/history/lib/recordMarks";
 import { statsScope } from "@/features/history/lib/statsScope";
-import { averagesAt } from "@/features/history/lib/averagesAt";
+import { averagesAt, behindBest } from "@/features/history/lib/averagesAt";
 import {
   deleteSolveHistory,
   deleteSolveHistoryMany,
@@ -80,6 +82,9 @@ const HISTORY_LAYOUT_BLOCKS: readonly BlockDef[] = [
   { id: "phase", presets: ["balanced", "analysis"] },
   { id: "detail", presets: ["focus", "balanced", "analysis"] },
 ];
+
+/** Điện thoại mở trang là để xem lượt giải: danh sách đứng trước các ô số liệu. */
+const HISTORY_PHONE_BLOCKS: readonly BlockDef[] = [...HISTORY_LAYOUT_BLOCKS].sort((left, right) => Number(right.id === "list") - Number(left.id === "list"));
 
 const HISTORY_DESK_PANELS: readonly DeskPanelDef[] = [
   { id: "summary" },
@@ -171,10 +176,10 @@ export default function History() {
   /** Máy tính dùng chuột: bảng tổng quan và danh sách nằm hai cột, mỗi cột tự cuộn, chi tiết lượt giải mở trong hộp riêng. */
   const desk = useDesk();
   const phone = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
+  const layoutPrefs = useLayoutPrefs("history", phone ? HISTORY_PHONE_BLOCKS : HISTORY_LAYOUT_BLOCKS);
   /** Điện thoại: chỉ hiện vài lượt gần nhất, ai cần xem đủ thì bấm mở. Bộ lọc cũng gập lại. */
   const [listOpen, setListOpen] = useState(false);
   const [toolsOpen, setToolsOpen] = useState(false);
-  const layoutPrefs = useLayoutPrefs("history", HISTORY_LAYOUT_BLOCKS);
   // Trên máy tính, ô Chi tiết chỉ dùng cho bố cục tự do; ẩn/hiện chung không áp vào nó.
   const deskLayout = useDeskLayout("history", HISTORY_DESK_PANELS, HISTORY_DESK_DEFAULT, id =>
     id === "detail" ? true : layoutPrefs.isVisible(id)
@@ -191,6 +196,18 @@ export default function History() {
   const activeItem =
     listed.find(item => item.id === activeId) ?? (sidebarDetail ? listed[0] : undefined);
   const activeAverages = useMemo(() => (activeItem ? averagesAt(entries, activeItem) : null), [entries, activeItem]);
+  const activeBehindPb = useMemo(() => (activeItem ? behindBest(entries, activeItem) : null), [entries, activeItem]);
+  // Esc bỏ chọn; đang mở hộp thoại hay menu thì Esc là để đóng chúng.
+  const hasSelection = selectedIds.size > 0;
+  useEffect(() => {
+    if (!hasSelection) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented || document.querySelector('[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]')) return;
+      setSelectedIds(new Set());
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [hasSelection]);
   const openSolve = (item: SolveHistoryEntry) => {
     setActiveId(item.id);
     if (!sidebarDetail) setSheetOpen(true);
@@ -220,13 +237,26 @@ export default function History() {
         penalty: entry.penalty === penalty ? "none" : penalty,
       })
     );
-  const toggleSelected = (id: string) =>
+  const lastChecked = useRef<string | null>(null);
+  // Bỏ chọn hết thì quên mốc, để Shift sau đó không chọn cả dải cũ.
+  useEffect(() => {
+    if (!hasSelection) lastChecked.current = null;
+  }, [hasSelection]);
+  const toggleSelected = (id: string, range = false) => {
+    const from = range ? listed.findIndex(entry => entry.id === lastChecked.current) : -1;
+    const to = listed.findIndex(entry => entry.id === id);
+    lastChecked.current = id;
     setSelectedIds(current => {
       const next = new Set(current);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
+      const select = !next.has(id);
+      const ids = from >= 0 && to >= 0 ? listed.slice(Math.min(from, to), Math.max(from, to) + 1).map(entry => entry.id) : [id];
+      for (const item of ids) {
+        if (select) next.add(item);
+        else next.delete(item);
+      }
       return next;
     });
+  };
   const toggleVisible = () =>
     setSelectedIds(current => {
       const next = new Set(current);
@@ -234,6 +264,20 @@ export default function History() {
       else listed.forEach(entry => next.add(entry.id));
       return next;
     });
+  const summary = useMemo(() => selectionSummary(entries.filter(entry => selectedIds.has(entry.id))), [entries, selectedIds]);
+  const summaryText = summary
+    ? [
+        t("history.selection.summary", { mean: formatSolveTime(summary.mean).replace(/^00:/, ""), best: formatSolveTime(summary.best).replace(/^00:/, "") }),
+        summary.dnf ? `DNF ${summary.dnf}` : "",
+      ].filter(Boolean).join(" · ")
+    : "";
+  const copySelected = () => {
+    const text = solveListText(entries.filter(entry => selectedIds.has(entry.id)), summaryText);
+    void Promise.resolve(navigator.clipboard?.writeText(text) ?? Promise.reject()).then(
+      () => toast(t("history.copiedMany", { count: selectedIds.size })),
+      () => toast(t("history.copyFailed")),
+    );
+  };
   /** Đang chọn lượt nào thì CSV chỉ xuất các lượt đó; không thì xuất theo bộ lọc. */
   const exportedEntries = selectedIds.size ? entries.filter(entry => selectedIds.has(entry.id)) : filtered;
   const exportCsv = () =>
@@ -378,6 +422,7 @@ export default function History() {
       onAnalyze={openAnalysis}
       peers={filtered}
       averages={activeAverages}
+      behindPb={activeBehindPb}
     />
   ) : (
     <p className="mb-0 text-sm text-muted">{t("history.detail.empty")}</p>
@@ -444,9 +489,12 @@ export default function History() {
               <div className="flex items-center justify-between gap-2 rounded-panel bg-surface-2 px-3.5 py-2.5">
                 <div className="flex items-center gap-2">
                   <Checkbox checked={allSelected} onChange={toggleVisible} ariaLabel={t("history.selectFiltered")} />
-                  <span className="text-sm text-ink">{t("history.selectedCount", { count: selectedIds.size })}</span>
+                  <span className="text-sm text-ink">
+                    {selectedIds.size ? t("history.selectedCount", { count: selectedIds.size }) : t("history.selectAll")}
+                    {summaryText ? <span className="block text-xs tabular-nums text-muted">{summaryText}</span> : null}
+                  </span>
                 </div>
-                <div className="flex items-center gap-1">
+                <div className={cn("flex items-center gap-1", !selectedIds.size && "hidden")}>
                   <IconButton
                     label={t("history.bulkPenalty.title")}
                     icon={<Flag className="text-base" />}
@@ -454,6 +502,16 @@ export default function History() {
                     onClick={() => {
                       setToolsOpen(false);
                       setBulkPenaltyOpen(true);
+                    }}
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-full text-ink transition hover:bg-surface-3 disabled:cursor-not-allowed disabled:opacity-40"
+                  />
+                  <IconButton
+                    label={t("history.copySelected")}
+                    icon={<Copy className="text-base" />}
+                    disabled={!selectedIds.size}
+                    onClick={() => {
+                      setToolsOpen(false);
+                      copySelected();
                     }}
                     className="inline-flex h-9 w-9 items-center justify-center rounded-full text-ink transition hover:bg-surface-3 disabled:cursor-not-allowed disabled:opacity-40"
                   />
@@ -510,7 +568,8 @@ export default function History() {
         </OptionsGroup>
     </>
   );
-  const phaseBlock = (
+  // Chưa có lượt nào ghi nhịp từng nước thì không chiếm chỗ.
+  const phaseBlock = phaseChart.length === 0 ? null : (
     <div key="phase">
       <HistoryPhaseTrendChart rows={phaseChart} />
     </div>
@@ -551,15 +610,23 @@ export default function History() {
                       ariaLabel={t("history.selectFiltered")}
                     />
                     <span className="text-sm text-muted">
-                      {t("history.selectedCount", { count: selectedIds.size })}
+                      {selectedIds.size ? t("history.selectedCount", { count: selectedIds.size }) : t("history.selectAll")}
+                      {summaryText ? <span className="ml-2 text-xs tabular-nums" role="status">{summaryText}</span> : null}
                     </span>
                   </div>
-                  <div className="flex items-center gap-1">
+                  <div className={cn("flex items-center gap-1", !selectedIds.size && "hidden")}>
                     <IconButton
                       label={t("history.bulkPenalty.title")}
                       icon={<Flag className="text-base" />}
                       disabled={!selectedIds.size}
                       onClick={() => setBulkPenaltyOpen(true)}
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-full text-ink transition hover:bg-surface-3 disabled:cursor-not-allowed disabled:opacity-40"
+                    />
+                    <IconButton
+                      label={t("history.copySelected")}
+                      icon={<Copy className="text-base" />}
+                      disabled={!selectedIds.size}
+                      onClick={copySelected}
                       className="inline-flex h-9 w-9 items-center justify-center rounded-full text-ink transition hover:bg-surface-3 disabled:cursor-not-allowed disabled:opacity-40"
                     />
                     {selectionSessions.length ? (
@@ -615,7 +682,7 @@ export default function History() {
                             checked={selectedIds.has(item.id)}
                             showCheck={selectMode}
                             onOpen={() => openSolve(item)}
-                            onCheck={() => toggleSelected(item.id)}
+                            onCheck={range => toggleSelected(item.id, range)}
                             onPenalty={updatePenalty}
                             onEdit={item => editor.open(item)}
                             onDelete={setDeleteTarget}
