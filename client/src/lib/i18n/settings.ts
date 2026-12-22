@@ -151,6 +151,7 @@ export const settingsWords: Dictionary = {
   "settings.theme": ["Giao diện", "Theme"],
   "settings.layout.title": ["Bố cục các trang", "Page layouts"],
   "settings.layout.help": ["Mỗi trang chỉnh bố cục bằng nút Bố cục ngay trên trang. Có thể bật bố cục riêng cho điện thoại, máy tính bảng, máy tính. Đặt lại ở đây xóa cả bố cục riêng theo thiết bị nhưng giữ bố cục đã lưu tên.", "Each page has its own Layout button, with an option for a separate phone, tablet or computer layout. Resetting here also clears device layouts but keeps your named layouts."],
+  "settings.layout.allDefault": ["Mọi trang đang dùng bố cục mặc định. Muốn đổi thì bấm nút Bố cục ngay trên trang đó.", "Every page uses the default layout. To change one, use the Layout button on that page."],
   "settings.layout.default": ["Mặc định", "Default"],
   "settings.layout.changed": ["Đã tùy chỉnh", "Customized"],
   "settings.layout.separate": ["riêng cho {devices}", "separate for {devices}"],

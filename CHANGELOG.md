@@ -303,6 +303,12 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Trang ghi nhớ BLD: "Chia sẻ link" chung hàng với "Chọn phương pháp khác"; nút "Tạo ghi nhớ 3-Style" bỏ viết hoa toàn bộ.
 - Danh sách khối đã nhập gần đây ghi "Khối" thay cho "State".
 
+## Đợt 62 (#418, 22/12)
+- Tô màu khối trên điện thoại: nút hoàn tác, làm lại không còn bị cắt mất ở mép phải; ba nút thao tác nằm ở góc trống của hình trải.
+- Giải Rubik và BLD: chưa có lời giải thì không còn thẻ "Chưa có lời giải" trống, máy tính đưa khung nhập vào giữa.
+- Trang ghi nhớ BLD: "Chia sẻ link" chung hàng với "Chọn phương pháp khác"; nút "Tạo ghi nhớ 3-Style" bỏ viết hoa toàn bộ.
+- Danh sách khối đã nhập gần đây ghi "Khối" thay cho "State".
+
 ## Đợt 63 (#413, 22/12)
 - Khối scramble (Bấm giờ, Phòng thi, Thử thách ngày, bản 2D và 3D) luôn cầm U trắng, F xanh lá, không đổi theo màu cross.
 - Sang phần giải mới xoay khối cho màu cross đã chọn xuống đáy, kể cả cross trắng.
@@ -315,6 +321,16 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Hướng dẫn phần Thi đấu có thêm mục Thử thách ngày.
 - Báo lỗi: rút ngắn chữ gợi ý để không bị cắt trên điện thoại.
 
+## Đợt 65 (#421, 22/12)
+- Trang chủ: chữ phụ trên các ô không còn bị cắt.
+- Kết quả trên máy tính bảng: danh sách lượt giải và bộ lọc đứng trước các biểu đồ.
+- Hồ sơ: khoảng thời gian của biểu đồ chọn bằng một ô chọn thay cho hàng ba nút.
+
+## Đợt 66 (#418, 22/12)
+- Giải Rubik và BLD: chỉ còn một công tắc 3D/2D thay vì hai cái chồng nhau.
+- Rubik ảo trên điện thoại: hình hoa văn không còn tràn sang thẻ bên cạnh.
+- Rubik ảo giải có giờ: dòng hướng dẫn nằm dưới khối thay vì che giữa khối, điện thoại không còn nhắc phím Space.
+
 ## Đợt 67 (#414, 22/12)
 - Trang giải: khung Tô màu, quét camera và đọc từ Smart cube đều cầm trắng ở trên, xanh lá ở trước.
 - Khối smart cube ở trang Bấm giờ và phần ghi nhớ BLD từ khối tô màu cũng theo đúng cách cầm đó.
@@ -323,11 +339,39 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 
 - Phòng chưa bắt đầu: đầu trang ghi "Đang chờ" thay cho "lượt 0/5".
 
+## Đợt 69 (#423, 22/12)
+- Cài đặt: "Bố cục các trang" chỉ liệt kê trang đã đổi.
+- Cài đặt: nút liên kết Google và Facebook thẳng hàng; mục Học tập không còn dính dòng.
+
+## Đợt 70 (#418, 22/12)
+- Ghi nhớ BLD trên điện thoại: bấm tạo ghi nhớ xong thì trang tự cuộn tới phần ghi nhớ.
+- Khung nhập BLD gọn hơn: dòng buffer còn một hàng, bỏ nút "Đặt lại tùy chọn" không liên quan.
+
 ## Đợt 71 (#419, 22/12)
 - Điện thoại: Thư viện của Roux, 2×2 và các lane khác chỉ còn một nút Tùy chọn (trước có hai nút giống nhau xếp chồng).
 - Lịch ôn không có case nào thì hiện một dòng, bỏ dãy bảy ô số 0.
 - Thẻ luyện bỏ dòng "Dừng timer để tự đánh giá"; chữ "hàng đợi" đổi thành "chờ học".
 - Ô tìm trong danh mục ghi ngắn "Tìm case" nên không bị cắt chữ.
+
+## Đợt 72 (#421, 22/12)
+- Phòng thi: ẩn thẻ Nhật ký kiểm duyệt khi chưa có gì, và khung chat không còn chừa khoảng trống khi chưa có tin nhắn.
+
+## Đợt 75 (#420, 22/12)
+- Bài ký hiệu: khối minh hoạ cầm trắng ở trên, xanh lá ở trước đúng như lời bài (trước đó vàng ở trên).
+- Khối minh hoạ trong bài học: ba nút tốc độ gộp thành một nút, bấm để đổi Chậm, Vừa, Nhanh.
+- Thẻ luyện: nút 3D/2D giống hệt ở các khung xem khối khác.
+- Điện thoại: tiêu đề trang Học canh trái như các trang khác; ô chọn bộ công thức đủ rộng, không còn bị cắt chữ.
+
+## Đợt 76 (#421, 22/12)
+- Sảnh phòng thi trên máy tính: bảng dẫn đầu tuần nằm dưới thẻ Tạo phòng, lấp khoảng trống và vừa một màn hình.
+
+## Đợt 79 (#422, 22/12)
+- Điện thoại xoay ngang: bảng xem trước công thức trong Thư viện hiện lại khối 3D (trước để trống), nút 3D/2D nằm bên cạnh.
+- Điện thoại xoay ngang: hình case và khối trong thẻ luyện, bài học nhỏ lại cho vừa màn hình.
+- Nền sáng: nút xem lại ở góc khối 3D đã nhìn thấy được (trước là chữ trắng trên nền sáng).
+
+## Đợt 80 (#421, 22/12)
+- Câu hỏi thường gặp: mỗi câu gập lại, bấm mới mở câu trả lời; cả danh sách nằm gọn một màn hình điện thoại.
 
 ## Đợt 95 (22/12)
 - ZBLL: đủ 472 case (trước chỉ 355 thế, nhiều tên trùng một thế); 117 thế còn thiếu được thêm công thức.

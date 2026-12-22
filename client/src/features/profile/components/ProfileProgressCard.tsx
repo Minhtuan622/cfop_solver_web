@@ -1,4 +1,4 @@
-import { Button } from "@/components/ui/Button";
+import { Select } from "@/components/ui/Select";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { ProfileProgressChart } from "./ProfileProgressChart";
 import type { ProfileProgressRange } from "../lib/profileProgress";
@@ -26,32 +26,16 @@ export function ProfileProgressCard({
                 {t("profile.progressHint")}
               </p>
             </div>
-            <div
-              className="inline-flex flex-wrap items-center gap-1"
-              role="group"
+            <Select
               aria-label={t("profile.progressRangeLabel")}
+              className="w-32"
+              value={progressRange}
+              onChange={event => onProgressRangeChange(event.target.value as ProfileProgressRange)}
             >
-              {(["7d", "30d", "all"] as ProfileProgressRange[]).map(
-                range => (
-                  <Button
-                    variant={
-                      progressRange === range ? "selected" : "secondary"
-                    }
-                    size="sm"
-                    key={range}
-                    type="button"
-
-                    onClick={() => onProgressRangeChange(range)}
-                  >
-                    {range === "7d"
-                      ? t("profile.range7d")
-                      : range === "30d"
-                        ? t("profile.range30d")
-                        : t("profile.rangeAll")}
-                  </Button>
-                )
-              )}
-            </div>
+              <option value="7d">{t("profile.range7d")}</option>
+              <option value="30d">{t("profile.range30d")}</option>
+              <option value="all">{t("profile.rangeAll")}</option>
+            </Select>
           </div>
           <ProfileProgressChart data={data} />
         </div>
