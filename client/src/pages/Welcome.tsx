@@ -29,7 +29,8 @@ import { readExperience, writeExperience, type Experience } from "@/lib/experien
 import { useTRPC } from "@/lib/trpc";
 import { effectiveTime, formatSolveTime, readSolveHistory } from "@/lib/solveHistory";
 import { rollingAverage } from "@/lib/timerRecords";
-import { DEFAULT_TIMER_EVENT, normalizeTimerEventId } from "@/lib/timerEvents";
+import { DEFAULT_TIMER_EVENT, normalizeTimerEventId, timerEventLabel } from "@/lib/timerEvents";
+import { pickStatsEvent, statsEvents } from "@/lib/statsEvent";
 import { dailyDigest } from "@/features/timer/lib/dailyDigest";
 import { nextLesson, readLearnProgress } from "@/features/learn/lib/progress";
 import { lessonsOfTrack } from "@/features/learn/lib/curriculum";
@@ -67,9 +68,12 @@ export default function Welcome() {
   const fast = experience === "fast";
 
   const stats = useMemo(() => {
-    const entries = readSolveHistory().filter(entry => normalizeTimerEventId(entry.eventId) === DEFAULT_TIMER_EVENT);
+    const all = readSolveHistory();
+    const event = pickStatsEvent(statsEvents(all));
+    const entries = all.filter(entry => normalizeTimerEventId(entry.eventId) === event);
     const valid = entries.map(effectiveTime).filter((value): value is number => value !== null);
     return {
+      event,
       count: entries.length,
       best: valid.length ? Math.min(...valid) : null,
       ao5: entries.length >= 5 ? rollingAverage(entries.slice(0, 5)) : null,
@@ -202,6 +206,9 @@ export default function Welcome() {
 
       <section className="min-w-0 lg:landscape:col-start-1 lg:landscape:row-start-2 lg:landscape:self-start sm:portrait:col-start-2 sm:portrait:row-start-1 sm:portrait:self-end short:col-start-1 short:row-start-2 short:self-start">
 
+        {showStats && statItems.length && stats.event !== DEFAULT_TIMER_EVENT ? (
+          <p className="m-0 mb-1 text-xs font-semibold text-muted lg:landscape:mt-8 short:mt-4">{timerEventLabel(stats.event, language)}</p>
+        ) : null}
         {!showStats ? null : statItems.length ? (
           <dl className="grid lg:landscape:mt-8 short:mt-4 max-w-lg grid-cols-3 gap-4 sm:gap-8 sm:portrait:gap-6">
             {statItems.map(item => (
