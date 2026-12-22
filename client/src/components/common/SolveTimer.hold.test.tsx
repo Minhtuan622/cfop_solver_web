@@ -63,3 +63,19 @@ describe("SolveTimer hold to start and stop with any key", () => {
     expect(onComplete.mock.calls[0][0].automaticPenalty).toBe("DNF");
   });
 });
+
+describe("SolveTimer footer", () => {
+  it("does not arm the timer when a touch lands on text inside a footer button", () => {
+    const view = render(
+      <LanguageProvider>
+        <SolveTimer inspectionEnabled={false} onModeChange={onModeChange} footer={<button type="button"><span>+2</span></button>} />
+      </LanguageProvider>
+    );
+    onModeChange.mockClear();
+    const label = view.getByText("+2");
+    fireEvent.pointerDown(label, { pointerType: "touch" });
+    fireEvent.pointerUp(label, { pointerType: "touch" });
+    expect(onModeChange).not.toHaveBeenCalledWith("running");
+    cleanup();
+  });
+});

@@ -101,6 +101,7 @@ import { MultiBlindAttemptPanel } from "@/features/timer/components/MultiBlindAt
 import { TimerCubeNetDialog } from "@/features/timer/components/TimerCubeNetDialog";
 import { TimerMetricDialog } from "@/features/timer/components/TimerMetricDialog";
 import { TimerFocusStats, TimerPhaseStrip, TimerRecentContent, TimerRecentSheet } from "@/features/timer/components/TimerRecentPanel";
+import { LastSolveActions } from "@/features/timer/components/LastSolveActions";
 import { TypedTimeForm } from "@/features/timer/components/TypedTimeForm";
 import { nextAverageRange } from "@/features/timer/lib/ao5Target";
 import { ScramblePicker } from "@/features/timer/components/ScramblePicker";
@@ -184,6 +185,7 @@ export default function TimerLab() {
   });
   const [practiceDraw, setPracticeDraw] = useState<PracticeDraw | null>(null);
   const scrambleHistory = useScrambleHistory(eventId, scramble, practiceDraw);
+  const [lastSolveId, setLastSolveId] = useState("");
   const [dailyGoal, setDailyGoal] = useDailyGoal();
   const baseDigest = useMemo(() => dailyDigest(entries), [entries]);
   const digest = useMemo(() => ({ ...baseDigest, goal: dailyGoal }), [baseDigest, dailyGoal]);
@@ -516,6 +518,7 @@ export default function TimerLab() {
       source,
       ...(activeSessionId !== DEFAULT_SESSION_ID ? { sessionId: activeSessionId } : {}),
     });
+    setLastSolveId(item.id);
     const records = detectPersonalRecords(statEntries, item);
     announceRecords(records);
     // Lượt luyện tập (chỉ cross, chỉ F2L...) có trộn riêng nên không tính là PB thật.
@@ -1009,6 +1012,11 @@ export default function TimerLab() {
                     <SolveTimer
                       key={timerVersion}
                       header={stageScramble ? scrambleBlock : undefined}
+                      footer={
+                        lastSolveId && visibleEntries[0]?.id === lastSolveId ? (
+                          <LastSolveActions entry={visibleEntries[0]} onPenalty={recentPenalty} onNote={entry => editor.open(entry)} onDelete={setDeleteTarget} />
+                        ) : undefined
+                      }
                       fillOnPhone
                       onComplete={recordSolve}
                       onModeChange={mode => {

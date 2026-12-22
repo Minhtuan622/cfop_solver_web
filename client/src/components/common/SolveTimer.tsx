@@ -36,12 +36,15 @@ export function SolveTimer({
   holdMs = 0,
   onModeChange,
   header,
+  footer,
   fillOnPhone = false,
 }: {
   /** Điện thoại: thẻ giãn hết phần còn lại của trang Bấm giờ (trang không cuộn). */
   fillOnPhone?: boolean;
   /** Nội dung đặt trong cùng thẻ, phía trên số đo (scramble). Ẩn khi đang chạy. */
   header?: ReactNode;
+  /** Hiện thay cho dòng hướng dẫn chạm khi không chạy, ví dụ nút sửa lượt vừa giải. */
+  footer?: ReactNode;
   onComplete?: (completion: TimerCompletion) => void;
   soundEnabled?: boolean;
   voiceEnabled?: boolean;
@@ -287,7 +290,8 @@ export function SolveTimer({
     }
   }, [inspectionElapsed, mode]);
   const isInteractiveTarget = (target: EventTarget | null) => {
-    const element = target as HTMLElement | null;
+    // Chạm có thể trúng chữ nằm trong nút, nên tìm cả phần tử cha.
+    const element = (target as HTMLElement | null)?.closest?.("button, a, input, textarea, select, [contenteditable=true]") as HTMLElement | null | undefined ?? (target as HTMLElement | null);
     const tag = element?.tagName;
     return (
       element?.isContentEditable ||
@@ -437,7 +441,8 @@ export function SolveTimer({
           </Button>
         )}
       </div>
-      {(mode === "ready" || mode === "completed") && !armed ? (
+      {footer && !isFullscreen && !armed ? footer : null}
+      {(mode === "ready" || mode === "completed") && !armed && !footer ? (
         <p className={cn("mt-4 mb-0 hidden text-sm text-muted coarse:block pad:landscape:!hidden", fillOnPhone && "max-md:[@media(max-height:46rem)]:!hidden")}>
           {language === "vi"
             ? "Chạm giữ vào vùng này, thả tay để bắt đầu. Chạm lần nữa để dừng."
