@@ -5,6 +5,8 @@ export type CatalogExplorerCase = {
   algorithm: string;
   state: string;
   name?: string;
+  /** Chữ thêm để tìm ra case (công thức khác, mã cũ). */
+  searchText?: string;
   meta?: string;
 };
 

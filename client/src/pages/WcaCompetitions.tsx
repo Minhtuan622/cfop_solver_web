@@ -119,7 +119,8 @@ export default function WcaCompetitions() {
     () => ({ ...recentPastQueryWindow(today, Boolean(countryIso2)), countryIso2: countryIso2 || null }),
     [today, countryIso2]
   );
-  const showRecentPast = tab === "calendar" && !pastPeriod;
+  // Chờ lịch sắp tới xong mới hiện giải đã qua, kẻo phần này bị đẩy đi chỗ khác; lịch tải hỏng thì một thông báo lỗi là đủ.
+  const showRecentPast = tab === "calendar" && !pastPeriod && !competitionsQuery.isLoading && !competitionsQuery.isError;
   const pastQuery = useQuery(trpc.wca.competitions.queryOptions(pastInput, {
     staleTime: 30 * 60 * 1000,
     retry: 1,

@@ -1,3 +1,4 @@
+import { wcaAverage } from "./wcaAverage";
 import { dailyDateKey, weekStartKey } from "./dailyChallenge";
 
 /** Thử thách 3x3 OH hằng tuần trong nhóm: cả trang dùng chung 5 scramble mỗi tuần (thứ Hai đến Chủ nhật, giờ Việt Nam), xếp hạng theo Ao5. */
@@ -28,11 +29,7 @@ export function ohAttemptMs(attempt: OhAttempt) {
 export function ohAverage(attempts: readonly OhAttempt[]) {
   if (attempts.length !== OH_CHALLENGE_ATTEMPTS) return null;
   const values = attempts.map(ohAttemptMs);
-  if (values.filter(value => value === null).length >= 2) return null;
-  const sorted = values.map(value => value ?? Number.POSITIVE_INFINITY).sort((a, b) => a - b);
-  const middle = sorted.slice(1, -1);
-  // Làm tròn tới phần trăm giây như WCA.
-  return Math.round(middle.reduce((sum, value) => sum + value, 0) / middle.length / 10) * 10;
+  return wcaAverage(values);
 }
 
 export function ohBest(attempts: readonly OhAttempt[]) {

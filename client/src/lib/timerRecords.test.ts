@@ -73,3 +73,12 @@ describe("metricEvidence mo3", () => {
     expect(metricEvidence([solve("a", 1_000), solve("b", 2_000)], "mo3").value).toBeUndefined();
   });
 });
+
+describe("kỷ lục trung bình sau khi làm tròn kiểu WCA", () => {
+  it("bằng nhau tới phần trăm giây thì không báo PB mới", () => {
+    // Cửa sổ cũ: 10.00 10.00 10.00; cửa sổ mới chỉ hơn vài phần nghìn giây, ghi lại vẫn là 10.00.
+    const previous = [9000, 10_009, 10_009, 10_009, 12_000].map((ms, index) => solve(`p${index}`, ms));
+    const records = detectPersonalRecords(previous, solve("new", 10_001));
+    expect(records.map(record => record.key)).not.toContain("ao5");
+  });
+});
