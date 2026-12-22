@@ -183,7 +183,7 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Nút "COPY" trong Tùy chọn đổi thành "Chép scramble" và báo khi đã chép.
 - Chép scramble chạy được cả trong trình duyệt của Zalo, Facebook.
 
-## Đợt 50 (#PR, 22/12)
+## Đợt 50 (#406, 22/12)
 - Bấm giờ: lượt giải lưu đúng scramble đang có lúc bắt đầu, kể cả khi scramble kế về giữa chừng; mở trang với 4x4, Megaminx hay chế độ luyện case không còn hiện nhầm scramble 3x3.
 - Multi-BLD: ô tốt nhất hiện số điểm thay vì 00.00; đổi số khối khi đang chờ lưu không làm nút Lưu mất tác dụng.
 - Sửa lượt: chỉ thêm ghi chú không còn làm đổi thời gian; sửa lời giải FMC thì PB và trung bình tính theo số nước mới.
