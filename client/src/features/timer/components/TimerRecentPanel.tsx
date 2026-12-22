@@ -240,8 +240,12 @@ export function TimerFocusStats({
     () => (isMultiBlind || entries.some(isFmcEntry) ? null : { ao5: ao5Target(entries, 5), ao12: ao5Target(entries, 12) }),
     [entries, isMultiBlind],
   );
-  const hintFor = (target: ReturnType<typeof ao5Target> | undefined) =>
-    target?.kind === "under" ? t("timer.focus.ao5Target", { time: formatSolveTime(target.ms).replace(/^00:/, "") }) : undefined;
+  const hintFor = (target: ReturnType<typeof ao5Target> | undefined) => {
+    if (target?.kind !== "under") return undefined;
+    const time = formatSolveTime(target.ms).replace(/^00:/, "");
+    // Từ một phút trở lên, câu đầy đủ bị xuống hai dòng trên điện thoại.
+    return t(time.includes(":") ? "timer.focus.ao5TargetShort" : "timer.focus.ao5Target", { time });
+  };
   const ao5Hint = hintFor(targets?.ao5);
   const ao12Hint = hintFor(targets?.ao12);
   return (

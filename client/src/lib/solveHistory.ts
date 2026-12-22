@@ -299,6 +299,15 @@ export function tagSolveHistoryMany(ids: Iterable<string>, tag: string): { entri
   if (updated) write(next);
   return { entries: liveEntries(next), updated };
 }
+/** Đặt cùng một phạt cho nhiều lượt (mỗi lượt có thể một phạt khi hoàn tác), ghi bộ nhớ một lần. */
+export function setSolvePenalties(penalties: ReadonlyMap<string, SolvePenalty>): SolveHistoryEntry[] {
+  const next = readStoredSolveHistory().map((entry) => {
+    const penalty = penalties.get(entry.id);
+    return penalty && !entry.deletedAt && entry.penalty !== penalty ? normalize({ ...entry, penalty }) : entry;
+  });
+  write(next);
+  return liveEntries(next);
+}
 export function deleteSolveHistory(id: string): SolveHistoryEntry[] {
   return deleteSolveHistoryMany([id]);
 }
