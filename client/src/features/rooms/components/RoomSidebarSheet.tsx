@@ -7,10 +7,13 @@ import { useLanguage } from "@/contexts/LanguageContext";
 export function RoomSidebarSheet({
   submittedCount,
   playerCount,
+  finished = false,
   children,
 }: {
   submittedCount: number;
   playerCount: number;
+  /** Bảng chung cuộc đã nằm giữa trang, thanh chỉ còn chat và thành viên. */
+  finished?: boolean;
   children: ReactNode;
 }) {
   const { t } = useLanguage();
@@ -24,9 +27,9 @@ export function RoomSidebarSheet({
           aria-label={t("rooms.sheet.open")}
           className="flex w-full items-center justify-between gap-3 rounded-panel bg-surface-3 px-4 py-3 text-sm transition-colors hover:bg-surface-3/80 focus-visible:ring-4 focus-visible:ring-primary/20 coarse:min-h-11"
         >
-          <span className="whitespace-nowrap font-semibold">{t("rooms.sheet.label")}</span>
+          <span className="whitespace-nowrap font-semibold">{t(finished ? "rooms.sheet.labelFinished" : "rooms.sheet.label")}</span>
           <span className="ml-auto truncate tabular-nums text-muted">
-            {t("rooms.sheet.summary", { done: submittedCount, total: playerCount })}
+            {finished ? null : t("rooms.sheet.summary", { done: submittedCount, total: playerCount })}
           </span>
           <ChevronUp className="shrink-0 text-base text-muted" aria-hidden="true" />
         </button>

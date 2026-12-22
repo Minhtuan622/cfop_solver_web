@@ -26,7 +26,7 @@ import { useSolveDraft } from "@/lib/useSolveDraft";
 import { usePenaltyKeys } from "@/lib/usePenaltyKeys";
 import { Link, useSearch } from "wouter";
 import { PersonAvatar } from "@/features/community";
-import { dailyCompareToPrevious, dailyEventHistory, dailyResultOn, dailyRowMs, formatCountdown, shortDateKey } from "@/lib/dailyHistory";
+import { dailyCompareToPrevious, dailyEventHistory, dailyResultOn, dailyRowMs, formatCountdown, isDailyBest, shortDateKey } from "@/lib/dailyHistory";
 
 type Penalty = "none" | "+2" | "DNF";
 
@@ -189,6 +189,7 @@ export default function Daily() {
     desk,
   };
 
+  const wide = useMediaQuery("(min-width: 1024px)");
   const entry = today.data?.events.find(item => item.eventId === eventId);
   const history = stats.data?.history ? dailyEventHistory(stats.data.history, eventId) : null;
   const signedIn = Boolean(account.data);
@@ -234,9 +235,9 @@ export default function Daily() {
       {scrambleQuery.data ? (
               <>
                 <p className="m-0 max-w-2xl text-balance break-words font-mono text-lg font-semibold leading-relaxed tracking-wide text-ink sm:text-2xl sm:max-lg:portrait:text-lg">{scrambleQuery.data.scramble}</p>
-                <p className="m-0 mt-2 text-xs text-muted max-sm:hidden pad:hidden sm:max-lg:portrait:hidden">{t("daily.scrambleNote")}</p>
+                <p className="m-0 mt-2 text-xs text-muted max-sm:hidden pad:hidden desk:hidden sm:max-lg:portrait:hidden">{t("daily.scrambleNote")}</p>
                 <NextChallengeCountdown onNewDay={refreshNewDay} />
-                <div className="mt-4 h-56 w-full max-w-xs max-sm:mt-2 sm:mt-6 sm:h-64 lg:h-80 lg:max-w-sm desk:lg:mt-4 desk:lg:h-64 sm:max-lg:portrait:mt-4 sm:max-lg:portrait:h-52" style={phone ? { height: previewHeight } : undefined}>
+                <div className="mt-4 h-56 w-full max-w-xs max-sm:mt-2 sm:mt-6 sm:h-64 lg:h-80 lg:max-w-sm desk:lg:mt-2 desk:lg:h-44 sm:max-lg:portrait:mt-4 sm:max-lg:portrait:h-52" style={phone ? { height: previewHeight } : undefined}>
                   <PuzzleScramblePreview eventId={eventId as TimerEventId} scramble={scrambleQuery.data.scramble} language={language} toggleSideOnPhone />
                 </div>
               </>
@@ -290,20 +291,17 @@ export default function Daily() {
               <div className="flex flex-col gap-3">
                 <div className="rounded-panel bg-success-soft px-4 py-3 text-sm text-ink">
                   {t("daily.submitted", { result: resultLabel(entry.mine.elapsedMs, entry.mine.penalty) })}
-                  {friendsToday.data?.myRank && friendsToday.data.total > 1 ? (
-                    <span className="mt-0.5 block text-xs text-muted">
-                      {t("daily.friendsRank", { rank: friendsToday.data.myRank, total: friendsToday.data.total })}
-                    </span>
-                  ) : null}
-                  {compare?.diffMs !== null && compare?.diffMs !== undefined ? (
-                    <span className="mt-0.5 block text-xs text-muted">
-                      {t(compare.diffMs <= 0 ? "daily.compareFaster" : "daily.compareSlower", { date: shortDateKey(compare.previousDateKey), time: (Math.abs(compare.diffMs) / 1000).toFixed(2) })}
-                    </span>
-                  ) : null}
+                  {/* Một dòng phụ: kỷ lục quan trọng nhất, rồi tới thứ hạng, rồi so với lần trước. */}
+                  <span className="mt-0.5 block text-xs text-muted">
+                    {today.data?.dateKey && isDailyBest(myHistory, today.data.dateKey, eventId)
+                      ? t("daily.personalBest")
+                      : friendsToday.data?.myRank && friendsToday.data.total > 1
+                        ? t("daily.friendsRank", { rank: friendsToday.data.myRank, total: friendsToday.data.total })
+                        : compare?.diffMs !== null && compare?.diffMs !== undefined
+                          ? t(compare.diffMs <= 0 ? "daily.compareFaster" : "daily.compareSlower", { date: shortDateKey(compare.previousDateKey), time: (Math.abs(compare.diffMs) / 1000).toFixed(2) })
+                          : t("daily.doneToday", { done: solvedToday.size, total: DAILY_EVENTS.length })}
+                  </span>
                 </div>
-                {solvedToday.size ? (
-                  <p className="m-0 text-xs text-muted">{t("daily.doneToday", { done: solvedToday.size, total: DAILY_EVENTS.length })}</p>
-                ) : null}
                 {scrambleQuery.data ? (
                   <div className="flex flex-wrap items-center gap-2">
                     {alreadyShared || share.isSuccess ? (
@@ -319,14 +317,14 @@ export default function Daily() {
                           mentions: [],
                         })}
                       >
-                        {t("daily.share")}
+                        {t("daily.shareShort")}
                       </PendingButton>
                     )}
                     <Link href={buildTimerPath(eventId as TimerEventId, scrambleQuery.data.scramble)} className={buttonClass("ghost", "md")}>
-                      {t("daily.practicePast")}
+                      {t("daily.practiceShort")}
                     </Link>
                     <Button variant="secondary" size="md" type="button" onClick={() => void copyResult.run()}>
-                      {t(copiedEvent === eventId ? "daily.copied" : "daily.copyResult")}
+                      {t(copiedEvent === eventId ? "daily.copied" : "daily.copyShort")}
                     </Button>
                   </div>
                 ) : null}
@@ -618,12 +616,13 @@ export default function Daily() {
       ) : (
       <div className="grid gap-6 max-sm:gap-3 sm:gap-8 lg:grid-cols-12 lg:items-start lg:gap-x-12 desk:lg:min-h-0 desk:lg:flex-1 desk:lg:grid-rows-[auto_minmax(0,1fr)] desk:lg:gap-y-6">
         <div className="flex min-w-0 flex-col gap-6 max-sm:gap-3 sm:gap-8 lg:contents sm:max-lg:portrait:grid sm:max-lg:portrait:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] sm:max-lg:portrait:gap-4">
-          <section aria-label={t("daily.scramble")} className="flex flex-col items-center text-center lg:sticky lg:top-24 desk:!top-2 lg:col-span-5 lg:row-span-2 lg:rounded-card lg:bg-surface lg:p-8 desk:lg:p-6 sm:max-lg:portrait:justify-center sm:max-lg:portrait:rounded-card sm:max-lg:portrait:bg-surface sm:max-lg:portrait:p-5">
+          <section aria-label={t("daily.scramble")} className="flex flex-col items-center text-center lg:sticky lg:top-24 desk:!top-2 desk:lg:max-h-full desk:lg:overflow-y-auto desk:lg:scroll-hidden lg:col-span-5 lg:row-span-2 lg:rounded-card lg:bg-surface lg:p-8 desk:lg:p-4 sm:max-lg:portrait:justify-center sm:max-lg:portrait:rounded-card sm:max-lg:portrait:bg-surface sm:max-lg:portrait:p-5">
             <h2 className="sr-only">{t("daily.scramble")}</h2>
             {scrambleBody}
+            {wide && layoutPrefs.isVisible("streak") ? <div className="mt-8 w-full desk:mt-3">{streakNode}</div> : null}
           </section>
 
-          <SectionCard title={t("daily.attempt")} className="lg:col-span-7 max-sm:[&>div:first-child]:hidden">
+          <SectionCard title={t("daily.attempt")} className={cn("lg:col-span-7 max-sm:[&>div:first-child]:hidden", (entry?.mine || pending) && "max-sm:[&>div:last-child]:pt-4")}>
             {attemptBody}
           </SectionCard>
         </div>
@@ -632,6 +631,8 @@ export default function Daily() {
           {layoutPrefs.orderedDefs.map(def => {
             if (!layoutPrefs.isVisible(def.id)) return null;
             if (def.id === "streak")
+              if (wide) return null;
+              else
               return (
                 <div key="streak" className="max-sm:hidden">
           {streakNode}
