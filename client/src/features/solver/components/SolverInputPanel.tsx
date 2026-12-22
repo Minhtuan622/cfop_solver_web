@@ -55,6 +55,8 @@ export type SolverInputPanelProps = {
   stateHint?: string;
   /** Nút quét camera nổi bật hơn (dùng ở luồng người mới). */
   cameraProminent?: boolean;
+  /** Trang ghi nhớ BLD: bỏ tiêu đề thẻ, khối đúng thì không báo, nút chính nằm ngay dưới bảng tô. */
+  focused?: boolean;
   /** Điện thoại: hiện bàn phím nước xoay R U F L D B dưới ô scramble (chỉ khối 3×3). */
   moveKeypad?: boolean;
   /**
@@ -97,6 +99,7 @@ export function SolverInputPanel({
   cameraProminent = false,
   moveKeypad = false,
   compactMenu,
+  focused = false,
 }: SolverInputPanelProps) {
   const { t } = useLanguage();
   const [cameraOpen, setCameraOpen] = useState(false);
@@ -107,9 +110,26 @@ export function SolverInputPanel({
   const [systemKeyboard, setSystemKeyboard] = useState(false);
   const keypad = moveKeypad && phone && !systemKeyboard;
 
+  const solveStateButton = (
+    <button
+            type="button"
+            disabled={
+              !value.trim() || (mode === "state" && !stateValidation?.valid)
+            }
+            onClick={onSolve}
+            className={cn(
+              "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold leading-none transition focus-visible:ring-4 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50 bg-primary text-on-primary hover:bg-primary-hover px-6 py-3 text-base w-full mt-4",
+              !focused && "sm:mt-6"
+            )}
+          >
+            <Play className="text-lg mr-1" aria-hidden="true" />
+            {solving ? t("home.buildMemo") : solveText}
+          </button>
+  );
+
   return (
     <Surface>
-      {compact ? null : (
+      {compact || focused ? null : (
       <PanelHeader
         className="px-4 pt-4 pb-1 sm:px-6 sm:pt-6 sm:pb-2"
         icon={<PencilSquare />}
@@ -121,7 +141,7 @@ export function SolverInputPanel({
       />
       )}
 
-      <div className={cn("px-4 pb-4 sm:px-6 sm:pb-6", compact && "pt-4")}>
+      <div className={cn("px-4 pb-4 sm:px-6 sm:pb-6", compact && "pt-4", focused && "pt-4 sm:pt-6")}>
         {solving ? (
           <p className="mt-0 mb-4 text-sm text-muted">
             <strong className="text-ink">Buffer UF (C)</strong> · UBL (A)
@@ -201,7 +221,8 @@ export function SolverInputPanel({
         ) : (
           <>
             {statePainter}
-            <div className="mt-3 sm:mt-4">
+            {focused && !loading ? solveStateButton : null}
+            <div className={cn("mt-3 sm:mt-4", focused && stateValidation?.valid && "hidden")}>
               <StatusFeedback
                 tone={
                   !stateValidation
@@ -261,7 +282,7 @@ export function SolverInputPanel({
           </div>
         ) : compact ? null : (
           <div className="flex flex-wrap items-center gap-2 mt-3">
-            <span className="text-sm text-muted max-sm:hidden">{stateHint ?? t("home.stateHint")}</span>
+            {focused ? null : <span className="text-sm text-muted max-sm:hidden">{stateHint ?? t("home.stateHint")}</span>}
             <Button
               variant={cameraProminent ? "soft" : "link"}
               size="sm"
@@ -412,20 +433,8 @@ export function SolverInputPanel({
               {t("home.cancelSolver")}
             </Button>
           </div>
-        ) : mode === "state" ? (
-          <button
-            type="button"
-            disabled={
-              !value.trim() || (mode === "state" && !stateValidation?.valid)
-            }
-            onClick={onSolve}
-            className={cn(
-              "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold leading-none transition focus-visible:ring-4 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50 bg-primary text-on-primary hover:bg-primary-hover px-6 py-3 text-base w-full mt-4 sm:mt-6"
-            )}
-          >
-            <Play className="text-lg mr-1" aria-hidden="true" />
-            {solving ? t("home.buildMemo") : solveText}
-          </button>
+        ) : mode === "state" && !focused ? (
+          solveStateButton
         ) : null}
       </div>
     </Surface>

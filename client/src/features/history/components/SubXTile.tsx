@@ -8,16 +8,16 @@ import { defaultSubXTarget, percent, subXStats } from "../lib/subX";
 
 const TARGET_KEY = "cfop-history-subx-target";
 
-function storedTarget() {
+export function storedSubXTarget() {
   const value = Number(readStoredValue(TARGET_KEY));
   return Number.isInteger(value) && value > 0 && value <= 600 ? value : null;
 }
 
 /** Tỉ lệ lượt dưới một mốc giây (sub-X) trong 100 lượt gần nhất, so với 100 lượt trước đó. */
-export function SubXTile({ entries, className }: { entries: SolveHistoryEntry[]; className?: string }) {
+export function SubXTile({ entries, className, onTargetChange }: { entries: SolveHistoryEntry[]; className?: string; onTargetChange?: (target: number) => void }) {
   const { language, t } = useLanguage();
   const fallback = useMemo(() => defaultSubXTarget(entries), [entries]);
-  const [chosen, setChosen] = useState<number | null>(storedTarget);
+  const [chosen, setChosen] = useState<number | null>(storedSubXTarget);
   const target = chosen ?? fallback;
   const stats = useMemo(() => (target === null ? null : subXStats(entries, target)), [entries, target]);
   if (target === null || !stats) return null;
@@ -31,7 +31,7 @@ export function SubXTile({ entries, className }: { entries: SolveHistoryEntry[];
   return (
     <section aria-label={t("history.subx.title")} className={cn("min-w-0 rounded-card bg-surface p-5 sm:p-6", className)}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="m-0 text-xs font-semibold text-muted">{t("history.subx.title")}</p>
+        <p data-tile-title className="m-0 text-xs font-semibold text-muted">{t("history.subx.title")}</p>
         <Select
           id="history-subx-target"
           aria-label={t("history.subx.targetLabel")}
@@ -40,6 +40,7 @@ export function SubXTile({ entries, className }: { entries: SolveHistoryEntry[];
           onChange={event => {
             const next = Number(event.target.value);
             setChosen(next);
+            onTargetChange?.(next);
             writeStoredValue(TARGET_KEY, String(next));
           }}
         >
