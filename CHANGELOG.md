@@ -581,3 +581,4 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 ## Đợt 157 (22/12)
 - Bản tiếng Anh: trang Cài đặt và Hồ sơ hiện lại "Timer" (đợt 145 để lọt chữ "Bấm giờ"); chữ gợi ý ô tìm giải đấu và ô tìm vận động viên ngắn lại, đọc đủ ở màn 320px.
 - Trang Kết quả: ô "Best single" ghi bằng tiếng Việt là "Single tốt nhất".
+- Thử thách ngày: nộp xong là bảng xếp hạng hiện ngay kết quả (trước còn ghi "Chưa có ai nộp" trong vài giây).
