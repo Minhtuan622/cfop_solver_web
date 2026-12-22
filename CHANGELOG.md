@@ -348,6 +348,9 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Thẻ luyện bỏ dòng "Dừng timer để tự đánh giá"; chữ "hàng đợi" đổi thành "chờ học".
 - Ô tìm trong danh mục ghi ngắn "Tìm case" nên không bị cắt chữ.
 
+## Đợt 73 (#430, 22/12)
+- Máy tính bảng và cửa sổ hẹp: các mục trên thanh trên cùng không còn bị nút tin nhắn, thông báo đè lên.
+
 ## Đợt 91 (#429, 22/12)
 - 2×2: hai case EG2 T 1 và EG2 U 2 trước bị vẽ lộn ngược (vàng ở đáy); sửa công thức và hình để vàng ở trên như các case khác.
 
