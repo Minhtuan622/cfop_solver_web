@@ -1,3 +1,4 @@
+import { formatSolveTime } from "@/lib/solveHistory";
 import { PageOptions, type PageLayoutOptions } from "@/components/common/PageOptions";
 import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
 import { useDeskLayout, type DeskColumn, type DeskPanelDef } from "@/lib/deskLayout";
@@ -53,15 +54,7 @@ import {
   playActionForKey,
   type LayerSelection,
 } from "@/features/play/lib/playCube";
-import {
-  addPlayHistory,
-  clearPlayHistory,
-  deletePlayHistory,
-  formatPlayTime,
-  playEntryPuzzle,
-  readPlayHistory,
-  type PlayHistoryEntry,
-} from "@/features/play/lib/playHistory";
+import { addPlayHistory, clearPlayHistory, deletePlayHistory, playEntryPuzzle, readPlayHistory, type PlayHistoryEntry } from "@/features/play/lib/playHistory";
 
 const PLAY_PRESETS = ["focus", "balanced"] as const;
 const PLAY_LAYOUT_BLOCKS: readonly BlockDef[] = [
@@ -174,7 +167,7 @@ export default function PlayPage() {
     if (!isPlaySolved(puzzle, stateRef.current)) return;
     const elapsed = performance.now() - startRef.current;
     recordSolve(penaltyRef.current, elapsed);
-    toast.success(t("play.solveRecorded", { time: formatPlayTime(elapsed) }));
+    toast.success(t("play.solveRecorded", { time: formatSolveTime(elapsed) }));
     resetCube(true);
   };
 
@@ -519,7 +512,7 @@ export default function PlayPage() {
                 <div className="flex shrink-0 items-center gap-2">{pageTools}</div>
               </div>
               <div className="relative">
-              <Cube3DGuide
+              <Cube3DGuide whiteTop
                 state={state}
                 dimension={playDimension(puzzle)}
                 previousState={prevStateRef.current}
@@ -548,7 +541,7 @@ export default function PlayPage() {
             {patternTarget && mode === "free" ? (
               <div className="mt-2 flex items-center gap-3 rounded-panel bg-surface-2 p-3">
                 <span className="w-16 shrink-0" aria-hidden="true">
-                  <CubeNet state={patternState(patternTarget)} compact />
+                  <CubeNet whiteTop state={patternState(patternTarget)} compact />
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="m-0 text-sm font-bold text-ink">

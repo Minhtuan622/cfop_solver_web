@@ -1,3 +1,4 @@
+import { invertMove } from "@/lib/invertMove";
 // Staged solver shared by the puzzles that are solved by a named method
 // (2x2 CLL, Pyraminx top-first, Skewb Sarah's) instead of one shortest search.
 //
@@ -89,11 +90,6 @@ export function solvedAt(orbit: string, positions: readonly number[]) {
 
 export function allOf(...tests: Array<(state: PuzzleState) => boolean>) {
   return (state: PuzzleState) => tests.every(test => test(state));
-}
-
-export function invertMove(move: string): string {
-  if (move.endsWith("2")) return move;
-  return move.endsWith("'") ? move.slice(0, -1) : `${move}'`;
 }
 
 export function solvedFrom(state: PuzzleState): PuzzleState {

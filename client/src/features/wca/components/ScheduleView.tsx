@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { buildIcs, downloadTextFile, type IcsEvent } from "../lib/ics";
 import { formatClock, formatDayHeading } from "../lib/myCompetitions";
 import { groupActivitiesByDay, parseActivityCode, type CompetitionSchedule } from "../lib/explore";
+import { EmptyState } from "@/components/ui/StudioFeedback";
 
 const KNOWN_ROLES = new Set([
   "competitor",
@@ -76,14 +77,14 @@ export function ScheduleView({ competitionId, personal }: { competitionId: strin
   if (query.isLoading) return <SkeletonList rows={4} label={t("wcax.loading")} />;
   if (query.isError)
     return (
-      <StatusFeedback tone="danger" title={t("wcax.failed")}>
+      <StatusFeedback tone="danger" title={t("wcax.failed")} onRetry={() => void query.refetch()}>
         {errorMessage(query.error, t)}
       </StatusFeedback>
     );
   const schedule = query.data;
   if (!schedule) return null;
   const top = schedule.activities.filter(activity => activity.parentId === null);
-  if (top.length === 0) return <p className="m-0 text-sm text-muted">{t("wca.mine.scheduleEmpty")}</p>;
+  if (top.length === 0) return <EmptyState compact title={t("wca.mine.scheduleEmpty")} />;
   const mineEvents = new Set(schedule.me?.eventIds ?? []);
   const mineAgenda = personal && schedule.me && schedule.me.agenda.length > 0 ? schedule.me.agenda : null;
   const exportCalendar = () => {
@@ -112,10 +113,10 @@ export function ScheduleView({ competitionId, personal }: { competitionId: strin
           schedule.me.agenda.length > 0 ? (
             <AgendaList agenda={schedule.me.agenda} />
           ) : (
-            <p className="mb-4 mt-0 text-sm text-muted">{t("wcax.agenda.none")}</p>
+            <EmptyState compact title={t("wcax.agenda.none")} />
           )
         ) : (
-          <p className="mb-4 mt-0 text-sm text-muted">{t("wcax.agenda.notRegistered")}</p>
+          <EmptyState compact title={t("wcax.agenda.notRegistered")} />
         )
       ) : null}
       <Button type="button" variant="soft" size="sm" className="mb-3" onClick={exportCalendar}>

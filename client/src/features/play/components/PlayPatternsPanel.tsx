@@ -72,7 +72,7 @@ export function PlayPatternsPanel({
                 )}
               >
                 <span className="w-full max-w-[9rem] [&_.cube-net]:!w-full [&_.cube-net]:!gap-x-1 [&_.cube-net]:!px-1.5 [&_.cube-net-stickers]:!gap-px [&_.cube-sticker]:!rounded-[2px]" aria-hidden="true">
-                  <CubeNet state={patternState(pattern)} compact />
+                  <CubeNet whiteTop state={patternState(pattern)} compact />
                 </span>
                 <span className="text-sm font-bold text-ink">{name}</span>
                 <span className="text-xs font-semibold text-muted">

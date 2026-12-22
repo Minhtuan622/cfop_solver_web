@@ -1,3 +1,5 @@
+import { formatSeconds } from "@/lib/formatShortSolveTime";
+import { localeOf } from "@/lib/locale";
 import { useMemo, useState } from "react";
 import {
   Bar,
@@ -22,6 +24,7 @@ import {
   type HeatmapDay,
   type PeriodComparison,
 } from "../lib/timerInsights";
+import { EmptyState } from "@/components/ui/StudioFeedback";
 
 const HEATMAP_DAYS = 84;
 
@@ -38,7 +41,7 @@ function seconds(ms: number) {
 }
 
 function signedSeconds(ms: number) {
-  const value = (ms / 1000).toFixed(2);
+  const value = formatSeconds(ms);
   return ms > 0 ? `+${value}s` : `${value}s`;
 }
 
@@ -105,7 +108,7 @@ export function TimerInsightsPanel({
   );
   const week = useMemo(() => weekComparison(entries), [entries]);
   const month = useMemo(() => monthComparison(entries), [entries]);
-  const locale = language === "vi" ? "vi-VN" : "en-US";
+  const locale = localeOf(language);
   const leadingBlanks = heatmap.length
     ? (new Date(heatmap[0].date).getDay() + 6) % 7
     : 0;
@@ -113,9 +116,7 @@ export function TimerInsightsPanel({
 
   if (!entries.length)
     return (
-      <div className="rounded-panel px-4 py-3 text-sm bg-surface-2 text-ink mb-0">
-        {t("timer.insights.empty")}
-      </div>
+      <EmptyState compact title={t("timer.insights.empty")} />
     );
 
   return (
@@ -241,9 +242,7 @@ export function TimerInsightsPanel({
             </div>
           </>
         ) : (
-          <p className="mt-2 mb-0 text-sm text-muted">
-            {t("timer.insights.subXEmpty")}
-          </p>
+          <EmptyState compact title={t("timer.insights.subXEmpty")} />
         )}
       </section>
 

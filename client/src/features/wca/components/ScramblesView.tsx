@@ -1,3 +1,4 @@
+import { copyText } from "@/lib/copyText";
 import { useMemo, useState } from "react";
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
@@ -11,6 +12,7 @@ import { useTRPC } from "@/lib/trpc";
 import { wcaEventName } from "@/lib/wcaEvents";
 import type { ExportScrambleGroup } from "../../../../../shared/wcaExport";
 import { solverLinkFor, timerLinkFor } from "../lib/scrambleLinks";
+import { EmptyState } from "@/components/ui/StudioFeedback";
 
 function ScrambleRow({ eventId, label, scramble }: { eventId: string; label: string; scramble: string }) {
   const { t } = useLanguage();
@@ -18,13 +20,12 @@ function ScrambleRow({ eventId, label, scramble }: { eventId: string; label: str
   const timer = timerLinkFor(eventId, scramble);
   const solver = solverLinkFor(eventId, scramble);
   const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(scramble);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1_500);
-    } catch {
+    if (!(await copyText(scramble))) {
       window.prompt(t("caseScramble.manual"), scramble);
+      return;
     }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1_500);
   };
   return (
     <li className="flex flex-col gap-2 rounded-panel bg-surface-2 px-4 py-3 sm:flex-row sm:items-center sm:gap-4">
@@ -79,11 +80,11 @@ export function ScramblesView({ competitionId }: { competitionId: string }) {
   if (query.isLoading) return <SkeletonList rows={4} label={t("wcax.loading")} />;
   if (query.isError)
     return (
-      <StatusFeedback tone="danger" title={t("wcax.failed")}>
+      <StatusFeedback tone="danger" title={t("wcax.failed")} onRetry={() => void query.refetch()}>
         {errorMessage(query.error, t)}
       </StatusFeedback>
     );
-  if (events.length === 0) return <p className="m-0 text-sm text-muted">{t("wcax.scr.empty")}</p>;
+  if (events.length === 0) return <EmptyState compact title={t("wcax.scr.empty")} />;
   const event = events.find(item => item.eventId === eventId) ?? events[0]!;
   const round = event.rounds.find(item => item.roundTypeId === roundId) ?? event.rounds[0]!;
   const group = round.groups.find(item => item.id === groupId) ?? round.groups[0]!;

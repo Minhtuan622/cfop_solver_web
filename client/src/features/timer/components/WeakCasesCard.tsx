@@ -1,3 +1,4 @@
+import { formatSeconds } from "@/lib/formatShortSolveTime";
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -6,10 +7,10 @@ import { normalizeTimerEventId } from "@/lib/timerEvents";
 import { queueWeakCasesForReview, weakCaseQueued } from "@/features/cfop/lib/weakCaseQueue";
 import { collectCaseSamples, detectWeakCases, WEAK_CASE_WINDOW, type WeakCase } from "../lib/weakCases";
 import { Badge } from "@/components/ui/Badge";
+import { EmptyState } from "@/components/ui/StudioFeedback";
 
 type State = { status: "loading" } | { status: "ready"; weak: WeakCase[]; analysed: number };
 
-const seconds = (ms: number) => `${(ms / 1000).toFixed(2)}s`;
 
 /** Quét lượt giải có ghi thời gian từng nước, tìm OLL/PLL chậm bất thường và cho đẩy vào lịch ôn. */
 export function WeakCasesCard({ entries }: { entries: SolveHistoryEntry[] }) {
@@ -76,7 +77,7 @@ export function WeakCasesCard({ entries }: { entries: SolveHistoryEntry[] }) {
                     </span>
                   </span>
                   <span className="tabular-nums text-ink">
-                    <b>{seconds(item.medianMs)}</b>
+                    <b>{formatSeconds(item.medianMs)}s</b>
                     <span className="ml-2 text-xs text-muted">
                       {t("timer.weak.slower", { value: formatSolveTime(item.excessMs).replace(/^00:/, "") })}
                     </span>
@@ -99,7 +100,7 @@ export function WeakCasesCard({ entries }: { entries: SolveHistoryEntry[] }) {
           <p className="mt-3 mb-0 text-xs text-muted">{t("timer.weak.method", { count: state.status === "ready" ? state.analysed : 0 })}</p>
         </>
       ) : (
-        <p className="mt-4 mb-0 text-sm text-muted">{t("timer.weak.none", { count: state.analysed })}</p>
+        <EmptyState compact title={t("timer.weak.none", { count: state.analysed })} />
       )}
     </section>
   );

@@ -1,3 +1,4 @@
+import { localeOf } from "@/lib/locale";
 import { formatSolveTime } from "@/lib/solveHistory";
 import type { Language, Translate } from "@/lib/i18n";
 
@@ -36,12 +37,12 @@ export function formatWcaTime(centiseconds: number | null | undefined) {
 
 export function rankSummary(ranks: WcaRecordRow["singleRanks"], language: Language) {
   const parts = [["TG", ranks.world], ["CL", ranks.continental], ["QG", ranks.country]].filter((item): item is [string, number] => typeof item[1] === "number");
-  const locale = language === "vi" ? "vi-VN" : "en-US";
+  const locale = localeOf(language);
   return parts.length ? parts.map(([label, rank]) => `${label} #${rank.toLocaleString(locale)}`).join(" · ") : "—";
 }
 
 export function rankParts(ranks: WcaRecordRow["singleRanks"], language: Language) {
-  const locale = language === "vi" ? "vi-VN" : "en-US";
+  const locale = localeOf(language);
   const items: [string, number | null][] = [["TG", ranks.world], ["CL", ranks.continental], ["QG", ranks.country]];
   return items.flatMap(([label, rank]) => (typeof rank === "number" ? [`${label} #${rank.toLocaleString(locale)}`] : []));
 }

@@ -315,7 +315,7 @@ export function FmcPanel({
         <div>
           <p className="mb-1.5 text-sm font-medium text-ink">{t("timer.fmc.cubeTitle")}</p>
           {liveState ? (
-            <Cube3DGuide state={liveState} step={solution.length} transition="idle" surface="light" initialOrbit={0.55} initialPitch={0.3} stageHeight={220} />
+            <Cube3DGuide whiteTop state={liveState} step={solution.length} transition="idle" surface="light" initialOrbit={0.55} initialPitch={0.3} stageHeight={220} />
           ) : null}
           <p className="mt-2 text-sm text-ink" aria-live="polite">
             {t("timer.fmc.liveCount", { count: liveMoves })} · {liveSolved ? t("timer.fmc.liveSolved") : t("timer.fmc.liveUnsolved")}

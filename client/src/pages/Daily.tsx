@@ -1,3 +1,5 @@
+import { copyText } from "@/lib/copyText";
+import { formatSeconds } from "@/lib/formatShortSolveTime";
 import { useEffect, useRef, useState } from "react";
 import { PuzzleScramblePreview } from "@/components/common/PuzzleScramblePreview";
 import { SolveTimer, type TimerCompletion } from "@/components/common/SolveTimer";
@@ -224,13 +226,14 @@ export default function Daily() {
   const solvedToday = new Set((today.data?.events ?? []).filter(item => item.mine).map(item => item.eventId));
   const copyResult = useAsync(async () => {
     if (!entry?.mine || !scrambleQuery.data) return;
-    await navigator.clipboard.writeText(
+    const copied = await copyText(
       [
         `${t("daily.shareText", { date: shortDateKey(today.data?.dateKey ?? "") })} · ${timerEventLabel(eventId as TimerEventId, language)}: ${resultLabel(entry.mine.elapsedMs, entry.mine.penalty)}`,
         scrambleQuery.data.scramble,
         `${window.location.origin}/daily`,
       ].join("\n")
     );
+    if (!copied) throw new Error("copy failed");
     setCopiedEvent(eventId);
   });
 
@@ -307,7 +310,7 @@ export default function Daily() {
                       : friendsToday.data?.myRank && friendsToday.data.total > 1
                         ? t("daily.friendsRank", { rank: friendsToday.data.myRank, total: friendsToday.data.total })
                         : compare?.diffMs !== null && compare?.diffMs !== undefined
-                          ? t(compare.diffMs <= 0 ? "daily.compareFaster" : "daily.compareSlower", { date: shortDateKey(compare.previousDateKey), time: (Math.abs(compare.diffMs) / 1000).toFixed(2) })
+                          ? t(compare.diffMs <= 0 ? "daily.compareFaster" : "daily.compareSlower", { date: shortDateKey(compare.previousDateKey), time: formatSeconds(Math.abs(compare.diffMs)) })
                           : t("daily.doneToday", { done: solvedToday.size, total: DAILY_EVENTS.length })}
                   </span>
                 </div>
@@ -524,7 +527,7 @@ export default function Daily() {
               <p className="m-0 mt-2 text-xs text-muted">{t("daily.fasterThan", { percent: fasterThan })}</p>
             ) : null}
             {gapToLeader !== null ? (
-              <p className="m-0 mt-2 text-xs text-muted">{t("daily.gapToLeader", { time: (gapToLeader / 1000).toFixed(2) })}</p>
+              <p className="m-0 mt-2 text-xs text-muted">{t("daily.gapToLeader", { time: formatSeconds(gapToLeader) })}</p>
             ) : null}
           </SectionCard>
     </>

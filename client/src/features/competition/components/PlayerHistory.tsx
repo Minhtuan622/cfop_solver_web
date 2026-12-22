@@ -20,6 +20,7 @@ import {
 } from "../lib/competitionPresentation";
 import { formatDate, playerScoreLabel } from "../lib/leaderboardFormat";
 import { Badge } from "@/components/ui/Badge";
+import { EmptyState } from "@/components/ui/StudioFeedback";
 
 export function PlayerHistory({ accountId }: { accountId: number }) {
   const { language, t } = useLanguage();
@@ -96,12 +97,7 @@ export function PlayerHistory({ accountId }: { accountId: number }) {
       </div>
       ) : null}
       {history.length === 0 ? (
-        <StatusFeedback
-          tone="secondary"
-          title={t("competition.player.emptyTitle")}
-        >
-          {t("competition.player.emptyDetail")}
-        </StatusFeedback>
+        <EmptyState title={t("competition.player.emptyTitle")} description={t("competition.player.emptyDetail")} />
       ) : (
         <div className="flex flex-col gap-3 sm:gap-6">
           {visibleHistory.map(entry => {
@@ -194,9 +190,7 @@ export function PlayerHistory({ accountId }: { accountId: number }) {
                         </table>
                       </div>
                     ) : (
-                      <p className="text-muted">
-                        {t("competition.player.noResults")}
-                      </p>
+                      <EmptyState compact title={t("competition.player.noResults")} />
                     )}
                   </div>
                   <div className="col-span-12 xl:col-span-5">

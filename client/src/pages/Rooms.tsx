@@ -1,3 +1,4 @@
+import { copyText } from "@/lib/copyText";
 import { PageOptions, type PageLayoutOptions } from "@/components/common/PageOptions";
 import { StatusFeedback } from "@/components/ui/StudioFeedback";
 import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
@@ -86,16 +87,14 @@ export default function Rooms() {
   const layoutPrefs = useLayoutPrefs("rooms", ROOMS_LAYOUT_BLOCKS);
   const showSidebar = layoutPrefs.isVisible("sidebar");
   const copyInvite = useAsync(async () => {
-    await navigator.clipboard?.writeText(
-      `${window.location.origin}/rooms/${code}`
-    );
+    if (!(await copyText(`${window.location.origin}/rooms/${code}`))) throw new Error("copy failed");
   });
   const [inviteSentFor, setInviteSentFor] = useState("");
   // Điện thoại mở bảng chia sẻ của máy; nơi không có thì chép link.
   const sendInvite = useAsync(async () => {
     const url = `${window.location.origin}/rooms/${code}`;
     if (typeof navigator.share === "function") await navigator.share({ url });
-    else await navigator.clipboard.writeText(url);
+    else if (!(await copyText(url))) throw new Error("copy failed");
     setInviteSentFor(code);
   });
   const roomInput = useMemo(() => ({ code }), [code]);
@@ -224,6 +223,16 @@ export default function Rooms() {
     setMultiBlindSolved(0);
   }, [roomQuery.data?.activeRound?.id]);
 
+  // Lỗi máy chủ khác với chưa đăng nhập. Giữ khung này cả lúc đang thử lại: đổi qua khung chờ
+  // rồi dựng lại phần con (cũng đọc tài khoản) sẽ tải lại liên tục không dừng.
+  if (account.data === undefined && account.errorUpdateCount > 0)
+    return (
+      <div className={pageContainerClass("default")}>
+        <StatusFeedback tone="danger" className="mx-auto max-w-xl" onRetry={() => void account.refetch()}>
+          {t("rooms.accountFailed")}
+        </StatusFeedback>
+      </div>
+    );
   if (account.isLoading)
     return (
       <div className={pageContainerClass("default")}>

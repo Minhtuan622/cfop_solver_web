@@ -1,3 +1,4 @@
+import { copyText } from "@/lib/copyText";
 import { Select } from "@/components/ui/Select";
 import { useEffect, useRef, useState } from "react";
 import { Button, buttonClass } from "@/components/ui/Button";
@@ -18,14 +19,10 @@ export function DonateQrPanel({ items }: { items: readonly DonateQr[] }) {
 
   const copy = async () => {
     if (!active?.copyText) return;
-    try {
-      await navigator.clipboard.writeText(active.copyText);
-      setCopied(true);
-      window.clearTimeout(timer.current);
-      timer.current = window.setTimeout(() => setCopied(false), 2000);
-    } catch {
-      setCopied(false);
-    }
+    if (!(await copyText(active.copyText))) return setCopied(false);
+    setCopied(true);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setCopied(false), 2000);
   };
 
   return (

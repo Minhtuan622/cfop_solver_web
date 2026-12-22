@@ -11,6 +11,7 @@ import {
 import { formatSolveTime } from "@/lib/solveHistory";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { ProfileProgressPoint } from "../lib/profileProgress";
+import { EmptyState } from "@/components/ui/StudioFeedback";
 
 export function ProfileProgressChart({
   data,
@@ -19,7 +20,7 @@ export function ProfileProgressChart({
 }) {
   const { t } = useLanguage();
   if (!data.length)
-    return <p className="text-muted mb-0">{t("profile.progressEmpty")}</p>;
+    return <EmptyState compact title={t("profile.progressEmpty")} />;
   return (
     <div style={{ height: 270 }}>
       <ResponsiveContainer width="100%" height="100%">

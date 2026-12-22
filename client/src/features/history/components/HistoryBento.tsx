@@ -7,7 +7,7 @@ import { solveHours } from "../lib/solveHours";
 import { practiceCalendar } from "../lib/practiceCalendar";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { effectiveTime, type SolveHistoryEntry } from "@/lib/solveHistory";
-import { formatShortSolveTime } from "@/lib/formatShortSolveTime";
+import { formatShortSolveTime, formatSeconds } from "@/lib/formatShortSolveTime";
 import { cn } from "@/lib/utils";
 import { average, isSameDay, type HistoryTrendPoint } from "../lib/historyView";
 import { HistoryTrendChart } from "./HistoryTrendChart";
@@ -156,7 +156,7 @@ export function HistoryBento({
           </p>
         </div>
         <p className={cn(bigNumber, "mt-0 shrink-0 text-4xl sm:text-5xl", narrow && "lg:text-4xl")}>
-          {delta === null ? "—" : `${delta <= 0 ? "−" : "+"}${(Math.abs(delta) / 1000).toFixed(2)}s`}
+          {delta === null ? "—" : `${delta <= 0 ? "−" : "+"}${formatSeconds(Math.abs(delta))}s`}
         </p>
       </div>
 
@@ -203,7 +203,7 @@ export function HistoryBento({
                   <div key={row.id}>
                     <dt className="text-xs font-semibold text-muted">{row.id}</dt>
                     <dd className={cn("m-0 font-display text-2xl font-bold tabular-nums tracking-tight", row.text)}>
-                      {row.value === null ? "—" : (row.value / 1000).toFixed(2)}
+                      {row.value === null ? "—" : formatSeconds(row.value)}
                     </dd>
                   </div>
                 ))}

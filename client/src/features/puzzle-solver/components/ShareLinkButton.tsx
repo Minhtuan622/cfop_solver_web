@@ -1,3 +1,4 @@
+import { copyText } from "@/lib/copyText";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { ClipboardCopy } from "@/components/ui/Icon";
@@ -8,13 +9,12 @@ export function ShareLinkButton({ url }: { url: string | null }) {
   const [copied, setCopied] = useState(false);
   const copy = async () => {
     if (!url) return;
-    try {
-      await navigator.clipboard.writeText(url);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1_500);
-    } catch {
+    if (!(await copyText(url))) {
       window.prompt(t("share.manual"), url);
+      return;
     }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1_500);
   };
   return (
     <Button

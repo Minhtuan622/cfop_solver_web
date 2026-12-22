@@ -66,6 +66,7 @@ export function EmptyState({
   action,
   className,
   flat = false,
+  compact = false,
 }: {
   icon?: ReactNode;
   title: ReactNode;
@@ -74,12 +75,17 @@ export function EmptyState({
   className?: string;
   /** Nằm trong thẻ có sẵn: không nền riêng. */
   flat?: boolean;
+  /** Danh sách hay ô con trống: một hai dòng gọn, không nền, không chiếm cả màn. */
+  compact?: boolean;
 }) {
   return (
     <div
+      // Danh sách tải xong mà trống thì trình đọc màn hình cũng được báo.
+      role={compact ? "status" : undefined}
       className={cn(
-        "flex flex-col items-center justify-center gap-3 px-6 py-12 text-center",
-        flat ? "max-sm:px-2 max-sm:py-6" : "rounded-card bg-surface-2/50",
+        "flex flex-col items-center justify-center text-center",
+        compact ? "gap-1 px-3 py-4" : "gap-3 px-6 py-12",
+        compact ? null : flat ? "max-sm:px-2 max-sm:py-6" : "rounded-card bg-surface-2/50",
         className
       )}
     >
@@ -91,9 +97,9 @@ export function EmptyState({
           {icon}
         </div>
       ) : null}
-      <p className="text-base font-semibold text-ink">{title}</p>
+      <p className={cn("m-0 max-w-md", compact ? "text-sm font-medium text-muted" : "text-base font-semibold text-ink")}>{title}</p>
       {description ? (
-        <p className="max-w-md text-sm text-muted">{description}</p>
+        <p className="m-0 max-w-md text-sm text-muted">{description}</p>
       ) : null}
       {action ? <div className="mt-1">{action}</div> : null}
     </div>

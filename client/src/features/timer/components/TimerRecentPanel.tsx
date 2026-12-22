@@ -1,3 +1,5 @@
+import { formatSeconds } from "@/lib/formatShortSolveTime";
+import { localeOf } from "@/lib/locale";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { useMemo, useState, type ReactNode } from "react";
 import { Badge, PenaltyBadge } from "@/components/ui/Badge";
@@ -11,6 +13,7 @@ import type { TimerMetricKey } from "@/lib/timerRecords";
 import { cn } from "@/lib/utils";
 import type { TimerAverages } from "../lib/useTimerMetrics";
 import { ao5Target } from "../lib/ao5Target";
+import { EmptyState } from "@/components/ui/StudioFeedback";
 
 export const RECENT_SOLVES = 10;
 
@@ -71,7 +74,7 @@ function RecentRow({
   onDelete: TimerRecentProps["onDelete"];
 }) {
   const { language, t } = useLanguage();
-  const clock = new Date(entry.createdAt).toLocaleTimeString(language === "vi" ? "vi-VN" : "en-US", {
+  const clock = new Date(entry.createdAt).toLocaleTimeString(localeOf(language), {
     hour: "2-digit",
     minute: "2-digit",
   });
@@ -154,7 +157,7 @@ export function TimerRecentContent(props: TimerRecentProps) {
           ))}
         </ul>
       ) : (
-        <p className="mb-0 mt-4 px-1 text-sm text-muted">{t("timer.recent.empty")}</p>
+        <EmptyState compact title={t("timer.recent.empty")} />
       )}
     </>
   );
@@ -377,7 +380,7 @@ export function TimerPhaseStrip({ entry }: { entry: SolveHistoryEntry | null | u
         {phases.map(split => (
           <div key={split.phase} className="flex min-w-0 gap-1 text-xs sm:text-sm" style={{ flexGrow: split.elapsedMs }}>
             <dt className="font-semibold text-muted">{split.phase}</dt>
-            <dd className="m-0 font-semibold tabular-nums text-ink">{(split.elapsedMs / 1000).toFixed(2)}</dd>
+            <dd className="m-0 font-semibold tabular-nums text-ink">{formatSeconds(split.elapsedMs)}</dd>
           </div>
         ))}
       </dl>

@@ -1,3 +1,4 @@
+import { localeOf } from "@/lib/locale";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
@@ -33,7 +34,7 @@ function roundOptionLabel(
     const date = new Date(round.startsAt);
     const zone = timezone ?? undefined;
     const time = date.toLocaleTimeString(
-      language === "vi" ? "vi-VN" : "en-GB",
+      localeOf(language),
       {
         hour: "2-digit",
         minute: "2-digit",
@@ -43,7 +44,7 @@ function roundOptionLabel(
     );
     const day =
       days.size > 1
-        ? `${date.toLocaleDateString(language === "vi" ? "vi-VN" : "en-GB", { weekday: "short", timeZone: zone })} `
+        ? `${date.toLocaleDateString(localeOf(language), { weekday: "short", timeZone: zone })} `
         : "";
     parts.push(`${day}${time}`);
   }
@@ -200,7 +201,7 @@ export function LiveCompetitionView({
         <div className="flex flex-wrap items-end justify-between gap-4">
           <h1 className="m-0 font-display text-4xl font-bold leading-none tracking-tight sm:text-5xl">
             {eventLabel || name}{" "}
-            <span className="text-muted/60">{roundLabel}</span>
+            <span className="text-muted">{roundLabel}</span>
           </h1>
           <div className="flex w-full items-center gap-2 sm:w-auto">
             {rounds.length > 1 && round ? (

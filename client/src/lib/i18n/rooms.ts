@@ -7,6 +7,7 @@ export const roomsWords: Dictionary = {
   "rooms.lead": ["Tạo phòng, gửi mã cho bạn bè và giải cùng một scramble.", "Create a room, share the code and solve the same scramble together."],
   "rooms.roomTitle": ["Phòng {code}", "Room {code}"],
   "rooms.loadingAccount": ["Đang tải tài khoản", "Loading your account"],
+  "rooms.accountFailed": ["Không tải được tài khoản của bạn. Hãy thử lại.", "Couldn't load your account. Please try again."],
   "rooms.loadingRoom": ["Đang tải phòng thi đấu", "Loading the competition room"],
   "rooms.signInHint": [
     "Đăng nhập tài khoản CFOP để tạo, thi hoặc theo dõi phòng.",

@@ -1,3 +1,4 @@
+import { localeOf } from "@/lib/locale";
 import type { inferRouterOutputs } from "@trpc/server";
 import type { AppRouter } from "../../../../../server/routers";
 import type { Language } from "@/lib/i18n";
@@ -11,8 +12,6 @@ export type MyCompetitionDetail = AccountWcaOutput["competitionDetail"];
 export type ScheduleItem = MyCompetitionDetail["schedule"][number];
 export type ResultRow = MyCompetitionDetail["results"][number];
 export type CompetitionInfo = MyCompetition["competition"];
-
-const localeOf = (language: Language) => (language === "vi" ? "vi-VN" : "en-US");
 
 export type RegistrationState = "notYet" | "open" | "closed" | "unknown";
 

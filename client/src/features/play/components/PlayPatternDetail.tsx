@@ -1,3 +1,4 @@
+import { copyText } from "@/lib/copyText";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Cube3DGuide } from "@/components/common/Cube3DGuide";
@@ -87,12 +88,8 @@ export function PlayPatternDetail({
 
   const name = language === "vi" ? pattern.nameVi : pattern.nameEn;
   const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(pattern.algorithm);
-      toast.success(t("play.patternCopied"));
-    } catch {
-      toast.error(t("play.patternCopyFailed"));
-    }
+    if (await copyText(pattern.algorithm)) toast.success(t("play.patternCopied"));
+    else toast.error(t("play.patternCopyFailed"));
   };
   const share = async () => {
     const url = `${window.location.origin}${patternSharePath(pattern.id)}`;
@@ -108,7 +105,7 @@ export function PlayPatternDetail({
         <span className="text-xs font-semibold text-muted">{t("play.patternMoves", { count: patternMoveCount(pattern) })}</span>
       </div>
       <div className="mt-2">
-        <Cube3DGuide
+        <Cube3DGuide whiteTop
           state={frame.state}
           previousState={frame.previousState}
           move={frame.move}

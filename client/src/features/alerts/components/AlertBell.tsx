@@ -11,6 +11,7 @@ import { notificationHref, notificationSentence, type NotificationItem } from ".
 import { useAlertFeed } from "../lib/useAlerts";
 import { useAlertAccountLink, useCommunityNotifications } from "../lib/useCommunityNotifications";
 import { Badge } from "@/components/ui/Badge";
+import { EmptyState, StatusFeedback } from "@/components/ui/StudioFeedback";
 
 // Hộp cài đặt chỉ tải khi mở, để thanh điều hướng không kéo theo Select/Checkbox ở lần tải đầu.
 const AlertSettingsDialog = lazy(() =>
@@ -182,7 +183,7 @@ export function NotificationList({
         <div className="mb-1 pb-1">
           <div className={MENU_LABEL_CLASS}>{t("alerts.community.title")}</div>
           {community.loading ? <p className="px-3 py-2 text-sm text-muted">{t("alerts.loading")}</p> : null}
-          {community.failed && community.items.length === 0 ? <p className="px-3 py-2 text-sm text-muted">{t("alerts.failed")}</p> : null}
+          {community.failed && community.items.length === 0 ? <StatusFeedback tone="plain" className="px-3 py-2" onRetry={community.retry}>{t("alerts.failed")}</StatusFeedback> : null}
           {!community.loading && !community.failed && community.items.length === 0 ? (
             <p className="px-3 py-2 text-sm text-muted">{t("alerts.community.empty")}</p>
           ) : null}
@@ -194,8 +195,8 @@ export function NotificationList({
       <MyCountdown wcaId={feed.prefs.wcaId} inMenu={inMenu} onNavigate={onNavigate} />
       <div className={MENU_LABEL_CLASS}>{t("alerts.menuTitle")}</div>
       {feed.loading ? <p className="px-3 py-2 text-sm text-muted">{t("alerts.loading")}</p> : null}
-      {feed.failed && feed.events.length === 0 ? <p className="px-3 py-2 text-sm text-muted">{t("alerts.failed")}</p> : null}
-      {!feed.loading && !feed.failed && feed.events.length === 0 ? <p className="px-3 py-2 text-sm text-muted">{t("alerts.empty")}</p> : null}
+      {feed.failed && feed.events.length === 0 ? <StatusFeedback tone="plain" className="px-3 py-2" onRetry={feed.retry}>{t("alerts.failed")}</StatusFeedback> : null}
+      {!feed.loading && !feed.failed && feed.events.length === 0 ? <EmptyState compact title={t("alerts.empty")} /> : null}
       {events.map((event, index) => (
         <AlertRow key={event.id} event={event} unread={index < feed.unread} inMenu={inMenu} onNavigate={onNavigate} />
       ))}

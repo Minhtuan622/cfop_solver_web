@@ -1,3 +1,4 @@
+import { localeOf } from "@/lib/locale";
 import { ClipboardCheck, ImageDown, Play } from "@/components/ui/Icon";
 import { useEffect, useMemo, useState } from "react";
 import { CubeNet } from "@/components/common/CubeNet";
@@ -81,7 +82,7 @@ export function MetricDetailCard({
               <strong className="text-lg">{formatSolveResult(entry)}</strong>
               <small className="block text-muted">
                 {new Date(entry.createdAt).toLocaleString(
-                  language === "vi" ? "vi-VN" : "en-US"
+                  localeOf(language)
                 )}
               </small>
             </div>

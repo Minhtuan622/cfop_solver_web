@@ -1,3 +1,4 @@
+import { invertMoves as invertSequence } from "@/lib/invertMove";
 import { fastMovePermutation } from "@/lib/fastCube";
 
 type Perm = readonly number[];
@@ -38,8 +39,6 @@ const inverse = (perm: Perm): number[] => {
   perm.forEach((target, source) => (out[target] = source));
   return out;
 };
-const invertMove = (move: string) => (move.endsWith("'") ? move.slice(0, -1) : move.endsWith("2") ? move : `${move}'`);
-const invertSequence = (sequence: readonly string[]) => [...sequence].reverse().map(invertMove);
 const sequencePerm = (sequence: readonly string[]) => sequence.reduce<Perm>((acc, move) => compose(acc, fastMovePermutation(move) as Perm), IDENTITY);
 const permKey = (perm: Perm) => perm.reduce((out, target, source) => (target === source ? out : `${out}${source}>${target},`), "");
 
