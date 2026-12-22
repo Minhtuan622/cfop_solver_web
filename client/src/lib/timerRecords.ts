@@ -30,57 +30,10 @@ export function rollingAverage(sample: SolveHistoryEntry[]) {
   return core.length ? core.reduce((sum, value) => sum + value, 0) / core.length : null;
 }
 
-function lowerBound(sorted: readonly number[], value: number) {
-  let low = 0;
-  let high = sorted.length;
-  while (low < high) {
-    const mid = (low + high) >> 1;
-    if (sorted[mid] < value) low = mid + 1;
-    else high = mid;
-  }
-  return low;
-}
-
-/**
- * Trung bình kiểu WCA (bỏ nhanh nhất và chậm nhất, DNF là chậm nhất, hai DNF thì không có) của mọi cửa sổ
- * size giá trị liên tiếp: kết quả thứ i là trung bình của values[i..i+size-1], null là DNF.
- * Trượt cửa sổ thay vì sắp xếp lại từng cửa sổ, nên lịch sử cả chục nghìn lượt vẫn tính nhanh.
- */
-export function slidingAverages(values: readonly (number | null)[], size: number): (number | null)[] {
-  if (size < 1 || values.length < size) return [];
-  if (size < 3) {
-    return Array.from({ length: values.length - size + 1 }, () => null);
-  }
-  const result: (number | null)[] = [];
-  const sorted: number[] = [];
-  let sum = 0;
-  let dnf = 0;
-  for (let index = 0; index < values.length; index += 1) {
-    const added = values[index];
-    if (added === null) dnf += 1;
-    else {
-      sorted.splice(lowerBound(sorted, added), 0, added);
-      sum += added;
-    }
-    if (index >= size) {
-      const removed = values[index - size];
-      if (removed === null) dnf -= 1;
-      else {
-        sorted.splice(lowerBound(sorted, removed), 1);
-        sum -= removed;
-      }
-    }
-    if (index < size - 1) continue;
-    if (dnf >= 2) result.push(null);
-    else if (dnf === 1) result.push((sum - sorted[0]) / (size - 2));
-    else result.push((sum - sorted[0] - sorted[sorted.length - 1]) / (size - 2));
-  }
-  return result;
-}
-
 export function bestRollingAverage(entries: SolveHistoryEntry[], windowSize: number) {
   let best: number | undefined;
-  for (const value of slidingAverages(entries.map(effectiveTime), windowSize)) {
+  for (let start = 0; start + windowSize <= entries.length; start += 1) {
+    const value = rollingAverage(entries.slice(start, start + windowSize));
     if (value !== null && (best === undefined || value < best)) best = value;
   }
   return best;
@@ -124,12 +77,8 @@ export function detectPersonalRecords(previousEntries: SolveHistoryEntry[], newE
     return records;
   }
   const single = effectiveTime(entry);
-  let previousBest = Number.POSITIVE_INFINITY;
-  for (const previous of previousEntries) {
-    const time = effectiveTime(previous);
-    if (time !== null && time < previousBest) previousBest = time;
-  }
-  if (single !== null && single < previousBest) records.push({ key: "single", value: single });
+  const previousSingles = previousEntries.map(effectiveTime).filter((value): value is number => value !== null);
+  if (single !== null && (previousSingles.length === 0 || single < Math.min(...previousSingles))) records.push({ key: "single", value: single });
 
   for (const windowSize of RECORD_WINDOWS) {
     if (previousEntries.length + 1 < windowSize) continue;

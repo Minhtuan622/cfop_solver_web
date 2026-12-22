@@ -4,7 +4,6 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { CFOP_CLOUD_SYNC_EVENT } from "@/lib/cloudSyncSignal";
 import {
   applyCfopCloudState,
-  cloudUploadState,
   createCfopCloudState,
   mergeCfopCloudStates,
   parseCfopCloudState,
@@ -13,8 +12,6 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
 
 const MAX_CONFLICT_RETRIES = 3;
-/** Giữa hai lần tự đồng bộ cách nhau ít nhất chừng này, để giải liên tục không phải gửi cả lịch sử sau mỗi lượt. */
-const AUTO_SAVE_MIN_GAP_MS = 15_000;
 
 export function CfopCloudSync() {
   const { t } = useLanguage();
@@ -30,7 +27,6 @@ export function CfopCloudSync() {
   }));
   const revisionRef = useRef<number | null>(null);
   const conflictAttemptsRef = useRef(0);
-  const lastAutoSaveRef = useRef(0);
   const [readyAccountId, setReadyAccountId] = useState<number | null>(null);
 
   const save = useMutation(trpc.cfopAccount.cloudState.save.mutationOptions({
@@ -60,7 +56,7 @@ export function CfopCloudSync() {
       const merged = mergeCfopCloudStates(local, remote);
       applyCfopCloudState(merged);
       revisionRef.current = fresh.data?.revision ?? null;
-      save.mutate({ ...cloudUploadState(merged), baseVersion: revisionRef.current });
+      save.mutate({ ...merged, baseVersion: revisionRef.current });
     },
   }));
 
@@ -76,7 +72,7 @@ export function CfopCloudSync() {
     applyCfopCloudState(merged);
     revisionRef.current = remoteQuery.data?.revision ?? null;
     setReadyAccountId(accountId);
-    save.mutate({ ...cloudUploadState(merged), baseVersion: revisionRef.current });
+    save.mutate({ ...merged, baseVersion: revisionRef.current });
   }, [
     accountId,
     readyAccountId,
@@ -88,30 +84,20 @@ export function CfopCloudSync() {
   useEffect(() => {
     if (!accountId || readyAccountId !== accountId) return;
     let timer: number | undefined;
-    const flush = () => {
-      timer = undefined;
-      lastAutoSaveRef.current = Date.now();
-      save.mutate({
-        ...cloudUploadState(createCfopCloudState()),
-        baseVersion: revisionRef.current,
-      });
-    };
     const scheduleSave = () => {
       if (timer) window.clearTimeout(timer);
-      const wait = Math.max(900, lastAutoSaveRef.current + AUTO_SAVE_MIN_GAP_MS - Date.now());
-      timer = window.setTimeout(flush, wait);
-    };
-    // Rời trang hay chuyển ứng dụng thì gửi ngay phần còn chờ.
-    const flushWhenHidden = () => {
-      if (document.visibilityState !== "hidden" || !timer) return;
-      window.clearTimeout(timer);
-      flush();
+      timer = window.setTimeout(
+        () =>
+          save.mutate({
+            ...createCfopCloudState(),
+            baseVersion: revisionRef.current,
+          }),
+        900
+      );
     };
     window.addEventListener(CFOP_CLOUD_SYNC_EVENT, scheduleSave);
-    document.addEventListener("visibilitychange", flushWhenHidden);
     return () => {
       window.removeEventListener(CFOP_CLOUD_SYNC_EVENT, scheduleSave);
-      document.removeEventListener("visibilitychange", flushWhenHidden);
       if (timer) window.clearTimeout(timer);
     };
   }, [accountId, readyAccountId, save]);

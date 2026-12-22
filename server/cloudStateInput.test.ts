@@ -17,8 +17,8 @@ const payload = (timerLength: number) => ({
 });
 
 describe("cloudStateInput: lịch sử Timer gửi kèm tombstone", () => {
-  it("nhận 10.000 lượt đang hiển thị cộng 100 lượt đã xoá", () => {
-    expect(MAX_CLOUD_TIMER_ENTRIES).toBe(10_000);
+  it("nhận 500 lượt đang hiển thị cộng 100 lượt đã xoá", () => {
+    expect(MAX_CLOUD_TIMER_ENTRIES).toBe(500);
     expect(MAX_CLOUD_TIMER_TOMBSTONES).toBe(100);
     expect(cloudStateInput.safeParse(payload(MAX_CLOUD_TIMER_ENTRIES + MAX_CLOUD_TIMER_TOMBSTONES)).success).toBe(true);
   });

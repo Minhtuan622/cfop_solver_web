@@ -2,7 +2,6 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { AddressInfo } from "node:net";
 import express from "express";
 import { createServer, type Server } from "node:http";
-import { gzipSync } from "node:zlib";
 import { DEFAULT_BODY_LIMIT, FEED_BODY_LIMIT, LARGE_BODY_LIMIT, applyBodyLimits, jsonBodyLimit } from "./_core/bodyLimits";
 
 describe("the body limit of a request path", () => {
@@ -41,9 +40,6 @@ describe("the body parser of the API", () => {
     applyBodyLimits(app);
     app.post("/api/trpc/cfopAccount.login", (_req, res) => {
       res.json({ ok: true });
-    });
-    app.post("/api/trpc/cfopAccount.cloudState.save", (req, res) => {
-      res.json({ length: JSON.stringify(req.body).length });
     });
     app.use("/api/trpc", (_req, res) => {
       res.json({ ok: true });
@@ -84,25 +80,5 @@ describe("the body parser of the API", () => {
       body: JSON.stringify({ padding: "y".repeat(5 * 1024 * 1024) }),
     });
     expect(response.status).toBe(413);
-  });
-
-  it("reads a gzip body for cloud sync, and still limits its unzipped size", async () => {
-    const payload = JSON.stringify({ timer: "R U R' U' F2 ".repeat(200_000) });
-    const response = await fetch(`http://127.0.0.1:${port}/api/trpc/cfopAccount.cloudState.save`, {
-      method: "POST",
-      headers: { "content-type": "application/json", "content-encoding": "gzip" },
-      body: gzipSync(payload),
-    });
-    expect(response.status).toBe(200);
-    await expect(response.json()).resolves.toEqual({ length: payload.length });
-
-    const bomb = gzipSync(JSON.stringify({ padding: "z".repeat(6 * 1024 * 1024) }));
-    const refused = await fetch(`http://127.0.0.1:${port}/api/trpc/cfopAccount.cloudState.save`, {
-      method: "POST",
-      headers: { "content-type": "application/json", "content-encoding": "gzip" },
-      body: bomb,
-    });
-    expect(bomb.length).toBeLessThan(100_000);
-    expect(refused.status).toBe(413);
   });
 });

@@ -44,22 +44,3 @@ describe("detectPersonalRecords", () => {
     expect(metricEvidence([...previous, candidate], "pb")).toMatchObject({ value: 2, entries: [candidate] });
   });
 });
-
-describe("slidingAverages khớp cách tính từng cửa sổ", () => {
-  it("cho cùng kết quả với rollingAverage trên dữ liệu ngẫu nhiên có DNF", async () => {
-    const { slidingAverages, rollingAverage } = await import("./timerRecords");
-    let seed = 7;
-    const random = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
-    const values = Array.from({ length: 400 }, () => (random() < 0.08 ? null : 8_000 + Math.floor(random() * 9_000)));
-    const asEntries = values.map((value, index) => ({
-      id: `r${index}`, createdAt: index, elapsedMs: value ?? 10_000, inspectionMs: 0, input: "", inputKind: "scramble" as const,
-      moves: 0, penalty: value === null ? ("DNF" as const) : ("none" as const), solution: "", note: "", tags: [], phaseSplits: [],
-    }));
-    for (const size of [3, 5, 12, 50, 100]) {
-      const fast = slidingAverages(values, size);
-      expect(fast).toHaveLength(values.length - size + 1);
-      fast.forEach((value, start) => expect(value).toBe(rollingAverage(asEntries.slice(start, start + size))));
-    }
-    expect(slidingAverages(values, 401)).toEqual([]);
-  });
-});

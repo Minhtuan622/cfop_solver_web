@@ -235,7 +235,7 @@ describe("solveHistory: import/export", () => {
     expect(readSolveHistory().map(entry => entry.id)).toEqual(["live"]);
   });
 
-  it("keeps the newest entry first and keeps all 600 entries", () => {
+  it("keeps the newest entry first and caps the history at 500", () => {
     const raw = Array.from({ length: 600 }, (_, index) =>
       validEntry({
         id: `entry-${index}`,
@@ -243,7 +243,7 @@ describe("solveHistory: import/export", () => {
       }),
     );
     const imported = importSolveHistory(raw);
-    expect(imported).toHaveLength(600);
+    expect(imported.length).toBeLessThanOrEqual(500);
     expect(readSolveHistory()[0].id).toBe("entry-599");
   });
 

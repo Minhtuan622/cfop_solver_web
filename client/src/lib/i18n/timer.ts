@@ -41,7 +41,7 @@ export const timerWords: Dictionary = {
   "timer.shortcut.do.plus2": ["Phạt +2", "Add +2"],
   "timer.shortcut.do.dnf": ["Tính DNF", "Mark DNF"],
   "timer.shortcut.do.delete": ["Xoá lượt (có hỏi lại)", "Delete (asks first)"],
-  "timer.historyTrimmed": ["Bộ nhớ trình duyệt đã đầy nên {count} lượt cũ nhất đã được bỏ khỏi máy này. Bạn có thể xuất bản lưu ở trang Lịch sử.", "Browser storage is full, so the {count} oldest solves were removed from this device. You can export a backup from History."],
+  "timer.milestone": ["Lượt giải thứ {count} rồi, giữ nhịp này nhé!", "That was solve number {count}, keep it going!"],
   "timer.shortcut.applied": ["Lượt vừa giải: {penalty}", "Last solve: {penalty}"],
   "timer.shortcut.ok": ["không phạt", "no penalty"],
   "timer.focus.ao5Target": ["Dưới {time} là PB", "Under {time} is a PB"],

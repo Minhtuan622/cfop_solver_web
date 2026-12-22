@@ -20,7 +20,6 @@ import { ProfileWcaSection, WcaUnlinkDialog } from "@/features/profile/component
 import { ProfileWcaCompetitions } from "@/features/profile/components/ProfileWcaCompetitions";
 import {
   applyCfopCloudState,
-  cloudUploadState,
   createCfopCloudState,
   mergeCfopCloudStates,
   parseCfopCloudState,
@@ -194,7 +193,7 @@ export default function Profile() {
         const merged = mergeCfopCloudStates(local, parsed);
         applyCfopCloudState(merged);
         manualSync.mutate({
-          ...cloudUploadState(merged),
+          ...merged,
           baseVersion: fresh.data?.revision ?? null,
         });
         return;
@@ -476,7 +475,7 @@ export default function Profile() {
               setError("");
               setMessage("");
               manualSync.mutate({
-                ...cloudUploadState(createCfopCloudState()),
+                ...createCfopCloudState(),
                 baseVersion: syncQuery.data?.revision ?? null,
               });
             }}

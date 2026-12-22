@@ -89,7 +89,7 @@ export function computeBests(timer: readonly unknown[], belowFloor: (eventId: st
 }
 
 /**
- * Gộp kỷ lục vừa tính với kỷ lục đã lưu. Lịch sử chỉ giữ 10.000 lượt gần nhất, nên kỷ lục cũ được
+ * Gộp kỷ lục vừa tính với kỷ lục đã lưu. Lịch sử chỉ giữ 500 lượt gần nhất, nên kỷ lục cũ được
  * giữ lại khi mọi lượt tạo ra nó đã trôi khỏi lịch sử (không còn, cũng không bị xoá) và nó vẫn tốt hơn.
  * Còn lượt nào đó vẫn nằm trong lịch sử hoặc đã bị xoá thì lấy kết quả vừa tính, để sửa hay xoá lượt giải có tác dụng.
  */

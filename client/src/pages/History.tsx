@@ -1,5 +1,4 @@
 import { Download, FileDown, FileUp, Trash2 } from "@/components/ui/Icon";
-import { SOLVE_HISTORY_LIMIT } from "@shared/solveHistoryLimits";
 import { PageOptions, type PageLayoutOptions } from "@/components/common/PageOptions";
 import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
 import { useDeskLayout, type DeskColumn, type DeskPanelDef } from "@/lib/deskLayout";
@@ -82,7 +81,6 @@ const HISTORY_DESK_DEFAULT: readonly DeskColumn[] = [
 
 export default function History() {
   const { language, t } = useLanguage();
-  const numberLocale = language === "vi" ? "vi-VN" : "en-US";
   const [entries, setEntries] = useState<SolveHistoryEntry[]>(() =>
     readSolveHistory()
   );
@@ -382,9 +380,6 @@ export default function History() {
           <OptionsRow icon={<FileDown aria-hidden="true" />} label={t("history.exportJson")} onClick={() => { setToolsOpen(false); onExportJson(); }} />
           <OptionsRow icon={<FileDown aria-hidden="true" />} label={t("history.exportCstimer")} onClick={() => { setToolsOpen(false); onExportCstimer(); }} />
           <OptionsRow icon={<Download aria-hidden="true" />} label={t("history.exportCsv")} onClick={() => { setToolsOpen(false); exportCsv(); }} />
-          <p className="m-0 px-1 text-xs text-muted">
-            {t("history.storageNote", { count: entries.length.toLocaleString(numberLocale), limit: SOLVE_HISTORY_LIMIT.toLocaleString(numberLocale) })}
-          </p>
         </OptionsGroup>
     </>
   );

@@ -13,7 +13,6 @@ import { readFtoL3tStudy, readMasteredFtoL3tCaseKeys, type FtoL3tStudyState, wri
 import { readFto2LookL3tStudy, readMasteredFto2LookL3tCaseKeys, type Fto2LookL3tStudyState, writeFto2LookL3tStudy, writeMasteredFto2LookL3tCaseKeys } from "@/features/fto2LookL3t/lib/l2tStudy";
 import { readStoredSolveHistory, SolveHistoryEntry, importSolveHistory, MAX_SOLVE_TOMBSTONES } from "./solveHistory";
 import { readCfopCloudChangeAt } from "./cloudSyncSignal";
-import { CLOUD_STATE_TARGET_BYTES, SOLVE_HISTORY_LIMIT } from "@shared/solveHistoryLimits";
 import { mergeLayoutStores, readLayoutStore, writeLayoutStore } from "./layoutPrefs";
 import { mergeSessions, normalizeSessions, readStoredSessions, writeSessions, type SolveSession } from "./solveSessions";
 
@@ -40,39 +39,19 @@ export type CfopCloudState = {
   l3t2?: { study: Fto2LookL3tStudyState; masteredCaseKeys: string[] };
 };
 
-export const MAX_CLOUD_TIMER_ENTRIES = SOLVE_HISTORY_LIMIT;
+export const MAX_CLOUD_TIMER_ENTRIES = 500;
 
 const maxTimerEntries = MAX_CLOUD_TIMER_ENTRIES;
 export const MAX_CLOUD_TIMER_TOMBSTONES = MAX_SOLVE_TOMBSTONES;
 
 export const MAX_CLOUD_MOVE_TRACES = 200;
 
-const byNewest = (left: SolveHistoryEntry, right: SolveHistoryEntry) => right.createdAt - left.createdAt;
-
 function capTimerEntries(entries: SolveHistoryEntry[]) {
+  let traces = 0;
   const live = entries
     .filter(entry => !entry.deletedAt)
-    .sort(byNewest)
-    .slice(0, maxTimerEntries);
-  const tombstones = entries
-    .filter(entry => entry.deletedAt)
-    .sort((left, right) => (right.deletedAt ?? 0) - (left.deletedAt ?? 0))
-    .slice(0, MAX_CLOUD_TIMER_TOMBSTONES);
-  return [...live, ...tombstones].sort(byNewest);
-}
-
-const utf8 = new TextEncoder();
-const utf8Length = (value: unknown) => utf8.encode(JSON.stringify(value)).length;
-
-/**
- * Bản gửi lên máy chủ. Vết từng nước chỉ giữ ở 200 lượt mới nhất cho nhẹ. Nếu vẫn quá lớn thì bản trên mây
- * bỏ bớt lượt cũ nhất cho vừa; máy này vẫn giữ đủ, và lần đồng bộ sau gộp lại theo id nên không mất lượt nào ở máy.
- */
-export function cloudUploadState(state: CfopCloudState, targetBytes = CLOUD_STATE_TARGET_BYTES): CfopCloudState {
-  let traces = 0;
-  const live = state.timer
-    .filter(entry => !entry.deletedAt)
-    .sort(byNewest)
+    .sort((left, right) => right.createdAt - left.createdAt)
+    .slice(0, maxTimerEntries)
     .map(entry => {
       if (!entry.moveTimes) return entry;
       traces += 1;
@@ -80,18 +59,11 @@ export function cloudUploadState(state: CfopCloudState, targetBytes = CLOUD_STAT
       const { moveTimes: _dropped, ...rest } = entry;
       return rest;
     });
-  const tombstones = state.timer.filter(entry => entry.deletedAt);
-  const compact = { ...state, timer: [...live, ...tombstones].sort(byNewest) };
-  if (utf8Length(compact) <= targetBytes) return compact;
-  let budget = targetBytes - utf8Length({ ...state, timer: tombstones });
-  const kept: SolveHistoryEntry[] = [];
-  for (const entry of live) {
-    const size = utf8Length(entry) + 1;
-    if (size > budget) break;
-    budget -= size;
-    kept.push(entry);
-  }
-  return { ...state, timer: [...kept, ...tombstones].sort(byNewest) };
+  const tombstones = entries
+    .filter(entry => entry.deletedAt)
+    .sort((left, right) => (right.deletedAt ?? 0) - (left.deletedAt ?? 0))
+    .slice(0, MAX_CLOUD_TIMER_TOMBSTONES);
+  return [...live, ...tombstones].sort((left, right) => right.createdAt - left.createdAt);
 }
 const maxDrillAttempts = 600;
 
@@ -181,10 +153,7 @@ function mergeTimer(local: SolveHistoryEntry[], remote: SolveHistoryEntry[], pre
       byId.set(entry.id, tombstone);
       continue;
     }
-    const chosen = newest(existing, entry, preferLocal);
-    const other = chosen === entry ? existing : entry;
-    // Bản trên mây có thể đã bỏ vết từng nước của lượt cũ; giữ lại vết ở bản còn có.
-    byId.set(entry.id, !chosen.moveTimes && other.moveTimes && other.solution === chosen.solution ? { ...chosen, moveTimes: other.moveTimes } : chosen);
+    byId.set(entry.id, newest(existing, entry, preferLocal));
   }
   return capTimerEntries(Array.from(byId.values()));
 }

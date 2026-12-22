@@ -1,5 +1,4 @@
 import { cn } from "@/lib/utils";
-import { SOLVE_HISTORY_LIMIT } from "@shared/solveHistoryLimits";
 import { PageOptions, type PageLayoutOptions } from "@/components/common/PageOptions";
 import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
 import { pageContainerClass } from "@/components/ui/StudioUI";
@@ -68,7 +67,6 @@ import {
   type SolvePenalty,
   type SolveSource,
   reassignSolveSession,
-  SOLVE_HISTORY_TRIMMED_EVENT,
 } from "@/lib/solveHistory";
 import {
   DEFAULT_SESSION_ID,
@@ -102,6 +100,7 @@ import { useSolveReplay } from "@/features/timer/lib/useSolveReplay";
 // Đường dẫn cụ thể, không qua barrel: barrel history kéo theo biểu đồ recharts vào trang Bấm giờ.
 import { ConfirmDeleteDialog } from "@/features/history/components/ConfirmDeleteDialog";
 import { useTimerMetrics } from "@/features/timer/lib/useTimerMetrics";
+import { solveMilestone } from "@/features/timer/lib/solveMilestone";
 import { useTimerShortcuts } from "@/features/timer/lib/timerShortcuts";
 import { useTimerPreferences } from "@/features/timer/lib/useTimerPreferences";
 import { TimerSolveEditDialog } from "@/features/timer/components/TimerSolveEditDialog";
@@ -314,6 +313,11 @@ export default function TimerLab() {
     value === undefined ? "—" : value === null ? "DNF" : isFmc ? fmcValueLabel(value) : formatSolveTime(value);
   const recordLabel = (record: PersonalRecord) =>
     record.key === "single" ? "PB SINGLE" : record.key.toUpperCase();
+  // Lượt thứ 100, 1.000... thì chúc mừng một câu; tính trên mọi nội dung đang lưu ở máy này.
+  const announceMilestone = () => {
+    const milestone = solveMilestone(entries.length + 1);
+    if (milestone) toast.success(t("timer.milestone", { count: milestone.toLocaleString(language === "vi" ? "vi-VN" : "en-US") }));
+  };
   const announceRecords = (records: PersonalRecord[]) => {
     if (!records.length) return;
     toast.success(t("timer.recordTitle"), {
@@ -485,7 +489,8 @@ export default function TimerLab() {
     announceRecords(records);
     // Lượt luyện tập (chỉ cross, chỉ F2L...) có trộn riêng nên không tính là PB thật.
     shareRecords(eventId, statEntries.length, records, item.tags.length > 0);
-    setEntries(previous => [item, ...previous].slice(0, SOLVE_HISTORY_LIMIT));
+    announceMilestone();
+    setEntries(previous => [item, ...previous].slice(0, 500));
     void nextScramble(false);
   };
   const saveFmc = (submission: FmcSubmission) => {
@@ -505,7 +510,8 @@ export default function TimerLab() {
       ...(activeSessionId !== DEFAULT_SESSION_ID ? { sessionId: activeSessionId } : {}),
     });
     announceRecords(detectPersonalRecords(statEntries, item));
-    setEntries(previous => [item, ...previous].slice(0, SOLVE_HISTORY_LIMIT));
+    announceMilestone();
+    setEntries(previous => [item, ...previous].slice(0, 500));
   };
   const saveMultiBlind = () => {
     if (!pendingMultiBlind || !multiBlindReady) return;
@@ -533,7 +539,8 @@ export default function TimerLab() {
       ...(activeSessionId !== DEFAULT_SESSION_ID ? { sessionId: activeSessionId } : {}),
     });
     announceRecords(detectPersonalRecords(statEntries, item));
-    setEntries(previous => [item, ...previous].slice(0, SOLVE_HISTORY_LIMIT));
+    announceMilestone();
+    setEntries(previous => [item, ...previous].slice(0, 500));
     setPendingMultiBlind(null);
     void nextScramble(false);
   };
@@ -576,12 +583,6 @@ export default function TimerLab() {
     setEntries(updateSolveHistory(latest.id, { penalty: shortcut.penalty }));
     toast(t("timer.shortcut.applied", { penalty: shortcut.penalty === "none" ? t("timer.shortcut.ok") : shortcut.penalty }));
   });
-  // Bộ nhớ trình duyệt đầy nên phải bỏ bớt lượt cũ nhất: báo để người dùng xuất bản lưu nếu cần.
-  useEffect(() => {
-    const onTrimmed = (event: Event) => toast(t("timer.historyTrimmed", { count: String((event as CustomEvent<number>).detail) }));
-    window.addEventListener(SOLVE_HISTORY_TRIMMED_EVENT, onTrimmed);
-    return () => window.removeEventListener(SOLVE_HISTORY_TRIMMED_EVENT, onTrimmed);
-  }, [t]);
   const deviceBars = (
     <>
                 <SmartCubeBar

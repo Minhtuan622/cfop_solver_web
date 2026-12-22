@@ -22,6 +22,7 @@ export function PracticeCalendarTile({ createdAt, className, onShowDay }: { crea
   const { t } = useLanguage();
   const calendar = useMemo(() => practiceCalendar(createdAt), [createdAt]);
   const summary = t("history.calendar.summary", { days: calendar.activeDays, solves: calendar.total });
+  const busiest = calendar.busiest && calendar.busiest.count > 1 ? calendar.busiest : null;
   // Điện thoại không có tooltip khi di chuột: chạm vào ô thì dòng dưới lưới ghi ngày đó giải bao nhiêu lượt.
   const [picked, setPicked] = useState<string | null>(null);
   const pickedDay = picked ? calendar.weeks.flat().find(day => day.key === picked && !day.future) ?? null : null;
@@ -33,7 +34,10 @@ export function PracticeCalendarTile({ createdAt, className, onShowDay }: { crea
           {t("history.calendar.runs", { current: calendar.currentRun, longest: calendar.longestRun })}
         </p>
       </div>
-      <p className="m-0 mt-1 text-sm text-ink">{summary}</p>
+      <p className="m-0 mt-1 text-sm text-ink">
+        {summary}
+        {busiest ? <span className="text-muted">{" · "}{t("history.calendar.busiest", { date: shortDate(busiest.time), count: busiest.count })}</span> : null}
+      </p>
       <div
         className="mt-4 flex gap-0.5"
         role="img"

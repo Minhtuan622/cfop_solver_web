@@ -1,5 +1,5 @@
 import { effectiveTime, type SolveHistoryEntry } from "@/lib/solveHistory";
-import { slidingAverages } from "@/lib/timerRecords";
+import { rollingAverage } from "@/lib/timerRecords";
 
 export const TIMER_AVERAGE_SIZES = [5, 12, 50, 100] as const;
 export type TimerAverageSize = (typeof TIMER_AVERAGE_SIZES)[number];
@@ -7,11 +7,9 @@ export type PhaseTps = { phase: "Cross" | "F2L" | "OLL" | "PLL"; tps: number; mo
 
 export function progressSeries(entries: SolveHistoryEntry[]) {
   const ordered = [...entries].reverse();
-  const values = ordered.map(effectiveTime);
-  const averages = TIMER_AVERAGE_SIZES.map(size => [size, slidingAverages(values, size)] as const);
-  return ordered.map((_entry, index) => {
-    const point: Record<string, number | null | undefined> = { solve: index + 1, single: values[index] };
-    for (const [size, series] of averages) point[`ao${size}`] = index + 1 < size ? undefined : series[index + 1 - size];
+  return ordered.map((entry, index) => {
+    const point: Record<string, number | null | undefined> = { solve: index + 1, single: effectiveTime(entry) };
+    for (const size of TIMER_AVERAGE_SIZES) point[`ao${size}`] = index + 1 < size ? undefined : rollingAverage(ordered.slice(index + 1 - size, index + 1));
     return point;
   });
 }

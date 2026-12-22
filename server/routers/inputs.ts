@@ -1,10 +1,9 @@
 import { EXPORT_EVENT_IDS } from "../../shared/wcaExport";
 import { z } from "zod";
 import { DEFAULT_TIMER_EVENT, TIMER_EVENT_IDS } from "../../shared/timerEvents";
-import { SOLVE_HISTORY_LIMIT, SOLVE_TOMBSTONE_LIMIT } from "../../shared/solveHistoryLimits";
 
-export const MAX_CLOUD_TIMER_ENTRIES = SOLVE_HISTORY_LIMIT;
-export const MAX_CLOUD_TIMER_TOMBSTONES = SOLVE_TOMBSTONE_LIMIT;
+export const MAX_CLOUD_TIMER_ENTRIES = 500;
+export const MAX_CLOUD_TIMER_TOMBSTONES = 100;
 
 export const MIN_ELAPSED_MS = 250;
 
