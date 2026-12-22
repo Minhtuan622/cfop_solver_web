@@ -705,3 +705,12 @@ Soát lỗi Safari trên iPhone bằng cách đọc mã (chưa thử trên Safar
 - Phạt, ghi chú, tag, phiên và tên phiên đã sửa ở một máy không còn bị máy giữ bản cũ ghi đè.
 - Bộ nhớ trình duyệt đầy chỉ bỏ đúng số lượt cần để ghi được (trước đây bỏ cả một phần mười), và không làm lượt trên mây mất theo.
 - Có mạng lại thì gửi ngay phần chưa đồng bộ.
+
+## Đợt 175 (22/12)
+
+- Đăng nhập bằng WCA chỉ vào tài khoản đã được WCA xác nhận là chủ WCA ID. Nếu bạn từng liên kết WCA vào tài khoản dùng email khác email WCA, hãy đăng nhập như thường rồi liên kết lại một lần trong Hồ sơ.
+- Đăng xuất thì tắt nhắc ôn tập của tài khoản đó trên máy đang dùng.
+- Đăng nhập Google hay Facebook không còn tự nhập vào tài khoản mật khẩu trùng email: hãy đăng nhập bằng mật khẩu rồi liên kết trong Hồ sơ.
+- Thêm "Quên mật khẩu?" ở hộp đăng nhập và màn đặt mật khẩu mới. Đặt lại mật khẩu thì đăng xuất mọi máy và gỡ mọi liên kết Google, Facebook, WCA.
+- Trang Hồ sơ nay hiện được thông báo sau khi đăng nhập hay liên kết bằng WCA (trước đây không hiện gì).
+- Siết quyền riêng tư và giới hạn đăng nhập ở máy chủ.

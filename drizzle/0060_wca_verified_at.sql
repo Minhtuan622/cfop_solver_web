@@ -1,0 +1,1 @@
+ALTER TABLE `cfop_accounts` ADD `wcaVerifiedAt` timestamp;

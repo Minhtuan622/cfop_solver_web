@@ -119,6 +119,8 @@ export const serverMessageKeys: Record<string, string> = {
   "Không thể xác minh tài khoản WCA. Hãy thử liên kết lại.": "wca.errorOAuthLinkFailed",
   "Tài khoản WCA này chưa có WCA ID.": "wca.errorOAuthNoWcaId",
   "WCA không trả về email.": "wca.errorOAuthNoEmail",
+  "Email này đã có tài khoản. Hãy đăng nhập bằng mật khẩu (hoặc đặt lại mật khẩu) rồi liên kết trong Hồ sơ.": "profile.oauthEmailTaken",
+  "WCA ID này chưa được WCA xác nhận cho tài khoản đang giữ.": "profile.wcaLoginUnverified",
   "Không thể tạo tài khoản từ WCA. Hãy thử lại.": "wca.errorOAuthCreateFailed",
 
   "Trạng thái đám mây đã được cập nhật ở thiết bị khác. Hãy tải lại và đồng bộ lại.": "cloud.errorConflict",
@@ -127,7 +129,6 @@ export const serverMessageKeys: Record<string, string> = {
   "Yêu cầu WCA quá nhiều. Hãy thử lại sau.": "wca.errorRateLimited",
   "Dịch vụ WCA đang bận. Hãy thử lại sau.": "wca.errorBusy",
   "Khoảng ngày quá dài. Tối đa 366 ngày.": "wca.errorDateRangeTooLong",
-  "Mã WCA này đã được liên kết với tài khoản khác.": "wca.errorWcaIdTaken",
 
   "Thông báo ôn tập chưa được bật trên máy chủ.": "push.errorNotConfigured",
   "Địa chỉ nhận thông báo không hợp lệ.": "push.errorEndpoint",

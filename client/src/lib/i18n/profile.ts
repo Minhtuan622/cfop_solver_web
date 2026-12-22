@@ -167,6 +167,14 @@ export const profileWords: Dictionary = {
     "Tài khoản WCA này chưa có WCA ID (chưa tham gia giải nào) nên chưa đăng nhập được.",
     "This WCA account has no WCA ID yet (no competition attended), so it can't be used to sign in.",
   ],
+  "profile.oauthEmailTaken": [
+    "Email này đã có tài khoản. Hãy đăng nhập bằng mật khẩu (hoặc đặt lại mật khẩu) rồi liên kết trong Hồ sơ.",
+    "This email already has an account. Sign in with your password (or reset it), then link this sign-in in your profile.",
+  ],
+  "profile.wcaLoginUnverified": [
+    "WCA ID này đang gắn với một tài khoản chưa được WCA xác nhận. Hãy đăng nhập bằng cách bạn vẫn dùng rồi liên kết lại WCA trong Hồ sơ.",
+    "This WCA ID is on an account that WCA has not confirmed. Sign in the way you usually do, then link WCA again in your profile.",
+  ],
   "profile.wcaOauthFailed": [
     "Không thể liên kết WCA. Hãy thử lại hoặc nhập WCA ID thủ công.",
     "Could not link WCA. Try again, or enter the WCA ID manually.",

@@ -4,7 +4,6 @@ import { createServer } from "http";
 import net from "net";
 import { createExpressMiddleware } from "@trpc/server/adapters/express";
 import compression from "compression";
-import { registerStorageProxy } from "./storageProxy";
 import { registerWcaOAuthRoutes } from "../services/wcaOAuthRoutes";
 import { registerAvatarRoute } from "../services/avatarRoute";
 import { registerFeedImageRoute } from "../services/feedImageRoute";
@@ -64,7 +63,6 @@ async function startServer() {
   app.use("/api", nativeCors());
   applyBodyLimits(app);
   registerHealthRoutes(app);
-  registerStorageProxy(app);
   registerWcaOAuthRoutes(app);
   registerNativeAuthRoutes(app);
   registerAvatarRoute(app);

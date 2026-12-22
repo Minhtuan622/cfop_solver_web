@@ -6,7 +6,7 @@ import { useDeskLayout, type DeskColumn, type DeskPanelDef } from "@/lib/deskLay
 import { DeskLayout, type DeskPanel } from "@/components/common/DeskLayout";
 import { requestSignIn } from "@/lib/signInRequest";
 import { useEffect, useMemo, useState } from "react";
-import { useLocation } from "wouter";
+import { useSearch } from "wouter";
 import { FeedList } from "@/features/community";
 import { ProfileEditDialog, type ProfileDetailsValues } from "@/features/profile/components/ProfileEditDialog";
 import { ProfileHero } from "@/features/profile/components/ProfileHero";
@@ -19,6 +19,7 @@ import { ProfileSyncCard } from "@/features/profile/components/ProfileSyncCard";
 import { ProfileTimerStats } from "@/features/profile/components/ProfileTimerStats";
 import { ProfileWcaSection, WcaUnlinkDialog } from "@/features/profile/components/ProfileWcaSection";
 import { ProfileWcaCompetitions } from "@/features/profile/components/ProfileWcaCompetitions";
+import { ResetPasswordCard } from "@/features/profile/components/ResetPasswordCard";
 import {
   applyCfopCloudState,
   cloudUploadState,
@@ -111,7 +112,8 @@ export default function Profile() {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [progressRange, setProgressRange] =
     useState<ProfileProgressRange>("30d");
-  const [location] = useLocation();
+  const search = useSearch();
+  const resetToken = new URLSearchParams(search).get("reset");
   // Trang Hồ sơ cũng là trang cá nhân trong Cộng đồng: số người theo dõi, bạn bè và bài viết của mình nằm ở đây.
   const socialQuery = useQuery(trpc.social.profile.queryOptions({ accountId: account?.id ?? 0 }, {
     enabled: Boolean(account),
@@ -228,7 +230,7 @@ export default function Profile() {
   }));
 
   useEffect(() => {
-    const state = new URLSearchParams(location.split("?")[1] ?? "").get("wca");
+    const state = new URLSearchParams(search).get("wca");
     if (state === "linked") {
       void Promise.all([
         queryClient.invalidateQueries(trpc.cfopAccount.me.queryFilter()),
@@ -244,8 +246,9 @@ export default function Profile() {
     if (state === "loginError") setError(t("profile.wcaLoginFailed"));
     if (state === "loginEmail") setError(t("profile.wcaLoginEmail"));
     if (state === "loginNoId") setError(t("profile.wcaLoginNoId"));
+    if (state === "loginUnverified") setError(t("profile.wcaLoginUnverified"));
     if (state === "loginLocked") setError(t("account.error.locked"));
-  }, [location, queryClient, trpc]);
+  }, [search, queryClient, trpc]);
 
   const events = statsEvents(entries);
   const statsEvent = pickStatsEvent(events, chosenEvent ?? undefined);
@@ -301,6 +304,8 @@ export default function Profile() {
         <SkeletonCard lines={6} label={t("profile.loading")} />
       </div>
     );
+  if (resetToken) return <ResetPasswordCard token={resetToken} />;
+
   if (!account)
     return (
       <div className={pageContainerClass("narrow")}>

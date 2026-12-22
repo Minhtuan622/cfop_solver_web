@@ -395,15 +395,6 @@ CFOP_APP_URL=http://localhost:3000
 
 Nếu thiếu một trong ba biến này, tài khoản vẫn có thể đăng ký/đăng nhập nhưng email đặt lại mật khẩu sẽ không được bật.
 
-### 5.4. Storage tùy chọn
-
-```dotenv
-BUILT_IN_FORGE_API_URL=
-BUILT_IN_FORGE_API_KEY=
-```
-
-Các biến này phục vụ storage proxy/tích hợp storage đã cấu hình. Không đưa key thật vào README, `.env.example` hoặc commit.
-
 ### 5.4b. Nhắc ôn tập bằng Web Push (tùy chọn)
 
 ```dotenv
@@ -473,7 +464,6 @@ Danh sách đủ các biến mà mã nguồn đọc. Mẫu có sẵn ở `.env.e
 | `VITE_GOOGLE_CLIENT_ID`, `VITE_FACEBOOK_APP_ID`, `FACEBOOK_APP_SECRET` | Tuỳ chọn | Đăng nhập Google và Facebook. |
 | `WCA_CLIENT_ID`, `WCA_CLIENT_SECRET`, `WCA_OAUTH_REDIRECT_URI` | Tuỳ chọn | Liên kết tài khoản WCA (mục 5.2). |
 | `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `CFOP_APP_URL` | Tuỳ chọn | Email đặt lại mật khẩu (mục 5.3). |
-| `BUILT_IN_FORGE_API_URL`, `BUILT_IN_FORGE_API_KEY` | Tuỳ chọn | Storage proxy cho avatar (mục 5.4). |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Tuỳ chọn | Web Push cho nhắc ôn tập, thử thách hằng ngày và thông báo WCA (mục 5.4b, 5.4c). |
 | `WCA_EXPORT_DISABLED` | Tuỳ chọn | `1` tắt job nhập bản export kết quả WCA (mục 5.4d). |
 | `WCA_EXPORT_MIN_HEAP_MB` | Tuỳ chọn | Heap tối thiểu (MB) để job nhập bản export WCA chạy, mặc định 1024. |
@@ -878,7 +868,7 @@ cfop_solver_web/
 └── README.md                  # Entry point; tài liệu chi tiết nằm trong docs/
 ```
 
-`server/_core/` là framework plumbing của template, gồm khởi tạo server, Vite bridge, tRPC context, cookie helper và storage proxy. Không chỉnh sửa thư mục này trong feature work nếu chưa hiểu rõ contract runtime.
+`server/_core/` là framework plumbing của template, gồm khởi tạo server, Vite bridge, tRPC context và cookie helper. Không chỉnh sửa thư mục này trong feature work nếu chưa hiểu rõ contract runtime.
 
 ## 14. Quy tắc phát triển an toàn
 
