@@ -430,3 +430,6 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 
 - Phòng đang chờ: mã phòng và tên người đã vào hiện to giữa trang, ngay trên nút Bắt đầu lượt.
 - Phòng đã kết thúc: người thắng cùng thời gian hiện to phía trên bảng chung cuộc.
+
+## Đợt 111 (#441, 22/12)
+- Thẻ luyện trong Thư viện (mọi môn) gọn lại trên điện thoại giống thẻ ở phần Luyện, đồng hồ nằm trong màn hình mà không phải cuộn xa.

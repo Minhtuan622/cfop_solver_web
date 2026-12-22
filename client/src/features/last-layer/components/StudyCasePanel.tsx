@@ -97,7 +97,12 @@ export function StudyCasePanel({
       aria-label={t("study.caseLabel")}
     >
       <div className="flex items-center justify-between gap-3 px-4 py-3 sm:flex-wrap sm:px-6 sm:py-4">
-        <div className="min-w-0">
+        {phone && view === "2d" ? (
+          <div className="w-24 shrink-0">
+            <CaseDiagram state={activeCase.state} id={activeCase.id} family={activeCase.family} label={activeCase.id} />
+          </div>
+        ) : null}
+        <div className="min-w-0 flex-1">
           <p className="mb-1 text-xs font-semibold text-muted max-sm:hidden">
             {t("study.caseLabel")}
           </p>
@@ -138,11 +143,14 @@ export function StudyCasePanel({
       <div className="p-4 pt-0 sm:p-6">
         <div className="grid grid-cols-12 gap-4 sm:gap-6">
           <div className="col-span-12 lg:col-span-6">
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-              <PreviewViewToggle className="mt-0 self-auto" value={view} onChange={onViewChange} language={language} />
-            </div>
+            {phone ? null : (
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                <PreviewViewToggle className="mt-0 self-auto" value={view} onChange={onViewChange} language={language} />
+              </div>
+            )}
 
             {view === "2d" ? (
+              phone ? null : (
               <div className="rounded-xl bg-surface-2 p-4 text-center">
                 <div className="mx-auto max-sm:max-w-56 short:max-w-40">
                   <CaseDiagram
@@ -153,11 +161,12 @@ export function StudyCasePanel({
                   />
                 </div>
               </div>
+              )
             ) : (
-              <div className="relative h-64 w-full overflow-hidden rounded-xl bg-surface-2 short:h-44">
+              <div className="relative h-64 w-full overflow-hidden rounded-xl bg-surface-2 max-sm:h-40 short:h-44">
                 <LazyPuzzle3DCanvas
                   fallback={
-                    <div className="flex h-64 items-center justify-center text-sm text-muted short:h-44">
+                    <div className="flex h-64 items-center justify-center text-sm text-muted max-sm:h-40 short:h-44">
                       {t("twoByTwo.loading3d")}
                     </div>
                   }
@@ -169,7 +178,8 @@ export function StudyCasePanel({
               </div>
             )}
 
-            <div className="mt-4 flex flex-wrap gap-2">
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 sm:justify-start">
+              {phone ? <PreviewViewToggle className="mt-0 self-auto" value={view} onChange={onViewChange} language={language} /> : null}
               <Button
                 type="button"
                 variant="secondary"
@@ -209,7 +219,7 @@ export function StudyCasePanel({
 
           <div className="col-span-12 lg:col-span-6">
             <div className="rounded-card bg-surface-2">
-              <div className="p-4 sm:p-6 lg:text-center">
+              <div className="p-4 max-sm:py-2 sm:p-6 lg:text-center">
                 <SolveTimer
                   key={timerVersion}
                   onComplete={onTimerComplete}
