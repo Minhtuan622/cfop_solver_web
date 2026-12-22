@@ -37,7 +37,7 @@ describe("daily.submit", () => {
 
   it("quá hạn thì không tính sang ngày mới", async () => {
     vi.setSystemTime(Date.parse("2026-12-22T18:00:00Z"));
-    await expect(caller().daily.submit({ ...solve, dateKey: "2026-12-22" })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    await expect(caller().daily.submit({ ...solve, dateKey: "2026-12-22" })).rejects.toMatchObject({ code: "PRECONDITION_FAILED" });
     expect(mocked.insertDailyResult).not.toHaveBeenCalled();
     expect(dailySubmitDay(undefined)).toBe("2026-12-23");
     expect(dailySubmitDay("2026-12-21", justAfterMidnight)).toBeNull();

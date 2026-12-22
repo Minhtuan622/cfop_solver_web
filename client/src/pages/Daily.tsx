@@ -116,7 +116,9 @@ export default function Daily() {
   // Giải xong trước nửa đêm mà chưa kịp nộp: sang ngày mới vẫn hiện lượt đó trong lúc còn hạn.
   const lateDay = today.data?.dateKey && dailySubmitDay(previousDateKey(today.data.dateKey)) ? previousDateKey(today.data.dateKey) : null;
   const [late, setLate] = useSolveDraft(account.data && lateDay ? `cfop-daily-pending:${account.data.id}:${lateDay}:${eventId}` : null);
-  const pending = (current ?? late) as DailyDraft | null;
+  // Lượt do bản web cũ lưu chưa ghi ngày: lấy theo ngày của khóa đang giữ nó.
+  const stored = (current ?? late) as DailyDraft | null;
+  const pending = stored ? { ...stored, dateKey: stored.dateKey ?? (current ? today.data?.dateKey : lateDay ?? undefined) } : null;
   const setPending = current || !late ? setCurrent : setLate;
   /** Ngày của scramble lúc bắt đầu bấm giờ: qua nửa đêm giữa chừng vẫn tính cho ngày đó. */
   const solveDay = useRef<string | null>(null);
@@ -172,7 +174,8 @@ export default function Daily() {
       setError(errorMessage(failure, t));
       // Đã nộp ở máy khác, hoặc đã quá hạn của ngày cũ: lượt này không nộp được nữa, bỏ để trang hiện đúng.
       const code = (failure as { data?: { code?: string } | null }).data?.code;
-      if (code === "CONFLICT" || code === "BAD_REQUEST") {
+      // Lỗi khác (ví dụ thời gian quá ngắn) thì giữ lượt để còn đổi sang DNF.
+      if (code === "CONFLICT" || code === "PRECONDITION_FAILED") {
         setPending(null);
         await refreshResults();
       }

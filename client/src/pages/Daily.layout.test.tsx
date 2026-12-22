@@ -7,7 +7,7 @@ import Daily from "./Daily";
 
 vi.mock("@/components/common/SolveTimer", () => ({ SolveTimer: () => <div>timer</div> }));
 vi.mock("@/components/common/PuzzleScramblePreview", () => ({ PuzzleScramblePreview: () => null }));
-const mocks = vi.hoisted(() => ({ signedIn: false, events: [] as unknown[], todayLoading: false }));
+const mocks = vi.hoisted(() => ({ signedIn: false, events: [] as unknown[], todayLoading: false, submit: vi.fn() }));
 vi.mock("@/lib/trpc", async () =>
   (await import("@/test/trpcMock")).trpcModule({
     cfopAccount: { me: { useQuery: () => ({ data: mocks.signedIn ? { id: 7, displayName: "Nam" } : undefined }) } },
@@ -17,7 +17,7 @@ vi.mock("@/lib/trpc", async () =>
       leaderboard: { useQuery: () => ({ data: { top: [], total: 0, myRank: null }, isLoading: false, isError: false }) },
       me: { useQuery: () => ({ data: undefined }) },
       pastScramble: { useQuery: () => ({ data: { dateKey: "2026-12-07", scramble: "F2 B2 L" }, isLoading: false }) },
-      submit: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
+      submit: { useMutation: () => ({ mutate: mocks.submit, isPending: false }) },
     },
     feed: { create: { useMutation: () => ({ mutate: vi.fn(), isPending: false, isSuccess: false }) } },
     groups: { mine: { useQuery: () => ({ data: undefined }) } },
@@ -122,9 +122,11 @@ describe("Daily qua nửa đêm", () => {
   it("vẫn hiện lượt đã giải tối hôm trước trong lúc còn hạn nộp", () => {
     vi.useFakeTimers({ now: Date.parse("2026-12-07T17:05:00Z"), shouldAdvanceTime: true });
     mocks.signedIn = true;
-    localStorage.setItem("cfop-daily-pending:7:2026-12-07:333", JSON.stringify({ elapsedMs: 12340, inspectionMs: 0, automaticPenalty: "none", penalty: "none", dateKey: "2026-12-07" }));
+    localStorage.setItem("cfop-daily-pending:7:2026-12-07:333", JSON.stringify({ elapsedMs: 12340, inspectionMs: 0, automaticPenalty: "none", penalty: "none" }));
     render(<Daily />);
-    expect(screen.getByRole("button", { name: translate("vi", "daily.submit") })).toBeTruthy();
+    // Lượt lưu từ bản cũ không ghi ngày vẫn phải nộp cho ngày của nó.
+    screen.getByRole("button", { name: translate("vi", "daily.submit") }).click();
+    expect(mocks.submit.mock.calls[0]?.[0]).toMatchObject({ dateKey: "2026-12-07", elapsedMs: 12340 });
     vi.useRealTimers();
   });
 });

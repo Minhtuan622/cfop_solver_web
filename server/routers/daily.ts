@@ -207,7 +207,7 @@ export const dailyRouter = router({
       const dateKey = dailySubmitDay(input.dateKey);
       // Lượt giải trên scramble của ngày cũ không được tính sang ngày mới.
       if (!dateKey)
-        throw new TRPCError({ code: "BAD_REQUEST", message: "Đã sang ngày mới theo giờ Việt Nam nên lượt của ngày trước không còn nộp được." });
+        throw new TRPCError({ code: "PRECONDITION_FAILED", message: "Đã sang ngày mới theo giờ Việt Nam nên lượt của ngày trước không còn nộp được." });
       if (await findDailyResult(ctx.cfopAccount.id, dateKey, input.eventId))
         throw new TRPCError({ code: "CONFLICT", message: "Bạn đã nộp kết quả hằng ngày cho nội dung này." });
       if (input.penalty !== "DNF" && isBelowHardFloor(input.eventId, input.elapsedMs))
