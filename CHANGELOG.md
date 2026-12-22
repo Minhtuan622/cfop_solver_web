@@ -477,5 +477,5 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Bỏ lượt FMC hỏi bằng hộp thoại của web thay cho hộp mặc định của trình duyệt.
 - Vài chữ còn tiếng Việt khi chọn tiếng Anh: tên case Roux LSE, ghi chú sơ đồ FTO, nhãn đang tải.
 
-## Đợt 131 (22/12)
+## Đợt 131 (#455, 22/12)
 - Gom code khung luyện case của Pyraminx, Skewb, Roux, 4×4, 5×5, Square-1 và phần tải file tiến độ về một chỗ chung (giao diện không đổi).
