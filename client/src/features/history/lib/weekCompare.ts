@@ -16,7 +16,7 @@ function stats(entries: readonly SolveHistoryEntry[]): WeekStats {
   return {
     count: entries.length,
     mean: times.length ? times.reduce((sum, value) => sum + value, 0) / times.length : null,
-    best: times.length ? Math.min(...times) : null,
+    best: times.length ? times.reduce((low, value) => (value < low ? value : low)) : null,
   };
 }
 
@@ -25,10 +25,28 @@ function stats(entries: readonly SolveHistoryEntry[]): WeekStats {
  * để sáng thứ Hai không bị so với nguyên một tuần.
  */
 export function weekCompare(entries: readonly SolveHistoryEntry[], now = Date.now()): WeekCompare {
-  const thisStart = weekStart(now);
-  const lastStart = weekStart(thisStart - 1);
+  return periodCompare(entries, "week", now);
+}
+
+export type ComparePeriod = "week" | "month";
+
+/** Ngày 1 lúc 00:00 của tháng chứa `now`, theo giờ máy. */
+export function monthStart(now: number) {
+  const date = new Date(now);
+  return new Date(date.getFullYear(), date.getMonth(), 1).getTime();
+}
+
+/**
+ * Kỳ này so với kỳ trước, cả hai tính từ đầu kỳ tới cùng khoảng thời gian đã trôi qua.
+ * Tháng trước ngắn hơn thì dừng ở cuối tháng trước. Kết quả vẫn đặt tên thisWeek/lastWeek cho gọn.
+ */
+export function periodCompare(entries: readonly SolveHistoryEntry[], period: ComparePeriod, now = Date.now()): WeekCompare {
+  const startOf = period === "week" ? weekStart : monthStart;
+  const thisStart = startOf(now);
+  const lastStart = startOf(thisStart - 1);
+  const lastEnd = Math.min(thisStart, lastStart + (now - thisStart) + 1);
   return {
     thisWeek: stats(entries.filter(entry => entry.createdAt >= thisStart && entry.createdAt <= now)),
-    lastWeek: stats(entries.filter(entry => entry.createdAt >= lastStart && entry.createdAt < Math.min(thisStart, lastStart + (now - thisStart)) + 1)),
+    lastWeek: stats(entries.filter(entry => entry.createdAt >= lastStart && entry.createdAt < lastEnd)),
   };
 }

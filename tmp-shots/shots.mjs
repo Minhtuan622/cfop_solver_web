@@ -331,10 +331,6 @@ Object.assign(DATA, {
   "daily.me": () => ({ streak: 6, bestStreak: 14, totalDays: 41, recent: [], history: [] }),
   "daily.pastScramble": input => ({ dateKey: input.dateKey, scramble: "F' U2 R2 B2 D' L2 U R2 D2 F2 L' B U' R' F D2 L2 U' B" }),
   "daily.leaderboard": input => {
-    if (input.scope === "friends") {
-      const top = [drow(2, "Trần Gia Huy", 8120, AV("#00897b")), drow(5, "Phạm Quốc Anh", 9340, AV("#f4511e")), drow(1, "Nguyễn Minh Tuấn", 10870), drow(4, "Lê Bảo Ngọc", 12650, AV("#c0ca33"))].map((r, i) => ({ ...r, rank: i + 1 }));
-      return { dateKey: "2026-12-21", period: "day", total: top.length, top, myRank: 3, scope: "friends" };
-    }
     const rows = input.dateKey ? [drow(2, "Trần Gia Huy", 7710, AV("#00897b")), drow(5, "Phạm Quốc Anh", 8050, AV("#f4511e")), drow(1, "Nguyễn Minh Tuấn", 11240), drow(4, "Lê Bảo Ngọc", 13020, AV("#c0ca33"))] : ALL_ROWS;
     const top = rows.map((r, i) => ({ ...r, rank: i + 1 }));
     return { dateKey: input.dateKey ?? "2026-12-21", period: "day", total: top.length, top, myRank: top.find(r => r.accountId === 1)?.rank ?? null, scope: input.scope ?? "all" };
@@ -379,21 +375,11 @@ async function shot(file, path, { phone = false, before } = {}) {
   await ctx.close();
 }
 const closeDock = async page => { await page.getByRole("button", { name: /Đóng/ }).last().click().catch(() => {}); await page.waitForTimeout(400); };
-const pickRange = async page => {
-  const select = page.locator("#history-range-filter");
-  if (await select.count()) {
-    await select.first().click().catch(() => {});
-    await page.waitForTimeout(300);
-    await page.getByRole("option", { name: "30 ngày qua" }).first().click().catch(() => {});
-    await page.waitForTimeout(800);
-  }
+const toMonth = async page => {
+  await page.getByText(/Tuần này so với tuần trước/).first().scrollIntoViewIfNeeded().catch(() => {});
+  await page.getByRole("tab", { name: "Tháng" }).first().click().catch(() => {});
+  await page.waitForTimeout(600);
 };
-await shot("range-desk.png", "/history", { before: async page => { await closeDock(page); await pickRange(page); } });
-await shot("range-phone.png", "/history", { phone: true, before: async page => {
-  await page.getByRole("button", { name: /Tuỳ chọn|Tùy chọn/ }).first().click().catch(() => {});
-  await page.waitForTimeout(800);
-  await pickRange(page);
-} });
-await shot("daily-desk.png", "/daily", { before: closeDock });
-await shot("daily-phone.png", "/daily", { phone: true });
+await shot("month-desk.png", "/history", { before: async page => { await closeDock(page); await toMonth(page); } });
+await shot("month-phone.png", "/history", { phone: true, before: toMonth });
 await browser.close();
