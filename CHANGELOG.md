@@ -263,6 +263,6 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Bảng Phân tích: bỏ tiêu đề lặp, PB và Ao5, Ao12 nằm trên cùng.
 - Điện thoại: đã có từ 5 lượt thì không còn dòng hướng dẫn chạm giữ.
 
-## Đợt 59 (22/12)
+## Đợt 59 (#412, 22/12)
 
 - Trang giải: khối 2D và 3D giờ xoay đúng màu cross đã chọn xuống đáy (trước đó luôn để vàng ở trên dù chọn cross Vàng, Đỏ, Cam...).
