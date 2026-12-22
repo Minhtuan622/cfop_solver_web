@@ -107,7 +107,7 @@ fn opening_slot_preferences() {
 
 #[test]
 fn every_zbll_and_1lll_case_replays() {
-    assert_eq!(zbll_cases().len(), 519);
+    assert_eq!(zbll_cases().len(), 636);
     assert_eq!(one_lll_cases().len(), 1163);
     for (cases, zbll) in [(zbll_cases(), true), (one_lll_cases(), false)] {
         for case in cases {

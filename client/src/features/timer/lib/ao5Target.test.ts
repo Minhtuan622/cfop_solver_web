@@ -23,15 +23,15 @@ describe("mốc phá kỷ lục ao5", () => {
 
   it("có mốc khi bốn lượt gần nhất đủ nhanh", () => {
     // Kỷ lục = (12+13+14)/3 = 13.00. Bốn lượt gần nhất: 11, 12, 13, 15.
-    // x trong khoảng 11..15: ao5 = (12 + 13 + x)/3 khi 11<=x<=15 -> < 13 khi x < 14.
+    // x trong khoảng 11..15: ao5 = (12 + 13 + x)/3 khi 11<=x<=15 -> làm tròn còn < 13.00 khi x < 13.99.
     const entries = newestFirst(solve(11000), solve(12000), solve(13000), solve(14000), solve(15000), solve(11000), solve(12000), solve(13000), solve(15000));
-    expect(ao5Target(entries)).toEqual({ kind: "under", ms: 14000 });
+    expect(ao5Target(entries)).toEqual({ kind: "under", ms: 13990 });
   });
 
-  it("làm tròn xuống tới phần trăm giây", () => {
-    // Kỷ lục = (12+13+14.005)/3. Bốn lượt gần nhất: 11, 12, 13, 15 -> mốc 14.005 làm tròn xuống 14.00.
+  it("tính trên thời gian đã cắt tới phần trăm giây", () => {
+    // 14.005 ghi là 14.00. Bốn lượt gần nhất: 11, 12, 13, 15: x = 13.99 làm tròn thành 13.00, không phá.
     const entries = newestFirst(solve(11000), solve(12000), solve(13000), solve(14005), solve(15000), solve(11000), solve(12000), solve(13000), solve(15000));
-    expect(ao5Target(entries)).toEqual({ kind: "under", ms: 14000 });
+    expect(ao5Target(entries)).toEqual({ kind: "under", ms: 13990 });
   });
 
   it("đã có một DNF trong bốn lượt gần nhất thì lượt kế không được DNF", () => {
@@ -48,8 +48,8 @@ describe("mốc phá kỷ lục ao5", () => {
     expect(ao5Target(entries, 12)).toEqual({ kind: "none" });
     const faster = [solve(10_000), ...Array.from({ length: 10 }, () => solve(11_000)), ...Array.from({ length: 12 }, () => solve(12_000))];
     // 11 lượt gần nhất: 10 và mười 11. Kỷ lục = cửa sổ (10, mười 11, một 12) = bỏ 10 và 12 -> 11.00.
-    // Lượt kế x < 10: bỏ x và một 11 -> (10 + chín 11)/10 = 10.9 < 11, phá. Với 10 <= x < 11: bỏ 10 và 11... trung bình < 11 khi x < 11.
-    expect(ao5Target(faster, 12)).toEqual({ kind: "under", ms: 11_000 });
+    // Lượt kế x < 10: bỏ x và một 11 -> (10 + chín 11)/10 = 10.9 < 11, phá. Với 10 <= x < 11: bỏ 10 và 11... trung bình làm tròn < 11.00 khi x < 10.95.
+    expect(ao5Target(faster, 12)).toEqual({ kind: "under", ms: 10_950 });
   });
 });
 

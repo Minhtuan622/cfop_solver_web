@@ -128,8 +128,8 @@ export const playWords: Dictionary = {
     "Completely separate — never counted into your real 3×3×3 solves.",
   ],
   "play.historyEmpty": [
-    "Chưa có lần giải nào. Chuyển sang Giải có giờ rồi bấm Scramble & bắt đầu.",
-    "No solves yet. Switch to Timed solve, then Scramble & start.",
+    "Chưa có lần giải nào. Chọn Giải có giờ trong Tùy chọn rồi bấm Scramble & bắt đầu.",
+    "No solves yet. Pick Timed solve in Options, then Scramble & start.",
   ],
   "play.clearAll": ["Xóa toàn bộ", "Clear all"],
   "play.clearTitle": ["Xóa toàn bộ lịch sử Rubik ảo?", "Clear virtual solve history?"],
