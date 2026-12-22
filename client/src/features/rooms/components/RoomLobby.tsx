@@ -16,7 +16,7 @@ import type { RoomSummary } from "../lib/roomTypes";
 import { roomCodeFrom } from "../lib/roomPrefs";
 import { Input } from "@/components/ui/FormControls";
 import { Select } from "@/components/ui/Select";
-import { buttonClass } from "@/components/ui/Button";
+import { Button, buttonClass } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -40,6 +40,8 @@ type Props = {
   onJoin: () => void;
   error: string;
 };
+
+const MY_ROOMS_SHOWN = 5;
 
 /** Sảnh Thi đấu: phòng của bạn trước, rồi tạo phòng và nhập mã, cuối cùng là top 3 tuần này. */
 export function RoomLobby({
@@ -66,6 +68,10 @@ export function RoomLobby({
   const { language, t } = useLanguage();
   // Trên điện thoại, form tạo phòng gấp lại sau một nút để màn này nằm gọn.
   const [createOpen, setCreateOpen] = useState(false);
+  const [showAllRooms, setShowAllRooms] = useState(false);
+  // Phòng đang thi luôn hiện; còn lại chỉ vài phòng gần nhất cho gọn.
+  const visibleRooms = showAllRooms ? myRooms : myRooms.filter((room, index) => index < MY_ROOMS_SHOWN || room.status === "active");
+  const hiddenRooms = myRooms.length - visibleRooms.length;
   const statusLabel = (status: RoomSummary["status"]) =>
     status ? t(`rooms.lobby.status.${status}`) : null;
   return (
@@ -220,7 +226,7 @@ export function RoomLobby({
         ) : myRooms.length ? (
           <LoadingTransition>
             <ul className="m-0 list-none p-0">
-              {myRooms.map(room => {
+              {visibleRooms.map(room => {
                 const status = statusLabel(room.status);
                 const formatLabel = room.format && room.format in formatLabels ? formatLabels[room.format as RoomFormat] : null;
                 return (
@@ -259,6 +265,11 @@ export function RoomLobby({
                 );
               })}
             </ul>
+            {hiddenRooms > 0 ? (
+              <Button variant="ghost" size="sm" type="button" className="mt-1" onClick={() => setShowAllRooms(true)}>
+                {t("rooms.lobby.showMore", { count: hiddenRooms })}
+              </Button>
+            ) : null}
           </LoadingTransition>
         ) : (
           <p className="mb-0 px-3 py-6 text-center text-sm text-muted">

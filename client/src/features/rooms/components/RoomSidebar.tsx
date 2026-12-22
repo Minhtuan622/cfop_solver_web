@@ -199,6 +199,12 @@ export function RoomSidebar({
                 rows={2}
                 value={chat}
                 maxLength={500}
+                onKeyDown={event => {
+                  // Enter gửi, Shift+Enter xuống dòng; bỏ qua Enter đang chốt chữ của bộ gõ.
+                  if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing) return;
+                  event.preventDefault();
+                  if (chat.trim() && !sendPending) onSend();
+                }}
                 onChange={input => onChatChange(input.target.value)}
                 placeholder={t("rooms.sidebar.chatPlaceholder")}
               />

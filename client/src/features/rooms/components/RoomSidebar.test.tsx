@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import { cleanup, render } from "@testing-library/react";
-import { screen, within } from "@testing-library/dom";
+import { fireEvent, screen, within } from "@testing-library/dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { RoomSidebar } from "./RoomSidebar";
@@ -70,5 +70,17 @@ describe("RoomSidebar", () => {
     render(<LanguageProvider><RoomSidebar {...props()} eventId="333mbf" format="ao5" roundLimit={1} /></LanguageProvider>);
     const rows = screen.getAllByRole("listitem");
     expect(within(rows[0]!).getByText("00:12.00")).toBeInTheDocument();
+  });
+});
+
+describe("RoomSidebar chat", () => {
+  it("Enter gửi tin, Shift+Enter và ô trống thì không", () => {
+    const given = { ...props(), chat: "chào" };
+    render(<LanguageProvider><RoomSidebar {...given} /></LanguageProvider>);
+    const box = screen.getByRole("textbox");
+    fireEvent.keyDown(box, { key: "Enter", shiftKey: true });
+    expect(given.onSend).not.toHaveBeenCalled();
+    fireEvent.keyDown(box, { key: "Enter" });
+    expect(given.onSend).toHaveBeenCalledTimes(1);
   });
 });

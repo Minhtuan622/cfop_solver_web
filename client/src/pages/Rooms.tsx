@@ -27,7 +27,6 @@ import {
   saveRoomPrefs,
   roomPollInterval,
   useRoomEvents,
-  type PendingSolve,
   type RemovalTarget,
 } from "@/features/rooms";
 import {
@@ -71,8 +70,6 @@ export default function Rooms() {
   const [multiBlindCubes, setMultiBlindCubes] = useState(2);
   const [joinCode, setJoinCode] = useState("");
   const [chat, setChat] = useState("");
-  const [pendingMultiBlind, setPendingMultiBlind] =
-    useState<PendingSolve | null>(null);
   const [multiBlindSolved, setMultiBlindSolved] = useState(0);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -163,7 +160,6 @@ export default function Rooms() {
   const submit = useMutation(trpc.competition.submit.mutationOptions({
     onSuccess: async (_result, variables) => {
       setDraft(null, draftKeyFor(variables.roundId));
-      setPendingMultiBlind(null);
       setMessage(t("rooms.resultSubmitted"));
       await refresh();
     },
@@ -195,6 +191,7 @@ export default function Rooms() {
   // Scramble mới mở khi lượt vừa giải chưa được bấm nộp: tự nộp để không mất lượt.
   // Lượt đang theo dõi được ghi vào máy để tải lại trang vẫn tìm lại được.
   const accountIdForDraft = account.data?.id;
+  const isMultiBlindRoom = roomQuery.data?.room.eventId === "333mbf";
   useEffect(() => {
     if (!activeRoundId || !accountIdForDraft) return;
     const roundKey = `cfop-room-round:${accountIdForDraft}:${code}`;
@@ -207,7 +204,8 @@ export default function Rooms() {
     }
     if (!last || last === activeRoundId) return;
     const key = draftKeyFor(last);
-    const late = key ? loadSolveDraft(key) : null;
+    // MBLD còn phải nhập số khối giải đúng nên không tự nộp được.
+    const late = key && !isMultiBlindRoom ? loadSolveDraft(key) : null;
     if (late)
       submit.mutate({
         code,
@@ -218,7 +216,6 @@ export default function Rooms() {
       });
   }, [code, activeRoundId, accountIdForDraft]);
   useEffect(() => {
-    setPendingMultiBlind(null);
     setMultiBlindSolved(0);
   }, [roomQuery.data?.activeRound?.id]);
 
@@ -331,11 +328,7 @@ export default function Rooms() {
   const submitted = Boolean(myPlayer?.currentResult);
   const canManageSpectators = room.isHost || room.isModerator;
   const onComplete = (completion: TimerCompletion) => {
-    if (isMultiBlind) {
-      setPendingMultiBlind(completion);
-      setMultiBlindSolved(0);
-      return;
-    }
+    if (isMultiBlind) setMultiBlindSolved(0);
     setDraft({
       elapsedMs: completion.elapsedMs,
       inspectionMs: completion.inspectionMs,
@@ -527,7 +520,7 @@ export default function Rooms() {
                 event,
                 t
               )}
-              pendingMultiBlind={pendingMultiBlind}
+              pendingMultiBlind={isMultiBlind ? draft : null}
               multiBlindSolved={multiBlindSolved}
               onMultiBlindSolvedChange={setMultiBlindSolved}
               onComplete={onComplete}
@@ -553,9 +546,9 @@ export default function Rooms() {
                 submit.mutate({
                   code,
                   roundId: active!.id,
-                  elapsedMs: pendingMultiBlind!.elapsedMs,
-                  inspectionMs: pendingMultiBlind!.inspectionMs,
-                  penalty: pendingMultiBlind!.automaticPenalty,
+                  elapsedMs: draft!.elapsedMs,
+                  inspectionMs: draft!.inspectionMs,
+                  penalty: draft!.penalty,
                   multiBlind: {
                     attempted: room.room.multiBlindCubes,
                     solved: multiBlindSolved,

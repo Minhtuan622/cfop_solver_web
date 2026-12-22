@@ -97,7 +97,7 @@ export function RoomRoundPanel({
   const [devicesOpen, setDevicesOpen] = useState(false);
   const { language, t } = useLanguage();
   const isMultiBlind = eventId === "333mbf";
-  usePenaltyKeys(Boolean(draft) && !submitted, onDraftPenalty);
+  usePenaltyKeys(!isMultiBlind && Boolean(draft) && !submitted, onDraftPenalty);
   const bluetooth = useBluetoothTimer();
   const bleTimer =
     !isMultiBlind && bluetooth.status === "connected" ? bluetooth.timer : null;

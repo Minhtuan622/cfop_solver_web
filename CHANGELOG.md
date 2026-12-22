@@ -139,3 +139,8 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Thử thách ngày và Phòng thi: trên máy tính bấm phím 1, 2, 3 để chọn OK, +2, DNF cho lượt vừa giải.
 - Thử thách ngày: bảng xếp hạng ngày cho biết bạn cách người đứng đầu bao nhiêu giây.
 - Phòng thi: phòng chưa bắt đầu có nút "Gửi link mời".
+
+## Đợt 44 (#PR, 22/12)
+- Phòng thi MBLD: tải lại trang không còn mất lượt đang chờ nhập số khối (trước đây mất và giải lại được).
+- Phòng thi: nhấn Enter để gửi tin trong chat, Shift+Enter để xuống dòng.
+- Sảnh Thi đấu: danh sách "phòng của bạn" chỉ hiện phòng đang thi và 5 phòng gần nhất, bấm để xem hết.
