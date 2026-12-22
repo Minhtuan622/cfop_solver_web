@@ -244,7 +244,7 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Thử thách ngày: báo khi lượt hôm nay là thời gian Daily tốt nhất của bạn ở nội dung đó.
 - Phòng thi BLD: bỏ giờ quan sát theo đúng luật thi.
 
-## Đợt 56 (#407, 22/12)
+## Đợt 56 (#405, 22/12)
 - Phòng thi trên điện thoại: khối Rubik nhỏ lại, nút 3D/2D xếp cạnh; bỏ dòng số lượt ghi hai lần và nhãn "0 người xem"; "Thiết bị" chuyển vào Tùy chọn.
 - Phòng đã kết thúc: bảng chung cuộc nằm giữa trang kèm nút chép, thanh dưới không còn đếm số người nộp.
 - Thử thách ngày: sau khi nộp chỉ còn một dòng phụ và một hàng ba nút.
