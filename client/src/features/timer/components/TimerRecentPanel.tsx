@@ -1,4 +1,4 @@
-import { formatShortSolveTime } from "@/lib/formatShortSolveTime";
+import { formatSeconds } from "@/lib/formatShortSolveTime";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { useMemo, useState, type ReactNode } from "react";
 import { Badge, PenaltyBadge } from "@/components/ui/Badge";
@@ -378,7 +378,7 @@ export function TimerPhaseStrip({ entry }: { entry: SolveHistoryEntry | null | u
         {phases.map(split => (
           <div key={split.phase} className="flex min-w-0 gap-1 text-xs sm:text-sm" style={{ flexGrow: split.elapsedMs }}>
             <dt className="font-semibold text-muted">{split.phase}</dt>
-            <dd className="m-0 font-semibold tabular-nums text-ink">{formatShortSolveTime(split.elapsedMs)}</dd>
+            <dd className="m-0 font-semibold tabular-nums text-ink">{formatSeconds(split.elapsedMs)}</dd>
           </div>
         ))}
       </dl>

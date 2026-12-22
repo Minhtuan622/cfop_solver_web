@@ -1,4 +1,4 @@
-import { formatShortSolveTime } from "@/lib/formatShortSolveTime";
+import { formatSeconds } from "@/lib/formatShortSolveTime";
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -75,7 +75,7 @@ export function WeakCasesCard({ entries }: { entries: SolveHistoryEntry[] }) {
                     </span>
                   </span>
                   <span className="tabular-nums text-ink">
-                    <b>{formatShortSolveTime(item.medianMs)}</b>
+                    <b>{formatSeconds(item.medianMs)}s</b>
                     <span className="ml-2 text-xs text-muted">
                       {t("timer.weak.slower", { value: formatSolveTime(item.excessMs).replace(/^00:/, "") })}
                     </span>
