@@ -303,6 +303,12 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Trang ghi nhớ BLD: "Chia sẻ link" chung hàng với "Chọn phương pháp khác"; nút "Tạo ghi nhớ 3-Style" bỏ viết hoa toàn bộ.
 - Danh sách khối đã nhập gần đây ghi "Khối" thay cho "State".
 
+## Đợt 62 (#418, 22/12)
+- Tô màu khối trên điện thoại: nút hoàn tác, làm lại không còn bị cắt mất ở mép phải; ba nút thao tác nằm ở góc trống của hình trải.
+- Giải Rubik và BLD: chưa có lời giải thì không còn thẻ "Chưa có lời giải" trống, máy tính đưa khung nhập vào giữa.
+- Trang ghi nhớ BLD: "Chia sẻ link" chung hàng với "Chọn phương pháp khác"; nút "Tạo ghi nhớ 3-Style" bỏ viết hoa toàn bộ.
+- Danh sách khối đã nhập gần đây ghi "Khối" thay cho "State".
+
 ## Đợt 63 (#413, 22/12)
 - Khối scramble (Bấm giờ, Phòng thi, Thử thách ngày, bản 2D và 3D) luôn cầm U trắng, F xanh lá, không đổi theo màu cross.
 - Sang phần giải mới xoay khối cho màu cross đã chọn xuống đáy, kể cả cross trắng.
@@ -422,6 +428,10 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 ## Đợt 92 (22/12)
 
 - Thử thách ngày trên điện thoại hết giật khi dữ liệu về: chỗ của scramble và khối được giữ sẵn. Độ xê dịch đo được giảm từ 0,15 xuống 0,03, và từ 0,30 xuống 0,13 khi đã nộp.
+
+## Đợt 95 (#431, 22/12)
+- ZBLL: đủ 472 case (trước chỉ 355 thế, nhiều tên trùng một thế); 117 thế còn thiếu được thêm công thức.
+- ZBLL: các dòng trùng thành "Công thức khác" của cùng case, xem trong bảng xem trước; tiến độ đã học theo mã cũ được chuyển sang case giữ lại.
 
 ## Đợt 96 (22/12)
 
