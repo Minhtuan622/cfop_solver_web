@@ -121,6 +121,11 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Hồ sơ: chọn loại Rubik để xem số lượt, PB, Ao5 và biểu đồ, không còn chỉ tính 3x3. Mục tiêu Ao5 vẫn chỉ so với 3x3.
 - Trang chủ: hiện số liệu của loại đã chọn ở Hồ sơ, chưa giải 3x3 thì hiện loại giải nhiều nhất, có ghi tên loại.
 
+## Đợt 33 (#398, 22/12)
+- Kết quả: chuyển các lượt đã chọn sang một phiên, có Hoàn tác.
+- Kết quả: đang chọn lượt nào thì Xuất CSV chỉ xuất các lượt đó.
+- Kết quả: nút Sao chép trong chi tiết lượt giải, chép thời gian kèm scramble.
+
 ## Đợt 32 (#394, 22/12)
 - Thử thách ngày: nội dung đã giải hôm nay có dấu ✓, kèm dòng "đã giải mấy/13 nội dung".
 - Thử thách ngày: lượt chưa nộp được giữ lại khi đổi nội dung hay tải lại trang (trước đây mất và giải lại được).
