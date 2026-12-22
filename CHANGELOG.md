@@ -660,3 +660,11 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Trang ôn đang mở tự đọc lại sau khi đồng bộ, nên lần chấm sau không ghi đè tiến độ vừa kéo về.
 - Chỉ mở trang ôn không còn bị tính là máy đó vừa đổi dữ liệu, nên máy mới không đè mục tiêu ngày trên tài khoản.
 - Tab còn chạy bản web cũ lưu lên tài khoản không làm mất phần tiến độ nó chưa biết.
+
+## Đợt 174 (22/12)
+
+- Thư viện công thức: gõ tìm thì thấy ngay case khớp, không phải mở từng nhóm; nhóm cùng bộ đứng cạnh nhau.
+- Đang xem một case rồi sang ôn, bấm Quay lại thì về đúng nhóm, từ đang tìm và chỗ cuộn.
+- Ôn tập: số "cần ôn" chỉ đếm case tới hạn, ôn xong thì giảm (trước đây case từng quên bị đếm mãi).
+- Lộ trình 4×4: sửa công thức PLL parity (công thức cũ làm xáo hai tầng đầu); bộ giải 4×4 dùng cùng công thức nên lời giải ngắn hơn.
+- Lộ trình 4×4, 6×6: chú thích parity nói đúng những mảnh công thức đổi chỗ.

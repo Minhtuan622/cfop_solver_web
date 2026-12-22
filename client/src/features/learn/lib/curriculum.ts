@@ -363,7 +363,7 @@ export const FOUR_LESSONS: readonly LearnLesson[] = [
     demo: "444",
     algs: [
       { name: "OLL parity", alg: "Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'", noteKey: "learn.alg.ollParity" },
-      { name: "PLL parity", alg: "R2 U2 2R2 U2 2R2 Uw2 2R2 2U2", noteKey: "learn.alg.pllParity" },
+      { name: "PLL parity", alg: "2R2 U2 2R2 Uw2 2R2 2U2", noteKey: "learn.alg.pllParity" },
     ],
     action: SOLVE_FOUR,
   },
@@ -377,7 +377,7 @@ export const FOUR_LESSONS: readonly LearnLesson[] = [
     stage: 2,
     steps: 6,
     demo: "444",
-    algs: [{ name: "Parity (2 góc, 2 wing)", alg: "Rw2 B2 U2 Lw U2 Rw' U2 Rw U2 F2 Rw F2 Lw' B2 Rw2", noteKey: "learn.alg.bldParity" }],
+    algs: [{ name: "Parity (góc + wing)", alg: "Rw2 B2 U2 Lw U2 Rw' U2 Rw U2 F2 Rw F2 Lw' B2 Rw2", noteKey: "learn.alg.bldParity" }],
     action: SOLVE_BLD,
   },
   { id: "p4-parity-review", stage: 2, steps: 3, action: REVIEW_FOUR },

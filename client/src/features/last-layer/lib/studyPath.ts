@@ -47,9 +47,12 @@ export function dueReviewCases(
   masteredKeys: Set<string>,
   now = Date.now(),
 ): CfopCatalogCase[] {
-  return dueAndWeakCases(cases, records, masteredKeys, now).filter(item =>
-    masteredKeys.has(caseStudyKey(item)),
-  );
+  // Case từng quên nhưng chưa tới hẹn vẫn là "case yếu", không tính là cần ôn: nếu tính thì ôn xong số không giảm.
+  return dueAndWeakCases(cases, records, masteredKeys, now).filter(item => {
+    const key = caseStudyKey(item);
+    const record = records[key];
+    return masteredKeys.has(key) && (!record || record.dueAt <= now || record.lastGrade === "again");
+  });
 }
 
 export function pathProgress(
