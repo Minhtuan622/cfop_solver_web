@@ -24,4 +24,13 @@ describe("shared controls", () => {
   it("picks files through FilePicker", () => {
     expect(offenders(/<input[^>]*type="file"|^\s*type="file"/m, ["components/common/FilePicker.tsx"])).toEqual([]);
   });
+
+  it("draws on/off switches with SwitchTrack", () => {
+    // Nơi nào tự xưng là công tắc thì phải vẽ bằng hình chung.
+    const missing = sources.filter(path => {
+      const text = readFileSync(join(root, path), "utf8");
+      return /role="switch"/.test(text) && !text.includes("<SwitchTrack");
+    });
+    expect(missing).toEqual([]);
+  });
 });
