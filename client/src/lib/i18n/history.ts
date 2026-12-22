@@ -10,6 +10,8 @@ export const historyWords: Dictionary = {
   "history.compare.period": ["So theo", "Compare by"],
   "history.compare.week": ["Tuần", "Week"],
   "history.compare.month": ["Tháng", "Month"],
+  "history.mark.single": ["PB", "PB"],
+  "history.mark.ao5": ["PB ao5", "PB ao5"],
   "history.week.count": ["Số lượt", "Solves"],
   "history.week.mean": ["Trung bình", "Mean"],
   "history.week.best": ["Tốt nhất", "Best"],
