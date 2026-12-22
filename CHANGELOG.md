@@ -383,3 +383,8 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 ## Đợt 92 (22/12)
 
 - Thử thách ngày trên điện thoại hết giật khi dữ liệu về: chỗ của scramble và khối được giữ sẵn. Độ xê dịch đo được giảm từ 0,15 xuống 0,03, và từ 0,30 xuống 0,13 khi đã nộp.
+
+## Đợt 96 (22/12)
+
+- Thêm kiểm thử trình duyệt giữ bốn lỗi đã sửa ở phòng thi, sảnh và Thử thách ngày không quay lại.
+- Trình đọc màn hình đọc được khi cả phòng đã nộp và khi scramble đang tải. Đã soát độ tương phản sáng, tối và vùng chạm trên điện thoại, không thấy lỗi.

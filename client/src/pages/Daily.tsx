@@ -245,7 +245,7 @@ export default function Daily() {
               <StatusFeedback tone="danger" title={t("daily.scrambleFailed")} onRetry={() => { void scrambleQuery.refetch(); void today.refetch(); }}>{errorMessage(scrambleQuery.error, t)}</StatusFeedback>
             ) : (
               /* Giữ sẵn đúng chiều cao của scramble, đồng hồ đếm ngược và khối, để phần dưới không nhảy khi tải xong. */
-              <div aria-busy="true" className="flex w-full animate-pulse flex-col items-center">
+              <div role="status" aria-label={t("daily.scramble")} aria-busy="true" className="flex w-full animate-pulse flex-col items-center">
                 <div className="h-[3.65rem] w-full max-w-sm rounded-panel bg-surface-2 sm:h-20" />
                 <div className="mt-2 h-4 w-40 rounded-full bg-surface-2" />
                 <div className="mt-4 h-56 w-full max-w-xs rounded-card bg-surface-2 max-sm:mt-2 sm:mt-6 sm:h-64 lg:h-80 lg:max-w-sm desk:lg:mt-2 desk:lg:h-44 sm:max-lg:portrait:mt-4 sm:max-lg:portrait:h-52" style={phone ? { height: previewHeight } : undefined} />
