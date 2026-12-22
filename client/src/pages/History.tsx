@@ -1,8 +1,9 @@
 import { toast } from "sonner";
 import { SOLVE_HISTORY_RESTORED_EVENT } from "@/lib/solveHistoryEvents";
-import { Download, FileDown, FileUp, Flag, Tag, Trash2 } from "@/components/ui/Icon";
+import { Download, FileDown, FileUp, Flag, Layers, Tag, Trash2 } from "@/components/ui/Icon";
 import { BulkTagDialog } from "@/features/history/components/BulkTagDialog";
 import { BulkPenaltyDialog } from "@/features/history/components/BulkPenaltyDialog";
+import { BulkSessionDialog } from "@/features/history/components/BulkSessionDialog";
 import { SOLVE_HISTORY_LIMIT } from "@shared/solveHistoryLimits";
 import { PageOptions, type PageLayoutOptions } from "@/components/common/PageOptions";
 import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
@@ -16,6 +17,7 @@ import {
   deleteSolveHistoryMany,
   tagSolveHistoryMany,
   setSolvePenalties,
+  setSolveSessions,
   restoreSolveHistory,
   exportSolveHistory,
   exportCstimerSolveHistory,
@@ -37,7 +39,7 @@ import { cn } from "@/lib/utils";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { useSolveReplay } from "@/features/timer/lib/useSolveReplay";
 import { Checkbox } from "@/components/ui/Checkbox";
-import { readSessions } from "@/lib/solveSessions";
+import { DEFAULT_SESSION_ID, readSessions } from "@/lib/solveSessions";
 import { useCloudStateVersion } from "@/lib/useCloudStateVersion";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { downloadFile as saveFile } from "@/lib/browserDownload";
@@ -138,6 +140,7 @@ export default function History() {
   const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
   const [bulkTagOpen, setBulkTagOpen] = useState(false);
   const [bulkPenaltyOpen, setBulkPenaltyOpen] = useState(false);
+  const [bulkSessionOpen, setBulkSessionOpen] = useState(false);
   const [importError, setImportError] = useState("");
   const [cstimerMessage, setCstimerMessage] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
@@ -231,12 +234,35 @@ export default function History() {
       else listed.forEach(entry => next.add(entry.id));
       return next;
     });
+  /** Đang chọn lượt nào thì CSV chỉ xuất các lượt đó; không thì xuất theo bộ lọc. */
+  const exportedEntries = selectedIds.size ? entries.filter(entry => selectedIds.has(entry.id)) : filtered;
   const exportCsv = () =>
     saveFile(
       "cfop-solve-history.csv",
       "text/csv;charset=utf-8",
-      historyCsv(filtered, entries),
+      historyCsv(exportedEntries, entries),
     );
+  const selectionSessions = useMemo(() => {
+    const events = new Set(entries.filter(entry => selectedIds.has(entry.id)).map(entry => normalizeTimerEventId(entry.eventId)));
+    return sessions.filter(session => events.has(session.eventId));
+  }, [entries, selectedIds, sessions]);
+  const applyBulkSession = (sessionId: string) => {
+    const session = sessions.find(item => item.id === sessionId);
+    const target = sessionId === DEFAULT_SESSION_ID ? undefined : sessionId;
+    const before = new Map(
+      entries
+        .filter(entry => selectedIds.has(entry.id) && entry.sessionId !== target && (!session || normalizeTimerEventId(entry.eventId) === session.eventId))
+        .map(entry => [entry.id, entry.sessionId])
+    );
+    if (!before.size) {
+      toast(t("history.bulkSession.none"));
+      return;
+    }
+    setEntries(setSolveSessions(new Map(Array.from(before.keys(), id => [id, target]))));
+    toast(t("history.bulkSession.done", { count: before.size }), {
+      action: { label: t("history.undo"), onClick: () => setEntries(setSolveSessions(before)) },
+    });
+  };
   const applyBulkPenalty = (penalty: SolvePenalty) => {
     // Lượt FMC tính bằng số nước, cộng 2 giây thành cộng 2 nước vào thống kê: bỏ qua khi đặt +2.
     const before = new Map(entries.filter(entry => selectedIds.has(entry.id) && entry.penalty !== penalty && !(penalty === "+2" && isFmcEntry(entry))).map(entry => [entry.id, entry.penalty]));
@@ -431,6 +457,18 @@ export default function History() {
                     }}
                     className="inline-flex h-9 w-9 items-center justify-center rounded-full text-ink transition hover:bg-surface-3 disabled:cursor-not-allowed disabled:opacity-40"
                   />
+                  {selectionSessions.length ? (
+                    <IconButton
+                      label={t("history.bulkSession.title")}
+                      icon={<Layers className="text-base" />}
+                      disabled={!selectedIds.size}
+                      onClick={() => {
+                        setToolsOpen(false);
+                        setBulkSessionOpen(true);
+                      }}
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-full text-ink transition hover:bg-surface-3 disabled:cursor-not-allowed disabled:opacity-40"
+                    />
+                  ) : null}
                   <IconButton
                     label={t("history.bulkTag.title")}
                     icon={<Tag className="text-base" />}
@@ -462,7 +500,7 @@ export default function History() {
           <OptionsRow icon={<FileUp aria-hidden="true" />} label={t("history.importCstimer")} onClick={() => { setToolsOpen(false); cstimerFileRef.current?.click(); }} />
           <OptionsRow icon={<FileDown aria-hidden="true" />} label={t("history.exportJson")} onClick={() => { setToolsOpen(false); onExportJson(); }} />
           <OptionsRow icon={<FileDown aria-hidden="true" />} label={t("history.exportCstimer")} onClick={() => { setToolsOpen(false); onExportCstimer(); }} />
-          <OptionsRow icon={<Download aria-hidden="true" />} label={filtered.length < entries.length ? t("history.exportCsvFiltered", { count: filtered.length }) : t("history.exportCsv")} onClick={() => { setToolsOpen(false); exportCsv(); }} />
+          <OptionsRow icon={<Download aria-hidden="true" />} label={selectedIds.size ? t("history.exportCsvSelected", { count: exportedEntries.length }) : filtered.length < entries.length ? t("history.exportCsvFiltered", { count: filtered.length }) : t("history.exportCsv")} onClick={() => { setToolsOpen(false); exportCsv(); }} />
           <p className="m-0 px-1 text-xs text-muted">
             {t("history.storageNote", { count: entries.length.toLocaleString(numberLocale), limit: SOLVE_HISTORY_LIMIT.toLocaleString(numberLocale) })}
           </p>
@@ -524,6 +562,15 @@ export default function History() {
                       onClick={() => setBulkPenaltyOpen(true)}
                       className="inline-flex h-9 w-9 items-center justify-center rounded-full text-ink transition hover:bg-surface-3 disabled:cursor-not-allowed disabled:opacity-40"
                     />
+                    {selectionSessions.length ? (
+                      <IconButton
+                        label={t("history.bulkSession.title")}
+                        icon={<Layers className="text-base" />}
+                        disabled={!selectedIds.size}
+                        onClick={() => setBulkSessionOpen(true)}
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-full text-ink transition hover:bg-surface-3 disabled:cursor-not-allowed disabled:opacity-40"
+                      />
+                    ) : null}
                     <IconButton
                       label={t("history.bulkTag.title")}
                       icon={<Tag className="text-base" />}
@@ -721,6 +768,13 @@ export default function History() {
           }
           setDeleteTarget(null);
         }}
+      />
+      <BulkSessionDialog
+        open={bulkSessionOpen}
+        count={selectedIds.size}
+        sessions={selectionSessions}
+        onClose={() => setBulkSessionOpen(false)}
+        onConfirm={applyBulkSession}
       />
       <BulkPenaltyDialog
         open={bulkPenaltyOpen}
