@@ -660,7 +660,7 @@ pub fn cycle_bases() -> Result<Rc<Vec<CycleBase>>, Error> {
 }
 
 pub const OLL_PARITY: &str = "Rw U2 x Rw U2 Rw U2 Rw' U2 Lw U2 Rw' U2 Rw U2 Rw' U2 Rw'";
-pub const PLL_PARITY: &str = "R2 U2 2R2 U2 2R2 Uw2 2R2 2U2";
+pub const PLL_PARITY: &str = "2R2 U2 2R2 Uw2 2R2 2U2";
 
 pub struct ParityMacro {
     pub tokens: Vec<String>,

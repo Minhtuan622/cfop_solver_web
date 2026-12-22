@@ -1,6 +1,8 @@
 import { type BldProfile, normalizeBldProfile, readBldProfile, writeBldProfile } from "@/features/bld/lib";
 import { readBldLearningPath, writeBldLearningPath, type BldLearningPathProgress } from "@/features/bld/lib";
 import { mergeCustomAlgorithms, normalizeCustomAlgorithms, readCustomAlgorithms, writeCustomAlgorithms, type CfopCustomAlgorithms } from "@/features/cfop/lib/cfopCustomAlgorithms";
+import { readCfopStudy, readMasteredCfopCaseKeys, type CfopStudyState, writeCfopStudy, writeMasteredCfopCaseKeys } from "@/features/cfop/lib/cfopStudy";
+import { readBldStudy, readMasteredBldCaseKeys, type BldStudyState, writeBldStudy, writeMasteredBldCaseKeys } from "@/features/bld/lib/bldStudy";
 import { readLastLayerStudy, readMasteredCaseKeys, type StudyState, writeLastLayerStudy, writeMasteredCaseKeys } from "@/features/last-layer/lib";
 import { readTwoByTwoStudy, readMasteredTwoByTwoCaseKeys, type TwoByTwoStudyState, writeTwoByTwoStudy, writeMasteredTwoByTwoCaseKeys } from "@/features/twoByTwo/lib/twoByTwoStudy";
 import { readPyraminxStudy, readMasteredPyraminxCaseKeys, type PyraminxStudyState, writePyraminxStudy, writeMasteredPyraminxCaseKeys } from "@/features/pyraminx/lib/pyraminxStudy";
@@ -12,7 +14,7 @@ import { readFiveByFiveL2EStudy, readMasteredFiveByFiveL2ECaseKeys, type FiveByF
 import { readFtoL3tStudy, readMasteredFtoL3tCaseKeys, type FtoL3tStudyState, writeFtoL3tStudy, writeMasteredFtoL3tCaseKeys } from "@/features/ftoL3t/lib/l3tStudy";
 import { readFto2LookL3tStudy, readMasteredFto2LookL3tCaseKeys, type Fto2LookL3tStudyState, writeFto2LookL3tStudy, writeMasteredFto2LookL3tCaseKeys } from "@/features/fto2LookL3t/lib/l2tStudy";
 import { readStoredSolveHistory, SolveHistoryEntry, importSolveHistory, MAX_SOLVE_TOMBSTONES } from "./solveHistory";
-import { readCfopCloudChangeAt } from "./cloudSyncSignal";
+import { CFOP_CLOUD_APPLIED_EVENT, readCfopCloudChangeAt } from "./cloudSyncSignal";
 import { CLOUD_STATE_TARGET_BYTES, SOLVE_HISTORY_LIMIT } from "@shared/solveHistoryLimits";
 import { mergeLayoutStores, readLayoutStore, writeLayoutStore } from "./layoutPrefs";
 import { mergeSessions, normalizeSessions, readStoredSessions, writeSessions, type SolveSession } from "./solveSessions";
@@ -29,6 +31,10 @@ export type CfopCloudState = {
   bldLearningPath: BldLearningPathProgress;
   /** Công thức riêng cho từng case CFOP, khoá theo id case. */
   customAlgorithms?: CfopCustomAlgorithms;
+  /** Tiến độ ôn F2L, OLL, PLL, COLL, OLLCP và OH. */
+  cfop?: { study: CfopStudyState; masteredCaseKeys: string[] };
+  /** Lịch ôn công thức BLD. */
+  bldStudy?: { study: BldStudyState; masteredCaseKeys: string[] };
   twoByTwo?: { study: TwoByTwoStudyState; masteredCaseKeys: string[] };
   pyraminx?: { study: PyraminxStudyState; masteredCaseKeys: string[] };
   skewb?: { study: SkewbStudyState; masteredCaseKeys: string[] };
@@ -107,6 +113,14 @@ export function createCfopCloudState(now = Date.now()): CfopCloudState {
     bldProfile: readBldProfile(),
     bldLearningPath: readBldLearningPath(),
     customAlgorithms: readCustomAlgorithms(),
+    cfop: {
+      study: readCfopStudy(),
+      masteredCaseKeys: Array.from(readMasteredCfopCaseKeys()),
+    },
+    bldStudy: {
+      study: readBldStudy(),
+      masteredCaseKeys: Array.from(readMasteredBldCaseKeys()),
+    },
     twoByTwo: {
       study: readTwoByTwoStudy(),
       masteredCaseKeys: Array.from(readMasteredTwoByTwoCaseKeys()),
@@ -181,12 +195,20 @@ function mergeTimer(local: SolveHistoryEntry[], remote: SolveHistoryEntry[], pre
       byId.set(entry.id, tombstone);
       continue;
     }
-    const chosen = newest(existing, entry, preferLocal);
+    // Cùng một lượt: bản sửa sau thắng. Chưa sửa bao giờ (hoặc dữ liệu cũ) thì theo bên đổi dữ liệu sau.
+    const edited = (entry.updatedAt ?? 0) - (existing.updatedAt ?? 0);
+    const chosen = edited > 0 ? entry : edited < 0 ? existing : newest(existing, entry, preferLocal);
     const other = chosen === entry ? existing : entry;
     // Bản trên mây có thể đã bỏ vết từng nước của lượt cũ; giữ lại vết ở bản còn có.
     byId.set(entry.id, !chosen.moveTimes && other.moveTimes && other.solution === chosen.solution ? { ...chosen, moveTimes: other.moveTimes } : chosen);
   }
   return capTimerEntries(Array.from(byId.values()));
+}
+
+/** Bộ nhớ máy đầy đã phải bỏ bớt lượt cũ: bản gửi lên vẫn giữ các lượt đó, không thì mây cũng mất theo. */
+export function keepTrimmedEntries(local: SolveHistoryEntry[], uploaded: readonly SolveHistoryEntry[]) {
+  const ids = new Set(local.map(entry => entry.id));
+  return capTimerEntries([...local, ...uploaded.filter(entry => !ids.has(entry.id))]);
 }
 
 function mergeLastLayer(local: CfopCloudState["lastLayer"], remote: CfopCloudState["lastLayer"], preferLocal: boolean) {
@@ -205,6 +227,7 @@ function mergeLaneProgress<Study extends { records: Record<string, { lastReviewe
   local: { study: Study; masteredCaseKeys: string[] } | undefined,
   remote: { study: Study; masteredCaseKeys: string[] } | undefined,
   preferLocal: boolean,
+  maxMastered = 1800,
 ): { study: Study; masteredCaseKeys: string[] } | undefined {
   if (!local) return remote;
   if (!remote) return local;
@@ -216,7 +239,7 @@ function mergeLaneProgress<Study extends { records: Record<string, { lastReviewe
   const study = { records, dailyGoal: preferLocal ? local.study.dailyGoal : remote.study.dailyGoal } as Study;
   return {
     study,
-    masteredCaseKeys: Array.from(new Set([...remote.masteredCaseKeys, ...local.masteredCaseKeys])).slice(-1800),
+    masteredCaseKeys: Array.from(new Set([...remote.masteredCaseKeys, ...local.masteredCaseKeys])).slice(-maxMastered),
   };
 }
 
@@ -285,6 +308,8 @@ export function mergeCfopCloudStates(local: CfopCloudState, remote: CfopCloudSta
       lastStage: Math.max(local.bldLearningPath.lastStage, remote.bldLearningPath.lastStage),
     },
     customAlgorithms: mergeCustomAlgorithms(normalizeCustomAlgorithms(local.customAlgorithms), normalizeCustomAlgorithms(remote.customAlgorithms), preferLocal),
+    cfop: mergeLaneProgress(local.cfop, remote.cfop, preferLocal),
+    bldStudy: mergeLaneProgress(local.bldStudy, remote.bldStudy, preferLocal, 6000),
     twoByTwo: mergeLaneProgress(local.twoByTwo, remote.twoByTwo, preferLocal),
     pyraminx: mergeLaneProgress(local.pyraminx, remote.pyraminx, preferLocal),
     skewb: mergeLaneProgress(local.skewb, remote.skewb, preferLocal),
@@ -306,6 +331,14 @@ export function applyCfopCloudState(state: CfopCloudState) {
   writeBldProfile(state.bldProfile);
   writeBldLearningPath(state.bldLearningPath);
   if (state.customAlgorithms) writeCustomAlgorithms(normalizeCustomAlgorithms(state.customAlgorithms));
+  if (state.cfop) {
+    writeCfopStudy(state.cfop.study);
+    writeMasteredCfopCaseKeys(new Set(state.cfop.masteredCaseKeys));
+  }
+  if (state.bldStudy) {
+    writeBldStudy(state.bldStudy.study);
+    writeMasteredBldCaseKeys(new Set(state.bldStudy.masteredCaseKeys));
+  }
   if (state.twoByTwo) {
     writeTwoByTwoStudy(state.twoByTwo.study);
     writeMasteredTwoByTwoCaseKeys(new Set(state.twoByTwo.masteredCaseKeys));
@@ -342,4 +375,5 @@ export function applyCfopCloudState(state: CfopCloudState) {
     writeFto2LookL3tStudy(state.l3t2.study);
     writeMasteredFto2LookL3tCaseKeys(new Set(state.l3t2.masteredCaseKeys));
   }
+  window.dispatchEvent(new Event(CFOP_CLOUD_APPLIED_EVENT));
 }

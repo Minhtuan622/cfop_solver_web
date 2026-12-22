@@ -18,7 +18,7 @@ import { DeskLayout, type DeskPanel } from "@/components/common/DeskLayout";
 import { recordMarks } from "@/features/history/lib/recordMarks";
 import { statsScope } from "@/features/history/lib/statsScope";
 import { averagesAt, behindBest } from "@/features/history/lib/averagesAt";
-import { deleteSolveHistory, deleteSolveHistoryMany, tagSolveHistoryMany, setSolvePenalties, setSolveSessions, restoreSolveHistory, exportSolveHistory, exportCstimerSolveHistory, importSolveHistory, importCstimerSolveHistory, isFmcEntry, formatSolveTime, readSolveHistory, type SolveHistoryEntry, type SolvePenalty, updateSolveHistory } from "@/lib/solveHistory";
+import { deleteSolveHistoryMany, tagSolveHistoryMany, setSolvePenalties, setSolveSessions, restoreSolveHistory, exportSolveHistory, exportCstimerSolveHistory, importSolveHistory, importCstimerSolveHistory, isFmcEntry, formatSolveTime, readSolveHistory, type SolveHistoryEntry, type SolvePenalty, updateSolveHistory } from "@/lib/solveHistory";
 import { formatShortSolveTime } from "@/lib/formatShortSolveTime";
 import { EmptyState, IconButton, Switch, pageContainerClass } from "@/components/ui/StudioUI";
 import { Sheet } from "@/components/ui/Sheet";
@@ -60,6 +60,7 @@ import {
   validTimes,
   type HistoryFilter,
 } from "@/features/history";
+import { deleteWithUndo } from "@/features/history/lib/deleteWithUndo";
 import { ListNotice } from "@/features/history/components/ListNotice";
 import { missingFromBackup } from "@/features/history/lib/backup";
 import { readViewState, writeViewState } from "@/features/history/lib/viewState";
@@ -128,9 +129,6 @@ export default function History() {
     onSaved: setEntries,
     invalidSolutionMessage: t("history.invalidSolution"),
   });
-  const [deleteTarget, setDeleteTarget] = useState<SolveHistoryEntry | null>(
-    null
-  );
   const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
   const [bulkTagOpen, setBulkTagOpen] = useState(false);
   const [bulkPenaltyOpen, setBulkPenaltyOpen] = useState(false);
@@ -182,7 +180,8 @@ export default function History() {
   };
   // Rời trang trước khi kịp ghi thì bỏ, để không ghi nhầm vào mục lịch sử của trang mới.
   useEffect(() => () => window.clearTimeout(paneScrollTimer.current), []);
-  const [toolsOpen, setToolsOpen] = useState(false);
+  // Liên kết "Sao lưu và khôi phục" ở Cài đặt mở sẵn bảng có các nút Nhập / Xuất.
+  const [toolsOpen, setToolsOpen] = useState(() => new URLSearchParams(window.location.search).has("backup"));
   // Trên máy tính, ô Chi tiết chỉ dùng cho bố cục tự do; ẩn/hiện chung không áp vào nó.
   const deskLayout = useDeskLayout("history", HISTORY_DESK_PANELS, HISTORY_DESK_DEFAULT, id =>
     id === "detail" ? true : layoutPrefs.isVisible(id)
@@ -247,6 +246,10 @@ export default function History() {
         penalty: entry.penalty === penalty ? "none" : penalty,
       })
     );
+  const removeSolve = (entry: SolveHistoryEntry) => {
+    deleteWithUndo(entry, setEntries, t);
+    setSelectedIds(current => new Set(Array.from(current).filter(id => id !== entry.id)));
+  };
   const lastChecked = useRef<string | null>(null);
   // Bỏ chọn hết thì quên mốc, để Shift sau đó không chọn cả dải cũ.
   useEffect(() => {
@@ -430,7 +433,7 @@ export default function History() {
         setSheetOpen(false);
         editor.open(item);
       }}
-      onDelete={setDeleteTarget}
+      onDelete={removeSolve}
       onReplay={item => void openReplay(item)}
       onAnalyze={openAnalysis}
       peers={filtered}
@@ -677,7 +680,7 @@ export default function History() {
                             onCheck={range => toggleSelected(item.id, range)}
                             onPenalty={updatePenalty}
                             onEdit={item => editor.open(item)}
-                            onDelete={setDeleteTarget}
+                            onDelete={removeSolve}
                             marks={marks.get(item.id)}
                           />
                         ))}
@@ -794,24 +797,6 @@ export default function History() {
       ) : null}
       <SolveEditDialog editor={editor} />
       {replayDialogs}
-      <ConfirmDeleteDialog
-        open={Boolean(deleteTarget)}
-        onOpenChange={open => !open && setDeleteTarget(null)}
-        title={t("history.deleteTitle")}
-        description={t("history.deleteDetail")}
-        confirmLabel={t("history.deleteSolve")}
-        onConfirm={() => {
-          if (deleteTarget) {
-            const removed = deleteTarget;
-            setEntries(deleteSolveHistory(removed.id));
-            setSelectedIds(current => new Set(Array.from(current).filter(id => id !== removed.id)));
-            toast(t("history.deletedToast", { count: 1 }), {
-              action: { label: t("history.undo"), onClick: () => setEntries(restoreSolveHistory([removed])) },
-            });
-          }
-          setDeleteTarget(null);
-        }}
-      />
       <ConfirmDeleteDialog
         open={Boolean(pendingRestore)}
         onOpenChange={open => !open && setPendingRestore(null)}

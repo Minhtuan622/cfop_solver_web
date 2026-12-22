@@ -1,5 +1,6 @@
 import { type ReactNode, useRef } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
+import { keepOpenOnToast } from "./toastLayer";
 import { cn } from "@/lib/utils";
 
 type DialogShellProps = {
@@ -36,6 +37,7 @@ export function Dialog({
           data-testid="dialog-backdrop"
         />
         <DialogPrimitive.Content
+          onInteractOutside={keepOpenOnToast}
           className={cn(
             "animate-sheet-up fixed inset-x-0 bottom-kb z-50 flex max-h-[calc(92dvh-var(--kb-inset))] flex-col overflow-hidden rounded-b-none rounded-t-[1.6rem] bg-surface pb-safe sm:animate-none sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:max-h-[min(88vh,56rem)] sm:w-full sm:max-w-2xl sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-[1.6rem] sm:pb-0",
             dialogClassName

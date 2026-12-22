@@ -79,8 +79,8 @@ export const learnSixWords: Dictionary = {
     "Cycles three wings on the inner slot of an edge and keeps the centres and the other wings",
   ],
   "learn.alg.sixParity": [
-    "Parity OLL 6×6: lật một cạnh đã ghép khi cạnh đó đứng một mình. Tâm và các cạnh ghép khác giữ nguyên",
-    "6×6 OLL parity: flips one paired edge when it is on its own. The centres and the other paired edges stay put",
+    "Parity OLL 6×6: lật một cạnh đã ghép khi cạnh đó đứng một mình. Tâm, hai tầng đầu và các cạnh đã ghép vẫn nguyên; tầng cuối có thể đổi chỗ",
+    "6×6 OLL parity: flips one paired edge when it is on its own. Centres, the first two layers and the paired edges stay intact; the last layer may move around",
   ],
   "learn.p6-intro.title": [
     "6×6 khác 5×5 chỗ nào",

@@ -1,4 +1,5 @@
 import { FilePicker } from "@/components/common/FilePicker";
+import { useStoredStudyReload } from "@/lib/useStoredStudyReload";
 import { downloadJson } from "@/lib/browserDownload";
 import { StatusFeedback } from "@/components/ui/StudioUI";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -80,6 +81,10 @@ export function BldStudyLab({
       live = false;
     };
   }, []);
+  useStoredStudyReload(() => {
+    setStudy(readBldStudy());
+    setMasteredKeys(readMasteredBldCaseKeys());
+  });
   useEffect(() => {
     writeBldStudy(study);
   }, [study]);

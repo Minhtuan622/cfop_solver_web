@@ -44,6 +44,9 @@ test("tạo phiên mới và gộp về Mặc định", async ({ page }) => {
   await page.getByRole("button", { name: "Quản lý phiên" }).click();
   await page.getByLabel("Tạo phiên mới").fill("Buổi sáng");
   await page.getByRole("button", { name: "Tạo", exact: true }).click();
+  // Tạo xong thì bảng Tùy chọn tự đóng để tập tiếp; mở lại để kiểm tra và gộp.
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.getByRole("button", { name: "Tùy chọn", exact: true }).click();
   await expect(phien).toContainText("Buổi sáng");
   await page.getByRole("button", { name: "Quản lý phiên" }).click();
   await page.getByRole("button", { name: "Gộp và xóa phiên" }).click();

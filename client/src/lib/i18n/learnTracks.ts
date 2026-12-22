@@ -317,8 +317,8 @@ export const learnTrackWords: Dictionary = {
     "PLL parity: after OLL two edges need to swap and no 3×3 algorithm can do it. Run the PLL parity algorithm and then solve PLL as usual.",
   ],
   "learn.p4-parity.step3": [
-    "Hai công thức này giữ nguyên các tâm, các cạnh đã ghép và các góc. Chúng dùng nhiều lớp trong (2R, Rw, Lw).",
-    "Both algorithms keep the centres, the paired edges and the corners. They use inner layers (2R, Rw, Lw).",
+    "Hai công thức này giữ nguyên tâm, các cạnh đã ghép và hai tầng đầu; chỉ tầng cuối bị xáo lại. Chúng dùng cả lớp trong (2R, Rw, Lw).",
+    "Both algorithms keep the centres, the paired edges and the first two layers; only the last layer gets rearranged. They use inner layers (2R, Rw, Lw).",
   ],
   "learn.p4-parity.step4": [
     "Muốn tránh parity, học thêm cách ghép cạnh cuối ở bài nâng cao. Tập từng công thức ở trang Ôn tập (loại 4×4).",
@@ -407,14 +407,14 @@ export const learnTrackWords: Dictionary = {
     "When a cycle closes but pieces are still wrong, pick any unsolved piece as a cycle break and carry on. Breaking a cycle is normal, not a mistake.",
   ],
   "learn.p4-bld.step5": [
-    "Parity: nếu số hoán vị góc lẻ, hoặc số hoán vị wing lẻ, một 3-cycle không đủ. Dùng alg parity (đổi hai góc và hai wing) hoặc một lớp trong 2R (chỉ đổi chẵn lẻ wing) trước, rồi mới ghi nhớ.",
-    "Parity: when the corner permutation is odd, or the wing permutation is odd, 3-cycles are not enough. Use the parity algorithm (swaps two corners and two wings) or an inner-layer 2R (flips only the wing parity) first, then memorise.",
+    "Parity: nếu số hoán vị góc lẻ, hoặc số hoán vị wing lẻ, một 3-cycle không đủ. Khi cả hai cùng lẻ thì dùng alg parity (đổi hai góc và ba cặp wing); khi chỉ wing lẻ thì xoay một lớp trong 2R. Làm trước, rồi mới ghi nhớ.",
+    "Parity: when the corner permutation is odd, or the wing permutation is odd, 3-cycles are not enough. If both are odd use the parity algorithm (swaps two corners and three pairs of wings); if only the wings are odd turn an inner 2R layer. Do that first, then memorise.",
   ],
   "learn.p4-bld.step6": [
     "Mở lời giải mẫu: mỗi giai đoạn có một dòng Ghi nhớ liệt kê các cặp ô theo thứ tự thực hiện. Tập đọc dòng đó rồi nhắm mắt làm lại từng 3-cycle.",
     "Open the sample solution: every stage has a Memo line listing the pairs of positions in execution order. Practise reading that line, then redo each 3-cycle with your eyes closed.",
   ],
-  "learn.alg.bldParity": ["Đổi hai góc và hai wing; dùng khi số hoán vị góc lẻ.", "Swaps two corners and two wings; use it when the corner permutation is odd."],
+  "learn.alg.bldParity": ["Đổi hai góc và ba cặp wing; dùng khi số hoán vị góc và số hoán vị wing đều lẻ.", "Swaps two corners and three pairs of wings; use it when both the corner and the wing permutation are odd."],
   "learn.p4-parity-review.title": ["Luyện parity", "Drill parity"],
   "learn.p4-parity-review.summary": ["Học thuộc các công thức OLL parity và PLL parity trong trang Ôn tập.", "Memorise the OLL parity and PLL parity algorithms in the Review page."],
   "learn.p4-parity-review.step1": [

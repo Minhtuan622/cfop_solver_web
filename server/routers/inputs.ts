@@ -21,6 +21,8 @@ export const cloudStateInput = z.object({
   schemaVersion: z.union([z.literal(1), z.literal(2)]).optional(),
   version: z.union([z.literal(1), z.literal(2)]).optional(),
   baseVersion: z.number().int().nonnegative().nullable().optional(),
+  /** Tài khoản mà trang nghĩ mình đang đồng bộ; khác với phiên đăng nhập thì từ chối. */
+  accountId: z.number().int().positive().optional(),
   capturedAt: z.number().int().nonnegative(),
   timer: z.array(z.unknown()).max(MAX_CLOUD_TIMER_ENTRIES + MAX_CLOUD_TIMER_TOMBSTONES),
   sessions: z.array(z.unknown()).max(250).optional(),
@@ -29,6 +31,8 @@ export const cloudStateInput = z.object({
   bldProfile: z.unknown(),
   bldLearningPath: z.unknown(),
   customAlgorithms: z.record(z.string().max(64), z.object({ algorithm: z.string().max(600), updatedAt: z.number().int().nonnegative() })).refine(value => Object.keys(value).length <= 2000, "Too many custom algorithms").optional(),
+  cfop: z.object({ study: z.unknown(), masteredCaseKeys: z.array(z.string().max(120)).max(1800) }).optional(),
+  bldStudy: z.object({ study: z.unknown(), masteredCaseKeys: z.array(z.string().max(120)).max(6000) }).optional(),
   twoByTwo: z.object({ study: z.unknown(), masteredCaseKeys: z.array(z.string().max(120)).max(1800) }).optional(),
   pyraminx: z.object({ study: z.unknown(), masteredCaseKeys: z.array(z.string().max(120)).max(1800) }).optional(),
   skewb: z.object({ study: z.unknown(), masteredCaseKeys: z.array(z.string().max(120)).max(1800) }).optional(),

@@ -1,9 +1,7 @@
+import { readHistoryView, writeHistoryView } from "@/lib/historyViewState";
 import type { HistoryFilter } from "./historyView";
 
-/**
- * Bộ lọc và độ mở của danh sách, cất vào `history.state` của chính mục lịch sử trình duyệt:
- * bấm Quay lại thì thấy đúng chỗ đang xem, còn mở trang mới từ menu vẫn bắt đầu sạch.
- */
+/** Bộ lọc và độ mở của danh sách ở trang Kết quả, giữ lại khi bấm Quay lại. */
 export type HistoryViewState = {
   filter: HistoryFilter;
   dayFilter: string | null;
@@ -15,10 +13,5 @@ export type HistoryViewState = {
 
 const KEY = "cfopHistoryView";
 
-export function readViewState(): Partial<HistoryViewState> {
-  return (window.history.state as Record<string, unknown> | null)?.[KEY] as Partial<HistoryViewState> | undefined ?? {};
-}
-
-export function writeViewState(view: Partial<HistoryViewState>) {
-  window.history.replaceState({ ...(window.history.state as object | null), [KEY]: { ...readViewState(), ...view } }, "");
-}
+export const readViewState = () => readHistoryView<HistoryViewState>(KEY);
+export const writeViewState = (view: Partial<HistoryViewState>) => writeHistoryView<HistoryViewState>(KEY, view);

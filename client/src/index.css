@@ -346,6 +346,8 @@
 
 [data-sonner-toaster] [data-sonner-toast][data-styled="true"] {
   box-shadow: none;
+  /* Bảng đang mở đặt pointer-events: none cho cả trang; thông báo vẫn phải bấm được. */
+  pointer-events: auto;
 }
 
 [data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-button] {
