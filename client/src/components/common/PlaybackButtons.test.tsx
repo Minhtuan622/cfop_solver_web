@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { PlaybackButtons } from "./PlaybackButtons";
 
@@ -11,13 +11,15 @@ const play = () => screen.getByRole<HTMLButtonElement>("button", { name: "Phát"
 describe("PlaybackButtons", () => {
   afterEach(cleanup);
 
-  it("tắt nút Phát khi đã hết lời giải", () => {
-    render(<PlaybackButtons {...props} />);
-    expect(play().disabled).toBe(true);
+  it("hết lời giải thì Phát chạy lại từ đầu", () => {
+    const calls: string[] = [];
+    render(<PlaybackButtons {...props} onRestart={() => calls.push("restart")} onToggle={() => calls.push("toggle")} />);
+    fireEvent.click(play());
+    expect(calls).toEqual(["restart", "toggle"]);
   });
 
-  it("vẫn bấm Phát được khi trang cho xem lại từ đầu", () => {
-    render(<PlaybackButtons {...props} replayAtEnd />);
-    expect(play().disabled).toBe(false);
+  it("tắt nút Phát khi chưa có nước nào", () => {
+    render(<PlaybackButtons {...props} atStart />);
+    expect(play().disabled).toBe(true);
   });
 });

@@ -1,4 +1,4 @@
-import { localeOf } from "@/lib/locale";
+import { formatNumber, localeOf } from "@/lib/locale";
 import { useMemo, useState } from "react";
 import { Select } from "@/components/ui/Select";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -62,7 +62,7 @@ export function SubXTile({ entries, className, onTargetChange }: { entries: Solv
             {" · "}
           </>
         ) : null}
-        {t("history.subx.all", { count: stats.allUnder.toLocaleString(localeOf(language)), seconds: target })}
+        {t("history.subx.all", { count: formatNumber(stats.allUnder, localeOf(language)), seconds: target })}
       </p>
     </section>
   );

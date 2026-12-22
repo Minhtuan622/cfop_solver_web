@@ -35,6 +35,7 @@ const LAST_LAYER_STICKERS: Record<Face, number[]> = {
 };
 const DIMMED_STICKER = "#3f4653";
 
+/** Sơ đồ trải cho mọi khối N×N×N; `state` dài 6·N·N theo thứ tự U R F D L B. */
 export function CubeNet({
   state,
   compact = false,
@@ -42,6 +43,8 @@ export function CubeNet({
   crossColor = "U",
   lastLayerOnly = false,
   whiteTop = false,
+  fit = false,
+  className,
 }: {
   state: string;
   compact?: boolean;
@@ -50,21 +53,27 @@ export function CubeNet({
   lastLayerOnly?: boolean;
   /** Khối dựng từ nước viết theo cách cầm scramble: vẽ U trắng, F xanh. */
   whiteTop?: boolean;
+  /** Thu vừa khung cha theo cả chiều ngang lẫn chiều cao. */
+  fit?: boolean;
+  className?: string;
 }) {
   const { t } = useLanguage();
-  const full = state.length === 54 ? state : SOLVED_STATE;
+  const root = Math.sqrt(state.length / 6);
+  const size = Number.isInteger(root) && root > 1 ? root : 3;
+  const full = size === root ? state : SOLVED_STATE;
+  const cells = size * size;
   const safeState = whiteTop ? wcaLettersToStudio(full) : full;
   return (
     <div
       aria-label={t("common.cubeNet")}
-      className={cn("cube-net", compact && "cube-net--compact")}
+      className={cn("cube-net", compact && "cube-net--compact", fit && "cube-net--fit", size !== 3 && "cube-net--dense", className)}
     >
       {FACE_ORDER.map(face => (
         <div key={face} className={cn("cube-net-face", FACE_GRID[face])}>
           <span className="cube-net-face-label">{face}</span>
-          <div className="cube-net-stickers">
-            {Array.from({ length: 9 }, (_, index) => {
-              const sticker = safeState[FACE_OFFSET[face] + index] ?? "U";
+          <div className="cube-net-stickers" style={size === 3 ? undefined : { gridTemplateColumns: `repeat(${size}, 1fr)` }}>
+            {Array.from({ length: cells }, (_, index) => {
+              const sticker = safeState[FACE_ORDER.indexOf(face) * cells + index] ?? "U";
               const highlighted =
                 inspectCross &&
                 [1, 3, 5, 7].includes(index) &&

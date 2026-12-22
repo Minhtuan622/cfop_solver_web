@@ -1,4 +1,4 @@
-import { localeOf } from "@/lib/locale";
+import { formatDateTime, localeOf } from "@/lib/locale";
 import { CopyStandingsButton } from "./CopyStandingsButton";
 import { ChevronDown } from "@/components/ui/Icon";
 import { Button } from "@/components/ui/Button";
@@ -256,9 +256,7 @@ export function RoomSidebar({
                       reason: entry.reason,
                     })}{" "}
                     ·{" "}
-                    {new Date(entry.createdAt).toLocaleString(
-                      localeOf(language)
-                    )}
+                    {formatDateTime(entry.createdAt, localeOf(language))}
                   </small>
                 </li>
               ))}

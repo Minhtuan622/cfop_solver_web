@@ -1,4 +1,4 @@
-import { localeOf } from "@/lib/locale";
+import { formatDate, localeOf } from "@/lib/locale";
 import { CUBE_COLORS, CUBE_FALLBACK_COLOR } from "@/features/puzzle-3d/lib/cubeColors";
 import { exportPalette, type ExportPalette } from "./exportPalette";
 import { SOLVED_FAST_STATE } from "@/lib/fastCube";
@@ -133,7 +133,7 @@ export function exportAo5Image(
     context.font = "700 19px monospace";
     context.fillStyle = palette.muted;
     context.fillText(
-      new Date(entry.createdAt).toLocaleDateString(dateLocale),
+      formatDate(entry.createdAt, dateLocale),
       152,
       top + 196
     );
@@ -249,7 +249,7 @@ export function exportSolveImage(entry: SolveHistoryEntry, language: "vi" | "en"
   context.fillStyle = palette.muted;
   context.font = "600 22px monospace";
   context.fillText(
-    new Date(entry.createdAt).toLocaleDateString(dateLocale, {
+    formatDate(entry.createdAt, dateLocale, {
       day: "2-digit",
       month: "short",
       year: "numeric",

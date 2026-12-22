@@ -11,11 +11,11 @@ const offenders = (dir: URL): string[] =>
     if (!/\.tsx?$/.test(name) || name.includes(".test.") || name === "lib/locale.ts" || name.startsWith("features/community/") || name === "pages/CommunityProfile.tsx") return [];
     // Hai chỗ này chọn giọng đọc, không phải định dạng.
     if (name === "components/common/SolveTimer.tsx" || name === "features/timer/lib/speech.ts") return [];
-    return /"vi-VN" : "en-|"en-(US|GB)" : "vi-VN"|toLocale(Date|Time)?String\(\)/.test(readFileSync(file, "utf8")) ? [name] : [];
+    return /"vi-VN" : "en-|"en-(US|GB)" : "vi-VN"|\.toLocale(Date|Time)?String\(|new Intl\.(DateTimeFormat|NumberFormat)\([^)]*localeOf/.test(readFileSync(file, "utf8")) ? [name] : [];
   });
 
 describe("ngày giờ và số theo ngôn ngữ đang chọn", () => {
-  it("lấy locale từ lib/locale, không tự chọn hay bỏ trống", () => {
+  it("lấy locale và bộ định dạng dùng lại từ lib/locale", () => {
     expect(offenders(src)).toEqual([]);
   });
 });

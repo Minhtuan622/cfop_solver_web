@@ -1,4 +1,4 @@
-import { localeOf } from "@/lib/locale";
+import { formatDateTime, formatNumber, localeOf } from "@/lib/locale";
 import { CheckCircleFill } from "@/components/ui/Icon";
 import { Button } from "@/components/ui/Button";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -48,14 +48,14 @@ export function ProfileSyncCard({
               : t("profile.syncChecking")}
           </span>
           {updatedAt
-                        ? ` · ${new Date(updatedAt).toLocaleString(locale)}`
+                        ? ` · ${formatDateTime(updatedAt, locale)}`
             : ` · ${t("profile.syncNeverSaved")}`}
         </p>
         {localSolves !== undefined ? (
           <p className="-mt-2 mb-4 text-xs text-muted">
             {t("profile.syncCounts", {
-              cloud: cloudSolves === null || cloudSolves === undefined ? "—" : cloudSolves.toLocaleString(locale),
-              local: localSolves.toLocaleString(locale),
+              cloud: cloudSolves === null || cloudSolves === undefined ? "—" : formatNumber(cloudSolves, locale),
+              local: formatNumber(localSolves, locale),
             })}
           </p>
         ) : null}

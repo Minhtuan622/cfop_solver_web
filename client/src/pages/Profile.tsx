@@ -1,4 +1,4 @@
-import { localeOf } from "@/lib/locale";
+import { formatTime, localeOf } from "@/lib/locale";
 import type { PageLayoutOptions } from "@/components/common/PageOptions";
 import { StatusFeedback } from "@/components/ui/StudioFeedback";
 import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
@@ -181,7 +181,7 @@ export default function Profile() {
       await queryClient.invalidateQueries(trpc.cfopAccount.cloudState.get.queryFilter());
       setMessage(
         t("profile.syncDone", {
-          time: new Date(result.updatedAt).toLocaleTimeString(locale),
+          time: formatTime(result.updatedAt, locale),
         })
       );
     },

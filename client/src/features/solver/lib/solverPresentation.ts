@@ -48,7 +48,7 @@ export function lastLayerCaseLabel(caseId: string | null | undefined) {
   if (!caseId) return null;
   if (caseId.includes("/")) {
     const [oll, pll] = caseId.split("/");
-    if (oll && pll) return `OLL ${oll} · PLL ${pll}`;
+    if (oll && pll) return `OLL ${oll} · PLL ${pll === "solved" ? "skip" : pll}`;
   }
   return caseId;
 }

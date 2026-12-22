@@ -1,5 +1,5 @@
 import { formatSolveTime } from "@/lib/solveHistory";
-import { localeOf } from "@/lib/locale";
+import { formatDate, localeOf } from "@/lib/locale";
 import { Trash2 } from "@/components/ui/Icon";
 import { PenaltyBadge } from "@/components/ui/Badge";
 import { IconButton, StatTile } from "@/components/ui/StudioUI";
@@ -67,7 +67,7 @@ export function PlayHistoryPanel({
                   {t("play.movesLabel", { count: entry.moves })}
                 </span>
                 <span className="ml-auto text-xs text-muted">
-                  {new Date(entry.createdAt).toLocaleDateString(localeOf(language))}
+                  {formatDate(entry.createdAt, localeOf(language))}
                 </span>
                 <IconButton
                   label={t("play.deleteSolve")}

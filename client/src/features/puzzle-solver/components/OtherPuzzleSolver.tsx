@@ -361,8 +361,6 @@ export function OtherPuzzleSolver({
           playing={playback.playing}
           playbackSpeed={playback.playbackSpeed}
           onTogglePlay={() => {
-            if (!playback.playing && cursor >= moves.length)
-              playback.selectCursor(0, "reset");
             playback.setPlaying(!playback.playing);
           }}
           onStep={delta => playback.selectCursor(cursor + delta, "step")}

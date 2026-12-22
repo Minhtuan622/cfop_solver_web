@@ -1,3 +1,4 @@
+import { formatNumber } from "@/lib/locale";
 import type { inferRouterOutputs } from "@trpc/server";
 import type { AppRouter } from "../../../../../server/routers";
 import { localDate } from "./myCompetitions";
@@ -50,7 +51,7 @@ export function podiumRows(round: ResultRound): ResultRow[] {
 
 export function distanceLabel(km: number | null): string | null {
   if (km === null) return null;
-  return km < 1 ? "<1 km" : `${km.toLocaleString("en-US")} km`;
+  return km < 1 ? "<1 km" : `${formatNumber(km, "en-US")} km`;
 }
 
 const DELEGATE_RANK: Record<string, number> = {

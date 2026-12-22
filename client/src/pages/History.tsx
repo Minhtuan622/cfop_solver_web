@@ -1,5 +1,5 @@
 import { copyText } from "@/lib/copyText";
-import { localeOf } from "@/lib/locale";
+import { formatDate, formatNumber, localeOf } from "@/lib/locale";
 import { toast } from "sonner";
 import { SOLVE_HISTORY_RESTORED_EVENT } from "@/lib/solveHistoryEvents";
 import { Copy, Download, FileDown, FileUp, Flag, Layers, Tag, Trash2 } from "@/components/ui/Icon";
@@ -202,7 +202,7 @@ export default function History() {
     const now = Date.now();
     if (isSameDay(time, now)) return t("history.today");
     if (isSameDay(time, now - 86_400_000)) return t("history.yesterday");
-    return new Date(time).toLocaleDateString(localeOf(language), {
+    return formatDate(time, localeOf(language), {
       day: "2-digit",
       month: "2-digit",
       year: "numeric",
@@ -543,7 +543,7 @@ export default function History() {
           <OptionsRow icon={<FileDown aria-hidden="true" />} label={t("history.exportCstimer")} onClick={() => { setToolsOpen(false); onExportCstimer(); }} />
           <OptionsRow icon={<Download aria-hidden="true" />} label={selectedIds.size ? t("history.exportCsvSelected", { count: exportedEntries.length }) : filtered.length < entries.length ? t("history.exportCsvFiltered", { count: filtered.length }) : t("history.exportCsv")} onClick={() => { setToolsOpen(false); exportCsv(); }} />
           <p className="m-0 px-1 text-xs text-muted">
-            {t("history.storageNote", { count: entries.length.toLocaleString(numberLocale), limit: SOLVE_HISTORY_LIMIT.toLocaleString(numberLocale) })}
+            {t("history.storageNote", { count: formatNumber(entries.length, numberLocale), limit: formatNumber(SOLVE_HISTORY_LIMIT, numberLocale) })}
           </p>
           {entries.length >= SOLVE_HISTORY_LIMIT * 0.9 ? (
             <p className="m-0 px-1 text-xs text-warning">{t("history.storageNearLimit")}</p>
