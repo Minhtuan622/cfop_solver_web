@@ -1,4 +1,5 @@
 import { toast } from "sonner";
+import { SOLVE_HISTORY_RESTORED_EVENT } from "@/lib/solveHistoryEvents";
 import { Download, FileDown, FileUp, Flag, Tag, Trash2 } from "@/components/ui/Icon";
 import { BulkTagDialog } from "@/features/history/components/BulkTagDialog";
 import { BulkPenaltyDialog } from "@/features/history/components/BulkPenaltyDialog";
@@ -101,6 +102,12 @@ export default function History() {
   useEffect(() => {
     if (cloudVersion > 0) setEntries(readSolveHistory());
   }, [cloudVersion]);
+  // Hoàn tác xoá bấm từ thông báo của trang khác: đọc lại để lượt khôi phục hiện ra.
+  useEffect(() => {
+    const onRestored = () => setEntries(readSolveHistory());
+    window.addEventListener(SOLVE_HISTORY_RESTORED_EVENT, onRestored);
+    return () => window.removeEventListener(SOLVE_HISTORY_RESTORED_EVENT, onRestored);
+  }, []);
   const [filter, setFilter] = useState<HistoryFilter>({
     query: "",
     tag: "all",
@@ -727,8 +734,14 @@ export default function History() {
         tags={tags}
         onClose={() => setBulkTagOpen(false)}
         onConfirm={tag => {
-          setEntries(tagSolveHistoryMany(selectedIds, tag));
-          toast(t("history.bulkTag.done", { count: selectedIds.size, tag }));
+          const result = tagSolveHistoryMany(selectedIds, tag);
+          setEntries(result.entries);
+          const skipped = selectedIds.size - result.updated;
+          toast(
+            skipped > 0
+              ? t("history.bulkTag.partial", { count: result.updated, tag, skipped })
+              : t("history.bulkTag.done", { count: result.updated, tag })
+          );
         }}
       />
       <ConfirmDeleteDialog

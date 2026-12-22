@@ -104,6 +104,11 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 ## Đợt 27 (#390, 22/12)
 - Kết quả: chọn nhiều lượt rồi gắn tag cho tất cả cùng lúc.
 
+## Sửa lỗi sau đợt 27 (#392, 22/12)
+- Bấm Hoàn tác sau khi đã chuyển sang trang khác giờ hiện lại lượt vừa khôi phục ngay trên trang đang mở.
+- Lời chúc đủ mục tiêu ngày không còn hiện nhầm ở lượt đầu tiên sau nửa đêm khi trang mở từ hôm trước.
+- Gắn tag nhiều lượt: thông báo chỉ đếm các lượt thật sự được gắn, báo riêng số lượt đã có tag đó hoặc đủ 12 tag.
+
 ## Đợt 28 (#393, 22/12)
 - Kết quả: chọn nhiều lượt rồi đổi phạt OK, +2 hoặc DNF cho tất cả, có Hoàn tác (+2 không áp vào lượt FMC).
 - Kết quả: file CSV xuất ra có thêm cột ao5 và ao12 tại thời điểm của từng lượt.
