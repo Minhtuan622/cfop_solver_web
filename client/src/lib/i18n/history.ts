@@ -172,6 +172,7 @@ export const historyWords: Dictionary = {
   "history.today": ["Hôm nay", "Today"],
   "history.yesterday": ["Hôm qua", "Yesterday"],
   "history.groupSummary": ["{count} lượt · tốt nhất {best}", "{count} solves · best {best}"],
+  "history.groupCount": ["{count} lượt", "{count} solves"],
   "history.detail.title": ["Chi tiết lượt giải", "Solve details"],
   "history.detail.empty": ["Chọn một lượt giải để xem chi tiết.", "Select a solve to see its details."],
   "history.detail.replay": ["Xem lại 3D", "Replay in 3D"],

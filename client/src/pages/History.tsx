@@ -463,10 +463,12 @@ export default function History() {
                       <h3 className="mb-1 mt-4 flex flex-wrap items-baseline justify-between gap-x-3 px-3 text-xs font-semibold text-muted">
                         <span>{groupLabel(group.createdAt)}</span>
                         <span className="font-normal normal-case tracking-normal">
-                          {t("history.groupSummary", {
-                            count: group.entries.length,
-                            best: group.best === null ? "—" : formatSolveTime(group.best),
-                          })}
+                          {group.mixed
+                            ? t("history.groupCount", { count: group.entries.length })
+                            : t("history.groupSummary", {
+                                count: group.entries.length,
+                                best: group.best === null ? "—" : formatSolveTime(group.best),
+                              })}
                         </span>
                       </h3>
                       <ul className="m-0 list-none p-0">
