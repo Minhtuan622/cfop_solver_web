@@ -10,6 +10,7 @@ import {
 import { useStudyShortcuts } from "../gradeSupport";
 import { GradeButtons } from "./GradeButtons";
 import { CaseStatsLine } from "./CaseStatsLine";
+import { AlgorithmBlock } from "./AlgorithmBlock";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { formatTimerReadout } from "@/lib/solveHistory";
 import { Button } from "@/components/ui/Button";
@@ -181,9 +182,7 @@ export function CasePracticePanel<Case extends { name: string; algorithm: string
             </div>
 
             {showAlgorithm ? (
-              <pre className="mt-4 rounded-xl bg-surface-2 p-4 font-mono text-wrap">
-                {activeCase.algorithm}
-              </pre>
+              <AlgorithmBlock key={activeCase.algorithm} algorithm={activeCase.algorithm} className="mt-4" />
             ) : null}
             {caseScramble ? <CaseScrambleRow {...caseScramble} /> : null}
           </div>
