@@ -140,3 +140,10 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Kết quả: chi tiết lượt giải cho biết chậm hơn PB bao nhiêu, hoặc đó chính là PB.
 - Kết quả: bấm Esc để bỏ chọn các lượt đang chọn.
 - Hồ sơ: bảng PB từng loại Rubik ghi ngày lập PB.
+
+## Đợt 49 (#404, 22/12)
+- Hồ sơ: bảng PB không còn lấy nhầm số nước FMC hay kết quả nhiều khối làm thời gian, và ngày PB là lần lập đầu tiên.
+- Kết quả: không còn hiện "Chậm hơn PB 0.00".
+- Kết quả: sau khi bỏ chọn hết, giữ Shift không còn chọn nhầm cả dải cũ.
+- Trang chủ: thời gian dài thì số liệu xếp hai hàng gọn trên điện thoại.
+- Điện thoại rất hẹp: thanh điều hướng dưới không còn bị cắt mất mục "Thêm".

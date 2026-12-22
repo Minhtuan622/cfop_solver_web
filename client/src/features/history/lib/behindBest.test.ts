@@ -12,5 +12,7 @@ describe("behindBest", () => {
     expect(behindBest(entries, item)).toBe(3_000);
     expect(behindBest(entries, entries[1])).toBe(0);
     expect(behindBest(entries, entries[2])).toBeNull();
+    const near = solve("e", 10_009);
+    expect(behindBest([near, solve("f", 10_001)], near)).toBe(0);
   });
 });

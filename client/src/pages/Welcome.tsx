@@ -215,7 +215,13 @@ export default function Welcome() {
           <p className="m-0 mb-1 text-xs font-semibold text-muted lg:landscape:mt-8 short:mt-4">{timerEventLabel(stats.event, language)}</p>
         ) : null}
         {!showStats ? null : statItems.length ? (
-          <dl className="grid lg:landscape:mt-8 short:mt-4 max-w-lg auto-cols-fr grid-flow-col gap-4 sm:gap-8 sm:portrait:gap-6">
+          <dl
+            className={cn(
+              "max-w-lg gap-x-4 gap-y-3 lg:landscape:mt-8 short:mt-4 sm:gap-8 sm:portrait:gap-6",
+              // Số dài (thời gian từ 1 phút) thì xếp 2×2 thay vì để một ô rớt xuống một mình.
+              statItems.some(item => String(item.value ?? "").length > 7) ? "grid grid-cols-2" : "flex flex-wrap justify-between sm:justify-start"
+            )}
+          >
             {statItems.map(item => (
               <div key={item.label}>
                 <dt className="text-xs font-semibold text-muted">{item.label}</dt>

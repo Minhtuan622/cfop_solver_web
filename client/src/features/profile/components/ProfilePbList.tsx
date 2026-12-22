@@ -18,10 +18,13 @@ export function ProfilePbList({
   const { t, language } = useLanguage();
   const best = new Map<TimerEventId, { time: number; at: number }>();
   for (const entry of entries) {
-    const time = effectiveTime(entry);
+    // Số nước FMC và điểm nhiều khối không phải thời gian.
+    const time = isFmcEntry(entry) || entry.multiBlind ? null : effectiveTime(entry);
     if (time === null) continue;
     const id = normalizeTimerEventId(entry.eventId);
-    if (time < (best.get(id)?.time ?? Infinity)) best.set(id, { time, at: entry.createdAt });
+    const current = best.get(id);
+    // Lặp lại đúng PB thì ngày vẫn là ngày lập đầu tiên.
+    if (!current || time < current.time || (time === current.time && entry.createdAt < current.at)) best.set(id, { time, at: entry.createdAt });
   }
   const totalMs = entries.reduce((sum, entry) => sum + (isFmcEntry(entry) ? 0 : entry.elapsedMs), 0);
   const hours = Math.floor(totalMs / 3_600_000);

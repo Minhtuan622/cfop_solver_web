@@ -52,5 +52,6 @@ export function behindBest(entries: readonly SolveHistoryEntry[], item: SolveHis
     const other = effectiveTime(entry);
     if (other !== null && other < best) best = other;
   }
-  return time - best;
+  // Cắt về phần trăm giây như số đang hiện, để không ra "chậm hơn 0.00".
+  return (Math.floor(time / 10) - Math.floor(best / 10)) * 10;
 }

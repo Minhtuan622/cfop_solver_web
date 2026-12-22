@@ -235,6 +235,10 @@ export default function History() {
       })
     );
   const lastChecked = useRef<string | null>(null);
+  // Bỏ chọn hết thì quên mốc, để Shift sau đó không chọn cả dải cũ.
+  useEffect(() => {
+    if (!hasSelection) lastChecked.current = null;
+  }, [hasSelection]);
   const toggleSelected = (id: string, range = false) => {
     const from = range ? listed.findIndex(entry => entry.id === lastChecked.current) : -1;
     const to = listed.findIndex(entry => entry.id === id);
