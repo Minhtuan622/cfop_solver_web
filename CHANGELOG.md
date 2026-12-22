@@ -131,3 +131,32 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Kết quả: chuyển các lượt đã chọn sang một phiên, có Hoàn tác.
 - Kết quả: đang chọn lượt nào thì Xuất CSV chỉ xuất các lượt đó.
 - Kết quả: nút Sao chép trong chi tiết lượt giải, chép thời gian kèm scramble.
+
+## Đợt 32 (#394, 22/12)
+- Thử thách ngày: nội dung đã giải hôm nay có dấu ✓, kèm dòng "đã giải mấy/13 nội dung".
+- Thử thách ngày: lượt chưa nộp được giữ lại khi đổi nội dung hay tải lại trang (trước đây mất và giải lại được).
+- Thử thách ngày: nút "Chép kết quả" để gửi thời gian kèm scramble cho bạn bè.
+- Phòng thi: giải xong được chọn OK, +2 hoặc DNF rồi mới nộp (trước đây nộp ngay); nếu scramble mới mở trước khi bấm nộp thì lượt đó tự được nộp.
+- Phòng thi: nộp xong thấy tên những người còn chưa nộp.
+- Phòng thi: nút "Chép bảng điểm".
+
+## Đợt 36 (#394, 22/12)
+- Thử thách ngày: mở lại đúng nội dung bạn chọn lần trước, không luôn về 3x3.
+- Phòng thi: form tạo phòng nhớ nội dung, thể thức và số người lần trước.
+- Phòng thi: dán cả link mời vào ô mã phòng cũng được.
+- Phòng thi: phòng kết thúc hiện bảng kết quả chung cuộc ngay giữa trang (trên điện thoại không còn phải mở ngăn bảng điểm).
+
+## Đợt 40 (#394, 22/12)
+- Thử thách ngày và Phòng thi: trên máy tính bấm phím 1, 2, 3 để chọn OK, +2, DNF cho lượt vừa giải.
+- Thử thách ngày: bảng xếp hạng ngày cho biết bạn cách người đứng đầu bao nhiêu giây.
+- Phòng thi: phòng chưa bắt đầu có nút "Gửi link mời".
+
+## Đợt 44 (#394, 22/12)
+- Phòng thi MBLD: tải lại trang không còn mất lượt đang chờ nhập số khối (trước đây mất và giải lại được).
+- Phòng thi: nhấn Enter để gửi tin trong chat, Shift+Enter để xuống dòng.
+- Sảnh Thi đấu: danh sách "phòng của bạn" chỉ hiện phòng đang thi và 5 phòng gần nhất, bấm để xem hết.
+
+## Đợt 48 (#394, 22/12)
+- Phòng thi: nộp xong thấy ngay thời gian lượt này của những người đã nộp, nhanh xếp trước.
+- Thử thách ngày: giải xong có nút "Luyện lại scramble này".
+- Thử thách ngày: bảng ngày cho biết bạn nhanh hơn bao nhiêu phần trăm người đã giải (khi có từ 4 người).

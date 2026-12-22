@@ -7,6 +7,7 @@ import {
   finishCompetitionRoom,
   finishCompetitionRound,
   getCompetitionActiveRound,
+  getCompetitionRound,
   listCompetitionMembers,
   listCompetitionResults,
   startCompetitionRound,
@@ -148,13 +149,18 @@ export const roundProcedures = {
           code: "BAD_REQUEST",
           message: "Phòng chưa có lượt thi đấu đang mở.",
         });
-      if (activeRound.id !== input.roundId)
+      // Nhận cả lượt liền trước: người giải xong chưa kịp nộp thì scramble mới đã mở.
+      const round =
+        activeRound.id === input.roundId
+          ? activeRound
+          : await getCompetitionRound(room.id, activeRound.sequence - 1);
+      if (round?.id !== input.roundId)
         throw new TRPCError({
           code: "CONFLICT",
           message:
             "Lượt thi đấu đã chuyển. Hãy đồng bộ lại phòng trước khi nộp kết quả.",
         });
-      if (await findCompetitionResult(activeRound.id, ctx.cfopAccount.id))
+      if (await findCompetitionResult(round.id, ctx.cfopAccount.id))
         throw new TRPCError({
           code: "CONFLICT",
           message: "Bạn đã nộp kết quả cho lượt này.",
@@ -190,11 +196,11 @@ export const roundProcedures = {
         eventId: room.eventId,
         elapsedMs: input.elapsedMs,
         inspectionMs: input.inspectionMs,
-        roundStartedAt: activeRound.startedAt,
+        roundStartedAt: round.startedAt,
         previousElapsedMs: earlier.map(result => result.elapsedMs),
       });
       await submitCompetitionResult({
-        roundId: activeRound.id,
+        roundId: round.id,
         flags: serializeIntegrityFlags(flags),
         accountId: ctx.cfopAccount.id,
         elapsedMs: input.elapsedMs,
@@ -209,7 +215,7 @@ export const roundProcedures = {
           : {}),
       });
       const roundLimit = competitionRoundLimit(room.format, room.eventId);
-      if (roundLimit !== null && activeRound.sequence >= roundLimit) {
+      if (roundLimit !== null && round.id === activeRound.id && activeRound.sequence >= roundLimit) {
         const [members, results] = await Promise.all([
           listCompetitionMembers(room.id),
           listCompetitionResults(room.id),

@@ -101,3 +101,14 @@ describe("RoomLobby", () => {
     expect(free.onFormatChange).toHaveBeenCalledWith("ao5");
   });
 });
+
+describe("RoomLobby nhiều phòng", () => {
+  it("chỉ hiện 5 phòng đầu và phòng đang thi, bấm để xem hết", () => {
+    const myRooms = Array.from({ length: 8 }, (_, index) => ({ id: index + 1, code: `R${index}`, name: `Phòng ${index}`, eventId: "333", status: (index === 7 ? "active" : "finished") as "active" | "finished", format: "ao5" }));
+    view({ ...base(), myRooms });
+    expect(screen.queryByText("Phòng 5")).toBeNull();
+    expect(screen.getByText("Phòng 7")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Xem thêm 2 phòng" }));
+    expect(screen.getByText("Phòng 5")).toBeInTheDocument();
+  });
+});

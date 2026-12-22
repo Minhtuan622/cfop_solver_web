@@ -109,6 +109,7 @@ test("đăng ký, đồng bộ và hoàn tất lượt thi trong phòng bằng d
   await page.keyboard.up("Space");
   await page.waitForTimeout(80);
   await page.keyboard.press("Space");
+  await page.getByRole("button", { name: "Nộp kết quả" }).click();
   await expect.poll(state.solveWasSubmitted).toBe(true);
   await expect(page.getByText("Đã nộp:", { exact: false })).toBeVisible();
   expect(errors).toEqual([]);
