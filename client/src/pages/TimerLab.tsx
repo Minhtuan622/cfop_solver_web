@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils";
+import { SOLVE_HISTORY_LIMIT } from "@shared/solveHistoryLimits";
 import { PageOptions, type PageLayoutOptions } from "@/components/common/PageOptions";
 import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
 import { pageContainerClass } from "@/components/ui/StudioUI";
@@ -484,7 +485,7 @@ export default function TimerLab() {
     announceRecords(records);
     // Lượt luyện tập (chỉ cross, chỉ F2L...) có trộn riêng nên không tính là PB thật.
     shareRecords(eventId, statEntries.length, records, item.tags.length > 0);
-    setEntries(previous => [item, ...previous].slice(0, 500));
+    setEntries(previous => [item, ...previous].slice(0, SOLVE_HISTORY_LIMIT));
     void nextScramble(false);
   };
   const saveFmc = (submission: FmcSubmission) => {
@@ -504,7 +505,7 @@ export default function TimerLab() {
       ...(activeSessionId !== DEFAULT_SESSION_ID ? { sessionId: activeSessionId } : {}),
     });
     announceRecords(detectPersonalRecords(statEntries, item));
-    setEntries(previous => [item, ...previous].slice(0, 500));
+    setEntries(previous => [item, ...previous].slice(0, SOLVE_HISTORY_LIMIT));
   };
   const saveMultiBlind = () => {
     if (!pendingMultiBlind || !multiBlindReady) return;
@@ -532,7 +533,7 @@ export default function TimerLab() {
       ...(activeSessionId !== DEFAULT_SESSION_ID ? { sessionId: activeSessionId } : {}),
     });
     announceRecords(detectPersonalRecords(statEntries, item));
-    setEntries(previous => [item, ...previous].slice(0, 500));
+    setEntries(previous => [item, ...previous].slice(0, SOLVE_HISTORY_LIMIT));
     setPendingMultiBlind(null);
     void nextScramble(false);
   };
