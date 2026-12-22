@@ -458,3 +458,6 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 
 ## Đợt 99 (#432, 22/12)
 - Bài học: vài câu tả việc giải BLD là "bịt mắt" đổi thành "giải BLD"; tiêu đề "Định hướng góc" ghi rõ góc vàng như bản tiếng Anh.
+
+## Đợt 103 (#433, 22/12)
+- Học, Thư viện, Luyện: soát trợ năng (tương phản sáng và tối, tên cho trình đọc màn hình, nút đủ 44px) không thấy lỗi; thêm test trình duyệt để giữ như vậy.
