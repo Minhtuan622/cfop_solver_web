@@ -472,6 +472,12 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 
 - Trang Luyện ghi nhớ BLD: máy tính đưa tiêu đề sang cột trái nên thấy ngay bảng tô và nút "Tạo ghi nhớ 3-Style"; điện thoại bỏ tiêu đề lớn, nút chính nằm ngay dưới bảng tô.
 
+## Đợt 132 (22/12)
+
+- Cỡ chữ lớn: ô ở trang chủ, thanh tab điện thoại và thanh menu máy tính không còn bị cắt hay đè nhau; ô "Vào bằng mã", hàng cài đặt và trang Ôn tập tự xuống dòng khi hết chỗ.
+- Nền tối và độ tương phản: chú thích đầu trang giải WCA và nhãn vòng ở trang trực tiếp đậm hơn.
+- Phân tích video: bỏ hai ô chọn file ẩn mà trình đọc màn hình đọc ra không có tên.
+
 ## Đợt 93 (22/12)
 
 - Giải Rubik, bước Nhập khối trên máy tính: bảng tô bên trái, nút "Giải khối của tôi" và các nút phụ ở cột phải nên không phải cuộn.
@@ -522,12 +528,6 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 
 ## Đợt 131 (#455, 22/12)
 - Gom code khung luyện case của Pyraminx, Skewb, Roux, 4×4, 5×5, Square-1 và phần tải file tiến độ về một chỗ chung (giao diện không đổi).
-
-## Đợt 132 (22/12)
-
-- Cỡ chữ lớn: ô ở trang chủ, thanh tab điện thoại và thanh menu máy tính không còn bị cắt hay đè nhau; ô "Vào bằng mã", hàng cài đặt và trang Ôn tập tự xuống dòng khi hết chỗ.
-- Nền tối và độ tương phản: chú thích đầu trang giải WCA và nhãn vòng ở trang trực tiếp đậm hơn.
-- Phân tích video: bỏ hai ô chọn file ẩn mà trình đọc màn hình đọc ra không có tên.
 
 ## Đợt 139 (22/12)
 
