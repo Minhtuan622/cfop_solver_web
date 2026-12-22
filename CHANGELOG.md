@@ -642,3 +642,10 @@ Soát lỗi Safari trên iPhone bằng cách đọc mã (chưa thử trên Safar
 - Tiếng nhắc 8 và 12 giây, máy đếm nhịp và nhạc thắng phòng không còn bị Safari chặn: cả web dùng chung một bộ phát, mở ngay khi bạn chạm.
 - Xoay ngang điện thoại có tai thỏ: nội dung, thanh điều hướng và bảng điểm phòng không còn chui vào dưới tai thỏ.
 - Trang ngắn trên iPhone không còn cuộn thừa một đoạn bằng thanh địa chỉ.
+
+## Đợt 168 (22/12)
+
+- Thử thách ngày: khi hôm nay chưa giải, kết quả lần gần nhất ("Hôm qua 14.20") hiện ngay trên đồng hồ đếm ngược. Ô chọn "Hôm nay" không còn bị xuống dòng trên điện thoại.
+- Giải WCA đang diễn ra: trang giải mở thẳng Lịch thi thay vì mục Kết quả còn trống. Nút thêm vào lịch ngắn lại để không tràn mép trên điện thoại. Ô chọn vòng ở bảng trực tiếp trên máy tính rộng hơn để không gãy hai dòng.
+- Phần WCA chỉ được thử bằng dữ liệu mẫu, chưa thử với dữ liệu thật của WCA.
+
