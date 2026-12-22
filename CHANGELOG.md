@@ -557,3 +557,7 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 
 ## Đợt 139 (#463, 22/12)
 - Ngày, giờ và số theo đúng ngôn ngữ đang chọn trên web (trước vài chỗ theo ngôn ngữ của máy), bản tiếng Anh dùng một kiểu viết ngày.
+
+
+## Đợt 143 (22/12)
+- Rubik ảo (kể cả giải có giờ), Hoa văn, khối xem thử FMC và khối luyện ghi nhớ BLD cầm U trắng, F xanh lá như lúc scramble (trước đó vàng ở trên).
