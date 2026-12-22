@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Trash2 } from "@/components/ui/Icon";
 import { Button, buttonClass } from "@/components/ui/Button";
 import {
@@ -18,6 +19,7 @@ export function ConfirmDeleteDialog({
   description,
   confirmLabel,
   onConfirm,
+  confirmIcon = <Trash2 className="text-base" />,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -25,6 +27,7 @@ export function ConfirmDeleteDialog({
   description: string;
   confirmLabel: string;
   onConfirm: () => void;
+  confirmIcon?: ReactNode;
 }) {
   const { t } = useLanguage();
   return (
@@ -47,7 +50,7 @@ export function ConfirmDeleteDialog({
           </Button>
           <IconButton
             label={confirmLabel}
-            icon={<Trash2 className="text-base" />}
+            icon={confirmIcon}
             className={`${buttonClass("secondary", "md")}`}
             onClick={onConfirm}
           />

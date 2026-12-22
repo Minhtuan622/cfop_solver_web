@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { translate, type Language, type WordParams } from "@/lib/i18n";
+import { loadLanguage, translate, type Language, type WordParams } from "@/lib/i18n";
 
 export type { Language };
 
@@ -46,7 +46,8 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       vi: language === "vi",
       setLanguage: (next: Language) => {
         localStorage.setItem(STORAGE_KEY, next);
-        setLanguageState(next);
+        // Mất mạng khi chưa lưu sẵn bảng chữ kia thì giữ nguyên, lần mở sau đã chọn đúng.
+        void loadLanguage(next).then(() => setLanguageState(next), () => undefined);
       },
       t: (key: string, params?: WordParams) => translate(language, key, params),
     }),

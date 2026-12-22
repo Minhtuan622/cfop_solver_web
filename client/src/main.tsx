@@ -16,6 +16,8 @@ import { createRoot } from "react-dom/client";
 import type { ComponentType, ReactElement } from "react";
 import superjson from "superjson";
 import App from "./App";
+import { initialLanguage } from "@/contexts/LanguageContext";
+import { loadLanguage } from "@/lib/i18n";
 import "sonner/dist/styles.css";
 import "./index.css";
 import "./styles/cube.css";
@@ -110,6 +112,9 @@ async function renderApp() {
       </DevSupport>
     );
   }
+
+  // Có chữ rồi mới vẽ, để màn hình đầu không nháy tên khoá. Tải hỏng thì installStaleBuildReload lo.
+  await loadLanguage(initialLanguage()).catch(() => undefined);
 
   createRoot(document.getElementById("root")!).render(
     <TRPCProvider trpcClient={trpcClient} queryClient={queryClient}>
