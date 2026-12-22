@@ -182,3 +182,25 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Bấm giờ: đang mở hộp chi tiết hay bảng Tùy chọn thì phím cách, Enter không còn khởi động đồng hồ ở phía sau.
 - Nút "COPY" trong Tùy chọn đổi thành "Chép scramble" và báo khi đã chép.
 - Chép scramble chạy được cả trong trình duyệt của Zalo, Facebook.
+
+## Đợt 37 (#404, 22/12)
+- Kết quả: chọn từ hai lượt cùng loại Rubik thì hiện trung bình và lượt tốt nhất của chúng.
+- Kết quả: giữ Shift bấm ô chọn thứ hai để chọn cả dải.
+- Hồ sơ: bảng PB từng loại Rubik, bấm vào một loại để xem số liệu loại đó.
+
+## Đợt 41 (#404, 22/12)
+- Kết quả: sao chép các lượt đã chọn thành danh sách chữ kèm trung bình để dán cho bạn bè.
+- Trang chủ: hiện số lượt hôm nay, kèm mục tiêu ngày nếu đã đặt.
+- Hồ sơ: dưới bảng PB có tổng số lượt và tổng thời gian giải.
+
+## Đợt 45 (#404, 22/12)
+- Kết quả: chi tiết lượt giải cho biết chậm hơn PB bao nhiêu, hoặc đó chính là PB.
+- Kết quả: bấm Esc để bỏ chọn các lượt đang chọn.
+- Hồ sơ: bảng PB từng loại Rubik ghi ngày lập PB.
+
+## Đợt 49 (#404, 22/12)
+- Hồ sơ: bảng PB không còn lấy nhầm số nước FMC hay kết quả nhiều khối làm thời gian, và ngày PB là lần lập đầu tiên.
+- Kết quả: không còn hiện "Chậm hơn PB 0.00".
+- Kết quả: sau khi bỏ chọn hết, giữ Shift không còn chọn nhầm cả dải cũ.
+- Trang chủ: thời gian dài thì số liệu xếp hai hàng gọn trên điện thoại.
+- Điện thoại rất hẹp: thanh điều hướng dưới không còn bị cắt mất mục "Thêm".
