@@ -490,3 +490,9 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 
 - Phòng đang chờ: mã phòng và tên người đã vào hiện to giữa trang, ngay trên nút Bắt đầu lượt.
 - Phòng đã kết thúc: người thắng cùng thời gian hiện to phía trên bảng chung cuộc.
+
+## Đợt 103 (#433, 22/12)
+- Học, Thư viện, Luyện: soát trợ năng (tương phản sáng và tối, tên cho trình đọc màn hình, nút đủ 44px) không thấy lỗi; thêm test trình duyệt để giữ như vậy.
+
+## Đợt 111 (#441, 22/12)
+- Thẻ luyện trong Thư viện (mọi môn) gọn lại trên điện thoại giống thẻ ở phần Luyện, đồng hồ nằm trong màn hình mà không phải cuộn xa.
