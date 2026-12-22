@@ -6,6 +6,8 @@ import { useLanguage } from "@/contexts/LanguageContext";
 export function SolverSolutionSidebar({ children }: { children?: ReactNode }) {
   const { t } = useLanguage();
   const [solutionOpen, setSolutionOpen] = useState(true);
+  // Chưa có lời giải thì không chiếm chỗ bằng một thẻ trống.
+  if (!children) return null;
   return (
     <aside className="col-span-12 xl:col-span-4">
       <Surface
@@ -37,13 +39,7 @@ export function SolverSolutionSidebar({ children }: { children?: ReactNode }) {
         />
         {solutionOpen ? (
           <>
-            {children ?? (
-              <div className="rounded-2xl bg-surface-2 p-6 text-center text-muted">
-                <p className="font-semibold mb-0">
-                  {t("home.noSolutionYet")}
-                </p>
-              </div>
-            )}
+            {children}
           </>
         ) : null}
       </Surface>

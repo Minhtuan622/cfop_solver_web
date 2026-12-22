@@ -932,9 +932,12 @@ export default function Home() {
       <section className="my-8">
         <div className="flex flex-col gap-5">
           <div>
-            <Button type="button" variant="ghost" size="sm" className="mb-3 -ml-3" onClick={goChoose}>
-              ← {t("solverWizard.backToChoose")}
-            </Button>
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <Button type="button" variant="ghost" size="sm" className="-ml-3" onClick={goChoose}>
+                ← {t("solverWizard.backToChoose")}
+              </Button>
+              <ShareLinkButton url={shareUrl} />
+            </div>
             <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl mb-2">
               {solverKind === "bld" && puzzleKind === "333"
                 ? t("home.title.bld")
@@ -972,7 +975,6 @@ export default function Home() {
               loading={loading}
               status={solverStatus}
             />
-            <ShareLinkButton url={shareUrl} />
           </div>
         </div>
       </section>
@@ -988,7 +990,7 @@ export default function Home() {
         />
       ) : (
       <div className="grid grid-cols-12 gap-6 items-start">
-        <div className="col-span-12 xl:col-span-8 flex flex-col gap-6">
+        <div className="col-span-12 flex flex-col gap-6 xl:col-span-8 xl:only:col-start-3">
           <SolverInputPanel
             solverKind={solverKind}
             moveKeypad
