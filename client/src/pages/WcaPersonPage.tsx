@@ -9,7 +9,7 @@ import { useTRPC } from "@/lib/trpc";
 import { wcaEventName } from "@/lib/wcaEvents";
 import { flagEmoji } from "@/features/wca/lib/wcaCalendar";
 import { rankText } from "@/features/wca/lib/personRanks";
-import { PersonStat as Stat } from "@/features/wca/components/PersonStat";
+import { PersonStat as Stat, PersonStatsGrid } from "@/features/wca/components/PersonStat";
 import { ChevronRight } from "@/components/ui/Icon";
 import { formatWcaRecordValue } from "@/features/wca/lib/wcaRecords";
 
@@ -55,14 +55,7 @@ export default function WcaPersonPage() {
           <p className="m-0 -mt-4 text-center text-sm text-muted sm:hidden">
             {person.wcaId} · {flagEmoji(person.countryIso2)} {person.countryName}
           </p>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-6 max-sm:hidden">
-            <Stat label={t("wcax.person.competitions")} value={person.competitionCount} />
-            <Stat label={t("wcax.person.solves")} value={person.totalSolves} />
-            <Stat label={t("wcax.person.gold")} value={person.medals.gold} />
-            <Stat label={t("wcax.person.silver")} value={person.medals.silver} />
-            <Stat label={t("wcax.person.bronze")} value={person.medals.bronze} />
-            <Stat label={t("wcax.person.records")} value={person.records.total} />
-          </div>
+          <PersonStatsGrid person={person} className="max-sm:hidden" />
           <div className="grid grid-cols-3 gap-2 sm:hidden">
             <Stat label={t("wcax.person.competitions")} value={person.competitionCount} />
             <Stat label={t("wcax.person.medals")} value={person.medals.gold + person.medals.silver + person.medals.bronze} />

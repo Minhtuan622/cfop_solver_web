@@ -1,11 +1,11 @@
 import { useMemo } from "react";
 import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { formatSolveTime, type SolveHistoryEntry } from "@/lib/solveHistory";
+import { type SolveHistoryEntry } from "@/lib/solveHistory";
+import { formatShortSolveTime } from "@/lib/formatShortSolveTime";
 import { cn } from "@/lib/utils";
 import { recordJourney, type RecordStep } from "../lib/recordJourney";
 
-const short = (ms: number) => formatSolveTime(ms).replace(/^00:0?/, "").replace(/^0(\d:)/, "$1");
 const day = (time: number) => {
   const date = new Date(time);
   return `${String(date.getDate()).padStart(2, "0")}/${String(date.getMonth() + 1).padStart(2, "0")}`;
@@ -83,7 +83,7 @@ export function RecordJourneyTile({ entries, className }: { entries: SolveHistor
                 <li key={`${step.kind}-${step.time}`} className="flex items-baseline justify-between gap-3">
                   <span className="text-muted">{t("history.records.when", { date: day(step.time), kind: step.kind })}</span>
                   <span className="tabular-nums text-ink">
-                    <b>{short(step.value)}</b> <span className="text-xs text-muted">{t("history.records.gain", { time: ((step.gain ?? 0) / 1000).toFixed(2) })}</span>
+                    <b>{formatShortSolveTime(step.value)}</b> <span className="text-xs text-muted">{t("history.records.gain", { time: ((step.gain ?? 0) / 1000).toFixed(2) })}</span>
                   </span>
                 </li>
               ))}

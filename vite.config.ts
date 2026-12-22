@@ -3,6 +3,8 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 import path from "node:path";
+import { readdirSync, readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { defineConfig, loadEnv, type Plugin } from "vite";
 import { vitePluginManusRuntime } from "vite-plugin-manus-runtime";
 
@@ -165,12 +167,12 @@ const plugins = [
       maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
       runtimeCaching: [
         {
-          urlPattern: /\/diagrams\/.*\.svg$/,
+          urlPattern: /\/diagrams\/.*\.svg(\?.*)?$/,
           handler: "CacheFirst",
           options: {
             // Đổi tên khi vẽ lại hình ở cùng đường dẫn (#261), để máy đã cài PWA không giữ hình cũ tới 180 ngày.
             // push-sw.js xoá các cache hình cũ khi service worker mới kích hoạt.
-            cacheName: "cfop-diagrams-v3",
+            cacheName: "cfop-diagrams-v4",
             expiration: { maxEntries: 5000, maxAgeSeconds: 60 * 60 * 24 * 180 },
             cacheableResponse: { statuses: [0, 200] },
           },
@@ -190,8 +192,23 @@ const plugins = [
 const CUBING_WORKER_CHUNK =
   /(search-worker-entry|inside-[A-Z0-9]+|search-dynamic-|twips-|chunk-[A-Z0-9]{8}|puzzle-geometry)/;
 
+/** Băm toàn bộ hình case: hình đổi thì URL đổi, không cần nhớ tăng tên cache. */
+function diagramVersion() {
+  const hash = createHash("sha256");
+  const walk = (dir: string) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+      const file = path.join(dir, entry.name);
+      if (entry.isDirectory()) walk(file);
+      else hash.update(entry.name).update(readFileSync(file));
+    }
+  };
+  walk(path.resolve(import.meta.dirname, "client", "public", "diagrams"));
+  return hash.digest("hex").slice(0, 10);
+}
+
 export default defineConfig({
   plugins,
+  define: { __DIAGRAM_VERSION__: JSON.stringify(diagramVersion()) },
   resolve: {
     alias: {
       "@": path.resolve(import.meta.dirname, "client", "src"),

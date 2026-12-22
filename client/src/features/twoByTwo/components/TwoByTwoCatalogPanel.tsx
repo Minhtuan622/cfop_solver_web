@@ -1,6 +1,4 @@
 import { useLanguage } from "@/contexts/LanguageContext";
-import { useCallback, type KeyboardEvent } from "react";
-import { CubeNet2x2 } from "./CubeNet2x2";
 import { CaseDiagramImage } from "@/features/last-layer/components/CaseDiagramImage";
 import { CubeAlgorithmReplay } from "@/components/common/CubeAlgorithmReplay";
 import { invertAlgorithm } from "@/lib/fastCube";
@@ -11,45 +9,13 @@ import {
 } from "@/features/last-layer/components/FixedFamilyCatalogPanel";
 import type { TwoByTwoCatalogCase } from "../lib/twoByTwoCatalog";
 
-function TwoByTwoInlinePreview({
-  state,
-  label,
-  compact = false,
-  onClick,
-}: CatalogExplorerPreviewProps) {
-  const { t } = useLanguage();
-  const interactive = Boolean(onClick);
-  const handleKeyDown = useCallback(
-    (event: KeyboardEvent<HTMLDivElement>) => {
-      if (!onClick || (event.key !== "Enter" && event.key !== " ")) return;
-      event.preventDefault();
-      onClick();
-    },
-    [onClick]
-  );
-  return (
-    <div
-      aria-label={t("study.previewOf", { label })}
-      role={interactive ? "button" : undefined}
-      tabIndex={interactive ? 0 : undefined}
-      onClick={onClick}
-      onKeyDown={handleKeyDown}
-      title={interactive ? t("study.enlargePreview", { label }) : undefined}
-      className={interactive ? "w-full cursor-pointer" : "w-full"}
-      style={{ width: "100%", maxWidth: compact ? "6.5rem" : "24rem" }}
-    >
-      <CubeNet2x2 state={state} className="w-full max-w-none" />
-    </div>
-  );
-}
-
 function TwoByTwoNetPreview(props: CatalogExplorerPreviewProps) {
   return (
     <CaseDiagramImage
       lane="twoByTwo"
       {...props}
       state={`twoByTwo:${props.caseId ?? props.label}`}
-      fallback={<TwoByTwoInlinePreview {...props} />}
+      facelets={props.state}
     />
   );
 }

@@ -7,7 +7,7 @@ import { useTRPC } from "@/lib/trpc";
 import { flagEmoji } from "@/features/wca/lib/wcaCalendar";
 import { wcaEventName } from "@/lib/wcaEvents";
 import { rankText } from "@/features/wca/lib/personRanks";
-import { PersonStat } from "@/features/wca/components/PersonStat";
+import { PersonStatsGrid } from "@/features/wca/components/PersonStat";
 
 /** Trang chi tiết thống kê của một người chơi WCA (điện thoại tách khỏi trang tóm tắt). */
 export default function WcaPersonDetailsPage() {
@@ -31,14 +31,7 @@ export default function WcaPersonDetailsPage() {
       ) : null}
       {person ? (
         <div className="flex flex-col gap-5">
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-6">
-          <PersonStat label={t("wcax.person.competitions")} value={person.competitionCount} />
-          <PersonStat label={t("wcax.person.solves")} value={person.totalSolves} />
-          <PersonStat label={t("wcax.person.gold")} value={person.medals.gold} />
-          <PersonStat label={t("wcax.person.silver")} value={person.medals.silver} />
-          <PersonStat label={t("wcax.person.bronze")} value={person.medals.bronze} />
-          <PersonStat label={t("wcax.person.records")} value={person.records.total} />
-        </div>
+        <PersonStatsGrid person={person} />
         {person.personalRecords.length ? (
           <section>
             <h2 className="mb-2 mt-0 text-sm font-semibold tracking-tight text-ink">{t("wcax.person.ranks")}</h2>

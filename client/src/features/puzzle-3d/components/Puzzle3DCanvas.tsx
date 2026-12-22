@@ -1,3 +1,5 @@
+import { useLanguage } from "@/contexts/LanguageContext";
+import { LoadingNote } from "@/components/ui/StudioFeedback";
 import { useEffect, useRef, useState } from "react";
 import type { Object3D, WebGLRenderer } from "three";
 import { timerEventLabel, type TimerEventId } from "@/lib/timerEvents";
@@ -109,6 +111,7 @@ function TwistyPuzzleCanvas({
   tempoScale = 1,
   force2d = false,
 }: Puzzle3DCanvasProps & { force2d?: boolean }) {
+  const { t } = useLanguage();
   const isTwoD = force2d || isSideEvent2DPuzzle(puzzle);
   const hostRef = useRef<HTMLDivElement>(null);
   const {
@@ -456,10 +459,8 @@ function TwistyPuzzleCanvas({
           onPointerCancel={isTwoD ? undefined : pointerUp}
         />
         {status === "loading" ? (
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-sm text-muted">
-            {language === "vi"
-              ? `Đang tải mô hình ${modelLabel}…`
-              : `Loading ${modelLabel} model…`}
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap">
+            <LoadingNote>{t("common.loadingModel", { model: modelLabel })}</LoadingNote>
           </div>
         ) : null}
         {isTwoD ? null : (

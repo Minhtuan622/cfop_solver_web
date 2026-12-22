@@ -104,11 +104,23 @@ export function EmptyState({
   );
 }
 
+/** Chỗ đang chờ tải mà không vẽ được khung xương (mô hình 3D, khung hình): vòng xoay kèm chữ. */
+export function LoadingNote({ children, className }: { children?: ReactNode; className?: string }) {
+  const { t } = useLanguage();
+  return (
+    <span className={cn("inline-flex items-center justify-center gap-2 text-sm text-muted", className)} role="status">
+      <Spinner />
+      {children ?? t("common.loading")}
+    </span>
+  );
+}
+
 export function RefreshIndicator({
-  label = "Đang cập nhật",
+  label,
 }: {
   label?: string;
 }) {
+  const { t } = useLanguage();
   return (
     <span
       className="inline-flex items-center gap-2 text-xs text-muted"
@@ -116,7 +128,7 @@ export function RefreshIndicator({
       aria-live="polite"
     >
       <Spinner className="size-3.5" />
-      {label}
+      {label ?? t("common.refreshing")}
     </span>
   );
 }

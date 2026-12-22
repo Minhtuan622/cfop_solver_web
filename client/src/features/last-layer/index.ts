@@ -1,6 +1,5 @@
 export * from './components/LastLayerExplorer';
 export * from './components/LastLayerStudyLab';
-export * from './components/PracticeGroupPreview';
 export * from './components/StudyCasePanel';
 export * from './components/StudySchedulePanel';
 export * from './components/StudyToolbar';

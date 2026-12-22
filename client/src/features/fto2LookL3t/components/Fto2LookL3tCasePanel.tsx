@@ -38,7 +38,7 @@ export function Fto2LookL3tCasePanel({ language: _language, ...practice }: Fto2L
             {t("l2t.gripHint")}
           </p>
           <p className="mt-1 text-center text-xs text-muted/70">
-            Sơ đồ:{" "}
+            {t("common.diagramSource")}{" "}
             <a
               href="https://cuberoot.me/alg/fto"
               target="_blank"

@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Flame } from "@/components/ui/Icon";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { formatSolveTime } from "@/lib/solveHistory";
+import { formatShortSolveTime } from "@/lib/formatShortSolveTime";
 import { timerEventLabel, type TimerEventId } from "@/lib/timerEvents";
 import { useTRPC } from "@/lib/trpc";
 
@@ -10,7 +10,7 @@ const MAX_EVENTS = 6;
 
 function short(ms: number | null) {
   // 00:07.84 → 7.84, 01:05.40 → 1:05.40
-  return ms === null ? "—" : formatSolveTime(ms).replace(/^00:0?/, "").replace(/^0(\d:)/, "$1");
+  return ms === null ? "—" : formatShortSolveTime(ms);
 }
 
 /** Thành tích trên web của một hồ sơ: chuỗi Thử thách ngày và kỷ lục bấm giờ đã đồng bộ. Không được xem thì không hiện gì. */

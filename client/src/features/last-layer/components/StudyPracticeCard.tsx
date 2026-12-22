@@ -2,7 +2,6 @@ import { PreviewViewToggle } from "@/features/puzzle-3d/components/PreviewViewTo
 import { LazyPuzzle3DCanvas } from "@/components/common/LazyPuzzle3DCanvas";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { ArrowLeft, Check, Dices, Eye, EyeOff, MoreHorizontal } from "@/components/ui/Icon";
-import { CubeNet } from "@/components/common/CubeNet";
 import { SolveTimer, type TimerCompletion } from "@/components/common/SolveTimer";
 import { Button } from "@/components/ui/Button";
 import { Dropdown, DropdownItem, MENU_ITEM_CLASS } from "@/components/ui/Dropdown";
@@ -75,8 +74,9 @@ export function StudyPracticeCard({
       lane="cfop"
       state={`cfop:${activeCase.id}`}
       label={activeCase.name ?? activeCase.id}
-      fallback={<CubeNet state={activeCase.state} lastLayerOnly={activeCase.family === "oll" || activeCase.family === "pll"} />}
-    />
+      facelets={activeCase.state}
+      caseId={activeCase.id}
+      family={activeCase.family}/>
   ) : null;
 
   const topBar = (

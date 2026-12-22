@@ -1,3 +1,5 @@
+import { useLanguage } from "@/contexts/LanguageContext";
+import { LoadingNote } from "@/components/ui/StudioFeedback";
 import { useEffect, useRef, useState } from "react";
 import { timerEventLabel, type TimerEventId } from "@/lib/timerEvents";
 import { RotateCcw } from "@/components/ui/Icon";
@@ -56,6 +58,7 @@ export function SquareOneCanvas({
   animationRunId?: number;
   tempoScale?: number;
 }) {
+  const { t } = useLanguage();
   const hostRef = useRef<HTMLDivElement>(null);
   const {
     orbitRef,
@@ -298,8 +301,8 @@ export function SquareOneCanvas({
           onPointerCancel={pointerUp}
         />
         {status === "loading" ? (
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-sm text-muted">
-            {language === "vi" ? "Đang tải mô hình 3D…" : "Loading 3D model…"}
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap">
+            <LoadingNote>{t("common.loadingModel", { model: "3D" })}</LoadingNote>
           </div>
         ) : null}
         <IconButton

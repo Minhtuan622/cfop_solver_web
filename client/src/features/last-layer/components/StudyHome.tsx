@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ProgressBar } from "@/components/ui/ProgressBar";
-import { CubeNet } from "@/components/common/CubeNet";
 import { Button } from "@/components/ui/Button";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useCaseStudyLane } from "@/features/case-study";
@@ -174,12 +173,9 @@ function StudyStepSession({
               state={`cfop:${activeCase.id}`}
               label={caseName ?? ""}
               compact={false}
-              fallback={
-                <CubeNet
-                  state={activeCase.state}
-                  lastLayerOnly={activeCase.family === "oll" || activeCase.family === "pll"}
-                />
-              }
+              facelets={activeCase.state}
+              caseId={activeCase.id}
+              family={activeCase.family}
             />
           </div>
           <div className="flex min-w-0 flex-col gap-3">
