@@ -472,7 +472,7 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 
 - Trang Luyện ghi nhớ BLD: máy tính đưa tiêu đề sang cột trái nên thấy ngay bảng tô và nút "Tạo ghi nhớ 3-Style"; điện thoại bỏ tiêu đề lớn, nút chính nằm ngay dưới bảng tô.
 
-## Đợt 119 (22/12)
+## Đợt 119 (#451, 22/12)
 - Chỗ đang tải mô hình 3D cùng một kiểu (vòng xoay kèm chữ).
 - Bỏ lượt FMC hỏi bằng hộp thoại của web thay cho hộp mặc định của trình duyệt.
 - Vài chữ còn tiếng Việt khi chọn tiếng Anh: tên case Roux LSE, ghi chú sơ đồ FTO, nhãn đang tải.
