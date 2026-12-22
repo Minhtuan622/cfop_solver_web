@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { SolveActionsMenu } from "@/components/common/SolveActionsMenu";
 import { Badge, PenaltyBadge } from "@/components/ui/Badge";
 import { Checkbox } from "@/components/ui/Checkbox";
@@ -31,12 +32,14 @@ export function HistorySolveRow({
   /** Điện thoại: ô chọn chỉ hiện khi bật chế độ chọn nhiều lượt. */
   showCheck?: boolean;
   onOpen: () => void;
-  onCheck: () => void;
+  /** range: giữ Shift khi bấm, chọn cả dải từ ô vừa bấm trước đó. */
+  onCheck: (range: boolean) => void;
   onPenalty: (item: SolveHistoryEntry, penalty: Exclude<SolvePenalty, "none">) => void;
   onEdit: (item: SolveHistoryEntry) => void;
   onDelete: (item: SolveHistoryEntry) => void;
 }) {
   const { language, t } = useLanguage();
+  const shift = useRef(false);
   const clock = new Date(item.createdAt).toLocaleTimeString(language === "vi" ? "vi-VN" : "en-US", {
     hour: "2-digit",
     minute: "2-digit",
@@ -49,8 +52,8 @@ export function HistorySolveRow({
         active ? "bg-primary-soft" : checked ? "bg-surface-2" : "hover:bg-surface-2"
       )}
     >
-      <span className={showCheck ? undefined : "max-sm:hidden"}>
-        <Checkbox checked={checked} onChange={onCheck} ariaLabel={t("history.selectSolve")} />
+      <span className={showCheck ? undefined : "max-sm:hidden"} onClickCapture={event => { shift.current = event.shiftKey; }}>
+        <Checkbox checked={checked} onChange={() => onCheck(shift.current)} ariaLabel={t("history.selectSolve")} />
       </span>
       <button
         type="button"

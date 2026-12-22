@@ -19,6 +19,7 @@ export const profileWords: Dictionary = {
   "profile.guestBenefit.wca": ["Liên kết WCA ID để so sánh với kỷ lục của bạn", "Link your WCA ID to compare with your records"],
   "profile.goalUnset": ["Chưa đặt", "Not set"],
   "profile.goalFormat": ["sub-{seconds}", "sub-{seconds}"],
+  "profile.pbList": ["PB từng loại Rubik", "Best single per puzzle"],
   "profile.statsEvent": ["Loại Rubik đang xem số liệu", "Puzzle shown in statistics"],
   "profile.statsLabel": ["Thống kê Timer", "Timer statistics"],
   "profile.section.stats": ["Thống kê bấm giờ", "Timer stats"],

@@ -3,6 +3,7 @@ import { SOLVE_HISTORY_RESTORED_EVENT } from "@/lib/solveHistoryEvents";
 import { Download, FileDown, FileUp, Flag, Layers, Tag, Trash2 } from "@/components/ui/Icon";
 import { BulkTagDialog } from "@/features/history/components/BulkTagDialog";
 import { BulkPenaltyDialog } from "@/features/history/components/BulkPenaltyDialog";
+import { selectionSummary } from "@/features/history/lib/selectionSummary";
 import { BulkSessionDialog } from "@/features/history/components/BulkSessionDialog";
 import { SOLVE_HISTORY_LIMIT } from "@shared/solveHistoryLimits";
 import { PageOptions, type PageLayoutOptions } from "@/components/common/PageOptions";
@@ -220,13 +221,22 @@ export default function History() {
         penalty: entry.penalty === penalty ? "none" : penalty,
       })
     );
-  const toggleSelected = (id: string) =>
+  const lastChecked = useRef<string | null>(null);
+  const toggleSelected = (id: string, range = false) => {
+    const from = range ? listed.findIndex(entry => entry.id === lastChecked.current) : -1;
+    const to = listed.findIndex(entry => entry.id === id);
+    lastChecked.current = id;
     setSelectedIds(current => {
       const next = new Set(current);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
+      const select = !next.has(id);
+      const ids = from >= 0 && to >= 0 ? listed.slice(Math.min(from, to), Math.max(from, to) + 1).map(entry => entry.id) : [id];
+      for (const item of ids) {
+        if (select) next.add(item);
+        else next.delete(item);
+      }
       return next;
     });
+  };
   const toggleVisible = () =>
     setSelectedIds(current => {
       const next = new Set(current);
@@ -234,6 +244,13 @@ export default function History() {
       else listed.forEach(entry => next.add(entry.id));
       return next;
     });
+  const summary = useMemo(() => selectionSummary(entries.filter(entry => selectedIds.has(entry.id))), [entries, selectedIds]);
+  const summaryText = summary
+    ? [
+        t("history.selection.summary", { mean: formatSolveTime(summary.mean).replace(/^00:/, ""), best: formatSolveTime(summary.best).replace(/^00:/, "") }),
+        summary.dnf ? `DNF ${summary.dnf}` : "",
+      ].filter(Boolean).join(" · ")
+    : "";
   /** Đang chọn lượt nào thì CSV chỉ xuất các lượt đó; không thì xuất theo bộ lọc. */
   const exportedEntries = selectedIds.size ? entries.filter(entry => selectedIds.has(entry.id)) : filtered;
   const exportCsv = () =>
@@ -444,7 +461,10 @@ export default function History() {
               <div className="flex items-center justify-between gap-2 rounded-panel bg-surface-2 px-3.5 py-2.5">
                 <div className="flex items-center gap-2">
                   <Checkbox checked={allSelected} onChange={toggleVisible} ariaLabel={t("history.selectFiltered")} />
-                  <span className="text-sm text-ink">{t("history.selectedCount", { count: selectedIds.size })}</span>
+                  <span className="text-sm text-ink">
+                    {t("history.selectedCount", { count: selectedIds.size })}
+                    {summaryText ? <span className="block text-xs tabular-nums text-muted">{summaryText}</span> : null}
+                  </span>
                 </div>
                 <div className="flex items-center gap-1">
                   <IconButton
@@ -552,6 +572,7 @@ export default function History() {
                     />
                     <span className="text-sm text-muted">
                       {t("history.selectedCount", { count: selectedIds.size })}
+                      {summaryText ? <span className="ml-2 text-xs tabular-nums" role="status">{summaryText}</span> : null}
                     </span>
                   </div>
                   <div className="flex items-center gap-1">
@@ -615,7 +636,7 @@ export default function History() {
                             checked={selectedIds.has(item.id)}
                             showCheck={selectMode}
                             onOpen={() => openSolve(item)}
-                            onCheck={() => toggleSelected(item.id)}
+                            onCheck={range => toggleSelected(item.id, range)}
                             onPenalty={updatePenalty}
                             onEdit={item => editor.open(item)}
                             onDelete={setDeleteTarget}

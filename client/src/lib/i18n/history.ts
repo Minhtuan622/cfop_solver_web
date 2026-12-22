@@ -21,6 +21,7 @@ export const historyWords: Dictionary = {
   "history.bulkTag.placeholder": ["Ví dụ: OH, tập F2L", "For example: OH, F2L drill"],
   "history.bulkTag.confirm": ["Gắn tag", "Add tag"],
   "history.bulkTag.done": ["Đã gắn tag {tag} cho {count} lượt", "Tagged {count} solves with {tag}"],
+  "history.selection.summary": ["Trung bình {mean} · tốt nhất {best}", "Mean {mean} · best {best}"],
   "history.bulkSession.title": ["Chuyển lượt đã chọn sang phiên", "Move selected solves to a session"],
   "history.bulkSession.detail": ["Chọn phiên cho {count} lượt giải đã chọn. Mỗi phiên chỉ nhận lượt cùng loại Rubik.", "Pick a session for the {count} selected solves. A session only takes solves of its puzzle."],
   "history.bulkSession.default": ["Mặc định", "Default"],
