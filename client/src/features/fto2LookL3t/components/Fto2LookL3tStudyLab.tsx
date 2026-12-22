@@ -49,7 +49,6 @@ export function Fto2LookL3tStudyLab({
   return (
     <CaseStudyLaneShell
       lane={lane}
-      summary={t("l2t.laneSummary", { count: FTO_2_LOOK_L3T_COUNTS.l3t2 })}
       backupFileName="cfop-fto-2-look-l3t-study-backup.json"
       exportBackup={() => exportFto2LookL3tStudy(lane.study, lane.masteredKeys)}
       casePanel={

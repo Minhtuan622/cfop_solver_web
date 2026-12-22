@@ -49,7 +49,6 @@ export function FiveByFiveL2EStudyLab({
   return (
     <CaseStudyLaneShell
       lane={lane}
-      summary={t("l2e.laneSummary", { count: FIVE_BY_FIVE_L2E_COUNTS.l2e })}
       backupFileName="cfop-5x5l2e-study-backup.json"
       exportBackup={() => exportFiveByFiveL2EStudy(lane.study, lane.masteredKeys)}
       casePanel={

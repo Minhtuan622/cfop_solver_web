@@ -31,13 +31,13 @@ export function HistoryFilters({
     Number(filter.eventFilter !== "all") +
     Number(sessionFilter !== "all") +
     Number(filter.tag !== "all");
-  const selectClass = inSheet ? undefined : "sm:w-44";
 
   return (
     <SearchFilterBar
       className={inSheet ? undefined : "mt-4"}
       bare={inSheet}
       collapseOnPhone={false}
+      stretchFilters={!inSheet}
       query={filter.query}
       onQueryChange={query => onChange({ query })}
       searchLabel={t("history.searchLabel")}
@@ -48,7 +48,6 @@ export function HistoryFilters({
       <Select
         id="history-range-filter"
         aria-label={t("history.rangeFilterLabel")}
-        className={selectClass}
         value={String(rangeDays)}
         onChange={event =>
           onChange({ rangeDays: (event.target.value === "all" ? "all" : Number(event.target.value)) as HistoryRange })
@@ -64,7 +63,6 @@ export function HistoryFilters({
       <Select
         id="history-event-filter"
         aria-label={t("history.eventFilterLabel")}
-        className={selectClass}
         value={filter.eventFilter}
         onChange={event =>
           onChange({ eventFilter: event.target.value as "all" | TimerEventId })
@@ -81,8 +79,7 @@ export function HistoryFilters({
         <Select
           id="history-session-filter"
           aria-label={t("history.sessionFilterLabel")}
-          className={selectClass}
-          value={sessionFilter}
+            value={sessionFilter}
           onChange={event => onChange({ sessionFilter: event.target.value })}
         >
           <option value="all">{t("history.allSessions")}</option>
@@ -98,7 +95,6 @@ export function HistoryFilters({
       <Select
         id="history-tag-filter"
         aria-label={t("history.tagFilterLabel")}
-        className={selectClass}
         value={filter.tag}
         onChange={event => onChange({ tag: event.target.value })}
       >

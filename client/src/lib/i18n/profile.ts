@@ -19,6 +19,8 @@ export const profileWords: Dictionary = {
   "profile.guestBenefit.wca": ["Liên kết WCA ID để so sánh với kỷ lục của bạn", "Link your WCA ID to compare with your records"],
   "profile.goalUnset": ["Chưa đặt", "Not set"],
   "profile.goalFormat": ["sub-{seconds}", "sub-{seconds}"],
+  "profile.totalSolving": ["Tổng {count} lượt, {hours} giờ {minutes} phút giải", "{count} solves, {hours} h {minutes} min of solving"],
+  "profile.pbList": ["PB từng loại Rubik", "Best single per puzzle"],
   "profile.statsEvent": ["Loại Rubik đang xem số liệu", "Puzzle shown in statistics"],
   "profile.statsLabel": ["Thống kê Timer", "Timer statistics"],
   "profile.section.stats": ["Thống kê bấm giờ", "Timer stats"],
@@ -90,6 +92,7 @@ export const profileWords: Dictionary = {
   "profile.wcaUnlinkCancel": ["Hủy", "Cancel"],
   "profile.wcaRefreshing": ["Đang cập nhật thành tích WCA", "Updating WCA results"],
   "profile.wcaLoading": ["Đang tải thành tích WCA", "Loading WCA results"],
+  "profile.wcaOauthLinkShort": ["Liên kết", "Link"],
   "profile.wcaOauthLink": ["Liên kết bằng WCA", "Link with WCA"],
   "profile.wcaLinkTitle": ["Liên kết WCA ID", "Link your WCA ID"],
   "profile.wcaLinkHint": [
