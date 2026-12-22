@@ -52,7 +52,6 @@ test("FM (Fewest Moves) giải scramble và hiện từng nhóm nước", async 
   await signedOut(page);
   await page.goto("/learn/solve");
   await page.getByRole("button", { name: /^FM/ }).click();
-  await page.getByRole("button", { name: "Tiếp tục" }).click();
   await page.getByRole("button", { name: "Ký hiệu scramble" }).click();
   await page.locator("#home-scramble").fill("R U R' U' F2 R");
   await page.getByRole("button", { name: /Giải khối của tôi/ }).click();
@@ -65,7 +64,6 @@ test("FM: khối tô màu đã giải sẵn thì báo không cần xoay", async 
   await signedOut(page);
   await page.goto("/learn/solve");
   await page.getByRole("button", { name: /^FM/ }).click();
-  await page.getByRole("button", { name: "Tiếp tục" }).click();
   await expect(page.getByRole("button", { name: "Tô màu" })).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("button", { name: /Giải khối của tôi/ })).toBeEnabled({ timeout: 60_000 });
   await page.getByRole("button", { name: /Giải khối của tôi/ }).click();

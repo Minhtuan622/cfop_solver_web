@@ -3,7 +3,6 @@ import { expect, test } from "@playwright/test";
 test("panel nhập scramble không dính các khối", async ({ page }) => {
   await page.goto("/learn/solve");
   await page.getByRole("button", { name: /^3×3 BLD/ }).click();
-  await page.getByRole("button", { name: "Tiếp tục" }).click();
   await page.getByRole("button", { name: "Scramble", exact: true }).click();
 
   const banner = page

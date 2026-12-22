@@ -78,7 +78,8 @@ test.describe("tablet cảm ứng", () => {
 
   test("đổi vị trí navbar trong Cài đặt, Giao diện", async ({ page }) => {
     await page.goto("/settings");
-    await page.getByRole("tab", { name: "Giao diện" }).tap();
+    await page.getByRole("combobox", { name: "Nhóm cài đặt" }).tap();
+    await page.getByRole("option", { name: "Giao diện" }).tap();
     const choices = page.getByRole("group", { name: "Vị trí thanh điều hướng" });
     await expect(choices).toBeVisible();
     await choices.getByRole("button", { name: "Trái" }).tap();

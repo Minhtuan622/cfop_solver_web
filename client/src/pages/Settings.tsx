@@ -42,6 +42,7 @@ export default function Settings() {
   return (
     <div className={pageContainerClass("wide", "max-md:pb-2")}>
       <PageSplit
+        className="lg:!grid-cols-[18rem_minmax(0,48rem)] lg:justify-center xl:!gap-16"
         title={t("settings.title")}
         actions={
           <span
