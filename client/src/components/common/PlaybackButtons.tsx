@@ -28,7 +28,6 @@ export function PlaybackButtons({
   playing,
   atStart,
   atEnd,
-  replayAtEnd = false,
   onRestart,
   onPrevious,
   onToggle,
@@ -41,8 +40,6 @@ export function PlaybackButtons({
   playing: boolean;
   atStart: boolean;
   atEnd: boolean;
-  /** Hết lời giải vẫn bấm Phát được để xem lại từ đầu. */
-  replayAtEnd?: boolean;
   onRestart: () => void;
   onPrevious: () => void;
   onToggle: () => void;
@@ -61,8 +58,12 @@ export function PlaybackButtons({
         label={playing ? labels.pause : labels.play}
         icon={playing ? <Pause /> : <Play />}
         aria-pressed={playing}
-        disabled={atEnd && !playing && !replayAtEnd}
-        onClick={onToggle}
+        // Chưa có nước nào thì không có gì để phát; đã hết lời giải thì Phát chạy lại từ đầu.
+        disabled={atStart && atEnd && !playing}
+        onClick={() => {
+          if (atEnd && !playing) onRestart();
+          onToggle();
+        }}
       />
       <RoundButton label={labels.next} icon={<ChevronRight />} disabled={atEnd} onClick={onNext} />
       {onEnd ? <RoundButton label={labels.end ?? labels.next} icon={<SkipEnd />} disabled={atEnd} onClick={onEnd} /> : null}

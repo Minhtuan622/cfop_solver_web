@@ -83,7 +83,6 @@ export function PlayPatternDetail({
       setPlaying(false);
       return;
     }
-    if (step >= trace.length) goTo(0);
     setPlaying(true);
   };
 
@@ -152,7 +151,6 @@ export function PlayPatternDetail({
           playing={playing}
           atStart={step === 0}
           atEnd={step >= trace.length}
-          replayAtEnd
           onRestart={() => { setPlaying(false); goTo(0); }}
           onPrevious={() => { setPlaying(false); goTo(step - 1); }}
           onToggle={togglePlay}

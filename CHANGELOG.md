@@ -590,3 +590,4 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 
 ## Đợt 162 (22/12)
 - Hình 2D lúc đang phát lời giải cũng là sơ đồ trải và bộ màu chung, không đổi kiểu giữa chừng.
+- Trang Giải Rubik và các khung lời giải khác: phát hết rồi bấm Phát là chạy lại từ đầu, giống trang Hoa văn.
