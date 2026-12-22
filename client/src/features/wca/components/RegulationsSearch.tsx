@@ -26,7 +26,7 @@ export function RegulationsSearch() {
       <h4 className="mb-1 mt-0 text-sm font-semibold tracking-tight text-ink">{t("wcax.regs.title")}</h4>
       <p className="mb-3 mt-0 text-xs text-muted">{t("wcax.regs.note")}</p>
       <form onSubmit={submit} className="mb-3 flex flex-wrap gap-2" role="search">
-        <div className="min-w-0 flex-1 sm:max-w-md">
+        <div className="min-w-0 flex-1 max-sm:basis-full sm:max-w-md">
           <Input
             type="search"
             value={draft}

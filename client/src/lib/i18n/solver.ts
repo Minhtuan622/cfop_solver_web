@@ -111,8 +111,8 @@ export const solverWords: Dictionary = {
 
   "camera.title": ["Quét bằng camera", "Scan with camera"],
   "camera.help": [
-    "Quét lần lượt 6 mặt theo ký hiệu hiển thị.",
-    "Scan the 6 faces in the order shown.",
+    "Bắt đầu với mặt trắng ở trên, xanh lá ở trước, rồi quét 6 mặt theo ký hiệu hiển thị.",
+    "Start with white on top and green in front, then scan the 6 faces in the order shown.",
   ],
   "camera.open": ["Mở camera", "Open camera"],
   "camera.capture": ["Chụp mặt", "Capture face"],
@@ -150,8 +150,8 @@ export const solverWords: Dictionary = {
   "solverWizard.menu.recent": ["Khối gần đây", "Recent cubes"],
   "solverWizard.tryRandom": ["Thử với khối xáo ngẫu nhiên", "Try a random scramble"],
   "solverWizard.holdHint": [
-    "Cầm khối với mặt vàng ở trên, mặt xanh lá ở trước.",
-    "Hold the cube with yellow on top and green in front.",
+    "Cầm khối với mặt trắng ở trên, mặt xanh lá ở trước.",
+    "Hold the cube with white on top and green in front.",
   ],
   "solverWizard.follow.stepOf": [
     "Bước {index} / {total} · {count} nước",

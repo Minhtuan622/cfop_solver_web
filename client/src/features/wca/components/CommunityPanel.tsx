@@ -1,7 +1,7 @@
 import { RegulationsSearch } from "./RegulationsSearch";
 import { useMemo, useState } from "react";
 import { Input } from "@/components/ui/FormControls";
-import { ExternalLink, PersonCircle, Search } from "@/components/ui/Icon";
+import { ChevronRight, ExternalLink, PersonCircle, Search } from "@/components/ui/Icon";
 import { Select } from "@/components/ui/Select";
 import { EmptyState, SkeletonList, StatusFeedback } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -121,13 +121,14 @@ export function CommunityPanel() {
       </section>
       <section>
         <h4 className="mb-3 mt-0 text-sm font-semibold tracking-tight text-ink">{t("wcax.teams.title")}</h4>
-        <div className="grid gap-3 md:grid-cols-2">
+        <div className="grid items-start gap-2 md:grid-cols-2">
           {(query.data?.teams ?? []).map(team => (
-            <div key={team.name} className="rounded-panel bg-surface px-4 py-3">
-              <h5 className="mb-2 mt-0 text-sm font-semibold text-ink">
+            <details key={team.name} className="group rounded-panel bg-surface">
+              <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 text-sm font-semibold text-ink hover:text-primary [&::-webkit-details-marker]:hidden">
+                <ChevronRight className="text-sm text-muted transition-transform group-open:rotate-90" aria-hidden="true" />
                 {team.name} <span className="font-normal text-muted">({team.members.length})</span>
-              </h5>
-              <ul className="m-0 flex list-none flex-col gap-0.5 p-0 text-sm">
+              </summary>
+              <ul className="m-0 flex list-none flex-col gap-0.5 px-4 pb-3 text-sm">
                 {team.members.map(member => (
                   <li key={`${member.wcaId}-${member.name}`} className="flex justify-between gap-2">
                     <span className="truncate">{member.name}</span>
@@ -137,7 +138,7 @@ export function CommunityPanel() {
                   </li>
                 ))}
               </ul>
-            </div>
+            </details>
           ))}
         </div>
       </section>

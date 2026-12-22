@@ -176,10 +176,10 @@ export function StudyCasePanel({
                 />
               </div>
             ) : (
-              <div className="relative h-64 w-full overflow-hidden rounded-xl bg-surface-2">
+              <div className="relative h-64 w-full overflow-hidden rounded-xl bg-surface-2 short:h-44">
                 <LazyPuzzle3DCanvas
                   fallback={
-                    <div className="flex h-64 items-center justify-center text-sm text-muted">
+                    <div className="flex h-64 items-center justify-center text-sm text-muted short:h-44">
                       {t("twoByTwo.loading3d")}
                     </div>
                   }
@@ -242,11 +242,11 @@ export function StudyCasePanel({
                 />
 
                 <div className="mt-4">
-                  <p className="mb-2 text-sm text-muted">
-                    {lastElapsed === null
-                      ? t("study.stopToGrade")
-                      : `${t("study.result")} · ${formatTimerReadout(lastElapsed)}`}
-                  </p>
+                  {lastElapsed === null ? null : (
+                    <p className="mb-2 text-sm text-muted">
+                      {`${t("study.result")} · ${formatTimerReadout(lastElapsed)}`}
+                    </p>
+                  )}
                   {lastElapsed !== null ? <GradeButtons intervalDays={record?.intervalDays ?? 0} onGrade={onGrade} /> : null}
                   <p className="mb-0 mt-3 text-xs text-muted coarse:hidden">{t("study.shortcuts")}</p>
                 </div>

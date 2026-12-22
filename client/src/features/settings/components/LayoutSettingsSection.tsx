@@ -35,11 +35,22 @@ export function LayoutSettingsSection() {
     };
   }, []);
   const customized = LAYOUT_PAGES.filter(page => isPageCustomized(store[page.id]));
+  // Chỉ liệt kê trang có gì đó khác mặc định; một loạt hàng "Mặc định" không giúp được gì.
+  const listed = LAYOUT_PAGES.filter(
+    page => isPageCustomized(store[page.id]) || savedLayoutCount(store[page.id]) > 0 || separateDevices(store[page.id]).length > 0
+  );
+
+  if (!listed.length)
+    return (
+      <SectionCard title={t("settings.layout.title")}>
+        <p className="m-0 text-sm text-muted">{t("settings.layout.allDefault")}</p>
+      </SectionCard>
+    );
 
   return (
     <SectionCard title={t("settings.layout.title")} description={t("settings.layout.help")}>
       <ul className="m-0 flex list-none flex-col gap-2 p-0">
-        {LAYOUT_PAGES.map(page => {
+        {listed.map(page => {
           const changed = isPageCustomized(store[page.id]);
           const saved = savedLayoutCount(store[page.id]);
           const devices = separateDevices(store[page.id]);

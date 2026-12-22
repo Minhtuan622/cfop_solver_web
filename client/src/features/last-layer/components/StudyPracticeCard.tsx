@@ -1,10 +1,10 @@
+import { PreviewViewToggle } from "@/features/puzzle-3d/components/PreviewViewToggle";
 import { LazyPuzzle3DCanvas } from "@/components/common/LazyPuzzle3DCanvas";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { ArrowLeft, Check, Dices, Eye, EyeOff, MoreHorizontal } from "@/components/ui/Icon";
 import { CubeNet } from "@/components/common/CubeNet";
 import { SolveTimer, type TimerCompletion } from "@/components/common/SolveTimer";
 import { Button } from "@/components/ui/Button";
-import { PillGroup } from "@/components/ui/DesignSystem";
 import { Dropdown, DropdownItem, MENU_ITEM_CLASS } from "@/components/ui/Dropdown";
 import { CaseStatsLine } from "@/features/case-study/components/CaseStatsLine";
 import { useCaseView } from "@/features/case-study/useCaseView";
@@ -137,9 +137,9 @@ export function StudyPracticeCard({
 
         <div className="mt-3 grid grid-cols-1 gap-4 sm:mt-5 sm:gap-6 lg:grid-cols-2">
           <div className="flex min-w-0 flex-col gap-3">
-            <div className="flex items-center justify-center rounded-card bg-surface-2 p-3 sm:p-5">
+            <div className="flex items-center justify-center rounded-card bg-surface-2 p-3 sm:p-5 short:p-2">
               {view === "2d" ? (
-                <div className="w-full max-w-40 sm:max-w-64">
+                <div className="w-full max-w-40 sm:max-w-64 short:max-w-32">
                   <CaseDiagramImage
                     lane="cfop"
                     state={`cfop:${activeCase.id}`}
@@ -153,10 +153,10 @@ export function StudyPracticeCard({
                   />
                 </div>
               ) : (
-                <div className="relative h-64 w-full overflow-hidden rounded-xl">
+                <div className="relative h-64 w-full overflow-hidden rounded-xl short:h-44">
                   <LazyPuzzle3DCanvas
                     fallback={
-                      <div className="flex h-64 items-center justify-center text-sm text-muted">
+                      <div className="flex h-64 items-center justify-center text-sm text-muted short:h-44">
                         {t("twoByTwo.loading3d")}
                       </div>
                     }
@@ -169,16 +169,7 @@ export function StudyPracticeCard({
               )}
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <PillGroup<"2d" | "3d">
-                value={view}
-                onChange={setView}
-                label={t("study.viewLabel")}
-                size="sm"
-                options={[
-                  { value: "2d", label: "2D" },
-                  { value: "3d", label: "3D" },
-                ]}
-              />
+              <PreviewViewToggle className="mt-0 self-auto" value={view} onChange={setView} language={language} />
               <Button
                 type="button"
                 variant="soft"

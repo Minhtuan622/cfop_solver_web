@@ -129,7 +129,7 @@ export function LearnPath() {
     <div className={pageGutterClass("wide", "py-3 pb-24 sm:py-6 lg:pb-12 desk:h-full desk:!pb-0 desk:!pt-4")}>
       <div className="grid gap-3 sm:gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16 xl:gap-24 desk:h-full desk:grid-rows-[minmax(0,1fr)]">
       <div className="flex flex-col gap-3 sm:gap-6 lg:sticky lg:top-24 lg:self-start desk:!top-0 desk:max-h-full desk:overflow-y-auto desk:scroll-hidden">
-      <header className="relative flex flex-col items-center gap-2 px-11 text-center lg:items-start lg:pl-0 lg:text-left">
+      <header className="relative flex flex-col items-start gap-2 pr-12 text-left">
         <PageOptions layout={learnLayout} className="absolute right-0 top-0">
           {close => (
             <>
@@ -166,7 +166,7 @@ export function LearnPath() {
           {t(track === "333" ? "learn.path.title" : `learn.path.title.${track}`)}
         </h2>
         {layoutPrefs.isVisible("progress") ? (
-        <div className="mt-4 flex w-full max-w-sm items-center gap-3 max-md:mt-0 max-md:justify-center short:mt-0 short:justify-center">
+        <div className="mt-4 flex w-full max-w-sm items-center gap-3 max-md:mt-0 short:mt-0">
           <ProgressBar value={overallDone} max={trackLessons.length} label={t("learn.path.overview")} valueText={`${overallDone}/${trackLessons.length}`} size="md" className="flex-1 max-md:hidden short:hidden" />
           <span className="shrink-0 text-sm tabular-nums text-muted">
             {t("learn.path.overallDone", { done: overallDone, total: trackLessons.length })}

@@ -53,6 +53,7 @@ import {
   scrambledState,
   solutionSetupRotation,
   wcaLettersToStudio,
+  wcaStateToStudio,
 } from "@/lib/scrambleOrientation";
 import { simplePhase, useLanguage } from "@/contexts/LanguageContext";
 import { randomThreeByThreeScramble } from "@/lib/cubeScramble";
@@ -229,14 +230,13 @@ export default function Home() {
       : (result.trace[cursor - 1]?.state ?? result.final_state);
   }, [cursor, previewState, result]);
   const currentStep = result?.trace[cursor - 1];
-  const solvedFrom = useRef<"scramble" | "state">("scramble");
   const displayResult = useMemo(
     () => (result ? heldNotationResult(result, crossColor) : null),
     [crossColor, result]
   );
   const setupRotation = useMemo(
-    () => solutionSetupRotation(crossColor, solvedFrom.current),
-    [crossColor, result]
+    () => solutionSetupRotation(crossColor),
+    [crossColor]
   );
   const currentStepLabel = displayResult?.trace[cursor - 1]?.move;
   const activePhase = phaseAt(result, cursor);
@@ -261,7 +261,10 @@ export default function Home() {
       });
       if (solverKind === "bld") {
         setSolverStatus(t("home.buildingMemo"));
-        const next = await analyzeBldInBrowser(mode, value.trim());
+        const next = await analyzeBldInBrowser(
+          mode,
+          mode === "state" ? wcaStateToStudio(value.trim()) : value.trim()
+        );
         setBldResult(next);
         setResult(null);
         resetToStart();
@@ -271,7 +274,6 @@ export default function Home() {
       setSolverStatus(
         t("home.searching", { opening: openingModeLabel(opening, language) })
       );
-      solvedFrom.current = mode === "state" ? "state" : "scramble";
       const next = await solveInBrowser(
         "state",
         mode === "state" ? value.trim() : scrambledState(value.trim()),
@@ -720,8 +722,8 @@ export default function Home() {
         onCancel={cancelSolver}
         onSelectRecentState={loadRecentState}
         onRemoveRecentState={removeRecentState}
-        onCameraState={applyCameraState}
-        stateExtras={<SmartCubeStateButton disabled={loading} onState={applyCameraState} asRow={phone} />}
+        onCameraState={state => applyCameraState(wcaStateToStudio(state))}
+        stateExtras={<SmartCubeStateButton disabled={loading} onState={state => applyCameraState(wcaStateToStudio(state))} asRow={phone} />}
         onResetDefaults={resetDefaults}
         advancedOptions={
           method.engine === "cfop" && opening !== "cross" && opening !== "xxxxcross" ? (
@@ -1024,9 +1026,9 @@ export default function Home() {
             onCancel={cancelSolver}
             onSelectRecentState={loadRecentState}
             onRemoveRecentState={removeRecentState}
-            onCameraState={applyCameraState}
+            onCameraState={state => applyCameraState(wcaStateToStudio(state))}
             stateExtras={
-              <SmartCubeStateButton disabled={loading} onState={applyCameraState} />
+              <SmartCubeStateButton disabled={loading} onState={state => applyCameraState(wcaStateToStudio(state))} />
             }
             onResetDefaults={resetDefaults}
             advancedOptions={

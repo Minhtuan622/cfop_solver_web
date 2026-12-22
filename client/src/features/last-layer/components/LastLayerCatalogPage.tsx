@@ -36,7 +36,7 @@ function LibrarySetPicker({
   const labelOf = (set: AlgorithmLibrarySet) =>
     t(set.labelKey, { count: set.lane === "lastLayer" ? lastLayerCount : (librarySetCount(set) ?? 0) });
   return (
-    <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-none">
+    <div className="grid w-full grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-2 sm:flex sm:w-auto sm:flex-none">
       <Select
         aria-label={t("study.groupLabel")}
         className="min-w-0 sm:w-36"
