@@ -1,4 +1,4 @@
-import { localeOf } from "@/lib/locale";
+import { formatNumber, localeOf } from "@/lib/locale";
 import { cn } from "@/lib/utils";
 import { SOLVE_HISTORY_LIMIT } from "@shared/solveHistoryLimits";
 import { PageOptions, type PageLayoutOptions } from "@/components/common/PageOptions";
@@ -344,7 +344,7 @@ export default function TimerLab() {
   // Lượt thứ 100, 1.000... thì chúc mừng một câu; tính trên mọi nội dung đang lưu ở máy này.
   const announceMilestone = () => {
     const milestone = solveMilestone(entries.length + 1);
-    if (milestone) toast.success(t("timer.milestone", { count: milestone.toLocaleString(localeOf(language)) }));
+    if (milestone) toast.success(t("timer.milestone", { count: formatNumber(milestone, localeOf(language)) }));
     // Đếm lại "hôm nay" lúc lưu: trang mở qua nửa đêm thì số đã nhớ vẫn là của hôm qua.
     if (dailyGoal && reachesDailyGoal(dailyDigest(entries).todayCount, dailyGoal)) toast.success(t("timer.dailyGoal.reached", { goal: dailyGoal }));
   };

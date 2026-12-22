@@ -1,3 +1,4 @@
+import { formatNumber } from "@/lib/locale";
 import { useMemo, useRef, useState, type FormEvent } from "react";
 import { Link } from "wouter";
 import { Button, buttonClass } from "@/components/ui/Button";
@@ -199,7 +200,7 @@ function PlayerCard({
             {t("wcax.person.competitions")}
           </dt>
           <dd className="m-0 mt-0.5 font-display text-xl font-bold tabular-nums text-ink">
-            {person.competitionCount.toLocaleString("en-US")}
+            {formatNumber(person.competitionCount, "en-US")}
           </dd>
         </div>
         <div className="rounded-panel bg-surface-2 px-3 py-2.5 group-hover:bg-surface-3">
@@ -207,7 +208,7 @@ function PlayerCard({
             {t("wcax.person.medals")}
           </dt>
           <dd className="m-0 mt-0.5 font-display text-xl font-bold tabular-nums text-ink">
-            {person.medals.total.toLocaleString("en-US")}
+            {formatNumber(person.medals.total, "en-US")}
           </dd>
           {medalText ? (
             <p className="m-0 mt-0.5 text-xs tabular-nums text-muted">
@@ -220,7 +221,7 @@ function PlayerCard({
             {t("wcax.person.records")}
           </dt>
           <dd className="m-0 mt-0.5 font-display text-xl font-bold tabular-nums text-ink">
-            {person.records.total.toLocaleString("en-US")}
+            {formatNumber(person.records.total, "en-US")}
           </dd>
         </div>
       </dl>

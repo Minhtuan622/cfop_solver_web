@@ -1,3 +1,5 @@
+import { CubeNet } from "@/components/common/CubeNet";
+import { useNetPlayback } from "../lib/useNetPlayback";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { LoadingNote } from "@/components/ui/StudioFeedback";
 import { useEffect, useRef, useState } from "react";
@@ -113,6 +115,9 @@ function TwistyPuzzleCanvas({
 }: Puzzle3DCanvasProps & { force2d?: boolean }) {
   const { t } = useLanguage();
   const isTwoD = force2d || isSideEvent2DPuzzle(puzzle);
+  // Khối N×N ở chế độ 2D (cả lúc phát lời giải) vẽ bằng sơ đồ chung của web, không dùng hình của cubing.js.
+  const net = useNetPlayback(isTwoD, puzzle, scramble, animationAlg, animationRunId, tempoScale);
+  const hasNet = net !== null;
   const hostRef = useRef<HTMLDivElement>(null);
   const {
     orbitRef,
@@ -165,7 +170,7 @@ function TwistyPuzzleCanvas({
     window.addEventListener("unhandledrejection", onUnhandledRejection);
 
     void (async () => {
-      if (disposed) return;
+      if (disposed || hasNet) return;
       if (isTwoD) {
         await import("cubing/twisty");
         if (disposed) return;
@@ -395,6 +400,7 @@ function TwistyPuzzleCanvas({
     focusFtoFace,
     nativeColors,
     isTwoD,
+    hasNet,
     retryTick,
   ]);
 
@@ -419,7 +425,7 @@ function TwistyPuzzleCanvas({
 
   const label = timerEventLabel(eventId, language);
   const modelLabel = isTwoD ? "2D" : "3D";
-  if (status === "error")
+  if (status === "error" && !net)
     return (
       <Puzzle3DErrorCard
         label={label}
@@ -441,7 +447,7 @@ function TwistyPuzzleCanvas({
         <div
           ref={hostRef}
           role="img"
-          className="h-full w-full"
+          className={net ? "hidden" : "h-full w-full"}
           style={
             isTwoD
               ? undefined
@@ -460,7 +466,12 @@ function TwistyPuzzleCanvas({
           onPointerUp={isTwoD ? undefined : pointerUp}
           onPointerCancel={isTwoD ? undefined : pointerUp}
         />
-        {status === "loading" ? (
+        {net ? (
+          <div className="grid h-full w-full [container-type:size]">
+            <CubeNet state={net} whiteTop={nativeColors} fit />
+          </div>
+        ) : null}
+        {status === "loading" && !net ? (
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap">
             <LoadingNote>{t("common.loadingModel", { model: modelLabel })}</LoadingNote>
           </div>

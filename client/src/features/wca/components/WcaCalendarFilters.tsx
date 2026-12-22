@@ -1,4 +1,4 @@
-import { localeOf } from "@/lib/locale";
+import { formatDate, localeOf } from "@/lib/locale";
 import { Calendar3 } from "@/components/ui/Icon";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { WcaCountry } from "../lib/wcaCalendar";
@@ -44,10 +44,7 @@ export function WcaCalendarFilters({
     currentYear + 2,
   ];
   const monthNames = Array.from({ length: 12 }, (_, index) =>
-    new Date(2000, index, 1).toLocaleString(
-      localeOf(language),
-      { month: "long" }
-    )
+    formatDate(new Date(2000, index, 1), localeOf(language), { month: "long" })
   );
 
   const jumpTo = (nextYear: number, nextMonth: number) => {

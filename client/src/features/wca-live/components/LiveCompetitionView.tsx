@@ -1,4 +1,4 @@
-import { localeOf } from "@/lib/locale";
+import { formatDate, formatTime, localeOf } from "@/lib/locale";
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
@@ -33,18 +33,15 @@ function roundOptionLabel(
   if (round.startsAt) {
     const date = new Date(round.startsAt);
     const zone = timezone ?? undefined;
-    const time = date.toLocaleTimeString(
-      localeOf(language),
-      {
+    const time = formatTime(date, localeOf(language), {
         hour: "2-digit",
         minute: "2-digit",
         hour12: false,
         timeZone: zone,
-      }
-    );
+      });
     const day =
       days.size > 1
-        ? `${date.toLocaleDateString(localeOf(language), { weekday: "short", timeZone: zone })} `
+        ? `${formatDate(date, localeOf(language), { weekday: "short", timeZone: zone })} `
         : "";
     parts.push(`${day}${time}`);
   }
@@ -103,7 +100,7 @@ export function LiveCompetitionView({
     rounds.flatMap(r =>
       r.startsAt
         ? [
-            new Date(r.startsAt).toLocaleDateString("en-CA", {
+            formatDate(r.startsAt, "en-CA", {
               timeZone: detail.data?.timezone ?? undefined,
             }),
           ]

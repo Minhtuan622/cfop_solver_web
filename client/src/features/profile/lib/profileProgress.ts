@@ -1,3 +1,4 @@
+import { formatDate } from "@/lib/locale";
 import { rollingAverage } from "@/lib/timerRecords";
 import { effectiveTime, SolveHistoryEntry } from "@/lib/solveHistory";
 
@@ -19,7 +20,7 @@ export function profileProgressByDay(entries: SolveHistoryEntry[]): ProfileProgr
     const next = ordered[index + 1];
     // Mỗi ngày chỉ cần điểm sau lượt cuối cùng của ngày đó.
     if (next && dayStart(next.createdAt) === timestamp) continue;
-    const day = new Date(timestamp).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" });
+    const day = formatDate(timestamp, "vi-VN", { day: "2-digit", month: "2-digit" });
     points.set(timestamp, { day, timestamp, best, ao5: index >= 4 ? rollingAverage(ordered.slice(index - 4, index + 1)) : null });
   }
   return Array.from(points.values());

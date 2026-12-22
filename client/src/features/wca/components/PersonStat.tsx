@@ -1,10 +1,11 @@
+import { formatNumber } from "@/lib/locale";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
 export function PersonStat({ label, value }: { label: string; value: number }) {
   return (
     <div className="rounded-panel bg-surface px-4 py-3">
       <p className="m-0 text-xs font-semibold text-muted">{label}</p>
-      <p className="m-0 mt-0.5 font-display text-2xl font-bold tabular-nums text-ink">{value.toLocaleString("en-US")}</p>
+      <p className="m-0 mt-0.5 font-display text-2xl font-bold tabular-nums text-ink">{formatNumber(value, "en-US")}</p>
     </div>
   );
 }

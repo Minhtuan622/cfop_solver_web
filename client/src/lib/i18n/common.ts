@@ -8,7 +8,6 @@ export const commonWords: Dictionary = {
   "common.refreshing": ["Đang cập nhật", "Refreshing"],
   "common.loadingModel": ["Đang tải mô hình {model}…", "Loading {model} model…"],
   "common.diagramSource": ["Sơ đồ:", "Diagrams:"],
-  "common.net2x2": ["Trạng thái 2x2 dạng sơ đồ trải", "2x2 state as an unfolded net"],
   "common.cubeNet": ["Hình trải của khối", "Cube net"],
   "common.search": ["Tìm kiếm", "Search"],
   "common.clearSearch": ["Xóa nội dung tìm", "Clear search"],

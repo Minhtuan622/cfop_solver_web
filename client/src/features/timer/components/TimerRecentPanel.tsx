@@ -1,5 +1,5 @@
 import { formatSeconds } from "@/lib/formatShortSolveTime";
-import { localeOf } from "@/lib/locale";
+import { formatTime, localeOf } from "@/lib/locale";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { useMemo, useState, type ReactNode } from "react";
 import { Badge, PenaltyBadge } from "@/components/ui/Badge";
@@ -74,7 +74,7 @@ function RecentRow({
   onDelete: TimerRecentProps["onDelete"];
 }) {
   const { language, t } = useLanguage();
-  const clock = new Date(entry.createdAt).toLocaleTimeString(localeOf(language), {
+  const clock = formatTime(entry.createdAt, localeOf(language), {
     hour: "2-digit",
     minute: "2-digit",
   });

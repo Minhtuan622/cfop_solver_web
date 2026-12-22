@@ -768,7 +768,6 @@ export default function Home() {
           playing={playing}
           playbackSpeed={playbackSpeed}
           onTogglePlay={() => {
-            if (!playing && cursor >= followTotal) selectCursor(0, "reset");
             setPlaying(value => !value);
           }}
           onStep={delta => selectCursor(cursor + delta, "step")}

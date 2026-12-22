@@ -1,5 +1,5 @@
 import { formatSeconds } from "@/lib/formatShortSolveTime";
-import { localeOf } from "@/lib/locale";
+import { formatDate, localeOf } from "@/lib/locale";
 import { useMemo, useState } from "react";
 import {
   Bar,
@@ -195,7 +195,7 @@ export function TimerInsightsPanel({
             <span
               key={day.key}
               title={t("timer.insights.heatmapCell", {
-                date: new Date(day.date).toLocaleDateString(locale),
+                date: formatDate(day.date, locale),
                 count: day.count,
               })}
               className={`size-3.5 rounded-sm ${LEVEL_CLASS[day.level]}`}

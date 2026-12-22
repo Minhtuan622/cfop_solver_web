@@ -1,4 +1,4 @@
-import { localeOf } from "@/lib/locale";
+import { formatDateTime, localeOf } from "@/lib/locale";
 import { ClipboardCheck, ImageDown, Play } from "@/components/ui/Icon";
 import { useEffect, useMemo, useState } from "react";
 import { CubeNet } from "@/components/common/CubeNet";
@@ -81,9 +81,7 @@ export function MetricDetailCard({
             <div>
               <strong className="text-lg">{formatSolveResult(entry)}</strong>
               <small className="block text-muted">
-                {new Date(entry.createdAt).toLocaleString(
-                  localeOf(language)
-                )}
+                {formatDateTime(entry.createdAt, localeOf(language))}
               </small>
             </div>
             <div className="flex flex-wrap gap-1">
