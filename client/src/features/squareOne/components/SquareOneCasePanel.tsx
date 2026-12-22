@@ -35,7 +35,7 @@ export function SquareOneCasePanel({ language, ...practice }: SquareOneCasePanel
           // 3D model; they keep the flat diagram.
           model3d={isSquareOneSetupLegal(scramble)}
           loadingLabel={t("sq1.loading2d")}
-          frameClassName="relative h-80 w-full overflow-hidden rounded-xl bg-surface-2"
+          frameClassName="relative h-80 w-full overflow-hidden rounded-xl bg-surface-2 max-sm:h-48"
         />
       }
     />
