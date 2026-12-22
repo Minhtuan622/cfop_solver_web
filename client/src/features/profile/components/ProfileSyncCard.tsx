@@ -1,3 +1,4 @@
+import { localeOf } from "@/lib/locale";
 import { CheckCircleFill } from "@/components/ui/Icon";
 import { Button } from "@/components/ui/Button";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -19,7 +20,7 @@ export function ProfileSyncCard({
   onSync: () => void;
 }) {
   const { language, t } = useLanguage();
-  const locale = language === "vi" ? "vi-VN" : "en-US";
+  const locale = localeOf(language);
   return (
     <div className="rounded-card bg-surface">
       <div className="p-5 sm:p-6">

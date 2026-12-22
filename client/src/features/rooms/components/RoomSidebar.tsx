@@ -1,3 +1,4 @@
+import { localeOf } from "@/lib/locale";
 import { CopyStandingsButton } from "./CopyStandingsButton";
 import { ChevronDown } from "@/components/ui/Icon";
 import { Button } from "@/components/ui/Button";
@@ -262,7 +263,7 @@ export function RoomSidebar({
                     })}{" "}
                     ·{" "}
                     {new Date(entry.createdAt).toLocaleString(
-                      language === "vi" ? "vi-VN" : "en-US"
+                      localeOf(language)
                     )}
                   </small>
                 </li>

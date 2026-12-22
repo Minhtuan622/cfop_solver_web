@@ -1,3 +1,4 @@
+import { localeOf } from "@/lib/locale";
 import { toast } from "sonner";
 import { useMemo } from "react";
 import { Copy, Pencil, Play, Trash2, BarChart3 } from "@/components/ui/Icon";
@@ -43,7 +44,7 @@ export function HistorySolveDetail({
   behindPb?: number | null;
 }) {
   const { language, t } = useLanguage();
-  const when = new Date(item.createdAt).toLocaleString(language === "vi" ? "vi-VN" : "en-US", {
+  const when = new Date(item.createdAt).toLocaleString(localeOf(language), {
     day: "2-digit",
     month: "2-digit",
     year: "numeric",

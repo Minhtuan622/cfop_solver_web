@@ -1,3 +1,4 @@
+import { localeOf } from "@/lib/locale";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { effectiveTime, formatSolveTime, isFmcEntry, type SolveHistoryEntry } from "@/lib/solveHistory";
 import { normalizeTimerEventId, timerEventLabel, type TimerEventId } from "@/lib/timerEvents";
@@ -48,7 +49,7 @@ export function ProfilePbList({
               >
                 <span className="block text-xs text-muted">{timerEventLabel(id, language)}</span>
                 <strong className="block font-display text-lg tabular-nums">{pb ? formatSolveTime(pb.time).replace(/^00:/, "") : "DNF"}</strong>
-                {pb ? <span className="block text-xs text-muted">{new Date(pb.at).toLocaleDateString(language === "vi" ? "vi-VN" : "en-US")}</span> : null}
+                {pb ? <span className="block text-xs text-muted">{new Date(pb.at).toLocaleDateString(localeOf(language))}</span> : null}
               </button>
             </li>
           );

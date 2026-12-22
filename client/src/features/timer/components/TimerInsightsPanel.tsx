@@ -1,3 +1,4 @@
+import { localeOf } from "@/lib/locale";
 import { useMemo, useState } from "react";
 import {
   Bar,
@@ -105,7 +106,7 @@ export function TimerInsightsPanel({
   );
   const week = useMemo(() => weekComparison(entries), [entries]);
   const month = useMemo(() => monthComparison(entries), [entries]);
-  const locale = language === "vi" ? "vi-VN" : "en-US";
+  const locale = localeOf(language);
   const leadingBlanks = heatmap.length
     ? (new Date(heatmap[0].date).getDay() + 6) % 7
     : 0;

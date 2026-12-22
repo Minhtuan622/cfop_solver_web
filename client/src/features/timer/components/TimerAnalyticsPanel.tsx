@@ -1,3 +1,4 @@
+import { localeOf } from "@/lib/locale";
 import { useMemo } from "react";
 import { ChevronDown } from "@/components/ui/Icon";
 import {
@@ -235,7 +236,7 @@ export function TimerAnalyticsPanel({
                       {new Date(
                         latestSolution.createdAt
                       ).toLocaleDateString(
-                        language === "vi" ? "vi-VN" : "en-US"
+                        localeOf(language)
                       )}
                     </span>
                   )}

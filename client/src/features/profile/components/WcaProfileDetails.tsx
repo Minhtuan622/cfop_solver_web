@@ -1,3 +1,4 @@
+import { localeOf } from "@/lib/locale";
 import { ArrowDown, ArrowUp, Calendar3, Layers, Medal, Trophy } from "@/components/ui/Icon";
 import { LoadingTransition } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -102,7 +103,7 @@ export function WcaProfileDetails({
 }) {
   const { language, t } = useLanguage();
   const threeByThree = profile.personalRecords.find(record => record.eventId === "333");
-  const locale = language === "vi" ? "vi-VN" : "en-US";
+  const locale = localeOf(language);
   const rows = wcaTimerComparison(
     entries,
     threeByThree ?? { singleCentiseconds: null, averageCentiseconds: null }
