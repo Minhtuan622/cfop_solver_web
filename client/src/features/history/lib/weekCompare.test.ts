@@ -14,14 +14,15 @@ describe("tuần này so với tuần trước", () => {
     expect(new Date(weekStart(at(20))).getDate()).toBe(14); // Chủ nhật thuộc tuần trước
   });
 
-  it("đếm, trung bình và tốt nhất của từng tuần, DNF không tính vào thời gian", () => {
-    const now = at(23, 20);
+  it("đếm, trung bình và tốt nhất, tuần trước chỉ tính tới cùng thời điểm, DNF không tính vào thời gian", () => {
+    const now = at(23, 20); // thứ Tư 20:00
     const result = weekCompare([
       solve(at(22), 10_000), solve(at(21), 12_000), solve(at(21), 9_000, "DNF"),
-      solve(at(19), 14_000), solve(at(15), 12_000, "+2"),
+      solve(at(19), 14_000), // thứ Bảy tuần trước: sau cùng thời điểm, không tính
+      solve(at(16, 19), 11_000), solve(at(15), 12_000, "+2"),
       solve(at(10), 8_000),
     ], now);
     expect(result.thisWeek).toEqual({ count: 3, mean: 11_000, best: 10_000 });
-    expect(result.lastWeek).toEqual({ count: 2, mean: 14_000, best: 14_000 });
+    expect(result.lastWeek).toEqual({ count: 2, mean: 12_500, best: 11_000 });
   });
 });

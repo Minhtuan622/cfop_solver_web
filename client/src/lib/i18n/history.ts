@@ -4,7 +4,7 @@ export const historyWords: Dictionary = {
   "history.eyebrow": ["Quản lý & phân tích", "Management & analytics"],
   "history.title": ["Kết quả", "Results"],
   "history.lead": ["Mọi lượt giải của bạn, lọc theo khối, phiên và tag.", "Every solve you have timed, filtered by puzzle, session and tag."],
-  "history.week.title": ["Tuần này so với tuần trước", "This week vs last week"],
+  "history.week.title": ["Tuần này so với tuần trước (tới cùng thời điểm)", "This week vs last week (up to the same time)"],
   "history.week.count": ["Số lượt", "Solves"],
   "history.week.mean": ["Trung bình", "Mean"],
   "history.week.best": ["Tốt nhất", "Best"],
