@@ -70,6 +70,15 @@ export function StudyPracticeCard({
   const onModeChange = useStudyShortcuts({ canGrade: lastElapsed !== null, onGrade, onToggleAlgorithm, onChooseNext });
   const percent = Math.min(100, Math.round((reviewedToday / Math.max(1, dailyGoal)) * 100));
 
+  const caseImage = activeCase ? (
+    <CaseDiagramImage
+      lane="cfop"
+      state={`cfop:${activeCase.id}`}
+      label={activeCase.name ?? activeCase.id}
+      fallback={<CubeNet state={activeCase.state} lastLayerOnly={activeCase.family === "oll" || activeCase.family === "pll"} />}
+    />
+  ) : null;
+
   const topBar = (
     <div className="flex items-center justify-between gap-3 pb-3 sm:pb-4">
       <Button type="button" variant="ghost" size="md" icon={<ArrowLeft className="text-base" />} onClick={onExit}>
@@ -116,8 +125,9 @@ export function StudyPracticeCard({
     <div>
       {topBar}
       <section className="rounded-card bg-surface p-4 sm:p-6" aria-label={t("study.caseLabel")}>
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div className="min-w-0">
+        <div className="flex items-start justify-between gap-3 sm:flex-wrap">
+          {view === "2d" ? <div className="w-24 shrink-0 sm:hidden">{caseImage}</div> : null}
+          <div className="min-w-0 flex-1">
             <p className="mb-1 text-xs font-semibold text-muted">
               {t("study.practice.progress", { set: setLabel, mastered: setMastered, total: setTotal })}
             </p>
@@ -137,26 +147,14 @@ export function StudyPracticeCard({
 
         <div className="mt-3 grid grid-cols-1 gap-4 sm:mt-5 sm:gap-6 lg:grid-cols-2">
           <div className="flex min-w-0 flex-col gap-3">
-            <div className="flex items-center justify-center rounded-card bg-surface-2 p-3 sm:p-5 short:p-2">
+            <div className={`flex items-center justify-center rounded-card bg-surface-2 p-3 sm:p-5 short:p-2 ${view === "2d" ? "max-sm:hidden" : ""}`}>
               {view === "2d" ? (
-                <div className="w-full max-w-40 sm:max-w-64 short:max-w-32">
-                  <CaseDiagramImage
-                    lane="cfop"
-                    state={`cfop:${activeCase.id}`}
-                    label={name}
-                    fallback={
-                      <CubeNet
-                        state={activeCase.state}
-                        lastLayerOnly={activeCase.family === "oll" || activeCase.family === "pll"}
-                      />
-                    }
-                  />
-                </div>
+                <div className="w-full max-w-40 sm:max-w-64 short:max-w-32">{caseImage}</div>
               ) : (
-                <div className="relative h-64 w-full overflow-hidden rounded-xl short:h-44">
+                <div className="relative h-64 w-full overflow-hidden rounded-xl max-sm:h-40 short:h-44">
                   <LazyPuzzle3DCanvas
                     fallback={
-                      <div className="flex h-64 items-center justify-center text-sm text-muted short:h-44">
+                      <div className="flex h-64 items-center justify-center text-sm text-muted max-sm:h-40 short:h-44">
                         {t("twoByTwo.loading3d")}
                       </div>
                     }
@@ -204,7 +202,7 @@ export function StudyPracticeCard({
                   ? t("study.practice.stopToGrade")
                   : `${t("study.result")} · ${formatTimerReadout(lastElapsed)}`}
               </p>
-              <div className="grid grid-cols-2 gap-2">
+              <div className={`grid grid-cols-2 gap-2 ${lastElapsed === null ? "max-sm:hidden" : ""}`}>
                 <Button type="button" variant="soft" size="lg" className="h-auto flex-col !gap-0 py-2" disabled={lastElapsed === null} onClick={() => onGrade("again")}>
                   <span>
                     <KeyHint value={1} />
