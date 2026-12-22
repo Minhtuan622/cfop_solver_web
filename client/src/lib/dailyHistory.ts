@@ -38,3 +38,24 @@ export function formatCountdown(ms: number) {
   const seconds = total % 60;
   return `${hours}:${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
 }
+
+/** Kết quả của mình ở một ngày và nội dung, nếu có trong lịch sử. */
+export function dailyResultOn(rows: readonly DailyHistoryRow[], dateKey: string, eventId: string) {
+  return rows.find(row => row.dateKey === dateKey && row.eventId === eventId) ?? null;
+}
+
+/**
+ * So kết quả ngày dateKey với lần chơi gần nhất trước đó của cùng nội dung.
+ * diffMs âm là nhanh hơn; null khi một trong hai lượt là DNF hoặc chưa có lần trước.
+ */
+export function dailyCompareToPrevious(rows: readonly DailyHistoryRow[], dateKey: string, eventId: string) {
+  const current = dailyResultOn(rows, dateKey, eventId);
+  if (!current) return null;
+  const previous = rows
+    .filter(row => row.eventId === eventId && row.dateKey < dateKey)
+    .sort((a, b) => b.dateKey.localeCompare(a.dateKey))[0];
+  if (!previous) return null;
+  const now = dailyRowMs(current);
+  const before = dailyRowMs(previous);
+  return { previousDateKey: previous.dateKey, diffMs: now === null || before === null ? null : now - before };
+}

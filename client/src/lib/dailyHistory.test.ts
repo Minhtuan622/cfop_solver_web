@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dailyEventHistory, formatCountdown, shortDateKey } from "./dailyHistory";
+import { dailyCompareToPrevious, dailyEventHistory, dailyResultOn, formatCountdown, shortDateKey } from "./dailyHistory";
 
 describe("dailyEventHistory", () => {
   it("lấy đúng nội dung, cũ trước mới sau, tính tốt nhất và trung bình bỏ DNF", () => {
@@ -34,5 +34,20 @@ describe("đếm ngược thử thách mới", () => {
     expect(formatCountdown(5 * 3_600_000 + 7 * 60_000 + 3_200)).toBe("5:07:04");
     expect(formatCountdown(0)).toBe("0:00:00");
     expect(formatCountdown(-5)).toBe("0:00:00");
+  });
+});
+
+describe("so với lần chơi trước", () => {
+  const rows = [
+    { dateKey: "2026-12-21", eventId: "333", elapsedMs: 10_500, penalty: "none" as const },
+    { dateKey: "2026-12-19", eventId: "333", elapsedMs: 11_000, penalty: "+2" as const },
+    { dateKey: "2026-12-20", eventId: "222", elapsedMs: 3_000, penalty: "none" as const },
+    { dateKey: "2026-12-18", eventId: "333", elapsedMs: 9_000, penalty: "none" as const },
+  ];
+  it("lấy lần gần nhất trước đó của cùng nội dung, tính cả phạt +2", () => {
+    expect(dailyCompareToPrevious(rows, "2026-12-21", "333")).toEqual({ previousDateKey: "2026-12-19", diffMs: -2_500 });
+    expect(dailyCompareToPrevious(rows, "2026-12-18", "333")).toBeNull();
+    expect(dailyCompareToPrevious(rows, "2026-12-22", "333")).toBeNull();
+    expect(dailyResultOn(rows, "2026-12-20", "222")?.elapsedMs).toBe(3_000);
   });
 });

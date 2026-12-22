@@ -63,5 +63,9 @@ export const dailyWords: Dictionary = {
   "daily.practicePast": ["Luyện lại scramble này", "Practice this scramble"],
   "daily.practicePastNote": ["Luyện lại không tính vào bảng xếp hạng.", "Practice runs do not count on the leaderboard."],
   "daily.nextIn": ["Thử thách mới sau {time}", "New challenge in {time}"],
+  "daily.compareFaster": ["Nhanh hơn lần trước ({date}) {time}s", "{time}s faster than last time ({date})"],
+  "daily.compareSlower": ["Chậm hơn lần trước ({date}) {time}s", "{time}s slower than last time ({date})"],
+  "daily.you": ["Bạn", "You"],
+  "daily.ofTotal": ["trên {total} người", "of {total}"],
   "daily.errorAlreadySubmitted": ["Bạn đã nộp kết quả hằng ngày cho nội dung này.", "You already submitted a daily result for this event."],
 };
