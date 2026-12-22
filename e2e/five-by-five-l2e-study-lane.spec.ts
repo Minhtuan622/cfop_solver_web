@@ -8,7 +8,7 @@ test("lane 5×5 L2E trong tab Học thêm: mở, nhóm, chọn case", async ({ p
   await page.getByText("Danh mục 5×5 L2E").click();
   await page.locator("strong", { hasText: /^L2E$/ }).click();
   await expect(page.locator("strong", { hasText: /^L2E 1$/ })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Học trường hợp này" }).first()).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Xem trước / }).first()).toBeVisible();
 
   await page.getByRole("button", { name: "Xem trước L2E-1", exact: true }).click();
   await expect(page.getByRole("dialog")).toBeVisible();

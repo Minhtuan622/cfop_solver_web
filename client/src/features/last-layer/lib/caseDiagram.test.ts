@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { Alg } from "cubing/alg";
 import { puzzles } from "cubing/puzzles";
+import { listCfopCases } from "@/features/cfop/lib/cfopCatalog";
 import { kpatternToFacelets } from "@/features/timer/lib/kpatternFacelets";
 import {
   cubeStickers,
+  f2lShownStickers,
   f2lSlotOf,
   permutationMoves,
   projectCube,
@@ -126,5 +128,22 @@ describe("3D views", () => {
     expect(f2lSlotOf("F2L-01-BL")).toBe("BL");
     expect(f2lSlotOf("F2L-07-FL")).toBe("FL");
     expect(f2lSlotOf("F2L-07-BR")).toBe("BR");
+  });
+});
+
+describe("ảnh F2L", () => {
+  it("case nào cũng tô đúng tâm, cross, ba cặp đã xong và cặp cần ghép", () => {
+    const cases = listCfopCases({ limit: 10000 }).filter(row => row.family === "f2l");
+    expect(cases).toHaveLength(164);
+    const bad: string[] = [];
+    for (const row of cases) {
+      const shown = f2lShownStickers(row.state, row.id);
+      // 6 tâm + 4 cạnh cross (8) + 3 cặp đã xong (15) + cặp cần ghép (5)
+      if (shown.size !== 34) bad.push(`${row.id}:${shown.size}:${row.algorithm}`);
+      // không sticker vàng nào ngoài tâm: tầng cuối để xám
+      const colored = Array.from(shown).filter(index => row.state[index] === row.state[4]);
+      expect([row.id, colored]).toEqual([row.id, [4]]);
+    }
+    expect(bad).toEqual([]);
   });
 });

@@ -9,7 +9,7 @@ test("lane 2×2 trong tab Học thêm: mở, nhóm, chọn case (CLL + PBL)", as
   await page.getByText("Danh mục 2×2").click();
   await page.getByText("Sune", { exact: true }).first().click();
   await expect(page.getByText("CLL Sune 1")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Học trường hợp này" }).first()).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Xem trước / }).first()).toBeVisible();
 
   await page.getByRole("button", { name: "Tất cả nhóm" }).click();
   await page.getByText("AS", { exact: true }).first().click();

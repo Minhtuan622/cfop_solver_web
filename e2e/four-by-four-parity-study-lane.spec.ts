@@ -8,7 +8,7 @@ test("lane 4×4 Parity trong tab Học thêm: mở, nhóm, chọn case", async (
   await page.getByText("Danh mục 4×4 Parity").click();
   await page.getByText("PLL", { exact: true }).first().click();
   await expect(page.locator("strong", { hasText: "OPP Parity" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Học trường hợp này" }).first()).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Xem trước / }).first()).toBeVisible();
 
   await page.getByRole("button", { name: "Xem trước OPP-Parity" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
