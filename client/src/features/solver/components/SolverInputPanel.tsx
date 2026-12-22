@@ -122,11 +122,9 @@ export function SolverInputPanel({
 
       <div className={cn("px-4 pb-4 sm:px-6 sm:pb-6", compact && "pt-4")}>
         {solving ? (
-          <StatusFeedback tone="info" className="mb-4">
-            <strong>BUFFER / UF (C)</strong> · UBL (A)
-            <br />
-            {t("home.bldPrepare")}
-          </StatusFeedback>
+          <p className="mt-0 mb-3 text-sm text-muted">
+            <strong className="text-ink">Buffer UF (C)</strong> · UBL (A)
+          </p>
         ) : null}
 
         {mode === "scramble" ? (
@@ -233,7 +231,7 @@ export function SolverInputPanel({
               <Dices className="text-base mr-1" aria-hidden="true" />
               {t("home.randomScramble")}
             </Button>
-            {onResetDefaults ? (
+            {onResetDefaults && !solving ? (
               <Button
                 variant="link"
                 size="sm"

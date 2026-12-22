@@ -80,6 +80,7 @@ export const playWords: Dictionary = {
     "Bấm Space hoặc nút Scramble & bắt đầu",
     "Press Space or Scramble & start",
   ],
+  "play.startHintTouch": ["Bấm Scramble & bắt đầu", "Tap Scramble & start"],
   "play.readyHint": [
     "Sẵn sàng — nước đi đầu tiên sẽ bắt đầu tính giờ",
     "Ready — your first turn starts the clock",

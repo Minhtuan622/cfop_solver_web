@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { Button } from "@/components/ui/Button";
 import { RoundButton } from "@/components/ui/DesignSystem";
-import { Redo2, Undo2 } from "@/components/ui/Icon";
+import { Redo2, RotateCcw, Undo2 } from "@/components/ui/Icon";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { SOLVED_STATE } from "@/components/common/CubeNet";
 import { whiteTopView } from "@/lib/scrambleOrientation";
@@ -27,7 +26,7 @@ export function FaceletStatePainter({
   onUndo: () => void;
   onRedo: () => void;
   disabled?: boolean;
-  /** Điện thoại: hàng chip màu kèm hai nút hoàn tác/làm lại dạng biểu tượng. */
+  /** Điện thoại: một hàng chip màu, bỏ dòng gợi ý. */
   compact?: boolean;
 }) {
   const { t } = useLanguage();
@@ -77,6 +76,13 @@ export function FaceletStatePainter({
     [model, shown]
   );
 
+  const reset = () => {
+    if (model)
+      void solvedStatePainting("3x3x3").then(solved =>
+        onChange(paintingToFacelets(model, solved, value))
+      );
+  };
+
   if (!model)
     return <p className="mb-0 text-sm text-muted">{t("common.loading")}</p>;
 
@@ -91,15 +97,11 @@ export function FaceletStatePainter({
         }
         brush={brush}
         onBrushChange={setBrush}
-        onReset={() =>
-          void solvedStatePainting("3x3x3").then(solved =>
-            onChange(paintingToFacelets(model, solved, value))
-          )
-        }
+        onReset={reset}
         lockedOrbits={["CENTERS"]}
         disabled={disabled}
         compact={compact}
-        toolbarExtra={
+        corner={
           <>
             <RoundButton
               size="sm"
@@ -115,17 +117,19 @@ export function FaceletStatePainter({
               disabled={!canRedo || disabled}
               onClick={onRedo}
             />
+            {/* Điện thoại ở luồng từng bước có "Về khối đã giải" trong menu. */}
+            {compact ? null : (
+              <RoundButton
+                size="sm"
+                label={t("otherPuzzles.state.reset")}
+                icon={<RotateCcw />}
+                disabled={disabled}
+                onClick={reset}
+              />
+            )}
           </>
         }
       />
-      <div className={compact ? "hidden" : "mt-3 flex flex-wrap gap-2"}>
-        <Button variant="soft" size="sm" disabled={!canUndo || disabled} onClick={onUndo}>
-          {t("otherPuzzles.state.undo")}
-        </Button>
-        <Button variant="soft" size="sm" disabled={!canRedo || disabled} onClick={onRedo}>
-          {t("otherPuzzles.state.redo")}
-        </Button>
-      </div>
     </div>
   );
 }

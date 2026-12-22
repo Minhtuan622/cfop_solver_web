@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { OptionsGroup, OptionsRow } from "@/components/common/OptionsSheet";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { StatusFeedback, pageGutterClass } from "@/components/ui/StudioUI";
-import { CubeNet, SOLVED_STATE } from "@/components/common/CubeNet";
+import { SOLVED_STATE } from "@/components/common/CubeNet";
 import { BldReport } from "@/features/bld";
 import {
   CROSS_COLOR_KEY,
@@ -49,12 +49,10 @@ import { SmartCubeStateButton } from "@/features/timer";
 import {
   heldNotationResult,
   solutionStage,
-  orientForCross,
   scrambledState,
   solutionSetupRotation,
   wcaLettersToStudio,
   wcaStateToStudio,
-  whiteTopView,
 } from "@/lib/scrambleOrientation";
 import { simplePhase, useLanguage } from "@/contexts/LanguageContext";
 import { randomThreeByThreeScramble } from "@/lib/cubeScramble";
@@ -191,7 +189,6 @@ export default function Home() {
   } = useSolverPlayback(playbackSource);
   const [loading, setLoading] = useState(false);
   const [solverStatus, setSolverStatus] = useState("");
-  const [cubeView, setCubeView] = useState<"2d" | "3d">("3d");
   const [error, setError] = useState("");
   const stateValidation = useStateValidation({
     enabled: mode === "state",
@@ -523,9 +520,12 @@ export default function Home() {
   };
 
   const hasResult = Boolean(result) || bldMoves.length > 0;
-  const bldDisplayState = bldResult
-    ? wcaLettersToStudio(bldResult.initial_state)
-    : undefined;
+  // Điện thoại: ghi nhớ nằm dưới khối 3D, tạo xong thì cuộn tới để khỏi phải tìm.
+  const memoRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (bldResult && window.matchMedia?.("(max-width: 767px)").matches)
+      memoRef.current?.scrollIntoView?.({ behavior: "smooth", block: "start" });
+  }, [bldResult]);
   const heldStage = useMemo(
     () =>
       result
@@ -933,9 +933,12 @@ export default function Home() {
       <section className="my-8">
         <div className="flex flex-col gap-5">
           <div>
-            <Button type="button" variant="ghost" size="sm" className="mb-3 -ml-3" onClick={goChoose}>
-              ← {t("solverWizard.backToChoose")}
-            </Button>
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <Button type="button" variant="ghost" size="sm" className="-ml-3" onClick={goChoose}>
+                ← {t("solverWizard.backToChoose")}
+              </Button>
+              <ShareLinkButton url={shareUrl} />
+            </div>
             <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl mb-2">
               {solverKind === "bld" && puzzleKind === "333"
                 ? t("home.title.bld")
@@ -973,7 +976,6 @@ export default function Home() {
               loading={loading}
               status={solverStatus}
             />
-            <ShareLinkButton url={shareUrl} />
           </div>
         </div>
       </section>
@@ -989,7 +991,7 @@ export default function Home() {
         />
       ) : (
       <div className="grid grid-cols-12 gap-6 items-start">
-        <div className="col-span-12 xl:col-span-8 flex flex-col gap-6">
+        <div className="col-span-12 flex flex-col gap-6 xl:col-span-8 xl:only:col-start-3">
           <SolverInputPanel
             solverKind={solverKind}
             moveKeypad
@@ -1043,8 +1045,9 @@ export default function Home() {
           {mode === "state" && !hasResult && !bldResult ? null : (
           <div>
             <SolverSolutionPanel
-              view={cubeView}
-              onViewChange={setCubeView}
+              view="3d"
+              onViewChange={() => undefined}
+              hideViewSwitch
               title={solutionTitle}
               subtitle={solutionSubtitle}
               eyebrow={
@@ -1073,36 +1076,19 @@ export default function Home() {
               phases={solverKind === "bld" || !result ? undefined : result.phases}
               footer={firstStepsBanner}
             >
-              {cubeView === "2d" ? (
-                <CubeNet
-                  state={
-                    solverKind === "bld"
-                      ? (bldDisplayState ??
-                        (mode === "state"
-                          ? whiteTopView(currentState)
-                          : currentState))
-                      : mode === "state" && !result
-                        ? whiteTopView(
-                            value.length === 54 ? value : SOLVED_STATE
-                          )
-                        : orientForCross(currentState, crossColor)
-                  }
-                />
-              ) : (
-                <SolutionStage
-                  eventId="333"
-                  puzzle="3x3x3"
-                  setup={stageSetup}
-                  moves={stageMoves}
-                  nativeColors={!result}
-                  cursor={cursor}
-                  direction={cubeMotion.direction}
-                  motionId={cubeMotion.id}
-                  speed={playbackSpeed}
-                  language={language}
-                  placeholder={t("home.stagePlaceholder")}
-                />
-              )}
+              <SolutionStage
+                eventId="333"
+                puzzle="3x3x3"
+                setup={stageSetup}
+                moves={stageMoves}
+                nativeColors={!result}
+                cursor={cursor}
+                direction={cubeMotion.direction}
+                motionId={cubeMotion.id}
+                speed={playbackSpeed}
+                language={language}
+                placeholder={t("home.stagePlaceholder")}
+              />
             </SolverSolutionPanel>
             {solverKind !== "bld" && lastLayerTelemetry ? (
               <LastLayerOutcomeBanner telemetry={lastLayerTelemetry} />
@@ -1113,12 +1099,14 @@ export default function Home() {
 
         <SolverSolutionSidebar>
           {solverKind === "bld" && bldResult ? (
-            <BldReport
-              result={bldResult}
-              language={language}
-              profile={bldProfile}
-              onProfile={setBldProfile}
-            />
+            <div ref={memoRef} className="scroll-mt-4">
+              <BldReport
+                result={bldResult}
+                language={language}
+                profile={bldProfile}
+                onProfile={setBldProfile}
+              />
+            </div>
           ) : result ? (
             <>
             <CfopReport
