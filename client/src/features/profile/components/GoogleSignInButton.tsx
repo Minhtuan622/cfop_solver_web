@@ -43,11 +43,14 @@ export function GoogleSignInButton({
   pending,
   onCredential,
   label,
+  divider = true,
 }: {
   enabled: boolean;
   pending: boolean;
   onCredential: (credential: string) => void;
   label?: string;
+  /** Vạch ngăn phía trên, dùng trong hộp đăng nhập. */
+  divider?: boolean;
 }) {
   const { t } = useLanguage();
   const [loading, setLoading] = useState(false);
@@ -91,7 +94,7 @@ export function GoogleSignInButton({
 
   return (
     <div className="mt-5">
-      <div className="mb-4 h-px w-full bg-surface-3" aria-hidden="true" />
+      {divider ? <div className="mb-4 h-px w-full bg-surface-3" aria-hidden="true" /> : null}
       <Button
         type="button"
         variant="soft"

@@ -95,9 +95,10 @@ export function AccountIdentitiesCard() {
           </li>
         ) : null}
       </ul>
-      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+      <div className="mt-4 grid items-start gap-3 sm:grid-cols-2 [&>div]:mt-0">
         {!has("google") ? (
           <GoogleSignInButton
+            divider={false}
             enabled={Boolean(googleEnabled.data)}
             pending={link.isPending}
             label={t("account.linkGoogle")}

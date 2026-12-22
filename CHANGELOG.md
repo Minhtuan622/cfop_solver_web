@@ -294,3 +294,11 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Trang chủ: chữ phụ trên các ô không còn bị cắt.
 - Kết quả trên máy tính bảng: danh sách lượt giải và bộ lọc đứng trước các biểu đồ.
 - Hồ sơ: khoảng thời gian của biểu đồ chọn bằng một ô chọn thay cho hàng ba nút.
+
+## Đợt 67 (#414, 22/12)
+- Trang giải: khung Tô màu, quét camera và đọc từ Smart cube đều cầm trắng ở trên, xanh lá ở trước.
+- Khối smart cube ở trang Bấm giờ và phần ghi nhớ BLD từ khối tô màu cũng theo đúng cách cầm đó.
+
+## Đợt 69 (#423, 22/12)
+- Cài đặt: "Bố cục các trang" chỉ liệt kê trang đã đổi.
+- Cài đặt: nút liên kết Google và Facebook thẳng hàng; mục Học tập không còn dính dòng.
