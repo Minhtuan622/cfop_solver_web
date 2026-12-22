@@ -367,6 +367,7 @@ async function shot(file, path, { phone = false, before, event = "333" } = {}) {
     localStorage.setItem("cfop-language", "vi");
     localStorage.setItem("cfop-solve-history-v1", seed);
     localStorage.setItem("cfop-timer-event", event);
+    localStorage.setItem("cfop-timer-daily-goal", "50");
   }, [JSON.stringify(HISTORY), event]);
   const page = await ctx.newPage();
   await mock(page);
@@ -378,8 +379,9 @@ async function shot(file, path, { phone = false, before, event = "333" } = {}) {
   await ctx.close();
 }
 const closeDock = async page => { await page.getByRole("button", { name: /Đóng/ }).last().click().catch(() => {}); await page.waitForTimeout(400); };
-await shot("pb12-desk.png", "/history", { before: closeDock });
-await shot("pb12-phone.png", "/history", { phone: true, before: async page => { await page.locator("#history-list-heading").scrollIntoViewIfNeeded().catch(() => {}); await page.waitForTimeout(500); } });
-await shot("mo3-desk.png", "/timer", { event: "666", before: closeDock });
-await shot("mo3-phone.png", "/timer", { phone: true, event: "666" });
+await shot("goal-desk.png", "/timer", { before: closeDock });
+await shot("goal-phone.png", "/timer", { phone: true });
+await shot("scope-desk.png", "/history", { before: closeDock });
+await shot("detail-desk.png", "/history", { before: async page => { await closeDock(page); await page.getByRole("button", { name: /09\.80/ }).first().click().catch(() => {}); await page.waitForTimeout(800); } });
+await shot("search-phone.png", "/history", { phone: true, before: async page => { await page.locator("#history-search").fill("6x6 pb").catch(() => {}); await page.waitForTimeout(800); await page.locator("#history-list-heading").scrollIntoViewIfNeeded().catch(() => {}); await page.waitForTimeout(500); } });
 await browser.close();

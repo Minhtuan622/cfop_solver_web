@@ -8,6 +8,7 @@ import {
   exportSolveHistory,
   importSolveHistory,
   readSolveHistory,
+  restoreSolveHistory,
   updateSolveHistory,
 } from "./solveHistory";
 
@@ -178,6 +179,22 @@ describe("solveHistory: normalization on read", () => {
     expect(deleteSolveHistoryMany(["a", "d"]).map(entry => entry.id)).toEqual(["c"]);
     expect(stored().filter(entry => entry.deletedAt).map(entry => entry.id)).toEqual(expect.arrayContaining(["a", "d"]));
     expect(readSolveHistory().map(entry => entry.id)).toEqual(["c"]);
+  });
+
+  it("hoàn tác xoá thêm lại lượt với id mới, đúng giờ giải, và vẫn giữ vết xoá cũ", () => {
+    window.localStorage.setItem(
+      KEY,
+      JSON.stringify([validEntry({ id: "a", createdAt: 3 }), validEntry({ id: "b", createdAt: 2 }), validEntry({ id: "c", createdAt: 1 })]),
+    );
+    const removed = readSolveHistory().filter(entry => entry.id === "b");
+    deleteSolveHistory("b");
+    const restored = restoreSolveHistory(removed);
+    expect(restored).toHaveLength(3);
+    expect(restored[1].createdAt).toBe(2);
+    expect(restored[1].id).not.toBe("b");
+    expect(restored[1].deletedAt).toBeUndefined();
+    const stored = JSON.parse(window.localStorage.getItem(KEY) ?? "[]") as { id: string; deletedAt?: number }[];
+    expect(stored.find(entry => entry.id === "b")?.deletedAt).toBeGreaterThan(0);
   });
 
   it("giữ tombstone qua các lần ghi sau và giới hạn số tombstone", () => {

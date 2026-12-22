@@ -1,3 +1,4 @@
+import { toast } from "sonner";
 import { Download, FileDown, FileUp, Trash2 } from "@/components/ui/Icon";
 import { SOLVE_HISTORY_LIMIT } from "@shared/solveHistoryLimits";
 import { PageOptions, type PageLayoutOptions } from "@/components/common/PageOptions";
@@ -5,9 +6,12 @@ import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
 import { useDeskLayout, type DeskColumn, type DeskPanelDef } from "@/lib/deskLayout";
 import { DeskLayout, type DeskPanel } from "@/components/common/DeskLayout";
 import { recordMarks } from "@/features/history/lib/recordMarks";
+import { averagesAt } from "@/features/history/lib/averagesAt";
+import { statsScope } from "@/features/history/lib/statsScope";
 import {
   deleteSolveHistory,
   deleteSolveHistoryMany,
+  restoreSolveHistory,
   exportSolveHistory,
   exportCstimerSolveHistory,
   importSolveHistory,
@@ -21,7 +25,7 @@ import {
 import { EmptyState, IconButton, Switch, pageContainerClass } from "@/components/ui/StudioUI";
 import { Sheet } from "@/components/ui/Sheet";
 import { PageHeader } from "@/components/ui/StudioUI";
-import { normalizeTimerEventId } from "@/lib/timerEvents";
+import { normalizeTimerEventId, timerEventLabel } from "@/lib/timerEvents";
 import { useDesk } from "@/lib/useDesk";
 import { cn } from "@/lib/utils";
 import { useMediaQuery } from "@/lib/useMediaQuery";
@@ -98,6 +102,20 @@ export default function History() {
     eventFilter: "all",
   });
   const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
+  // Phím "/" nhảy vào ô tìm, như nhiều trang khác; không bắt khi đang gõ ở ô nhập khác.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
+      const search = document.getElementById("history-search");
+      if (!search) return;
+      event.preventDefault();
+      search.focus();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
   const editor = useSolveEditor({
     onSaved: setEntries,
     invalidSolutionMessage: t("history.invalidSolution"),
@@ -112,21 +130,25 @@ export default function History() {
   const cstimerFileRef = useRef<HTMLInputElement>(null);
   const tags = useMemo(() => historyTags(entries), [entries]);
   // Nhãn PB tính trên cả lịch sử (không theo bộ lọc), để lọc không làm đổi lượt nào là kỷ lục.
-  const marks = useMemo(() => recordMarks(entries), [entries]);
   const [sessions] = useState(() => readSessions());
+  const marks = useMemo(() => recordMarks(entries), [entries]);
   const filtered = useMemo(
-    () => filterHistory(entries, filter, sessions),
-    [entries, filter, sessions]
+    () => filterHistory(entries, filter, sessions, Date.now(), id => marks.has(id)),
+    [entries, filter, sessions, marks]
   );
+
   /** Ngày đang lọc từ lịch luyện tập (YYYY-MM-DD theo giờ máy); chỉ danh sách bên dưới lọc theo, các thẻ thống kê vẫn tính theo bộ lọc chung. */
   const [dayFilter, setDayFilter] = useState<string | null>(null);
   const listed = useMemo(
     () => (dayFilter ? filtered.filter(entry => localDayKey(entry.createdAt) === dayFilter) : filtered),
     [filtered, dayFilter]
   );
-  const valid = useMemo(() => validTimes(filtered), [filtered]);
-  const chart = useMemo(() => historyTrend(filtered), [filtered]);
-  const phaseChart = useMemo(() => phaseTrend(filtered), [filtered]);
+  // Nhiều loại Rubik trong danh sách: số liệu chỉ tính cho một loại, trộn 6x6 với 3x3 thì trung bình vô nghĩa.
+  const scope = useMemo(() => statsScope(filtered), [filtered]);
+  const statsEntries = scope?.entries ?? filtered;
+  const valid = useMemo(() => validTimes(statsEntries), [statsEntries]);
+  const chart = useMemo(() => historyTrend(statsEntries), [statsEntries]);
+  const phaseChart = useMemo(() => phaseTrend(statsEntries), [statsEntries]);
   const [visibleCount, setVisibleCount] = useState(HISTORY_PAGE_SIZE);
   const desktop = useMediaQuery("(min-width: 1024px)");
   /** Máy tính dùng chuột: bảng tổng quan và danh sách nằm hai cột, mỗi cột tự cuộn, chi tiết lượt giải mở trong hộp riêng. */
@@ -151,6 +173,7 @@ export default function History() {
   const groups = useMemo(() => groupSolvesByDay(visibleEntries), [visibleEntries]);
   const activeItem =
     listed.find(item => item.id === activeId) ?? (sidebarDetail ? listed[0] : undefined);
+  const activeAverages = useMemo(() => (activeItem ? averagesAt(entries, activeItem) : null), [entries, activeItem]);
   const openSolve = (item: SolveHistoryEntry) => {
     setActiveId(item.id);
     if (!sidebarDetail) setSheetOpen(true);
@@ -302,6 +325,7 @@ export default function History() {
       onReplay={item => void openReplay(item)}
       onAnalyze={openAnalysis}
       peers={filtered}
+      averages={activeAverages}
     />
   ) : (
     <p className="mb-0 text-sm text-muted">{t("history.detail.empty")}</p>
@@ -309,8 +333,14 @@ export default function History() {
 
   const summaryBlock = (
     <div key="summary">
+      {scope ? (
+        <p className="mb-3 mt-0 px-1 text-xs text-muted">
+          {t("history.statsScope", { event: timerEventLabel(scope.event, language) })}
+        </p>
+      ) : null}
       <HistoryBento
-        filtered={filtered}
+        filtered={statsEntries}
+        calendarEntries={filtered}
         valid={valid}
         chart={chart}
         narrow={desk}
@@ -456,10 +486,12 @@ export default function History() {
                       <h3 className="mb-1 mt-4 flex flex-wrap items-baseline justify-between gap-x-3 px-3 text-xs font-semibold text-muted">
                         <span>{groupLabel(group.createdAt)}</span>
                         <span className="font-normal normal-case tracking-normal">
-                          {t("history.groupSummary", {
-                            count: group.entries.length,
-                            best: group.best === null ? "—" : formatSolveTime(group.best),
-                          })}
+                          {group.mixed
+                            ? t("history.groupCount", { count: group.entries.length })
+                            : t("history.groupSummary", {
+                                count: group.entries.length,
+                                best: group.best === null ? "—" : formatSolveTime(group.best),
+                              })}
                         </span>
                       </h3>
                       <ul className="m-0 list-none p-0">
@@ -615,7 +647,13 @@ export default function History() {
         description={t("history.deleteDetail")}
         confirmLabel={t("history.deleteSolve")}
         onConfirm={() => {
-          if (deleteTarget) setEntries(deleteSolveHistory(deleteTarget.id));
+          if (deleteTarget) {
+            const removed = deleteTarget;
+            setEntries(deleteSolveHistory(removed.id));
+            toast(t("history.deletedToast", { count: 1 }), {
+              action: { label: t("history.undo"), onClick: () => setEntries(restoreSolveHistory([removed])) },
+            });
+          }
           setDeleteTarget(null);
         }}
       />
@@ -626,7 +664,13 @@ export default function History() {
         description={t("history.bulkDeleteDetail")}
         confirmLabel={t("history.deleteSelected")}
         onConfirm={() => {
+          const removed = entries.filter(entry => selectedIds.has(entry.id));
           setEntries(deleteSolveHistoryMany(selectedIds));
+          if (removed.length) {
+            toast(t("history.deletedToast", { count: removed.length }), {
+              action: { label: t("history.undo"), onClick: () => setEntries(restoreSolveHistory(removed)) },
+            });
+          }
           setSelectedIds(new Set());
           setBulkDeleteOpen(false);
         }}

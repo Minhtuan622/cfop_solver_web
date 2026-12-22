@@ -99,6 +99,15 @@ describe("groupSolvesByDay", () => {
     expect(groups[1]?.best).toBe(12_500);
   });
 
+  it("đánh dấu ngày có nhiều loại Rubik", () => {
+    const groups = groupSolvesByDay([
+      solve("a", 14_000, { createdAt: day(0, 20), eventId: "666" }),
+      solve("b", 11_000, { createdAt: day(0, 10) }),
+      solve("c", 12_000, { createdAt: day(1) }),
+    ]);
+    expect(groups.map(group => group.mixed)).toEqual([true, false]);
+  });
+
   it("ngày không có lượt hợp lệ thì best là null", () => {
     const groups = groupSolvesByDay([solve("x", 9_000, { createdAt: day(0), penalty: "DNF" })]);
     expect(groups[0]?.best).toBeNull();
@@ -147,5 +156,40 @@ describe("historyView: tìm theo thời gian", () => {
     expect(ids("> 20")).toEqual(["cham"]);
     expect(ids("<10,6s")).toEqual(["nhanh", "cong-hai", "muoi"]);
     expect(timeQuery("R U R'")).toBeNull();
+  });
+});
+
+describe("historyView: từ khoá pb, dnf, +2", () => {
+  it("lọc lượt kỷ lục và lượt bị phạt", () => {
+    const entries = [solve("a", 9_000), solve("b", 12_000, { penalty: "DNF" }), solve("c", 11_000, { penalty: "+2" })];
+    const base = { tag: "all", eventFilter: "all" as const };
+    const ids = (query: string) => filterHistory(entries, { ...base, query }, [], Date.now(), id => id === "a").map(item => item.id);
+    expect(ids("PB")).toEqual(["a"]);
+    expect(ids("dnf")).toEqual(["b"]);
+    expect(ids("+2")).toEqual(["c"]);
+  });
+});
+
+describe("historyView: gõ nhiều từ khoá cùng lúc", () => {
+  it("oh <15 pb lọc đủ cả ba điều kiện, phần chữ còn lại tìm như thường", () => {
+    const entries = [
+      solve("oh-nhanh-pb", 14_000, { eventId: "333oh", note: "tối nay" }),
+      solve("oh-nhanh", 13_000, { eventId: "333oh" }),
+      solve("oh-cham-pb", 18_000, { eventId: "333oh" }),
+      solve("3x3-pb", 9_000),
+    ];
+    const base = { tag: "all", eventFilter: "all" as const };
+    const records = new Set(["oh-nhanh-pb", "oh-cham-pb", "3x3-pb"]);
+    const ids = (query: string) => filterHistory(entries, { ...base, query }, [], Date.now(), id => records.has(id)).map(item => item.id);
+    expect(ids("oh <15 pb")).toEqual(["oh-nhanh-pb"]);
+    expect(ids("OH < 15")).toEqual(["oh-nhanh-pb", "oh-nhanh"]);
+    expect(ids("oh tối")).toEqual(["oh-nhanh-pb"]);
+    expect(ids("3x3 pb")).toEqual(["3x3-pb"]);
+  });
+
+  it("không có từ khoá thì tìm nguyên câu như trước", () => {
+    const entries = [solve("a", 9_000, { note: "R U R' U' đẹp" }), solve("b", 9_000, { note: "U R" })];
+    const base = { tag: "all", eventFilter: "all" as const };
+    expect(filterHistory(entries, { ...base, query: "R U R'" }).map(item => item.id)).toEqual(["a"]);
   });
 });
