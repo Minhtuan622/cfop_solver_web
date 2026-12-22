@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
-import { Download, Check } from "@/components/ui/Icon";
+import { Download, Printer } from "@/components/ui/Icon";
 import { Select } from "@/components/ui/Select";
 import { Field } from "@/components/ui/StudioForm";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/StudioDialog";
@@ -108,7 +108,7 @@ export function CfopSheetDialog({
             {t("study.close")}
           </Button>
           {native ? null : (
-            <Button variant="soft" disabled={!entries.length || busy !== null} loading={busy === "print"} icon={<Check className="text-base" aria-hidden="true" />} onClick={() => run("print")}>
+            <Button variant="soft" disabled={!entries.length || busy !== null} loading={busy === "print"} icon={<Printer className="text-base" aria-hidden="true" />} onClick={() => run("print")}>
               {t("cfop.sheet.print")}
             </Button>
           )}

@@ -19,8 +19,10 @@ export function CatalogGroupGrid({
   groupLabel?: (name: string, family?: string) => string;
 }) {
   const { t } = useLanguage();
+  // Tên nhóm ngắn (01, 02, T, U...) thì xếp được ô nhỏ, nhiều cột.
+  const short = groups.every(entry => groupLabel(entry.name, entry.family).length <= 4);
   return (
-    <div className="mt-3 grid grid-cols-3 gap-2 sm:mt-1 sm:grid-cols-2 sm:gap-3 md:grid-cols-3 lg:grid-cols-4">
+    <div className={`mt-3 grid gap-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 ${short ? "grid-cols-4" : "grid-cols-3"}`}>
       {groups.map(entry => {
         const percent = entry.total
           ? Math.round((entry.mastered / entry.total) * 100)
@@ -30,27 +32,23 @@ export function CatalogGroupGrid({
             <button
               type="button"
               onClick={() => onOpenGroup(entry.name)}
-              className="h-full w-full rounded-panel bg-surface-2 px-2 py-3 text-left transition hover:bg-surface-3 sm:px-4 sm:py-3"
+              className="flex h-full w-full flex-col items-center gap-1 rounded-panel bg-surface-2 px-1.5 py-2 text-center transition hover:bg-surface-3 sm:px-2 sm:py-3"
             >
-              <div className="flex items-center gap-2 max-sm:flex-col max-sm:gap-1 max-sm:text-center">
-                <div className="w-full shrink-0 sm:w-14 sm:[&>div]:max-w-14!">
-                  <Preview
-                    state={entry.previewState}
-                    label={entry.name}
-                    caseId={entry.items[0]?.id}
-                    compact
-                    family={entry.family}
-                  />
-                </div>
-                <span className="grow min-w-0 max-sm:w-full">
-                  <strong className="block truncate">{groupLabel(entry.name, entry.family)}</strong>
-                  <small className="text-muted">
-                    {entry.meta ? `${entry.meta} · ` : ""}
-                    {entry.mastered}/{entry.total}
-                  </small>
-                </span>
-              </div>
-              <ProgressBar value={percent} animated className="mt-2 w-full max-sm:hidden" />
+              <span className="block w-full max-w-24">
+                <Preview
+                  state={entry.previewState}
+                  label={entry.name}
+                  caseId={entry.items[0]?.id}
+                  compact
+                  family={entry.family}
+                />
+              </span>
+              <strong className="line-clamp-2 w-full break-words leading-tight">{groupLabel(entry.name, entry.family)}</strong>
+              <small className="text-muted">
+                {entry.meta ? `${entry.meta} · ` : ""}
+                {entry.mastered}/{entry.total}
+              </small>
+              {entry.mastered ? <ProgressBar value={percent} animated className="w-full" /> : null}
             </button>
           </div>
         );
