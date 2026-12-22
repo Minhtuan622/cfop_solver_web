@@ -498,5 +498,5 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Lịch ôn: mục tiêu mỗi ngày là một ô chọn thay cho hàng nút, và hiện đúng mục tiêu đang đặt.
 - Bảng công thức: nút In có biểu tượng máy in thay cho dấu tích.
 
-## Đợt 139 (22/12)
+## Đợt 139 (#463, 22/12)
 - Ngày, giờ và số theo đúng ngôn ngữ đang chọn trên web (trước vài chỗ theo ngôn ngữ của máy), bản tiếng Anh dùng một kiểu viết ngày.
