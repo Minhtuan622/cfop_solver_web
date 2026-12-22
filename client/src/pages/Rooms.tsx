@@ -557,6 +557,8 @@ export default function Rooms() {
                   mine: player.accountId === accountId,
                 }))}
                 onInvite={() => void sendInvite.run()}
+                code={room.room.code}
+                playerNames={room.members.filter(member => member.role === "player").map(member => member.displayName)}
                 inviteSent={inviteSentFor === code}
                 onDraftPenalty={penalty => draft && setDraft({ ...draft, penalty })}
                 onSubmitDraft={() =>

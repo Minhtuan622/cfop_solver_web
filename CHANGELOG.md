@@ -425,3 +425,8 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 
 ## Đợt 107 (#438, 22/12)
 - Thẻ luyện trên điện thoại gọn lại: hình case nhỏ nằm cạnh tên, hai nút chấm chỉ hiện khi đã dừng đồng hồ, cả thẻ vừa một màn hình.
+
+## Đợt 108 (22/12)
+
+- Phòng đang chờ: mã phòng và tên người đã vào hiện to giữa trang, ngay trên nút Bắt đầu lượt.
+- Phòng đã kết thúc: người thắng cùng thời gian hiện to phía trên bảng chung cuộc.
