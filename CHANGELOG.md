@@ -117,6 +117,6 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Kết quả trên điện thoại: ô chọn lượt nhỏ gọn lại, nhiều nhãn PB tự xuống dòng thay vì đè lên nút ⋯, hộp gắn tag có lề.
 - Kết quả: xoá một lượt đang được chọn thì số "Đã chọn" giảm theo.
 
-## Đợt 29 (#PR, 22/12)
+## Đợt 29 (#395, 22/12)
 - Hồ sơ: chọn loại Rubik để xem số lượt, PB, Ao5 và biểu đồ, không còn chỉ tính 3x3. Mục tiêu Ao5 vẫn chỉ so với 3x3.
 - Trang chủ: hiện số liệu của loại đã chọn ở Hồ sơ, chưa giải 3x3 thì hiện loại giải nhiều nhất, có ghi tên loại.
