@@ -22,6 +22,12 @@ describe("competition result validation", () => {
     expect(result.success).toBe(true);
   });
 
+  it("vẫn chặn số âm và 0", () => {
+    for (const times of [{ elapsedMs: -8_000, inspectionMs: 0 }, { elapsedMs: 0, inspectionMs: 12_000 }, { elapsedMs: 8_000, inspectionMs: -1 }]) {
+      expect(resultInput.safeParse({ code: "ABCD", roundId: 1, penalty: "none", ...times }).success).toBe(false);
+    }
+  });
+
   it("chấp nhận elapsedMs hợp lệ (≥ MIN_ELAPSED_MS)", () => {
     const result = resultInput.safeParse({
       code: "ABCD", roundId: 1, elapsedMs: 15000, inspectionMs: 15000, penalty: "none",
