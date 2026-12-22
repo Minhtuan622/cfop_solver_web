@@ -11,6 +11,7 @@ export const historyWords: Dictionary = {
   "history.compare.week": ["Tuần", "Week"],
   "history.compare.month": ["Tháng", "Month"],
   "history.mark.single": ["PB", "PB"],
+  "history.statsScope": ["Số liệu đang tính cho {event}. Chọn loại Rubik ở bộ lọc để xem loại khác.", "Stats are for {event}. Pick a puzzle in the filters to see another."],
   "history.mark.ao5": ["PB ao5", "PB ao5"],
   "history.subx.title": ["Tỉ lệ sub-X", "Sub-X rate"],
   "history.subx.targetLabel": ["Mốc giây", "Target seconds"],

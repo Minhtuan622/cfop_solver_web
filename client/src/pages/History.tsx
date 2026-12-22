@@ -5,6 +5,7 @@ import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
 import { useDeskLayout, type DeskColumn, type DeskPanelDef } from "@/lib/deskLayout";
 import { DeskLayout, type DeskPanel } from "@/components/common/DeskLayout";
 import { recordMarks } from "@/features/history/lib/recordMarks";
+import { statsScope } from "@/features/history/lib/statsScope";
 import {
   deleteSolveHistory,
   deleteSolveHistoryMany,
@@ -21,7 +22,7 @@ import {
 import { EmptyState, IconButton, Switch, pageContainerClass } from "@/components/ui/StudioUI";
 import { Sheet } from "@/components/ui/Sheet";
 import { PageHeader } from "@/components/ui/StudioUI";
-import { normalizeTimerEventId } from "@/lib/timerEvents";
+import { normalizeTimerEventId, timerEventLabel } from "@/lib/timerEvents";
 import { useDesk } from "@/lib/useDesk";
 import { cn } from "@/lib/utils";
 import { useMediaQuery } from "@/lib/useMediaQuery";
@@ -124,9 +125,12 @@ export default function History() {
     () => (dayFilter ? filtered.filter(entry => localDayKey(entry.createdAt) === dayFilter) : filtered),
     [filtered, dayFilter]
   );
-  const valid = useMemo(() => validTimes(filtered), [filtered]);
-  const chart = useMemo(() => historyTrend(filtered), [filtered]);
-  const phaseChart = useMemo(() => phaseTrend(filtered), [filtered]);
+  // Nhiều loại Rubik trong danh sách: số liệu chỉ tính cho một loại, trộn 6x6 với 3x3 thì trung bình vô nghĩa.
+  const scope = useMemo(() => statsScope(filtered), [filtered]);
+  const statsEntries = scope?.entries ?? filtered;
+  const valid = useMemo(() => validTimes(statsEntries), [statsEntries]);
+  const chart = useMemo(() => historyTrend(statsEntries), [statsEntries]);
+  const phaseChart = useMemo(() => phaseTrend(statsEntries), [statsEntries]);
   const [visibleCount, setVisibleCount] = useState(HISTORY_PAGE_SIZE);
   const desktop = useMediaQuery("(min-width: 1024px)");
   /** Máy tính dùng chuột: bảng tổng quan và danh sách nằm hai cột, mỗi cột tự cuộn, chi tiết lượt giải mở trong hộp riêng. */
@@ -309,8 +313,14 @@ export default function History() {
 
   const summaryBlock = (
     <div key="summary">
+      {scope ? (
+        <p className="mb-3 mt-0 px-1 text-xs text-muted">
+          {t("history.statsScope", { event: timerEventLabel(scope.event, language) })}
+        </p>
+      ) : null}
       <HistoryBento
-        filtered={filtered}
+        filtered={statsEntries}
+        calendarEntries={filtered}
         valid={valid}
         chart={chart}
         narrow={desk}
