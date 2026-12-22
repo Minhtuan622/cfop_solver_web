@@ -4,6 +4,7 @@ import { PageOptions, type PageLayoutOptions } from "@/components/common/PageOpt
 import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
 import { useDeskLayout, type DeskColumn, type DeskPanelDef } from "@/lib/deskLayout";
 import { DeskLayout, type DeskPanel } from "@/components/common/DeskLayout";
+import { recordMarks } from "@/features/history/lib/recordMarks";
 import {
   deleteSolveHistory,
   deleteSolveHistoryMany,
@@ -110,6 +111,8 @@ export default function History() {
   const fileRef = useRef<HTMLInputElement>(null);
   const cstimerFileRef = useRef<HTMLInputElement>(null);
   const tags = useMemo(() => historyTags(entries), [entries]);
+  // Nhãn PB tính trên cả lịch sử (không theo bộ lọc), để lọc không làm đổi lượt nào là kỷ lục.
+  const marks = useMemo(() => recordMarks(entries), [entries]);
   const [sessions] = useState(() => readSessions());
   const filtered = useMemo(
     () => filterHistory(entries, filter, sessions),
@@ -470,6 +473,7 @@ export default function History() {
                             onPenalty={updatePenalty}
                             onEdit={item => editor.open(item)}
                             onDelete={setDeleteTarget}
+                            marks={marks.get(item.id)}
                           />
                         ))}
                       </ul>

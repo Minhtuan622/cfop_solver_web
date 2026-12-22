@@ -103,6 +103,7 @@ import { useSolveReplay } from "@/features/timer/lib/useSolveReplay";
 import { ConfirmDeleteDialog } from "@/features/history/components/ConfirmDeleteDialog";
 import { useTimerMetrics } from "@/features/timer/lib/useTimerMetrics";
 import { solveMilestone } from "@/features/timer/lib/solveMilestone";
+import { recordMarks } from "@/features/history/lib/recordMarks";
 import { useTimerShortcuts } from "@/features/timer/lib/timerShortcuts";
 import { useTimerPreferences } from "@/features/timer/lib/useTimerPreferences";
 import { TimerSolveEditDialog } from "@/features/timer/components/TimerSolveEditDialog";
@@ -174,6 +175,7 @@ export default function TimerLab() {
   });
   const [practiceDraw, setPracticeDraw] = useState<PracticeDraw | null>(null);
   const digest = useMemo(() => dailyDigest(entries), [entries]);
+  const recordMarksById = useMemo(() => recordMarks(entries), [entries]);
   const editor = useTimerSolveEditor({
     onSaved: setEntries,
     unfinishedMessage: t("timer.unfinishedSolution"),
@@ -990,6 +992,7 @@ export default function TimerLab() {
                         <div key="recent" data-focus-hide className="mx-auto w-full max-w-3xl max-md:hidden">
                           <h2 className="mb-2 px-1 text-base font-semibold tracking-tight">{t("timer.recent.title")}</h2>
                           <TimerRecentContent
+                            marks={recordMarksById}
                             entries={visibleEntries}
                             isMultiBlind={isMultiBlind}
                             pb={pb}
@@ -1017,6 +1020,7 @@ export default function TimerLab() {
               </section>
             </div>
             <TimerRecentSheet
+              marks={recordMarksById}
               open={recentOpen}
               onOpenChange={setRecentOpen}
               entries={visibleEntries}

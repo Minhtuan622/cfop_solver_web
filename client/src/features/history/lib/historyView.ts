@@ -21,18 +21,6 @@ export type HistoryFilter = {
   rangeDays?: HistoryRange;
 };
 
-/**
- * Từ khoá dạng "<10", "> 20", "<=12.5" là lọc theo thời gian (giây, đã tính phạt; DNF không khớp).
- * Trả về hàm kiểm tra, hoặc null nếu từ khoá không phải dạng này.
- */
-export function timeQuery(query: string): ((ms: number | null) => boolean) | null {
-  const match = query.trim().replace(",", ".").match(/^(<=|>=|<|>)\s*(\d+(?:\.\d+)?)\s*s?$/i);
-  if (!match) return null;
-  const limit = Number(match[2]) * 1000;
-  const op = match[1];
-  return ms => ms !== null && (op === "<" ? ms < limit : op === "<=" ? ms <= limit : op === ">" ? ms > limit : ms >= limit);
-}
-
 export const HISTORY_RANGES = [7, 30, 90, 365] as const;
 export type HistoryRange = "all" | (typeof HISTORY_RANGES)[number];
 
@@ -54,8 +42,7 @@ export function filterHistory(
   sessions: readonly SolveSession[] = [],
   now = Date.now()
 ) {
-  const byTime = timeQuery(query);
-  const needle = byTime ? "" : query.trim().toLocaleLowerCase();
+  const needle = query.trim().toLocaleLowerCase();
   const since = rangeDays === "all" ? Number.NEGATIVE_INFINITY : now - rangeDays * 86_400_000;
   // Điều kiện rẻ trước; chuỗi để tìm chỉ ghép khi có từ khoá, để lịch sử cả chục nghìn lượt lọc vẫn nhanh.
   return entries.filter(item =>
@@ -63,7 +50,6 @@ export function filterHistory(
     (eventFilter === "all" || normalizeTimerEventId(item.eventId) === eventFilter) &&
     (tag === "all" || item.tags.includes(tag)) &&
     (sessionFilter === "all" || entrySessionId(item, sessions) === sessionFilter) &&
-    (!byTime || byTime(effectiveTime(item))) &&
     (!needle ||
       `${item.input} ${item.multiBlindScrambles?.join(" ") ?? ""} ${item.note} ${item.tags.join(" ")}`.toLocaleLowerCase().includes(needle))
   );
