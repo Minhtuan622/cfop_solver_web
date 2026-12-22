@@ -472,7 +472,7 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 
 - Trang Luyện ghi nhớ BLD: máy tính đưa tiêu đề sang cột trái nên thấy ngay bảng tô và nút "Tạo ghi nhớ 3-Style"; điện thoại bỏ tiêu đề lớn, nút chính nằm ngay dưới bảng tô.
 
-## Đợt 123 (22/12)
+## Đợt 123 (#450, 22/12)
 - Sửa ảnh case F2L ở trang Ôn tập vẫn hiện bản cũ (máy giữ file hình đã lưu từ trước).
 - Mọi chỗ vẽ hình case (Ôn tập, Thư viện, phiên luyện, BLD) dùng chung một thành phần; hình OLLCP và PBL giờ giống nhau ở mọi nơi.
 - Bảng công thức để in: case F2L chỉ tô cặp cần ghép và phần đã xong, giống trên màn hình.
