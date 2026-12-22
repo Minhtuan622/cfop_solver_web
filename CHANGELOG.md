@@ -519,5 +519,5 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 
 
 
-## Đợt 139 (22/12)
+## Đợt 141 (22/12)
 - Trang chủ: trên điện thoại nhỏ và máy tính bảng ngang, chữ trong các ô không còn bị cắt.
