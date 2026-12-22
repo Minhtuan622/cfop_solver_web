@@ -129,8 +129,8 @@ export function LearnPath() {
     <div className={pageGutterClass("wide", "py-3 pb-24 sm:py-6 lg:pb-12 desk:h-full desk:!pb-0 desk:!pt-4")}>
       <div className="grid gap-3 sm:gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16 xl:gap-24 desk:h-full desk:grid-rows-[minmax(0,1fr)]">
       <div className="flex flex-col gap-3 sm:gap-6 lg:sticky lg:top-24 lg:self-start desk:!top-0 desk:max-h-full desk:overflow-y-auto desk:scroll-hidden">
-      <header className="flex flex-col items-center gap-2 text-center lg:items-start lg:text-left">
-        <PageOptions layout={learnLayout} className="self-end lg:self-start">
+      <header className="relative flex flex-col items-center gap-2 px-11 text-center lg:items-start lg:pl-0 lg:text-left">
+        <PageOptions layout={learnLayout} className="absolute right-0 top-0">
           {close => (
             <>
               <OptionsChoices<TrackGroupId>
@@ -162,7 +162,7 @@ export function LearnPath() {
             </>
           )}
         </PageOptions>
-        <h2 className="m-0 mt-6 text-balance font-display text-3xl font-bold leading-[1.02] tracking-tight text-ink sm:text-5xl xl:text-6xl desk:!mt-3 desk:!text-5xl max-md:mt-2 max-md:text-xl max-md:leading-tight short:!mt-2 short:!text-xl">
+        <h2 className="m-0 text-balance font-display text-3xl font-bold leading-[1.02] tracking-tight text-ink sm:text-5xl xl:text-6xl desk:!text-5xl max-md:text-xl max-md:leading-tight short:!text-xl">
           {t(track === "333" ? "learn.path.title" : `learn.path.title.${track}`)}
         </h2>
         {layoutPrefs.isVisible("progress") ? (

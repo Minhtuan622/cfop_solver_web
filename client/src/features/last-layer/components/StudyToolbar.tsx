@@ -86,6 +86,7 @@ export function StudyToolbar({
           return {
             value: group.id,
             label: known ? `${t(group.labelKey)} · ${known.mastered}/${known.total}` : t(group.labelKey),
+            heading: t(group.labelKey),
           };
         }),
         id => onLaneChange(STUDY_LANE_GROUPS.find(group => group.id === id)!.lanes[0]!)

@@ -7,7 +7,8 @@ import { cn } from "@/lib/utils";
 export type ViewGroup = {
   title: string;
   value: string;
-  options: readonly { value: string; label: ReactNode }[];
+  /** `heading`: chữ ngắn dùng trên tiêu đề khi nhãn trong bảng có thêm số liệu. */
+  options: readonly { value: string; label: ReactNode; heading?: ReactNode }[];
   onChange: (next: string) => void;
 };
 
@@ -15,10 +16,15 @@ export type ViewGroup = {
 export function viewGroup<T extends string>(
   title: string,
   value: T,
-  options: readonly { value: T; label: ReactNode }[],
+  options: readonly { value: T; label: ReactNode; heading?: ReactNode }[],
   onChange: (next: T) => void
 ): ViewGroup {
   return { title, value, options, onChange: next => onChange(next as T) };
+}
+
+function headingOf(group: ViewGroup) {
+  const current = group.options.find(option => option.value === group.value);
+  return current?.heading ?? current?.label;
 }
 
 /**
@@ -45,7 +51,7 @@ export function ViewPicker({
         {groups.map((group, index) => (
           <span key={group.title}>
             {index > 0 ? <span className="text-muted"> · </span> : null}
-            {group.options.find(option => option.value === group.value)?.label}
+            {headingOf(group)}
           </span>
         ))}
       </p>
