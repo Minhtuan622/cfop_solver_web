@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { Badge, PenaltyBadge } from "@/components/ui/Badge";
-import type { RecordMark } from "@/features/history/lib/recordMarks";
+import { RECORD_MARK_LABEL, type RecordMark } from "@/features/history/lib/recordMarks";
 import { SolveActionsMenu } from "@/components/common/SolveActionsMenu";
 import { ChevronUp } from "@/components/ui/Icon";
 import { Sheet } from "@/components/ui/Sheet";
@@ -94,7 +94,7 @@ function RecentRow({
           {scramble}
         </span>
         {marks?.map(mark => (
-          <Badge key={mark} tone="primary">{t(mark === "single" ? "history.mark.single" : "history.mark.ao5")}</Badge>
+          <Badge key={mark} tone="primary">{t(RECORD_MARK_LABEL[mark])}</Badge>
         ))}
         {entry.penalty === "+2" ? (
           <PenaltyBadge penalty="+2" />

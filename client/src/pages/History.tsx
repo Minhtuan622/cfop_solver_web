@@ -389,6 +389,9 @@ export default function History() {
           <p className="m-0 px-1 text-xs text-muted">
             {t("history.storageNote", { count: entries.length.toLocaleString(numberLocale), limit: SOLVE_HISTORY_LIMIT.toLocaleString(numberLocale) })}
           </p>
+          {entries.length >= SOLVE_HISTORY_LIMIT * 0.9 ? (
+            <p className="m-0 px-1 text-xs text-warning">{t("history.storageNearLimit")}</p>
+          ) : null}
         </OptionsGroup>
     </>
   );
