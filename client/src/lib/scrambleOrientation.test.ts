@@ -1,15 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { applyFastMoves, invertAlgorithm, SOLVED_FAST_STATE } from "./fastCube";
+import {
+  applyFastMoves,
+  invertAlgorithm,
+  SOLVED_FAST_STATE,
+  stateFromScramble,
+} from "./fastCube";
 import {
   CROSS_TO_D_ROTATION,
   heldAlgorithm,
   heldMove,
   orientForCross,
-  previewSetupAlg,
   scrambledState,
   solutionSetupRotation,
   solutionStage,
   studioScrambleAlg,
+  wcaStateToStudio,
+  whiteTopView,
   wcaLettersToStudio,
 } from "./scrambleOrientation";
 
@@ -44,18 +50,12 @@ describe("orientForCross", () => {
     expect(center(orientForCross(SOLVED_FAST_STATE, cross), 3)).toBe(cross);
   });
 
-  it("dùng đúng phép xoay trong setup của Cubing.js", () => {
-    expect(previewSetupAlg("R U", "D")).toBe("z2 R U z2");
-    expect(previewSetupAlg("R U", "U")).toBe(`z2 R U z2 ${CROSS_TO_D_ROTATION.U}`);
-  });
 });
 
 describe("ký hiệu theo hướng đang cầm", () => {
   it("phép xoay đầu lời giải tính từ hướng lúc tráo (trắng U, xanh lá F)", () => {
-    expect(solutionSetupRotation("D", "scramble")).toBe("z2");
-    expect(solutionSetupRotation("U", "scramble")).toBe("");
-    expect(solutionSetupRotation("D", "state")).toBe("");
-    expect(solutionSetupRotation("U", "state")).toBe("z2");
+    expect(solutionSetupRotation("D")).toBe("z2");
+    expect(solutionSetupRotation("U")).toBe("");
   });
 
   it.each(["U", "R", "F", "L", "B"] as const)(
@@ -95,4 +95,24 @@ describe("solutionStage", () => {
       );
     }
   );
+});
+
+describe("cách cầm U trắng F xanh", () => {
+  const scramble = "R U F2 L' D B";
+
+  it("khối đọc theo WCA (camera, smart cube) thành đúng khối scramble của bộ giải", () => {
+    expect(wcaStateToStudio(stateFromScramble(scramble))).toBe(
+      scrambledState(scramble)
+    );
+    expect(wcaStateToStudio(scrambledState(scramble))).toBe(
+      stateFromScramble(scramble)
+    );
+  });
+
+  it("khung tô màu hiện trắng ở trên, xanh lá ở trước", () => {
+    const view = whiteTopView(SOLVED_FAST_STATE);
+    expect(center(view, 0)).toBe("D");
+    expect(center(view, 2)).toBe("F");
+    expect(whiteTopView(view)).toBe(SOLVED_FAST_STATE);
+  });
 });

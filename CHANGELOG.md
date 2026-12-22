@@ -289,3 +289,7 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Khối scramble (Bấm giờ, Phòng thi, Thử thách ngày, bản 2D và 3D) luôn cầm U trắng, F xanh lá, không đổi theo màu cross.
 - Sang phần giải mới xoay khối cho màu cross đã chọn xuống đáy, kể cả cross trắng.
 - Trang giải: sửa lỗi khối ở bước Làm theo không đúng với các nước hiển thị khi chọn cross khác trắng.
+
+## Đợt 67 (#414, 22/12)
+- Trang giải: khung Tô màu, quét camera và đọc từ Smart cube đều cầm trắng ở trên, xanh lá ở trước.
+- Khối smart cube ở trang Bấm giờ và phần ghi nhớ BLD từ khối tô màu cũng theo đúng cách cầm đó.
