@@ -30,8 +30,11 @@ export function SessionBar({
   counts,
   actions,
   className,
+  manage = true,
 }: {
   className?: string;
+  /** false: chỉ có ô chọn phiên; nút quản lý nằm trong Tùy chọn. */
+  manage?: boolean;
   sessions: SolveSession[];
   sessionId: string;
   counts: Record<string, number>;
@@ -68,9 +71,11 @@ export function SessionBar({
             ))}
           </Select>
         </label>
-        <Button variant="ghost" size="md" type="button" onClick={openDialog} icon={<Settings aria-hidden="true" />}>
-          <span className="sr-only">{t("timer.session.manage")}</span>
-        </Button>
+        {manage ? (
+          <Button variant="ghost" size="md" type="button" onClick={openDialog} icon={<Settings aria-hidden="true" />}>
+            <span className="sr-only">{t("timer.session.manage")}</span>
+          </Button>
+        ) : null}
       </div>
 
       <Dialog open={open} onOpenChange={setOpen}>

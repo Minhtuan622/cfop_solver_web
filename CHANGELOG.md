@@ -190,3 +190,8 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Đang luyện case mà đổi giữa 3x3 và 3x3 OH thì lượt vẫn vào phiên luyện.
 - Smart cube không còn ghi lượt khi đang làm FMC; dùng cùng GAN Timer thì lưu giờ của đồng hồ.
 - Đang mở hộp thoại thì Alt+1/2/3, Alt+Z không còn sửa nhầm lượt mới nhất.
+- Tùy chọn của trang Bấm giờ gọn hơn: nút đọc và "Scramble trước" chung một hàng, phần thiết bị chỉ còn một câu khi trình duyệt không hỗ trợ, điện thoại không còn mục "Phím tắt" trống.
+- Máy tính: nút quản lý phiên chuyển vào Tùy chọn, bớt một nút cạnh ô chọn phiên.
+- Bảng chi tiết Ao5: hiện 5 thời gian gọn một màn hình, bấm vào lượt nào mới mở hình khối và scramble; nút chép, xuất ảnh có chữ rõ ràng.
+- Bảng Phân tích: bỏ tiêu đề lặp, PB và Ao5, Ao12 nằm trên cùng.
+- Điện thoại: đã có từ 5 lượt thì không còn dòng hướng dẫn chạm giữ.

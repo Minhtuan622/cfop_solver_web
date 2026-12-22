@@ -661,7 +661,10 @@ export default function TimerLab() {
       window.removeEventListener(SOLVE_HISTORY_RESTORED_EVENT, onRestored);
     };
   }, [t]);
-  const deviceBars = (
+  // Trình duyệt không kết nối được cả hai thì nói một câu, không chiếm hai khối.
+  const deviceBars = smartCube.status === "unsupported" && bluetooth.status === "unsupported" ? (
+    <p className="m-0 px-1 text-xs text-muted">{t("timer.devicesUnsupported")}</p>
+  ) : (
     <>
                 <SmartCubeBar
                   status={smartCube.status}
@@ -683,9 +686,10 @@ export default function TimerLab() {
                 />
     </>
   );
-  const renderSessionBar = (className?: string) => (
+  const renderSessionBar = (className?: string, manage = true) => (
     <SessionBar
       className={className}
+      manage={manage}
                   sessions={eventSessions}
                   sessionId={activeSessionId}
                   counts={sessionCounts}
@@ -708,7 +712,7 @@ export default function TimerLab() {
   const practiceBar = (
     <PracticeBar selection={practiceKind} draw={practiceKind === "standard" ? null : practiceDraw} loading={scrambleLoading} onSelect={choosePractice} />
   );
-  const renderAnalytics = (defaultOpen = false) => (
+  const renderAnalytics = (defaultOpen = false, bare = false) => (
     <Suspense
       fallback={
         <div
@@ -724,6 +728,7 @@ export default function TimerLab() {
     >
       <TimerAnalyticsPanel
         defaultOpen={defaultOpen}
+        bare={bare}
         isMultiBlind={isMultiBlind}
         eventId={eventId}
         eventLabel={eventLabel}
@@ -821,13 +826,12 @@ export default function TimerLab() {
     <>
       <OptionsGroup title={t("timer.session.label")}>{renderSessionBar("w-full")}</OptionsGroup>
       {practiceEvent ? <OptionsGroup title={t("timer.practice.label")}>{practiceBar}</OptionsGroup> : null}
-      {!isMultiBlind ? <OptionsGroup title={t("timer.devices")}>{deviceBars}</OptionsGroup> : null}
       {!isMultiBlind && !scrambleLoading && scramble ? (
         <OptionsGroup title={t("timer.scrambleTools")}>
           <div className="flex flex-col items-start gap-3">
-            <ScrambleSpeakButton scramble={scramble} />
-            {isFmc ? null : (
+            {isFmc ? <ScrambleSpeakButton scramble={scramble} /> : (
               <ScramblePicker
+                extra={<ScrambleSpeakButton scramble={scramble} />}
                 canGoBack={Boolean(scrambleHistory.previous)}
                 onBack={() => {
                   const step = scrambleHistory.back();
@@ -837,18 +841,6 @@ export default function TimerLab() {
               />
             )}
           </div>
-        </OptionsGroup>
-      ) : null}
-      {!isMultiBlind ? (
-        <OptionsGroup title={t("timer.shortcut.title")} className="max-lg:hidden">
-          <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 rounded-panel bg-surface-2 px-3.5 py-3 text-sm">
-            {(["ok", "plus2", "dnf", "delete"] as const).map(id => (
-              <div key={id} className="contents">
-                <dt className="font-mono text-xs font-semibold text-ink">{t(`timer.shortcut.key.${id}`)}</dt>
-                <dd className="m-0 text-muted">{t(`timer.shortcut.do.${id}`)}</dd>
-              </div>
-            ))}
-          </dl>
         </OptionsGroup>
       ) : null}
       {!isMultiBlind && !isFmc && !scrambleLoading && scramble ? (
@@ -908,6 +900,21 @@ export default function TimerLab() {
           }}
         />
       </OptionsGroup>
+      {!isMultiBlind ? <OptionsGroup title={t("timer.devices")}>{deviceBars}</OptionsGroup> : null}
+      {!isMultiBlind ? (
+        <div className="max-lg:hidden">
+        <OptionsGroup title={t("timer.shortcut.title")}>
+          <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 rounded-panel bg-surface-2 px-3.5 py-3 text-sm">
+            {(["ok", "plus2", "dnf", "delete"] as const).map(id => (
+              <div key={id} className="contents">
+                <dt className="font-mono text-xs font-semibold text-ink">{t(`timer.shortcut.key.${id}`)}</dt>
+                <dd className="m-0 text-muted">{t(`timer.shortcut.do.${id}`)}</dd>
+              </div>
+            ))}
+          </dl>
+        </OptionsGroup>
+        </div>
+      ) : null}
     </>
   );
   const timerLayout: PageLayoutOptions = {
@@ -956,7 +963,7 @@ export default function TimerLab() {
                     ))}
                   </Select>
                 </label>
-                {renderSessionBar("max-sm:hidden short:hidden")}
+                {renderSessionBar("max-sm:hidden short:hidden", false)}
                 <PageOptions layout={timerLayout} open={moreOpen} onOpenChange={setMoreOpen}>
                   {timerOptions}
                 </PageOptions>
@@ -1047,6 +1054,7 @@ export default function TimerLab() {
                       key={timerVersion}
                       header={stageScramble ? scrambleBlock : undefined}
                       fillOnPhone
+                      hideTouchHint={entries.length >= 5}
                       onComplete={recordSolve}
                       onModeChange={mode => {
                         if (mode === "ready") attemptRef.current = null;
@@ -1148,7 +1156,7 @@ export default function TimerLab() {
             />
 
             <Sheet open={analyticsOpen} onOpenChange={setAnalyticsOpen} title={t("timer.analyticsTitle")}>
-              {renderAnalytics(true)}
+              {renderAnalytics(true, true)}
             </Sheet>
 
             <TimerMetricDialog
