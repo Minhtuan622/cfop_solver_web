@@ -185,7 +185,7 @@ export const solverWords: Dictionary = {
   "solverWizard.recommended": ["Gợi ý cho người mới", "Recommended for beginners"],
   "solverWizard.follow.chunkedOf": ["{method} · {count} nước", "{method} · {count} moves"],
   "solveMethod.cfop.label": ["CFOP", "CFOP"],
-  "solveMethod.cfop.badge": ["Cho người mới", "For beginners"],
+  "solveMethod.cfop.badge": ["Phổ biến nhất", "Most popular"],
   "solveMethod.cfop.hint": [
     "Phương pháp phổ biến nhất, chia thành các bước: Cross, 4 cặp F2L, OLL, PLL. Làm theo từng bước một, khoảng 60 nước.",
     "The most popular method, split into steps: Cross, four F2L pairs, OLL, PLL. Follow one step at a time, around 60 moves.",

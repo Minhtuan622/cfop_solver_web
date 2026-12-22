@@ -617,6 +617,12 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Trang Kết quả: ô "Best single" ghi bằng tiếng Việt là "Single tốt nhất".
 - Thử thách ngày: nộp xong là bảng xếp hạng hiện ngay kết quả (trước còn ghi "Chưa có ai nộp" trong vài giây).
 
+## Đợt 159 (22/12)
+- Ngày, giờ và số hiện nhanh hơn ở các danh sách dài: bộ định dạng được dựng một lần rồi dùng lại.
+
+## Đợt 159 (22/12)
+- Lời giải bỏ qua PLL ghi "PLL skip" thay cho "PLL solved"; thêm test giữ hình F2L vẽ sẵn trùng với hình vẽ trên trang.
+
 ## Đợt 160 (22/12)
 
 - Phòng thi đấu: lượt giải xong mà gửi bù lúc rớt mạng hay máy chủ lỗi không còn bị bỏ quên; lần sau vào phòng sẽ tự gửi lại.
@@ -625,23 +631,22 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Thêm test cho rớt mạng, máy chủ lỗi khi nộp, chủ phòng rời phòng và đấu lại.
 - Bảng xếp hạng trên điện thoại: cột điểm không còn bị đẩy ra ngoài màn hình, tên người chơi có thêm chỗ trên máy hẹp.
 
-## Đợt 159 (22/12)
-- Ngày, giờ và số hiện nhanh hơn ở các danh sách dài: bộ định dạng được dựng một lần rồi dùng lại.
+## Đợt 161 (22/12)
 
-## Đợt 159 (22/12)
-- Lời giải bỏ qua PLL ghi "PLL skip" thay cho "PLL solved"; thêm test giữ hình F2L vẽ sẵn trùng với hình vẽ trên trang.
+- Lần mở đầu trên điện thoại chậm nhẹ hơn: trang Kết quả chỉ tải thư viện biểu đồ khi có biểu đồ để vẽ (835 → 721 KB, thấy nội dung chính 6,0 → 5,4 giây khi chưa có lượt giải); trang Cài đặt không còn tải kèm phần nhắn tin (714 → 640 KB, 5,4 → 4,5 giây). Giao diện không đổi.
 
 ## Đợt 162 (22/12)
 - Hình 2D lúc đang phát lời giải cũng là sơ đồ trải và bộ màu chung, không đổi kiểu giữa chừng.
 - Trang Giải Rubik và các khung lời giải khác: phát hết rồi bấm Phát là chạy lại từ đầu, giống trang Hoa văn.
 
-## Đợt 161 (22/12)
-
-- Lần mở đầu trên điện thoại chậm nhẹ hơn: trang Kết quả chỉ tải thư viện biểu đồ khi có biểu đồ để vẽ (835 → 721 KB, thấy nội dung chính 6,0 → 5,4 giây khi chưa có lượt giải); trang Cài đặt không còn tải kèm phần nhắn tin (714 → 640 KB, 5,4 → 4,5 giây). Giao diện không đổi.
-
 ## Đợt 163 (22/12)
 
 - Chỉ tải chữ của ngôn ngữ đang dùng: lần mở đầu nhẹ hơn khoảng 52 KB ở mọi trang. Ngôn ngữ kia tải khi đổi (đã lưu sẵn để đổi được cả khi mất mạng). Giao diện không đổi.
+
+## Đợt 166 (22/12)
+- Người mới: chọn "Mình mới chơi" đi thẳng vào Lộ trình; ô và nút ghi "Bắt đầu" khi chưa học bài nào; nút cuối bài ghi "Đã học, sang bài tiếp".
+- Ôn tập: chỉ đường về Lộ trình cho người chưa giải được khối; PLL, OLL, F2L có dòng giải thích dễ hiểu cả trên điện thoại.
+- Giải Rubik: nhãn của CFOP đổi thành "Phổ biến nhất".
 
 ## Đợt 169 (22/12)
 

@@ -180,12 +180,12 @@ export function LearnPath() {
         {upNext ? (
           <>
             <div className="min-w-0">
-              <p className="m-0 text-xs font-semibold">{t("learn.path.next")}</p>
+              <p className="m-0 text-xs font-semibold">{t(overallDone ? "learn.path.next" : "learn.path.first")}</p>
               <p className="m-0 mt-1 font-display text-lg font-bold tracking-tight sm:text-2xl lg:text-4xl">{t(`learn.${upNext.id}.title`)}</p>
               <p className="m-0 mt-1 text-sm max-sm:hidden">{t(`learn.${upNext.id}.summary`)}</p>
             </div>
             <Button type="button" onClick={() => openLesson(upNext)}>
-              {t("learn.path.continue")}
+              {t(overallDone ? "learn.path.continue" : "learn.path.start")}
             </Button>
           </>
         ) : (
@@ -278,6 +278,7 @@ export function LearnPath() {
                         <LessonBody
                           lesson={lesson}
                           done={done}
+                          hasNext={lesson !== trackLessons[trackLessons.length - 1]}
                           quizBest={progress.quizBest}
                           onToggle={() => {
                             const toggled = toggleLesson(progress, lesson.id);
