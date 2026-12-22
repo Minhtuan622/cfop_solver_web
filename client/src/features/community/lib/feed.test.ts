@@ -63,3 +63,11 @@ describe("which PBs get shared", () => {
     expect(shareableRecords("333fm", 100, records)).toEqual([]);
   });
 });
+
+describe("kỷ lục bấm nhầm", () => {
+  it("không đăng kỷ lục dưới 0.1 giây (chạm hai lần liền)", () => {
+    expect(shareableRecords("333", 100, [{ key: "single", value: 40 }, { key: "ao5", value: 8_200 }])).toEqual([
+      { record: "ao5", eventId: "333", valueMs: 8_200 },
+    ]);
+  });
+});

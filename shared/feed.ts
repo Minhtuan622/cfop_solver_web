@@ -12,6 +12,8 @@ export const FEED_RECORD_EVENTS = [
 
 /** Chỉ đăng PB khi đã có ít nhất chừng này lần giải trước đó, tránh "PB" của mấy lần giải đầu. */
 export const FEED_RECORD_MIN_HISTORY = 25;
+/** Kỷ lục dưới mức này là lượt bấm nhầm (chạm hai lần liền), không đăng lên bảng tin. */
+export const FEED_RECORD_MIN_MS = 100;
 
 /** Các mốc chuỗi ngày thử thách hằng ngày được tự đăng. */
 export const FEED_STREAK_MILESTONES = [7, 30, 100, 365] as const;
