@@ -579,6 +579,9 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 ## Đợt 155 (22/12)
 - Chế độ 2D của khối 2×2 đến 7×7 dùng cùng một sơ đồ trải và bộ màu với phần còn lại của web, vừa khít khung trên máy tính và điện thoại.
 
+## Đợt 155 (22/12)
+- Hoa văn: xem hết các bước vẫn bấm Phát được để xem lại từ đầu.
+
 ## Đợt 159 (22/12)
 - Ngày, giờ và số hiện nhanh hơn ở các danh sách dài: bộ định dạng được dựng một lần rồi dùng lại.
 
