@@ -1,6 +1,8 @@
+import { CubeNet } from "@/components/common/CubeNet";
+import { applyNxnMoves, nxnSolvedState } from "@/lib/nxnCube";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { LoadingNote } from "@/components/ui/StudioFeedback";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useMemo } from "react";
 import type { Object3D, WebGLRenderer } from "three";
 import { timerEventLabel, type TimerEventId } from "@/lib/timerEvents";
 import {
@@ -55,6 +57,16 @@ type Puzzle3DCanvasProps = {
   /** Điện thoại: nút 3D/2D xếp dọc cạnh khung vuông thay vì nằm dưới. */
   toggleSideOnPhone?: boolean;
 };
+
+function staticNetState(puzzle: PuzzleId, scramble: string) {
+  if (!isCubeFamilyPuzzle(puzzle)) return null;
+  const size = Number(puzzle[0]);
+  try {
+    return applyNxnMoves(size, nxnSolvedState(size), scramble);
+  } catch {
+    return null;
+  }
+}
 
 export function Puzzle3DCanvas(props: Puzzle3DCanvasProps) {
   const [view, setView] = usePreviewView();
@@ -113,6 +125,12 @@ function TwistyPuzzleCanvas({
 }: Puzzle3DCanvasProps & { force2d?: boolean }) {
   const { t } = useLanguage();
   const isTwoD = force2d || isSideEvent2DPuzzle(puzzle);
+  // Khối N×N đứng yên ở chế độ 2D vẽ bằng sơ đồ chung của web, không dùng hình 2D của cubing.js.
+  const net = useMemo(
+    () => (isTwoD && !animationAlg.trim() ? staticNetState(puzzle, scramble) : null),
+    [isTwoD, animationAlg, puzzle, scramble]
+  );
+  const hasNet = net !== null;
   const hostRef = useRef<HTMLDivElement>(null);
   const {
     orbitRef,
@@ -165,7 +183,7 @@ function TwistyPuzzleCanvas({
     window.addEventListener("unhandledrejection", onUnhandledRejection);
 
     void (async () => {
-      if (disposed) return;
+      if (disposed || hasNet) return;
       if (isTwoD) {
         await import("cubing/twisty");
         if (disposed) return;
@@ -395,6 +413,7 @@ function TwistyPuzzleCanvas({
     focusFtoFace,
     nativeColors,
     isTwoD,
+    hasNet,
     retryTick,
   ]);
 
@@ -419,7 +438,7 @@ function TwistyPuzzleCanvas({
 
   const label = timerEventLabel(eventId, language);
   const modelLabel = isTwoD ? "2D" : "3D";
-  if (status === "error")
+  if (status === "error" && !net)
     return (
       <Puzzle3DErrorCard
         label={label}
@@ -441,7 +460,7 @@ function TwistyPuzzleCanvas({
         <div
           ref={hostRef}
           role="img"
-          className="h-full w-full"
+          className={net ? "hidden" : "h-full w-full"}
           style={
             isTwoD
               ? undefined
@@ -460,7 +479,12 @@ function TwistyPuzzleCanvas({
           onPointerUp={isTwoD ? undefined : pointerUp}
           onPointerCancel={isTwoD ? undefined : pointerUp}
         />
-        {status === "loading" ? (
+        {net ? (
+          <div className="grid h-full w-full [container-type:size]">
+            <CubeNet state={net} whiteTop={nativeColors} fit />
+          </div>
+        ) : null}
+        {status === "loading" && !net ? (
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap">
             <LoadingNote>{t("common.loadingModel", { model: modelLabel })}</LoadingNote>
           </div>

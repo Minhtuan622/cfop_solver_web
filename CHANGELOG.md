@@ -476,12 +476,6 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 ## Đợt 111 (#441, 22/12)
 - Thẻ luyện trong Thư viện (mọi môn) gọn lại trên điện thoại giống thẻ ở phần Luyện, đồng hồ nằm trong màn hình mà không phải cuộn xa.
 
-## Đợt 132 (22/12)
-
-- Cỡ chữ lớn: ô ở trang chủ, thanh tab điện thoại và thanh menu máy tính không còn bị cắt hay đè nhau; ô "Vào bằng mã", hàng cài đặt và trang Ôn tập tự xuống dòng khi hết chỗ.
-- Nền tối và độ tương phản: chú thích đầu trang giải WCA và nhãn vòng ở trang trực tiếp đậm hơn.
-- Phân tích video: bỏ hai ô chọn file ẩn mà trình đọc màn hình đọc ra không có tên.
-
 ## Đợt 112 (#443, 22/12)
 - Thư viện: các nhóm case thành ô nhỏ với hình to hơn (máy tính 8 cột, điện thoại 4 cột), cả trang cuộn chung thay vì cuộn trong khung.
 
@@ -500,42 +494,40 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Trang chủ, Kết quả, Hồ sơ viết thời gian gọn cùng một kiểu (9.50 thay vì 09.50).
 - Trang xem lại lượt giải: hai nút chung một hàng trên điện thoại, bỏ khung lệch màu quanh khối và dòng lặp dưới tiêu đề.
 
+## Đợt 119 (#451, 22/12)
+- Chỗ đang tải mô hình 3D cùng một kiểu (vòng xoay kèm chữ).
+- Bỏ lượt FMC hỏi bằng hộp thoại của web thay cho hộp mặc định của trình duyệt.
+- Vài chữ còn tiếng Việt khi chọn tiếng Anh: tên case Roux LSE, ghi chú sơ đồ FTO, nhãn đang tải.
+
 ## Đợt 120 (22/12)
 
 - Trang giải đã bắt đầu: đầu trang chỉ còn tên, ngày và nút để thấy kết quả ngay; địa điểm, lệ phí, đăng ký và các môn nằm ở mục Thông tin.
-
-## Đợt 124 (22/12)
-
-- Kết quả trực tiếp toàn màn hình: trên laptop, máy tính bảng và điện thoại ngang các lượt giải không còn đè chồng lên nhau, bảng tự thu nhỏ cho vừa màn.
 
 ## Đợt 123 (#450, 22/12)
 - Sửa ảnh case F2L ở trang Ôn tập vẫn hiện bản cũ (máy giữ file hình đã lưu từ trước).
 - Mọi chỗ vẽ hình case (Ôn tập, Thư viện, phiên luyện, BLD) dùng chung một thành phần; hình OLLCP và PBL giờ giống nhau ở mọi nơi.
 - Bảng công thức để in: case F2L chỉ tô cặp cần ghép và phần đã xong, giống trên màn hình.
 
+## Đợt 124 (22/12)
+
+- Kết quả trực tiếp toàn màn hình: trên laptop, máy tính bảng và điện thoại ngang các lượt giải không còn đè chồng lên nhau, bảng tự thu nhỏ cho vừa màn.
+
+## Đợt 127 (#454, 22/12)
+- Chép công thức, scramble, link ở mọi trang (trừ Cộng đồng) đi qua một chỗ chung; mở trong Zalo hay Facebook vẫn chép được, và không còn báo "đã chép" khi chép hỏng.
+
 ## Đợt 128 (22/12)
 
 - Điện thoại ngang: hộp cài đặt thông báo còn chỗ để bấm (bỏ dòng giải thích dài), trang 404 hiện đủ số và lời nhắn trên một màn.
 - Hồ sơ vận động viên và trang chi tiết dùng chung một bảng sáu số liệu.
 
-## Đợt 119 (#451, 22/12)
-- Chỗ đang tải mô hình 3D cùng một kiểu (vòng xoay kèm chữ).
-- Bỏ lượt FMC hỏi bằng hộp thoại của web thay cho hộp mặc định của trình duyệt.
-- Vài chữ còn tiếng Việt khi chọn tiếng Anh: tên case Roux LSE, ghi chú sơ đồ FTO, nhãn đang tải.
-
-## Đợt 127 (#454, 22/12)
-- Chép công thức, scramble, link ở mọi trang (trừ Cộng đồng) đi qua một chỗ chung; mở trong Zalo hay Facebook vẫn chép được, và không còn báo "đã chép" khi chép hỏng.
-
 ## Đợt 131 (#455, 22/12)
 - Gom code khung luyện case của Pyraminx, Skewb, Roux, 4×4, 5×5, Square-1 và phần tải file tiến độ về một chỗ chung (giao diện không đổi).
 
-## Đợt 139 (22/12)
+## Đợt 132 (22/12)
 
-- Bấm giờ: thời gian từng giai đoạn và thẻ case yếu viết cùng một kiểu với phần còn lại.
-- Dọn mã: hai bảng tô màu dùng chung phím hoàn tác, làm lại; ba bộ giải dùng chung phép đảo nước xoay. Giao diện không đổi.
-
-## Đợt 137 (22/12)
-- Phòng thi đấu: khi không tải được tài khoản thì hiện lỗi kèm nút "Thử lại", thay vì khung chờ mãi và gọi máy chủ liên tục.
+- Cỡ chữ lớn: ô ở trang chủ, thanh tab điện thoại và thanh menu máy tính không còn bị cắt hay đè nhau; ô "Vào bằng mã", hàng cài đặt và trang Ôn tập tự xuống dòng khi hết chỗ.
+- Nền tối và độ tương phản: chú thích đầu trang giải WCA và nhãn vòng ở trang trực tiếp đậm hơn.
+- Phân tích video: bỏ hai ô chọn file ẩn mà trình đọc màn hình đọc ra không có tên.
 
 ## Đợt 135 (#460, 22/12)
 - Thời gian chặng và chênh lệch giờ cắt xuống phần trăm giây như WCA (trước có chỗ làm tròn lên), thống nhất giữa Kết quả, Bấm giờ, Daily và Rubik ảo.
@@ -545,21 +537,30 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Các chỗ báo "chưa có dữ liệu" trong danh sách và thẻ (phòng thi, bảng xếp hạng, WCA, bấm giờ, kết quả, chuông báo…) dùng chung một kiểu màn trống: chữ canh giữa, có câu nói bước tiếp theo khi cần.
 - Biểu đồ ở trang Bấm giờ khi chưa có dữ liệu ghi câu dễ hiểu thay cho "CHỜ DỮ LIỆU ĐÃ LỌC".
 
-## Đợt 140 (22/12)
+## Đợt 137 (22/12)
+- Phòng thi đấu: khi không tải được tài khoản thì hiện lỗi kèm nút "Thử lại", thay vì khung chờ mãi và gọi máy chủ liên tục.
 
-- Tải lỗi ở các trang giải WCA, hồ sơ người chơi, lịch thi, kết quả, scramble, trang quản trị và chuông báo đều có nút "Thử lại", không phải tải lại cả trang.
+## Đợt 139 (22/12)
+
+- Bấm giờ: thời gian từng giai đoạn và thẻ case yếu viết cùng một kiểu với phần còn lại.
+- Dọn mã: hai bảng tô màu dùng chung phím hoàn tác, làm lại; ba bộ giải dùng chung phép đảo nước xoay. Giao diện không đổi.
 
 ## Đợt 139 (#463, 22/12)
 - Ngày, giờ và số theo đúng ngôn ngữ đang chọn trên web (trước vài chỗ theo ngôn ngữ của máy), bản tiếng Anh dùng một kiểu viết ngày.
 
-## Đợt 143 (22/12)
-- Rubik ảo (kể cả giải có giờ), Hoa văn, khối xem thử FMC và khối luyện ghi nhớ BLD cầm U trắng, F xanh lá như lúc scramble (trước đó vàng ở trên).
+## Đợt 140 (22/12)
+
+- Tải lỗi ở các trang giải WCA, hồ sơ người chơi, lịch thi, kết quả, scramble, trang quản trị và chuông báo đều có nút "Thử lại", không phải tải lại cả trang.
 
 ## Đợt 141 (22/12)
 - Trang chủ: trên điện thoại nhỏ và máy tính bảng ngang, chữ trong các ô không còn bị cắt.
 
-## Đợt 153 (22/12)
-- Hồ sơ trên màn hẹp (320px): nhãn "Người theo dõi", "Đang theo dõi" hiện đủ; nút liên kết WCA xuống hàng để chữ không bị ép.
+## Đợt 143 (22/12)
+- Rubik ảo (kể cả giải có giờ), Hoa văn, khối xem thử FMC và khối luyện ghi nhớ BLD cầm U trắng, F xanh lá như lúc scramble (trước đó vàng ở trên).
+
+## Đợt 144 (22/12)
+
+- Nhãn trạng thái (đang diễn ra, đã huỷ, mới, đã thuộc, phạt…) và ô số liệu ở hồ sơ WCA, phân tích video dùng chung một component, cùng một cỡ ở mọi trang.
 
 ## Đợt 145 (22/12)
 - Chữ tiếng Việt thống nhất hơn: "lượt giải", "loại khối", "trường hợp", "Bấm giờ" (thay "Timer"), một cách viết dấu (xóa, hủy, khóa, tùy).
@@ -572,8 +573,8 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 ## Đợt 151 (22/12)
 - Khối 3D ở trang Giải Rubik, khối scramble và xem lại dùng cùng bộ màu với Rubik ảo và khối 2D (trước là màu chói của thư viện dựng khối).
 
-## Đợt 144 (22/12)
+## Đợt 153 (22/12)
+- Hồ sơ trên màn hẹp (320px): nhãn "Người theo dõi", "Đang theo dõi" hiện đủ; nút liên kết WCA xuống hàng để chữ không bị ép.
 
-- Nhãn trạng thái (đang diễn ra, đã huỷ, mới, đã thuộc, phạt…) và ô số liệu ở hồ sơ WCA, phân tích video dùng chung một component, cùng một cỡ ở mọi trang.
-
-
+## Đợt 155 (22/12)
+- Chế độ 2D của khối 2×2 đến 7×7 dùng cùng một sơ đồ trải và bộ màu với phần còn lại của web, vừa khít khung trên máy tính và điện thoại.
