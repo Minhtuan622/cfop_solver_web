@@ -37,3 +37,13 @@ export function countryName(iso2: string | null, language: string): string {
 }
 
 export const hasResult = (row: WcaLiveRow) => row.attempts.some(attempt => attempt.text !== null);
+
+/**
+ * The projector board is drawn for a wide venue screen: rank, name, country and the two results take
+ * 448px plus 39% of the width, and every attempt needs its own column of 30px digits (wider past a minute).
+ */
+export function projectorScale(width: number, attemptCount: number, rows: ReadonlyArray<{ attempts: ReadonlyArray<{ text: string | null }> }>): number {
+  if (width <= 0) return 1;
+  const long = rows.some(row => row.attempts.some(attempt => attempt.text?.includes(":")));
+  return Math.min(1, width / ((448 + attemptCount * (long ? 165 : 125)) / 0.61));
+}
