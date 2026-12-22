@@ -133,7 +133,7 @@ export function CasePracticePanel<Case extends { name: string; algorithm: string
               {toolbarStart}
             </div>
 
-            <div className="max-sm:[&_img]:mx-auto max-sm:[&_img]:max-h-64 short:[&_img]:mx-auto short:[&_img]:max-h-44">{preview}</div>
+            <div className="max-sm:[&_img]:mx-auto max-sm:[&_img]:max-h-36 max-sm:[&_svg.w-full]:mx-auto short:[&_img]:mx-auto short:[&_img]:max-h-44">{preview}</div>
             {previewFooter}
 
             <div className={previewFooter ? "mt-3 flex flex-wrap gap-2" : "mt-4 flex flex-wrap gap-2"}>
@@ -173,7 +173,7 @@ export function CasePracticePanel<Case extends { name: string; algorithm: string
 
           <div className="col-span-12 lg:col-span-5">
             <div className="rounded-card bg-surface-2">
-              <div className="p-4 sm:p-6">
+              <div className="p-4 max-sm:py-2 sm:p-6">
                 <SolveTimer
                   key={timerVersion}
                   onComplete={onTimerComplete}

@@ -81,3 +81,27 @@ test.describe("điện thoại dọc", () => {
     expect(await page.evaluate(() => (window as unknown as { shift: number }).shift)).toBeLessThan(0.1);
   });
 });
+
+const solvedDaily = {
+  "daily.today": { dateKey: "2026-12-22", weekStart: "2026-12-21", events: [{ eventId: "333", mine: { elapsedMs: 10870, penalty: "none" } }] },
+  "daily.scramble": { dateKey: "2026-12-22", scramble },
+  "daily.me": { streak: 1, bestStreak: 1, totalDays: 1, recent: [], history: [] },
+  "daily.leaderboard": { dateKey: "2026-12-22", period: "day", total: 1, top: [{ accountId: 1, displayName: "Minh", avatarUrl: null, elapsedMs: 10870, penalty: "none", days: 1, rank: 1 }], myRank: 1, scope: "all" },
+  "groups.mine": [],
+};
+
+test("máy tính thấy bảng xếp hạng cạnh sân giải, không phải cuộn", async ({ page }) => {
+  await mockApi(page, solvedDaily);
+  await page.goto("/daily");
+  await expect(page.getByRole("heading", { name: "Bảng xếp hạng hôm nay" })).toBeInViewport();
+});
+
+test.describe("điện thoại đã nộp bài", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test("bảng xếp hạng tự mở", async ({ page }) => {
+    await mockApi(page, solvedDaily);
+    await page.goto("/daily");
+    await expect(page.getByRole("button", { name: "Bảng xếp hạng hôm nay" })).toHaveAttribute("aria-expanded", "true");
+  });
+});

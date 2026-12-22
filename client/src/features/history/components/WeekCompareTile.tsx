@@ -45,7 +45,7 @@ export function WeekCompareTile({ entries, className }: { entries: SolveHistoryE
   return (
     <section aria-label={t(`${key}.title`)} className={cn("min-w-0 rounded-card bg-surface p-5 sm:p-6", className)}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="m-0 text-xs font-semibold text-muted">{t(`${key}.title`)}</p>
+        <p data-tile-title className="m-0 text-xs font-semibold text-muted">{t(`${key}.title`)}</p>
         <Select aria-label={t("history.compare.period")} className="w-28" value={period} onChange={event => setPeriod(event.target.value as ComparePeriod)}>
           <option value="week">{t("history.compare.week")}</option>
           <option value="month">{t("history.compare.month")}</option>

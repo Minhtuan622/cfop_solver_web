@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/Button";
 import { OptionsGroup, OptionsRow } from "@/components/common/OptionsSheet";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { StatusFeedback, pageGutterClass } from "@/components/ui/StudioUI";
+import { cn } from "@/lib/utils";
 import { SOLVED_STATE } from "@/components/common/CubeNet";
 import { BldReport } from "@/features/bld";
 import {
@@ -908,11 +909,14 @@ export default function Home() {
       followStep
     );
 
+  // Ghi nhớ BLD 3×3: đầu trang gọn, khung tô màu là phần chính.
+  const bldPage = solverKind === "bld" && puzzleKind === "333";
+
   return (
     <div className={pageGutterClass(!legacy && step === "follow" && hasFollowResult ? "wide" : "default", "pb-24 max-md:pb-2 lg:pb-12")}>
       {legacy ? (
-        <>
-      <section className="my-8 short:my-2">
+        <div className={cn(bldPage && "lg:mt-8 lg:grid lg:grid-cols-[20rem_minmax(0,34rem)] lg:items-start lg:justify-center lg:gap-10")}>
+      <section className={cn("my-8 short:my-2", bldPage && "max-lg:my-3 lg:my-0")}>
         <div className="flex flex-col gap-5">
           <div>
             <div className="mb-3 flex items-center justify-between gap-2">
@@ -921,12 +925,12 @@ export default function Home() {
               </Button>
               <ShareLinkButton url={shareUrl} />
             </div>
-            <h1 className="mb-2 text-3xl font-semibold tracking-tight sm:text-4xl short:!text-2xl">
+            <h1 className={cn("mb-2 text-3xl font-semibold tracking-tight sm:text-4xl short:!text-2xl", bldPage && "max-lg:sr-only")}>
               {solverKind === "bld" && puzzleKind === "333"
                 ? t("home.title.bld")
                 : t("home.title.solve")}
             </h1>
-            <p className="mb-0 text-muted short:hidden">
+            <p className={cn("mb-0 text-muted short:hidden", bldPage && "max-lg:hidden")}>
               {puzzleKind !== "333"
                 ? t("home.description.solve")
                 : solverKind === "bld"
@@ -972,9 +976,10 @@ export default function Home() {
           onShareScramble={setOtherShare}
         />
       ) : (
-      <div className="grid grid-cols-12 gap-6 items-start">
-        <div className="col-span-12 flex flex-col gap-6 xl:col-span-8 xl:only:col-start-3">
+      <div className={cn("grid grid-cols-12 gap-6 items-start", bldPage && "lg:mt-0")}>
+        <div className={cn("col-span-12 flex flex-col gap-6", !bldPage && "xl:col-span-8 xl:only:col-start-3")}>
           <SolverInputPanel
+            focused={bldPage}
             solverKind={solverKind}
             moveKeypad
             mode={mode}
@@ -1079,7 +1084,7 @@ export default function Home() {
           )}
         </div>
 
-        <SolverSolutionSidebar>
+        <SolverSolutionSidebar wide={bldPage}>
           {solverKind === "bld" && bldResult ? (
             <div ref={memoRef} className="scroll-mt-4">
               <BldReport
@@ -1106,7 +1111,7 @@ export default function Home() {
         </SolverSolutionSidebar>
       </div>
       )}
-        </>
+        </div>
       ) : (
         <>
           {wizardHeader}

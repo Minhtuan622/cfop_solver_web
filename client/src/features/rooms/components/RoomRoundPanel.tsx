@@ -18,7 +18,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import type { PendingSolve, RoomActiveRound } from "../lib/roomTypes";
 import { Input } from "@/components/ui/FormControls";
 import { Button, buttonClass } from "@/components/ui/Button";
-import { Check, Users } from "@/components/ui/Icon";
+import { Check } from "@/components/ui/Icon";
 import { formatSolveTime } from "@/lib/solveHistory";
 import type { SolveDraft } from "@/lib/solveDraft";
 import { cn } from "@/lib/utils";
@@ -54,6 +54,9 @@ type Props = {
   /** Kết quả lượt này của những người đã nộp, nhanh trước; chỉ hiện sau khi mình nộp. */
   roundResults?: { accountId: number; name: string; label: string; mine: boolean }[];
   onInvite?: () => void;
+  /** Mã phòng và những người đã vào, hiện to khi phòng đang chờ. */
+  code?: string;
+  playerNames?: string[];
   /** Hàng kết nối đồng hồ, cube thông minh; mở từ Tùy chọn của phòng. */
   devicesOpen?: boolean;
   inviteSent?: boolean;
@@ -90,6 +93,8 @@ export function RoomRoundPanel({
   onSubmitDraft,
   waitingNames,
   onInvite,
+  code,
+  playerNames = [],
   devicesOpen = false,
   inviteSent,
   roundResults = [],
@@ -280,16 +285,26 @@ export function RoomRoundPanel({
 
   if (!activeRound)
     return (
-      <div className="rounded-card bg-surface px-6 py-10 text-center">
-        <span className="mx-auto grid size-12 place-items-center rounded-full bg-primary-soft text-primary">
-          <Users className="text-2xl" aria-hidden="true" />
-        </span>
-        <h2 className="mt-3 text-base font-semibold tracking-tight">{t("rooms.round.waitingTitle")}</h2>
+      <div className="flex flex-col items-center justify-center rounded-card bg-surface px-6 py-10 text-center lg:min-h-[28rem] short:py-4">
+        <h2 className="m-0 text-base font-semibold tracking-tight text-muted">{t("rooms.round.waitingTitle")}</h2>
+        {code && !currentRound ? (
+          <>
+            <p className="mb-0 mt-5 text-xs font-semibold text-muted short:mt-2">{t("rooms.lobby.codeLabel")}</p>
+            <p className="m-0 select-all font-mono text-6xl font-bold tracking-[0.2em] text-ink sm:text-7xl short:!text-4xl">{code}</p>
+          </>
+        ) : null}
+        {playerNames.length ? (
+          <ul aria-label={t("rooms.member.role.player")} className="mb-0 mt-6 flex max-w-lg list-none flex-wrap justify-center gap-2 p-0 short:mt-2">
+            {playerNames.map((name, index) => (
+              <li key={`${index}-${name}`} className="rounded-full bg-surface-2 px-4 py-2 text-base font-semibold text-ink">{name}</li>
+            ))}
+          </ul>
+        ) : null}
         {isHost || (freePlay && canStart) ? (
-          <div className="mt-4 flex flex-wrap justify-center gap-2">
+          <div className="mt-8 flex flex-wrap justify-center gap-2 short:mt-3">
             <PendingButton
               type="button"
-              className={buttonClass("primary", "md")}
+              className={buttonClass("primary", "lg")}
               pending={startPending}
               onClick={onStartRound}
             >
@@ -298,7 +313,7 @@ export function RoomRoundPanel({
             {currentRound && !freePlay ? (
               <PendingButton
                 type="button"
-                className={buttonClass("success", "md")}
+                className={buttonClass("success", "lg")}
                 pending={finishPending}
                 onClick={onFinish}
               >
@@ -307,7 +322,7 @@ export function RoomRoundPanel({
             ) : null}
           </div>
         ) : (
-          <p className="mb-0 mt-1 text-sm text-muted">{freePlay ? t("rooms.round.waitingFree") : t("rooms.round.waitingHostShort")}</p>
+          <p className="mb-0 mt-6 text-sm text-muted">{freePlay ? t("rooms.round.waitingFree") : t("rooms.round.waitingHostShort")}</p>
         )}
         {onInvite && !currentRound ? (
           <Button variant="soft" size="md" type="button" className="mt-3" onClick={onInvite}>

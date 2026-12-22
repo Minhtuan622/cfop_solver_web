@@ -367,6 +367,12 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 ## Đợt 76 (#421, 22/12)
 - Sảnh phòng thi trên máy tính: bảng dẫn đầu tuần nằm dưới thẻ Tạo phòng, lấp khoảng trống và vừa một màn hình.
 
+## Đợt 77 (#434, 22/12)
+- Hồ sơ không còn đứng vài giây khi lịch sử có hàng nghìn lượt giải; đọc lịch sử cũng nhanh hơn.
+- Kết quả khi chưa có lượt nào: nút chính là "Bấm giờ", nhập file nằm dưới.
+- Lịch giải WCA không còn nội dung nhảy khi đang tải, và máy chủ lỗi chỉ hiện một thông báo.
+- Trang chủ trên điện thoại: hàng số liệu giữ một dòng.
+
 ## Đợt 78 (22/12)
 - Bấm giờ: nhập scramble sai ký hiệu thì báo lỗi thay vì dùng luôn chuỗi đó.
 - Tô màu: lỗi gọi tên màu ("đúng 9 ô vàng") và hiện đúng tiếng đang chọn.
@@ -379,12 +385,6 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 
 ## Đợt 80 (#421, 22/12)
 - Câu hỏi thường gặp: mỗi câu gập lại, bấm mới mở câu trả lời; cả danh sách nằm gọn một màn hình điện thoại.
-
-## Đợt 77 (#434, 22/12)
-- Hồ sơ không còn đứng vài giây khi lịch sử có hàng nghìn lượt giải; đọc lịch sử cũng nhanh hơn.
-- Kết quả khi chưa có lượt nào: nút chính là "Bấm giờ", nhập file nằm dưới.
-- Lịch giải WCA không còn nội dung nhảy khi đang tải, và máy chủ lỗi chỉ hiện một thông báo.
-- Trang chủ trên điện thoại: hàng số liệu giữ một dòng.
 
 ## Đợt 81 (#436, 22/12)
 - Biểu đồ kỷ lục ở Kết quả không còn nhận bàn phím khi đã ẩn với trình đọc màn hình.
@@ -403,6 +403,13 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Lỗi máy chủ: sảnh không còn ghi "Chưa có phòng" khi thực ra không tải được, Thử thách ngày chỉ hiện một thông báo lỗi, lịch sử người chơi có nút Thử lại.
 - Chưa có dữ liệu: ẩn các ô số 0 và dòng thừa ở bảng xếp hạng và lịch sử người chơi; chuỗi ngày ghi "—" khi chưa tải xong thay vì 0.
 - Chưa đăng nhập: bớt chữ lặp ở Lịch sử của tôi; thẻ lượt giải trên điện thoại không còn dính sát mép.
+
+## Đợt 86 · soát độ đúng
+
+- Sửa ao5, ao12, mo3: cắt từng lượt tới phần trăm giây rồi làm tròn kết quả như WCA (trước đây số trung bình bị cắt đuôi, đôi khi nhỏ hơn 0.01).
+- Sửa ao50, ao100: bỏ 3 và 5 lượt ở mỗi đầu như csTimer, nên có hai lượt DNF không còn biến cả trung bình thành DNF.
+- Chạy ngẫu nhiên scramble qua các bộ giải (3×3, BLD, 2×2, 4×4 đến 7×7, Pyraminx, Skewb, Megaminx, Square-1, Clock): không thấy lời giải sai.
+- Thêm test trình duyệt giữ các lỗi của đợt 74 và 78 không quay lại.
 
 ## Đợt 87 (#427, 22/12)
 - Thẻ luyện: chuỗi nước dưới hình case có nhãn "Xáo khối để tạo case", người mới không còn nhầm với công thức giải.
@@ -430,21 +437,37 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Thêm kiểm thử trình duyệt giữ bốn lỗi đã sửa ở phòng thi, sảnh và Thử thách ngày không quay lại.
 - Trình đọc màn hình đọc được khi cả phòng đã nộp và khi scramble đang tải. Đã soát độ tương phản sáng, tối và vùng chạm trên điện thoại, không thấy lỗi.
 
-## Đợt 86 · soát độ đúng
+## Đợt 85 (#437, 22/12)
+- Kết quả: bảy thẻ phân tích thu thành bảy dòng, mỗi dòng ghi con số chính, bấm mới mở. Trang trên điện thoại ngắn gần một nửa.
 
-- Sửa ao5, ao12, mo3: cắt từng lượt tới phần trăm giây rồi làm tròn kết quả như WCA (trước đây số trung bình bị cắt đuôi, đôi khi nhỏ hơn 0.01).
-- Sửa ao50, ao100: bỏ 3 và 5 lượt ở mỗi đầu như csTimer, nên có hai lượt DNF không còn biến cả trung bình thành DNF.
-- Chạy ngẫu nhiên scramble qua các bộ giải (3×3, BLD, 2×2, 4×4 đến 7×7, Pyraminx, Skewb, Megaminx, Square-1, Clock): không thấy lời giải sai.
-- Thêm test trình duyệt giữ các lỗi của đợt 74 và 78 không quay lại.
+## Đợt 104 (22/12)
+
+- Thử thách ngày trên máy tính: scramble, khối và đồng hồ chung một sân lớn, bảng xếp hạng đứng bên phải nên không phải cuộn.
+- Điện thoại: nộp bài xong thì bảng xếp hạng tự mở, biểu đồ 14 ngày chuyển xuống dưới bảng.
+
+## Đợt 107 (#438, 22/12)
+- Thẻ luyện trên điện thoại gọn lại: hình case nhỏ nằm cạnh tên, hai nút chấm chỉ hiện khi đã dừng đồng hồ, cả thẻ vừa một màn hình.
+
+## Đợt 108 (22/12)
+
+- Phòng đang chờ: mã phòng và tên người đã vào hiện to giữa trang, ngay trên nút Bắt đầu lượt.
+- Phòng đã kết thúc: người thắng cùng thời gian hiện to phía trên bảng chung cuộc.
+
+## Đợt 111 (#441, 22/12)
+- Thẻ luyện trong Thư viện (mọi môn) gọn lại trên điện thoại giống thẻ ở phần Luyện, đồng hồ nằm trong màn hình mà không phải cuộn xa.
 
 ## Đợt 99 (#432, 22/12)
 - Bài học: vài câu tả việc giải BLD là "bịt mắt" đổi thành "giải BLD"; tiêu đề "Định hướng góc" ghi rõ góc vàng như bản tiếng Anh.
-
-## Đợt 103 (#433, 22/12)
-- Học, Thư viện, Luyện: soát trợ năng (tương phản sáng và tối, tên cho trình đọc màn hình, nút đủ 44px) không thấy lỗi; thêm test trình duyệt để giữ như vậy.
 
 ## Đợt 100 (22/12)
 
 - Trang Hướng dẫn và Câu hỏi thường gặp tả đúng giao diện hiện tại: các phần của trang Giải WCA, giải của tôi nằm ở Hồ sơ, chế độ và loại khối đổi bằng nút Tùy chọn, đăng nhập trên điện thoại ở mục Thêm.
 - Câu chỉ dẫn trong bài học ghi "trang Ôn tập" thay cho "tab Ôn tập"; Rubik ảo nhắc chọn Giải có giờ trong Tùy chọn.
 - README tiếng Việt và tiếng Anh sửa phần điều hướng, WCA và Rubik ảo; chụp lại toàn bộ ảnh trong tài liệu.
+
+## Đợt 103 (#433, 22/12)
+- Học, Thư viện, Luyện: soát trợ năng (tương phản sáng và tối, tên cho trình đọc màn hình, nút đủ 44px) không thấy lỗi; thêm test trình duyệt để giữ như vậy.
+
+## Đợt 90 (22/12)
+
+- Trang Luyện ghi nhớ BLD: máy tính đưa tiêu đề sang cột trái nên thấy ngay bảng tô và nút "Tạo ghi nhớ 3-Style"; điện thoại bỏ tiêu đề lớn, nút chính nằm ngay dưới bảng tô.
