@@ -242,8 +242,17 @@ function write(entries: SolveHistoryEntry[], limit = MAX_ENTRIES) {
     // Lượt mới nhất luôn được giữ.
     const before = live.length;
     live = withoutOldMoveTimes(live);
-    while (!persist([...live, ...tombstones]) && live.length > 1) {
-      live = live.slice(0, Math.max(1, Math.floor(live.length * 0.9)));
+    // Tìm số lượt nhiều nhất còn ghi được (chia đôi): chỉ mất đúng phần cần, không mất cả một phần mười.
+    if (!persist([...live, ...tombstones])) {
+      let fits = 1;
+      let tooMany = live.length;
+      while (tooMany - fits > 1) {
+        const middle = Math.floor((fits + tooMany) / 2);
+        if (persist([...live.slice(0, middle), ...tombstones])) fits = middle;
+        else tooMany = middle;
+      }
+      live = live.slice(0, fits);
+      persist([...live, ...tombstones]);
     }
     if (live.length < before) {
       window.dispatchEvent(new CustomEvent(SOLVE_HISTORY_TRIMMED_EVENT, { detail: before - live.length }));

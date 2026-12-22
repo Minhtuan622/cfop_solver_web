@@ -665,4 +665,5 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 
 - Đăng nhập tài khoản khác trên cùng máy không còn gộp lượt giải của tài khoản trước sang: dữ liệu cũ được cất riêng và trở lại khi đăng nhập lại.
 - Phạt, ghi chú, tag, phiên và tên phiên đã sửa ở một máy không còn bị máy giữ bản cũ ghi đè.
-- Bộ nhớ trình duyệt đầy không còn làm các lượt cũ trên mây mất theo; có mạng lại thì gửi ngay phần chưa đồng bộ.
+- Bộ nhớ trình duyệt đầy chỉ bỏ đúng số lượt cần để ghi được (trước đây bỏ cả một phần mười), và không làm lượt trên mây mất theo.
+- Có mạng lại thì gửi ngay phần chưa đồng bộ.
