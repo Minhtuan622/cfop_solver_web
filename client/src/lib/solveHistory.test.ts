@@ -396,3 +396,17 @@ describe("fmcValueLabel", () => {
     expect(fmcValueLabel(31_333.333)).toBe("31.33 bước");
   });
 });
+
+describe("tagSolveHistoryMany", () => {
+  it("gắn tag cho các lượt đã chọn, bỏ qua lượt đã có tag", async () => {
+    const { tagSolveHistoryMany } = await import("./solveHistory");
+    window.localStorage.setItem(
+      KEY,
+      JSON.stringify([validEntry({ id: "a", tags: ["OH"] }), validEntry({ id: "b", tags: [] }), validEntry({ id: "c", tags: [] })]),
+    );
+    const next = tagSolveHistoryMany(["a", "b"], " OH ");
+    expect(next.find(entry => entry.id === "a")?.tags).toEqual(["OH"]);
+    expect(next.find(entry => entry.id === "b")?.tags).toEqual(["OH"]);
+    expect(next.find(entry => entry.id === "c")?.tags).toEqual([]);
+  });
+});
