@@ -456,15 +456,6 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 ## Đợt 111 (#441, 22/12)
 - Thẻ luyện trong Thư viện (mọi môn) gọn lại trên điện thoại giống thẻ ở phần Luyện, đồng hồ nằm trong màn hình mà không phải cuộn xa.
 
-
-## Đợt 86 · soát độ đúng
-
-- Sửa ao5, ao12, mo3: cắt từng lượt tới phần trăm giây rồi làm tròn kết quả như WCA (trước đây số trung bình bị cắt đuôi, đôi khi nhỏ hơn 0.01).
-- Sửa ao50, ao100: bỏ 3 và 5 lượt ở mỗi đầu như csTimer, nên có hai lượt DNF không còn biến cả trung bình thành DNF.
-- Chạy ngẫu nhiên scramble qua các bộ giải (3×3, BLD, 2×2, 4×4 đến 7×7, Pyraminx, Skewb, Megaminx, Square-1, Clock): không thấy lời giải sai.
-- Thêm test trình duyệt giữ các lỗi của đợt 74 và 78 không quay lại.
-
-
 ## Đợt 99 (#432, 22/12)
 - Bài học: vài câu tả việc giải BLD là "bịt mắt" đổi thành "giải BLD"; tiêu đề "Định hướng góc" ghi rõ góc vàng như bản tiếng Anh.
 
@@ -474,28 +465,8 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Câu chỉ dẫn trong bài học ghi "trang Ôn tập" thay cho "tab Ôn tập"; Rubik ảo nhắc chọn Giải có giờ trong Tùy chọn.
 - README tiếng Việt và tiếng Anh sửa phần điều hướng, WCA và Rubik ảo; chụp lại toàn bộ ảnh trong tài liệu.
 
-
 ## Đợt 103 (#433, 22/12)
 - Học, Thư viện, Luyện: soát trợ năng (tương phản sáng và tối, tên cho trình đọc màn hình, nút đủ 44px) không thấy lỗi; thêm test trình duyệt để giữ như vậy.
-
-## Đợt 107 (#438, 22/12)
-- Thẻ luyện trên điện thoại gọn lại: hình case nhỏ nằm cạnh tên, hai nút chấm chỉ hiện khi đã dừng đồng hồ, cả thẻ vừa một màn hình.
-
-## Đợt 104 (22/12)
-
-- Thử thách ngày trên máy tính: scramble, khối và đồng hồ chung một sân lớn, bảng xếp hạng đứng bên phải nên không phải cuộn.
-- Điện thoại: nộp bài xong thì bảng xếp hạng tự mở, biểu đồ 14 ngày chuyển xuống dưới bảng.
-
-## Đợt 108 (22/12)
-
-- Phòng đang chờ: mã phòng và tên người đã vào hiện to giữa trang, ngay trên nút Bắt đầu lượt.
-- Phòng đã kết thúc: người thắng cùng thời gian hiện to phía trên bảng chung cuộc.
-
-## Đợt 103 (#433, 22/12)
-- Học, Thư viện, Luyện: soát trợ năng (tương phản sáng và tối, tên cho trình đọc màn hình, nút đủ 44px) không thấy lỗi; thêm test trình duyệt để giữ như vậy.
-
-## Đợt 111 (#441, 22/12)
-- Thẻ luyện trong Thư viện (mọi môn) gọn lại trên điện thoại giống thẻ ở phần Luyện, đồng hồ nằm trong màn hình mà không phải cuộn xa.
 
 ## Đợt 90 (22/12)
 
