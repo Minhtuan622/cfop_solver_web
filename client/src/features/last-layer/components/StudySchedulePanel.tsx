@@ -2,6 +2,7 @@ import { Sparkles, TimerReset } from "@/components/ui/Icon";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { WeeklyReviewDay } from "../lib/lastLayerStudy";
 import { Button } from "@/components/ui/Button";
+import { Select } from "@/components/ui/Select";
 import { IconButton } from "@/components/ui/StudioUI";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
@@ -43,6 +44,8 @@ export function StudySchedulePanel({
       (item): item is { key: string; name: string } => item.name !== null
     );
   const streak = reviewStreak();
+  // Mục tiêu mặc định (12) không nằm trong danh sách, vẫn phải hiện được trong ô chọn.
+  const goalChoices = [...new Set([...DAILY_GOAL_CHOICES, dailyGoal])].sort((a, b) => a - b);
   const phone = useMediaQuery(
     "(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)"
   );
@@ -152,24 +155,20 @@ export function StudySchedulePanel({
           </ul>
         ) : null}
 
-        <div
-          className="flex flex-wrap items-center gap-2 text-sm text-muted max-lg:mt-4 lg:col-span-2"
-          role="group"
-          aria-label={t("study.dailyGoalPick")}
-        >
-          <span className="max-sm:w-full">{t("study.dailyGoalPick")}</span>
-          {DAILY_GOAL_CHOICES.map(goal => (
-            <Button
-              key={goal}
-              type="button"
-              variant={goal === dailyGoal ? "selected" : "secondary"}
-              size="sm"
-              aria-pressed={goal === dailyGoal}
-              onClick={() => onDailyGoalChange(goal)}
-            >
-              {goal}
-            </Button>
-          ))}
+        <div className="flex items-center justify-between gap-3 text-sm text-muted max-lg:mt-4 lg:col-span-2 lg:justify-start">
+          <span>{t("study.dailyGoalPick")}</span>
+          <Select
+            aria-label={t("study.dailyGoalPick")}
+            className="w-24"
+            value={String(dailyGoal)}
+            onChange={event => onDailyGoalChange(Number(event.target.value))}
+          >
+            {goalChoices.map(goal => (
+              <option key={goal} value={goal}>
+                {goal}
+              </option>
+            ))}
+          </Select>
         </div>
 
         {celebration ? (
