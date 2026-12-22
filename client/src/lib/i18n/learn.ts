@@ -56,8 +56,8 @@ export const learnWords: Dictionary = {
     "Efficient cross, 41 F2L cases, 57 OLL, 21 PLL, then advanced sets. Use Review to remember them.",
   ],
   "learn.milestone.quiz": ["Đúng ít nhất 8/10 câu kiểm tra ký hiệu", "At least 8/10 on the notation quiz"],
-  "learn.milestone.layerByLayer": ["5 lần giải 3×3 liên tiếp dưới 2 phút (ở Bấm giờ)", "5 consecutive 3×3 solves under 2 minutes (in the Timer)"],
-  "learn.milestone.transition": ["5 lần giải 3×3 liên tiếp dưới 60 giây (ở Bấm giờ)", "5 consecutive 3×3 solves under 60 seconds (in the Timer)"],
+  "learn.milestone.layerByLayer": ["5 lượt giải 3×3 liên tiếp dưới 2 phút (ở Bấm giờ)", "5 consecutive 3×3 solves under 2 minutes (in the Timer)"],
+  "learn.milestone.transition": ["5 lượt giải 3×3 liên tiếp dưới 60 giây (ở Bấm giờ)", "5 consecutive 3×3 solves under 60 seconds (in the Timer)"],
   "learn.milestone.cfop": ["Ao5 dưới 30 giây (ở Bấm giờ)", "Average of 5 under 30 seconds (in the Timer)"],
 
   // Ghi chú công thức
@@ -109,9 +109,6 @@ export const learnWords: Dictionary = {
   "learn.s0-quiz.step1": ["Mỗi câu cho một ký hiệu, chọn mô tả đúng.", "Each question gives a move, pick the right description."],
   "learn.path.milestoneCurrent": ["hiện tại {time}", "now {time}"],
   "learn.demo.speed": ["Tốc độ quay", "Playback speed"],
-  "learn.demo.speed.slow": ["Chậm", "Slow"],
-  "learn.demo.speed.normal": ["Vừa", "Normal"],
-  "learn.demo.speed.fast": ["Nhanh", "Fast"],
   "learn.quiz.retryMissed": ["Làm lại câu sai", "Retry missed"],
   "learn.quiz.start": ["Bắt đầu", "Start"],
   "learn.quiz.missed": ["Các nước đã trả lời sai", "Moves you got wrong"],

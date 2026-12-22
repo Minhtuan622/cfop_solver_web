@@ -5,6 +5,7 @@ import { timerEventLabel, type TimerEventId } from "@/lib/timerEvents";
 import { formatSolveTime } from "@/lib/solveHistory";
 import { formatShortSolveTime } from "@/lib/formatShortSolveTime";
 import { meetsAo5Goal } from "../lib/profileProgress";
+import { Badge } from "@/components/ui/Badge";
 
 export function ProfileTimerStats({
   solveCount,
@@ -74,9 +75,9 @@ export function ProfileTimerStats({
               {t("profile.goalReachedSuffix")}
             </p>
           </div>
-          <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold leading-none tracking-wide bg-success text-on-success text-base">
+          <Badge tone="successSolid" className="gap-1 text-base">
             {t("profile.goalReachedBadge")}
-          </span>
+          </Badge>
         </section>
       ) : null}
     </>

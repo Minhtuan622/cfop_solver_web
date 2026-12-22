@@ -4,6 +4,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
 import type { BluetoothTimerStatus } from "../useBluetoothTimer";
 import type { BluetoothTimerErrorKey } from "../lib/bluetoothTimer";
+import { Badge } from "@/components/ui/Badge";
 
 export function BluetoothTimerBar({
   status,
@@ -50,7 +51,7 @@ export function BluetoothTimerBar({
     <div className="mb-3 flex flex-wrap items-center gap-2">
       {status === "connected" ? (
         <>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-success-soft px-3 py-1.5 text-xs font-semibold text-success">
+          <Badge tone="success" className="gap-1.5">
             <span
               className="h-2 w-2 rounded-full bg-success"
               aria-hidden="true"
@@ -59,7 +60,7 @@ export function BluetoothTimerBar({
             {deviceName ? (
               <span className="text-ink/70">· {deviceName}</span>
             ) : null}
-          </span>
+          </Badge>
           <Button type="button" variant="secondary" size="sm" onClick={onDisconnect}>
             {t("timer.ble.disconnect")}
           </Button>

@@ -52,6 +52,7 @@ import { requestSignIn } from "@/lib/signInRequest";
 import { ClipboardCheck, BoxArrowRight, Swords, Trash2, UserPlus, Bluetooth } from "@/components/ui/Icon";
 import { InviteFriendsDialog } from "@/features/community";
 import { OptionsGroup, OptionsRow } from "@/components/common/OptionsSheet";
+import { Badge } from "@/components/ui/Badge";
 
 const ROOMS_PRESETS = ["focus", "balanced"] as const;
 const ROOMS_LAYOUT_BLOCKS: readonly BlockDef[] = [{ id: "sidebar", presets: ["balanced", "analysis"] }];
@@ -452,9 +453,9 @@ export default function Rooms() {
               <RefreshIndicator label={t("rooms.refreshing")} />
             ) : null}
             {room.onlineSpectatorCount ? (
-              <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold leading-none tracking-wide bg-surface-3 text-ink">
+              <Badge tone="strong" className="gap-1">
                 {t("rooms.spectatorCount", { count: room.onlineSpectatorCount })}
-              </span>
+              </Badge>
             ) : null}
           </div>
           <div className="flex flex-wrap gap-2">

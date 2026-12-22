@@ -4,7 +4,7 @@ test("trang Bấm giờ không bị bóp cột", async ({ page }) => {
   await page.goto("/timer");
   await page.waitForTimeout(1500);
 
-  await page.getByRole("button", { name: "Tùy chọn" }).click();
+  await page.getByRole("button", { name: "Tùy chọn", exact: true }).click();
   await page.getByRole("button", { name: "Phân tích", exact: true }).click();
 
   const analytics = page.locator(

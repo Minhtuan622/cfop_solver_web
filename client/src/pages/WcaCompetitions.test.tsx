@@ -102,8 +102,8 @@ describe("the WCA competition calendar", () => {
     render(<WcaCompetitions />);
     fireEvent.change(screen.getByLabelText("Tìm giải"), { target: { value: "nothing here" } });
 
-    expect(screen.getByText("Không tìm thấy giải nào khớp với từ khoá.")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Xoá tìm kiếm" }));
+    expect(screen.getByText("Không tìm thấy giải nào khớp với từ khóa.")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Xóa tìm kiếm" }));
     expect(screen.getByRole("link", { name: /Hungarian Open 2026/ })).toBeInTheDocument();
   });
 

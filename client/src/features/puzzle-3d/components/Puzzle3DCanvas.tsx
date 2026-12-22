@@ -236,9 +236,10 @@ function TwistyPuzzleCanvas({
         staging?.remove();
         return;
       }
-      if (isCubeFamilyPuzzle(puzzle) && !nativeColors)
+      if (isCubeFamilyPuzzle(puzzle))
         recolorCubeStickerColors(
           puzzleObject as unknown as ColoredObject,
+          nativeColors,
         );
       clearPreviewReloadFlag();
       const activeRenderer = new THREE.WebGLRenderer({
@@ -295,9 +296,10 @@ function TwistyPuzzleCanvas({
       };
       const resizeAndRender = () => {
         sizeRenderer();
-        if (isCubeFamilyPuzzle(puzzle) && !nativeColors)
+        if (isCubeFamilyPuzzle(puzzle))
           recolorCubeStickerColors(
             puzzleObject as unknown as ColoredObject,
+            nativeColors,
           );
         root.rotation.set(orbit.pitch, orbit.yaw, 0);
         camera.position.set(0, 0, orbit.distance);

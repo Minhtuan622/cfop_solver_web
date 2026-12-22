@@ -19,6 +19,7 @@ import { Select } from "@/components/ui/Select";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 import { EmptyState } from "@/components/ui/StudioFeedback";
+import { Badge } from "@/components/ui/Badge";
 
 type Props = {
   name: string;
@@ -263,13 +264,13 @@ export function RoomLobby({
                         </small>
                       </span>
                       {room.status === "active" ? (
-                        <span className="shrink-0 rounded-full bg-primary-soft px-2 py-0.5 text-xs font-semibold text-primary">
+                        <Badge tone="soft">
                           {status}
-                        </span>
+                        </Badge>
                       ) : null}
-                      <span className="hidden shrink-0 rounded-full bg-surface-2 px-2.5 py-1 font-mono text-xs font-semibold text-muted sm:inline">
+                      <Badge className="hidden font-mono sm:inline">
                         {room.code}
-                      </span>
+                      </Badge>
                       <ChevronRight className="shrink-0 text-base text-muted" aria-hidden="true" />
                     </Link>
                   </li>

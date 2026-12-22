@@ -558,6 +558,24 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 ## Đợt 141 (22/12)
 - Trang chủ: trên điện thoại nhỏ và máy tính bảng ngang, chữ trong các ô không còn bị cắt.
 
+## Đợt 153 (22/12)
+- Hồ sơ trên màn hẹp (320px): nhãn "Người theo dõi", "Đang theo dõi" hiện đủ; nút liên kết WCA xuống hàng để chữ không bị ép.
+
+## Đợt 145 (22/12)
+- Chữ tiếng Việt thống nhất hơn: "lượt giải", "loại khối", "trường hợp", "Bấm giờ" (thay "Timer"), một cách viết dấu (xóa, hủy, khóa, tùy).
+- Rút gọn vài câu giải thích khó hiểu; chữ gợi ý trong ô tìm kiếm và ô nhập không còn bị cắt ở màn 320px.
+
+## Đợt 147 (22/12)
+- Nút phát lời giải giống nhau ở trang Giải Rubik và Hoa văn: Về đầu, Lùi, Phát, Tiến, rồi một nút đổi tốc độ 0.5×, 1×, 2× (thay thanh kéo và hàng nút; điện thoại cũng đổi được tốc độ).
+- Dãy nước đi tô giống nhau mọi nơi: nước đã làm nền xanh, nước đang chạy nền đậm.
+
+## Đợt 151 (22/12)
+- Khối 3D ở trang Giải Rubik, khối scramble và xem lại dùng cùng bộ màu với Rubik ảo và khối 2D (trước là màu chói của thư viện dựng khối).
+
+## Đợt 144 (22/12)
+
+- Nhãn trạng thái (đang diễn ra, đã huỷ, mới, đã thuộc, phạt…) và ô số liệu ở hồ sơ WCA, phân tích video dùng chung một component, cùng một cỡ ở mọi trang.
+
 ## Đợt 156 (22/12)
 
 - Phòng thi đấu: lượt giải nhanh hơn thời gian đã quan sát không còn bị máy chủ từ chối (trước đó người chơi kẹt ở nút Nộp).

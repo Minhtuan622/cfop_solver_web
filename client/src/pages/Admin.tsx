@@ -23,6 +23,7 @@ import { feedRelativeTime } from "@/features/community/lib/feedFormat";
 import { errorMessage } from "@/lib/apiError";
 import { useTRPC } from "@/lib/trpc";
 import { cn } from "@/lib/utils";
+import { Badge } from "@/components/ui/Badge";
 
 const ADMIN_TABS = ["open", "resolved", "locked"] as const;
 type AdminTab = (typeof ADMIN_TABS)[number];
@@ -93,14 +94,6 @@ function LockDialog({ request, onClose }: { request: LockRequest | null; onClose
         </form>
       </DialogContent>
     </Dialog>
-  );
-}
-
-function Badge({ children, tone = "muted" }: { children: ReactNode; tone?: "muted" | "danger" }) {
-  return (
-    <span className={cn("rounded-full px-2 py-0.5 text-xs font-semibold", tone === "danger" ? "bg-danger-soft text-danger" : "bg-surface-3 text-muted")}>
-      {children}
-    </span>
   );
 }
 
@@ -296,7 +289,7 @@ function AdminTabs() {
                 <>
                   {t(`admin.tab.${id}`)}
                   {id === "open" && waiting > 0 ? (
-                    <span className="ml-2 rounded-full bg-danger px-1.5 text-xs font-semibold text-on-danger">{waiting}</span>
+                    <Badge tone="dangerSolid" className="ml-2">{waiting}</Badge>
                   ) : null}
                 </>
               ),

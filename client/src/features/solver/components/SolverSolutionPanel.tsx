@@ -1,3 +1,4 @@
+import { PlaybackButtons } from "@/components/common/PlaybackButtons";
 import {
   BoxIcon,
   Grid,
@@ -65,7 +66,6 @@ export function SolverSolutionPanel({
   children,
 }: SolverSolutionPanelProps) {
   const { t } = useLanguage();
-  const speedLabel = t("home.speedValue", { speed: playbackSpeed.toFixed(1) });
 
   return (
     <Surface className="p-3 sm:p-4 lg:p-6">
@@ -117,54 +117,26 @@ export function SolverSolutionPanel({
       {hasResult && phases ? <SolutionPhaseBar phases={phases} cursor={cursor} onSeek={onSeek} /> : null}
 
       {hasResult ? (
-        <div className="mx-auto mt-2 flex w-fit sm:mt-4 max-w-full flex-wrap items-center justify-center gap-2 rounded-full bg-surface px-3 py-2">
-          <RoundButton
-            label={t("guide.previous")}
-            icon={<SkipStart />}
-            onClick={() => onStep(-1)}
-            disabled={cursor === 0}
+        <div className="mt-2 sm:mt-4">
+          <PlaybackButtons
+            labels={{
+              restart: t("guide.reset"),
+              previous: t("guide.previous"),
+              play: t("guide.play"),
+              pause: t("guide.pause"),
+              next: t("guide.next"),
+              speed: t("home.playbackSpeed"),
+            }}
+            playing={playing}
+            atStart={cursor === 0}
+            atEnd={cursor === turnCount}
+            onRestart={onReset}
+            onPrevious={() => onStep(-1)}
+            onToggle={onTogglePlay}
+            onNext={() => onStep(1)}
+            speed={playbackSpeed}
+            onSpeedChange={onPlaybackSpeedChange}
           />
-          <RoundButton
-            tone="primary"
-            size="lg"
-            label={playing ? t("guide.pause") : t("guide.play")}
-            icon={playing ? <Pause /> : <Play />}
-            onClick={onTogglePlay}
-            disabled={cursor === turnCount}
-          />
-          <RoundButton
-            label={t("guide.next")}
-            icon={<SkipEnd />}
-            onClick={() => onStep(1)}
-            disabled={cursor === turnCount}
-          />
-          <RoundButton
-            label={t("guide.reset")}
-            icon={<RotateCcw />}
-            onClick={onReset}
-          />
-          <span
-            className="mx-1 hidden h-6 w-px self-center bg-line sm:block"
-            aria-hidden="true"
-          />
-          <div className="min-w-36 px-2 text-sm max-sm:hidden">
-            <label className="block font-medium mb-0" htmlFor="ds-speed">
-              {speedLabel}
-            </label>
-            <input
-              id="ds-speed"
-              className="w-full accent-primary"
-              aria-label={t("home.playbackSpeed")}
-              type="range"
-              min="0.5"
-              max="2"
-              step="0.25"
-              value={playbackSpeed}
-              onChange={event =>
-                onPlaybackSpeedChange(Number(event.target.value))
-              }
-            />
-          </div>
         </div>
       ) : (
         <p className="text-center text-muted text-sm mt-4 mb-0">

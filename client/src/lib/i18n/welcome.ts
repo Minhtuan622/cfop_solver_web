@@ -20,7 +20,7 @@ export const welcomeWords: Dictionary = {
   ],
   "welcome.path.fast.title": ["Mình đã giải được, muốn nhanh hơn", "I can solve it, I want to be faster"],
   "welcome.path.fast.body": [
-    "Vào thẳng bấm giờ, xem thống kê từng giai đoạn và ôn các case OLL, PLL còn yếu.",
+    "Vào thẳng bấm giờ, xem thống kê từng giai đoạn và ôn các trường hợp OLL, PLL còn yếu.",
     "Go straight to the timer, see stage-by-stage stats and review weak OLL and PLL cases.",
   ],
   "welcome.phases.title": ["Mỗi lời giải được chia theo 4 giai đoạn CFOP", "Every solution is split into 4 CFOP stages"],
@@ -34,7 +34,7 @@ export const welcomeWords: Dictionary = {
   "welcome.phase.pll.body": ["Đưa các khối về đúng chỗ", "Permute the pieces into place"],
   "welcome.doors.label": ["Khám phá", "Explore"],
   "welcome.door.learn.title": ["Học và giải", "Learn and solve"],
-  "welcome.door.learn.body": ["Lộ trình bài học, bộ giải từng bước và ôn case.", "Lesson path, step-by-step solver and case review."],
+  "welcome.door.learn.body": ["Lộ trình bài học, bộ giải từng bước và ôn trường hợp.", "Lesson path, step-by-step solver and case review."],
   "welcome.door.practice.title": ["Luyện tập", "Practice"],
   "welcome.door.practice.body": ["Bấm giờ, kết quả, phân tích video và Rubik ảo.", "Timer, results, video analysis and virtual cube."],
   "welcome.door.community.title": ["Cộng đồng", "Community"],

@@ -1,3 +1,4 @@
+import { SpeedButton } from "@/components/common/PlaybackButtons";
 import { useState } from "react";
 import { CubeAlgorithmReplay } from "@/components/common/CubeAlgorithmReplay";
 import { Button } from "@/components/ui/Button";
@@ -8,12 +9,6 @@ import { cn } from "@/lib/utils";
 export type DemoItem = { key: string; label: string; alg: string; note?: string };
 
 /** Tốc độ quay của khối minh hoạ; "slow" cho người mới nhìn kịp từng nước. */
-const DEMO_SPEEDS = [
-  { id: "slow", scale: 0.5 },
-  { id: "normal", scale: 1 },
-  { id: "fast", scale: 2 },
-] as const;
-
 const DEMO_PUZZLES = {
   "333": { eventId: "333", puzzle: "3x3x3" },
   "222": { eventId: "222", puzzle: "2x2x2" },
@@ -56,7 +51,7 @@ export function LessonDemo({
   const { language, t } = useLanguage();
   const [selected, setSelected] = useState(0);
   const [token, setToken] = useState(1);
-  const [speed, setSpeed] = useState<(typeof DEMO_SPEEDS)[number]["id"]>("normal");
+  const [speed, setSpeed] = useState(1);
   const item = items[selected] ?? items[0];
   if (!item) return null;
   const choose = (index: number) => {
@@ -74,7 +69,7 @@ export function LessonDemo({
           language={language}
           replayToken={token}
           nativeColors={whiteUp}
-          tempoScale={DEMO_SPEEDS.find(entry => entry.id === speed)!.scale}
+          tempoScale={speed}
         />
       </div>
       <div className="flex flex-wrap gap-2" role="group" aria-label={t("learn.demo.label")}>
@@ -99,18 +94,14 @@ export function LessonDemo({
           {item.note ? <p className="m-0 mt-1 text-sm text-muted">{item.note}</p> : null}
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Button
-            type="button"
-            variant="soft"
-            size="sm"
-            onClick={() => {
-              const next = DEMO_SPEEDS[(DEMO_SPEEDS.findIndex(entry => entry.id === speed) + 1) % DEMO_SPEEDS.length]!;
-              setSpeed(next.id);
-              setToken(value => value + 1);
+          <SpeedButton
+            label={t("learn.demo.speed")}
+            value={speed}
+            onChange={value => {
+              setSpeed(value);
+              setToken(current => current + 1);
             }}
-          >
-            {t("learn.demo.speed")}: {t(`learn.demo.speed.${speed}`)}
-          </Button>
+          />
           <Button type="button" variant="secondary" size="sm" onClick={() => setToken(value => value + 1)}>
             {t("learn.demo.replay")}
           </Button>
