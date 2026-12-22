@@ -1,5 +1,5 @@
 // Cache hình case cũ (trước #261 và trước khi vẽ lại EG1/EG2); runtime cache của Workbox không tự dọn khi đổi tên.
-const OUTDATED_DIAGRAM_CACHES = ["cfop-diagrams", "cfop-diagrams-v2"];
+const OUTDATED_DIAGRAM_CACHES = ["cfop-diagrams", "cfop-diagrams-v2", "cfop-diagrams-v3"];
 self.addEventListener("activate", event => {
   event.waitUntil(Promise.all(OUTDATED_DIAGRAM_CACHES.map(name => caches.delete(name))).catch(() => undefined));
 });

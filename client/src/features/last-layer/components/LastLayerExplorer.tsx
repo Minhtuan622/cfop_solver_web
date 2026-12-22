@@ -1,7 +1,6 @@
 import { ZBLL_ALTERNATIVES } from "../lib/directCaseCatalogData";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { CatalogExplorer } from "./CatalogExplorer";
-import { PracticeGroupPreview } from "./PracticeGroupPreview";
 import { CaseDiagramImage } from "./CaseDiagramImage";
 import { CubeAlgorithmReplay } from "@/components/common/CubeAlgorithmReplay";
 import { invertAlgorithm } from "@/lib/fastCube";
@@ -27,7 +26,7 @@ function LastLayerDiagramPreview(props: CatalogExplorerPreviewProps) {
       lane="lastLayer"
       {...props}
       state={`lastLayer:${props.caseId ?? props.label}`}
-      fallback={<PracticeGroupPreview {...props} />}
+      facelets={props.state}
     />
   );
 }

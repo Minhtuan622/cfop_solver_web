@@ -3,7 +3,7 @@ import { Check, Dices, Eye, EyeOff } from "@/components/ui/Icon";
 import { Spinner } from "@/components/ui/Spinner";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { LazyPuzzle3DCanvas } from "@/components/common/LazyPuzzle3DCanvas";
-import { CaseDiagram } from "./CaseDiagram";
+import { CaseDiagramImage } from "./CaseDiagramImage";
 import {
   SolveTimer,
   type TimerCompletion,
@@ -99,7 +99,7 @@ export function StudyCasePanel({
       <div className="flex items-center justify-between gap-3 px-4 py-3 sm:flex-wrap sm:px-6 sm:py-4">
         {phone && view === "2d" ? (
           <div className="w-24 shrink-0">
-            <CaseDiagram state={activeCase.state} id={activeCase.id} family={activeCase.family} label={activeCase.id} />
+            <CaseDiagramImage state={activeCase.state} caseId={activeCase.id} family={activeCase.family} label={activeCase.id} />
           </div>
         ) : null}
         <div className="min-w-0 flex-1">
@@ -153,11 +153,12 @@ export function StudyCasePanel({
               phone ? null : (
               <div className="rounded-xl bg-surface-2 p-4 text-center">
                 <div className="mx-auto max-sm:max-w-56 short:max-w-40">
-                  <CaseDiagram
+                  <CaseDiagramImage
                     state={activeCase.state}
-                    id={activeCase.id}
+                    caseId={activeCase.id}
                     family={activeCase.family}
                     label={activeCase.id}
+                    className="mx-auto max-w-xs"
                   />
                 </div>
               </div>
