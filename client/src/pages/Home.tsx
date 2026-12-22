@@ -1061,7 +1061,7 @@ export default function Home() {
                   state={
                     solverKind === "bld"
                       ? (bldDisplayState ?? currentState)
-                      : mode === "state" && !result
+                      : mode === "state"
                         ? value.length === 54
                           ? value
                           : SOLVED_STATE

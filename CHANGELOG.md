@@ -266,4 +266,3 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 ## Đợt 59 (22/12)
 
 - Trang giải: khối 2D và 3D giờ xoay đúng màu cross đã chọn xuống đáy (trước đó luôn để vàng ở trên dù chọn cross Vàng, Đỏ, Cam...).
-- Trang giải, nhập khối bằng cách tô màu: bản 2D chạy theo từng nước của lời giải thay vì đứng yên.
