@@ -109,3 +109,23 @@ describe("groupSolvesByDay", () => {
     expect(isSameDay(day(0), day(1))).toBe(false);
   });
 });
+
+describe("historyView: lọc theo khoảng thời gian", () => {
+  it("chỉ giữ các lượt trong số ngày đã chọn, kết hợp được với từ khoá", () => {
+    const now = 1_700_000_000_000;
+    const day = 86_400_000;
+    const entries = [
+      solve("hom-nay", 1000, { createdAt: now - 1000, note: "OH" }),
+      solve("tuan-truoc", 2000, { createdAt: now - 6 * day }),
+      solve("thang-truoc", 3000, { createdAt: now - 20 * day, note: "OH" }),
+      solve("nam-ngoai", 4000, { createdAt: now - 200 * day }),
+    ];
+    const base = { query: "", tag: "all", eventFilter: "all" as const };
+    const ids = (rangeDays: 7 | 30 | 90 | 365 | "all", query = "") => filterHistory(entries, { ...base, query, rangeDays }, [], now).map(item => item.id);
+    expect(ids(7)).toEqual(["hom-nay", "tuan-truoc"]);
+    expect(ids(30)).toEqual(["hom-nay", "tuan-truoc", "thang-truoc"]);
+    expect(ids(365)).toHaveLength(4);
+    expect(ids("all")).toHaveLength(4);
+    expect(ids(30, "oh")).toEqual(["hom-nay", "thang-truoc"]);
+  });
+});

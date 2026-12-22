@@ -229,6 +229,11 @@ export default function Daily() {
               <div className="flex flex-col gap-3">
                 <div className="rounded-panel bg-success-soft px-4 py-3 text-sm text-ink">
                   {t("daily.submitted", { result: resultLabel(entry.mine.elapsedMs, entry.mine.penalty) })}
+                  {friendsToday.data?.myRank && friendsToday.data.total > 1 ? (
+                    <span className="mt-0.5 block text-xs text-muted">
+                      {t("daily.friendsRank", { rank: friendsToday.data.myRank, total: friendsToday.data.total })}
+                    </span>
+                  ) : null}
                   {compare?.diffMs !== null && compare?.diffMs !== undefined ? (
                     <span className="mt-0.5 block text-xs text-muted">
                       {t(compare.diffMs <= 0 ? "daily.compareFaster" : "daily.compareSlower", { date: shortDateKey(compare.previousDateKey), time: (Math.abs(compare.diffMs) / 1000).toFixed(2) })}
