@@ -630,3 +630,7 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 ## Đợt 161 (22/12)
 
 - Lần mở đầu trên điện thoại chậm nhẹ hơn: trang Kết quả chỉ tải thư viện biểu đồ khi có biểu đồ để vẽ (835 → 721 KB, thấy nội dung chính 6,0 → 5,4 giây khi chưa có lượt giải); trang Cài đặt không còn tải kèm phần nhắn tin (714 → 640 KB, 5,4 → 4,5 giây). Giao diện không đổi.
+
+## Đợt 162 (22/12)
+
+- Chỉ tải chữ của ngôn ngữ đang dùng: lần mở đầu nhẹ hơn khoảng 52 KB ở mọi trang. Ngôn ngữ kia tải khi đổi (đã lưu sẵn để đổi được cả khi mất mạng). Giao diện không đổi.

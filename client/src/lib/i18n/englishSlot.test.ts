@@ -10,7 +10,7 @@ describe("bản tiếng Anh", () => {
   it("không lẫn chữ tiếng Việt", async () => {
     const dir = dirname(fileURLToPath(import.meta.url));
     const leaked: string[] = [];
-    for (const file of readdirSync(dir).filter(name => name.endsWith(".ts") && !name.includes("test") && !["index.ts", "community.ts"].includes(name))) {
+    for (const file of readdirSync(dir).filter(name => name.endsWith(".ts") && !name.includes("test") && !["index.ts", "base.ts", "community.ts"].includes(name))) {
       const pack = (await import(/* @vite-ignore */ `./${file.slice(0, -3)}.ts`)) as Record<string, unknown>;
       for (const table of Object.values(pack)) {
         if (!table || typeof table !== "object") continue;
