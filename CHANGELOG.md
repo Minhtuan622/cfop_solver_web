@@ -289,3 +289,8 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Khối scramble (Bấm giờ, Phòng thi, Thử thách ngày, bản 2D và 3D) luôn cầm U trắng, F xanh lá, không đổi theo màu cross.
 - Sang phần giải mới xoay khối cho màu cross đã chọn xuống đáy, kể cả cross trắng.
 - Trang giải: sửa lỗi khối ở bước Làm theo không đúng với các nước hiển thị khi chọn cross khác trắng.
+
+## Đợt 65 (#421, 22/12)
+- Trang chủ: chữ phụ trên các ô không còn bị cắt.
+- Kết quả trên máy tính bảng: danh sách lượt giải và bộ lọc đứng trước các biểu đồ.
+- Hồ sơ: khoảng thời gian của biểu đồ chọn bằng một ô chọn thay cho hàng ba nút.
