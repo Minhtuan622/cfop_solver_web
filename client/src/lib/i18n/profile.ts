@@ -139,16 +139,16 @@ export const profileWords: Dictionary = {
 
   "profile.passwordTitle": ["Đổi mật khẩu", "Change password"],
   "profile.passwordHint": [
-    "Dùng ít nhất 10 ký tự. Đổi mật khẩu sẽ làm mới phiên đăng nhập.",
-    "Use at least 10 characters. Changing the password refreshes your session.",
+    "Mật khẩu mới ít nhất 10 ký tự, đổi xong các máy khác bị đăng xuất. Chưa từng đặt mật khẩu (dùng Google, Facebook, WCA)? Đăng xuất rồi chọn Quên mật khẩu.",
+    "Use at least 10 characters; other devices are signed out. Never set a password (Google, Facebook, WCA)? Sign out, then choose Forgot password.",
   ],
   "profile.currentPassword": ["Mật khẩu hiện tại", "Current password"],
   "profile.newPassword": ["Mật khẩu mới", "New password"],
   "profile.changePassword": ["Đổi mật khẩu", "Change password"],
   "profile.changePasswordPending": ["Đang đổi…", "Changing…"],
   "profile.passwordChanged": [
-    "Đã đổi mật khẩu và làm mới phiên đăng nhập.",
-    "Password changed and your session refreshed.",
+    "Đã đổi mật khẩu. Các máy khác đã bị đăng xuất.",
+    "Password changed. Other devices were signed out.",
   ],
 
   "profile.wcaLinked": ["Đã liên kết WCA ID và tải thành tích mới nhất.", "WCA ID linked and results refreshed."],

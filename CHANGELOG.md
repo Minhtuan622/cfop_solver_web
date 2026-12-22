@@ -743,3 +743,9 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Thêm kiểm thử chạy mọi công thức trên khối mô hình và vẽ lại mọi hình có sẵn để so, công thức hay hình sai sẽ bị chặn.
 - 1LLL: gộp 52 công thức trùng case (còn 1.111 case), công thức kia thành công thức khác của case đó; tiến độ đã lưu tự chuyển theo.
 - Skewb: trang công thức và trang luyện có dòng giải thích ký hiệu Sarah.
+
+## Đợt 179 (23/12)
+
+- Hộp đăng nhập: câu báo lỗi luôn hiện ngay trên nút bấm, không còn bị khuất dưới các nút Google, Facebook trên điện thoại. Bỏ hàng nút Đăng nhập/Đăng ký, thay bằng một dòng chuyển qua lại. "Quên mật khẩu?" gọn lại thành chữ liên kết.
+- Cài đặt: nhóm "Tài khoản liên kết" đổi tên thành "Đăng nhập & thiết bị"; nói rõ vì sao chưa gỡ được liên kết cuối; dòng thiết bị không còn bị cắt chữ; ẩn "Khôi phục mặc định" ở hai nhóm không liên quan.
+- Đổi mật khẩu: nói rõ các máy khác sẽ bị đăng xuất và cách làm khi chưa từng đặt mật khẩu.

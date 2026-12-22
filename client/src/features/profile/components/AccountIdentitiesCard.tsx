@@ -96,6 +96,7 @@ export function AccountIdentitiesCard() {
           </li>
         ) : null}
       </ul>
+      {rows.length === 1 ? <p className="mt-2 mb-0 text-xs text-muted">{t("account.unlinkLastHint")}</p> : null}
       <div className="mt-4 grid items-start gap-3 sm:grid-cols-2 [&>div]:mt-0">
         {!has("google") ? (
           <GoogleSignInButton
