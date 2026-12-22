@@ -422,3 +422,6 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 
 - Thử thách ngày trên máy tính: scramble, khối và đồng hồ chung một sân lớn, bảng xếp hạng đứng bên phải nên không phải cuộn.
 - Điện thoại: nộp bài xong thì bảng xếp hạng tự mở, biểu đồ 14 ngày chuyển xuống dưới bảng.
+
+## Đợt 107 (#438, 22/12)
+- Thẻ luyện trên điện thoại gọn lại: hình case nhỏ nằm cạnh tên, hai nút chấm chỉ hiện khi đã dừng đồng hồ, cả thẻ vừa một màn hình.
