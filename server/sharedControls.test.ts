@@ -16,4 +16,8 @@ describe("shared controls", () => {
   it("copies text through copyText", () => {
     expect(offenders(/clipboard\??\.writeText/, ["lib/copyText.ts"])).toEqual([]);
   });
+
+  it("downloads files through browserDownload", () => {
+    expect(offenders(/\.download = /, ["lib/browserDownload.ts"])).toEqual([]);
+  });
 });
