@@ -417,3 +417,8 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 
 ## Đợt 85 (#437, 22/12)
 - Kết quả: bảy thẻ phân tích thu thành bảy dòng, mỗi dòng ghi con số chính, bấm mới mở. Trang trên điện thoại ngắn gần một nửa.
+
+## Đợt 104 (22/12)
+
+- Thử thách ngày trên máy tính: scramble, khối và đồng hồ chung một sân lớn, bảng xếp hạng đứng bên phải nên không phải cuộn.
+- Điện thoại: nộp bài xong thì bảng xếp hạng tự mở, biểu đồ 14 ngày chuyển xuống dưới bảng.
