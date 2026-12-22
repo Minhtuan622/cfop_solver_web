@@ -149,3 +149,14 @@ describe("historyView: tìm theo thời gian", () => {
     expect(timeQuery("R U R'")).toBeNull();
   });
 });
+
+describe("historyView: từ khoá pb, dnf, +2", () => {
+  it("lọc lượt kỷ lục và lượt bị phạt", () => {
+    const entries = [solve("a", 9_000), solve("b", 12_000, { penalty: "DNF" }), solve("c", 11_000, { penalty: "+2" })];
+    const base = { tag: "all", eventFilter: "all" as const };
+    const ids = (query: string) => filterHistory(entries, { ...base, query }, [], Date.now(), id => id === "a").map(item => item.id);
+    expect(ids("PB")).toEqual(["a"]);
+    expect(ids("dnf")).toEqual(["b"]);
+    expect(ids("+2")).toEqual(["c"]);
+  });
+});

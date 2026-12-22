@@ -112,12 +112,13 @@ export default function History() {
   const cstimerFileRef = useRef<HTMLInputElement>(null);
   const tags = useMemo(() => historyTags(entries), [entries]);
   // Nhãn PB tính trên cả lịch sử (không theo bộ lọc), để lọc không làm đổi lượt nào là kỷ lục.
-  const marks = useMemo(() => recordMarks(entries), [entries]);
   const [sessions] = useState(() => readSessions());
+  const marks = useMemo(() => recordMarks(entries), [entries]);
   const filtered = useMemo(
-    () => filterHistory(entries, filter, sessions),
-    [entries, filter, sessions]
+    () => filterHistory(entries, filter, sessions, Date.now(), id => marks.has(id)),
+    [entries, filter, sessions, marks]
   );
+
   /** Ngày đang lọc từ lịch luyện tập (YYYY-MM-DD theo giờ máy); chỉ danh sách bên dưới lọc theo, các thẻ thống kê vẫn tính theo bộ lọc chung. */
   const [dayFilter, setDayFilter] = useState<string | null>(null);
   const listed = useMemo(
