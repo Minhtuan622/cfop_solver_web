@@ -9,6 +9,7 @@ import { errorMessage } from "@/lib/apiError";
 import { useTRPC } from "@/lib/trpc";
 import { algorithmKey, checkCfopAlgorithm } from "../lib/cfopAlgorithmCheck";
 import type { CfopFamily } from "../lib/cfopCatalogData";
+import { Badge } from "@/components/ui/Badge";
 
 type Props = {
   caseId: string;
@@ -126,9 +127,9 @@ export function CfopAlgorithmEditor({ caseId, defaultAlgorithm, family, customAl
     <section aria-label={t("cfop.algo.title")} className="flex w-full flex-col gap-3 text-left">
       <div className="flex flex-wrap items-center gap-2">
         <strong className="text-sm text-ink">{t("cfop.algo.title")}</strong>
-        <span className="rounded-full bg-surface-2 px-2.5 py-1 text-xs font-semibold text-muted">
+        <Badge>
           {usingCustom ? t("cfop.algo.usingCustom") : t("cfop.algo.usingDefault")}
-        </span>
+        </Badge>
         {usingCustom ? (
           <Button size="xs" variant="soft" className="ml-auto" onClick={reset}>
             {t("cfop.algo.reset")}
