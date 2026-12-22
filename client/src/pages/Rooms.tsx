@@ -1,7 +1,7 @@
 import { PageOptions, type PageLayoutOptions } from "@/components/common/PageOptions";
 import { StatusFeedback } from "@/components/ui/StudioFeedback";
 import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLocation } from "wouter";
 import type { TimerCompletion } from "@/components/common/SolveTimer";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
@@ -180,23 +180,30 @@ export default function Rooms() {
     onError: next => setError(competitionErrorText(next, t)),
   }));
   // Scramble mới mở khi lượt vừa giải chưa được bấm nộp: tự nộp để không mất lượt.
-  const lastRound = useRef<{ code: string; id: number } | null>(null);
+  // Lượt đang theo dõi được ghi vào máy để tải lại trang vẫn tìm lại được.
+  const accountIdForDraft = account.data?.id;
   useEffect(() => {
-    if (!activeRoundId) return;
-    const last = lastRound.current;
-    lastRound.current = { code, id: activeRoundId };
-    if (!last || last.code !== code || last.id === activeRoundId) return;
-    const key = draftKeyFor(last.id);
+    if (!activeRoundId || !accountIdForDraft) return;
+    const roundKey = `cfop-room-round:${accountIdForDraft}:${code}`;
+    let last = 0;
+    try {
+      last = Number(localStorage.getItem(roundKey));
+      localStorage.setItem(roundKey, String(activeRoundId));
+    } catch {
+      return;
+    }
+    if (!last || last === activeRoundId) return;
+    const key = draftKeyFor(last);
     const late = key ? loadSolveDraft(key) : null;
     if (late)
       submit.mutate({
         code,
-        roundId: last.id,
+        roundId: last,
         elapsedMs: late.elapsedMs,
         inspectionMs: late.inspectionMs,
         penalty: late.penalty,
       });
-  }, [code, activeRoundId]);
+  }, [code, activeRoundId, accountIdForDraft]);
   useEffect(() => {
     setPendingMultiBlind(null);
     setMultiBlindSolved(0);
