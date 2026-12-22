@@ -339,10 +339,6 @@ export const solverWords: Dictionary = {
   "home.solutionCopied": ["Đã sao chép toàn bộ lời giải", "Full solution copied"],
   "home.solutionCopyFailed": ["Không sao chép được", "Could not copy"],
   "home.saveSteps": ["Tải các bước giải", "Download the steps"],
-  "home.bldPrepare": [
-    "Chuẩn bị ghi nhớ và mã thực hiện.",
-    "Prepare memo trace and execution key.",
-  ],
   "home.f2lSettings": ["Cài đặt slot F2L", "F2L slot settings"],
   "home.f2lPriority": ["Ưu tiên F2L", "F2L priority"],
   "home.f2lAny": ["Tự", "Any"],

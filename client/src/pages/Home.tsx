@@ -518,6 +518,12 @@ export default function Home() {
   };
 
   const hasResult = Boolean(result) || bldMoves.length > 0;
+  // Điện thoại: ghi nhớ nằm dưới khối 3D, tạo xong thì cuộn tới để khỏi phải tìm.
+  const memoRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (bldResult && window.matchMedia?.("(max-width: 767px)").matches)
+      memoRef.current?.scrollIntoView?.({ behavior: "smooth", block: "start" });
+  }, [bldResult]);
   const heldStage = useMemo(
     () =>
       result
@@ -1091,12 +1097,14 @@ export default function Home() {
 
         <SolverSolutionSidebar>
           {solverKind === "bld" && bldResult ? (
-            <BldReport
-              result={bldResult}
-              language={language}
-              profile={bldProfile}
-              onProfile={setBldProfile}
-            />
+            <div ref={memoRef} className="scroll-mt-4">
+              <BldReport
+                result={bldResult}
+                language={language}
+                profile={bldProfile}
+                onProfile={setBldProfile}
+              />
+            </div>
           ) : result ? (
             <>
             <CfopReport

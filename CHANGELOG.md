@@ -300,3 +300,7 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Giải Rubik và BLD: chỉ còn một công tắc 3D/2D thay vì hai cái chồng nhau.
 - Rubik ảo trên điện thoại: hình hoa văn không còn tràn sang thẻ bên cạnh.
 - Rubik ảo giải có giờ: dòng hướng dẫn nằm dưới khối thay vì che giữa khối, điện thoại không còn nhắc phím Space.
+
+## Đợt 70 (22/12)
+- Ghi nhớ BLD trên điện thoại: bấm tạo ghi nhớ xong thì trang tự cuộn tới phần ghi nhớ.
+- Khung nhập BLD gọn hơn: dòng buffer còn một hàng, bỏ nút "Đặt lại tùy chọn" không liên quan.
