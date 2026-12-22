@@ -1,4 +1,4 @@
-import { localeOf } from "@/lib/locale";
+import { formatDate, localeOf } from "@/lib/locale";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -97,7 +97,7 @@ export default function Welcome() {
   }, []);
 
   const name = shortName(account.data?.displayName, language);
-  const today = new Date().toLocaleDateString(localeOf(language), {
+  const today = formatDate(Date.now(), localeOf(language), {
     weekday: "long",
     day: "numeric",
     month: "long",

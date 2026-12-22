@@ -1,4 +1,4 @@
-import { localeOf } from "@/lib/locale";
+import { formatDate, formatDateTime as formatStamp, localeOf, numberFormatter } from "@/lib/locale";
 import type { inferRouterOutputs } from "@trpc/server";
 import type { AppRouter } from "../../../../../server/routers";
 import type { Language } from "@/lib/i18n";
@@ -41,7 +41,7 @@ export function formatEntryFee(
 ): string | null {
   if (!fee) return null;
   try {
-    const format = new Intl.NumberFormat(localeOf(language), { style: "currency", currency: fee.currency });
+    const format = numberFormatter(localeOf(language), { style: "currency", currency: fee.currency });
     const digits = format.resolvedOptions().maximumFractionDigits ?? 2;
     return format.format(fee.lowestDenomination / 10 ** digits);
   } catch {
@@ -53,15 +53,15 @@ export function formatDateTime(iso: string | null, language: Language): string |
   if (!iso) return null;
   const time = Date.parse(iso);
   if (!Number.isFinite(time)) return null;
-  return new Intl.DateTimeFormat(localeOf(language), { dateStyle: "medium", timeStyle: "short" }).format(time);
+  return formatStamp(time, localeOf(language), { dateStyle: "medium", timeStyle: "short" });
 }
 
 export function formatClock(iso: string, timezone: string, language: Language): string {
   const options: Intl.DateTimeFormatOptions = { hour: "2-digit", minute: "2-digit", hour12: false };
   try {
-    return new Intl.DateTimeFormat(localeOf(language), { ...options, timeZone: timezone }).format(Date.parse(iso));
+    return formatStamp(iso, localeOf(language), { ...options, timeZone: timezone });
   } catch {
-    return new Intl.DateTimeFormat(localeOf(language), { ...options, timeZone: "UTC" }).format(Date.parse(iso));
+    return formatStamp(iso, localeOf(language), { ...options, timeZone: "UTC" });
   }
 }
 
@@ -92,9 +92,7 @@ export function groupScheduleByDay(items: readonly ScheduleItem[]): ScheduleDay[
 }
 
 export function formatDayHeading(date: string, language: Language): string {
-  return new Intl.DateTimeFormat(localeOf(language), { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).format(
-    Date.parse(`${date}T00:00:00Z`)
-  );
+  return formatDate(`${date}T00:00:00Z`, localeOf(language), { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
 }
 
 export function mapsUrl(info: Pick<CompetitionInfo, "latitude" | "longitude" | "venueAddress" | "venue">): string | null {

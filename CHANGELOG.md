@@ -557,3 +557,6 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 
 ## Đợt 141 (22/12)
 - Trang chủ: trên điện thoại nhỏ và máy tính bảng ngang, chữ trong các ô không còn bị cắt.
+
+## Đợt 159 (22/12)
+- Ngày, giờ và số hiện nhanh hơn ở các danh sách dài: bộ định dạng được dựng một lần rồi dùng lại.
