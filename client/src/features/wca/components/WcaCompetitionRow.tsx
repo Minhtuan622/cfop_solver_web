@@ -64,11 +64,11 @@ export function WcaCompetitionRow({
       </div>
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex items-start gap-2">
-          <h3 className="min-w-0 flex-1">
+          <h3 className="m-0 min-w-0 flex-1">
             <Link
               href={detailHref}
               title={competition.name}
-              className="line-clamp-2 py-0.5 text-sm font-semibold leading-snug tracking-tight text-ink transition-colors after:absolute after:inset-0 after:rounded-2xl after:content-[''] group-hover:text-primary"
+              className="line-clamp-2 py-0.5 text-sm font-semibold leading-snug tracking-tight text-ink transition-colors after:absolute after:inset-0 after:[border-radius:1rem] after:content-[''] group-hover:text-primary"
             >
               {competition.name}
             </Link>
@@ -99,7 +99,7 @@ export function WcaCompetitionRow({
           <GeoAlt className="inline text-xs align-[-0.1em]" />{" "}
           {place || t("wca.locationUnknown")}
           {venue.text ? (
-            <>
+            <span className="max-sm:hidden">
               <span aria-hidden="true"> · </span>
               {venue.href ? (
                 <a
@@ -113,7 +113,7 @@ export function WcaCompetitionRow({
               ) : (
                 <span className="text-ink">{venue.text}</span>
               )}
-            </>
+            </span>
           ) : null}
         </p>
         {eventsText ? (

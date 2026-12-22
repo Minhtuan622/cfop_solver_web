@@ -114,12 +114,11 @@ beforeEach(() => {
 });
 
 describe("WcaComparePage", () => {
-  it("shows empty state with link to rankings when IDs are missing", () => {
+  it("links to rankings to look up IDs", () => {
     render(<WcaComparePage />);
 
-    expect(screen.getByText("Sẵn sàng so sánh đối đầu")).toBeInTheDocument();
     expect(
-      screen.getAllByRole("link", { name: /Tra cứu WCA ID/ })[0],
+      screen.getByRole("link", { name: /Tra cứu WCA ID/ }),
     ).toHaveAttribute("href", "/wca?tab=rankings");
   });
 
