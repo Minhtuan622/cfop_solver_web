@@ -26,7 +26,7 @@ import { useSolveDraft } from "@/lib/useSolveDraft";
 import { usePenaltyKeys } from "@/lib/usePenaltyKeys";
 import { Link, useSearch } from "wouter";
 import { PersonAvatar } from "@/features/community";
-import { dailyCompareToPrevious, dailyEventHistory, dailyResultOn, dailyRowMs, formatCountdown, shortDateKey } from "@/lib/dailyHistory";
+import { dailyCompareToPrevious, dailyEventHistory, dailyResultOn, dailyRowMs, formatCountdown, isDailyBest, shortDateKey } from "@/lib/dailyHistory";
 
 type Penalty = "none" | "+2" | "DNF";
 
@@ -299,6 +299,9 @@ export default function Daily() {
                     <span className="mt-0.5 block text-xs text-muted">
                       {t(compare.diffMs <= 0 ? "daily.compareFaster" : "daily.compareSlower", { date: shortDateKey(compare.previousDateKey), time: (Math.abs(compare.diffMs) / 1000).toFixed(2) })}
                     </span>
+                  ) : null}
+                  {today.data?.dateKey && isDailyBest(myHistory, today.data.dateKey, eventId) ? (
+                    <span className="mt-0.5 block text-xs font-semibold text-ink">{t("daily.personalBest")}</span>
                   ) : null}
                 </div>
                 {solvedToday.size ? (

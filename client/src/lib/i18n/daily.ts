@@ -33,6 +33,7 @@ export const dailyWords: Dictionary = {
   "daily.penaltyKeys": ["Phím 1: OK, phím 2: +2, phím 3: DNF", "Keys 1: OK, 2: +2, 3: DNF"],
   "daily.gapToLeader": ["Bạn cách người đứng đầu {time} giây", "You are {time}s behind the leader"],
   "daily.fasterThan": ["Bạn nhanh hơn {percent}% người đã giải", "You are faster than {percent}% of solvers"],
+  "daily.personalBest": ["Thời gian Daily tốt nhất của bạn ở nội dung này", "Your best daily time in this event"],
   "daily.shareText": ["Thử thách ngày {date}", "Daily challenge {date}"],
   "daily.scope": ["Xếp hạng với ai", "Who to rank against"],
   "daily.scopeAll": ["Mọi người", "Everyone"],

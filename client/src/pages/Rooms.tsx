@@ -2,6 +2,7 @@ import { PageOptions, type PageLayoutOptions } from "@/components/common/PageOpt
 import { StatusFeedback } from "@/components/ui/StudioFeedback";
 import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
 import { useEffect, useMemo, useState } from "react";
+import { useTabFlag } from "@/lib/useTabFlag";
 import { useLocation } from "wouter";
 import type { TimerCompletion } from "@/components/common/SolveTimer";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
@@ -216,6 +217,7 @@ export default function Rooms() {
         penalty: late.penalty,
       });
   }, [code, activeRoundId, accountIdForDraft]);
+  useTabFlag(activeRoundId, t("rooms.round.newRound"));
   useEffect(() => {
     setMultiBlindSolved(0);
   }, [roomQuery.data?.activeRound?.id]);

@@ -160,3 +160,7 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Phòng thi: nộp xong thấy ngay thời gian lượt này của những người đã nộp, nhanh xếp trước.
 - Thử thách ngày: giải xong có nút "Luyện lại scramble này".
 - Thử thách ngày: bảng ngày cho biết bạn nhanh hơn bao nhiêu phần trăm người đã giải (khi có từ 4 người).
+
+## Đợt 52 (#PR, 22/12)
+- Phòng thi: đang ở tab khác mà chủ phòng mở lượt mới thì tiêu đề tab báo "Lượt mới".
+- Thử thách ngày: báo khi lượt hôm nay là thời gian Daily tốt nhất của bạn ở nội dung đó.
