@@ -1,0 +1,83 @@
+import { expect, test, type Page } from "@playwright/test";
+
+// Giữ các lỗi đã sửa ở phòng thi, sảnh và Thử thách ngày không quay lại. Dữ liệu giả, không cần cơ sở dữ liệu.
+
+const me = { id: 1, email: "e2e@example.test", displayName: "Minh", avatarUrl: "", bio: "", goalMs: null, wcaId: null, isAdmin: false };
+const scramble = "R2 U' F2 D B2 U2 R2 D' L2 F2 U' R' F' L D2 B' U R' F2 D'";
+const result = (elapsedMs: number) => ({ elapsedMs, inspectionMs: 0, penalty: "none" });
+
+function room({ everyoneSubmitted }: { everyoneSubmitted: boolean }) {
+  return {
+    room: { id: 1, code: "ABCD", name: "Phòng E2E", eventId: "333", format: "ao5", status: "active", currentRound: 1, maxPlayers: 4, multiBlindCubes: 2 },
+    members: [{ accountId: 1, displayName: "Minh", role: "player" }, { accountId: 2, displayName: "Huy", role: "player" }],
+    players: everyoneSubmitted ? [{ accountId: 1, displayName: "Minh", currentResult: result(10870) }, { accountId: 2, displayName: "Huy", currentResult: result(8120) }] : [],
+    activeRound: { id: 9, sequence: 1, scramble, scrambleBundle: [scramble] },
+    canStartRound: true, isHost: true, isModerator: false, isSpectator: false, roundLimit: 5,
+    standings: [], messages: [], moderationLogs: [], integrityFlags: [], onlineSpectators: [], onlineSpectatorCount: 0,
+  };
+}
+
+async function mockApi(page: Page, data: Record<string, unknown>, { fail = [] as string[], delayMs = 0 } = {}) {
+  await page.route("**/events**", route => route.fulfill({ contentType: "text/event-stream", body: ": ok\n\n" }));
+  await page.route("**/api/trpc/**", async route => {
+    const paths = decodeURIComponent(new URL(route.request().url()).pathname.replace("/api/trpc/", "")).split(",");
+    if (delayMs && !paths.includes("cfopAccount.me")) await new Promise(resolve => setTimeout(resolve, delayMs));
+    const body = paths.map(path => fail.includes(path)
+      ? { error: { json: { message: "E2E", code: -32603, data: { code: "INTERNAL_SERVER_ERROR", httpStatus: 500 } } } }
+      : { result: { data: { json: path === "cfopAccount.me" ? me : data[path] ?? null } } });
+    await route.fulfill({ status: paths.some(path => fail.includes(path)) ? 207 : 200, contentType: "application/json", body: JSON.stringify(body) });
+  });
+}
+
+test("cả phòng đã nộp thì có nút Lượt tiếp ngay trong thẻ kết quả", async ({ page }) => {
+  await mockApi(page, { "competition.state": room({ everyoneSubmitted: true }) });
+  await page.goto("/rooms/ABCD");
+  await expect(page.getByText("Mọi người đã nộp.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Lượt tiếp" })).toHaveCount(1);
+});
+
+test("tải danh sách phòng lỗi thì không báo là chưa có phòng", async ({ page }) => {
+  await mockApi(page, {}, { fail: ["competition.listMine"] });
+  await page.goto("/rooms");
+  await expect(page.getByText("Không tải được danh sách phòng.")).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText("Chưa có phòng.", { exact: false })).toHaveCount(0);
+});
+
+test.describe("điện thoại xoay ngang", () => {
+  test.use({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true });
+
+  test("phòng thi vẫn thấy đủ đồng hồ, không bị thanh Chat đè", async ({ page }) => {
+    await mockApi(page, { "competition.state": room({ everyoneSubmitted: false }) });
+    await page.goto("/rooms/ABCD");
+    const clock = page.getByText(/^00\.00$/).first();
+    await expect(clock).toBeInViewport({ ratio: 1 });
+    const chat = await page.getByRole("button", { name: /bảng điểm/i }).boundingBox();
+    const digits = await clock.boundingBox();
+    expect(chat!.x + chat!.width).toBeLessThan(digits!.x);
+  });
+});
+
+test.describe("điện thoại dọc", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test("Thử thách ngày không nhảy bố cục khi scramble tải xong", async ({ page }) => {
+    await page.addInitScript(() => {
+      const state = window as unknown as { shift: number };
+      state.shift = 0;
+      new PerformanceObserver(list => {
+        for (const entry of list.getEntries() as unknown as { value: number; hadRecentInput: boolean }[]) if (!entry.hadRecentInput) state.shift += entry.value;
+      }).observe({ type: "layout-shift", buffered: true });
+    });
+    await mockApi(page, {
+      "daily.today": { dateKey: "2026-12-22", weekStart: "2026-12-21", events: [] },
+      "daily.scramble": { dateKey: "2026-12-22", scramble },
+      "daily.me": { streak: 1, bestStreak: 1, totalDays: 1, recent: [], history: [] },
+      "daily.leaderboard": { dateKey: "2026-12-22", period: "day", total: 0, top: [], myRank: null, scope: "all" },
+      "groups.mine": [],
+    }, { delayMs: 500 });
+    await page.goto("/daily");
+    await expect(page.getByText(scramble)).toBeVisible();
+    await page.waitForTimeout(500);
+    expect(await page.evaluate(() => (window as unknown as { shift: number }).shift)).toBeLessThan(0.1);
+  });
+});

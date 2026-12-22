@@ -3,6 +3,8 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/FormControls";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cleanScramble } from "@/lib/timerLink";
+import { isSquareOneAlgorithm } from "@/lib/squareOneModel";
+import { isPlayableAlgorithm } from "@/features/puzzle-solver/components/SolutionStage";
 
 /** Quay lại scramble trước, hoặc dùng scramble tự nhập (đề của bạn bè, đề thi cũ). */
 export function ScramblePicker({
@@ -10,9 +12,12 @@ export function ScramblePicker({
   onBack,
   onUse,
   extra,
+  squareOne = false,
 }: {
   /** Nút đứng cùng hàng với "Scramble trước". */
   extra?: ReactNode;
+  /** Square-1 có ký hiệu riêng "(x, y) /", không lẫn với các khối khác. */
+  squareOne?: boolean;
   canGoBack: boolean;
   onBack: () => void;
   onUse: (scramble: string) => void;
@@ -20,6 +25,11 @@ export function ScramblePicker({
   const { t } = useLanguage();
   const [value, setValue] = useState("");
   const scramble = cleanScramble(value);
+  // Ký tự hợp lệ chưa đủ: "R Q X" không phải nước xoay nào nên không nhận.
+  const playable =
+    Boolean(scramble) &&
+    (squareOne ? isSquareOneAlgorithm(scramble) : isPlayableAlgorithm(scramble.replace(/[()]/g, " ")));
+  const [rejected, setRejected] = useState(false);
   return (
     <div className="flex w-full flex-col items-start gap-3">
       <div className="flex flex-wrap gap-2">
@@ -32,7 +42,10 @@ export function ScramblePicker({
         className="flex w-full gap-2"
         onSubmit={event => {
           event.preventDefault();
-          if (!scramble) return;
+          if (!playable) {
+            setRejected(Boolean(value.trim()));
+            return;
+          }
           onUse(scramble);
           setValue("");
         }}
@@ -45,13 +58,21 @@ export function ScramblePicker({
           autoCapitalize="characters"
           autoComplete="off"
           spellCheck={false}
-          onChange={event => setValue(event.target.value)}
+          onChange={event => {
+            setValue(event.target.value);
+            setRejected(false);
+          }}
         />
-        <Button variant="secondary" size="md" type="submit" disabled={!scramble}>
+        <Button variant="secondary" size="md" type="submit" disabled={!value.trim()}>
           {t("timer.scrambleUse")}
         </Button>
       </form>
-      {value.trim() && !scramble ? <p className="m-0 text-xs text-danger">{t("timer.scrambleInvalid")}</p> : null}
+      {rejected ? (
+        <p role="alert" className="m-0 text-sm text-danger">
+          {t("timer.scrambleOwnInvalid")}
+        </p>
+      ) : null}
+      {value.trim() && !scramble ? <p className="m-0 text-xs text-danger">{t("timer.scrambleOwnInvalid")}</p> : null}
     </div>
   );
 }

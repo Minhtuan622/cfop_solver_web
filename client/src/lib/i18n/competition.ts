@@ -30,10 +30,6 @@ export const competitionWords: Dictionary = {
   ],
   "competition.myHistory.loading": ["Đang tải lịch sử cá nhân", "Loading your history"],
   "competition.myHistory.signInTitle": ["Đăng nhập để xem lịch sử", "Sign in to see your history"],
-  "competition.myHistory.signInDetail": [
-    "Đăng nhập tài khoản CFOP để mở lịch sử cá nhân.",
-    "Sign in with a CFOP account to open your own history.",
-  ],
   "competition.myHistory.failedTitle": ["Không thể tải lịch sử", "Could not load your history"],
   "competition.myHistory.failedDetail": ["Hãy thử lại sau ít phút.", "Try again in a few minutes."],
   "competition.myHistory.emptyTitle": ["Chưa có phòng đã kết thúc", "No finished rooms yet"],

@@ -1,3 +1,4 @@
+import { stateMessage } from "@/features/solver/lib/stateMessage";
 import { ViewPicker, viewGroup } from "@/components/common/ViewPicker";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Spinner } from "@/components/ui/Spinner";
@@ -44,14 +45,12 @@ import {
   useSolverSettingsState,
   useStateValidation,
 } from "@/features/solver";
-import { stateFromScramble } from "@/lib/fastCube";
 import { SmartCubeStateButton } from "@/features/timer";
 import {
   heldNotationResult,
   solutionStage,
   scrambledState,
   solutionSetupRotation,
-  wcaLettersToStudio,
   wcaStateToStudio,
 } from "@/lib/scrambleOrientation";
 import { simplePhase, useLanguage } from "@/contexts/LanguageContext";
@@ -211,23 +210,6 @@ export default function Home() {
   });
   const [, setStateHistoryVersion] = useState(0);
 
-  const previewState = useMemo(() => {
-    if (mode === "state") return stateValidation?.valid ? value : SOLVED_STATE;
-    try {
-      if (!value.trim()) return SOLVED_STATE;
-      return solverKind === "bld"
-        ? wcaLettersToStudio(stateFromScramble(value))
-        : scrambledState(value);
-    } catch {
-      return SOLVED_STATE;
-    }
-  }, [mode, solverKind, value]);
-  const currentState = useMemo(() => {
-    if (!result) return previewState;
-    return cursor === 0
-      ? result.initial_state
-      : (result.trace[cursor - 1]?.state ?? result.final_state);
-  }, [cursor, previewState, result]);
   const currentStep = result?.trace[cursor - 1];
   const displayResult = useMemo(
     () => (result ? heldNotationResult(result, crossColor) : null),
@@ -246,7 +228,7 @@ export default function Home() {
 
   async function runSolver() {
     if (mode === "state" && !stateValidation?.valid) {
-      setError(stateValidation?.message ?? t("home.validatingState"));
+      setError(stateValidation ? stateMessage(stateValidation, t) : t("home.validatingState"));
       return;
     }
     setLoading(true);
@@ -312,7 +294,7 @@ export default function Home() {
   /** Phương pháp dùng bộ giải puzzle (Roux, FM...) dùng chung bước nhập với CFOP. */
   async function runPuzzleMethod() {
     if (mode === "state" && !stateValidation?.valid) {
-      setError(stateValidation?.message ?? t("home.validatingState"));
+      setError(stateValidation ? stateMessage(stateValidation, t) : t("home.validatingState"));
       return;
     }
     setLoading(true);
@@ -930,7 +912,7 @@ export default function Home() {
     <div className={pageGutterClass(!legacy && step === "follow" && hasFollowResult ? "wide" : "default", "pb-24 max-md:pb-2 lg:pb-12")}>
       {legacy ? (
         <>
-      <section className="my-8">
+      <section className="my-8 short:my-2">
         <div className="flex flex-col gap-5">
           <div>
             <div className="mb-3 flex items-center justify-between gap-2">
@@ -939,12 +921,12 @@ export default function Home() {
               </Button>
               <ShareLinkButton url={shareUrl} />
             </div>
-            <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl mb-2">
+            <h1 className="mb-2 text-3xl font-semibold tracking-tight sm:text-4xl short:!text-2xl">
               {solverKind === "bld" && puzzleKind === "333"
                 ? t("home.title.bld")
                 : t("home.title.solve")}
             </h1>
-            <p className="mb-0 text-muted">
+            <p className="mb-0 text-muted short:hidden">
               {puzzleKind !== "333"
                 ? t("home.description.solve")
                 : solverKind === "bld"
