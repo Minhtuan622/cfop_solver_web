@@ -169,3 +169,27 @@ describe("historyView: từ khoá pb, dnf, +2", () => {
     expect(ids("+2")).toEqual(["c"]);
   });
 });
+
+describe("historyView: gõ nhiều từ khoá cùng lúc", () => {
+  it("oh <15 pb lọc đủ cả ba điều kiện, phần chữ còn lại tìm như thường", () => {
+    const entries = [
+      solve("oh-nhanh-pb", 14_000, { eventId: "333oh", note: "tối nay" }),
+      solve("oh-nhanh", 13_000, { eventId: "333oh" }),
+      solve("oh-cham-pb", 18_000, { eventId: "333oh" }),
+      solve("3x3-pb", 9_000),
+    ];
+    const base = { tag: "all", eventFilter: "all" as const };
+    const records = new Set(["oh-nhanh-pb", "oh-cham-pb", "3x3-pb"]);
+    const ids = (query: string) => filterHistory(entries, { ...base, query }, [], Date.now(), id => records.has(id)).map(item => item.id);
+    expect(ids("oh <15 pb")).toEqual(["oh-nhanh-pb"]);
+    expect(ids("OH < 15")).toEqual(["oh-nhanh-pb", "oh-nhanh"]);
+    expect(ids("oh tối")).toEqual(["oh-nhanh-pb"]);
+    expect(ids("3x3 pb")).toEqual(["3x3-pb"]);
+  });
+
+  it("không có từ khoá thì tìm nguyên câu như trước", () => {
+    const entries = [solve("a", 9_000, { note: "R U R' U' đẹp" }), solve("b", 9_000, { note: "U R" })];
+    const base = { tag: "all", eventFilter: "all" as const };
+    expect(filterHistory(entries, { ...base, query: "R U R'" }).map(item => item.id)).toEqual(["a"]);
+  });
+});

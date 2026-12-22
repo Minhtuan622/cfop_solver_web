@@ -102,6 +102,20 @@ export default function History() {
     eventFilter: "all",
   });
   const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
+  // Phím "/" nhảy vào ô tìm, như nhiều trang khác; không bắt khi đang gõ ở ô nhập khác.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
+      const search = document.getElementById("history-search");
+      if (!search) return;
+      event.preventDefault();
+      search.focus();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
   const editor = useSolveEditor({
     onSaved: setEntries,
     invalidSolutionMessage: t("history.invalidSolution"),
