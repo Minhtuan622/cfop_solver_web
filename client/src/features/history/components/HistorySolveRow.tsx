@@ -70,16 +70,18 @@ export function HistorySolveRow({
         <span className="hidden min-w-0 flex-1 truncate font-mono text-xs text-muted md:block" title={scramble || undefined}>
           {scramble}
         </span>
-        <span className="flex-1 md:hidden" />
-        {showEvent ? (
-          <Badge className="hidden sm:inline-flex">
-            {timerEventLabel(normalizeTimerEventId(item.eventId), language)}
-          </Badge>
-        ) : null}
-        {marks?.map(mark => (
-          <Badge key={mark} tone="primary">{t(RECORD_MARK_LABEL[mark])}</Badge>
-        ))}
-        {item.penalty === "+2" ? <PenaltyBadge penalty="+2" /> : null}
+        {/* Nhiều nhãn PB thì xuống dòng trong hàng, không tràn đè lên nút ⋯. */}
+        <span className="flex min-w-0 flex-1 flex-wrap items-center justify-end gap-1 md:flex-none">
+          {showEvent ? (
+            <Badge className="hidden sm:inline-flex">
+              {timerEventLabel(normalizeTimerEventId(item.eventId), language)}
+            </Badge>
+          ) : null}
+          {marks?.map(mark => (
+            <Badge key={mark} tone="primary">{t(RECORD_MARK_LABEL[mark])}</Badge>
+          ))}
+          {item.penalty === "+2" ? <PenaltyBadge penalty="+2" /> : null}
+        </span>
       </button>
       <SolveActionsMenu entry={item} onPenalty={onPenalty} onEdit={onEdit} onDelete={onDelete} />
     </li>
