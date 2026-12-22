@@ -1,6 +1,7 @@
 /** Lịch luyện tập kiểu ô vuông: mỗi cột một tuần (thứ Hai đến Chủ nhật), mỗi ô một ngày theo giờ máy. */
 export type PracticeDay = { key: string; time: number; count: number; level: 0 | 1 | 2 | 3 | 4; future: boolean };
-export type PracticeCalendar = { weeks: PracticeDay[][]; activeDays: number; total: number; longestRun: number; currentRun: number };
+/** busiest: ngày giải nhiều lượt nhất trong khung lịch (bằng nhau thì lấy ngày gần nhất). */
+export type PracticeCalendar = { weeks: PracticeDay[][]; activeDays: number; total: number; longestRun: number; currentRun: number; busiest: PracticeDay | null };
 
 const DAY = 86_400_000;
 
@@ -57,11 +58,13 @@ export function practiceCalendar(createdAt: readonly number[], now: number = Dat
   let total = 0;
   let longestRun = 0;
   let run = 0;
+  let busiest: PracticeDay | null = null;
   for (const days of weeks) {
     for (const day of days) {
       day.level = levelOf(day.count, top);
       if (day.future) continue;
       if (day.count) {
+        if (!busiest || day.count >= busiest.count) busiest = day;
         activeDays += 1;
         total += day.count;
         run += 1;
@@ -76,5 +79,5 @@ export function practiceCalendar(createdAt: readonly number[], now: number = Dat
     currentRun += 1;
     check = shiftDays(check, -1);
   }
-  return { weeks, activeDays, total, longestRun, currentRun };
+  return { weeks, activeDays, total, longestRun, currentRun, busiest };
 }

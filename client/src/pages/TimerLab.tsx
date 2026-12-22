@@ -102,6 +102,7 @@ import { useSolveReplay } from "@/features/timer/lib/useSolveReplay";
 // Đường dẫn cụ thể, không qua barrel: barrel history kéo theo biểu đồ recharts vào trang Bấm giờ.
 import { ConfirmDeleteDialog } from "@/features/history/components/ConfirmDeleteDialog";
 import { useTimerMetrics } from "@/features/timer/lib/useTimerMetrics";
+import { solveMilestone } from "@/features/timer/lib/solveMilestone";
 import { useTimerShortcuts } from "@/features/timer/lib/timerShortcuts";
 import { useTimerPreferences } from "@/features/timer/lib/useTimerPreferences";
 import { TimerSolveEditDialog } from "@/features/timer/components/TimerSolveEditDialog";
@@ -314,6 +315,11 @@ export default function TimerLab() {
     value === undefined ? "—" : value === null ? "DNF" : isFmc ? fmcValueLabel(value) : formatSolveTime(value);
   const recordLabel = (record: PersonalRecord) =>
     record.key === "single" ? "PB SINGLE" : record.key.toUpperCase();
+  // Lượt thứ 100, 1.000... thì chúc mừng một câu; tính trên mọi nội dung đang lưu ở máy này.
+  const announceMilestone = () => {
+    const milestone = solveMilestone(entries.length + 1);
+    if (milestone) toast.success(t("timer.milestone", { count: milestone.toLocaleString(language === "vi" ? "vi-VN" : "en-US") }));
+  };
   const announceRecords = (records: PersonalRecord[]) => {
     if (!records.length) return;
     toast.success(t("timer.recordTitle"), {
@@ -485,6 +491,7 @@ export default function TimerLab() {
     announceRecords(records);
     // Lượt luyện tập (chỉ cross, chỉ F2L...) có trộn riêng nên không tính là PB thật.
     shareRecords(eventId, statEntries.length, records, item.tags.length > 0);
+    announceMilestone();
     setEntries(previous => [item, ...previous].slice(0, SOLVE_HISTORY_LIMIT));
     void nextScramble(false);
   };
@@ -505,6 +512,7 @@ export default function TimerLab() {
       ...(activeSessionId !== DEFAULT_SESSION_ID ? { sessionId: activeSessionId } : {}),
     });
     announceRecords(detectPersonalRecords(statEntries, item));
+    announceMilestone();
     setEntries(previous => [item, ...previous].slice(0, SOLVE_HISTORY_LIMIT));
   };
   const saveMultiBlind = () => {
@@ -533,6 +541,7 @@ export default function TimerLab() {
       ...(activeSessionId !== DEFAULT_SESSION_ID ? { sessionId: activeSessionId } : {}),
     });
     announceRecords(detectPersonalRecords(statEntries, item));
+    announceMilestone();
     setEntries(previous => [item, ...previous].slice(0, SOLVE_HISTORY_LIMIT));
     setPendingMultiBlind(null);
     void nextScramble(false);

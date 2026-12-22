@@ -29,6 +29,7 @@ export const historyWords: Dictionary = {
   "history.calendar.title": ["Lịch luyện tập 6 tháng", "Practice calendar, 6 months"],
   "history.calendar.summary": ["{days} ngày có luyện, {solves} lượt giải", "{days} active days, {solves} solves"],
   "history.calendar.runs": ["Chuỗi hiện tại {current} ngày, dài nhất {longest} ngày", "Current run {current} days, longest {longest} days"],
+  "history.calendar.busiest": ["nhiều nhất {count} lượt ngày {date}", "busiest {date} with {count} solves"],
   "history.calendar.cell": ["{date}: {count} lượt", "{date}: {count} solves"],
   "history.calendar.less": ["Ít", "Less"],
   "history.calendar.more": ["Nhiều", "More"],
