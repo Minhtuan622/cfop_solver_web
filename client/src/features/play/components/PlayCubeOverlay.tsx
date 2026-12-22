@@ -1,7 +1,7 @@
+import { formatSolveTime } from "@/lib/solveHistory";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
-import { formatPlayTime } from "../lib/playHistory";
 import type { PlayMode, RaceStatus } from "../lib/playTypes";
 
 export function PlayCubeOverlay({
@@ -24,7 +24,7 @@ export function PlayCubeOverlay({
     >
       {mode === "race" && status === "solving" ? (
         <p className="rounded-full bg-canvas/90 px-6 py-3 font-mono text-5xl font-bold tabular-nums text-ink sm:text-6xl">
-          {formatPlayTime(elapsedMs)}
+          {formatSolveTime(elapsedMs)}
         </p>
       ) : null}
       {mode === "race" && status === "inspection" ? (

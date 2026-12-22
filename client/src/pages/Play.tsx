@@ -1,3 +1,4 @@
+import { formatSolveTime } from "@/lib/solveHistory";
 import { PageOptions, type PageLayoutOptions } from "@/components/common/PageOptions";
 import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
 import { useDeskLayout, type DeskColumn, type DeskPanelDef } from "@/lib/deskLayout";
@@ -53,15 +54,7 @@ import {
   playActionForKey,
   type LayerSelection,
 } from "@/features/play/lib/playCube";
-import {
-  addPlayHistory,
-  clearPlayHistory,
-  deletePlayHistory,
-  formatPlayTime,
-  playEntryPuzzle,
-  readPlayHistory,
-  type PlayHistoryEntry,
-} from "@/features/play/lib/playHistory";
+import { addPlayHistory, clearPlayHistory, deletePlayHistory, playEntryPuzzle, readPlayHistory, type PlayHistoryEntry } from "@/features/play/lib/playHistory";
 
 const PLAY_PRESETS = ["focus", "balanced"] as const;
 const PLAY_LAYOUT_BLOCKS: readonly BlockDef[] = [
@@ -174,7 +167,7 @@ export default function PlayPage() {
     if (!isPlaySolved(puzzle, stateRef.current)) return;
     const elapsed = performance.now() - startRef.current;
     recordSolve(penaltyRef.current, elapsed);
-    toast.success(t("play.solveRecorded", { time: formatPlayTime(elapsed) }));
+    toast.success(t("play.solveRecorded", { time: formatSolveTime(elapsed) }));
     resetCube(true);
   };
 

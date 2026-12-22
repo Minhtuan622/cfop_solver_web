@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { Select } from "@/components/ui/Select";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { type SolveHistoryEntry } from "@/lib/solveHistory";
-import { formatShortSolveTime } from "@/lib/formatShortSolveTime";
+import { formatShortSolveTime, formatSeconds } from "@/lib/formatShortSolveTime";
 import { cn } from "@/lib/utils";
 import { periodCompare, type ComparePeriod } from "../lib/weekCompare";
 
@@ -30,7 +30,7 @@ export function WeekCompareTile({ entries, className }: { entries: SolveHistoryE
       before: lastWeek.mean === null ? "—" : formatShortSolveTime(lastWeek.mean),
       delta: thisWeek.mean !== null && lastWeek.mean !== null ? thisWeek.mean - lastWeek.mean : null,
       better: (delta: number) => delta < 0,
-      deltaText: (delta: number) => `${delta > 0 ? "+" : "−"}${(Math.abs(delta) / 1000).toFixed(2)}s`,
+      deltaText: (delta: number) => `${delta > 0 ? "+" : "−"}${formatSeconds(Math.abs(delta))}s`,
     },
     {
       id: "best",
@@ -39,7 +39,7 @@ export function WeekCompareTile({ entries, className }: { entries: SolveHistoryE
       before: lastWeek.best === null ? "—" : formatShortSolveTime(lastWeek.best),
       delta: thisWeek.best !== null && lastWeek.best !== null ? thisWeek.best - lastWeek.best : null,
       better: (delta: number) => delta < 0,
-      deltaText: (delta: number) => `${delta > 0 ? "+" : "−"}${(Math.abs(delta) / 1000).toFixed(2)}s`,
+      deltaText: (delta: number) => `${delta > 0 ? "+" : "−"}${formatSeconds(Math.abs(delta))}s`,
     },
   ];
   return (

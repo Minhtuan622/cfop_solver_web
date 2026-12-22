@@ -1,3 +1,4 @@
+import { formatSeconds } from "@/lib/formatShortSolveTime";
 import { useState } from "react";
 import { Link2, Play, Timer } from "@/components/ui/Icon";
 import { buildReplayPath } from "@/lib/replayLink";
@@ -125,7 +126,7 @@ export function TimerReplayDialog({
                                 {split.phase}{" "}
                               </span>
                               <strong className="text-sm">
-                                {(split.elapsedMs / 1000).toFixed(2)}s
+                                {formatSeconds(split.elapsedMs)}s
                               </strong>
                             </div>
                           ))}

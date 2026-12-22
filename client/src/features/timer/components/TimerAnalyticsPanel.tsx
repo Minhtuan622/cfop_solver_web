@@ -1,3 +1,4 @@
+import { formatSeconds } from "@/lib/formatShortSolveTime";
 import { useMemo } from "react";
 import { ChevronDown } from "@/components/ui/Icon";
 import {
@@ -170,7 +171,7 @@ export function TimerAnalyticsPanel({
                           formatter={value => [
                             value == null
                               ? "DNF"
-                              : `${(Number(value) / 1000).toFixed(2)}s`,
+                              : `${formatSeconds(Number(value))}s`,
                           ]}
                         />
                         <Line
