@@ -430,7 +430,7 @@ export default function Rooms() {
             ) : null}
           </div>
           <div className="flex flex-wrap gap-2">
-            {active && room.canStartRound && !draft && (room.roundLimit === null || active.sequence < room.roundLimit) ? (
+            {active && room.canStartRound && !draft && !(submitted && submittedCount >= playerCount) && (room.roundLimit === null || active.sequence < room.roundLimit) ? (
               <PendingButton
                 type="button"
                 className={buttonClass("soft", "sm")}

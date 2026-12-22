@@ -349,3 +349,7 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Lỗi máy chủ: sảnh không còn ghi "Chưa có phòng" khi thực ra không tải được, Thử thách ngày chỉ hiện một thông báo lỗi, lịch sử người chơi có nút Thử lại.
 - Chưa có dữ liệu: ẩn các ô số 0 và dòng thừa ở bảng xếp hạng và lịch sử người chơi; chuỗi ngày ghi "—" khi chưa tải xong thay vì 0.
 - Chưa đăng nhập: bớt chữ lặp ở Lịch sử của tôi; thẻ lượt giải trên điện thoại không còn dính sát mép.
+
+## Đợt 88 (22/12)
+
+- Phòng thi: khi cả phòng đã nộp, thẻ kết quả ghi "Mọi người đã nộp" thay cho "đợi những người còn lại", chủ phòng bấm Lượt tiếp ngay trong thẻ còn người khác thấy đang đợi chủ phòng.
