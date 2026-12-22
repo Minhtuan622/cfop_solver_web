@@ -25,6 +25,7 @@ import {
   parseFeedAchievement,
   parseFeedMentions,
   type FeedMention,
+  FEED_RECORD_MIN_MS,
 } from "../../shared/feed";
 import { canManageGroup, type GroupRole } from "../../shared/groups";
 import {
@@ -573,7 +574,7 @@ export const feedRouter = router({
     .input(z.object({
       record: z.enum(FEED_RECORD_KEYS),
       eventId: z.enum(FEED_RECORD_EVENTS),
-      valueMs: z.number().int().min(100).max(24 * 60 * 60 * 1000),
+      valueMs: z.number().int().min(FEED_RECORD_MIN_MS).max(24 * 60 * 60 * 1000),
     }))
     .use(feedWrite)
     .mutation(async ({ ctx, input }) => ({ posted: await shareRecord(ctx.cfopAccount.id, input) })),

@@ -100,6 +100,7 @@ import { useSolveReplay } from "@/features/timer/lib/useSolveReplay";
 // Đường dẫn cụ thể, không qua barrel: barrel history kéo theo biểu đồ recharts vào trang Bấm giờ.
 import { ConfirmDeleteDialog } from "@/features/history/components/ConfirmDeleteDialog";
 import { useTimerMetrics } from "@/features/timer/lib/useTimerMetrics";
+import { useTimerShortcuts } from "@/features/timer/lib/timerShortcuts";
 import { useTimerPreferences } from "@/features/timer/lib/useTimerPreferences";
 import { TimerSolveEditDialog } from "@/features/timer/components/TimerSolveEditDialog";
 import { useTimerSolveEditor } from "@/features/timer/lib/useTimerSolveEditor";
@@ -561,6 +562,18 @@ export default function TimerLab() {
     haptic("penalty", haptics);
     setEntries(updateSolveHistory(entry.id, { penalty: next }));
   };
+  // Máy tính: Alt+1/2/3 đổi phạt của lượt vừa giải (bỏ phạt, +2, DNF), Alt+Z hỏi xoá lượt đó.
+  useTimerShortcuts(!timerRunning, shortcut => {
+    const latest = visibleEntries[0];
+    if (!latest || latest.multiBlind || isFmcEntry(latest)) return;
+    if (shortcut.kind === "delete") {
+      setDeleteTarget(latest);
+      return;
+    }
+    if (latest.penalty === shortcut.penalty) return;
+    setEntries(updateSolveHistory(latest.id, { penalty: shortcut.penalty }));
+    toast(t("timer.shortcut.applied", { penalty: shortcut.penalty === "none" ? t("timer.shortcut.ok") : shortcut.penalty }));
+  });
   const deviceBars = (
     <>
                 <SmartCubeBar
@@ -727,6 +740,18 @@ export default function TimerLab() {
           <div className="flex flex-col items-start gap-3">
             <ScrambleSpeakButton scramble={scramble} />
           </div>
+        </OptionsGroup>
+      ) : null}
+      {!isMultiBlind ? (
+        <OptionsGroup title={t("timer.shortcut.title")} className="max-lg:hidden">
+          <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 rounded-panel bg-surface-2 px-3.5 py-3 text-sm">
+            {(["ok", "plus2", "dnf", "delete"] as const).map(id => (
+              <div key={id} className="contents">
+                <dt className="font-mono text-xs font-semibold text-ink">{t(`timer.shortcut.key.${id}`)}</dt>
+                <dd className="m-0 text-muted">{t(`timer.shortcut.do.${id}`)}</dd>
+              </div>
+            ))}
+          </dl>
         </OptionsGroup>
       ) : null}
       <OptionsGroup title={t("timer.options.data")}>
