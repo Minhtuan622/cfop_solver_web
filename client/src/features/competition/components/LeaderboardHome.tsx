@@ -55,7 +55,7 @@ export function LeaderboardHome() {
       />
       <div className="mt-3 grid gap-6 sm:mt-8 sm:gap-8 lg:grid-cols-12 lg:items-start">
         <section className="rounded-card bg-surface p-4 sm:p-6 lg:col-span-8">
-          {account && !leaderboardQuery.isLoading && !leaderboardQuery.isError ? (
+          {account && players.length && !leaderboardQuery.isLoading && !leaderboardQuery.isError ? (
             mine ? (
               <section
                 aria-label={t(period === "week" ? "competition.myRank.week" : "competition.myRank.month")}
@@ -126,7 +126,6 @@ export function LeaderboardHome() {
             ) : !account ? (
               <StatusFeedback
                 tone="plain"
-                title={t("competition.myHistory.signInTitle")}
                 action={
                   <button
                     type="button"
@@ -137,7 +136,7 @@ export function LeaderboardHome() {
                   </button>
                 }
               >
-                {t("competition.myHistory.signInDetail")}
+                {t("competition.myHistory.signInTitle")}
               </StatusFeedback>
             ) : historyQuery.isLoading ? (
               <SkeletonList
@@ -183,7 +182,7 @@ export function LeaderboardHome() {
                 {t("competition.myHistory.emptyDetail")}
               </StatusFeedback>
             )}
-            {account ? (
+            {account && historyQuery.data?.length ? (
               <Link
                 href={`/competition/player/${account.id}`}
                 className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold leading-none transition focus-visible:ring-4 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-50 bg-surface text-ink hover:bg-surface-2 px-3 py-1.5 text-xs mt-4"

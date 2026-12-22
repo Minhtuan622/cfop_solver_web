@@ -203,6 +203,8 @@ export function RoomRoundPanel({
         pendingMultiBlind.elapsedMs
       )
     : null;
+  const allSubmitted = playerCount > 0 && submittedCount >= playerCount;
+  const hasNextRound = !freePlay && allSubmitted && (roundLimit === null || currentRound < roundLimit);
   const submittedBox = (
     <div className="rounded-card bg-success-soft px-6 py-8 text-center">
       <span className="mx-auto grid size-12 place-items-center rounded-full bg-surface text-success">
@@ -211,8 +213,10 @@ export function RoomRoundPanel({
       <p className="mb-0 mt-3 text-xl font-semibold tabular-nums text-ink">
         {t("rooms.round.submitted", { result: myResultLabel })}
       </p>
-      <p className="mb-0 mt-1 text-sm text-muted">
-        {t("rooms.round.submittedWait", { done: submittedCount, total: playerCount })}
+      <p role="status" className="mb-0 mt-1 text-sm text-muted">
+        {allSubmitted
+          ? t(canStart ? "rooms.round.allSubmitted" : "rooms.round.waitingHostNext")
+          : t("rooms.round.submittedWait", { done: submittedCount, total: playerCount })}
       </p>
       {roundResults.length > 1 ? (
         <ol aria-label={t("rooms.round.results")} className="mx-auto mb-0 mt-3 flex max-w-xs list-none flex-col gap-1 p-0 text-sm">
@@ -227,14 +231,14 @@ export function RoomRoundPanel({
       {waitingNames.length ? (
         <p className="mb-0 mt-1 break-words text-sm text-ink">{t("rooms.round.waitingNames", { names: waitingNames.join(", ") })}</p>
       ) : null}
-      {freePlay && canStart ? (
+      {canStart && (freePlay || hasNextRound) ? (
         <PendingButton
           type="button"
           className={`${buttonClass("primary", "md")} mt-4`}
           pending={startPending}
           onClick={onStartRound}
         >
-          {t("rooms.round.newScramble")}
+          {t(freePlay ? "rooms.round.newScramble" : "rooms.round.next")}
         </PendingButton>
       ) : null}
     </div>
@@ -335,7 +339,7 @@ export function RoomRoundPanel({
             </ol>
           </div>
         ) : (
-          <p className="mb-0 mt-1 break-words text-xl font-semibold leading-snug tracking-wide sm:text-3xl">
+          <p className="mb-0 mt-1 break-words text-xl font-semibold leading-snug tracking-wide sm:text-3xl short:!text-lg">
             {activeRound.scramble}
           </p>
         )}

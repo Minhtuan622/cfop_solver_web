@@ -84,11 +84,15 @@ function HorizontalNav({ bottom, path }: { bottom: boolean; path: string }) {
           aria-label={t("nav.brandLabel")}
         >
           <BrandMark />
-          <span className="hidden min-w-0 truncate font-display text-lg font-bold tracking-tight text-ink lg:block">
+          <span className="hidden min-w-0 truncate font-display text-lg font-bold tracking-tight text-ink xl:block">
             {t("nav.brand")}
           </span>
         </Link>
-        <nav className="ml-auto flex min-w-0 items-center gap-1" aria-label={t("nav.main")}>
+        {/* Máy tính bảng dọc: thu hẹp đệm và bỏ mũi tên để các mục không đè lên nút tin nhắn. */}
+        <nav
+          className="ml-auto flex min-w-0 items-center gap-1 max-lg:gap-0 max-lg:[&>div>a]:px-2 max-lg:[&_[aria-haspopup]]:px-2 max-lg:[&_[aria-haspopup]>svg]:hidden"
+          aria-label={t("nav.main")}
+        >
           {NAV_GROUPS.map(group => (
             // Máy tính bảng không đủ chỗ cho menu Thông tin (đã có trong menu tài khoản), để nút không đè lên nhau.
             <div key={group.id} className={group.id === "info" ? "hidden lg:block" : "contents"}>

@@ -41,7 +41,7 @@ export function SearchField({
         id={id}
         type="search"
         aria-label={label}
-        className="h-10 w-full min-w-0 rounded-full bg-surface-2 pl-9 pr-9 text-sm text-ink transition-colors placeholder:text-placeholder hover:bg-surface-3 focus:bg-surface-3 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 [&::-webkit-search-cancel-button]:appearance-none"
+        className="h-10 w-full min-w-0 rounded-full bg-surface-2 pl-9 pr-9 text-sm text-ink transition-colors placeholder:text-placeholder hover:bg-surface-3 focus:bg-surface-3 focus:outline-none focus-visible:ring-4 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-60 [&::-webkit-search-cancel-button]:appearance-none"
         value={value}
         placeholder={placeholder ?? label}
         maxLength={maxLength}
