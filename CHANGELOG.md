@@ -488,3 +488,7 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 ## Đợt 120 (22/12)
 
 - Trang giải đã bắt đầu: đầu trang chỉ còn tên, ngày và nút để thấy kết quả ngay; địa điểm, lệ phí, đăng ký và các môn nằm ở mục Thông tin.
+
+## Đợt 124 (22/12)
+
+- Kết quả trực tiếp toàn màn hình: trên laptop, máy tính bảng và điện thoại ngang các lượt giải không còn đè chồng lên nhau, bảng tự thu nhỏ cho vừa màn.
