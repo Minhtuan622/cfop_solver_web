@@ -8,7 +8,10 @@ import {
   createCfopCloudState,
   mergeCfopCloudStates,
   parseCfopCloudState,
+  keepTrimmedEntries,
 } from "@/lib/cloudSync";
+import { ACCOUNT_OWNER_KEY, adoptAccountData } from "@/lib/accountData";
+import { SOLVE_HISTORY_TRIMMED_EVENT, type SolveHistoryEntry } from "@/lib/solveHistory";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
 
@@ -31,6 +34,9 @@ export function CfopCloudSync() {
   const revisionRef = useRef<number | null>(null);
   const conflictAttemptsRef = useRef(0);
   const lastAutoSaveRef = useRef(0);
+  const trimmedRef = useRef(false);
+  /** Lượt giải trong bản gộp gần nhất, để còn gửi lại những lượt bộ nhớ máy không chứa nổi. */
+  const mergedTimerRef = useRef<SolveHistoryEntry[]>([]);
   const [readyAccountId, setReadyAccountId] = useState<number | null>(null);
 
   const save = useMutation(trpc.cfopAccount.cloudState.save.mutationOptions({
@@ -58,11 +64,31 @@ export function CfopCloudSync() {
       const remote = parseCfopCloudState(fresh.data?.payload);
       const local = createCfopCloudState();
       const merged = mergeCfopCloudStates(local, remote);
+      mergedTimerRef.current = merged.timer;
       applyCfopCloudState(merged);
       revisionRef.current = fresh.data?.revision ?? null;
-      save.mutate({ ...cloudUploadState(merged), baseVersion: revisionRef.current });
+      save.mutate({ ...cloudUploadState(merged), baseVersion: revisionRef.current, accountId });
     },
   }));
+
+  useEffect(() => {
+    const onTrimmed = () => { trimmedRef.current = true; };
+    // Tab khác vừa đổi sang tài khoản khác: trang này đang giữ dữ liệu cũ trong bộ nhớ, tải lại.
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === ACCOUNT_OWNER_KEY && event.oldValue) window.location.reload();
+    };
+    window.addEventListener(SOLVE_HISTORY_TRIMMED_EVENT, onTrimmed);
+    window.addEventListener("storage", onStorage);
+    return () => {
+      window.removeEventListener(SOLVE_HISTORY_TRIMMED_EVENT, onTrimmed);
+      window.removeEventListener("storage", onStorage);
+    };
+  }, []);
+
+  // Chạy trước mọi lần gộp, kể cả khi chưa tải được dữ liệu mây.
+  useEffect(() => {
+    if (accountId && adoptAccountData(accountId)) window.location.reload();
+  }, [accountId]);
 
   useEffect(() => {
     if (!accountId) {
@@ -73,10 +99,11 @@ export function CfopCloudSync() {
     const local = createCfopCloudState();
     const remote = parseCfopCloudState(remoteQuery.data?.payload);
     const merged = mergeCfopCloudStates(local, remote);
+    mergedTimerRef.current = merged.timer;
     applyCfopCloudState(merged);
     revisionRef.current = remoteQuery.data?.revision ?? null;
     setReadyAccountId(accountId);
-    save.mutate({ ...cloudUploadState(merged), baseVersion: revisionRef.current });
+    save.mutate({ ...cloudUploadState(merged), baseVersion: revisionRef.current, accountId });
   }, [
     accountId,
     readyAccountId,
@@ -91,10 +118,10 @@ export function CfopCloudSync() {
     const flush = () => {
       timer = undefined;
       lastAutoSaveRef.current = Date.now();
-      save.mutate({
-        ...cloudUploadState(createCfopCloudState()),
-        baseVersion: revisionRef.current,
-      });
+      const state = createCfopCloudState();
+      if (trimmedRef.current) state.timer = keepTrimmedEntries(state.timer, mergedTimerRef.current);
+      mergedTimerRef.current = state.timer;
+      save.mutate({ ...cloudUploadState(state), baseVersion: revisionRef.current, accountId });
     };
     const scheduleSave = () => {
       if (timer) window.clearTimeout(timer);
@@ -108,9 +135,12 @@ export function CfopCloudSync() {
       flush();
     };
     window.addEventListener(CFOP_CLOUD_SYNC_EVENT, scheduleSave);
+    // Có mạng lại thì gửi ngay phần đã không gửi được, không đợi tới lần đổi sau.
+    window.addEventListener("online", scheduleSave);
     document.addEventListener("visibilitychange", flushWhenHidden);
     return () => {
       window.removeEventListener(CFOP_CLOUD_SYNC_EVENT, scheduleSave);
+      window.removeEventListener("online", scheduleSave);
       document.removeEventListener("visibilitychange", flushWhenHidden);
       if (timer) window.clearTimeout(timer);
     };

@@ -23,6 +23,7 @@ export type SolveSession = {
   kind: SolveSessionKind;
   createdAt: number;
   deletedAt?: number;
+  updatedAt?: number;
 };
 
 const sessionSchema = z.object({
@@ -32,6 +33,7 @@ const sessionSchema = z.object({
   kind: z.enum(["normal", "practice"]).catch("normal"),
   createdAt: z.number().finite().catch(() => Date.now()),
   deletedAt: z.number().finite().min(0).optional().catch(undefined),
+  updatedAt: z.number().finite().min(0).optional().catch(undefined),
 });
 
 export function normalizeSessions(raw: unknown): SolveSession[] {
@@ -83,7 +85,7 @@ export function createSession(input: { name: string; eventId: TimerEventId; kind
 export function renameSession(id: string, name: string) {
   const trimmed = name.trim().slice(0, MAX_SESSION_NAME);
   if (!trimmed) return readSessions();
-  const next = readStoredSessions().map(session => (session.id === id && !session.deletedAt ? { ...session, name: trimmed } : session));
+  const next = readStoredSessions().map(session => (session.id === id && !session.deletedAt ? { ...session, name: trimmed, updatedAt: Date.now() } : session));
   writeSessions(next);
   return next.filter(session => !session.deletedAt);
 }
@@ -125,7 +127,8 @@ export function mergeSessions(local: readonly SolveSession[], remote: readonly S
       byId.set(session.id, (session.deletedAt ?? 0) >= (existing.deletedAt ?? 0) && session.deletedAt ? session : existing.deletedAt ? existing : session);
       continue;
     }
-    byId.set(session.id, preferLocal ? session : existing);
+    const edited = (session.updatedAt ?? 0) - (existing.updatedAt ?? 0);
+    byId.set(session.id, edited > 0 || (edited === 0 && preferLocal) ? session : existing);
   }
   const all = Array.from(byId.values()).sort((left, right) => left.createdAt - right.createdAt);
   return [...all.filter(session => !session.deletedAt).slice(0, MAX_SESSIONS), ...all.filter(session => session.deletedAt).slice(-MAX_SESSIONS)];

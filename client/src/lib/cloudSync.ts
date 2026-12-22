@@ -181,12 +181,20 @@ function mergeTimer(local: SolveHistoryEntry[], remote: SolveHistoryEntry[], pre
       byId.set(entry.id, tombstone);
       continue;
     }
-    const chosen = newest(existing, entry, preferLocal);
+    // Cùng một lượt: bản sửa sau thắng. Chưa sửa bao giờ (hoặc dữ liệu cũ) thì theo bên đổi dữ liệu sau.
+    const edited = (entry.updatedAt ?? 0) - (existing.updatedAt ?? 0);
+    const chosen = edited > 0 ? entry : edited < 0 ? existing : newest(existing, entry, preferLocal);
     const other = chosen === entry ? existing : entry;
     // Bản trên mây có thể đã bỏ vết từng nước của lượt cũ; giữ lại vết ở bản còn có.
     byId.set(entry.id, !chosen.moveTimes && other.moveTimes && other.solution === chosen.solution ? { ...chosen, moveTimes: other.moveTimes } : chosen);
   }
   return capTimerEntries(Array.from(byId.values()));
+}
+
+/** Bộ nhớ máy đầy đã phải bỏ bớt lượt cũ: bản gửi lên vẫn giữ các lượt đó, không thì mây cũng mất theo. */
+export function keepTrimmedEntries(local: SolveHistoryEntry[], uploaded: readonly SolveHistoryEntry[]) {
+  const ids = new Set(local.map(entry => entry.id));
+  return capTimerEntries([...local, ...uploaded.filter(entry => !ids.has(entry.id))]);
 }
 
 function mergeLastLayer(local: CfopCloudState["lastLayer"], remote: CfopCloudState["lastLayer"], preferLocal: boolean) {

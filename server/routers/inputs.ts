@@ -21,6 +21,8 @@ export const cloudStateInput = z.object({
   schemaVersion: z.union([z.literal(1), z.literal(2)]).optional(),
   version: z.union([z.literal(1), z.literal(2)]).optional(),
   baseVersion: z.number().int().nonnegative().nullable().optional(),
+  /** Tài khoản mà trang nghĩ mình đang đồng bộ; khác với phiên đăng nhập thì từ chối. */
+  accountId: z.number().int().positive().optional(),
   capturedAt: z.number().int().nonnegative(),
   timer: z.array(z.unknown()).max(MAX_CLOUD_TIMER_ENTRIES + MAX_CLOUD_TIMER_TOMBSTONES),
   sessions: z.array(z.unknown()).max(250).optional(),

@@ -653,3 +653,9 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Kết quả: bấm Quay lại thấy đúng bộ lọc, số lượt đang mở và chỗ cuộn.
 - Điện thoại: thấy mình đang lọc gì và bỏ lọc bằng một chạm; chọn nhiều lượt thì nút đổi phạt, chuyển phiên, gắn tag, xoá hiện ngay trên danh sách.
 - Sao lưu JSON giữ cả các phiên; khôi phục file cũ hơn thì hỏi trước khi bỏ những lượt file không có.
+
+## Đợt 172 (22/12)
+
+- Đăng nhập tài khoản khác trên cùng máy không còn gộp lượt giải của tài khoản trước sang: dữ liệu cũ được cất riêng và trở lại khi đăng nhập lại.
+- Phạt, ghi chú, tag, phiên và tên phiên đã sửa ở một máy không còn bị máy giữ bản cũ ghi đè.
+- Bộ nhớ trình duyệt đầy không còn làm các lượt cũ trên mây mất theo; có mạng lại thì gửi ngay phần chưa đồng bộ.

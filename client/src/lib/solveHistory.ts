@@ -41,6 +41,8 @@ export type SolveHistoryEntry = {
   /** Phiên chứa lượt giải; thiếu nghĩa là phiên "Mặc định" của event. */
   sessionId?: string;
   deletedAt?: number;
+  /** Lần sửa gần nhất (phạt, ghi chú, tag, phiên): khi gộp hai máy, bản sửa sau thắng. */
+  updatedAt?: number;
 };
 
 const KEY = "cfop-solve-history-v1";
@@ -173,6 +175,7 @@ const solveHistoryEntrySchema = z.object({
   fmc: fmcSchema,
   sessionId: z.string().min(1).max(64).optional().catch(undefined),
   deletedAt: finiteNumber().min(0).optional().catch(undefined),
+  updatedAt: finiteNumber().min(0).optional().catch(undefined),
 });
 
 function fallbackEntry(): SolveHistoryEntry {
@@ -205,6 +208,8 @@ function normalize(item: Imported): SolveHistoryEntry {
     return fallbackEntry();
   }
 }
+const edit = (entry: SolveHistoryEntry, patch: Partial<SolveHistoryEntry>) => normalize({ ...entry, ...patch, updatedAt: Date.now() });
+
 /** Bản đã đọc gần nhất, để mỗi lần đọc không phải kiểm tra lại cả nghìn lượt khi dữ liệu chưa đổi. */
 let cache: { raw: string; entries: SolveHistoryEntry[] } | null = null;
 
@@ -275,11 +280,11 @@ const liveEntries = (entries: SolveHistoryEntry[]) =>
 export function addSolveHistory(entry: Omit<SolveHistoryEntry, "id" | "createdAt" | "penalty" | "solution" | "note" | "tags" | "phaseSplits" | "moveTimes"> & Partial<Pick<SolveHistoryEntry, "penalty" | "solution" | "moveTimes" | "note" | "tags" | "phaseSplits">>): SolveHistoryEntry {
   const item = normalize({ ...entry, id: crypto.randomUUID(), createdAt: Date.now() }); write([item, ...readStoredSolveHistory()]); return item;
 }
-export function updateSolveHistory(id: string, patch: Partial<Pick<SolveHistoryEntry, "elapsedMs" | "inspectionMs" | "input" | "moves" | "penalty" | "solution" | "moveTimes" | "note" | "tags" | "phaseSplits" | "multiBlind" | "multiBlindScrambles" | "sessionId">>): SolveHistoryEntry[] { const next = readStoredSolveHistory().map((entry) => entry.id === id && !entry.deletedAt ? normalize({ ...entry, ...patch }) : entry); write(next); return liveEntries(next); }
+export function updateSolveHistory(id: string, patch: Partial<Pick<SolveHistoryEntry, "elapsedMs" | "inspectionMs" | "input" | "moves" | "penalty" | "solution" | "moveTimes" | "note" | "tags" | "phaseSplits" | "multiBlind" | "multiBlindScrambles" | "sessionId">>): SolveHistoryEntry[] { const next = readStoredSolveHistory().map((entry) => entry.id === id && !entry.deletedAt ? edit(entry, patch) : entry); write(next); return liveEntries(next); }
 /** Chuyển mọi lượt giải của một phiên sang phiên khác (`undefined` = phiên Mặc định). Không xoá lượt nào. */
 export function reassignSolveSession(fromSessionId: string, toSessionId: string | undefined): SolveHistoryEntry[] {
   const next = readStoredSolveHistory().map((entry) =>
-    entry.sessionId === fromSessionId ? normalize({ ...entry, sessionId: toSessionId }) : entry,
+    entry.sessionId === fromSessionId ? edit(entry, { sessionId: toSessionId }) : entry,
   );
   write(next);
   return liveEntries(next);
@@ -298,7 +303,7 @@ export function tagSolveHistoryMany(ids: Iterable<string>, tag: string): { entri
   const next = readStoredSolveHistory().map((entry) => {
     if (!clean || !selected.has(entry.id) || entry.deletedAt || entry.tags.includes(clean) || entry.tags.length >= MAX_TAGS) return entry;
     updated += 1;
-    return normalize({ ...entry, tags: [...entry.tags, clean] });
+    return edit(entry, { tags: [...entry.tags, clean] });
   });
   if (updated) write(next);
   return { entries: liveEntries(next), updated };
@@ -307,7 +312,7 @@ export function tagSolveHistoryMany(ids: Iterable<string>, tag: string): { entri
 export function setSolvePenalties(penalties: ReadonlyMap<string, SolvePenalty>): SolveHistoryEntry[] {
   const next = readStoredSolveHistory().map((entry) => {
     const penalty = penalties.get(entry.id);
-    return penalty && !entry.deletedAt && entry.penalty !== penalty ? normalize({ ...entry, penalty }) : entry;
+    return penalty && !entry.deletedAt && entry.penalty !== penalty ? edit(entry, { penalty }) : entry;
   });
   write(next);
   return liveEntries(next);
@@ -315,7 +320,7 @@ export function setSolvePenalties(penalties: ReadonlyMap<string, SolvePenalty>):
 /** Chuyển nhiều lượt sang phiên khác trong một lần ghi (`undefined` = phiên Mặc định). */
 export function setSolveSessions(sessionIds: ReadonlyMap<string, string | undefined>): SolveHistoryEntry[] {
   const next = readStoredSolveHistory().map((entry) =>
-    sessionIds.has(entry.id) && !entry.deletedAt && entry.sessionId !== sessionIds.get(entry.id) ? normalize({ ...entry, sessionId: sessionIds.get(entry.id) }) : entry,
+    sessionIds.has(entry.id) && !entry.deletedAt && entry.sessionId !== sessionIds.get(entry.id) ? edit(entry, { sessionId: sessionIds.get(entry.id) }) : entry,
   );
   write(next);
   return liveEntries(next);
