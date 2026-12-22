@@ -554,3 +554,6 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 
 ## Đợt 135 (#460, 22/12)
 - Thời gian chặng và chênh lệch giờ cắt xuống phần trăm giây như WCA (trước có chỗ làm tròn lên), thống nhất giữa Kết quả, Bấm giờ, Daily và Rubik ảo.
+
+## Đợt 139 (#463, 22/12)
+- Ngày, giờ và số theo đúng ngôn ngữ đang chọn trên web (trước vài chỗ theo ngôn ngữ của máy), bản tiếng Anh dùng một kiểu viết ngày.

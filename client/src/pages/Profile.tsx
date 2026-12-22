@@ -1,3 +1,4 @@
+import { localeOf } from "@/lib/locale";
 import type { PageLayoutOptions } from "@/components/common/PageOptions";
 import { StatusFeedback } from "@/components/ui/StudioFeedback";
 import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
@@ -81,7 +82,7 @@ const PROFILE_DESK_DEFAULT: readonly DeskColumn[] = [
 
 export default function Profile() {
   const { language, t } = useLanguage();
-  const locale = language === "vi" ? "vi-VN" : "en-US";
+  const locale = localeOf(language);
   const queryClient = useQueryClient();
   const trpc = useTRPC();
   const accountQuery = useQuery(trpc.cfopAccount.me.queryOptions(undefined, {

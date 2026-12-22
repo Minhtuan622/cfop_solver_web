@@ -1,4 +1,5 @@
 import { formatSolveTime } from "@/lib/solveHistory";
+import { localeOf } from "@/lib/locale";
 import { Trash2 } from "@/components/ui/Icon";
 import { PenaltyBadge } from "@/components/ui/Badge";
 import { IconButton, StatTile } from "@/components/ui/StudioUI";
@@ -24,7 +25,7 @@ export function PlayHistoryPanel({
   /** Tên loại khối đang xem (2×2, 3×3): thống kê và danh sách chỉ của khối này. */
   puzzleLabel?: string;
 }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const stats = playStats(entries);
   const bestText = stats.bestMs !== null ? formatSolveTime(stats.bestMs) : "—";
   const ao5Text = stats.ao5Ms !== null ? formatSolveTime(stats.ao5Ms) : "—";
@@ -72,7 +73,7 @@ export function PlayHistoryPanel({
                   {t("play.movesLabel", { count: entry.moves })}
                 </span>
                 <span className="ml-auto text-xs text-muted">
-                  {new Date(entry.createdAt).toLocaleDateString()}
+                  {new Date(entry.createdAt).toLocaleDateString(localeOf(language))}
                 </span>
                 <IconButton
                   label={t("play.deleteSolve")}

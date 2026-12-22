@@ -1,3 +1,4 @@
+import { localeOf } from "@/lib/locale";
 import type { inferRouterOutputs } from "@trpc/server";
 import type { AppRouter } from "../../../../../server/routers";
 import type { Language, Translate } from "@/lib/i18n";
@@ -24,10 +25,6 @@ export const RANGE_PRESETS: readonly RangePreset[] = [
 export const DEFAULT_PRESET_ID = "90";
 
 const MARKDOWN_LINK = /\[([^\]]*)\]\(([^)\s]+)\)/;
-
-function localeOf(language: Language) {
-  return language === "vi" ? "vi-VN" : "en-US";
-}
 
 export function parseIsoDate(value: string): Date {
   return new Date(`${value}T00:00:00Z`);

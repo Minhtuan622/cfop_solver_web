@@ -1,3 +1,4 @@
+import { localeOf } from "@/lib/locale";
 import { CUBE_COLORS, CUBE_FALLBACK_COLOR } from "@/features/puzzle-3d/lib/cubeColors";
 import { exportPalette, type ExportPalette } from "./exportPalette";
 import { SOLVED_FAST_STATE } from "@/lib/fastCube";
@@ -79,7 +80,7 @@ export function exportAo5Image(
   const cubeX = 690;
   const scrambleX = 1120;
   const scrambleWidth = width - scrambleX - margin;
-  const dateLocale = language === "vi" ? "vi-VN" : "en-US";
+  const dateLocale = localeOf(language);
   context.fillStyle = palette.paper;
   context.fillRect(0, 0, canvas.width, canvas.height);
   context.strokeStyle = palette.grid;
@@ -209,7 +210,7 @@ export function exportSolveImage(entry: SolveHistoryEntry, language: "vi" | "en"
   const palette = exportPalette();
   const margin = 64;
   const innerWidth = width - margin * 2;
-  const dateLocale = language === "vi" ? "vi-VN" : "en-US";
+  const dateLocale = localeOf(language);
 
   context.fillStyle = palette.paper;
   context.fillRect(0, 0, width, height);
