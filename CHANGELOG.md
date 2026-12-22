@@ -117,7 +117,7 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Kết quả trên điện thoại: ô chọn lượt nhỏ gọn lại, nhiều nhãn PB tự xuống dòng thay vì đè lên nút ⋯, hộp gắn tag có lề.
 - Kết quả: xoá một lượt đang được chọn thì số "Đã chọn" giảm theo.
 
-## Đợt 30 (#PR, 22/12)
+## Đợt 30 (#397, 22/12)
 - Bấm giờ: 3BLD, 4BLD, 5BLD và Multi-BLD không còn đếm 15 giây quan sát (đúng luật WCA).
 - Cài đặt Bấm giờ: tắt được quan sát 15 giây cho các nội dung còn lại.
 - Cài đặt Bấm giờ: chọn giữ tay 0,3 hoặc 0,55 giây rồi thả mới chạy, giữ chưa đủ thì màn hình đỏ và không chạy.
