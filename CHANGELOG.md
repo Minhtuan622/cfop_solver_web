@@ -120,3 +120,8 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 ## Đợt 29 (#395, 22/12)
 - Hồ sơ: chọn loại Rubik để xem số lượt, PB, Ao5 và biểu đồ, không còn chỉ tính 3x3. Mục tiêu Ao5 vẫn chỉ so với 3x3.
 - Trang chủ: hiện số liệu của loại đã chọn ở Hồ sơ, chưa giải 3x3 thì hiện loại giải nhiều nhất, có ghi tên loại.
+
+## Đợt 33 (#398, 22/12)
+- Kết quả: chuyển các lượt đã chọn sang một phiên, có Hoàn tác.
+- Kết quả: đang chọn lượt nào thì Xuất CSV chỉ xuất các lượt đó.
+- Kết quả: nút Sao chép trong chi tiết lượt giải, chép thời gian kèm scramble.
