@@ -297,11 +297,6 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Trang người thi: WCA ID và quốc gia hiện cả trên điện thoại; bỏ biểu tượng người khi không có ảnh.
 - So sánh hai người: bỏ khung hướng dẫn lặp lại dưới form.
 
-## Đợt 65 (#421, 22/12)
-- Trang chủ: chữ phụ trên các ô không còn bị cắt.
-- Kết quả trên máy tính bảng: danh sách lượt giải và bộ lọc đứng trước các biểu đồ.
-- Hồ sơ: khoảng thời gian của biểu đồ chọn bằng một ô chọn thay cho hàng ba nút.
-
 ## Đợt 62 (#418, 22/12)
 - Tô màu khối trên điện thoại: nút hoàn tác, làm lại không còn bị cắt mất ở mép phải; ba nút thao tác nằm ở góc trống của hình trải.
 - Giải Rubik và BLD: chưa có lời giải thì không còn thẻ "Chưa có lời giải" trống, máy tính đưa khung nhập vào giữa.
@@ -320,23 +315,48 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Hướng dẫn phần Thi đấu có thêm mục Thử thách ngày.
 - Báo lỗi: rút ngắn chữ gợi ý để không bị cắt trên điện thoại.
 
+## Đợt 65 (#421, 22/12)
+- Trang chủ: chữ phụ trên các ô không còn bị cắt.
+- Kết quả trên máy tính bảng: danh sách lượt giải và bộ lọc đứng trước các biểu đồ.
+- Hồ sơ: khoảng thời gian của biểu đồ chọn bằng một ô chọn thay cho hàng ba nút.
+
+## Đợt 66 (#418, 22/12)
+- Giải Rubik và BLD: chỉ còn một công tắc 3D/2D thay vì hai cái chồng nhau.
+- Rubik ảo trên điện thoại: hình hoa văn không còn tràn sang thẻ bên cạnh.
+- Rubik ảo giải có giờ: dòng hướng dẫn nằm dưới khối thay vì che giữa khối, điện thoại không còn nhắc phím Space.
+
 ## Đợt 67 (#414, 22/12)
 - Trang giải: khung Tô màu, quét camera và đọc từ Smart cube đều cầm trắng ở trên, xanh lá ở trước.
 - Khối smart cube ở trang Bấm giờ và phần ghi nhớ BLD từ khối tô màu cũng theo đúng cách cầm đó.
+
+## Đợt 68 (#416, 22/12)
+
+- Phòng chưa bắt đầu: đầu trang ghi "Đang chờ" thay cho "lượt 0/5".
 
 ## Đợt 69 (#423, 22/12)
 - Cài đặt: "Bố cục các trang" chỉ liệt kê trang đã đổi.
 - Cài đặt: nút liên kết Google và Facebook thẳng hàng; mục Học tập không còn dính dòng.
 
-## Đợt 68 (#416, 22/12)
-
-- Phòng chưa bắt đầu: đầu trang ghi "Đang chờ" thay cho "lượt 0/5".
+## Đợt 70 (#418, 22/12)
+- Ghi nhớ BLD trên điện thoại: bấm tạo ghi nhớ xong thì trang tự cuộn tới phần ghi nhớ.
+- Khung nhập BLD gọn hơn: dòng buffer còn một hàng, bỏ nút "Đặt lại tùy chọn" không liên quan.
 
 ## Đợt 71 (#419, 22/12)
 - Điện thoại: Thư viện của Roux, 2×2 và các lane khác chỉ còn một nút Tùy chọn (trước có hai nút giống nhau xếp chồng).
 - Lịch ôn không có case nào thì hiện một dòng, bỏ dãy bảy ô số 0.
 - Thẻ luyện bỏ dòng "Dừng timer để tự đánh giá"; chữ "hàng đợi" đổi thành "chờ học".
 - Ô tìm trong danh mục ghi ngắn "Tìm case" nên không bị cắt chữ.
+
+## Đợt 72 (#421, 22/12)
+- Phòng thi: ẩn thẻ Nhật ký kiểm duyệt khi chưa có gì, và khung chat không còn chừa khoảng trống khi chưa có tin nhắn.
+
+## Đợt 73 (#430, 22/12)
+- Máy tính bảng và cửa sổ hẹp: các mục trên thanh trên cùng không còn bị nút tin nhắn, thông báo đè lên.
+
+## Đợt 74 (22/12)
+- Bấm giờ: ô chọn nội dung không còn gãy "3×3 FMC" thành hai dòng.
+- Máy tính bảng dựng dọc: khối xem trước scramble to hơn.
+- Điện thoại xoay ngang: trang giải bớt tiêu đề và mô tả để khung nhập lên cao hơn.
 
 ## Đợt 75 (#420, 22/12)
 - Bài ký hiệu: khối minh hoạ cầm trắng ở trên, xanh lá ở trước đúng như lời bài (trước đó vàng ở trên).
@@ -378,6 +398,9 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Máy tính bảng dựng dọc: khối xem trước scramble to hơn.
 - Điện thoại xoay ngang: trang giải bớt tiêu đề và mô tả để khung nhập lên cao hơn.
 
+## Đợt 76 (#421, 22/12)
+- Sảnh phòng thi trên máy tính: bảng dẫn đầu tuần nằm dưới thẻ Tạo phòng, lấp khoảng trống và vừa một màn hình.
+
 ## Đợt 78 (22/12)
 - Bấm giờ: nhập scramble sai ký hiệu thì báo lỗi thay vì dùng luôn chuỗi đó.
 - Tô màu: lỗi gọi tên màu ("đúng 9 ô vàng") và hiện đúng tiếng đang chọn.
@@ -390,3 +413,45 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Chạy ngẫu nhiên scramble qua các bộ giải (3×3, BLD, 2×2, 4×4 đến 7×7, Pyraminx, Skewb, Megaminx, Square-1, Clock): không thấy lời giải sai.
 - Thêm test trình duyệt giữ các lỗi của đợt 74 và 78 không quay lại.
 
+## Đợt 79 (#422, 22/12)
+- Điện thoại xoay ngang: bảng xem trước công thức trong Thư viện hiện lại khối 3D (trước để trống), nút 3D/2D nằm bên cạnh.
+- Điện thoại xoay ngang: hình case và khối trong thẻ luyện, bài học nhỏ lại cho vừa màn hình.
+- Nền sáng: nút xem lại ở góc khối 3D đã nhìn thấy được (trước là chữ trắng trên nền sáng).
+
+## Đợt 80 (#421, 22/12)
+- Câu hỏi thường gặp: mỗi câu gập lại, bấm mới mở câu trả lời; cả danh sách nằm gọn một màn hình điện thoại.
+
+## Đợt 83 (#425, 22/12)
+- Điện thoại: hình 2D của case trong các Thư viện nhỏ lại, nút xem công thức và đồng hồ không còn bị đẩy xuống xa.
+- Nút 3D/2D và nút xem công thức trong Thư viện 3×3 giống các chỗ khác.
+- Nhãn "Đang học" không còn bị xuống hai dòng.
+- Gợi ý cách cầm FTO viết "mặt vàng" thay cho "yellow".
+
+## Đợt 84 (22/12)
+
+- Điện thoại xoay ngang, trong phòng thi: đầu trang và scramble nhỏ lại để thấy đồng hồ; nút Bảng điểm · Chat nằm ở góc, không còn chui sau thanh điều hướng.
+- Lỗi máy chủ: sảnh không còn ghi "Chưa có phòng" khi thực ra không tải được, Thử thách ngày chỉ hiện một thông báo lỗi, lịch sử người chơi có nút Thử lại.
+- Chưa có dữ liệu: ẩn các ô số 0 và dòng thừa ở bảng xếp hạng và lịch sử người chơi; chuỗi ngày ghi "—" khi chưa tải xong thay vì 0.
+- Chưa đăng nhập: bớt chữ lặp ở Lịch sử của tôi; thẻ lượt giải trên điện thoại không còn dính sát mép.
+
+## Đợt 87 (#427, 22/12)
+- Thẻ luyện: chuỗi nước dưới hình case có nhãn "Xáo khối để tạo case", người mới không còn nhầm với công thức giải.
+- Lộ trình trên điện thoại: chữ "cần ôn" không còn bị cắt.
+- Dùng bàn phím: bấm "Bắt đầu học" xong phím Tab đi tiếp từ thẻ luyện, không quay về đầu trang.
+- Dùng bàn phím: ô tìm kiếm có viền khi đang chọn.
+
+## Đợt 88 (22/12)
+
+- Phòng thi: khi cả phòng đã nộp, thẻ kết quả ghi "Mọi người đã nộp" thay cho "đợi những người còn lại", chủ phòng bấm Lượt tiếp ngay trong thẻ còn người khác thấy đang đợi chủ phòng.
+
+## Đợt 91 (#429, 22/12)
+- 2×2: hai case EG2 T 1 và EG2 U 2 trước bị vẽ lộn ngược (vàng ở đáy); sửa công thức và hình để vàng ở trên như các case khác.
+
+## Đợt 92 (22/12)
+
+- Thử thách ngày trên điện thoại hết giật khi dữ liệu về: chỗ của scramble và khối được giữ sẵn. Độ xê dịch đo được giảm từ 0,15 xuống 0,03, và từ 0,30 xuống 0,13 khi đã nộp.
+
+## Đợt 96 (22/12)
+
+- Thêm kiểm thử trình duyệt giữ bốn lỗi đã sửa ở phòng thi, sảnh và Thử thách ngày không quay lại.
+- Trình đọc màn hình đọc được khi cả phòng đã nộp và khi scramble đang tải. Đã soát độ tương phản sáng, tối và vùng chạm trên điện thoại, không thấy lỗi.

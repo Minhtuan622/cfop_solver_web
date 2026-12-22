@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { applyFastMoves, invertAlgorithm, SOLVED_FAST_STATE } from "@/lib/fastCube";
 import {
   applyTwoByTwoMoves,
   solvesTwoByTwoCase,
@@ -130,5 +131,14 @@ describe("twoByTwoCube invariants on the catalog", () => {
         .join(" ");
       expect(applyTwoByTwoMoves(after, inverse), row.id).toBe(TWO_BY_TWO_SOLVED);
     }
+  });
+
+  it("hình CLL/EG luôn cầm mặt trắng ở đáy, vàng ở trên", () => {
+    // bốn sticker đáy của mọi case phải là màu D; nếu công thức lật khối thì hình xem trước bị lộn ngược
+    const upsideDown = [...CLL_CASES, ...EG1_CASES, ...EG2_CASES].filter(row => {
+      const state = applyFastMoves(SOLVED_FAST_STATE, invertAlgorithm(row.algorithm));
+      return [27, 29, 33, 35].some(index => state[index] !== "D");
+    });
+    expect(upsideDown.map(row => row.id)).toEqual([]);
   });
 });

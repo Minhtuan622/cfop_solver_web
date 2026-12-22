@@ -12,9 +12,12 @@ export function ScramblePicker({
   onBack,
   onUse,
   extra,
+  squareOne = false,
 }: {
   /** Nút đứng cùng hàng với "Scramble trước". */
   extra?: ReactNode;
+  /** Square-1 có ký hiệu riêng "(x, y) /", không lẫn với các khối khác. */
+  squareOne?: boolean;
   canGoBack: boolean;
   onBack: () => void;
   onUse: (scramble: string) => void;
@@ -24,7 +27,8 @@ export function ScramblePicker({
   const scramble = cleanScramble(value);
   // Ký tự hợp lệ chưa đủ: "R Q X" không phải nước xoay nào nên không nhận.
   const playable =
-    Boolean(scramble) && (isSquareOneAlgorithm(scramble) || isPlayableAlgorithm(scramble.replace(/[()]/g, " ")));
+    Boolean(scramble) &&
+    (squareOne ? isSquareOneAlgorithm(scramble) : isPlayableAlgorithm(scramble.replace(/[()]/g, " ")));
   const [rejected, setRejected] = useState(false);
   return (
     <div className="flex w-full flex-col items-start gap-3">

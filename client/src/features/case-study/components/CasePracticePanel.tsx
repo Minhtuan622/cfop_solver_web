@@ -101,8 +101,8 @@ export function CasePracticePanel<Case extends { name: string; algorithm: string
           <span
             className={
               mastered
-                ? "inline-flex items-center rounded-full bg-success px-2.5 py-1 text-xs font-semibold text-on-success"
-                : "inline-flex items-center rounded-full bg-surface-3 px-2.5 py-1 text-xs font-semibold text-ink"
+                ? "inline-flex items-center whitespace-nowrap rounded-full bg-success px-2.5 py-1 text-xs font-semibold text-on-success"
+                : "inline-flex items-center whitespace-nowrap rounded-full bg-surface-3 px-2.5 py-1 text-xs font-semibold text-ink"
             }
           >
             {mastered ? t("study.mastered") : t("study.learning")}
@@ -133,7 +133,7 @@ export function CasePracticePanel<Case extends { name: string; algorithm: string
               {toolbarStart}
             </div>
 
-            {preview}
+            <div className="max-sm:[&_img]:mx-auto max-sm:[&_img]:max-h-64 short:[&_img]:mx-auto short:[&_img]:max-h-44">{preview}</div>
             {previewFooter}
 
             <div className={previewFooter ? "mt-3 flex flex-wrap gap-2" : "mt-4 flex flex-wrap gap-2"}>

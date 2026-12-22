@@ -45,14 +45,12 @@ import {
   useSolverSettingsState,
   useStateValidation,
 } from "@/features/solver";
-import { stateFromScramble } from "@/lib/fastCube";
 import { SmartCubeStateButton } from "@/features/timer";
 import {
   heldNotationResult,
   solutionStage,
   scrambledState,
   solutionSetupRotation,
-  wcaLettersToStudio,
   wcaStateToStudio,
 } from "@/lib/scrambleOrientation";
 import { simplePhase, useLanguage } from "@/contexts/LanguageContext";
@@ -212,23 +210,6 @@ export default function Home() {
   });
   const [, setStateHistoryVersion] = useState(0);
 
-  const previewState = useMemo(() => {
-    if (mode === "state") return stateValidation?.valid ? value : SOLVED_STATE;
-    try {
-      if (!value.trim()) return SOLVED_STATE;
-      return solverKind === "bld"
-        ? wcaLettersToStudio(stateFromScramble(value))
-        : scrambledState(value);
-    } catch {
-      return SOLVED_STATE;
-    }
-  }, [mode, solverKind, value]);
-  const currentState = useMemo(() => {
-    if (!result) return previewState;
-    return cursor === 0
-      ? result.initial_state
-      : (result.trace[cursor - 1]?.state ?? result.final_state);
-  }, [cursor, previewState, result]);
   const currentStep = result?.trace[cursor - 1];
   const displayResult = useMemo(
     () => (result ? heldNotationResult(result, crossColor) : null),
