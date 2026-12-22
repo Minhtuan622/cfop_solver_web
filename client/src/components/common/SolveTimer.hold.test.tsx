@@ -72,13 +72,18 @@ describe("SolveTimer and a focused button", () => {
     const view = mount(0);
     const button = document.createElement("button");
     view.container.appendChild(button);
+    // Ô chọn (Radix) tự mở khi nhận phím cách: phím dành cho đồng hồ không được tới nút.
+    const ownKeyDown = vi.fn();
+    button.addEventListener("keydown", ownKeyDown);
     button.focus();
     fireEvent.keyDown(button, { code: "Tab", key: "Tab" });
     fireEvent.keyDown(button, { code: "Space", key: " " });
     fireEvent.keyUp(button, { code: "Space", key: " " });
     expect(onModeChange).not.toHaveBeenCalledWith("running");
     fireEvent.pointerDown(button);
+    ownKeyDown.mockClear();
     fireEvent.keyDown(button, { code: "Space", key: " " });
+    expect(ownKeyDown).not.toHaveBeenCalled();
     expect(document.activeElement).not.toBe(button);
     release("Space");
     expect(onModeChange).toHaveBeenLastCalledWith("running");

@@ -188,11 +188,6 @@ export const historyWords: Dictionary = {
   "history.tags": ["Tag", "Tags"],
   "history.cancel": ["Hủy", "Cancel"],
   "history.saveSolve": ["Lưu lượt giải", "Save solve"],
-  "history.deleteTitle": ["Xóa lượt giải?", "Delete solve?"],
-  "history.deleteDetail": [
-    "Thao tác này sẽ xóa lượt giải khỏi lịch sử và phần phân tích.",
-    "This removes the solve from history and analytics.",
-  ],
   "history.deleteSolve": ["Xóa lượt giải", "Delete solve"],
   "history.bulkDeleteTitle": ["Xóa các lượt giải đã chọn?", "Delete selected solves?"],
   "history.bulkDeleteDetail": ["Các lượt giải này sẽ bị xóa vĩnh viễn.", "Selected solves will be permanently removed."],

@@ -236,6 +236,7 @@ export const settingsWords: Dictionary = {
     "Chưa lưu được ảnh nền lên tài khoản. Ảnh vẫn dùng được trên máy này.",
     "Couldn't save the background to your account yet. It still works on this device.",
   ],
+  "settings.backupLink": ["Sao lưu và khôi phục lượt giải", "Back up and restore solves"],
   "settings.restoreDefaults": ["Khôi phục mặc định", "Restore defaults"],
   "settings.saving": ["Đang lưu…", "Saving…"],
   "settings.saved": ["Đã lưu", "Saved"],

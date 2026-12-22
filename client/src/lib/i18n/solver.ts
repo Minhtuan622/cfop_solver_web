@@ -324,6 +324,10 @@ export const solverWords: Dictionary = {
     "Bấm “Tìm cách giải” để xem lời giải từng bước.",
     "Choose Find a solution to walk through the solution step by step.",
   ],
+  "home.bldPrompt": [
+    "Bấm “Tạo ghi nhớ 3-Style” để xem cách thực hiện.",
+    "Choose Build 3-Style memo to see the execution.",
+  ],
   "home.solutionReady": [
     "Bấm Phát để xem lời giải chạy từng bước.",
     "Press play to walk through the solution.",
