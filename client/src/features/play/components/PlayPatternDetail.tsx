@@ -1,4 +1,6 @@
 import { copyText } from "@/lib/copyText";
+import { MoveChip, moveStateAt } from "@/components/common/MoveChip";
+import { PlaybackButtons } from "@/components/common/PlaybackButtons";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Cube3DGuide } from "@/components/common/Cube3DGuide";
@@ -10,7 +12,6 @@ import { shareOrCopy } from "@/lib/share";
 import { cn } from "@/lib/utils";
 import { patternMoveCount, patternSharePath, type PlayPattern } from "../lib/patterns";
 
-const SPEEDS = [0.5, 1, 2] as const;
 const BASE_STEP_MS = 800;
 
 type Frame = { state: string; previousState: string; move: string | undefined; id: number };
@@ -29,7 +30,7 @@ export function PlayPatternDetail({
   const tokens = useMemo(() => trace.map(item => item.move), [trace]);
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const [speed, setSpeed] = useState<(typeof SPEEDS)[number]>(1);
+  const [speed, setSpeed] = useState(1);
   const frameId = useRef(0);
   const [frame, setFrame] = useState<Frame>({ state: SOLVED_FAST_STATE, previousState: SOLVED_FAST_STATE, move: undefined, id: 0 });
 
@@ -105,7 +106,7 @@ export function PlayPatternDetail({
         <span className="text-xs font-semibold text-muted">{t("play.patternMoves", { count: patternMoveCount(pattern) })}</span>
       </div>
       <div className="mt-2">
-        <Cube3DGuide
+        <Cube3DGuide whiteTop
           state={frame.state}
           previousState={frame.previousState}
           move={frame.move}
@@ -123,57 +124,42 @@ export function PlayPatternDetail({
       <ol aria-label={t("play.patternAlgorithm")} className="m-0 mt-3 flex list-none flex-wrap gap-1.5 p-0 font-mono text-sm">
         {tokens.map((token, index) => (
           <li key={`${index}-${token}`}>
-            <button
-              type="button"
-              aria-current={index + 1 === step ? "step" : undefined}
+            <MoveChip
+              inset
+              state={moveStateAt(index + 1, step)}
               onClick={() => {
                 setPlaying(false);
                 goTo(index + 1);
               }}
-              className={cn(
-                "rounded-full px-2.5 py-1 font-semibold transition focus-visible:ring-4 focus-visible:ring-primary/20",
-                index + 1 === step ? "bg-ink text-canvas" : index + 1 < step ? "bg-surface-3 text-ink" : "bg-surface text-muted hover:text-ink",
-              )}
             >
               {token}
-            </button>
+            </MoveChip>
           </li>
         ))}
       </ol>
 
-      <div className="mt-3 flex flex-wrap items-center gap-2">
-        <button type="button" className={buttonClass("soft", "sm")} aria-label={t("play.patternRestart")} onClick={() => { setPlaying(false); goTo(0); }}>
-          <SkipStart className="text-base" aria-hidden="true" />
-        </button>
-        <button type="button" className={buttonClass("soft", "sm")} aria-label={t("play.patternPrev")} disabled={step === 0} onClick={() => { setPlaying(false); goTo(step - 1); }}>
-          <ArrowLeft className="text-base" aria-hidden="true" />
-        </button>
-        <button type="button" className={buttonClass("primary", "sm")} aria-pressed={playing} onClick={togglePlay}>
-          {playing ? <Pause className="text-base" aria-hidden="true" /> : <Play className="text-base" aria-hidden="true" />}
-          {playing ? t("play.patternPause") : t("play.patternPlay")}
-        </button>
-        <button type="button" className={buttonClass("soft", "sm")} aria-label={t("play.patternNext")} disabled={step >= trace.length} onClick={() => { setPlaying(false); goTo(step + 1); }}>
-          <ArrowRight className="text-base" aria-hidden="true" />
-        </button>
-        <button type="button" className={buttonClass("soft", "sm")} aria-label={t("play.patternEnd")} onClick={() => { setPlaying(false); goTo(trace.length); }}>
-          <SkipEnd className="text-base" aria-hidden="true" />
-        </button>
-        <div role="group" aria-label={t("play.patternSpeed")} className="ml-auto inline-flex rounded-full bg-surface p-1">
-          {SPEEDS.map(value => (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={speed === value}
-              onClick={() => setSpeed(value)}
-              className={cn(
-                "rounded-full px-3 py-1 text-xs font-semibold transition focus-visible:ring-4 focus-visible:ring-primary/20",
-                speed === value ? "bg-ink text-canvas" : "text-muted hover:text-ink",
-              )}
-            >
-              {value}×
-            </button>
-          ))}
-        </div>
+      <div className="mt-3">
+        <PlaybackButtons
+          labels={{
+            restart: t("play.patternRestart"),
+            previous: t("play.patternPrev"),
+            play: t("play.patternPlay"),
+            pause: t("play.patternPause"),
+            next: t("play.patternNext"),
+            end: t("play.patternEnd"),
+            speed: t("play.patternSpeed"),
+          }}
+          playing={playing}
+          atStart={step === 0}
+          atEnd={step >= trace.length}
+          onRestart={() => { setPlaying(false); goTo(0); }}
+          onPrevious={() => { setPlaying(false); goTo(step - 1); }}
+          onToggle={togglePlay}
+          onNext={() => { setPlaying(false); goTo(step + 1); }}
+          onEnd={() => { setPlaying(false); goTo(trace.length); }}
+          speed={speed}
+          onSpeedChange={setSpeed}
+        />
       </div>
 
       <div className="mt-3 flex flex-wrap items-center gap-2">

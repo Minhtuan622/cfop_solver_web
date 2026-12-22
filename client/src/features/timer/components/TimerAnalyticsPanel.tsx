@@ -1,4 +1,5 @@
 import { formatSeconds } from "@/lib/formatShortSolveTime";
+import { localeOf } from "@/lib/locale";
 import { useMemo } from "react";
 import { ChevronDown } from "@/components/ui/Icon";
 import {
@@ -22,6 +23,7 @@ import { EventWcaComparisonCard } from "./EventWcaComparisonCard";
 import { TimerInsightsPanel } from "./TimerInsightsPanel";
 
 import type { TimerAverages } from "../lib/useTimerMetrics";
+import { EmptyState } from "@/components/ui/StudioFeedback";
 
 export function TimerAnalyticsPanel({
   isMultiBlind,
@@ -216,9 +218,7 @@ export function TimerAnalyticsPanel({
                     </ResponsiveContainer>
                   </div>
                 ) : (
-                  <div className="rounded-panel px-4 py-3 text-sm bg-surface-2 text-ink mt-6">
-                    {t("timer.chartEmpty")}
-                  </div>
+                  <EmptyState compact title={t("timer.chartEmpty")} />
                 )}
               </div>
             </section>
@@ -236,7 +236,7 @@ export function TimerAnalyticsPanel({
                       {new Date(
                         latestSolution.createdAt
                       ).toLocaleDateString(
-                        language === "vi" ? "vi-VN" : "en-US"
+                        localeOf(language)
                       )}
                     </span>
                   )}

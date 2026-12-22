@@ -201,7 +201,7 @@ export const infoWords: Dictionary = {
     "Calendar, round results, rankings, records and WCA regulations.",
   ],
   "guide.settings.summary": [
-    "Ngôn ngữ, giao diện, màu sắc và tuỳ chọn bấm giờ.",
+    "Ngôn ngữ, giao diện, màu sắc và tùy chọn bấm giờ.",
     "Language, theme, colours and timer options.",
   ],
   "guide.account.summary": [
@@ -255,7 +255,7 @@ export const infoWords: Dictionary = {
   ],
   "guide.settings.title": ["Cài đặt", "Settings"],
   "guide.settings.body": [
-    "Đổi ngôn ngữ, giao diện sáng/tối và màu sắc, độ sâu tìm kiếm của bộ giải, tuỳ chọn bấm giờ và mục tiêu học. Mọi thay đổi được lưu tự động.",
+    "Đổi ngôn ngữ, giao diện sáng/tối và màu sắc, độ sâu tìm kiếm của bộ giải, tùy chọn bấm giờ và mục tiêu học. Mọi thay đổi được lưu tự động.",
     "Change the language, light/dark theme and colours, the solver search depth, timer options and study goals. Changes save automatically.",
   ],
   "guide.account.title": ["Tài khoản và đồng bộ", "Account and sync"],

@@ -44,7 +44,7 @@ export const shellWords: Dictionary = {
   "theme.dark": ["Tối", "Dark"],
   "theme.system": ["Hệ thống", "System"],
 
-  "nav.utilities": ["Tài khoản và tuỳ chọn", "Account and preferences"],
+  "nav.utilities": ["Tài khoản và tùy chọn", "Account and preferences"],
 
   "account.group": ["Tài khoản", "Account"],
   "account.signIn": ["Đăng nhập", "Sign in"],
@@ -110,8 +110,8 @@ export const shellWords: Dictionary = {
   "account.dialog.email": ["Email", "Email"],
   "account.dialog.password": ["Mật khẩu", "Password"],
   "account.dialog.passwordHint": [
-    "Dùng ít nhất 10 ký tự. Mật khẩu được băm trên server; ứng dụng không lưu mật khẩu dạng chữ thường.",
-    "Use at least 10 characters. The password is hashed on the server; the app never stores it in plain text.",
+    "Dùng ít nhất 10 ký tự. Mật khẩu được mã hóa một chiều, không ai đọc lại được.",
+    "Use at least 10 characters. Your password is stored one-way hashed; no one can read it back.",
   ],
   "account.dialog.cancel": ["Hủy", "Cancel"],
   "account.dialog.pending": ["Đang xử lý…", "Working…"],
@@ -138,7 +138,7 @@ export const shellWords: Dictionary = {
     "That password reset link is invalid or has expired.",
   ],
   "account.error.locked": [
-    "Tài khoản này đã bị khoá vì vi phạm quy định cộng đồng.",
+    "Tài khoản này đã bị khóa vì vi phạm quy định cộng đồng.",
     "This account was locked for breaking the community rules.",
   ],
   "account.error.required": [

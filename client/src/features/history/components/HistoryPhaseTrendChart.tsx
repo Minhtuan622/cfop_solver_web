@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/Button";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { SplitPhase } from "@/lib/solveHistory";
 import { PHASE_TREND_ORDER, type PhaseTrendRow } from "../lib/phaseTrend";
+import { EmptyState } from "@/components/ui/StudioFeedback";
 
 const METRICS = ["Recognition", "Execution"] as const;
 type Metric = (typeof METRICS)[number];
@@ -139,9 +140,7 @@ export function HistoryPhaseTrendChart({ rows }: { rows: PhaseTrendRow[] }) {
           </div>
         </>
       ) : (
-        <div className="mt-4 rounded-panel bg-surface-2 px-4 py-3 text-sm text-ink">
-          {t("history.phaseTrendEmpty")}
-        </div>
+        <EmptyState compact title={t("history.phaseTrendEmpty")} />
       )}
     </section>
   );

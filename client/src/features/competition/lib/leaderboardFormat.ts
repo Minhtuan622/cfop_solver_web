@@ -1,9 +1,10 @@
+import { localeOf } from "@/lib/locale";
 import { formatSolveTime } from "@/lib/solveHistory";
 import type { Language } from "@/contexts/LanguageContext";
 import type { Translate } from "@/lib/i18n";
 
 export function formatDate(value: Date | string, language: Language) {
-  return new Date(value).toLocaleString(language === "vi" ? "vi-VN" : "en-US", {
+  return new Date(value).toLocaleString(localeOf(language), {
     dateStyle: "medium",
     timeStyle: "short",
   });

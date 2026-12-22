@@ -13,6 +13,8 @@ import { cn } from "@/lib/utils";
 import { flagEmoji } from "../lib/wcaCalendar";
 import { formatAttempt, formatResultCell } from "../lib/myCompetitions";
 import { isPodiumRound, podiumRows, type ResultRound, type ResultRow } from "../lib/explore";
+import { EmptyState } from "@/components/ui/StudioFeedback";
+import { Badge } from "@/components/ui/Badge";
 
 const MEDAL_TONE = ["bg-warning-soft text-ink", "bg-surface-3 text-ink", "bg-primary-soft text-ink"];
 
@@ -27,7 +29,7 @@ function Person({ row }: { row: Pick<ResultRow, "name" | "wcaId"> }) {
 
 function RecordTag({ value }: { value: string | null }) {
   if (!value) return null;
-  return <span className="ml-1 rounded-full bg-danger-soft px-1.5 py-0.5 text-xs font-bold text-danger">{value}</span>;
+  return <Badge tone="danger" className="ml-1">{value}</Badge>;
 }
 
 function Podium({ eventId, round }: { eventId: string; round: ResultRound }) {
@@ -122,11 +124,11 @@ export function CompetitionResultsView({ competitionId }: { competitionId: strin
   if (query.isLoading) return <SkeletonList rows={4} label={t("wcax.loading")} />;
   if (query.isError)
     return (
-      <StatusFeedback tone="danger" title={t("wcax.failed")}>
+      <StatusFeedback tone="danger" title={t("wcax.failed")} onRetry={() => void query.refetch()}>
         {errorMessage(query.error, t)}
       </StatusFeedback>
     );
-  if (events.length === 0) return <p className="m-0 text-sm text-muted">{t("wcax.results.empty")}</p>;
+  if (events.length === 0) return <EmptyState compact title={t("wcax.results.empty")} />;
   const current = events.find(event => event.eventId === eventId) ?? events[0];
   const rounds = [...current.rounds].reverse();
   return (

@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
 import { Textarea } from "@/components/ui/FormControls";
 import { ShieldCheck } from "@/components/ui/Icon";
-import { EmptyState, Field, PageHeader, PendingButton, pageContainerClass } from "@/components/ui/StudioUI";
+import { EmptyState, Field, PageHeader, PendingButton, pageContainerClass, StatusFeedback } from "@/components/ui/StudioUI";
 import {
   Dialog,
   DialogContent,
@@ -23,6 +23,7 @@ import { feedRelativeTime } from "@/features/community/lib/feedFormat";
 import { errorMessage } from "@/lib/apiError";
 import { useTRPC } from "@/lib/trpc";
 import { cn } from "@/lib/utils";
+import { Badge } from "@/components/ui/Badge";
 
 const ADMIN_TABS = ["open", "resolved", "locked"] as const;
 type AdminTab = (typeof ADMIN_TABS)[number];
@@ -93,14 +94,6 @@ function LockDialog({ request, onClose }: { request: LockRequest | null; onClose
         </form>
       </DialogContent>
     </Dialog>
-  );
-}
-
-function Badge({ children, tone = "muted" }: { children: ReactNode; tone?: "muted" | "danger" }) {
-  return (
-    <span className={cn("rounded-full px-2 py-0.5 text-xs font-semibold", tone === "danger" ? "bg-danger-soft text-danger" : "bg-surface-3 text-muted")}>
-      {children}
-    </span>
   );
 }
 
@@ -217,7 +210,7 @@ function ReportList({ status, onLock }: { status: "open" | "resolved"; onLock: (
   const trpc = useTRPC();
   const reports = useQuery(trpc.admin.reports.queryOptions({ status }));
   if (reports.isPending) return <EmptyState flat title={t("admin.loading")} />;
-  if (reports.isError) return <EmptyState flat title={errorMessage(reports.error, t)} />;
+  if (reports.isError) return <StatusFeedback tone="danger" onRetry={() => void reports.refetch()}>{errorMessage(reports.error, t)}</StatusFeedback>;
   if (reports.data.length === 0) return <EmptyState flat title={t(`admin.empty.${status}`)} />;
   return (
     <div className="flex flex-col gap-3">
@@ -260,7 +253,7 @@ function LockedList() {
   const trpc = useTRPC();
   const accounts = useQuery(trpc.admin.lockedAccounts.queryOptions());
   if (accounts.isPending) return <EmptyState flat title={t("admin.loading")} />;
-  if (accounts.isError) return <EmptyState flat title={errorMessage(accounts.error, t)} />;
+  if (accounts.isError) return <StatusFeedback tone="danger" onRetry={() => void accounts.refetch()}>{errorMessage(accounts.error, t)}</StatusFeedback>;
   if (accounts.data.length === 0) return <EmptyState flat title={t("admin.empty.locked")} />;
   return (
     <ul className="m-0 flex list-none flex-col gap-2 p-0">
@@ -296,7 +289,7 @@ function AdminTabs() {
                 <>
                   {t(`admin.tab.${id}`)}
                   {id === "open" && waiting > 0 ? (
-                    <span className="ml-2 rounded-full bg-danger px-1.5 text-xs font-semibold text-on-danger">{waiting}</span>
+                    <Badge tone="dangerSolid" className="ml-2">{waiting}</Badge>
                   ) : null}
                 </>
               ),

@@ -1,3 +1,4 @@
+import { localeOf } from "@/lib/locale";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
@@ -43,7 +44,7 @@ export function CfopSheetDialog({
 
   const prepare = async () => {
     const { renderSheetCanvases } = await import("../lib/cfopSheetRender");
-    const date = new Date().toLocaleDateString(language === "vi" ? "vi-VN" : "en-US");
+    const date = new Date().toLocaleDateString(localeOf(language));
     const canvases = await renderSheetCanvases(pages, (index, count) => ({
       title: t("cfop.sheet.pageTitle", { family: familyLabel }),
       brand: t("nav.brand"),

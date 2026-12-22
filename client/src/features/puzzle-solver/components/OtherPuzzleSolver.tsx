@@ -1,4 +1,5 @@
 import { copyText } from "@/lib/copyText";
+import { MoveChip, moveStateAt } from "@/components/common/MoveChip";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { SolutionStage } from "./SolutionStage";
@@ -23,7 +24,6 @@ import { SolverSolutionSidebar } from "@/features/solver/components/SolverSoluti
 import { useSolverPlayback } from "@/features/solver/lib/useSolverPlayback";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { generateTimerScramble } from "@/lib/timerEvents";
-import { cn } from "@/lib/utils";
 import {
   OTHER_PUZZLES,
   PuzzleSolveError,
@@ -420,19 +420,9 @@ export function OtherPuzzleSolver({
                           const position = offset + index + 1;
                           return (
                             <li key={index}>
-                              <button
-                                type="button"
-                                aria-current={cursor === position || undefined}
-                                onClick={() => playback.selectCursor(position, "seek")}
-                                className={cn(
-                                  "rounded-full px-3 py-1.5 font-mono text-sm transition",
-                                  cursor === position
-                                    ? "bg-ink text-canvas"
-                                    : "bg-surface-2 text-ink hover:bg-surface-3"
-                                )}
-                              >
+                              <MoveChip state={moveStateAt(position, cursor)} onClick={() => playback.selectCursor(position, "seek")}>
                                 {move}
-                              </button>
+                              </MoveChip>
                             </li>
                           );
                         })}

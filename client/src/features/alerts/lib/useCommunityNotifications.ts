@@ -43,6 +43,7 @@ export function useCommunityNotifications(accountId: number | null, open: boolea
     unread: unreadCount,
     loading: list.isLoading && open && signedIn,
     failed: list.isError,
+    retry: () => void list.refetch(),
     markAllRead,
   };
 }

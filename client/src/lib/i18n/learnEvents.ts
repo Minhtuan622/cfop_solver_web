@@ -39,7 +39,7 @@ const LESSONS: Record<string, Lesson> = {
   },
   "oh-ll": {
     title: ["OLL và PLL cho OH", "OLL and PLL for OH"],
-    summary: ["Chọn công thức chỉ dùng R, U, F; tra thư viện OH cho các case còn lại.", "Pick algorithms using only R, U, F; look up OH versions for the rest."],
+    summary: ["Chọn công thức chỉ dùng R, U, F; tra thư viện OH cho các trường hợp còn lại.", "Pick algorithms using only R, U, F; look up OH versions for the rest."],
     steps: [
       ["Bắt đầu với OLL hai bước và PLL hai bước của 3×3, rồi thay dần bằng OLL và PLL đầy đủ khi tay đã quen.", "Start with the two-look OLL and PLL of the 3×3 and replace them with full OLL and PLL as your hands get used to it."],
       ["T-perm và Jb-perm chỉ dùng R, U, F nên rất hợp một tay. Sune cũng vậy.", "The T-perm and the Jb-perm use only R, U and F, so they suit one hand well. So does Sune."],
@@ -304,7 +304,7 @@ const LESSONS: Record<string, Lesson> = {
     title: ["Bước 1: EO (định hướng cạnh)", "Step 1: EO (edge orientation)"],
     summary: ["Làm mọi cạnh đúng hướng theo một trục để rút gọn bài toán.", "Orient every edge relative to one axis to reduce the problem."],
     steps: [
-      ["Chọn một trục (ví dụ F/B). Một cạnh là 'tốt' hay 'xấu' tuỳ theo việc nó có cần nước F hoặc B để đưa về đúng hướng hay không; số cạnh xấu luôn chẵn.", "Pick an axis (for example F/B). An edge is 'good' or 'bad' depending on whether it needs an F or B move to be put right; the number of bad edges is always even."],
+      ["Chọn một trục (ví dụ F/B). Một cạnh là 'tốt' hay 'xấu' tùy theo việc nó có cần nước F hoặc B để đưa về đúng hướng hay không; số cạnh xấu luôn chẵn.", "Pick an axis (for example F/B). An edge is 'good' or 'bad' depending on whether it needs an F or B move to be put right; the number of bad edges is always even."],
       ["EO tìm một chuỗi ngắn (thường khoảng 4 đến 6 nước) làm mọi cạnh tốt. Sau EO, các nước U, D, R, L giữ nguyên hướng cạnh.", "EO finds a short sequence (usually about 4 to 6 moves) that makes every edge good. After EO, U, D, R and L moves keep the edge orientation."],
       ["Thử EO trên cả ba trục và cả scramble nghịch đảo (NISS, bài sau) rồi chọn bản cho nhiều khả năng đi tiếp nhất.", "Try EO on all three axes and on the inverse scramble (NISS, a later lesson) and pick the one that leads on best."],
     ],
@@ -781,7 +781,7 @@ const TRACKS: Record<string, { label: WordPair; title: WordPair; subtitle: WordP
 };
 
 const MILESTONES: Record<string, WordPair> = {
-  ohBasic: ["5 lần giải 3×3 OH liên tiếp dưới 2 phút (ở Bấm giờ)", "5 consecutive 3×3 OH solves under 2 minutes (in the Timer)"],
+  ohBasic: ["5 lượt giải 3×3 OH liên tiếp dưới 2 phút (ở Bấm giờ)", "5 consecutive 3×3 OH solves under 2 minutes (in the Timer)"],
   ohSpeed: ["Ao5 3×3 OH dưới 60 giây (ở Bấm giờ)", "3×3 OH average of 5 under 60 seconds (in the Timer)"],
   bfBasic: ["Ít nhất 3 lượt 3×3 BLD thành công trong 10 lượt gần nhất (ở Bấm giờ)", "At least 3 successful 3×3 BLD attempts in your last 10 (in the Timer)"],
   bfSpeed: ["Một lượt 3×3 BLD thành công dưới 3 phút (ở Bấm giờ)", "One successful 3×3 BLD attempt under 3 minutes (in the Timer)"],
@@ -789,17 +789,17 @@ const MILESTONES: Record<string, WordPair> = {
   bf4Speed: ["Một lượt 4×4 BLD thành công dưới 15 phút (ở Bấm giờ)", "One successful 4×4 BLD attempt under 15 minutes (in the Timer)"],
   bf5Basic: ["Ít nhất 1 lượt 5×5 BLD thành công trong 10 lượt gần nhất (ở Bấm giờ)", "At least 1 successful 5×5 BLD attempt in your last 10 (in the Timer)"],
   bf5Speed: ["Một lượt 5×5 BLD thành công dưới 30 phút (ở Bấm giờ)", "One successful 5×5 BLD attempt under 30 minutes (in the Timer)"],
-  pyBasic: ["5 lần giải Pyraminx liên tiếp dưới 90 giây (ở Bấm giờ)", "5 consecutive Pyraminx solves under 90 seconds (in the Timer)"],
+  pyBasic: ["5 lượt giải Pyraminx liên tiếp dưới 90 giây (ở Bấm giờ)", "5 consecutive Pyraminx solves under 90 seconds (in the Timer)"],
   pySpeed: ["Ao5 Pyraminx dưới 10 giây (ở Bấm giờ)", "Pyraminx average of 5 under 10 seconds (in the Timer)"],
-  skBasic: ["5 lần giải Skewb liên tiếp dưới 90 giây (ở Bấm giờ)", "5 consecutive Skewb solves under 90 seconds (in the Timer)"],
+  skBasic: ["5 lượt giải Skewb liên tiếp dưới 90 giây (ở Bấm giờ)", "5 consecutive Skewb solves under 90 seconds (in the Timer)"],
   skSpeed: ["Ao5 Skewb dưới 15 giây (ở Bấm giờ)", "Skewb average of 5 under 15 seconds (in the Timer)"],
-  mxBasic: ["3 lần giải Megaminx liên tiếp dưới 10 phút (ở Bấm giờ)", "3 consecutive Megaminx solves under 10 minutes (in the Timer)"],
+  mxBasic: ["3 lượt giải Megaminx liên tiếp dưới 10 phút (ở Bấm giờ)", "3 consecutive Megaminx solves under 10 minutes (in the Timer)"],
   mxSpeed: ["Ao5 Megaminx dưới 2 phút (ở Bấm giờ)", "Megaminx average of 5 under 2 minutes (in the Timer)"],
-  ftBasic: ["3 lần giải FTO liên tiếp dưới 10 phút (ở Bấm giờ)", "3 consecutive FTO solves under 10 minutes (in the Timer)"],
+  ftBasic: ["3 lượt giải FTO liên tiếp dưới 10 phút (ở Bấm giờ)", "3 consecutive FTO solves under 10 minutes (in the Timer)"],
   ftSpeed: ["Ao5 FTO dưới 90 giây (ở Bấm giờ)", "FTO average of 5 under 90 seconds (in the Timer)"],
-  sqBasic: ["3 lần giải Square-1 liên tiếp dưới 10 phút (ở Bấm giờ)", "3 consecutive Square-1 solves under 10 minutes (in the Timer)"],
+  sqBasic: ["3 lượt giải Square-1 liên tiếp dưới 10 phút (ở Bấm giờ)", "3 consecutive Square-1 solves under 10 minutes (in the Timer)"],
   sqSpeed: ["Ao5 Square-1 dưới 60 giây (ở Bấm giờ)", "Square-1 average of 5 under 60 seconds (in the Timer)"],
-  ckBasic: ["5 lần giải Clock liên tiếp dưới 2 phút (ở Bấm giờ)", "5 consecutive Clock solves under 2 minutes (in the Timer)"],
+  ckBasic: ["5 lượt giải Clock liên tiếp dưới 2 phút (ở Bấm giờ)", "5 consecutive Clock solves under 2 minutes (in the Timer)"],
   ckSpeed: ["Ao5 Clock dưới 20 giây (ở Bấm giờ)", "Clock average of 5 under 20 seconds (in the Timer)"],
 };
 

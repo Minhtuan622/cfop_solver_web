@@ -1,4 +1,5 @@
 import { copyText } from "@/lib/copyText";
+import { localeOf } from "@/lib/locale";
 import { toast } from "sonner";
 import { useMemo } from "react";
 import { Copy, Pencil, Play, Trash2, BarChart3 } from "@/components/ui/Icon";
@@ -10,6 +11,7 @@ import type { AveragesAt } from "../lib/averagesAt";
 import { normalizeTimerEventId, timerEventLabel } from "@/lib/timerEvents";
 import { cn } from "@/lib/utils";
 import { recognitionOf, recognitionPeers, summarizeRecognition } from "../lib/recognitionSummary";
+import { Badge } from "@/components/ui/Badge";
 
 const PHASE_COLOR: Record<string, string> = {
   Cross: "var(--phase-cross)",
@@ -45,7 +47,7 @@ export function HistorySolveDetail({
   behindPb?: number | null;
 }) {
   const { language, t } = useLanguage();
-  const when = new Date(item.createdAt).toLocaleString(language === "vi" ? "vi-VN" : "en-US", {
+  const when = new Date(item.createdAt).toLocaleString(localeOf(language), {
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
@@ -127,9 +129,9 @@ export function HistorySolveDetail({
       {item.tags.length ? (
         <div className="mt-3 flex flex-wrap gap-1">
           {item.tags.map(tag => (
-            <span key={tag} className="inline-flex items-center rounded-full bg-surface-3 px-2 py-0.5 text-xs font-semibold leading-none text-ink">
+            <Badge key={tag} tone="strong">
               {tag}
-            </span>
+            </Badge>
           ))}
         </div>
       ) : null}

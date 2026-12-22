@@ -1,6 +1,7 @@
 import { useLanguage } from "@/contexts/LanguageContext";
 import { LoadingNote } from "@/components/ui/StudioFeedback";
 import { Suspense, lazy } from "react";
+import { wcaLettersToStudio } from "@/lib/scrambleOrientation";
 
 const CubeGuide3D = lazy(() =>
   import("@/features/puzzle-3d/components/CubeGuide3D").then(module => ({
@@ -23,6 +24,7 @@ export function Cube3DGuide({
   orbitKeys = false,
   fitStage = false,
   bare = false,
+  whiteTop = false,
 }: {
   state: string;
   previousState?: string;
@@ -42,6 +44,8 @@ export function Cube3DGuide({
   fitStage?: boolean;
   /** Không vẽ khung riêng: trang đã có thẻ bọc ngoài. */
   bare?: boolean;
+  /** Khối dựng từ nước viết theo cách cầm scramble: vẽ U trắng, F xanh. */
+  whiteTop?: boolean;
 }) {
   const { t } = useLanguage();
   return (
@@ -60,8 +64,8 @@ export function Cube3DGuide({
             }
           >
             <CubeGuide3D
-              state={state}
-              previousState={previousState}
+              state={whiteTop ? wcaLettersToStudio(state) : state}
+              previousState={whiteTop && previousState ? wcaLettersToStudio(previousState) : previousState}
               move={move}
               transition={transition}
               turnDurationMs={turnDurationMs}

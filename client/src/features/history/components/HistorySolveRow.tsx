@@ -1,3 +1,4 @@
+import { localeOf } from "@/lib/locale";
 import { useRef } from "react";
 import { SolveActionsMenu } from "@/components/common/SolveActionsMenu";
 import { Badge, PenaltyBadge } from "@/components/ui/Badge";
@@ -40,7 +41,7 @@ export function HistorySolveRow({
 }) {
   const { language, t } = useLanguage();
   const shift = useRef(false);
-  const clock = new Date(item.createdAt).toLocaleTimeString(language === "vi" ? "vi-VN" : "en-US", {
+  const clock = new Date(item.createdAt).toLocaleTimeString(localeOf(language), {
     hour: "2-digit",
     minute: "2-digit",
   });

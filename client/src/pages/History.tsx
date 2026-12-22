@@ -1,4 +1,5 @@
 import { copyText } from "@/lib/copyText";
+import { localeOf } from "@/lib/locale";
 import { toast } from "sonner";
 import { SOLVE_HISTORY_RESTORED_EVENT } from "@/lib/solveHistoryEvents";
 import { Copy, Download, FileDown, FileUp, Flag, Layers, Tag, Trash2 } from "@/components/ui/Icon";
@@ -85,7 +86,7 @@ const HISTORY_DESK_DEFAULT: readonly DeskColumn[] = [
 
 export default function History() {
   const { language, t } = useLanguage();
-  const numberLocale = language === "vi" ? "vi-VN" : "en-US";
+  const numberLocale = localeOf(language);
   const [entries, setEntries] = useState<SolveHistoryEntry[]>(() =>
     readSolveHistory()
   );
@@ -201,7 +202,7 @@ export default function History() {
     const now = Date.now();
     if (isSameDay(time, now)) return t("history.today");
     if (isSameDay(time, now - 86_400_000)) return t("history.yesterday");
-    return new Date(time).toLocaleDateString(language === "vi" ? "vi-VN" : "en-US", {
+    return new Date(time).toLocaleDateString(localeOf(language), {
       day: "2-digit",
       month: "2-digit",
       year: "numeric",
@@ -407,7 +408,7 @@ export default function History() {
       behindPb={activeBehindPb}
     />
   ) : (
-    <p className="mb-0 text-sm text-muted">{t("history.detail.empty")}</p>
+    <EmptyState compact title={t("history.detail.empty")} />
   );
 
   const summaryBlock = (

@@ -1,3 +1,4 @@
+import { localeOf } from "@/lib/locale";
 import type { PageLayoutOptions } from "@/components/common/PageOptions";
 import { StatusFeedback } from "@/components/ui/StudioFeedback";
 import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
@@ -81,7 +82,7 @@ const PROFILE_DESK_DEFAULT: readonly DeskColumn[] = [
 
 export default function Profile() {
   const { language, t } = useLanguage();
-  const locale = language === "vi" ? "vi-VN" : "en-US";
+  const locale = localeOf(language);
   const queryClient = useQueryClient();
   const trpc = useTRPC();
   const accountQuery = useQuery(trpc.cfopAccount.me.queryOptions(undefined, {
@@ -377,8 +378,8 @@ export default function Profile() {
         ["following", social.counts.following],
         ["friends", social.counts.friends],
       ] as const).map(([key, value]) => (
-        <div key={key} className="flex min-w-0 flex-col-reverse gap-0.5">
-          <dt className="truncate text-xs text-muted">{t(`community.profile.${key}`)}</dt>
+        <div key={key} className="flex min-w-0 flex-col-reverse justify-end gap-0.5">
+          <dt className="text-xs leading-tight text-muted">{t(`community.profile.${key}`)}</dt>
           <dd className="m-0 font-display text-xl font-bold tabular-nums text-ink">{value}</dd>
         </div>
       ))}

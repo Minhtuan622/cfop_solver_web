@@ -7,6 +7,7 @@ import { useMediaQuery } from "@/lib/useMediaQuery";
 import { flagEmoji } from "@/features/wca/lib/wcaCalendar";
 import type { WcaLiveAttempt, WcaLiveRoundResults, WcaLiveRow } from "@shared/wcaLive";
 import { countryName, LIVE_VISIBLE_ROWS, liveStats, rankTone, recordClass, type LiveStat } from "../lib/liveTable";
+import { EmptyState } from "@/components/ui/StudioFeedback";
 
 // Column layout follows WCA Live's round table: # · Name · Country · 1–5 · Average · Best.
 // Phones keep # · Name · stats and open a sheet with the attempts on tap.
@@ -45,7 +46,7 @@ export function ResultsTable({ data, eventId }: Props) {
   const [showAll, setShowAll] = useState(false);
   const [selected, setSelected] = useState<WcaLiveRow | null>(null);
   const { rows, attemptCount } = data;
-  if (rows.length === 0) return <p className="m-0 text-sm text-muted">{t("live.empty")}</p>;
+  if (rows.length === 0) return <EmptyState compact title={t("live.empty")} />;
 
   const stats = liveStats(attemptCount, data.sortBy, eventId);
   const visible = showAll ? rows : rows.slice(0, LIVE_VISIBLE_ROWS);

@@ -546,3 +546,39 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Bấm giờ và trang Giải Rubik tải ít hơn khi mở (Bấm giờ bớt khoảng 60 KB nén).
 - Bấm giờ: sau khi bấm một nút bằng chuột, phím cách vẫn khởi động đồng hồ thay vì bấm lại nút đó. Đi bằng phím Tab thì phím cách vẫn bấm nút như cũ.
 - Bảng tùy chọn và các bảng trượt: đóng bằng bàn phím thì focus quay về đúng nút đã mở bảng, không nhảy về đầu trang.
+
+## Đợt 136 (22/12)
+
+- Các chỗ báo "chưa có dữ liệu" trong danh sách và thẻ (phòng thi, bảng xếp hạng, WCA, bấm giờ, kết quả, chuông báo…) dùng chung một kiểu màn trống: chữ canh giữa, có câu nói bước tiếp theo khi cần.
+- Biểu đồ ở trang Bấm giờ khi chưa có dữ liệu ghi câu dễ hiểu thay cho "CHỜ DỮ LIỆU ĐÃ LỌC".
+
+## Đợt 140 (22/12)
+
+- Tải lỗi ở các trang giải WCA, hồ sơ người chơi, lịch thi, kết quả, scramble, trang quản trị và chuông báo đều có nút "Thử lại", không phải tải lại cả trang.
+
+## Đợt 139 (#463, 22/12)
+- Ngày, giờ và số theo đúng ngôn ngữ đang chọn trên web (trước vài chỗ theo ngôn ngữ của máy), bản tiếng Anh dùng một kiểu viết ngày.
+
+## Đợt 143 (22/12)
+- Rubik ảo (kể cả giải có giờ), Hoa văn, khối xem thử FMC và khối luyện ghi nhớ BLD cầm U trắng, F xanh lá như lúc scramble (trước đó vàng ở trên).
+
+## Đợt 141 (22/12)
+- Trang chủ: trên điện thoại nhỏ và máy tính bảng ngang, chữ trong các ô không còn bị cắt.
+
+## Đợt 153 (22/12)
+- Hồ sơ trên màn hẹp (320px): nhãn "Người theo dõi", "Đang theo dõi" hiện đủ; nút liên kết WCA xuống hàng để chữ không bị ép.
+
+## Đợt 145 (22/12)
+- Chữ tiếng Việt thống nhất hơn: "lượt giải", "loại khối", "trường hợp", "Bấm giờ" (thay "Timer"), một cách viết dấu (xóa, hủy, khóa, tùy).
+- Rút gọn vài câu giải thích khó hiểu; chữ gợi ý trong ô tìm kiếm và ô nhập không còn bị cắt ở màn 320px.
+
+## Đợt 147 (22/12)
+- Nút phát lời giải giống nhau ở trang Giải Rubik và Hoa văn: Về đầu, Lùi, Phát, Tiến, rồi một nút đổi tốc độ 0.5×, 1×, 2× (thay thanh kéo và hàng nút; điện thoại cũng đổi được tốc độ).
+- Dãy nước đi tô giống nhau mọi nơi: nước đã làm nền xanh, nước đang chạy nền đậm.
+
+## Đợt 151 (22/12)
+- Khối 3D ở trang Giải Rubik, khối scramble và xem lại dùng cùng bộ màu với Rubik ảo và khối 2D (trước là màu chói của thư viện dựng khối).
+
+## Đợt 144 (22/12)
+
+- Nhãn trạng thái (đang diễn ra, đã huỷ, mới, đã thuộc, phạt…) và ô số liệu ở hồ sơ WCA, phân tích video dùng chung một component, cùng một cỡ ở mọi trang.

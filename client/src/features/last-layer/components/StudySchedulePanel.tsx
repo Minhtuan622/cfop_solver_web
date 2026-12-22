@@ -1,3 +1,4 @@
+import { localeOf } from "@/lib/locale";
 import { Sparkles, TimerReset } from "@/components/ui/Icon";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { WeeklyReviewDay } from "../lib/lastLayerStudy";
@@ -9,6 +10,7 @@ import { useState } from "react";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { reviewStreak } from "@/features/case-study/reviewStreak";
 import { DAILY_GOAL_CHOICES } from "@/features/case-study/dailyGoal";
+import { Badge } from "@/components/ui/Badge";
 
 export type StudySchedulePanelProps = {
   schedule: WeeklyReviewDay[];
@@ -49,7 +51,7 @@ export function StudySchedulePanel({
   const phone = useMediaQuery(
     "(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)"
   );
-  const locale = language === "vi" ? "vi-VN" : "en-US";
+  const locale = localeOf(language);
 
   return (
     <aside
@@ -67,14 +69,14 @@ export function StudySchedulePanel({
             </h2>
           </div>
           {phone ? null : (
-            <span className="inline-flex items-center rounded-full bg-surface-3 px-2.5 py-1 text-xs font-semibold text-ink">
+            <Badge tone="strong">
               {totalDue} {t("study.due")}
-            </span>
+            </Badge>
           )}
           {streak > 1 ? (
-            <span className="inline-flex items-center rounded-full bg-success-soft px-2.5 py-1 text-xs font-semibold text-success">
+            <Badge tone="success">
               {t("study.streak", { days: streak })}
-            </span>
+            </Badge>
           ) : null}
         </div>
 

@@ -19,6 +19,8 @@ import {
   formatLabels,
 } from "../lib/competitionPresentation";
 import { formatDate, playerScoreLabel } from "../lib/leaderboardFormat";
+import { EmptyState } from "@/components/ui/StudioFeedback";
+import { Badge } from "@/components/ui/Badge";
 
 export function PlayerHistory({ accountId }: { accountId: number }) {
   const { language, t } = useLanguage();
@@ -95,12 +97,7 @@ export function PlayerHistory({ accountId }: { accountId: number }) {
       </div>
       ) : null}
       {history.length === 0 ? (
-        <StatusFeedback
-          tone="secondary"
-          title={t("competition.player.emptyTitle")}
-        >
-          {t("competition.player.emptyDetail")}
-        </StatusFeedback>
+        <EmptyState title={t("competition.player.emptyTitle")} description={t("competition.player.emptyDetail")} />
       ) : (
         <div className="flex flex-col gap-3 sm:gap-6">
           {visibleHistory.map(entry => {
@@ -118,14 +115,14 @@ export function PlayerHistory({ accountId }: { accountId: number }) {
                   date: formatDate(entry.room.updatedAt, language),
                 })}
                 actions={
-                  <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold leading-none tracking-wide bg-surface-3 text-ink">
+                  <Badge tone="strong" className="gap-1">
                     {entry.myRank
                       ? t("competition.player.rankSuffix", {
                           rank: entry.myRank,
                           total: entry.standings.length,
                         })
                       : t("competition.player.unranked")}
-                  </span>
+                  </Badge>
                 }
               >
                 <p className="mb-4 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
@@ -193,9 +190,7 @@ export function PlayerHistory({ accountId }: { accountId: number }) {
                         </table>
                       </div>
                     ) : (
-                      <p className="text-muted">
-                        {t("competition.player.noResults")}
-                      </p>
+                      <EmptyState compact title={t("competition.player.noResults")} />
                     )}
                   </div>
                   <div className="col-span-12 xl:col-span-5">

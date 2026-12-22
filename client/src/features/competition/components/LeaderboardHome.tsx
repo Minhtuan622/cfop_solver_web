@@ -22,6 +22,7 @@ import {
   type CompetitionPeriod,
 } from "./CompetitionLeaderboardFilters";
 import { LeaderboardTable } from "./LeaderboardTable";
+import { EmptyState } from "@/components/ui/StudioFeedback";
 
 export function LeaderboardHome() {
   const { language, t } = useLanguage();
@@ -74,7 +75,7 @@ export function LeaderboardHome() {
                 </div>
               </section>
             ) : (
-              <p className="mb-3 mt-0 text-sm text-muted">{t("competition.myRank.none")}</p>
+              <EmptyState compact title={t("competition.myRank.none")} />
             )
           ) : null}
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -105,12 +106,7 @@ export function LeaderboardHome() {
           ) : players.length ? (
             <LeaderboardTable players={players} myAccountId={account?.id} />
           ) : (
-            <StatusFeedback
-              tone="plain"
-              title={t("competition.emptyTitle")}
-            >
-              {t("competition.emptyDetail")}
-            </StatusFeedback>
+            <EmptyState compact title={t("competition.emptyTitle")} description={t("competition.emptyDetail")} />
           )}
         </section>
         <div className="grid items-start gap-4 md:grid-cols-2 lg:col-span-4 lg:grid-cols-1">
@@ -175,12 +171,7 @@ export function LeaderboardHome() {
                 ))}
               </div>
             ) : (
-              <StatusFeedback
-                tone="plain"
-                title={t("competition.myHistory.emptyTitle")}
-              >
-                {t("competition.myHistory.emptyDetail")}
-              </StatusFeedback>
+              <EmptyState compact title={t("competition.myHistory.emptyTitle")} description={t("competition.myHistory.emptyDetail")} />
             )}
             {account && historyQuery.data?.length ? (
               <Link

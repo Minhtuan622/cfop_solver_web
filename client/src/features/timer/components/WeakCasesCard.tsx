@@ -6,6 +6,8 @@ import { formatSolveTime, type SolveHistoryEntry } from "@/lib/solveHistory";
 import { normalizeTimerEventId } from "@/lib/timerEvents";
 import { queueWeakCasesForReview, weakCaseQueued } from "@/features/cfop/lib/weakCaseQueue";
 import { collectCaseSamples, detectWeakCases, WEAK_CASE_WINDOW, type WeakCase } from "../lib/weakCases";
+import { EmptyState } from "@/components/ui/StudioFeedback";
+import { Badge } from "@/components/ui/Badge";
 
 type State = { status: "loading" } | { status: "ready"; weak: WeakCase[]; analysed: number };
 
@@ -79,7 +81,7 @@ export function WeakCasesCard({ entries }: { entries: SolveHistoryEntry[] }) {
                     <span className="ml-2 text-xs text-muted">
                       {t("timer.weak.slower", { value: formatSolveTime(item.excessMs).replace(/^00:/, "") })}
                     </span>
-                    {isQueued ? <span className="ml-2 rounded-full bg-success-soft px-2 py-0.5 text-xs font-semibold text-success">{t("timer.weak.queued")}</span> : null}
+                    {isQueued ? <Badge tone="success" className="ml-2">{t("timer.weak.queued")}</Badge> : null}
                   </span>
                 </li>
               );
@@ -98,7 +100,7 @@ export function WeakCasesCard({ entries }: { entries: SolveHistoryEntry[] }) {
           <p className="mt-3 mb-0 text-xs text-muted">{t("timer.weak.method", { count: state.status === "ready" ? state.analysed : 0 })}</p>
         </>
       ) : (
-        <p className="mt-4 mb-0 text-sm text-muted">{t("timer.weak.none", { count: state.analysed })}</p>
+        <EmptyState compact title={t("timer.weak.none", { count: state.analysed })} />
       )}
     </section>
   );

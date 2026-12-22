@@ -16,6 +16,7 @@ import {
   type CompetitionInfo,
   type MyCompetitionDetail,
 } from "../lib/myCompetitions";
+import { EmptyState } from "@/components/ui/StudioFeedback";
 
 const linkClass = "inline-flex items-center gap-1.5 text-primary hover:underline";
 
@@ -189,7 +190,7 @@ export function Results({ detail }: { detail: MyCompetitionDetail }) {
     <section>
       <Heading>{t("wca.mine.results")}</Heading>
       {detail.results.length === 0 ? (
-        <p className="m-0 text-sm text-muted">{t("wca.mine.resultsEmpty")}</p>
+        <EmptyState compact title={t("wca.mine.resultsEmpty")} />
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[34rem] text-left text-sm">

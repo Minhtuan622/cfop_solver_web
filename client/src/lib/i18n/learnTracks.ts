@@ -51,9 +51,9 @@ export const learnTrackWords: Dictionary = {
     "Avoid parity, solve the 3×3 stage with CFOP, drill parity and build speed. Goal: Ao5 under 2 minutes.",
   ],
   "learn.milestone.lessons": ["Học hết các bài của chặng", "Finish every lesson of the stage"],
-  "learn.milestone.twoBasic": ["5 lần giải 2×2 liên tiếp dưới 60 giây (ở Bấm giờ)", "5 consecutive 2×2 solves under 60 seconds (in the Timer)"],
+  "learn.milestone.twoBasic": ["5 lượt giải 2×2 liên tiếp dưới 60 giây (ở Bấm giờ)", "5 consecutive 2×2 solves under 60 seconds (in the Timer)"],
   "learn.milestone.twoSpeed": ["Ao5 2×2 dưới 10 giây (ở Bấm giờ)", "2×2 average of 5 under 10 seconds (in the Timer)"],
-  "learn.milestone.fourBasic": ["3 lần giải 4×4 liên tiếp dưới 10 phút (ở Bấm giờ)", "3 consecutive 4×4 solves under 10 minutes (in the Timer)"],
+  "learn.milestone.fourBasic": ["3 lượt giải 4×4 liên tiếp dưới 10 phút (ở Bấm giờ)", "3 consecutive 4×4 solves under 10 minutes (in the Timer)"],
   "learn.milestone.fourSpeed": ["Ao5 4×4 dưới 2 phút (ở Bấm giờ)", "4×4 average of 5 under 2 minutes (in the Timer)"],
 
   "learn.action.solveTwo": ["Xem lời giải 2×2 mẫu", "See a sample 2×2 solution"],
@@ -259,7 +259,7 @@ export const learnTrackWords: Dictionary = {
   "learn.p4-centers.title": ["Bước 1: ghép tâm", "Step 1: build the centres"],
   "learn.p4-centers.summary": ["Ghép đủ bốn mảnh cùng màu cho mỗi mặt.", "Collect all four pieces of the same colour on every face."],
   "learn.p4-centers.step1": [
-    "Ghép hai tâm trước (ví dụ trắng và vàng), sau đó bốn tâm còn lại, mỗi lần một khối. Tầng ngoài có thể xoay tuỳ ý trong lúc này.",
+    "Ghép hai tâm trước (ví dụ trắng và vàng), sau đó bốn tâm còn lại, mỗi lần một khối. Tầng ngoài có thể xoay tùy ý trong lúc này.",
     "Build two centres first (for example white and yellow), then the other four, one block at a time. The outer layers may be turned freely for now.",
   ],
   "learn.p4-centers.step2": [

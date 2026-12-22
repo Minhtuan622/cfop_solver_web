@@ -1,3 +1,4 @@
+import { localeOf } from "@/lib/locale";
 import { ClipboardCheck, ImageDown, Play } from "@/components/ui/Icon";
 import { useEffect, useMemo, useState } from "react";
 import { CubeNet } from "@/components/common/CubeNet";
@@ -13,6 +14,7 @@ import { buttonClass } from "@/components/ui/Button";
 
 import { safeScrambleState } from "../lib/timerScrambleState";
 import { exportSolveImage } from "../lib/timerImageExport";
+import { Badge } from "@/components/ui/Badge";
 
 export function MetricDetailCard({
   entry,
@@ -80,7 +82,7 @@ export function MetricDetailCard({
               <strong className="text-lg">{formatSolveResult(entry)}</strong>
               <small className="block text-muted">
                 {new Date(entry.createdAt).toLocaleString(
-                  language === "vi" ? "vi-VN" : "en-US"
+                  localeOf(language)
                 )}
               </small>
             </div>
@@ -97,14 +99,14 @@ export function MetricDetailCard({
                 </span>
               )}
               {entry.source === "bluetooth" && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-info-soft px-2.5 py-1 text-xs font-semibold leading-none tracking-wide text-ink">
+                <Badge tone="info" className="gap-1">
                   BLE
-                </span>
+                </Badge>
               )}
               {entry.source === "smartcube" && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-info-soft px-2.5 py-1 text-xs font-semibold leading-none tracking-wide text-ink">
+                <Badge tone="info" className="gap-1">
                   CUBE
-                </span>
+                </Badge>
               )}
               {exclusion && (
                 <span

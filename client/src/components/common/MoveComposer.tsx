@@ -14,6 +14,7 @@ import {
 } from "@/lib/solutionNotation";
 import { DEFAULT_TIMER_EVENT, type TimerEventId } from "@/lib/timerEvents";
 import { cn } from "@/lib/utils";
+import { Badge } from "@/components/ui/Badge";
 
 const SUFFIX_LABEL: Record<string, string> = { "": "", "'": "′", "2": "2" };
 
@@ -183,9 +184,9 @@ export function MoveComposer({
       <div className="p-5 sm:p-6">
         <div className="flex items-center justify-between gap-4">
           <label className="mb-1.5 block text-sm font-medium text-ink mb-0">{label}</label>
-          <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold leading-none tracking-wide bg-surface-3 text-ink">
+          <Badge tone="strong" className="gap-1">
             {moves.length} moves
-          </span>
+          </Badge>
         </div>
         {notation.kind === "none" ? (
           <p className="m-0 mt-3 text-sm text-muted">{t("notation.unsupported")}</p>
