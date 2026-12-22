@@ -471,3 +471,8 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 ## Đợt 90 (22/12)
 
 - Trang Luyện ghi nhớ BLD: máy tính đưa tiêu đề sang cột trái nên thấy ngay bảng tô và nút "Tạo ghi nhớ 3-Style"; điện thoại bỏ tiêu đề lớn, nút chính nằm ngay dưới bảng tô.
+
+## Đợt 128 (22/12)
+
+- Điện thoại ngang: hộp cài đặt thông báo còn chỗ để bấm (bỏ dòng giải thích dài), trang 404 hiện đủ số và lời nhắn trên một màn.
+- Hồ sơ vận động viên và trang chi tiết dùng chung một bảng sáu số liệu.
