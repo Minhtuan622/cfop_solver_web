@@ -18,6 +18,7 @@ import {
   DialogTitle,
 } from "@/components/ui/StudioDialog";
 import type { RecentCubeState } from "../lib/recentStates";
+import { stateMessage } from "../lib/stateMessage";
 import { SolverDetails } from "./SolverDetails";
 import { SolverRecentStates } from "./SolverRecentStates";
 import type { SolverInputMode, SolverKind } from "./SolverToolbar";
@@ -211,8 +212,10 @@ export function SolverInputPanel({
                 }
               >
                 {stateValidation?.valid
-                  ? `✓ ${stateValidation.message}`
-                  : (stateValidation?.message ?? t("home.waitingValidation"))}
+                  ? `✓ ${stateMessage(stateValidation, t)}`
+                  : stateValidation
+                    ? stateMessage(stateValidation, t)
+                    : t("home.waitingValidation")}
               </StatusFeedback>
             </div>
           </>

@@ -5,6 +5,7 @@ export const commonWords: Dictionary = {
   "common.retry": ["Thử lại", "Try again"],
   "common.cancel": ["Hủy", "Cancel"],
   "common.loading": ["Đang tải…", "Loading…"],
+  "common.cubeNet": ["Hình trải của khối", "Cube net"],
   "common.search": ["Tìm kiếm", "Search"],
   "common.clearSearch": ["Xóa nội dung tìm", "Clear search"],
   "common.filters": ["Bộ lọc", "Filters"],

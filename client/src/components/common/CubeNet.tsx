@@ -1,3 +1,4 @@
+import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
 import { CUBE_COLORS } from "@/features/puzzle-3d/lib/cubeColors";
 
@@ -46,10 +47,11 @@ export function CubeNet({
   crossColor?: string;
   lastLayerOnly?: boolean;
 }) {
+  const { t } = useLanguage();
   const safeState = state.length === 54 ? state : SOLVED_STATE;
   return (
     <div
-      aria-label="Trạng thái khối dạng CubeNet"
+      aria-label={t("common.cubeNet")}
       className={cn("cube-net", compact && "cube-net--compact")}
     >
       {FACE_ORDER.map(face => (
