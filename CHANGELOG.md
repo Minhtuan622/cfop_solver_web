@@ -182,3 +182,11 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Bấm giờ: đang mở hộp chi tiết hay bảng Tùy chọn thì phím cách, Enter không còn khởi động đồng hồ ở phía sau.
 - Nút "COPY" trong Tùy chọn đổi thành "Chép scramble" và báo khi đã chép.
 - Chép scramble chạy được cả trong trình duyệt của Zalo, Facebook.
+
+## Đợt 50 (#PR, 22/12)
+- Bấm giờ: lượt giải lưu đúng scramble đang có lúc bắt đầu, kể cả khi scramble kế về giữa chừng; mở trang với 4x4, Megaminx hay chế độ luyện case không còn hiện nhầm scramble 3x3.
+- Multi-BLD: ô tốt nhất hiện số điểm thay vì 00.00; đổi số khối khi đang chờ lưu không làm nút Lưu mất tác dụng.
+- Sửa lượt: chỉ thêm ghi chú không còn làm đổi thời gian; sửa lời giải FMC thì PB và trung bình tính theo số nước mới.
+- Đang luyện case mà đổi giữa 3x3 và 3x3 OH thì lượt vẫn vào phiên luyện.
+- Smart cube không còn ghi lượt khi đang làm FMC; dùng cùng GAN Timer thì lưu giờ của đồng hồ.
+- Đang mở hộp thoại thì Alt+1/2/3, Alt+Z không còn sửa nhầm lượt mới nhất.

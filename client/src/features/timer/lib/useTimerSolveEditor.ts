@@ -1,10 +1,14 @@
 import { useState } from "react";
 import { validateEntrySolution } from "@/lib/entrySolution";
 import {
+  isFmcEntry,
   updateSolveHistory,
   type SolveHistoryEntry,
   type SolvePenalty,
 } from "@/lib/solveHistory";
+
+/** Cắt tới phần trăm giây như mọi chỗ khác trên trang, không làm tròn lên. */
+const baseSeconds = (ms: number) => (Math.floor(ms / 10) / 100).toFixed(2);
 
 export function useTimerSolveEditor({
   onSaved,
@@ -25,7 +29,7 @@ export function useTimerSolveEditor({
 
   const open = (entry: SolveHistoryEntry) => {
     setEditing(entry);
-    setEditSeconds((entry.elapsedMs / 1000).toFixed(2));
+    setEditSeconds(baseSeconds(entry.elapsedMs));
     setEditPenalty(entry.penalty);
     setEditSolution(entry.solution);
     setEditNote(entry.note);
@@ -48,7 +52,12 @@ export function useTimerSolveEditor({
     }
     onSaved(
       updateSolveHistory(editing.id, {
-        elapsedMs: Math.round(seconds * 1000),
+        // FMC: thống kê tính theo số nước (nước × 1000). Loại khác: không sửa ô thời gian thì giữ nguyên mili giây.
+        elapsedMs: isFmcEntry(editing)
+          ? validation.moveCount * 1000
+          : editSeconds === baseSeconds(editing.elapsedMs)
+            ? editing.elapsedMs
+            : Math.round(seconds * 1000),
         penalty: editPenalty,
         solution: validation.normalized,
         moves: validation.moveCount,

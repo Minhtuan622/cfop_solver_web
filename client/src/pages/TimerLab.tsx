@@ -167,10 +167,15 @@ export default function TimerLab() {
       timerLink?.eventId ??
       normalizeTimerEventId(readStoredValue("cfop-timer-event"))
   );
+  // Chỉ 3x3 thường mới có sẵn scramble ngay; loại khác chờ đúng scramble của nó.
+  const [needsScramble] = useState(() => {
+    const stored = readStoredValue("cfop-timer-practice");
+    return !timerLink && (eventId !== "333" || isPracticeKind(stored));
+  });
   const [scramble, setScramble] = useState(
-    () => timerLink?.scramble ?? randomThreeByThreeScramble()
+    () => timerLink?.scramble ?? (needsScramble ? "" : randomThreeByThreeScramble())
   );
-  const [scrambleLoading, setScrambleLoading] = useState(false);
+  const [scrambleLoading, setScrambleLoading] = useState(needsScramble);
   const [scrambleError, setScrambleError] = useState("");
   const [entries, setEntries] = useState<SolveHistoryEntry[]>(() =>
     readSolveHistory()
@@ -216,7 +221,7 @@ export default function TimerLab() {
   const [multiBlindSolved, setMultiBlindSolved] = useState(0);
   const [multiBlindScrambles, setMultiBlindScrambles] = useState<string[]>([]);
   const [pendingMultiBlind, setPendingMultiBlind] =
-    useState<TimerCompletion | null>(null);
+    useState<(TimerCompletion & { scrambles: string[] }) | null>(null);
   const [tagFilter, setTagFilter] = useState("all");
   const [noteQuery, setNoteQuery] = useState("");
   const { openReplay, openAnalysis, dialogs: replayDialogs } = useSolveReplay();
@@ -229,6 +234,8 @@ export default function TimerLab() {
   const [deleteTarget, setDeleteTarget] = useState<SolveHistoryEntry | null>(null);
   const scrambleRequest = useRef(0);
 
+  // Scramble của lượt đang giải: chốt lúc bắt đầu, vì scramble kế có thể về giữa chừng.
+  const attemptRef = useRef<{ scramble: string; draw: PracticeDraw | null } | null>(null);
   const [timerRunning, setTimerRunning] = useState(false);
   const [timerMode, setTimerMode] = useState<"ready" | "inspection" | "running" | "completed">("ready");
   useWakeLock(keepAwake && (timerMode === "inspection" || timerMode === "running"));
@@ -330,7 +337,7 @@ export default function TimerLab() {
   );
 
   const metric = (value: number | null | undefined) =>
-    value === undefined ? "—" : value === null ? "DNF" : isFmc ? fmcValueLabel(value) : formatSolveTime(value);
+    value === undefined ? "—" : value === null ? "DNF" : isMultiBlind ? t("timer.points", { score: value }) : isFmc ? fmcValueLabel(value) : formatSolveTime(value);
   const recordLabel = (record: PersonalRecord) =>
     record.key === "single" ? "PB SINGLE" : record.key.toUpperCase();
   // Lượt thứ 100, 1.000... thì chúc mừng một câu; tính trên mọi nội dung đang lưu ở máy này.
@@ -422,18 +429,21 @@ export default function TimerLab() {
     setTimerVersion(value => value + 1);
     setMoreOpen(false);
   };
+  const openPracticeSession = (selection: PracticeSelection, forEvent: TimerEventId) => {
+    const name = t(`timer.practice.kind.${selection}`).replace(/^Luyện |^Practise /, "").replace(/ \(.*\)$/, "");
+    const label = `${language === "vi" ? "Luyện" : "Practice"} ${name}`;
+    const existing = sessionsForEvent(readSessions(), forEvent).find(session => session.kind === "practice" && session.name === label);
+    const session = existing ?? createSession({ name: label, eventId: forEvent, kind: "practice" });
+    if (!existing) setAllSessions(readSessions());
+    chooseSession(session.id, forEvent);
+  };
   const choosePractice = (selection: PracticeSelection) => {
     setPracticeKind(selection);
     writeStoredValue("cfop-timer-practice", selection);
     if (selection === "standard") {
       chooseSession(DEFAULT_SESSION_ID);
     } else {
-      const name = t(`timer.practice.kind.${selection}`).replace(/^Luyện |^Practise /, "").replace(/ \(.*\)$/, "");
-      const label = `${language === "vi" ? "Luyện" : "Practice"} ${name}`;
-      const existing = eventSessions.find(session => session.kind === "practice" && session.name === label);
-      const session = existing ?? createSession({ name: label, eventId, kind: "practice" });
-      if (!existing) setAllSessions(readSessions());
-      chooseSession(session.id);
+      openPracticeSession(selection, eventId);
     }
     void nextScramble(true, eventId, selection);
   };
@@ -441,6 +451,8 @@ export default function TimerLab() {
     setEventId(nextEventId);
     writeStoredValue("cfop-timer-event", nextEventId);
     setSessionId(readStoredValue(`cfop-timer-session-${nextEventId}`) ?? DEFAULT_SESSION_ID);
+    // Đang luyện case mà đổi giữa 3x3 và OH thì lượt luyện vẫn vào phiên luyện, không lẫn vào phiên thường.
+    if (practiceKind !== "standard" && (nextEventId === "333" || nextEventId === "333oh")) openPracticeSession(practiceKind, nextEventId);
     setPendingMultiBlind(null);
     setMultiBlindScrambles([]);
     setSelectedMetric(null);
@@ -452,6 +464,15 @@ export default function TimerLab() {
   const bleTimer =
     !isMultiBlind && bluetooth.status === "connected" ? bluetooth.timer : null;
   const bleSolveRef = useRef<{ at: number; ms: number } | null>(null);
+  const pendingCubeRef = useRef<{ save: (ms?: number) => void; timeout: number } | null>(null);
+  const flushPendingCube = (ms?: number) => {
+    const pending = pendingCubeRef.current;
+    if (!pending) return false;
+    pendingCubeRef.current = null;
+    window.clearTimeout(pending.timeout);
+    pending.save(ms);
+    return true;
+  };
   useEffect(() => {
     const timer = bluetooth.timer;
     if (!timer) return;
@@ -459,35 +480,43 @@ export default function TimerLab() {
       const ms = (event as CustomEvent<{ currentTime?: number }>).detail
         ?.currentTime;
       if (typeof ms === "number" && Number.isFinite(ms) && ms > 0) {
-        bleSolveRef.current = { at: Date.now(), ms };
+        // Đã ghép vào lượt của khối đang chờ thì không để lượt sau dùng lại.
+        bleSolveRef.current = flushPendingCube(ms) ? null : { at: Date.now(), ms };
       }
     };
     timer.addEventListener("stop", onStop);
     return () => timer.removeEventListener("stop", onStop);
   }, [bluetooth.timer]);
   const smartCube = useSmartCube({
-    enabled: isThreeByThree && !isMultiBlind,
+    enabled: isThreeByThree && !isMultiBlind && !isFmc,
     targetScramble: scramble,
     onSolveComplete: ({ elapsedMs, moves, moveTimes, phaseSplits }) => {
+      const solve = {
+        elapsedMs,
+        inspectionMs: 0,
+        automaticPenalty: "none" as const,
+        phaseSplits: phaseSplits ?? [],
+        moves: moves?.length ?? 0,
+        solution: moves?.join(" ") ?? "",
+        moveTimes,
+      };
       const stop = bleSolveRef.current;
-      const finalMs =
-        stop && Date.now() - stop.at < 5_000 ? stop.ms : elapsedMs;
-      recordSolve(
-        {
-          elapsedMs: finalMs,
-          inspectionMs: 0,
-          automaticPenalty: "none",
-          phaseSplits: phaseSplits ?? [],
-          moves: moves?.length ?? 0,
-          solution: moves?.join(" ") ?? "",
-          moveTimes,
-        },
-        "smartcube"
-      );
+      if (stop && Date.now() - stop.at < 5_000) {
+        recordSolveRef.current({ ...solve, elapsedMs: stop.ms }, "smartcube");
+      } else if (bluetooth.status === "connected") {
+        // Khối xong trước khi tay chạm đồng hồ: chờ đồng hồ dừng rồi mới lưu, quá 5 giây thì lấy giờ của khối.
+        pendingCubeRef.current = {
+          save: ms => recordSolveRef.current({ ...solve, elapsedMs: ms ?? elapsedMs }, "smartcube"),
+          timeout: window.setTimeout(() => flushPendingCube(), 5_000),
+        };
+      } else {
+        recordSolveRef.current(solve, "smartcube");
+      }
     },
   });
+  const recordSolveRef = useRef<(completion: Parameters<typeof recordSolve>[0], source: SolveSource) => void>(() => {});
   const smartCubeActive =
-    isThreeByThree && !isMultiBlind && smartCube.status === "connected";
+    isThreeByThree && !isMultiBlind && !isFmc && smartCube.status === "connected";
   const recordSolve = (
     completion: TimerCompletion & {
       moves?: number;
@@ -496,23 +525,26 @@ export default function TimerLab() {
     },
     source: SolveSource = "manual"
   ) => {
+    const captured = attemptRef.current;
+    attemptRef.current = null;
     if (isMultiBlind) {
-      setPendingMultiBlind(completion);
+      setPendingMultiBlind({ ...completion, scrambles: multiBlindScrambles });
       setMultiBlindSolved(0);
       return;
     }
+    const attempt = (source === "manual" && captured) || { scramble, draw: practiceDraw };
     const item = addSolveHistory({
       elapsedMs: completion.elapsedMs,
       inspectionMs: completion.inspectionMs,
       penalty: completion.automaticPenalty,
       phaseSplits: completion.phaseSplits,
-      input: scramble,
+      input: attempt.scramble,
       inputKind: "scramble",
       moves: completion.moves ?? 0,
       ...(completion.solution
         ? { solution: completion.solution, moveTimes: completion.moveTimes }
         : {}),
-      tags: practiceDraw && practiceKind !== "standard" && practiceEvent ? [practiceTag(practiceDraw)] : [],
+      tags: attempt.draw && practiceKind !== "standard" && practiceEvent ? [practiceTag(attempt.draw)] : [],
       eventId,
       source,
       ...(activeSessionId !== DEFAULT_SESSION_ID ? { sessionId: activeSessionId } : {}),
@@ -525,6 +557,7 @@ export default function TimerLab() {
     setEntries(previous => [item, ...previous].slice(0, SOLVE_HISTORY_LIMIT));
     void nextScramble(false);
   };
+  recordSolveRef.current = recordSolve;
   const saveFmc = (submission: FmcSubmission) => {
     const item = addSolveHistory({
       // Như csTimer: số nước × 1000 nằm ở elapsedMs để thống kê dùng chung; thời gian thật nằm trong `fmc`.
@@ -546,10 +579,11 @@ export default function TimerLab() {
     setEntries(previous => [item, ...previous].slice(0, SOLVE_HISTORY_LIMIT));
   };
   const saveMultiBlind = () => {
-    if (!pendingMultiBlind || !multiBlindReady) return;
+    if (!pendingMultiBlind || !pendingMultiBlind.scrambles.length) return;
+    const attempted = pendingMultiBlind.scrambles.length;
     const multiBlind = {
-      attempted: multiBlindAttempted,
-      solved: Math.min(multiBlindAttempted, Math.max(0, multiBlindSolved)),
+      attempted,
+      solved: Math.min(attempted, Math.max(0, multiBlindSolved)),
     };
     const result = multiBlindResult(multiBlind, pendingMultiBlind.elapsedMs);
     const penalty: SolvePenalty =
@@ -561,13 +595,13 @@ export default function TimerLab() {
       inspectionMs: pendingMultiBlind.inspectionMs,
       penalty,
       phaseSplits: [],
-      input: multiBlindScrambles[0] ?? scramble,
+      input: pendingMultiBlind.scrambles[0] ?? scramble,
       inputKind: "scramble",
       moves: 0,
       tags: [],
       eventId,
       multiBlind,
-      multiBlindScrambles,
+      multiBlindScrambles: pendingMultiBlind.scrambles,
       ...(activeSessionId !== DEFAULT_SESSION_ID ? { sessionId: activeSessionId } : {}),
     });
     announceRecords(detectPersonalRecords(statEntries, item));
@@ -577,7 +611,7 @@ export default function TimerLab() {
     void nextScramble(false);
   };
   useEffect(() => {
-    if (!timerLink) void nextScramble(false);
+    if (!timerLink) void nextScramble(needsScramble);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const appliedLink = useRef(timerLink ? `${timerLink.eventId}|${timerLink.scramble}` : "");
@@ -821,6 +855,7 @@ export default function TimerLab() {
         <OptionsGroup title={t("timer.typed.title")}>
           <TypedTimeForm
             onAdd={({ elapsedMs, dnf }) => {
+              attemptRef.current = null;
               recordSolve({ elapsedMs, inspectionMs: 0, automaticPenalty: dnf ? "DNF" : "none", phaseSplits: [] });
               // Không thêm thông báo: đóng bảng để thấy lượt mới ngay trong dải gần đây.
               setMoreOpen(false);
@@ -1014,6 +1049,8 @@ export default function TimerLab() {
                       fillOnPhone
                       onComplete={recordSolve}
                       onModeChange={mode => {
+                        if (mode === "ready") attemptRef.current = null;
+                        else if (mode !== "completed") attemptRef.current ??= { scramble, draw: practiceDraw };
                         setTimerRunning(mode === "running");
                         setTimerMode(mode);
                         if (mode === "running") haptic("start", haptics);
@@ -1031,7 +1068,7 @@ export default function TimerLab() {
                   {pendingMultiBlind && (
                     <MultiBlindResultCard
                       completion={pendingMultiBlind}
-                      attempted={multiBlindAttempted}
+                      attempted={pendingMultiBlind.scrambles.length || multiBlindAttempted}
                       solved={multiBlindSolved}
                       onSolvedChange={setMultiBlindSolved}
                       onSave={saveMultiBlind}

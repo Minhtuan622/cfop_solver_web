@@ -59,6 +59,7 @@ export const timerWords: Dictionary = {
   "timer.typed.add": ["Lưu lượt", "Add"],
   "timer.typed.invalid": ["Chưa đọc được thời gian này.", "That is not a time."],
   "timer.nextRange": ["{average} sau lượt kế: tốt nhất {best}, xấu nhất {worst}.", "{average} after the next solve: {best} at best, {worst} at worst."],
+  "timer.points": ["{score} điểm", "{score} pts"],
   "timer.scrambleTools": ["Scramble", "Scramble"],
   "timer.total": ["Lượt", "Solves"],
   "timer.digestToday": ["Hôm nay · {count} lượt giải", "Today · {count} solves"],
