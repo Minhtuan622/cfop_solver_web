@@ -127,7 +127,7 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Ôn case: chấm nhầm thì bấm Hoàn tác.
 - Lộ trình học: bài kiểm tra ký hiệu liệt kê lại các nước đã trả lời sai.
 
-## Đợt 35 (#400, 22/12)
+## Đợt 35 (#403, 22/12)
 - Ôn case: dưới tên case hiện số lần đã ôn, thời gian trung bình và số lần quên.
 - Lộ trình học: mốc qua chặng đo bằng thời gian hiện luôn Ao5 hoặc thời gian tốt nhất hiện tại.
 - Lộ trình học: đánh dấu học xong thì tự mở bài kế tiếp.
