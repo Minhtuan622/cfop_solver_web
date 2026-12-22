@@ -377,8 +377,8 @@ export default function Profile() {
         ["following", social.counts.following],
         ["friends", social.counts.friends],
       ] as const).map(([key, value]) => (
-        <div key={key} className="flex min-w-0 flex-col-reverse gap-0.5">
-          <dt className="truncate text-xs text-muted">{t(`community.profile.${key}`)}</dt>
+        <div key={key} className="flex min-w-0 flex-col-reverse justify-end gap-0.5">
+          <dt className="text-xs leading-tight text-muted">{t(`community.profile.${key}`)}</dt>
           <dd className="m-0 font-display text-xl font-bold tabular-nums text-ink">{value}</dd>
         </div>
       ))}

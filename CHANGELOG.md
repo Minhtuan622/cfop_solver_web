@@ -518,3 +518,6 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Trang xem lại lượt giải: hai nút chung một hàng trên điện thoại, bỏ khung lệch màu quanh khối và dòng lặp dưới tiêu đề.
 
 
+
+## Đợt 143 (22/12)
+- Hồ sơ trên màn hẹp (320px): nhãn "Người theo dõi", "Đang theo dõi" hiện đủ; nút liên kết WCA xuống hàng để chữ không bị ép.
