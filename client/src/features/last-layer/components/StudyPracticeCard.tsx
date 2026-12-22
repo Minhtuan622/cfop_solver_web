@@ -9,6 +9,8 @@ import { PillGroup } from "@/components/ui/DesignSystem";
 import { Dropdown, DropdownItem, MENU_ITEM_CLASS } from "@/components/ui/Dropdown";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { CaseScrambleRow } from "@/features/case-study";
+import { nextIntervalLabel, useStudyShortcuts } from "@/features/case-study/gradeSupport";
+import { KeyHint } from "@/features/case-study/components/GradeButtons";
 import { invertAlgorithm } from "@/lib/fastCube";
 import { formatTimerReadout } from "@/lib/solveHistory";
 import type { CaseStudyGrade } from "@/lib/caseStudy";
@@ -22,6 +24,7 @@ export type StudyPracticeCardProps = {
   setMastered: number;
   setTotal: number;
   mastered: boolean;
+  intervalDays?: number;
   showAlgorithm: boolean;
   onToggleAlgorithm: () => void;
   onToggleMastered: () => void;
@@ -42,6 +45,7 @@ export function StudyPracticeCard({
   setMastered,
   setTotal,
   mastered,
+  intervalDays = 0,
   showAlgorithm,
   onToggleAlgorithm,
   onToggleMastered,
@@ -57,6 +61,7 @@ export function StudyPracticeCard({
 }: StudyPracticeCardProps) {
   const { t, language } = useLanguage();
   const [view, setView] = useState<"2d" | "3d">("2d");
+  const onModeChange = useStudyShortcuts({ canGrade: lastElapsed !== null, onGrade, onToggleAlgorithm, onChooseNext });
   const percent = Math.min(100, Math.round((reviewedToday / Math.max(1, dailyGoal)) * 100));
 
   const topBar = (
@@ -183,6 +188,7 @@ export function StudyPracticeCard({
               <SolveTimer
                 key={timerVersion}
                 onComplete={onTimerComplete}
+                onModeChange={onModeChange}
                 soundEnabled={false}
                 inspectionEnabled={false}
               />
@@ -194,20 +200,30 @@ export function StudyPracticeCard({
                   : `${t("study.result")} · ${formatTimerReadout(lastElapsed)}`}
               </p>
               <div className="grid grid-cols-2 gap-2">
-                <Button type="button" variant="soft" size="lg" disabled={lastElapsed === null} onClick={() => onGrade("again")}>
-                  {t("study.practice.notYet")}
+                <Button type="button" variant="soft" size="lg" className="h-auto flex-col !gap-0 py-2" disabled={lastElapsed === null} onClick={() => onGrade("again")}>
+                  <span>
+                    <KeyHint value={1} />
+                    {t("study.practice.notYet")}
+                  </span>
+                  <span className="text-xs font-normal opacity-80">{nextIntervalLabel(t, intervalDays, "again")}</span>
                 </Button>
-                <Button type="button" variant="primary" size="lg" disabled={lastElapsed === null} onClick={() => onGrade("good")}>
-                  {t("study.practice.remembered")}
+                <Button type="button" variant="primary" size="lg" className="h-auto flex-col !gap-0 py-2" disabled={lastElapsed === null} onClick={() => onGrade("good")}>
+                  <span>
+                    <KeyHint value={3} />
+                    {t("study.practice.remembered")}
+                  </span>
+                  <span className="text-xs font-normal opacity-80">{nextIntervalLabel(t, intervalDays, "good")}</span>
                 </Button>
               </div>
               {lastElapsed !== null ? (
                 <div className="flex items-center justify-center gap-2 text-xs text-muted" role="group" aria-label={t("study.practice.hardEasy")}>
                   <Button type="button" variant="ghost" size="xs" onClick={() => onGrade("hard")}>
-                    {t("study.gradeHard")}
+                    <KeyHint value={2} />
+                    {t("study.gradeHard")} · {nextIntervalLabel(t, intervalDays, "hard")}
                   </Button>
                   <Button type="button" variant="ghost" size="xs" onClick={() => onGrade("easy")}>
-                    {t("study.gradeEasy")}
+                    <KeyHint value={4} />
+                    {t("study.gradeEasy")} · {nextIntervalLabel(t, intervalDays, "easy")}
                   </Button>
                 </div>
               ) : null}
@@ -215,7 +231,9 @@ export function StudyPracticeCard({
           </div>
         </div>
       </section>
-      <p className="mt-3 text-center text-sm text-muted max-sm:hidden">{t("study.practice.nextHint")}</p>
+      <p className="mt-3 text-center text-sm text-muted max-sm:hidden">
+        {t("study.practice.nextHint")} <span className="coarse:hidden">{t("study.shortcuts")}</span>
+      </p>
     </div>
   );
 }

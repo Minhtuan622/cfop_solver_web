@@ -13,6 +13,7 @@ export function NotationQuiz({ best, onFinish }: { best: number; onFinish: (scor
   const [index, setIndex] = useState(0);
   const [score, setScore] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
+  const [missed, setMissed] = useState<{ move: string; spec: MoveSpec }[]>([]);
   const questions = useMemo(() => buildQuiz(Math.random, QUIZ_LENGTH), [round]);
   const finished = started && index >= questions.length;
   const question = questions[index];
@@ -28,6 +29,7 @@ export function NotationQuiz({ best, onFinish }: { best: number; onFinish: (scor
     setIndex(0);
     setScore(0);
     setPicked(null);
+    setMissed([]);
     setStarted(true);
   };
 
@@ -36,6 +38,10 @@ export function NotationQuiz({ best, onFinish }: { best: number; onFinish: (scor
     setPicked(option);
     const correct = option === question.answer;
     const next = score + (correct ? 1 : 0);
+    if (!correct) {
+      const spec = question.options[question.answer]!;
+      setMissed(list => (list.some(item => item.move === question.move) ? list : [...list, { move: question.move, spec }]));
+    }
     window.setTimeout(() => {
       setScore(next);
       setPicked(null);
@@ -60,6 +66,19 @@ export function NotationQuiz({ best, onFinish }: { best: number; onFinish: (scor
       <div className="flex flex-col gap-3" role="status">
         <p className="m-0 text-lg font-semibold text-ink">{t("learn.quiz.result", { score, total: QUIZ_LENGTH })}</p>
         <p className="m-0 text-sm text-muted">{score >= QUIZ_PASS ? t("learn.quiz.passed") : t("learn.quiz.failed")}</p>
+        {missed.length ? (
+          <div>
+            <p className="m-0 mb-1 text-sm font-semibold text-ink">{t("learn.quiz.missed")}</p>
+            <ul className="m-0 flex list-none flex-col gap-1 p-0 text-sm">
+              {missed.map(item => (
+                <li key={item.move} className="flex items-center gap-3 rounded-field bg-surface-2 px-4 py-2">
+                  <span className="w-8 shrink-0 font-mono font-semibold text-ink">{item.move}</span>
+                  <span className="text-muted">{describe(item.spec)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
         <div>
           <Button type="button" variant="secondary" onClick={restart}>
             {t("learn.quiz.again")}

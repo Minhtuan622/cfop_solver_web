@@ -121,6 +121,12 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Hồ sơ: chọn loại Rubik để xem số lượt, PB, Ao5 và biểu đồ, không còn chỉ tính 3x3. Mục tiêu Ao5 vẫn chỉ so với 3x3.
 - Trang chủ: hiện số liệu của loại đã chọn ở Hồ sơ, chưa giải 3x3 thì hiện loại giải nhiều nhất, có ghi tên loại.
 
+## Đợt 31 (#396, 22/12)
+- Ôn case: nút chấm ghi rõ bao lâu nữa đến hạn ôn lại.
+- Ôn case trên máy tính: phím 1–4 để chấm, H xem công thức, N đổi case.
+- Ôn case: chấm nhầm thì bấm Hoàn tác.
+- Lộ trình học: bài kiểm tra ký hiệu liệt kê lại các nước đã trả lời sai.
+
 ## Đợt 33 (#398, 22/12)
 - Kết quả: chuyển các lượt đã chọn sang một phiên, có Hoàn tác.
 - Kết quả: đang chọn lượt nào thì Xuất CSV chỉ xuất các lượt đó.

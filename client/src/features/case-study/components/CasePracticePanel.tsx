@@ -7,6 +7,8 @@ import {
   SolveTimer,
   type TimerCompletion,
 } from "@/components/common/SolveTimer";
+import { useStudyShortcuts } from "../gradeSupport";
+import { GradeButtons } from "./GradeButtons";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { formatTimerReadout } from "@/lib/solveHistory";
 import { Button } from "@/components/ui/Button";
@@ -16,6 +18,8 @@ import { CaseScrambleRow, type CasePractice } from "./CaseScrambleRow";
 export type CasePracticeProps<Case> = {
   activeCase: Case | null;
   mastered: boolean;
+  /** Khoảng ôn hiện tại của case đang xem, để ghi hạn kế tiếp lên nút chấm. */
+  intervalDays?: number;
   showAlgorithm: boolean;
   onToggleAlgorithm: () => void;
   onToggleMastered: () => void;
@@ -59,6 +63,7 @@ export function CasePracticePanel<Case extends { name: string; algorithm: string
   showAlgorithm,
   onToggleAlgorithm,
   onToggleMastered,
+  intervalDays = 0,
   lastElapsed,
   onTimerComplete,
   timerVersion,
@@ -74,6 +79,7 @@ export function CasePracticePanel<Case extends { name: string; algorithm: string
   const { t } = useLanguage();
   const phone = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
   const [menuOpen, setMenuOpen] = useState(false);
+  const onModeChange = useStudyShortcuts({ canGrade: lastElapsed !== null, onGrade, onToggleAlgorithm, onChooseNext });
 
   return (
     <section
@@ -194,6 +200,7 @@ export function CasePracticePanel<Case extends { name: string; algorithm: string
                 <SolveTimer
                   key={timerVersion}
                   onComplete={onTimerComplete}
+                  onModeChange={onModeChange}
                   soundEnabled={false}
                   inspectionEnabled={false}
                 />
@@ -204,38 +211,8 @@ export function CasePracticePanel<Case extends { name: string; algorithm: string
                       ? t("study.stopToGrade")
                       : `${t("study.result")} · ${formatTimerReadout(lastElapsed)}`}
                   </p>
-                  {lastElapsed !== null ? (
-                    <div className="grid grid-cols-12 gap-2">
-                      <div className="col-span-6">
-                        <GradeButton
-                          label={t("study.gradeAgain")}
-                          tone="red"
-                          onClick={() => onGrade("again")}
-                        />
-                      </div>
-                      <div className="col-span-6">
-                        <GradeButton
-                          label={t("study.gradeHard")}
-                          tone="ink"
-                          onClick={() => onGrade("hard")}
-                        />
-                      </div>
-                      <div className="col-span-6">
-                        <GradeButton
-                          label={t("study.gradeGood")}
-                          tone="mint"
-                          onClick={() => onGrade("good")}
-                        />
-                      </div>
-                      <div className="col-span-6">
-                        <GradeButton
-                          label={t("study.gradeEasy")}
-                          tone="mint"
-                          onClick={() => onGrade("easy")}
-                        />
-                      </div>
-                    </div>
-                  ) : null}
+                  {lastElapsed !== null ? <GradeButtons intervalDays={intervalDays} onGrade={onGrade} /> : null}
+                  <p className="mb-0 mt-3 text-xs text-muted coarse:hidden">{t("study.shortcuts")}</p>
                 </div>
               </div>
             </div>
@@ -263,27 +240,5 @@ export function CasePracticePanel<Case extends { name: string; algorithm: string
         </OptionsGroup>
       </OptionsSheet>
     </section>
-  );
-}
-
-function GradeButton({
-  label,
-  tone,
-  onClick,
-}: {
-  label: string;
-  tone: "red" | "ink" | "mint";
-  onClick: () => void;
-}) {
-  const className =
-    tone === "red"
-      ? "inline-flex items-center justify-center rounded-full bg-transparent px-4 py-2 text-sm font-semibold text-danger transition hover:bg-danger-soft"
-      : tone === "mint"
-        ? "inline-flex items-center justify-center rounded-full bg-primary px-4 py-2 text-sm font-semibold text-on-primary transition hover:bg-primary-hover"
-        : "inline-flex items-center justify-center rounded-full bg-surface px-4 py-2 text-sm font-semibold text-ink transition hover:bg-surface-2";
-  return (
-    <button type="button" onClick={onClick} className={`${className} w-full`}>
-      {label}
-    </button>
   );
 }
