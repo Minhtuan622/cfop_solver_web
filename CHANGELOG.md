@@ -289,3 +289,9 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Khối scramble (Bấm giờ, Phòng thi, Thử thách ngày, bản 2D và 3D) luôn cầm U trắng, F xanh lá, không đổi theo màu cross.
 - Sang phần giải mới xoay khối cho màu cross đã chọn xuống đáy, kể cả cross trắng.
 - Trang giải: sửa lỗi khối ở bước Làm theo không đúng với các nước hiển thị khi chọn cross khác trắng.
+
+## Đợt 61 (#417, 22/12)
+- Lịch giải WCA trên điện thoại: thẻ giải gọn lại, địa điểm không còn bị cắt.
+- Luật & đội ngũ: ô tra luật rộng cả hàng trên điện thoại; mỗi đội ngũ gập lại, bấm mới mở.
+- Trang người thi: WCA ID và quốc gia hiện cả trên điện thoại; bỏ biểu tượng người khi không có ảnh.
+- So sánh hai người: bỏ khung hướng dẫn lặp lại dưới form.
