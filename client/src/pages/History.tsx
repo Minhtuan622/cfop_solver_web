@@ -1,6 +1,7 @@
 import { toast } from "sonner";
-import { Download, FileDown, FileUp, Tag, Trash2 } from "@/components/ui/Icon";
+import { Download, FileDown, FileUp, Flag, Tag, Trash2 } from "@/components/ui/Icon";
 import { BulkTagDialog } from "@/features/history/components/BulkTagDialog";
+import { BulkPenaltyDialog } from "@/features/history/components/BulkPenaltyDialog";
 import { SOLVE_HISTORY_LIMIT } from "@shared/solveHistoryLimits";
 import { PageOptions, type PageLayoutOptions } from "@/components/common/PageOptions";
 import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
@@ -13,6 +14,7 @@ import {
   deleteSolveHistory,
   deleteSolveHistoryMany,
   tagSolveHistoryMany,
+  setSolvePenalties,
   restoreSolveHistory,
   exportSolveHistory,
   exportCstimerSolveHistory,
@@ -127,6 +129,7 @@ export default function History() {
   );
   const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
   const [bulkTagOpen, setBulkTagOpen] = useState(false);
+  const [bulkPenaltyOpen, setBulkPenaltyOpen] = useState(false);
   const [importError, setImportError] = useState("");
   const [cstimerMessage, setCstimerMessage] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
@@ -224,8 +227,16 @@ export default function History() {
     saveFile(
       "cfop-solve-history.csv",
       "text/csv;charset=utf-8",
-      historyCsv(filtered),
+      historyCsv(filtered, entries),
     );
+  const applyBulkPenalty = (penalty: SolvePenalty) => {
+    const before = new Map(entries.filter(entry => selectedIds.has(entry.id) && entry.penalty !== penalty).map(entry => [entry.id, entry.penalty]));
+    if (!before.size) return;
+    setEntries(setSolvePenalties(new Map(Array.from(before.keys(), id => [id, penalty]))));
+    toast(t("history.bulkPenalty.done", { count: before.size }), {
+      action: { label: t("history.undo"), onClick: () => setEntries(setSolvePenalties(before)) },
+    });
+  };
   const onImport = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -399,6 +410,16 @@ export default function History() {
                 </div>
                 <div className="flex items-center gap-1">
                   <IconButton
+                    label={t("history.bulkPenalty.title")}
+                    icon={<Flag className="text-base" />}
+                    disabled={!selectedIds.size}
+                    onClick={() => {
+                      setToolsOpen(false);
+                      setBulkPenaltyOpen(true);
+                    }}
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-full text-ink transition hover:bg-surface-3 disabled:cursor-not-allowed disabled:opacity-40"
+                  />
+                  <IconButton
                     label={t("history.bulkTag.title")}
                     icon={<Tag className="text-base" />}
                     disabled={!selectedIds.size}
@@ -484,6 +505,13 @@ export default function History() {
                     </span>
                   </div>
                   <div className="flex items-center gap-1">
+                    <IconButton
+                      label={t("history.bulkPenalty.title")}
+                      icon={<Flag className="text-base" />}
+                      disabled={!selectedIds.size}
+                      onClick={() => setBulkPenaltyOpen(true)}
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-full text-ink transition hover:bg-surface-3 disabled:cursor-not-allowed disabled:opacity-40"
+                    />
                     <IconButton
                       label={t("history.bulkTag.title")}
                       icon={<Tag className="text-base" />}
@@ -680,6 +708,12 @@ export default function History() {
           }
           setDeleteTarget(null);
         }}
+      />
+      <BulkPenaltyDialog
+        open={bulkPenaltyOpen}
+        count={selectedIds.size}
+        onClose={() => setBulkPenaltyOpen(false)}
+        onConfirm={applyBulkPenalty}
       />
       <BulkTagDialog
         open={bulkTagOpen}

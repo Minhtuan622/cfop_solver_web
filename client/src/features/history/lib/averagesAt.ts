@@ -1,6 +1,6 @@
-import type { SolveHistoryEntry } from "@/lib/solveHistory";
+import { effectiveTime, type SolveHistoryEntry } from "@/lib/solveHistory";
 import { normalizeTimerEventId } from "@/lib/timerEvents";
-import { rollingAverage } from "@/lib/timerRecords";
+import { rollingAverage, slidingAverages } from "@/lib/timerRecords";
 
 export type AveragesAt = { ao5: number | null | undefined; ao12: number | null | undefined };
 
@@ -18,4 +18,25 @@ export function averagesAt(entries: readonly SolveHistoryEntry[], item: SolveHis
   if (index < 0) return null;
   const windowAt = (size: number) => (index + 1 >= size ? rollingAverage(ordered.slice(index + 1 - size, index + 1)) : undefined);
   return { ao5: windowAt(5), ao12: windowAt(12) };
+}
+
+/** Như averagesAt nhưng cho mọi lượt một lần (xuất file cả chục nghìn lượt). Lượt không có trung bình thì không có trong map. */
+export function averagesByEntry(entries: readonly SolveHistoryEntry[]): Map<string, AveragesAt> {
+  const byEvent = new Map<string, SolveHistoryEntry[]>();
+  for (const entry of entries) {
+    if (entry.fmc || entry.multiBlind) continue;
+    const event = normalizeTimerEventId(entry.eventId);
+    const list = byEvent.get(event);
+    if (list) list.push(entry);
+    else byEvent.set(event, [entry]);
+  }
+  const result = new Map<string, AveragesAt>();
+  for (const list of byEvent.values()) {
+    const ordered = list.sort((left, right) => left.createdAt - right.createdAt);
+    const values = ordered.map(effectiveTime);
+    const ao5 = slidingAverages(values, 5);
+    const ao12 = slidingAverages(values, 12);
+    ordered.forEach((entry, index) => result.set(entry.id, { ao5: ao5[index - 4], ao12: ao12[index - 11] }));
+  }
+  return result;
 }
