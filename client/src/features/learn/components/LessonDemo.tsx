@@ -65,7 +65,7 @@ export function LessonDemo({
   };
   return (
     <div className="flex flex-col gap-3">
-      <div className="h-64 w-full overflow-hidden rounded-card bg-surface-2 sm:h-72">
+      <div className="h-64 w-full overflow-hidden rounded-card bg-surface-2 sm:h-72 short:!h-48">
         <CubeAlgorithmReplay
           eventId={DEMO_PUZZLES[puzzle].eventId}
           puzzle={DEMO_PUZZLES[puzzle].puzzle}

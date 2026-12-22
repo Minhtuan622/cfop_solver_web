@@ -137,9 +137,9 @@ export function StudyPracticeCard({
 
         <div className="mt-3 grid grid-cols-1 gap-4 sm:mt-5 sm:gap-6 lg:grid-cols-2">
           <div className="flex min-w-0 flex-col gap-3">
-            <div className="flex items-center justify-center rounded-card bg-surface-2 p-3 sm:p-5">
+            <div className="flex items-center justify-center rounded-card bg-surface-2 p-3 sm:p-5 short:p-2">
               {view === "2d" ? (
-                <div className="w-full max-w-40 sm:max-w-64">
+                <div className="w-full max-w-40 sm:max-w-64 short:max-w-32">
                   <CaseDiagramImage
                     lane="cfop"
                     state={`cfop:${activeCase.id}`}
@@ -153,10 +153,10 @@ export function StudyPracticeCard({
                   />
                 </div>
               ) : (
-                <div className="relative h-64 w-full overflow-hidden rounded-xl">
+                <div className="relative h-64 w-full overflow-hidden rounded-xl short:h-44">
                   <LazyPuzzle3DCanvas
                     fallback={
-                      <div className="flex h-64 items-center justify-center text-sm text-muted">
+                      <div className="flex h-64 items-center justify-center text-sm text-muted short:h-44">
                         {t("twoByTwo.loading3d")}
                       </div>
                     }
