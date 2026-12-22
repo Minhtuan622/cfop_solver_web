@@ -17,6 +17,8 @@ import { FiveByFiveL2EStudyLab } from "@/features/fiveByFiveL2E";
 import { FtoL3tStudyLab } from "@/features/ftoL3t";
 import { Fto2LookL3tStudyLab } from "@/features/fto2LookL3t";
 import { useCaseView } from "@/features/case-study/useCaseView";
+import { ToolbarSetContext } from "@/features/case-study/components/ToolbarSetContext";
+import type { ViewGroup } from "@/components/common/ViewPicker";
 import { useLanguage } from "@/contexts/LanguageContext";
 import {
   listLastLayerCasesInBrowser,
@@ -209,6 +211,7 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
   });
   const backupRef = useRef<HTMLInputElement>(null);
   const wide = useMediaQuery("(min-width: 1024px) and (min-height: 541px)");
+  const [setGroup, setSetGroup] = useState<ViewGroup | null>(null);
 
   const requestedCase = useMemo(() => {
     const params = new URLSearchParams(
@@ -468,6 +471,7 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
         progress={laneProgress}
         view={studyView}
         onViewChange={setStudyView}
+        setGroup={setGroup}
       >
         {backupMenu ? backupGroup : undefined}
       </StudyToolbar>}
@@ -646,7 +650,11 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
           />
           </div>
         ) : null}
-        <div className="min-w-0 desk:min-h-0 desk:overflow-y-auto desk:pb-4 desk:scroll-hidden">{body}</div>
+        <div className="min-w-0 desk:min-h-0 desk:overflow-y-auto desk:pb-4 desk:scroll-hidden">
+          <ToolbarSetContext.Provider value={wide ? null : setSetGroup}>
+            {body}
+          </ToolbarSetContext.Provider>
+        </div>
       </div>
     </div>
   );
