@@ -3,7 +3,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { LastLayerExplorer } from "./LastLayerExplorer";
 import type { LastLayerCatalogCase } from "@/lib/solverRuntime";
 
-afterEach(() => cleanup());
+afterEach(() => {
+  cleanup();
+  window.history.replaceState(null, "");
+});
 
 const makeCase = (
   family: "zbll" | "1lll",
@@ -99,5 +102,18 @@ describe("LastLayerExplorer bulk selection", () => {
     const keys = onMasteredChange.mock.calls[0][0] as Set<string>;
     expect(keys.has("zbll:AS-002")).toBe(true);
     expect(keys.size).toBe(1);
+  });
+
+  it("gõ tìm thì thấy case ngay, rời trang rồi quay lại vẫn còn từ đã tìm", () => {
+    const view = () => (
+      <LastLayerExplorer catalog={catalog} family="all" selectedCase={null} masteredKeys={new Set()} onFamily={() => undefined} onSelect={() => undefined} />
+    );
+    const first = render(view());
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "as-002" } });
+    expect(screen.getByText("AS-002")).toBeTruthy();
+    expect(screen.queryByText("AS-001")).toBeNull();
+    first.unmount();
+    render(view());
+    expect((screen.getByRole("searchbox") as HTMLInputElement).value).toBe("as-002");
   });
 });

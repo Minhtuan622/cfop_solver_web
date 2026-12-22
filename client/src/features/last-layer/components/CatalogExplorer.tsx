@@ -1,3 +1,4 @@
+import { readHistoryView, scrollContainerOf, writeHistoryView } from "@/lib/historyViewState";
 import {
   ChevronLeftIcon,
   ChevronRight,
@@ -8,6 +9,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import {
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ComponentType,
   type ReactNode,
@@ -66,6 +68,9 @@ type Props = {
 const keyOf = (catalogCase: CatalogExplorerCase) =>
   `${catalogCase.family}:${catalogCase.id}`;
 
+const SEARCH_RESULT_LIMIT = 40;
+type CatalogView = { group: string; query: string; scroll: number };
+
 export function CatalogExplorer({
   catalog,
   family,
@@ -89,8 +94,20 @@ export function CatalogExplorer({
   const { t } = useLanguage();
   const pagePicker = useCatalogPagePicker();
   const standalone = standaloneProp || pagePicker !== null;
-  const [group, setGroup] = useState("");
-  const [query, setQuery] = useState("");
+  const viewKey = `cfopCatalogView:${catalogTitle}`;
+  const [group, setGroup] = useState(() => readHistoryView<CatalogView>(viewKey).group ?? "");
+  const [query, setQuery] = useState(() => readHistoryView<CatalogView>(viewKey).query ?? "");
+  const rootRef = useRef<HTMLDivElement>(null);
+  const pendingScroll = useRef(readHistoryView<CatalogView>(viewKey).scroll ?? 0);
+  useEffect(() => {
+    writeHistoryView<CatalogView>(viewKey, { group, query });
+  }, [viewKey, group, query]);
+  // Danh mục nạp sau khi mở trang nên chỉ trả lại chỗ cuộn khi case đã hiện.
+  useEffect(() => {
+    if (!pendingScroll.current || !catalog.length || !rootRef.current) return;
+    scrollContainerOf(rootRef.current).scrollTop = pendingScroll.current;
+    pendingScroll.current = 0;
+  }, [catalog.length]);
   const [onlyUnmastered, setOnlyUnmastered] = useState(false);
   const [previewCase, setPreviewCase] = useState<CatalogExplorerCase | null>(
     null
@@ -115,8 +132,11 @@ export function CatalogExplorer({
     const inFamily = catalog.filter(
       item => family === "all" || item.family === family
     );
-    const names = Array.from(new Set(inFamily.map(item => item.group))).sort(
-      (a, b) => a.localeCompare(b)
+    // Xếp theo bộ trước (đúng thứ tự trong danh mục) rồi mới theo tên nhóm, để COLL · AS không tách khỏi COLL · H.
+    const familyOrder = Array.from(new Set(inFamily.map(item => item.family)));
+    const rankOf = new Map(inFamily.map(item => [item.group, familyOrder.indexOf(item.family)]));
+    const names = Array.from(rankOf.keys()).sort(
+      (a, b) => rankOf.get(a)! - rankOf.get(b)! || a.localeCompare(b, undefined, { numeric: true })
     );
     return names.map(name => {
       const items = inFamily.filter(item => item.group === name);
@@ -183,6 +203,22 @@ export function CatalogExplorer({
       )
     : [];
 
+  // Gõ tìm thì hiện luôn case khớp, không bắt mở từng nhóm. Tên trùng khớp đứng đầu.
+  const searching = !openGroup && needle !== "";
+  const isExact = (item: CatalogExplorerCase) => (item.name ?? item.id).toLowerCase() === needle;
+  const searchMatches = searching
+    ? catalog
+        .filter(
+          item =>
+            (family === "all" || item.family === family) &&
+            inFocus(item) &&
+            matchesQuery(item) &&
+            (!onlyUnmastered || isUnmastered(item))
+        )
+        .sort((a, b) => Number(isExact(b)) - Number(isExact(a)))
+    : [];
+  const listedCases = searching ? searchMatches.slice(0, SEARCH_RESULT_LIMIT) : openGroupCases;
+
   const pickRandom = () => {
     const candidates = catalog.filter(
       item =>
@@ -238,6 +274,8 @@ export function CatalogExplorer({
   };
 
   const selectCase = (catalogCase: CatalogExplorerCase) => {
+    if (rootRef.current)
+      writeHistoryView<CatalogView>(viewKey, { scroll: scrollContainerOf(rootRef.current).scrollTop });
     onSelect(catalogCase);
     setPreviewCase(null);
   };
@@ -287,6 +325,35 @@ export function CatalogExplorer({
     </>
   );
 
+  const caseList = listedCases.length ? (
+    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3">
+      {listedCases.map(catalogCase => {
+        const mastered = masteredKeys.has(keyOf(catalogCase));
+        const active =
+          selectedCase?.id === catalogCase.id &&
+          selectedCase?.family === catalogCase.family;
+        const selected = selectedKeys.has(keyOf(catalogCase));
+        return (
+          <div key={`${catalogCase.family}:${catalogCase.id}`}>
+            <CatalogCaseCard
+              catalogCase={catalogCase}
+              mastered={mastered}
+              active={active}
+              selected={selected}
+              selectionMode={selectionMode && !searching}
+              Preview={Preview}
+              replayToken={replayToken}
+              onToggleSelected={() => toggleSelected(catalogCase)}
+              onPreview={() => setPreviewCase(catalogCase)}
+            />
+          </div>
+        );
+      })}
+    </div>
+  ) : (
+    <p className="text-sm text-muted mb-0">{t("study.noCasesMatch")}</p>
+  );
+
   const summaryCount = (
     <small className="ml-auto text-muted max-sm:hidden sm:ml-2">
       {t("study.catalogSummary", {
@@ -297,7 +364,7 @@ export function CatalogExplorer({
   );
   const content = (
       <>
-      <div className={pagePicker !== null ? "px-4 py-4 sm:px-5 lg:px-6 lg:py-5" : "px-4 pb-4 pt-1 sm:px-5 sm:py-4 lg:px-6 lg:pb-6 lg:pt-0"}>
+      <div ref={rootRef} className={pagePicker !== null ? "px-4 py-4 sm:px-5 lg:px-6 lg:py-5" : "px-4 pb-4 pt-1 sm:px-5 sm:py-4 lg:px-6 lg:pb-6 lg:pt-0"}>
         <SearchFilterBar
           bare
           alwaysCollapse
@@ -342,7 +409,16 @@ export function CatalogExplorer({
 
         {/* Trang danh mục riêng trên máy tính: lưới case cuộn trong thẻ, trang vẫn vừa một màn hình. */}
         <div>
-        {openGroup ? (
+        {searching ? (
+          <div className="mt-3 sm:mt-4">
+            {caseList}
+            {searchMatches.length > listedCases.length ? (
+              <p className="mb-0 mt-3 text-sm text-muted">
+                {t("study.searchMore", { shown: listedCases.length, total: searchMatches.length })}
+              </p>
+            ) : null}
+          </div>
+        ) : openGroup ? (
           <div className="mt-3 sm:mt-4">
             <div className="mb-3 flex flex-wrap items-center gap-2 sm:mb-4">
               <IconButton
@@ -379,36 +455,7 @@ export function CatalogExplorer({
                 onMark={markSelected}
               />
             ) : null}
-            {openGroupCases.length ? (
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3">
-                {openGroupCases.map(catalogCase => {
-                  const mastered = masteredKeys.has(keyOf(catalogCase));
-                  const active =
-                    selectedCase?.id === catalogCase.id &&
-                    selectedCase?.family === catalogCase.family;
-                  const selected = selectedKeys.has(keyOf(catalogCase));
-                  return (
-                    <div key={`${catalogCase.family}:${catalogCase.id}`}>
-                      <CatalogCaseCard
-                        catalogCase={catalogCase}
-                        mastered={mastered}
-                        active={active}
-                        selected={selected}
-                        selectionMode={selectionMode}
-                        Preview={Preview}
-                        replayToken={replayToken}
-                        onToggleSelected={() => toggleSelected(catalogCase)}
-                        onPreview={() => setPreviewCase(catalogCase)}
-                      />
-                    </div>
-                  );
-                })}
-              </div>
-            ) : (
-              <p className="text-sm text-muted mb-0">
-                {t("study.noCasesMatch")}
-              </p>
-            )}
+            {caseList}
           </div>
         ) : (
           <CatalogGroupGrid
