@@ -540,6 +540,13 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 ## Đợt 135 (#460, 22/12)
 - Thời gian chặng và chênh lệch giờ cắt xuống phần trăm giây như WCA (trước có chỗ làm tròn lên), thống nhất giữa Kết quả, Bấm giờ, Daily và Rubik ảo.
 
+## Đợt 148 (22/12)
+
+- Rubik ảo và các khối 3D xoay theo từng nước: hết giật. Trên máy giả lập chậm, khung hình chậm nhất khi xoay giảm từ khoảng 100 ms còn 50 ms, khi kéo góc nhìn từ 33 ms còn 17 ms.
+- Bấm giờ và trang Giải Rubik tải ít hơn khi mở (Bấm giờ bớt khoảng 60 KB nén).
+- Bấm giờ: sau khi bấm một nút bằng chuột, phím cách vẫn khởi động đồng hồ thay vì bấm lại nút đó. Đi bằng phím Tab thì phím cách vẫn bấm nút như cũ.
+- Bảng tùy chọn và các bảng trượt: đóng bằng bàn phím thì focus quay về đúng nút đã mở bảng, không nhảy về đầu trang.
+
 ## Đợt 136 (22/12)
 
 - Các chỗ báo "chưa có dữ liệu" trong danh sách và thẻ (phòng thi, bảng xếp hạng, WCA, bấm giờ, kết quả, chuông báo…) dùng chung một kiểu màn trống: chữ canh giữa, có câu nói bước tiếp theo khi cần.
@@ -575,6 +582,13 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 ## Đợt 144 (22/12)
 
 - Nhãn trạng thái (đang diễn ra, đã huỷ, mới, đã thuộc, phạt…) và ô số liệu ở hồ sơ WCA, phân tích video dùng chung một component, cùng một cỡ ở mọi trang.
+
+## Đợt 155 (22/12)
+- Hoa văn: xem hết các bước vẫn bấm Phát được để xem lại từ đầu.
+
+## Đợt 150 (22/12)
+
+- Số thứ hạng ở mọi bảng xếp hạng (WCA, điểm tuần, phòng thi, thử thách ngày) giống nhau: hạng 1, 2, 3 là đĩa vàng, bạc, đồng.
 
 ## Đợt 156 (22/12)
 

@@ -55,7 +55,7 @@ import { solutionEfficiency } from "@/features/timer/lib/timerAnalysis";
 import { wcaTimerComparison } from "@/features/wca/lib/wcaTimerComparison";
 import { useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
-import { useShareRecords } from "@/features/community";
+import { useShareRecords } from "@/features/community/lib/useShareRecords";
 import { readStoredValue, writeStoredValue } from "@/lib/browserStorage";
 import { randomThreeByThreeScramble } from "@/lib/cubeScramble";
 import { haptic, useWakeLock } from "@/lib/touchFeedback";

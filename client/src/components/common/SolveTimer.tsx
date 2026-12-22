@@ -323,6 +323,20 @@ export function SolveTimer({
     event.preventDefault();
     releaseStart();
   };
+  // Bấm nút bằng chuột thì nút giữ focus; phím cách tiếp theo phải chạy đồng hồ chứ không bấm lại nút đó.
+  const focusByPointer = useRef(false);
+  useEffect(() => {
+    const onPointer = () => (focusByPointer.current = true);
+    const onNavigate = (event: KeyboardEvent) => {
+      if (event.key === "Tab" || event.key.startsWith("Arrow")) focusByPointer.current = false;
+    };
+    window.addEventListener("pointerdown", onPointer, true);
+    window.addEventListener("keydown", onNavigate, true);
+    return () => {
+      window.removeEventListener("pointerdown", onPointer, true);
+      window.removeEventListener("keydown", onNavigate, true);
+    };
+  }, []);
   useEffect(() => {
     const timerKey = (event: KeyboardEvent) =>
       event.code === "Space" || event.code === "Enter";
@@ -350,8 +364,11 @@ export function SolveTimer({
         if (!event.repeat) stopSolve();
         return;
       }
-      if (!timerKey(event) || isInteractiveTarget(event.target) || isBehindDialog()) return;
+      const target = event.target as HTMLElement | null;
+      const clickedButton = focusByPointer.current && target?.tagName === "BUTTON";
+      if (!timerKey(event) || (isInteractiveTarget(target) && !clickedButton) || isBehindDialog()) return;
       event.preventDefault();
+      if (clickedButton) target.blur();
       if (!event.repeat) armStart();
     };
     const onKeyUp = (event: KeyboardEvent) => {

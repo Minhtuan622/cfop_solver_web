@@ -14,6 +14,8 @@ export type Cubie = {
   unit: { x: number; y: number; z: number };
   group: THREE.Group;
   stickerMaterials: THREE.MeshLambertMaterial[];
+  /** Vị trí trong chuỗi facelet của từng miếng dán, cùng thứ tự với `stickerMaterials`. */
+  facelets: number[];
 };
 
 export type TrackedScene = {
@@ -23,7 +25,10 @@ export type TrackedScene = {
   root: THREE.Group;
   alignGroup: THREE.Group;
   host: HTMLDivElement;
+  /** Đặt lại cỡ khung vẽ rồi vẽ; chỉ cần khi khung đổi kích thước. */
   resize: () => void;
+  /** Vẽ lại một khung hình với góc nhìn hiện tại. */
+  draw: () => void;
 };
 
 export const BASE_FOV = 34;
@@ -37,6 +42,15 @@ export function disposeObject(object: THREE.Object3D) {
       else material?.dispose();
     }
   });
+}
+
+const stickerColor = (state: string, index: number) => CUBE_COLORS[state[index] ?? "?"] ?? CUBE_FALLBACK_COLOR;
+
+/** Đổi màu miếng dán tại chỗ: tạo vật liệu mới mỗi nước xoay làm trình duyệt biên dịch lại shader, khối bị giật. */
+export function paintCubies(cubies: Cubie[], nextState: string) {
+  for (const cubie of cubies) {
+    cubie.stickerMaterials.forEach((material, i) => material.color.set(stickerColor(nextState, cubie.facelets[i])));
+  }
 }
 
 export function buildCubies(
@@ -63,7 +77,7 @@ export function buildCubies(
         const bodyMaterial = new THREE.MeshLambertMaterial({ color: "#141414" });
         const body = new THREE.Mesh(bodyGeometry, bodyMaterial);
         group.add(body);
-        const cubie: Cubie = { unit: { x, y, z }, group, stickerMaterials: [] };
+        const cubie: Cubie = { unit: { x, y, z }, group, stickerMaterials: [], facelets: [] };
         for (const face of FACE_ORDER) {
           const exposed =
             (face === "U" && y === edge) ||
@@ -74,9 +88,7 @@ export function buildCubies(
             (face === "L" && x === -edge);
           if (!exposed) continue;
           const faceletIndex = dimension === 4 ? indexFor4(face, x, y, z) : indexFor(face, x, y, z);
-          const letter = nextState[faceletIndex] ?? "?";
-          const color = CUBE_COLORS[letter] ?? CUBE_FALLBACK_COLOR;
-          const material = new THREE.MeshLambertMaterial({ color });
+          const material = new THREE.MeshLambertMaterial({ color: stickerColor(nextState, faceletIndex) });
           const sticker = new THREE.Mesh(stickerGeometry, material);
           const offset = bodySize(dimension) / 2 + 0.026;
           switch (face) {
@@ -106,6 +118,7 @@ export function buildCubies(
           }
           group.add(sticker);
           cubie.stickerMaterials.push(material);
+          cubie.facelets.push(faceletIndex);
         }
         root.add(group);
         cubies.push(cubie);
