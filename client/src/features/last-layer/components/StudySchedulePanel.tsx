@@ -4,6 +4,8 @@ import type { WeeklyReviewDay } from "../lib/lastLayerStudy";
 import { Button } from "@/components/ui/Button";
 import { IconButton } from "@/components/ui/StudioUI";
 import { cn } from "@/lib/utils";
+import { useState } from "react";
+import { DAILY_GOAL_CHOICES } from "@/features/case-study/dailyGoal";
 
 export type StudySchedulePanelProps = {
   schedule: WeeklyReviewDay[];
@@ -12,6 +14,11 @@ export type StudySchedulePanelProps = {
   onReviewWeakest: () => void;
   celebration: boolean;
   onDismissCelebration: () => void;
+  dailyGoal: number;
+  onDailyGoalChange: (goal: number) => void;
+  /** Tên case theo khoá; null nếu case không thuộc bộ đang mở. */
+  caseName: (key: string) => string | null;
+  onPickCase: (key: string) => void;
 };
 
 export function StudySchedulePanel({
@@ -21,8 +28,16 @@ export function StudySchedulePanel({
   onReviewWeakest,
   celebration,
   onDismissCelebration,
+  dailyGoal,
+  onDailyGoalChange,
+  caseName,
+  onPickCase,
 }: StudySchedulePanelProps) {
   const { language, t } = useLanguage();
+  const [openDay, setOpenDay] = useState<number | null>(null);
+  const openCases = (openDay === null ? [] : (schedule[openDay]?.dueKeys ?? []))
+    .map(key => ({ key, name: caseName(key) }))
+    .filter((item): item is { key: string; name: string } => item.name !== null);
   const locale = language === "vi" ? "vi-VN" : "en-US";
 
   return (
@@ -50,18 +65,25 @@ export function StudySchedulePanel({
           role="list"
           aria-label={t("study.next7Days")}
         >
-          {schedule.map(day => {
+          {schedule.map((day, index) => {
             const weekday = day.date
               .toLocaleDateString(locale, { weekday: "short" })
               .replace(".", "");
             return (
               <div key={day.date.toISOString()} role="listitem">
-                <div
-                  className={
+                <button
+                  type="button"
+                  aria-expanded={openDay === index}
+                  disabled={!day.dueCount}
+                  onClick={() => setOpenDay(current => (current === index ? null : index))}
+                  className={cn(
+                    "block w-full rounded-xl px-1.5 py-2 text-center text-sm focus-visible:ring-4 focus-visible:ring-primary/20",
                     day.isToday
-                      ? "rounded-xl bg-primary px-1.5 py-2 text-center text-sm font-semibold text-on-primary"
-                      : "rounded-xl bg-surface px-1.5 py-2 text-center text-sm text-ink"
-                  }
+                      ? "bg-primary font-semibold text-on-primary"
+                      : openDay === index
+                        ? "bg-surface-3 text-ink"
+                        : "bg-surface text-ink enabled:hover:bg-surface-2"
+                  )}
                 >
                   <span
                     className={cn(
@@ -84,10 +106,38 @@ export function StudySchedulePanel({
                   >
                     {day.dueCount}
                   </strong>
-                </div>
+                </button>
               </div>
             );
           })}
+        </div>
+
+        {openCases.length ? (
+          <ul className="m-0 mt-3 flex list-none flex-wrap gap-2 p-0 lg:col-span-2 lg:mt-0">
+            {openCases.map(item => (
+              <li key={item.key}>
+                <Button type="button" variant="soft" size="sm" onClick={() => onPickCase(item.key)}>
+                  {item.name}
+                </Button>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+
+        <div className="flex flex-wrap items-center gap-2 text-sm text-muted max-lg:mt-4 lg:col-span-2" role="group" aria-label={t("study.dailyGoalPick")}>
+          <span className="max-sm:w-full">{t("study.dailyGoalPick")}</span>
+          {DAILY_GOAL_CHOICES.map(goal => (
+            <Button
+              key={goal}
+              type="button"
+              variant={goal === dailyGoal ? "selected" : "secondary"}
+              size="sm"
+              aria-pressed={goal === dailyGoal}
+              onClick={() => onDailyGoalChange(goal)}
+            >
+              {goal}
+            </Button>
+          ))}
         </div>
 
         {celebration ? (

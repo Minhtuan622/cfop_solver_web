@@ -93,6 +93,7 @@ function StudyStepSession({
         onChooseNext={props.onChooseNext}
         canChooseNext={props.canChooseNext}
         reviewedToday={todayReviewCount(lane.study.records)}
+        onDailyGoalChange={lane.setDailyGoal}
         dailyGoal={lane.study.dailyGoal}
         onExit={exitPractice}
       />

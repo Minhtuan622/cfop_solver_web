@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { LazyPuzzle3DCanvas } from "@/components/common/LazyPuzzle3DCanvas";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { ArrowLeft, Check, Dices, Eye, EyeOff, MoreHorizontal } from "@/components/ui/Icon";
@@ -8,6 +7,8 @@ import { Button } from "@/components/ui/Button";
 import { PillGroup } from "@/components/ui/DesignSystem";
 import { Dropdown, DropdownItem, MENU_ITEM_CLASS } from "@/components/ui/Dropdown";
 import { CaseStatsLine } from "@/features/case-study/components/CaseStatsLine";
+import { useCaseView } from "@/features/case-study/useCaseView";
+import { DAILY_GOAL_CHOICES } from "@/features/case-study/dailyGoal";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { CaseScrambleRow } from "@/features/case-study";
 import { nextIntervalLabel, useStudyShortcuts } from "@/features/case-study/gradeSupport";
@@ -37,6 +38,7 @@ export type StudyPracticeCardProps = {
   canChooseNext: boolean;
   reviewedToday: number;
   dailyGoal: number;
+  onDailyGoalChange?: (goal: number) => void;
   onExit: () => void;
 };
 
@@ -58,10 +60,11 @@ export function StudyPracticeCard({
   canChooseNext,
   reviewedToday,
   dailyGoal,
+  onDailyGoalChange,
   onExit,
 }: StudyPracticeCardProps) {
   const { t, language } = useLanguage();
-  const [view, setView] = useState<"2d" | "3d">("2d");
+  const [view, setView] = useCaseView();
   const onModeChange = useStudyShortcuts({ canGrade: lastElapsed !== null, onGrade, onToggleAlgorithm, onChooseNext });
   const percent = Math.min(100, Math.round((reviewedToday / Math.max(1, dailyGoal)) * 100));
 
@@ -91,6 +94,14 @@ export function StudyPracticeCard({
           <Check className="text-base" aria-hidden="true" />
           {mastered ? t("study.unmarkMastered") : t("study.markMastered")}
         </DropdownItem>
+        {onDailyGoalChange
+          ? DAILY_GOAL_CHOICES.map(goal => (
+              <DropdownItem key={goal} className={MENU_ITEM_CLASS} onSelect={() => onDailyGoalChange(goal)}>
+                <Check className={goal === dailyGoal ? "text-base" : "text-base invisible"} aria-hidden="true" />
+                {t("study.goalOption", { count: goal })}
+              </DropdownItem>
+            ))
+          : null}
       </Dropdown>
     </div>
   );

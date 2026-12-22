@@ -48,6 +48,10 @@ export function CaseStudyLaneShell<Family extends string>({
     | "reviewWeakest"
     | "celebrated"
     | "dismissCelebration"
+    | "study"
+    | "setDailyGoal"
+    | "caseName"
+    | "pickCase"
   >;
   setPicker?: CaseStudySetPicker<Family>;
   summary: ReactNode;
@@ -161,6 +165,10 @@ export function CaseStudyLaneShell<Family extends string>({
           <StudySchedulePanel
             schedule={lane.weeklySchedule}
             totalDue={lane.weeklyTotal}
+            dailyGoal={lane.study.dailyGoal}
+            onDailyGoalChange={lane.setDailyGoal}
+            caseName={lane.caseName}
+            onPickCase={lane.pickCase}
             weakCaseCount={lane.weakCaseCount}
             onReviewWeakest={lane.reviewWeakest}
             celebration={lane.celebrated}

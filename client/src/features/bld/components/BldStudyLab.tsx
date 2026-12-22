@@ -2,6 +2,7 @@ import { Download, FileUp } from "@/components/ui/Icon";
 import { StatusFeedback } from "@/components/ui/StudioUI";
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import type { TimerCompletion } from "@/components/common/SolveTimer";
+import { useCaseView } from "@/features/case-study/useCaseView";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { PhoneCollapse } from "@/components/common/PhoneCollapse";
 import { Button } from "@/components/ui/Button";
@@ -64,7 +65,7 @@ export function BldStudyLab({
   const [timerVersion, setTimerVersion] = useState(0);
   const [lastElapsed, setLastElapsed] = useState<number | null>(null);
   const [showAlgorithm, setShowAlgorithm] = useState(false);
-  const [caseView, setCaseView] = useState<"2d" | "3d">("2d");
+  const [caseView, setCaseView] = useCaseView();
   const [celebrated, setCelebrated] = useState(false);
   const [importError, setImportError] = useState("");
   const backupRef = useRef<HTMLInputElement>(null);
@@ -312,6 +313,19 @@ export function BldStudyLab({
             onReviewWeakest={() => chooseNext(true)}
             celebration={celebrated}
             onDismissCelebration={() => setCelebrated(false)}
+            dailyGoal={study.dailyGoal}
+            onDailyGoalChange={dailyGoal => {
+              setStudy(current => ({ ...current, dailyGoal }));
+              setCelebrated(false);
+            }}
+            caseName={key => {
+              const found = catalog.find(item => bldCaseKey(item) === key);
+              return found ? ("name" in found && typeof found.name === "string" ? found.name : found.id) : null;
+            }}
+            onPickCase={key => {
+              const found = catalog.find(item => bldCaseKey(item) === key);
+              if (found) selectCase(found);
+            }}
           />
           </PhoneCollapse>
         </div>
