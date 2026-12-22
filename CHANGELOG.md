@@ -516,3 +516,5 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 ## Đợt 117 (#453, 22/12)
 - Trang chủ, Kết quả, Hồ sơ viết thời gian gọn cùng một kiểu (9.50 thay vì 09.50).
 - Trang xem lại lượt giải: hai nút chung một hàng trên điện thoại, bỏ khung lệch màu quanh khối và dòng lặp dưới tiêu đề.
+
+
