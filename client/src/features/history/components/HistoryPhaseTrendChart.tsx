@@ -40,7 +40,7 @@ export function HistoryPhaseTrendChart({ rows }: { rows: PhaseTrendRow[] }) {
               onClick={() => setPhase(item)}
             >
               <span>{item}</span>
-              {average === null ? null : <span className="text-sm font-semibold tabular-nums">{average.toFixed(2)}s</span>}
+              <span className="text-sm font-semibold tabular-nums">{average === null ? "—" : `${average.toFixed(2)}s`}</span>
             </Button>
           );
         })}
