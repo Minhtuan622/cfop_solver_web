@@ -66,6 +66,10 @@ type Props = {
   startPending: boolean;
   finishPending: boolean;
   submitPending: boolean;
+  /** Đang mất mạng: lần nộp được giữ lại và tự gửi khi có mạng. */
+  submitPaused?: boolean;
+  /** Vì sao lần nộp vừa rồi bị từ chối. */
+  submitError?: string;
   /** Số người đã nộp ở lượt này và tổng số người thi (để báo "3/5 đã nộp"). */
   submittedCount: number;
   playerCount: number;
@@ -104,6 +108,8 @@ export function RoomRoundPanel({
   startPending,
   finishPending,
   submitPending,
+  submitPaused = false,
+  submitError = "",
   submittedCount,
   playerCount,
 }: Props) {
@@ -248,6 +254,11 @@ export function RoomRoundPanel({
       ) : null}
     </div>
   );
+  const submitNote = submitPaused ? (
+    <p role="status" className="mb-0 mt-3 text-sm text-ink">{t("rooms.round.offline")}</p>
+  ) : submitError ? (
+    <p role="alert" className="mb-0 mt-3 rounded-panel bg-danger-soft px-4 py-3 text-sm text-ink">{submitError}</p>
+  ) : null;
   const draftBox = draft ? (
     <div className="rounded-card bg-surface px-6 py-8 text-center">
       <h2 className="m-0 text-sm font-semibold text-muted">{t("rooms.round.pendingTitle")}</h2>
@@ -265,6 +276,7 @@ export function RoomRoundPanel({
       <PendingButton type="button" className={`${buttonClass("primary", "md")} mt-4`} pending={submitPending} onClick={onSubmitDraft}>
         {t("daily.submit")}
       </PendingButton>
+      {submitNote}
     </div>
   ) : null;
   const preview =
@@ -290,7 +302,7 @@ export function RoomRoundPanel({
         {code && !currentRound ? (
           <>
             <p className="mb-0 mt-5 text-xs font-semibold text-muted short:mt-2">{t("rooms.lobby.codeLabel")}</p>
-            <p className="m-0 select-all font-mono text-6xl font-bold tracking-[0.2em] text-ink sm:text-7xl short:!text-4xl">{code}</p>
+            <p className="m-0 select-all font-mono text-[min(3.75rem,13vw)] font-bold tracking-[0.2em] text-ink sm:text-7xl short:!text-4xl">{code}</p>
           </>
         ) : null}
         {playerNames.length ? (
@@ -394,6 +406,7 @@ export function RoomRoundPanel({
             >
               {t("rooms.round.mbldSubmit")}
             </PendingButton>
+            {submitNote}
           </div>
         ) : (
           <SolveTimer key={activeRound.id} onComplete={onComplete} soundEnabled inspectionEnabled={!isBlindEvent(eventId)} />

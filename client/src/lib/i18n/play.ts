@@ -140,7 +140,7 @@ export const playWords: Dictionary = {
   "play.clearConfirm": ["Xóa tất cả", "Clear all"],
   "play.cancel": ["Hủy", "Cancel"],
   "play.deleteSolve": ["Xóa lượt giải này", "Delete this solve"],
-  "play.best": ["Best", "Best"],
+  "play.best": ["Tốt nhất", "Best"],
   "play.ao5": ["Ao5", "Ao5"],
   "play.solves": ["Lượt giải", "Solves"],
   "play.count": ["{count} lần", "{count} solves"],
