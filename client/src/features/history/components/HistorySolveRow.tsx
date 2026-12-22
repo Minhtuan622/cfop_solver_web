@@ -5,6 +5,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { formatSolveResult, type SolveHistoryEntry, type SolvePenalty } from "@/lib/solveHistory";
 import { normalizeTimerEventId, timerEventLabel } from "@/lib/timerEvents";
 import { cn } from "@/lib/utils";
+import type { RecordMark } from "../lib/recordMarks";
 
 /** Một dòng trong danh sách Kết quả. Bấm dòng để xem chi tiết, tick để chọn xóa hàng loạt. */
 export function HistorySolveRow({
@@ -18,8 +19,11 @@ export function HistorySolveRow({
   onPenalty,
   onEdit,
   onDelete,
+  marks,
 }: {
   item: SolveHistoryEntry;
+  /** Lượt này từng là kỷ lục single, hoặc chốt một ao5 kỷ lục, lúc giải. */
+  marks?: RecordMark[];
   /** Hiện nhãn loại Rubik khi đang xem mọi loại. */
   showEvent: boolean;
   active: boolean;
@@ -72,6 +76,9 @@ export function HistorySolveRow({
             {timerEventLabel(normalizeTimerEventId(item.eventId), language)}
           </Badge>
         ) : null}
+        {marks?.map(mark => (
+          <Badge key={mark} tone="primary">{t(mark === "single" ? "history.mark.single" : "history.mark.ao5")}</Badge>
+        ))}
         {item.penalty === "+2" ? <PenaltyBadge penalty="+2" /> : null}
       </button>
       <SolveActionsMenu entry={item} onPenalty={onPenalty} onEdit={onEdit} onDelete={onDelete} />

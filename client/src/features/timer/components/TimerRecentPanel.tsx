@@ -1,5 +1,6 @@
 import { useMemo, useState, type ReactNode } from "react";
-import { PenaltyBadge } from "@/components/ui/Badge";
+import { Badge, PenaltyBadge } from "@/components/ui/Badge";
+import type { RecordMark } from "@/features/history/lib/recordMarks";
 import { SolveActionsMenu } from "@/components/common/SolveActionsMenu";
 import { ChevronUp } from "@/components/ui/Icon";
 import { Sheet } from "@/components/ui/Sheet";
@@ -24,6 +25,8 @@ export type TimerRecentProps = {
   onPenalty: (entry: SolveHistoryEntry, penalty: Exclude<SolvePenalty, "none">) => void;
   onEdit: (entry: SolveHistoryEntry) => void;
   onDelete: (entry: SolveHistoryEntry) => void;
+  /** Nhãn PB tính trên cả lịch sử, theo id lượt giải. */
+  marks?: ReadonlyMap<string, RecordMark[]>;
 };
 
 function StatButton({
@@ -55,8 +58,10 @@ function RecentRow({
   onPenalty,
   onEdit,
   onDelete,
+  marks,
 }: {
   entry: SolveHistoryEntry;
+  marks?: RecordMark[];
   onPenalty: TimerRecentProps["onPenalty"];
   onEdit: TimerRecentProps["onEdit"];
   onDelete: TimerRecentProps["onDelete"];
@@ -88,6 +93,9 @@ function RecentRow({
         <span className="min-w-0 flex-1 truncate font-mono text-xs text-muted" title={scramble || undefined}>
           {scramble}
         </span>
+        {marks?.map(mark => (
+          <Badge key={mark} tone="primary">{t(mark === "single" ? "history.mark.single" : "history.mark.ao5")}</Badge>
+        ))}
         {entry.penalty === "+2" ? (
           <PenaltyBadge penalty="+2" />
         ) : null}
@@ -124,7 +132,7 @@ export function TimerRecentContent(props: TimerRecentProps) {
       {entries.length ? (
         <ul className="m-0 mt-3 max-h-96 list-none overflow-y-auto p-0">
           {entries.slice(0, RECENT_SOLVES).map(entry => (
-            <RecentRow key={entry.id} entry={entry} onPenalty={props.onPenalty} onEdit={props.onEdit} onDelete={props.onDelete} />
+            <RecentRow key={entry.id} entry={entry} onPenalty={props.onPenalty} onEdit={props.onEdit} onDelete={props.onDelete} marks={props.marks?.get(entry.id)} />
           ))}
         </ul>
       ) : (

@@ -10,6 +10,8 @@ export const historyWords: Dictionary = {
   "history.compare.period": ["So theo", "Compare by"],
   "history.compare.week": ["Tuần", "Week"],
   "history.compare.month": ["Tháng", "Month"],
+  "history.mark.single": ["PB", "PB"],
+  "history.mark.ao5": ["PB ao5", "PB ao5"],
   "history.subx.title": ["Tỉ lệ sub-X", "Sub-X rate"],
   "history.subx.targetLabel": ["Mốc giây", "Target seconds"],
   "history.subx.option": ["sub-{seconds}", "sub-{seconds}"],
