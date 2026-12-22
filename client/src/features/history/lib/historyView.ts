@@ -3,8 +3,10 @@ import Papa from "papaparse";
 import {
   effectiveTime,
   formatSolveResult,
+  formatSolveTime,
   type SolveHistoryEntry,
 } from "@/lib/solveHistory";
+import { averagesByEntry } from "./averagesAt";
 import { rollingAverage } from "@/lib/timerRecords";
 import { normalizeTimerEventId, type TimerEventId } from "@/lib/timerEvents";
 
@@ -141,7 +143,12 @@ export function historyTrend(entries: SolveHistoryEntry[]): HistoryTrendPoint[] 
     .map((point, index) => ({ solve: index + 1, ...point }));
 }
 
-export function historyCsv(entries: SolveHistoryEntry[]) {
+/** history là toàn bộ lịch sử: ao5, ao12 lúc đó không đổi theo bộ lọc đang xuất. */
+export function historyCsv(entries: SolveHistoryEntry[], history: readonly SolveHistoryEntry[] = entries) {
+  const averages = averagesByEntry(history);
+  // Trống là chưa đủ lượt.
+  const average = (value: number | null | undefined) =>
+    value === undefined ? "" : value === null ? "DNF" : formatSolveTime(value);
   const rows: (string | number | null | undefined)[][] = [
     [
       "timestamp",
@@ -155,6 +162,8 @@ export function historyCsv(entries: SolveHistoryEntry[]) {
       "solution",
       "note",
       "tags",
+      "ao5",
+      "ao12",
     ],
     ...entries.map(item => [
       new Date(item.createdAt).toISOString(),
@@ -168,9 +177,12 @@ export function historyCsv(entries: SolveHistoryEntry[]) {
       item.solution,
       item.note,
       item.tags.join("|"),
+      average(averages.get(item.id)?.ao5),
+      average(averages.get(item.id)?.ao12),
     ]),
   ];
-  return Papa.unparse(rows, { quotes: true, newline: "\n" });
+  // Ghi chú, tag bắt đầu bằng = @ hay +/- (không phải số hay "+2") được chèn dấu ' để Excel, Sheets không chạy như công thức.
+  return Papa.unparse(rows, { quotes: true, newline: "\n", escapeFormulae: /^[=@\t\r]|^[+-](?![\d.]*$)/ });
 }
 
 /** mixed: ngày đó có nhiều loại Rubik, nên "tốt nhất" so 6x6 với 3x3 là vô nghĩa và không hiện. */

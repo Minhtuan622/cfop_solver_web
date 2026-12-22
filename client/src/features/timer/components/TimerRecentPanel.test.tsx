@@ -114,6 +114,12 @@ describe("mốc phá kỷ lục ao5 ở màn bấm giờ", () => {
     expect(screen.getByText("Dưới 14.00 là PB")).toBeInTheDocument();
   });
 
+  it("từ một phút trở lên thì dùng câu ngắn để không xuống dòng trên điện thoại", () => {
+    stats(entries.map(entry => ({ ...entry, elapsedMs: entry.elapsedMs + 120_000 })));
+    expect(screen.getByText("PB < 02:14.00")).toBeInTheDocument();
+    expect(screen.queryByText(/^Dưới/)).toBeNull();
+  });
+
   it("không hiện với nhiều khối bịt mắt hay khi chưa đủ 5 lượt", () => {
     stats(entries, true);
     expect(screen.queryByText(/là PB/)).toBeNull();
