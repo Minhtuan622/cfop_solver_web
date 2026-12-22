@@ -17,7 +17,7 @@ export type LeaderboardPlayer = {
 function PlayerAvatar({ player, size }: { player: LeaderboardPlayer; size: number }) {
   return (
     <span
-      className="inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface-3"
+      className="inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full bg-surface-3 max-[359px]:hidden"
       style={{ width: size, height: size }}
     >
       {player.avatarUrl ? (
@@ -48,7 +48,7 @@ export function LeaderboardTable({
               <Link
                 href={`/competition/player/${player.accountId}`}
                 className={
-                  "flex items-center gap-3 rounded-panel px-3 py-2.5 text-sm no-underline transition-colors " +
+                  "flex items-center gap-2 rounded-panel px-2 py-2.5 sm:gap-3 sm:px-3 text-sm no-underline transition-colors " +
                   (mine ? "bg-primary-soft" : "hover:bg-surface-2")
                 }
               >
@@ -61,7 +61,7 @@ export function LeaderboardTable({
                 <span className="hidden text-xs text-muted sm:inline">
                   {t("competition.filter.winsRooms", { wins: player.wins, rooms: player.rooms })}
                 </span>
-                <span className="w-20 shrink-0 text-right font-semibold tabular-nums text-ink">
+                <span className="min-w-14 shrink-0 text-right sm:w-20 font-semibold tabular-nums text-ink">
                   {t("competition.filter.points", { points: player.points })}
                 </span>
               </Link>

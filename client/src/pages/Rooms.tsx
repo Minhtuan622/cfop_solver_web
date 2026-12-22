@@ -54,6 +54,9 @@ import { InviteFriendsDialog } from "@/features/community";
 import { OptionsGroup, OptionsRow } from "@/components/common/OptionsSheet";
 import { Badge } from "@/components/ui/Badge";
 
+const isRefusal = (error: unknown) =>
+  ["BAD_REQUEST", "CONFLICT", "FORBIDDEN"].includes((error as { data?: { code?: string } } | null)?.data?.code ?? "");
+
 const ROOMS_PRESETS = ["focus", "balanced"] as const;
 const ROOMS_LAYOUT_BLOCKS: readonly BlockDef[] = [{ id: "sidebar", presets: ["balanced", "analysis"] }];
 
@@ -85,6 +88,7 @@ export default function Rooms() {
   );
   const [removalReason, setRemovalReason] = useState("");
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [confirmLeave, setConfirmLeave] = useState(false);
   const [inviting, setInviting] = useState(false);
   const layoutPrefs = useLayoutPrefs("rooms", ROOMS_LAYOUT_BLOCKS);
   const showSidebar = layoutPrefs.isVisible("sidebar");
@@ -179,7 +183,10 @@ export default function Rooms() {
     },
     // Lỗi của lượt đang mở hiện ngay cạnh nút Nộp; lượt trước (tự nộp) thì báo ở cuối trang.
     onError: (next, variables) => {
-      if (variables.roundId !== activeRoundId) setError(competitionErrorText(next, t));
+      if (variables.roundId === activeRoundId) return;
+      setError(competitionErrorText(next, t));
+      // Máy chủ đã từ chối hẳn thì bỏ; rớt mạng hay máy chủ lỗi thì giữ để gửi lại sau.
+      if (isRefusal(next)) setDraft(null, draftKeyFor(variables.roundId));
     },
   }));
   const send = useMutation(trpc.competition.sendMessage.mutationOptions({
@@ -206,31 +213,37 @@ export default function Rooms() {
     onError: next => setError(competitionErrorText(next, t)),
   }));
   // Scramble mới mở khi lượt vừa giải chưa được bấm nộp: tự nộp để không mất lượt.
-  // Lượt đang theo dõi được ghi vào máy để tải lại trang vẫn tìm lại được.
+  // Máy nhớ lượt đang mở và các lượt chưa gửi được, để tải lại trang vẫn tìm lại được.
   const accountIdForDraft = account.data?.id;
   const isMultiBlindRoom = roomQuery.data?.room.eventId === "333mbf";
   useEffect(() => {
     if (!activeRoundId || !accountIdForDraft) return;
     const roundKey = `cfop-room-round:${accountIdForDraft}:${code}`;
-    let last = 0;
+    let known: number[] = [];
     try {
-      last = Number(localStorage.getItem(roundKey));
-      localStorage.setItem(roundKey, String(activeRoundId));
+      known = (localStorage.getItem(roundKey) ?? "").split(",").map(Number).filter(Boolean);
     } catch {
       return;
     }
-    if (!last || last === activeRoundId) return;
-    const key = draftKeyFor(last);
     // MBLD còn phải nhập số khối giải đúng nên không tự nộp được.
-    const late = key && !isMultiBlindRoom ? loadSolveDraft(key) : null;
-    if (late)
+    const unsent = (isMultiBlindRoom ? [] : known).flatMap(roundId => {
+      const late = roundId === activeRoundId ? null : loadSolveDraft(draftKeyFor(roundId)!);
+      return late ? [{ roundId, late }] : [];
+    });
+    try {
+      localStorage.setItem(roundKey, [...unsent.map(item => item.roundId), activeRoundId].join(","));
+    } catch {
+      return;
+    }
+    unsent.forEach(({ roundId, late }) =>
       submit.mutate({
         code,
-        roundId: last,
+        roundId,
         elapsedMs: late.elapsedMs,
         inspectionMs: late.inspectionMs,
         penalty: late.penalty,
-      });
+      })
+    );
   }, [code, activeRoundId, accountIdForDraft]);
   // Câu báo của lần bấm trước không đứng mãi sang lượt sau hay phòng đấu lại.
   useEffect(() => {
@@ -523,7 +536,9 @@ export default function Rooms() {
                       disabled={leave.isPending}
                       onClick={() => {
                         close();
-                        leave.mutate({ code });
+                        // Phòng tính lượt đã bắt đầu thì rời là không vào thi lại được.
+                        if (room.room.format !== "free" && room.room.status === "active" && !room.isSpectator) setConfirmLeave(true);
+                        else leave.mutate({ code });
                       }}
                     />
                   ) : null}
@@ -668,6 +683,16 @@ export default function Rooms() {
           setRemovalReason("");
         }}
         pending={removeSpectator.isPending}
+      />
+      <ConfirmDialog
+        open={confirmLeave}
+        title={t("rooms.leaveConfirmTitle")}
+        description={t("rooms.leaveConfirmDetail")}
+        confirmLabel={t("rooms.leave")}
+        tone="danger"
+        pending={leave.isPending}
+        onConfirm={() => leave.mutate({ code })}
+        onClose={() => setConfirmLeave(false)}
       />
       <ConfirmDialog
         open={confirmDelete}

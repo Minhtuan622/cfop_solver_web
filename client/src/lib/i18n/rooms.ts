@@ -51,6 +51,11 @@ export const roomsWords: Dictionary = {
   ],
   "rooms.deleteConfirmAction": ["Xóa phòng", "Delete room"],
 
+  "rooms.leaveConfirmTitle": ["Rời phòng giữa trận?", "Leave mid-match?"],
+  "rooms.leaveConfirmDetail": [
+    "Phòng đã bắt đầu nên bạn sẽ không vào thi lại được, và tên bạn rời khỏi bảng xếp hạng.",
+    "The room has started, so you cannot come back to compete, and you drop off the standings.",
+  ],
   "rooms.lobby.title": ["Phòng thi đấu", "Competition rooms"],
   "rooms.lobby.createTitle": ["Tạo phòng mới", "Create a room"],
   "rooms.lobby.nameLabel": ["Tên phòng", "Room name"],

@@ -617,6 +617,14 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Trang Kết quả: ô "Best single" ghi bằng tiếng Việt là "Single tốt nhất".
 - Thử thách ngày: nộp xong là bảng xếp hạng hiện ngay kết quả (trước còn ghi "Chưa có ai nộp" trong vài giây).
 
+## Đợt 160 (22/12)
+
+- Phòng thi đấu: lượt giải xong mà gửi bù lúc rớt mạng hay máy chủ lỗi không còn bị bỏ quên; lần sau vào phòng sẽ tự gửi lại.
+- Phòng đấu lại không còn kéo theo người đã bị loại khỏi phòng cũ.
+- Rời phòng giữa trận giờ phải xác nhận, vì rời rồi không vào thi lại được.
+- Thêm test cho rớt mạng, máy chủ lỗi khi nộp, chủ phòng rời phòng và đấu lại.
+- Bảng xếp hạng trên điện thoại: cột điểm không còn bị đẩy ra ngoài màn hình, tên người chơi có thêm chỗ trên máy hẹp.
+
 ## Đợt 159 (22/12)
 - Ngày, giờ và số hiện nhanh hơn ở các danh sách dài: bộ định dạng được dựng một lần rồi dùng lại.
 

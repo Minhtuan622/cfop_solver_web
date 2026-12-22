@@ -101,3 +101,22 @@ test("/profile không tràn nội dung ra ngoài khối", async ({ page }) => {
       .join("\n"),
   ).toEqual([]);
 });
+
+test("/leaderboard trên điện thoại hẹp không đẩy cột điểm ra ngoài màn hình", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  const players = [{ accountId: 901, displayName: "Nguyễn Hoàng Minh Phương Anh", avatarUrl: "", points: 128, wins: 12, rooms: 30, rank: 1 }];
+  await page.route("**/api/trpc/**", async (route: Route) => {
+    const paths = decodeURIComponent(new URL(route.request().url()).pathname.replace("/api/trpc/", "")).split(",");
+    const json = (path: string) =>
+      path === "competition.leaderboard"
+        ? { period: "week", eventId: null, startAt: "2026-12-21T00:00:00.000Z", endAt: "2026-12-27T00:00:00.000Z", players }
+        : null;
+    await route.fulfill({ contentType: "application/json", body: JSON.stringify(paths.map(path => ({ result: { data: { json: json(path) } } }))) });
+  });
+
+  await page.goto("/leaderboard");
+  const points = page.getByText("128 điểm");
+  await expect(points).toBeVisible();
+  const box = await points.boundingBox();
+  expect(box!.x + box!.width).toBeLessThanOrEqual(320);
+});
