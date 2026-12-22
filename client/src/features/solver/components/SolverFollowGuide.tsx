@@ -1,3 +1,4 @@
+import { MoveChip, moveStateAt } from "@/components/common/MoveChip";
 import { useState, type ReactNode } from "react";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { MoreHorizontal } from "@/components/ui/Icon";
@@ -7,7 +8,6 @@ import { useMediaQuery } from "@/lib/useMediaQuery";
 import { ChevronLeftIcon as ChevronLeft, ChevronRight } from "@/components/ui/Icon";
 import { Button } from "@/components/ui/Button";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { cn } from "@/lib/utils";
 import type { FollowStep } from "../lib/followSteps";
 import { SolverDetails } from "./SolverDetails";
 
@@ -106,22 +106,11 @@ export function SolverFollowGuide({
       <ol className="m-0 flex list-none flex-wrap gap-2 p-0" data-testid="follow-moves">
         {step.moves.map((move, index) => {
           const position = step.start + index + 1;
-          const state = position === cursor ? "current" : position < cursor ? "done" : "todo";
           return (
             <li key={position}>
-              <button
-                type="button"
-                aria-current={state === "current" ? "step" : undefined}
-                onClick={() => onSeek(position)}
-                className={cn(
-                  "grid h-11 min-w-11 place-items-center rounded-xl px-2 font-mono text-lg font-semibold transition-colors focus-visible:ring-4 focus-visible:ring-primary/20",
-                  state === "current" && "bg-ink text-canvas",
-                  state === "done" && "bg-success-soft text-success",
-                  state === "todo" && "bg-surface-2 text-ink hover:bg-surface-3"
-                )}
-              >
+              <MoveChip size="lg" state={moveStateAt(position, cursor)} onClick={() => onSeek(position)}>
                 {move}
-              </button>
+              </MoveChip>
             </li>
           );
         })}

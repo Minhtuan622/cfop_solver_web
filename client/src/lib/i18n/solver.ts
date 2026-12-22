@@ -295,7 +295,6 @@ export const solverWords: Dictionary = {
     "Thu gọn hoặc mở lời giải",
     "Collapse or expand the solution",
   ],
-  "home.speedValue": ["Tốc độ: {speed}x", "Speed: {speed}x"],
   "home.resetOptions": ["Đặt lại tùy chọn", "Reset options"],
   "home.view3d": ["3D", "3D"],
   "home.view2d": ["2D", "2D"],
