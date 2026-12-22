@@ -22,6 +22,7 @@ export default function WcaPersonDetailsPage() {
       <PageHeader
         title={person?.name ?? t("wcax.person.title")}
         description={person ? `${person.wcaId} · ${flagEmoji(person.countryIso2)} ${person.countryName}` : undefined}
+        mobileDescription
       />
       {query.isLoading ? <SkeletonList rows={4} label={t("wcax.loading")} /> : null}
       {query.isError ? (
