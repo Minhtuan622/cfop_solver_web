@@ -338,3 +338,7 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 ## Đợt 76 (22/12)
 
 - Sảnh phòng thi trên máy tính: bảng dẫn đầu tuần nằm dưới thẻ Tạo phòng, lấp khoảng trống và vừa một màn hình.
+
+## Đợt 80 (22/12)
+
+- Câu hỏi thường gặp: mỗi câu gập lại, bấm mới mở câu trả lời; cả danh sách nằm gọn một màn hình điện thoại.

@@ -3,6 +3,7 @@ import {
   BarChart3,
   BookOpenCheck,
   Calendar3,
+  ChevronDown,
   CircleHelp,
   Globe,
   PersonCircle,
@@ -116,6 +117,19 @@ function GuideGroupPage({ group }: { group: Group }) {
       <div className="mt-5 flex flex-col gap-3 sm:mt-8 sm:gap-4">
         {group.sections.map(section => {
           const Icon = section.icon;
+          if (group.id === "faq") {
+            return (
+              <details key={section.id} className="group rounded-card bg-surface">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 sm:px-6">
+                  <h2 className="m-0 font-display text-lg font-bold tracking-tight text-ink sm:text-xl">
+                    {t(`guide.${section.id}.title`)}
+                  </h2>
+                  <ChevronDown aria-hidden="true" className="shrink-0 text-base text-muted transition-transform group-open:rotate-180" />
+                </summary>
+                <p className="m-0 px-5 pb-5 text-base leading-relaxed text-muted sm:px-6">{t(`guide.${section.id}.body`)}</p>
+              </details>
+            );
+          }
           return (
             <section
               key={section.id}
