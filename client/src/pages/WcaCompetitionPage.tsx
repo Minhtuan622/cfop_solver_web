@@ -44,6 +44,8 @@ export default function WcaCompetitionPage() {
   );
   const today = new Date().toISOString().slice(0, 10);
   const started = info ? info.startDate <= today : false;
+  // Đang thi thì kết quả chính thức chưa có: mở lịch để biết giờ này đang thi gì.
+  const running = info ? started && info.endDate >= today : false;
   const competitionLayout: PageLayoutOptions = {
     title: t("wcax.layout.title"),
     preset: layoutPrefs.layout.preset,
@@ -79,10 +81,11 @@ export default function WcaCompetitionPage() {
           <div className={`grid items-start gap-4 sm:gap-5${showSidebar ? " lg:grid-cols-[minmax(0,1fr)_21rem]" : ""}`}>
             <div className={`${card} min-w-0`}>
               <CompetitionExplorer
+                key={info.id}
                 competitionId={info.id}
                 eventIds={info.eventIds}
                 personal={linked}
-                initial={started ? "results" : "info"}
+                initial={running ? "schedule" : started ? "results" : "info"}
                 sections={sections}
                 info={
                   <div className="flex flex-col gap-7">

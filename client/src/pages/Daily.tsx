@@ -39,7 +39,7 @@ function resultLabel(elapsedMs: number, penalty: Penalty) {
 }
 
 /** Đếm ngược tới lúc đổi ngày; chỉ dòng chữ này vẽ lại mỗi giây, cả trang không bị vẽ lại. */
-function NextChallengeCountdown({ onNewDay }: { onNewDay: () => void }) {
+function NextChallengeCountdown({ onNewDay, previous }: { onNewDay: () => void; previous?: string }) {
   const { t } = useLanguage();
   const [left, setLeft] = useState(() => msUntilNextDailyDay());
   const onNewDayRef = useRef(onNewDay);
@@ -55,7 +55,12 @@ function NextChallengeCountdown({ onNewDay }: { onNewDay: () => void }) {
     }, 1000);
     return () => window.clearInterval(timer);
   }, []);
-  return <p className="m-0 mt-1 text-xs tabular-nums text-muted">{t("daily.nextIn", { time: formatCountdown(left) })}</p>;
+  return (
+    <p className="m-0 mt-1 text-xs tabular-nums text-muted">
+      {previous ? <span className="font-semibold text-ink">{previous} · </span> : null}
+      {t("daily.nextIn", { time: formatCountdown(left) })}
+    </p>
+  );
 }
 
 const DAILY_EVENT_KEY = "cfop-daily-event";
@@ -238,13 +243,19 @@ export default function Daily() {
     setCopiedEvent(eventId);
   });
 
+  // Chưa giải hôm nay: nhắc kết quả lần trước ngay dưới scramble để có mốc mà vượt.
+  const last = !entry?.mine && today.data?.dateKey ? history?.rows.filter(row => row.dateKey < today.data!.dateKey).at(-1) : undefined;
+  const lastLine = last
+    ? t(last.dateKey === pastDays[0] ? "daily.lastYesterday" : "daily.lastOn", { date: shortDateKey(last.dateKey), time: resultLabel(last.elapsedMs, last.penalty) })
+    : undefined;
+
   const scrambleBody = (
     <>
       {scrambleQuery.data ? (
               <>
                 <p className="m-0 max-w-2xl text-balance break-words font-mono text-lg font-semibold leading-relaxed tracking-wide text-ink sm:text-2xl sm:max-lg:portrait:text-lg">{scrambleQuery.data.scramble}</p>
                 <p className="m-0 mt-2 text-xs text-muted max-sm:hidden pad:hidden desk:hidden sm:max-lg:portrait:hidden">{t("daily.scrambleNote")}</p>
-                <NextChallengeCountdown onNewDay={refreshNewDay} />
+                <NextChallengeCountdown onNewDay={refreshNewDay} previous={lastLine} />
                 <div className="mt-4 h-56 w-full max-w-xs max-sm:mt-2 sm:mt-6 sm:h-64 lg:h-80 lg:max-w-sm desk:lg:mt-2 desk:lg:h-44 sm:max-lg:portrait:mt-4 sm:max-lg:portrait:h-52" style={phone ? { height: previewHeight } : undefined}>
                   <PuzzleScramblePreview eventId={eventId as TimerEventId} scramble={scrambleQuery.data.scramble} language={language} toggleSideOnPhone />
                 </div>
@@ -442,7 +453,7 @@ export default function Daily() {
               {period === "day" && pastDays.length ? (
                 <label className="block min-w-28 flex-1">
                   <span className="sr-only">{t("daily.pickDay")}</span>
-                  <Select className="rounded-full px-3.5 py-2" value={viewedDay ?? ""} onChange={event => setPastDay(event.target.value || null)}>
+                  <Select value={viewedDay ?? ""} onChange={event => setPastDay(event.target.value || null)}>
                     <option value="">{t("daily.dayToday")}</option>
                     {pastDays.map((key, index) => (
                       <option key={key} value={key}>{t(index === 0 ? "daily.dayYesterday" : "daily.dayPast", { date: shortDateKey(key) })}</option>
@@ -453,7 +464,7 @@ export default function Daily() {
               {signedIn && scope === "group" && groups.length ? (
                 <label className="block min-w-28 flex-1">
                   <span className="sr-only">{t("daily.pickGroup")}</span>
-                  <Select className="rounded-full px-3.5 py-2" value={String(activeGroupId ?? "")} onChange={event => setGroupId(Number(event.target.value))}>
+                  <Select value={String(activeGroupId ?? "")} onChange={event => setGroupId(Number(event.target.value))}>
                     {groups.map(group => (
                       <option key={group.id} value={group.id}>{group.name}</option>
                     ))}
