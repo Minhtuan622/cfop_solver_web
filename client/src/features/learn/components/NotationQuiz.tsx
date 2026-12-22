@@ -71,7 +71,7 @@ export function NotationQuiz({ best, onFinish }: { best: number; onFinish: (scor
   if (!started) {
     return (
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="button" onClick={() => restart()}>
+        <Button type="button" variant="primary" onClick={() => restart()}>
           {t("learn.quiz.start")}
         </Button>
         {best > 0 ? <span className="text-sm text-muted">{t("learn.quiz.best", { best, total: QUIZ_LENGTH })}</span> : null}
@@ -99,11 +99,11 @@ export function NotationQuiz({ best, onFinish }: { best: number; onFinish: (scor
         ) : null}
         <div className="flex flex-wrap gap-2">
           {missed.length ? (
-            <Button type="button" onClick={() => restart(missed.map(item => item.spec))}>
+            <Button type="button" variant="primary" onClick={() => restart(missed.map(item => item.spec))}>
               {t("learn.quiz.retryMissed")}
             </Button>
           ) : null}
-          <Button type="button" variant="secondary" onClick={() => restart()}>
+          <Button type="button" variant="soft" onClick={() => restart()}>
             {t("learn.quiz.again")}
           </Button>
         </div>

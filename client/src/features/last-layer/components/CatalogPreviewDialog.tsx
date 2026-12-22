@@ -48,7 +48,7 @@ export function CatalogPreviewDialog({
       }}
     >
       <DialogContent className="w-full overflow-hidden">
-        <DialogHeader>
+        <DialogHeader className="flex-row items-start justify-between gap-3">
           <div>
             <DialogTitle>
               {previewCase
@@ -56,12 +56,12 @@ export function CatalogPreviewDialog({
                   `${previewCase.family.toUpperCase()} · ${previewCase.id}`)
                 : t("study.previewTitle")}
             </DialogTitle>
-            <DialogDescription>{previewHint}</DialogDescription>
+            <DialogDescription className="sr-only">{previewHint}</DialogDescription>
           </div>
           <IconButton
             className="ml-auto h-8 w-8 shrink-0 text-muted hover:bg-surface-3 hover:text-ink"
             label={t("study.closePreview")}
-            icon={null}
+            icon="✕"
             onClick={onClose}
           />
         </DialogHeader>
@@ -75,46 +75,21 @@ export function CatalogPreviewDialog({
               replayToken={replayToken}
             />
             <div className="text-center w-full">
-              <strong>{previewCase.group}</strong>
-              <code className="block text-sm text-muted mt-2 break-words">
+              <code className="block text-sm text-muted break-words">
                 {previewCase.algorithm}
               </code>
             </div>
             {extra ? extra(previewCase) : null}
           </div>
         ) : null}
-        <DialogFooter className="flex-col sm:flex-row">
-          <Button
-            variant="secondary"
-            size="md"
-            className="w-full sm:grow-0"
-            type="button"
-
-            onClick={onClose}
-          >
-            {t("study.close")}
-          </Button>
+        <DialogFooter className="flex-row items-center">
           {canReplay && replayLabel ? (
-            <Button
-              variant="secondary"
-              size="md"
-              className="w-full sm:grow-0"
-              type="button"
-              onClick={onReplay}
-              aria-label={replayLabel}
-            >
+            <Button variant="soft" size="md" type="button" onClick={onReplay}>
               {replayLabel}
             </Button>
           ) : null}
           {previewCase ? (
-            <Button
-              variant="primary"
-              size="md"
-              className="w-full sm:grow-0"
-              type="button"
-
-              onClick={() => onStudy(previewCase)}
-            >
+            <Button variant="primary" size="md" className="grow" type="button" onClick={() => onStudy(previewCase)}>
               {t("study.studyThisCase")}
             </Button>
           ) : null}

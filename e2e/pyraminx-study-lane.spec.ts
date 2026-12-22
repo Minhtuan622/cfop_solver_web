@@ -8,7 +8,7 @@ test("lane Pyraminx trong tab Học thêm: mở, nhóm, chọn case (LL + L4E)",
   await page.getByText("Danh mục Pyraminx").click();
   await page.getByText("DES", { exact: true }).first().click();
   await expect(page.locator("strong", { hasText: "Down Edge Solved Sune" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Học trường hợp này" }).first()).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Xem trước / }).first()).toBeVisible();
 
   await page.getByRole("button", { name: "Xem trước L4E-DES-1" }).click();
   await expect(page.getByRole("dialog")).toBeVisible();

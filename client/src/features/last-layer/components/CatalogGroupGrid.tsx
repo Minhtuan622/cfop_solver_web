@@ -16,7 +16,7 @@ export function CatalogGroupGrid({
   Preview: ComponentType<CatalogExplorerPreviewProps>;
   onOpenGroup: (name: string) => void;
   /** Tên hiển thị của nhóm (mặc định là chính tên nhóm). */
-  groupLabel?: (name: string) => string;
+  groupLabel?: (name: string, family?: string) => string;
 }) {
   const { t } = useLanguage();
   return (
@@ -43,7 +43,7 @@ export function CatalogGroupGrid({
                   />
                 </div>
                 <span className="grow min-w-0 max-sm:w-full">
-                  <strong className="block truncate">{groupLabel(entry.name)}</strong>
+                  <strong className="block truncate">{groupLabel(entry.name, entry.family)}</strong>
                   <small className="text-muted">
                     {entry.meta ? `${entry.meta} · ` : ""}
                     {entry.mastered}/{entry.total}

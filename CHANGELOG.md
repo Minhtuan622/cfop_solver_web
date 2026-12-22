@@ -238,3 +238,12 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Hồ sơ: khung liên kết WCA trên điện thoại gọn một dòng.
 - Trang chủ: bỏ câu mô tả không đúng với lưới ô.
 - Máy tính bảng: nút tin nhắn và thông báo không còn đè lên menu.
+
+## Đợt 55 (chưa merge, 22/12)
+- Ảnh case F2L vẽ lại: tô màu cross, các slot đã xong và cặp cần ghép; tầng cuối để xám.
+- Sửa công thức F2L 17 FL, 25 BR, 26 BL, 35 BL: công thức cũ làm hỏng cross hoặc slot khác.
+- Danh mục: chạm vào thẻ case để xem trước; bỏ chữ "Học trường hợp này" lặp ở từng thẻ.
+- Bảng xem trước case gọn lại, nút đóng hiện rõ.
+- Danh mục CFOP: tên nhóm ghi kèm F2L, COLL hoặc OLLCP.
+- Bài kiểm tra ký hiệu và nút "Đánh dấu đã học" nhìn ra là nút.
+- Bài thuật ngữ: chạm vào tên mới mở nghĩa.

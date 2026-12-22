@@ -60,7 +60,7 @@ type Props = {
   /** Phần thêm trong hộp xem case, ví dụ chọn công thức riêng. */
   dialogExtra?: (catalogCase: CatalogExplorerCase) => ReactNode;
   /** Tên hiển thị của nhóm, khi tên lưu trong dữ liệu là mã (ví dụ "oh-oll"). */
-  groupLabel?: (name: string) => string;
+  groupLabel?: (name: string, family?: string) => string;
 };
 
 const keyOf = (catalogCase: CatalogExplorerCase) =>
@@ -352,7 +352,7 @@ export function CatalogExplorer({
                 className="inline-flex items-center justify-center rounded-full bg-surface px-3 py-1.5 text-xs font-semibold text-ink transition hover:bg-surface-2"
               />
               <strong className="text-sm">
-                {groupLabel(openGroup.name)} · {openGroup.mastered}/{openGroup.total}
+                {groupLabel(openGroup.name, openGroup.family)} · {openGroup.mastered}/{openGroup.total}
               </strong>
               {onMasteredChange ? (
                 <Button
@@ -399,7 +399,6 @@ export function CatalogExplorer({
                         replayToken={replayToken}
                         onToggleSelected={() => toggleSelected(catalogCase)}
                         onPreview={() => setPreviewCase(catalogCase)}
-                        onStudy={() => selectCase(catalogCase)}
                       />
                     </div>
                   );

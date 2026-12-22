@@ -1,5 +1,4 @@
 import type { ComponentType } from "react";
-import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
@@ -18,7 +17,6 @@ export function CatalogCaseCard({
   replayToken,
   onToggleSelected,
   onPreview,
-  onStudy,
 }: {
   catalogCase: CatalogExplorerCase;
   mastered: boolean;
@@ -29,24 +27,24 @@ export function CatalogCaseCard({
   replayToken: number;
   onToggleSelected: () => void;
   onPreview: () => void;
-  onStudy: () => void;
 }) {
   const { t } = useLanguage();
   return (
     <div
       className={cn(
-        "h-full rounded-panel bg-surface-2",
-        selectionMode && "cursor-pointer"
+        "h-full cursor-pointer rounded-panel bg-surface-2 transition-colors hover:bg-surface-3"
       )}
       onClick={event => {
-          if (!selectionMode) return;
           if (
             (event.target as HTMLElement).closest(
               "button, a, input, label, select, textarea"
             )
           )
             return;
-          onToggleSelected();
+          // Ảnh case đã là nút "Xem trước" cho bàn phím và trình đọc màn hình.
+          if ((event.target as HTMLElement).closest("[role=button]")) return;
+          if (selectionMode) onToggleSelected();
+          else onPreview();
         }}
     >
       <div className="flex gap-4 p-4">
@@ -92,17 +90,6 @@ export function CatalogCaseCard({
           <code className="mt-1 block truncate text-sm text-muted" title={catalogCase.algorithm}>
             {catalogCase.algorithm}
           </code>
-          {selectionMode ? null : (
-            <Button
-              type="button"
-              variant="outline"
-              size="plain"
-              className="mt-auto self-start px-3 py-1.5 text-xs"
-              onClick={onStudy}
-            >
-              {t("study.studyThisCase")}
-            </Button>
-          )}
         </div>
       </div>
     </div>
