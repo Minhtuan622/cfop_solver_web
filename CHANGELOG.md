@@ -372,3 +372,9 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 
 ## Đợt 80 (#421, 22/12)
 - Câu hỏi thường gặp: mỗi câu gập lại, bấm mới mở câu trả lời; cả danh sách nằm gọn một màn hình điện thoại.
+
+## Đợt 77 (#434, 22/12)
+- Hồ sơ không còn đứng vài giây khi lịch sử có hàng nghìn lượt giải; đọc lịch sử cũng nhanh hơn.
+- Kết quả khi chưa có lượt nào: nút chính là "Bấm giờ", nhập file nằm dưới.
+- Lịch giải WCA không còn nội dung nhảy khi đang tải, và máy chủ lỗi chỉ hiện một thông báo.
+- Trang chủ trên điện thoại: hàng số liệu giữ một dòng.
