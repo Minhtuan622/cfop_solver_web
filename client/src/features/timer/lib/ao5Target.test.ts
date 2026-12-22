@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SolveHistoryEntry } from "@/lib/solveHistory";
-import { ao5Target } from "./ao5Target";
+import { ao5Target, nextAverageRange } from "./ao5Target";
 
 let id = 0;
 const solve = (elapsedMs: number, penalty: SolveHistoryEntry["penalty"] = "none"): SolveHistoryEntry => ({
@@ -53,3 +53,10 @@ describe("mốc phá kỷ lục ao5", () => {
   });
 });
 
+
+describe("khoảng ao5 sau lượt kế", () => {
+  it("cần 4 lượt; nhanh nhất có thể và khi lượt kế DNF", () => {
+    expect(nextAverageRange(newestFirst(solve(10000), solve(11000), solve(12000)), 5)).toBeNull();
+    expect(nextAverageRange(newestFirst(solve(10000), solve(11000), solve(12000), solve(13000)), 5)).toEqual({ best: 11000, worst: 12000 });
+  });
+});

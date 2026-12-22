@@ -17,6 +17,14 @@ const SOLVER_SETTINGS_KEY = "cfop-app-solver-settings-v1";
 export const HIDE_RUNNING_TIME_KEY = "cfop-hide-running-time";
 export const TIMER_HAPTICS_KEY = "cfop-timer-haptics";
 export const TIMER_KEEP_AWAKE_KEY = "cfop-timer-keep-awake";
+export const TIMER_INSPECTION_KEY = "cfop-timer-inspection";
+export const TIMER_HOLD_KEY = "cfop-timer-hold-ms";
+/** Thời gian phải giữ tay trước khi đồng hồ chạy; 0 là chạy ngay khi thả. 300 và 550 giống csTimer và Stackmat. */
+export const TIMER_HOLD_OPTIONS = [0, 300, 550] as const;
+export type TimerHoldMs = (typeof TIMER_HOLD_OPTIONS)[number];
+export function parseTimerHold(value: string | null): TimerHoldMs {
+  return TIMER_HOLD_OPTIONS.find(option => String(option) === value) ?? 0;
+}
 export const DEFAULT_SOLVER_SETTINGS: SolverSettings = {
   crossColor: "D",
   opening: "cross",

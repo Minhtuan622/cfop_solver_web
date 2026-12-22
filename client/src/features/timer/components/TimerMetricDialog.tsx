@@ -1,4 +1,4 @@
-import { Eye, EyeOff, ImageDown } from "@/components/ui/Icon";
+import { ClipboardCheck, Eye, EyeOff, ImageDown } from "@/components/ui/Icon";
 import { useEffect, useState } from "react";
 import { metricEvidence, type TimerMetricKey } from "@/lib/timerRecords";
 import { readStoredValue, writeStoredValue } from "@/lib/browserStorage";
@@ -17,6 +17,9 @@ import { Button } from "@/components/ui/Button";
 
 import { buttonClass } from "@/components/ui/Button";
 
+import { copyText } from "@/lib/copyText";
+import { toast } from "sonner";
+import { averageText } from "../lib/averageText";
 import { exportAo5Image } from "../lib/timerImageExport";
 import { MetricDetailCard } from "./MetricDetailCard";
 
@@ -29,6 +32,7 @@ export function TimerMetricDialog({
   onExpandCube,
   onReplay,
   onAnalyze,
+  nextRange,
 }: {
   selectedMetric: TimerMetricKey | null;
   selectedMetricDetail: ReturnType<typeof metricEvidence> | null;
@@ -38,6 +42,8 @@ export function TimerMetricDialog({
   onExpandCube: (entry: SolveHistoryEntry) => void;
   onReplay: (entry: SolveHistoryEntry) => void;
   onAnalyze?: (entry: SolveHistoryEntry) => void;
+  /** Khoảng ao5/ao12 sau lượt kế. */
+  nextRange?: { best: number | null; worst: number | null } | null;
 }) {
   const { language, t } = useLanguage();
   const [copiedScrambleId, setCopiedScrambleId] = useState<string | null>(null);
@@ -64,20 +70,7 @@ export function TimerMetricDialog({
         1800
       );
     };
-    if (navigator.clipboard?.writeText) {
-      void navigator.clipboard
-        .writeText(entry.input)
-        .then(complete)
-        .catch(() => undefined);
-      return;
-    }
-    const fallback = document.createElement("textarea");
-    fallback.value = entry.input;
-    document.body.appendChild(fallback);
-    fallback.select();
-    document.execCommand("copy");
-    fallback.remove();
-    complete();
+    void copyText(entry.input).then(copied => (copied ? complete() : toast.error(t("timer.copyFailed"))));
   };
 
   return (
@@ -143,14 +136,36 @@ export function TimerMetricDialog({
                     className={`${buttonClass("primary", "md")}`}
                   />
                 )}
+              {(selectedMetric?.startsWith("ao") || selectedMetric === "mo3") &&
+                selectedMetricDetail?.value !== undefined && (
+                  <IconButton
+                    label={t("timer.copyAverage")}
+                    icon={<ClipboardCheck className="text-base" />}
+                    onClick={() => {
+                      const text = averageText(
+                        `${metricLabel(selectedMetric)}: ${formatMetric(selectedMetricDetail.value)}`,
+                        selectedMetricDetail.entries,
+                        selectedMetricDetail.exclusions,
+                      );
+                      void copyText(text).then(copied =>
+                        copied ? toast.success(t("timer.copyAverageDone")) : toast.error(t("timer.copyAverageFailed")),
+                      );
+                    }}
+                    className={`${buttonClass("secondary", "md")}`}
+                  />
+                )}
             </div>
             <span className="text-sm text-muted">
-              {selectedMetricDetail?.entries.length ?? 0}{" "}
               {t("timer.solveCount", {
                 count: selectedMetricDetail?.entries.length ?? 0,
               })}
             </span>
           </div>
+          {nextRange && (selectedMetric === "ao5" || selectedMetric === "ao12") ? (
+            <p className="mb-0 mt-4 rounded-panel bg-surface-2 px-4 py-3 text-sm text-ink">
+              {t("timer.nextRange", { average: metricLabel(selectedMetric), best: formatMetric(nextRange.best), worst: formatMetric(nextRange.worst) })}
+            </p>
+          ) : null}
           {selectedMetric?.startsWith("ao") && (
             <div className="flex flex-wrap gap-1 mt-4">
               <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold leading-none tracking-wide bg-success text-on-success">

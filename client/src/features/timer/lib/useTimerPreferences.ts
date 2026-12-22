@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { readStoredValue } from "@/lib/browserStorage";
-import { HIDE_RUNNING_TIME_KEY, TIMER_HAPTICS_KEY, TIMER_KEEP_AWAKE_KEY } from "@/lib/appSettings";
+import { HIDE_RUNNING_TIME_KEY, TIMER_HAPTICS_KEY, TIMER_KEEP_AWAKE_KEY, TIMER_INSPECTION_KEY, TIMER_HOLD_KEY, parseTimerHold } from "@/lib/appSettings";
 
 export function useTimerPreferences() {
   const [inspectionSound] = useState(
@@ -27,7 +27,11 @@ export function useTimerPreferences() {
     const stored = readStoredValue("cfop-scramble-size");
     return stored === "sm" || stored === "lg" ? stored : "md";
   });
+  const [inspection] = useState(() => readStoredValue(TIMER_INSPECTION_KEY) !== "off");
+  const [holdMs] = useState(() => parseTimerHold(readStoredValue(TIMER_HOLD_KEY)));
   return {
+    inspection,
+    holdMs,
     inspectionSound,
     inspectionVoice,
     metronomeEnabled,
