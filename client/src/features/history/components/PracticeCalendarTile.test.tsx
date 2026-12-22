@@ -18,4 +18,16 @@ describe("lịch luyện tập", () => {
     fireEvent.click(cell);
     expect(screen.getByText("Chạm vào ô để xem ngày đó")).toBeInTheDocument();
   });
+
+  it("bấm Xem các lượt thì báo ngày đó ra ngoài", () => {
+    const now = new Date();
+    const noon = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12).getTime();
+    const picked: string[] = [];
+    const { container } = render(<PracticeCalendarTile createdAt={[noon]} onShowDay={key => picked.push(key)} />);
+    const key = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    fireEvent.click(container.querySelector(`[data-day="${key}"]`) as HTMLElement);
+    fireEvent.click(screen.getByRole("button", { name: "Xem các lượt" }));
+    expect(picked).toEqual([key]);
+  });
 });
+

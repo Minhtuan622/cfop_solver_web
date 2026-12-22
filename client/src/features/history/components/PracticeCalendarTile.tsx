@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { Button } from "@/components/ui/Button";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
 import { practiceCalendar, type PracticeDay } from "../lib/practiceCalendar";
@@ -17,7 +18,7 @@ function shortDate(time: number) {
 }
 
 /** Lịch luyện tập 26 tuần gần nhất, tính ngay trên máy từ các lượt giải đang lọc. */
-export function PracticeCalendarTile({ createdAt, className }: { createdAt: readonly number[]; className?: string }) {
+export function PracticeCalendarTile({ createdAt, className, onShowDay }: { createdAt: readonly number[]; className?: string; onShowDay?: (dayKey: string) => void }) {
   const { t } = useLanguage();
   const calendar = useMemo(() => practiceCalendar(createdAt), [createdAt]);
   const summary = t("history.calendar.summary", { days: calendar.activeDays, solves: calendar.total });
@@ -56,8 +57,13 @@ export function PracticeCalendarTile({ createdAt, className }: { createdAt: read
         ))}
       </div>
       <div className="mt-3 flex items-center justify-between gap-3 text-xs text-muted">
-        <span aria-live="polite" className={cn(pickedDay ? "font-semibold text-ink" : "max-sm:hidden")}>
+        <span aria-live="polite" className={cn("flex flex-wrap items-center gap-x-3 gap-y-1", pickedDay ? "font-semibold text-ink" : "max-sm:hidden")}>
           {pickedDay ? t("history.calendar.cell", { date: shortDate(pickedDay.time), count: pickedDay.count }) : t("history.calendar.tapHint")}
+          {pickedDay && pickedDay.count > 0 && onShowDay ? (
+            <Button variant="soft" size="sm" type="button" onClick={() => onShowDay(pickedDay.key)}>
+              {t("history.calendar.showDay")}
+            </Button>
+          ) : null}
         </span>
         <span className="flex items-center gap-1.5" aria-hidden="true">
         <span>{t("history.calendar.less")}</span>

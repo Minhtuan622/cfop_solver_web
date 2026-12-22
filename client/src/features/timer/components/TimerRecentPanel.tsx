@@ -206,11 +206,14 @@ export function TimerFocusStats({
   const recent = entries.slice(0, 10);
   const pbEntry = pb === undefined || pb === null ? null : recent.find(entry => effectiveTime(entry) === pb) ?? null;
   // FMC tính bằng số nước, nhiều khối bịt mắt không có ao5: chỉ báo mốc cho các nội dung bấm giờ thường.
-  const target = useMemo(
-    () => (isMultiBlind || entries.some(isFmcEntry) ? null : ao5Target(entries)),
+  const targets = useMemo(
+    () => (isMultiBlind || entries.some(isFmcEntry) ? null : { ao5: ao5Target(entries, 5), ao12: ao5Target(entries, 12) }),
     [entries, isMultiBlind],
   );
-  const ao5Hint = target?.kind === "under" ? t("timer.focus.ao5Target", { time: formatSolveTime(target.ms).replace(/^00:/, "") }) : undefined;
+  const hintFor = (target: ReturnType<typeof ao5Target> | undefined) =>
+    target?.kind === "under" ? t("timer.focus.ao5Target", { time: formatSolveTime(target.ms).replace(/^00:/, "") }) : undefined;
+  const ao5Hint = hintFor(targets?.ao5);
+  const ao12Hint = hintFor(targets?.ao12);
   return (
     <div
       data-focus-hide
@@ -219,7 +222,7 @@ export function TimerFocusStats({
       {!isMultiBlind ? (
         <>
           <FocusStat area="[grid-area:ao5]" big label="Ao5" value={formatMetric(averages.ao5)} enabled={averages.ao5 !== undefined} onClick={() => onSelectMetric("ao5")} hint={ao5Hint} />
-          <FocusStat area="[grid-area:ao12]" label="Ao12" value={formatMetric(averages.ao12)} enabled={averages.ao12 !== undefined} onClick={() => onSelectMetric("ao12")} />
+          <FocusStat area="[grid-area:ao12]" label="Ao12" value={formatMetric(averages.ao12)} enabled={averages.ao12 !== undefined} onClick={() => onSelectMetric("ao12")} hint={ao12Hint} />
         </>
       ) : null}
       <FocusStat

@@ -39,4 +39,17 @@ describe("mốc phá kỷ lục ao5", () => {
     // Kỷ lục là (12+13+13)/3 = 12.67 từ 5 lượt cuối. Lượt kế x >= 10: bỏ 10 và DNF, còn (12+13+x)/3 < 12.67 khi x < 13.
     expect(ao5Target(entries)).toEqual({ kind: "under", ms: 13000 });
   });
+
+  it("tính được cả mốc ao12", () => {
+    // 12 lượt cũ đều 12.00 -> kỷ lục ao12 = 12.00. 11 lượt gần nhất đều 11.00: lượt kế x, bỏ min và max, còn 10 lượt.
+    // x >= 11: bỏ một 11 và x, còn mười 11 -> 11.00 < 12, phá với mọi x hữu hạn, nhưng DNF thì cũng bỏ -> vẫn 11.
+    // Kỷ lục thật ra là cửa sổ gồm 11 lượt 11.00 và một lượt 12.00 = 11.00, nên lượt kế phải dưới 11.00.
+    const entries = [...Array.from({ length: 11 }, () => solve(11_000)), ...Array.from({ length: 12 }, () => solve(12_000))];
+    expect(ao5Target(entries, 12)).toEqual({ kind: "none" });
+    const faster = [solve(10_000), ...Array.from({ length: 10 }, () => solve(11_000)), ...Array.from({ length: 12 }, () => solve(12_000))];
+    // 11 lượt gần nhất: 10 và mười 11. Kỷ lục = cửa sổ (10, mười 11, một 12) = bỏ 10 và 12 -> 11.00.
+    // Lượt kế x < 10: bỏ x và một 11 -> (10 + chín 11)/10 = 10.9 < 11, phá. Với 10 <= x < 11: bỏ 10 và 11... trung bình < 11 khi x < 11.
+    expect(ao5Target(faster, 12)).toEqual({ kind: "under", ms: 11_000 });
+  });
 });
+

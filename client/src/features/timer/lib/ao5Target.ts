@@ -7,7 +7,7 @@ import { effectiveTime, type SolveHistoryEntry } from "@/lib/solveHistory";
 export type Ao5Target = { kind: "under"; ms: number } | { kind: "none" };
 
 
-/** ao5 kiểu WCA trên các giá trị đã tính phạt: bỏ nhanh nhất và chậm nhất, DNF tính là chậm nhất, hai DNF thì là DNF. */
+/** Trung bình kiểu WCA trên các giá trị đã tính phạt: bỏ một lượt nhanh nhất và một lượt chậm nhất, DNF tính là chậm nhất, hai DNF thì là DNF. */
 function average(values: readonly (number | null)[]) {
   const numeric = values.filter((value): value is number => value !== null).sort((a, b) => a - b);
   const dnf = values.length - numeric.length;
@@ -17,20 +17,20 @@ function average(values: readonly (number | null)[]) {
 }
 
 /**
- * entries xếp mới nhất trước (như danh sách ở màn bấm giờ). Cần ít nhất 5 lượt để đã có kỷ lục ao5.
+ * entries xếp mới nhất trước (như danh sách ở màn bấm giờ). size là 5 cho ao5, 12 cho ao12; cần ít nhất size lượt để đã có kỷ lục.
  * Mốc trả về là thời gian đã làm tròn xuống tới phần trăm giây, nên giải dưới mốc đó chắc chắn phá kỷ lục.
  */
-export function ao5Target(entries: readonly SolveHistoryEntry[]): Ao5Target | null {
-  if (entries.length < 5) return null;
+export function ao5Target(entries: readonly SolveHistoryEntry[], size = 5): Ao5Target | null {
+  if (entries.length < size) return null;
   const values = entries.map(effectiveTime);
   let best = Number.POSITIVE_INFINITY;
-  for (let start = 0; start + 5 <= values.length; start += 1) {
-    const mean = average(values.slice(start, start + 5));
+  for (let start = 0; start + size <= values.length; start += 1) {
+    const mean = average(values.slice(start, start + size));
     if (mean !== null && mean < best) best = mean;
   }
   if (!Number.isFinite(best)) return null;
-  const last4 = values.slice(0, 4);
-  const withNext = (next: number | null) => average([next, ...last4]);
+  const recent = values.slice(0, size - 1);
+  const withNext = (next: number | null) => average([next, ...recent]);
   const fastest = withNext(0);
   if (fastest === null || fastest >= best) return { kind: "none" };
   // Tìm thời gian nhỏ nhất mà ao5 không còn nhanh hơn kỷ lục; giải dưới mốc đó là phá.
