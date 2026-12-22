@@ -90,7 +90,10 @@ function HorizontalNav({ bottom, path }: { bottom: boolean; path: string }) {
         </Link>
         <nav className="ml-auto flex min-w-0 items-center gap-1" aria-label={t("nav.main")}>
           {NAV_GROUPS.map(group => (
-            <GroupEntry key={group.id} group={group} path={path} side={menuSide} />
+            // Máy tính bảng không đủ chỗ cho menu Thông tin (đã có trong menu tài khoản), để nút không đè lên nhau.
+            <div key={group.id} className={group.id === "info" ? "hidden lg:block" : "contents"}>
+              <GroupEntry group={group} path={path} side={menuSide} />
+            </div>
           ))}
         </nav>
         <div className="flex shrink-0 items-center gap-1 lg:ml-2">
