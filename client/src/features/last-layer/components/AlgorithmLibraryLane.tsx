@@ -1,3 +1,4 @@
+import { useLanguage } from "@/contexts/LanguageContext";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   CFOP_CATALOG,
@@ -216,6 +217,7 @@ export function AlgorithmLibraryLane({
   set: AlgorithmLibrarySet;
   onOpenCase: (item: CaseRef) => void;
 }) {
+  const { language } = useLanguage();
   switch (set.lane) {
     case "cfop":
       return <CfopLane onOpenCase={onOpenCase} />;
@@ -224,7 +226,7 @@ export function AlgorithmLibraryLane({
     case "roux":
       return (
         <StoredLane
-          cases={rouxCatalogOf(set.family as RouxFamily)}
+          cases={rouxCatalogOf(set.family as RouxFamily, language)}
           read={readMasteredRouxCaseKeys}
           write={writeMasteredRouxCaseKeys}
           onOpenCase={onOpenCase}

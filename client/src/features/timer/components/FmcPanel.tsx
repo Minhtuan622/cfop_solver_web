@@ -1,3 +1,4 @@
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Cube3DGuide } from "@/components/common/Cube3DGuide";
@@ -59,6 +60,7 @@ export function FmcPanel({
   const [attempt, setAttempt] = useState<FmcAttempt | null>(() => readFmcAttempt());
   const [mo3, setMo3] = useState<FmcMo3State>(() => readFmcMo3());
   const [unlimited, setUnlimited] = useState(false);
+  const [confirmingAbandon, setConfirmingAbandon] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   // `scramble` ghi lời giải máy thuộc lượt nào, để kết quả trả về muộn không hiện sang lượt sau.
@@ -134,7 +136,7 @@ export function FmcPanel({
   };
 
   const abandon = () => {
-    if (typeof window !== "undefined" && !window.confirm(t(mo3.enabled ? "timer.fmc.confirmAbandonMo3" : "timer.fmc.confirmAbandon"))) return;
+    setConfirmingAbandon(false);
     // Theo luật, bỏ ngang một lượt trong Mo3 là DNF, nên cả Mo3 thành DNF.
     recordMo3(null);
     update(null);
@@ -329,8 +331,17 @@ export function FmcPanel({
 
       <div className="mt-4 flex flex-wrap gap-2">
         <Button type="button" variant="primary" disabled={parse.errors.length > 0} onClick={submit}>{t("timer.fmc.submit")}</Button>
-        <Button type="button" variant="danger" onClick={abandon}>{t("timer.fmc.abandon")}</Button>
+        <Button type="button" variant="danger" onClick={() => setConfirmingAbandon(true)}>{t("timer.fmc.abandon")}</Button>
       </div>
+      <ConfirmDialog
+        open={confirmingAbandon}
+        title={t("timer.fmc.abandon")}
+        description={t(mo3.enabled ? "timer.fmc.confirmAbandonMo3" : "timer.fmc.confirmAbandon")}
+        confirmLabel={t("timer.fmc.abandon")}
+        tone="danger"
+        onConfirm={abandon}
+        onClose={() => setConfirmingAbandon(false)}
+      />
       {parse.errors.length ? <p className="mt-2 text-sm text-muted">{t("timer.fmc.errorsBlock")}</p> : null}
       {statsBlock}
     </section>
