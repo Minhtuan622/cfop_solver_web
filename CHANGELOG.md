@@ -454,3 +454,7 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Lịch giải: ngày nhiều hôm như 22–23 không còn gãy làm hai dòng.
 - Trang giải: sáng ngày thi đầu tiên đã báo đang diễn ra và có nút xem trực tiếp (trước đây phải đợi tới 7 giờ).
 - Trang giải: bỏ nút xem trực tiếp và liên kết Trang WCA bị lặp ở cột bên.
+
+## Đợt 120 (22/12)
+
+- Trang giải đã bắt đầu: đầu trang chỉ còn tên, ngày và nút để thấy kết quả ngay; địa điểm, lệ phí, đăng ký và các môn nằm ở mục Thông tin.

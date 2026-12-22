@@ -8,7 +8,7 @@ import { errorMessage } from "@/lib/apiError";
 import { useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
 import { COMPETITION_SECTIONS, CompetitionExplorer, type CompetitionSection } from "@/features/wca/components/CompetitionExplorer";
-import { CompetitionHero } from "@/features/wca/components/CompetitionHero";
+import { CompetitionFacts, CompetitionHero, isCompactHero } from "@/features/wca/components/CompetitionHero";
 import { Counts, Links, Policies, Results, Team } from "@/features/wca/components/MyCompetitionDetail";
 
 const card = "rounded-[2rem] bg-surface p-5 sm:p-7";
@@ -86,6 +86,7 @@ export default function WcaCompetitionPage() {
                 sections={sections}
                 info={
                   <div className="flex flex-col gap-7">
+                    {isCompactHero(info) ? <CompetitionFacts info={info} mine={mine} /> : null}
                     {mineDetail && mineDetail.results.length > 0 ? (
                       <div>
                         <Results detail={mineDetail} />
