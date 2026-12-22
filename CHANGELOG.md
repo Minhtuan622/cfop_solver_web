@@ -748,4 +748,5 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 
 - Hộp đăng nhập: câu báo lỗi luôn hiện ngay trên nút bấm, không còn bị khuất dưới các nút Google, Facebook trên điện thoại. Bỏ hàng nút Đăng nhập/Đăng ký, thay bằng một dòng chuyển qua lại. "Quên mật khẩu?" gọn lại thành chữ liên kết.
 - Cài đặt: nhóm "Tài khoản liên kết" đổi tên thành "Đăng nhập & thiết bị"; nói rõ vì sao chưa gỡ được liên kết cuối; dòng thiết bị không còn bị cắt chữ; ẩn "Khôi phục mặc định" ở hai nhóm không liên quan.
+- Đăng nhập bằng WCA từ trang khác (vd link mời vào phòng thi) thì xong quay lại đúng trang đó, không còn bị đưa về Hồ sơ.
 - Đổi mật khẩu: nói rõ các máy khác sẽ bị đăng xuất và cách làm khi chưa từng đặt mật khẩu.
