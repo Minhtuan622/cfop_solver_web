@@ -585,5 +585,8 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 ## Đợt 159 (22/12)
 - Ngày, giờ và số hiện nhanh hơn ở các danh sách dài: bộ định dạng được dựng một lần rồi dùng lại.
 
+## Đợt 159 (22/12)
+- Lời giải bỏ qua PLL ghi "PLL skip" thay cho "PLL solved"; thêm test giữ hình F2L vẽ sẵn trùng với hình vẽ trên trang.
+
 ## Đợt 162 (22/12)
 - Hình 2D lúc đang phát lời giải cũng là sơ đồ trải và bộ màu chung, không đổi kiểu giữa chừng.
