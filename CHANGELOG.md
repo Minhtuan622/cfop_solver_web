@@ -121,6 +121,11 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Hồ sơ: chọn loại Rubik để xem số lượt, PB, Ao5 và biểu đồ, không còn chỉ tính 3x3. Mục tiêu Ao5 vẫn chỉ so với 3x3.
 - Trang chủ: hiện số liệu của loại đã chọn ở Hồ sơ, chưa giải 3x3 thì hiện loại giải nhiều nhất, có ghi tên loại.
 
+## Đợt 33 (#398, 22/12)
+- Kết quả: chuyển các lượt đã chọn sang một phiên, có Hoàn tác.
+- Kết quả: đang chọn lượt nào thì Xuất CSV chỉ xuất các lượt đó.
+- Kết quả: nút Sao chép trong chi tiết lượt giải, chép thời gian kèm scramble.
+
 ## Đợt 30 (#397, 22/12)
 - Bấm giờ: 3BLD, 4BLD, 5BLD và Multi-BLD không còn đếm 15 giây quan sát (đúng luật WCA).
 - Cài đặt Bấm giờ: tắt được quan sát 15 giây cho các nội dung còn lại.
@@ -129,7 +134,7 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Chi tiết Ao5, Ao12, Mo3: nút chép cả average kèm scramble, lượt bị loại nằm trong ngoặc.
 - Chi tiết thành tích không còn hiện số lượt lặp hai lần ("5 5 lượt").
 
-## Đợt 34 (#PR, 22/12)
+## Đợt 34 (#397, 22/12)
 - Bấm giờ: trong Tùy chọn có nút quay lại scramble trước và ô nhập scramble của riêng bạn.
 - Phân tích: Ao5, Ao12, Ao50, Ao100 ghi thêm kỷ lục tốt nhất, ô số lượt ghi thêm thời gian trung bình.
 - Phân tích trên máy tính không còn bị ép cột làm mất số (ví dụ "00:12" thay vì "00:12.00").
