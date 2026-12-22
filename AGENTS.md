@@ -23,6 +23,7 @@ Hướng dẫn ngắn cho agent (và người) sửa code trong repo này. Chi t
 | Database, migration, deploy | [project-guide §6, §7, §12](docs/development/project-guide.md) |
 | Phòng thi (Rooms) | [project-guide §15](docs/development/project-guide.md) |
 | Việc còn mở | [TODO.md](TODO.md) |
+| Làm tiếp các đợt tính năng, ghi CHANGELOG | [docs/development/claude-code-handoff.md](docs/development/claude-code-handoff.md), [CHANGELOG.md](CHANGELOG.md) |
 | Mục lục toàn bộ tài liệu | [docs/README.md](docs/README.md) |
 
 ## Quy ước cốt lõi
