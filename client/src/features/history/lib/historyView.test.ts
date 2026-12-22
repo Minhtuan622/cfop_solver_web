@@ -129,3 +129,23 @@ describe("historyView: lọc theo khoảng thời gian", () => {
     expect(ids(30, "oh")).toEqual(["hom-nay", "thang-truoc"]);
   });
 });
+
+describe("historyView: tìm theo thời gian", () => {
+  it("gõ <10 hay >20 là lọc theo thời gian đã tính phạt, DNF không khớp", async () => {
+    const { timeQuery } = await import("./historyView");
+    const entries = [
+      solve("nhanh", 9_500),
+      solve("cong-hai", 8_500, { penalty: "+2" }),
+      solve("cham", 21_000),
+      solve("dnf", 7_000, { penalty: "DNF" }),
+      solve("muoi", 10_000, { note: "<10 hôm nay" }),
+    ];
+    const base = { tag: "all", eventFilter: "all" as const };
+    const ids = (query: string) => filterHistory(entries, { ...base, query }).map(item => item.id);
+    expect(ids("<10")).toEqual(["nhanh"]);
+    expect(ids("<=10")).toEqual(["nhanh", "muoi"]);
+    expect(ids("> 20")).toEqual(["cham"]);
+    expect(ids("<10,6s")).toEqual(["nhanh", "cong-hai", "muoi"]);
+    expect(timeQuery("R U R'")).toBeNull();
+  });
+});

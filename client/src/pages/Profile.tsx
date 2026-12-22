@@ -202,6 +202,12 @@ export default function Profile() {
       setError(errorMessage(next, t));
     },
   }));
+  // Số lượt giải trên tài khoản và trên máy này, để thấy đồng bộ đã khớp chưa.
+  const localSolveCount = useMemo(() => readSolveHistory().length, [cloudVersion, manualSync.isSuccess]);
+  const cloudSolveCount = useMemo(() => {
+    const timer = (syncQuery.data?.payload as { timer?: unknown } | null | undefined)?.timer;
+    return Array.isArray(timer) ? timer.filter(item => item && typeof item === "object" && !(item as { deletedAt?: unknown }).deletedAt).length : null;
+  }, [syncQuery.data]);
   const startWcaOAuth = useMutation(trpc.cfopAccount.wca.startOAuth.mutationOptions({
     onSuccess: result => window.location.assign(result.url),
     onError: next => setError(errorMessage(next, t)),
@@ -469,6 +475,8 @@ export default function Profile() {
             ) : (
               <PhoneCollapse title={t("profile.section.sync")}>
           <ProfileSyncCard
+            cloudSolves={cloudSolveCount}
+            localSolves={localSolveCount}
             connected={syncQuery.isSuccess}
             updatedAt={syncQuery.data?.updatedAt}
             pending={manualSync.isPending}

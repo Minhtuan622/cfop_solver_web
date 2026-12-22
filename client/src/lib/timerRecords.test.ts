@@ -63,3 +63,13 @@ describe("slidingAverages khớp cách tính từng cửa sổ", () => {
     expect(slidingAverages(values, 401)).toEqual([]);
   });
 });
+
+describe("metricEvidence mo3", () => {
+  it("lấy trung bình đủ ba lượt gần nhất, có DNF thì Mo3 là DNF", () => {
+    const entries = [solve("s3", 60_000), solve("s2", 61_000, "+2"), solve("s1", 69_000), solve("s0", 1_000)];
+    expect(metricEvidence(entries, "mo3").value).toBe(64_000);
+    expect(metricEvidence(entries, "mo3").entries.map(entry => entry.id)).toEqual(["s3", "s2", "s1"]);
+    expect(metricEvidence([solve("a", 1_000, "DNF"), solve("b", 2_000), solve("c", 3_000)], "mo3").value).toBeNull();
+    expect(metricEvidence([solve("a", 1_000), solve("b", 2_000)], "mo3").value).toBeUndefined();
+  });
+});

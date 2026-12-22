@@ -356,15 +356,18 @@ const HISTORY = (() => {
 })();
 const FAST = [9800, 10200, 10600, 11000].map((ms, i) => ({ id: `fast-${i}`, createdAt: Date.now() - (i + 1) * 90_000, elapsedMs: ms, inspectionMs: 5000, input: "R U R' U'", inputKind: "scramble", moves: 0, penalty: "none", solution: "", note: "", tags: [], phaseSplits: [], eventId: "333" }));
 HISTORY.unshift(...FAST);
+const BIG = [138_400, 131_900, 142_700, 129_300, 135_800].map((ms, i) => ({ id: `big-${i}`, createdAt: Date.now() - (i + 1) * 300_000, elapsedMs: ms, inspectionMs: 15000, input: "Rw U2 3Fw'", inputKind: "scramble", moves: 0, penalty: "none", solution: "", note: "", tags: [], phaseSplits: [], eventId: "666" }));
+HISTORY.unshift(...BIG);
 const browser = await chromium.launch();
-async function shot(file, path, { phone = false, before } = {}) {
+async function shot(file, path, { phone = false, before, event = "333" } = {}) {
   const ctx = await browser.newContext(phone
     ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }
     : { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 });
-  await ctx.addInitScript(([seed]) => {
+  await ctx.addInitScript(([seed, event]) => {
     localStorage.setItem("cfop-language", "vi");
     localStorage.setItem("cfop-solve-history-v1", seed);
-  }, [JSON.stringify(HISTORY)]);
+    localStorage.setItem("cfop-timer-event", event);
+  }, [JSON.stringify(HISTORY), event]);
   const page = await ctx.newPage();
   await mock(page);
   await page.goto(`${BASE}${path}`, { waitUntil: "domcontentloaded" });
@@ -375,7 +378,8 @@ async function shot(file, path, { phone = false, before } = {}) {
   await ctx.close();
 }
 const closeDock = async page => { await page.getByRole("button", { name: /Đóng/ }).last().click().catch(() => {}); await page.waitForTimeout(400); };
-await shot("pb-desk.png", "/history", { before: closeDock });
-await shot("pb-phone.png", "/history", { phone: true, before: async page => { await page.locator("#history-list-heading").scrollIntoViewIfNeeded().catch(() => {}); await page.waitForTimeout(500); } });
-await shot("timer-desk.png", "/timer", { before: closeDock });
+await shot("pb12-desk.png", "/history", { before: closeDock });
+await shot("pb12-phone.png", "/history", { phone: true, before: async page => { await page.locator("#history-list-heading").scrollIntoViewIfNeeded().catch(() => {}); await page.waitForTimeout(500); } });
+await shot("mo3-desk.png", "/timer", { event: "666", before: closeDock });
+await shot("mo3-phone.png", "/timer", { phone: true, event: "666" });
 await browser.close();

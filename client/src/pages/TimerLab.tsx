@@ -45,6 +45,7 @@ import {
   timerEventLabel,
   timerPreviewPuzzleId,
   type TimerEventId,
+  usesMeanOfThree,
 } from "@/lib/timerEvents";
 import { parseTimerLink } from "@/lib/timerLink";
 import { multiBlindResult } from "@/lib/multiBlind";
@@ -234,6 +235,7 @@ export default function TimerLab() {
   }, [timerRunning]);
   const isThreeByThree = isThreeByThreeEvent(eventId);
   const isMultiBlind = eventId === "333mbf";
+  const meanOfThreeEvent = usesMeanOfThree(eventId);
   const isFmc = eventId === "333fm";
   const practiceEvent = eventId === "333" || eventId === "333oh";
   const multiBlindReady =
@@ -976,6 +978,7 @@ export default function TimerLab() {
                         <TimerFocusStats
                           key="stats"
                           isMultiBlind={isMultiBlind}
+                          meanOfThree={meanOfThreeEvent}
                           pb={pb}
                           averages={averages}
                           count={visibleEntries.length}
@@ -995,6 +998,7 @@ export default function TimerLab() {
                             marks={recordMarksById}
                             entries={visibleEntries}
                             isMultiBlind={isMultiBlind}
+                            meanOfThree={meanOfThreeEvent}
                             pb={pb}
                             averages={averages}
                             formatMetric={metric}
@@ -1025,6 +1029,7 @@ export default function TimerLab() {
               onOpenChange={setRecentOpen}
               entries={visibleEntries}
               isMultiBlind={isMultiBlind}
+              meanOfThree={meanOfThreeEvent}
               pb={pb}
               averages={averages}
               formatMetric={metric}
