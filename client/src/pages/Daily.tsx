@@ -267,6 +267,13 @@ export default function Daily() {
                   {t("daily.signIn")}
                 </Button>
               </div>
+            ) : !today.data ? (
+              // Chưa biết ngày thì chưa giữ được lượt giải, nên chưa cho giải.
+              today.isError ? (
+                <StatusFeedback tone="danger" title={t("daily.scrambleFailed")} onRetry={() => void today.refetch()}>{errorMessage(today.error, t)}</StatusFeedback>
+              ) : (
+                <SkeletonList rows={2} />
+              )
             ) : entry?.mine ? (
               <div className="flex flex-col gap-3">
                 <div className="rounded-panel bg-success-soft px-4 py-3 text-sm text-ink">

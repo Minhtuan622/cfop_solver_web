@@ -7,12 +7,12 @@ import Daily from "./Daily";
 
 vi.mock("@/components/common/SolveTimer", () => ({ SolveTimer: () => <div>timer</div> }));
 vi.mock("@/components/common/PuzzleScramblePreview", () => ({ PuzzleScramblePreview: () => null }));
-const mocks = vi.hoisted(() => ({ signedIn: false, events: [] as unknown[] }));
+const mocks = vi.hoisted(() => ({ signedIn: false, events: [] as unknown[], todayLoading: false }));
 vi.mock("@/lib/trpc", async () =>
   (await import("@/test/trpcMock")).trpcModule({
     cfopAccount: { me: { useQuery: () => ({ data: mocks.signedIn ? { id: 7, displayName: "Nam" } : undefined }) } },
     daily: {
-      today: { useQuery: () => ({ data: { dateKey: "2026-12-08", events: mocks.events }, isLoading: false }) },
+      today: { useQuery: () => ({ data: mocks.todayLoading ? undefined : { dateKey: "2026-12-08", events: mocks.events }, isLoading: mocks.todayLoading }) },
       scramble: { useQuery: () => ({ data: { scramble: "R U", eventId: "333" }, isLoading: false }) },
       leaderboard: { useQuery: () => ({ data: { top: [], total: 0, myRank: null }, isLoading: false, isError: false }) },
       me: { useQuery: () => ({ data: undefined }) },
@@ -37,6 +37,7 @@ beforeEach(() => {
   localStorage.clear();
   mocks.signedIn = false;
   mocks.events = [];
+  mocks.todayLoading = false;
 });
 afterEach(cleanup);
 
@@ -105,5 +106,14 @@ describe("Daily nội dung đã chọn", () => {
     mocks.events = [{ eventId: "222", mine: { elapsedMs: 3_210, penalty: "none" } }];
     render(<Daily />);
     expect(screen.getByRole("button", { name: translate("vi", "daily.copyResult") })).toBeInTheDocument();
+  });
+});
+
+describe("Daily khi chưa tải xong", () => {
+  it("chưa hiện đồng hồ khi chưa biết ngày, để lượt giải không bị mất", () => {
+    mocks.signedIn = true;
+    mocks.todayLoading = true;
+    render(<Daily />);
+    expect(screen.queryByText("timer")).toBeNull();
   });
 });

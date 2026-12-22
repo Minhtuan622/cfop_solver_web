@@ -100,4 +100,14 @@ describe("Phòng: lượt giải xong chưa bấm nộp", () => {
     expect(submit.mutate).toHaveBeenCalledWith({ code: "ABCD", roundId: 1, elapsedMs: 12_000, inspectionMs: 0, penalty: "+2" });
     Object.assign(roomState, { activeRound: null });
   });
+
+  it("tải lại trang sau khi đã sang lượt mới vẫn nộp lượt còn chờ", () => {
+    Object.assign(roomState, { activeRound: { id: 2, sequence: 2, scramble: "R", scrambleBundle: ["R"] } });
+    localStorage.setItem("cfop-room-round:1:ABCD", "1");
+    localStorage.setItem("cfop-room-pending:1:1", JSON.stringify({ elapsedMs: 9_000, inspectionMs: 0, automaticPenalty: "none", penalty: "none" }));
+    submit.mutate.mockClear();
+    renderRoom();
+    expect(submit.mutate).toHaveBeenCalledWith({ code: "ABCD", roundId: 1, elapsedMs: 9_000, inspectionMs: 0, penalty: "none" });
+    Object.assign(roomState, { activeRound: null });
+  });
 });
