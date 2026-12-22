@@ -564,3 +564,7 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 ## Đợt 145 (22/12)
 - Chữ tiếng Việt thống nhất hơn: "lượt giải", "loại khối", "trường hợp", "Bấm giờ" (thay "Timer"), một cách viết dấu (xóa, hủy, khóa, tùy).
 - Rút gọn vài câu giải thích khó hiểu; chữ gợi ý trong ô tìm kiếm và ô nhập không còn bị cắt ở màn 320px.
+
+## Đợt 147 (22/12)
+- Nút phát lời giải giống nhau ở trang Giải Rubik và Hoa văn: Về đầu, Lùi, Phát, Tiến, rồi một nút đổi tốc độ 0.5×, 1×, 2× (thay thanh kéo và hàng nút; điện thoại cũng đổi được tốc độ).
+- Dãy nước đi tô giống nhau mọi nơi: nước đã làm nền xanh, nước đang chạy nền đậm.

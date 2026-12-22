@@ -37,9 +37,9 @@ test("bài Ký hiệu: tốc độ quay là một nút đổi vòng", async ({ p
   await page.getByRole("button", { name: /Ký hiệu mặt/ }).click();
   const speed = page.getByRole("button", { name: /Tốc độ quay/ });
   await expect(speed).toHaveCount(1);
-  await expect(speed).toContainText("Vừa");
+  await expect(speed).toContainText("1×");
   await speed.click();
-  await expect(speed).toContainText("Nhanh");
+  await expect(speed).toContainText("2×");
 });
 
 test("bắt đầu học thì tiêu điểm vào thẻ luyện", async ({ page }) => {
