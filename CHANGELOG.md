@@ -373,5 +373,5 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 ## Đợt 80 (#421, 22/12)
 - Câu hỏi thường gặp: mỗi câu gập lại, bấm mới mở câu trả lời; cả danh sách nằm gọn một màn hình điện thoại.
 
-## Đợt 99 (22/12)
+## Đợt 99 (#432, 22/12)
 - Bài học: vài câu tả việc giải BLD là "bịt mắt" đổi thành "giải BLD"; tiêu đề "Định hướng góc" ghi rõ góc vàng như bản tiếng Anh.
