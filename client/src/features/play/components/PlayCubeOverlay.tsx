@@ -1,3 +1,4 @@
+import { useMediaQuery } from "@/lib/useMediaQuery";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
 import { formatPlayTime } from "../lib/playHistory";
@@ -15,6 +16,7 @@ export function PlayCubeOverlay({
   inspectionLeft: number;
 }) {
   const { t } = useLanguage();
+  const touch = useMediaQuery("(pointer: coarse)");
   return (
     <div
       className="pointer-events-none absolute inset-0 grid place-items-center"
@@ -35,9 +37,10 @@ export function PlayCubeOverlay({
           {Math.ceil(inspectionLeft)}
         </p>
       ) : null}
+      {/* Dòng gợi ý nằm sát đáy để không che khối. */}
       {mode === "race" && (status === "armed" || status === "idle") ? (
-        <p className="max-w-xs rounded-full bg-canvas/90 px-6 py-3 text-center text-sm font-semibold text-ink">
-          {status === "armed" ? t("play.readyHint") : t("play.startHint")}
+        <p className="mb-3 max-w-xs self-end rounded-full bg-canvas/90 px-5 py-2 text-center text-sm font-semibold text-ink">
+          {status === "armed" ? t("play.readyHint") : t(touch ? "play.startHintTouch" : "play.startHint")}
         </p>
       ) : null}
     </div>

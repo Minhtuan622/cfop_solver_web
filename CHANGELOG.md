@@ -295,3 +295,8 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Giải Rubik và BLD: chưa có lời giải thì không còn thẻ "Chưa có lời giải" trống, máy tính đưa khung nhập vào giữa.
 - Trang ghi nhớ BLD: "Chia sẻ link" chung hàng với "Chọn phương pháp khác"; nút "Tạo ghi nhớ 3-Style" bỏ viết hoa toàn bộ.
 - Danh sách khối đã nhập gần đây ghi "Khối" thay cho "State".
+
+## Đợt 66 (22/12)
+- Giải Rubik và BLD: chỉ còn một công tắc 3D/2D thay vì hai cái chồng nhau.
+- Rubik ảo trên điện thoại: hình hoa văn không còn tràn sang thẻ bên cạnh.
+- Rubik ảo giải có giờ: dòng hướng dẫn nằm dưới khối thay vì che giữa khối, điện thoại không còn nhắc phím Space.
