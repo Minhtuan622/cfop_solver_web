@@ -1,3 +1,4 @@
+import { localeOf } from "@/lib/locale";
 import type { Language } from "@/lib/i18n";
 import type { CrossColor } from "@/lib/solverRuntime";
 
@@ -32,7 +33,7 @@ export function writeRecentStates(states: RecentCubeState[]) {
 }
 
 export function recentStateLabel(language: Language, savedAt: Date) {
-  return `${language === "vi" ? "Khối" : "Cube"} · ${new Intl.DateTimeFormat(language === "vi" ? "vi-VN" : "en-US", {
+  return `${language === "vi" ? "Khối" : "Cube"} · ${new Intl.DateTimeFormat(localeOf(language), {
     day: "2-digit",
     month: "short",
     hour: "2-digit",

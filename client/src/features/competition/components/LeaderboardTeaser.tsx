@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
+import { EmptyState } from "@/components/ui/StudioFeedback";
 
 /** Top 3 tuần này kèm hạng của bạn (nếu đã đăng nhập và nằm trong bảng). Hiện ở sảnh Thi đấu. */
 export function LeaderboardTeaser({ className }: { className?: string }) {
@@ -44,7 +45,7 @@ export function LeaderboardTeaser({ className }: { className?: string }) {
           ))}
         </ol>
       ) : (
-        <p className="mb-0 mt-3 px-1 text-sm text-muted">{t("competition.teaser.empty")}</p>
+        <EmptyState compact title={t("competition.teaser.empty")} />
       )}
       {mine ? (
         <p className="mb-0 mt-2 rounded-panel bg-surface-2 px-3 py-2 text-xs text-muted">

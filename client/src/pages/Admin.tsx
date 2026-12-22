@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
 import { Textarea } from "@/components/ui/FormControls";
 import { ShieldCheck } from "@/components/ui/Icon";
-import { EmptyState, Field, PageHeader, PendingButton, pageContainerClass } from "@/components/ui/StudioUI";
+import { EmptyState, Field, PageHeader, PendingButton, pageContainerClass, StatusFeedback } from "@/components/ui/StudioUI";
 import {
   Dialog,
   DialogContent,
@@ -217,7 +217,7 @@ function ReportList({ status, onLock }: { status: "open" | "resolved"; onLock: (
   const trpc = useTRPC();
   const reports = useQuery(trpc.admin.reports.queryOptions({ status }));
   if (reports.isPending) return <EmptyState flat title={t("admin.loading")} />;
-  if (reports.isError) return <EmptyState flat title={errorMessage(reports.error, t)} />;
+  if (reports.isError) return <StatusFeedback tone="danger" onRetry={() => void reports.refetch()}>{errorMessage(reports.error, t)}</StatusFeedback>;
   if (reports.data.length === 0) return <EmptyState flat title={t(`admin.empty.${status}`)} />;
   return (
     <div className="flex flex-col gap-3">
@@ -260,7 +260,7 @@ function LockedList() {
   const trpc = useTRPC();
   const accounts = useQuery(trpc.admin.lockedAccounts.queryOptions());
   if (accounts.isPending) return <EmptyState flat title={t("admin.loading")} />;
-  if (accounts.isError) return <EmptyState flat title={errorMessage(accounts.error, t)} />;
+  if (accounts.isError) return <StatusFeedback tone="danger" onRetry={() => void accounts.refetch()}>{errorMessage(accounts.error, t)}</StatusFeedback>;
   if (accounts.data.length === 0) return <EmptyState flat title={t("admin.empty.locked")} />;
   return (
     <ul className="m-0 flex list-none flex-col gap-2 p-0">

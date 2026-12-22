@@ -24,6 +24,7 @@ import { Sheet } from "@/components/ui/Sheet";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { LAYOUT_PRESETS, MAX_CUSTOM_NAME_LENGTH, type CustomLayoutControls, type DeviceLayoutControls, type LayoutPreset } from "@/lib/layoutPrefs";
 import { cn } from "@/lib/utils";
+import { EmptyState } from "@/components/ui/StudioFeedback";
 
 /** `locked`: khối luôn hiện (không có công tắc), chỉ đổi được vị trí. */
 export type LayoutBlockItem = { id: string; label: string; visible: boolean; locked?: boolean };
@@ -164,7 +165,7 @@ function SavedLayouts({ custom }: { custom: CustomLayoutControls }) {
           ))}
         </ul>
       ) : (
-        <p className="m-0 px-1 text-xs text-muted">{t("layout.savedEmpty")}</p>
+        <EmptyState compact title={t("layout.savedEmpty")} />
       )}
       {custom.canSave ? (
         <form

@@ -1,9 +1,11 @@
 import { formatSolveTime } from "@/lib/solveHistory";
+import { localeOf } from "@/lib/locale";
 import { Trash2 } from "@/components/ui/Icon";
 import { PenaltyBadge } from "@/components/ui/Badge";
 import { IconButton, StatTile } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { playEffectiveTime, playStats, type PlayHistoryEntry } from "../lib/playHistory";
+import { EmptyState } from "@/components/ui/StudioFeedback";
 
 export function PlayHistoryPanel({
   entries,
@@ -17,7 +19,7 @@ export function PlayHistoryPanel({
   /** Tên loại khối đang xem (2×2, 3×3): thống kê và danh sách chỉ của khối này. */
   puzzleLabel?: string;
 }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const stats = playStats(entries);
   const bestText = stats.bestMs !== null ? formatSolveTime(stats.bestMs) : "—";
   const ao5Text = stats.ao5Ms !== null ? formatSolveTime(stats.ao5Ms) : "—";
@@ -47,9 +49,7 @@ export function PlayHistoryPanel({
       </div>
 
       {entries.length === 0 ? (
-        <p className="mb-0 mt-4 rounded-panel bg-surface-2 px-4 py-6 text-center text-sm text-muted">
-          {t("play.historyEmpty")}
-        </p>
+        <EmptyState compact title={t("play.historyEmpty")} />
       ) : (
         <ul className="mt-4 flex flex-col gap-1">
           {entries.slice(0, 12).map(entry => {
@@ -67,7 +67,7 @@ export function PlayHistoryPanel({
                   {t("play.movesLabel", { count: entry.moves })}
                 </span>
                 <span className="ml-auto text-xs text-muted">
-                  {new Date(entry.createdAt).toLocaleDateString()}
+                  {new Date(entry.createdAt).toLocaleDateString(localeOf(language))}
                 </span>
                 <IconButton
                   label={t("play.deleteSolve")}

@@ -290,7 +290,7 @@ function GlobalPeopleSearch({ query }: { query: string }) {
           {errorMessage(search.error, t)}
         </StatusFeedback>
       ) : null}
-      {search.data && people.length === 0 ? <p className="m-0 px-1 text-sm text-muted">{t("wcax.search.empty")}</p> : null}
+      {search.data && people.length === 0 ? <EmptyState compact title={t("wcax.search.empty")} /> : null}
       {people.length > 0 ? (
         <ul className="m-0 grid list-none gap-2 p-0 sm:grid-cols-2 xl:grid-cols-3">
           {people.map(person => (

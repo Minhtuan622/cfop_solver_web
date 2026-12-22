@@ -1,3 +1,4 @@
+import { localeOf } from "@/lib/locale";
 import { Sparkles, TimerReset } from "@/components/ui/Icon";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { WeeklyReviewDay } from "../lib/lastLayerStudy";
@@ -49,7 +50,7 @@ export function StudySchedulePanel({
   const phone = useMediaQuery(
     "(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)"
   );
-  const locale = language === "vi" ? "vi-VN" : "en-US";
+  const locale = localeOf(language);
 
   return (
     <aside

@@ -148,7 +148,7 @@ export function MyCompetitionsPanel({ compact = false }: { compact?: boolean } =
         {upcoming.length ? (
           <List items={upcoming} />
         ) : (
-          <p className="m-0 px-1 text-sm text-muted">{t("wca.mine.emptyUpcoming")}</p>
+          <EmptyState compact title={t("wca.mine.emptyUpcoming")} />
         )}
       </Section>
 
@@ -204,7 +204,7 @@ export function MyCompetitionsPanel({ compact = false }: { compact?: boolean } =
             ) : null}
           </>
         ) : (
-          <p className="m-0 px-1 text-sm text-muted">{t("wca.mine.emptyPast")}</p>
+          <EmptyState compact title={t("wca.mine.emptyPast")} />
         )}
       </Section>
     </div>

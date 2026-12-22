@@ -1,3 +1,5 @@
+import type { Language } from "@/contexts/LanguageContext";
+import { localeOf } from "@/lib/locale";
 import { useState } from "react";
 import { ExternalLink } from "@/components/ui/Icon";
 import { Button } from "@/components/ui/Button";
@@ -37,11 +39,11 @@ type Props = {
   tag?: TagFilter;
 };
 
-function dateLabel(iso: string | null, language: string) {
+function dateLabel(iso: string | null, language: Language) {
   if (!iso) return "";
   const time = Date.parse(iso);
   return Number.isFinite(time)
-    ? new Intl.DateTimeFormat(language === "vi" ? "vi-VN" : "en-US", {
+    ? new Intl.DateTimeFormat(localeOf(language), {
         dateStyle: "medium",
       }).format(time)
     : "";

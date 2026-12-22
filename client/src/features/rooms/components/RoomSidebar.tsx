@@ -1,3 +1,4 @@
+import { localeOf } from "@/lib/locale";
 import { CopyStandingsButton } from "./CopyStandingsButton";
 import { ChevronDown } from "@/components/ui/Icon";
 import { Button } from "@/components/ui/Button";
@@ -23,6 +24,7 @@ import type {
   RoomModerationEntry,
   RoomStanding,
 } from "../lib/roomTypes";
+import { EmptyState } from "@/components/ui/StudioFeedback";
 
 type Props = {
   eventId: TimerEventId;
@@ -149,7 +151,7 @@ export function RoomSidebar({
             ))}
           </ol>
         ) : (
-          <p className="mb-0 mt-3 text-sm text-muted">{t("rooms.sidebar.noResults")}</p>
+          <EmptyState compact title={t("rooms.sidebar.noResults")} />
         )}
         {standings.length ? <CopyStandingsButton eventId={eventId} standings={standings} title={title} /> : null}
       </section>
@@ -262,7 +264,7 @@ export function RoomSidebar({
                     })}{" "}
                     ·{" "}
                     {new Date(entry.createdAt).toLocaleString(
-                      language === "vi" ? "vi-VN" : "en-US"
+                      localeOf(language)
                     )}
                   </small>
                 </li>
@@ -308,9 +310,7 @@ export function RoomSidebar({
                 ))}
               </ul>
             ) : (
-              <p className="text-muted text-sm mb-0">
-                {t("rooms.integrity.none")}
-              </p>
+              <EmptyState compact title={t("rooms.integrity.none")} />
             )}
           </div>
         </details>

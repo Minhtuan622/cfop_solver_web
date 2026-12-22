@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/FormControls";
 import { PageSplit, pageContainerClass } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { THIRD_PARTY_LICENSES as PACKAGES } from "@/features/info/data/thirdPartyLicenses";
+import { EmptyState } from "@/components/ui/StudioFeedback";
 
 /** Phần không đến từ npm: bộ giải Rust và dữ liệu bên ngoài. Viết tay vì không sinh tự động được. */
 const OTHER_PARTS = ["solver", "blddb", "wca", "self"] as const;
@@ -134,7 +135,7 @@ export default function Licenses() {
                 ))}
               </ul>
             ) : (
-              <p className="m-0 text-sm text-muted">{t("licenses.empty")}</p>
+              <EmptyState compact title={t("licenses.empty")} />
             )}
           </section>
         </div>
