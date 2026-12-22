@@ -577,3 +577,6 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Nhãn trạng thái (đang diễn ra, đã huỷ, mới, đã thuộc, phạt…) và ô số liệu ở hồ sơ WCA, phân tích video dùng chung một component, cùng một cỡ ở mọi trang.
 
 
+
+## Đợt 159 (22/12)
+- Lời giải bỏ qua PLL ghi "PLL skip" thay cho "PLL solved"; thêm test giữ hình F2L vẽ sẵn trùng với hình vẽ trên trang.
