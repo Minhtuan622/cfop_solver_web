@@ -105,3 +105,17 @@ test.describe("điện thoại đã nộp bài", () => {
     await expect(page.getByRole("button", { name: "Bảng xếp hạng hôm nay" })).toHaveAttribute("aria-expanded", "true");
   });
 });
+
+test("rooms shows a retry, without a request storm, when the account cannot load", async ({ page }) => {
+  let calls = 0;
+  await page.route("**/api/trpc/**", route => {
+    calls += 1;
+    return route.fulfill({ status: 500, body: "x" });
+  });
+  await page.goto("/rooms");
+  await expect(page.getByRole("main").getByRole("button", { name: /Thử lại|Try again/ })).toBeVisible();
+  await page.waitForTimeout(3000);
+  expect(calls).toBeLessThan(30);
+  await page.getByRole("main").getByRole("button", { name: /Thử lại|Try again/ }).click();
+  await expect(page.getByRole("main").getByRole("button", { name: /Thử lại|Try again/ })).toBeVisible();
+});

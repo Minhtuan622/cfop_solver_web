@@ -533,3 +533,6 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 
 - Bấm giờ: thời gian từng giai đoạn và thẻ case yếu viết cùng một kiểu với phần còn lại.
 - Dọn mã: hai bảng tô màu dùng chung phím hoàn tác, làm lại; ba bộ giải dùng chung phép đảo nước xoay. Giao diện không đổi.
+
+## Đợt 137 (22/12)
+- Phòng thi đấu: khi không tải được tài khoản thì hiện lỗi kèm nút "Thử lại", thay vì khung chờ mãi và gọi máy chủ liên tục.
