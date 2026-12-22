@@ -525,3 +525,6 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 ## Đợt 147 (22/12)
 - Nút phát lời giải giống nhau ở trang Giải Rubik và Hoa văn: Về đầu, Lùi, Phát, Tiến, rồi một nút đổi tốc độ 0.5×, 1×, 2× (thay thanh kéo và hàng nút; điện thoại cũng đổi được tốc độ).
 - Dãy nước đi tô giống nhau mọi nơi: nước đã làm nền xanh, nước đang chạy nền đậm.
+
+## Đợt 151 (22/12)
+- Khối 3D ở trang Giải Rubik, khối scramble và xem lại dùng cùng bộ màu với Rubik ảo và khối 2D (trước là màu chói của thư viện dựng khối).
