@@ -80,12 +80,12 @@ describe("Replay page", () => {
     ).toBeInTheDocument();
   });
 
-  it("triggers share helper when clicking Share replay link", async () => {
+  it("triggers share helper when clicking Share link", async () => {
     mocks.search =
       "?event=333&scramble=R+U+R%27+U%27&solution=U+R+U%27+R%27&ms=2500&frame=wca";
     render(<Replay />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Chia sẻ link xem lại" }));
+    fireEvent.click(screen.getByRole("button", { name: "Chia sẻ link" }));
 
     expect(mocks.shareOrCopy).toHaveBeenCalledTimes(1);
   });

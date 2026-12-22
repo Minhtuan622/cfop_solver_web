@@ -122,7 +122,7 @@ export default function Replay() {
             description={t("replay.invalidHelp")}
             action={
               <div className="flex flex-wrap justify-center gap-2">
-                <Link href="/timer" className={buttonClass("primary", "md")}>
+                <Link href="/timer" className={cn(buttonClass("primary", "md"), "max-sm:px-3")}>
                   <Timer className="text-sm" aria-hidden="true" />
                   {t("replay.openTimer")}
                 </Link>
@@ -196,7 +196,6 @@ export default function Replay() {
           </>
         }
         title={t("replay.title")}
-        description={`${eventLabel} · ${result}`}
         compactOnMobile
         actions={
           <>
@@ -204,6 +203,7 @@ export default function Replay() {
               type="button"
               variant="secondary"
               size="md"
+              className="max-sm:px-3"
               icon={<Share2 className="text-sm" aria-hidden="true" />}
               onClick={shareReplay}
             >
@@ -224,7 +224,7 @@ export default function Replay() {
           className="flex flex-col gap-4 rounded-card bg-surface p-4 sm:p-6 lg:sticky lg:top-24 lg:col-span-5"
         >
           <h2 className="sr-only">{t("replay.cube")}</h2>
-          <div className="grid h-72 w-full place-items-center overflow-hidden rounded-panel bg-surface-2 sm:h-80 lg:h-96">
+          <div className="grid h-72 w-full place-items-center overflow-hidden rounded-panel sm:h-80 lg:h-96">
             {checked.status === "ok" ? (
               <PuzzleScramblePreview
                 eventId={link.eventId}

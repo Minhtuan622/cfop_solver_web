@@ -1,10 +1,10 @@
 import { useMemo } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { formatSolveTime, type SolveHistoryEntry } from "@/lib/solveHistory";
+import { type SolveHistoryEntry } from "@/lib/solveHistory";
+import { formatShortSolveTime } from "@/lib/formatShortSolveTime";
 import { cn } from "@/lib/utils";
 import { solveHours } from "../lib/solveHours";
 
-const short = (ms: number) => formatSolveTime(ms).replace(/^00:0?/, "").replace(/^0(\d:)/, "$1");
 
 /** Khung giờ hay luyện và giờ giải nhanh nhất, theo giờ của máy. */
 export function SolveHoursTile({ entries, className }: { entries: SolveHistoryEntry[]; className?: string }) {
@@ -35,7 +35,7 @@ export function SolveHoursTile({ entries, className }: { entries: SolveHistoryEn
           </div>
           <p className="m-0 mt-3 text-sm text-muted">
             {fastestMean !== null && hours.fastest !== null
-              ? t("history.hours.fastest", { hour: hours.fastest, time: short(fastestMean) })
+              ? t("history.hours.fastest", { hour: hours.fastest, time: formatShortSolveTime(fastestMean) })
               : t("history.hours.needMore")}
           </p>
         </>
