@@ -1,3 +1,4 @@
+import { Select } from "@/components/ui/Select";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CubeNet } from "@/components/common/CubeNet";
 import { Button } from "@/components/ui/Button";
@@ -174,13 +175,13 @@ export function BldMemoPractice() {
         </div>
       ) : null}
 
-      <div role="tablist" aria-label={t("bld.practice.modes")} className="mt-4 flex flex-wrap gap-2">
+      <Select aria-label={t("bld.practice.modes")} className="mt-4 sm:w-60" value={mode} onChange={event => switchMode(event.target.value as typeof mode)}>
         {MODES.map(item => (
-          <Button key={item} role="tab" aria-selected={mode === item} type="button" size="sm" variant={mode === item ? "selected" : "secondary"} onClick={() => switchMode(item)}>
+          <option key={item} value={item}>
             {t(`bld.practice.mode.${item}`)}
-          </Button>
+          </option>
         ))}
-      </div>
+      </Select>
       <p className="mt-2 text-sm text-muted">{t(`bld.practice.modeHelp.${mode}`)}</p>
 
       <div className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-sm text-muted" aria-label={t("bld.practice.stats")}>

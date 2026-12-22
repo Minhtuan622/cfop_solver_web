@@ -1,3 +1,4 @@
+import { pickView, viewOptions } from "@/test/pickView";
 import "@testing-library/jest-dom/vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -74,7 +75,7 @@ describe("CompetitionExplorer", () => {
     };
     render(<CompetitionExplorer competitionId="Test2027" eventIds={["333"]} />);
     expect(screen.getByText(/chưa có kết quả|No results/i)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("tab", { name: /psych sheet/i }));
+    pickView(/psych sheet/i);
     expect(screen.getByText("Phuoc")).toBeInTheDocument();
     expect(screen.getByText("#169")).toBeInTheDocument();
     expect(screen.getByText("6.18")).toBeInTheDocument();
@@ -83,9 +84,9 @@ describe("CompetitionExplorer", () => {
   it("follows the user's tab order, hides tabs and falls back when the opening tab is hidden", () => {
     mocks.results.data = { resultCount: 0, events: [] };
     render(<CompetitionExplorer competitionId="Test2027" eventIds={["333"]} initial="results" sections={["psych", "schedule"]} />);
-    const tabs = screen.getAllByRole("tab");
+    const tabs = viewOptions();
     expect(tabs.map(tab => tab.textContent)).toEqual([expect.stringMatching(/psych/i), expect.stringMatching(/Lịch thi|Schedule/)]);
-    expect(tabs[0]).toHaveAttribute("aria-selected", "true");
-    expect(screen.queryByRole("tab", { name: /Kết quả|Results/ })).toBeNull();
+    expect(tabs[0]).toHaveAttribute("aria-checked", "true");
+    expect(screen.queryByRole("radio", { name: /Kết quả|Results/ })).toBeNull();
   });
 });

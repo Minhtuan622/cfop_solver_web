@@ -1,11 +1,7 @@
-import { useState } from "react";
+import type { ReactNode } from "react";
+import { ViewPicker, viewGroup } from "@/components/common/ViewPicker";
 import { ProgressBar } from "@/components/ui/ProgressBar";
-import { Check, ChevronDown } from "@/components/ui/Icon";
-import { OptionsGroup, OptionsSheet } from "@/components/common/OptionsSheet";
-import { useMediaQuery } from "@/lib/useMediaQuery";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { cn } from "@/lib/utils";
-import { PillTabs } from "@/components/ui/DesignSystem";
 import type { LaneProgressMap } from "../lib/studyLaneProgress";
 import {
   STUDY_LANE_GROUPS,
@@ -28,6 +24,10 @@ export type StudyToolbarProps = {
   masteredCount: number;
   catalogCount: number;
   progress?: LaneProgressMap;
+  view: "train" | "library";
+  onViewChange: (view: "train" | "library") => void;
+  /** Mục thêm trong bảng tùy chọn (nhập, xuất tiến độ). */
+  children?: (close: () => void) => ReactNode;
 };
 
 export function StudyToolbar({
@@ -40,22 +40,16 @@ export function StudyToolbar({
   masteredCount,
   catalogCount,
   progress = {},
+  view,
+  onViewChange,
+  children,
 }: StudyToolbarProps) {
   const { t } = useLanguage();
-  const phone = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
-  const [pickerOpen, setPickerOpen] = useState(false);
-
   const activeGroup = groupOfLane(lane);
   const live =
     catalogCount > 0
       ? { lane, progress: { mastered: masteredCount, total: catalogCount } }
       : undefined;
-
-  const choiceClass = (active: boolean) =>
-    cn(
-      "flex min-h-12 w-full items-center gap-3 rounded-panel px-3.5 py-2.5 text-left text-sm transition-colors focus-visible:ring-4 focus-visible:ring-primary/20",
-      active ? "bg-primary-soft font-semibold text-primary" : "bg-surface-2 text-ink hover:bg-surface-3"
-    );
 
   const goalLine = (
     <div className="mt-3 flex items-center gap-x-4 sm:mt-4 sm:flex-wrap sm:gap-y-2">
@@ -71,155 +65,41 @@ export function StudyToolbar({
     </div>
   );
 
-  if (phone) {
-    // Điện thoại: một nút duy nhất thay cho hai hàng chip (nhóm khối + loại luyện).
-    const laneLabel = t(STUDY_LANE_LABEL_KEYS[lane]);
-    const groupLabel = t(activeGroup.labelKey);
-    const summary = activeGroup.lanes.length > 1 ? `${groupLabel} · ${laneLabel}` : groupLabel;
-    return (
-      <div>
-        <button
-          type="button"
-          aria-haspopup="dialog"
-          onClick={() => setPickerOpen(true)}
-          className="flex w-full items-center justify-between gap-3 rounded-full bg-surface-2 px-4 py-2.5 text-left text-sm font-semibold text-ink transition-colors hover:bg-surface-3 focus-visible:ring-4 focus-visible:ring-primary/20"
-        >
-          <span className="min-w-0 truncate">{summary}</span>
-          <ChevronDown className="shrink-0 text-base text-muted" aria-hidden="true" />
-        </button>
-        <OptionsSheet open={pickerOpen} onOpenChange={setPickerOpen} title={t("study.tab.library")}>
-          <OptionsGroup title={t("study.groupLabel")}>
-            {STUDY_LANE_GROUPS.map(group => {
-              const active = group.id === activeGroup.id;
-              const known = groupProgress(group, progress, live);
-              return (
-                <button
-                  key={group.id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => {
-                    if (!active) onLaneChange(group.lanes[0]!);
-                    if (group.lanes.length === 1) setPickerOpen(false);
-                  }}
-                  className={choiceClass(active)}
-                >
-                  <span className="min-w-0 flex-1">{t(group.labelKey)}</span>
-                  {known ? (
-                    <span className="text-xs tabular-nums text-muted">
-                      {known.mastered}/{known.total}
-                    </span>
-                  ) : null}
-                  {active ? <Check className="shrink-0 text-base" aria-hidden="true" /> : null}
-                </button>
-              );
-            })}
-          </OptionsGroup>
-          {activeGroup.lanes.length > 1 ? (
-            <OptionsGroup title={t("study.laneLabel")}>
-              {activeGroup.lanes.map(id => (
-                <button
-                  key={id}
-                  type="button"
-                  aria-pressed={lane === id}
-                  onClick={() => {
-                    onLaneChange(id);
-                    setPickerOpen(false);
-                  }}
-                  className={choiceClass(lane === id)}
-                >
-                  <span className="min-w-0 flex-1">{t(STUDY_LANE_LABEL_KEYS[id])}</span>
-                  {lane === id ? <Check className="shrink-0 text-base" aria-hidden="true" /> : null}
-                </button>
-              ))}
-            </OptionsGroup>
-          ) : null}
-        </OptionsSheet>
-        {goalLine}
-      </div>
+  const groups = [
+    viewGroup(
+      t("study.tabLabel"),
+      view,
+      [
+        { value: "train", label: t("study.tab.train") },
+        { value: "library", label: t("study.tab.library") },
+      ],
+      onViewChange
+    ),
+  ];
+  if (view === "library") {
+    groups.push(
+      viewGroup(
+        t("study.groupLabel"),
+        activeGroup.id,
+        STUDY_LANE_GROUPS.map(group => {
+          const known = groupProgress(group, progress, live);
+          return {
+            value: group.id,
+            label: known ? `${t(group.labelKey)} · ${known.mastered}/${known.total}` : t(group.labelKey),
+          };
+        }),
+        id => onLaneChange(STUDY_LANE_GROUPS.find(group => group.id === id)!.lanes[0]!)
+      )
     );
+    if (activeGroup.lanes.length > 1) {
+      groups.push(viewGroup(t("study.laneLabel"), lane, activeGroup.lanes.map(id => ({ value: id, label: t(STUDY_LANE_LABEL_KEYS[id]) })), onLaneChange));
+    }
   }
 
   return (
     <div>
-      <div
-        className="scroll-fade-x -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 scrollbar-none sm:mx-0 sm:[mask-image:none] sm:grid sm:grid-cols-4 sm:overflow-visible lg:flex lg:flex-wrap lg:gap-2 sm:px-0 sm:pb-0"
-        role="group"
-        aria-label={t("study.groupLabel")}
-      >
-        {STUDY_LANE_GROUPS.map(group => {
-          const active = group.id === activeGroup.id;
-          const known = groupProgress(group, progress, live);
-          const percent = known?.total
-            ? Math.round((known.mastered / known.total) * 100)
-            : 0;
-          return (
-            <button
-              key={group.id}
-              type="button"
-              aria-pressed={active}
-              onClick={() => {
-                if (!active) onLaneChange(group.lanes[0]!);
-              }}
-              className={cn(
-                "flex shrink-0 flex-col gap-1.5 rounded-full px-4 py-2.5 text-left sm:rounded-panel sm:py-3 lg:flex-row lg:items-baseline lg:gap-2 lg:rounded-full lg:px-4 lg:py-2 sm:w-auto transition-colors focus-visible:ring-4 focus-visible:ring-primary/20",
-                active
-                  ? "bg-primary-soft text-ink"
-                  : "bg-surface text-ink hover:bg-surface-2"
-              )}
-            >
-              <span
-                className={cn(
-                  "text-sm font-semibold",
-                  active && "text-primary"
-                )}
-              >
-                {t(group.labelKey)}
-              </span>
-              <span className="text-xs tabular-nums text-muted max-sm:hidden lg:hidden">
-                {known
-                  ? t("study.laneProgress", {
-                      mastered: known.mastered,
-                      total: known.total,
-                    })
-                  : t("study.laneNotStarted")}
-              </span>
-              {known ? (
-                <span className="hidden text-xs tabular-nums text-muted lg:inline">
-                  {known.mastered}/{known.total}
-                </span>
-              ) : null}
-              <ProgressBar value={percent} size="xs" className="w-full max-sm:hidden lg:hidden" />
-            </button>
-          );
-        })}
-      </div>
-
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 lg:mt-4">
-        <PillTabs<StudyLane>
-          className="max-w-full"
-          variant="soft"
-          size="sm"
-          label={t("study.laneLabel")}
-          value={lane}
-          onChange={onLaneChange}
-          options={activeGroup.lanes.map(id => ({
-            value: id,
-            label: t(STUDY_LANE_LABEL_KEYS[id]),
-          }))}
-        />
-        <div className="flex min-w-0 flex-1 items-center gap-x-4 sm:min-w-[20rem] sm:max-w-xl">
-          <p className="mb-0 whitespace-nowrap text-sm tabular-nums text-muted">
-            <strong className="font-semibold text-ink">
-              {reviewedToday}/{dailyGoal}
-            </strong>{" "}
-            {t("study.inlineToday")}{" "}
-            <span aria-hidden="true">·</span>{" "}
-            <strong className="font-semibold text-ink">{queueCount}</strong>{" "}
-            {t("study.inlineQueue")}
-          </p>
-          <ProgressBar value={goalPercent} label={t("study.goalProgress")} className="min-w-24 flex-1" />
-        </div>
-      </div>
+      <ViewPicker groups={groups}>{children}</ViewPicker>
+      {view === "library" ? goalLine : null}
     </div>
   );
 }

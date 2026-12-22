@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { PillTabs } from "@/components/ui/DesignSystem";
 import { Select } from "@/components/ui/Select";
 import { OptionsGroup } from "@/components/common/OptionsSheet";
 import { SearchFilterBar } from "@/components/common/SearchFilterBar";
@@ -93,16 +92,10 @@ function EventSelect({ value, onChange, allowAll }: { value: string; onChange: (
 function TypeToggle({ value, onChange }: { value: ExportRankType; onChange: (value: ExportRankType) => void }) {
   const { t } = useLanguage();
   return (
-    <PillTabs
-      value={value}
-      onChange={onChange}
-      label={t("wcax.rank.type")}
-      variant="soft"
-      options={[
-        { value: "single", label: t("wca.mine.pr.single") },
-        { value: "average", label: t("wca.mine.pr.average") },
-      ]}
-    />
+    <Select aria-label={t("wcax.rank.type")} className="min-w-0 sm:w-auto" value={value} onChange={event => onChange(event.target.value as ExportRankType)}>
+      <option value="single">{t("wca.mine.pr.single")}</option>
+      <option value="average">{t("wca.mine.pr.average")}</option>
+    </Select>
   );
 }
 

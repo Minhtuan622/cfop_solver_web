@@ -124,21 +124,18 @@ export function ScramblesView({ competitionId }: { competitionId: string }) {
         ) : null}
       </div>
       {round.groups.length > 1 ? (
-        <div role="tablist" aria-label={t("wcax.scr.group")} className="flex flex-wrap gap-2">
+        <Select
+          value={group.id}
+          onChange={e => pick({ round: round.roundTypeId, group: e.target.value })}
+          aria-label={t("wcax.scr.group")}
+          className="w-full sm:w-44"
+        >
           {round.groups.map(item => (
-            <Button
-              key={item.id}
-              type="button"
-              role="tab"
-              aria-selected={item.id === group.id}
-              variant={item.id === group.id ? "selected" : "secondary"}
-              size="sm"
-              onClick={() => pick({ round: round.roundTypeId, group: item.id })}
-            >
+            <option key={item.id} value={item.id}>
               {t("wcax.scr.groupN", { id: item.id })}
-            </Button>
+            </option>
           ))}
-        </div>
+        </Select>
       ) : null}
       <GroupList eventId={event.eventId} group={group} />
     </div>

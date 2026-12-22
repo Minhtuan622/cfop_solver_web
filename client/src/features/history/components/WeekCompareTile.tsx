@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Button } from "@/components/ui/Button";
+import { Select } from "@/components/ui/Select";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { formatSolveTime, type SolveHistoryEntry } from "@/lib/solveHistory";
 import { cn } from "@/lib/utils";
@@ -46,13 +46,10 @@ export function WeekCompareTile({ entries, className }: { entries: SolveHistoryE
     <section aria-label={t(`${key}.title`)} className={cn("min-w-0 rounded-card bg-surface p-5 sm:p-6", className)}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="m-0 text-xs font-semibold text-muted">{t(`${key}.title`)}</p>
-        <div role="tablist" aria-label={t("history.compare.period")} className="flex gap-1">
-          {(["week", "month"] as const).map(option => (
-            <Button key={option} role="tab" aria-selected={period === option} variant={period === option ? "selected" : "secondary"} size="sm" type="button" onClick={() => setPeriod(option)}>
-              {t(option === "week" ? "history.compare.week" : "history.compare.month")}
-            </Button>
-          ))}
-        </div>
+        <Select aria-label={t("history.compare.period")} className="w-28" value={period} onChange={event => setPeriod(event.target.value as ComparePeriod)}>
+          <option value="week">{t("history.compare.week")}</option>
+          <option value="month">{t("history.compare.month")}</option>
+        </Select>
       </div>
       <dl className="m-0 mt-3 grid grid-cols-3 gap-3">
         {rows.map(row => (

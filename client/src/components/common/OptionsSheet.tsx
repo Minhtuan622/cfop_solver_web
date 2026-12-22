@@ -100,7 +100,7 @@ export function OptionsChoices<T extends string>({
 }: {
   title: string;
   value: T;
-  options: readonly { value: T; label: string }[];
+  options: readonly { value: T; label: ReactNode }[];
   onChange: (next: T) => void;
   disabled?: boolean;
 }) {

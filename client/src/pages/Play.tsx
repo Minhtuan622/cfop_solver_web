@@ -407,7 +407,6 @@ export default function PlayPage() {
       <RoundButton
         label={t("play.resetCube")}
         icon={<RotateCcw />}
-        className="sm:hidden"
         onClick={event => {
           event.currentTarget.blur();
           resetCube(false);
@@ -506,14 +505,22 @@ export default function PlayPage() {
             <>
             {/* Máy tính bảng xoay ngang: bàn nút xoay nằm cạnh khối, không phải cuộn xuống mới bấm được. */}
             <div className="pad:landscape:grid pad:landscape:grid-cols-[minmax(0,1fr)_17rem] pad:landscape:items-center pad:landscape:gap-x-6">
-            <div className="relative">
-              <div className="absolute right-3 top-3 z-10 flex items-center gap-2">{pageTools}</div>
-              <div className="pointer-events-none absolute left-3 top-3 z-10 flex gap-2 text-xs font-semibold text-muted max-sm:hidden">
-                <span className="rounded-full bg-surface px-3 py-1.5">{t("play.movesLabel", { count: moveCount })}</span>
-                {usesLayerSelection(puzzle) ? (
-                  <span className="rounded-full bg-surface px-3 py-1.5">{t("play.layersLabel", { oSl: selection.oSl, oSr: selection.oSr })}</span>
-                ) : null}
+            <div className="rounded-card bg-surface p-2 sm:p-3">
+              <div className="flex items-center gap-3 px-2 pb-2 pt-1">
+                <div className="min-w-0 flex-1">
+                  <h2 className="m-0 font-display text-lg font-bold leading-tight text-ink sm:text-2xl">
+                    {playPuzzleLabel(puzzle)} · {t(mode === "race" ? "play.modeRace" : "play.modeFree")}
+                  </h2>
+                  <p className="m-0 text-xs font-semibold tabular-nums text-muted">
+                    {t("play.movesLabel", { count: moveCount })}
+                    {usesLayerSelection(puzzle) ? (
+                      <span className="max-sm:hidden"> · {t("play.layersLabel", { oSl: selection.oSl, oSr: selection.oSr })}</span>
+                    ) : null}
+                  </p>
+                </div>
+                <div className="flex shrink-0 items-center gap-2">{pageTools}</div>
               </div>
+              <div className="relative">
               <Cube3DGuide
                 state={state}
                 dimension={playDimension(puzzle)}
@@ -524,6 +531,7 @@ export default function PlayPage() {
                 transitionId={transitionId}
                 turnDurationMs={170}
                 surface="light"
+                bare
                 initialOrbit={0.55}
                 initialPitch={0.3}
                 orbitKeys
@@ -536,6 +544,7 @@ export default function PlayPage() {
                 elapsedMs={elapsedMs}
                 inspectionLeft={inspectionLeft}
               />
+              </div>
             </div>
 
             {patternTarget && mode === "free" ? (
@@ -582,19 +591,6 @@ export default function PlayPage() {
             </div>
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center justify-end gap-2 max-sm:hidden">
-              <button
-                type="button"
-                className={cn(buttonClass("soft", "sm"), "ml-auto max-sm:hidden")}
-                onClick={event => {
-                  event.currentTarget.blur();
-                  resetCube(false);
-                }}
-              >
-                <RotateCcw className="text-base" aria-hidden="true" />
-                {t("play.resetCube")}
-              </button>
-            </div>
             </>
             )}
           </div>

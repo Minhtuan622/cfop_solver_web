@@ -1,3 +1,4 @@
+import { pickView } from "@/test/pickView";
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import { cleanup, fireEvent, render } from "@testing-library/react";
@@ -64,7 +65,7 @@ describe("Admin", () => {
 
   it("shows what was reported and who reported it", () => {
     view();
-    expect(screen.getByRole("tab", { name: /Đang chờ/ })).toHaveTextContent("1");
+    expect(screen.getByText(/Đang chờ/)).toHaveTextContent("1");
     expect(screen.getByText("Minh Anh báo cáo")).toBeInTheDocument();
     expect(screen.getByText("Inbox mua cube giá sỉ")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Shop Rubik Giá Rẻ" })).toHaveAttribute("href", "/community/u/9");
@@ -90,7 +91,7 @@ describe("Admin", () => {
   it("lists locked accounts and unlocks them", () => {
     state.locked = [{ ...person(9, "Shop Rubik Giá Rẻ", new Date().toISOString()), email: "shop@example.com", lockReason: "Spam" }];
     view();
-    fireEvent.click(screen.getByRole("tab", { name: "Tài khoản bị khoá" }));
+    pickView("Tài khoản bị khoá");
     expect(screen.getByText("shop@example.com")).toBeInTheDocument();
     expect(screen.getByText(/^Khoá [a-zà-ỹ0-9]/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Mở khoá" }));

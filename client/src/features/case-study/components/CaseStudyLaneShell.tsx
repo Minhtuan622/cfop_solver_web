@@ -1,9 +1,8 @@
+import { ViewPicker, viewGroup } from "@/components/common/ViewPicker";
 import type { ReactNode } from "react";
 import { StatusFeedback } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { StudySchedulePanel } from "@/features/last-layer/components/StudySchedulePanel";
-import { PillTabs } from "@/components/ui/DesignSystem";
-import { useMediaQuery } from "@/lib/useMediaQuery";
 import { PhoneCollapse } from "@/components/common/PhoneCollapse";
 import { StudyBackupContext } from "./CaseOptionsMenu";
 import type { CaseStudyLane } from "../useCaseStudyLane";
@@ -58,7 +57,6 @@ export function CaseStudyLaneShell<Family extends string>({
   catalogPanel: ReactNode;
 }) {
   const { t } = useLanguage();
-  const phone = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
 
   const backup = {
     onImport: () => lane.backupRef.current?.click(),
@@ -77,45 +75,14 @@ export function CaseStudyLaneShell<Family extends string>({
         aria-label={t("study.importProgress")}
       />
       {setPicker ? (
-        <>
-          <div className="flex flex-wrap items-center justify-between gap-3 max-sm:hidden">
-            <div className="flex flex-wrap items-center gap-1" role="group" aria-label={setPicker.label}>
-              {setPicker.options.map(option => (
-                <button
-                  key={option.value}
-                  type="button"
-                  aria-pressed={setPicker.value === option.value}
-                  onClick={() => {
-                    setPicker.onChange(option.value);
-                    lane.resetActiveCase();
-                  }}
-                  className={`rounded-full px-4 py-1.5 text-xs font-semibold transition focus-visible:ring-4 focus-visible:ring-primary/20 ${
-                    setPicker.value === option.value
-                      ? "bg-primary text-on-primary hover:bg-primary-hover"
-                      : "bg-surface-2 text-ink hover:bg-surface-3"
-                  }`}
-                >
-                  {option.label}
-                </button>
-              ))}
-            </div>
-          </div>
-          {phone ? (
-            <PillTabs
-              variant="soft"
-              label={setPicker.label}
-              value={setPicker.value}
-              onChange={value => {
-                setPicker.onChange(value);
-                lane.resetActiveCase();
-              }}
-              options={setPicker.options.map(option => ({
-                value: option.value,
-                label: option.label,
-              }))}
-            />
-          ) : null}
-        </>
+        <ViewPicker
+          groups={[
+            viewGroup(setPicker.label, setPicker.value, setPicker.options, value => {
+              setPicker.onChange(value);
+              lane.resetActiveCase();
+            }),
+          ]}
+        />
       ) : null}
 
       {lane.importError ? (

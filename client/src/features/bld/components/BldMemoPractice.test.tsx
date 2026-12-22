@@ -1,3 +1,4 @@
+import { pickOption } from "@/test/pickView";
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
@@ -21,10 +22,10 @@ describe("BldMemoPractice", () => {
     render(<BldMemoPractice />);
     expect(screen.getByLabelText(/scramble/i)).toHaveTextContent(SCRAMBLE);
     // chế độ thực hiện hiện memo chuẩn để lấy đáp án
-    fireEvent.click(screen.getByRole("tab", { name: /Execution only|Chỉ thực hiện/ }));
+    pickOption(/luyện|practice|mode/i, /Execution only|Chỉ thực hiện/);
     const edge = reference("edge");
     const corner = reference("corner");
-    fireEvent.click(screen.getByRole("tab", { name: /Memo only|Chỉ ghi nhớ/ }));
+    pickOption(/luyện|practice|mode/i, /Memo only|Chỉ ghi nhớ/);
     fireEvent.change(document.getElementById("bld-memo-edge")!, { target: { value: edge } });
     fireEvent.change(document.getElementById("bld-memo-corner")!, { target: { value: corner } });
     fireEvent.click(screen.getByRole("button", { name: /Kiểm tra|Check/ }));
@@ -57,9 +58,9 @@ describe("BldMemoPractice", () => {
 
   it("memo thiếu chữ nói đúng số chữ đã gõ, memo trống thì nói chưa nhập", () => {
     render(<BldMemoPractice />);
-    fireEvent.click(screen.getByRole("tab", { name: /Execution only|Chỉ thực hiện/ }));
+    pickOption(/luyện|practice|mode/i, /Execution only|Chỉ thực hiện/);
     const edge = reference("edge").replace(/\s+/g, "");
-    fireEvent.click(screen.getByRole("tab", { name: /Memo only|Chỉ ghi nhớ/ }));
+    pickOption(/luyện|practice|mode/i, /Memo only|Chỉ ghi nhớ/);
     fireEvent.change(document.getElementById("bld-memo-edge")!, { target: { value: edge.slice(0, 2) } });
     fireEvent.click(screen.getByRole("button", { name: /Kiểm tra|Check/ }));
     expect(screen.getByText(/sau chữ thứ 2 |after letter 2\)/)).toBeInTheDocument();

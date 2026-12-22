@@ -1,3 +1,4 @@
+import { pickView } from "@/test/pickView";
 import "@testing-library/jest-dom/vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -150,8 +151,7 @@ describe("the Rubik solver workspace", () => {
     render(<Home />);
     goToInput();
 
-    expect(screen.getByRole("button", { name: "Tô màu" })).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByRole("button", { name: "Ký hiệu scramble" })).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByText("Tô màu", { selector: "p span span, p span" })).toBeInTheDocument();
     expect(screen.getByLabelText("Chuỗi 54 sticker")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Giải khối của tôi/ })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Phát" })).not.toBeInTheDocument();
@@ -161,7 +161,7 @@ describe("the Rubik solver workspace", () => {
     render(<Home />);
     goToInput();
 
-    fireEvent.click(screen.getByRole("button", { name: "Ký hiệu scramble" }));
+    pickView("Ký hiệu scramble");
 
     expect(screen.getByRole("textbox")).toHaveValue("");
   });
@@ -205,7 +205,7 @@ describe("the Rubik solver workspace", () => {
     render(<Home />);
     fireEvent.click(screen.getByRole("button", { name: /^FM/ }));
     goToInput();
-    fireEvent.click(screen.getByRole("button", { name: "Ký hiệu scramble" }));
+    pickView("Ký hiệu scramble");
     fireEvent.change(screen.getByRole("textbox"), { target: { value: "R U R'" } });
     fireEvent.click(screen.getByRole("button", { name: /Giải khối của tôi/ }));
 
@@ -231,7 +231,7 @@ describe("the Rubik solver workspace", () => {
     render(<Home />);
     fireEvent.click(screen.getByRole("button", { name: /^Roux/ }));
     goToInput();
-    fireEvent.click(screen.getByRole("button", { name: "Ký hiệu scramble" }));
+    pickView("Ký hiệu scramble");
     fireEvent.change(screen.getByRole("textbox"), { target: { value: "R U R'" } });
     fireEvent.click(screen.getByRole("button", { name: /Giải khối của tôi/ }));
 
