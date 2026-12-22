@@ -30,6 +30,8 @@ export const dailyWords: Dictionary = {
   "daily.doneMark": ["Đã giải", "Solved"],
   "daily.copyResult": ["Chép kết quả", "Copy result"],
   "daily.copied": ["Đã chép", "Copied"],
+  "daily.penaltyKeys": ["Phím 1: OK, phím 2: +2, phím 3: DNF", "Keys 1: OK, 2: +2, 3: DNF"],
+  "daily.gapToLeader": ["Bạn cách người đứng đầu {time} giây", "You are {time}s behind the leader"],
   "daily.shareText": ["Thử thách ngày {date}", "Daily challenge {date}"],
   "daily.scope": ["Xếp hạng với ai", "Who to rank against"],
   "daily.scopeAll": ["Mọi người", "Everyone"],

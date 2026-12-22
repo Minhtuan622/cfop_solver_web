@@ -68,4 +68,16 @@ describe("RoomRoundPanel", () => {
     );
     expect(screen.getByText(translate("vi", "rooms.round.waitingNames", { names: "Bảo, Chi" }))).toBeInTheDocument();
   });
+
+  it("phòng chưa bắt đầu có nút gửi link mời", async () => {
+    const user = userEvent.setup();
+    const onInvite = vi.fn();
+    render(
+      <LanguageProvider>
+        <RoomRoundPanel {...props()} status="waiting" activeRound={null} currentRound={0} onInvite={onInvite} />
+      </LanguageProvider>
+    );
+    await user.click(screen.getByRole("button", { name: translate("vi", "rooms.round.invite") }));
+    expect(onInvite).toHaveBeenCalled();
+  });
 });

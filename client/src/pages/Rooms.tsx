@@ -89,6 +89,14 @@ export default function Rooms() {
       `${window.location.origin}/rooms/${code}`
     );
   });
+  const [inviteSentFor, setInviteSentFor] = useState("");
+  // Điện thoại mở bảng chia sẻ của máy; nơi không có thì chép link.
+  const sendInvite = useAsync(async () => {
+    const url = `${window.location.origin}/rooms/${code}`;
+    if (typeof navigator.share === "function") await navigator.share({ url });
+    else await navigator.clipboard.writeText(url);
+    setInviteSentFor(code);
+  });
   const roomInput = useMemo(() => ({ code }), [code]);
   const mine = useQuery(trpc.competition.listMine.queryOptions(undefined, {
     enabled: Boolean(account.data),
@@ -524,6 +532,8 @@ export default function Rooms() {
               onMultiBlindSolvedChange={setMultiBlindSolved}
               onComplete={onComplete}
               draft={draft}
+              onInvite={() => void sendInvite.run()}
+              inviteSent={inviteSentFor === code}
               onDraftPenalty={penalty => draft && setDraft({ ...draft, penalty })}
               onSubmitDraft={() =>
                 draft && submit.mutate({

@@ -20,6 +20,7 @@ import { Button, buttonClass } from "@/components/ui/Button";
 import { Bluetooth, Check, Users } from "@/components/ui/Icon";
 import { formatSolveTime } from "@/lib/solveHistory";
 import type { SolveDraft } from "@/lib/solveDraft";
+import { usePenaltyKeys } from "@/lib/usePenaltyKeys";
 
 type Props = {
   status: "waiting" | "active" | "finished";
@@ -47,6 +48,9 @@ type Props = {
   onSubmitDraft: () => void;
   /** Tên những người thi chưa nộp lượt này. */
   waitingNames: string[];
+  /** Gửi link mời khi phòng còn đang chờ; `inviteSent` là đã chép hoặc chia sẻ xong. */
+  onInvite?: () => void;
+  inviteSent?: boolean;
   onStartRound: () => void;
   onFinish: () => void;
   onSubmitMultiBlind: () => void;
@@ -79,6 +83,8 @@ export function RoomRoundPanel({
   onDraftPenalty,
   onSubmitDraft,
   waitingNames,
+  onInvite,
+  inviteSent,
   onStartRound,
   onFinish,
   onSubmitMultiBlind,
@@ -91,6 +97,7 @@ export function RoomRoundPanel({
   const [devicesOpen, setDevicesOpen] = useState(false);
   const { language, t } = useLanguage();
   const isMultiBlind = eventId === "333mbf";
+  usePenaltyKeys(Boolean(draft) && !submitted, onDraftPenalty);
   const bluetooth = useBluetoothTimer();
   const bleTimer =
     !isMultiBlind && bluetooth.status === "connected" ? bluetooth.timer : null;
@@ -228,6 +235,7 @@ export function RoomRoundPanel({
           </Button>
         ))}
       </div>
+      <p className="m-0 mt-2 text-xs text-muted max-lg:hidden coarse:hidden">{t("daily.penaltyKeys")}</p>
       <PendingButton type="button" className={`${buttonClass("primary", "md")} mt-4`} pending={submitPending} onClick={onSubmitDraft}>
         {t("daily.submit")}
       </PendingButton>
@@ -280,6 +288,11 @@ export function RoomRoundPanel({
         ) : (
           <p className="mb-0 mt-1 text-sm text-muted">{freePlay ? t("rooms.round.waitingFree") : t("rooms.round.waitingHostShort")}</p>
         )}
+        {onInvite && !currentRound ? (
+          <Button variant="soft" size="md" type="button" className="mt-3" onClick={onInvite}>
+            {t(inviteSent ? "rooms.round.inviteSent" : "rooms.round.invite")}
+          </Button>
+        ) : null}
       </div>
     );
 

@@ -23,9 +23,10 @@ import { useMediaQuery } from "@/lib/useMediaQuery";
 import { useAsync } from "@/lib/useAsync";
 import { useFitStage } from "@/lib/useFitStage";
 import { useSolveDraft } from "@/lib/useSolveDraft";
+import { usePenaltyKeys } from "@/lib/usePenaltyKeys";
 import { Link, useSearch } from "wouter";
 import { PersonAvatar } from "@/features/community";
-import { dailyCompareToPrevious, dailyEventHistory, dailyResultOn, formatCountdown, shortDateKey } from "@/lib/dailyHistory";
+import { dailyCompareToPrevious, dailyEventHistory, dailyResultOn, dailyRowMs, formatCountdown, shortDateKey } from "@/lib/dailyHistory";
 
 type Penalty = "none" | "+2" | "DNF";
 
@@ -100,6 +101,7 @@ export default function Daily() {
   const draftKeyFor = (id: DailyEventId) =>
     account.data && today.data?.dateKey ? `cfop-daily-pending:${account.data.id}:${today.data.dateKey}:${id}` : null;
   const [pending, setPending] = useSolveDraft(draftKeyFor(eventId));
+  usePenaltyKeys(Boolean(pending), penalty => pending && setPending({ ...pending, penalty }));
   const scrambleQuery = useQuery(trpc.daily.scramble.queryOptions({ eventId }, { staleTime: 5 * 60_000 }));
   const [period, setPeriod] = useState<"day" | "week">("day");
   /** Ngày đang xem trên bảng xếp hạng; null là hôm nay. */
@@ -195,6 +197,11 @@ export default function Daily() {
   /** Kết quả của mình ở ngày đang xem trên bảng (chỉ bảng theo ngày), để ghim một dòng khi mình nằm ngoài top. */
   const boardDay = viewedDay ?? today.data?.dateKey ?? null;
   const myBoardResult = period === "day" && boardDay ? dailyResultOn(myHistory, boardDay, eventId) : null;
+
+  const leader = period === "day" ? board.data?.top[0] : undefined;
+  const leaderMs = leader ? dailyRowMs(leader) : null;
+  const myBoardMs = myBoardResult ? dailyRowMs(myBoardResult) : null;
+  const gapToLeader = leader && leader.accountId !== account.data?.id && leaderMs !== null && myBoardMs !== null && myBoardMs > leaderMs ? myBoardMs - leaderMs : null;
 
   const onComplete = (completion: TimerCompletion) =>
     setPending({
@@ -328,6 +335,7 @@ export default function Daily() {
                     </Button>
                   ))}
                 </div>
+                <p className="m-0 text-xs text-muted max-lg:hidden coarse:hidden">{t("daily.penaltyKeys")}</p>
                 <div className="flex flex-wrap gap-2">
                   <PendingButton
                     className={buttonClass("primary", "md")}
@@ -506,6 +514,9 @@ export default function Daily() {
               ) : (
                 <p className="m-0 mt-2 text-xs text-muted">{t("daily.myRank", { rank: board.data.myRank, total: board.data.total })}</p>
               )
+            ) : null}
+            {gapToLeader !== null ? (
+              <p className="m-0 mt-2 text-xs text-muted">{t("daily.gapToLeader", { time: (gapToLeader / 1000).toFixed(2) })}</p>
             ) : null}
           </SectionCard>
     </>
