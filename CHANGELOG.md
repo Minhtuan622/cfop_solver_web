@@ -472,5 +472,5 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 
 - Trang Luyện ghi nhớ BLD: máy tính đưa tiêu đề sang cột trái nên thấy ngay bảng tô và nút "Tạo ghi nhớ 3-Style"; điện thoại bỏ tiêu đề lớn, nút chính nằm ngay dưới bảng tô.
 
-## Đợt 127 (22/12)
+## Đợt 127 (#454, 22/12)
 - Chép công thức, scramble, link ở mọi trang (trừ Cộng đồng) đi qua một chỗ chung; mở trong Zalo hay Facebook vẫn chép được, và không còn báo "đã chép" khi chép hỏng.
