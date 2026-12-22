@@ -1,3 +1,4 @@
+import { toast } from "sonner";
 import { Download, FileDown, FileUp, Trash2 } from "@/components/ui/Icon";
 import { SOLVE_HISTORY_LIMIT } from "@shared/solveHistoryLimits";
 import { PageOptions, type PageLayoutOptions } from "@/components/common/PageOptions";
@@ -8,6 +9,7 @@ import { recordMarks } from "@/features/history/lib/recordMarks";
 import {
   deleteSolveHistory,
   deleteSolveHistoryMany,
+  restoreSolveHistory,
   exportSolveHistory,
   exportCstimerSolveHistory,
   importSolveHistory,
@@ -616,7 +618,13 @@ export default function History() {
         description={t("history.deleteDetail")}
         confirmLabel={t("history.deleteSolve")}
         onConfirm={() => {
-          if (deleteTarget) setEntries(deleteSolveHistory(deleteTarget.id));
+          if (deleteTarget) {
+            const removed = deleteTarget;
+            setEntries(deleteSolveHistory(removed.id));
+            toast(t("history.deletedToast", { count: 1 }), {
+              action: { label: t("history.undo"), onClick: () => setEntries(restoreSolveHistory([removed])) },
+            });
+          }
           setDeleteTarget(null);
         }}
       />
@@ -627,7 +635,13 @@ export default function History() {
         description={t("history.bulkDeleteDetail")}
         confirmLabel={t("history.deleteSelected")}
         onConfirm={() => {
+          const removed = entries.filter(entry => selectedIds.has(entry.id));
           setEntries(deleteSolveHistoryMany(selectedIds));
+          if (removed.length) {
+            toast(t("history.deletedToast", { count: removed.length }), {
+              action: { label: t("history.undo"), onClick: () => setEntries(restoreSolveHistory(removed)) },
+            });
+          }
           setSelectedIds(new Set());
           setBulkDeleteOpen(false);
         }}

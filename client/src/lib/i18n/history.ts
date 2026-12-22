@@ -11,6 +11,8 @@ export const historyWords: Dictionary = {
   "history.compare.week": ["Tuần", "Week"],
   "history.compare.month": ["Tháng", "Month"],
   "history.mark.single": ["PB", "PB"],
+  "history.deletedToast": ["Đã xoá {count} lượt giải", "Deleted {count} solve(s)"],
+  "history.undo": ["Hoàn tác", "Undo"],
   "history.mark.ao5": ["PB ao5", "PB ao5"],
   "history.mark.ao12": ["PB ao12", "PB ao12"],
   "history.storageNearLimit": ["Sắp chạm giới hạn, lượt cũ nhất sẽ bị bỏ khi vượt. Xuất JSON để giữ bản đầy đủ.", "Almost at the limit. The oldest solves are dropped past it, so export JSON to keep a full copy."],

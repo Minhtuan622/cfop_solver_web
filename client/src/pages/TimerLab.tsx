@@ -60,6 +60,7 @@ import { haptic, useWakeLock } from "@/lib/touchFeedback";
 import {
   addSolveHistory,
   deleteSolveHistory,
+  restoreSolveHistory,
   updateSolveHistory,
   formatSolveTime,
   isFmcEntry,
@@ -1069,8 +1070,12 @@ export default function TimerLab() {
               confirmLabel={t("timer.recent.delete")}
               onConfirm={() => {
                 if (deleteTarget) {
+                  const removed = deleteTarget;
                   haptic("remove", haptics);
-                  setEntries(deleteSolveHistory(deleteTarget.id));
+                  setEntries(deleteSolveHistory(removed.id));
+                  toast(t("history.deletedToast", { count: 1 }), {
+                    action: { label: t("history.undo"), onClick: () => setEntries(restoreSolveHistory([removed])) },
+                  });
                 }
                 setDeleteTarget(null);
               }}
