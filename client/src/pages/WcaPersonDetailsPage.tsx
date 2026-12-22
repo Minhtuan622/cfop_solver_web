@@ -25,7 +25,7 @@ export default function WcaPersonDetailsPage() {
       />
       {query.isLoading ? <SkeletonList rows={4} label={t("wcax.loading")} /> : null}
       {query.isError ? (
-        <StatusFeedback tone="danger" title={t("wcax.failed")}>
+        <StatusFeedback tone="danger" title={t("wcax.failed")} onRetry={() => void query.refetch()}>
           {errorMessage(query.error, t)}
         </StatusFeedback>
       ) : null}

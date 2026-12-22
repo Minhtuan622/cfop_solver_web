@@ -502,3 +502,7 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 
 - Các chỗ báo "chưa có dữ liệu" trong danh sách và thẻ (phòng thi, bảng xếp hạng, WCA, bấm giờ, kết quả, chuông báo…) dùng chung một kiểu màn trống: chữ canh giữa, có câu nói bước tiếp theo khi cần.
 - Biểu đồ ở trang Bấm giờ khi chưa có dữ liệu ghi câu dễ hiểu thay cho "CHỜ DỮ LIỆU ĐÃ LỌC".
+
+## Đợt 140 (22/12)
+
+- Tải lỗi ở các trang giải WCA, hồ sơ người chơi, lịch thi, kết quả, scramble, trang quản trị và chuông báo đều có nút "Thử lại", không phải tải lại cả trang.
