@@ -16,7 +16,7 @@ export type DonateQr = {
   note: string;
   /** Ảnh QR, đặt trong client/public/donate/ rồi ghi đường dẫn, ví dụ "/donate/bank.png". */
   image: string;
-  /** Số tài khoản hoặc số ví; có thì hiện nút "Sao chép số tài khoản". */
+  /** Số tài khoản hoặc số ví; có thì hiện nút "Chép số". */
   copyText?: string;
   /** Số tài khoản hiện thành chữ dưới ảnh (có thể có dấu cách cho dễ đọc). */
   accountLabel?: string;

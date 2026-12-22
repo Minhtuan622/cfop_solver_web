@@ -289,3 +289,9 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Khối scramble (Bấm giờ, Phòng thi, Thử thách ngày, bản 2D và 3D) luôn cầm U trắng, F xanh lá, không đổi theo màu cross.
 - Sang phần giải mới xoay khối cho màu cross đã chọn xuống đáy, kể cả cross trắng.
 - Trang giải: sửa lỗi khối ở bước Làm theo không đúng với các nước hiển thị khi chọn cross khác trắng.
+
+## Đợt 60 (#PR, 22/12)
+- Thử thách ngày trên máy tính: bỏ hàng chuỗi ngày bị lặp ở đầu trang.
+- Thử thách ngày: các ô chọn của bảng xếp hạng nằm chung một hàng.
+- Bảng xếp hạng: hạng của bạn nằm ngay trong bảng, lịch sử thẳng lề, ô chọn nội dung không còn xuống dòng.
+- Ủng hộ trên điện thoại: hai nút "Chép số" và "Tải QR" nằm một hàng.

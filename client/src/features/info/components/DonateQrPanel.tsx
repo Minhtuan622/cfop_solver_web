@@ -29,7 +29,7 @@ export function DonateQrPanel({ items }: { items: readonly DonateQr[] }) {
   };
 
   return (
-    <div className="flex flex-col items-center gap-5 rounded-panel bg-surface-2 p-6 desk:gap-3 desk:p-5">
+    <div className="flex flex-col items-center gap-5 rounded-panel bg-surface-2 p-4 sm:p-6 desk:gap-3 desk:p-5">
       {items.length > 1 ? (
         <Select aria-label={t("donate.qr.channels")} className="w-48 max-w-full" value={active?.id ?? ""} onChange={event => setActiveId(event.target.value)}>
           {items.map(item => (

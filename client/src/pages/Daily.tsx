@@ -427,32 +427,28 @@ export default function Daily() {
                   {groups.length ? <option value="group">{t("daily.scopeGroup")}</option> : null}
                 </Select>
               ) : null}
+              {period === "day" && pastDays.length ? (
+                <label className="block min-w-28 flex-1">
+                  <span className="sr-only">{t("daily.pickDay")}</span>
+                  <Select className="rounded-full px-3.5 py-2" value={viewedDay ?? ""} onChange={event => setPastDay(event.target.value || null)}>
+                    <option value="">{t("daily.dayToday")}</option>
+                    {pastDays.map((key, index) => (
+                      <option key={key} value={key}>{t(index === 0 ? "daily.dayYesterday" : "daily.dayPast", { date: shortDateKey(key) })}</option>
+                    ))}
+                  </Select>
+                </label>
+              ) : null}
+              {signedIn && scope === "group" && groups.length ? (
+                <label className="block min-w-28 flex-1">
+                  <span className="sr-only">{t("daily.pickGroup")}</span>
+                  <Select className="rounded-full px-3.5 py-2" value={String(activeGroupId ?? "")} onChange={event => setGroupId(Number(event.target.value))}>
+                    {groups.map(group => (
+                      <option key={group.id} value={group.id}>{group.name}</option>
+                    ))}
+                  </Select>
+                </label>
+              ) : null}
             </div>
-            {(period === "day" && pastDays.length) || (signedIn && scope === "group" && groups.length) ? (
-              <div className="mb-3 flex flex-wrap gap-2">
-                {period === "day" && pastDays.length ? (
-                  <label className="block min-w-36 flex-1">
-                    <span className="sr-only">{t("daily.pickDay")}</span>
-                    <Select className="rounded-full px-3.5 py-2" value={viewedDay ?? ""} onChange={event => setPastDay(event.target.value || null)}>
-                      <option value="">{t("daily.dayToday")}</option>
-                      {pastDays.map((key, index) => (
-                        <option key={key} value={key}>{t(index === 0 ? "daily.dayYesterday" : "daily.dayPast", { date: shortDateKey(key) })}</option>
-                      ))}
-                    </Select>
-                  </label>
-                ) : null}
-                {signedIn && scope === "group" && groups.length ? (
-                  <label className="block min-w-36 flex-1">
-                    <span className="sr-only">{t("daily.pickGroup")}</span>
-                    <Select className="rounded-full px-3.5 py-2" value={String(activeGroupId ?? "")} onChange={event => setGroupId(Number(event.target.value))}>
-                      {groups.map(group => (
-                        <option key={group.id} value={group.id}>{group.name}</option>
-                      ))}
-                    </Select>
-                  </label>
-                ) : null}
-              </div>
-            ) : null}
             {viewedDay ? (
               <div className="mb-3 rounded-panel bg-surface-2 px-3 py-2.5 text-sm">
                 <p className="m-0 text-xs font-semibold text-muted">{t("daily.pastScramble", { date: shortDateKey(viewedDay) })}</p>
@@ -567,7 +563,7 @@ export default function Daily() {
         </Select>
       </label>
       {signedIn ? (
-        <p className="m-0 flex shrink-0 items-center gap-3 text-sm text-muted">
+        <p className="m-0 flex shrink-0 items-center gap-3 text-sm text-muted sm:hidden">
           <span className="inline-flex items-center gap-1 font-semibold text-primary">
             <Flame className="text-base" aria-hidden="true" />
             {stats.data?.streak ?? 0}
