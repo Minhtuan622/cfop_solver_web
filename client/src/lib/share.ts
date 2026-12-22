@@ -1,3 +1,5 @@
+import { copyText } from "./copyText";
+
 export type ShareOutcome = "shared" | "copied" | "failed";
 
 export function canNativeShare(data: ShareData): boolean {
@@ -14,10 +16,5 @@ export async function shareOrCopy(data: ShareData & { url: string }): Promise<Sh
       if (error instanceof DOMException && error.name === "AbortError") return "shared";
     }
   }
-  try {
-    await navigator.clipboard.writeText(data.url);
-    return "copied";
-  } catch {
-    return "failed";
-  }
+  return (await copyText(data.url)) ? "copied" : "failed";
 }

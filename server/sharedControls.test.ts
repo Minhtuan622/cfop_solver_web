@@ -1,0 +1,19 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join, relative } from "node:path";
+import { describe, expect, it } from "vitest";
+
+const root = join(__dirname, "../client/src");
+
+/** Cộng đồng đang do nơi khác sửa nên chưa đưa vào luật này. */
+const sources = readdirSync(root, { recursive: true, encoding: "utf8" })
+  .map(path => path.replaceAll("\\", "/"))
+  .filter(path => /\.tsx?$/.test(path) && !/\.test\.tsx?$/.test(path) && !path.startsWith("features/community/"));
+
+const offenders = (pattern: RegExp, home: string[]) =>
+  sources.filter(path => !home.includes(path) && pattern.test(readFileSync(join(root, path), "utf8")));
+
+describe("shared controls", () => {
+  it("copies text through copyText", () => {
+    expect(offenders(/clipboard\??\.writeText/, ["lib/copyText.ts"])).toEqual([]);
+  });
+});
