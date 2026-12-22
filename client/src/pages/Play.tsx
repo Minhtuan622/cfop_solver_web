@@ -519,7 +519,7 @@ export default function PlayPage() {
                 <div className="flex shrink-0 items-center gap-2">{pageTools}</div>
               </div>
               <div className="relative">
-              <Cube3DGuide
+              <Cube3DGuide whiteTop
                 state={state}
                 dimension={playDimension(puzzle)}
                 previousState={prevStateRef.current}
@@ -548,7 +548,7 @@ export default function PlayPage() {
             {patternTarget && mode === "free" ? (
               <div className="mt-2 flex items-center gap-3 rounded-panel bg-surface-2 p-3">
                 <span className="w-16 shrink-0" aria-hidden="true">
-                  <CubeNet state={patternState(patternTarget)} compact />
+                  <CubeNet whiteTop state={patternState(patternTarget)} compact />
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="m-0 text-sm font-bold text-ink">

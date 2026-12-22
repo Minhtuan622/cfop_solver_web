@@ -1,5 +1,6 @@
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
+import { wcaLettersToStudio } from "@/lib/scrambleOrientation";
 import { CUBE_COLORS } from "@/features/puzzle-3d/lib/cubeColors";
 
 export const CUBE_COLOR = CUBE_COLORS;
@@ -40,15 +41,19 @@ export function CubeNet({
   inspectCross = false,
   crossColor = "U",
   lastLayerOnly = false,
+  whiteTop = false,
 }: {
   state: string;
   compact?: boolean;
   inspectCross?: boolean;
   crossColor?: string;
   lastLayerOnly?: boolean;
+  /** Khối dựng từ nước viết theo cách cầm scramble: vẽ U trắng, F xanh. */
+  whiteTop?: boolean;
 }) {
   const { t } = useLanguage();
-  const safeState = state.length === 54 ? state : SOLVED_STATE;
+  const full = state.length === 54 ? state : SOLVED_STATE;
+  const safeState = whiteTop ? wcaLettersToStudio(full) : full;
   return (
     <div
       aria-label={t("common.cubeNet")}

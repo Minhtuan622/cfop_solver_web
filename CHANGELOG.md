@@ -518,3 +518,6 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Trang xem lại lượt giải: hai nút chung một hàng trên điện thoại, bỏ khung lệch màu quanh khối và dòng lặp dưới tiêu đề.
 
 
+
+## Đợt 143 (22/12)
+- Rubik ảo (kể cả giải có giờ), Hoa văn, khối xem thử FMC và khối luyện ghi nhớ BLD cầm U trắng, F xanh lá như lúc scramble (trước đó vàng ở trên).

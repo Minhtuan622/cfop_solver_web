@@ -108,7 +108,7 @@ export function PlayPatternDetail({
         <span className="text-xs font-semibold text-muted">{t("play.patternMoves", { count: patternMoveCount(pattern) })}</span>
       </div>
       <div className="mt-2">
-        <Cube3DGuide
+        <Cube3DGuide whiteTop
           state={frame.state}
           previousState={frame.previousState}
           move={frame.move}
