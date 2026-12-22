@@ -47,7 +47,7 @@ import {
   useSolverSettingsState,
   useStateValidation,
 } from "@/features/solver";
-import { SmartCubeStateButton } from "@/features/timer";
+import { SmartCubeStateButton } from "@/features/timer/components/SmartCubeStateButton";
 import {
   heldNotationResult,
   solutionStage,

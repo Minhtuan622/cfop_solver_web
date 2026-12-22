@@ -570,6 +570,17 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Nút phát lời giải giống nhau ở trang Giải Rubik và Hoa văn: Về đầu, Lùi, Phát, Tiến, rồi một nút đổi tốc độ 0.5×, 1×, 2× (thay thanh kéo và hàng nút; điện thoại cũng đổi được tốc độ).
 - Dãy nước đi tô giống nhau mọi nơi: nước đã làm nền xanh, nước đang chạy nền đậm.
 
+## Đợt 148 (22/12)
+
+- Rubik ảo và các khối 3D xoay theo từng nước: hết giật. Trên máy giả lập chậm, khung hình chậm nhất khi xoay giảm từ khoảng 100 ms còn 50 ms, khi kéo góc nhìn từ 33 ms còn 17 ms.
+- Bấm giờ và trang Giải Rubik tải ít hơn khi mở (Bấm giờ bớt khoảng 60 KB nén).
+- Bấm giờ: sau khi bấm một nút bằng chuột, phím cách vẫn khởi động đồng hồ thay vì bấm lại nút đó. Đi bằng phím Tab thì phím cách vẫn bấm nút như cũ.
+- Bảng tùy chọn và các bảng trượt: đóng bằng bàn phím thì focus quay về đúng nút đã mở bảng, không nhảy về đầu trang.
+
+## Đợt 150 (22/12)
+
+- Số thứ hạng ở mọi bảng xếp hạng (WCA, điểm tuần, phòng thi, thử thách ngày) giống nhau: hạng 1, 2, 3 là đĩa vàng, bạc, đồng.
+
 ## Đợt 151 (22/12)
 - Khối 3D ở trang Giải Rubik, khối scramble và xem lại dùng cùng bộ màu với Rubik ảo và khối 2D (trước là màu chói của thư viện dựng khối).
 
