@@ -1,5 +1,7 @@
 import { Trophy } from "@/components/ui/Icon";
+import { Select } from "@/components/ui/Select";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { timerEventLabel, type TimerEventId } from "@/lib/timerEvents";
 import { formatSolveTime } from "@/lib/solveHistory";
 import { meetsAo5Goal } from "../lib/profileProgress";
 
@@ -10,6 +12,9 @@ export function ProfileTimerStats({
   reviewedLastLayer,
   goalMs,
   goalLabel,
+  event,
+  events,
+  onEventChange,
 }: {
   solveCount: number;
   best: number | null;
@@ -17,14 +22,30 @@ export function ProfileTimerStats({
   reviewedLastLayer: number;
   goalMs: number | null | undefined;
   goalLabel: string;
+  event: TimerEventId;
+  events: readonly TimerEventId[];
+  onEventChange: (event: TimerEventId) => void;
 }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const eventName = event === "333" ? "3×3" : timerEventLabel(event, language);
   return (
     <>
+      {events.length > 1 ? (
+        <Select
+          aria-label={t("profile.statsEvent")}
+          className="w-44 p-1"
+          value={event}
+          onChange={change => onEventChange(change.target.value as TimerEventId)}
+        >
+          {events.map(id => (
+            <option key={id} value={id}>{timerEventLabel(id, language)}</option>
+          ))}
+        </Select>
+      ) : null}
       <section className="grid grid-cols-2 gap-3 lg:gap-4 xl:grid-cols-4 max-md:gap-2 md:max-lg:grid-cols-4" aria-label={t("profile.statsLabel")}>
         {[
-          [t("profile.statSolves"), String(solveCount), t("profile.statSolvesDetail"), "bg-surface text-ink"],
-          [t("profile.statBest"), best === null ? "—" : formatSolveTime(best).replace(/^00:/, ""), t("profile.statBestDetail"), "bg-ink text-canvas"],
+          [t("profile.statSolves", { event: eventName }), String(solveCount), t("profile.statSolvesDetail"), "bg-surface text-ink"],
+          [t("profile.statBest", { event: eventName }), best === null ? "—" : formatSolveTime(best).replace(/^00:/, ""), t("profile.statBestDetail"), "bg-ink text-canvas"],
           [t("profile.statAo5"), ao5 === null ? "—" : formatSolveTime(ao5).replace(/^00:/, ""), t("profile.statAo5Detail"), "bg-tile-yellow text-on-tile-light"],
           [t("profile.statReview"), String(reviewedLastLayer), t("profile.statReviewDetail"), "bg-surface text-ink"],
         ].map(([label, value, detail, tone]) => (
