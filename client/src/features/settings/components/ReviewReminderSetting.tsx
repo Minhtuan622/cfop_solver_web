@@ -1,3 +1,4 @@
+import { ErrorNote } from "@/components/ui/ErrorNote";
 import { Button } from "@/components/ui/Button";
 import { Switch } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -33,9 +34,9 @@ export function ReviewReminderSetting() {
         {status === "on" ? t("settings.reminders.turnOff") : t("settings.reminders.turnOn")}
       </Button>
       {reminders.error ? (
-        <span role="alert" className="text-xs text-danger">
+        <ErrorNote as="span" className="text-xs">
           {t("settings.reminders.error")}
-        </span>
+        </ErrorNote>
       ) : null}
     </div>
   );
@@ -80,9 +81,9 @@ export function ReviewReminderSetting() {
             : t("settings.reminders.turnOn")}
         </Button>
         {reminders.error ? (
-          <span role="alert" className="text-xs text-danger">
+          <ErrorNote as="span" className="text-xs">
             {t("settings.reminders.error")}
-          </span>
+          </ErrorNote>
         ) : null}
       </div>
     </SettingRow>

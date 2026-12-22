@@ -1,3 +1,4 @@
+import { ErrorNote } from "@/components/ui/ErrorNote";
 import { formatTime, localeOf } from "@/lib/locale";
 import type { PageLayoutOptions } from "@/components/common/PageOptions";
 import { StatusFeedback } from "@/components/ui/StudioFeedback";
@@ -321,9 +322,9 @@ export default function Profile() {
             ))}
           </ul>
           {error ? (
-            <p className="mb-0 mt-4 text-sm text-danger" role="alert">
+            <ErrorNote className="mb-0 mt-4">
               {error}
-            </p>
+            </ErrorNote>
           ) : null}
           <div className="mt-8 flex flex-wrap justify-center gap-2">
             <Button variant="primary" size="lg" onClick={requestSignIn}>

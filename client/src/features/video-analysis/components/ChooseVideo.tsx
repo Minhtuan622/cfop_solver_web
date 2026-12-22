@@ -1,3 +1,5 @@
+import { ErrorNote } from "@/components/ui/ErrorNote";
+import { FilePicker } from "@/components/common/FilePicker";
 import { useRef, useState, type DragEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/FormControls";
@@ -74,7 +76,7 @@ export function ChooseVideo({ onFile, onRecord, onYoutube }: Props) {
             {t("video.drop.link")}
           </Button>
         </div>
-        <input ref={input} type="file" accept="video/*" className="hidden" data-testid="video-file" onChange={event => { take(event.target.files?.[0]); event.target.value = ""; }} />
+        <FilePicker ref={input} accept="video/*" label={t("video.drop.pick")} data-testid="video-file" onFile={take} />
       </div>
       {linkOpen ? (
         <div className="mx-auto flex max-w-xl gap-2">
@@ -93,9 +95,9 @@ export function ChooseVideo({ onFile, onRecord, onYoutube }: Props) {
         </div>
       ) : null}
       {problem ? (
-        <p role="alert" className="text-center text-sm text-danger">
+        <ErrorNote className="text-center">
           {t(problem === "link" ? "video.youtubeInvalid" : "video.drop.notVideo")}
-        </p>
+        </ErrorNote>
       ) : null}
       <p className="text-center text-xs text-muted">{t("video.privacy")}</p>
     </div>

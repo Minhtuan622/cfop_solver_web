@@ -1,3 +1,4 @@
+import { ErrorNote } from "@/components/ui/ErrorNote";
 import { Select } from "@/components/ui/Select";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CubeNet } from "@/components/common/CubeNet";
@@ -201,7 +202,7 @@ export function BldMemoPractice() {
             <p className="rounded-field bg-surface-2 px-3.5 py-2.5 font-mono text-sm text-ink" aria-label={t("bld.practice.scrambleLabel")}>{scramble}</p>
           )}
           {analysis && scrambleReady ? <div className="mt-3 max-w-xs"><CubeNet whiteTop state={analysis.state} compact /></div> : null}
-          {scrambleError || (mode === "review" && scramble.trim() && !analysis) ? <p role="alert" className="mt-2 text-sm text-danger">{t("bld.practice.scrambleError")}</p> : null}
+          {scrambleError || (mode === "review" && scramble.trim() && !analysis) ? <ErrorNote className="mt-2">{t("bld.practice.scrambleError")}</ErrorNote> : null}
         </div>
 
         <div className="space-y-3">

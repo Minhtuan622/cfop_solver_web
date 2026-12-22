@@ -15,7 +15,6 @@ import { cn } from "@/lib/utils";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { RoomMemberRoster } from "./RoomMemberRoster";
 import { Textarea } from "@/components/ui/FormControls";
-import { buttonClass } from "@/components/ui/Button";
 import type {
   RemovalTarget,
   RoomMember,
@@ -193,7 +192,7 @@ export function RoomSidebar({
               />
               <div className="text-right mt-2">
                 <PendingButton
-                  className={`${buttonClass("primary", "sm")}`}
+                  variant="primary" size="sm"
                   disabled={!chat.trim()}
                   pending={sendPending}
                 >

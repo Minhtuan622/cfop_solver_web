@@ -199,21 +199,27 @@ export const roundProcedures = {
         roundStartedAt: round.startedAt,
         previousElapsedMs: earlier.map(result => result.elapsedMs),
       });
-      await submitCompetitionResult({
-        roundId: round.id,
-        flags: serializeIntegrityFlags(flags),
-        accountId: ctx.cfopAccount.id,
-        elapsedMs: input.elapsedMs,
-        inspectionMs: input.inspectionMs,
-        penalty,
-        ...(multiBlind
-          ? {
-              multiBlindAttempted: multiBlind.attempted,
-              multiBlindSolved: multiBlind.solved,
-              multiBlindScore: multiBlind.score,
-            }
-          : {}),
-      });
+      try {
+        await submitCompetitionResult({
+          roundId: round.id,
+          flags: serializeIntegrityFlags(flags),
+          accountId: ctx.cfopAccount.id,
+          elapsedMs: input.elapsedMs,
+          inspectionMs: input.inspectionMs,
+          penalty,
+          ...(multiBlind
+            ? {
+                multiBlindAttempted: multiBlind.attempted,
+                multiBlindSolved: multiBlind.solved,
+                multiBlindScore: multiBlind.score,
+              }
+            : {}),
+        });
+      } catch (error) {
+        // Hai máy cùng nộp một lượt: máy sau nhận đúng câu báo trùng thay vì lỗi máy chủ.
+        if (!(await findCompetitionResult(round.id, ctx.cfopAccount.id))) throw error;
+        throw new TRPCError({ code: "CONFLICT", message: "Bạn đã nộp kết quả cho lượt này." });
+      }
       const roundLimit = competitionRoundLimit(room.format, room.eventId);
       if (roundLimit !== null && round.id === activeRound.id && activeRound.sequence >= roundLimit) {
         const [members, results] = await Promise.all([

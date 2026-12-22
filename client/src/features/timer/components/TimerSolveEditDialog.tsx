@@ -1,3 +1,4 @@
+import { ErrorNote } from "@/components/ui/ErrorNote";
 import { LiveSolutionPreview } from "@/components/common/LiveSolutionPreview";
 import { LiveCaseHints } from "./LiveCaseHints";
 import { MoveComposer } from "@/components/common/MoveComposer";
@@ -103,12 +104,9 @@ export function TimerSolveEditDialog({ editor }: { editor: TimerSolveEditor }) {
             </div>
             {editor.solutionError && (
               <div className="col-span-12">
-                <div
-                  role="alert"
-                  className="rounded-panel px-4 py-3 text-sm bg-danger-soft text-ink mb-0"
-                >
+                <ErrorNote boxed as="div" className="mb-0">
                   {editor.solutionError}
-                </div>
+                </ErrorNote>
               </div>
             )}
             <label className="col-span-12">

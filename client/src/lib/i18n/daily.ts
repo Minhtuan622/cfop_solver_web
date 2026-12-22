@@ -83,4 +83,5 @@ export const dailyWords: Dictionary = {
   "daily.you": ["Bạn", "You"],
   "daily.ofTotal": ["trên {total} người", "of {total}"],
   "daily.errorAlreadySubmitted": ["Bạn đã nộp kết quả hằng ngày cho nội dung này.", "You already submitted a daily result for this event."],
+  "daily.errorDayPassed": ["Đã sang ngày mới theo giờ Việt Nam nên lượt của ngày trước không còn nộp được.", "A new day has started in Vietnam time, so the previous day's solve can no longer be submitted."],
 };

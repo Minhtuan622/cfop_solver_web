@@ -1,3 +1,5 @@
+import { ErrorNote } from "@/components/ui/ErrorNote";
+import { FilePicker } from "@/components/common/FilePicker";
 import { copyText } from "@/lib/copyText";
 import { formatDate, formatNumber, localeOf } from "@/lib/locale";
 import { toast } from "sonner";
@@ -31,7 +33,7 @@ import { DEFAULT_SESSION_ID, readSessions, restoreSessions } from "@/lib/solveSe
 import { useCloudStateVersion } from "@/lib/useCloudStateVersion";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { downloadFile as saveFile } from "@/lib/browserDownload";
-import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type UIEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type UIEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { OptionsGroup, OptionsRow } from "@/components/common/OptionsSheet";
 import {
@@ -340,9 +342,7 @@ export default function History() {
       setImportError(t("history.importFailed"));
     }
   };
-  const onImport = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
+  const onImport = async (file: File) => {
     try {
       const payload: unknown = JSON.parse(await file.text());
       // Khôi phục là thay cả lịch sử: file cũ hơn thì hỏi trước khi bỏ các lượt nó không có.
@@ -351,13 +351,9 @@ export default function History() {
       else restoreBackup(payload);
     } catch {
       setImportError(t("history.importFailed"));
-    } finally {
-      event.target.value = "";
     }
   };
-  const onImportCstimer = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
+  const onImportCstimer = async (file: File) => {
     try {
       const payload = JSON.parse(await file.text());
       const summary = importCstimerSolveHistory(payload);
@@ -377,8 +373,6 @@ export default function History() {
     } catch {
       setImportError(t("history.cstimerFailed"));
       setCstimerMessage("");
-    } finally {
-      event.target.value = "";
     }
   };
   useEffect(() => {
@@ -757,26 +751,10 @@ export default function History() {
   return (
     <div className={pageContainerClass("wide", desk ? "flex h-full flex-col" : undefined)}>
       <PageHeader quiet className={desk ? "mt-0 shrink-0" : "mt-6"} title={t("history.title")} description={t("history.lead")} />
-      <input
-        ref={fileRef}
-        onChange={onImport}
-        accept="application/json,.json"
-        type="file"
-        className="hidden"
-        aria-hidden="true"
-        tabIndex={-1}
-      />
-      <input
-        ref={cstimerFileRef}
-        onChange={onImportCstimer}
-        accept="application/json,.json,.txt,text/plain"
-        type="file"
-        className="hidden"
-        aria-hidden="true"
-        tabIndex={-1}
-      />
+      <FilePicker ref={fileRef} accept="application/json,.json" label={t("history.importJson")} onFile={onImport} />
+      <FilePicker ref={cstimerFileRef} accept="application/json,.json,.txt,text/plain" label={t("history.importCstimer")} onFile={onImportCstimer} />
       {importError ? (
-        <div className="mt-3 rounded-card bg-danger-soft px-4 py-3 text-sm text-ink">{importError}</div>
+        <ErrorNote boxed as="div" className="mt-3 rounded-card">{importError}</ErrorNote>
       ) : null}
       {cstimerMessage ? (
         <div className="mt-3 rounded-card bg-success-soft px-4 py-3 text-sm text-ink">{cstimerMessage}</div>
