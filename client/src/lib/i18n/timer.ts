@@ -46,6 +46,7 @@ export const timerWords: Dictionary = {
   "timer.shortcut.applied": ["Lượt vừa giải: {penalty}", "Last solve: {penalty}"],
   "timer.shortcut.ok": ["không phạt", "no penalty"],
   "timer.focus.ao5Target": ["Dưới {time} là PB", "Under {time} is a PB"],
+  "timer.focus.ao5TargetShort": ["PB < {time}", "PB < {time}"],
   "timer.scrambleTools": ["Scramble", "Scramble"],
   "timer.total": ["Lượt", "Solves"],
   "timer.digestToday": ["Hôm nay · {count} lượt giải", "Today · {count} solves"],

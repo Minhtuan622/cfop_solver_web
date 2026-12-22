@@ -40,21 +40,23 @@ export function BulkTagDialog({
             close();
           }}
         >
-          <Input
-            id="history-bulk-tag"
-            aria-label={t("history.bulkTag.label")}
-            placeholder={t("history.bulkTag.placeholder")}
-            list="history-bulk-tag-options"
-            maxLength={40}
-            value={value}
-            onChange={event => setValue(event.target.value)}
-            autoFocus
-          />
-          <datalist id="history-bulk-tag-options">
-            {tags.map(item => (
-              <option key={item} value={item} />
-            ))}
-          </datalist>
+          <div className="px-4 sm:px-6">
+            <Input
+              id="history-bulk-tag"
+              aria-label={t("history.bulkTag.label")}
+              placeholder={t("history.bulkTag.placeholder")}
+              list="history-bulk-tag-options"
+              maxLength={40}
+              value={value}
+              onChange={event => setValue(event.target.value)}
+              autoFocus
+            />
+            <datalist id="history-bulk-tag-options">
+              {tags.map(item => (
+                <option key={item} value={item} />
+              ))}
+            </datalist>
+          </div>
           <DialogFooter>
             <Button type="button" variant="secondary" size="md" onClick={close}>
               {t("common.cancel")}
