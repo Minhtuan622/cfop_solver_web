@@ -653,3 +653,10 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Kết quả: bấm Quay lại thấy đúng bộ lọc, số lượt đang mở và chỗ cuộn.
 - Điện thoại: thấy mình đang lọc gì và bỏ lọc bằng một chạm; chọn nhiều lượt thì nút đổi phạt, chuyển phiên, gắn tag, xoá hiện ngay trên danh sách.
 - Sao lưu JSON giữ cả các phiên; khôi phục file cũ hơn thì hỏi trước khi bỏ những lượt file không có.
+
+## Đợt 170 (22/12)
+
+- Đồng bộ tài khoản: tiến độ ôn F2L, OLL, PLL, COLL, OLLCP, OH và lịch ôn công thức BLD nay theo tài khoản sang máy khác (trước đây chỉ nằm trên máy đang dùng).
+- Trang ôn đang mở tự đọc lại sau khi đồng bộ, nên lần chấm sau không ghi đè tiến độ vừa kéo về.
+- Chỉ mở trang ôn không còn bị tính là máy đó vừa đổi dữ liệu, nên máy mới không đè mục tiêu ngày trên tài khoản.
+- Tab còn chạy bản web cũ lưu lên tài khoản không làm mất phần tiến độ nó chưa biết.

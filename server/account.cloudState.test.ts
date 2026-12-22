@@ -162,3 +162,21 @@ describe("A1: cloud state dùng revision của dòng", () => {
     expect(stored?.version).toBeUndefined();
   });
 });
+
+describe("bản web cũ còn mở song song", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("lưu không kèm tiến độ ôn CFOP và BLD thì giữ bản đang có trên tài khoản", async () => {
+    const lane = { study: { records: { "oll:1": {} }, dailyGoal: 12 }, masteredCaseKeys: ["oll:1"] };
+    vi.mocked(getCfopAccountCloudState).mockResolvedValue({ version: 7, payload: { cfop: lane, bldStudy: lane } } as never);
+    vi.mocked(saveCfopAccountCloudState).mockResolvedValue({ version: 8 } as never);
+
+    await appRouter.createCaller(makeContext()).cfopAccount.cloudState.save({ ...payload, baseVersion: 7 });
+
+    const stored = vi.mocked(saveCfopAccountCloudState).mock.calls[0]?.[1] as Record<string, unknown>;
+    expect(stored.cfop).toEqual(lane);
+    expect(stored.bldStudy).toEqual(lane);
+  });
+});
