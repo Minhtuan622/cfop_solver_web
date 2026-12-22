@@ -113,6 +113,7 @@ import { TimerSolveEditDialog } from "@/features/timer/components/TimerSolveEdit
 import { useTimerSolveEditor } from "@/features/timer/lib/useTimerSolveEditor";
 import { scrambleTextClass } from "@/features/timer/lib/scrambleText";
 import { toast } from "sonner";
+import { SOLVE_HISTORY_RESTORED_EVENT } from "@/lib/solveHistoryEvents";
 import { Button } from "@/components/ui/Button";
 
 import { Select } from "@/components/ui/Select";
@@ -327,7 +328,8 @@ export default function TimerLab() {
   const announceMilestone = () => {
     const milestone = solveMilestone(entries.length + 1);
     if (milestone) toast.success(t("timer.milestone", { count: milestone.toLocaleString(language === "vi" ? "vi-VN" : "en-US") }));
-    if (reachesDailyGoal(baseDigest.todayCount, dailyGoal)) toast.success(t("timer.dailyGoal.reached", { goal: dailyGoal }));
+    // Đếm lại "hôm nay" lúc lưu: trang mở qua nửa đêm thì số đã nhớ vẫn là của hôm qua.
+    if (dailyGoal && reachesDailyGoal(dailyDigest(entries).todayCount, dailyGoal)) toast.success(t("timer.dailyGoal.reached", { goal: dailyGoal }));
   };
   const announceRecords = (records: PersonalRecord[]) => {
     if (!records.length) return;
@@ -597,8 +599,14 @@ export default function TimerLab() {
   // Bộ nhớ trình duyệt đầy nên phải bỏ bớt lượt cũ nhất: báo để người dùng xuất bản lưu nếu cần.
   useEffect(() => {
     const onTrimmed = (event: Event) => toast(t("timer.historyTrimmed", { count: String((event as CustomEvent<number>).detail) }));
+    // Hoàn tác xoá có thể chạy sau khi đã đổi trang (thông báo vẫn còn): đọc lại lịch sử để thấy lượt vừa khôi phục.
+    const onRestored = () => setEntries(readSolveHistory().slice(0, SOLVE_HISTORY_LIMIT));
     window.addEventListener(SOLVE_HISTORY_TRIMMED_EVENT, onTrimmed);
-    return () => window.removeEventListener(SOLVE_HISTORY_TRIMMED_EVENT, onTrimmed);
+    window.addEventListener(SOLVE_HISTORY_RESTORED_EVENT, onRestored);
+    return () => {
+      window.removeEventListener(SOLVE_HISTORY_TRIMMED_EVENT, onTrimmed);
+      window.removeEventListener(SOLVE_HISTORY_RESTORED_EVENT, onRestored);
+    };
   }, [t]);
   const deviceBars = (
     <>

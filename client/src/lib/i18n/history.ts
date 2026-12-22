@@ -21,6 +21,7 @@ export const historyWords: Dictionary = {
   "history.bulkTag.placeholder": ["Ví dụ: OH, tập F2L", "For example: OH, F2L drill"],
   "history.bulkTag.confirm": ["Gắn tag", "Add tag"],
   "history.bulkTag.done": ["Đã gắn tag {tag} cho {count} lượt", "Tagged {count} solves with {tag}"],
+  "history.bulkTag.partial": ["Đã gắn tag {tag} cho {count} lượt, {skipped} lượt đã có tag này hoặc đủ 12 tag", "Tagged {count} solves with {tag}; {skipped} already had it or have 12 tags"],
   "history.mark.ao5": ["PB ao5", "PB ao5"],
   "history.mark.ao12": ["PB ao12", "PB ao12"],
   "history.storageNearLimit": ["Sắp chạm giới hạn, lượt cũ nhất sẽ bị bỏ khi vượt. Xuất JSON để giữ bản đầy đủ.", "Almost at the limit. The oldest solves are dropped past it, so export JSON to keep a full copy."],

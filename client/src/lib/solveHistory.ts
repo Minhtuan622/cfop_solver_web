@@ -3,6 +3,7 @@ export type SolveSource = "manual" | "bluetooth" | "smartcube" | "video";
 import { z } from "zod";
 import { readStoredValue, writeStoredValue } from "./browserStorage";
 import { SOLVE_HISTORY_LIMIT, SOLVE_TOMBSTONE_LIMIT } from "@shared/solveHistoryLimits";
+import { SOLVE_HISTORY_RESTORED_EVENT } from "./solveHistoryEvents";
 import { notifyCfopCloudStateChanged } from "./cloudSyncSignal";
 import {
   parseCstimerExport,
@@ -279,15 +280,24 @@ export function reassignSolveSession(fromSessionId: string, toSessionId: string 
   write(next);
   return liveEntries(next);
 }
-/** Gắn một tag cho nhiều lượt cùng lúc, ghi bộ nhớ một lần. Lượt đã có tag đó hoặc đủ 12 tag thì giữ nguyên. */
-export function tagSolveHistoryMany(ids: Iterable<string>, tag: string): SolveHistoryEntry[] {
+/** Tối đa số tag một lượt giải giữ được (khớp tagsSchema). */
+const MAX_TAGS = 12;
+
+/**
+ * Gắn một tag cho nhiều lượt cùng lúc, ghi bộ nhớ một lần. Lượt đã có tag đó hoặc đủ 12 tag thì giữ nguyên.
+ * updated là số lượt thật sự được thêm tag, để thông báo không đếm cả lượt bị bỏ qua.
+ */
+export function tagSolveHistoryMany(ids: Iterable<string>, tag: string): { entries: SolveHistoryEntry[]; updated: number } {
   const clean = tag.trim();
   const selected = new Set(ids);
-  const next = readStoredSolveHistory().map((entry) =>
-    clean && selected.has(entry.id) && !entry.deletedAt && !entry.tags.includes(clean) ? normalize({ ...entry, tags: [...entry.tags, clean] }) : entry,
-  );
-  write(next);
-  return liveEntries(next);
+  let updated = 0;
+  const next = readStoredSolveHistory().map((entry) => {
+    if (!clean || !selected.has(entry.id) || entry.deletedAt || entry.tags.includes(clean) || entry.tags.length >= MAX_TAGS) return entry;
+    updated += 1;
+    return normalize({ ...entry, tags: [...entry.tags, clean] });
+  });
+  if (updated) write(next);
+  return { entries: liveEntries(next), updated };
 }
 export function deleteSolveHistory(id: string): SolveHistoryEntry[] {
   return deleteSolveHistoryMany([id]);
@@ -308,6 +318,7 @@ export function restoreSolveHistory(removed: readonly SolveHistoryEntry[]): Solv
   const copies = removed.map(({ deletedAt: _deletedAt, ...entry }) => normalize({ ...entry, id: crypto.randomUUID() }));
   const next = [...copies, ...readStoredSolveHistory()].sort((left, right) => right.createdAt - left.createdAt);
   write(next);
+  if (typeof window !== "undefined") window.dispatchEvent(new Event(SOLVE_HISTORY_RESTORED_EVENT));
   return liveEntries(next);
 }
 export function importSolveHistory(payload: unknown): SolveHistoryEntry[] {
