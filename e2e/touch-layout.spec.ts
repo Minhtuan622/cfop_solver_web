@@ -44,7 +44,7 @@ test.describe("điện thoại cảm ứng", () => {
 
   test("không có thanh trên; thẻ tài khoản ở đầu sheet Thêm, đổi giao diện không đóng sheet", async ({ page }) => {
     await page.goto("/learn/solve");
-    await expect(page.getByRole("button", { name: "Tài khoản và tuỳ chọn" })).toBeHidden();
+    await expect(page.getByRole("button", { name: "Tài khoản và tùy chọn" })).toBeHidden();
     await page.getByRole("navigation", { name: "Điều hướng chính" }).getByRole("button", { name: "Thêm" }).tap();
     const sheet = page.getByRole("dialog", { name: "Các mục khác" });
     await expect(sheet).toBeVisible();

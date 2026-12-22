@@ -52,5 +52,5 @@ test("bắt đầu học thì tiêu điểm vào thẻ luyện", async ({ page }
 
 test("scramble của case có nhãn riêng", async ({ page }) => {
   await open(page, "/learn/review?lane=roux");
-  await expect(page.getByTestId("case-scramble").getByText("Xáo khối để tạo case")).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId("case-scramble").getByText("Xáo khối để tạo trường hợp")).toBeVisible({ timeout: 30_000 });
 });

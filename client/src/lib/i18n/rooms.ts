@@ -273,7 +273,7 @@ export const roomsWords: Dictionary = {
     "[system] Moderator đã loại một người xem khỏi phòng.",
     "[system] A moderator removed a spectator from the room.",
   ],
-  "rooms.lobby.options": ["Tuỳ chọn: thể thức, số người", "Options: format, players"],
+  "rooms.lobby.options": ["Tùy chọn: thể thức, số người", "Options: format, players"],
   "rooms.lobby.status.waiting": ["Đang chờ", "Waiting"],
   "rooms.lobby.status.active": ["Đang thi", "Live"],
   "rooms.lobby.status.finished": ["Đã kết thúc", "Finished"],
@@ -316,6 +316,6 @@ export const roomsWords: Dictionary = {
   "rooms.sidebar.freeStanding": ["{solves} lượt · tốt nhất {best}", "{solves} solves · best {best}"],
   "rooms.sidebar.freeNoAverage": ["Chưa đủ 5 lượt", "Fewer than 5 solves"],
   "rooms.round.finishedFree": ["Phòng Multiplayer đã kết thúc vì không còn ai ở trong phòng.", "The multiplayer room ended because nobody is left in it."],
-  "rooms.lobby.optionsFree": ["Tuỳ chọn: số người", "Options: players"],
+  "rooms.lobby.optionsFree": ["Tùy chọn: số người", "Options: players"],
   "rooms.sidebar.formatStanding": ["{solves}/{limit} lượt · tốt nhất {best}", "{solves}/{limit} solves · best {best}"],
 };

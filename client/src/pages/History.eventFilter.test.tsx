@@ -34,7 +34,7 @@ vi.mock("@/lib/solveHistory", () => ({ readSolveHistory: () => entries, effectiv
 
 afterEach(cleanup);
 
-describe("History theo loại Rubik", () => {
+describe("History theo loại khối", () => {
   it("labels every solve and filters the mixed history by event", () => {
     render(<History />);
 
@@ -53,10 +53,10 @@ describe("History theo loại Rubik", () => {
   it("shows the solution editor for every event with solution input, including in All mode", () => {
     render(<History />);
     fireEvent.click(screen.getByLabelText("Loại khối"));
-    fireEvent.click(screen.getByRole("option", { name: "Mọi loại Rubik" }));
+    fireEvent.click(screen.getByRole("option", { name: "Mọi loại khối" }));
 
     const openEditor = (index: number) => {
-      fireEvent.keyDown(screen.getAllByLabelText("Tuỳ chọn lượt giải")[index], { key: "Enter" });
+      fireEvent.keyDown(screen.getAllByLabelText("Tùy chọn lượt giải")[index], { key: "Enter" });
       fireEvent.click(screen.getByRole("menuitem", { name: "Chỉnh sửa lượt" }));
     };
     openEditor(0);

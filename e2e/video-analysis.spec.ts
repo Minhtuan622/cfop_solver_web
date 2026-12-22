@@ -87,11 +87,11 @@ test("link YouTube mở trình phát nhúng và link sai bị từ chối", asyn
   expect(await page.evaluate(() => (window as unknown as { __ytHost?: string }).__ytHost)).toBe("https://www.youtube-nocookie.com");
 });
 
-test("chọn file video là đọc ngay, có tiến độ và cho phép huỷ", async ({ page }) => {
+test("chọn file video là đọc ngay, có tiến độ và cho phép hủy", async ({ page }) => {
   await page.goto("/video");
   await page.getByTestId("video-file").setInputFiles(path.join(fixtureDir, "tiny-solve.webm"));
   await expect(page.getByTestId("video-reading")).toBeVisible();
-  await page.getByRole("button", { name: "Huỷ" }).click();
+  await page.getByRole("button", { name: "Hủy" }).click();
   await expect(page.getByTestId("video-drop")).toBeVisible();
 });
 
