@@ -64,11 +64,6 @@ export function PyraminxStudyLab({
         value: family,
         onChange: setFamily,
       }}
-      summary={
-        family === "ll"
-          ? t("pyraminx.laneSummaryLl", { count: PYRAMINX_COUNTS.ll })
-          : t("pyraminx.laneSummaryL4e", { count: PYRAMINX_COUNTS.l4e })
-      }
       backupFileName="cfop-pyraminx-study-backup.json"
       exportBackup={() => exportPyraminxStudy(lane.study, lane.masteredKeys)}
       casePanel={

@@ -1,7 +1,8 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
+import { KeyHint } from "@/features/case-study/components/GradeButtons";
 import { buildQuiz, type MoveSpec } from "../lib/notationQuiz";
 import { QUIZ_LENGTH, QUIZ_PASS } from "../lib/progress";
 
@@ -14,7 +15,9 @@ export function NotationQuiz({ best, onFinish }: { best: number; onFinish: (scor
   const [score, setScore] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
   const [missed, setMissed] = useState<{ move: string; spec: MoveSpec }[]>([]);
-  const questions = useMemo(() => buildQuiz(Math.random, QUIZ_LENGTH), [round]);
+  /** Khác null khi đang luyện lại riêng các câu sai; điểm luyện lại không tính vào kết quả. */
+  const [retry, setRetry] = useState<MoveSpec[] | null>(null);
+  const questions = useMemo(() => buildQuiz(Math.random, QUIZ_LENGTH, retry ?? undefined), [round, retry]);
   const finished = started && index >= questions.length;
   const question = questions[index];
 
@@ -24,7 +27,8 @@ export function NotationQuiz({ best, onFinish }: { best: number; onFinish: (scor
       dir: t(`learn.notation.${spec.turn}`),
     });
 
-  const restart = () => {
+  const restart = (only: MoveSpec[] | null = null) => {
+    setRetry(only);
     setRound(value => value + 1);
     setIndex(0);
     setScore(0);
@@ -46,14 +50,28 @@ export function NotationQuiz({ best, onFinish }: { best: number; onFinish: (scor
       setScore(next);
       setPicked(null);
       setIndex(value => value + 1);
-      if (index + 1 >= questions.length) onFinish(next);
+      if (index + 1 >= questions.length && !retry) onFinish(next);
     }, 700);
   };
+
+  useEffect(() => {
+    if (!started || finished) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      const digit = /^(?:Digit|Numpad)([1-4])$/.exec(event.code)?.[1];
+      if (!digit || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+      const option = Number(digit) - 1;
+      if (!question?.options[option]) return;
+      event.preventDefault();
+      choose(option);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  });
 
   if (!started) {
     return (
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="button" onClick={restart}>
+        <Button type="button" onClick={() => restart()}>
           {t("learn.quiz.start")}
         </Button>
         {best > 0 ? <span className="text-sm text-muted">{t("learn.quiz.best", { best, total: QUIZ_LENGTH })}</span> : null}
@@ -64,8 +82,8 @@ export function NotationQuiz({ best, onFinish }: { best: number; onFinish: (scor
   if (finished) {
     return (
       <div className="flex flex-col gap-3" role="status">
-        <p className="m-0 text-lg font-semibold text-ink">{t("learn.quiz.result", { score, total: QUIZ_LENGTH })}</p>
-        <p className="m-0 text-sm text-muted">{score >= QUIZ_PASS ? t("learn.quiz.passed") : t("learn.quiz.failed")}</p>
+        <p className="m-0 text-lg font-semibold text-ink">{t("learn.quiz.result", { score, total: questions.length })}</p>
+        <p className="m-0 text-sm text-muted">{retry ? "" : score >= QUIZ_PASS ? t("learn.quiz.passed") : t("learn.quiz.failed")}</p>
         {missed.length ? (
           <div>
             <p className="m-0 mb-1 text-sm font-semibold text-ink">{t("learn.quiz.missed")}</p>
@@ -79,8 +97,13 @@ export function NotationQuiz({ best, onFinish }: { best: number; onFinish: (scor
             </ul>
           </div>
         ) : null}
-        <div>
-          <Button type="button" variant="secondary" onClick={restart}>
+        <div className="flex flex-wrap gap-2">
+          {missed.length ? (
+            <Button type="button" onClick={() => restart(missed.map(item => item.spec))}>
+              {t("learn.quiz.retryMissed")}
+            </Button>
+          ) : null}
+          <Button type="button" variant="secondary" onClick={() => restart()}>
             {t("learn.quiz.again")}
           </Button>
         </div>
@@ -91,7 +114,7 @@ export function NotationQuiz({ best, onFinish }: { best: number; onFinish: (scor
   return (
     <div className="flex flex-col gap-3">
       <p className="m-0 text-lg font-semibold text-ink">
-        {t("learn.quiz.question", { n: index + 1, total: QUIZ_LENGTH, move: question!.move })}
+        {t("learn.quiz.question", { n: index + 1, total: questions.length, move: question!.move })}
       </p>
       <div className="grid gap-2 sm:grid-cols-2">
         {question!.options.map((option, optionIndex) => {
@@ -110,6 +133,7 @@ export function NotationQuiz({ best, onFinish }: { best: number; onFinish: (scor
                 state === "idle" && "bg-surface-2 text-ink hover:bg-surface-3"
               )}
             >
+              <KeyHint value={optionIndex + 1} />
               {describe(option)}
             </button>
           );

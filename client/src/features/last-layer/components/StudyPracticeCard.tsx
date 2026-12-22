@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { LazyPuzzle3DCanvas } from "@/components/common/LazyPuzzle3DCanvas";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { ArrowLeft, Check, Dices, Eye, EyeOff, MoreHorizontal } from "@/components/ui/Icon";
@@ -7,13 +6,17 @@ import { SolveTimer, type TimerCompletion } from "@/components/common/SolveTimer
 import { Button } from "@/components/ui/Button";
 import { PillGroup } from "@/components/ui/DesignSystem";
 import { Dropdown, DropdownItem, MENU_ITEM_CLASS } from "@/components/ui/Dropdown";
+import { CaseStatsLine } from "@/features/case-study/components/CaseStatsLine";
+import { useCaseView } from "@/features/case-study/useCaseView";
+import { DAILY_GOAL_CHOICES } from "@/features/case-study/dailyGoal";
+import { AlgorithmBlock } from "@/features/case-study/components/AlgorithmBlock";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { CaseScrambleRow } from "@/features/case-study";
 import { nextIntervalLabel, useStudyShortcuts } from "@/features/case-study/gradeSupport";
-import { KeyHint } from "@/features/case-study/components/GradeButtons";
+import { KeyHint, useRevealOnMount } from "@/features/case-study/components/GradeButtons";
 import { invertAlgorithm } from "@/lib/fastCube";
 import { formatTimerReadout } from "@/lib/solveHistory";
-import type { CaseStudyGrade } from "@/lib/caseStudy";
+import type { CaseStudyGrade, CaseStudyRecord } from "@/lib/caseStudy";
 import type { LastLayerCatalogCase } from "@/lib/solverRuntime";
 import { CaseDiagramImage } from "./CaseDiagramImage";
 
@@ -24,7 +27,7 @@ export type StudyPracticeCardProps = {
   setMastered: number;
   setTotal: number;
   mastered: boolean;
-  intervalDays?: number;
+  record?: CaseStudyRecord;
   showAlgorithm: boolean;
   onToggleAlgorithm: () => void;
   onToggleMastered: () => void;
@@ -36,6 +39,7 @@ export type StudyPracticeCardProps = {
   canChooseNext: boolean;
   reviewedToday: number;
   dailyGoal: number;
+  onDailyGoalChange?: (goal: number) => void;
   onExit: () => void;
 };
 
@@ -45,7 +49,7 @@ export function StudyPracticeCard({
   setMastered,
   setTotal,
   mastered,
-  intervalDays = 0,
+  record,
   showAlgorithm,
   onToggleAlgorithm,
   onToggleMastered,
@@ -57,10 +61,12 @@ export function StudyPracticeCard({
   canChooseNext,
   reviewedToday,
   dailyGoal,
+  onDailyGoalChange,
   onExit,
 }: StudyPracticeCardProps) {
   const { t, language } = useLanguage();
-  const [view, setView] = useState<"2d" | "3d">("2d");
+  const [view, setView] = useCaseView();
+  const gradeRef = useRevealOnMount<HTMLDivElement>(lastElapsed !== null);
   const onModeChange = useStudyShortcuts({ canGrade: lastElapsed !== null, onGrade, onToggleAlgorithm, onChooseNext });
   const percent = Math.min(100, Math.round((reviewedToday / Math.max(1, dailyGoal)) * 100));
 
@@ -90,6 +96,14 @@ export function StudyPracticeCard({
           <Check className="text-base" aria-hidden="true" />
           {mastered ? t("study.unmarkMastered") : t("study.markMastered")}
         </DropdownItem>
+        {onDailyGoalChange
+          ? DAILY_GOAL_CHOICES.map(goal => (
+              <DropdownItem key={goal} className={MENU_ITEM_CLASS} onSelect={() => onDailyGoalChange(goal)}>
+                <Check className={goal === dailyGoal ? "text-base" : "text-base invisible"} aria-hidden="true" />
+                {t("study.goalOption", { count: goal })}
+              </DropdownItem>
+            ))
+          : null}
       </Dropdown>
     </div>
   );
@@ -108,6 +122,7 @@ export function StudyPracticeCard({
               {t("study.practice.progress", { set: setLabel, mastered: setMastered, total: setTotal })}
             </p>
             <h2 className="text-2xl font-semibold tracking-tight text-ink">{name}</h2>
+            <CaseStatsLine record={record} />
           </div>
           <span
             className={
@@ -124,7 +139,7 @@ export function StudyPracticeCard({
           <div className="flex min-w-0 flex-col gap-3">
             <div className="flex items-center justify-center rounded-card bg-surface-2 p-3 sm:p-5">
               {view === "2d" ? (
-                <div className="w-full max-w-52 sm:max-w-64">
+                <div className="w-full max-w-40 sm:max-w-64">
                   <CaseDiagramImage
                     lane="cfop"
                     state={`cfop:${activeCase.id}`}
@@ -176,24 +191,23 @@ export function StudyPracticeCard({
               </Button>
             </div>
             {showAlgorithm ? (
-              <pre className="rounded-xl bg-surface-2 p-4 font-mono text-wrap" data-testid="study-algorithm">
-                {activeCase.algorithm}
-              </pre>
+              <AlgorithmBlock key={activeCase.algorithm} algorithm={activeCase.algorithm} />
             ) : null}
           </div>
 
           <div className="flex min-w-0 flex-col gap-3">
             <CaseScrambleRow eventId="333" scramble={invertAlgorithm(activeCase.algorithm)} />
-            <div className="rounded-card bg-surface-2 p-3 sm:p-5">
+            <div className="rounded-card bg-surface-2 p-1 sm:p-2">
               <SolveTimer
                 key={timerVersion}
                 onComplete={onTimerComplete}
                 onModeChange={onModeChange}
                 soundEnabled={false}
                 inspectionEnabled={false}
+                compact
               />
             </div>
-            <div className="flex flex-col gap-2">
+            <div ref={gradeRef} className="flex scroll-mb-28 flex-col gap-2">
               <p className="text-center text-sm text-muted" aria-live="polite">
                 {lastElapsed === null
                   ? t("study.practice.stopToGrade")
@@ -205,25 +219,25 @@ export function StudyPracticeCard({
                     <KeyHint value={1} />
                     {t("study.practice.notYet")}
                   </span>
-                  <span className="text-xs font-normal opacity-80">{nextIntervalLabel(t, intervalDays, "again")}</span>
+                  <span className="text-xs font-normal opacity-80">{nextIntervalLabel(t, record?.intervalDays ?? 0, "again")}</span>
                 </Button>
                 <Button type="button" variant="primary" size="lg" className="h-auto flex-col !gap-0 py-2" disabled={lastElapsed === null} onClick={() => onGrade("good")}>
                   <span>
                     <KeyHint value={3} />
                     {t("study.practice.remembered")}
                   </span>
-                  <span className="text-xs font-normal opacity-80">{nextIntervalLabel(t, intervalDays, "good")}</span>
+                  <span className="text-xs font-normal opacity-80">{nextIntervalLabel(t, record?.intervalDays ?? 0, "good")}</span>
                 </Button>
               </div>
               {lastElapsed !== null ? (
                 <div className="flex items-center justify-center gap-2 text-xs text-muted" role="group" aria-label={t("study.practice.hardEasy")}>
                   <Button type="button" variant="ghost" size="xs" onClick={() => onGrade("hard")}>
                     <KeyHint value={2} />
-                    {t("study.gradeHard")} · {nextIntervalLabel(t, intervalDays, "hard")}
+                    {t("study.gradeHard")} · {nextIntervalLabel(t, record?.intervalDays ?? 0, "hard")}
                   </Button>
                   <Button type="button" variant="ghost" size="xs" onClick={() => onGrade("easy")}>
                     <KeyHint value={4} />
-                    {t("study.gradeEasy")} · {nextIntervalLabel(t, intervalDays, "easy")}
+                    {t("study.gradeEasy")} · {nextIntervalLabel(t, record?.intervalDays ?? 0, "easy")}
                   </Button>
                 </div>
               ) : null}

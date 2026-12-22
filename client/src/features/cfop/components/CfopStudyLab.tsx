@@ -53,15 +53,6 @@ export function CfopStudyLab({
   return (
     <CaseStudyLaneShell
       lane={lane}
-      summary={t("cfop.laneSummary", {
-        f2l: CFOP_COUNTS.f2l,
-        oll: CFOP_COUNTS.oll,
-        pll: CFOP_COUNTS.pll,
-        coll: CFOP_COUNTS.coll,
-        ollcp: CFOP_COUNTS.ollcp,
-        ohOll: CFOP_COUNTS.ohOll,
-        ohPll: CFOP_COUNTS.ohPll,
-      })}
       backupFileName="cfop-cfop-study-backup.json"
       exportBackup={() => exportCfopStudy(lane.study, lane.masteredKeys)}
       casePanel={

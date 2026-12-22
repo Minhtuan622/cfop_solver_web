@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { Button } from "@/components/ui/Button";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { CaseStudyGrade } from "@/lib/caseStudy";
@@ -9,6 +10,15 @@ const LABELS: Record<CaseStudyGrade, string> = {
   good: "study.gradeGood",
   easy: "study.gradeEasy",
 };
+
+/** Vừa dừng timer thì cuộn vừa đủ để thấy nút chấm (chừa thanh điều hướng điện thoại). */
+export function useRevealOnMount<T extends HTMLElement>(active: boolean) {
+  const ref = useRef<T>(null);
+  useEffect(() => {
+    if (active) ref.current?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
+  }, [active]);
+  return ref;
+}
 
 /** Số phím tắt, chỉ hiện trên thiết bị có chuột. */
 export function KeyHint({ value }: { value: number | string }) {
@@ -22,8 +32,9 @@ export function KeyHint({ value }: { value: number | string }) {
 /** Bốn nút chấm mức nhớ, mỗi nút ghi rõ bao lâu nữa case này đến hạn lại. */
 export function GradeButtons({ intervalDays, onGrade }: { intervalDays: number; onGrade: (grade: CaseStudyGrade) => void }) {
   const { t } = useLanguage();
+  const ref = useRevealOnMount<HTMLDivElement>(true);
   return (
-    <div className="grid grid-cols-2 gap-2">
+    <div ref={ref} className="grid scroll-mb-28 grid-cols-2 gap-2">
       {GRADE_ORDER.map((grade, index) => (
         <Button
           key={grade}

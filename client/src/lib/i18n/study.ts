@@ -151,10 +151,6 @@ export const studyWords: Dictionary = {
     "Chọn một trường hợp để xem khối 3D và công thức.",
     "Pick a case to see the 3D cube and its algorithm.",
   ],
-  "cfop.laneSummary": [
-    "F2L {f2l} (41 × 4 hướng) · OLL {oll} · PLL {pll} · COLL {coll} · OLLCP {ollcp} · OH OLL {ohOll} · OH PLL {ohPll} trường hợp",
-    "F2L {f2l} (41 × 4-way) · OLL {oll} · PLL {pll} · COLL {coll} · OLLCP {ollcp} · OH OLL {ohOll} · OH PLL {ohPll} cases",
-  ],
   "algorithm.error.wrong": ["Công thức này không giải đúng case đã chọn.", "This algorithm does not solve the selected case."],
   "algorithm.error.invalid": ["Công thức không hợp lệ hoặc có ký hiệu chưa hỗ trợ.", "Invalid algorithm, or it uses a move we do not support."],
   "algorithm.error.caseMissing": ["Case này không tồn tại.", "This case does not exist."],
@@ -328,34 +324,18 @@ export const studyWords: Dictionary = {
 
   "parity.caseLabel": ["Trường hợp 4×4 PLL Parity đang học", "Active 4×4 PLL parity case"],
   "parity.loading3d": ["Đang tải 3D…", "Loading 3D…"],
-  "parity.laneSummary": [
-    "{count} trường hợp parity 4×4: OLL Parity (một cạnh bị lật) và PLL Parity (hai cạnh tầng cuối cần hoán đổi)",
-    "{count} 4×4 parity cases: OLL parity (one flipped edge) and PLL parity (two last-layer edges to swap)",
-  ],
   "parity.catalogTitle": ["Danh mục 4×4 Parity", "4×4 parity catalog"],
   "l2e.caseLabel": ["Trường hợp 5×5 L2E đang học", "Active 5×5 L2E case"],
   "l2e.loading3d": ["Đang tải 3D…", "Loading 3D…"],
-  "l2e.laneSummary": [
-    "{count} trường hợp Last Two Edges (2 cạnh cuối chưa ghép)",
-    "{count} Last Two Edges cases (the final two unpaired edges)",
-  ],
   "l2e.catalogTitle": ["Danh mục 5×5 L2E", "5×5 L2E catalog"],
   "l3t.caseLabel": ["Trường hợp FTO L3T đang học", "Active FTO L3T case"],
   "l3t.loading3d": ["Đang tải 3D…", "Loading 3D…"],
-  "l3t.laneSummary": [
-    "{count} trường hợp 3-Look Last Three Triples của FTO (PF → TL → LT)",
-    "{count} 3-Look L3T cases for FTO (PF → TL → LT)",
-  ],
   "l3t.gripHint": [
     "Mở theo sheet (yellow trên U, cạnh U hướng về phía bạn). {A,B} = xoay cả khối: mặt A lên U, mặt B ra trước · S = R' L R L', S' = L R' L' R.",
     "Start as the sheet (yellow on U, a U edge facing you). {A,B} = puzzle rotation: A to U, B to front · S = R' L R L', S' = L R' L' R.",
   ],
   "l3t.catalogTitle": ["Danh mục FTO L3T", "FTO L3T catalog"],
   "l2t.caseLabel": ["Trường hợp FTO 2-Look L3T đang học", "Active FTO 2-Look L3T case"],
-  "l2t.laneSummary": [
-    "{count} trường hợp 2-Look L3T của FTO (PF → TCP A/B/C)",
-    "{count} 2-Look L3T cases for FTO (PF → TCP A/B/C)",
-  ],
   "l2t.gripHint": [
     "Mở theo sheet (yellow trên U, cạnh U hướng về phía bạn). {A,B} = xoay cả khối: mặt A lên U, mặt B ra trước · S = R' L R L', S' = L R' L' R.",
     "Start as the sheet (yellow on U, a U edge facing you). {A,B} = puzzle rotation: A to U, B to front · S = R' L R L', S' = L R' L' R.",
@@ -373,6 +353,7 @@ export const studyWords: Dictionary = {
     "{count} priority cases in queue · change the goal in Settings",
   ],
 
+  "study.progressData": ["Dữ liệu học", "Study data"],
   "study.importProgress": ["Nhập tiến độ", "Import progress"],
   "study.exportBackup": ["Xuất backup", "Export backup"],
   "study.importErrorTitle": [
@@ -406,10 +387,6 @@ export const studyWords: Dictionary = {
   "study.dismiss": ["Đóng thông báo", "Dismiss notification"],
 
   "study.viewLabel": ["Chế độ xem khối", "Cube view"],
-  "study.viewRecallTime": [
-    "Xem, nhớ, rồi bấm giờ",
-    "View, recall, then time it",
-  ],
   "study.showAlgorithm": ["Xem công thức", "Show algorithm"],
   "study.hideAlgorithm": ["Ẩn công thức", "Hide algorithm"],
   "study.markMastered": ["Đánh dấu đã thuộc", "Mark mastered"],
@@ -417,17 +394,18 @@ export const studyWords: Dictionary = {
   "study.mastered": ["Đã thuộc", "Mastered"],
   "study.learning": ["Đang học", "Learning"],
 
-  "study.recallTitle": ["Luyện nhớ", "Recall drill"],
-  "study.timeThisCase": ["Bấm giờ trường hợp này", "Time this case"],
-  "study.recallHint": [
-    "Dừng timer rồi tự chấm mức nhớ để SRS lên lịch lần gặp lại.",
-    "Stop the timer, then grade your recall so SRS can schedule the next review.",
-  ],
   "study.stopToGrade": [
     "Dừng timer để tự đánh giá",
     "Stop timer to self-grade",
   ],
   "study.result": ["Kết quả", "Result"],
+  "study.caseStats": ["Đã ôn {attempts} lần · trung bình {average}", "Reviewed {attempts}× · average {average}"],
+  "study.caseLapses": ["quên {lapses} lần", "forgotten {lapses}×"],
+  "study.dailyGoalPick": ["Mục tiêu mỗi ngày", "Daily goal"],
+  "study.goalOption": ["Mục tiêu {count} case/ngày", "Goal: {count} cases a day"],
+  "study.streak": ["Chuỗi {days} ngày", "{days}-day streak"],
+  "study.session.summary": ["Buổi vừa rồi: {reviewed} case, nhớ {remembered}, trung bình {average}", "Last session: {reviewed} cases, {remembered} remembered, average {average}"],
+  "study.copyAlgorithm": ["Sao chép", "Copy"],
   "study.next.now": ["ôn ngay", "again now"],
   "study.next.tomorrow": ["mai ôn", "tomorrow"],
   "study.next.days": ["{days} ngày", "{days} days"],
@@ -536,10 +514,6 @@ export const studyWords: Dictionary = {
     "This shows the representative net of the case.",
   ],
   "study.bldCatalogTitle": ["Danh mục 3-Style", "3-Style library"],
-  "study.bldLaneSummary": [
-    "{edge} cạnh · {corner} góc · {special} trường hợp đặc biệt",
-    "{edge} edge · {corner} corner · {special} special cases",
-  ],
   "study.bldFilterAll": ["Tất cả · Cạnh + Góc + Đặc biệt", "All · Edge + Corner + Special"],
   "study.bldFilterEdge": ["Cạnh", "Edges"],
   "study.bldFilterCorner": ["Góc", "Corners"],
@@ -570,6 +544,7 @@ export const studyWords: Dictionary = {
   "caseScramble.manual": ["Sao chép scramble này:", "Copy this scramble:"],
   "caseScramble.openTimer": ["Mở trong Timer", "Open in Timer"],
   "caseScramble.auf": ["AUF ngẫu nhiên", "Random AUF"],
+  "caseScramble.aufOff": ["Tắt AUF", "Turn off AUF"],
   "caseScramble.aufAgain": ["AUF khác", "Another AUF"],
   "bld.practice.title": ["Luyện ghi nhớ BLD", "BLD memo practice"],
   "bld.practice.subtitle": ["Nhập memo cho scramble ngẫu nhiên; máy mô phỏng hoán vị mảnh để chấm, chấp nhận mọi cách phá chu trình hợp lệ.", "Enter your memo for a random scramble; the checker simulates the piece permutation and accepts any valid cycle break."],

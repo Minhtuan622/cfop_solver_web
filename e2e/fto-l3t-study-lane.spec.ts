@@ -4,7 +4,6 @@ test("lane FTO L3T trong tab Học thêm: mở, nhóm, chọn case", async ({ pa
   await page.goto("/learn/review?lane=l3t");
 
   await expect(page.getByRole("button", { name: /^FTO L3T(\s|$)/ })).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByText(/17 trường hợp 3-Look/)).toBeVisible();
 
   await page.getByText("Danh mục FTO L3T").click();
   await expect(page.locator("strong", { hasText: /^PF$/ })).toBeVisible();

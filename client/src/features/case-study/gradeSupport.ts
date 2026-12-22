@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef } from "react";
 import { toast } from "sonner";
+import { recordReviewDay } from "./reviewStreak";
 import { spacedRepetitionInterval } from "@/lib/spacedRepetition";
 import type { CaseStudyGrade, CaseStudyRecord, CaseStudyState } from "@/lib/caseStudy";
 
@@ -42,7 +43,13 @@ export function useGradeUndoToast(scope?: unknown) {
   );
   return useCallback((message: string, undoLabel: string, undo: () => void) => {
     shown.current = true;
-    toast(message, { id: TOAST_ID, duration: 4000, action: { label: undoLabel, onClick: undo } });
+    // Mọi đường chấm điểm đều hiện toast này, nên ngày ôn được ghi ở đây.
+    const forgetDay = recordReviewDay();
+    const onClick = () => {
+      forgetDay();
+      undo();
+    };
+    toast(message, { id: TOAST_ID, duration: 4000, action: { label: undoLabel, onClick } });
   }, []);
 }
 
