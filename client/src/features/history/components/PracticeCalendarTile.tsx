@@ -29,7 +29,7 @@ export function PracticeCalendarTile({ createdAt, className, onShowDay }: { crea
   return (
     <section aria-label={t("history.calendar.title")} className={cn("min-w-0 rounded-card bg-surface p-5 sm:p-6", className)}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <p className="m-0 text-xs font-semibold text-muted">{t("history.calendar.title")}</p>
+        <p data-tile-title className="m-0 text-xs font-semibold text-muted">{t("history.calendar.title")}</p>
         <p className="m-0 text-xs text-muted">
           {t("history.calendar.runs", { current: calendar.currentRun, longest: calendar.longestRun })}
         </p>

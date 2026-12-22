@@ -112,11 +112,11 @@ export default function Daily() {
   const [scope, setScope] = useState<"all" | "friends" | "group">(Number.isInteger(linkedGroup) && linkedGroup > 0 ? "group" : "all");
   const [groupId, setGroupId] = useState<number | null>(Number.isInteger(linkedGroup) && linkedGroup > 0 ? linkedGroup : null);
   /** Điện thoại: bảng xếp hạng gập lại, bấm mới mở. */
-  const [boardOpen, setBoardOpen] = useState(false);
+  // null: tự mở khi đã nộp (lúc đó màn hình còn trống, xem luôn thứ hạng), đóng khi chưa giải.
+  const [boardChoice, setBoardOpen] = useState<boolean | null>(null);
   // Điện thoại: khối xem trước co giãn để cả màn nằm gọn; mở bảng xếp hạng thì cuộn như thường.
   const phone = useMediaQuery("(max-width: 639px)");
   const pageRef = useRef<HTMLDivElement>(null);
-  const previewHeight = useFitStage(pageRef, { enabled: phone && !boardOpen, base: 224, min: 112, max: 280 });
   const myGroups = useQuery(trpc.groups.mine.queryOptions(undefined, { enabled: Boolean(account.data), staleTime: 60_000, retry: false }));
   const groups = myGroups.data ?? [];
   const activeGroupId = groupId ?? groups[0]?.id ?? null;
@@ -191,6 +191,10 @@ export default function Daily() {
 
   const wide = useMediaQuery("(min-width: 1024px)");
   const entry = today.data?.events.find(item => item.eventId === eventId);
+  const boardOpen = boardChoice ?? Boolean(entry?.mine);
+  const fitHeight = useFitStage(pageRef, { enabled: phone && !boardOpen, base: 224, min: 112, max: 280 });
+  // Bảng đang mở trên điện thoại: thu khối lại cho thấy được tên và thời gian.
+  const previewHeight = boardOpen ? 148 : fitHeight;
   const history = stats.data?.history ? dailyEventHistory(stats.data.history, eventId) : null;
   const signedIn = Boolean(account.data);
   const myHistory = stats.data?.history ?? [];
@@ -256,7 +260,7 @@ export default function Daily() {
   const historyNode = history && history.rows.length ? (
               <div className="mx-auto max-w-md">
                 <p className="m-0 text-center text-xs font-semibold text-muted">{t("daily.history")}</p>
-                <ol className="m-0 mt-3 flex h-20 list-none items-end gap-1 p-0">
+                <ol className="m-0 mt-3 flex h-20 list-none items-end gap-1 p-0 lg:mt-2 lg:h-12">
                   {history.rows.map(row => {
                     const label = t("daily.historyBar", { date: shortDateKey(row.dateKey), result: resultLabel(row.elapsedMs, row.penalty) });
                     return (
@@ -294,10 +298,10 @@ export default function Daily() {
               )
             ) : entry?.mine ? (
               <div className="flex flex-col gap-3">
-                <div className="rounded-panel bg-success-soft px-4 py-3 text-sm text-ink">
+                <div className="rounded-panel bg-success-soft px-4 py-3 text-sm text-ink lg:py-6 lg:text-2xl lg:font-semibold">
                   {t("daily.submitted", { result: resultLabel(entry.mine.elapsedMs, entry.mine.penalty) })}
                   {/* Một dòng phụ: kỷ lục quan trọng nhất, rồi tới thứ hạng, rồi so với lần trước. */}
-                  <span className="mt-0.5 block text-xs text-muted">
+                  <span className="mt-0.5 block text-xs text-muted lg:mt-2 lg:text-sm lg:font-normal">
                     {today.data?.dateKey && isDailyBest(myHistory, today.data.dateKey, eventId)
                       ? t("daily.personalBest")
                       : friendsToday.data?.myRank && friendsToday.data.total > 1
@@ -308,7 +312,7 @@ export default function Daily() {
                   </span>
                 </div>
                 {scrambleQuery.data ? (
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2 lg:justify-center">
                     {alreadyShared || share.isSuccess ? (
                       <p className="m-0 text-sm text-muted">{t("daily.shared")}</p>
                     ) : (
@@ -333,7 +337,6 @@ export default function Daily() {
                     </Button>
                   </div>
                 ) : null}
-                {historyNode ? <div className="mt-2 sm:hidden">{historyNode}</div> : null}
               </div>
             ) : pending ? (
               <div className="flex flex-col gap-3">
@@ -382,13 +385,13 @@ export default function Daily() {
   const streakNode = (
           <section aria-label={t("daily.streak")}>
             {signedIn ? (
-              <div className="flex justify-center gap-10 text-center">
+              <div className="flex justify-center gap-10 text-center lg:gap-2">
                 {[
                   [t("daily.streakCurrent"), stats.data?.streak ?? "—", true],
                   [t("daily.streakBest"), stats.data?.bestStreak ?? "—", false],
                   [t("daily.daysPlayed"), stats.data?.totalDays ?? "—", false],
                 ].map(([label, value, hot]) => (
-                  <div key={String(label)} className="min-w-24">
+                  <div key={String(label)} className="min-w-24 lg:min-w-0 lg:flex-1">
                     <p className={cn("m-0 flex items-center justify-center gap-1 font-display text-4xl font-bold tabular-nums", hot ? "text-primary" : "text-ink")}>
                       {hot ? <Flame className="text-xl" aria-hidden="true" /> : null}
                       {value}
@@ -400,7 +403,7 @@ export default function Daily() {
             ) : (
               <p className="m-0 text-center text-sm text-muted">{t("daily.streakSignedOut")}</p>
             )}
-            {historyNode ? <div className="mt-6">{historyNode}</div> : null}
+            {historyNode ? <div className="mt-6 lg:mt-3">{historyNode}</div> : null}
           </section>
   );
   const boardNode = (
@@ -411,16 +414,16 @@ export default function Daily() {
             type="button"
             className="w-full justify-between sm:hidden"
             aria-expanded={boardOpen}
-            onClick={() => setBoardOpen(open => !open)}
+            onClick={() => setBoardOpen(!boardOpen)}
           >
             {boardTitle}
             {boardOpen ? <ChevronUp aria-hidden="true" /> : <ChevronDown aria-hidden="true" />}
           </Button>
           <SectionCard
             title={boardTitle}
-            className={boardOpen ? "max-sm:[&>div:first-child]:hidden" : "max-sm:hidden"}
+            className={boardOpen ? "max-sm:[&>div:first-child]:hidden max-sm:[&>div:last-child]:flex max-sm:[&>div:last-child]:flex-col max-sm:[&>div:last-child]:pt-4" : "max-sm:hidden"}
           >
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 max-sm:order-last max-sm:mb-0 max-sm:mt-3">
               <Select aria-label={t("daily.period")} className="min-w-28 flex-1" value={period} onChange={event => setPeriod(event.target.value as typeof period)}>
                 <option value="day">{t("daily.periodDay")}</option>
                 <option value="week">{t("daily.periodWeek")}</option>
@@ -586,13 +589,24 @@ export default function Daily() {
 
       {desk.custom ? (
         <DeskLayout controls={desk} panels={deskPanels} />
+      ) : wide ? (
+      <div className="grid grid-cols-12 items-start gap-6 desk:min-h-0 desk:flex-1 desk:grid-rows-[minmax(0,1fr)]">
+        <div className={cn("flex min-w-0 flex-col items-center rounded-card bg-surface p-8 text-center desk:max-h-full desk:overflow-y-auto desk:p-5 desk:scroll-hidden", layoutPrefs.isVisible("board") || layoutPrefs.isVisible("streak") ? "col-span-8" : "col-span-12")}>
+          <h2 className="sr-only">{t("daily.scramble")}</h2>
+          {scrambleBody}
+          {scrambleQuery.isError && today.isError ? null : <div className="mt-4 w-full max-w-xl">{attemptBody}</div>}
+        </div>
+        <div className="col-span-4 flex min-w-0 flex-col gap-4 desk:max-h-full desk:overflow-y-auto desk:pb-2 desk:scroll-hidden">
+          {layoutPrefs.orderedDefs.filter(def => def.id === "board" && layoutPrefs.isVisible(def.id)).map(def => <div key={def.id} className="flex flex-col gap-4">{boardNode}</div>)}
+          {layoutPrefs.isVisible("streak") ? <div className="rounded-card bg-surface p-4">{streakNode}</div> : null}
+        </div>
+      </div>
       ) : (
       <div className="grid gap-6 max-sm:gap-3 sm:gap-8 lg:grid-cols-12 lg:items-start lg:gap-x-12 desk:lg:min-h-0 desk:lg:flex-1 desk:lg:grid-rows-[auto_minmax(0,1fr)] desk:lg:gap-y-6">
         <div className="flex min-w-0 flex-col gap-6 max-sm:gap-3 sm:gap-8 lg:contents sm:max-lg:portrait:grid sm:max-lg:portrait:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] sm:max-lg:portrait:gap-4">
           <section aria-label={t("daily.scramble")} className="flex flex-col items-center text-center lg:sticky lg:top-24 desk:!top-2 desk:lg:max-h-full desk:lg:overflow-y-auto desk:lg:scroll-hidden lg:col-span-5 lg:row-span-2 lg:rounded-card lg:bg-surface lg:p-8 desk:lg:p-4 sm:max-lg:portrait:justify-center sm:max-lg:portrait:rounded-card sm:max-lg:portrait:bg-surface sm:max-lg:portrait:p-5">
             <h2 className="sr-only">{t("daily.scramble")}</h2>
             {scrambleBody}
-            {wide && layoutPrefs.isVisible("streak") ? <div className="mt-8 w-full desk:mt-3">{streakNode}</div> : null}
           </section>
 
           {/* Cả hai cùng hỏng thì một thông báo ở trên là đủ. */}
@@ -607,12 +621,9 @@ export default function Daily() {
           {layoutPrefs.orderedDefs.map(def => {
             if (!layoutPrefs.isVisible(def.id)) return null;
             if (def.id === "streak")
-              if (wide) return null;
-              else
               return (
                 <div key="streak" className="max-sm:hidden">
-          {streakNode}
-
+                  {streakNode}
                 </div>
               );
             return (
@@ -621,6 +632,7 @@ export default function Daily() {
               </div>
             );
           })}
+          {entry?.mine && historyNode ? <div className="rounded-card bg-surface p-4 sm:hidden">{historyNode}</div> : null}
         </div>
       </div>
       )}

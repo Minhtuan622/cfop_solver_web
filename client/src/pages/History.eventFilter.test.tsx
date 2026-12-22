@@ -71,7 +71,7 @@ describe("History theo loại Rubik", () => {
     render(<History />);
     // Ngày có nhiều loại Rubik chỉ hiện số lượt, không so lượt tốt nhất giữa các loại.
     expect(screen.getAllByText(/^\d+ lượt( · tốt nhất .+)?$/).length).toBeGreaterThan(0);
-    fireEvent.click(screen.getByRole("button", { name: /12.34s/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^(?!Hành).*12\.34s/ }));
     const detail = screen.getByRole("article", { name: "Chi tiết lượt giải" });
     expect(detail).toBeTruthy();
     expect(within(detail).getByText("R U R' U'")).toBeTruthy();
