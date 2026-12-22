@@ -238,3 +238,7 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Hồ sơ: khung liên kết WCA trên điện thoại gọn một dòng.
 - Trang chủ: bỏ câu mô tả không đúng với lưới ô.
 - Máy tính bảng: nút tin nhắn và thông báo không còn đè lên menu.
+
+## Đợt 58 (#410, 22/12)
+- Bỏ các hàng nút kiểu menu; chế độ, tab và loại Rubik được chọn trong nút Tùy chọn hoặc ô chọn.
+- Khung Rubik ảo được thiết kế lại: tiêu đề, số nước và các nút nằm gọn trong một thẻ.
