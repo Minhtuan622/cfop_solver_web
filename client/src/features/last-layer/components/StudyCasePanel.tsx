@@ -1,4 +1,5 @@
-import { Check, Dices, Sparkles } from "@/components/ui/Icon";
+import { PreviewViewToggle } from "@/features/puzzle-3d/components/PreviewViewToggle";
+import { Check, Dices, Eye, EyeOff } from "@/components/ui/Icon";
 import { Spinner } from "@/components/ui/Spinner";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { LazyPuzzle3DCanvas } from "@/components/common/LazyPuzzle3DCanvas";
@@ -111,8 +112,8 @@ export function StudyCasePanel({
           <span
             className={
               mastered
-                ? "inline-flex items-center rounded-full bg-success px-2.5 py-1 text-xs font-semibold text-on-success"
-                : "inline-flex items-center rounded-full bg-surface-3 px-2.5 py-1 text-xs font-semibold text-ink"
+                ? "inline-flex items-center whitespace-nowrap rounded-full bg-success px-2.5 py-1 text-xs font-semibold text-on-success"
+                : "inline-flex items-center whitespace-nowrap rounded-full bg-surface-3 px-2.5 py-1 text-xs font-semibold text-ink"
             }
           >
             {mastered ? t("study.mastered") : t("study.learning")}
@@ -138,48 +139,25 @@ export function StudyCasePanel({
         <div className="grid grid-cols-12 gap-4 sm:gap-6">
           <div className="col-span-12 lg:col-span-6">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-              <div
-                className="inline-flex flex-wrap items-center gap-1 text-xs"
-                role="group"
-                aria-label={t("study.viewLabel")}
-              >
-                <Button
-                  type="button"
-                  variant={view === "2d" ? "selected" : "secondary"}
-                  size="plain"
-                  className="px-4 py-2 text-sm"
-                  aria-pressed={view === "2d"}
-                  onClick={() => onViewChange("2d")}
-                >
-                  2D
-                </Button>
-                <Button
-                  type="button"
-                  variant={view === "3d" ? "selected" : "secondary"}
-                  size="plain"
-                  className="px-4 py-2 text-sm"
-                  aria-pressed={view === "3d"}
-                  onClick={() => onViewChange("3d")}
-                >
-                  3D
-                </Button>
-              </div>
+              <PreviewViewToggle className="mt-0 self-auto" value={view} onChange={onViewChange} language={language} />
             </div>
 
             {view === "2d" ? (
               <div className="rounded-xl bg-surface-2 p-4 text-center">
-                <CaseDiagram
-                  state={activeCase.state}
-                  id={activeCase.id}
-                  family={activeCase.family}
-                  label={activeCase.id}
-                />
+                <div className="mx-auto max-sm:max-w-56 short:max-w-40">
+                  <CaseDiagram
+                    state={activeCase.state}
+                    id={activeCase.id}
+                    family={activeCase.family}
+                    label={activeCase.id}
+                  />
+                </div>
               </div>
             ) : (
-              <div className="relative h-64 w-full overflow-hidden rounded-xl bg-surface-2">
+              <div className="relative h-64 w-full overflow-hidden rounded-xl bg-surface-2 short:h-44">
                 <LazyPuzzle3DCanvas
                   fallback={
-                    <div className="flex h-64 items-center justify-center text-sm text-muted">
+                    <div className="flex h-64 items-center justify-center text-sm text-muted short:h-44">
                       {t("twoByTwo.loading3d")}
                     </div>
                   }
@@ -200,9 +178,9 @@ export function StudyCasePanel({
                 onClick={onToggleAlgorithm}
               >
                 {showAlgorithm ? (
-                  <Check className="text-base" />
+                  <EyeOff className="text-base" />
                 ) : (
-                  <Sparkles className="text-base" />
+                  <Eye className="text-base" />
                 )}
                 {showAlgorithm
                   ? t("study.hideAlgorithm")
