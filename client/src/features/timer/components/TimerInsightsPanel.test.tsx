@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import type { SolveHistoryEntry } from "@/lib/solveHistory";
@@ -31,9 +31,6 @@ describe("TimerInsightsPanel", () => {
     renderPanel([entry(1, 9000), entry(2, 9500), entry(3, 11_200)]);
     expect(screen.getByRole("img")).toBeTruthy();
     expect(screen.getByRole("table")).toBeTruthy();
-    const pills = screen.getAllByRole("button", { name: /Sub-/ });
-    expect(pills.length).toBeGreaterThan(0);
-    fireEvent.click(pills[pills.length - 1]);
-    expect(pills[pills.length - 1].getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("combobox", { name: /Sub-X|Mốc/i }).textContent).toMatch(/Sub-/);
   });
 });
