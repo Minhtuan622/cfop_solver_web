@@ -19,7 +19,6 @@ test("trang Giải: Roux là một phương pháp ở màn chọn và giải the
   );
   await page.goto("/learn/solve");
   await page.getByRole("button", { name: /^Roux/ }).click();
-  await page.getByRole("button", { name: "Tiếp tục" }).click();
   await page.getByRole("button", { name: "Ký hiệu scramble" }).click();
   await page.locator("#home-scramble").fill("R U R' F2 D L B' U2 R F' D2 L' U");
   await page.getByRole("button", { name: /Giải khối của tôi/ }).click();

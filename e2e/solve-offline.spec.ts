@@ -14,7 +14,7 @@ test("bộ giải không gọi CDN ngoài và vẫn giải được khi offline"
   });
 
   await page.goto("/learn/solve");
-  await page.getByRole("button", { name: "Tiếp tục" }).click();
+  await page.getByRole("button", { name: /^CFOP/ }).click();
   await page.getByRole("button", { name: "Ký hiệu scramble" }).click();
   await page.locator("#home-scramble").fill("R U R' U'");
   await page.getByRole("button", { name: /Giải khối của tôi/ }).click();
