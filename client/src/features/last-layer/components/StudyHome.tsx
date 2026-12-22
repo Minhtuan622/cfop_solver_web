@@ -102,7 +102,7 @@ function StudyStepSession({
 
   if (practicing && step.family) {
     return (
-      <div ref={practiceRef} tabIndex={-1} className="focus:outline-none">
+      <div ref={practiceRef} tabIndex={-1} className="rounded-card">
         <StudyPracticeCard
           activeCase={activeCase}
           setLabel={setLabel}
