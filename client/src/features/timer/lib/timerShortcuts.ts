@@ -33,6 +33,8 @@ export function useTimerShortcuts(enabled: boolean, onShortcut: (shortcut: Timer
     if (!enabled) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.repeat || isTyping(event.target)) return;
+      // Đang mở hộp thoại thì "lượt vừa giải" không phải lượt đang xem: không đổi gì.
+      if (document.querySelector('[role="dialog"], [role="alertdialog"]')) return;
       const shortcut = timerShortcutFor(event);
       if (!shortcut) return;
       event.preventDefault();

@@ -249,3 +249,16 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Phòng đã kết thúc: bảng chung cuộc nằm giữa trang kèm nút chép, thanh dưới không còn đếm số người nộp.
 - Thử thách ngày: sau khi nộp chỉ còn một dòng phụ và một hàng ba nút.
 - Thử thách ngày trên máy tính: chuỗi ngày và biểu đồ nằm dưới khối Rubik, bảng xếp hạng lên ngang tầm mắt.
+
+## Đợt 50 (#406, 22/12)
+- Bấm giờ: lượt giải lưu đúng scramble đang có lúc bắt đầu, kể cả khi scramble kế về giữa chừng; mở trang với 4x4, Megaminx hay chế độ luyện case không còn hiện nhầm scramble 3x3.
+- Multi-BLD: ô tốt nhất hiện số điểm thay vì 00.00; đổi số khối khi đang chờ lưu không làm nút Lưu mất tác dụng.
+- Sửa lượt: chỉ thêm ghi chú không còn làm đổi thời gian; sửa lời giải FMC thì PB và trung bình tính theo số nước mới.
+- Đang luyện case mà đổi giữa 3x3 và 3x3 OH thì lượt vẫn vào phiên luyện.
+- Smart cube không còn ghi lượt khi đang làm FMC; dùng cùng GAN Timer thì lưu giờ của đồng hồ.
+- Đang mở hộp thoại thì Alt+1/2/3, Alt+Z không còn sửa nhầm lượt mới nhất.
+- Tùy chọn của trang Bấm giờ gọn hơn: nút đọc và "Scramble trước" chung một hàng, phần thiết bị chỉ còn một câu khi trình duyệt không hỗ trợ, điện thoại không còn mục "Phím tắt" trống.
+- Máy tính: nút quản lý phiên chuyển vào Tùy chọn, bớt một nút cạnh ô chọn phiên.
+- Bảng chi tiết Ao5: hiện 5 thời gian gọn một màn hình, bấm vào lượt nào mới mở hình khối và scramble; nút chép, xuất ảnh có chữ rõ ràng.
+- Bảng Phân tích: bỏ tiêu đề lặp, PB và Ao5, Ao12 nằm trên cùng.
+- Điện thoại: đã có từ 5 lượt thì không còn dòng hướng dẫn chạm giữ.

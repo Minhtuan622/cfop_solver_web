@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/FormControls";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -9,7 +9,10 @@ export function ScramblePicker({
   canGoBack,
   onBack,
   onUse,
+  extra,
 }: {
+  /** Nút đứng cùng hàng với "Scramble trước". */
+  extra?: ReactNode;
   canGoBack: boolean;
   onBack: () => void;
   onUse: (scramble: string) => void;
@@ -19,9 +22,12 @@ export function ScramblePicker({
   const scramble = cleanScramble(value);
   return (
     <div className="flex w-full flex-col items-start gap-3">
-      <Button variant="soft" size="sm" type="button" disabled={!canGoBack} onClick={onBack}>
-        {t("timer.scramblePrevious")}
-      </Button>
+      <div className="flex flex-wrap gap-2">
+        {extra}
+        <Button variant="soft" size="sm" type="button" disabled={!canGoBack} onClick={onBack}>
+          {t("timer.scramblePrevious")}
+        </Button>
+      </div>
       <form
         className="flex w-full gap-2"
         onSubmit={event => {
