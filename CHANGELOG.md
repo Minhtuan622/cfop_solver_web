@@ -475,3 +475,6 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 ## Đợt 93 (22/12)
 
 - Giải Rubik, bước Nhập khối trên máy tính: bảng tô bên trái, nút "Giải khối của tôi" và các nút phụ ở cột phải nên không phải cuộn.
+
+## Đợt 112 (#443, 22/12)
+- Thư viện: các nhóm case thành ô nhỏ với hình to hơn (máy tính 8 cột, điện thoại 4 cột), cả trang cuộn chung thay vì cuộn trong khung.
