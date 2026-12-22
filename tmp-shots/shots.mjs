@@ -375,16 +375,11 @@ async function shot(file, path, { phone = false, before } = {}) {
   await ctx.close();
 }
 const closeDock = async page => { await page.getByRole("button", { name: /Đóng/ }).last().click().catch(() => {}); await page.waitForTimeout(400); };
-await shot("week-desk.png", "/history", { before: async page => { await closeDock(page); await page.getByText("Tuần này so với tuần trước").first().scrollIntoViewIfNeeded().catch(() => {}); await page.waitForTimeout(500); } });
-await shot("week-phone.png", "/history", { phone: true, before: async page => { await page.getByText(MODE === "after" ? "Tuần này so với tuần trước" : "Hành trình kỷ lục").first().scrollIntoViewIfNeeded().catch(() => {}); await page.waitForTimeout(500); } });
+await shot("week-desk.png", "/history", { before: async page => { await closeDock(page); await page.getByText(/Tuần này so với tuần trước/).first().scrollIntoViewIfNeeded().catch(() => {}); await page.waitForTimeout(500); } });
+await shot("week-phone.png", "/history", { phone: true, before: async page => { await page.getByText(MODE === "after" ? /Tuần này so với tuần trước/ : "Hành trình kỷ lục").first().scrollIntoViewIfNeeded().catch(() => {}); await page.waitForTimeout(500); } });
 await shot("shortcut-desk.png", "/timer", { before: async page => {
   await closeDock(page);
   await page.keyboard.press("Alt+Digit2");
   await page.waitForTimeout(500);
-} });
-await shot("options-desk.png", "/timer", { before: async page => {
-  await closeDock(page);
-  await page.getByRole("button", { name: /Tuỳ chọn|Tùy chọn|Thêm tuỳ chọn|options/i }).first().click().catch(() => {});
-  await page.waitForTimeout(1000);
 } });
 await browser.close();
