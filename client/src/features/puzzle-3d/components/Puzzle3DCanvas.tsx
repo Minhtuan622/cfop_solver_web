@@ -1,8 +1,8 @@
 import { CubeNet } from "@/components/common/CubeNet";
-import { applyNxnMoves, nxnSolvedState } from "@/lib/nxnCube";
+import { useNetPlayback } from "../lib/useNetPlayback";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { LoadingNote } from "@/components/ui/StudioFeedback";
-import { useEffect, useRef, useState, useMemo } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Object3D, WebGLRenderer } from "three";
 import { timerEventLabel, type TimerEventId } from "@/lib/timerEvents";
 import {
@@ -57,16 +57,6 @@ type Puzzle3DCanvasProps = {
   /** Điện thoại: nút 3D/2D xếp dọc cạnh khung vuông thay vì nằm dưới. */
   toggleSideOnPhone?: boolean;
 };
-
-function staticNetState(puzzle: PuzzleId, scramble: string) {
-  if (!isCubeFamilyPuzzle(puzzle)) return null;
-  const size = Number(puzzle[0]);
-  try {
-    return applyNxnMoves(size, nxnSolvedState(size), scramble);
-  } catch {
-    return null;
-  }
-}
 
 export function Puzzle3DCanvas(props: Puzzle3DCanvasProps) {
   const [view, setView] = usePreviewView();
@@ -125,11 +115,8 @@ function TwistyPuzzleCanvas({
 }: Puzzle3DCanvasProps & { force2d?: boolean }) {
   const { t } = useLanguage();
   const isTwoD = force2d || isSideEvent2DPuzzle(puzzle);
-  // Khối N×N đứng yên ở chế độ 2D vẽ bằng sơ đồ chung của web, không dùng hình 2D của cubing.js.
-  const net = useMemo(
-    () => (isTwoD && !animationAlg.trim() ? staticNetState(puzzle, scramble) : null),
-    [isTwoD, animationAlg, puzzle, scramble]
-  );
+  // Khối N×N ở chế độ 2D (cả lúc phát lời giải) vẽ bằng sơ đồ chung của web, không dùng hình của cubing.js.
+  const net = useNetPlayback(isTwoD, puzzle, scramble, animationAlg, animationRunId, tempoScale);
   const hasNet = net !== null;
   const hostRef = useRef<HTMLDivElement>(null);
   const {
