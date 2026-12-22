@@ -60,6 +60,7 @@ export const profileWords: Dictionary = {
   "profile.syncHint": ["Timer, BLD và tầng cuối.", "Timer, BLD and Last Layer."],
   "profile.syncConnected": ["Đã kết nối cloud", "Cloud connected"],
   "profile.syncChecking": ["Đang kiểm tra cloud", "Checking the cloud"],
+  "profile.syncCounts": ["Trên tài khoản {cloud} lượt giải · trên máy này {local} lượt", "{cloud} solves on your account · {local} on this device"],
   "profile.syncNeverSaved": ["Chưa có bản lưu", "No backup yet"],
   "profile.syncNow": ["Đồng bộ ngay", "Sync now"],
   "profile.syncPending": ["Đang đồng bộ…", "Syncing…"],
