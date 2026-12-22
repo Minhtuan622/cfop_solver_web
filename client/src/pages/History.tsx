@@ -5,6 +5,7 @@ import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
 import { useDeskLayout, type DeskColumn, type DeskPanelDef } from "@/lib/deskLayout";
 import { DeskLayout, type DeskPanel } from "@/components/common/DeskLayout";
 import { recordMarks } from "@/features/history/lib/recordMarks";
+import { averagesAt } from "@/features/history/lib/averagesAt";
 import {
   deleteSolveHistory,
   deleteSolveHistoryMany,
@@ -151,6 +152,7 @@ export default function History() {
   const groups = useMemo(() => groupSolvesByDay(visibleEntries), [visibleEntries]);
   const activeItem =
     listed.find(item => item.id === activeId) ?? (sidebarDetail ? listed[0] : undefined);
+  const activeAverages = useMemo(() => (activeItem ? averagesAt(entries, activeItem) : null), [entries, activeItem]);
   const openSolve = (item: SolveHistoryEntry) => {
     setActiveId(item.id);
     if (!sidebarDetail) setSheetOpen(true);
@@ -302,6 +304,7 @@ export default function History() {
       onReplay={item => void openReplay(item)}
       onAnalyze={openAnalysis}
       peers={filtered}
+      averages={activeAverages}
     />
   ) : (
     <p className="mb-0 text-sm text-muted">{t("history.detail.empty")}</p>
