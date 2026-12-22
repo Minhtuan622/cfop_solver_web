@@ -552,7 +552,7 @@ export default function Rooms() {
               playerCount={playerCount}
             />
             {room.room.status === "finished" && room.standings.length ? (
-              <FinalStandings eventId={event} standings={room.standings} accountId={accountId} />
+              <FinalStandings eventId={event} standings={room.standings} accountId={accountId} className={showSidebar ? "lg:hidden" : undefined} />
             ) : null}
           </section>
           {showSidebar ? <aside className="col-span-12 hidden lg:col-span-4 lg:block">{sidebar}</aside> : null}
