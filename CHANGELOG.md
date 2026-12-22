@@ -101,5 +101,5 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 ## Đợt 26 (#389, 22/12)
 - Bấm giờ: thanh mục tiêu "Hôm nay 12/50" ngay dưới dải lượt gần đây, trên cả điện thoại.
 
-## Đợt 27 (#390, 22/12, chưa lên web lúc viết)
+## Đợt 27 (#390, 22/12)
 - Kết quả: chọn nhiều lượt rồi gắn tag cho tất cả cùng lúc.

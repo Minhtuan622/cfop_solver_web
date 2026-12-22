@@ -1,12 +1,11 @@
 # Bàn giao cho Claude Code: các đợt tính năng
 
-Ghi lúc 22/12/2026. Các đợt 1 tới 26 đã lên web (cfopsolver.up.railway.app), đợt 27 (#390, gắn tag nhiều lượt) mở PR lúc viết. Danh sách đầy đủ ở [CHANGELOG.md](../../CHANGELOG.md).
+Ghi lúc 22/12/2026. Các đợt 1 tới 27 đã lên web (cfopsolver.up.railway.app). Không còn PR tính năng nào đang mở. Danh sách đầy đủ ở [CHANGELOG.md](../../CHANGELOG.md).
 
 ## Việc của bạn
 
 - Làm tiếp từng đợt, mỗi đợt gom vài tính năng nhỏ cùng chủ đề. Báo chủ repo một câu đợt sắp làm gì rồi làm luôn, không cần chờ đồng ý.
 - **Chủ repo yêu cầu**: thêm các thay đổi của mỗi đợt mới vào cuối `CHANGELOG.md`, ngay trong PR của đợt đó, một dòng tiếng Việt dễ hiểu cho mỗi thay đổi, kèm số PR.
-- Nếu #390 chưa merge: CI xanh thì merge, sửa dòng "chưa lên web" trong CHANGELOG.
 
 ## Quy tắc chủ repo đã nói (giữ nguyên lời)
 
