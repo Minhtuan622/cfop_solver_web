@@ -654,6 +654,20 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Điện thoại: thấy mình đang lọc gì và bỏ lọc bằng một chạm; chọn nhiều lượt thì nút đổi phạt, chuyển phiên, gắn tag, xoá hiện ngay trên danh sách.
 - Sao lưu JSON giữ cả các phiên; khôi phục file cũ hơn thì hỏi trước khi bỏ những lượt file không có.
 
+## Đợt 164 (22/12)
+
+Soát lỗi Safari trên iPhone bằng cách đọc mã (chưa thử trên Safari thật).
+
+- Tiếng nhắc 8 và 12 giây, máy đếm nhịp và nhạc thắng phòng không còn bị Safari chặn: cả web dùng chung một bộ phát, mở ngay khi bạn chạm.
+- Xoay ngang điện thoại có tai thỏ: nội dung, thanh điều hướng và bảng điểm phòng không còn chui vào dưới tai thỏ.
+- Trang ngắn trên iPhone không còn cuộn thừa một đoạn bằng thanh địa chỉ.
+
+## Đợt 168 (22/12)
+
+- Thử thách ngày: khi hôm nay chưa giải, kết quả lần gần nhất ("Hôm qua 14.20") hiện ngay trên đồng hồ đếm ngược. Ô chọn "Hôm nay" không còn bị xuống dòng trên điện thoại.
+- Giải WCA đang diễn ra: trang giải mở thẳng Lịch thi thay vì mục Kết quả còn trống. Nút thêm vào lịch ngắn lại để không tràn mép trên điện thoại. Ô chọn vòng ở bảng trực tiếp trên máy tính rộng hơn để không gãy hai dòng.
+- Phần WCA chỉ được thử bằng dữ liệu mẫu, chưa thử với dữ liệu thật của WCA.
+
 ## Đợt 172 (22/12)
 
 - Đồng bộ tài khoản: tiến độ ôn F2L, OLL, PLL, COLL, OLLCP, OH và lịch ôn công thức BLD nay theo tài khoản sang máy khác (trước đây chỉ nằm trên máy đang dùng).

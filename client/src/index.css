@@ -263,7 +263,10 @@
   }
 
   body {
-    @apply min-h-screen bg-canvas font-sans text-ink antialiased;
+    @apply min-h-dvh bg-canvas font-sans text-ink antialiased;
+    /* viewport-fit=cover: khi xoay ngang, nội dung không chui vào dưới tai thỏ. */
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
     line-height: 1.55;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
@@ -392,6 +395,17 @@
   font-variant-emoji: emoji;
 }
 
+/* Thanh cố định sát hai cạnh: lùi vào khỏi tai thỏ khi xoay ngang. */
+@utility mx-safe {
+  margin-left: env(safe-area-inset-left);
+  margin-right: env(safe-area-inset-right);
+}
+/* Bảng kết quả trực tiếp toàn màn hình: đệm rộng, và rộng hơn nữa nếu tai thỏ cần. */
+@utility live-board-safe {
+  padding-left: max(3rem, env(safe-area-inset-left));
+  padding-right: max(3rem, env(safe-area-inset-right));
+  padding-top: max(2.5rem, env(safe-area-inset-top));
+}
 @utility pb-safe {
   padding-bottom: env(safe-area-inset-bottom);
 }

@@ -20,7 +20,7 @@ export function RoomSidebarSheet({
   const [open, setOpen] = useState(false);
   return (
     <>
-      <div data-kb-hide className="fixed inset-x-0 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-30 px-4 md:bottom-4 short:!bottom-2 short:right-auto short:px-2 lg:hidden">
+      <div data-kb-hide className="mx-safe fixed inset-x-0 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-30 px-4 md:bottom-4 short:!bottom-2 short:right-auto short:px-2 lg:hidden">
         <button
           type="button"
           onClick={() => setOpen(true)}
