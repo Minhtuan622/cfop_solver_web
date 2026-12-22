@@ -14,6 +14,7 @@ import { useStudyShortcuts } from "@/features/case-study/gradeSupport";
 import { GradeButtons } from "@/features/case-study/components/GradeButtons";
 import type { CaseStudyRecord } from "@/lib/caseStudy";
 import { CaseStatsLine } from "@/features/case-study/components/CaseStatsLine";
+import { AlgorithmBlock } from "@/features/case-study/components/AlgorithmBlock";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { formatTimerReadout } from "@/lib/solveHistory";
 import type { LastLayerCatalogCase } from "@/lib/solverRuntime";
@@ -230,9 +231,7 @@ export function StudyCasePanel({
             </div>
 
             {showAlgorithm ? (
-              <pre className="mt-4 rounded-xl bg-surface-2 p-4 font-mono text-wrap">
-                {activeCase.algorithm}
-              </pre>
+              <AlgorithmBlock key={activeCase.algorithm} algorithm={activeCase.algorithm} className="mt-4" />
             ) : null}
             <CaseScrambleRow
               eventId={scrambleEvent}

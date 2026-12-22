@@ -1,11 +1,19 @@
 import { useState } from "react";
 import { CubeAlgorithmReplay } from "@/components/common/CubeAlgorithmReplay";
 import { Button } from "@/components/ui/Button";
+import { PillGroup } from "@/components/ui/DesignSystem";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { invertAlgorithm } from "@/lib/fastCube";
 import { cn } from "@/lib/utils";
 
 export type DemoItem = { key: string; label: string; alg: string; note?: string };
+
+/** Tốc độ quay của khối minh hoạ; "slow" cho người mới nhìn kịp từng nước. */
+const DEMO_SPEEDS = [
+  { id: "slow", scale: 0.5 },
+  { id: "normal", scale: 1 },
+  { id: "fast", scale: 2 },
+] as const;
 
 const DEMO_PUZZLES = {
   "333": { eventId: "333", puzzle: "3x3x3" },
@@ -40,6 +48,7 @@ export function LessonDemo({ items, puzzle = "333" }: { items: readonly DemoItem
   const { language, t } = useLanguage();
   const [selected, setSelected] = useState(0);
   const [token, setToken] = useState(1);
+  const [speed, setSpeed] = useState<(typeof DEMO_SPEEDS)[number]["id"]>("normal");
   const item = items[selected] ?? items[0];
   if (!item) return null;
   const choose = (index: number) => {
@@ -72,6 +81,7 @@ export function LessonDemo({ items, puzzle = "333" }: { items: readonly DemoItem
           algorithm={item.alg}
           language={language}
           replayToken={token}
+          tempoScale={DEMO_SPEEDS.find(entry => entry.id === speed)!.scale}
         />
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -79,9 +89,21 @@ export function LessonDemo({ items, puzzle = "333" }: { items: readonly DemoItem
           <p className="m-0 break-words font-mono text-sm font-semibold text-ink">{item.alg}</p>
           {item.note ? <p className="m-0 mt-1 text-sm text-muted">{item.note}</p> : null}
         </div>
-        <Button type="button" variant="secondary" size="sm" onClick={() => setToken(value => value + 1)}>
-          {t("learn.demo.replay")}
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <PillGroup<(typeof DEMO_SPEEDS)[number]["id"]>
+            value={speed}
+            onChange={next => {
+              setSpeed(next);
+              setToken(value => value + 1);
+            }}
+            label={t("learn.demo.speed")}
+            size="sm"
+            options={DEMO_SPEEDS.map(entry => ({ value: entry.id, label: t(`learn.demo.speed.${entry.id}`) }))}
+          />
+          <Button type="button" variant="secondary" size="sm" onClick={() => setToken(value => value + 1)}>
+            {t("learn.demo.replay")}
+          </Button>
+        </div>
       </div>
     </div>
   );

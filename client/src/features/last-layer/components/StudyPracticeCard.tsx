@@ -9,6 +9,7 @@ import { Dropdown, DropdownItem, MENU_ITEM_CLASS } from "@/components/ui/Dropdow
 import { CaseStatsLine } from "@/features/case-study/components/CaseStatsLine";
 import { useCaseView } from "@/features/case-study/useCaseView";
 import { DAILY_GOAL_CHOICES } from "@/features/case-study/dailyGoal";
+import { AlgorithmBlock } from "@/features/case-study/components/AlgorithmBlock";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { CaseScrambleRow } from "@/features/case-study";
 import { nextIntervalLabel, useStudyShortcuts } from "@/features/case-study/gradeSupport";
@@ -189,9 +190,7 @@ export function StudyPracticeCard({
               </Button>
             </div>
             {showAlgorithm ? (
-              <pre className="rounded-xl bg-surface-2 p-4 font-mono text-wrap" data-testid="study-algorithm">
-                {activeCase.algorithm}
-              </pre>
+              <AlgorithmBlock key={activeCase.algorithm} algorithm={activeCase.algorithm} />
             ) : null}
           </div>
 

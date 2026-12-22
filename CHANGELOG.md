@@ -127,7 +127,7 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Ôn case: chấm nhầm thì bấm Hoàn tác.
 - Lộ trình học: bài kiểm tra ký hiệu liệt kê lại các nước đã trả lời sai.
 
-## Đợt 35 (#400, 22/12)
+## Đợt 35 (#403, 22/12)
 - Ôn case: dưới tên case hiện số lần đã ôn, thời gian trung bình và số lần quên.
 - Lộ trình học: mốc qua chặng đo bằng thời gian hiện luôn Ao5 hoặc thời gian tốt nhất hiện tại.
 - Lộ trình học: đánh dấu học xong thì tự mở bài kế tiếp.
@@ -137,6 +137,11 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Ôn case: chọn số case muốn ôn mỗi ngày ngay ở Lịch ôn và trong menu ⋯ khi luyện, cho từng bộ.
 - Lịch ôn: bấm vào một ngày để xem case nào đến hạn, bấm tên để mở luôn.
 - Ôn case: nhớ kiểu xem 2D hay 3D.
+
+## Đợt 43 (#403, 22/12)
+- Lộ trình học: chọn tốc độ quay chậm, vừa hoặc nhanh cho khối 3D minh hoạ.
+- Ôn case: khi xem công thức có nút Sao chép.
+- Bài kiểm tra ký hiệu: làm lại riêng các câu đã sai.
 
 ## Đợt 47 (#403, 22/12)
 - Ôn case: đếm chuỗi ngày ôn liên tiếp, hiện ở trang Luyện và Lịch ôn.

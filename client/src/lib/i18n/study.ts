@@ -434,6 +434,7 @@ export const studyWords: Dictionary = {
   "study.goalOption": ["Mục tiêu {count} case/ngày", "Goal: {count} cases a day"],
   "study.streak": ["Chuỗi {days} ngày", "{days}-day streak"],
   "study.session.summary": ["Buổi vừa rồi: {reviewed} case, nhớ {remembered}, trung bình {average}", "Last session: {reviewed} cases, {remembered} remembered, average {average}"],
+  "study.copyAlgorithm": ["Sao chép", "Copy"],
   "study.next.now": ["ôn ngay", "again now"],
   "study.next.tomorrow": ["mai ôn", "tomorrow"],
   "study.next.days": ["{days} ngày", "{days} days"],
