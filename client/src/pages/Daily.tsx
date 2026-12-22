@@ -23,7 +23,7 @@ import { useMediaQuery } from "@/lib/useMediaQuery";
 import { useFitStage } from "@/lib/useFitStage";
 import { Link, useSearch } from "wouter";
 import { PersonAvatar } from "@/features/community";
-import { dailyEventHistory, formatCountdown, shortDateKey } from "@/lib/dailyHistory";
+import { dailyCompareToPrevious, dailyEventHistory, dailyResultOn, formatCountdown, shortDateKey } from "@/lib/dailyHistory";
 
 type Penalty = "none" | "+2" | "DNF";
 
@@ -160,6 +160,11 @@ export default function Daily() {
   const entry = today.data?.events.find(item => item.eventId === eventId);
   const history = stats.data?.history ? dailyEventHistory(stats.data.history, eventId) : null;
   const signedIn = Boolean(account.data);
+  const myHistory = stats.data?.history ?? [];
+  const compare = today.data?.dateKey ? dailyCompareToPrevious(myHistory, today.data.dateKey, eventId) : null;
+  /** Kết quả của mình ở ngày đang xem trên bảng (chỉ bảng theo ngày), để ghim một dòng khi mình nằm ngoài top. */
+  const boardDay = viewedDay ?? today.data?.dateKey ?? null;
+  const myBoardResult = period === "day" && boardDay ? dailyResultOn(myHistory, boardDay, eventId) : null;
 
   const onComplete = (completion: TimerCompletion) => setPending({ ...completion, penalty: completion.automaticPenalty });
 
@@ -217,6 +222,11 @@ export default function Daily() {
               <div className="flex flex-col gap-3">
                 <div className="rounded-panel bg-success-soft px-4 py-3 text-sm text-ink">
                   {t("daily.submitted", { result: resultLabel(entry.mine.elapsedMs, entry.mine.penalty) })}
+                  {compare?.diffMs !== null && compare?.diffMs !== undefined ? (
+                    <span className="mt-0.5 block text-xs text-muted">
+                      {t(compare.diffMs <= 0 ? "daily.compareFaster" : "daily.compareSlower", { date: shortDateKey(compare.previousDateKey), time: (Math.abs(compare.diffMs) / 1000).toFixed(2) })}
+                    </span>
+                  ) : null}
                 </div>
                 {scrambleQuery.data ? (
                   alreadyShared || share.isSuccess ? (
@@ -405,7 +415,19 @@ export default function Daily() {
               <EmptyState title={t(viewedDay ? "daily.emptyBoardPast" : scope === "group" && signedIn && groups.length ? "daily.emptyGroup" : scope === "friends" && signedIn ? "daily.emptyFriends" : period === "week" ? "daily.emptyBoardWeek" : "daily.emptyBoard")} />
             )}
             {board.data?.myRank && board.data.myRank > board.data.top.length ? (
-              <p className="m-0 mt-2 text-xs text-muted">{t("daily.myRank", { rank: board.data.myRank, total: board.data.total })}</p>
+              myBoardResult && account.data ? (
+                <div className="mt-2 flex items-center gap-3 rounded-panel bg-primary-soft px-3 py-2 text-sm">
+                  <span className="w-6 shrink-0 text-center font-semibold tabular-nums text-muted">{board.data.myRank}</span>
+                  <span className="flex min-w-0 flex-1 items-center gap-2">
+                    <PersonAvatar name={account.data.displayName} url={account.data.avatarUrl ?? null} size="xs" />
+                    <span className="min-w-0 flex-1 truncate font-medium text-ink">{t("daily.you")}</span>
+                  </span>
+                  <span className="shrink-0 text-xs text-muted">{t("daily.ofTotal", { total: board.data.total })}</span>
+                  <b className="shrink-0 tabular-nums text-ink">{resultLabel(myBoardResult.elapsedMs, myBoardResult.penalty)}</b>
+                </div>
+              ) : (
+                <p className="m-0 mt-2 text-xs text-muted">{t("daily.myRank", { rank: board.data.myRank, total: board.data.total })}</p>
+              )
             ) : null}
           </SectionCard>
     </>
