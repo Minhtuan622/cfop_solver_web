@@ -1,10 +1,10 @@
+import { PreviewViewToggle } from "@/features/puzzle-3d/components/PreviewViewToggle";
 import { LazyPuzzle3DCanvas } from "@/components/common/LazyPuzzle3DCanvas";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { ArrowLeft, Check, Dices, Eye, EyeOff, MoreHorizontal } from "@/components/ui/Icon";
 import { CubeNet } from "@/components/common/CubeNet";
 import { SolveTimer, type TimerCompletion } from "@/components/common/SolveTimer";
 import { Button } from "@/components/ui/Button";
-import { PillGroup } from "@/components/ui/DesignSystem";
 import { Dropdown, DropdownItem, MENU_ITEM_CLASS } from "@/components/ui/Dropdown";
 import { CaseStatsLine } from "@/features/case-study/components/CaseStatsLine";
 import { useCaseView } from "@/features/case-study/useCaseView";
@@ -169,16 +169,7 @@ export function StudyPracticeCard({
               )}
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <PillGroup<"2d" | "3d">
-                value={view}
-                onChange={setView}
-                label={t("study.viewLabel")}
-                size="sm"
-                options={[
-                  { value: "2d", label: "2D" },
-                  { value: "3d", label: "3D" },
-                ]}
-              />
+              <PreviewViewToggle className="mt-0 self-auto" value={view} onChange={setView} language={language} />
               <Button
                 type="button"
                 variant="soft"

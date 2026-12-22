@@ -8,15 +8,17 @@ export function PreviewViewToggle({
   onChange,
   language,
   sideOnPhone = false,
+  className,
 }: {
   /** Điện thoại: nút xếp dọc bên phải khung xem trước thay vì nằm dưới. */
   sideOnPhone?: boolean;
+  className?: string;
   value: PreviewView;
   onChange: (view: PreviewView) => void;
   language: "vi" | "en";
 }) {
   return (
-    <PillBar variant="soft" className={cn("mt-2 self-center bg-surface", sideOnPhone && "max-md:mt-0 max-md:flex-col max-md:rounded-3xl")}>
+    <PillBar variant="soft" className={cn("mt-2 self-center bg-surface", sideOnPhone && "max-md:mt-0 max-md:flex-col max-md:rounded-3xl", className)}>
       <PillGroup<PreviewView>
         size="sm"
         label={language === "vi" ? "Kiểu hiển thị" : "Display mode"}
