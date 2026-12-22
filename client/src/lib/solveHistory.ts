@@ -308,6 +308,14 @@ export function setSolvePenalties(penalties: ReadonlyMap<string, SolvePenalty>):
   write(next);
   return liveEntries(next);
 }
+/** Chuyển nhiều lượt sang phiên khác trong một lần ghi (`undefined` = phiên Mặc định). */
+export function setSolveSessions(sessionIds: ReadonlyMap<string, string | undefined>): SolveHistoryEntry[] {
+  const next = readStoredSolveHistory().map((entry) =>
+    sessionIds.has(entry.id) && !entry.deletedAt && entry.sessionId !== sessionIds.get(entry.id) ? normalize({ ...entry, sessionId: sessionIds.get(entry.id) }) : entry,
+  );
+  write(next);
+  return liveEntries(next);
+}
 export function deleteSolveHistory(id: string): SolveHistoryEntry[] {
   return deleteSolveHistoryMany([id]);
 }
