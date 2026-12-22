@@ -485,3 +485,8 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 
 - Thử thách ngày trên máy tính: scramble, khối và đồng hồ chung một sân lớn, bảng xếp hạng đứng bên phải nên không phải cuộn.
 - Điện thoại: nộp bài xong thì bảng xếp hạng tự mở, biểu đồ 14 ngày chuyển xuống dưới bảng.
+
+## Đợt 108 (22/12)
+
+- Phòng đang chờ: mã phòng và tên người đã vào hiện to giữa trang, ngay trên nút Bắt đầu lượt.
+- Phòng đã kết thúc: người thắng cùng thời gian hiện to phía trên bảng chung cuộc.
