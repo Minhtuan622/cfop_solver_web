@@ -497,3 +497,26 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Thông báo nổi dùng đúng màu của web (trước hiện nền trắng hoặc đen mặc định), nút Hoàn tác tròn theo màu chính.
 - Lịch ôn: mục tiêu mỗi ngày là một ô chọn thay cho hàng nút, và hiện đúng mục tiêu đang đặt.
 - Bảng công thức: nút In có biểu tượng máy in thay cho dấu tích.
+## Đợt 123 (#450, 22/12)
+- Sửa ảnh case F2L ở trang Ôn tập vẫn hiện bản cũ (máy giữ file hình đã lưu từ trước).
+- Mọi chỗ vẽ hình case (Ôn tập, Thư viện, phiên luyện, BLD) dùng chung một thành phần; hình OLLCP và PBL giờ giống nhau ở mọi nơi.
+- Bảng công thức để in: case F2L chỉ tô cặp cần ghép và phần đã xong, giống trên màn hình.
+
+## Đợt 128 (22/12)
+
+- Điện thoại ngang: hộp cài đặt thông báo còn chỗ để bấm (bỏ dòng giải thích dài), trang 404 hiện đủ số và lời nhắn trên một màn.
+- Hồ sơ vận động viên và trang chi tiết dùng chung một bảng sáu số liệu.
+
+## Đợt 119 (#451, 22/12)
+- Chỗ đang tải mô hình 3D cùng một kiểu (vòng xoay kèm chữ).
+- Bỏ lượt FMC hỏi bằng hộp thoại của web thay cho hộp mặc định của trình duyệt.
+- Vài chữ còn tiếng Việt khi chọn tiếng Anh: tên case Roux LSE, ghi chú sơ đồ FTO, nhãn đang tải.
+
+## Đợt 117 (#453, 22/12)
+- Trang chủ, Kết quả, Hồ sơ viết thời gian gọn cùng một kiểu (9.50 thay vì 09.50).
+- Trang xem lại lượt giải: hai nút chung một hàng trên điện thoại, bỏ khung lệch màu quanh khối và dòng lặp dưới tiêu đề.
+
+
+
+## Đợt 137 (22/12)
+- Phòng thi đấu: khi không tải được tài khoản thì hiện lỗi kèm nút "Thử lại", thay vì khung chờ mãi và gọi máy chủ liên tục.

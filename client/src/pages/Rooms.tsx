@@ -223,6 +223,16 @@ export default function Rooms() {
     setMultiBlindSolved(0);
   }, [roomQuery.data?.activeRound?.id]);
 
+  // Lỗi máy chủ khác với chưa đăng nhập. Giữ khung này cả lúc đang thử lại: đổi qua khung chờ
+  // rồi dựng lại phần con (cũng đọc tài khoản) sẽ tải lại liên tục không dừng.
+  if (account.data === undefined && account.errorUpdateCount > 0)
+    return (
+      <div className={pageContainerClass("default")}>
+        <StatusFeedback tone="danger" className="mx-auto max-w-xl" onRetry={() => void account.refetch()}>
+          {t("rooms.accountFailed")}
+        </StatusFeedback>
+      </div>
+    );
   if (account.isLoading)
     return (
       <div className={pageContainerClass("default")}>
