@@ -1,7 +1,8 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
+import { KeyHint } from "@/features/case-study/components/GradeButtons";
 import { buildQuiz, type MoveSpec } from "../lib/notationQuiz";
 import { QUIZ_LENGTH, QUIZ_PASS } from "../lib/progress";
 
@@ -49,6 +50,20 @@ export function NotationQuiz({ best, onFinish }: { best: number; onFinish: (scor
       if (index + 1 >= questions.length) onFinish(next);
     }, 700);
   };
+
+  useEffect(() => {
+    if (!started || finished) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      const digit = /^(?:Digit|Numpad)([1-4])$/.exec(event.code)?.[1];
+      if (!digit || event.repeat || event.ctrlKey || event.metaKey || event.altKey) return;
+      const option = Number(digit) - 1;
+      if (!question?.options[option]) return;
+      event.preventDefault();
+      choose(option);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  });
 
   if (!started) {
     return (
@@ -110,6 +125,7 @@ export function NotationQuiz({ best, onFinish }: { best: number; onFinish: (scor
                 state === "idle" && "bg-surface-2 text-ink hover:bg-surface-3"
               )}
             >
+              <KeyHint value={optionIndex + 1} />
               {describe(option)}
             </button>
           );

@@ -287,7 +287,7 @@ export function BldStudyLab({
             activeCase={activeCase}
             loading={loading}
             mastered={activeMastered}
-            intervalDays={activeCase ? (study.records[bldCaseKey(activeCase)]?.intervalDays ?? 0) : 0}
+            record={activeCase ? study.records[bldCaseKey(activeCase)] : undefined}
             view={caseView}
             onViewChange={setCaseView}
             showAlgorithm={showAlgorithm}

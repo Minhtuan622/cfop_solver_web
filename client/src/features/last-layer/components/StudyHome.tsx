@@ -82,7 +82,7 @@ function StudyStepSession({
         setMastered={current.mastered}
         setTotal={current.total}
         mastered={props.mastered}
-        intervalDays={props.intervalDays}
+        record={props.record}
         showAlgorithm={props.showAlgorithm}
         onToggleAlgorithm={props.onToggleAlgorithm}
         onToggleMastered={props.onToggleMastered}

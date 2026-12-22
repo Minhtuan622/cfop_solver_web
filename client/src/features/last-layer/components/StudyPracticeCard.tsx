@@ -7,13 +7,14 @@ import { SolveTimer, type TimerCompletion } from "@/components/common/SolveTimer
 import { Button } from "@/components/ui/Button";
 import { PillGroup } from "@/components/ui/DesignSystem";
 import { Dropdown, DropdownItem, MENU_ITEM_CLASS } from "@/components/ui/Dropdown";
+import { CaseStatsLine } from "@/features/case-study/components/CaseStatsLine";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { CaseScrambleRow } from "@/features/case-study";
 import { nextIntervalLabel, useStudyShortcuts } from "@/features/case-study/gradeSupport";
 import { KeyHint } from "@/features/case-study/components/GradeButtons";
 import { invertAlgorithm } from "@/lib/fastCube";
 import { formatTimerReadout } from "@/lib/solveHistory";
-import type { CaseStudyGrade } from "@/lib/caseStudy";
+import type { CaseStudyGrade, CaseStudyRecord } from "@/lib/caseStudy";
 import type { LastLayerCatalogCase } from "@/lib/solverRuntime";
 import { CaseDiagramImage } from "./CaseDiagramImage";
 
@@ -24,7 +25,7 @@ export type StudyPracticeCardProps = {
   setMastered: number;
   setTotal: number;
   mastered: boolean;
-  intervalDays?: number;
+  record?: CaseStudyRecord;
   showAlgorithm: boolean;
   onToggleAlgorithm: () => void;
   onToggleMastered: () => void;
@@ -45,7 +46,7 @@ export function StudyPracticeCard({
   setMastered,
   setTotal,
   mastered,
-  intervalDays = 0,
+  record,
   showAlgorithm,
   onToggleAlgorithm,
   onToggleMastered,
@@ -108,6 +109,7 @@ export function StudyPracticeCard({
               {t("study.practice.progress", { set: setLabel, mastered: setMastered, total: setTotal })}
             </p>
             <h2 className="text-2xl font-semibold tracking-tight text-ink">{name}</h2>
+            <CaseStatsLine record={record} />
           </div>
           <span
             className={
@@ -205,25 +207,25 @@ export function StudyPracticeCard({
                     <KeyHint value={1} />
                     {t("study.practice.notYet")}
                   </span>
-                  <span className="text-xs font-normal opacity-80">{nextIntervalLabel(t, intervalDays, "again")}</span>
+                  <span className="text-xs font-normal opacity-80">{nextIntervalLabel(t, record?.intervalDays ?? 0, "again")}</span>
                 </Button>
                 <Button type="button" variant="primary" size="lg" className="h-auto flex-col !gap-0 py-2" disabled={lastElapsed === null} onClick={() => onGrade("good")}>
                   <span>
                     <KeyHint value={3} />
                     {t("study.practice.remembered")}
                   </span>
-                  <span className="text-xs font-normal opacity-80">{nextIntervalLabel(t, intervalDays, "good")}</span>
+                  <span className="text-xs font-normal opacity-80">{nextIntervalLabel(t, record?.intervalDays ?? 0, "good")}</span>
                 </Button>
               </div>
               {lastElapsed !== null ? (
                 <div className="flex items-center justify-center gap-2 text-xs text-muted" role="group" aria-label={t("study.practice.hardEasy")}>
                   <Button type="button" variant="ghost" size="xs" onClick={() => onGrade("hard")}>
                     <KeyHint value={2} />
-                    {t("study.gradeHard")} · {nextIntervalLabel(t, intervalDays, "hard")}
+                    {t("study.gradeHard")} · {nextIntervalLabel(t, record?.intervalDays ?? 0, "hard")}
                   </Button>
                   <Button type="button" variant="ghost" size="xs" onClick={() => onGrade("easy")}>
                     <KeyHint value={4} />
-                    {t("study.gradeEasy")} · {nextIntervalLabel(t, intervalDays, "easy")}
+                    {t("study.gradeEasy")} · {nextIntervalLabel(t, record?.intervalDays ?? 0, "easy")}
                   </Button>
                 </div>
               ) : null}

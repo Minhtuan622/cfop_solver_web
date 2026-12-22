@@ -9,17 +9,18 @@ import {
 } from "@/components/common/SolveTimer";
 import { useStudyShortcuts } from "../gradeSupport";
 import { GradeButtons } from "./GradeButtons";
+import { CaseStatsLine } from "./CaseStatsLine";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { formatTimerReadout } from "@/lib/solveHistory";
 import { Button } from "@/components/ui/Button";
-import type { CaseStudyGrade } from "@/lib/caseStudy";
+import type { CaseStudyGrade, CaseStudyRecord } from "@/lib/caseStudy";
 import { CaseScrambleRow, type CasePractice } from "./CaseScrambleRow";
 
 export type CasePracticeProps<Case> = {
   activeCase: Case | null;
   mastered: boolean;
-  /** Khoảng ôn hiện tại của case đang xem, để ghi hạn kế tiếp lên nút chấm. */
-  intervalDays?: number;
+  /** Bản ghi ôn của case đang xem: số liệu và hạn kế tiếp trên nút chấm. */
+  record?: CaseStudyRecord;
   showAlgorithm: boolean;
   onToggleAlgorithm: () => void;
   onToggleMastered: () => void;
@@ -63,7 +64,7 @@ export function CasePracticePanel<Case extends { name: string; algorithm: string
   showAlgorithm,
   onToggleAlgorithm,
   onToggleMastered,
-  intervalDays = 0,
+  record,
   lastElapsed,
   onTimerComplete,
   timerVersion,
@@ -94,6 +95,7 @@ export function CasePracticePanel<Case extends { name: string; algorithm: string
           <h2 className="text-base font-semibold tracking-tight text-ink">
             {activeCase.name}
           </h2>
+          <CaseStatsLine record={record} />
         </div>
         <div className="flex items-center gap-2">
           <span
@@ -211,7 +213,7 @@ export function CasePracticePanel<Case extends { name: string; algorithm: string
                       ? t("study.stopToGrade")
                       : `${t("study.result")} · ${formatTimerReadout(lastElapsed)}`}
                   </p>
-                  {lastElapsed !== null ? <GradeButtons intervalDays={intervalDays} onGrade={onGrade} /> : null}
+                  {lastElapsed !== null ? <GradeButtons intervalDays={record?.intervalDays ?? 0} onGrade={onGrade} /> : null}
                   <p className="mb-0 mt-3 text-xs text-muted coarse:hidden">{t("study.shortcuts")}</p>
                 </div>
               </div>

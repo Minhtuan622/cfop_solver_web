@@ -12,6 +12,8 @@ import {
 } from "@/components/common/SolveTimer";
 import { useStudyShortcuts } from "@/features/case-study/gradeSupport";
 import { GradeButtons } from "@/features/case-study/components/GradeButtons";
+import type { CaseStudyRecord } from "@/lib/caseStudy";
+import { CaseStatsLine } from "@/features/case-study/components/CaseStatsLine";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { formatTimerReadout } from "@/lib/solveHistory";
 import type { LastLayerCatalogCase } from "@/lib/solverRuntime";
@@ -25,8 +27,8 @@ export type StudyCasePanelProps = {
   activeCase: LastLayerCatalogCase | null;
   loading: boolean;
   mastered: boolean;
-  /** Khoảng ôn hiện tại của case đang xem, để ghi hạn kế tiếp lên nút chấm. */
-  intervalDays?: number;
+  /** Bản ghi ôn của case đang xem: số liệu và hạn kế tiếp trên nút chấm. */
+  record?: CaseStudyRecord;
   view: "2d" | "3d";
   onViewChange: (view: "2d" | "3d") => void;
   showAlgorithm: boolean;
@@ -49,7 +51,7 @@ export function StudyCasePanel({
   showAlgorithm,
   onToggleAlgorithm,
   onToggleMastered,
-  intervalDays = 0,
+  record,
   lastElapsed,
   onTimerComplete,
   timerVersion,
@@ -102,6 +104,7 @@ export function StudyCasePanel({
               ? activeCase.name
               : `${activeCase.family.toUpperCase()} · ${activeCase.group} · ${activeCase.id}`}
           </h2>
+          <CaseStatsLine record={record} />
         </div>
         <div className="flex items-center gap-2">
           <span
@@ -262,7 +265,7 @@ export function StudyCasePanel({
                       ? t("study.stopToGrade")
                       : `${t("study.result")} · ${formatTimerReadout(lastElapsed)}`}
                   </p>
-                  {lastElapsed !== null ? <GradeButtons intervalDays={intervalDays} onGrade={onGrade} /> : null}
+                  {lastElapsed !== null ? <GradeButtons intervalDays={record?.intervalDays ?? 0} onGrade={onGrade} /> : null}
                   <p className="mb-0 mt-3 text-xs text-muted coarse:hidden">{t("study.shortcuts")}</p>
                 </div>
               </div>

@@ -428,6 +428,8 @@ export const studyWords: Dictionary = {
     "Stop timer to self-grade",
   ],
   "study.result": ["Kết quả", "Result"],
+  "study.caseStats": ["Đã ôn {attempts} lần · trung bình {average}", "Reviewed {attempts}× · average {average}"],
+  "study.caseLapses": ["quên {lapses} lần", "forgotten {lapses}×"],
   "study.next.now": ["ôn ngay", "again now"],
   "study.next.tomorrow": ["mai ôn", "tomorrow"],
   "study.next.days": ["{days} ngày", "{days} days"],

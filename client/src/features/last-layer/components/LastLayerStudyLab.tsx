@@ -486,7 +486,7 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
                 activeCase={activeCase}
                 loading={loading}
                 mastered={activeMastered}
-                intervalDays={activeCase ? (study.records[caseKey(activeCase)]?.intervalDays ?? 0) : 0}
+                record={activeCase ? study.records[caseKey(activeCase)] : undefined}
                 view={caseView}
                 onViewChange={setCaseView}
                 showAlgorithm={showAlgorithm}

@@ -220,7 +220,7 @@ export function useCaseStudyLane<Case extends LastLayerCatalogCase, StudyRecord 
   const casePanelProps: CasePracticeProps<Case> = {
     activeCase,
     mastered: activeMastered,
-    intervalDays: activeCase ? (study.records[caseStudyKey(activeCase)]?.intervalDays ?? 0) : 0,
+    record: activeCase ? study.records[caseStudyKey(activeCase)] : undefined,
     showAlgorithm,
     onToggleAlgorithm: () => setShowAlgorithm(value => !value),
     onToggleMastered: toggleMastered,
