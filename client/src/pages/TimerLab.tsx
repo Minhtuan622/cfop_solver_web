@@ -67,6 +67,7 @@ import {
   type SolvePenalty,
   type SolveSource,
   reassignSolveSession,
+  SOLVE_HISTORY_TRIMMED_EVENT,
 } from "@/lib/solveHistory";
 import {
   DEFAULT_SESSION_ID,
@@ -574,6 +575,15 @@ export default function TimerLab() {
     setEntries(updateSolveHistory(latest.id, { penalty: shortcut.penalty }));
     toast(t("timer.shortcut.applied", { penalty: shortcut.penalty === "none" ? t("timer.shortcut.ok") : shortcut.penalty }));
   });
+<<<<<<< HEAD
+=======
+  // Bộ nhớ trình duyệt đầy nên phải bỏ bớt lượt cũ nhất: báo để người dùng xuất bản lưu nếu cần.
+  useEffect(() => {
+    const onTrimmed = (event: Event) => toast(t("timer.historyTrimmed", { count: String((event as CustomEvent<number>).detail) }));
+    window.addEventListener(SOLVE_HISTORY_TRIMMED_EVENT, onTrimmed);
+    return () => window.removeEventListener(SOLVE_HISTORY_TRIMMED_EVENT, onTrimmed);
+  }, [t]);
+>>>>>>> claude/solve-limit
   const deviceBars = (
     <>
                 <SmartCubeBar

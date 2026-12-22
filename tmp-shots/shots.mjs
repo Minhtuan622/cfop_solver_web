@@ -375,11 +375,23 @@ async function shot(file, path, { phone = false, before } = {}) {
   await ctx.close();
 }
 const closeDock = async page => { await page.getByRole("button", { name: /Đóng/ }).last().click().catch(() => {}); await page.waitForTimeout(400); };
-await shot("week-desk.png", "/history", { before: async page => { await closeDock(page); await page.getByText(/Tuần này so với tuần trước/).first().scrollIntoViewIfNeeded().catch(() => {}); await page.waitForTimeout(500); } });
-await shot("week-phone.png", "/history", { phone: true, before: async page => { await page.getByText(MODE === "after" ? /Tuần này so với tuần trước/ : "Hành trình kỷ lục").first().scrollIntoViewIfNeeded().catch(() => {}); await page.waitForTimeout(500); } });
-await shot("shortcut-desk.png", "/timer", { before: async page => {
+// Đổi phạt lượt vừa giải (một lần ghi lịch sử), rồi xem danh sách còn bao nhiêu lượt.
+const afterOneWrite = async page => {
   await closeDock(page);
   await page.keyboard.press("Alt+Digit2");
+  await page.waitForTimeout(800);
+  await page.goto(`${BASE}/history`, { waitUntil: "domcontentloaded" });
+  await page.waitForTimeout(4000);
+  await closeDock(page);
+  await page.locator("#history-list-heading").scrollIntoViewIfNeeded().catch(() => {});
   await page.waitForTimeout(500);
+};
+await shot("count-desk.png", "/timer", { before: afterOneWrite });
+await shot("count-phone.png", "/timer", { phone: true, before: afterOneWrite });
+await shot("tools-phone.png", "/history", { phone: true, before: async page => {
+  await page.getByRole("button", { name: /Tuỳ chọn|Tùy chọn/ }).first().click().catch(() => {});
+  await page.waitForTimeout(800);
+  await page.getByText(/Xuất CSV/).first().scrollIntoViewIfNeeded().catch(() => {});
+  await page.waitForTimeout(400);
 } });
 await browser.close();

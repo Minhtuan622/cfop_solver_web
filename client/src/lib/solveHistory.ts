@@ -1,7 +1,8 @@
 export type SolvePenalty = "none" | "+2" | "DNF";
 export type SolveSource = "manual" | "bluetooth" | "smartcube" | "video";
 import { z } from "zod";
-import { readStoredJson, writeStoredValue } from "./browserStorage";
+import { readStoredValue, writeStoredValue } from "./browserStorage";
+import { SOLVE_HISTORY_LIMIT, SOLVE_TOMBSTONE_LIMIT } from "@shared/solveHistoryLimits";
 import { notifyCfopCloudStateChanged } from "./cloudSyncSignal";
 import {
   parseCstimerExport,
@@ -42,9 +43,13 @@ export type SolveHistoryEntry = {
 };
 
 const KEY = "cfop-solve-history-v1";
-const MAX_ENTRIES = 500;
-export const MAX_SOLVE_TOMBSTONES = 100;
-const IMPORT_LIMIT = 10_000;
+const MAX_ENTRIES = SOLVE_HISTORY_LIMIT;
+export const MAX_SOLVE_TOMBSTONES = SOLVE_TOMBSTONE_LIMIT;
+const IMPORT_LIMIT = SOLVE_HISTORY_LIMIT;
+/** Khi bộ nhớ trình duyệt đầy, chỉ giữ vết từng nước (để xem lại) ở chừng này lượt mới nhất. */
+const MOVE_TRACES_WHEN_FULL = 200;
+/** Phát ra khi bộ nhớ trình duyệt đầy và phải bỏ bớt lượt cũ nhất; detail là số lượt đã bỏ. */
+export const SOLVE_HISTORY_TRIMMED_EVENT = "cfop-solve-history-trimmed";
 type Imported = Partial<SolveHistoryEntry> & Record<string, unknown>;
 
 const finiteNumber = () => z.number().finite();
@@ -195,22 +200,66 @@ function normalize(item: Imported): SolveHistoryEntry {
     return fallback;
   }
 }
+/** Bản đã đọc gần nhất, để mỗi lần đọc không phải kiểm tra lại cả nghìn lượt khi dữ liệu chưa đổi. */
+let cache: { raw: string; entries: SolveHistoryEntry[] } | null = null;
+
+function persist(entries: SolveHistoryEntry[]) {
+  const raw = JSON.stringify(entries);
+  if (!writeStoredValue(KEY, raw)) return false;
+  cache = { raw, entries };
+  return true;
+}
+
+function withoutOldMoveTimes(entries: SolveHistoryEntry[]) {
+  let traces = 0;
+  return entries.map((entry) => {
+    if (!entry.moveTimes) return entry;
+    traces += 1;
+    if (traces <= MOVE_TRACES_WHEN_FULL) return entry;
+    const { moveTimes: _dropped, ...rest } = entry;
+    return rest;
+  });
+}
+
 function write(entries: SolveHistoryEntry[], limit = MAX_ENTRIES) {
-  const live = entries.filter((entry) => !entry.deletedAt).slice(0, limit);
+  let live = entries.filter((entry) => !entry.deletedAt).slice(0, limit);
   const tombstones = entries
     .filter((entry) => entry.deletedAt)
     .sort((left, right) => (right.deletedAt ?? 0) - (left.deletedAt ?? 0))
     .slice(0, MAX_SOLVE_TOMBSTONES);
-  writeStoredValue(KEY, JSON.stringify([...live, ...tombstones]));
+  if (typeof window !== "undefined" && !persist([...live, ...tombstones])) {
+    // Bộ nhớ trình duyệt đầy: bỏ vết từng nước ở các lượt cũ trước, rồi mới bỏ dần lượt cũ nhất.
+    // Lượt mới nhất luôn được giữ.
+    const before = live.length;
+    live = withoutOldMoveTimes(live);
+    while (!persist([...live, ...tombstones]) && live.length > 1) {
+      live = live.slice(0, Math.max(1, Math.floor(live.length * 0.9)));
+    }
+    if (live.length < before) {
+      window.dispatchEvent(new CustomEvent(SOLVE_HISTORY_TRIMMED_EVENT, { detail: before - live.length }));
+    }
+  }
   notifyCfopCloudStateChanged();
 }
 
 export function readStoredSolveHistory(): SolveHistoryEntry[] {
-  return readStoredJson<Imported[]>(KEY, [])
+  const raw = readStoredValue(KEY);
+  if (raw === null) return [];
+  if (cache?.raw === raw) return cache.entries.slice();
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return [];
+  }
+  if (!Array.isArray(parsed)) return [];
+  const entries = parsed
     .filter((item): item is Imported =>
       Boolean(item) && typeof item === "object" && !Array.isArray(item),
     )
     .map(normalize);
+  cache = { raw, entries };
+  return entries.slice();
 }
 
 export function readSolveHistory(): SolveHistoryEntry[] {
