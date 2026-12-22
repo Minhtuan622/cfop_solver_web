@@ -1,3 +1,4 @@
+import { pickInputSource, pickView } from "./helpers/pickView";
 import { expect, test, type Page } from "@playwright/test";
 import { openOtherSolver } from "./helpers/solverNav";
 
@@ -52,7 +53,7 @@ test("FM (Fewest Moves) giải scramble và hiện từng nhóm nước", async 
   await signedOut(page);
   await page.goto("/learn/solve");
   await page.getByRole("button", { name: /^FM/ }).click();
-  await page.getByRole("button", { name: "Ký hiệu scramble" }).click();
+  await pickView(page, "Ký hiệu scramble");
   await page.locator("#home-scramble").fill("R U R' U' F2 R");
   await page.getByRole("button", { name: /Giải khối của tôi/ }).click();
   await expect(page.getByTestId("follow-moves")).toBeVisible({ timeout: 120_000 });
@@ -64,7 +65,7 @@ test("FM: khối tô màu đã giải sẵn thì báo không cần xoay", async 
   await signedOut(page);
   await page.goto("/learn/solve");
   await page.getByRole("button", { name: /^FM/ }).click();
-  await expect(page.getByRole("button", { name: "Tô màu" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText("Tô màu", { exact: true }).first()).toBeVisible();
   await expect(page.getByRole("button", { name: /Giải khối của tôi/ })).toBeEnabled({ timeout: 60_000 });
   await page.getByRole("button", { name: /Giải khối của tôi/ }).click();
   await expect(page.getByText("Khối này đã được giải sẵn")).toBeVisible({ timeout: 120_000 });
@@ -74,8 +75,8 @@ for (const [id, name] of [["222", "2×2×2"], ["pyram", "Pyraminx"], ["skewb", "
   test(`${name}: nhóm Scramble / Trạng thái có mặt và tô màu giải được`, async ({ page }) => {
     await signedOut(page);
     await openOtherSolver(page, name);
-    await expect(page.getByRole("button", { name: "Scramble", exact: true })).toBeVisible();
-    await page.getByRole("button", { name: "Trạng thái khối" }).click();
+    await expect(page.getByRole("combobox", { name: "Nguồn đầu vào" })).toBeVisible();
+    await pickInputSource(page, "Trạng thái khối");
 
     await expect(page.locator("[data-sticker]").first()).toBeVisible({ timeout: 60_000 });
     await page.getByRole("button", { name: "Tìm cách giải" }).click();
@@ -94,7 +95,7 @@ for (const [id, name] of [["222", "2×2×2"], ["pyram", "Pyraminx"], ["skewb", "
 test("Clock: nhập trạng thái bằng mặt số rồi giải", async ({ page }) => {
   await signedOut(page);
   await openOtherSolver(page, "Clock");
-  await page.getByRole("button", { name: "Trạng thái" }).click();
+  await pickInputSource(page, "Trạng thái khối");
   for (const dial of [2, 3, 5, 6]) await page.locator(`[data-dial="${dial - 1}"]`).click();
   await page.locator('[data-dial="9"]').click({ button: "right" });
   await page.getByRole("button", { name: "Tìm cách giải" }).click();
@@ -105,7 +106,7 @@ test("Clock: nhập trạng thái bằng mặt số rồi giải", async ({ page
 test("4×4 Reduction: tô màu 96 nhãn dán, khối đã giải thì báo sẵn, sai màu thì báo lỗi", async ({ page }) => {
   await signedOut(page);
   await openOtherSolver(page, "4×4 Reduction");
-  await page.getByRole("button", { name: "Trạng thái khối" }).click();
+  await pickInputSource(page, "Trạng thái khối");
   await expect(page.locator("[data-sticker]")).toHaveCount(96, { timeout: 60_000 });
 
   await page.getByRole("button", { name: "Tìm cách giải" }).click();
@@ -124,7 +125,7 @@ test("4×4 Reduction: tô màu 96 nhãn dán, khối đã giải thì báo sẵn
 test("5×5 Yau: tô màu 150 nhãn dán, khối đã giải thì báo sẵn, sai màu thì báo lỗi", async ({ page }) => {
   await signedOut(page);
   await openOtherSolver(page, "5×5 Yau");
-  await page.getByRole("button", { name: "Trạng thái khối" }).click();
+  await pickInputSource(page, "Trạng thái khối");
   await expect(page.locator("[data-sticker]")).toHaveCount(150, { timeout: 60_000 });
 
   await page.getByRole("button", { name: "Tìm cách giải" }).click();
@@ -139,7 +140,7 @@ test("5×5 Yau: tô màu 150 nhãn dán, khối đã giải thì báo sẵn, sai
 test("6×6 Yau: tô màu 216 nhãn dán và nhận khối đã giải", async ({ page }) => {
   await signedOut(page);
   await openOtherSolver(page, "6×6 Yau");
-  await page.getByRole("button", { name: "Trạng thái khối" }).click();
+  await pickInputSource(page, "Trạng thái khối");
   await expect(page.locator("[data-sticker]")).toHaveCount(216, { timeout: 60_000 });
 
   await page.getByRole("button", { name: "Tìm cách giải" }).click();
@@ -154,7 +155,7 @@ test("6×6 Yau: tô màu 216 nhãn dán và nhận khối đã giải", async ({
 test("7×7 Hoya: tô màu 294 nhãn dán và nhận khối đã giải", async ({ page }) => {
   await signedOut(page);
   await openOtherSolver(page, "7×7 Hoya");
-  await page.getByRole("button", { name: "Trạng thái khối" }).click();
+  await pickInputSource(page, "Trạng thái khối");
   await expect(page.locator("[data-sticker]")).toHaveCount(294, { timeout: 60_000 });
 
   await page.getByRole("button", { name: "Tìm cách giải" }).click();

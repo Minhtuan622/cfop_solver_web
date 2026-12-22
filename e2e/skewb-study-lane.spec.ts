@@ -1,3 +1,4 @@
+import { pickView } from "./helpers/pickView";
 import { expect, test } from "@playwright/test";
 
 test("lane Skewb trong tab Học thêm: mở, nhóm, chọn case (Sarah Int + Adv)", async ({ page }) => {
@@ -18,6 +19,6 @@ test("lane Skewb trong tab Học thêm: mở, nhóm, chọn case (Sarah Int + Ad
   await page.getByRole("button", { name: /Xem công thức|Show algorithm/i }).click();
   await expect(page.locator("pre")).toContainText("R' F R F'");
 
-  await page.getByRole("button", { name: /Sarah Adv · 93/, exact: true }).click();
+  await pickView(page, /Sarah Adv · 93/);
   await expect(page.getByText("PiV", { exact: true }).first()).toBeVisible();
 });

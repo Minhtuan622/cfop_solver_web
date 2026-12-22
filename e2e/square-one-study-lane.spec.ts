@@ -1,3 +1,4 @@
+import { pickView } from "./helpers/pickView";
 import { expect, test } from "@playwright/test";
 
 test("lane Square-1 trong tab Học thêm: mở, nhóm, chọn case (CS + CP)", async ({ page }) => {
@@ -18,7 +19,7 @@ test("lane Square-1 trong tab Học thêm: mở, nhóm, chọn case (CS + CP)", 
   await page.getByRole("button", { name: /Xem công thức|Show algorithm/i }).click();
   await expect(page.locator("pre")).toContainText("(-2,0) / (1,2) / (-3,-3) /");
 
-  await page.getByRole("button", { name: "CP · 8", exact: true }).click();
+  await pickView(page, "CP · 8");
   await page.getByText("Top Adj", { exact: true }).first().click();
   await expect(page.locator("strong", { hasText: "Adj / Adj" })).toBeVisible();
 });
