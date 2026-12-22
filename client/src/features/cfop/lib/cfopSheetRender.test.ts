@@ -65,16 +65,3 @@ describe("drawSheetPage", () => {
     expect(SHEET_PER_PAGE).toBe(24);
   });
 });
-
-describe("f2lSlot", () => {
-  it("nhận đúng ô có góc tầng D chưa về chỗ", async () => {
-    const { f2lSlot } = await import("./cfopSheetRender");
-    const solved = "UUUUUUUUURRRRRRRRRFFFFFFFFFDDDDDDDDDLLLLLLLLLBBBBBBBBB";
-    expect(f2lSlot(solved)).toBe("FR");
-    const swap = (state: string, index: number, letter: string) => state.slice(0, index) + letter + state.slice(index + 1);
-    expect(f2lSlot(swap(solved, 29, "U"))).toBe("FR");
-    expect(f2lSlot(swap(solved, 35, "U"))).toBe("BR");
-    expect(f2lSlot(swap(solved, 33, "U"))).toBe("BL");
-    expect(f2lSlot(swap(solved, 27, "U"))).toBe("FL");
-  });
-});

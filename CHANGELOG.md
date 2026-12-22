@@ -497,3 +497,8 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 - Thông báo nổi dùng đúng màu của web (trước hiện nền trắng hoặc đen mặc định), nút Hoàn tác tròn theo màu chính.
 - Lịch ôn: mục tiêu mỗi ngày là một ô chọn thay cho hàng nút, và hiện đúng mục tiêu đang đặt.
 - Bảng công thức: nút In có biểu tượng máy in thay cho dấu tích.
+
+## Đợt 123 (#450, 22/12)
+- Sửa ảnh case F2L ở trang Ôn tập vẫn hiện bản cũ (máy giữ file hình đã lưu từ trước).
+- Mọi chỗ vẽ hình case (Ôn tập, Thư viện, phiên luyện, BLD) dùng chung một thành phần; hình OLLCP và PBL giờ giống nhau ở mọi nơi.
+- Bảng công thức để in: case F2L chỉ tô cặp cần ghép và phần đã xong, giống trên màn hình.
