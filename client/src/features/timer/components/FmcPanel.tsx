@@ -1,3 +1,4 @@
+import { ErrorNote } from "@/components/ui/ErrorNote";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
@@ -236,7 +237,7 @@ export function FmcPanel({
           </Button>
           <Button type="button" variant="primary" size="sm" onClick={next}>{t("timer.fmc.next")}</Button>
         </div>
-        {machine.status === "failed" && machine.scramble === outcome.scramble ? <p role="alert" className="mt-2 text-sm text-danger">{t("timer.fmc.machineFailed")}</p> : null}
+        {machine.status === "failed" && machine.scramble === outcome.scramble ? <ErrorNote className="mt-2">{t("timer.fmc.machineFailed")}</ErrorNote> : null}
         {machine.status === "done" && machine.scramble === outcome.scramble && machine.solution ? (
           <div className="mt-3 text-sm">
             <p className="font-medium text-ink">{t("timer.fmc.machineResult", { count: machine.moves ?? 0 })}</p>

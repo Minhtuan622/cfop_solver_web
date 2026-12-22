@@ -1,3 +1,4 @@
+import { ErrorNote } from "@/components/ui/ErrorNote";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Camera, Square } from "@/components/ui/Icon";
@@ -110,7 +111,7 @@ export function RecorderPanel({ onRecorded, onCancel }: { onRecorded: (blob: Blo
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  if (phase === "idle" && onCancel) return error ? <p role="alert" className="text-sm text-danger">{t(error === "denied" ? "video.recordDenied" : "video.recordUnsupported")}</p> : null;
+  if (phase === "idle" && onCancel) return error ? <ErrorNote>{t(error === "denied" ? "video.recordDenied" : "video.recordUnsupported")}</ErrorNote> : null;
   if (phase === "idle") {
     return (
       <div className="space-y-2">
@@ -119,9 +120,9 @@ export function RecorderPanel({ onRecorded, onCancel }: { onRecorded: (blob: Blo
           {t("video.record")}
         </Button>
         {error ? (
-          <p role="alert" className="text-sm text-danger">
+          <ErrorNote>
             {t(error === "denied" ? "video.recordDenied" : "video.recordUnsupported")}
-          </p>
+          </ErrorNote>
         ) : null}
       </div>
     );

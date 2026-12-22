@@ -1,3 +1,4 @@
+import { ErrorNote } from "@/components/ui/ErrorNote";
 import { FilePicker } from "@/components/common/FilePicker";
 import { copyText } from "@/lib/copyText";
 import { formatDate, formatNumber, localeOf } from "@/lib/locale";
@@ -750,7 +751,7 @@ export default function History() {
       <FilePicker ref={fileRef} accept="application/json,.json" label={t("history.importJson")} onFile={onImport} />
       <FilePicker ref={cstimerFileRef} accept="application/json,.json,.txt,text/plain" label={t("history.importCstimer")} onFile={onImportCstimer} />
       {importError ? (
-        <div className="mt-3 rounded-card bg-danger-soft px-4 py-3 text-sm text-ink">{importError}</div>
+        <ErrorNote boxed as="div" className="mt-3 rounded-card">{importError}</ErrorNote>
       ) : null}
       {cstimerMessage ? (
         <div className="mt-3 rounded-card bg-success-soft px-4 py-3 text-sm text-ink">{cstimerMessage}</div>

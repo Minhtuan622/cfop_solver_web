@@ -1,3 +1,4 @@
+import { ErrorNote } from "@/components/ui/ErrorNote";
 import { useEffect, useRef } from "react";
 import { PuzzleScramblePreview } from "@/components/common/PuzzleScramblePreview";
 import {
@@ -257,7 +258,7 @@ export function RoomRoundPanel({
   const submitNote = submitPaused ? (
     <p role="status" className="mb-0 mt-3 text-sm text-ink">{t("rooms.round.offline")}</p>
   ) : submitError ? (
-    <p role="alert" className="mb-0 mt-3 rounded-panel bg-danger-soft px-4 py-3 text-sm text-ink">{submitError}</p>
+    <ErrorNote boxed className="mb-0 mt-3">{submitError}</ErrorNote>
   ) : null;
   const draftBox = draft ? (
     <div className="rounded-card bg-surface px-6 py-8 text-center">

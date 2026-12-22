@@ -1,3 +1,4 @@
+import { ErrorNote } from "@/components/ui/ErrorNote";
 import { FilePicker } from "@/components/common/FilePicker";
 import { useRef, useState, type DragEvent } from "react";
 import { Button } from "@/components/ui/Button";
@@ -94,9 +95,9 @@ export function ChooseVideo({ onFile, onRecord, onYoutube }: Props) {
         </div>
       ) : null}
       {problem ? (
-        <p role="alert" className="text-center text-sm text-danger">
+        <ErrorNote className="text-center">
           {t(problem === "link" ? "video.youtubeInvalid" : "video.drop.notVideo")}
-        </p>
+        </ErrorNote>
       ) : null}
       <p className="text-center text-xs text-muted">{t("video.privacy")}</p>
     </div>

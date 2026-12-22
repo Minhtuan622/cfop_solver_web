@@ -1,3 +1,4 @@
+import { ErrorNote } from "@/components/ui/ErrorNote";
 import { FilePicker } from "@/components/common/FilePicker";
 import { copyText } from "@/lib/copyText";
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
@@ -251,9 +252,9 @@ export default function VideoAnalysis() {
       <div className="space-y-4">
         {playerNode}
         {videoError ? (
-          <p role="alert" className="text-sm text-danger">
+          <ErrorNote>
             {t(videoError === "long" ? "video.fileTooLong" : videoError === "youtube" ? "video.youtubeFailed" : "video.cannotPlay")}
-          </p>
+          </ErrorNote>
         ) : null}
 
         {reading ? (

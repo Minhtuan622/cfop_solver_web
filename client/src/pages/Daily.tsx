@@ -1,3 +1,4 @@
+import { ErrorNote } from "@/components/ui/ErrorNote";
 import { copyText } from "@/lib/copyText";
 import { formatSeconds } from "@/lib/formatShortSolveTime";
 import { useEffect, useRef, useState } from "react";
@@ -391,9 +392,9 @@ export default function Daily() {
               />
             )}
             {error ? (
-              <div role="alert" className="mt-3 rounded-panel bg-danger-soft px-4 py-3 text-sm text-ink">
+              <ErrorNote boxed as="div" className="mt-3">
                 {error}
-              </div>
+              </ErrorNote>
             ) : null}
     </>
   );

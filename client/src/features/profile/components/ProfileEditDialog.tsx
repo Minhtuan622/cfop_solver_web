@@ -1,3 +1,4 @@
+import { ErrorNote } from "@/components/ui/ErrorNote";
 import { FilePicker } from "@/components/common/FilePicker";
 import { Camera, Trash2 } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -109,7 +110,7 @@ export function ProfileEditDialog({
               </div>
               <span className="text-xs text-muted">{t(customAvatar ? "profile.avatar.helpCustom" : "profile.avatar.help")}</span>
               {pickError || (!source && avatar.error) ? (
-                <span role="alert" className="text-xs text-danger">{pickError || avatar.error}</span>
+                <ErrorNote as="span" className="text-xs">{pickError || avatar.error}</ErrorNote>
               ) : null}
             </div>
             <FilePicker ref={fileInput} accept="image/*" label={t("profile.avatar.change")} onFile={file => void pickFile(file)} />
@@ -151,9 +152,9 @@ export function ProfileEditDialog({
             <span className="mt-1.5 block text-xs font-normal text-muted">{t("profile.goalHelp")}</span>
           </label>
           {error ? (
-            <p role="alert" className="m-0 rounded-panel bg-danger-soft px-4 py-3 text-sm text-ink">
+            <ErrorNote boxed>
               {error}
-            </p>
+            </ErrorNote>
           ) : null}
         </form>
         <DialogFooter>

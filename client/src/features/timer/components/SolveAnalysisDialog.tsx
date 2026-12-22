@@ -1,3 +1,4 @@
+import { ErrorNote } from "@/components/ui/ErrorNote";
 import { formatSeconds } from "@/lib/formatShortSolveTime";
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { Link } from "wouter";
@@ -394,9 +395,9 @@ export function SolveAnalysisDialog({
                           : t("analysis.compare")}
                       </Button>
                       {comparison.status === "error" ? (
-                        <p role="alert" className="mt-2 mb-0 text-sm text-danger">
+                        <ErrorNote className="mt-2 mb-0">
                           {t("analysis.compareFailed")}
-                        </p>
+                        </ErrorNote>
                       ) : null}
                     </>
                   )}

@@ -1,3 +1,4 @@
+import { ErrorNote } from "@/components/ui/ErrorNote";
 import { useEffect, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/FormControls";
@@ -64,9 +65,9 @@ export function ProfilePasswordDialog({
             />
           </label>
           {error ? (
-            <p role="alert" className="m-0 rounded-panel bg-danger-soft px-4 py-3 text-sm text-ink">
+            <ErrorNote boxed>
               {error}
-            </p>
+            </ErrorNote>
           ) : null}
         </form>
         <DialogFooter>
