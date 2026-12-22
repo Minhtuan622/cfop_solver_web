@@ -32,7 +32,7 @@ export function writeRecentStates(states: RecentCubeState[]) {
 }
 
 export function recentStateLabel(language: Language, savedAt: Date) {
-  return `State · ${new Intl.DateTimeFormat(language === "vi" ? "vi-VN" : "en-US", {
+  return `${language === "vi" ? "Khối" : "Cube"} · ${new Intl.DateTimeFormat(language === "vi" ? "vi-VN" : "en-US", {
     day: "2-digit",
     month: "short",
     hour: "2-digit",

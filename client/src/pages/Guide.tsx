@@ -2,6 +2,7 @@ import { Redirect, useRoute } from "wouter";
 import {
   BarChart3,
   BookOpenCheck,
+  Calendar3,
   CircleHelp,
   Globe,
   PersonCircle,
@@ -43,6 +44,7 @@ export const GUIDE_GROUPS: readonly Group[] = [
     icon: Swords,
     sections: [
       { id: "rooms", icon: Swords },
+      { id: "daily", icon: Calendar3 },
       { id: "rankings", icon: Trophy },
     ],
   },

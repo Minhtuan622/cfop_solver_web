@@ -40,7 +40,7 @@ export function CompetitionLeaderboardFilters({
       <Select
         id={`${idPrefix}-event`}
         aria-label={t("competition.filter.eventLabel")}
-        className="sm:w-44"
+        className="sm:w-56"
         value={eventId}
         onChange={event => onEventChange(event.target.value as TimerEventId | "all")}
       >

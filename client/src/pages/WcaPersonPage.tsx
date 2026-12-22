@@ -1,6 +1,6 @@
 import { Link, useRoute } from "wouter";
 import { buttonClass } from "@/components/ui/Button";
-import { ExternalLink, PersonCircle } from "@/components/ui/Icon";
+import { ExternalLink } from "@/components/ui/Icon";
 import { PageHeader, SkeletonList, StatusFeedback, pageContainerClass } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
@@ -49,13 +49,12 @@ export default function WcaPersonPage() {
       ) : null}
       {person ? (
         <div className="flex flex-col gap-6">
-          <div className="flex items-center gap-4 max-sm:hidden">
-            {person.avatarUrl ? (
-              <img src={person.avatarUrl} alt={person.name} className="h-16 w-16 rounded-full object-cover" referrerPolicy="no-referrer" />
-            ) : (
-              <PersonCircle className="text-6xl text-muted" aria-hidden="true" />
-            )}
-          </div>
+          {person.avatarUrl ? (
+            <img src={person.avatarUrl} alt={person.name} className="mx-auto h-20 w-20 rounded-full object-cover max-sm:hidden" referrerPolicy="no-referrer" />
+          ) : null}
+          <p className="m-0 -mt-4 text-center text-sm text-muted sm:hidden">
+            {person.wcaId} · {flagEmoji(person.countryIso2)} {person.countryName}
+          </p>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-6 max-sm:hidden">
             <Stat label={t("wcax.person.competitions")} value={person.competitionCount} />
             <Stat label={t("wcax.person.solves")} value={person.totalSolves} />

@@ -11,7 +11,6 @@ import {
   Trophy,
 } from "@/components/ui/Icon";
 import {
-  EmptyState,
   Field,
   PageHeader,
   SectionCard,
@@ -441,22 +440,6 @@ export default function WcaComparePage() {
         </div>
       </section>
 
-      {!ready ? (
-        <EmptyState
-          icon={<Swords aria-hidden="true" />}
-          title={t("wcax.compare.empty")}
-          description={t("wcax.compare.emptyHint")}
-          action={
-            <Link
-              href="/wca?tab=rankings"
-              className={buttonClass("secondary", "md")}
-            >
-              <Search className="text-sm" aria-hidden="true" />
-              {t("wcax.compare.findIds")}
-            </Link>
-          }
-        />
-      ) : null}
 
       {ready && query.isLoading ? (
         <div className="flex flex-col gap-6" role="status" aria-label={t("wcax.loading")}>

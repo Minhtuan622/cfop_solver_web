@@ -37,7 +37,7 @@ describe("DonateQrPanel", () => {
     const image = screen.getByRole("img", { name: "Mã QR ủng hộ: Ngân hàng" });
     expect(image.getAttribute("src")).toBe("/donate/bank.png");
     expect(screen.getByText("Nguyễn Văn A · Vietcombank")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Tải ảnh QR" }).getAttribute("href")).toBe("/donate/bank.png");
+    expect(screen.getByRole("link", { name: "Tải QR" }).getAttribute("href")).toBe("/donate/bank.png");
     expect(screen.queryByRole("combobox")).toBeNull();
   });
 
@@ -45,11 +45,11 @@ describe("DonateQrPanel", () => {
     const user = userEvent.setup();
     renderPanel(ITEMS);
     expect(screen.getByRole("combobox").textContent).toContain("Ngân hàng");
-    expect(screen.getByRole("button", { name: "Sao chép số tài khoản" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Chép số" })).toBeTruthy();
 
     pickOption(/.*/, "MoMo");
     expect(screen.getByRole("img", { name: "Mã QR ủng hộ: MoMo" }).getAttribute("src")).toBe("/donate/momo.png");
-    expect(screen.queryByRole("button", { name: "Sao chép số tài khoản" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Chép số" })).toBeNull();
   });
 
   it("sao chép số tài khoản vào clipboard và báo đã sao chép", async () => {
@@ -57,7 +57,7 @@ describe("DonateQrPanel", () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     renderPanel(ITEMS.slice(0, 1));
     Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
-    await user.click(screen.getByRole("button", { name: "Sao chép số tài khoản" }));
+    await user.click(screen.getByRole("button", { name: "Chép số" }));
     expect(writeText).toHaveBeenCalledWith("0123456789");
     expect(await screen.findByText("Đã sao chép")).toBeTruthy();
   });
