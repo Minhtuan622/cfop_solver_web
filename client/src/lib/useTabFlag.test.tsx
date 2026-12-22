@@ -21,6 +21,16 @@ describe("useTabFlag", () => {
     expect(document.title).toBe("Phòng");
   });
 
+  it("báo cả lượt đầu khi phòng đang chờ, không báo lúc mới tải xong", () => {
+    document.title = "Phòng";
+    const { rerender } = renderHook(({ round }) => useTabFlag(round, "Lượt mới"), { initialProps: { round: undefined as number | null | undefined } });
+    setHidden(true);
+    rerender({ round: null });
+    expect(document.title).toBe("Phòng");
+    rerender({ round: 1 });
+    expect(document.title).toBe("● Lượt mới · Phòng");
+  });
+
   it("không làm gì khi đang nhìn tab", () => {
     document.title = "Phòng";
     const { rerender } = renderHook(({ round }) => useTabFlag(round, "Lượt mới"), { initialProps: { round: 1 } });

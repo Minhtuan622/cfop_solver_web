@@ -218,7 +218,7 @@ export default function Rooms() {
         penalty: late.penalty,
       });
   }, [code, activeRoundId, accountIdForDraft]);
-  useTabFlag(activeRoundId, t("rooms.round.newRound"));
+  useTabFlag(roomQuery.data ? (activeRoundId ?? null) : undefined, t("rooms.round.newRound"));
   useEffect(() => {
     setMultiBlindSolved(0);
   }, [roomQuery.data?.activeRound?.id]);
