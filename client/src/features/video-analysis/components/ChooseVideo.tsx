@@ -1,3 +1,4 @@
+import { FilePicker } from "@/components/common/FilePicker";
 import { useRef, useState, type DragEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/FormControls";
@@ -74,7 +75,7 @@ export function ChooseVideo({ onFile, onRecord, onYoutube }: Props) {
             {t("video.drop.link")}
           </Button>
         </div>
-        <input ref={input} type="file" accept="video/*" className="hidden" data-testid="video-file" onChange={event => { take(event.target.files?.[0]); event.target.value = ""; }} />
+        <FilePicker ref={input} accept="video/*" label={t("video.drop.pick")} data-testid="video-file" onFile={take} />
       </div>
       {linkOpen ? (
         <div className="mx-auto flex max-w-xl gap-2">
