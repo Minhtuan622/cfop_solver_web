@@ -582,3 +582,6 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 ## Đợt 144 (22/12)
 
 - Nhãn trạng thái (đang diễn ra, đã huỷ, mới, đã thuộc, phạt…) và ô số liệu ở hồ sơ WCA, phân tích video dùng chung một component, cùng một cỡ ở mọi trang.
+
+## Đợt 155 (22/12)
+- Hoa văn: xem hết các bước vẫn bấm Phát được để xem lại từ đầu.
