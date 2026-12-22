@@ -706,3 +706,5 @@ Soát lỗi Safari trên iPhone bằng cách đọc mã (chưa thử trên Safar
 - Pyraminx: thay công thức của một case L4E bị trùng với case bên cạnh.
 - 4×4: mô phỏng 3D của hai case parity CwO, CcwO quay đúng lát giữa.
 - Thêm kiểm thử chạy mọi công thức trên khối mô hình và vẽ lại mọi hình có sẵn để so, công thức hay hình sai sẽ bị chặn.
+- 1LLL: gộp 52 công thức trùng case (còn 1.111 case), công thức kia thành công thức khác của case đó; tiến độ đã lưu tự chuyển theo.
+- Skewb: trang công thức và trang luyện có dòng giải thích ký hiệu Sarah.

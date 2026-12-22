@@ -287,6 +287,10 @@ export const studyWords: Dictionary = {
     "{count} trường hợp Sarah Advanced (16 nhóm)",
     "{count} Sarah Advanced cases (16 subsets)",
   ],
+  "skewb.notation": [
+    "Ký hiệu Sarah: R xoay góc trên–trước–phải, F xoay góc trên–trước–trái, theo chiều kim đồng hồ khi nhìn thẳng vào góc; thêm ' là ngược lại. y, z là xoay cả khối. Đồng hồ nhận scramble đã đổi sang ký hiệu WCA.",
+    "Sarah notation: R turns the up–front–right corner, F the up–front–left corner, clockwise looking at that corner; ' reverses it. y and z rotate the whole cube. The timer receives the scramble converted to WCA notation.",
+  ],
   "skewb.catalogTitle": ["Danh mục Skewb", "Skewb catalog"],
 
   "sq1.caseLabel": ["Trường hợp Square-1 đang học", "Active Square-1 case"],
