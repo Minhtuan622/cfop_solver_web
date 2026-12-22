@@ -651,6 +651,7 @@ Khi làm đợt mới, thêm các dòng của đợt đó vào cuối file này 
 
 ## Đợt 170 (22/12)
 
+- Bấm giờ: đăng nhập trên máy mới thì lượt và phiên đã đồng bộ hiện ngay, không cần tải lại.
 - Bấm giờ: đổi loại Rubik bằng chuột rồi bấm phím cách thì đồng hồ chạy, ô chọn không còn bật ra làm mất lượt.
 - Bấm giờ: chọn hay tạo phiên trong Tùy chọn xong thì bảng tự đóng.
 - Bấm giờ: rời trang hay tải lại vẫn giữ scramble đang giải.

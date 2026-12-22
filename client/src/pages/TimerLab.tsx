@@ -106,6 +106,7 @@ import { TypedTimeForm } from "@/features/timer/components/TypedTimeForm";
 import { nextAverageRange } from "@/features/timer/lib/ao5Target";
 import { ScramblePicker } from "@/features/timer/components/ScramblePicker";
 import { readPendingScramble, writePendingScramble } from "@/features/timer/lib/pendingScramble";
+import { useCloudStateVersion } from "@/lib/useCloudStateVersion";
 import { useScrambleHistory } from "@/features/timer/lib/useScrambleHistory";
 import { useSolveReplay } from "@/features/timer/lib/useSolveReplay";
 // Đường dẫn cụ thể, không qua barrel: barrel history kéo theo biểu đồ recharts vào trang Bấm giờ.
@@ -188,6 +189,13 @@ export default function TimerLab() {
     readSolveHistory()
   );
   const [allSessions, setAllSessions] = useState(() => readSessions());
+  // Lượt và phiên trên cloud về sau khi trang đã mở (vừa đăng nhập trên máy mới) thì đọc lại ngay.
+  const cloudVersion = useCloudStateVersion();
+  useEffect(() => {
+    if (cloudVersion === 0) return;
+    setEntries(readSolveHistory().slice(0, SOLVE_HISTORY_LIMIT));
+    setAllSessions(readSessions());
+  }, [cloudVersion]);
   const [sessionId, setSessionId] = useState(() =>
     readStoredValue(`cfop-timer-session-${normalizeTimerEventId(readStoredValue("cfop-timer-event"))}`) ?? DEFAULT_SESSION_ID
   );
