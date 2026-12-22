@@ -3,13 +3,13 @@ import { ChevronUp, ListUl } from "@/components/ui/Icon";
 import { PanelHeader, RoundButton, Surface } from "@/components/ui/DesignSystem";
 import { useLanguage } from "@/contexts/LanguageContext";
 
-export function SolverSolutionSidebar({ children }: { children?: ReactNode }) {
+export function SolverSolutionSidebar({ children, wide = false }: { children?: ReactNode; wide?: boolean }) {
   const { t } = useLanguage();
   const [solutionOpen, setSolutionOpen] = useState(true);
   // Chưa có lời giải thì không chiếm chỗ bằng một thẻ trống.
   if (!children) return null;
   return (
-    <aside className="col-span-12 xl:col-span-4">
+    <aside className={wide ? "col-span-12" : "col-span-12 xl:col-span-4"}>
       <Surface
         className="p-4 lg:p-6 xl:sticky desk:!top-2"
         style={{ top: "6rem" }}

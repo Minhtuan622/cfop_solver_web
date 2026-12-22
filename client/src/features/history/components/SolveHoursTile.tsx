@@ -14,7 +14,7 @@ export function SolveHoursTile({ entries, className }: { entries: SolveHistoryEn
   const fastestMean = hours.fastest === null ? null : hours.buckets[hours.fastest].mean;
   return (
     <section aria-label={t("history.hours.title")} className={cn("flex min-w-0 flex-col rounded-card bg-surface p-5 sm:p-6", className)}>
-      <p className="m-0 text-xs font-semibold text-muted">{t("history.hours.title")}</p>
+      <p data-tile-title className="m-0 text-xs font-semibold text-muted">{t("history.hours.title")}</p>
       {hours.busiest === null ? (
         <p className="m-0 mt-2 text-sm text-muted">{t("history.hours.empty")}</p>
       ) : (
