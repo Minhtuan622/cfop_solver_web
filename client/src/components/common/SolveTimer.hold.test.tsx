@@ -48,4 +48,18 @@ describe("SolveTimer hold to start and stop with any key", () => {
     expect(onComplete).toHaveBeenCalledTimes(1);
     expect(onComplete.mock.calls[0][0].elapsedMs).toBeGreaterThanOrEqual(5_000);
   });
+
+  it("ignores window-switching keys and gives DNF on Escape even from a focused button", () => {
+    const view = mount(0);
+    press("Space");
+    release("Space");
+    fireEvent.keyDown(window, { code: "AltLeft", key: "Alt", altKey: true });
+    fireEvent.keyDown(window, { code: "Tab", key: "Tab" });
+    expect(onComplete).not.toHaveBeenCalled();
+    const button = document.createElement("button");
+    view.container.appendChild(button);
+    fireEvent.keyDown(button, { code: "Escape", key: "Escape" });
+    expect(onComplete).toHaveBeenCalledTimes(1);
+    expect(onComplete.mock.calls[0][0].automaticPenalty).toBe("DNF");
+  });
 });
