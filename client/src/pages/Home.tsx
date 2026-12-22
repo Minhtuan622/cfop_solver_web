@@ -1030,9 +1030,11 @@ export default function Home() {
             }
           />
 
-          {mode === "state" && !hasResult && !bldResult ? null : (
+          {/* Tô màu thì chưa có gì để diễn cho tới khi giải được; ghi nhớ BLD từ khối tô màu không có phát lại. */}
+          {mode === "state" && !hasResult && !puzzleResult ? null : (
           <div>
             <SolverSolutionPanel
+              emptyHint={solverKind === "bld" ? t("home.bldPrompt") : undefined}
               view="3d"
               onViewChange={() => undefined}
               hideViewSwitch
