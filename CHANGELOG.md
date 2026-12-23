@@ -777,3 +777,8 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Bấm giờ: bảng Phân tích là một bảng số gọn (Single, Ao5 đến Ao100; hiện tại và tốt nhất).
 - Bấm giờ trên điện thoại: hộp Chỉnh sửa lượt gọn hơn, thời gian và phạt nằm cạnh nhau.
 - Kiểm bộ giải bằng 17.600 lượt giải ngẫu nhiên, chấm trên mô hình khối riêng: không lượt nào giải sai.
+
+## Đợt 182 (23/12)
+
+- Trình duyệt chặn lưu dữ liệu (chặn cookie) thì trước đây cả web trắng tinh. Nay web chạy bình thường, trang Bấm giờ báo rõ là các lượt giải sẽ mất khi đóng trang.
+- Bấm giờ cho người mới: điện thoại thấp vẫn hiện cách chạm để bắt đầu khi chưa có lượt nào, và lúc đang quan sát có dòng nói cần làm gì tiếp.

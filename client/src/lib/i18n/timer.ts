@@ -99,6 +99,10 @@ export const timerWords: Dictionary = {
   "timer.splitTimes": ["THỜI GIAN GIAI ĐOẠN", "PHASE SPLITS"],
   "timer.recordTitle": ["KỶ LỤC MỚI", "NEW PERSONAL RECORD"],
   "timer.newScore": ["ĐIỂM MỚI", "NEW SCORE"],
+  "timer.storageBlocked": [
+    "Trình duyệt đang chặn lưu dữ liệu. Vẫn bấm giờ được, nhưng đóng hoặc tải lại trang là mất các lượt giải.",
+    "Your browser is blocking site storage. You can still time solves, but they are lost when you close or reload the page.",
+  ],
   "timer.bestScore": ["ĐIỂM CAO NHẤT", "BEST SCORE"],
 
   "timer.analyticsTitle": ["Phân tích", "Analytics"],
