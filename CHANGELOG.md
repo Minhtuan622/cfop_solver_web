@@ -743,3 +743,11 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Thêm kiểm thử chạy mọi công thức trên khối mô hình và vẽ lại mọi hình có sẵn để so, công thức hay hình sai sẽ bị chặn.
 - 1LLL: gộp 52 công thức trùng case (còn 1.111 case), công thức kia thành công thức khác của case đó; tiến độ đã lưu tự chuyển theo.
 - Skewb: trang công thức và trang luyện có dòng giải thích ký hiệu Sarah.
+
+## Đợt 179 (23/12)
+
+- Thư viện công thức: bộ đang xem không có case cần tìm thì chỉ luôn sang bộ có, giữ nguyên từ đang gõ.
+- Xem công thức lúc luyện có nhãn "Công thức giải", không lẫn với scramble.
+- Đồng hồ hiện đúng số được lưu (trước đây có lúc lệch 0,01 giây).
+- Điện thoại, trang Luyện: hai nút 3D/2D và Xem công thức chuyển xuống dưới đồng hồ, nút Bắt đầu không còn bị thanh dưới che.
+- Gợi ý "có ở bộ khác" tìm được cả mã case cũ đã gộp và công thức CFOP bạn đã tự đổi.
