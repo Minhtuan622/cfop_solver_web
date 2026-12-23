@@ -44,7 +44,9 @@ type Props = {
   onRetryMyRooms?: () => void;
   onCreate: () => void;
   onJoin: () => void;
-  error: string;
+  /** Lỗi hiện ngay dưới form vừa bấm, không để trôi xuống cuối trang. */
+  joinError?: string;
+  createError?: string;
 };
 
 const MY_ROOMS_SHOWN = 5;
@@ -71,7 +73,8 @@ export function RoomLobby({
   onRetryMyRooms,
   onCreate,
   onJoin,
-  error,
+  joinError,
+  createError,
 }: Props) {
   const { language, t } = useLanguage();
   // Trên điện thoại, form tạo phòng gấp lại sau một nút để màn này nằm gọn.
@@ -109,6 +112,7 @@ export function RoomLobby({
               {t("rooms.lobby.join")}
             </PendingButton>
           </form>
+          {joinError ? <ErrorNote boxed as="div" className="mt-3">{joinError}</ErrorNote> : null}
         </section>
         <div className="flex flex-col gap-5 max-lg:contents lg:col-span-7 lg:row-span-2">
         <section className="rounded-card bg-surface p-5 sm:p-7 max-lg:order-3 max-sm:py-4">
@@ -224,6 +228,7 @@ export function RoomLobby({
             <PendingButton variant="soft" size="md" className="mt-4" pending={createPending}>
               {t("rooms.lobby.create")}
             </PendingButton>
+            {createError ? <ErrorNote boxed as="div" className="mt-3">{createError}</ErrorNote> : null}
           </form>
         </section>
         <LeaderboardTeaser className="max-sm:hidden max-lg:order-4" />
@@ -288,8 +293,6 @@ export function RoomLobby({
           <EmptyState compact title={t("rooms.lobby.emptyTitle")} description={t("rooms.lobby.emptyDetail")} />
         )}
       </section>
-
-      {error ? <ErrorNote boxed as="div" className="max-lg:order-4 lg:col-span-12">{error}</ErrorNote> : null}
     </div>
   );
 }

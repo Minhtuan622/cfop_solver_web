@@ -14,7 +14,7 @@ vi.mock("@/features/rooms", async importOriginal => ({
   useRoomEvents: () => undefined,
 }));
 
-const idle = { mutate: vi.fn(), isPending: false };
+const idle = { mutate: vi.fn(), reset: vi.fn(), isPending: false };
 const submit = vi.hoisted(() => ({ mutate: vi.fn(), isPending: false }));
 const roomState = {
   room: { id: 1, code: "ABCD", name: "Phòng thử", eventId: "333", format: "ao5", status: "open", currentRound: 0, multiBlindCubes: null },
@@ -37,6 +37,7 @@ vi.mock("@/lib/trpc", async () =>
   (await import("@/test/trpcMock")).trpcModule({
     cfopAccount: { me: { useQuery: () => ({ data: { id: 1 } }) } },
     competition: {
+      preview: { useQuery: () => ({ data: undefined }) },
       state: { useQuery: () => ({ data: roomState, isLoading: false }) },
       listMine: { useQuery: () => ({ data: [] }) },
       ...Object.fromEntries(
