@@ -79,7 +79,7 @@ export function CubeFaceNav({
                     <span
                       className={cn(
                         // Mặt khối hẹp (máy tính bảng ngang) thì ô không đủ cao cho dòng phụ.
-                        "mt-1 text-[min(0.75rem,3.4cqw)] font-semibold sm:line-clamp-2 sm:text-[min(0.875rem,2.8cqw)] short:!hidden @max-[34rem]:!hidden",
+                        "cfop-tile-detail mt-1 text-[min(0.75rem,3.4cqw)] font-semibold sm:line-clamp-2 sm:text-[min(0.875rem,2.8cqw)] short:!hidden @max-[34rem]:!hidden",
                         center && !big ? "line-clamp-2 max-sm:hidden" : "hidden"
                       )}
                     >

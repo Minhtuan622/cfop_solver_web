@@ -433,3 +433,10 @@
 [data-style="stackmat"] button[aria-pressed="true"] > span[aria-hidden="true"].rounded-full {
   background-color: var(--canvas) !important;
 }
+
+/* Chữ đơn cách rộng hơn hẳn: lưới ô cỡ vừa không đủ chỗ cho dòng phụ dưới tên hai dòng. */
+@container (max-width: 40rem) {
+  [data-style="stackmat"] .cfop-cube-tiles .cfop-tile-detail {
+    display: none;
+  }
+}
