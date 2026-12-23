@@ -233,6 +233,16 @@ export const infoWords: Dictionary = {
     "Xoay khối bằng bàn phím hoặc nút trên màn hình. Chơi tự do, giải có giờ hoặc xếp hoa văn; đổi chế độ và loại khối (2×2, 3×3, 4×4) bằng nút Tùy chọn.",
     "Turn the cube with the keyboard or on-screen buttons. Free play, timed solves or patterns; switch mode and puzzle (2×2, 3×3, 4×4) with the Options button.",
   ],
+  "guide.video.title": ["Phân tích video", "Video analysis"],
+  "guide.video.body": [
+    "Thả video một lượt giải 3×3 vào trang Phân tích video, app đọc ra từng nước xoay để bạn xem lại, lưu vào lịch sử và so với bộ giải.",
+    "Drop a video of a 3×3 solve on the Video analysis page and the app reads out the moves, so you can review them, save them to your history and compare them with the solver.",
+  ],
+  "guide.community.title": ["Cộng đồng", "Community"],
+  "guide.community.body": [
+    "Đăng bài và khoe lượt giải trên Bảng tin, tìm người chơi ở Khám phá, kết bạn, nhắn tin và lập nhóm để xếp hạng với nhau. Cần đăng nhập để đăng bài và kết bạn.",
+    "Post and share solves on the Feed, find players under Explore, add friends, send messages and set up groups with their own rankings. Sign in to post and add friends.",
+  ],
   "guide.rooms.title": ["Phòng thi đấu", "Rooms"],
   "guide.rooms.body": [
     "Tạo hoặc vào phòng thi đấu bằng mã phòng để giải cùng bạn bè. Cần đăng nhập tài khoản.",
@@ -240,8 +250,8 @@ export const infoWords: Dictionary = {
   ],
   "guide.daily.title": ["Thử thách ngày", "Daily challenge"],
   "guide.daily.body": [
-    "Mỗi ngày mọi người giải chung một scramble, mỗi nội dung một lượt. Trang có bảng xếp hạng trong ngày và chuỗi ngày bạn đã giải liên tiếp.",
-    "Everyone solves the same scramble each day, one attempt per event. The page shows the day's leaderboard and your streak of consecutive days.",
+    "Mỗi ngày mọi người giải chung một scramble, mỗi nội dung một lượt, bài mới lúc 0 giờ Việt Nam. Bảng xếp hạng xem theo ngày hoặc tuần, của mọi người, bạn bè hoặc nhóm, và xem lại được 7 ngày trước. Trang cũng giữ chuỗi ngày bạn đã giải liên tiếp.",
+    "Everyone solves the same scramble each day, one attempt per event, with a new one at midnight Vietnam time. The leaderboard shows the day or the week, for everyone, your friends or a group, and the past 7 days. The page also keeps your streak of consecutive days.",
   ],
   "guide.rankings.title": ["Xếp hạng", "Rankings"],
   "guide.rankings.body": [
@@ -255,8 +265,8 @@ export const infoWords: Dictionary = {
   ],
   "guide.settings.title": ["Cài đặt", "Settings"],
   "guide.settings.body": [
-    "Đổi ngôn ngữ, giao diện sáng/tối và màu sắc, độ sâu tìm kiếm của bộ giải, tùy chọn bấm giờ và mục tiêu học. Mọi thay đổi được lưu tự động.",
-    "Change the language, light/dark theme and colours, the solver search depth, timer options and study goals. Changes save automatically.",
+    "Đổi ngôn ngữ, giao diện sáng/tối và màu sắc, độ sâu tìm kiếm của bộ giải, tùy chọn bấm giờ và mục tiêu học. Mục Giao diện còn có Phong cách: chọn một trong năm kiểu màu, phông chữ và góc bo. Mọi thay đổi được lưu tự động.",
+    "Change the language, light/dark theme and colours, the solver search depth, timer options and study goals. Under Appearance, Style offers five looks, each with its own colours, font and corners. Changes save automatically.",
   ],
   "guide.account.title": ["Tài khoản và đồng bộ", "Account and sync"],
   "guide.account.body": [

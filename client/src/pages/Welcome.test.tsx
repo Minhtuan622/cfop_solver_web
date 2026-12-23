@@ -7,9 +7,12 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import Welcome from "./Welcome";
 
+const dailyEvents: { mine: object | null }[] = [];
+
 vi.mock("@/lib/trpc", () => ({
   useTRPC: () => ({
     cfopAccount: { me: { queryOptions: () => ({ queryKey: ["me"], queryFn: async () => null }) } },
+    daily: { today: { queryOptions: () => ({ queryKey: ["daily"], queryFn: async () => ({ events: dailyEvents }) }) } },
   }),
 }));
 
@@ -45,6 +48,13 @@ describe("trang chủ", () => {
     expect(screen.getByRole("link", { name: /Bắt đầu học/ }).getAttribute("href")).toBe("/learn");
     expect(screen.getByRole("link", { name: /Giải khối/ }).getAttribute("href")).toBe("/learn/solve");
     for (const phase of ["Cross", "F2L", "OLL", "PLL"]) expect(screen.getByText(phase)).toBeTruthy();
+  });
+
+  it("ô Hằng ngày cho biết hôm nay đã giải", async () => {
+    dailyEvents.push({ mine: {} });
+    renderWelcome();
+    expect(await screen.findByRole("link", { name: /Hôm nay đã giải/ })).toBeTruthy();
+    dailyEvents.length = 0;
   });
 
   it("nhớ lựa chọn 'muốn nhanh hơn' và đưa Bấm giờ vào ô giữa", () => {

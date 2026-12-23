@@ -60,6 +60,14 @@ export const bugReportWords: Dictionary = {
     "Thích theo dõi công khai thì chọn \"Gửi trên GitHub\" để mở một issue đã điền sẵn.",
     "Prefer to follow it in public? \"Send on GitHub\" opens a pre-filled issue.",
   ],
+  "report.how.github.2": [
+    "Bấm \"Gửi báo lỗi trên GitHub\" để mở một issue đã điền sẵn, cần có tài khoản GitHub.",
+    "Press \"Send on GitHub\" to open a pre-filled issue; you need a GitHub account.",
+  ],
+  "report.how.github.3": [
+    "Không dùng GitHub thì bấm \"Sao chép nội dung\" rồi gửi qua trang Liên hệ.",
+    "No GitHub account? Press \"Copy text\" and send it through the Contact page.",
+  ],
   "report.tips.title": ["Mẹo để báo lỗi hiệu quả", "Tips for a useful report"],
   "report.tips.1": ["Mỗi lỗi một báo cáo riêng.", "One bug per report."],
   "report.tips.2": ["Ghi rõ scramble hoặc dữ liệu đã nhập nếu lỗi liên quan tới bộ giải.", "Include the scramble or input if the bug involves the solver."],

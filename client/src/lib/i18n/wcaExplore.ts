@@ -12,7 +12,7 @@ export const wcaExploreWords: Dictionary = {
   "wcax.layout.tabs": ["Các tab (kéo để đổi thứ tự)", "Tabs (drag to reorder)"],
   "wcax.layout.sidebar": ["Cột bên phải (ban tổ chức, liên kết)", "Right column (organizers, links)"],
   "wcax.event": ["Nội dung thi đấu", "Event"],
-  "wcax.rows": ["{count} dòng", "{count} rows"],
+  "wcax.rows": ["{count} người", "{count} competitors"],
 
   "wcax.section.info": ["Thông tin", "Info"],
   "wcax.phase.finished": ["Đã kết thúc", "Finished"],

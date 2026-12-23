@@ -21,9 +21,9 @@ import {
 export const statsProcedures = {
   leaderboard: publicProcedure
     .input(leaderboardInput)
-    .query(async ({ input }) => {
+    .query(async ({ input, ctx }) => {
       const eventId = input.eventId ?? null;
-      return leaderboardCache.getOrSet(
+      const board = await leaderboardCache.getOrSet(
         cacheKey(["leaderboard", input.period, eventId]),
         async () => {
           const { startAt, endAt } = leaderboardRange(input.period);
@@ -37,10 +37,17 @@ export const statsProcedures = {
             eventId,
             startAt,
             endAt,
-            players: buildCompetitionLeaderboard(results).slice(0, 50),
+            players: buildCompetitionLeaderboard(results),
           };
         }
       );
+      const viewerId = ctx.cfopAccount?.id;
+      return {
+        ...board,
+        players: board.players.slice(0, 50),
+        /** Dòng của người đang xem, kể cả khi đứng ngoài 50 dòng đầu. */
+        mine: board.players.find(player => player.accountId === viewerId) ?? null,
+      };
     }),
   playerHistory: publicProcedure
     .input(z.object({ accountId: z.number().int().positive() }))

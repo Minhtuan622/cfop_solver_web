@@ -7,6 +7,7 @@ import {
   Bug,
   Calendar3,
   Camera,
+  Check,
   GraduationCap,
   Globe,
   History,
@@ -64,6 +65,8 @@ export default function Welcome() {
   const { t, language } = useLanguage();
   const trpc = useTRPC();
   const account = useQuery(trpc.cfopAccount.me.queryOptions(undefined, { retry: false, staleTime: 30_000 }));
+  const daily = useQuery(trpc.daily.today.queryOptions(undefined, { retry: false, staleTime: 60_000 }));
+  const dailyDone = Boolean(daily.data?.events.some(event => event.mine));
   const [, navigate] = useLocation();
   const [experience, setExperience] = useState<Experience | null>(readExperience);
   const choose = (value: Experience) => {
@@ -124,7 +127,7 @@ export default function Welcome() {
     corner,
     { href: "/learn", title: t("learn.tabs.path"), detail: t("welcome.tile.lessons", { done: learn.done, total: learn.total }), tone: "white", icon: GraduationCap },
     { href: "/learn/solve", title: t("learn.tabs.solve"), detail: t("welcome.tile.solve"), tone: "green", icon: Puzzle },
-    { href: "/daily", title: t("nav.daily"), detail: t("welcome.tile.daily"), tone: "blue", icon: Calendar3 },
+    { href: "/daily", title: t("nav.daily"), detail: t(dailyDone ? "welcome.tile.dailyDone" : "welcome.tile.daily"), tone: "blue", icon: dailyDone ? Check : Calendar3 },
     center,
     { href: "/learn/review", title: t("learn.tabs.review"), detail: t("welcome.tile.review"), tone: "yellow", icon: BookOpenCheck },
     { href: "/rooms", title: t("nav.rooms"), detail: t("welcome.tile.rooms"), tone: "green", icon: Swords },

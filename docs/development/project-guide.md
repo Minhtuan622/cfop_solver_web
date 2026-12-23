@@ -460,6 +460,10 @@ Hệ quả trực tiếp lên hạn mức tần suất:
 
 Vì vậy khi triển khai sau reverse proxy, **luôn đặt `TRUST_PROXY=1`**.
 
+Nếu có **hai lớp** (CDN rồi tới bộ định tuyến, ví dụ Railway bật CDN) thì `X-Forwarded-For` là `khách, CDN`; đặt
+`TRUST_PROXY=2` để lấy địa chỉ của khách. Giá trị này chỉ an toàn khi lớp ngoài cùng bỏ `X-Forwarded-For` do khách tự
+gửi trên đường không qua CDN; hạn mức theo email (đăng nhập, đăng ký) không phụ thuộc địa chỉ.
+
 ### 5.6. Bảng biến môi trường
 
 Danh sách đủ các biến mà mã nguồn đọc. Mẫu có sẵn ở `.env.example`.
