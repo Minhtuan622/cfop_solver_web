@@ -39,7 +39,7 @@ export function CubeFaceNav({
   const big = size === 4;
   const centerIndex = big ? 5 : 4;
   return (
-    <nav aria-label={label} className={cn("@container aspect-square w-full", className)}>
+    <nav aria-label={label} className={cn("cfop-cube-tiles @container aspect-square w-full", className)}>
       <ul
         className={cn(
           "m-0 grid h-full list-none p-0",

@@ -88,6 +88,16 @@
   --on-tile: #ffffff;
   --on-tile-light: #2a2420;
 
+  /* Lưới ô ở trang chủ là một mặt khối Rubik: giữ màu khối, phong cách và dịp lễ không đổi. */
+  --cube-tile-red: #b5361f;
+  --cube-tile-orange: #ec7d33;
+  --cube-tile-green: #0c7e57;
+  --cube-tile-blue: #2f5cb8;
+  --cube-tile-yellow: #f0c13a;
+  --cube-tile-white: #f6f2ea;
+  --cube-on-tile: #ffffff;
+  --cube-on-tile-light: #2a2420;
+
   --chart-1: #b5361f;
   --chart-2: #2f5cb8;
   --chart-3: #e11d48;
@@ -181,6 +191,16 @@
   --on-tile: #ffffff;
   --on-tile-light: #221d1a;
 
+  /* Lưới ô ở trang chủ là một mặt khối Rubik: giữ màu khối, phong cách và dịp lễ không đổi. */
+  --cube-tile-red: #b5361f;
+  --cube-tile-orange: #e4772f;
+  --cube-tile-green: #0c7353;
+  --cube-tile-blue: #2f5cb8;
+  --cube-tile-yellow: #e9b93a;
+  --cube-tile-white: #e9e3d7;
+  --cube-on-tile: #ffffff;
+  --cube-on-tile-light: #221d1a;
+
   --chart-1: #f0c13a;
   --chart-2: #8fb0ff;
   --chart-3: #fb7185;
@@ -201,6 +221,18 @@
   --export-muted: #65716a;
   --export-worst: #d95743;
   --export-worst-ink: #a33d2d;
+}
+
+/* Đặt ngay trên lưới ô để thắng màu kế thừa từ phong cách và bảng màu dịp lễ. */
+.cfop-cube-tiles {
+  --tile-red: var(--cube-tile-red);
+  --tile-orange: var(--cube-tile-orange);
+  --tile-green: var(--cube-tile-green);
+  --tile-blue: var(--cube-tile-blue);
+  --tile-yellow: var(--cube-tile-yellow);
+  --tile-white: var(--cube-tile-white);
+  --on-tile: var(--cube-on-tile);
+  --on-tile-light: var(--cube-on-tile-light);
 }
 
 @theme inline {

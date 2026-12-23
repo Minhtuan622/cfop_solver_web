@@ -921,3 +921,7 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Màu sticker khối, màu Cross/F2L/OLL/PLL và màu báo đúng sai giữ nguyên.
 - Hết lễ hoặc tắt trang trí thì phong cách và màu bạn chọn quay lại y như cũ.
 - Dấu (i) cạnh lời chúc không còn rớt xuống một dòng riêng trên điện thoại.
+
+## Ô Rubik ở trang chủ giữ màu gốc (23/12)
+
+- Lưới ô ở trang chủ luôn mang màu của khối Rubik, không đổi theo phong cách giao diện hay màu dịp lễ, cả sáng và tối.

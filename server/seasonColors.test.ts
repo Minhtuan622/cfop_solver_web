@@ -46,6 +46,21 @@ describe("màu theo dịp lễ", () => {
   }
 
   it("không đụng màu sticker khối và màu giai đoạn CFOP", () => {
-    expect(css).not.toMatch(/--(sticker|phase|cube-body)/);
+    expect(css).not.toMatch(/--(sticker|phase|cube-body|cube-tile|cube-on)/);
+  });
+
+  it("lưới ô ở trang chủ giữ đúng màu khối gốc dưới mọi phong cách và dịp lễ", () => {
+    const base = readFileSync(path.resolve(import.meta.dirname, "..", "client", "src", "index.css"), "utf8");
+    const styles = readFileSync(path.resolve(import.meta.dirname, "..", "client", "src", "styles", "uiStyles.css"), "utf8");
+    const nav = readFileSync(path.resolve(import.meta.dirname, "..", "client", "src", "components", "common", "CubeFaceNav.tsx"), "utf8");
+    expect(nav).toContain("cfop-cube-tiles");
+    expect(styles).not.toMatch(/--cube-(tile|on-tile)/);
+    for (const name of ["tile-red", "tile-orange", "tile-green", "tile-blue", "tile-yellow", "tile-white", "on-tile", "on-tile-light"]) {
+      const original = [...base.matchAll(new RegExp(`\\n  --${name}: (#[0-9a-f]{6});`, "g"))].map(match => match[1]);
+      const cube = [...base.matchAll(new RegExp(`\\n  --cube-${name}: (#[0-9a-f]{6});`, "g"))].map(match => match[1]);
+      expect(original).toHaveLength(2);
+      expect(cube).toEqual(original);
+      expect(base).toContain(`--${name}: var(--cube-${name});`);
+    }
   });
 });
