@@ -199,7 +199,7 @@ export default function Welcome() {
     <div
       className={pageContainerClass(
         "wide",
-        "max-md:pb-2 grid content-center gap-4 max-sm:gap-3 sm:gap-8 lg:landscape:min-h-[calc(100dvh-9rem)] lg:landscape:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:landscape:grid-rows-[auto_auto] lg:landscape:gap-x-16 lg:landscape:gap-y-0 sm:portrait:grid-cols-[minmax(0,1fr)_auto] sm:portrait:gap-x-8 sm:portrait:gap-y-6 short:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] short:grid-rows-[auto_auto] short:gap-x-8 short:gap-y-0"
+        "max-md:pb-2 grid content-center gap-4 max-sm:gap-3 sm:gap-8 lg:landscape:min-h-[calc(100dvh-9rem-var(--season-space,0px))] lg:landscape:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:landscape:grid-rows-[auto_auto] lg:landscape:gap-x-16 lg:landscape:gap-y-0 sm:portrait:grid-cols-[minmax(0,1fr)_auto] sm:portrait:gap-x-8 sm:portrait:gap-y-6 short:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] short:grid-rows-[auto_auto] short:gap-x-8 short:gap-y-0"
       )}
     >
       <section className="min-w-0 lg:landscape:self-end sm:portrait:self-end short:self-end">
@@ -210,7 +210,7 @@ export default function Welcome() {
         </h1>
       </section>
 
-      <div className="mx-auto w-full max-w-[min(100%,calc(100dvh-10rem))] max-sm:max-w-[min(100%,max(17rem,calc(100dvh-25rem)))] sm:portrait:col-span-2 sm:portrait:row-start-2 sm:portrait:max-w-[min(100%,calc(100dvh-16rem))] lg:landscape:col-start-2 lg:landscape:row-span-2 lg:landscape:row-start-1 lg:landscape:max-w-[min(100%,calc(100dvh-9rem))] desk:landscape:!max-w-[min(100%,calc(100dvh-11rem))] lg:landscape:-rotate-3 lg:landscape:self-center lg:landscape:p-4 motion-reduce:rotate-0 short:col-start-2 short:row-span-2 short:row-start-1 short:max-w-[calc(100dvh-6rem)] short:self-center">
+      <div className="mx-auto w-full max-w-[min(100%,calc(100dvh-10rem-var(--season-space,0px)))] max-sm:max-w-[min(100%,max(17rem,calc(100dvh-25rem-var(--season-space,0px))))] sm:portrait:col-span-2 sm:portrait:row-start-2 sm:portrait:max-w-[min(100%,calc(100dvh-16rem-var(--season-space,0px)))] lg:landscape:col-start-2 lg:landscape:row-span-2 lg:landscape:row-start-1 lg:landscape:max-w-[min(100%,calc(100dvh-9rem))] desk:landscape:!max-w-[min(100%,calc(100dvh-11rem-var(--season-space,0px)))] lg:landscape:-rotate-3 lg:landscape:self-center lg:landscape:p-4 motion-reduce:rotate-0 short:col-start-2 short:row-span-2 short:row-start-1 short:max-w-[calc(100dvh-6rem)] short:self-center">
         <CubeFaceNav tiles={orderedTiles} size={faceSize} label={t("welcome.doors.label")} />
       </div>
 
