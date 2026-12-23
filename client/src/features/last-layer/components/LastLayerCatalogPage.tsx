@@ -18,6 +18,7 @@ import { LastLayerExplorer } from "./LastLayerExplorer";
 import { AlgorithmLibraryLane, librarySetCases, librarySetCount } from "./AlgorithmLibraryLane";
 import { CatalogPagePickerProvider, CatalogSearchProvider } from "./CatalogPageContext";
 import { Button } from "@/components/ui/Button";
+import { matchesCaseQuery } from "../lib/matchesCaseQuery";
 
 type Family = "all" | "zbll" | "1lll";
 
@@ -121,9 +122,7 @@ export function LastLayerCatalogPage() {
       .filter(other => other.id !== set.id)
       .map(other => ({
         other,
-        count: librarySetCases(other, language, catalog).filter(item =>
-          `${item.id} ${item.name ?? ""} ${item.group} ${item.algorithm}`.toLowerCase().includes(needle),
-        ).length,
+        count: librarySetCases(other, language, catalog).filter(item => matchesCaseQuery(item, needle)).length,
       }))
       .filter(entry => entry.count > 0);
     return found.length ? (

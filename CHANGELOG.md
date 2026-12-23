@@ -750,3 +750,4 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Xem công thức lúc luyện có nhãn "Công thức giải", không lẫn với scramble.
 - Đồng hồ hiện đúng số được lưu (trước đây có lúc lệch 0,01 giây).
 - Điện thoại, trang Luyện: hai nút 3D/2D và Xem công thức chuyển xuống dưới đồng hồ, nút Bắt đầu không còn bị thanh dưới che.
+- Gợi ý "có ở bộ khác" tìm được cả mã case cũ đã gộp và công thức CFOP bạn đã tự đổi.

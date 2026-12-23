@@ -5,6 +5,7 @@ import {
   CFOP_CATALOG,
   CfopCatalogPanel,
   effectiveAlgorithm,
+  readCustomAlgorithms,
   readCfopStudy,
   readMasteredCfopCaseKeys,
   useCfopCustomAlgorithms,
@@ -113,7 +114,15 @@ export function librarySetCount(set: AlgorithmLibrarySet): number | undefined {
   }
 }
 
-type SearchableCase = { id: string; name?: string; group: string; algorithm: string };
+type SearchableCase = { id: string; name?: string; group: string; algorithm: string; searchText?: string };
+
+/** Catalog CFOP với công thức người dùng đã đổi. */
+function cfopCasesWith(custom: Parameters<typeof effectiveAlgorithm>[0]) {
+  return CFOP_CATALOG.map(item => {
+    const algorithm = effectiveAlgorithm(custom, item.id, item.algorithm);
+    return algorithm === item.algorithm ? item : { ...item, algorithm };
+  });
+}
 
 /** Các case của một bộ, để tìm xuyên bộ. BLD tải từ mạng nên không tính. */
 export function librarySetCases(
@@ -125,7 +134,7 @@ export function librarySetCases(
     case "lastLayer":
       return lastLayer;
     case "cfop":
-      return CFOP_CATALOG;
+      return cfopCasesWith(readCustomAlgorithms());
     case "roux":
       return rouxCatalogOf(set.family as RouxFamily, language);
     case "twoByTwo":
@@ -201,14 +210,7 @@ function StoredLane<T extends CaseRef>({
 function CfopLane({ onOpenCase }: { onOpenCase: (item: CaseRef) => void }) {
   const { custom, setAlgorithm } = useCfopCustomAlgorithms();
   const [masteredKeys, setMasteredKeys] = useStoredMastered(readMasteredCfopCaseKeys, writeMasteredCfopCaseKeys);
-  const cases = useMemo(
-    () =>
-      CFOP_CATALOG.map(item => {
-        const algorithm = effectiveAlgorithm(custom, item.id, item.algorithm);
-        return algorithm === item.algorithm ? item : { ...item, algorithm };
-      }),
-    [custom]
-  );
+  const cases = useMemo(() => cfopCasesWith(custom), [custom]);
   const practicedKeys = useMemo(() => new Set(Object.keys(readCfopStudy().records)), []);
   return (
     <CfopCatalogPanel

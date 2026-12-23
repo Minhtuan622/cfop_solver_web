@@ -26,6 +26,7 @@ import { CatalogFocusPanel } from "./CatalogFocusPanel";
 import { CatalogGroupGrid } from "./CatalogGroupGrid";
 import { CatalogPreviewDialog } from "./CatalogPreviewDialog";
 import { useCatalogPagePicker, useCatalogSearch } from "./CatalogPageContext";
+import { matchesCaseQuery } from "../lib/matchesCaseQuery";
 
 export type {
   CatalogExplorerCase,
@@ -159,11 +160,7 @@ export function CatalogExplorer({
   }, [catalog, family, masteredKeys]);
 
   const needle = query.trim().toLowerCase();
-  const matchesQuery = (item: CatalogExplorerCase) =>
-    !needle ||
-    `${item.id} ${item.name ?? ""} ${item.group} ${item.algorithm} ${item.searchText ?? ""}`
-      .toLowerCase()
-      .includes(needle);
+  const matchesQuery = (item: CatalogExplorerCase) => !needle || matchesCaseQuery(item, needle);
   const isUnmastered = (item: CatalogExplorerCase) =>
     !masteredKeys.has(keyOf(item));
 

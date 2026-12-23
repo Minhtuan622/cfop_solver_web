@@ -7,6 +7,8 @@ vi.mock("@/lib/solverRuntime", () => ({
 
 import { LastLayerCatalogPage } from "./LastLayerCatalogPage";
 import { TWO_BY_TWO_COUNTS } from "@/features/twoByTwo";
+import { CFOP_CATALOG } from "@/features/cfop";
+import { setCustomAlgorithm, writeCustomAlgorithms } from "@/features/cfop/lib/cfopCustomAlgorithms";
 
 afterEach(() => {
   cleanup();
@@ -42,4 +44,14 @@ describe("LastLayerCatalogPage", () => {
     expect(screen.getByRole("region", { name: "Danh mục CFOP 3×3" })).toBeTruthy();
     expect((screen.getByRole("searchbox") as HTMLInputElement).value).toBe("T perm");
   });
+
+  it("gợi ý bộ CFOP theo cả công thức người dùng đã đổi", () => {
+    writeCustomAlgorithms(setCustomAlgorithm({}, CFOP_CATALOG[0].id, "R2 U2 R2 D2"));
+    window.history.replaceState(null, "", "/learn/catalog");
+    render(<LastLayerCatalogPage />);
+    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "R2 U2 R2 D2" } });
+    expect(screen.getByRole("button", { name: /khớp ở bộ CFOP/ })).toBeTruthy();
+    window.localStorage.clear();
+  });
 });
+
