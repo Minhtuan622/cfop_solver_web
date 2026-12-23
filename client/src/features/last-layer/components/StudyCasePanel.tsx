@@ -1,7 +1,7 @@
 import { PreviewViewToggle } from "@/features/puzzle-3d/components/PreviewViewToggle";
 import { Check, Dices, Eye, EyeOff } from "@/components/ui/Icon";
 import { Spinner } from "@/components/ui/Spinner";
-import { useMediaQuery } from "@/lib/useMediaQuery";
+import { PHONE_QUERY, STACKED_STUDY_QUERY, useMediaQuery } from "@/lib/useMediaQuery";
 import { LazyPuzzle3DCanvas } from "@/components/common/LazyPuzzle3DCanvas";
 import { CaseDiagramImage } from "./CaseDiagramImage";
 import {
@@ -20,6 +20,7 @@ import type { LastLayerCatalogCase } from "@/lib/solverRuntime";
 import { invertAlgorithm } from "@/lib/fastCube";
 import { Button } from "@/components/ui/Button";
 import { CaseScrambleRow } from "@/features/case-study";
+import { SHORT_SPLIT } from "@/features/case-study/components/shortSplit";
 import type { TimerEventId } from "@/lib/timerEvents";
 
 export type StudyCasePanelProps = {
@@ -61,7 +62,8 @@ export function StudyCasePanel({
   scrambleEvent = "333",
 }: StudyCasePanelProps) {
   const { t, language } = useLanguage();
-  const phone = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
+  const phone = useMediaQuery(PHONE_QUERY);
+  const stacked = useMediaQuery(STACKED_STUDY_QUERY);
   const onModeChange = useStudyShortcuts({ canGrade: lastElapsed !== null, onGrade, onToggleAlgorithm, onChooseNext });
 
   if (!activeCase) {
@@ -93,17 +95,17 @@ export function StudyCasePanel({
 
   return (
     <section
-      className="h-full rounded-card bg-surface"
+      className={`h-full rounded-card bg-surface ${SHORT_SPLIT.card}`}
       aria-label={t("study.caseLabel")}
     >
-      <div className="flex items-center justify-between gap-3 px-4 py-3 sm:flex-wrap sm:px-6 sm:py-4">
-        {phone && view === "2d" ? (
-          <div className="w-24 shrink-0">
+      <div className={`flex items-center justify-between gap-3 px-4 py-3 sm:flex-wrap sm:px-6 sm:py-4 ${SHORT_SPLIT.header}`}>
+        {stacked && view === "2d" ? (
+          <div className="w-24 shrink-0 sm:w-32">
             <CaseDiagramImage state={activeCase.state} caseId={activeCase.id} family={activeCase.family} label={activeCase.id} />
           </div>
         ) : null}
         <div className="min-w-0 flex-1">
-          <p className="mb-1 text-xs font-semibold text-muted max-sm:hidden">
+          <p className="mb-1 text-xs font-semibold text-muted max-sm:hidden short:hidden">
             {t("study.caseLabel")}
           </p>
           <h2 className="text-base font-semibold tracking-tight text-ink lg:text-xl">
@@ -128,7 +130,7 @@ export function StudyCasePanel({
               type="button"
               variant="secondary"
               size="plain"
-              className="px-3 py-1.5 text-xs max-sm:hidden"
+              className="px-3 py-1.5 text-xs max-sm:hidden short:hidden"
               onClick={onChooseNext}
               disabled={!canChooseNext}
             >
@@ -140,17 +142,18 @@ export function StudyCasePanel({
         </div>
       </div>
 
-      <div className="p-4 pt-0 sm:p-6">
-        <div className="grid grid-cols-12 gap-4 sm:gap-6">
-          <div className="col-span-12 lg:col-span-6">
-            {phone ? null : (
+      <div className={`p-4 pt-0 sm:p-6 ${SHORT_SPLIT.body}`}>
+        <div className={`grid grid-cols-12 gap-4 sm:gap-6 ${SHORT_SPLIT.body}`}>
+          {/* Điện thoại, xem 2D: xáo và đồng hồ lên trước, nút 3D/2D và công thức xuống dưới. */}
+          <div className={`col-span-12 lg:col-span-6 ${stacked && view === "2d" ? "contents" : ""} ${SHORT_SPLIT.main}`}>
+            {stacked ? null : (
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                 <PreviewViewToggle className="mt-0 self-auto" value={view} onChange={onViewChange} language={language} />
               </div>
             )}
 
             {view === "2d" ? (
-              phone ? null : (
+              stacked ? null : (
               <div className="rounded-xl bg-surface-2 p-4 text-center">
                 <div className="mx-auto max-sm:max-w-56 short:max-w-40">
                   <CaseDiagramImage
@@ -175,12 +178,14 @@ export function StudyCasePanel({
                   puzzle="3x3x3"
                   scramble={invertAlgorithm(activeCase.algorithm)}
                   language={language}
+                  only3d
                 />
               </div>
             )}
 
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 sm:justify-start">
-              {phone ? <PreviewViewToggle className="mt-0 self-auto" value={view} onChange={onViewChange} language={language} /> : null}
+            <div className={stacked && view === "2d" ? "order-last col-span-12" : undefined}>
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 sm:justify-start max-lg:data-[below]:mt-0" data-below={stacked && view === "2d" ? "" : undefined}>
+              {stacked ? <PreviewViewToggle className="mt-0 self-auto" value={view} onChange={onViewChange} language={language} /> : null}
               <Button
                 type="button"
                 variant="secondary"
@@ -212,13 +217,16 @@ export function StudyCasePanel({
             {showAlgorithm ? (
               <AlgorithmBlock key={activeCase.algorithm} algorithm={activeCase.algorithm} className="mt-4" />
             ) : null}
-            <CaseScrambleRow
-              eventId={scrambleEvent}
-              scramble={invertAlgorithm(activeCase.algorithm)}
-            />
+            </div>
+            <div className={stacked && view === "2d" ? "col-span-12" : undefined}>
+              <CaseScrambleRow
+                eventId={scrambleEvent}
+                scramble={invertAlgorithm(activeCase.algorithm)}
+              />
+            </div>
           </div>
 
-          <div className="col-span-12 lg:col-span-6">
+          <div className={`col-span-12 lg:col-span-6 ${SHORT_SPLIT.timer}`}>
             <div className="rounded-card bg-surface-2">
               <div className="p-4 max-sm:py-2 sm:p-6 lg:text-center">
                 <SolveTimer

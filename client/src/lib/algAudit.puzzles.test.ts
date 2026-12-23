@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { FIVE_BY_FIVE_L2E_CASES } from "@/features/fiveByFiveL2E/lib/l2eData";
 import { invertFiveByFiveL2EAlgorithm } from "@/features/fiveByFiveL2E/lib/l2eAlg";
 import { FTO_LESSONS } from "@/features/learn/lib/curriculumEvents";
-import { PLL_PARITY_CASES_SOURCE } from "@/features/fourByFourParity/lib/fourByFourParityData";
+import { OLL_PARITY_CASES_SOURCE, PLL_PARITY_CASES_SOURCE } from "@/features/fourByFourParity/lib/fourByFourParityData";
 import { fourByFourParityScrambleOf } from "@/features/fourByFourParity/lib/fourByFourParityAlg";
 import { reduceToThreeByThree, threeByThreeParity } from "@/features/beginner/lib/fourByFourReduction";
 import { PYRAMINX_CATALOG } from "@/features/pyraminx/lib/pyraminxData";
@@ -85,6 +85,18 @@ describe("kiểm định công thức 4×4, 5×5 và 2×2", () => {
       states.add(["", "U", "U2", "U'"].flatMap(a => ["", "U", "U2", "U'"].map(b => nxn(4, `${a} ${scramble} ${b}`.trim()))).sort()[0]!);
     }
     expect(states.size).toBe(PLL_PARITY_CASES_SOURCE.length);
+  });
+
+  it("parity OLL 4×4: giữ tâm và hai tầng đầu, lật đúng một cặp cạnh tầng trên", () => {
+    const solved = nxn(4, "");
+    for (const item of OLL_PARITY_CASES_SOURCE) {
+      const state = nxn(4, fourByFourParityScrambleOf(item.algorithm));
+      expect(face(state, 4, 3), item.id).toBe(face(solved, 4, 3));
+      for (const side of [1, 2, 4, 5]) expect(face(state, 4, side).slice(4), item.id).toBe(face(solved, 4, side).slice(4));
+      for (let f = 0; f < 6; f++) for (const i of [5, 6, 9, 10]) expect(state[f * 16 + i], item.id).toBe(solved[f * 16 + i]);
+      const reduced = reduceToThreeByThree(Uint8Array.from(state, c => "URFDLB".indexOf(c)));
+      expect(threeByThreeParity(reduced).oll, item.id).toBe(true);
+    }
   });
 
   it("L2E 5×5: giữ tâm, chỉ còn tối đa hai cạnh chưa ghép, không trùng nhau", () => {

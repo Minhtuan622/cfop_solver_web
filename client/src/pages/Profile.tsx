@@ -7,7 +7,7 @@ import { useDeskLayout, type DeskColumn, type DeskPanelDef } from "@/lib/deskLay
 import { DeskLayout, type DeskPanel } from "@/components/common/DeskLayout";
 import { requestSignIn } from "@/lib/signInRequest";
 import { useEffect, useMemo, useState } from "react";
-import { useSearch } from "wouter";
+import { useLocation, useSearch } from "wouter";
 import { FeedList } from "@/features/community";
 import { ProfileEditDialog, type ProfileDetailsValues } from "@/features/profile/components/ProfileEditDialog";
 import { ProfileHero } from "@/features/profile/components/ProfileHero";
@@ -20,6 +20,7 @@ import { ProfileSyncCard } from "@/features/profile/components/ProfileSyncCard";
 import { ProfileTimerStats } from "@/features/profile/components/ProfileTimerStats";
 import { ProfileWcaSection, WcaUnlinkDialog } from "@/features/profile/components/ProfileWcaSection";
 import { ProfileWcaCompetitions } from "@/features/profile/components/ProfileWcaCompetitions";
+import { takeWcaReturnPath } from "@/features/profile/lib/wcaReturnPath";
 import { ResetPasswordCard } from "@/features/profile/components/ResetPasswordCard";
 import {
   applyCfopCloudState,
@@ -114,6 +115,7 @@ export default function Profile() {
   const [progressRange, setProgressRange] =
     useState<ProfileProgressRange>("30d");
   const search = useSearch();
+  const [, navigate] = useLocation();
   const resetToken = new URLSearchParams(search).get("reset");
   // Trang Hồ sơ cũng là trang cá nhân trong Cộng đồng: số người theo dõi, bạn bè và bài viết của mình nằm ở đây.
   const socialQuery = useQuery(trpc.social.profile.queryOptions({ accountId: account?.id ?? 0 }, {
@@ -242,6 +244,8 @@ export default function Profile() {
     if (state === "error") setError(t("profile.wcaOauthFailed"));
     if (state === "login") {
       void queryClient.invalidateQueries(trpc.cfopAccount.me.queryFilter());
+      const back = takeWcaReturnPath();
+      if (back) return navigate(back, { replace: true });
       setMessage(t("profile.wcaLoggedIn"));
     }
     if (state === "loginError") setError(t("profile.wcaLoginFailed"));
@@ -249,7 +253,7 @@ export default function Profile() {
     if (state === "loginNoId") setError(t("profile.wcaLoginNoId"));
     if (state === "loginUnverified") setError(t("profile.wcaLoginUnverified"));
     if (state === "loginLocked") setError(t("account.error.locked"));
-  }, [search, queryClient, trpc]);
+  }, [search, queryClient, trpc, navigate]);
 
   const events = statsEvents(entries);
   const statsEvent = pickStatsEvent(events, chosenEvent ?? undefined);
