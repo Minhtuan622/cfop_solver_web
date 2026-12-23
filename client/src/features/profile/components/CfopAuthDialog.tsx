@@ -17,7 +17,7 @@ import { IconButton } from "@/components/ui/StudioUI";
 import { GoogleSignInButton } from "./GoogleSignInButton";
 import { FacebookSignInButton } from "./FacebookSignInButton";
 
-export type AuthMode = "login" | "register";
+export type AuthMode = "login" | "register" | "forgot";
 
 type Props = {
   open: boolean;
@@ -26,6 +26,7 @@ type Props = {
   password: string;
   displayName: string;
   error: string;
+  notice?: string;
   pending: boolean;
   onModeChange: (mode: AuthMode) => void;
   onEmailChange: (value: string) => void;
@@ -48,6 +49,7 @@ export function CfopAuthDialog({
   password,
   displayName,
   error,
+  notice = "",
   pending,
   onModeChange,
   onEmailChange,
@@ -74,9 +76,11 @@ export function CfopAuthDialog({
         <DialogHeader className="flex-row items-start gap-4">
           <div className="grow">
             <DialogTitle>
-              {mode === "login"
-                ? t("account.dialog.loginTitle")
-                : t("account.dialog.registerTitle")}
+              {mode === "register"
+                ? t("account.dialog.registerTitle")
+                : mode === "forgot"
+                  ? t("account.reset.forgot")
+                  : t("account.dialog.loginTitle")}
             </DialogTitle>
             <DialogDescription>
               {t("account.dialog.description")}
@@ -97,7 +101,7 @@ export function CfopAuthDialog({
               aria-label={t("account.dialog.actionLabel")}
             >
               <Button
-                variant={mode === "login" ? "selected" : "secondary"}
+                variant={mode !== "register" ? "selected" : "secondary"}
                 size="md"
                 type="button"
 
@@ -142,6 +146,7 @@ export function CfopAuthDialog({
                 onChange={event => onEmailChange(event.target.value)}
               />
             </label>
+            {mode !== "forgot" ? (
             <label className="mb-1.5 block text-sm font-medium text-ink w-full mt-2">
               {t("account.dialog.password")}
               <Input
@@ -158,26 +163,32 @@ export function CfopAuthDialog({
                 onChange={event => onPasswordChange(event.target.value)}
               />
             </label>
+            ) : null}
+            {mode === "login" ? (
+              <Button type="button" variant="soft" size="sm" onClick={() => onModeChange("forgot")}>
+                {t("account.reset.forgot")}
+              </Button>
+            ) : null}
             {mode === "register" ? (
               <p className="text-sm text-muted mt-2 mb-0">
                 {t("account.dialog.passwordHint")}
               </p>
             ) : null}
-            {onGoogleCredential ? (
+            {onGoogleCredential && mode !== "forgot" ? (
               <GoogleSignInButton
                 enabled={googleEnabled}
                 pending={pending}
                 onCredential={onGoogleCredential}
               />
             ) : null}
-            {onFacebookToken ? (
+            {onFacebookToken && mode !== "forgot" ? (
               <FacebookSignInButton
                 enabled={facebookEnabled}
                 pending={pending}
                 onAccessToken={onFacebookToken}
               />
             ) : null}
-            {onWcaSignIn ? (
+            {onWcaSignIn && mode !== "forgot" ? (
               <div className="mt-3">
                 <Button
                   type="button"
@@ -202,6 +213,11 @@ export function CfopAuthDialog({
               </Link>
               {t("legal.consent.after")}
             </p>
+            {notice ? (
+              <StatusFeedback tone="success" className="mt-4 mb-0">
+                {notice}
+              </StatusFeedback>
+            ) : null}
             {error ? (
               <StatusFeedback tone="danger" className="mt-4 mb-0">
                 {error}
@@ -228,7 +244,9 @@ export function CfopAuthDialog({
             >
               {pending
                 ? t("account.dialog.pending")
-                : mode === "login"
+                : mode === "forgot"
+                  ? t("account.reset.send")
+                  : mode === "login"
                   ? t("account.signIn")
                   : t("account.dialog.createAccount")}
             </Button>

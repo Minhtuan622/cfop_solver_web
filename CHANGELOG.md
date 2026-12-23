@@ -726,6 +726,14 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Mất kết nối cơ sở dữ liệu lúc nộp không còn bị báo thành "bạn đã nộp". Đã nộp ở máy khác thì trang hiện kết quả đó thay vì kẹt ở nút Nộp.
 - Phòng thi: hai máy cùng nộp một lượt thì máy sau nhận đúng câu "đã nộp".
 
+## Đợt 177 (22/12)
+
+- Đăng nhập bằng WCA chỉ vào tài khoản đã được WCA xác nhận là chủ WCA ID. Nếu bạn từng liên kết WCA vào tài khoản dùng email khác email WCA, hãy đăng nhập như thường rồi liên kết lại một lần trong Hồ sơ.
+- Đăng xuất thì tắt nhắc ôn tập của tài khoản đó trên máy đang dùng.
+- Thêm "Quên mật khẩu?" ở hộp đăng nhập và màn đặt mật khẩu mới. Đặt lại mật khẩu thì đăng xuất mọi máy và gỡ mọi liên kết Google, Facebook, WCA.
+- Trang Hồ sơ nay hiện được thông báo sau khi đăng nhập hay liên kết bằng WCA (trước đây không hiện gì).
+- Siết quyền riêng tư và giới hạn đăng nhập ở máy chủ.
+
 ## Đợt 178 (22/12)
 
 - Skewb: vẽ lại đúng cả 103 hình case và mô phỏng 3D (trước đây công thức ký hiệu Sarah bị đọc như ký hiệu WCA); sửa một công thức gõ sai.
@@ -735,6 +743,23 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Thêm kiểm thử chạy mọi công thức trên khối mô hình và vẽ lại mọi hình có sẵn để so, công thức hay hình sai sẽ bị chặn.
 - 1LLL: gộp 52 công thức trùng case (còn 1.111 case), công thức kia thành công thức khác của case đó; tiến độ đã lưu tự chuyển theo.
 - Skewb: trang công thức và trang luyện có dòng giải thích ký hiệu Sarah.
+
+## Đợt 179 (23/12)
+
+- Thư viện công thức: bộ đang xem không có case cần tìm thì chỉ luôn sang bộ có, giữ nguyên từ đang gõ.
+- Xem công thức lúc luyện có nhãn "Công thức giải", không lẫn với scramble.
+- Đồng hồ hiện đúng số được lưu (trước đây có lúc lệch 0,01 giây).
+- Điện thoại, trang Luyện: hai nút 3D/2D và Xem công thức chuyển xuống dưới đồng hồ, nút Bắt đầu không còn bị thanh dưới che.
+- Gợi ý "có ở bộ khác" tìm được cả mã case cũ đã gộp và công thức CFOP bạn đã tự đổi.
+
+## Đợt 180 (22/12): người được mời vào phòng biết mình đang vào đâu
+
+- Người mở link mời khi đã đăng nhập thấy tên phòng, nội dung, thể thức, chủ phòng và số người thi. Phòng đã bắt đầu, đã đủ người hoặc đã kết thúc thì không còn nút "Tham gia thi".
+- Mã sai thì báo "Không tìm thấy phòng" và có lối nhập mã khác. Trước đây bấm "Tham gia thi" ở phòng sai mã hay đã kết thúc không hiện gì cả.
+- Người chưa đăng nhập thấy "Đăng nhập để vào phòng …" thay cho câu chung chung.
+- Ở sảnh, lỗi vào phòng và lỗi tạo phòng hiện ngay dưới form vừa bấm, không nằm khuất cuối trang.
+- Bỏ dòng "Đang cập nhật phòng" hiện rồi mất làm cả trang phòng nhảy lên xuống.
+- Câu báo "thời gian quá ngắn" chỉ luôn cách làm tiếp: chọn DNF rồi nộp.
 
 ## Đợt 184 (23/12): theo dõi bạn thi tại giải WCA trên điện thoại
 

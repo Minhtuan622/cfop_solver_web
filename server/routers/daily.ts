@@ -211,7 +211,7 @@ export const dailyRouter = router({
       if (await findDailyResult(ctx.cfopAccount.id, dateKey, input.eventId))
         throw new TRPCError({ code: "CONFLICT", message: "Bạn đã nộp kết quả hằng ngày cho nội dung này." });
       if (input.penalty !== "DNF" && isBelowHardFloor(input.eventId, input.elapsedMs))
-        throw new TRPCError({ code: "BAD_REQUEST", message: "Thời gian giải quá ngắn để có thể thật." });
+        throw new TRPCError({ code: "BAD_REQUEST", message: "Thời gian giải quá ngắn để có thể thật. Nếu lỡ tay bấm dừng, chọn DNF rồi nộp." });
       const flags = competitionIntegrityFlags({
         eventId: input.eventId,
         elapsedMs: input.elapsedMs,

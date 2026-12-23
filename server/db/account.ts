@@ -1,8 +1,9 @@
 import { and, desc, eq, gt, isNull, lt, ne } from "drizzle-orm";
-import { CfopAccount, cfopAccountAvatars, cfopAccountBackgrounds, cfopAccountCloudStates, cfopAccountIdentities, cfopAccountSessions, cfopAccounts, cfopPasswordResetTokens, cfopWcaOauthStates } from "../../drizzle/schema";
+import { CfopAccount, cfopAccountAvatars, cfopAccountBackgrounds, cfopAccountCloudStates, cfopAccountIdentities, cfopAccountSessions, cfopAccounts, cfopAlertSubscriptions, cfopPasswordResetTokens, cfopPushSubscriptions, cfopWcaOauthStates } from "../../drizzle/schema";
 import { requireDb, getDb } from "./core";
 import { countersTouchedBy, recountTouched } from "./counters";
 import { cfopAccountPublicSelect, cfopAccountWcaSelect } from "./accountSelectors";
+import { clearWcaCompetitionLinks } from "./suggestions";
 import { SessionCache } from "../infrastructure/sessionCache";
 
 /** Phiên → tài khoản, giữ ngắn trong tiến trình để mỗi request không phải hỏi MySQL. */
@@ -95,11 +96,22 @@ export async function updateCfopAccountProfile(accountId: number, patch: { displ
 
 export async function updateCfopAccountWcaId(accountId: number, wcaId: string | null) {
   const db = await requireDb();
-  await db.update(cfopAccounts).set({ wcaId, updatedAt: new Date() }).where(eq(cfopAccounts.id, accountId));
+  // Chỉ gọi với wcaId đã được WCA xác nhận (đăng nhập hoặc liên kết), hoặc null khi gỡ.
+  await db.update(cfopAccounts).set({ wcaId, wcaVerifiedAt: wcaId ? new Date() : null, updatedAt: new Date() }).where(eq(cfopAccounts.id, accountId));
   sessionAccountCache.invalidateAccount(accountId);
   const account = await findCfopAccountById(accountId);
   if (!account) throw new Error("Account not found after WCA update");
   return account;
+}
+
+/** WCA ID đã được chứng minh thuộc về accountId: tài khoản khác đang giữ nó mà chưa được WCA xác nhận thì nhả ra. */
+export async function releaseUnverifiedWcaId(wcaId: string, accountId: number) {
+  const db = await requireDb();
+  const holder = await findCfopAccountByWcaId(wcaId);
+  if (!holder || holder.id === accountId || holder.wcaVerifiedAt) return;
+  await db.update(cfopAccounts).set({ wcaId: null, avatarUrl: "", updatedAt: new Date() }).where(and(eq(cfopAccounts.id, holder.id), isNull(cfopAccounts.wcaVerifiedAt)));
+  sessionAccountCache.invalidateAccount(holder.id);
+  await clearWcaCompetitionLinks(holder.id);
 }
 
 export async function updateCfopAccountAvatar(accountId: number, avatarUrl: string | null) {
@@ -319,7 +331,13 @@ export async function consumeCfopPasswordResetToken(tokenHash: string, passwordH
   const db = await requireDb();
   const reset = await findCfopPasswordResetToken(tokenHash);
   if (!reset) return null;
-  await db.update(cfopAccounts).set({ passwordHash, updatedAt: new Date() }).where(eq(cfopAccounts.id, reset.accountId));
+  // Người đặt lại chứng minh mình giữ email: mọi cách vào khác (liên kết, WCA, thiết bị) do ai gắn trước đó đều bị gỡ.
+  await db.update(cfopAccounts).set({ passwordHash, wcaId: null, wcaVerifiedAt: null, avatarUrl: "", updatedAt: new Date() }).where(eq(cfopAccounts.id, reset.accountId));
+  await db.delete(cfopAccountIdentities).where(eq(cfopAccountIdentities.accountId, reset.accountId));
+  await clearWcaCompetitionLinks(reset.accountId);
+  await db.delete(cfopPushSubscriptions).where(eq(cfopPushSubscriptions.accountId, reset.accountId));
+  await db.update(cfopAlertSubscriptions).set({ accountId: null }).where(eq(cfopAlertSubscriptions.accountId, reset.accountId));
+  await db.delete(cfopWcaOauthStates).where(eq(cfopWcaOauthStates.accountId, reset.accountId));
   await db.delete(cfopAccountSessions).where(eq(cfopAccountSessions.accountId, reset.accountId));
   await db.delete(cfopPasswordResetTokens).where(eq(cfopPasswordResetTokens.id, reset.id));
   sessionAccountCache.invalidateAccount(reset.accountId);
