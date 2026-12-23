@@ -36,7 +36,7 @@ function BrandMark() {
 const linkClass = (active: boolean) =>
   cn(
     "flex items-center whitespace-nowrap rounded-full px-3 py-2 text-sm font-medium transition",
-    active ? "bg-ink text-canvas" : "text-muted hover:bg-surface-2 hover:text-ink"
+    active ? "cfop-nav-active bg-ink text-canvas" : "text-muted hover:bg-surface-2 hover:text-ink"
   );
 
 function GroupEntry({ group, path, side }: { group: NavGroup; path: string; side: "top" | "bottom" }) {
@@ -113,7 +113,7 @@ function HorizontalNav({ bottom, path }: { bottom: boolean; path: string }) {
 const railItemClass = (active: boolean) =>
   cn(
     "flex h-[4.5rem] w-full shrink-0 flex-col items-center justify-center gap-1.5 rounded-2xl px-1 text-center text-xs font-semibold leading-tight transition-colors",
-    active ? "bg-ink text-canvas" : "text-muted hover:bg-surface-2 hover:text-ink"
+    active ? "cfop-nav-active bg-ink text-canvas" : "text-muted hover:bg-surface-2 hover:text-ink"
   );
 
 /** Navbar dọc cho máy tính bảng: icon trên, chữ dưới; nhóm nhiều trang mở menu sang bên cạnh. */
@@ -165,7 +165,7 @@ function VerticalNav({ side, path }: { side: "left" | "right"; path: string }) {
             buttonClassName={cn(
               railItemClass(active),
               "!rounded-2xl !px-1 !py-0",
-              active && "!bg-ink !text-canvas"
+              active && "cfop-nav-active !bg-ink !text-canvas"
             )}
             button={
               <span className="flex max-w-full flex-col items-center gap-1.5">

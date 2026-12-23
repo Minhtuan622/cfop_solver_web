@@ -68,7 +68,7 @@ export function BottomTabBar() {
         ))}
         <button
           type="button"
-          className={cn(TAB_CLASS, moreActive ? "bg-canvas text-ink" : "text-muted")}
+          className={cn(TAB_CLASS, moreActive ? "cfop-tab-active bg-canvas text-ink" : "text-muted")}
           aria-haspopup="dialog"
           aria-expanded={moreOpen}
           aria-label={notifications.unread > 0 ? t("nav.moreUnread", { count: notifications.unread }) : undefined}
@@ -197,7 +197,7 @@ function TabLink({ tab, active, onReselect, badge = 0 }: { tab: NavDestination; 
         event.preventDefault();
         window.scrollTo({ top: 0, behavior: "smooth" });
       }}
-      className={cn(TAB_CLASS, active ? "bg-canvas text-ink" : "text-muted")}
+      className={cn(TAB_CLASS, active ? "cfop-tab-active bg-canvas text-ink" : "text-muted")}
     >
       <span className="relative">
         <Icon aria-hidden="true" className="text-xl" />

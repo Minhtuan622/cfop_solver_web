@@ -760,3 +760,9 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Ở sảnh, lỗi vào phòng và lỗi tạo phòng hiện ngay dưới form vừa bấm, không nằm khuất cuối trang.
 - Bỏ dòng "Đang cập nhật phòng" hiện rồi mất làm cả trang phòng nhảy lên xuống.
 - Câu báo "thời gian quá ngắn" chỉ luôn cách làm tiếp: chọn DNF rồi nộp.
+
+## Đổi phong cách giao diện (#504, 23/12)
+
+- Cài đặt, mục Giao diện có thêm "Phong cách": Giấy ấm (mặc định), Trắng gọn, Neon đêm, Kẹo ngọt và Stackmat.
+- Mỗi phong cách có bản sáng và tối, font và độ bo góc riêng; Stackmat hiện đồng hồ bằng chữ số LCD bảy đoạn.
+- Lựa chọn được nhớ trên máy và theo tài khoản; màu tự chọn và ảnh nền vẫn dùng được.

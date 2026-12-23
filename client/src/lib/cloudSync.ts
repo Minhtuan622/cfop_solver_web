@@ -17,6 +17,7 @@ import { readStoredSolveHistory, SolveHistoryEntry, importSolveHistory, MAX_SOLV
 import { CFOP_CLOUD_APPLIED_EVENT, readCfopCloudChangeAt } from "./cloudSyncSignal";
 import { CLOUD_STATE_TARGET_BYTES, SOLVE_HISTORY_LIMIT } from "@shared/solveHistoryLimits";
 import { mergeLayoutStores, readLayoutStore, writeLayoutStore } from "./layoutPrefs";
+import { applyUiStyle, parseUiStyleRecord, readUiStyleRecord, saveUiStyleRecord, type UiStyleRecord } from "./uiStyle";
 import { mergeSessions, normalizeSessions, readStoredSessions, writeSessions, type SolveSession } from "./solveSessions";
 
 export type CfopCloudState = {
@@ -26,6 +27,8 @@ export type CfopCloudState = {
   timer: SolveHistoryEntry[];
   sessions?: SolveSession[];
   layout?: Record<string, unknown>;
+  /** Phong cách giao diện đã chọn; bên có mốc chọn mới hơn thắng. */
+  appearance?: UiStyleRecord;
   lastLayer: { study: StudyState; masteredCaseKeys: string[] };
   bldProfile: BldProfile;
   bldLearningPath: BldLearningPathProgress;
@@ -109,6 +112,7 @@ export function createCfopCloudState(now = Date.now()): CfopCloudState {
     timer: capTimerEntries(readStoredSolveHistory()),
     sessions: readStoredSessions(),
     layout: readLayoutStore(),
+    appearance: readUiStyleRecord(),
     lastLayer: { study: readLastLayerStudy(), masteredCaseKeys: Array.from(readMasteredCaseKeys()) },
     bldProfile: readBldProfile(),
     bldLearningPath: readBldLearningPath(),
@@ -286,6 +290,13 @@ function mergeLayout(local: Record<string, unknown> | undefined, remote: Record<
   return preferLocal ? mergeLayoutStores(local, remote) : mergeLayoutStores(remote, local);
 }
 
+function mergeAppearance(local: UiStyleRecord | undefined, remote: UiStyleRecord | undefined, preferLocal: boolean): UiStyleRecord {
+  const left = parseUiStyleRecord(local);
+  const right = parseUiStyleRecord(remote);
+  if (left.updatedAt === right.updatedAt) return preferLocal ? left : right;
+  return left.updatedAt > right.updatedAt ? left : right;
+}
+
 export function mergeCfopCloudStates(local: CfopCloudState, remote: CfopCloudState | null, now = Date.now()): CfopCloudState {
   if (!remote) return { ...local, schemaVersion: 2, capturedAt: now };
   const preferLocal = local.capturedAt >= remote.capturedAt;
@@ -296,6 +307,7 @@ export function mergeCfopCloudStates(local: CfopCloudState, remote: CfopCloudSta
     timer: mergeTimer(local.timer, remote.timer, preferLocal),
     sessions: mergeSessions(normalizeSessions(local.sessions), normalizeSessions(remote.sessions), preferLocal),
     layout: mergeLayout(local.layout, remote.layout, preferLocal),
+    appearance: mergeAppearance(local.appearance, remote.appearance, preferLocal),
     lastLayer: mergeLastLayer(local.lastLayer, remote.lastLayer, preferLocal),
     bldProfile: mergeBldProfile(local.bldProfile, remote.bldProfile, preferLocal),
     bldLearningPath: {
@@ -326,6 +338,13 @@ export function applyCfopCloudState(state: CfopCloudState) {
   importSolveHistory(state.timer);
   if (state.sessions) writeSessions(normalizeSessions(state.sessions));
   if (state.layout) writeLayoutStore(state.layout);
+  if (state.appearance) {
+    const appearance = parseUiStyleRecord(state.appearance);
+    if (appearance.updatedAt > readUiStyleRecord().updatedAt) {
+      saveUiStyleRecord(appearance);
+      applyUiStyle(appearance.style);
+    }
+  }
   writeLastLayerStudy(state.lastLayer.study);
   writeMasteredCaseKeys(new Set(state.lastLayer.masteredCaseKeys));
   writeBldProfile(state.bldProfile);

@@ -1,5 +1,6 @@
 import { TRPCProvider } from "@/lib/trpc";
 import { applyTheme, readTheme } from "@/lib/theme";
+import { applyUiStyle, readUiStyleRecord } from "@/lib/uiStyle";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createTRPCClient, httpBatchLink } from "@trpc/client";
 import { withGzipBodies } from "@/lib/gzipRequest";
@@ -22,6 +23,7 @@ import { loadLanguage } from "@/lib/i18n";
 import "sonner/dist/styles.css";
 import "./index.css";
 import "./styles/cube.css";
+import "./styles/uiStyles.css";
 
 installVirtualKeyboard();
 installAudioUnlock();
@@ -83,6 +85,7 @@ void listenForNativePushTap(path => window.location.assign(path));
 void syncNativeStatusBar();
 
 applyTheme(readTheme());
+applyUiStyle(readUiStyleRecord().style);
 
 // Anonymous performance and error reports; skipped for Do Not Track / Global Privacy Control.
 const sendTelemetry = (report: Parameters<typeof trpcClient.telemetry.report.mutate>[0]) => {
