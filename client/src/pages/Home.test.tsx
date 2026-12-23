@@ -187,6 +187,17 @@ describe("the Rubik solver workspace", () => {
     ).toBeTruthy();
   });
 
+  it("sends an unpainted cube back to painting instead of showing an empty stage", async () => {
+    mocks.solve.mockResolvedValue({ ...solverResult(), algorithm: "", phases: [], trace: [] });
+    render(<Home />);
+    goToInput();
+    await waitFor(() => expect(screen.getByRole("button", { name: /Giải khối của tôi/ })).toBeEnabled(), { timeout: 5_000 });
+    fireEvent.click(screen.getByRole("button", { name: /Giải khối của tôi/ }));
+
+    fireEvent.click(await screen.findByRole("button", { name: "Tô màu khối của tôi" }));
+    expect(screen.getByRole("button", { name: /Giải khối của tôi/ })).toBeInTheDocument();
+  });
+
   it("steps through the moves one at a time and marks the move to do now", async () => {
     render(<Home />);
     goToInput();

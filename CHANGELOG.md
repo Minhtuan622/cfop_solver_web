@@ -960,3 +960,7 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 
 - Thử thách ngày khi chưa đăng nhập có tên trang và một câu chỉ cách chơi ngay trên scramble.
 - Phòng thi khi chưa đăng nhập nói rõ đây là chỗ thi trực tiếp với bạn bè và đăng ký miễn phí.
+
+## Đợt 204 (23/12)
+
+- Giải Rubik: bấm "Giải khối của tôi" khi chưa tô gì thì trước đây hiện một khung khối trống khó hiểu. Nay chỉ còn lời nhắn khối đang giải sẵn, hướng dẫn tô cho giống khối thật và nút "Tô màu khối của tôi".
