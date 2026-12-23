@@ -10,14 +10,18 @@ import {
   lockAccount,
   purgeRecalledMessage,
   reportTargetPreviews,
+  readBackupState,
   reportersById,
   resolveReportsFor,
+  saveBackupPublicKey,
   unlockAccount,
 } from "../db";
 import { cfopAccountProcedure, rateLimitMiddleware, router } from "../_core/trpc";
 import { isCommunityAdminAccount } from "../services/communityAdmin";
 import type { ReportTargetType } from "../db/social";
 import { isHideableTarget, notifyReporters, setHidden } from "../services/moderation";
+import { parseBackupPublicKey } from "../services/backup/format";
+import { activeBackupKey, backupMailConfig, MANUAL_GAP_MS, runBackup } from "../services/backup/job";
 
 const NOT_ADMIN = "Bạn không có quyền vào trang quản trị.";
 const REPORT_MISSING = "Không tìm thấy báo cáo này.";
@@ -25,6 +29,10 @@ const CANNOT_HIDE = "Chỉ ẩn được bài viết, bình luận và tin nhắ
 const NOTHING_TO_LOCK = "Không tìm thấy người đứng sau nội dung này.";
 const CANNOT_LOCK_ADMIN = "Không thể khoá tài khoản quản trị.";
 const ACCOUNT_MISSING = "Không tìm thấy người dùng này.";
+const BACKUP_KEY_INVALID = "Khoá sao lưu không hợp lệ.";
+const BACKUP_OFF = "Máy chủ chưa gửi được email nên chưa sao lưu được.";
+const BACKUP_BUSY = "Vừa có một lượt sao lưu, đợi một phút rồi thử lại.";
+const BACKUP_FAILED = "Chưa gửi được bản sao lưu, bạn thử lại sau nhé.";
 
 /** Chỉ tài khoản có email (chính hoặc đã liên kết) nằm trong CFOP_ADMIN_EMAILS mới gọi được, kiểm lại ở mỗi lần gọi. */
 export const adminProcedure = cfopAccountProcedure.use(async ({ ctx, next }) => {
@@ -118,4 +126,43 @@ export const adminRouter = router({
       await unlockAccount(input.accountId);
       return { success: true } as const;
     }),
+
+  /** Sao lưu cơ sở dữ liệu: tình trạng để hiện ở trang Quản trị. */
+  backupStatus: adminProcedure.query(async () => {
+    const [state, config] = [await readBackupState(), backupMailConfig()];
+    return {
+      mailReady: config !== null,
+      recipients: config?.to ?? [],
+      hasKey: activeBackupKey(state) !== null,
+      keyCreatedAt: state?.keyCreatedAt ?? null,
+      lastSuccessAt: state?.lastSuccessAt ?? null,
+      lastSizeBytes: state?.lastSizeBytes ?? null,
+      lastError: state?.lastError ?? null,
+    };
+  }),
+
+  /** Lưu khóa công khai vừa tạo trên máy quản trị viên rồi gửi ngay bản đầu tiên. */
+  setBackupKey: adminProcedure
+    .input(z.object({ publicKey: z.string().max(2000) }))
+    .use(adminAction)
+    .mutation(async ({ input }) => {
+      try {
+        parseBackupPublicKey(input.publicKey);
+      } catch {
+        throw new TRPCError({ code: "BAD_REQUEST", message: BACKUP_KEY_INVALID });
+      }
+      await saveBackupPublicKey(input.publicKey, Date.now());
+      // Không bắt trang chờ: lỗi gửi được ghi vào tình trạng sao lưu.
+      void runBackup(MANUAL_GAP_MS).catch(() => undefined);
+      return { success: true } as const;
+    }),
+
+  runBackup: adminProcedure.use(adminAction).mutation(async () => {
+    const result = await runBackup(MANUAL_GAP_MS).catch(() => {
+      throw new TRPCError({ code: "INTERNAL_SERVER_ERROR", message: BACKUP_FAILED });
+    });
+    if (result === "off") throw new TRPCError({ code: "PRECONDITION_FAILED", message: BACKUP_OFF });
+    if (result === "busy") throw new TRPCError({ code: "TOO_MANY_REQUESTS", message: BACKUP_BUSY });
+    return { success: true } as const;
+  }),
 });

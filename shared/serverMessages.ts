@@ -24,6 +24,10 @@ export const serverMessageKeys: Record<string, string> = {
   "Bạn đã thử quá nhiều lần. Vui lòng thử lại sau.": "account.error.rateLimited",
   "Liên kết đặt lại mật khẩu không hợp lệ hoặc đã hết hạn.": "account.error.resetLinkInvalid",
   "Email xác nhận không khớp.": "profile.errorDeleteMismatch",
+  "Khoá sao lưu không hợp lệ.": "admin.backup.error.key",
+  "Máy chủ chưa gửi được email nên chưa sao lưu được.": "admin.backup.error.off",
+  "Vừa có một lượt sao lưu, đợi một phút rồi thử lại.": "admin.backup.error.busy",
+  "Chưa gửi được bản sao lưu, bạn thử lại sau nhé.": "admin.backup.error.failed",
   "Thông báo WCA chưa được bật trên máy chủ.": "alerts.error.unavailable",
   "CFOP_ACCOUNT_REQUIRED": "account.error.required",
 

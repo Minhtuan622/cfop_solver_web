@@ -27,7 +27,8 @@
     "video:read": "tsx scripts/video-analysis/read-bench.mts",
     "video:recon": "tsx scripts/video-analysis/recon.mts",
     "cap:sync": "node scripts/cap-sync.mjs",
-    "licenses:gen": "node scripts/gen-licenses.mjs"
+    "licenses:gen": "node scripts/gen-licenses.mjs",
+    "backup:restore": "tsx scripts/restore-backup.mts"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

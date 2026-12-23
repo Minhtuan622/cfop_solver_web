@@ -929,3 +929,8 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 ## Chữ trong ô trang chủ không đè biểu tượng (23/12)
 
 - Trên lưới 4×4 cỡ vừa (phần lớn máy tính xách tay), ô bớt lề để tên và dòng phụ không đè lên biểu tượng, ở mọi phong cách.
+
+## Sao lưu dữ liệu (23/12)
+- Cơ sở dữ liệu được sao lưu mỗi ngày: nén, mã hóa rồi gửi vào email quản trị (miễn phí, chạy được trên gói Free).
+- Trang Quản trị có tab Sao lưu: tạo file khóa, xem bản gần nhất, bấm Sao lưu ngay.
+- Chính sách quyền riêng tư nói rõ bản sao lưu gửi qua Resend và thống kê lượt xem dùng Umami Cloud.

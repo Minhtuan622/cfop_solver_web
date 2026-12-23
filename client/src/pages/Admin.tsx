@@ -18,6 +18,7 @@ import {
   DialogTitle,
 } from "@/components/ui/StudioDialog";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { BackupPanel } from "@/components/common/BackupPanel";
 import { PersonAvatar } from "@/features/community/components/PersonAvatar";
 import { feedRelativeTime } from "@/features/community/lib/feedFormat";
 import { errorMessage } from "@/lib/apiError";
@@ -25,7 +26,7 @@ import { useTRPC } from "@/lib/trpc";
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/Badge";
 
-const ADMIN_TABS = ["open", "resolved", "locked"] as const;
+const ADMIN_TABS = ["open", "resolved", "locked", "backup"] as const;
 type AdminTab = (typeof ADMIN_TABS)[number];
 type AdminOutput = inferRouterOutputs<AppRouter>["admin"];
 type AdminReport = AdminOutput["reports"][number];
@@ -299,7 +300,7 @@ function AdminTabs() {
         ]}
       />
       <div>
-        {tab === "locked" ? <LockedList /> : <ReportList status={tab} onLock={setLocking} />}
+        {tab === "backup" ? <BackupPanel /> : tab === "locked" ? <LockedList /> : <ReportList status={tab} onLock={setLocking} />}
       </div>
       <LockDialog request={locking} onClose={() => setLocking(null)} />
     </section>

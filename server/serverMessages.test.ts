@@ -15,6 +15,9 @@ const NOT_INTERFACE_TEXT = [
   "(không để lại)",
   // Email liên hệ gửi cho người làm app.
   "[Liên hệ] [${",
+  // Email bản sao lưu gửi cho người làm app.
+  "[Sao lưu CFOP]",
+  "File đính kèm là bản sao lưu",
   "${source.name}",
   // Nội dung thông báo đẩy native: hệ điều hành hiển thị, không đi qua giao diện client (giống nội dung email).
   "Thử thách hôm nay đang chờ",
