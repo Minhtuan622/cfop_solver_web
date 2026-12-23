@@ -760,6 +760,19 @@ export default function Home() {
         </>
       )}
     </div>
+  ) : guideSteps.length === 0 ? (
+    // Khối đã giải sẵn (thường là bấm Giải khi chưa tô gì): không hiện khung khối trống, chỉ đường quay lại tô.
+    <section className="mx-auto flex max-w-xl flex-col items-start gap-3 rounded-card bg-surface p-5 sm:p-8">
+      <h2 className="mb-0 text-xl font-semibold tracking-tight text-ink">
+        {t("solverWizard.follow.alreadySolved")}
+      </h2>
+      {mode === "state" ? (
+        <p className="mb-0 text-muted">{t("solverWizard.follow.alreadySolvedHint")}</p>
+      ) : null}
+      <Button type="button" variant="primary" size="md" onClick={() => setStep("input")}>
+        {t(mode === "state" ? "solverWizard.follow.paintAgain" : "solverWizard.follow.again")}
+      </Button>
+    </section>
   ) : (
     <div data-follow className="grid grid-cols-12 items-start gap-6">
       {/* Máy tính: khung khối 5 phần, lời giải 7 phần để dòng nước đi trải ngang, trang không bị kéo dài. */}
@@ -823,16 +836,6 @@ export default function Home() {
             <LastLayerOutcomeBanner telemetry={lastLayerTelemetry} />
           </div>
         ) : null}
-        {guideSteps.length === 0 ? (
-          <section className="flex flex-col items-start gap-3 rounded-card bg-surface p-5 sm:p-6">
-            <h2 className="text-xl font-semibold tracking-tight text-ink">
-              {t("solverWizard.follow.alreadySolved")}
-            </h2>
-            <Button type="button" variant="soft" size="md" onClick={() => setStep("input")}>
-              {t("solverWizard.follow.again")}
-            </Button>
-          </section>
-        ) : (
         <SolverFollowGuide
           steps={guideSteps}
           activeIndex={activeGuide}
@@ -886,7 +889,6 @@ export default function Home() {
             />
           </div>
         </SolverFollowGuide>
-        )}
       </div>
     </div>
   );

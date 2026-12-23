@@ -174,6 +174,11 @@ export const solverWords: Dictionary = {
     "Khối này đã được giải sẵn, không cần xoay nước nào.",
     "This cube is already solved, no moves are needed.",
   ],
+  "solverWizard.follow.alreadySolvedHint": [
+    "Khối thật của bạn chưa giải? Quay lại và tô từng ô cho giống khối đang cầm.",
+    "Is your real cube still scrambled? Go back and paint each sticker to match it.",
+  ],
+  "solverWizard.follow.paintAgain": ["Tô màu khối của tôi", "Paint my cube"],
   "solverWizard.follow.again": ["Giải khối khác", "Solve another cube"],
   "solverWizard.follow.all": ["Xem cả lời giải", "See the whole solution"],
   "solverWizard.follow.legend": ["Cách đọc ký hiệu", "How to read the notation"],

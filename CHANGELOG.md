@@ -945,3 +945,7 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 
 - Thẻ case ở Ôn tập và Thư viện dùng chung nhãn Đã thuộc / Đang học, nút xem công thức, khối 3D và các nút chấm: sửa một chỗ là mọi nơi đổi theo. Giao diện giữ nguyên.
 - Điện thoại và máy tính bảng cầm dọc: đang luyện ở Ôn tập thì ẩn tên trang và nút tuỳ chọn phía trên, chỉ còn thẻ luyện; bấm Thoát là hiện lại.
+
+## Đợt 200 (23/12)
+
+- Giải Rubik: bấm "Giải khối của tôi" khi chưa tô gì thì trước đây hiện một khung khối trống khó hiểu. Nay chỉ còn lời nhắn khối đang giải sẵn, hướng dẫn tô cho giống khối thật và nút "Tô màu khối của tôi".
