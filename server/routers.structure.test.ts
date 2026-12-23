@@ -44,7 +44,6 @@ describe("domain router composition", () => {
       "wca.myCompetitions",
       "wca.oauthStatus",
       "wca.profile",
-      "wca.setId",
       "wca.startLogin",
       "wca.startOAuth",
       "wca.unlink",

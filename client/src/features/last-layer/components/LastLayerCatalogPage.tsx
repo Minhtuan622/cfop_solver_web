@@ -1,5 +1,5 @@
 import { useStoredStudyReload } from "@/lib/useStoredStudyReload";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { listLastLayerCasesInBrowser, type LastLayerCatalogCase } from "@/lib/solverRuntime";
 import { pageContainerClass } from "@/components/ui/StudioUI";
@@ -15,10 +15,15 @@ import {
 } from "../lib/algorithmLibrarySets";
 import type { StudyLaneGroupId } from "../lib/studyLaneGroups";
 import { LastLayerExplorer } from "./LastLayerExplorer";
-import { AlgorithmLibraryLane, librarySetCount } from "./AlgorithmLibraryLane";
-import { CatalogPagePickerProvider } from "./CatalogPageContext";
+import { AlgorithmLibraryLane, librarySetCases, librarySetCount } from "./AlgorithmLibraryLane";
+import { CatalogPagePickerProvider, CatalogSearchProvider } from "./CatalogPageContext";
+import { Button } from "@/components/ui/Button";
+import { matchesCaseQuery } from "../lib/matchesCaseQuery";
 
 type Family = "all" | "zbll" | "1lll";
+
+const labelOfSet = (t: ReturnType<typeof useLanguage>["t"], set: AlgorithmLibrarySet, lastLayerCount: number) =>
+  t(set.labelKey, { count: set.lane === "lastLayer" ? lastLayerCount : (librarySetCount(set) ?? 0) });
 
 const readSetFromUrl = () =>
   librarySetById(typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("set"));
@@ -34,8 +39,7 @@ function LibrarySetPicker({
 }) {
   const { t } = useLanguage();
   const sets = librarySetsOfGroup(value.group);
-  const labelOf = (set: AlgorithmLibrarySet) =>
-    t(set.labelKey, { count: set.lane === "lastLayer" ? lastLayerCount : (librarySetCount(set) ?? 0) });
+  const labelOf = (set: AlgorithmLibrarySet) => labelOfSet(t, set, lastLayerCount);
   return (
     <div className="grid w-full grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-2 sm:flex sm:w-auto sm:flex-none">
       <Select
@@ -94,7 +98,15 @@ export function LastLayerCatalogPage() {
     writeMasteredCaseKeys(masteredKeys);
   }, [masteredKeys]);
 
+  const query = useRef("");
+  const carried = useRef<string | undefined>(undefined);
+  const onQueryChange = useCallback((value: string) => {
+    query.current = value;
+  }, []);
+  const { t, language } = useLanguage();
+
   const chooseSet = (next: AlgorithmLibrarySet) => {
+    carried.current = query.current || undefined;
     setSet(next);
     // Giữ bộ đang xem trên địa chỉ, để tải lại hoặc quay lại từ trang Ôn tập vẫn đúng bộ đó.
     const url = new URL(window.location.href);
@@ -102,6 +114,27 @@ export function LastLayerCatalogPage() {
     window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
   };
   const openCase = (item: { id: string; family: string }) => navigate(reviewHrefForCase(set, item));
+
+  // Bộ đang xem không có case khớp thì chỉ sang bộ khác cùng loại khối đang có.
+  const noMatch = (text: string) => {
+    const needle = text.trim().toLowerCase();
+    const found = librarySetsOfGroup(set.group)
+      .filter(other => other.id !== set.id)
+      .map(other => ({
+        other,
+        count: librarySetCases(other, language, catalog).filter(item => matchesCaseQuery(item, needle)).length,
+      }))
+      .filter(entry => entry.count > 0);
+    return found.length ? (
+      <div className="mt-3 flex flex-col items-start gap-2">
+        {found.map(({ other, count }) => (
+          <Button key={other.id} type="button" variant="primary" size="sm" onClick={() => chooseSet(other)}>
+            {t("library.matchesIn", { count, set: labelOfSet(t, other, catalog.length).replace(/ · \d+$/, "") })}
+          </Button>
+        ))}
+      </div>
+    ) : null;
+  };
 
   const picker = useMemo(
     () => <LibrarySetPicker value={set} lastLayerCount={catalog.length} onChange={chooseSet} />,
@@ -112,6 +145,7 @@ export function LastLayerCatalogPage() {
   return (
     <div className={pageContainerClass("default")}>
       <CatalogPagePickerProvider value={picker}>
+      <CatalogSearchProvider value={{ initialQuery: carried.current, onQueryChange, noMatch }}>
         {set.lane === "lastLayer" ? (
           <LastLayerExplorer
             standalone
@@ -126,6 +160,7 @@ export function LastLayerCatalogPage() {
         ) : (
           <AlgorithmLibraryLane key={set.id} set={set} onOpenCase={openCase} />
         )}
+      </CatalogSearchProvider>
       </CatalogPagePickerProvider>
     </div>
   );

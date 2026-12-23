@@ -207,10 +207,6 @@ export const wcaWords: Dictionary = {
     "Khoảng ngày quá dài. Tối đa 366 ngày.",
     "Date range too long. Maximum 366 days.",
   ],
-  "wca.errorWcaIdTaken": [
-    "Mã WCA này đã được liên kết với tài khoản khác.",
-    "This WCA ID is already linked to another account.",
-  ],
   "wca.tab.calendar": ["Lịch giải", "Calendar"],
   "wca.ongoingTitle": ["Đang diễn ra", "Happening now"],
   "wca.liveResults": ["Kết quả trực tiếp", "Live results"],

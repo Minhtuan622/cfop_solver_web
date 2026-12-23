@@ -421,6 +421,13 @@
       "when": 1797742222468,
       "tag": "0059_feed_likes_post_created",
       "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "5",
+      "when": 1797981341241,
+      "tag": "0060_wca_verified_at",
+      "breakpoints": true
     }
   ]
 }

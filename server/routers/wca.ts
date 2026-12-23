@@ -48,7 +48,6 @@ import { proxyTrustEnabled } from "../_core/proxy";
 import {
   wcaCalendarInput,
   wcaCompetitionIdInput,
-  wcaIdInput,
   wcaCompareInput,
   wcaExportRankingInput,
   wcaExportWrInput,
@@ -96,7 +95,7 @@ export const accountWcaRouter = router({
     configured: wcaOAuthConfigured(),
   })),
   startLogin: publicProcedure
-    .use(rateLimitMiddleware("login", () => "wca-oauth-start"))
+    .use(rateLimitMiddleware("login", () => ""))
     .mutation(({ ctx }) => {
       try {
         return { url: beginWcaLogin(ctx.req, ctx.res) };
@@ -155,36 +154,6 @@ export const accountWcaRouter = router({
         });
       try {
         return await getWcaCompetitionSchedule(input.id, account.wcaId, callerKey(ctx.req));
-      } catch (error) {
-        return wcaError(error);
-      }
-    }),
-  setId: cfopAccountProcedure
-    .input(wcaIdInput)
-    .mutation(async ({ ctx, input }) => {
-      if (!input.wcaId) {
-        await updateCfopAccountWcaId(ctx.cfopAccount.id, null);
-        await updateCfopAccountAvatar(ctx.cfopAccount.id, null);
-        return findCfopAccountPublicById(ctx.cfopAccount.id);
-      }
-      try {
-        const profile = await getWcaProfile(
-          normalizeWcaId(input.wcaId),
-          callerKey(ctx.req)
-        );
-        try {
-          await updateCfopAccountWcaId(ctx.cfopAccount.id, profile.wcaId);
-          await updateCfopAccountAvatar(ctx.cfopAccount.id, profile.avatarUrl);
-        } catch (error) {
-          if (error instanceof Error && /duplicate/i.test(error.message)) {
-            throw new TRPCError({
-              code: "CONFLICT",
-              message: "Mã WCA này đã được liên kết với tài khoản khác.",
-            });
-          }
-          throw error;
-        }
-        return findCfopAccountPublicById(ctx.cfopAccount.id);
       } catch (error) {
         return wcaError(error);
       }

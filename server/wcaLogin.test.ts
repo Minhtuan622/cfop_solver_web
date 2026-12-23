@@ -49,9 +49,26 @@ describe("WCA login", () => {
     expect(isWcaLoginCallback(req(""), value)).toBe(false);
   });
 
+  it("refuses an unconfirmed WCA ID held by an account with another email", async () => {
+    mockWca({ id: 7, wca_id: "2016ABCD01", email: "owner@b.c", name: "A" });
+    db.findCfopAccountByWcaId.mockResolvedValue({ id: 3, avatarUrl: "", email: "someone@else.c", wcaVerifiedAt: null });
+    await expect(completeWcaLogin("code")).rejects.toMatchObject({ code: "UNVERIFIED" });
+    expect(db.updateCfopAccountWcaId).not.toHaveBeenCalled();
+    expect(db.createCfopAccount).not.toHaveBeenCalled();
+  });
+
+  it("confirms an older WCA ID when the WCA email is the account email", async () => {
+    mockWca({ id: 7, wca_id: "2016ABCD01", email: "Owner@B.c", name: "A" });
+    const account = { id: 3, avatarUrl: "", email: "owner@b.c", wcaVerifiedAt: null };
+    db.findCfopAccountByWcaId.mockResolvedValue(account);
+    db.updateCfopAccountAvatar.mockResolvedValue(account);
+    await completeWcaLogin("code");
+    expect(db.updateCfopAccountWcaId).toHaveBeenCalledWith(3, "2016ABCD01");
+  });
+
   it("signs in the account that already owns the verified WCA ID", async () => {
     mockWca({ id: 7, wca_id: "2016ABCD01", email: "a@b.c", name: "A", avatar: { thumb_url: "https://img.wca/a.jpg" } });
-    const account = { id: 3, avatarUrl: "" };
+    const account = { id: 3, avatarUrl: "", email: "other@b.c", wcaVerifiedAt: new Date() };
     db.findCfopAccountByWcaId.mockResolvedValue(account);
     db.updateCfopAccountAvatar.mockResolvedValue({ ...account, avatarUrl: "https://img.wca/a.jpg" });
     await expect(completeWcaLogin("code")).resolves.toMatchObject({ id: 3, avatarUrl: "https://img.wca/a.jpg" });
