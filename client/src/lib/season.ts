@@ -5,7 +5,19 @@
 import { useSyncExternalStore } from "react";
 import { readStoredValue, writeStoredValue } from "./browserStorage";
 
-export const SEASONS = ["noel", "newyear", "tet"] as const;
+export const SEASONS = [
+  "noel",
+  "newyear",
+  "tet",
+  "valentine",
+  "womensday",
+  "reunification",
+  "midautumn",
+  "nationalday",
+  "halloween",
+  "vnwomensday",
+  "teachersday",
+] as const;
 export type Season = (typeof SEASONS)[number];
 export const DECOR_CHOICES = ["auto", ...SEASONS, "off"] as const;
 export type DecorChoice = (typeof DECOR_CHOICES)[number];
@@ -33,14 +45,34 @@ const TET_CORE_AFTER = 4;
 const FIXED_DAYS: readonly (readonly [Season, number, number])[] = [
   ["newyear", 1230, 1231],
   ["newyear", 101, 103],
+  ["valentine", 212, 214],
+  ["womensday", 306, 308],
+  ["reunification", 428, 502],
+  ["nationalday", 831, 903],
+  ["vnwomensday", 1018, 1020],
+  ["halloween", 1025, 1031],
+  ["teachersday", 1117, 1120],
 ];
 
-/** Số ngày từ mùng 1 Tết của năm đó; null khi bảng chưa có năm. */
-function daysFromTet(date: Date): number | null {
+/** Rằm tháng Tám theo lịch Việt Nam, [tháng, ngày]. */
+const MID_AUTUMN_DAYS: Record<number, readonly [number, number]> = {
+  2027: [9, 15],
+  2028: [10, 3],
+  2029: [9, 22],
+  2030: [9, 12],
+  2031: [10, 1],
+  2032: [9, 19],
+};
+/** Bật một tuần trước rằm, hết ngày 16 âm. */
+const MID_AUTUMN_DAYS_BEFORE = 7;
+const MID_AUTUMN_DAYS_AFTER = 1;
+
+/** Số ngày từ một mốc âm lịch của năm đó; null khi bảng chưa có năm. */
+function daysFrom(table: Record<number, readonly [number, number]>, date: Date): number | null {
   const year = date.getFullYear();
-  const tet = TET_DAYS[year];
-  if (!tet) return null;
-  return Math.round((Date.UTC(year, date.getMonth(), date.getDate()) - Date.UTC(year, tet[0] - 1, tet[1])) / DAY_MS);
+  const mark = table[year];
+  if (!mark) return null;
+  return Math.round((Date.UTC(year, date.getMonth(), date.getDate()) - Date.UTC(year, mark[0] - 1, mark[1])) / DAY_MS);
 }
 
 /**
@@ -48,11 +80,13 @@ function daysFromTet(date: Date): number | null {
  * rồi phần còn lại của mùa Tết, cuối cùng là Giáng sinh trong tháng 12.
  */
 export function seasonOf(date: Date): Season | null {
-  const tet = daysFromTet(date);
+  const tet = daysFrom(TET_DAYS, date);
   if (tet !== null && tet >= -TET_CORE_BEFORE && tet <= TET_CORE_AFTER) return "tet";
   const day = (date.getMonth() + 1) * 100 + date.getDate();
   const fixed = FIXED_DAYS.find(([, from, to]) => day >= from && day <= to);
   if (fixed) return fixed[0];
+  const moon = daysFrom(MID_AUTUMN_DAYS, date);
+  if (moon !== null && moon >= -MID_AUTUMN_DAYS_BEFORE && moon <= MID_AUTUMN_DAYS_AFTER) return "midautumn";
   if (tet !== null && tet >= -TET_DAYS_BEFORE && tet <= TET_DAYS_AFTER) return "tet";
   return date.getMonth() === 11 ? "noel" : null;
 }

@@ -2,7 +2,11 @@ import type { CSSProperties, ReactNode } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { upcomingYear, type Season } from "@/lib/season";
 import { useMediaQuery } from "@/lib/useMediaQuery";
-import { BulbPiece, LanternPiece, PennantPiece } from "./garlands";
+import { BulbPiece, FlagPiece, FlowerPiece, HeartPiece, LanternPiece, PennantPiece, SpookyPiece, StarPiece } from "./garlands";
+import { Bats, Ghost, Pumpkin } from "./HalloweenArt";
+import { Bouquet, HeartBalloons, LoveLetter, TeddyBear } from "./LoveArt";
+import { BookStack, Blackboard } from "./TeacherArt";
+import { CarpLantern, Dove, Lotus, Mooncakes, MoonRabbit, NationalFlag, StarLantern } from "./VietnamArt";
 import { Balloons, MidnightClock, YearSign } from "./NewYearArt";
 import { Gifts, PineTree, Santa, Sleigh, Snowman } from "./NoelArt";
 import { Firework, FlowerTree, Goat, TetTreats } from "./TetArt";
@@ -12,9 +16,9 @@ type Theme = {
   /** Một nhịp của dây treo trên đầu trang. */
   garland: (props: { index: number }) => ReactNode;
   /** Thứ rơi nhẹ trên trang. */
-  fall: "flake" | "petal" | "confetti";
+  fall: "flake" | "petal" | "confetti" | "heart" | "blossom" | "star" | "leaf";
   /** Màu dải nền dưới chân khung cảnh. */
-  ground: "snow" | "red" | "gold";
+  ground: "snow" | "red" | "gold" | "pink" | "green" | "night";
   /** Thứ bay ngang hoặc nổ trên trời. */
   sky?: ReactNode;
   left: (year: number) => ReactNode;
@@ -89,6 +93,150 @@ const THEMES: Record<Season, Theme> = {
         {/* 2027 là năm Đinh Mùi nên có dê. */}
         {year === 2027 ? <Goat className="h-5/6 w-auto" /> : <TetTreats className="h-1/2 w-auto" />}
         <FlowerTree kind="dao" className="h-full w-auto max-[23rem]:hidden" />
+      </>
+    ),
+  },
+  valentine: {
+    garland: HeartPiece,
+    fall: "heart",
+    ground: "pink",
+    left: () => (
+      <>
+        <HeartBalloons className="h-full w-auto" />
+        <LoveLetter className="h-2/5 w-auto max-sm:hidden" />
+      </>
+    ),
+    right: () => (
+      <>
+        <TeddyBear className="h-11/12 w-auto" />
+        <Bouquet kind="rose" className="h-4/5 w-auto max-sm:hidden" />
+      </>
+    ),
+  },
+  womensday: {
+    garland: FlowerPiece,
+    fall: "blossom",
+    ground: "pink",
+    left: () => (
+      <>
+        <Bouquet kind="tulip" className="h-full w-auto" />
+        <Gifts className="h-1/2 w-auto max-sm:hidden" />
+      </>
+    ),
+    right: () => (
+      <>
+        <LoveLetter className="h-2/5 w-auto max-sm:hidden" />
+        <Bouquet kind="rose" className="h-full w-auto" />
+      </>
+    ),
+  },
+  reunification: {
+    garland: FlagPiece,
+    fall: "star",
+    ground: "red",
+    sky: fireworksSky,
+    left: () => (
+      <>
+        <NationalFlag className="h-full w-auto" />
+        <Dove className="h-2/5 w-auto self-center max-sm:hidden" />
+      </>
+    ),
+    right: () => (
+      <>
+        <Dove className="h-2/5 w-auto self-center" />
+        <Lotus className="h-1/2 w-auto max-sm:hidden" />
+        <NationalFlag className="h-full w-auto" />
+      </>
+    ),
+  },
+  midautumn: {
+    garland: StarPiece,
+    fall: "star",
+    ground: "night",
+    left: () => (
+      <>
+        <StarLantern className="h-full w-auto" />
+        <Mooncakes className="h-2/5 w-auto max-sm:hidden" />
+      </>
+    ),
+    right: () => (
+      <>
+        <MoonRabbit className="h-4/5 w-auto self-start" />
+        <CarpLantern className="h-full w-auto max-[23rem]:hidden" />
+      </>
+    ),
+  },
+  nationalday: {
+    garland: FlagPiece,
+    fall: "star",
+    ground: "red",
+    sky: fireworksSky,
+    left: () => (
+      <>
+        <NationalFlag className="h-full w-auto" />
+        <Lotus className="h-1/2 w-auto max-sm:hidden" />
+      </>
+    ),
+    right: () => (
+      <>
+        <Lotus className="h-1/2 w-auto" />
+        <NationalFlag className="h-full w-auto" />
+      </>
+    ),
+  },
+  halloween: {
+    garland: SpookyPiece,
+    fall: "leaf",
+    ground: "night",
+    sky: (
+      <div className="season-flyover">
+        <Bats className="block h-auto w-full" />
+      </div>
+    ),
+    left: () => (
+      <>
+        <Pumpkin hat className="h-4/5 w-auto" />
+        <Pumpkin className="h-1/2 w-auto max-sm:hidden" />
+      </>
+    ),
+    right: () => (
+      <>
+        <Ghost className="h-4/5 w-auto" />
+        <Pumpkin className="h-3/5 w-auto max-[23rem]:hidden" />
+      </>
+    ),
+  },
+  vnwomensday: {
+    garland: FlowerPiece,
+    fall: "blossom",
+    ground: "pink",
+    left: () => (
+      <>
+        <Bouquet kind="rose" className="h-full w-auto" />
+        <LoveLetter className="h-2/5 w-auto max-sm:hidden" />
+      </>
+    ),
+    right: () => (
+      <>
+        <Gifts className="h-1/2 w-auto max-sm:hidden" />
+        <Lotus className="h-1/2 w-auto" />
+        <Bouquet kind="tulip" className="h-full w-auto" />
+      </>
+    ),
+  },
+  teachersday: {
+    garland: FlowerPiece,
+    fall: "leaf",
+    ground: "green",
+    left: () => (
+      <>
+        <Blackboard className="h-4/5 w-auto" />
+      </>
+    ),
+    right: () => (
+      <>
+        <BookStack className="h-3/5 w-auto max-[23rem]:hidden" />
+        <Bouquet kind="sunflower" className="h-full w-auto" />
       </>
     ),
   },
