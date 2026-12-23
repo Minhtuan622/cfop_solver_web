@@ -183,8 +183,8 @@ export const settingsWords: Dictionary = {
   "settings.style.stackmat": ["Stackmat", "Stackmat"],
   "settings.season": ["Trang trí theo mùa", "Seasonal decorations"],
   "settings.seasonHelp": [
-    "Trang tự đổi trang trí theo ngày lễ. Bạn cũng có thể chọn hẳn một bộ để xem hoặc tắt đi.",
-    "Decorations follow the holidays by date. You can also pick a set to see it, or turn them off.",
+    "Trang tự đổi trang trí và màu sắc theo ngày lễ, hết lễ thì về lại phong cách bạn chọn. Bạn cũng có thể chọn hẳn một bộ để xem hoặc tắt đi.",
+    "Decorations and colors follow the holidays by date, and your own style comes back afterwards. You can also pick a set to see it, or turn them off.",
   ],
   "settings.season.auto": ["Tự động", "Automatic"],
   "settings.season.noel": ["Giáng sinh", "Christmas"],

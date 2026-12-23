@@ -1,0 +1,914 @@
+/* Màu cả web đổi theo dịp lễ đang trang trí (<html data-season>). !important để đè cả phong cách và màu
+ * tự chọn trong Cài đặt mà không ghi đè lựa chọn đó: hết lễ hoặc tắt trang trí là về như cũ. Màu sticker
+ * khối, màu giai đoạn CFOP và màu báo đúng/sai giữ nguyên. server/seasonColors.test.ts giữ độ tương phản.
+ * Ô xem trước phong cách (có data-style riêng) không bị đổi màu. */
+
+html[data-season="noel"][data-theme="light"],
+html[data-season="noel"] [data-theme="light"]:not([data-style]) {
+  --canvas: #d7eada !important;
+  --surface: #ecf6ed !important;
+  --surface-2: #deeee1 !important;
+  --surface-3: #c9ddcc !important;
+  --menu: #f4faf5 !important;
+  --menu-hover: #deeee1 !important;
+  --ink: #102816 !important;
+  --muted: #395840 !important;
+  --line: #c9ddcc !important;
+  --placeholder: #395840 !important;
+  --primary: #ba171c !important;
+  --primary-hover: #a1000e !important;
+  --primary-soft: #ffefed !important;
+  --on-primary: #ffffff !important;
+  --accent: #036b3f !important;
+  --accent-soft: #dffce9 !important;
+  --chart-1: #ba171c !important;
+  --chart-2: #036b3f !important;
+  --cube-stage: #deeee1 !important;
+  --cube-stage-ink: #102816 !important;
+  --cube-stage-muted: #395840 !important;
+  --tile-red: #b3261e !important;
+  --tile-green: #1d6b45 !important;
+  --tile-blue: #8f1d2c !important;
+  --tile-orange: #f2b33a !important;
+  --tile-yellow: #f6d675 !important;
+  --tile-white: #fdfbf6 !important;
+  --on-tile: #ffffff !important;
+  --on-tile-light: #0e2513 !important;
+  --feature: #b3261e !important;
+  --on-feature: #ffffff !important;
+}
+
+html[data-season="noel"][data-theme="dark"],
+html[data-season="noel"] [data-theme="dark"]:not([data-style]) {
+  --canvas: #0d170f !important;
+  --surface: #152218 !important;
+  --surface-2: #202f23 !important;
+  --surface-3: #2a3a2d !important;
+  --menu: #1b281e !important;
+  --menu-hover: #2f3f32 !important;
+  --ink: #e5f0e7 !important;
+  --muted: #a2b8a6 !important;
+  --line: #2a3a2d !important;
+  --placeholder: #a2b8a6 !important;
+  --primary: #ff7e72 !important;
+  --primary-hover: #ffa095 !important;
+  --primary-soft: #3e1e1b !important;
+  --on-primary: #1d0c0a !important;
+  --accent: #62b686 !important;
+  --accent-soft: #10301f !important;
+  --chart-1: #ff7e72 !important;
+  --chart-2: #62b686 !important;
+  --cube-stage: #202f23 !important;
+  --cube-stage-ink: #e5f0e7 !important;
+  --cube-stage-muted: #a2b8a6 !important;
+  --tile-red: #b3261e !important;
+  --tile-green: #1d6b45 !important;
+  --tile-blue: #8f1d2c !important;
+  --tile-orange: #f2b33a !important;
+  --tile-yellow: #f6d675 !important;
+  --tile-white: #fdfbf6 !important;
+  --on-tile: #ffffff !important;
+  --on-tile-light: #0e2513 !important;
+  --feature: #b3261e !important;
+  --on-feature: #ffffff !important;
+}
+
+html[data-season="newyear"][data-theme="light"],
+html[data-season="newyear"] [data-theme="light"]:not([data-style]) {
+  --canvas: #e1e2f6 !important;
+  --surface: #f1f1fd !important;
+  --surface-2: #e7e7f9 !important;
+  --surface-3: #d4d4eb !important;
+  --menu: #f7f8ff !important;
+  --menu-hover: #e7e7f9 !important;
+  --ink: #1f1e36 !important;
+  --muted: #4c4c6d !important;
+  --line: #d4d4eb !important;
+  --placeholder: #4c4c6d !important;
+  --primary: #5b3fd6 !important;
+  --primary-hover: #4d28c1 !important;
+  --primary-soft: #f2f2ff !important;
+  --on-primary: #ffffff !important;
+  --accent: #845200 !important;
+  --accent-soft: #fff1e2 !important;
+  --chart-1: #5b3fd6 !important;
+  --chart-2: #845200 !important;
+  --cube-stage: #e7e7f9 !important;
+  --cube-stage-ink: #1f1e36 !important;
+  --cube-stage-muted: #4c4c6d !important;
+  --tile-red: #3b2f8f !important;
+  --tile-green: #5b3fd6 !important;
+  --tile-blue: #1f4f9c !important;
+  --tile-orange: #f4b740 !important;
+  --tile-yellow: #ffd86b !important;
+  --tile-white: #f1f0ff !important;
+  --on-tile: #ffffff !important;
+  --on-tile-light: #1d1c34 !important;
+  --feature: #3b2f8f !important;
+  --on-feature: #ffffff !important;
+}
+
+html[data-season="newyear"][data-theme="dark"],
+html[data-season="newyear"] [data-theme="dark"]:not([data-style]) {
+  --canvas: #13121d !important;
+  --surface: #1d1d2b !important;
+  --surface-2: #292939 !important;
+  --surface-3: #333345 !important;
+  --menu: #232331 !important;
+  --menu-hover: #38384b !important;
+  --ink: #ebebf9 !important;
+  --muted: #aeaec7 !important;
+  --line: #333345 !important;
+  --placeholder: #aeaec7 !important;
+  --primary: #9c98ff !important;
+  --primary-hover: #b0b0ff !important;
+  --primary-soft: #262541 !important;
+  --on-primary: #10101e !important;
+  --accent: #d79643 !important;
+  --accent-soft: #38240a !important;
+  --chart-1: #9c98ff !important;
+  --chart-2: #d79643 !important;
+  --cube-stage: #292939 !important;
+  --cube-stage-ink: #ebebf9 !important;
+  --cube-stage-muted: #aeaec7 !important;
+  --tile-red: #3b2f8f !important;
+  --tile-green: #5b3fd6 !important;
+  --tile-blue: #1f4f9c !important;
+  --tile-orange: #f4b740 !important;
+  --tile-yellow: #ffd86b !important;
+  --tile-white: #f1f0ff !important;
+  --on-tile: #ffffff !important;
+  --on-tile-light: #1d1c34 !important;
+  --feature: #3b2f8f !important;
+  --on-feature: #ffffff !important;
+}
+
+html[data-season="tet"][data-theme="light"],
+html[data-season="tet"] [data-theme="light"]:not([data-style]) {
+  --canvas: #fedbcf !important;
+  --surface: #ffeee9 !important;
+  --surface-2: #ffe2d7 !important;
+  --surface-3: #f3cdc0 !important;
+  --menu: #fff6f3 !important;
+  --menu-hover: #ffe2d7 !important;
+  --ink: #341a10 !important;
+  --muted: #6a4539 !important;
+  --line: #f3cdc0 !important;
+  --placeholder: #6a4539 !important;
+  --primary: #bc041a !important;
+  --primary-hover: #9f0013 !important;
+  --primary-soft: #ffefed !important;
+  --on-primary: #ffffff !important;
+  --accent: #825100 !important;
+  --accent-soft: #fff1e2 !important;
+  --chart-1: #bc041a !important;
+  --chart-2: #825100 !important;
+  --cube-stage: #ffe2d7 !important;
+  --cube-stage-ink: #341a10 !important;
+  --cube-stage-muted: #6a4539 !important;
+  --tile-red: #b3121d !important;
+  --tile-green: #2f6b3a !important;
+  --tile-blue: #8f0f17 !important;
+  --tile-orange: #ff9f45 !important;
+  --tile-yellow: #ffc93c !important;
+  --tile-white: #fff3dc !important;
+  --on-tile: #ffffff !important;
+  --on-tile-light: #31170e !important;
+  --feature: #b3121d !important;
+  --on-feature: #ffffff !important;
+}
+
+html[data-season="tet"][data-theme="dark"],
+html[data-season="tet"] [data-theme="dark"]:not([data-style]) {
+  --canvas: #200e0c !important;
+  --surface: #2f1715 !important;
+  --surface-2: #3e221f !important;
+  --surface-3: #4b2b29 !important;
+  --menu: #361d1b !important;
+  --menu-hover: #51302e !important;
+  --ink: #f9e9e7 !important;
+  --muted: #c7a9a6 !important;
+  --line: #4b2b29 !important;
+  --placeholder: #c7a9a6 !important;
+  --primary: #ff7970 !important;
+  --primary-hover: #ff9c92 !important;
+  --primary-soft: #3e1e1c !important;
+  --on-primary: #1d0c0b !important;
+  --accent: #d69542 !important;
+  --accent-soft: #38240a !important;
+  --chart-1: #ff7970 !important;
+  --chart-2: #d69542 !important;
+  --cube-stage: #3e221f !important;
+  --cube-stage-ink: #f9e9e7 !important;
+  --cube-stage-muted: #c7a9a6 !important;
+  --tile-red: #b3121d !important;
+  --tile-green: #2f6b3a !important;
+  --tile-blue: #8f0f17 !important;
+  --tile-orange: #ff9f45 !important;
+  --tile-yellow: #ffc93c !important;
+  --tile-white: #fff3dc !important;
+  --on-tile: #ffffff !important;
+  --on-tile-light: #31170e !important;
+  --feature: #b3121d !important;
+  --on-feature: #ffffff !important;
+}
+
+html[data-season="tetvalentine"][data-theme="light"],
+html[data-season="tetvalentine"] [data-theme="light"]:not([data-style]) {
+  --canvas: #fbdbdd !important;
+  --surface: #ffeeef !important;
+  --surface-2: #fde1e3 !important;
+  --surface-3: #f0cdd0 !important;
+  --menu: #fff6f7 !important;
+  --menu-hover: #fde1e3 !important;
+  --ink: #34181c !important;
+  --muted: #6a4348 !important;
+  --line: #f0cdd0 !important;
+  --placeholder: #6a4348 !important;
+  --primary: #b70053 !important;
+  --primary-hover: #9a0045 !important;
+  --primary-soft: #ffeff2 !important;
+  --on-primary: #ffffff !important;
+  --accent: #bc041a !important;
+  --accent-soft: #ffefed !important;
+  --chart-1: #b70053 !important;
+  --chart-2: #bc041a !important;
+  --cube-stage: #fde1e3 !important;
+  --cube-stage-ink: #34181c !important;
+  --cube-stage-muted: #6a4348 !important;
+  --tile-red: #b3121d !important;
+  --tile-green: #a8134f !important;
+  --tile-blue: #7a1f5c !important;
+  --tile-orange: #ff9fb8 !important;
+  --tile-yellow: #ffc93c !important;
+  --tile-white: #fff0f3 !important;
+  --on-tile: #ffffff !important;
+  --on-tile-light: #311619 !important;
+  --feature: #b3121d !important;
+  --on-feature: #ffffff !important;
+}
+
+html[data-season="tetvalentine"][data-theme="dark"],
+html[data-season="tetvalentine"] [data-theme="dark"]:not([data-style]) {
+  --canvas: #1e0f10 !important;
+  --surface: #2d181a !important;
+  --surface-2: #3b2326 !important;
+  --surface-3: #482d30 !important;
+  --menu: #331d20 !important;
+  --menu-hover: #4e3235 !important;
+  --ink: #f9e8e9 !important;
+  --muted: #c6a8ab !important;
+  --line: #482d30 !important;
+  --placeholder: #c6a8ab !important;
+  --primary: #ff769a !important;
+  --primary-hover: #ff9ab1 !important;
+  --primary-soft: #3d1e25 !important;
+  --on-primary: #1d0c10 !important;
+  --accent: #ff7c73 !important;
+  --accent-soft: #3e1e1c !important;
+  --chart-1: #ff769a !important;
+  --chart-2: #ff7c73 !important;
+  --cube-stage: #3b2326 !important;
+  --cube-stage-ink: #f9e8e9 !important;
+  --cube-stage-muted: #c6a8ab !important;
+  --tile-red: #b3121d !important;
+  --tile-green: #a8134f !important;
+  --tile-blue: #7a1f5c !important;
+  --tile-orange: #ff9fb8 !important;
+  --tile-yellow: #ffc93c !important;
+  --tile-white: #fff0f3 !important;
+  --on-tile: #ffffff !important;
+  --on-tile-light: #311619 !important;
+  --feature: #b3121d !important;
+  --on-feature: #ffffff !important;
+}
+
+html[data-season="valentine"][data-theme="light"],
+html[data-season="valentine"] [data-theme="light"]:not([data-style]) {
+  --canvas: #f8dbe3 !important;
+  --surface: #feeef2 !important;
+  --surface-2: #fbe1e8 !important;
+  --surface-3: #edcdd6 !important;
+  --menu: #fff6f8 !important;
+  --menu-hover: #fbe1e8 !important;
+  --ink: #331821 !important;
+  --muted: #69434e !important;
+  --line: #edcdd6 !important;
+  --placeholder: #69434e !important;
+  --primary: #b70053 !important;
+  --primary-hover: #9a0045 !important;
+  --primary-soft: #ffeff2 !important;
+  --on-primary: #ffffff !important;
+  --accent: #7b2cbf !important;
+  --accent-soft: #f6f0ff !important;
+  --chart-1: #b70053 !important;
+  --chart-2: #7b2cbf !important;
+  --cube-stage: #fbe1e8 !important;
+  --cube-stage-ink: #331821 !important;
+  --cube-stage-muted: #69434e !important;
+  --tile-red: #a8134f !important;
+  --tile-green: #6a2c91 !important;
+  --tile-blue: #b01e3a !important;
+  --tile-orange: #ff8fab !important;
+  --tile-yellow: #ffc2d1 !important;
+  --tile-white: #fff0f4 !important;
+  --on-tile: #ffffff !important;
+  --on-tile-light: #30151e !important;
+  --feature: #a8134f !important;
+  --on-feature: #ffffff !important;
+}
+
+html[data-season="valentine"][data-theme="dark"],
+html[data-season="valentine"] [data-theme="dark"]:not([data-style]) {
+  --canvas: #1d0f13 !important;
+  --surface: #2b181e !important;
+  --surface-2: #39232a !important;
+  --surface-3: #462d34 !important;
+  --menu: #321e24 !important;
+  --menu-hover: #4c323a !important;
+  --ink: #f8e8ec !important;
+  --muted: #c5a8b0 !important;
+  --line: #462d34 !important;
+  --placeholder: #c5a8b0 !important;
+  --primary: #ff769a !important;
+  --primary-hover: #ff9ab1 !important;
+  --primary-soft: #3d1e25 !important;
+  --on-primary: #1d0c10 !important;
+  --accent: #c08aff !important;
+  --accent-soft: #2e223d !important;
+  --chart-1: #ff769a !important;
+  --chart-2: #c08aff !important;
+  --cube-stage: #39232a !important;
+  --cube-stage-ink: #f8e8ec !important;
+  --cube-stage-muted: #c5a8b0 !important;
+  --tile-red: #a8134f !important;
+  --tile-green: #6a2c91 !important;
+  --tile-blue: #b01e3a !important;
+  --tile-orange: #ff8fab !important;
+  --tile-yellow: #ffc2d1 !important;
+  --tile-white: #fff0f4 !important;
+  --on-tile: #ffffff !important;
+  --on-tile-light: #30151e !important;
+  --feature: #a8134f !important;
+  --on-feature: #ffffff !important;
+}
+
+html[data-season="womensday"][data-theme="light"],
+html[data-season="womensday"] [data-theme="light"]:not([data-style]) {
+  --canvas: #f3ddea !important;
+  --surface: #fbeef6 !important;
+  --surface-2: #f5e3ee !important;
+  --surface-3: #e7cfde !important;
+  --menu: #fef6fb !important;
+  --menu-hover: #f5e3ee !important;
+  --ink: #301928 !important;
+  --muted: #644459 !important;
+  --line: #e7cfde !important;
+  --placeholder: #644459 !important;
+  --primary: #ab1d6d !important;
+  --primary-hover: #95005c !important;
+  --primary-soft: #ffeef5 !important;
+  --on-primary: #ffffff !important;
+  --accent: #176a38 !important;
+  --accent-soft: #e1fce7 !important;
+  --chart-1: #ab1d6d !important;
+  --chart-2: #176a38 !important;
+  --cube-stage: #f5e3ee !important;
+  --cube-stage-ink: #301928 !important;
+  --cube-stage-muted: #644459 !important;
+  --tile-red: #ad1f6e !important;
+  --tile-green: #2f6b45 !important;
+  --tile-blue: #7b3fa0 !important;
+  --tile-orange: #ff9ecb !important;
+  --tile-yellow: #ffd166 !important;
+  --tile-white: #fff0f7 !important;
+  --on-tile: #ffffff !important;
+  --on-tile-light: #2d1626 !important;
+  --feature: #ad1f6e !important;
+  --on-feature: #ffffff !important;
+}
+
+html[data-season="womensday"][data-theme="dark"],
+html[data-season="womensday"] [data-theme="dark"]:not([data-style]) {
+  --canvas: #1b1017 !important;
+  --surface: #281923 !important;
+  --surface-2: #35252f !important;
+  --surface-3: #422f3b !important;
+  --menu: #2e1f29 !important;
+  --menu-hover: #473440 !important;
+  --ink: #f6e8f1 !important;
+  --muted: #c1a9b8 !important;
+  --line: #422f3b !important;
+  --placeholder: #c1a9b8 !important;
+  --primary: #ff71b5 !important;
+  --primary-hover: #ff98c5 !important;
+  --primary-soft: #3c1e2b !important;
+  --on-primary: #1c0c13 !important;
+  --accent: #67b37d !important;
+  --accent-soft: #14301c !important;
+  --chart-1: #ff71b5 !important;
+  --chart-2: #67b37d !important;
+  --cube-stage: #35252f !important;
+  --cube-stage-ink: #f6e8f1 !important;
+  --cube-stage-muted: #c1a9b8 !important;
+  --tile-red: #ad1f6e !important;
+  --tile-green: #2f6b45 !important;
+  --tile-blue: #7b3fa0 !important;
+  --tile-orange: #ff9ecb !important;
+  --tile-yellow: #ffd166 !important;
+  --tile-white: #fff0f7 !important;
+  --on-tile: #ffffff !important;
+  --on-tile-light: #2d1626 !important;
+  --feature: #ad1f6e !important;
+  --on-feature: #ffffff !important;
+}
+
+html[data-season="reunification"][data-theme="light"],
+html[data-season="reunification"] [data-theme="light"]:not([data-style]) {
+  --canvas: #fbdcd6 !important;
+  --surface: #ffeeeb !important;
+  --surface-2: #fce2dd !important;
+  --surface-3: #efcec8 !important;
+  --menu: #fff6f4 !important;
+  --menu-hover: #fce2dd !important;
+  --ink: #341914 !important;
+  --muted: #6b443e !important;
+  --line: #efcec8 !important;
+  --placeholder: #6b443e !important;
+  --primary: #bb0027 !important;
+  --primary-hover: #9e001f !important;
+  --primary-soft: #ffefee !important;
+  --on-primary: #ffffff !important;
+  --accent: #1c5ca5 !important;
+  --accent-soft: #ecf4ff !important;
+  --chart-1: #bb0027 !important;
+  --chart-2: #1c5ca5 !important;
+  --cube-stage: #fce2dd !important;
+  --cube-stage-ink: #341914 !important;
+  --cube-stage-muted: #6b443e !important;
+  --tile-red: #b3001b !important;
+  --tile-green: #1f5fa8 !important;
+  --tile-blue: #8a0a1a !important;
+  --tile-orange: #ffb100 !important;
+  --tile-yellow: #ffdd33 !important;
+  --tile-white: #fff4d6 !important;
+  --on-tile: #ffffff !important;
+  --on-tile-light: #321612 !important;
+  --feature: #b3001b !important;
+  --on-feature: #ffffff !important;
+}
+
+html[data-season="reunification"][data-theme="dark"],
+html[data-season="reunification"] [data-theme="dark"]:not([data-style]) {
+  --canvas: #1e0f0d !important;
+  --surface: #2c1815 !important;
+  --surface-2: #3b2420 !important;
+  --surface-3: #482e29 !important;
+  --menu: #331e1b !important;
+  --menu-hover: #4d332e !important;
+  --ink: #f9e9e6 !important;
+  --muted: #c6a9a4 !important;
+  --line: #482e29 !important;
+  --placeholder: #c6a9a4 !important;
+  --primary: #ff7b79 !important;
+  --primary-hover: #ff9d99 !important;
+  --primary-soft: #3e1e1d !important;
+  --on-primary: #1d0c0b !important;
+  --accent: #66a6f5 !important;
+  --accent-soft: #172a41 !important;
+  --chart-1: #ff7b79 !important;
+  --chart-2: #66a6f5 !important;
+  --cube-stage: #3b2420 !important;
+  --cube-stage-ink: #f9e9e6 !important;
+  --cube-stage-muted: #c6a9a4 !important;
+  --tile-red: #b3001b !important;
+  --tile-green: #1f5fa8 !important;
+  --tile-blue: #8a0a1a !important;
+  --tile-orange: #ffb100 !important;
+  --tile-yellow: #ffdd33 !important;
+  --tile-white: #fff4d6 !important;
+  --on-tile: #ffffff !important;
+  --on-tile-light: #321612 !important;
+  --feature: #b3001b !important;
+  --on-feature: #ffffff !important;
+}
+
+html[data-season="labourday"][data-theme="light"],
+html[data-season="labourday"] [data-theme="light"]:not([data-style]) {
+  --canvas: #dbe9d7 !important;
+  --surface: #edf5eb !important;
+  --surface-2: #e1edde !important;
+  --surface-3: #cddcc9 !important;
+  --menu: #f5faf4 !important;
+  --menu-hover: #e1edde !important;
+  --ink: #152712 !important;
+  --muted: #40573a !important;
+  --line: #cddcc9 !important;
+  --placeholder: #40573a !important;
+  --primary: #196b39 !important;
+  --primary-hover: #00592a !important;
+  --primary-soft: #e1fce7 !important;
+  --on-primary: #ffffff !important;
+  --accent: #ab3328 !important;
+  --accent-soft: #ffefed !important;
+  --chart-1: #196b39 !important;
+  --chart-2: #ab3328 !important;
+  --cube-stage: #e1edde !important;
+  --cube-stage-ink: #152712 !important;
+  --cube-stage-muted: #40573a !important;
+  --tile-red: #b23a2e !important;
+  --tile-green: #2f6b45 !important;
+  --tile-blue: #1f6872 !important;
+  --tile-orange: #9bd67a !important;
+  --tile-yellow: #ffd166 !important;
+  --tile-white: #f3faee !important;
+  --on-tile: #ffffff !important;
+  --on-tile-light: #13240f !important;
+  --feature: #b23a2e !important;
+  --on-feature: #ffffff !important;
+}
+
+html[data-season="labourday"][data-theme="dark"],
+html[data-season="labourday"] [data-theme="dark"]:not([data-style]) {
+  --canvas: #0f160d !important;
+  --surface: #182216 !important;
+  --surface-2: #232e20 !important;
+  --surface-3: #2d3a2a !important;
+  --menu: #1e281b !important;
+  --menu-hover: #323f2f !important;
+  --ink: #e7f0e5 !important;
+  --muted: #a6b7a2 !important;
+  --line: #2d3a2a !important;
+  --placeholder: #a6b7a2 !important;
+  --primary: #68b57e !important;
+  --primary-hover: #7bc890 !important;
+  --primary-soft: #14301c !important;
+  --on-primary: #07150b !important;
+  --accent: #ff806f !important;
+  --accent-soft: #3e1f1a !important;
+  --chart-1: #68b57e !important;
+  --chart-2: #ff806f !important;
+  --cube-stage: #232e20 !important;
+  --cube-stage-ink: #e7f0e5 !important;
+  --cube-stage-muted: #a6b7a2 !important;
+  --tile-red: #b23a2e !important;
+  --tile-green: #2f6b45 !important;
+  --tile-blue: #1f6872 !important;
+  --tile-orange: #9bd67a !important;
+  --tile-yellow: #ffd166 !important;
+  --tile-white: #f3faee !important;
+  --on-tile: #ffffff !important;
+  --on-tile-light: #13240f !important;
+  --feature: #b23a2e !important;
+  --on-feature: #ffffff !important;
+}
+
+html[data-season="midautumn"][data-theme="light"],
+html[data-season="midautumn"] [data-theme="light"]:not([data-style]) {
+  --canvas: #f5e1c6 !important;
+  --surface: #fcf1e2 !important;
+  --surface-2: #f7e6cf !important;
+  --surface-3: #e9d3b6 !important;
+  --menu: #fef7ee !important;
+  --menu-hover: #f7e6cf !important;
+  --ink: #2e1e06 !important;
+  --muted: #624b2c !important;
+  --line: #e9d3b6 !important;
+  --placeholder: #624b2c !important;
+  --primary: #a83300 !important;
+  --primary-hover: #8d2900 !important;
+  --primary-soft: #fff0eb !important;
+  --on-primary: #ffffff !important;
+  --accent: #2b4c9b !important;
+  --accent-soft: #eef4ff !important;
+  --chart-1: #a83300 !important;
+  --chart-2: #2b4c9b !important;
+  --cube-stage: #f7e6cf !important;
+  --cube-stage-ink: #2e1e06 !important;
+  --cube-stage-muted: #624b2c !important;
+  --tile-red: #a8390c !important;
+  --tile-green: #2b4c9b !important;
+  --tile-blue: #9f1d20 !important;
+  --tile-orange: #ff9f1c !important;
+  --tile-yellow: #ffd447 !important;
+  --tile-white: #fff3d0 !important;
+  --on-tile: #ffffff !important;
+  --on-tile-light: #2c1c04 !important;
+  --feature: #a8390c !important;
+  --on-feature: #ffffff !important;
+}
+
+html[data-season="midautumn"][data-theme="dark"],
+html[data-season="midautumn"] [data-theme="dark"]:not([data-style]) {
+  --canvas: #0d1322 !important;
+  --surface: #151e32 !important;
+  --surface-2: #202a41 !important;
+  --surface-3: #29354e !important;
+  --menu: #1b2438 !important;
+  --menu-hover: #2e3a54 !important;
+  --ink: #e7edf9 !important;
+  --muted: #a6b1c8 !important;
+  --line: #29354e !important;
+  --placeholder: #a6b1c8 !important;
+  --primary: #ff8158 !important;
+  --primary-hover: #ffa284 !important;
+  --primary-soft: #3e2016 !important;
+  --on-primary: #1d0d08 !important;
+  --accent: #7ba3fa !important;
+  --accent-soft: #1c2842 !important;
+  --chart-1: #ff8158 !important;
+  --chart-2: #7ba3fa !important;
+  --cube-stage: #202a41 !important;
+  --cube-stage-ink: #e7edf9 !important;
+  --cube-stage-muted: #a6b1c8 !important;
+  --tile-red: #a8390c !important;
+  --tile-green: #2b4c9b !important;
+  --tile-blue: #9f1d20 !important;
+  --tile-orange: #ff9f1c !important;
+  --tile-yellow: #ffd447 !important;
+  --tile-white: #fff3d0 !important;
+  --on-tile: #ffffff !important;
+  --on-tile-light: #2c1c04 !important;
+  --feature: #a8390c !important;
+  --on-feature: #ffffff !important;
+}
+
+html[data-season="nationalday"][data-theme="light"],
+html[data-season="nationalday"] [data-theme="light"]:not([data-style]) {
+  --canvas: #f9decd !important;
+  --surface: #feefe6 !important;
+  --surface-2: #fbe4d5 !important;
+  --surface-3: #eed0bd !important;
+  --menu: #fff7f1 !important;
+  --menu-hover: #fbe4d5 !important;
+  --ink: #321b0b !important;
+  --muted: #674832 !important;
+  --line: #eed0bd !important;
+  --placeholder: #674832 !important;
+  --primary: #bb0027 !important;
+  --primary-hover: #9e001f !important;
+  --primary-soft: #ffefee !important;
+  --on-primary: #ffffff !important;
+  --accent: #845200 !important;
+  --accent-soft: #fff1e2 !important;
+  --chart-1: #bb0027 !important;
+  --chart-2: #845200 !important;
+  --cube-stage: #fbe4d5 !important;
+  --cube-stage-ink: #321b0b !important;
+  --cube-stage-muted: #674832 !important;
+  --tile-red: #c8102e !important;
+  --tile-green: #93000f !important;
+  --tile-blue: #7a3410 !important;
+  --tile-orange: #ffc400 !important;
+  --tile-yellow: #ffe14d !important;
+  --tile-white: #fff2cc !important;
+  --on-tile: #ffffff !important;
+  --on-tile-light: #2f1908 !important;
+  --feature: #c8102e !important;
+  --on-feature: #ffffff !important;
+}
+
+html[data-season="nationalday"][data-theme="dark"],
+html[data-season="nationalday"] [data-theme="dark"]:not([data-style]) {
+  --canvas: #1f0f0c !important;
+  --surface: #2e1815 !important;
+  --surface-2: #3c231f !important;
+  --surface-3: #492d29 !important;
+  --menu: #341e1b !important;
+  --menu-hover: #4f322e !important;
+  --ink: #f9e9e6 !important;
+  --muted: #c7a9a5 !important;
+  --line: #492d29 !important;
+  --placeholder: #c7a9a5 !important;
+  --primary: #ff7b79 !important;
+  --primary-hover: #ff9d99 !important;
+  --primary-soft: #3e1e1d !important;
+  --on-primary: #1d0c0b !important;
+  --accent: #d69542 !important;
+  --accent-soft: #38240a !important;
+  --chart-1: #ff7b79 !important;
+  --chart-2: #d69542 !important;
+  --cube-stage: #3c231f !important;
+  --cube-stage-ink: #f9e9e6 !important;
+  --cube-stage-muted: #c7a9a5 !important;
+  --tile-red: #c8102e !important;
+  --tile-green: #93000f !important;
+  --tile-blue: #7a3410 !important;
+  --tile-orange: #ffc400 !important;
+  --tile-yellow: #ffe14d !important;
+  --tile-white: #fff2cc !important;
+  --on-tile: #ffffff !important;
+  --on-tile-light: #2f1908 !important;
+  --feature: #c8102e !important;
+  --on-feature: #ffffff !important;
+}
+
+html[data-season="halloween"][data-theme="light"],
+html[data-season="halloween"] [data-theme="light"]:not([data-style]) {
+  --canvas: #f9decd !important;
+  --surface: #feefe6 !important;
+  --surface-2: #fbe4d5 !important;
+  --surface-3: #eed0bd !important;
+  --menu: #fff7f1 !important;
+  --menu-hover: #fbe4d5 !important;
+  --ink: #321b0b !important;
+  --muted: #674832 !important;
+  --line: #eed0bd !important;
+  --placeholder: #674832 !important;
+  --primary: #994400 !important;
+  --primary-hover: #803700 !important;
+  --primary-soft: #fff0e8 !important;
+  --on-primary: #ffffff !important;
+  --accent: #6d28d9 !important;
+  --accent-soft: #f3f1ff !important;
+  --chart-1: #994400 !important;
+  --chart-2: #6d28d9 !important;
+  --cube-stage: #fbe4d5 !important;
+  --cube-stage-ink: #321b0b !important;
+  --cube-stage-muted: #674832 !important;
+  --tile-red: #9a3d06 !important;
+  --tile-green: #5b21b6 !important;
+  --tile-blue: #2d2640 !important;
+  --tile-orange: #ff8c1a !important;
+  --tile-yellow: #c4e538 !important;
+  --tile-white: #f3ecff !important;
+  --on-tile: #ffffff !important;
+  --on-tile-light: #2f1908 !important;
+  --feature: #9a3d06 !important;
+  --on-feature: #ffffff !important;
+}
+
+html[data-season="halloween"][data-theme="dark"],
+html[data-season="halloween"] [data-theme="dark"]:not([data-style]) {
+  --canvas: #17101e !important;
+  --surface: #221a2c !important;
+  --surface-2: #2f253a !important;
+  --surface-3: #3a3047 !important;
+  --menu: #292033 !important;
+  --menu-hover: #40354d !important;
+  --ink: #efeaf7 !important;
+  --muted: #b6acc3 !important;
+  --line: #3a3047 !important;
+  --placeholder: #b6acc3 !important;
+  --primary: #f0894e !important;
+  --primary-hover: #ff9f6b !important;
+  --primary-soft: #3d2111 !important;
+  --on-primary: #1c0d06 !important;
+  --accent: #ac93ff !important;
+  --accent-soft: #2a243f !important;
+  --chart-1: #f0894e !important;
+  --chart-2: #ac93ff !important;
+  --cube-stage: #2f253a !important;
+  --cube-stage-ink: #efeaf7 !important;
+  --cube-stage-muted: #b6acc3 !important;
+  --tile-red: #9a3d06 !important;
+  --tile-green: #5b21b6 !important;
+  --tile-blue: #2d2640 !important;
+  --tile-orange: #ff8c1a !important;
+  --tile-yellow: #c4e538 !important;
+  --tile-white: #f3ecff !important;
+  --on-tile: #ffffff !important;
+  --on-tile-light: #2f1908 !important;
+  --feature: #9a3d06 !important;
+  --on-feature: #ffffff !important;
+}
+
+html[data-season="vnwomensday"][data-theme="light"],
+html[data-season="vnwomensday"] [data-theme="light"]:not([data-style]) {
+  --canvas: #f7dce5 !important;
+  --surface: #fdeef3 !important;
+  --surface-2: #f9e2ea !important;
+  --surface-3: #ebced8 !important;
+  --menu: #fff6f9 !important;
+  --menu-hover: #f9e2ea !important;
+  --ink: #321823 !important;
+  --muted: #684351 !important;
+  --line: #ebced8 !important;
+  --placeholder: #684351 !important;
+  --primary: #b3145d !important;
+  --primary-hover: #9a004d !important;
+  --primary-soft: #ffeff2 !important;
+  --on-primary: #ffffff !important;
+  --accent: #00685c !important;
+  --accent-soft: #d7fdf5 !important;
+  --chart-1: #b3145d !important;
+  --chart-2: #00685c !important;
+  --cube-stage: #f9e2ea !important;
+  --cube-stage-ink: #321823 !important;
+  --cube-stage-muted: #684351 !important;
+  --tile-red: #b5175e !important;
+  --tile-green: #176356 !important;
+  --tile-blue: #8e2d6b !important;
+  --tile-orange: #ff9fb2 !important;
+  --tile-yellow: #ffcf70 !important;
+  --tile-white: #fff1f4 !important;
+  --on-tile: #ffffff !important;
+  --on-tile-light: #301620 !important;
+  --feature: #b5175e !important;
+  --on-feature: #ffffff !important;
+}
+
+html[data-season="vnwomensday"][data-theme="dark"],
+html[data-season="vnwomensday"] [data-theme="dark"]:not([data-style]) {
+  --canvas: #1d0f14 !important;
+  --surface: #2a181f !important;
+  --surface-2: #38242b !important;
+  --surface-3: #452e36 !important;
+  --menu: #301e25 !important;
+  --menu-hover: #4a333b !important;
+  --ink: #f8e8ed !important;
+  --muted: #c4a8b2 !important;
+  --line: #452e36 !important;
+  --placeholder: #c4a8b2 !important;
+  --primary: #ff75a3 !important;
+  --primary-hover: #ff9ab8 !important;
+  --primary-soft: #3d1e27 !important;
+  --on-primary: #1c0c11 !important;
+  --accent: #5cb1a3 !important;
+  --accent-soft: #01312a !important;
+  --chart-1: #ff75a3 !important;
+  --chart-2: #5cb1a3 !important;
+  --cube-stage: #38242b !important;
+  --cube-stage-ink: #f8e8ed !important;
+  --cube-stage-muted: #c4a8b2 !important;
+  --tile-red: #b5175e !important;
+  --tile-green: #176356 !important;
+  --tile-blue: #8e2d6b !important;
+  --tile-orange: #ff9fb2 !important;
+  --tile-yellow: #ffcf70 !important;
+  --tile-white: #fff1f4 !important;
+  --on-tile: #ffffff !important;
+  --on-tile-light: #301620 !important;
+  --feature: #b5175e !important;
+  --on-feature: #ffffff !important;
+}
+
+html[data-season="teachersday"][data-theme="light"],
+html[data-season="teachersday"] [data-theme="light"]:not([data-style]) {
+  --canvas: #dce9d5 !important;
+  --surface: #eef5ea !important;
+  --surface-2: #e2eddc !important;
+  --surface-3: #cedcc7 !important;
+  --menu: #f5faf3 !important;
+  --menu-hover: #e2eddc !important;
+  --ink: #182610 !important;
+  --muted: #435738 !important;
+  --line: #cedcc7 !important;
+  --placeholder: #435738 !important;
+  --primary: #196b46 !important;
+  --primary-hover: #005937 !important;
+  --primary-soft: #defcea !important;
+  --on-primary: #ffffff !important;
+  --accent: #855300 !important;
+  --accent-soft: #fff1e2 !important;
+  --chart-1: #196b46 !important;
+  --chart-2: #855300 !important;
+  --cube-stage: #e2eddc !important;
+  --cube-stage-ink: #182610 !important;
+  --cube-stage-muted: #435738 !important;
+  --tile-red: #8a4b23 !important;
+  --tile-green: #1f5c43 !important;
+  --tile-blue: #2b5f7d !important;
+  --tile-orange: #f5b841 !important;
+  --tile-yellow: #ffe08a !important;
+  --tile-white: #f6f3e9 !important;
+  --on-tile: #ffffff !important;
+  --on-tile-light: #16240d !important;
+  --feature: #8a4b23 !important;
+  --on-feature: #ffffff !important;
+}
+
+html[data-season="teachersday"][data-theme="dark"],
+html[data-season="teachersday"] [data-theme="dark"]:not([data-style]) {
+  --canvas: #0f160c !important;
+  --surface: #192214 !important;
+  --surface-2: #242e1e !important;
+  --surface-3: #2e3928 !important;
+  --menu: #1f281a !important;
+  --menu-hover: #333f2d !important;
+  --ink: #e8f0e4 !important;
+  --muted: #a8b6a0 !important;
+  --line: #2e3928 !important;
+  --placeholder: #a8b6a0 !important;
+  --primary: #6ab58c !important;
+  --primary-hover: #7dc89e !important;
+  --primary-soft: #0f3020 !important;
+  --on-primary: #05160d !important;
+  --accent: #d99845 !important;
+  --accent-soft: #38240a !important;
+  --chart-1: #6ab58c !important;
+  --chart-2: #d99845 !important;
+  --cube-stage: #242e1e !important;
+  --cube-stage-ink: #e8f0e4 !important;
+  --cube-stage-muted: #a8b6a0 !important;
+  --tile-red: #8a4b23 !important;
+  --tile-green: #1f5c43 !important;
+  --tile-blue: #2b5f7d !important;
+  --tile-orange: #f5b841 !important;
+  --tile-yellow: #ffe08a !important;
+  --tile-white: #f6f3e9 !important;
+  --on-tile: #ffffff !important;
+  --on-tile-light: #16240d !important;
+  --feature: #8a4b23 !important;
+  --on-feature: #ffffff !important;
+}
