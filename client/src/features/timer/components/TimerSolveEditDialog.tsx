@@ -19,7 +19,14 @@ import { normalizeTimerEventId } from "@/lib/timerEvents";
 import { isFmcEntry, type SolvePenalty } from "@/lib/solveHistory";
 import type { TimerSolveEditor } from "../lib/useTimerSolveEditor";
 
-export function TimerSolveEditDialog({ editor }: { editor: TimerSolveEditor }) {
+export function TimerSolveEditDialog({
+  editor,
+  onDelete,
+}: {
+  editor: TimerSolveEditor;
+  /** Xoá ngay từ hộp này (có Hoàn tác), khỏi phải tìm lượt đó trong danh sách. */
+  onDelete: (entry: NonNullable<TimerSolveEditor["editing"]>) => void;
+}) {
   const { language, t } = useLanguage();
   const editing = editor.editing;
   const eventId = normalizeTimerEventId(editing?.eventId);
@@ -130,6 +137,19 @@ export function TimerSolveEditDialog({ editor }: { editor: TimerSolveEditor }) {
           </div>
         </div>
         <DialogFooter>
+          <Button
+            variant="danger"
+            size="md"
+            type="button"
+            className="mr-auto"
+            onClick={() => {
+              if (!editing) return;
+              editor.close();
+              onDelete(editing);
+            }}
+          >
+            {t("timer.recent.delete")}
+          </Button>
           <Button
             variant="secondary"
             size="md"

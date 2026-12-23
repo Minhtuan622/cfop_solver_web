@@ -782,3 +782,16 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 
 - Trình duyệt chặn lưu dữ liệu (chặn cookie) thì trước đây cả web trắng tinh. Nay web chạy bình thường, trang Bấm giờ báo rõ là các lượt giải sẽ mất khi đóng trang.
 - Bấm giờ cho người mới: điện thoại thấp vẫn hiện cách chạm để bắt đầu khi chưa có lượt nào, và lúc đang quan sát có dòng nói cần làm gì tiếp.
+
+## Đợt 186 (23/12)
+
+- Giải Rubik: nút Dừng ở Megaminx, khối lớn, Roux và FM nay dừng thật. Đổi scramble hoặc rời trang lúc đang giải thì lượt cũ được bỏ, không còn hiện lời giải của scramble trước hay tự nhảy sang bước Làm theo.
+- Giải Rubik: chờ quá 5 giây thì báo là lượt này có thể mất nửa phút; giải từ khối tô màu trên điện thoại chậm không còn bị báo nhầm là tô sai sau 30 giây.
+- Roux: dựng bảng cho lượt đầu nhanh hơn khoảng 2 lần và được làm sẵn ngay khi chọn Roux, không ảnh hưởng lần mở trang.
+
+## Đợt 187 (23/12)
+
+- Bấm giờ trên điện thoại xoay ngang: đồng hồ, Ao5/Ao12 và dải lượt gần đây nằm trọn phía trên thanh điều hướng, kể cả với scramble 7×7 hay Megaminx.
+- Scramble Megaminx và Square-1 không còn bị ngắt đôi giữa một nước khi xuống dòng.
+- Hộp Chỉnh sửa lượt ở trang Bấm giờ có nút Xóa (vẫn Hoàn tác được), sửa nhầm lượt vừa rồi chỉ còn 2 lần bấm.
+- Lúc đang quan sát hay đang giải, vuốt tay không còn cuộn hay tải lại trang làm mất lượt.

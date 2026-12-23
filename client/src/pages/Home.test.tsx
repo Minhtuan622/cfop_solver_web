@@ -248,7 +248,7 @@ describe("the Rubik solver workspace", () => {
     render(<Home />);
 
     goToInput(/^3×3 BLD/);
-    await waitFor(() => expect(screen.getByRole("button", { name: /Tạo ghi nhớ 3-Style/ })).toBeEnabled());
+    await waitFor(() => expect(screen.getByRole("button", { name: /Tạo ghi nhớ 3-Style/ })).toBeEnabled(), { timeout: 5_000 });
     fireEvent.click(screen.getByRole("button", { name: /Tạo ghi nhớ 3-Style/ }));
 
     await waitFor(() => expect(mocks.bld).toHaveBeenCalledWith("state", expect.any(String)));

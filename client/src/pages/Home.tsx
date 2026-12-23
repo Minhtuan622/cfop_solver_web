@@ -74,6 +74,7 @@ import {
   loadStateModel,
   solveFromPainting,
   solveOtherPuzzle,
+  useSolveRun,
   type PuzzleSolveResult,
   type ShareKind,
   type SolveChoice,
@@ -192,7 +193,10 @@ export default function Home() {
     selectCursor,
     resetToStart,
   } = useSolverPlayback(playbackSource);
-  const [loading, setLoading] = useState(false);
+  const { begin, stop, loading, slow } = useSolveRun(
+    [puzzleKind, mode, methodId, value],
+    cancelSolverInBrowser
+  );
   const [solverStatus, setSolverStatus] = useState("");
   const [error, setError] = useState("");
   const stateValidation = useStateValidation({
@@ -237,7 +241,7 @@ export default function Home() {
       setError(stateValidation ? stateMessage(stateValidation, t) : t("home.validatingState"));
       return;
     }
-    setLoading(true);
+    const run = begin();
     setPlaying(false);
     setError("");
     setSolverStatus(t("home.preparing"));
@@ -246,12 +250,14 @@ export default function Home() {
         window.requestAnimationFrame(() => resolve());
         window.setTimeout(resolve, 50);
       });
+      if (!run.current()) return;
       if (solverKind === "bld") {
         setSolverStatus(t("home.buildingMemo"));
         const next = await analyzeBldInBrowser(
           mode,
           mode === "state" ? wcaStateToStudio(value.trim()) : value.trim()
         );
+        if (!run.current()) return;
         setBldResult(next);
         setResult(null);
         resetToStart();
@@ -272,6 +278,7 @@ export default function Home() {
         openingFindResult,
         directNodeBudget
       );
+      if (!run.current()) return;
       setResult(next);
       setBldResult(null);
       setPuzzleResult(null);
@@ -279,6 +286,7 @@ export default function Home() {
       if (mode === "state") saveRecentState(value.trim(), crossColor);
       setStep("follow");
     } catch (reason) {
+      if (!run.current()) return;
       if (reason instanceof SolverCancelledError)
         setError(t("home.solverCancelled"));
       else if (reason instanceof SolverTimeoutError)
@@ -292,8 +300,7 @@ export default function Home() {
             : t("home.solverFailedDetail")
         );
     } finally {
-      setLoading(false);
-      setSolverStatus("");
+      run.end();
     }
   }
 
@@ -303,7 +310,7 @@ export default function Home() {
       setError(stateValidation ? stateMessage(stateValidation, t) : t("home.validatingState"));
       return;
     }
-    setLoading(true);
+    const run = begin();
     setPlaying(false);
     setError("");
     setSolverStatus(t("otherPuzzles.solving"));
@@ -312,6 +319,7 @@ export default function Home() {
         window.requestAnimationFrame(() => resolve());
         window.setTimeout(resolve, 50);
       });
+      if (!run.current()) return;
       let found: PuzzleSolveResult;
       const puzzleId = method.puzzleId as OtherPuzzleId;
       if (mode === "state") {
@@ -326,6 +334,7 @@ export default function Home() {
       } else {
         found = await solveOtherPuzzle(puzzleId, value.trim());
       }
+      if (!run.current()) return;
       setPuzzleResult(found);
       setResult(null);
       setBldResult(null);
@@ -333,11 +342,11 @@ export default function Home() {
       if (mode === "state") saveRecentState(value.trim(), crossColor);
       setStep("follow");
     } catch (reason) {
+      if (!run.current()) return;
       const code = reason instanceof PuzzleSolveError ? reason.code : "solver-failed";
       setError(t(`otherPuzzles.error.${code}`));
     } finally {
-      setLoading(false);
-      setSolverStatus("");
+      run.end();
     }
   }
   const solveNow = () => void (usesPuzzleEngine ? runPuzzleMethod() : runSolver());
@@ -383,10 +392,7 @@ export default function Home() {
   }, [method, puzzleResult, mode, otherShare, puzzleKind, solverKind, stateValidation, usesPuzzleEngine, value]);
 
   const cancelSolver = () => {
-    cancelSolverInBrowser();
-    setLoading(false);
-    setSolverStatus("");
-    setError(t("home.solverCancelled"));
+    if (stop()) setError(t("home.solverCancelled"));
   };
 
   const saveRecentState = (state: string, color: CrossColor) => {
@@ -484,6 +490,11 @@ export default function Home() {
     setPlaying(false);
     setError("");
   };
+  // Chọn Roux thì dựng bảng sẵn trong worker, lúc bấm giải đỡ phải chờ; không đụng tới lần mở trang.
+  useEffect(() => {
+    if (method.puzzleId !== "333roux") return;
+    void import("@/features/roux/lib/rouxEngine").then(engine => engine.prepareRouxSolver()).catch(() => {});
+  }, [method]);
   const randomScramble = () => {
     const next = randomThreeByThreeScramble();
     setValue(next);
@@ -664,7 +675,7 @@ export default function Home() {
         mode={mode}
         value={value}
         loading={loading}
-        status={solverStatus}
+        status={slow ? t("otherPuzzles.solvingLong") : solverStatus}
         error={error}
         stateValidation={stateValidation}
         recentStates={recentStates}
@@ -728,8 +739,8 @@ export default function Home() {
       {loading ? (
         <>
           <Spinner className="size-6 text-primary" />
-          <strong>{t("solverWizard.follow.loading")}</strong>
-          <p className="mb-0 text-muted">{t("solverWizard.follow.loadingHint")}</p>
+          <strong>{slow ? t("otherPuzzles.solvingLong") : t("solverWizard.follow.loading")}</strong>
+          {slow ? null : <p className="mb-0 text-muted">{t("solverWizard.follow.loadingHint")}</p>}
           <Button type="button" variant="danger" size="md" onClick={cancelSolver}>
             {t("home.cancelSolver")}
           </Button>
@@ -961,7 +972,7 @@ export default function Home() {
               mode={usesOtherSolver ? otherMode : mode}
               onModeChange={usesOtherSolver ? setOtherMode : switchInputMode}
               loading={loading}
-              status={solverStatus}
+              status={slow ? t("otherPuzzles.solvingLong") : solverStatus}
             />
           </div>
         </div>
@@ -986,7 +997,7 @@ export default function Home() {
             mode={mode}
             value={value}
             loading={loading}
-            status={solverStatus}
+            status={slow ? t("otherPuzzles.solvingLong") : solverStatus}
             error={error}
             stateValidation={stateValidation}
             recentStates={recentStates}

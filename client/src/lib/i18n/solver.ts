@@ -76,6 +76,11 @@ export const solverWords: Dictionary = {
   "otherPuzzles.scramblePlaceholder": ["Ví dụ: R U R' U' F2 …", "For example: R U R' U' F2 …"],
   "otherPuzzles.solve": ["Giải", "Solve"],
   "otherPuzzles.solving": ["Đang giải…", "Solving…"],
+  "otherPuzzles.solvingLong": ["Vẫn đang giải, có thể mất nửa phút…", "Still solving, this can take half a minute…"],
+  "otherPuzzles.error.timeout": [
+    "Giải quá lâu nên đã tự dừng. Hãy kiểm tra lại các ô đã tô rồi thử lại.",
+    "Solving took too long and was stopped. Check the stickers and try again.",
+  ],
   "otherPuzzles.random": ["Scramble ngẫu nhiên", "Random scramble"],
   "otherPuzzles.generating": ["Đang tạo…", "Generating…"],
   "otherPuzzles.note": [
