@@ -391,6 +391,7 @@ export const studyWords: Dictionary = {
   "study.next7Days": ["7 ngày tới", "Next 7 days"],
   "study.nothingDue": ["Chưa có trường hợp nào cần ôn trong 7 ngày tới.", "Nothing to review in the next 7 days."],
   "study.due": ["cần ôn", "due"],
+  "study.clearSearch": ["Xoá tìm kiếm và bộ lọc", "Clear search and filters"],
   "study.goalComplete": ["Hoàn thành mục tiêu hôm nay", "Daily goal complete"],
   "study.goalNext": ["Bạn có thể dừng ở đây, hoặc luyện thêm.", "You can stop here, or keep practising."],
   "study.goalFinish": ["Xong", "Done"],

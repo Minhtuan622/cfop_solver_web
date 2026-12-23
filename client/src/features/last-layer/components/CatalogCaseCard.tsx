@@ -87,7 +87,7 @@ export function CatalogCaseCard({
           <small className="text-muted max-sm:hidden">
             {catalogCase.family.toUpperCase()} · {catalogCase.group}
           </small>
-          <code className="mt-1 block truncate text-sm text-muted" title={catalogCase.algorithm}>
+          <code className="mt-1 line-clamp-2 break-words text-sm text-muted" title={catalogCase.algorithm}>
             {catalogCase.algorithm}
           </code>
         </div>

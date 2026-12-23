@@ -10,6 +10,7 @@ import {
   DialogTitle,
 } from "@/components/ui/StudioDialog";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { AlgorithmBlock } from "@/features/case-study/components/AlgorithmBlock";
 import type {
   CatalogExplorerCase,
   CatalogExplorerPreviewProps,
@@ -76,11 +77,7 @@ export function CatalogPreviewDialog({
                 replayToken={replayToken}
               />
             </div>
-            <div className="text-center w-full">
-              <code className="block text-sm text-muted break-words">
-                {previewCase.algorithm}
-              </code>
-            </div>
+            <AlgorithmBlock key={previewCase.algorithm} algorithm={previewCase.algorithm} className="w-full" />
             {extra ? extra(previewCase) : null}
           </div>
         ) : null}
