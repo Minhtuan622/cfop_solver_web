@@ -764,3 +764,9 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 ## Vá riêng tư (23/12): ảnh trong bài đăng chỉ người xem được bài mới mở được
 
 - Ảnh của bài trong nhóm cần lời mời, và của tài khoản riêng tư, trước đây ai có link cũng mở được. Giờ chỉ người xem được bài mới mở được ảnh, kể cả ảnh đăng từ trước. Ảnh ở bài công khai vẫn như cũ.
+
+## Đổi phong cách giao diện (#504, 23/12)
+
+- Cài đặt, mục Giao diện có thêm "Phong cách": Giấy ấm (mặc định), Trắng gọn, Neon đêm, Kẹo ngọt và Stackmat.
+- Mỗi phong cách có bản sáng và tối, font và độ bo góc riêng; Stackmat hiện đồng hồ bằng chữ số LCD bảy đoạn.
+- Lựa chọn được nhớ trên máy và theo tài khoản; màu tự chọn và ảnh nền vẫn dùng được.
