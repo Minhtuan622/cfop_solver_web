@@ -526,6 +526,8 @@ export default function PlayPage() {
                 initialOrbit={0.55}
                 initialPitch={0.3}
                 orbitKeys
+                // Chưa bắt đầu lượt có giờ thì khối bị khoá, kéo đâu cũng chỉ xoay góc nhìn.
+                onTurn={mode === "race" && status === "idle" ? undefined : token => dispatchMove(token, false)}
                 stageHeight={fittedStage}
                 fitStage={phonePortrait}
               />

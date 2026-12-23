@@ -25,7 +25,7 @@ const SLICE_MOVES: Record<string, { axis: "x" | "y" | "z"; layers: number[]; sig
   D: { axis: "y", layers: [-1], sign: 1 },
   u: { axis: "y", layers: [0, 1], sign: -1 },
   d: { axis: "y", layers: [-1, 0], sign: 1 },
-  E: { axis: "y", layers: [0], sign: -1 },
+  E: { axis: "y", layers: [0], sign: 1 },
   F: { axis: "z", layers: [1], sign: -1 },
   B: { axis: "z", layers: [-1], sign: 1 },
   f: { axis: "z", layers: [0, 1], sign: -1 },

@@ -25,6 +25,7 @@ export function Cube3DGuide({
   fitStage = false,
   bare = false,
   whiteTop = false,
+  onTurn,
 }: {
   state: string;
   previousState?: string;
@@ -46,6 +47,8 @@ export function Cube3DGuide({
   bare?: boolean;
   /** Khối dựng từ nước viết theo cách cầm scramble: vẽ U trắng, F xanh. */
   whiteTop?: boolean;
+  /** Cho kéo miếng dán để xoay tầng. */
+  onTurn?: (move: string) => void;
 }) {
   const { t } = useLanguage();
   return (
@@ -76,6 +79,7 @@ export function Cube3DGuide({
               orbitKeys={orbitKeys}
               stageHeight={stageHeight}
               fitStage={fitStage}
+              onTurn={onTurn}
             />
           </Suspense>
           {transition === "phase" && phaseLabel ? (
