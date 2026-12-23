@@ -708,7 +708,6 @@ Soát lỗi Safari trên iPhone bằng cách đọc mã (chưa thử trên Safar
 - Bộ nhớ trình duyệt đầy chỉ bỏ đúng số lượt cần để ghi được (trước đây bỏ cả một phần mười), và không làm lượt trên mây mất theo.
 - Có mạng lại thì gửi ngay phần chưa đồng bộ.
 
-
 ## Đợt 175 (22/12)
 
 Gom các phần điều khiển dùng ở nhiều trang về một chỗ, mỗi nhóm có test chặn viết riêng lại.
@@ -761,7 +760,20 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Bỏ dòng "Đang cập nhật phòng" hiện rồi mất làm cả trang phòng nhảy lên xuống.
 - Câu báo "thời gian quá ngắn" chỉ luôn cách làm tiếp: chọn DNF rồi nộp.
 
+## Đổi phong cách giao diện (#504, 23/12)
+
+- Cài đặt, mục Giao diện có thêm "Phong cách": Giấy ấm (mặc định), Trắng gọn, Neon đêm, Kẹo ngọt và Stackmat.
+- Mỗi phong cách có bản sáng và tối, font và độ bo góc riêng; Stackmat hiện đồng hồ bằng chữ số LCD bảy đoạn.
+- Lựa chọn được nhớ trên máy và theo tài khoản; màu tự chọn và ảnh nền vẫn dùng được.
+
 ## Đợt 181 (23/12)
+
+- Giải Rubik: tô màu ra một khối không xoay ra được (một góc bị vặn) thì báo ngay. Trước đó 2×2, Skewb và Megaminx phải chờ 30 giây, Roux khoảng 9 giây.
+- Bấm giờ: bảng Phân tích là một bảng số gọn (Single, Ao5 đến Ao100; hiện tại và tốt nhất).
+- Bấm giờ trên điện thoại: hộp Chỉnh sửa lượt gọn hơn, thời gian và phạt nằm cạnh nhau.
+- Kiểm bộ giải bằng 17.600 lượt giải ngẫu nhiên, chấm trên mô hình khối riêng: không lượt nào giải sai.
+
+## Đợt 185 (23/12)
 
 - Trang Luyện của mọi khối chỉ còn một kiểu nút 3D/2D, không còn nút bị lặp ở chế độ 3D.
 - 2×2 và 3×3 (bộ trong Thư viện) xếp giống thẻ Luyện hôm nay: hình nhỏ cạnh tên, nút Bắt đầu hiện ngay.
@@ -770,15 +782,6 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - "Square-1" không bị gãy đôi ở tiêu đề Lộ trình.
 - Điện thoại, Pyraminx, Skewb, Square-1, 4×4, 5×5: xếp như 3×3 (hình nhỏ cạnh tên, bấm 3D để xem khối), nút Bắt đầu hiện ngay.
 - Square-1: trường hợp chỉ có hình phẳng thì điện thoại không còn hiện nút 3D.
-
-## Đổi phong cách giao diện (#504, 23/12)
-
-- Cài đặt, mục Giao diện có thêm "Phong cách": Giấy ấm (mặc định), Trắng gọn, Neon đêm, Kẹo ngọt và Stackmat.
-- Mỗi phong cách có bản sáng và tối, font và độ bo góc riêng; Stackmat hiện đồng hồ bằng chữ số LCD bảy đoạn.
-- Lựa chọn được nhớ trên máy và theo tài khoản; màu tự chọn và ảnh nền vẫn dùng được.
-
-## Đợt 185 (23/12)
-
 - Người mới mở Thư viện thấy bộ CFOP cơ bản (trước là hơn 1.500 trường hợp ZBLL/1LLL), có tên trang và một dòng hướng dẫn.
 - Trang Ôn tập có thêm câu nói trang này để làm gì; chữ gợi ý trong ô tìm không còn bị cắt.
 - Điện thoại xoay ngang: đồng hồ nằm bên phải, nút Bắt đầu hiện ngay.
@@ -788,10 +791,3 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Thống nhất chữ: trang gọi là "Ôn tập", bỏ các từ tiếng Anh lẫn trong câu tiếng Việt.
 - Trình duyệt chặn lưu trữ không còn làm cả trang trắng xoá; web vẫn dùng được, chỉ không nhớ tiến độ.
 - Mạng chậm: thấy chữ "Đang tải" thay vì trang trống trong lúc chờ.
-
-## Đợt 181 (23/12)
-
-- Giải Rubik: tô màu ra một khối không xoay ra được (một góc bị vặn) thì báo ngay. Trước đó 2×2, Skewb và Megaminx phải chờ 30 giây, Roux khoảng 9 giây.
-- Bấm giờ: bảng Phân tích là một bảng số gọn (Single, Ao5 đến Ao100; hiện tại và tốt nhất).
-- Bấm giờ trên điện thoại: hộp Chỉnh sửa lượt gọn hơn, thời gian và phạt nằm cạnh nhau.
-- Kiểm bộ giải bằng 17.600 lượt giải ngẫu nhiên, chấm trên mô hình khối riêng: không lượt nào giải sai.
