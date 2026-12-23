@@ -735,3 +735,10 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Thêm kiểm thử chạy mọi công thức trên khối mô hình và vẽ lại mọi hình có sẵn để so, công thức hay hình sai sẽ bị chặn.
 - 1LLL: gộp 52 công thức trùng case (còn 1.111 case), công thức kia thành công thức khác của case đó; tiến độ đã lưu tự chuyển theo.
 - Skewb: trang công thức và trang luyện có dòng giải thích ký hiệu Sarah.
+
+## Đợt 180 (23/12)
+
+- Giải Rubik: tô màu ra một khối không xoay ra được (một góc bị vặn) thì báo ngay. Trước đó 2×2, Skewb và Megaminx phải chờ 30 giây, Roux khoảng 9 giây.
+- Bấm giờ: bảng Phân tích là một bảng số gọn (Single, Ao5 đến Ao100; hiện tại và tốt nhất).
+- Bấm giờ trên điện thoại: hộp Chỉnh sửa lượt gọn hơn, thời gian và phạt nằm cạnh nhau.
+- Kiểm bộ giải bằng 17.600 lượt giải ngẫu nhiên, chấm trên mô hình khối riêng: không lượt nào giải sai.
