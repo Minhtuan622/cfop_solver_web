@@ -686,6 +686,8 @@ Soát lỗi Safari trên iPhone bằng cách đọc mã (chưa thử trên Safar
 
 ## Đợt 172 (22/12)
 
+## Đợt 170 (22/12)
+
 - Đồng bộ tài khoản: tiến độ ôn F2L, OLL, PLL, COLL, OLLCP, OH và lịch ôn công thức BLD nay theo tài khoản sang máy khác (trước đây chỉ nằm trên máy đang dùng).
 - Trang ôn đang mở tự đọc lại sau khi đồng bộ, nên lần chấm sau không ghi đè tiến độ vừa kéo về.
 - Chỉ mở trang ôn không còn bị tính là máy đó vừa đổi dữ liệu, nên máy mới không đè mục tiêu ngày trên tài khoản.
@@ -723,6 +725,16 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Đăng xuất rồi vào tài khoản khác trên cùng máy: web bỏ dữ liệu đã nhớ của người trước, không còn hiện kết quả của họ cho người sau. Nút đã chia sẻ cũng tính riêng từng tài khoản.
 - Mất kết nối cơ sở dữ liệu lúc nộp không còn bị báo thành "bạn đã nộp". Đã nộp ở máy khác thì trang hiện kết quả đó thay vì kẹt ở nút Nộp.
 - Phòng thi: hai máy cùng nộp một lượt thì máy sau nhận đúng câu "đã nộp".
+
+## Đợt 178 (22/12)
+
+- Skewb: vẽ lại đúng cả 103 hình case và mô phỏng 3D (trước đây công thức ký hiệu Sarah bị đọc như ký hiệu WCA); sửa một công thức gõ sai.
+- Square-1: sửa công thức của các case CS, CSP và EP bị sai, bị trùng hoặc tráo tên.
+- Pyraminx: thay công thức của một case L4E bị trùng với case bên cạnh.
+- 4×4: mô phỏng 3D của hai case parity CwO, CcwO quay đúng lát giữa.
+- Thêm kiểm thử chạy mọi công thức trên khối mô hình và vẽ lại mọi hình có sẵn để so, công thức hay hình sai sẽ bị chặn.
+- 1LLL: gộp 52 công thức trùng case (còn 1.111 case), công thức kia thành công thức khác của case đó; tiến độ đã lưu tự chuyển theo.
+- Skewb: trang công thức và trang luyện có dòng giải thích ký hiệu Sarah.
 
 ## Đợt 180 (22/12): người được mời vào phòng biết mình đang vào đâu
 
