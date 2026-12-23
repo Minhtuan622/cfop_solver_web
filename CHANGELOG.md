@@ -774,3 +774,13 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Giờ thi ghi theo dạng GMT+7, báo thêm khi máy đang ở múi giờ khác. Lịch đánh dấu ngày hôm nay.
 - Lịch giải nhớ quốc gia đã chọn.
 - "6 dòng" trên bảng kết quả đổi thành "6 người".
+
+## Đợt 185 (23/12): người quay lại mỗi ngày
+
+- Giải xong Thử thách ngày thấy ngay hạng của mình bên cạnh thời gian.
+- Trang chủ: ô Hằng ngày đổi thành dấu tích khi hôm nay đã giải.
+- Mất mạng thì Thử thách ngày và Xếp hạng nói rõ, thay vì quay tải mãi hoặc báo bảng trống.
+- Chữ cỡ lớn: tên trong bảng không còn bị cắt còn vài chữ, thời gian xuống dòng dưới.
+- Đứng ngoài 50 người đầu vẫn thấy hạng và điểm của mình ở trang Xếp hạng.
+- Hướng dẫn thêm phần Phân tích video và Cộng đồng, nói đủ hơn về Thử thách ngày.
+- Báo lỗi: khi máy chủ chưa gửi được email thì các bước hướng dẫn nói đúng cách gửi qua GitHub.

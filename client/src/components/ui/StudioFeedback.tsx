@@ -134,3 +134,13 @@ export function RefreshIndicator({
     </span>
   );
 }
+
+/** Đang mất mạng và chưa có dữ liệu: phép tải đang đợi mạng, tự chạy tiếp khi có lại. */
+export function OfflineNotice({ className }: { className?: string }) {
+  const { t } = useLanguage();
+  return (
+    <StatusFeedback title={t("common.offlineTitle")} className={className}>
+      {t("common.offlineDetail")}
+    </StatusFeedback>
+  );
+}
