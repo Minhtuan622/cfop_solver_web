@@ -223,4 +223,8 @@ export const profileWords: Dictionary = {
     "Hoàn thành vài lượt giải để xem đường tiến bộ Best và Ao5 theo ngày.",
     "Complete a few solves to see the Best and Ao5 progress line by day.",
   ],
+  "profile.oauthEmailTaken": [
+    "Email này đã có tài khoản. Hãy đăng nhập bằng mật khẩu (hoặc đặt lại mật khẩu) rồi liên kết trong Hồ sơ.",
+    "This email already has an account. Sign in with your password (or reset it), then link this sign-in in your profile.",
+  ],
 };
