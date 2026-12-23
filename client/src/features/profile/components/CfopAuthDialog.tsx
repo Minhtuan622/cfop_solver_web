@@ -95,30 +95,24 @@ export function CfopAuthDialog({
         </DialogHeader>
         <form onSubmit={onSubmit} className="flex min-h-0 flex-1 flex-col">
           <div className="min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-6 sm:py-5">
-            <div
-              className="inline-flex flex-wrap items-center gap-1 w-full mb-4"
-              role="group"
-              aria-label={t("account.dialog.actionLabel")}
-            >
-              <Button
-                variant={mode !== "register" ? "selected" : "secondary"}
-                size="md"
+            <p className="mt-0 mb-3 text-sm text-muted">
+              {mode === "login"
+                ? t("account.dialog.noAccount")
+                : mode === "register"
+                  ? t("account.dialog.haveAccount")
+                  : t("account.reset.help")}{" "}
+              <button
                 type="button"
-
-                onClick={() => onModeChange("login")}
+                className="font-medium text-primary hover:underline coarse:min-h-11"
+                onClick={() => onModeChange(mode === "login" ? "register" : "login")}
               >
-                {t("account.signIn")}
-              </Button>
-              <Button
-                variant={mode === "register" ? "selected" : "secondary"}
-                size="md"
-                type="button"
-
-                onClick={() => onModeChange("register")}
-              >
-                {t("account.register")}
-              </Button>
-            </div>
+                {mode === "login"
+                  ? t("account.register")
+                  : mode === "register"
+                    ? t("account.signIn")
+                    : t("account.reset.back")}
+              </button>
+            </p>
             {mode === "register" ? (
               <label className="mb-1.5 block text-sm font-medium text-ink w-full">
                 {t("account.dialog.displayName")}
@@ -165,9 +159,15 @@ export function CfopAuthDialog({
             </label>
             ) : null}
             {mode === "login" ? (
-              <Button type="button" variant="soft" size="sm" onClick={() => onModeChange("forgot")}>
-                {t("account.reset.forgot")}
-              </Button>
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  className="text-sm font-medium text-primary hover:underline coarse:min-h-11"
+                  onClick={() => onModeChange("forgot")}
+                >
+                  {t("account.reset.forgot")}
+                </button>
+              </div>
             ) : null}
             {mode === "register" ? (
               <p className="text-sm text-muted mt-2 mb-0">
@@ -213,17 +213,21 @@ export function CfopAuthDialog({
               </Link>
               {t("legal.consent.after")}
             </p>
-            {notice ? (
-              <StatusFeedback tone="success" className="mt-4 mb-0">
-                {notice}
-              </StatusFeedback>
-            ) : null}
-            {error ? (
-              <StatusFeedback tone="danger" className="mt-4 mb-0">
-                {error}
-              </StatusFeedback>
-            ) : null}
           </div>
+          {notice || error ? (
+            <div className="shrink-0 px-4 pt-2 sm:px-6">
+              {notice ? (
+                <StatusFeedback tone="success" className="m-0">
+                  {notice}
+                </StatusFeedback>
+              ) : null}
+              {error ? (
+                <StatusFeedback tone="danger" className="m-0">
+                  {error}
+                </StatusFeedback>
+              ) : null}
+            </div>
+          ) : null}
           <DialogFooter className="flex-wrap justify-end gap-2">
             <Button
               variant="secondary"

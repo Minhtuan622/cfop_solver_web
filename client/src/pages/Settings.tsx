@@ -124,6 +124,7 @@ export default function Settings() {
             </div>
           ))}
           <div className="mt-6 flex flex-wrap items-center justify-center gap-x-2 lg:justify-start">
+          {activeGroup !== "account" && activeGroup !== "privacy" ? (<>
           <Button
             variant="link"
             size="sm"
@@ -137,6 +138,7 @@ export default function Settings() {
           <Link href="/history?backup" className="inline-flex items-center px-3 py-1.5 coarse:min-h-11 text-xs font-medium text-primary hover:underline">
             {t("settings.backupLink")}
           </Link>
+          </>) : null}
           </div>
         </div>
       </div>

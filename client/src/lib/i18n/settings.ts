@@ -21,8 +21,8 @@ export const settingsWords: Dictionary = {
     "Âm báo quan sát, metronome, ẩn thời gian khi giải và cỡ scramble.",
     "Inspection cues, the metronome, hiding the time while solving and the scramble size.",
   ],
-  "settings.group.account": ["Tài khoản liên kết", "Linked accounts"],
-  "settings.group.accountHelp": ["Đăng nhập bằng nhiều cách", "Sign in more than one way"],
+  "settings.group.account": ["Đăng nhập & thiết bị", "Sign-in & devices"],
+  "settings.group.accountHelp": ["Cách đăng nhập và các máy đang dùng", "Sign-in methods and active devices"],
   "settings.group.study": ["Học tập", "Study"],
   "settings.group.studyHelp": [
     "Mục tiêu ôn tập mỗi ngày.",

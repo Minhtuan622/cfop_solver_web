@@ -53,7 +53,7 @@ async function makeRecolor(name: "pyraminx" | "square1"): Promise<{
       const size = sizes.get(orbit);
       if (!data || !size) return tag;
       const piece = data.pieces[Number(loc)]!;
-      const orientation = (Number(ori) + data.orientation[Number(loc)]!) % size;
+      const orientation = (Number(ori) - data.orientation[Number(loc)]! + size) % size;
       const fill = solved.get(`${orbit}:${piece}:${orientation}`);
       if (!fill) throw new Error(`no colour for ${orbit}:${piece}:${orientation}`);
       return withFill(tag, fill);
@@ -92,10 +92,10 @@ function frame(svg: string, strokeWidth?: string): string {
 /**
  * Thu gọn SVG sinh từ template cubing.js: bỏ title/desc của Sketch và khoảng trắng giữa thẻ,
  * đổi style="fill: X" thành thuộc tính fill, làm tròn toạ độ tới 2 chữ số và bỏ id khi không có
- * CSS nào dựa vào id. Hình vẽ ra giữ nguyên, chỉ nhẹ đi (Square-1 nặng 36 KB mỗi file).
+ * CSS hay <use> nào dựa vào id. Hình vẽ ra giữ nguyên, chỉ nhẹ đi (Square-1 nặng 36 KB mỗi file).
  */
 function compactSvg(svg: string): string {
-  const keepIds = svg.includes("<style>");
+  const keepIds = svg.includes("<style>") || svg.includes('href="#');
   let out = svg
     .replace(/<title>[\s\S]*?<\/title>/g, "")
     .replace(/<desc>[\s\S]*?<\/desc>/g, "")

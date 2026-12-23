@@ -144,6 +144,10 @@ export function LastLayerCatalogPage() {
 
   return (
     <div className={pageContainerClass("default")}>
+      <header className="mb-3 px-1">
+        <h1 className="m-0 text-lg font-semibold tracking-tight text-ink">{t("nav.catalog")}</h1>
+        <p className="m-0 text-sm text-muted">{t("library.intro")}</p>
+      </header>
       <CatalogPagePickerProvider value={picker}>
       <CatalogSearchProvider value={{ initialQuery: carried.current, onQueryChange, noMatch }}>
         {set.lane === "lastLayer" ? (

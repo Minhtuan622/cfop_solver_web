@@ -13,6 +13,7 @@ export function FourByFourParityCasePanel(props: FourByFourParityCasePanelProps)
     <PuzzleCasePanel
       {...props}
       caseLabel={t("parity.caseLabel")}
+      diagramLane="fourByFourParity"
       eventId="444"
       puzzle="4x4x4"
       scrambleOf={fourByFourParityScrambleOf}
