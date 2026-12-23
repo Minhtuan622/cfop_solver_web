@@ -106,7 +106,7 @@ function Scene({ season, className }: { season: Season; className?: string }) {
   return (
     <div className={`season-scene relative mx-auto flex w-full max-w-5xl items-end justify-between gap-2 px-3 sm:px-6 ${className ?? ""}`} data-focus-hide>
       <svg viewBox="0 0 400 20" preserveAspectRatio="none" className="season-ground" aria-hidden="true">
-        <path d="M0 20 V12 Q50 2 100 10 T200 9 T300 11 T400 8 V20 Z" className={season === "noel" ? "season-ground-noel" : "season-ground-tet"} />
+        <path d="M0 11 Q50 1 100 9 T200 8 T300 10 T400 7 Q392 20 340 20 H60 Q8 20 0 11 Z" className={season === "noel" ? "season-ground-noel" : "season-ground-tet"} />
       </svg>
       <div className="relative flex h-full items-end gap-1 pb-1" aria-hidden="true">
         {season === "noel" ? (
@@ -118,7 +118,7 @@ function Scene({ season, className }: { season: Season; className?: string }) {
         ) : (
           <>
             <FlowerTree kind="mai" className="h-full w-auto" />
-            <TetTreats className="h-1/2 w-auto" />
+            <TetTreats className="h-1/2 w-auto max-sm:hidden" />
           </>
         )}
       </div>
