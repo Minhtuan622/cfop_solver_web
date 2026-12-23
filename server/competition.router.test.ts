@@ -249,6 +249,19 @@ describe("competition router", () => {
     expect(listFinishedCompetitionResultsBetween).toHaveBeenCalledTimes(1);
   });
 
+  it("vẫn trả dòng của người đang xem khi đứng ngoài 50 dòng đầu", async () => {
+    // 51 phòng, mỗi phòng một người thắng khác nhau; người xem (id 1) chỉ về cuối ở một phòng.
+    vi.mocked(listFinishedCompetitionResultsBetween).mockResolvedValue(Array.from({ length: 51 }, (_, i) => [
+      { roomId: i + 1, roomFormat: "best_of_3" as const, accountId: 100 + i, displayName: `P${i}`, avatarUrl: "", elapsedMs: 9_000, penalty: "none" as const, roundSequence: 1 },
+      { roomId: i + 1, roomFormat: "best_of_3" as const, accountId: 500 + i, displayName: `Q${i}`, avatarUrl: "", elapsedMs: 10_000, penalty: "none" as const, roundSequence: 1 },
+      ...(i === 0 ? [{ roomId: 1, roomFormat: "best_of_3" as const, accountId: 1, displayName: "Host", avatarUrl: "", elapsedMs: 99_000, penalty: "none" as const, roundSequence: 1 }] : []),
+    ]).flat());
+    const result = await appRouter.createCaller(ctx).competition.leaderboard({ period: "week" });
+    expect(result.players).toHaveLength(50);
+    expect(result.players.some(player => player.accountId === 1)).toBe(false);
+    expect(result.mine).toMatchObject({ accountId: 1 });
+  });
+
   it("xếp hạng trong phòng Ao5 theo Ao5, không theo lượt giải cuối", async () => {
     const live = { ...room, status: "active" as const, currentRound: 5 };
     vi.mocked(findCompetitionRoomByCode).mockResolvedValue(live);

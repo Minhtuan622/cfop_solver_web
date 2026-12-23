@@ -22,7 +22,7 @@ import {
   type CompetitionPeriod,
 } from "./CompetitionLeaderboardFilters";
 import { LeaderboardTable } from "./LeaderboardTable";
-import { EmptyState } from "@/components/ui/StudioFeedback";
+import { EmptyState, OfflineNotice } from "@/components/ui/StudioFeedback";
 
 export function LeaderboardHome() {
   const { language, t } = useLanguage();
@@ -46,7 +46,8 @@ export function LeaderboardHome() {
     retry: false,
   }));
   const players = leaderboardQuery.data?.players ?? [];
-  const mine = account ? players.find(player => player.accountId === account.id) : undefined;
+  // Người đứng ngoài 50 dòng đầu vẫn được máy chủ trả dòng của mình.
+  const mine = account ? players.find(player => player.accountId === account.id) ?? leaderboardQuery.data?.mine ?? undefined : undefined;
   return (
     <div className={pageContainerClass("wide")}>
       <PageHeader
@@ -99,6 +100,8 @@ export function LeaderboardHome() {
           </div>
           {leaderboardQuery.isLoading ? (
             <SkeletonTable rows={6} columns={5} label={t("competition.loading")} />
+          ) : leaderboardQuery.isPaused && !leaderboardQuery.data ? (
+            <OfflineNotice />
           ) : leaderboardQuery.isError ? (
             <StatusFeedback tone="danger" title={t("competition.loadFailedTitle")} onRetry={() => void leaderboardQuery.refetch()}>
               {t("competition.loadFailedDetail")}

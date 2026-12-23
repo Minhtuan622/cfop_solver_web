@@ -64,6 +64,8 @@ export const dailyWords: Dictionary = {
   "daily.streakSignedOut": ["Đăng nhập để theo dõi chuỗi ngày của bạn.", "Sign in to track your streak."],
   "daily.leaderboard": ["Bảng xếp hạng hôm nay", "Today's leaderboard"],
   "daily.emptyBoard": ["Chưa có ai nộp kết quả hôm nay.", "Nobody has submitted today yet."],
+  "daily.todayRank": ["hạng {rank}/{total}", "rank {rank}/{total}"],
+  "daily.needScramble": ["Cần có scramble mới bấm giờ được.", "The timer starts once the scramble has loaded."],
   "daily.myRank": ["Hạng của bạn: {rank}/{total}", "Your rank: {rank}/{total}"],
   "daily.pickDay": ["Chọn ngày", "Pick a day"],
   "daily.dayToday": ["Hôm nay", "Today"],

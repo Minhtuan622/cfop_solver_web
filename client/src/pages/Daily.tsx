@@ -12,6 +12,7 @@ import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
 import { useDeskLayout, type DeskColumn, type DeskPanelDef } from "@/lib/deskLayout";
 import { DeskLayout, type DeskPanel } from "@/components/common/DeskLayout";
 import { Select } from "@/components/ui/Select";
+import { OfflineNotice } from "@/components/ui/StudioFeedback";
 import { EmptyState, PageHeader, PendingButton, SectionCard, SkeletonList, StatusFeedback, pageContainerClass } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
@@ -225,6 +226,12 @@ export default function Daily() {
   const wide = useMediaQuery("(min-width: 1024px)");
   const entry = today.data?.events.find(item => item.eventId === eventId);
   const boardOpen = boardChoice ?? Boolean(entry?.mine);
+  // Hạng trong ngày của mình (mọi người), không phụ thuộc bảng đang chọn kỳ hay phạm vi nào.
+  const todayBoard = useQuery(trpc.daily.leaderboard.queryOptions(
+    { eventId, period: "day", scope: "all" },
+    { enabled: Boolean(entry?.mine), staleTime: 15_000 },
+  ));
+  const todayRank = todayBoard.data?.myRank && todayBoard.data.total > 1 ? t("daily.todayRank", { rank: todayBoard.data.myRank, total: todayBoard.data.total }) : null;
   const fitHeight = useFitStage(pageRef, { enabled: phone && !boardOpen, base: 224, min: 112, max: 280 });
   // Bảng đang mở trên điện thoại: thu khối lại cho thấy được tên và thời gian.
   const previewHeight = boardOpen ? 148 : fitHeight;
@@ -289,6 +296,8 @@ export default function Daily() {
                   <PuzzleScramblePreview eventId={eventId as TimerEventId} scramble={scrambleQuery.data.scramble} language={language} toggleSideOnPhone />
                 </div>
               </>
+            ) : (scrambleQuery.isPaused || today.isPaused) ? (
+              <OfflineNotice className="w-full max-w-sm" />
             ) : scrambleQuery.isError ? (
               <StatusFeedback tone="danger" title={t("daily.scrambleFailed")} onRetry={() => { void scrambleQuery.refetch(); void today.refetch(); }}>{errorMessage(scrambleQuery.error, t)}</StatusFeedback>
             ) : (
@@ -344,6 +353,7 @@ export default function Daily() {
               <div className="flex flex-col gap-3">
                 <div className="rounded-panel bg-success-soft px-4 py-3 text-sm text-ink lg:py-6 lg:text-2xl lg:font-semibold">
                   {t("daily.submitted", { result: resultLabel(entry.mine.elapsedMs, entry.mine.penalty) })}
+                  {todayRank ? <span className="whitespace-nowrap"> · {todayRank}</span> : null}
                   {/* Một dòng phụ: kỷ lục quan trọng nhất, rồi tới thứ hạng, rồi so với lần trước. */}
                   <span className="mt-0.5 block text-xs text-muted lg:mt-2 lg:text-sm lg:font-normal">
                     {today.data?.dateKey && isDailyBest(myHistory, today.data.dateKey, eventId)
@@ -407,6 +417,8 @@ export default function Daily() {
                   </Button>
                 </div>
               </div>
+            ) : !scrambleQuery.data ? (
+              <p className="m-0 text-center text-sm text-muted">{t("daily.needScramble")}</p>
             ) : (
               <SolveTimer
                 key={eventId}
@@ -527,6 +539,8 @@ export default function Daily() {
             ) : null}
             {board.isLoading ? (
               <SkeletonList rows={5} />
+            ) : board.isPaused && !board.data ? (
+              <OfflineNotice />
             ) : board.isError ? (
               <StatusFeedback tone="danger" title={t("competition.loadFailedTitle")} onRetry={() => void board.refetch()}>
                 {errorMessage(board.error, t)}
@@ -536,15 +550,15 @@ export default function Daily() {
                 {board.data.top.map(row => (
                   <li
                     key={row.accountId}
-                    className={cn("flex items-center gap-3 rounded-panel px-3 py-2 text-sm", row.accountId === account.data?.id ? "bg-primary-soft" : "bg-surface-2")}
+                    className={cn("flex flex-wrap items-center gap-x-3 gap-y-1 rounded-panel px-3 py-2 text-sm", row.accountId === account.data?.id ? "bg-primary-soft" : "bg-surface-2")}
                   >
                     <RankMark rank={row.rank} />
-                    <Link href={`/community/u/${row.accountId}`} className="flex min-w-0 flex-1 items-center gap-2 rounded-full hover:text-primary">
+                    <Link href={`/community/u/${row.accountId}`} className="flex min-w-0 flex-1 basis-24 items-center gap-2 rounded-full hover:text-primary">
                       <PersonAvatar name={row.displayName} url={row.avatarUrl} size="xs" />
                       <span className="min-w-0 flex-1 truncate font-medium text-ink">{row.displayName}</span>
                     </Link>
                     {period === "week" ? <span className="shrink-0 text-xs text-muted">{t("daily.daysCount", { count: row.days })}</span> : null}
-                    <b className="shrink-0 tabular-nums text-ink">{resultLabel(row.elapsedMs, row.penalty)}</b>
+                    <b className="ml-auto shrink-0 tabular-nums text-ink">{resultLabel(row.elapsedMs, row.penalty)}</b>
                   </li>
                 ))}
               </ol>
@@ -657,7 +671,7 @@ export default function Daily() {
 
           {/* Cả hai cùng hỏng thì một thông báo ở trên là đủ. */}
           {scrambleQuery.isError && today.isError ? null : (
-            <SectionCard title={t("daily.attempt")} className={cn("lg:col-span-7 max-sm:[&>div:first-child]:hidden", (!signedIn || entry?.mine || pending) && "max-sm:[&>div:last-child]:pt-4")}>
+            <SectionCard title={t("daily.attempt")} className={cn("lg:col-span-7 max-sm:[&>div:first-child]:hidden", (!signedIn || entry?.mine || pending || !scrambleQuery.data) && "max-sm:[&>div:last-child]:pt-4")}>
               {attemptBody}
             </SectionCard>
           )}

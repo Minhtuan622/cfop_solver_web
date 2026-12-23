@@ -8,7 +8,7 @@ import { wcaEventShortName } from "@/lib/wcaEvents";
 import { cn } from "@/lib/utils";
 import { downloadFile } from "@/lib/browserDownload";
 import { buildIcs, type IcsEvent } from "../lib/ics";
-import { formatClock, formatDayHeading } from "../lib/myCompetitions";
+import { formatClock, formatDayHeading, localDate, zoneOffsetLabel } from "../lib/myCompetitions";
 import { groupActivitiesByDay, parseActivityCode, type CompetitionSchedule } from "../lib/explore";
 import { EmptyState } from "@/components/ui/StudioFeedback";
 
@@ -76,7 +76,8 @@ export function ScheduleView({ competitionId, personal }: { competitionId: strin
   ));
   const query = personal ? personalQuery : publicQuery;
   if (query.isLoading) return <SkeletonList rows={4} label={t("wcax.loading")} />;
-  if (query.isError)
+  // Mất mạng lúc làm mới thì vẫn giữ lịch đã tải.
+  if (query.isError && !query.data)
     return (
       <StatusFeedback tone="danger" title={t("wcax.failed")} onRetry={() => void query.refetch()}>
         {errorMessage(query.error, t)}
@@ -107,6 +108,9 @@ export function ScheduleView({ competitionId, personal }: { competitionId: strin
     downloadFile(`${competitionId}.ics`, "text/calendar;charset=utf-8", buildIcs(events, competitionId));
   };
   const days = groupActivitiesByDay(top);
+  const zone = zoneOffsetLabel(top[0].timezone, top[0].startTime);
+  const deviceZone = zoneOffsetLabel(undefined, top[0].startTime);
+  const today = localDate(new Date().toISOString(), top[0].timezone);
   return (
     <div>
       {personal ? (
@@ -124,13 +128,14 @@ export function ScheduleView({ competitionId, personal }: { competitionId: strin
         {t(mineAgenda ? "wcax.ics.mine" : "wcax.ics.all")}
       </Button>
       <p className="mb-3 mt-0 text-xs text-muted">
-        {t("wca.mine.scheduleNote", { zone: top[0].timezone })} · {t("wcax.competitors", { count: schedule.competitorCount })}
+        {t("wca.mine.scheduleNote", { zone })} {deviceZone === zone ? null : t("wca.mine.zoneYours", { zone: deviceZone })} · {t("wcax.competitors", { count: schedule.competitorCount })}
       </p>
       <div className="flex flex-col gap-4">
         {days.map(day => (
           <div key={day.date}>
             <h5 className="mb-1.5 mt-0 text-xs font-semibold text-muted">
               {formatDayHeading(day.date, language)}
+              {day.date === today ? <span className="ml-2 text-primary">{t("wca.mine.today.mark")}</span> : null}
             </h5>
             <ul className="m-0 flex list-none flex-col gap-1 p-0">
               {day.items.map(item => {

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { clientAddress, RateLimiter } from "./infrastructure/rateLimit";
 
 describe("RateLimiter", () => {
@@ -103,6 +103,18 @@ describe("RateLimiter", () => {
 });
 
 describe("clientAddress", () => {
+  it("đứng sau hai lớp proxy (TRUST_PROXY=2) thì lấy địa chỉ của khách, không lấy máy CDN", () => {
+    vi.stubEnv("TRUST_PROXY", "2");
+    const at = (forwarded: string) => clientAddress({ headers: { "x-forwarded-for": forwarded } }, true);
+    expect(at("203.0.113.7, 152.233.23.1")).toBe("203.0.113.7");
+    expect(at("9.9.9.9, 203.0.113.7, 152.233.23.1")).toBe("203.0.113.7");
+    // Khách tự gửi nhiều địa chỉ giả: vẫn chỉ tính địa chỉ mà lớp CDN ghi.
+    expect(at("1.1.1.1, 2.2.2.2, 203.0.113.7, 152.233.23.1")).toBe("203.0.113.7");
+    // Vào thẳng không qua CDN, header giả đã bị bộ định tuyến bỏ: chuỗi chỉ có một địa chỉ thật.
+    expect(at("203.0.113.7")).toBe("203.0.113.7");
+    vi.unstubAllEnvs();
+  });
+
   const proxied = { socket: { remoteAddress: "10.0.0.1" } };
 
   it("dùng hop của header khi proxy được tin (TRUST_PROXY bật)", () => {

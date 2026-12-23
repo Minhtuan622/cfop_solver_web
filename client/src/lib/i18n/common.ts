@@ -2,6 +2,8 @@ import type { Dictionary } from "./index";
 
 export const commonWords: Dictionary = {
   "common.close": ["Đóng", "Close"],
+  "common.offlineTitle": ["Đang mất mạng", "You're offline"],
+  "common.offlineDetail": ["Có mạng lại sẽ tự tải tiếp.", "This loads when you reconnect."],
   "common.retry": ["Thử lại", "Try again"],
   "common.cancel": ["Hủy", "Cancel"],
   "common.loading": ["Đang tải…", "Loading…"],
