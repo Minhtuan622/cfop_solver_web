@@ -522,9 +522,11 @@ export default function Home() {
   // Điện thoại: ghi nhớ nằm dưới khối 3D, tạo xong thì cuộn tới để khỏi phải tìm.
   const memoRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (bldResult && window.matchMedia?.("(max-width: 767px)").matches)
+    // Khối tô màu: thẻ ghi nhớ đã thay chỗ bảng tô ngay đầu trang, không cần cuộn tới.
+    if (bldResult && mode === "state") window.scrollTo?.(0, 0);
+    else if (bldResult && window.matchMedia?.("(max-width: 767px)").matches)
       memoRef.current?.scrollIntoView?.({ behavior: "smooth", block: "start" });
-  }, [bldResult]);
+  }, [bldResult, mode]);
   const heldStage = useMemo(
     () =>
       result
@@ -926,6 +928,8 @@ export default function Home() {
   // Ghi nhớ BLD 3×3: đầu trang gọn, khung tô màu là phần chính.
   const bldPage = solverKind === "bld" && puzzleKind === "333";
 
+  const memoOnly = bldPage && mode === "state" && Boolean(bldResult);
+
   return (
     <div className={pageGutterClass(!legacy && step === "follow" && hasFollowResult ? "wide" : "default", "pb-24 max-md:pb-2 lg:pb-12")}>
       {legacy ? (
@@ -991,7 +995,7 @@ export default function Home() {
         />
       ) : (
       <div className={cn("grid grid-cols-12 gap-6 items-start", bldPage && "lg:mt-0")}>
-        <div className={cn("col-span-12 flex flex-col gap-6", !bldPage && "xl:col-span-8 xl:only:col-start-3")}>
+        <div className={cn("col-span-12 flex flex-col gap-6", !bldPage && "xl:col-span-8 xl:only:col-start-3", memoOnly && "hidden")}>
           <SolverInputPanel
             focused={bldPage}
             solverKind={solverKind}
@@ -1100,7 +1104,16 @@ export default function Home() {
           )}
         </div>
 
-        <SolverSolutionSidebar wide={bldPage}>
+        <SolverSolutionSidebar
+          wide={bldPage}
+          actions={
+            memoOnly ? (
+              <Button type="button" variant="soft" size="sm" onClick={() => setBldResult(null)}>
+                {t("home.editCube")}
+              </Button>
+            ) : null
+          }
+        >
           {solverKind === "bld" && bldResult ? (
             <div ref={memoRef} className="scroll-mt-4">
               <BldReport

@@ -900,3 +900,7 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 ## Đợt 195 (23/12): bảng chung cuộc của phòng thi
 
 - Người thắng là dòng đầu của bảng thay vì một khối riêng lặp lại tên và giờ, có thêm dòng "Bạn hạng mấy"; thấy được nhiều người hơn mà không phải cuộn.
+
+## Đợt 196 (23/12)
+
+- Luyện ghi nhớ BLD (nhập bằng tô màu): bấm Tạo ghi nhớ xong, thẻ ghi nhớ hiện thay chỗ bảng tô nên thấy ngay, không phải cuộn. Muốn đổi màu thì bấm "Sửa khối" trên thẻ.

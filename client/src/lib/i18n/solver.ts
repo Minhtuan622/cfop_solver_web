@@ -326,6 +326,7 @@ export const solverWords: Dictionary = {
   "cube.color.white": ["trắng", "white"],
   "cube.color.red": ["đỏ", "red"],
   "cube.color.blue": ["xanh dương", "blue"],
+  "home.editCube": ["Sửa khối", "Edit cube"],
   "home.stateField": ["Chuỗi 54 sticker", "54-sticker string"],
   "home.randomScramble": ["Scramble ngẫu nhiên", "Random scramble"],
   "home.solvePrompt": [
