@@ -44,7 +44,7 @@ export function TimerSolveEditDialog({ editor }: { editor: TimerSolveEditor }) {
         </DialogHeader>
         <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
           <div className="grid grid-cols-12 gap-4">
-            <label className={editing && isFmcEntry(editing) ? "hidden" : "col-span-12 md:col-span-6"}>
+            <label className={editing && isFmcEntry(editing) ? "hidden" : "col-span-6"}>
               <span className="mb-1.5 block text-sm font-medium text-ink">
                 {t("timer.base")}
               </span>
@@ -56,7 +56,7 @@ export function TimerSolveEditDialog({ editor }: { editor: TimerSolveEditor }) {
                 onChange={event => editor.setEditSeconds(event.target.value)}
               />
             </label>
-            <label className="col-span-12 md:col-span-6">
+            <label className="col-span-6">
               <span className="mb-1.5 block text-sm font-medium text-ink">
                 {t("timer.penalty")}
               </span>
@@ -93,7 +93,6 @@ export function TimerSolveEditDialog({ editor }: { editor: TimerSolveEditor }) {
                   </div>
                   {showHints ? (
                     <LiveCaseHints
-                      className="order-first lg:order-none"
                       scramble={editing.input}
                       solution={editor.editSolution}
                       onAppend={moves => editor.changeSolution(`${editor.editSolution} ${moves}`.trim())}
