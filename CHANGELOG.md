@@ -774,7 +774,7 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Bấm giờ trên điện thoại: hộp Chỉnh sửa lượt gọn hơn, thời gian và phạt nằm cạnh nhau.
 - Kiểm bộ giải bằng 17.600 lượt giải ngẫu nhiên, chấm trên mô hình khối riêng: không lượt nào giải sai.
 
-## Trang trí theo mùa (#PR, 23/12)
+## Trang trí theo mùa (#506, 23/12)
 
 - Giáng sinh (cả tháng 12): dây đèn trên đầu trang, tuyết rơi nhẹ, xe tuần lộc của ông già Noel bay ngang, cuối trang có cây thông, người tuyết, ông già Noel và quà.
 - Tết Nguyên đán (từ khoảng hai tuần trước Tết đến mùng 10): đèn lồng, cánh mai đào rơi, chậu mai, cành đào, bánh chưng, lì xì, pháo hoa và dê vàng cho năm Đinh Mùi.
