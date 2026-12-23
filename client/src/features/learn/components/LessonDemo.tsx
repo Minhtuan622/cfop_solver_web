@@ -1,9 +1,10 @@
 import { SpeedButton } from "@/components/common/PlaybackButtons";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { CubeAlgorithmReplay } from "@/components/common/CubeAlgorithmReplay";
 import { Button } from "@/components/ui/Button";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { invertAlgorithm } from "@/lib/fastCube";
+import { scrollBehavior } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 export type DemoItem = { key: string; label: string; alg: string; note?: string };
@@ -52,15 +53,18 @@ export function LessonDemo({
   const [selected, setSelected] = useState(0);
   const [token, setToken] = useState(1);
   const [speed, setSpeed] = useState(1);
+  const cubeRef = useRef<HTMLDivElement>(null);
   const item = items[selected] ?? items[0];
   if (!item) return null;
   const choose = (index: number) => {
     setSelected(index);
     setToken(value => value + 1);
+    // Máy nhỏ: hàng nước đi nằm dưới khối, cuộn lại cho thấy khối đang xoay.
+    cubeRef.current?.scrollIntoView?.({ block: "nearest", behavior: scrollBehavior() });
   };
   return (
     <div className="flex flex-col gap-3">
-      <div className="h-64 w-full overflow-hidden rounded-card bg-surface-2 sm:h-72 short:!h-48">
+      <div ref={cubeRef} className="h-64 w-full overflow-hidden rounded-card bg-surface-2 sm:h-72 short:!h-48">
         <CubeAlgorithmReplay
           eventId={DEMO_PUZZLES[puzzle].eventId}
           puzzle={DEMO_PUZZLES[puzzle].puzzle}

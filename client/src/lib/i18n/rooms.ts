@@ -20,8 +20,8 @@ export const roomsWords: Dictionary = {
   "rooms.accountFailed": ["Không tải được tài khoản của bạn. Hãy thử lại.", "Couldn't load your account. Please try again."],
   "rooms.loadingRoom": ["Đang tải phòng thi đấu", "Loading the competition room"],
   "rooms.signInHint": [
-    "Đăng nhập tài khoản CFOP để tạo, thi hoặc theo dõi phòng.",
-    "Sign in with a CFOP account to create, compete in or spectate a room.",
+    "Thi giải Rubik trực tiếp với bạn bè. Đăng nhập hoặc đăng ký miễn phí để tạo phòng, vào thi hay theo dõi.",
+    "Race friends at solving in real time. Sign in or create a free account to host, join or watch a room.",
   ],
   "rooms.pickRole": ["Chọn vai trò trước khi vào phòng.", "Pick a role before entering the room."],
   "rooms.join": ["Tham gia thi", "Join the competition"],

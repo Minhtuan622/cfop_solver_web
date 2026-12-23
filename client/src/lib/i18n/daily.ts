@@ -9,6 +9,10 @@ export const dailyWords: Dictionary = {
     "Mọi người cùng giải một scramble mỗi ngày ({date}, đổi ngày lúc nửa đêm theo giờ Việt Nam). Mỗi tài khoản có một lượt chính thức cho mỗi nội dung.",
     "Everyone solves the same scramble each day ({date}, the day changes at midnight Vietnam time). Each account gets one official attempt per event.",
   ],
+  "daily.newcomer": [
+    "Ai cũng giải cùng một đề mỗi ngày. Xoay Rubik của bạn theo dãy chữ dưới đây, rồi giải và bấm giờ.",
+    "Everyone gets the same puzzle each day. Turn your cube by the moves below, then solve it against the clock.",
+  ],
   "daily.events": ["Chọn nội dung", "Choose an event"],
   "daily.scramble": ["Scramble hôm nay", "Today's scramble"],
   "daily.scrambleNote": [
