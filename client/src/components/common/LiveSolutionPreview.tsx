@@ -35,7 +35,7 @@ export function LiveSolutionPreview({
   }, [moves]);
 
   return (
-    <div className="h-56 sm:h-64 lg:h-72">
+    <div className="h-48 sm:h-64 lg:h-72">
       <PuzzleScramblePreview
         eventId={eventId}
         scramble={scramble}

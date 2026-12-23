@@ -18,6 +18,7 @@ import {
   type PatternData,
   type StateModel,
 } from "./puzzleState";
+import { isReachable } from "./reachable";
 
 export const STATE_SOLVE_TIMEOUT_MS = 30_000;
 
@@ -99,6 +100,8 @@ export async function solveFromPainting(
     ])
   );
   const pattern = new KPattern(kpuzzle, data as never);
+  // Vặn một góc hay đảo hai mảnh thì báo ngay, khỏi để bộ tìm chạy tới hết giờ.
+  if (!isReachable(kpuzzle.definition as never, data as never)) throw new PuzzleSolveError("invalid-state");
 
   let phases: SolutionPhase[] | undefined;
   const run =
