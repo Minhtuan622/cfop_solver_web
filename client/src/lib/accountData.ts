@@ -10,6 +10,7 @@ export const ACCOUNT_DATA_KEYS = [
   "cfop-solve-sessions-v1",
   "cfop-account-cloud-state-change-v1",
   "cfop-layout-v1",
+  "cfop-ui-style",
   "cfop-custom-algorithms-v1",
   "cfop-bld-profile-v1",
   "cfop-bld-learning-path-v1",

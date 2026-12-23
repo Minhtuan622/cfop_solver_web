@@ -7,6 +7,7 @@ import {
   type DerivedTokens,
   type ThemeMode,
 } from "./colorScale";
+import { STYLE_PALETTES, type UiStyle } from "./uiStyle";
 
 export const THEME_COLORS_STORAGE_KEY = "cfop-theme-colors";
 const STORAGE_VERSION = 1;
@@ -86,7 +87,7 @@ export function readThemeColors(): ThemeColors {
 // The computed tokens are stored next to the seeds only so the inline script in
 // index.html can paint them before the bundle loads. The app recomputes them
 // from the seeds on every read and never trusts the stored copy.
-export function saveThemeColors(colors: ThemeColors): void {
+export function saveThemeColors(colors: ThemeColors, style: UiStyle = "paper"): void {
   try {
     if (isDefaultColors(colors)) {
       window.localStorage.removeItem(THEME_COLORS_STORAGE_KEY);
@@ -98,8 +99,8 @@ export function saveThemeColors(colors: ThemeColors): void {
         v: STORAGE_VERSION,
         ...colors,
         tokens: {
-          light: deriveTokens(colors.primary, colors.accent, "light"),
-          dark: deriveTokens(colors.primary, colors.accent, "dark"),
+          light: tokensFor(colors, "light", style),
+          dark: tokensFor(colors, "dark", style),
         },
       })
     );
@@ -107,17 +108,29 @@ export function saveThemeColors(colors: ThemeColors): void {
   }
 }
 
-export function themeColorTokens(colors: ThemeColors, mode: ThemeMode): DerivedTokens | null {
-  return isDefaultColors(colors) ? null : deriveTokens(colors.primary, colors.accent, mode);
+function tokensFor(colors: ThemeColors, mode: ThemeMode, style: UiStyle): DerivedTokens {
+  const surfaces = style === "paper" ? undefined : STYLE_PALETTES[style][mode].surfaces;
+  return deriveTokens(colors.primary, colors.accent, mode, surfaces);
 }
 
-export function applyThemeColors(colors: ThemeColors, mode: ThemeMode): void {
+/** Màu chủ đạo và nhấn mà phong cách đang dùng khi người dùng chưa chọn màu riêng. */
+export function styleColors(style: UiStyle, mode: ThemeMode): { primary: string; accent: string } {
+  if (style === "paper") return { primary: DEFAULT_THEME_COLORS.primary, accent: DEFAULT_THEME_COLORS.accent };
+  const { primary, accent } = STYLE_PALETTES[style][mode];
+  return { primary, accent };
+}
+
+export function themeColorTokens(colors: ThemeColors, mode: ThemeMode, style: UiStyle = "paper"): DerivedTokens | null {
+  return isDefaultColors(colors) ? null : tokensFor(colors, mode, style);
+}
+
+export function applyThemeColors(colors: ThemeColors, mode: ThemeMode, style: UiStyle = "paper"): void {
   const root = document.documentElement;
   for (const name of DERIVED_TOKEN_NAMES) root.style.removeProperty(`--${name}`);
-  const tokens = themeColorTokens(colors, mode);
+  const tokens = themeColorTokens(colors, mode, style);
   if (tokens) {
     for (const name of DERIVED_TOKEN_NAMES) root.style.setProperty(`--${name}`, tokens[name]);
   }
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute("content", tokens?.primary ?? DEFAULT_THEME_COLORS.primary);
+  if (meta) meta.setAttribute("content", tokens?.primary ?? styleColors(style, mode).primary);
 }
