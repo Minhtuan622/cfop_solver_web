@@ -10,7 +10,6 @@ import { buttonClass } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import {
   PendingButton,
-  RefreshIndicator,
   SkeletonCard, pageContainerClass, PageHeader } from "@/components/ui/StudioUI";
 import {
   competitionErrorText,
@@ -22,6 +21,7 @@ import {
 import {
   RemoveSpectatorDialog,
   FinalStandings,
+  RoomInviteCard,
   RoomLobby,
   RoomRoundPanel,
   RoomSidebar,
@@ -120,6 +120,11 @@ export default function Rooms() {
     refetchInterval: code ? roomPollInterval(live) : false,
     retry: false,
   }));
+  // Chưa là thành viên thì `state` từ chối; lấy phần giới thiệu để người được mời biết mình vào đâu.
+  const preview = useQuery(trpc.competition.preview.queryOptions(roomInput, {
+    enabled: Boolean(account.data && code && roomQuery.isError && !roomQuery.data),
+    retry: false,
+  }));
   const activeRoundId = roomQuery.data?.activeRound?.id;
   // Chủ phòng bấm "Đấu lại" thì những người khác vẫn đứng ở phòng cũ: chỉ cho họ lối sang phòng mới.
   const rematchRoom =
@@ -136,15 +141,20 @@ export default function Rooms() {
   };
   const create = useMutation(trpc.competition.create.mutationOptions({
     onSuccess: room => setLocation(`/rooms/${room.code}`),
-    onError: next => setError(competitionErrorText(next, t)),
   }));
   const join = useMutation(trpc.competition.join.mutationOptions({
-    onSuccess: room => setLocation(`/rooms/${room.code}`),
-    onError: next => setError(competitionErrorText(next, t)),
+    onSuccess: async room => {
+      setLocation(`/rooms/${room.code}`);
+      // Đang đứng sẵn ở link phòng thì địa chỉ không đổi: phải tự hỏi lại trạng thái.
+      await refresh();
+    },
   }));
   const spectate = useMutation(trpc.competition.spectate.mutationOptions({
-    onSuccess: room => setLocation(`/rooms/${room.code}`),
-    onError: next => setError(competitionErrorText(next, t)),
+    onSuccess: async room => {
+      setLocation(`/rooms/${room.code}`);
+      // Đang đứng sẵn ở link phòng thì địa chỉ không đổi: phải tự hỏi lại trạng thái.
+      await refresh();
+    },
   }));
   const leave = useMutation(trpc.competition.leave.mutationOptions({
     onSuccess: () => setLocation("/rooms"),
@@ -249,6 +259,9 @@ export default function Rooms() {
   useEffect(() => {
     setError("");
     setMessage("");
+    join.reset();
+    spectate.reset();
+    create.reset();
   }, [code, activeRoundId]);
   useTabFlag(roomQuery.data ? (activeRoundId ?? null) : undefined, t("rooms.round.newRound"));
   useEffect(() => {
@@ -279,8 +292,8 @@ export default function Rooms() {
           <span className="mx-auto grid size-12 place-items-center rounded-full bg-primary-soft text-primary">
             <Swords className="text-2xl" aria-hidden="true" />
           </span>
-          <h2 className="mt-3 text-lg font-semibold tracking-tight">{t("rooms.signIn.title")}</h2>
-          <p className="mx-auto mb-0 mt-1 max-w-sm text-sm text-muted">{t("rooms.signInHint")}</p>
+          <h2 className="mt-3 text-lg font-semibold tracking-tight">{code ? t("rooms.invite.signIn", { code }) : t("rooms.signIn.title")}</h2>
+          <p className="mx-auto mb-0 mt-1 max-w-sm text-sm text-muted">{t(code ? "rooms.invite.signInHint" : "rooms.signInHint")}</p>
           <div className="mt-4 flex flex-wrap justify-center gap-2">
             <button type="button" onClick={requestSignIn} className={buttonClass("primary", "md")}>
               {t("account.signIn")}
@@ -334,14 +347,15 @@ export default function Rooms() {
             });
           }}
           onJoin={() => join.mutate({ code: joinCode })}
-          error={error}
+          joinError={join.error ? competitionErrorText(join.error, t) : ""}
+          createError={create.error ? competitionErrorText(create.error, t) : ""}
         />
         </div>
       </div>
     );
 
   const room = roomQuery.data;
-  if (roomQuery.isLoading)
+  if (roomQuery.isLoading || (!room && preview.isLoading))
     return (
       <div className={pageContainerClass("default")}>
         <SkeletonCard lines={7} label={t("rooms.loadingRoom")} />
@@ -350,20 +364,16 @@ export default function Rooms() {
   if (!room)
     return (
       <div className={pageContainerClass("default")}>
-        <section className="mx-auto flex max-w-xl flex-col gap-3 rounded-card bg-surface px-4 py-5 sm:px-6 sm:py-8">
-          <h1 className="m-0 text-lg font-semibold tracking-tight text-ink">
-            {t("rooms.roomTitle", { code })}
-          </h1>
-          <p className="m-0 text-sm text-muted">{t("rooms.pickRole")}</p>
-          <div className="flex flex-wrap gap-2">
-            <PendingButton variant="primary" size="md" pending={join.isPending} onClick={() => join.mutate({ code })}>
-              {t("rooms.join")}
-            </PendingButton>
-            <PendingButton variant="outline" size="md" pending={spectate.isPending} onClick={() => spectate.mutate({ code })}>
-              {t("rooms.spectate")}
-            </PendingButton>
-          </div>
-        </section>
+        <RoomInviteCard
+          code={code}
+          preview={preview.data}
+          missing={preview.error?.data?.code === "NOT_FOUND"}
+          error={join.error || spectate.error ? competitionErrorText(join.error ?? spectate.error, t) : ""}
+          joinPending={join.isPending}
+          spectatePending={spectate.isPending}
+          onJoin={() => join.mutate({ code })}
+          onSpectate={() => spectate.mutate({ code })}
+        />
       </div>
     );
   const event = isTimerEventId(room.room.eventId)
@@ -462,9 +472,6 @@ export default function Rooms() {
             <h1 className="mb-2 text-2xl font-semibold tracking-tight sm:text-3xl short:mb-0 short:!text-lg">
               {room.room.name}
             </h1>
-            {roomQuery.isFetching ? (
-              <RefreshIndicator label={t("rooms.refreshing")} />
-            ) : null}
             {room.onlineSpectatorCount ? (
               <Badge tone="strong" className="gap-1">
                 {t("rooms.spectatorCount", { count: room.onlineSpectatorCount })}

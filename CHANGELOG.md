@@ -746,7 +746,25 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 
 ## Đợt 179 (23/12)
 
+- Thư viện công thức: bộ đang xem không có case cần tìm thì chỉ luôn sang bộ có, giữ nguyên từ đang gõ.
+- Xem công thức lúc luyện có nhãn "Công thức giải", không lẫn với scramble.
+- Đồng hồ hiện đúng số được lưu (trước đây có lúc lệch 0,01 giây).
+- Điện thoại, trang Luyện: hai nút 3D/2D và Xem công thức chuyển xuống dưới đồng hồ, nút Bắt đầu không còn bị thanh dưới che.
+- Gợi ý "có ở bộ khác" tìm được cả mã case cũ đã gộp và công thức CFOP bạn đã tự đổi.
+
+## Đợt 180 (22/12): người được mời vào phòng biết mình đang vào đâu
+
+- Người mở link mời khi đã đăng nhập thấy tên phòng, nội dung, thể thức, chủ phòng và số người thi. Phòng đã bắt đầu, đã đủ người hoặc đã kết thúc thì không còn nút "Tham gia thi".
+- Mã sai thì báo "Không tìm thấy phòng" và có lối nhập mã khác. Trước đây bấm "Tham gia thi" ở phòng sai mã hay đã kết thúc không hiện gì cả.
+- Người chưa đăng nhập thấy "Đăng nhập để vào phòng …" thay cho câu chung chung.
+- Ở sảnh, lỗi vào phòng và lỗi tạo phòng hiện ngay dưới form vừa bấm, không nằm khuất cuối trang.
+- Bỏ dòng "Đang cập nhật phòng" hiện rồi mất làm cả trang phòng nhảy lên xuống.
+- Câu báo "thời gian quá ngắn" chỉ luôn cách làm tiếp: chọn DNF rồi nộp.
+
+## Đợt 181 (23/12): hộp đăng nhập và mục tài khoản dễ hiểu hơn
+
 - Hộp đăng nhập: câu báo lỗi luôn hiện ngay trên nút bấm, không còn bị khuất dưới các nút Google, Facebook trên điện thoại. Bỏ hàng nút Đăng nhập/Đăng ký, thay bằng một dòng chuyển qua lại. "Quên mật khẩu?" gọn lại thành chữ liên kết.
 - Cài đặt: nhóm "Tài khoản liên kết" đổi tên thành "Đăng nhập & thiết bị"; nói rõ vì sao chưa gỡ được liên kết cuối; dòng thiết bị không còn bị cắt chữ; ẩn "Khôi phục mặc định" ở hai nhóm không liên quan.
 - Đăng nhập bằng WCA từ trang khác (vd link mời vào phòng thi) thì xong quay lại đúng trang đó, không còn bị đưa về Hồ sơ.
 - Đổi mật khẩu: nói rõ các máy khác sẽ bị đăng xuất và cách làm khi chưa từng đặt mật khẩu.
+- Đăng nhập Google/Facebook không còn tự nhập vào tài khoản mật khẩu có sẵn cùng email, để người khác không lập trước tài khoản bằng email của bạn được. Ai gặp trường hợp này thì đăng nhập bằng mật khẩu (hoặc "Quên mật khẩu?") rồi liên kết trong Cài đặt. Liên kết đã có từ trước vẫn đăng nhập bình thường.

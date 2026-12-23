@@ -47,11 +47,12 @@ const roomState = {
   standings: [],
   roundLimit: 5,
 };
-const idle = { mutate: vi.fn(), isPending: false };
+const idle = { mutate: vi.fn(), reset: vi.fn(), isPending: false };
 vi.mock("@/lib/trpc", async () =>
   (await import("@/test/trpcMock")).trpcModule({
     cfopAccount: { me: { useQuery: () => ({ data: { id: 1 } }) } },
     competition: {
+      preview: { useQuery: () => ({ data: undefined }) },
       state: { useQuery: () => ({ data: roomState, isLoading: false }) },
       listMine: { useQuery: () => ({ data: [] }) },
       ...Object.fromEntries(
