@@ -15,7 +15,9 @@ import { nextIntervalLabel, restoreGrade, useGradeUndoToast } from "@/features/c
 import { StudySchedulePanel } from "@/features/last-layer/components/StudySchedulePanel";
 import { BldCatalogPanel } from "./BldCatalogPanel";
 import { BldMemoPractice } from "./BldMemoPractice";
-import { loadBldCatalog, type BldStudyCase } from "../lib/bldCatalog";
+import type { BldStudyCase } from "../lib/bldCatalog";
+import { useBldCatalog } from "../lib/useBldCatalog";
+import { BldCatalogNotice } from "./BldCatalogNotice";
 import { bldCaseKey } from "../lib/bldStudy";
 import {
   dueAndWeakCases,
@@ -48,8 +50,7 @@ export function BldStudyLab({
   }) => void;
 }) {
   const { t } = useLanguage();
-  const [catalog, setCatalog] = useState<BldStudyCase[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { cases: catalog, loading, failed: catalogFailed, retry: retryCatalog } = useBldCatalog();
   const [study, setStudy] = useState<BldStudyState>(() => readBldStudy());
   const [masteredKeys, setMasteredKeys] = useState<Set<string>>(() =>
     readMasteredBldCaseKeys()
@@ -63,25 +64,6 @@ export function BldStudyLab({
   const [importError, setImportError] = useState("");
   const backupRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    let live = true;
-    loadBldCatalog()
-      .then(cases => {
-        if (live) {
-          setCatalog(cases);
-          setLoading(false);
-        }
-      })
-      .catch(() => {
-        if (live) {
-          setCatalog([]);
-          setLoading(false);
-        }
-      });
-    return () => {
-      live = false;
-    };
-  }, []);
   useStoredStudyReload(() => {
     setStudy(readBldStudy());
     setMasteredKeys(readMasteredBldCaseKeys());
@@ -245,6 +227,7 @@ export function BldStudyLab({
       <div className="grid grid-cols-12 gap-4 sm:gap-6">
         <div className="col-span-12">
           {celebrated ? <GoalDoneNotice onDismiss={() => setCelebrated(false)} /> : null}
+          <BldCatalogNotice loading={false} failed={catalogFailed} onRetry={retryCatalog} />
           <StudyCasePanel
             scrambleEvent="333bf"
             activeCase={activeCase}

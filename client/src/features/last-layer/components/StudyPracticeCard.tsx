@@ -8,6 +8,7 @@ import { SolveTimer, type TimerCompletion } from "@/components/common/SolveTimer
 import { Button } from "@/components/ui/Button";
 import { Dropdown, DropdownItem, MENU_ITEM_CLASS } from "@/components/ui/Dropdown";
 import { CaseStatsLine } from "@/features/case-study/components/CaseStatsLine";
+import { useRestoreFocus } from "@/features/case-study/useRestoreFocus";
 import { useCaseView } from "@/features/case-study/useCaseView";
 import { DAILY_GOAL_CHOICES } from "@/features/case-study/dailyGoal";
 import { AlgorithmBlock } from "@/features/case-study/components/AlgorithmBlock";
@@ -69,6 +70,7 @@ export function StudyPracticeCard({
   const [view, setView] = useCaseView();
   const gradeRef = useRevealOnMount<HTMLDivElement>(lastElapsed !== null);
   const onModeChange = useStudyShortcuts({ canGrade: lastElapsed !== null, onGrade, onToggleAlgorithm, onChooseNext });
+  const cardRef = useRestoreFocus<HTMLElement>(`${activeCase?.id}:${lastElapsed === null}`);
   const [goalDismissed, setGoalDismissed] = useState(false);
   const percent = Math.min(100, Math.round((reviewedToday / Math.max(1, dailyGoal)) * 100));
 
@@ -128,7 +130,7 @@ export function StudyPracticeCard({
     <div>
       {topBar}
       {reviewedToday >= dailyGoal && !goalDismissed ? <GoalDoneNotice onFinish={onExit} onDismiss={() => setGoalDismissed(true)} /> : null}
-      <section className="rounded-card bg-surface p-4 sm:p-6 short:grid short:grid-cols-2 short:grid-rows-[auto_auto_1fr] short:gap-x-4 short:gap-y-3 short:p-4" aria-label={t("study.caseLabel")}>
+      <section ref={cardRef} tabIndex={-1} className="rounded-card bg-surface p-4 sm:p-6 short:grid short:grid-cols-2 short:grid-rows-[auto_auto_1fr] short:gap-x-4 short:gap-y-3 short:p-4" aria-label={t("study.caseLabel")}>
         <div className="flex items-start justify-between gap-3 sm:flex-wrap short:col-start-1 short:row-start-1">
           {view === "2d" ? <div className="w-24 shrink-0 sm:hidden short:block">{caseImage}</div> : null}
           <div className="min-w-0 flex-1">

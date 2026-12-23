@@ -87,8 +87,13 @@ function StudyStepSession({
   const startedAt = useRef(0);
   // Bấm "Bắt đầu học" bằng phím thì nút biến mất; đưa tiêu điểm vào thẻ luyện để Tab đi tiếp từ đó.
   const practiceRef = useRef<HTMLDivElement>(null);
+  // Thoát buổi luyện thì trả tiêu điểm về nút học tiếp, không để rơi về đầu trang.
+  const continueRef = useRef<HTMLDivElement>(null);
+  const wasPracticing = useRef(practicing);
   useEffect(() => {
     if (practicing) practiceRef.current?.focus({ preventScroll: true });
+    else if (wasPracticing.current) continueRef.current?.querySelector("button")?.focus({ preventScroll: true });
+    wasPracticing.current = practicing;
   }, [practicing]);
   const startPractice = () => {
     startedAt.current = Date.now();
@@ -148,6 +153,15 @@ function StudyStepSession({
       : activeCase?.id;
 
   const streak = reviewStreak();
+  const done = todayReviewCount(lane.study.records);
+  const goal = lane.study.dailyGoal;
+  // Nợ nhiều thì nói rõ làm bao nhiêu là đủ, để con số cần ôn không làm người học nản.
+  const goalLine =
+    done >= goal
+      ? t("study.home.goalReached", { done, goal })
+      : plan.due > goal - done
+        ? t("study.home.goalEnough", { done, goal })
+        : null;
   // Người chưa học xong phương pháp cơ bản và chưa ôn công thức nào: chỉ đường về Lộ trình.
   const beginner =
     !lane.masteredKeys.size &&
@@ -215,7 +229,8 @@ function StudyStepSession({
               {setLabel} · {caseName}
             </h2>
             <p className="text-muted max-sm:hidden">{why}</p>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1">
+            {goalLine ? <p className="m-0 text-sm text-ink">{goalLine}</p> : null}
+            <div ref={continueRef} className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1">
               <Button type="button" variant="primary" size="lg" className="max-sm:h-auto max-sm:w-full max-sm:whitespace-normal max-sm:py-2" onClick={startPractice}>
                 {fresh ? t("study.home.start") : t("study.home.continue")}
               </Button>

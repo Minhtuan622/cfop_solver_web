@@ -1,3 +1,4 @@
+import { useRestoreFocus } from "../useRestoreFocus";
 import type { ReactNode } from "react";
 import { Check, Dices, Eye, EyeOff } from "@/components/ui/Icon";
 import {
@@ -84,10 +85,13 @@ export function CasePracticePanel<Case extends { name: string; algorithm: string
   caseScramble,
 }: CasePracticePanelProps<Case>) {
   const { t } = useLanguage();
+  const cardRef = useRestoreFocus<HTMLElement>(`${activeCase.name}:${lastElapsed === null}`);
   const onModeChange = useStudyShortcuts({ canGrade: lastElapsed !== null, onGrade, onToggleAlgorithm, onChooseNext });
 
   return (
     <section
+      ref={cardRef}
+      tabIndex={-1}
       className={`h-full rounded-card bg-surface ${SHORT_SPLIT.card}`}
       aria-label={t("study.caseLabel")}
     >
@@ -198,11 +202,9 @@ export function CasePracticePanel<Case extends { name: string; algorithm: string
                 />
 
                 <div className="mt-4">
-                  {lastElapsed === null ? null : (
-                    <p className="mb-2 text-sm text-muted">
-                      {`${t("study.result")} · ${formatTimerReadout(lastElapsed)}`}
-                    </p>
-                  )}
+                  <p className={lastElapsed === null ? "sr-only" : "mb-2 text-sm text-muted"} aria-live="polite">
+                    {lastElapsed === null ? "" : `${t("study.result")} · ${formatTimerReadout(lastElapsed)}`}
+                  </p>
                   {lastElapsed !== null ? <GradeButtons intervalDays={record?.intervalDays ?? 0} onGrade={onGrade} /> : null}
                   <p className="mb-0 mt-3 text-xs text-muted coarse:hidden">{t("study.shortcuts")}</p>
                 </div>

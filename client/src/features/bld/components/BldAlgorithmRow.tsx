@@ -12,7 +12,8 @@ function algorithmText(
   algorithm: string | undefined,
   loading: boolean,
   failed: boolean,
-  vi: boolean
+  vi: boolean,
+  type: "edge" | "corner" | "parity" | "flip" | "twist"
 ) {
   return (
     algorithm ??
@@ -24,9 +25,13 @@ function algorithmText(
         ? vi
           ? "Đang đối chiếu danh mục…"
           : "Matching catalog…"
-        : vi
-          ? "Kiểu twist, xem tab Đặc biệt"
-          : "Twist case, see the Special tab")
+        : type === "edge" || type === "corner"
+          ? vi
+            ? "Kiểu lật hoặc xoắn, xem tab Đặc biệt"
+            : "Flip or twist case, see the Special tab"
+          : vi
+            ? "Danh mục chưa có công thức cho trường hợp này."
+            : "The catalog has no algorithm for this case.")
   );
 }
 
@@ -70,7 +75,7 @@ export function BldAlgorithmRow({
             {vi ? "Tự tính" : "Generated"}
           </Badge>
         ) : null}
-        {missing ? <span className="min-w-0 flex-1 text-xs text-muted">{algorithmText(active, loading, failed, vi)}</span> : null}
+        {missing ? <span className="min-w-0 flex-1 text-xs text-muted">{algorithmText(active, loading, failed, vi, type)}</span> : null}
         {catalogAlgorithm && (
           <details className="ml-auto text-xs" open={Boolean(preferred)}>
             <summary className="cursor-pointer select-none list-none font-semibold text-primary">{vi ? "Của tôi" : "Mine"}</summary>

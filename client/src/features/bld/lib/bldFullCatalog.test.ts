@@ -1,4 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { applyFastMoves, SOLVED_FAST_STATE } from "@/lib/fastCube";
+import { bldCaseStateOf } from "./bldCatalog";
 import { loadFullBldCatalog } from "./bldFullCatalog";
 
 describe("full BLD catalog adapter", () => {
@@ -19,5 +21,12 @@ describe("full BLD catalog adapter", () => {
     expect(catalog.find((entry) => entry.key === "ACE")?.algorithms).toEqual(["R U", "F R", "U R"]);
     expect(catalog.find((entry) => entry.key === "BD")?.kind).toBe("flip");
     expect(catalog.find((entry) => entry.key === "BEH")?.kind).toBe("twist");
+  });
+});
+
+describe("hình case BLD", () => {
+  it("là tình huống mà chính công thức đó giải được, khớp với scramble của trang Ôn tập", () => {
+    for (const alg of ["R U R' D R U' R' D'", "M' U2 M U2", "S R S' R2 S R S'"])
+      expect(applyFastMoves(bldCaseStateOf(alg), alg), alg).toBe(SOLVED_FAST_STATE);
   });
 });

@@ -456,7 +456,7 @@ export function planCycles(home: number[], buffer: number): BldCycleStep[] {
 
 // --- Parity ------------------------------------------------------------------------------------------------
 
-/** Đổi chỗ hai góc và hai wing (alg parity BLD 4×4 quen thuộc). */
+/** Đổi chỗ hai góc và ba cặp wing (alg parity BLD 4×4 quen thuộc). */
 export const BLD_PARITY_ALG = "Rw2 B2 U2 Lw U2 Rw' U2 Rw U2 F2 Rw F2 Lw' B2 Rw2";
 /** Chỉ đổi chẵn lẻ wing: một lớp trong. */
 export const BLD_WING_PARITY_ALG = "2R";
