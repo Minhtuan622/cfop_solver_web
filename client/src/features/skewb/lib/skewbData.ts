@@ -99,7 +99,7 @@ export const SARAH_ADVANCED_CASES_SOURCE: readonly SkewbCaseRow[] = [
   { id: "SA-PeZ-8", family: "sarah-advanced", group: "PeZ", name: "Sarah Adv · Hedge y' Sledge y2 Hedge", algorithm: "F R' F' R y' R' F R F' y2 F R' F' R" },
   { id: "SA-PeW-1", family: "sarah-advanced", group: "PeW", name: "Sarah Adv · Sledge y2 Sledge y Sledge y Sledge", algorithm: "R' F R F' y2 R' F R F' y R' F R F' y R' F R F'" },
   { id: "SA-PeW-2", family: "sarah-advanced", group: "PeW", name: "Sarah Adv · Sledge y2 Sledge y' Sledge y' Sledge", algorithm: "R' F R F' y2 R' F R F' y' R' F R F' y' R' F R F'" },
-  { id: "SA-PeW-3", family: "sarah-advanced", group: "PeW", name: "Sarah Adv · Sledge y2 Sledge y' Hedge y Hedge", algorithm: "R' F R F' y2 R' F R F' y' F R' F' R y F R' F' R" },
+  { id: "SA-PeW-3", family: "sarah-advanced", group: "PeW", name: "Sarah Adv · Sledge y2 Sledge y' Hedge y' Hedge", algorithm: "R' F R F' y2 R' F R F' y' F R' F' R y' F R' F' R" },
   { id: "SA-PeW-4", family: "sarah-advanced", group: "PeW", name: "Sarah Adv · Sledge y2 Sledge y Hedge y Hedge", algorithm: "R' F R F' y2 R' F R F' y F R' F' R y F R' F' R" },
   { id: "SA-PeW-5", family: "sarah-advanced", group: "PeW", name: "Sarah Adv · Sledge y2 Sledge y Sledge y Hedge", algorithm: "R' F R F' y2 R' F R F' y R' F R F' y F R' F' R" },
   { id: "SA-PeW-6", family: "sarah-advanced", group: "PeW", name: "Sarah Adv · Sledge y2 Sledge y' Sledge y' Hedge", algorithm: "R' F R F' y2 R' F R F' y' R' F R F' y' F R' F' R" },

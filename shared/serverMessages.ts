@@ -119,7 +119,6 @@ export const serverMessageKeys: Record<string, string> = {
   "Không thể xác minh tài khoản WCA. Hãy thử liên kết lại.": "wca.errorOAuthLinkFailed",
   "Tài khoản WCA này chưa có WCA ID.": "wca.errorOAuthNoWcaId",
   "WCA không trả về email.": "wca.errorOAuthNoEmail",
-  "Email này đã có tài khoản. Hãy đăng nhập bằng mật khẩu (hoặc đặt lại mật khẩu) rồi liên kết trong Hồ sơ.": "profile.oauthEmailTaken",
   "WCA ID này chưa được WCA xác nhận cho tài khoản đang giữ.": "profile.wcaLoginUnverified",
   "Không thể tạo tài khoản từ WCA. Hãy thử lại.": "wca.errorOAuthCreateFailed",
 

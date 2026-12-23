@@ -686,6 +686,8 @@ Soát lỗi Safari trên iPhone bằng cách đọc mã (chưa thử trên Safar
 
 ## Đợt 172 (22/12)
 
+## Đợt 170 (22/12)
+
 - Đồng bộ tài khoản: tiến độ ôn F2L, OLL, PLL, COLL, OLLCP, OH và lịch ôn công thức BLD nay theo tài khoản sang máy khác (trước đây chỉ nằm trên máy đang dùng).
 - Trang ôn đang mở tự đọc lại sau khi đồng bộ, nên lần chấm sau không ghi đè tiến độ vừa kéo về.
 - Chỉ mở trang ôn không còn bị tính là máy đó vừa đổi dữ liệu, nên máy mới không đè mục tiêu ngày trên tài khoản.
@@ -728,7 +730,16 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 
 - Đăng nhập bằng WCA chỉ vào tài khoản đã được WCA xác nhận là chủ WCA ID. Nếu bạn từng liên kết WCA vào tài khoản dùng email khác email WCA, hãy đăng nhập như thường rồi liên kết lại một lần trong Hồ sơ.
 - Đăng xuất thì tắt nhắc ôn tập của tài khoản đó trên máy đang dùng.
-- Đăng nhập Google hay Facebook không còn tự nhập vào tài khoản mật khẩu trùng email: hãy đăng nhập bằng mật khẩu rồi liên kết trong Hồ sơ.
 - Thêm "Quên mật khẩu?" ở hộp đăng nhập và màn đặt mật khẩu mới. Đặt lại mật khẩu thì đăng xuất mọi máy và gỡ mọi liên kết Google, Facebook, WCA.
 - Trang Hồ sơ nay hiện được thông báo sau khi đăng nhập hay liên kết bằng WCA (trước đây không hiện gì).
 - Siết quyền riêng tư và giới hạn đăng nhập ở máy chủ.
+
+## Đợt 178 (22/12)
+
+- Skewb: vẽ lại đúng cả 103 hình case và mô phỏng 3D (trước đây công thức ký hiệu Sarah bị đọc như ký hiệu WCA); sửa một công thức gõ sai.
+- Square-1: sửa công thức của các case CS, CSP và EP bị sai, bị trùng hoặc tráo tên.
+- Pyraminx: thay công thức của một case L4E bị trùng với case bên cạnh.
+- 4×4: mô phỏng 3D của hai case parity CwO, CcwO quay đúng lát giữa.
+- Thêm kiểm thử chạy mọi công thức trên khối mô hình và vẽ lại mọi hình có sẵn để so, công thức hay hình sai sẽ bị chặn.
+- 1LLL: gộp 52 công thức trùng case (còn 1.111 case), công thức kia thành công thức khác của case đó; tiến độ đã lưu tự chuyển theo.
+- Skewb: trang công thức và trang luyện có dòng giải thích ký hiệu Sarah.

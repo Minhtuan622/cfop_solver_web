@@ -5,6 +5,7 @@ import {
 } from "@/features/last-layer/components/FixedFamilyCatalogPanel";
 import { CaseDiagramImage } from "@/features/last-layer/components/CaseDiagramImage";
 import type { SkewbCatalogCase } from "../lib/skewbCatalog";
+import { SkewbNotationNote } from "./SkewbNotationNote";
 
 export function SkewbMark({ className }: { className?: string }) {
   return (
@@ -47,12 +48,15 @@ function SkewbPreview(props: CatalogExplorerPreviewProps) {
 
 export function SkewbCatalogPanel(props: FixedFamilyCatalogPanelProps<SkewbCatalogCase>) {
   return (
-    <FixedFamilyCatalogPanel
-      {...props}
-      renderPreview={SkewbPreview}
-      focusStorageKey="skewb"
-      catalogTitleKey="skewb.catalogTitle"
-      previewHintKey="study.previewHintSkewb"
-    />
+    <div className="space-y-3">
+      <SkewbNotationNote />
+      <FixedFamilyCatalogPanel
+        {...props}
+        renderPreview={SkewbPreview}
+        focusStorageKey="skewb"
+        catalogTitleKey="skewb.catalogTitle"
+        previewHintKey="study.previewHintSkewb"
+      />
+    </div>
   );
 }

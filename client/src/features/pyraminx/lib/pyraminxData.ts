@@ -30,7 +30,7 @@ export const L4E_CASES_SOURCE: readonly PyraminxCaseRow[] = [
   { id: "L4E-DEF-6", family: "l4e", group: "DEF", name: "Down Edge Flipped #6", algorithm: "U (L' U L) (R U R')" },
   { id: "L4E-UES-1", family: "l4e", group: "UES", name: "Upper Edge Solved #1", algorithm: "U L' U' L" },
   { id: "L4E-UES-2", family: "l4e", group: "UES", name: "Upper Edge Solved #2", algorithm: "U' R U R'" },
-  { id: "L4E-UES-3", family: "l4e", group: "UES", name: "Upper Edge Solved #3", algorithm: "U' R U R'" },
+  { id: "L4E-UES-3", family: "l4e", group: "UES", name: "Upper Edge Solved #3", algorithm: "L R' L' R" },
   { id: "L4E-UES-4", family: "l4e", group: "UES", name: "Upper Edge Solved #4", algorithm: "R' L R L'" },
   { id: "L4E-UES-5", family: "l4e", group: "UES", name: "Upper Edge Solved #5", algorithm: "R' L R L2' U L" },
   { id: "L4E-UES-6", family: "l4e", group: "UES", name: "Upper Edge Solved #6", algorithm: "L R' L' R2 U' R'" },
