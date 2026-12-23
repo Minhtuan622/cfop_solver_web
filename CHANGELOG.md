@@ -845,7 +845,7 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Từ 30/12 đến 3/1 trang có dây cờ, pháo giấy, pháo hoa, bóng bay, đồng hồ sắp điểm nửa đêm và bảng số năm mới; Giáng sinh giữ tới 29/12.
 - "Trang trí theo mùa" trong Cài đặt thành một danh sách chọn, xem trước được từng bộ.
 
-## Trang trí các ngày lễ còn lại (#PR2, 23/12)
+## Trang trí các ngày lễ còn lại (#513, 23/12)
 
 - Thêm Valentine (12–14/2), 8/3, 30/4 và 1/5, Trung thu (theo rằm tháng Tám âm lịch), Quốc khánh 2/9, Halloween, 20/10 và 20/11, mỗi lễ có dây treo, đồ rơi và khung cảnh riêng, tự bật tắt theo ngày.
 - Mấy ngày chính của Tết (từ 3 ngày trước đến mùng 5) được ưu tiên hơn các lễ trùng lịch.
