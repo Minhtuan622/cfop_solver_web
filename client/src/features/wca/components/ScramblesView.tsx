@@ -1,3 +1,4 @@
+import { ScrambleMoves } from "@/components/common/ScrambleMoves";
 import { useCopy } from "@/lib/useCopy";
 import { useMemo, useState } from "react";
 import { Link } from "wouter";
@@ -24,7 +25,7 @@ function ScrambleRow({ eventId, label, scramble }: { eventId: string; label: str
     <li className="flex flex-col gap-2 rounded-panel bg-surface-2 px-4 py-3 sm:flex-row sm:items-center sm:gap-4">
       <span className="w-20 shrink-0 text-xs font-semibold text-muted">{label}</span>
       <p className="m-0 min-w-0 flex-1 break-words font-mono text-sm text-ink" data-testid="wca-scramble-text">
-        {scramble}
+        <ScrambleMoves scramble={scramble} />
       </p>
       <div className="flex shrink-0 gap-2">
         <Button variant="soft" size="sm" type="button" onClick={() => copyScramble()}>

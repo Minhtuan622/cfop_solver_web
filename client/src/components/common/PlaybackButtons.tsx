@@ -35,6 +35,7 @@ export function PlaybackButtons({
   onEnd,
   speed,
   onSpeedChange,
+  hideSteps = false,
 }: {
   labels: { restart: string; previous: string; play: string; pause: string; next: string; end?: string; speed: string };
   playing: boolean;
@@ -47,11 +48,13 @@ export function PlaybackButtons({
   onEnd?: () => void;
   speed: number;
   onSpeedChange: (value: number) => void;
+  /** Bỏ Lùi/Tiến khi ngay dưới đã có nút Lùi/Tiếp riêng (Làm theo trên điện thoại). */
+  hideSteps?: boolean;
 }) {
   return (
     <div className="flex flex-wrap items-center justify-center gap-2">
       <RoundButton label={labels.restart} icon={<RotateCcw />} disabled={atStart} onClick={onRestart} />
-      <RoundButton label={labels.previous} icon={<ChevronLeftIcon />} disabled={atStart} onClick={onPrevious} />
+      {hideSteps ? null : <RoundButton label={labels.previous} icon={<ChevronLeftIcon />} disabled={atStart} onClick={onPrevious} />}
       <RoundButton
         tone="primary"
         size="lg"
@@ -65,7 +68,7 @@ export function PlaybackButtons({
           onToggle();
         }}
       />
-      <RoundButton label={labels.next} icon={<ChevronRight />} disabled={atEnd} onClick={onNext} />
+      {hideSteps ? null : <RoundButton label={labels.next} icon={<ChevronRight />} disabled={atEnd} onClick={onNext} />}
       {onEnd ? <RoundButton label={labels.end ?? labels.next} icon={<SkipEnd />} disabled={atEnd} onClick={onEnd} /> : null}
       <SpeedButton label={labels.speed} value={speed} onChange={onSpeedChange} />
     </div>

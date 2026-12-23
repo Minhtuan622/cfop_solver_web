@@ -224,6 +224,8 @@ export function SolverInputPanel({
           </div>
         ) : (
           <>
+            {/* Điện thoại: cách cầm phải đọc trước khi tô, dòng gợi ý phía dưới bị ẩn ở khổ này. */}
+            {stateHint ? <p className="mt-0 mb-3 text-sm text-muted sm:hidden">{stateHint}</p> : null}
             <div data-net>{statePainter}</div>
             {focused && !loading ? solveStateButton : null}
             <div className={cn("mt-3 sm:mt-4", focused && stateValidation?.valid && "hidden")}>
@@ -237,9 +239,9 @@ export function SolverInputPanel({
                 }
               >
                 {stateValidation?.valid
-                  ? `✓ ${stateMessage(stateValidation, t)}`
+                  ? `✓ ${stateMessage(stateValidation, t, value)}`
                   : stateValidation
-                    ? stateMessage(stateValidation, t)
+                    ? stateMessage(stateValidation, t, value)
                     : t("home.waitingValidation")}
               </StatusFeedback>
             </div>

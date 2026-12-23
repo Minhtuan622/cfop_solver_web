@@ -1,0 +1,269 @@
+/* Trang trí theo mùa. Màu hình vẽ khai báo ở đây, sáng và tối. */
+:root {
+  --decor-red: #d5342b;
+  --decor-red-deep: #a3231c;
+  --decor-green: #2f8a52;
+  --decor-pine: #1f6b45;
+  --decor-pine-light: #2f8556;
+  --decor-gold: #f4b41a;
+  --decor-blue: #3b7fd4;
+  --decor-snow: #ffffff;
+  --decor-snow-shade: #b9cadd;
+  --decor-flake: #86acd6;
+  --decor-skin: #f3c29c;
+  --decor-wood: #8a5a36;
+  --decor-sack: #a9733f;
+  --decor-coal: #2b2b33;
+  --decor-carrot: #f07c22;
+  --decor-pink: #f37fa9;
+  --decor-pink-soft: #fbc3d6;
+  --decor-mai: #ffc414;
+  --decor-cream: #fff1d6;
+  --decor-leaf: #3f7d3a;
+  --decor-star: #ffde00;
+  --decor-bat: #3a2d55;
+}
+[data-theme="dark"] {
+  --decor-flake: #e6f0ff;
+  --decor-snow: #e8eef8;
+  --decor-snow-shade: #a9b9d0;
+  --decor-pine: #2a7d54;
+  --decor-pine-light: #3a9a6a;
+  --decor-coal: #4a4a58;
+  --decor-bat: #b9a6e0;
+}
+
+/* Chỗ khung cảnh cuối trang chiếm; trang chủ trừ đi để vẫn thấy ngay. */
+html[data-season] {
+  --season-space: 6.5rem;
+}
+@media (min-width: 40rem) {
+  html[data-season] {
+    --season-space: 7.5rem;
+  }
+}
+
+.season-fill-red { fill: var(--decor-red); }
+.season-fill-red-deep { fill: var(--decor-red-deep); }
+.season-fill-green { fill: var(--decor-green); }
+.season-fill-pine { fill: var(--decor-pine); stroke: var(--decor-pine); }
+.season-fill-pine-light { fill: var(--decor-pine-light); stroke: var(--decor-pine-light); }
+.season-fill-gold { fill: var(--decor-gold); }
+.season-fill-blue { fill: var(--decor-blue); }
+.season-fill-snow { fill: var(--decor-snow); stroke: var(--decor-snow-shade); stroke-width: 1.5; }
+.season-fill-skin { fill: var(--decor-skin); }
+.season-fill-wood { fill: var(--decor-wood); }
+.season-fill-sack { fill: var(--decor-sack); }
+.season-fill-coal { fill: var(--decor-coal); }
+.season-fill-carrot { fill: var(--decor-carrot); }
+.season-fill-pink { fill: var(--decor-pink); }
+.season-fill-pink-soft { fill: var(--decor-pink-soft); }
+.season-fill-mai { fill: var(--decor-mai); }
+.season-fill-cream { fill: var(--decor-cream); }
+.season-fill-leaf { fill: var(--decor-leaf); }
+.season-fill-star { fill: var(--decor-star); }
+.season-fill-bat { fill: var(--decor-bat); }
+.season-line-leaf { stroke: var(--decor-leaf); }
+.season-shine { fill: #fff; opacity: 0.45; }
+.season-line { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.season-line-red { stroke: var(--decor-red); }
+.season-line-gold { stroke: var(--decor-gold); }
+.season-line-wood { stroke: var(--decor-wood); }
+.season-line-coal { stroke: var(--decor-coal); }
+.season-line-cream { stroke: var(--decor-cream); }
+.season-line-pink { stroke: var(--decor-pink); }
+.season-line-mai { stroke: var(--decor-mai); }
+/* Dây treo đậm vừa đủ trên cả nền sáng lẫn tối. */
+.season-line-wire { stroke: var(--muted); stroke-width: 1; opacity: 0.6; }
+
+/* Dây đèn và đèn lồng trên đầu trang. */
+.season-garland {
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+  pointer-events: none;
+}
+.season-garland > svg {
+  flex: none;
+  height: 100%;
+  width: auto;
+  overflow: visible;
+}
+
+/* Lớp rơi và xe trượt tuyết nằm trên trang nhưng không nhận chạm. */
+.season-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  overflow: hidden;
+  pointer-events: none;
+}
+.season-flake,
+.season-petal,
+.season-confetti,
+.season-heart,
+.season-blossom,
+.season-star,
+.season-leaf {
+  position: absolute;
+  top: 0;
+  opacity: 0;
+  animation: season-fall linear infinite;
+}
+.season-flake {
+  border-radius: 9999px;
+  background: var(--decor-flake);
+}
+.season-petal {
+  border-radius: 75% 0 75% 0;
+  background: var(--decor-mai);
+}
+.season-petal:nth-child(2n) {
+  background: var(--decor-pink);
+}
+.season-confetti {
+  border-radius: 2px;
+  background: var(--decor-gold);
+}
+.season-confetti:nth-child(4n + 1) { background: var(--decor-red); }
+.season-confetti:nth-child(4n + 2) { background: var(--decor-blue); }
+.season-confetti:nth-child(4n + 3) { background: var(--decor-green); }
+.season-heart {
+  background: var(--decor-red);
+  clip-path: polygon(50% 100%, 8% 58%, 0 32%, 10% 8%, 30% 0, 50% 18%, 70% 0, 90% 8%, 100% 32%, 92% 58%);
+}
+.season-heart:nth-child(2n) { background: var(--decor-pink); }
+.season-blossom {
+  border-radius: 75% 0 75% 0;
+  background: var(--decor-pink);
+}
+.season-blossom:nth-child(3n) { background: var(--decor-pink-soft); }
+.season-star {
+  background: var(--decor-gold);
+  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+}
+.season-leaf {
+  border-radius: 0 75% 0 75%;
+  background: var(--decor-carrot);
+}
+.season-leaf:nth-child(2n) { background: var(--decor-gold); }
+.season-leaf:nth-child(3n) { background: var(--decor-wood); }
+.season-flyover {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 4.5rem);
+  left: 0;
+  width: 9rem;
+  transform: translate3d(-12rem, 0, 0);
+  animation: season-fly 42s linear 2s infinite;
+}
+@media (max-width: 39.999rem) {
+  .season-flyover {
+    top: calc(env(safe-area-inset-top) + 0.5rem);
+    width: 7rem;
+  }
+}
+
+@keyframes season-fall {
+  0% { opacity: 0; transform: translate3d(0, -5vh, 0) rotate(0deg); }
+  8% { opacity: 0.8; }
+  85% { opacity: 0.8; }
+  100% { opacity: 0; transform: translate3d(var(--drift, 0px), 102vh, 0) rotate(300deg); }
+}
+@keyframes season-fly {
+  0% { transform: translate3d(-12rem, 0.75rem, 0); }
+  8% { transform: translate3d(22vw, -0.25rem, 0); }
+  17% { transform: translate3d(52vw, 0.75rem, 0); }
+  26% { transform: translate3d(80vw, -0.25rem, 0); }
+  34%, 100% { transform: translate3d(calc(100vw + 2rem), 0, 0); }
+}
+@keyframes season-twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+@keyframes season-sway {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(6deg); }
+}
+@keyframes season-wave {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-14deg); }
+}
+@keyframes season-flutter {
+  0%, 100% { transform: skewY(0deg) scaleX(1); }
+  50% { transform: skewY(4deg) scaleX(0.95); }
+}
+@keyframes season-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+.season-flutter {
+  transform-box: fill-box;
+  transform-origin: 0 50%;
+  animation: season-flutter 2.6s ease-in-out infinite;
+}
+.season-float { animation: season-float 2.8s ease-in-out infinite; }
+@keyframes season-burst {
+  0% { opacity: 0; transform: scale(0.2); }
+  12% { opacity: 1; }
+  45% { opacity: 0; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1); }
+}
+.season-twinkle { animation: season-twinkle 1.8s ease-in-out infinite; }
+.season-sway {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: season-sway 3.2s ease-in-out infinite;
+}
+.season-wave {
+  transform-box: view-box;
+  transform-origin: 24px 62px;
+  animation: season-wave 1.6s ease-in-out infinite;
+}
+.season-burst {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: season-burst 3.4s ease-out infinite;
+}
+
+/* Khung cảnh cuối trang: nhân vật đứng trên dải tuyết hoặc nền đất. */
+.season-scene {
+  height: calc(var(--season-space, 7.5rem) - 0.5rem);
+  pointer-events: none;
+}
+.season-ground {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 1.25rem;
+  width: 100%;
+}
+.season-ground-snow { fill: var(--decor-snow); }
+.season-ground-red { fill: var(--decor-red); opacity: 0.18; }
+.season-ground-gold { fill: var(--decor-gold); opacity: 0.22; }
+.season-ground-pink { fill: var(--decor-pink); opacity: 0.22; }
+.season-ground-green { fill: var(--decor-green); opacity: 0.2; }
+.season-ground-night { fill: var(--decor-blue); opacity: 0.2; }
+
+@media (orientation: landscape) and (max-height: 540px) and (pointer: coarse) {
+  html[data-season] {
+    --season-space: 0px;
+  }
+  .season-scene,
+  .season-garland {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .season-layer { display: none; }
+  .season-twinkle,
+  .season-sway,
+  .season-wave,
+  .season-flutter,
+  .season-float { animation: none; }
+  .season-burst { animation: none; opacity: 0.8; }
+}
+@media print {
+  .season-layer,
+  .season-garland,
+  .season-scene { display: none !important; }
+}

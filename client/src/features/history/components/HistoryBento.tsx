@@ -22,9 +22,9 @@ function Row({ title, value, children }: { title: string; value: string; childre
   const [open, setOpen] = useState(false);
   return (
     <div className={cn("min-w-0 rounded-card bg-surface", open && "lg:col-span-full")}>
-      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="flex min-h-14 w-full items-center gap-3 border-0 bg-transparent px-5 py-3 text-left">
-        <span className="min-w-0 flex-1 text-sm font-semibold text-muted">{title}</span>
-        <span className="shrink-0 font-display text-xl font-bold tabular-nums tracking-tight text-ink">{value}</span>
+      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="flex min-h-14 w-full flex-wrap items-center gap-x-3 gap-y-1 border-0 bg-transparent px-5 py-3 text-left">
+        <span className="min-w-min flex-1 text-sm font-semibold text-muted">{title}</span>
+        <span className="ml-auto shrink-0 font-display text-xl font-bold tabular-nums tracking-tight text-ink">{value}</span>
         <ChevronDown aria-hidden="true" className={cn("shrink-0 text-base text-muted transition-transform", open && "rotate-180")} />
       </button>
       {/* Dòng trên đã ghi tên thẻ: ẩn tiêu đề và khoảng đệm trên của thẻ bên trong để khỏi lặp. */}
@@ -235,7 +235,7 @@ export function HistoryBento({
         <Row title={t("history.records.title")} value={heads.record ? formatShortSolveTime(heads.record.value) : "—"}>
           <RecordJourneyTile entries={filtered} />
         </Row>
-        <Row title={t("history.hours.title")} value={heads.fastestHour === null ? "—" : `${heads.fastestHour}h`}>
+        <Row title={t("history.hours.title")} value={heads.fastestHour === null ? "—" : `${String(heads.fastestHour).padStart(2, "0")}:00`}>
           <SolveHoursTile entries={filtered} />
         </Row>
         <Row title={t("history.calendar.title")} value={t("welcome.stat.days", { count: practiceDays })}>

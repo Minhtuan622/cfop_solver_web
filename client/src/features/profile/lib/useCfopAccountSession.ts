@@ -5,6 +5,7 @@ import { clearNativeSession, isNativeApp, startNativeSignIn } from "@/lib/native
 import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
 import { registeredPushEndpoint } from "@/lib/devicePush";
+import { rememberWcaReturnPath } from "./wcaReturnPath";
 import type { AuthMode } from "../components/CfopAuthDialog";
 
 export function useCfopAccountSession() {
@@ -101,6 +102,7 @@ export function useCfopAccountSession() {
       void startNativeSignIn("wca");
       return;
     }
+    rememberWcaReturnPath();
     wcaLogin.mutate();
   };
 

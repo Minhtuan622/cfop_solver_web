@@ -57,6 +57,13 @@ describe("trang chủ", () => {
     dailyEvents.length = 0;
   });
 
+  it("đã bấm vài lượt mà chưa chọn đường nào thì ô giữa dẫn về Bấm giờ", () => {
+    const solves = Array.from({ length: 5 }, (_, index) => ({ id: `s${index}`, createdAt: Date.now() - index * 1000, elapsedMs: 40_000, inspectionMs: 0, input: "R U", inputKind: "scramble", moves: 0, penalty: "OK", solution: "", note: "", tags: [], phaseSplits: [], eventId: "333" }));
+    window.localStorage.setItem("cfop-solve-history-v1", JSON.stringify(solves));
+    renderWelcome();
+    expect(screen.getByRole("link", { name: /Luyện tiếp/ }).getAttribute("href")).toBe("/timer");
+  });
+
   it("nhớ lựa chọn 'muốn nhanh hơn' và đưa Bấm giờ vào ô giữa", () => {
     renderWelcome();
     fireEvent.click(screen.getByRole("button", { name: "Mình muốn nhanh hơn" }));

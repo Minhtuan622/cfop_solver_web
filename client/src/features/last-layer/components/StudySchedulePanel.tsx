@@ -1,10 +1,9 @@
 import { formatDate, localeOf } from "@/lib/locale";
-import { Sparkles, TimerReset } from "@/components/ui/Icon";
+import { TimerReset } from "@/components/ui/Icon";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { WeeklyReviewDay } from "../lib/lastLayerStudy";
 import { Button } from "@/components/ui/Button";
 import { Select } from "@/components/ui/Select";
-import { IconButton } from "@/components/ui/StudioUI";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
 import { useMediaQuery } from "@/lib/useMediaQuery";
@@ -17,8 +16,6 @@ export type StudySchedulePanelProps = {
   totalDue: number;
   weakCaseCount: number;
   onReviewWeakest: () => void;
-  celebration: boolean;
-  onDismissCelebration: () => void;
   dailyGoal: number;
   onDailyGoalChange: (goal: number) => void;
   /** Tên case theo khoá; null nếu case không thuộc bộ đang mở. */
@@ -26,13 +23,14 @@ export type StudySchedulePanelProps = {
   onPickCase: (key: string) => void;
 };
 
+/** Một ngày dồn cả trăm case thì chỉ bày chừng này, còn lại bấm mới mở. */
+const DAY_CASES_SHOWN = 12;
+
 export function StudySchedulePanel({
   schedule,
   totalDue,
   weakCaseCount,
   onReviewWeakest,
-  celebration,
-  onDismissCelebration,
   dailyGoal,
   onDailyGoalChange,
   caseName,
@@ -40,6 +38,8 @@ export function StudySchedulePanel({
 }: StudySchedulePanelProps) {
   const { language, t } = useLanguage();
   const [openDay, setOpenDay] = useState<number | null>(null);
+  const [expandedDay, setExpandedDay] = useState<number | null>(null);
+  const overdue = schedule[0]?.overdueCount ?? 0;
   const openCases = (openDay === null ? [] : (schedule[openDay]?.dueKeys ?? []))
     .map(key => ({ key, name: caseName(key) }))
     .filter(
@@ -139,9 +139,15 @@ export function StudySchedulePanel({
           </div>
         )}
 
+        {overdue > 0 ? (
+          <p className="m-0 mt-3 text-sm text-muted lg:col-span-2 lg:mt-0">
+            {t("study.schedule.overdueNote", { count: overdue, goal: dailyGoal })}
+          </p>
+        ) : null}
+
         {openCases.length ? (
           <ul className="m-0 mt-3 flex list-none flex-wrap gap-2 p-0 lg:col-span-2 lg:mt-0">
-            {openCases.map(item => (
+            {(expandedDay === openDay ? openCases : openCases.slice(0, DAY_CASES_SHOWN)).map(item => (
               <li key={item.key}>
                 <Button
                   type="button"
@@ -153,6 +159,13 @@ export function StudySchedulePanel({
                 </Button>
               </li>
             ))}
+            {openCases.length > DAY_CASES_SHOWN && expandedDay !== openDay ? (
+              <li>
+                <Button type="button" variant="secondary" size="sm" onClick={() => setExpandedDay(openDay)}>
+                  {t("study.schedule.showMore", { count: openCases.length - DAY_CASES_SHOWN })}
+                </Button>
+              </li>
+            ) : null}
           </ul>
         ) : null}
 
@@ -171,19 +184,6 @@ export function StudySchedulePanel({
             ))}
           </Select>
         </div>
-
-        {celebration ? (
-          <div className="mt-4 flex items-center gap-2 rounded-panel bg-success-soft px-4 py-3 text-sm text-ink lg:col-span-2 lg:mt-0">
-            <Sparkles className="text-base text-success" />
-            <span className="grow">{t("study.goalComplete")}</span>
-            <IconButton
-              className="ml-auto h-8 w-8 shrink-0 text-muted hover:bg-surface-3 hover:text-ink"
-              label={t("study.dismiss")}
-              icon={"✕"}
-              onClick={onDismissCelebration}
-            />
-          </div>
-        ) : null}
 
         {weakCaseCount ? (
           <div className="mt-6 lg:col-start-2 lg:row-start-1 lg:mt-0">

@@ -27,8 +27,11 @@ export function SettingSheetRow({
         onClick={() => setOpen(true)}
         className="flex min-h-12 w-full items-center gap-3 rounded-panel bg-surface-2 px-3.5 py-2.5 text-left transition-colors hover:bg-surface-3 focus-visible:ring-4 focus-visible:ring-primary/20"
       >
-        <span className="flex-1 text-sm font-medium text-ink">{label}</span>
-        {value ? <span className="flex min-w-0 max-w-[55%] items-center gap-2 truncate text-sm text-muted">{value}</span> : null}
+        {/* Không đủ chỗ (chữ lớn, giá trị dài) thì giá trị xuống dòng, không bị cắt. */}
+        <span className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-3">
+          <span className="text-sm font-medium text-ink">{label}</span>
+          {value ? <span className="flex min-w-0 items-center gap-2 text-sm text-muted">{value}</span> : null}
+        </span>
         <ChevronRight className="shrink-0 text-base text-muted" aria-hidden="true" />
       </button>
       <OptionsSheet open={open} onOpenChange={setOpen} title={label}>
@@ -63,7 +66,7 @@ export function SettingChoiceRow<T extends string>({
       value={
         <>
           {current?.swatch ? <span className="size-4 shrink-0 rounded-full" style={{ backgroundColor: current.swatch }} aria-hidden="true" /> : null}
-          <span className="truncate">{current?.label}</span>
+          <span>{current?.label}</span>
         </>
       }
     >

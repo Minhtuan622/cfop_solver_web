@@ -1,9 +1,12 @@
 import "@testing-library/jest-dom/vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { toast } from "sonner";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import { readLayoutStore } from "@/lib/layoutPrefs";
 import { LayoutSettingsSection } from "./LayoutSettingsSection";
+
+vi.mock("sonner", () => ({ toast: vi.fn() }));
 
 const renderSection = () =>
   render(
@@ -47,6 +50,16 @@ describe("Cài đặt: bố cục các trang", () => {
     expect(timer.custom).toHaveLength(1);
     expect(screen.getByRole("button", { name: /^(Đặt lại tất cả|Reset all)$/ })).toBeDisabled();
     expect(screen.getByText(/1 (bố cục đã lưu|saved)/)).toBeInTheDocument();
+  });
+
+  it("can undo a reset", () => {
+    renderSection();
+    const before = readLayoutStore();
+    fireEvent.click(screen.getByRole("button", { name: /^(Đặt lại tất cả|Reset all)$/ }));
+    const options = vi.mocked(toast).mock.calls[0][1] as unknown as { action: { onClick: () => void } };
+    act(() => options.action.onClick());
+    expect(readLayoutStore()).toEqual(before);
+    expect(screen.getByRole("button", { name: /^(Đặt lại tất cả|Reset all)$/ })).toBeEnabled();
   });
 
   it("shows one line when every page uses the default", () => {

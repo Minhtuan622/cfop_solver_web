@@ -13,7 +13,8 @@ import {
 } from "@/features/cfop";
 import {
   BldCatalogPanel,
-  loadBldCatalog,
+  useBldCatalog,
+  BldCatalogNotice,
   readMasteredBldCaseKeys,
   writeMasteredBldCaseKeys,
   type BldStudyCase,
@@ -227,25 +228,19 @@ function CfopLane({ onOpenCase }: { onOpenCase: (item: CaseRef) => void }) {
 }
 
 function BldLane({ onOpenCase }: { onOpenCase: (item: CaseRef) => void }) {
-  const [cases, setCases] = useState<BldStudyCase[]>([]);
+  const { cases, loading, failed, retry } = useBldCatalog();
   const [masteredKeys, setMasteredKeys] = useStoredMastered(readMasteredBldCaseKeys, writeMasteredBldCaseKeys);
-  useEffect(() => {
-    let live = true;
-    loadBldCatalog()
-      .then(items => live && setCases(items))
-      .catch(() => live && setCases([]));
-    return () => {
-      live = false;
-    };
-  }, []);
   return (
-    <BldCatalogPanel
-      cases={cases}
-      masteredKeys={masteredKeys}
-      activeCase={null}
-      onSelect={onOpenCase}
-      onMasteredChange={setMasteredKeys}
-    />
+    <>
+      <BldCatalogNotice loading={loading} failed={failed} onRetry={retry} />
+      <BldCatalogPanel
+        cases={cases}
+        masteredKeys={masteredKeys}
+        activeCase={null}
+        onSelect={onOpenCase}
+        onMasteredChange={setMasteredKeys}
+      />
+    </>
   );
 }
 

@@ -49,7 +49,7 @@ export function useGradeUndoToast(scope?: unknown) {
       forgetDay();
       undo();
     };
-    toast(message, { id: TOAST_ID, duration: 4000, action: { label: undoLabel, onClick } });
+    toast(message, { id: TOAST_ID, duration: 8000, action: { label: undoLabel, onClick } });
   }, []);
 }
 

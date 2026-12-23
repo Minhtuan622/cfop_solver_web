@@ -1,3 +1,4 @@
+import { ScrambleMoves } from "@/components/common/ScrambleMoves";
 import { formatTime, localeOf } from "@/lib/locale";
 import { useRef } from "react";
 import { SolveActionsMenu } from "@/components/common/SolveActionsMenu";
@@ -60,7 +61,7 @@ export function HistorySolveRow({
         type="button"
         onClick={onOpen}
         aria-current={active ? "true" : undefined}
-        className="flex min-w-0 flex-1 items-center gap-3 rounded-panel px-2 py-2.5 text-left focus-visible:ring-4 focus-visible:ring-primary/20"
+        className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1 rounded-panel px-2 py-2.5 text-left focus-visible:ring-4 focus-visible:ring-primary/20"
       >
         <strong
           className={cn(
@@ -72,10 +73,10 @@ export function HistorySolveRow({
         </strong>
         <span className="shrink-0 text-xs tabular-nums text-muted">{clock}</span>
         <span className="hidden min-w-0 flex-1 truncate font-mono text-xs text-muted md:block" title={scramble || undefined}>
-          {scramble}
+          <ScrambleMoves scramble={scramble} />
         </span>
         {/* Nhiều nhãn PB thì xuống dòng trong hàng, không tràn đè lên nút ⋯. */}
-        <span className="flex min-w-0 flex-1 flex-wrap items-center justify-end gap-1 md:flex-none">
+        <span className="flex min-w-min flex-1 flex-wrap items-center justify-end gap-1 md:flex-none">
           {showEvent ? (
             <Badge className="hidden sm:inline-flex">
               {timerEventLabel(normalizeTimerEventId(item.eventId), language)}

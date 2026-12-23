@@ -68,15 +68,15 @@ export function AccountSessionsCard() {
             <li key={row.id} className="flex items-center gap-3 rounded-panel bg-surface-2 px-4 py-2.5">
               <Icon aria-hidden="true" className="shrink-0 text-lg text-muted" />
               <span className="flex min-w-0 flex-1 flex-col">
-                <span className="flex items-center gap-2 text-sm font-medium text-ink">
-                  <span className="truncate">{name}</span>
+                <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-medium text-ink">
+                  <span className="min-w-0 break-words">{name}</span>
                   {row.current ? (
                     <Badge tone="soft">
                       {t("sessions.current")}
                     </Badge>
                   ) : null}
                 </span>
-                <span className="truncate text-xs text-muted">{details}</span>
+                <span className="text-xs text-muted">{details}</span>
               </span>
               {row.current ? null : (
                 <Button variant="ghost" size="xs" disabled={revoke.isPending} onClick={() => revoke.mutate({ id: row.id })}>

@@ -1,3 +1,4 @@
+import { ScrambleMoves } from "@/components/common/ScrambleMoves";
 import { useMemo, useState } from "react";
 import { Link } from "wouter";
 import type { FeedSolveDetails } from "@shared/feed";
@@ -70,7 +71,7 @@ export function FeedSolveCard({ solve, compact = false }: { solve: FeedSolveDeta
       ) : null}
       {compact ? null : (
         <>
-          <p className="m-0 break-words font-mono text-xs leading-relaxed text-ink">{solve.scramble}</p>
+          <p className="m-0 break-words font-mono text-xs leading-relaxed text-ink"><ScrambleMoves scramble={solve.scramble} /></p>
           <p className="m-0 flex flex-wrap gap-x-4 gap-y-1 text-sm">
             {solve.solution ? (
               <Link

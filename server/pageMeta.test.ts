@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { communityMeta, configuredSiteUrl, postDescription, renderPageMeta, robotsTxt, sitemapXml } from "./services/pageMeta";
+import { communityMeta, configuredSiteUrl, postDescription, renderPageMeta, robotsTxt, sitemapXml, pageLanguage } from "./services/pageMeta";
 import { ROUTE_SEO, languageFromAcceptLanguage } from "../shared/seo";
 
 const template = fs.readFileSync(path.resolve("client/index.html"), "utf8");
@@ -118,5 +118,14 @@ describe("thẻ chia sẻ cho bài và hashtag", () => {
     const long = postDescription("x".repeat(500), "vi");
     expect(long.length).toBe(200);
     expect(long.endsWith("…")).toBe(true);
+  });
+});
+
+describe("preview language for Facebook and Zalo", () => {
+  it("is Vietnamese unless Facebook asks for another language", () => {
+    expect(pageLanguage({ "user-agent": "facebookexternalhit/1.1", "accept-language": "en-US" })).toBe("vi");
+    expect(pageLanguage({ "user-agent": "Zalo" })).toBe("vi");
+    expect(pageLanguage({ "user-agent": "facebookexternalhit/1.1", "x-facebook-locale": "en_US" })).toBe("en");
+    expect(pageLanguage({ "user-agent": "Mozilla/5.0", "accept-language": "en-US" })).toBe("en");
   });
 });

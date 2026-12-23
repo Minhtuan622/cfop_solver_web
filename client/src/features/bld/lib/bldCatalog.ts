@@ -1,4 +1,4 @@
-import { applyFastMoves, SOLVED_FAST_STATE } from "@/lib/fastCube";
+import { applyFastMoves, invertAlgorithm, SOLVED_FAST_STATE } from "@/lib/fastCube";
 import { loadFullBldCatalog } from "./bldFullCatalog";
 import type { LastLayerCatalogCase } from "@/lib/solverRuntime";
 
@@ -12,10 +12,11 @@ export type BldStudyCase = LastLayerCatalogCase & {
 
 const stateCache = new Map<string, string>();
 
+/** Hình của một case là tình huống mà công thức giải được, tức công thức đảo áp lên khối đã giải. */
 export function bldCaseStateOf(algorithm: string): string {
   const cached = stateCache.get(algorithm);
   if (cached) return cached;
-  const state = applyFastMoves(SOLVED_FAST_STATE, algorithm);
+  const state = applyFastMoves(SOLVED_FAST_STATE, invertAlgorithm(algorithm));
   stateCache.set(algorithm, state);
   return state;
 }

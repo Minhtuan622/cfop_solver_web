@@ -151,8 +151,20 @@ async function findPublicPost(postId: number): Promise<PublicPostSummary | null>
 }
 
 /** Trang HTML cho một request: chọn ngôn ngữ theo Accept-Language và ghép thẻ của đường dẫn. */
+/**
+ * Bot lấy thẻ xem trước của Facebook và Zalo không cho biết người chia sẻ dùng tiếng gì, mà người dùng web
+ * chủ yếu chia sẻ trong cộng đồng tiếng Việt: trả thẻ tiếng Việt, trừ khi Facebook xin hẳn một ngôn ngữ khác.
+ */
+export function pageLanguage(headers: Request["headers"]): SeoLanguage {
+  if (/facebookexternalhit|facebot|zalo/i.test(headers["user-agent"] ?? "")) {
+    const asked = String(headers["x-facebook-locale"] ?? "");
+    return asked && !/^vi/i.test(asked) ? "en" : "vi";
+  }
+  return languageFromAcceptLanguage(headers["accept-language"]);
+}
+
 export async function renderPageForRequest(template: string, req: Pick<Request, "path" | "headers">): Promise<string> {
-  const language = languageFromAcceptLanguage(req.headers["accept-language"]);
+  const language = pageLanguage(req.headers);
   let override: PageMetaOverride | null = null;
   if (req.path.startsWith("/community/")) {
     // Không đọc được cơ sở dữ liệu thì vẫn trả trang với thẻ chung, không để trang lỗi.

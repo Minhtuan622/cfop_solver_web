@@ -325,6 +325,33 @@ export function CatalogExplorer({
     </>
   );
 
+  // Không còn gì để hiện thì chỉ luôn lối ra, không bắt người dùng tự tìm xem đang lọc theo gì.
+  const resetFilters = () => {
+    if (familyFiltered) switchFamily("all");
+    setOnlyUnmastered(false);
+    setFocusSet([]);
+    setFocusOpen(false);
+  };
+  // Danh mục còn đang tải hoặc tải lỗi thì chưa phải "không khớp bộ lọc"; trang đó tự báo.
+  const noMatchNotice = !catalog.length ? null : (
+    <div className="mt-3 flex flex-wrap items-center gap-3">
+      <p className="m-0 text-sm text-muted">{t("study.noCasesMatch")}</p>
+      {needle || onlyUnmastered || focusActive || familyFiltered ? (
+        <Button
+          type="button"
+          variant="soft"
+          size="sm"
+          onClick={() => {
+            setQuery("");
+            resetFilters();
+          }}
+        >
+          {t("study.clearSearch")}
+        </Button>
+      ) : null}
+    </div>
+  );
+
   const caseList = listedCases.length ? (
     <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-3">
       {listedCases.map(catalogCase => {
@@ -352,7 +379,7 @@ export function CatalogExplorer({
     </div>
   ) : (
     <>
-      <p className="text-sm text-muted mb-0">{t("study.noCasesMatch")}</p>
+      {noMatchNotice}
       {searching ? pageSearch?.noMatch(query) : null}
     </>
   );
@@ -381,12 +408,7 @@ export function CatalogExplorer({
           activeCount={
             (familyFiltered ? 1 : 0) + (onlyUnmastered ? 1 : 0) + (focusActive ? 1 : 0)
           }
-          onReset={() => {
-            if (familyFiltered) switchFamily("all");
-            setOnlyUnmastered(false);
-            setFocusSet([]);
-            setFocusOpen(false);
-          }}
+          onReset={resetFilters}
           sheetContent={
             <div className="flex flex-col gap-3 [&>*]:w-full">
               {filterControls}
@@ -460,6 +482,8 @@ export function CatalogExplorer({
             ) : null}
             {caseList}
           </div>
+        ) : !visibleGroups.length && catalog.length ? (
+          noMatchNotice
         ) : (
           <CatalogGroupGrid
             groupLabel={groupLabel}

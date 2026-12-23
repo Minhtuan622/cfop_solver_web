@@ -193,6 +193,12 @@ function writePageLayout(pageId: string, layout: PageLayout) {
   notifyCfopCloudStateChanged();
 }
 
+/** Hoàn tác việc đặt lại: ghi lại đúng kho bố cục đã chụp trước đó. */
+export function restoreLayoutStore(store: Record<string, unknown>) {
+  writeLayoutStore(store);
+  notifyCfopCloudStateChanged();
+}
+
 /** Trang nào đang có bố cục khác mặc định (đã đổi preset/khối/thứ tự). Bố cục đã lưu tên không tính. */
 export function isPageCustomized(raw: unknown): boolean {
   const parsed = pageLayoutSchema.safeParse(raw ?? {});

@@ -1,0 +1,153 @@
+/**
+ * Trang trí theo mùa (Giáng sinh, Tết). Mặc định tự bật theo ngày trên máy; người dùng chọn hẳn một
+ * bộ hoặc tắt trong Cài đặt. Đây là lựa chọn của từng máy, không đồng bộ theo tài khoản.
+ */
+import { useSyncExternalStore } from "react";
+import { readStoredValue, writeStoredValue } from "./browserStorage";
+
+export const SEASONS = [
+  "noel",
+  "newyear",
+  "tet",
+  "valentine",
+  "womensday",
+  "reunification",
+  "midautumn",
+  "nationalday",
+  "halloween",
+  "vnwomensday",
+  "teachersday",
+] as const;
+export type Season = (typeof SEASONS)[number];
+export const DECOR_CHOICES = ["auto", ...SEASONS, "off"] as const;
+export type DecorChoice = (typeof DECOR_CHOICES)[number];
+export const DECOR_STORAGE_KEY = "cfop-season-decor";
+
+/** Mùng 1 Tết theo lịch Việt Nam, [tháng, ngày]. Hết bảng thì thêm năm mới (2030 lệch lịch Trung Quốc một ngày). */
+const TET_DAYS: Record<number, readonly [number, number]> = {
+  2027: [2, 6],
+  2028: [1, 26],
+  2029: [2, 13],
+  2030: [2, 2],
+  2031: [1, 23],
+  2032: [2, 11],
+};
+const DAY_MS = 86_400_000;
+/** Bật từ khoảng rằm tháng Chạp tới mùng 10. */
+const TET_DAYS_BEFORE = 15;
+const TET_DAYS_AFTER = 9;
+
+/** Tết âm mấy ngày quanh mùng 1 thì không nhường cho lễ nào khác. */
+const TET_CORE_BEFORE = 3;
+const TET_CORE_AFTER = 4;
+
+/** Lễ theo ngày dương: [mùa, từ, đến], viết tháng * 100 + ngày. */
+const FIXED_DAYS: readonly (readonly [Season, number, number])[] = [
+  ["newyear", 1230, 1231],
+  ["newyear", 101, 103],
+  ["valentine", 212, 214],
+  ["womensday", 306, 308],
+  ["reunification", 428, 502],
+  ["nationalday", 831, 903],
+  ["vnwomensday", 1018, 1020],
+  ["halloween", 1025, 1031],
+  ["teachersday", 1117, 1120],
+];
+
+/** Rằm tháng Tám theo lịch Việt Nam, [tháng, ngày]. */
+const MID_AUTUMN_DAYS: Record<number, readonly [number, number]> = {
+  2027: [9, 15],
+  2028: [10, 3],
+  2029: [9, 22],
+  2030: [9, 12],
+  2031: [10, 1],
+  2032: [9, 19],
+};
+/** Bật một tuần trước rằm, hết ngày 16 âm. */
+const MID_AUTUMN_DAYS_BEFORE = 7;
+const MID_AUTUMN_DAYS_AFTER = 1;
+
+/** Số ngày từ một mốc âm lịch của năm đó; null khi bảng chưa có năm. */
+function daysFrom(table: Record<number, readonly [number, number]>, date: Date): number | null {
+  const year = date.getFullYear();
+  const mark = table[year];
+  if (!mark) return null;
+  return Math.round((Date.UTC(year, date.getMonth(), date.getDate()) - Date.UTC(year, mark[0] - 1, mark[1])) / DAY_MS);
+}
+
+/**
+ * Mùa trang trí của một ngày theo giờ máy. Thứ tự ưu tiên: mấy ngày chính của Tết, rồi lễ theo ngày,
+ * rồi phần còn lại của mùa Tết, cuối cùng là Giáng sinh trong tháng 12.
+ */
+export function seasonOf(date: Date): Season | null {
+  const tet = daysFrom(TET_DAYS, date);
+  if (tet !== null && tet >= -TET_CORE_BEFORE && tet <= TET_CORE_AFTER) return "tet";
+  const day = (date.getMonth() + 1) * 100 + date.getDate();
+  const fixed = FIXED_DAYS.find(([, from, to]) => day >= from && day <= to);
+  if (fixed) return fixed[0];
+  const moon = daysFrom(MID_AUTUMN_DAYS, date);
+  if (moon !== null && moon >= -MID_AUTUMN_DAYS_BEFORE && moon <= MID_AUTUMN_DAYS_AFTER) return "midautumn";
+  if (tet !== null && tet >= -TET_DAYS_BEFORE && tet <= TET_DAYS_AFTER) return "tet";
+  return date.getMonth() === 11 ? "noel" : null;
+}
+
+/** Năm của cái Tết hay năm mới sắp tới hoặc đang diễn ra: nửa cuối năm tính sang năm sau. */
+export function upcomingYear(date: Date): number {
+  return date.getFullYear() + (date.getMonth() >= 6 ? 1 : 0);
+}
+
+export function activeSeason(choice: DecorChoice, date: Date): Season | null {
+  if (choice === "off") return null;
+  return choice === "auto" ? seasonOf(date) : choice;
+}
+
+export function parseDecorChoice(value: unknown): DecorChoice {
+  return (DECOR_CHOICES as readonly unknown[]).includes(value) ? (value as DecorChoice) : "auto";
+}
+
+const listeners = new Set<() => void>();
+/** Giữ lựa chọn trong phiên khi trình duyệt chặn lưu trữ. */
+let unsaved: DecorChoice | null = null;
+
+export function readDecorChoice(): DecorChoice {
+  return unsaved ?? parseDecorChoice(readStoredValue(DECOR_STORAGE_KEY));
+}
+
+export function writeDecorChoice(choice: DecorChoice): void {
+  unsaved = writeStoredValue(DECOR_STORAGE_KEY, choice) ? null : choice;
+  listeners.forEach(listener => listener());
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  window.addEventListener("storage", listener);
+  return () => {
+    listeners.delete(listener);
+    window.removeEventListener("storage", listener);
+  };
+}
+
+export function useDecorChoice(): DecorChoice {
+  return useSyncExternalStore(subscribe, readDecorChoice, () => "auto" as const);
+}
+
+export function useSeason(): Season | null {
+  return activeSeason(useDecorChoice(), new Date());
+}
+
+/** Trang cuộn dài thì có khung cảnh ở cuối; trang bấm giờ, chơi khối và trò chuyện giữ trống để khỏi vướng. */
+const SCENE_PATHS = ["/settings", "/history", "/about", "/donate", "/guide", "/competition", "/leaderboard"];
+/** Máy tính: các trang này chiếm đúng một màn hình và cuộn bên trong, thêm khung cảnh sẽ thành hai thanh cuộn. */
+const FULL_HEIGHT_PATHS = ["/learn", "/daily", "/profile", "/wca"];
+const CALM_PATHS = ["/timer", "/play", "/video", "/rooms", "/community/chat", "/community/messages", "/admin"];
+
+const under = (path: string, base: string) => path === base || path.startsWith(`${base}/`);
+
+export function seasonPlacement(path: string) {
+  const fullHeight = FULL_HEIGHT_PATHS.some(base => under(path, base));
+  return {
+    scene: path === "/" || fullHeight || SCENE_PATHS.some(base => under(path, base)),
+    sceneOnDesktop: !fullHeight,
+    falling: !CALM_PATHS.some(base => under(path, base)),
+  };
+}

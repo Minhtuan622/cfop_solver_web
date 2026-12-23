@@ -16,12 +16,13 @@ afterEach(() => {
 });
 
 describe("LastLayerCatalogPage", () => {
-  it("shows the puzzle and set pickers above the ZBLL/1LLL catalog by default", () => {
+  it("shows the puzzle and set pickers above the CFOP catalog by default", () => {
     window.history.replaceState(null, "", "/learn/catalog");
     render(<LastLayerCatalogPage />);
     expect(screen.getByRole("combobox", { name: "Loại khối" })).toBeTruthy();
     expect(screen.getByRole("combobox", { name: "Bộ công thức" })).toBeTruthy();
-    expect(screen.getByRole("region", { name: "Tầng cuối · Danh mục" })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Danh mục CFOP 3×3" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Thư viện công thức" })).toBeTruthy();
   });
 
   it("opens the catalog of another event from ?set=", () => {
@@ -37,7 +38,7 @@ describe("LastLayerCatalogPage", () => {
   });
 
   it("tìm không thấy thì chỉ sang bộ cùng loại khối và giữ từ đang tìm", () => {
-    window.history.replaceState(null, "", "/learn/catalog");
+    window.history.replaceState(null, "", "/learn/catalog?set=zbll-1lll");
     render(<LastLayerCatalogPage />);
     fireEvent.change(screen.getByRole("searchbox"), { target: { value: "T perm" } });
     fireEvent.click(screen.getByRole("button", { name: /khớp ở bộ CFOP/ }));
@@ -47,7 +48,7 @@ describe("LastLayerCatalogPage", () => {
 
   it("gợi ý bộ CFOP theo cả công thức người dùng đã đổi", () => {
     writeCustomAlgorithms(setCustomAlgorithm({}, CFOP_CATALOG[0].id, "R2 U2 R2 D2"));
-    window.history.replaceState(null, "", "/learn/catalog");
+    window.history.replaceState(null, "", "/learn/catalog?set=zbll-1lll");
     render(<LastLayerCatalogPage />);
     fireEvent.change(screen.getByRole("searchbox"), { target: { value: "R2 U2 R2 D2" } });
     expect(screen.getByRole("button", { name: /khớp ở bộ CFOP/ })).toBeTruthy();
