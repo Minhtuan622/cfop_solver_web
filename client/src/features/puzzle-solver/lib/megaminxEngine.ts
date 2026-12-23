@@ -7,14 +7,20 @@ import {
   type MinxPattern,
   type MinxPhase,
 } from "./megaminxSolver";
+import { SolveStoppedError, onStopSolving } from "./stopSolving";
 import type { MinxWorkerResponse } from "./megaminxWorker";
 
 export type MegaminxSolution = { solution: string; phases: MinxPhase[] };
 
 async function runInWorker(pattern: MinxPattern, moves: MinxMoves) {
   const worker = new Worker(new URL("./megaminxWorker.ts", import.meta.url), { type: "module" });
+  let forget = () => {};
   try {
     return await new Promise<{ phases: MinxPhase[]; rotation: string[] }>((resolve, reject) => {
+      forget = onStopSolving(() => {
+        worker.terminate();
+        reject(new SolveStoppedError());
+      });
       worker.onmessage = (event: MessageEvent<MinxWorkerResponse>) => {
         if (event.data.ok) resolve(event.data);
         else reject(new MinxUnavailableError(event.data.error));
@@ -23,6 +29,7 @@ async function runInWorker(pattern: MinxPattern, moves: MinxMoves) {
       worker.postMessage({ id: 1, pattern, moves });
     });
   } finally {
+    forget();
     worker.terminate();
   }
 }

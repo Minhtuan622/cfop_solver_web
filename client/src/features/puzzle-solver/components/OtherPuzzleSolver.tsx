@@ -3,6 +3,7 @@ import { copyText } from "@/lib/copyText";
 import { MoveChip, moveStateAt } from "@/components/common/MoveChip";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { Spinner } from "@/components/ui/Spinner";
 import { SolutionStage } from "./SolutionStage";
 import { PuzzleStatePainter } from "./PuzzleStatePainter";
 import { ClockDialEditor } from "./ClockDialEditor";
@@ -22,6 +23,7 @@ import type { KPuzzleId, Painting, StateModel } from "../lib/puzzleState";
 import { SolverInputPanel } from "@/features/solver/components/SolverInputPanel";
 import { SolverSolutionPanel } from "@/features/solver/components/SolverSolutionPanel";
 import { SolverSolutionSidebar } from "@/features/solver/components/SolverSolutionSidebar";
+import { useSolveRun } from "../lib/useSolveRun";
 import { useSolverPlayback } from "@/features/solver/lib/useSolverPlayback";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { generateTimerScramble } from "@/lib/timerEvents";
@@ -53,7 +55,6 @@ export function OtherPuzzleSolver({
   const [scramble, setScramble] = useState(initialScramble);
   const [result, setResult] = useState<PuzzleSolveResult | null>(null);
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState(false);
   const kpuzzleId = info.puzzle as KPuzzleId;
   const [model, setModel] = useState<StateModel | null>(null);
@@ -98,6 +99,11 @@ export function OtherPuzzleSolver({
     playback.setCursor(0);
   };
   const [dials, setDials] = useState<number[]>(() => new Array(CLOCK_DIAL_COUNT).fill(0));
+  const { begin, stop, loading, slow } = useSolveRun([puzzle, mode, scramble, fourState, painting, dials]);
+  const solvingText = slow ? t("otherPuzzles.solvingLong") : t("otherPuzzles.solving");
+  const cancel = () => {
+    if (stop()) setError(t("home.solverCancelled"));
+  };
 
   const moves = useMemo(
     () => (result?.solution ? result.solution.split(" ") : []),
@@ -153,7 +159,7 @@ export function OtherPuzzleSolver({
   }, [mode, kpuzzleId, model]);
 
   const solveState = async () => {
-    setLoading(true);
+    const run = begin();
     setError("");
     setResult(null);
     playback.setPlaying(false);
@@ -163,6 +169,7 @@ export function OtherPuzzleSolver({
         const { solveClockDialsWithPhases } = await import("../lib/clockEngine");
         const found = await solveClockDialsWithPhases(dials);
         if (found === null) throw new PuzzleSolveError("invalid-state");
+        if (!run.current()) return;
         setResult({
           scramble: invertClockAlgorithm(found.solution),
           solution: found.solution,
@@ -175,6 +182,7 @@ export function OtherPuzzleSolver({
         const found = isBigCube
           ? await solveBigCubeState(bigCubeSize(puzzle), fourState, fourMethod)
           : await solveFourByFourState(fourState, fourMethod);
+        if (!run.current()) return;
         setResult({
           scramble: found.setup,
           solution: found.solution,
@@ -184,6 +192,7 @@ export function OtherPuzzleSolver({
         return;
       }
       const solved = await solveFromPainting(puzzle, painting);
+      if (!run.current()) return;
       setResult({
         scramble: solved.setup,
         solution: solved.solution,
@@ -191,28 +200,31 @@ export function OtherPuzzleSolver({
         ...(solved.phases ? { phases: solved.phases } : {}),
       });
     } catch (reason) {
+      if (!run.current()) return;
       const code =
         reason instanceof PuzzleSolveError ? reason.code : "solver-failed";
       setError(t(`otherPuzzles.error.${code}`));
     } finally {
-      setLoading(false);
+      run.end();
     }
   };
 
   const solve = async () => {
-    setLoading(true);
+    const run = begin();
     setError("");
     setResult(null);
     playback.setPlaying(false);
     playback.setCursor(0);
     try {
-      setResult(await solveOtherPuzzle(puzzle, scramble));
+      const solved = await solveOtherPuzzle(puzzle, scramble);
+      if (run.current()) setResult(solved);
     } catch (reason) {
+      if (!run.current()) return;
       const code =
         reason instanceof PuzzleSolveError ? reason.code : "solver-failed";
       setError(t(`otherPuzzles.error.${code}`));
     } finally {
-      setLoading(false);
+      run.end();
     }
   };
 
@@ -298,16 +310,27 @@ export function OtherPuzzleSolver({
               ) : (
                 <p className="mb-0 text-sm text-muted">{t("common.loading")}</p>
               )}
-              <Button
-                variant="primary"
-                className="mt-4 w-full px-6 py-3 text-base"
-                disabled={(!isClock && !isFourByFour && !model) || loading}
-                aria-busy={loading || undefined}
-                onClick={() => void solveState()}
-              >
-                <Play className="text-lg mr-1" aria-hidden="true" />
-                {loading ? t("otherPuzzles.solving") : t("input.solve")}
-              </Button>
+              <div className="mt-4 flex gap-2">
+                <Button
+                  variant="primary"
+                  className="grow px-6 py-3 text-base"
+                  disabled={(!isClock && !isFourByFour && !model) || loading}
+                  aria-busy={loading || undefined}
+                  onClick={() => void solveState()}
+                >
+                  {loading ? (
+                    <Spinner className="mr-2 inline-block size-3.5 align-[-0.125em]" />
+                  ) : (
+                    <Play className="text-lg mr-1" aria-hidden="true" />
+                  )}
+                  <span role="status">{loading ? solvingText : t("input.solve")}</span>
+                </Button>
+                {loading ? (
+                  <Button type="button" variant="danger" size="plain" className="px-6 py-3 text-base" onClick={cancel}>
+                    {t("home.cancelSolver")}
+                  </Button>
+                ) : null}
+              </div>
               {error ? (
                 <ErrorNote className="mt-3 mb-0">
                   {error}
@@ -321,7 +344,7 @@ export function OtherPuzzleSolver({
           mode="scramble"
           value={scramble}
           loading={loading}
-          status={t("otherPuzzles.solving")}
+          status={solvingText}
           error={error}
           stateValidation={null}
           recentStates={[]}
@@ -335,7 +358,7 @@ export function OtherPuzzleSolver({
           onStateEdit={() => undefined}
           onRandomScramble={() => void randomScramble()}
           onSolve={() => void solve()}
-          onCancel={() => undefined}
+          onCancel={cancel}
           onSelectRecentState={() => undefined}
           onRemoveRecentState={() => undefined}
           onCameraState={() => undefined}

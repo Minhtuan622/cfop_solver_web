@@ -19,8 +19,13 @@ import {
   type StateModel,
 } from "./puzzleState";
 import { isReachable } from "./reachable";
+import { stopSolving } from "./stopSolving";
 
-export const STATE_SOLVE_TIMEOUT_MS = 30_000;
+/**
+ * Chỉ còn là chốt an toàn: trạng thái không xoay ra được đã bị chặn từ đầu, và người dùng có nút Dừng. Đặt rộng
+ * vì lượt Roux đầu tiên trên điện thoại chậm từng vượt 30 giây rồi bị báo nhầm là tô sai.
+ */
+export const STATE_SOLVE_TIMEOUT_MS = 90_000;
 
 const models = new Map<KPuzzleId, Promise<StateModel>>();
 
@@ -168,16 +173,22 @@ export async function solveFromPainting(
         }
       : (value: unknown) => pickSolver(search, puzzle)(value as never).then(alg => alg.toString()));
   let text: string;
+  let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     text = await Promise.race([
       run(pattern),
-      new Promise<never>((_, reject) =>
-        setTimeout(() => reject(new PuzzleSolveError("invalid-state")), STATE_SOLVE_TIMEOUT_MS)
-      ),
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => {
+          reject(new PuzzleSolveError("timeout"));
+          stopSolving();
+        }, STATE_SOLVE_TIMEOUT_MS);
+      }),
     ]);
   } catch (error) {
     if (error instanceof PuzzleSolveError) throw error;
     throw new PuzzleSolveError("invalid-state", String(error));
+  } finally {
+    clearTimeout(timer);
   }
   const solution = normalizeScramble(text);
 

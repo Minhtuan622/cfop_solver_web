@@ -742,3 +742,9 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Bấm giờ: bảng Phân tích là một bảng số gọn (Single, Ao5 đến Ao100; hiện tại và tốt nhất).
 - Bấm giờ trên điện thoại: hộp Chỉnh sửa lượt gọn hơn, thời gian và phạt nằm cạnh nhau.
 - Kiểm bộ giải bằng 17.600 lượt giải ngẫu nhiên, chấm trên mô hình khối riêng: không lượt nào giải sai.
+
+## Đợt 182 (23/12)
+
+- Giải Rubik: nút Dừng ở Megaminx, khối lớn, Roux và FM nay dừng thật. Đổi scramble hoặc rời trang lúc đang giải thì lượt cũ được bỏ, không còn hiện lời giải của scramble trước hay tự nhảy sang bước Làm theo.
+- Giải Rubik: chờ quá 5 giây thì báo là lượt này có thể mất nửa phút; giải từ khối tô màu trên điện thoại chậm không còn bị báo nhầm là tô sai sau 30 giây.
+- Roux: dựng bảng cho lượt đầu nhanh hơn khoảng 2 lần và được làm sẵn ngay khi chọn Roux, không ảnh hưởng lần mở trang.

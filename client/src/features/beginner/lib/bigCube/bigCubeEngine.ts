@@ -1,4 +1,5 @@
 import { nxnMovePerm, nxnStateFromScramble, parseNxnMoves } from "@/lib/nxnCube";
+import { SolveStoppedError, onStopSolving } from "@/features/puzzle-solver/lib/stopSolving";
 import type { BigBldSolution } from "./bigCubeBld";
 import type { BigCubeEngineMethod, BigCubeWorkerRequest, BigCubeWorkerResponse } from "./bigCubeWorker";
 
@@ -12,7 +13,7 @@ export type BigCubeEngineSolution = BigBldSolution;
 
 let worker: Worker | null = null;
 let nextId = 1;
-const pending = new Map<number, (response: BigCubeWorkerResponse | null) => void>();
+const pending = new Map<number, (response: BigCubeWorkerResponse | null | "stopped") => void>();
 
 function getWorker(): Worker {
   if (worker) return worker;
@@ -39,11 +40,22 @@ async function solveLocally(n: number, method: BigCubeEngineMethod, facelets: st
 /** Giải trạng thái 6·n·n nhãn dán (chuỗi URFDLB). */
 export async function solveBigCube(n: number, method: BigCubeEngineMethod, facelets: string): Promise<BigCubeEngineSolution> {
   if (typeof Worker === "undefined") return solveLocally(n, method, facelets);
-  const response = await new Promise<BigCubeWorkerResponse | null>(resolve => {
+  let forget = () => {};
+  const response = await new Promise<BigCubeWorkerResponse | null | "stopped">(resolve => {
     const id = nextId++;
     pending.set(id, resolve);
-    getWorker().postMessage({ id, n, method, facelets } satisfies BigCubeWorkerRequest);
+    const target = getWorker();
+    forget = onStopSolving(() => {
+      // Worker đang tính đồng bộ nên chỉ bỏ hẳn mới dừng được; lượt sau dựng lại thư viện 3-cycle.
+      for (const waiting of pending.values()) waiting("stopped");
+      pending.clear();
+      target.terminate();
+      worker = null;
+    });
+    target.postMessage({ id, n, method, facelets } satisfies BigCubeWorkerRequest);
   });
+  forget();
+  if (response === "stopped") throw new SolveStoppedError();
   if (!response) return solveLocally(n, method, facelets);
   if (!response.ok) throw new Error(response.error);
   return response.solution;
