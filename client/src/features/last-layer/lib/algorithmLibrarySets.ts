@@ -41,7 +41,8 @@ export const ALGORITHM_LIBRARY_SETS: readonly AlgorithmLibrarySet[] = [
   { id: "fto-2look", group: "fto", lane: "l3t2", labelKey: "study.laneL3T2" },
 ];
 
-export const DEFAULT_LIBRARY_SET = ALGORITHM_LIBRARY_SETS[0];
+/** Người mới mở Thư viện thấy bộ cơ bản nhất, không phải hơn nghìn case ZBLL/1LLL. */
+export const DEFAULT_LIBRARY_SET = ALGORITHM_LIBRARY_SETS.find(set => set.id === "cfop")!;
 
 export function librarySetById(id: string | null | undefined): AlgorithmLibrarySet {
   return ALGORITHM_LIBRARY_SETS.find(set => set.id === id) ?? DEFAULT_LIBRARY_SET;
