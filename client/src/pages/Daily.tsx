@@ -289,6 +289,12 @@ export default function Daily() {
     <>
       {scrambleQuery.data ? (
               <>
+                {account.isFetched && !account.data ? (
+                  <div className="mb-3 max-w-md">
+                    <p className="m-0 font-display text-xl font-bold tracking-tight text-ink">{t("daily.title")}</p>
+                    <p className="m-0 mt-1 text-balance text-sm text-muted">{t("daily.newcomer")}</p>
+                  </div>
+                ) : null}
                 <p className="m-0 max-w-2xl text-balance break-words font-mono text-lg font-semibold leading-relaxed tracking-wide text-ink sm:text-2xl sm:max-lg:portrait:text-lg"><ScrambleMoves scramble={scrambleQuery.data.scramble} /></p>
                 <p className="m-0 mt-2 text-xs text-muted max-sm:hidden pad:hidden desk:hidden sm:max-lg:portrait:hidden">{t("daily.scrambleNote")}</p>
                 <NextChallengeCountdown onNewDay={refreshNewDay} previous={lastLine} />

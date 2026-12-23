@@ -945,3 +945,8 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 
 - Thẻ case ở Ôn tập và Thư viện dùng chung nhãn Đã thuộc / Đang học, nút xem công thức, khối 3D và các nút chấm: sửa một chỗ là mọi nơi đổi theo. Giao diện giữ nguyên.
 - Điện thoại và máy tính bảng cầm dọc: đang luyện ở Ôn tập thì ẩn tên trang và nút tuỳ chọn phía trên, chỉ còn thẻ luyện; bấm Thoát là hiện lại.
+
+## Đợt 200 (23/12): người mới vào từ link biết phải làm gì
+
+- Thử thách ngày khi chưa đăng nhập có tên trang và một câu chỉ cách chơi ngay trên scramble.
+- Phòng thi khi chưa đăng nhập nói rõ đây là chỗ thi trực tiếp với bạn bè và đăng ký miễn phí.
