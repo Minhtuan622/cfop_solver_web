@@ -183,14 +183,16 @@ export const settingsWords: Dictionary = {
   "settings.style.stackmat": ["Stackmat", "Stackmat"],
   "settings.season": ["Trang trí theo mùa", "Seasonal decorations"],
   "settings.seasonHelp": [
-    "Tự bật trong tháng 12 cho Giáng sinh và từ khoảng hai tuần trước Tết đến mùng 10. Bạn cũng có thể chọn hẳn một bộ hoặc tắt đi.",
-    "Turns on by itself in December for Christmas, and from about two weeks before Lunar New Year until its tenth day. You can also pick a set or turn it off.",
+    "Trang tự đổi trang trí theo ngày lễ. Bạn cũng có thể chọn hẳn một bộ để xem hoặc tắt đi.",
+    "Decorations follow the holidays by date. You can also pick a set to see it, or turn them off.",
   ],
   "settings.season.auto": ["Tự động", "Automatic"],
   "settings.season.noel": ["Giáng sinh", "Christmas"],
+  "settings.season.newyear": ["Tết Dương lịch", "New Year"],
   "settings.season.tet": ["Tết", "Lunar New Year"],
   "settings.season.off": ["Tắt", "Off"],
   "season.greeting.noel": ["Giáng sinh an lành", "Merry Christmas"],
+  "season.greeting.newyear": ["Chào năm mới {year}", "Hello {year}"],
   "season.greeting.tet": ["Chúc mừng năm mới", "Happy New Year"],
   "settings.colors": ["Màu giao diện", "Interface colors"],
   "settings.colorsHelp": [
