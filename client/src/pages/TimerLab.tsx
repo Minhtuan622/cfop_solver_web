@@ -119,6 +119,7 @@ import { TimerSolveEditDialog } from "@/features/timer/components/TimerSolveEdit
 import { useTimerSolveEditor } from "@/features/timer/lib/useTimerSolveEditor";
 import { scrambleTextClass } from "@/features/timer/lib/scrambleText";
 import { toast } from "sonner";
+import { storageBlocked } from "@/lib/storageFallback";
 import { copyText } from "@/lib/copyText";
 import { SOLVE_HISTORY_RESTORED_EVENT } from "@/lib/solveHistoryEvents";
 import { Button } from "@/components/ui/Button";
@@ -248,6 +249,10 @@ export default function TimerLab() {
   const layoutPrefs = useLayoutPrefs("timer", TIMER_LAYOUT_BLOCKS);
   // Chỉ dựng một bản xem trước 3D: cột phải từ lg, dưới ô bấm giờ khi hẹp hơn.
   const [recentOpen, setRecentOpen] = useState(false);
+  useEffect(() => {
+    if (storageBlocked)
+      toast.warning(t("timer.storageBlocked"), { id: "storage-blocked", duration: Number.POSITIVE_INFINITY });
+  }, [t]);
   const [analyticsOpen, setAnalyticsOpen] = useState(false);
   const scrambleRequest = useRef(0);
 
@@ -1084,6 +1089,7 @@ export default function TimerLab() {
                       header={stageScramble ? scrambleBlock : undefined}
                       fillOnPhone
                       hideTouchHint={entries.length >= 5}
+                      keepTouchHint={entries.length === 0}
                       onComplete={recordSolve}
                       onModeChange={mode => {
                         if (mode === "ready") attemptRef.current = null;

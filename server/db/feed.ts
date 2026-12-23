@@ -453,14 +453,23 @@ export async function replaceFeedImages(postId: number, keepIds: readonly number
   });
 }
 
-/** Ảnh để phục vụ qua /api/feed-image; null khi bài đã bị ẩn hay tác giả bị khoá. */
-export async function findFeedImageForServing(token: string) {
+/**
+ * Ảnh để phục vụ qua /api/feed-image; null khi người xem (null là khách) không đọc được bài của ảnh:
+ * bài bị ẩn, tác giả bị khoá, hay quyền xem hoạt động và quyền đọc nhóm không cho phép.
+ */
+export async function findFeedImageForServing(token: string, viewerId: number | null) {
   const db = await requireDb();
   return (await db.select({ image: cfopFeedPostImages.image })
     .from(cfopFeedPostImages)
     .innerJoin(cfopFeedPosts, eq(cfopFeedPosts.id, cfopFeedPostImages.postId))
     .innerJoin(cfopAccounts, eq(cfopAccounts.id, cfopFeedPosts.accountId))
-    .where(and(eq(cfopFeedPostImages.token, token), isNull(cfopFeedPosts.hiddenAt), isNull(cfopAccounts.lockedAt)))
+    .leftJoin(cfopGroups, eq(cfopGroups.id, cfopFeedPosts.groupId))
+    .where(and(
+      eq(cfopFeedPostImages.token, token),
+      isNull(cfopFeedPosts.hiddenAt),
+      isNull(cfopAccounts.lockedAt),
+      anyPostVisibleTo(viewerId),
+    ))
     .limit(1))[0] ?? null;
 }
 
