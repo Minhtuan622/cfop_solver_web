@@ -760,3 +760,7 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Ở sảnh, lỗi vào phòng và lỗi tạo phòng hiện ngay dưới form vừa bấm, không nằm khuất cuối trang.
 - Bỏ dòng "Đang cập nhật phòng" hiện rồi mất làm cả trang phòng nhảy lên xuống.
 - Câu báo "thời gian quá ngắn" chỉ luôn cách làm tiếp: chọn DNF rồi nộp.
+
+## Vá riêng tư (23/12): ảnh trong bài đăng chỉ người xem được bài mới mở được
+
+- Ảnh của bài trong nhóm cần lời mời, và của tài khoản riêng tư, trước đây ai có link cũng mở được. Giờ chỉ người xem được bài mới mở được ảnh, kể cả ảnh đăng từ trước. Ảnh ở bài công khai vẫn như cũ.
