@@ -767,6 +767,13 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Mỗi phong cách có bản sáng và tối, font và độ bo góc riêng; Stackmat hiện đồng hồ bằng chữ số LCD bảy đoạn.
 - Lựa chọn được nhớ trên máy và theo tài khoản; màu tự chọn và ảnh nền vẫn dùng được.
 
+## Đợt 181 (23/12)
+
+- Giải Rubik: tô màu ra một khối không xoay ra được (một góc bị vặn) thì báo ngay. Trước đó 2×2, Skewb và Megaminx phải chờ 30 giây, Roux khoảng 9 giây.
+- Bấm giờ: bảng Phân tích là một bảng số gọn (Single, Ao5 đến Ao100; hiện tại và tốt nhất).
+- Bấm giờ trên điện thoại: hộp Chỉnh sửa lượt gọn hơn, thời gian và phạt nằm cạnh nhau.
+- Kiểm bộ giải bằng 17.600 lượt giải ngẫu nhiên, chấm trên mô hình khối riêng: không lượt nào giải sai.
+
 ## Đợt 184 (23/12): theo dõi bạn thi tại giải WCA trên điện thoại
 
 - Mạng chập chờn khi đang xem kết quả trực tiếp, lịch thi, kết quả hay psych sheet thì giữ số đã tải, không thay cả bảng bằng câu báo lỗi.
@@ -784,3 +791,5 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Đứng ngoài 50 người đầu vẫn thấy hạng và điểm của mình ở trang Xếp hạng.
 - Hướng dẫn thêm phần Phân tích video và Cộng đồng, nói đủ hơn về Thử thách ngày.
 - Báo lỗi: khi máy chủ chưa gửi được email thì các bước hướng dẫn nói đúng cách gửi qua GitHub.
+- Trang Phòng thi trên điện thoại không còn bị tràn mép phải vì tên phòng dài hoặc phong cách Stackmat.
+- Hướng dẫn nhắc tới mục Phong cách trong Cài đặt.
