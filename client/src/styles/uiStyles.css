@@ -424,7 +424,9 @@
 
 /* Chữ đơn cách rộng hơn: dòng "Dưới … là PB" không xuống hai hàng trên điện thoại. */
 [data-style="stackmat"] .cfop-pb-hint {
+  font-size: 0.6875rem;
   letter-spacing: -0.06em;
+  white-space: nowrap;
 }
 
 /* Ở Stackmat màu chủ đạo trùng màu chữ, chấm màu trong nút đang chọn phải đổi để còn thấy. */
