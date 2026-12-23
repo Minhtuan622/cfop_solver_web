@@ -1,7 +1,7 @@
 import { PreviewViewToggle } from "@/features/puzzle-3d/components/PreviewViewToggle";
 import { Check, Dices, Eye, EyeOff } from "@/components/ui/Icon";
 import { Spinner } from "@/components/ui/Spinner";
-import { useMediaQuery } from "@/lib/useMediaQuery";
+import { PHONE_QUERY, STACKED_STUDY_QUERY, useMediaQuery } from "@/lib/useMediaQuery";
 import { LazyPuzzle3DCanvas } from "@/components/common/LazyPuzzle3DCanvas";
 import { CaseDiagramImage } from "./CaseDiagramImage";
 import {
@@ -61,7 +61,8 @@ export function StudyCasePanel({
   scrambleEvent = "333",
 }: StudyCasePanelProps) {
   const { t, language } = useLanguage();
-  const phone = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
+  const phone = useMediaQuery(PHONE_QUERY);
+  const stacked = useMediaQuery(STACKED_STUDY_QUERY);
   const onModeChange = useStudyShortcuts({ canGrade: lastElapsed !== null, onGrade, onToggleAlgorithm, onChooseNext });
 
   if (!activeCase) {
@@ -97,8 +98,8 @@ export function StudyCasePanel({
       aria-label={t("study.caseLabel")}
     >
       <div className="flex items-center justify-between gap-3 px-4 py-3 sm:flex-wrap sm:px-6 sm:py-4">
-        {phone && view === "2d" ? (
-          <div className="w-24 shrink-0">
+        {stacked && view === "2d" ? (
+          <div className="w-24 shrink-0 sm:w-32">
             <CaseDiagramImage state={activeCase.state} caseId={activeCase.id} family={activeCase.family} label={activeCase.id} />
           </div>
         ) : null}
@@ -143,15 +144,15 @@ export function StudyCasePanel({
       <div className="p-4 pt-0 sm:p-6">
         <div className="grid grid-cols-12 gap-4 sm:gap-6">
           {/* Điện thoại, xem 2D: xáo và đồng hồ lên trước, nút 3D/2D và công thức xuống dưới. */}
-          <div className={`col-span-12 lg:col-span-6 ${phone && view === "2d" ? "contents" : ""}`}>
-            {phone ? null : (
+          <div className={`col-span-12 lg:col-span-6 ${stacked && view === "2d" ? "contents short:!col-span-6 short:!block" : "short:col-span-6"}`}>
+            {stacked ? null : (
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                 <PreviewViewToggle className="mt-0 self-auto" value={view} onChange={onViewChange} language={language} />
               </div>
             )}
 
             {view === "2d" ? (
-              phone ? null : (
+              stacked ? null : (
               <div className="rounded-xl bg-surface-2 p-4 text-center">
                 <div className="mx-auto max-sm:max-w-56 short:max-w-40">
                   <CaseDiagramImage
@@ -181,9 +182,9 @@ export function StudyCasePanel({
               </div>
             )}
 
-            <div className={phone && view === "2d" ? "order-last col-span-12" : undefined}>
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 sm:justify-start max-sm:data-[below]:mt-0" data-below={phone && view === "2d" ? "" : undefined}>
-              {phone ? <PreviewViewToggle className="mt-0 self-auto" value={view} onChange={onViewChange} language={language} /> : null}
+            <div className={stacked && view === "2d" ? "order-last col-span-12" : undefined}>
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 sm:justify-start max-lg:data-[below]:mt-0" data-below={stacked && view === "2d" ? "" : undefined}>
+              {stacked ? <PreviewViewToggle className="mt-0 self-auto" value={view} onChange={onViewChange} language={language} /> : null}
               <Button
                 type="button"
                 variant="secondary"
@@ -216,7 +217,7 @@ export function StudyCasePanel({
               <AlgorithmBlock key={activeCase.algorithm} algorithm={activeCase.algorithm} className="mt-4" />
             ) : null}
             </div>
-            <div className={phone && view === "2d" ? "col-span-12" : undefined}>
+            <div className={stacked && view === "2d" ? "col-span-12" : undefined}>
               <CaseScrambleRow
                 eventId={scrambleEvent}
                 scramble={invertAlgorithm(activeCase.algorithm)}
@@ -224,7 +225,7 @@ export function StudyCasePanel({
             </div>
           </div>
 
-          <div className="col-span-12 lg:col-span-6">
+          <div className="col-span-12 lg:col-span-6 short:col-span-6">
             <div className="rounded-card bg-surface-2">
               <div className="p-4 max-sm:py-2 sm:p-6 lg:text-center">
                 <SolveTimer

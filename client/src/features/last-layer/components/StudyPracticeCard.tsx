@@ -1,4 +1,6 @@
 import { PreviewViewToggle } from "@/features/puzzle-3d/components/PreviewViewToggle";
+import { GoalDoneNotice } from "@/features/case-study/components/GoalDoneNotice";
+import { useState } from "react";
 import { LazyPuzzle3DCanvas } from "@/components/common/LazyPuzzle3DCanvas";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { ArrowLeft, Check, Dices, Eye, EyeOff, MoreHorizontal } from "@/components/ui/Icon";
@@ -67,6 +69,7 @@ export function StudyPracticeCard({
   const [view, setView] = useCaseView();
   const gradeRef = useRevealOnMount<HTMLDivElement>(lastElapsed !== null);
   const onModeChange = useStudyShortcuts({ canGrade: lastElapsed !== null, onGrade, onToggleAlgorithm, onChooseNext });
+  const [goalDismissed, setGoalDismissed] = useState(false);
   const percent = Math.min(100, Math.round((reviewedToday / Math.max(1, dailyGoal)) * 100));
 
   const caseImage = activeCase ? (
@@ -124,6 +127,7 @@ export function StudyPracticeCard({
   return (
     <div>
       {topBar}
+      {reviewedToday >= dailyGoal && !goalDismissed ? <GoalDoneNotice onFinish={onExit} onDismiss={() => setGoalDismissed(true)} /> : null}
       <section className="rounded-card bg-surface p-4 sm:p-6" aria-label={t("study.caseLabel")}>
         <div className="flex items-start justify-between gap-3 sm:flex-wrap">
           {view === "2d" ? <div className="w-24 shrink-0 sm:hidden">{caseImage}</div> : null}

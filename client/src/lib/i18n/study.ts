@@ -392,6 +392,8 @@ export const studyWords: Dictionary = {
   "study.nothingDue": ["Chưa có trường hợp nào cần ôn trong 7 ngày tới.", "Nothing to review in the next 7 days."],
   "study.due": ["cần ôn", "due"],
   "study.goalComplete": ["Hoàn thành mục tiêu hôm nay", "Daily goal complete"],
+  "study.goalNext": ["Bạn có thể dừng ở đây, hoặc luyện thêm.", "You can stop here, or keep practising."],
+  "study.goalFinish": ["Xong", "Done"],
   "study.dismiss": ["Đóng thông báo", "Dismiss notification"],
 
   "study.viewLabel": ["Chế độ xem khối", "Cube view"],
