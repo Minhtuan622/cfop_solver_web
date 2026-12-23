@@ -121,6 +121,14 @@ describe("lộ trình 2×2, 4×4 và 5×5", () => {
     }
   });
 
+  it("alg parity BLD 4×4 đổi hai góc và ba cặp wing, đúng như bài học ghi", () => {
+    const model = getCubeModel(4);
+    const solved = Uint8Array.from(nxnSolvedState(4), letter => "URFDLB".indexOf(letter));
+    const after = model.apply(solved, parseNxnMoves("Rw2 B2 U2 Lw U2 Rw' U2 Rw U2 F2 Rw F2 Lw' B2 Rw2"));
+    const moved = (label: string) => pieceHomes(model, model.orbitByLabel(label), after).filter((home, id) => home !== id).length;
+    expect([moved("corner"), moved("wing1")]).toEqual([2, 6]);
+  });
+
   it("alg 5×5: 3-cycle tâm X, tâm T, wing, cạnh giữa và parity", () => {
     const model = getCubeModel(5);
     const solved = Uint8Array.from(nxnSolvedState(5), letter => "URFDLB".indexOf(letter));

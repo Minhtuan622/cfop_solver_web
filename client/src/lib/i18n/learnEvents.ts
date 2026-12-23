@@ -180,7 +180,7 @@ const LESSONS: Record<string, Lesson> = {
     summary: ["Khi số hoán vị lẻ, một 3-cycle không đủ và cần công thức parity.", "When a permutation is odd, 3-cycles are not enough and a parity algorithm is needed."],
     steps: [
       ["Parity xuất hiện khi số hoán vị góc hoặc wing là số lẻ. Khi đó không thể chỉ dùng 3-cycle.", "Parity shows up when the corner or wing permutation is odd. Then 3-cycles alone cannot finish the cube."],
-      ["Công thức parity bên dưới đổi hai góc và hai wing. Hãy sửa parity trước rồi mới ghi nhớ phần còn lại để chu trình tính đúng.", "The parity algorithm below swaps two corners and two wings. Fix parity first, then memorise the rest so the cycles come out right."],
+      ["Công thức parity bên dưới đổi hai góc và ba cặp wing. Hãy sửa parity trước rồi mới ghi nhớ phần còn lại để chu trình tính đúng.", "The parity algorithm below swaps two corners and three pairs of wings. Fix parity first, then memorise the rest so the cycles come out right."],
       ["Tập công thức này đến khi tay chạy không do dự; một lần chạy nhầm là DNF.", "Drill it until your hands run it without hesitation; one slip is a DNF."],
     ],
   },

@@ -73,7 +73,7 @@ export const learnTrackWords: Dictionary = {
   ],
   "learn.alg.wide": ["Xoay hai tầng ngoài cùng một lúc (chữ w nghĩa là xoay rộng)", "Turns the two outer layers together (w means wide)"],
   "learn.alg.inner": ["Chỉ xoay tầng thứ hai tính từ mặt đó", "Turns only the second layer from that face"],
-  "learn.alg.inner3": ["Chỉ xoay tầng thứ ba tính từ mặt đó (cũng là tầng thứ hai từ mặt đối diện)", "Turns only the third layer from that face (also the second from the opposite face)"],
+  "learn.alg.inner3": ["Chỉ xoay tầng thứ ba tính từ mặt đó", "Turns only the third layer from that face"],
   "learn.alg.centerCycle": ["Đổi vòng ba tâm, không đổi tâm nào khác", "Cycles three centres and leaves the other centres alone"],
   "learn.alg.wingCycle": ["Đổi vòng ba wing, giữ nguyên các tâm", "Cycles three wings and keeps the centres"],
   "learn.alg.ollParity": ["Lật một cạnh (hai wing đổi chỗ trong cùng một cạnh)", "Flips one edge (its two wings swap places)"],

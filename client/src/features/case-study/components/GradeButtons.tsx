@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { Button } from "@/components/ui/Button";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { scrollBehavior } from "@/lib/motion";
 import type { CaseStudyGrade } from "@/lib/caseStudy";
 import { GRADE_ORDER, nextIntervalLabel } from "../gradeSupport";
 
@@ -15,7 +16,7 @@ const LABELS: Record<CaseStudyGrade, string> = {
 export function useRevealOnMount<T extends HTMLElement>(active: boolean) {
   const ref = useRef<T>(null);
   useEffect(() => {
-    if (active) ref.current?.scrollIntoView?.({ block: "nearest", behavior: "smooth" });
+    if (active) ref.current?.scrollIntoView?.({ block: "nearest", behavior: scrollBehavior() });
   }, [active]);
   return ref;
 }

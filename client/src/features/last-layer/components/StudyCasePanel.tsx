@@ -1,3 +1,4 @@
+import { useRestoreFocus } from "@/features/case-study/useRestoreFocus";
 import { PreviewViewToggle } from "@/features/puzzle-3d/components/PreviewViewToggle";
 import { Check, Dices, Eye, EyeOff } from "@/components/ui/Icon";
 import { Spinner } from "@/components/ui/Spinner";
@@ -64,6 +65,7 @@ export function StudyCasePanel({
   const { t, language } = useLanguage();
   const phone = useMediaQuery(PHONE_QUERY);
   const stacked = useMediaQuery(STACKED_STUDY_QUERY);
+  const cardRef = useRestoreFocus<HTMLElement>(`${activeCase?.id}:${lastElapsed === null}`);
   const onModeChange = useStudyShortcuts({ canGrade: lastElapsed !== null, onGrade, onToggleAlgorithm, onChooseNext });
 
   if (!activeCase) {
@@ -95,6 +97,8 @@ export function StudyCasePanel({
 
   return (
     <section
+      ref={cardRef}
+      tabIndex={-1}
       className={`h-full rounded-card bg-surface ${SHORT_SPLIT.card}`}
       aria-label={t("study.caseLabel")}
     >
@@ -239,11 +243,9 @@ export function StudyCasePanel({
                 />
 
                 <div className="mt-4">
-                  {lastElapsed === null ? null : (
-                    <p className="mb-2 text-sm text-muted">
-                      {`${t("study.result")} · ${formatTimerReadout(lastElapsed)}`}
-                    </p>
-                  )}
+                  <p className={lastElapsed === null ? "sr-only" : "mb-2 text-sm text-muted"} aria-live="polite">
+                    {lastElapsed === null ? "" : `${t("study.result")} · ${formatTimerReadout(lastElapsed)}`}
+                  </p>
                   {lastElapsed !== null ? <GradeButtons intervalDays={record?.intervalDays ?? 0} onGrade={onGrade} /> : null}
                   <p className="mb-0 mt-3 text-xs text-muted coarse:hidden">{t("study.shortcuts")}</p>
                 </div>
