@@ -115,6 +115,10 @@ khung mặc định: `Cube3DGuide` dùng `min-h-84` (336px) và trần zoom `1.2
 (nhân `DISPLAY_SCALE` 1.25). `e2e/cube-stage-bounds.spec.ts` đo hình học thật
 để chặn cube tràn khỏi stage.
 
+### Phong cách giao diện
+
+Ngoài bảng màu mặc định ("giấy ấm") còn các phong cách đặt bằng `<html data-style>`, độc lập với `data-theme`. Token màu, góc bo và font của chúng ở `client/src/styles/uiStyles.css`; danh sách, font cần tải và bảng màu dùng để tính tương phản ở `client/src/lib/uiStyle.ts`. Thêm token màu mới vào `index.css` thì xem lại từng phong cách; `server/contrast.test.ts` chạy mọi cặp trên từng bảng màu.
+
 ### Primitive
 
 Component trình bày dùng chung nằm ở `client/src/components/ui/`. Dùng lại thay vì viết lần thứ hai:

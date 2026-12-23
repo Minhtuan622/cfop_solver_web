@@ -1,0 +1,418 @@
+/* Các phong cách giao diện ngoài "giấy ấm" (mặc định, khai báo ở index.css). Đặt bằng <html data-style>,
+ * độc lập với sáng/tối: mỗi phong cách có đủ hai bảng màu. Thêm phong cách mới thì khai báo thêm ở
+ * lib/uiStyle.ts; server/uiStyles.test.ts giữ hai nơi khớp nhau và đủ tương phản. */
+
+[data-style="clean"] {
+  --shape-card: 0.875rem;
+  --shape-panel: 0.625rem;
+  --shape-field: 0.625rem;
+  --shape-control: 0.625rem;
+  --radius-md: 0.25rem;
+  --radius-lg: 0.375rem;
+  --radius-xl: 0.5rem;
+  --radius-2xl: 0.625rem;
+  --radius-3xl: 0.875rem;
+  --app-font-sans: "Inter Variable", "Be Vietnam Pro", system-ui, sans-serif;
+  --app-font-display: "Inter Variable", "Be Vietnam Pro", system-ui, sans-serif;
+}
+
+[data-style="clean"][data-theme="light"] {
+  --canvas: #f4f5f8;
+  --surface: #ffffff;
+  --surface-2: #e9ecf2;
+  --surface-3: #dbe0e9;
+  --menu: #ffffff;
+  --menu-hover: #eef0f5;
+  --ink: #10131a;
+  --muted: #4d5566;
+  --line: #dbe0e9;
+  --primary: #1d4ed8;
+  --primary-hover: #1943ba;
+  --primary-soft: #e8edfb;
+  --accent: #0d6a83;
+  --accent-soft: #e7f1f4;
+  --on-primary: #ffffff;
+  --success: #0a6b49;
+  --success-soft: #e6f0ed;
+  --warning: #a55804;
+  --warning-soft: #f8efe6;
+  --danger: #b8173a;
+  --danger-soft: #f8e8eb;
+  --info: #2461e6;
+  --info-soft: #e9effd;
+  --on-success: #ffffff;
+  --on-warning: #ffffff;
+  --on-danger: #ffffff;
+  --placeholder: #4d5566;
+  --cube-stage: #e9ecf2;
+  --cube-stage-ink: #10131a;
+  --cube-stage-muted: #4d5566;
+  --chart-1: #1d4ed8;
+  --chart-2: #0d6a83;
+  --feature: #1d4ed8;
+  --on-feature: #ffffff;
+}
+
+[data-style="clean"][data-theme="dark"] {
+  --canvas: #0f1115;
+  --surface: #181b21;
+  --surface-2: #232731;
+  --surface-3: #303643;
+  --menu: #1e222a;
+  --menu-hover: #2c313c;
+  --ink: #eef1f6;
+  --muted: #a3abba;
+  --line: #303643;
+  --primary: #7aa7ff;
+  --primary-hover: #8db3ff;
+  --primary-soft: #283145;
+  --accent: #5fd0e0;
+  --accent-soft: #233840;
+  --on-primary: #0b1020;
+  --success: #34d399;
+  --success-soft: #1c3834;
+  --warning: #fbbf24;
+  --warning-soft: #3c3521;
+  --danger: #fb7185;
+  --danger-soft: #3c2931;
+  --info: #7aa2ff;
+  --info-soft: #283145;
+  --on-success: #0b1020;
+  --on-warning: #0b1020;
+  --on-danger: #0b1020;
+  --placeholder: #a3abba;
+  --cube-stage: #232731;
+  --cube-stage-ink: #eef1f6;
+  --cube-stage-muted: #a3abba;
+  --chart-1: #7aa7ff;
+  --chart-2: #5fd0e0;
+  --feature: #2b55c8;
+  --on-feature: #ffffff;
+}
+
+[data-style="neon"] {
+  --shape-card: 1.25rem;
+  --shape-panel: 0.875rem;
+  --shape-field: 0.875rem;
+  --shape-control: 0.875rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.625rem;
+  --radius-2xl: 0.875rem;
+  --radius-3xl: 1.25rem;
+  --app-font-display: "Space Grotesk Variable", "Be Vietnam Pro", system-ui, sans-serif;
+}
+
+[data-style="neon"][data-theme="light"] {
+  --canvas: #eeedfb;
+  --surface: #ffffff;
+  --surface-2: #e2e0f8;
+  --surface-3: #d0ccf2;
+  --menu: #ffffff;
+  --menu-hover: #e8e6fa;
+  --ink: #17143a;
+  --muted: #4c4872;
+  --line: #d0ccf2;
+  --primary: #6d28d9;
+  --primary-hover: #5e22bb;
+  --primary-soft: #f0eafb;
+  --accent: #a91553;
+  --accent-soft: #f8e8ef;
+  --on-primary: #ffffff;
+  --success: #0a6b49;
+  --success-soft: #e6f0ed;
+  --warning: #a35704;
+  --warning-soft: #f8efe6;
+  --danger: #b8173a;
+  --danger-soft: #f8e8eb;
+  --info: #2461e6;
+  --info-soft: #e9effd;
+  --on-success: #ffffff;
+  --on-warning: #ffffff;
+  --on-danger: #ffffff;
+  --placeholder: #4c4872;
+  --cube-stage: #e2e0f8;
+  --cube-stage-ink: #17143a;
+  --cube-stage-muted: #4c4872;
+  --chart-1: #6d28d9;
+  --chart-2: #a91553;
+  --feature: #be185d;
+  --on-feature: #ffffff;
+}
+
+[data-style="neon"][data-theme="dark"] {
+  --canvas: #090b18;
+  --surface: #141732;
+  --surface-2: #1e2246;
+  --surface-3: #2a2f5c;
+  --menu: #171a38;
+  --menu-hover: #262b54;
+  --ink: #eef0ff;
+  --muted: #a9b0dc;
+  --line: #2a2f5c;
+  --primary: #22d3ee;
+  --primary-hover: #41d9f0;
+  --primary-soft: #163550;
+  --accent: #f472b6;
+  --accent-soft: #382647;
+  --on-primary: #04131a;
+  --success: #34d399;
+  --success-soft: #193542;
+  --warning: #fbbf24;
+  --warning-soft: #393230;
+  --danger: #fb7185;
+  --danger-soft: #39253f;
+  --info: #7aa2ff;
+  --info-soft: #242d53;
+  --on-success: #0b1020;
+  --on-warning: #0b1020;
+  --on-danger: #0b1020;
+  --placeholder: #a9b0dc;
+  --cube-stage: #1e2246;
+  --cube-stage-ink: #eef0ff;
+  --cube-stage-muted: #a9b0dc;
+  --chart-1: #22d3ee;
+  --chart-2: #f472b6;
+  --feature: #f472b6;
+  --on-feature: #1a0713;
+}
+
+[data-style="candy"] {
+  --shape-card: 2.5rem;
+  --shape-panel: 1.875rem;
+  --shape-field: 1.5rem;
+  --shape-control: 9999px;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.875rem;
+  --radius-xl: 1.25rem;
+  --radius-2xl: 1.5rem;
+  --radius-3xl: 2rem;
+  --app-font-sans: "Nunito Variable", "Be Vietnam Pro", system-ui, sans-serif;
+  --app-font-display: "Nunito Variable", "Be Vietnam Pro", system-ui, sans-serif;
+}
+
+[data-style="candy"][data-theme="light"] {
+  --canvas: #ffeef5;
+  --surface: #ffffff;
+  --surface-2: #ffdce9;
+  --surface-3: #ffc6dc;
+  --menu: #ffffff;
+  --menu-hover: #ffe8f1;
+  --ink: #3b1c40;
+  --muted: #6c4571;
+  --line: #ffc6dc;
+  --primary: #ae1d52;
+  --primary-hover: #961947;
+  --primary-soft: #f7e8ee;
+  --accent: #623ece;
+  --accent-soft: #f0ecfb;
+  --on-primary: #ffffff;
+  --success: #0a6b49;
+  --success-soft: #e6f0ed;
+  --warning: #a55804;
+  --warning-soft: #f8efe6;
+  --danger: #b8173a;
+  --danger-soft: #f8e8eb;
+  --info: #2461e6;
+  --info-soft: #e9effd;
+  --on-success: #ffffff;
+  --on-warning: #ffffff;
+  --on-danger: #ffffff;
+  --placeholder: #6c4571;
+  --cube-stage: #ffdce9;
+  --cube-stage-ink: #3b1c40;
+  --cube-stage-muted: #6c4571;
+  --chart-1: #ae1d52;
+  --chart-2: #623ece;
+  --feature: #6741d9;
+  --on-feature: #ffffff;
+}
+
+[data-style="candy"][data-theme="dark"] {
+  --canvas: #241528;
+  --surface: #321d38;
+  --surface-2: #432849;
+  --surface-3: #57355e;
+  --menu: #3a2241;
+  --menu-hover: #4d2f55;
+  --ink: #ffeef8;
+  --muted: #dcbbdf;
+  --line: #57355e;
+  --primary: #ff8fb6;
+  --primary-hover: #ff9fc0;
+  --primary-soft: #532f4c;
+  --accent: #b7a2ff;
+  --accent-soft: #473258;
+  --on-primary: #2b0a18;
+  --success: #34d399;
+  --success-soft: #323a48;
+  --warning: #fbbf24;
+  --warning-soft: #523735;
+  --danger: #fb788b;
+  --danger-soft: #522a44;
+  --info: #7aa2ff;
+  --info-soft: #3e3258;
+  --on-success: #0b1020;
+  --on-warning: #0b1020;
+  --on-danger: #0b1020;
+  --placeholder: #dcbbdf;
+  --cube-stage: #432849;
+  --cube-stage-ink: #ffeef8;
+  --cube-stage-muted: #dcbbdf;
+  --chart-1: #ff8fb6;
+  --chart-2: #b7a2ff;
+  --feature: #7048d8;
+  --on-feature: #ffffff;
+}
+
+[data-style="stackmat"] {
+  --shape-card: 0.375rem;
+  --shape-panel: 0.25rem;
+  --shape-field: 0.25rem;
+  --shape-control: 0.25rem;
+  --radius-md: 0.125rem;
+  --radius-lg: 0.1875rem;
+  --radius-xl: 0.25rem;
+  --radius-2xl: 0.25rem;
+  --radius-3xl: 0.375rem;
+  --app-font-sans: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --app-font-display: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --app-font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+
+[data-style="stackmat"][data-theme="light"] {
+  --canvas: #c6d0b4;
+  --surface: #d9e0c9;
+  --surface-2: #b7c2a3;
+  --surface-3: #a9b594;
+  --menu: #e3e9d5;
+  --menu-hover: #c9d2b6;
+  --ink: #141b10;
+  --muted: #2f3b28;
+  --line: #a9b594;
+  --primary: #141b10;
+  --primary-hover: #11170e;
+  --primary-soft: #c5ccb6;
+  --accent: #1e4a38;
+  --accent-soft: #c6d1bb;
+  --on-primary: #d9f08f;
+  --success: #096243;
+  --success-soft: #c4d4bc;
+  --warning: #834604;
+  --warning-soft: #d6d4b5;
+  --danger: #a71535;
+  --danger-soft: #d6ccbb;
+  --info: #1d4db7;
+  --info-soft: #c7d4cc;
+  --on-success: #ffffff;
+  --on-warning: #ffffff;
+  --on-danger: #ffffff;
+  --placeholder: #2f3b28;
+  --cube-stage: #b7c2a3;
+  --cube-stage-ink: #141b10;
+  --cube-stage-muted: #2f3b28;
+  --chart-1: #141b10;
+  --chart-2: #1e4a38;
+  --feature: #141b10;
+  --on-feature: #d9f08f;
+}
+
+[data-style="stackmat"][data-theme="dark"] {
+  --canvas: #0d110b;
+  --surface: #171e13;
+  --surface-2: #232c1c;
+  --surface-3: #313d27;
+  --menu: #1b2316;
+  --menu-hover: #2c3723;
+  --ink: #d9f08f;
+  --muted: #a6bb72;
+  --line: #313d27;
+  --primary: #d9f08f;
+  --primary-hover: #def29f;
+  --primary-soft: #364027;
+  --accent: #8fd6a8;
+  --accent-soft: #2a3b2b;
+  --on-primary: #10150c;
+  --success: #34d399;
+  --success-soft: #1c3b28;
+  --warning: #fbbf24;
+  --warning-soft: #3b3816;
+  --danger: #fb7185;
+  --danger-soft: #3b2b25;
+  --info: #7aa2ff;
+  --info-soft: #273339;
+  --on-success: #0b1020;
+  --on-warning: #0b1020;
+  --on-danger: #0b1020;
+  --placeholder: #a6bb72;
+  --cube-stage: #232c1c;
+  --cube-stage-ink: #d9f08f;
+  --cube-stage-muted: #a6bb72;
+  --chart-1: #d9f08f;
+  --chart-2: #8fd6a8;
+  --feature: #d9f08f;
+  --on-feature: #10150c;
+}
+
+/* Nút viết tay dùng rounded-full: đi theo góc bo của phong cách. Công tắc vẫn tròn. */
+[data-style]:not([data-style="paper"]) :where(button, a, [role="button"], [role="tab"], [role="radio"], [role="group"], [role="radiogroup"]).rounded-full:not([role="switch"]) {
+  border-radius: var(--shape-control);
+}
+
+/* Mục điều hướng đang chọn lấy màu chủ đạo thay vì màu chữ. */
+[data-style]:not([data-style="paper"]) .cfop-nav-active {
+  --ink: var(--primary);
+  --canvas: var(--on-primary);
+}
+[data-style]:not([data-style="paper"]) .cfop-tab-active {
+  --canvas: var(--primary);
+  --ink: var(--on-primary);
+}
+/* Thẻ nổi bật (bài học tiếp theo). */
+[data-style]:not([data-style="paper"]) .cfop-feature {
+  --tile-orange: var(--feature);
+  --on-tile-light: var(--on-feature);
+}
+
+/* Nền chấm và bong bóng: nằm dưới ảnh nền người dùng tải lên. */
+[data-style="neon"] body::before,
+[data-style="candy"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -10;
+  pointer-events: none;
+}
+[data-style="neon"] body::before {
+  background-image: radial-gradient(var(--surface-2) 1.2px, transparent 1.6px);
+  background-size: 24px 24px;
+}
+[data-style="candy"] body::before {
+  background:
+    radial-gradient(circle at 92% 8%, var(--surface-2) 0 5.5rem, transparent calc(5.5rem + 1px)),
+    radial-gradient(circle at 3% 58%, var(--surface-2) 0 4.5rem, transparent calc(4.5rem + 1px)),
+    radial-gradient(circle at 78% 96%, var(--surface-2) 0 7rem, transparent calc(7rem + 1px));
+}
+
+[data-style="neon"][data-theme="dark"] .cfop-digits.text-ink {
+  color: var(--primary);
+}
+
+/* Stackmat: số bảy đoạn trên một ô LCD, phía sau mờ số 8 như màn thật. */
+[data-style="stackmat"] .cfop-digits-text {
+  position: relative;
+  display: inline-block;
+  font-family: "DSEG7 Classic", var(--app-font-mono);
+  font-size: 0.7em;
+  letter-spacing: 0;
+  line-height: 1.15;
+}
+[data-style="stackmat"] .cfop-digits-text::before {
+  content: attr(data-ghost);
+  position: absolute;
+  inset: 0 auto auto 0;
+  color: var(--ink);
+  opacity: 0.1;
+  pointer-events: none;
+  white-space: nowrap;
+}
