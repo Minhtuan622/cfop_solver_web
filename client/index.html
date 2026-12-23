@@ -15,6 +15,13 @@
             ? stored
             : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
           document.documentElement.dataset.theme = theme;
+          // Phong cách giao diện (khác giấy ấm) cũng đặt trước khi vẽ để không nháy.
+          try {
+            var chosen = JSON.parse(window.localStorage.getItem("cfop-ui-style") || "null");
+            if (chosen && /^(clean|neon|candy|stackmat)$/.test(chosen.style)) {
+              document.documentElement.dataset.style = chosen.style;
+            }
+          } catch (styleError) {}
           // Custom colors picked in Settings: paint the cached tokens now so
           // the stock palette never flashes. The app recomputes them on load.
           try {

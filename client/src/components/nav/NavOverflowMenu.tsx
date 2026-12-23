@@ -54,7 +54,7 @@ export function NavOverflowMenu({
         buttonClassName ??
         cn(
           anyActive &&
-            "bg-ink! text-canvas! hover:bg-ink! hover:text-canvas! data-[state=open]:bg-ink! data-[state=open]:text-canvas!"
+            "cfop-nav-active bg-ink! text-canvas! hover:bg-ink! hover:text-canvas! data-[state=open]:bg-ink! data-[state=open]:text-canvas!"
         )
       }
       button={button ?? <span>{t(labelKey)}</span>}

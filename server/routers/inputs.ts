@@ -27,6 +27,7 @@ export const cloudStateInput = z.object({
   timer: z.array(z.unknown()).max(MAX_CLOUD_TIMER_ENTRIES + MAX_CLOUD_TIMER_TOMBSTONES),
   sessions: z.array(z.unknown()).max(250).optional(),
   lastLayer: z.object({ study: z.unknown(), masteredCaseKeys: z.array(z.string().max(120)).max(1800) }),
+  appearance: z.object({ style: z.string().max(24), updatedAt: z.number().int().nonnegative() }).optional(),
   layout: z.record(z.string().max(40), z.unknown()).refine(value => Object.keys(value).length <= 30, "Too many layout pages").optional(),
   bldProfile: z.unknown(),
   bldLearningPath: z.unknown(),

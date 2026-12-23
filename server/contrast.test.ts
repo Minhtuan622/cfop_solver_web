@@ -685,3 +685,25 @@ describe("tương phản màu của giao diện phẳng", () => {
     expect(lines.length).toBe(ADVISORY.length);
   });
 });
+
+// Mỗi phong cách giao diện ghi đè bảng màu gốc; mọi cặp ở trên cũng phải đạt trên bảng màu của nó.
+const styleCss = readFileSync(path.join(root, "client", "src", "styles", "uiStyles.css"), "utf8");
+
+describe("tương phản màu của các phong cách giao diện", () => {
+  for (const style of ["clean", "neon", "candy", "stackmat"]) {
+    for (const mode of ["light", "dark"] as Mode[]) {
+      it(`${style}, chế độ ${MODE_LABEL[mode]}`, () => {
+        const selector = new RegExp(`\\[data-style="${style}"\\]\\[data-theme="${mode}"\\]\\s*\\{`);
+        const tokens = { ...(mode === "light" ? LIGHT : DARK), ...extractTokens(styleCss, selector, mode) };
+        const failures = PAIRS.map(pair => ({
+          id: pair.id,
+          min: pair.min,
+          ratio: contrastRatio(resolveColor(tokens, pair.fg), resolveColor(tokens, pair.bg)),
+        }))
+          .filter(item => item.ratio < item.min)
+          .map(item => `${item.id}: ${item.ratio.toFixed(2)}:1 < ${item.min}:1`);
+        expect(failures).toEqual([]);
+      });
+    }
+  }
+});

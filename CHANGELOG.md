@@ -761,6 +761,12 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Bỏ dòng "Đang cập nhật phòng" hiện rồi mất làm cả trang phòng nhảy lên xuống.
 - Câu báo "thời gian quá ngắn" chỉ luôn cách làm tiếp: chọn DNF rồi nộp.
 
+## Đổi phong cách giao diện (#504, 23/12)
+
+- Cài đặt, mục Giao diện có thêm "Phong cách": Giấy ấm (mặc định), Trắng gọn, Neon đêm, Kẹo ngọt và Stackmat.
+- Mỗi phong cách có bản sáng và tối, font và độ bo góc riêng; Stackmat hiện đồng hồ bằng chữ số LCD bảy đoạn.
+- Lựa chọn được nhớ trên máy và theo tài khoản; màu tự chọn và ảnh nền vẫn dùng được.
+
 ## Đợt 184 (23/12): theo dõi bạn thi tại giải WCA trên điện thoại
 
 - Mạng chập chờn khi đang xem kết quả trực tiếp, lịch thi, kết quả hay psych sheet thì giữ số đã tải, không thay cả bảng bằng câu báo lỗi.
