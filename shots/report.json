@@ -1,0 +1,2396 @@
+[
+ {
+  "name": "paper-vi-new-off-360x640",
+  "grid": 272,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-new-off-360x740",
+  "grid": 328,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-new-off-390x844",
+  "grid": 358,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-new-off-430x932",
+  "grid": 398,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-new-off-820x1180",
+  "grid": 772,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-new-off-1024x768",
+  "grid": 419,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-new-off-1180x820",
+  "grid": 499,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-new-off-1280x720",
+  "grid": 512,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-new-off-1280x800",
+  "grid": 550,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-new-off-1280x860",
+  "grid": 550,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-new-off-1366x768",
+  "grid": 560,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-new-off-1440x900",
+  "grid": 632,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-new-off-1600x900",
+  "grid": 692,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-new-off-1920x1080",
+  "grid": 714,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-new-off-740x360-touch",
+  "grid": 264,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-new-off-844x390-touch",
+  "grid": 294,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-new-off-932x430-touch",
+  "grid": 334,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-fast-off-360x640",
+  "grid": 272,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-fast-off-360x740",
+  "grid": 328,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-fast-off-390x844",
+  "grid": 358,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-fast-off-430x932",
+  "grid": 398,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-fast-off-820x1180",
+  "grid": 772,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-fast-off-1024x768",
+  "grid": 419,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-fast-off-1180x820",
+  "grid": 499,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-fast-off-1280x720",
+  "grid": 512,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-fast-off-1280x800",
+  "grid": 550,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-fast-off-1280x860",
+  "grid": 550,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-fast-off-1366x768",
+  "grid": 560,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-fast-off-1440x900",
+  "grid": 632,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-fast-off-1600x900",
+  "grid": 692,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-fast-off-1920x1080",
+  "grid": 714,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-fast-off-740x360-touch",
+  "grid": 264,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-fast-off-844x390-touch",
+  "grid": 294,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-fast-off-932x430-touch",
+  "grid": 334,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-en-new-off-360x640",
+  "grid": 272,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-en-new-off-360x740",
+  "grid": 328,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-en-new-off-390x844",
+  "grid": 358,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-en-new-off-430x932",
+  "grid": 398,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-en-new-off-820x1180",
+  "grid": 772,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "paper-en-new-off-1024x768",
+  "grid": 419,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-en-new-off-1180x820",
+  "grid": 499,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-en-new-off-1280x720",
+  "grid": 512,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-en-new-off-1280x800",
+  "grid": 550,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "paper-en-new-off-1280x860",
+  "grid": 550,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "paper-en-new-off-1366x768",
+  "grid": 560,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "paper-en-new-off-1440x900",
+  "grid": 632,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "paper-en-new-off-1600x900",
+  "grid": 692,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "paper-en-new-off-1920x1080",
+  "grid": 714,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "paper-en-new-off-740x360-touch",
+  "grid": 264,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-en-new-off-844x390-touch",
+  "grid": 294,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-en-new-off-932x430-touch",
+  "grid": 334,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-new-noel-360x640",
+  "grid": 272,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-new-noel-360x740",
+  "grid": 272,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-new-noel-390x844",
+  "grid": 340,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-new-noel-430x932",
+  "grid": 398,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-new-noel-820x1180",
+  "grid": 772,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-new-noel-1024x768",
+  "grid": 419,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-new-noel-1180x820",
+  "grid": 492,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-new-noel-1280x720",
+  "grid": 392,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-new-noel-1280x800",
+  "grid": 472,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-new-noel-1280x860",
+  "grid": 532,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-new-noel-1366x768",
+  "grid": 440,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-new-noel-1440x900",
+  "grid": 572,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-new-noel-1600x900",
+  "grid": 572,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-new-noel-1920x1080",
+  "grid": 714,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-new-noel-740x360-touch",
+  "grid": 264,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-new-noel-844x390-touch",
+  "grid": 294,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-new-noel-932x430-touch",
+  "grid": 334,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-new-off-360x640",
+  "grid": 272,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-new-off-360x740",
+  "grid": 328,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-new-off-390x844",
+  "grid": 358,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-new-off-430x932",
+  "grid": 398,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-new-off-820x1180",
+  "grid": 772,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-new-off-1024x768",
+  "grid": 419,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-new-off-1180x820",
+  "grid": 499,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-new-off-1280x720",
+  "grid": 512,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-new-off-1280x800",
+  "grid": 550,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-new-off-1280x860",
+  "grid": 550,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-new-off-1366x768",
+  "grid": 560,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-new-off-1440x900",
+  "grid": 632,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-new-off-1600x900",
+  "grid": 692,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-new-off-1920x1080",
+  "grid": 714,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-new-off-740x360-touch",
+  "grid": 264,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-new-off-844x390-touch",
+  "grid": 294,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-new-off-932x430-touch",
+  "grid": 334,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-fast-off-360x640",
+  "grid": 272,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-fast-off-360x740",
+  "grid": 328,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-fast-off-390x844",
+  "grid": 358,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-fast-off-430x932",
+  "grid": 398,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-fast-off-820x1180",
+  "grid": 772,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-fast-off-1024x768",
+  "grid": 419,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-fast-off-1180x820",
+  "grid": 499,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-fast-off-1280x720",
+  "grid": 512,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-fast-off-1280x800",
+  "grid": 550,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-fast-off-1280x860",
+  "grid": 550,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-fast-off-1366x768",
+  "grid": 560,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-fast-off-1440x900",
+  "grid": 632,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-fast-off-1600x900",
+  "grid": 692,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-fast-off-1920x1080",
+  "grid": 714,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-fast-off-740x360-touch",
+  "grid": 264,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-fast-off-844x390-touch",
+  "grid": 294,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-fast-off-932x430-touch",
+  "grid": 334,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-en-new-off-360x640",
+  "grid": 272,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-en-new-off-360x740",
+  "grid": 328,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-en-new-off-390x844",
+  "grid": 358,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-en-new-off-430x932",
+  "grid": 398,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-en-new-off-820x1180",
+  "grid": 772,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "clean-en-new-off-1024x768",
+  "grid": 419,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-en-new-off-1180x820",
+  "grid": 499,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-en-new-off-1280x720",
+  "grid": 512,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-en-new-off-1280x800",
+  "grid": 550,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "clean-en-new-off-1280x860",
+  "grid": 550,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "clean-en-new-off-1366x768",
+  "grid": 560,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "clean-en-new-off-1440x900",
+  "grid": 632,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "clean-en-new-off-1600x900",
+  "grid": 692,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "clean-en-new-off-1920x1080",
+  "grid": 714,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "clean-en-new-off-740x360-touch",
+  "grid": 264,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-en-new-off-844x390-touch",
+  "grid": 294,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-en-new-off-932x430-touch",
+  "grid": 334,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-new-noel-360x640",
+  "grid": 272,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-new-noel-360x740",
+  "grid": 272,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-new-noel-390x844",
+  "grid": 340,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-new-noel-430x932",
+  "grid": 398,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-new-noel-820x1180",
+  "grid": 772,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-new-noel-1024x768",
+  "grid": 419,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-new-noel-1180x820",
+  "grid": 492,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-new-noel-1280x720",
+  "grid": 392,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-new-noel-1280x800",
+  "grid": 472,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-new-noel-1280x860",
+  "grid": 532,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-new-noel-1366x768",
+  "grid": 440,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-new-noel-1440x900",
+  "grid": 572,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-new-noel-1600x900",
+  "grid": 572,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-new-noel-1920x1080",
+  "grid": 714,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-new-noel-740x360-touch",
+  "grid": 264,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-new-noel-844x390-touch",
+  "grid": 294,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-new-noel-932x430-touch",
+  "grid": 334,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-new-off-360x640",
+  "grid": 272,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-new-off-360x740",
+  "grid": 328,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-new-off-390x844",
+  "grid": 358,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-new-off-430x932",
+  "grid": 398,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-new-off-820x1180",
+  "grid": 772,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-new-off-1024x768",
+  "grid": 419,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-new-off-1180x820",
+  "grid": 499,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-new-off-1280x720",
+  "grid": 512,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-new-off-1280x800",
+  "grid": 550,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-new-off-1280x860",
+  "grid": 550,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-new-off-1366x768",
+  "grid": 560,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-new-off-1440x900",
+  "grid": 632,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-new-off-1600x900",
+  "grid": 692,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-new-off-1920x1080",
+  "grid": 714,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-new-off-740x360-touch",
+  "grid": 264,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-new-off-844x390-touch",
+  "grid": 294,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-new-off-932x430-touch",
+  "grid": 334,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-fast-off-360x640",
+  "grid": 272,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-fast-off-360x740",
+  "grid": 328,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-fast-off-390x844",
+  "grid": 358,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-fast-off-430x932",
+  "grid": 398,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-fast-off-820x1180",
+  "grid": 772,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-fast-off-1024x768",
+  "grid": 419,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-fast-off-1180x820",
+  "grid": 499,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-fast-off-1280x720",
+  "grid": 512,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-fast-off-1280x800",
+  "grid": 550,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-fast-off-1280x860",
+  "grid": 550,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-fast-off-1366x768",
+  "grid": 560,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-fast-off-1440x900",
+  "grid": 632,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-fast-off-1600x900",
+  "grid": 692,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-fast-off-1920x1080",
+  "grid": 714,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-fast-off-740x360-touch",
+  "grid": 264,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-fast-off-844x390-touch",
+  "grid": 294,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-fast-off-932x430-touch",
+  "grid": 334,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-en-new-off-360x640",
+  "grid": 272,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-en-new-off-360x740",
+  "grid": 328,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-en-new-off-390x844",
+  "grid": 358,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-en-new-off-430x932",
+  "grid": 398,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-en-new-off-820x1180",
+  "grid": 772,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "neon-en-new-off-1024x768",
+  "grid": 419,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-en-new-off-1180x820",
+  "grid": 499,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-en-new-off-1280x720",
+  "grid": 512,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-en-new-off-1280x800",
+  "grid": 550,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "neon-en-new-off-1280x860",
+  "grid": 550,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "neon-en-new-off-1366x768",
+  "grid": 560,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "neon-en-new-off-1440x900",
+  "grid": 632,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "neon-en-new-off-1600x900",
+  "grid": 692,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "neon-en-new-off-1920x1080",
+  "grid": 714,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "neon-en-new-off-740x360-touch",
+  "grid": 264,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-en-new-off-844x390-touch",
+  "grid": 294,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-en-new-off-932x430-touch",
+  "grid": 334,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-new-noel-360x640",
+  "grid": 272,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-new-noel-360x740",
+  "grid": 272,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-new-noel-390x844",
+  "grid": 340,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-new-noel-430x932",
+  "grid": 398,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-new-noel-820x1180",
+  "grid": 772,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-new-noel-1024x768",
+  "grid": 419,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-new-noel-1180x820",
+  "grid": 492,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-new-noel-1280x720",
+  "grid": 392,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-new-noel-1280x800",
+  "grid": 472,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-new-noel-1280x860",
+  "grid": 532,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-new-noel-1366x768",
+  "grid": 440,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-new-noel-1440x900",
+  "grid": 572,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-new-noel-1600x900",
+  "grid": 572,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-new-noel-1920x1080",
+  "grid": 714,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-new-noel-740x360-touch",
+  "grid": 264,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-new-noel-844x390-touch",
+  "grid": 294,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-new-noel-932x430-touch",
+  "grid": 334,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-new-off-360x640",
+  "grid": 272,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-new-off-360x740",
+  "grid": 328,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-new-off-390x844",
+  "grid": 358,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-new-off-430x932",
+  "grid": 398,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-new-off-820x1180",
+  "grid": 772,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-new-off-1024x768",
+  "grid": 419,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-new-off-1180x820",
+  "grid": 499,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-new-off-1280x720",
+  "grid": 512,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-new-off-1280x800",
+  "grid": 550,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-new-off-1280x860",
+  "grid": 550,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-new-off-1366x768",
+  "grid": 560,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-new-off-1440x900",
+  "grid": 632,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-new-off-1600x900",
+  "grid": 692,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-new-off-1920x1080",
+  "grid": 714,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-new-off-740x360-touch",
+  "grid": 264,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-new-off-844x390-touch",
+  "grid": 294,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-new-off-932x430-touch",
+  "grid": 334,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-fast-off-360x640",
+  "grid": 272,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-fast-off-360x740",
+  "grid": 328,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-fast-off-390x844",
+  "grid": 358,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-fast-off-430x932",
+  "grid": 398,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-fast-off-820x1180",
+  "grid": 772,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-fast-off-1024x768",
+  "grid": 419,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-fast-off-1180x820",
+  "grid": 499,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-fast-off-1280x720",
+  "grid": 512,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-fast-off-1280x800",
+  "grid": 550,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-fast-off-1280x860",
+  "grid": 550,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-fast-off-1366x768",
+  "grid": 560,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-fast-off-1440x900",
+  "grid": 632,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-fast-off-1600x900",
+  "grid": 692,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-fast-off-1920x1080",
+  "grid": 714,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-fast-off-740x360-touch",
+  "grid": 264,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-fast-off-844x390-touch",
+  "grid": 294,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-fast-off-932x430-touch",
+  "grid": 334,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-en-new-off-360x640",
+  "grid": 272,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-en-new-off-360x740",
+  "grid": 328,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-en-new-off-390x844",
+  "grid": 358,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-en-new-off-430x932",
+  "grid": 398,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-en-new-off-820x1180",
+  "grid": 772,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "candy-en-new-off-1024x768",
+  "grid": 419,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-en-new-off-1180x820",
+  "grid": 499,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-en-new-off-1280x720",
+  "grid": 512,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-en-new-off-1280x800",
+  "grid": 550,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "candy-en-new-off-1280x860",
+  "grid": 550,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "candy-en-new-off-1366x768",
+  "grid": 560,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "candy-en-new-off-1440x900",
+  "grid": 632,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "candy-en-new-off-1600x900",
+  "grid": 692,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "candy-en-new-off-1920x1080",
+  "grid": 714,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "candy-en-new-off-740x360-touch",
+  "grid": 264,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-en-new-off-844x390-touch",
+  "grid": 294,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-en-new-off-932x430-touch",
+  "grid": 334,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-new-noel-360x640",
+  "grid": 272,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-new-noel-360x740",
+  "grid": 272,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-new-noel-390x844",
+  "grid": 340,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-new-noel-430x932",
+  "grid": 398,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-new-noel-820x1180",
+  "grid": 772,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-new-noel-1024x768",
+  "grid": 419,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-new-noel-1180x820",
+  "grid": 492,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-new-noel-1280x720",
+  "grid": 392,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-new-noel-1280x800",
+  "grid": 472,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-new-noel-1280x860",
+  "grid": 532,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-new-noel-1366x768",
+  "grid": 440,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-new-noel-1440x900",
+  "grid": 572,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-new-noel-1600x900",
+  "grid": 572,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-new-noel-1920x1080",
+  "grid": 714,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-new-noel-740x360-touch",
+  "grid": 264,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-new-noel-844x390-touch",
+  "grid": 294,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-new-noel-932x430-touch",
+  "grid": 334,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-new-off-360x640",
+  "grid": 272,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-new-off-360x740",
+  "grid": 328,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-new-off-390x844",
+  "grid": 358,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-new-off-430x932",
+  "grid": 398,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-new-off-820x1180",
+  "grid": 772,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-new-off-1024x768",
+  "grid": 419,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-new-off-1180x820",
+  "grid": 499,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-new-off-1280x720",
+  "grid": 512,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-new-off-1280x800",
+  "grid": 550,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-new-off-1280x860",
+  "grid": 550,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-new-off-1366x768",
+  "grid": 560,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-new-off-1440x900",
+  "grid": 632,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-new-off-1600x900",
+  "grid": 692,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-new-off-1920x1080",
+  "grid": 714,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-new-off-740x360-touch",
+  "grid": 264,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-new-off-844x390-touch",
+  "grid": 294,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-new-off-932x430-touch",
+  "grid": 334,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-fast-off-360x640",
+  "grid": 272,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-fast-off-360x740",
+  "grid": 328,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-fast-off-390x844",
+  "grid": 358,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-fast-off-430x932",
+  "grid": 398,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-fast-off-820x1180",
+  "grid": 772,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-fast-off-1024x768",
+  "grid": 419,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-fast-off-1180x820",
+  "grid": 499,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-fast-off-1280x720",
+  "grid": 512,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-fast-off-1280x800",
+  "grid": 550,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-fast-off-1280x860",
+  "grid": 550,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-fast-off-1366x768",
+  "grid": 560,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-fast-off-1440x900",
+  "grid": 632,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-fast-off-1600x900",
+  "grid": 692,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-fast-off-1920x1080",
+  "grid": 714,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-fast-off-740x360-touch",
+  "grid": 264,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-fast-off-844x390-touch",
+  "grid": 294,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-fast-off-932x430-touch",
+  "grid": 334,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-en-new-off-360x640",
+  "grid": 272,
+  "tiles": 9,
+  "details": 0,
+  "bad": [
+   {
+    "title": "Start learning",
+    "over": -11,
+    "wide": 8,
+    "cut": 0
+   }
+  ]
+ },
+ {
+  "name": "stackmat-en-new-off-360x740",
+  "grid": 328,
+  "tiles": 9,
+  "details": 0,
+  "bad": [
+   {
+    "title": "Start learning",
+    "over": -24,
+    "wide": 4,
+    "cut": 0
+   }
+  ]
+ },
+ {
+  "name": "stackmat-en-new-off-390x844",
+  "grid": 358,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-en-new-off-430x932",
+  "grid": 398,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-en-new-off-820x1180",
+  "grid": 772,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "stackmat-en-new-off-1024x768",
+  "grid": 419,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-en-new-off-1180x820",
+  "grid": 499,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-en-new-off-1280x720",
+  "grid": 512,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-en-new-off-1280x800",
+  "grid": 550,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "stackmat-en-new-off-1280x860",
+  "grid": 550,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "stackmat-en-new-off-1366x768",
+  "grid": 560,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "stackmat-en-new-off-1440x900",
+  "grid": 632,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "stackmat-en-new-off-1600x900",
+  "grid": 692,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "stackmat-en-new-off-1920x1080",
+  "grid": 714,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "stackmat-en-new-off-740x360-touch",
+  "grid": 264,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-en-new-off-844x390-touch",
+  "grid": 294,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-en-new-off-932x430-touch",
+  "grid": 334,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-new-noel-360x640",
+  "grid": 272,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-new-noel-360x740",
+  "grid": 272,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-new-noel-390x844",
+  "grid": 340,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-new-noel-430x932",
+  "grid": 398,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-new-noel-820x1180",
+  "grid": 772,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-new-noel-1024x768",
+  "grid": 419,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-new-noel-1180x820",
+  "grid": 492,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-new-noel-1280x720",
+  "grid": 392,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-new-noel-1280x800",
+  "grid": 472,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-new-noel-1280x860",
+  "grid": 532,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-new-noel-1366x768",
+  "grid": 440,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-new-noel-1440x900",
+  "grid": 572,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-new-noel-1600x900",
+  "grid": 572,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-new-noel-1920x1080",
+  "grid": 714,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-new-noel-740x360-touch",
+  "grid": 264,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-new-noel-844x390-touch",
+  "grid": 294,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-new-noel-932x430-touch",
+  "grid": 334,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ }
+]
