@@ -119,6 +119,10 @@ khung mặc định: `Cube3DGuide` dùng `min-h-84` (336px) và trần zoom `1.2
 
 Ngoài bảng màu mặc định ("giấy ấm") còn các phong cách đặt bằng `<html data-style>`, độc lập với `data-theme`. Token màu, góc bo và font của chúng ở `client/src/styles/uiStyles.css`; danh sách, font cần tải và bảng màu dùng để tính tương phản ở `client/src/lib/uiStyle.ts`. Thêm token màu mới vào `index.css` thì xem lại từng phong cách; `server/contrast.test.ts` chạy mọi cặp trên từng bảng màu.
 
+### Trang trí theo mùa
+
+`client/src/lib/season.ts` quyết định mùa theo ngày trên máy (bảng mùng 1 Tết cần thêm năm mới sau 2032) và trang nào có khung cảnh hay đồ rơi. Hình vẽ ở `client/src/components/common/season/` chỉ tải khi đang trong mùa; màu và chuyển động ở `client/src/styles/season.css`. Lựa chọn của người dùng lưu theo máy ở `cfop-season-decor`.
+
 ### Primitive
 
 Component trình bày dùng chung nằm ở `client/src/components/ui/`. Dùng lại thay vì viết lần thứ hai:
