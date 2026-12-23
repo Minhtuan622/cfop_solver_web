@@ -41,7 +41,10 @@ export function PuzzleCasePanel<Case extends { id: string; name: string; algorit
   if (!activeCase) return <CasePracticeEmpty />;
   const scramble = scrambleOf(activeCase.algorithm);
   const played = playerNotation?.(scramble) ?? scramble;
-  const small = phone && phoneView === "2d";
+  const extra = previewProps?.(played);
+  // Case không dựng được mô hình 3D thì không mời bấm 3D: bấm vào cũng chỉ thấy hình phẳng.
+  const has3d = extra?.model3d !== false;
+  const small = phone && (phoneView === "2d" || !has3d);
   const toggle = <PreviewViewToggle className="mt-0" value={phoneView} onChange={setPhoneView} language={language} />;
   const model = (
     <LazyPuzzlePreview
@@ -52,7 +55,7 @@ export function PuzzleCasePanel<Case extends { id: string; name: string; algorit
       loadingLabel={loadingLabel}
       only3d={phone}
       toggleSideOnPhone={!phone}
-      {...previewProps?.(played)}
+      {...extra}
     />
   );
 
@@ -65,7 +68,7 @@ export function PuzzleCasePanel<Case extends { id: string; name: string; algorit
       thumbnail={
         small ? <CaseDiagramImage lane={diagramLane} state={activeCase.state ?? ""} caseId={activeCase.id} label={activeCase.name} /> : undefined
       }
-      previewFooter={small ? toggle : undefined}
+      previewFooter={small && has3d ? toggle : undefined}
       preview={
         small ? null : phone ? (
           <div className="flex items-center gap-2">

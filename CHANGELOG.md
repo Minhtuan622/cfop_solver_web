@@ -769,3 +769,4 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Ghi chú ký hiệu Skewb nằm dưới lưới, không còn lơ lửng trên đầu trang.
 - "Square-1" không bị gãy đôi ở tiêu đề Lộ trình.
 - Điện thoại, Pyraminx, Skewb, Square-1, 4×4, 5×5: xếp như 3×3 (hình nhỏ cạnh tên, bấm 3D để xem khối), nút Bắt đầu hiện ngay.
+- Square-1: trường hợp chỉ có hình phẳng thì điện thoại không còn hiện nút 3D.
