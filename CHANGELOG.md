@@ -964,3 +964,7 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 ## Đợt 204 (23/12)
 
 - Giải Rubik: bấm "Giải khối của tôi" khi chưa tô gì thì trước đây hiện một khung khối trống khó hiểu. Nay chỉ còn lời nhắn khối đang giải sẵn, hướng dẫn tô cho giống khối thật và nút "Tô màu khối của tôi".
+
+## Đợt 207 (24/12)
+
+- Ôn tập: trường hợp chưa học lần nào thì công thức hiện sẵn ngay trên dòng xáo khối, không phải cuộn xuống tìm; từ lần ôn sau công thức lại ẩn.
