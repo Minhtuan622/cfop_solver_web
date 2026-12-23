@@ -14,6 +14,7 @@ import { formatTimerReadout } from "@/lib/solveHistory";
 import { Button } from "@/components/ui/Button";
 import type { CaseStudyGrade, CaseStudyRecord } from "@/lib/caseStudy";
 import { CaseScrambleRow, type CasePractice } from "./CaseScrambleRow";
+import { SHORT_SPLIT } from "./shortSplit";
 
 export type CasePracticeProps<Case> = {
   activeCase: Case | null;
@@ -87,13 +88,13 @@ export function CasePracticePanel<Case extends { name: string; algorithm: string
 
   return (
     <section
-      className="h-full rounded-card bg-surface"
+      className={`h-full rounded-card bg-surface ${SHORT_SPLIT.card}`}
       aria-label={t("study.caseLabel")}
     >
-      <div className="flex items-center justify-between gap-3 px-4 py-3 sm:flex-wrap sm:px-6 sm:py-4">
+      <div className={`flex items-center justify-between gap-3 px-4 py-3 sm:flex-wrap sm:px-6 sm:py-4 ${SHORT_SPLIT.header}`}>
         {thumbnail ? <div className="w-24 shrink-0 sm:w-32">{thumbnail}</div> : null}
         <div className="min-w-0 flex-1">
-          <p className="mb-1 text-xs font-semibold text-muted max-sm:hidden">
+          <p className="mb-1 text-xs font-semibold text-muted max-sm:hidden short:hidden">
             {caseLabel}
           </p>
           <h2 className="text-base font-semibold tracking-tight text-ink">
@@ -115,7 +116,7 @@ export function CasePracticePanel<Case extends { name: string; algorithm: string
             type="button"
             variant="secondary"
             size="plain"
-            className="px-3 py-1.5 text-xs max-sm:hidden"
+            className="px-3 py-1.5 text-xs max-sm:hidden short:hidden"
             onClick={onChooseNext}
             disabled={!canChooseNext}
           >
@@ -126,10 +127,10 @@ export function CasePracticePanel<Case extends { name: string; algorithm: string
         </div>
       </div>
 
-      <div className="p-4 pt-0 sm:p-6">
-        <div className="grid grid-cols-12 gap-4 sm:gap-6">
+      <div className={`p-4 pt-0 sm:p-6 ${SHORT_SPLIT.body}`}>
+        <div className={`grid grid-cols-12 gap-4 sm:gap-6 ${SHORT_SPLIT.body}`}>
           {/* Điện thoại: hình, scramble, đồng hồ rồi mới tới công thức, như thẻ luyện 3×3, để nút Bắt đầu không bị che. */}
-          <div className="col-span-12 max-lg:contents lg:col-span-7 short:!col-span-6 short:!block">
+          <div className={`col-span-12 max-lg:contents lg:col-span-7 ${SHORT_SPLIT.main}`}>
             <div className="max-lg:col-span-12">
             <div
               className={
@@ -184,7 +185,7 @@ export function CasePracticePanel<Case extends { name: string; algorithm: string
             ) : null}
           </div>
 
-          <div className="col-span-12 lg:col-span-5 short:col-span-6">
+          <div className={`col-span-12 lg:col-span-5 ${SHORT_SPLIT.timer}`}>
             <div className="rounded-card bg-surface-2">
               <div className="p-4 max-sm:py-2 sm:p-6">
                 <SolveTimer
