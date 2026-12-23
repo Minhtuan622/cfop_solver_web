@@ -751,3 +751,11 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Đồng hồ hiện đúng số được lưu (trước đây có lúc lệch 0,01 giây).
 - Điện thoại, trang Luyện: hai nút 3D/2D và Xem công thức chuyển xuống dưới đồng hồ, nút Bắt đầu không còn bị thanh dưới che.
 - Gợi ý "có ở bộ khác" tìm được cả mã case cũ đã gộp và công thức CFOP bạn đã tự đổi.
+
+## Đợt 180 (23/12)
+
+- Điện thoại, trang Luyện của mọi khối: chỉ còn một kiểu nút 3D/2D, khối 3D to hơn chỗ trước và nút Bắt đầu dễ bấm hơn.
+- 2×2 và 3×3 (bộ trong Thư viện) xếp giống thẻ Luyện hôm nay: hình nhỏ cạnh tên, nút Bắt đầu hiện ngay.
+- Thư viện Pyraminx hiện lại hình các trường hợp (trước bị trắng).
+- Ghi chú ký hiệu Skewb nằm dưới lưới, không còn lơ lửng trên đầu trang.
+- "Square-1" không bị gãy đôi ở tiêu đề Lộ trình.
