@@ -171,6 +171,16 @@ export const settingsWords: Dictionary = {
   "settings.layout.page.profile": ["Hồ sơ", "Profile"],
   "settings.layout.page.wca-competition": ["Trang chi tiết giải WCA", "WCA competition page"],
   "settings.themeHelp": ["Sáng, tối hoặc theo hệ thống.", "Light, dark, or follow the system."],
+  "settings.style": ["Phong cách", "Style"],
+  "settings.styleHelp": [
+    "Đổi màu nền, kiểu chữ và độ bo góc. Mỗi phong cách đều có bản sáng và tối.",
+    "Changes backgrounds, fonts and corner shapes. Every style has a light and a dark version.",
+  ],
+  "settings.style.paper": ["Giấy ấm", "Warm paper"],
+  "settings.style.clean": ["Trắng gọn", "Clean"],
+  "settings.style.neon": ["Neon đêm", "Neon night"],
+  "settings.style.candy": ["Kẹo ngọt", "Candy"],
+  "settings.style.stackmat": ["Stackmat", "Stackmat"],
   "settings.colors": ["Màu giao diện", "Interface colors"],
   "settings.colorsHelp": [
     "Chọn bộ màu có sẵn hoặc tự chọn màu chủ đạo và màu nhấn. Chữ và nền phụ tự điều chỉnh để luôn dễ đọc.",
