@@ -793,3 +793,4 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Báo lỗi: khi máy chủ chưa gửi được email thì các bước hướng dẫn nói đúng cách gửi qua GitHub.
 - Trang Phòng thi trên điện thoại không còn bị tràn mép phải vì tên phòng dài hoặc phong cách Stackmat.
 - Hướng dẫn nhắc tới mục Phong cách trong Cài đặt.
+- Máy chủ đứng sau CDN không còn tính nhiều khách chung một hạn mức khi đặt `TRUST_PROXY=2` (giá trị cũ chạy như trước).
