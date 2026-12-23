@@ -309,6 +309,7 @@ export const roomsWords: Dictionary = {
   "rooms.sidebar.copyStandings": ["Chép bảng điểm", "Copy standings"],
   "rooms.sidebar.copied": ["Đã chép", "Copied"],
   "rooms.final.title": ["Kết quả chung cuộc", "Final results"],
+  "rooms.final.myRank": ["Bạn hạng {rank}/{total}", "You placed {rank}/{total}"],
   "rooms.round.invite": ["Gửi link mời", "Send invite link"],
   "rooms.round.inviteSent": ["Đã gửi link", "Link ready"],
   "rooms.lobby.showMore": ["Xem thêm {count} phòng", "Show {count} more rooms"],
