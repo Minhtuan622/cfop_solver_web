@@ -53,7 +53,7 @@ export async function resolveOAuthAccount(provider: OAuthProvider, identity: Goo
   if (account) {
     // Đăng ký bằng mật khẩu không xác minh email, nên chỉ tự nhập khi email này đã được Google/Facebook xác nhận cho tài khoản.
     const proven = (await listCfopIdentities(account.id)).some(row => normalizeEmail(row.email) === identity.email);
-    if (!proven) throw new TRPCError({ code: "CONFLICT", message: "Email này đã có tài khoản. Hãy đăng nhập bằng mật khẩu (hoặc đặt lại mật khẩu) rồi liên kết trong Hồ sơ." });
+    if (!proven) throw new TRPCError({ code: "CONFLICT", message: "Email này đã có tài khoản. Hãy đăng nhập bằng mật khẩu (hoặc đặt lại mật khẩu) rồi liên kết trong Cài đặt, mục Đăng nhập & thiết bị." });
   } else {
     account = await createCfopAccount({
       email: identity.email,

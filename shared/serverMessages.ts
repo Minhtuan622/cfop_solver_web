@@ -120,7 +120,7 @@ export const serverMessageKeys: Record<string, string> = {
   "Tài khoản WCA này chưa có WCA ID.": "wca.errorOAuthNoWcaId",
   "WCA không trả về email.": "wca.errorOAuthNoEmail",
   "WCA ID này chưa được WCA xác nhận cho tài khoản đang giữ.": "profile.wcaLoginUnverified",
-  "Email này đã có tài khoản. Hãy đăng nhập bằng mật khẩu (hoặc đặt lại mật khẩu) rồi liên kết trong Hồ sơ.": "profile.oauthEmailTaken",
+  "Email này đã có tài khoản. Hãy đăng nhập bằng mật khẩu (hoặc đặt lại mật khẩu) rồi liên kết trong Cài đặt, mục Đăng nhập & thiết bị.": "profile.oauthEmailTaken",
   "Không thể tạo tài khoản từ WCA. Hãy thử lại.": "wca.errorOAuthCreateFailed",
 
   "Trạng thái đám mây đã được cập nhật ở thiết bị khác. Hãy tải lại và đồng bộ lại.": "cloud.errorConflict",
