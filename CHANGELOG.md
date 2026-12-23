@@ -832,3 +832,10 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Đăng nhập bằng WCA từ trang khác (vd link mời vào phòng thi) thì xong quay lại đúng trang đó, không còn bị đưa về Hồ sơ.
 - Đổi mật khẩu: nói rõ các máy khác sẽ bị đăng xuất và cách làm khi chưa từng đặt mật khẩu.
 - Đăng nhập Google/Facebook không còn tự nhập vào tài khoản mật khẩu có sẵn cùng email, để người khác không lập trước tài khoản bằng email của bạn được. Ai gặp trường hợp này thì đăng nhập bằng mật khẩu (hoặc "Quên mật khẩu?") rồi liên kết trong Cài đặt. Liên kết đã có từ trước vẫn đăng nhập bình thường.
+
+## Trang trí theo mùa (#506, 23/12)
+
+- Giáng sinh (cả tháng 12): dây đèn trên đầu trang, tuyết rơi nhẹ, xe tuần lộc của ông già Noel bay ngang, cuối trang có cây thông, người tuyết, ông già Noel và quà.
+- Tết Nguyên đán (từ khoảng hai tuần trước Tết đến mùng 10): đèn lồng, cánh mai đào rơi, chậu mai, cành đào, bánh chưng, lì xì, pháo hoa và dê vàng cho năm Đinh Mùi.
+- Cài đặt, mục Giao diện có "Trang trí theo mùa": Tự động, Giáng sinh, Tết hoặc Tắt.
+- Trang bấm giờ chỉ giữ dây đèn; máy bật giảm chuyển động thì không có gì rơi hay bay.

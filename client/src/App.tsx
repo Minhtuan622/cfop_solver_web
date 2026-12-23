@@ -1,6 +1,6 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import NotFound from "@/pages/NotFound";
-import { Redirect, Route, Switch } from "wouter";
+import { Redirect, Route, Switch, useLocation } from "wouter";
 import { isLegacyShareSearch } from "@/lib/legacyShareLink";
 import ErrorBoundary from "./components/ui/ErrorBoundary";
 import { LanguageProvider } from "./contexts/LanguageContext";
@@ -17,8 +17,11 @@ import { SkeletonCard } from "./components/ui/StudioUI";
 import { AppToaster } from "./components/ui/AppToaster";
 import { AppBackground } from "./components/common/AppBackground";
 import { useLanguage } from "./contexts/LanguageContext";
+import { seasonPlacement, useSeason } from "./lib/season";
 import { CompetitionOutcomeCelebration } from "./features/competition/components/CompetitionOutcomeCelebration";
 
+// Hình vẽ trang trí theo mùa chỉ tải khi đang trong mùa.
+const SeasonDecor = lazy(() => import("./components/common/season/SeasonDecor"));
 // Cửa sổ chat nổi chỉ có trên máy tính khi đã đăng nhập, nên tải riêng để không nặng lần tải đầu.
 const ChatDock = lazy(() => import("./features/community/components/ChatDock").then(module => ({ default: module.ChatDock })));
 const CfopCloudSync = lazy(() =>
@@ -192,6 +195,16 @@ function AppShell() {
   const placement = mode === "tablet" ? tabletPosition : "top";
   // Không có thanh ngang ở trên (điện thoại, hoặc navbar máy tính bảng ở dưới/cạnh): chừa tai thỏ ở đỉnh.
   const topBar = mode !== "phone" && placement === "top";
+  const [path] = useLocation();
+  const season = useSeason();
+  const decor = seasonPlacement(path);
+  useEffect(() => {
+    if (!season) return;
+    document.documentElement.dataset.season = season;
+    return () => {
+      delete document.documentElement.dataset.season;
+    };
+  }, [season]);
   return (
     <div className="relative flex min-h-dvh flex-col overflow-x-clip desk:h-dvh desk:min-h-0">
       <Suspense fallback={null}>
@@ -214,7 +227,19 @@ function AppShell() {
       <div className="flex flex-1 desk:min-h-0">
         <div className={cn("flex min-w-0 flex-1 flex-col desk:h-full", contentPadding(mode, placement))}>
           <main id="main-content" data-page-scroll className="flex-1 py-5 lg:py-7 pad:py-3 short:py-2 desk:min-h-0 desk:overflow-y-auto desk:py-4 desk:scroll-hidden">
+            {season ? (
+              <div className="relative h-0">
+                <Suspense fallback={null}>
+                  <SeasonDecor season={season} slot="garland" />
+                </Suspense>
+              </div>
+            ) : null}
             <Router />
+            {season && decor.scene ? (
+              <Suspense fallback={null}>
+                <SeasonDecor season={season} slot="scene" className={decor.sceneOnDesktop ? undefined : "desk:hidden"} />
+              </Suspense>
+            ) : null}
           </main>
         </div>
       </div>
@@ -223,6 +248,11 @@ function AppShell() {
       {topBar ? (
         <Suspense fallback={null}>
           <ChatDock />
+        </Suspense>
+      ) : null}
+      {season && decor.falling ? (
+        <Suspense fallback={null}>
+          <SeasonDecor season={season} slot="falling" />
         </Suspense>
       ) : null}
       <AppToaster />
