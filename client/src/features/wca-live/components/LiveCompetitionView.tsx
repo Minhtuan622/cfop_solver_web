@@ -8,6 +8,8 @@ import { Select } from "@/components/ui/Select";
 import { SkeletonList, StatusFeedback } from "@/components/ui/StudioUI";
 import { errorMessage } from "@/lib/apiError";
 import { wcaEventShortName } from "@/lib/wcaEvents";
+import { zoneOffsetLabel } from "@/features/wca/lib/myCompetitions";
+import { ErrorNote } from "@/components/ui/ErrorNote";
 import { ResultsTable } from "./ResultsTable";
 import { ResultsProjector } from "./ResultsProjector";
 import type { WcaLiveRound } from "@shared/wcaLive";
@@ -108,7 +110,13 @@ export function LiveCompetitionView({
     )
   );
   const seconds = useSecondsSince(results.dataUpdatedAt);
-  const name = detail.data?.name ?? competitionId;
+  // WCA Live chưa mở giải này thì vẫn gọi giải bằng tên, không phải mã.
+  const info = useQuery(
+    trpc.wca.competitionInfo.queryOptions({ id: competitionId }, { enabled: detail.isError && !detail.data, staleTime: 5 * 60_000, retry: false })
+  );
+  const name = detail.data?.name ?? info.data?.name ?? competitionId;
+  const stale = (detail.isError && Boolean(detail.data)) || (results.isError && Boolean(results.data));
+  const noLive = (detail.error as { data?: { code?: string } } | null)?.data?.code === "NOT_FOUND";
   const eventLabel = round ? wcaEventShortName(round.eventId, language) : "";
   const roundLabel = round ? t("live.round", { number: round.number }) : "";
 
@@ -123,11 +131,11 @@ export function LiveCompetitionView({
 
   const body = detail.isLoading ? (
     <SkeletonList rows={6} />
-  ) : detail.isError || !round ? (
-    <StatusFeedback tone="danger" onRetry={() => void detail.refetch()}>
-      {detail.isError ? errorMessage(detail.error, t) : t("live.noRounds")}
+  ) : (detail.isError && !detail.data) || !round ? (
+    <StatusFeedback tone={detail.isError && !noLive ? "danger" : "info"} onRetry={() => void detail.refetch()}>
+      {detail.isError && !noLive ? errorMessage(detail.error, t) : t("live.noRounds")}
     </StatusFeedback>
-  ) : results.isError ? (
+  ) : results.isError && !results.data ? (
     <StatusFeedback tone="danger" onRetry={() => void results.refetch()}>
       {errorMessage(results.error, t)}
     </StatusFeedback>
@@ -142,7 +150,9 @@ export function LiveCompetitionView({
       <section>
         <h5 className="mb-2 mt-0 text-xs font-semibold text-muted">
           {roundLabel} · {t("wcax.rows", { count: results.data.rows.length })}
+          {round.startsAt ? <> · {t("live.zone", { zone: zoneOffsetLabel(detail.data?.timezone ?? undefined, round.startsAt) })}</> : null}
         </h5>
+        {stale ? <ErrorNote className="mb-2">{t("live.stale")}</ErrorNote> : null}
         <ResultsTable
           key={round.id}
           data={results.data}
@@ -185,15 +195,13 @@ export function LiveCompetitionView({
     <div className="flex flex-col gap-5 sm:gap-7">
       <header className="flex flex-col gap-4 sm:gap-5">
         <div className="flex items-center justify-between gap-3">
-          <span className="min-w-0 truncate py-1 pr-3 text-sm font-semibold text-muted">{name}</span>
-          <span className="inline-flex shrink-0 items-center gap-2 text-xs font-semibold text-tile-red">
-            <LiveDot />
-            {seconds === null
-              ? t("live.now")
-              : seconds < 5
-                ? t("live.updatedJust")
-                : t("live.updatedAgo", { seconds })}
-          </span>
+          <span className="min-w-0 truncate py-1 pr-3 text-sm font-semibold text-muted">{eventLabel ? name : null}</span>
+          {seconds === null ? null : (
+            <span className="inline-flex shrink-0 items-center gap-2 text-xs font-semibold text-tile-red">
+              <LiveDot />
+              {seconds < 5 ? t("live.updatedJust") : t("live.updatedAgo", { seconds })}
+            </span>
+          )}
         </div>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <h1 className="m-0 font-display text-4xl font-bold leading-none tracking-tight sm:text-5xl">

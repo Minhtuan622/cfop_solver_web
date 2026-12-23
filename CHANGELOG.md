@@ -735,3 +735,11 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Thêm kiểm thử chạy mọi công thức trên khối mô hình và vẽ lại mọi hình có sẵn để so, công thức hay hình sai sẽ bị chặn.
 - 1LLL: gộp 52 công thức trùng case (còn 1.111 case), công thức kia thành công thức khác của case đó; tiến độ đã lưu tự chuyển theo.
 - Skewb: trang công thức và trang luyện có dòng giải thích ký hiệu Sarah.
+
+## Đợt 184 (23/12): theo dõi bạn thi tại giải WCA trên điện thoại
+
+- Mạng chập chờn khi đang xem kết quả trực tiếp, lịch thi, kết quả hay psych sheet thì giữ số đã tải, không thay cả bảng bằng câu báo lỗi.
+- Giải chưa mở WCA Live: gọi giải bằng tên, nói "chưa có kết quả trực tiếp", không còn hiện mã giải và chữ "Đang thi".
+- Giờ thi ghi theo dạng GMT+7, báo thêm khi máy đang ở múi giờ khác. Lịch đánh dấu ngày hôm nay.
+- Lịch giải nhớ quốc gia đã chọn.
+- "6 dòng" trên bảng kết quả đổi thành "6 người".

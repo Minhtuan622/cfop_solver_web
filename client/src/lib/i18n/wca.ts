@@ -290,6 +290,11 @@ export const wcaWords: Dictionary = {
     "Giờ theo múi giờ của giải ({zone}).",
     "Times are in the competition's time zone ({zone}).",
   ],
+  "wca.mine.zoneYours": [
+    "Máy bạn đang ở {zone}.",
+    "Your device is on {zone}.",
+  ],
+  "wca.mine.today.mark": ["Hôm nay", "Today"],
   "wca.mine.scheduleEmpty": ["Ban tổ chức chưa đăng lịch thi đấu.", "The organizers have not published a schedule yet."],
   "wca.mine.results": ["Kết quả của bạn", "Your results"],
   "wca.mine.resultsEmpty": ["Chưa có kết quả nào của bạn ở giải này.", "No results of yours at this competition yet."],
