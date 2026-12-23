@@ -49,7 +49,7 @@ describe("domain router composition", () => {
       "wca.startOAuth",
       "wca.unlink",
     ]);
-    expect(Object.keys(competitionRouter._def.procedures).sort()).toHaveLength(18);
+    expect(Object.keys(competitionRouter._def.procedures).sort()).toHaveLength(19);
     expect(Object.keys(wcaRouter._def.procedures).sort()).toEqual(["community", "compare", "competitionInfo", "competitionResults", "competitionRounds", "competitionSchedule", "competitionScrambles", "competitions", "countries", "exportMeta", "exportRanking", "exportVnStats", "exportWrHistory", "liveCompetition", "liveCompetitions", "liveRound", "nearby", "person", "psychSheet", "recentRecords", "recordDetail", "records", "regulations", "scrambleProgram", "search"]);
   });
 

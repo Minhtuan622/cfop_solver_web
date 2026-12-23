@@ -723,3 +723,12 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Đăng xuất rồi vào tài khoản khác trên cùng máy: web bỏ dữ liệu đã nhớ của người trước, không còn hiện kết quả của họ cho người sau. Nút đã chia sẻ cũng tính riêng từng tài khoản.
 - Mất kết nối cơ sở dữ liệu lúc nộp không còn bị báo thành "bạn đã nộp". Đã nộp ở máy khác thì trang hiện kết quả đó thay vì kẹt ở nút Nộp.
 - Phòng thi: hai máy cùng nộp một lượt thì máy sau nhận đúng câu "đã nộp".
+
+## Đợt 180 (22/12): người được mời vào phòng biết mình đang vào đâu
+
+- Người mở link mời khi đã đăng nhập thấy tên phòng, nội dung, thể thức, chủ phòng và số người thi. Phòng đã bắt đầu, đã đủ người hoặc đã kết thúc thì không còn nút "Tham gia thi".
+- Mã sai thì báo "Không tìm thấy phòng" và có lối nhập mã khác. Trước đây bấm "Tham gia thi" ở phòng sai mã hay đã kết thúc không hiện gì cả.
+- Người chưa đăng nhập thấy "Đăng nhập để vào phòng …" thay cho câu chung chung.
+- Ở sảnh, lỗi vào phòng và lỗi tạo phòng hiện ngay dưới form vừa bấm, không nằm khuất cuối trang.
+- Bỏ dòng "Đang cập nhật phòng" hiện rồi mất làm cả trang phòng nhảy lên xuống.
+- Câu báo "thời gian quá ngắn" chỉ luôn cách làm tiếp: chọn DNF rồi nộp.
