@@ -1,0 +1,3401 @@
+[
+ {
+  "name": "paper-vi-new-off-360x640",
+  "grid": 272,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-new-off-360x740",
+  "grid": 328,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-new-off-390x844",
+  "grid": 358,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-new-off-430x932",
+  "grid": 398,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-new-off-820x1180",
+  "grid": 772,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-new-off-1024x768",
+  "grid": 419,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-new-off-1180x820",
+  "grid": 499,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-new-off-1280x720",
+  "grid": 512,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-new-off-1280x800",
+  "grid": 550,
+  "tiles": 16,
+  "details": 9,
+  "bad": [
+   {
+    "title": "Bắt đầu học",
+    "over": 11,
+    "wide": 0,
+    "cut": 0
+   }
+  ]
+ },
+ {
+  "name": "paper-vi-new-off-1280x860",
+  "grid": 550,
+  "tiles": 16,
+  "details": 9,
+  "bad": [
+   {
+    "title": "Bắt đầu học",
+    "over": 11,
+    "wide": 0,
+    "cut": 0
+   }
+  ]
+ },
+ {
+  "name": "paper-vi-new-off-1366x768",
+  "grid": 560,
+  "tiles": 16,
+  "details": 9,
+  "bad": [
+   {
+    "title": "Bắt đầu học",
+    "over": 8,
+    "wide": 0,
+    "cut": 0
+   }
+  ]
+ },
+ {
+  "name": "paper-vi-new-off-1440x900",
+  "grid": 632,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-new-off-1600x900",
+  "grid": 692,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-new-off-1920x1080",
+  "grid": 714,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-new-off-844x390",
+  "grid": 230,
+  "tiles": 9,
+  "details": 0,
+  "bad": [
+   {
+    "title": "Bấm giờ",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Lộ trình",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Giải khối",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Hằng ngày",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Bắt đầu học",
+    "over": 18,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Thi đấu",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Kết quả",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Rubik ảo",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   }
+  ]
+ },
+ {
+  "name": "paper-vi-fast-off-360x640",
+  "grid": 272,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-fast-off-360x740",
+  "grid": 328,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-fast-off-390x844",
+  "grid": 358,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-fast-off-430x932",
+  "grid": 398,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-fast-off-820x1180",
+  "grid": 772,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-fast-off-1024x768",
+  "grid": 419,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-fast-off-1180x820",
+  "grid": 499,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-fast-off-1280x720",
+  "grid": 512,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-fast-off-1280x800",
+  "grid": 550,
+  "tiles": 16,
+  "details": 9,
+  "bad": [
+   {
+    "title": "Phân tích video",
+    "over": 11,
+    "wide": 0,
+    "cut": 0
+   }
+  ]
+ },
+ {
+  "name": "paper-vi-fast-off-1280x860",
+  "grid": 550,
+  "tiles": 16,
+  "details": 9,
+  "bad": [
+   {
+    "title": "Phân tích video",
+    "over": 11,
+    "wide": 0,
+    "cut": 0
+   }
+  ]
+ },
+ {
+  "name": "paper-vi-fast-off-1366x768",
+  "grid": 560,
+  "tiles": 16,
+  "details": 9,
+  "bad": [
+   {
+    "title": "Phân tích video",
+    "over": 8,
+    "wide": 0,
+    "cut": 0
+   }
+  ]
+ },
+ {
+  "name": "paper-vi-fast-off-1440x900",
+  "grid": 632,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-fast-off-1600x900",
+  "grid": 692,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-fast-off-1920x1080",
+  "grid": 714,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-fast-off-844x390",
+  "grid": 230,
+  "tiles": 9,
+  "details": 0,
+  "bad": [
+   {
+    "title": "Phân tích video",
+    "over": 12,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Lộ trình",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Giải khối",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Hằng ngày",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Luyện tiếp",
+    "over": 6,
+    "wide": 3,
+    "cut": 0
+   },
+   {
+    "title": "Thi đấu",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Kết quả",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Giải WCA",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   }
+  ]
+ },
+ {
+  "name": "paper-en-new-off-360x640",
+  "grid": 272,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-en-new-off-360x740",
+  "grid": 328,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-en-new-off-390x844",
+  "grid": 358,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-en-new-off-430x932",
+  "grid": 398,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-en-new-off-820x1180",
+  "grid": 772,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "paper-en-new-off-1024x768",
+  "grid": 419,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-en-new-off-1180x820",
+  "grid": 499,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-en-new-off-1280x720",
+  "grid": 512,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-en-new-off-1280x800",
+  "grid": 550,
+  "tiles": 16,
+  "details": 9,
+  "bad": [
+   {
+    "title": "Start learning",
+    "over": 11,
+    "wide": 0,
+    "cut": 22
+   },
+   {
+    "title": "Virtual cube",
+    "over": 11,
+    "wide": 0,
+    "cut": 0
+   }
+  ]
+ },
+ {
+  "name": "paper-en-new-off-1280x860",
+  "grid": 550,
+  "tiles": 16,
+  "details": 9,
+  "bad": [
+   {
+    "title": "Start learning",
+    "over": 11,
+    "wide": 0,
+    "cut": 22
+   },
+   {
+    "title": "Virtual cube",
+    "over": 11,
+    "wide": 0,
+    "cut": 0
+   }
+  ]
+ },
+ {
+  "name": "paper-en-new-off-1366x768",
+  "grid": 560,
+  "tiles": 16,
+  "details": 9,
+  "bad": [
+   {
+    "title": "Start learning",
+    "over": 8,
+    "wide": 0,
+    "cut": 22
+   },
+   {
+    "title": "Virtual cube",
+    "over": 8,
+    "wide": 0,
+    "cut": 0
+   }
+  ]
+ },
+ {
+  "name": "paper-en-new-off-1440x900",
+  "grid": 632,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "paper-en-new-off-1600x900",
+  "grid": 692,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "paper-en-new-off-1920x1080",
+  "grid": 714,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "paper-en-new-off-844x390",
+  "grid": 230,
+  "tiles": 9,
+  "details": 0,
+  "bad": [
+   {
+    "title": "Roadmap",
+    "over": -7,
+    "wide": 12,
+    "cut": 0
+   },
+   {
+    "title": "Start learning",
+    "over": 6,
+    "wide": 13,
+    "cut": 0
+   },
+   {
+    "title": "Review",
+    "over": -7,
+    "wide": 2,
+    "cut": 0
+   },
+   {
+    "title": "Rooms",
+    "over": -7,
+    "wide": 2,
+    "cut": 0
+   },
+   {
+    "title": "History",
+    "over": -7,
+    "wide": 4,
+    "cut": 0
+   },
+   {
+    "title": "Virtual cube",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   }
+  ]
+ },
+ {
+  "name": "paper-vi-new-noel-360x640",
+  "grid": 272,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-new-noel-360x740",
+  "grid": 272,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-new-noel-390x844",
+  "grid": 340,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-new-noel-430x932",
+  "grid": 398,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-new-noel-820x1180",
+  "grid": 772,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-new-noel-1024x768",
+  "grid": 419,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-new-noel-1180x820",
+  "grid": 492,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-new-noel-1280x720",
+  "grid": 392,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-new-noel-1280x800",
+  "grid": 472,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-new-noel-1280x860",
+  "grid": 532,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-new-noel-1366x768",
+  "grid": 440,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-new-noel-1440x900",
+  "grid": 572,
+  "tiles": 16,
+  "details": 9,
+  "bad": [
+   {
+    "title": "Bắt đầu học",
+    "over": 6,
+    "wide": 0,
+    "cut": 0
+   }
+  ]
+ },
+ {
+  "name": "paper-vi-new-noel-1600x900",
+  "grid": 572,
+  "tiles": 16,
+  "details": 9,
+  "bad": [
+   {
+    "title": "Bắt đầu học",
+    "over": 6,
+    "wide": 0,
+    "cut": 0
+   }
+  ]
+ },
+ {
+  "name": "paper-vi-new-noel-1920x1080",
+  "grid": 714,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "paper-vi-new-noel-844x390",
+  "grid": 110,
+  "tiles": 9,
+  "details": 0,
+  "bad": [
+   {
+    "title": "Bấm giờ",
+    "over": 15,
+    "wide": 10,
+    "cut": 0
+   },
+   {
+    "title": "Lộ trình",
+    "over": 15,
+    "wide": 10,
+    "cut": 0
+   },
+   {
+    "title": "Giải khối",
+    "over": 15,
+    "wide": 10,
+    "cut": 0
+   },
+   {
+    "title": "Hằng ngày",
+    "over": 15,
+    "wide": 12,
+    "cut": 0
+   },
+   {
+    "title": "Bắt đầu học",
+    "over": 23,
+    "wide": 9,
+    "cut": 0
+   },
+   {
+    "title": "Ôn tập",
+    "over": 15,
+    "wide": 8,
+    "cut": 0
+   },
+   {
+    "title": "Thi đấu",
+    "over": 15,
+    "wide": 9,
+    "cut": 0
+   },
+   {
+    "title": "Kết quả",
+    "over": 15,
+    "wide": 9,
+    "cut": 0
+   },
+   {
+    "title": "Rubik ảo",
+    "over": 15,
+    "wide": 12,
+    "cut": 0
+   }
+  ]
+ },
+ {
+  "name": "clean-vi-new-off-360x640",
+  "grid": 272,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-new-off-360x740",
+  "grid": 328,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-new-off-390x844",
+  "grid": 358,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-new-off-430x932",
+  "grid": 398,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-new-off-820x1180",
+  "grid": 772,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-new-off-1024x768",
+  "grid": 419,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-new-off-1180x820",
+  "grid": 499,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-new-off-1280x720",
+  "grid": 512,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-new-off-1280x800",
+  "grid": 550,
+  "tiles": 16,
+  "details": 9,
+  "bad": [
+   {
+    "title": "Bắt đầu học",
+    "over": 11,
+    "wide": 0,
+    "cut": 22
+   }
+  ]
+ },
+ {
+  "name": "clean-vi-new-off-1280x860",
+  "grid": 550,
+  "tiles": 16,
+  "details": 9,
+  "bad": [
+   {
+    "title": "Bắt đầu học",
+    "over": 11,
+    "wide": 0,
+    "cut": 22
+   }
+  ]
+ },
+ {
+  "name": "clean-vi-new-off-1366x768",
+  "grid": 560,
+  "tiles": 16,
+  "details": 9,
+  "bad": [
+   {
+    "title": "Bắt đầu học",
+    "over": 8,
+    "wide": 0,
+    "cut": 0
+   }
+  ]
+ },
+ {
+  "name": "clean-vi-new-off-1440x900",
+  "grid": 632,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-new-off-1600x900",
+  "grid": 692,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-new-off-1920x1080",
+  "grid": 714,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-new-off-844x390",
+  "grid": 230,
+  "tiles": 9,
+  "details": 0,
+  "bad": [
+   {
+    "title": "Bấm giờ",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Lộ trình",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Giải khối",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Hằng ngày",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Bắt đầu học",
+    "over": 18,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Thi đấu",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Kết quả",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Rubik ảo",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   }
+  ]
+ },
+ {
+  "name": "clean-vi-fast-off-360x640",
+  "grid": 272,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-fast-off-360x740",
+  "grid": 328,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-fast-off-390x844",
+  "grid": 358,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-fast-off-430x932",
+  "grid": 398,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-fast-off-820x1180",
+  "grid": 772,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-fast-off-1024x768",
+  "grid": 419,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-fast-off-1180x820",
+  "grid": 499,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-fast-off-1280x720",
+  "grid": 512,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-fast-off-1280x800",
+  "grid": 550,
+  "tiles": 16,
+  "details": 9,
+  "bad": [
+   {
+    "title": "Phân tích video",
+    "over": 11,
+    "wide": 0,
+    "cut": 0
+   }
+  ]
+ },
+ {
+  "name": "clean-vi-fast-off-1280x860",
+  "grid": 550,
+  "tiles": 16,
+  "details": 9,
+  "bad": [
+   {
+    "title": "Phân tích video",
+    "over": 11,
+    "wide": 0,
+    "cut": 0
+   }
+  ]
+ },
+ {
+  "name": "clean-vi-fast-off-1366x768",
+  "grid": 560,
+  "tiles": 16,
+  "details": 9,
+  "bad": [
+   {
+    "title": "Phân tích video",
+    "over": 8,
+    "wide": 0,
+    "cut": 0
+   }
+  ]
+ },
+ {
+  "name": "clean-vi-fast-off-1440x900",
+  "grid": 632,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-fast-off-1600x900",
+  "grid": 692,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-fast-off-1920x1080",
+  "grid": 714,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-fast-off-844x390",
+  "grid": 230,
+  "tiles": 9,
+  "details": 0,
+  "bad": [
+   {
+    "title": "Phân tích video",
+    "over": 12,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Lộ trình",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Giải khối",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Hằng ngày",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Luyện tiếp",
+    "over": 6,
+    "wide": 4,
+    "cut": 0
+   },
+   {
+    "title": "Thi đấu",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Kết quả",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Giải WCA",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   }
+  ]
+ },
+ {
+  "name": "clean-en-new-off-360x640",
+  "grid": 272,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-en-new-off-360x740",
+  "grid": 328,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-en-new-off-390x844",
+  "grid": 358,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-en-new-off-430x932",
+  "grid": 398,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-en-new-off-820x1180",
+  "grid": 772,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "clean-en-new-off-1024x768",
+  "grid": 419,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-en-new-off-1180x820",
+  "grid": 499,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-en-new-off-1280x720",
+  "grid": 512,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-en-new-off-1280x800",
+  "grid": 550,
+  "tiles": 16,
+  "details": 9,
+  "bad": [
+   {
+    "title": "Start learning",
+    "over": 11,
+    "wide": 0,
+    "cut": 22
+   },
+   {
+    "title": "Virtual cube",
+    "over": 11,
+    "wide": 0,
+    "cut": 0
+   }
+  ]
+ },
+ {
+  "name": "clean-en-new-off-1280x860",
+  "grid": 550,
+  "tiles": 16,
+  "details": 9,
+  "bad": [
+   {
+    "title": "Start learning",
+    "over": 11,
+    "wide": 0,
+    "cut": 22
+   },
+   {
+    "title": "Virtual cube",
+    "over": 11,
+    "wide": 0,
+    "cut": 0
+   }
+  ]
+ },
+ {
+  "name": "clean-en-new-off-1366x768",
+  "grid": 560,
+  "tiles": 16,
+  "details": 9,
+  "bad": [
+   {
+    "title": "Start learning",
+    "over": 8,
+    "wide": 0,
+    "cut": 22
+   },
+   {
+    "title": "Virtual cube",
+    "over": 8,
+    "wide": 0,
+    "cut": 0
+   }
+  ]
+ },
+ {
+  "name": "clean-en-new-off-1440x900",
+  "grid": 632,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "clean-en-new-off-1600x900",
+  "grid": 692,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "clean-en-new-off-1920x1080",
+  "grid": 714,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "clean-en-new-off-844x390",
+  "grid": 230,
+  "tiles": 9,
+  "details": 0,
+  "bad": [
+   {
+    "title": "Roadmap",
+    "over": -7,
+    "wide": 11,
+    "cut": 0
+   },
+   {
+    "title": "Start learning",
+    "over": 6,
+    "wide": 14,
+    "cut": 0
+   },
+   {
+    "title": "Review",
+    "over": -7,
+    "wide": 2,
+    "cut": 0
+   },
+   {
+    "title": "History",
+    "over": -7,
+    "wide": 2,
+    "cut": 0
+   },
+   {
+    "title": "Virtual cube",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   }
+  ]
+ },
+ {
+  "name": "clean-vi-new-noel-360x640",
+  "grid": 272,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-new-noel-360x740",
+  "grid": 272,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-new-noel-390x844",
+  "grid": 340,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-new-noel-430x932",
+  "grid": 398,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-new-noel-820x1180",
+  "grid": 772,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-new-noel-1024x768",
+  "grid": 419,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-new-noel-1180x820",
+  "grid": 492,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-new-noel-1280x720",
+  "grid": 392,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-new-noel-1280x800",
+  "grid": 472,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-new-noel-1280x860",
+  "grid": 532,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-new-noel-1366x768",
+  "grid": 440,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-new-noel-1440x900",
+  "grid": 572,
+  "tiles": 16,
+  "details": 9,
+  "bad": [
+   {
+    "title": "Bắt đầu học",
+    "over": 6,
+    "wide": 0,
+    "cut": 0
+   }
+  ]
+ },
+ {
+  "name": "clean-vi-new-noel-1600x900",
+  "grid": 572,
+  "tiles": 16,
+  "details": 9,
+  "bad": [
+   {
+    "title": "Bắt đầu học",
+    "over": 6,
+    "wide": 0,
+    "cut": 0
+   }
+  ]
+ },
+ {
+  "name": "clean-vi-new-noel-1920x1080",
+  "grid": 714,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "clean-vi-new-noel-844x390",
+  "grid": 110,
+  "tiles": 9,
+  "details": 0,
+  "bad": [
+   {
+    "title": "Bấm giờ",
+    "over": 15,
+    "wide": 10,
+    "cut": 0
+   },
+   {
+    "title": "Lộ trình",
+    "over": 15,
+    "wide": 10,
+    "cut": 0
+   },
+   {
+    "title": "Giải khối",
+    "over": 15,
+    "wide": 10,
+    "cut": 0
+   },
+   {
+    "title": "Hằng ngày",
+    "over": 15,
+    "wide": 12,
+    "cut": 0
+   },
+   {
+    "title": "Bắt đầu học",
+    "over": 23,
+    "wide": 9,
+    "cut": 0
+   },
+   {
+    "title": "Ôn tập",
+    "over": 15,
+    "wide": 8,
+    "cut": 0
+   },
+   {
+    "title": "Thi đấu",
+    "over": 15,
+    "wide": 9,
+    "cut": 0
+   },
+   {
+    "title": "Kết quả",
+    "over": 15,
+    "wide": 9,
+    "cut": 0
+   },
+   {
+    "title": "Rubik ảo",
+    "over": 15,
+    "wide": 12,
+    "cut": 0
+   }
+  ]
+ },
+ {
+  "name": "neon-vi-new-off-360x640",
+  "grid": 272,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-new-off-360x740",
+  "grid": 328,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-new-off-390x844",
+  "grid": 358,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-new-off-430x932",
+  "grid": 398,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-new-off-820x1180",
+  "grid": 772,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-new-off-1024x768",
+  "grid": 419,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-new-off-1180x820",
+  "grid": 499,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-new-off-1280x720",
+  "grid": 512,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-new-off-1280x800",
+  "grid": 550,
+  "tiles": 16,
+  "details": 9,
+  "bad": [
+   {
+    "title": "Bắt đầu học",
+    "over": 11,
+    "wide": 0,
+    "cut": 0
+   }
+  ]
+ },
+ {
+  "name": "neon-vi-new-off-1280x860",
+  "grid": 550,
+  "tiles": 16,
+  "details": 9,
+  "bad": [
+   {
+    "title": "Bắt đầu học",
+    "over": 11,
+    "wide": 0,
+    "cut": 0
+   }
+  ]
+ },
+ {
+  "name": "neon-vi-new-off-1366x768",
+  "grid": 560,
+  "tiles": 16,
+  "details": 9,
+  "bad": [
+   {
+    "title": "Bắt đầu học",
+    "over": 8,
+    "wide": 0,
+    "cut": 0
+   }
+  ]
+ },
+ {
+  "name": "neon-vi-new-off-1440x900",
+  "grid": 632,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-new-off-1600x900",
+  "grid": 692,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-new-off-1920x1080",
+  "grid": 714,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-new-off-844x390",
+  "grid": 230,
+  "tiles": 9,
+  "details": 0,
+  "bad": [
+   {
+    "title": "Bấm giờ",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Lộ trình",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Giải khối",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Hằng ngày",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Bắt đầu học",
+    "over": 18,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Thi đấu",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Kết quả",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Rubik ảo",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   }
+  ]
+ },
+ {
+  "name": "neon-vi-fast-off-360x640",
+  "grid": 272,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-fast-off-360x740",
+  "grid": 328,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-fast-off-390x844",
+  "grid": 358,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-fast-off-430x932",
+  "grid": 398,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-fast-off-820x1180",
+  "grid": 772,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-fast-off-1024x768",
+  "grid": 419,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-fast-off-1180x820",
+  "grid": 499,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-fast-off-1280x720",
+  "grid": 512,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-fast-off-1280x800",
+  "grid": 550,
+  "tiles": 16,
+  "details": 9,
+  "bad": [
+   {
+    "title": "Phân tích video",
+    "over": 11,
+    "wide": 0,
+    "cut": 0
+   }
+  ]
+ },
+ {
+  "name": "neon-vi-fast-off-1280x860",
+  "grid": 550,
+  "tiles": 16,
+  "details": 9,
+  "bad": [
+   {
+    "title": "Phân tích video",
+    "over": 11,
+    "wide": 0,
+    "cut": 0
+   }
+  ]
+ },
+ {
+  "name": "neon-vi-fast-off-1366x768",
+  "grid": 560,
+  "tiles": 16,
+  "details": 9,
+  "bad": [
+   {
+    "title": "Phân tích video",
+    "over": 8,
+    "wide": 0,
+    "cut": 0
+   }
+  ]
+ },
+ {
+  "name": "neon-vi-fast-off-1440x900",
+  "grid": 632,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-fast-off-1600x900",
+  "grid": 692,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-fast-off-1920x1080",
+  "grid": 714,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-fast-off-844x390",
+  "grid": 230,
+  "tiles": 9,
+  "details": 0,
+  "bad": [
+   {
+    "title": "Phân tích video",
+    "over": 12,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Lộ trình",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Giải khối",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Hằng ngày",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Luyện tiếp",
+    "over": 6,
+    "wide": 3,
+    "cut": 0
+   },
+   {
+    "title": "Thi đấu",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Kết quả",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Giải WCA",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   }
+  ]
+ },
+ {
+  "name": "neon-en-new-off-360x640",
+  "grid": 272,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-en-new-off-360x740",
+  "grid": 328,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-en-new-off-390x844",
+  "grid": 358,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-en-new-off-430x932",
+  "grid": 398,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-en-new-off-820x1180",
+  "grid": 772,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "neon-en-new-off-1024x768",
+  "grid": 419,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-en-new-off-1180x820",
+  "grid": 499,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-en-new-off-1280x720",
+  "grid": 512,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-en-new-off-1280x800",
+  "grid": 550,
+  "tiles": 16,
+  "details": 9,
+  "bad": [
+   {
+    "title": "Start learning",
+    "over": 11,
+    "wide": 0,
+    "cut": 22
+   },
+   {
+    "title": "Virtual cube",
+    "over": 11,
+    "wide": 0,
+    "cut": 0
+   }
+  ]
+ },
+ {
+  "name": "neon-en-new-off-1280x860",
+  "grid": 550,
+  "tiles": 16,
+  "details": 9,
+  "bad": [
+   {
+    "title": "Start learning",
+    "over": 11,
+    "wide": 0,
+    "cut": 22
+   },
+   {
+    "title": "Virtual cube",
+    "over": 11,
+    "wide": 0,
+    "cut": 0
+   }
+  ]
+ },
+ {
+  "name": "neon-en-new-off-1366x768",
+  "grid": 560,
+  "tiles": 16,
+  "details": 9,
+  "bad": [
+   {
+    "title": "Start learning",
+    "over": 8,
+    "wide": 0,
+    "cut": 22
+   },
+   {
+    "title": "Virtual cube",
+    "over": 8,
+    "wide": 0,
+    "cut": 0
+   }
+  ]
+ },
+ {
+  "name": "neon-en-new-off-1440x900",
+  "grid": 632,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "neon-en-new-off-1600x900",
+  "grid": 692,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "neon-en-new-off-1920x1080",
+  "grid": 714,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "neon-en-new-off-844x390",
+  "grid": 230,
+  "tiles": 9,
+  "details": 0,
+  "bad": [
+   {
+    "title": "Roadmap",
+    "over": -7,
+    "wide": 11,
+    "cut": 0
+   },
+   {
+    "title": "Start learning",
+    "over": 6,
+    "wide": 12,
+    "cut": 0
+   },
+   {
+    "title": "History",
+    "over": -7,
+    "wide": 2,
+    "cut": 0
+   },
+   {
+    "title": "Virtual cube",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   }
+  ]
+ },
+ {
+  "name": "neon-vi-new-noel-360x640",
+  "grid": 272,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-new-noel-360x740",
+  "grid": 272,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-new-noel-390x844",
+  "grid": 340,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-new-noel-430x932",
+  "grid": 398,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-new-noel-820x1180",
+  "grid": 772,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-new-noel-1024x768",
+  "grid": 419,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-new-noel-1180x820",
+  "grid": 492,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-new-noel-1280x720",
+  "grid": 392,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-new-noel-1280x800",
+  "grid": 472,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-new-noel-1280x860",
+  "grid": 532,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-new-noel-1366x768",
+  "grid": 440,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-new-noel-1440x900",
+  "grid": 572,
+  "tiles": 16,
+  "details": 9,
+  "bad": [
+   {
+    "title": "Bắt đầu học",
+    "over": 6,
+    "wide": 0,
+    "cut": 0
+   }
+  ]
+ },
+ {
+  "name": "neon-vi-new-noel-1600x900",
+  "grid": 572,
+  "tiles": 16,
+  "details": 9,
+  "bad": [
+   {
+    "title": "Bắt đầu học",
+    "over": 6,
+    "wide": 0,
+    "cut": 0
+   }
+  ]
+ },
+ {
+  "name": "neon-vi-new-noel-1920x1080",
+  "grid": 714,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "neon-vi-new-noel-844x390",
+  "grid": 110,
+  "tiles": 9,
+  "details": 0,
+  "bad": [
+   {
+    "title": "Bấm giờ",
+    "over": 15,
+    "wide": 10,
+    "cut": 0
+   },
+   {
+    "title": "Lộ trình",
+    "over": 15,
+    "wide": 10,
+    "cut": 0
+   },
+   {
+    "title": "Giải khối",
+    "over": 15,
+    "wide": 9,
+    "cut": 0
+   },
+   {
+    "title": "Hằng ngày",
+    "over": 15,
+    "wide": 12,
+    "cut": 0
+   },
+   {
+    "title": "Bắt đầu học",
+    "over": 23,
+    "wide": 9,
+    "cut": 0
+   },
+   {
+    "title": "Ôn tập",
+    "over": 15,
+    "wide": 8,
+    "cut": 0
+   },
+   {
+    "title": "Thi đấu",
+    "over": 15,
+    "wide": 9,
+    "cut": 0
+   },
+   {
+    "title": "Kết quả",
+    "over": 15,
+    "wide": 9,
+    "cut": 0
+   },
+   {
+    "title": "Rubik ảo",
+    "over": 15,
+    "wide": 11,
+    "cut": 0
+   }
+  ]
+ },
+ {
+  "name": "candy-vi-new-off-360x640",
+  "grid": 272,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-new-off-360x740",
+  "grid": 328,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-new-off-390x844",
+  "grid": 358,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-new-off-430x932",
+  "grid": 398,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-new-off-820x1180",
+  "grid": 772,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-new-off-1024x768",
+  "grid": 419,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-new-off-1180x820",
+  "grid": 499,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-new-off-1280x720",
+  "grid": 512,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-new-off-1280x800",
+  "grid": 550,
+  "tiles": 16,
+  "details": 9,
+  "bad": [
+   {
+    "title": "Bắt đầu học",
+    "over": 11,
+    "wide": 0,
+    "cut": 0
+   }
+  ]
+ },
+ {
+  "name": "candy-vi-new-off-1280x860",
+  "grid": 550,
+  "tiles": 16,
+  "details": 9,
+  "bad": [
+   {
+    "title": "Bắt đầu học",
+    "over": 11,
+    "wide": 0,
+    "cut": 0
+   }
+  ]
+ },
+ {
+  "name": "candy-vi-new-off-1366x768",
+  "grid": 560,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-new-off-1440x900",
+  "grid": 632,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-new-off-1600x900",
+  "grid": 692,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-new-off-1920x1080",
+  "grid": 714,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-new-off-844x390",
+  "grid": 230,
+  "tiles": 9,
+  "details": 0,
+  "bad": [
+   {
+    "title": "Bấm giờ",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Lộ trình",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Giải khối",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Hằng ngày",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Bắt đầu học",
+    "over": 18,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Thi đấu",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Kết quả",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Rubik ảo",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   }
+  ]
+ },
+ {
+  "name": "candy-vi-fast-off-360x640",
+  "grid": 272,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-fast-off-360x740",
+  "grid": 328,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-fast-off-390x844",
+  "grid": 358,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-fast-off-430x932",
+  "grid": 398,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-fast-off-820x1180",
+  "grid": 772,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-fast-off-1024x768",
+  "grid": 419,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-fast-off-1180x820",
+  "grid": 499,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-fast-off-1280x720",
+  "grid": 512,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-fast-off-1280x800",
+  "grid": 550,
+  "tiles": 16,
+  "details": 9,
+  "bad": [
+   {
+    "title": "Phân tích video",
+    "over": 11,
+    "wide": 0,
+    "cut": 0
+   }
+  ]
+ },
+ {
+  "name": "candy-vi-fast-off-1280x860",
+  "grid": 550,
+  "tiles": 16,
+  "details": 9,
+  "bad": [
+   {
+    "title": "Phân tích video",
+    "over": 11,
+    "wide": 0,
+    "cut": 0
+   }
+  ]
+ },
+ {
+  "name": "candy-vi-fast-off-1366x768",
+  "grid": 560,
+  "tiles": 16,
+  "details": 9,
+  "bad": [
+   {
+    "title": "Phân tích video",
+    "over": 8,
+    "wide": 0,
+    "cut": 0
+   }
+  ]
+ },
+ {
+  "name": "candy-vi-fast-off-1440x900",
+  "grid": 632,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-fast-off-1600x900",
+  "grid": 692,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-fast-off-1920x1080",
+  "grid": 714,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-fast-off-844x390",
+  "grid": 230,
+  "tiles": 9,
+  "details": 0,
+  "bad": [
+   {
+    "title": "Phân tích video",
+    "over": 12,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Lộ trình",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Giải khối",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Hằng ngày",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Luyện tiếp",
+    "over": 6,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Thi đấu",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Kết quả",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Giải WCA",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   }
+  ]
+ },
+ {
+  "name": "candy-en-new-off-360x640",
+  "grid": 272,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-en-new-off-360x740",
+  "grid": 328,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-en-new-off-390x844",
+  "grid": 358,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-en-new-off-430x932",
+  "grid": 398,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-en-new-off-820x1180",
+  "grid": 772,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "candy-en-new-off-1024x768",
+  "grid": 419,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-en-new-off-1180x820",
+  "grid": 499,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-en-new-off-1280x720",
+  "grid": 512,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-en-new-off-1280x800",
+  "grid": 550,
+  "tiles": 16,
+  "details": 9,
+  "bad": [
+   {
+    "title": "Start learning",
+    "over": 11,
+    "wide": 0,
+    "cut": 22
+   },
+   {
+    "title": "Virtual cube",
+    "over": 11,
+    "wide": 0,
+    "cut": 0
+   }
+  ]
+ },
+ {
+  "name": "candy-en-new-off-1280x860",
+  "grid": 550,
+  "tiles": 16,
+  "details": 9,
+  "bad": [
+   {
+    "title": "Start learning",
+    "over": 11,
+    "wide": 0,
+    "cut": 22
+   },
+   {
+    "title": "Virtual cube",
+    "over": 11,
+    "wide": 0,
+    "cut": 0
+   }
+  ]
+ },
+ {
+  "name": "candy-en-new-off-1366x768",
+  "grid": 560,
+  "tiles": 16,
+  "details": 9,
+  "bad": [
+   {
+    "title": "Start learning",
+    "over": 8,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Virtual cube",
+    "over": 8,
+    "wide": 0,
+    "cut": 0
+   }
+  ]
+ },
+ {
+  "name": "candy-en-new-off-1440x900",
+  "grid": 632,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "candy-en-new-off-1600x900",
+  "grid": 692,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "candy-en-new-off-1920x1080",
+  "grid": 714,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "candy-en-new-off-844x390",
+  "grid": 230,
+  "tiles": 9,
+  "details": 0,
+  "bad": [
+   {
+    "title": "Roadmap",
+    "over": -7,
+    "wide": 10,
+    "cut": 0
+   },
+   {
+    "title": "Start learning",
+    "over": 6,
+    "wide": 11,
+    "cut": 0
+   },
+   {
+    "title": "Virtual cube",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   }
+  ]
+ },
+ {
+  "name": "candy-vi-new-noel-360x640",
+  "grid": 272,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-new-noel-360x740",
+  "grid": 272,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-new-noel-390x844",
+  "grid": 340,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-new-noel-430x932",
+  "grid": 398,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-new-noel-820x1180",
+  "grid": 772,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-new-noel-1024x768",
+  "grid": 419,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-new-noel-1180x820",
+  "grid": 492,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-new-noel-1280x720",
+  "grid": 392,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-new-noel-1280x800",
+  "grid": 472,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-new-noel-1280x860",
+  "grid": 532,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-new-noel-1366x768",
+  "grid": 440,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-new-noel-1440x900",
+  "grid": 572,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-new-noel-1600x900",
+  "grid": 572,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-new-noel-1920x1080",
+  "grid": 714,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "candy-vi-new-noel-844x390",
+  "grid": 110,
+  "tiles": 9,
+  "details": 0,
+  "bad": [
+   {
+    "title": "Bấm giờ",
+    "over": 15,
+    "wide": 9,
+    "cut": 0
+   },
+   {
+    "title": "Lộ trình",
+    "over": 15,
+    "wide": 10,
+    "cut": 0
+   },
+   {
+    "title": "Giải khối",
+    "over": 15,
+    "wide": 9,
+    "cut": 0
+   },
+   {
+    "title": "Hằng ngày",
+    "over": 15,
+    "wide": 11,
+    "cut": 0
+   },
+   {
+    "title": "Bắt đầu học",
+    "over": 23,
+    "wide": 9,
+    "cut": 0
+   },
+   {
+    "title": "Ôn tập",
+    "over": 15,
+    "wide": 7,
+    "cut": 0
+   },
+   {
+    "title": "Thi đấu",
+    "over": 15,
+    "wide": 8,
+    "cut": 0
+   },
+   {
+    "title": "Kết quả",
+    "over": 15,
+    "wide": 8,
+    "cut": 0
+   },
+   {
+    "title": "Rubik ảo",
+    "over": 15,
+    "wide": 11,
+    "cut": 0
+   }
+  ]
+ },
+ {
+  "name": "stackmat-vi-new-off-360x640",
+  "grid": 272,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-new-off-360x740",
+  "grid": 328,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-new-off-390x844",
+  "grid": 358,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-new-off-430x932",
+  "grid": 398,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-new-off-820x1180",
+  "grid": 772,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-new-off-1024x768",
+  "grid": 419,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-new-off-1180x820",
+  "grid": 499,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-new-off-1280x720",
+  "grid": 512,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-new-off-1280x800",
+  "grid": 550,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-new-off-1280x860",
+  "grid": 550,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-new-off-1366x768",
+  "grid": 560,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-new-off-1440x900",
+  "grid": 632,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-new-off-1600x900",
+  "grid": 692,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-new-off-1920x1080",
+  "grid": 714,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-new-off-844x390",
+  "grid": 230,
+  "tiles": 9,
+  "details": 0,
+  "bad": [
+   {
+    "title": "Bấm giờ",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Lộ trình",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Giải khối",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Hằng ngày",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Bắt đầu học",
+    "over": 18,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Ôn tập",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Thi đấu",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Kết quả",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Rubik ảo",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   }
+  ]
+ },
+ {
+  "name": "stackmat-vi-fast-off-360x640",
+  "grid": 272,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-fast-off-360x740",
+  "grid": 328,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-fast-off-390x844",
+  "grid": 358,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-fast-off-430x932",
+  "grid": 398,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-fast-off-820x1180",
+  "grid": 772,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-fast-off-1024x768",
+  "grid": 419,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-fast-off-1180x820",
+  "grid": 499,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-fast-off-1280x720",
+  "grid": 512,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-fast-off-1280x800",
+  "grid": 550,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-fast-off-1280x860",
+  "grid": 550,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-fast-off-1366x768",
+  "grid": 560,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-fast-off-1440x900",
+  "grid": 632,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-fast-off-1600x900",
+  "grid": 692,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-fast-off-1920x1080",
+  "grid": 714,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-fast-off-844x390",
+  "grid": 230,
+  "tiles": 9,
+  "details": 0,
+  "bad": [
+   {
+    "title": "Phân tích video",
+    "over": 12,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Lộ trình",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Giải khối",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Hằng ngày",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Luyện tiếp",
+    "over": 6,
+    "wide": 5,
+    "cut": 0
+   },
+   {
+    "title": "Ôn tập",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Thi đấu",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Kết quả",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   },
+   {
+    "title": "Giải WCA",
+    "over": 2,
+    "wide": 0,
+    "cut": 0
+   }
+  ]
+ },
+ {
+  "name": "stackmat-en-new-off-360x640",
+  "grid": 272,
+  "tiles": 9,
+  "details": 0,
+  "bad": [
+   {
+    "title": "Start learning",
+    "over": -11,
+    "wide": 8,
+    "cut": 0
+   }
+  ]
+ },
+ {
+  "name": "stackmat-en-new-off-360x740",
+  "grid": 328,
+  "tiles": 9,
+  "details": 0,
+  "bad": [
+   {
+    "title": "Start learning",
+    "over": -24,
+    "wide": 4,
+    "cut": 0
+   }
+  ]
+ },
+ {
+  "name": "stackmat-en-new-off-390x844",
+  "grid": 358,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-en-new-off-430x932",
+  "grid": 398,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-en-new-off-820x1180",
+  "grid": 772,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "stackmat-en-new-off-1024x768",
+  "grid": 419,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-en-new-off-1180x820",
+  "grid": 499,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-en-new-off-1280x720",
+  "grid": 512,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-en-new-off-1280x800",
+  "grid": 550,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-en-new-off-1280x860",
+  "grid": 550,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-en-new-off-1366x768",
+  "grid": 560,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-en-new-off-1440x900",
+  "grid": 632,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-en-new-off-1600x900",
+  "grid": 692,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "stackmat-en-new-off-1920x1080",
+  "grid": 714,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "stackmat-en-new-off-844x390",
+  "grid": 230,
+  "tiles": 9,
+  "details": 0,
+  "bad": [
+   {
+    "title": "Roadmap",
+    "over": -7,
+    "wide": 11,
+    "cut": 0
+   },
+   {
+    "title": "Solver",
+    "over": -7,
+    "wide": 6,
+    "cut": 0
+   },
+   {
+    "title": "Start learning",
+    "over": 6,
+    "wide": 25,
+    "cut": 0
+   },
+   {
+    "title": "Review",
+    "over": -7,
+    "wide": 6,
+    "cut": 0
+   },
+   {
+    "title": "History",
+    "over": -7,
+    "wide": 11,
+    "cut": 0
+   },
+   {
+    "title": "Virtual cube",
+    "over": 2,
+    "wide": 11,
+    "cut": 0
+   }
+  ]
+ },
+ {
+  "name": "stackmat-vi-new-noel-360x640",
+  "grid": 272,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-new-noel-360x740",
+  "grid": 272,
+  "tiles": 9,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-new-noel-390x844",
+  "grid": 340,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-new-noel-430x932",
+  "grid": 398,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-new-noel-820x1180",
+  "grid": 772,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-new-noel-1024x768",
+  "grid": 419,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-new-noel-1180x820",
+  "grid": 492,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-new-noel-1280x720",
+  "grid": 392,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-new-noel-1280x800",
+  "grid": 472,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-new-noel-1280x860",
+  "grid": 532,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-new-noel-1366x768",
+  "grid": 440,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-new-noel-1440x900",
+  "grid": 572,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-new-noel-1600x900",
+  "grid": 572,
+  "tiles": 16,
+  "details": 0,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-new-noel-1920x1080",
+  "grid": 714,
+  "tiles": 16,
+  "details": 9,
+  "bad": []
+ },
+ {
+  "name": "stackmat-vi-new-noel-844x390",
+  "grid": 110,
+  "tiles": 9,
+  "details": 0,
+  "bad": [
+   {
+    "title": "Bấm giờ",
+    "over": 15,
+    "wide": 9,
+    "cut": 0
+   },
+   {
+    "title": "Lộ trình",
+    "over": 15,
+    "wide": 14,
+    "cut": 0
+   },
+   {
+    "title": "Giải khối",
+    "over": 15,
+    "wide": 12,
+    "cut": 0
+   },
+   {
+    "title": "Hằng ngày",
+    "over": 15,
+    "wide": 12,
+    "cut": 0
+   },
+   {
+    "title": "Bắt đầu học",
+    "over": 23,
+    "wide": 9,
+    "cut": 0
+   },
+   {
+    "title": "Ôn tập",
+    "over": 15,
+    "wide": 9,
+    "cut": 0
+   },
+   {
+    "title": "Thi đấu",
+    "over": 15,
+    "wide": 9,
+    "cut": 0
+   },
+   {
+    "title": "Kết quả",
+    "over": 15,
+    "wide": 9,
+    "cut": 0
+   },
+   {
+    "title": "Rubik ảo",
+    "over": 15,
+    "wide": 14,
+    "cut": 0
+   }
+  ]
+ }
+]
