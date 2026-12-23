@@ -1,10 +1,9 @@
 import { formatDate, localeOf } from "@/lib/locale";
-import { Sparkles, TimerReset } from "@/components/ui/Icon";
+import { TimerReset } from "@/components/ui/Icon";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { WeeklyReviewDay } from "../lib/lastLayerStudy";
 import { Button } from "@/components/ui/Button";
 import { Select } from "@/components/ui/Select";
-import { IconButton } from "@/components/ui/StudioUI";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
 import { useMediaQuery } from "@/lib/useMediaQuery";
@@ -17,8 +16,6 @@ export type StudySchedulePanelProps = {
   totalDue: number;
   weakCaseCount: number;
   onReviewWeakest: () => void;
-  celebration: boolean;
-  onDismissCelebration: () => void;
   dailyGoal: number;
   onDailyGoalChange: (goal: number) => void;
   /** Tên case theo khoá; null nếu case không thuộc bộ đang mở. */
@@ -31,8 +28,6 @@ export function StudySchedulePanel({
   totalDue,
   weakCaseCount,
   onReviewWeakest,
-  celebration,
-  onDismissCelebration,
   dailyGoal,
   onDailyGoalChange,
   caseName,
@@ -171,19 +166,6 @@ export function StudySchedulePanel({
             ))}
           </Select>
         </div>
-
-        {celebration ? (
-          <div className="mt-4 flex items-center gap-2 rounded-panel bg-success-soft px-4 py-3 text-sm text-ink lg:col-span-2 lg:mt-0">
-            <Sparkles className="text-base text-success" />
-            <span className="grow">{t("study.goalComplete")}</span>
-            <IconButton
-              className="ml-auto h-8 w-8 shrink-0 text-muted hover:bg-surface-3 hover:text-ink"
-              label={t("study.dismiss")}
-              icon={"✕"}
-              onClick={onDismissCelebration}
-            />
-          </div>
-        ) : null}
 
         {weakCaseCount ? (
           <div className="mt-6 lg:col-start-2 lg:row-start-1 lg:mt-0">

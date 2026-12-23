@@ -13,6 +13,7 @@ export function FiveByFiveL2ECasePanel(props: FiveByFiveL2ECasePanelProps) {
     <PuzzleCasePanel
       {...props}
       caseLabel={t("l2e.caseLabel")}
+      diagramLane="fiveByFiveL2E"
       eventId="555"
       puzzle="5x5x5"
       scrambleOf={fiveByFiveL2EScrambleOf}

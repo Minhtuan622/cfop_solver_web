@@ -7,7 +7,8 @@ import {
   type CasePracticeProps,
 } from "@/features/case-study";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { Button } from "@/components/ui/Button";
+import { PreviewViewToggle } from "@/features/puzzle-3d/components/PreviewViewToggle";
+import { STACKED_STUDY_QUERY, useMediaQuery } from "@/lib/useMediaQuery";
 import type { TwoByTwoCatalogCase } from "../lib/twoByTwoCatalog";
 
 export type TwoByTwoCasePanelProps = CasePracticeProps<TwoByTwoCatalogCase> & {
@@ -24,7 +25,12 @@ export function TwoByTwoCasePanel({
 }: TwoByTwoCasePanelProps) {
   const { t } = useLanguage();
   const { activeCase } = practice;
+  const stacked = useMediaQuery(STACKED_STUDY_QUERY);
   if (!activeCase) return <CasePracticeEmpty />;
+
+  const diagram = <CaseDiagramImage state={activeCase.state} caseId={activeCase.id} family={activeCase.family} label={activeCase.id} />;
+  // Một cột, xem 2D: hình nhỏ cạnh tên, nút 3D/2D xuống dưới đồng hồ, giống 3×3.
+  const small = stacked && view === "2d";
 
   return (
     <CasePracticePanel
@@ -32,48 +38,27 @@ export function TwoByTwoCasePanel({
       activeCase={activeCase}
       caseLabel={t("twoByTwo.caseLabel")}
       caseScramble={{ eventId: "222", scramble: invertAlgorithm(activeCase.algorithm) }}
-      toolbarStart={
-        <div
-          className="inline-flex flex-wrap items-center gap-1 text-xs"
-          role="group"
-          aria-label={t("study.viewLabel")}
-        >
-          <Button
-            type="button"
-            variant={view === "2d" ? "selected" : "secondary"}
-            size="plain"
-            className="px-4 py-2 text-sm"
-            aria-pressed={view === "2d"}
-            onClick={() => onViewChange("2d")}
-          >
-            2D
-          </Button>
-          <Button
-            type="button"
-            variant={view === "3d" ? "selected" : "secondary"}
-            size="plain"
-            className="px-4 py-2 text-sm"
-            aria-pressed={view === "3d"}
-            onClick={() => onViewChange("3d")}
-          >
-            3D
-          </Button>
+      thumbnail={small ? diagram : undefined}
+      previewFooter={small ? <PreviewViewToggle className="mt-0" value={view} onChange={onViewChange} language={language} /> : undefined}
+      preview={small ? null :
+        <div className="flex flex-col max-md:flex-row max-md:items-center max-md:gap-2">
+          {view === "2d" ? (
+            <div className="min-w-0 flex-1 rounded-xl bg-surface-2 p-4 text-center">
+              {diagram}
+            </div>
+          ) : (
+            <LazyPuzzlePreview
+              frameClassName="relative min-w-0 flex-1 overflow-hidden rounded-xl bg-surface-2 max-sm:h-36"
+              eventId="222"
+              puzzle="2x2x2"
+              scramble={invertAlgorithm(activeCase.algorithm)}
+              language={language}
+              loadingLabel={t("twoByTwo.loading3d")}
+              only3d
+            />
+          )}
+          <PreviewViewToggle value={view} onChange={onViewChange} language={language} sideOnPhone />
         </div>
-      }
-      preview={
-        view === "2d" ? (
-          <div className="rounded-xl bg-surface-2 p-4 text-center">
-            <CaseDiagramImage state={activeCase.state} caseId={activeCase.id} family={activeCase.family} label={activeCase.id} />
-          </div>
-        ) : (
-          <LazyPuzzlePreview
-            eventId="222"
-            puzzle="2x2x2"
-            scramble={invertAlgorithm(activeCase.algorithm)}
-            language={language}
-            loadingLabel={t("twoByTwo.loading3d")}
-          />
-        )
       }
     />
   );

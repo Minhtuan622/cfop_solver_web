@@ -13,6 +13,7 @@ export function PyraminxCasePanel(props: PyraminxCasePanelProps) {
     <PuzzleCasePanel
       {...props}
       caseLabel={t("pyraminx.caseLabel")}
+      diagramLane="pyraminx"
       eventId="pyram"
       puzzle="pyraminx"
       scrambleOf={invertPyraminxAlgorithm}
