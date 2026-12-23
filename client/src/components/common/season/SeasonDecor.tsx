@@ -5,21 +5,21 @@ import { Sheet } from "@/components/ui/Sheet";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { upcomingYear, type Season } from "@/lib/season";
 import { useMediaQuery } from "@/lib/useMediaQuery";
-import { BulbPiece, FlagPiece, FlowerPiece, HeartPiece, LanternPiece, PennantPiece, SpookyPiece, StarPiece } from "./garlands";
+import { BulbPiece, FlagPiece, FlowerPiece, HeartPiece, LanternPiece, PennantPiece, SpookyPiece, StarPiece, TetLovePiece } from "./garlands";
 import { Bats, Ghost, Pumpkin } from "./HalloweenArt";
 import { Bouquet, HeartBalloons, LoveLetter, TeddyBear } from "./LoveArt";
 import { BookStack, Blackboard } from "./TeacherArt";
 import { CarpLantern, Dove, Lotus, Mooncakes, MoonRabbit, NationalFlag, StarLantern } from "./VietnamArt";
 import { Balloons, MidnightClock, YearSign } from "./NewYearArt";
 import { Gifts, PineTree, Santa, Sleigh, Snowman } from "./NoelArt";
-import { Firework, FlowerTree, Goat, TetTreats } from "./TetArt";
+import { Firework, FlowerTree, Goat, HeartLantern, TetTreats } from "./TetArt";
 import "@/styles/season.css";
 
 type Theme = {
   /** Một nhịp của dây treo trên đầu trang. */
   garland: (props: { index: number }) => ReactNode;
   /** Thứ rơi nhẹ trên trang. */
-  fall: "flake" | "petal" | "confetti" | "heart" | "blossom" | "star" | "leaf";
+  fall: "flake" | "petal" | "petalheart" | "confetti" | "heart" | "blossom" | "star" | "leaf";
   /** Màu dải nền dưới chân khung cảnh. */
   ground: "snow" | "red" | "gold" | "pink" | "green" | "night";
   /** Thứ bay ngang hoặc nổ trên trời. */
@@ -95,6 +95,26 @@ const THEMES: Record<Season, Theme> = {
         <Firework className="absolute right-0 -top-2 size-7 sm:size-10" delay="1.6s" tone="gold" />
         {/* 2027 là năm Đinh Mùi nên có dê. */}
         {year === 2027 ? <Goat className="h-5/6 w-auto" /> : <TetTreats className="h-1/2 w-auto" />}
+        <FlowerTree kind="dao" className="h-full w-auto max-[23rem]:hidden" />
+      </>
+    ),
+  },
+  tetvalentine: {
+    garland: TetLovePiece,
+    fall: "petalheart",
+    ground: "red",
+    left: () => (
+      <>
+        <FlowerTree kind="mai" className="h-full w-auto" />
+        <HeartLantern className="h-full w-auto" />
+        <LoveLetter className="h-2/5 w-auto max-sm:hidden" />
+      </>
+    ),
+    right: year => (
+      <>
+        <Firework className="absolute -left-8 top-0 size-8 sm:-left-14 sm:size-12" delay="0s" tone="pink" />
+        <Firework className="absolute right-0 -top-2 size-7 sm:size-10" delay="1.6s" tone="gold" />
+        {year === 2027 ? <Goat heart className="h-5/6 w-auto" /> : <TeddyBear className="h-5/6 w-auto" />}
         <FlowerTree kind="dao" className="h-full w-auto max-[23rem]:hidden" />
       </>
     ),

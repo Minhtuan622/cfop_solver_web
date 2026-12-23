@@ -49,6 +49,29 @@ export function LanternPiece({ index }: { index: number }) {
   );
 }
 
+/** Tết trùng Valentine: đèn lồng hình tim xen với hoa mai, hoa đào. */
+export function TetLovePiece({ index }: { index: number }) {
+  return (
+    <svg viewBox="0 0 40 20">
+      <Wire sag={6} />
+      {index % 2 === 0 ? (
+        <g className="season-sway" style={{ animationDelay: `${(index % 4) * 0.5}s` }}>
+          <rect x="17" y="3" width="6" height="2.5" className="season-fill-gold" />
+          <path d={heartPath(20, 11.5, 6.5)} className={index % 4 === 0 ? "season-fill-red" : "season-fill-pink"} />
+          <path d="M20 17.5 V20" strokeWidth="1.2" className="season-line season-line-gold" />
+        </g>
+      ) : (
+        <g>
+          {[0, 72, 144, 216, 288].map(angle => (
+            <circle key={angle} cx="20" cy="4.8" r="2.4" transform={`rotate(${angle} 20 8)`} className={index % 4 === 1 ? "season-fill-mai" : "season-fill-pink"} />
+          ))}
+          <circle cx="20" cy="8" r="1.5" className="season-fill-carrot" />
+        </g>
+      )}
+    </svg>
+  );
+}
+
 /** Năm mới: dây cờ tam giác nhiều màu. */
 export function PennantPiece({ index }: { index: number }) {
   return (

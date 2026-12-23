@@ -190,6 +190,7 @@ export const settingsWords: Dictionary = {
   "settings.season.noel": ["Giáng sinh", "Christmas"],
   "settings.season.newyear": ["Tết Dương lịch", "New Year"],
   "settings.season.tet": ["Tết", "Lunar New Year"],
+  "settings.season.tetvalentine": ["Tết trùng Valentine", "Lunar New Year + Valentine's"],
   "settings.season.valentine": ["Valentine 14/2", "Valentine's Day"],
   "settings.season.womensday": ["Quốc tế Phụ nữ 8/3", "Women's Day"],
   "settings.season.reunification": ["30/4 và 1/5", "Reunification Day"],
@@ -220,6 +221,10 @@ export const settingsWords: Dictionary = {
   "season.about.tet": [
     "Tết Nguyên Đán là năm mới âm lịch, lễ lớn nhất ở Việt Nam. Mọi người về nhà sum họp, chúc may mắn và trang trí hoa mai, hoa đào.",
     "Lunar New Year, or Tet, is Vietnam's biggest holiday. Families reunite, wish each other luck and decorate with apricot and peach blossoms.",
+  ],
+  "season.about.tetvalentine": [
+    "Có năm Valentine (14/2) rơi đúng mùa Tết Nguyên Đán, vừa đón năm mới âm lịch vừa là dịp tặng hoa, tặng quà cho người thương.",
+    "Some years Valentine's Day (14 February) falls during Lunar New Year, a time both to welcome the new year and to celebrate love.",
   ],
   "season.about.valentine": [
     "Valentine (14/2) là ngày của những người yêu nhau, thường tặng hoa, sô-cô-la và thiệp.",
@@ -260,6 +265,7 @@ export const settingsWords: Dictionary = {
   "season.greeting.noel": ["Giáng sinh an lành", "Merry Christmas"],
   "season.greeting.newyear": ["Chào năm mới {year}", "Hello {year}"],
   "season.greeting.tet": ["Chúc mừng năm mới", "Happy New Year"],
+  "season.greeting.tetvalentine": ["Tết yêu thương", "Happy Tet, with love"],
   "season.greeting.valentine": ["Valentine ngọt ngào", "Happy Valentine's Day"],
   "season.greeting.womensday": ["Mừng ngày 8/3", "Happy Women's Day"],
   "season.greeting.reunification": ["Mừng lễ 30/4 và 1/5", "Happy holidays"],

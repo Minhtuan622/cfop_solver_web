@@ -910,3 +910,7 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Người ở nước ngoài chỉ thấy trang trí các ngày lễ chung: Giáng sinh, Tết Dương lịch, Valentine, 8/3, 1/5 và Halloween. Người ở Việt Nam vẫn thấy đủ bộ. Web đoán theo múi giờ và ngôn ngữ, không xin vị trí.
 - Cài đặt > Giao diện có mục "Lịch ngày lễ" để tự chọn Việt Nam hoặc Quốc tế.
 - Bấm vào lời chúc cuối trang để đọc một hai câu về ngày lễ đó.
+
+## Trang trí khi Valentine trùng Tết (23/12)
+
+- Valentine (12–14/2) rơi trong mùa Tết thì có bộ riêng: đèn lồng hình tim, mai đào, dê 2027 ôm trái tim, cánh hoa lẫn trái tim và lời chúc "Tết yêu thương". Năm 2027 sẽ thấy bộ này.
