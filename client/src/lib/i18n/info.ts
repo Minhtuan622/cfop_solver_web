@@ -173,7 +173,7 @@ export const infoWords: Dictionary = {
     "Learn from zero on the Roadmap page; on the Solver page, pick a method (beginner, CFOP, Roux, FM or BLD), enter your cube and follow along.",
   ],
   "guide.study.summary": [
-    "Ôn các bộ công thức OLL, PLL, ZBLL, BLD với lịch 7 ngày, và tra mọi case ở Thư viện công thức.",
+    "Ôn các bộ công thức OLL, PLL, ZBLL, BLD với lịch 7 ngày, và tra mọi trường hợp ở Thư viện công thức.",
     "Review OLL, PLL, ZBLL and BLD sets on a 7-day schedule, and look up every case in the Algorithm library.",
   ],
   "guide.play.summary": [
@@ -225,7 +225,7 @@ export const infoWords: Dictionary = {
   ],
   "guide.study.title": ["Ôn tập", "Review"],
   "guide.study.body": [
-    "Trang Ôn tập gợi ý case nên học tiếp theo, lên lịch ôn 7 ngày và theo dõi mục tiêu mỗi ngày (OLL, PLL, ZBLL, 3-Style BLD và các khối khác). Đổi loại khối ở cột bên trái trên máy tính, hoặc bằng nút Tùy chọn trên điện thoại. Muốn tra công thức thì mở Thư viện công thức: mỗi case là một ô có hình, chọn loại khối, bộ công thức hoặc tìm theo tên.",
+    "Trang Ôn tập gợi ý trường hợp nên học tiếp theo, lên lịch ôn 7 ngày và theo dõi mục tiêu mỗi ngày (OLL, PLL, ZBLL, 3-Style BLD và các khối khác). Đổi loại khối ở cột bên trái trên máy tính, hoặc bằng nút Tùy chọn trên điện thoại. Muốn tra công thức thì mở Thư viện công thức: mỗi trường hợp là một ô có hình, chọn loại khối, bộ công thức hoặc tìm theo tên.",
     "The Review page suggests the next case to learn, schedules 7-day reviews and tracks a daily goal (OLL, PLL, ZBLL, 3-Style BLD and other puzzles). Switch puzzle in the left column on a computer, or with the Options button on a phone. To look up an algorithm, open the Algorithm library: every case is a picture tile; pick a puzzle and a set, or search by name.",
   ],
   "guide.play.title": ["Rubik ảo", "Virtual cube"],

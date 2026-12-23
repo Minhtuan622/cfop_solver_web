@@ -1,4 +1,5 @@
 import { FilePicker } from "@/components/common/FilePicker";
+import { GoalDoneNotice } from "@/features/case-study/components/GoalDoneNotice";
 import { useStoredStudyReload } from "@/lib/useStoredStudyReload";
 import { downloadJson } from "@/lib/browserDownload";
 import { StatusFeedback } from "@/components/ui/StudioUI";
@@ -243,6 +244,7 @@ export function BldStudyLab({
 
       <div className="grid grid-cols-12 gap-4 sm:gap-6">
         <div className="col-span-12">
+          {celebrated ? <GoalDoneNotice onDismiss={() => setCelebrated(false)} /> : null}
           <StudyCasePanel
             scrambleEvent="333bf"
             activeCase={activeCase}
@@ -271,8 +273,6 @@ export function BldStudyLab({
             totalDue={weeklyTotal}
             weakCaseCount={weakest.length}
             onReviewWeakest={() => chooseNext(true)}
-            celebration={celebrated}
-            onDismissCelebration={() => setCelebrated(false)}
             dailyGoal={study.dailyGoal}
             onDailyGoalChange={dailyGoal => {
               setStudy(current => ({ ...current, dailyGoal }));

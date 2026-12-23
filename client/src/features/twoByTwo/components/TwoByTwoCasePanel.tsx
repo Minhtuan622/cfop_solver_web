@@ -8,7 +8,7 @@ import {
 } from "@/features/case-study";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { PreviewViewToggle } from "@/features/puzzle-3d/components/PreviewViewToggle";
-import { PHONE_QUERY, useMediaQuery } from "@/lib/useMediaQuery";
+import { STACKED_STUDY_QUERY, useMediaQuery } from "@/lib/useMediaQuery";
 import type { TwoByTwoCatalogCase } from "../lib/twoByTwoCatalog";
 
 export type TwoByTwoCasePanelProps = CasePracticeProps<TwoByTwoCatalogCase> & {
@@ -25,12 +25,12 @@ export function TwoByTwoCasePanel({
 }: TwoByTwoCasePanelProps) {
   const { t } = useLanguage();
   const { activeCase } = practice;
-  const phone = useMediaQuery(PHONE_QUERY);
+  const stacked = useMediaQuery(STACKED_STUDY_QUERY);
   if (!activeCase) return <CasePracticeEmpty />;
 
   const diagram = <CaseDiagramImage state={activeCase.state} caseId={activeCase.id} family={activeCase.family} label={activeCase.id} />;
-  // Điện thoại, xem 2D: hình nhỏ cạnh tên, nút 3D/2D xuống dưới đồng hồ, giống 3×3.
-  const small = phone && view === "2d";
+  // Một cột, xem 2D: hình nhỏ cạnh tên, nút 3D/2D xuống dưới đồng hồ, giống 3×3.
+  const small = stacked && view === "2d";
 
   return (
     <CasePracticePanel

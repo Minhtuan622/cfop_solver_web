@@ -3,7 +3,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { PuzzleCasePanel } from "./PuzzleCasePanel";
 
-vi.mock("@/lib/useMediaQuery", () => ({ PHONE_QUERY: "phone", useMediaQuery: () => true }));
+vi.mock("@/lib/useMediaQuery", () => ({ STACKED_STUDY_QUERY: "stacked", useMediaQuery: () => true }));
 vi.mock("./CasePracticePanel", () => ({
   CasePracticeEmpty: () => null,
   CasePracticePanel: ({ preview, previewFooter }: { preview: React.ReactNode; previewFooter?: React.ReactNode }) => (

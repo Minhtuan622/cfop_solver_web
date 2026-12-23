@@ -1,4 +1,6 @@
 import { PreviewViewToggle } from "@/features/puzzle-3d/components/PreviewViewToggle";
+import { GoalDoneNotice } from "@/features/case-study/components/GoalDoneNotice";
+import { useState } from "react";
 import { LazyPuzzle3DCanvas } from "@/components/common/LazyPuzzle3DCanvas";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { ArrowLeft, Check, Dices, Eye, EyeOff, MoreHorizontal } from "@/components/ui/Icon";
@@ -67,6 +69,7 @@ export function StudyPracticeCard({
   const [view, setView] = useCaseView();
   const gradeRef = useRevealOnMount<HTMLDivElement>(lastElapsed !== null);
   const onModeChange = useStudyShortcuts({ canGrade: lastElapsed !== null, onGrade, onToggleAlgorithm, onChooseNext });
+  const [goalDismissed, setGoalDismissed] = useState(false);
   const percent = Math.min(100, Math.round((reviewedToday / Math.max(1, dailyGoal)) * 100));
 
   const caseImage = activeCase ? (
@@ -124,9 +127,10 @@ export function StudyPracticeCard({
   return (
     <div>
       {topBar}
-      <section className="rounded-card bg-surface p-4 sm:p-6" aria-label={t("study.caseLabel")}>
-        <div className="flex items-start justify-between gap-3 sm:flex-wrap">
-          {view === "2d" ? <div className="w-24 shrink-0 sm:hidden">{caseImage}</div> : null}
+      {reviewedToday >= dailyGoal && !goalDismissed ? <GoalDoneNotice onFinish={onExit} onDismiss={() => setGoalDismissed(true)} /> : null}
+      <section className="rounded-card bg-surface p-4 sm:p-6 short:grid short:grid-cols-2 short:grid-rows-[auto_auto_1fr] short:gap-x-4 short:gap-y-3 short:p-4" aria-label={t("study.caseLabel")}>
+        <div className="flex items-start justify-between gap-3 sm:flex-wrap short:col-start-1 short:row-start-1">
+          {view === "2d" ? <div className="w-24 shrink-0 sm:hidden short:block">{caseImage}</div> : null}
           <div className="min-w-0 flex-1">
             <p className="mb-1 text-xs font-semibold text-muted">
               {t("study.practice.progress", { set: setLabel, mastered: setMastered, total: setTotal })}
@@ -145,9 +149,9 @@ export function StudyPracticeCard({
           </span>
         </div>
 
-        <div className="mt-3 grid grid-cols-1 gap-4 sm:mt-5 sm:gap-6 lg:grid-cols-2">
-          <div className={`flex min-w-0 flex-col gap-3 ${view === "2d" ? "max-sm:order-last" : ""}`}>
-            <div className={`flex items-center justify-center rounded-card bg-surface-2 p-3 sm:p-5 short:p-2 ${view === "2d" ? "max-sm:hidden" : ""}`}>
+        <div className="mt-3 grid grid-cols-1 gap-4 sm:mt-5 sm:gap-6 lg:grid-cols-2 short:contents">
+          <div className={`flex min-w-0 flex-col gap-3 short:col-start-1 short:row-start-3 ${view === "2d" ? "max-sm:order-last" : ""}`}>
+            <div className={`flex items-center justify-center rounded-card bg-surface-2 p-3 sm:p-5 short:p-2 ${view === "2d" ? "max-sm:hidden short:hidden" : ""}`}>
               {view === "2d" ? (
                 <div className="w-full max-w-40 sm:max-w-64 short:max-w-32">{caseImage}</div>
               ) : (
@@ -185,8 +189,11 @@ export function StudyPracticeCard({
             ) : null}
           </div>
 
-          <div className="flex min-w-0 flex-col gap-3">
-            <CaseScrambleRow eventId="333" scramble={invertAlgorithm(activeCase.algorithm)} />
+          <div className="flex min-w-0 flex-col gap-3 short:contents">
+            <div className="short:col-start-1 short:row-start-2">
+              <CaseScrambleRow eventId="333" scramble={invertAlgorithm(activeCase.algorithm)} />
+            </div>
+            <div className="flex min-w-0 flex-col gap-3 short:col-start-2 short:row-span-3 short:row-start-1">
             <div className="rounded-card bg-surface-2 p-1 sm:p-2">
               <SolveTimer
                 key={timerVersion}
@@ -231,6 +238,7 @@ export function StudyPracticeCard({
                   </Button>
                 </div>
               ) : null}
+            </div>
             </div>
           </div>
         </div>

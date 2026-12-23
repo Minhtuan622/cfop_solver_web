@@ -3,7 +3,7 @@ import { useState, type ComponentProps } from "react";
 import { CaseDiagramImage, type DiagramLane } from "@/features/last-layer/components/CaseDiagramImage";
 import { PreviewViewToggle } from "@/features/puzzle-3d/components/PreviewViewToggle";
 import type { PreviewView } from "@/features/puzzle-3d/lib/previewView";
-import { PHONE_QUERY, useMediaQuery } from "@/lib/useMediaQuery";
+import { STACKED_STUDY_QUERY, useMediaQuery } from "@/lib/useMediaQuery";
 import { CasePracticeEmpty, CasePracticePanel, type CasePracticeProps } from "./CasePracticePanel";
 import { LazyPuzzlePreview } from "./LazyPuzzlePreview";
 
@@ -34,8 +34,8 @@ export function PuzzleCasePanel<Case extends { id: string; name: string; algorit
   /** Thư mục hình vẽ sẵn; bỏ trống khi case tự có sticker trong `state`. */
   diagramLane?: DiagramLane;
 }) {
-  const phone = useMediaQuery(PHONE_QUERY);
-  // Điện thoại mở đầu bằng hình nhỏ cạnh tên, giống thẻ luyện 3×3; bấm 3D để xem khối.
+  const stacked = useMediaQuery(STACKED_STUDY_QUERY);
+  // Một cột thì mở đầu bằng hình nhỏ cạnh tên, giống thẻ luyện 3×3; bấm 3D để xem khối.
   const [phoneView, setPhoneView] = useState<PreviewView>("2d");
   const { activeCase } = practice as CasePracticeProps<Case>;
   if (!activeCase) return <CasePracticeEmpty />;
@@ -44,7 +44,7 @@ export function PuzzleCasePanel<Case extends { id: string; name: string; algorit
   const extra = previewProps?.(played);
   // Case không dựng được mô hình 3D thì không mời bấm 3D: bấm vào cũng chỉ thấy hình phẳng.
   const has3d = extra?.model3d !== false;
-  const small = phone && (phoneView === "2d" || !has3d);
+  const small = stacked && (phoneView === "2d" || !has3d);
   const toggle = <PreviewViewToggle className="mt-0" value={phoneView} onChange={setPhoneView} language={language} />;
   const model = (
     <LazyPuzzlePreview
@@ -53,8 +53,8 @@ export function PuzzleCasePanel<Case extends { id: string; name: string; algorit
       scramble={played}
       language={language}
       loadingLabel={loadingLabel}
-      only3d={phone}
-      toggleSideOnPhone={!phone}
+      only3d={stacked}
+      toggleSideOnPhone={!stacked}
       {...extra}
     />
   );
@@ -70,7 +70,7 @@ export function PuzzleCasePanel<Case extends { id: string; name: string; algorit
       }
       previewFooter={small && has3d ? toggle : undefined}
       preview={
-        small ? null : phone ? (
+        small ? null : stacked ? (
           <div className="flex items-center gap-2">
             <div className="min-w-0 flex-1">{model}</div>
             <PreviewViewToggle value={phoneView} onChange={setPhoneView} language={language} sideOnPhone />

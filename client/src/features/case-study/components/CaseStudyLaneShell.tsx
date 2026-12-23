@@ -1,4 +1,5 @@
 import { FilePicker } from "@/components/common/FilePicker";
+import { GoalDoneNotice } from "./GoalDoneNotice";
 import { downloadJson } from "@/lib/browserDownload";
 import { ViewPicker, viewGroup } from "@/components/common/ViewPicker";
 import { useContext, useEffect, useRef, type ReactNode } from "react";
@@ -109,7 +110,10 @@ export function CaseStudyLaneShell<Family extends string>({
       ) : null}
 
       <div className={`grid grid-cols-12 gap-4 sm:gap-6 ${ownPicker ? "mt-3 sm:mt-4" : ""}`}>
-        <div className="col-span-12">{casePanel}</div>
+        <div className="col-span-12">
+          {lane.celebrated ? <GoalDoneNotice onDismiss={lane.dismissCelebration} /> : null}
+          {casePanel}
+        </div>
         <div className="col-span-12">
           <PhoneCollapse title={t("study.scheduleLabel")} summary={t("study.schedule.dueSummary", { count: lane.weeklyTotal })}>
           <StudySchedulePanel
@@ -121,8 +125,6 @@ export function CaseStudyLaneShell<Family extends string>({
             onPickCase={lane.pickCase}
             weakCaseCount={lane.weakCaseCount}
             onReviewWeakest={lane.reviewWeakest}
-            celebration={lane.celebrated}
-            onDismissCelebration={lane.dismissCelebration}
           />
           </PhoneCollapse>
         </div>
