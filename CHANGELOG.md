@@ -920,3 +920,4 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Trong mỗi dịp lễ, nền, chữ, nút, ô ở trang chủ và biểu đồ đổi sang gam màu của dịp đó, có cả bản sáng và tối.
 - Màu sticker khối, màu Cross/F2L/OLL/PLL và màu báo đúng sai giữ nguyên.
 - Hết lễ hoặc tắt trang trí thì phong cách và màu bạn chọn quay lại y như cũ.
+- Dấu (i) cạnh lời chúc không còn rớt xuống một dòng riêng trên điện thoại.

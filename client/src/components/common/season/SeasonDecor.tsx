@@ -333,6 +333,7 @@ function Scene({ season, className }: { season: Season; className?: string }) {
   const theme = THEMES[season];
   const [aboutOpen, setAboutOpen] = useState(false);
   const greeting = t(`season.greeting.${season}`, { year });
+  const lastWord = greeting.lastIndexOf(" ") + 1;
   return (
     <div className={`season-scene relative mx-auto flex w-full max-w-5xl items-end justify-between gap-2 px-3 sm:px-6 ${className ?? ""}`} data-focus-hide>
       <svg viewBox="0 0 400 20" preserveAspectRatio="none" className="season-ground" aria-hidden="true">
@@ -350,8 +351,12 @@ function Scene({ season, className }: { season: Season; className?: string }) {
         aria-label={`${greeting}. ${t("season.about.open")}`}
         onClick={() => setAboutOpen(true)}
       >
+        {/* Chữ cuối đi liền với dấu (i) để dấu không rớt xuống một dòng riêng. */}
         <span className="min-w-0">
-          {greeting} <Info className="inline align-middle text-sm text-muted" aria-hidden="true" />
+          {greeting.slice(0, lastWord)}
+          <span className="whitespace-nowrap">
+            {greeting.slice(lastWord)} <Info className="inline align-middle text-sm text-muted" aria-hidden="true" />
+          </span>
         </span>
       </Button>
       <Sheet open={aboutOpen} onOpenChange={setAboutOpen} title={t(`settings.season.${season}`)}>
