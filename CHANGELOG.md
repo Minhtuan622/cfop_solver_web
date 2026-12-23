@@ -770,3 +770,19 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - "Square-1" không bị gãy đôi ở tiêu đề Lộ trình.
 - Điện thoại, Pyraminx, Skewb, Square-1, 4×4, 5×5: xếp như 3×3 (hình nhỏ cạnh tên, bấm 3D để xem khối), nút Bắt đầu hiện ngay.
 - Square-1: trường hợp chỉ có hình phẳng thì điện thoại không còn hiện nút 3D.
+
+## Đổi phong cách giao diện (#504, 23/12)
+
+- Cài đặt, mục Giao diện có thêm "Phong cách": Giấy ấm (mặc định), Trắng gọn, Neon đêm, Kẹo ngọt và Stackmat.
+- Mỗi phong cách có bản sáng và tối, font và độ bo góc riêng; Stackmat hiện đồng hồ bằng chữ số LCD bảy đoạn.
+- Lựa chọn được nhớ trên máy và theo tài khoản; màu tự chọn và ảnh nền vẫn dùng được.
+
+## Đợt 185 (23/12)
+
+- Người mới mở Thư viện thấy bộ CFOP cơ bản (trước là hơn 1.500 trường hợp ZBLL/1LLL), có tên trang và một dòng hướng dẫn.
+- Trang Ôn tập có thêm câu nói trang này để làm gì; chữ gợi ý trong ô tìm không còn bị cắt.
+- Điện thoại xoay ngang: đồng hồ nằm bên phải, nút Bắt đầu hiện ngay.
+- Máy tính bảng dọc: nút Bắt đầu không còn bị che.
+- Đạt mục tiêu ngày thì có thông báo nổi, thẻ luyện không bị đẩy xuống.
+- Cửa sổ xem trường hợp có nút sao chép công thức; tìm không thấy thì có nút xoá tìm kiếm; công thức dài không bị cắt.
+- Thống nhất chữ: trang gọi là "Ôn tập", bỏ các từ tiếng Anh lẫn trong câu tiếng Việt.

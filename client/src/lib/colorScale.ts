@@ -187,8 +187,12 @@ function shift(color: string, mode: ThemeMode, amount: number): string {
   return oklchToHex({ l: mode === "light" ? l - amount : l + amount, c, h });
 }
 
-export function deriveTokens(primarySeed: string, accentSeed: string, mode: ThemeMode): DerivedTokens {
-  const surfaces: Surfaces = SURFACE_TOKENS[mode];
+export function deriveTokens(
+  primarySeed: string,
+  accentSeed: string,
+  mode: ThemeMode,
+  surfaces: Surfaces = SURFACE_TOKENS[mode]
+): DerivedTokens {
   const surfaceList = Object.values(surfaces);
 
   const primarySeedOklch = hexToOklch(primarySeed);

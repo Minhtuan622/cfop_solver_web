@@ -179,7 +179,7 @@ export function LearnPath() {
       </header>
 
       {layoutPrefs.isVisible("next") ? (
-      <section className="flex flex-wrap items-center justify-between gap-3 rounded-card bg-tile-orange p-4 text-on-tile-light sm:gap-4 sm:p-5 lg:flex-col lg:items-start lg:p-7" aria-label={t("learn.path.next")}>
+      <section className="cfop-feature flex flex-wrap items-center justify-between gap-3 rounded-card bg-tile-orange p-4 text-on-tile-light sm:gap-4 sm:p-5 lg:flex-col lg:items-start lg:p-7" aria-label={t("learn.path.next")}>
         {upNext ? (
           <>
             <div className="min-w-0">
