@@ -62,12 +62,12 @@ export const playWords: Dictionary = {
   "play.modeFree": ["Tự do", "Free play"],
   "play.modeRace": ["Giải có giờ", "Timed solve"],
   "play.freeHint": [
-    "Bấm phím bất kỳ để xoay. Kéo chuột để xoay góc nhìn, lăn chuột để thu phóng.",
-    "Press any mapped key to turn. Drag to orbit the view, scroll to zoom.",
+    "Kéo một miếng dán để xoay tầng, hoặc bấm phím. Kéo ngoài khối để xoay góc nhìn, lăn chuột để thu phóng.",
+    "Drag a sticker to turn its layer, or press a mapped key. Drag outside the cube to orbit, scroll to zoom.",
   ],
   "play.freeHintTouch": [
-    "Chạm các nút xoay để xoay khối. Kéo một ngón để xoay góc nhìn, chụm hai ngón để thu phóng.",
-    "Tap the turn buttons to turn. Drag with one finger to orbit, pinch to zoom.",
+    "Vuốt lên miếng dán để xoay tầng, hoặc chạm nút xoay. Kéo ngoài khối để xoay góc nhìn, chụm hai ngón để thu phóng.",
+    "Swipe a sticker to turn its layer, or tap a turn button. Drag outside the cube to orbit, pinch to zoom.",
   ],
   "play.options.puzzle": ["Loại khối", "Puzzle"],
   "play.options.history": ["Lịch sử", "History"],
