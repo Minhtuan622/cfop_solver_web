@@ -472,7 +472,7 @@ function TwistyPuzzleCanvas({
           </div>
         ) : null}
         {status === "loading" && !net ? (
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap">
+          <div className="pointer-events-none absolute inset-0 grid place-items-center px-2 text-center">
             <LoadingNote>{t("common.loadingModel", { model: modelLabel })}</LoadingNote>
           </div>
         ) : null}

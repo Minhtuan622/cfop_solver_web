@@ -1,6 +1,7 @@
 import { type ReactNode, useRef } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { keepOpenOnToast } from "./toastLayer";
+import { useCloseRequest } from "@/lib/useCloseRequest";
 import { cn } from "@/lib/utils";
 
 type DialogShellProps = {
@@ -16,6 +17,7 @@ export function Dialog({
   children,
   dialogClassName,
 }: DialogShellProps) {
+  useCloseRequest(open, () => onOpenChange(false));
   const restoreFocusRef = useRef<HTMLElement | null>(null);
   const wasOpenRef = useRef(open);
   if (open !== wasOpenRef.current) {

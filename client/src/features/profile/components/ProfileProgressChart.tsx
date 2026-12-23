@@ -11,6 +11,7 @@ import {
 import { formatSolveTime } from "@/lib/solveHistory";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { ProfileProgressPoint } from "../lib/profileProgress";
+import { Link } from "wouter";
 import { EmptyState } from "@/components/ui/StudioFeedback";
 
 export function ProfileProgressChart({
@@ -20,7 +21,13 @@ export function ProfileProgressChart({
 }) {
   const { t } = useLanguage();
   if (!data.length)
-    return <EmptyState compact title={t("profile.progressEmpty")} />;
+    return (
+      <EmptyState
+        compact
+        title={t("profile.progressEmpty")}
+        action={<Link href="/timer" className="inline-flex items-center px-3 py-1.5 text-sm font-semibold text-primary hover:underline coarse:min-h-11">{t("nav.timer")}</Link>}
+      />
+    );
   return (
     <div style={{ height: 270 }}>
       <ResponsiveContainer width="100%" height="100%">

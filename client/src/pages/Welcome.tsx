@@ -75,8 +75,6 @@ export default function Welcome() {
     // Người chưa học bài nào chọn "mới chơi": đưa thẳng vào lộ trình thay vì đứng yên ở trang chủ.
     if (value === "new" && learn.done === 0) navigate("/learn");
   };
-  const fast = experience === "fast";
-
   const stats = useMemo(() => {
     const all = readSolveHistory();
     const event = pickStatsEvent(statsEvents(all));
@@ -102,6 +100,8 @@ export default function Welcome() {
       total: lessons.length,
     };
   }, []);
+  // Chưa chọn đường nào mà đã bấm giờ vài lượt, chưa học bài nào: việc nên làm tiếp là bấm giờ, không phải học từ đầu.
+  const fast = experience ? experience === "fast" : stats.count >= 5 && learn.done === 0;
 
   const name = shortName(account.data?.displayName, language);
   const today = formatDate(Date.now(), localeOf(language), {
@@ -202,7 +202,7 @@ export default function Welcome() {
     <div
       className={pageContainerClass(
         "wide",
-        "max-md:pb-2 grid content-center gap-4 max-sm:gap-3 sm:gap-8 lg:landscape:min-h-[calc(100dvh-9rem-var(--season-space,0px))] lg:landscape:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:landscape:grid-rows-[auto_auto] lg:landscape:gap-x-16 lg:landscape:gap-y-0 sm:portrait:grid-cols-[minmax(0,1fr)_auto] sm:portrait:gap-x-8 sm:portrait:gap-y-6 short:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] short:grid-rows-[auto_auto] short:gap-x-8 short:gap-y-0"
+        "max-md:pb-2 grid content-center gap-4 max-sm:gap-3 sm:gap-8 lg:landscape:min-h-[calc(100dvh-9rem-var(--season-space,0px))] lg:landscape:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:landscape:grid-rows-[auto_auto] lg:landscape:gap-x-16 lg:landscape:gap-y-0 sm:portrait:grid-cols-[minmax(min(16rem,100%),1fr)_minmax(min(14rem,100%),auto)] sm:portrait:gap-x-8 sm:portrait:gap-y-6 short:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] short:grid-rows-[auto_auto] short:gap-x-8 short:gap-y-0"
       )}
     >
       <section className="min-w-0 lg:landscape:self-end sm:portrait:self-end short:self-end">
@@ -232,7 +232,7 @@ export default function Welcome() {
           >
             {statItems.map(item => (
               <div key={item.label}>
-                <dt className="text-xs font-semibold text-muted">{item.label}</dt>
+                <dt className="whitespace-nowrap text-xs font-semibold text-muted">{item.label}</dt>
                 <dd className="m-0 mt-1 whitespace-nowrap font-display text-2xl font-bold tabular-nums tracking-tight text-ink sm:text-4xl sm:portrait:text-3xl short:!text-2xl">{item.value}</dd>
               </div>
             ))}
@@ -253,7 +253,7 @@ export default function Welcome() {
 
         <div className="mt-8 flex flex-wrap items-center gap-2 sm:portrait:mt-4 short:mt-4 max-sm:mt-3 max-sm:flex-nowrap" role="group" aria-label={t("welcome.paths.label")}>
           {(["new", "fast"] as const).map(id => (
-            <Button key={id} variant={experience === id ? "selected" : "soft"} size="sm" aria-pressed={experience === id} onClick={() => choose(id)}>
+            <Button key={id} variant={experience === id ? "selected" : "soft"} size="sm" aria-pressed={experience === id} className="min-w-0 shrink !whitespace-normal text-center !leading-tight max-[359px]:!px-2.5" onClick={() => choose(id)}>
               {t(`welcome.path.${id}.short`)}
             </Button>
           ))}

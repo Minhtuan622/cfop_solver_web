@@ -101,9 +101,10 @@ export function CfopAuthDialog({
                 : mode === "register"
                   ? t("account.dialog.haveAccount")
                   : t("account.reset.help")}{" "}
-              <button
-                type="button"
-                className="font-medium text-primary hover:underline coarse:min-h-11"
+              <Button
+                variant="link"
+                size="plain"
+                className="align-baseline"
                 onClick={() => onModeChange(mode === "login" ? "register" : "login")}
               >
                 {mode === "login"
@@ -111,7 +112,7 @@ export function CfopAuthDialog({
                   : mode === "register"
                     ? t("account.signIn")
                     : t("account.reset.back")}
-              </button>
+              </Button>
             </p>
             {mode === "register" ? (
               <label className="mb-1.5 block text-sm font-medium text-ink w-full">
@@ -160,13 +161,14 @@ export function CfopAuthDialog({
             ) : null}
             {mode === "login" ? (
               <div className="flex justify-end">
-                <button
-                  type="button"
-                  className="text-sm font-medium text-primary hover:underline coarse:min-h-11"
+                <Button
+                  variant="link"
+                  size="plain"
+                  className="text-sm"
                   onClick={() => onModeChange("forgot")}
                 >
                   {t("account.reset.forgot")}
-                </button>
+                </Button>
               </div>
             ) : null}
             {mode === "register" ? (

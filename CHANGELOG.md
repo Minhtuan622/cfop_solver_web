@@ -849,3 +849,18 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 
 - Thêm Valentine (12–14/2), 8/3, 30/4 và 1/5, Trung thu (theo rằm tháng Tám âm lịch), Quốc khánh 2/9, Halloween, 20/10 và 20/11, mỗi lễ có dây treo, đồ rơi và khung cảnh riêng, tự bật tắt theo ngày.
 - Mấy ngày chính của Tết (từ 3 ngày trước đến mùng 5) được ưu tiên hơn các lễ trùng lịch.
+
+## Đợt 188 (23/12)
+
+- Trang chủ: đã bấm giờ vài lượt mà chưa chọn hướng nào thì ô giữa đưa về Bấm giờ, không còn mời học từ đầu.
+- Cỡ chữ lớn: nhãn PB ở Kết quả không còn đè lên giờ giải; các dòng số liệu và dòng Cài đặt xuống dòng thay vì đè hay cắt chữ; lời chào ở máy tính bảng không còn bị ép thành cột hẹp.
+- Kết quả: giờ hay giải nhanh nhất ghi dạng "20:00" thay cho "0h" dễ hiểu nhầm.
+- Cài đặt: "Khôi phục mặc định" đổi thành "Đặt lại cài đặt mặc định" để khỏi lẫn với khôi phục lượt giải.
+- Hồ sơ: mất mạng thì báo "Không tải được hồ sơ" kèm nút Thử lại, không còn hiện màn mời đăng nhập như đã bị đăng xuất; biểu đồ trống có lối sang Bấm giờ; thẻ liên kết WCA không còn đè chữ khi để cỡ chữ lớn.
+- Kết quả: câu so sánh khi chậm đi đổi thành "Bạn đang chậm hơn" (trước ghi "một chút" kể cả khi chậm hàng chục giây).
+- Điện thoại Android: nút Back đóng hộp thoại và bảng Tùy chọn đang mở thay vì rời trang.
+- Mạng chậm: Trang chủ và trang Kết quả không còn nhảy xuống/lên khi phông chữ tải xong; dòng "Đang tải mô hình 3D" nằm gọn trong khung, không tràn sang nút 3D/2D.
+- Cài đặt: "Đặt lại cài đặt mặc định" và đặt lại bố cục trang giờ có nút Hoàn tác trong thông báo.
+- Câu báo lỗi nhập tệp và lỗi xác thực Google/Facebook nói rõ cách làm tiếp; bộ lọc tiếng Anh ghi "All puzzles" cho khớp chỗ khác.
+- Cả 5 phong cách giao diện mới trên điện thoại nhỏ: hai nút chọn lộ trình ở Trang chủ không còn tràn mép, nhãn số liệu không gãy dòng, tên thiết bị đang đăng nhập không còn bị cắt.
+- Dán link web lên Facebook hay Zalo thì thẻ xem trước hiện tiêu đề và mô tả tiếng Việt.
