@@ -416,3 +416,18 @@
   pointer-events: none;
   white-space: nowrap;
 }
+
+/* Số "1" của Space Grotesk có nét móc, để chữ sát nhau dễ đọc nhầm. */
+[data-style="neon"] .font-display.tabular-nums {
+  letter-spacing: 0;
+}
+
+/* Chữ đơn cách rộng hơn: dòng "Dưới … là PB" không xuống hai hàng trên điện thoại. */
+[data-style="stackmat"] .cfop-pb-hint {
+  letter-spacing: -0.06em;
+}
+
+/* Ở Stackmat màu chủ đạo trùng màu chữ, chấm màu trong nút đang chọn phải đổi để còn thấy. */
+[data-style="stackmat"] button[aria-pressed="true"] > span[aria-hidden="true"].rounded-full {
+  background-color: var(--canvas) !important;
+}

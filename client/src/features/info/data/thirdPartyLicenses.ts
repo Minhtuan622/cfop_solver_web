@@ -851,7 +851,7 @@ export const THIRD_PARTY_LICENSES: readonly LicensedPackage[] = [
     "name": "dseg",
     "license": "OFL-1.1",
     "author": "Keshikan",
-    "homepage": "http://www.keshikan.net/fonts-e.html"
+    "homepage": "https://github.com/keshikan/DSEG"
   },
   {
     "name": "drizzle-orm",
