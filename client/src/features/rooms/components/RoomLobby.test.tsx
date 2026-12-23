@@ -41,7 +41,6 @@ const base = () => ({
   myRoomsPending: false,
   onCreate: vi.fn(),
   onJoin: vi.fn(),
-  error: "",
 });
 
 const view = (props = base()) => {

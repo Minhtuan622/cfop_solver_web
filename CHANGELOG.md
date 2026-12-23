@@ -752,6 +752,15 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Điện thoại, trang Luyện: hai nút 3D/2D và Xem công thức chuyển xuống dưới đồng hồ, nút Bắt đầu không còn bị thanh dưới che.
 - Gợi ý "có ở bộ khác" tìm được cả mã case cũ đã gộp và công thức CFOP bạn đã tự đổi.
 
+## Đợt 180 (22/12): người được mời vào phòng biết mình đang vào đâu
+
+- Người mở link mời khi đã đăng nhập thấy tên phòng, nội dung, thể thức, chủ phòng và số người thi. Phòng đã bắt đầu, đã đủ người hoặc đã kết thúc thì không còn nút "Tham gia thi".
+- Mã sai thì báo "Không tìm thấy phòng" và có lối nhập mã khác. Trước đây bấm "Tham gia thi" ở phòng sai mã hay đã kết thúc không hiện gì cả.
+- Người chưa đăng nhập thấy "Đăng nhập để vào phòng …" thay cho câu chung chung.
+- Ở sảnh, lỗi vào phòng và lỗi tạo phòng hiện ngay dưới form vừa bấm, không nằm khuất cuối trang.
+- Bỏ dòng "Đang cập nhật phòng" hiện rồi mất làm cả trang phòng nhảy lên xuống.
+- Câu báo "thời gian quá ngắn" chỉ luôn cách làm tiếp: chọn DNF rồi nộp.
+
 ## Đợt 181 (23/12)
 
 - Giải Rubik: tô màu ra một khối không xoay ra được (một góc bị vặn) thì báo ngay. Trước đó 2×2, Skewb và Megaminx phải chờ 30 giây, Roux khoảng 9 giây.

@@ -53,7 +53,7 @@ export const serverMessageKeys: Record<string, string> = {
   "Lý do tối đa 280 ký tự.": "common.error.removalReasonTooLong",
   "Ngày phải theo YYYY-MM-DD.": "common.error.dateFormat",
   "Ngày kết thúc phải sau ngày bắt đầu.": "common.error.dateRange",
-  "Thời gian giải quá ngắn để có thể thật.": "common.error.solveTooFast",
+  "Thời gian giải quá ngắn để có thể thật. Nếu lỡ tay bấm dừng, chọn DNF rồi nộp.": "common.error.solveTooFast",
   "Bạn tra lịch sử quá thường xuyên. Vui lòng thử lại sau.": "competition.error.historyRateLimited",
   "Bạn tạo phòng quá nhiều trong một giờ. Vui lòng thử lại sau.": "competition.error.roomCreateRateLimited",
   "Phòng đã đủ khán giả.": "competition.error.roomFullSpectators",
