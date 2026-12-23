@@ -5,8 +5,9 @@
 import { useSyncExternalStore } from "react";
 import { readStoredValue, writeStoredValue } from "./browserStorage";
 
-export type Season = "noel" | "tet";
-export const DECOR_CHOICES = ["auto", "noel", "tet", "off"] as const;
+export const SEASONS = ["noel", "newyear", "tet"] as const;
+export type Season = (typeof SEASONS)[number];
+export const DECOR_CHOICES = ["auto", ...SEASONS, "off"] as const;
 export type DecorChoice = (typeof DECOR_CHOICES)[number];
 export const DECOR_STORAGE_KEY = "cfop-season-decor";
 
@@ -24,16 +25,41 @@ const DAY_MS = 86_400_000;
 const TET_DAYS_BEFORE = 15;
 const TET_DAYS_AFTER = 9;
 
-/** Mùa trang trí của một ngày theo giờ máy: Tết quanh mùng 1, Giáng sinh trọn tháng 12. */
-export function seasonOf(date: Date): Season | null {
+/** Tết âm mấy ngày quanh mùng 1 thì không nhường cho lễ nào khác. */
+const TET_CORE_BEFORE = 3;
+const TET_CORE_AFTER = 4;
+
+/** Lễ theo ngày dương: [mùa, từ, đến], viết tháng * 100 + ngày. */
+const FIXED_DAYS: readonly (readonly [Season, number, number])[] = [
+  ["newyear", 1230, 1231],
+  ["newyear", 101, 103],
+];
+
+/** Số ngày từ mùng 1 Tết của năm đó; null khi bảng chưa có năm. */
+function daysFromTet(date: Date): number | null {
   const year = date.getFullYear();
   const tet = TET_DAYS[year];
-  if (tet) {
-    const today = Date.UTC(year, date.getMonth(), date.getDate());
-    const days = Math.round((today - Date.UTC(year, tet[0] - 1, tet[1])) / DAY_MS);
-    if (days >= -TET_DAYS_BEFORE && days <= TET_DAYS_AFTER) return "tet";
-  }
+  if (!tet) return null;
+  return Math.round((Date.UTC(year, date.getMonth(), date.getDate()) - Date.UTC(year, tet[0] - 1, tet[1])) / DAY_MS);
+}
+
+/**
+ * Mùa trang trí của một ngày theo giờ máy. Thứ tự ưu tiên: mấy ngày chính của Tết, rồi lễ theo ngày,
+ * rồi phần còn lại của mùa Tết, cuối cùng là Giáng sinh trong tháng 12.
+ */
+export function seasonOf(date: Date): Season | null {
+  const tet = daysFromTet(date);
+  if (tet !== null && tet >= -TET_CORE_BEFORE && tet <= TET_CORE_AFTER) return "tet";
+  const day = (date.getMonth() + 1) * 100 + date.getDate();
+  const fixed = FIXED_DAYS.find(([, from, to]) => day >= from && day <= to);
+  if (fixed) return fixed[0];
+  if (tet !== null && tet >= -TET_DAYS_BEFORE && tet <= TET_DAYS_AFTER) return "tet";
   return date.getMonth() === 11 ? "noel" : null;
+}
+
+/** Năm của cái Tết hay năm mới sắp tới hoặc đang diễn ra: nửa cuối năm tính sang năm sau. */
+export function upcomingYear(date: Date): number {
+  return date.getFullYear() + (date.getMonth() >= 6 ? 1 : 0);
 }
 
 export function activeSeason(choice: DecorChoice, date: Date): Season | null {
