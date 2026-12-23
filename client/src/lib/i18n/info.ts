@@ -265,8 +265,8 @@ export const infoWords: Dictionary = {
   ],
   "guide.settings.title": ["Cài đặt", "Settings"],
   "guide.settings.body": [
-    "Đổi ngôn ngữ, giao diện sáng/tối và màu sắc, độ sâu tìm kiếm của bộ giải, tùy chọn bấm giờ và mục tiêu học. Mọi thay đổi được lưu tự động.",
-    "Change the language, light/dark theme and colours, the solver search depth, timer options and study goals. Changes save automatically.",
+    "Đổi ngôn ngữ, giao diện sáng/tối và màu sắc, độ sâu tìm kiếm của bộ giải, tùy chọn bấm giờ và mục tiêu học. Mục Giao diện còn có Phong cách: chọn một trong năm kiểu màu, phông chữ và góc bo. Mọi thay đổi được lưu tự động.",
+    "Change the language, light/dark theme and colours, the solver search depth, timer options and study goals. Under Appearance, Style offers five looks, each with its own colours, font and corners. Changes save automatically.",
   ],
   "guide.account.title": ["Tài khoản và đồng bộ", "Account and sync"],
   "guide.account.body": [

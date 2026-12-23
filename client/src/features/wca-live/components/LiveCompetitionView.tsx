@@ -198,7 +198,7 @@ export function LiveCompetitionView({
         <div className="flex items-center justify-between gap-3">
           <span className="min-w-0 truncate py-1 pr-3 text-sm font-semibold text-muted">{eventLabel ? name : null}</span>
           {seconds === null ? null : (
-            <span className="inline-flex shrink-0 items-center gap-2 text-xs font-semibold text-tile-red">
+            <span className="inline-flex shrink-0 items-center gap-2 text-xs font-semibold text-danger">
               <LiveDot />
               {seconds < 5 ? t("live.updatedJust") : t("live.updatedAgo", { seconds })}
             </span>
