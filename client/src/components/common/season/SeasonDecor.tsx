@@ -14,6 +14,7 @@ import { Balloons, MidnightClock, YearSign } from "./NewYearArt";
 import { Gifts, PineTree, Santa, Sleigh, Snowman } from "./NoelArt";
 import { Firework, FlowerTree, Goat, HeartLantern, TetTreats } from "./TetArt";
 import "@/styles/season.css";
+import "@/styles/seasonColors.css";
 
 type Theme = {
   /** Một nhịp của dây treo trên đầu trang. */

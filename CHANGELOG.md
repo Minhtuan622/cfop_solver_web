@@ -914,3 +914,9 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 ## Trang trí khi Valentine trùng Tết (23/12)
 
 - Valentine (12–14/2) rơi trong mùa Tết thì có bộ riêng: đèn lồng hình tim, mai đào, dê 2027 ôm trái tim, cánh hoa lẫn trái tim và lời chúc "Tết yêu thương". Năm 2027 sẽ thấy bộ này.
+
+## Màu cả web theo dịp lễ (23/12)
+
+- Trong mỗi dịp lễ, nền, chữ, nút, ô ở trang chủ và biểu đồ đổi sang gam màu của dịp đó, có cả bản sáng và tối.
+- Màu sticker khối, màu Cross/F2L/OLL/PLL và màu báo đúng sai giữ nguyên.
+- Hết lễ hoặc tắt trang trí thì phong cách và màu bạn chọn quay lại y như cũ.
