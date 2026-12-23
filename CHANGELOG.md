@@ -833,6 +833,13 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Đổi mật khẩu: nói rõ các máy khác sẽ bị đăng xuất và cách làm khi chưa từng đặt mật khẩu.
 - Đăng nhập Google/Facebook không còn tự nhập vào tài khoản mật khẩu có sẵn cùng email, để người khác không lập trước tài khoản bằng email của bạn được. Ai gặp trường hợp này thì đăng nhập bằng mật khẩu (hoặc "Quên mật khẩu?") rồi liên kết trong Cài đặt. Liên kết đã có từ trước vẫn đăng nhập bình thường.
 
+## Trang trí theo mùa (#506, 23/12)
+
+- Giáng sinh (cả tháng 12): dây đèn trên đầu trang, tuyết rơi nhẹ, xe tuần lộc của ông già Noel bay ngang, cuối trang có cây thông, người tuyết, ông già Noel và quà.
+- Tết Nguyên đán (từ khoảng hai tuần trước Tết đến mùng 10): đèn lồng, cánh mai đào rơi, chậu mai, cành đào, bánh chưng, lì xì, pháo hoa và dê vàng cho năm Đinh Mùi.
+- Cài đặt, mục Giao diện có "Trang trí theo mùa": Tự động, Giáng sinh, Tết hoặc Tắt.
+- Trang bấm giờ chỉ giữ dây đèn; máy bật giảm chuyển động thì không có gì rơi hay bay.
+
 ## Đợt 188 (23/12)
 
 - Giải Rubik: nút Dừng ở Megaminx, khối lớn, Roux và FM nay dừng thật. Đổi scramble hoặc rời trang lúc đang giải thì lượt cũ được bỏ, không còn hiện lời giải của scramble trước hay tự nhảy sang bước Làm theo.
