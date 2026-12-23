@@ -48,20 +48,20 @@ export function LeaderboardTable({
               <Link
                 href={`/competition/player/${player.accountId}`}
                 className={
-                  "flex items-center gap-2 rounded-panel px-2 py-2.5 sm:gap-3 sm:px-3 text-sm no-underline transition-colors " +
+                  "flex flex-wrap items-center gap-x-2 gap-y-1 rounded-panel px-2 py-2.5 sm:gap-3 sm:px-3 text-sm no-underline transition-colors " +
                   (mine ? "bg-primary-soft" : "hover:bg-surface-2")
                 }
               >
                 <RankMark rank={player.rank} />
                 <PlayerAvatar player={player} size={32} />
-                <span className="min-w-0 flex-1 truncate font-semibold text-ink">
+                <span className="min-w-0 flex-1 basis-24 truncate font-semibold text-ink">
                   {player.displayName}
                   {mine ? <span className="ml-1 font-normal text-muted">{t("competition.you")}</span> : null}
                 </span>
                 <span className="hidden text-xs text-muted sm:inline">
                   {t("competition.filter.winsRooms", { wins: player.wins, rooms: player.rooms })}
                 </span>
-                <span className="min-w-14 shrink-0 text-right sm:w-20 font-semibold tabular-nums text-ink">
+                <span className="ml-auto min-w-14 shrink-0 text-right sm:w-20 font-semibold tabular-nums text-ink">
                   {t("competition.filter.points", { points: player.points })}
                 </span>
               </Link>

@@ -56,6 +56,7 @@ export const welcomeWords: Dictionary = {
   "welcome.tile.lessons": ["{done}/{total} bài", "{done}/{total} lessons"],
   "welcome.tile.solve": ["Nhập scramble", "Enter a scramble"],
   "welcome.tile.daily": ["Scramble hôm nay", "Today's scramble"],
+  "welcome.tile.dailyDone": ["Hôm nay đã giải", "Solved today"],
   "welcome.tile.review": ["OLL, PLL, BLD", "OLL, PLL, BLD"],
   "welcome.tile.rooms": ["Thi cùng bạn bè", "Race your friends"],
   "welcome.tile.solves": ["{count} lượt", "{count} solves"],
