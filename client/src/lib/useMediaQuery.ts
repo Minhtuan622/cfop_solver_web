@@ -17,3 +17,6 @@ export function useMediaQuery(query: string, fallback = false) {
     () => fallback
   );
 }
+
+/** Điện thoại đứng, hoặc điện thoại xoay ngang. */
+export const PHONE_QUERY = "(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)";

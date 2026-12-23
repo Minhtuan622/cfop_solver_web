@@ -142,7 +142,8 @@ export function StudyCasePanel({
 
       <div className="p-4 pt-0 sm:p-6">
         <div className="grid grid-cols-12 gap-4 sm:gap-6">
-          <div className="col-span-12 lg:col-span-6">
+          {/* Điện thoại, xem 2D: xáo và đồng hồ lên trước, nút 3D/2D và công thức xuống dưới. */}
+          <div className={`col-span-12 lg:col-span-6 ${phone && view === "2d" ? "contents" : ""}`}>
             {phone ? null : (
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                 <PreviewViewToggle className="mt-0 self-auto" value={view} onChange={onViewChange} language={language} />
@@ -180,7 +181,8 @@ export function StudyCasePanel({
               </div>
             )}
 
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 sm:justify-start">
+            <div className={phone && view === "2d" ? "order-last col-span-12" : undefined}>
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 sm:justify-start max-sm:data-[below]:mt-0" data-below={phone && view === "2d" ? "" : undefined}>
               {phone ? <PreviewViewToggle className="mt-0 self-auto" value={view} onChange={onViewChange} language={language} /> : null}
               <Button
                 type="button"
@@ -213,10 +215,13 @@ export function StudyCasePanel({
             {showAlgorithm ? (
               <AlgorithmBlock key={activeCase.algorithm} algorithm={activeCase.algorithm} className="mt-4" />
             ) : null}
-            <CaseScrambleRow
-              eventId={scrambleEvent}
-              scramble={invertAlgorithm(activeCase.algorithm)}
-            />
+            </div>
+            <div className={phone && view === "2d" ? "col-span-12" : undefined}>
+              <CaseScrambleRow
+                eventId={scrambleEvent}
+                scramble={invertAlgorithm(activeCase.algorithm)}
+              />
+            </div>
           </div>
 
           <div className="col-span-12 lg:col-span-6">

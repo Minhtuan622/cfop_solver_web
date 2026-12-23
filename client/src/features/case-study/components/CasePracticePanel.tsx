@@ -37,6 +37,8 @@ export type CasePracticePanelProps<Case extends { name: string; algorithm: strin
     caseLabel: string;
     preview: ReactNode;
     previewFooter?: ReactNode;
+    /** Hình nhỏ đứng cạnh tên case, như thẻ luyện 3×3 trên điện thoại. */
+    thumbnail?: ReactNode;
     toolbarStart?: ReactNode;
     caseScramble?: CasePractice;
   };
@@ -76,6 +78,7 @@ export function CasePracticePanel<Case extends { name: string; algorithm: string
   caseLabel,
   preview,
   previewFooter,
+  thumbnail,
   toolbarStart,
   caseScramble,
 }: CasePracticePanelProps<Case>) {
@@ -88,7 +91,8 @@ export function CasePracticePanel<Case extends { name: string; algorithm: string
       aria-label={t("study.caseLabel")}
     >
       <div className="flex items-center justify-between gap-3 px-4 py-3 sm:flex-wrap sm:px-6 sm:py-4">
-        <div className="min-w-0">
+        {thumbnail ? <div className="w-24 shrink-0">{thumbnail}</div> : null}
+        <div className="min-w-0 flex-1">
           <p className="mb-1 text-xs font-semibold text-muted max-sm:hidden">
             {caseLabel}
           </p>

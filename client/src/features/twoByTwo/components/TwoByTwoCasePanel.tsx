@@ -8,6 +8,7 @@ import {
 } from "@/features/case-study";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { PreviewViewToggle } from "@/features/puzzle-3d/components/PreviewViewToggle";
+import { PHONE_QUERY, useMediaQuery } from "@/lib/useMediaQuery";
 import type { TwoByTwoCatalogCase } from "../lib/twoByTwoCatalog";
 
 export type TwoByTwoCasePanelProps = CasePracticeProps<TwoByTwoCatalogCase> & {
@@ -24,7 +25,12 @@ export function TwoByTwoCasePanel({
 }: TwoByTwoCasePanelProps) {
   const { t } = useLanguage();
   const { activeCase } = practice;
+  const phone = useMediaQuery(PHONE_QUERY);
   if (!activeCase) return <CasePracticeEmpty />;
+
+  const diagram = <CaseDiagramImage state={activeCase.state} caseId={activeCase.id} family={activeCase.family} label={activeCase.id} />;
+  // Điện thoại, xem 2D: hình nhỏ cạnh tên, nút 3D/2D xuống dưới đồng hồ, giống 3×3.
+  const small = phone && view === "2d";
 
   return (
     <CasePracticePanel
@@ -32,15 +38,17 @@ export function TwoByTwoCasePanel({
       activeCase={activeCase}
       caseLabel={t("twoByTwo.caseLabel")}
       caseScramble={{ eventId: "222", scramble: invertAlgorithm(activeCase.algorithm) }}
-      preview={
+      thumbnail={small ? diagram : undefined}
+      previewFooter={small ? <PreviewViewToggle className="mt-0" value={view} onChange={onViewChange} language={language} /> : undefined}
+      preview={small ? null :
         <div className="flex flex-col max-md:flex-row max-md:items-center max-md:gap-2">
           {view === "2d" ? (
             <div className="min-w-0 flex-1 rounded-xl bg-surface-2 p-4 text-center">
-              <CaseDiagramImage state={activeCase.state} caseId={activeCase.id} family={activeCase.family} label={activeCase.id} />
+              {diagram}
             </div>
           ) : (
             <LazyPuzzlePreview
-              frameClassName="relative min-w-0 flex-1 overflow-hidden rounded-xl bg-surface-2 max-sm:h-48"
+              frameClassName="relative min-w-0 flex-1 overflow-hidden rounded-xl bg-surface-2 max-sm:h-36"
               eventId="222"
               puzzle="2x2x2"
               scramble={invertAlgorithm(activeCase.algorithm)}
