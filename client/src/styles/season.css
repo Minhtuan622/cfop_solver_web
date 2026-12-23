@@ -56,6 +56,7 @@ html[data-season] {
 .season-fill-pink-soft { fill: var(--decor-pink-soft); }
 .season-fill-mai { fill: var(--decor-mai); }
 .season-fill-cream { fill: var(--decor-cream); }
+.season-shine { fill: #fff; opacity: 0.45; }
 .season-line { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .season-line-red { stroke: var(--decor-red); }
 .season-line-gold { stroke: var(--decor-gold); }
@@ -90,7 +91,8 @@ html[data-season] {
   pointer-events: none;
 }
 .season-flake,
-.season-petal {
+.season-petal,
+.season-confetti {
   position: absolute;
   top: 0;
   opacity: 0;
@@ -107,6 +109,13 @@ html[data-season] {
 .season-petal:nth-child(2n) {
   background: var(--decor-pink);
 }
+.season-confetti {
+  border-radius: 2px;
+  background: var(--decor-gold);
+}
+.season-confetti:nth-child(4n + 1) { background: var(--decor-red); }
+.season-confetti:nth-child(4n + 2) { background: var(--decor-blue); }
+.season-confetti:nth-child(4n + 3) { background: var(--decor-green); }
 .season-flyover {
   position: absolute;
   top: calc(env(safe-area-inset-top) + 4.5rem);
@@ -182,8 +191,9 @@ html[data-season] {
   height: 1.25rem;
   width: 100%;
 }
-.season-ground-noel { fill: var(--decor-snow); }
-.season-ground-tet { fill: var(--decor-red); opacity: 0.18; }
+.season-ground-snow { fill: var(--decor-snow); }
+.season-ground-red { fill: var(--decor-red); opacity: 0.18; }
+.season-ground-gold { fill: var(--decor-gold); opacity: 0.22; }
 
 @media (orientation: landscape) and (max-height: 540px) and (pointer: coarse) {
   html[data-season] {

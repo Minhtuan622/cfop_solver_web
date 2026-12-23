@@ -6,7 +6,8 @@ import { useTheme } from "@/contexts/ThemeContext";
 import { BackgroundImageSetting } from "./BackgroundImageSetting";
 import { SettingRow } from "./SettingRow";
 import { SettingChoiceRow, SettingSheetRow } from "./SettingSheetRow";
-import { DECOR_CHOICES, useDecorChoice, writeDecorChoice } from "@/lib/season";
+import { DECOR_CHOICES, parseDecorChoice, useDecorChoice, writeDecorChoice } from "@/lib/season";
+import { Select } from "@/components/ui/Select";
 import { LayoutSettingsSection } from "./LayoutSettingsSection";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -60,23 +61,15 @@ function ExperienceSwitch() {
   );
 }
 
-function SeasonDecorSwitch() {
+function SeasonDecorSelect() {
   const { t } = useLanguage();
   const choice = useDecorChoice();
   return (
-    <div className="flex flex-wrap justify-end gap-2" role="group" aria-label={t("settings.season")}>
+    <Select className="w-48" aria-label={t("settings.season")} value={choice} onChange={event => writeDecorChoice(parseDecorChoice(event.target.value))}>
       {DECOR_CHOICES.map(id => (
-        <Button
-          key={id}
-          size="sm"
-          variant={choice === id ? "selected" : "secondary"}
-          aria-pressed={choice === id}
-          onClick={() => writeDecorChoice(id)}
-        >
-          {t(`settings.season.${id}`)}
-        </Button>
+        <option key={id} value={id}>{t(`settings.season.${id}`)}</option>
       ))}
-    </div>
+    </Select>
   );
 }
 
@@ -139,7 +132,7 @@ export function AppearanceSettingsGroup() {
           <StylePicker />
         </div>
         <SettingRow label={t("settings.season")} help={t("settings.seasonHelp")}>
-          <SeasonDecorSwitch />
+          <SeasonDecorSelect />
         </SettingRow>
         {tablet ? (
           <SettingRow label={t("nav.position.label")} help={t("nav.position.hint")}>

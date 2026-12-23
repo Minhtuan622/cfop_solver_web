@@ -4,11 +4,13 @@ import { activeSeason, parseDecorChoice, seasonOf, seasonPlacement } from "./sea
 const day = (year: number, month: number, date: number) => new Date(year, month - 1, date, 12);
 
 describe("trang trí theo mùa", () => {
-  it("Giáng sinh trọn tháng 12", () => {
+  it("Giáng sinh tới 29/12, rồi Tết Dương lịch tới 3/1", () => {
     expect(seasonOf(day(2026, 11, 30))).toBeNull();
     expect(seasonOf(day(2026, 12, 1))).toBe("noel");
-    expect(seasonOf(day(2026, 12, 31))).toBe("noel");
-    expect(seasonOf(day(2027, 1, 1))).toBeNull();
+    expect(seasonOf(day(2026, 12, 29))).toBe("noel");
+    expect(seasonOf(day(2026, 12, 30))).toBe("newyear");
+    expect(seasonOf(day(2027, 1, 3))).toBe("newyear");
+    expect(seasonOf(day(2027, 1, 4))).toBeNull();
   });
 
   it("Tết 2027 (mùng 1 là 6/2): bật từ 22/1 tới mùng 10", () => {
