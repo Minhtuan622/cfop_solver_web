@@ -219,7 +219,7 @@ export const settingsWords: Dictionary = {
   ],
   "season.about.tet": [
     "Tết Nguyên Đán là năm mới âm lịch, lễ lớn nhất ở Việt Nam. Mọi người về nhà sum họp, chúc may mắn và trang trí hoa mai, hoa đào.",
-    "Tết is the Lunar New Year, Vietnam's biggest holiday. Families reunite, wish each other luck and decorate with apricot and peach blossoms.",
+    "Lunar New Year, or Tet, is Vietnam's biggest holiday. Families reunite, wish each other luck and decorate with apricot and peach blossoms.",
   ],
   "season.about.valentine": [
     "Valentine (14/2) là ngày của những người yêu nhau, thường tặng hoa, sô-cô-la và thiệp.",
