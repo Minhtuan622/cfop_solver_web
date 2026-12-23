@@ -71,7 +71,7 @@ export const accountRouter = router({
   googleConfigured: publicProcedure.query(() => Boolean(configuredGoogleClientId())),
   googleLogin: publicProcedure
     .input(z.object({ idToken: z.string().min(1).max(4096) }))
-    .use(rateLimitMiddleware("login", () => "google-id-token"))
+    .use(rateLimitMiddleware("login", () => ""))
     .mutation(async ({ ctx, input }) => {
       const identity = await verifyGoogleIdToken(input.idToken);
       if (!identity) throw new TRPCError({ code: "UNAUTHORIZED", message: "Không thể xác thực tài khoản Google." });
@@ -86,7 +86,7 @@ export const accountRouter = router({
   }),
   facebookLogin: publicProcedure
     .input(z.object({ accessToken: z.string().min(1).max(2048) }))
-    .use(rateLimitMiddleware("login", () => "facebook-access-token"))
+    .use(rateLimitMiddleware("login", () => ""))
     .mutation(async ({ ctx, input }) => {
       const identity = await verifyFacebookAccessToken(input.accessToken);
       if (!identity) throw new TRPCError({ code: "UNAUTHORIZED", message: "Không thể xác thực tài khoản Facebook." });
@@ -114,7 +114,7 @@ export const accountRouter = router({
   identities: cfopAccountProcedure.query(async ({ ctx }) => listCfopIdentities(ctx.cfopAccount.id)),
   linkIdentity: cfopAccountProcedure
     .input(z.object({ provider: z.enum(["google", "facebook"]), token: z.string().min(1).max(4096) }))
-    .use(rateLimitMiddleware("login", () => "link-identity"))
+    .use(rateLimitMiddleware("login", () => ""))
     .mutation(async ({ ctx, input }) => {
       const identity = input.provider === "google"
         ? await verifyGoogleIdToken(input.token)
@@ -140,7 +140,7 @@ export const accountRouter = router({
   updateProfile: cfopAccountProcedure.input(profileInput).mutation(async ({ ctx, input }) => { await updateCfopAccountProfile(ctx.cfopAccount.id, input); return findCfopAccountPublicById(ctx.cfopAccount.id); }),
   deleteAccount: cfopAccountProcedure
     .input(z.object({ confirmEmail: z.string().trim().max(320) }))
-    .use(rateLimitMiddleware("login", () => "delete-account"))
+    .use(rateLimitMiddleware("login", () => ""))
     .mutation(async ({ ctx, input }) => {
       if (normalizeEmail(input.confirmEmail) !== normalizeEmail(ctx.cfopAccount.email)) {
         throw new TRPCError({ code: "BAD_REQUEST", message: "Email xác nhận không khớp." });
@@ -227,7 +227,7 @@ export const accountRouter = router({
       return { updatedAt: null };
     }),
   }),
-  changePassword: cfopAccountProcedure.input(z.object({ currentPassword: passwordInput, newPassword: passwordInput })).mutation(async ({ ctx, input }) => {
+  changePassword: cfopAccountProcedure.input(z.object({ currentPassword: passwordInput, newPassword: passwordInput })).use(rateLimitMiddleware("login", () => "")).mutation(async ({ ctx, input }) => {
     const account = await findCfopAccountByEmail(ctx.cfopAccount.email);
     if (!account || !(await verifyPassword(input.currentPassword, account.passwordHash))) throw new TRPCError({ code: "UNAUTHORIZED", message: "Mật khẩu hiện tại không đúng." });
     await updateCfopAccountPassword(account.id, await hashPassword(input.newPassword), currentSessionTokenHash(ctx.req));

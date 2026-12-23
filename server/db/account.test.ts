@@ -5,6 +5,11 @@ import {
   createCfopAccountSession,
   createCfopPasswordResetToken,
   consumeCfopPasswordResetToken,
+  findCfopAccountById,
+  linkCfopIdentity,
+  listCfopIdentities,
+  releaseUnverifiedWcaId,
+  updateCfopAccountWcaId,
   findCfopAccountBySessionHash,
   MAX_SESSIONS_PER_ACCOUNT,
   revokeOtherCfopAccountSessions,
@@ -100,5 +105,28 @@ describe.skipIf(!process.env.DATABASE_URL)("multiple sessions per CFOP account",
 
     expect(await findCfopAccountBySessionHash(hashA)).toBeNull();
     expect(await findCfopAccountBySessionHash(hashB)).toBeNull();
+  });
+
+  it("đặt lại mật khẩu gỡ mọi liên kết đăng nhập và WCA", async () => {
+    await linkCfopIdentity(accountId, "google", `reset-sub-${accountId}`, "someone@example.com");
+    await updateCfopAccountWcaId(accountId, "2016ZZZZ01");
+    const tokenHash = hashSessionToken(`reset-links-${accountId}`);
+    await createCfopPasswordResetToken(accountId, tokenHash, expiresIn30Days);
+
+    const account = await consumeCfopPasswordResetToken(tokenHash, await hashPassword("mật-khẩu-sau-reset-10-ký-tự"));
+
+    expect(account).toMatchObject({ wcaId: null, wcaVerifiedAt: null });
+    expect(await listCfopIdentities(accountId)).toEqual([]);
+  });
+
+  it("chỉ nhả WCA ID chưa được WCA xác nhận", async () => {
+    const db = (await getDb())!;
+    await updateCfopAccountWcaId(accountId, "2016ZZZZ02");
+    await releaseUnverifiedWcaId("2016ZZZZ02", accountId + 1);
+    expect((await findCfopAccountById(accountId))?.wcaId).toBe("2016ZZZZ02");
+
+    await db.update(cfopAccounts).set({ wcaVerifiedAt: null }).where(eq(cfopAccounts.id, accountId));
+    await releaseUnverifiedWcaId("2016ZZZZ02", accountId + 1);
+    expect((await findCfopAccountById(accountId))?.wcaId).toBeNull();
   });
 });

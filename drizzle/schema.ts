@@ -11,6 +11,8 @@ export const cfopAccounts = mysqlTable("cfop_accounts", {
   customAvatarAt: bigint("customAvatarAt", { mode: "number" }),
   goalMs: int("goalMs"),
   wcaId: varchar("wcaId", { length: 10 }).unique(),
+  // Mốc WCA xác nhận (đăng nhập hoặc liên kết WCA) rằng tài khoản là chủ của wcaId; null thì không đăng nhập bằng WCA ID này được.
+  wcaVerifiedAt: timestamp("wcaVerifiedAt"),
   // Cộng đồng: tỉnh/thành (gợi ý kết bạn cùng tỉnh) và quyền riêng tư. "" = chưa chọn tỉnh.
   province: varchar("province", { length: 64 }).default("").notNull(),
   // Tài khoản riêng tư: người lạ chỉ thấy tên và ảnh, theo dõi phải chờ duyệt.
