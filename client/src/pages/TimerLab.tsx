@@ -1,3 +1,4 @@
+import { ScrambleMoves } from "@/components/common/ScrambleMoves";
 import { formatNumber, localeOf } from "@/lib/locale";
 import { cn } from "@/lib/utils";
 import { SOLVE_HISTORY_LIMIT } from "@shared/solveHistoryLimits";
@@ -779,7 +780,7 @@ export default function TimerLab() {
   const scrambleBlock = (
               <div
                 data-focus-hide
-                className="mx-auto max-w-4xl text-center lg:max-w-[min(64rem,calc(100%-24rem))] short:max-w-2xl short:[&>p]:mb-1 short:[&>p]:!text-base short:[&>p]:leading-snug"
+                className="mx-auto max-w-4xl text-center lg:max-w-[min(64rem,calc(100%-24rem))] short:max-w-2xl short:[&>p]:mb-1 short:max-h-[30dvh] short:overflow-y-auto short:[&>p]:!text-sm short:[&>p]:leading-snug"
               >
                 {isMultiBlind ? (
                   <MultiBlindScrambleList
@@ -793,7 +794,7 @@ export default function TimerLab() {
                   >
                     {scrambleLoading
                       ? t("timer.generating", { event: eventLabel })
-                      : scramble}
+                      : <ScrambleMoves scramble={scramble} />}
                   </p>
                 )}
                 {isThreeByThree &&

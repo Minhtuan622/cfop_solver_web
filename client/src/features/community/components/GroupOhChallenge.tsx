@@ -1,3 +1,4 @@
+import { ScrambleMoves } from "@/components/common/ScrambleMoves";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "wouter";
@@ -94,7 +95,7 @@ export function GroupOhChallenge({ groupId }: { groupId: number }) {
                         {t("groups.oh.useTimer")}
                       </Link>
                     </div>
-                    <p className="m-0 break-words font-mono text-xs leading-relaxed text-ink">{scramble}</p>
+                    <p className="m-0 break-words font-mono text-xs leading-relaxed text-ink"><ScrambleMoves scramble={scramble} /></p>
                     <Input
                       id={`group-oh-${groupId}-${index}`}
                       aria-label={t("groups.oh.timeLabel", { n: index + 1 })}

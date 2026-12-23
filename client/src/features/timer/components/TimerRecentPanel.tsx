@@ -1,3 +1,4 @@
+import { ScrambleMoves } from "@/components/common/ScrambleMoves";
 import { formatSeconds } from "@/lib/formatShortSolveTime";
 import { formatTime, localeOf } from "@/lib/locale";
 import { ProgressBar } from "@/components/ui/ProgressBar";
@@ -98,7 +99,7 @@ function RecentRow({
         </strong>
         <span className="shrink-0 text-xs tabular-nums text-muted">{clock}</span>
         <span className="min-w-0 flex-1 truncate font-mono text-xs text-muted" title={scramble || undefined}>
-          {scramble}
+          <ScrambleMoves scramble={scramble} />
         </span>
         {marks?.map(mark => (
           <Badge key={mark} tone="primary">{t(RECORD_MARK_LABEL[mark])}</Badge>
@@ -254,7 +255,7 @@ export function TimerFocusStats({
   return (
     <div
       data-focus-hide
-      className="mt-6 pad:mt-2 grid grid-cols-3 gap-x-2 gap-y-4 text-center max-md:mt-2 max-md:shrink-0 max-md:gap-y-2 [grid-template-areas:'ao5_ao12_best'_'strip_strip_strip'] lg:mt-auto lg:grid-cols-[minmax(9rem,auto)_minmax(0,1fr)_minmax(9rem,auto)] lg:items-end lg:gap-x-8 lg:gap-y-3 lg:text-left lg:[grid-template-areas:'ao5_strip_best'_'ao12_strip_count']"
+      className="mt-6 pad:mt-2 short:!mt-0 short:!gap-y-1 grid grid-cols-3 gap-x-2 gap-y-4 text-center max-md:mt-2 max-md:shrink-0 max-md:gap-y-2 [grid-template-areas:'ao5_ao12_best'_'strip_strip_strip'] lg:mt-auto lg:grid-cols-[minmax(9rem,auto)_minmax(0,1fr)_minmax(9rem,auto)] lg:items-end lg:gap-x-8 lg:gap-y-3 lg:text-left lg:[grid-template-areas:'ao5_strip_best'_'ao12_strip_count']"
     >
       {!isMultiBlind ? (
         <>
@@ -274,11 +275,11 @@ export function TimerFocusStats({
         enabled={pb !== undefined}
         onClick={() => onSelectMetric("pb")}
       />
-      <FocusStat area="[grid-area:count] max-lg:hidden lg:!text-right" label={t("timer.focus.count")} value={String(count)} enabled={false} onClick={() => undefined} />
+      <FocusStat area="[grid-area:count] max-lg:!hidden lg:!text-right" label={t("timer.focus.count")} value={String(count)} enabled={false} onClick={() => undefined} />
       {recent.length ? (
         // Màn rộng: chỉ hiện số lượt vừa một hàng, không thêm thanh cuộn ngang. Màn hẹp vẫn vuốt ngang.
         <div className="scroll-fade-x-narrow min-w-0 overflow-x-auto [grid-area:strip] lg:self-end lg:overflow-hidden">
-          <ol className="m-0 flex w-max list-none gap-1.5 p-0 lg:mx-auto lg:h-11 lg:w-auto lg:flex-wrap lg:justify-center lg:gap-2 lg:overflow-hidden">
+          <ol className="m-0 flex w-max list-none gap-1.5 p-0 short:mx-auto lg:mx-auto lg:h-11 lg:w-auto lg:flex-wrap lg:justify-center lg:gap-2 lg:overflow-hidden">
             {recent.map(entry => (
               <li key={entry.id}>
                 <button
@@ -341,6 +342,8 @@ function FocusStat({
       onClick={onClick}
       className={cn(
         "min-w-0 rounded-panel px-2 py-1.5 text-center transition-colors hover:bg-surface-2 lg:text-left focus-visible:ring-4 focus-visible:ring-primary/20 disabled:cursor-default disabled:hover:bg-transparent lg:px-0 lg:hover:bg-transparent",
+        // Điện thoại xoay ngang: nhãn và số chung một dòng để dải lượt gần đây còn nằm trên thanh điều hướng.
+        "short:flex short:flex-wrap short:items-baseline short:justify-center short:gap-x-2 short:py-0.5",
         area
       )}
     >
@@ -348,7 +351,7 @@ function FocusStat({
       <strong
         className={cn(
           "mt-0.5 block font-display font-bold tabular-nums tracking-tight text-ink",
-          big ? "text-2xl sm:text-3xl lg:text-6xl" : "text-2xl sm:text-3xl lg:text-3xl"
+          big ? "text-2xl sm:text-3xl lg:text-6xl short:!text-xl" : "text-2xl sm:text-3xl lg:text-3xl short:!text-xl"
         )}
       >
         {value.replace(/^00:/, "")}

@@ -1,3 +1,4 @@
+import { ScrambleMoves } from "@/components/common/ScrambleMoves";
 import { useMemo, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
@@ -64,7 +65,7 @@ function DailyChallengeCard() {
   const streak = me.data?.streak ?? 0;
   return (
     <TodayCard icon={<Shuffle />} tone="cross" title={t("feed.today.daily.title")} action={{ href: "/daily", label: t(mine ? "feed.today.daily.board" : "feed.today.daily.action") }}>
-      <p className="m-0 rounded-xl bg-surface-2 px-3 py-2.5 font-mono text-sm leading-relaxed text-ink">{scramble.data.scramble}</p>
+      <p className="m-0 rounded-xl bg-surface-2 px-3 py-2.5 font-mono text-sm leading-relaxed text-ink"><ScrambleMoves scramble={scramble.data.scramble} /></p>
       <p className="m-0 text-sm text-muted">
         {time ? t("feed.today.daily.done", { time }) : t("feed.today.daily.todo")}
         {streak > 0 ? ` · ${t("feed.today.daily.streak", { count: streak })}` : ""}

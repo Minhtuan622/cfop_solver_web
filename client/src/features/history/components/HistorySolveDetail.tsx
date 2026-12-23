@@ -1,3 +1,4 @@
+import { ScrambleMoves } from "@/components/common/ScrambleMoves";
 import { copyText } from "@/lib/copyText";
 import { formatDateTime, localeOf } from "@/lib/locale";
 import { toast } from "sonner";
@@ -115,7 +116,7 @@ export function HistorySolveDetail({
           <ol className="mb-0 mt-2 pl-5 font-mono text-xs">
             {bundle.map((scramble, index) => (
               <li key={`${index}-${scramble}`} className="break-words">
-                {scramble}
+                <ScrambleMoves scramble={scramble} />
               </li>
             ))}
           </ol>

@@ -440,6 +440,12 @@ html[data-kb="open"] [data-kb-hide] {
   top: calc(0.5rem + env(safe-area-inset-top));
   bottom: calc(5.5rem + env(safe-area-inset-bottom));
 }
+/* Điện thoại nhỏ xoay ngang: thanh điều hướng thấp hơn, trả chiều cao cho đồng hồ. */
+@media (orientation: landscape) and (max-height: 540px) and (pointer: coarse) and (max-width: 47.999rem) {
+  html .timer-phone-frame {
+    bottom: calc(4rem + env(safe-area-inset-bottom));
+  }
+}
 /* Ô xem trước khối lập phương lấy phần trống còn lại; thấp quá thì ẩn hẳn thay vì bị bóp méo. */
 @media (max-width: 47.999rem) {
   .timer-preview-slot {

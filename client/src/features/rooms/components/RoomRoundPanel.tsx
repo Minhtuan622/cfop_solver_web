@@ -1,3 +1,4 @@
+import { ScrambleMoves } from "@/components/common/ScrambleMoves";
 import { ErrorNote } from "@/components/ui/ErrorNote";
 import { useEffect, useRef } from "react";
 import { PuzzleScramblePreview } from "@/components/common/PuzzleScramblePreview";
@@ -361,7 +362,7 @@ export function RoomRoundPanel({
             <ol className="list-decimal overflow-hidden rounded-panel bg-surface pl-6">
               {activeRound.scrambleBundle.map((scramble, index) => (
                 <li key={`${index}-${scramble}`} className="block break-words px-4 py-3 font-mono text-sm">
-                  {scramble}
+                  <ScrambleMoves scramble={scramble} />
                 </li>
               ))}
             </ol>

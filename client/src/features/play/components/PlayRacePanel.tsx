@@ -1,3 +1,4 @@
+import { ScrambleMoves } from "@/components/common/ScrambleMoves";
 import { Dices, Play } from "@/components/ui/Icon";
 import { Switch } from "@/components/ui/StudioUI";
 import { buttonClass } from "@/components/ui/Button";
@@ -68,7 +69,7 @@ export function PlayRacePanel({
           )}
         </div>
       </div>
-      <p className="mb-0 mt-2 font-mono text-sm leading-relaxed text-ink">{scramble}</p>
+      <p className="mb-0 mt-2 font-mono text-sm leading-relaxed text-ink"><ScrambleMoves scramble={scramble} /></p>
       <div className="mt-2 sm:mt-3">
         <Switch
           id="play-inspection"
