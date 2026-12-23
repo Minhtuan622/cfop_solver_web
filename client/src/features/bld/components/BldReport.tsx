@@ -153,6 +153,7 @@ export function BldReport({
             <div className="flex flex-col gap-2">
               {special.parity && (
                 <BldParityPicker vi={vi} parityEdges={parityEdges} parityCorners={parityCorners} onParityEdgesChange={setParityEdges} onParityCornersChange={setParityCorners}>
+                  {catalogError ? <p className="m-0 px-4 pb-4 text-sm text-muted">{vi ? "Không tải được danh mục công thức." : "Runtime catalog unavailable."}</p> : null}
                   {parityKey ? <BldAlgorithmRow type="parity" label="PARITY" exactKey={parityKey} catalogAlgorithm={catalogs?.parity[parityKey]} {...rowProps} /> : null}
                 </BldParityPicker>
               )}

@@ -23,6 +23,9 @@ export type StudySchedulePanelProps = {
   onPickCase: (key: string) => void;
 };
 
+/** Một ngày dồn cả trăm case thì chỉ bày chừng này, còn lại bấm mới mở. */
+const DAY_CASES_SHOWN = 12;
+
 export function StudySchedulePanel({
   schedule,
   totalDue,
@@ -35,6 +38,8 @@ export function StudySchedulePanel({
 }: StudySchedulePanelProps) {
   const { language, t } = useLanguage();
   const [openDay, setOpenDay] = useState<number | null>(null);
+  const [expandedDay, setExpandedDay] = useState<number | null>(null);
+  const overdue = schedule[0]?.overdueCount ?? 0;
   const openCases = (openDay === null ? [] : (schedule[openDay]?.dueKeys ?? []))
     .map(key => ({ key, name: caseName(key) }))
     .filter(
@@ -134,9 +139,15 @@ export function StudySchedulePanel({
           </div>
         )}
 
+        {overdue > 0 ? (
+          <p className="m-0 mt-3 text-sm text-muted lg:col-span-2 lg:mt-0">
+            {t("study.schedule.overdueNote", { count: overdue, goal: dailyGoal })}
+          </p>
+        ) : null}
+
         {openCases.length ? (
           <ul className="m-0 mt-3 flex list-none flex-wrap gap-2 p-0 lg:col-span-2 lg:mt-0">
-            {openCases.map(item => (
+            {(expandedDay === openDay ? openCases : openCases.slice(0, DAY_CASES_SHOWN)).map(item => (
               <li key={item.key}>
                 <Button
                   type="button"
@@ -148,6 +159,13 @@ export function StudySchedulePanel({
                 </Button>
               </li>
             ))}
+            {openCases.length > DAY_CASES_SHOWN && expandedDay !== openDay ? (
+              <li>
+                <Button type="button" variant="secondary" size="sm" onClick={() => setExpandedDay(openDay)}>
+                  {t("study.schedule.showMore", { count: openCases.length - DAY_CASES_SHOWN })}
+                </Button>
+              </li>
+            ) : null}
           </ul>
         ) : null}
 

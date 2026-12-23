@@ -332,7 +332,8 @@ export function CatalogExplorer({
     setFocusSet([]);
     setFocusOpen(false);
   };
-  const noMatchNotice = (
+  // Danh mục còn đang tải hoặc tải lỗi thì chưa phải "không khớp bộ lọc"; trang đó tự báo.
+  const noMatchNotice = !catalog.length ? null : (
     <div className="mt-3 flex flex-wrap items-center gap-3">
       <p className="m-0 text-sm text-muted">{t("study.noCasesMatch")}</p>
       {needle || onlyUnmastered || focusActive || familyFiltered ? (

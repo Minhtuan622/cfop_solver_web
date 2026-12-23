@@ -1,4 +1,5 @@
 import { PageOptions, type PageLayoutOptions } from "@/components/common/PageOptions";
+import { scrollBehavior } from "@/lib/motion";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
 import { pageGutterClass } from "@/components/ui/StudioUI";
@@ -121,7 +122,7 @@ export function LearnPath() {
     setOpenStages(current => new Set(current).add(lesson.stage));
     setDeskStage(lesson.stage);
     window.requestAnimationFrame(() =>
-      document.getElementById(`lesson-${lesson.id}`)?.scrollIntoView({ block: "start", behavior: "smooth" })
+      document.getElementById(`lesson-${lesson.id}`)?.scrollIntoView({ block: "start", behavior: scrollBehavior() })
     );
   };
 

@@ -12,3 +12,5 @@ export * from './lib/useBldRuntimeCatalogs';
 export * from './lib/bldPlayback';
 export * from './lib/bldCycleEngine';
 export * from './components/BldCatalogPanel';
+export * from './lib/useBldCatalog';
+export * from './components/BldCatalogNotice';
