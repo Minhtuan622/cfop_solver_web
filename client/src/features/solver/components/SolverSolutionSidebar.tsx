@@ -3,7 +3,7 @@ import { ChevronUp, ListUl } from "@/components/ui/Icon";
 import { PanelHeader, RoundButton, Surface } from "@/components/ui/DesignSystem";
 import { useLanguage } from "@/contexts/LanguageContext";
 
-export function SolverSolutionSidebar({ children, wide = false }: { children?: ReactNode; wide?: boolean }) {
+export function SolverSolutionSidebar({ children, wide = false, actions }: { children?: ReactNode; wide?: boolean; actions?: ReactNode }) {
   const { t } = useLanguage();
   const [solutionOpen, setSolutionOpen] = useState(true);
   // Chưa có lời giải thì không chiếm chỗ bằng một thẻ trống.
@@ -20,6 +20,8 @@ export function SolverSolutionSidebar({ children, wide = false }: { children?: R
           icon={<ListUl />}
           title={t("home.solutionTitle")}
           actions={
+            <>
+            {actions}
             <RoundButton
               tone="plain"
               size="sm"
@@ -35,6 +37,7 @@ export function SolverSolutionSidebar({ children, wide = false }: { children?: R
                 />
               }
             />
+            </>
           }
         />
         {solutionOpen ? (

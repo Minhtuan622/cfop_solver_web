@@ -257,6 +257,12 @@ describe("the Rubik solver workspace", () => {
     expect(
       screen.queryByText("Đã xảy ra lỗi không mong muốn.")
     ).not.toBeInTheDocument();
+
+    // Nhập bằng tô màu: thẻ ghi nhớ thay chỗ bảng tô, "Sửa khối" đưa bảng tô về.
+    const solve = () => screen.getByRole("button", { name: /Tạo ghi nhớ 3-Style/ });
+    expect(solve().closest(".hidden")).not.toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Sửa khối" }));
+    expect(solve().closest(".hidden")).toBeNull();
   });
 
   it("lets the user stop a solver that is still running", async () => {
