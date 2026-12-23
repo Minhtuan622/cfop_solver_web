@@ -940,3 +940,8 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Cơ sở dữ liệu được sao lưu mỗi ngày: nén, mã hóa rồi gửi vào email quản trị (miễn phí, chạy được trên gói Free).
 - Trang Quản trị có tab Sao lưu: tạo file khóa, xem bản gần nhất, bấm Sao lưu ngay.
 - Chính sách quyền riêng tư nói rõ bản sao lưu gửi qua Resend và thống kê lượt xem dùng Umami Cloud.
+
+## Đợt 199 (23/12)
+
+- Thẻ case ở Ôn tập và Thư viện dùng chung nhãn Đã thuộc / Đang học, nút xem công thức, khối 3D và các nút chấm: sửa một chỗ là mọi nơi đổi theo. Giao diện giữ nguyên.
+- Điện thoại và máy tính bảng cầm dọc: đang luyện ở Ôn tập thì ẩn tên trang và nút tuỳ chọn phía trên, chỉ còn thẻ luyện; bấm Thoát là hiện lại.

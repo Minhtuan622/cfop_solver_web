@@ -24,11 +24,13 @@ import { StudyPracticeCard } from "./StudyPracticeCard";
 import { Badge } from "@/components/ui/Badge";
 
 export type StudyHomeProps = {
+  /** Báo khi vào hay thoát buổi luyện, để màn hẹp giấu đầu trang. */
+  onPracticingChange?: (practicing: boolean) => void;
   onOpenLibrary: () => void;
 };
 
 /** Phần Luyện của trang Học thêm: một việc tiếp theo, một nút, kèm lộ trình PLL → OLL → F2L. */
-export function StudyHome({ onOpenLibrary }: StudyHomeProps) {
+export function StudyHome({ onOpenLibrary, onPracticingChange }: StudyHomeProps) {
   const [stepId, setStepId] = useState<StudyPathStepId>(() => {
     const study = cfopLaneStore.read();
     return startStepId(pathProgress(cfopLaneStore.readMasteredKeys(), study.records));
@@ -43,6 +45,7 @@ export function StudyHome({ onOpenLibrary }: StudyHomeProps) {
       stepId={stepId}
       onStepChange={setStepId}
       onOpenLibrary={onOpenLibrary}
+      onPracticingChange={onPracticingChange}
     />
   );
 }
@@ -51,6 +54,7 @@ function StudyStepSession({
   stepId,
   onStepChange,
   onOpenLibrary,
+  onPracticingChange,
   summary,
   onSummary,
 }: StudyHomeProps & {
@@ -69,6 +73,7 @@ function StudyStepSession({
     reviewFirst: true,
   });
   const [practicing, setPracticing] = useState(false);
+  useEffect(() => onPracticingChange?.(practicing), [practicing, onPracticingChange]);
 
   const progress = useMemo(
     () => pathProgress(lane.masteredKeys, lane.study.records),

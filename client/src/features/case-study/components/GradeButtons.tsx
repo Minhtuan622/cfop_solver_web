@@ -55,3 +55,46 @@ export function GradeButtons({ intervalDays, onGrade }: { intervalDays: number; 
     </div>
   );
 }
+
+/** Kiểu chấm của buổi luyện: hai nút lớn "Chưa nhớ" / "Nhớ rồi", "Khó" và "Dễ" nhỏ bên dưới. */
+export function PracticeGradeButtons({ intervalDays, ready, onGrade }: {
+  intervalDays: number;
+  /** Đã dừng đồng hồ; chưa thì hai nút lớn bị khoá và ẩn trên điện thoại. */
+  ready: boolean;
+  onGrade: (grade: CaseStudyGrade) => void;
+}) {
+  const { t } = useLanguage();
+  const main = [
+    { grade: "again", key: 1, label: "study.practice.notYet", variant: "soft" },
+    { grade: "good", key: 3, label: "study.practice.remembered", variant: "primary" },
+  ] as const;
+  const extra = [
+    { grade: "hard", key: 2 },
+    { grade: "easy", key: 4 },
+  ] as const;
+  return (
+    <>
+      <div className={`grid grid-cols-2 gap-2 ${ready ? "" : "max-sm:hidden"}`}>
+        {main.map(({ grade, key, label, variant }) => (
+          <Button key={grade} type="button" variant={variant} size="lg" className="h-auto flex-col !gap-0 py-2" disabled={!ready} onClick={() => onGrade(grade)}>
+            <span>
+              <KeyHint value={key} />
+              {t(label)}
+            </span>
+            <span className="text-xs font-normal opacity-80">{nextIntervalLabel(t, intervalDays, grade)}</span>
+          </Button>
+        ))}
+      </div>
+      {ready ? (
+        <div className="flex items-center justify-center gap-2 text-xs text-muted" role="group" aria-label={t("study.practice.hardEasy")}>
+          {extra.map(({ grade, key }) => (
+            <Button key={grade} type="button" variant="ghost" size="xs" onClick={() => onGrade(grade)}>
+              <KeyHint value={key} />
+              {t(LABELS[grade])} · {nextIntervalLabel(t, intervalDays, grade)}
+            </Button>
+          ))}
+        </div>
+      ) : null}
+    </>
+  );
+}
