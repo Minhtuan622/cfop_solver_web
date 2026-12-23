@@ -160,10 +160,13 @@ describe("competition router", () => {
     vi.mocked(listCompetitionResultsForRooms).mockResolvedValue([
       { roomId: room.id, roundSequence: 1, roundId: 11, accountId: 1, displayName: "Host", avatarUrl: "", elapsedMs: 10_000, inspectionMs: 8_000, penalty: "none", submittedAt: new Date("2026-08-28T10:01:00Z") },
       { roomId: room.id, roundSequence: 1, roundId: 11, accountId: 2, displayName: "Cuber", avatarUrl: "", elapsedMs: 12_000, inspectionMs: 7_000, penalty: "none", submittedAt: new Date("2026-08-28T10:01:05Z") },
-      { roomId: room.id, roundSequence: 2, roundId: 12, accountId: 1, displayName: "Host", avatarUrl: "", elapsedMs: 11_000, inspectionMs: 6_000, penalty: "+2", submittedAt: new Date("2026-08-28T10:02:00Z") },
+      { roomId: room.id, roundSequence: 2, roundId: 12, accountId: 1, displayName: "Host", avatarUrl: "", elapsedMs: 11_000, inspectionMs: 6_000, penalty: "+2", integrityFlags: "too_fast", submittedAt: new Date("2026-08-28T10:02:00Z") },
     ]);
     const history = await appRouter.createCaller(ctx).competition.playerHistory({ accountId: 1 });
-    expect(history[0]).toMatchObject({ room: { code: room.code }, myRank: 1, results: [expect.objectContaining({ roundSequence: 1, accountId: 1, inspectionMs: 8_000 }), expect.objectContaining({ roundSequence: 1, accountId: 2 }), expect.objectContaining({ roundSequence: 2, penalty: "+2" })] });
+    expect(history[0]).toMatchObject({ room: { id: room.id }, myRank: 1, results: [expect.objectContaining({ roundSequence: 1, accountId: 1, inspectionMs: 8_000 }), expect.objectContaining({ roundSequence: 1, accountId: 2 }), expect.objectContaining({ roundSequence: 2, penalty: "+2" })] });
+    // Trang công khai: không lộ mã phòng hay cờ chống gian lận.
+    expect(JSON.stringify(history)).not.toContain(room.code);
+    expect(JSON.stringify(history)).not.toContain("too_fast");
   });
 
   it("cho khán giả vào phòng nhưng cấm nộp kết quả", async () => {

@@ -4,6 +4,7 @@ import { useTRPC } from "@/lib/trpc";
 import { clearNativeSession, isNativeApp, startNativeSignIn } from "@/lib/nativeApp";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
+import { registeredPushEndpoint } from "@/lib/devicePush";
 import type { AuthMode } from "../components/CfopAuthDialog";
 
 export function useCfopAccountSession() {
@@ -15,6 +16,7 @@ export function useCfopAccountSession() {
   const [password, setPassword] = useState("");
   const [displayName, setDisplayName] = useState("");
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
 
   const trpc = useTRPC();
   const accountQuery = useQuery(trpc.cfopAccount.me.queryOptions(undefined, {
@@ -49,7 +51,24 @@ export function useCfopAccountSession() {
     onSuccess: complete,
     onError: next => setError(errorMessage(next, t)),
   }));
+  const removeReminder = useMutation(trpc.push.unsubscribe.mutationOptions());
+  const requestReset = useMutation(trpc.cfopAccount.requestPasswordReset.mutationOptions({
+    onSuccess: result => {
+      if (result.emailConfigured) setNotice(t("account.reset.sent"));
+      else setError(t("account.reset.unavailable"));
+    },
+    onError: next => setError(errorMessage(next, t)),
+  }));
   const logout = useMutation(trpc.cfopAccount.logout.mutationOptions({
+    // Nhắc ôn tập gắn với tài khoản: gỡ khỏi thiết bị này khi còn phiên, để người dùng máy sau không nhận thay.
+    onMutate: async () => {
+      try {
+        const endpoint = await registeredPushEndpoint();
+        if (endpoint) await removeReminder.mutateAsync({ endpoint });
+      } catch {
+        /* Gỡ hỏng thì vẫn đăng xuất. */
+      }
+    },
     onSuccess: () => {
       clearNativeSession();
       void queryClient.invalidateQueries(trpc.cfopAccount.me.queryFilter());
@@ -85,16 +104,19 @@ export function useCfopAccountSession() {
     wcaLogin.mutate();
   };
 
-  const pending = wcaLogin.isPending || register.isPending || login.isPending || googleLogin.isPending || facebookLogin.isPending;
+  const pending = requestReset.isPending || wcaLogin.isPending || register.isPending || login.isPending || googleLogin.isPending || facebookLogin.isPending;
   const submit = (event: FormEvent) => {
     event.preventDefault();
     setError("");
-    if (mode === "register") register.mutate({ email, password, displayName });
+    setNotice("");
+    if (mode === "forgot") requestReset.mutate({ email });
+    else if (mode === "register") register.mutate({ email, password, displayName });
     else login.mutate({ email, password });
   };
   const changeMode = (next: AuthMode) => {
     setMode(next);
     setError("");
+    setNotice("");
   };
   const show = (next: AuthMode) => {
     changeMode(next);
@@ -116,6 +138,7 @@ export function useCfopAccountSession() {
     password,
     displayName,
     error,
+    notice,
     pending,
     setEmail,
     setPassword,

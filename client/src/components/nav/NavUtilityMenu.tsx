@@ -290,6 +290,7 @@ export function NavUtilityMenu({ side, align }: { side?: "top" | "right" | "bott
         password={session.password}
         displayName={session.displayName}
         error={session.error}
+        notice={session.notice}
         pending={session.pending}
         onModeChange={session.changeMode}
         onEmailChange={session.setEmail}
