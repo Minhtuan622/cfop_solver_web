@@ -804,3 +804,7 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Hướng dẫn nhắc tới mục Phong cách trong Cài đặt.
 - Máy chủ đứng sau CDN không còn tính nhiều khách chung một hạn mức khi đặt `TRUST_PROXY=2` (giá trị cũ chạy như trước).
 - Chuông thông báo: nhiều người dùng chung một mạng vẫn xem được, và máy chủ đọc danh sách tối đa 30 giây một lần cho mọi người.
+
+## Đợt 188 (23/12): bảng chung cuộc của phòng thi
+
+- Người thắng là dòng đầu của bảng thay vì một khối riêng lặp lại tên và giờ, có thêm dòng "Bạn hạng mấy"; thấy được nhiều người hơn mà không phải cuộn.
