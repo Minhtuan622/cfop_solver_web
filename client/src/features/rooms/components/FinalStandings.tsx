@@ -21,25 +21,29 @@ export function FinalStandings({ eventId, standings, accountId, title }: Props) 
         : player.score === null
           ? "DNF"
           : "—";
-  const [winner] = standings;
+  const myRank = standings.findIndex(player => player.accountId === accountId) + 1;
   return (
     <section aria-label={t("rooms.final.title")} className="rounded-card bg-surface p-4 sm:p-5">
-      <h2 className="m-0 px-1 text-base font-semibold tracking-tight text-muted">{t("rooms.final.title")}</h2>
-      {winner ? (
-        <div className="py-6 text-center lg:py-10 short:py-2">
-          <Trophy className="text-4xl text-primary" aria-hidden="true" />
-          <p className="m-0 mt-2 break-words font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">{winner.displayName}</p>
-          <p className="m-0 mt-1 font-display text-6xl font-bold tabular-nums text-ink sm:text-7xl short:!text-4xl">{resultOf(winner)}</p>
-        </div>
-      ) : null}
+      <div className="mb-3 flex items-baseline justify-between gap-3 px-1">
+        <h2 className="m-0 text-base font-semibold tracking-tight text-muted">{t("rooms.final.title")}</h2>
+        {myRank ? <span className="shrink-0 text-sm font-semibold text-ink">{t("rooms.final.myRank", { rank: myRank, total: standings.length })}</span> : null}
+      </div>
       <ol className="m-0 flex list-none flex-col gap-1 p-0">
-        {standings.map((player, index) => (
-          <li key={player.accountId} className={cn("flex items-center gap-3 rounded-panel px-3 py-2.5 text-sm", player.accountId === accountId ? "bg-primary-soft" : "bg-surface-2")}>
-            <RankMark rank={index + 1} />
-            <span className="min-w-0 flex-1 truncate font-semibold text-ink">{player.displayName}</span>
-            <strong className="shrink-0 tabular-nums text-ink">{resultOf(player)}</strong>
-          </li>
-        ))}
+        {standings.map((player, index) =>
+          index === 0 ? (
+            <li key={player.accountId} className={cn("mb-1 flex items-center gap-3 rounded-panel px-3 py-4", player.accountId === accountId ? "bg-primary-soft" : "bg-surface-2")}>
+              <Trophy className="shrink-0 text-3xl text-primary" aria-hidden="true" />
+              <span className="min-w-0 flex-1 break-words font-display text-lg font-bold tracking-tight text-ink sm:text-xl">{player.displayName}</span>
+              <strong className="shrink-0 font-display text-2xl tabular-nums sm:text-3xl text-ink">{resultOf(player)}</strong>
+            </li>
+          ) : (
+            <li key={player.accountId} className={cn("flex items-center gap-3 rounded-panel px-3 py-2.5 text-sm", player.accountId === accountId ? "bg-primary-soft" : "bg-surface-2")}>
+              <RankMark rank={index + 1} />
+              <span className="min-w-0 flex-1 truncate font-semibold text-ink">{player.displayName}</span>
+              <strong className="shrink-0 tabular-nums text-ink">{resultOf(player)}</strong>
+            </li>
+          ),
+        )}
       </ol>
       <CopyStandingsButton eventId={eventId} standings={standings} title={title} />
     </section>

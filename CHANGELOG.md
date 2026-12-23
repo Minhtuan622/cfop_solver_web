@@ -896,3 +896,7 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 
 - Giải Rubik trên điện thoại: phần tô màu nói rõ cách cầm khối và cách tô ngay phía trên bảng màu. Tô sai thì báo màu nào thừa, màu nào thiếu; có góc hay cạnh không tồn tại trên khối thật thì gọi đúng màu của mảnh đó.
 - Làm theo trên điện thoại: khối 3D, các nước đang làm và nút Lùi/Tiếp nằm cùng một màn hình, nút không còn che mất nước cần xoay. Bỏ bớt nút Lùi/Tiến trùng lặp và thanh giai đoạn ở khung khối.
+
+## Đợt 195 (23/12): bảng chung cuộc của phòng thi
+
+- Người thắng là dòng đầu của bảng thay vì một khối riêng lặp lại tên và giờ, có thêm dòng "Bạn hạng mấy"; thấy được nhiều người hơn mà không phải cuộn.
