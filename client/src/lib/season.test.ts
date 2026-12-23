@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { activeSeason, parseDecorChoice, seasonOf, seasonPlacement } from "./season";
+import { activeSeason, detectAudience, parseDecorChoice, parseRegionChoice, seasonOf, seasonPlacement } from "./season";
 
 const day = (year: number, month: number, date: number) => new Date(year, month - 1, date, 12);
 
@@ -40,6 +40,35 @@ describe("trang trí theo mùa", () => {
     expect(seasonOf(day(2027, 2, 15))).toBe("tet");
     expect(seasonOf(day(2029, 2, 14))).toBe("tet");
     expect(seasonOf(day(2028, 2, 14))).toBe("valentine");
+  });
+
+  it("ngoài Việt Nam chỉ có các ngày lễ chung", () => {
+    const world = (year: number, month: number, date: number) => seasonOf(day(year, month, date), "world");
+    expect(world(2026, 12, 24)).toBe("noel");
+    expect(world(2027, 1, 1)).toBe("newyear");
+    expect(world(2027, 2, 6)).toBeNull();
+    expect(world(2029, 2, 14)).toBe("valentine");
+    expect(world(2027, 3, 8)).toBe("womensday");
+    expect(world(2027, 4, 28)).toBeNull();
+    expect(world(2027, 5, 1)).toBe("labourday");
+    expect(world(2027, 9, 2)).toBeNull();
+    expect(world(2027, 9, 15)).toBeNull();
+    expect(world(2027, 10, 20)).toBeNull();
+    expect(world(2027, 10, 31)).toBe("halloween");
+    expect(world(2027, 11, 20)).toBeNull();
+    expect(activeSeason("tet", day(2027, 6, 1), "world")).toBe("tet");
+  });
+
+  it("đoán bộ ngày lễ theo múi giờ và ngôn ngữ", () => {
+    expect(detectAudience("Asia/Ho_Chi_Minh", ["en-US"], "en")).toBe("vn");
+    expect(detectAudience("Asia/Saigon", ["en-US"], "en")).toBe("vn");
+    expect(detectAudience("Asia/Bangkok", ["vi-VN", "en"], "en")).toBe("vn");
+    expect(detectAudience("Asia/Bangkok", ["en-VN"], "en")).toBe("vn");
+    expect(detectAudience("Europe/Paris", ["fr-FR"], "vi")).toBe("vn");
+    expect(detectAudience("Asia/Bangkok", ["th-TH"], "en")).toBe("world");
+    expect(detectAudience("America/New_York", ["en-US"], "en")).toBe("world");
+    expect(parseRegionChoice("world")).toBe("world");
+    expect(parseRegionChoice("gì đó")).toBe("auto");
   });
 
   it("người dùng chọn hẳn hoặc tắt thì không theo ngày", () => {

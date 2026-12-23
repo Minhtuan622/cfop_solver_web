@@ -6,7 +6,17 @@ import { useTheme } from "@/contexts/ThemeContext";
 import { BackgroundImageSetting } from "./BackgroundImageSetting";
 import { SettingRow } from "./SettingRow";
 import { SettingChoiceRow, SettingSheetRow } from "./SettingSheetRow";
-import { DECOR_CHOICES, parseDecorChoice, useDecorChoice, writeDecorChoice } from "@/lib/season";
+import {
+  DECOR_CHOICES,
+  REGION_CHOICES,
+  guessedAudience,
+  parseDecorChoice,
+  parseRegionChoice,
+  useDecorChoice,
+  useRegionChoice,
+  writeDecorChoice,
+  writeRegionChoice,
+} from "@/lib/season";
 import { Select } from "@/components/ui/Select";
 import { LayoutSettingsSection } from "./LayoutSettingsSection";
 import { useMediaQuery } from "@/lib/useMediaQuery";
@@ -73,12 +83,34 @@ function SeasonDecorSelect() {
   );
 }
 
+/** Tên các bộ ngày lễ; mục tự đoán ghi luôn đang đoán ra bộ nào. */
+function useRegionOptions() {
+  const { t, language } = useLanguage();
+  const guessed = t(`settings.seasonRegion.${guessedAudience(language)}`);
+  return REGION_CHOICES.map(id => ({ value: id, label: t(`settings.seasonRegion.${id}`, { region: guessed }) }));
+}
+
+function SeasonRegionSelect() {
+  const { t } = useLanguage();
+  const region = useRegionChoice();
+  const options = useRegionOptions();
+  return (
+    <Select className="w-48" aria-label={t("settings.seasonRegion")} value={region} onChange={event => writeRegionChoice(parseRegionChoice(event.target.value))}>
+      {options.map(option => (
+        <option key={option.value} value={option.value}>{option.label}</option>
+      ))}
+    </Select>
+  );
+}
+
 export function AppearanceSettingsGroup() {
   const { t } = useLanguage();
   const phone = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
   const tablet = useNavMode() === "tablet";
   const { style } = useTheme();
   const decor = useDecorChoice();
+  const region = useRegionChoice();
+  const regionOptions = useRegionOptions();
 
   // Điện thoại: ngôn ngữ và giao diện sáng/tối nằm ở thẻ tài khoản trong tab "Thêm".
   if (phone)
@@ -96,6 +128,15 @@ export function AppearanceSettingsGroup() {
               options={DECOR_CHOICES.map(id => ({ value: id, label: t(`settings.season.${id}`) }))}
               onChange={writeDecorChoice}
             />
+            {decor === "auto" ? (
+              <SettingChoiceRow
+                label={t("settings.seasonRegion")}
+                help={t("settings.seasonRegionHelp")}
+                value={region}
+                options={regionOptions}
+                onChange={writeRegionChoice}
+              />
+            ) : null}
             <SettingSheetRow label={t("settings.colors")} help={t("settings.colorsHelp")}>
               {() => <ColorCustomizer />}
             </SettingSheetRow>
@@ -134,6 +175,11 @@ export function AppearanceSettingsGroup() {
         <SettingRow label={t("settings.season")} help={t("settings.seasonHelp")}>
           <SeasonDecorSelect />
         </SettingRow>
+        {decor === "auto" ? (
+          <SettingRow label={t("settings.seasonRegion")} help={t("settings.seasonRegionHelp")}>
+            <SeasonRegionSelect />
+          </SettingRow>
+        ) : null}
         {tablet ? (
           <SettingRow label={t("nav.position.label")} help={t("nav.position.hint")}>
             <TabletNavPositionSwitch />

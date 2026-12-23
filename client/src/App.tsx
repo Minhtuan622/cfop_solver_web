@@ -196,7 +196,7 @@ function AppShell() {
   // Không có thanh ngang ở trên (điện thoại, hoặc navbar máy tính bảng ở dưới/cạnh): chừa tai thỏ ở đỉnh.
   const topBar = mode !== "phone" && placement === "top";
   const [path] = useLocation();
-  const season = useSeason();
+  const season = useSeason(language);
   const decor = seasonPlacement(path);
   useEffect(() => {
     if (!season) return;

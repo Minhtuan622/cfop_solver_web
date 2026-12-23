@@ -1,4 +1,7 @@
-import type { CSSProperties, ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
+import { Button } from "@/components/ui/Button";
+import { Info } from "@/components/ui/Icon";
+import { Sheet } from "@/components/ui/Sheet";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { upcomingYear, type Season } from "@/lib/season";
 import { useMediaQuery } from "@/lib/useMediaQuery";
@@ -149,6 +152,23 @@ const THEMES: Record<Season, Theme> = {
       </>
     ),
   },
+  labourday: {
+    garland: FlowerPiece,
+    fall: "confetti",
+    ground: "green",
+    left: () => (
+      <>
+        <Bouquet kind="tulip" className="h-full w-auto" />
+        <Gifts className="h-1/2 w-auto max-sm:hidden" />
+      </>
+    ),
+    right: () => (
+      <>
+        <Balloons className="h-full w-auto max-sm:hidden" />
+        <Bouquet kind="sunflower" className="h-full w-auto" />
+      </>
+    ),
+  },
   midautumn: {
     garland: StarPiece,
     fall: "star",
@@ -290,6 +310,8 @@ function Scene({ season, className }: { season: Season; className?: string }) {
   const { t } = useLanguage();
   const year = upcomingYear(new Date());
   const theme = THEMES[season];
+  const [aboutOpen, setAboutOpen] = useState(false);
+  const greeting = t(`season.greeting.${season}`, { year });
   return (
     <div className={`season-scene relative mx-auto flex w-full max-w-5xl items-end justify-between gap-2 px-3 sm:px-6 ${className ?? ""}`} data-focus-hide>
       <svg viewBox="0 0 400 20" preserveAspectRatio="none" className="season-ground" aria-hidden="true">
@@ -298,9 +320,22 @@ function Scene({ season, className }: { season: Season; className?: string }) {
       <div className="relative flex h-full items-end gap-1 pb-1" aria-hidden="true">
         {theme.left(year)}
       </div>
-      <p className="relative m-0 min-w-0 self-center text-balance text-center font-display text-base font-bold text-ink sm:text-2xl">
-        {t(`season.greeting.${season}`, { year })}
-      </p>
+      {/* Khung cảnh không nhận chạm, riêng lời chúc thì bấm được để đọc về ngày lễ. */}
+      <Button
+        variant="ghost"
+        size="plain"
+        className="pointer-events-auto relative min-w-0 self-center text-balance px-2 py-1 text-center font-display text-base font-bold text-ink sm:text-2xl"
+        aria-haspopup="dialog"
+        aria-label={`${greeting}. ${t("season.about.open")}`}
+        onClick={() => setAboutOpen(true)}
+      >
+        <span className="min-w-0">
+          {greeting} <Info className="inline align-middle text-sm text-muted" aria-hidden="true" />
+        </span>
+      </Button>
+      <Sheet open={aboutOpen} onOpenChange={setAboutOpen} title={t(`settings.season.${season}`)}>
+        <p className="m-0 px-2 pb-2 text-sm leading-relaxed text-ink">{t(`season.about.${season}`)}</p>
+      </Sheet>
       <div className="relative flex h-full items-end gap-1 pb-1" aria-hidden="true">
         {theme.right(year)}
       </div>
