@@ -935,3 +935,8 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Trang Rubik ảo: kéo hoặc vuốt lên một miếng dán là xoay tầng theo hướng kéo (2×2, 3×3, 4×4, cả tầng giữa). Kéo ngoài khối vẫn xoay góc nhìn, nút và phím vẫn dùng như cũ.
 - Chụm hai ngón để thu phóng khối 3D.
 - Sửa hiệu ứng nước E bị quay ngược chiều trước khi nhảy về đúng.
+
+## Sao lưu dữ liệu (23/12)
+- Cơ sở dữ liệu được sao lưu mỗi ngày: nén, mã hóa rồi gửi vào email quản trị (miễn phí, chạy được trên gói Free).
+- Trang Quản trị có tab Sao lưu: tạo file khóa, xem bản gần nhất, bấm Sao lưu ngay.
+- Chính sách quyền riêng tư nói rõ bản sao lưu gửi qua Resend và thống kê lượt xem dùng Umami Cloud.

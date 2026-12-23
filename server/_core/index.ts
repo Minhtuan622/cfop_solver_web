@@ -19,6 +19,7 @@ import { createAlertSender, startWcaAlertScheduler } from "../services/wcaAlerts
 import { startWcaExportScheduler } from "../services/wcaExport/job";
 import { startGroupEventReminders } from "../services/groupEvents";
 import { startImageStoreJobs } from "../services/imageStoreJobs";
+import { startBackupScheduler } from "../services/backup/job";
 import { appRouter } from "../routers";
 import { createContext } from "./context";
 import { serveStatic } from "./vite";
@@ -112,6 +113,7 @@ async function startServer() {
   startWcaExportScheduler();
   startGroupEventReminders();
   if (startImageStoreJobs()) console.log("[ImageStore] Feed and chat images are stored in R2.");
+  if (startBackupScheduler()) console.log("[Backup] Daily encrypted database backup by email enabled.");
 }
 
 startServer().catch(console.error);

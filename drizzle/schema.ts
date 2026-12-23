@@ -772,3 +772,14 @@ export const cfopSuggestionDismissals = mysqlTable("cfop_suggestion_dismissals",
 }, (table) => [
   primaryKey({ columns: [table.accountId, table.targetId], name: "cfop_suggestion_dismissals_pk" }),
 ]);
+
+/** Một dòng duy nhất: khóa công khai để mã hóa bản sao lưu và kết quả lần sao lưu gần nhất. */
+export const cfopBackupState = mysqlTable("cfop_backup_state", {
+  id: int("id").primaryKey(),
+  publicKey: text("publicKey"),
+  keyCreatedAt: bigint("keyCreatedAt", { mode: "number" }),
+  lastAttemptAt: bigint("lastAttemptAt", { mode: "number" }),
+  lastSuccessAt: bigint("lastSuccessAt", { mode: "number" }),
+  lastSizeBytes: int("lastSizeBytes"),
+  lastError: varchar("lastError", { length: 200 }),
+});
