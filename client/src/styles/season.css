@@ -19,6 +19,9 @@
   --decor-pink-soft: #fbc3d6;
   --decor-mai: #ffc414;
   --decor-cream: #fff1d6;
+  --decor-leaf: #3f7d3a;
+  --decor-star: #ffde00;
+  --decor-bat: #3a2d55;
 }
 [data-theme="dark"] {
   --decor-flake: #e6f0ff;
@@ -27,6 +30,7 @@
   --decor-pine: #2a7d54;
   --decor-pine-light: #3a9a6a;
   --decor-coal: #4a4a58;
+  --decor-bat: #b9a6e0;
 }
 
 /* Chỗ khung cảnh cuối trang chiếm; trang chủ trừ đi để vẫn thấy ngay. */
@@ -56,6 +60,11 @@ html[data-season] {
 .season-fill-pink-soft { fill: var(--decor-pink-soft); }
 .season-fill-mai { fill: var(--decor-mai); }
 .season-fill-cream { fill: var(--decor-cream); }
+.season-fill-leaf { fill: var(--decor-leaf); }
+.season-fill-star { fill: var(--decor-star); }
+.season-fill-bat { fill: var(--decor-bat); }
+.season-line-leaf { stroke: var(--decor-leaf); }
+.season-shine { fill: #fff; opacity: 0.45; }
 .season-line { fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .season-line-red { stroke: var(--decor-red); }
 .season-line-gold { stroke: var(--decor-gold); }
@@ -90,7 +99,12 @@ html[data-season] {
   pointer-events: none;
 }
 .season-flake,
-.season-petal {
+.season-petal,
+.season-confetti,
+.season-heart,
+.season-blossom,
+.season-star,
+.season-leaf {
   position: absolute;
   top: 0;
   opacity: 0;
@@ -107,6 +121,33 @@ html[data-season] {
 .season-petal:nth-child(2n) {
   background: var(--decor-pink);
 }
+.season-confetti {
+  border-radius: 2px;
+  background: var(--decor-gold);
+}
+.season-confetti:nth-child(4n + 1) { background: var(--decor-red); }
+.season-confetti:nth-child(4n + 2) { background: var(--decor-blue); }
+.season-confetti:nth-child(4n + 3) { background: var(--decor-green); }
+.season-heart {
+  background: var(--decor-red);
+  clip-path: polygon(50% 100%, 8% 58%, 0 32%, 10% 8%, 30% 0, 50% 18%, 70% 0, 90% 8%, 100% 32%, 92% 58%);
+}
+.season-heart:nth-child(2n) { background: var(--decor-pink); }
+.season-blossom {
+  border-radius: 75% 0 75% 0;
+  background: var(--decor-pink);
+}
+.season-blossom:nth-child(3n) { background: var(--decor-pink-soft); }
+.season-star {
+  background: var(--decor-gold);
+  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+}
+.season-leaf {
+  border-radius: 0 75% 0 75%;
+  background: var(--decor-carrot);
+}
+.season-leaf:nth-child(2n) { background: var(--decor-gold); }
+.season-leaf:nth-child(3n) { background: var(--decor-wood); }
 .season-flyover {
   position: absolute;
   top: calc(env(safe-area-inset-top) + 4.5rem);
@@ -147,6 +188,20 @@ html[data-season] {
   0%, 100% { transform: rotate(0deg); }
   50% { transform: rotate(-14deg); }
 }
+@keyframes season-flutter {
+  0%, 100% { transform: skewY(0deg) scaleX(1); }
+  50% { transform: skewY(4deg) scaleX(0.95); }
+}
+@keyframes season-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+.season-flutter {
+  transform-box: fill-box;
+  transform-origin: 0 50%;
+  animation: season-flutter 2.6s ease-in-out infinite;
+}
+.season-float { animation: season-float 2.8s ease-in-out infinite; }
 @keyframes season-burst {
   0% { opacity: 0; transform: scale(0.2); }
   12% { opacity: 1; }
@@ -182,8 +237,12 @@ html[data-season] {
   height: 1.25rem;
   width: 100%;
 }
-.season-ground-noel { fill: var(--decor-snow); }
-.season-ground-tet { fill: var(--decor-red); opacity: 0.18; }
+.season-ground-snow { fill: var(--decor-snow); }
+.season-ground-red { fill: var(--decor-red); opacity: 0.18; }
+.season-ground-gold { fill: var(--decor-gold); opacity: 0.22; }
+.season-ground-pink { fill: var(--decor-pink); opacity: 0.22; }
+.season-ground-green { fill: var(--decor-green); opacity: 0.2; }
+.season-ground-night { fill: var(--decor-blue); opacity: 0.2; }
 
 @media (orientation: landscape) and (max-height: 540px) and (pointer: coarse) {
   html[data-season] {
@@ -198,7 +257,9 @@ html[data-season] {
   .season-layer { display: none; }
   .season-twinkle,
   .season-sway,
-  .season-wave { animation: none; }
+  .season-wave,
+  .season-flutter,
+  .season-float { animation: none; }
   .season-burst { animation: none; opacity: 0.8; }
 }
 @media print {

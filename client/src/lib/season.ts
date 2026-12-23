@@ -5,8 +5,21 @@
 import { useSyncExternalStore } from "react";
 import { readStoredValue, writeStoredValue } from "./browserStorage";
 
-export type Season = "noel" | "tet";
-export const DECOR_CHOICES = ["auto", "noel", "tet", "off"] as const;
+export const SEASONS = [
+  "noel",
+  "newyear",
+  "tet",
+  "valentine",
+  "womensday",
+  "reunification",
+  "midautumn",
+  "nationalday",
+  "halloween",
+  "vnwomensday",
+  "teachersday",
+] as const;
+export type Season = (typeof SEASONS)[number];
+export const DECOR_CHOICES = ["auto", ...SEASONS, "off"] as const;
 export type DecorChoice = (typeof DECOR_CHOICES)[number];
 export const DECOR_STORAGE_KEY = "cfop-season-decor";
 
@@ -24,16 +37,63 @@ const DAY_MS = 86_400_000;
 const TET_DAYS_BEFORE = 15;
 const TET_DAYS_AFTER = 9;
 
-/** Mùa trang trí của một ngày theo giờ máy: Tết quanh mùng 1, Giáng sinh trọn tháng 12. */
-export function seasonOf(date: Date): Season | null {
+/** Tết âm mấy ngày quanh mùng 1 thì không nhường cho lễ nào khác. */
+const TET_CORE_BEFORE = 3;
+const TET_CORE_AFTER = 4;
+
+/** Lễ theo ngày dương: [mùa, từ, đến], viết tháng * 100 + ngày. */
+const FIXED_DAYS: readonly (readonly [Season, number, number])[] = [
+  ["newyear", 1230, 1231],
+  ["newyear", 101, 103],
+  ["valentine", 212, 214],
+  ["womensday", 306, 308],
+  ["reunification", 428, 502],
+  ["nationalday", 831, 903],
+  ["vnwomensday", 1018, 1020],
+  ["halloween", 1025, 1031],
+  ["teachersday", 1117, 1120],
+];
+
+/** Rằm tháng Tám theo lịch Việt Nam, [tháng, ngày]. */
+const MID_AUTUMN_DAYS: Record<number, readonly [number, number]> = {
+  2027: [9, 15],
+  2028: [10, 3],
+  2029: [9, 22],
+  2030: [9, 12],
+  2031: [10, 1],
+  2032: [9, 19],
+};
+/** Bật một tuần trước rằm, hết ngày 16 âm. */
+const MID_AUTUMN_DAYS_BEFORE = 7;
+const MID_AUTUMN_DAYS_AFTER = 1;
+
+/** Số ngày từ một mốc âm lịch của năm đó; null khi bảng chưa có năm. */
+function daysFrom(table: Record<number, readonly [number, number]>, date: Date): number | null {
   const year = date.getFullYear();
-  const tet = TET_DAYS[year];
-  if (tet) {
-    const today = Date.UTC(year, date.getMonth(), date.getDate());
-    const days = Math.round((today - Date.UTC(year, tet[0] - 1, tet[1])) / DAY_MS);
-    if (days >= -TET_DAYS_BEFORE && days <= TET_DAYS_AFTER) return "tet";
-  }
+  const mark = table[year];
+  if (!mark) return null;
+  return Math.round((Date.UTC(year, date.getMonth(), date.getDate()) - Date.UTC(year, mark[0] - 1, mark[1])) / DAY_MS);
+}
+
+/**
+ * Mùa trang trí của một ngày theo giờ máy. Thứ tự ưu tiên: mấy ngày chính của Tết, rồi lễ theo ngày,
+ * rồi phần còn lại của mùa Tết, cuối cùng là Giáng sinh trong tháng 12.
+ */
+export function seasonOf(date: Date): Season | null {
+  const tet = daysFrom(TET_DAYS, date);
+  if (tet !== null && tet >= -TET_CORE_BEFORE && tet <= TET_CORE_AFTER) return "tet";
+  const day = (date.getMonth() + 1) * 100 + date.getDate();
+  const fixed = FIXED_DAYS.find(([, from, to]) => day >= from && day <= to);
+  if (fixed) return fixed[0];
+  const moon = daysFrom(MID_AUTUMN_DAYS, date);
+  if (moon !== null && moon >= -MID_AUTUMN_DAYS_BEFORE && moon <= MID_AUTUMN_DAYS_AFTER) return "midautumn";
+  if (tet !== null && tet >= -TET_DAYS_BEFORE && tet <= TET_DAYS_AFTER) return "tet";
   return date.getMonth() === 11 ? "noel" : null;
+}
+
+/** Năm của cái Tết hay năm mới sắp tới hoặc đang diễn ra: nửa cuối năm tính sang năm sau. */
+export function upcomingYear(date: Date): number {
+  return date.getFullYear() + (date.getMonth() >= 6 ? 1 : 0);
 }
 
 export function activeSeason(choice: DecorChoice, date: Date): Season | null {

@@ -5,6 +5,15 @@
 @import "@fontsource/be-vietnam-pro/600.css";
 @import "@fontsource/be-vietnam-pro/700.css";
 
+/* Phông dự phòng cùng bề ngang và chiều cao với phông chính, để chữ không nhảy khi phông tải xong trên mạng chậm.
+   Số đo lấy từ chính các tệp phông; chỉ dùng trong lúc chờ. */
+@font-face { font-family: "Body Fallback"; font-weight: 100 500; src: local("Arial"), local("Liberation Sans"); size-adjust: 107.7%; ascent-override: 92.9%; descent-override: 25.1%; line-gap-override: 0%; }
+@font-face { font-family: "Body Fallback"; font-weight: 600 900; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"); size-adjust: 104%; ascent-override: 96.2%; descent-override: 26.0%; line-gap-override: 0%; }
+@font-face { font-family: "Body Fallback Roboto"; font-weight: 100 500; src: local("Roboto"), local("Roboto-Regular"); size-adjust: 109.7%; ascent-override: 91.2%; descent-override: 24.6%; line-gap-override: 0%; }
+@font-face { font-family: "Body Fallback Roboto"; font-weight: 600 900; src: local("Roboto Bold"), local("Roboto-Bold"); size-adjust: 111.5%; ascent-override: 89.7%; descent-override: 24.2%; line-gap-override: 0%; }
+@font-face { font-family: "Display Fallback"; font-weight: 100 900; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"); size-adjust: 100%; ascent-override: 93.0%; descent-override: 27.0%; line-gap-override: 0%; }
+@font-face { font-family: "Display Fallback Roboto"; font-weight: 100 900; src: local("Roboto Bold"), local("Roboto-Bold"); size-adjust: 107.4%; ascent-override: 86.6%; descent-override: 25.1%; line-gap-override: 0%; }
+
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 :root,
@@ -265,8 +274,8 @@
   --shape-field: 1.125rem;
   --shape-control: 9999px;
 
-  --app-font-sans: "Be Vietnam Pro", "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
-  --app-font-display: "Bricolage Grotesque Variable", "Be Vietnam Pro", "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", system-ui, sans-serif;
+  --app-font-sans: "Be Vietnam Pro", "Body Fallback", "Body Fallback Roboto", "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --app-font-display: "Bricolage Grotesque Variable", "Display Fallback", "Display Fallback Roboto", "Be Vietnam Pro", "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", system-ui, sans-serif;
   --app-font-mono: "SFMono-Regular", "Cascadia Code", "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
 }
 

@@ -4,11 +4,13 @@ import { activeSeason, parseDecorChoice, seasonOf, seasonPlacement } from "./sea
 const day = (year: number, month: number, date: number) => new Date(year, month - 1, date, 12);
 
 describe("trang trí theo mùa", () => {
-  it("Giáng sinh trọn tháng 12", () => {
+  it("Giáng sinh tới 29/12, rồi Tết Dương lịch tới 3/1", () => {
     expect(seasonOf(day(2026, 11, 30))).toBeNull();
     expect(seasonOf(day(2026, 12, 1))).toBe("noel");
-    expect(seasonOf(day(2026, 12, 31))).toBe("noel");
-    expect(seasonOf(day(2027, 1, 1))).toBeNull();
+    expect(seasonOf(day(2026, 12, 29))).toBe("noel");
+    expect(seasonOf(day(2026, 12, 30))).toBe("newyear");
+    expect(seasonOf(day(2027, 1, 3))).toBe("newyear");
+    expect(seasonOf(day(2027, 1, 4))).toBeNull();
   });
 
   it("Tết 2027 (mùng 1 là 6/2): bật từ 22/1 tới mùng 10", () => {
@@ -17,6 +19,27 @@ describe("trang trí theo mùa", () => {
     expect(seasonOf(day(2027, 2, 6))).toBe("tet");
     expect(seasonOf(day(2027, 2, 15))).toBe("tet");
     expect(seasonOf(day(2027, 2, 16))).toBeNull();
+  });
+
+  it("các lễ theo ngày dương và Trung thu theo âm lịch", () => {
+    expect(seasonOf(day(2027, 3, 8))).toBe("womensday");
+    expect(seasonOf(day(2027, 4, 30))).toBe("reunification");
+    expect(seasonOf(day(2027, 5, 1))).toBe("reunification");
+    expect(seasonOf(day(2027, 9, 2))).toBe("nationalday");
+    expect(seasonOf(day(2027, 9, 15))).toBe("midautumn");
+    expect(seasonOf(day(2028, 10, 3))).toBe("midautumn");
+    expect(seasonOf(day(2027, 9, 17))).toBeNull();
+    expect(seasonOf(day(2027, 10, 20))).toBe("vnwomensday");
+    expect(seasonOf(day(2027, 10, 31))).toBe("halloween");
+    expect(seasonOf(day(2027, 11, 20))).toBe("teachersday");
+    expect(seasonOf(day(2027, 7, 1))).toBeNull();
+  });
+
+  it("Valentine chen vào cuối mùa Tết nhưng không lấn mấy ngày chính", () => {
+    expect(seasonOf(day(2027, 2, 14))).toBe("valentine");
+    expect(seasonOf(day(2027, 2, 15))).toBe("tet");
+    expect(seasonOf(day(2029, 2, 14))).toBe("tet");
+    expect(seasonOf(day(2028, 2, 14))).toBe("valentine");
   });
 
   it("người dùng chọn hẳn hoặc tắt thì không theo ngày", () => {

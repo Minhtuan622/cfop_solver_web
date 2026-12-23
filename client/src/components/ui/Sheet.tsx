@@ -2,6 +2,7 @@ import { useRef, type ReactNode } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { keepOpenOnToast } from "./toastLayer";
 import { useMediaQuery } from "@/lib/useMediaQuery";
+import { useCloseRequest } from "@/lib/useCloseRequest";
 import { cn } from "@/lib/utils";
 
 const PHONE_QUERY = "(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)";
@@ -24,6 +25,7 @@ export function Sheet({
   className?: string;
 }) {
   const phone = useMediaQuery(PHONE_QUERY);
+  useCloseRequest(open, () => onOpenChange(false));
   // Bảng được mở bằng state chứ không qua Dialog.Trigger nên Radix không biết trả focus về đâu khi đóng.
   const opener = useRef<HTMLElement | null>(null);
   return (

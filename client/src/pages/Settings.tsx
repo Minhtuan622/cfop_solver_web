@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { toastWithUndo } from "@/lib/toastWithUndo";
 import { Link } from "wouter";
 import { Check, RotateCcw } from "@/components/ui/Icon";
 import { PageSplit, pageContainerClass } from "@/components/ui/StudioUI";
@@ -130,7 +131,7 @@ export default function Settings() {
             size="sm"
             className="bg-transparent p-0 text-primary hover:underline px-3 py-1.5 text-xs text-muted "
             type="button"
-            onClick={state.reset}
+            onClick={() => toastWithUndo(t, t("settings.restoreDone"), state.reset())}
           >
             <RotateCcw className="text-base mr-1" />
             {t("settings.restoreDefaults")}

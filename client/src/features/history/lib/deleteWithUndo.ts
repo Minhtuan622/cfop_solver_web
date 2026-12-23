@@ -1,5 +1,5 @@
-import { toast } from "sonner";
 import type { Translate } from "@/lib/i18n";
+import { toastWithUndo } from "@/lib/toastWithUndo";
 import { deleteSolveHistory, restoreSolveHistory, type SolveHistoryEntry } from "@/lib/solveHistory";
 
 /**
@@ -8,8 +8,5 @@ import { deleteSolveHistory, restoreSolveHistory, type SolveHistoryEntry } from 
  */
 export function deleteWithUndo(entry: SolveHistoryEntry, setEntries: (entries: SolveHistoryEntry[]) => void, t: Translate) {
   setEntries(deleteSolveHistory(entry.id));
-  toast(t("history.deletedToast", { count: 1 }), {
-    duration: 8000,
-    action: { label: t("history.undo"), onClick: () => setEntries(restoreSolveHistory([entry])) },
-  });
+  toastWithUndo(t, t("history.deletedToast", { count: 1 }), () => setEntries(restoreSolveHistory([entry])));
 }

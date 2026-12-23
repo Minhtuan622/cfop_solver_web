@@ -65,6 +65,6 @@ describe("Settings page", () => {
   it("giữ nút khôi phục mặc định ở góc của cột nhóm", () => {
     renderPage();
 
-    expect(screen.getByRole("button", { name: /Khôi phục mặc định/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Đặt lại cài đặt mặc định/ })).toBeTruthy();
   });
 });

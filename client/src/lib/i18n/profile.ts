@@ -63,6 +63,8 @@ export const profileWords: Dictionary = {
   "profile.syncHint": ["Bấm giờ, BLD và tầng cuối.", "Timer, BLD and Last Layer."],
   "profile.syncConnected": ["Đã kết nối cloud", "Cloud connected"],
   "profile.syncChecking": ["Đang kiểm tra cloud", "Checking the cloud"],
+  "profile.loadFailed": ["Không tải được hồ sơ", "Could not load your profile"],
+  "profile.loadFailedHint": ["Kiểm tra mạng rồi thử lại. Lượt giải trên máy này vẫn còn nguyên.", "Check your connection and try again. Solves on this device are safe."],
   "profile.syncCounts": ["Trên tài khoản {cloud} lượt giải · trên máy này {local} lượt", "{cloud} solves on your account · {local} on this device"],
   "profile.syncNeverSaved": ["Chưa có bản lưu", "No backup yet"],
   "profile.syncNow": ["Đồng bộ ngay", "Sync now"],

@@ -840,20 +840,45 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Cài đặt, mục Giao diện có "Trang trí theo mùa": Tự động, Giáng sinh, Tết hoặc Tắt.
 - Trang bấm giờ chỉ giữ dây đèn; máy bật giảm chuyển động thì không có gì rơi hay bay.
 
+## Trang trí Tết Dương lịch (#512, 23/12)
+
+- Từ 30/12 đến 3/1 trang có dây cờ, pháo giấy, pháo hoa, bóng bay, đồng hồ sắp điểm nửa đêm và bảng số năm mới; Giáng sinh giữ tới 29/12.
+- "Trang trí theo mùa" trong Cài đặt thành một danh sách chọn, xem trước được từng bộ.
+
+## Trang trí các ngày lễ còn lại (#513, 23/12)
+
+- Thêm Valentine (12–14/2), 8/3, 30/4 và 1/5, Trung thu (theo rằm tháng Tám âm lịch), Quốc khánh 2/9, Halloween, 20/10 và 20/11, mỗi lễ có dây treo, đồ rơi và khung cảnh riêng, tự bật tắt theo ngày.
+- Mấy ngày chính của Tết (từ 3 ngày trước đến mùng 5) được ưu tiên hơn các lễ trùng lịch.
+
 ## Đợt 188 (23/12)
+
+- Trang chủ: đã bấm giờ vài lượt mà chưa chọn hướng nào thì ô giữa đưa về Bấm giờ, không còn mời học từ đầu.
+- Cỡ chữ lớn: nhãn PB ở Kết quả không còn đè lên giờ giải; các dòng số liệu và dòng Cài đặt xuống dòng thay vì đè hay cắt chữ; lời chào ở máy tính bảng không còn bị ép thành cột hẹp.
+- Kết quả: giờ hay giải nhanh nhất ghi dạng "20:00" thay cho "0h" dễ hiểu nhầm.
+- Cài đặt: "Khôi phục mặc định" đổi thành "Đặt lại cài đặt mặc định" để khỏi lẫn với khôi phục lượt giải.
+- Hồ sơ: mất mạng thì báo "Không tải được hồ sơ" kèm nút Thử lại, không còn hiện màn mời đăng nhập như đã bị đăng xuất; biểu đồ trống có lối sang Bấm giờ; thẻ liên kết WCA không còn đè chữ khi để cỡ chữ lớn.
+- Kết quả: câu so sánh khi chậm đi đổi thành "Bạn đang chậm hơn" (trước ghi "một chút" kể cả khi chậm hàng chục giây).
+- Điện thoại Android: nút Back đóng hộp thoại và bảng Tùy chọn đang mở thay vì rời trang.
+- Mạng chậm: Trang chủ và trang Kết quả không còn nhảy xuống/lên khi phông chữ tải xong; dòng "Đang tải mô hình 3D" nằm gọn trong khung, không tràn sang nút 3D/2D.
+- Cài đặt: "Đặt lại cài đặt mặc định" và đặt lại bố cục trang giờ có nút Hoàn tác trong thông báo.
+- Câu báo lỗi nhập tệp và lỗi xác thực Google/Facebook nói rõ cách làm tiếp; bộ lọc tiếng Anh ghi "All puzzles" cho khớp chỗ khác.
+- Cả 5 phong cách giao diện mới trên điện thoại nhỏ: hai nút chọn lộ trình ở Trang chủ không còn tràn mép, nhãn số liệu không gãy dòng, tên thiết bị đang đăng nhập không còn bị cắt.
+- Dán link web lên Facebook hay Zalo thì thẻ xem trước hiện tiêu đề và mô tả tiếng Việt.
+
+## Đợt 189 (23/12)
 
 - Giải Rubik: nút Dừng ở Megaminx, khối lớn, Roux và FM nay dừng thật. Đổi scramble hoặc rời trang lúc đang giải thì lượt cũ được bỏ, không còn hiện lời giải của scramble trước hay tự nhảy sang bước Làm theo.
 - Giải Rubik: chờ quá 5 giây thì báo là lượt này có thể mất nửa phút; giải từ khối tô màu trên điện thoại chậm không còn bị báo nhầm là tô sai sau 30 giây.
 - Roux: dựng bảng cho lượt đầu nhanh hơn khoảng 2 lần và được làm sẵn ngay khi chọn Roux, không ảnh hưởng lần mở trang.
 
-## Đợt 189 (23/12)
+## Đợt 190 (23/12)
 
 - Bấm giờ trên điện thoại xoay ngang: đồng hồ, Ao5/Ao12 và dải lượt gần đây nằm trọn phía trên thanh điều hướng, kể cả với scramble 7×7 hay Megaminx.
 - Scramble Megaminx và Square-1 không còn bị ngắt đôi giữa một nước khi xuống dòng.
 - Hộp Chỉnh sửa lượt ở trang Bấm giờ có nút Xóa (vẫn Hoàn tác được), sửa nhầm lượt vừa rồi chỉ còn 2 lần bấm.
 - Lúc đang quan sát hay đang giải, vuốt tay không còn cuộn hay tải lại trang làm mất lượt.
 
-## Đợt 190 (23/12)
+## Đợt 191 (23/12)
 
 - Giải Rubik trên điện thoại: phần tô màu nói rõ cách cầm khối và cách tô ngay phía trên bảng màu. Tô sai thì báo màu nào thừa, màu nào thiếu; có góc hay cạnh không tồn tại trên khối thật thì gọi đúng màu của mảnh đó.
 - Làm theo trên điện thoại: khối 3D, các nước đang làm và nút Lùi/Tiếp nằm cùng một màn hình, nút không còn che mất nước cần xoay. Bỏ bớt nút Lùi/Tiến trùng lặp và thanh giai đoạn ở khung khối.
