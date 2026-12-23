@@ -9,7 +9,7 @@ import { fourByFourParityScrambleOf } from "../client/src/features/fourByFourPar
 import { PAPER } from "../client/src/features/last-layer/lib/caseDiagram";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const OUT = join(ROOT, "client", "public", "diagrams", "fourByFourParity");
+const OUT = join(process.env.DIAGRAM_OUT ?? join(ROOT, "client", "public", "diagrams"), "fourByFourParity");
 
 const S = 30;
 const G = 5;

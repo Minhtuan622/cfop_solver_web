@@ -11,7 +11,7 @@ import { SQ1_CATALOG } from "../client/src/features/squareOne/lib/squareOneCatal
 import { invertSquareOneAlgorithm } from "../client/src/features/squareOne/lib/squareOneAlg";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const OUT = join(ROOT, "client", "public", "diagrams");
+const OUT = process.env.DIAGRAM_OUT ?? join(ROOT, "client", "public", "diagrams");
 
 const STICKER = /<(?:use|rect|polygon|path)\b[^>]*\bid="([A-Z0-9]+)-l(\d+)-o(\d+)"[^>]*>/g;
 

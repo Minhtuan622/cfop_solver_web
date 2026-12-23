@@ -6,9 +6,10 @@ import { puzzles } from "cubing/puzzles";
 import { CUBE_COLORS } from "../client/src/features/puzzle-3d/lib/cubeColors";
 import { FIVE_BY_FIVE_L2E_CASES } from "../client/src/features/fiveByFiveL2E/lib/l2eData";
 import { fiveByFiveL2EScrambleOf } from "../client/src/features/fiveByFiveL2E/lib/l2eAlg";
+import { restyleGrid } from "./restyle-grid.mts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const OUT = join(ROOT, "client", "public", "diagrams", "fiveByFiveL2E");
+const OUT = join(process.env.DIAGRAM_OUT ?? join(ROOT, "client", "public", "diagrams"), "fiveByFiveL2E");
 
 const S = 30;
 const G = 5;
@@ -207,7 +208,7 @@ async function main() {
     }
 
     const file = join(OUT, `${encodeURIComponent(row.id)}.svg`);
-    writeFileSync(file, svg, "utf8");
+    writeFileSync(file, restyleGrid(svg), "utf8");
     if (statSync(file).size < 100) {
       throw new Error(`${file} suspiciously small`);
     }
