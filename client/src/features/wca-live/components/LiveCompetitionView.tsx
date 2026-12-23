@@ -183,10 +183,11 @@ export function LiveCompetitionView({
             {eventLabel} <span className="text-muted/70">{roundLabel}</span>
           </h1>
           <p className="m-0 flex items-center gap-3 pb-2 text-2xl font-semibold text-muted">
-            <LiveDot large />
+            {stale ? null : <LiveDot large />}
             {name}
           </p>
         </header>
+        {stale ? <ErrorNote className="mb-4 text-2xl">{t("live.stale")}</ErrorNote> : null}
         <div className="min-h-0 flex-1 overflow-hidden pb-10">{body}</div>
       </div>
     );

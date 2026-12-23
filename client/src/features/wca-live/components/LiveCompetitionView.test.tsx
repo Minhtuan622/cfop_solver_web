@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom/vitest";
-import { cleanup, render } from "@testing-library/react";
+import { cleanup, fireEvent, render } from "@testing-library/react";
 import { screen } from "@testing-library/dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { LanguageProvider } from "@/contexts/LanguageContext";
@@ -30,6 +30,15 @@ describe("LiveCompetitionView", () => {
     expect(screen.getByText("Nguyễn Minh Anh")).toBeInTheDocument();
     expect(screen.getByRole("alert")).toHaveTextContent("đang giữ kết quả lần trước");
     expect(screen.getByText(/giờ theo giải \(GMT\+7\)/)).toBeInTheDocument();
+  });
+
+  it("bảng toàn màn hình cũng nói rõ là số cũ", () => {
+    state.detail = { data: { name: "Hanoi", timezone: "Asia/Ho_Chi_Minh", rounds: [round] }, refetch: vi.fn() };
+    state.results = { data: { roundId: "r1", attemptCount: 5, sortBy: "average", rows: [row] }, isError: true, dataUpdatedAt: Date.now(), refetch: vi.fn() };
+    vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
+    show();
+    fireEvent.click(screen.getByRole("button", { name: /toàn màn hình/i }));
+    expect(screen.getByRole("alert")).toHaveTextContent("đang giữ kết quả lần trước");
   });
 
   it("giải chưa có kết quả trực tiếp thì gọi bằng tên và không báo đang thi", () => {
