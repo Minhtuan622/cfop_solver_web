@@ -83,7 +83,7 @@ export function CfopAuthDialog({
                   : t("account.dialog.loginTitle")}
             </DialogTitle>
             <DialogDescription>
-              {t("account.dialog.description")}
+              {t(mode === "forgot" ? "account.reset.help" : "account.dialog.description")}
             </DialogDescription>
           </div>
           <IconButton
@@ -100,7 +100,7 @@ export function CfopAuthDialog({
                 ? t("account.dialog.noAccount")
                 : mode === "register"
                   ? t("account.dialog.haveAccount")
-                  : t("account.reset.help")}{" "}
+                  : null}{" "}
               <Button
                 variant="link"
                 size="plain"
@@ -204,6 +204,7 @@ export function CfopAuthDialog({
                 </Button>
               </div>
             ) : null}
+            {mode !== "forgot" ? (
             <p className="mt-4 mb-0 text-xs leading-relaxed text-muted" data-testid="auth-legal-consent">
               {t("legal.consent.before")}
               <Link href="/terms" onClick={onClose} className="text-ink underline underline-offset-2 hover:text-accent">
@@ -215,6 +216,7 @@ export function CfopAuthDialog({
               </Link>
               {t("legal.consent.after")}
             </p>
+            ) : null}
           </div>
           {notice || error ? (
             <div className="shrink-0 px-4 pt-2 sm:px-6">
