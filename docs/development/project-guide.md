@@ -121,7 +121,7 @@ Ngoài bảng màu mặc định ("giấy ấm") còn các phong cách đặt b�
 
 ### Trang trí theo mùa
 
-`client/src/lib/season.ts` quyết định mùa theo ngày trên máy (bảng mùng 1 Tết cần thêm năm mới sau 2032) và trang nào có khung cảnh hay đồ rơi. Hình vẽ ở `client/src/components/common/season/` chỉ tải khi đang trong mùa; màu và chuyển động ở `client/src/styles/season.css`. Lựa chọn của người dùng lưu theo máy ở `cfop-season-decor`.
+`client/src/lib/season.ts` quyết định mùa theo ngày trên máy (bảng mùng 1 Tết và rằm Trung thu cần thêm năm mới sau 2032) và trang nào có khung cảnh hay đồ rơi. Mỗi mùa là một mục trong bảng `THEMES` của `SeasonDecor.tsx`; hình vẽ ở `client/src/components/common/season/` chỉ tải khi đang trong mùa; màu và chuyển động ở `client/src/styles/season.css`. Lựa chọn của người dùng lưu theo máy ở `cfop-season-decor`.
 
 ### Primitive
 
