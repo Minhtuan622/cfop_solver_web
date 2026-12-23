@@ -100,6 +100,7 @@ html[data-season] {
 }
 .season-flake,
 .season-petal,
+.season-petalheart,
 .season-confetti,
 .season-heart,
 .season-blossom,
@@ -120,6 +121,19 @@ html[data-season] {
 }
 .season-petal:nth-child(2n) {
   background: var(--decor-pink);
+}
+/* Tết trùng Valentine: cánh mai, cánh đào lẫn với trái tim. */
+.season-petalheart {
+  border-radius: 75% 0 75% 0;
+  background: var(--decor-mai);
+}
+.season-petalheart:nth-child(2n) {
+  background: var(--decor-pink);
+}
+.season-petalheart:nth-child(3n) {
+  border-radius: 0;
+  background: var(--decor-red);
+  clip-path: polygon(50% 100%, 8% 58%, 0 32%, 10% 8%, 30% 0, 50% 18%, 70% 0, 90% 8%, 100% 32%, 92% 58%);
 }
 .season-confetti {
   border-radius: 2px;

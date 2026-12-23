@@ -1,4 +1,6 @@
 /** Hình vẽ Tết tự làm; màu lấy từ các lớp season-* trong styles/season.css. */
+import { heartPath } from "./shapes";
+
 function Blossom({ x, y, r, petal }: { x: number; y: number; r: number; petal: string }) {
   return (
     <g>
@@ -50,8 +52,8 @@ export function FlowerTree({ kind, className }: { kind: "mai" | "dao"; className
   );
 }
 
-/** Dê vàng cầm lì xì, linh vật năm Đinh Mùi 2027. */
-export function Goat({ className }: { className?: string }) {
+/** Dê vàng cầm lì xì, linh vật năm Đinh Mùi 2027. Tết trùng Valentine thì ôm trái tim. */
+export function Goat({ className, heart }: { className?: string; heart?: boolean }) {
   return (
     <svg viewBox="0 0 80 108" className={className}>
       <rect x="25" y="86" width="10" height="20" rx="4" className="season-fill-cream" />
@@ -73,10 +75,32 @@ export function Goat({ className }: { className?: string }) {
       <path d="M34 52 Q40 57 46 52" strokeWidth="1.8" className="season-line season-line-coal" />
       <circle cx="26" cy="44" r="3.5" className="season-fill-pink" />
       <circle cx="54" cy="44" r="3.5" className="season-fill-pink" />
-      <rect x="31" y="67" width="18" height="24" rx="2" className="season-fill-red-deep" />
-      <circle cx="40" cy="79" r="5" className="season-fill-gold" />
+      {heart ? (
+        <path d={heartPath(40, 78, 13)} className="season-fill-pink" />
+      ) : (
+        <>
+          <rect x="31" y="67" width="18" height="24" rx="2" className="season-fill-red-deep" />
+          <circle cx="40" cy="79" r="5" className="season-fill-gold" />
+        </>
+      )}
       <ellipse cx="30" cy="77" rx="6" ry="5" className="season-fill-cream" />
       <ellipse cx="50" cy="77" rx="6" ry="5" className="season-fill-cream" />
+    </svg>
+  );
+}
+
+/** Đèn lồng đỏ hình trái tim, có tua. */
+export function HeartLantern({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 60 100" className={className}>
+      <g className="season-sway">
+        <path d="M30 0 V16" strokeWidth="1.4" className="season-line season-line-wire" />
+        <rect x="22" y="14" width="16" height="7" rx="2" className="season-fill-gold" />
+        <path d={heartPath(30, 45, 26)} className="season-fill-red" />
+        <path d="M30 34 V68 M30 34 Q12 30 14 48 M30 34 Q48 30 46 48" strokeWidth="1.6" className="season-line season-line-gold" />
+        <rect x="24" y="69" width="12" height="6" rx="2" className="season-fill-gold" />
+        <path d="M27 75 L25 96 M30 75 V98 M33 75 L35 96" strokeWidth="2" className="season-line season-line-gold" />
+      </g>
     </svg>
   );
 }

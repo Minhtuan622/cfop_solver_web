@@ -10,6 +10,7 @@ export const SEASONS = [
   "noel",
   "newyear",
   "tet",
+  "tetvalentine",
   "valentine",
   "womensday",
   "reunification",
@@ -112,8 +113,8 @@ function daysFrom(table: Record<number, readonly [number, number]>, date: Date):
 }
 
 /**
- * Mùa trang trí của một ngày theo giờ máy. Thứ tự ưu tiên: mấy ngày chính của Tết, rồi lễ theo ngày,
- * rồi phần còn lại của mùa Tết, cuối cùng là Giáng sinh trong tháng 12. Ngoài Việt Nam chỉ còn
+ * Mùa trang trí của một ngày theo giờ máy. Valentine rơi trong mùa Tết thì có bộ chung cho cả hai.
+ * Còn lại thứ tự ưu tiên: mấy ngày chính của Tết, rồi lễ theo ngày, rồi phần còn lại của mùa Tết, cuối cùng là Giáng sinh trong tháng 12. Ngoài Việt Nam chỉ còn
  * các ngày lễ chung.
  */
 export function seasonOf(date: Date, audience: Audience = "vn"): Season | null {
@@ -122,12 +123,14 @@ export function seasonOf(date: Date, audience: Audience = "vn"): Season | null {
   const winter = date.getMonth() === 11 ? "noel" : null;
   if (audience === "world") return WORLD_DAYS.find(inRange)?.[0] ?? winter;
   const tet = daysFrom(TET_DAYS, date);
-  if (tet !== null && tet >= -TET_CORE_BEFORE && tet <= TET_CORE_AFTER) return "tet";
   const fixed = FIXED_DAYS.find(inRange);
+  const tetSeason = tet !== null && tet >= -TET_DAYS_BEFORE && tet <= TET_DAYS_AFTER;
+  if (tetSeason && fixed?.[0] === "valentine") return "tetvalentine";
+  if (tet !== null && tet >= -TET_CORE_BEFORE && tet <= TET_CORE_AFTER) return "tet";
   if (fixed) return fixed[0];
   const moon = daysFrom(MID_AUTUMN_DAYS, date);
   if (moon !== null && moon >= -MID_AUTUMN_DAYS_BEFORE && moon <= MID_AUTUMN_DAYS_AFTER) return "midautumn";
-  if (tet !== null && tet >= -TET_DAYS_BEFORE && tet <= TET_DAYS_AFTER) return "tet";
+  if (tetSeason) return "tet";
   return winter;
 }
 

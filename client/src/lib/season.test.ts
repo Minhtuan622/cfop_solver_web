@@ -35,11 +35,15 @@ describe("trang trí theo mùa", () => {
     expect(seasonOf(day(2027, 7, 1))).toBeNull();
   });
 
-  it("Valentine chen vào cuối mùa Tết nhưng không lấn mấy ngày chính", () => {
-    expect(seasonOf(day(2027, 2, 14))).toBe("valentine");
+  it("Valentine rơi trong mùa Tết thì dùng bộ chung", () => {
+    expect(seasonOf(day(2027, 2, 11))).toBe("tet");
+    expect(seasonOf(day(2027, 2, 12))).toBe("tetvalentine");
+    expect(seasonOf(day(2027, 2, 14))).toBe("tetvalentine");
     expect(seasonOf(day(2027, 2, 15))).toBe("tet");
-    expect(seasonOf(day(2029, 2, 14))).toBe("tet");
+    expect(seasonOf(day(2029, 2, 14))).toBe("tetvalentine");
+    expect(seasonOf(day(2032, 2, 14))).toBe("tetvalentine");
     expect(seasonOf(day(2028, 2, 14))).toBe("valentine");
+    expect(seasonOf(day(2027, 2, 14), "world")).toBe("valentine");
   });
 
   it("ngoài Việt Nam chỉ có các ngày lễ chung", () => {
