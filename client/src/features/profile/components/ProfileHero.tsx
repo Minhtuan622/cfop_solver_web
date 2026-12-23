@@ -45,7 +45,7 @@ export function ProfileIdentity({
           {displayName}
           {titleAddon}
         </h1>
-        {bio ? <p className="m-0 mt-1 text-sm text-muted max-md:line-clamp-1">{bio}</p> : null}
+        {bio ? <p className="m-0 mt-1 text-sm text-muted max-md:line-clamp-2">{bio}</p> : null}
       </div>
     </div>
   );
