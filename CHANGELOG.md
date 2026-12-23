@@ -726,6 +726,14 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Mất kết nối cơ sở dữ liệu lúc nộp không còn bị báo thành "bạn đã nộp". Đã nộp ở máy khác thì trang hiện kết quả đó thay vì kẹt ở nút Nộp.
 - Phòng thi: hai máy cùng nộp một lượt thì máy sau nhận đúng câu "đã nộp".
 
+## Đợt 177 (22/12)
+
+- Đăng nhập bằng WCA chỉ vào tài khoản đã được WCA xác nhận là chủ WCA ID. Nếu bạn từng liên kết WCA vào tài khoản dùng email khác email WCA, hãy đăng nhập như thường rồi liên kết lại một lần trong Hồ sơ.
+- Đăng xuất thì tắt nhắc ôn tập của tài khoản đó trên máy đang dùng.
+- Thêm "Quên mật khẩu?" ở hộp đăng nhập và màn đặt mật khẩu mới. Đặt lại mật khẩu thì đăng xuất mọi máy và gỡ mọi liên kết Google, Facebook, WCA.
+- Trang Hồ sơ nay hiện được thông báo sau khi đăng nhập hay liên kết bằng WCA (trước đây không hiện gì).
+- Siết quyền riêng tư và giới hạn đăng nhập ở máy chủ.
+
 ## Đợt 178 (22/12)
 
 - Skewb: vẽ lại đúng cả 103 hình case và mô phỏng 3D (trước đây công thức ký hiệu Sarah bị đọc như ký hiệu WCA); sửa một công thức gõ sai.
