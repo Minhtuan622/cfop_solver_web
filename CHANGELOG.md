@@ -925,3 +925,7 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 ## Ô Rubik ở trang chủ giữ màu gốc (23/12)
 
 - Lưới ô ở trang chủ luôn mang màu của khối Rubik, không đổi theo phong cách giao diện hay màu dịp lễ, cả sáng và tối.
+
+## Chữ trong ô trang chủ không đè biểu tượng (23/12)
+
+- Trên lưới 4×4 cỡ vừa (phần lớn máy tính xách tay), ô bớt lề để tên và dòng phụ không đè lên biểu tượng, ở mọi phong cách.
