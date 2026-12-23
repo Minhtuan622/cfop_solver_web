@@ -15,6 +15,7 @@ import {
 } from "../lib/cubeGuideFacelets";
 import { IconButton } from "@/components/ui/StudioUI";
 import { CubeGuide3DFallback } from "./CubeGuide3DFallback";
+import { pickSticker, turnForDrag, TURN_DRAG_PX, type StickerHit, type Vec3 } from "../lib/stickerDrag";
 import {
   BASE_FOV,
   buildCubies,
@@ -40,7 +41,11 @@ export type CubeGuide3DProps = {
   stageHeight?: number;
   /** Cho khung co theo `stageHeight` (bỏ mức sàn 21rem), dùng khi trang tự tính chỗ trống. */
   fitStage?: boolean;
+  /** Có hàm này thì kéo trên miếng dán sẽ xoay tầng; kéo ngoài khối vẫn xoay góc nhìn. */
+  onTurn?: (move: string) => void;
 };
+
+type Drag = { id: number; x: number; y: number } & ({ hit: StickerHit } | { yaw: number; pitch: number });
 
 export function CubeGuide3D({
   state,
@@ -55,6 +60,7 @@ export function CubeGuide3D({
   orbitKeys = false,
   stageHeight = 288,
   fitStage = false,
+  onTurn,
 }: CubeGuide3DProps) {
   const { language } = useLanguage();
   const hostRef = useRef<HTMLDivElement | null>(null);
@@ -64,6 +70,9 @@ export function CubeGuide3D({
   const animFrameRef = useRef<number | null>(null);
   const pivotRef = useRef<THREE.Group | null>(null);
   const orbitRef = useRef({ yaw: initialYaw, pitch: initialPitch, distance: cameraDistances(dimension).start });
+  const dragRef = useRef<Drag | null>(null);
+  const pointersRef = useRef(new Map<number, { x: number; y: number }>());
+  const pinchRef = useRef<{ gap: number; distance: number } | null>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "fallback" | "error">("loading");
 
   const cancelAnimation = () => {
@@ -273,35 +282,88 @@ export function CubeGuide3D({
   const renderNow = () => {
     sceneRef.current?.draw();
   };
+  const setDistance = (distance: number) => {
+    const { min, max } = cameraDistances(dimension);
+    orbitRef.current.distance = Math.max(min, Math.min(max, distance));
+    renderNow();
+  };
+  /** Chiếu giữa toạ độ của khối và px trong khung vẽ. */
+  const lens = (bundle: TrackedScene) => {
+    const rect = bundle.host.getBoundingClientRect();
+    bundle.scene.updateMatrixWorld();
+    bundle.camera.updateMatrixWorld();
+    return {
+      pick: (clientX: number, clientY: number) => {
+        const raycaster = new THREE.Raycaster();
+        raycaster.setFromCamera(
+          new THREE.Vector2(((clientX - rect.left) / rect.width) * 2 - 1, 1 - ((clientY - rect.top) / rect.height) * 2),
+          bundle.camera
+        );
+        const ray = raycaster.ray.applyMatrix4(bundle.root.matrixWorld.clone().invert());
+        return pickSticker(ray.origin.toArray() as Vec3, ray.direction.toArray() as Vec3, dimension);
+      },
+      project: (point: Vec3) => {
+        const p = new THREE.Vector3(...point).applyMatrix4(bundle.root.matrixWorld).project(bundle.camera);
+        return { x: ((p.x + 1) / 2) * rect.width, y: ((1 - p.y) / 2) * rect.height };
+      },
+    };
+  };
+  const pinchGap = () => {
+    const [a, b] = [...pointersRef.current.values()];
+    return Math.hypot(a.x - b.x, a.y - b.y);
+  };
   const pointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (event.pointerType === "mouse" && event.button !== 0) return;
     event.currentTarget.setPointerCapture(event.pointerId);
-    (hostRef.current as unknown as { __drag?: { x: number; y: number; yaw: number; pitch: number } }).__drag = {
-      x: event.clientX,
-      y: event.clientY,
-      yaw: orbitRef.current.yaw,
-      pitch: orbitRef.current.pitch,
-    };
+    const { pointerId: id, clientX: x, clientY: y } = event;
+    pointersRef.current.set(id, { x, y });
+    if (pointersRef.current.size > 1) {
+      // Hai ngón: thu phóng, không xoay gì nữa.
+      dragRef.current = null;
+      pinchRef.current = { gap: pinchGap(), distance: orbitRef.current.distance };
+      return;
+    }
+    const bundle = sceneRef.current;
+    const hit = onTurn && bundle ? lens(bundle).pick(x, y) : null;
+    dragRef.current = hit ? { id, x, y, hit } : { id, x, y, yaw: orbitRef.current.yaw, pitch: orbitRef.current.pitch };
   };
   const pointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    const drag = (hostRef.current as unknown as { __drag?: { x: number; y: number; yaw: number; pitch: number } }).__drag;
-    if (!drag) return;
+    const { pointerId: id, clientX: x, clientY: y } = event;
+    if (!pointersRef.current.has(id)) return;
+    pointersRef.current.set(id, { x, y });
+    const pinch = pinchRef.current;
+    if (pinch) {
+      const gap = pointersRef.current.size > 1 ? pinchGap() : 0;
+      if (gap > 0) setDistance((pinch.distance * pinch.gap) / gap);
+      return;
+    }
+    const drag = dragRef.current;
+    if (!drag || drag.id !== id) return;
+    if ("hit" in drag) {
+      const delta = { x: x - drag.x, y: y - drag.y };
+      const bundle = sceneRef.current;
+      if (!bundle || Math.hypot(delta.x, delta.y) < TURN_DRAG_PX) return;
+      // Mỗi lần kéo chỉ xoay một nước.
+      dragRef.current = null;
+      const token = turnForDrag(drag.hit, delta, lens(bundle).project, dimension);
+      if (token) onTurn?.(token);
+      return;
+    }
     const orbit = orbitRef.current;
-    orbit.yaw = drag.yaw + (event.clientX - drag.x) * 0.012;
-    orbit.pitch = Math.max(-ORBIT_LIMIT, Math.min(ORBIT_LIMIT, drag.pitch + (event.clientY - drag.y) * 0.012));
+    orbit.yaw = drag.yaw + (x - drag.x) * 0.012;
+    orbit.pitch = Math.max(-ORBIT_LIMIT, Math.min(ORBIT_LIMIT, drag.pitch + (y - drag.y) * 0.012));
     renderNow();
   };
   const pointerUp = (event: PointerEvent<HTMLDivElement>) => {
     if (event.currentTarget.hasPointerCapture(event.pointerId))
       event.currentTarget.releasePointerCapture(event.pointerId);
-    delete (hostRef.current as unknown as { __drag?: unknown }).__drag;
+    pointersRef.current.delete(event.pointerId);
+    if (!pointersRef.current.size) pinchRef.current = null;
+    if (dragRef.current?.id === event.pointerId) dragRef.current = null;
   };
   const wheel = (event: WheelEvent<HTMLDivElement>) => {
     event.preventDefault();
-    const orbit = orbitRef.current;
-    const { min, max } = cameraDistances(dimension);
-    orbit.distance = Math.max(min, Math.min(max, orbit.distance + (event.deltaY > 0 ? 0.5 : -0.5)));
-    renderNow();
+    setDistance(orbitRef.current.distance + (event.deltaY > 0 ? 0.5 : -0.5));
   };
 
   const stageBackground =

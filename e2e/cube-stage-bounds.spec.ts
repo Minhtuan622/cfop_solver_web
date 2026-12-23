@@ -45,6 +45,9 @@ test("cube 3D nằm gọn trong stage khi xoay và zoom", async ({ page }) => {
   const centerX = box!.x + box!.width / 2;
   const centerY = box!.y + box!.height / 2;
 
+  // Kéo từ góc khung (ngoài khối) để xoay góc nhìn; kéo trên khối giờ là xoay tầng.
+  const startX = box!.x + 16;
+  const startY = box!.y + 16;
   for (const [dx, dy] of [
     [160, 0],
     [0, 80],
@@ -53,9 +56,9 @@ test("cube 3D nằm gọn trong stage khi xoay và zoom", async ({ page }) => {
     [120, 60],
     [-120, -60],
   ]) {
-    await page.mouse.move(centerX, centerY);
+    await page.mouse.move(startX, startY);
     await page.mouse.down();
-    await page.mouse.move(centerX + dx, centerY + dy, { steps: 10 });
+    await page.mouse.move(startX + dx, startY + dy, { steps: 10 });
     await page.mouse.up();
     await page.waitForTimeout(350);
   }
