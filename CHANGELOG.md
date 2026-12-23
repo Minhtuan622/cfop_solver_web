@@ -708,7 +708,6 @@ Soát lỗi Safari trên iPhone bằng cách đọc mã (chưa thử trên Safar
 - Bộ nhớ trình duyệt đầy chỉ bỏ đúng số lượt cần để ghi được (trước đây bỏ cả một phần mười), và không làm lượt trên mây mất theo.
 - Có mạng lại thì gửi ngay phần chưa đồng bộ.
 
-
 ## Đợt 175 (22/12)
 
 Gom các phần điều khiển dùng ở nhiều trang về một chỗ, mỗi nhóm có test chặn viết riêng lại.
@@ -804,3 +803,32 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Hướng dẫn nhắc tới mục Phong cách trong Cài đặt.
 - Máy chủ đứng sau CDN không còn tính nhiều khách chung một hạn mức khi đặt `TRUST_PROXY=2` (giá trị cũ chạy như trước).
 - Chuông thông báo: nhiều người dùng chung một mạng vẫn xem được, và máy chủ đọc danh sách tối đa 30 giây một lần cho mọi người.
+
+## Đợt 186 (23/12)
+
+- Trang Luyện của mọi khối chỉ còn một kiểu nút 3D/2D, không còn nút bị lặp ở chế độ 3D.
+- 2×2 và 3×3 (bộ trong Thư viện) xếp giống thẻ Luyện hôm nay: hình nhỏ cạnh tên, nút Bắt đầu hiện ngay.
+- Thư viện Pyraminx hiện lại hình các trường hợp (trước bị trắng).
+- Ghi chú ký hiệu Skewb nằm dưới lưới, không còn lơ lửng trên đầu trang.
+- "Square-1" không bị gãy đôi ở tiêu đề Lộ trình.
+- Điện thoại, Pyraminx, Skewb, Square-1, 4×4, 5×5: xếp như 3×3 (hình nhỏ cạnh tên, bấm 3D để xem khối), nút Bắt đầu hiện ngay.
+- Square-1: trường hợp chỉ có hình phẳng thì điện thoại không còn hiện nút 3D.
+- Người mới mở Thư viện thấy bộ CFOP cơ bản (trước là hơn 1.500 trường hợp ZBLL/1LLL), có tên trang và một dòng hướng dẫn.
+- Trang Ôn tập có thêm câu nói trang này để làm gì; chữ gợi ý trong ô tìm không còn bị cắt.
+- Điện thoại xoay ngang: đồng hồ nằm bên phải, nút Bắt đầu hiện ngay.
+- Máy tính bảng dọc: nút Bắt đầu không còn bị che.
+- Đạt mục tiêu ngày thì có thông báo nổi, thẻ luyện không bị đẩy xuống.
+- Cửa sổ xem trường hợp có nút sao chép công thức; tìm không thấy thì có nút xoá tìm kiếm; công thức dài không bị cắt.
+- Thống nhất chữ: trang gọi là "Ôn tập", bỏ các từ tiếng Anh lẫn trong câu tiếng Việt.
+- Trình duyệt chặn lưu trữ không còn làm cả trang trắng xoá; web vẫn dùng được, chỉ không nhớ tiến độ.
+- Mạng chậm: thấy chữ "Đang tải" thay vì trang trống trong lúc chờ.
+- Sửa 5 hình OLL parity của 4×4 và 14 hình Pyraminx bị tô sai màu ở các góc (Thư viện, Ôn tập, Học đều dùng những hình này). Công thức không đổi.
+- Thêm kiểm thử so từng hình vẽ sẵn của 4×4, 5×5, Pyraminx và Square-1 với bộ vẽ đối chiếu, để hình không lệch công thức nữa.
+
+## Đợt 187 (23/12): hộp đăng nhập và mục tài khoản dễ hiểu hơn
+
+- Hộp đăng nhập: câu báo lỗi luôn hiện ngay trên nút bấm, không còn bị khuất dưới các nút Google, Facebook trên điện thoại. Bỏ hàng nút Đăng nhập/Đăng ký, thay bằng một dòng chuyển qua lại. "Quên mật khẩu?" gọn lại thành chữ liên kết.
+- Cài đặt: nhóm "Tài khoản liên kết" đổi tên thành "Đăng nhập & thiết bị"; nói rõ vì sao chưa gỡ được liên kết cuối; dòng thiết bị không còn bị cắt chữ; ẩn "Khôi phục mặc định" ở hai nhóm không liên quan.
+- Đăng nhập bằng WCA từ trang khác (vd link mời vào phòng thi) thì xong quay lại đúng trang đó, không còn bị đưa về Hồ sơ.
+- Đổi mật khẩu: nói rõ các máy khác sẽ bị đăng xuất và cách làm khi chưa từng đặt mật khẩu.
+- Đăng nhập Google/Facebook không còn tự nhập vào tài khoản mật khẩu có sẵn cùng email, để người khác không lập trước tài khoản bằng email của bạn được. Ai gặp trường hợp này thì đăng nhập bằng mật khẩu (hoặc "Quên mật khẩu?") rồi liên kết trong Cài đặt. Liên kết đã có từ trước vẫn đăng nhập bình thường.

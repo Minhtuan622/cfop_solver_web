@@ -14,6 +14,7 @@ export function SquareOneCasePanel(props: SquareOneCasePanelProps) {
     <PuzzleCasePanel
       {...props}
       caseLabel={t("sq1.caseLabel")}
+      diagramLane="squareOne"
       eventId="sq1"
       puzzle="square1"
       scrambleOf={invertSquareOneAlgorithm}
@@ -22,7 +23,7 @@ export function SquareOneCasePanel(props: SquareOneCasePanelProps) {
       // 3D model; they keep the flat diagram.
       previewProps={scramble => ({
         model3d: isSquareOneSetupLegal(scramble),
-        frameClassName: "relative h-80 w-full overflow-hidden rounded-xl bg-surface-2 max-sm:h-48",
+        frameClassName: "relative h-80 w-full overflow-hidden rounded-xl bg-surface-2 max-sm:h-36",
       })}
     />
   );

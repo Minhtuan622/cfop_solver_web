@@ -105,7 +105,7 @@ function faceGrid(
     const orientations = orbitSizes.get(sticker.orbit);
     if (!orientations) throw new Error(`missing orbit size ${sticker.orbit}`);
     const orientation =
-      (sticker.orientation + orbit.orientation[sticker.location]!) %
+      (sticker.orientation - orbit.orientation[sticker.location]! + orientations) %
       orientations;
     const fill = layout.solved.get(
       `${sticker.orbit}:${orbit.pieces[sticker.location]}:${orientation}`,

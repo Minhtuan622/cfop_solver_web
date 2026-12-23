@@ -76,7 +76,7 @@ export function AccountSessionsCard() {
                     </Badge>
                   ) : null}
                 </span>
-                <span className="truncate text-xs text-muted">{details}</span>
+                <span className="text-xs text-muted">{details}</span>
               </span>
               {row.current ? null : (
                 <Button variant="ghost" size="xs" disabled={revoke.isPending} onClick={() => revoke.mutate({ id: row.id })}>

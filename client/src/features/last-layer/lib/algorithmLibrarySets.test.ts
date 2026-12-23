@@ -17,10 +17,10 @@ describe("algorithm library sets", () => {
     expect(LIBRARY_GROUPS.map(group => group.id)).toEqual(STUDY_LANE_GROUPS.map(group => group.id));
   });
 
-  it("has unique ids and falls back to ZBLL/1LLL for an unknown id", () => {
+  it("has unique ids and falls back to the CFOP set for an unknown id", () => {
     const ids = ALGORITHM_LIBRARY_SETS.map(set => set.id);
     expect(new Set(ids).size).toBe(ids.length);
-    expect(librarySetById("nope").lane).toBe("lastLayer");
+    expect(librarySetById("nope").lane).toBe("cfop");
     expect(librarySetById("222-eg1").family).toBe("eg1");
   });
 

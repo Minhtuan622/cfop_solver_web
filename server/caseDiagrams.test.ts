@@ -40,4 +40,16 @@ describe("hình case chỉ có một nguồn", () => {
     });
     expect(stale.map(row => row.id), "Chạy scripts/generate-case-diagrams.mts").toEqual([]);
   });
+
+  it("không hình nào trỏ tới phần đã bị xoá (mở ra sẽ trắng)", () => {
+    const root = new URL("../client/public/diagrams/", import.meta.url);
+    const broken = readdirSync(root).flatMap(lane =>
+      readdirSync(new URL(`${lane}/`, root)).filter(name => {
+        const svg = readFileSync(new URL(`${lane}/${encodeURIComponent(name)}`, root), "utf8");
+        const ids = new Set(Array.from(svg.matchAll(/\sid="([^"]+)"/g), match => match[1]));
+        return Array.from(svg.matchAll(/href="#([^"]+)"|url\(#([^)]+)\)/g)).some(match => !ids.has(match[1] ?? match[2]));
+      }),
+    );
+    expect(broken).toEqual([]);
+  });
 });

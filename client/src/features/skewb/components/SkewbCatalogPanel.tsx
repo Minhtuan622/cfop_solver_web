@@ -49,7 +49,6 @@ function SkewbPreview(props: CatalogExplorerPreviewProps) {
 export function SkewbCatalogPanel(props: FixedFamilyCatalogPanelProps<SkewbCatalogCase>) {
   return (
     <div className="space-y-3">
-      <SkewbNotationNote />
       <FixedFamilyCatalogPanel
         {...props}
         renderPreview={SkewbPreview}
@@ -57,6 +56,7 @@ export function SkewbCatalogPanel(props: FixedFamilyCatalogPanelProps<SkewbCatal
         catalogTitleKey="skewb.catalogTitle"
         previewHintKey="study.previewHintSkewb"
       />
+      <SkewbNotationNote />
     </div>
   );
 }

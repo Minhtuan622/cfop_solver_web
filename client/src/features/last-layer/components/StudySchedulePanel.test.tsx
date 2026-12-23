@@ -24,8 +24,6 @@ describe("lịch ôn", () => {
         totalDue={1}
         weakCaseCount={0}
         onReviewWeakest={() => {}}
-        celebration={false}
-        onDismissCelebration={() => {}}
         dailyGoal={10}
         onDailyGoalChange={onDailyGoalChange}
         caseName={() => "Aa perm"}

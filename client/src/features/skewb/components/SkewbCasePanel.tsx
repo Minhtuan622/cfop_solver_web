@@ -16,6 +16,7 @@ export function SkewbCasePanel(props: SkewbCasePanelProps) {
       <PuzzleCasePanel
         {...props}
         caseLabel={t("skewb.caseLabel")}
+        diagramLane="skewb"
         eventId="skewb"
         puzzle="skewb"
         scrambleOf={invertAlgorithm}

@@ -1,4 +1,5 @@
 import { FilePicker } from "@/components/common/FilePicker";
+import { GoalDoneNotice } from "@/features/case-study/components/GoalDoneNotice";
 import { useStoredStudyReload } from "@/lib/useStoredStudyReload";
 import { downloadJson } from "@/lib/browserDownload";
 import { Download, FileUp } from "@/components/ui/Icon";
@@ -482,6 +483,7 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
 
           <div className="grid grid-cols-12 gap-6 mt-6">
             <div className="col-span-12">
+              {celebrated ? <GoalDoneNotice onDismiss={() => setCelebrated(false)} /> : null}
               <StudyCasePanel
                 activeCase={activeCase}
                 loading={loading}
@@ -507,8 +509,6 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
                 totalDue={weeklyTotal}
                 weakCaseCount={weakest.length}
                 onReviewWeakest={() => chooseNext(true)}
-                celebration={celebrated}
-                onDismissCelebration={() => setCelebrated(false)}
                 dailyGoal={study.dailyGoal}
                 onDailyGoalChange={dailyGoal => {
                   setStudy(current => ({ ...current, dailyGoal }));
