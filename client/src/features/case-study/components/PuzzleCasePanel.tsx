@@ -1,12 +1,17 @@
 import type { TimerEventId } from "@/lib/timerEvents";
-import type { ComponentProps } from "react";
+import { useState, type ComponentProps } from "react";
+import { CaseDiagramImage, type DiagramLane } from "@/features/last-layer/components/CaseDiagramImage";
+import { PreviewViewToggle } from "@/features/puzzle-3d/components/PreviewViewToggle";
+import type { PreviewView } from "@/features/puzzle-3d/lib/previewView";
+import { PHONE_QUERY, useMediaQuery } from "@/lib/useMediaQuery";
 import { CasePracticeEmpty, CasePracticePanel, type CasePracticeProps } from "./CasePracticePanel";
 import { LazyPuzzlePreview } from "./LazyPuzzlePreview";
 
 type Preview = ComponentProps<typeof LazyPuzzlePreview>;
 
 /** Khung luyện một case của các puzzle xem bằng mô hình: chỉ khác nhau ở puzzle và cách tạo scramble. */
-export function PuzzleCasePanel<Case extends { name: string; algorithm: string }>({
+export function PuzzleCasePanel<Case extends { id: string; name: string; algorithm: string; state?: string }>({
+  diagramLane,
   language,
   caseLabel,
   eventId,
@@ -26,27 +31,50 @@ export function PuzzleCasePanel<Case extends { name: string; algorithm: string }
   playerNotation?: (scramble: string) => string;
   loadingLabel: string;
   previewProps?: (scramble: string) => Partial<Preview>;
+  /** Thư mục hình vẽ sẵn; bỏ trống khi case tự có sticker trong `state`. */
+  diagramLane?: DiagramLane;
 }) {
+  const phone = useMediaQuery(PHONE_QUERY);
+  // Điện thoại mở đầu bằng hình nhỏ cạnh tên, giống thẻ luyện 3×3; bấm 3D để xem khối.
+  const [phoneView, setPhoneView] = useState<PreviewView>("2d");
   const { activeCase } = practice as CasePracticeProps<Case>;
   if (!activeCase) return <CasePracticeEmpty />;
   const scramble = scrambleOf(activeCase.algorithm);
   const played = playerNotation?.(scramble) ?? scramble;
+  const small = phone && phoneView === "2d";
+  const toggle = <PreviewViewToggle className="mt-0" value={phoneView} onChange={setPhoneView} language={language} />;
+  const model = (
+    <LazyPuzzlePreview
+      eventId={eventId}
+      puzzle={puzzle}
+      scramble={played}
+      language={language}
+      loadingLabel={loadingLabel}
+      only3d={phone}
+      toggleSideOnPhone={!phone}
+      {...previewProps?.(played)}
+    />
+  );
+
   return (
     <CasePracticePanel
       {...(practice as CasePracticeProps<Case>)}
       activeCase={activeCase}
       caseLabel={caseLabel}
       caseScramble={{ eventId, scramble, timerScramble: playerNotation ? played : undefined }}
+      thumbnail={
+        small ? <CaseDiagramImage lane={diagramLane} state={activeCase.state ?? ""} caseId={activeCase.id} label={activeCase.name} /> : undefined
+      }
+      previewFooter={small ? toggle : undefined}
       preview={
-        <LazyPuzzlePreview
-          eventId={eventId}
-          puzzle={puzzle}
-          scramble={played}
-          language={language}
-          loadingLabel={loadingLabel}
-          toggleSideOnPhone
-          {...previewProps?.(played)}
-        />
+        small ? null : phone ? (
+          <div className="flex items-center gap-2">
+            <div className="min-w-0 flex-1">{model}</div>
+            <PreviewViewToggle value={phoneView} onChange={setPhoneView} language={language} sideOnPhone />
+          </div>
+        ) : (
+          model
+        )
       }
     />
   );

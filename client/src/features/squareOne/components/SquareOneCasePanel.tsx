@@ -14,6 +14,7 @@ export function SquareOneCasePanel(props: SquareOneCasePanelProps) {
     <PuzzleCasePanel
       {...props}
       caseLabel={t("sq1.caseLabel")}
+      diagramLane="squareOne"
       eventId="sq1"
       puzzle="square1"
       scrambleOf={invertSquareOneAlgorithm}
