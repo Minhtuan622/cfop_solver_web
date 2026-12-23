@@ -344,7 +344,7 @@ function Scene({ season, className }: { season: Season; className?: string }) {
       <Button
         variant="ghost"
         size="plain"
-        className="pointer-events-auto relative min-w-0 self-center text-balance px-2 py-1 text-center font-display text-base font-bold text-ink sm:text-2xl"
+        className="pointer-events-auto relative min-w-0 self-center text-balance px-2 py-1 text-center font-display text-base font-bold! text-ink! sm:text-2xl"
         aria-haspopup="dialog"
         aria-label={`${greeting}. ${t("season.about.open")}`}
         onClick={() => setAboutOpen(true)}
