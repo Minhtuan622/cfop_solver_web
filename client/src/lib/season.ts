@@ -1,6 +1,7 @@
 /**
  * Trang trí theo mùa (Giáng sinh, Tết). Mặc định tự bật theo ngày trên máy; người dùng chọn hẳn một
  * bộ hoặc tắt trong Cài đặt. Đây là lựa chọn của từng máy, không đồng bộ theo tài khoản.
+ * Người ở Việt Nam thấy đủ bộ, người nơi khác chỉ thấy các ngày lễ chung (xem `detectAudience`).
  */
 import { useSyncExternalStore } from "react";
 import { readStoredValue, writeStoredValue } from "./browserStorage";
@@ -12,6 +13,7 @@ export const SEASONS = [
   "valentine",
   "womensday",
   "reunification",
+  "labourday",
   "midautumn",
   "nationalday",
   "halloween",
@@ -22,6 +24,30 @@ export type Season = (typeof SEASONS)[number];
 export const DECOR_CHOICES = ["auto", ...SEASONS, "off"] as const;
 export type DecorChoice = (typeof DECOR_CHOICES)[number];
 export const DECOR_STORAGE_KEY = "cfop-season-decor";
+
+/** Bộ ngày lễ: "vn" là đủ bộ theo lịch Việt Nam, "world" chỉ có các ngày lễ nhiều nước cùng biết. */
+export type Audience = "vn" | "world";
+export const REGION_CHOICES = ["auto", "vn", "world"] as const;
+export type RegionChoice = (typeof REGION_CHOICES)[number];
+export const REGION_STORAGE_KEY = "cfop-season-region";
+
+const VIETNAM_TIME_ZONES = ["Asia/Ho_Chi_Minh", "Asia/Saigon", "Asia/Hanoi"];
+
+/**
+ * Đoán người dùng có ở Việt Nam hay quen lịch Việt Nam, chỉ từ múi giờ và ngôn ngữ, không xin vị trí.
+ * Máy Windows ở Việt Nam hay báo múi giờ Bangkok nên phải xét thêm ngôn ngữ.
+ */
+export function detectAudience(timeZone: string, languages: readonly string[], uiLanguage: string): Audience {
+  if (VIETNAM_TIME_ZONES.includes(timeZone) || uiLanguage === "vi") return "vn";
+  return languages.some(tag => /^vi\b|-VN\b/i.test(tag)) ? "vn" : "world";
+}
+
+/** Bộ ngày lễ đoán được cho máy này, chưa tính lựa chọn trong Cài đặt. */
+export function guessedAudience(uiLanguage: string): Audience {
+  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone ?? "";
+  const languages = typeof navigator === "undefined" ? [] : navigator.languages ?? [navigator.language];
+  return detectAudience(timeZone, languages, uiLanguage);
+}
 
 /** Mùng 1 Tết theo lịch Việt Nam, [tháng, ngày]. Hết bảng thì thêm năm mới (2030 lệch lịch Trung Quốc một ngày). */
 const TET_DAYS: Record<number, readonly [number, number]> = {
@@ -54,6 +80,16 @@ const FIXED_DAYS: readonly (readonly [Season, number, number])[] = [
   ["teachersday", 1117, 1120],
 ];
 
+/** Ngoài Việt Nam: không có Tết âm, Trung thu và các ngày lễ riêng; 1/5 là Quốc tế Lao động. */
+const WORLD_DAYS: readonly (readonly [Season, number, number])[] = [
+  ["newyear", 1230, 1231],
+  ["newyear", 101, 103],
+  ["valentine", 212, 214],
+  ["womensday", 306, 308],
+  ["labourday", 430, 502],
+  ["halloween", 1025, 1031],
+];
+
 /** Rằm tháng Tám theo lịch Việt Nam, [tháng, ngày]. */
 const MID_AUTUMN_DAYS: Record<number, readonly [number, number]> = {
   2027: [9, 15],
@@ -77,18 +113,22 @@ function daysFrom(table: Record<number, readonly [number, number]>, date: Date):
 
 /**
  * Mùa trang trí của một ngày theo giờ máy. Thứ tự ưu tiên: mấy ngày chính của Tết, rồi lễ theo ngày,
- * rồi phần còn lại của mùa Tết, cuối cùng là Giáng sinh trong tháng 12.
+ * rồi phần còn lại của mùa Tết, cuối cùng là Giáng sinh trong tháng 12. Ngoài Việt Nam chỉ còn
+ * các ngày lễ chung.
  */
-export function seasonOf(date: Date): Season | null {
+export function seasonOf(date: Date, audience: Audience = "vn"): Season | null {
+  const day = (date.getMonth() + 1) * 100 + date.getDate();
+  const inRange = ([, from, to]: readonly [Season, number, number]) => day >= from && day <= to;
+  const winter = date.getMonth() === 11 ? "noel" : null;
+  if (audience === "world") return WORLD_DAYS.find(inRange)?.[0] ?? winter;
   const tet = daysFrom(TET_DAYS, date);
   if (tet !== null && tet >= -TET_CORE_BEFORE && tet <= TET_CORE_AFTER) return "tet";
-  const day = (date.getMonth() + 1) * 100 + date.getDate();
-  const fixed = FIXED_DAYS.find(([, from, to]) => day >= from && day <= to);
+  const fixed = FIXED_DAYS.find(inRange);
   if (fixed) return fixed[0];
   const moon = daysFrom(MID_AUTUMN_DAYS, date);
   if (moon !== null && moon >= -MID_AUTUMN_DAYS_BEFORE && moon <= MID_AUTUMN_DAYS_AFTER) return "midautumn";
   if (tet !== null && tet >= -TET_DAYS_BEFORE && tet <= TET_DAYS_AFTER) return "tet";
-  return date.getMonth() === 11 ? "noel" : null;
+  return winter;
 }
 
 /** Năm của cái Tết hay năm mới sắp tới hoặc đang diễn ra: nửa cuối năm tính sang năm sau. */
@@ -96,9 +136,13 @@ export function upcomingYear(date: Date): number {
   return date.getFullYear() + (date.getMonth() >= 6 ? 1 : 0);
 }
 
-export function activeSeason(choice: DecorChoice, date: Date): Season | null {
+export function activeSeason(choice: DecorChoice, date: Date, audience: Audience = "vn"): Season | null {
   if (choice === "off") return null;
-  return choice === "auto" ? seasonOf(date) : choice;
+  return choice === "auto" ? seasonOf(date, audience) : choice;
+}
+
+export function parseRegionChoice(value: unknown): RegionChoice {
+  return (REGION_CHOICES as readonly unknown[]).includes(value) ? (value as RegionChoice) : "auto";
 }
 
 export function parseDecorChoice(value: unknown): DecorChoice {
@@ -107,16 +151,22 @@ export function parseDecorChoice(value: unknown): DecorChoice {
 
 const listeners = new Set<() => void>();
 /** Giữ lựa chọn trong phiên khi trình duyệt chặn lưu trữ. */
-let unsaved: DecorChoice | null = null;
+const unsaved = new Map<string, string>();
 
-export function readDecorChoice(): DecorChoice {
-  return unsaved ?? parseDecorChoice(readStoredValue(DECOR_STORAGE_KEY));
+function read(key: string): string | null {
+  return unsaved.get(key) ?? readStoredValue(key);
 }
 
-export function writeDecorChoice(choice: DecorChoice): void {
-  unsaved = writeStoredValue(DECOR_STORAGE_KEY, choice) ? null : choice;
+function write(key: string, value: string): void {
+  if (writeStoredValue(key, value)) unsaved.delete(key);
+  else unsaved.set(key, value);
   listeners.forEach(listener => listener());
 }
+
+export const readDecorChoice = (): DecorChoice => parseDecorChoice(read(DECOR_STORAGE_KEY));
+export const writeDecorChoice = (choice: DecorChoice): void => write(DECOR_STORAGE_KEY, choice);
+export const readRegionChoice = (): RegionChoice => parseRegionChoice(read(REGION_STORAGE_KEY));
+export const writeRegionChoice = (choice: RegionChoice): void => write(REGION_STORAGE_KEY, choice);
 
 function subscribe(listener: () => void) {
   listeners.add(listener);
@@ -131,8 +181,14 @@ export function useDecorChoice(): DecorChoice {
   return useSyncExternalStore(subscribe, readDecorChoice, () => "auto" as const);
 }
 
-export function useSeason(): Season | null {
-  return activeSeason(useDecorChoice(), new Date());
+export function useRegionChoice(): RegionChoice {
+  return useSyncExternalStore(subscribe, readRegionChoice, () => "auto" as const);
+}
+
+export function useSeason(uiLanguage: string): Season | null {
+  const choice = useDecorChoice();
+  const region = useRegionChoice();
+  return activeSeason(choice, new Date(), region === "auto" ? guessedAudience(uiLanguage) : region);
 }
 
 /** Trang cuộn dài thì có khung cảnh ở cuối; trang bấm giờ, chơi khối và trò chuyện giữ trống để khỏi vướng. */
