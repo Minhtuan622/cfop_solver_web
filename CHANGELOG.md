@@ -795,3 +795,8 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Scramble Megaminx và Square-1 không còn bị ngắt đôi giữa một nước khi xuống dòng.
 - Hộp Chỉnh sửa lượt ở trang Bấm giờ có nút Xóa (vẫn Hoàn tác được), sửa nhầm lượt vừa rồi chỉ còn 2 lần bấm.
 - Lúc đang quan sát hay đang giải, vuốt tay không còn cuộn hay tải lại trang làm mất lượt.
+
+## Đợt 188 (23/12)
+
+- Giải Rubik trên điện thoại: phần tô màu nói rõ cách cầm khối và cách tô ngay phía trên bảng màu. Tô sai thì báo màu nào thừa, màu nào thiếu; có góc hay cạnh không tồn tại trên khối thật thì gọi đúng màu của mảnh đó.
+- Làm theo trên điện thoại: khối 3D, các nước đang làm và nút Lùi/Tiếp nằm cùng một màn hình, nút không còn che mất nước cần xoay. Bỏ bớt nút Lùi/Tiến trùng lặp và thanh giai đoạn ở khung khối.

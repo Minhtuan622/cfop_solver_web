@@ -23,6 +23,7 @@ export function SolutionStage({
   placeholder,
   speed = 1,
   compactOnDesk = false,
+  compactOnPhone = false,
   nativeColors = false,
 }: {
   eventId: TimerEventId;
@@ -37,6 +38,8 @@ export function SolutionStage({
   speed?: number;
   /** Máy tính: khối thấp hơn một chút để cả màn Làm theo vừa một màn hình. */
   compactOnDesk?: boolean;
+  /** Điện thoại: khối thấp hơn để các nước và nút Tiếp nằm cùng màn hình với khối. */
+  compactOnPhone?: boolean;
   /** Giữ màu WCA (U trắng, F xanh) cho setup viết theo khung scramble. */
   nativeColors?: boolean;
 }) {
@@ -52,7 +55,7 @@ export function SolutionStage({
   const applied = moves.slice(0, forward ? cursor - 1 : cursor).join(" ");
   const step = forward ? (moves[cursor - 1] ?? "") : "";
   return (
-    <div className={`mx-auto h-64 w-full max-w-xl sm:h-80${compactOnDesk ? " desk:h-60" : ""}`}>
+    <div className={`mx-auto w-full max-w-xl sm:h-80 ${compactOnPhone ? "h-48" : "h-64"}${compactOnDesk ? " desk:h-60" : ""}`}>
       <CubeAlgorithmReplay
         eventId={eventId}
         puzzle={puzzle}

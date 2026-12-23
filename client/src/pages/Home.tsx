@@ -238,7 +238,7 @@ export default function Home() {
 
   async function runSolver() {
     if (mode === "state" && !stateValidation?.valid) {
-      setError(stateValidation ? stateMessage(stateValidation, t) : t("home.validatingState"));
+      setError(stateValidation ? stateMessage(stateValidation, t, value) : t("home.validatingState"));
       return;
     }
     const run = begin();
@@ -307,7 +307,7 @@ export default function Home() {
   /** Phương pháp dùng bộ giải puzzle (Roux, FM...) dùng chung bước nhập với CFOP. */
   async function runPuzzleMethod() {
     if (mode === "state" && !stateValidation?.valid) {
-      setError(stateValidation ? stateMessage(stateValidation, t) : t("home.validatingState"));
+      setError(stateValidation ? stateMessage(stateValidation, t, value) : t("home.validatingState"));
       return;
     }
     const run = begin();
@@ -759,13 +759,14 @@ export default function Home() {
       )}
     </div>
   ) : (
-    <div className="grid grid-cols-12 items-start gap-6">
+    <div data-follow className="grid grid-cols-12 items-start gap-6">
       {/* Máy tính: khung khối 5 phần, lời giải 7 phần để dòng nước đi trải ngang, trang không bị kéo dài. */}
       <div className="order-1 col-span-12 lg:sticky lg:top-20 desk:!top-2 lg:col-span-5">
         <SolverSolutionPanel
           view="3d"
           onViewChange={() => undefined}
           hideViewSwitch
+          hideStepButtons={phone}
           title={usesPuzzleEngine ? t(method.labelKey) : solutionTitle}
           subtitle={
             usesPuzzleEngine
@@ -804,6 +805,7 @@ export default function Home() {
             language={language}
             placeholder={t("home.stagePlaceholder")}
             compactOnDesk
+            compactOnPhone
           />
         </SolverSolutionPanel>
         {method.engine === "cfop" && lastLayerTelemetry ? (
