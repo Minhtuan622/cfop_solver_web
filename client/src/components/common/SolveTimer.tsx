@@ -55,6 +55,7 @@ export function SolveTimer({
   inspectionEnabled = true,
   hideRunningTime = false,
   holdMs = 0,
+  keepTouchHint = false,
   onModeChange,
   header,
   fillOnPhone = false,
@@ -78,6 +79,8 @@ export function SolveTimer({
   hideRunningTime?: boolean;
   /** Phải giữ tay đủ lâu thì thả ra đồng hồ mới chạy (giống Stackmat). Không áp dụng cho lúc mở quan sát. */
   holdMs?: number;
+  /** Chưa có lượt nào: giữ dòng hướng dẫn chạm cả trên điện thoại thấp. */
+  keepTouchHint?: boolean;
   onModeChange?: (
     mode: "ready" | "inspection" | "running" | "completed"
   ) => void;
@@ -483,7 +486,7 @@ export function SolveTimer({
         )}
       </div>
       {(mode === "ready" || mode === "completed") && !armed && !hideTouchHint ? (
-        <p className={cn("mt-4 mb-0 hidden text-sm text-muted coarse:block pad:landscape:!hidden", compact && "!mt-2 !text-xs", fillOnPhone && "max-md:[@media(max-height:46rem)]:!hidden")}>
+        <p className={cn("mt-4 mb-0 hidden text-sm text-muted coarse:block pad:landscape:!hidden", compact && "!mt-2 !text-xs", fillOnPhone && !keepTouchHint && "max-md:[@media(max-height:46rem)]:!hidden")}>
           {language === "vi"
             ? "Chạm giữ vào vùng này, thả tay để bắt đầu. Chạm lần nữa để dừng."
             : "Touch and hold here, release to start. Tap again to stop."}
@@ -499,6 +502,11 @@ export function SolveTimer({
           {labels.cancelInspection}
         </p>
       )}
+      {isInspection && keepTouchHint && !armed ? (
+        <p className="mt-4 mb-0 hidden text-base text-muted coarse:block">
+          {language === "vi" ? "Đang quan sát khối. Chạm giữ rồi thả để bắt đầu giải." : "Inspecting. Touch and hold, then release to start solving."}
+        </p>
+      ) : null}
       {helper && (
         <div className={cn("rounded-panel px-4 py-3 text-sm text-ink py-2 mt-4 mb-0 text-left", isFullscreen ? "bg-surface" : "bg-warning-soft")}>
           {helper}

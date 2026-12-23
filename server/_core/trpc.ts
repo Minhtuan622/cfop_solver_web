@@ -124,8 +124,9 @@ export const AUTH_RATE_LIMITS = {
     address: { limit: 20, windowMs: 15 * MINUTE },
     subject: null,
   },
+  // Trang nào cũng hỏi chuông; cả lớp dùng chung một mạng vẫn phải xem được.
   alerts: {
-    address: { limit: 90, windowMs: 15 * MINUTE },
+    address: { limit: 600, windowMs: 15 * MINUTE },
     subject: null,
   },
   telemetry: {

@@ -65,6 +65,19 @@ export function formatClock(iso: string, timezone: string, language: Language): 
   }
 }
 
+/** "GMT+7": người xem không đọc được tên múi giờ kiểu "Asia/Ho_Chi_Minh". */
+export function zoneOffsetLabel(timezone: string | undefined, at: string | number = Date.now()): string {
+  const read = (zone: string | undefined) =>
+    new Intl.DateTimeFormat("en-US", { timeZone: zone, timeZoneName: "shortOffset" })
+      .formatToParts(new Date(at))
+      .find(part => part.type === "timeZoneName")?.value ?? "GMT";
+  try {
+    return read(timezone);
+  } catch {
+    return "GMT";
+  }
+}
+
 export function localDate(iso: string, timezone: string): string {
   const parts = (zone: string) =>
     new Intl.DateTimeFormat("en-CA", { timeZone: zone, year: "numeric", month: "2-digit", day: "2-digit" }).format(Date.parse(iso));

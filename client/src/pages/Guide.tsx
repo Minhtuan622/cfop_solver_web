@@ -13,6 +13,8 @@ import {
   Swords,
   Timer,
   Trophy,
+  Camera,
+  Users,
 } from "@/components/ui/Icon";
 import { PageSplit, pageContainerClass } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -38,6 +40,7 @@ export const GUIDE_GROUPS: readonly Group[] = [
     sections: [
       { id: "timer", icon: Timer },
       { id: "history", icon: BarChart3 },
+      { id: "video", icon: Camera },
     ],
   },
   {
@@ -47,6 +50,7 @@ export const GUIDE_GROUPS: readonly Group[] = [
       { id: "rooms", icon: Swords },
       { id: "daily", icon: Calendar3 },
       { id: "rankings", icon: Trophy },
+      { id: "community", icon: Users },
     ],
   },
   {

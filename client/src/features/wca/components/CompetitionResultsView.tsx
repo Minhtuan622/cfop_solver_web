@@ -128,7 +128,7 @@ export function CompetitionResultsView({ competitionId }: { competitionId: strin
   }, [eventId, events]);
 
   if (query.isLoading) return <SkeletonList rows={4} label={t("wcax.loading")} />;
-  if (query.isError)
+  if (query.isError && !query.data)
     return (
       <StatusFeedback tone="danger" title={t("wcax.failed")} onRetry={() => void query.refetch()}>
         {errorMessage(query.error, t)}

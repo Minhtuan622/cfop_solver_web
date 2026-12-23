@@ -124,7 +124,11 @@ export function clientAddress(
         .split(",")
         .map(hop => hop.trim())
         .filter(Boolean);
-      if (hops.length) return hops[hops.length - 1];
+      // TRUST_PROXY là số lớp proxy đứng trước máy chủ (ví dụ 2 khi có CDN rồi tới bộ định tuyến): địa chỉ của
+      // khách nằm cách cuối chuỗi đúng chừng đó. Giá trị không phải số thì coi như một lớp.
+      const layers = Number(process.env.TRUST_PROXY);
+      const back = Number.isInteger(layers) && layers > 1 ? layers : 1;
+      if (hops.length) return hops[Math.max(0, hops.length - back)];
     }
     const ip = typeof req.ip === "string" ? req.ip.trim() : "";
     if (ip) return ip;
