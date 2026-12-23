@@ -44,6 +44,7 @@ export function PuzzleCasePanel<Case extends { name: string; algorithm: string }
           scramble={played}
           language={language}
           loadingLabel={loadingLabel}
+          toggleSideOnPhone
           {...previewProps?.(played)}
         />
       }

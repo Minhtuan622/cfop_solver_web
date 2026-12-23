@@ -124,7 +124,9 @@ export function CasePracticePanel<Case extends { name: string; algorithm: string
 
       <div className="p-4 pt-0 sm:p-6">
         <div className="grid grid-cols-12 gap-4 sm:gap-6">
-          <div className="col-span-12 lg:col-span-7">
+          {/* Điện thoại: hình, scramble, đồng hồ rồi mới tới công thức, như thẻ luyện 3×3, để nút Bắt đầu không bị che. */}
+          <div className="col-span-12 max-sm:contents lg:col-span-7">
+            <div className="max-sm:col-span-12">
             <div
               className={
                 toolbarStart ? "mb-4 flex flex-wrap items-center justify-between gap-2" : "hidden"
@@ -134,9 +136,11 @@ export function CasePracticePanel<Case extends { name: string; algorithm: string
             </div>
 
             <div className="max-sm:[&_img]:mx-auto max-sm:[&_img]:max-h-36 max-sm:[&_svg.w-full]:mx-auto short:[&_img]:mx-auto short:[&_img]:max-h-44">{preview}</div>
+            </div>
+            <div className="max-sm:order-last max-sm:col-span-12">
             {previewFooter}
 
-            <div className={previewFooter ? "mt-3 flex flex-wrap gap-2" : "mt-4 flex flex-wrap gap-2"}>
+            <div className={previewFooter ? "mt-3 flex flex-wrap gap-2" : "mt-4 flex flex-wrap gap-2 max-sm:mt-0"}>
               <Button
                 type="button"
                 variant="secondary"
@@ -168,7 +172,12 @@ export function CasePracticePanel<Case extends { name: string; algorithm: string
             {showAlgorithm ? (
               <AlgorithmBlock key={activeCase.algorithm} algorithm={activeCase.algorithm} className="mt-4" />
             ) : null}
-            {caseScramble ? <CaseScrambleRow {...caseScramble} /> : null}
+            </div>
+            {caseScramble ? (
+              <div className="max-sm:col-span-12">
+                <CaseScrambleRow {...caseScramble} />
+              </div>
+            ) : null}
           </div>
 
           <div className="col-span-12 lg:col-span-5">

@@ -162,6 +162,7 @@ export function StudyPracticeCard({
                     puzzle="3x3x3"
                     scramble={invertAlgorithm(activeCase.algorithm)}
                     language={language}
+                    only3d
                   />
                 </div>
               )}
