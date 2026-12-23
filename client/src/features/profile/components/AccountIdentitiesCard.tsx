@@ -73,7 +73,7 @@ export function AccountIdentitiesCard() {
         ) : (
           rows.map(row => (
             <li key={row.provider} className="flex items-center gap-3 rounded-panel bg-surface-2 px-4 py-2.5">
-              <span className="text-sm font-medium text-ink">{row.provider}</span>
+              <span className="text-sm font-medium text-ink">{row.provider === "google" ? "Google" : "Facebook"}</span>
               <span className="min-w-0 flex-1 truncate text-xs text-muted">{row.email}</span>
               <Button
                 variant="ghost"

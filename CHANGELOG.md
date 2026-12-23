@@ -946,7 +946,13 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Thẻ case ở Ôn tập và Thư viện dùng chung nhãn Đã thuộc / Đang học, nút xem công thức, khối 3D và các nút chấm: sửa một chỗ là mọi nơi đổi theo. Giao diện giữ nguyên.
 - Điện thoại và máy tính bảng cầm dọc: đang luyện ở Ôn tập thì ẩn tên trang và nút tuỳ chọn phía trên, chỉ còn thẻ luyện; bấm Thoát là hiện lại.
 
-## Đợt 200 (23/12): người mới vào từ link biết phải làm gì
+## Đợt 200 (23/12)
+
+- "Quên mật khẩu?" bỏ chữ không liên quan, nhắc nhập đúng email tài khoản (tạo bằng WCA thì là email WCA); gửi xong thì nhắc xem spam và kiểm lại email, không lộ email nào đã đăng ký.
+- Đăng nhập WCA bị từ chối thì chỉ đúng chỗ để gỡ và liên kết lại.
+- Cài đặt ghi "Google", "Facebook" viết hoa; điện thoại hiện được 2 dòng giới thiệu trong Hồ sơ.
+
+## Đợt 201 (23/12): người mới vào từ link biết phải làm gì
 
 - Thử thách ngày khi chưa đăng nhập có tên trang và một câu chỉ cách chơi ngay trên scramble.
 - Phòng thi khi chưa đăng nhập nói rõ đây là chỗ thi trực tiếp với bạn bè và đăng ký miễn phí.
