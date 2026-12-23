@@ -1204,7 +1204,7 @@ export default function TimerLab() {
               entry={expandedMetricCube}
               onClose={() => setExpandedMetricCube(null)}
             />
-            <TimerSolveEditDialog editor={editor} />
+            <TimerSolveEditDialog editor={editor} onDelete={removeSolve} />
 
             {replayDialogs}
           </>
