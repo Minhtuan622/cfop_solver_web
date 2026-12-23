@@ -840,7 +840,7 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Cài đặt, mục Giao diện có "Trang trí theo mùa": Tự động, Giáng sinh, Tết hoặc Tắt.
 - Trang bấm giờ chỉ giữ dây đèn; máy bật giảm chuyển động thì không có gì rơi hay bay.
 
-## Trang trí Tết Dương lịch (#PR, 23/12)
+## Trang trí Tết Dương lịch (#512, 23/12)
 
 - Từ 30/12 đến 3/1 trang có dây cờ, pháo giấy, pháo hoa, bóng bay, đồng hồ sắp điểm nửa đêm và bảng số năm mới; Giáng sinh giữ tới 29/12.
 - "Trang trí theo mùa" trong Cài đặt thành một danh sách chọn, xem trước được từng bộ.
