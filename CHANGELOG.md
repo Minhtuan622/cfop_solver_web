@@ -846,3 +846,10 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Dùng bàn phím hoặc trình đọc màn hình: dừng đồng hồ, chấm xong hay thoát buổi luyện thì không còn bị văng về đầu trang nữa.
 - Ở Thư viện, thời gian vừa giải được trình đọc màn hình đọc lên.
 - Máy bật "giảm chuyển động" thì trang Học và Ôn tập không còn cuộn trượt.
+
+## Trang trí theo mùa (#506, 23/12)
+
+- Giáng sinh (cả tháng 12): dây đèn trên đầu trang, tuyết rơi nhẹ, xe tuần lộc của ông già Noel bay ngang, cuối trang có cây thông, người tuyết, ông già Noel và quà.
+- Tết Nguyên đán (từ khoảng hai tuần trước Tết đến mùng 10): đèn lồng, cánh mai đào rơi, chậu mai, cành đào, bánh chưng, lì xì, pháo hoa và dê vàng cho năm Đinh Mùi.
+- Cài đặt, mục Giao diện có "Trang trí theo mùa": Tự động, Giáng sinh, Tết hoặc Tắt.
+- Trang bấm giờ chỉ giữ dây đèn; máy bật giảm chuyển động thì không có gì rơi hay bay.

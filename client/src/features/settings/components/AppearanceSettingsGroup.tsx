@@ -5,7 +5,8 @@ import { StylePicker } from "./StylePicker";
 import { useTheme } from "@/contexts/ThemeContext";
 import { BackgroundImageSetting } from "./BackgroundImageSetting";
 import { SettingRow } from "./SettingRow";
-import { SettingSheetRow } from "./SettingSheetRow";
+import { SettingChoiceRow, SettingSheetRow } from "./SettingSheetRow";
+import { DECOR_CHOICES, useDecorChoice, writeDecorChoice } from "@/lib/season";
 import { LayoutSettingsSection } from "./LayoutSettingsSection";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -59,11 +60,32 @@ function ExperienceSwitch() {
   );
 }
 
+function SeasonDecorSwitch() {
+  const { t } = useLanguage();
+  const choice = useDecorChoice();
+  return (
+    <div className="flex flex-wrap justify-end gap-2" role="group" aria-label={t("settings.season")}>
+      {DECOR_CHOICES.map(id => (
+        <Button
+          key={id}
+          size="sm"
+          variant={choice === id ? "selected" : "secondary"}
+          aria-pressed={choice === id}
+          onClick={() => writeDecorChoice(id)}
+        >
+          {t(`settings.season.${id}`)}
+        </Button>
+      ))}
+    </div>
+  );
+}
+
 export function AppearanceSettingsGroup() {
   const { t } = useLanguage();
   const phone = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
   const tablet = useNavMode() === "tablet";
   const { style } = useTheme();
+  const decor = useDecorChoice();
 
   // Điện thoại: ngôn ngữ và giao diện sáng/tối nằm ở thẻ tài khoản trong tab "Thêm".
   if (phone)
@@ -74,6 +96,13 @@ export function AppearanceSettingsGroup() {
             <SettingSheetRow label={t("settings.style")} help={t("settings.styleHelp")} value={t(`settings.style.${style}`)}>
               {close => <StylePicker onPick={close} />}
             </SettingSheetRow>
+            <SettingChoiceRow
+              label={t("settings.season")}
+              help={t("settings.seasonHelp")}
+              value={decor}
+              options={DECOR_CHOICES.map(id => ({ value: id, label: t(`settings.season.${id}`) }))}
+              onChange={writeDecorChoice}
+            />
             <SettingSheetRow label={t("settings.colors")} help={t("settings.colorsHelp")}>
               {() => <ColorCustomizer />}
             </SettingSheetRow>
@@ -109,6 +138,9 @@ export function AppearanceSettingsGroup() {
           </div>
           <StylePicker />
         </div>
+        <SettingRow label={t("settings.season")} help={t("settings.seasonHelp")}>
+          <SeasonDecorSwitch />
+        </SettingRow>
         {tablet ? (
           <SettingRow label={t("nav.position.label")} help={t("nav.position.hint")}>
             <TabletNavPositionSwitch />
