@@ -356,7 +356,7 @@ function FocusStat({
       >
         {value.replace(/^00:/, "")}
       </strong>
-      {hint ? <span className="mt-0.5 block text-xs font-medium text-primary">{hint}</span> : null}
+      {hint ? <span className="cfop-pb-hint mt-0.5 block text-xs font-medium text-primary">{hint}</span> : null}
     </button>
   );
 }

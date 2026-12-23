@@ -12,6 +12,12 @@ export type TimerCompletion = {
   phaseSplits: SolvePhaseSplit[];
 };
 
+/** Chuỗi đúng như trên màn: dưới một phút thì bỏ "00:" cho số to và gọn. */
+function shownReadout(readout: string) {
+  const cut = Math.max(readout.lastIndexOf("."), readout.lastIndexOf(","));
+  return cut <= 0 ? readout : readout.slice(0, cut).replace(/^0+:/, "") + readout.slice(cut);
+}
+
 /** Phần thập phân nhạt hơn để mắt đọc phần giây trước. */
 function splitReadout(readout: string) {
   const cut = Math.max(readout.lastIndexOf("."), readout.lastIndexOf(","));
@@ -448,7 +454,7 @@ export function SolveTimer({
       <div className={cn("flex flex-col items-center justify-center gap-4", compact && !isFullscreen && "!gap-2", fillOnPhone && !isFullscreen && "max-md:shrink-0")}>
         <p
           className={cn(
-            "mb-0 max-w-full font-display font-bold leading-none tracking-tight tabular-nums",
+            "cfop-digits mb-0 max-w-full font-display font-bold leading-none tracking-tight tabular-nums",
             isFullscreen
               ? "text-[clamp(4.5rem,min(28cqw,55dvh),28rem)]"
               : "text-[clamp(4.5rem,min(30cqw,38dvh),24rem)] tracking-[-0.05em] coarse:!text-[clamp(4.5rem,min(30cqw,31dvh),24rem)] pad:!text-[clamp(4.5rem,min(28cqw,25dvh),24rem)] pad:landscape:!text-[clamp(4.5rem,min(28cqw,20dvh),24rem)] short:!text-[clamp(3.5rem,28dvh,24rem)] desk:!text-[clamp(4.5rem,min(30cqw,28dvh),24rem)]",
@@ -457,7 +463,8 @@ export function SolveTimer({
             fillOnPhone && !isFullscreen && "short:max-md:!text-[3.5rem]"
           )}
         >
-          {splitReadout(readout)}
+          {/* data-ghost: nền số 8 mờ của màn LCD ở phong cách Stackmat. */}
+          <span className="cfop-digits-text" data-ghost={shownReadout(readout).replace(/\d/g, "8")}>{splitReadout(readout)}</span>
         </p>
         {/* Trang Bấm giờ (fillOnPhone) bắt đầu bằng phím hoặc chạm, không cần thêm nút. */}
         {!inspectionEnabled && !fillOnPhone && (

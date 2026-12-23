@@ -7,9 +7,11 @@ import { normalizeHex } from "@/lib/colorScale";
 import {
   COLOR_PRESETS,
   CUSTOM_COLOR_PRESET_ID,
+  DEFAULT_COLOR_PRESET_ID,
   customColors,
   isDefaultColors,
   presetColors,
+  styleColors,
 } from "@/lib/themeColors";
 import { Badge } from "@/components/ui/Badge";
 
@@ -64,12 +66,14 @@ function HexField({
 
 export function ColorCustomizer() {
   const { t } = useLanguage();
-  const { colors, setColors, resetColors } = useTheme();
+  const { colors, setColors, resetColors, style, resolved } = useTheme();
+  // Chưa chọn màu riêng thì hai ô hiện màu của phong cách đang dùng.
+  const shown = isDefaultColors(colors) ? { ...colors, ...styleColors(style, resolved) } : colors;
 
   const commit = (field: ColorField, hex: string) => {
     const next = customColors(
-      field === "primary" ? hex : colors.primary,
-      field === "accent" ? hex : colors.accent
+      field === "primary" ? hex : shown.primary,
+      field === "accent" ? hex : shown.accent
     );
     if (next) setColors(next);
   };
@@ -94,7 +98,7 @@ export function ColorCustomizer() {
               <span
                 aria-hidden="true"
                 className="size-3 rounded-full"
-                style={{ backgroundColor: preset.primary }}
+                style={{ backgroundColor: preset.id === DEFAULT_COLOR_PRESET_ID ? styleColors(style, resolved).primary : preset.primary }}
               />
               {t(`settings.colors.preset.${preset.id}`)}
             </Button>
@@ -108,8 +112,8 @@ export function ColorCustomizer() {
       </div>
 
       <div className="flex flex-wrap gap-x-8 gap-y-4">
-        <HexField field="primary" value={colors.primary} onCommit={commit} />
-        <HexField field="accent" value={colors.accent} onCommit={commit} />
+        <HexField field="primary" value={shown.primary} onCommit={commit} />
+        <HexField field="accent" value={shown.accent} onCommit={commit} />
       </div>
 
       <div className="flex flex-wrap items-center gap-2" aria-label={t("settings.colors.preview")} role="group">

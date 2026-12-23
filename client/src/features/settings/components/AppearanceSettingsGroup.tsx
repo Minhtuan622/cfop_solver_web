@@ -1,6 +1,8 @@
 import { LanguageSwitcher } from "@/components/nav/LanguageSwitcher";
 import { ThemeSwitcher } from "@/components/nav/ThemeSwitcher";
 import { ColorCustomizer } from "./ColorCustomizer";
+import { StylePicker } from "./StylePicker";
+import { useTheme } from "@/contexts/ThemeContext";
 import { BackgroundImageSetting } from "./BackgroundImageSetting";
 import { SettingRow } from "./SettingRow";
 import { SettingSheetRow } from "./SettingSheetRow";
@@ -61,6 +63,7 @@ export function AppearanceSettingsGroup() {
   const { t } = useLanguage();
   const phone = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
   const tablet = useNavMode() === "tablet";
+  const { style } = useTheme();
 
   // Điện thoại: ngôn ngữ và giao diện sáng/tối nằm ở thẻ tài khoản trong tab "Thêm".
   if (phone)
@@ -68,6 +71,9 @@ export function AppearanceSettingsGroup() {
       <div className="flex flex-col gap-4">
         <SectionCard title={t("settings.group.appearance")}>
           <div className="flex flex-col gap-2">
+            <SettingSheetRow label={t("settings.style")} help={t("settings.styleHelp")} value={t(`settings.style.${style}`)}>
+              {close => <StylePicker onPick={close} />}
+            </SettingSheetRow>
             <SettingSheetRow label={t("settings.colors")} help={t("settings.colorsHelp")}>
               {() => <ColorCustomizer />}
             </SettingSheetRow>
@@ -96,6 +102,13 @@ export function AppearanceSettingsGroup() {
         <SettingRow label={t("settings.theme")} help={t("settings.themeHelp")}>
           <ThemeSwitcher />
         </SettingRow>
+        <div className="flex flex-col gap-3">
+          <div>
+            <p className="mb-0 text-sm font-medium text-ink">{t("settings.style")}</p>
+            <p className="mb-0 mt-0.5 text-xs leading-relaxed text-muted">{t("settings.styleHelp")}</p>
+          </div>
+          <StylePicker />
+        </div>
         {tablet ? (
           <SettingRow label={t("nav.position.label")} help={t("nav.position.hint")}>
             <TabletNavPositionSwitch />

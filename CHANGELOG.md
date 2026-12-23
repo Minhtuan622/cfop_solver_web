@@ -761,6 +761,12 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Bỏ dòng "Đang cập nhật phòng" hiện rồi mất làm cả trang phòng nhảy lên xuống.
 - Câu báo "thời gian quá ngắn" chỉ luôn cách làm tiếp: chọn DNF rồi nộp.
 
+## Đổi phong cách giao diện (#504, 23/12)
+
+- Cài đặt, mục Giao diện có thêm "Phong cách": Giấy ấm (mặc định), Trắng gọn, Neon đêm, Kẹo ngọt và Stackmat.
+- Mỗi phong cách có bản sáng và tối, font và độ bo góc riêng; Stackmat hiện đồng hồ bằng chữ số LCD bảy đoạn.
+- Lựa chọn được nhớ trên máy và theo tài khoản; màu tự chọn và ảnh nền vẫn dùng được.
+
 ## Đợt 181 (23/12)
 
 - Giải Rubik: tô màu ra một khối không xoay ra được (một góc bị vặn) thì báo ngay. Trước đó 2×2, Skewb và Megaminx phải chờ 30 giây, Roux khoảng 9 giây.

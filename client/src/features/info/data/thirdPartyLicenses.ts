@@ -116,6 +116,30 @@ export const THIRD_PARTY_LICENSES: readonly LicensedPackage[] = [
     "homepage": "https://fontsource.org/fonts/bricolage-grotesque"
   },
   {
+    "name": "@fontsource-variable/inter",
+    "license": "OFL-1.1",
+    "author": "Google Inc.",
+    "homepage": "https://fontsource.org/fonts/inter"
+  },
+  {
+    "name": "@fontsource-variable/jetbrains-mono",
+    "license": "OFL-1.1",
+    "author": "Google Inc.",
+    "homepage": "https://fontsource.org/fonts/jetbrains-mono"
+  },
+  {
+    "name": "@fontsource-variable/nunito",
+    "license": "OFL-1.1",
+    "author": "Google Inc.",
+    "homepage": "https://fontsource.org/fonts/nunito"
+  },
+  {
+    "name": "@fontsource-variable/space-grotesk",
+    "license": "OFL-1.1",
+    "author": "Google Inc.",
+    "homepage": "https://fontsource.org/fonts/space-grotesk"
+  },
+  {
     "name": "@fontsource/be-vietnam-pro",
     "license": "OFL-1.1",
     "author": "Google Inc.",
@@ -822,6 +846,12 @@ export const THIRD_PARTY_LICENSES: readonly LicensedPackage[] = [
     "name": "dotenv",
     "license": "BSD-2-Clause",
     "homepage": "https://github.com/motdotla/dotenv#readme"
+  },
+  {
+    "name": "dseg",
+    "license": "OFL-1.1",
+    "author": "Keshikan",
+    "homepage": "https://github.com/keshikan/DSEG"
   },
   {
     "name": "drizzle-orm",
