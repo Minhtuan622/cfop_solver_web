@@ -64,7 +64,11 @@ const [scrambleSize, setScrambleSize] = useState<"sm" | "md" | "lg">(() => {
     const excludedSlots = current.excludedSlots.includes(slot) ? current.excludedSlots.filter((value) => value !== slot) : [...current.excludedSlots, slot];
     return { ...current, excludedSlots, preferredSlot: current.preferredSlot === slot ? undefined : current.preferredSlot };
   });
-  const reset = () => { setSolver(DEFAULT_SOLVER_SETTINGS); setSound(true); setVoice(true); setMetronome(false); setMetronomeBpm(60); setHideRunningTime(false); setHaptics(true); setKeepAwake(true); setScrambleSize("md"); setInspection(true); setHoldMs(0); setDailyGoal(12); };
+  /** Trả về hàm hoàn tác, vì đặt lại không hỏi trước. */
+  const reset = () => {
+    const before = { solver, sound, voice, metronome, metronomeBpm, hideRunningTime, haptics, keepAwake, scrambleSize, inspection, holdMs, dailyGoal }; setSolver(DEFAULT_SOLVER_SETTINGS); setSound(true); setVoice(true); setMetronome(false); setMetronomeBpm(60); setHideRunningTime(false); setHaptics(true); setKeepAwake(true); setScrambleSize("md"); setInspection(true); setHoldMs(0); setDailyGoal(12);
+    return () => { setSolver(before.solver); setSound(before.sound); setVoice(before.voice); setMetronome(before.metronome); setMetronomeBpm(before.metronomeBpm); setHideRunningTime(before.hideRunningTime); setHaptics(before.haptics); setKeepAwake(before.keepAwake); setScrambleSize(before.scrambleSize); setInspection(before.inspection); setHoldMs(before.holdMs); setDailyGoal(before.dailyGoal); };
+  };
 
   return {
     solver,

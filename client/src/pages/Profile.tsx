@@ -1,7 +1,7 @@
 import { ErrorNote } from "@/components/ui/ErrorNote";
 import { formatTime, localeOf } from "@/lib/locale";
 import type { PageLayoutOptions } from "@/components/common/PageOptions";
-import { StatusFeedback } from "@/components/ui/StudioFeedback";
+import { StatusFeedback, EmptyState } from "@/components/ui/StudioFeedback";
 import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
 import { useDeskLayout, type DeskColumn, type DeskPanelDef } from "@/lib/deskLayout";
 import { DeskLayout, type DeskPanel } from "@/components/common/DeskLayout";
@@ -310,6 +310,17 @@ export default function Profile() {
       </div>
     );
   if (resetToken) return <ResetPasswordCard token={resetToken} />;
+  // Không hỏi được máy chủ khác với chưa đăng nhập: đừng mời đăng nhập lại khi chỉ là mất mạng.
+  if (accountQuery.isError && !account)
+    return (
+      <div className={pageContainerClass("narrow")}>
+        <EmptyState
+          title={t("profile.loadFailed")}
+          description={t("profile.loadFailedHint")}
+          action={<Button variant="primary" onClick={() => void accountQuery.refetch()}>{t("common.retry")}</Button>}
+        />
+      </div>
+    );
 
   if (!account)
     return (

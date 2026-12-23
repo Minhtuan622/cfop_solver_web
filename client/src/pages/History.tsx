@@ -1,4 +1,5 @@
 import { ErrorNote } from "@/components/ui/ErrorNote";
+import { toastWithUndo } from "@/lib/toastWithUndo";
 import { FilePicker } from "@/components/common/FilePicker";
 import { copyText } from "@/lib/copyText";
 import { formatDate, formatNumber, localeOf } from "@/lib/locale";
@@ -313,9 +314,7 @@ export default function History() {
       return;
     }
     setEntries(setSolveSessions(new Map(Array.from(before.keys(), id => [id, target]))));
-    toast(t("history.bulkSession.done", { count: before.size }), {
-      action: { label: t("history.undo"), onClick: () => setEntries(setSolveSessions(before)) },
-    });
+    toastWithUndo(t, t("history.bulkSession.done", { count: before.size }), () => setEntries(setSolveSessions(before)));
   };
   const applyBulkPenalty = (penalty: SolvePenalty) => {
     // Lượt FMC tính bằng số nước, cộng 2 giây thành cộng 2 nước vào thống kê: bỏ qua khi đặt +2.
@@ -325,9 +324,7 @@ export default function History() {
       return;
     }
     setEntries(setSolvePenalties(new Map(Array.from(before.keys(), id => [id, penalty]))));
-    toast(t("history.bulkPenalty.done", { count: before.size }), {
-      action: { label: t("history.undo"), onClick: () => setEntries(setSolvePenalties(before)) },
-    });
+    toastWithUndo(t, t("history.bulkPenalty.done", { count: before.size }), () => setEntries(setSolvePenalties(before)));
   };
   const [pendingRestore, setPendingRestore] = useState<{ payload: unknown; missing: number } | null>(null);
   const restoreBackup = (payload: unknown) => {
@@ -600,7 +597,7 @@ export default function History() {
               className={showDetail && !desk ? "col-span-12 lg:col-span-8" : "col-span-12"}
             >
               <div className="mb-3 flex items-center justify-between gap-2 px-2">
-                <h2 id="history-list-heading" className="m-0 font-display text-xl font-bold tracking-tight text-ink">
+                <h2 id="history-list-heading" className="m-0 font-display text-xl font-bold tracking-tight text-ink max-sm:text-lg">
                   {t("history.listLabel")}{" "}
                   <span className="ml-1 text-base font-semibold tabular-nums text-muted">{listed.length}</span>
                 </h2>
@@ -848,9 +845,7 @@ export default function History() {
           const removed = entries.filter(entry => selectedIds.has(entry.id));
           setEntries(deleteSolveHistoryMany(selectedIds));
           if (removed.length) {
-            toast(t("history.deletedToast", { count: removed.length }), {
-              action: { label: t("history.undo"), onClick: () => setEntries(restoreSolveHistory(removed)) },
-            });
+            toastWithUndo(t, t("history.deletedToast", { count: removed.length }), () => setEntries(restoreSolveHistory(removed)));
           }
           setSelectedIds(new Set());
           setBulkDeleteOpen(false);

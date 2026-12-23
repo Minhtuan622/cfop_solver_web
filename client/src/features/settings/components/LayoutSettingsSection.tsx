@@ -2,8 +2,9 @@ import { useEffect, useState } from "react";
 import { CFOP_CLOUD_SYNC_EVENT } from "@/lib/cloudSyncSignal";
 import { Button } from "@/components/ui/Button";
 import { SectionCard } from "@/components/ui/StudioUI";
+import { toastWithUndo } from "@/lib/toastWithUndo";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { isPageCustomized, savedLayoutCount, separateDevices, readLayoutStore, resetAllStoredLayouts, resetStoredPageLayout } from "@/lib/layoutPrefs";
+import { isPageCustomized, savedLayoutCount, separateDevices, readLayoutStore, resetAllStoredLayouts, resetStoredPageLayout, restoreLayoutStore } from "@/lib/layoutPrefs";
 
 /** Các trang có Bố cục tùy chỉnh, theo id lưu trong `cfop-layout-v1`. */
 export const LAYOUT_PAGES = [
@@ -23,6 +24,15 @@ export function LayoutSettingsSection() {
   const { t } = useLanguage();
   const [store, setStore] = useState(readLayoutStore);
   const refresh = () => setStore(readLayoutStore());
+  const resetWithUndo = (reset: () => void) => {
+    const before = readLayoutStore();
+    reset();
+    refresh();
+    toastWithUndo(t, t("settings.layout.resetDone"), () => {
+      restoreLayoutStore(before);
+      refresh();
+    });
+  };
   useEffect(() => {
     const sync = () => setStore(readLayoutStore());
     window.addEventListener(CFOP_CLOUD_SYNC_EVENT, sync);
@@ -72,10 +82,7 @@ export function LayoutSettingsSection() {
                 variant="ghost"
                 disabled={!changed}
                 aria-label={`${t("settings.layout.reset")}: ${label}`}
-                onClick={() => {
-                  resetStoredPageLayout(page.id);
-                  refresh();
-                }}
+                onClick={() => resetWithUndo(() => resetStoredPageLayout(page.id))}
               >
                 {t("settings.layout.reset")}
               </Button>
@@ -88,10 +95,7 @@ export function LayoutSettingsSection() {
           size="sm"
           variant="soft"
           disabled={customized.length === 0}
-          onClick={() => {
-            resetAllStoredLayouts();
-            refresh();
-          }}
+          onClick={() => resetWithUndo(resetAllStoredLayouts)}
         >
           {t("settings.layout.resetAll")}
         </Button>
