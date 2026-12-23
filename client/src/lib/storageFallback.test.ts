@@ -1,21 +1,29 @@
-import { describe, expect, it } from "vitest";
-import { ensureStorage, memoryStorage } from "./storageFallback";
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it, vi } from "vitest";
 
-describe("ensureStorage", () => {
-  it("thay bộ nhớ tạm khi trình duyệt chặn lưu trữ", () => {
-    const target = {} as Window;
-    Object.defineProperty(target, "localStorage", { configurable: true, get: () => { throw new Error("denied"); } });
-    Object.defineProperty(target, "sessionStorage", { configurable: true, value: null });
-    ensureStorage(target);
-    target.localStorage.setItem("a", "1");
-    expect(target.localStorage.getItem("a")).toBe("1");
-    expect(target.sessionStorage.getItem("a")).toBeNull();
+const original = Object.getOwnPropertyDescriptor(window, "localStorage")!;
+
+afterEach(() => {
+  Object.defineProperty(window, "localStorage", original);
+  vi.resetModules();
+});
+
+describe("storageFallback", () => {
+  it("bộ nhớ dùng được thì giữ nguyên", async () => {
+    const before = window.localStorage;
+    expect((await import("./storageFallback")).storageBlocked).toBe(false);
+    expect(window.localStorage).toBe(before);
   });
 
-  it("giữ nguyên bộ nhớ đang dùng được", () => {
-    const real = memoryStorage();
-    const target = { localStorage: real, sessionStorage: real };
-    ensureStorage(target);
-    expect(target.localStorage).toBe(real);
+  it("bộ nhớ bị chặn thì thay bằng bộ nhớ tạm", async () => {
+    Object.defineProperty(window, "localStorage", {
+      configurable: true,
+      get: () => {
+        throw new DOMException("blocked", "SecurityError");
+      },
+    });
+    expect((await import("./storageFallback")).storageBlocked).toBe(true);
+    window.localStorage.setItem("a", "1");
+    expect(window.localStorage.getItem("a")).toBe("1");
   });
 });

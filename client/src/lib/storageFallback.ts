@@ -1,32 +1,31 @@
 /**
- * Trình duyệt chặn lưu trữ (chặn cookie, WebView tắt DOM storage) thì chỉ cần
- * đọc `localStorage` là ném lỗi và cả trang trắng. Thay bằng bộ nhớ tạm trong
- * phiên để web vẫn dùng được; tiến độ chỉ không được giữ lại.
- * Phải được import đầu tiên trong main.tsx.
+ * Trình duyệt chặn cookie và dữ liệu trang thì chỉ cần đọc `window.localStorage` đã ném lỗi, làm cả web trắng tinh.
+ * Thay bằng bộ nhớ tạm để web vẫn chạy, và đánh dấu để báo người dùng rằng lượt giải sẽ không được giữ.
+ * Phải được import trước mọi module khác trong main.tsx.
  */
-export function memoryStorage(): Storage {
-  const items = new Map<string, string>();
+function memoryStorage(): Storage {
+  const data = new Map<string, string>();
   return {
     get length() {
-      return items.size;
+      return data.size;
     },
-    key: index => Array.from(items.keys())[index] ?? null,
-    getItem: key => items.get(key) ?? null,
-    setItem: (key, value) => void items.set(key, String(value)),
-    removeItem: key => void items.delete(key),
-    clear: () => items.clear(),
+    clear: () => data.clear(),
+    getItem: key => data.get(key) ?? null,
+    key: index => [...data.keys()][index] ?? null,
+    removeItem: key => void data.delete(key),
+    setItem: (key, value) => void data.set(key, String(value)),
   };
 }
 
-export function ensureStorage(target: object) {
-  for (const name of ["localStorage", "sessionStorage"] as const) {
-    try {
-      const storage = (target as Window)[name];
-      storage.getItem("cfop-probe");
-    } catch {
-      Object.defineProperty(target, name, { configurable: true, value: memoryStorage() });
-    }
+function replaceIfBlocked(name: "localStorage" | "sessionStorage") {
+  try {
+    void window[name].length;
+    return false;
+  } catch {
+    Object.defineProperty(window, name, { configurable: true, value: memoryStorage() });
+    return true;
   }
 }
 
-if (typeof window !== "undefined") ensureStorage(window);
+export const storageBlocked =
+  typeof window !== "undefined" && ["localStorage", "sessionStorage"].map(name => replaceIfBlocked(name as "localStorage")).includes(true);
