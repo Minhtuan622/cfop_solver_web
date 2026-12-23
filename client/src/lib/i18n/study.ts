@@ -329,7 +329,7 @@ export const studyWords: Dictionary = {
   ],
   "sq1.catalogTitle": ["Danh mục Square-1", "Square-1 catalog"],
 
-  "parity.caseLabel": ["Trường hợp 4×4 PLL Parity đang học", "Active 4×4 PLL parity case"],
+  "parity.caseLabel": ["Trường hợp 4×4 parity đang học", "Active 4×4 parity case"],
   "parity.loading3d": ["Đang tải 3D…", "Loading 3D…"],
   "parity.catalogTitle": ["Danh mục 4×4 Parity", "4×4 parity catalog"],
   "l2e.caseLabel": ["Trường hợp 5×5 L2E đang học", "Active 5×5 L2E case"],

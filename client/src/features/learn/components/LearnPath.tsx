@@ -163,7 +163,10 @@ export function LearnPath() {
           )}
         </PageOptions>
         <h2 className="m-0 text-balance font-display text-3xl font-bold leading-[1.02] tracking-tight text-ink sm:text-5xl xl:text-6xl desk:!text-5xl max-md:text-xl max-md:leading-tight short:!text-xl">
-          {t(track === "333" ? "learn.path.title" : `learn.path.title.${track}`)}
+          {/* "Square-1" không được gãy đôi ở dấu gạch nối khi xuống dòng. */}
+          {t(track === "333" ? "learn.path.title" : `learn.path.title.${track}`)
+            .split(/(Square-1)/)
+            .map(part => (part === "Square-1" ? <span key={part} className="whitespace-nowrap">{part}</span> : part))}
         </h2>
         {layoutPrefs.isVisible("progress") ? (
         <div className="mt-4 flex w-full max-w-sm items-center gap-3 max-md:mt-0 short:mt-0">
