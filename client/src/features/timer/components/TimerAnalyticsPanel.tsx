@@ -75,8 +75,6 @@ export function TimerAnalyticsPanel({
       best: TIMER_AVERAGE_SIZES.map(size => bestRollingAverage(eventEntries, size)),
     };
   }, [eventEntries]);
-  const bestDetail = (index: number) =>
-    summary.best[index] === undefined ? undefined : t("timer.bestValue", { value: formatMetric(summary.best[index]) });
   return (
     <details
       data-focus-hide
@@ -92,28 +90,40 @@ export function TimerAnalyticsPanel({
         />
       </summary>
       )}
-      <div className="grid grid-cols-12 gap-6 px-5 pb-6 sm:px-6">
-              <div className="@container col-span-12 rounded-card bg-surface p-5 sm:p-6">
-                <h3 className="text-sm font-semibold tracking-tight">
-                  {t("timer.stats")}
-                </h3>
-                <div className="grid grid-cols-12 gap-2 mt-6">
-                  {(
-                    [
-                      [t("timer.pb"), formatMetric(pb), undefined],
-                      ["AO5", formatMetric(averages.ao5), bestDetail(0)],
-                      ["AO12", formatMetric(averages.ao12), bestDetail(1)],
-                      ["AO50", formatMetric(averages.ao50), bestDetail(2)],
-                      ["AO100", formatMetric(averages.ao100), bestDetail(3)],
-                      [t("timer.total"), String(totalCount), summary.mean === undefined ? undefined : t("timer.meanValue", { value: formatMetric(summary.mean) })],
-                    ] as const
-                  ).map(([label, value, detail]) => (
-                    <div key={label} className="col-span-6 @lg:col-span-4 @4xl:col-span-2">
-                      <StatTile label={label} value={value} detail={isMultiBlind ? undefined : detail} />
-                    </div>
-                  ))}
-                </div>
-              </div>
+      <div className="grid grid-cols-12 gap-6 px-2 pb-6 sm:px-6">
+        <div className="col-span-12 rounded-card bg-surface-2 px-4 py-3">
+          <table className="w-full border-collapse tabular-nums">
+            <caption className="sr-only">{t("timer.stats")}</caption>
+            <thead>
+              <tr className="text-xs font-semibold text-muted">
+                <th scope="col" className="py-1.5 text-left"><span className="sr-only">{t("timer.stats")}</span></th>
+                <th scope="col" className="py-1.5 text-right">{t("timer.stats.current")}</th>
+                <th scope="col" className="py-1.5 text-right">{t("timer.stats.best")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {(
+                [
+                  ["Single", eventEntries[0] ? effectiveTime(eventEntries[0]) : undefined, pb],
+                  ["Ao5", averages.ao5, summary.best[0]],
+                  ["Ao12", averages.ao12, summary.best[1]],
+                  ["Ao50", averages.ao50, summary.best[2]],
+                  ["Ao100", averages.ao100, summary.best[3]],
+                ] as const
+              ).map(([label, current, best]) => (
+                <tr key={label}>
+                  <th scope="row" className="py-1.5 text-left text-sm font-semibold text-muted">{label}</th>
+                  <td className="py-1.5 text-right text-base font-semibold text-ink">{formatMetric(current)}</td>
+                  <td className="py-1.5 text-right text-base font-semibold text-ink">{formatMetric(best)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <p className="m-0 mt-2 text-xs text-muted">
+            {t("timer.total")}: {totalCount}
+            {summary.mean === undefined ? "" : ` · ${t("timer.meanValue", { value: formatMetric(summary.mean) })}`}
+          </p>
+        </div>
         {!isMultiBlind && (
           <section className="col-span-12">
             <EventProgressCard

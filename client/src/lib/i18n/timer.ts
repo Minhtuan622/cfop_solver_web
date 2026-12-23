@@ -31,6 +31,8 @@ export const timerWords: Dictionary = {
   "timer.plusTwo": ["+2", "+2"],
   "timer.dnf": ["DNF", "DNF"],
   "timer.pb": ["PB", "PB"],
+  "timer.stats.current": ["Hiện tại", "Current"],
+  "timer.stats.best": ["Tốt nhất", "Best"],
   "timer.focus.best": ["Tốt nhất", "Best"],
   "timer.focus.count": ["Số lần", "Solves"],
   "timer.shortcut.title": ["Phím tắt cho lượt vừa giải", "Shortcuts for the last solve"],
