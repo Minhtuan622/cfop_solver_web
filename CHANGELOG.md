@@ -948,4 +948,10 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 
 ## Đợt 200 (23/12)
 
+- "Quên mật khẩu?" bỏ chữ không liên quan, nhắc nhập đúng email tài khoản (tạo bằng WCA thì là email WCA); gửi xong thì nhắc xem spam và kiểm lại email, không lộ email nào đã đăng ký.
+- Đăng nhập WCA bị từ chối thì chỉ đúng chỗ để gỡ và liên kết lại.
+- Cài đặt ghi "Google", "Facebook" viết hoa; điện thoại hiện được 2 dòng giới thiệu trong Hồ sơ.
+
+## Đợt 201 (23/12)
+
 - Giải Rubik: bấm "Giải khối của tôi" khi chưa tô gì thì trước đây hiện một khung khối trống khó hiểu. Nay chỉ còn lời nhắn khối đang giải sẵn, hướng dẫn tô cho giống khối thật và nút "Tô màu khối của tôi".
