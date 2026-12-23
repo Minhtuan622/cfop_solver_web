@@ -832,3 +832,17 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Đăng nhập bằng WCA từ trang khác (vd link mời vào phòng thi) thì xong quay lại đúng trang đó, không còn bị đưa về Hồ sơ.
 - Đổi mật khẩu: nói rõ các máy khác sẽ bị đăng xuất và cách làm khi chưa từng đặt mật khẩu.
 - Đăng nhập Google/Facebook không còn tự nhập vào tài khoản mật khẩu có sẵn cùng email, để người khác không lập trước tài khoản bằng email của bạn được. Ai gặp trường hợp này thì đăng nhập bằng mật khẩu (hoặc "Quên mật khẩu?") rồi liên kết trong Cài đặt. Liên kết đã có từ trước vẫn đăng nhập bình thường.
+
+## Đợt 191 (23/12)
+
+- Ôn tập và Thư viện BLD: hình của mỗi trường hợp trước đây bị ngược so với dòng xáo khối và công thức. Giờ hình đúng là tình huống mà công thức giải.
+- BLD: khi đang tải hoặc không tải được danh mục 3-Style, trang nói rõ và có nút "Thử lại", không để trống.
+- BLD: trường hợp danh mục chưa có công thức không còn ghi nhầm là "Kiểu twist".
+- Bài học: sửa ghi chú nước 3R trên 5×5 và 6×6, và số mảnh của công thức parity 4×4 BLD.
+- Ôn tập khi nợ nhiều: thẻ "Tiếp theo" nói rõ hôm nay ôn đủ mục tiêu là được.
+- Lịch ôn: ghi số trường hợp quá hạn, và một ngày chỉ bày 12 trường hợp trước, bấm "Xem thêm" mới mở hết.
+- Chấm nhầm: nút "Hoàn tác" ở lại 8 giây thay vì 4.
+- Ghi chú phím tắt có thêm cách dùng phím Space để bấm giờ.
+- Dùng bàn phím hoặc trình đọc màn hình: dừng đồng hồ, chấm xong hay thoát buổi luyện thì không còn bị văng về đầu trang nữa.
+- Ở Thư viện, thời gian vừa giải được trình đọc màn hình đọc lên.
+- Máy bật "giảm chuyển động" thì trang Học và Ôn tập không còn cuộn trượt.
