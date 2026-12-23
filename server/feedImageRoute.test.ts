@@ -41,13 +41,12 @@ beforeEach(() => {
 });
 
 describe("ảnh trên bảng tin", () => {
-  it("ảnh của bài công khai: khách xem được và cache lâu, không cần đọc phiên", async () => {
+  it("ảnh của bài công khai: khách xem được và cache lâu", async () => {
     const response = await get();
     expect(response.status).toBe(200);
     expect(response.headers.get("content-type")).toBe("image/png");
     expect(response.headers.get("cache-control")).toBe("private, max-age=31536000, immutable");
     expect(find).toHaveBeenCalledWith(TOKEN, null);
-    expect(viewer).not.toHaveBeenCalled();
   });
 
   it("ảnh trong nhóm kín: khách và người ngoài nhóm nhận 404", async () => {
@@ -66,6 +65,12 @@ describe("ảnh trên bảng tin", () => {
     expect(response.status).toBe(200);
     expect(response.headers.get("cache-control")).toBe("private, no-cache");
     expect((await get({ "If-None-Match": `"${TOKEN}"` })).status).toBe(304);
+  });
+
+  it("người bị tác giả chặn không mở được cả ảnh công khai", async () => {
+    signedInAs(2);
+    find.mockImplementation(async (_token, viewerId) => (viewerId === 2 ? null : { image: PNG }));
+    expect((await get()).status).toBe(404);
   });
 
   it("tải ảnh lỗi thì không kèm header cache lâu", async () => {

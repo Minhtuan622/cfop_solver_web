@@ -3,13 +3,16 @@ import { findFeedImageForServing } from "../db";
 import { getCfopAccountFromRequest } from "./cfopAccountAuth";
 import { loadImage } from "./imageStore";
 
-/** Ảnh ai cũng xem được thì cache lâu; ảnh có giới hạn người xem thì trình duyệt hỏi lại mỗi lần. */
+/**
+ * Kiểm theo đúng người đang xem (để chặn nhau cũng có hiệu lực với ảnh công khai). Ảnh ai cũng xem được
+ * thì cache lâu; ảnh có giới hạn người xem thì trình duyệt hỏi lại mỗi lần.
+ */
 async function findForRequest(req: Request, token: string) {
-  const open = await findFeedImageForServing(token, null);
-  if (open) return { image: open.image, cacheControl: "private, max-age=31536000, immutable" };
   const viewer = await getCfopAccountFromRequest(req);
-  const row = viewer ? await findFeedImageForServing(token, viewer.id) : null;
-  return row ? { image: row.image, cacheControl: "private, no-cache" } : null;
+  const row = await findFeedImageForServing(token, viewer?.id ?? null);
+  if (!row) return null;
+  const open = viewer ? (await findFeedImageForServing(token, null)) !== null : true;
+  return { image: row.image, cacheControl: open ? "private, max-age=31536000, immutable" : "private, no-cache" };
 }
 
 /**
