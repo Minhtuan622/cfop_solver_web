@@ -99,7 +99,10 @@ export function OtherPuzzleSolver({
     playback.setCursor(0);
   };
   const [dials, setDials] = useState<number[]>(() => new Array(CLOCK_DIAL_COUNT).fill(0));
-  const { begin, stop, loading, slow } = useSolveRun([puzzle, mode, scramble, fourState, painting, dials]);
+  // Chỉ tính đầu vào đang dùng: scramble mặc định sinh xong muộn không được dừng lượt giải khối tô màu.
+  const { begin, stop, loading, slow } = useSolveRun(
+    mode === "state" ? [puzzle, mode, fourState, painting, dials] : [puzzle, mode, scramble]
+  );
   const solvingText = slow ? t("otherPuzzles.solvingLong") : t("otherPuzzles.solving");
   const cancel = () => {
     if (stop()) setError(t("home.solverCancelled"));
@@ -323,7 +326,7 @@ export function OtherPuzzleSolver({
                   ) : (
                     <Play className="text-lg mr-1" aria-hidden="true" />
                   )}
-                  <span role="status">{loading ? solvingText : t("input.solve")}</span>
+                  <span aria-live="polite">{loading ? solvingText : t("input.solve")}</span>
                 </Button>
                 {loading ? (
                   <Button type="button" variant="danger" size="plain" className="px-6 py-3 text-base" onClick={cancel}>
