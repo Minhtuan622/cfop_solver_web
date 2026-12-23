@@ -35,6 +35,31 @@ import {
 } from "./competitionState";
 
 export const roomProcedures = {
+  // Người được mời chưa vào phòng cần biết đó là phòng nào và còn vào thi được không.
+  preview: cfopAccountProcedure
+    .input(roomCodeInput)
+    .query(async ({ input }) => {
+      const room = await requireCompetitionRoom(input.code);
+      const members = await listCompetitionMembers(room.id);
+      const playerCount = members.filter(member => member.role === "player").length;
+      const free = isFreePlayFormat(room.format);
+      const closed =
+        room.status === "finished"
+          ? ("finished" as const)
+          : !free && room.status !== "waiting"
+            ? ("started" as const)
+            : members.length >= room.maxPlayers
+              ? ("full" as const)
+              : null;
+      return {
+        name: room.name,
+        eventId: room.eventId,
+        format: room.format,
+        hostName: members.find(member => member.accountId === room.hostAccountId)?.displayName ?? null,
+        playerCount,
+        closed,
+      };
+    }),
   listMine: cfopAccountProcedure.query(({ ctx }) =>
     listCompetitionRoomsForAccount(ctx.cfopAccount.id)
   ),

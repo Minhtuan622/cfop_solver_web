@@ -63,8 +63,8 @@ export const commonWords: Dictionary = {
     "The end date must come after the start date.",
   ],
   "common.error.solveTooFast": [
-    "Thời gian giải quá ngắn để có thể thật.",
-    "The solve time is too short to be genuine.",
+    "Thời gian giải quá ngắn để có thể thật. Nếu lỡ tay bấm dừng, chọn DNF rồi nộp.",
+    "The solve time is too short to be genuine. If you stopped by mistake, pick DNF and submit.",
   ],
   "cloud.errorConflict": [
     "Trạng thái đám mây đã được cập nhật ở thiết bị khác. Hãy tải lại và đồng bộ lại.",

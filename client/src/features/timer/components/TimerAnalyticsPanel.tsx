@@ -103,13 +103,16 @@ export function TimerAnalyticsPanel({
             </thead>
             <tbody>
               {(
-                [
-                  ["Single", eventEntries[0] ? effectiveTime(eventEntries[0]) : undefined, pb],
-                  ["Ao5", averages.ao5, summary.best[0]],
-                  ["Ao12", averages.ao12, summary.best[1]],
-                  ["Ao50", averages.ao50, summary.best[2]],
-                  ["Ao100", averages.ao100, summary.best[3]],
-                ] as const
+                // Nhiều khối bịt mắt tính bằng điểm: thời gian từng lượt và average không có nghĩa, chỉ còn điểm tốt nhất.
+                isMultiBlind
+                  ? ([[t("timer.bestScore"), undefined, pb]] as const)
+                  : ([
+                      ["Single", eventEntries[0] ? effectiveTime(eventEntries[0]) : undefined, pb],
+                      ["Ao5", averages.ao5, summary.best[0]],
+                      ["Ao12", averages.ao12, summary.best[1]],
+                      ["Ao50", averages.ao50, summary.best[2]],
+                      ["Ao100", averages.ao100, summary.best[3]],
+                    ] as const)
               ).map(([label, current, best]) => (
                 <tr key={label}>
                   <th scope="row" className="py-1.5 text-left text-sm font-semibold text-muted">{label}</th>
@@ -121,7 +124,7 @@ export function TimerAnalyticsPanel({
           </table>
           <p className="m-0 mt-2 text-xs text-muted">
             {t("timer.total")}: {totalCount}
-            {summary.mean === undefined ? "" : ` · ${t("timer.meanValue", { value: formatMetric(summary.mean) })}`}
+            {isMultiBlind || summary.mean === undefined ? "" : ` · ${t("timer.meanValue", { value: formatMetric(summary.mean) })}`}
           </p>
         </div>
         {!isMultiBlind && (
