@@ -65,22 +65,34 @@ function apply(state: string, algorithm: string): string {
 
 const solved = (state: string) => names.every((_, face) => new Set(state.slice(face * 9, face * 9 + 9)).size === 1);
 
+const stripGrip = (algorithm: string) => algorithm.replace(/^\{L,U\} /, "");
+/** S và S' là sledge và sledge ngược. */
+const expand = (algorithm: string) => algorithm.replace(/S'/g, "L R' L' R").replace(/\bS\b/g, "R' L R L'");
+
+const AUF = ["", "U", "U'"];
+const lt1 = stripGrip(FTO_L3T_CASES.find(row => row.id === "LT-1")!.algorithm);
+
 /**
- * Chưa kết luận được: công thức có macro S (chưa có định nghĩa khớp với hình),
- * và L3T TL-2 có hình không khớp công thức của chính nó.
+ * Mỗi chặng chỉ làm phần việc của mình: PF ghép xong thì còn case TL-1 ("S"), TL giải xong
+ * triples thì còn hai tâm lệch của case LT-1. TCP và LT giải trọn khối.
  */
-const unverified = (id: string, algorithm: string) => /\bS'?(\s|$)/.test(algorithm) || id === "l3t TL-2";
+const rest = (group: string) => (group === "PF" ? ["S", lt1] : group === "TL" ? [lt1] : []);
 
 describe("kiểm định hình case FTO bằng mô hình khối", () => {
-  it("công thức (bỏ lần cầm {L,U} ở đầu) giải đúng khối vẽ trong hình", () => {
+  it("công thức (bỏ lần cầm {L,U} ở đầu) làm xong chặng của nó trên khối vẽ trong hình", () => {
     const cases = [
       ...FTO_L3T_CASES.map(row => ({ ...row, key: `l3t ${row.id}` })),
       ...FTO_2_LOOK_L3T_CASES.map(row => ({ ...row, key: `l3t2 ${row.id}` })),
-    ].filter(row => !unverified(row.key, row.algorithm));
-    expect(cases.length).toBeGreaterThanOrEqual(37);
+    ];
+    expect(cases.length).toBe(61);
     const wrong = cases.filter(row => {
-      const state = apply(row.caseState!, row.algorithm.replace(/^\{L,U\} /, ""));
-      return !["", " U", " U'"].some(auf => solved(auf ? apply(state, auf.trim()) : state));
+      const steps = [stripGrip(row.algorithm), ...rest(row.group.startsWith("PF") ? "PF" : row.group)];
+      // Giữa hai chặng được xoay U (AUF) để đưa case kế tiếp về đúng hướng.
+      const states = steps.reduce(
+        (current, step) => current.flatMap(state => AUF.map(auf => apply(auf ? apply(state, auf) : state, expand(step)))),
+        [row.caseState!],
+      );
+      return !states.some(state => AUF.some(auf => solved(auf ? apply(state, auf) : state)));
     });
     expect(wrong.map(row => row.key)).toEqual([]);
   });
