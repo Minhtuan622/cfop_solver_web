@@ -76,6 +76,11 @@ export const solverWords: Dictionary = {
   "otherPuzzles.scramblePlaceholder": ["Ví dụ: R U R' U' F2 …", "For example: R U R' U' F2 …"],
   "otherPuzzles.solve": ["Giải", "Solve"],
   "otherPuzzles.solving": ["Đang giải…", "Solving…"],
+  "otherPuzzles.solvingLong": ["Vẫn đang giải, có thể mất nửa phút…", "Still solving, this can take half a minute…"],
+  "otherPuzzles.error.timeout": [
+    "Giải quá lâu nên đã tự dừng. Hãy kiểm tra lại các ô đã tô rồi thử lại.",
+    "Solving took too long and was stopped. Check the stickers and try again.",
+  ],
   "otherPuzzles.random": ["Scramble ngẫu nhiên", "Random scramble"],
   "otherPuzzles.generating": ["Đang tạo…", "Generating…"],
   "otherPuzzles.note": [
@@ -150,8 +155,8 @@ export const solverWords: Dictionary = {
   "solverWizard.menu.recent": ["Khối gần đây", "Recent cubes"],
   "solverWizard.tryRandom": ["Thử với khối xáo ngẫu nhiên", "Try a random scramble"],
   "solverWizard.holdHint": [
-    "Cầm khối với mặt trắng ở trên, mặt xanh lá ở trước.",
-    "Hold the cube with white on top and green in front.",
+    "Cầm khối trắng ở trên, xanh lá ở trước, rồi chọn màu và chạm vào từng ô cho giống khối của bạn.",
+    "Hold the cube white on top, green in front, then pick a colour and tap each sticker to match your cube.",
   ],
   "solverWizard.follow.stepOf": [
     "Bước {index} / {total} · {count} nước",
@@ -312,6 +317,9 @@ export const solverWords: Dictionary = {
   "home.state.valid": ["Trạng thái hợp lệ · 54 sticker · 9 mỗi màu", "Valid cube · 54 stickers · 9 of each colour"],
   "home.state.colorCount": ["Màu {color} phải có đúng 9 ô.", "There must be exactly 9 {color} stickers."],
   "home.state.impossible": ["Khối thật không xoay ra được như thế này. Kiểm tra lại các góc và cạnh vừa tô.", "A real cube cannot reach this. Check the corners and edges you painted."],
+  "home.state.colorOffBy": ["Thừa {over}, thiếu {under}. Chạm vào ô tô nhầm để sửa.", "Too many {over}, not enough {under}. Tap the wrong sticker to fix it."],
+  "home.state.noCorner": ["Khối thật không có mảnh góc {colors}. Xem lại góc mang các màu này.", "A real cube has no {colors} corner. Check the corner with these colours."],
+  "home.state.noEdge": ["Khối thật không có mảnh cạnh {colors}. Xem lại cạnh mang hai màu này.", "A real cube has no {colors} edge. Check the edge with these two colours."],
   "cube.color.yellow": ["vàng", "yellow"],
   "cube.color.orange": ["cam", "orange"],
   "cube.color.green": ["xanh lá", "green"],

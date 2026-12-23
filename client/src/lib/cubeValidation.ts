@@ -190,7 +190,7 @@ function viewOf(stickers: string): CubieView {
     const piece = colors.size === 3 ? CORNER_SIGNATURES.get(keyOf(colors)) : undefined;
     if (piece === undefined)
       throw new Error(
-        `Invalid corner colors at ${pos.join(",")}: ${keyOf(colors)}`
+        `Invalid corner colors at ${pos.join(",")}: ${indices.map(i => stickers[i]).join("")}`
       );
     cornerPerm.push(piece);
     const reference = CORNER_FACELETS[slot]!;
@@ -205,7 +205,7 @@ function viewOf(stickers: string): CubieView {
     const piece = colors.size === 2 ? EDGE_SIGNATURES.get(keyOf(colors)) : undefined;
     if (piece === undefined)
       throw new Error(
-        `Invalid edge colors at ${pos.join(",")}: ${keyOf(colors)}`
+        `Invalid edge colors at ${pos.join(",")}: ${indices.map(i => stickers[i]).join("")}`
       );
     edgePerm.push(piece);
     const [refA, refB] = EDGE_FACELETS[slot]!;

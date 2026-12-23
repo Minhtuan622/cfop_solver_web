@@ -1,5 +1,5 @@
 import { MoveChip, moveStateAt } from "@/components/common/MoveChip";
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { MoreHorizontal } from "@/components/ui/Icon";
 import { RoundButton } from "@/components/ui/DesignSystem";
@@ -44,6 +44,18 @@ export function SolverFollowGuide({
   const { t } = useLanguage();
   const phone = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
   const [moreOpen, setMoreOpen] = useState(false);
+  const section = useRef<HTMLElement>(null);
+  // Điện thoại: bấm "Giải" khi đang cuộn ở đáy trang, nên đưa khối về đầu màn hình.
+  useEffect(() => {
+    if (phone) section.current?.closest("[data-follow]")?.scrollIntoView?.({ block: "start" });
+  }, [phone]);
+  const moves = useRef<HTMLOListElement>(null);
+  // Bước dài (CFOP) thì dãy nước cuộn trong khung: giữ nước đang làm trong tầm mắt.
+  useEffect(() => {
+    const list = moves.current;
+    const chip = list?.children[cursor - (steps[activeIndex]?.start ?? 0) - 1] as HTMLElement | undefined;
+    if (list && chip) list.scrollTop = chip.offsetTop - list.offsetTop - chip.offsetHeight;
+  }, [cursor, activeIndex, steps]);
   const step = steps[activeIndex];
   if (!step) return null;
   const finished = total > 0 && cursor >= total;
@@ -52,9 +64,9 @@ export function SolverFollowGuide({
   const next = steps[activeIndex + 1];
 
   return (
-    <section className="flex flex-col gap-3 rounded-card bg-surface p-4 sm:gap-4 sm:p-6" aria-label={t("solverWizard.step.follow")}>
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
+    <section ref={section} className="flex flex-col gap-3 rounded-card bg-surface p-4 sm:gap-4 sm:p-6" aria-label={t("solverWizard.step.follow")}>
+      {/* Điện thoại: nút nằm cùng hàng với "Bước i / n" để thẻ thấp, khối và nút Tiếp cùng một màn hình. */}
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 sm:items-start">
           <p className="mb-1 text-xs font-semibold text-muted">
             {chunkedSummary
               ? chunkedSummary
@@ -64,9 +76,8 @@ export function SolverFollowGuide({
                   count: step.moves.length,
                 })}
           </p>
-          <h2 className="text-xl font-semibold tracking-tight text-ink">{step.title}</h2>
-        </div>
-        <div className="flex items-center gap-1">
+          <h2 className="col-span-2 row-start-2 mb-0 text-xl font-semibold tracking-tight text-ink sm:col-span-1">{step.title}</h2>
+        <div className="col-start-2 row-start-1 flex items-center gap-1 sm:row-span-2">
           {phone ? (
             <RoundButton
               size="sm"
@@ -103,43 +114,44 @@ export function SolverFollowGuide({
 
       <ProgressBar value={percent} label={t("solverWizard.follow.progress")} className="w-full" />
 
-      <ol className="m-0 flex list-none flex-wrap gap-2 p-0" data-testid="follow-moves">
-        {step.moves.map((move, index) => {
-          const position = step.start + index + 1;
-          return (
-            <li key={position}>
-              <MoveChip size="lg" state={moveStateAt(position, cursor)} onClick={() => onSeek(position)}>
-                {move}
-              </MoveChip>
-            </li>
-          );
-        })}
-      </ol>
-
-      {finished ? (
-        <div className="flex flex-wrap items-center gap-3 rounded-panel bg-success-soft px-4 py-3">
-          <strong className="text-success">{t("solverWizard.follow.done")}</strong>
-          <Button type="button" variant="soft" size="sm" onClick={onRestart}>
-            {t("solverWizard.follow.again")}
-          </Button>
-        </div>
-      ) : (
-        <>
-          {cursor === 0 ? (
-            <p className="mb-0 text-sm text-muted">{t("solverWizard.follow.start")}</p>
-          ) : null}
-          {/* Điện thoại: Lùi/Tiếp dính ngay trên thanh tab, khỏi cuộn xuống tìm nút sau mỗi nước. */}
-          <div className="flex gap-2 max-sm:sticky max-sm:bottom-tabbar max-sm:z-10 max-sm:-mx-4 max-sm:rounded-b-card max-sm:bg-surface max-sm:px-4 max-sm:py-2">
-            <Button type="button" variant="soft" size="lg" disabled={cursor <= 0} onClick={() => onStep(-1)}>
-              <ChevronLeft className="text-base" aria-hidden="true" />
-              {t("solverWizard.follow.back")}
-            </Button>
-            <Button type="button" variant="primary" size="lg" className="flex-1" onClick={() => onStep(1)}>
-              {t("solverWizard.follow.next")}
+      {/* Điện thoại: các nước và Lùi/Tiếp dính chung ngay trên thanh tab, nút không che mất nước đang làm. */}
+      <div className="flex flex-col gap-3 sm:gap-4 max-sm:sticky max-sm:bottom-tabbar max-sm:z-10 max-sm:-mx-4 max-sm:rounded-b-card max-sm:bg-surface max-sm:px-4 max-sm:py-2">
+        <ol ref={moves} className="m-0 flex list-none flex-wrap gap-2 p-0 max-sm:max-h-[6.25rem] max-sm:overflow-y-auto" data-testid="follow-moves">
+          {step.moves.map((move, index) => {
+            const position = step.start + index + 1;
+            return (
+              <li key={position}>
+                <MoveChip size="lg" state={moveStateAt(position, cursor)} onClick={() => onSeek(position)}>
+                  {move}
+                </MoveChip>
+              </li>
+            );
+          })}
+        </ol>
+        {finished ? (
+          <div className="flex flex-wrap items-center gap-3 rounded-panel bg-success-soft px-4 py-3">
+            <strong className="text-success">{t("solverWizard.follow.done")}</strong>
+            <Button type="button" variant="soft" size="sm" onClick={onRestart}>
+              {t("solverWizard.follow.again")}
             </Button>
           </div>
-        </>
-      )}
+        ) : (
+          <>
+            {cursor === 0 ? (
+              <p className="mb-0 text-sm text-muted max-sm:hidden">{t("solverWizard.follow.start")}</p>
+            ) : null}
+            <div className="flex gap-2">
+              <Button type="button" variant="soft" size="lg" disabled={cursor <= 0} onClick={() => onStep(-1)}>
+                <ChevronLeft className="text-base" aria-hidden="true" />
+                {t("solverWizard.follow.back")}
+              </Button>
+              <Button type="button" variant="primary" size="lg" className="flex-1" onClick={() => onStep(1)}>
+                {t("solverWizard.follow.next")}
+              </Button>
+            </div>
+          </>
+        )}
+      </div>
 
       {phone ? (
         <OptionsSheet open={moreOpen} onOpenChange={setMoreOpen} title={t("solverWizard.step.follow")}>

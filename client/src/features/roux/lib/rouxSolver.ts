@@ -126,7 +126,27 @@ function trackedSize(tracked: Tracked) {
   return 24 ** (tracked.edges.length + tracked.corners.length);
 }
 
-function buildTransitions(tables: Record<string, QuarterMove>, moveNames: string[]) {
+/**
+ * Bước đi trên bảng được gộp sẵn theo hai nửa (cụm cạnh, cụm góc), để mỗi bước dựng bảng chỉ còn hai phép tra
+ * thay vì tách từng mảnh: bảng First/Second Block có hàng triệu ô, trên điện thoại chậm từng mất nửa phút.
+ */
+function composeHalf(digits: Uint8Array[], count: number) {
+  const size = 24 ** count;
+  const table = new Int32Array(digits.length * size);
+  digits.forEach((digit, move) => {
+    let previous = new Int32Array([0]);
+    for (let length = 0; length < count; length += 1) {
+      const next = new Int32Array(previous.length * 24);
+      for (let prefix = 0; prefix < previous.length; prefix += 1)
+        for (let value = 0; value < 24; value += 1) next[prefix * 24 + value] = previous[prefix] * 24 + digit[value];
+      previous = next;
+    }
+    table.set(previous, move * size);
+  });
+  return table;
+}
+
+function buildTransitions(tables: Record<string, QuarterMove>, tracked: Tracked, moveNames: string[]) {
   const digitTable = (orbit: "EDGES" | "CORNERS", count: number, modulus: number) =>
     moveNames.map(name => {
       const move = tables[name][orbit];
@@ -139,30 +159,21 @@ function buildTransitions(tables: Record<string, QuarterMove>, moveNames: string
       }
       return next;
     });
-  return { edgeNext: digitTable("EDGES", 12, 2), cornerNext: digitTable("CORNERS", 8, 3) };
+  return {
+    edge: composeHalf(digitTable("EDGES", 12, 2), tracked.edges.length),
+    corner: composeHalf(digitTable("CORNERS", 8, 3), tracked.corners.length),
+    edgeSpan: 24 ** tracked.edges.length,
+    cornerSpan: 24 ** tracked.corners.length,
+  };
 }
 
 type Transitions = ReturnType<typeof buildTransitions>;
 
-function stepIndex(
-  index: number,
-  edgeCount: number,
-  cornerCount: number,
-  transitions: Transitions,
-  move: number
-) {
-  const total = edgeCount + cornerCount;
-  let result = 0;
-  let scale = 1;
-  let rest = index;
-  for (let i = total - 1; i >= 0; i -= 1) {
-    const digit = rest % 24;
-    rest = (rest - digit) / 24;
-    const table = i < edgeCount ? transitions.edgeNext[move] : transitions.cornerNext[move];
-    result += table[digit] * scale;
-    scale *= 24;
-  }
-  return result;
+function stepIndex(index: number, transitions: Transitions, move: number) {
+  const { edge, corner, edgeSpan, cornerSpan } = transitions;
+  const corners = index % cornerSpan;
+  const edges = (index - corners) / cornerSpan;
+  return edge[move * edgeSpan + edges] * cornerSpan + corner[move * cornerSpan + corners];
 }
 
 type DistanceTable = {
@@ -177,7 +188,7 @@ function buildDistanceTable(
   tracked: Tracked,
   moveNames: string[]
 ): DistanceTable {
-  const transitions = buildTransitions(tables, moveNames);
+  const transitions = buildTransitions(tables, tracked, moveNames);
   const size = trackedSize(tracked);
   const distance = new Uint8Array(size).fill(255);
   const start = trackedIndex(solvedState(), tracked);
@@ -186,13 +197,14 @@ function buildDistanceTable(
   let tail = 0;
   queue[tail++] = start;
   distance[start] = 0;
-  const edgeCount = tracked.edges.length;
-  const cornerCount = tracked.corners.length;
+  const { edge, corner, edgeSpan, cornerSpan } = transitions;
   while (head < tail) {
     const current = queue[head++];
     const next = distance[current] + 1;
+    const corners = current % cornerSpan;
+    const edges = (current - corners) / cornerSpan;
     for (let move = 0; move < moveNames.length; move += 1) {
-      const target = stepIndex(current, edgeCount, cornerCount, transitions, move);
+      const target = edge[move * edgeSpan + edges] * cornerSpan + corner[move * cornerSpan + corners];
       if (distance[target] === 255) {
         distance[target] = next;
         queue[tail++] = target;
@@ -209,14 +221,12 @@ function descend(
 ): { state: CubeState; moves: string[] } {
   const moves: string[] = [];
   let current = state;
-  const edgeCount = table.tracked.edges.length;
-  const cornerCount = table.tracked.corners.length;
   let index = trackedIndex(current, table.tracked);
   while (table.distance[index] !== 0) {
     if (table.distance[index] === 255) throw new Error("State is not reachable");
     let chosen = -1;
     for (let move = 0; move < table.moveNames.length && chosen < 0; move += 1) {
-      const target = stepIndex(index, edgeCount, cornerCount, table.transitions, move);
+      const target = stepIndex(index, table.transitions, move);
       if (table.distance[target] === table.distance[index] - 1) chosen = move;
     }
     const name = table.moveNames[chosen];
@@ -238,22 +248,23 @@ function cornersSolvedUpToAuf(state: CubeState) {
   return -1;
 }
 
-type LseTable = { distance: Map<string, number>; keyOf: (state: CubeState) => string };
+type LseTable = { distance: Map<number, number>; keyOf: (state: CubeState) => number };
 
 const LSE_EDGE_SLOTS = [0, 1, 2, 3, 4, 6];
 const LSE_CENTER_SLOTS = [0, 2, 5, 4];
 
+/** Khoá dạng số (nhỏ hơn 2^53): ghép chuỗi cho hàng trăm nghìn lần tra từng chiếm phần lớn thời gian dựng bảng LSE. */
 function lseKey(state: CubeState) {
-  return [
-    LSE_EDGE_SLOTS.map(slot => `${state.ep[slot]}.${state.eo[slot]}`).join(","),
-    LSE_CENTER_SLOTS.map(slot => state.cen[slot]).join(""),
-    state.cp.slice(0, 4).join(""),
-  ].join("|");
+  let key = 0;
+  for (const slot of LSE_EDGE_SLOTS) key = key * 24 + state.ep[slot] * 2 + state.eo[slot];
+  for (const slot of LSE_CENTER_SLOTS) key = key * 6 + state.cen[slot];
+  for (let slot = 0; slot < 4; slot += 1) key = key * 8 + state.cp[slot];
+  return key;
 }
 
 function buildLseTable(tables: Record<string, QuarterMove>): LseTable {
   const names = ["M", "M2", "M'", "U", "U2", "U'"];
-  const distance = new Map<string, number>();
+  const distance = new Map<number, number>();
   const start = solvedState();
   distance.set(lseKey(start), 0);
   let frontier = [start];

@@ -65,7 +65,8 @@ export type PuzzleSolveErrorCode =
   | "too-long"
   | "invalid-scramble"
   | "invalid-state"
-  | "solver-failed";
+  | "solver-failed"
+  | "timeout";
 
 export class PuzzleSolveError extends Error {
   constructor(

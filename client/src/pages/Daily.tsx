@@ -1,3 +1,4 @@
+import { ScrambleMoves } from "@/components/common/ScrambleMoves";
 import { ErrorNote } from "@/components/ui/ErrorNote";
 import { copyText } from "@/lib/copyText";
 import { formatSeconds } from "@/lib/formatShortSolveTime";
@@ -288,7 +289,7 @@ export default function Daily() {
     <>
       {scrambleQuery.data ? (
               <>
-                <p className="m-0 max-w-2xl text-balance break-words font-mono text-lg font-semibold leading-relaxed tracking-wide text-ink sm:text-2xl sm:max-lg:portrait:text-lg">{scrambleQuery.data.scramble}</p>
+                <p className="m-0 max-w-2xl text-balance break-words font-mono text-lg font-semibold leading-relaxed tracking-wide text-ink sm:text-2xl sm:max-lg:portrait:text-lg"><ScrambleMoves scramble={scrambleQuery.data.scramble} /></p>
                 <p className="m-0 mt-2 text-xs text-muted max-sm:hidden pad:hidden desk:hidden sm:max-lg:portrait:hidden">{t("daily.scrambleNote")}</p>
                 <NextChallengeCountdown onNewDay={refreshNewDay} previous={lastLine} />
                 <div className="mt-4 h-56 w-full max-w-xs max-sm:mt-2 sm:mt-6 sm:h-64 lg:h-80 lg:max-w-sm desk:lg:mt-2 desk:lg:h-44 sm:max-lg:portrait:mt-4 sm:max-lg:portrait:h-52" style={phone ? { height: previewHeight } : undefined}>
@@ -523,7 +524,7 @@ export default function Daily() {
                   <SkeletonList rows={1} />
                 ) : pastScramble.data?.scramble ? (
                   <>
-                    <p className="m-0 mt-1 break-words font-mono text-sm text-ink">{pastScramble.data.scramble}</p>
+                    <p className="m-0 mt-1 break-words font-mono text-sm text-ink"><ScrambleMoves scramble={pastScramble.data.scramble} /></p>
                     <p className="m-0 mt-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                       <Link href={buildTimerPath(eventId as TimerEventId, pastScramble.data.scramble)} className="font-medium text-primary hover:underline">
                         {t("daily.practicePast")}

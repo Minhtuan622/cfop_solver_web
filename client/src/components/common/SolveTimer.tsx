@@ -434,13 +434,15 @@ export function SolveTimer({
         "rounded-card px-4 pt-10 pb-6 pad:pt-3 pad:pb-3 text-center transition-colors duration-150 @container",
         isFullscreen
           ? cn(
-              "fixed inset-0 z-50 flex flex-col items-center justify-center rounded-none",
+              "fixed inset-0 z-50 flex touch-none flex-col items-center justify-center rounded-none",
               isRunning ? "bg-surface" : armed ? (holding ? "bg-danger-soft" : "bg-primary-soft") : "bg-warning-soft"
             )
           : cn(
               "relative coarse:flex coarse:min-h-72 coarse:flex-col coarse:items-center coarse:justify-center desk:!pt-3 desk:!pb-2",
               fillOnPhone &&
                 "max-md:flex max-md:!min-h-0 max-md:flex-1 max-md:flex-col max-md:items-center max-md:!justify-start max-md:!pt-1 max-md:!pb-2",
+              // Điện thoại xoay ngang (rộng hơn md): chiều cao tối thiểu 18rem đẩy đồng hồ xuống dưới thanh điều hướng.
+              fillOnPhone && "short:md:!min-h-28 short:!pt-1 short:!pb-1",
               compact && "!pt-3 !pb-3 coarse:!min-h-0 desk:!pt-2",
               armed
                   ? holding ? "bg-danger-soft" : "bg-primary-soft/60"
@@ -450,7 +452,7 @@ export function SolveTimer({
       aria-live="polite"
     >
       {header && !isFullscreen ? (
-        <div className={cn("mb-8 w-full pad:mb-3", fillOnPhone && "max-md:!mb-2 max-md:max-h-[40dvh] max-md:shrink-0 max-md:overflow-y-auto")}>{header}</div>
+        <div className={cn("mb-8 w-full pad:mb-3", fillOnPhone && "short:!mb-2 short:max-md:!max-h-[18dvh] max-md:!mb-2 max-md:max-h-[40dvh] max-md:shrink-0 max-md:overflow-y-auto")}>{header}</div>
       ) : null}
       <div className={cn("flex flex-col items-center justify-center gap-4", compact && !isFullscreen && "!gap-2", fillOnPhone && !isFullscreen && "max-md:shrink-0")}>
         <p
@@ -460,7 +462,8 @@ export function SolveTimer({
               ? "text-[clamp(4.5rem,min(28cqw,55dvh),28rem)]"
               : "text-[clamp(4.5rem,min(30cqw,38dvh),24rem)] tracking-[-0.05em] coarse:!text-[clamp(4.5rem,min(30cqw,31dvh),24rem)] pad:!text-[clamp(4.5rem,min(28cqw,25dvh),24rem)] pad:landscape:!text-[clamp(4.5rem,min(28cqw,20dvh),24rem)] short:!text-[clamp(3.5rem,28dvh,24rem)] desk:!text-[clamp(4.5rem,min(30cqw,28dvh),24rem)]",
             isInspection ? "text-warning" : "text-ink",
-            compact && !isFullscreen && "!text-6xl"
+            compact && !isFullscreen && "!text-6xl",
+            fillOnPhone && !isFullscreen && "short:max-md:!text-[3.5rem]"
           )}
         >
           {/* data-ghost: nền số 8 mờ của màn LCD ở phong cách Stackmat. */}

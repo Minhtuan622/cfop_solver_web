@@ -41,6 +41,7 @@ export type SolverSolutionPanelProps = {
   hideViewSwitch?: boolean;
   /** Gợi ý khi chưa có lời giải, nếu nút giải mang tên khác "Tìm cách giải". */
   emptyHint?: string;
+  hideStepButtons?: boolean;
   children: ReactNode;
 };
 
@@ -66,6 +67,7 @@ export function SolverSolutionPanel({
   onSeek,
   hideViewSwitch = false,
   emptyHint,
+  hideStepButtons = false,
   children,
 }: SolverSolutionPanelProps) {
   const { t } = useLanguage();
@@ -117,7 +119,7 @@ export function SolverSolutionPanel({
         <div className="pt-2">{children}</div>
       </div>
 
-      {hasResult && phases ? <SolutionPhaseBar phases={phases} cursor={cursor} onSeek={onSeek} /> : null}
+      {hasResult && phases && !hideStepButtons ? <SolutionPhaseBar phases={phases} cursor={cursor} onSeek={onSeek} /> : null}
 
       {hasResult ? (
         <div className="mt-2 sm:mt-4">
@@ -139,6 +141,7 @@ export function SolverSolutionPanel({
             onNext={() => onStep(1)}
             speed={playbackSpeed}
             onSpeedChange={onPlaybackSpeedChange}
+            hideSteps={hideStepButtons}
           />
         </div>
       ) : (

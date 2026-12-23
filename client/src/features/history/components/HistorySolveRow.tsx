@@ -1,3 +1,4 @@
+import { ScrambleMoves } from "@/components/common/ScrambleMoves";
 import { formatTime, localeOf } from "@/lib/locale";
 import { useRef } from "react";
 import { SolveActionsMenu } from "@/components/common/SolveActionsMenu";
@@ -72,7 +73,7 @@ export function HistorySolveRow({
         </strong>
         <span className="shrink-0 text-xs tabular-nums text-muted">{clock}</span>
         <span className="hidden min-w-0 flex-1 truncate font-mono text-xs text-muted md:block" title={scramble || undefined}>
-          {scramble}
+          <ScrambleMoves scramble={scramble} />
         </span>
         {/* Nhiều nhãn PB thì xuống dòng trong hàng, không tràn đè lên nút ⋯. */}
         <span className="flex min-w-min flex-1 flex-wrap items-center justify-end gap-1 md:flex-none">

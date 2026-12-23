@@ -878,3 +878,21 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Câu báo lỗi nhập tệp và lỗi xác thực Google/Facebook nói rõ cách làm tiếp; bộ lọc tiếng Anh ghi "All puzzles" cho khớp chỗ khác.
 - Cả 5 phong cách giao diện mới trên điện thoại nhỏ: hai nút chọn lộ trình ở Trang chủ không còn tràn mép, nhãn số liệu không gãy dòng, tên thiết bị đang đăng nhập không còn bị cắt.
 - Dán link web lên Facebook hay Zalo thì thẻ xem trước hiện tiêu đề và mô tả tiếng Việt.
+
+## Đợt 192 (23/12)
+
+- Giải Rubik: nút Dừng ở Megaminx, khối lớn, Roux và FM nay dừng thật. Đổi scramble hoặc rời trang lúc đang giải thì lượt cũ được bỏ, không còn hiện lời giải của scramble trước hay tự nhảy sang bước Làm theo.
+- Giải Rubik: chờ quá 5 giây thì báo là lượt này có thể mất nửa phút; giải từ khối tô màu trên điện thoại chậm không còn bị báo nhầm là tô sai sau 30 giây.
+- Roux: dựng bảng cho lượt đầu nhanh hơn khoảng 2 lần và được làm sẵn ngay khi chọn Roux, không ảnh hưởng lần mở trang.
+
+## Đợt 193 (23/12)
+
+- Bấm giờ trên điện thoại xoay ngang: đồng hồ, Ao5/Ao12 và dải lượt gần đây nằm trọn phía trên thanh điều hướng, kể cả với scramble 7×7 hay Megaminx.
+- Scramble Megaminx và Square-1 không còn bị ngắt đôi giữa một nước khi xuống dòng.
+- Hộp Chỉnh sửa lượt ở trang Bấm giờ có nút Xóa (vẫn Hoàn tác được), sửa nhầm lượt vừa rồi chỉ còn 2 lần bấm.
+- Lúc đang quan sát hay đang giải, vuốt tay không còn cuộn hay tải lại trang làm mất lượt.
+
+## Đợt 194 (23/12)
+
+- Giải Rubik trên điện thoại: phần tô màu nói rõ cách cầm khối và cách tô ngay phía trên bảng màu. Tô sai thì báo màu nào thừa, màu nào thiếu; có góc hay cạnh không tồn tại trên khối thật thì gọi đúng màu của mảnh đó.
+- Làm theo trên điện thoại: khối 3D, các nước đang làm và nút Lùi/Tiếp nằm cùng một màn hình, nút không còn che mất nước cần xoay. Bỏ bớt nút Lùi/Tiến trùng lặp và thanh giai đoạn ở khung khối.
