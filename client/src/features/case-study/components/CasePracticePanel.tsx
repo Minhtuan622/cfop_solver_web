@@ -1,17 +1,16 @@
+import { CaseResultGrades, CaseStatusBadge, ShowAlgorithmButton } from "./CaseParts";
 import { useRestoreFocus } from "../useRestoreFocus";
 import type { ReactNode } from "react";
-import { Check, Dices, Eye, EyeOff } from "@/components/ui/Icon";
+import { Check, Dices } from "@/components/ui/Icon";
 import {
   SolveTimer,
   type TimerCompletion,
 } from "@/components/common/SolveTimer";
 import { CaseOptionsMenu } from "./CaseOptionsMenu";
 import { useStudyShortcuts } from "../gradeSupport";
-import { GradeButtons } from "./GradeButtons";
 import { CaseStatsLine } from "./CaseStatsLine";
 import { AlgorithmBlock } from "./AlgorithmBlock";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { formatTimerReadout } from "@/lib/solveHistory";
 import { Button } from "@/components/ui/Button";
 import type { CaseStudyGrade, CaseStudyRecord } from "@/lib/caseStudy";
 import { CaseScrambleRow, type CasePractice } from "./CaseScrambleRow";
@@ -107,15 +106,7 @@ export function CasePracticePanel<Case extends { name: string; algorithm: string
           <CaseStatsLine record={record} />
         </div>
         <div className="flex items-center gap-2">
-          <span
-            className={
-              mastered
-                ? "inline-flex items-center whitespace-nowrap rounded-full bg-success px-2.5 py-1 text-xs font-semibold text-on-success"
-                : "inline-flex items-center whitespace-nowrap rounded-full bg-surface-3 px-2.5 py-1 text-xs font-semibold text-ink"
-            }
-          >
-            {mastered ? t("study.mastered") : t("study.learning")}
-          </span>
+          <CaseStatusBadge mastered={mastered} />
           <Button
             type="button"
             variant="secondary"
@@ -150,22 +141,10 @@ export function CasePracticePanel<Case extends { name: string; algorithm: string
             {previewFooter}
 
             <div className={previewFooter ? "mt-3 flex flex-wrap gap-2" : "mt-4 flex flex-wrap gap-2 max-lg:mt-0"}>
-              <Button
-                type="button"
+              <ShowAlgorithmButton shown={showAlgorithm} onClick={onToggleAlgorithm}
                 variant="secondary"
                 size="plain"
-                className="px-3 py-1.5 text-xs"
-                onClick={onToggleAlgorithm}
-              >
-                {showAlgorithm ? (
-                  <EyeOff className="text-base" />
-                ) : (
-                  <Eye className="text-base" />
-                )}
-                {showAlgorithm
-                  ? t("study.hideAlgorithm")
-                  : t("study.showAlgorithm")}
-              </Button>
+                className="px-3 py-1.5 text-xs" />
               <Button
                 type="button"
                 variant="secondary"
@@ -202,10 +181,7 @@ export function CasePracticePanel<Case extends { name: string; algorithm: string
                 />
 
                 <div className="mt-4">
-                  <p className={lastElapsed === null ? "sr-only" : "mb-2 text-sm text-muted"} aria-live="polite">
-                    {lastElapsed === null ? "" : `${t("study.result")} · ${formatTimerReadout(lastElapsed)}`}
-                  </p>
-                  {lastElapsed !== null ? <GradeButtons intervalDays={record?.intervalDays ?? 0} onGrade={onGrade} /> : null}
+                  <CaseResultGrades lastElapsed={lastElapsed} intervalDays={record?.intervalDays ?? 0} onGrade={onGrade} />
                   <p className="mb-0 mt-3 text-xs text-muted coarse:hidden">{t("study.shortcuts")}</p>
                 </div>
               </div>

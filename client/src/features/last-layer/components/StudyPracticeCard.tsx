@@ -1,9 +1,10 @@
+import { Case3DPreview } from "./Case3DPreview";
+import { CaseStatusBadge, ShowAlgorithmButton } from "@/features/case-study/components/CaseParts";
 import { PreviewViewToggle } from "@/features/puzzle-3d/components/PreviewViewToggle";
 import { GoalDoneNotice } from "@/features/case-study/components/GoalDoneNotice";
 import { useState } from "react";
-import { LazyPuzzle3DCanvas } from "@/components/common/LazyPuzzle3DCanvas";
 import { ProgressBar } from "@/components/ui/ProgressBar";
-import { ArrowLeft, Check, Dices, Eye, EyeOff, MoreHorizontal } from "@/components/ui/Icon";
+import { ArrowLeft, Check, Dices, MoreHorizontal } from "@/components/ui/Icon";
 import { SolveTimer, type TimerCompletion } from "@/components/common/SolveTimer";
 import { Button } from "@/components/ui/Button";
 import { Dropdown, DropdownItem, MENU_ITEM_CLASS } from "@/components/ui/Dropdown";
@@ -14,8 +15,8 @@ import { DAILY_GOAL_CHOICES } from "@/features/case-study/dailyGoal";
 import { AlgorithmBlock } from "@/features/case-study/components/AlgorithmBlock";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { CaseScrambleRow } from "@/features/case-study";
-import { nextIntervalLabel, useStudyShortcuts } from "@/features/case-study/gradeSupport";
-import { KeyHint, useRevealOnMount } from "@/features/case-study/components/GradeButtons";
+import { useStudyShortcuts } from "@/features/case-study/gradeSupport";
+import { PracticeGradeButtons, useRevealOnMount } from "@/features/case-study/components/GradeButtons";
 import { invertAlgorithm } from "@/lib/fastCube";
 import { formatTimerReadout } from "@/lib/solveHistory";
 import type { CaseStudyGrade, CaseStudyRecord } from "@/lib/caseStudy";
@@ -140,15 +141,7 @@ export function StudyPracticeCard({
             <h2 className="text-2xl font-semibold tracking-tight text-ink">{name}</h2>
             <CaseStatsLine record={record} />
           </div>
-          <span
-            className={
-              mastered
-                ? "inline-flex items-center rounded-full bg-success-soft px-2.5 py-1 text-xs font-semibold text-success"
-                : "inline-flex items-center rounded-full bg-primary-soft px-2.5 py-1 text-xs font-semibold text-primary"
-            }
-          >
-            {mastered ? t("study.mastered") : t("study.learning")}
-          </span>
+          <CaseStatusBadge mastered={mastered} soft />
         </div>
 
         <div className="mt-3 grid grid-cols-1 gap-4 sm:mt-5 sm:gap-6 lg:grid-cols-2 short:contents">
@@ -157,34 +150,14 @@ export function StudyPracticeCard({
               {view === "2d" ? (
                 <div className="w-full max-w-40 sm:max-w-64 short:max-w-32">{caseImage}</div>
               ) : (
-                <div className="relative h-64 w-full overflow-hidden rounded-xl max-sm:h-40 short:h-44">
-                  <LazyPuzzle3DCanvas
-                    fallback={
-                      <div className="flex h-64 items-center justify-center text-sm text-muted max-sm:h-40 short:h-44">
-                        {t("twoByTwo.loading3d")}
-                      </div>
-                    }
-                    eventId="333"
-                    puzzle="3x3x3"
-                    scramble={invertAlgorithm(activeCase.algorithm)}
-                    language={language}
-                    only3d
-                  />
-                </div>
+                <Case3DPreview algorithm={activeCase.algorithm} />
               )}
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <PreviewViewToggle className="mt-0 self-auto" value={view} onChange={setView} language={language} />
-              <Button
-                type="button"
+              <ShowAlgorithmButton shown={showAlgorithm} onClick={onToggleAlgorithm}
                 variant="soft"
-                size="sm"
-                aria-pressed={showAlgorithm}
-                icon={showAlgorithm ? <EyeOff className="text-base" /> : <Eye className="text-base" />}
-                onClick={onToggleAlgorithm}
-              >
-                {showAlgorithm ? t("study.hideAlgorithm") : t("study.showAlgorithm")}
-              </Button>
+                size="sm" aria-pressed={showAlgorithm} />
             </div>
             {showAlgorithm ? (
               <AlgorithmBlock key={activeCase.algorithm} algorithm={activeCase.algorithm} />
@@ -212,34 +185,7 @@ export function StudyPracticeCard({
                   ? t("study.practice.stopToGrade")
                   : `${t("study.result")} · ${formatTimerReadout(lastElapsed)}`}
               </p>
-              <div className={`grid grid-cols-2 gap-2 ${lastElapsed === null ? "max-sm:hidden" : ""}`}>
-                <Button type="button" variant="soft" size="lg" className="h-auto flex-col !gap-0 py-2" disabled={lastElapsed === null} onClick={() => onGrade("again")}>
-                  <span>
-                    <KeyHint value={1} />
-                    {t("study.practice.notYet")}
-                  </span>
-                  <span className="text-xs font-normal opacity-80">{nextIntervalLabel(t, record?.intervalDays ?? 0, "again")}</span>
-                </Button>
-                <Button type="button" variant="primary" size="lg" className="h-auto flex-col !gap-0 py-2" disabled={lastElapsed === null} onClick={() => onGrade("good")}>
-                  <span>
-                    <KeyHint value={3} />
-                    {t("study.practice.remembered")}
-                  </span>
-                  <span className="text-xs font-normal opacity-80">{nextIntervalLabel(t, record?.intervalDays ?? 0, "good")}</span>
-                </Button>
-              </div>
-              {lastElapsed !== null ? (
-                <div className="flex items-center justify-center gap-2 text-xs text-muted" role="group" aria-label={t("study.practice.hardEasy")}>
-                  <Button type="button" variant="ghost" size="xs" onClick={() => onGrade("hard")}>
-                    <KeyHint value={2} />
-                    {t("study.gradeHard")} · {nextIntervalLabel(t, record?.intervalDays ?? 0, "hard")}
-                  </Button>
-                  <Button type="button" variant="ghost" size="xs" onClick={() => onGrade("easy")}>
-                    <KeyHint value={4} />
-                    {t("study.gradeEasy")} · {nextIntervalLabel(t, record?.intervalDays ?? 0, "easy")}
-                  </Button>
-                </div>
-              ) : null}
+              <PracticeGradeButtons intervalDays={record?.intervalDays ?? 0} ready={lastElapsed !== null} onGrade={onGrade} />
             </div>
             </div>
           </div>

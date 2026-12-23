@@ -446,9 +446,13 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
             </>
     ) : null;
 
+  // Màn hẹp đang luyện: chỉ còn thẻ luyện, "Thoát" đưa đầu trang trở lại.
+  const [practicing, setPracticing] = useState(false);
+  const focused = !wide && studyView === "train" && practicing;
+
   const body = (
     <>
-      {wide ? null : <StudyToolbar
+      {wide ? null : <div className={focused ? "hidden" : undefined}><StudyToolbar
         lane={studyLane}
         onLaneChange={setStudyLane}
         reviewedToday={activeLaneStats?.reviewedToday ?? reviewedToday}
@@ -463,11 +467,11 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
         setGroup={setGroup}
       >
         {backupMenu ? backupGroup : undefined}
-      </StudyToolbar>}
+      </StudyToolbar></div>}
       {wide ? null : backupInput}
       {studyView === "train" ? (
-        <div className="mt-6">
-          <StudyHome onOpenLibrary={() => setStudyView("library")} />
+        <div className={focused ? undefined : "mt-6"}>
+          <StudyHome onOpenLibrary={() => setStudyView("library")} onPracticingChange={setPracticing} />
         </div>
       ) : (
         <>
@@ -579,6 +583,7 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
 
   return (
     <div className="desk:flex desk:h-full desk:min-h-0 desk:flex-col">
+      <div className={focused ? "hidden" : "contents"}>
       <PageHeader
         quiet
         compactOnMobile
@@ -611,6 +616,7 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
                               : t("study.description.cfop")
         }
       />
+      </div>
 
       {/* Cùng một cây ở cả hai bố cục: xoay iPad qua lại mốc màn hình rộng không gắn lại phần luyện nên không mất phiên đang chạy. */}
       <div

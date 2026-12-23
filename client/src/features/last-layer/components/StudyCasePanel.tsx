@@ -1,9 +1,10 @@
+import { Case3DPreview } from "./Case3DPreview";
+import { CaseResultGrades, CaseStatusBadge, ShowAlgorithmButton } from "@/features/case-study/components/CaseParts";
 import { useRestoreFocus } from "@/features/case-study/useRestoreFocus";
 import { PreviewViewToggle } from "@/features/puzzle-3d/components/PreviewViewToggle";
-import { Check, Dices, Eye, EyeOff } from "@/components/ui/Icon";
+import { Check, Dices } from "@/components/ui/Icon";
 import { Spinner } from "@/components/ui/Spinner";
 import { PHONE_QUERY, STACKED_STUDY_QUERY, useMediaQuery } from "@/lib/useMediaQuery";
-import { LazyPuzzle3DCanvas } from "@/components/common/LazyPuzzle3DCanvas";
 import { CaseDiagramImage } from "./CaseDiagramImage";
 import {
   SolveTimer,
@@ -11,12 +12,10 @@ import {
 } from "@/components/common/SolveTimer";
 import { CaseOptionsMenu } from "@/features/case-study/components/CaseOptionsMenu";
 import { useStudyShortcuts } from "@/features/case-study/gradeSupport";
-import { GradeButtons } from "@/features/case-study/components/GradeButtons";
 import type { CaseStudyRecord } from "@/lib/caseStudy";
 import { CaseStatsLine } from "@/features/case-study/components/CaseStatsLine";
 import { AlgorithmBlock } from "@/features/case-study/components/AlgorithmBlock";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { formatTimerReadout } from "@/lib/solveHistory";
 import type { LastLayerCatalogCase } from "@/lib/solverRuntime";
 import { invertAlgorithm } from "@/lib/fastCube";
 import { Button } from "@/components/ui/Button";
@@ -120,15 +119,7 @@ export function StudyCasePanel({
           <CaseStatsLine record={record} />
         </div>
         <div className="flex items-center gap-2">
-          <span
-            className={
-              mastered
-                ? "inline-flex items-center whitespace-nowrap rounded-full bg-success px-2.5 py-1 text-xs font-semibold text-on-success"
-                : "inline-flex items-center whitespace-nowrap rounded-full bg-surface-3 px-2.5 py-1 text-xs font-semibold text-ink"
-            }
-          >
-            {mastered ? t("study.mastered") : t("study.learning")}
-          </span>
+          <CaseStatusBadge mastered={mastered} />
           {!phone ? (
             <Button
               type="button"
@@ -171,41 +162,16 @@ export function StudyCasePanel({
               </div>
               )
             ) : (
-              <div className="relative h-64 w-full overflow-hidden rounded-xl bg-surface-2 max-sm:h-40 short:h-44">
-                <LazyPuzzle3DCanvas
-                  fallback={
-                    <div className="flex h-64 items-center justify-center text-sm text-muted max-sm:h-40 short:h-44">
-                      {t("twoByTwo.loading3d")}
-                    </div>
-                  }
-                  eventId="333"
-                  puzzle="3x3x3"
-                  scramble={invertAlgorithm(activeCase.algorithm)}
-                  language={language}
-                  only3d
-                />
-              </div>
+              <Case3DPreview algorithm={activeCase.algorithm} className="bg-surface-2" />
             )}
 
             <div className={stacked && view === "2d" ? "order-last col-span-12" : undefined}>
             <div className="mt-4 flex flex-wrap items-center justify-between gap-2 sm:justify-start max-lg:data-[below]:mt-0" data-below={stacked && view === "2d" ? "" : undefined}>
               {stacked ? <PreviewViewToggle className="mt-0 self-auto" value={view} onChange={onViewChange} language={language} /> : null}
-              <Button
-                type="button"
+              <ShowAlgorithmButton shown={showAlgorithm} onClick={onToggleAlgorithm}
                 variant="secondary"
                 size="plain"
-                className="px-3 py-1.5 text-xs"
-                onClick={onToggleAlgorithm}
-              >
-                {showAlgorithm ? (
-                  <EyeOff className="text-base" />
-                ) : (
-                  <Eye className="text-base" />
-                )}
-                {showAlgorithm
-                  ? t("study.hideAlgorithm")
-                  : t("study.showAlgorithm")}
-              </Button>
+                className="px-3 py-1.5 text-xs" />
               <Button
                 type="button"
                 variant="secondary"
@@ -243,10 +209,7 @@ export function StudyCasePanel({
                 />
 
                 <div className="mt-4">
-                  <p className={lastElapsed === null ? "sr-only" : "mb-2 text-sm text-muted"} aria-live="polite">
-                    {lastElapsed === null ? "" : `${t("study.result")} · ${formatTimerReadout(lastElapsed)}`}
-                  </p>
-                  {lastElapsed !== null ? <GradeButtons intervalDays={record?.intervalDays ?? 0} onGrade={onGrade} /> : null}
+                  <CaseResultGrades lastElapsed={lastElapsed} intervalDays={record?.intervalDays ?? 0} onGrade={onGrade} />
                   <p className="mb-0 mt-3 text-xs text-muted coarse:hidden">{t("study.shortcuts")}</p>
                 </div>
               </div>
