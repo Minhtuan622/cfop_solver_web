@@ -846,3 +846,4 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Cài đặt: "Đặt lại cài đặt mặc định" và đặt lại bố cục trang giờ có nút Hoàn tác trong thông báo.
 - Câu báo lỗi nhập tệp và lỗi xác thực Google/Facebook nói rõ cách làm tiếp; bộ lọc tiếng Anh ghi "All puzzles" cho khớp chỗ khác.
 - Cả 5 phong cách giao diện mới trên điện thoại nhỏ: hai nút chọn lộ trình ở Trang chủ không còn tràn mép, nhãn số liệu không gãy dòng, tên thiết bị đang đăng nhập không còn bị cắt.
+- Dán link web lên Facebook hay Zalo thì thẻ xem trước hiện tiêu đề và mô tả tiếng Việt.
