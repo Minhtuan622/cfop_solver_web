@@ -786,3 +786,5 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Đạt mục tiêu ngày thì có thông báo nổi, thẻ luyện không bị đẩy xuống.
 - Cửa sổ xem trường hợp có nút sao chép công thức; tìm không thấy thì có nút xoá tìm kiếm; công thức dài không bị cắt.
 - Thống nhất chữ: trang gọi là "Ôn tập", bỏ các từ tiếng Anh lẫn trong câu tiếng Việt.
+- Trình duyệt chặn lưu trữ không còn làm cả trang trắng xoá; web vẫn dùng được, chỉ không nhớ tiến độ.
+- Mạng chậm: thấy chữ "Đang tải" thay vì trang trống trong lúc chờ.

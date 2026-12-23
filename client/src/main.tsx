@@ -1,3 +1,4 @@
+import "./lib/storageFallback";
 import { TRPCProvider } from "@/lib/trpc";
 import { applyTheme, readTheme } from "@/lib/theme";
 import { applyUiStyle, readUiStyleRecord } from "@/lib/uiStyle";
