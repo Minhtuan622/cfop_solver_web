@@ -726,6 +726,14 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Mất kết nối cơ sở dữ liệu lúc nộp không còn bị báo thành "bạn đã nộp". Đã nộp ở máy khác thì trang hiện kết quả đó thay vì kẹt ở nút Nộp.
 - Phòng thi: hai máy cùng nộp một lượt thì máy sau nhận đúng câu "đã nộp".
 
+## Đợt 177 (22/12)
+
+- Đăng nhập bằng WCA chỉ vào tài khoản đã được WCA xác nhận là chủ WCA ID. Nếu bạn từng liên kết WCA vào tài khoản dùng email khác email WCA, hãy đăng nhập như thường rồi liên kết lại một lần trong Hồ sơ.
+- Đăng xuất thì tắt nhắc ôn tập của tài khoản đó trên máy đang dùng.
+- Thêm "Quên mật khẩu?" ở hộp đăng nhập và màn đặt mật khẩu mới. Đặt lại mật khẩu thì đăng xuất mọi máy và gỡ mọi liên kết Google, Facebook, WCA.
+- Trang Hồ sơ nay hiện được thông báo sau khi đăng nhập hay liên kết bằng WCA (trước đây không hiện gì).
+- Siết quyền riêng tư và giới hạn đăng nhập ở máy chủ.
+
 ## Đợt 178 (22/12)
 
 - Skewb: vẽ lại đúng cả 103 hình case và mô phỏng 3D (trước đây công thức ký hiệu Sarah bị đọc như ký hiệu WCA); sửa một công thức gõ sai.
@@ -736,7 +744,15 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - 1LLL: gộp 52 công thức trùng case (còn 1.111 case), công thức kia thành công thức khác của case đó; tiến độ đã lưu tự chuyển theo.
 - Skewb: trang công thức và trang luyện có dòng giải thích ký hiệu Sarah.
 
-## Đợt 180 (23/12)
+## Đợt 179 (23/12)
+
+- Thư viện công thức: bộ đang xem không có case cần tìm thì chỉ luôn sang bộ có, giữ nguyên từ đang gõ.
+- Xem công thức lúc luyện có nhãn "Công thức giải", không lẫn với scramble.
+- Đồng hồ hiện đúng số được lưu (trước đây có lúc lệch 0,01 giây).
+- Điện thoại, trang Luyện: hai nút 3D/2D và Xem công thức chuyển xuống dưới đồng hồ, nút Bắt đầu không còn bị thanh dưới che.
+- Gợi ý "có ở bộ khác" tìm được cả mã case cũ đã gộp và công thức CFOP bạn đã tự đổi.
+
+## Đợt 181 (23/12)
 
 - Giải Rubik: tô màu ra một khối không xoay ra được (một góc bị vặn) thì báo ngay. Trước đó 2×2, Skewb và Megaminx phải chờ 30 giây, Roux khoảng 9 giây.
 - Bấm giờ: bảng Phân tích là một bảng số gọn (Single, Ao5 đến Ao100; hiện tại và tốt nhất).

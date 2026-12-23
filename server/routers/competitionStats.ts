@@ -78,6 +78,10 @@ export const playerHistoryCache = new TtlCache<PlayerHistoryEntry[]>({
   maxEntries: 256,
 });
 
+function withoutFlags<T extends { integrityFlags: unknown }>({ integrityFlags: _flags, ...result }: T) {
+  return result;
+}
+
 export async function playerHistoryQuery(input: { accountId: number }) {
   const rooms = await listFinishedCompetitionRoomsForAccount(input.accountId);
   const roomIds = rooms.map(({ room }) => room.id);
@@ -100,12 +104,14 @@ export async function playerHistoryQuery(input: { accountId: number }) {
         player => player.accountId === input.accountId
       );
       if (!mine) return null;
+      // Ai cũng xem được trang này: không trả mã phòng (mở được phòng và đọc chat) hay cờ chống gian lận của ban tổ chức.
+      const { code: _code, ...publicRoom } = room;
       return {
-        room,
+        room: publicRoom,
         joinedAt,
         roundLimit: competitionRoundLimit(room.format, room.eventId),
-        standings,
-        results,
+        standings: standings.map(player => ({ ...player, history: player.history.map(withoutFlags) })),
+        results: results.map(withoutFlags),
         myRank: mine.rank,
         myScore: mine.score ?? undefined,
       };

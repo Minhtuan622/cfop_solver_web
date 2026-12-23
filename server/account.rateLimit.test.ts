@@ -118,6 +118,13 @@ describe("auth rate limiting", () => {
     });
   });
 
+  it("không dùng chung một ngưỡng đăng nhập Google cho mọi người", async () => {
+    for (let visitor = 0; visitor < 15; visitor += 1) {
+      const caller = appRouter.createCaller(makeContext(`198.51.100.${visitor}`));
+      await expect(caller.cfopAccount.googleLogin({ idToken: "x" })).rejects.toMatchObject({ code: "UNAUTHORIZED" });
+    }
+  });
+
   it("không chặn tài khoản khác chỉ vì chung một địa chỉ", async () => {
     const caller = appRouter.createCaller(makeContext());
     const input = { email: credentials.email, password: "wrong-password-x" };

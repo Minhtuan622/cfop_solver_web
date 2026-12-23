@@ -1,7 +1,7 @@
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { parseCookie } from "cookie";
 import type { Request, Response } from "express";
-import { consumeCfopWcaOauthState, createCfopAccount, updateCfopAccountAvatar, createCfopWcaOauthState, findCfopAccountByEmail, findCfopAccountByWcaId, updateCfopAccountWcaId } from "../db";
+import { consumeCfopWcaOauthState, createCfopAccount, updateCfopAccountAvatar, createCfopWcaOauthState, findCfopAccountByEmail, findCfopAccountByWcaId, releaseUnverifiedWcaId, updateCfopAccountWcaId } from "../db";
 import { hashPassword, normalizeEmail } from "./cfopAccountAuth";
 import { isSecureRequest } from "../_core/cookies";
 
@@ -15,7 +15,7 @@ const WCA_LOGIN_COOKIE_PATH = "/api/wca/oauth";
 type WcaOauthConfig = { clientId: string; clientSecret: string; redirectUri: string };
 
 export class WcaOAuthError extends Error {
-  constructor(message: string, public readonly code: "NOT_CONFIGURED" | "INVALID_STATE" | "LINK_FAILED" | "ACCOUNT_MISMATCH" | "EMAIL_TAKEN" | "NO_WCA_ID") {
+  constructor(message: string, public readonly code: "NOT_CONFIGURED" | "INVALID_STATE" | "LINK_FAILED" | "ACCOUNT_MISMATCH" | "EMAIL_TAKEN" | "NO_WCA_ID" | "UNVERIFIED") {
     super(message);
   }
 }
@@ -76,6 +76,7 @@ export async function completeWcaOAuth(input: { code: string; state: string; act
   const me = await fetchWcaMe(config, input.code);
   const wcaId = normalizeWcaId(me.wcaId);
   try {
+    await releaseUnverifiedWcaId(wcaId, input.activeAccountId);
     await updateCfopAccountWcaId(input.activeAccountId, wcaId);
     const account = await updateCfopAccountAvatar(input.activeAccountId, me.avatarUrl);
     return { wcaId, account };
@@ -168,7 +169,15 @@ export async function completeWcaLogin(code: string) {
     throw new WcaOAuthError("Tài khoản WCA này chưa có WCA ID.", "NO_WCA_ID");
   }
   const existing = await findCfopAccountByWcaId(wcaId);
-  if (existing) return (existing.avatarUrl || null) === me.avatarUrl ? existing : await updateCfopAccountAvatar(existing.id, me.avatarUrl);
+  if (existing) {
+    if (!existing.wcaVerifiedAt) {
+      // WCA ID ghi từ trước khi có xác nhận (có thể do nhập tay): chỉ nhận khi email WCA cũng là email tài khoản.
+      if (normalizeEmail(me.email) !== normalizeEmail(existing.email))
+        throw new WcaOAuthError("WCA ID này chưa được WCA xác nhận cho tài khoản đang giữ.", "UNVERIFIED");
+      await updateCfopAccountWcaId(existing.id, wcaId);
+    }
+    return (existing.avatarUrl || null) === me.avatarUrl ? existing : await updateCfopAccountAvatar(existing.id, me.avatarUrl);
+  }
   if (!me.email || !me.email.includes("@")) throw new WcaOAuthError("WCA không trả về email.", "LINK_FAILED");
   if (await findCfopAccountByEmail(me.email)) {
     throw new WcaOAuthError("Email này đã có tài khoản CFOP.", "EMAIL_TAKEN");
@@ -186,7 +195,7 @@ export async function completeWcaLogin(code: string) {
   }
 }
 
-export function wcaOAuthCallbackReturnPath(req: Request, outcome: "linked" | "error" | "login" | "loginError" | "loginEmail" | "loginNoId" | "loginLocked") {
+export function wcaOAuthCallbackReturnPath(req: Request, outcome: "linked" | "error" | "login" | "loginError" | "loginEmail" | "loginNoId" | "loginLocked" | "loginUnverified") {
   const baseUrl = new URL(req.originalUrl, `${req.protocol}://${req.get("host")}`);
   return `${baseUrl.origin}/profile?wca=${outcome}`;
 }

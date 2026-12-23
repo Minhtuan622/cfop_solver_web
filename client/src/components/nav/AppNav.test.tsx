@@ -18,6 +18,7 @@ vi.mock("@/lib/trpc", async () => (await import("@/test/trpcMock")).trpcModule({
       list: { useQuery: () => ({ data: undefined, isLoading: false, isError: false }) },
       markRead: { useMutation: () => ({ mutate: vi.fn() }) },
     },
+    push: { unsubscribe: { useMutation: () => ({ mutateAsync: vi.fn(), isPending: false }) } },
     cfopAccount: {
       me: { useQuery: () => ({ data: null }) },
       googleConfigured: { useQuery: () => ({ data: false }) },
@@ -28,6 +29,7 @@ vi.mock("@/lib/trpc", async () => (await import("@/test/trpcMock")).trpcModule({
         loginStatus: { useQuery: () => ({ data: { configured: false } }) },
         startLogin: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
       },
+      requestPasswordReset: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
       register: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
       login: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
       logout: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },

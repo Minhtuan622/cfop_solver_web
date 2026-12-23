@@ -49,7 +49,7 @@ export function registerWcaOAuthRoutes(app: Express) {
         if (native) return finishNativeLogin(req, res, null);
         const reason = error instanceof WcaOAuthError ? error.code : "";
         if (isAccountLockedError(error)) return res.redirect(wcaOAuthCallbackReturnPath(req, "loginLocked"));
-        res.redirect(wcaOAuthCallbackReturnPath(req, reason === "EMAIL_TAKEN" ? "loginEmail" : reason === "NO_WCA_ID" ? "loginNoId" : "loginError"));
+        res.redirect(wcaOAuthCallbackReturnPath(req, reason === "EMAIL_TAKEN" ? "loginEmail" : reason === "NO_WCA_ID" ? "loginNoId" : reason === "UNVERIFIED" ? "loginUnverified" : "loginError"));
       }
       return;
     }
