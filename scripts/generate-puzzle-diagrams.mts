@@ -53,7 +53,7 @@ async function makeRecolor(name: "pyraminx" | "square1"): Promise<{
       const size = sizes.get(orbit);
       if (!data || !size) return tag;
       const piece = data.pieces[Number(loc)]!;
-      const orientation = (Number(ori) + data.orientation[Number(loc)]!) % size;
+      const orientation = (Number(ori) - data.orientation[Number(loc)]! + size) % size;
       const fill = solved.get(`${orbit}:${piece}:${orientation}`);
       if (!fill) throw new Error(`no colour for ${orbit}:${piece}:${orientation}`);
       return withFill(tag, fill);

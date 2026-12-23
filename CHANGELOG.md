@@ -791,3 +791,5 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Thống nhất chữ: trang gọi là "Ôn tập", bỏ các từ tiếng Anh lẫn trong câu tiếng Việt.
 - Trình duyệt chặn lưu trữ không còn làm cả trang trắng xoá; web vẫn dùng được, chỉ không nhớ tiến độ.
 - Mạng chậm: thấy chữ "Đang tải" thay vì trang trống trong lúc chờ.
+- Sửa 5 hình OLL parity của 4×4 và 14 hình Pyraminx bị tô sai màu ở các góc (Thư viện, Ôn tập, Học đều dùng những hình này). Công thức không đổi.
+- Thêm kiểm thử so từng hình vẽ sẵn của 4×4, 5×5, Pyraminx và Square-1 với bộ vẽ đối chiếu, để hình không lệch công thức nữa.
