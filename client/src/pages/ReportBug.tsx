@@ -112,7 +112,7 @@ export default function ReportBug() {
           {[1, 2, 3].map(n => (
             <li key={n} className="flex items-start gap-3 text-sm leading-relaxed">
               <span className="w-5 shrink-0 font-display text-2xl font-bold leading-none text-primary" aria-hidden="true">{n}</span>
-              <span className="text-muted">{t(`report.how.${n}`)}</span>
+              <span className="text-muted">{t(n > 1 && !byEmail ? `report.how.github.${n as 2 | 3}` : `report.how.${n as 1 | 2 | 3}`)}</span>
             </li>
           ))}
         </ol>

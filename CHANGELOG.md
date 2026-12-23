@@ -782,3 +782,25 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 
 - Trình duyệt chặn lưu dữ liệu (chặn cookie) thì trước đây cả web trắng tinh. Nay web chạy bình thường, trang Bấm giờ báo rõ là các lượt giải sẽ mất khi đóng trang.
 - Bấm giờ cho người mới: điện thoại thấp vẫn hiện cách chạm để bắt đầu khi chưa có lượt nào, và lúc đang quan sát có dòng nói cần làm gì tiếp.
+
+## Đợt 184 (23/12): theo dõi bạn thi tại giải WCA trên điện thoại
+
+- Mạng chập chờn khi đang xem kết quả trực tiếp, lịch thi, kết quả hay psych sheet thì giữ số đã tải, không thay cả bảng bằng câu báo lỗi.
+- Giải chưa mở WCA Live: gọi giải bằng tên, nói "chưa có kết quả trực tiếp", không còn hiện mã giải và chữ "Đang thi".
+- Giờ thi ghi theo dạng GMT+7, báo thêm khi máy đang ở múi giờ khác. Lịch đánh dấu ngày hôm nay.
+- Lịch giải nhớ quốc gia đã chọn.
+- "6 dòng" trên bảng kết quả đổi thành "6 người".
+
+## Đợt 185 (23/12): người quay lại mỗi ngày
+
+- Giải xong Thử thách ngày thấy ngay hạng của mình bên cạnh thời gian.
+- Trang chủ: ô Hằng ngày đổi thành dấu tích khi hôm nay đã giải.
+- Mất mạng thì Thử thách ngày và Xếp hạng nói rõ, thay vì quay tải mãi hoặc báo bảng trống.
+- Chữ cỡ lớn: tên trong bảng không còn bị cắt còn vài chữ, thời gian xuống dòng dưới.
+- Đứng ngoài 50 người đầu vẫn thấy hạng và điểm của mình ở trang Xếp hạng.
+- Hướng dẫn thêm phần Phân tích video và Cộng đồng, nói đủ hơn về Thử thách ngày.
+- Báo lỗi: khi máy chủ chưa gửi được email thì các bước hướng dẫn nói đúng cách gửi qua GitHub.
+- Trang Phòng thi trên điện thoại không còn bị tràn mép phải vì tên phòng dài hoặc phong cách Stackmat.
+- Hướng dẫn nhắc tới mục Phong cách trong Cài đặt.
+- Máy chủ đứng sau CDN không còn tính nhiều khách chung một hạn mức khi đặt `TRUST_PROXY=2` (giá trị cũ chạy như trước).
+- Chuông thông báo: nhiều người dùng chung một mạng vẫn xem được, và máy chủ đọc danh sách tối đa 30 giây một lần cho mọi người.

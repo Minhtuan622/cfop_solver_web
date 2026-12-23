@@ -86,7 +86,7 @@ export function RoomLobby({
   const statusLabel = (status: RoomSummary["status"]) =>
     status ? t(`rooms.lobby.status.${status}`) : null;
   return (
-    <div className="grid gap-4 sm:gap-5 lg:grid-cols-12 lg:grid-rows-[auto_1fr]">
+    <div className="grid grid-cols-1 gap-4 sm:gap-5 lg:grid-cols-12 lg:grid-rows-[auto_1fr]">
         <section data-theme="light" className="flex flex-col rounded-card bg-tile-yellow p-5 text-on-tile-light sm:p-7 max-lg:order-1 lg:col-span-5">
           <h2 className="mb-2 font-display text-2xl font-bold tracking-tight sm:text-4xl">{t("rooms.lobby.joinByCode")}</h2>
           <p className="mb-5 mt-0 text-sm max-sm:hidden">{t("rooms.lobby.joinHint")}</p>

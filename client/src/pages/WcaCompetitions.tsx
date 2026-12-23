@@ -28,6 +28,15 @@ import { hasEndedAt, isRunningAt, ongoingQueryWindow, recentPastCompetitions, re
 const TABS = ["calendar", "rankings", "community"] as const;
 type Tab = (typeof TABS)[number];
 const DEFAULT_COUNTRY = "VN";
+const COUNTRY_KEY = "cfop-wca-country";
+// Theo dõi giải ở nước khác thì hôm sau mở lại không phải chọn nước lần nữa.
+function savedCountry() {
+  try {
+    return localStorage.getItem(COUNTRY_KEY) ?? DEFAULT_COUNTRY;
+  } catch {
+    return DEFAULT_COUNTRY;
+  }
+}
 /** Old tabs folded into the three that are left, so saved links and alerts keep working. */
 const LEGACY_TABS: Record<string, Tab> = { live: "calendar", nearby: "calendar", mine: "calendar", records: "rankings", people: "rankings" };
 
@@ -41,7 +50,15 @@ export default function WcaCompetitions() {
   const now = new Date();
   const [year, setYear] = useState(now.getFullYear());
   const [month, setMonth] = useState(now.getMonth() + 1);
-  const [countryIso2, setCountryIso2] = useState(DEFAULT_COUNTRY);
+  const [countryIso2, setCountry] = useState(savedCountry);
+  const setCountryIso2 = (next: string) => {
+    setCountry(next);
+    try {
+      localStorage.setItem(COUNTRY_KEY, next);
+    } catch {
+      // Trình duyệt chặn lưu thì chỉ nhớ trong phiên này.
+    }
+  };
   const [query, setQuery] = useState("");
   const [tab, setTab] = useState<Tab>(() => tabFromSearch(window.location.search));
   const chooseTab = (next: Tab) => {

@@ -2,6 +2,7 @@ import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { alertMatches, parseAlertPayload, sanitizeAlertPrefs, type AlertEvent } from "../../shared/wcaAlerts";
 import { publicProcedure, rateLimitMiddleware, router } from "../_core/trpc";
+import { TtlCache } from "../infrastructure/cache";
 import { deleteAlertSubscription, findAlertSubscription, listAlertEvents, updateAlertSubscription, upsertAlertSubscription } from "../db";
 import { nativeEndpoint, nativePushStatus, parseNativeEndpoint } from "../services/nativePush";
 import { isAllowedPushEndpoint, readVapidConfig } from "../services/pushReminders";
@@ -17,13 +18,16 @@ const prefsInput = z.unknown().transform(sanitizeAlertPrefs);
 const timezoneInput = z.number().int().min(-840).max(840);
 const localeInput = z.enum(["vi", "en"]).default("vi");
 
+/** Trang nào cũng hỏi chuông, nên danh sách sự kiện đọc từ database tối đa mỗi 30 giây một lần cho mọi người. */
+const eventCache = new TtlCache<Awaited<ReturnType<typeof listAlertEvents>>>({ ttlMs: 30_000, maxEntries: 1 });
+
 const limited = publicProcedure.use(rateLimitMiddleware("alerts", () => ""));
 
 export const alertsRouter = router({
   /** Bảng tin cho chuông: lọc theo cài đặt người dùng gửi lên (không cần tài khoản). */
   feed: limited.input(z.object({ prefs: prefsInput.optional() })).query(async ({ input }): Promise<AlertEvent[]> => {
     const prefs = sanitizeAlertPrefs(input.prefs);
-    const rows = await listAlertEvents({ limit: FEED_SCAN_LIMIT });
+    const rows = await eventCache.getOrSet("recent", () => listAlertEvents({ limit: FEED_SCAN_LIMIT }));
     const items: AlertEvent[] = [];
     for (const row of rows) {
       const payload = parseAlertPayload(row.payload);
