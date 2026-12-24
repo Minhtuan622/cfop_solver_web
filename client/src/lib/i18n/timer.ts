@@ -33,6 +33,7 @@ export const timerWords: Dictionary = {
   "timer.session.quickNew": ["Phiên mới: {name}", "New session: {name}"],
   "timer.session.autoName": ["Phiên {number}", "Session {number}"],
   "timer.practice.standardShort": ["Ngẫu nhiên", "Random"],
+  "timer.openBldMemo": ["Luyện ghi nhớ BLD", "BLD memo practice"],
   "timer.save": ["Lưu thay đổi", "Save changes"],
   "timer.cancel": ["Hủy", "Cancel"],
   "timer.plusTwo": ["+2", "+2"],

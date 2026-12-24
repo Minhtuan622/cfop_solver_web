@@ -13,6 +13,7 @@ import {
   Timer,
   RefreshCw,
   Settings,
+  Eye,
 } from "@/components/ui/Icon";
 import { OptionsChoices, OptionsGroup, OptionsRow } from "@/components/common/OptionsSheet";
 import { Sheet } from "@/components/ui/Sheet";
@@ -984,6 +985,9 @@ export default function TimerLab() {
             setAnalyticsOpen(true);
           }}
         />
+        {eventId === "333" || eventId === "333bf" ? (
+          <OptionsRow icon={<Eye aria-hidden="true" />} label={t("timer.openBldMemo")} onClick={() => navigate("/learn/review?lane=bld&memo")} />
+        ) : null}
         <OptionsRow icon={<Settings aria-hidden="true" />} label={t("timer.openSettings")} hint={t("timer.openSettingsHint")} onClick={() => navigate("/settings?group=timer")} />
       </OptionsGroup>
       {!isMultiBlind ? <OptionsGroup title={t("timer.devices")}>{deviceBars}</OptionsGroup> : null}
