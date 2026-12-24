@@ -58,7 +58,7 @@ describe("AppNav", () => {
   it("navbar chứa mọi trang: các nhóm là menu, WCA cũng là menu, Cài đặt nằm trong menu tài khoản", () => {
     renderNav();
 
-    for (const group of ["Giải Rubik", "Luyện tập", "Cạnh tranh", "Cộng đồng", "WCA", "Thông tin"]) {
+    for (const group of ["Giải Rubik", "Luyện tập", "Cạnh tranh", "Góc vui", "Cộng đồng", "WCA", "Thông tin"]) {
       expect(screen.getByRole("button", { name: group })).toBeTruthy();
     }
     expect(screen.queryByRole("link", { name: "Cài đặt" })).toBeNull();
@@ -71,6 +71,7 @@ describe("AppNav", () => {
     ["Giải Rubik", [["Lộ trình", "/learn"], ["Giải khối", "/learn/solve"], ["Ôn tập", "/learn/review"], ["Thư viện công thức", "/learn/catalog"]]],
     ["Luyện tập", [["Bấm giờ", "/timer"], ["Kết quả", "/history"], ["Rubik ảo", "/play"]]],
     ["Cạnh tranh", [["Hằng ngày", "/daily"], ["Thi đấu", "/rooms"], ["Xếp hạng", "/competition"]]],
+    ["Góc vui", [["Tổng kết năm", "/recap"], ["Ghép tranh", "/mosaic"]]],
     ["Cộng đồng", [["Bảng tin", "/community"], ["Khám phá", "/community/explore"], ["Bạn bè", "/community/friends"], ["Nhóm", "/community/groups"], ["Tin nhắn", "/community/messages"], ["Đã lưu", "/community/saved"], ["Tuỳ chỉnh bố cục", "/community?layout=1"]]],
     ["WCA", [["Lịch giải", "/wca"], ["Bảng xếp hạng", "/wca?tab=rankings"], ["Luật & đội ngũ", "/wca?tab=community"]]],
     ["Thông tin", [["Về chúng tôi", "/about"], ["Ủng hộ", "/donate"], ["Hướng dẫn sử dụng", "/guide"]]],
@@ -113,7 +114,7 @@ describe("AppNav", () => {
   it("thanh dọc có Trang chủ và mọi nhóm", () => {
     renderNav("left");
     expect(screen.getByRole("link", { name: "Trang chủ" }).getAttribute("href")).toBe("/");
-    for (const group of [/Giải Rubik/, /Luyện tập/, /Cạnh tranh/, /Thông tin/]) {
+    for (const group of [/Giải Rubik/, /Luyện tập/, /Cạnh tranh/, /Góc vui/, /Thông tin/]) {
       expect(screen.getByRole("button", { name: group })).toBeTruthy();
     }
   });

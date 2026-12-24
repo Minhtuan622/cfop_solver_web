@@ -22,6 +22,7 @@ const moreItems = (ids: readonly string[]) =>
 const PAGE_GROUPS = [
   { id: "learn", labelKey: "nav.learn", items: moreItems(["learn"]) },
   { id: "play", labelKey: "nav.group.practice", items: moreItems(["practice", "compete"]) },
+  { id: "fun", labelKey: "nav.group.fun", items: moreItems(["fun"]) },
   { id: "wca", labelKey: "nav.group.wca", items: moreItems(["wca"]) },
   { id: "community", labelKey: "nav.community", items: moreItems(["community"]) },
 ];

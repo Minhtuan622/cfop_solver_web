@@ -1113,3 +1113,9 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Menu Luyện tập có Tổng kết năm: một tấm ảnh gom số lượt giải, ngày luyện, chuỗi dài nhất, PB, Ao5 tốt nhất và cấp linh vật để lưu hoặc chia sẻ.
 - Ghép tranh rubik: chọn một tấm hình, web chia thành các mặt 3x3 và chỉ chuỗi nước ngắn nhất để xếp từng mặt. Ảnh chỉ xử lý trên máy.
 - Thách đấu bằng link (menu Cạnh tranh): gửi bạn bè cùng một scramble, thời gian của mọi người nằm ngay trong link.
+
+## Góc vui và ghép tranh rõ hơn (24/12)
+
+- Tổng kết năm và Ghép tranh chuyển sang một menu riêng là Góc vui (trên điện thoại nằm trong "Thêm"), không còn nằm chung với phần luyện tập.
+- Bỏ Thách đấu bằng link vì trùng với phòng thi đấu; link `/challenge` cũ đưa về trang Thi đấu.
+- Ghép tranh làm được hình nhiều chi tiết: chọn 10, 20, 30 hoặc 40 khối mỗi hàng (tối đa 60 hàng), kiểu "Rõ nét" phối màu theo độ sáng tối, kéo và phóng to để chọn phần muốn ghép.
