@@ -77,8 +77,8 @@ export const welcomeWords: Dictionary = {
   "mascot.status.sleeping": ["{name} đang ngủ. Bấm giờ hoặc ôn công thức để gọi dậy.", "{name} is asleep. Time a solve or review algorithms to wake it."],
   "mascot.grow": ["Còn {count} ngày nữa thì lớn thêm.", "{count} more days until it grows."],
   "mascot.rules": [
-    "Ngày nào có bấm giờ hoặc ôn công thức thì tính một ngày. Chuỗi 7 ngày lớn thành khối 2x2, 30 ngày thành 3x3, nghỉ vài ngày thì ngủ.",
-    "A day counts when you time a solve or review algorithms. A 7-day streak grows it to a 2x2 cube, 30 days to a 3x3, and a few days off puts it to sleep.",
+    "Ngày nào có bấm giờ hoặc ôn công thức thì tính một ngày. Chuỗi 7 ngày lớn thành khối 2x2, 30 ngày thành 3x3. Đứt chuỗi thì lớn lại từ khối nhỏ, nghỉ vài ngày thì ngủ.",
+    "A day counts when you time a solve or review algorithms. A 7-day streak grows it to a 2x2 cube, 30 days to a 3x3. A broken streak starts again from the small cube, and a few days off puts it to sleep.",
   ],
   "mascot.nextYear": ["Linh vật đổi theo con giáp: từ Tết 6/2/2027 là Dê Khối.", "The mascot follows the lunar zodiac: from Tết on 6 February 2027 it is the Cube Goat."],
 };

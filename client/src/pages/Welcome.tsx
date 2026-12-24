@@ -219,7 +219,7 @@ export default function Welcome() {
     >
       <section className="min-w-0 lg:landscape:self-end sm:portrait:self-end short:self-end">
         {showMascot ? (
-          <Mascot animal={mascotAnimal(new Date())} state={stats.mascot} className="float-right -mt-2 ml-2 w-20 sm:w-28 xl:w-32 short:w-20" />
+          <Mascot animal={mascotAnimal(new Date())} state={stats.mascot} className="float-right -mt-2 ml-2 w-20 sm:w-28 short:w-20 lg:landscape:float-none lg:landscape:ml-0 lg:landscape:mt-0 lg:landscape:mb-2 lg:landscape:flex lg:landscape:w-28" />
         ) : null}
         {/* Người lần đầu vào (không tên, chưa có lượt giải) cần biết trang này làm gì hơn là biết ngày. */}
         <p className="m-0 text-sm font-semibold text-muted first-letter:uppercase">{!name && !statItems.length ? t("welcome.title") : today}</p>

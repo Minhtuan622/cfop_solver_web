@@ -31,7 +31,7 @@ describe("linh vật con giáp", () => {
   });
 
   it("đứt chuỗi một hôm thì chưa ngủ, bỏ vài ngày mới ngủ, cỡ giữ nguyên", () => {
-    expect(mascotState(run(8, 2), now)).toMatchObject({ size: 2, streak: 0, sleeping: false, daysToGrow: 7 });
+    expect(mascotState(run(8, 2), now)).toMatchObject({ size: 2, streak: 0, sleeping: false, daysToGrow: null });
     expect(mascotState(run(8, 3), now)).toMatchObject({ size: 2, streak: 0, sleeping: true });
   });
 

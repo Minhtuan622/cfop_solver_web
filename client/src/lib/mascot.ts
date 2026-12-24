@@ -20,7 +20,7 @@ export type MascotState = {
   /** Số ngày từ lần luyện gần nhất tới hôm nay; null khi chưa luyện lần nào. */
   gap: number | null;
   sleeping: boolean;
-  /** Còn bao nhiêu ngày thì lớn lên; null khi đã lớn hết. */
+  /** Còn bao nhiêu ngày thì lớn lên; null khi đã lớn hết hoặc chuỗi vừa đứt. */
   daysToGrow: number | null;
 };
 
@@ -59,6 +59,6 @@ export function mascotState(days: Iterable<string>, now = new Date()): MascotSta
     streak,
     gap,
     sleeping: gap !== null && gap >= SLEEP_AFTER_DAYS,
-    daysToGrow: target === undefined ? null : target - streak,
+    daysToGrow: target === undefined || (gap !== null && streak === 0) ? null : target - streak,
   };
 }

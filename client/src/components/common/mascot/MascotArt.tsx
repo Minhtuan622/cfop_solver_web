@@ -206,7 +206,7 @@ export function MascotArt({ animal, size: cells, sleeping, className }: { animal
   const mood: Mood = sleeping ? "sleep" : cells === 3 ? "joy" : "calm";
   const Animal = animal === "horse" ? Horse : Goat;
   return (
-    <svg viewBox="-8 -24 250 228" className={className} aria-hidden="true" data-mascot={`${animal}-${cells}${sleeping ? "-sleep" : ""}`}>
+    <svg viewBox="-8 -34 250 238" className={className} aria-hidden="true" data-mascot={`${animal}-${cells}${sleeping ? "-sleep" : ""}`}>
       <Animal x={x} y={y} size={size} cells={cells} mood={mood} />
       {sleeping ? (
         <g fill="#6b7a99" fontWeight="bold">
