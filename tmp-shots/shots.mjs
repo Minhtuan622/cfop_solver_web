@@ -29,7 +29,7 @@ for (const style of styles) {
         for (const [name, path] of [["home", "/"], ["timer", "/timer"], ["settings", "/settings"], ["history", "/history"], ["learn", "/learn"]]) {
           if (decor === "auto" && name !== "home") continue;
           await page.goto(BASE + path, { waitUntil: "networkidle", timeout: 90_000 });
-          await page.waitForTimeout(1200);
+          await page.waitForTimeout(name === "timer" ? 6000 : 1200);
           await page.evaluate(() => document.fonts.ready);
           if (name === "settings") {
             const picker = page.getByRole("radiogroup", { name: "Phong cách" });

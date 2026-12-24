@@ -233,12 +233,13 @@ html[data-style="winxp"] .rounded-card:is(.bg-surface, .bg-surface-2):not(header
     right 24px top 4px,
     0 0;
 }
-html[data-style="winxp"] :where(button, a):is(.rounded-full, .rounded-field):is(.bg-surface, .bg-surface-2, .bg-surface-3):not([role="switch"]),
+/* Nút trên thanh tiêu đề và thanh tác vụ giữ nền trong, chữ trắng. */
+html[data-style="winxp"] :where(button, a):is(.rounded-full, .rounded-field):is(.bg-surface, .bg-surface-2, .bg-surface-3):not([role="switch"], :is(header, nav) *),
 [data-style="winxp"] > .cfop-deco-row > .cfop-deco-button:not(.bg-primary, .bg-accent) {
   border: 1px solid var(--os-edge);
   background-image: linear-gradient(var(--os-face-a), var(--os-face-b));
 }
-html[data-style="winxp"] :where(button, a):is(.rounded-full, .rounded-field):is(.bg-surface, .bg-surface-2, .bg-surface-3):not([role="switch"]):hover {
+html[data-style="winxp"] :where(button, a):is(.rounded-full, .rounded-field):is(.bg-surface, .bg-surface-2, .bg-surface-3):not([role="switch"], :is(header, nav) *):hover {
   box-shadow: inset 0 0 0 2px #f0a020;
 }
 html[data-style="winxp"] :is(input, textarea).rounded-field {
