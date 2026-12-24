@@ -1,4 +1,4 @@
-import { pickView } from "@/test/pickView";
+import { pickOption, pickView } from "@/test/pickView";
 import "@testing-library/jest-dom/vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -22,6 +22,7 @@ function stubMatchMedia(matches: boolean) {
 
 beforeEach(() => {
   localStorage.clear();
+  sessionStorage.clear();
   stubMatchMedia(false);
 });
 afterEach(cleanup);
@@ -69,5 +70,24 @@ describe("Learn trên máy tính", () => {
     render(<LearnPath />);
     expect(screen.getByRole("heading", { name: translate("vi", "learn.stage.0.title") })).toBeTruthy();
     expect(screen.getByRole("heading", { name: translate("vi", "learn.stage.1.title") })).toBeTruthy();
+  });
+});
+
+describe("Learn nhớ bài đang đọc", () => {
+  it("opens the same lesson again after leaving the page", () => {
+    const first = render(<LearnPath />);
+    const title = translate("vi", "learn.s0-rotations.title");
+    fireEvent.click(screen.getByRole("button", { name: new RegExp(title) }));
+    first.unmount();
+    render(<LearnPath />);
+    expect(screen.getByRole("button", { name: new RegExp(title) })).toHaveAttribute("aria-expanded", "true");
+  });
+});
+
+describe("Learn chọn loại khối", () => {
+  it("switches track from the picker on the page", () => {
+    render(<LearnPath />);
+    pickOption(translate("vi", "learn.track.label"), translate("vi", "learn.track.pyram"));
+    expect(screen.getByRole("heading", { level: 2 }).textContent).toContain("Pyraminx");
   });
 });

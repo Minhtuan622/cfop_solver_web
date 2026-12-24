@@ -19,7 +19,9 @@ import {
   todayPlan,
   type StudyPathStepId,
 } from "../lib/studyPath";
+import type { CfopCatalogCase } from "@/features/cfop/lib/cfopCatalog";
 import { CaseDiagramImage } from "./CaseDiagramImage";
+import { CasePickerSheet } from "./CasePickerSheet";
 import { StudyPracticeCard } from "./StudyPracticeCard";
 import { Badge } from "@/components/ui/Badge";
 
@@ -31,22 +33,43 @@ export type StudyHomeProps = {
 
 /** Phần Luyện của trang Học thêm: một việc tiếp theo, một nút, kèm lộ trình PLL → OLL → F2L. */
 export function StudyHome({ onOpenLibrary, onPracticingChange }: StudyHomeProps) {
+  const { t } = useLanguage();
   const [stepId, setStepId] = useState<StudyPathStepId>(() => {
     const study = cfopLaneStore.read();
     return startStepId(pathProgress(cfopLaneStore.readMasteredKeys(), study.records));
   });
   // Giữ ở đây vì đổi bước sẽ gắn lại phần bên trong.
+  const [pickingId, setPickingId] = useState<StudyPathStepId | null>(null);
+  const [picked, setPicked] = useState<CfopCatalogCase | null>(null);
   const [summary, setSummary] = useState<SessionSummary | null>(null);
+  const pickingStep = STUDY_PATH.find(item => item.id === pickingId);
   return (
-    <StudyStepSession
-      summary={summary}
-      onSummary={setSummary}
-      key={stepId}
-      stepId={stepId}
-      onStepChange={setStepId}
-      onOpenLibrary={onOpenLibrary}
-      onPracticingChange={onPracticingChange}
-    />
+    <>
+      <StudyStepSession
+        summary={summary}
+        onSummary={setSummary}
+        key={stepId}
+        stepId={stepId}
+        onStepChange={setStepId}
+        picked={picked}
+        onPickedUsed={() => setPicked(null)}
+        onChooseCase={setPickingId}
+        onOpenLibrary={onOpenLibrary}
+        onPracticingChange={onPracticingChange}
+      />
+      <CasePickerSheet
+        open={Boolean(pickingStep)}
+        setLabel={pickingStep ? t(pickingStep.labelKey) : ""}
+        cases={pickingId ? stepCases(pickingId) : []}
+        masteredKeys={pickingId ? cfopLaneStore.readMasteredKeys() : new Set()}
+        onClose={() => setPickingId(null)}
+        onPick={item => {
+          setStepId(pickingId!);
+          setPicked(item);
+          setPickingId(null);
+        }}
+      />
+    </>
   );
 }
 
@@ -57,9 +80,16 @@ function StudyStepSession({
   onPracticingChange,
   summary,
   onSummary,
+  picked,
+  onPickedUsed,
+  onChooseCase,
 }: StudyHomeProps & {
   stepId: StudyPathStepId;
   onStepChange: (id: StudyPathStepId) => void;
+  /** Case vừa chọn trong bảng: mở thẳng thẻ luyện của nó. */
+  picked: CfopCatalogCase | null;
+  onPickedUsed: () => void;
+  onChooseCase: (id: StudyPathStepId) => void;
   summary: SessionSummary | null;
   onSummary: (summary: SessionSummary | null) => void;
 }) {
@@ -105,6 +135,14 @@ function StudyStepSession({
     onSummary(null);
     setPracticing(true);
   };
+  const selectCase = lane.catalogPanelProps.onSelect;
+  useEffect(() => {
+    if (!picked) return;
+    selectCase(picked);
+    startPractice();
+    onPickedUsed();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [picked]);
   const exitPractice = () => {
     setPracticing(false);
     onSummary(summarizeSession(lane.study.records, startedAt.current));
@@ -282,7 +320,11 @@ function StudyStepSession({
                 <button
                   type="button"
                   aria-current={active ? "step" : undefined}
-                  onClick={() => (item.family ? onStepChange(item.id) : onOpenLibrary())}
+                  onClick={() => {
+                    if (!item.family) return onOpenLibrary();
+                    onStepChange(item.id);
+                    onChooseCase(item.id);
+                  }}
                   className={cn(
                     "flex w-full items-start gap-3 rounded-panel p-4 max-sm:p-3 max-md:gap-2 short:gap-2 short:p-3 text-left transition-colors focus-visible:ring-4 focus-visible:ring-primary/20",
                     active ? "bg-primary-soft" : "bg-surface-2 hover:bg-surface-3"

@@ -31,16 +31,6 @@ export const TRACKS: readonly TrackId[] = [
   "pyram", "skewb", "minx", "fto", "sq1", "clock",
 ];
 
-/** Nhóm event trên bộ chọn loại khối của tab Lộ trình. */
-export type TrackGroupId = "cube" | "special" | "other";
-export const TRACK_GROUPS: readonly { id: TrackGroupId; tracks: readonly TrackId[] }[] = [
-  { id: "cube", tracks: ["222", "333", "444", "555", "666", "777"] },
-  { id: "special", tracks: ["333oh", "333bf", "333fm", "333mbf", "444bf", "555bf"] },
-  { id: "other", tracks: ["pyram", "skewb", "minx", "fto", "sq1", "clock"] },
-];
-export const groupOfTrack = (track: TrackId): TrackGroupId =>
-  TRACK_GROUPS.find(group => group.tracks.includes(track))!.id;
-
 /** Mốc qua chặng. `lessons`: học hết các bài của chặng; còn lại đo bằng dữ liệu Bấm giờ. */
 export type MilestoneKind =
   | "quiz"

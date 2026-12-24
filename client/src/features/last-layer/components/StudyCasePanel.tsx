@@ -1,8 +1,9 @@
 import { Case3DPreview } from "./Case3DPreview";
-import { CaseResultGrades, CaseStatusBadge, ShowAlgorithmButton } from "@/features/case-study/components/CaseParts";
+import { CaseHeader } from "@/features/case-study/components/CaseHeader";
+import { CaseResultGrades, ShowAlgorithmButton } from "@/features/case-study/components/CaseParts";
 import { useRestoreFocus } from "@/features/case-study/useRestoreFocus";
 import { PreviewViewToggle } from "@/features/puzzle-3d/components/PreviewViewToggle";
-import { Check, Dices } from "@/components/ui/Icon";
+import { Check } from "@/components/ui/Icon";
 import { Spinner } from "@/components/ui/Spinner";
 import { PHONE_QUERY, STACKED_STUDY_QUERY, useMediaQuery } from "@/lib/useMediaQuery";
 import { CaseDiagramImage } from "./CaseDiagramImage";
@@ -13,7 +14,6 @@ import {
 import { CaseOptionsMenu } from "@/features/case-study/components/CaseOptionsMenu";
 import { useStudyShortcuts } from "@/features/case-study/gradeSupport";
 import type { CaseStudyRecord } from "@/lib/caseStudy";
-import { CaseStatsLine } from "@/features/case-study/components/CaseStatsLine";
 import { AlgorithmBlock } from "@/features/case-study/components/AlgorithmBlock";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { LastLayerCatalogCase } from "@/lib/solverRuntime";
@@ -101,41 +101,25 @@ export function StudyCasePanel({
       className={`h-full rounded-card bg-surface ${SHORT_SPLIT.card}`}
       aria-label={t("study.caseLabel")}
     >
-      <div className={`flex items-center justify-between gap-3 px-4 py-3 sm:flex-wrap sm:px-6 sm:py-4 ${SHORT_SPLIT.header}`}>
-        {stacked && view === "2d" ? (
-          <div className="w-24 shrink-0 sm:w-32">
+      <CaseHeader
+        thumbnail={
+          stacked && view === "2d" ? (
             <CaseDiagramImage state={activeCase.state} caseId={activeCase.id} family={activeCase.family} label={activeCase.id} />
-          </div>
-        ) : null}
-        <div className="min-w-0 flex-1">
-          <p className="mb-1 text-xs font-semibold text-muted max-sm:hidden short:hidden">
-            {t("study.caseLabel")}
-          </p>
-          <h2 className="text-base font-semibold tracking-tight text-ink lg:text-xl">
-            {"name" in activeCase && typeof activeCase.name === "string"
-              ? activeCase.name
-              : `${activeCase.family.toUpperCase()} · ${activeCase.group} · ${activeCase.id}`}
-          </h2>
-          <CaseStatsLine record={record} />
-        </div>
-        <div className="flex items-center gap-2">
-          <CaseStatusBadge mastered={mastered} />
-          {!phone ? (
-            <Button
-              type="button"
-              variant="secondary"
-              size="plain"
-              className="px-3 py-1.5 text-xs max-sm:hidden short:hidden"
-              onClick={onChooseNext}
-              disabled={!canChooseNext}
-            >
-              <Dices className="text-base" />
-              {t("study.chooseNext")}
-            </Button>
-          ) : null}
-          <CaseOptionsMenu mastered={mastered} onChooseNext={onChooseNext} onToggleMastered={onToggleMastered} />
-        </div>
-      </div>
+          ) : null
+        }
+        label={t("study.caseLabel")}
+        name={
+          "name" in activeCase && typeof activeCase.name === "string"
+            ? activeCase.name
+            : `${activeCase.family.toUpperCase()} · ${activeCase.group} · ${activeCase.id}`
+        }
+        record={record}
+        mastered={mastered}
+        showChooseNext={!phone}
+        canChooseNext={canChooseNext}
+        onChooseNext={onChooseNext}
+        onToggleMastered={onToggleMastered}
+      />
 
       <div className={`p-4 pt-0 sm:p-6 ${SHORT_SPLIT.body}`}>
         <div className={`grid grid-cols-12 gap-4 sm:gap-6 ${SHORT_SPLIT.body}`}>
