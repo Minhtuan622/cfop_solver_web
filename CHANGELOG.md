@@ -979,3 +979,5 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Lộ trình học: từ bài học sang xem lời giải mẫu rồi quay lại thì đúng bài đang đọc mở sẵn, không phải tìm lại.
 - Ôn tập trên điện thoại: nhãn "Đang học" nằm dưới tên trường hợp, không còn đè lên tên dài (Skewb) hay ép tên thành cột hẹp (Pyraminx).
 - Ôn tập bộ Roux trên điện thoại: hiện hình trường hợp cạnh tên (trước để trống).
+- Lộ trình học: có ô chọn loại khối ngay dưới tiêu đề, đổi môn không phải mở Tùy chọn nữa.
+- Ôn tập: chế độ "Thư viện" đổi tên thành "Theo bộ" để khỏi nhầm với trang Thư viện công thức.

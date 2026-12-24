@@ -5,6 +5,7 @@ import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
 import { pageGutterClass } from "@/components/ui/StudioUI";
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { Select } from "@/components/ui/Select";
 import { Check, ChevronDown, ChevronUp, Target } from "@/components/ui/Icon";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { formatTimerReadout, readSolveHistory } from "@/lib/solveHistory";
@@ -13,14 +14,11 @@ import { OptionsChoices } from "@/components/common/OptionsSheet";
 import { DESK_QUERY, useDesk } from "@/lib/useDesk";
 import {
   TRACKS,
-  TRACK_GROUPS,
   TRACK_STAGES,
-  groupOfTrack,
   lessonsOfStage,
   lessonsOfTrack,
   stageKey,
   type LearnLesson,
-  type TrackGroupId,
   type TrackId,
 } from "../lib/curriculum";
 import {
@@ -170,21 +168,6 @@ export function LearnPath() {
         <PageOptions layout={learnLayout} className="absolute right-0 top-0">
           {close => (
             <>
-              <OptionsChoices<TrackGroupId>
-                title={t("learn.group.label")}
-                value={groupOfTrack(track)}
-                options={TRACK_GROUPS.map(group => ({ value: group.id, label: t(`learn.group.${group.id}`) }))}
-                onChange={group => chooseTrack(TRACK_GROUPS.find(item => item.id === group)!.tracks[group === "cube" ? 1 : 0]!)}
-              />
-              <OptionsChoices<TrackId>
-                title={t("learn.track.label")}
-                value={track}
-                options={TRACK_GROUPS.find(group => group.id === groupOfTrack(track))!.tracks.map(id => ({ value: id, label: t(`learn.track.${id}`) }))}
-                onChange={next => {
-                  chooseTrack(next);
-                  close();
-                }}
-              />
               {desk && stages.length > 1 ? (
                 <OptionsChoices<string>
                   title={t("learn.path.stagesLabel")}
@@ -205,6 +188,19 @@ export function LearnPath() {
             .split(/(Square-1)/)
             .map(part => (part === "Square-1" ? <span key={part} className="whitespace-nowrap">{part}</span> : part))}
         </h2>
+        <Select
+          aria-label={t("learn.track.label")}
+          className="w-full max-w-60"
+          buttonClassName="h-10"
+          value={track}
+          onChange={event => chooseTrack(event.target.value as TrackId)}
+        >
+          {TRACKS.map(id => (
+            <option key={id} value={id}>
+              {t(`learn.track.${id}`)}
+            </option>
+          ))}
+        </Select>
         {layoutPrefs.isVisible("progress") ? (
         <div className="mt-4 flex w-full max-w-sm items-center gap-3 max-md:mt-0 short:mt-0">
           <ProgressBar value={overallDone} max={trackLessons.length} label={t("learn.path.overview")} valueText={`${overallDone}/${trackLessons.length}`} size="md" className="flex-1 max-md:hidden short:hidden" />

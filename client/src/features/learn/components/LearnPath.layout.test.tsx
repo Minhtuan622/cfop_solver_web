@@ -1,4 +1,4 @@
-import { pickView } from "@/test/pickView";
+import { pickOption, pickView } from "@/test/pickView";
 import "@testing-library/jest-dom/vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -81,5 +81,13 @@ describe("Learn nhớ bài đang đọc", () => {
     first.unmount();
     render(<LearnPath />);
     expect(screen.getByRole("button", { name: new RegExp(title) })).toHaveAttribute("aria-expanded", "true");
+  });
+});
+
+describe("Learn chọn loại khối", () => {
+  it("switches track from the picker on the page", () => {
+    render(<LearnPath />);
+    pickOption(translate("vi", "learn.track.label"), translate("vi", "learn.track.pyram"));
+    expect(screen.getByRole("heading", { level: 2 }).textContent).toContain("Pyraminx");
   });
 });
