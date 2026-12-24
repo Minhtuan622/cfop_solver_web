@@ -251,7 +251,7 @@ html[data-style="winxp"] :is(.bg-menu, [role="dialog"]) {
 html[data-style="winxp"] :is(header[data-app-nav="top"], nav[data-bottom-tabbar], header[data-app-nav="bottom"]) {
   --ink: #ffffff;
   --muted: #ffffff;
-  --canvas: var(--os-bar-b);
+  --canvas: #ffffff;
   --surface: rgb(255 255 255 / 0.16);
   --surface-2: rgb(255 255 255 / 0.2);
   background-color: var(--os-bar-b);
