@@ -177,6 +177,16 @@ export function NotificationList({
   const { feed, community, accountId } = center;
   const communityItems = limit ? community.items.slice(0, limit) : community.items;
   const events = limit ? feed.events.slice(0, limit) : feed.events;
+  const communityQuiet = !community.signedIn || (!community.loading && !community.failed && community.items.length === 0);
+  // Chưa có gì ở cả hai phần thì một dòng là đủ, để sheet "Thêm" không bị hai khối trống chiếm chỗ.
+  if (communityQuiet && !feed.loading && !feed.failed && feed.events.length === 0) {
+    return (
+      <>
+        <MyCountdown wcaId={feed.prefs.wcaId} inMenu={inMenu} onNavigate={onNavigate} />
+        <p className="m-0 px-3 py-2 text-sm text-muted">{t("alerts.none")}</p>
+      </>
+    );
+  }
   return (
     <>
       {community.signedIn && accountId !== null ? (

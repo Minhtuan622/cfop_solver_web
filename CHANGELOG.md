@@ -998,3 +998,8 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Bảng xếp hạng WCA: phần tóm tắt bộ lọc là một dòng chữ, không còn trông như hàng nút bấm.
 - Hồ sơ WCA không tồn tại thì chỉ báo không tìm thấy, không mời "Thử lại".
 - Thử thách ngày: "Bạn nhanh hơn …" và khoảng cách tới người đứng đầu nằm ngay đầu bảng xếp hạng.
+
+## Đợt 213 (24/12)
+
+- Trang giải WCA đang diễn ra: lịch thi gập các ngày đã qua, hôm nay nằm ngay đầu.
+- Thông báo: chưa có gì thì chỉ còn một dòng, sheet "Thêm" trên điện thoại không còn bị hai khối trống đẩy menu xuống.
