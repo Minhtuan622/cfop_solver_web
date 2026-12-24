@@ -143,7 +143,7 @@ export function RankingsFilters({
   onChange: (patch: Partial<RankingsFilterState>) => void;
   onReset: () => void;
 }) {
-  const { language, t } = useLanguage();
+  const { t } = useLanguage();
   const phone = useMediaQuery(PHONE_FILTER_QUERY);
   const show = controlsFor(state.view);
   const scopeValue = state.scope;
