@@ -107,12 +107,22 @@ export function wardrobeSvg(worn: Worn, head: Head): string {
   return (worn.scarf ? scarf(worn.scarf, head) : "") + (worn.glasses ? glasses(worn.glasses, head) : "") + (worn.hat ? hat(worn.hat, head) : "");
 }
 
-/** Hình riêng của một món để bày trong tủ. */
-export function itemSvg(item: WardrobeItem): { viewBox: string; markup: string } {
+/**
+ * Hình riêng của một món để bày trong tủ. Nền tự vẽ để nét đen vẫn rõ ở giao diện tối;
+ * món đang mặc có nền vàng và dấu tích.
+ */
+export function itemSvg(item: WardrobeItem, worn = false): { viewBox: string; markup: string } {
   const head: Head = { x: 0, y: 0, h: 100, eye: 0.34, c: color => color };
-  if (item.startsWith("hat-")) return { viewBox: "2 -62 124 68", markup: hat(item, head) };
-  if (item.startsWith("glasses-")) return { viewBox: "-6 2 112 66", markup: glasses(item, head) };
-  return { viewBox: "-8 58 144 72", markup: scarf(item, head) };
+  const [art, left, top, width, height] = item.startsWith("hat-")
+    ? ([hat(item, head), -12, -72, 152, 88] as const)
+    : item.startsWith("glasses-")
+      ? ([glasses(item, head), -26, -9, 152, 88] as const)
+      : ([scarf(item, head), -12, 50, 152, 88] as const);
+  const plate = `<rect x="${left}" y="${top}" width="${width}" height="${height}" rx="18" fill="${worn ? "#fbe3a0" : "#f4f0e8"}"/>`;
+  const tick = worn
+    ? `<circle cx="${left + width - 17}" cy="${top + 17}" r="11" fill="#2c7348"/><path d="M ${left + width - 22} ${top + 17} l 4 4 l 7 -8" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>`
+    : "";
+  return { viewBox: `${left} ${top} ${width} ${height}`, markup: plate + art + tick };
 }
 
 /** Bao lì xì đỏ có nút vàng hình ô khối. */

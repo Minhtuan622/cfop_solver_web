@@ -16,7 +16,7 @@ export function PaceTrack({ pace, runner, elapsed }: { pace: Pace; runner: PaceR
   const progress = Math.min(1, elapsed / pace.ms);
   const over = elapsed - pace.ms;
   return (
-    <div className="mt-6 w-full max-w-xl px-2" data-pace={progress.toFixed(2)} aria-live="off">
+    <div className="mt-6 w-[min(36rem,85vw)] shrink-0" data-pace={progress.toFixed(2)} aria-live="off">
       <div className="relative h-20 short:h-14" aria-hidden="true">
         <div className="absolute bottom-0 aspect-square h-full" style={{ left: `calc((100% - 5rem) * ${progress})` }}>
           <MascotArt animal={runner.animal} size={runner.size} sleeping={false} worn={runner.worn} className="h-full w-full" />
@@ -28,7 +28,7 @@ export function PaceTrack({ pace, runner, elapsed }: { pace: Pace; runner: PaceR
           {pace.phases.map((item, index) => (
             <div key={item.phase} className="min-w-0" style={{ flexGrow: item.end - (pace.phases[index - 1]?.end ?? 0), flexBasis: 0 }}>
               <span className={cn("block h-2 rounded-full", PHASE_BAR[item.phase])} />
-              <span className="mt-1 block truncate text-xs font-semibold text-muted">{item.phase}</span>
+              <span className="mt-1 block whitespace-nowrap text-left text-xs font-semibold text-muted">{item.phase}</span>
             </div>
           ))}
         </div>

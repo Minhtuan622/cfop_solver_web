@@ -8,6 +8,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { dayKey } from "@/features/timer/lib/dailyDigest";
 import { CFOP_CLOUD_APPLIED_EVENT } from "@/lib/cloudSyncSignal";
 import { formatDate, localeOf } from "@/lib/locale";
+import { siteUrl } from "@/lib/pageMeta";
 import { lunarNewYear, mascotAnimal, MASCOT_SIZE_LEVELS, type MascotAnimal, type MascotState } from "@/lib/mascot";
 import { xpForLevel } from "@/lib/mascotXp";
 import { cn } from "@/lib/utils";
@@ -31,9 +32,9 @@ function Envelope({ className }: { className?: string }) {
   return <svg viewBox="0 0 48 64" className={className} aria-hidden="true" dangerouslySetInnerHTML={{ __html: ENVELOPE_SVG }} />;
 }
 
-function ItemArt({ item }: { item: WardrobeItem }) {
-  const { viewBox, markup } = itemSvg(item);
-  return <svg viewBox={viewBox} className="h-10 w-full" aria-hidden="true" dangerouslySetInnerHTML={{ __html: markup }} />;
+function ItemArt({ item, worn }: { item: WardrobeItem; worn: boolean }) {
+  const { viewBox, markup } = itemSvg(item, worn);
+  return <svg viewBox={viewBox} className="h-14 w-full" aria-hidden="true" dangerouslySetInnerHTML={{ __html: markup }} />;
 }
 
 /** Linh vật con giáp: chạm vào để xem cấp, mở lì xì, mặc đồ và tạo ảnh khoe. Không dẫn đi trang nào. */
@@ -76,7 +77,7 @@ export function Mascot({ animal, state, className }: { animal: MascotAnimal; sta
       name,
       level: t("mascot.level", { level: state.level }),
       detail: state.streak ? t("mascot.streak", { count: state.streak }) : t("mascot.card.detail"),
-      site: window.location.host,
+      site: new URL(siteUrl()).host,
     }).then(
       blob => {
         if (!cancelled) setCard(new File([blob], `cfop-${animal}-${state.level}.png`, { type: "image/png" }));
@@ -165,15 +166,15 @@ export function Mascot({ animal, state, className }: { animal: MascotAnimal; sta
                   return (
                     <Button
                       key={item}
-                      variant={on ? "selected" : "soft"}
+                      variant="ghost"
                       size="plain"
-                      className="rounded-panel px-2 py-2"
+                      className="rounded-panel p-0 hover:opacity-80"
                       aria-pressed={on}
                       aria-label={t(`mascot.item.${item}`)}
                       title={t(`mascot.item.${item}`)}
                       onClick={() => change(toggleWear(wardrobe, item))}
                     >
-                      <ItemArt item={item} />
+                      <ItemArt item={item} worn={on} />
                     </Button>
                   );
                 })}

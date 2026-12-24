@@ -32,7 +32,7 @@ function loadImage(src: string) {
 
 export async function renderMascotCard(card: MascotCard): Promise<Blob> {
   const [, , boxWidth, boxHeight] = MASCOT_VIEW_BOX.split(" ").map(Number) as [number, number, number, number];
-  const artWidth = 900;
+  const artWidth = 760;
   const artHeight = (artWidth * boxHeight) / boxWidth;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${artWidth}" height="${artHeight}" viewBox="${MASCOT_VIEW_BOX}">${mascotSvg(card.animal, card.size, card.sleeping, card.worn)}</svg>`;
   const art = await loadImage(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`);
@@ -49,9 +49,9 @@ export async function renderMascotCard(card: MascotCard): Promise<Blob> {
   context.fillStyle = palette.ink;
   context.font = font(800, 92);
   context.fillText(card.name, WIDTH / 2, 170, WIDTH - 120);
-  context.drawImage(art, (WIDTH - artWidth) / 2, 230, artWidth, artHeight);
+  context.drawImage(art, (WIDTH - artWidth) / 2, 220, artWidth, artHeight);
   context.font = font(800, 128);
-  context.fillText(card.level, WIDTH / 2, 1085, WIDTH - 120);
+  context.fillText(card.level, WIDTH / 2, 1105, WIDTH - 120);
   context.fillStyle = palette.muted;
   context.font = font(600, 44);
   context.fillText(card.detail, WIDTH / 2, 1165, WIDTH - 120);
