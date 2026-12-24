@@ -37,9 +37,9 @@ export function PlayCubeOverlay({
           {Math.ceil(inspectionLeft)}
         </p>
       ) : null}
-      {/* Dòng gợi ý nằm sát đáy để không che khối. */}
+      {/* Dòng gợi ý nằm sát đáy để không che khối. Điện thoại: lúc chưa chạy, nút Scramble & bắt đầu ngay dưới đã đủ. */}
       {mode === "race" && (status === "armed" || status === "idle") ? (
-        <p className="mb-3 max-w-xs self-end rounded-full bg-canvas/90 px-5 py-2 text-center text-sm font-semibold text-ink">
+        <p className={cn("mb-3 max-w-xs self-end rounded-full bg-canvas/90 px-5 py-2 text-center text-sm font-semibold text-ink", status === "idle" && "max-sm:hidden")}>
           {status === "armed" ? t("play.readyHint") : t(touch ? "play.startHintTouch" : "play.startHint")}
         </p>
       ) : null}
