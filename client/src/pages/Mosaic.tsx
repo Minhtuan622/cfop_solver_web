@@ -89,11 +89,13 @@ export default function Mosaic() {
           <p className="m-0 text-sm text-muted">{t("mosaic.count", { count: cubes.length, columns, rows })}</p>
           <div className="flex w-full flex-col items-center gap-4 lg:flex-row lg:items-start lg:justify-center">
             <svg
-              viewBox={`0 0 ${columns * STEP - 0.25} ${rows * STEP - 0.25}`}
+              viewBox={`-0.25 -0.25 ${columns * STEP + 0.25} ${rows * STEP + 0.25}`}
               className="h-auto max-h-[70dvh] w-full max-w-xl rounded-panel"
               role="group"
               aria-label={t("mosaic.title")}
             >
+              {/* Nền màu thân khối để ô trắng không lẫn vào nền trang. */}
+              <rect x={-0.25} y={-0.25} width={columns * STEP + 0.25} height={rows * STEP + 0.25} fill="var(--cube-body)" />
               {cubes.map((cells, index) => {
                 const x = (index % columns) * STEP;
                 const y = Math.floor(index / columns) * STEP;
@@ -124,7 +126,8 @@ export default function Mosaic() {
                 <h2 className="m-0 text-base font-semibold text-ink">
                   {t("mosaic.cube", { index: selected + 1, row: Math.floor(selected / columns) + 1, column: (selected % columns) + 1 })}
                 </h2>
-                <svg viewBox="0 0 3 3" className="size-40" aria-hidden="true">
+                <svg viewBox="-0.1 -0.1 3.2 3.2" className="size-40" aria-hidden="true">
+                  <rect x={-0.1} y={-0.1} width={3.2} height={3.2} rx={0.2} fill="var(--cube-body)" />
                   <FaceCells cells={cube} />
                 </svg>
                 <p className="m-0 text-sm text-muted">
