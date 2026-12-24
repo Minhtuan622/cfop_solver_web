@@ -1016,3 +1016,5 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 
 - Bấm giờ trên điện thoại: mở "Tùy chọn" là thấy ngay lượt vừa giải với nút +2, DNF, Xóa lượt. Trước phải qua "Lượt gần đây" rồi mở menu của lượt (4 lần chạm, nay còn 2).
 - Bấm giờ: "Tùy chọn" có thêm "Cài đặt đồng hồ", mở thẳng đúng nhóm (trước phải ra Cài đặt rồi tự chọn nhóm Bấm giờ).
+- Bấm giờ trên điện thoại: trong "Tùy chọn", phiên, kiểu luyện (OLL, PLL...) và mục tiêu ngày là ô chạm thẳng thay cho danh sách xổ; có hàng "Phiên mới" tạo phiên một chạm.
+- Rubik ảo: thêm nút "Hoa văn" cạnh nút đặt lại, mở mẫu chỉ còn hai chạm.
