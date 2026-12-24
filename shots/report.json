@@ -1,0 +1,90 @@
+[
+ {
+  "name": "phone-first-frame-info",
+  "season": "noel",
+  "background": "rgb(215, 234, 218)"
+ },
+ {
+  "name": "phone-1-first-frame",
+  "overflow": 0,
+  "errors": []
+ },
+ {
+  "name": "desk-first-frame-info",
+  "season": "noel",
+  "background": "rgb(13, 23, 15)"
+ },
+ {
+  "name": "desk-1-first-frame",
+  "overflow": 0,
+  "errors": []
+ },
+ {
+  "name": "phone-2-recap",
+  "overflow": 0,
+  "errors": []
+ },
+ {
+  "name": "phone-3-mosaic-empty",
+  "overflow": 0,
+  "errors": []
+ },
+ {
+  "name": "phone-4-mosaic",
+  "overflow": 0,
+  "errors": []
+ },
+ {
+  "name": "phone-5-challenge-new",
+  "overflow": 0,
+  "errors": []
+ },
+ {
+  "name": "phone-6-challenge-solve",
+  "overflow": 0,
+  "errors": []
+ },
+ {
+  "name": "phone-challenge",
+  "failed": "TimeoutError: locator.fill: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByRole('textbox', { name: 'Tên của bạn' })\n"
+ },
+ {
+  "name": "phone-8-menu",
+  "overflow": 0,
+  "errors": []
+ },
+ {
+  "name": "desk-2-recap",
+  "overflow": 0,
+  "errors": []
+ },
+ {
+  "name": "desk-3-mosaic-empty",
+  "overflow": 0,
+  "errors": []
+ },
+ {
+  "name": "desk-4-mosaic",
+  "overflow": 0,
+  "errors": []
+ },
+ {
+  "name": "desk-5-challenge-new",
+  "overflow": 0,
+  "errors": []
+ },
+ {
+  "name": "desk-6-challenge-solve",
+  "overflow": 0,
+  "errors": []
+ },
+ {
+  "name": "desk-challenge",
+  "failed": "TimeoutError: locator.fill: Timeout 30000ms exceeded.\nCall log:\n  - waiting for getByRole('textbox', { name: 'Tên của bạn' })\n"
+ },
+ {
+  "name": "desk-8-menu",
+  "overflow": 0,
+  "errors": []
+ }
+]
