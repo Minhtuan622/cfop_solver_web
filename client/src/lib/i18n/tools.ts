@@ -1,10 +1,9 @@
 import type { Dictionary } from "./index";
 
-/** Chữ của ba trang Tổng kết, Ghép tranh và Thách đấu. */
+/** Chữ của hai trang Tổng kết và Ghép tranh. */
 export const toolsWords: Dictionary = {
   "nav.recap": ["Tổng kết năm", "Year recap"],
   "nav.mosaic": ["Ghép tranh", "Mosaic"],
-  "nav.challenge": ["Thách đấu", "Challenge"],
 
   "recap.title": ["Tổng kết {year}", "{year} recap"],
   "recap.empty": [
@@ -74,33 +73,4 @@ export const toolsWords: Dictionary = {
   "mosaic.color.orange": ["cam", "orange"],
   "mosaic.color.blue": ["xanh dương", "blue"],
   "mosaic.color.green": ["xanh lá", "green"],
-
-  "challenge.title": ["Thách đấu bằng link", "Challenge by link"],
-  "challenge.intro": [
-    "Tạo một scramble, giải trước rồi gửi link cho bạn bè xem ai nhanh hơn.",
-    "Make a scramble, solve it, then send the link and see who is faster.",
-  ],
-  "challenge.event": ["Loại Rubik", "Puzzle"],
-  "challenge.create": ["Tạo thách đấu", "Create challenge"],
-  "challenge.new": ["Scramble mới", "New scramble"],
-  "challenge.board": ["Bảng thời gian", "Times"],
-  "challenge.empty": [
-    "Chưa ai giải. Bạn đi trước.",
-    "Nobody has solved it yet. You go first.",
-  ],
-  "challenge.name": ["Tên của bạn", "Your name"],
-  "challenge.mine": ["Lượt của bạn: {time}", "Your time: {time}"],
-  "challenge.send": ["Gửi link cho bạn bè", "Send link to friends"],
-  "challenge.invite": ["Gửi luôn, giải sau", "Send now, solve later"],
-  "challenge.copied": ["Đã chép link", "Link copied"],
-  "challenge.copyFailed": ["Không chép được link", "Could not copy the link"],
-  "challenge.shareText": [
-    "Thi Rubik cùng scramble với mình, xem ai nhanh hơn.",
-    "Race me on the same scramble.",
-  ],
-  "challenge.ahead": ["Bạn đang dẫn đầu.", "You are in the lead."],
-  "challenge.behind": [
-    "Bạn chậm hơn {name} {time} giây.",
-    "You are {time}s behind {name}.",
-  ],
 };

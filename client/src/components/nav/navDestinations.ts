@@ -6,7 +6,6 @@ import {
   Globe,
   GraduationCap,
   Layers,
-  Link2,
   Sparkles,
   Calendar3,
   Grid,
@@ -60,7 +59,6 @@ export const VIDEO = dest("/video", "nav.video", exact("/video"), Camera);
 export const PLAY = dest("/play", "nav.play", exact("/play"), Play);
 export const RECAP = dest("/recap", "nav.recap", exact("/recap"), Sparkles);
 export const MOSAIC = dest("/mosaic", "nav.mosaic", exact("/mosaic"), Grid);
-export const CHALLENGE = dest("/challenge", "nav.challenge", exact("/challenge"), Link2);
 export const DAILY = dest("/daily", "nav.daily", exact("/daily"), Calendar3);
 export const ROOMS = dest("/rooms", "nav.rooms", section("/rooms"), Swords);
 export const RANKINGS = dest("/competition", "nav.rankings", section("/competition"), Trophy);
@@ -123,8 +121,9 @@ export function groupActive(group: NavGroup, path: string) {
  */
 export const NAV_GROUPS: readonly NavGroup[] = [
   { id: "learn", labelKey: "nav.learn", menuLabelKey: "learn.tabs.label", icon: Puzzle, items: [LEARN_PATH, SOLVE, REVIEW, CATALOG] },
-  { id: "practice", labelKey: "nav.group.practice", menuLabelKey: "nav.group.practiceLabel", icon: Timer, items: [TIMER, HISTORY, RECAP, VIDEO, PLAY, MOSAIC] },
-  { id: "compete", labelKey: "nav.group.compete", menuLabelKey: "nav.group.competeLabel", icon: Trophy, items: [DAILY, ROOMS, CHALLENGE, RANKINGS] },
+  { id: "practice", labelKey: "nav.group.practice", menuLabelKey: "nav.group.practiceLabel", icon: Timer, items: [TIMER, HISTORY, VIDEO, PLAY] },
+  { id: "compete", labelKey: "nav.group.compete", menuLabelKey: "nav.group.competeLabel", icon: Trophy, items: [DAILY, ROOMS, RANKINGS] },
+  { id: "fun", labelKey: "nav.group.fun", menuLabelKey: "nav.group.funLabel", icon: Sparkles, items: [RECAP, MOSAIC] },
   { id: "community", labelKey: "nav.community", menuLabelKey: "nav.community", icon: Users, items: COMMUNITY_SECTIONS, active: section("/community") },
   { id: "wca", labelKey: "nav.group.wca", menuLabelKey: "nav.group.wca", icon: Globe, items: [WCA, WCA_RANKINGS, WCA_RULES], active: section("/wca") },
   { id: "info", labelKey: "nav.info", menuLabelKey: "nav.infoLabel", icon: Info, items: [ABOUT, GUIDE, DONATE, REPORT_BUG, CONTACT, PRIVACY, TERMS, LICENSES, DATA_DELETION] },
