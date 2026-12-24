@@ -6,7 +6,7 @@ function httpStatus(error: unknown): number | undefined {
   return typeof status === "number" ? status : undefined;
 }
 
-function trpcCode(error: unknown): string | undefined {
+export function trpcCode(error: unknown): string | undefined {
   const code = (error as { data?: { code?: unknown } } | null)?.data?.code;
   return typeof code === "string" ? code : undefined;
 }

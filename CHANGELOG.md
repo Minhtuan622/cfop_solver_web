@@ -988,3 +988,13 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Trang nhóm: ô viết bài đứng trước thẻ "Buổi tập sắp tới", nhóm mới không còn bị thẻ trống đẩy ô viết xuống.
 - Tìm nhóm: đã ở trong nhóm thì không còn báo "Chưa có nhóm nào. Hãy là người lập nhóm đầu tiên".
 - Cộng đồng: khách thấy nút đăng nhập khi chưa có bài nào; tiêu đề thẻ "Hôm nay" không bị cắt "…"; gợi ý trong ô bình luận ngắn lại để đọc hết được trên điện thoại.
+
+## Đợt 212 (24/12)
+
+- Phòng thi trên điện thoại: mã phòng không còn hiện trong danh sách "Phòng của bạn" (lỗi nhãn chung khiến class `hidden` không ăn), nên tên phòng và thể thức hiện đủ.
+- Chủ phòng chưa nộp lượt của mình thì chưa thấy nút "Lượt tiếp" ở đầu trang, tránh bấm nhầm làm cả phòng mất lượt.
+- Nộp xong chỉ còn một thẻ "Đã nộp", bỏ dòng "Đã nộp kết quả." lặp lại phía dưới.
+- Lịch giải trên điện thoại: thẻ giải đang diễn ra bỏ nút "Chi tiết giải" (chạm cả thẻ đã mở chi tiết), có mũi tên như các thẻ khác.
+- Bảng xếp hạng WCA: phần tóm tắt bộ lọc là một dòng chữ, không còn trông như hàng nút bấm.
+- Hồ sơ WCA không tồn tại thì chỉ báo không tìm thấy, không mời "Thử lại".
+- Thử thách ngày: "Bạn nhanh hơn …" và khoảng cách tới người đứng đầu nằm ngay đầu bảng xếp hạng.

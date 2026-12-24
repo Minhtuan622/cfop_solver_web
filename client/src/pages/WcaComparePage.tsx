@@ -1,3 +1,4 @@
+import { WcaLoadError } from "@/features/wca/components/WcaLoadError";
 import { formatNumber } from "@/lib/locale";
 import { useMemo, useRef, useState, type FormEvent } from "react";
 import { Link } from "wouter";
@@ -16,11 +17,10 @@ import {
   PageHeader,
   SectionCard,
   SkeletonCard,
-  StatusFeedback,
+  
   pageContainerClass,
 } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { errorMessage } from "@/lib/apiError";
 import { useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
 import { wcaEventName, wcaEventShortName } from "@/lib/wcaEvents";
@@ -455,13 +455,7 @@ export default function WcaComparePage() {
       ) : null}
 
       {query.isError ? (
-        <StatusFeedback
-          tone="danger"
-          title={t("wcax.failed")}
-          onRetry={() => void query.refetch()}
-        >
-          {errorMessage(query.error, t)}
-        </StatusFeedback>
+        <WcaLoadError error={query.error} onRetry={() => void query.refetch()} />
       ) : null}
 
       {data && h2h ? (

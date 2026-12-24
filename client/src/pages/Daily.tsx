@@ -543,6 +543,13 @@ export default function Daily() {
                 )}
               </div>
             ) : null}
+            {/* Phần nói về mình đứng trước danh sách, khỏi phải cuộn qua cả bảng mới thấy. */}
+            {fasterThan || gapToLeader !== null ? (
+              <div className="mb-2 flex flex-wrap gap-x-4 gap-y-1 px-1 text-xs text-muted">
+                {fasterThan ? <p className="m-0">{t("daily.fasterThan", { percent: fasterThan })}</p> : null}
+                {gapToLeader !== null ? <p className="m-0">{t("daily.gapToLeader", { time: formatSeconds(gapToLeader) })}</p> : null}
+              </div>
+            ) : null}
             {board.isLoading ? (
               <SkeletonList rows={5} />
             ) : board.isPaused && !board.data ? (
@@ -585,12 +592,6 @@ export default function Daily() {
               ) : (
                 <p className="m-0 mt-2 text-xs text-muted">{t("daily.myRank", { rank: board.data.myRank, total: board.data.total })}</p>
               )
-            ) : null}
-            {fasterThan ? (
-              <p className="m-0 mt-2 text-xs text-muted">{t("daily.fasterThan", { percent: fasterThan })}</p>
-            ) : null}
-            {gapToLeader !== null ? (
-              <p className="m-0 mt-2 text-xs text-muted">{t("daily.gapToLeader", { time: formatSeconds(gapToLeader) })}</p>
             ) : null}
           </SectionCard>
     </>

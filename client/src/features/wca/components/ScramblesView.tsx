@@ -1,3 +1,4 @@
+import { WcaLoadError } from "@/features/wca/components/WcaLoadError";
 import { ScrambleMoves } from "@/components/common/ScrambleMoves";
 import { useCopy } from "@/lib/useCopy";
 import { useMemo, useState } from "react";
@@ -6,9 +7,8 @@ import { useQuery } from "@tanstack/react-query";
 import { Button, buttonClass } from "@/components/ui/Button";
 import { Check, Copy } from "@/components/ui/Icon";
 import { Select } from "@/components/ui/Select";
-import { SkeletonList, StatusFeedback } from "@/components/ui/StudioUI";
+import { SkeletonList } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { errorMessage } from "@/lib/apiError";
 import { useTRPC } from "@/lib/trpc";
 import { wcaEventName } from "@/lib/wcaEvents";
 import type { ExportScrambleGroup } from "../../../../../shared/wcaExport";
@@ -74,9 +74,7 @@ export function ScramblesView({ competitionId }: { competitionId: string }) {
   if (query.isLoading) return <SkeletonList rows={4} label={t("wcax.loading")} />;
   if (query.isError)
     return (
-      <StatusFeedback tone="danger" title={t("wcax.failed")} onRetry={() => void query.refetch()}>
-        {errorMessage(query.error, t)}
-      </StatusFeedback>
+      <WcaLoadError error={query.error} onRetry={() => void query.refetch()} />
     );
   if (events.length === 0) return <EmptyState compact title={t("wcax.scr.empty")} />;
   const event = events.find(item => item.eventId === eventId) ?? events[0]!;
