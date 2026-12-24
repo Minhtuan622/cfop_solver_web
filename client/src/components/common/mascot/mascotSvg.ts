@@ -3,6 +3,8 @@
  * Mọi giá trị là hằng số trong file này, không nhận chữ từ người dùng.
  */
 import type { MascotAnimal, MascotSize } from "@/lib/mascot";
+import type { Worn } from "@/lib/wardrobe";
+import { wardrobeSvg, type Head } from "./wardrobeSvg";
 
 /** Màu sticker của khối, giữ nguyên ở mọi giao diện nên không lấy theo token. */
 const INK = "#2b2521";
@@ -429,12 +431,16 @@ function dragon(b: Body) {
   );
 }
 
+/** Đầu rắn nhỏ hơn thân và nằm cao trên các vòng cuộn. */
+function snakeHead(x: number, s: number) {
+  const head = s * 0.88;
+  return { head, hx: x + s * 0.04, hy: BASE - head - s * 0.47 };
+}
+
 function snake({ x, y, s, cells, mood, c }: Body) {
   const green = { front: c("#57a83f"), top: c("#7cc466"), side: c("#3d7d2b") };
   const yellow = { front: c("#f0c13a"), top: c("#f7d672"), side: c("#c2961f") };
-  const head = s * 0.88;
-  const hx = x + s * 0.04;
-  const hy = BASE - head - s * 0.47;
+  const { head, hx, hy } = snakeHead(x, s);
   const cx = hx + head / 2;
   /** Một vòng cuộn là hàng khối dẹt. */
   const coil = (left: number, top: number, count: number, size: number) =>
@@ -464,13 +470,26 @@ const ANIMALS: Record<MascotAnimal, (body: Body) => string> = {
   horse, goat, monkey, rooster, dog, pig, rat, buffalo, tiger, cat, dragon, snake,
 };
 
-export function mascotSvg(animal: MascotAnimal, cells: MascotSize, sleeping: boolean): string {
+/** Độ cao mắt trên khối đầu của từng con, để kính nằm đúng chỗ. */
+const EYE_LINE: Record<MascotAnimal, number> = {
+  horse: 0.33, goat: 0.34, monkey: 0.4, rooster: 0.34, dog: 0.34, pig: 0.33,
+  rat: 0.36, buffalo: 0.33, tiger: 0.36, cat: 0.38, dragon: 0.32, snake: 0.34,
+};
+
+function headOf(animal: MascotAnimal, x: number, y: number, s: number, c: Head["c"]): Head {
+  if (animal !== "snake") return { x, y, h: s, eye: EYE_LINE[animal], c };
+  const { head, hx, hy } = snakeHead(x, s);
+  return { x: hx, y: hy, h: head, eye: EYE_LINE.snake, c };
+}
+
+export function mascotSvg(animal: MascotAnimal, cells: MascotSize, sleeping: boolean, worn?: Worn): string {
   const s = WIDTH[cells];
   const x = CENTER - s / 2 - s * 0.12;
   const y = BASE - s - s * 0.3 - 10;
   const mood: Mood = sleeping ? "sleep" : cells >= 3 ? "joy" : "calm";
   const c = sleeping ? fade : (color: string) => color;
   let out = ANIMALS[animal]({ x, y, s, cells, mood, c });
+  if (worn) out += wardrobeSvg(worn, headOf(animal, x, y, s, c));
   if (sleeping)
     out += `<g fill="#6b7a99" font-weight="bold">${[0, 1, 2]
       .map(i => n`<text x="${x + s * 1.2 + i * 18}" y="${y + 12 - i * 18}" font-size="${18 + i * 6}">z</text>`)

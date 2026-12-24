@@ -16,6 +16,7 @@ export const ACCOUNT_DATA_KEYS = [
   "cfop-bld-learning-path-v1",
   "cfop-review-days-v1",
   "cfop-learn-progress-v1",
+  "cfop-mascot-wardrobe-v1",
   "cfop-study-lane-progress-v1",
   ...STUDIES.flatMap(name => [`cfop-${name}-study-v1`, `cfop-studio-mastered-${name}-v1`]),
 ];

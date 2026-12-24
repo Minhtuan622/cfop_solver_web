@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { readLastLayerStudy, writeLastLayerStudy } from "@/features/last-layer/lib";
-import { DEFAULT_SOLVER_SETTINGS, HIDE_RUNNING_TIME_KEY, TIMER_HAPTICS_KEY, TIMER_KEEP_AWAKE_KEY, TIMER_INSPECTION_KEY, TIMER_HOLD_KEY, parseTimerHold, type TimerHoldMs, readSolverSettings, writeSolverSettings, type SolverSettings } from "@/lib/appSettings";
+import { DEFAULT_SOLVER_SETTINGS, HIDE_RUNNING_TIME_KEY, TIMER_PACE_KEY, TIMER_HAPTICS_KEY, TIMER_KEEP_AWAKE_KEY, TIMER_INSPECTION_KEY, TIMER_HOLD_KEY, parseTimerHold, type TimerHoldMs, readSolverSettings, writeSolverSettings, type SolverSettings } from "@/lib/appSettings";
 import { readStoredValue, writeStoredValue } from "@/lib/browserStorage";
 
 export type F2LSlot = NonNullable<SolverSettings["preferredSlot"]>;
@@ -21,6 +21,7 @@ export function useSettingsState() {
   const [inspection, setInspection] = useState(() => readStoredValue(TIMER_INSPECTION_KEY) !== "off");
   const [holdMs, setHoldMs] = useState<TimerHoldMs>(() => parseTimerHold(readStoredValue(TIMER_HOLD_KEY)));
   const [hideRunningTime, setHideRunningTime] = useState(() => readStoredValue(HIDE_RUNNING_TIME_KEY) === "on");
+  const [paceRunner, setPaceRunner] = useState(() => readStoredValue(TIMER_PACE_KEY) !== "off");
   const [haptics, setHaptics] = useState(() => readStoredValue(TIMER_HAPTICS_KEY) !== "off");
   const [keepAwake, setKeepAwake] = useState(() => readStoredValue(TIMER_KEEP_AWAKE_KEY) !== "off");
 const [scrambleSize, setScrambleSize] = useState<"sm" | "md" | "lg">(() => {
@@ -44,6 +45,7 @@ const [scrambleSize, setScrambleSize] = useState<"sm" | "md" | "lg">(() => {
       writeStoredValue(TIMER_INSPECTION_KEY, inspection ? "on" : "off");
       writeStoredValue(TIMER_HOLD_KEY, String(holdMs));
       writeStoredValue(HIDE_RUNNING_TIME_KEY, hideRunningTime ? "on" : "off");
+      writeStoredValue(TIMER_PACE_KEY, paceRunner ? "on" : "off");
       writeStoredValue(TIMER_HAPTICS_KEY, haptics ? "on" : "off");
       writeStoredValue(TIMER_KEEP_AWAKE_KEY, keepAwake ? "on" : "off");
       writeStoredValue("cfop-scramble-size", scrambleSize);
@@ -51,7 +53,7 @@ const [scrambleSize, setScrambleSize] = useState<"sm" | "md" | "lg">(() => {
       setSaveState("saved");
     }, 350);
     return () => window.clearTimeout(id);
-  }, [solver, sound, voice, metronome, metronomeBpm, hideRunningTime, haptics, keepAwake, dailyGoal, scrambleSize, inspection, holdMs, language]);
+  }, [solver, sound, voice, metronome, metronomeBpm, hideRunningTime, paceRunner, haptics, keepAwake, dailyGoal, scrambleSize, inspection, holdMs, language]);
 
   useEffect(() => {
     if (saveState !== "saved") return;
@@ -66,8 +68,8 @@ const [scrambleSize, setScrambleSize] = useState<"sm" | "md" | "lg">(() => {
   });
   /** Trả về hàm hoàn tác, vì đặt lại không hỏi trước. */
   const reset = () => {
-    const before = { solver, sound, voice, metronome, metronomeBpm, hideRunningTime, haptics, keepAwake, scrambleSize, inspection, holdMs, dailyGoal }; setSolver(DEFAULT_SOLVER_SETTINGS); setSound(true); setVoice(true); setMetronome(false); setMetronomeBpm(60); setHideRunningTime(false); setHaptics(true); setKeepAwake(true); setScrambleSize("md"); setInspection(true); setHoldMs(0); setDailyGoal(12);
-    return () => { setSolver(before.solver); setSound(before.sound); setVoice(before.voice); setMetronome(before.metronome); setMetronomeBpm(before.metronomeBpm); setHideRunningTime(before.hideRunningTime); setHaptics(before.haptics); setKeepAwake(before.keepAwake); setScrambleSize(before.scrambleSize); setInspection(before.inspection); setHoldMs(before.holdMs); setDailyGoal(before.dailyGoal); };
+    const before = { solver, sound, voice, metronome, metronomeBpm, hideRunningTime, paceRunner, haptics, keepAwake, scrambleSize, inspection, holdMs, dailyGoal }; setSolver(DEFAULT_SOLVER_SETTINGS); setSound(true); setVoice(true); setMetronome(false); setMetronomeBpm(60); setHideRunningTime(false); setPaceRunner(true); setHaptics(true); setKeepAwake(true); setScrambleSize("md"); setInspection(true); setHoldMs(0); setDailyGoal(12);
+    return () => { setSolver(before.solver); setSound(before.sound); setVoice(before.voice); setMetronome(before.metronome); setMetronomeBpm(before.metronomeBpm); setHideRunningTime(before.hideRunningTime); setPaceRunner(before.paceRunner); setHaptics(before.haptics); setKeepAwake(before.keepAwake); setScrambleSize(before.scrambleSize); setInspection(before.inspection); setHoldMs(before.holdMs); setDailyGoal(before.dailyGoal); };
   };
 
   return {
@@ -77,6 +79,7 @@ const [scrambleSize, setScrambleSize] = useState<"sm" | "md" | "lg">(() => {
     metronome,
     metronomeBpm,
     hideRunningTime,
+    paceRunner,
     inspection,
     holdMs,
     haptics,
@@ -95,6 +98,7 @@ const [scrambleSize, setScrambleSize] = useState<"sm" | "md" | "lg">(() => {
     setInspection,
     setHoldMs,
     setHideRunningTime,
+    setPaceRunner,
     setScrambleSize,
     setDailyGoal,
     reset,

@@ -16,6 +16,7 @@ import { readFto2LookL3tStudy, readMasteredFto2LookL3tCaseKeys, type Fto2LookL3t
 import { readStoredSolveHistory, SolveHistoryEntry, importSolveHistory, MAX_SOLVE_TOMBSTONES } from "./solveHistory";
 import { CFOP_CLOUD_APPLIED_EVENT, readCfopCloudChangeAt } from "./cloudSyncSignal";
 import { CLOUD_STATE_TARGET_BYTES, SOLVE_HISTORY_LIMIT } from "@shared/solveHistoryLimits";
+import { mergeWardrobes, parseWardrobe, readWardrobe, writeWardrobe, type Wardrobe } from "./wardrobe";
 import { mergeLayoutStores, readLayoutStore, writeLayoutStore } from "./layoutPrefs";
 import { applyUiStyle, parseUiStyleRecord, readUiStyleRecord, saveUiStyleRecord, type UiStyleRecord } from "./uiStyle";
 import { mergeSessions, normalizeSessions, readStoredSessions, writeSessions, type SolveSession } from "./solveSessions";
@@ -29,6 +30,8 @@ export type CfopCloudState = {
   layout?: Record<string, unknown>;
   /** Phong cách giao diện đã chọn; bên có mốc chọn mới hơn thắng. */
   appearance?: UiStyleRecord;
+  /** Đồ của linh vật đã mở từ lì xì và món đang mặc. */
+  wardrobe?: Wardrobe;
   lastLayer: { study: StudyState; masteredCaseKeys: string[] };
   bldProfile: BldProfile;
   bldLearningPath: BldLearningPathProgress;
@@ -113,6 +116,7 @@ export function createCfopCloudState(now = Date.now()): CfopCloudState {
     sessions: readStoredSessions(),
     layout: readLayoutStore(),
     appearance: readUiStyleRecord(),
+    wardrobe: readWardrobe(),
     lastLayer: { study: readLastLayerStudy(), masteredCaseKeys: Array.from(readMasteredCaseKeys()) },
     bldProfile: readBldProfile(),
     bldLearningPath: readBldLearningPath(),
@@ -308,6 +312,7 @@ export function mergeCfopCloudStates(local: CfopCloudState, remote: CfopCloudSta
     sessions: mergeSessions(normalizeSessions(local.sessions), normalizeSessions(remote.sessions), preferLocal),
     layout: mergeLayout(local.layout, remote.layout, preferLocal),
     appearance: mergeAppearance(local.appearance, remote.appearance, preferLocal),
+    wardrobe: mergeWardrobes(local.wardrobe, remote.wardrobe, preferLocal),
     lastLayer: mergeLastLayer(local.lastLayer, remote.lastLayer, preferLocal),
     bldProfile: mergeBldProfile(local.bldProfile, remote.bldProfile, preferLocal),
     bldLearningPath: {
@@ -345,6 +350,7 @@ export function applyCfopCloudState(state: CfopCloudState) {
       applyUiStyle(appearance.style);
     }
   }
+  if (state.wardrobe) writeWardrobe(mergeWardrobes(readWardrobe(), parseWardrobe(state.wardrobe), false));
   writeLastLayerStudy(state.lastLayer.study);
   writeMasteredCaseKeys(new Set(state.lastLayer.masteredCaseKeys));
   writeBldProfile(state.bldProfile);
