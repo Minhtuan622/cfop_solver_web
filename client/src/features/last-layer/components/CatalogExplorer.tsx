@@ -26,7 +26,7 @@ import { CatalogFocusPanel } from "./CatalogFocusPanel";
 import { CatalogGroupGrid } from "./CatalogGroupGrid";
 import { CatalogPreviewDialog } from "./CatalogPreviewDialog";
 import { useCatalogPagePicker, useCatalogSearch } from "./CatalogPageContext";
-import { matchesCaseQuery } from "../lib/matchesCaseQuery";
+import { caseQueryRank, matchesCaseQuery } from "../lib/matchesCaseQuery";
 
 export type {
   CatalogExplorerCase,
@@ -205,7 +205,6 @@ export function CatalogExplorer({
 
   // Gõ tìm thì hiện luôn case khớp, không bắt mở từng nhóm. Tên trùng khớp đứng đầu.
   const searching = !openGroup && needle !== "";
-  const isExact = (item: CatalogExplorerCase) => (item.name ?? item.id).toLowerCase() === needle;
   const searchMatches = searching
     ? catalog
         .filter(
@@ -215,7 +214,7 @@ export function CatalogExplorer({
             matchesQuery(item) &&
             (!onlyUnmastered || isUnmastered(item))
         )
-        .sort((a, b) => Number(isExact(b)) - Number(isExact(a)))
+        .sort((a, b) => caseQueryRank(a, needle) - caseQueryRank(b, needle))
     : [];
   const listedCases = searching ? searchMatches.slice(0, SEARCH_RESULT_LIMIT) : openGroupCases;
 
@@ -293,7 +292,7 @@ export function CatalogExplorer({
             >
               {(familyOptions ?? DEFAULT_FAMILY_OPTIONS).map(option => (
                 <option key={option.value} value={option.value}>
-                  {option.label}
+                  {option.value === "all" ? t("study.allFamilies") : option.label}
                 </option>
               ))}
             </Select>

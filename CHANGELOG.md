@@ -972,3 +972,8 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 ## Đợt 208 (24/12)
 
 - Rubik ảo trên điện thoại: chưa xoay nước nào thì ngay dưới tên có dòng "Vuốt miếng dán để xoay" (trước chỉ ghi "0 nước", người mới không biết vuốt được lên khối). Chế độ Giải có giờ bỏ lời nhắc đè lên khối, vì nút "Scramble & bắt đầu" nằm ngay dưới.
+
+## Đợt 211 (24/12)
+
+- Thư viện: gõ "f2l 3" nay ra F2L 03 đầu tiên (trước chỉ thấy F2L 30, 31...); gõ "sune" thì OLL Sune đứng trước OLL Sune fish.
+- Thư viện: ô lọc bộ trong "Bộ lọc" ghi "Tất cả bộ" thay cho chữ "ALL"; nút "Xem lại" trong cửa sổ công thức đổi thành "Chạy công thức" để khỏi nhầm với ôn lại.
