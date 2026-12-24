@@ -1,11 +1,11 @@
+import { WcaLoadError } from "@/features/wca/components/WcaLoadError";
 import { RegulationsSearch } from "./RegulationsSearch";
 import { useMemo, useState } from "react";
 import { Input } from "@/components/ui/FormControls";
 import { ChevronRight, ExternalLink, PersonCircle, Search } from "@/components/ui/Icon";
 import { Select } from "@/components/ui/Select";
-import { EmptyState, SkeletonList, StatusFeedback } from "@/components/ui/StudioUI";
+import { EmptyState, SkeletonList } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { errorMessage } from "@/lib/apiError";
 import { useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
 import { flagEmoji } from "../lib/wcaCalendar";
@@ -56,9 +56,7 @@ export function CommunityPanel() {
   if (query.isLoading) return <SkeletonList rows={5} label={t("wcax.loading")} />;
   if (query.isError)
     return (
-      <StatusFeedback tone="danger" title={t("wcax.failed")} onRetry={() => void query.refetch()}>
-        {errorMessage(query.error, t)}
-      </StatusFeedback>
+      <WcaLoadError error={query.error} onRetry={() => void query.refetch()} />
     );
   return (
     <div>

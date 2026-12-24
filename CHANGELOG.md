@@ -991,6 +991,21 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 
 ## Đợt 212 (24/12)
 
+- Phòng thi trên điện thoại: mã phòng không còn hiện trong danh sách "Phòng của bạn" (lỗi nhãn chung khiến class `hidden` không ăn), nên tên phòng và thể thức hiện đủ.
+- Chủ phòng chưa nộp lượt của mình thì chưa thấy nút "Lượt tiếp" ở đầu trang, tránh bấm nhầm làm cả phòng mất lượt.
+- Nộp xong chỉ còn một thẻ "Đã nộp", bỏ dòng "Đã nộp kết quả." lặp lại phía dưới.
+- Lịch giải trên điện thoại: thẻ giải đang diễn ra bỏ nút "Chi tiết giải" (chạm cả thẻ đã mở chi tiết), có mũi tên như các thẻ khác.
+- Bảng xếp hạng WCA: phần tóm tắt bộ lọc là một dòng chữ, không còn trông như hàng nút bấm.
+- Hồ sơ WCA không tồn tại thì chỉ báo không tìm thấy, không mời "Thử lại".
+- Thử thách ngày: "Bạn nhanh hơn …" và khoảng cách tới người đứng đầu nằm ngay đầu bảng xếp hạng.
+
+## Đợt 213 (24/12)
+
+- Trang giải WCA đang diễn ra: lịch thi gập các ngày đã qua, hôm nay nằm ngay đầu.
+- Thông báo: chưa có gì thì chỉ còn một dòng, sheet "Thêm" trên điện thoại không còn bị hai khối trống đẩy menu xuống.
+
+## Đợt 214 (24/12)
+
 - Bấm giờ trên điện thoại: đang dùng phiên tự tạo thì tên phiên hiện cạnh tên khối (ví dụ "3×3×3 · Buổi tối"), để biết lượt giải đang được ghi vào đâu.
 - Chi tiết Ao5/Ao12: "Best bị loại", "Worst bị loại" đổi thành "Tốt nhất, không tính", "Tệ nhất, không tính"; câu dự đoán lượt sau viết lại cho dễ hiểu; số nước ghi "nước" thay cho "moves".
 - Hộp sửa lượt: nút "Lưu lời giải" đổi thành "Lưu thay đổi" vì nó lưu cả thời gian và phạt.

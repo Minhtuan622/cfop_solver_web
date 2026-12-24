@@ -40,6 +40,7 @@ export const alertsWords: Dictionary = {
     "Chưa có thông báo nào khớp cài đặt của bạn. Kỷ lục thế giới luôn được gửi.",
     "Nothing matches your settings yet. World records are always included.",
   ],
+  "alerts.none": ["Chưa có thông báo nào.", "No notifications yet."],
   "alerts.loading": ["Đang tải thông báo…", "Loading notifications…"],
   "alerts.failed": ["Chưa tải được thông báo. Sẽ thử lại sau.", "Could not load notifications. Will retry soon."],
   "alerts.settingsOpen": ["Cài đặt thông báo", "Notification settings"],

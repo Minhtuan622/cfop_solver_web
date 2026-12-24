@@ -115,7 +115,7 @@ describe("the WCA competition calendar", () => {
     expect(screen.getByText(/Chưa có giải WCA phù hợp/)).toBeInTheDocument();
   });
 
-  it("pins competitions running today on top with live results and details", () => {
+  it("pins competitions running today on top; the card itself opens the details", () => {
     const today = toIsoDate(new Date());
     mocks.competitions.data = [competition({ id: "Live2026", name: "Live Open", startDate: today, endDate: today })];
 
@@ -123,7 +123,7 @@ describe("the WCA competition calendar", () => {
 
     expect(screen.getByRole("heading", { name: "Đang diễn ra" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Kết quả trực tiếp" })).toHaveAttribute("href", "/wca/live/Live2026");
-    expect(screen.getByRole("link", { name: "Chi tiết giải" })).toHaveAttribute("href", "/wca/competitions/Live2026");
+    expect(screen.getByRole("link", { name: "Live Open" })).toHaveAttribute("href", "/wca/competitions/Live2026");
     expect(screen.queryByRole("heading", { name: "Các giải sắp diễn ra" })).toBeNull();
   });
 });

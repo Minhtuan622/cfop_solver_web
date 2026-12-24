@@ -1,10 +1,10 @@
+import { WcaLoadError } from "@/features/wca/components/WcaLoadError";
 import { useMemo } from "react";
 import { useRoute } from "wouter";
 import { PageOptions, type PageLayoutOptions } from "@/components/common/PageOptions";
 import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
-import { SkeletonList, StatusFeedback, pageContainerClass } from "@/components/ui/StudioUI";
+import { SkeletonList, pageContainerClass } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { errorMessage } from "@/lib/apiError";
 import { useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
 import { COMPETITION_SECTIONS, CompetitionExplorer, type CompetitionSection } from "@/features/wca/components/CompetitionExplorer";
@@ -71,9 +71,7 @@ export default function WcaCompetitionPage() {
       </div>
       {query.isLoading ? <SkeletonList rows={4} label={t("wcax.loading")} /> : null}
       {query.isError ? (
-        <StatusFeedback tone="danger" title={t("wcax.failed")} onRetry={() => void query.refetch()}>
-          {errorMessage(query.error, t)}
-        </StatusFeedback>
+        <WcaLoadError error={query.error} onRetry={() => void query.refetch()} />
       ) : null}
       {info ? (
         <>

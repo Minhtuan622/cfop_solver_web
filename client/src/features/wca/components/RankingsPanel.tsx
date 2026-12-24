@@ -1,10 +1,10 @@
+import { WcaLoadError } from "@/features/wca/components/WcaLoadError";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/Button";
 import { PersonCircle } from "@/components/ui/Icon";
-import { EmptyState, SkeletonList, StatusFeedback } from "@/components/ui/StudioUI";
+import { EmptyState, SkeletonList } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { errorMessage } from "@/lib/apiError";
 import { useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
 import { wcaEventName } from "@/lib/wcaEvents";
@@ -42,9 +42,7 @@ function Pending({ error, onRetry, query }: { error?: unknown; onRetry?: () => v
   if (query) return <EmptyState title={t("wcax.filter.noMatch", { query })} />;
   if (error)
     return (
-      <StatusFeedback tone="danger" title={t("wcax.failed")} onRetry={onRetry}>
-        {errorMessage(error, t)}
-      </StatusFeedback>
+      <WcaLoadError error={error} onRetry={onRetry} />
     );
   return <EmptyState title={t("wcax.rank.pending")} description={t("wcax.rank.pendingHint")} />;
 }
@@ -282,9 +280,7 @@ function GlobalPeopleSearch({ query }: { query: string }) {
       </h3>
       {search.isLoading ? <SkeletonList rows={2} label={t("wcax.loading")} /> : null}
       {search.isError ? (
-        <StatusFeedback tone="danger" title={t("wcax.failed")} onRetry={() => void search.refetch()}>
-          {errorMessage(search.error, t)}
-        </StatusFeedback>
+        <WcaLoadError error={search.error} onRetry={() => void search.refetch()} />
       ) : null}
       {search.data && people.length === 0 ? <EmptyState compact title={t("wcax.search.empty")} /> : null}
       {people.length > 0 ? (

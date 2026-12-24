@@ -1,6 +1,6 @@
-import { SkeletonList, StatusFeedback } from "@/components/ui/StudioUI";
+import { WcaLoadError } from "@/features/wca/components/WcaLoadError";
+import { SkeletonList } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { errorMessage } from "@/lib/apiError";
 import { useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
 import { RoundsTable } from "./MyCompetitionDetail";
@@ -14,9 +14,7 @@ export function RoundsView({ competitionId }: { competitionId: string }) {
   if (query.isLoading) return <SkeletonList rows={4} label={t("wcax.loading")} />;
   if (query.isError)
     return (
-      <StatusFeedback tone="danger" title={t("wcax.failed")} onRetry={() => void query.refetch()}>
-        {errorMessage(query.error, t)}
-      </StatusFeedback>
+      <WcaLoadError error={query.error} onRetry={() => void query.refetch()} />
     );
   if (!query.data || query.data.length === 0) return <EmptyState compact title={t("wcax.rounds.empty")} />;
   return (

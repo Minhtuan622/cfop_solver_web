@@ -1,12 +1,12 @@
+import { WcaLoadError } from "@/features/wca/components/WcaLoadError";
 import { formatNumber } from "@/lib/locale";
 import { useState } from "react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/Button";
 import { usePhoneRows } from "../lib/usePhoneRows";
 import { Select } from "@/components/ui/Select";
-import { SkeletonList, StatusFeedback } from "@/components/ui/StudioUI";
+import { SkeletonList } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { errorMessage } from "@/lib/apiError";
 import { useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
 import { wcaEventName } from "@/lib/wcaEvents";
@@ -60,9 +60,7 @@ export function PsychSheetView({
       </Select>
       {query.isLoading ? <SkeletonList rows={4} label={t("wcax.loading")} /> : null}
       {query.isError && !query.data ? (
-        <StatusFeedback tone="danger" title={t("wcax.failed")} onRetry={() => void query.refetch()}>
-          {errorMessage(query.error, t)}
-        </StatusFeedback>
+        <WcaLoadError error={query.error} onRetry={() => void query.refetch()} />
       ) : null}
       {query.data && rows.length === 0 ? <EmptyState compact title={t("wcax.psych.empty")} /> : null}
       {mine ? (
