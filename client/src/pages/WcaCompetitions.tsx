@@ -1,3 +1,4 @@
+import { useSearch } from "wouter";
 import { ViewPicker, viewGroup } from "@/components/common/ViewPicker";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -60,9 +61,9 @@ export default function WcaCompetitions() {
     }
   };
   const [query, setQuery] = useState("");
-  const [tab, setTab] = useState<Tab>(() => tabFromSearch(window.location.search));
+  // Đọc thẳng từ địa chỉ để chọn mục trên menu khi đang ở trang này cũng đổi theo.
+  const tab = tabFromSearch(useSearch());
   const chooseTab = (next: Tab) => {
-    setTab(next);
     const url = new URL(window.location.href);
     if (next === "calendar") url.searchParams.delete("tab");
     else url.searchParams.set("tab", next);

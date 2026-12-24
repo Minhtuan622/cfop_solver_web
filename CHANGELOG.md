@@ -1032,6 +1032,18 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Điện thoại: trong Tùy chọn của Ôn tập, mỗi bộ (3×3×3 · 3-Style BLD, 2×2…) là một dòng, bấm là vào luyện luôn, kể cả khi đang ở phần Luyện.
 - Ôn tập "Theo bộ": thẻ luyện có nút "Chọn trường hợp", mở bảng hình để chọn nhóm rồi bấm một trường hợp là luyện ngay, không phải cuộn xuống danh mục.
 
+## Đợt 215 (24/12): hồ sơ người khác, tin nhắn, đăng ký
+
+- Trang cá nhân ở Cộng đồng: nhãn các con số không còn bị cắt "…" trên điện thoại hẹp.
+- Tin nhắn trống: thêm nút "Xem bạn bè" đúng như câu hướng dẫn.
+- Hộp tạo tài khoản: câu giới thiệu không còn mở đầu bằng "Đăng nhập để...".
+
+## Đợt 216 (24/12): mọi trang trong vài lần chạm
+
+- Điện thoại, mục "Thêm": các trang xếp thành ô nên mở ra là thấy, tới trang nào cũng 2 lần chạm; thông báo (khi không có tin mới), ngôn ngữ và giao diện nằm dưới.
+- Lịch giải, Bảng xếp hạng WCA, Luật & đội ngũ vào thẳng menu (điện thoại và máy tính), trước đó phải vào Giải WCA rồi mở Tùy chọn.
+- Cài đặt trên điện thoại và máy tính bảng: các nhóm xếp liền nhau, không còn menu chọn nhóm.
+
 - Thử thách ngày: khi mới chơi vài ngày, cột trong biểu đồ 14 ngày không còn phình ra chiếm hết chiều ngang.
 - Phòng thi: tạo phòng không cần đặt tên, để trống thì lấy "Phòng của <tên bạn>".
 - Bảng xếp hạng WCA trên điện thoại: bốn ô châu lục, quốc gia, nội dung, loại nằm ngay trên bảng, đổi chỉ còn hai lần chạm.
