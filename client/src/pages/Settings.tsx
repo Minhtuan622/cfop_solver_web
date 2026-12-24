@@ -8,7 +8,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { useTRPC } from "@/lib/trpc";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { Button } from "@/components/ui/Button";
+import { Button, buttonClass } from "@/components/ui/Button";
 import {
   AppearanceSettingsGroup,
   PrivacySettingsGroup,
@@ -125,6 +125,7 @@ export default function Settings() {
                 <div className="flex flex-col gap-6">
                   <AccountIdentitiesCard />
                   <AccountSessionsCard />
+                  <Link href="/profile?action=password" className={buttonClass("soft")}>{t("profile.changePassword")}</Link>
                 </div>
               ) : null}
             </div>
