@@ -6,12 +6,12 @@
 import { readStoredValue, writeStoredValue } from "./browserStorage";
 import type { ThemeMode } from "./colorScale";
 
-export const UI_STYLES = ["paper", "clean", "neon", "candy", "stackmat", "brutal", "sketch", "pixel", "blueprint", "editorial", "clay", "glass", "ios", "android", "win11", "macos", "winxp", "win95"] as const;
+export const UI_STYLES = ["paper", "clean", "neon", "candy", "stackmat", "brutal", "sketch", "pixel", "blueprint", "editorial", "clay", "glass", "ios", "android", "win11", "macos", "winxp", "win95", "ubuntu", "kde"] as const;
 export type UiStyle = (typeof UI_STYLES)[number];
 export type StyledUiStyle = Exclude<UiStyle, "paper">;
 
 /** Các phong cách mô phỏng hệ điều hành, Cài đặt xếp thành nhóm riêng cho đỡ chật. */
-export const OS_UI_STYLES: readonly UiStyle[] = ["ios", "android", "win11", "macos", "winxp", "win95"];
+export const OS_UI_STYLES: readonly UiStyle[] = ["ios", "android", "win11", "macos", "winxp", "win95", "ubuntu", "kde"];
 
 export const UI_STYLE_STORAGE_KEY = "cfop-ui-style";
 
@@ -59,6 +59,8 @@ const FONT_LOADERS: Record<StyledUiStyle, () => Promise<unknown>> = {
   macos: () => import("@fontsource-variable/inter/wght.css"),
   winxp: () => import("@fontsource-variable/arimo/wght.css"),
   win95: () => import("@fontsource-variable/arimo/wght.css"),
+  ubuntu: () => import("@fontsource-variable/nunito/wght.css"),
+  kde: () => import("@fontsource-variable/noto-sans/wght.css"),
 };
 
 export function applyUiStyleFonts(style: UiStyle): void {
@@ -157,5 +159,13 @@ export const STYLE_PALETTES: Record<StyledUiStyle, Record<ThemeMode, StylePalett
   win95: {
     light: palette("#000080", "#004f4f", "#c0c0c0", "#d6d3ce", "#c8c5bf", "#b9b6b0", "#c6c3bd"),
     dark: palette("#a9c6ff", "#7fe0d0", "#262626", "#353535", "#404040", "#4a4a4a", "#454545"),
+  },
+  ubuntu: {
+    light: palette("#ad3c0c", "#77216f", "#f6f5f4", "#ffffff", "#ebe9e7", "#deddda", "#f0eeec"),
+    dark: palette("#ff9a70", "#e6abdd", "#2b0f24", "#38202f", "#472d3e", "#573a4d", "#4a2e40"),
+  },
+  kde: {
+    light: palette("#09628f", "#6c3fa0", "#eff0f1", "#fcfcfc", "#e3e5e7", "#d5d8db", "#e8eaec"),
+    dark: palette("#6ccaf5", "#cbaaf2", "#1b1e20", "#2a2e32", "#31363b", "#3d4349", "#383e44"),
   },
 };

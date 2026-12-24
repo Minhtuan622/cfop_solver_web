@@ -194,6 +194,8 @@ export const settingsWords: Dictionary = {
   "settings.style.macos": ["macOS", "macOS"],
   "settings.style.winxp": ["Windows XP", "Windows XP"],
   "settings.style.win95": ["Windows 95", "Windows 95"],
+  "settings.style.ubuntu": ["Ubuntu", "Ubuntu"],
+  "settings.style.kde": ["KDE Plasma", "KDE Plasma"],
   "settings.styleGroup": ["Nhóm phong cách", "Style group"],
   "settings.styleGroup.creative": ["Sáng tạo", "Creative"],
   "settings.styleGroup.os": ["Hệ điều hành", "Operating systems"],

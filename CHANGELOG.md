@@ -1078,3 +1078,7 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 
 - Cài đặt, mục Giao diện, phần Phong cách chia hai nhóm "Sáng tạo" và "Hệ điều hành".
 - Nhóm Hệ điều hành có iOS, Android, Windows 11, macOS, Windows XP và Windows 95, mỗi kiểu có nút, ô, thanh điều hướng và khung cửa sổ riêng.
+
+## Phong cách Linux (24/12)
+
+- Nhóm "Hệ điều hành" trong Cài đặt, mục Giao diện có thêm Ubuntu và KDE Plasma.

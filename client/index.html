@@ -18,7 +18,7 @@
           // Phong cách giao diện (khác giấy ấm) cũng đặt trước khi vẽ để không nháy.
           try {
             var chosen = JSON.parse(window.localStorage.getItem("cfop-ui-style") || "null");
-            if (chosen && /^(clean|neon|candy|stackmat|brutal|sketch|pixel|blueprint|editorial|clay|glass|ios|android|win11|macos|winxp|win95)$/.test(chosen.style)) {
+            if (chosen && /^(clean|neon|candy|stackmat|brutal|sketch|pixel|blueprint|editorial|clay|glass|ios|android|win11|macos|winxp|win95|ubuntu|kde)$/.test(chosen.style)) {
               document.documentElement.dataset.style = chosen.style;
             }
           } catch (styleError) {}
