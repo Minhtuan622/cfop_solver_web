@@ -117,6 +117,15 @@ export default function Profile() {
   const search = useSearch();
   const [, navigate] = useLocation();
   const resetToken = new URLSearchParams(search).get("reset");
+  // Cài đặt mở /profile?action=password để đổi mật khẩu ngay, khỏi phải tìm trong nút Tùy chọn.
+  const wantsPassword = new URLSearchParams(search).get("action") === "password";
+  useEffect(() => {
+    if (!wantsPassword || !account) return;
+    setError("");
+    setMessage("");
+    setPasswordOpen(true);
+    navigate("/profile", { replace: true });
+  }, [wantsPassword, account, navigate]);
   // Trang Hồ sơ cũng là trang cá nhân trong Cộng đồng: số người theo dõi, bạn bè và bài viết của mình nằm ở đây.
   const socialQuery = useQuery(trpc.social.profile.queryOptions({ accountId: account?.id ?? 0 }, {
     enabled: Boolean(account),
