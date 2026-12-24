@@ -790,7 +790,7 @@ export default function Home() {
                 : t("home.solutionReady")
               : solutionSubtitle
           }
-          eyebrow={`${t("guide.step")} · ${String(cursor).padStart(2, "0")} / ${String(followTotal).padStart(2, "0")}`}
+          eyebrow={`${t("guide.moveCounter")} · ${String(cursor).padStart(2, "0")} / ${String(followTotal).padStart(2, "0")}`}
           move={usesPuzzleEngine ? (puzzleMoves[cursor - 1] ?? "—") : solutionMove}
           moveLabel={t("guide.move")}
           turnCount={followTotal}
@@ -1065,7 +1065,7 @@ export default function Home() {
                     ? "3-STYLE · GHI NHỚ"
                     : "3-STYLE · MEMO"
                   : hasResult
-                    ? `${t("guide.step")} · ${String(cursor).padStart(2, "0")} / ${String(totalMoves).padStart(2, "0")}`
+                    ? `${t("guide.moveCounter")} · ${String(cursor).padStart(2, "0")} / ${String(totalMoves).padStart(2, "0")}`
                     : undefined
               }
               move={solutionMove}

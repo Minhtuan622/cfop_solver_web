@@ -184,7 +184,7 @@ export function SolveAnalysisDialog({
                   hideViewSwitch
                   title={currentPhase ? currentPhase.phase : t("analysis.start")}
                   subtitle={t("analysis.rhythmNote")}
-                  eyebrow={`${t("guide.step")} · ${String(cursor).padStart(2, "0")} / ${String(moves.length).padStart(2, "0")}`}
+                  eyebrow={`${t("guide.moveCounter")} · ${String(cursor).padStart(2, "0")} / ${String(moves.length).padStart(2, "0")}`}
                   move={stepMove}
                   moveLabel={t("guide.step")}
                   turnCount={moves.length}
