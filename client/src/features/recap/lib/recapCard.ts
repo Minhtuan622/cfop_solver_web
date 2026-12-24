@@ -58,10 +58,12 @@ export async function renderRecapCard(card: RecapCard): Promise<Blob> {
   card.stats.forEach((stat, index) => {
     const x = 60 + (index % 2) * 495;
     const y = top + Math.floor(index / 2) * cellHeight;
+    // Ô lẻ cuối cùng chiếm cả hàng cho khỏi hụt một góc.
+    const width = index === card.stats.length - 1 && index % 2 === 0 ? 960 : 465;
     context.fillStyle = palette.row;
-    context.fillRect(x, y, 465, cellHeight - 20);
-    write(stat.value, x + 232, y + (cellHeight - 20) * 0.55, 800, 68, palette.ink, 425);
-    write(stat.label, x + 232, y + (cellHeight - 20) * 0.85, 600, 30, palette.muted, 425);
+    context.fillRect(x, y, width, cellHeight - 20);
+    write(stat.value, x + width / 2, y + (cellHeight - 20) * 0.55, 800, 68, palette.ink, width - 40);
+    write(stat.label, x + width / 2, y + (cellHeight - 20) * 0.85, 600, 30, palette.muted, width - 40);
   });
   write(card.site, WIDTH / 2, HEIGHT - 45, 700, 36, palette.accentInk, WIDTH - 120);
   return new Promise((resolve, reject) => canvas.toBlob(blob => (blob ? resolve(blob) : reject(new Error("canvas"))), "image/png"));
