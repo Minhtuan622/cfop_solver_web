@@ -1,3 +1,4 @@
+import { useMediaQuery } from "@/lib/useMediaQuery";
 import { ScrambleMoves } from "@/components/common/ScrambleMoves";
 import { formatNumber, localeOf } from "@/lib/locale";
 import { cn } from "@/lib/utils";
@@ -288,6 +289,9 @@ export default function TimerLab() {
   const eventLabel = timerEventLabel(eventId, language);
   const eventSessions = useMemo(() => sessionsForEvent(allSessions, eventId), [allSessions, eventId]);
   const activeSessionId = eventSessions.some(session => session.id === sessionId) ? sessionId : DEFAULT_SESSION_ID;
+  // Điện thoại ẩn ô chọn phiên, nên tên phiên đang dùng đi kèm tên khối để biết lượt giải vào đâu.
+  const sessionSelectHidden = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
+  const activeSessionName = eventSessions.find(session => session.id === activeSessionId && session.id !== DEFAULT_SESSION_ID)?.name;
   const eventEntries = useMemo(
     () => filterBySession(filterTimerEventEntries(entries, eventId), activeSessionId, eventSessions),
     [entries, eventId, activeSessionId, eventSessions]
@@ -994,6 +998,7 @@ export default function TimerLab() {
                     {TIMER_EVENTS.map(event => (
                       <option key={event.id} value={event.id}>
                         {timerEventLabel(event.id, language)}
+                        {sessionSelectHidden && activeSessionName && event.id === eventId ? ` · ${activeSessionName}` : null}
                       </option>
                     ))}
                   </Select>

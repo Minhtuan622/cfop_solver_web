@@ -6,6 +6,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { ChartLegend } from "./ChartLegend";
 import { progressSeries } from "../lib/timerAnalysis";
 import { formatSolveTime, type SolveHistoryEntry } from "@/lib/solveHistory";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -37,6 +38,7 @@ export function EventProgressCard({
           </span>
         </div>
         {entries.length ? (
+          <>
           <div className="h-72 mt-4">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={progress}>
@@ -85,6 +87,14 @@ export function EventProgressCard({
               </LineChart>
             </ResponsiveContainer>
           </div>
+          <ChartLegend
+            items={[
+              { label: "Single", color: "var(--chart-6)" },
+              ...(progress.some(point => point.ao5 != null) ? [{ label: "Ao5", color: "var(--chart-1)" }] : []),
+              ...(progress.some(point => point.ao12 != null) ? [{ label: "Ao12", color: "var(--chart-2)" }] : []),
+            ]}
+          />
+          </>
         ) : (
           <div className="rounded-panel px-4 py-3 text-sm bg-info-soft text-ink mt-4 mb-0">
             {t("timer.firstSolveHint", { event: eventLabel })}
