@@ -152,6 +152,7 @@ export function RelayTimer({ relayId, onSelect }: { relayId: RelayId; onSelect: 
             key={item}
             type="button"
             size="sm"
+            className="px-3"
             variant={index === puzzle ? "selected" : "soft"}
             aria-pressed={index === puzzle}
             onClick={event => {
@@ -160,7 +161,8 @@ export function RelayTimer({ relayId, onSelect }: { relayId: RelayId; onSelect: 
               setPuzzle(index);
             }}
           >
-            {timerEventLabel(item, language)}
+            {/* Gọi ngắn như dân cube (2×2, 3×3) để sáu khối vẫn gọn trên điện thoại. */}
+            {timerEventLabel(item, language).slice(0, 3)}
           </Button>
         ))}
       </div>

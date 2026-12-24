@@ -49,6 +49,7 @@ for (const [device, options] of [["dien-thoai", phone], ["may-tinh", desktop]]) 
       entry.scrambles = [];
       for (let index = 0; index < entry.chips.length; index++) {
         await chips.nth(index).click();
+        await page.waitForTimeout(500);
         entry.scrambles.push((await measure(page)).scramble);
       }
       await shot(page, `${name}-khoi-cuoi`);

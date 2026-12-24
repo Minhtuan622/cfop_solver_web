@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ScrambleMoves } from "@/components/common/ScrambleMoves";
 import { Button } from "@/components/ui/Button";
+import { Trash2 } from "@/components/ui/Icon";
 import { EmptyState } from "@/components/ui/StudioFeedback";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { formatTime, localeOf } from "@/lib/locale";
@@ -19,7 +20,10 @@ export function RelayActions({
   result,
   onPenalty,
   onDelete,
+  compact = false,
 }: {
+  /** Trong danh sách: nút xoá chỉ còn biểu tượng để mỗi lượt gọn một hàng. */
+  compact?: boolean;
   result: RelayResult;
   onPenalty: (result: RelayResult, penalty: Exclude<RelayPenalty, "none">) => void;
   onDelete: (result: RelayResult) => void;
@@ -39,8 +43,15 @@ export function RelayActions({
           {penalty}
         </Button>
       ))}
-      <Button type="button" size="sm" variant="ghost" className="text-danger" onClick={() => onDelete(result)}>
-        {t("timer.last.delete")}
+      <Button
+        type="button"
+        size="sm"
+        variant="ghost"
+        className="text-danger"
+        aria-label={t("timer.last.delete")}
+        onClick={() => onDelete(result)}
+      >
+        {compact ? <Trash2 aria-hidden="true" /> : t("timer.last.delete")}
       </Button>
     </div>
   );
@@ -75,7 +86,7 @@ export function RelayResultList({
                   type="button"
                   aria-expanded={openId === result.id}
                   onClick={() => setOpenId(openId === result.id ? null : result.id)}
-                  className="flex min-h-11 min-w-0 items-baseline gap-2 rounded-panel text-left"
+                  className="flex min-h-11 min-w-0 flex-col justify-center rounded-panel text-left"
                 >
                   <strong className={cn("font-display text-xl tabular-nums", result.penalty === "DNF" ? "text-danger" : "text-ink")}>
                     {relayResultLabel(result)}
@@ -84,7 +95,7 @@ export function RelayResultList({
                     {formatTime(result.createdAt, localeOf(language), { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}
                   </small>
                 </button>
-                <RelayActions result={result} onPenalty={onPenalty} onDelete={onDelete} />
+                <RelayActions compact result={result} onPenalty={onPenalty} onDelete={onDelete} />
               </div>
               {openId === result.id ? (
                 <dl className="m-0 mt-2 flex flex-col gap-2">
