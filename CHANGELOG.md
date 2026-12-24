@@ -1032,9 +1032,23 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Điện thoại: trong Tùy chọn của Ôn tập, mỗi bộ (3×3×3 · 3-Style BLD, 2×2…) là một dòng, bấm là vào luyện luôn, kể cả khi đang ở phần Luyện.
 - Ôn tập "Theo bộ": thẻ luyện có nút "Chọn trường hợp", mở bảng hình để chọn nhóm rồi bấm một trường hợp là luyện ngay, không phải cuộn xuống danh mục.
 
-## Đợt 216 (24/12)
+## Đợt 215 (24/12): hồ sơ người khác, tin nhắn, đăng ký
+
+- Trang cá nhân ở Cộng đồng: nhãn các con số không còn bị cắt "…" trên điện thoại hẹp.
+- Tin nhắn trống: thêm nút "Xem bạn bè" đúng như câu hướng dẫn.
+- Hộp tạo tài khoản: câu giới thiệu không còn mở đầu bằng "Đăng nhập để...".
+
+## Đợt 216 (24/12): mọi trang trong vài lần chạm
+
+- Điện thoại, mục "Thêm": các trang xếp thành ô nên mở ra là thấy, tới trang nào cũng 2 lần chạm; thông báo (khi không có tin mới), ngôn ngữ và giao diện nằm dưới.
+- Lịch giải, Bảng xếp hạng WCA, Luật & đội ngũ vào thẳng menu (điện thoại và máy tính), trước đó phải vào Giải WCA rồi mở Tùy chọn.
+- Cài đặt trên điện thoại và máy tính bảng: các nhóm xếp liền nhau, không còn menu chọn nhóm.
+
+## Đợt 224 (24/12)
 
 - Bấm giờ trên điện thoại: mở "Tùy chọn" là thấy ngay lượt vừa giải với nút +2, DNF, Xóa lượt. Trước phải qua "Lượt gần đây" rồi mở menu của lượt (4 lần chạm, nay còn 2).
 - Bấm giờ: "Tùy chọn" có thêm "Cài đặt đồng hồ", mở thẳng đúng nhóm (trước phải ra Cài đặt rồi tự chọn nhóm Bấm giờ).
 - Bấm giờ trên điện thoại: trong "Tùy chọn", phiên, kiểu luyện (OLL, PLL...) và mục tiêu ngày là ô chạm thẳng thay cho danh sách xổ; có hàng "Phiên mới" tạo phiên một chạm.
 - Rubik ảo: thêm nút "Hoa văn" cạnh nút đặt lại, mở mẫu chỉ còn hai chạm.
+- Luyện ghi nhớ BLD: trong "Tùy chọn" của Bấm giờ (khối 3×3 và 3×3 BLD) có lối mở thẳng tới phần luyện, chỉ còn hai chạm thay vì đi qua Ôn tập, Thư viện, chọn bộ rồi cuộn.
+- Trang Giải, màn làm theo: bộ đếm trên khối 3D ghi "Nước · 00 / 39" thay cho "Bước", để không lẫn với "Bước 1 / 6" của các giai đoạn bên cạnh.

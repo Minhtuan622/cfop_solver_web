@@ -5,6 +5,7 @@ import { Check, RotateCcw } from "@/components/ui/Icon";
 import { PageSplit, pageContainerClass } from "@/components/ui/StudioUI";
 import { AccountIdentitiesCard, AccountSessionsCard } from "@/features/profile";
 import { useQuery } from "@tanstack/react-query";
+import { useMediaQuery } from "@/lib/useMediaQuery";
 import { useTRPC } from "@/lib/trpc";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Button } from "@/components/ui/Button";
@@ -29,6 +30,8 @@ export default function Settings() {
   const [activeGroup, setActiveGroup] = useState<SettingsGroupId>(
     () => SETTINGS_GROUPS.find(group => group.id === linkedGroup)?.id ?? DEFAULT_SETTINGS_GROUP
   );
+  // Màn hẹp: mọi nhóm xếp liền nhau, khỏi phải mở menu rồi chọn nhóm mới thấy được lựa chọn cần đổi.
+  const stacked = useMediaQuery("(max-width: 1023px)");
   const state = useSettingsState();
   const trpc = useTRPC();
   const { data: signedInAccount } = useQuery(trpc.cfopAccount.me.queryOptions(undefined, {
@@ -62,23 +65,25 @@ export default function Settings() {
           </span>
         }
         side={
-          <SettingsGroupTabs
-            groups={groups}
-            activeId={activeGroup}
-            onSelect={setActiveGroup}
-            label={t("settings.groups")}
-          />
+          stacked ? null : (
+            <SettingsGroupTabs
+              groups={groups}
+              activeId={activeGroup}
+              onSelect={setActiveGroup}
+              label={t("settings.groups")}
+            />
+          )
         }
       >
       <div className="flex flex-col gap-6">
-        <div>
+        <div className="flex flex-col gap-4 lg:gap-0">
           {groups.map(group => (
             <div
               key={group.id}
               role="tabpanel"
               id={`settings-panel-${group.id}`}
               aria-labelledby={`settings-tab-${group.id}`}
-              hidden={group.id !== activeGroup}
+              hidden={!stacked && group.id !== activeGroup}
             >
               {group.id === "solver" ? (
                 <SolverSettingsGroup
@@ -128,7 +133,7 @@ export default function Settings() {
             </div>
           ))}
           <div className="mt-6 flex flex-wrap items-center justify-center gap-x-2 lg:justify-start">
-          {activeGroup !== "account" && activeGroup !== "privacy" ? (<>
+          {stacked || (activeGroup !== "account" && activeGroup !== "privacy") ? (<>
           <Button
             variant="link"
             size="sm"
