@@ -125,7 +125,10 @@ export default function Welcome() {
     : { href: "/timer", title: t("nav.timer"), detail: ao5Text ?? t("welcome.tile.timerEmpty"), tone: "red", icon: Timer };
   const tiles: CubeFaceTile[] = [
     corner,
-    { href: "/learn", title: t("learn.tabs.path"), detail: t("welcome.tile.lessons", { done: learn.done, total: learn.total }), tone: "white", icon: GraduationCap },
+    // Ô giữa đã mở lộ trình thì ô này đưa tới Thư viện, tránh hai ô cùng một đích.
+    fast
+      ? { href: "/learn", title: t("learn.tabs.path"), detail: t("welcome.tile.lessons", { done: learn.done, total: learn.total }), tone: "white", icon: GraduationCap }
+      : { href: "/learn/catalog", title: t("study.tab.library"), tone: "white", icon: Layers },
     { href: "/learn/solve", title: t("learn.tabs.solve"), detail: t("welcome.tile.solve"), tone: "green", icon: Puzzle },
     { href: "/daily", title: t("nav.daily"), detail: t(dailyDone ? "welcome.tile.dailyDone" : "welcome.tile.daily"), tone: "blue", icon: dailyDone ? Check : Calendar3 },
     center,
@@ -206,7 +209,8 @@ export default function Welcome() {
       )}
     >
       <section className="min-w-0 lg:landscape:self-end sm:portrait:self-end short:self-end">
-        <p className="m-0 text-sm font-semibold text-muted first-letter:uppercase">{today}</p>
+        {/* Người lần đầu vào (không tên, chưa có lượt giải) cần biết trang này làm gì hơn là biết ngày. */}
+        <p className="m-0 text-sm font-semibold text-muted first-letter:uppercase">{!name && !statItems.length ? t("welcome.title") : today}</p>
         <h1 className="mt-3 text-balance font-display text-4xl font-bold leading-[0.95] tracking-tight text-ink sm:text-7xl xl:text-8xl sm:portrait:!text-5xl lg:portrait:!text-6xl short:!text-4xl">
           {name ? t("welcome.greeting.named", { name }) : t("welcome.greeting")}
           <span className="block text-muted">{t("welcome.greeting.question")}</span>
