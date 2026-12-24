@@ -90,6 +90,7 @@ export const playWords: Dictionary = {
   "play.idleDnfHint": ["Esc để hủy ván", "Esc to cancel the attempt"],
   "play.scramble": ["Scramble", "Scramble"],
   "play.newScramble": ["Scramble mới", "New scramble"],
+  "play.swipeHint": ["Vuốt miếng dán để xoay", "Swipe a sticker to turn"],
   "play.movesLabel": ["{count} nước", "{count} moves"],
   "play.layersLabel": [
     "Tầng trái {oSl} · tầng phải {oSr}",
