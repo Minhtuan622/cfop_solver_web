@@ -95,6 +95,11 @@ nhận cặp chưa đạt kèm lý do (hiện đang **rỗng**) — nếu đổi
 một cặp, test đỏ cho tới khi cặp đó được sửa hoặc được ghi lại. Bảng số đo
 đầy đủ ở `docs/validation/contrast-report.md`.
 
+Quy tắc phẳng áp dụng cho giao diện gốc và cho mọi class trong TSX. Các phong cách
+người dùng tự chọn trong Cài đặt (`lib/uiStyle.ts`) được phép vẽ viền, bóng và
+hoạ tiết riêng trong `styles/uiStyleDecor.css`; màu của chúng nằm ở
+`styles/uiStyles.css` và được kiểm tương phản như bảng màu gốc.
+
 Khoảng cách cũng có quy tắc riêng: chỉ dùng **scale Tailwind** (`gap-4`,
 `py-3`…), không "gán cứng" bằng giá trị tuỳ ý (`px-[37px]`, `mt-[10px]`) —
 scale chạy theo `--spacing` nên co giãn theo cỡ chữ, giá trị tuỳ ý thì không.

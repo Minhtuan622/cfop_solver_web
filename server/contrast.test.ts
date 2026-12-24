@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import { UI_STYLES } from "../client/src/lib/uiStyle";
 
 const root = path.resolve(import.meta.dirname, "..");
 const css = readFileSync(path.join(root, "client", "src", "index.css"), "utf8");
@@ -690,7 +691,7 @@ describe("tương phản màu của giao diện phẳng", () => {
 const styleCss = readFileSync(path.join(root, "client", "src", "styles", "uiStyles.css"), "utf8");
 
 describe("tương phản màu của các phong cách giao diện", () => {
-  for (const style of ["clean", "neon", "candy", "stackmat"]) {
+  for (const style of UI_STYLES.filter(item => item !== "paper")) {
     for (const mode of ["light", "dark"] as Mode[]) {
       it(`${style}, chế độ ${MODE_LABEL[mode]}`, () => {
         const selector = new RegExp(`\\[data-style="${style}"\\]\\[data-theme="${mode}"\\]\\s*\\{`);
