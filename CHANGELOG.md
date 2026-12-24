@@ -1069,3 +1069,7 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Rubik ảo: thêm nút "Hoa văn" cạnh nút đặt lại, mở mẫu chỉ còn hai chạm.
 - Luyện ghi nhớ BLD: trong "Tùy chọn" của Bấm giờ (khối 3×3 và 3×3 BLD) có lối mở thẳng tới phần luyện, chỉ còn hai chạm thay vì đi qua Ôn tập, Thư viện, chọn bộ rồi cuộn.
 - Trang Giải, màn làm theo: bộ đếm trên khối 3D ghi "Nước · 00 / 39" thay cho "Bước", để không lẫn với "Bước 1 / 6" của các giai đoạn bên cạnh.
+
+## Thêm bảy phong cách giao diện (24/12)
+
+- Cài đặt, mục Giao diện, phần Phong cách có thêm Khối đậm, Sổ tay, Điểm ảnh, Bản vẽ, Tờ báo, Đất sét và Kính mờ, mỗi kiểu có hình khối, phông chữ và hoạ tiết nền riêng, đủ bản sáng và tối.
