@@ -2,6 +2,7 @@ import { ErrorNote } from "@/components/ui/ErrorNote";
 import { copyText } from "@/lib/copyText";
 import { MoveChip, moveStateAt } from "@/components/common/MoveChip";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { scrollBehavior } from "@/lib/motion";
 import { Button } from "@/components/ui/Button";
 import { Spinner } from "@/components/ui/Spinner";
 import { SolutionStage } from "./SolutionStage";
@@ -135,9 +136,19 @@ export function OtherPuzzleSolver({
   }, [onShareScramble, shareScramble]);
 
   const autoSolveRef = useRef(autoSolve);
+  // Điện thoại mở từ link mẫu: lời giải nằm dưới ô nhập, giải xong thì cuộn tới để khỏi tưởng chưa có gì.
+  const revealRef = useRef(false);
+  const solutionRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!result || !revealRef.current) return;
+    revealRef.current = false;
+    if (window.matchMedia?.("(max-width: 767px)").matches)
+      solutionRef.current?.scrollIntoView?.({ behavior: scrollBehavior(), block: "start" });
+  }, [result]);
   useEffect(() => {
     if (!autoSolveRef.current || mode !== "scramble" || !scramble.trim()) return;
     autoSolveRef.current = false;
+    revealRef.current = true;
     void solve();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [scramble, mode]);
@@ -369,6 +380,7 @@ export function OtherPuzzleSolver({
         )}
 
         {mode === "state" && !result ? null : (
+        <div ref={solutionRef} className="scroll-mt-4">
         <SolverSolutionPanel
           view="3d"
           onViewChange={() => undefined}
@@ -408,6 +420,7 @@ export function OtherPuzzleSolver({
             placeholder={t("otherPuzzles.stagePlaceholder")}
           />
         </SolverSolutionPanel>
+        </div>
         )}
       </div>
 

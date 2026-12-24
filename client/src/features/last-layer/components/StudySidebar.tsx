@@ -81,7 +81,7 @@ export function StudySidebar({
         {t("study.side.practiceToday")}
       </button>
 
-      <p className="mb-0 mt-4 px-4 text-xs text-muted">{t("study.tab.library")}</p>
+      <p className="mb-0 mt-4 px-4 text-xs text-muted">{t("study.tab.sets")}</p>
       <div role="group" aria-label={t("study.groupLabel")} className="flex flex-col gap-1.5">
       {STUDY_LANE_GROUPS.map(group => {
         const active = inLibrary && group.id === activeGroup.id;
