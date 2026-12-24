@@ -1,4 +1,3 @@
-import { pickView } from "./helpers/pickView";
 import { expect, test } from "@playwright/test";
 
 async function anonymous(page: import("@playwright/test").Page) {
@@ -63,6 +62,11 @@ test("4×4 BLD: link mẫu tự giải và hiện dòng ghi nhớ", async ({ pag
   expect(errors).toEqual([]);
 });
 
+async function pickTrack(page: import("@playwright/test").Page, name: string) {
+  await page.getByRole("combobox", { name: "Loại khối" }).click();
+  await page.getByRole("option", { name, exact: true }).click();
+}
+
 /** Máy tính chỉ hiện một chặng mỗi lần: chọn chặng đó trong bảng Tùy chọn nếu có. */
 async function openStage(page: import("@playwright/test").Page, n: number) {
   await page.locator("[data-page-options]").first().click();
@@ -76,13 +80,13 @@ test("lộ trình: chuyển giữa 3×3, 2×2 và 4×4", async ({ page }) => {
   await anonymous(page);
   await page.goto("/learn");
   await expect(page.getByRole("heading", { name: "Học giải Rubik 3×3 từ con số 0" })).toBeVisible();
-  await pickView(page, "2×2");
+  await pickTrack(page, "2×2");
   await expect(page.getByRole("heading", { name: "Học giải Rubik 2×2 từ con số 0" })).toBeVisible();
   await openStage(page, 1);
   await expect(page.getByRole("heading", { name: "Phương pháp cơ bản" })).toBeVisible();
   await page.getByRole("button", { name: /Tầng 1: bốn góc/ }).click();
   await expect(page.getByText("Chạy R U R' U' lặp lại", { exact: false })).toBeVisible();
-  await pickView(page, "4×4");
+  await pickTrack(page, "4×4");
   await expect(page.getByRole("heading", { name: "Học giải Rubik 4×4 từ con số 0" })).toBeVisible();
   await openStage(page, 1);
   await expect(page.getByRole("heading", { name: "Phương pháp Reduction" })).toBeVisible();
