@@ -1093,3 +1093,7 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Linh vật có đủ 12 con giáp, tự đổi theo Tết âm lịch hằng năm.
 - Bấm giờ, học bài và ôn công thức đều được cộng kinh nghiệm, khối càng khó càng nhiều; trang Bấm giờ báo số kinh nghiệm sau mỗi lượt và báo khi lên cấp.
 - Linh vật lên cấp và lớn dần từ khối 1x1 tới 7x7, to hơn trên trang chủ; nghỉ vài ngày thì ngủ nhưng không mất cấp.
+
+## Đổi tên linh vật (#546, 24/12)
+
+- Linh vật con giáp được gọi là Bé Ngựa, Bé Dê, Bé Khỉ... thay cho "Ngựa Khối", "Dê Khối".
