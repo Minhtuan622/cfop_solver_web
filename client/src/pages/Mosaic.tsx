@@ -107,8 +107,12 @@ export default function Mosaic() {
                     aria-pressed={index === selected}
                     aria-label={t("mosaic.cube", { index: index + 1, row: Math.floor(index / columns) + 1, column: (index % columns) + 1 })}
                     className="cursor-pointer"
+                    // Viền focus 2px tính theo đơn vị của SVG nên thành một vòng tròn to đè lên tranh.
+                    // Thay vào đó focus tới khối nào thì chọn khối đó, khung màu chính là dấu focus.
+                    style={{ outline: "none" }}
                     opacity={index === selected ? 1 : 0.85}
                     onClick={() => setSelected(index)}
+                    onFocus={() => setSelected(index)}
                     onKeyDown={event => {
                       if (event.key !== "Enter" && event.key !== " ") return;
                       event.preventDefault();
