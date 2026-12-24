@@ -14,7 +14,7 @@ import {
   RefreshCw,
   Settings,
 } from "@/components/ui/Icon";
-import { OptionsGroup, OptionsRow } from "@/components/common/OptionsSheet";
+import { OptionsChoices, OptionsGroup, OptionsRow } from "@/components/common/OptionsSheet";
 import { Sheet } from "@/components/ui/Sheet";
 import { useLocation, useSearch } from "wouter";
 import {
@@ -930,20 +930,30 @@ export default function TimerLab() {
           />
         </OptionsGroup>
       ) : null}
-      <OptionsGroup title={t("timer.dailyGoal.title")}>
-        <Select
-          id="timer-daily-goal"
-          aria-label={t("timer.dailyGoal.title")}
+      {sessionSelectHidden ? (
+        <OptionsChoices
+          title={t("timer.dailyGoal.title")}
+          columns={2}
           value={String(dailyGoal)}
-          onChange={event => setDailyGoal(Number(event.target.value))}
-        >
-          {DAILY_GOAL_OPTIONS.map(value => (
-            <option key={value} value={String(value)}>
-              {value ? t("timer.dailyGoal.option", { count: value }) : t("timer.dailyGoal.off")}
-            </option>
-          ))}
-        </Select>
-      </OptionsGroup>
+          options={DAILY_GOAL_OPTIONS.map(value => ({ value: String(value), label: value ? t("timer.dailyGoal.option", { count: value }) : t("timer.dailyGoal.off") }))}
+          onChange={value => setDailyGoal(Number(value))}
+        />
+      ) : (
+        <OptionsGroup title={t("timer.dailyGoal.title")}>
+          <Select
+            id="timer-daily-goal"
+            aria-label={t("timer.dailyGoal.title")}
+            value={String(dailyGoal)}
+            onChange={event => setDailyGoal(Number(event.target.value))}
+          >
+            {DAILY_GOAL_OPTIONS.map(value => (
+              <option key={value} value={String(value)}>
+                {value ? t("timer.dailyGoal.option", { count: value }) : t("timer.dailyGoal.off")}
+              </option>
+            ))}
+          </Select>
+        </OptionsGroup>
+      )}
       <OptionsGroup title={t("timer.options.data")}>
         <OptionsRow
           icon={<ClipboardCheck aria-hidden="true" />}
