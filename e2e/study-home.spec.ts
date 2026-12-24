@@ -39,9 +39,9 @@ test("Học thêm mở thẳng phần Luyện: học ngay trong 2 thao tác, l�
   await expect(next.getByRole("button", { name: "Học tiếp" })).toBeVisible();
 });
 
-test("từ Luyện mở Thư viện thì thấy nhóm event; link ?lane= vào thẳng Thư viện", async ({ page }) => {
+test("từ Luyện chọn bộ khác thì thấy nhóm event; link ?lane= vào thẳng mục Theo bộ", async ({ page }) => {
   await page.goto("/learn/review");
-  await page.getByRole("button", { name: "Mở Thư viện" }).first().click();
+  await page.getByRole("button", { name: "Chọn bộ khác" }).first().click();
   const practiceToday = page.getByRole("button", { name: "Luyện hôm nay" });
   await expect(practiceToday).toHaveAttribute("aria-pressed", "false");
   await expect(page.getByRole("group", { name: "Loại khối" })).toBeVisible();

@@ -243,7 +243,7 @@ export const learnWords: Dictionary = {
   "learn.s3-advanced.summary": ["Khi đã quen CFOP đầy đủ, những bộ này giúp bạn nhanh hơn.", "Once you are comfortable with full CFOP, these sets make you faster."],
   "learn.s3-advanced.step1": ["COLL và OLLCP: làm đúng góc tầng cuối ngay khi hướng mặt vàng.", "COLL and OLLCP: place the last-layer corners while orienting."],
   "learn.s3-advanced.step2": ["ZBLL và XCross: bỏ bớt hoặc gộp các bước để ít nước hơn.", "ZBLL and XCross: skip or merge steps for fewer moves."],
-  "learn.s3-advanced.step3": ["Thư viện trong trang Ôn tập có đủ các bộ này.", "The library in Review has all of these sets."],
+  "learn.s3-advanced.step3": ["Mục Theo bộ trong trang Ôn tập có đủ các bộ này.", "By set, in Review, has all of these sets."],
 
   // Thuật ngữ
   "learn.term.cross.name": ["Cross", "Cross"],

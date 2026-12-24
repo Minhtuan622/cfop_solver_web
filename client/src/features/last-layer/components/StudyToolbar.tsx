@@ -78,7 +78,7 @@ export function StudyToolbar({
       view,
       [
         { value: "train", label: t("study.tab.train") },
-        { value: "library", label: t("study.tab.library") },
+        { value: "library", label: t("study.tab.sets") },
       ],
       onViewChange
     ),
