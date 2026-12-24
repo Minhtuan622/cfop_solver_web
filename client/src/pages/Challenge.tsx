@@ -135,7 +135,7 @@ function ChallengeBoard({ challenge }: { challenge: ChallengeData }) {
           </Button>
         </section>
       ) : (
-        <section className="flex w-full flex-col items-center rounded-card bg-surface p-5">
+        <section className="w-full rounded-card bg-surface p-5 text-center">
           <SolveTimer key={challenge.scramble} onComplete={onComplete} />
           <Button variant="ghost" size="sm" icon={<Share aria-hidden="true" />} onClick={() => void send()}>
             {t("challenge.invite")}
