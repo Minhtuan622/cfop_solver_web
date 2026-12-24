@@ -1015,3 +1015,4 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Thử thách ngày: khi mới chơi vài ngày, cột trong biểu đồ 14 ngày không còn phình ra chiếm hết chiều ngang.
 - Phòng thi: tạo phòng không cần đặt tên, để trống thì lấy "Phòng của <tên bạn>".
 - Bảng xếp hạng WCA trên điện thoại: bốn ô châu lục, quốc gia, nội dung, loại nằm ngay trên bảng, đổi chỉ còn hai lần chạm.
+- Thử thách ngày trên điện thoại: ô chọn ngày, tuần, nhóm nằm trên bảng xếp hạng, không phải cuộn hết bảng mới thấy.
