@@ -21,7 +21,8 @@ const moreItems = (ids: readonly string[]) =>
 /** Ô trang trong sheet "Thêm": gộp nhóm nhỏ lại để mọi trang hiện cùng lúc, khỏi cuộn. */
 const PAGE_GROUPS = [
   { id: "learn", labelKey: "nav.learn", items: moreItems(["learn"]) },
-  { id: "play", labelKey: "nav.group.practice", items: moreItems(["practice", "compete", "wca"]) },
+  { id: "play", labelKey: "nav.group.practice", items: moreItems(["practice", "compete"]) },
+  { id: "wca", labelKey: "nav.group.wca", items: moreItems(["wca"]) },
   { id: "community", labelKey: "nav.community", items: moreItems(["community"]) },
 ];
 const INFO_ITEMS = moreItems(["info"]);

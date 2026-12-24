@@ -36,8 +36,8 @@ test.describe("điện thoại cảm ứng", () => {
     await tabs.getByRole("button", { name: "Thêm" }).tap();
     const sheet = page.getByRole("dialog", { name: "Các mục khác" });
     await expect(sheet).toBeVisible();
-    await expect(sheet.getByRole("link", { name: "Giải WCA" })).toBeVisible();
-    await sheet.getByRole("link", { name: "Giải WCA" }).tap();
+    await expect(sheet.getByRole("link", { name: "Lịch giải" })).toBeVisible();
+    await sheet.getByRole("link", { name: "Lịch giải" }).tap();
     await expect(page).toHaveURL(/\/wca/);
     await expect(sheet).toBeHidden();
   });
