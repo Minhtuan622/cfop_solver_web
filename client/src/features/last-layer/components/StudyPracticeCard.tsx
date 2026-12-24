@@ -143,8 +143,13 @@ export function StudyPracticeCard({
             </p>
             <h2 className="text-2xl font-semibold tracking-tight text-ink">{name}</h2>
             <CaseStatsLine record={record} />
+            <div className="mt-1 sm:hidden">
+              <CaseStatusBadge mastered={mastered} soft />
+            </div>
           </div>
-          <CaseStatusBadge mastered={mastered} soft />
+          <div className="max-sm:hidden">
+            <CaseStatusBadge mastered={mastered} soft />
+          </div>
         </div>
 
         <div className="mt-3 grid grid-cols-1 gap-4 sm:mt-5 sm:gap-6 lg:grid-cols-2 short:contents">

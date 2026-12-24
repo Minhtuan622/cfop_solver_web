@@ -1,14 +1,14 @@
-import { CaseResultGrades, CaseStatusBadge, ShowAlgorithmButton } from "./CaseParts";
+import { CaseHeader } from "./CaseHeader";
+import { CaseResultGrades, ShowAlgorithmButton } from "./CaseParts";
 import { useRestoreFocus } from "../useRestoreFocus";
 import type { ReactNode } from "react";
-import { Check, Dices } from "@/components/ui/Icon";
+import { Check } from "@/components/ui/Icon";
 import {
   SolveTimer,
   type TimerCompletion,
 } from "@/components/common/SolveTimer";
 import { CaseOptionsMenu } from "./CaseOptionsMenu";
 import { useStudyShortcuts } from "../gradeSupport";
-import { CaseStatsLine } from "./CaseStatsLine";
 import { AlgorithmBlock } from "./AlgorithmBlock";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { Button } from "@/components/ui/Button";
@@ -94,33 +94,16 @@ export function CasePracticePanel<Case extends { name: string; algorithm: string
       className={`h-full rounded-card bg-surface ${SHORT_SPLIT.card}`}
       aria-label={t("study.caseLabel")}
     >
-      <div className={`flex items-center justify-between gap-3 px-4 py-3 sm:flex-wrap sm:px-6 sm:py-4 ${SHORT_SPLIT.header}`}>
-        {thumbnail ? <div className="w-24 shrink-0 sm:w-32">{thumbnail}</div> : null}
-        <div className="min-w-0 flex-1">
-          <p className="mb-1 text-xs font-semibold text-muted max-sm:hidden short:hidden">
-            {caseLabel}
-          </p>
-          <h2 className="text-base font-semibold tracking-tight text-ink">
-            {activeCase.name}
-          </h2>
-          <CaseStatsLine record={record} />
-        </div>
-        <div className="flex items-center gap-2">
-          <CaseStatusBadge mastered={mastered} />
-          <Button
-            type="button"
-            variant="secondary"
-            size="plain"
-            className="px-3 py-1.5 text-xs max-sm:hidden short:hidden"
-            onClick={onChooseNext}
-            disabled={!canChooseNext}
-          >
-            <Dices className="text-base" />
-            {t("study.chooseNext")}
-          </Button>
-          <CaseOptionsMenu mastered={mastered} onChooseNext={onChooseNext} onToggleMastered={onToggleMastered} />
-        </div>
-      </div>
+      <CaseHeader
+        thumbnail={thumbnail}
+        label={caseLabel}
+        name={activeCase.name}
+        record={record}
+        mastered={mastered}
+        canChooseNext={canChooseNext}
+        onChooseNext={onChooseNext}
+        onToggleMastered={onToggleMastered}
+      />
 
       <div className={`p-4 pt-0 sm:p-6 ${SHORT_SPLIT.body}`}>
         <div className={`grid grid-cols-12 gap-4 sm:gap-6 ${SHORT_SPLIT.body}`}>
