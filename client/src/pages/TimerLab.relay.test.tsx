@@ -35,7 +35,7 @@ describe("Bấm giờ relay", () => {
   it("shows one scramble per puzzle and switches between them", async () => {
     renderRelay();
     expect(await screen.findByText("222 scramble")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "4×4×4" }));
+    fireEvent.click(screen.getByRole("button", { name: "4×4" }));
     expect(screen.getByText("444 scramble")).toBeInTheDocument();
     expect(screen.getByTestId("puzzle-preview")).toHaveTextContent("444 preview");
   });
