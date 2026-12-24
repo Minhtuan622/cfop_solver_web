@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { isNativeApp, startNativeSignIn } from "@/lib/nativeApp";
+import { isInAppBrowser } from "@/lib/inAppBrowser";
 import { useLanguage } from "@/contexts/LanguageContext";
 
 type Gis = {
@@ -92,9 +93,15 @@ export function GoogleSignInButton({
     }
   }, [showFallback]);
 
+  // Bấm trong Facebook, Zalo... chỉ ra trang lỗi 403 của Google, nên nói cách làm thay vì đưa nút bấm.
+  const blocked = !isNativeApp() && isInAppBrowser();
+
   return (
     <div className="mt-5">
       {divider ? <div className="mb-4 h-px w-full bg-surface-3" aria-hidden="true" /> : null}
+      {blocked ? (
+        <p className="m-0 rounded-xl bg-surface-2 px-3 py-2 text-sm text-muted">{t("account.googleInApp")}</p>
+      ) : (
       <Button
         type="button"
         variant="soft"
@@ -105,6 +112,7 @@ export function GoogleSignInButton({
       >
         {label ?? t("account.googleSignIn")}
       </Button>
+      )}
       {showFallback ? <div ref={fallbackRef} className="mt-3 flex justify-center" /> : null}
     </div>
   );

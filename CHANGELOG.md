@@ -974,6 +974,17 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Thư viện: gõ "f2l 3" nay ra F2L 03 đầu tiên (trước chỉ thấy F2L 30, 31...); gõ "sune" thì OLL Sune đứng trước OLL Sune fish.
 - Thư viện: ô lọc bộ trong "Bộ lọc" ghi "Tất cả bộ" thay cho chữ "ALL"; nút "Xem lại" trong cửa sổ công thức đổi thành "Chạy công thức" để khỏi nhầm với ôn lại.
 
+## Đợt 208 (24/12): người mới từ fanpage
+
+- Trang chủ: người lần đầu vào (chưa đăng nhập, chưa có lượt giải) thấy dòng "Giải, luyện và đo tiến bộ Rubik của bạn" thay cho ngày tháng; ô "Lộ trình" (trùng đích với ô "Bắt đầu học") đổi thành "Thư viện".
+- Đăng nhập trong trình duyệt của Facebook, Zalo, Instagram: thay nút Google (Google chặn ở đó, bấm chỉ ra lỗi 403) bằng lời hướng dẫn mở bằng Chrome hoặc Safari.
+
+## Đợt 209 (24/12): bài viết và nhóm
+
+- Trang nhóm: ô viết bài đứng trước thẻ "Buổi tập sắp tới", nhóm mới không còn bị thẻ trống đẩy ô viết xuống.
+- Tìm nhóm: đã ở trong nhóm thì không còn báo "Chưa có nhóm nào. Hãy là người lập nhóm đầu tiên".
+- Cộng đồng: khách thấy nút đăng nhập khi chưa có bài nào; tiêu đề thẻ "Hôm nay" không bị cắt "…"; gợi ý trong ô bình luận ngắn lại để đọc hết được trên điện thoại.
+
 ## Đợt 212 (24/12)
 
 - Phòng thi trên điện thoại: mã phòng không còn hiện trong danh sách "Phòng của bạn" (lỗi nhãn chung khiến class `hidden` không ăn), nên tên phòng và thể thức hiện đủ.

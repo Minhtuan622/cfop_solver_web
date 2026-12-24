@@ -47,6 +47,8 @@ describe("trang chủ", () => {
     expect(face.querySelectorAll("a")).toHaveLength(9);
     expect(screen.getByRole("link", { name: /Bắt đầu học/ }).getAttribute("href")).toBe("/learn");
     expect(screen.getByRole("link", { name: /Giải khối/ }).getAttribute("href")).toBe("/learn/solve");
+    expect(screen.getByRole("link", { name: /Thư viện/ }).getAttribute("href")).toBe("/learn/catalog");
+    expect(screen.getByText("Giải, luyện và đo tiến bộ Rubik của bạn")).toBeTruthy();
     for (const phase of ["Cross", "F2L", "OLL", "PLL"]) expect(screen.getByText(phase)).toBeTruthy();
   });
 
@@ -90,8 +92,8 @@ describe("trang chủ", () => {
       renderWelcome();
       const hrefs = Array.from(screen.getByRole("navigation", { name: "Khám phá" }).querySelectorAll("a")).map(link => link.getAttribute("href"));
       expect(hrefs).toHaveLength(16);
-      // Ô Học tiếp và ô Lộ trình cùng mở /learn, các ô còn lại mỗi ô một đích.
-      expect(new Set(hrefs).size).toBe(15);
+      // Mỗi ô một đích.
+      expect(new Set(hrefs).size).toBe(16);
       expect(hrefs[5]).toBe("/learn");
       expect(hrefs).toContain("/learn/catalog");
       expect(hrefs).toContain("/profile");
