@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { toastWithUndo } from "@/lib/toastWithUndo";
-import { Link } from "wouter";
+import { Link, useSearch } from "wouter";
 import { Check, RotateCcw } from "@/components/ui/Icon";
 import { PageSplit, pageContainerClass } from "@/components/ui/StudioUI";
 import { AccountIdentitiesCard, AccountSessionsCard } from "@/features/profile";
@@ -12,6 +12,7 @@ import {
   AppearanceSettingsGroup,
   PrivacySettingsGroup,
   DEFAULT_SETTINGS_GROUP,
+  SETTINGS_GROUPS,
   SettingsGroupTabs,
   SolverSettingsGroup,
   StudySettingsGroup,
@@ -23,8 +24,10 @@ import {
 
 export default function Settings() {
   const { t } = useLanguage();
+  // ?group=timer: nơi khác (vd. Tùy chọn của Bấm giờ) mở thẳng đúng nhóm.
+  const linkedGroup = new URLSearchParams(useSearch()).get("group");
   const [activeGroup, setActiveGroup] = useState<SettingsGroupId>(
-    DEFAULT_SETTINGS_GROUP
+    () => SETTINGS_GROUPS.find(group => group.id === linkedGroup)?.id ?? DEFAULT_SETTINGS_GROUP
   );
   const state = useSettingsState();
   const trpc = useTRPC();

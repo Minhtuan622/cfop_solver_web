@@ -12,10 +12,11 @@ import {
   History,
   Timer,
   RefreshCw,
+  Settings,
 } from "@/components/ui/Icon";
 import { OptionsGroup, OptionsRow } from "@/components/common/OptionsSheet";
 import { Sheet } from "@/components/ui/Sheet";
-import { useSearch } from "wouter";
+import { useLocation, useSearch } from "wouter";
 import {
   lazy,
   Suspense,
@@ -861,6 +862,7 @@ export default function TimerLab() {
   </div>
   );
   const latestEntry = isMultiBlind ? undefined : visibleEntries[0];
+  const [, navigate] = useLocation();
   const timerOptions = (
     <>
       {/* Điện thoại không có danh sách lượt cạnh đồng hồ: phạt hoặc xóa lượt vừa giải ngay đầu bảng, khỏi đi qua "Lượt gần đây". */}
@@ -964,6 +966,7 @@ export default function TimerLab() {
             setAnalyticsOpen(true);
           }}
         />
+        <OptionsRow icon={<Settings aria-hidden="true" />} label={t("timer.openSettings")} hint={t("timer.openSettingsHint")} onClick={() => navigate("/settings?group=timer")} />
       </OptionsGroup>
       {!isMultiBlind ? <OptionsGroup title={t("timer.devices")}>{deviceBars}</OptionsGroup> : null}
       {!isMultiBlind ? (

@@ -1015,3 +1015,4 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 ## Đợt 216 (24/12)
 
 - Bấm giờ trên điện thoại: mở "Tùy chọn" là thấy ngay lượt vừa giải với nút +2, DNF, Xóa lượt. Trước phải qua "Lượt gần đây" rồi mở menu của lượt (4 lần chạm, nay còn 2).
+- Bấm giờ: "Tùy chọn" có thêm "Cài đặt đồng hồ", mở thẳng đúng nhóm (trước phải ra Cài đặt rồi tự chọn nhóm Bấm giờ).

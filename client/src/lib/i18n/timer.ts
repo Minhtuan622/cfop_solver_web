@@ -28,6 +28,8 @@ export const timerWords: Dictionary = {
   ],
   "timer.last.title": ["Lượt vừa giải: {time}", "Last solve: {time}"],
   "timer.last.delete": ["Xóa lượt", "Delete solve"],
+  "timer.openSettings": ["Cài đặt đồng hồ", "Timer settings"],
+  "timer.openSettingsHint": ["Quan sát, thời gian giữ, âm thanh", "Inspection, hold time, sounds"],
   "timer.save": ["Lưu thay đổi", "Save changes"],
   "timer.cancel": ["Hủy", "Cancel"],
   "timer.plusTwo": ["+2", "+2"],
