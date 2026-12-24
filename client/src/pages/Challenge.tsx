@@ -119,7 +119,8 @@ function ChallengeBoard({ challenge }: { challenge: ChallengeData }) {
           <ScrambleMoves scramble={challenge.scramble} />
         </p>
         {timerPreviewPuzzleId(challenge.eventId) ? (
-          <div className="w-full max-w-xs">
+          /* Khung xem trước cần chiều cao cố định, không thì sơ đồ 2D bị bóp thành một vệt. */
+          <div className="h-56 w-full max-w-xs sm:h-64">
             <PuzzleScramblePreview eventId={challenge.eventId} scramble={challenge.scramble} language={language} toggleSideOnPhone />
           </div>
         ) : null}

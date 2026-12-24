@@ -10,7 +10,8 @@ const history = Array.from({ length: 260 }, (_, i) => ({
   input: "R U2 F' L2 D B2 R' U F2 D'", inputKind: "scramble", moves: 0, penalty: "none", solution: "", note: "", tags: [], phaseSplits: [], eventId: "333",
 }));
 const report = [];
-const browser = await chromium.launch();
+// Tắt WebGL để xem đúng trường hợp máy không chạy được 3D.
+const browser = await chromium.launch({ args: ["--disable-webgl", "--disable-3d-apis"] });
 
 async function open(device, theme, extra = {}) {
   const viewport = device === "phone" ? { width: 390, height: 844 } : { width: 1366, height: 800 };
@@ -42,14 +43,11 @@ const step = async (name, run) => {
 };
 
 for (const [device, theme] of [["phone", "light"], ["desk", "dark"]]) {
-  await step(`${device}-mosaic`, async () => {
+  await step(`${device}-challenge-2d`, async () => {
     const { context, page, errors } = await open(device, theme);
-    await page.goto(PREVIEW + "/mosaic", { waitUntil: "networkidle", timeout: 120_000 });
-    await page.locator("main input[type=file]").setInputFiles("client/public/icon-512.png");
-    await page.waitForTimeout(2500);
-    await page.getByRole("button", { name: /^Khối 32:/ }).click();
-    await page.waitForTimeout(1200);
-    await shot(page, errors, `${device}-4-mosaic`, true);
+    await page.goto(PREVIEW + "/challenge?event=333&scramble=R+U2+F%27+L2+D+B2+R%27+U+F2+D%27", { waitUntil: "networkidle", timeout: 120_000 });
+    await page.waitForTimeout(5000);
+    await shot(page, errors, `${device}-6-challenge-2d`, true);
     await context.close();
   });
 }
