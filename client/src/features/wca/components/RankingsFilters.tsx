@@ -164,7 +164,8 @@ export function RankingsFilters({
     return country ? `${flagEmoji(country.iso2)} ${country.name}` : scopeValue;
   })();
   const summary = [
-    t(`wcax.view.${state.view}`),
+    // Tiêu đề trang đã là "Bảng xếp hạng" nên không nhắc lại chế độ mặc định.
+    state.view === "top" ? null : t(`wcax.view.${state.view}`),
     show.scope ? scopeLabel : null,
     show.event ? (eventValue ? wcaEventName(eventValue, language) : t("wcax.filter.allEvents")) : null,
     show.tag ? (state.tag === "ALL" ? t("wcax.filter.allTags") : t(`records.tag.${state.tag}`)) : null,
@@ -205,13 +206,9 @@ export function RankingsFilters({
         ))}
       </SearchFilterBar>
       {phone ? (
-        <div className="mt-2 flex flex-wrap items-center gap-1.5 px-1 text-xs" aria-hidden="true">
-          {summary.map((item, index) => (
-            <span key={index} className={index === 0 ? "rounded-full bg-primary-soft px-2.5 py-1 font-semibold text-primary" : "rounded-full bg-surface-2 px-2.5 py-1 font-medium text-ink"}>
-              {item}
-            </span>
-          ))}
-        </div>
+        <p className="mb-0 mt-2 px-3 text-xs font-medium text-muted" aria-hidden="true">
+          {summary.join(" · ")}
+        </p>
       ) : null}
     </div>
   );

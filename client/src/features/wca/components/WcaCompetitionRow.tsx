@@ -74,9 +74,7 @@ export function WcaCompetitionRow({
               {competition.name}
             </Link>
           </h3>
-          {featured ? null : (
-            <ChevronRight className="mt-1 shrink-0 text-sm text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-primary" aria-hidden="true" />
-          )}
+          <ChevronRight className="mt-1 shrink-0 text-sm text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-primary" aria-hidden="true" />
         </div>
         {ongoing || cancelled ? (
           <div className="mt-1 flex flex-wrap gap-1.5">
@@ -128,11 +126,6 @@ export function WcaCompetitionRow({
               <Play className="text-sm" aria-hidden="true" />
               {t("wca.liveResults")}
             </Link>
-            {featured ? (
-              <Link href={detailHref} className={buttonClass("secondary", "sm")}>
-                {t("wca.openDetails")}
-              </Link>
-            ) : null}
           </div>
         ) : null}
       </div>

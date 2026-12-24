@@ -1,11 +1,11 @@
+import { WcaLoadError } from "@/features/wca/components/WcaLoadError";
 import { useEffect, useState } from "react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/Button";
 import { usePhoneRows } from "../lib/usePhoneRows";
 import { Select } from "@/components/ui/Select";
-import { SkeletonList, StatusFeedback } from "@/components/ui/StudioUI";
+import { SkeletonList } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { errorMessage } from "@/lib/apiError";
 import { useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
 import { wcaEventName } from "@/lib/wcaEvents";
@@ -130,9 +130,7 @@ export function CompetitionResultsView({ competitionId }: { competitionId: strin
   if (query.isLoading) return <SkeletonList rows={4} label={t("wcax.loading")} />;
   if (query.isError && !query.data)
     return (
-      <StatusFeedback tone="danger" title={t("wcax.failed")} onRetry={() => void query.refetch()}>
-        {errorMessage(query.error, t)}
-      </StatusFeedback>
+      <WcaLoadError error={query.error} onRetry={() => void query.refetch()} />
     );
   if (events.length === 0) return <EmptyState compact title={t("wcax.results.empty")} />;
   const current = events.find(event => event.eventId === eventId) ?? events[0];

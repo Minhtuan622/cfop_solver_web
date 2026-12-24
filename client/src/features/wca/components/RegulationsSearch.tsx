@@ -1,10 +1,10 @@
+import { WcaLoadError } from "@/features/wca/components/WcaLoadError";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/FormControls";
 import { ExternalLink, Search } from "@/components/ui/Icon";
-import { SkeletonList, StatusFeedback } from "@/components/ui/StudioUI";
+import { SkeletonList } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { errorMessage } from "@/lib/apiError";
 import { useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
 import { EmptyState } from "@/components/ui/StudioFeedback";
@@ -48,9 +48,7 @@ export function RegulationsSearch() {
       </form>
       {query.isLoading ? <SkeletonList rows={3} label={t("wcax.loading")} /> : null}
       {query.isError ? (
-        <StatusFeedback tone="danger" title={t("wcax.failed")} onRetry={() => void query.refetch()}>
-          {errorMessage(query.error, t)}
-        </StatusFeedback>
+        <WcaLoadError error={query.error} onRetry={() => void query.refetch()} />
       ) : null}
       {query.data && query.data.length === 0 ? <EmptyState compact title={t("wcax.regs.empty")} /> : null}
       {query.data && query.data.length > 0 ? (
