@@ -69,6 +69,10 @@ export function PlayRacePanel({
           )}
         </div>
       </div>
+      {/* Số đếm ngược trên khối không nói cho người mới biết làm gì để bắt đầu. */}
+      {status === "inspection" ? (
+        <p className="mb-0 mt-2 text-sm font-semibold text-ink">{t("play.inspectionHint")}</p>
+      ) : null}
       <p className="mb-0 mt-2 font-mono text-sm leading-relaxed text-ink"><ScrambleMoves scramble={scramble} /></p>
       <div className="mt-2 sm:mt-3">
         <Switch

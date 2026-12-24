@@ -125,7 +125,7 @@ export function MetricDetailCard({
           {entry.phaseSplits.length > 0 || entry.moves > 0 ? (
             <p className="text-xs text-muted mb-1 font-mono">
               {entry.phaseSplits.length ? `${splitSummary(entry)} · ` : ""}
-              {entry.moves} moves ·{" "}
+              {entry.moves} {t("timer.smartCube.moves")} ·{" "}
               {(entry.moves / (entry.elapsedMs / 1000)).toFixed(2)} TPS
             </p>
           ) : null}
