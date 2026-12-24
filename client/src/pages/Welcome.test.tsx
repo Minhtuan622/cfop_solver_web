@@ -43,7 +43,7 @@ describe("trang chủ", () => {
 
   it("có linh vật con giáp, chạm vào thì xem được cách nuôi", () => {
     renderWelcome();
-    fireEvent.click(screen.getByRole("button", { name: /Xem \S+ Khối/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Xem Bé \S+/ }));
     const dialog = screen.getByRole("dialog");
     expect(dialog.textContent).toContain("Cấp 1");
     expect(dialog.textContent).toContain("0/50 kinh nghiệm để lên cấp 2");
