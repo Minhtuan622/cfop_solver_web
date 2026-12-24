@@ -25,6 +25,7 @@ import { wcaWords } from "./wca";
 import { welcomeWords } from "./welcome";
 import { wcaExploreWords } from "./wcaExplore";
 import { wcaLiveWords } from "./wcaLive";
+import { toolsWords } from "./tools";
 
 import type { Dictionary, Language } from "./index";
 
@@ -61,6 +62,7 @@ export const baseWords: Dictionary = {
   ...legalWords,
   ...contactWords,
   ...learnWords,
+  ...toolsWords,
 };
 
 export const loaders: Partial<Record<Language, () => Promise<{ default: Record<string, string> }>>> = {};
