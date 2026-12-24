@@ -88,9 +88,9 @@ function HorizontalNav({ bottom, path }: { bottom: boolean; path: string }) {
             {t("nav.brand")}
           </span>
         </Link>
-        {/* Máy tính bảng dọc: thu hẹp đệm và bỏ mũi tên để các mục không đè lên nút tin nhắn. */}
+        {/* Màn hẹp hơn máy tính lớn: thu đệm (dưới xl bỏ cả mũi tên) để bảy nhóm nằm gọn một hàng. */}
         <nav
-          className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-1 max-lg:gap-0 max-lg:[&>div>a]:px-2 max-lg:[&_[aria-haspopup]]:px-2 max-lg:[&_[aria-haspopup]>svg]:hidden"
+          className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-1 max-xl:gap-0 max-2xl:[&>div>a]:px-2.5 max-2xl:[&_[aria-haspopup]]:px-2.5 max-xl:[&_[aria-haspopup]>svg]:hidden"
           aria-label={t("nav.main")}
         >
           {NAV_GROUPS.map(group => (

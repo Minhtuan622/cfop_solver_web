@@ -29,6 +29,8 @@ export const shellWords: Dictionary = {
   "nav.group.practiceLabel": ["Bấm giờ, kết quả, video và Rubik ảo", "Timer, history, video and virtual cube"],
   "nav.group.compete": ["Cạnh tranh", "Compete"],
   "nav.group.competeLabel": ["Phòng thi đấu và xếp hạng", "Rooms and rankings"],
+  "nav.group.fun": ["Góc vui", "Fun"],
+  "nav.group.funLabel": ["Tổng kết năm và ghép tranh", "Year recap and mosaic"],
   "nav.group.wca": ["WCA", "WCA"],
   "nav.more": ["Thêm", "More"],
   "nav.tabUnread": ["{name}, {count} tin nhắn chưa đọc", "{name}, {count} unread messages"],

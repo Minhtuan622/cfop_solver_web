@@ -231,15 +231,6 @@ export const ROUTE_SEO: readonly RouteSeo[] = [
     ],
     index: true,
   },
-  {
-    path: "/challenge",
-    title: ["Thách đấu Rubik bằng link", "Cube challenge by link"],
-    description: [
-      "Gửi bạn bè cùng một scramble qua link và so xem ai giải nhanh hơn.",
-      "Send friends the same scramble in a link and see who solves it faster.",
-    ],
-    index: true,
-  },
   { path: "/replay", title: ["Xem lại", "Replay"], description: HOME.description, index: false },
   { path: "/rooms/", title: ["Phòng thi đấu", "Racing room"], description: HOME.description, index: false, prefix: true },
   // Bài và hashtag do người dùng viết: máy chủ ghép tiêu đề riêng (xem COMMUNITY_POST_SEO), không lập chỉ mục.
