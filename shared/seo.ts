@@ -221,6 +221,25 @@ export const ROUTE_SEO: readonly RouteSeo[] = [
   { path: "/profile", title: ["Hồ sơ", "Profile"], description: HOME.description, index: false, prefix: true },
   { path: "/settings", title: ["Cài đặt", "Settings"], description: HOME.description, index: false },
   { path: "/study", title: ["Ôn tập", "Study"], description: HOME.description, index: false },
+  { path: "/recap", title: ["Tổng kết năm", "Year recap"], description: HOME.description, index: false },
+  {
+    path: "/mosaic",
+    title: ["Ghép tranh rubik từ ảnh", "Rubik's cube mosaic maker"],
+    description: [
+      "Chọn một tấm hình và xem cách xếp từng mặt cube 3x3 để ghép lại thành tranh. Ảnh chỉ xử lý trên máy bạn.",
+      "Turn a picture into a 3x3 cube mosaic with the moves for every face. The picture stays on your device.",
+    ],
+    index: true,
+  },
+  {
+    path: "/challenge",
+    title: ["Thách đấu Rubik bằng link", "Cube challenge by link"],
+    description: [
+      "Gửi bạn bè cùng một scramble qua link và so xem ai giải nhanh hơn.",
+      "Send friends the same scramble in a link and see who solves it faster.",
+    ],
+    index: true,
+  },
   { path: "/replay", title: ["Xem lại", "Replay"], description: HOME.description, index: false },
   { path: "/rooms/", title: ["Phòng thi đấu", "Racing room"], description: HOME.description, index: false, prefix: true },
   // Bài và hashtag do người dùng viết: máy chủ ghép tiêu đề riêng (xem COMMUNITY_POST_SEO), không lập chỉ mục.

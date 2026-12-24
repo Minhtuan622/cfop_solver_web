@@ -56,6 +56,9 @@ const Profile = lazy(() => import("./pages/Profile"));
 const VideoAnalysis = lazy(() => import("./pages/VideoAnalysis"));
 const Replay = lazy(() => import("./pages/Replay"));
 const Daily = lazy(() => import("./pages/Daily"));
+const Recap = lazy(() => import("./pages/Recap"));
+const Mosaic = lazy(() => import("./pages/Mosaic"));
+const Challenge = lazy(() => import("./pages/Challenge"));
 const Rooms = lazy(() => import("./pages/Rooms"));
 const CompetitionLeaderboard = lazy(
   () => import("./pages/CompetitionLeaderboard")
@@ -129,6 +132,9 @@ function Router() {
         <Route path="/history" component={History} />
         <Route path="/profile" component={Profile} />
         <Route path="/daily" component={Daily} />
+        <Route path="/recap" component={Recap} />
+        <Route path="/mosaic" component={Mosaic} />
+        <Route path="/challenge" component={Challenge} />
         <Route path="/video" component={VideoAnalysis} />
         <Route path="/replay" component={Replay} />
         <Route path="/rooms/:code" component={Rooms} />

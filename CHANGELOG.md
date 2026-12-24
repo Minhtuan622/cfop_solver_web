@@ -1107,3 +1107,9 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 ## Hết lóa màu khi tải lại trang (24/12)
 
 - Tải lại trang là hiện ngay màu giao diện và màu dịp lễ đang dùng, không còn hiện giấy ấm mặc định rồi mới đổi.
+
+## Tổng kết năm, ghép tranh và thách đấu (24/12)
+
+- Menu Luyện tập có Tổng kết năm: một tấm ảnh gom số lượt giải, ngày luyện, chuỗi dài nhất, PB, Ao5 tốt nhất và cấp linh vật để lưu hoặc chia sẻ.
+- Ghép tranh rubik: chọn một tấm hình, web chia thành các mặt 3x3 và chỉ chuỗi nước ngắn nhất để xếp từng mặt. Ảnh chỉ xử lý trên máy.
+- Thách đấu bằng link (menu Cạnh tranh): gửi bạn bè cùng một scramble, thời gian của mọi người nằm ngay trong link.
