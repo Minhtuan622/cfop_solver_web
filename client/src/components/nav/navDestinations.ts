@@ -78,7 +78,11 @@ export const COMMUNITY_SECTIONS: readonly NavDestination[] = [
   COMMUNITY_SAVED,
   COMMUNITY_LAYOUT,
 ];
-export const WCA = dest("/wca", "nav.wca", section("/wca"), Globe);
+/** Ba mục của Giải WCA nằm thẳng trong menu, khỏi phải vào trang rồi mở Tùy chọn mới đổi được. */
+const wcaTab = () => new URLSearchParams(window.location.search).get("tab") ?? "";
+export const WCA = dest("/wca", "wca.tab.calendar", path => section("/wca")(path) && !wcaTab(), Calendar3);
+export const WCA_RANKINGS = dest("/wca?tab=rankings", "wca.tab.rankings", path => path === "/wca" && wcaTab() === "rankings", Trophy);
+export const WCA_RULES = dest("/wca?tab=community", "wca.tab.community", path => path === "/wca" && wcaTab() === "community", ScrollText);
 export const ABOUT = dest("/about", "nav.about", exact("/about"), Info);
 export const DONATE = dest("/donate", "nav.donate", exact("/donate"), Heart);
 export const REPORT_BUG = dest("/report-bug", "nav.reportBug", exact("/report-bug"), Bug);
@@ -116,7 +120,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
   { id: "practice", labelKey: "nav.group.practice", menuLabelKey: "nav.group.practiceLabel", icon: Timer, items: [TIMER, HISTORY, VIDEO, PLAY] },
   { id: "compete", labelKey: "nav.group.compete", menuLabelKey: "nav.group.competeLabel", icon: Trophy, items: [DAILY, ROOMS, RANKINGS] },
   { id: "community", labelKey: "nav.community", menuLabelKey: "nav.community", icon: Users, items: COMMUNITY_SECTIONS, active: section("/community") },
-  { id: "wca", labelKey: "nav.group.wca", menuLabelKey: "nav.group.wca", icon: Globe, items: [WCA] },
+  { id: "wca", labelKey: "nav.group.wca", menuLabelKey: "nav.group.wca", icon: Globe, items: [WCA, WCA_RANKINGS, WCA_RULES], active: section("/wca") },
   { id: "info", labelKey: "nav.info", menuLabelKey: "nav.infoLabel", icon: Info, items: [ABOUT, GUIDE, DONATE, REPORT_BUG, CONTACT, PRIVACY, TERMS, LICENSES, DATA_DELETION] },
 ];
 

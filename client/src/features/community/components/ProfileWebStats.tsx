@@ -30,8 +30,8 @@ export function ProfileWebStats({ accountId }: { accountId: number }) {
             ["bestStreak", data.daily.bestStreak],
             ["dailyDays", data.daily.totalDays],
           ] as const).map(([key, value]) => (
-            <div key={key} className="flex min-w-0 flex-col-reverse gap-0.5">
-              <dt className="truncate text-xs text-muted">{t(`community.profile.${key}`)}</dt>
+            <div key={key} className="flex min-w-0 flex-col-reverse justify-end gap-0.5">
+              <dt className="text-xs leading-snug text-muted">{t(`community.profile.${key}`)}</dt>
               <dd className="m-0 flex items-center justify-center gap-1 font-display text-xl font-bold tabular-nums text-ink">
                 {key === "streak" && value > 0 ? <Flame className="text-base text-primary" aria-hidden="true" /> : null}
                 {value}
