@@ -71,7 +71,7 @@ for (const [device, theme] of [["phone", "light"], ["desk", "dark"]]) {
     await shot(page, errors, `${device}-3-mosaic-empty`);
     await page.locator("main input[type=file]").setInputFiles("client/public/icon-512.png");
     await page.waitForTimeout(2500);
-    await page.getByRole("button", { name: /^Khối 5:/ }).click();
+    await page.getByRole("button", { name: /^Khối 32:/ }).click();
     await page.waitForTimeout(1200);
     await shot(page, errors, `${device}-4-mosaic`, true);
     await context.close();
@@ -85,10 +85,11 @@ for (const [device, theme] of [["phone", "light"], ["desk", "dark"]]) {
     await page.goto(BASE + link, { waitUntil: "networkidle" });
     await page.waitForTimeout(4000);
     await shot(page, errors, `${device}-6-challenge-solve`, true);
-    await page.keyboard.press("Space");
-    await page.waitForTimeout(1500);
-    await page.keyboard.press("Space");
-    await page.waitForTimeout(1500);
+    // Có 15 giây quan sát: lần một vào quan sát, lần hai chạy, lần ba dừng.
+    for (let press = 0; press < 3; press += 1) {
+      await page.keyboard.press("Space", { delay: 400 });
+      await page.waitForTimeout(1500);
+    }
     await page.getByRole("textbox", { name: "Tên của bạn" }).fill("Tuấn");
     await page.waitForTimeout(600);
     await shot(page, errors, `${device}-7-challenge-done`, true);
