@@ -969,8 +969,17 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 
 - Ôn tập: trường hợp chưa học lần nào thì công thức hiện sẵn ngay trên dòng xáo khối, không phải cuộn xuống tìm; từ lần ôn sau công thức lại ẩn.
 
-## Đợt 208 (24/12/2026)
+## Đợt 211 (24/12)
+
+- Thư viện: gõ "f2l 3" nay ra F2L 03 đầu tiên (trước chỉ thấy F2L 30, 31...); gõ "sune" thì OLL Sune đứng trước OLL Sune fish.
+- Thư viện: ô lọc bộ trong "Bộ lọc" ghi "Tất cả bộ" thay cho chữ "ALL"; nút "Xem lại" trong cửa sổ công thức đổi thành "Chạy công thức" để khỏi nhầm với ôn lại.
+
+## Đợt 212 (24/12)
 
 - Phòng thi trên điện thoại: mã phòng không còn hiện trong danh sách "Phòng của bạn" (lỗi nhãn chung khiến class `hidden` không ăn), nên tên phòng và thể thức hiện đủ.
 - Chủ phòng chưa nộp lượt của mình thì chưa thấy nút "Lượt tiếp" ở đầu trang, tránh bấm nhầm làm cả phòng mất lượt.
 - Nộp xong chỉ còn một thẻ "Đã nộp", bỏ dòng "Đã nộp kết quả." lặp lại phía dưới.
+- Lịch giải trên điện thoại: thẻ giải đang diễn ra bỏ nút "Chi tiết giải" (chạm cả thẻ đã mở chi tiết), có mũi tên như các thẻ khác.
+- Bảng xếp hạng WCA: phần tóm tắt bộ lọc là một dòng chữ, không còn trông như hàng nút bấm.
+- Hồ sơ WCA không tồn tại thì chỉ báo không tìm thấy, không mời "Thử lại".
+- Thử thách ngày: "Bạn nhanh hơn …" và khoảng cách tới người đứng đầu nằm ngay đầu bảng xếp hạng.
