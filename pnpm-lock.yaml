@@ -26,6 +26,9 @@ importers:
       '@fontsource-variable/archivo':
         specifier: ^5.3.1
         version: 5.3.1
+      '@fontsource-variable/arimo':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@fontsource-variable/baloo-2':
         specifier: ^5.3.1
         version: 5.3.1
@@ -41,6 +44,9 @@ importers:
       '@fontsource-variable/lora':
         specifier: ^5.3.1
         version: 5.3.1
+      '@fontsource-variable/noto-sans':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@fontsource-variable/nunito':
         specifier: ^5.3.1
         version: 5.3.1
@@ -48,6 +54,9 @@ importers:
         specifier: ^5.3.1
         version: 5.3.1
       '@fontsource-variable/plus-jakarta-sans':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource-variable/roboto':
         specifier: ^5.3.1
         version: 5.3.1
       '@fontsource-variable/space-grotesk':
@@ -1272,6 +1281,9 @@ packages:
   '@fontsource-variable/archivo@5.3.1':
     resolution: {integrity: sha512-kslyKExv7f1/M2puYDcNKh7cqWIBkkjKguP4cX2luuXuAW4Ogzz9DFvm6g8p92sozdTBUaxum0KNyrLvZt+DYg==}
 
+  '@fontsource-variable/arimo@5.3.1':
+    resolution: {integrity: sha512-B6yuqoqN50QPFXnKjx1SuaBwis1DjO2FQIvGfXUGADIz18qVufL1+9UeXckYQBwwD47VkcWFNujNVRNWgkjCQA==}
+
   '@fontsource-variable/baloo-2@5.3.1':
     resolution: {integrity: sha512-Hb/tOhwssg0B8uYDTqnqHDcLrOukyTsCDQJMwroGfKg55OnelriNvXiokHxwuru9HELliwkSUPwLshjLY+EosQ==}
 
@@ -1287,6 +1299,9 @@ packages:
   '@fontsource-variable/lora@5.3.1':
     resolution: {integrity: sha512-kXjw7bJFMe0PThUQpjXZM7L5kX032oawElrlALrzLUSae7nVD3h0UDxDPjJXU/Cq5ZllGt04lrlIuSLdwk+KfQ==}
 
+  '@fontsource-variable/noto-sans@5.3.1':
+    resolution: {integrity: sha512-0gTcGz9cgdVkek5D/eg611+2tb+cksWMBU76i/FJZmBIUraTDUDJKRiyxWGneubCbOUY1aQURcNzvzMFJBvQug==}
+
   '@fontsource-variable/nunito@5.3.1':
     resolution: {integrity: sha512-u19JtI1Qw2Hn0875WF1a3ggiLj+hy5pgS+/JDuYOh/YpzK9cOa4M+DyIWXveA23BMaPKXzacelgz7RSswOXjPQ==}
 
@@ -1295,6 +1310,9 @@ packages:
 
   '@fontsource-variable/plus-jakarta-sans@5.3.1':
     resolution: {integrity: sha512-gAU0yNCltN+rvUKNdc5KkVfI8fli4yNd9LFvxQd+EQ7qArbV9CmcfrrDQMZvKYQat6XDqpQSOVZr0OKOJopqEg==}
+
+  '@fontsource-variable/roboto@5.3.1':
+    resolution: {integrity: sha512-EwmnbMFAw4WSkTuo6P2UFdOxW5EEN/A2dVMWy1w22/NXbH2yo0opHgaN95lbdKYoGsWBv11LbTesm8oX42DijQ==}
 
   '@fontsource-variable/space-grotesk@5.3.1':
     resolution: {integrity: sha512-GhwnT6YFaclGwj/9pICM7l1TIXxlV1SH4m2hc0dFkkrmonervA/Hl88sMblYVYMFxfDVLaUQ7Hr4xw8lqM4+Dg==}
@@ -5873,6 +5891,8 @@ snapshots:
 
   '@fontsource-variable/archivo@5.3.1': {}
 
+  '@fontsource-variable/arimo@5.3.1': {}
+
   '@fontsource-variable/baloo-2@5.3.1': {}
 
   '@fontsource-variable/bricolage-grotesque@5.3.1': {}
@@ -5883,11 +5903,15 @@ snapshots:
 
   '@fontsource-variable/lora@5.3.1': {}
 
+  '@fontsource-variable/noto-sans@5.3.1': {}
+
   '@fontsource-variable/nunito@5.3.1': {}
 
   '@fontsource-variable/playfair-display@5.3.1': {}
 
   '@fontsource-variable/plus-jakarta-sans@5.3.1': {}
+
+  '@fontsource-variable/roboto@5.3.1': {}
 
   '@fontsource-variable/space-grotesk@5.3.1': {}
 

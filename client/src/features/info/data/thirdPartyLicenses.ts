@@ -116,6 +116,12 @@ export const THIRD_PARTY_LICENSES: readonly LicensedPackage[] = [
     "homepage": "https://fontsource.org/fonts/archivo"
   },
   {
+    "name": "@fontsource-variable/arimo",
+    "license": "OFL-1.1",
+    "author": "Google Inc.",
+    "homepage": "https://fontsource.org/fonts/arimo"
+  },
+  {
     "name": "@fontsource-variable/baloo-2",
     "license": "OFL-1.1",
     "author": "Google Inc.",
@@ -146,6 +152,12 @@ export const THIRD_PARTY_LICENSES: readonly LicensedPackage[] = [
     "homepage": "https://fontsource.org/fonts/lora"
   },
   {
+    "name": "@fontsource-variable/noto-sans",
+    "license": "OFL-1.1",
+    "author": "Google Inc.",
+    "homepage": "https://fontsource.org/fonts/noto-sans"
+  },
+  {
     "name": "@fontsource-variable/nunito",
     "license": "OFL-1.1",
     "author": "Google Inc.",
@@ -162,6 +174,12 @@ export const THIRD_PARTY_LICENSES: readonly LicensedPackage[] = [
     "license": "OFL-1.1",
     "author": "Google Inc.",
     "homepage": "https://fontsource.org/fonts/plus-jakarta-sans"
+  },
+  {
+    "name": "@fontsource-variable/roboto",
+    "license": "OFL-1.1",
+    "author": "Google Inc.",
+    "homepage": "https://fontsource.org/fonts/roboto"
   },
   {
     "name": "@fontsource-variable/space-grotesk",
