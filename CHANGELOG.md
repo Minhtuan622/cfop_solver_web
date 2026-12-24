@@ -984,3 +984,9 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Trang nhóm: ô viết bài đứng trước thẻ "Buổi tập sắp tới", nhóm mới không còn bị thẻ trống đẩy ô viết xuống.
 - Tìm nhóm: đã ở trong nhóm thì không còn báo "Chưa có nhóm nào. Hãy là người lập nhóm đầu tiên".
 - Cộng đồng: khách thấy nút đăng nhập khi chưa có bài nào; tiêu đề thẻ "Hôm nay" không bị cắt "…"; gợi ý trong ô bình luận ngắn lại để đọc hết được trên điện thoại.
+
+## Đợt 212 (24/12): hồ sơ người khác, tin nhắn, đăng ký
+
+- Trang cá nhân ở Cộng đồng: nhãn các con số không còn bị cắt "…" trên điện thoại hẹp.
+- Tin nhắn trống: thêm nút "Xem bạn bè" đúng như câu hướng dẫn.
+- Hộp tạo tài khoản: câu giới thiệu không còn mở đầu bằng "Đăng nhập để...".

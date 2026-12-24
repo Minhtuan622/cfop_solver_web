@@ -119,8 +119,8 @@ export const shellWords: Dictionary = {
   "account.dialog.loginTitle": ["Đăng nhập CFOP Solver", "Sign in to CFOP Solver"],
   "account.dialog.registerTitle": ["Tạo tài khoản CFOP Solver", "Create a CFOP Solver account"],
   "account.dialog.description": [
-    "Đăng nhập để lưu kết quả lên mây, dùng trên nhiều máy và tham gia thi đấu.",
-    "Sign in to back up your results, use them on any device and join competitions.",
+    "Lưu kết quả lên mây, dùng trên nhiều máy và tham gia thi đấu.",
+    "Back up your results, use them on any device and join competitions.",
   ],
   "account.dialog.displayName": ["Tên hiển thị", "Display name"],
   "account.dialog.email": ["Email", "Email"],
