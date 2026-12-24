@@ -973,3 +973,9 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 
 - Trang chủ: người lần đầu vào (chưa đăng nhập, chưa có lượt giải) thấy dòng "Giải, luyện và đo tiến bộ Rubik của bạn" thay cho ngày tháng; ô "Lộ trình" (trùng đích với ô "Bắt đầu học") đổi thành "Thư viện".
 - Đăng nhập trong trình duyệt của Facebook, Zalo, Instagram: thay nút Google (Google chặn ở đó, bấm chỉ ra lỗi 403) bằng lời hướng dẫn mở bằng Chrome hoặc Safari.
+
+## Đợt 209 (24/12): bài viết và nhóm
+
+- Trang nhóm: ô viết bài đứng trước thẻ "Buổi tập sắp tới", nhóm mới không còn bị thẻ trống đẩy ô viết xuống.
+- Tìm nhóm: đã ở trong nhóm thì không còn báo "Chưa có nhóm nào. Hãy là người lập nhóm đầu tiên".
+- Cộng đồng: khách thấy nút đăng nhập khi chưa có bài nào; tiêu đề thẻ "Hôm nay" không bị cắt "…"; gợi ý trong ô bình luận ngắn lại để đọc hết được trên điện thoại.

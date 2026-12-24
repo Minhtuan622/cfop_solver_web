@@ -201,8 +201,9 @@ export default function CommunityGroup() {
           <div className="flex flex-col gap-3 sm:gap-4">
             {tab === "posts" ? (
               <div className="mx-auto flex w-full max-w-xl flex-col gap-3">
-                <GroupEvents groupId={groupId} groupName={data.name} member={role !== null} />
+                {/* Ô viết bài đứng trước: nhóm mới chưa có buổi tập nào thì thẻ buổi tập không đẩy nó xuống. */}
                 {role ? <FeedComposer groupId={groupId} /> : null}
+                <GroupEvents groupId={groupId} groupName={data.name} member={role !== null} />
                 <FeedList source={{ kind: "group", groupId }} signedIn={signedIn} />
               </div>
             ) : null}

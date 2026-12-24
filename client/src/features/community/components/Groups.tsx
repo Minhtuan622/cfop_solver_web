@@ -390,7 +390,8 @@ export function GroupsPanel() {
           ) : search.isPending ? (
             <p className="m-0 text-sm text-muted">{t("community.loading")}</p>
           ) : found.length === 0 ? (
-            <p className="m-0 text-sm text-muted">{t(term ? "groups.search.empty" : "groups.search.none")}</p>
+            // Đã ở nhóm rồi mà vẫn mời "lập nhóm đầu tiên" thì sai, vì danh sách này bỏ các nhóm của mình ra.
+            <p className="m-0 text-sm text-muted">{t(term ? "groups.search.empty" : mineIds.size ? "groups.search.noOther" : "groups.search.none")}</p>
           ) : (
             <ul className="m-0 flex list-none flex-col p-0">
               {found.map(group => <GroupRow key={group.id} group={group} />)}

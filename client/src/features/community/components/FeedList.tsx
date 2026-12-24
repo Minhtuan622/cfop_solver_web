@@ -9,6 +9,7 @@ import { Flame, Heart, MessageCircle, Newspaper } from "@/components/ui/Icon";
 import { EmptyState, PendingButton, StatusFeedback } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
+import { requestSignIn } from "@/lib/signInRequest";
 import { useTRPC } from "@/lib/trpc";
 import { cn } from "@/lib/utils";
 import { communityPostHref, FeedPost } from "./FeedPost";
@@ -197,7 +198,17 @@ export function FeedList({
   if (!posts.length && !feed.hasNextPage) {
     if (hideEmpty) return null;
     const empty = source.kind === "account" ? (source.self ? "self" : "account") : source.kind;
-    return <EmptyState icon={<Newspaper />} title={t(`feed.empty.${empty}.title`)} description={t(`feed.empty.${empty}.detail`)} />;
+    return (
+      <EmptyState
+        icon={<Newspaper />}
+        title={t(`feed.empty.${empty}.title`)}
+        description={t(`feed.empty.${empty}.detail`)}
+        // Khách vào Cộng đồng lúc chưa ai đăng gì vẫn cần một việc để làm tiếp.
+        action={!signedIn && source.kind === "explore" ? (
+          <Button type="button" variant="primary" onClick={requestSignIn}>{t("feed.empty.explore.action")}</Button>
+        ) : undefined}
+      />
+    );
   }
   return (
     <div className="flex flex-col gap-3 sm:gap-4">
