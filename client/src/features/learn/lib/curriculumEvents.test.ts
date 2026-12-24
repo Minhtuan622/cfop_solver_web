@@ -14,9 +14,7 @@ import {
   FIVE_LESSONS,
   FOUR_LESSONS,
   TRACKS,
-  TRACK_GROUPS,
   TRACK_STAGES,
-  groupOfTrack,
   lessonsOfStage,
   lessonsOfTrack,
   stageKey,
@@ -79,14 +77,10 @@ describe("lộ trình các event WCA còn lại", () => {
         if (lesson.action) expect(translate("vi", lesson.action.labelKey), lesson.action.labelKey).not.toBe(lesson.action.labelKey);
       }
     }
-    for (const group of TRACK_GROUPS) expect(translate("vi", `learn.group.${group.id}`)).not.toBe(`learn.group.${group.id}`);
   });
 
-  it("id bài không trùng, mọi event nằm đúng một nhóm", () => {
+  it("id bài không trùng, mọi event mở đầu từ bài đầu", () => {
     expect(new Set(ALL_LESSONS.map(lesson => lesson.id)).size).toBe(ALL_LESSONS.length);
-    const grouped = TRACK_GROUPS.flatMap(group => group.tracks);
-    expect([...grouped].sort()).toEqual([...TRACKS].sort());
-    for (const track of TRACKS) expect(TRACK_GROUPS.find(group => group.id === groupOfTrack(track))!.tracks).toContain(track);
     for (const track of EVENT_TRACKS) expect(nextLesson(EMPTY_PROGRESS, track)?.id).toBe(lessonsOfTrack(track)[0]!.id);
   });
 

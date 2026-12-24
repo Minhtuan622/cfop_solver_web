@@ -7,6 +7,7 @@ import {
 import { IconButton } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import {
+  useContext,
   useEffect,
   useMemo,
   useRef,
@@ -18,6 +19,7 @@ import { Button } from "@/components/ui/Button";
 import { SearchFilterBar } from "@/components/common/SearchFilterBar";
 import { Select } from "@/components/ui/Select";
 import { buttonClass } from "@/components/ui/Button";
+import { PickingCaseContext } from "@/features/case-study/casePickContext";
 import { readFocusSet, writeFocusSet } from "../lib/focusSet";
 import type { CatalogExplorerCase, CatalogExplorerPreviewProps, CatalogGroupEntry } from "../lib/catalogExplorerTypes";
 import { CatalogBulkBar } from "./CatalogBulkBar";
@@ -94,6 +96,7 @@ export function CatalogExplorer({
 }: Props) {
   const { t } = useLanguage();
   const pagePicker = useCatalogPagePicker();
+  const donePicking = useContext(PickingCaseContext);
   const standalone = standaloneProp || pagePicker !== null;
   const viewKey = `cfopCatalogView:${catalogTitle}`;
   const [group, setGroup] = useState(() => readHistoryView<CatalogView>(viewKey).group ?? "");
@@ -226,8 +229,10 @@ export function CatalogExplorer({
         matchesQuery(item) &&
         inFocus(item)
     );
-    if (candidates.length)
+    if (candidates.length) {
       onSelect(candidates[Math.floor(Math.random() * candidates.length)]);
+      donePicking?.();
+    }
   };
 
   // Bảng không có ô chọn loại (như một bộ Square-1) vẫn nhận `family` cố định: đó không phải bộ lọc người dùng bật.
@@ -277,6 +282,7 @@ export function CatalogExplorer({
       writeHistoryView<CatalogView>(viewKey, { scroll: scrollContainerOf(rootRef.current).scrollTop });
     onSelect(catalogCase);
     setPreviewCase(null);
+    donePicking?.();
   };
 
   const filterControls = (
@@ -370,7 +376,7 @@ export function CatalogExplorer({
               Preview={Preview}
               replayToken={replayToken}
               onToggleSelected={() => toggleSelected(catalogCase)}
-              onPreview={() => setPreviewCase(catalogCase)}
+              onPreview={() => (donePicking ? selectCase(catalogCase) : setPreviewCase(catalogCase))}
             />
           </div>
         );
@@ -454,7 +460,7 @@ export function CatalogExplorer({
               <strong className="text-sm">
                 {groupLabel(openGroup.name, openGroup.family)} · {openGroup.mastered}/{openGroup.total}
               </strong>
-              {onMasteredChange ? (
+              {onMasteredChange && !donePicking ? (
                 <Button
                   type="button"
                   variant={selectionMode ? "selected" : "secondary"}
@@ -508,6 +514,9 @@ export function CatalogExplorer({
       />
       </>
   );
+
+  // Trong bảng chọn: chỉ có ô tìm và danh sách, không tiêu đề gập mở.
+  if (donePicking) return content;
 
   // Trong trang Thư viện công thức: thẻ luôn mở, ô chọn bộ công thức đứng đầu hàng tìm kiếm thay cho tiêu đề.
   if (pagePicker !== null) {

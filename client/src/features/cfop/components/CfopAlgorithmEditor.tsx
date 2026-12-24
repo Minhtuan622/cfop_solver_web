@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/Button";
+import { Link } from "wouter";
+import { Button, buttonClass } from "@/components/ui/Button";
+import { cn } from "@/lib/utils";
 import { Textarea } from "@/components/ui/FormControls";
 import { Field } from "@/components/ui/StudioForm";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -171,7 +173,11 @@ export function CfopAlgorithmEditor({ caseId, defaultAlgorithm, family, customAl
               {t("cfop.algo.cancel")}
             </Button>
           </div>
-          {!signedIn ? <p className="m-0 text-xs text-muted">{t("cfop.algo.signInToShare")}</p> : null}
+          {!signedIn ? (
+            <Link href="/profile" className={cn(buttonClass("link", "sm"), "self-start px-0 text-xs")}>
+              {t("cfop.algo.signInToShare")}
+            </Link>
+          ) : null}
         </div>
       ) : (
         <div>

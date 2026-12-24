@@ -5,6 +5,7 @@ import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
 import { pageGutterClass } from "@/components/ui/StudioUI";
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { Select } from "@/components/ui/Select";
 import { Check, ChevronDown, ChevronUp, Target } from "@/components/ui/Icon";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { formatTimerReadout, readSolveHistory } from "@/lib/solveHistory";
@@ -13,14 +14,11 @@ import { OptionsChoices } from "@/components/common/OptionsSheet";
 import { DESK_QUERY, useDesk } from "@/lib/useDesk";
 import {
   TRACKS,
-  TRACK_GROUPS,
   TRACK_STAGES,
-  groupOfTrack,
   lessonsOfStage,
   lessonsOfTrack,
   stageKey,
   type LearnLesson,
-  type TrackGroupId,
   type TrackId,
 } from "../lib/curriculum";
 import {
@@ -55,6 +53,27 @@ function writeLearnTrack(track: TrackId) {
   }
 }
 
+/** Bài đang mở, nhớ trong phiên để từ lời giải mẫu quay lại không phải tìm lại chỗ đang đọc. */
+const LEARN_OPEN_KEY = "cfop-learn-open";
+
+function readOpenLesson(track: TrackId): LearnLesson | undefined {
+  try {
+    const id = window.sessionStorage.getItem(LEARN_OPEN_KEY);
+    return lessonsOfTrack(track).find(lesson => lesson.id === id);
+  } catch {
+    return undefined;
+  }
+}
+
+function writeOpenLesson(id: string | null) {
+  try {
+    if (id) window.sessionStorage.setItem(LEARN_OPEN_KEY, id);
+    else window.sessionStorage.removeItem(LEARN_OPEN_KEY);
+  } catch {
+    // Bộ nhớ trình duyệt bị chặn: quay lại thì danh sách bài gập như cũ.
+  }
+}
+
 /** Tab Lộ trình: bốn chặng, mỗi chặng vài bài ngắn, mốc qua chặng đo bằng dữ liệu Bấm giờ. */
 const LEARN_PRESETS = ["focus", "balanced"] as const;
 const LEARN_LAYOUT_BLOCKS: readonly BlockDef[] = [
@@ -85,11 +104,15 @@ export function LearnPath() {
   const trackLessons = lessonsOfTrack(track);
   const overallDone = trackLessons.filter(lesson => progress.done.includes(lesson.id)).length;
   // Điện thoại và máy tính: không mở sẵn bài nào để danh sách bài của chặng nằm gọn trong một màn hình.
-  const [openId, setOpenId] = useState<string | null>(() =>
-    typeof window !== "undefined" && window.matchMedia?.(`(max-width: 639px), ${DESK_QUERY}`).matches ? null : (upNext?.id ?? null)
-  );
+  const [resumed] = useState(() => readOpenLesson(track));
+  const [openId, setOpenId] = useState<string | null>(() => {
+    if (resumed) return resumed.id;
+    return typeof window !== "undefined" && window.matchMedia?.(`(max-width: 639px), ${DESK_QUERY}`).matches ? null : (upNext?.id ?? null);
+  });
   /** Điện thoại: chỉ chặng đang học mở sẵn, các chặng khác gập lại cho trang ngắn. Desktop luôn mở. */
-  const [openStages, setOpenStages] = useState<Set<number>>(() => new Set(upNext ? [upNext.stage] : [0]));
+  const [openStages, setOpenStages] = useState<Set<number>>(
+    () => new Set([upNext?.stage ?? 0, ...(resumed ? [resumed.stage] : [])])
+  );
   const toggleStage = (id: number) =>
     setOpenStages(current => {
       const next = new Set(current);
@@ -100,7 +123,7 @@ export function LearnPath() {
 
   /** Máy tính: mỗi lần chỉ hiện một chặng, chọn chặng trong bảng Tùy chọn để cả trang vừa một màn hình. */
   const desk = useDesk();
-  const [deskStage, setDeskStage] = useState<number>(() => upNext?.stage ?? TRACK_STAGES[track][0]?.id ?? 0);
+  const [deskStage, setDeskStage] = useState<number>(() => resumed?.stage ?? upNext?.stage ?? TRACK_STAGES[track][0]?.id ?? 0);
   const stages = TRACK_STAGES[track];
   const activeStage = stages.some(stage => stage.id === deskStage) ? deskStage : (stages[0]?.id ?? 0);
   const shownStages = desk ? stages.filter(stage => stage.id === activeStage) : stages;
@@ -117,13 +140,24 @@ export function LearnPath() {
     writeLearnProgress(progress);
   }, [progress]);
 
+  const scrollToLesson = (id: string) =>
+    window.requestAnimationFrame(() =>
+      document.getElementById(`lesson-${id}`)?.scrollIntoView({ block: "start", behavior: scrollBehavior() })
+    );
+
+  useEffect(() => {
+    writeOpenLesson(openId);
+  }, [openId]);
+
+  useEffect(() => {
+    if (resumed) scrollToLesson(resumed.id);
+  }, [resumed]);
+
   const openLesson = (lesson: LearnLesson) => {
     setOpenId(lesson.id);
     setOpenStages(current => new Set(current).add(lesson.stage));
     setDeskStage(lesson.stage);
-    window.requestAnimationFrame(() =>
-      document.getElementById(`lesson-${lesson.id}`)?.scrollIntoView({ block: "start", behavior: scrollBehavior() })
-    );
+    scrollToLesson(lesson.id);
   };
 
   return (
@@ -134,21 +168,6 @@ export function LearnPath() {
         <PageOptions layout={learnLayout} className="absolute right-0 top-0">
           {close => (
             <>
-              <OptionsChoices<TrackGroupId>
-                title={t("learn.group.label")}
-                value={groupOfTrack(track)}
-                options={TRACK_GROUPS.map(group => ({ value: group.id, label: t(`learn.group.${group.id}`) }))}
-                onChange={group => chooseTrack(TRACK_GROUPS.find(item => item.id === group)!.tracks[group === "cube" ? 1 : 0]!)}
-              />
-              <OptionsChoices<TrackId>
-                title={t("learn.track.label")}
-                value={track}
-                options={TRACK_GROUPS.find(group => group.id === groupOfTrack(track))!.tracks.map(id => ({ value: id, label: t(`learn.track.${id}`) }))}
-                onChange={next => {
-                  chooseTrack(next);
-                  close();
-                }}
-              />
               {desk && stages.length > 1 ? (
                 <OptionsChoices<string>
                   title={t("learn.path.stagesLabel")}
@@ -169,6 +188,19 @@ export function LearnPath() {
             .split(/(Square-1)/)
             .map(part => (part === "Square-1" ? <span key={part} className="whitespace-nowrap">{part}</span> : part))}
         </h2>
+        <Select
+          aria-label={t("learn.track.label")}
+          className="w-full max-w-60"
+          buttonClassName="h-10"
+          value={track}
+          onChange={event => chooseTrack(event.target.value as TrackId)}
+        >
+          {TRACKS.map(id => (
+            <option key={id} value={id}>
+              {t(`learn.track.${id}`)}
+            </option>
+          ))}
+        </Select>
         {layoutPrefs.isVisible("progress") ? (
         <div className="mt-4 flex w-full max-w-sm items-center gap-3 max-md:mt-0 short:mt-0">
           <ProgressBar value={overallDone} max={trackLessons.length} label={t("learn.path.overview")} valueText={`${overallDone}/${trackLessons.length}`} size="md" className="flex-1 max-md:hidden short:hidden" />

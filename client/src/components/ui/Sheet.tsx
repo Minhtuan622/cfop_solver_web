@@ -17,12 +17,15 @@ export function Sheet({
   title,
   children,
   className,
+  quietOpen = false,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   title: string;
   children: ReactNode;
   className?: string;
+  /** Điện thoại: không tự vào ô nhập đầu tiên, để bàn phím không bật lên che danh sách. */
+  quietOpen?: boolean;
 }) {
   const phone = useMediaQuery(PHONE_QUERY);
   useCloseRequest(open, () => onOpenChange(false));
@@ -35,8 +38,11 @@ export function Sheet({
         <DialogPrimitive.Content
           aria-describedby={undefined}
           onInteractOutside={keepOpenOnToast}
-          onOpenAutoFocus={() => {
+          onOpenAutoFocus={event => {
             opener.current = document.activeElement as HTMLElement | null;
+            if (!quietOpen || !phone) return;
+            event.preventDefault();
+            (event.target as HTMLElement).focus();
           }}
           onCloseAutoFocus={event => {
             const active = document.activeElement;
