@@ -319,11 +319,11 @@ export default function Daily() {
   const historyNode = history && history.rows.length ? (
               <div className="mx-auto max-w-md">
                 <p className="m-0 text-center text-xs font-semibold text-muted">{t("daily.history")}</p>
-                <ol className="m-0 mt-3 flex h-20 list-none items-end gap-1 p-0 lg:mt-2 lg:h-12">
+                <ol className="m-0 mt-3 flex h-20 list-none items-end justify-center gap-1 p-0 lg:mt-2 lg:h-12">
                   {history.rows.map(row => {
                     const label = t("daily.historyBar", { date: shortDateKey(row.dateKey), result: resultLabel(row.elapsedMs, row.penalty) });
                     return (
-                      <li key={row.dateKey} className="flex h-full min-w-0 flex-1 items-end" title={label} aria-label={label}>
+                      <li key={row.dateKey} className="flex h-full min-w-0 max-w-8 flex-1 items-end" title={label} aria-label={label}>
                         <span
                           className={cn("block w-full rounded-t-md", row.ms === null ? "bg-surface-3" : row.best ? "bg-primary" : "bg-ink/25")}
                           style={{ height: `${Math.round(row.height * 100)}%` }}
@@ -489,7 +489,7 @@ export default function Daily() {
             title={boardTitle}
             className={boardOpen ? "max-sm:[&>div:first-child]:hidden max-sm:[&>div:last-child]:flex max-sm:[&>div:last-child]:flex-col max-sm:[&>div:last-child]:pt-4" : "max-sm:hidden"}
           >
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 max-sm:order-last max-sm:mb-0 max-sm:mt-3">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <Select aria-label={t("daily.period")} className="min-w-28 flex-1" value={period} onChange={event => setPeriod(event.target.value as typeof period)}>
                 <option value="day">{t("daily.periodDay")}</option>
                 <option value="week">{t("daily.periodWeek")}</option>

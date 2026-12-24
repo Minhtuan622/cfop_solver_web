@@ -43,6 +43,8 @@ type Props = {
   myRoomsFailed?: boolean;
   onRetryMyRooms?: () => void;
   onCreate: () => void;
+  /** Tên dùng khi người tạo để trống. */
+  defaultName?: string;
   onJoin: () => void;
   /** Lỗi hiện ngay dưới form vừa bấm, không để trôi xuống cuối trang. */
   joinError?: string;
@@ -72,6 +74,7 @@ export function RoomLobby({
   myRoomsFailed,
   onRetryMyRooms,
   onCreate,
+  defaultName,
   onJoin,
   joinError,
   createError,
@@ -151,12 +154,12 @@ export function RoomLobby({
               {format === "free" ? <p className="mb-0 mt-2 text-xs text-muted">{t("rooms.lobby.mode.freeHint")}</p> : null}
             </div>
             <div className="grid grid-cols-12 gap-x-4">
-              <Field id="room-name" label={t("rooms.lobby.nameLabel")} required className="col-span-12 sm:col-span-6">
+              <Field id="room-name" label={t("rooms.lobby.nameLabel")} className="col-span-12 sm:col-span-6">
                 <Input
                   id="room-name"
-                  required
                   minLength={2}
                   maxLength={80}
+                  placeholder={defaultName}
                   value={name}
                   onChange={input => onNameChange(input.target.value)}
                 />
