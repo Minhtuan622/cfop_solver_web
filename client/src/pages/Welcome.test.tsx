@@ -43,8 +43,10 @@ describe("trang chủ", () => {
 
   it("có linh vật con giáp, chạm vào thì xem được cách nuôi", () => {
     renderWelcome();
-    fireEvent.click(screen.getByRole("button", { name: /Xem (Ngựa|Dê) Khối/ }));
-    expect(screen.getByRole("dialog").textContent).toContain("Bấm giờ hoặc ôn công thức hôm nay");
+    fireEvent.click(screen.getByRole("button", { name: /Xem \S+ Khối/ }));
+    const dialog = screen.getByRole("dialog");
+    expect(dialog.textContent).toContain("Cấp 1");
+    expect(dialog.textContent).toContain("0/50 kinh nghiệm để lên cấp 2");
   });
 
   it("mặt khối có 9 ô, ô giữa dẫn người mới vào lộ trình, khi chưa có lượt giải thì giới thiệu 4 giai đoạn", () => {

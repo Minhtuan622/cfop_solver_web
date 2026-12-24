@@ -39,6 +39,7 @@ import { readDailyGoal } from "@/features/timer/lib/dailyGoal";
 import { dailyDigest, dayKey } from "@/features/timer/lib/dailyDigest";
 import { readReviewDayKeys } from "@/features/case-study/reviewStreak";
 import { mascotAnimal, mascotState } from "@/lib/mascot";
+import { solvesXp, studyXp } from "@/lib/mascotXp";
 import { Mascot } from "@/components/common/mascot/Mascot";
 import { nextLesson, readLearnProgress } from "@/features/learn/lib/progress";
 import { lessonsOfTrack } from "@/features/learn/lib/curriculum";
@@ -92,7 +93,7 @@ export default function Welcome() {
       // Mục tiêu ngày đếm mọi loại Rubik, như ở trang Bấm giờ.
       today: dailyDigest(all).todayCount,
       goal: readDailyGoal(),
-      mascot: mascotState([...all.map(entry => dayKey(entry.createdAt)), ...readReviewDayKeys()]),
+      mascot: mascotState([...all.map(entry => dayKey(entry.createdAt)), ...readReviewDayKeys()], solvesXp(all) + studyXp()),
     };
   }, []);
   const learn = useMemo(() => {
@@ -185,8 +186,9 @@ export default function Welcome() {
   const orderedTiles = [...shownOuter.slice(0, centerIndex), tiles[CENTER_INDEX], ...shownOuter.slice(centerIndex)];
   const showStats = layoutPrefs.isVisible("stats");
   const showMascot = layoutPrefs.isVisible("mascot");
-  // Linh vật nằm góc phải, hai dòng đầu chừa chỗ cho nó; máy tính thì nó đứng riêng phía trên.
-  const mascotBeside = showMascot ? "pr-20 sm:pr-28 short:pr-20 lg:landscape:pr-0" : "";
+  // Linh vật nằm góc phải: khung chào chừa thêm khoảng phía trên và hai dòng đầu chừa bên phải; máy tính thì nó đứng riêng.
+  const mascotBeside = showMascot ? "pr-28 max-[379px]:pr-24 short:pr-20 lg:landscape:pr-0" : "";
+  const mascotRoom = showMascot ? "pt-10 max-[379px]:pt-6 short:pt-0 lg:landscape:pt-0" : "";
 
   const statItems = [
     { label: t("welcome.stat.best"), value: stats.best === null ? null : formatShortSolveTime(stats.best) },
@@ -219,9 +221,9 @@ export default function Welcome() {
         "max-md:pb-2 grid content-center gap-4 max-sm:gap-3 sm:gap-8 lg:landscape:min-h-[calc(100dvh-9rem-var(--season-space,0px))] lg:landscape:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:landscape:grid-rows-[auto_auto] lg:landscape:gap-x-16 lg:landscape:gap-y-0 sm:portrait:grid-cols-[minmax(min(16rem,100%),1fr)_minmax(min(14rem,100%),auto)] sm:portrait:gap-x-8 sm:portrait:gap-y-6 short:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] short:grid-rows-[auto_auto] short:gap-x-8 short:gap-y-0"
       )}
     >
-      <section className="relative min-w-0 lg:landscape:self-end sm:portrait:self-end short:self-end">
+      <section className={cn("relative min-w-0 lg:landscape:self-end sm:portrait:self-end short:self-end", mascotRoom)}>
         {showMascot ? (
-          <Mascot animal={mascotAnimal(new Date())} state={stats.mascot} className="absolute -top-2 right-0 w-20 sm:w-28 short:w-20 lg:landscape:static lg:landscape:mb-2 lg:landscape:flex lg:landscape:w-28" />
+          <Mascot animal={mascotAnimal(new Date())} state={stats.mascot} className="absolute right-0 top-0 w-28 max-[379px]:w-24 short:w-20 lg:landscape:static lg:landscape:mb-2 lg:landscape:flex lg:landscape:w-[min(12rem,23dvh)]" />
         ) : null}
         {/* Người lần đầu vào (không tên, chưa có lượt giải) cần biết trang này làm gì hơn là biết ngày. */}
         <p className={cn("m-0 text-sm font-semibold text-muted first-letter:uppercase", mascotBeside)}>{!name && !statItems.length ? t("welcome.title") : today}</p>
