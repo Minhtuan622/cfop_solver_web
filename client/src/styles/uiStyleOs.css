@@ -325,3 +325,8 @@ html[data-style="win95"] :is(header, nav) .cfop-nav-active {
   color: var(--os-ink);
   box-shadow: var(--bevel-in);
 }
+
+/* Chừa chỗ dưới chữ cho vạch và chấm chỉ báo, để không đè lên nhãn tab. */
+html:is([data-style="win11"], [data-style="macos"]) nav[data-bottom-tabbar] :is(a, button) {
+  padding-bottom: 0.5rem;
+}
