@@ -71,6 +71,8 @@ export default function Rooms() {
     staleTime: 30_000,
     retry: false,
   }));
+  // Để trống tên vẫn tạo được phòng ngay, khỏi phải gõ.
+  const defaultRoomName = t("rooms.lobby.defaultName", { name: account.data?.displayName ?? "" }).trim().slice(0, 80);
   const [name, setName] = useState("");
   const [savedPrefs] = useState(loadRoomPrefs);
   const [eventId, setEventId] = useState<TimerEventId>(savedPrefs.eventId ?? DEFAULT_TIMER_EVENT);
@@ -312,6 +314,7 @@ export default function Rooms() {
         <RoomLobby
           name={name}
           onNameChange={setName}
+          defaultName={defaultRoomName}
           eventId={eventId}
           onEventIdChange={setEventId}
           format={format}
@@ -340,7 +343,7 @@ export default function Rooms() {
           onCreate={() => {
             saveRoomPrefs({ eventId, format, maxPlayers });
             create.mutate({
-              name,
+              name: name.trim() || defaultRoomName,
               eventId,
               format,
               maxPlayers,

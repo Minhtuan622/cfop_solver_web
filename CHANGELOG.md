@@ -1055,3 +1055,8 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 ## Đợt 219 (24/12): đổi mật khẩu từ Cài đặt
 
 - Cài đặt, phần tài khoản có nút "Đổi mật khẩu" mở thẳng hộp đổi mật khẩu, không phải tìm trong Hồ sơ.
+
+- Thử thách ngày: khi mới chơi vài ngày, cột trong biểu đồ 14 ngày không còn phình ra chiếm hết chiều ngang.
+- Phòng thi: tạo phòng không cần đặt tên, để trống thì lấy "Phòng của <tên bạn>".
+- Bảng xếp hạng WCA trên điện thoại: bốn ô châu lục, quốc gia, nội dung, loại nằm ngay trên bảng, đổi chỉ còn hai lần chạm.
+- Thử thách ngày trên điện thoại: ô chọn ngày, tuần, nhóm nằm trên bảng xếp hạng, không phải cuộn hết bảng mới thấy.
