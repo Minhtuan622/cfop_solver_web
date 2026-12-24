@@ -48,7 +48,7 @@ export function ViewPicker({
   return (
     <div className={cn("flex w-full min-w-0 items-center justify-between gap-3", className)}>
       <p className="m-0 min-w-0 font-display text-lg font-bold text-ink">
-        {groups.map((group, index) => (
+        {groups.filter(group => headingOf(group) != null).map((group, index) => (
           <span key={group.title}>
             {index > 0 ? <span className="text-muted"> · </span> : null}
             {headingOf(group)}

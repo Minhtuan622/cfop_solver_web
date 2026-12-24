@@ -52,7 +52,6 @@ export function StudyToolbar({
   children,
 }: StudyToolbarProps) {
   const { t } = useLanguage();
-  const activeGroup = groupOfLane(lane);
   const live =
     catalogCount > 0
       ? { lane, progress: { mastered: masteredCount, total: catalogCount } }
@@ -83,27 +82,29 @@ export function StudyToolbar({
       onViewChange
     ),
   ];
-  if (view === "library") {
-    groups.push(
-      viewGroup(
-        t("study.groupLabel"),
-        activeGroup.id,
-        STUDY_LANE_GROUPS.map(group => {
-          const known = groupProgress(group, progress, live);
+  // Một danh sách phẳng, hiện ở cả hai chế độ: chọn bộ nào là vào thẳng bộ đó, không phải qua khối rồi mới tới bộ.
+  groups.push(
+    viewGroup(
+      t("study.groupLabel"),
+      view === "library" ? lane : "",
+      STUDY_LANE_GROUPS.flatMap(group => {
+        const known = groupProgress(group, progress, live);
+        return group.lanes.map(id => {
+          const name =
+            group.lanes.length > 1 ? `${t(group.labelKey)} · ${t(STUDY_LANE_LABEL_KEYS[id])}` : t(group.labelKey);
           return {
-            value: group.id,
-            label: known ? `${t(group.labelKey)} · ${known.mastered}/${known.total}` : t(group.labelKey),
-            heading: t(group.labelKey),
+            value: id as string,
+            label: known && group.lanes.length === 1 ? `${name} · ${known.mastered}/${known.total}` : name,
+            heading: name,
           };
-        }),
-        id => onLaneChange(STUDY_LANE_GROUPS.find(group => group.id === id)!.lanes[0]!)
-      )
-    );
-    if (activeGroup.lanes.length > 1) {
-      groups.push(viewGroup(t("study.laneLabel"), lane, activeGroup.lanes.map(id => ({ value: id, label: t(STUDY_LANE_LABEL_KEYS[id]) })), onLaneChange));
-    }
-  }
-
+        });
+      }),
+      id => {
+        onViewChange("library");
+        onLaneChange(id as StudyLane);
+      }
+    )
+  );
   if (view === "library" && setGroup) groups.push(setGroup);
 
   return (

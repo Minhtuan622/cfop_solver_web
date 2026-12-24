@@ -18,6 +18,7 @@ import { effectiveTime, type SolveHistoryEntry } from "@/lib/solveHistory";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { StatTile } from "@/components/ui/StudioUI";
 
+import { ChartLegend } from "./ChartLegend";
 import { EventProgressCard } from "./EventProgressCard";
 import { EventWcaComparisonCard } from "./EventWcaComparisonCard";
 import { TimerInsightsPanel } from "./TimerInsightsPanel";
@@ -165,6 +166,7 @@ export function TimerAnalyticsPanel({
                   {t("timer.progress")}
                 </h3>
                 {totalCount ? (
+                  <>
                   <div className="h-72 mt-6">
                     <ResponsiveContainer width="100%" height="100%">
                       <LineChart data={progress}>
@@ -230,6 +232,17 @@ export function TimerAnalyticsPanel({
                       </LineChart>
                     </ResponsiveContainer>
                   </div>
+                  <ChartLegend
+                    items={([
+                      ["ao5", "Ao5", "var(--chart-1)", false],
+                      ["ao12", "Ao12", "var(--chart-2)", false],
+                      ["ao50", "Ao50", "var(--chart-3)", true],
+                      ["ao100", "Ao100", "var(--chart-4)", true],
+                    ] as const)
+                      .filter(([key]) => progress.some(point => point[key] != null))
+                      .map(([, label, color, dashed]) => ({ label, color, dashed }))}
+                  />
+                  </>
                 ) : (
                   <EmptyState compact title={t("timer.chartEmpty")} />
                 )}
