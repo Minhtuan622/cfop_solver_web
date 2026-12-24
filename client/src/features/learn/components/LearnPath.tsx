@@ -33,6 +33,8 @@ import {
   type LearnProgress,
 } from "../lib/progress";
 import { LessonBody } from "./LessonBody";
+import { toast } from "sonner";
+import { lessonXp } from "@/lib/mascotXp";
 
 const LEARN_TRACK_KEY = "cfop-learn-track-v1";
 
@@ -318,6 +320,7 @@ export function LearnPath() {
                           quizBest={progress.quizBest}
                           onToggle={() => {
                             const toggled = toggleLesson(progress, lesson.id);
+                            if (!done) toast(t("timer.xp.gain", { xp: lessonXp(track) }), { id: "mascot-xp", duration: 2000 });
                             setProgress(toggled);
                             const following = done ? null : nextLesson(toggled, track);
                             if (following) openLesson(following);

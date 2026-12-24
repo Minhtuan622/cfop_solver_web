@@ -1,35 +1,57 @@
 /**
- * Linh vật con giáp ở trang chủ: lớn theo chuỗi ngày luyện (bấm giờ hoặc ôn công thức) và ngủ khi bỏ vài ngày.
- * Con vật đổi theo năm âm lịch. Hiện mới vẽ ngựa và dê: trước Tết 2028 cần vẽ thêm khỉ.
+ * Linh vật con giáp ở trang chủ: lên cấp nhờ kinh nghiệm (xem `mascotXp`), lớn từ khối 1×1 tới 7×7,
+ * và ngủ khi bỏ luyện vài ngày. Con vật đổi theo năm âm lịch.
  */
 import { dayKey } from "@/features/timer/lib/dailyDigest";
+import { levelOf } from "./mascotXp";
 import { TET_DAYS } from "./season";
 
-export type MascotAnimal = "horse" | "goat";
-export type MascotSize = 1 | 2 | 3;
+/** Theo thứ tự con giáp, bắt đầu từ ngựa (năm Bính Ngọ 2026). */
+export const MASCOT_ANIMALS = ["horse", "goat", "monkey", "rooster", "dog", "pig", "rat", "buffalo", "tiger", "cat", "dragon", "snake"] as const;
+export type MascotAnimal = (typeof MASCOT_ANIMALS)[number];
+export type MascotSize = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
-/** Chuỗi đủ số ngày này thì lên khối 2×2, rồi 3×3. */
-export const MASCOT_GROWTH_DAYS = [7, 30] as const;
+/** Cấp cần đạt để lên khối 1×1, 2×2 ... 7×7. */
+export const MASCOT_SIZE_LEVELS: readonly number[] = [1, 3, 6, 10, 15, 22, 30];
 /** Nghỉ từ chừng này ngày thì linh vật ngủ. */
 const SLEEP_AFTER_DAYS = 3;
 
+/** Mùng 1 Tết Việt Nam ngoài bảng của `season`, [tháng, ngày]. */
+const MORE_TET_DAYS: Record<number, readonly [number, number]> = {
+  2026: [2, 17],
+  2033: [1, 31],
+  2034: [2, 19],
+  2035: [2, 8],
+  2036: [1, 28],
+  2037: [2, 15],
+  2038: [2, 4],
+};
+
+/** Ngày đầu năm âm lịch rơi vào năm dương `year`; năm ngoài bảng thì lấy gần đúng 5/2. */
+export function lunarNewYear(year: number): Date {
+  const [month, day] = TET_DAYS[year] ?? MORE_TET_DAYS[year] ?? [2, 5];
+  return new Date(year, month - 1, day);
+}
+
+export function mascotAnimal(date: Date): MascotAnimal {
+  const year = date.getFullYear() - (date < lunarNewYear(date.getFullYear()) ? 1 : 0);
+  return MASCOT_ANIMALS[(((year - 2026) % 12) + 12) % 12]!;
+}
+
 export type MascotState = {
+  xp: number;
+  level: number;
   size: MascotSize;
-  /** Chuỗi đang giữ; 0 khi đã đứt. */
+  /** Cấp để lên cỡ khối kế tiếp; null khi đã là 7×7. */
+  nextSizeLevel: number | null;
+  /** Chuỗi ngày đang giữ; 0 khi đã đứt. */
   streak: number;
   /** Số ngày từ lần luyện gần nhất tới hôm nay; null khi chưa luyện lần nào. */
   gap: number | null;
   sleeping: boolean;
-  /** Còn bao nhiêu ngày thì lớn lên; null khi đã lớn hết hoặc chuỗi vừa đứt. */
-  daysToGrow: number | null;
 };
 
-export function mascotAnimal(date: Date): MascotAnimal {
-  const [month, day] = TET_DAYS[2027];
-  return date >= new Date(2027, month - 1, day) ? "goat" : "horse";
-}
-
-export function mascotState(days: Iterable<string>, now = new Date()): MascotState {
+export function mascotState(days: Iterable<string>, xp: number, now = new Date()): MascotState {
   const set = new Set(days);
   // Giữa trưa để lùi từng ngày không lệch khi đổi giờ mùa hè.
   const cursor = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12);
@@ -40,7 +62,7 @@ export function mascotState(days: Iterable<string>, now = new Date()): MascotSta
   let gap: number | null = null;
   let run = 0;
   if (last) {
-    const [year, month, date] = last.split("-").map(Number);
+    const [year, month, date] = last.split("-").map(Number) as [number, number, number];
     const at = new Date(year, month - 1, date, 12);
     gap = Math.round((cursor.getTime() - at.getTime()) / 86_400_000);
     while (set.has(dayKey(at.getTime()))) {
@@ -49,16 +71,15 @@ export function mascotState(days: Iterable<string>, now = new Date()): MascotSta
     }
   }
 
-  // Chuỗi vừa đứt thì giữ cỡ cũ tới khi luyện lại, không co lại trước mắt người dùng.
-  const [mid, big] = MASCOT_GROWTH_DAYS;
-  const size: MascotSize = run >= big ? 3 : run >= mid ? 2 : 1;
-  const streak = gap !== null && gap <= 1 ? run : 0;
-  const target = MASCOT_GROWTH_DAYS.find(goal => streak < goal);
+  const level = levelOf(xp);
+  const size = MASCOT_SIZE_LEVELS.filter(need => level >= need).length as MascotSize;
   return {
+    xp,
+    level,
     size,
-    streak,
+    nextSizeLevel: MASCOT_SIZE_LEVELS[size] ?? null,
+    streak: gap !== null && gap <= 1 ? run : 0,
     gap,
     sleeping: gap !== null && gap >= SLEEP_AFTER_DAYS,
-    daysToGrow: target === undefined || (gap !== null && streak === 0) ? null : target - streak,
   };
 }

@@ -82,6 +82,8 @@ export const timerWords: Dictionary = {
   "timer.dailyGoal.progress": ["Hôm nay {count}/{goal}", "Today {count}/{goal}"],
   "timer.dailyGoal.option": ["{count} lượt giải", "{count} solves"],
   "timer.dailyGoal.reached": ["Đủ {goal} lượt hôm nay rồi", "That's {goal} solves today"],
+  "timer.xp.gain": ["+{xp} kinh nghiệm", "+{xp} XP"],
+  "timer.xp.levelUp": ["Linh vật lên cấp {level}", "Your mascot reached level {level}"],
   "timer.digestStreak": ["Chuỗi {days} ngày", "{days}-day streak"],
   "timer.digestAo5": ["Ao5 · {value}", "Ao5 · {value}"],
   "timer.shareSolveImage": ["Chia sẻ ảnh lượt giải", "Share solve card"],

@@ -1087,3 +1087,9 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 
 - Trang chủ có linh vật khối Rubik theo con giáp: năm nay là Ngựa Khối, từ Tết 6/2/2027 đổi sang Dê Khối.
 - Linh vật lớn theo chuỗi ngày bấm giờ hoặc ôn công thức (7 ngày thành 2x2, 30 ngày thành 3x3), nghỉ vài ngày thì ngủ; chạm vào để xem chuỗi. Ẩn được trong phần tùy chỉnh bố cục trang chủ.
+
+## Đủ 12 con giáp và kinh nghiệm cho linh vật (#545, 24/12)
+
+- Linh vật có đủ 12 con giáp, tự đổi theo Tết âm lịch hằng năm.
+- Bấm giờ, học bài và ôn công thức đều được cộng kinh nghiệm, khối càng khó càng nhiều; trang Bấm giờ báo số kinh nghiệm sau mỗi lượt và báo khi lên cấp.
+- Linh vật lên cấp và lớn dần từ khối 1x1 tới 7x7, to hơn trên trang chủ; nghỉ vài ngày thì ngủ nhưng không mất cấp.

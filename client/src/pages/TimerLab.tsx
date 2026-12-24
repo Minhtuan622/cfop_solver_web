@@ -124,6 +124,7 @@ import { TimerSolveEditDialog } from "@/features/timer/components/TimerSolveEdit
 import { useTimerSolveEditor } from "@/features/timer/lib/useTimerSolveEditor";
 import { scrambleTextClass } from "@/features/timer/lib/scrambleText";
 import { toast } from "sonner";
+import { announceXp } from "@/features/timer/lib/announceXp";
 import { storageBlocked } from "@/lib/storageFallback";
 import { copyText } from "@/lib/copyText";
 import { SOLVE_HISTORY_RESTORED_EVENT } from "@/lib/solveHistoryEvents";
@@ -584,6 +585,7 @@ export default function TimerLab() {
     // Lượt luyện tập (chỉ cross, chỉ F2L...) có trộn riêng nên không tính là PB thật.
     shareRecords(eventId, statEntries.length, records, item.tags.length > 0);
     announceMilestone();
+    announceXp(item, entries, t);
     setEntries(previous => [item, ...previous].slice(0, SOLVE_HISTORY_LIMIT));
     writePendingScramble(null); // đã giải xong scramble này
     void nextScramble(false);
@@ -607,6 +609,7 @@ export default function TimerLab() {
     });
     announceRecords(detectPersonalRecords(statEntries, item));
     announceMilestone();
+    announceXp(item, entries, t);
     setEntries(previous => [item, ...previous].slice(0, SOLVE_HISTORY_LIMIT));
   };
   const saveMultiBlind = () => {
@@ -637,6 +640,7 @@ export default function TimerLab() {
     });
     announceRecords(detectPersonalRecords(statEntries, item));
     announceMilestone();
+    announceXp(item, entries, t);
     setEntries(previous => [item, ...previous].slice(0, SOLVE_HISTORY_LIMIT));
     setPendingMultiBlind(null);
     void nextScramble(false);
