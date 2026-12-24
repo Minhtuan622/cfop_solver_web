@@ -1,7 +1,7 @@
+import { WcaLoadError } from "@/features/wca/components/WcaLoadError";
 import { Button } from "@/components/ui/Button";
-import { SkeletonList, StatusFeedback } from "@/components/ui/StudioUI";
+import { SkeletonList } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { errorMessage } from "@/lib/apiError";
 import { useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
 import { wcaEventShortName } from "@/lib/wcaEvents";
@@ -79,9 +79,7 @@ export function ScheduleView({ competitionId, personal }: { competitionId: strin
   // Mất mạng lúc làm mới thì vẫn giữ lịch đã tải.
   if (query.isError && !query.data)
     return (
-      <StatusFeedback tone="danger" title={t("wcax.failed")} onRetry={() => void query.refetch()}>
-        {errorMessage(query.error, t)}
-      </StatusFeedback>
+      <WcaLoadError error={query.error} onRetry={() => void query.refetch()} />
     );
   const schedule = query.data;
   if (!schedule) return null;

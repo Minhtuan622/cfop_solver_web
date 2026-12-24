@@ -188,7 +188,8 @@ export default function Rooms() {
   const submit = useMutation(trpc.competition.submit.mutationOptions({
     onSuccess: async (_result, variables) => {
       setDraft(null, draftKeyFor(variables.roundId));
-      setMessage(t("rooms.resultSubmitted"));
+      // Lượt đang mở đã có thẻ "Đã nộp" ngay trên màn hình; chỉ báo riêng khi nộp bù một lượt trước.
+      setMessage(variables.roundId === activeRoundId ? "" : t("rooms.resultSubmitted"));
       await refresh();
     },
     // Lỗi của lượt đang mở hiện ngay cạnh nút Nộp; lượt trước (tự nộp) thì báo ở cuối trang.
@@ -479,7 +480,7 @@ export default function Rooms() {
             ) : null}
           </div>
           <div className="flex flex-wrap gap-2">
-            {active && room.canStartRound && !draft && !(submitted && submittedCount >= playerCount) && (room.roundLimit === null || active.sequence < room.roundLimit) ? (
+            {active && room.canStartRound && !draft && !(submitted && submittedCount >= playerCount) && (room.roundLimit === null || submitted || !myPlayer) && (room.roundLimit === null || active.sequence < room.roundLimit) ? (
               <PendingButton
                 type="button"
                 variant="soft" size="sm"
