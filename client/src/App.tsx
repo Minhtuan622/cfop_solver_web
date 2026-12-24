@@ -199,7 +199,11 @@ function AppShell() {
   const season = useSeason(language);
   const decor = seasonPlacement(path);
   useEffect(() => {
-    if (!season) return;
+    // boot/season.ts đã đặt trước khi vẽ; tắt trang trí thì phải gỡ.
+    if (!season) {
+      delete document.documentElement.dataset.season;
+      return;
+    }
     document.documentElement.dataset.season = season;
     return () => {
       delete document.documentElement.dataset.season;
