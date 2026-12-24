@@ -4,7 +4,7 @@
  *
  * Cách chọn phần tử giống uiStyleDecor.css. Thanh điều hướng không tính là "cửa sổ" nên được loại ra. */
 
-html:is([data-style="win11"], [data-style="macos"], [data-style="winxp"]) body::before {
+html:is([data-style="win11"], [data-style="macos"], [data-style="winxp"], [data-style="ubuntu"], [data-style="kde"]) body::before {
   content: "";
   position: fixed;
   inset: 0;
@@ -14,7 +14,7 @@ html:is([data-style="win11"], [data-style="macos"], [data-style="winxp"]) body::
 
 /* Điện thoại cầm dọc: thanh tab nằm sát đáy như trên máy thật. Xoay ngang giữ thanh gọn ở giữa. */
 @media (orientation: portrait) {
-  html:is([data-style="ios"], [data-style="android"], [data-style="win11"], [data-style="winxp"], [data-style="win95"]) nav[data-bottom-tabbar] {
+  html:is([data-style="ios"], [data-style="android"], [data-style="win11"], [data-style="winxp"], [data-style="win95"], [data-style="kde"]) nav[data-bottom-tabbar] {
     left: 0;
     right: 0;
     bottom: 0;
@@ -329,4 +329,156 @@ html[data-style="win95"] :is(header, nav) .cfop-nav-active {
 /* Chừa chỗ dưới chữ cho vạch và chấm chỉ báo, để không đè lên nhãn tab. */
 html:is([data-style="win11"], [data-style="macos"]) nav[data-bottom-tabbar] :is(a, button) {
   padding-bottom: 0.5rem;
+}
+
+/* ---------- Ubuntu (GNOME): thanh trên đen, cửa sổ bo góc trên có nút đóng cam, dock tối nổi ---------- */
+
+[data-style="ubuntu"] {
+  --os-shell: #1d1d1d;
+  --os-head: #e6e3e0;
+  --os-close: #e95420;
+  --os-dot: #c9c4bf;
+}
+[data-style="ubuntu"][data-theme="dark"] {
+  --os-shell: #161015;
+  --os-head: #2f2f2f;
+  --os-dot: #5a5a5a;
+}
+html[data-season][data-style="ubuntu"] {
+  --os-shell: color-mix(in srgb, var(--primary) 45%, #000);
+}
+html[data-season][data-style="ubuntu"][data-theme="dark"] {
+  --os-shell: color-mix(in srgb, var(--primary) 25%, #000);
+}
+html[data-style="ubuntu"] body::before,
+[data-style="ubuntu"].cfop-deco-canvas {
+  background-image:
+    radial-gradient(90% 70% at 100% 100%, color-mix(in srgb, var(--primary) 26%, transparent), transparent 100%),
+    radial-gradient(90% 80% at 0% 0%, color-mix(in srgb, var(--accent) 24%, transparent), transparent 100%);
+}
+html[data-style="ubuntu"] .rounded-card:is(.bg-surface, .bg-surface-2):not(header, nav),
+[data-style="ubuntu"] > .cfop-deco-card {
+  border: 1px solid var(--line);
+  border-top: 24px solid transparent;
+  border-radius: 0.75rem 0.75rem 0.25rem 0.25rem;
+  background-image:
+    linear-gradient(45deg, transparent 43%, #fff 43% 57%, transparent 57%),
+    linear-gradient(-45deg, transparent 43%, #fff 43% 57%, transparent 57%),
+    radial-gradient(circle, var(--os-close) 0 8px, transparent 8.5px),
+    radial-gradient(circle, var(--os-dot) 0 6px, transparent 6.5px),
+    radial-gradient(circle, var(--os-dot) 0 6px, transparent 6.5px),
+    linear-gradient(var(--os-head), var(--os-head));
+  background-origin: border-box;
+  background-repeat: no-repeat;
+  background-size: 8px 8px, 8px 8px, 18px 18px, 14px 14px, 14px 14px, 100% 24px;
+  background-position:
+    right 10px top 8px,
+    right 10px top 8px,
+    right 5px top 3px,
+    right 28px top 5px,
+    right 46px top 5px,
+    0 0;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.2);
+}
+html[data-style="ubuntu"] :where(button, a):is(.rounded-full, .rounded-field):is(.bg-surface, .bg-surface-2):not([role="switch"], :is(header, nav) *),
+[data-style="ubuntu"] > .cfop-deco-row > .cfop-deco-button {
+  border: 1px solid var(--line);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.16);
+}
+html[data-style="ubuntu"] :is(header[data-app-nav="top"], nav[data-bottom-tabbar], header[data-app-nav="bottom"]) {
+  --ink: #ffffff;
+  --muted: #ffffff;
+  --canvas: #ffffff;
+  --surface: rgb(255 255 255 / 0.12);
+  --surface-2: rgb(255 255 255 / 0.18);
+  background-color: var(--os-shell);
+}
+html[data-style="ubuntu"] :is(nav[data-bottom-tabbar], header[data-app-nav="bottom"]) {
+  border-radius: 1.25rem;
+  box-shadow: 0 8px 26px rgb(0 0 0 / 0.35);
+}
+html[data-style="ubuntu"] nav[data-bottom-tabbar] :is(a, button) {
+  padding-bottom: 0.5rem;
+}
+html[data-style="ubuntu"] nav[data-bottom-tabbar] .cfop-tab-active {
+  border-radius: 0.75rem;
+  background-color: rgb(255 255 255 / 0.16);
+  background-image: radial-gradient(circle, var(--os-close) 0 2.5px, transparent 3px);
+  background-repeat: no-repeat;
+  background-position: center calc(100% - 1px);
+  background-size: 7px 7px;
+  color: #ffffff;
+}
+html[data-style="ubuntu"] :is(header, nav) .cfop-nav-active {
+  background-color: rgb(255 255 255 / 0.2);
+  color: #ffffff;
+}
+
+/* ---------- KDE Plasma (Breeze): cửa sổ góc nhỏ có nút bên phải, panel sát đáy, vạch xanh trên mục đang mở ---------- */
+
+[data-style="kde"] {
+  --os-head: #dee0e2;
+  --os-glyph: #232629;
+}
+[data-style="kde"][data-theme="dark"] {
+  --os-head: #31363b;
+  --os-glyph: #fcfcfc;
+}
+html[data-style="kde"] body::before,
+[data-style="kde"].cfop-deco-canvas {
+  background-image:
+    linear-gradient(155deg, color-mix(in srgb, var(--primary) 24%, transparent) 0 34%, transparent 34%),
+    linear-gradient(200deg, color-mix(in srgb, var(--accent) 16%, transparent) 0 26%, transparent 26%);
+}
+html[data-style="kde"] .rounded-card:is(.bg-surface, .bg-surface-2):not(header, nav),
+[data-style="kde"] > .cfop-deco-card {
+  border: 1px solid var(--line);
+  border-top: 24px solid transparent;
+  border-radius: 0.375rem;
+  background-image:
+    linear-gradient(45deg, transparent 44%, #fff 44% 56%, transparent 56%),
+    linear-gradient(-45deg, transparent 44%, #fff 44% 56%, transparent 56%),
+    radial-gradient(circle, #da4453 0 8px, transparent 8.5px),
+    linear-gradient(45deg, transparent 42%, var(--os-glyph) 42% 58%, transparent 58%),
+    linear-gradient(-45deg, transparent 42%, var(--os-glyph) 42% 58%, transparent 58%),
+    linear-gradient(var(--os-head), var(--os-head));
+  background-origin: border-box;
+  background-repeat: no-repeat;
+  background-size: 8px 8px, 8px 8px, 18px 18px, 5px 5px, 5px 5px, 100% 24px;
+  background-position:
+    right 9px top 8px,
+    right 9px top 8px,
+    right 4px top 3px,
+    right 33px top 10px,
+    right 28px top 10px,
+    0 0;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.18);
+}
+html[data-style="kde"] :where(button, a):is(.rounded-full, .rounded-field):is(.bg-surface, .bg-surface-2, .bg-surface-3):not([role="switch"], :is(header, nav) *),
+html[data-style="kde"] :is(input, textarea).rounded-field,
+[data-style="kde"] > .cfop-deco-row > .cfop-deco-button {
+  border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
+}
+html[data-style="kde"] :where(button, a):is(.rounded-full, .rounded-field):is(.bg-surface, .bg-surface-2, .bg-surface-3):not([role="switch"], :is(header, nav) *):hover {
+  border-color: var(--primary);
+}
+html[data-style="kde"] :is(.bg-menu, [role="dialog"]) {
+  border: 1px solid var(--line);
+}
+html[data-style="kde"] :is(header[data-app-nav="top"], nav[data-bottom-tabbar], header[data-app-nav="bottom"]) {
+  background-color: var(--os-head);
+  border-bottom: 1px solid var(--line);
+}
+html[data-style="kde"] nav[data-bottom-tabbar] {
+  border-top: 1px solid var(--line);
+}
+html[data-style="kde"] nav[data-bottom-tabbar] .cfop-tab-active,
+html[data-style="kde"] :is(header, nav) .cfop-nav-active {
+  border-radius: 0.25rem;
+  background-color: color-mix(in srgb, var(--primary) 18%, transparent);
+  background-image: linear-gradient(var(--primary), var(--primary));
+  background-repeat: no-repeat;
+  background-position: center top;
+  background-size: 100% 3px;
+  color: var(--os-glyph);
 }

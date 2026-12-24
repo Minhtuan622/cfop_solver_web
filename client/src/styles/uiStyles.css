@@ -1499,6 +1499,182 @@
   --on-feature: #ffffff;
 }
 
+[data-style="ubuntu"] {
+  --shape-card: 0.75rem;
+  --shape-panel: 0.625rem;
+  --shape-field: 0.5rem;
+  --shape-control: 0.5rem;
+  --radius-md: 0.25rem;
+  --radius-lg: 0.375rem;
+  --radius-xl: 0.5rem;
+  --radius-2xl: 0.625rem;
+  --radius-3xl: 0.75rem;
+  --app-font-sans: "Ubuntu Sans", "Ubuntu", "Nunito Variable", "Be Vietnam Pro", system-ui, sans-serif;
+  --app-font-display: "Ubuntu Sans", "Ubuntu", "Nunito Variable", "Be Vietnam Pro", system-ui, sans-serif;
+}
+
+[data-style="ubuntu"][data-theme="light"] {
+  --canvas: #f6f5f4;
+  --surface: #ffffff;
+  --surface-2: #ebe9e7;
+  --surface-3: #deddda;
+  --menu: #ffffff;
+  --menu-hover: #f0eeec;
+  --ink: #1e1e1e;
+  --muted: #4d4a47;
+  --line: #d5d2ce;
+  --primary: #ad3c0c;
+  --primary-hover: #923208;
+  --primary-soft: #f8ede9;
+  --accent: #77216f;
+  --accent-soft: #f3ebf2;
+  --on-primary: #ffffff;
+  --success: #075a3d;
+  --success-soft: #e9f0ee;
+  --warning: #7a3f00;
+  --warning-soft: #f3eee8;
+  --danger: #a20f2a;
+  --danger-soft: #f7e9ec;
+  --info: #1848ad;
+  --info-soft: #eaeff8;
+  --on-success: #ffffff;
+  --on-warning: #ffffff;
+  --on-danger: #ffffff;
+  --placeholder: #4d4a47;
+  --cube-stage: #ebe9e7;
+  --cube-stage-ink: #1e1e1e;
+  --cube-stage-muted: #4d4a47;
+  --chart-1: #ad3c0c;
+  --chart-2: #77216f;
+  --feature: #77216f;
+  --on-feature: #ffffff;
+}
+
+[data-style="ubuntu"][data-theme="dark"] {
+  --canvas: #2b0f24;
+  --surface: #38202f;
+  --surface-2: #472d3e;
+  --surface-3: #573a4d;
+  --menu: #38202f;
+  --menu-hover: #4a2e40;
+  --ink: #f7f2f5;
+  --muted: #d6c4d0;
+  --line: #573a4d;
+  --primary: #ff9a70;
+  --primary-hover: #ffaf8c;
+  --primary-soft: #543138;
+  --accent: #e6abdd;
+  --accent-soft: #503347;
+  --on-primary: #2a0d00;
+  --success: #5fe3ae;
+  --success-soft: #3d3b41;
+  --warning: #ffd05a;
+  --warning-soft: #543935;
+  --danger: #ffb0bb;
+  --danger-soft: #543443;
+  --info: #aac6ff;
+  --info-soft: #48374c;
+  --on-success: #0b1020;
+  --on-warning: #0b1020;
+  --on-danger: #0b1020;
+  --placeholder: #d6c4d0;
+  --cube-stage: #472d3e;
+  --cube-stage-ink: #f7f2f5;
+  --cube-stage-muted: #d6c4d0;
+  --chart-1: #ff9a70;
+  --chart-2: #e6abdd;
+  --feature: #ad3c0c;
+  --on-feature: #ffffff;
+}
+
+[data-style="kde"] {
+  --shape-card: 0.375rem;
+  --shape-panel: 0.3125rem;
+  --shape-field: 0.25rem;
+  --shape-control: 0.25rem;
+  --radius-md: 0.1875rem;
+  --radius-lg: 0.25rem;
+  --radius-xl: 0.25rem;
+  --radius-2xl: 0.3125rem;
+  --radius-3xl: 0.375rem;
+  --app-font-sans: "Noto Sans Variable", "Noto Sans", "Be Vietnam Pro", system-ui, sans-serif;
+  --app-font-display: "Noto Sans Variable", "Noto Sans", "Be Vietnam Pro", system-ui, sans-serif;
+}
+
+[data-style="kde"][data-theme="light"] {
+  --canvas: #eff0f1;
+  --surface: #fcfcfc;
+  --surface-2: #e3e5e7;
+  --surface-3: #d5d8db;
+  --menu: #ffffff;
+  --menu-hover: #e8eaec;
+  --ink: #232629;
+  --muted: #474d53;
+  --line: #bdc3c7;
+  --primary: #09628f;
+  --primary-hover: #074f74;
+  --primary-soft: #e6eef2;
+  --accent: #6c3fa0;
+  --accent-soft: #efebf4;
+  --on-primary: #ffffff;
+  --success: #075a3d;
+  --success-soft: #e6edeb;
+  --warning: #7a3f00;
+  --warning-soft: #f0ebe5;
+  --danger: #a20f2a;
+  --danger-soft: #f4e7e9;
+  --info: #1848ad;
+  --info-soft: #e7ecf5;
+  --on-success: #ffffff;
+  --on-warning: #ffffff;
+  --on-danger: #ffffff;
+  --placeholder: #474d53;
+  --cube-stage: #e3e5e7;
+  --cube-stage-ink: #232629;
+  --cube-stage-muted: #474d53;
+  --chart-1: #09628f;
+  --chart-2: #6c3fa0;
+  --feature: #09628f;
+  --on-feature: #ffffff;
+}
+
+[data-style="kde"][data-theme="dark"] {
+  --canvas: #1b1e20;
+  --surface: #2a2e32;
+  --surface-2: #31363b;
+  --surface-3: #3d4349;
+  --menu: #2a2e32;
+  --menu-hover: #383e44;
+  --ink: #fcfcfc;
+  --muted: #c6ccd2;
+  --line: #3d4349;
+  --primary: #6ccaf5;
+  --primary-hover: #8fd7f8;
+  --primary-soft: #33444d;
+  --accent: #cbaaf2;
+  --accent-soft: #413f4d;
+  --on-primary: #06202f;
+  --success: #5fe3ae;
+  --success-soft: #314743;
+  --warning: #ffd05a;
+  --warning-soft: #484538;
+  --danger: #ffb0bb;
+  --danger-soft: #484045;
+  --info: #aac6ff;
+  --info-soft: #3c434f;
+  --on-success: #0b1020;
+  --on-warning: #0b1020;
+  --on-danger: #0b1020;
+  --placeholder: #c6ccd2;
+  --cube-stage: #31363b;
+  --cube-stage-ink: #fcfcfc;
+  --cube-stage-muted: #c6ccd2;
+  --chart-1: #6ccaf5;
+  --chart-2: #cbaaf2;
+  --feature: #0a6aa3;
+  --on-feature: #ffffff;
+}
+
 /* Nút viết tay dùng rounded-full: đi theo góc bo của phong cách. Công tắc vẫn tròn. */
 [data-style]:not([data-style="paper"]) :where(button, a, [role="button"], [role="tab"], [role="radio"], [role="group"], [role="radiogroup"]).rounded-full:not([role="switch"]) {
   border-radius: var(--shape-control);
