@@ -1037,3 +1037,5 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Thư viện: mỗi trường hợp có nút "Luyện" để vào luyện luôn (mở nhóm rồi bấm, đủ 3 thao tác); bấm vào ô vẫn mở xem công thức như cũ.
 - Ôn tập: "Tầng cuối" và "3-Style BLD" cũng có nút "Chọn trường hợp" như các bộ khác.
 - Ôn tập: nút chuyển sang trường hợp kế đổi tên thành "Trường hợp tiếp theo" để không lẫn với "Chọn trường hợp".
+- Trang giải 3×3 trên máy tính và máy tính bảng: bỏ tiêu đề và câu hướng dẫn bị lặp ở bước tô màu.
+- Danh mục công thức: bỏ dòng phụ lặp tên nhóm (như "PLL · pll") trên từng trường hợp.

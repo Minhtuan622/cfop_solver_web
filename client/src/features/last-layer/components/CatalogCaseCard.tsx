@@ -88,9 +88,12 @@ export function CatalogCaseCard({
               ) : null}
             </div>
           </div>
-          <small className="text-muted max-sm:hidden">
-            {catalogCase.family.toUpperCase()} · {catalogCase.group}
-          </small>
+          {/* "PLL · pll" không thêm thông tin gì so với tiêu đề nhóm ngay phía trên. */}
+          {catalogCase.group.toLowerCase() === catalogCase.family.toLowerCase() ? null : (
+            <small className="text-muted max-sm:hidden">
+              {catalogCase.family.toUpperCase()} · {catalogCase.group}
+            </small>
+          )}
           <code className="mt-1 line-clamp-2 break-words text-sm text-muted" title={catalogCase.algorithm}>
             {catalogCase.algorithm}
           </code>

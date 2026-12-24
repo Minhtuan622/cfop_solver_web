@@ -28,6 +28,7 @@ export function PuzzleStatePainter({
   disabled = false,
   compact = false,
   corner,
+  hideHint = false,
 }: {
   kpuzzleId: KPuzzleId;
   model: StateModel;
@@ -42,6 +43,8 @@ export function PuzzleStatePainter({
   compact?: boolean;
   /** Nút thao tác nằm ở góc trống của hình trải (bên phải mặt U); khi có thì thay nút "Về khối đã giải". */
   corner?: ReactNode;
+  /** Trang đã tự hướng dẫn cách tô thì không nhắc lại; lỗi đếm màu vẫn hiện. */
+  hideHint?: boolean;
 }) {
   const { t } = useLanguage();
   const fills = new Map(model.faces.map(face => [face.name, face.fill]));
@@ -110,7 +113,7 @@ export function PuzzleStatePainter({
       </svg>
       {corner ? <div className="absolute right-2 top-2 flex gap-1">{corner}</div> : null}
       </div>
-      {(compact && counted) || (corner && !counted) ? null : (
+      {((compact || hideHint) && counted) || (corner && !counted) ? null : (
         <p
           role="status"
           className={cn("mt-3 mb-0 text-sm", counted ? "text-muted" : "text-danger")}
