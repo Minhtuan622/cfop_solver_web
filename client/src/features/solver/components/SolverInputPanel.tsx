@@ -132,7 +132,8 @@ export function SolverInputPanel({
 
   return (
     <Surface>
-      {compact || focused ? null : (
+      {/* Trang giải từng bước đã có tiêu đề "Tô màu" phía trên. */}
+      {compact || focused || (split && mode === "state") ? null : (
       <PanelHeader
         className="px-4 pt-4 pb-1 sm:px-6 sm:pt-6 sm:pb-2"
         icon={<PencilSquare />}
@@ -144,7 +145,7 @@ export function SolverInputPanel({
       />
       )}
 
-      <div className={cn("px-4 pb-4 sm:px-6 sm:pb-6", compact && "pt-4", focused && "pt-4 sm:pt-6",
+      <div className={cn("px-4 pb-4 sm:px-6 sm:pb-6", compact && "pt-4", (focused || (split && mode === "state")) && "pt-4 sm:pt-6",
         split && mode === "state" && "lg:grid lg:grid-cols-[minmax(0,1fr)_17rem] lg:grid-rows-[repeat(5,auto)_1fr] lg:items-start lg:gap-x-8 lg:[&>*]:col-start-2 lg:[&>*]:!mt-0 lg:[&>*]:mb-3 lg:[&>[data-net]]:col-start-1 lg:[&>[data-net]]:row-span-6 lg:[&>[data-net]]:row-start-1 lg:[&>button]:-order-1")}>
         {solving ? (
           <p className="mt-0 mb-4 text-sm text-muted">
