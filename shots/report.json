@@ -73,8 +73,8 @@
   "fonts": [
    "Inter Variable",
    "Noto Sans Variable",
-   "Roboto Variable",
-   "Arimo Variable"
+   "Arimo Variable",
+   "Roboto Variable"
   ],
   "errors": []
  },
@@ -130,8 +130,8 @@
   "fonts": [
    "Be Vietnam Pro",
    "Inter Variable",
-   "Noto Sans Variable",
    "Roboto Variable",
+   "Noto Sans Variable",
    "Arimo Variable"
   ],
   "errors": []
@@ -178,9 +178,9 @@
   "overflow": 0,
   "fonts": [
    "Inter Variable",
+   "Roboto Variable",
    "Noto Sans Variable",
-   "Arimo Variable",
-   "Roboto Variable"
+   "Arimo Variable"
   ],
   "errors": []
  },
@@ -382,8 +382,8 @@
   "fonts": [
    "Roboto Variable",
    "Inter Variable",
-   "Arimo Variable",
-   "Noto Sans Variable"
+   "Noto Sans Variable",
+   "Arimo Variable"
   ],
   "errors": []
  },
@@ -823,8 +823,8 @@
   "fonts": [
    "Be Vietnam Pro",
    "Inter Variable",
-   "Noto Sans Variable",
    "Roboto Variable",
+   "Noto Sans Variable",
    "Arimo Variable"
   ],
   "errors": []
@@ -877,8 +877,8 @@
    "Be Vietnam Pro",
    "Arimo Variable",
    "Inter Variable",
-   "Noto Sans Variable",
-   "Roboto Variable"
+   "Roboto Variable",
+   "Noto Sans Variable"
   ],
   "errors": []
  },
@@ -1251,8 +1251,8 @@
   "fonts": [
    "Arimo Variable",
    "Inter Variable",
-   "Noto Sans Variable",
-   "Roboto Variable"
+   "Roboto Variable",
+   "Noto Sans Variable"
   ],
   "errors": []
  },
