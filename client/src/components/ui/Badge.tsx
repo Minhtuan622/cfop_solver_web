@@ -22,7 +22,7 @@ export type BadgeTone = keyof typeof badgeTones;
 /** Nhãn tròn nhỏ dùng chung: trạng thái giải, phạt +2/DNF, tên thể loại, "đã thuộc"… */
 export function Badge({ tone = "neutral", className, children, ...props }: HTMLAttributes<HTMLSpanElement> & { tone?: BadgeTone }) {
   return (
-    <span {...props} className={cn("inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold leading-none", badgeTones[tone], className)}>
+    <span {...props} className={cn(/(^|\s)hidden(\s|$)/.test(className ?? "") ? "" : "inline-flex", "shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold leading-none", badgeTones[tone], className)}>
       {children}
     </span>
   );

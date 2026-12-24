@@ -968,3 +968,9 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 ## Đợt 207 (24/12)
 
 - Ôn tập: trường hợp chưa học lần nào thì công thức hiện sẵn ngay trên dòng xáo khối, không phải cuộn xuống tìm; từ lần ôn sau công thức lại ẩn.
+
+## Đợt 208 (24/12/2026)
+
+- Phòng thi trên điện thoại: mã phòng không còn hiện trong danh sách "Phòng của bạn" (lỗi nhãn chung khiến class `hidden` không ăn), nên tên phòng và thể thức hiện đủ.
+- Chủ phòng chưa nộp lượt của mình thì chưa thấy nút "Lượt tiếp" ở đầu trang, tránh bấm nhầm làm cả phòng mất lượt.
+- Nộp xong chỉ còn một thẻ "Đã nộp", bỏ dòng "Đã nộp kết quả." lặp lại phía dưới.
