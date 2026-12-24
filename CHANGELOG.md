@@ -1032,6 +1032,14 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Điện thoại: trong Tùy chọn của Ôn tập, mỗi bộ (3×3×3 · 3-Style BLD, 2×2…) là một dòng, bấm là vào luyện luôn, kể cả khi đang ở phần Luyện.
 - Ôn tập "Theo bộ": thẻ luyện có nút "Chọn trường hợp", mở bảng hình để chọn nhóm rồi bấm một trường hợp là luyện ngay, không phải cuộn xuống danh mục.
 
+## Đợt 227 (24/12)
+
+- Thư viện: mỗi trường hợp có nút "Luyện" để vào luyện luôn (mở nhóm rồi bấm, đủ 3 thao tác); bấm vào ô vẫn mở xem công thức như cũ.
+- Ôn tập: "Tầng cuối" và "3-Style BLD" cũng có nút "Chọn trường hợp" như các bộ khác.
+- Ôn tập: nút chuyển sang trường hợp kế đổi tên thành "Trường hợp tiếp theo" để không lẫn với "Chọn trường hợp".
+- Trang giải 3×3 trên máy tính và máy tính bảng: bỏ tiêu đề và câu hướng dẫn bị lặp ở bước tô màu.
+- Danh mục công thức: bỏ dòng phụ lặp tên nhóm (như "PLL · pll") trên từng trường hợp.
+
 ## Đợt 215 (24/12): hồ sơ người khác, tin nhắn, đăng ký
 
 - Trang cá nhân ở Cộng đồng: nhãn các con số không còn bị cắt "…" trên điện thoại hẹp.
@@ -1043,6 +1051,10 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Điện thoại, mục "Thêm": các trang xếp thành ô nên mở ra là thấy, tới trang nào cũng 2 lần chạm; thông báo (khi không có tin mới), ngôn ngữ và giao diện nằm dưới.
 - Lịch giải, Bảng xếp hạng WCA, Luật & đội ngũ vào thẳng menu (điện thoại và máy tính), trước đó phải vào Giải WCA rồi mở Tùy chọn.
 - Cài đặt trên điện thoại và máy tính bảng: các nhóm xếp liền nhau, không còn menu chọn nhóm.
+
+## Đợt 219 (24/12): đổi mật khẩu từ Cài đặt
+
+- Cài đặt, phần tài khoản có nút "Đổi mật khẩu" mở thẳng hộp đổi mật khẩu, không phải tìm trong Hồ sơ.
 
 ## Đợt 224 (24/12)
 

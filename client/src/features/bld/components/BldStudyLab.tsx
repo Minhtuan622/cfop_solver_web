@@ -10,6 +10,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { PhoneCollapse } from "@/components/common/PhoneCollapse";
 import { Button } from "@/components/ui/Button";
 import { StudyBackupContext } from "@/features/case-study/components/CaseOptionsMenu";
+import { useCasePicker } from "@/features/case-study/useCasePicker";
 import { StudyCasePanel } from "@/features/last-layer/components/StudyCasePanel";
 import { nextIntervalLabel, restoreGrade, useGradeUndoToast } from "@/features/case-study/gradeSupport";
 import { StudySchedulePanel } from "@/features/last-layer/components/StudySchedulePanel";
@@ -207,6 +208,17 @@ export function BldStudyLab({
     }
   };
 
+  const catalogPanel = (
+        <BldCatalogPanel
+          cases={catalog}
+          masteredKeys={masteredKeys}
+          activeCase={activeCase}
+          onSelect={selectCase}
+          onMasteredChange={setMasteredKeys}
+        />
+  );
+  const picker = useCasePicker(catalogPanel);
+
   const backup = {
     onImport: () => backupRef.current?.click(),
     onExport: () => downloadJson("cfop-bld-study-backup.json", exportBldStudy(study, masteredKeys)),
@@ -228,6 +240,7 @@ export function BldStudyLab({
         <div className="col-span-12">
           {celebrated ? <GoalDoneNotice onDismiss={() => setCelebrated(false)} /> : null}
           <BldCatalogNotice loading={false} failed={catalogFailed} onRetry={retryCatalog} />
+          {picker.withPicker(
           <StudyCasePanel
             scrambleEvent="333bf"
             activeCase={activeCase}
@@ -248,6 +261,7 @@ export function BldStudyLab({
             onChooseNext={() => chooseNext()}
             canChooseNext={Boolean(queue.length || ranked.length)}
           />
+          )}
         </div>
         <div className="col-span-12">
           <PhoneCollapse title={t("study.scheduleLabel")} summary={t("study.schedule.dueSummary", { count: weeklyTotal })}>
@@ -279,14 +293,9 @@ export function BldStudyLab({
       </div>
 
       <div className="mt-6">
-        <BldCatalogPanel
-          cases={catalog}
-          masteredKeys={masteredKeys}
-          activeCase={activeCase}
-          onSelect={selectCase}
-          onMasteredChange={setMasteredKeys}
-        />
+        {picker.picking ? null : catalogPanel}
       </div>
+      {picker.sheet}
     </div>
     </StudyBackupContext.Provider>
   );

@@ -76,6 +76,7 @@ export function FaceletStatePainter({
           onChange(whiteTopView(paintingToFacelets(model, next, shown)))
         }
         brush={brush}
+        hideHint
         onBrushChange={setBrush}
         onReset={reset}
         lockedOrbits={["CENTERS"]}
