@@ -969,6 +969,11 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 
 - Ôn tập: trường hợp chưa học lần nào thì công thức hiện sẵn ngay trên dòng xáo khối, không phải cuộn xuống tìm; từ lần ôn sau công thức lại ẩn.
 
+## Đợt 211 (24/12)
+
+- Thư viện: gõ "f2l 3" nay ra F2L 03 đầu tiên (trước chỉ thấy F2L 30, 31...); gõ "sune" thì OLL Sune đứng trước OLL Sune fish.
+- Thư viện: ô lọc bộ trong "Bộ lọc" ghi "Tất cả bộ" thay cho chữ "ALL"; nút "Xem lại" trong cửa sổ công thức đổi thành "Chạy công thức" để khỏi nhầm với ôn lại.
+
 ## Đợt 208 (24/12): người mới từ fanpage
 
 - Trang chủ: người lần đầu vào (chưa đăng nhập, chưa có lượt giải) thấy dòng "Giải, luyện và đo tiến bộ Rubik của bạn" thay cho ngày tháng; ô "Lộ trình" (trùng đích với ô "Bắt đầu học") đổi thành "Thư viện".

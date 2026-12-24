@@ -448,6 +448,7 @@ export const studyWords: Dictionary = {
   ],
   "study.familySelect": ["Loại trường hợp", "Case family"],
   "study.groupSelect": ["Nhóm trường hợp", "Case group"],
+  "study.allFamilies": ["Tất cả bộ", "All sets"],
   "study.allGroups": ["Tất cả nhóm", "All groups"],
   "study.searchCases": ["Tìm trường hợp", "Search cases"],
   "study.searchPlaceholder": ["Tìm kiếm", "Search"],
@@ -471,7 +472,7 @@ export const studyWords: Dictionary = {
     "Mô phỏng 3D theo công thức bên dưới; bấm Xem lại để chạy lại.",
     "3D replay of the algorithm below; press Replay to run it again.",
   ],
-  "study.replayAlgorithm": ["Xem lại", "Replay"],
+  "study.replayAlgorithm": ["Chạy công thức", "Play"],
   "study.searchMore": ["Đang hiện {shown}/{total} trường hợp. Gõ thêm để lọc hẹp hơn.", "Showing {shown} of {total} cases. Type more to narrow it down."],
   "study.noCasesMatch": [
     "Không có trường hợp phù hợp bộ lọc.",
