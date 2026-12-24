@@ -127,7 +127,7 @@ export function TimerSettingsGroup({
             disabled={!metronome}
             onChange={event => onMetronomeBpmChange(Number(event.target.value))}
             aria-label={t("settings.metronomeBpm")}
-            className="h-2 w-full appearance-none rounded-full bg-surface-3 accent-primary disabled:opacity-40"
+            className="h-2 w-full accent-primary coarse:h-11 disabled:opacity-40"
           />
         </label>
         <Switch
