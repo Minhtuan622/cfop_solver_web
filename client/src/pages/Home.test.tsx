@@ -259,7 +259,8 @@ describe("the Rubik solver workspace", () => {
     render(<Home />);
 
     goToInput(/^3×3 BLD/);
-    await waitFor(() => expect(screen.getByRole("button", { name: /Tạo ghi nhớ 3-Style/ })).toBeEnabled(), { timeout: 5_000 });
+    // Máy CI chạy cả bộ test cùng lúc có khi treo tiến trình này hơn 5 giây, trước cả lúc hẹn giờ kiểm tra khối kịp chạy.
+    await waitFor(() => expect(screen.getByRole("button", { name: /Tạo ghi nhớ 3-Style/ })).toBeEnabled(), { timeout: 20_000 });
     fireEvent.click(screen.getByRole("button", { name: /Tạo ghi nhớ 3-Style/ }));
 
     await waitFor(() => expect(mocks.bld).toHaveBeenCalledWith("state", expect.any(String)));
@@ -274,7 +275,7 @@ describe("the Rubik solver workspace", () => {
     expect(solve().closest(".hidden")).not.toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Sửa khối" }));
     expect(solve().closest(".hidden")).toBeNull();
-  });
+  }, 30_000);
 
   it("lets the user stop a solver that is still running", async () => {
     mocks.solve.mockReturnValue(new Promise(() => undefined));
