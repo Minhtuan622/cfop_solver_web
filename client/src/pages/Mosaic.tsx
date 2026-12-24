@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
-import { ChevronLeft, ChevronRight, Download } from "@/components/ui/Icon";
+import { ChevronLeftIcon, ChevronRight, Download } from "@/components/ui/Icon";
 import { PageHeader, pageContainerClass } from "@/components/ui/StudioUI";
 import { FilePicker } from "@/components/common/FilePicker";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -134,7 +134,7 @@ export default function Mosaic() {
                   {moves.length ? moves.join(" ") : t("mosaic.none")}
                 </p>
                 <div className="flex gap-2">
-                  <Button variant="soft" size="sm" icon={<ChevronLeft aria-hidden="true" />} disabled={selected === 0} onClick={() => setSelected(selected - 1)}>
+                  <Button variant="soft" size="sm" icon={<ChevronLeftIcon aria-hidden="true" />} disabled={selected === 0} onClick={() => setSelected(selected - 1)}>
                     {t("mosaic.previous")}
                   </Button>
                   <Button variant="soft" size="sm" iconRight={<ChevronRight aria-hidden="true" />} disabled={selected === cubes.length - 1} onClick={() => setSelected(selected + 1)}>
