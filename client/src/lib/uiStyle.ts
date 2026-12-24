@@ -6,9 +6,12 @@
 import { readStoredValue, writeStoredValue } from "./browserStorage";
 import type { ThemeMode } from "./colorScale";
 
-export const UI_STYLES = ["paper", "clean", "neon", "candy", "stackmat", "brutal", "sketch", "pixel", "blueprint", "editorial", "clay", "glass"] as const;
+export const UI_STYLES = ["paper", "clean", "neon", "candy", "stackmat", "brutal", "sketch", "pixel", "blueprint", "editorial", "clay", "glass", "ios", "android", "win11", "macos", "winxp", "win95"] as const;
 export type UiStyle = (typeof UI_STYLES)[number];
 export type StyledUiStyle = Exclude<UiStyle, "paper">;
+
+/** Các phong cách mô phỏng hệ điều hành, Cài đặt xếp thành nhóm riêng cho đỡ chật. */
+export const OS_UI_STYLES: readonly UiStyle[] = ["ios", "android", "win11", "macos", "winxp", "win95"];
 
 export const UI_STYLE_STORAGE_KEY = "cfop-ui-style";
 
@@ -50,6 +53,12 @@ const FONT_LOADERS: Record<StyledUiStyle, () => Promise<unknown>> = {
   editorial: () => Promise.all([import("@fontsource-variable/playfair-display/wght.css"), import("@fontsource-variable/lora/wght.css")]),
   clay: () => import("@fontsource-variable/baloo-2/wght.css"),
   glass: () => import("@fontsource-variable/plus-jakarta-sans/wght.css"),
+  ios: () => import("@fontsource-variable/inter/wght.css"),
+  android: () => import("@fontsource-variable/roboto/wght.css"),
+  win11: () => import("@fontsource-variable/noto-sans/wght.css"),
+  macos: () => import("@fontsource-variable/inter/wght.css"),
+  winxp: () => import("@fontsource-variable/arimo/wght.css"),
+  win95: () => import("@fontsource-variable/arimo/wght.css"),
 };
 
 export function applyUiStyleFonts(style: UiStyle): void {
@@ -124,5 +133,29 @@ export const STYLE_PALETTES: Record<StyledUiStyle, Record<ThemeMode, StylePalett
   glass: {
     light: palette("#155bc4", "#7b2fb5", "#e6f0fb", "#fbfdff", "#e3edf9", "#d2e0f3", "#eaf2fb"),
     dark: palette("#8cc4ff", "#d9a8ff", "#0a1022", "#151d36", "#202a49", "#2c385c", "#273255"),
+  },
+  ios: {
+    light: palette("#0062cc", "#6b3fd4", "#f2f2f7", "#ffffff", "#e9e9ef", "#dcdce4", "#eeeef3"),
+    dark: palette("#4da3ff", "#bf9bff", "#000000", "#1c1c1e", "#2c2c2e", "#3a3a3c", "#333336"),
+  },
+  android: {
+    light: palette("#6750a4", "#7d5260", "#fef7ff", "#f3edf7", "#e8def8", "#ded3ee", "#ebe3f4"),
+    dark: palette("#d0bcff", "#efb8c8", "#141218", "#211f26", "#332d41", "#3f3950", "#38343f"),
+  },
+  win11: {
+    light: palette("#005aad", "#6b2fb3", "#f3f3f3", "#ffffff", "#ebebeb", "#dfdfdf", "#eeeeee"),
+    dark: palette("#60cdff", "#c5a3ff", "#202020", "#2b2b2b", "#353535", "#414141", "#3a3a3a"),
+  },
+  macos: {
+    light: palette("#0a57b3", "#7b3a9c", "#e8e8ed", "#f9f9fb", "#e4e4ea", "#d7d7de", "#ececf1"),
+    dark: palette("#74b4ff", "#d7a6ff", "#1e1e22", "#2a2a2f", "#36363c", "#43434a", "#3a3a41"),
+  },
+  winxp: {
+    light: palette("#1c4fb8", "#1f5c0f", "#ece9d8", "#ffffff", "#e3e0cd", "#d4d0ba", "#e7eefb"),
+    dark: palette("#96bcff", "#9be07f", "#16181d", "#23262e", "#2e323c", "#3b404c", "#343945"),
+  },
+  win95: {
+    light: palette("#000080", "#004f4f", "#c0c0c0", "#d6d3ce", "#c8c5bf", "#b9b6b0", "#c6c3bd"),
+    dark: palette("#a9c6ff", "#7fe0d0", "#262626", "#353535", "#404040", "#4a4a4a", "#454545"),
   },
 };

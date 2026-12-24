@@ -1073,3 +1073,8 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 ## Thêm bảy phong cách giao diện (#541, 24/12)
 
 - Cài đặt, mục Giao diện, phần Phong cách có thêm Khối đậm, Sổ tay, Điểm ảnh, Bản vẽ, Tờ báo, Đất sét và Kính mờ, mỗi kiểu có hình khối, phông chữ và hoạ tiết nền riêng, đủ bản sáng và tối.
+
+## Phong cách giả lập hệ điều hành (24/12)
+
+- Cài đặt, mục Giao diện, phần Phong cách chia hai nhóm "Sáng tạo" và "Hệ điều hành".
+- Nhóm Hệ điều hành có iOS, Android, Windows 11, macOS, Windows XP và Windows 95, mỗi kiểu có nút, ô, thanh điều hướng và khung cửa sổ riêng.

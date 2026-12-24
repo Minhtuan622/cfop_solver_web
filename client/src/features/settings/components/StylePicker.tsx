@@ -1,8 +1,9 @@
 import { Check } from "@/components/ui/Icon";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useTheme } from "@/contexts/ThemeContext";
-import { UI_STYLES, applyUiStyleFonts } from "@/lib/uiStyle";
-import { useEffect } from "react";
+import { PillGroup } from "@/components/ui/DesignSystem";
+import { OS_UI_STYLES, UI_STYLES, applyUiStyleFonts } from "@/lib/uiStyle";
+import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 
 /**
@@ -13,13 +14,27 @@ export function StylePicker({ onPick }: { onPick?: () => void }) {
   const { t } = useLanguage();
   const { style, setStyle, resolved } = useTheme();
 
+  const [group, setGroup] = useState<"creative" | "os">(() => (OS_UI_STYLES.includes(style) ? "os" : "creative"));
+  const shown = UI_STYLES.filter(id => OS_UI_STYLES.includes(id) === (group === "os"));
+
   useEffect(() => {
     for (const id of UI_STYLES) applyUiStyleFonts(id);
   }, []);
 
   return (
+    <div className="flex flex-col gap-3">
+    <PillGroup
+      label={t("settings.styleGroup")}
+      value={group}
+      onChange={setGroup}
+      fill
+      options={[
+        { value: "creative", label: t("settings.styleGroup.creative") },
+        { value: "os", label: t("settings.styleGroup.os") },
+      ]}
+    />
     <div role="radiogroup" aria-label={t("settings.style")} className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-      {UI_STYLES.map(id => {
+      {shown.map(id => {
         const active = id === style;
         return (
           <button
@@ -54,6 +69,7 @@ export function StylePicker({ onPick }: { onPick?: () => void }) {
           </button>
         );
       })}
+    </div>
     </div>
   );
 }

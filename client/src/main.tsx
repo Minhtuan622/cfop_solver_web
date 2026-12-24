@@ -27,6 +27,7 @@ import "./index.css";
 import "./styles/cube.css";
 import "./styles/uiStyles.css";
 import "./styles/uiStyleDecor.css";
+import "./styles/uiStyleOs.css";
 
 installVirtualKeyboard();
 installAudioUnlock();

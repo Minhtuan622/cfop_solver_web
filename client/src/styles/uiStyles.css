@@ -971,6 +971,534 @@
   --on-feature: #ffffff;
 }
 
+[data-style="ios"] {
+  --shape-card: 1.25rem;
+  --shape-panel: 0.875rem;
+  --shape-field: 0.75rem;
+  --shape-control: 0.875rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
+  --radius-2xl: 0.875rem;
+  --radius-3xl: 1.25rem;
+  --app-font-sans: -apple-system, BlinkMacSystemFont, "Inter Variable", "Be Vietnam Pro", system-ui, sans-serif;
+  --app-font-display: -apple-system, BlinkMacSystemFont, "Inter Variable", "Be Vietnam Pro", system-ui, sans-serif;
+}
+
+[data-style="ios"][data-theme="light"] {
+  --canvas: #f2f2f7;
+  --surface: #ffffff;
+  --surface-2: #e9e9ef;
+  --surface-3: #dcdce4;
+  --menu: #ffffff;
+  --menu-hover: #eeeef3;
+  --ink: #000000;
+  --muted: #53535a;
+  --line: #d1d1d6;
+  --primary: #0062cc;
+  --primary-hover: #0052ab;
+  --primary-soft: #e8f1fa;
+  --accent: #6b3fd4;
+  --accent-soft: #f2eefb;
+  --on-primary: #ffffff;
+  --success: #075a3d;
+  --success-soft: #e9f0ee;
+  --warning: #7a3f00;
+  --warning-soft: #f3eee8;
+  --danger: #a20f2a;
+  --danger-soft: #f7e9ec;
+  --info: #1848ad;
+  --info-soft: #eaeff8;
+  --on-success: #ffffff;
+  --on-warning: #ffffff;
+  --on-danger: #ffffff;
+  --placeholder: #53535a;
+  --cube-stage: #e9e9ef;
+  --cube-stage-ink: #000000;
+  --cube-stage-muted: #53535a;
+  --chart-1: #0062cc;
+  --chart-2: #6b3fd4;
+  --feature: #0062cc;
+  --on-feature: #ffffff;
+}
+
+[data-style="ios"][data-theme="dark"] {
+  --canvas: #000000;
+  --surface: #1c1c1e;
+  --surface-2: #2c2c2e;
+  --surface-3: #3a3a3c;
+  --menu: #242426;
+  --menu-hover: #333336;
+  --ink: #ffffff;
+  --muted: #b4b4ba;
+  --line: #38383a;
+  --primary: #4da3ff;
+  --primary-hover: #6cb4ff;
+  --primary-soft: #232f3e;
+  --accent: #bf9bff;
+  --accent-soft: #332e3e;
+  --on-primary: #001a33;
+  --success: #34d399;
+  --success-soft: #1f362f;
+  --warning: #fbbf24;
+  --warning-soft: #3b331f;
+  --danger: #ff8a9a;
+  --danger-soft: #3c2b2f;
+  --info: #8fb4ff;
+  --info-soft: #2c313e;
+  --on-success: #0b1020;
+  --on-warning: #0b1020;
+  --on-danger: #0b1020;
+  --placeholder: #b4b4ba;
+  --cube-stage: #2c2c2e;
+  --cube-stage-ink: #ffffff;
+  --cube-stage-muted: #b4b4ba;
+  --chart-1: #4da3ff;
+  --chart-2: #bf9bff;
+  --feature: #0062cc;
+  --on-feature: #ffffff;
+}
+
+[data-style="android"] {
+  --shape-card: 1.75rem;
+  --shape-panel: 1.25rem;
+  --shape-field: 0.75rem;
+  --shape-control: 9999px;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.25rem;
+  --radius-3xl: 1.75rem;
+  --app-font-sans: "Roboto Variable", "Be Vietnam Pro", system-ui, sans-serif;
+  --app-font-display: "Roboto Variable", "Be Vietnam Pro", system-ui, sans-serif;
+}
+
+[data-style="android"][data-theme="light"] {
+  --canvas: #fef7ff;
+  --surface: #f3edf7;
+  --surface-2: #e8def8;
+  --surface-3: #ded3ee;
+  --menu: #f7f2fa;
+  --menu-hover: #ebe3f4;
+  --ink: #1d1b20;
+  --muted: #49454f;
+  --line: #cac4d0;
+  --primary: #6750a4;
+  --primary-hover: #56418f;
+  --primary-soft: #e6dff0;
+  --accent: #7d5260;
+  --accent-soft: #e8dfe9;
+  --on-primary: #ffffff;
+  --success: #075a3d;
+  --success-soft: #dee0e6;
+  --warning: #7a3f00;
+  --warning-soft: #e8dde1;
+  --danger: #a20f2a;
+  --danger-soft: #ecd9e5;
+  --info: #1848ad;
+  --info-soft: #dfdef0;
+  --on-success: #ffffff;
+  --on-warning: #ffffff;
+  --on-danger: #ffffff;
+  --placeholder: #49454f;
+  --cube-stage: #e8def8;
+  --cube-stage-ink: #1d1b20;
+  --cube-stage-muted: #49454f;
+  --chart-1: #6750a4;
+  --chart-2: #7d5260;
+  --feature: #6750a4;
+  --on-feature: #ffffff;
+}
+
+[data-style="android"][data-theme="dark"] {
+  --canvas: #141218;
+  --surface: #211f26;
+  --surface-2: #332d41;
+  --surface-3: #3f3950;
+  --menu: #2b2930;
+  --menu-hover: #38343f;
+  --ink: #e6e0e9;
+  --muted: #cac4d0;
+  --line: #49454f;
+  --primary: #d0bcff;
+  --primary-hover: #ddceff;
+  --primary-soft: #3a3544;
+  --accent: #efb8c8;
+  --accent-soft: #3e343d;
+  --on-primary: #381e72;
+  --success: #5fe3ae;
+  --success-soft: #2a3a39;
+  --warning: #ffd05a;
+  --warning-soft: #40382d;
+  --danger: #ffb0bb;
+  --danger-soft: #40333b;
+  --info: #aac6ff;
+  --info-soft: #343644;
+  --on-success: #0b1020;
+  --on-warning: #0b1020;
+  --on-danger: #0b1020;
+  --placeholder: #cac4d0;
+  --cube-stage: #332d41;
+  --cube-stage-ink: #e6e0e9;
+  --cube-stage-muted: #cac4d0;
+  --chart-1: #d0bcff;
+  --chart-2: #efb8c8;
+  --feature: #d0bcff;
+  --on-feature: #381e72;
+}
+
+[data-style="win11"] {
+  --shape-card: 0.5rem;
+  --shape-panel: 0.375rem;
+  --shape-field: 0.3125rem;
+  --shape-control: 0.3125rem;
+  --radius-md: 0.25rem;
+  --radius-lg: 0.25rem;
+  --radius-xl: 0.375rem;
+  --radius-2xl: 0.5rem;
+  --radius-3xl: 0.5rem;
+  --app-font-sans: "Segoe UI Variable Text", "Segoe UI", "Noto Sans Variable", "Be Vietnam Pro", system-ui, sans-serif;
+  --app-font-display: "Segoe UI Variable Text", "Segoe UI", "Noto Sans Variable", "Be Vietnam Pro", system-ui, sans-serif;
+}
+
+[data-style="win11"][data-theme="light"] {
+  --canvas: #f3f3f3;
+  --surface: #ffffff;
+  --surface-2: #ebebeb;
+  --surface-3: #dfdfdf;
+  --menu: #f9f9f9;
+  --menu-hover: #eeeeee;
+  --ink: #1b1b1b;
+  --muted: #4a4a4a;
+  --line: #e0e0e0;
+  --primary: #005aad;
+  --primary-hover: #004b91;
+  --primary-soft: #e8f0f8;
+  --accent: #6b2fb3;
+  --accent-soft: #f2ecf8;
+  --on-primary: #ffffff;
+  --success: #0a6b49;
+  --success-soft: #e9f2ef;
+  --warning: #8f4b02;
+  --warning-soft: #f5efe8;
+  --danger: #b0102f;
+  --danger-soft: #f8e9ec;
+  --info: #1d55cc;
+  --info-soft: #ebf0fa;
+  --on-success: #ffffff;
+  --on-warning: #ffffff;
+  --on-danger: #ffffff;
+  --placeholder: #4a4a4a;
+  --cube-stage: #ebebeb;
+  --cube-stage-ink: #1b1b1b;
+  --cube-stage-muted: #4a4a4a;
+  --chart-1: #005aad;
+  --chart-2: #6b2fb3;
+  --feature: #005aad;
+  --on-feature: #ffffff;
+}
+
+[data-style="win11"][data-theme="dark"] {
+  --canvas: #202020;
+  --surface: #2b2b2b;
+  --surface-2: #353535;
+  --surface-3: #414141;
+  --menu: #2c2c2c;
+  --menu-hover: #3a3a3a;
+  --ink: #ffffff;
+  --muted: #c8c8c8;
+  --line: #3d3d3d;
+  --primary: #60cdff;
+  --primary-hover: #7dd6ff;
+  --primary-soft: #324249;
+  --accent: #c5a3ff;
+  --accent-soft: #413c49;
+  --on-primary: #00243a;
+  --success: #5fe3ae;
+  --success-soft: #32453d;
+  --warning: #ffd05a;
+  --warning-soft: #494232;
+  --danger: #ffb0bb;
+  --danger-soft: #493e3f;
+  --info: #aac6ff;
+  --info-soft: #3d4149;
+  --on-success: #0b1020;
+  --on-warning: #0b1020;
+  --on-danger: #0b1020;
+  --placeholder: #c8c8c8;
+  --cube-stage: #353535;
+  --cube-stage-ink: #ffffff;
+  --cube-stage-muted: #c8c8c8;
+  --chart-1: #60cdff;
+  --chart-2: #c5a3ff;
+  --feature: #005fb8;
+  --on-feature: #ffffff;
+}
+
+[data-style="macos"] {
+  --shape-card: 0.75rem;
+  --shape-panel: 0.625rem;
+  --shape-field: 0.4375rem;
+  --shape-control: 0.4375rem;
+  --radius-md: 0.25rem;
+  --radius-lg: 0.375rem;
+  --radius-xl: 0.5rem;
+  --radius-2xl: 0.625rem;
+  --radius-3xl: 0.75rem;
+  --app-font-sans: -apple-system, BlinkMacSystemFont, "Inter Variable", "Be Vietnam Pro", system-ui, sans-serif;
+  --app-font-display: -apple-system, BlinkMacSystemFont, "Inter Variable", "Be Vietnam Pro", system-ui, sans-serif;
+}
+
+[data-style="macos"][data-theme="light"] {
+  --canvas: #e8e8ed;
+  --surface: #f9f9fb;
+  --surface-2: #e4e4ea;
+  --surface-3: #d7d7de;
+  --menu: #ffffff;
+  --menu-hover: #ececf1;
+  --ink: #1d1d1f;
+  --muted: #46464c;
+  --line: #d2d2d7;
+  --primary: #0a57b3;
+  --primary-hover: #094a99;
+  --primary-soft: #e3eaf5;
+  --accent: #7b3a9c;
+  --accent-soft: #eee8f2;
+  --on-primary: #ffffff;
+  --success: #075a3d;
+  --success-soft: #e3ebea;
+  --warning: #7a3f00;
+  --warning-soft: #eee8e4;
+  --danger: #a20f2a;
+  --danger-soft: #f1e4e8;
+  --info: #1848ad;
+  --info-soft: #e5e9f4;
+  --on-success: #ffffff;
+  --on-warning: #ffffff;
+  --on-danger: #ffffff;
+  --placeholder: #46464c;
+  --cube-stage: #e4e4ea;
+  --cube-stage-ink: #1d1d1f;
+  --cube-stage-muted: #46464c;
+  --chart-1: #0a57b3;
+  --chart-2: #7b3a9c;
+  --feature: #0a57b3;
+  --on-feature: #ffffff;
+}
+
+[data-style="macos"][data-theme="dark"] {
+  --canvas: #1e1e22;
+  --surface: #2a2a2f;
+  --surface-2: #36363c;
+  --surface-3: #43434a;
+  --menu: #2d2d32;
+  --menu-hover: #3a3a41;
+  --ink: #f5f5f7;
+  --muted: #bcbcc4;
+  --line: #44444b;
+  --primary: #74b4ff;
+  --primary-hover: #8dc2ff;
+  --primary-soft: #343d4c;
+  --accent: #d7a6ff;
+  --accent-soft: #423b4c;
+  --on-primary: #001833;
+  --success: #5fe3ae;
+  --success-soft: #314441;
+  --warning: #ffd05a;
+  --warning-soft: #484135;
+  --danger: #ffb0bb;
+  --danger-soft: #483d43;
+  --info: #aac6ff;
+  --info-soft: #3c404c;
+  --on-success: #0b1020;
+  --on-warning: #0b1020;
+  --on-danger: #0b1020;
+  --placeholder: #bcbcc4;
+  --cube-stage: #36363c;
+  --cube-stage-ink: #f5f5f7;
+  --cube-stage-muted: #bcbcc4;
+  --chart-1: #74b4ff;
+  --chart-2: #d7a6ff;
+  --feature: #0a5fc4;
+  --on-feature: #ffffff;
+}
+
+[data-style="winxp"] {
+  --shape-card: 0.5rem;
+  --shape-panel: 0.25rem;
+  --shape-field: 0.125rem;
+  --shape-control: 0.1875rem;
+  --radius-md: 0.125rem;
+  --radius-lg: 0.1875rem;
+  --radius-xl: 0.25rem;
+  --radius-2xl: 0.25rem;
+  --radius-3xl: 0.5rem;
+  --app-font-sans: Tahoma, "Arimo Variable", "Be Vietnam Pro", system-ui, sans-serif;
+  --app-font-display: Tahoma, "Arimo Variable", "Be Vietnam Pro", system-ui, sans-serif;
+}
+
+[data-style="winxp"][data-theme="light"] {
+  --canvas: #ece9d8;
+  --surface: #ffffff;
+  --surface-2: #e3e0cd;
+  --surface-3: #d4d0ba;
+  --menu: #ffffff;
+  --menu-hover: #e7eefb;
+  --ink: #0b0b0b;
+  --muted: #43433b;
+  --line: #aca899;
+  --primary: #1c4fb8;
+  --primary-hover: #173f94;
+  --primary-soft: #ebeff9;
+  --accent: #1f5c0f;
+  --accent-soft: #ebf0e9;
+  --on-primary: #ffffff;
+  --success: #075a3d;
+  --success-soft: #e9f0ee;
+  --warning: #7a3f00;
+  --warning-soft: #f3eee8;
+  --danger: #a20f2a;
+  --danger-soft: #f7e9ec;
+  --info: #1848ad;
+  --info-soft: #eaeff8;
+  --on-success: #ffffff;
+  --on-warning: #ffffff;
+  --on-danger: #ffffff;
+  --placeholder: #43433b;
+  --cube-stage: #e3e0cd;
+  --cube-stage-ink: #0b0b0b;
+  --cube-stage-muted: #43433b;
+  --chart-1: #1c4fb8;
+  --chart-2: #1f5c0f;
+  --feature: #256b12;
+  --on-feature: #ffffff;
+}
+
+[data-style="winxp"][data-theme="dark"] {
+  --canvas: #16181d;
+  --surface: #23262e;
+  --surface-2: #2e323c;
+  --surface-3: #3b404c;
+  --menu: #262a33;
+  --menu-hover: #343945;
+  --ink: #f1f3f8;
+  --muted: #bcc2d1;
+  --line: #3b404c;
+  --primary: #96bcff;
+  --primary-hover: #aecbff;
+  --primary-soft: #333b4b;
+  --accent: #9be07f;
+  --accent-soft: #344039;
+  --on-primary: #0a1633;
+  --success: #5fe3ae;
+  --success-soft: #2b4040;
+  --warning: #ffd05a;
+  --warning-soft: #423e34;
+  --danger: #ffb0bb;
+  --danger-soft: #423942;
+  --info: #aac6ff;
+  --info-soft: #363c4b;
+  --on-success: #0b1020;
+  --on-warning: #0b1020;
+  --on-danger: #0b1020;
+  --placeholder: #bcc2d1;
+  --cube-stage: #2e323c;
+  --cube-stage-ink: #f1f3f8;
+  --cube-stage-muted: #bcc2d1;
+  --chart-1: #96bcff;
+  --chart-2: #9be07f;
+  --feature: #256b12;
+  --on-feature: #ffffff;
+}
+
+[data-style="win95"] {
+  --shape-card: 0px;
+  --shape-panel: 0px;
+  --shape-field: 0px;
+  --shape-control: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --radius-2xl: 0px;
+  --radius-3xl: 0px;
+  --app-font-sans: "MS Sans Serif", "Microsoft Sans Serif", "Arimo Variable", "Be Vietnam Pro", system-ui, sans-serif;
+  --app-font-display: "MS Sans Serif", "Microsoft Sans Serif", "Arimo Variable", "Be Vietnam Pro", system-ui, sans-serif;
+}
+
+[data-style="win95"][data-theme="light"] {
+  --canvas: #c0c0c0;
+  --surface: #d6d3ce;
+  --surface-2: #c8c5bf;
+  --surface-3: #b9b6b0;
+  --menu: #d4d0c8;
+  --menu-hover: #c6c3bd;
+  --ink: #000000;
+  --muted: #222222;
+  --line: #808080;
+  --primary: #000080;
+  --primary-hover: #00005c;
+  --primary-soft: #c3c0c7;
+  --accent: #004f4f;
+  --accent-soft: #c3c7c3;
+  --on-primary: #ffffff;
+  --success: #00462f;
+  --success-soft: #c3c6c0;
+  --warning: #5c3000;
+  --warning-soft: #cbc4bb;
+  --danger: #8a0022;
+  --danger-soft: #cfc0bf;
+  --info: #00347f;
+  --info-soft: #c3c5c7;
+  --on-success: #ffffff;
+  --on-warning: #ffffff;
+  --on-danger: #ffffff;
+  --placeholder: #222222;
+  --cube-stage: #c8c5bf;
+  --cube-stage-ink: #000000;
+  --cube-stage-muted: #222222;
+  --chart-1: #000080;
+  --chart-2: #004f4f;
+  --feature: #000080;
+  --on-feature: #ffffff;
+}
+
+[data-style="win95"][data-theme="dark"] {
+  --canvas: #262626;
+  --surface: #353535;
+  --surface-2: #404040;
+  --surface-3: #4a4a4a;
+  --menu: #353535;
+  --menu-hover: #454545;
+  --ink: #ffffff;
+  --muted: #d6d6d6;
+  --line: #808080;
+  --primary: #a9c6ff;
+  --primary-hover: #bfd5ff;
+  --primary-soft: #454951;
+  --accent: #7fe0d0;
+  --accent-soft: #3f4d4b;
+  --on-primary: #00103a;
+  --success: #5fe3ae;
+  --success-soft: #3b4d46;
+  --warning: #ffd05a;
+  --warning-soft: #514b3a;
+  --danger: #ffb0bb;
+  --danger-soft: #514648;
+  --info: #aac6ff;
+  --info-soft: #454951;
+  --on-success: #0b1020;
+  --on-warning: #0b1020;
+  --on-danger: #0b1020;
+  --placeholder: #d6d6d6;
+  --cube-stage: #404040;
+  --cube-stage-ink: #ffffff;
+  --cube-stage-muted: #d6d6d6;
+  --chart-1: #a9c6ff;
+  --chart-2: #7fe0d0;
+  --feature: #000080;
+  --on-feature: #ffffff;
+}
+
 /* Nút viết tay dùng rounded-full: đi theo góc bo của phong cách. Công tắc vẫn tròn. */
 [data-style]:not([data-style="paper"]) :where(button, a, [role="button"], [role="tab"], [role="radio"], [role="group"], [role="radiogroup"]).rounded-full:not([role="switch"]) {
   border-radius: var(--shape-control);
