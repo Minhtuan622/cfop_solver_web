@@ -1,0 +1,22 @@
+[
+ {
+  "file": "win11-light-phone-timer",
+  "style": "win11",
+  "overflow": 0,
+  "fonts": [
+   "Be Vietnam Pro",
+   "Noto Sans Variable"
+  ],
+  "errors": []
+ },
+ {
+  "file": "macos-light-phone-timer",
+  "style": "macos",
+  "overflow": 0,
+  "fonts": [
+   "Be Vietnam Pro",
+   "Inter Variable"
+  ],
+  "errors": []
+ }
+]
