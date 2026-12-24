@@ -73,6 +73,7 @@ import {
   type SolveSource,
   reassignSolveSession,
   SOLVE_HISTORY_TRIMMED_EVENT,
+  formatSolveResult,
 } from "@/lib/solveHistory";
 import {
   DEFAULT_SESSION_ID,
@@ -859,8 +860,34 @@ export default function TimerLab() {
     )}
   </div>
   );
+  const latestEntry = isMultiBlind ? undefined : visibleEntries[0];
   const timerOptions = (
     <>
+      {/* Điện thoại không có danh sách lượt cạnh đồng hồ: phạt hoặc xóa lượt vừa giải ngay đầu bảng, khỏi đi qua "Lượt gần đây". */}
+      {latestEntry ? (
+        <div className="md:hidden">
+          <OptionsGroup title={t("timer.last.title", { time: formatSolveResult(latestEntry) })}>
+            <div className="flex flex-wrap gap-2">
+              {(["+2", "DNF"] as const).map(penalty => (
+                <Button
+                  key={penalty}
+                  type="button"
+                  size="sm"
+                  variant={latestEntry.penalty === penalty ? "primary" : "secondary"}
+                  className={cn("min-w-20", latestEntry.penalty !== penalty && "bg-surface-2")}
+                  aria-pressed={latestEntry.penalty === penalty}
+                  onClick={() => recentPenalty(latestEntry, penalty)}
+                >
+                  {penalty}
+                </Button>
+              ))}
+              <Button type="button" size="sm" variant="ghost" className="ml-auto text-danger" onClick={() => removeSolve(latestEntry)}>
+                {t("timer.last.delete")}
+              </Button>
+            </div>
+          </OptionsGroup>
+        </div>
+      ) : null}
       <OptionsGroup title={t("timer.session.label")}>{renderSessionBar("w-full")}</OptionsGroup>
       {practiceEvent ? <OptionsGroup title={t("timer.practice.label")}>{practiceBar}</OptionsGroup> : null}
       {!isMultiBlind && !scrambleLoading && scramble ? (

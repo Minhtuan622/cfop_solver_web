@@ -26,6 +26,8 @@ export const timerWords: Dictionary = {
     "Nhập đúng chuỗi nước bạn đã làm; chỉ lưu khi chuỗi đưa khối sau scramble về trạng thái đã giải.",
     "Enter the moves you performed; saved only if they take the scrambled cube back to solved.",
   ],
+  "timer.last.title": ["Lượt vừa giải: {time}", "Last solve: {time}"],
+  "timer.last.delete": ["Xóa lượt", "Delete solve"],
   "timer.save": ["Lưu thay đổi", "Save changes"],
   "timer.cancel": ["Hủy", "Cancel"],
   "timer.plusTwo": ["+2", "+2"],

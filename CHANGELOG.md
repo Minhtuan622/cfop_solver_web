@@ -1011,3 +1011,7 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Hộp sửa lượt: nút "Lưu lời giải" đổi thành "Lưu thay đổi" vì nó lưu cả thời gian và phạt.
 - Phân tích: biểu đồ tiến bộ và biểu đồ average có chú thích màu, biết đường nào là Single, Ao5, Ao12.
 - Rubik ảo, Giải có giờ: trong 15 giây quan sát có thêm dòng "xoay một mặt để tính giờ", trước chỉ có số đếm ngược.
+
+## Đợt 216 (24/12)
+
+- Bấm giờ trên điện thoại: mở "Tùy chọn" là thấy ngay lượt vừa giải với nút +2, DNF, Xóa lượt. Trước phải qua "Lượt gần đây" rồi mở menu của lượt (4 lần chạm, nay còn 2).
