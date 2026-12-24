@@ -72,6 +72,9 @@ export function StudyPracticeCard({
   const gradeRef = useRevealOnMount<HTMLDivElement>(lastElapsed !== null);
   const onModeChange = useStudyShortcuts({ canGrade: lastElapsed !== null, onGrade, onToggleAlgorithm, onChooseNext });
   const cardRef = useRestoreFocus<HTMLElement>(`${activeCase?.id}:${lastElapsed === null}`);
+  // Trường hợp chưa học lần nào thì công thức mở sẵn; nút và phím H vẫn ẩn được.
+  const isNew = !record && !mastered;
+  const algorithmShown = showAlgorithm !== isNew;
   const [goalDismissed, setGoalDismissed] = useState(false);
   const percent = Math.min(100, Math.round((reviewedToday / Math.max(1, dailyGoal)) * 100));
 
@@ -155,17 +158,19 @@ export function StudyPracticeCard({
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <PreviewViewToggle className="mt-0 self-auto" value={view} onChange={setView} language={language} />
-              <ShowAlgorithmButton shown={showAlgorithm} onClick={onToggleAlgorithm}
+              <ShowAlgorithmButton shown={algorithmShown} onClick={onToggleAlgorithm}
                 variant="soft"
-                size="sm" aria-pressed={showAlgorithm} />
+                size="sm" aria-pressed={algorithmShown} />
             </div>
-            {showAlgorithm ? (
+            {algorithmShown && !isNew ? (
               <AlgorithmBlock key={activeCase.algorithm} algorithm={activeCase.algorithm} />
             ) : null}
           </div>
 
           <div className="flex min-w-0 flex-col gap-3 short:contents">
             <div className="short:col-start-1 short:row-start-2">
+              {/* Đang học mới: công thức nằm ngay trên scramble để không phải cuộn tìm. */}
+              {algorithmShown && isNew ? <AlgorithmBlock key={activeCase.algorithm} algorithm={activeCase.algorithm} /> : null}
               <CaseScrambleRow eventId="333" scramble={invertAlgorithm(activeCase.algorithm)} />
             </div>
             <div className="flex min-w-0 flex-col gap-3 short:col-start-2 short:row-span-3 short:row-start-1">
