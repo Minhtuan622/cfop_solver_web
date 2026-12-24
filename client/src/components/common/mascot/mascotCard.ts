@@ -51,10 +51,10 @@ export async function renderMascotCard(card: MascotCard): Promise<Blob> {
   context.fillText(card.name, WIDTH / 2, 170, WIDTH - 120);
   context.drawImage(art, (WIDTH - artWidth) / 2, 220, artWidth, artHeight);
   context.font = font(800, 128);
-  context.fillText(card.level, WIDTH / 2, 1105, WIDTH - 120);
+  context.fillText(card.level, WIDTH / 2, 1090, WIDTH - 120);
   context.fillStyle = palette.muted;
   context.font = font(600, 44);
-  context.fillText(card.detail, WIDTH / 2, 1165, WIDTH - 120);
+  context.fillText(card.detail, WIDTH / 2, 1180, WIDTH - 120);
   context.fillStyle = palette.accentInk;
   context.font = font(700, 40);
   context.fillText(card.site, WIDTH / 2, 1285, WIDTH - 120);
