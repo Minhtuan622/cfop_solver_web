@@ -1097,3 +1097,9 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 ## Đổi tên linh vật (#546, 24/12)
 
 - Linh vật con giáp được gọi là Bé Ngựa, Bé Dê, Bé Khỉ... thay cho "Ngựa Khối", "Dê Khối".
+
+## Lì xì, ảnh khoe và chạy đua (#547, 24/12)
+
+- Ngày nào có bấm giờ hoặc ôn công thức thì mở được một bao lì xì ở linh vật, bên trong là mũ, kính hay khăn cho nó mặc (12 món, đồng bộ theo tài khoản).
+- Nút "Tạo ảnh khoe" tạo ảnh linh vật đang mặc đồ kèm cấp độ: điện thoại mở bảng chia sẻ, máy tính tải ảnh về.
+- Lúc đang giải, linh vật chạy trên đường đua theo nhịp kỷ lục single; dừng đồng hồ thì biết nhanh hay chậm hơn bao nhiêu. Tắt được trong Cài đặt.
