@@ -3,7 +3,7 @@ import { buttonClass } from "@/components/ui/Button";
 import { ExternalLink } from "@/components/ui/Icon";
 import { PageHeader, SkeletonList, StatusFeedback, pageContainerClass } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { errorMessage } from "@/lib/apiError";
+import { errorMessage, trpcCode } from "@/lib/apiError";
 import { useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
 import { wcaEventName } from "@/lib/wcaEvents";
@@ -44,9 +44,14 @@ export default function WcaPersonPage() {
       />
       {query.isLoading ? <SkeletonList rows={4} label={t("wcax.loading")} /> : null}
       {query.isError ? (
-        <StatusFeedback tone="danger" title={t("wcax.failed")} onRetry={() => void query.refetch()}>
-          {errorMessage(query.error, t)}
-        </StatusFeedback>
+        // Không có người này thì thử lại cũng vậy: chỉ báo, không mời bấm.
+        trpcCode(query.error) === "NOT_FOUND" ? (
+          <StatusFeedback tone="info">{errorMessage(query.error, t)}</StatusFeedback>
+        ) : (
+          <StatusFeedback tone="danger" title={t("wcax.failed")} onRetry={() => void query.refetch()}>
+            {errorMessage(query.error, t)}
+          </StatusFeedback>
+        )
       ) : null}
       {person ? (
         <div className="flex flex-col gap-6">
