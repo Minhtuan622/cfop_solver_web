@@ -489,7 +489,7 @@ export default function Daily() {
             title={boardTitle}
             className={boardOpen ? "max-sm:[&>div:first-child]:hidden max-sm:[&>div:last-child]:flex max-sm:[&>div:last-child]:flex-col max-sm:[&>div:last-child]:pt-4" : "max-sm:hidden"}
           >
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 max-sm:order-last max-sm:mb-0 max-sm:mt-3">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <Select aria-label={t("daily.period")} className="min-w-28 flex-1" value={period} onChange={event => setPeriod(event.target.value as typeof period)}>
                 <option value="day">{t("daily.periodDay")}</option>
                 <option value="week">{t("daily.periodWeek")}</option>
