@@ -67,3 +67,13 @@ test("chọn đúng trường hợp để luyện trong 3 thao tác: Ôn tập �
   const card = page.getByRole("region", { name: "Trường hợp đang học" });
   await expect(card.getByRole("heading", { name: /^OLL 27/ })).toBeVisible();
 });
+
+test("Theo bộ: đổi trường hợp ngay từ thẻ luyện", async ({ page }) => {
+  await page.goto("/learn/review?lane=cfop");
+  await page.getByRole("button", { name: "Chọn trường hợp", exact: true }).click();
+  const picker = page.getByRole("dialog", { name: "Chọn trường hợp" });
+  await picker.getByText("OLL", { exact: true }).click();
+  await picker.getByText(/^OLL 27/).click();
+  await expect(picker).toBeHidden();
+  await expect(page.getByRole("heading", { name: /^OLL 27/ })).toBeVisible();
+});

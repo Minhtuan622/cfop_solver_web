@@ -1030,3 +1030,4 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Phân tích: biểu đồ tiến bộ và biểu đồ average có chú thích màu, biết đường nào là Single, Ao5, Ao12.
 - Rubik ảo, Giải có giờ: trong 15 giây quan sát có thêm dòng "xoay một mặt để tính giờ", trước chỉ có số đếm ngược.
 - Điện thoại: trong Tùy chọn của Ôn tập, mỗi bộ (3×3×3 · 3-Style BLD, 2×2…) là một dòng, bấm là vào luyện luôn, kể cả khi đang ở phần Luyện.
+- Ôn tập "Theo bộ": thẻ luyện có nút "Chọn trường hợp", mở bảng hình để chọn nhóm rồi bấm một trường hợp là luyện ngay, không phải cuộn xuống danh mục.
