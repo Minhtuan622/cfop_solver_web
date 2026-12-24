@@ -1011,3 +1011,8 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 
 - Điện thoại: bấm "Xem lời giải mẫu" từ bài học thì trang tự cuộn tới khối 3D và lời giải (trước chỉ thấy ô nhập scramble).
 - Thư viện: dòng "Đăng nhập để chia sẻ công thức" bấm được.
+
+## Đợt 223 (24/12)
+
+- Ôn tập: bấm ô PLL, OLL hoặc F2L là hiện bảng mọi trường hợp (kèm nút "Ngẫu nhiên"), bấm một hình là luyện ngay. Từ Trang chủ còn 3 thao tác thay vì khoảng 8.
+- Ôn tập: chấm xong một trường hợp thì trang tự đưa thẻ kế tiếp vào tầm nhìn.

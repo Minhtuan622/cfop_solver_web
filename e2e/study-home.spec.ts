@@ -53,3 +53,17 @@ test("từ Luyện chọn bộ khác thì thấy nhóm event; link ?lane= vào t
   await expect(practiceToday).toHaveAttribute("aria-pressed", "false");
   await expect(page.getByRole("group", { name: "Loại khối" })).toBeVisible();
 });
+
+test("chọn đúng trường hợp để luyện trong 3 thao tác: Ôn tập → OLL → trường hợp", async ({ page }) => {
+  await page.goto("/");
+  // Thao tác 1: ô "Ôn tập" trên Trang chủ.
+  await page.getByRole("link", { name: "Ôn tập" }).first().click();
+  // Thao tác 2: ô OLL trong lộ trình mở bảng mọi trường hợp.
+  await page.getByRole("region", { name: "Lộ trình học" }).getByRole("button", { name: /^OLL/ }).click();
+  const picker = page.getByRole("dialog", { name: /Chọn trường hợp OLL/ });
+  await expect(picker.getByRole("button", { name: /^OLL / })).toHaveCount(57);
+  // Thao tác 3: bấm trường hợp là vào luyện luôn.
+  await picker.getByRole("button", { name: /^OLL 27/ }).click();
+  const card = page.getByRole("region", { name: "Trường hợp đang học" });
+  await expect(card.getByRole("heading", { name: /^OLL 27/ })).toBeVisible();
+});
