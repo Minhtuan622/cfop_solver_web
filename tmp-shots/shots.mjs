@@ -41,23 +41,32 @@ const step = async (name, run) => {
   try { await run(); } catch (error) { report.push({ name, failed: String(error) }); }
 };
 
-await step("probe", async () => {
-  const { context, page, errors } = await open("desk", "dark");
-  await page.goto(BASE + "/mosaic", { waitUntil: "networkidle", timeout: 120_000 });
-  await page.locator("main input[type=file]").setInputFiles("client/public/icon-512.png");
-  await page.waitForTimeout(2500);
-  for (const [name, wait] of [["before", 0], ["clicked", 1200], ["later", 5000]]) {
-    if (name === "clicked") await page.getByRole("button", { name: /^Khối 32:/ }).click();
-    await page.waitForTimeout(wait);
-    await shot(page, errors, `probe-${name}`);
-  }
-  const info = await page.evaluate(() => ({
-    scroll: scrollY,
-    at: document.elementsFromPoint(482, 395).slice(0, 8).map(node => `${node.tagName} ${node.getAttribute("class") ?? ""} ${node.outerHTML.slice(0, 160)}`),
-    circles: [...document.querySelectorAll("circle")].filter(node => node.getBoundingClientRect().width > 60).map(node => node.closest("svg")?.parentElement?.outerHTML.slice(0, 400)),
-  }));
-  report.push({ name: "probe-info", ...info });
-  await context.close();
-});
+for (const [label, base] of [["dev", BASE], ["build", PREVIEW]]) {
+  await step(`probe-${label}`, async () => {
+    const { context, page, errors } = await open("desk", "dark");
+    await page.goto(base + "/mosaic", { waitUntil: "networkidle", timeout: 120_000 });
+    await page.locator("main input[type=file]").setInputFiles("client/public/icon-512.png");
+    await page.waitForTimeout(2500);
+    await page.getByRole("button", { name: /^Khối 32:/ }).click();
+    await page.waitForTimeout(1200);
+    await shot(page, errors, `probe-${label}-1-clicked`);
+    await page.mouse.move(5, 795);
+    await page.waitForTimeout(800);
+    await shot(page, errors, `probe-${label}-2-mouse-away`);
+    await page.evaluate(() => document.activeElement?.blur?.());
+    await page.waitForTimeout(800);
+    await shot(page, errors, `probe-${label}-3-blurred`);
+    const info = await page.evaluate(() => {
+      const group = document.querySelector("main g[aria-pressed=true]");
+      return [...group.children].slice(0, 5).map(node => {
+        const box = node.getBoundingClientRect();
+        const style = getComputedStyle(node);
+        return { html: node.outerHTML.slice(0, 200), box: [box.x, box.y, box.width, box.height].map(Math.round), rx: style.rx, ry: style.ry, width: style.width, transform: style.transform, outline: style.outline, stroke: style.stroke };
+      });
+    });
+    report.push({ name: `probe-${label}-info`, info });
+    await context.close();
+  });
+}
 writeFileSync("shots/report.json", JSON.stringify(report, null, 1));
 await browser.close();
