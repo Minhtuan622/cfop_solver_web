@@ -77,3 +77,11 @@ test("Theo bộ: đổi trường hợp ngay từ thẻ luyện", async ({ page 
   await expect(picker).toBeHidden();
   await expect(page.getByRole("heading", { name: /^OLL 27/ })).toBeVisible();
 });
+
+test("Thư viện: luyện một trường hợp ngay từ danh sách", async ({ page }) => {
+  await page.goto("/learn/catalog");
+  await page.getByText("OLL", { exact: true }).first().click();
+  await page.getByRole("button", { name: "Luyện", exact: true }).first().click();
+  await expect(page).toHaveURL(/learn\/review\?.*case=OLL-01/);
+  await expect(page.getByRole("heading", { name: /^OLL 1$/ })).toBeVisible();
+});
