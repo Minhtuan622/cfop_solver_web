@@ -1007,3 +1007,4 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 ## Đợt 214 (24/12)
 
 - Thử thách ngày: khi mới chơi vài ngày, cột trong biểu đồ 14 ngày không còn phình ra chiếm hết chiều ngang.
+- Phòng thi: tạo phòng không cần đặt tên, để trống thì lấy "Phòng của <tên bạn>".
