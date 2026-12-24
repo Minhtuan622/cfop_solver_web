@@ -4,7 +4,7 @@ import { MoreHorizontal } from "@/components/ui/Icon";
 import { Sheet } from "@/components/ui/Sheet";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
-import { MoreAccountCard } from "./MoreAccountCard";
+import { MoreAccountCard, MorePreferences } from "./MoreAccountCard";
 import { CfopAuthDialog, useCfopAccountSession } from "@/features/profile";
 import { SIGN_IN_EVENT } from "@/lib/signInRequest";
 import { MoreSheetNotifications, NotificationSettings, UnreadBadge, useNotificationCenter } from "@/features/alerts";
@@ -15,6 +15,17 @@ import { COMMUNITY, COMMUNITY_LAYOUT, COMMUNITY_MESSAGES, COMMUNITY_SECTIONS, MO
 const TAB_CLASS =
   "flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl px-1 max-[22rem]:px-0 max-[22rem]:text-[min(0.6875rem,3.4vw)] text-[min(0.75rem,3.2vw)] font-semibold leading-tight whitespace-nowrap transition-colors short:min-h-10";
 const TAB_LABEL_CLASS = "short:sr-only";
+
+const moreItems = (ids: readonly string[]) =>
+  MORE_GROUPS.filter(group => ids.includes(group.id)).flatMap(group => group.items).filter(item => item !== COMMUNITY_LAYOUT);
+/** Ô trang trong sheet "Thêm": gộp nhóm nhỏ lại để mọi trang hiện cùng lúc, khỏi cuộn. */
+const PAGE_GROUPS = [
+  { id: "learn", labelKey: "nav.learn", items: moreItems(["learn"]) },
+  { id: "play", labelKey: "nav.group.practice", items: moreItems(["practice", "compete"]) },
+  { id: "wca", labelKey: "nav.group.wca", items: moreItems(["wca"]) },
+  { id: "community", labelKey: "nav.community", items: moreItems(["community"]) },
+];
+const INFO_ITEMS = moreItems(["info"]);
 
 /**
  * Thanh tab dưới, chỉ có trên điện thoại (App chỉ gắn nó ở chế độ điện thoại):
@@ -46,6 +57,17 @@ export function BottomTabBar() {
   // "Thêm" sáng khi trang đang mở không thuộc bốn tab chính (vd Bộ giải nằm dưới Giải Rubik nên tab đó sáng).
   const primaryActive = PRIMARY_TABS.some(tab => tab.active(path));
   const moreActive = !primaryActive && MORE_GROUPS.some(group => group.items.some(item => item.active(path)));
+
+  const notificationBlock = (
+    <MoreSheetNotifications
+      center={notifications}
+      onNavigate={() => setMoreOpen(false)}
+      onOpenSettings={() => {
+        setMoreOpen(false);
+        setSettingsOpen(true);
+      }}
+    />
+  );
 
   return (
     <>
@@ -84,20 +106,12 @@ export function BottomTabBar() {
       <Sheet open={moreOpen} onOpenChange={setMoreOpen} title={t("nav.moreLabel")}>
         <div className="flex flex-col gap-4">
           <MoreAccountCard session={session} onNavigate={() => setMoreOpen(false)} />
-          <MoreSheetNotifications
-            center={notifications}
-            onNavigate={() => setMoreOpen(false)}
-            onOpenSettings={() => {
-              setMoreOpen(false);
-              setSettingsOpen(true);
-            }}
-          />
-          {MORE_GROUPS.map(group => (
+          {/* Có thông báo mới thì đưa lên đầu; không thì nằm dưới danh sách trang để mở "Thêm" là thấy chỗ cần tới. */}
+          {notifications.unread > 0 ? notificationBlock : null}
+          {PAGE_GROUPS.map(group => (
             <section key={group.id} aria-label={t(group.labelKey)}>
-              <p className="m-0 px-2 pb-1.5 text-xs font-semibold text-muted">
-                {t(group.labelKey)}
-              </p>
-              <div className="grid grid-cols-2 gap-2">
+              <p className="m-0 px-2 pb-1 text-xs font-semibold text-muted">{t(group.labelKey)}</p>
+              <div className="grid grid-cols-4 gap-1.5">
                 {group.items.map(item => {
                   const Icon = item.icon;
                   const active = item.active(path);
@@ -108,7 +122,7 @@ export function BottomTabBar() {
                       onClick={() => setMoreOpen(false)}
                       aria-current={active ? "page" : undefined}
                       className={cn(
-                        "flex min-h-14 items-center gap-3 rounded-2xl px-4 text-sm font-semibold",
+                        "flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-2xl px-1 text-center text-xs font-semibold leading-tight",
                         active ? "bg-primary-soft text-primary" : "bg-surface-2 text-ink"
                       )}
                     >
@@ -120,6 +134,21 @@ export function BottomTabBar() {
               </div>
             </section>
           ))}
+          <MorePreferences />
+          {notifications.unread > 0 ? null : notificationBlock}
+          <nav aria-label={t("nav.info")} className="flex flex-wrap gap-x-4 px-2">
+            {INFO_ITEMS.map(item => (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setMoreOpen(false)}
+                aria-current={item.active(path) ? "page" : undefined}
+                className="inline-flex min-h-11 items-center text-xs font-semibold text-muted"
+              >
+                {t(item.labelKey)}
+              </Link>
+            ))}
+          </nav>
         </div>
       </Sheet>
       <Sheet open={communityOpen} onOpenChange={setCommunityOpen} title={t("nav.community")}>
