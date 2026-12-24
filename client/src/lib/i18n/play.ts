@@ -85,6 +85,7 @@ export const playWords: Dictionary = {
     "Sẵn sàng — nước đi đầu tiên sẽ bắt đầu tính giờ",
     "Ready — your first turn starts the clock",
   ],
+  "play.inspectionHint": ["Đang quan sát: xoay một mặt để tính giờ", "Inspecting: turn a face to start the timer"],
   "play.inspecting": ["Đang kiểm tra…", "Inspecting…"],
   "play.solving": ["Đang giải", "Solving"],
   "play.idleDnfHint": ["Esc để hủy ván", "Esc to cancel the attempt"],

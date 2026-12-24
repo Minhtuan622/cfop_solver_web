@@ -1006,5 +1006,12 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 
 ## Đợt 214 (24/12)
 
+- Bấm giờ trên điện thoại: đang dùng phiên tự tạo thì tên phiên hiện cạnh tên khối (ví dụ "3×3×3 · Buổi tối"), để biết lượt giải đang được ghi vào đâu.
+- Chi tiết Ao5/Ao12: "Best bị loại", "Worst bị loại" đổi thành "Tốt nhất, không tính", "Tệ nhất, không tính"; câu dự đoán lượt sau viết lại cho dễ hiểu; số nước ghi "nước" thay cho "moves".
+- Hộp sửa lượt: nút "Lưu lời giải" đổi thành "Lưu thay đổi" vì nó lưu cả thời gian và phạt.
+- Phân tích: biểu đồ tiến bộ và biểu đồ average có chú thích màu, biết đường nào là Single, Ao5, Ao12.
+- Rubik ảo, Giải có giờ: trong 15 giây quan sát có thêm dòng "xoay một mặt để tính giờ", trước chỉ có số đếm ngược.
+
 - Thử thách ngày: khi mới chơi vài ngày, cột trong biểu đồ 14 ngày không còn phình ra chiếm hết chiều ngang.
 - Phòng thi: tạo phòng không cần đặt tên, để trống thì lấy "Phòng của <tên bạn>".
+- Bảng xếp hạng WCA trên điện thoại: bốn ô châu lục, quốc gia, nội dung, loại nằm ngay trên bảng, đổi chỉ còn hai lần chạm.
