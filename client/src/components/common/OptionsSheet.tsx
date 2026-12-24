@@ -97,7 +97,9 @@ export function OptionsChoices<T extends string>({
   options,
   onChange,
   disabled = false,
+  columns = 1,
 }: {
+  columns?: 1 | 2;
   title: string;
   value: T;
   options: readonly { value: T; label: ReactNode }[];
@@ -106,7 +108,7 @@ export function OptionsChoices<T extends string>({
 }) {
   return (
     <OptionsGroup title={title}>
-      <div role="radiogroup" aria-label={title} className="flex flex-col gap-2">
+      <div role="radiogroup" aria-label={title} className={cn("grid gap-2", columns === 2 && "grid-cols-2")}>
         {options.map(option => {
           const active = option.value === value;
           return (

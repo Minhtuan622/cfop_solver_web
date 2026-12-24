@@ -720,8 +720,9 @@ export default function TimerLab() {
                 />
     </>
   );
-  const renderSessionBar = (className?: string, manage = true) => (
+  const renderSessionBar = (className?: string, manage = true, list = false) => (
     <SessionBar
+      list={list}
       className={className}
       manage={manage}
                   sessions={eventSessions}
@@ -748,9 +749,10 @@ export default function TimerLab() {
                   }}
                 />
   );
-  const practiceBar = (
-    <PracticeBar selection={practiceKind} draw={practiceKind === "standard" ? null : practiceDraw} loading={scrambleLoading} onSelect={choosePractice} />
+  const renderPracticeBar = (list = false) => (
+    <PracticeBar list={list} selection={practiceKind} draw={practiceKind === "standard" ? null : practiceDraw} loading={scrambleLoading} onSelect={choosePractice} />
   );
+  const practiceBar = renderPracticeBar();
   const renderAnalytics = (defaultOpen = false, bare = false) => (
     <Suspense
       fallback={
@@ -890,8 +892,14 @@ export default function TimerLab() {
           </OptionsGroup>
         </div>
       ) : null}
-      <OptionsGroup title={t("timer.session.label")}>{renderSessionBar("w-full")}</OptionsGroup>
-      {practiceEvent ? <OptionsGroup title={t("timer.practice.label")}>{practiceBar}</OptionsGroup> : null}
+      {sessionSelectHidden ? (
+        renderSessionBar(undefined, true, true)
+      ) : (
+        <OptionsGroup title={t("timer.session.label")}>{renderSessionBar("w-full")}</OptionsGroup>
+      )}
+      {practiceEvent ? (
+        sessionSelectHidden ? renderPracticeBar(true) : <OptionsGroup title={t("timer.practice.label")}>{practiceBar}</OptionsGroup>
+      ) : null}
       {!isMultiBlind && !scrambleLoading && scramble ? (
         <OptionsGroup title={t("timer.scrambleTools")}>
           <div className="flex flex-col items-start gap-3">
