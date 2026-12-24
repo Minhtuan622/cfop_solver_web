@@ -22,7 +22,7 @@ describe("tìm cách xếp một mặt", () => {
   it("mặt bất kỳ đều xếp được và đúng màu", () => {
     let seed = 7;
     const random = () => (seed = (seed * 48271) % 2147483647) % 6;
-    const targets = [face("RRRRURRRR"), face("DDDDUDDDD"), face("RURURURUR")];
+    const targets = [face("RRRRURRRR"), face("DDDDUDDDD"), face("URURURURU")];
     for (let i = 0; i < 12; i += 1) targets.push(Array.from({ length: 9 }, (_, cell) => (cell === 4 ? "U" : FACES[random()]!)));
     for (const target of targets) {
       // Màu đối diện nhau không nằm chung một mảnh nên mọi tổ hợp 9 ô đều có lời giải.
