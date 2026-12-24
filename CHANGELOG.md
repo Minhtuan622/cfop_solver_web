@@ -968,3 +968,8 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 ## Đợt 207 (24/12)
 
 - Ôn tập: trường hợp chưa học lần nào thì công thức hiện sẵn ngay trên dòng xáo khối, không phải cuộn xuống tìm; từ lần ôn sau công thức lại ẩn.
+
+## Đợt 208 (24/12): người mới từ fanpage
+
+- Trang chủ: người lần đầu vào (chưa đăng nhập, chưa có lượt giải) thấy dòng "Giải, luyện và đo tiến bộ Rubik của bạn" thay cho ngày tháng; ô "Lộ trình" (trùng đích với ô "Bắt đầu học") đổi thành "Thư viện".
+- Đăng nhập trong trình duyệt của Facebook, Zalo, Instagram: thay nút Google (Google chặn ở đó, bấm chỉ ra lỗi 403) bằng lời hướng dẫn mở bằng Chrome hoặc Safari.

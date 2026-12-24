@@ -57,6 +57,10 @@ export const shellWords: Dictionary = {
   "account.myCompetitions": ["Giải của tôi", "My competitions"],
   "account.avatarAlt": ["Ảnh đại diện của {name}", "Avatar of {name}"],
   "account.initialsLabel": ["Chữ cái đầu của {name}", "Initials of {name}"],
+  "account.googleInApp": [
+    "Google không cho đăng nhập trong trình duyệt của Facebook, Zalo. Muốn dùng Google, mở menu ⋯ rồi chọn mở bằng Chrome hoặc Safari.",
+    "Google blocks sign-in inside the Facebook or Zalo browser. To use Google, open the ⋯ menu and choose to open in Chrome or Safari.",
+  ],
   "account.googleSignIn": ["Đăng nhập nhanh với Google", "Continue with Google"],
   "account.googleError": ["Không thể xác thực tài khoản Google. Hãy thử lại.", "Could not verify your Google account. Try again."],
   "account.facebookSignIn": ["Đăng nhập nhanh với Facebook", "Continue with Facebook"],
