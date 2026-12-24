@@ -973,3 +973,9 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 
 - Thư viện: gõ "f2l 3" nay ra F2L 03 đầu tiên (trước chỉ thấy F2L 30, 31...); gõ "sune" thì OLL Sune đứng trước OLL Sune fish.
 - Thư viện: ô lọc bộ trong "Bộ lọc" ghi "Tất cả bộ" thay cho chữ "ALL"; nút "Xem lại" trong cửa sổ công thức đổi thành "Chạy công thức" để khỏi nhầm với ôn lại.
+
+## Đợt 215 (24/12)
+
+- Lộ trình học: từ bài học sang xem lời giải mẫu rồi quay lại thì đúng bài đang đọc mở sẵn, không phải tìm lại.
+- Ôn tập trên điện thoại: nhãn "Đang học" nằm dưới tên trường hợp, không còn đè lên tên dài (Skewb) hay ép tên thành cột hẹp (Pyraminx).
+- Ôn tập bộ Roux trên điện thoại: hiện hình trường hợp cạnh tên (trước để trống).
