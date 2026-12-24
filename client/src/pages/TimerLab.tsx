@@ -42,7 +42,6 @@ import {
   type TimerMetricKey,
 } from "@/lib/timerRecords";
 import {
-  TIMER_EVENTS,
   filterTimerEventEntries,
   generateTimerScramble,
   isThreeByThreeEvent,
@@ -120,6 +119,9 @@ import { DAILY_GOAL_OPTIONS, reachesDailyGoal, useDailyGoal } from "@/features/t
 import { recordMarks } from "@/features/history/lib/recordMarks";
 import { useTimerShortcuts } from "@/features/timer/lib/timerShortcuts";
 import { useTimerPreferences } from "@/features/timer/lib/useTimerPreferences";
+import { RelayTimer } from "@/features/timer/components/RelayTimer";
+import { TimerModeSelect } from "@/features/timer/components/TimerModeSelect";
+import { parseRelayId, RELAY_MODE_KEY } from "@/features/timer/lib/relay";
 import { TimerSolveEditDialog } from "@/features/timer/components/TimerSolveEditDialog";
 import { useTimerSolveEditor } from "@/features/timer/lib/useTimerSolveEditor";
 import { scrambleTextClass } from "@/features/timer/lib/scrambleText";
@@ -156,7 +158,30 @@ const TIMER_LAYOUT_BLOCKS: readonly BlockDef[] = [
   { id: "analytics", presets: ["analysis"] },
 ];
 
+/** Bấm giờ từng khối, hoặc relay khi ô chọn đang ở một bộ relay. Hai chế độ dựng riêng nên không lẫn phím tắt hay lịch sử. */
 export default function TimerLab() {
+  const search = useSearch();
+  const [, navigate] = useLocation();
+  const [relayId, setRelayId] = useState(() => parseRelayId(readStoredValue(RELAY_MODE_KEY)));
+  // Link mở sẵn một scramble (luyện case, thử thách nhóm...) luôn vào bấm giờ từng khối.
+  const linked = window.location.pathname.startsWith("/timer") && parseTimerLink(search) !== null;
+  const select = (value: string) => {
+    const next = parseRelayId(value);
+    writeStoredValue(RELAY_MODE_KEY, next ?? "");
+    if (!next) writeStoredValue("cfop-timer-event", normalizeTimerEventId(value));
+    else if (search) navigate("/timer", { replace: true });
+    setRelayId(next);
+  };
+  useEffect(() => {
+    if (!linked || !relayId) return;
+    writeStoredValue(RELAY_MODE_KEY, "");
+    setRelayId(null);
+  }, [linked, relayId]);
+  if (relayId && !linked) return <RelayTimer key={relayId} relayId={relayId} onSelect={select} />;
+  return <SingleTimer onSelectRelay={select} />;
+}
+
+function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void }) {
   const { language, t } = useLanguage();
   const trpc = useTRPC();
   const accountQuery = useQuery(trpc.cfopAccount.me.queryOptions(undefined, {
@@ -1060,24 +1085,11 @@ export default function TimerLab() {
                 data-focus-hide
                 className="flex flex-wrap items-center justify-center gap-2"
               >
-                <label className="min-w-0 flex-1 sm:w-40 sm:flex-none">
-                  <span className="sr-only">{t("timer.puzzle")}</span>
-                  <Select
-                    className="rounded-full px-3.5 py-2"
-                    buttonClassName="whitespace-nowrap"
-                    value={eventId}
-                    onChange={event =>
-                      selectTimerEvent(event.target.value as TimerEventId)
-                    }
-                  >
-                    {TIMER_EVENTS.map(event => (
-                      <option key={event.id} value={event.id}>
-                        {timerEventLabel(event.id, language)}
-                        {sessionSelectHidden && activeSessionName && event.id === eventId ? ` · ${activeSessionName}` : null}
-                      </option>
-                    ))}
-                  </Select>
-                </label>
+                <TimerModeSelect
+                  value={eventId}
+                  onChange={value => (parseRelayId(value) ? onSelectRelay(value) : selectTimerEvent(value as TimerEventId))}
+                  suffix={sessionSelectHidden ? activeSessionName : undefined}
+                />
                 {renderSessionBar("max-sm:hidden short:hidden", false)}
                 <PageOptions layout={timerLayout} open={moreOpen} onOpenChange={setMoreOpen}>
                   {timerOptions}

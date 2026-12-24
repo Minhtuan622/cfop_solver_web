@@ -1119,3 +1119,8 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Tổng kết năm và Ghép tranh chuyển sang một menu riêng là Góc vui (trên điện thoại nằm trong "Thêm"), không còn nằm chung với phần luyện tập.
 - Bỏ Thách đấu bằng link vì trùng với phòng thi đấu; link `/challenge` cũ đưa về trang Thi đấu.
 - Ghép tranh làm được hình nhiều chi tiết: chọn 10, 20, 30 hoặc 40 khối mỗi hàng (tối đa 60 hàng), kiểu "Rõ nét" phối màu theo độ sáng tối, kéo và phóng to để chọn phần muốn ghép.
+
+## Bấm giờ relay (24/12)
+
+- Trang Bấm giờ có thêm Relay 2-4, 2-5, 2-6, 2-7 trong ô chọn khối: một đồng hồ cho cả bộ, mỗi khối một scramble và hình xem trước.
+- Kết quả relay có PB, Ao5, +2, DNF, xoá và xem lại scramble; tính riêng, không lẫn vào PB hay trung bình từng khối. Hiện lưu trên máy đang bấm.

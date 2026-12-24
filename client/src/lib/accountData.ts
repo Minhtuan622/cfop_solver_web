@@ -8,6 +8,7 @@ const STUDIES = ["4x4parity", "5x5l2e", "bld", "cfop", "fto-2-look-l3t", "fto-l3
 export const ACCOUNT_DATA_KEYS = [
   "cfop-solve-history-v1",
   "cfop-solve-sessions-v1",
+  "cfop-relay-results-v1",
   "cfop-account-cloud-state-change-v1",
   "cfop-layout-v1",
   "cfop-ui-style",
