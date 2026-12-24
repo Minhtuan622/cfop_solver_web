@@ -185,7 +185,7 @@ export function MoveComposer({
         <div className="flex items-center justify-between gap-4">
           <label className="mb-1.5 block text-sm font-medium text-ink mb-0">{label}</label>
           <Badge tone="strong" className="gap-1">
-            {moves.length} moves
+            {moves.length} {t("home.turnsUnit")}
           </Badge>
         </div>
         {notation.kind === "none" ? (
