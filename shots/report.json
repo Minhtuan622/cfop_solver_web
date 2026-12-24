@@ -1,0 +1,192 @@
+[
+ {
+  "name": "probe-dev-1-clicked",
+  "overflow": 0,
+  "errors": []
+ },
+ {
+  "name": "probe-dev-2-mouse-away",
+  "overflow": 0,
+  "errors": []
+ },
+ {
+  "name": "probe-dev-3-blurred",
+  "overflow": 0,
+  "errors": []
+ },
+ {
+  "name": "probe-dev-info",
+  "info": [
+   {
+    "html": "<rect data-loc=\"client/src/pages/Mosaic.tsx:118\" x=\"12.8\" y=\"9.55\" width=\"3.4\" height=\"3.4\" rx=\"0.3\" class=\"fill-primary\"></rect>",
+    "box": [
+     451,
+     358,
+     65,
+     65
+    ],
+    "rx": "0.3px",
+    "ry": "auto",
+    "width": "3.4px",
+    "transform": "none",
+    "outline": "3px none rgb(229, 240, 231)",
+    "stroke": "none"
+   },
+   {
+    "html": "<rect data-loc=\"client/src/pages/Mosaic.tsx:18\" x=\"13.04\" y=\"9.79\" width=\"0.92\" height=\"0.92\" rx=\"0.12\" fill=\"#0046ad\"></rect>",
+    "box": [
+     455,
+     363,
+     17,
+     17
+    ],
+    "rx": "0.12px",
+    "ry": "auto",
+    "width": "0.92px",
+    "transform": "none",
+    "outline": "3px none rgb(229, 240, 231)",
+    "stroke": "none"
+   },
+   {
+    "html": "<rect data-loc=\"client/src/pages/Mosaic.tsx:18\" x=\"14.04\" y=\"9.79\" width=\"0.92\" height=\"0.92\" rx=\"0.12\" fill=\"#f2f2f2\"></rect>",
+    "box": [
+     474,
+     363,
+     17,
+     17
+    ],
+    "rx": "0.12px",
+    "ry": "auto",
+    "width": "0.92px",
+    "transform": "none",
+    "outline": "3px none rgb(229, 240, 231)",
+    "stroke": "none"
+   },
+   {
+    "html": "<rect data-loc=\"client/src/pages/Mosaic.tsx:18\" x=\"15.04\" y=\"9.79\" width=\"0.92\" height=\"0.92\" rx=\"0.12\" fill=\"#ffd500\"></rect>",
+    "box": [
+     493,
+     363,
+     17,
+     17
+    ],
+    "rx": "0.12px",
+    "ry": "auto",
+    "width": "0.92px",
+    "transform": "none",
+    "outline": "3px none rgb(229, 240, 231)",
+    "stroke": "none"
+   },
+   {
+    "html": "<rect data-loc=\"client/src/pages/Mosaic.tsx:18\" x=\"13.04\" y=\"10.79\" width=\"0.92\" height=\"0.92\" rx=\"0.12\" fill=\"#f2f2f2\"></rect>",
+    "box": [
+     455,
+     382,
+     17,
+     17
+    ],
+    "rx": "0.12px",
+    "ry": "auto",
+    "width": "0.92px",
+    "transform": "none",
+    "outline": "3px none rgb(229, 240, 231)",
+    "stroke": "none"
+   }
+  ]
+ },
+ {
+  "name": "probe-build-1-clicked",
+  "overflow": 0,
+  "errors": []
+ },
+ {
+  "name": "probe-build-2-mouse-away",
+  "overflow": 0,
+  "errors": []
+ },
+ {
+  "name": "probe-build-3-blurred",
+  "overflow": 0,
+  "errors": []
+ },
+ {
+  "name": "probe-build-info",
+  "info": [
+   {
+    "html": "<rect data-loc=\"client/src/pages/Mosaic.tsx:118\" x=\"12.8\" y=\"9.55\" width=\"3.4\" height=\"3.4\" rx=\"0.3\" class=\"fill-primary\"></rect>",
+    "box": [
+     451,
+     358,
+     65,
+     65
+    ],
+    "rx": "0.3px",
+    "ry": "auto",
+    "width": "3.4px",
+    "transform": "none",
+    "outline": "3px none rgb(229, 240, 231)",
+    "stroke": "none"
+   },
+   {
+    "html": "<rect data-loc=\"client/src/pages/Mosaic.tsx:18\" x=\"13.04\" y=\"9.79\" width=\"0.92\" height=\"0.92\" rx=\"0.12\" fill=\"#0046ad\"></rect>",
+    "box": [
+     455,
+     363,
+     17,
+     17
+    ],
+    "rx": "0.12px",
+    "ry": "auto",
+    "width": "0.92px",
+    "transform": "none",
+    "outline": "3px none rgb(229, 240, 231)",
+    "stroke": "none"
+   },
+   {
+    "html": "<rect data-loc=\"client/src/pages/Mosaic.tsx:18\" x=\"14.04\" y=\"9.79\" width=\"0.92\" height=\"0.92\" rx=\"0.12\" fill=\"#f2f2f2\"></rect>",
+    "box": [
+     474,
+     363,
+     17,
+     17
+    ],
+    "rx": "0.12px",
+    "ry": "auto",
+    "width": "0.92px",
+    "transform": "none",
+    "outline": "3px none rgb(229, 240, 231)",
+    "stroke": "none"
+   },
+   {
+    "html": "<rect data-loc=\"client/src/pages/Mosaic.tsx:18\" x=\"15.04\" y=\"9.79\" width=\"0.92\" height=\"0.92\" rx=\"0.12\" fill=\"#ffd500\"></rect>",
+    "box": [
+     493,
+     363,
+     17,
+     17
+    ],
+    "rx": "0.12px",
+    "ry": "auto",
+    "width": "0.92px",
+    "transform": "none",
+    "outline": "3px none rgb(229, 240, 231)",
+    "stroke": "none"
+   },
+   {
+    "html": "<rect data-loc=\"client/src/pages/Mosaic.tsx:18\" x=\"13.04\" y=\"10.79\" width=\"0.92\" height=\"0.92\" rx=\"0.12\" fill=\"#f2f2f2\"></rect>",
+    "box": [
+     455,
+     382,
+     17,
+     17
+    ],
+    "rx": "0.12px",
+    "ry": "auto",
+    "width": "0.92px",
+    "transform": "none",
+    "outline": "3px none rgb(229, 240, 231)",
+    "stroke": "none"
+   }
+  ]
+ }
+]
