@@ -1016,3 +1016,8 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 
 - Ôn tập: bấm ô PLL, OLL hoặc F2L là hiện bảng mọi trường hợp (kèm nút "Ngẫu nhiên"), bấm một hình là luyện ngay. Từ Trang chủ còn 3 thao tác thay vì khoảng 8.
 - Ôn tập: chấm xong một trường hợp thì trang tự đưa thẻ kế tiếp vào tầm nhìn.
+
+## Đợt 213 (24/12)
+
+- Trang giải WCA đang diễn ra: lịch thi gập các ngày đã qua, hôm nay nằm ngay đầu.
+- Thông báo: chưa có gì thì chỉ còn một dòng, sheet "Thêm" trên điện thoại không còn bị hai khối trống đẩy menu xuống.

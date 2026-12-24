@@ -1,3 +1,4 @@
+import { ChevronDown } from "@/components/ui/Icon";
 import { WcaLoadError } from "@/features/wca/components/WcaLoadError";
 import { Button } from "@/components/ui/Button";
 import { SkeletonList } from "@/components/ui/StudioUI";
@@ -129,12 +130,18 @@ export function ScheduleView({ competitionId, personal }: { competitionId: strin
         {t("wca.mine.scheduleNote", { zone })} {deviceZone === zone ? null : t("wca.mine.zoneYours", { zone: deviceZone })} · {t("wcax.competitors", { count: schedule.competitorCount })}
       </p>
       <div className="flex flex-col gap-4">
-        {days.map(day => (
-          <div key={day.date}>
-            <h5 className="mb-1.5 mt-0 text-xs font-semibold text-muted">
+        {days.map(day => {
+          // Giải đang diễn ra thì ngày đã qua gập lại, để hôm nay nằm ngay đầu; giải đã xong hết thì mở cả.
+          const folded = day.date < today && days.some(other => other.date >= today);
+          const Wrapper = folded ? "details" : "div";
+          const Heading = folded ? "summary" : "h5";
+          return (
+          <Wrapper key={day.date} className={folded ? "group" : undefined}>
+            <Heading className={cn("mt-0 text-xs font-semibold text-muted", folded ? "flex cursor-pointer list-none items-center gap-1 py-1 group-open:mb-1.5 [&::-webkit-details-marker]:hidden" : "mb-1.5")}>
               {formatDayHeading(day.date, language)}
               {day.date === today ? <span className="ml-2 text-primary">{t("wca.mine.today.mark")}</span> : null}
-            </h5>
+              {folded ? <ChevronDown className="text-sm transition-transform group-open:rotate-180" aria-hidden="true" /> : null}
+            </Heading>
             <ul className="m-0 flex list-none flex-col gap-1 p-0">
               {day.items.map(item => {
                 const eventId = parseActivityCode(item.code).eventId;
@@ -159,8 +166,9 @@ export function ScheduleView({ competitionId, personal }: { competitionId: strin
                 );
               })}
             </ul>
-          </div>
-        ))}
+          </Wrapper>
+          );
+        })}
       </div>
     </div>
   );
