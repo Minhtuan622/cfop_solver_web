@@ -1,0 +1,115 @@
+[
+ {
+  "name": "desk-1-nav",
+  "overflow": 0,
+  "errors": [],
+  "url": "http://127.0.0.1:4173/mosaic"
+ },
+ {
+  "name": "tablet-1-nav",
+  "overflow": 0,
+  "errors": [],
+  "url": "http://127.0.0.1:4173/mosaic"
+ },
+ {
+  "name": "small-1-nav",
+  "overflow": 0,
+  "errors": [],
+  "url": "http://127.0.0.1:4173/mosaic"
+ },
+ {
+  "name": "phone-1-more",
+  "overflow": 0,
+  "errors": [],
+  "url": "http://127.0.0.1:4173/mosaic"
+ },
+ {
+  "name": "phone-2-mosaic-20",
+  "overflow": 0,
+  "errors": [],
+  "url": "http://127.0.0.1:4173/mosaic"
+ },
+ {
+  "name": "phone-selected",
+  "label": "Ghép tranh rubik. Khối 346: hàng 12, cột 16",
+  "board": {
+   "x": 16,
+   "y": 486,
+   "width": 358,
+   "height": 358
+  }
+ },
+ {
+  "name": "phone-3-mosaic-30-zoom",
+  "overflow": 0,
+  "errors": [],
+  "url": "http://127.0.0.1:4173/mosaic"
+ },
+ {
+  "name": "desk-2-mosaic-20",
+  "overflow": 0,
+  "errors": [],
+  "url": "http://127.0.0.1:4173/mosaic"
+ },
+ {
+  "name": "desk-selected",
+  "label": "Ghép tranh rubik. Khối 376: hàng 13, cột 16",
+  "board": {
+   "x": 235,
+   "y": 172,
+   "width": 560,
+   "height": 560
+  }
+ },
+ {
+  "name": "desk-3-mosaic-30-zoom",
+  "overflow": 0,
+  "errors": [],
+  "url": "http://127.0.0.1:4173/mosaic"
+ },
+ {
+  "name": "download-40",
+  "bytes": 786553,
+  "ms": 2160
+ },
+ {
+  "name": "desk-4-mosaic-color",
+  "overflow": 0,
+  "errors": [],
+  "url": "http://127.0.0.1:4173/mosaic"
+ },
+ {
+  "name": "desk-5-mosaic-cat",
+  "overflow": 0,
+  "errors": [],
+  "url": "http://127.0.0.1:4173/mosaic"
+ },
+ {
+  "name": "tablet-2-mosaic-20",
+  "overflow": 0,
+  "errors": [],
+  "url": "http://127.0.0.1:4173/mosaic"
+ },
+ {
+  "name": "tablet-selected",
+  "label": "Ghép tranh rubik. Khối 346: hàng 12, cột 16",
+  "board": {
+   "x": 75.203125,
+   "y": 230,
+   "width": 537.59375,
+   "height": 537.59375
+  }
+ },
+ {
+  "name": "tablet-3-mosaic-30-zoom",
+  "overflow": 0,
+  "errors": [],
+  "url": "http://127.0.0.1:4173/mosaic"
+ },
+ {
+  "name": "desk-6-challenge-redirect",
+  "overflow": 0,
+  "errors": [],
+  "url": "http://127.0.0.1:4173/rooms"
+ }
+]
