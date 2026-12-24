@@ -1043,3 +1043,7 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Điện thoại, mục "Thêm": các trang xếp thành ô nên mở ra là thấy, tới trang nào cũng 2 lần chạm; thông báo (khi không có tin mới), ngôn ngữ và giao diện nằm dưới.
 - Lịch giải, Bảng xếp hạng WCA, Luật & đội ngũ vào thẳng menu (điện thoại và máy tính), trước đó phải vào Giải WCA rồi mở Tùy chọn.
 - Cài đặt trên điện thoại và máy tính bảng: các nhóm xếp liền nhau, không còn menu chọn nhóm.
+
+## Đợt 219 (24/12): đổi mật khẩu từ Cài đặt
+
+- Cài đặt, phần tài khoản có nút "Đổi mật khẩu" mở thẳng hộp đổi mật khẩu, không phải tìm trong Hồ sơ.
