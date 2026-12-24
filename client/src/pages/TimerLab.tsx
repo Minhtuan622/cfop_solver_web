@@ -12,10 +12,12 @@ import {
   History,
   Timer,
   RefreshCw,
+  Settings,
+  Eye,
 } from "@/components/ui/Icon";
-import { OptionsGroup, OptionsRow } from "@/components/common/OptionsSheet";
+import { OptionsChoices, OptionsGroup, OptionsRow } from "@/components/common/OptionsSheet";
 import { Sheet } from "@/components/ui/Sheet";
-import { useSearch } from "wouter";
+import { useLocation, useSearch } from "wouter";
 import {
   lazy,
   Suspense,
@@ -73,6 +75,7 @@ import {
   type SolveSource,
   reassignSolveSession,
   SOLVE_HISTORY_TRIMMED_EVENT,
+  formatSolveResult,
 } from "@/lib/solveHistory";
 import {
   DEFAULT_SESSION_ID,
@@ -718,8 +721,9 @@ export default function TimerLab() {
                 />
     </>
   );
-  const renderSessionBar = (className?: string, manage = true) => (
+  const renderSessionBar = (className?: string, manage = true, list = false) => (
     <SessionBar
+      list={list}
       className={className}
       manage={manage}
                   sessions={eventSessions}
@@ -746,9 +750,10 @@ export default function TimerLab() {
                   }}
                 />
   );
-  const practiceBar = (
-    <PracticeBar selection={practiceKind} draw={practiceKind === "standard" ? null : practiceDraw} loading={scrambleLoading} onSelect={choosePractice} />
+  const renderPracticeBar = (list = false) => (
+    <PracticeBar list={list} selection={practiceKind} draw={practiceKind === "standard" ? null : practiceDraw} loading={scrambleLoading} onSelect={choosePractice} />
   );
+  const practiceBar = renderPracticeBar();
   const renderAnalytics = (defaultOpen = false, bare = false) => (
     <Suspense
       fallback={
@@ -859,10 +864,43 @@ export default function TimerLab() {
     )}
   </div>
   );
+  const latestEntry = isMultiBlind ? undefined : visibleEntries[0];
+  const [, navigate] = useLocation();
   const timerOptions = (
     <>
-      <OptionsGroup title={t("timer.session.label")}>{renderSessionBar("w-full")}</OptionsGroup>
-      {practiceEvent ? <OptionsGroup title={t("timer.practice.label")}>{practiceBar}</OptionsGroup> : null}
+      {/* Điện thoại không có danh sách lượt cạnh đồng hồ: phạt hoặc xóa lượt vừa giải ngay đầu bảng, khỏi đi qua "Lượt gần đây". */}
+      {latestEntry ? (
+        <div className="md:hidden">
+          <OptionsGroup title={t("timer.last.title", { time: formatSolveResult(latestEntry) })}>
+            <div className="flex flex-wrap gap-2">
+              {(["+2", "DNF"] as const).map(penalty => (
+                <Button
+                  key={penalty}
+                  type="button"
+                  size="sm"
+                  variant={latestEntry.penalty === penalty ? "primary" : "secondary"}
+                  className={cn("min-w-20", latestEntry.penalty !== penalty && "bg-surface-2")}
+                  aria-pressed={latestEntry.penalty === penalty}
+                  onClick={() => recentPenalty(latestEntry, penalty)}
+                >
+                  {penalty}
+                </Button>
+              ))}
+              <Button type="button" size="sm" variant="ghost" className="ml-auto text-danger" onClick={() => removeSolve(latestEntry)}>
+                {t("timer.last.delete")}
+              </Button>
+            </div>
+          </OptionsGroup>
+        </div>
+      ) : null}
+      {sessionSelectHidden ? (
+        renderSessionBar(undefined, true, true)
+      ) : (
+        <OptionsGroup title={t("timer.session.label")}>{renderSessionBar("w-full")}</OptionsGroup>
+      )}
+      {practiceEvent ? (
+        sessionSelectHidden ? renderPracticeBar(true) : <OptionsGroup title={t("timer.practice.label")}>{practiceBar}</OptionsGroup>
+      ) : null}
       {!isMultiBlind && !scrambleLoading && scramble ? (
         <OptionsGroup title={t("timer.scrambleTools")}>
           <div className="flex flex-col items-start gap-3">
@@ -893,20 +931,30 @@ export default function TimerLab() {
           />
         </OptionsGroup>
       ) : null}
-      <OptionsGroup title={t("timer.dailyGoal.title")}>
-        <Select
-          id="timer-daily-goal"
-          aria-label={t("timer.dailyGoal.title")}
+      {sessionSelectHidden ? (
+        <OptionsChoices
+          title={t("timer.dailyGoal.title")}
+          columns={2}
           value={String(dailyGoal)}
-          onChange={event => setDailyGoal(Number(event.target.value))}
-        >
-          {DAILY_GOAL_OPTIONS.map(value => (
-            <option key={value} value={String(value)}>
-              {value ? t("timer.dailyGoal.option", { count: value }) : t("timer.dailyGoal.off")}
-            </option>
-          ))}
-        </Select>
-      </OptionsGroup>
+          options={DAILY_GOAL_OPTIONS.map(value => ({ value: String(value), label: value ? t("timer.dailyGoal.option", { count: value }) : t("timer.dailyGoal.off") }))}
+          onChange={value => setDailyGoal(Number(value))}
+        />
+      ) : (
+        <OptionsGroup title={t("timer.dailyGoal.title")}>
+          <Select
+            id="timer-daily-goal"
+            aria-label={t("timer.dailyGoal.title")}
+            value={String(dailyGoal)}
+            onChange={event => setDailyGoal(Number(event.target.value))}
+          >
+            {DAILY_GOAL_OPTIONS.map(value => (
+              <option key={value} value={String(value)}>
+                {value ? t("timer.dailyGoal.option", { count: value }) : t("timer.dailyGoal.off")}
+              </option>
+            ))}
+          </Select>
+        </OptionsGroup>
+      )}
       <OptionsGroup title={t("timer.options.data")}>
         <OptionsRow
           icon={<ClipboardCheck aria-hidden="true" />}
@@ -937,6 +985,10 @@ export default function TimerLab() {
             setAnalyticsOpen(true);
           }}
         />
+        {eventId === "333" || eventId === "333bf" ? (
+          <OptionsRow icon={<Eye aria-hidden="true" />} label={t("timer.openBldMemo")} onClick={() => navigate("/learn/review?lane=bld&memo")} />
+        ) : null}
+        <OptionsRow icon={<Settings aria-hidden="true" />} label={t("timer.openSettings")} hint={t("timer.openSettingsHint")} onClick={() => navigate("/settings?group=timer")} />
       </OptionsGroup>
       {!isMultiBlind ? <OptionsGroup title={t("timer.devices")}>{deviceBars}</OptionsGroup> : null}
       {!isMultiBlind ? (

@@ -1060,3 +1060,12 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Phòng thi: tạo phòng không cần đặt tên, để trống thì lấy "Phòng của <tên bạn>".
 - Bảng xếp hạng WCA trên điện thoại: bốn ô châu lục, quốc gia, nội dung, loại nằm ngay trên bảng, đổi chỉ còn hai lần chạm.
 - Thử thách ngày trên điện thoại: ô chọn ngày, tuần, nhóm nằm trên bảng xếp hạng, không phải cuộn hết bảng mới thấy.
+
+## Đợt 224 (24/12)
+
+- Bấm giờ trên điện thoại: mở "Tùy chọn" là thấy ngay lượt vừa giải với nút +2, DNF, Xóa lượt. Trước phải qua "Lượt gần đây" rồi mở menu của lượt (4 lần chạm, nay còn 2).
+- Bấm giờ: "Tùy chọn" có thêm "Cài đặt đồng hồ", mở thẳng đúng nhóm (trước phải ra Cài đặt rồi tự chọn nhóm Bấm giờ).
+- Bấm giờ trên điện thoại: trong "Tùy chọn", phiên, kiểu luyện (OLL, PLL...) và mục tiêu ngày là ô chạm thẳng thay cho danh sách xổ; có hàng "Phiên mới" tạo phiên một chạm.
+- Rubik ảo: thêm nút "Hoa văn" cạnh nút đặt lại, mở mẫu chỉ còn hai chạm.
+- Luyện ghi nhớ BLD: trong "Tùy chọn" của Bấm giờ (khối 3×3 và 3×3 BLD) có lối mở thẳng tới phần luyện, chỉ còn hai chạm thay vì đi qua Ôn tập, Thư viện, chọn bộ rồi cuộn.
+- Trang Giải, màn làm theo: bộ đếm trên khối 3D ghi "Nước · 00 / 39" thay cho "Bước", để không lẫn với "Bước 1 / 6" của các giai đoạn bên cạnh.
