@@ -978,6 +978,14 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Thư viện: gõ "f2l 3" nay ra F2L 03 đầu tiên (trước chỉ thấy F2L 30, 31...); gõ "sune" thì OLL Sune đứng trước OLL Sune fish.
 - Thư viện: ô lọc bộ trong "Bộ lọc" ghi "Tất cả bộ" thay cho chữ "ALL"; nút "Xem lại" trong cửa sổ công thức đổi thành "Chạy công thức" để khỏi nhầm với ôn lại.
 
+## Đợt 215 (24/12)
+
+- Lộ trình học: từ bài học sang xem lời giải mẫu rồi quay lại thì đúng bài đang đọc mở sẵn, không phải tìm lại.
+- Ôn tập trên điện thoại: nhãn "Đang học" nằm dưới tên trường hợp, không còn đè lên tên dài (Skewb) hay ép tên thành cột hẹp (Pyraminx).
+- Ôn tập bộ Roux trên điện thoại: hiện hình trường hợp cạnh tên (trước để trống).
+- Lộ trình học: có ô chọn loại khối ngay dưới tiêu đề, đổi môn không phải mở Tùy chọn nữa.
+- Ôn tập: chế độ "Thư viện" đổi tên thành "Theo bộ" để khỏi nhầm với trang Thư viện công thức.
+
 ## Đợt 208 (24/12): người mới từ fanpage
 
 - Trang chủ: người lần đầu vào (chưa đăng nhập, chưa có lượt giải) thấy dòng "Giải, luyện và đo tiến bộ Rubik của bạn" thay cho ngày tháng; ô "Lộ trình" (trùng đích với ô "Bắt đầu học") đổi thành "Thư viện".
@@ -999,6 +1007,16 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Hồ sơ WCA không tồn tại thì chỉ báo không tìm thấy, không mời "Thử lại".
 - Thử thách ngày: "Bạn nhanh hơn …" và khoảng cách tới người đứng đầu nằm ngay đầu bảng xếp hạng.
 
+## Đợt 219 (24/12)
+
+- Điện thoại: bấm "Xem lời giải mẫu" từ bài học thì trang tự cuộn tới khối 3D và lời giải (trước chỉ thấy ô nhập scramble).
+- Thư viện: dòng "Đăng nhập để chia sẻ công thức" bấm được.
+
+## Đợt 223 (24/12)
+
+- Ôn tập: bấm ô PLL, OLL hoặc F2L là hiện bảng mọi trường hợp (kèm nút "Ngẫu nhiên"), bấm một hình là luyện ngay. Từ Trang chủ còn 3 thao tác thay vì khoảng 8.
+- Ôn tập: chấm xong một trường hợp thì trang tự đưa thẻ kế tiếp vào tầm nhìn.
+
 ## Đợt 213 (24/12)
 
 - Trang giải WCA đang diễn ra: lịch thi gập các ngày đã qua, hôm nay nằm ngay đầu.
@@ -1011,6 +1029,8 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Hộp sửa lượt: nút "Lưu lời giải" đổi thành "Lưu thay đổi" vì nó lưu cả thời gian và phạt.
 - Phân tích: biểu đồ tiến bộ và biểu đồ average có chú thích màu, biết đường nào là Single, Ao5, Ao12.
 - Rubik ảo, Giải có giờ: trong 15 giây quan sát có thêm dòng "xoay một mặt để tính giờ", trước chỉ có số đếm ngược.
+- Điện thoại: trong Tùy chọn của Ôn tập, mỗi bộ (3×3×3 · 3-Style BLD, 2×2…) là một dòng, bấm là vào luyện luôn, kể cả khi đang ở phần Luyện.
+- Ôn tập "Theo bộ": thẻ luyện có nút "Chọn trường hợp", mở bảng hình để chọn nhóm rồi bấm một trường hợp là luyện ngay, không phải cuộn xuống danh mục.
 
 ## Đợt 216 (24/12)
 

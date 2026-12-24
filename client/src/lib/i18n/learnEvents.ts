@@ -859,10 +859,6 @@ const build = (): Dictionary => {
   }
   for (const [kind, text] of Object.entries(MILESTONES)) out[`learn.milestone.${kind}`] = text;
   Object.assign(out, ACTIONS, ALGS);
-  out["learn.group.label"] = ["Nhóm event", "Event group"];
-  out["learn.group.cube"] = ["Khối vuông", "Cubes"];
-  out["learn.group.special"] = ["OH, BLD và FMC", "OH, BLD and FMC"];
-  out["learn.group.other"] = ["Puzzle khác", "Other puzzles"];
   return out;
 };
 

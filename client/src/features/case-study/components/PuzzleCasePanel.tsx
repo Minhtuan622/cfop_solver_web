@@ -1,5 +1,5 @@
 import type { TimerEventId } from "@/lib/timerEvents";
-import { useState, type ComponentProps } from "react";
+import { useState, type ComponentProps, type ReactNode } from "react";
 import { CaseDiagramImage, type DiagramLane } from "@/features/last-layer/components/CaseDiagramImage";
 import { PreviewViewToggle } from "@/features/puzzle-3d/components/PreviewViewToggle";
 import type { PreviewView } from "@/features/puzzle-3d/lib/previewView";
@@ -12,6 +12,7 @@ type Preview = ComponentProps<typeof LazyPuzzlePreview>;
 /** Khung luyện một case của các puzzle xem bằng mô hình: chỉ khác nhau ở puzzle và cách tạo scramble. */
 export function PuzzleCasePanel<Case extends { id: string; name: string; algorithm: string; state?: string }>({
   diagramLane,
+  smallPicture,
   language,
   caseLabel,
   eventId,
@@ -33,6 +34,8 @@ export function PuzzleCasePanel<Case extends { id: string; name: string; algorit
   previewProps?: (scramble: string) => Partial<Preview>;
   /** Thư mục hình vẽ sẵn; bỏ trống khi case tự có sticker trong `state`. */
   diagramLane?: DiagramLane;
+  /** Hình nhỏ riêng, cho bộ không có hình vẽ sẵn lẫn sticker (Roux). */
+  smallPicture?: (activeCase: Case) => ReactNode;
 }) {
   const stacked = useMediaQuery(STACKED_STUDY_QUERY);
   // Một cột thì mở đầu bằng hình nhỏ cạnh tên, giống thẻ luyện 3×3; bấm 3D để xem khối.
@@ -66,7 +69,7 @@ export function PuzzleCasePanel<Case extends { id: string; name: string; algorit
       caseLabel={caseLabel}
       caseScramble={{ eventId, scramble, timerScramble: playerNotation ? played : undefined }}
       thumbnail={
-        small ? <CaseDiagramImage lane={diagramLane} state={activeCase.state ?? ""} caseId={activeCase.id} label={activeCase.name} /> : undefined
+        small ? smallPicture?.(activeCase) ?? <CaseDiagramImage lane={diagramLane} state={activeCase.state ?? ""} caseId={activeCase.id} label={activeCase.name} /> : undefined
       }
       previewFooter={small && has3d ? toggle : undefined}
       preview={
