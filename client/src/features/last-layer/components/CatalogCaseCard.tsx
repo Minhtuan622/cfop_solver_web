@@ -1,4 +1,5 @@
 import type { ComponentType } from "react";
+import { Button } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { cn } from "@/lib/utils";
@@ -17,6 +18,7 @@ export function CatalogCaseCard({
   replayToken,
   onToggleSelected,
   onPreview,
+  onPractice,
 }: {
   catalogCase: CatalogExplorerCase;
   mastered: boolean;
@@ -27,6 +29,8 @@ export function CatalogCaseCard({
   replayToken: number;
   onToggleSelected: () => void;
   onPreview: () => void;
+  /** Vào luyện thẳng từ danh sách, không phải mở hộp xem trước. */
+  onPractice?: () => void;
 }) {
   const { t } = useLanguage();
   return (
@@ -90,6 +94,11 @@ export function CatalogCaseCard({
           <code className="mt-1 line-clamp-2 break-words text-sm text-muted" title={catalogCase.algorithm}>
             {catalogCase.algorithm}
           </code>
+          {onPractice && !selectionMode ? (
+            <Button type="button" variant="secondary" size="sm" className="mt-2 self-start" onClick={onPractice}>
+              {t("study.practiceNow")}
+            </Button>
+          ) : null}
         </div>
       </div>
     </div>

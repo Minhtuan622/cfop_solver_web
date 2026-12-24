@@ -81,6 +81,7 @@ export const studyWords: Dictionary = {
   "study.home.statNew": ["Mới", "New"],
   "study.home.statMastered": ["Đã thuộc", "Mastered"],
   "study.home.openLibrary": ["Chọn bộ khác", "Pick a set"],
+  "study.practiceNow": ["Luyện", "Practise"],
   "study.pickCase": ["Chọn trường hợp", "Pick a case"],
   "study.picker.title": ["Chọn trường hợp {set} để luyện", "Pick a {set} case to practise"],
   "study.picker.random": ["Ngẫu nhiên", "Random"],

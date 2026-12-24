@@ -376,6 +376,7 @@ export function CatalogExplorer({
               Preview={Preview}
               replayToken={replayToken}
               onToggleSelected={() => toggleSelected(catalogCase)}
+              onPractice={pagePicker !== null ? () => selectCase(catalogCase) : undefined}
               onPreview={() => (donePicking ? selectCase(catalogCase) : setPreviewCase(catalogCase))}
             />
           </div>
