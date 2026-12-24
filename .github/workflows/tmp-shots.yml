@@ -1,0 +1,41 @@
+name: tmp shots
+on:
+  push:
+    branches: [claude/more-ui-styles]
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@1.97
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: packages/solver
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-pack@0.15.1
+      - name: Build WASM solver
+        run: node scripts/build-solver.mjs
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Shots
+        run: |
+          (pnpm dev > dev.log 2>&1 &)
+          npx wait-on -t 180000 http://127.0.0.1:3000 || (tail -50 dev.log; exit 1)
+          node tmp-shots/shots.mjs
+          pkill -f "tsx watch" || true
+      - name: Commit shots
+        run: |
+          git config user.name "shots-bot"; git config user.email "shots@users.noreply.github.com"
+          git add shots
+          git commit -m "shots" && git pull --rebase origin claude/more-ui-styles && git push origin HEAD:claude/more-ui-styles
