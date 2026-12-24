@@ -503,7 +503,15 @@ export default function PlayPage() {
                     {playPuzzleLabel(puzzle)} · {t(mode === "race" ? "play.modeRace" : "play.modeFree")}
                   </h2>
                   <p className="m-0 text-xs font-semibold tabular-nums text-muted">
-                    {t("play.movesLabel", { count: moveCount })}
+                    {/* Điện thoại: chưa xoay nước nào thì chỗ "0 nước" nói cho người mới biết vuốt được trên khối. */}
+                    {mode === "free" && moveCount === 0 ? (
+                      <>
+                        <span className="hidden coarse:max-sm:inline">{t("play.swipeHint")}</span>
+                        <span className="coarse:max-sm:hidden">{t("play.movesLabel", { count: moveCount })}</span>
+                      </>
+                    ) : (
+                      t("play.movesLabel", { count: moveCount })
+                    )}
                     {usesLayerSelection(puzzle) ? (
                       <span className="max-sm:hidden"> · {t("play.layersLabel", { oSl: selection.oSl, oSr: selection.oSr })}</span>
                     ) : null}

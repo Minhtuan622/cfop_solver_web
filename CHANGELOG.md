@@ -968,3 +968,7 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 ## Đợt 207 (24/12)
 
 - Ôn tập: trường hợp chưa học lần nào thì công thức hiện sẵn ngay trên dòng xáo khối, không phải cuộn xuống tìm; từ lần ôn sau công thức lại ẩn.
+
+## Đợt 208 (24/12)
+
+- Rubik ảo trên điện thoại: chưa xoay nước nào thì ngay dưới tên có dòng "Vuốt miếng dán để xoay" (trước chỉ ghi "0 nước", người mới không biết vuốt được lên khối). Chế độ Giải có giờ bỏ lời nhắc đè lên khối, vì nút "Scramble & bắt đầu" nằm ngay dưới.
