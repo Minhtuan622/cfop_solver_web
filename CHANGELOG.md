@@ -1082,3 +1082,8 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 ## Phong cách Linux (#543, 24/12)
 
 - Nhóm "Hệ điều hành" trong Cài đặt, mục Giao diện có thêm Ubuntu và KDE Plasma.
+
+## Linh vật con giáp (#544, 24/12)
+
+- Trang chủ có linh vật khối Rubik theo con giáp: năm nay là Ngựa Khối, từ Tết 6/2/2027 đổi sang Dê Khối.
+- Linh vật lớn theo chuỗi ngày bấm giờ hoặc ôn công thức (7 ngày thành 2x2, 30 ngày thành 3x3), nghỉ vài ngày thì ngủ; chạm vào để xem chuỗi. Ẩn được trong phần tùy chỉnh bố cục trang chủ.

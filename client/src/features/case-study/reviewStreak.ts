@@ -10,6 +10,11 @@ function readDays(): string[] {
   return Array.isArray(value) ? value.filter((day): day is string => typeof day === "string") : [];
 }
 
+/** Các ngày đã ôn, viết "YYYY-MM-DD" để gộp được với ngày có lượt giải. */
+export function readReviewDayKeys(): string[] {
+  return readDays().map(day => day.split("-").map(part => part.padStart(2, "0")).join("-"));
+}
+
 /** Ghi hôm nay là ngày có ôn; trả về hàm gỡ lại (khi hoàn tác lượt chấm đầu tiên trong ngày). */
 export function recordReviewDay(now = new Date()): () => void {
   const today = dayKey(now);

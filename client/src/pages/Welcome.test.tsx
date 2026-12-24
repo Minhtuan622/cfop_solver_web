@@ -41,6 +41,12 @@ describe("trang chủ", () => {
     vi.unstubAllGlobals();
   });
 
+  it("có linh vật con giáp, chạm vào thì xem được cách nuôi", () => {
+    renderWelcome();
+    fireEvent.click(screen.getByRole("button", { name: /Xem (Ngựa|Dê) Khối/ }));
+    expect(screen.getByRole("dialog").textContent).toContain("Bấm giờ hoặc ôn công thức hôm nay");
+  });
+
   it("mặt khối có 9 ô, ô giữa dẫn người mới vào lộ trình, khi chưa có lượt giải thì giới thiệu 4 giai đoạn", () => {
     renderWelcome();
     const face = screen.getByRole("navigation", { name: "Khám phá" });
