@@ -152,7 +152,7 @@ export function RelayTimer({ relayId, onSelect }: { relayId: RelayId; onSelect: 
             key={item}
             type="button"
             size="sm"
-            className="px-2"
+            className="!px-1.5"
             variant={index === puzzle ? "selected" : "soft"}
             aria-pressed={index === puzzle}
             onClick={event => {
