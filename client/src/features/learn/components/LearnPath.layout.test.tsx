@@ -22,6 +22,7 @@ function stubMatchMedia(matches: boolean) {
 
 beforeEach(() => {
   localStorage.clear();
+  sessionStorage.clear();
   stubMatchMedia(false);
 });
 afterEach(cleanup);
@@ -69,5 +70,16 @@ describe("Learn trên máy tính", () => {
     render(<LearnPath />);
     expect(screen.getByRole("heading", { name: translate("vi", "learn.stage.0.title") })).toBeTruthy();
     expect(screen.getByRole("heading", { name: translate("vi", "learn.stage.1.title") })).toBeTruthy();
+  });
+});
+
+describe("Learn nhớ bài đang đọc", () => {
+  it("opens the same lesson again after leaving the page", () => {
+    const first = render(<LearnPath />);
+    const title = translate("vi", "learn.s0-rotations.title");
+    fireEvent.click(screen.getByRole("button", { name: new RegExp(title) }));
+    first.unmount();
+    render(<LearnPath />);
+    expect(screen.getByRole("button", { name: new RegExp(title) })).toHaveAttribute("aria-expanded", "true");
   });
 });
