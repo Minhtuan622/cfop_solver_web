@@ -4,6 +4,7 @@ import { Link } from "wouter";
 import { toast } from "sonner";
 import { CHAT_MESSAGE_MAX, CHAT_MUTE_OPTIONS, CHAT_PINS_MAX, CHAT_SEARCH_MAX, CHAT_SEARCH_MIN, seenByCount, type ChatMuteOption } from "@shared/chat";
 import { FEED_REACTION_EMOJI, FEED_REACTIONS, splitMentions, type FeedMention, type FeedReaction, type FeedReactionCounts } from "@shared/feed";
+import { buttonClass } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/StudioDialog";
 import { Dropdown, DropdownItem, MENU_ITEM_CLASS, MENU_LABEL_CLASS } from "@/components/ui/Dropdown";
@@ -143,7 +144,15 @@ export function ConversationList({ live }: { live: boolean }) {
   }
   if (!list.data) return <EmptyState flat title={t("community.loading")} />;
   if (!list.data.length) {
-    return <EmptyState icon={<MessageCircle />} title={t("chat.list.emptyTitle")} description={t("chat.list.emptyDetail")} />;
+    return (
+      <EmptyState
+        icon={<MessageCircle />}
+        title={t("chat.list.emptyTitle")}
+        description={t("chat.list.emptyDetail")}
+        // Câu trên bảo đi tìm bạn bè, nên đưa luôn lối đi.
+        action={<Link href="/community/friends" className={buttonClass("soft")}>{t("chat.list.emptyAction")}</Link>}
+      />
+    );
   }
 
   return (

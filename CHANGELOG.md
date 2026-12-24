@@ -1039,3 +1039,15 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Ôn tập: nút chuyển sang trường hợp kế đổi tên thành "Trường hợp tiếp theo" để không lẫn với "Chọn trường hợp".
 - Trang giải 3×3 trên máy tính và máy tính bảng: bỏ tiêu đề và câu hướng dẫn bị lặp ở bước tô màu.
 - Danh mục công thức: bỏ dòng phụ lặp tên nhóm (như "PLL · pll") trên từng trường hợp.
+
+## Đợt 215 (24/12): hồ sơ người khác, tin nhắn, đăng ký
+
+- Trang cá nhân ở Cộng đồng: nhãn các con số không còn bị cắt "…" trên điện thoại hẹp.
+- Tin nhắn trống: thêm nút "Xem bạn bè" đúng như câu hướng dẫn.
+- Hộp tạo tài khoản: câu giới thiệu không còn mở đầu bằng "Đăng nhập để...".
+
+## Đợt 216 (24/12): mọi trang trong vài lần chạm
+
+- Điện thoại, mục "Thêm": các trang xếp thành ô nên mở ra là thấy, tới trang nào cũng 2 lần chạm; thông báo (khi không có tin mới), ngôn ngữ và giao diện nằm dưới.
+- Lịch giải, Bảng xếp hạng WCA, Luật & đội ngũ vào thẳng menu (điện thoại và máy tính), trước đó phải vào Giải WCA rồi mở Tùy chọn.
+- Cài đặt trên điện thoại và máy tính bảng: các nhóm xếp liền nhau, không còn menu chọn nhóm.
