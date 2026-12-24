@@ -41,30 +41,15 @@ const step = async (name, run) => {
   try { await run(); } catch (error) { report.push({ name, failed: String(error) }); }
 };
 
-for (const [label, base] of [["dev", BASE], ["build", PREVIEW]]) {
-  await step(`probe-${label}`, async () => {
-    const { context, page, errors } = await open("desk", "dark");
-    await page.goto(base + "/mosaic", { waitUntil: "networkidle", timeout: 120_000 });
+for (const [device, theme] of [["phone", "light"], ["desk", "dark"]]) {
+  await step(`${device}-mosaic`, async () => {
+    const { context, page, errors } = await open(device, theme);
+    await page.goto(PREVIEW + "/mosaic", { waitUntil: "networkidle", timeout: 120_000 });
     await page.locator("main input[type=file]").setInputFiles("client/public/icon-512.png");
     await page.waitForTimeout(2500);
     await page.getByRole("button", { name: /^Khối 32:/ }).click();
     await page.waitForTimeout(1200);
-    await shot(page, errors, `probe-${label}-1-clicked`);
-    await page.mouse.move(5, 795);
-    await page.waitForTimeout(800);
-    await shot(page, errors, `probe-${label}-2-mouse-away`);
-    await page.evaluate(() => document.activeElement?.blur?.());
-    await page.waitForTimeout(800);
-    await shot(page, errors, `probe-${label}-3-blurred`);
-    const info = await page.evaluate(() => {
-      const group = document.querySelector("main g[aria-pressed=true]");
-      return [...group.children].slice(0, 5).map(node => {
-        const box = node.getBoundingClientRect();
-        const style = getComputedStyle(node);
-        return { html: node.outerHTML.slice(0, 200), box: [box.x, box.y, box.width, box.height].map(Math.round), rx: style.rx, ry: style.ry, width: style.width, transform: style.transform, outline: style.outline, stroke: style.stroke };
-      });
-    });
-    report.push({ name: `probe-${label}-info`, info });
+    await shot(page, errors, `${device}-4-mosaic`, true);
     await context.close();
   });
 }
