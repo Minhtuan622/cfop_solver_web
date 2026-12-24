@@ -12,7 +12,7 @@ export type MascotAnimal = (typeof MASCOT_ANIMALS)[number];
 export type MascotSize = 1 | 2 | 3 | 4 | 5 | 6 | 7;
 
 /** Cấp cần đạt để lên khối 1×1, 2×2 ... 7×7. */
-export const MASCOT_SIZE_LEVELS = [1, 3, 6, 10, 15, 22, 30] as const;
+export const MASCOT_SIZE_LEVELS: readonly number[] = [1, 3, 6, 10, 15, 22, 30];
 /** Nghỉ từ chừng này ngày thì linh vật ngủ. */
 const SLEEP_AFTER_DAYS = 3;
 

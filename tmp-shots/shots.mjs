@@ -62,12 +62,15 @@ for (const [name, count] of [["timer", 3], ["levelup", 14]]) {
   await page.keyboard.down("Space");
   await page.waitForTimeout(900);
   await page.keyboard.up("Space");
-  await page.waitForTimeout(1500);
-  await page.keyboard.press("Space");
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(2500);
+  await page.keyboard.down("Space");
+  await page.waitForTimeout(150);
+  await page.keyboard.up("Space");
+  await page.waitForTimeout(1200);
+  const solves = await page.evaluate(() => JSON.parse(localStorage.getItem("cfop-solve-history-v1") ?? "[]").length);
   const toasts = await page.evaluate(() => [...document.querySelectorAll("[data-sonner-toast]")].map(node => node.textContent));
   await page.screenshot({ path: `shots/${name}-desk.jpg`, type: "jpeg", quality: 88 });
-  report.push({ file: name, toasts, errors: errors.splice(0) });
+  report.push({ file: name, solves, toasts, errors: errors.splice(0) });
   await context.close();
 }
 writeFileSync("shots/report.json", JSON.stringify(report, null, 1));
