@@ -51,7 +51,7 @@ export function guessedAudience(uiLanguage: string): Audience {
 }
 
 /** Mùng 1 Tết theo lịch Việt Nam, [tháng, ngày]. Hết bảng thì thêm năm mới (2030 lệch lịch Trung Quốc một ngày). */
-const TET_DAYS: Record<number, readonly [number, number]> = {
+export const TET_DAYS: Record<number, readonly [number, number]> = {
   2027: [2, 6],
   2028: [1, 26],
   2029: [2, 13],

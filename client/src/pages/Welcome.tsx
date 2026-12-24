@@ -36,7 +36,10 @@ import { rollingAverage } from "@/lib/timerRecords";
 import { DEFAULT_TIMER_EVENT, normalizeTimerEventId, timerEventLabel } from "@/lib/timerEvents";
 import { pickStatsEvent, statsEvents } from "@/lib/statsEvent";
 import { readDailyGoal } from "@/features/timer/lib/dailyGoal";
-import { dailyDigest } from "@/features/timer/lib/dailyDigest";
+import { dailyDigest, dayKey } from "@/features/timer/lib/dailyDigest";
+import { readReviewDayKeys } from "@/features/case-study/reviewStreak";
+import { mascotAnimal, mascotState } from "@/lib/mascot";
+import { Mascot } from "@/components/common/mascot/Mascot";
 import { nextLesson, readLearnProgress } from "@/features/learn/lib/progress";
 import { lessonsOfTrack } from "@/features/learn/lib/curriculum";
 import { cn } from "@/lib/utils";
@@ -89,6 +92,7 @@ export default function Welcome() {
       // Mục tiêu ngày đếm mọi loại Rubik, như ở trang Bấm giờ.
       today: dailyDigest(all).todayCount,
       goal: readDailyGoal(),
+      mascot: mascotState([...all.map(entry => dayKey(entry.createdAt)), ...readReviewDayKeys()]),
     };
   }, []);
   const learn = useMemo(() => {
@@ -166,6 +170,7 @@ export default function Welcome() {
     () => [
       ...outerTiles.map(tile => ({ id: tile.href, presets: ["focus", "balanced", "analysis"] as const })),
       { id: "stats", presets: ["balanced", "analysis"] as const },
+      { id: "mascot", presets: ["focus", "balanced", "analysis"] as const },
     ],
     [outerTiles.map(tile => tile.href).join("|")]
   );
@@ -179,6 +184,7 @@ export default function Welcome() {
   const shownOuter = orderedOuter.slice(0, faceSize * faceSize - 1);
   const orderedTiles = [...shownOuter.slice(0, centerIndex), tiles[CENTER_INDEX], ...shownOuter.slice(centerIndex)];
   const showStats = layoutPrefs.isVisible("stats");
+  const showMascot = layoutPrefs.isVisible("mascot");
 
   const statItems = [
     { label: t("welcome.stat.best"), value: stats.best === null ? null : formatShortSolveTime(stats.best) },
@@ -193,7 +199,10 @@ export default function Welcome() {
     presets: [],
     blocksLabel: t("welcome.layout.order"),
     blocks: orderedOuter.map(tile => ({ id: tile.href, label: tile.title, visible: true, locked: true })),
-    extraToggles: [{ id: "stats", label: t("welcome.layout.stats"), visible: showStats }],
+    extraToggles: [
+      { id: "stats", label: t("welcome.layout.stats"), visible: showStats },
+      { id: "mascot", label: t("mascot.toggle"), visible: showMascot },
+    ],
     onPreset: layoutPrefs.setPreset,
     onToggle: layoutPrefs.setVisible,
     onReorder: layoutPrefs.setOrder,
@@ -209,6 +218,9 @@ export default function Welcome() {
       )}
     >
       <section className="min-w-0 lg:landscape:self-end sm:portrait:self-end short:self-end">
+        {showMascot ? (
+          <Mascot animal={mascotAnimal(new Date())} state={stats.mascot} className="float-right -mt-2 ml-2 w-20 sm:w-28 xl:w-32 short:w-20" />
+        ) : null}
         {/* Người lần đầu vào (không tên, chưa có lượt giải) cần biết trang này làm gì hơn là biết ngày. */}
         <p className="m-0 text-sm font-semibold text-muted first-letter:uppercase">{!name && !statItems.length ? t("welcome.title") : today}</p>
         <h1 className="mt-3 text-balance font-display text-4xl font-bold leading-[0.95] tracking-tight text-ink sm:text-7xl xl:text-8xl sm:portrait:!text-5xl lg:portrait:!text-6xl short:!text-4xl">
