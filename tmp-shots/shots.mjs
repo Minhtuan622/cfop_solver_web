@@ -30,7 +30,7 @@ const open = async (now, entries, device, viewport) => {
   page.on("pageerror", error => errors.push(String(error)));
   return { context, page, errors };
 };
-for (const [name, now, count, gap] of cases) {
+for (const [name, now, count, gap] of []) {
   for (const [device, viewport] of devices) {
     const { context, page, errors } = await open(now, history(now, count, gap), device, viewport);
     await page.clock.setFixedTime(now);
@@ -59,14 +59,13 @@ for (const [name, count] of [["timer", 3], ["levelup", 14]]) {
   const { context, page, errors } = await open(Date.now(), history(Date.now(), count, 0), "desk", { width: 1280, height: 800 });
   await page.goto(BASE + "/timer", { waitUntil: "networkidle", timeout: 90_000 });
   await page.waitForTimeout(7000);
-  await page.keyboard.down("Space");
-  await page.waitForTimeout(900);
-  await page.keyboard.up("Space");
-  await page.waitForTimeout(2500);
-  await page.keyboard.down("Space");
-  await page.waitForTimeout(150);
-  await page.keyboard.up("Space");
-  await page.waitForTimeout(1200);
+  // Lần bấm đầu vào quan sát, lần hai bắt đầu giải, lần ba dừng.
+  for (const wait of [1200, 2500, 1500]) {
+    await page.keyboard.down("Space");
+    await page.waitForTimeout(700);
+    await page.keyboard.up("Space");
+    await page.waitForTimeout(wait);
+  }
   const solves = await page.evaluate(() => JSON.parse(localStorage.getItem("cfop-solve-history-v1") ?? "[]").length);
   const toasts = await page.evaluate(() => [...document.querySelectorAll("[data-sonner-toast]")].map(node => node.textContent));
   await page.screenshot({ path: `shots/${name}-desk.jpg`, type: "jpeg", quality: 88 });
