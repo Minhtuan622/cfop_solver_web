@@ -1,8 +1,9 @@
-import type { ReactNode } from "react";
+import { useContext, type ReactNode } from "react";
 import { Button } from "@/components/ui/Button";
 import { Dices } from "@/components/ui/Icon";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { CaseStudyRecord } from "@/lib/caseStudy";
+import { OpenCasePickerContext } from "../casePickContext";
 import { CaseOptionsMenu } from "./CaseOptionsMenu";
 import { CaseStatusBadge } from "./CaseParts";
 import { CaseStatsLine } from "./CaseStatsLine";
@@ -26,6 +27,7 @@ export function CaseHeader({
   onToggleMastered: () => void;
 }) {
   const { t } = useLanguage();
+  const openPicker = useContext(OpenCasePickerContext);
   return (
     <div className={`flex items-center justify-between gap-3 px-4 py-3 sm:flex-wrap sm:px-6 sm:py-4 ${SHORT_SPLIT.header}`}>
       {thumbnail ? <div className="w-24 shrink-0 sm:w-32">{thumbnail}</div> : null}
@@ -33,8 +35,15 @@ export function CaseHeader({
         <p className="mb-1 text-xs font-semibold text-muted max-sm:hidden short:hidden">{label}</p>
         <h2 className="break-words text-base font-semibold tracking-tight text-ink lg:text-xl">{name}</h2>
         <CaseStatsLine record={record} />
-        <div className="mt-1 sm:hidden">
-          <CaseStatusBadge mastered={mastered} />
+        <div className="mt-1 flex flex-wrap items-center gap-2">
+          <span className="sm:hidden">
+            <CaseStatusBadge mastered={mastered} />
+          </span>
+          {openPicker ? (
+            <Button type="button" variant="soft" size="sm" onClick={openPicker}>
+              {t("study.pickCase")}
+            </Button>
+          ) : null}
         </div>
       </div>
       <div className="flex items-center gap-2">
