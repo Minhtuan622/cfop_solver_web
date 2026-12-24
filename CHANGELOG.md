@@ -1035,3 +1035,5 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 ## Đợt 227 (24/12)
 
 - Thư viện: mỗi trường hợp có nút "Luyện" để vào luyện luôn (mở nhóm rồi bấm, đủ 3 thao tác); bấm vào ô vẫn mở xem công thức như cũ.
+- Ôn tập: "Tầng cuối" và "3-Style BLD" cũng có nút "Chọn trường hợp" như các bộ khác.
+- Ôn tập: nút chuyển sang trường hợp kế đổi tên thành "Trường hợp tiếp theo" để không lẫn với "Chọn trường hợp".

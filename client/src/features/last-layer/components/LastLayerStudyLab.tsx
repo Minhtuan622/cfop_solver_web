@@ -45,6 +45,8 @@ import {
   type StudyState,
 } from "@/features/last-layer";
 import { StudyCasePanel } from "./StudyCasePanel";
+import { useCasePicker } from "@/features/case-study/useCasePicker";
+import { LastLayerExplorer } from "./LastLayerExplorer";
 import { nextIntervalLabel, restoreGrade, useGradeUndoToast } from "@/features/case-study/gradeSupport";
 import { PhoneCollapse } from "@/components/common/PhoneCollapse";
 import { StudySchedulePanel } from "./StudySchedulePanel";
@@ -446,6 +448,17 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
             </>
     ) : null;
 
+  const picker = useCasePicker(
+    <LastLayerExplorer
+      catalog={catalog}
+      family={family}
+      selectedCase={activeCase}
+      masteredKeys={masteredKeys}
+      onFamily={setFamily}
+      onSelect={selectCase}
+    />
+  );
+
   // Màn hẹp đang luyện: chỉ còn thẻ luyện, "Thoát" đưa đầu trang trở lại.
   const [practicing, setPracticing] = useState(false);
   const focused = !wide && studyView === "train" && practicing;
@@ -488,6 +501,7 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
           <div className="grid grid-cols-12 gap-6 mt-6">
             <div className="col-span-12">
               {celebrated ? <GoalDoneNotice onDismiss={() => setCelebrated(false)} /> : null}
+              {picker.withPicker(
               <StudyCasePanel
                 activeCase={activeCase}
                 loading={loading}
@@ -505,6 +519,8 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
                 onChooseNext={() => chooseNext()}
                 canChooseNext={Boolean(queue.length || ranked.length)}
               />
+              )}
+              {picker.sheet}
             </div>
             <div className="col-span-12">
               <PhoneCollapse title={t("study.scheduleLabel")} summary={t("study.schedule.dueSummary", { count: weeklyTotal })}>
