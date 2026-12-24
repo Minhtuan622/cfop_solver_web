@@ -28,6 +28,8 @@ import "./styles/cube.css";
 import "./styles/uiStyles.css";
 import "./styles/uiStyleDecor.css";
 import "./styles/uiStyleOs.css";
+// Màu dịp lễ nằm trong CSS chính để có ngay từ khung hình đầu, không chờ phần trang trí tải xong.
+import "./styles/seasonColors.css";
 
 installVirtualKeyboard();
 installAudioUnlock();
