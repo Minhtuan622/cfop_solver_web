@@ -27,7 +27,7 @@ import {
   useState,
 } from "react";
 import { PuzzleScramblePreview } from "@/components/common/PuzzleScramblePreview";
-import { dailyDigest } from "@/features/timer/lib/dailyDigest";
+import { dailyDigest, dayKey } from "@/features/timer/lib/dailyDigest";
 import { SolveTimer, type TimerCompletion } from "@/components/common/SolveTimer";
 import { useBluetoothTimer } from "@/features/timer/useBluetoothTimer";
 import { useSmartCube } from "@/features/timer/useSmartCube";
@@ -125,6 +125,11 @@ import { useTimerSolveEditor } from "@/features/timer/lib/useTimerSolveEditor";
 import { scrambleTextClass } from "@/features/timer/lib/scrambleText";
 import { toast } from "sonner";
 import { announceXp } from "@/features/timer/lib/announceXp";
+import { paceOf } from "@/features/timer/lib/pace";
+import { mascotAnimal, mascotState } from "@/lib/mascot";
+import { solvesXp, studyXp } from "@/lib/mascotXp";
+import { readWardrobe } from "@/lib/wardrobe";
+import { readReviewDayKeys } from "@/features/case-study/reviewStreak";
 import { storageBlocked } from "@/lib/storageFallback";
 import { copyText } from "@/lib/copyText";
 import { SOLVE_HISTORY_RESTORED_EVENT } from "@/lib/solveHistoryEvents";
@@ -238,6 +243,7 @@ export default function TimerLab() {
     metronomeEnabled,
     metronomeBpm,
     hideRunningTime,
+    paceRunner,
     haptics,
     keepAwake,
     scrambleSize,
@@ -366,6 +372,19 @@ export default function TimerLab() {
       ),
     [eventEntries, eventId, eventWcaRecord]
   );
+
+  // Linh vật chạy đua: chỉ với đề thường, đề luyện case dễ hơn nên so với kỷ lục là vô nghĩa.
+  const pace = useMemo(() => {
+    if (!paceRunner || practiceKind !== "standard") return null;
+    const practice = new Set(allSessions.filter(session => session.kind === "practice").map(session => session.id));
+    return paceOf(filterTimerEventEntries(entries, eventId), eventId, practice);
+  }, [paceRunner, practiceKind, allSessions, entries, eventId]);
+  const runner = useMemo(() => {
+    if (!paceRunner) return undefined;
+    const days = [...entries.map(entry => dayKey(entry.createdAt)), ...readReviewDayKeys()];
+    const state = mascotState(days, solvesXp(entries) + studyXp());
+    return { animal: mascotAnimal(new Date()), size: state.size, worn: readWardrobe().worn };
+  }, [paceRunner, entries]);
 
   const metric = (value: number | null | undefined) =>
     value === undefined ? "—" : value === null ? "DNF" : isMultiBlind ? t("timer.points", { score: value }) : isFmc ? fmcValueLabel(value) : formatSolveTime(value);
@@ -1168,6 +1187,8 @@ export default function TimerLab() {
                       metronomeEnabled={metronomeEnabled}
                       metronomeBpm={metronomeBpm}
                       hideRunningTime={hideRunningTime}
+                      pace={pace}
+                      runner={runner}
                     />
                   )}
                   {pendingMultiBlind && (

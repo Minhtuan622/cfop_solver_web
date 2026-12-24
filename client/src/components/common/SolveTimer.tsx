@@ -4,6 +4,8 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { formatTimerReadout, type SolvePhaseSplit } from "@/lib/solveHistory";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/Button";
+import { PaceResult, PaceTrack, type PaceRunner } from "@/features/timer/components/PaceTrack";
+import type { Pace } from "@/features/timer/lib/pace";
 
 export type TimerCompletion = {
   elapsedMs: number;
@@ -61,7 +63,12 @@ export function SolveTimer({
   fillOnPhone = false,
   hideTouchHint = false,
   compact = false,
+  pace = null,
+  runner,
 }: {
+  /** Kỷ lục để linh vật chạy đua theo; null thì không hiện. */
+  pace?: Pace | null;
+  runner?: PaceRunner;
   /** Người đã quen (đã có vài lượt) thì không cần dòng hướng dẫn chạm. */
   hideTouchHint?: boolean;
   /** Thẻ thấp cho khu ôn tập: số nhỏ hơn, không chiếm nửa màn hình. */
@@ -90,6 +97,10 @@ export function SolveTimer({
     "ready" | "inspection" | "running" | "completed"
   >("ready");
   const [elapsed, setElapsed] = useState(0);
+  /** Kỷ lục lúc bắt đầu lượt: lượt vừa xong có thành PB thì vẫn so với mốc cũ. */
+  const racing = useRef<Pace | null>(null);
+  /** Phạt của lượt vừa dừng: DNF thì không so, +2 thì cộng vào trước khi so. */
+  const [stoppedPenalty, setStoppedPenalty] = useState<TimerCompletion["automaticPenalty"]>("none");
   const onModeChangeRef = useRef(onModeChange);
   onModeChangeRef.current = onModeChange;
   useEffect(() => {
@@ -205,6 +216,7 @@ export function SolveTimer({
       performance.now() - inspectionAt.current
     );
     startedAt.current = performance.now();
+    racing.current = pace;
     setMode("running");
   };
   const startDirect = () => {
@@ -212,6 +224,7 @@ export function SolveTimer({
     inspectionDuration.current = 0;
     setElapsed(0);
     startedAt.current = performance.now();
+    racing.current = pace;
     setMode("running");
   };
   const stopSolve = (
@@ -221,6 +234,7 @@ export function SolveTimer({
     carried.current = finalElapsed;
     // Số hiện trên đồng hồ phải đúng số được lưu (mili giây làm tròn).
     setElapsed(Math.round(finalElapsed));
+    setStoppedPenalty(forcedPenalty ?? penaltyForInspection(inspectionDuration.current));
     setMode("completed");
     // performance.now() cho số lẻ; server và lịch sử chỉ nhận mili giây nguyên.
     if (finalElapsed > 0 || forcedPenalty === "DNF")
@@ -469,6 +483,11 @@ export function SolveTimer({
           {/* data-ghost: nền số 8 mờ của màn LCD ở phong cách Stackmat. */}
           <span className="cfop-digits-text" data-ghost={shownReadout(readout).replace(/\d/g, "8")}>{splitReadout(readout)}</span>
         </p>
+        {mode === "completed" && racing.current && stoppedPenalty !== "DNF" && !armed ? (
+          <PaceResult pace={racing.current} elapsed={elapsed + (stoppedPenalty === "+2" ? 2000 : 0)} />
+        ) : null}
+        {/* Ẩn thời gian khi đang giải thì cũng ẩn đường đua, vì nhìn nó là biết thời gian. */}
+        {isRunning && !hideRunningTime && runner && racing.current ? <PaceTrack pace={racing.current} runner={runner} elapsed={elapsed} /> : null}
         {/* Trang Bấm giờ (fillOnPhone) bắt đầu bằng phím hoặc chạm, không cần thêm nút. */}
         {!inspectionEnabled && !fillOnPhone && (
           <Button

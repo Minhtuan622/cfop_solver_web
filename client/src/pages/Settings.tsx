@@ -103,6 +103,7 @@ export default function Settings() {
                   metronome={state.metronome}
                   metronomeBpm={state.metronomeBpm}
                   hideRunningTime={state.hideRunningTime}
+                  paceRunner={state.paceRunner}
                   haptics={state.haptics}
                   keepAwake={state.keepAwake}
                   scrambleSize={state.scrambleSize}
@@ -111,6 +112,7 @@ export default function Settings() {
                   onMetronomeChange={state.setMetronome}
                   onMetronomeBpmChange={state.setMetronomeBpm}
                   onHideRunningTimeChange={state.setHideRunningTime}
+                  onPaceRunnerChange={state.setPaceRunner}
                   onHapticsChange={state.setHaptics}
                   onKeepAwakeChange={state.setKeepAwake}
                   onScrambleSizeChange={state.setScrambleSize}

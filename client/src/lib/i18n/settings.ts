@@ -121,6 +121,8 @@ export const settingsWords: Dictionary = {
     "Màn hình không tự tắt trong lúc quan sát và giải, nếu trình duyệt hỗ trợ.",
     "The screen will not dim during inspection and solving, when the browser supports it.",
   ],
+  "settings.timerPace": ["Linh vật chạy theo kỷ lục", "Mascot races your record"],
+  "settings.timerPaceHelp": ["Lúc đang giải, linh vật về đích đúng khi đồng hồ bằng kỷ lục single.", "While solving, your mascot crosses the line exactly at your single record."],
   "settings.hideRunningTime": ["Ẩn thời gian khi đang giải", "Hide the time while solving"],
   "settings.hideRunningTimeHelp": [
     "Trong lúc giải, đồng hồ chỉ hiện \"Đang giải…\"; dừng lại thì hiện thời gian thật.",

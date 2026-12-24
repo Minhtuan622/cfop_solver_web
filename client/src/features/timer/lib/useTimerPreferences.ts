@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { readStoredValue } from "@/lib/browserStorage";
-import { HIDE_RUNNING_TIME_KEY, TIMER_HAPTICS_KEY, TIMER_KEEP_AWAKE_KEY, TIMER_INSPECTION_KEY, TIMER_HOLD_KEY, parseTimerHold } from "@/lib/appSettings";
+import { HIDE_RUNNING_TIME_KEY, TIMER_PACE_KEY, TIMER_HAPTICS_KEY, TIMER_KEEP_AWAKE_KEY, TIMER_INSPECTION_KEY, TIMER_HOLD_KEY, parseTimerHold } from "@/lib/appSettings";
 
 export function useTimerPreferences() {
   const [inspectionSound] = useState(
@@ -21,6 +21,7 @@ export function useTimerPreferences() {
   const [hideRunningTime] = useState(
     () => readStoredValue(HIDE_RUNNING_TIME_KEY) === "on"
   );
+  const [paceRunner] = useState(() => readStoredValue(TIMER_PACE_KEY) !== "off");
   const [haptics] = useState(() => readStoredValue(TIMER_HAPTICS_KEY) !== "off");
   const [keepAwake] = useState(() => readStoredValue(TIMER_KEEP_AWAKE_KEY) !== "off");
   const [scrambleSize] = useState<"sm" | "md" | "lg">(() => {
@@ -37,6 +38,7 @@ export function useTimerPreferences() {
     metronomeEnabled,
     metronomeBpm,
     hideRunningTime,
+    paceRunner,
     haptics,
     keepAwake,
     scrambleSize,
