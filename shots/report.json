@@ -1,0 +1,110 @@
+[
+ {
+  "name": "dien-thoai-relay-2-4",
+  "scroll": [
+   664,
+   664,
+   390,
+   390
+  ],
+  "scramble": "F' U2 F2 R F' R' U F' U'",
+  "errors": [],
+  "chips": [
+   "2×2×2",
+   "3×3×3",
+   "4×4×4"
+  ],
+  "scrambles": [
+   "F' U2 F2 R F' R' U F' U'",
+   "B2 U' F2 D' R2 B' U L U2 F2 U2 F' D2 L2 U2 F2 U2 F2 B U2 D",
+   "U2 F U D B L2 B2 D' R' B2 U B2 U' B2 D2 B2 D F2 B2 D Fw2 D2 Rw2 F' Rw2 F' R' F2 "
+  ],
+  "saved": 6,
+  "history": null,
+  "backToSingle": [
+   "",
+   "333"
+  ]
+ },
+ {
+  "name": "dien-thoai-relay-2-7",
+  "scroll": [
+   664,
+   664,
+   390,
+   390
+  ],
+  "scramble": "U' R' U' R U2 F2 R F' R'",
+  "errors": [],
+  "chips": [
+   "2×2×2",
+   "3×3×3",
+   "4×4×4",
+   "5×5×5",
+   "6×6×6",
+   "7×7×7"
+  ],
+  "scrambles": [
+   "U' R' U' R U2 F2 R F' R'",
+   "L2 F' L2 D2 B2 L2 U2 B U2 F L2 F' U' B' L' B D R' B' D' U'",
+   "B2 L' F' L' D2 F' U D' F' U2 F2 U2 R2 U B2 D2 R2 D L2 F2 R2 Uw2 B' D2 Rw2 D Rw2 ",
+   "U' Fw2 Lw2 Rw2 D2 Rw' Dw L U Dw2 Lw D' Rw' Fw Bw2 Rw2 Uw Fw R' B D' Dw2 Rw2 D' R",
+   "3Fw L2 B Rw Lw' B2 3Rw2 L' 3Fw Bw' Rw Lw' U R2 Fw2 3Uw' B' Rw 3Uw' B2 Lw2 3Fw2 R",
+   "Rw' Fw' U2 3Dw' Fw Dw2 F2 Lw' 3Dw2 R Rw2 Uw L2 3Uw' Bw' Lw' D Lw 3Uw2 Dw 3Lw' Uw"
+  ]
+ },
+ {
+  "name": "may-tinh-relay-2-4",
+  "scroll": [
+   768,
+   768,
+   1366,
+   1366
+  ],
+  "scramble": "F U' R' U2 R' U' R U'",
+  "errors": [],
+  "chips": [
+   "2×2×2",
+   "3×3×3",
+   "4×4×4"
+  ],
+  "scrambles": [
+   "F U' R' U2 R' U' R U'",
+   "F D B L' D2 L U L2 B L' B2 D2 R2 B2 L' B2 L B2 U2 D2 R2",
+   "D' F2 B U L F' R' F2 B' L' B2 R2 B2 D2 F2 D F2 B2 U' L2 D2 Fw2 U2 L Fw2 Rw2 B2 D"
+  ],
+  "saved": 6,
+  "history": null,
+  "backToSingle": [
+   "",
+   "333"
+  ]
+ },
+ {
+  "name": "may-tinh-relay-2-7",
+  "scroll": [
+   768,
+   768,
+   1366,
+   1366
+  ],
+  "scramble": "F R' F2 R F2 R' F2 U2 R2",
+  "errors": [],
+  "chips": [
+   "2×2×2",
+   "3×3×3",
+   "4×4×4",
+   "5×5×5",
+   "6×6×6",
+   "7×7×7"
+  ],
+  "scrambles": [
+   "F R' F2 R F2 R' F2 U2 R2",
+   "D B2 L' U2 D' L' D' F' R D' F2 D R2 D R2 U2 R2 F2 D' B2 U2",
+   "L U' F2 U' R2 D2 R2 U R2 B2 U' B2 L2 F' L' U' R' U' B' D F2 Fw2 L' B Uw2 B' F Uw",
+   "F' Bw L2 Rw' Fw B2 U' D B2 Bw Dw' F2 R' Dw' R2 Rw' Uw' Lw2 U B' Bw2 R' D R Fw' D",
+   "R' Fw' Lw2 Fw2 3Rw' Uw Rw' Dw2 Lw2 D2 L2 Dw2 L 3Fw' Lw' Fw2 L U' 3Fw2 Lw D' L Fw",
+   "Fw B2 U Fw 3Uw' 3Rw' F2 B2 3Dw2 L' F Dw2 3Fw Uw L2 Fw' Dw2 Fw U L2 3Dw Lw2 Dw' F"
+  ]
+ }
+]
