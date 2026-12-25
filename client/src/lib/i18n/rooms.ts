@@ -68,6 +68,7 @@ export const roomsWords: Dictionary = {
   "rooms.lobby.title": ["Phòng thi đấu", "Competition rooms"],
   "rooms.lobby.createTitle": ["Tạo phòng mới", "Create a room"],
   "rooms.lobby.nameLabel": ["Tên phòng", "Room name"],
+  "rooms.lobby.defaultName": ["Phòng của {name}", "{name}'s room"],
   "rooms.lobby.eventLabel": ["Loại khối", "Puzzle type"],
   "rooms.lobby.formatLabel": ["Thể thức", "Format"],
   "rooms.lobby.maxPlayersLabel": ["Tối đa", "Maximum"],

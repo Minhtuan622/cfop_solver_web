@@ -389,7 +389,7 @@ export function OtherPuzzleSolver({
           subtitle={t("otherPuzzles.note")}
           eyebrow={
             result
-              ? `${t("guide.step")} · ${String(cursor).padStart(2, "0")} / ${String(moves.length).padStart(2, "0")}`
+              ? `${t("guide.moveCounter")} · ${String(cursor).padStart(2, "0")} / ${String(moves.length).padStart(2, "0")}`
               : undefined
           }
           move={stepMove || null}

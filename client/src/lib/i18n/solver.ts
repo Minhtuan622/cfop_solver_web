@@ -113,6 +113,7 @@ export const solverWords: Dictionary = {
   "guide.reset": ["Làm lại", "Reset"],
   "guide.move": ["Nước", "Move"],
   "guide.step": ["Bước", "Step"],
+  "guide.moveCounter": ["Nước", "Move"],
 
   "camera.title": ["Quét bằng camera", "Scan with camera"],
   "camera.help": [

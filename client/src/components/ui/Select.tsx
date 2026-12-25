@@ -21,6 +21,9 @@ const toItemValue = (value: string) =>
 const fromItemValue = (value: string) =>
   value === EMPTY_OPTION ? "" : value;
 
+/** `<optgroup>`: một cụm lựa chọn hiện thành lưới, để danh sách dài vẫn gọn. */
+type GroupSpec = { label: string; options: OptionSpec[] };
+
 function readOptions(children: ReactNode): OptionSpec[] {
   const options: OptionSpec[] = [];
   Children.forEach(children, child => {
@@ -38,6 +41,16 @@ function readOptions(children: ReactNode): OptionSpec[] {
     });
   });
   return options;
+}
+
+function readGroups(children: ReactNode): GroupSpec[] {
+  const groups: GroupSpec[] = [];
+  Children.forEach(children, child => {
+    if (!isValidElement(child) || child.type !== "optgroup") return;
+    const props = child.props as { label?: string; children?: ReactNode };
+    groups.push({ label: props.label ?? "", options: readOptions(props.children) });
+  });
+  return groups;
 }
 
 export type SelectProps = {
@@ -65,6 +78,7 @@ export function Select({
   ...rest
 }: SelectProps) {
   const options = useMemo(() => readOptions(children), [children]);
+  const groups = useMemo(() => readGroups(children), [children]);
 
   return (
     <div className={cn("relative", className)}>
@@ -104,6 +118,27 @@ export function Select({
           className="z-50 overflow-y-auto rounded-panel bg-menu p-1.5"
         >
           <SelectPrimitive.Viewport>
+            {groups.map(group => (
+              <SelectPrimitive.Group
+                key={group.label}
+                className={cn("mb-2 grid gap-1 last:mb-0", group.options.length === 1 ? "grid-cols-1" : "w-80 max-w-full grid-cols-3")}
+              >
+                <SelectPrimitive.Label className="sr-only">{group.label}</SelectPrimitive.Label>
+                {group.options.map(option => (
+                  <SelectPrimitive.Item
+                    key={option.value}
+                    value={toItemValue(option.value)}
+                    disabled={option.disabled}
+                    className={cn(
+                      MENU_ITEM_CLASS,
+                      "justify-center whitespace-nowrap bg-surface-2 !px-1.5 coarse:min-h-11 data-[state=checked]:bg-primary-soft data-[state=checked]:font-semibold"
+                    )}
+                  >
+                    <SelectPrimitive.ItemText>{option.label}</SelectPrimitive.ItemText>
+                  </SelectPrimitive.Item>
+                ))}
+              </SelectPrimitive.Group>
+            ))}
             {options.map(option => (
               <SelectPrimitive.Item
                 key={option.value}

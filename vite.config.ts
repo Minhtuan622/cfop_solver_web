@@ -5,6 +5,7 @@ import { VitePWA } from "vite-plugin-pwa";
 import path from "node:path";
 import { readdirSync, readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
+import { buildSync } from "esbuild";
 import { defineConfig, loadEnv, runnerImport, type Plugin } from "vite";
 import { vitePluginManusRuntime } from "vite-plugin-manus-runtime";
 
@@ -111,6 +112,23 @@ export function vitePluginWordsPerLanguage(): Plugin {
   };
 }
 
+/** Gói `boot/season.ts` thành script nội tuyến trong <head>, dùng đúng lịch lễ của app. */
+export function seasonBootPlugin(): Plugin {
+  return {
+    name: "cfop-season-boot",
+    transformIndexHtml() {
+      const [output] = buildSync({
+        entryPoints: [path.resolve(import.meta.dirname, "client", "src", "boot", "season.ts")],
+        bundle: true,
+        format: "iife",
+        minify: true,
+        write: false,
+      }).outputFiles;
+      return [{ tag: "script", injectTo: "head" as const, children: output.text }];
+    },
+  };
+}
+
 export function siteUrlPlugin(): Plugin {
   const siteUrl =
     process.env.VITE_SITE_URL ?? environment.VITE_SITE_URL ?? "https://cfopsolver.up.railway.app/";
@@ -143,11 +161,13 @@ const plugins = [
   tailwindcss(),
   jsxLocPlugin(),
   siteUrlPlugin(),
+  seasonBootPlugin(),
   vitePluginWordsPerLanguage(),
   cubingWorkerAliasPlugin(),
   VitePWA({
     registerType: "autoUpdate",
-    injectRegister: "auto",
+    // Đăng ký trong client/src/lib/registerServiceWorker.ts để bắt được lỗi khi bị từ chối.
+    injectRegister: false,
     includeAssets: ["icon.svg", "icon-maskable.svg", "apple-touch-icon.png"],
     manifest: {
       name: "CFOP Solver Studio",

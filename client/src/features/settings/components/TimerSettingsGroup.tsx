@@ -17,6 +17,7 @@ export function TimerSettingsGroup({
   metronome,
   metronomeBpm,
   hideRunningTime,
+  paceRunner,
   haptics,
   keepAwake,
   scrambleSize,
@@ -25,6 +26,7 @@ export function TimerSettingsGroup({
   onMetronomeChange,
   onMetronomeBpmChange,
   onHideRunningTimeChange,
+  onPaceRunnerChange,
   onHapticsChange,
   onKeepAwakeChange,
   onScrambleSizeChange,
@@ -38,6 +40,7 @@ export function TimerSettingsGroup({
   metronome: boolean;
   metronomeBpm: number;
   hideRunningTime: boolean;
+  paceRunner: boolean;
   haptics: boolean;
   keepAwake: boolean;
   scrambleSize: "sm" | "md" | "lg";
@@ -46,6 +49,7 @@ export function TimerSettingsGroup({
   onMetronomeChange: (next: boolean) => void;
   onMetronomeBpmChange: (next: number) => void;
   onHideRunningTimeChange: (next: boolean) => void;
+  onPaceRunnerChange: (next: boolean) => void;
   onHapticsChange: (next: boolean) => void;
   onKeepAwakeChange: (next: boolean) => void;
   onScrambleSizeChange: (next: "sm" | "md" | "lg") => void;
@@ -136,6 +140,13 @@ export function TimerSettingsGroup({
           onChange={onHideRunningTimeChange}
           label={t("settings.hideRunningTime")}
           help={phone ? undefined : t("settings.hideRunningTimeHelp")}
+        />
+        <Switch
+          id="setting-timer-pace"
+          checked={paceRunner}
+          onChange={onPaceRunnerChange}
+          label={t("settings.timerPace")}
+          help={phone ? undefined : t("settings.timerPaceHelp")}
         />
         <Switch
           id="setting-timer-haptics"

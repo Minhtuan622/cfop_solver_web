@@ -23,6 +23,15 @@ importers:
       '@dnd-kit/utilities':
         specifier: ^3.2.2
         version: 3.2.2(react@19.3.1)
+      '@fontsource-variable/archivo':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource-variable/arimo':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource-variable/baloo-2':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@fontsource-variable/bricolage-grotesque':
         specifier: ^5.3.1
         version: 5.3.1
@@ -32,13 +41,37 @@ importers:
       '@fontsource-variable/jetbrains-mono':
         specifier: ^5.3.1
         version: 5.3.1
+      '@fontsource-variable/lora':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource-variable/noto-sans':
+        specifier: ^5.3.1
+        version: 5.3.1
       '@fontsource-variable/nunito':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource-variable/playfair-display':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource-variable/plus-jakarta-sans':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource-variable/roboto':
         specifier: ^5.3.1
         version: 5.3.1
       '@fontsource-variable/space-grotesk':
         specifier: ^5.3.1
         version: 5.3.1
       '@fontsource/be-vietnam-pro':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/ibm-plex-mono':
+        specifier: ^5.3.2
+        version: 5.3.2
+      '@fontsource/patrick-hand':
+        specifier: ^5.3.1
+        version: 5.3.1
+      '@fontsource/vt323':
         specifier: ^5.3.1
         version: 5.3.1
       '@radix-ui/react-checkbox':
@@ -1245,6 +1278,15 @@ packages:
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
 
+  '@fontsource-variable/archivo@5.3.1':
+    resolution: {integrity: sha512-kslyKExv7f1/M2puYDcNKh7cqWIBkkjKguP4cX2luuXuAW4Ogzz9DFvm6g8p92sozdTBUaxum0KNyrLvZt+DYg==}
+
+  '@fontsource-variable/arimo@5.3.1':
+    resolution: {integrity: sha512-B6yuqoqN50QPFXnKjx1SuaBwis1DjO2FQIvGfXUGADIz18qVufL1+9UeXckYQBwwD47VkcWFNujNVRNWgkjCQA==}
+
+  '@fontsource-variable/baloo-2@5.3.1':
+    resolution: {integrity: sha512-Hb/tOhwssg0B8uYDTqnqHDcLrOukyTsCDQJMwroGfKg55OnelriNvXiokHxwuru9HELliwkSUPwLshjLY+EosQ==}
+
   '@fontsource-variable/bricolage-grotesque@5.3.1':
     resolution: {integrity: sha512-fa9c5GsthD47je1Lx62e/n5/fFnVwnpi5pzVgWGeCwhuNuJF6Bcw8Uoocj+QdJwxeER1QyiOF4rMlc4kuEGVhQ==}
 
@@ -1254,14 +1296,38 @@ packages:
   '@fontsource-variable/jetbrains-mono@5.3.1':
     resolution: {integrity: sha512-vMT6GZLekHGSS+WxmiIcIiA7rStudDPKVMNezDVonS/8cVB12vyF0bhGAHWWBJuTq4c8VYf36/N+eMLhlPsQBg==}
 
+  '@fontsource-variable/lora@5.3.1':
+    resolution: {integrity: sha512-kXjw7bJFMe0PThUQpjXZM7L5kX032oawElrlALrzLUSae7nVD3h0UDxDPjJXU/Cq5ZllGt04lrlIuSLdwk+KfQ==}
+
+  '@fontsource-variable/noto-sans@5.3.1':
+    resolution: {integrity: sha512-0gTcGz9cgdVkek5D/eg611+2tb+cksWMBU76i/FJZmBIUraTDUDJKRiyxWGneubCbOUY1aQURcNzvzMFJBvQug==}
+
   '@fontsource-variable/nunito@5.3.1':
     resolution: {integrity: sha512-u19JtI1Qw2Hn0875WF1a3ggiLj+hy5pgS+/JDuYOh/YpzK9cOa4M+DyIWXveA23BMaPKXzacelgz7RSswOXjPQ==}
+
+  '@fontsource-variable/playfair-display@5.3.1':
+    resolution: {integrity: sha512-mdMgIReoDsChVlJ+HMEVLtSV0TdeMA0mCQxmMuBZhPQvJ2Cz92swOUx7L+f7tgZBj+iJF51auwTsAoItvL+ehw==}
+
+  '@fontsource-variable/plus-jakarta-sans@5.3.1':
+    resolution: {integrity: sha512-gAU0yNCltN+rvUKNdc5KkVfI8fli4yNd9LFvxQd+EQ7qArbV9CmcfrrDQMZvKYQat6XDqpQSOVZr0OKOJopqEg==}
+
+  '@fontsource-variable/roboto@5.3.1':
+    resolution: {integrity: sha512-EwmnbMFAw4WSkTuo6P2UFdOxW5EEN/A2dVMWy1w22/NXbH2yo0opHgaN95lbdKYoGsWBv11LbTesm8oX42DijQ==}
 
   '@fontsource-variable/space-grotesk@5.3.1':
     resolution: {integrity: sha512-GhwnT6YFaclGwj/9pICM7l1TIXxlV1SH4m2hc0dFkkrmonervA/Hl88sMblYVYMFxfDVLaUQ7Hr4xw8lqM4+Dg==}
 
   '@fontsource/be-vietnam-pro@5.3.1':
     resolution: {integrity: sha512-IRgg84p2LEwImHh9JfPUdBPouFkanusHC5ADv9wabs3jhjwkOmCQuihK1SIksvgTcuP31fttcKV6ghbICE5uvw==}
+
+  '@fontsource/ibm-plex-mono@5.3.2':
+    resolution: {integrity: sha512-FTiS2Eikv25AeMo5qslJhEAV4VWzREQE37VzgXCd3ekccNCGaegEhJdj+rPTvAIxNbshImF1GzOcLFQR9d6T/w==}
+
+  '@fontsource/patrick-hand@5.3.1':
+    resolution: {integrity: sha512-09gcMbAZtSC6L2zNQbG8gzk/F/899zlTAHTaKZk0J3YepQf0q1XLgWlWztijKfXyg/wTOG2psBgsMd+aPMAkAw==}
+
+  '@fontsource/vt323@5.3.1':
+    resolution: {integrity: sha512-UM/neITYKqD6cuuc12as+f0EMMWmBSGkMJJKkqvdknrV/GMccu7fgb/2oxKJbK5N/HV9Euln7FM1X65dPeAH0Q==}
 
   '@ionic/cli-framework-output@2.2.8':
     resolution: {integrity: sha512-TshtaFQsovB4NWRBydbNFawql6yul7d5bMiW1WYYf17hd99V6xdDdk3vtF51bw6sLkxON3bDQpWsnUc9/hVo3g==}
@@ -5823,17 +5889,39 @@ snapshots:
 
   '@floating-ui/utils@0.2.12': {}
 
+  '@fontsource-variable/archivo@5.3.1': {}
+
+  '@fontsource-variable/arimo@5.3.1': {}
+
+  '@fontsource-variable/baloo-2@5.3.1': {}
+
   '@fontsource-variable/bricolage-grotesque@5.3.1': {}
 
   '@fontsource-variable/inter@5.3.2': {}
 
   '@fontsource-variable/jetbrains-mono@5.3.1': {}
 
+  '@fontsource-variable/lora@5.3.1': {}
+
+  '@fontsource-variable/noto-sans@5.3.1': {}
+
   '@fontsource-variable/nunito@5.3.1': {}
+
+  '@fontsource-variable/playfair-display@5.3.1': {}
+
+  '@fontsource-variable/plus-jakarta-sans@5.3.1': {}
+
+  '@fontsource-variable/roboto@5.3.1': {}
 
   '@fontsource-variable/space-grotesk@5.3.1': {}
 
   '@fontsource/be-vietnam-pro@5.3.1': {}
+
+  '@fontsource/ibm-plex-mono@5.3.2': {}
+
+  '@fontsource/patrick-hand@5.3.1': {}
+
+  '@fontsource/vt323@5.3.1': {}
 
   '@ionic/cli-framework-output@2.2.8':
     dependencies:

@@ -62,6 +62,15 @@ export function BldMemoPractice() {
   const [executionMs, setExecutionMs] = useState(0);
   const [scrambleError, setScrambleError] = useState(false);
   const firstInput = useRef<HTMLInputElement>(null);
+  const anchor = useRef<HTMLElement>(null);
+
+  // Lối tắt từ Bấm giờ (?memo): đưa thẳng tới phần này. Chờ một nhịp cho các khối phía trên dàn xong.
+  useEffect(() => {
+    if (!new URLSearchParams(window.location.search).has("memo")) return undefined;
+    // Danh mục phía dưới nạp muộn: lúc đầu trang còn ngắn nên cuộn chưa tới, cuộn lại một lần nữa.
+    const timers = [400, 1500].map(delay => window.setTimeout(() => anchor.current?.scrollIntoView({ block: "start" }), delay));
+    return () => timers.forEach(window.clearTimeout);
+  }, []);
 
   useEffect(() => {
     const reload = () => setProfile(readBldProfile());
@@ -159,7 +168,7 @@ export function BldMemoPractice() {
   const scrambleReady = mode !== "review" || scramble.trim().length > 0;
 
   return (
-    <section className="rounded-card bg-surface p-4 sm:p-6" aria-label={t("bld.practice.title")}>
+    <section ref={anchor} className="scroll-mt-4 rounded-card bg-surface p-4 sm:p-6" aria-label={t("bld.practice.title")}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="text-base font-semibold text-ink">{t("bld.practice.title")}</h3>

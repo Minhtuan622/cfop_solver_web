@@ -1,0 +1,484 @@
+/* Phong cách giả lập hệ điều hành: hình khối, thanh điều hướng, khung cửa sổ (màu ở uiStyles.css). Chỉ mô
+ * phỏng ngôn ngữ thiết kế bằng CSS, không dùng logo, icon hay phông độc quyền (phông của máy, nếu có, đứng
+ * đầu danh sách; còn lại là phông mã nguồn mở).
+ *
+ * Cách chọn phần tử giống uiStyleDecor.css. Thanh điều hướng không tính là "cửa sổ" nên được loại ra. */
+
+html:is([data-style="win11"], [data-style="macos"], [data-style="winxp"], [data-style="ubuntu"], [data-style="kde"]) body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -10;
+  pointer-events: none;
+}
+
+/* Điện thoại cầm dọc: thanh tab nằm sát đáy như trên máy thật. Xoay ngang giữ thanh gọn ở giữa. */
+@media (orientation: portrait) {
+  html:is([data-style="ios"], [data-style="android"], [data-style="win11"], [data-style="winxp"], [data-style="win95"], [data-style="kde"]) nav[data-bottom-tabbar] {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    border-radius: 0;
+    padding-top: 0.5rem;
+    padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
+  }
+}
+
+/* ---------- iOS: tiêu đề lớn đậm, thanh mờ như kính, tab chỉ đổi màu ---------- */
+
+html[data-style="ios"] header[data-app-nav="top"] {
+  background-color: color-mix(in srgb, var(--canvas) 72%, transparent);
+  backdrop-filter: blur(20px) saturate(1.8);
+  border-bottom: 1px solid var(--line);
+}
+html[data-style="ios"] :is(nav[data-bottom-tabbar], header[data-app-nav="bottom"]) {
+  background-color: color-mix(in srgb, var(--surface) 78%, transparent);
+  backdrop-filter: blur(20px) saturate(1.8);
+  border-top: 1px solid var(--line);
+}
+html[data-style="ios"] nav[data-bottom-tabbar] .cfop-tab-active {
+  background-color: transparent;
+  color: var(--primary);
+}
+html[data-style="ios"] :is(header, nav) .cfop-nav-active {
+  background-color: var(--primary-soft);
+  color: var(--primary);
+}
+html[data-style="ios"] h1 {
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+/* ---------- Android: khối tông màu bo lớn, chữ tiêu đề vừa phải, viên chỉ báo sau icon ---------- */
+
+html[data-style="android"] :is(h1, h2, h3) {
+  font-weight: 500;
+  letter-spacing: 0;
+}
+html[data-style="android"] :is(header[data-app-nav="top"], nav[data-bottom-tabbar], header[data-app-nav="bottom"]) {
+  background-color: var(--surface);
+}
+html[data-style="android"] nav[data-bottom-tabbar] a > span > svg,
+html[data-style="android"] nav[data-bottom-tabbar] button > span > svg {
+  box-sizing: content-box;
+  padding: 3px 14px;
+  border-radius: 9999px;
+}
+html[data-style="android"] nav[data-bottom-tabbar] .cfop-tab-active {
+  background-color: transparent;
+  color: var(--primary);
+}
+html[data-style="android"] nav[data-bottom-tabbar] .cfop-tab-active > span > svg {
+  background-color: var(--primary-soft);
+}
+html[data-style="android"] :is(header, nav) .cfop-nav-active {
+  background-color: var(--primary-soft);
+  color: var(--primary);
+}
+html[data-style="android"] :is(input, textarea, button).rounded-field:is(.bg-surface-2, .bg-surface-3) {
+  border-radius: 0.5rem 0.5rem 0 0;
+  border-bottom: 2px solid var(--muted);
+}
+html[data-style="android"] :where(button, a):is(.rounded-full).bg-primary,
+[data-style="android"] > .cfop-deco-row > .cfop-deco-button {
+  border-radius: 9999px;
+  box-shadow: 0 2px 5px rgb(0 0 0 / 0.24);
+}
+
+/* ---------- Windows 11: nền mica, viền mảnh, gạch chỉ báo ngắn dưới mục đang chọn ---------- */
+
+html[data-style="win11"] body::before,
+[data-style="win11"].cfop-deco-canvas {
+  background-image:
+    radial-gradient(70% 60% at 0% 0%, color-mix(in srgb, var(--primary) 12%, transparent), transparent 100%),
+    radial-gradient(60% 60% at 100% 100%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 100%);
+}
+html[data-style="win11"] .rounded-card:is(.bg-surface, .bg-surface-2):not(header, nav),
+[data-style="win11"] > .cfop-deco-card {
+  border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.08);
+}
+html[data-style="win11"] :is(input, textarea, button, a):is(.rounded-field, .rounded-full):is(.bg-surface, .bg-surface-2, .bg-surface-3):not([role="switch"]),
+[data-style="win11"] > .cfop-deco-row > .cfop-deco-button {
+  border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+  border-bottom-color: color-mix(in srgb, var(--ink) 34%, transparent);
+}
+html[data-style="win11"] header[data-app-nav="top"] {
+  background-color: color-mix(in srgb, var(--canvas) 70%, transparent);
+  backdrop-filter: blur(24px) saturate(1.6);
+}
+html[data-style="win11"] :is(nav[data-bottom-tabbar], header[data-app-nav="bottom"]) {
+  background-color: color-mix(in srgb, var(--surface) 80%, transparent);
+  backdrop-filter: blur(24px) saturate(1.6);
+  border-top: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+}
+html[data-style="win11"] nav[data-bottom-tabbar] .cfop-tab-active,
+html[data-style="win11"] :is(header, nav) .cfop-nav-active {
+  background-color: color-mix(in srgb, var(--primary) 9%, transparent);
+  background-image: linear-gradient(var(--primary), var(--primary));
+  background-repeat: no-repeat;
+  background-position: center bottom;
+  background-size: 1.25rem 3px;
+  color: var(--primary);
+}
+
+/* ---------- macOS: cửa sổ có ba chấm, thanh menu mờ, dock nổi ---------- */
+
+html[data-style="macos"] body::before,
+[data-style="macos"].cfop-deco-canvas {
+  background-image:
+    radial-gradient(80% 60% at 100% 0%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 100%),
+    radial-gradient(80% 70% at 0% 100%, color-mix(in srgb, var(--primary) 28%, transparent), transparent 100%);
+}
+html[data-style="macos"] .rounded-card:is(.bg-surface, .bg-surface-2):not(header, nav),
+[data-style="macos"] > .cfop-deco-card {
+  border: 1px solid var(--line);
+  border-top: 22px solid transparent;
+  background-image:
+    radial-gradient(circle, #ff5f57 0 4.5px, transparent 5px),
+    radial-gradient(circle, #febc2e 0 4.5px, transparent 5px),
+    radial-gradient(circle, #28c840 0 4.5px, transparent 5px),
+    linear-gradient(var(--line), var(--line));
+  background-origin: border-box;
+  background-repeat: no-repeat;
+  background-size: 12px 12px, 12px 12px, 12px 12px, 100% 1px;
+  background-position: 8px 5px, 24px 5px, 40px 5px, 0 21px;
+  box-shadow: 0 14px 34px rgb(0 0 0 / 0.18);
+}
+html[data-style="macos"] :where(button, a):is(.rounded-full, .rounded-field):is(.bg-surface, .bg-surface-2):not([role="switch"]),
+[data-style="macos"] > .cfop-deco-row > .cfop-deco-button {
+  border: 1px solid var(--line);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.14);
+}
+html[data-style="macos"] :where(button, a).bg-primary {
+  background-image: linear-gradient(color-mix(in srgb, var(--on-primary) 16%, var(--primary)), var(--primary));
+}
+html[data-style="macos"] header[data-app-nav="top"] {
+  background-color: color-mix(in srgb, var(--surface) 62%, transparent);
+  backdrop-filter: blur(24px) saturate(1.8);
+  border-bottom: 1px solid var(--line);
+}
+html[data-style="macos"] :is(nav[data-bottom-tabbar], header[data-app-nav="bottom"]) {
+  background-color: color-mix(in srgb, var(--surface) 62%, transparent);
+  backdrop-filter: blur(24px) saturate(1.8);
+  border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent);
+  border-radius: 1.375rem;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.25);
+}
+html[data-style="macos"] nav[data-bottom-tabbar] .cfop-tab-active {
+  background-color: var(--primary-soft);
+  background-image: radial-gradient(circle, var(--primary) 0 2px, transparent 2.5px);
+  background-repeat: no-repeat;
+  background-position: center calc(100% - 1px);
+  background-size: 6px 6px;
+  color: var(--primary);
+}
+html[data-style="macos"] :is(header, nav) .cfop-nav-active {
+  background-color: var(--primary);
+  color: var(--on-primary);
+}
+
+/* ---------- Windows XP: cửa sổ viền xanh, thanh tác vụ, nút viền nổi ---------- */
+
+[data-style="winxp"] {
+  --os-bar-a: #2368d6;
+  --os-bar-b: #0a47ae;
+  --os-face-a: #ffffff;
+  --os-face-b: #e6e2cf;
+  --os-edge: #3c5f8f;
+}
+[data-style="winxp"][data-theme="dark"] {
+  --os-bar-a: #24529e;
+  --os-bar-b: #122f66;
+  --os-face-a: #3b4252;
+  --os-face-b: #2a303c;
+  --os-edge: #6f86b5;
+}
+/* Đang trang trí ngày lễ thì thanh tiêu đề theo màu lễ. */
+html[data-season][data-style="winxp"] {
+  --os-bar-a: color-mix(in srgb, var(--primary) 82%, #000);
+  --os-bar-b: color-mix(in srgb, var(--primary) 62%, #000);
+}
+html[data-season][data-style="winxp"][data-theme="dark"] {
+  --os-bar-a: color-mix(in srgb, var(--primary) 48%, #000);
+  --os-bar-b: color-mix(in srgb, var(--primary) 30%, #000);
+}
+html[data-style="winxp"] body::before,
+[data-style="winxp"].cfop-deco-canvas {
+  background-image:
+    radial-gradient(120% 45% at 20% 112%, color-mix(in srgb, var(--accent) 34%, transparent) 0 70%, transparent 71%),
+    radial-gradient(110% 38% at 90% 108%, color-mix(in srgb, var(--accent) 22%, transparent) 0 70%, transparent 71%),
+    linear-gradient(color-mix(in srgb, var(--primary) 22%, transparent), transparent 55%);
+}
+html[data-style="winxp"] .rounded-card:is(.bg-surface, .bg-surface-2):not(header, nav),
+[data-style="winxp"] > .cfop-deco-card {
+  border: 3px solid var(--os-bar-a);
+  border-top: 24px solid transparent;
+  border-radius: 0.5rem 0.5rem 0.1875rem 0.1875rem;
+  background-image:
+    linear-gradient(45deg, transparent 44%, #fff 44% 56%, transparent 56%),
+    linear-gradient(-45deg, transparent 44%, #fff 44% 56%, transparent 56%),
+    linear-gradient(#cf4420, #cf4420),
+    linear-gradient(#fff, #fff),
+    linear-gradient(#4d8cf0, #4d8cf0),
+    linear-gradient(var(--os-bar-a), var(--os-bar-b));
+  background-origin: border-box;
+  background-repeat: no-repeat;
+  background-size: 10px 10px, 10px 10px, 16px 16px, 8px 3px, 16px 16px, 100% 24px;
+  background-position:
+    right 7px top 7px,
+    right 7px top 7px,
+    right 4px top 4px,
+    right 28px top 14px,
+    right 24px top 4px,
+    0 0;
+}
+/* Nút trên thanh tiêu đề và thanh tác vụ giữ nền trong, chữ trắng. */
+html[data-style="winxp"] :where(button, a):is(.rounded-full, .rounded-field):is(.bg-surface, .bg-surface-2, .bg-surface-3):not([role="switch"], :is(header, nav) *),
+[data-style="winxp"] > .cfop-deco-row > .cfop-deco-button:not(.bg-primary, .bg-accent) {
+  border: 1px solid var(--os-edge);
+  background-image: linear-gradient(var(--os-face-a), var(--os-face-b));
+}
+html[data-style="winxp"] :where(button, a):is(.rounded-full, .rounded-field):is(.bg-surface, .bg-surface-2, .bg-surface-3):not([role="switch"], :is(header, nav) *):hover {
+  box-shadow: inset 0 0 0 2px #f0a020;
+}
+html[data-style="winxp"] :is(input, textarea).rounded-field {
+  border: 1px solid var(--os-edge);
+}
+html[data-style="winxp"] :is(.bg-menu, [role="dialog"]) {
+  border: 3px solid var(--os-bar-a);
+}
+html[data-style="winxp"] :is(header[data-app-nav="top"], nav[data-bottom-tabbar], header[data-app-nav="bottom"]) {
+  --ink: #ffffff;
+  --muted: #ffffff;
+  --canvas: #ffffff;
+  --surface: rgb(255 255 255 / 0.16);
+  --surface-2: rgb(255 255 255 / 0.2);
+  background-color: var(--os-bar-b);
+  background-image: linear-gradient(var(--os-bar-a), var(--os-bar-b) 70%);
+}
+html[data-style="winxp"] nav[data-bottom-tabbar] .cfop-tab-active,
+html[data-style="winxp"] :is(header, nav) .cfop-nav-active {
+  border-radius: 0.375rem;
+  background-color: #1f6b14;
+  background-image: linear-gradient(#3c8a2a, #1f6b14);
+  color: #ffffff;
+}
+
+/* ---------- Windows 95: khối xám vát cạnh, thanh tiêu đề xanh đậm ---------- */
+
+[data-style="win95"] {
+  --os-ink: #000000;
+  --bevel-out: inset -1px -1px 0 #000, inset 1px 1px 0 #fff, inset -2px -2px 0 #7b7b7b, inset 2px 2px 0 #e4e4e4;
+  --bevel-in: inset -1px -1px 0 #fff, inset 1px 1px 0 #7b7b7b, inset -2px -2px 0 #e4e4e4, inset 2px 2px 0 #000;
+  --os-bar-a: #000080;
+  --os-bar-b: #1084d0;
+}
+[data-style="win95"][data-theme="dark"] {
+  --os-ink: #ffffff;
+  --bevel-out: inset -1px -1px 0 #000, inset 1px 1px 0 #8f8f8f, inset -2px -2px 0 #1a1a1a, inset 2px 2px 0 #5e5e5e;
+  --bevel-in: inset -1px -1px 0 #8f8f8f, inset 1px 1px 0 #1a1a1a, inset -2px -2px 0 #5e5e5e, inset 2px 2px 0 #000;
+}
+html[data-season][data-style="win95"] {
+  --os-bar-a: color-mix(in srgb, var(--primary) 55%, #000);
+  --os-bar-b: var(--primary);
+}
+html[data-style="win95"] .rounded-card:is(.bg-surface, .bg-surface-2):not(header, nav),
+[data-style="win95"] > .cfop-deco-card {
+  border-top: 22px solid transparent;
+  box-shadow: var(--bevel-out);
+  background-image:
+    linear-gradient(45deg, transparent 43%, #000 43% 57%, transparent 57%),
+    linear-gradient(-45deg, transparent 43%, #000 43% 57%, transparent 57%),
+    linear-gradient(#c6c6c6, #c6c6c6),
+    linear-gradient(#000, #000),
+    linear-gradient(#c6c6c6, #c6c6c6),
+    linear-gradient(90deg, var(--os-bar-a), var(--os-bar-b));
+  background-origin: border-box;
+  background-repeat: no-repeat;
+  background-size: 8px 8px, 8px 8px, 14px 13px, 6px 2px, 14px 13px, calc(100% - 6px) 18px;
+  background-position:
+    right 8px top 8px,
+    right 8px top 8px,
+    right 5px top 5px,
+    right 25px top 14px,
+    right 21px top 5px,
+    3px 3px;
+}
+html[data-style="win95"] .rounded-panel:is(.bg-surface, .bg-surface-2),
+html[data-style="win95"] :where(button, a):is(.rounded-full, .rounded-field):is(.bg-primary, .bg-surface, .bg-surface-2, .bg-surface-3):not([role="switch"]),
+html[data-style="win95"] :is(.bg-menu, [role="dialog"]),
+[data-style="win95"] > .cfop-deco-row > .cfop-deco-button {
+  box-shadow: var(--bevel-out);
+}
+html[data-style="win95"] :where(button, a):is(.rounded-full, .rounded-field):is(.bg-primary, .bg-surface, .bg-surface-2, .bg-surface-3):not([role="switch"]):active,
+html[data-style="win95"] :is(input, textarea).rounded-field {
+  box-shadow: var(--bevel-in);
+}
+html[data-style="win95"] :is(header[data-app-nav="top"], nav[data-bottom-tabbar], header[data-app-nav="bottom"]) {
+  background-color: var(--surface);
+  box-shadow: var(--bevel-out);
+}
+html[data-style="win95"] nav[data-bottom-tabbar] .cfop-tab-active,
+html[data-style="win95"] :is(header, nav) .cfop-nav-active {
+  background-color: var(--surface-3);
+  color: var(--os-ink);
+  box-shadow: var(--bevel-in);
+}
+
+/* Chừa chỗ dưới chữ cho vạch và chấm chỉ báo, để không đè lên nhãn tab. */
+html:is([data-style="win11"], [data-style="macos"]) nav[data-bottom-tabbar] :is(a, button) {
+  padding-bottom: 0.5rem;
+}
+
+/* ---------- Ubuntu (GNOME): thanh trên đen, cửa sổ bo góc trên có nút đóng cam, dock tối nổi ---------- */
+
+[data-style="ubuntu"] {
+  --os-shell: #1d1d1d;
+  --os-head: #e6e3e0;
+  --os-close: #e95420;
+  --os-dot: #c9c4bf;
+}
+[data-style="ubuntu"][data-theme="dark"] {
+  --os-shell: #161015;
+  --os-head: #2f2f2f;
+  --os-dot: #5a5a5a;
+}
+html[data-season][data-style="ubuntu"] {
+  --os-shell: color-mix(in srgb, var(--primary) 45%, #000);
+}
+html[data-season][data-style="ubuntu"][data-theme="dark"] {
+  --os-shell: color-mix(in srgb, var(--primary) 25%, #000);
+}
+html[data-style="ubuntu"] body::before,
+[data-style="ubuntu"].cfop-deco-canvas {
+  background-image:
+    radial-gradient(90% 70% at 100% 100%, color-mix(in srgb, var(--primary) 26%, transparent), transparent 100%),
+    radial-gradient(90% 80% at 0% 0%, color-mix(in srgb, var(--accent) 24%, transparent), transparent 100%);
+}
+html[data-style="ubuntu"] .rounded-card:is(.bg-surface, .bg-surface-2):not(header, nav),
+[data-style="ubuntu"] > .cfop-deco-card {
+  border: 1px solid var(--line);
+  border-top: 24px solid transparent;
+  border-radius: 0.75rem 0.75rem 0.25rem 0.25rem;
+  background-image:
+    linear-gradient(45deg, transparent 43%, #fff 43% 57%, transparent 57%),
+    linear-gradient(-45deg, transparent 43%, #fff 43% 57%, transparent 57%),
+    radial-gradient(circle, var(--os-close) 0 8px, transparent 8.5px),
+    radial-gradient(circle, var(--os-dot) 0 6px, transparent 6.5px),
+    radial-gradient(circle, var(--os-dot) 0 6px, transparent 6.5px),
+    linear-gradient(var(--os-head), var(--os-head));
+  background-origin: border-box;
+  background-repeat: no-repeat;
+  background-size: 8px 8px, 8px 8px, 18px 18px, 14px 14px, 14px 14px, 100% 24px;
+  background-position:
+    right 10px top 8px,
+    right 10px top 8px,
+    right 5px top 3px,
+    right 28px top 5px,
+    right 46px top 5px,
+    0 0;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.2);
+}
+html[data-style="ubuntu"] :where(button, a):is(.rounded-full, .rounded-field):is(.bg-surface, .bg-surface-2):not([role="switch"], :is(header, nav) *),
+[data-style="ubuntu"] > .cfop-deco-row > .cfop-deco-button {
+  border: 1px solid var(--line);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.16);
+}
+html[data-style="ubuntu"] :is(header[data-app-nav="top"], nav[data-bottom-tabbar], header[data-app-nav="bottom"]) {
+  --ink: #ffffff;
+  --muted: #ffffff;
+  --canvas: #ffffff;
+  --surface: rgb(255 255 255 / 0.12);
+  --surface-2: rgb(255 255 255 / 0.18);
+  background-color: var(--os-shell);
+}
+html[data-style="ubuntu"] :is(nav[data-bottom-tabbar], header[data-app-nav="bottom"]) {
+  border-radius: 1.25rem;
+  box-shadow: 0 8px 26px rgb(0 0 0 / 0.35);
+}
+html[data-style="ubuntu"] nav[data-bottom-tabbar] :is(a, button) {
+  padding-bottom: 0.5rem;
+}
+html[data-style="ubuntu"] nav[data-bottom-tabbar] .cfop-tab-active {
+  border-radius: 0.75rem;
+  background-color: rgb(255 255 255 / 0.16);
+  background-image: radial-gradient(circle, var(--os-close) 0 2.5px, transparent 3px);
+  background-repeat: no-repeat;
+  background-position: center calc(100% - 1px);
+  background-size: 7px 7px;
+  color: #ffffff;
+}
+html[data-style="ubuntu"] :is(header, nav) .cfop-nav-active {
+  background-color: rgb(255 255 255 / 0.2);
+  color: #ffffff;
+}
+
+/* ---------- KDE Plasma (Breeze): cửa sổ góc nhỏ có nút bên phải, panel sát đáy, vạch xanh trên mục đang mở ---------- */
+
+[data-style="kde"] {
+  --os-head: #dee0e2;
+  --os-glyph: #232629;
+}
+[data-style="kde"][data-theme="dark"] {
+  --os-head: #31363b;
+  --os-glyph: #fcfcfc;
+}
+html[data-style="kde"] body::before,
+[data-style="kde"].cfop-deco-canvas {
+  background-image:
+    linear-gradient(155deg, color-mix(in srgb, var(--primary) 24%, transparent) 0 34%, transparent 34%),
+    linear-gradient(200deg, color-mix(in srgb, var(--accent) 16%, transparent) 0 26%, transparent 26%);
+}
+html[data-style="kde"] .rounded-card:is(.bg-surface, .bg-surface-2):not(header, nav),
+[data-style="kde"] > .cfop-deco-card {
+  border: 1px solid var(--line);
+  border-top: 24px solid transparent;
+  border-radius: 0.375rem;
+  background-image:
+    linear-gradient(45deg, transparent 44%, #fff 44% 56%, transparent 56%),
+    linear-gradient(-45deg, transparent 44%, #fff 44% 56%, transparent 56%),
+    radial-gradient(circle, #da4453 0 8px, transparent 8.5px),
+    linear-gradient(45deg, transparent 42%, var(--os-glyph) 42% 58%, transparent 58%),
+    linear-gradient(-45deg, transparent 42%, var(--os-glyph) 42% 58%, transparent 58%),
+    linear-gradient(var(--os-head), var(--os-head));
+  background-origin: border-box;
+  background-repeat: no-repeat;
+  background-size: 8px 8px, 8px 8px, 18px 18px, 5px 5px, 5px 5px, 100% 24px;
+  background-position:
+    right 9px top 8px,
+    right 9px top 8px,
+    right 4px top 3px,
+    right 33px top 10px,
+    right 28px top 10px,
+    0 0;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.18);
+}
+html[data-style="kde"] :where(button, a):is(.rounded-full, .rounded-field):is(.bg-surface, .bg-surface-2, .bg-surface-3):not([role="switch"], :is(header, nav) *),
+html[data-style="kde"] :is(input, textarea).rounded-field,
+[data-style="kde"] > .cfop-deco-row > .cfop-deco-button {
+  border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
+}
+html[data-style="kde"] :where(button, a):is(.rounded-full, .rounded-field):is(.bg-surface, .bg-surface-2, .bg-surface-3):not([role="switch"], :is(header, nav) *):hover {
+  border-color: var(--primary);
+}
+html[data-style="kde"] :is(.bg-menu, [role="dialog"]) {
+  border: 1px solid var(--line);
+}
+html[data-style="kde"] :is(header[data-app-nav="top"], nav[data-bottom-tabbar], header[data-app-nav="bottom"]) {
+  background-color: var(--os-head);
+  border-bottom: 1px solid var(--line);
+}
+html[data-style="kde"] nav[data-bottom-tabbar] {
+  border-top: 1px solid var(--line);
+}
+html[data-style="kde"] nav[data-bottom-tabbar] .cfop-tab-active,
+html[data-style="kde"] :is(header, nav) .cfop-nav-active {
+  border-radius: 0.25rem;
+  background-color: color-mix(in srgb, var(--primary) 18%, transparent);
+  background-image: linear-gradient(var(--primary), var(--primary));
+  background-repeat: no-repeat;
+  background-position: center top;
+  background-size: 100% 3px;
+  color: var(--os-glyph);
+}

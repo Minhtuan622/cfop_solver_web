@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { OptionsChoices } from "@/components/common/OptionsSheet";
 import { Button } from "@/components/ui/Button";
 import { Select } from "@/components/ui/Select";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -10,7 +11,10 @@ export function PracticeBar({
   draw,
   loading,
   onSelect,
+  list = false,
 }: {
+  /** Hiện thành ô chạm một lần (bảng Tùy chọn trên điện thoại). */
+  list?: boolean;
   selection: PracticeSelection;
   draw: PracticeDraw | null;
   loading: boolean;
@@ -22,6 +26,20 @@ export function PracticeBar({
   return (
     <div className="mt-3 flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
+        {list ? (
+          <div className="w-full">
+            <OptionsChoices<PracticeSelection>
+              title={t("timer.practice.label")}
+              columns={2}
+              value={selection}
+              options={[
+                { value: "standard" as const, label: t("timer.practice.standardShort") },
+                ...PRACTICE_KINDS.map(kind => ({ value: kind, label: t(`timer.practice.kind.${kind}`) })),
+              ]}
+              onChange={onSelect}
+            />
+          </div>
+        ) : (
         <label className="w-full sm:w-80">
           <span className="sr-only">{t("timer.practice.label")}</span>
           <Select className="rounded-full px-3.5 py-2.5" value={selection} onChange={event => onSelect(event.target.value as PracticeSelection)}>
@@ -33,6 +51,7 @@ export function PracticeBar({
             ))}
           </Select>
         </label>
+        )}
         {draw && selection !== "standard" ? (
           <>
             <span className="rounded-full bg-primary-soft px-3 py-1.5 text-sm font-semibold text-ink" data-testid="practice-case">

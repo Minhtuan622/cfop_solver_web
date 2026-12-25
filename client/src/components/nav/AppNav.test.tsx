@@ -39,7 +39,7 @@ vi.mock("@tanstack/react-query", async importOriginal => (await import("@/test/t
 
 import { AppNav } from "./AppNav";
 import { ThemeProvider } from "@/contexts/ThemeContext";
-import type { TabletNavPosition } from "@/lib/navLayout";
+import { NAV_STYLE_KEY, type TabletNavPosition } from "@/lib/navLayout";
 
 function renderNav(placement?: TabletNavPosition) {
   return render(
@@ -52,28 +52,30 @@ function renderNav(placement?: TabletNavPosition) {
 describe("AppNav", () => {
   afterEach(() => {
     cleanup();
+    window.localStorage.removeItem(NAV_STYLE_KEY);
     window.history.pushState({}, "", "/");
   });
 
-  it("navbar chứa mọi trang: các nhóm là menu, WCA cũng là menu, Cài đặt nằm trong menu tài khoản", () => {
+  it("kiểu gọn gàng (mặc định): Bấm giờ là link thẳng, còn lại là menu, Cài đặt nằm trong menu tài khoản", () => {
     renderNav();
 
-    for (const group of ["Giải Rubik", "Luyện tập", "Cạnh tranh", "Cộng đồng", "WCA", "Thông tin"]) {
+    expect(screen.getByRole("link", { name: "Bấm giờ" }).getAttribute("href")).toBe("/timer");
+    for (const group of ["Giải Rubik", "Luyện tập", "Thi đấu", "Cộng đồng", "Góc vui"]) {
       expect(screen.getByRole("button", { name: group })).toBeTruthy();
     }
+    expect(screen.queryByRole("button", { name: "Thông tin" })).toBeNull();
     expect(screen.queryByRole("link", { name: "Cài đặt" })).toBeNull();
-    for (const hidden of ["Bấm giờ", "Kết quả", "Rubik ảo", "Thi đấu", "Xếp hạng", "Ủng hộ"]) {
+    for (const hidden of ["Kết quả", "Rubik ảo", "Xếp hạng", "Ủng hộ"]) {
       expect(screen.queryByRole("link", { name: hidden })).toBeNull();
     }
   });
 
   it.each([
     ["Giải Rubik", [["Lộ trình", "/learn"], ["Giải khối", "/learn/solve"], ["Ôn tập", "/learn/review"], ["Thư viện công thức", "/learn/catalog"]]],
-    ["Luyện tập", [["Bấm giờ", "/timer"], ["Kết quả", "/history"], ["Rubik ảo", "/play"]]],
-    ["Cạnh tranh", [["Hằng ngày", "/daily"], ["Thi đấu", "/rooms"], ["Xếp hạng", "/competition"]]],
+    ["Luyện tập", [["Kết quả", "/history"], ["Rubik ảo", "/play"]]],
+    ["Thi đấu", [["Hằng ngày", "/daily"], ["Phòng thi đấu", "/rooms"], ["Xếp hạng", "/competition"], ["Lịch giải", "/wca"], ["Bảng xếp hạng", "/wca?tab=rankings"], ["Luật & đội ngũ", "/wca?tab=community"]]],
+    ["Góc vui", [["Tổng kết năm", "/recap"], ["Ghép tranh", "/mosaic"]]],
     ["Cộng đồng", [["Bảng tin", "/community"], ["Khám phá", "/community/explore"], ["Bạn bè", "/community/friends"], ["Nhóm", "/community/groups"], ["Tin nhắn", "/community/messages"], ["Đã lưu", "/community/saved"], ["Tuỳ chỉnh bố cục", "/community?layout=1"]]],
-    ["WCA", [["Lịch giải", "/wca"], ["Bảng xếp hạng", "/wca?tab=rankings"], ["Luật & đội ngũ", "/wca?tab=community"]]],
-    ["Thông tin", [["Về chúng tôi", "/about"], ["Ủng hộ", "/donate"], ["Hướng dẫn sử dụng", "/guide"]]],
   ] as const)("nhóm %s mở ra đúng các trang", async (group, routes) => {
     const user = userEvent.setup();
     renderNav();
@@ -82,6 +84,32 @@ describe("AppNav", () => {
 
     for (const [name, href] of routes) {
       expect(screen.getByRole("menuitem", { name }).getAttribute("href")).toBe(href);
+    }
+  });
+
+  it("kiểu Bấm giờ ở giữa: nút Bấm giờ đứng giữa hai nhóm mỗi bên, công cụ nằm trong Khác", async () => {
+    window.localStorage.setItem(NAV_STYLE_KEY, "center");
+    const user = userEvent.setup();
+    renderNav();
+
+    const bar = screen.getByRole("navigation", { name: "Điều hướng chính" });
+    const names = [...bar.querySelectorAll("a, button")].map(node => node.textContent?.trim());
+    expect(names).toEqual(["Học", "Thi đấu", "Bấm giờ", "Cộng đồng", "Khác"]);
+    await user.click(screen.getByRole("button", { name: "Khác" }));
+    for (const [name, href] of [["Kết quả", "/history"], ["Rubik ảo", "/play"], ["Tổng kết năm", "/recap"]] as const) {
+      expect(screen.getByRole("menuitem", { name }).getAttribute("href")).toBe(href);
+    }
+  });
+
+  it("kiểu Cột bên trái: các mục xếp dọc, có Kết quả, WCA và Công cụ", () => {
+    window.localStorage.setItem(NAV_STYLE_KEY, "side");
+    renderNav("left");
+    for (const [name, href] of [["Trang chủ", "/"], ["Bấm giờ", "/timer"], ["Kết quả", "/history"]] as const) {
+      expect(screen.getByRole("link", { name }).getAttribute("href")).toBe(href);
+    }
+    // Tên chính xác: chuông thông báo cũng có chữ WCA.
+    for (const group of ["Học", "Thi đấu", "Cộng đồng", "WCA", "Công cụ", "Góc vui"]) {
+      expect(screen.getByRole("button", { name: group })).toBeTruthy();
     }
   });
 
@@ -113,7 +141,7 @@ describe("AppNav", () => {
   it("thanh dọc có Trang chủ và mọi nhóm", () => {
     renderNav("left");
     expect(screen.getByRole("link", { name: "Trang chủ" }).getAttribute("href")).toBe("/");
-    for (const group of [/Giải Rubik/, /Luyện tập/, /Cạnh tranh/, /Thông tin/]) {
+    for (const group of [/Giải Rubik/, /Luyện tập/, /Thi đấu/, /Góc vui/]) {
       expect(screen.getByRole("button", { name: group })).toBeTruthy();
     }
   });

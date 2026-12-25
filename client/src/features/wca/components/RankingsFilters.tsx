@@ -143,7 +143,7 @@ export function RankingsFilters({
   onChange: (patch: Partial<RankingsFilterState>) => void;
   onReset: () => void;
 }) {
-  const { language, t } = useLanguage();
+  const { t } = useLanguage();
   const phone = useMediaQuery(PHONE_FILTER_QUERY);
   const show = controlsFor(state.view);
   const scopeValue = state.scope;
@@ -156,21 +156,6 @@ export function RankingsFilters({
   if (show.event) controls.push({ key: "event", label: t("wcax.event"), node: <EventSelect value={eventValue} onChange={setEvent} allowAll={!show.type} /> });
   if (show.tag) controls.push({ key: "tag", label: t("records.recent.filter"), node: <TagSelect value={state.tag} onChange={tag => onChange({ tag })} /> });
   if (show.type) controls.push({ key: "type", label: t("wcax.rank.type"), node: <TypeToggle value={state.type} onChange={type => onChange({ type })} /> });
-
-  const scopeLabel = (() => {
-    if (scopeValue === "world") return t("wcax.rank.world");
-    if (scopeValue.startsWith("_")) return t(`records.continent.${scopeValue}`);
-    const country = scopeOptions.countries.find(item => item.iso2 === scopeValue);
-    return country ? `${flagEmoji(country.iso2)} ${country.name}` : scopeValue;
-  })();
-  const summary = [
-    // Tiêu đề trang đã là "Bảng xếp hạng" nên không nhắc lại chế độ mặc định.
-    state.view === "top" ? null : t(`wcax.view.${state.view}`),
-    show.scope ? scopeLabel : null,
-    show.event ? (eventValue ? wcaEventName(eventValue, language) : t("wcax.filter.allEvents")) : null,
-    show.tag ? (state.tag === "ALL" ? t("wcax.filter.allTags") : t(`records.tag.${state.tag}`)) : null,
-    show.type ? t(state.type === "single" ? "wca.mine.pr.single" : "wca.mine.pr.average") : null,
-  ].filter(Boolean);
 
   return (
     <div>
@@ -206,9 +191,9 @@ export function RankingsFilters({
         ))}
       </SearchFilterBar>
       {phone ? (
-        <p className="mb-0 mt-2 px-3 text-xs font-medium text-muted" aria-hidden="true">
-          {summary.join(" · ")}
-        </p>
+        <div className="mt-2 grid grid-cols-2 gap-2 [&>div>*]:w-full [&>div>*]:min-w-0">
+          {controls.map(control => <div key={control.key} className="contents">{control.node}</div>)}
+        </div>
       ) : null}
     </div>
   );

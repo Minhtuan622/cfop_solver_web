@@ -15,6 +15,7 @@ import { installAudioUnlock } from "@/lib/sound";
 import { installStaleBuildReload } from "@/lib/staleBuildReload";
 import { startErrorReports, startWebVitals } from "@/lib/webVitals";
 import { startSentry } from "@/lib/sentry";
+import { registerServiceWorker } from "@/lib/registerServiceWorker";
 import { startUmami } from "@/lib/umami";
 import { createRoot } from "react-dom/client";
 import type { ComponentType, ReactElement } from "react";
@@ -26,11 +27,16 @@ import "sonner/dist/styles.css";
 import "./index.css";
 import "./styles/cube.css";
 import "./styles/uiStyles.css";
+import "./styles/uiStyleDecor.css";
+import "./styles/uiStyleOs.css";
+// Màu dịp lễ nằm trong CSS chính để có ngay từ khung hình đầu, không chờ phần trang trí tải xong.
+import "./styles/seasonColors.css";
 
 installVirtualKeyboard();
 installAudioUnlock();
 installStaleBuildReload();
 void startSentry().catch(() => undefined);
+if (!import.meta.env.DEV) registerServiceWorker();
 
 window.addEventListener("unhandledrejection", event => {
   const reason = event.reason as

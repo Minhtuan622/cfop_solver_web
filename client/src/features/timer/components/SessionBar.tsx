@@ -1,7 +1,8 @@
+import { OptionsChoices, OptionsRow } from "@/components/common/OptionsSheet";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
-import { Settings } from "@/components/ui/Icon";
+import { Plus, Settings } from "@/components/ui/Icon";
 import { Input } from "@/components/ui/FormControls";
 import { Select } from "@/components/ui/Select";
 import {
@@ -29,6 +30,7 @@ export function SessionBar({
   sessionId,
   counts,
   actions,
+  list = false,
   className,
   manage = true,
 }: {
@@ -39,6 +41,8 @@ export function SessionBar({
   sessionId: string;
   counts: Record<string, number>;
   actions: SessionActions;
+  /** Hiện thành danh sách chạm một lần (bảng Tùy chọn trên điện thoại). */
+  list?: boolean;
 }) {
   const { t } = useLanguage();
   const [open, setOpen] = useState(false);
@@ -49,6 +53,10 @@ export function SessionBar({
   const targets = sessions.filter(session => session.id !== sessionId);
   const countOf = (id: string) => counts[id] ?? 0;
 
+  let nextNumber = sessions.length + 2;
+  while (sessions.some(session => session.name === t("timer.session.autoName", { number: nextNumber }))) nextNumber += 1;
+  const nextName = t("timer.session.autoName", { number: nextNumber });
+
   const openDialog = () => {
     setRenameValue(current?.name ?? "");
     setMergeTarget(DEFAULT_SESSION_ID);
@@ -58,6 +66,22 @@ export function SessionBar({
 
   return (
     <>
+      {list ? (
+        // Trong bảng Tùy chọn: chạm thẳng vào phiên, khỏi mở thêm một danh sách xổ.
+        <div className="flex flex-col gap-2">
+          <OptionsChoices
+            title={t("timer.session.label")}
+            value={sessionId}
+            options={[
+              { value: DEFAULT_SESSION_ID, label: `${t("timer.session.default")} (${countOf(DEFAULT_SESSION_ID)})` },
+              ...sessions.map(session => ({ value: session.id, label: `${session.kind === "practice" ? "◎ " : ""}${session.name} (${countOf(session.id)})` })),
+            ]}
+            onChange={actions.onSelect}
+          />
+          <OptionsRow icon={<Plus aria-hidden="true" />} label={t("timer.session.quickNew", { name: nextName })} onClick={() => actions.onCreate(nextName)} />
+          <OptionsRow icon={<Settings aria-hidden="true" />} label={t("timer.session.manage")} onClick={openDialog} />
+        </div>
+      ) : (
       <div className={cn("flex min-w-0 items-center gap-2", className)}>
         <label className="min-w-0 flex-1 sm:w-44 sm:flex-none">
           <span className="sr-only">{t("timer.session.label")}</span>
@@ -77,6 +101,7 @@ export function SessionBar({
           </Button>
         ) : null}
       </div>
+      )}
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>

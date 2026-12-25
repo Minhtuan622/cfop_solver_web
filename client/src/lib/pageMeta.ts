@@ -3,7 +3,7 @@ import { useLocation } from "wouter";
 import { DEFAULT_SITE_URL, absoluteUrl, resolveSeo, type SeoLanguage } from "@shared/seo";
 
 /** Địa chỉ gốc của site lúc build (VITE_SITE_URL), luôn có `/` ở cuối. */
-function siteUrl(): string {
+export function siteUrl(): string {
   const configured = import.meta.env.VITE_SITE_URL as string | undefined;
   try {
     return configured ? `${new URL(configured).origin}/` : DEFAULT_SITE_URL;

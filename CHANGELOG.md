@@ -1055,3 +1055,106 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 ## Đợt 231 (24/12)
 
 - Ôn tập: đang luyện cũng có nút "Chọn trường hợp", đổi sang trường hợp khác mà không phải thoát buổi.
+
+## Đợt 219 (24/12): đổi mật khẩu từ Cài đặt
+
+- Cài đặt, phần tài khoản có nút "Đổi mật khẩu" mở thẳng hộp đổi mật khẩu, không phải tìm trong Hồ sơ.
+
+- Thử thách ngày: khi mới chơi vài ngày, cột trong biểu đồ 14 ngày không còn phình ra chiếm hết chiều ngang.
+- Phòng thi: tạo phòng không cần đặt tên, để trống thì lấy "Phòng của <tên bạn>".
+- Bảng xếp hạng WCA trên điện thoại: bốn ô châu lục, quốc gia, nội dung, loại nằm ngay trên bảng, đổi chỉ còn hai lần chạm.
+- Thử thách ngày trên điện thoại: ô chọn ngày, tuần, nhóm nằm trên bảng xếp hạng, không phải cuộn hết bảng mới thấy.
+
+## Đợt 224 (24/12)
+
+- Bấm giờ trên điện thoại: mở "Tùy chọn" là thấy ngay lượt vừa giải với nút +2, DNF, Xóa lượt. Trước phải qua "Lượt gần đây" rồi mở menu của lượt (4 lần chạm, nay còn 2).
+- Bấm giờ: "Tùy chọn" có thêm "Cài đặt đồng hồ", mở thẳng đúng nhóm (trước phải ra Cài đặt rồi tự chọn nhóm Bấm giờ).
+- Bấm giờ trên điện thoại: trong "Tùy chọn", phiên, kiểu luyện (OLL, PLL...) và mục tiêu ngày là ô chạm thẳng thay cho danh sách xổ; có hàng "Phiên mới" tạo phiên một chạm.
+- Rubik ảo: thêm nút "Hoa văn" cạnh nút đặt lại, mở mẫu chỉ còn hai chạm.
+- Luyện ghi nhớ BLD: trong "Tùy chọn" của Bấm giờ (khối 3×3 và 3×3 BLD) có lối mở thẳng tới phần luyện, chỉ còn hai chạm thay vì đi qua Ôn tập, Thư viện, chọn bộ rồi cuộn.
+- Trang Giải, màn làm theo: bộ đếm trên khối 3D ghi "Nước · 00 / 39" thay cho "Bước", để không lẫn với "Bước 1 / 6" của các giai đoạn bên cạnh.
+
+## Thêm bảy phong cách giao diện (#541, 24/12)
+
+- Cài đặt, mục Giao diện, phần Phong cách có thêm Khối đậm, Sổ tay, Điểm ảnh, Bản vẽ, Tờ báo, Đất sét và Kính mờ, mỗi kiểu có hình khối, phông chữ và hoạ tiết nền riêng, đủ bản sáng và tối.
+
+## Phong cách giả lập hệ điều hành (#542, 24/12)
+
+- Cài đặt, mục Giao diện, phần Phong cách chia hai nhóm "Sáng tạo" và "Hệ điều hành".
+- Nhóm Hệ điều hành có iOS, Android, Windows 11, macOS, Windows XP và Windows 95, mỗi kiểu có nút, ô, thanh điều hướng và khung cửa sổ riêng.
+
+## Phong cách Linux (#543, 24/12)
+
+- Nhóm "Hệ điều hành" trong Cài đặt, mục Giao diện có thêm Ubuntu và KDE Plasma.
+
+## Linh vật con giáp (#544, 24/12)
+
+- Trang chủ có linh vật khối Rubik theo con giáp: năm nay là Ngựa Khối, từ Tết 6/2/2027 đổi sang Dê Khối.
+- Linh vật lớn theo chuỗi ngày bấm giờ hoặc ôn công thức (7 ngày thành 2x2, 30 ngày thành 3x3), nghỉ vài ngày thì ngủ; chạm vào để xem chuỗi. Ẩn được trong phần tùy chỉnh bố cục trang chủ.
+
+## Đủ 12 con giáp và kinh nghiệm cho linh vật (#545, 24/12)
+
+- Linh vật có đủ 12 con giáp, tự đổi theo Tết âm lịch hằng năm.
+- Bấm giờ, học bài và ôn công thức đều được cộng kinh nghiệm, khối càng khó càng nhiều; trang Bấm giờ báo số kinh nghiệm sau mỗi lượt và báo khi lên cấp.
+- Linh vật lên cấp và lớn dần từ khối 1x1 tới 7x7, to hơn trên trang chủ; nghỉ vài ngày thì ngủ nhưng không mất cấp.
+
+## Đổi tên linh vật (#546, 24/12)
+
+- Linh vật con giáp được gọi là Bé Ngựa, Bé Dê, Bé Khỉ... thay cho "Ngựa Khối", "Dê Khối".
+
+## Lì xì, ảnh khoe và chạy đua (#547, 24/12)
+
+- Ngày nào có bấm giờ hoặc ôn công thức thì mở được một bao lì xì ở linh vật, bên trong là mũ, kính hay khăn cho nó mặc (12 món, đồng bộ theo tài khoản).
+- Nút "Tạo ảnh khoe" tạo ảnh linh vật đang mặc đồ kèm cấp độ: điện thoại mở bảng chia sẻ, máy tính tải ảnh về.
+- Lúc đang giải, linh vật chạy trên đường đua theo nhịp kỷ lục single; dừng đồng hồ thì biết nhanh hay chậm hơn bao nhiêu. Tắt được trong Cài đặt.
+
+## Hết lóa màu khi tải lại trang (24/12)
+
+- Tải lại trang là hiện ngay màu giao diện và màu dịp lễ đang dùng, không còn hiện giấy ấm mặc định rồi mới đổi.
+
+## Tổng kết năm, ghép tranh và thách đấu (24/12)
+
+- Menu Luyện tập có Tổng kết năm: một tấm ảnh gom số lượt giải, ngày luyện, chuỗi dài nhất, PB, Ao5 tốt nhất và cấp linh vật để lưu hoặc chia sẻ.
+- Ghép tranh rubik: chọn một tấm hình, web chia thành các mặt 3x3 và chỉ chuỗi nước ngắn nhất để xếp từng mặt. Ảnh chỉ xử lý trên máy.
+- Thách đấu bằng link (menu Cạnh tranh): gửi bạn bè cùng một scramble, thời gian của mọi người nằm ngay trong link.
+
+## Góc vui và ghép tranh rõ hơn (24/12)
+
+- Tổng kết năm và Ghép tranh chuyển sang một menu riêng là Góc vui (trên điện thoại nằm trong "Thêm"), không còn nằm chung với phần luyện tập.
+- Bỏ Thách đấu bằng link vì trùng với phòng thi đấu; link `/challenge` cũ đưa về trang Thi đấu.
+- Ghép tranh làm được hình nhiều chi tiết: chọn 10, 20, 30 hoặc 40 khối mỗi hàng (tối đa 60 hàng), kiểu "Rõ nét" phối màu theo độ sáng tối, kéo và phóng to để chọn phần muốn ghép.
+
+## Bấm giờ relay (24/12)
+
+- Trang Bấm giờ có thêm Relay 2-4, 2-5, 2-6, 2-7 trong ô chọn khối: một đồng hồ cho cả bộ, mỗi khối một scramble và hình xem trước.
+- Kết quả relay có PB, Ao5, +2, DNF, xoá và xem lại scramble; tính riêng, không lẫn vào PB hay trung bình từng khối. Hiện lưu trên máy đang bấm.
+
+## Hình xem trước case Roux (25/12)
+
+- CMLL: hình chỉ tô 4 góc và tâm, các cạnh để xám vì CMLL không quan tâm tới chúng.
+- LSE: hình có thêm cột hai cạnh dưới đáy (DB, DF), nên các case như D-Line không còn nhìn y như đã giải.
+- UL/UR (4b): hình và scramble đặt UL, UR đúng chỗ theo tên case (công thức chỉ đưa hai cạnh xuống đáy chứ chưa giải xong).
+- EO "U-Line": đổi sang công thức đúng case (hai cạnh UL, UR bị lật).
+- Thư viện: ô nhóm Roux hiện hình case thật thay cho hình ba sọc.
+
+## Sửa hai lỗi Sentry (#554, 25/12)
+
+- Trình duyệt tự điền ô tìm kiếm (ví dụ ở trang WCA) không còn gây lỗi ở đồng hồ bấm giờ và trang chơi rubik ảo.
+- Trình duyệt hoặc trình quét từ chối chạy ngầm (service worker) thì web bỏ qua, không còn báo lỗi.
+
+## Relay đủ nội dung và ô chọn khối gọn hơn (25/12)
+
+- Relay có thêm BLD 3-5, Mini Guildford, Guildford (mọi nội dung giải tốc độ, gồm cả Clock và FTO) và Tự chọn bộ khối; mỗi bộ có PB, Ao5 riêng.
+- Ô chọn khối ở Bấm giờ xếp thành lưới ba cột, không còn phải cuộn dài; chọn Relay rồi chọn bộ ở ô bên cạnh.
+
+## Ô chọn khối gom theo từng khối (25/12)
+
+- Bấm giờ có hai ô chọn: ô đầu chọn khối, ô bên cạnh chọn kiểu giải (3x3: Thường, OH, BLD, FMC, MBLD; 4x4 và 5x5: Thường, BLD).
+
+## Ba kiểu thanh điều hướng (25/12)
+
+- Cài đặt, Giao diện có mục Kiểu thanh điều hướng: Gọn gàng (mặc định), Bấm giờ ở giữa, Cột bên trái.
+- Gọn gàng: Bấm giờ bấm một lần là tới, WCA gộp vào Thi đấu.
+- Bấm giờ ở giữa: nút Bấm giờ nổi ở giữa cả trên máy tính lẫn điện thoại.
+- Cột bên trái: máy tính xếp các mục theo chiều dọc, điện thoại mở "Thêm" thành danh sách.
+- Các trang thông tin chuyển vào menu tài khoản; trên điện thoại thông báo mới thu thành một dòng ở đầu "Thêm".

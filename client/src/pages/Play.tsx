@@ -403,6 +403,17 @@ export default function PlayPage() {
           resetCube(false);
         }}
       />
+      {/* Hoa văn mở bằng một chạm: qua "Tùy chọn" thì phải ba chạm mới tới được mẫu. */}
+      {mode !== "patterns" && !raceBusy ? (
+        <RoundButton
+          label={t("play.modePatterns")}
+          icon={<Grid />}
+          onClick={event => {
+            event.currentTarget.blur();
+            switchMode("patterns");
+          }}
+        />
+      ) : null}
       <PageOptions layout={playLayout}>
         {close => (
           <>

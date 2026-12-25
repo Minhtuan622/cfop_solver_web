@@ -157,3 +157,25 @@ describe("Select (Radix)", () => {
     expect(onChange).toHaveBeenCalledWith({ target: { value: "1" } });
   });
 });
+
+describe("Select with groups", () => {
+  it("lists the options of every optgroup and reports the choice", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(
+      <Select aria-label="Khối" value="333" onChange={onChange}>
+        <optgroup label="NxN">
+          <option value="333">3x3x3</option>
+          <option value="444">4x4x4</option>
+        </optgroup>
+        <optgroup label="Relay">
+          <option value="relay">Relay</option>
+        </optgroup>
+      </Select>,
+    );
+    await user.click(screen.getByRole("combobox", { name: "Khối" }));
+    expect(screen.getAllByRole("option")).toHaveLength(3);
+    await user.click(screen.getByRole("option", { name: "Relay" }));
+    expect(onChange).toHaveBeenCalledWith({ target: { value: "relay" } });
+  });
+});

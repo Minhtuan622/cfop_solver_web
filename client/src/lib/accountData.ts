@@ -8,6 +8,7 @@ const STUDIES = ["4x4parity", "5x5l2e", "bld", "cfop", "fto-2-look-l3t", "fto-l3
 export const ACCOUNT_DATA_KEYS = [
   "cfop-solve-history-v1",
   "cfop-solve-sessions-v1",
+  "cfop-relay-results-v1",
   "cfop-account-cloud-state-change-v1",
   "cfop-layout-v1",
   "cfop-ui-style",
@@ -16,6 +17,7 @@ export const ACCOUNT_DATA_KEYS = [
   "cfop-bld-learning-path-v1",
   "cfop-review-days-v1",
   "cfop-learn-progress-v1",
+  "cfop-mascot-wardrobe-v1",
   "cfop-study-lane-progress-v1",
   ...STUDIES.flatMap(name => [`cfop-${name}-study-v1`, `cfop-studio-mastered-${name}-v1`]),
 ];

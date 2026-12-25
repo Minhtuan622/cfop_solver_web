@@ -12,10 +12,12 @@ import {
   History,
   Timer,
   RefreshCw,
+  Settings,
+  Eye,
 } from "@/components/ui/Icon";
-import { OptionsGroup, OptionsRow } from "@/components/common/OptionsSheet";
+import { OptionsChoices, OptionsGroup, OptionsRow } from "@/components/common/OptionsSheet";
 import { Sheet } from "@/components/ui/Sheet";
-import { useSearch } from "wouter";
+import { useLocation, useSearch } from "wouter";
 import {
   lazy,
   Suspense,
@@ -25,7 +27,7 @@ import {
   useState,
 } from "react";
 import { PuzzleScramblePreview } from "@/components/common/PuzzleScramblePreview";
-import { dailyDigest } from "@/features/timer/lib/dailyDigest";
+import { dailyDigest, dayKey } from "@/features/timer/lib/dailyDigest";
 import { SolveTimer, type TimerCompletion } from "@/components/common/SolveTimer";
 import { useBluetoothTimer } from "@/features/timer/useBluetoothTimer";
 import { useSmartCube } from "@/features/timer/useSmartCube";
@@ -40,7 +42,6 @@ import {
   type TimerMetricKey,
 } from "@/lib/timerRecords";
 import {
-  TIMER_EVENTS,
   filterTimerEventEntries,
   generateTimerScramble,
   isThreeByThreeEvent,
@@ -73,6 +74,7 @@ import {
   type SolveSource,
   reassignSolveSession,
   SOLVE_HISTORY_TRIMMED_EVENT,
+  formatSolveResult,
 } from "@/lib/solveHistory";
 import {
   DEFAULT_SESSION_ID,
@@ -117,10 +119,19 @@ import { DAILY_GOAL_OPTIONS, reachesDailyGoal, useDailyGoal } from "@/features/t
 import { recordMarks } from "@/features/history/lib/recordMarks";
 import { useTimerShortcuts } from "@/features/timer/lib/timerShortcuts";
 import { useTimerPreferences } from "@/features/timer/lib/useTimerPreferences";
+import { RelayTimer } from "@/features/timer/components/RelayTimer";
+import { RELAY_OPTION, TimerModeSelect } from "@/features/timer/components/TimerModeSelect";
+import { parseRelayId, RELAY_LAST_KEY, RELAY_MODE_KEY } from "@/features/timer/lib/relay";
 import { TimerSolveEditDialog } from "@/features/timer/components/TimerSolveEditDialog";
 import { useTimerSolveEditor } from "@/features/timer/lib/useTimerSolveEditor";
 import { scrambleTextClass } from "@/features/timer/lib/scrambleText";
 import { toast } from "sonner";
+import { announceXp } from "@/features/timer/lib/announceXp";
+import { paceOf } from "@/features/timer/lib/pace";
+import { mascotAnimal, mascotState } from "@/lib/mascot";
+import { solvesXp, studyXp } from "@/lib/mascotXp";
+import { readWardrobe } from "@/lib/wardrobe";
+import { readReviewDayKeys } from "@/features/case-study/reviewStreak";
 import { storageBlocked } from "@/lib/storageFallback";
 import { copyText } from "@/lib/copyText";
 import { SOLVE_HISTORY_RESTORED_EVENT } from "@/lib/solveHistoryEvents";
@@ -147,7 +158,32 @@ const TIMER_LAYOUT_BLOCKS: readonly BlockDef[] = [
   { id: "analytics", presets: ["analysis"] },
 ];
 
+/** Bấm giờ từng khối, hoặc relay khi ô chọn đang ở một bộ relay. Hai chế độ dựng riêng nên không lẫn phím tắt hay lịch sử. */
 export default function TimerLab() {
+  const search = useSearch();
+  const [, navigate] = useLocation();
+  const [relayId, setRelayId] = useState(() => parseRelayId(readStoredValue(RELAY_MODE_KEY)));
+  // Link mở sẵn một scramble (luyện case, thử thách nhóm...) luôn vào bấm giờ từng khối.
+  const linked = window.location.pathname.startsWith("/timer") && parseTimerLink(search) !== null;
+  const select = (value: string) => {
+    if (value === RELAY_OPTION && relayId) return;
+    const next = parseRelayId(value === RELAY_OPTION ? readStoredValue(RELAY_LAST_KEY) ?? "relay-2-4" : value);
+    writeStoredValue(RELAY_MODE_KEY, next ?? "");
+    if (next) writeStoredValue(RELAY_LAST_KEY, next);
+    if (!next) writeStoredValue("cfop-timer-event", normalizeTimerEventId(value));
+    else if (search) navigate("/timer", { replace: true });
+    setRelayId(next);
+  };
+  useEffect(() => {
+    if (!linked || !relayId) return;
+    writeStoredValue(RELAY_MODE_KEY, "");
+    setRelayId(null);
+  }, [linked, relayId]);
+  if (relayId && !linked) return <RelayTimer key={relayId} relayId={relayId} onSelect={select} />;
+  return <SingleTimer onSelectRelay={select} />;
+}
+
+function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void }) {
   const { language, t } = useLanguage();
   const trpc = useTRPC();
   const accountQuery = useQuery(trpc.cfopAccount.me.queryOptions(undefined, {
@@ -234,6 +270,7 @@ export default function TimerLab() {
     metronomeEnabled,
     metronomeBpm,
     hideRunningTime,
+    paceRunner,
     haptics,
     keepAwake,
     scrambleSize,
@@ -362,6 +399,19 @@ export default function TimerLab() {
       ),
     [eventEntries, eventId, eventWcaRecord]
   );
+
+  // Linh vật chạy đua: chỉ với đề thường, đề luyện case dễ hơn nên so với kỷ lục là vô nghĩa.
+  const pace = useMemo(() => {
+    if (!paceRunner || practiceKind !== "standard") return null;
+    const practice = new Set(allSessions.filter(session => session.kind === "practice").map(session => session.id));
+    return paceOf(filterTimerEventEntries(entries, eventId), eventId, practice);
+  }, [paceRunner, practiceKind, allSessions, entries, eventId]);
+  const runner = useMemo(() => {
+    if (!paceRunner) return undefined;
+    const days = [...entries.map(entry => dayKey(entry.createdAt)), ...readReviewDayKeys()];
+    const state = mascotState(days, solvesXp(entries) + studyXp());
+    return { animal: mascotAnimal(new Date()), size: state.size, worn: readWardrobe().worn };
+  }, [paceRunner, entries]);
 
   const metric = (value: number | null | undefined) =>
     value === undefined ? "—" : value === null ? "DNF" : isMultiBlind ? t("timer.points", { score: value }) : isFmc ? fmcValueLabel(value) : formatSolveTime(value);
@@ -581,6 +631,7 @@ export default function TimerLab() {
     // Lượt luyện tập (chỉ cross, chỉ F2L...) có trộn riêng nên không tính là PB thật.
     shareRecords(eventId, statEntries.length, records, item.tags.length > 0);
     announceMilestone();
+    announceXp(item, entries, t);
     setEntries(previous => [item, ...previous].slice(0, SOLVE_HISTORY_LIMIT));
     writePendingScramble(null); // đã giải xong scramble này
     void nextScramble(false);
@@ -604,6 +655,7 @@ export default function TimerLab() {
     });
     announceRecords(detectPersonalRecords(statEntries, item));
     announceMilestone();
+    announceXp(item, entries, t);
     setEntries(previous => [item, ...previous].slice(0, SOLVE_HISTORY_LIMIT));
   };
   const saveMultiBlind = () => {
@@ -634,6 +686,7 @@ export default function TimerLab() {
     });
     announceRecords(detectPersonalRecords(statEntries, item));
     announceMilestone();
+    announceXp(item, entries, t);
     setEntries(previous => [item, ...previous].slice(0, SOLVE_HISTORY_LIMIT));
     setPendingMultiBlind(null);
     void nextScramble(false);
@@ -718,8 +771,9 @@ export default function TimerLab() {
                 />
     </>
   );
-  const renderSessionBar = (className?: string, manage = true) => (
+  const renderSessionBar = (className?: string, manage = true, list = false) => (
     <SessionBar
+      list={list}
       className={className}
       manage={manage}
                   sessions={eventSessions}
@@ -746,9 +800,10 @@ export default function TimerLab() {
                   }}
                 />
   );
-  const practiceBar = (
-    <PracticeBar selection={practiceKind} draw={practiceKind === "standard" ? null : practiceDraw} loading={scrambleLoading} onSelect={choosePractice} />
+  const renderPracticeBar = (list = false) => (
+    <PracticeBar list={list} selection={practiceKind} draw={practiceKind === "standard" ? null : practiceDraw} loading={scrambleLoading} onSelect={choosePractice} />
   );
+  const practiceBar = renderPracticeBar();
   const renderAnalytics = (defaultOpen = false, bare = false) => (
     <Suspense
       fallback={
@@ -859,10 +914,43 @@ export default function TimerLab() {
     )}
   </div>
   );
+  const latestEntry = isMultiBlind ? undefined : visibleEntries[0];
+  const [, navigate] = useLocation();
   const timerOptions = (
     <>
-      <OptionsGroup title={t("timer.session.label")}>{renderSessionBar("w-full")}</OptionsGroup>
-      {practiceEvent ? <OptionsGroup title={t("timer.practice.label")}>{practiceBar}</OptionsGroup> : null}
+      {/* Điện thoại không có danh sách lượt cạnh đồng hồ: phạt hoặc xóa lượt vừa giải ngay đầu bảng, khỏi đi qua "Lượt gần đây". */}
+      {latestEntry ? (
+        <div className="md:hidden">
+          <OptionsGroup title={t("timer.last.title", { time: formatSolveResult(latestEntry) })}>
+            <div className="flex flex-wrap gap-2">
+              {(["+2", "DNF"] as const).map(penalty => (
+                <Button
+                  key={penalty}
+                  type="button"
+                  size="sm"
+                  variant={latestEntry.penalty === penalty ? "primary" : "secondary"}
+                  className={cn("min-w-20", latestEntry.penalty !== penalty && "bg-surface-2")}
+                  aria-pressed={latestEntry.penalty === penalty}
+                  onClick={() => recentPenalty(latestEntry, penalty)}
+                >
+                  {penalty}
+                </Button>
+              ))}
+              <Button type="button" size="sm" variant="ghost" className="ml-auto text-danger" onClick={() => removeSolve(latestEntry)}>
+                {t("timer.last.delete")}
+              </Button>
+            </div>
+          </OptionsGroup>
+        </div>
+      ) : null}
+      {sessionSelectHidden ? (
+        renderSessionBar(undefined, true, true)
+      ) : (
+        <OptionsGroup title={t("timer.session.label")}>{renderSessionBar("w-full")}</OptionsGroup>
+      )}
+      {practiceEvent ? (
+        sessionSelectHidden ? renderPracticeBar(true) : <OptionsGroup title={t("timer.practice.label")}>{practiceBar}</OptionsGroup>
+      ) : null}
       {!isMultiBlind && !scrambleLoading && scramble ? (
         <OptionsGroup title={t("timer.scrambleTools")}>
           <div className="flex flex-col items-start gap-3">
@@ -893,20 +981,30 @@ export default function TimerLab() {
           />
         </OptionsGroup>
       ) : null}
-      <OptionsGroup title={t("timer.dailyGoal.title")}>
-        <Select
-          id="timer-daily-goal"
-          aria-label={t("timer.dailyGoal.title")}
+      {sessionSelectHidden ? (
+        <OptionsChoices
+          title={t("timer.dailyGoal.title")}
+          columns={2}
           value={String(dailyGoal)}
-          onChange={event => setDailyGoal(Number(event.target.value))}
-        >
-          {DAILY_GOAL_OPTIONS.map(value => (
-            <option key={value} value={String(value)}>
-              {value ? t("timer.dailyGoal.option", { count: value }) : t("timer.dailyGoal.off")}
-            </option>
-          ))}
-        </Select>
-      </OptionsGroup>
+          options={DAILY_GOAL_OPTIONS.map(value => ({ value: String(value), label: value ? t("timer.dailyGoal.option", { count: value }) : t("timer.dailyGoal.off") }))}
+          onChange={value => setDailyGoal(Number(value))}
+        />
+      ) : (
+        <OptionsGroup title={t("timer.dailyGoal.title")}>
+          <Select
+            id="timer-daily-goal"
+            aria-label={t("timer.dailyGoal.title")}
+            value={String(dailyGoal)}
+            onChange={event => setDailyGoal(Number(event.target.value))}
+          >
+            {DAILY_GOAL_OPTIONS.map(value => (
+              <option key={value} value={String(value)}>
+                {value ? t("timer.dailyGoal.option", { count: value }) : t("timer.dailyGoal.off")}
+              </option>
+            ))}
+          </Select>
+        </OptionsGroup>
+      )}
       <OptionsGroup title={t("timer.options.data")}>
         <OptionsRow
           icon={<ClipboardCheck aria-hidden="true" />}
@@ -937,6 +1035,10 @@ export default function TimerLab() {
             setAnalyticsOpen(true);
           }}
         />
+        {eventId === "333" || eventId === "333bf" ? (
+          <OptionsRow icon={<Eye aria-hidden="true" />} label={t("timer.openBldMemo")} onClick={() => navigate("/learn/review?lane=bld&memo")} />
+        ) : null}
+        <OptionsRow icon={<Settings aria-hidden="true" />} label={t("timer.openSettings")} hint={t("timer.openSettingsHint")} onClick={() => navigate("/settings?group=timer")} />
       </OptionsGroup>
       {!isMultiBlind ? <OptionsGroup title={t("timer.devices")}>{deviceBars}</OptionsGroup> : null}
       {!isMultiBlind ? (
@@ -985,24 +1087,11 @@ export default function TimerLab() {
                 data-focus-hide
                 className="flex flex-wrap items-center justify-center gap-2"
               >
-                <label className="min-w-0 flex-1 sm:w-40 sm:flex-none">
-                  <span className="sr-only">{t("timer.puzzle")}</span>
-                  <Select
-                    className="rounded-full px-3.5 py-2"
-                    buttonClassName="whitespace-nowrap"
-                    value={eventId}
-                    onChange={event =>
-                      selectTimerEvent(event.target.value as TimerEventId)
-                    }
-                  >
-                    {TIMER_EVENTS.map(event => (
-                      <option key={event.id} value={event.id}>
-                        {timerEventLabel(event.id, language)}
-                        {sessionSelectHidden && activeSessionName && event.id === eventId ? ` · ${activeSessionName}` : null}
-                      </option>
-                    ))}
-                  </Select>
-                </label>
+                <TimerModeSelect
+                  value={eventId}
+                  onChange={value => (value === RELAY_OPTION ? onSelectRelay(value) : selectTimerEvent(value as TimerEventId))}
+                  suffix={sessionSelectHidden ? activeSessionName : undefined}
+                />
                 {renderSessionBar("max-sm:hidden short:hidden", false)}
                 <PageOptions layout={timerLayout} open={moreOpen} onOpenChange={setMoreOpen}>
                   {timerOptions}
@@ -1112,6 +1201,8 @@ export default function TimerLab() {
                       metronomeEnabled={metronomeEnabled}
                       metronomeBpm={metronomeBpm}
                       hideRunningTime={hideRunningTime}
+                      pace={pace}
+                      runner={runner}
                     />
                   )}
                   {pendingMultiBlind && (

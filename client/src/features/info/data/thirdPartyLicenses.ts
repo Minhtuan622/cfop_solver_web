@@ -110,6 +110,24 @@ export const THIRD_PARTY_LICENSES: readonly LicensedPackage[] = [
     "homepage": "https://floating-ui.com"
   },
   {
+    "name": "@fontsource-variable/archivo",
+    "license": "OFL-1.1",
+    "author": "Google Inc.",
+    "homepage": "https://fontsource.org/fonts/archivo"
+  },
+  {
+    "name": "@fontsource-variable/arimo",
+    "license": "OFL-1.1",
+    "author": "Google Inc.",
+    "homepage": "https://fontsource.org/fonts/arimo"
+  },
+  {
+    "name": "@fontsource-variable/baloo-2",
+    "license": "OFL-1.1",
+    "author": "Google Inc.",
+    "homepage": "https://fontsource.org/fonts/baloo-2"
+  },
+  {
     "name": "@fontsource-variable/bricolage-grotesque",
     "license": "OFL-1.1",
     "author": "Google Inc.",
@@ -128,10 +146,40 @@ export const THIRD_PARTY_LICENSES: readonly LicensedPackage[] = [
     "homepage": "https://fontsource.org/fonts/jetbrains-mono"
   },
   {
+    "name": "@fontsource-variable/lora",
+    "license": "OFL-1.1",
+    "author": "Google Inc.",
+    "homepage": "https://fontsource.org/fonts/lora"
+  },
+  {
+    "name": "@fontsource-variable/noto-sans",
+    "license": "OFL-1.1",
+    "author": "Google Inc.",
+    "homepage": "https://fontsource.org/fonts/noto-sans"
+  },
+  {
     "name": "@fontsource-variable/nunito",
     "license": "OFL-1.1",
     "author": "Google Inc.",
     "homepage": "https://fontsource.org/fonts/nunito"
+  },
+  {
+    "name": "@fontsource-variable/playfair-display",
+    "license": "OFL-1.1",
+    "author": "Google Inc.",
+    "homepage": "https://fontsource.org/fonts/playfair-display"
+  },
+  {
+    "name": "@fontsource-variable/plus-jakarta-sans",
+    "license": "OFL-1.1",
+    "author": "Google Inc.",
+    "homepage": "https://fontsource.org/fonts/plus-jakarta-sans"
+  },
+  {
+    "name": "@fontsource-variable/roboto",
+    "license": "OFL-1.1",
+    "author": "Google Inc.",
+    "homepage": "https://fontsource.org/fonts/roboto"
   },
   {
     "name": "@fontsource-variable/space-grotesk",
@@ -144,6 +192,24 @@ export const THIRD_PARTY_LICENSES: readonly LicensedPackage[] = [
     "license": "OFL-1.1",
     "author": "Google Inc.",
     "homepage": "https://fontsource.org/fonts/be-vietnam-pro"
+  },
+  {
+    "name": "@fontsource/ibm-plex-mono",
+    "license": "OFL-1.1",
+    "author": "Google Inc.",
+    "homepage": "https://fontsource.org/fonts/ibm-plex-mono"
+  },
+  {
+    "name": "@fontsource/patrick-hand",
+    "license": "OFL-1.1",
+    "author": "Google Inc.",
+    "homepage": "https://fontsource.org/fonts/patrick-hand"
+  },
+  {
+    "name": "@fontsource/vt323",
+    "license": "OFL-1.1",
+    "author": "Google Inc.",
+    "homepage": "https://fontsource.org/fonts/vt323"
   },
   {
     "name": "@isaacs/nonrecursive-glob-match",
@@ -848,16 +914,15 @@ export const THIRD_PARTY_LICENSES: readonly LicensedPackage[] = [
     "homepage": "https://github.com/motdotla/dotenv#readme"
   },
   {
-    "name": "dseg",
-    "license": "OFL-1.1",
-    "author": "Keshikan",
-    "homepage": "https://github.com/keshikan/DSEG"
-  },
-  {
     "name": "drizzle-orm",
     "license": "Apache-2.0",
     "author": "Drizzle Team",
     "homepage": "https://orm.drizzle.team"
+  },
+  {
+    "name": "dseg",
+    "license": "OFL-1.1",
+    "author": "Keshikan"
   },
   {
     "name": "dunder-proto",
