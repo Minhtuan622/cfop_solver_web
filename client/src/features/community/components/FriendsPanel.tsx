@@ -9,6 +9,7 @@ import { errorMessage } from "@/lib/apiError";
 import { useTRPC } from "@/lib/trpc";
 import { useSocialActions, type SocialPerson, type SocialRelation } from "../lib/useSocialActions";
 import { FriendSuggestions } from "./FriendSuggestions";
+import { MessageButton } from "./Chat";
 import { PersonRow } from "./PersonRow";
 import { RelationshipActions } from "./RelationshipActions";
 
@@ -145,7 +146,16 @@ export function FriendsPanel({ leaderboard }: { leaderboard?: ReactNode } = {}) 
             </ListSection>
             <FriendSuggestions />
             <ListSection title={t("community.section.friends")} people={data.friends} empty={t("community.empty.friends")}>
-              <PeopleList people={data.friends} />
+              {/* Nhắn tin ngay trên dòng bạn bè, khỏi phải mở trang cá nhân. */}
+              <PeopleList
+                people={data.friends}
+                actions={person => (
+                  <>
+                    <MessageButton accountId={person.id} name={person.displayName} compact />
+                    <RelationshipActions person={person} relation={person.relation} />
+                  </>
+                )}
+              />
             </ListSection>
           </div>
           <div className="flex min-w-0 flex-col gap-4 sm:gap-6">

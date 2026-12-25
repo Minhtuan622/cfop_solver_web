@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useLocation, useRoute, useSearch } from "wouter";
+import { Redirect, useLocation, useRoute, useSearch } from "wouter";
 import { Button } from "@/components/ui/Button";
 import { Users } from "@/components/ui/Icon";
 import { EmptyState, pageContainerClass } from "@/components/ui/StudioUI";
@@ -126,12 +126,9 @@ export default function Community() {
     const old = legacyCommunityTab(window.location.search);
     if (old) setLocation(communityTabHref(old), { replace: true });
   }, [setLocation]);
+  // Đường dẫn gõ sai hoặc đã cũ thì đưa về đúng chỗ, thay vì báo "không tìm thấy người này".
   if (params?.section && !tab) {
-    return (
-      <div className={pageContainerClass("default")}>
-        <EmptyState title={t("community.profile.notFoundTitle")} />
-      </div>
-    );
+    return <Redirect to={communityTabHref(params.section === "chat" ? "messages" : "feed")} replace />;
   }
 
   return (

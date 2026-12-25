@@ -1159,6 +1159,15 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Cột bên trái: máy tính xếp các mục theo chiều dọc, điện thoại mở "Thêm" thành danh sách.
 - Các trang thông tin chuyển vào menu tài khoản; trên điện thoại thông báo mới thu thành một dòng ở đầu "Thêm".
 
+## Nhắn tin, sửa hồ sơ và xem thành viên nhanh hơn (25/12)
+
+- Danh sách Bạn bè có nút nhắn tin ngay trên từng dòng.
+- Bấm vào ảnh đại diện ở trang Hồ sơ của mình là mở sửa hồ sơ.
+- Bấm vào số thành viên ở trang nhóm là mở danh sách thành viên.
+- Danh sách "Nhóm của bạn" có nút vào thẳng xếp hạng và thành viên của từng nhóm.
+- Mở Cài đặt từ Bấm giờ trên điện thoại thì cuộn thẳng tới phần Bấm giờ.
+- Đường dẫn Cộng đồng gõ sai hoặc đã cũ được đưa về đúng mục, không còn báo "Không tìm thấy người này".
+
 ## Nhập dữ liệu WCA chạy được trên máy chủ 1 GB (25/12)
 
 - Bảng xếp hạng, kỷ lục và đề xáo WCA được cập nhật lại: việc nhập bản export trước đây bị tắt vì thiếu bộ nhớ.

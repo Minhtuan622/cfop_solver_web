@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { toast } from "sonner";
 import { CHAT_MESSAGE_MAX, CHAT_MUTE_OPTIONS, CHAT_PINS_MAX, CHAT_SEARCH_MAX, CHAT_SEARCH_MIN, seenByCount, type ChatMuteOption } from "@shared/chat";
 import { FEED_REACTION_EMOJI, FEED_REACTIONS, splitMentions, type FeedMention, type FeedReaction, type FeedReactionCounts } from "@shared/feed";
@@ -20,6 +20,7 @@ import { feedRelativeTime } from "../lib/feedFormat";
 import { FeedImagePrepareError, prepareFeedImage, type PreparedFeedImage } from "../lib/feedImages";
 import { FeedImageGallery } from "./FeedImages";
 import { MentionSuggestions, useDebounced, useMentionDraft } from "./FeedMentions";
+import { openChat, useChatDock } from "../lib/chatDock";
 import { chatPollInterval } from "../lib/useChatEvents";
 import { createTypingNotifier, useChatTyping, type ChatTypist } from "../lib/chatTyping";
 import { withMessageReaction } from "../lib/chatReactions";
@@ -1449,18 +1450,27 @@ export function ChatThread({
   );
 }
 
-/** Nút Nhắn tin trên trang cá nhân: mở cuộc trò chuyện với người này. */
-export function MessageButton({ accountId, onOpen }: { accountId: number; onOpen: (conversationId: number) => void }) {
+/** Nút Nhắn tin (trang cá nhân, danh sách bạn bè): mở cuộc trò chuyện với người này. `compact`: chỉ còn biểu tượng. */
+export function MessageButton({ accountId, name, compact = false }: { accountId: number; name?: string; compact?: boolean }) {
   const { t } = useLanguage();
   const trpc = useTRPC();
+  const chatDock = useChatDock();
+  const [, setLocation] = useLocation();
   const open = useMutation(trpc.chat.direct.mutationOptions({
-    onSuccess: result => onOpen(result.conversationId),
+    onSuccess: result => (chatDock.available ? openChat(result.conversationId) : setLocation(communityChatHref(result.conversationId))),
     onError: error => toast.error(errorMessage(error, t)),
   }));
   return (
-    <PendingButton type="button" variant="secondary" pending={open.isPending} onClick={() => open.mutate({ accountId })}>
+    <PendingButton
+      type="button"
+      variant="secondary"
+      size={compact ? "sm" : "md"}
+      aria-label={compact && name ? t("chat.action.messageName", { name }) : undefined}
+      pending={open.isPending}
+      onClick={() => open.mutate({ accountId })}
+    >
       <MessageCircle aria-hidden="true" />
-      {t("chat.action.message")}
+      {compact ? null : t("chat.action.message")}
     </PendingButton>
   );
 }
