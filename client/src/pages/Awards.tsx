@@ -3,14 +3,14 @@ import { useLocation, useSearch } from "wouter";
 import { Button } from "@/components/ui/Button";
 import { EmptyState, PageHeader, StatusFeedback, pageContainerClass } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { HallOfFame, SiteAwards, VoteAwards, awardDaysLeft } from "@/features/awards";
+import { HallOfFame, SiteAwards, VoteAwards, WcaAwards, awardDaysLeft } from "@/features/awards";
 import { errorMessage } from "@/lib/apiError";
 import { useTRPC } from "@/lib/trpc";
 
-const TABS = ["web", "vote", "hall"] as const;
+const TABS = ["web", "wca", "vote", "hall"] as const;
 type Tab = (typeof TABS)[number];
 
-/** Cubing Awards: giải cuối năm do web trao và do cộng đồng bầu. */
+/** Cubing Awards: giải cuối năm do web trao, theo kết quả WCA và do cộng đồng bầu. */
 export default function Awards() {
   const { t } = useLanguage();
   const trpc = useTRPC();
@@ -41,7 +41,9 @@ export default function Awards() {
           </Button>
         ))}
       </div>
-      {tab === "hall" ? (
+      {tab === "wca" ? (
+        <WcaAwards />
+      ) : tab === "hall" ? (
         <HallOfFame />
       ) : current.isError ? (
         <StatusFeedback tone="danger" onRetry={() => void current.refetch()}>{errorMessage(current.error, t)}</StatusFeedback>

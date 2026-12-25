@@ -226,7 +226,7 @@ export const ROUTE_SEO: readonly RouteSeo[] = [
     title: ["Cubing Awards: giải thưởng cuối năm", "Cubing Awards: yearly cubing awards"],
     description: [
       "Giải năm cho người chơi rubik: web trao theo số liệu và cộng đồng bình chọn.",
-      "Yearly awards for cubers, from site data and community votes.",
+      "Yearly awards for cubers, from site data, WCA results and community votes.",
     ],
     index: true,
   },

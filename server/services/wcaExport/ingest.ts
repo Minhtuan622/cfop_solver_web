@@ -12,6 +12,8 @@ import {
   type ExportVnStats,
   type ExportWrStep,
 } from "../../../shared/wcaExport";
+import { currentAwardYear } from "../../../shared/awards";
+import { AwardsCollector } from "./awards";
 import { TsvReader, findColumn, requireColumns } from "./tsv";
 
 const EVENTS = new Set<string>(EXPORT_EVENT_IDS);
@@ -55,6 +57,11 @@ export class ExportIngest {
   private filesSeen = new Set<string>();
   private resultsSeen = false;
   private readonly kept = new Map<string, string>();
+  private readonly awards: AwardsCollector;
+
+  constructor(awardYear: number = currentAwardYear()) {
+    this.awards = new AwardsCollector(awardYear, value => this.keep(value));
+  }
 
   /**
    * A standalone copy of a value that outlives its row. A column of 13 characters or more is a V8 slice that keeps the
@@ -179,6 +186,21 @@ export class ExportIngest {
       const averageTag = row[c.averageRecord] ?? "";
       const holdsRecord = singleTag === "WR" || averageTag === "WR";
       const vn = countryColumn >= 0 ? isVnCountry(row[countryColumn] ?? "") : isVnCountry(this.persons.get(row[c.person] ?? "")?.country ?? "");
+      const competition = row[c.competition] ?? "";
+      this.awards.add({
+        eventId: row[c.event] ?? "",
+        personId: row[c.person] ?? "",
+        competitionId: competition,
+        // Mã giải WCA kết thúc bằng năm tổ chức, dùng khi competitions.tsv chưa đọc tới.
+        year: toInt(this.competitionDate.get(competition)?.slice(0, 4) ?? competition.slice(-4)),
+        best: toInt(row[c.best]),
+        average: toInt(row[c.average]),
+        singleTag,
+        averageTag,
+        vn,
+        round: row[c.round] ?? "",
+        pos: toInt(row[c.pos]),
+      });
       // Only rows that are stored get copies; the other millions are dropped here.
       if (!vn && !holdsRecord) return;
       const eventId = this.keep(row[c.event]);
@@ -224,7 +246,7 @@ export class ExportIngest {
     for (const needed of ["persons", "ranks_single", "ranks_average", "results", "competitions"])
       if (!this.filesSeen.has(needed)) throw new Error(`WCA export is missing ${needed}.tsv`);
     const snapshots = new Map<string, unknown>();
-    const meta: ExportMeta = { exportDate, formatVersion, ingestedAt: now, scrambles: true, countryRanks: true, continentRanks: true };
+    const meta: ExportMeta = { exportDate, formatVersion, ingestedAt: now, scrambles: true, countryRanks: true, continentRanks: true, awards: true };
     snapshots.set(exportKeys.meta, meta);
 
     for (const type of ["single", "average"] as const) {
@@ -285,6 +307,13 @@ export class ExportIngest {
     }
 
     snapshots.set(exportKeys.vnStats, this.buildVnStats());
+    snapshots.set(
+      exportKeys.awards(this.awards.year),
+      this.awards.finish(exportDate, personId => {
+        const person = this.persons.get(personId);
+        return { name: person?.name ?? personId, countryIso2: this.iso2(person?.country ?? "") };
+      })
+    );
     for (const [competitionId, rows] of this.scrambleRows) snapshots.set(exportKeys.scrambles(competitionId), this.buildScrambles(rows));
     return snapshots;
   }
@@ -360,7 +389,7 @@ export class ExportIngest {
 
 /** Streams a zip (as chunks) through the ingest. Memory stays flat: only the compact aggregates are kept. */
 export async function ingestExportZip(chunks: AsyncIterable<Uint8Array>, exportDate: string, formatVersion: string, now: number) {
-  const ingest = new ExportIngest();
+  const ingest = new ExportIngest(currentAwardYear(now));
   let failure: unknown = null;
   const unzip = new Unzip(file => {
     const reader = ingest.fileReader(file.name);
