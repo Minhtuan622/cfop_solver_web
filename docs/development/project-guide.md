@@ -435,7 +435,7 @@ Chuông trên thanh điều hướng (`client/src/features/alerts/`), không c�
 
 `server/services/wcaExport/` đọc bản export TSV của WCA (`/api/v0/export/public` → `tsv_url`, ~390 MB) **theo luồng** bằng `fflate`, không giải nén ra đĩa, chỉ giữ số liệu gọn: top 100 thế giới và top 300 Việt Nam mỗi môn/loại, lịch sử kỷ lục thế giới, vài thống kê Việt Nam. Kết quả lưu JSON vào bảng `cfop_wca_export` (migration `0023`, chỉ thêm bảng) trong một transaction; lỗi giữa chừng thì dữ liệu cũ vẫn còn.
 
-- Lịch: kiểm tra mỗi 12 giờ, chỉ nhập khi `export_date` đổi và cách lần nhập trước ≥ 2 ngày. Tắt bằng `WCA_EXPORT_DISABLED=1`. Cần `DATABASE_URL`. Job tự tắt khi giới hạn heap của Node dưới `WCA_EXPORT_MIN_HEAP_MB` (mặc định 1024), vì nhập bản export trên heap 512 MB làm máy chủ hết bộ nhớ và khởi động lại liên tục.
+- Lịch: kiểm tra mỗi 12 giờ, chỉ nhập khi `export_date` đổi và cách lần nhập trước ≥ 2 ngày. Tắt bằng `WCA_EXPORT_DISABLED=1`. Cần `DATABASE_URL`. Việc nhập chạy trong một worker thread có giới hạn heap riêng (`WCA_EXPORT_HEAP_MB`, mặc định 512), nên nếu hết bộ nhớ thì chỉ worker dừng, web vẫn chạy. Job tự tắt khi máy hoặc container có ít hơn `WCA_EXPORT_MIN_MEMORY_MB` (mặc định 900). Một lần nhập bị dừng giữa chừng phải đợi 11 giờ mới được thử lại.
 - Tên cột đọc theo header (snake_case của định dạng v2); thiếu cột hoặc thiếu file thì job báo lỗi rõ ràng thay vì ghi dữ liệu rỗng.
 - Chưa kiểm với file thật (sandbox không tải được host WCA): sau deploy hãy xem log `[WcaExport]` lần chạy đầu.
 - Dữ liệu phải ghi nguồn "dựa trên kết quả do WCA sở hữu" (đã hiện ở chân tab).
@@ -483,7 +483,8 @@ Danh sách đủ các biến mà mã nguồn đọc. Mẫu có sẵn ở `.env.e
 | `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `CFOP_APP_URL` | Tuỳ chọn | Email đặt lại mật khẩu (mục 5.3). |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Tuỳ chọn | Web Push cho nhắc ôn tập, thử thách hằng ngày và thông báo WCA (mục 5.4b, 5.4c). |
 | `WCA_EXPORT_DISABLED` | Tuỳ chọn | `1` tắt job nhập bản export kết quả WCA (mục 5.4d). |
-| `WCA_EXPORT_MIN_HEAP_MB` | Tuỳ chọn | Heap tối thiểu (MB) để job nhập bản export WCA chạy, mặc định 1024. |
+| `WCA_EXPORT_HEAP_MB` | Tuỳ chọn | Giới hạn heap (MB) của worker nhập bản export WCA, mặc định 512. |
+| `WCA_EXPORT_MIN_MEMORY_MB` | Tuỳ chọn | Bộ nhớ tối thiểu (MB) của máy để job nhập chạy, mặc định 900. |
 | `WCA_SCRAMBLES_COUNTRIES` | Tuỳ chọn | Mã ISO2 các nước giữ scramble chính thức, mặc định `VN` (mục 5.4d). |
 | `TRUST_PROXY` | Khi chạy sau proxy | Số hop proxy tin cậy (mục 5.5). |
 | `VITE_API_BASE_URL` | Chỉ app di động | URL tuyệt đối của backend khi build Capacitor (`docs/development/mobile-app.md`). |
