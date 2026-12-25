@@ -1175,3 +1175,9 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 ## Đợt 239 (25/12)
 
 - Bài F2L, OLL và PLL đầy đủ trong Lộ trình có nút "Luyện trong Ôn tập", bấm là mở đúng bộ đó.
+
+## Nhập dữ liệu WCA chạy được trên máy chủ 1 GB (25/12)
+
+- Bảng xếp hạng, kỷ lục và đề xáo WCA được cập nhật lại: việc nhập bản export trước đây bị tắt vì thiếu bộ nhớ.
+- Nguyên nhân: các chuỗi được giữ lại kéo theo cả khối văn bản gốc trong bộ nhớ; nay chỉ giữ bản sao nhỏ.
+- Việc nhập chạy trong một luồng riêng có giới hạn bộ nhớ, nên nếu lỗi thì web không sập.

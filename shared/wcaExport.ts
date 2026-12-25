@@ -35,6 +35,7 @@ export type ExportCompetitionScrambles = { events: ExportScrambleEvent[] };
 
 export const exportKeys = {
   meta: "meta",
+  attempt: "attempt",
   ranking: (scope: ExportScope, eventId: string, type: ExportRankType) => `rank:${scope}:${eventId}:${type}`,
   wr: (eventId: string, type: ExportRankType) => `wr:${eventId}:${type}`,
   vnStats: "stats:VN",

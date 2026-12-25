@@ -24,6 +24,8 @@ function deps(overrides: Partial<ExportJobDeps> = {}): ExportJobDeps & { save: R
     readMeta: async () => null,
     save,
     now: () => 10 * 24 * 3_600_000,
+    readAttempt: async () => null,
+    recordAttempt: async () => undefined,
     ...overrides,
   } as ExportJobDeps & { save: ReturnType<typeof vi.fn> };
 }
@@ -62,12 +64,17 @@ describe("runWcaExportSync", () => {
 });
 
 describe("WCA export import and memory", () => {
-  it("stays off when the heap is too small, so it cannot take the site down", async () => {
-    const { wcaExportHeapIsEnough } = await import("./services/wcaExport/job");
+  it("stays off on a machine too small for the import", async () => {
+    const { wcaExportMemoryIsEnough } = await import("./services/wcaExport/job");
     const mb = 1024 * 1024;
-    expect(wcaExportHeapIsEnough({}, 512 * mb)).toBe(false);
-    expect(wcaExportHeapIsEnough({}, 2048 * mb)).toBe(true);
-    expect(wcaExportHeapIsEnough({ WCA_EXPORT_MIN_HEAP_MB: "256" }, 512 * mb)).toBe(true);
-    expect(wcaExportHeapIsEnough({ WCA_EXPORT_MIN_HEAP_MB: "abc" }, 512 * mb)).toBe(false);
+    expect(wcaExportMemoryIsEnough({}, 512 * mb)).toBe(false);
+    expect(wcaExportMemoryIsEnough({}, 999_997_440)).toBe(true);
+    expect(wcaExportMemoryIsEnough({ WCA_EXPORT_MIN_MEMORY_MB: "256" }, 512 * mb)).toBe(true);
+    expect(wcaExportMemoryIsEnough({ WCA_EXPORT_MIN_MEMORY_MB: "abc" }, 512 * mb)).toBe(false);
+  });
+  it("does not retry at once an import that never finished", async () => {
+    const d = deps({ readAttempt: async () => ({ startedAt: 10 * 24 * 3_600_000 - 3_600_000 }) });
+    await expect(runWcaExportSync(d)).resolves.toBe("skipped");
+    expect(d.save).not.toHaveBeenCalled();
   });
 });
