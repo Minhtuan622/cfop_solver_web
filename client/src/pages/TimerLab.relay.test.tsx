@@ -40,6 +40,15 @@ describe("Bấm giờ relay", () => {
     expect(screen.getByTestId("puzzle-preview")).toHaveTextContent("444 preview");
   });
 
+  it("runs a custom set picked earlier", async () => {
+    localStorage.setItem("cfop-language", "vi");
+    localStorage.setItem("cfop-timer-relay", "relay-custom:333oh,pyram");
+    render(<LanguageProvider><TimerLab /></LanguageProvider>);
+    expect(await screen.findByText("333oh scramble")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Pyra" }));
+    expect(screen.getByText("pyram scramble")).toBeInTheDocument();
+  });
+
   it("saves a relay without touching the single-puzzle history", async () => {
     renderRelay();
     await screen.findByText("222 scramble");
