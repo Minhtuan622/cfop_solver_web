@@ -1,14 +1,20 @@
-import type { AwardCategory } from "@shared/awards";
-import { BarChart3, Flame, Heart, Sparkles, Swords, Timer, Trophy, UsersRound, Medal } from "@/components/ui/Icon";
+import { BarChart3, Flame, Heart, Medal, Puzzle, Sparkles, Swords, Timer, Trophy, UsersRound } from "@/components/ui/Icon";
 
-export const AWARD_ICONS: Record<AwardCategory, typeof Trophy> = {
-  fastest333: Timer,
-  fastest333oh: Timer,
+export const AWARD_ICONS: Record<string, typeof Trophy> = {
+  fastest: Timer,
   diligent: Flame,
   improved: BarChart3,
   roomWins: Swords,
   topPost: Heart,
-  inspire: Sparkles,
-  helper: UsersRound,
-  newcomer: Medal,
+  cuber: Trophy,
+  vncuber: Medal,
+  breakthrough: BarChart3,
+  female: Medal,
+  creator: Sparkles,
+  contributor: UsersRound,
+  moment: Flame,
+  cube3x3: Puzzle,
+  cubeBudget: Puzzle,
+  cube2x2: Puzzle,
+  cubePyraminx: Puzzle,
 };

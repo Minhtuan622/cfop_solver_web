@@ -1211,8 +1211,8 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 
 ## Cubing Awards (26/12)
 
-- Trang mới Cubing Awards (menu Thi đấu), mỗi tháng một mùa giải theo giờ Việt Nam.
-- Web tự trao 6 giải: nhanh nhất 3x3, nhanh nhất 3x3 OH, chăm chỉ nhất, tiến bộ nhất, vua phòng thi và bài viết được yêu thích.
-- Cộng đồng bình chọn 3 giải: truyền cảm hứng, hỗ trợ nhiệt tình và tân binh triển vọng; mỗi người một phiếu mỗi hạng mục, số phiếu giữ kín tới hết tháng.
-- Người thắng được ghi ở bảng vinh danh và hiện danh hiệu trên trang cá nhân.
-
+- Trang mới Cubing Awards (menu Thi đấu): giải cuối năm, gồm giải web trao và giải cộng đồng bầu.
+- Web tự trao: nhanh nhất từng nội dung ở Thử thách ngày, chăm chỉ nhất, tiến bộ nhất, vua phòng thi và bài viết được yêu thích.
+- Cộng đồng bầu 11 giải (cuber của năm, VĐV Việt Nam, cuber bứt phá, nữ cuber, người làm video, người đóng góp, khoảnh khắc của năm và bốn giải cube) từ 1/1 tới 15/1, số phiếu giữ kín.
+- Quản trị viên thêm và bỏ đề cử ngay trên trang giải.
+- Người thắng được ghi ở bảng vinh danh; người thắng giải web trao có danh hiệu trên trang cá nhân.

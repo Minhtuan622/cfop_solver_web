@@ -1,6 +1,7 @@
-import { and, asc, count, desc, eq, gte, inArray, isNull, lt, lte, ne, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, inArray, isNull, lt, lte, ne, or, sql } from "drizzle-orm";
 import {
   cfopAccounts,
+  cfopAwardNominees,
   cfopAwardSeasons,
   cfopAwardVotes,
   cfopAwardWinners,
@@ -36,19 +37,27 @@ function cleanDaily(from: string, to: string, eventId?: string) {
   );
 }
 
-/** Single nhanh nhất của mỗi người, nhanh trước. */
-export async function fastestDailySingles(from: string, to: string, eventId: string) {
+/** Người có single nhanh nhất từng nội dung trong khoảng ngày (bằng nhau thì mỗi người một dòng). */
+export async function fastestDailySingles(from: string, to: string) {
   const db = await requireDb();
-  const best = sql<number>`min(${cfopDailyResults.effectiveMs})`;
-  const rows = await db
-    .select({ accountId: cfopDailyResults.accountId, value: best })
+  const best = db
+    .select({
+      accountId: cfopDailyResults.accountId,
+      eventId: cfopDailyResults.eventId,
+      bestMs: sql<number>`min(${cfopDailyResults.effectiveMs})`.as("bestMs"),
+      place: sql<number>`rank() over (partition by ${cfopDailyResults.eventId} order by min(${cfopDailyResults.effectiveMs}))`.as("place"),
+    })
     .from(cfopDailyResults)
     .innerJoin(cfopAccounts, eq(cfopAccounts.id, cfopDailyResults.accountId))
-    .where(and(cleanDaily(from, to, eventId), eligible))
-    .groupBy(cfopDailyResults.accountId)
-    .orderBy(asc(best), asc(cfopDailyResults.accountId))
-    .limit(TOP_ROWS);
-  return toScores(rows);
+    .where(and(cleanDaily(from, to), eligible))
+    .groupBy(cfopDailyResults.accountId, cfopDailyResults.eventId)
+    .as("best");
+  const rows = await db
+    .select({ accountId: best.accountId, eventId: best.eventId, value: best.bestMs })
+    .from(best)
+    .where(eq(best.place, 1))
+    .orderBy(asc(best.accountId));
+  return rows.map(row => ({ accountId: row.accountId, eventId: row.eventId, value: Number(row.value) }));
 }
 
 /** Số ngày có chơi Thử thách ngày (nội dung nào cũng được, DNF vẫn tính là có chơi). */
@@ -66,17 +75,33 @@ export async function dailyDaysPlayed(from: string, to: string) {
   return toScores(rows);
 }
 
-/** Trung bình thời gian 3x3 Thử thách ngày của những người có đủ số lượt. */
-export async function dailyMeans(from: string, to: string, minSolves: number) {
+/**
+ * Trung bình `window` lượt 3x3 Thử thách ngày đầu tiên và `window` lượt cuối cùng trong khoảng ngày,
+ * chỉ lấy người đủ lượt cho hai đoạn không chồng nhau.
+ */
+export async function dailyFirstAndLastMeans(from: string, to: string, window: number) {
   const db = await requireDb();
-  const rows = await db
-    .select({ accountId: cfopDailyResults.accountId, value: sql<string>`avg(${cfopDailyResults.effectiveMs})` })
+  const numbered = db
+    .select({
+      accountId: cfopDailyResults.accountId,
+      solveMs: sql<number>`${cfopDailyResults.effectiveMs}`.as("solveMs"),
+      head: sql<number>`row_number() over (partition by ${cfopDailyResults.accountId} order by ${cfopDailyResults.dateKey})`.as("head"),
+      tail: sql<number>`row_number() over (partition by ${cfopDailyResults.accountId} order by ${cfopDailyResults.dateKey} desc)`.as("tail"),
+    })
     .from(cfopDailyResults)
     .innerJoin(cfopAccounts, eq(cfopAccounts.id, cfopDailyResults.accountId))
     .where(and(cleanDaily(from, to, "333"), eligible))
-    .groupBy(cfopDailyResults.accountId)
-    .having(sql`count(*) >= ${minSolves}`);
-  return toScores(rows);
+    .as("numbered");
+  const rows = await db
+    .select({
+      accountId: numbered.accountId,
+      first: sql<string>`avg(case when ${numbered.head} <= ${window} then ${numbered.solveMs} end)`,
+      last: sql<string>`avg(case when ${numbered.tail} <= ${window} then ${numbered.solveMs} end)`,
+    })
+    .from(numbered)
+    .groupBy(numbered.accountId)
+    .having(sql`count(*) >= ${window * 2}`);
+  return rows.map(row => ({ accountId: row.accountId, first: Number(row.first), last: Number(row.last) }));
 }
 
 /**
@@ -158,52 +183,82 @@ export async function awardAccount(accountId: number) {
   return row ?? null;
 }
 
-export async function saveAwardVote(vote: { month: string; category: VoteAward; voterId: number; nomineeId: number }) {
+export async function listAwardNominees(year: number) {
+  const db = await requireDb();
+  return db
+    .select({ id: cfopAwardNominees.id, category: cfopAwardNominees.category, name: cfopAwardNominees.name, note: cfopAwardNominees.note, url: cfopAwardNominees.url })
+    .from(cfopAwardNominees)
+    .where(eq(cfopAwardNominees.year, year))
+    .orderBy(asc(cfopAwardNominees.name), asc(cfopAwardNominees.id));
+}
+
+export async function findAwardNominee(id: number) {
+  const db = await requireDb();
+  const [row] = await db.select().from(cfopAwardNominees).where(eq(cfopAwardNominees.id, id)).limit(1);
+  return row ?? null;
+}
+
+export async function insertAwardNominee(nominee: { year: number; category: VoteAward; name: string; note: string; url: string }) {
+  const db = await requireDb();
+  await db.insert(cfopAwardNominees).values(nominee);
+}
+
+/** Xoá đề cử kéo theo phiếu đã bầu cho đề cử đó (khoá ngoại). */
+export async function deleteAwardNominee(id: number) {
+  const db = await requireDb();
+  await db.delete(cfopAwardNominees).where(eq(cfopAwardNominees.id, id));
+}
+
+export async function saveAwardVote(vote: { year: number; category: VoteAward; voterId: number; nomineeId: number }) {
   const db = await requireDb();
   await db.insert(cfopAwardVotes).values(vote).onDuplicateKeyUpdate({ set: { nomineeId: vote.nomineeId, createdAt: sql`now()` } });
 }
 
-export async function deleteAwardVote(month: string, category: VoteAward, voterId: number) {
+export async function deleteAwardVote(year: number, category: VoteAward, voterId: number) {
   const db = await requireDb();
-  await db.delete(cfopAwardVotes).where(and(eq(cfopAwardVotes.month, month), eq(cfopAwardVotes.category, category), eq(cfopAwardVotes.voterId, voterId)));
+  await db.delete(cfopAwardVotes).where(and(eq(cfopAwardVotes.year, year), eq(cfopAwardVotes.category, category), eq(cfopAwardVotes.voterId, voterId)));
 }
 
-export async function accountAwardVotes(month: string, voterId: number) {
+export async function accountAwardVotes(year: number, voterId: number) {
   const db = await requireDb();
   return db
     .select({ category: cfopAwardVotes.category, nomineeId: cfopAwardVotes.nomineeId })
     .from(cfopAwardVotes)
-    .where(and(eq(cfopAwardVotes.month, month), eq(cfopAwardVotes.voterId, voterId)));
+    .where(and(eq(cfopAwardVotes.year, year), eq(cfopAwardVotes.voterId, voterId)));
 }
 
-/** Số phiếu của từng người theo hạng mục, nhiều phiếu trước. Phiếu của tài khoản bị khoá không tính. */
-export async function awardVoteTally(month: string) {
+/** Số phiếu của từng đề cử, nhiều phiếu trước. Phiếu của tài khoản bị khoá không tính. */
+export async function awardVoteTally(year: number) {
   const db = await requireDb();
   const rows = await db
-    .select({ category: cfopAwardVotes.category, accountId: cfopAwardVotes.nomineeId, value: count() })
+    .select({ category: cfopAwardVotes.category, name: cfopAwardNominees.name, value: count() })
     .from(cfopAwardVotes)
     .innerJoin(cfopAccounts, eq(cfopAccounts.id, cfopAwardVotes.voterId))
-    .where(and(eq(cfopAwardVotes.month, month), isNull(cfopAccounts.lockedAt)))
-    .groupBy(cfopAwardVotes.category, cfopAwardVotes.nomineeId)
+    .innerJoin(cfopAwardNominees, eq(cfopAwardNominees.id, cfopAwardVotes.nomineeId))
+    .where(and(eq(cfopAwardVotes.year, year), isNull(cfopAccounts.lockedAt)))
+    .groupBy(cfopAwardVotes.category, cfopAwardVotes.nomineeId, cfopAwardNominees.name)
     .orderBy(desc(count()), asc(cfopAwardVotes.nomineeId));
-  return rows.map(row => ({ category: row.category, accountId: row.accountId, value: Number(row.value) }));
+  return rows.map(row => ({ category: row.category, name: row.name, value: Number(row.value) }));
 }
 
 export async function closedAwardSeasons() {
   const db = await requireDb();
-  const rows = await db.select({ month: cfopAwardSeasons.month }).from(cfopAwardSeasons);
-  return new Set(rows.map(row => row.month));
+  const rows = await db.select({ year: cfopAwardSeasons.year }).from(cfopAwardSeasons);
+  return new Set(rows.map(row => row.year));
 }
 
-export type AwardWinnerInput = { category: AwardCategory; accountId: number; value: number; postId?: number | null };
+export type AwardWinnerInput = { category: AwardCategory; accountId?: number | null; name?: string | null; value: number; postId?: number | null };
 
-/** Ghi kết quả một tháng. Tiến trình khác đã chốt trước (trùng khoá tháng) thì giữ nguyên bản đó. */
-export async function saveAwardSeason(month: string, winners: readonly AwardWinnerInput[]) {
+/** Ghi kết quả một năm. Tiến trình khác đã chốt trước (trùng khoá năm) thì giữ nguyên bản đó. */
+export async function saveAwardSeason(year: number, winners: readonly AwardWinnerInput[]) {
   const db = await requireDb();
   try {
     await db.transaction(async tx => {
-      await tx.insert(cfopAwardSeasons).values({ month });
-      if (winners.length) await tx.insert(cfopAwardWinners).values(winners.map(winner => ({ month, ...winner, postId: winner.postId ?? null })));
+      await tx.insert(cfopAwardSeasons).values({ year });
+      if (winners.length)
+        await tx.insert(cfopAwardWinners).values(
+          winners.map(winner => ({ year, category: winner.category, accountId: winner.accountId ?? null, name: winner.name ?? null, value: winner.value, postId: winner.postId ?? null }))
+        );
     });
   } catch (error) {
     const code = (error as { code?: string }).code;
@@ -212,31 +267,33 @@ export async function saveAwardSeason(month: string, winners: readonly AwardWinn
   }
 }
 
-/** Người thắng của các tháng gần nhất, tháng mới trước. */
-export async function listAwardWinners(fromMonth: string) {
+/** Kết quả từ năm `fromYear`, năm mới trước. Người bị khoá hay đã ẩn hoạt động thì không hiện. */
+export async function listAwardWinners(fromYear: number) {
   const db = await requireDb();
   return db
     .select({
-      month: cfopAwardWinners.month,
+      id: cfopAwardWinners.id,
+      year: cfopAwardWinners.year,
       category: cfopAwardWinners.category,
       accountId: cfopAwardWinners.accountId,
+      name: cfopAwardWinners.name,
       value: cfopAwardWinners.value,
       postId: cfopAwardWinners.postId,
       displayName: cfopAccounts.displayName,
       avatarUrl: effectiveAvatarUrl,
     })
     .from(cfopAwardWinners)
-    .innerJoin(cfopAccounts, eq(cfopAccounts.id, cfopAwardWinners.accountId))
-    .where(and(gte(cfopAwardWinners.month, fromMonth), eligible))
-    .orderBy(desc(cfopAwardWinners.month), asc(cfopAwardWinners.id));
+    .leftJoin(cfopAccounts, eq(cfopAccounts.id, cfopAwardWinners.accountId))
+    .where(and(gte(cfopAwardWinners.year, fromYear), or(isNull(cfopAwardWinners.accountId), eligible)))
+    .orderBy(desc(cfopAwardWinners.year), asc(cfopAwardWinners.id));
 }
 
 export async function accountAwards(accountId: number) {
   const db = await requireDb();
   return db
-    .select({ month: cfopAwardWinners.month, category: cfopAwardWinners.category })
+    .select({ year: cfopAwardWinners.year, category: cfopAwardWinners.category })
     .from(cfopAwardWinners)
     .innerJoin(cfopAccounts, eq(cfopAccounts.id, cfopAwardWinners.accountId))
     .where(and(eq(cfopAwardWinners.accountId, accountId), eligible))
-    .orderBy(desc(cfopAwardWinners.month), asc(cfopAwardWinners.id));
+    .orderBy(desc(cfopAwardWinners.year), asc(cfopAwardWinners.id));
 }
