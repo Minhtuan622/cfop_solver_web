@@ -2,7 +2,7 @@ import { ViewPicker, viewGroup } from "@/components/common/ViewPicker";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { useLocation, useRoute } from "wouter";
+import { useLocation, useRoute, useSearch } from "wouter";
 import { canInviteToGroup, canManageGroup } from "@shared/groups";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -49,7 +49,9 @@ export default function CommunityGroup() {
   const [, params] = useRoute("/community/g/:groupId");
   const groupId = Number(params?.groupId);
   const valid = Number.isInteger(groupId) && groupId > 0;
-  const [tab, setTab] = useState<GroupTab>("posts");
+  // ?tab=: danh sách nhóm mở thẳng xếp hạng hoặc thành viên.
+  const linkedTab = new URLSearchParams(useSearch()).get("tab");
+  const [tab, setTab] = useState<GroupTab>(() => GROUP_TABS.find(id => id === linkedTab) ?? "posts");
   const [dialog, setDialog] = useState<Dialog>(null);
   const account = useQuery(trpc.cfopAccount.me.queryOptions(undefined, { staleTime: 30_000, retry: false }));
   const group = useQuery(trpc.groups.get.queryOptions({ groupId }, { enabled: valid, retry: false, staleTime: 15_000 }));

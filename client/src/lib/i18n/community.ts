@@ -489,6 +489,7 @@ export const communityWords: Dictionary = {
   "community.tab.messages": ["Tin nhắn", "Messages"],
   "groups.page.tab.chat": ["Trò chuyện", "Chat"],
   "chat.action.message": ["Nhắn tin", "Message"],
+  "groups.row.open": ["{tab} của nhóm {name}", "{tab} of {name}"],
   "chat.action.messageName": ["Nhắn tin cho {name}", "Message {name}"],
   "chat.list.emptyAction": ["Xem bạn bè", "See friends"],
   "chat.list.emptyTitle": ["Chưa có tin nhắn nào", "No messages yet"],
