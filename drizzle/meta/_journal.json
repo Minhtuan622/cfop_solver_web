@@ -435,6 +435,13 @@
       "when": 1798027343434,
       "tag": "0061_database_backup_state",
       "breakpoints": true
+    },
+    {
+      "idx": 62,
+      "version": "5",
+      "when": 1798216343370,
+      "tag": "0062_cubing_awards",
+      "breakpoints": true
     }
   ]
 }

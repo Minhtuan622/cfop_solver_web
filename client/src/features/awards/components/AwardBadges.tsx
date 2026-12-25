@@ -15,7 +15,7 @@ export function AwardBadges({ accountId }: { accountId: number }) {
   const awards = useQuery(trpc.awards.forAccount.queryOptions({ accountId }, { staleTime: 5 * 60_000, retry: false }));
   if (!awards.data?.length) return null;
   return (
-    <ul aria-label={t("awards.badges")} className="m-0 flex list-none flex-wrap justify-center gap-2 p-0">
+    <ul aria-label={t("awards.badges")} className="m-0 mt-3 flex list-none flex-wrap justify-center gap-2 p-0">
       {awards.data.slice(0, SHOWN).map(award => (
         <li key={`${award.month}-${award.category}`}>
           <Link href="/awards?tab=hall" className="inline-flex items-center gap-2 rounded-full bg-primary-soft px-3 py-1.5 text-xs font-semibold text-primary hover:underline">
