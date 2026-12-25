@@ -19,6 +19,7 @@ jobs:
     env:
       DATABASE_URL: mysql://root:root@127.0.0.1:3306/cfop
       WCA_EXPORT_DISABLED: "1"
+      CFOP_ADMIN_EMAILS: demo+001@cfop-demo.test
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@1.97
@@ -54,14 +55,21 @@ jobs:
           node tmp-shots/extra.mjs
       - name: Shots
         run: |
-          (pnpm dev > dev.log 2>&1 &)
-          npx wait-on -t 180000 http://127.0.0.1:3000 || (tail -80 dev.log; exit 1)
-          node tmp-shots/shots.mjs || (tail -80 dev.log; exit 1)
-          pkill -f "tsx watch" || true
+          start() { (pnpm dev > "dev-$1.log" 2>&1 &); npx wait-on -t 180000 http://127.0.0.1:3000 || { tail -80 "dev-$1.log"; exit 1; }; }
+          stop() { pkill -f "tsx watch" || true; pkill -f "server/_core/index.ts" || true; sleep 5; }
+          start before
+          PHASE=before node tmp-shots/shots.mjs || { tail -80 dev-before.log; exit 1; }
+          stop
+          export FAKE_NOW=2027-01-03T05:00:00Z NODE_OPTIONS="--import $PWD/tmp-shots/shift.mjs"
+          start voting
+          unset NODE_OPTIONS
+          node tmp-shots/votes.mjs
+          PHASE=voting node tmp-shots/shots.mjs || { tail -80 dev-voting.log; exit 1; }
+          stop
       - name: Commit shots
         if: always()
         run: |
           git config user.name "shots-bot"; git config user.email "shots@users.noreply.github.com"
-          mkdir -p shots; tail -200 dev.log > shots/dev.log 2>/dev/null || true
+          mkdir -p shots; tail -100 dev-before.log > shots/dev-before.log 2>/dev/null || true; tail -100 dev-voting.log > shots/dev-voting.log 2>/dev/null || true
           git add -f shots
           git commit -m "shots" && git push origin HEAD:tmp/awards-shots

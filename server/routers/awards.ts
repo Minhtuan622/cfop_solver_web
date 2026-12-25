@@ -1,13 +1,16 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import {
-  DATA_AWARDS,
+  ACTIVITY_AWARDS,
+  FASTEST_AWARDS,
+  MAX_NOMINEES,
   MIN_VOTER_AGE_DAYS,
-  NEWCOMER_MAX_DAYS,
   VOTE_AWARDS,
   accountAgeDays,
-  awardMonth,
-  monthEndsAt,
+  currentAwardYear,
+  votingClosesAt,
+  votingOpen,
+  votingOpensAt,
   type DataAward,
 } from "../../shared/awards";
 import {
@@ -15,96 +18,90 @@ import {
   accountAwards,
   awardAccount,
   awardPeople,
-  awardVoteTally,
+  deleteAwardNominee,
   deleteAwardVote,
-  isBlockedEitherWay,
+  findAwardNominee,
+  insertAwardNominee,
+  listAwardNominees,
   listAwardWinners,
   saveAwardVote,
   type AwardScore,
 } from "../db";
 import { cfopAccountProcedure, publicProcedure, rateLimitMiddleware, router } from "../_core/trpc";
 import { TtlCache } from "../infrastructure/cache";
-import { closeFinishedAwardMonths, dataAwardLeaders } from "../services/awards";
+import { closeFinishedAwardYears, dataAwardLeaders } from "../services/awards";
+import { adminProcedure } from "./admin";
 
 const categoryInput = z.enum(VOTE_AWARDS);
-/** Số người được đề cử hiện ở mỗi hạng mục. */
-const NOMINEE_LIMIT = 12;
-/** Bảng vinh danh hiện các tháng trong khoảng này. */
-const HALL_MONTHS = 12;
+/** Bảng vinh danh hiện từng này năm gần nhất. */
+const HALL_YEARS = 5;
 
 /** Số người đứng đầu tính từ nhiều bảng lớn nên giữ 5 phút cho mọi người cùng dùng. */
 const leaderCache = new TtlCache<Record<DataAward, AwardScore[]>>({ ttlMs: 5 * 60_000, maxEntries: 4 });
 
-const NOT_FOUND = "Không tìm thấy người dùng này.";
-const BLOCKED = "Bạn không thể tương tác với tài khoản này.";
-const SELF = "Bạn không thể làm việc này với chính mình.";
 const TOO_NEW = "Tài khoản cần tạo được vài ngày mới bỏ phiếu được.";
-const NOT_NEWCOMER = "Giải này chỉ dành cho thành viên mới.";
+const NOT_OPEN = "Chưa tới đợt bầu chọn.";
+const NO_NOMINEE = "Đề cử này không còn nữa.";
+const TOO_MANY = "Mỗi hạng mục tối đa 20 đề cử.";
 
 const voteAction = rateLimitMiddleware("social", () => "");
 
+function requireVoting(year: number) {
+  if (!votingOpen(year)) throw new TRPCError({ code: "BAD_REQUEST", message: NOT_OPEN });
+}
+
 export const awardsRouter = router({
-  /** Mùa giải đang diễn ra: người đang dẫn đầu, người được đề cử và phiếu của mình. Số phiếu giữ kín tới hết tháng. */
+  /** Mùa giải đang hiện: người dẫn đầu giải web trao, danh sách đề cử và phiếu của mình. Số phiếu giữ kín. */
   current: publicProcedure.query(async ({ ctx }) => {
-    await closeFinishedAwardMonths();
-    const month = awardMonth();
+    await closeFinishedAwardYears();
+    const year = currentAwardYear();
     const viewerId = ctx.cfopAccount?.id ?? null;
-    const [leaders, tally, mine, viewer] = await Promise.all([
-      leaderCache.getOrSet(month, () => dataAwardLeaders(month)),
-      awardVoteTally(month),
-      viewerId === null ? Promise.resolve([]) : accountAwardVotes(month, viewerId),
+    const [leaders, nominees, mine, viewer] = await Promise.all([
+      leaderCache.getOrSet(String(year), () => dataAwardLeaders(year)),
+      listAwardNominees(year),
+      viewerId === null ? Promise.resolve([]) : accountAwardVotes(year, viewerId),
       viewerId === null ? Promise.resolve(null) : awardAccount(viewerId),
     ]);
-    const nominated = VOTE_AWARDS.map(category => ({
-      category,
-      ids: tally.filter(row => row.category === category).slice(0, NOMINEE_LIMIT).map(row => row.accountId),
-      mine: mine.find(row => row.category === category)?.nomineeId ?? null,
-    }));
-    const people = await awardPeople([
-      ...Object.values(leaders).flat().map(row => row.accountId),
-      ...nominated.flatMap(entry => (entry.mine === null ? entry.ids : [...entry.ids, entry.mine])),
-    ]);
-    const person = (accountId: number) => {
-      const found = people.get(accountId);
-      return found ? { accountId, ...found } : null;
-    };
-    const canVote = !viewer ? ("signin" as const) : accountAgeDays(viewer.createdAt, Date.now()) < MIN_VOTER_AGE_DAYS ? ("tooNew" as const) : ("yes" as const);
+    const people = await awardPeople(Object.values(leaders).flat().map(row => row.accountId));
+    const canVote = !votingOpen(year)
+      ? ("notOpen" as const)
+      : !viewer
+        ? ("signin" as const)
+        : accountAgeDays(viewer.createdAt, Date.now()) < MIN_VOTER_AGE_DAYS
+          ? ("tooNew" as const)
+          : ("yes" as const);
     return {
-      month,
-      endsAt: monthEndsAt(month),
+      year,
+      opensAt: votingOpensAt(year),
+      closesAt: votingClosesAt(year),
       canVote,
-      data: DATA_AWARDS.map(category => ({
+      data: [...FASTEST_AWARDS, ...ACTIVITY_AWARDS].map(category => ({
         category,
         leaders: leaders[category].flatMap(row => {
-          const found = person(row.accountId);
-          return found ? [{ ...found, value: row.value, postId: row.postId ?? null }] : [];
+          const found = people.get(row.accountId);
+          return found ? [{ accountId: row.accountId, ...found, value: row.value, postId: row.postId ?? null }] : [];
         }),
       })),
-      votes: nominated.map(entry => ({
-        category: entry.category,
-        // Xếp theo tên để thứ tự không lộ ai đang nhiều phiếu.
-        nominees: entry.ids
-          .flatMap(id => person(id) ?? [])
-          .sort((left, right) => left.displayName.localeCompare(right.displayName, "vi")),
-        mine: entry.mine === null ? null : person(entry.mine),
+      votes: VOTE_AWARDS.map(category => ({
+        category,
+        nominees: nominees.filter(row => row.category === category).map(({ id, name, note, url }) => ({ id, name, note, url })),
+        mine: mine.find(row => row.category === category)?.nomineeId ?? null,
       })),
     };
   }),
 
-  /** Người nhận giải của các tháng đã chốt, tháng mới trước. */
+  /** Kết quả các năm đã chốt, năm mới trước. */
   hall: publicProcedure.query(async () => {
-    await closeFinishedAwardMonths();
-    const [year, index] = awardMonth().split("-").map(Number);
-    const fromMonth = new Date(Date.UTC(year, index - 1 - HALL_MONTHS, 1)).toISOString().slice(0, 7);
-    const rows = await listAwardWinners(fromMonth);
-    const months = new Map<string, typeof rows>();
-    for (const row of rows) months.set(row.month, [...(months.get(row.month) ?? []), row]);
-    return [...months].map(([month, winners]) => ({ month, winners }));
+    await closeFinishedAwardYears();
+    const rows = await listAwardWinners(currentAwardYear() - HALL_YEARS);
+    const years = new Map<number, typeof rows>();
+    for (const row of rows) years.set(row.year, [...(years.get(row.year) ?? []), row]);
+    return [...years].map(([year, winners]) => ({ year, winners }));
   }),
 
   /** Danh hiệu của một người, cho trang cá nhân. Đây là thông tin đã công bố ở bảng vinh danh. */
   forAccount: publicProcedure.input(z.object({ accountId: z.number().int().positive() })).query(async ({ input }) => {
-    await closeFinishedAwardMonths();
+    await closeFinishedAwardYears();
     return accountAwards(input.accountId);
   }),
 
@@ -112,16 +109,12 @@ export const awardsRouter = router({
     .input(z.object({ category: categoryInput, nomineeId: z.number().int().positive() }))
     .use(voteAction)
     .mutation(async ({ ctx, input }) => {
-      const voterId = ctx.cfopAccount.id;
-      if (input.nomineeId === voterId) throw new TRPCError({ code: "BAD_REQUEST", message: SELF });
-      const [voter, nominee] = await Promise.all([awardAccount(voterId), awardAccount(input.nomineeId)]);
-      if (!nominee || nominee.lockedAt || nominee.activityVisibility === "nobody") throw new TRPCError({ code: "NOT_FOUND", message: NOT_FOUND });
-      if (await isBlockedEitherWay(voterId, input.nomineeId)) throw new TRPCError({ code: "FORBIDDEN", message: BLOCKED });
+      const year = currentAwardYear();
+      requireVoting(year);
+      const [voter, nominee] = await Promise.all([awardAccount(ctx.cfopAccount.id), findAwardNominee(input.nomineeId)]);
+      if (!nominee || nominee.year !== year || nominee.category !== input.category) throw new TRPCError({ code: "NOT_FOUND", message: NO_NOMINEE });
       if (!voter || accountAgeDays(voter.createdAt, Date.now()) < MIN_VOTER_AGE_DAYS) throw new TRPCError({ code: "FORBIDDEN", message: TOO_NEW });
-      const month = awardMonth();
-      if (input.category === "newcomer" && accountAgeDays(nominee.createdAt, monthEndsAt(month)) > NEWCOMER_MAX_DAYS)
-        throw new TRPCError({ code: "BAD_REQUEST", message: NOT_NEWCOMER });
-      await saveAwardVote({ month, category: input.category, voterId, nomineeId: input.nomineeId });
+      await saveAwardVote({ year, category: input.category, voterId: ctx.cfopAccount.id, nomineeId: input.nomineeId });
       return { ok: true };
     }),
 
@@ -129,7 +122,34 @@ export const awardsRouter = router({
     .input(z.object({ category: categoryInput }))
     .use(voteAction)
     .mutation(async ({ ctx, input }) => {
-      await deleteAwardVote(awardMonth(), input.category, ctx.cfopAccount.id);
+      const year = currentAwardYear();
+      requireVoting(year);
+      await deleteAwardVote(year, input.category, ctx.cfopAccount.id);
       return { ok: true };
     }),
+
+  addNominee: adminProcedure
+    .input(
+      z.object({
+        category: categoryInput,
+        name: z.string().trim().min(1).max(80),
+        note: z.string().trim().max(200).default(""),
+        url: z.union([z.literal(""), z.string().trim().max(300).url().startsWith("https://")]).default(""),
+      })
+    )
+    .mutation(async ({ input }) => {
+      const year = currentAwardYear();
+      const existing = await listAwardNominees(year);
+      if (existing.filter(row => row.category === input.category).length >= MAX_NOMINEES) throw new TRPCError({ code: "BAD_REQUEST", message: TOO_MANY });
+      await insertAwardNominee({ year, ...input });
+      return { ok: true };
+    }),
+
+  removeNominee: adminProcedure.input(z.object({ nomineeId: z.number().int().positive() })).mutation(async ({ input }) => {
+    const nominee = await findAwardNominee(input.nomineeId);
+    // Mùa đã chốt thì giữ nguyên đề cử.
+    if (!nominee || nominee.year !== currentAwardYear()) throw new TRPCError({ code: "NOT_FOUND", message: NO_NOMINEE });
+    await deleteAwardNominee(input.nomineeId);
+    return { ok: true };
+  }),
 });

@@ -223,10 +223,10 @@ export const ROUTE_SEO: readonly RouteSeo[] = [
   { path: "/study", title: ["Ôn tập", "Study"], description: HOME.description, index: false },
   {
     path: "/awards",
-    title: ["Cubing Awards: giải thưởng hằng tháng", "Cubing Awards: monthly cubing awards"],
+    title: ["Cubing Awards: giải thưởng cuối năm", "Cubing Awards: yearly cubing awards"],
     description: [
-      "Giải tháng cho người chơi rubik: web trao theo số liệu và cộng đồng bình chọn.",
-      "Monthly awards for cubers, from site data and community votes.",
+      "Giải năm cho người chơi rubik: web trao theo số liệu và cộng đồng bình chọn.",
+      "Yearly awards for cubers, from site data and community votes.",
     ],
     index: true,
   },
