@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toastWithUndo } from "@/lib/toastWithUndo";
 import { Link, useSearch } from "wouter";
 import { Check, RotateCcw } from "@/components/ui/Icon";
@@ -33,6 +33,10 @@ export default function Settings() {
   // Màn hẹp: mọi nhóm xếp liền nhau, khỏi phải mở menu rồi chọn nhóm mới thấy được lựa chọn cần đổi.
   const stacked = useMediaQuery("(max-width: 1023px)");
   const state = useSettingsState();
+  // Xếp liền nhau thì ?group= cuộn tới đúng nhóm, không bắt người dùng tự cuộn tìm.
+  useEffect(() => {
+    if (stacked && linkedGroup) document.getElementById(`settings-panel-${linkedGroup}`)?.scrollIntoView({ block: "start" });
+  }, [stacked, linkedGroup]);
   const trpc = useTRPC();
   const { data: signedInAccount } = useQuery(trpc.cfopAccount.me.queryOptions(undefined, {
     staleTime: 60_000,

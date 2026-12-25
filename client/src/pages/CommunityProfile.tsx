@@ -1,11 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link, Redirect, useLocation, useRoute } from "wouter";
+import { Link, Redirect, useRoute } from "wouter";
 import { PROVINCE_ABROAD, provinceName } from "@shared/provinces";
 import { Button } from "@/components/ui/Button";
 import { Calendar3, GeoAlt, Lock, Users } from "@/components/ui/Icon";
 import { EmptyState, StatusFeedback, pageContainerClass } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { communityChatHref, FeedList, MessageButton, openChat, PersonAvatar, ProfileWebStats, RelationshipActions, useChatDock } from "@/features/community";
+import { FeedList, MessageButton, PersonAvatar, ProfileWebStats, RelationshipActions } from "@/features/community";
 import { ProfileIdentity, profileChipClass, WcaPrTiles } from "@/features/profile";
 import { errorMessage } from "@/lib/apiError";
 import { requestSignIn } from "@/lib/signInRequest";
@@ -28,8 +28,6 @@ function isNotFound(error: unknown) {
 export default function CommunityProfile() {
   const { language, t } = useLanguage();
   const trpc = useTRPC();
-  const [, setLocation] = useLocation();
-  const chatDock = useChatDock();
   const [, params] = useRoute("/community/u/:accountId");
   const accountId = Number(params?.accountId);
   const valid = Number.isInteger(accountId) && accountId > 0;
@@ -107,7 +105,7 @@ export default function CommunityProfile() {
               {signedIn ? (
                 <>
                   <RelationshipActions full person={person} relation={relation} />
-                  {person.canMessage ? <MessageButton accountId={person.id} onOpen={id => (chatDock.available ? openChat(id) : setLocation(communityChatHref(id)))} /> : null}
+                  {person.canMessage ? <MessageButton accountId={person.id} /> : null}
                 </>
               ) : (
                 <Button type="button" variant="primary" onClick={requestSignIn}>

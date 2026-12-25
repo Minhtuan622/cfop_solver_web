@@ -1162,3 +1162,12 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 ## Đợt 235 (25/12)
 
 - Ôn tập: bảng "Chọn trường hợp" của các bộ nhỏ (2×2, Pyraminx, Skewb, Roux, 4×4, 5×5, FTO…) hiện thẳng mọi trường hợp, bớt một lần bấm mở nhóm.
+
+## Nhắn tin, sửa hồ sơ và xem thành viên nhanh hơn (25/12)
+
+- Danh sách Bạn bè có nút nhắn tin ngay trên từng dòng.
+- Bấm vào ảnh đại diện ở trang Hồ sơ của mình là mở sửa hồ sơ.
+- Bấm vào số thành viên ở trang nhóm là mở danh sách thành viên.
+- Danh sách "Nhóm của bạn" có nút vào thẳng xếp hạng và thành viên của từng nhóm.
+- Mở Cài đặt từ Bấm giờ trên điện thoại thì cuộn thẳng tới phần Bấm giờ.
+- Đường dẫn Cộng đồng gõ sai hoặc đã cũ được đưa về đúng mục, không còn báo "Không tìm thấy người này".
