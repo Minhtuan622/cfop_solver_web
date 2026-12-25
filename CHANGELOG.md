@@ -1208,3 +1208,11 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 
 - Điện thoại và máy tính bảng dọc: mỗi nhóm Cài đặt là một dòng, chạm vào thì mở ra, không phải cuộn dài.
 - Trang chủ: khi không còn cần hỏi trình độ, hai nút "Mình mới chơi" và "Mình muốn nhanh hơn" chuyển vào Tùy chọn.
+
+## Cubing Awards (26/12)
+
+- Trang mới Cubing Awards (menu Thi đấu): giải cuối năm, gồm giải web trao và giải cộng đồng bầu.
+- Web tự trao: nhanh nhất từng nội dung ở Thử thách ngày, chăm chỉ nhất, tiến bộ nhất, vua phòng thi và bài viết được yêu thích.
+- Cộng đồng bầu 11 giải (cuber của năm, VĐV Việt Nam, cuber bứt phá, nữ cuber, người làm video, người đóng góp, khoảnh khắc của năm và bốn giải cube) từ 1/1 tới 15/1, số phiếu giữ kín.
+- Quản trị viên thêm và bỏ đề cử ngay trên trang giải.
+- Người thắng được ghi ở bảng vinh danh; người thắng giải web trao có danh hiệu trên trang cá nhân.

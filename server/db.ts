@@ -18,3 +18,4 @@ export * from "./db/ohChallenge";
 export * from "./db/counters";
 export * from "./db/images";
 export * from "./db/backup";
+export * from "./db/awards";

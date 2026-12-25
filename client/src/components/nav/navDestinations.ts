@@ -6,6 +6,7 @@ import {
   Globe,
   GraduationCap,
   Layers,
+  Medal,
   Sparkles,
   Calendar3,
   Grid,
@@ -58,6 +59,7 @@ export const TIMER = dest("/timer", "nav.timer", exact("/timer"), Timer);
 export const HISTORY = dest("/history", "nav.history", exact("/history"), History);
 export const VIDEO = dest("/video", "nav.video", exact("/video"), Camera);
 export const PLAY = dest("/play", "nav.play", exact("/play"), Play);
+export const AWARDS = dest("/awards", "nav.awards", exact("/awards"), Medal);
 export const RECAP = dest("/recap", "nav.recap", exact("/recap"), Sparkles);
 export const MOSAIC = dest("/mosaic", "nav.mosaic", exact("/mosaic"), Grid);
 export const DAILY = dest("/daily", "nav.daily", exact("/daily"), Calendar3);
@@ -138,7 +140,7 @@ const single = (id: string, destination: NavDestination): NavGroup => ({
 });
 
 const LEARN_ITEMS = [LEARN_PATH, SOLVE, REVIEW, CATALOG];
-const CONTEST_ITEMS = [DAILY, ROOMS_IN_MENU, RANKINGS];
+const CONTEST_ITEMS = [DAILY, ROOMS_IN_MENU, RANKINGS, AWARDS];
 const WCA_ITEMS = [WCA, WCA_RANKINGS, WCA_RULES];
 const FUN_ITEMS = [RECAP, MOSAIC];
 

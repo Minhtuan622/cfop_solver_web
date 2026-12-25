@@ -11,6 +11,7 @@ vi.mock("@/features/profile/components/ProfileTimerStats", () => ({ ProfileTimer
 vi.mock("@/features/profile/components/ProfileProgressCard", () => ({ ProfileProgressCard: () => <div data-block="progress" /> }));
 vi.mock("@/features/profile/components/ProfileStudySummary", () => ({ ProfileStudySummary: () => <div data-block="study" /> }));
 vi.mock("@/features/profile/components/ProfileSyncCard", () => ({ ProfileSyncCard: () => <div data-block="sync" /> }));
+vi.mock("@/features/awards", () => ({ AwardBadges: () => null }));
 vi.mock("@/features/community", () => ({ FeedList: () => <div data-testid="profile-posts" /> }));
 vi.mock("@/components/common/PhoneCollapse", () => ({ PhoneCollapse: ({ children }: { children: React.ReactNode }) => <>{children}</> }));
 
