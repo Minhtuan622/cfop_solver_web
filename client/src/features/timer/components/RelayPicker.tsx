@@ -20,7 +20,7 @@ export function RelayPicker({ relayId, onSelect }: { relayId: RelayId; onSelect:
       <label className="min-w-0 flex-1 sm:w-48 sm:flex-none">
         <span className="sr-only">{t("timer.relay.set")}</span>
         <Select
-          className="rounded-full px-3.5 py-2"
+          className="rounded-full py-2 sm:px-3.5"
           buttonClassName="whitespace-nowrap"
           value={relayId}
           onChange={event => {
