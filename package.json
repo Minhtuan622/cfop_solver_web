@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "node scripts/ensure-solver.mjs && node scripts/run-with-env.mjs development tsx watch server/_core/index.ts",
     "screenshots": "node scripts/capture-screenshots.mjs",
-    "build": "node scripts/ensure-solver.mjs && tsc --noEmit && node scripts/run-with-env.mjs production node node_modules/vite/bin/vite.js build && esbuild index=server/_core/index.ts wcaExportWorker=server/services/wcaExport/worker.ts --platform=node --packages=external --bundle --format=esm --splitting --outdir=dist && node scripts/verify-solver-dist.mjs",
+    "build": "node scripts/ensure-solver.mjs && tsc --noEmit && node scripts/run-with-env.mjs production node node_modules/vite/bin/vite.js build && esbuild server/_core/index.ts --platform=node --packages=external --bundle --format=esm --splitting --outdir=dist && esbuild server/services/wcaExport/worker.ts --platform=node --packages=external --bundle --format=esm --outfile=dist/wcaExportWorker.js && node scripts/verify-solver-dist.mjs",
     "start": "node scripts/run-with-env.mjs production node dist/index.js",
     "check": "tsc --noEmit",
     "audit:classes": "node scripts/audit-bootstrap-classes.mjs && node scripts/audit-tailwind-classes.mjs",
