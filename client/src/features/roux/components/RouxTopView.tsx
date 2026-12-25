@@ -78,7 +78,7 @@ export function RouxTopView({
         <>
           {sticker("db-side", column, 0, cell, thin, bottom.db.side)}
           {sticker("db", column, thin, cell, cell, bottom.db.bottom)}
-          <text x={column + cell / 2} y={size / 2} textAnchor="middle" dominantBaseline="central" fontSize={12} fill="currentColor">
+          <text x={column + cell / 2} y={size / 2} textAnchor="middle" dominantBaseline="central" fontSize={9} className="fill-muted">
             D
           </text>
           {sticker("df", column, thin + cell * 2, cell, cell, bottom.df.bottom)}
