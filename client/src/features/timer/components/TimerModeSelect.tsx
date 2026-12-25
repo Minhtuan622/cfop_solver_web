@@ -44,7 +44,7 @@ export function TimerModeSelect({
       <label className={cn("min-w-0 sm:w-40 sm:flex-none", variants || value === RELAY_OPTION ? "flex-none" : "flex-1")}>
         <span className="sr-only">{t("timer.puzzle")}</span>
         <Select
-          className="rounded-full px-3.5 py-2"
+          className="rounded-full py-2 sm:px-3.5"
           buttonClassName={buttonClassName}
           value={puzzle}
           onChange={event => onChange(event.target.value)}
@@ -68,7 +68,7 @@ export function TimerModeSelect({
         <label className="min-w-0 flex-1 sm:w-32 sm:flex-none">
           <span className="sr-only">{t("timer.variant")}</span>
           <Select
-            className="rounded-full px-3.5 py-2"
+            className="rounded-full py-2 sm:px-3.5"
             buttonClassName={buttonClassName}
             value={value}
             onChange={event => onChange(event.target.value)}
