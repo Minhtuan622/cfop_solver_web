@@ -1168,6 +1168,12 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Mở Cài đặt từ Bấm giờ trên điện thoại thì cuộn thẳng tới phần Bấm giờ.
 - Đường dẫn Cộng đồng gõ sai hoặc đã cũ được đưa về đúng mục, không còn báo "Không tìm thấy người này".
 
+## Nhập dữ liệu WCA chạy được trên máy chủ 1 GB (25/12)
+
+- Bảng xếp hạng, kỷ lục và đề xáo WCA được cập nhật lại: việc nhập bản export trước đây bị tắt vì thiếu bộ nhớ.
+- Nguyên nhân: các chuỗi được giữ lại kéo theo cả khối văn bản gốc trong bộ nhớ; nay chỉ giữ bản sao nhỏ.
+- Việc nhập chạy trong một luồng riêng có giới hạn bộ nhớ, nên nếu lỗi thì web không sập.
+
 ## Màn làm theo trên điện thoại (25/12)
 
 - Trang Giải: lời dặn xoay khối trước khi giải bị dãy nước che mất một nửa trên điện thoại. Nay viết gọn "Xoay trước z2 để Cross Trắng xuống dưới", đọc được trọn.
