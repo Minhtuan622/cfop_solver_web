@@ -1,3 +1,4 @@
+import { initials } from "@/lib/initials";
 import { ErrorNote } from "@/components/ui/ErrorNote";
 import { FilePicker } from "@/components/common/FilePicker";
 import { Camera, Trash2 } from "lucide-react";
@@ -16,10 +17,6 @@ const AVATAR_ERROR_KEYS = {
   tooLarge: "profile.avatar.errorTooLarge",
   unreadable: "profile.avatar.errorUnreadable",
 } as const;
-
-function initialsOf(name: string) {
-  return name.trim().split(/\s+/).slice(0, 2).map(part => part[0]?.toUpperCase() ?? "").join("") || "?";
-}
 
 export type ProfileDetailsValues = { displayName: string; bio: string; goalSeconds: string };
 
@@ -92,7 +89,7 @@ export function ProfileEditDialog({
               {account.avatarUrl ? (
                 <img src={account.avatarUrl} alt={t("profile.avatarAlt")} referrerPolicy="no-referrer" className="size-full object-cover" />
               ) : (
-                initialsOf(account.displayName)
+                initials(account.displayName)
               )}
             </div>
             <div className="flex min-w-0 flex-col items-start gap-2">

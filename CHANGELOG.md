@@ -1178,3 +1178,8 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 
 - Nút dưới giải đã kết thúc đổi thành "Xem từng vòng trên CFOP Solver" vì không còn gì trực tiếp.
 - Tên dài trong xếp hạng WCA xuống dòng thay vì bị cắt.
+
+## Chữ cái đại diện giống nhau ở mọi nơi (25/12)
+
+- Người chưa có ảnh được vẽ cùng hai chữ cái (từ đầu và từ cuối của tên) ở menu, Hồ sơ, Cộng đồng và Thử thách ngày.
+- Không còn lấy chữ số làm chữ cái đại diện.

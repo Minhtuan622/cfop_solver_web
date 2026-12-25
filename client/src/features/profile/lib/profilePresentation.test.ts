@@ -1,13 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { compareBarWidths, comparisonMessage, errorMessage, formatWcaTime, initials, rankParts, rankSummary, wcaEventName } from "@/features/profile/lib/profilePresentation";
+import { compareBarWidths, comparisonMessage, errorMessage, formatWcaTime, rankParts, rankSummary, wcaEventName } from "@/features/profile/lib/profilePresentation";
 import { translate } from "@/lib/i18n";
 
 const t = (key: string, params?: Record<string, string | number>) => translate("vi", key, params);
 
 describe("profilePresentation", () => {
   it("formats stable account and WCA labels", () => {
-    expect(initials("Nguyễn Văn A")).toBe("NV");
-    expect(initials("  ")).toBe("CF");
     expect(formatWcaTime(1_234)).toBe("00:12.34");
     expect(wcaEventName("333bf", "vi")).toBe("3×3 BLD");
     expect(wcaEventName("333bf", "en")).toBe("3×3 BLD");

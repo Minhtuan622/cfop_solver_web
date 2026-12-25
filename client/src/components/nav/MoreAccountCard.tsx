@@ -5,7 +5,7 @@ import { PillGroup } from "@/components/ui/DesignSystem";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useTheme } from "@/contexts/ThemeContext";
 import type { useCfopAccountSession } from "@/features/profile";
-import { initials } from "@/features/profile/lib/profilePresentation";
+import { initials } from "@/lib/initials";
 import type { Language } from "@/lib/i18n";
 import type { Theme } from "@/lib/theme";
 

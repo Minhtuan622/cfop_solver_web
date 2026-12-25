@@ -27,7 +27,7 @@ import {
   CfopAuthDialog,
   useCfopAccountSession,
 } from "@/features/profile";
-import { initials } from "@/features/profile/lib/profilePresentation";
+import { initials } from "@/lib/initials";
 import type { Theme } from "@/lib/theme";
 import { INFO_ITEMS } from "@/components/nav/navDestinations";
 
