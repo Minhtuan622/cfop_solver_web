@@ -352,15 +352,9 @@ export const solverWords: Dictionary = {
   "home.stages": ["{count} bước", "{count} steps"],
   "home.chooseStage": ["Chọn một bước để xem", "Pick a step to inspect"],
   "home.learnMore": ["Học thêm về bước này", "Learn more about this step"],
-  "home.setupRotationLabel": ["Xoay trước khi giải", "Rotate before solving"],
-  "home.setupRotationHint": [
-    "để Cross {color} nằm ở mặt dưới; các nước bên dưới viết theo hướng đó.",
-    "so the {color} cross is on the bottom; the moves below use that orientation.",
-  ],
-  "home.setupRotationNone": [
-    "Không cần xoay: Cross {color} đã nằm ở mặt dưới.",
-    "No rotation needed: the {color} cross is already on the bottom.",
-  ],
+  "home.setupRotationLabel": ["Xoay trước", "Rotate first"],
+  "home.setupRotationHint": ["để Cross {color} xuống dưới", "to put the {color} cross down"],
+  "home.setupRotationNone": ["Không cần xoay: Cross {color} đã ở dưới", "No rotation: the {color} cross is down"],
   "home.copyTurns": ["Sao chép các nước", "Copy the moves"],
   "home.copySolution": ["Sao chép lời giải", "Copy solution"],
   "home.solutionCopied": ["Đã sao chép toàn bộ lời giải", "Full solution copied"],

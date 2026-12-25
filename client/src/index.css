@@ -419,6 +419,23 @@
   border-color: transparent;
 }
 
+/* Cảm ứng: mọi nút cao tối thiểu 44px, nên nút đóng ở góc trên trái (mặc định của sonner) to ra và đè lên chữ.
+   Đưa nó vào trong thông báo, sát mép phải, và chừa chỗ cho nó. */
+@media (pointer: coarse) {
+  [data-sonner-toaster] [data-sonner-toast][data-styled="true"] {
+    padding-right: 3.5rem;
+  }
+  [data-sonner-toaster] [data-sonner-toast][data-styled="true"] [data-close-button] {
+    left: auto;
+    right: 0.25rem;
+    top: 50%;
+    width: 2.75rem;
+    height: 2.75rem;
+    transform: translateY(-50%);
+    background: transparent;
+  }
+}
+
 @keyframes sheet-up {
   from {
     transform: translateY(100%);

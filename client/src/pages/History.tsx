@@ -19,7 +19,7 @@ import { DeskLayout, type DeskPanel } from "@/components/common/DeskLayout";
 import { recordMarks } from "@/features/history/lib/recordMarks";
 import { statsScope } from "@/features/history/lib/statsScope";
 import { averagesAt, behindBest } from "@/features/history/lib/averagesAt";
-import { deleteSolveHistoryMany, tagSolveHistoryMany, setSolvePenalties, setSolveSessions, restoreSolveHistory, exportSolveHistory, exportCstimerSolveHistory, importSolveHistory, importCstimerSolveHistory, isFmcEntry, formatSolveTime, readSolveHistory, type SolveHistoryEntry, type SolvePenalty, updateSolveHistory } from "@/lib/solveHistory";
+import { deleteSolveHistoryMany, tagSolveHistoryMany, setSolvePenalties, setSolveSessions, restoreSolveHistory, exportSolveHistory, exportCstimerSolveHistory, importSolveHistory, importCstimerSolveHistory, isFmcEntry, readSolveHistory, type SolveHistoryEntry, type SolvePenalty, updateSolveHistory } from "@/lib/solveHistory";
 import { formatShortSolveTime } from "@/lib/formatShortSolveTime";
 import { EmptyState, IconButton, Switch, pageContainerClass } from "@/components/ui/StudioUI";
 import { Sheet } from "@/components/ui/Sheet";
@@ -660,7 +660,7 @@ export default function History() {
                             ? t("history.groupCount", { count: group.entries.length })
                             : t("history.groupSummary", {
                                 count: group.entries.length,
-                                best: group.best === null ? "—" : formatSolveTime(group.best),
+                                best: group.best === null ? "—" : formatShortSolveTime(group.best),
                               })}
                         </span>
                       </h3>

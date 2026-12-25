@@ -621,7 +621,7 @@ export default function Home() {
   const setupNotice =
     method.engine === "cfop" && result ? (
       <div className="flex flex-wrap items-center gap-2 rounded-xl bg-surface-2 px-3 py-2 text-sm text-ink">
-        <span className="font-semibold">{t("home.setupRotationLabel")}</span>
+        {setupRotation ? <span className="font-semibold">{t("home.setupRotationLabel")}</span> : null}
         {setupRotation ? (
           <code className="rounded-md bg-surface px-2 py-0.5 font-mono font-semibold">
             {setupRotation}

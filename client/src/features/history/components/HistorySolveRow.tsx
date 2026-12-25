@@ -5,7 +5,8 @@ import { SolveActionsMenu } from "@/components/common/SolveActionsMenu";
 import { Badge, PenaltyBadge } from "@/components/ui/Badge";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { formatSolveResult, type SolveHistoryEntry, type SolvePenalty } from "@/lib/solveHistory";
+import { type SolveHistoryEntry, type SolvePenalty } from "@/lib/solveHistory";
+import { formatShortSolveResult } from "@/lib/formatShortSolveTime";
 import { normalizeTimerEventId, timerEventLabel } from "@/lib/timerEvents";
 import { cn } from "@/lib/utils";
 import { RECORD_MARK_LABEL, type RecordMark } from "../lib/recordMarks";
@@ -69,7 +70,7 @@ export function HistorySolveRow({
             item.penalty === "DNF" ? "text-danger" : "text-ink"
           )}
         >
-          {formatSolveResult(item)}
+          {formatShortSolveResult(item)}
         </strong>
         <span className="shrink-0 text-xs tabular-nums text-muted">{clock}</span>
         <span className="hidden min-w-0 flex-1 truncate font-mono text-xs text-muted md:block" title={scramble || undefined}>
