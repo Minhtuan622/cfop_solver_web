@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { toastWithUndo } from "@/lib/toastWithUndo";
 import { Link, useSearch } from "wouter";
-import { Check, RotateCcw } from "@/components/ui/Icon";
+import { Check, ChevronDown, RotateCcw } from "@/components/ui/Icon";
 import { PageSplit, pageContainerClass } from "@/components/ui/StudioUI";
 import { AccountIdentitiesCard, AccountSessionsCard } from "@/features/profile";
 import { useQuery } from "@tanstack/react-query";
@@ -32,11 +32,14 @@ export default function Settings() {
   );
   // Màn hẹp: mọi nhóm xếp liền nhau, khỏi phải mở menu rồi chọn nhóm mới thấy được lựa chọn cần đổi.
   const stacked = useMediaQuery("(max-width: 1023px)");
+  // Màn hẹp: mỗi nhóm là một dòng, chạm vào thì mở ra; đổi mục nào cũng không phải cuộn dài.
+  const [openGroup, setOpenGroup] = useState<SettingsGroupId | null>(
+    () => SETTINGS_GROUPS.find(group => group.id === linkedGroup)?.id ?? null
+  );
   const state = useSettingsState();
-  // Xếp liền nhau thì ?group= cuộn tới đúng nhóm, không bắt người dùng tự cuộn tìm.
   useEffect(() => {
-    if (stacked && linkedGroup) document.getElementById(`settings-panel-${linkedGroup}`)?.scrollIntoView({ block: "start" });
-  }, [stacked, linkedGroup]);
+    if (stacked && openGroup) document.getElementById(`settings-panel-${openGroup}`)?.scrollIntoView({ block: "start" });
+  }, [stacked, openGroup]);
   const trpc = useTRPC();
   const { data: signedInAccount } = useQuery(trpc.cfopAccount.me.queryOptions(undefined, {
     staleTime: 60_000,
@@ -80,14 +83,20 @@ export default function Settings() {
         }
       >
       <div className="flex flex-col gap-6">
-        <div className="flex flex-col gap-4 lg:gap-0">
+        <div className="flex flex-col gap-2 lg:gap-0">
           {groups.map(group => (
+            <Fragment key={group.id}>
+            {stacked && openGroup !== group.id ? (
+              <button type="button" onClick={() => setOpenGroup(group.id)} aria-expanded="false" className="flex min-h-14 w-full items-center justify-between gap-3 rounded-card bg-surface px-4 text-left font-display text-lg font-bold text-ink">
+                {t(group.labelKey)}
+                <ChevronDown className="shrink-0 text-base text-muted" aria-hidden="true" />
+              </button>
+            ) : null}
             <div
-              key={group.id}
               role="tabpanel"
               id={`settings-panel-${group.id}`}
               aria-labelledby={`settings-tab-${group.id}`}
-              hidden={!stacked && group.id !== activeGroup}
+              hidden={stacked ? openGroup !== group.id : group.id !== activeGroup}
             >
               {group.id === "solver" ? (
                 <SolverSettingsGroup
@@ -138,6 +147,7 @@ export default function Settings() {
                 </div>
               ) : null}
             </div>
+            </Fragment>
           ))}
           <div className="mt-6 flex flex-wrap items-center justify-center gap-x-2 lg:justify-start">
           {stacked || (activeGroup !== "account" && activeGroup !== "privacy") ? (<>
