@@ -86,6 +86,8 @@ describe("Timer replay với solution đã lưu", () => {
 
     expect(await screen.findByText("pyram scramble")).toBeInTheDocument();
     expect(screen.getAllByText("Pyraminx").length).toBeGreaterThan(0);
+    // Khối chỉ có một nội dung thì không hiện ô kiểu giải.
+    expect(screen.queryByLabelText("Kiểu giải")).not.toBeInTheDocument();
     expect(screen.getByTestId("puzzle-preview")).toHaveTextContent("pyram preview");
     expect(screen.queryByText(/Các công cụ CFOP\/3D chỉ áp dụng cho 3×3/i)).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Tùy chọn" })).toBeInTheDocument();
@@ -96,7 +98,9 @@ describe("Timer replay với solution đã lưu", () => {
     expect(screen.getByTestId("puzzle-preview")).toHaveTextContent("444 preview");
 
     fireEvent.click(eventSelect);
-    fireEvent.click(screen.getByRole("option", { name: "3×3 BLD" }));
+    fireEvent.click(screen.getByRole("option", { name: "3×3×3" }));
+    fireEvent.click(screen.getByLabelText("Kiểu giải"));
+    fireEvent.click(screen.getByRole("option", { name: "BLD" }));
     expect(await screen.findByText("333bf scramble")).toBeInTheDocument();
     expect(screen.getByTestId("puzzle-preview")).toHaveTextContent("333bf preview");
   });
@@ -104,8 +108,8 @@ describe("Timer replay với solution đã lưu", () => {
   it("ghi điểm Multi-BLD từ số khối giải đúng và thời gian sau khi dừng timer", async () => {
     localStorage.setItem("cfop-language", "vi");
     render(<LanguageProvider><TimerLab /></LanguageProvider>);
-    fireEvent.click(screen.getByLabelText("Loại khối"));
-    fireEvent.click(screen.getByRole("option", { name: "3×3 MBLD" }));
+    fireEvent.click(screen.getByLabelText("Kiểu giải"));
+    fireEvent.click(screen.getByRole("option", { name: "MBLD" }));
     expect(await screen.findByText("2 SCRAMBLE RIÊNG · MỖI KHỐI MỘT SCRAMBLE")).toBeInTheDocument();
     expect(screen.queryByTestId("puzzle-preview")).not.toBeInTheDocument();
     expect(screen.getByText("Multi-BLD tập trung vào bộ scramble riêng cho từng khối.")).toBeInTheDocument();

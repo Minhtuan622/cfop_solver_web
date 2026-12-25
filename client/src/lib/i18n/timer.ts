@@ -7,6 +7,8 @@ export const timerWords: Dictionary = {
     "Record solves, track PBs, and see progress for every event.",
   ],
   "timer.puzzle": ["Loại khối", "Puzzle"],
+  "timer.variant": ["Kiểu giải", "Variant"],
+  "timer.variantStandard": ["Thường", "Standard"],
   "timer.relay.puzzles": ["Các khối trong relay", "Puzzles in this relay"],
   "timer.relay.set": ["Bộ relay", "Relay set"],
   "timer.relay.custom": ["Tự chọn", "Custom"],

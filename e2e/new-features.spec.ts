@@ -25,8 +25,8 @@ test("luyện memo BLD: nhập memo sai thì báo, memo trống của khối đ�
 
 test("FMC: bắt đầu lượt, ghi chú được giữ sau khi tải lại trang", async ({ page }) => {
   await page.goto("/timer");
-  await page.getByLabel("Loại khối").click();
-  await page.getByRole("option", { name: /FMC|ít nước nhất/ }).first().click();
+  await page.getByLabel("Kiểu giải").click();
+  await page.getByRole("option", { name: "FMC", exact: true }).click();
   const start = page.getByRole("button", { name: "Bắt đầu lượt FMC" });
   await expect(start).toBeEnabled({ timeout: 45_000 });
   await start.click();
