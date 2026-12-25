@@ -94,3 +94,11 @@ test("đang luyện vẫn đổi được trường hợp ngay trên thẻ", asy
   await page.getByRole("dialog").getByRole("button", { name: /^H perm/ }).click();
   await expect(card.getByRole("heading", { name: /^H perm/ })).toBeVisible();
 });
+
+test("bộ nhỏ: bảng chọn hiện thẳng trường hợp, không phải mở nhóm", async ({ page }) => {
+  await page.goto("/learn/review?lane=2x2");
+  await page.getByRole("button", { name: "Chọn trường hợp", exact: true }).click();
+  const picker = page.getByRole("dialog", { name: "Chọn trường hợp" });
+  await picker.getByText("CLL Antisune 3").click();
+  await expect(page.getByRole("heading", { name: "CLL Antisune 3" })).toBeVisible();
+});
