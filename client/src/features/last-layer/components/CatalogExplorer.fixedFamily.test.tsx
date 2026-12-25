@@ -48,4 +48,27 @@ describe("CatalogExplorer with a fixed family", () => {
     );
     expect(screen.getByText("OLL")).toBeTruthy();
   });
+
+  it("gives group tiles the first case's algorithm so drawn previews can render", () => {
+    const seen: Array<string | undefined> = [];
+    render(
+      <CatalogExplorer
+        catalog={catalog}
+        family="obl"
+        familyOptions={null}
+        selectedCase={null}
+        masteredKeys={new Set()}
+        onFamily={() => undefined}
+        onSelect={() => undefined}
+        renderPreview={({ algorithm }) => {
+          seen.push(algorithm);
+          return null;
+        }}
+        catalogTitle="Tiles"
+        previewHint=""
+        standalone
+      />
+    );
+    expect(new Set(seen)).toEqual(new Set(["/ (3,0) /", "/ (0,3) /"]));
+  });
 });
