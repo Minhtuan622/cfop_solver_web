@@ -1154,3 +1154,9 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Bấm giờ ở giữa: nút Bấm giờ nổi ở giữa cả trên máy tính lẫn điện thoại.
 - Cột bên trái: máy tính xếp các mục theo chiều dọc, điện thoại mở "Thêm" thành danh sách.
 - Các trang thông tin chuyển vào menu tài khoản; trên điện thoại thông báo mới thu thành một dòng ở đầu "Thêm".
+
+## Nhắn tin, sửa hồ sơ và xem thành viên nhanh hơn (25/12)
+
+- Danh sách Bạn bè có nút nhắn tin ngay trên từng dòng.
+- Bấm vào ảnh đại diện ở trang Hồ sơ của mình là mở sửa hồ sơ.
+- Bấm vào số thành viên ở trang nhóm là mở danh sách thành viên.
