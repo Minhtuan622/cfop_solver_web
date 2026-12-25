@@ -1131,3 +1131,4 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - LSE: hình có thêm cột hai cạnh dưới đáy (DB, DF), nên các case như D-Line không còn nhìn y như đã giải.
 - UL/UR (4b): hình và scramble đặt UL, UR đúng chỗ theo tên case (công thức chỉ đưa hai cạnh xuống đáy chứ chưa giải xong).
 - EO "U-Line": đổi sang công thức đúng case (hai cạnh UL, UR bị lật).
+- Thư viện: ô nhóm Roux hiện hình case thật thay cho hình ba sọc.
