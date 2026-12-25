@@ -3,7 +3,7 @@ import { ExternalLink, GeoAlt, KeyRound, Pencil, Target, Trash2, Unlink } from "
 import { PageOptions, type PageLayoutOptions } from "@/components/common/PageOptions";
 import { OptionsGroup, OptionsRow } from "@/components/common/OptionsSheet";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { initials } from "../lib/profilePresentation";
+import { initials } from "@/lib/initials";
 
 const chipClass = "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold";
 

@@ -1193,3 +1193,18 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 ## Thời gian trong danh sách viết gọn (25/12)
 
 - Danh sách lượt giải ở Kết quả và ở Rubik ảo không còn số "00:" đứng đầu: lượt 2,21 giây hiện là "2.21", trên một phút vẫn là "1:05.20".
+
+## Giải đã xong và xếp hạng WCA (25/12)
+
+- Nút dưới giải đã kết thúc đổi thành "Xem từng vòng trên CFOP Solver" vì không còn gì trực tiếp.
+- Tên dài trong xếp hạng WCA xuống dòng thay vì bị cắt.
+
+## Chữ cái đại diện giống nhau ở mọi nơi (25/12)
+
+- Người chưa có ảnh được vẽ cùng hai chữ cái (từ đầu và từ cuối của tên) ở menu, Hồ sơ, Cộng đồng và Thử thách ngày.
+- Không còn lấy chữ số làm chữ cái đại diện.
+
+## Cài đặt gập mở và Trang chủ gọn hơn (25/12)
+
+- Điện thoại và máy tính bảng dọc: mỗi nhóm Cài đặt là một dòng, chạm vào thì mở ra, không phải cuộn dài.
+- Trang chủ: khi không còn cần hỏi trình độ, hai nút "Mình mới chơi" và "Mình muốn nhanh hơn" chuyển vào Tùy chọn.

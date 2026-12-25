@@ -27,10 +27,6 @@ export type WcaProfileData = {
   personalRecords: WcaRecordRow[];
 };
 
-export function initials(name: string) {
-  return name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]?.toUpperCase() ?? "").join("") || "CF";
-}
-
 export function formatWcaTime(centiseconds: number | null | undefined) {
   return centiseconds ? formatSolveTime(centiseconds * 10) : "—";
 }
