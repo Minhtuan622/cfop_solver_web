@@ -22,6 +22,7 @@ import {
 import type { CfopCatalogCase } from "@/features/cfop/lib/cfopCatalog";
 import { CaseDiagramImage } from "./CaseDiagramImage";
 import { CasePickerSheet } from "./CasePickerSheet";
+import { OpenCasePickerContext } from "@/features/case-study/casePickContext";
 import { StudyPracticeCard } from "./StudyPracticeCard";
 import { Badge } from "@/components/ui/Badge";
 
@@ -139,7 +140,8 @@ function StudyStepSession({
   useEffect(() => {
     if (!picked) return;
     selectCase(picked);
-    startPractice();
+    // Đổi trường hợp giữa buổi thì giữ nguyên buổi đang đếm.
+    if (!practicing) startPractice();
     onPickedUsed();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [picked]);
@@ -153,6 +155,7 @@ function StudyStepSession({
   if (practicing && step.family) {
     return (
       <div ref={practiceRef} tabIndex={-1} className="rounded-card">
+        <OpenCasePickerContext.Provider value={() => onChooseCase(stepId)}>
         <StudyPracticeCard
           activeCase={activeCase}
           setLabel={setLabel}
@@ -174,6 +177,7 @@ function StudyStepSession({
           dailyGoal={lane.study.dailyGoal}
           onExit={exitPractice}
         />
+        </OpenCasePickerContext.Provider>
       </div>
     );
   }
