@@ -6,19 +6,21 @@ import { AlertBell } from "@/features/alerts";
 import { ChatMenuButton } from "@/features/community/components/ChatMenu";
 import { NavOverflowMenu } from "@/components/nav/NavOverflowMenu";
 import { cn } from "@/lib/utils";
-import type { TabletNavPosition } from "@/lib/navLayout";
+import { useNavStyle, type NavStyle, type TabletNavPosition } from "@/lib/navLayout";
 
 /**
  * Navbar: chỗ chuyển trang duy nhất trên máy tính và máy tính bảng (điện thoại dùng thanh tab dưới).
- * Máy tính luôn đặt ở trên; máy tính bảng đặt ở trên, dưới, trái hoặc phải theo Cài đặt.
+ * Máy tính đặt ở trên, riêng kiểu "Cột bên trái" đặt ở cạnh; máy tính bảng đặt ở trên, dưới, trái hoặc phải theo Cài đặt.
+ * `wide`: cột bên rộng (icon cạnh chữ) trên màn máy tính lớn.
  */
-export function AppNav({ placement = "top" }: { placement?: TabletNavPosition }) {
+export function AppNav({ placement = "top", wide = false }: { placement?: TabletNavPosition; wide?: boolean }) {
   const [location] = useLocation();
   const [path] = location.split("?");
+  const [navStyle] = useNavStyle();
   return placement === "left" || placement === "right" ? (
-    <VerticalNav side={placement} path={path} />
+    <VerticalNav side={placement} path={path} navStyle={navStyle} wide={wide} />
   ) : (
-    <HorizontalNav bottom={placement === "bottom"} path={path} />
+    <HorizontalNav bottom={placement === "bottom"} path={path} navStyle={navStyle} />
   );
 }
 
@@ -39,13 +41,26 @@ const linkClass = (active: boolean) =>
     active ? "cfop-nav-active bg-ink text-canvas" : "text-muted hover:bg-surface-2 hover:text-ink"
   );
 
-function GroupEntry({ group, path, side }: { group: NavGroup; path: string; side: "top" | "bottom" }) {
+function GroupEntry({ group, path, side, rich }: { group: NavGroup; path: string; side: "top" | "bottom"; rich: boolean }) {
   const { t } = useLanguage();
   if (group.items.length === 1) {
     const item = group.items[0];
     const active = item.active(path);
+    const Icon = item.icon;
     return (
-      <Link href={item.href} className={linkClass(active)} aria-current={active ? "page" : undefined}>
+      <Link
+        href={item.href}
+        className={
+          group.highlight
+            ? cn(
+                "flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full bg-primary px-5 text-sm font-semibold text-on-primary max-xl:px-3",
+                active && "cfop-nav-active"
+              )
+            : linkClass(active)
+        }
+        aria-current={active ? "page" : undefined}
+      >
+        {group.highlight ? <Icon aria-hidden="true" className="text-lg" /> : null}
         {t(item.labelKey)}
       </Link>
     );
@@ -56,6 +71,8 @@ function GroupEntry({ group, path, side }: { group: NavGroup; path: string; side
       labelKey={group.labelKey}
       menuLabelKey={group.menuLabelKey}
       items={group.items}
+      sections={group.sections}
+      rich={rich}
       path={path}
       side={side}
       active={groupActive(group, path)}
@@ -63,9 +80,10 @@ function GroupEntry({ group, path, side }: { group: NavGroup; path: string; side
   );
 }
 
-function HorizontalNav({ bottom, path }: { bottom: boolean; path: string }) {
+function HorizontalNav({ bottom, path, navStyle }: { bottom: boolean; path: string; navStyle: NavStyle }) {
   const { t } = useLanguage();
   const menuSide = bottom ? "top" : "bottom";
+  const centered = navStyle === "center";
   return (
     <header
       data-focus-hide
@@ -88,15 +106,17 @@ function HorizontalNav({ bottom, path }: { bottom: boolean; path: string }) {
             {t("nav.brand")}
           </span>
         </Link>
-        {/* Màn hẹp hơn máy tính lớn: thu đệm (dưới xl bỏ cả mũi tên) để bảy nhóm nằm gọn một hàng. */}
+        {/* Màn hẹp hơn máy tính lớn: thu đệm (dưới xl bỏ cả mũi tên) để các mục nằm gọn một hàng. */}
         <nav
-          className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-1 max-xl:gap-0 max-2xl:[&>div>a]:px-2.5 max-2xl:[&_[aria-haspopup]]:px-2.5 max-xl:[&_[aria-haspopup]>svg]:hidden"
+          className={cn(
+            "flex min-w-0 flex-wrap items-center gap-1 max-xl:gap-0 max-2xl:[&>div>a]:px-2.5 max-2xl:[&_[aria-haspopup]]:px-2.5 max-xl:[&_[aria-haspopup]>svg]:hidden",
+            centered ? "mx-auto justify-center" : "ml-auto justify-end"
+          )}
           aria-label={t("nav.main")}
         >
-          {NAV_GROUPS.map(group => (
-            // Máy tính bảng không đủ chỗ cho menu Thông tin (đã có trong menu tài khoản), để nút không đè lên nhau.
-            <div key={group.id} className={group.id === "info" ? "hidden lg:block" : "contents"}>
-              <GroupEntry group={group} path={path} side={menuSide} />
+          {NAV_GROUPS[navStyle].map(group => (
+            <div key={group.id} className="contents">
+              <GroupEntry group={group} path={path} side={menuSide} rich={centered} />
             </div>
           ))}
         </nav>
@@ -110,18 +130,27 @@ function HorizontalNav({ bottom, path }: { bottom: boolean; path: string }) {
   );
 }
 
-const railItemClass = (active: boolean) =>
+/** `dense`: kiểu "Cột bên trái" nhiều mục hơn nên ô thấp lại, để không phải cuộn trên màn cao 768px. */
+const railItemClass = (active: boolean, wide: boolean, dense: boolean, highlight = false) =>
   cn(
     "flex h-[4.5rem] w-full shrink-0 flex-col items-center justify-center gap-1.5 rounded-2xl px-1 text-center text-xs font-semibold leading-tight transition-colors",
-    active ? "cfop-nav-active bg-ink text-canvas" : "text-muted hover:bg-surface-2 hover:text-ink"
+    dense && "h-14 gap-1",
+    wide && "xl:h-11 xl:flex-row xl:justify-start xl:gap-3 xl:px-3 xl:text-left xl:text-sm",
+    highlight
+      ? "bg-primary text-on-primary"
+      : active
+        ? "cfop-nav-active bg-ink text-canvas"
+        : "text-muted hover:bg-surface-2 hover:text-ink"
   );
 
-/** Navbar dọc cho máy tính bảng: icon trên, chữ dưới; nhóm nhiều trang mở menu sang bên cạnh. */
-function VerticalNav({ side, path }: { side: "left" | "right"; path: string }) {
+/** Navbar dọc (máy tính bảng, và máy tính ở kiểu "Cột bên trái"): nhóm nhiều trang mở menu sang bên cạnh. */
+function VerticalNav({ side, path, navStyle, wide }: { side: "left" | "right"; path: string; navStyle: NavStyle; wide: boolean }) {
   const { t } = useLanguage();
   const menuSide = side === "left" ? "right" : "left";
   const homeActive = HOME.active(path);
   const HomeIcon = HOME.icon;
+  const labelClass = "max-w-full truncate";
+  const dense = navStyle === "side";
   return (
     <nav
       data-focus-hide
@@ -129,22 +158,28 @@ function VerticalNav({ side, path }: { side: "left" | "right"; path: string }) {
       aria-label={t("nav.main")}
       className={cn(
         "mx-safe fixed bottom-3 top-[calc(0.75rem+env(safe-area-inset-top))] z-40 flex w-24 flex-col items-center gap-2 overflow-y-auto rounded-card bg-surface p-2 scroll-hidden",
+        wide && "xl:w-56",
         side === "left" ? "left-3" : "right-3"
       )}
     >
-      <Link href={HOME.href} aria-current={homeActive ? "page" : undefined} className={railItemClass(homeActive)}>
+      <Link href={HOME.href} aria-current={homeActive ? "page" : undefined} className={railItemClass(homeActive, wide, dense)}>
         <HomeIcon aria-hidden="true" className="text-[1.375rem]" />
-        <span className="max-w-full truncate">{t(HOME.labelKey)}</span>
+        <span className={labelClass}>{t(HOME.labelKey)}</span>
       </Link>
-      {NAV_GROUPS.map(group => {
+      {NAV_GROUPS[navStyle].map(group => {
         const Icon = group.icon;
         if (group.items.length === 1) {
           const item = group.items[0];
           const active = item.active(path);
           return (
-            <Link key={group.id} href={item.href} aria-current={active ? "page" : undefined} className={railItemClass(active)}>
+            <Link
+              key={group.id}
+              href={item.href}
+              aria-current={active ? "page" : undefined}
+              className={railItemClass(active, wide, dense, group.highlight)}
+            >
               <Icon aria-hidden="true" className="text-[1.375rem]" />
-              <span className="max-w-full truncate">{t(group.labelKey)}</span>
+              <span className={labelClass}>{t(group.labelKey)}</span>
             </Link>
           );
         }
@@ -156,6 +191,8 @@ function VerticalNav({ side, path }: { side: "left" | "right"; path: string }) {
             labelKey={group.labelKey}
             menuLabelKey={group.menuLabelKey}
             items={group.items}
+            sections={group.sections}
+            rich={navStyle === "center"}
             path={path}
             side={menuSide}
             active={active}
@@ -163,20 +200,21 @@ function VerticalNav({ side, path }: { side: "left" | "right"; path: string }) {
             showChevron={false}
             className="w-full shrink-0"
             buttonClassName={cn(
-              railItemClass(active),
+              railItemClass(active, wide, dense),
               "!rounded-2xl !px-1 !py-0",
+              wide && "xl:!justify-start xl:!px-3",
               active && "cfop-nav-active !bg-ink !text-canvas"
             )}
             button={
-              <span className="flex max-w-full flex-col items-center gap-1.5">
+              <span className={cn("flex max-w-full flex-col items-center gap-1.5", wide && "xl:flex-row xl:gap-3")}>
                 <Icon aria-hidden="true" className="text-[1.375rem]" />
-                <span className="max-w-full truncate">{t(group.labelKey)}</span>
+                <span className={labelClass}>{t(group.labelKey)}</span>
               </span>
             }
           />
         );
       })}
-      <div className="mt-auto flex shrink-0 flex-col items-center gap-2 pt-3">
+      <div className={cn("mt-auto flex shrink-0 flex-col items-center gap-2 pt-3", wide && "xl:flex-row")}>
         <ChatMenuButton side={menuSide} align="end" />
         <AlertBell side={menuSide} align="end" />
         <NavUtilityMenu side={menuSide} align="end" />

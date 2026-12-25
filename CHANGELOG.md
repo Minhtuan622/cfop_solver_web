@@ -1146,3 +1146,11 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 ## Ô chọn khối gom theo từng khối (25/12)
 
 - Bấm giờ có hai ô chọn: ô đầu chọn khối, ô bên cạnh chọn kiểu giải (3x3: Thường, OH, BLD, FMC, MBLD; 4x4 và 5x5: Thường, BLD).
+
+## Ba kiểu thanh điều hướng (25/12)
+
+- Cài đặt, Giao diện có mục Kiểu thanh điều hướng: Gọn gàng (mặc định), Bấm giờ ở giữa, Cột bên trái.
+- Gọn gàng: Bấm giờ bấm một lần là tới, WCA gộp vào Thi đấu.
+- Bấm giờ ở giữa: nút Bấm giờ nổi ở giữa cả trên máy tính lẫn điện thoại.
+- Cột bên trái: máy tính xếp các mục theo chiều dọc, điện thoại mở "Thêm" thành danh sách.
+- Các trang thông tin chuyển vào menu tài khoản; trên điện thoại thông báo mới thu thành một dòng ở đầu "Thêm".

@@ -536,6 +536,10 @@ html[data-kb="open"] [data-kb-hide] {
 @utility pr-navrail {
   padding-right: 7.5rem;
 }
+/* Máy tính lớn ở kiểu "Cột bên trái": cột rộng 14rem. */
+@utility pl-sidenav {
+  padding-left: 15.5rem;
+}
 
 /* ---- Cảm ứng ----
  * Vùng chạm tối thiểu 44px, không trễ khi chạm đúp, không zoom khi nhập chữ trên iOS.

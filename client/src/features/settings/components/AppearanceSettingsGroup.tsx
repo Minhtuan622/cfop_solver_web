@@ -25,15 +25,18 @@ import { SectionCard } from "@/components/ui/StudioUI";
 import { Button } from "@/components/ui/Button";
 import { readExperience, writeExperience, type Experience } from "@/lib/experience";
 import { useState } from "react";
-import { TABLET_NAV_POSITIONS, useNavMode, useTabletNavPosition } from "@/lib/navLayout";
+import { NAV_STYLES, TABLET_NAV_POSITIONS, tabletPlacement, useNavMode, useNavStyle, useTabletNavPosition, type TabletNavPosition } from "@/lib/navLayout";
 
 /** Chỗ đặt navbar; chỉ hiện trên máy tính bảng (máy tính luôn ở trên, điện thoại dùng thanh dưới). */
 function TabletNavPositionSwitch() {
   const { t } = useLanguage();
-  const [position, setPosition] = useTabletNavPosition();
+  const [chosen, setPosition] = useTabletNavPosition();
+  const [navStyle] = useNavStyle();
+  const position = tabletPlacement(navStyle, chosen);
+  const positions: readonly TabletNavPosition[] = navStyle === "side" ? ["left", "right"] : TABLET_NAV_POSITIONS;
   return (
     <div className="flex flex-wrap gap-2" role="group" aria-label={t("nav.position.label")}>
-      {TABLET_NAV_POSITIONS.map(id => (
+      {positions.map(id => (
         <Button
           key={id}
           size="sm"
@@ -42,6 +45,26 @@ function TabletNavPositionSwitch() {
           onClick={() => setPosition(id)}
         >
           {t(`nav.position.${id}`)}
+        </Button>
+      ))}
+    </div>
+  );
+}
+
+function NavStyleSwitch() {
+  const { t } = useLanguage();
+  const [navStyle, setNavStyle] = useNavStyle();
+  return (
+    <div className="flex flex-wrap gap-2" role="group" aria-label={t("nav.style.label")}>
+      {NAV_STYLES.map(id => (
+        <Button
+          key={id}
+          size="sm"
+          variant={navStyle === id ? "selected" : "secondary"}
+          aria-pressed={navStyle === id}
+          onClick={() => setNavStyle(id)}
+        >
+          {t(`nav.style.${id}`)}
         </Button>
       ))}
     </div>
@@ -107,6 +130,7 @@ export function AppearanceSettingsGroup() {
   const { t } = useLanguage();
   const phone = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
   const tablet = useNavMode() === "tablet";
+  const [navStyle, setNavStyle] = useNavStyle();
   const { style } = useTheme();
   const decor = useDecorChoice();
   const region = useRegionChoice();
@@ -121,6 +145,13 @@ export function AppearanceSettingsGroup() {
             <SettingSheetRow label={t("settings.style")} help={t("settings.styleHelp")} value={t(`settings.style.${style}`)}>
               {close => <StylePicker onPick={close} />}
             </SettingSheetRow>
+            <SettingChoiceRow
+              label={t("nav.style.label")}
+              help={t("nav.style.hint")}
+              value={navStyle}
+              options={NAV_STYLES.map(id => ({ value: id, label: t(`nav.style.${id}`) }))}
+              onChange={setNavStyle}
+            />
             <SettingChoiceRow
               label={t("settings.season")}
               help={t("settings.seasonHelp")}
@@ -180,6 +211,9 @@ export function AppearanceSettingsGroup() {
             <SeasonRegionSelect />
           </SettingRow>
         ) : null}
+        <SettingRow label={t("nav.style.label")} help={t("nav.style.hint")}>
+          <NavStyleSwitch />
+        </SettingRow>
         {tablet ? (
           <SettingRow label={t("nav.position.label")} help={t("nav.position.hint")}>
             <TabletNavPositionSwitch />

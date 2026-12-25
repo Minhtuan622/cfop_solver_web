@@ -11,7 +11,7 @@ import { ScrollToTop } from "./components/nav/ScrollToTop";
 import { usePageMeta } from "./lib/pageMeta";
 import { useAnalyticsPageViews } from "./lib/umami";
 import { FeatureUsageTracker } from "@/components/nav/FeatureUsageTracker";
-import { useNavMode, useTabletNavPosition } from "./lib/navLayout";
+import { tabletPlacement, useNavMode, useNavStyle, useTabletNavPosition } from "./lib/navLayout";
 import { cn } from "./lib/utils";
 import { SkeletonCard } from "./components/ui/StudioUI";
 import { AppToaster } from "./components/ui/AppToaster";
@@ -183,11 +183,12 @@ function Router() {
 
 /**
  * Đệm nội dung chừa chỗ cho thanh điều hướng: điện thoại có thanh tab dưới; máy tính bảng đặt navbar
- * ở trên, dưới, trái hoặc phải; máy tính luôn có navbar trên (nằm trong luồng trang nên không cần đệm).
+ * ở trên, dưới, trái hoặc phải; máy tính có navbar trên (nằm trong luồng trang nên không cần đệm), trừ kiểu
+ * "Cột bên trái" thì chừa chỗ cho cột (rộng hơn từ màn xl).
  */
 function contentPadding(mode: ReturnType<typeof useNavMode>, position: ReturnType<typeof useTabletNavPosition>[0]) {
   if (mode === "phone") return "pb-tabbar short:pb-tabbar-short";
-  if (mode === "desktop") return "";
+  if (mode === "desktop") return position === "left" ? "pl-navrail pr-3 xl:pl-sidenav" : "";
   if (position === "bottom") return "pb-navbar-bottom";
   if (position === "left") return "pl-navrail pr-3";
   if (position === "right") return "pr-navrail pl-3";
@@ -200,7 +201,8 @@ function AppShell() {
   useAnalyticsPageViews();
   const mode = useNavMode();
   const [tabletPosition] = useTabletNavPosition();
-  const placement = mode === "tablet" ? tabletPosition : "top";
+  const [navStyle] = useNavStyle();
+  const placement = mode === "tablet" ? tabletPlacement(navStyle, tabletPosition) : mode === "desktop" && navStyle === "side" ? "left" : "top";
   // Không có thanh ngang ở trên (điện thoại, hoặc navbar máy tính bảng ở dưới/cạnh): chừa tai thỏ ở đỉnh.
   const topBar = mode !== "phone" && placement === "top";
   const [path] = useLocation();
@@ -255,9 +257,9 @@ function AppShell() {
           </main>
         </div>
       </div>
-      {mode === "phone" ? <BottomTabBar /> : !topBar ? <AppNav placement={placement} /> : null}
+      {mode === "phone" ? <BottomTabBar /> : !topBar ? <AppNav placement={placement} wide={mode === "desktop"} /> : null}
       {/* Chat nổi kiểu Facebook khi navbar ở trên; điện thoại và navbar dưới/cạnh dùng trang Tin nhắn. */}
-      {topBar ? (
+      {topBar || mode === "desktop" ? (
         <Suspense fallback={null}>
           <ChatDock />
         </Suspense>
