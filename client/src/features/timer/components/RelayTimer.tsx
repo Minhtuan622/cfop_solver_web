@@ -13,7 +13,7 @@ import { pageContainerClass } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { copyText } from "@/lib/copyText";
 import { formatSolveTime } from "@/lib/solveHistory";
-import { generateTimerScramble, timerEventLabel } from "@/lib/timerEvents";
+import { generateTimerScramble, isBlindEvent, timerEventLabel } from "@/lib/timerEvents";
 import { toastWithUndo } from "@/lib/toastWithUndo";
 import { haptic, useWakeLock } from "@/lib/touchFeedback";
 import { cn } from "@/lib/utils";
@@ -27,6 +27,7 @@ import {
   relaySet,
   relayStats,
   relayTime,
+  RELAY_SHORT_NAMES,
   restoreRelayResult,
   setRelayPenalty,
   writePendingRelay,
@@ -39,14 +40,18 @@ import { useTimerShortcuts } from "../lib/timerShortcuts";
 import { useTimerPreferences } from "../lib/useTimerPreferences";
 import { BluetoothTimerBar } from "./BluetoothTimerBar";
 import { BluetoothTimerHero } from "./BluetoothTimerHero";
+import { RelayPicker } from "./RelayPicker";
 import { RelayActions, RelayResultList, relayResultLabel } from "./RelayResults";
-import { TimerModeSelect } from "./TimerModeSelect";
+import { RELAY_OPTION, TimerModeSelect } from "./TimerModeSelect";
 
 /** Bấm giờ relay: một đồng hồ cho cả bộ khối, mỗi khối một scramble. */
 export function RelayTimer({ relayId, onSelect }: { relayId: RelayId; onSelect: (value: string) => void }) {
   const { language, t } = useLanguage();
   const [, navigate] = useLocation();
   const set = relaySet(relayId);
+  const label = set.label || t("timer.relay.custom");
+  // Luật WCA: bịt mắt không có giờ quan sát.
+  const blind = set.events.some(isBlindEvent);
   const preferences = useTimerPreferences();
   const [scrambles, setScrambles] = useState<string[] | null>(() => readPendingRelay(relayId));
   const [failed, setFailed] = useState(false);
@@ -121,7 +126,7 @@ export function RelayTimer({ relayId, onSelect }: { relayId: RelayId; onSelect: 
     const next = addRelayResult(result);
     setResults(next.results);
     if (!next.saved) toast.warning(t("timer.storageBlocked"), { id: "storage-blocked" });
-    else if (beaten) toast.success(t("timer.recordTitle"), { description: `${set.label} · ${formatSolveTime(relayTime(result) ?? 0)}` });
+    else if (beaten) toast.success(t("timer.recordTitle"), { description: `${label} · ${formatSolveTime(relayTime(result) ?? 0)}` });
     void generate();
   };
   const changePenalty = (result: RelayResult, penalty: Exclude<RelayPenalty, "none">) => {
@@ -161,13 +166,12 @@ export function RelayTimer({ relayId, onSelect }: { relayId: RelayId; onSelect: 
               setPuzzle(index);
             }}
           >
-            {/* Gọi ngắn như dân cube (2×2, 3×3) để sáu khối vẫn gọn trên điện thoại. */}
-            {timerEventLabel(item, language).slice(0, 3)}
+            {RELAY_SHORT_NAMES[item]}
           </Button>
         ))}
       </div>
       <p className={scrambleTextClass(preferences.scrambleSize, scramble)} aria-live="polite">
-        {scrambles ? <ScrambleMoves scramble={scramble} /> : failed ? t("timer.scrambleFailed") : t("timer.generating", { event: set.label })}
+        {scrambles ? <ScrambleMoves scramble={scramble} /> : failed ? t("timer.scrambleFailed") : t("timer.generating", { event: label })}
       </p>
     </div>
   );
@@ -185,7 +189,8 @@ export function RelayTimer({ relayId, onSelect }: { relayId: RelayId; onSelect: 
             )}
           >
             <div data-focus-hide className="flex flex-wrap items-center justify-center gap-2">
-              <TimerModeSelect value={relayId} onChange={onSelect} />
+              <TimerModeSelect value={RELAY_OPTION} onChange={onSelect} />
+              <RelayPicker relayId={relayId} onSelect={onSelect} />
               <PageOptions open={optionsOpen} onOpenChange={setOptionsOpen}>
                 <OptionsGroup title={t("timer.options.data")}>
                   <OptionsRow
@@ -264,7 +269,7 @@ export function RelayTimer({ relayId, onSelect }: { relayId: RelayId; onSelect: 
                       if (mode === "running") haptic("start", preferences.haptics);
                       if (mode === "completed") haptic("stop", preferences.haptics);
                     }}
-                    inspectionEnabled={preferences.inspection}
+                    inspectionEnabled={preferences.inspection && !blind}
                     holdMs={preferences.holdMs}
                     soundEnabled={preferences.inspectionSound}
                     voiceEnabled={preferences.inspectionVoice}
@@ -302,7 +307,7 @@ export function RelayTimer({ relayId, onSelect }: { relayId: RelayId; onSelect: 
             </div>
           </section>
         </div>
-        <Sheet open={historyOpen} onOpenChange={setHistoryOpen} title={`${t("timer.relay.history")} · ${set.label}`}>
+        <Sheet open={historyOpen} onOpenChange={setHistoryOpen} title={`${t("timer.relay.history")} · ${label}`}>
           <RelayResultList relayId={relayId} results={setResultsForSet} onPenalty={changePenalty} onDelete={remove} />
         </Sheet>
       </div>

@@ -120,8 +120,8 @@ import { recordMarks } from "@/features/history/lib/recordMarks";
 import { useTimerShortcuts } from "@/features/timer/lib/timerShortcuts";
 import { useTimerPreferences } from "@/features/timer/lib/useTimerPreferences";
 import { RelayTimer } from "@/features/timer/components/RelayTimer";
-import { TimerModeSelect } from "@/features/timer/components/TimerModeSelect";
-import { parseRelayId, RELAY_MODE_KEY } from "@/features/timer/lib/relay";
+import { RELAY_OPTION, TimerModeSelect } from "@/features/timer/components/TimerModeSelect";
+import { parseRelayId, RELAY_LAST_KEY, RELAY_MODE_KEY } from "@/features/timer/lib/relay";
 import { TimerSolveEditDialog } from "@/features/timer/components/TimerSolveEditDialog";
 import { useTimerSolveEditor } from "@/features/timer/lib/useTimerSolveEditor";
 import { scrambleTextClass } from "@/features/timer/lib/scrambleText";
@@ -166,8 +166,10 @@ export default function TimerLab() {
   // Link mở sẵn một scramble (luyện case, thử thách nhóm...) luôn vào bấm giờ từng khối.
   const linked = window.location.pathname.startsWith("/timer") && parseTimerLink(search) !== null;
   const select = (value: string) => {
-    const next = parseRelayId(value);
+    if (value === RELAY_OPTION && relayId) return;
+    const next = parseRelayId(value === RELAY_OPTION ? readStoredValue(RELAY_LAST_KEY) ?? "relay-2-4" : value);
     writeStoredValue(RELAY_MODE_KEY, next ?? "");
+    if (next) writeStoredValue(RELAY_LAST_KEY, next);
     if (!next) writeStoredValue("cfop-timer-event", normalizeTimerEventId(value));
     else if (search) navigate("/timer", { replace: true });
     setRelayId(next);
@@ -1087,7 +1089,7 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
               >
                 <TimerModeSelect
                   value={eventId}
-                  onChange={value => (parseRelayId(value) ? onSelectRelay(value) : selectTimerEvent(value as TimerEventId))}
+                  onChange={value => (value === RELAY_OPTION ? onSelectRelay(value) : selectTimerEvent(value as TimerEventId))}
                   suffix={sessionSelectHidden ? activeSessionName : undefined}
                 />
                 {renderSessionBar("max-sm:hidden short:hidden", false)}

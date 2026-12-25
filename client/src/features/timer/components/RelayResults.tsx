@@ -76,7 +76,7 @@ export function RelayResultList({
     <div className="flex flex-col gap-2 px-2 pb-2">
       <p className="m-0 px-1 text-xs text-muted">{t("timer.relay.note")}</p>
       {results.length === 0 ? (
-        <EmptyState title={t("timer.relay.empty", { set: set.label })} />
+        <EmptyState title={t("timer.relay.empty", { set: set.label || t("timer.relay.custom") })} />
       ) : (
         <ol className="m-0 flex list-none flex-col gap-1 p-0">
           {results.map(result => (
