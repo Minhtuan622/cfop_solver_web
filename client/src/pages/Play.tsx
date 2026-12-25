@@ -109,9 +109,8 @@ export default function PlayPage() {
   const asideBlocks = layoutPrefs.orderedDefs.filter(def => layoutPrefs.isVisible(def.id));
   const narrowScreen = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
   const playContentRef = useRef<HTMLDivElement>(null);
-  // Điện thoại đứng: khối 3D co giãn cho vừa chỗ trống để cả màn không phải cuộn.
-  const phonePortrait = useMediaQuery("(max-width: 639px)");
-  const fittedStage = useFitStage(playContentRef, { enabled: phonePortrait, base: narrowScreen ? 300 : 420, min: 176, max: 360 });
+  // Điện thoại (đứng và ngang): khối 3D co giãn cho vừa chỗ trống trên thanh tab để cả màn không phải cuộn.
+  const fittedStage = useFitStage(playContentRef, { enabled: narrowScreen, base: narrowScreen ? 300 : 420, min: 160, max: 360 });
 
   const commitCube = (prev: string, next: string, token?: string) => {
     prevStateRef.current = prev;
@@ -505,12 +504,12 @@ export default function PlayPage() {
               </>
             ) : (
             <>
-            {/* Máy tính bảng xoay ngang: bàn nút xoay nằm cạnh khối, không phải cuộn xuống mới bấm được. */}
-            <div className="pad:landscape:grid pad:landscape:grid-cols-[minmax(0,1fr)_17rem] pad:landscape:items-center pad:landscape:gap-x-6">
+            {/* Máy tính bảng và điện thoại xoay ngang: bàn nút xoay nằm cạnh khối, không phải cuộn xuống mới bấm được. */}
+            <div className="pad:landscape:grid pad:landscape:grid-cols-[minmax(0,1fr)_17rem] pad:landscape:items-center pad:landscape:gap-x-6 short:grid short:grid-cols-[minmax(0,1fr)_17rem] short:items-center short:gap-x-4">
             <div className="rounded-card bg-surface p-2 sm:p-3">
               <div className="flex items-center gap-3 px-2 pb-2 pt-1">
                 <div className="min-w-0 flex-1">
-                  <h2 className="m-0 font-display text-lg font-bold leading-tight text-ink sm:text-2xl">
+                  <h2 className="m-0 font-display text-lg font-bold leading-tight text-ink sm:text-2xl short:text-lg">
                     {playPuzzleLabel(puzzle)} · {t(mode === "race" ? "play.modeRace" : "play.modeFree")}
                   </h2>
                   <p className="m-0 text-xs font-semibold tabular-nums text-muted">
@@ -524,7 +523,7 @@ export default function PlayPage() {
                       t("play.movesLabel", { count: moveCount })
                     )}
                     {usesLayerSelection(puzzle) ? (
-                      <span className="max-sm:hidden"> · {t("play.layersLabel", { oSl: selection.oSl, oSr: selection.oSr })}</span>
+                      <span className="max-sm:hidden short:hidden"> · {t("play.layersLabel", { oSl: selection.oSl, oSr: selection.oSr })}</span>
                     ) : null}
                   </p>
                 </div>
@@ -548,7 +547,7 @@ export default function PlayPage() {
                 // Chưa bắt đầu lượt có giờ thì khối bị khoá, kéo đâu cũng chỉ xoay góc nhìn.
                 onTurn={mode === "race" && status === "idle" ? undefined : token => dispatchMove(token, false)}
                 stageHeight={fittedStage}
-                fitStage={phonePortrait}
+                fitStage={narrowScreen}
               />
               <PlayCubeOverlay
                 mode={mode}
@@ -590,11 +589,11 @@ export default function PlayPage() {
             ) : (
               <>
                 <p className="mb-0 mt-2 text-center text-xs text-muted coarse:hidden max-sm:hidden">{t("play.freeHint")}</p>
-                <p className="mb-0 mt-2 hidden text-center text-xs text-muted coarse:block max-sm:!hidden">{t("play.freeHintTouch")}</p>
+                <p className="mb-0 mt-2 hidden text-center text-xs text-muted coarse:block max-sm:!hidden short:!hidden">{t("play.freeHintTouch")}</p>
               </>
             )}
 
-            <div className={cn("mt-4 max-sm:mt-3 pad:landscape:col-start-2 pad:landscape:row-span-4 pad:landscape:row-start-1 pad:landscape:mt-0", padOpen ? "" : "lg:hidden pad:!block")}>
+            <div className={cn("mt-4 max-sm:mt-3 pad:landscape:col-start-2 pad:landscape:row-span-4 pad:landscape:row-start-1 pad:landscape:mt-0 short:col-start-2 short:row-span-4 short:row-start-1 short:mt-0", padOpen ? "" : "lg:hidden pad:!block")}>
               <PlayMovePad
                 puzzle={puzzle}
                 onMove={dispatchMove}

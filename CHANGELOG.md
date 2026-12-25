@@ -1185,3 +1185,7 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 ## Thời gian trong danh sách viết gọn (25/12)
 
 - Danh sách lượt giải ở Kết quả và ở Rubik ảo không còn số "00:" đứng đầu: lượt 2,21 giây hiện là "2.21", trên một phút vẫn là "1:05.20".
+
+## Rubik ảo khi cầm ngang điện thoại (25/12)
+
+- Khối co lại cho vừa màn, không còn bị thanh điều hướng cắt ngang; bàn nút xoay nằm bên cạnh khối cả trên điện thoại nhỏ.
