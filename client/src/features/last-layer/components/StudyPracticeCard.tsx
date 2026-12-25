@@ -2,7 +2,8 @@ import { Case3DPreview } from "./Case3DPreview";
 import { CaseStatusBadge, ShowAlgorithmButton } from "@/features/case-study/components/CaseParts";
 import { PreviewViewToggle } from "@/features/puzzle-3d/components/PreviewViewToggle";
 import { GoalDoneNotice } from "@/features/case-study/components/GoalDoneNotice";
-import { useState } from "react";
+import { OpenCasePickerContext } from "@/features/case-study/casePickContext";
+import { useContext, useState } from "react";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { ArrowLeft, Check, Dices, MoreHorizontal } from "@/components/ui/Icon";
 import { SolveTimer, type TimerCompletion } from "@/components/common/SolveTimer";
@@ -69,6 +70,7 @@ export function StudyPracticeCard({
 }: StudyPracticeCardProps) {
   const { t, language } = useLanguage();
   const [view, setView] = useCaseView();
+  const openPicker = useContext(OpenCasePickerContext);
   const gradeRef = useRevealOnMount<HTMLDivElement>(lastElapsed !== null);
   const onModeChange = useStudyShortcuts({ canGrade: lastElapsed !== null, onGrade, onToggleAlgorithm, onChooseNext });
   const cardRef = useRestoreFocus<HTMLElement>(`${activeCase?.id}:${lastElapsed === null}`);
@@ -143,8 +145,15 @@ export function StudyPracticeCard({
             </p>
             <h2 className="text-2xl font-semibold tracking-tight text-ink">{name}</h2>
             <CaseStatsLine record={record} />
-            <div className="mt-1 sm:hidden">
-              <CaseStatusBadge mastered={mastered} soft />
+            <div className="mt-1 flex flex-wrap items-center gap-2">
+              <span className="sm:hidden">
+                <CaseStatusBadge mastered={mastered} soft />
+              </span>
+              {openPicker ? (
+                <Button type="button" variant="soft" size="sm" onClick={openPicker}>
+                  {t("study.pickCase")}
+                </Button>
+              ) : null}
             </div>
           </div>
           <div className="max-sm:hidden">
