@@ -1134,3 +1134,7 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 
 - Relay có thêm BLD 3-5, Mini Guildford, Guildford (mọi nội dung giải tốc độ, gồm cả Clock và FTO) và Tự chọn bộ khối; mỗi bộ có PB, Ao5 riêng.
 - Ô chọn khối ở Bấm giờ xếp thành lưới ba cột, không còn phải cuộn dài; chọn Relay rồi chọn bộ ở ô bên cạnh.
+
+## Ô chọn khối gom theo từng khối (25/12)
+
+- Bấm giờ có hai ô chọn: ô đầu chọn khối, ô bên cạnh chọn kiểu giải (3x3: Thường, OH, BLD, FMC, MBLD; 4x4 và 5x5: Thường, BLD).
