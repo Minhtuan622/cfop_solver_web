@@ -1132,3 +1132,8 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - UL/UR (4b): hình và scramble đặt UL, UR đúng chỗ theo tên case (công thức chỉ đưa hai cạnh xuống đáy chứ chưa giải xong).
 - EO "U-Line": đổi sang công thức đúng case (hai cạnh UL, UR bị lật).
 - Thư viện: ô nhóm Roux hiện hình case thật thay cho hình ba sọc.
+
+## Sửa hai lỗi Sentry (#554, 25/12)
+
+- Trình duyệt tự điền ô tìm kiếm (ví dụ ở trang WCA) không còn gây lỗi ở đồng hồ bấm giờ và trang chơi rubik ảo.
+- Trình duyệt hoặc trình quét từ chối chạy ngầm (service worker) thì web bỏ qua, không còn báo lỗi.

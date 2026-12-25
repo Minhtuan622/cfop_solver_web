@@ -45,7 +45,8 @@ export function normalizePlayKey(event: {
   ctrlKey?: boolean;
   metaKey?: boolean;
 }): string | null {
-  if (event.altKey || event.ctrlKey || event.metaKey) return null;
+  // Trình duyệt tự điền ô nhập bắn "keydown" không có key.
+  if (!event.key || event.altKey || event.ctrlKey || event.metaKey) return null;
   if (event.key === " " || event.key === "Spacebar") return " ";
   if (event.key.length === 1) return event.key.toLowerCase();
   const lower = event.key.toLowerCase();
