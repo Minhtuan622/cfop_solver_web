@@ -1124,3 +1124,11 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 
 - Trang Bấm giờ có thêm Relay 2-4, 2-5, 2-6, 2-7 trong ô chọn khối: một đồng hồ cho cả bộ, mỗi khối một scramble và hình xem trước.
 - Kết quả relay có PB, Ao5, +2, DNF, xoá và xem lại scramble; tính riêng, không lẫn vào PB hay trung bình từng khối. Hiện lưu trên máy đang bấm.
+
+## Ba kiểu thanh điều hướng (25/12)
+
+- Cài đặt, Giao diện có mục Kiểu thanh điều hướng: Gọn gàng (mặc định), Bấm giờ ở giữa, Cột bên trái.
+- Gọn gàng: Bấm giờ bấm một lần là tới, WCA gộp vào Thi đấu.
+- Bấm giờ ở giữa: nút Bấm giờ nổi ở giữa cả trên máy tính lẫn điện thoại.
+- Cột bên trái: máy tính xếp các mục theo chiều dọc, điện thoại mở "Thêm" thành danh sách.
+- Các trang thông tin chuyển vào menu tài khoản; trên điện thoại thông báo mới thu thành một dòng ở đầu "Thêm".
