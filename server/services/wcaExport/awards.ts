@@ -2,7 +2,7 @@ import { EXPORT_EVENT_IDS, type ExportAwardEntry, type ExportAwardFastest, type 
 
 /** Số người đồng hạng tối đa được giữ cho một hạng mục. */
 const TIE_LIMIT = 10;
-/** "Tiến bộ nhất" chỉ xét người đã có average 3x3 dưới 30 giây trước năm đó, để người mới thi lần đầu không lấn át. */
+/** Giải tiến bộ nhất chỉ xét người đã có average 3x3 dưới 30 giây trước năm đó, để người mới thi lần đầu không lấn át. */
 export const IMPROVED_BASELINE_CENTISECONDS = 3000;
 
 export type AwardResultRow = {
