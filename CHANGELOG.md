@@ -1154,3 +1154,7 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Bấm giờ ở giữa: nút Bấm giờ nổi ở giữa cả trên máy tính lẫn điện thoại.
 - Cột bên trái: máy tính xếp các mục theo chiều dọc, điện thoại mở "Thêm" thành danh sách.
 - Các trang thông tin chuyển vào menu tài khoản; trên điện thoại thông báo mới thu thành một dòng ở đầu "Thêm".
+
+## Màn làm theo trên điện thoại (25/12)
+
+- Trang Giải: lời dặn xoay khối trước khi giải bị dãy nước che mất một nửa trên điện thoại. Nay viết gọn "Xoay trước z2 để Cross Trắng xuống dưới", đọc được trọn.
