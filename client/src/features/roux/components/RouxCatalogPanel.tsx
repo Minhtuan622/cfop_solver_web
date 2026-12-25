@@ -26,10 +26,10 @@ export function RouxMark({ className }: { className?: string }) {
   );
 }
 
-function RouxPreview({ algorithm, label }: CatalogExplorerPreviewProps) {
+function RouxPreview({ algorithm, label, caseId }: CatalogExplorerPreviewProps) {
   const mark = <RouxMark className="w-full max-w-none" />;
   return algorithm ? (
-    <RouxTopView algorithm={algorithm} label={label} fallback={mark} />
+    <RouxTopView caseId={caseId ?? label} algorithm={algorithm} label={label} fallback={mark} />
   ) : (
     mark
   );

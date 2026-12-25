@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { topViewCells } from "./topView";
+import { bottomEdges, cmllTopViewCells, topViewCells } from "./topView";
 
 const SOLVED = "UUUUUUUUURRRRRRRRRFFFFFFFFFDDDDDDDDDLLLLLLLLLBBBBBBBBB";
 
@@ -23,5 +23,16 @@ describe("topViewCells", () => {
     const state = [...SOLVED];
     state[0] = "F";
     expect(topViewCells(state.join("")).find(cell => cell.x === 1 && cell.y === 1)?.letter).toBe("F");
+  });
+
+  it("CMLL chỉ tô 4 góc và tâm, cạnh để trống", () => {
+    const blank = cmllTopViewCells(SOLVED).filter(cell => cell.letter === "");
+    expect(blank.map(cell => `${cell.x},${cell.y}`).sort()).toEqual(
+      ["0,2", "1,2", "2,0", "2,1", "2,3", "2,4", "3,2", "4,2"]
+    );
+  });
+
+  it("LSE có thêm hai cạnh dưới đáy DB và DF", () => {
+    expect(bottomEdges(SOLVED)).toEqual({ db: { bottom: "D", side: "B" }, df: { bottom: "D", side: "F" } });
   });
 });

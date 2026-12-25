@@ -1,3 +1,5 @@
+import { invertAlgorithm } from "@/lib/fastCube";
+
 export type RouxFamily = "cmll" | "lse";
 
 export type RouxCaseRow = {
@@ -8,6 +10,8 @@ export type RouxCaseRow = {
   /** Tên tiếng Anh, chỉ có khi tên gốc là tiếng Việt. */
   nameEn?: string;
   algorithm: string;
+  /** Trạng thái có được sau công thức, khi công thức chỉ là một bước chứ chưa giải xong (4b). */
+  after?: string;
 };
 
 const cmll = (group: string, name: string, algorithm: string): RouxCaseRow => ({
@@ -63,28 +67,32 @@ export const CMLL_CASES_SOURCE: readonly RouxCaseRow[] = [
   cmll("L", "Adj Column", "R U2 R2 F R F' R U2 R'"),
 ];
 
-const lse = (group: string, name: string, algorithm: string, nameEn?: string): RouxCaseRow => ({
+const lse = (group: string, name: string, algorithm: string, nameEn?: string, after?: string): RouxCaseRow => ({
   id: `LSE-${group}-${name}`.replace(/[\s/\\()+]+/g, "-").replace(/-+$/g, ""),
   family: "lse",
   group,
   name: `LSE ${group} · ${name}`,
   ...(nameEn ? { nameEn: `LSE ${group} · ${nameEn}` } : {}),
   algorithm,
+  ...(after ? { after } : {}),
 });
+
+/** Cuối 4b: UL và UR nằm ở DF, DB, chỉ còn M2 và chỉnh U. */
+const UL_UR_ON_BOTTOM = "U' M2";
 
 export const LSE_CASES_SOURCE: readonly RouxCaseRow[] = [
   lse("EO", "D-Line", "M' U M' U' M U M"),
   lse("EO", "1+1 B", "M' U' M' U2 M U M'"),
   lse("EO", "V", "M' U M' U2 M' U M'"),
   lse("EO", "V + D-Line", "M2 U' M' U M'"),
-  lse("EO", "U-Line", "M' U M' U' M' U M'"),
+  lse("EO", "U-Line", "(U M U' M') (U M U' M')"),
   lse("EO", "U+D Line", "M' U2 M' U2 M U M"),
   lse("EO", "F Arrow", "M' U M'"),
   lse("EO", "Cross", "M' U2 M' U2 M' U M'"),
   lse("EO", "6 Flip", "M' U M' U M U M U2 M' U M'"),
-  lse("ULUR", "Đưa một cạnh xuống D", "M2", "Bring an edge to D"),
-  lse("ULUR", "UL/UR chéo (DF và UB)", "M' U2 M'", "UL/UR opposite (DF and UB)"),
-  lse("ULUR", "UL/UR chéo (DB và UF)", "M' U2 M", "UL/UR opposite (DB and UF)"),
+  lse("ULUR", "Đưa một cạnh xuống D", "M2", "Bring an edge to D", UL_UR_ON_BOTTOM),
+  lse("ULUR", "UL/UR chéo (DF và UB)", "M' U2 M'", "UL/UR opposite (DF and UB)", UL_UR_ON_BOTTOM),
+  lse("ULUR", "UL/UR chéo (DB và UF)", "M' U2 M", "UL/UR opposite (DB and UF)", UL_UR_ON_BOTTOM),
   lse("L4E", "Vòng 3 thuận", "U2 M' U2 M", "3-cycle clockwise"),
   lse("L4E", "Vòng 3 nghịch", "M' U2 M U2", "3-cycle anticlockwise"),
   lse("L4E", "H", "M2 U2 M2 U2"),
@@ -103,3 +111,12 @@ export const ROUX_COUNTS = {
   lse: LSE_CASES_SOURCE.length,
   all: CMLL_CASES_SOURCE.length + LSE_CASES_SOURCE.length,
 } as const;
+
+const CASE_BY_ID = new Map([...CMLL_CASES_SOURCE, ...LSE_CASES_SOURCE].map(row => [row.id, row]));
+
+export const rouxFamilyOf = (caseId: string): RouxFamily | undefined => CASE_BY_ID.get(caseId)?.family;
+
+/** Scramble dựng ra đúng case từ khối đã giải; hình xem trước và khối 3D cùng dùng. */
+export function rouxSetup(caseId: string, algorithm: string): string {
+  return [CASE_BY_ID.get(caseId)?.after, invertAlgorithm(algorithm)].filter(Boolean).join(" ");
+}

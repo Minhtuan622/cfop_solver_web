@@ -1124,3 +1124,10 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 
 - Trang Bấm giờ có thêm Relay 2-4, 2-5, 2-6, 2-7 trong ô chọn khối: một đồng hồ cho cả bộ, mỗi khối một scramble và hình xem trước.
 - Kết quả relay có PB, Ao5, +2, DNF, xoá và xem lại scramble; tính riêng, không lẫn vào PB hay trung bình từng khối. Hiện lưu trên máy đang bấm.
+
+## Hình xem trước case Roux (25/12)
+
+- CMLL: hình chỉ tô 4 góc và tâm, các cạnh để xám vì CMLL không quan tâm tới chúng.
+- LSE: hình có thêm cột hai cạnh dưới đáy (DB, DF), nên các case như D-Line không còn nhìn y như đã giải.
+- UL/UR (4b): hình và scramble đặt UL, UR đúng chỗ theo tên case (công thức chỉ đưa hai cạnh xuống đáy chứ chưa giải xong).
+- EO "U-Line": đổi sang công thức đúng case (hai cạnh UL, UR bị lật).

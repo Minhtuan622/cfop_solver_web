@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { CMLL_CASES_SOURCE, LSE_CASES_SOURCE, ROUX_COUNTS } from "./rouxData";
+import { stateFromScramble } from "@/lib/fastCube";
+import { CMLL_CASES_SOURCE, LSE_CASES_SOURCE, ROUX_COUNTS, rouxSetup } from "./rouxData";
 
 type PatternData = Record<string, { pieces: number[]; orientation: number[] }>;
 
@@ -74,4 +75,39 @@ describe("danh mục Roux", () => {
       }
     }
   );
+
+  // Sáu cạnh LSE: [sticker mặt U/D, sticker mặt bên].
+  const LSE_SLOTS = { UF: [7, 19], UB: [1, 46], UL: [3, 37], UR: [5, 10], DF: [28, 25], DB: [34, 52] } as const;
+  const caseOf = (group: string, name: string) => {
+    const row = LSE_CASES_SOURCE.find(item => item.name === `LSE ${group} · ${name}`)!;
+    return stateFromScramble(rouxSetup(row.id, row.algorithm));
+  };
+
+  it.each([
+    ["D-Line", "DF DB"],
+    ["1+1 B", "UL DB"],
+    ["V", "UB UL"],
+    ["V + D-Line", "UB UL DF DB"],
+    ["U-Line", "UL UR"],
+    ["U+D Line", "UL UR DF DB"],
+    ["F Arrow", "UF UL UR DF"],
+    ["Cross", "UF UB UL UR"],
+    ["6 Flip", "UF UB UL UR DF DB"],
+  ])("EO %s: hình có đúng các cạnh lật theo tên", (name, expected) => {
+    const state = caseOf("EO", name);
+    const bad = Object.entries(LSE_SLOTS).filter(([, [face]]) => !"UD".includes(state[face]!)).map(([slot]) => slot);
+    expect(bad).toEqual(expected.split(" "));
+  });
+
+  it.each([
+    ["Đưa một cạnh xuống D", "UF UB"],
+    ["UL/UR chéo (DF và UB)", "UB DF"],
+    ["UL/UR chéo (DB và UF)", "UF DB"],
+  ])("%s: hình có UL, UR đúng chỗ", (name, expected) => {
+    const state = caseOf("ULUR", name);
+    const found = Object.entries(LSE_SLOTS)
+      .filter(([, [face, side]]) => state[face] === "U" && "LR".includes(state[side]!))
+      .map(([slot]) => slot);
+    expect(found).toEqual(expected.split(" "));
+  });
 });
