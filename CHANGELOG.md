@@ -1181,3 +1181,15 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Bảng xếp hạng, kỷ lục và đề xáo WCA được cập nhật lại: việc nhập bản export trước đây bị tắt vì thiếu bộ nhớ.
 - Nguyên nhân: các chuỗi được giữ lại kéo theo cả khối văn bản gốc trong bộ nhớ; nay chỉ giữ bản sao nhỏ.
 - Việc nhập chạy trong một luồng riêng có giới hạn bộ nhớ, nên nếu lỗi thì web không sập.
+
+## Màn làm theo trên điện thoại (25/12)
+
+- Trang Giải: lời dặn xoay khối trước khi giải bị dãy nước che mất một nửa trên điện thoại. Nay viết gọn "Xoay trước z2 để Cross Trắng xuống dưới", đọc được trọn.
+
+## Nút đóng thông báo trên điện thoại (25/12)
+
+- Nút đóng của thông báo không còn là vòng tròn to đè lên chữ; dấu × giờ nằm gọn trong thông báo, sát mép phải.
+
+## Thời gian trong danh sách viết gọn (25/12)
+
+- Danh sách lượt giải ở Kết quả và ở Rubik ảo không còn số "00:" đứng đầu: lượt 2,21 giây hiện là "2.21", trên một phút vẫn là "1:05.20".
