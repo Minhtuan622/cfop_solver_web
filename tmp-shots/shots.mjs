@@ -22,6 +22,11 @@ for (const phone of [false, true]) {
   page.on("pageerror", error => report.errors.push(String(error)));
   await go(page, "/awards?tab=wca");
   await page.screenshot({ path: `shots/${name}-wca.jpg`, type: "jpeg", quality: 80, fullPage: true });
+  if (!phone) {
+    await page.getByRole("region", { name: "Đi giải nhiều nhất" }).evaluate(element => element.scrollIntoView({ block: "start" }));
+    await page.waitForTimeout(500);
+    await page.screenshot({ path: `shots/${name}-wca-phia-duoi.jpg`, type: "jpeg", quality: 80 });
+  }
   report[`${name}-overflow`] = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   report.login = await page.evaluate(async () => (await fetch("/api/trpc/cfopAccount.login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ json: { email: "demo+001@cfop-demo.test", password: "DemoPass123!" } }) })).status);
   await go(page, "/awards?tab=vote");
