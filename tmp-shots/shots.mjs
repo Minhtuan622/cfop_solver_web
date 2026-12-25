@@ -1,4 +1,4 @@
-import { chromium, devices } from "playwright";
+import { chromium, devices } from "@playwright/test";
 const URL = "http://127.0.0.1:4173/learn/review?lane=roux";
 const browser = await chromium.launch({ args: ["--use-gl=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
 const errors = [];
