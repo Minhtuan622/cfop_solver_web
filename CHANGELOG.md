@@ -1166,3 +1166,7 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 ## Nút đóng thông báo trên điện thoại (25/12)
 
 - Nút đóng của thông báo không còn là vòng tròn to đè lên chữ; dấu × giờ nằm gọn trong thông báo, sát mép phải.
+
+## Thời gian trong danh sách viết gọn (25/12)
+
+- Danh sách lượt giải ở Kết quả và ở Rubik ảo không còn số "00:" đứng đầu: lượt 2,21 giây hiện là "2.21", trên một phút vẫn là "1:05.20".

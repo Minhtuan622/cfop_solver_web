@@ -6,8 +6,8 @@ import { useMemo } from "react";
 import { Copy, Pencil, Play, Trash2, BarChart3 } from "@/components/ui/Icon";
 import { Button } from "@/components/ui/Button";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { formatSolveResult, type SolveHistoryEntry, type SolvePenalty } from "@/lib/solveHistory";
-import { formatShortSolveTime, formatSeconds } from "@/lib/formatShortSolveTime";
+import { type SolveHistoryEntry, type SolvePenalty } from "@/lib/solveHistory";
+import { formatShortSolveResult, formatShortSolveTime, formatSeconds } from "@/lib/formatShortSolveTime";
 import type { AveragesAt } from "../lib/averagesAt";
 import { normalizeTimerEventId, timerEventLabel } from "@/lib/timerEvents";
 import { cn } from "@/lib/utils";
@@ -91,7 +91,7 @@ export function HistorySolveDetail({
           item.penalty === "DNF" ? "text-danger" : "text-ink"
         )}
       >
-        {formatSolveResult(item)}
+        {formatShortSolveResult(item)}
       </strong>
       {meta.length ? <p className="mb-0 mt-1 text-xs text-muted">{meta.join(" · ")}</p> : null}
       {behindPb === null ? null : (
@@ -145,7 +145,7 @@ export function HistorySolveDetail({
           size="sm"
           icon={<Copy aria-hidden="true" />}
           onClick={() => {
-            const text = [formatSolveResult(item), item.inputKind === "scramble" ? item.input : ""].filter(Boolean).join("  ");
+            const text = [formatShortSolveResult(item), item.inputKind === "scramble" ? item.input : ""].filter(Boolean).join("  ");
             void copyText(text).then(ok => toast(t(ok ? "history.copied" : "history.copyFailed")));
           }}
         >
