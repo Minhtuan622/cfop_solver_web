@@ -1193,3 +1193,7 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 ## Thời gian trong danh sách viết gọn (25/12)
 
 - Danh sách lượt giải ở Kết quả và ở Rubik ảo không còn số "00:" đứng đầu: lượt 2,21 giây hiện là "2.21", trên một phút vẫn là "1:05.20".
+
+## Đợt 243 (25/12)
+
+- Ôn tập: nút "Khối khác" cạnh "Lộ trình của bạn" mở thẳng bảng chọn trường hợp của 2×2, Pyraminx, Skewb và các khối khác, còn 3 thao tác.

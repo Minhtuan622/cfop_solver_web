@@ -112,3 +112,10 @@ test("Lộ trình: bài PLL đầy đủ mở thẳng phần luyện PLL", async
   await expect(page).toHaveURL(/learn\/review\?path=pll/);
   await expect(page.getByRole("button", { name: /PLL/, includeHidden: false }).and(page.locator('[aria-current="step"]'))).toBeVisible();
 });
+
+test("Ôn tập: nút Khối khác mở thẳng bảng chọn trường hợp của khối đó", async ({ page }) => {
+  await page.goto("/learn/review");
+  await page.getByRole("button", { name: "Khối khác" }).click();
+  await page.getByRole("dialog").getByRole("radio", { name: "Pyraminx" }).click();
+  await expect(page.getByRole("dialog", { name: "Chọn trường hợp" })).toBeVisible();
+});
