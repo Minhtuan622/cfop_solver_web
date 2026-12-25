@@ -38,7 +38,7 @@ export function TimerModeSelect({
   const { language, t } = useLanguage();
   const puzzle = value === RELAY_OPTION ? RELAY_OPTION : puzzleOf(value);
   const variants = value === RELAY_OPTION ? undefined : VARIANTS[puzzleOf(value)];
-  const buttonClassName = "whitespace-nowrap [&>span:first-child]:min-w-0 [&>span:first-child]:truncate";
+  const buttonClassName = "whitespace-nowrap max-sm:!gap-1 max-sm:!px-2.5 [&>span:first-child]:min-w-0 [&>span:first-child]:truncate";
   return (
     <>
       <label className={cn("min-w-0 sm:w-40 sm:flex-none", variants || value === RELAY_OPTION ? "flex-none" : "flex-1")}>
