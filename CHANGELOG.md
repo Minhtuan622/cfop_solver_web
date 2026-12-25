@@ -1154,3 +1154,9 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Bấm giờ ở giữa: nút Bấm giờ nổi ở giữa cả trên máy tính lẫn điện thoại.
 - Cột bên trái: máy tính xếp các mục theo chiều dọc, điện thoại mở "Thêm" thành danh sách.
 - Các trang thông tin chuyển vào menu tài khoản; trên điện thoại thông báo mới thu thành một dòng ở đầu "Thêm".
+
+## Nhập dữ liệu WCA chạy được trên máy chủ 1 GB (25/12)
+
+- Bảng xếp hạng, kỷ lục và đề xáo WCA được cập nhật lại: việc nhập bản export trước đây bị tắt vì thiếu bộ nhớ.
+- Nguyên nhân: các chuỗi được giữ lại kéo theo cả khối văn bản gốc trong bộ nhớ; nay chỉ giữ bản sao nhỏ.
+- Việc nhập chạy trong một luồng riêng có giới hạn bộ nhớ, nên nếu lỗi thì web không sập.
