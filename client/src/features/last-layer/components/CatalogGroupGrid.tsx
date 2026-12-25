@@ -39,6 +39,7 @@ export function CatalogGroupGrid({
                   state={entry.previewState}
                   label={entry.name}
                   caseId={entry.items[0]?.id}
+                  algorithm={entry.items[0]?.algorithm}
                   compact
                   family={entry.family}
                 />
