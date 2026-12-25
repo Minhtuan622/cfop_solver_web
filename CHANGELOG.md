@@ -1171,3 +1171,7 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Danh sách "Nhóm của bạn" có nút vào thẳng xếp hạng và thành viên của từng nhóm.
 - Mở Cài đặt từ Bấm giờ trên điện thoại thì cuộn thẳng tới phần Bấm giờ.
 - Đường dẫn Cộng đồng gõ sai hoặc đã cũ được đưa về đúng mục, không còn báo "Không tìm thấy người này".
+
+## Đợt 239 (25/12)
+
+- Bài F2L, OLL và PLL đầy đủ trong Lộ trình có nút "Luyện trong Ôn tập", bấm là mở đúng bộ đó.

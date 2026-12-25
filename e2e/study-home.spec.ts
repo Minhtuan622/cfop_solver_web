@@ -102,3 +102,13 @@ test("bộ nhỏ: bảng chọn hiện thẳng trường hợp, không phải m�
   await picker.getByText("CLL Antisune 3").click();
   await expect(page.getByRole("heading", { name: "CLL Antisune 3" })).toBeVisible();
 });
+
+test("Lộ trình: bài PLL đầy đủ mở thẳng phần luyện PLL", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/learn");
+  await page.getByRole("button", { name: /^Chặng 3/ }).click();
+  await page.getByRole("button", { name: /PLL đầy đủ/ }).click();
+  await page.getByRole("link", { name: "Luyện trong Ôn tập" }).click();
+  await expect(page).toHaveURL(/learn\/review\?path=pll/);
+  await expect(page.getByRole("button", { name: /PLL/, includeHidden: false }).and(page.locator('[aria-current="step"]'))).toBeVisible();
+});
