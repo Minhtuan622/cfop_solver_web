@@ -100,7 +100,7 @@ describe("danh mục Roux", () => {
   });
 
   it.each([
-    ["Đưa một cạnh xuống D", "UF UB"],
+    ["Đưa một cạnh xuống D", "UF UL"],
     ["UL/UR chéo (DF và UB)", "UB DF"],
     ["UL/UR chéo (DB và UF)", "UF DB"],
   ])("%s: hình có UL, UR đúng chỗ", (name, expected) => {
