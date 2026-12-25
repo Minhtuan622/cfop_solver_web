@@ -1173,3 +1173,8 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Bảng xếp hạng, kỷ lục và đề xáo WCA được cập nhật lại: việc nhập bản export trước đây bị tắt vì thiếu bộ nhớ.
 - Nguyên nhân: các chuỗi được giữ lại kéo theo cả khối văn bản gốc trong bộ nhớ; nay chỉ giữ bản sao nhỏ.
 - Việc nhập chạy trong một luồng riêng có giới hạn bộ nhớ, nên nếu lỗi thì web không sập.
+
+## Giải đã xong và xếp hạng WCA (25/12)
+
+- Nút dưới giải đã kết thúc đổi thành "Xem từng vòng trên CFOP Solver" vì không còn gì trực tiếp.
+- Tên dài trong xếp hạng WCA xuống dòng thay vì bị cắt.
