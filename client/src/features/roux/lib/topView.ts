@@ -27,3 +27,18 @@ export function topViewCells(facelets: string): TopViewCell[] {
   );
   return cells;
 }
+
+/** CMLL chỉ nhìn 4 góc: cạnh để trống màu (letter rỗng) cho đỡ rối. */
+export function cmllTopViewCells(facelets: string): TopViewCell[] {
+  // Các ô cạnh là những ô nằm đúng trên một trong hai đường giữa (không tính tâm).
+  return topViewCells(facelets).map(cell => ((cell.x === 2) !== (cell.y === 2) ? { ...cell, letter: "" } : cell));
+}
+
+/** Hai cạnh LSE dưới đáy mà nhìn từ trên không thấy: DB rồi DF, mỗi cạnh gồm sticker đáy và sticker mặt bên. */
+export function bottomEdges(facelets: string) {
+  if (facelets.length !== 54) return null;
+  return {
+    db: { bottom: facelets[34], side: facelets[52] },
+    df: { bottom: facelets[28], side: facelets[25] },
+  };
+}
