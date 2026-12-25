@@ -1208,3 +1208,11 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 
 - Điện thoại và máy tính bảng dọc: mỗi nhóm Cài đặt là một dòng, chạm vào thì mở ra, không phải cuộn dài.
 - Trang chủ: khi không còn cần hỏi trình độ, hai nút "Mình mới chơi" và "Mình muốn nhanh hơn" chuyển vào Tùy chọn.
+
+## Cubing Awards (26/12)
+
+- Trang mới Cubing Awards (menu Thi đấu), mỗi tháng một mùa giải theo giờ Việt Nam.
+- Web tự trao 6 giải: nhanh nhất 3x3, nhanh nhất 3x3 OH, chăm chỉ nhất, tiến bộ nhất, vua phòng thi và bài viết được yêu thích.
+- Cộng đồng bình chọn 3 giải: truyền cảm hứng, hỗ trợ nhiệt tình và tân binh triển vọng; mỗi người một phiếu mỗi hạng mục, số phiếu giữ kín tới hết tháng.
+- Người thắng được ghi ở bảng vinh danh và hiện danh hiệu trên trang cá nhân.
+

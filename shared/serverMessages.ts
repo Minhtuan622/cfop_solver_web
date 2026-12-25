@@ -13,6 +13,9 @@ export const serverMessageKeys: Record<string, string> = {
   "Không tìm thấy.": "common.error.notFound",
   "Chưa xây dựng ứng dụng, chạy pnpm build.": "common.error.appNotBuilt",
 
+  "Tài khoản cần tạo được vài ngày mới bỏ phiếu được.": "awards.error.tooNew",
+  "Giải này chỉ dành cho thành viên mới.": "awards.error.notNewcomer",
+
   "Email này đã có tài khoản CFOP.": "account.error.emailTaken",
   "Không thể xác thực tài khoản Google.": "account.googleError",
   "Không thể xác thực tài khoản Facebook.": "account.facebookError",

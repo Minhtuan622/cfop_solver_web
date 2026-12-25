@@ -783,3 +783,38 @@ export const cfopBackupState = mysqlTable("cfop_backup_state", {
   lastSizeBytes: int("lastSizeBytes"),
   lastError: varchar("lastError", { length: 200 }),
 });
+
+/** Phiếu Cubing Awards: mỗi tài khoản một phiếu cho mỗi hạng mục trong một tháng (giờ Việt Nam), đổi được tới hết tháng. */
+export const cfopAwardVotes = mysqlTable("cfop_award_votes", {
+  month: varchar("month", { length: 7 }).notNull(),
+  category: varchar("category", { length: 16 }).notNull(),
+  voterId: int("voterId").notNull().references(() => cfopAccounts.id, { onDelete: "cascade" }),
+  nomineeId: int("nomineeId").notNull().references(() => cfopAccounts.id, { onDelete: "cascade" }),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+}, (table) => [
+  primaryKey({ columns: [table.month, table.category, table.voterId], name: "cfop_award_votes_pk" }),
+  index("cfop_award_votes_voter_idx").on(table.voterId),
+  index("cfop_award_votes_nominee_idx").on(table.nomineeId),
+]);
+
+/** Tháng đã chốt giải. Có dòng ở đây thì danh sách người thắng của tháng đó không tính lại nữa. */
+export const cfopAwardSeasons = mysqlTable("cfop_award_seasons", {
+  month: varchar("month", { length: 7 }).primaryKey(),
+  closedAt: timestamp("closedAt").defaultNow().notNull(),
+});
+
+/** Người nhận giải của các tháng đã chốt; bằng điểm thì nhiều người cùng nhận. */
+export const cfopAwardWinners = mysqlTable("cfop_award_winners", {
+  id: int("id").autoincrement().primaryKey(),
+  month: varchar("month", { length: 7 }).notNull(),
+  category: varchar("category", { length: 16 }).notNull(),
+  accountId: int("accountId").notNull().references(() => cfopAccounts.id, { onDelete: "cascade" }),
+  // Số liệu đạt giải: mili giây, số ngày, phần vạn tiến bộ, số ván thắng, số cảm xúc hoặc số phiếu tùy hạng mục.
+  value: int("value").notNull(),
+  // Chỉ dùng cho giải bài viết; không khóa ngoại để xóa bài không làm mất giải.
+  postId: int("postId"),
+}, (table) => [
+  uniqueIndex("cfop_award_winners_month_category_account_unique").on(table.month, table.category, table.accountId),
+  index("cfop_award_winners_account_idx").on(table.accountId),
+]);
+

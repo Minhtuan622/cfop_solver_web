@@ -15,6 +15,7 @@ import { groupsRouter } from "./routers/groups";
 import { chatRouter } from "./routers/chat";
 import { notificationsRouter } from "./routers/notifications";
 import { adminRouter } from "./routers/admin";
+import { awardsRouter } from "./routers/awards";
 
 export const appRouter = router({
   cfopAccount: accountRouter,
@@ -33,6 +34,7 @@ export const appRouter = router({
   chat: chatRouter,
   notifications: notificationsRouter,
   admin: adminRouter,
+  awards: awardsRouter,
 });
 
 export type AppRouter = typeof appRouter;

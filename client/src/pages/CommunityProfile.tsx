@@ -7,6 +7,7 @@ import { EmptyState, StatusFeedback, pageContainerClass } from "@/components/ui/
 import { useLanguage } from "@/contexts/LanguageContext";
 import { FeedList, MessageButton, PersonAvatar, ProfileWebStats, RelationshipActions } from "@/features/community";
 import { ProfileIdentity, profileChipClass, WcaPrTiles } from "@/features/profile";
+import { AwardBadges } from "@/features/awards";
 import { errorMessage } from "@/lib/apiError";
 import { requestSignIn } from "@/lib/signInRequest";
 import { useTRPC } from "@/lib/trpc";
@@ -162,6 +163,7 @@ export default function CommunityProfile() {
             </div>
           ) : null}
         </section>
+        {details ? <AwardBadges accountId={person.id} /> : null}
         {details ? <ProfileWebStats accountId={person.id} /> : null}
         {wca.data ? (
           <section aria-labelledby="community-profile-wca" className="mt-4">
