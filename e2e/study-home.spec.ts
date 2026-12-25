@@ -85,3 +85,12 @@ test("Thư viện: luyện một trường hợp ngay từ danh sách", async ({
   await expect(page).toHaveURL(/learn\/review\?.*case=OLL-01/);
   await expect(page.getByRole("heading", { name: /^OLL 1$/ })).toBeVisible();
 });
+
+test("đang luyện vẫn đổi được trường hợp ngay trên thẻ", async ({ page }) => {
+  await page.goto("/learn/review");
+  await page.getByRole("button", { name: "Bắt đầu học" }).click();
+  const card = page.getByRole("region", { name: "Trường hợp đang học" });
+  await card.getByRole("button", { name: "Chọn trường hợp", exact: true }).click();
+  await page.getByRole("dialog").getByRole("button", { name: /^H perm/ }).click();
+  await expect(card.getByRole("heading", { name: /^H perm/ })).toBeVisible();
+});
