@@ -2,13 +2,13 @@ import { ViewPicker, viewGroup } from "@/components/common/ViewPicker";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { useLocation, useRoute } from "wouter";
+import { useLocation, useRoute, useSearch } from "wouter";
 import { canInviteToGroup, canManageGroup } from "@shared/groups";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Dropdown, DropdownItem, MENU_ITEM_CLASS } from "@/components/ui/Dropdown";
-import { BoxArrowRight, Flag, MessageCircle, MoreHorizontal, Pencil, Trash2, UserPlus } from "@/components/ui/Icon";
+import { BoxArrowRight, ChevronRight, Flag, MessageCircle, MoreHorizontal, Pencil, Trash2, UserPlus } from "@/components/ui/Icon";
 import { EmptyState, PendingButton, StatusFeedback, pageContainerClass } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import {
@@ -49,7 +49,9 @@ export default function CommunityGroup() {
   const [, params] = useRoute("/community/g/:groupId");
   const groupId = Number(params?.groupId);
   const valid = Number.isInteger(groupId) && groupId > 0;
-  const [tab, setTab] = useState<GroupTab>("posts");
+  // ?tab=: danh sách nhóm mở thẳng xếp hạng hoặc thành viên.
+  const linkedTab = new URLSearchParams(useSearch()).get("tab");
+  const [tab, setTab] = useState<GroupTab>(() => GROUP_TABS.find(id => id === linkedTab) ?? "posts");
   const [dialog, setDialog] = useState<Dialog>(null);
   const account = useQuery(trpc.cfopAccount.me.queryOptions(undefined, { staleTime: 30_000, retry: false }));
   const group = useQuery(trpc.groups.get.queryOptions({ groupId }, { enabled: valid, retry: false, staleTime: 15_000 }));
@@ -128,9 +130,18 @@ export default function CommunityGroup() {
         <GroupAvatar name={data.name} size="lg" />
         <div className="min-w-0">
           <h1 className="m-0 break-words font-display text-3xl font-bold tracking-tight text-ink sm:text-4xl">{data.name}</h1>
-          <div className="mt-2 flex flex-wrap justify-center gap-1.5">
+          <div className="mt-2 flex flex-wrap items-center justify-center gap-1.5">
             <Badge>{t(data.joinPolicy === "open" ? "groups.policy.open" : "groups.policy.invite")}</Badge>
-            <Badge>{t("groups.members", { count: data.memberCount })}</Badge>
+            {data.canRead ? (
+              <button type="button" onClick={() => setTab("members")} className="rounded-full coarse:min-h-11">
+                <Badge>
+                  {t("groups.members", { count: data.memberCount })}
+                  <ChevronRight aria-hidden="true" />
+                </Badge>
+              </button>
+            ) : (
+              <Badge>{t("groups.members", { count: data.memberCount })}</Badge>
+            )}
             {role ? <Badge tone="primary">{t(`groups.role.${role}`)}</Badge> : null}
           </div>
           {data.description ? <p className="m-0 mx-auto mt-3 max-w-xl whitespace-pre-line text-sm text-muted">{data.description}</p> : null}
