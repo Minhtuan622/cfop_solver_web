@@ -42,7 +42,8 @@ if (typeof window !== "undefined") {
   window.addEventListener(
     "keydown",
     event => {
-      if (event.key === "Tab" || event.key.startsWith("Arrow")) focusByPointer = false;
+      // Trình duyệt tự điền ô nhập bắn "keydown" không có key.
+      if (event.key === "Tab" || event.key?.startsWith("Arrow")) focusByPointer = false;
     },
     true,
   );

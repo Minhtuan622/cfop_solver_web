@@ -35,7 +35,7 @@ export function RelayPicker({ relayId, onSelect }: { relayId: RelayId; onSelect:
           <option value={EDIT_OPTION}>{custom ? t("timer.relay.customEdit") : t("timer.relay.customPick")}</option>
         </Select>
       </label>
-      <Sheet open={open} onOpenChange={setOpen} title={t("timer.relay.customPick")}>
+      <Sheet open={open} onOpenChange={setOpen} title={t("timer.relay.customTitle")}>
         <div className="flex flex-col gap-4 px-2 pb-2">
           <div role="group" aria-label={t("timer.relay.puzzles")} className="grid grid-cols-3 gap-1.5">
             {RELAY_EVENTS.map(id => {
