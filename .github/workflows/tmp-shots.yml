@@ -41,35 +41,20 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm licenses:gen
-      - name: Generate migration
-        run: |
-          pnpm exec drizzle-kit generate --name cubing_awards
-          git config user.name "shots-bot"; git config user.email "shots@users.noreply.github.com"
-          git add drizzle
-          git commit -m "migration" || true
-          git push origin HEAD:tmp/awards-shots
       - name: Database
         run: |
           node scripts/migrate.mjs
-          node scripts/seed-demo.mjs seed --accounts 40 --days 24
-          node tmp-shots/extra.mjs
+          node scripts/seed-demo.mjs seed --accounts 12 --days 6
+          node tmp-shots/seed-wca.mjs
       - name: Shots
         run: |
-          start() { (pnpm dev > "dev-$1.log" 2>&1 &); npx wait-on -t 180000 http://127.0.0.1:3000 || { tail -80 "dev-$1.log"; exit 1; }; }
-          stop() { pkill -f "tsx watch" || true; pkill -f "server/_core/index.ts" || true; sleep 5; }
-          start before
-          PHASE=before node tmp-shots/shots.mjs || { tail -80 dev-before.log; exit 1; }
-          stop
-          export FAKE_NOW=2027-01-03T05:00:00Z NODE_OPTIONS="--import $PWD/tmp-shots/shift.mjs"
-          start voting
-          unset NODE_OPTIONS
-          node tmp-shots/votes.mjs
-          PHASE=voting node tmp-shots/shots.mjs || { tail -80 dev-voting.log; exit 1; }
-          stop
+          (pnpm dev > dev.log 2>&1 &)
+          npx wait-on -t 180000 http://127.0.0.1:3000 || { tail -80 dev.log; exit 1; }
+          node tmp-shots/shots.mjs || { tail -80 dev.log; exit 1; }
       - name: Commit shots
         if: always()
         run: |
           git config user.name "shots-bot"; git config user.email "shots@users.noreply.github.com"
-          mkdir -p shots; tail -100 dev-before.log > shots/dev-before.log 2>/dev/null || true; tail -100 dev-voting.log > shots/dev-voting.log 2>/dev/null || true
+          mkdir -p shots; tail -100 dev.log > shots/dev.log 2>/dev/null || true
           git add -f shots
           git commit -m "shots" && git push origin HEAD:tmp/awards-shots
