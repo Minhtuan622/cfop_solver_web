@@ -11,6 +11,7 @@ export const timerWords: Dictionary = {
   "timer.relay.set": ["Bộ relay", "Relay set"],
   "timer.relay.custom": ["Tự chọn", "Custom"],
   "timer.relay.customPick": ["Tự chọn…", "Custom…"],
+  "timer.relay.customTitle": ["Chọn khối cho relay", "Pick relay puzzles"],
   "timer.relay.customEdit": ["Đổi khối…", "Change puzzles…"],
   "timer.relay.customUse": ["Dùng bộ {count} khối", "Use these {count} puzzles"],
   "timer.relay.customNeedTwo": ["Chọn ít nhất 2 khối", "Pick at least 2 puzzles"],
