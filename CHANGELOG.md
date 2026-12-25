@@ -1159,6 +1159,10 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Cột bên trái: máy tính xếp các mục theo chiều dọc, điện thoại mở "Thêm" thành danh sách.
 - Các trang thông tin chuyển vào menu tài khoản; trên điện thoại thông báo mới thu thành một dòng ở đầu "Thêm".
 
+## Đợt 235 (25/12)
+
+- Ôn tập: bảng "Chọn trường hợp" của các bộ nhỏ (2×2, Pyraminx, Skewb, Roux, 4×4, 5×5, FTO…) hiện thẳng mọi trường hợp, bớt một lần bấm mở nhóm.
+
 ## Nhắn tin, sửa hồ sơ và xem thành viên nhanh hơn (25/12)
 
 - Danh sách Bạn bè có nút nhắn tin ngay trên từng dòng.
@@ -1167,6 +1171,10 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Danh sách "Nhóm của bạn" có nút vào thẳng xếp hạng và thành viên của từng nhóm.
 - Mở Cài đặt từ Bấm giờ trên điện thoại thì cuộn thẳng tới phần Bấm giờ.
 - Đường dẫn Cộng đồng gõ sai hoặc đã cũ được đưa về đúng mục, không còn báo "Không tìm thấy người này".
+
+## Đợt 239 (25/12)
+
+- Bài F2L, OLL và PLL đầy đủ trong Lộ trình có nút "Luyện trong Ôn tập", bấm là mở đúng bộ đó.
 
 ## Nhập dữ liệu WCA chạy được trên máy chủ 1 GB (25/12)
 

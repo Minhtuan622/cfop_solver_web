@@ -36,6 +36,10 @@ export type StudyHomeProps = {
 export function StudyHome({ onOpenLibrary, onPracticingChange }: StudyHomeProps) {
   const { t } = useLanguage();
   const [stepId, setStepId] = useState<StudyPathStepId>(() => {
+    // Bài học trong Lộ trình mở thẳng bộ của mình bằng `?path=`.
+    const requested = new URLSearchParams(window.location.search).get("path");
+    const fromLesson = STUDY_PATH.find(item => item.family && item.id === requested);
+    if (fromLesson) return fromLesson.id;
     const study = cfopLaneStore.read();
     return startStepId(pathProgress(cfopLaneStore.readMasteredKeys(), study.records));
   });
