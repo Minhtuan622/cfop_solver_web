@@ -1125,6 +1125,11 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Trang Bấm giờ có thêm Relay 2-4, 2-5, 2-6, 2-7 trong ô chọn khối: một đồng hồ cho cả bộ, mỗi khối một scramble và hình xem trước.
 - Kết quả relay có PB, Ao5, +2, DNF, xoá và xem lại scramble; tính riêng, không lẫn vào PB hay trung bình từng khối. Hiện lưu trên máy đang bấm.
 
+## Sửa hai lỗi Sentry (#554, 25/12)
+
+- Trình duyệt tự điền ô tìm kiếm (ví dụ ở trang WCA) không còn gây lỗi ở đồng hồ bấm giờ và trang chơi rubik ảo.
+- Trình duyệt hoặc trình quét từ chối chạy ngầm (service worker) thì web bỏ qua, không còn báo lỗi.
+
 ## Relay đủ nội dung và ô chọn khối gọn hơn (25/12)
 
 - Relay có thêm BLD 3-5, Mini Guildford, Guildford (mọi nội dung giải tốc độ, gồm cả Clock và FTO) và Tự chọn bộ khối; mỗi bộ có PB, Ao5 riêng.
