@@ -1,0 +1,408 @@
+{
+ "errors": [],
+ "may-tinh-login": 200,
+ "may-tinh-current": {
+  "result": {
+   "data": {
+    "json": {
+     "month": "2026-12",
+     "endsAt": 1798736400000,
+     "canVote": "yes",
+     "data": [
+      {
+       "category": "fastest333",
+       "leaders": [
+        {
+         "accountId": 17,
+         "displayName": "Đặng Anh 017",
+         "avatarUrl": "",
+         "value": 7279,
+         "postId": null
+        }
+       ]
+      },
+      {
+       "category": "fastest333oh",
+       "leaders": [
+        {
+         "accountId": 1,
+         "displayName": "Đặng Hưng 001",
+         "avatarUrl": "",
+         "value": 21000,
+         "postId": null
+        }
+       ]
+      },
+      {
+       "category": "diligent",
+       "leaders": [
+        {
+         "accountId": 9,
+         "displayName": "Vũ Thảo 009",
+         "avatarUrl": "",
+         "value": 20,
+         "postId": null
+        },
+        {
+         "accountId": 25,
+         "displayName": "Hoàng Trang 025",
+         "avatarUrl": "",
+         "value": 20,
+         "postId": null
+        }
+       ]
+      },
+      {
+       "category": "improved",
+       "leaders": [
+        {
+         "accountId": 10,
+         "displayName": "Bùi Tuấn 010",
+         "avatarUrl": "",
+         "value": 4869,
+         "postId": null
+        }
+       ]
+      },
+      {
+       "category": "roomWins",
+       "leaders": [
+        {
+         "accountId": 8,
+         "displayName": "Trần Long 008",
+         "avatarUrl": "",
+         "value": 7,
+         "postId": null
+        }
+       ]
+      },
+      {
+       "category": "topPost",
+       "leaders": [
+        {
+         "accountId": 4,
+         "displayName": "Hoàng Trang 004",
+         "avatarUrl": "",
+         "value": 9,
+         "postId": 1
+        }
+       ]
+      }
+     ],
+     "votes": [
+      {
+       "category": "inspire",
+       "nominees": [
+        {
+         "accountId": 3,
+         "displayName": "Lê Lan 003",
+         "avatarUrl": ""
+        },
+        {
+         "accountId": 2,
+         "displayName": "Vũ Yến 002",
+         "avatarUrl": ""
+        }
+       ],
+       "mine": {
+        "accountId": 3,
+        "displayName": "Lê Lan 003",
+        "avatarUrl": ""
+       }
+      },
+      {
+       "category": "helper",
+       "nominees": [
+        {
+         "accountId": 4,
+         "displayName": "Hoàng Trang 004",
+         "avatarUrl": ""
+        },
+        {
+         "accountId": 6,
+         "displayName": "Ngô Mai 006",
+         "avatarUrl": ""
+        }
+       ],
+       "mine": null
+      },
+      {
+       "category": "newcomer",
+       "nominees": [
+        {
+         "accountId": 22,
+         "displayName": "Nguyễn Sơn 022",
+         "avatarUrl": ""
+        },
+        {
+         "accountId": 9,
+         "displayName": "Vũ Thảo 009",
+         "avatarUrl": ""
+        }
+       ],
+       "mine": {
+        "accountId": 22,
+        "displayName": "Nguyễn Sơn 022",
+        "avatarUrl": ""
+       }
+      }
+     ]
+    }
+   }
+  }
+ },
+ "dien-thoai-login": 200,
+ "dien-thoai-current": {
+  "result": {
+   "data": {
+    "json": {
+     "month": "2026-12",
+     "endsAt": 1798736400000,
+     "canVote": "yes",
+     "data": [
+      {
+       "category": "fastest333",
+       "leaders": [
+        {
+         "accountId": 17,
+         "displayName": "Đặng Anh 017",
+         "avatarUrl": "",
+         "value": 7279,
+         "postId": null
+        }
+       ]
+      },
+      {
+       "category": "fastest333oh",
+       "leaders": [
+        {
+         "accountId": 1,
+         "displayName": "Đặng Hưng 001",
+         "avatarUrl": "",
+         "value": 21000,
+         "postId": null
+        }
+       ]
+      },
+      {
+       "category": "diligent",
+       "leaders": [
+        {
+         "accountId": 9,
+         "displayName": "Vũ Thảo 009",
+         "avatarUrl": "",
+         "value": 20,
+         "postId": null
+        },
+        {
+         "accountId": 25,
+         "displayName": "Hoàng Trang 025",
+         "avatarUrl": "",
+         "value": 20,
+         "postId": null
+        }
+       ]
+      },
+      {
+       "category": "improved",
+       "leaders": [
+        {
+         "accountId": 10,
+         "displayName": "Bùi Tuấn 010",
+         "avatarUrl": "",
+         "value": 4869,
+         "postId": null
+        }
+       ]
+      },
+      {
+       "category": "roomWins",
+       "leaders": [
+        {
+         "accountId": 8,
+         "displayName": "Trần Long 008",
+         "avatarUrl": "",
+         "value": 7,
+         "postId": null
+        }
+       ]
+      },
+      {
+       "category": "topPost",
+       "leaders": [
+        {
+         "accountId": 4,
+         "displayName": "Hoàng Trang 004",
+         "avatarUrl": "",
+         "value": 9,
+         "postId": 1
+        }
+       ]
+      }
+     ],
+     "votes": [
+      {
+       "category": "inspire",
+       "nominees": [
+        {
+         "accountId": 3,
+         "displayName": "Lê Lan 003",
+         "avatarUrl": ""
+        },
+        {
+         "accountId": 2,
+         "displayName": "Vũ Yến 002",
+         "avatarUrl": ""
+        }
+       ],
+       "mine": {
+        "accountId": 3,
+        "displayName": "Lê Lan 003",
+        "avatarUrl": ""
+       }
+      },
+      {
+       "category": "helper",
+       "nominees": [
+        {
+         "accountId": 4,
+         "displayName": "Hoàng Trang 004",
+         "avatarUrl": ""
+        },
+        {
+         "accountId": 6,
+         "displayName": "Ngô Mai 006",
+         "avatarUrl": ""
+        }
+       ],
+       "mine": null
+      },
+      {
+       "category": "newcomer",
+       "nominees": [
+        {
+         "accountId": 22,
+         "displayName": "Nguyễn Sơn 022",
+         "avatarUrl": ""
+        },
+        {
+         "accountId": 9,
+         "displayName": "Vũ Thảo 009",
+         "avatarUrl": ""
+        }
+       ],
+       "mine": {
+        "accountId": 22,
+        "displayName": "Nguyễn Sơn 022",
+        "avatarUrl": ""
+       }
+      }
+     ]
+    }
+   }
+  }
+ },
+ "hall": {
+  "result": {
+   "data": {
+    "json": [
+     {
+      "month": "2026-12",
+      "winners": [
+       {
+        "month": "2026-12",
+        "category": "fastest333",
+        "accountId": 17,
+        "value": 7279,
+        "postId": null,
+        "displayName": "Đặng Anh 017",
+        "avatarUrl": ""
+       },
+       {
+        "month": "2026-12",
+        "category": "fastest333oh",
+        "accountId": 1,
+        "value": 21000,
+        "postId": null,
+        "displayName": "Đặng Hưng 001",
+        "avatarUrl": ""
+       },
+       {
+        "month": "2026-12",
+        "category": "diligent",
+        "accountId": 9,
+        "value": 20,
+        "postId": null,
+        "displayName": "Vũ Thảo 009",
+        "avatarUrl": ""
+       },
+       {
+        "month": "2026-12",
+        "category": "diligent",
+        "accountId": 25,
+        "value": 20,
+        "postId": null,
+        "displayName": "Hoàng Trang 025",
+        "avatarUrl": ""
+       },
+       {
+        "month": "2026-12",
+        "category": "improved",
+        "accountId": 10,
+        "value": 4869,
+        "postId": null,
+        "displayName": "Bùi Tuấn 010",
+        "avatarUrl": ""
+       },
+       {
+        "month": "2026-12",
+        "category": "roomWins",
+        "accountId": 8,
+        "value": 7,
+        "postId": null,
+        "displayName": "Trần Long 008",
+        "avatarUrl": ""
+       },
+       {
+        "month": "2026-12",
+        "category": "topPost",
+        "accountId": 4,
+        "value": 9,
+        "postId": 1,
+        "displayName": "Hoàng Trang 004",
+        "avatarUrl": ""
+       },
+       {
+        "month": "2026-12",
+        "category": "inspire",
+        "accountId": 2,
+        "value": 2,
+        "postId": null,
+        "displayName": "Vũ Yến 002",
+        "avatarUrl": ""
+       },
+       {
+        "month": "2026-12",
+        "category": "inspire",
+        "accountId": 3,
+        "value": 2,
+        "postId": null,
+        "displayName": "Lê Lan 003",
+        "avatarUrl": ""
+       },
+       {
+        "month": "2026-12",
+        "category": "helper",
+        "accountId": 4,
+        "value": 2,
+        "postId": null,
+        "displayName": "Hoàng Trang 004",
+        "avatarUrl": ""
+       }
+      ]
+     }
+    ]
+   }
+  }
+ }
+}
