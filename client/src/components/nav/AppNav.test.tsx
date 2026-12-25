@@ -107,7 +107,8 @@ describe("AppNav", () => {
     for (const [name, href] of [["Trang chủ", "/"], ["Bấm giờ", "/timer"], ["Kết quả", "/history"]] as const) {
       expect(screen.getByRole("link", { name }).getAttribute("href")).toBe(href);
     }
-    for (const group of [/Học/, /Thi đấu/, /Cộng đồng/, /WCA/, /Công cụ/, /Góc vui/]) {
+    // Tên chính xác: chuông thông báo cũng có chữ WCA.
+    for (const group of ["Học", "Thi đấu", "Cộng đồng", "WCA", "Công cụ", "Góc vui"]) {
       expect(screen.getByRole("button", { name: group })).toBeTruthy();
     }
   });
