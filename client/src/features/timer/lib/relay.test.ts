@@ -2,6 +2,9 @@
 import { afterEach, describe, expect, it } from "vitest";
 import {
   addRelayResult,
+  customRelayId,
+  relaySet,
+  RELAY_SETS,
   deleteRelayResult,
   isRelayRecord,
   parseRelayId,
@@ -64,6 +67,21 @@ describe("relay", () => {
     expect(readRelayResults()).toHaveLength(1);
     expect(parseRelayId("333")).toBeNull();
     expect(parseRelayId("relay-2-7")).toBe("relay-2-7");
+  });
+
+  it("builds custom sets in a fixed order with at least two puzzles", () => {
+    // FMC không ghép được nên chỉ còn một khối: chưa thành bộ.
+    expect(customRelayId(["pyram", "333fm"])).toBeNull();
+    expect(customRelayId(["pyram", "222"])).toBe("relay-custom:222,pyram");
+    expect(parseRelayId("relay-custom:222,pyram")).toBe("relay-custom:222,pyram");
+    expect(parseRelayId("relay-custom:pyram,222")).toBeNull();
+    expect(parseRelayId("relay-custom:222")).toBeNull();
+    expect(relaySet("relay-custom:222,pyram").events).toEqual(["222", "pyram"]);
+  });
+
+  it("offers every WCA speedsolving event in Guildford", () => {
+    const guildford = RELAY_SETS.find(set => set.id === "relay-guildford");
+    expect(guildford?.events).toHaveLength(13);
   });
 
   it("keeps the pending scrambles only for the same set", () => {
