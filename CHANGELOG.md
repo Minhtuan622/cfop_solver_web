@@ -1162,3 +1162,4 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Bấm vào số thành viên ở trang nhóm là mở danh sách thành viên.
 - Danh sách "Nhóm của bạn" có nút vào thẳng xếp hạng và thành viên của từng nhóm.
 - Mở Cài đặt từ Bấm giờ trên điện thoại thì cuộn thẳng tới phần Bấm giờ.
+- Đường dẫn Cộng đồng gõ sai hoặc đã cũ được đưa về đúng mục, không còn báo "Không tìm thấy người này".
