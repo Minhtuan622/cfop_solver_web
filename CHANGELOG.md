@@ -1162,3 +1162,7 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 ## Màn làm theo trên điện thoại (25/12)
 
 - Trang Giải: lời dặn xoay khối trước khi giải bị dãy nước che mất một nửa trên điện thoại. Nay viết gọn "Xoay trước z2 để Cross Trắng xuống dưới", đọc được trọn.
+
+## Nút đóng thông báo trên điện thoại (25/12)
+
+- Nút đóng của thông báo không còn là vòng tròn to đè lên chữ; dấu × giờ nằm gọn trong thông báo, sát mép phải.
