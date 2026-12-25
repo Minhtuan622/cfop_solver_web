@@ -130,9 +130,11 @@ function HorizontalNav({ bottom, path, navStyle }: { bottom: boolean; path: stri
   );
 }
 
-const railItemClass = (active: boolean, wide: boolean, highlight = false) =>
+/** `dense`: kiểu "Cột bên trái" nhiều mục hơn nên ô thấp lại, để không phải cuộn trên màn cao 768px. */
+const railItemClass = (active: boolean, wide: boolean, dense: boolean, highlight = false) =>
   cn(
     "flex h-[4.5rem] w-full shrink-0 flex-col items-center justify-center gap-1.5 rounded-2xl px-1 text-center text-xs font-semibold leading-tight transition-colors",
+    dense && "h-14 gap-1",
     wide && "xl:h-11 xl:flex-row xl:justify-start xl:gap-3 xl:px-3 xl:text-left xl:text-sm",
     highlight
       ? "bg-primary text-on-primary"
@@ -148,6 +150,7 @@ function VerticalNav({ side, path, navStyle, wide }: { side: "left" | "right"; p
   const homeActive = HOME.active(path);
   const HomeIcon = HOME.icon;
   const labelClass = "max-w-full truncate";
+  const dense = navStyle === "side";
   return (
     <nav
       data-focus-hide
@@ -159,7 +162,7 @@ function VerticalNav({ side, path, navStyle, wide }: { side: "left" | "right"; p
         side === "left" ? "left-3" : "right-3"
       )}
     >
-      <Link href={HOME.href} aria-current={homeActive ? "page" : undefined} className={railItemClass(homeActive, wide)}>
+      <Link href={HOME.href} aria-current={homeActive ? "page" : undefined} className={railItemClass(homeActive, wide, dense)}>
         <HomeIcon aria-hidden="true" className="text-[1.375rem]" />
         <span className={labelClass}>{t(HOME.labelKey)}</span>
       </Link>
@@ -173,7 +176,7 @@ function VerticalNav({ side, path, navStyle, wide }: { side: "left" | "right"; p
               key={group.id}
               href={item.href}
               aria-current={active ? "page" : undefined}
-              className={railItemClass(active, wide, group.highlight)}
+              className={railItemClass(active, wide, dense, group.highlight)}
             >
               <Icon aria-hidden="true" className="text-[1.375rem]" />
               <span className={labelClass}>{t(group.labelKey)}</span>
@@ -197,7 +200,7 @@ function VerticalNav({ side, path, navStyle, wide }: { side: "left" | "right"; p
             showChevron={false}
             className="w-full shrink-0"
             buttonClassName={cn(
-              railItemClass(active, wide),
+              railItemClass(active, wide, dense),
               "!rounded-2xl !px-1 !py-0",
               wide && "xl:!justify-start xl:!px-3",
               active && "cfop-nav-active !bg-ink !text-canvas"
