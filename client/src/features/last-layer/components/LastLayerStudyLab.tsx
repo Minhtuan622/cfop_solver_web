@@ -45,6 +45,7 @@ import {
   type StudyState,
 } from "@/features/last-layer";
 import { StudyCasePanel } from "./StudyCasePanel";
+import { AutoPickContext } from "@/features/case-study/casePickContext";
 import { useCasePicker } from "@/features/case-study/useCasePicker";
 import { LastLayerExplorer } from "./LastLayerExplorer";
 import { nextIntervalLabel, restoreGrade, useGradeUndoToast } from "@/features/case-study/gradeSupport";
@@ -459,6 +460,7 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
     />
   );
 
+  const autoPickRef = useRef(false);
   // Màn hẹp đang luyện: chỉ còn thẻ luyện, "Thoát" đưa đầu trang trở lại.
   const [practicing, setPracticing] = useState(false);
   const focused = !wide && studyView === "train" && practicing;
@@ -484,7 +486,15 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
       {wide ? null : backupInput}
       {studyView === "train" ? (
         <div className={focused ? undefined : "mt-6"}>
-          <StudyHome onOpenLibrary={() => setStudyView("library")} onPracticingChange={setPracticing} />
+          <StudyHome
+            onOpenLibrary={() => setStudyView("library")}
+            onPickOtherLane={lane => {
+              autoPickRef.current = true;
+              setStudyView("library");
+              setStudyLane(lane);
+            }}
+            onPracticingChange={setPracticing}
+          />
         </div>
       ) : (
         <>
@@ -662,7 +672,7 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
         ) : null}
         <div className="min-w-0 desk:min-h-0 desk:overflow-y-auto desk:pb-4 desk:scroll-hidden">
           <ToolbarSetContext.Provider value={wide ? null : setSetGroup}>
-            {body}
+            <AutoPickContext.Provider value={autoPickRef}>{body}</AutoPickContext.Provider>
           </ToolbarSetContext.Provider>
         </div>
       </div>

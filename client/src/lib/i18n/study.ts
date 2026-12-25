@@ -85,6 +85,7 @@ export const studyWords: Dictionary = {
   "study.pickCase": ["Chọn trường hợp", "Pick a case"],
   "study.picker.title": ["Chọn trường hợp {set} để luyện", "Pick a {set} case to practise"],
   "study.picker.random": ["Ngẫu nhiên", "Random"],
+  "study.path.otherPuzzle": ["Khối khác", "Other puzzles"],
   "study.path.title": ["Lộ trình của bạn", "Your path"],
   "study.path.hint": ["Học theo thứ tự này thì dễ nhất", "Easiest in this order"],
   "study.path.label": ["Lộ trình học", "Learning path"],

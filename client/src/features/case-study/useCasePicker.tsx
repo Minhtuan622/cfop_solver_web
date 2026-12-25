@@ -1,12 +1,16 @@
-import { useState, type ReactNode } from "react";
+import { useContext, useEffect, useState, type ReactNode } from "react";
 import { Sheet } from "@/components/ui/Sheet";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { OpenCasePickerContext, PickingCaseContext } from "./casePickContext";
+import { AutoPickContext, OpenCasePickerContext, PickingCaseContext } from "./casePickContext";
 
 /** Bảng chọn trường hợp mở từ thẻ luyện: bọc thẻ bằng `withPicker` để nút hiện ra, đặt `sheet` cạnh đó. */
 export function useCasePicker(catalog: ReactNode) {
   const { t } = useLanguage();
-  const [picking, setPicking] = useState(false);
+  const autoPick = useContext(AutoPickContext);
+  const [picking, setPicking] = useState(() => autoPick.current);
+  useEffect(() => {
+    autoPick.current = false;
+  }, [autoPick]);
   return {
     picking,
     withPicker: (casePanel: ReactNode) => (

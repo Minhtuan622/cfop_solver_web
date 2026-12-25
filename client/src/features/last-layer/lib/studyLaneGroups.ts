@@ -58,6 +58,11 @@ export const STUDY_LANE_GROUPS: readonly StudyLaneGroup[] = [
   { id: "fto", labelKey: "study.groupFto", lanes: ["l3t", "l3t2"] },
 ];
 
+/** Tên hiện cho người dùng của một bộ: nhóm có nhiều bộ thì kèm tên bộ. */
+export function laneName(group: StudyLaneGroup, lane: StudyLane, t: (key: string) => string) {
+  return group.lanes.length > 1 ? `${t(group.labelKey)} · ${t(STUDY_LANE_LABEL_KEYS[lane])}` : t(group.labelKey);
+}
+
 export function groupOfLane(lane: StudyLane): StudyLaneGroup {
   return STUDY_LANE_GROUPS.find(group => group.lanes.includes(lane))!;
 }

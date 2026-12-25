@@ -9,7 +9,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import type { LaneProgressMap } from "../lib/studyLaneProgress";
 import {
   STUDY_LANE_GROUPS,
-  STUDY_LANE_LABEL_KEYS,
+  laneName,
   groupOfLane,
   groupProgress,
   type StudyLane,
@@ -90,8 +90,7 @@ export function StudyToolbar({
       STUDY_LANE_GROUPS.flatMap(group => {
         const known = groupProgress(group, progress, live);
         return group.lanes.map(id => {
-          const name =
-            group.lanes.length > 1 ? `${t(group.labelKey)} · ${t(STUDY_LANE_LABEL_KEYS[id])}` : t(group.labelKey);
+          const name = laneName(group, id, t);
           return {
             value: id as string,
             label: known && group.lanes.length === 1 ? `${name} · ${known.mastered}/${known.total}` : name,

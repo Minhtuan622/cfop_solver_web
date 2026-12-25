@@ -24,16 +24,21 @@ import { CaseDiagramImage } from "./CaseDiagramImage";
 import { CasePickerSheet } from "./CasePickerSheet";
 import { OpenCasePickerContext } from "@/features/case-study/casePickContext";
 import { StudyPracticeCard } from "./StudyPracticeCard";
+import { Sheet } from "@/components/ui/Sheet";
+import { OptionsChoices } from "@/components/common/OptionsSheet";
+import { STUDY_LANE_GROUPS, laneName, type StudyLane } from "../lib/studyLaneGroups";
 import { Badge } from "@/components/ui/Badge";
 
 export type StudyHomeProps = {
   /** Báo khi vào hay thoát buổi luyện, để màn hẹp giấu đầu trang. */
   onPracticingChange?: (practicing: boolean) => void;
   onOpenLibrary: () => void;
+  /** Chọn bộ của khối khác: mở bộ đó cùng bảng chọn trường hợp. */
+  onPickOtherLane: (lane: StudyLane) => void;
 };
 
 /** Phần Luyện của trang Học thêm: một việc tiếp theo, một nút, kèm lộ trình PLL → OLL → F2L. */
-export function StudyHome({ onOpenLibrary, onPracticingChange }: StudyHomeProps) {
+export function StudyHome({ onOpenLibrary, onPickOtherLane, onPracticingChange }: StudyHomeProps) {
   const { t } = useLanguage();
   const [stepId, setStepId] = useState<StudyPathStepId>(() => {
     // Bài học trong Lộ trình mở thẳng bộ của mình bằng `?path=`.
@@ -60,6 +65,7 @@ export function StudyHome({ onOpenLibrary, onPracticingChange }: StudyHomeProps)
         onPickedUsed={() => setPicked(null)}
         onChooseCase={setPickingId}
         onOpenLibrary={onOpenLibrary}
+        onPickOtherLane={onPickOtherLane}
         onPracticingChange={onPracticingChange}
       />
       <CasePickerSheet
@@ -82,6 +88,7 @@ function StudyStepSession({
   stepId,
   onStepChange,
   onOpenLibrary,
+  onPickOtherLane,
   onPracticingChange,
   summary,
   onSummary,
@@ -99,6 +106,7 @@ function StudyStepSession({
   onSummary: (summary: SessionSummary | null) => void;
 }) {
   const { t } = useLanguage();
+  const [otherOpen, setOtherOpen] = useState(false);
   const step = STUDY_PATH.find(item => item.id === stepId)!;
   const catalog = useMemo(() => stepCases(stepId), [stepId]);
   const lane = useCaseStudyLane({
@@ -317,7 +325,24 @@ function StudyStepSession({
         <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2 max-sm:mb-2 sm:mb-4">
           <h2 className="text-lg font-semibold tracking-tight text-ink">{t("study.path.title")}</h2>
           <p className="text-sm text-muted max-sm:hidden">{t("study.path.hint")}</p>
+          <Button type="button" variant="soft" size="sm" className="self-center" onClick={() => setOtherOpen(true)}>
+            {t("study.path.otherPuzzle")}
+          </Button>
         </div>
+        <Sheet open={otherOpen} onOpenChange={setOtherOpen} title={t("study.path.otherPuzzle")} quietOpen>
+          <OptionsChoices<string>
+            title={t("study.groupLabel")}
+            value=""
+            columns={2}
+            options={STUDY_LANE_GROUPS.filter(group => group.id !== "333").flatMap(group =>
+              group.lanes.map(id => ({ value: id as string, label: laneName(group, id, t) }))
+            )}
+            onChange={id => {
+              setOtherOpen(false);
+              onPickOtherLane(id as StudyLane);
+            }}
+          />
+        </Sheet>
         <ol className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,9rem),1fr))] gap-2 sm:gap-3 lg:grid-cols-2">
           {STUDY_PATH.map((item, index) => {
             const info = progress.find(entry => entry.id === item.id)!;
