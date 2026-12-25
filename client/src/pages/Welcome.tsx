@@ -24,6 +24,7 @@ import {
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { Button } from "@/components/ui/Button";
 import { PageOptions, type PageLayoutOptions } from "@/components/common/PageOptions";
+import { OptionsChoices } from "@/components/common/OptionsSheet";
 import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
 import { CubeFaceNav, type CubeFaceTile } from "@/components/common/CubeFaceNav";
 import { pageContainerClass } from "@/components/ui/StudioLayout";
@@ -197,6 +198,8 @@ export default function Welcome() {
     { label: t("welcome.stat.today"), value: stats.goal ? `${stats.today}/${stats.goal}` : stats.today ? String(stats.today) : null },
   ].filter((item): item is { label: string; value: string } => item.value !== null);
 
+  // Hỏi "đang ở đâu" chỉ cần cho người chưa chọn và chưa dùng gì; sau đó câu trả lời đổi được trong nút Tùy chọn.
+  const askExperience = !experience && stats.count < 5 && learn.done === 0;
   const welcomeLayout: PageLayoutOptions = {
     title: t("welcome.layout.title"),
     preset: layoutPrefs.layout.preset,
@@ -214,6 +217,23 @@ export default function Welcome() {
     custom: layoutPrefs.custom,
     device: layoutPrefs.device,
   };
+  // Không còn câu hỏi thì nút Tùy chọn đứng cạnh các con số, không chiếm riêng một hàng.
+  const optionsInStats = !askExperience && showStats && statItems.length > 0;
+  const options = (
+    <PageOptions layout={welcomeLayout} className={optionsInStats ? "shrink-0" : "ml-auto sm:ml-0"}>
+      {askExperience ? undefined : close => (
+        <OptionsChoices
+          title={t("welcome.paths.label")}
+          value={fast ? "fast" : "new"}
+          options={(["new", "fast"] as const).map(id => ({ value: id, label: t(`welcome.path.${id}.short`) }))}
+          onChange={next => {
+            close();
+            choose(next as Experience);
+          }}
+        />
+      )}
+    </PageOptions>
+  );
   return (
     <div
       className={pageContainerClass(
@@ -243,9 +263,10 @@ export default function Welcome() {
           <p className="m-0 mb-1 text-xs font-semibold text-muted lg:landscape:mt-8 short:mt-4">{timerEventLabel(stats.event, language)}</p>
         ) : null}
         {!showStats ? null : statItems.length ? (
+          <div className="flex max-w-lg items-end gap-4 lg:landscape:mt-8 short:mt-4">
           <dl
             className={cn(
-              "max-w-lg gap-x-4 gap-y-3 lg:landscape:mt-8 short:mt-4 sm:gap-8 sm:portrait:gap-6",
+              "min-w-0 flex-1 gap-x-4 gap-y-3 sm:gap-8 sm:portrait:gap-6",
               // Số dài (thời gian từ 1 phút) thì xếp 2×2 thay vì để một ô rớt xuống một mình.
               statItems.some(item => String(item.value ?? "").length > 7) ? "grid grid-cols-2" : "flex justify-between sm:flex-wrap sm:justify-start"
             )}
@@ -257,6 +278,8 @@ export default function Welcome() {
               </div>
             ))}
           </dl>
+          {optionsInStats ? options : null}
+          </div>
         ) : (
           <div className="max-w-md lg:landscape:mt-8">
             <p className="m-0 text-xs font-semibold text-muted">{t("welcome.phases.title")}</p>
@@ -271,14 +294,16 @@ export default function Welcome() {
           </div>
         )}
 
-        <div className="mt-8 flex flex-wrap items-center gap-2 sm:portrait:mt-4 short:mt-4 max-sm:mt-3 max-sm:flex-nowrap" role="group" aria-label={t("welcome.paths.label")}>
-          {(["new", "fast"] as const).map(id => (
-            <Button key={id} variant={experience === id ? "selected" : "soft"} size="sm" aria-pressed={experience === id} className="min-w-0 shrink !whitespace-normal text-center !leading-tight max-[359px]:!px-2.5" onClick={() => choose(id)}>
+        {optionsInStats ? null : (
+        <div className="mt-8 flex flex-wrap items-center gap-2 sm:portrait:mt-4 short:mt-4 max-sm:mt-3 max-sm:flex-nowrap" role="group" aria-label={askExperience ? t("welcome.paths.label") : undefined}>
+          {askExperience ? (["new", "fast"] as const).map(id => (
+            <Button key={id} variant="soft" size="sm" className="min-w-0 shrink !whitespace-normal text-center !leading-tight max-[359px]:!px-2.5" onClick={() => choose(id)}>
               {t(`welcome.path.${id}.short`)}
             </Button>
-          ))}
-          <PageOptions layout={welcomeLayout} className="max-sm:ml-auto" />
+          )) : null}
+          {options}
         </div>
+        )}
       </section>
     </div>
   );
