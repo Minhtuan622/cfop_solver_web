@@ -70,7 +70,7 @@ function TopList({ scope, eventId, type, query }: { scope: string; eventId: stri
               className={cn("grid grid-cols-[2.75rem_1fr_auto] items-center gap-3 rounded-lg px-3 py-2", MEDAL_ROW[entry.rank] ?? "odd:bg-surface-2/60")}
             >
               <RankMark rank={entry.rank} />
-              <span className="min-w-0 truncate text-sm font-medium">
+              <span className="min-w-0 break-words text-sm font-medium">
                 {rankScope === "world" || rankScope.startsWith("_") ? <span className="mr-1.5" aria-hidden="true">{flagEmoji(entry.countryIso2)}</span> : null}
                 <Person id={entry.personId} name={entry.name} />
               </span>

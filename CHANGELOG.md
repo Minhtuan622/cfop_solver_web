@@ -1174,6 +1174,16 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Nguyên nhân: các chuỗi được giữ lại kéo theo cả khối văn bản gốc trong bộ nhớ; nay chỉ giữ bản sao nhỏ.
 - Việc nhập chạy trong một luồng riêng có giới hạn bộ nhớ, nên nếu lỗi thì web không sập.
 
+## Giải đã xong và xếp hạng WCA (25/12)
+
+- Nút dưới giải đã kết thúc đổi thành "Xem từng vòng trên CFOP Solver" vì không còn gì trực tiếp.
+- Tên dài trong xếp hạng WCA xuống dòng thay vì bị cắt.
+
+## Chữ cái đại diện giống nhau ở mọi nơi (25/12)
+
+- Người chưa có ảnh được vẽ cùng hai chữ cái (từ đầu và từ cuối của tên) ở menu, Hồ sơ, Cộng đồng và Thử thách ngày.
+- Không còn lấy chữ số làm chữ cái đại diện.
+
 ## Cài đặt gập mở và Trang chủ gọn hơn (25/12)
 
 - Điện thoại và máy tính bảng dọc: mỗi nhóm Cài đặt là một dòng, chạm vào thì mở ra, không phải cuộn dài.
