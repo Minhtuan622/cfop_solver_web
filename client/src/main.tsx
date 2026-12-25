@@ -15,6 +15,7 @@ import { installAudioUnlock } from "@/lib/sound";
 import { installStaleBuildReload } from "@/lib/staleBuildReload";
 import { startErrorReports, startWebVitals } from "@/lib/webVitals";
 import { startSentry } from "@/lib/sentry";
+import { registerServiceWorker } from "@/lib/registerServiceWorker";
 import { startUmami } from "@/lib/umami";
 import { createRoot } from "react-dom/client";
 import type { ComponentType, ReactElement } from "react";
@@ -35,6 +36,7 @@ installVirtualKeyboard();
 installAudioUnlock();
 installStaleBuildReload();
 void startSentry().catch(() => undefined);
+if (!import.meta.env.DEV) registerServiceWorker();
 
 window.addEventListener("unhandledrejection", event => {
   const reason = event.reason as

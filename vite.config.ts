@@ -166,7 +166,8 @@ const plugins = [
   cubingWorkerAliasPlugin(),
   VitePWA({
     registerType: "autoUpdate",
-    injectRegister: "auto",
+    // Đăng ký trong client/src/lib/registerServiceWorker.ts để bắt được lỗi khi bị từ chối.
+    injectRegister: false,
     includeAssets: ["icon.svg", "icon-maskable.svg", "apple-touch-icon.png"],
     manifest: {
       name: "CFOP Solver Studio",

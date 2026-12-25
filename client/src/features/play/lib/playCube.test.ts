@@ -28,6 +28,10 @@ describe("normalizePlayKey", () => {
     expect(normalizePlayKey({ key: "Escape" })).toBe("escape");
   });
 
+  it("ignores a keydown without key (browser autofill)", () => {
+    expect(normalizePlayKey({} as { key: string })).toBeNull();
+  });
+
   it("ignores modifier combinations", () => {
     expect(normalizePlayKey({ key: "i", ctrlKey: true })).toBeNull();
     expect(normalizePlayKey({ key: "i", altKey: true })).toBeNull();
