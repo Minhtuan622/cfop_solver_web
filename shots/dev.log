@@ -1,0 +1,9 @@
+
+> cfop_solver_web@1.0.0 dev /home/runner/work/cfop_solver_web/cfop_solver_web
+> node scripts/ensure-solver.mjs && node scripts/run-with-env.mjs development tsx watch server/_core/index.ts
+
+◇ injected env (0) from .env
+◇ injected env (0) from .env.local
+[WcaAlerts] Record and competition alerts enabled.
+Server running on http://localhost:3000/
+[2m6:54:58 AM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [optimizer] scanning dependencies...
