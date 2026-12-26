@@ -12,6 +12,8 @@ import {
   type ExportVnStats,
   type ExportWrStep,
 } from "../../../shared/wcaExport";
+import { currentAwardYear } from "../../../shared/awards";
+import { AWARDS_VERSION, AwardsCollector } from "./awards";
 import { TsvReader, findColumn, requireColumns } from "./tsv";
 
 const EVENTS = new Set<string>(EXPORT_EVENT_IDS);
@@ -54,6 +56,26 @@ export class ExportIngest {
   private readonly scrambleRows = new Map<string, ScrambleRow[]>();
   private filesSeen = new Set<string>();
   private resultsSeen = false;
+  private readonly kept = new Map<string, string>();
+  private readonly awards: AwardsCollector;
+
+  constructor(awardYear: number = currentAwardYear()) {
+    this.awards = new AwardsCollector(awardYear, value => this.keep(value));
+  }
+
+  /**
+   * A standalone copy of a value that outlives its row. A column of 13 characters or more is a V8 slice that keeps the
+   * whole decoded block of the file alive, so storing it as is held most of results.tsv in memory.
+   */
+  private keep(value: string | undefined) {
+    if (!value) return "";
+    let copy = this.kept.get(value);
+    if (copy === undefined) {
+      copy = Buffer.from(value, "utf8").toString("utf8");
+      this.kept.set(copy, copy);
+    }
+    return copy;
+  }
 
   /** Feeds one file of the export; `name` is the entry name inside the zip. */
   fileReader(name: string): TsvReader | null {
@@ -77,22 +99,24 @@ export class ExportIngest {
       return row => {
         if (sub >= 0 && row[sub] !== "1") return;
         const id = row[c.id];
-        if (id) this.persons.set(id, { name: row[c.name] ?? "", country: row[c.country] ?? "" });
+        if (id) this.persons.set(this.keep(id), { name: this.keep(row[c.name]), country: this.keep(row[c.country]) });
       };
     }
     if (kind === "countries") {
       const c = requireColumns(kind, header, { id: ["id"], name: ["name"], iso2: ["iso2"] });
       const continentColumn = findColumn(header, "continent_id");
       return row => {
-        const continent = continentColumn >= 0 ? (row[continentColumn] ?? "") : "";
+        const continent = continentColumn >= 0 ? this.keep(row[continentColumn]) : "";
+        const countryId = this.keep(row[c.id]);
+        const countryName = this.keep(row[c.name]);
         if (continent.startsWith("_")) {
-          this.countryContinent.set(row[c.id] ?? "", continent);
-          this.countryContinent.set(row[c.name] ?? "", continent);
+          this.countryContinent.set(countryId, continent);
+          this.countryContinent.set(countryName, continent);
         }
-        const iso2 = row[c.iso2];
+        const iso2 = this.keep(row[c.iso2]);
         if (iso2) {
-          this.countryIso2.set(row[c.id] ?? "", iso2);
-          this.countryIso2.set(row[c.name] ?? "", iso2);
+          this.countryIso2.set(countryId, iso2);
+          this.countryIso2.set(countryName, iso2);
         }
       };
     }
@@ -100,7 +124,7 @@ export class ExportIngest {
       const c = requireColumns(kind, header, { id: ["id"], year: ["year"], month: ["month"], day: ["day"] });
       const countryColumn = findColumn(header, "country_id", "country_iso2");
       return row => {
-        const id = row[c.id];
+        const id = this.keep(row[c.id]);
         if (id && countryColumn >= 0 && keepsScrambles(row[countryColumn] ?? "")) this.scrambleCompetitions.add(id);
         if (id) this.competitionDate.set(id, `${String(row[c.year]).padStart(4, "0")}-${String(row[c.month]).padStart(2, "0")}-${String(row[c.day]).padStart(2, "0")}`);
       };
@@ -118,7 +142,7 @@ export class ExportIngest {
         const best = toInt(row[c.best]);
         const inContinentTop = continentRank >= 1 && continentRank <= CONTINENT_TOP;
         if (best <= 0 || (worldRank > WORLD_TOP && countryRank > COUNTRY_TOP && !inContinentTop)) return;
-        this.ranks.push({ personId: row[c.person] ?? "", eventId, type, best, worldRank, continentRank, countryRank });
+        this.ranks.push({ personId: this.keep(row[c.person]), eventId: this.keep(eventId), type, best, worldRank, continentRank, countryRank });
       };
     }
     if (kind === "scrambles") {
@@ -139,8 +163,8 @@ export class ExportIngest {
         const scramble = (row[c.scramble] ?? "").replace(/\\n/g, " ").replace(/\s+/g, " ").trim();
         if (!scramble) return;
         const rows = this.scrambleRows.get(competitionId) ?? [];
-        rows.push({ eventId, roundTypeId: row[c.round] ?? "", groupId: row[c.group] ?? "", extra: row[c.extra] === "1" || row[c.extra] === "true", num: toInt(row[c.num]), scramble });
-        this.scrambleRows.set(competitionId, rows);
+        rows.push({ eventId: this.keep(eventId), roundTypeId: this.keep(row[c.round]), groupId: this.keep(row[c.group]), extra: row[c.extra] === "1" || row[c.extra] === "true", num: toInt(row[c.num]), scramble: Buffer.from(scramble, "utf8").toString("utf8") });
+        this.scrambleRows.set(this.keep(competitionId), rows);
       };
     }
     this.resultsSeen = true;
@@ -157,15 +181,33 @@ export class ExportIngest {
     });
     const countryColumn = findColumn(header, "person_country_id", "country_id", "person_country_iso2");
     return row => {
-      const eventId = row[c.event] ?? "";
-      if (!EVENTS.has(eventId)) return;
-      const personId = row[c.person] ?? "";
-      const competitionId = row[c.competition] ?? "";
+      if (!EVENTS.has(row[c.event] ?? "")) return;
       const singleTag = row[c.single] ?? "";
       const averageTag = row[c.averageRecord] ?? "";
+      const holdsRecord = singleTag === "WR" || averageTag === "WR";
+      const vn = countryColumn >= 0 ? isVnCountry(row[countryColumn] ?? "") : isVnCountry(this.persons.get(row[c.person] ?? "")?.country ?? "");
+      const competition = row[c.competition] ?? "";
+      this.awards.add({
+        eventId: row[c.event] ?? "",
+        personId: row[c.person] ?? "",
+        competitionId: competition,
+        // Mã giải WCA kết thúc bằng năm tổ chức, dùng khi competitions.tsv chưa đọc tới.
+        year: toInt(this.competitionDate.get(competition)?.slice(0, 4) ?? competition.slice(-4)),
+        best: toInt(row[c.best]),
+        average: toInt(row[c.average]),
+        singleTag,
+        averageTag,
+        vn,
+        round: row[c.round] ?? "",
+        pos: toInt(row[c.pos]),
+      });
+      // Only rows that are stored get copies; the other millions are dropped here.
+      if (!vn && !holdsRecord) return;
+      const eventId = this.keep(row[c.event]);
+      const personId = this.keep(row[c.person]);
+      const competitionId = this.keep(row[c.competition]);
       if (singleTag === "WR") this.worldRecords.push({ eventId, type: "single", value: toInt(row[c.best]), personId, competitionId });
       if (averageTag === "WR") this.worldRecords.push({ eventId, type: "average", value: toInt(row[c.average]), personId, competitionId });
-      const vn = countryColumn >= 0 ? isVnCountry(row[countryColumn] ?? "") : isVnCountry(this.persons.get(personId)?.country ?? "");
       if (!vn) return;
       let comps = this.vnCompetitions.get(personId);
       if (!comps) this.vnCompetitions.set(personId, (comps = new Set()));
@@ -204,7 +246,7 @@ export class ExportIngest {
     for (const needed of ["persons", "ranks_single", "ranks_average", "results", "competitions"])
       if (!this.filesSeen.has(needed)) throw new Error(`WCA export is missing ${needed}.tsv`);
     const snapshots = new Map<string, unknown>();
-    const meta: ExportMeta = { exportDate, formatVersion, ingestedAt: now, scrambles: true, countryRanks: true, continentRanks: true };
+    const meta: ExportMeta = { exportDate, formatVersion, ingestedAt: now, scrambles: true, countryRanks: true, continentRanks: true, awards: AWARDS_VERSION };
     snapshots.set(exportKeys.meta, meta);
 
     for (const type of ["single", "average"] as const) {
@@ -265,6 +307,13 @@ export class ExportIngest {
     }
 
     snapshots.set(exportKeys.vnStats, this.buildVnStats());
+    snapshots.set(
+      exportKeys.awards(this.awards.year),
+      this.awards.finish(exportDate, personId => {
+        const person = this.persons.get(personId);
+        return { name: person?.name ?? personId, countryIso2: this.iso2(person?.country ?? "") };
+      })
+    );
     for (const [competitionId, rows] of this.scrambleRows) snapshots.set(exportKeys.scrambles(competitionId), this.buildScrambles(rows));
     return snapshots;
   }
@@ -340,7 +389,7 @@ export class ExportIngest {
 
 /** Streams a zip (as chunks) through the ingest. Memory stays flat: only the compact aggregates are kept. */
 export async function ingestExportZip(chunks: AsyncIterable<Uint8Array>, exportDate: string, formatVersion: string, now: number) {
-  const ingest = new ExportIngest();
+  const ingest = new ExportIngest(currentAwardYear(now));
   let failure: unknown = null;
   const unzip = new Unzip(file => {
     const reader = ingest.fileReader(file.name);

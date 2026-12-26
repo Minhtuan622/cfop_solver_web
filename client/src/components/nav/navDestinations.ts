@@ -1,11 +1,13 @@
 import type { ComponentType } from "react";
 import {
   BookOpenCheck,
+  BoxIcon,
   Bug,
   Camera,
   Globe,
   GraduationCap,
   Layers,
+  Medal,
   Sparkles,
   Calendar3,
   Grid,
@@ -32,6 +34,7 @@ import {
   UsersRound,
 } from "@/components/ui/Icon";
 import type { AccountNavItem } from "@/features/profile/lib/accountNavItems";
+import type { NavStyle } from "@/lib/navLayout";
 
 export const exact = (href: string) => (path: string) => path === href;
 export const section = (href: string) => (path: string) =>
@@ -55,8 +58,10 @@ export const REVIEW = dest("/learn/review", "learn.tabs.review", exact("/learn/r
 export const CATALOG = dest("/learn/catalog", "nav.catalog", exact("/learn/catalog"), Layers);
 export const TIMER = dest("/timer", "nav.timer", exact("/timer"), Timer);
 export const HISTORY = dest("/history", "nav.history", exact("/history"), History);
+export const CUBES = dest("/cubes", "nav.cubes", exact("/cubes"), BoxIcon);
 export const VIDEO = dest("/video", "nav.video", exact("/video"), Camera);
 export const PLAY = dest("/play", "nav.play", exact("/play"), Play);
+export const AWARDS = dest("/awards", "nav.awards", exact("/awards"), Medal);
 export const RECAP = dest("/recap", "nav.recap", exact("/recap"), Sparkles);
 export const MOSAIC = dest("/mosaic", "nav.mosaic", exact("/mosaic"), Grid);
 export const DAILY = dest("/daily", "nav.daily", exact("/daily"), Calendar3);
@@ -97,8 +102,12 @@ export const LICENSES = dest("/licenses", "nav.licenses", exact("/licenses"), Sc
 export const DATA_DELETION = dest("/data-deletion", "nav.dataDeletion", exact("/data-deletion"), Trash2);
 export const GUIDE = dest("/guide", "nav.guide", section("/guide"), BookOpenCheck);
 
-/** Bốn tab luôn hiện ở thanh dưới trên điện thoại; các trang còn lại (cả Giải Rubik) nằm trong sheet "Thêm". */
-export const PRIMARY_TABS: readonly NavDestination[] = [HOME, COMMUNITY, TIMER, HISTORY];
+/** Tên ngắn hoặc rõ hơn của một đích khi nằm trong menu của một kiểu navbar. */
+const relabel = (destination: NavDestination, labelKey: string): NavDestination => ({ ...destination, labelKey });
+export const LEARN_TAB = dest("/learn", "nav.group.learnShort", section("/learn"), GraduationCap);
+const ROOMS_IN_MENU = relabel(ROOMS, "nav.roomsMenu");
+
+export type NavSection = { labelKey: string; items: readonly NavDestination[] };
 
 export type NavGroup = {
   id: string;
@@ -107,33 +116,121 @@ export type NavGroup = {
   menuLabelKey: string;
   icon: NavIcon;
   items: readonly NavDestination[];
+  /** Chia menu thành các cột có tiêu đề; `items` là gộp của các phần này. */
+  sections?: readonly NavSection[];
   /** Nhóm sáng khi đang ở trang này dù không trùng mục nào (vd trang cá nhân hay trang nhóm trong Cộng đồng). */
   active?: (path: string) => boolean;
+  /** Mục nổi bật nhất của thanh. */
+  highlight?: boolean;
 };
 
 export function groupActive(group: NavGroup, path: string) {
   return group.active ? group.active(path) : group.items.some(item => item.active(path));
 }
 
-/**
- * Toàn bộ các trang, chia nhóm. Navbar (máy tính, máy tính bảng) và sheet "Thêm" (điện thoại) cùng đọc danh sách này,
- * nên không còn chỗ nào khác trong trang cần nút chuyển trang.
- */
-export const NAV_GROUPS: readonly NavGroup[] = [
-  { id: "learn", labelKey: "nav.learn", menuLabelKey: "learn.tabs.label", icon: Puzzle, items: [LEARN_PATH, SOLVE, REVIEW, CATALOG] },
-  { id: "practice", labelKey: "nav.group.practice", menuLabelKey: "nav.group.practiceLabel", icon: Timer, items: [TIMER, HISTORY, VIDEO, PLAY] },
-  { id: "compete", labelKey: "nav.group.compete", menuLabelKey: "nav.group.competeLabel", icon: Trophy, items: [DAILY, ROOMS, RANKINGS] },
-  { id: "fun", labelKey: "nav.group.fun", menuLabelKey: "nav.group.funLabel", icon: Sparkles, items: [RECAP, MOSAIC] },
-  { id: "community", labelKey: "nav.community", menuLabelKey: "nav.community", icon: Users, items: COMMUNITY_SECTIONS, active: section("/community") },
-  { id: "wca", labelKey: "nav.group.wca", menuLabelKey: "nav.group.wca", icon: Globe, items: [WCA, WCA_RANKINGS, WCA_RULES], active: section("/wca") },
-  { id: "info", labelKey: "nav.info", menuLabelKey: "nav.infoLabel", icon: Info, items: [ABOUT, GUIDE, DONATE, REPORT_BUG, CONTACT, PRIVACY, TERMS, LICENSES, DATA_DELETION] },
-];
+const sectioned = (
+  group: Pick<NavGroup, "id" | "labelKey" | "menuLabelKey" | "icon">,
+  sections: readonly NavSection[]
+): NavGroup => ({ ...group, sections, items: sections.flatMap(part => part.items) });
 
-/** Các nhóm trong sheet "Thêm" của điện thoại: mọi trang trừ bốn tab đã có ở thanh dưới. */
-export const MORE_GROUPS: readonly NavGroup[] = NAV_GROUPS.map(group => ({
-  ...group,
-  items: group.items.filter(item => !PRIMARY_TABS.some(tab => tab.href === item.href)),
-})).filter(group => group.items.length > 0);
+const single = (id: string, destination: NavDestination): NavGroup => ({
+  id,
+  labelKey: destination.labelKey,
+  menuLabelKey: destination.labelKey,
+  icon: destination.icon,
+  items: [destination],
+});
+
+const LEARN_ITEMS = [LEARN_PATH, SOLVE, REVIEW, CATALOG];
+const CONTEST_ITEMS = [DAILY, ROOMS_IN_MENU, RANKINGS, AWARDS];
+const WCA_ITEMS = [WCA, WCA_RANKINGS, WCA_RULES];
+const FUN_ITEMS = [RECAP, MOSAIC];
+
+const learnGroup = (labelKey: string): NavGroup => ({ id: "learn", labelKey, menuLabelKey: "learn.tabs.label", icon: GraduationCap, items: LEARN_ITEMS });
+const communityGroup: NavGroup = { id: "community", labelKey: "nav.community", menuLabelKey: "nav.community", icon: Users, items: COMMUNITY_SECTIONS, active: section("/community") };
+const funGroup: NavGroup = { id: "fun", labelKey: "nav.group.fun", menuLabelKey: "nav.group.funLabel", icon: Sparkles, items: FUN_ITEMS };
+const contestWithWca = sectioned(
+  { id: "compete", labelKey: "nav.group.contest", menuLabelKey: "nav.group.competeLabel", icon: Trophy },
+  [
+    { labelKey: "nav.section.site", items: CONTEST_ITEMS },
+    { labelKey: "nav.group.wca", items: WCA_ITEMS },
+  ]
+);
+
+/**
+ * Các mục trên navbar (máy tính, máy tính bảng) theo từng kiểu. Trang chủ là logo (hoặc mục đầu của cột bên);
+ * các trang thông tin nằm trong menu tài khoản.
+ */
+export const NAV_GROUPS: Record<NavStyle, readonly NavGroup[]> = {
+  classic: [
+    single("timer", TIMER),
+    learnGroup("nav.learn"),
+    { id: "practice", labelKey: "nav.group.practice", menuLabelKey: "nav.group.practiceLabel", icon: Timer, items: [HISTORY, CUBES, VIDEO, PLAY] },
+    contestWithWca,
+    communityGroup,
+    funGroup,
+  ],
+  center: [
+    learnGroup("nav.group.learnShort"),
+    contestWithWca,
+    { ...single("timer", TIMER), highlight: true },
+    communityGroup,
+    sectioned({ id: "other", labelKey: "nav.group.other", menuLabelKey: "nav.group.otherLabel", icon: Sparkles }, [
+      { labelKey: "nav.group.tools", items: [HISTORY, CUBES, PLAY, VIDEO] },
+      { labelKey: "nav.group.fun", items: FUN_ITEMS },
+    ]),
+  ],
+  side: [
+    single("timer", TIMER),
+    single("history", HISTORY),
+    learnGroup("nav.group.learnShort"),
+    { id: "compete", labelKey: "nav.group.contest", menuLabelKey: "nav.group.competeLabel", icon: Trophy, items: CONTEST_ITEMS },
+    communityGroup,
+    { id: "wca", labelKey: "nav.group.wca", menuLabelKey: "nav.group.wca", icon: Globe, items: WCA_ITEMS, active: section("/wca") },
+    { id: "tools", labelKey: "nav.group.tools", menuLabelKey: "nav.group.toolsLabel", icon: SlidersHorizontal, items: [CUBES, PLAY, VIDEO] },
+    funGroup,
+  ],
+};
+
+/** Các trang thông tin: menu tài khoản (máy tính) và cuối sheet "Thêm" (điện thoại). */
+export const INFO_ITEMS: readonly NavDestination[] = [ABOUT, GUIDE, DONATE, REPORT_BUG, CONTACT, PRIVACY, TERMS, LICENSES, DATA_DELETION];
+
+/** Các tab luôn hiện ở thanh dưới trên điện thoại (cộng thêm nút "Thêm"). */
+export const PHONE_TABS: Record<NavStyle, readonly NavDestination[]> = {
+  classic: [HOME, COMMUNITY, TIMER, HISTORY],
+  center: [HOME, LEARN_TAB, TIMER, COMMUNITY],
+  side: [HOME, COMMUNITY, TIMER, HISTORY],
+};
+
+export type PhoneGroup = { id: string; labelKey: string; icon: NavIcon; items: readonly NavDestination[] };
+
+const phoneGroup = (id: string, labelKey: string, icon: NavIcon, items: readonly NavDestination[]): PhoneGroup => ({ id, labelKey, icon, items });
+const PHONE_LEARN = phoneGroup("learn", "nav.learn", GraduationCap, LEARN_ITEMS);
+const PHONE_FUN = phoneGroup("fun", "nav.group.fun", Sparkles, FUN_ITEMS);
+const PHONE_WCA = phoneGroup("wca", "nav.group.wca", Globe, WCA_ITEMS);
+// Điện thoại luôn một cột nên không có mục tuỳ chỉnh bố cục; Bảng tin đã là tab.
+const PHONE_COMMUNITY = phoneGroup("community", "nav.community", Users, COMMUNITY_SECTIONS.filter(item => item !== COMMUNITY_FEED && item !== COMMUNITY_LAYOUT));
+
+/** Các nhóm trang trong sheet "Thêm": mọi trang chưa có ở thanh dưới. */
+export const PHONE_GROUPS: Record<NavStyle, readonly PhoneGroup[]> = {
+  classic: [PHONE_LEARN, phoneGroup("play", "nav.group.practice", Timer, [CUBES, VIDEO, PLAY, ...CONTEST_ITEMS]), PHONE_FUN, PHONE_WCA, PHONE_COMMUNITY],
+  center: [
+    PHONE_LEARN,
+    phoneGroup("compete", "nav.group.contest", Trophy, CONTEST_ITEMS),
+    phoneGroup("tools", "nav.group.tools", SlidersHorizontal, [HISTORY, CUBES, PLAY, VIDEO]),
+    PHONE_FUN,
+    PHONE_WCA,
+    PHONE_COMMUNITY,
+  ],
+  side: [
+    PHONE_LEARN,
+    phoneGroup("compete", "nav.group.contest", Trophy, CONTEST_ITEMS),
+    PHONE_COMMUNITY,
+    PHONE_WCA,
+    phoneGroup("tools", "nav.group.tools", SlidersHorizontal, [CUBES, PLAY, VIDEO]),
+    PHONE_FUN,
+  ],
+};
 
 export function destinationActive(destination: NavDestination, path: string) {
   return destination.active(path);

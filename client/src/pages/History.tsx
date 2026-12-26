@@ -19,7 +19,7 @@ import { DeskLayout, type DeskPanel } from "@/components/common/DeskLayout";
 import { recordMarks } from "@/features/history/lib/recordMarks";
 import { statsScope } from "@/features/history/lib/statsScope";
 import { averagesAt, behindBest } from "@/features/history/lib/averagesAt";
-import { deleteSolveHistoryMany, tagSolveHistoryMany, setSolvePenalties, setSolveSessions, restoreSolveHistory, exportSolveHistory, exportCstimerSolveHistory, importSolveHistory, importCstimerSolveHistory, isFmcEntry, formatSolveTime, readSolveHistory, type SolveHistoryEntry, type SolvePenalty, updateSolveHistory } from "@/lib/solveHistory";
+import { deleteSolveHistoryMany, tagSolveHistoryMany, setSolvePenalties, setSolveSessions, restoreSolveHistory, exportSolveHistory, exportCstimerSolveHistory, importSolveHistory, importCstimerSolveHistory, isFmcEntry, readSolveHistory, type SolveHistoryEntry, type SolvePenalty, updateSolveHistory } from "@/lib/solveHistory";
 import { formatShortSolveTime } from "@/lib/formatShortSolveTime";
 import { EmptyState, IconButton, Switch, pageContainerClass } from "@/components/ui/StudioUI";
 import { Sheet } from "@/components/ui/Sheet";
@@ -30,6 +30,7 @@ import { cn } from "@/lib/utils";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { useSolveReplay } from "@/features/timer/lib/useSolveReplay";
 import { Checkbox } from "@/components/ui/Checkbox";
+import { readCubes, restoreCubes } from "@/lib/cubes";
 import { DEFAULT_SESSION_ID, readSessions, restoreSessions } from "@/lib/solveSessions";
 import { useCloudStateVersion } from "@/lib/useCloudStateVersion";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -332,6 +333,7 @@ export default function History() {
       setEntries(importSolveHistory(payload));
       restoreSessions((payload as { sessions?: unknown } | null)?.sessions);
       setSessions(readSessions());
+      restoreCubes((payload as { cubes?: unknown } | null)?.cubes);
       setSelectedIds(new Set());
       setImportError("");
       setCstimerMessage("");
@@ -409,7 +411,7 @@ export default function History() {
     saveFile(
       "cfop-solve-history.json",
       "application/json",
-      JSON.stringify({ ...exportSolveHistory(), sessions: readSessions() }, null, 2)
+      JSON.stringify({ ...exportSolveHistory(), sessions: readSessions(), cubes: readCubes() }, null, 2)
     );
   const onExportCstimer = () => {
     saveFile(
@@ -660,7 +662,7 @@ export default function History() {
                             ? t("history.groupCount", { count: group.entries.length })
                             : t("history.groupSummary", {
                                 count: group.entries.length,
-                                best: group.best === null ? "—" : formatSolveTime(group.best),
+                                best: group.best === null ? "—" : formatShortSolveTime(group.best),
                               })}
                         </span>
                       </h3>

@@ -22,9 +22,34 @@ const line = (x1: number, y1: number, x2: number, y2: number, color: string, wid
 /** Tâm mặt trên của khối đầu, nơi đặt mũ. */
 const crownOf = ({ x, y, h }: Head) => [x + h * 0.64, y - h * 0.12] as const;
 
+/** Mũ giải thưởng: cúp vàng, mầm cây và vương miện quán quân. */
+function prizeHat(item: WardrobeItem, head: Head): string {
+  const { h, c } = head;
+  const [cx, base] = crownOf(head);
+  if (item === "hat-cup")
+    return (
+      `<path d="M ${round(cx - h * 0.2)} ${round(base - h * 0.29)} C ${round(cx - h * 0.4)} ${round(base - h * 0.31)} ${round(cx - h * 0.36)} ${round(base - h * 0.13)} ${round(cx - h * 0.15)} ${round(base - h * 0.15)} M ${round(cx + h * 0.2)} ${round(base - h * 0.29)} C ${round(cx + h * 0.4)} ${round(base - h * 0.31)} ${round(cx + h * 0.36)} ${round(base - h * 0.13)} ${round(cx + h * 0.15)} ${round(base - h * 0.15)}" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>` +
+      shape([[cx - h * 0.21, base - h * 0.35], [cx + h * 0.21, base - h * 0.35], [cx + h * 0.13, base - h * 0.14], [cx + h * 0.04, base - h * 0.09], [cx + h * 0.04, base - h * 0.04], [cx - h * 0.04, base - h * 0.04], [cx - h * 0.04, base - h * 0.09], [cx - h * 0.13, base - h * 0.14]], c(GOLD)) +
+      shape([[cx - h * 0.14, base - h * 0.04], [cx + h * 0.14, base - h * 0.04], [cx + h * 0.17, base + h * 0.04], [cx - h * 0.17, base + h * 0.04]], c("#c58a2b")) +
+      shape(star(cx, base - h * 0.25, h * 0.065), c("#f4f1e8"), 2)
+    );
+  if (item === "hat-sprout") {
+    const leaf = (side: number) =>
+      `<path d="M ${round(cx)} ${round(base - h * 0.2)} C ${round(cx + side * h * 0.08)} ${round(base - h * 0.42)} ${round(cx + side * h * 0.3)} ${round(base - h * 0.42)} ${round(cx + side * h * 0.34)} ${round(base - h * 0.32)} C ${round(cx + side * h * 0.26)} ${round(base - h * 0.17)} ${round(cx + side * h * 0.08)} ${round(base - h * 0.14)} ${round(cx)} ${round(base - h * 0.2)} Z" fill="${c("#5cb96c")}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`;
+    return line(cx, base, cx, base - h * 0.2, c("#3f9a62"), h * 0.055) + leaf(-1) + leaf(1);
+  }
+  const w = h * 0.4;
+  return (
+    shape([[cx - w, base + h * 0.04], [cx - w * 1.15, base - h * 0.3], [cx - w * 0.58, base - h * 0.17], [cx - w * 0.36, base - h * 0.38], [cx, base - h * 0.2], [cx + w * 0.36, base - h * 0.38], [cx + w * 0.58, base - h * 0.17], [cx + w * 1.15, base - h * 0.3], [cx + w, base + h * 0.04]], c(GOLD)) +
+    `<rect x="${round(cx - w)}" y="${round(base - h * 0.05)}" width="${round(w * 2)}" height="${round(h * 0.09)}" rx="3" fill="${c(RED)}" stroke="${INK}" stroke-width="3"/>` +
+    [-0.6, 0, 0.6].map(at => circle(cx + w * at, base - h * 0.005, h * 0.028, c("#f4f1e8"), 2)).join("")
+  );
+}
+
 function hat(item: WardrobeItem, head: Head): string {
   const { h, c } = head;
   const [cx, base] = crownOf(head);
+  if (item === "hat-cup" || item === "hat-sprout" || item === "hat-champion") return prizeHat(item, head);
   if (item === "hat-nonla") {
     const left = cx - h * 0.56;
     const right = cx + h * 0.56;
@@ -68,6 +93,12 @@ function glasses(item: WardrobeItem, { x, y, h, eye, c }: Head): string {
   const r = h * 0.165;
   const bridge = line(centers[0]! + r, cy, centers[1]! - r, cy, INK, 4) + line(centers[0]! - r, cy, x, cy - h * 0.03, INK, 4) + line(centers[1]! + r, cy, x + h, cy - h * 0.03, INK, 4);
   const lens = (cx: number) => {
+    if (item === "glasses-gold")
+      return (
+        `<rect x="${round(cx - r)}" y="${round(cy - r * 0.78)}" width="${round(r * 2)}" height="${round(r * 1.56)}" rx="${round(r * 0.32)}" fill="#fff3bf" fill-opacity="0.35" stroke="${c(GOLD)}" stroke-width="6"/>` +
+        line(cx - r * 0.55, cy + r * 0.2, cx - r * 0.1, cy - r * 0.35, "#ffffff", 3) +
+        line(cx, cy + r * 0.28, cx + r * 0.3, cy - r * 0.08, "#ffffff", 3)
+      );
     if (item === "glasses-round") return `<circle cx="${round(cx)}" cy="${round(cy)}" r="${round(r)}" fill="#ffffff" fill-opacity="0.18" stroke="${INK}" stroke-width="4"/>`;
     if (item === "glasses-shades")
       return (
@@ -86,7 +117,19 @@ const SCARVES: Record<string, readonly [string, string]> = {
   "scarf-stripe": ["#3f9a62", "#f4f1e8"],
   "scarf-blue": ["#3d6fd2", "#2b519e"],
   "scarf-gold": [GOLD, RED],
+  "scarf-flame": ["#e8762d", GOLD],
 };
+
+/** Ba ngọn lửa trên khăn của giải Chăm chỉ nhất. */
+function flames(x: number, top: number, h: number, tall: number, c: Head["c"]) {
+  return [0.18, 0.44, 0.7]
+    .map(at => {
+      const left = x + h * at - h * 0.08;
+      const bottom = top + tall - 1;
+      return shape([[left, bottom], [left + h * 0.02, bottom - tall * 0.7], [left + h * 0.06, bottom - tall * 0.35], [left + h * 0.1, bottom - tall * 1.05], [left + h * 0.16, bottom]], c(GOLD), 2);
+    })
+    .join("");
+}
 
 function scarf(item: WardrobeItem, { x, y, h, c }: Head): string {
   const [main, trim] = SCARVES[item]!.map(c) as [string, string];
@@ -98,6 +141,7 @@ function scarf(item: WardrobeItem, { x, y, h, c }: Head): string {
     shape([[x + h, top], [x + h + depth, top - depth], [x + h + depth, top - depth + tall], [x + h, top + tall]], trim) +
     `<rect x="${round(x - 3)}" y="${round(top)}" width="${round(h + 4)}" height="${round(tall)}" rx="4" fill="${main}" stroke="${INK}" stroke-width="3"/>` +
     (item === "scarf-stripe" || item === "scarf-gold" ? stripes : "") +
+    (item === "scarf-flame" ? flames(x, top, h, tall, c) : "") +
     shape([[x + h * 0.68, top + tall * 0.6], [x + h * 0.86, top + tall * 0.6], [x + h * 0.9, top + h * 0.3], [x + h * 0.72, top + h * 0.32]], main) +
     line(x + h * 0.73, top + h * 0.25, x + h * 0.88, top + h * 0.235, trim, h * 0.035)
   );

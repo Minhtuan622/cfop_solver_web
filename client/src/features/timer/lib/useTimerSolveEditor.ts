@@ -25,6 +25,7 @@ export function useTimerSolveEditor({
   const [editSolution, setEditSolution] = useState("");
   const [editNote, setEditNote] = useState("");
   const [editTags, setEditTags] = useState("");
+  const [editCubeId, setEditCubeId] = useState("");
   const [solutionError, setSolutionError] = useState("");
 
   const open = (entry: SolveHistoryEntry) => {
@@ -34,6 +35,7 @@ export function useTimerSolveEditor({
     setEditSolution(entry.solution);
     setEditNote(entry.note);
     setEditTags(entry.tags.join(", "));
+    setEditCubeId(entry.cubeId ?? "");
     setSolutionError("");
   };
   const close = () => setEditing(null);
@@ -62,6 +64,7 @@ export function useTimerSolveEditor({
         solution: validation.normalized,
         moves: validation.moveCount,
         note: editNote.trim(),
+        cubeId: editCubeId || undefined,
         tags: editTags
           .split(",")
           .map(tag => tag.trim())
@@ -84,6 +87,8 @@ export function useTimerSolveEditor({
     setEditNote,
     editTags,
     setEditTags,
+    editCubeId,
+    setEditCubeId,
     solutionError,
     open,
     close,

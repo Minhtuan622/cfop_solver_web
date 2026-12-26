@@ -13,6 +13,12 @@ export const serverMessageKeys: Record<string, string> = {
   "Không tìm thấy.": "common.error.notFound",
   "Chưa xây dựng ứng dụng, chạy pnpm build.": "common.error.appNotBuilt",
 
+  "Tài khoản cần tạo được vài ngày mới bỏ phiếu được.": "awards.error.tooNew",
+  "Chưa tới đợt bầu chọn.": "awards.error.notOpen",
+  "Liên kết Google, Facebook, WCA hoặc chơi Thử thách ngày đủ 3 ngày để bỏ phiếu.": "awards.error.unverified",
+  "Đề cử này không còn nữa.": "awards.error.noNominee",
+  "Mỗi hạng mục tối đa 20 đề cử.": "awards.error.tooMany",
+
   "Email này đã có tài khoản CFOP.": "account.error.emailTaken",
   "Không thể xác thực tài khoản Google.": "account.googleError",
   "Không thể xác thực tài khoản Facebook.": "account.facebookError",

@@ -22,6 +22,7 @@ import {
 import type { CfopCatalogCase } from "@/features/cfop/lib/cfopCatalog";
 import { CaseDiagramImage } from "./CaseDiagramImage";
 import { CasePickerSheet } from "./CasePickerSheet";
+import { OpenCasePickerContext } from "@/features/case-study/casePickContext";
 import { StudyPracticeCard } from "./StudyPracticeCard";
 import { Badge } from "@/components/ui/Badge";
 
@@ -35,6 +36,10 @@ export type StudyHomeProps = {
 export function StudyHome({ onOpenLibrary, onPracticingChange }: StudyHomeProps) {
   const { t } = useLanguage();
   const [stepId, setStepId] = useState<StudyPathStepId>(() => {
+    // Bài học trong Lộ trình mở thẳng bộ của mình bằng `?path=`.
+    const requested = new URLSearchParams(window.location.search).get("path");
+    const fromLesson = STUDY_PATH.find(item => item.family && item.id === requested);
+    if (fromLesson) return fromLesson.id;
     const study = cfopLaneStore.read();
     return startStepId(pathProgress(cfopLaneStore.readMasteredKeys(), study.records));
   });
@@ -139,7 +144,8 @@ function StudyStepSession({
   useEffect(() => {
     if (!picked) return;
     selectCase(picked);
-    startPractice();
+    // Đổi trường hợp giữa buổi thì giữ nguyên buổi đang đếm.
+    if (!practicing) startPractice();
     onPickedUsed();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [picked]);
@@ -153,6 +159,7 @@ function StudyStepSession({
   if (practicing && step.family) {
     return (
       <div ref={practiceRef} tabIndex={-1} className="rounded-card">
+        <OpenCasePickerContext.Provider value={() => onChooseCase(stepId)}>
         <StudyPracticeCard
           activeCase={activeCase}
           setLabel={setLabel}
@@ -174,6 +181,7 @@ function StudyStepSession({
           dailyGoal={lane.study.dailyGoal}
           onExit={exitPractice}
         />
+        </OpenCasePickerContext.Provider>
       </div>
     );
   }

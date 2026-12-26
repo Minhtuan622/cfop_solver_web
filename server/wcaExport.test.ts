@@ -1,6 +1,8 @@
 import { zipSync, strToU8 } from "fflate";
+import { setFlagsFromString } from "node:v8";
+import { runInNewContext } from "node:vm";
 import { describe, expect, it } from "vitest";
-import { ingestExportZip } from "./services/wcaExport/ingest";
+import { ExportIngest, ingestExportZip } from "./services/wcaExport/ingest";
 import { TsvReader } from "./services/wcaExport/tsv";
 import { exportKeys } from "../shared/wcaExport";
 
@@ -74,7 +76,7 @@ describe("TsvReader", () => {
 describe("ingestExportZip", () => {
   it("builds rankings, WR history and Vietnam stats from a streamed zip", async () => {
     const snapshots = await ingestExportZip(chunked(fixtureZip()), "2026-12-07T00:30:05Z", "v2.0.2", 123);
-    expect(snapshots.get(exportKeys.meta)).toEqual({ exportDate: "2026-12-07T00:30:05Z", formatVersion: "v2.0.2", ingestedAt: 123, scrambles: true, countryRanks: true, continentRanks: true });
+    expect(snapshots.get(exportKeys.meta)).toEqual({ exportDate: "2026-12-07T00:30:05Z", formatVersion: "v2.0.2", ingestedAt: 123, scrambles: true, countryRanks: true, continentRanks: true, awards: 2 });
 
     const world = snapshots.get(exportKeys.ranking("world", "333", "single")) as { entries: Array<{ name: string; rank: number; countryIso2: string }> };
     expect(world.entries.map(entry => entry.name)).toEqual(["Max Park"]);
@@ -127,5 +129,30 @@ describe("ingestExportZip", () => {
       "WCA_export_persons.tsv": tsv(["wca_id", "name", "country_id"], ["x", "y", "VN"]),
     } as Record<string, Uint8Array>;
     await expect(ingestExportZip(chunked(zipSync(rest)), "d", "v", 1)).rejects.toThrow(/missing/);
+  });
+});
+
+describe("WCA export import keeps only small copies", () => {
+  it("does not hold the file's text through the values it stores", async () => {
+    setFlagsFromString("--expose-gc");
+    const gc = runInNewContext("gc") as () => void;
+    const header = "competition_id\tevent_id\tround_type_id\tpos\tbest\taverage\tperson_id\tperson_country_id\tregional_single_record\tregional_average_record\tfiller";
+    const filler = "x".repeat(1000);
+    const ingest = new ExportIngest();
+    const reader = ingest.fileReader("results.tsv")!;
+    const encoder = new TextEncoder();
+    reader.push(encoder.encode(`${header}\n`));
+    gc();
+    const before = process.memoryUsage().heapUsed;
+    // 400 blocks of ~64 KB, each with one row whose competition id is stored.
+    for (let block = 0; block < 400; block += 1) {
+      const rows = [`LongCompetitionName${block}\t333\tf\t1\t700\t800\t2015AAAA01\tVN\t\t\t`];
+      for (let i = 0; i < 64; i += 1) rows.push(`Other\t333\t1\t9\t900\t950\t2015BBBB02\tUS\t\t\t${filler}`);
+      reader.push(encoder.encode(`${rows.join("\n")}\n`));
+    }
+    gc();
+    // Without copies all ~26 MB of blocks stay reachable.
+    expect(process.memoryUsage().heapUsed - before).toBeLessThan(8 * 1024 * 1024);
+    expect(ingest.hasResults).toBe(true);
   });
 });

@@ -30,7 +30,7 @@ function validateCloudPayload(payload: unknown) {
 }
 
 /** Phần mà bản web cũ (còn mở ở tab hay máy khác) không biết nên không gửi lên; giữ lại bản đang lưu. */
-const CARRIED_CLOUD_KEYS = ["cfop", "bldStudy", "appearance", "wardrobe"] as const;
+const CARRIED_CLOUD_KEYS = ["cfop", "bldStudy", "appearance", "wardrobe", "cubes"] as const;
 
 async function keepUnsentProgress(accountId: number, payload: Record<string, unknown>) {
   if (CARRIED_CLOUD_KEYS.every(key => payload[key] !== undefined)) return payload;

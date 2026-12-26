@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { envelopeLeft, mergeWardrobes, openEnvelope, parseWardrobe, toggleWear, WARDROBE_ITEMS } from "./wardrobe";
+import { envelopeLeft, mergeWardrobes, grantPrizes, openEnvelope, parseWardrobe, toggleWear, WARDROBE_ITEMS } from "./wardrobe";
 
 const empty = parseWardrobe(null);
 
@@ -38,5 +38,15 @@ describe("tủ đồ linh vật", () => {
     const a = { owned: ["hat-nonla"], worn: { hat: "hat-nonla" }, openedDay: "2026-12-24", updatedAt: 5 };
     const b = { owned: ["scarf-red"], worn: { scarf: "scarf-red" }, openedDay: "2026-12-25", updatedAt: 9 };
     expect(mergeWardrobes(a, b, true)).toEqual({ owned: ["scarf-red", "hat-nonla"], worn: { scarf: "scarf-red" }, openedDay: "2026-12-25", updatedAt: 9 });
+  });
+
+  it("đồ giải thưởng: nhận theo giải đã thắng, mặc luôn, không tính vào lì xì", () => {
+    const won = grantPrizes(empty, ["fastest333", "fastest222", "diligent", "voter", "cuber"], 5)!;
+    expect(won.owned).toEqual(["hat-cup", "scarf-flame"]);
+    expect(won.worn).toEqual({ hat: "hat-cup", scarf: "scarf-flame" });
+    expect(grantPrizes(won, ["diligent"])).toBeNull();
+    expect(parseWardrobe(won).owned).toEqual(["hat-cup", "scarf-flame"]);
+    const nearly = parseWardrobe({ owned: [...WARDROBE_ITEMS.slice(1), "hat-cup"] });
+    expect(envelopeLeft(nearly, "2027-01-01")).toBe(true);
   });
 });

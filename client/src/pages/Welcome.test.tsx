@@ -12,6 +12,7 @@ const dailyEvents: { mine: object | null }[] = [];
 vi.mock("@/lib/trpc", () => ({
   useTRPC: () => ({
     cfopAccount: { me: { queryOptions: () => ({ queryKey: ["me"], queryFn: async () => null }) } },
+    awards: { forAccount: { queryOptions: () => ({ queryKey: ["awards"], queryFn: async () => [], enabled: false }) } },
     daily: { today: { queryOptions: () => ({ queryKey: ["daily"], queryFn: async () => ({ events: dailyEvents }) }) } },
   }),
 }));
@@ -81,7 +82,8 @@ describe("trang chủ", () => {
     cleanup();
     renderWelcome();
     expect(screen.getByRole("link", { name: /Luyện tiếp/ }).getAttribute("href")).toBe("/timer");
-    expect(screen.getByRole("button", { name: "Mình muốn nhanh hơn" }).getAttribute("aria-pressed")).toBe("true");
+    // Đã chọn rồi thì hai nút không còn chiếm chỗ trên trang, đổi lại trong nút Tùy chọn.
+    expect(screen.queryByRole("button", { name: "Mình muốn nhanh hơn" })).toBeNull();
   });
 
   it("đổi thứ tự 8 ô ngoài theo bố cục đã lưu, ô giữa giữ nguyên chỗ", () => {

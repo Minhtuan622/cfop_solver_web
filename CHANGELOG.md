@@ -1052,6 +1052,10 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Lịch giải, Bảng xếp hạng WCA, Luật & đội ngũ vào thẳng menu (điện thoại và máy tính), trước đó phải vào Giải WCA rồi mở Tùy chọn.
 - Cài đặt trên điện thoại và máy tính bảng: các nhóm xếp liền nhau, không còn menu chọn nhóm.
 
+## Đợt 231 (24/12)
+
+- Ôn tập: đang luyện cũng có nút "Chọn trường hợp", đổi sang trường hợp khác mà không phải thoát buổi.
+
 ## Đợt 219 (24/12): đổi mật khẩu từ Cài đặt
 
 - Cài đặt, phần tài khoản có nút "Đổi mật khẩu" mở thẳng hộp đổi mật khẩu, không phải tìm trong Hồ sơ.
@@ -1131,3 +1135,108 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - LSE: hình có thêm cột hai cạnh dưới đáy (DB, DF), nên các case như D-Line không còn nhìn y như đã giải.
 - UL/UR (4b): hình và scramble đặt UL, UR đúng chỗ theo tên case (công thức chỉ đưa hai cạnh xuống đáy chứ chưa giải xong).
 - EO "U-Line": đổi sang công thức đúng case (hai cạnh UL, UR bị lật).
+- Thư viện: ô nhóm Roux hiện hình case thật thay cho hình ba sọc.
+
+## Sửa hai lỗi Sentry (#554, 25/12)
+
+- Trình duyệt tự điền ô tìm kiếm (ví dụ ở trang WCA) không còn gây lỗi ở đồng hồ bấm giờ và trang chơi rubik ảo.
+- Trình duyệt hoặc trình quét từ chối chạy ngầm (service worker) thì web bỏ qua, không còn báo lỗi.
+
+## Relay đủ nội dung và ô chọn khối gọn hơn (25/12)
+
+- Relay có thêm BLD 3-5, Mini Guildford, Guildford (mọi nội dung giải tốc độ, gồm cả Clock và FTO) và Tự chọn bộ khối; mỗi bộ có PB, Ao5 riêng.
+- Ô chọn khối ở Bấm giờ xếp thành lưới ba cột, không còn phải cuộn dài; chọn Relay rồi chọn bộ ở ô bên cạnh.
+
+## Ô chọn khối gom theo từng khối (25/12)
+
+- Bấm giờ có hai ô chọn: ô đầu chọn khối, ô bên cạnh chọn kiểu giải (3x3: Thường, OH, BLD, FMC, MBLD; 4x4 và 5x5: Thường, BLD).
+
+## Ba kiểu thanh điều hướng (25/12)
+
+- Cài đặt, Giao diện có mục Kiểu thanh điều hướng: Gọn gàng (mặc định), Bấm giờ ở giữa, Cột bên trái.
+- Gọn gàng: Bấm giờ bấm một lần là tới, WCA gộp vào Thi đấu.
+- Bấm giờ ở giữa: nút Bấm giờ nổi ở giữa cả trên máy tính lẫn điện thoại.
+- Cột bên trái: máy tính xếp các mục theo chiều dọc, điện thoại mở "Thêm" thành danh sách.
+- Các trang thông tin chuyển vào menu tài khoản; trên điện thoại thông báo mới thu thành một dòng ở đầu "Thêm".
+
+## Đợt 235 (25/12)
+
+- Ôn tập: bảng "Chọn trường hợp" của các bộ nhỏ (2×2, Pyraminx, Skewb, Roux, 4×4, 5×5, FTO…) hiện thẳng mọi trường hợp, bớt một lần bấm mở nhóm.
+
+## Nhắn tin, sửa hồ sơ và xem thành viên nhanh hơn (25/12)
+
+- Danh sách Bạn bè có nút nhắn tin ngay trên từng dòng.
+- Bấm vào ảnh đại diện ở trang Hồ sơ của mình là mở sửa hồ sơ.
+- Bấm vào số thành viên ở trang nhóm là mở danh sách thành viên.
+- Danh sách "Nhóm của bạn" có nút vào thẳng xếp hạng và thành viên của từng nhóm.
+- Mở Cài đặt từ Bấm giờ trên điện thoại thì cuộn thẳng tới phần Bấm giờ.
+- Đường dẫn Cộng đồng gõ sai hoặc đã cũ được đưa về đúng mục, không còn báo "Không tìm thấy người này".
+
+## Đợt 239 (25/12)
+
+- Bài F2L, OLL và PLL đầy đủ trong Lộ trình có nút "Luyện trong Ôn tập", bấm là mở đúng bộ đó.
+
+## Nhập dữ liệu WCA chạy được trên máy chủ 1 GB (25/12)
+
+- Bảng xếp hạng, kỷ lục và đề xáo WCA được cập nhật lại: việc nhập bản export trước đây bị tắt vì thiếu bộ nhớ.
+- Nguyên nhân: các chuỗi được giữ lại kéo theo cả khối văn bản gốc trong bộ nhớ; nay chỉ giữ bản sao nhỏ.
+- Việc nhập chạy trong một luồng riêng có giới hạn bộ nhớ, nên nếu lỗi thì web không sập.
+
+## Màn làm theo trên điện thoại (25/12)
+
+- Trang Giải: lời dặn xoay khối trước khi giải bị dãy nước che mất một nửa trên điện thoại. Nay viết gọn "Xoay trước z2 để Cross Trắng xuống dưới", đọc được trọn.
+
+## Nút đóng thông báo trên điện thoại (25/12)
+
+- Nút đóng của thông báo không còn là vòng tròn to đè lên chữ; dấu × giờ nằm gọn trong thông báo, sát mép phải.
+
+## Thời gian trong danh sách viết gọn (25/12)
+
+- Danh sách lượt giải ở Kết quả và ở Rubik ảo không còn số "00:" đứng đầu: lượt 2,21 giây hiện là "2.21", trên một phút vẫn là "1:05.20".
+
+## Giải đã xong và xếp hạng WCA (25/12)
+
+- Nút dưới giải đã kết thúc đổi thành "Xem từng vòng trên CFOP Solver" vì không còn gì trực tiếp.
+- Tên dài trong xếp hạng WCA xuống dòng thay vì bị cắt.
+
+## Chữ cái đại diện giống nhau ở mọi nơi (25/12)
+
+- Người chưa có ảnh được vẽ cùng hai chữ cái (từ đầu và từ cuối của tên) ở menu, Hồ sơ, Cộng đồng và Thử thách ngày.
+- Không còn lấy chữ số làm chữ cái đại diện.
+
+## Cài đặt gập mở và Trang chủ gọn hơn (25/12)
+
+- Điện thoại và máy tính bảng dọc: mỗi nhóm Cài đặt là một dòng, chạm vào thì mở ra, không phải cuộn dài.
+- Trang chủ: khi không còn cần hỏi trình độ, hai nút "Mình mới chơi" và "Mình muốn nhanh hơn" chuyển vào Tùy chọn.
+
+## Cubing Awards (26/12)
+
+- Trang mới Cubing Awards (menu Thi đấu): giải cuối năm, gồm giải web trao và giải cộng đồng bầu.
+- Web tự trao: nhanh nhất từng nội dung ở Thử thách ngày, chăm chỉ nhất, tiến bộ nhất, vua phòng thi và bài viết được yêu thích.
+- Cộng đồng bầu 11 giải (cuber của năm, VĐV Việt Nam, cuber bứt phá, nữ cuber, người làm video, người đóng góp, khoảnh khắc của năm và bốn giải cube) từ 1/1 tới 15/1, số phiếu giữ kín.
+- Quản trị viên thêm và bỏ đề cử ngay trên trang giải.
+- Người thắng được ghi ở bảng vinh danh; người thắng giải web trao có danh hiệu trên trang cá nhân.
+
+## Giải WCA trong Cubing Awards (26/12)
+- Trang Cubing Awards có thêm mục WCA, tính từ kết quả thi đấu chính thức trong năm: cuber Việt Nam nhanh nhất từng nội dung, đi giải nhiều nhất, phá nhiều kỷ lục nhất, nhiều huy chương nhất, tiến bộ nhất 3x3, gương mặt mới; thế giới nhanh nhất từng nội dung và phá nhiều kỷ lục thế giới nhất.
+- Khi thêm đề cử, quản trị viên có sẵn gợi ý từ số liệu WCA, bấm một cái là điền xong tên, lý do và đường dẫn hồ sơ WCA.
+- Số liệu được tính trong lúc nhập bản export WCA; bản đang lưu được nhập lại một lần để có mục này.
+- Sửa ô Phá nhiều kỷ lục: trước đó đếm cả những lượt không phải kỷ lục.
+
+## Đề cử Cubing Awards 2026 (#570, 26/12)
+- Mục Bình chọn của Cubing Awards có sẵn đề cử năm 2026 cho các hạng mục (riêng Pyraminx của năm còn trống); bầu từ 1/1 tới 15/1/2027.
+
+## Cubing Awards: ghi rõ năm (#571, 26/12)
+- Ô thành tích nhanh nhất của người Việt ở mục WCA ghi rõ năm trên tiêu đề, để không nhầm với kỷ lục mọi thời đại.
+
+## Cubing Awards: phần thưởng và điều kiện bầu (26/12)
+- Người thắng giải web trao nhận thông báo, ảnh chứng nhận để tải về hoặc chia sẻ, và một món đồ riêng cho linh vật: cúp vàng (nhanh nhất), khăn lửa (chăm chỉ), mầm tiến bộ (tiến bộ), vương miện (vua phòng thi), kính gọng vàng (bài viết được yêu thích).
+- Đề cử thắng bầu chọn có ảnh vinh danh ai cũng tải được.
+- Người đi bầu nhận huy hiệu "Đã bầu" trên trang cá nhân, bầu trúng thêm huy hiệu "Bầu trúng" (hiện sau khi công bố).
+- Bỏ phiếu cần liên kết Google, Facebook, WCA hoặc chơi Thử thách ngày từ 3 ngày (vẫn cần tài khoản đủ 3 ngày).
+
+## Sổ khối (#574, 26/12)
+- Trang mới Sổ khối (menu Luyện tập): thêm những con khối đang chơi, xem PB, Ao5, Ao12 riêng cho từng con.
+- Bấm giờ có ô chọn khối đang cầm (điện thoại nằm trong Tùy chọn); lượt giải nhớ khối đã dùng, sửa lại được trong hộp sửa lượt.
+- Ghi ngày bôi trơn, chỉnh lực cho từng con, kèm ghi chú và số lượt đã giải từ lần gần nhất.
+- Sổ khối đồng bộ theo tài khoản và đi kèm file sao lưu; lượt giải cũ giữ nguyên.

@@ -21,11 +21,12 @@ export const NOTIFICATION_KINDS = [
   "event_update",
   "share",
   "daily_beaten",
+  "award",
 ] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 
 /** Những gì người dùng bật/tắt được. Yêu cầu theo dõi đi chung với theo dõi; đồng ý kết bạn hay cho theo dõi là "accepted". */
-export const NOTIFICATION_TOGGLES = ["follow", "friend_request", "accepted", "like", "comment", "mention", "message", "group_invite", "room_invite", "group_event", "report_done", "daily"] as const;
+export const NOTIFICATION_TOGGLES = ["follow", "friend_request", "accepted", "like", "comment", "mention", "message", "group_invite", "room_invite", "group_event", "report_done", "daily", "award"] as const;
 export type NotificationToggle = (typeof NOTIFICATION_TOGGLES)[number];
 
 export const NOTIFICATION_LIST_LIMIT = 50;
@@ -70,6 +71,7 @@ export function notificationGroupKey(kind: NotificationKind, actorId: number, re
     case "event_update":
     case "room_invite":
     case "report_done":
+    case "award":
       return `${kind}:${refId ?? 0}`;
     default:
       return `${kind}:${actorId}`;
@@ -146,6 +148,8 @@ export function notificationHref(item: Pick<NotificationItem, "kind" | "actor" |
       return "/community";
     case "daily_beaten":
       return "/daily";
+    case "award":
+      return "/awards?tab=hall";
     default:
       return `/community/u/${item.actor.id}`;
   }
@@ -207,6 +211,8 @@ export function notificationSentence(item: Pick<NotificationItem, "kind" | "coun
       return reportDoneSentence(item.ref.report ?? null, en);
     case "daily_beaten":
       return en ? `${name} just beat your time in today's Daily challenge.` : `${name} vừa vượt thời gian của bạn ở Thử thách ngày hôm nay.`;
+    case "award":
+      return en ? "Congratulations, you won a Cubing Award. Open the hall of fame to get your certificate." : "Chúc mừng, bạn đoạt giải Cubing Awards. Mở bảng vinh danh để lấy ảnh chứng nhận.";
     case "room_invite":
       return en ? `${name} invited you to competition room ${item.ref.roomCode ?? ""}.`.replace(" .", ".") : `${name} đã mời bạn vào phòng thi đấu ${item.ref.roomCode ?? ""}.`.replace(" .", ".");
   }

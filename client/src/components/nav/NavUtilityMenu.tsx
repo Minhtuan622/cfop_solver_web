@@ -27,11 +27,9 @@ import {
   CfopAuthDialog,
   useCfopAccountSession,
 } from "@/features/profile";
-import { initials } from "@/features/profile/lib/profilePresentation";
+import { initials } from "@/lib/initials";
 import type { Theme } from "@/lib/theme";
-import { ABOUT, CONTACT, DONATE, PRIVACY, REPORT_BUG, TERMS } from "@/components/nav/navDestinations";
-
-const INFO_LINKS = [ABOUT, DONATE, REPORT_BUG, CONTACT, PRIVACY, TERMS];
+import { INFO_ITEMS } from "@/components/nav/navDestinations";
 
 const THEMES: { value: Theme; icon: typeof SunFill }[] = [
   { value: "light", icon: SunFill },
@@ -209,20 +207,18 @@ export function NavUtilityMenu({ side, align }: { side?: "top" | "right" | "bott
             </Link>
           </DropdownItem>
         </div>
-        {/* Tablet không có menu Thông tin ở thanh trên, nên các trang này nằm ở đây. */}
-        <div className="mt-2 flex flex-col gap-0.5 lg:hidden">
+        {/* Navbar không còn menu Thông tin, các trang này nằm ở đây; hai cột cho menu khỏi dài. */}
+        <div className="mt-2">
           <p className={MENU_LABEL_CLASS}>{t("nav.info")}</p>
-          {INFO_LINKS.map(item => {
-            const ItemIcon = item.icon;
-            return (
+          <div className="grid grid-cols-2 gap-x-1">
+            {INFO_ITEMS.map(item => (
               <DropdownItem key={item.href} asChild>
-                <Link href={item.href} className={MENU_ITEM_CLASS}>
-                  <ItemIcon className="text-base text-muted" />
+                <Link href={item.href} className={cn(MENU_ITEM_CLASS, "py-1.5 text-xs")}>
                   {t(item.labelKey)}
                 </Link>
               </DropdownItem>
-            );
-          })}
+            ))}
+          </div>
         </div>
         <div className="mt-2 flex flex-col gap-3 px-3 py-2">
           <div>

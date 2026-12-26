@@ -85,3 +85,30 @@ test("Thư viện: luyện một trường hợp ngay từ danh sách", async ({
   await expect(page).toHaveURL(/learn\/review\?.*case=OLL-01/);
   await expect(page.getByRole("heading", { name: /^OLL 1$/ })).toBeVisible();
 });
+
+test("đang luyện vẫn đổi được trường hợp ngay trên thẻ", async ({ page }) => {
+  await page.goto("/learn/review");
+  await page.getByRole("button", { name: "Bắt đầu học" }).click();
+  const card = page.getByRole("region", { name: "Trường hợp đang học" });
+  await card.getByRole("button", { name: "Chọn trường hợp", exact: true }).click();
+  await page.getByRole("dialog").getByRole("button", { name: /^H perm/ }).click();
+  await expect(card.getByRole("heading", { name: /^H perm/ })).toBeVisible();
+});
+
+test("bộ nhỏ: bảng chọn hiện thẳng trường hợp, không phải mở nhóm", async ({ page }) => {
+  await page.goto("/learn/review?lane=2x2");
+  await page.getByRole("button", { name: "Chọn trường hợp", exact: true }).click();
+  const picker = page.getByRole("dialog", { name: "Chọn trường hợp" });
+  await picker.getByText("CLL Antisune 3").click();
+  await expect(page.getByRole("heading", { name: "CLL Antisune 3" })).toBeVisible();
+});
+
+test("Lộ trình: bài PLL đầy đủ mở thẳng phần luyện PLL", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/learn");
+  await page.getByRole("button", { name: /^Chặng 3/ }).click();
+  await page.getByRole("button", { name: /PLL đầy đủ/ }).click();
+  await page.getByRole("link", { name: "Luyện trong Ôn tập" }).click();
+  await expect(page).toHaveURL(/learn\/review\?path=pll/);
+  await expect(page.getByRole("button", { name: /PLL/, includeHidden: false }).and(page.locator('[aria-current="step"]'))).toBeVisible();
+});

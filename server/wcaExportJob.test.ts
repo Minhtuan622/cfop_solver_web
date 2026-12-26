@@ -24,6 +24,8 @@ function deps(overrides: Partial<ExportJobDeps> = {}): ExportJobDeps & { save: R
     readMeta: async () => null,
     save,
     now: () => 10 * 24 * 3_600_000,
+    readAttempt: async () => null,
+    recordAttempt: async () => undefined,
     ...overrides,
   } as ExportJobDeps & { save: ReturnType<typeof vi.fn> };
 }
@@ -36,9 +38,9 @@ describe("runWcaExportSync", () => {
     expect([...(d.save.mock.calls[0]![0] as Map<string, unknown>).keys()]).toContain("rank:VN:333:single");
   });
   it("skips an export it already has and one imported less than two days ago", async () => {
-    const same = deps({ readMeta: async () => ({ exportDate: "2026-12-07T00:30:05Z", formatVersion: "v2", ingestedAt: 0, scrambles: true, countryRanks: true, continentRanks: true }) });
+    const same = deps({ readMeta: async () => ({ exportDate: "2026-12-07T00:30:05Z", formatVersion: "v2", ingestedAt: 0, scrambles: true, countryRanks: true, continentRanks: true, awards: 2 }) });
     await expect(runWcaExportSync(same)).resolves.toBe("skipped");
-    const recent = deps({ readMeta: async () => ({ exportDate: "older", formatVersion: "v2", ingestedAt: 9 * 24 * 3_600_000, scrambles: true, countryRanks: true, continentRanks: true }) });
+    const recent = deps({ readMeta: async () => ({ exportDate: "older", formatVersion: "v2", ingestedAt: 9 * 24 * 3_600_000, scrambles: true, countryRanks: true, continentRanks: true, awards: 2 }) });
     await expect(runWcaExportSync(recent)).resolves.toBe("skipped");
     expect(same.save).not.toHaveBeenCalled();
   });
@@ -49,6 +51,12 @@ describe("runWcaExportSync", () => {
   it("re-imports an export that was stored before continental rankings were kept", async () => {
     const old = deps({ readMeta: async () => ({ exportDate: "2026-12-07T00:30:05Z", formatVersion: "v2", ingestedAt: 0, scrambles: true, countryRanks: true }) });
     await expect(runWcaExportSync(old)).resolves.toBe("imported");
+  });
+  it("re-imports at once data stored before the yearly awards, but waits out an attempt made since", async () => {
+    const meta = async () => ({ exportDate: "2026-12-07T00:30:05Z", formatVersion: "v2", ingestedAt: 9 * 24 * 3_600_000, scrambles: true, countryRanks: true, continentRanks: true });
+    const startedAt = 10 * 24 * 3_600_000 - 3_600_000;
+    await expect(runWcaExportSync(deps({ readMeta: meta, readAttempt: async () => ({ startedAt }) }))).resolves.toBe("imported");
+    await expect(runWcaExportSync(deps({ readMeta: meta, readAttempt: async () => ({ startedAt, awards: 2 }) }))).resolves.toBe("skipped");
   });
   it("keeps the old data when the download is broken", async () => {
     const d = deps({
@@ -62,12 +70,17 @@ describe("runWcaExportSync", () => {
 });
 
 describe("WCA export import and memory", () => {
-  it("stays off when the heap is too small, so it cannot take the site down", async () => {
-    const { wcaExportHeapIsEnough } = await import("./services/wcaExport/job");
+  it("stays off on a machine too small for the import", async () => {
+    const { wcaExportMemoryIsEnough } = await import("./services/wcaExport/job");
     const mb = 1024 * 1024;
-    expect(wcaExportHeapIsEnough({}, 512 * mb)).toBe(false);
-    expect(wcaExportHeapIsEnough({}, 2048 * mb)).toBe(true);
-    expect(wcaExportHeapIsEnough({ WCA_EXPORT_MIN_HEAP_MB: "256" }, 512 * mb)).toBe(true);
-    expect(wcaExportHeapIsEnough({ WCA_EXPORT_MIN_HEAP_MB: "abc" }, 512 * mb)).toBe(false);
+    expect(wcaExportMemoryIsEnough({}, 512 * mb)).toBe(false);
+    expect(wcaExportMemoryIsEnough({}, 999_997_440)).toBe(true);
+    expect(wcaExportMemoryIsEnough({ WCA_EXPORT_MIN_MEMORY_MB: "256" }, 512 * mb)).toBe(true);
+    expect(wcaExportMemoryIsEnough({ WCA_EXPORT_MIN_MEMORY_MB: "abc" }, 512 * mb)).toBe(false);
+  });
+  it("does not retry at once an import that never finished", async () => {
+    const d = deps({ readAttempt: async () => ({ startedAt: 10 * 24 * 3_600_000 - 3_600_000 }) });
+    await expect(runWcaExportSync(d)).resolves.toBe("skipped");
+    expect(d.save).not.toHaveBeenCalled();
   });
 });

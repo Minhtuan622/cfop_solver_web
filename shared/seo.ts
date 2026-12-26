@@ -221,7 +221,17 @@ export const ROUTE_SEO: readonly RouteSeo[] = [
   { path: "/profile", title: ["Hồ sơ", "Profile"], description: HOME.description, index: false, prefix: true },
   { path: "/settings", title: ["Cài đặt", "Settings"], description: HOME.description, index: false },
   { path: "/study", title: ["Ôn tập", "Study"], description: HOME.description, index: false },
+  {
+    path: "/awards",
+    title: ["Cubing Awards: giải thưởng cuối năm", "Cubing Awards: yearly cubing awards"],
+    description: [
+      "Giải năm cho người chơi rubik: web trao theo số liệu và cộng đồng bình chọn.",
+      "Yearly awards for cubers, from site data, WCA results and community votes.",
+    ],
+    index: true,
+  },
   { path: "/recap", title: ["Tổng kết năm", "Year recap"], description: HOME.description, index: false },
+  { path: "/cubes", title: ["Sổ khối", "My cubes"], description: HOME.description, index: false },
   {
     path: "/mosaic",
     title: ["Ghép tranh rubik từ ảnh", "Rubik's cube mosaic maker"],

@@ -72,7 +72,7 @@ export function TimerSettingsGroup({
       title={t("settings.group.timer")}
       description={phone ? undefined : t("settings.group.timerHelp")}
     >
-      <div className="flex flex-col gap-4 sm:gap-6">
+      <div className="flex flex-col gap-2 sm:gap-6">
         <Switch
           id="setting-inspection"
           checked={inspection}

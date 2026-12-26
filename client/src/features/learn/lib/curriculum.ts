@@ -96,6 +96,7 @@ const SOLVE_TAB: LessonAction = { href: "/learn/solve", labelKey: "learn.action.
 const PLAY: LessonAction = { href: "/play", labelKey: "learn.action.play" };
 const TIMER: LessonAction = { href: "/timer", labelKey: "learn.action.timer" };
 const REVIEW: LessonAction = { href: "/learn/review", labelKey: "learn.action.review" };
+const reviewPath = (path: "f2l" | "oll" | "pll"): LessonAction => ({ href: `/learn/review?path=${path}`, labelKey: "learn.action.review" });
 const solveSample = (kind: string, scramble: string, labelKey: string): LessonAction => ({
   href: `/learn/solve?k=${kind}&s=${encodeURIComponent(scramble)}`,
   labelKey,
@@ -244,9 +245,9 @@ export const LESSONS: readonly LearnLesson[] = [
 
   // Chặng 3: CFOP đầy đủ
   { id: "s3-cross", stage: 3, steps: 3, action: TIMER },
-  { id: "s3-f2l", stage: 3, steps: 3, action: REVIEW },
-  { id: "s3-oll", stage: 3, steps: 3, action: REVIEW },
-  { id: "s3-pll", stage: 3, steps: 3, action: REVIEW },
+  { id: "s3-f2l", stage: 3, steps: 3, action: reviewPath("f2l") },
+  { id: "s3-oll", stage: 3, steps: 3, action: reviewPath("oll") },
+  { id: "s3-pll", stage: 3, steps: 3, action: reviewPath("pll") },
   { id: "s3-advanced", stage: 3, steps: 3, action: REVIEW },
 ];
 

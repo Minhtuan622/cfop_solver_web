@@ -36,7 +36,7 @@ Bộ đếm nằm trong bộ nhớ tiến trình. Railway chạy một bản nê
 
 Máy chủ tự sao lưu mỗi ngày một lần (`server/services/backup/`): chụp toàn bộ cơ sở dữ liệu trong một ảnh chụp nhất quán, nén, mã hóa bằng khóa công khai rồi gửi qua Resend tới các email trong `CFOP_ADMIN_EMAILS`. Không tốn thêm tiền và chạy được trên gói Free: máy chủ kiểm tra lúc khởi động rồi mỗi giờ, nên khi web đang ngủ thì lần thức dậy đầu tiên sau 24 giờ sẽ gửi bản mới.
 
-Bảng `cfop_wca_export` chỉ lưu cấu trúc (số liệu công khai của WCA, khoảng 100 MB). Sau khi khôi phục, bảng xếp hạng WCA trống cho tới khi máy chủ nhập lại, việc này cần heap ít nhất 1 GB (`WCA_EXPORT_MIN_HEAP_MB`).
+Bảng `cfop_wca_export` chỉ lưu cấu trúc (số liệu công khai của WCA, khoảng 100 MB). Sau khi khôi phục, bảng xếp hạng WCA trống cho tới khi máy chủ nhập lại, việc này cần máy có ít nhất 900 MB bộ nhớ (`WCA_EXPORT_MIN_MEMORY_MB`).
 
 Bật lần đầu: đăng nhập bằng tài khoản quản trị, mở `https://cfopsolver.up.railway.app/admin?tab=backup`, bấm **Tạo khóa và tải về**, kiểm tra file `.pem` đã nằm trong máy rồi bấm **Đã có file, bật sao lưu**. File khóa là thứ duy nhất mở được bản sao lưu: cất ở chỗ khác hộp thư nhận bản sao lưu, không gửi cho ai, không đưa vào repo. Biến `BACKUP_PUBLIC_KEY` (PEM hoặc base64 của khóa SPKI) dùng được khi chưa tạo khóa trên trang.
 

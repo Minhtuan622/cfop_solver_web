@@ -25,7 +25,25 @@ export type ExportVnStats = {
   biggestCompetitions: ExportBigCompetition[];
 };
 
-export type ExportMeta = { exportDate: string; formatVersion: string; ingestedAt: number; scrambles?: boolean; countryRanks?: boolean; continentRanks?: boolean };
+export type ExportMeta = { exportDate: string; formatVersion: string; ingestedAt: number; scrambles?: boolean; countryRanks?: boolean; continentRanks?: boolean; awards?: number };
+
+/** Một người dẫn đầu trong giải WCA của một năm. `value` là kết quả theo mã hóa của WCA, hoặc số đếm, hoặc phần vạn tiến bộ. */
+export type ExportAwardEntry = { personId: string; name: string; countryIso2: string; value: number; medals?: [number, number, number] };
+export type ExportAwardFastest = { eventId: string; single: ExportAwardEntry[]; average: ExportAwardEntry[] };
+/** Số liệu giải năm tính từ kết quả thi WCA: Việt Nam và thế giới. */
+export type ExportAwards = {
+  year: number;
+  exportDate: string;
+  vn: {
+    fastest: ExportAwardFastest[];
+    competitions: ExportAwardEntry[];
+    records: ExportAwardEntry[];
+    medals: ExportAwardEntry[];
+    improved: ExportAwardEntry[];
+    rookie: ExportAwardEntry[];
+  };
+  world: { fastest: ExportAwardFastest[]; records: ExportAwardEntry[] };
+};
 
 /** Official scrambles of one finished competition: events in WCA order, rounds in play order, groups A, B, ... */
 export type ExportScrambleGroup = { id: string; scrambles: string[]; extras: string[] };
@@ -35,8 +53,10 @@ export type ExportCompetitionScrambles = { events: ExportScrambleEvent[] };
 
 export const exportKeys = {
   meta: "meta",
+  attempt: "attempt",
   ranking: (scope: ExportScope, eventId: string, type: ExportRankType) => `rank:${scope}:${eventId}:${type}`,
   wr: (eventId: string, type: ExportRankType) => `wr:${eventId}:${type}`,
   vnStats: "stats:VN",
+  awards: (year: number) => `awards:${year}`,
   scrambles: (competitionId: string) => `scr:${competitionId}`,
 } as const;

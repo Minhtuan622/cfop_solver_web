@@ -181,7 +181,7 @@ describe("the Rubik solver workspace", () => {
     expect(screen.getByTestId("follow-moves")).toHaveTextContent("D");
     expect(screen.getAllByText(/1 nước/).length).toBeGreaterThan(0);
     // Cách cầm khối nằm ngay trên các nước, không bị gập vào phần cả lời giải.
-    const notice = within(screen.getByRole("region", { name: "Làm theo" })).getAllByText("Xoay trước khi giải")[0]!;
+    const notice = within(screen.getByRole("region", { name: "Làm theo" })).getAllByText("Xoay trước")[0]!;
     expect(
       notice.compareDocumentPosition(screen.getByTestId("follow-moves")) & Node.DOCUMENT_POSITION_FOLLOWING
     ).toBeTruthy();

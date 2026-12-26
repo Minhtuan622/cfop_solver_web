@@ -72,6 +72,8 @@ const keyOf = (catalogCase: CatalogExplorerCase) =>
   `${catalogCase.family}:${catalogCase.id}`;
 
 const SEARCH_RESULT_LIMIT = 40;
+/** Bảng chọn: bộ nhỏ hơn mức này thì liệt kê thẳng mọi trường hợp, khỏi mở nhóm. */
+const FLAT_PICK_LIMIT = 60;
 type CatalogView = { group: string; query: string; scroll: number };
 
 export function CatalogExplorer({
@@ -219,7 +221,13 @@ export function CatalogExplorer({
         )
         .sort((a, b) => caseQueryRank(a, needle) - caseQueryRank(b, needle))
     : [];
-  const listedCases = searching ? searchMatches.slice(0, SEARCH_RESULT_LIMIT) : openGroupCases;
+  const pickable = families.reduce((total, entry) => total + entry.total, 0);
+  const flat = Boolean(donePicking) && !searching && pickable > 0 && pickable <= FLAT_PICK_LIMIT;
+  const listedCases = searching
+    ? searchMatches.slice(0, SEARCH_RESULT_LIMIT)
+    : flat
+      ? visibleFamilies.flatMap(entry => entry.items.filter(item => !onlyUnmastered || isUnmastered(item)))
+      : openGroupCases;
 
   const pickRandom = () => {
     const candidates = catalog.filter(
@@ -449,6 +457,8 @@ export function CatalogExplorer({
               </p>
             ) : null}
           </div>
+        ) : flat ? (
+          <div className="mt-3">{caseList}</div>
         ) : openGroup ? (
           <div className="mt-3 sm:mt-4">
             <div className="mb-3 flex flex-wrap items-center gap-2 sm:mb-4">

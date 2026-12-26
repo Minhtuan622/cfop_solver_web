@@ -2,11 +2,11 @@ import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Link, useLocation } from "wouter";
-import { Button } from "@/components/ui/Button";
+import { Button, buttonClass } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { Dropdown, DropdownItem, MENU_ITEM_CLASS } from "@/components/ui/Dropdown";
 import { Input, Textarea } from "@/components/ui/FormControls";
-import { Lock, MoreHorizontal, Plus, Search, ShieldCheck, Trash2, Users } from "@/components/ui/Icon";
+import { Lock, MoreHorizontal, Plus, Search, ShieldCheck, Trash2, Trophy, Users } from "@/components/ui/Icon";
 import { Select } from "@/components/ui/Select";
 import { EmptyState, Field, PendingButton, SectionCard, StatusFeedback } from "@/components/ui/StudioUI";
 import {
@@ -86,7 +86,7 @@ export function GroupRow({ group, role, actions }: { group: GroupSummaryView; ro
             <span className="truncate">{group.name}</span>
             {group.joinPolicy === "invite" ? <Lock className="shrink-0 text-xs text-muted" aria-label={t("groups.policy.invite")} /> : null}
           </span>
-          <span className="block truncate text-xs text-muted">
+          <span className="block text-xs text-muted">
             {role && role !== "member"
               ? `${t(`groups.role.${role}`)} · ${t("groups.members", { count: group.memberCount })}`
               : t("groups.members", { count: group.memberCount })}
@@ -95,6 +95,28 @@ export function GroupRow({ group, role, actions }: { group: GroupSummaryView; ro
       </Link>
       {actions ? <div className="ml-auto flex shrink-0 items-center gap-1.5">{actions}</div> : null}
     </li>
+  );
+}
+
+/** Vào thẳng xếp hạng hoặc thành viên của nhóm mình, khỏi mở trang nhóm rồi mới chọn mục. */
+function GroupShortcuts({ group }: { group: GroupSummaryView }) {
+  const { t } = useLanguage();
+  return (
+    <>
+      {(
+        [
+          ["ranking", Trophy],
+          ["members", Users],
+        ] as const
+      ).map(([tab, Icon]) => {
+        const label = t("groups.row.open", { tab: t(`groups.page.tab.${tab}`), name: group.name });
+        return (
+          <Link key={tab} href={`${communityGroupHref(group.id)}?tab=${tab}`} aria-label={label} title={label} className={buttonClass("secondary", "sm")}>
+            <Icon aria-hidden="true" />
+          </Link>
+        );
+      })}
+    </>
   );
 }
 
@@ -368,7 +390,7 @@ export function GroupsPanel() {
             <p className="m-0 text-sm text-muted">{t("groups.mine.empty")}</p>
           ) : (
             <ul className="m-0 flex list-none flex-col p-0">
-              {mine.data.map(group => <GroupRow key={group.id} group={group} role={group.role} />)}
+              {mine.data.map(group => <GroupRow key={group.id} group={group} role={group.role} actions={<GroupShortcuts group={group} />} />)}
             </ul>
           )}
         </SectionCard>

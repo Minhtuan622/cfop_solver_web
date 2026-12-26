@@ -13,11 +13,11 @@ test("scramble tự nhập sai ký hiệu thì bị từ chối", async ({ page 
 
 test("tên nội dung dài nằm trên một dòng ở ô chọn", async ({ page }) => {
   await page.goto("/timer");
-  const select = page.getByRole("combobox", { name: "Loại khối" });
+  const select = page.getByRole("combobox", { name: "Kiểu giải" });
   const before = (await select.boundingBox())!.height;
   await select.click();
-  await page.getByRole("option", { name: /FMC|Fewest/ }).click();
-  await expect(select).toContainText(/FMC|Fewest/);
+  await page.getByRole("option", { name: "MBLD", exact: true }).click();
+  await expect(select).toContainText("MBLD");
   expect((await select.boundingBox())!.height).toBeLessThanOrEqual(before + 1);
 });
 

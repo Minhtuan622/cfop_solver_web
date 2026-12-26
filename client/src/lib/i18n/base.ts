@@ -1,5 +1,6 @@
 import { adminWords } from "./admin";
 import { alertsWords } from "./alerts";
+import { awardsWords } from "./awards";
 import { bugReportWords } from "./bugReport";
 import { dailyWords } from "./daily";
 import { competitionWords } from "./competition";
@@ -13,6 +14,7 @@ import { privacyWords } from "./privacy";
 import { termsWords } from "./terms";
 import { legalWords } from "./legal";
 import { contactWords } from "./contact";
+import { cubesWords } from "./cubes";
 import { profileWords } from "./profile";
 import { roomsWords } from "./rooms";
 import { settingsWords } from "./settings";
@@ -37,6 +39,7 @@ import type { Dictionary, Language } from "./index";
 export const baseWords: Dictionary = {
   ...commonWords,
   ...alertsWords,
+  ...awardsWords,
   ...bugReportWords,
   ...shellWords,
   ...welcomeWords,
@@ -61,6 +64,7 @@ export const baseWords: Dictionary = {
   ...termsWords,
   ...legalWords,
   ...contactWords,
+  ...cubesWords,
   ...learnWords,
   ...toolsWords,
 };
