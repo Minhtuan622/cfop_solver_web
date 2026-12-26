@@ -38,7 +38,7 @@ export default function Coach() {
       <PageHeader title={t("coach.title")} description={t("coach.subtitle")} mobileDescription className="mb-1" />
       <p className="m-0 text-center text-sm text-muted">{t("coach.scope")}</p>
       <div className="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <CoachPlan analysis={analysis} />
+        <CoachPlan analysis={analysis} entries={data.entries} sessions={data.sessions} now={now} />
         <Card padded className="flex min-w-0 flex-col gap-3">
           <h2 className="text-lg font-semibold text-ink">{t("coach.summary")}</h2>
           <div className="grid grid-cols-2 gap-3">

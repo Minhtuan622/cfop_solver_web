@@ -54,8 +54,10 @@ export type CoachAnalysis = {
  */
 const PRACTICE_TAG = /^(?:F2L-\d{2}(?:-(?:FL|BR|BL))?|OLL-\d{2}|PLL-(?:Aa|Ab|[EFHYTVZ]|Ga|Gb|Gc|Gd|Ja|Jb|Na|Nb|Ra|Rb|Ua|Ub)|COLL-(?:AS|Sune|Pi|[LUTH])-\d+|OLLCP-\d{2}-\d+|ZBLL[A-Z]+-\d+|1LLL-\d{2}-\d+)$/i;
 
-const isPositiveTime = (value: number) =>
+export const isCoachPositiveTime = (value: number) =>
   Number.isFinite(value) && value > 0 && value <= Number.MAX_SAFE_INTEGER - 2_000;
+
+export const isCoachCaseTag = (tag: unknown): boolean => typeof tag === "string" && PRACTICE_TAG.test(tag);
 
 const mean = (values: readonly number[]) =>
   values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null;
@@ -69,8 +71,8 @@ function isEligibleFullSolve(entry: SolveHistoryEntry, practiceIds: ReadonlySet<
   if (entry.inputKind !== "scramble" || entry.source === "video" || entry.fmc || entry.multiBlind) return false;
   if (entry.sessionId !== undefined && typeof entry.sessionId !== "string") return false;
   if (entry.sessionId?.startsWith("practice:") || (entry.sessionId && practiceIds.has(entry.sessionId))) return false;
-  if ((!entry.sessionId || !knownIds.has(entry.sessionId)) && Array.isArray(entry.tags) && entry.tags.some(tag => typeof tag === "string" && PRACTICE_TAG.test(tag))) return false;
-  return isPositiveTime(entry.elapsedMs) &&
+  if ((!entry.sessionId || !knownIds.has(entry.sessionId)) && Array.isArray(entry.tags) && entry.tags.some(isCoachCaseTag)) return false;
+  return isCoachPositiveTime(entry.elapsedMs) &&
     (entry.penalty === "none" || entry.penalty === "+2" || entry.penalty === "DNF");
 }
 
@@ -81,7 +83,7 @@ function isEligibleFullSolve(entry: SolveHistoryEntry, practiceIds: ReadonlySet<
  * be compared fairly. The cumulative and per-phase times must agree within
  * rounding tolerance. A short measured stop delay can remain outside the phases.
  */
-function completePhaseDurations(entry: SolveHistoryEntry): number[] | null {
+export function completePhaseDurations(entry: SolveHistoryEntry): number[] | null {
   if (entry.penalty !== "none" || entry.phaseSplits?.length !== PHASES.length) return null;
   const durations: number[] = [];
   let previous = 0;
@@ -89,7 +91,7 @@ function completePhaseDurations(entry: SolveHistoryEntry): number[] | null {
     const split = entry.phaseSplits[index];
     if (!split || split.phase !== PHASES[index]) return null;
     const { markedAtMs, elapsedMs } = split;
-    if (!isPositiveTime(markedAtMs) || !isPositiveTime(elapsedMs) || markedAtMs <= previous) return null;
+    if (!isCoachPositiveTime(markedAtMs) || !isCoachPositiveTime(elapsedMs) || markedAtMs <= previous) return null;
     if (Math.abs(markedAtMs - previous - elapsedMs) > 2) return null;
     durations.push(elapsedMs);
     previous = markedAtMs;
@@ -108,8 +110,8 @@ export function* coachFullSolveAttempts(
   entries: readonly SolveHistoryEntry[],
   sessions: readonly SolveSession[],
   now: number,
+  since = now - COACH_WINDOW_DAYS * DAY_MS,
 ): Generator<SolveHistoryEntry> {
-  const since = now - COACH_WINDOW_DAYS * DAY_MS;
   // A deleted practice session still identifies past practice solves.
   const practiceIds = new Set(sessions.filter(session => session.kind === "practice").map(session => session.id));
   const knownIds = new Set(sessions.map(session => session.id));

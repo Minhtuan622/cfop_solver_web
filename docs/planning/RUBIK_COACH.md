@@ -40,9 +40,31 @@ tài khoản, AI trả phí, backend mới hay một thao tác nhập dữ liệ
   hiểu nhầm; chỉ so tỷ lệ hai tuần khi cả hai đủ mẫu. Đây là tiêu chí luyện tập minh bạch,
   không phải Ao5 WCA hay xác nhận người chơi đã làm chủ một mức tốc độ.
 
+## Vòng luyện có ghi nhận (bổ sung sau MVP)
+
+- Từ gợi ý F2L/OLL/PLL, chọn Bắt đầu luyện trong Coach. Timer mở yêu cầu thiết lập có nút
+  xác nhận (không tự đổi mode, scramble hay bắt đầu đồng hồ). Link dùng một yêu cầu cục bộ
+  một lần trong tab, đúng chủ dữ liệu hiện tại; hủy bỏ hoặc link cũ không đổi thiết lập.
+  Lượt đang giải hoặc kết quả chưa lưu phải hoàn tất trước khi chuyển. Phiên luyện hiện có
+  tiếp tục tách khỏi lượt 3×3 đầy đủ và PB. Cross vẫn là bài hướng dẫn, chưa có bằng chứng
+  luyện riêng đủ tin cậy để đếm.
+- Chỉ đếm bản ghi Timer từ khi bắt đầu vòng, đúng tag case và phiên luyện, có thời gian
+  hợp lệ (+2 vẫn hợp lệ; DNF là lượt đã ghi nhưng không tiến độ). Không suy luận người chơi
+  đã tập chỉ từ việc mở link, cũng không xác nhận kỹ thuật vật lý. Đạt 10 lượt hợp lệ thì
+  có thể chủ động bắt đầu đo lại.
+- Đo lại đếm lượt 3×3 đầy đủ không phải case sau thời điểm người chơi bấm Bắt đầu đo lại,
+  ở phiên Mặc định hoặc phiên 3×3 thường đã biết; phiên thiếu metadata không được tính.
+  Chỉ hiện trung bình của giai đoạn có ít nhất 5 lượt hợp lệ; trước là 7 ngày trước khi bắt đầu
+  vòng. So thời gian phase chỉ khi có ít nhất 5 mốc đầy đủ không phạt cùng cách đo (thủ công
+  hoặc Smart Cube) ở cả hai giai đoạn. Không kết luận bài luyện gây cải thiện; dữ liệu thiếu
+  thì nói chưa đủ. Xóa lượt khỏi lịch sử làm tiến độ thay đổi theo bằng chứng còn lại.
+- Chỉ lưu phase và các mốc thời gian vòng luyện trong preference riêng theo chủ dữ liệu
+  trình duyệt; không lưu snapshot lượt, không đổi schema lịch sử/cloud/PB. Người chơi có thể
+  kết thúc vòng theo dõi mà không xóa kết quả.
+
 ## Tiếp theo (chưa cam kết phát hành)
 
-- Mở rộng lịch luyện và theo dõi tiến bộ dài hạn trên dữ liệu có độ tin cậy đủ cao. Đo lại sau mỗi bài luyện; không cần thêm cơ chế chấm hạng cho bản đầu.
+- Mở rộng lịch luyện và theo dõi tiến bộ dài hạn trên dữ liệu có độ tin cậy đủ cao; không cần thêm cơ chế chấm hạng cho bản đầu.
 - Video Reconstruction: đo độ chính xác bằng video thật có ground truth độc lập, kiểm tra nhận diện nước đi và phase, giữ xuất xứ/mức tin cậy của dữ liệu; chỉ dùng kết quả trong Coach khi người dùng đã kiểm tra và dữ liệu đủ tin cậy.
 
   **Bước tiền đề xem thử:** Kết quả → chọn lượt Timer 3×3 thường đủ điều kiện → Đối chiếu video. Chọn đúng file cục bộ,
