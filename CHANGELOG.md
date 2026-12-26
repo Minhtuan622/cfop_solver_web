@@ -1370,3 +1370,8 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Khi giải khối hoặc tạo scramble ở Bấm giờ lỗi, mở form báo lỗi trống trong tab mới sau một thao tác, chọn đúng khu vực; không sao chép nội dung lỗi, scramble, lượt giải hoặc đường dẫn đang mở.
 - Mặc định không đính kèm thông tin thiết bị, người dùng tự chọn. Cảnh báo dữ liệu tự điền sẽ được chuyển sang GitHub khi mở và issue công khai khi đăng; không tự gửi.
 - Ổn định kiểm thử bố cục Solver: đo khối và bảng hướng dẫn cùng khung hình khi cuộn; giữ nguyên tiêu chí kích thước, không tràn ngang và không chồng lấn.
+
+## Tải trang và hướng dẫn khách mới (#597, 27/12)
+
+- Chỉ tải khung chat nổi sau khi có tài khoản đăng nhập xác nhận; khách chưa đăng nhập không yêu cầu 4 chunk JavaScript của khung chat khi khởi động. Mô hình đồ thị build giảm khoảng 138 KB thô; giữ nguyên 325 mục precache PWA, không khẳng định giảm tổng lưu lượng cài đặt hay độ trễ thực tế.
+- README tiếng Việt và tiếng Anh bổ sung cách thử lời giải, bấm giờ, xem Coach và gửi phản hồi an toàn; làm rõ nhận diện video đang thử nghiệm, kiểm tra liên kết nội bộ.
