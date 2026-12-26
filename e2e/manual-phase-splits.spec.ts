@@ -54,18 +54,32 @@ test("khối thường: bật ghi mốc 3×3, bấm S ba lần, dừng bình th�
 
   // Mode stays local to this Timer visit, but is not exposed for another event.
   await expect(page.getByText(/Ghi mốc CFOP đang bật/)).toBeVisible();
-  const event = page.getByRole("combobox", { name: "Kiểu giải" });
-  await event.click();
+  // Loại khối chọn 2×2/3×3; Kiểu giải chỉ chọn variant Thường/OH/BLD…
+  const puzzle = page.getByRole("combobox", { name: "Loại khối" });
+  await puzzle.click();
   await page.getByRole("option", { name: "2×2×2", exact: true }).click();
+  await expect(puzzle).toContainText("2×2×2");
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("cfop-timer-event"))).toBe("222");
   await page.locator("[data-page-options]").first().click();
-  await expect(page.getByRole("radiogroup", { name: "Ghi mốc CFOP thủ công" })).toHaveCount(0);
+  const options = page.getByRole("dialog", { name: "Tùy chọn" });
+  const marks = options.getByRole("radiogroup", { name: "Ghi mốc CFOP thủ công" });
+  await expect(options).toBeVisible();
+  await expect(marks).toHaveCount(0);
   await page.keyboard.press("Escape");
-  await event.click();
+  await expect(options).toBeHidden();
+  await puzzle.click();
   await page.getByRole("option", { name: "3×3×3", exact: true }).click();
+  await expect(puzzle).toContainText("3×3×3");
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("cfop-timer-event"))).toBe("333");
   await page.locator("[data-page-options]").first().click();
-  await page.getByRole("dialog").getByLabel("Chế độ luyện").click();
+  await expect(marks).toBeVisible();
+  await options.getByLabel("Chế độ luyện").click();
   await page.getByRole("option", { name: "Luyện OLL (57 trường hợp)", exact: true }).click();
-  await expect(page.getByRole("radiogroup", { name: "Ghi mốc CFOP thủ công" })).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("cfop-timer-practice"))).toBe("oll");
+  await expect(options).toBeVisible();
+  await expect(marks).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(page.getByTestId("practice-case")).toBeVisible();
 
   await page.goto("/coach");
   await expect(page.getByText(/1\/1 lượt hợp lệ có đủ 4 mốc/)).toBeVisible();
