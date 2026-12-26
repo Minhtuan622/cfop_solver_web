@@ -729,6 +729,8 @@ mở thêm origin nào.
 
 Worker và file `.wasm` (~300 KB) của bộ giải nằm trong `dist/public/assets`, phục vụ cùng ứng dụng, không dùng CDN. Worker chỉ được tạo khi người dùng bấm giải lần đầu (`e2e/solver-wasm-lazy.spec.ts`); PWA tải trước file `.wasm` của bộ giải trong quá trình cài service worker ở nền, không khởi tạo worker hay thực thi WASM. Sau khi service worker cài xong và kiểm soát trang, bộ giải dùng được ngay khi offline, kể cả chưa từng bấm giải. Các asset khác vẫn có runtime cache `CacheFirst`. Kiểm thử bản production bằng `pnpm build` rồi `pnpm exec playwright test --config=playwright.offline.config.ts`; `e2e/solve-offline.spec.ts` kiểm tra thêm lần giải tiếp theo offline.
 
+Alias ổn định `assets/search-worker-entry.js` của Cubing không có hash trong tên, nhưng nội dung trỏ tới chunk có hash của mỗi bản build. Alias được HTTP revalidate (`Cache-Control: no-cache`) và Workbox dùng revision theo nội dung để khi cập nhật PWA không giữ worker cũ; các asset có hash vẫn cache immutable.
+
 Đường dẫn `/assets/` không có file trả 404 JSON chứ không rơi vào `index.html` (`server/_core/vite.ts`, `server/assetRoute.test.ts`): một tab cũ xin worker hoặc `.wasm` của bản deploy trước sẽ nhận lỗi rõ ràng thay vì HTML.
 
 ### Nâng cấp toolchain Rust
