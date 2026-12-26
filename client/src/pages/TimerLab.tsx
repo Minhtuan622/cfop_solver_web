@@ -1,6 +1,7 @@
 import { isNativeApp } from "@/lib/nativeApp";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { ScrambleMoves } from "@/components/common/ScrambleMoves";
+import { ReportProblemLink } from "@/components/common/ReportProblemLink";
 import { formatNumber, localeOf } from "@/lib/locale";
 import { cn } from "@/lib/utils";
 import { SOLVE_HISTORY_LIMIT } from "@shared/solveHistoryLimits";
@@ -1009,8 +1010,11 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
                   />
                 ) : null}
                 {scrambleError ? (
-                  <div className="rounded-panel px-4 py-3 text-sm bg-warning-soft text-ink mb-4">
-                    {scrambleError}
+                  <div role="alert" className="rounded-panel px-4 py-3 text-sm bg-warning-soft text-ink mb-4">
+                    <p className="m-0">{scrambleError}</p>
+                    <div className="mt-2 flex justify-center">
+                      <ReportProblemLink context="timer" />
+                    </div>
                   </div>
                 ) : null}
               </div>

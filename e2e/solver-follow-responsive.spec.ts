@@ -1,7 +1,80 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { pickView } from "./helpers/pickView";
 
 test.use({ viewport: { width: 320, height: 700 }, hasTouch: true, isMobile: true });
+
+/**
+ * Read all related rectangles together in the browser. Follow scrolls itself
+ * into view on a phone and the app uses smooth scrolling; separate boundingBox
+ * awaits can otherwise compare coordinates from different scroll positions.
+ * Two consecutive frames also cover the responsive relayout after rotation.
+ */
+async function expectFollowLayout(page: Page, layout: "stacked" | "landscape" | "tablet") {
+  await expect(async () => {
+    const { first, second } = await page.locator("[data-follow]").evaluate(async root => {
+      const rect = (selector: string) => {
+        const element = root.querySelector(selector);
+        if (!element) throw new Error(`Missing follow geometry: ${selector}`);
+        const { x, y, width, height } = element.getBoundingClientRect();
+        return { x, y, width, height };
+      };
+      const read = () => ({
+        stage: rect("[data-follow-stage]"),
+        guide: rect("[data-follow-guide]"),
+        preview: rect("[data-solution-stage]"),
+        overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      });
+      const frame = () => new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+      await frame();
+      const first = read();
+      await frame();
+      return { first, second: read() };
+    });
+    // Require an actual, stable layout rather than betting on a moment during
+    // the scroll or a transient state while the viewport is being resized.
+    for (const name of ["stage", "guide", "preview"] as const) {
+      expect(second[name].width, `${name} width`).toBeGreaterThan(0);
+      expect(second[name].height, `${name} height`).toBeGreaterThan(0);
+      for (const axis of ["x", "y", "width", "height"] as const) {
+        expect(Math.abs(first[name][axis] - second[name][axis]), `${name}.${axis} settled`).toBeLessThanOrEqual(1);
+      }
+    }
+    const { stage: a, guide: b, preview, overflow } = second;
+    expect(overflow).toBeLessThanOrEqual(2);
+    if (layout === "landscape") {
+      expect(a.x + a.width).toBeLessThanOrEqual(b.x + 2);
+      expect(b.width).toBeGreaterThan(a.width);
+      expect(preview.height).toBeLessThan(200);
+    } else {
+      expect(Math.abs(a.x - b.x)).toBeLessThanOrEqual(2);
+      expect(b.y).toBeGreaterThanOrEqual(a.y + a.height - 2);
+      if (layout === "tablet") expect(preview.height).toBeGreaterThan(300);
+    }
+  }).toPass({ timeout: 10_000 });
+}
+
+// A deterministic geometry regression: scrolling between two independent
+// bounding boxes reproduces the false overlap even with a real 24px grid gap.
+// The shared-frame check must still confirm the strictly stacked layout.
+test("stacked geometry is measured in a common frame, not across scroll positions", async ({ page }) => {
+  await page.setContent(`
+    <!DOCTYPE html><html><head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>html,body{margin:0} [data-follow]{display:grid; gap:24px; margin:0 8px}</style></head><body>
+    <div style="height:100px"></div>
+    <main data-follow>
+      <section data-follow-stage style="height:320px"><div data-solution-stage style="height:200px"></div></section>
+      <section data-follow-guide style="height:300px"></section>
+    </main>
+    <div style="height:500px"></div></body></html>
+  `);
+  const earlierStage = (await page.locator("[data-follow-stage]").boundingBox())!;
+  await page.evaluate(() => window.scrollTo(0, 75));
+  expect(await page.evaluate(() => window.scrollY)).toBe(75);
+  const laterGuide = (await page.locator("[data-follow-guide]").boundingBox())!;
+  expect(laterGuide.y).toBeLessThan(earlierStage.y + earlierStage.height - 2);
+  await expectFollowLayout(page, "stacked");
+});
 
 test("Follow keeps the cube beside the wider guide in short landscape and offers direct phase selection", async ({ page }) => {
   test.setTimeout(180_000);
@@ -16,22 +89,10 @@ test("Follow keeps the cube beside the wider guide in short landscape and offers
   await page.locator("#home-scramble").fill("R U R' U' L2 D F2 U R2 B' L F'");
   await page.getByRole("button", { name: /Giải khối của tôi/ }).click();
   await expect(page.getByTestId("follow-moves")).toBeVisible({ timeout: 120_000 });
-  const stage = page.locator("[data-follow-stage]");
   const guide = page.locator("[data-follow-guide]");
   const preview = page.locator("[data-solution-stage]");
   const picker = page.getByRole("combobox", { name: "Chọn bước lời giải" });
-  const noOverflow = async () => expect(await page.evaluate(() =>
-    document.documentElement.scrollWidth - document.documentElement.clientWidth,
-  )).toBeLessThanOrEqual(2);
-  const stacked = async () => {
-    const a = (await stage.boundingBox())!;
-    const b = (await guide.boundingBox())!;
-    expect(Math.abs(a.x - b.x)).toBeLessThanOrEqual(2);
-    expect(b.y).toBeGreaterThanOrEqual(a.y + a.height - 2);
-  };
-
-  await stacked();
-  await noOverflow();
+  await expectFollowLayout(page, "stacked");
   await picker.tap();
   const options = page.getByRole("option");
   await expect(options).toHaveCount(7);
@@ -42,13 +103,7 @@ test("Follow keeps the cube beside the wider guide in short landscape and offers
   await expect(picker).toHaveText("PLL");
 
   await page.setViewportSize({ width: 844, height: 390 });
-  await expect.poll(async () => {
-    const a = (await stage.boundingBox())!;
-    const b = (await guide.boundingBox())!;
-    return a.x + a.width <= b.x + 2 && b.width > a.width;
-  }).toBe(true);
-  await expect.poll(async () => (await preview.boundingBox())?.height).toBeLessThan(200);
-  await noOverflow();
+  await expectFollowLayout(page, "landscape");
   const next = guide.getByRole("button", { name: "Tiếp", exact: true });
   await next.scrollIntoViewIfNeeded();
   const cube = (await preview.boundingBox())!;
@@ -61,9 +116,7 @@ test("Follow keeps the cube beside the wider guide in short landscape and offers
   await expect(moves.locator("li").nth(1).getByRole("button")).toHaveAttribute("aria-current", "step");
 
   await page.setViewportSize({ width: 820, height: 1180 });
-  await expect.poll(async () => (await preview.boundingBox())?.height).toBeGreaterThan(300);
-  await stacked();
-  await noOverflow();
+  await expectFollowLayout(page, "tablet");
   await expect(picker).toHaveText("PLL");
   await page.getByText("Xem cả lời giải", { exact: true }).tap();
   await expect(guide.getByRole("button", { name: /^7 PLL$/ })).toBeVisible();

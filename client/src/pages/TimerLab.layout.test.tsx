@@ -13,7 +13,8 @@ vi.mock("@/components/common/SolveTimer", async () => {
 });
 vi.mock("@/features/last-layerStudyLab", () => ({ LastLayerStudyLab: () => <div data-testid="last-layer-study" /> }));
 vi.mock("recharts", () => ({ Bar: () => null, BarChart: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>, Line: () => null, LineChart: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>, ResponsiveContainer: ({ children }: { children?: React.ReactNode }) => <div>{children}</div>, Tooltip: () => null, XAxis: () => null, YAxis: () => null }));
-vi.mock("@/lib/timerEvents", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/lib/timerEvents")>()), generateTimerScramble: async (eventId: string) => `${eventId} scramble` }));
+const scrambleState = vi.hoisted(() => ({ failed: false }));
+vi.mock("@/lib/timerEvents", async (importOriginal) => ({ ...(await importOriginal<typeof import("@/lib/timerEvents")>()), generateTimerScramble: async (eventId: string) => { if (scrambleState.failed) throw new Error("private-test"); return `${eventId} scramble`; } }));
 vi.mock("@/lib/trpc", async () => (await import("@/test/trpcMock")).trpcModule({ feed: { shareRecord: { useMutation: () => ({ mutate: () => undefined }) } }, wca: { records: { useQuery: () => ({ data: undefined, isLoading: false, isError: false }) } }, cfopAccount: { me: { useQuery: () => ({ data: null, isLoading: false, isError: false }) }, wca: { profile: { useQuery: () => ({ data: null, isLoading: false, isError: false }) } } } }));
 vi.mock("@tanstack/react-query", async importOriginal => (await import("@/test/trpcMock")).reactQueryModule(await importOriginal<typeof import("@tanstack/react-query")>()));;
 
@@ -23,6 +24,8 @@ import TimerLab from "./TimerLab";
 afterEach(() => {
   cleanup();
   localStorage.clear();
+  sessionStorage.clear();
+  scrambleState.failed = false;
 });
 
 const recentHeading = () => screen.queryByRole("heading", { name: translate("vi", "timer.recent.title") });
@@ -38,6 +41,19 @@ describe("Timer bố cục tùy chỉnh", () => {
     await screen.findByTestId("solve-timer");
     expect(screen.getByRole("button", { name: /Tốt nhất/ })).toBeInTheDocument();
     expect(recentHeading()).toBeNull();
+    expect(screen.queryByRole("link", { name: "Báo lỗi này (mở tab mới)" })).toBeNull();
+  });
+
+  it("offers a contextual report only when scramble generation fails", async () => {
+    scrambleState.failed = true;
+    renderTimer();
+    const link = await screen.findByRole("link", { name: "Báo lỗi này (mở tab mới)" });
+    expect(link).toHaveAttribute("href", "/report-bug?category=timer");
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noopener noreferrer");
+    expect(link.closest("[data-focus-hide]")).toBeInTheDocument();
+    expect(screen.getByText(/Không thể tạo scramble/)).toBeInTheDocument();
+    expect(screen.queryByText("private-test")).toBeNull();
   });
 
   it("analysis adds the recent list, an override can hide the stats", async () => {

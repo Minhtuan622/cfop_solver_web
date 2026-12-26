@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { TEXT_MAX, buildBugReportBody, buildIssueUrl, isReportReady, type BugReportInput } from "./bugReport";
+import { TEXT_MAX, buildBugReportBody, buildIssueUrl, isReportReady, readReportContext, reportContextHref, type BugReportInput } from "./bugReport";
 
 const base: BugReportInput = {
   category: "timer",
@@ -10,6 +10,16 @@ const base: BugReportInput = {
 };
 
 describe("bugReport", () => {
+  it("carries only fixed report contexts and ignores unknown categories or other parameters", () => {
+    expect(reportContextHref("solver")).toBe("/report-bug?category=solver");
+    expect(reportContextHref("timer")).toBe("/report-bug?category=timer");
+    expect(readReportContext("?category=solver&url=private&error=private")).toBe("solver");
+    expect(readReportContext("?category=timer")).toBe("timer");
+    expect(readReportContext("?category=private")).toBeNull();
+    expect(readReportContext("?category=video")).toBeNull();
+    expect(readReportContext("")).toBeNull();
+  });
+
   it("chỉ cho gửi khi có tiêu đề và mô tả đủ dài", () => {
     expect(isReportReady({ title: "abc", steps: "x" })).toBe(false);
     expect(isReportReady(base)).toBe(true);

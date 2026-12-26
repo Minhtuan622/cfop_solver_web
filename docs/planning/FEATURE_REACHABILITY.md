@@ -41,3 +41,7 @@ Chọn một lượt để xem chi tiết (1 thao tác) hoặc chọn thêm **Đ
 ## Lần đầu mở trang chủ
 
 Người chưa có lượt giải, bài học đã hoàn tất hoặc lựa chọn lộ trình có thể nhấn **Thử giải mẫu CFOP** ngay ở đầu trang (1 thao tác). Liên kết dùng một scramble mẫu hợp lệ với cơ chế chia sẻ có sẵn, chạy bộ giải thật và mở hướng dẫn từng nước; không cần khối Rubik thật, nhập 54 ô hay đăng nhập. Không ghi lượt bấm giờ, không thay đổi lựa chọn lộ trình và không ghi đè bản tô màu đang làm. Các ô Giải khối, Bấm giờ và Lộ trình vẫn giữ nguyên.
+
+## Báo lỗi tại nơi gặp vấn đề
+
+Khi Bộ giải hoặc tạo scramble ở Bấm giờ báo lỗi, nút **Báo lỗi này (mở tab mới)** mở form báo lỗi sau 1 thao tác, chọn trước đúng khu vực, không làm mất trang đang thao tác. Liên kết chỉ chứa loại tính năng cố định, không mang nội dung lỗi, scramble, dữ liệu lượt giải, video, tài khoản, đường dẫn đang mở hoặc referrer. Người dùng tự điền nội dung, tự bật đính kèm thông tin thiết bị nếu muốn và chọn gửi qua kênh hiện có. Cảnh báo issue GitHub công khai đặt ngay trước nút gửi; không gửi nội dung tự động.

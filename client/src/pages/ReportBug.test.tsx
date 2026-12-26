@@ -26,6 +26,8 @@ class ResizeObserverStub {
 vi.stubGlobal("ResizeObserver", ResizeObserverStub);
 
 beforeEach(() => {
+  localStorage.clear();
+  window.history.replaceState(null, "", "/report-bug");
   state.email = false;
   state.mutate.mockReset();
 });
@@ -46,7 +48,7 @@ describe("trang báo lỗi", () => {
     fill();
     fireEvent.change(screen.getByLabelText(/Email để mình phản hồi/), { target: { value: "cuber@example.test" } });
     fireEvent.click(send);
-    expect(state.mutate).toHaveBeenCalledWith(expect.objectContaining({ title: "Timer không dừng", contact: "cuber@example.test", category: "other" }));
+    expect(state.mutate).toHaveBeenCalledWith(expect.objectContaining({ title: "Timer không dừng", contact: "cuber@example.test", category: "other", environment: null }));
     expect(open).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Gửi trên GitHub" }));
     expect(String(open.mock.calls[0]?.[0])).toContain("/issues/new?");
@@ -62,6 +64,55 @@ describe("trang báo lỗi", () => {
     const url = String(open.mock.calls[0]?.[0]);
     expect(url).toContain("/issues/new?");
     expect(decodeURIComponent(url.replace(/\+/g, " "))).toContain("Timer không dừng");
+    expect(state.mutate).not.toHaveBeenCalled();
+    open.mockRestore();
+  });
+
+  it("opens a contextual report blank, with optional device info unchecked until chosen", () => {
+    state.email = true;
+    localStorage.setItem("cfop-language", "en");
+    window.history.replaceState(null, "", "/report-bug?category=solver&error=do-not-copy&url=private");
+    render(<LanguageProvider><ReportBug /></LanguageProvider>);
+    expect(screen.getByRole("combobox").textContent).toContain("Solver");
+    expect((screen.getByLabelText(/Summary/) as HTMLInputElement).value).toBe("");
+    expect((screen.getByLabelText(/Steps to reproduce/) as HTMLTextAreaElement).value).toBe("");
+    expect((screen.getByLabelText(/Email for a reply/) as HTMLInputElement).value).toBe("");
+    const attachment = screen.getByRole("checkbox", { name: "Attach device info" });
+    expect(attachment.getAttribute("aria-checked")).toBe("false");
+    expect(screen.getByText(/issues are public if you post them/)).toBeTruthy();
+    expect(state.mutate).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByLabelText(/Summary/), { target: { value: "Test error" } });
+    fireEvent.change(screen.getByLabelText(/Steps to reproduce/), { target: { value: "A generic repro step" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send report" }));
+    expect(state.mutate).toHaveBeenLastCalledWith({
+      category: "solver", title: "Test error", steps: "A generic repro step", expected: "", contact: "", environment: null,
+    });
+    fireEvent.click(attachment);
+    expect(attachment.getAttribute("aria-checked")).toBe("true");
+    fireEvent.click(screen.getByRole("button", { name: "Send report" }));
+    expect(state.mutate).toHaveBeenLastCalledWith(expect.objectContaining({
+      category: "solver", environment: expect.objectContaining({ page: "/learn/solve", language: "en" }),
+    }));
+    expect(JSON.stringify(state.mutate.mock.lastCall)).not.toContain("do-not-copy");
+    expect(JSON.stringify(state.mutate.mock.lastCall)).not.toContain("url=private");
+  });
+
+  it("preselects Timer, ignores unknown category and does not include device info in GitHub draft by default", () => {
+    window.history.replaceState(null, "", "/report-bug?category=timer");
+    render(<LanguageProvider><ReportBug /></LanguageProvider>);
+    expect(screen.getByRole("combobox").textContent).toContain("Bấm giờ và lịch sử");
+    cleanup();
+    window.history.replaceState(null, "", "/report-bug?category=unknown&error=private");
+    render(<LanguageProvider><ReportBug /></LanguageProvider>);
+    expect(screen.getByRole("combobox").textContent).toContain("Khác");
+    const open = vi.spyOn(window, "open").mockReturnValue(null);
+    fill();
+    fireEvent.click(screen.getByRole("button", { name: /Gửi báo lỗi trên GitHub/ }));
+    const url = new URL(String(open.mock.calls[0]?.[0]));
+    const body = url.searchParams.get("body")!;
+    expect(body).not.toContain("Environment");
+    expect(body).not.toContain("private");
+    expect(url.searchParams.get("title")).toBe("[other] Timer không dừng");
     expect(state.mutate).not.toHaveBeenCalled();
     open.mockRestore();
   });

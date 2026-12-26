@@ -5,6 +5,7 @@ import { PanelHeader, PillTextarea, Surface } from "@/components/ui/DesignSystem
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { ScrambleKeypad } from "./ScrambleKeypad";
 import { Field, StatusFeedback } from "@/components/ui/StudioUI";
+import { ReportProblemLink } from "@/components/common/ReportProblemLink";
 import { CameraScanner } from "./CameraScanner";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { CubeValidation } from "@/lib/solverRuntime";
@@ -413,7 +414,7 @@ export function SolverInputPanel({
 
         {error ? (
           <div className="mt-4">
-            <StatusFeedback tone="danger" title={t("home.solverFailed")}>
+            <StatusFeedback tone="danger" title={t("home.solverFailed")} action={<ReportProblemLink context="solver" />}>
               {error}
             </StatusFeedback>
           </div>

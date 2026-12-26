@@ -18,6 +18,7 @@ import {
   buildIssueUrl,
   isReportReady,
   readBugEnvironment,
+  readReportContext,
   type BugCategory,
   type BugReportInput,
 } from "@/features/info/lib/bugReport";
@@ -29,11 +30,12 @@ import { useTRPC } from "@/lib/trpc";
 
 export default function ReportBug() {
   const { t, language } = useLanguage();
-  const [category, setCategory] = useState<BugCategory>("other");
+  const [context] = useState(() => readReportContext(window.location.search));
+  const [category, setCategory] = useState<BugCategory>(context ?? "other");
   const [title, setTitle] = useState("");
   const [steps, setSteps] = useState("");
   const [expected, setExpected] = useState("");
-  const [attachEnv, setAttachEnv] = useState(true);
+  const [attachEnv, setAttachEnv] = useState(false);
   const [contact, setContact] = useState("");
   const [sent, setSent] = useState(false);
   // Nút luôn bấm được; bấm khi còn thiếu thì báo ngay ô nào cần điền thêm thay vì để nút xám không giải thích.
@@ -63,9 +65,9 @@ export default function ReportBug() {
       title,
       steps,
       expected,
-      environment: attachEnv ? readBugEnvironment(language) : null,
+      environment: attachEnv ? readBugEnvironment(language, context) : null,
     }),
-    [category, title, steps, expected, attachEnv, language],
+    [category, title, steps, expected, attachEnv, language, context],
   );
   const ready = isReportReady(input);
   const titleShort = title.trim().length < 5;
@@ -223,9 +225,13 @@ export default function ReportBug() {
                 <Checkbox checked={attachEnv} onChange={setAttachEnv} label={<span className="text-sm font-medium text-ink">{t("report.attachEnv")}</span>} />
                 <p className="m-0 text-xs text-muted">{t("report.attachEnvHint")}</p>
               </div>
+              <p id="report-privacy-note" className="m-0 text-sm leading-relaxed text-muted">
+                {t("report.privacyNote")}
+              </p>
               <div className="flex flex-wrap gap-2">
                 <Button
                   type="submit"
+                  aria-describedby="report-privacy-note"
                   variant="primary"
                   loading={mail.isPending}
                   icon={byEmail ? <Send aria-hidden="true" /> : <ExternalLink aria-hidden="true" />}
@@ -233,7 +239,7 @@ export default function ReportBug() {
                   {t(byEmail ? "report.submit" : "report.githubOnly")}
                 </Button>
                 {byEmail ? (
-                  <Button variant="outline" onClick={whenReady(openIssue)} icon={<ExternalLink aria-hidden="true" />}>
+                  <Button variant="outline" aria-describedby="report-privacy-note" onClick={whenReady(openIssue)} icon={<ExternalLink aria-hidden="true" />}>
                     {t("report.github")}
                   </Button>
                 ) : null}
