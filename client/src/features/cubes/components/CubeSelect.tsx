@@ -17,7 +17,7 @@ export function CubeSelect({
 }) {
   const { t } = useLanguage();
   return (
-    <label className={cn("min-w-0 sm:w-40 sm:flex-none", className)}>
+    <label className={cn("min-w-0 sm:w-52 sm:flex-none", className)}>
       <span className="sr-only">{t("cubes.cube")}</span>
       <Select className="rounded-full px-3.5 py-2.5" buttonClassName="whitespace-nowrap [&>span:first-child]:truncate" value={value} onChange={event => onChange(event.target.value)}>
         <option value="">{t("cubes.none")}</option>
