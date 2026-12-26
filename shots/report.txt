@@ -1,0 +1,13 @@
+ok may-tinh nhom
+ok may-tinh giai
+Lê Gia Huy | 9.87 | 11.23 | 10.45 | 10.98 | 10.11 | 10.51 | Tốt nhất 9.87 | 2 | Nguyễn Hoàng Long | 12.34 | 11.02 | 13.89 | 10.95 | 12.01 | 11.79 | Tốt nhất 10.95 | 3 | Trần Bảo Ngọc | 14.21 | 15.05+ | 12.98 | DNF | 13.76 | 14.34 | Tốt nhất 12.98 | 4 | Vũ Khánh Linh | 15.32 | 16.01 | 14.88 | 15.55 | 17.02 | 15.63 | Tốt nhất 14.88 | 5 | Đỗ Đức Mạnh | 16.50 | 15.88 | – | – | – | – | Tốt nhất 15.88 | 6 | Phạm Thu Hà | 21.05 | DNF | 19.98 | DNF | 22.40 | DNF | Tốt nhất 19.98
+ok may-tinh nhap gio
+ok may-tinh them nguoi
+ok may-tinh sua giai
+ok dien-thoai nhom
+ok dien-thoai giai
+Lê Gia Huy | 9.87 | 11.23 | 10.45 | 10.98 | 10.11 | 10.51 | Tốt nhất 9.87 | 2 | Nguyễn Hoàng Long | 12.34 | 11.02 | 13.89 | 10.95 | 12.01 | 11.79 | Tốt nhất 10.95 | 3 | Trần Bảo Ngọc | 14.21 | 15.05+ | 12.98 | DNF | 13.76 | 14.34 | Tốt nhất 12.98 | 4 | Đỗ Đức Mạnh | 15.32 | 16.01 | 14.88 | 15.55 | 17.02 | 15.63 | Tốt nhất 14.88 | 4 | Vũ Khánh Linh | 15.32 | 16.01 | 14.88 | 15.55 | 17.02 | 15.63 | Tốt nhất 14.88 | 6 | Phạm Thu Hà | 21.05 | DNF | 19.98 | DNF | 22.40 | DNF | Tốt nhất 19.98
+ok dien-thoai nhap gio
+ok dien-thoai them nguoi
+ok dien-thoai sua giai
+ok khach
