@@ -55,6 +55,7 @@ import { proxyTrustEnabled } from "../_core/proxy";
 import { cfopAccountProcedure, publicProcedure, rateLimitMiddleware, router } from "../_core/trpc";
 import { autoHideIfReported } from "../services/moderation";
 import { queueNotification } from "../services/notifications";
+import { refreshStaleBests } from "../services/personalBests";
 import { notificationGroupKey } from "../../shared/notifications";
 import { getStoredBests, listAccountDailyResults } from "../db";
 import { LEADERBOARD_EVENTS } from "../../shared/personalBests";
@@ -69,6 +70,7 @@ type ProfileStats = {
 const profileStatsCache = new TtlCache<ProfileStats>({ ttlMs: 60_000, maxEntries: 5_000 });
 
 async function loadProfileStats(accountId: number): Promise<ProfileStats> {
+  await refreshStaleBests([accountId]);
   const [stored, daily] = await Promise.all([getStoredBests(accountId), listAccountDailyResults(accountId)]);
   // 3x3 lên đầu vì ai cũng tìm nó trước, các nội dung khác theo thứ tự quen thuộc.
   const order = ["333", ...LEADERBOARD_EVENTS.filter(id => id !== "333")] as typeof LEADERBOARD_EVENTS[number][];

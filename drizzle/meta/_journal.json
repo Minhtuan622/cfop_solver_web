@@ -470,6 +470,13 @@
       "when": 1798274893277,
       "tag": "0066_room_message_hidden",
       "breakpoints": true
+    },
+    {
+      "idx": 67,
+      "version": "5",
+      "when": 1798279326490,
+      "tag": "0067_recompute_personal_bests",
+      "breakpoints": true
     }
   ]
 }

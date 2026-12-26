@@ -48,7 +48,7 @@ export const roomProcedures = {
           ? ("finished" as const)
           : !free && room.status !== "waiting"
             ? ("started" as const)
-            : members.length >= room.maxPlayers
+            : playerCount >= room.maxPlayers
               ? ("full" as const)
               : null;
       return {
@@ -107,25 +107,25 @@ export const roomProcedures = {
       const room = await requireCompetitionRoom(input.code);
       if (await findCompetitionMember(room.id, ctx.cfopAccount.id))
         return { code: room.code };
-      if (isFreePlayFormat(room.format)) {
-        // Multiplayer: vào được bất cứ lúc nào cho tới khi phòng kết thúc.
-        if (room.status === "finished")
-          throw new TRPCError({
-            code: "BAD_REQUEST",
-            message: "Phòng Multiplayer đã kết thúc vì không còn ai trong phòng.",
-          });
-      } else if (room.status !== "waiting")
+      const outcome = await joinCompetitionRoom(room.id, ctx.cfopAccount.id, "player", MAX_SPECTATORS_PER_ROOM);
+      if (outcome === "finished")
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: isFreePlayFormat(room.format)
+            ? "Phòng Multiplayer đã kết thúc vì không còn ai trong phòng."
+            : "Phòng đã bắt đầu; không thể tham gia lượt này.",
+        });
+      if (outcome === "started")
         throw new TRPCError({
           code: "BAD_REQUEST",
           message: "Phòng đã bắt đầu; không thể tham gia lượt này.",
         });
-      if ((await listCompetitionMembers(room.id)).length >= room.maxPlayers)
+      if (outcome === "full")
         throw new TRPCError({
           code: "CONFLICT",
           message: "Phòng đã đủ người chơi.",
         });
-      await joinCompetitionRoom(room.id, ctx.cfopAccount.id);
-      publishCompetitionEvent(room.id, "member");
+      if (outcome === "joined") publishCompetitionEvent(room.id, "member");
       return { code: room.code };
     }),
   spectate: cfopAccountProcedure
@@ -133,17 +133,13 @@ export const roomProcedures = {
     .mutation(async ({ ctx, input }) => {
       const room = await requireCompetitionRoom(input.code);
       if (!(await findCompetitionMember(room.id, ctx.cfopAccount.id))) {
-        const members = await listCompetitionMembers(room.id);
-        const spectators = members.filter(
-          member => member.role === "spectator"
-        ).length;
-        if (spectators >= MAX_SPECTATORS_PER_ROOM)
+        const outcome = await joinCompetitionRoom(room.id, ctx.cfopAccount.id, "spectator", MAX_SPECTATORS_PER_ROOM);
+        if (outcome === "full")
           throw new TRPCError({
             code: "BAD_REQUEST",
             message: "Phòng đã đủ khán giả.",
           });
-        await joinCompetitionRoom(room.id, ctx.cfopAccount.id, "spectator");
-        publishCompetitionEvent(room.id, "member");
+        if (outcome === "joined") publishCompetitionEvent(room.id, "member");
       }
       return { code: room.code };
     }),

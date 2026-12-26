@@ -31,6 +31,7 @@ function account(id: number, extra: Record<string, unknown> = {}) {
 beforeEach(() => {
   vi.clearAllMocks();
   mocked.relationBetween.mockResolvedValue(NO_RELATION);
+  mocked.accountsWithStaleBests.mockResolvedValue([]);
   mocked.getStoredBests.mockResolvedValue(new Map([
     ["333", { single: { ms: 8_120, sourceIds: ["a"] }, average: { ms: 10_400, sourceIds: ["a", "b", "c", "d", "e"] } }],
     ["222", { single: { ms: 2_300, sourceIds: ["f"] }, average: null }],

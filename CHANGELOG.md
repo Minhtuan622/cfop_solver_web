@@ -1257,3 +1257,10 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Trang nhóm có mục Giải CLB: chủ nhóm và quản trị viên tạo giải, chọn nội dung và thể thức (Ao5, Mo3, Bo3), thêm người thi bằng tên (không cần tài khoản).
 - Nhập giờ tại chỗ (gõ liền số, chọn +2, DNF, DNS), web tự tính trung bình và xếp hạng theo luật WCA; người xem thấy thứ hạng tự cập nhật.
 - Giải ghi rõ là không chính thức, không tính vào WCA.
+
+## Sửa lỗi kết quả thi đấu (26/12)
+
+- Giải CLB: hai người cùng nhập giờ cho một người thi thì giữ cả hai ô; cùng sửa một ô thì người lưu sau được báo xung đột.
+- Giải CLB: thêm người cùng lúc không còn vượt giới hạn 100.
+- Phòng thi: khán giả không còn chiếm chỗ người thi; hai người cùng giành chỗ cuối chỉ một người vào được.
+- Bảng xếp hạng bạn bè và nhóm không còn tính lượt trong phiên luyện thuật toán thành kỷ lục.

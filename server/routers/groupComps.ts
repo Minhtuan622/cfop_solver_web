@@ -16,13 +16,13 @@ import {
 } from "../../shared/groupComp";
 import { canManageGroup } from "../../shared/groups";
 import {
+  addCompCompetitors,
   countGroupComps,
   deleteCompCompetitor,
   deleteGroupComp,
   findCompCompetitor,
   findGroupComp,
   groupRole,
-  insertCompCompetitors,
   insertGroupComp,
   listCompCompetitors,
   listCompResults,
@@ -40,6 +40,8 @@ const COMPETITOR_GONE = "Người thi này không còn trong giải.";
 const COMP_NOT_A_MANAGER = "Chỉ chủ nhóm và quản trị viên làm được việc này.";
 const COMP_LIMIT = "Nhóm đã có 50 giải, hãy xoá bớt giải cũ rồi tạo thêm.";
 const COMPETITOR_LIMIT = "Một giải tối đa 100 người thi.";
+const RESULT_CONFLICT = "Người khác vừa nhập giờ khác vào ô bạn đang sửa. Hãy xem lại rồi lưu lần nữa.";
+const CLIENT_OUTDATED = "Trang đang mở đã cũ, hãy tải lại rồi nhập lại.";
 const COMPETITOR_TAKEN = "Trong giải đã có người tên này.";
 const EVENT_NOT_IN_COMP = "Giải này không thi nội dung đó.";
 
@@ -119,17 +121,9 @@ export const groupCompsRouter = router({
     .use(action)
     .mutation(async ({ ctx, input }) => {
       await requireManagedComp(input.compId, ctx.cfopAccount.id);
-      const existing = await listCompCompetitors(input.compId);
-      const taken = new Set(existing.map(row => sameName(row.name)));
-      const names = input.names.filter(name => {
-        const key = sameName(name);
-        if (taken.has(key)) return false;
-        taken.add(key);
-        return true;
-      });
-      if (existing.length + names.length > COMP_COMPETITORS_MAX) throw new TRPCError({ code: "BAD_REQUEST", message: COMPETITOR_LIMIT });
-      await insertCompCompetitors(input.compId, names);
-      return { added: names.length };
+      const added = await addCompCompetitors(input.compId, input.names, COMP_COMPETITORS_MAX);
+      if (added === null) throw new TRPCError({ code: "BAD_REQUEST", message: COMPETITOR_LIMIT });
+      return { added };
     }),
 
   renameCompetitor: cfopAccountProcedure.input(z.object({ competitorId: id, name: competitorName })).use(action)
@@ -147,18 +141,27 @@ export const groupCompsRouter = router({
     return { success: true } as const;
   }),
 
+  // `base` là giờ người ghi thấy lúc bắt đầu nhập. Bản web cũ không gửi thì phải tải lại, vì không biết họ đã sửa ô nào.
   // Nhập giờ tại chỗ bấm liên tục nên chỉ dùng giới hạn ghi chung, không giới hạn thêm.
   saveResult: cfopAccountProcedure
-    .input(z.object({ competitorId: id, eventId: z.string().max(8), attempts: z.array(attempt.nullable()).min(1).max(5) }))
+    .input(z.object({ competitorId: id, eventId: z.string().max(8), attempts: z.array(attempt.nullable()).min(1).max(5), base: z.array(attempt.nullable()).max(5).optional() }))
     .mutation(async ({ ctx, input }) => {
       const { competitor, comp } = await requireManagedCompetitor(input.competitorId, ctx.cfopAccount.id);
+      if (!input.base) throw new TRPCError({ code: "BAD_REQUEST", message: CLIENT_OUTDATED });
       const event = comp.events.find(item => item.eventId === input.eventId);
       if (!event) throw new TRPCError({ code: "BAD_REQUEST", message: EVENT_NOT_IN_COMP });
-      const attempts = Array.from({ length: attemptCount(event.format) }, (_, index) => {
-        const value = input.attempts[index] ?? null;
+      const slots = (list: typeof input.attempts) => Array.from({ length: attemptCount(event.format) }, (_, index) => {
+        const value = list[index] ?? null;
         return value && (value.penalty === "DNF" || value.penalty === "DNS") ? { ms: 0, penalty: value.penalty } : value;
       });
-      await saveCompResult({ compId: comp.id, competitorId: competitor.id, eventId: event.eventId, attempts });
+      const saved = await saveCompResult({
+        compId: comp.id,
+        competitorId: competitor.id,
+        eventId: event.eventId,
+        attempts: slots(input.attempts),
+        base: slots(input.base),
+      });
+      if (!saved) throw new TRPCError({ code: "CONFLICT", message: RESULT_CONFLICT });
       return { success: true } as const;
     }),
 });

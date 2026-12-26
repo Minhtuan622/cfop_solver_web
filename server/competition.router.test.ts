@@ -173,7 +173,7 @@ describe("competition router", () => {
     vi.mocked(findCompetitionRoomByCode).mockResolvedValue(room);
     vi.mocked(findCompetitionMember).mockResolvedValueOnce(null).mockResolvedValueOnce({ id: 6, roomId: room.id, accountId: 1, role: "spectator", joinedAt: new Date() });
     await expect(appRouter.createCaller(ctx).competition.spectate({ code: room.code })).resolves.toEqual({ code: room.code });
-    expect(joinCompetitionRoom).toHaveBeenCalledWith(room.id, 1, "spectator");
+    expect(joinCompetitionRoom).toHaveBeenCalledWith(room.id, 1, "spectator", expect.any(Number));
     await expect(appRouter.createCaller(ctx).competition.submit({ code: room.code, roundId: 22, elapsedMs: 10_000, inspectionMs: 0, penalty: "none" })).rejects.toMatchObject({ code: "FORBIDDEN" });
   });
 
@@ -292,15 +292,17 @@ describe("competition router", () => {
       vi.mocked(findCompetitionMember).mockResolvedValue(null);
       vi.mocked(listCompetitionMembers).mockResolvedValue([member(1)]);
       await expect(appRouter.createCaller(other).competition.join({ code: room.code })).resolves.toEqual({ code: room.code });
-      expect(joinCompetitionRoom).toHaveBeenCalledWith(room.id, 2);
+      expect(joinCompetitionRoom).toHaveBeenCalledWith(room.id, 2, "player", expect.any(Number));
       // Thể thức thường vẫn khoá phòng đã bắt đầu.
       vi.mocked(findCompetitionRoomByCode).mockResolvedValue({ ...room, status: "active" });
+      vi.mocked(joinCompetitionRoom).mockResolvedValueOnce("started");
       await expect(appRouter.createCaller(other).competition.join({ code: room.code })).rejects.toMatchObject({ code: "BAD_REQUEST" });
     });
 
     it("không cho vào phòng Multiplayer đã kết thúc và không cho chủ phòng bấm hoàn tất", async () => {
       vi.mocked(findCompetitionRoomByCode).mockResolvedValue({ ...free, status: "finished" });
       vi.mocked(findCompetitionMember).mockResolvedValue(null);
+      vi.mocked(joinCompetitionRoom).mockResolvedValueOnce("finished");
       await expect(appRouter.createCaller(other).competition.join({ code: room.code })).rejects.toMatchObject({ code: "BAD_REQUEST", message: "Phòng Multiplayer đã kết thúc vì không còn ai trong phòng." });
       vi.mocked(findCompetitionRoomByCode).mockResolvedValue(free);
       await expect(appRouter.createCaller(ctx).competition.finish({ code: room.code })).rejects.toMatchObject({ code: "BAD_REQUEST" });

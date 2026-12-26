@@ -720,6 +720,7 @@ export const communityWords: Dictionary = {
   "groupComp.result.attempt": ["Lượt {n}", "Attempt {n}"],
   "groupComp.result.penalty": ["Án phạt lượt {n}", "Penalty for attempt {n}"],
   "groupComp.result.hint": ["Gõ liền số cũng được: 1234 là 12.34, 10234 là 1:02.34. Chọn +2 nếu bị phạt, thời gian gõ là số trên đồng hồ.", "You can type digits only: 1234 is 12.34, 10234 is 1:02.34. With +2, type the time shown on the timer."],
+  "groupComp.result.clash": ["Lượt {n}: người khác vừa lưu {time}.", "Attempt {n}: someone else just saved {time}."],
   "groupComp.result.saveNext": ["Lưu, người tiếp", "Save and next"],
   "groupComp.result.name": ["Tên người thi", "Competitor name"],
   "groupComp.result.remove": ["Bỏ khỏi giải", "Remove from competition"],
@@ -730,5 +731,7 @@ export const communityWords: Dictionary = {
   "groupComp.error.limit": ["Nhóm đã có 50 giải, hãy xoá bớt giải cũ rồi tạo thêm.", "This group already has 50 competitions. Delete an old one first."],
   "groupComp.error.competitorLimit": ["Một giải tối đa 100 người thi.", "A competition holds up to 100 competitors."],
   "groupComp.error.competitorTaken": ["Trong giải đã có người tên này.", "Someone with this name is already in the competition."],
+  "groupComp.error.outdated": ["Trang đang mở đã cũ, hãy tải lại rồi nhập lại.", "This page is out of date. Reload it and enter the times again."],
+  "groupComp.error.resultConflict": ["Người khác vừa nhập giờ khác vào ô bạn đang sửa. Hãy xem lại rồi lưu lần nữa.", "Someone else just entered a different time in a box you changed. Check it and save again."],
   "groupComp.error.event": ["Giải này không thi nội dung đó.", "This competition does not include that event."],
 };

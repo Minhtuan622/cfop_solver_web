@@ -10,7 +10,8 @@ function timerOf(payload: unknown): unknown[] {
 /** Tính lại kỷ lục của một tài khoản từ bản cloud state vừa lưu. */
 export async function syncPersonalBests(accountId: number, payload: unknown, revision: number) {
   const timer = timerOf(payload);
-  const computed = computeBests(timer, isBelowHardFloor);
+  const sessions = payload && typeof payload === "object" ? (payload as { sessions?: unknown }).sessions : null;
+  const computed = computeBests(timer, isBelowHardFloor, sessions);
   const stored = await getStoredBests(accountId);
   const ids = timerEntryIds(timer);
   const merged: StoredBests = new Map();
