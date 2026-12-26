@@ -2,6 +2,7 @@ import { Link } from "wouter";
 import { buttonClass } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { formatNumber, localeOf } from "@/lib/locale";
 import { COACH_PHASE_REFERENCE, type CoachAnalysis } from "../lib/coachAnalysis";
 const resources = {
   collect: { href: "/timer", label: "coach.openTimer" },
@@ -18,10 +19,12 @@ export function CoachPlan({ analysis }: { analysis: CoachAnalysis }) {
   const { t, language } = useLanguage();
   const { recommendation, focusPhase, phases } = analysis;
   const focus = focusPhase ? phases.find(phase => phase.phase === focusPhase) : undefined;
-  const percent = (value: number) => new Intl.NumberFormat(language, { style: "percent", maximumFractionDigits: 1 }).format(value);
-  const why = recommendation === "collect" ? t("coach.why.collect", { count: analysis.validCount })
-    : recommendation === "measure" ? t("coach.why.measure", { count: analysis.phaseSampleCount })
-    : recommendation === "penalty" ? t("coach.why.penalty", { count: analysis.dnfCount + analysis.plusTwoCount, total: analysis.solveCount, rate: percent((analysis.dnfCount + analysis.plusTwoCount) / analysis.solveCount) })
+  const locale = localeOf(language);
+  const percent = (value: number) => formatNumber(value, locale, { style: "percent", maximumFractionDigits: 1 });
+  const count = (value: number) => formatNumber(value, locale);
+  const why = recommendation === "collect" ? t("coach.why.collect", { count: count(analysis.validCount) })
+    : recommendation === "measure" ? t("coach.why.measure", { count: count(analysis.phaseSampleCount) })
+    : recommendation === "penalty" ? t("coach.why.penalty", { count: count(analysis.dnfCount + analysis.plusTwoCount), total: count(analysis.solveCount), rate: percent((analysis.dnfCount + analysis.plusTwoCount) / analysis.solveCount) })
     : focus ? t("coach.why.phase", { phase: focus.phase, share: percent(focus.share), baseline: percent(COACH_PHASE_REFERENCE[focus.phase]) })
     : t("coach.why.consistency");
   const resource = resources[recommendation];

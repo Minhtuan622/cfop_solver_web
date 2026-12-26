@@ -9,6 +9,7 @@ import { CFOP_CLOUD_APPLIED_EVENT, CFOP_CLOUD_SYNC_EVENT } from "@/lib/cloudSync
 import { formatSolveTime, readSolveHistory, SOLVE_HISTORY_TRIMMED_EVENT } from "@/lib/solveHistory";
 import { SOLVE_HISTORY_RESTORED_EVENT } from "@/lib/solveHistoryEvents";
 import { readStoredSessions } from "@/lib/solveSessions";
+import { formatNumber, localeOf } from "@/lib/locale";
 
 const readData = () => ({ entries: readSolveHistory(), sessions: readStoredSessions() });
 const numberOfMs = (ms: number | null) => ms === null ? "—" : formatSolveTime(ms);
@@ -25,8 +26,9 @@ export default function Coach() {
   }, []);
   const analysis = useMemo(() => buildCoachAnalysis(data.entries, data.sessions), [data]);
   const { solveCount, validCount, meanMs, dnfCount, plusTwoCount, recentMeanMs, priorMeanMs, recentValidCount, priorValidCount, phaseSampleCount, phases } = analysis;
-  const percent = (value: number) => new Intl.NumberFormat(language, { style: "percent", maximumFractionDigits: 1 }).format(value);
-  const count = (value: number) => value.toLocaleString(language);
+  const locale = localeOf(language);
+  const percent = (value: number) => formatNumber(value, locale, { style: "percent", maximumFractionDigits: 1 });
+  const count = (value: number) => formatNumber(value, locale);
   const delta = recentMeanMs !== null && priorMeanMs !== null && recentValidCount >= COACH_MIN_TREND_SAMPLES && priorValidCount >= COACH_MIN_TREND_SAMPLES ? recentMeanMs - priorMeanMs : null;
   const trend = delta === null ? t("coach.trendLow") : Math.abs(delta) < 10 ? t("coach.trendSame")
     : t(delta < 0 ? "coach.trendFaster" : "coach.trendSlower", { value: formatSolveTime(Math.abs(delta)) });
