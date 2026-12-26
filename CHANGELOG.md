@@ -1245,3 +1245,6 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Bấm giờ có ô chọn khối đang cầm (điện thoại nằm trong Tùy chọn); lượt giải nhớ khối đã dùng, sửa lại được trong hộp sửa lượt.
 - Ghi ngày bôi trơn, chỉnh lực cho từng con, kèm ghi chú và số lượt đã giải từ lần gần nhất.
 - Sổ khối đồng bộ theo tài khoản và đi kèm file sao lưu; lượt giải cũ giữ nguyên.
+
+## Dự đoán trước giải (26/12)
+- Trang giải WCA chưa kết thúc có tab Dự đoán: từ lượt bấm giờ 90 ngày gần đây, ước tính khả năng qua cutoff, phá PB và khoảng hạng ở vòng 1; dưới 12 lượt thì không đoán.

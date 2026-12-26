@@ -50,7 +50,7 @@ afterEach(cleanup);
 describe("trang chi tiết giải: bố cục tùy chỉnh", () => {
   it("shows every tab and the right column by default", () => {
     renderPage();
-    expect(screen.getByTestId("explorer")).toHaveTextContent("info,results,psych,schedule,rounds,scrambles");
+    expect(screen.getByTestId("explorer")).toHaveTextContent("info,results,psych,forecast,schedule,rounds,scrambles");
     expect(screen.getByText("team-card")).toBeInTheDocument();
   });
 
@@ -60,7 +60,7 @@ describe("trang chi tiết giải: bố cục tùy chỉnh", () => {
       JSON.stringify({ "wca-competition": { preset: "balanced", overrides: { psych: false, sidebar: false }, order: ["scrambles", "results"] } })
     );
     renderPage();
-    expect(screen.getByTestId("explorer")).toHaveTextContent("scrambles,results,info,schedule,rounds");
+    expect(screen.getByTestId("explorer")).toHaveTextContent("scrambles,results,info,forecast,schedule,rounds");
     expect(screen.queryByText("team-card")).toBeNull();
   });
 
@@ -69,13 +69,13 @@ describe("trang chi tiết giải: bố cục tùy chỉnh", () => {
     fireEvent.click(screen.getByRole("button", { name: /^(Tùy chọn|Options)$/ }));
     fireEvent.click(await screen.findByRole("button", { name: /^(Bố cục|Layout)/ }));
     fireEvent.click(await screen.findByRole("switch", { name: /Psych sheet/ }));
-    expect(screen.getByTestId("explorer")).toHaveTextContent("info,results,schedule,rounds,scrambles");
+    expect(screen.getByTestId("explorer")).toHaveTextContent("info,results,forecast,schedule,rounds,scrambles");
   });
 
   it("keeps at least one tab on", async () => {
     localStorage.setItem(
       "cfop-layout-v1",
-      JSON.stringify({ "wca-competition": { preset: "balanced", overrides: { info: false, results: false, psych: false, schedule: false, rounds: false }, order: [] } })
+      JSON.stringify({ "wca-competition": { preset: "balanced", overrides: { info: false, results: false, psych: false, schedule: false, rounds: false, forecast: false }, order: [] } })
     );
     renderPage();
     expect(screen.getByTestId("explorer")).toHaveTextContent(/^scrambles$/);
