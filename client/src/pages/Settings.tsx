@@ -36,6 +36,20 @@ export default function Settings() {
   const [openGroup, setOpenGroup] = useState<SettingsGroupId | null>(
     () => SETTINGS_GROUPS.find(group => group.id === linkedGroup)?.id ?? null
   );
+  // Deep links from global navigation must also work when Settings is already mounted.
+  useEffect(() => {
+    const group = SETTINGS_GROUPS.find(item => item.id === linkedGroup);
+    if (!group) return;
+    setActiveGroup(group.id);
+    setOpenGroup(group.id);
+  }, [linkedGroup]);
+  const selectGroup = (group: SettingsGroupId) => {
+    setActiveGroup(group);
+    setOpenGroup(group);
+    const url = new URL(window.location.href);
+    url.searchParams.set("group", group);
+    window.history.replaceState(window.history.state, "", url);
+  };
   const state = useSettingsState();
   useEffect(() => {
     if (stacked && openGroup) document.getElementById(`settings-panel-${openGroup}`)?.scrollIntoView({ block: "start" });
@@ -76,7 +90,7 @@ export default function Settings() {
             <SettingsGroupTabs
               groups={groups}
               activeId={activeGroup}
-              onSelect={setActiveGroup}
+              onSelect={selectGroup}
               label={t("settings.groups")}
             />
           )
@@ -87,7 +101,7 @@ export default function Settings() {
           {groups.map(group => (
             <Fragment key={group.id}>
             {stacked && openGroup !== group.id ? (
-              <button type="button" onClick={() => setOpenGroup(group.id)} aria-expanded="false" className="flex min-h-14 w-full items-center justify-between gap-3 rounded-card bg-surface px-4 text-left font-display text-lg font-bold text-ink">
+              <button type="button" onClick={() => selectGroup(group.id)} aria-expanded="false" className="flex min-h-14 w-full items-center justify-between gap-3 rounded-card bg-surface px-4 text-left font-display text-lg font-bold text-ink">
                 {t(group.labelKey)}
                 <ChevronDown className="shrink-0 text-base text-muted" aria-hidden="true" />
               </button>

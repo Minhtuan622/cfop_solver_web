@@ -1,6 +1,7 @@
 import { Link, useLocation } from "wouter";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { HOME, NAV_GROUPS, groupActive, type NavGroup } from "@/components/nav/navDestinations";
+import { FeatureFinderButton } from "./FeatureFinder";
 import { NavUtilityMenu } from "@/components/nav/NavUtilityMenu";
 import { AlertBell } from "@/features/alerts";
 import { ChatMenuButton } from "@/features/community/components/ChatMenu";
@@ -121,6 +122,7 @@ function HorizontalNav({ bottom, path, navStyle }: { bottom: boolean; path: stri
           ))}
         </nav>
         <div className="flex shrink-0 items-center gap-1 lg:ml-2">
+          <FeatureFinderButton />
           <ChatMenuButton side={menuSide} />
           <AlertBell side={menuSide} />
           <NavUtilityMenu side={menuSide} />
@@ -166,6 +168,7 @@ function VerticalNav({ side, path, navStyle, wide }: { side: "left" | "right"; p
         <HomeIcon aria-hidden="true" className="text-[1.375rem]" />
         <span className={labelClass}>{t(HOME.labelKey)}</span>
       </Link>
+      <FeatureFinderButton />
       {NAV_GROUPS[navStyle].map(group => {
         const Icon = group.icon;
         if (group.items.length === 1) {

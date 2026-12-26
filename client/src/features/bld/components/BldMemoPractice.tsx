@@ -1,3 +1,4 @@
+import { useSearch } from "wouter";
 import { ErrorNote } from "@/components/ui/ErrorNote";
 import { Select } from "@/components/ui/Select";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -63,14 +64,15 @@ export function BldMemoPractice() {
   const [scrambleError, setScrambleError] = useState(false);
   const firstInput = useRef<HTMLInputElement>(null);
   const anchor = useRef<HTMLElement>(null);
+  const search = useSearch();
 
   // Lối tắt từ Bấm giờ (?memo): đưa thẳng tới phần này. Chờ một nhịp cho các khối phía trên dàn xong.
   useEffect(() => {
-    if (!new URLSearchParams(window.location.search).has("memo")) return undefined;
+    if (!new URLSearchParams(search).has("memo")) return undefined;
     // Danh mục phía dưới nạp muộn: lúc đầu trang còn ngắn nên cuộn chưa tới, cuộn lại một lần nữa.
     const timers = [400, 1500].map(delay => window.setTimeout(() => anchor.current?.scrollIntoView({ block: "start" }), delay));
     return () => timers.forEach(window.clearTimeout);
-  }, []);
+  }, [search]);
 
   useEffect(() => {
     const reload = () => setProfile(readBldProfile());

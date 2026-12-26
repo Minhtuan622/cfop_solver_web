@@ -19,6 +19,7 @@ Tài liệu được tập trung trong thư mục này. Các file ở root chỉ
 ## Theo nhóm
 
 - [Kế hoạch và phạm vi sản phẩm](planning/)
+  - [Quy tắc UX: tối đa 3 thao tác điều hướng](planning/FEATURE_REACHABILITY.md)
   - [Rubik Coach: phạm vi MVP và hướng phát triển](planning/RUBIK_COACH.md)
 - [Kiến trúc và audit](architecture/)
 - [Kiểm thử và xác minh](validation/)

@@ -1,0 +1,19 @@
+# Quy tắc UX: tối đa 3 thao tác điều hướng
+
+**Mục tiêu sản phẩm:** từ bất kỳ trang đang dùng bình thường, mở được điểm vào của một tính năng trong tối đa **3 thao tác điều hướng** trên máy tính, máy tính bảng và điện thoại. Việc đọc, cuộn để xem danh sách, nhập dữ liệu cần thiết cho tác vụ và xác nhận thao tác không phải chuyển trang; không bỏ bước xác thực, bảo mật hoặc kiểm tra dữ liệu để đạt con số này.
+
+- Máy tính/máy tính bảng: nút kính lúp **Tìm tính năng** trên thanh điều hướng (mọi vị trí). Mở → chọn mục (2 thao tác), hoặc mở → lọc tên/từ khóa → chọn mục (3 thao tác).
+- Điện thoại: tab **Thêm** mở cùng danh mục (mọi kiểu thanh điều hướng). Không phải mở tiếp nhóm con. Danh mục hai hoặc ba cột, nút đủ lớn, tên tiếng Việt/Anh; tìm không dấu và từ khóa tiếng Anh phổ biến.
+- Menu thường vẫn giữ các lối vào chính. Catalog dùng cùng định nghĩa đích của navbar; không thêm liên kết giả hay trang trống. 71 điểm vào (web desktop với quyền quản trị; giảm theo quyền/thiết bị). Có đường dẫn cụ thể tới Coach, thư viện/12 nhóm ôn tập và BLD memo, sao lưu/nhập xuất lịch sử, các dạng xếp hạng WCA và so sánh, nhóm Cộng đồng, cài đặt theo nhóm, hướng dẫn và trang hỗ trợ.
+- Mở cùng đường dẫn trong một trang đã có cần đổi đúng nhóm/view; xử lý query khi trang còn đang mount. Tài khoản/quản trị giữ quyền hiện hữu. Ứng dụng native không hiện đường dẫn ủng hộ ngoài cửa hàng; điện thoại không có chức năng đổi bố cục bảng tin nhiều cột.
+- Các thao tác tài khoản/đăng nhập/đăng ký/lựa chọn giao diện và thông báo vẫn trực tiếp ở menu tiện ích hoặc đầu/cuối sheet Thêm, không tạo luồng trùng.
+- Không áp dụng trong thời gian đang bấm giờ/focus mode có chủ ý ẩn navbar; phải dừng/lưu lượt giải bình thường trước để tránh mất dữ liệu. Khi ứng dụng chặn do đang đổi tài khoản, không mở điều hướng cho đến khi xử lý xong.
+- Trang tài nguyên cần ID hoặc dữ liệu chia sẻ chưa có (chi tiết giải WCA, người chơi, phòng, nhóm, bài viết, chat, link replay) mở từ trang tìm/danh sách tương ứng. Không tự tạo ID/tham số; mua, đăng nhập, xác nhận xoá hoặc nhập tệp là bước thực hiện tác vụ, không phải điều hướng.
+
+## Checklist mỗi PR thêm tính năng
+
+1. Đăng ký điểm vào ở `client/src/components/nav/featureFinderDestinations.ts` với từ khóa và nhãn đã dịch; dùng route thật. Thêm vào menu thường nếu đây là lối dùng nhiều.
+2. Rà soát các phần con mới với dữ liệu xác định: hỗ trợ deep link và đổi mục khi đang ở cùng trang; không đưa ID giả.
+3. Kiểm thử danh mục/điểm vào cho từng nhóm, các vai trò tài khoản và native. Thêm route ngoại lệ có lý do rõ ràng nếu cần.
+4. Kiểm thử desktop 1440×900, tablet 768×1024 và 1024×768, mobile 320×640 và 390×844, thao tác chuột/cảm ứng và bàn phím (focus trả về nút mở, Escape đóng); đo không tràn ngang, không tự bật bàn phím điện thoại khi chỉ duyệt. Không chặn lối tắt bấm giờ hoặc làm mất lượt giải.
+5. Chạy lint UI/i18n, typecheck, unit test và E2E; CI xác nhận trước khi merge.

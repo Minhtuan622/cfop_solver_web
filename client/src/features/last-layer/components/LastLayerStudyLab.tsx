@@ -6,7 +6,7 @@ import { Download, FileUp } from "@/components/ui/Icon";
 import { PageHeader, StatusFeedback } from "@/components/ui/StudioUI";
 import type { TimerCompletion } from "@/components/common/SolveTimer";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useLocation } from "wouter";
+import { useLocation, useSearch } from "wouter";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { StudySidebar } from "./StudySidebar";
 import { BldStudyLab } from "@/features/bld";
@@ -99,6 +99,7 @@ const initialStudyView = (): StudyView =>
 export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
   const { t } = useLanguage();
   const [location] = useLocation();
+  const search = useSearch();
   const [family, setFamily] = useState<"all" | "zbll" | "1lll">("all");
   const [catalog, setCatalog] = useState<LastLayerCatalogCase[]>([]);
   const [loading, setLoading] = useState(true);
@@ -212,20 +213,20 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
 
   const requestedCase = useMemo(() => {
     const params = new URLSearchParams(
-      window.location.search || location.split("?")[1] || ""
+      search || location.split("?")[1] || ""
     );
     const family = params.get("family");
     const id = params.get("case");
     return (family === "zbll" || family === "1lll") && id
       ? { family: family as "zbll" | "1lll", id: LAST_LAYER_CASE_ALIASES[id] ?? id }
       : null;
-  }, [location]);
+  }, [location, search]);
   const requestedLane = useMemo(
     () =>
       new URLSearchParams(
-        window.location.search || location.split("?")[1] || ""
+        search || location.split("?")[1] || ""
       ).get("lane"),
-    [location]
+    [location, search]
   );
 
   useEffect(() => {
@@ -263,8 +264,28 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
     if (requestedLane !== null) setStudyView("library");
   }, [requestedLane]);
   useEffect(() => {
-    if (requestedCase) setStudyView("library");
-  }, [requestedCase]);
+    setStudyView(opensLibrary(new URLSearchParams(search)) ? "library" : "train");
+  }, [search]);
+  const chooseLane = (lane: StudyLane) => {
+    setStudyLane(lane);
+    const url = new URL(window.location.href);
+    url.searchParams.delete("case");
+    url.searchParams.delete("family");
+    url.searchParams.delete("memo");
+    const canonical = { lastLayer: "lastlayer", twoByTwo: "2x2", l3t2: "fto2", l3t: "fto" } as Partial<Record<StudyLane, string>>;
+    url.searchParams.set("lane", canonical[lane] ?? lane);
+    window.history.replaceState(window.history.state, "", url);
+  };
+  const chooseStudyView = (view: StudyView) => {
+    setStudyView(view);
+    const url = new URL(window.location.href);
+    if (view === "train") {
+      for (const name of ["lane", "case", "family", "memo", "tab"]) url.searchParams.delete(name);
+    } else {
+      url.searchParams.set("tab", "library");
+    }
+    window.history.replaceState(window.history.state, "", url);
+  };
   useStoredStudyReload(() => {
     setStudy(readLastLayerStudy());
     setMasteredKeys(readMasteredCaseKeys());
@@ -467,7 +488,7 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
     <>
       {wide ? null : <div className={focused ? "hidden" : undefined}><StudyToolbar
         lane={studyLane}
-        onLaneChange={setStudyLane}
+        onLaneChange={chooseLane}
         reviewedToday={activeLaneStats?.reviewedToday ?? reviewedToday}
         dailyGoal={activeLaneStats?.dailyGoal ?? study.dailyGoal}
         goalPercent={activeLaneStats?.goalPercent ?? dailyPercent}
@@ -476,7 +497,7 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
         catalogCount={activeLaneStats?.catalogCount ?? catalog.length}
         progress={laneProgress}
         view={studyView}
-        onViewChange={setStudyView}
+        onViewChange={chooseStudyView}
         setGroup={setGroup}
       >
         {backupMenu ? backupGroup : undefined}
@@ -484,7 +505,7 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
       {wide ? null : backupInput}
       {studyView === "train" ? (
         <div className={focused ? undefined : "mt-6"}>
-          <StudyHome onOpenLibrary={() => setStudyView("library")} onPracticingChange={setPracticing} />
+          <StudyHome onOpenLibrary={() => chooseStudyView("library")} onPracticingChange={setPracticing} />
         </div>
       ) : (
         <>
@@ -646,9 +667,9 @@ export function LastLayerStudyLab({ language }: { language: "vi" | "en" }) {
           <div className="desk:min-h-0 desk:overflow-y-auto desk:scroll-hidden">
           <StudySidebar
             view={studyView}
-            onViewChange={setStudyView}
+            onViewChange={chooseStudyView}
             lane={studyLane}
-            onLaneChange={setStudyLane}
+            onLaneChange={chooseLane}
             reviewedToday={activeLaneStats?.reviewedToday ?? reviewedToday}
             dailyGoal={activeLaneStats?.dailyGoal ?? study.dailyGoal}
             goalPercent={activeLaneStats?.goalPercent ?? dailyPercent}
