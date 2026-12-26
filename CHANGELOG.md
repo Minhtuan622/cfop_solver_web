@@ -1257,3 +1257,8 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Trang nhóm có mục Giải CLB: chủ nhóm và quản trị viên tạo giải, chọn nội dung và thể thức (Ao5, Mo3, Bo3), thêm người thi bằng tên (không cần tài khoản).
 - Nhập giờ tại chỗ (gõ liền số, chọn +2, DNF, DNS), web tự tính trung bình và xếp hạng theo luật WCA; người xem thấy thứ hạng tự cập nhật.
 - Giải ghi rõ là không chính thức, không tính vào WCA.
+
+## Cài đặt local và dự đoán Ao5 (26/12)
+
+- Database local chuyển sang MySQL 8.4 nên cài mới chạy hết migration; volume MariaDB cũ được giữ nguyên, có hướng dẫn chuyển dữ liệu.
+- Tab Dự đoán nói rõ khả năng có average khi hay DNF, số lượt không DNF trong mẫu và cảnh báo khi độ tin cậy thấp.

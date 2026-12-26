@@ -3,6 +3,7 @@ import type { SolveHistoryEntry } from "@/lib/solveHistory";
 import {
   forecastEvents,
   formatChance,
+  lowConfidence,
   practiceSample,
   simulateForecast,
   usualRound,
@@ -129,6 +130,31 @@ describe("dự đoán trước giải", () => {
       typicalSingle: 1000,
       typicalAverage: null,
     });
+  });
+
+  it("says how likely an average is when the sample is mostly DNF", () => {
+    const sample = [...Array.from({ length: 11 }, () => null), 10_000];
+    const forecast = simulateForecast(input({ sample }))!;
+    expect(forecast.validAverage).toBeLessThan(0.01);
+    expect(forecast.validSample).toBe(1);
+    expect(lowConfidence(forecast, sample.length)).toBe(true);
+
+    const steady = simulateForecast(input())!;
+    expect(steady).toMatchObject({ validAverage: 1, validSample: 20 });
+    expect(lowConfidence(steady, 20)).toBe(false);
+    const missesCutoff = simulateForecast(
+      input({
+        round: {
+          ...usualRound("333"),
+          cutoff: { attempts: 2, centiseconds: 1000 },
+        },
+      })
+    )!;
+    expect(missesCutoff.validAverage).toBe(0);
+    expect(lowConfidence(missesCutoff, 20)).toBe(false);
+    expect(
+      simulateForecast(input({ round: usualRound("333bf") }))!.validAverage
+    ).toBeNull();
   });
 
   it("never claims certainty", () => {

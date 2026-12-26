@@ -74,7 +74,7 @@ Phần **yêu cầu Database** (DATABASE_URL):
 
 ## Chạy local nhanh
 
-Yêu cầu Node.js 22+, pnpm **10.34.5**, Docker Desktop, Git và **Rust** (stable, cài qua [rustup](https://rustup.rs)) kèm target WebAssembly và `wasm-pack`. Database local dùng MariaDB trong Docker Compose nên không cần cài MySQL/MariaDB trực tiếp trên macOS hoặc Windows.
+Yêu cầu Node.js 22+, pnpm **10.34.5**, Docker Desktop, Git và **Rust** (stable, cài qua [rustup](https://rustup.rs)) kèm target WebAssembly và `wasm-pack`. Database local dùng MySQL 8.4 trong Docker Compose nên không cần cài MySQL trực tiếp trên macOS hoặc Windows.
 
 ```bash
 rustup target add wasm32-unknown-unknown
@@ -95,15 +95,17 @@ pnpm dev
 
 `pnpm build:solver` biên dịch bộ giải Rust trong [`packages/solver`](packages/solver) ra `packages/solver/solver-wasm/pkg` (glue JS, `.wasm`, kiểu TypeScript). Thư mục này **không commit**; chạy lại lệnh sau mỗi lần sửa code Rust. `pnpm check`, `pnpm test`, `pnpm dev` và `pnpm build` đều cần nó (`pnpm dev` và `pnpm build` tự build khi thiếu và máy có `wasm-pack`).
 
-`pnpm db:setup` sẽ khởi động MariaDB tại `127.0.0.1:3307`, tạo/cập nhật `.env.local` và áp dụng Drizzle migration. Hãy bật Docker Desktop trước khi chạy lệnh này. Sau đó mở `http://localhost:3000`.
+`pnpm db:setup` sẽ khởi động MySQL tại `127.0.0.1:3307`, tạo/cập nhật `.env.local` và áp dụng Drizzle migration. Hãy bật Docker Desktop trước khi chạy lệnh này. Sau đó mở `http://localhost:3000`.
 
 Các lệnh database local thường dùng:
 
 ```bash
 pnpm db:stop   # dừng container, giữ dữ liệu
-pnpm db:logs   # xem log MariaDB
+pnpm db:logs   # xem log MySQL
 pnpm db:reset  # xóa volume và tạo lại database local
 ```
+
+Database local trước đây là MariaDB? Xem cách chuyển dữ liệu ở mục 6 của [hướng dẫn phát triển](docs/development/project-guide.md).
 
 Các luồng account, cloud sync, Rooms và WCA cần `DATABASE_URL`. WCA OAuth, Web Push (VAPID), email đặt lại mật khẩu, tắt/bật job nhập bản export WCA (`WCA_EXPORT_DISABLED`) và danh sách nước giữ scramble chính thức (`WCA_SCRAMBLES_COUNTRIES`, mặc định `VN`) là tùy chọn; bảng đầy đủ các biến nằm ở mục 5.6 của [hướng dẫn phát triển](docs/development/project-guide.md); xem [file biến môi trường mẫu](.env.example) và [hướng dẫn phát triển](docs/development/project-guide.md) để cấu hình.
 

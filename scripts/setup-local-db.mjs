@@ -55,7 +55,7 @@ function waitForHealthy(compose, timeoutMs = 90_000) {
 
 const [compose, baseArgs] = composeCommand();
 ensureEnv();
-console.log("Khởi động MariaDB local trên cổng 3307...");
+console.log("Khởi động MySQL local trên cổng 3307...");
 const up = run(compose, [...baseArgs, "-f", composeFile, "up", "-d"]);
 if (up.status !== 0) process.exit(up.status ?? 1);
 waitForHealthy(compose);

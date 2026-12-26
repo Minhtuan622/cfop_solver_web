@@ -493,7 +493,7 @@ Danh sách đủ các biến mà mã nguồn đọc. Mẫu có sẵn ở `.env.e
 
 ## 6. Database local nhanh bằng Docker
 
-Để tránh phải cài MySQL/MariaDB riêng trên cả macOS và Windows, môi trường phát triển dùng **MariaDB trong Docker Compose**. Schema và query vẫn giữ dialect MySQL hiện tại, vì vậy không tạo thêm nhánh SQLite khác với production.
+Để tránh phải cài MySQL/MariaDB riêng trên cả macOS và Windows, môi trường phát triển dùng **MySQL 8.4 trong Docker Compose**, cùng họ với production. MariaDB không dùng được: migration `0046` cần parser `ngram` của MySQL.
 
 Yêu cầu duy nhất là [Docker Desktop](https://www.docker.com/products/docker-desktop/) đang chạy. Từ thư mục project, chạy:
 
@@ -505,18 +505,34 @@ pnpm dev
 
 `pnpm db:setup` sẽ tự động:
 
-1. Khởi động container MariaDB local trên `127.0.0.1:3307`.
+1. Khởi động container MySQL local trên `127.0.0.1:3307`.
 2. Tạo `.env.local` nếu chưa có với `DATABASE_URL` trỏ vào container local.
 3. Chờ database healthy.
 4. Sinh và áp dụng Drizzle migration.
 
-Dữ liệu được giữ trong Docker volume `cfop_solver_local_db`, nên có thể tắt/mở Docker Desktop mà không mất dữ liệu. Các lệnh hữu ích:
+Dữ liệu được giữ trong Docker volume `cfop_solver_local_mysql`, nên có thể tắt/mở Docker Desktop mà không mất dữ liệu. Các lệnh hữu ích:
 
 ```bash
 pnpm db:stop   # dừng container, giữ dữ liệu
-pnpm db:logs   # xem log MariaDB
+pnpm db:logs   # xem log MySQL
 pnpm db:reset  # xóa container và toàn bộ database local rồi tạo lại
 ```
+
+### Chuyển dữ liệu từ volume MariaDB cũ
+
+Volume MariaDB cũ (`…_cfop_solver_local_db`) không bị xóa và không bị `pnpm db:reset` đụng tới. Nếu cần dữ liệu trong đó, chạy `pnpm db:setup` trước, xem tên volume cũ bằng `docker volume ls`, rồi chạy (thay `<volume-cũ>`):
+
+```bash
+docker run -d --name cfop-mariadb-old -v <volume-cũ>:/var/lib/mysql mariadb:11.8
+docker exec cfop-mariadb-old mariadb-dump -ucfop -pcfop_local --no-create-info --complete-insert --replace --hex-blob --skip-triggers --ignore-table=cfop_solver.__drizzle_migrations --result-file=/tmp/data.sql cfop_solver
+docker exec cfop-mariadb-old sed -i "1{/sandbox mode/d}" /tmp/data.sql
+docker cp cfop-mariadb-old:/tmp/data.sql ./cfop-local-data.sql
+docker cp ./cfop-local-data.sql cfop-solver-db-local:/tmp/data.sql
+docker exec cfop-solver-db-local sh -c "mysql -ucfop -pcfop_local cfop_solver < /tmp/data.sql"
+docker rm -f cfop-mariadb-old
+```
+
+Nếu `mariadb-dump` báo chưa kết nối được thì đợi vài giây rồi chạy lại. `cfop-local-data.sql` là bản sao lưu, chứa dữ liệu tài khoản local nên đừng commit, và xóa đi khi đã chuyển xong.
 
 Không cần chạy các lệnh này trong production. Khi deploy production, chỉ cần cung cấp `DATABASE_URL` MySQL/TiDB thật và chạy migration theo quy trình backup/staging.
 

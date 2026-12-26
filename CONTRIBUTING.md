@@ -77,7 +77,7 @@ PR có thể được yêu cầu cập nhật test, tài liệu, bản dịch ho
 
 ## Database local
 
-Dùng MariaDB trong Docker Compose để môi trường macOS và Windows nhất quán:
+Dùng MySQL 8.4 trong Docker Compose để môi trường macOS và Windows nhất quán:
 
 ```bash
 pnpm db:setup
