@@ -71,6 +71,7 @@ describe("FeatureFinder", () => {
     const onClose = vi.fn();
     render(<FeatureFinder onNavigate={onNavigate} onClose={onClose} />);
     expect(within(screen.getByRole("region", { name: "Luyện tập" })).getByRole("link", { name: "Rubik Coach" }).getAttribute("href")).toBe("/coach");
+    expect(within(screen.getByRole("region", { name: "Cài đặt và hồ sơ" })).getByRole("link", { name: /^Cài đặt$/ }).getAttribute("href")).toBe("/settings");
     const search = screen.getByRole("searchbox");
     await user.type(search, "sao luu cstimer");
     expect(screen.getAllByRole("link")).toHaveLength(1);

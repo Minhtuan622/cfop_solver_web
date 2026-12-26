@@ -48,8 +48,11 @@ test.describe("điện thoại cảm ứng", () => {
     await page.getByRole("navigation", { name: "Điều hướng chính" }).getByRole("button", { name: "Thêm" }).tap();
     const sheet = page.getByRole("dialog", { name: "Các mục khác" });
     await expect(sheet).toBeVisible();
-    await expect(sheet.getByRole("button", { name: "Đăng nhập" })).toBeVisible();
-    await expect(sheet.getByRole("link", { name: "Cài đặt" })).toBeVisible();
+    const accountCard = sheet.getByRole("region", { name: "Tài khoản và tùy chọn", exact: true });
+    await expect(accountCard.getByRole("button", { name: "Đăng nhập" })).toBeVisible();
+    await expect(accountCard.getByRole("link", { name: "Cài đặt", exact: true })).toBeVisible();
+    const catalogue = sheet.getByRole("region", { name: "Cài đặt và hồ sơ", exact: true });
+    await expect(catalogue.getByRole("link", { name: "Cài đặt", exact: true })).toBeVisible();
     await sheet.getByRole("group", { name: "Giao diện" }).getByRole("button", { name: "Tối" }).tap();
     await expect(sheet).toBeVisible();
   });

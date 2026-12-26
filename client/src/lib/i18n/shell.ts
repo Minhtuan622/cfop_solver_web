@@ -7,6 +7,7 @@ export const shellWords: Dictionary = {
   "nav.finder.title": ["Tìm tính năng", "Find a feature"],
   "nav.finder.search": ["Tìm tên tính năng…", "Search features…"],
   "nav.finder.count": ["{count} kết quả", "{count} results"],
+  "nav.finder.accountGroup": ["Cài đặt và hồ sơ", "Settings and profile"],
   "nav.finder.backup": ["Sao lưu và nhập/xuất kết quả", "Results backup and import/export"],
   "nav.finder.empty": ["Không tìm thấy tính năng. Thử từ khóa khác.", "No features found. Try another keyword."],
   "nav.main": ["Điều hướng chính", "Main navigation"],
