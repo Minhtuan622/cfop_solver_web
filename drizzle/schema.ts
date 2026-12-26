@@ -870,7 +870,7 @@ export const cfopPodiumResults = mysqlTable("cfop_podium_results", {
  * Giải CLB offline (không chính thức): chủ nhóm hay quản trị viên tạo, nhập thời gian tại chỗ.
  * events là JSON [{eventId, format}]; thứ hạng tính lúc xem, không lưu.
  */
-export const cfopGroupComps = mysqlTable("cfop_group_comps", {
+export const cfopGroupComps = mysqlTable("cfop_club_comps", {
   id: int("id").autoincrement().primaryKey(),
   groupId: int("groupId").notNull().references(() => cfopGroups.id, { onDelete: "cascade" }),
   name: varchar("name", { length: 80 }).notNull(),
@@ -878,25 +878,25 @@ export const cfopGroupComps = mysqlTable("cfop_group_comps", {
   events: varchar("events", { length: 800 }).notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 }, (table) => [
-  index("cfop_group_comps_group_idx").on(table.groupId, table.heldOn),
+  index("cfop_club_comps_group_idx").on(table.groupId, table.heldOn),
 ]);
 
 /** Người thi trong một giải CLB: chỉ là tên, không cần có tài khoản. */
-export const cfopGroupCompCompetitors = mysqlTable("cfop_group_comp_competitors", {
+export const cfopGroupCompCompetitors = mysqlTable("cfop_club_people", {
   id: int("id").autoincrement().primaryKey(),
   compId: int("compId").notNull().references(() => cfopGroupComps.id, { onDelete: "cascade" }),
   name: varchar("name", { length: 40 }).notNull(),
 }, (table) => [
-  index("cfop_group_comp_competitors_comp_idx").on(table.compId),
+  index("cfop_club_people_comp_idx").on(table.compId),
 ]);
 
 /** Các lượt của một người ở một nội dung; attempts là JSON, mỗi ô {ms, penalty} hoặc null. */
-export const cfopGroupCompResults = mysqlTable("cfop_group_comp_results", {
+export const cfopGroupCompResults = mysqlTable("cfop_club_results", {
   compId: int("compId").notNull().references(() => cfopGroupComps.id, { onDelete: "cascade" }),
   competitorId: int("competitorId").notNull().references(() => cfopGroupCompCompetitors.id, { onDelete: "cascade" }),
   eventId: varchar("eventId", { length: 8 }).notNull(),
   attempts: varchar("attempts", { length: 200 }).notNull(),
 }, (table) => [
-  primaryKey({ columns: [table.competitorId, table.eventId], name: "cfop_group_comp_results_pk" }),
-  index("cfop_group_comp_results_comp_idx").on(table.compId),
+  primaryKey({ columns: [table.competitorId, table.eventId], name: "cfop_club_results_pk" }),
+  index("cfop_club_results_comp_idx").on(table.compId),
 ]);
