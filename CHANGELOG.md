@@ -1305,3 +1305,9 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Mở danh mục rồi chọn tính năng (2 thao tác), hoặc lọc rồi chọn (3 thao tác); đi thẳng đến nhiều nhóm ôn tập, bảng xếp hạng, cài đặt và lịch sử.
 - Giữ nguyên quyền truy cập, xác thực và luồng bấm giờ; kiểm tra giao diện ở năm kích thước màn hình.
 - Sửa hẹn giờ lưu lượt giải sau khi rời trang hoặc ẩn ứng dụng: hủy callback thừa, vẫn giữ lượt giải đã hoàn thành; kiểm thử không giữ listener của đồng hồ cũ.
+
+## Ghi mốc CFOP thủ công khi bấm giờ (#586, 27/12)
+
+- Bật tùy chọn ghi mốc cho khối thường 3×3, dùng phím S hoặc nút chạm để đánh dấu Cross, F2L và OLL; dừng lượt giải như thường để tính PLL.
+- Chỉ dùng dữ liệu bốn mốc dương và nhất quán, không suy diễn lượt thiếu mốc, bị hủy hoặc bị phạt. Coach đọc được mẫu đã lưu mà không thay đổi PB/Ao5 hay dữ liệu máy chủ.
+- Tắt mặc định; không ảnh hưởng cách bấm giờ thông thường và không bật trong phiên luyện riêng hoặc thể thức khác.

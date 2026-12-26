@@ -266,6 +266,8 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
     unsupportedMessage: t("timer.unsupportedNotation"),
   });
   const [timerVersion, setTimerVersion] = useState(0);
+  // Opt in for this Timer visit; no preference or history schema migration.
+  const [manualSplitsEnabled, setManualSplitsEnabled] = useState(false);
   const [selectedMetric, setSelectedMetric] = useState<TimerMetricKey | null>(
     null
   );
@@ -629,6 +631,11 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
   const recordSolveRef = useRef<(completion: Parameters<typeof recordSolve>[0], source: SolveSource) => void>(() => {});
   const smartCubeActive =
     isThreeByThree && !isMultiBlind && !isFmc && smartCube.status === "connected";
+  const manualSplitsAvailable =
+    eventId === "333" && practiceKind === "standard" && !practiceDraw &&
+    !activeSessionId.startsWith("practice:") &&
+    !eventSessions.some(session => session.id === activeSessionId && session.kind === "practice") &&
+    !smartCubeActive && !bleTimer;
   const persistNewSolve = (input: Parameters<typeof addSolveHistory>[0]) => {
     try {
       return addSolveHistory(input);
@@ -1048,6 +1055,21 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
       {practiceEvent ? (
         sessionSelectHidden ? renderPracticeBar(true) : <OptionsGroup title={t("timer.practice.label")}>{practiceBar}</OptionsGroup>
       ) : null}
+      {manualSplitsAvailable ? (
+        <OptionsChoices
+          title={t("timer.manualSplits.option")}
+          columns={2}
+          value={manualSplitsEnabled ? "on" : "off"}
+          options={[
+            { value: "off", label: t("timer.manualSplits.off") },
+            { value: "on", label: t("timer.manualSplits.on") },
+          ]}
+          onChange={value => {
+            setManualSplitsEnabled(value === "on");
+            setMoreOpen(false);
+          }}
+        />
+      ) : null}
       {!isMultiBlind && !scrambleLoading && scramble ? (
         <OptionsGroup title={t("timer.scrambleTools")}>
           <div className="flex flex-col items-start gap-3">
@@ -1299,6 +1321,7 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
                       metronomeEnabled={metronomeEnabled}
                       metronomeBpm={metronomeBpm}
                       hideRunningTime={hideRunningTime}
+                      capturePhaseSplits={manualSplitsAvailable && manualSplitsEnabled}
                       pace={pace}
                       runner={runner}
                     />

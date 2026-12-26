@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/Button";
 import { PaceResult, PaceTrack, type PaceRunner } from "@/features/timer/components/PaceTrack";
 import type { Pace } from "@/features/timer/lib/pace";
+import { appendManualPhaseMark, finishManualPhaseSplits, MANUAL_MARK_PHASES } from "@/features/timer/lib/manualPhaseSplits";
 
 export type TimerCompletion = {
   elapsedMs: number;
@@ -67,10 +68,13 @@ export function SolveTimer({
   compact = false,
   pace = null,
   runner,
+  capturePhaseSplits = false,
 }: {
   /** Kỷ lục để linh vật chạy đua theo; null thì không hiện. */
   pace?: Pace | null;
   runner?: PaceRunner;
+  /** Opt-in only for ordinary 3×3 full solves in TimerLab. */
+  capturePhaseSplits?: boolean;
   /** Người đã quen (đã có vài lượt) thì không cần dòng hướng dẫn chạm. */
   hideTouchHint?: boolean;
   /** Thẻ thấp cho khu ôn tập: số nhỏ hơn, không chiếm nửa màn hình. */
@@ -94,7 +98,7 @@ export function SolveTimer({
     mode: "ready" | "inspection" | "running" | "completed"
   ) => void;
 }) {
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const [mode, setMode] = useState<
     "ready" | "inspection" | "running" | "completed"
   >("ready");
@@ -117,6 +121,34 @@ export function SolveTimer({
   const [holding, setHolding] = useState(false);
   const startedAt = useRef(0);
   const carried = useRef(0);
+  // Guard against two stop events before React renders the completed mode.
+  const runningRef = useRef(false);
+  const splitCompletionPendingRef = useRef(false);
+  const splitRef = useRef<{ enabled: boolean; discarded: boolean; marks: readonly number[] }>({ enabled: false, discarded: false, marks: [] });
+  const [splitState, setSplitState] = useState(splitRef.current);
+  const [splitOutcome, setSplitOutcome] = useState<"saved" | "incomplete" | null>(null);
+  const updateSplits = (next: typeof splitRef.current) => {
+    splitRef.current = next;
+    setSplitState(next);
+  };
+  const resetSplits = (enabled = false) => {
+    updateSplits({ enabled, discarded: false, marks: [] });
+    setSplitOutcome(null);
+  };
+  const discardSplits = () => {
+    const current = splitRef.current;
+    if (current.enabled && !current.discarded) updateSplits({ ...current, discarded: true, marks: [] });
+  };
+  const markPhase = () => {
+    const current = splitRef.current;
+    if (!runningRef.current || !capturePhaseSplits || !current.enabled || current.discarded) return;
+    const marks = appendManualPhaseMark(current.marks, carried.current + performance.now() - startedAt.current);
+    if (marks !== current.marks) updateSplits({ ...current, marks });
+  };
+  // Losing eligibility during an attempt never enables capture again mid-solve.
+  useEffect(() => {
+    if (!capturePhaseSplits) discardSplits();
+  }, [capturePhaseSplits]);
   const inspectionAt = useRef(0);
   const inspectionDuration = useRef(0);
   const inspectionCues = useRef(new Set<number>());
@@ -192,6 +224,7 @@ export function SolveTimer({
     }
   };
   const startInspection = () => {
+    resetSplits();
     carried.current = 0;
     inspectionDuration.current = 0;
     inspectionCues.current.clear();
@@ -202,6 +235,7 @@ export function SolveTimer({
     setMode("inspection");
   };
   const cancelInspection = () => {
+    resetSplits();
     armedRef.current = false;
     carried.current = 0;
     inspectionDuration.current = 0;
@@ -218,6 +252,8 @@ export function SolveTimer({
       performance.now() - inspectionAt.current
     );
     startedAt.current = performance.now();
+    runningRef.current = true;
+    resetSplits(capturePhaseSplits);
     racing.current = pace;
     setMode("running");
   };
@@ -226,6 +262,8 @@ export function SolveTimer({
     inspectionDuration.current = 0;
     setElapsed(0);
     startedAt.current = performance.now();
+    runningRef.current = true;
+    resetSplits(capturePhaseSplits);
     racing.current = pace;
     setMode("running");
   };
@@ -233,24 +271,39 @@ export function SolveTimer({
     finalElapsed = carried.current + performance.now() - startedAt.current,
     forcedPenalty?: TimerCompletion["automaticPenalty"]
   ) => {
+    if (!runningRef.current) return;
+    runningRef.current = false;
     carried.current = finalElapsed;
+    const penalty = forcedPenalty ?? penaltyForInspection(inspectionDuration.current);
+    const capture = splitRef.current;
+    const phaseSplits = capturePhaseSplits && capture.enabled && !capture.discarded
+      ? finishManualPhaseSplits(capture.marks, finalElapsed, penalty)
+      : [];
+    if (capture.enabled) setSplitOutcome(phaseSplits.length ? "saved" : "incomplete");
     // Số hiện trên đồng hồ phải đúng số được lưu (mili giây làm tròn).
     setElapsed(Math.round(finalElapsed));
-    setStoppedPenalty(forcedPenalty ?? penaltyForInspection(inspectionDuration.current));
+    setStoppedPenalty(penalty);
     setMode("completed");
     // performance.now() cho số lẻ; server và lịch sử chỉ nhận mili giây nguyên.
     if (!onComplete || (finalElapsed <= 0 && forcedPenalty !== "DNF")) return;
     const completion: TimerCompletion = {
       elapsedMs: Math.round(finalElapsed),
       inspectionMs: Math.round(inspectionDuration.current),
-      automaticPenalty:
-        forcedPenalty ?? penaltyForInspection(inspectionDuration.current),
-      phaseSplits: [] as SolvePhaseSplit[],
+      automaticPenalty: penalty,
+      phaseSplits,
     };
     // Lưu và tính lại thống kê sau khi số dừng đã lên màn hình: lịch sử cả chục nghìn lượt làm việc đó mất vài trăm ms.
-    afterPaint(() => onComplete(completion));
+    if (capture.enabled) splitCompletionPendingRef.current = true;
+    afterPaint(() => {
+      try {
+        onComplete(completion);
+      } finally {
+        splitCompletionPendingRef.current = false;
+      }
+    });
   };
   const beginFromReady = () => {
+    if (splitCompletionPendingRef.current) return;
     if (mode === "ready" || mode === "completed") {
       if (inspectionEnabled) startInspection();
       else startDirect();
@@ -265,6 +318,7 @@ export function SolveTimer({
   const requiredHold = () =>
     mode === "inspection" || !inspectionEnabled ? holdMs : 0;
   const armStart = () => {
+    if (splitCompletionPendingRef.current) return;
     if (mode === "ready" || mode === "completed" || mode === "inspection") {
       armedRef.current = true;
       armedAt.current = performance.now();
@@ -384,6 +438,20 @@ export function SolveTimer({
       // trình duyệt (Ctrl+R, Ctrl+W), phím chuyển cửa sổ và âm lượng, để bấm nhầm không lưu một lượt sai.
       if (mode === "running") {
         if (event.altKey || event.metaKey || event.ctrlKey || /^(Alt|Meta|Control|Tab|Audio|Media)/.test(event.key)) return;
+        // Only an opted-in attempt reserves S for a mark. It never stops a
+        // measured attempt, even after the last mark or discarding marks.
+        if (splitRef.current.enabled && event.code === "KeyS") {
+          event.preventDefault();
+          if (!event.repeat) markPhase();
+          return;
+        }
+        // Native keyboard activation for explicitly focused mark/discard
+        // controls; a pointer click blurs them so Space remains the normal stop.
+        if (splitRef.current.enabled && !focusByPointer && timerKey(event) &&
+            (event.target as HTMLElement | null)?.closest?.("[data-phase-control]")) {
+          if (event.repeat) event.preventDefault();
+          return;
+        }
         event.preventDefault();
         if (!event.repeat) stopSolve();
         return;
@@ -480,6 +548,7 @@ export function SolveTimer({
               ? "text-[clamp(4.5rem,min(28cqw,55dvh),28rem)]"
               : "text-[clamp(4.5rem,min(30cqw,38dvh),24rem)] tracking-[-0.05em] coarse:!text-[clamp(4.5rem,min(30cqw,31dvh),24rem)] pad:!text-[clamp(4.5rem,min(28cqw,25dvh),24rem)] pad:landscape:!text-[clamp(4.5rem,min(28cqw,20dvh),24rem)] short:!text-[clamp(3.5rem,28dvh,24rem)] desk:!text-[clamp(4.5rem,min(30cqw,28dvh),24rem)]",
             isInspection ? "text-warning" : "text-ink",
+            isRunning && splitState.enabled && "!text-[clamp(3rem,min(23cqw,36dvh),20rem)]",
             compact && !isFullscreen && "!text-6xl",
             fillOnPhone && !isFullscreen && "short:max-md:!text-[3.5rem]"
           )}
@@ -492,6 +561,60 @@ export function SolveTimer({
         ) : null}
         {/* Ẩn thời gian khi đang giải thì cũng ẩn đường đua, vì nhìn nó là biết thời gian. */}
         {isRunning && !hideRunningTime && runner && racing.current ? <PaceTrack pace={racing.current} runner={runner} elapsed={elapsed} /> : null}
+        {isRunning && splitState.enabled ? (
+          <div className="flex flex-col items-center gap-2 px-2 text-center">
+            {splitState.discarded ? (
+              <p className="m-0 text-sm text-muted" role="status">{t("timer.manualSplits.discarded")}</p>
+            ) : (
+              <>
+                <p className="m-0 text-sm font-semibold text-ink" role="status">
+                  {t("timer.manualSplits.progress", { count: splitState.marks.length })}
+                  {" · "}
+                  {MANUAL_MARK_PHASES[splitState.marks.length] ?? "PLL"}
+                </p>
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  {splitState.marks.length < MANUAL_MARK_PHASES.length ? (
+                    <Button
+                      data-phase-control
+                      type="button"
+                      variant="primary"
+                      size="md"
+                      className="min-h-12"
+                      onPointerDown={event => event.stopPropagation()}
+                      onPointerUp={event => event.stopPropagation()}
+                      onClick={event => {
+                        if (event.detail > 0) event.currentTarget.blur();
+                        markPhase();
+                      }}
+                    >
+                      {t("timer.manualSplits.mark", { phase: MANUAL_MARK_PHASES[splitState.marks.length] })}
+                    </Button>
+                  ) : (
+                    <span className="text-sm font-semibold text-ink">{t("timer.manualSplits.finish")}</span>
+                  )}
+                  <Button
+                    data-phase-control
+                    type="button"
+                    variant="ghost"
+                    size="md"
+                    className="min-h-12"
+                    onPointerDown={event => event.stopPropagation()}
+                    onPointerUp={event => event.stopPropagation()}
+                    onClick={() => discardSplits()}
+                  >
+                    {t("timer.manualSplits.discard")}
+                  </Button>
+                </div>
+                <p className="m-0 text-xs text-muted">{t("timer.manualSplits.runningHint")}</p>
+              </>
+            )}
+          </div>
+        ) : null}
+        {capturePhaseSplits && !isFullscreen && !armed ? (
+          <p role="status" className="m-0 max-w-sm text-xs text-muted">
+            {splitOutcome ? t(`timer.manualSplits.${splitOutcome}`) : t("timer.manualSplits.readyHint")}
+          </p>
+        ) : null}
         {/* Trang Bấm giờ (fillOnPhone) bắt đầu bằng phím hoặc chạm, không cần thêm nút. */}
         {!inspectionEnabled && !fillOnPhone && (
           <Button

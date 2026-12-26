@@ -24,9 +24,12 @@ tài khoản, AI trả phí, backend mới hay một thao tác nhập dữ liệ
 5. Hai ngôn ngữ VI/EN, giao diện co giãn, thao tác bàn phím; trang hoạt động không cần gọi máy chủ.
 6. Unit test, test route/giao diện, TypeScript và production build đạt; CI chạy browser E2E và các kiểm tra chung của dự án.
 
+## Ghi mốc thủ công (bổ sung sau MVP)
+
+- **Ghi mốc thủ công cho khối thường:** ở Bấm giờ 3×3 đầy đủ, mở Tùy chọn → Ghi mốc CFOP thủ công → Bật ghi mốc. Chế độ mặc định tắt và chỉ áp dụng trong lượt truy cập Bấm giờ hiện tại. Nhấn S hoặc chạm nút ghi khi xong Cross, F2L, OLL; dừng như bình thường để ghi PLL. Các mốc phải tăng chặt, đủ ba mốc trước khi dừng, và không bị phạt; mốc sai/thiếu/bỏ vẫn giữ tổng thời gian, không suy diễn. Thời gian ghi thủ công bao gồm thao tác bấm; nếu bỏ qua giai đoạn, bỏ mốc của lượt đó. Coach dùng các mốc đã lưu ở schema hiện có cùng với dữ liệu Smart Cube. Luồng thường, các phiên luyện và nội dung khác không thay đổi.
+
 ## Tiếp theo (chưa cam kết phát hành)
 
-- Bổ sung một cách ghi split thủ công hữu dụng cho khối thường, có kiểm tra tổng thời gian và không ảnh hưởng luồng bấm giờ chuẩn.
 - Theo dõi tiến bộ theo tuần, lịch luyện và mục tiêu Sub-20/Sub-15/Sub-10 trên dữ liệu có độ tin cậy đủ cao. Đo lại sau mỗi bài luyện; không cần thêm cơ chế chấm hạng cho bản đầu.
 - Video Reconstruction: đo độ chính xác bằng video thật có ground truth độc lập, kiểm tra nhận diện nước đi và phase, giữ xuất xứ/mức tin cậy của dữ liệu; chỉ dùng kết quả trong Coach khi người dùng đã kiểm tra và dữ liệu đủ tin cậy.
 
