@@ -6,7 +6,7 @@ import { LanguageProvider } from "@/contexts/LanguageContext";
 import { SolveTimer } from "./SolveTimer";
 
 describe("SolveTimer keyboard cancellation", () => {
-  it("records a forced DNF when Escape is pressed during a running solve", () => {
+  it("records a forced DNF when Escape is pressed during a running solve", async () => {
     const onComplete = vi.fn();
     render(
       <LanguageProvider>
@@ -18,7 +18,7 @@ describe("SolveTimer keyboard cancellation", () => {
     fireEvent.keyUp(window, { code: "Space" });
     fireEvent.keyDown(window, { code: "Escape" });
 
-    expect(onComplete).toHaveBeenCalledTimes(1);
+    await vi.waitFor(() => expect(onComplete).toHaveBeenCalledTimes(1));
     expect(onComplete.mock.calls[0][0].automaticPenalty).toBe("DNF");
   });
 

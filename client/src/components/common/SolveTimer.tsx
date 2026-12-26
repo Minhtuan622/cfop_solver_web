@@ -1,3 +1,4 @@
+import { afterPaint } from "@/lib/afterPaint";
 import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { audioContext } from "@/lib/sound";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -238,14 +239,16 @@ export function SolveTimer({
     setStoppedPenalty(forcedPenalty ?? penaltyForInspection(inspectionDuration.current));
     setMode("completed");
     // performance.now() cho số lẻ; server và lịch sử chỉ nhận mili giây nguyên.
-    if (finalElapsed > 0 || forcedPenalty === "DNF")
-      onComplete?.({
-        elapsedMs: Math.round(finalElapsed),
-        inspectionMs: Math.round(inspectionDuration.current),
-        automaticPenalty:
-          forcedPenalty ?? penaltyForInspection(inspectionDuration.current),
-        phaseSplits: [] as SolvePhaseSplit[],
-      });
+    if (!onComplete || (finalElapsed <= 0 && forcedPenalty !== "DNF")) return;
+    const completion: TimerCompletion = {
+      elapsedMs: Math.round(finalElapsed),
+      inspectionMs: Math.round(inspectionDuration.current),
+      automaticPenalty:
+        forcedPenalty ?? penaltyForInspection(inspectionDuration.current),
+      phaseSplits: [] as SolvePhaseSplit[],
+    };
+    // Lưu và tính lại thống kê sau khi số dừng đã lên màn hình: lịch sử cả chục nghìn lượt làm việc đó mất vài trăm ms.
+    afterPaint(() => onComplete(completion));
   };
   const beginFromReady = () => {
     if (mode === "ready" || mode === "completed") {

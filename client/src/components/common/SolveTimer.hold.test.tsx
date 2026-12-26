@@ -45,6 +45,9 @@ describe("SolveTimer hold to start and stop with any key", () => {
     wait(5_000);
     press("KeyJ");
     expect(onModeChange).toHaveBeenLastCalledWith("completed");
+    // Lượt được lưu sau khi số dừng đã vẽ xong.
+    expect(onComplete).not.toHaveBeenCalled();
+    wait(100);
     expect(onComplete).toHaveBeenCalledTimes(1);
     expect(onComplete.mock.calls[0][0].elapsedMs).toBeGreaterThanOrEqual(5_000);
   });
@@ -61,6 +64,7 @@ describe("SolveTimer hold to start and stop with any key", () => {
     const button = document.createElement("button");
     view.container.appendChild(button);
     fireEvent.keyDown(button, { code: "Escape", key: "Escape" });
+    wait(100);
     expect(onComplete).toHaveBeenCalledTimes(1);
     expect(onComplete.mock.calls[0][0].automaticPenalty).toBe("DNF");
   });
