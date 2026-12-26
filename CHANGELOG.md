@@ -1353,3 +1353,9 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Bắt đầu bài luyện F2L/OLL/PLL từ Coach, xác nhận thiết lập Timer và ghi 10 lượt case hợp lệ vào phiên luyện riêng; chỉ đếm bản ghi đúng nguồn, case và phiên, không tính việc chỉ mở bài. DNF không tăng tiến độ.
 - Chủ động bắt đầu đo lại 3×3 thường; hiện trung bình khi có ít nhất 5 lượt hợp lệ, so giai đoạn trước/sau khi đủ 5 lượt có mốc nhất quán cùng cách đo ở mỗi bên. Không suy diễn tác động của bài luyện hay mức thành thạo.
 - Giữ lựa chọn vòng trên thiết bị theo chủ dữ liệu, hỗ trợ tiếp tục/kết thúc; yêu cầu thiết lập chỉ dùng một lần, hủy không đổi Timer, không tự bấm giờ hoặc làm mất lượt đang giải. Không đổi dữ liệu đồng bộ, PB/Ao5 hay schema lịch sử.
+
+## Một chạm thử lời giải CFOP cho người dùng mới (#594, 27/12)
+
+- Thêm nút Thử giải mẫu CFOP trên trang chủ khi chưa có lượt giải, bài học hoặc chọn lộ trình; không cần Rubik thật, đăng nhập hay nhập dữ liệu.
+- Dùng scramble mẫu cố định với bộ giải WASM thật và mở hướng dẫn từng nước, có thể quay về nhập scramble của mình qua bước hiện có. Không ghi lượt bấm giờ, ghi đè bản tô màu hay thay đổi lộ trình.
+- Kiểm thử tiếng Việt/Anh, màn hình điện thoại/tablet/máy tính, cảm ứng và bàn phím; giữ nguyên lối Giải khối và Bấm giờ thông thường.
