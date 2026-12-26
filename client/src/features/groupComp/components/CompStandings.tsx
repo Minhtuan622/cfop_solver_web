@@ -21,27 +21,26 @@ export function CompStandings({ event, people, onPick }: {
         const bestText = best !== null ? formatCentis(best) : entered ? "DNF" : "–";
         const averageText = average === undefined ? "–" : average === null ? "DNF" : formatCentis(average);
         const main = event.format === "bo3" ? bestText : averageText;
+        // Điện thoại: tên và kết quả ở hàng trên, các lượt trải hết hàng dưới. Màn rộng: tất cả trên một hàng.
         const content = (
           <>
-            <span className="w-7 shrink-0 text-center text-sm font-semibold tabular-nums text-muted">
+            <span className="w-7 shrink-0 text-center text-sm font-semibold tabular-nums text-muted max-sm:row-span-2">
               {row.rank === 1 ? <Trophy className="inline text-base text-primary" aria-label="1" /> : row.rank ?? "–"}
             </span>
-            <span className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-center sm:gap-4">
-              <span className="min-w-0 truncate text-sm font-semibold text-ink sm:flex-1">{row.name}</span>
-              <span className="flex flex-wrap gap-x-3 text-xs tabular-nums text-muted sm:justify-end">
-                {Array.from({ length: count }, (_, index) => {
-                  const attempt = row.attempts[index];
-                  return <span key={index} className="sm:w-16 sm:text-right">{attempt ? formatAttempt(attempt) : "–"}</span>;
-                })}
-              </span>
+            <span className="min-w-0 truncate text-sm font-semibold text-ink sm:flex-1">{row.name}</span>
+            <span className="grid grid-cols-5 gap-1 text-xs tabular-nums text-muted max-sm:col-span-2 max-sm:col-start-2 max-sm:row-start-2 sm:flex sm:gap-2">
+              {Array.from({ length: count }, (_, index) => {
+                const attempt = row.attempts[index];
+                return <span key={index} className="whitespace-nowrap sm:w-16 sm:text-right">{attempt ? formatAttempt(attempt) : "–"}</span>;
+              })}
             </span>
-            <span className="flex w-20 shrink-0 flex-col items-end tabular-nums">
+            <span className="flex shrink-0 flex-col items-end whitespace-nowrap tabular-nums max-sm:col-start-3 max-sm:row-start-1 sm:w-28">
               <b className="text-base text-ink">{main}</b>
               {event.format !== "bo3" && entered ? <span className="text-xs text-muted">{`${t("groupComp.best")} ${bestText}`}</span> : null}
             </span>
           </>
         );
-        const rowClass = cn("flex w-full items-center gap-3 rounded-panel px-3 py-2.5 text-left", row.rank === 1 ? "bg-primary-soft" : "bg-surface");
+        const rowClass = cn("grid w-full grid-cols-[1.75rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 rounded-panel px-3 py-2.5 text-left sm:flex", row.rank === 1 ? "bg-primary-soft" : "bg-surface");
         return (
           <li key={row.id}>
             {onPick ? (
