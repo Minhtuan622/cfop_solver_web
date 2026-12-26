@@ -21,11 +21,10 @@ import { AppBackground } from "./components/common/AppBackground";
 import { useLanguage } from "./contexts/LanguageContext";
 import { seasonPlacement, useSeason } from "./lib/season";
 import { CompetitionOutcomeCelebration } from "./features/competition/components/CompetitionOutcomeCelebration";
+import { SignedInChatDock } from "./features/community/components/SignedInChatDock";
 
 // Hình vẽ trang trí theo mùa chỉ tải khi đang trong mùa.
 const SeasonDecor = lazy(() => import("./components/common/season/SeasonDecor"));
-// Cửa sổ chat nổi chỉ có trên máy tính khi đã đăng nhập, nên tải riêng để không nặng lần tải đầu.
-const ChatDock = lazy(() => import("./features/community/components/ChatDock").then(module => ({ default: module.ChatDock })));
 const CfopCloudSync = lazy(() =>
   import("./features/profile/components/CfopCloudSync").then(module => ({
     default: module.CfopCloudSync,
@@ -281,11 +280,7 @@ function AppShell() {
       </div>
       {mode === "phone" ? <BottomTabBar /> : !topBar ? <AppNav placement={placement} wide={mode === "desktop"} /> : null}
       {/* Chat nổi kiểu Facebook khi navbar ở trên; điện thoại và navbar dưới/cạnh dùng trang Tin nhắn. */}
-      {topBar || mode === "desktop" ? (
-        <Suspense fallback={null}>
-          <ChatDock />
-        </Suspense>
-      ) : null}
+      {topBar || mode === "desktop" ? <SignedInChatDock /> : null}
       {season && decor.falling ? (
         <Suspense fallback={null}>
           <SeasonDecor season={season} slot="falling" />

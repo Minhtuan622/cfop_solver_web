@@ -1,5 +1,7 @@
 # CFOP Solver Studio
 
+[Tiếng Việt](README.md) · English
+
 Open-source web app to solve, practise, time and compete at CFOP (3×3 Rubik's Cube) online.
 
 [![CI](https://github.com/Minhtuan622/cfop_solver_web/actions/workflows/ci.yml/badge.svg)](https://github.com/Minhtuan622/cfop_solver_web/actions/workflows/ci.yml)
@@ -8,6 +10,18 @@ Open-source web app to solve, practise, time and compete at CFOP (3×3 Rubik's C
 ## Demo
 
 Try the live app: [cfopsolver.up.railway.app](https://cfopsolver.up.railway.app).
+
+### Try it in five minutes (no account required)
+
+1. On [Home](https://cfopsolver.up.railway.app/), choose **Try a sample CFOP solve** — no physical cube needed. The app computes a solution for a preset scramble; use **Next** in **Follow along** to step through the moves. To try your own scramble, return to **Enter your cube** in the solver steps.
+2. If you have a cube, open [Timer](https://cfopsolver.up.railway.app/timer) and try a regular 3×3 solve: hold Space (or touch and hold the timer), release when ready (repeat the hold/release after inspection starts if inspection is enabled), then press Space or tap again to stop. See the recorded time in [Results](https://cfopsolver.up.railway.app/history). Guest solve history stays in this browser; export a backup before clearing site data. See the [privacy policy](https://cfopsolver.up.railway.app/privacy).
+3. Open [Rubik Coach](https://cfopsolver.up.railway.app/coach) for a data-based training plan. Start with five valid full 3×3 solves; phase-specific suggestions also need at least five complete, unpenalized phase samples. Coach doesn't invent missing splits or use video-derived solves.
+
+To find more tools, use **Find a feature** in the desktop/tablet navigation or **More** on a phone. The app follows the browser language on a first visit; choose **English** in the account/menu language settings if needed.
+
+### Feedback from testers
+
+Found a bug or an awkward step? Use [Report a bug](https://cfopsolver.up.railway.app/report-bug), or open [GitHub Issues](https://github.com/Minhtuan622/cfop_solver_web/issues) for bugs and feature ideas. Describe what you tried, what happened and what you expected. The report summary and reproduction steps start empty; device details are opt-in. Email reporting works without an account when configured; otherwise the form offers GitHub or copying the report text. Opening GitHub sends the report text there, and a posted issue is public: remove personal details, private solve data and videos first. Report security vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
 
 ## Screenshots
 
@@ -49,7 +63,7 @@ The whole app is responsive on small screens (the shots below are taken at 390×
 - **Daily challenge:** one standard WCA scramble per day (the day changes at midnight Vietnam time) shared by everyone for 13 events, one official attempt per account, daily and weekly leaderboards, streaks, and optional push reminders.
 - **Compete:** account, cross-device sync, competition rooms, weekly/monthly leaderboard.
 - **WCA:** the `/wca` page has the competition calendar, **live results** for competitions in progress (with a full-screen mode like a venue projector), world and Vietnam **rankings** from the WCA results export with records, their scrambles and reconstructed solutions, profiles and a **two-person comparison**, competition pages with rounds and **official scrambles per round**, `.ics` schedule export, regulations search; the competitions you registered for (with a countdown) are on your Profile page. A bell announces new records and upcoming competitions (optional Web Push).
-- **Reconstruct from video:** the `/video` page reads a recording of a 3×3 solve in the browser and rebuilds the solution (with manual entry when automatic reading fails).
+- **Reconstruct from video (experimental):** the `/video` page estimates a 3×3 move sequence from a recording, with manual review/correction. Local video files are processed in the browser; recognition on real videos is not yet independently validated, and the read-only comparison with a recorded Timer solve does not alter history or provide Coach data. See [video validation](docs/validation/video-analysis.md).
 - **Customizable layout:** every main page (Timer, Results, Home, Daily, Profile, Virtual cube, Learning path, Rooms, WCA) has a **Layout** button in its Options menu: pick a Focus/Balanced/Analysis preset, toggle each block and drag to reorder; saved locally and synced with the account.
 - **Mobile apps:** Android/iOS builds wrap the web app with Capacitor, see [docs/development/mobile-app.md](docs/development/mobile-app.md).
 - The solver runs entirely in the browser: written in Rust and compiled to
