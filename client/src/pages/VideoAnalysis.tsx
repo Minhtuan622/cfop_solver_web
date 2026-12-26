@@ -1,7 +1,7 @@
 import { ErrorNote } from "@/components/ui/ErrorNote";
 import { FilePicker } from "@/components/common/FilePicker";
 import { copyText } from "@/lib/copyText";
-import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState, useSyncExternalStore } from "react";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { invertAlgorithm } from "@/lib/fastCube";
 import { Button } from "@/components/ui/Button";
@@ -22,6 +22,7 @@ import {
   isFlagged,
   manualSessionSchema,
   ManualEditor,
+  KnownSolveVideoPreview,
   MAX_VIDEO_SECONDS,
   nextFlaggedIndex,
   probeDurationMs,
@@ -40,6 +41,7 @@ import { SolveAnalysisDialog } from "@/features/timer";
 import { autoReadVideo } from "@/features/video-analysis/engine/autoRead";
 import { CAPTURE_DENIED, CAPTURE_LAGGED, CAPTURE_STALLED, captureReadVideo, captureSupported } from "@/features/video-analysis/engine/captureRead";
 import { downloadFile } from "@/lib/browserDownload";
+import { isVideoSolvePreviewHash, readVideoSolveTarget, videoSolveIdFromHash } from "@/lib/videoSolveLink";
 import { addSolveHistory, SolveHistoryStorageError, formatSolveTime, type SolveHistoryEntry } from "@/lib/solveHistory";
 
 const EXPORT_SCHEMA = "cfop-video-session";
@@ -48,11 +50,26 @@ const AUTO_TOO_LONG = "auto-too-long";
 
 type Source = { kind: "file"; url: string; blob: Blob; name: string } | { kind: "youtube"; id: string };
 
+const hashEvents = ["hashchange", "popstate", "pushState", "replaceState"];
+const subscribeHash = (notify: () => void) => {
+  hashEvents.forEach(event => window.addEventListener(event, notify));
+  return () => hashEvents.forEach(event => window.removeEventListener(event, notify));
+};
+
+export default function VideoAnalysis() {
+  const hash = useSyncExternalStore(subscribeHash, () => window.location.hash, () => "");
+  // Keep linked review isolated: never reuse, overwrite or save the independent video draft.
+  if (isVideoSolvePreviewHash(hash)) {
+    return <KnownSolveVideoPreview entry={readVideoSolveTarget(videoSolveIdFromHash(hash))} />;
+  }
+  return <StandaloneVideoAnalysis />;
+}
+
 /**
  * Ba trạng thái, mỗi lúc một cái: chọn video → đang đọc → kết quả. Đầu vào chỉ là video (file, link YouTube hoặc quay trực tiếp);
  * engine tự suy ra scramble và hướng cầm, nên không có ô nhập nào ngoài việc chọn video.
  */
-export default function VideoAnalysis() {
+function StandaloneVideoAnalysis() {
   const { t } = useLanguage();
   const player = useRef<VideoPlayerHandle>(null);
   const importInput = useRef<HTMLInputElement>(null);

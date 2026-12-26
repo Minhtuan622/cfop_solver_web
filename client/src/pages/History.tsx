@@ -32,7 +32,8 @@ import { useMediaQuery } from "@/lib/useMediaQuery";
 import { useSolveReplay } from "@/features/timer/lib/useSolveReplay";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { readCubes, restoreCubes } from "@/lib/cubes";
-import { DEFAULT_SESSION_ID, readSessions, restoreSessions } from "@/lib/solveSessions";
+import { videoSolvePreviewHref } from "@/lib/videoSolveLink";
+import { DEFAULT_SESSION_ID, readSessions, readStoredSessions, restoreSessions } from "@/lib/solveSessions";
 import { useCloudStateVersion } from "@/lib/useCloudStateVersion";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { downloadFile as saveFile } from "@/lib/browserDownload";
@@ -464,6 +465,7 @@ export default function History() {
       peers={filtered}
       averages={activeAverages}
       behindPb={activeBehindPb}
+      videoPreviewHref={videoSolvePreviewHref(activeItem, readStoredSessions())}
     />
   ) : (
     <EmptyState compact title={t("history.detail.empty")} />

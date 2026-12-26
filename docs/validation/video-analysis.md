@@ -154,6 +154,23 @@ trên video thật. Trước khi dùng kết quả để khuyên tập luyện: 
 được ghi/đối chiếu độc lập (log Smart Cube hoặc người soát khung), giữ video ngoài git; đánh giá trên bộ người quay/thiết bị
 tách riêng, gồm lỗi nhận diện và thời điểm, độ phủ, thời gian xử lý. Không đánh giá TPS, pause hay case yếu từ video chưa kiểm chứng.
 
+## Đối chiếu video với lượt Timer đã có (xem thử)
+
+Từ Kết quả, mở chi tiết một lượt 3×3 thường, hợp lệ, không có hình phạt và có scramble nguồn Timer; chọn **Đối chiếu video**.
+ID lượt chỉ nằm trong fragment URL (`#solve=…`), không gửi máy chủ; tra đúng lịch sử cục bộ, không dò theo thời gian gần nhất.
+Nếu mất lượt, bị xoá, bị chuyển vào phiên luyện, hoặc scramble/thời gian/nguồn đã đổi trong khi xem thì yêu cầu chọn lại.
+Chỉ dùng lượt có nguồn manual/Bluetooth/Smart Cube rõ ràng; chưa hỗ trợ dữ liệu nguồn không rõ hay video cũ.
+
+Chọn file video trên máy, xem hướng cầm lúc bắt đầu giải (trắng trên, xanh lá trước theo WCA; hoặc xoay cả khối `x/y/z`).
+Lưới màu cho thấy trạng thái dự kiến từ scramble thật/hướng đã chọn. Nút đọc chạy engine biết scramble và hướng cầm,
+có tiến độ/huỷ; người dùng xem các nước nghi ngờ, tua video và sửa hoặc nhập tay. Chỉ kiểm chuỗi giải được scramble thật hay không;
+không tuyên bố nhận diện đúng hoặc xác minh video đúng lượt. Thời gian Timer và khoảng nước đầu–cuối ước tính hiện riêng;
+không tính TPS, phase hoặc case cho Coach từ bản xem thử.
+
+Đây là luồng chỉ đọc, chạy tại thiết bị, tách khỏi trang Video thông thường. Không lưu video/frame, không đổi lịch sử,
+không tạo lượt mới, không đồng bộ và không chạm bản nháp Video cũ; khi rời trang kết quả xem thử mất. Kiểm thử nhận diện
+trên clip có nhãn độc lập vẫn là điều kiện bắt buộc trước khi có tính năng gắn trace đã xác minh vào Timer.
+
 ## Việc tiếp theo
 
 - Giai đoạn 1 (PR 1, đã có): trang `/video` dựng lời giải bằng tay từ file video cục bộ (phát chậm, bước khung hình,

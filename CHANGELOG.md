@@ -1335,3 +1335,9 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Khi xoay ngang màn hình cảm ứng đủ rộng, dùng hai cột 5:7 với khối 3D gọn trong tầm nhìn và bảng lời giải rộng hơn; giữ bố cục dọc và máy tính như trước.
 - Mở danh sách bước rồi chọn trực tiếp giai đoạn CFOP có nước xoay (hai thao tác), không cần đi qua từng bước; báo cáo đầy đủ giữ cả giai đoạn 0 nước.
 - Kiểm tra kích thước vùng chạm, tràn ngang, vị trí khối 3D, và giữ tiến độ khi xoay giữa điện thoại dọc/ngang và tablet.
+
+## Đối chiếu video với lượt Timer đã có (#591, 27/12)
+
+- Từ Kết quả, chọn lượt giải 3×3 thường đủ điều kiện rồi mở Đối chiếu video để chọn file đúng lượt, xác nhận hướng cầm và đọc chuỗi nước với scramble đã ghi.
+- Hiện thời gian Timer riêng với thời gian video ước tính; xem lưới màu dự kiến, tua và sửa nước xoay. Kiểm tra chuỗi giải được scramble không có nghĩa là video hay từng nước đã được xác minh.
+- Bản xem thử chỉ chạy trên thiết bị, không lưu video, không tạo lượt mới, không sửa lịch sử hay bản nháp Video độc lập, không dùng dữ liệu chưa xác minh trong Coach.

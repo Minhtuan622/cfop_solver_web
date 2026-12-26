@@ -45,7 +45,13 @@ tài khoản, AI trả phí, backend mới hay một thao tác nhập dữ liệ
 - Mở rộng lịch luyện và theo dõi tiến bộ dài hạn trên dữ liệu có độ tin cậy đủ cao. Đo lại sau mỗi bài luyện; không cần thêm cơ chế chấm hạng cho bản đầu.
 - Video Reconstruction: đo độ chính xác bằng video thật có ground truth độc lập, kiểm tra nhận diện nước đi và phase, giữ xuất xứ/mức tin cậy của dữ liệu; chỉ dùng kết quả trong Coach khi người dùng đã kiểm tra và dữ liệu đủ tin cậy.
 
-  **Ưu tiên kỹ thuật sau MVP:** chọn một lượt Timer 3×3 đã có scramble/time độc lập,
+  **Bước tiền đề xem thử:** Kết quả → chọn lượt Timer 3×3 thường đủ điều kiện → Đối chiếu video. Chọn đúng file cục bộ,
+  xác nhận hướng cầm, đọc với scramble đã lưu, xem lại nước và lưới màu. Scramble/thời gian Timer chỉ đọc; video và kết quả
+  ước tính chỉ giữ trong phiên đang mở. Không tạo/lưu/đính kèm thêm lượt, không sửa bản ghi hoặc bản nháp Video độc lập,
+  không đưa vào Coach. Kiểm chuỗi nước giải được scramble độc lập chỉ là kiểm tra nhất quán, không xác nhận đúng video
+  hay nhận diện từng nước. Lượt không rõ nguồn, bị xóa, luyện riêng, có phạt hoặc sai nội dung không đủ điều kiện.
+
+  **Ưu tiên kỹ thuật tiếp theo sau bước xem thử:** chọn một lượt Timer 3×3 đã có scramble/time độc lập,
   ghép video quay thật với lượt đó, chạy nhận diện biết scramble, yêu cầu xác nhận
   màu Cross và kiểm tra từng vùng nghi ngờ, rồi bổ sung trace đã sửa vào đúng lượt
   thay vì tạo thêm bản ghi làm sai PB/Ao5. Nhãn "ước tính" và "đã xác minh" phải
