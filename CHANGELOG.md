@@ -1234,3 +1234,9 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Đề cử thắng bầu chọn có ảnh vinh danh ai cũng tải được.
 - Người đi bầu nhận huy hiệu "Đã bầu" trên trang cá nhân, bầu trúng thêm huy hiệu "Bầu trúng" (hiện sau khi công bố).
 - Bỏ phiếu cần liên kết Google, Facebook, WCA hoặc chơi Thử thách ngày từ 3 ngày (vẫn cần tài khoản đủ 3 ngày).
+
+## Sổ khối (26/12)
+- Trang mới Sổ khối (menu Luyện tập): thêm những con khối đang chơi, xem PB, Ao5, Ao12 riêng cho từng con.
+- Bấm giờ có ô chọn khối đang cầm (điện thoại nằm trong Tùy chọn); lượt giải nhớ khối đã dùng, sửa lại được trong hộp sửa lượt.
+- Ghi ngày bôi trơn, chỉnh lực cho từng con, kèm ghi chú và số lượt đã giải từ lần gần nhất.
+- Sổ khối đồng bộ theo tài khoản và đi kèm file sao lưu; lượt giải cũ giữ nguyên.

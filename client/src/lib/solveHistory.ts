@@ -40,6 +40,8 @@ export type SolveHistoryEntry = {
   fmc?: { timeUsedMs: number; notes: string };
   /** Phiên chứa lượt giải; thiếu nghĩa là phiên "Mặc định" của event. */
   sessionId?: string;
+  /** Khối trong Sổ khối đã dùng; lượt cũ không có. */
+  cubeId?: string;
   deletedAt?: number;
   /** Lần sửa gần nhất (phạt, ghi chú, tag, phiên): khi gộp hai máy, bản sửa sau thắng. */
   updatedAt?: number;
@@ -174,6 +176,7 @@ const solveHistoryEntrySchema = z.object({
   multiBlindScrambles: multiBlindScramblesSchema,
   fmc: fmcSchema,
   sessionId: z.string().min(1).max(64).optional().catch(undefined),
+  cubeId: z.string().min(1).max(64).optional().catch(undefined),
   deletedAt: finiteNumber().min(0).optional().catch(undefined),
   updatedAt: finiteNumber().min(0).optional().catch(undefined),
 });
@@ -289,7 +292,7 @@ const liveEntries = (entries: SolveHistoryEntry[]) =>
 export function addSolveHistory(entry: Omit<SolveHistoryEntry, "id" | "createdAt" | "penalty" | "solution" | "note" | "tags" | "phaseSplits" | "moveTimes"> & Partial<Pick<SolveHistoryEntry, "penalty" | "solution" | "moveTimes" | "note" | "tags" | "phaseSplits">>): SolveHistoryEntry {
   const item = normalize({ ...entry, id: crypto.randomUUID(), createdAt: Date.now() }); write([item, ...readStoredSolveHistory()]); return item;
 }
-export function updateSolveHistory(id: string, patch: Partial<Pick<SolveHistoryEntry, "elapsedMs" | "inspectionMs" | "input" | "moves" | "penalty" | "solution" | "moveTimes" | "note" | "tags" | "phaseSplits" | "multiBlind" | "multiBlindScrambles" | "sessionId">>): SolveHistoryEntry[] { const next = readStoredSolveHistory().map((entry) => entry.id === id && !entry.deletedAt ? edit(entry, patch) : entry); write(next); return liveEntries(next); }
+export function updateSolveHistory(id: string, patch: Partial<Pick<SolveHistoryEntry, "elapsedMs" | "inspectionMs" | "input" | "moves" | "penalty" | "solution" | "moveTimes" | "note" | "tags" | "phaseSplits" | "multiBlind" | "multiBlindScrambles" | "sessionId" | "cubeId">>): SolveHistoryEntry[] { const next = readStoredSolveHistory().map((entry) => entry.id === id && !entry.deletedAt ? edit(entry, patch) : entry); write(next); return liveEntries(next); }
 /** Chuyển mọi lượt giải của một phiên sang phiên khác (`undefined` = phiên Mặc định). Không xoá lượt nào. */
 export function reassignSolveSession(fromSessionId: string, toSessionId: string | undefined): SolveHistoryEntry[] {
   const next = readStoredSolveHistory().map((entry) =>

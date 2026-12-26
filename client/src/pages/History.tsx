@@ -30,6 +30,7 @@ import { cn } from "@/lib/utils";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { useSolveReplay } from "@/features/timer/lib/useSolveReplay";
 import { Checkbox } from "@/components/ui/Checkbox";
+import { readCubes, restoreCubes } from "@/lib/cubes";
 import { DEFAULT_SESSION_ID, readSessions, restoreSessions } from "@/lib/solveSessions";
 import { useCloudStateVersion } from "@/lib/useCloudStateVersion";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -332,6 +333,7 @@ export default function History() {
       setEntries(importSolveHistory(payload));
       restoreSessions((payload as { sessions?: unknown } | null)?.sessions);
       setSessions(readSessions());
+      restoreCubes((payload as { cubes?: unknown } | null)?.cubes);
       setSelectedIds(new Set());
       setImportError("");
       setCstimerMessage("");
@@ -409,7 +411,7 @@ export default function History() {
     saveFile(
       "cfop-solve-history.json",
       "application/json",
-      JSON.stringify({ ...exportSolveHistory(), sessions: readSessions() }, null, 2)
+      JSON.stringify({ ...exportSolveHistory(), sessions: readSessions(), cubes: readCubes() }, null, 2)
     );
   const onExportCstimer = () => {
     saveFile(

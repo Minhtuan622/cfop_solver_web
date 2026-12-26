@@ -231,6 +231,7 @@ export const ROUTE_SEO: readonly RouteSeo[] = [
     index: true,
   },
   { path: "/recap", title: ["Tổng kết năm", "Year recap"], description: HOME.description, index: false },
+  { path: "/cubes", title: ["Sổ khối", "My cubes"], description: HOME.description, index: false },
   {
     path: "/mosaic",
     title: ["Ghép tranh rubik từ ảnh", "Rubik's cube mosaic maker"],

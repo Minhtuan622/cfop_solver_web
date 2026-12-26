@@ -19,6 +19,7 @@ import { CLOUD_STATE_TARGET_BYTES, SOLVE_HISTORY_LIMIT } from "@shared/solveHist
 import { mergeWardrobes, parseWardrobe, readWardrobe, writeWardrobe, type Wardrobe } from "./wardrobe";
 import { mergeLayoutStores, readLayoutStore, writeLayoutStore } from "./layoutPrefs";
 import { applyUiStyle, parseUiStyleRecord, readUiStyleRecord, saveUiStyleRecord, type UiStyleRecord } from "./uiStyle";
+import { mergeCubes, normalizeCubes, readStoredCubes, writeCubes, type Cube } from "./cubes";
 import { mergeSessions, normalizeSessions, readStoredSessions, writeSessions, type SolveSession } from "./solveSessions";
 
 export type CfopCloudState = {
@@ -27,6 +28,8 @@ export type CfopCloudState = {
   capturedAt: number;
   timer: SolveHistoryEntry[];
   sessions?: SolveSession[];
+  /** Sổ khối: khối đang chơi và lịch bảo dưỡng. */
+  cubes?: Cube[];
   layout?: Record<string, unknown>;
   /** Phong cách giao diện đã chọn; bên có mốc chọn mới hơn thắng. */
   appearance?: UiStyleRecord;
@@ -114,6 +117,7 @@ export function createCfopCloudState(now = Date.now()): CfopCloudState {
     capturedAt: readCfopCloudChangeAt() || 0,
     timer: capTimerEntries(readStoredSolveHistory()),
     sessions: readStoredSessions(),
+    cubes: readStoredCubes(),
     layout: readLayoutStore(),
     appearance: readUiStyleRecord(),
     wardrobe: readWardrobe(),
@@ -208,7 +212,9 @@ function mergeTimer(local: SolveHistoryEntry[], remote: SolveHistoryEntry[], pre
     const chosen = edited > 0 ? entry : edited < 0 ? existing : newest(existing, entry, preferLocal);
     const other = chosen === entry ? existing : entry;
     // Bản trên mây có thể đã bỏ vết từng nước của lượt cũ; giữ lại vết ở bản còn có.
-    byId.set(entry.id, !chosen.moveTimes && other.moveTimes && other.solution === chosen.solution ? { ...chosen, moveTimes: other.moveTimes } : chosen);
+    const kept = !chosen.moveTimes && other.moveTimes && other.solution === chosen.solution ? { ...chosen, moveTimes: other.moveTimes } : chosen;
+    // Tab web cũ không biết `cubeId` nên gửi lên thiếu; chưa ai sửa lượt thì giữ mã khối của bản còn có.
+    byId.set(entry.id, !edited && !kept.cubeId && other.cubeId ? { ...kept, cubeId: other.cubeId } : kept);
   }
   return capTimerEntries(Array.from(byId.values()));
 }
@@ -310,6 +316,7 @@ export function mergeCfopCloudStates(local: CfopCloudState, remote: CfopCloudSta
     capturedAt: now,
     timer: mergeTimer(local.timer, remote.timer, preferLocal),
     sessions: mergeSessions(normalizeSessions(local.sessions), normalizeSessions(remote.sessions), preferLocal),
+    cubes: mergeCubes(local.cubes, remote.cubes, preferLocal),
     layout: mergeLayout(local.layout, remote.layout, preferLocal),
     appearance: mergeAppearance(local.appearance, remote.appearance, preferLocal),
     wardrobe: mergeWardrobes(local.wardrobe, remote.wardrobe, preferLocal),
@@ -342,6 +349,7 @@ export function mergeCfopCloudStates(local: CfopCloudState, remote: CfopCloudSta
 export function applyCfopCloudState(state: CfopCloudState) {
   importSolveHistory(state.timer);
   if (state.sessions) writeSessions(normalizeSessions(state.sessions));
+  if (state.cubes) writeCubes(normalizeCubes(state.cubes));
   if (state.layout) writeLayoutStore(state.layout);
   if (state.appearance) {
     const appearance = parseUiStyleRecord(state.appearance);
