@@ -17,4 +17,12 @@ export const AWARD_ICONS: Record<string, typeof Trophy> = {
   cubeBudget: Puzzle,
   cube2x2: Puzzle,
   cubePyraminx: Puzzle,
+  wcaFastest: Timer,
+  wcaComps: UsersRound,
+  wcaRecords: Sparkles,
+  wcaMedals: Medal,
+  wcaImproved: BarChart3,
+  wcaRookie: Flame,
+  wcaWorldFastest: Timer,
+  wcaWorldRecords: Trophy,
 };

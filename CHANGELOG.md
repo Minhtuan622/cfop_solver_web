@@ -1216,3 +1216,8 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Cộng đồng bầu 11 giải (cuber của năm, VĐV Việt Nam, cuber bứt phá, nữ cuber, người làm video, người đóng góp, khoảnh khắc của năm và bốn giải cube) từ 1/1 tới 15/1, số phiếu giữ kín.
 - Quản trị viên thêm và bỏ đề cử ngay trên trang giải.
 - Người thắng được ghi ở bảng vinh danh; người thắng giải web trao có danh hiệu trên trang cá nhân.
+
+## Giải WCA trong Cubing Awards (26/12)
+- Trang Cubing Awards có thêm mục WCA, tính từ kết quả thi đấu chính thức trong năm: cuber Việt Nam nhanh nhất từng nội dung, đi giải nhiều nhất, phá nhiều kỷ lục nhất, nhiều huy chương nhất, tiến bộ nhất 3x3, gương mặt mới; thế giới nhanh nhất từng nội dung và phá nhiều kỷ lục thế giới nhất.
+- Khi thêm đề cử, quản trị viên có sẵn gợi ý từ số liệu WCA, bấm một cái là điền xong tên, lý do và đường dẫn hồ sơ WCA.
+- Số liệu được tính trong lúc nhập bản export WCA; bản đang lưu được nhập lại một lần để có mục này.

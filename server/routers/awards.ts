@@ -3,6 +3,7 @@ import { z } from "zod";
 import {
   ACTIVITY_AWARDS,
   FASTEST_AWARDS,
+  FIRST_AWARD_YEAR,
   MAX_NOMINEES,
   MIN_VOTER_AGE_DAYS,
   VOTE_AWARDS,
@@ -27,6 +28,8 @@ import {
   saveAwardVote,
   type AwardScore,
 } from "../db";
+import { readWcaExportSnapshot } from "../db/wcaExport";
+import { exportKeys, type ExportAwards } from "../../shared/wcaExport";
 import { cfopAccountProcedure, publicProcedure, rateLimitMiddleware, router } from "../_core/trpc";
 import { TtlCache } from "../infrastructure/cache";
 import { closeFinishedAwardYears, dataAwardLeaders } from "../services/awards";
@@ -88,6 +91,14 @@ export const awardsRouter = router({
         mine: mine.find(row => row.category === category)?.nomineeId ?? null,
       })),
     };
+  }),
+
+  /** Giải theo kết quả thi WCA trong năm. Chưa nhập được bản export nào thì `data` là null. */
+  wca: publicProcedure.input(z.object({ year: z.number().int().optional() })).query(async ({ input }) => {
+    const latest = currentAwardYear();
+    const year = input.year && input.year >= FIRST_AWARD_YEAR && input.year <= latest ? input.year : latest;
+    const years = Array.from({ length: latest - FIRST_AWARD_YEAR + 1 }, (_, index) => latest - index);
+    return { year, years, data: await readWcaExportSnapshot<ExportAwards>(exportKeys.awards(year)) };
   }),
 
   /** Kết quả các năm đã chốt, năm mới trước. */

@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { CUBE_AWARDS, PEOPLE_AWARDS, type VoteAward } from "@shared/awards";
 import { Button } from "@/components/ui/Button";
@@ -11,6 +11,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
 import { requestSignIn } from "@/lib/signInRequest";
 import { useTRPC } from "@/lib/trpc";
+import { nomineeSuggestions, type NomineeSuggestion } from "../lib/wcaAwardFormat";
 import { AwardCard } from "./AwardCard";
 
 export type Nominee = { id: number; name: string; note: string; url: string };
@@ -20,8 +21,9 @@ export type CanVote = "yes" | "signin" | "tooNew" | "notOpen";
 const EMPTY = { name: "", note: "", url: "" };
 
 /** Ô thêm đề cử của quản trị viên, mở trong hộp thoại. */
-function NomineeDialog({ category, pending, onClose, onSave }: {
+function NomineeDialog({ category, suggestions, pending, onClose, onSave }: {
   category: VoteAward | null;
+  suggestions: NomineeSuggestion[];
   pending: boolean;
   onClose: () => void;
   onSave: (nominee: typeof EMPTY) => void;
@@ -49,6 +51,18 @@ function NomineeDialog({ category, pending, onClose, onSave }: {
           <DialogTitle>{category ? t(`awards.${category}`) : ""}</DialogTitle>
         </DialogHeader>
         <form onSubmit={submit} className="flex flex-col gap-3 px-4 pb-4 sm:px-6 sm:pb-6">
+          {suggestions.length ? (
+            <div role="group" aria-label={t("awards.admin.suggest")} className="flex flex-col gap-2">
+              <span className="text-xs text-muted">{t("awards.admin.suggest")}</span>
+              <div className="flex flex-wrap gap-2">
+                {suggestions.map(suggestion => (
+                  <Button key={suggestion.url} type="button" size="sm" variant={form.url === suggestion.url ? "selected" : "soft"} aria-pressed={form.url === suggestion.url} onClick={() => setForm(suggestion)}>
+                    {suggestion.name}
+                  </Button>
+                ))}
+              </div>
+            </div>
+          ) : null}
           {field("name", t("awards.admin.name"), 80)}
           {field("note", t("awards.admin.note"), 200)}
           {field("url", t("awards.admin.url"), 300)}
@@ -100,6 +114,8 @@ export function VoteAwards({ awards, canVote, isAdmin }: { awards: VoteAwardData
     onError,
   }));
   const busy = vote.isPending || unvote.isPending;
+  // Số liệu WCA chỉ để gợi ý đề cử nên chỉ tải cho quản trị viên.
+  const wca = useQuery(trpc.awards.wca.queryOptions({}, { enabled: isAdmin, staleTime: 5 * 60_000 }));
 
   const card = ({ category, nominees, mine }: VoteAwardData) => (
     <AwardCard key={category} category={category}>
@@ -179,6 +195,7 @@ export function VoteAwards({ awards, canVote, isAdmin }: { awards: VoteAwardData
       <NomineeDialog
         key={formKey}
         category={adding}
+        suggestions={adding ? nomineeSuggestions(adding, wca.data?.data, t) : []}
         pending={add.isPending}
         onClose={() => setAdding(null)}
         onSave={nominee => adding && add.mutate({ category: adding, ...nominee })}
