@@ -16,6 +16,7 @@ export const cubesWords: Dictionary = {
   "cubes.namePlaceholder": ["Ví dụ: WeiLong V11", "For example: WeiLong V11"],
   "cubes.puzzle": ["Loại", "Puzzle"],
   "cubes.cube": ["Khối", "Cube"],
+  "cubes.selectLabel": ["Khối đang cầm", "Cube in hand"],
   "cubes.none": ["Không ghi khối", "No cube"],
   "cubes.save": ["Lưu", "Save"],
   "cubes.cancel": ["Huỷ", "Cancel"],
