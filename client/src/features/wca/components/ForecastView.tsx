@@ -14,6 +14,7 @@ import {
   FORECAST_MIN_SOLVES,
   forecastEvents,
   formatChance,
+  lowConfidence,
   practiceSample,
   simulateForecast,
   usualRound,
@@ -146,6 +147,11 @@ export function ForecastView({
   const hasAverage = round.format === "a" || round.format === "m";
   const time = (value: number | null, field: "single" | "average") =>
     value === null ? "—" : formatWcaRecordValue(eventId, field, value);
+  // Trung vị rơi vào DNF thì nói là DNF, không để trống giữa câu.
+  const usualSingle =
+    forecast?.typicalSingle == null
+      ? "DNF"
+      : time(forecast.typicalSingle, "single");
   const pbTile = (
     field: "single" | "average",
     pb: number | null,
@@ -251,17 +257,35 @@ export function ForecastView({
             />
           </dl>
           <p className="m-0 text-sm text-ink">
-            {hasAverage
-              ? t("wcax.fc.typical", {
-                  average: time(forecast.typicalAverage, "average"),
-                  single: time(forecast.typicalSingle, "single"),
+            {!hasAverage
+              ? t("wcax.fc.typicalSingle", {
+                  single: usualSingle,
                 })
-              : t("wcax.fc.typicalSingle", {
-                  single: time(forecast.typicalSingle, "single"),
-                })}
+              : forecast.typicalAverage === null
+                ? t("wcax.fc.typicalNoAverage", {
+                    single: usualSingle,
+                  })
+                : (forecast.validAverage ?? 1) > 0.99
+                  ? t("wcax.fc.typical", {
+                      average: time(forecast.typicalAverage, "average"),
+                      single: usualSingle,
+                    })
+                  : t("wcax.fc.typicalIfAverage", {
+                      chance: formatChance(forecast.validAverage ?? 0),
+                      average: time(forecast.typicalAverage, "average"),
+                      single: usualSingle,
+                    })}
           </p>
+          {lowConfidence(forecast, sample.length) ? (
+            <p className="m-0 rounded-lg bg-warning-soft px-3 py-2 text-sm text-ink">
+              {t("wcax.fc.lowConfidence")}
+            </p>
+          ) : null}
           <p className="m-0 text-xs text-muted">
-            {t("wcax.fc.note", { count: sample.length })}
+            {t("wcax.fc.note", {
+              count: sample.length,
+              valid: forecast.validSample,
+            })}
             {published ? "" : ` ${t("wcax.fc.usualFormat")}`}
           </p>
         </>

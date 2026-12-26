@@ -119,3 +119,6 @@ client/public/__manus__/version.json
 
 # Python cache\n__pycache__/
 *.pyc
+
+# Bản dump khi chuyển database local
+cfop-local-data.sql

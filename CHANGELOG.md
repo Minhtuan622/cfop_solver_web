@@ -1265,6 +1265,11 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Phòng thi: khán giả không còn chiếm chỗ người thi; hai người cùng giành chỗ cuối chỉ một người vào được.
 - Bảng xếp hạng bạn bè và nhóm không còn tính lượt trong phiên luyện thuật toán thành kỷ lục.
 
+## Cài đặt local và dự đoán Ao5 (26/12)
+
+- Database local chuyển sang MySQL 8.4 nên cài mới chạy hết migration; volume MariaDB cũ được giữ nguyên, có hướng dẫn chuyển dữ liệu.
+- Tab Dự đoán nói rõ khả năng có average khi hay DNF, số lượt không DNF trong mẫu và cảnh báo khi độ tin cậy thấp.
+
 ## Đồng bộ app điện thoại, ảnh chat, quyền riêng tư (26/12, PR #579)
 
 - App Android/iOS đồng bộ được lịch sử giải dài (trước đây bản nén bị chặn).
