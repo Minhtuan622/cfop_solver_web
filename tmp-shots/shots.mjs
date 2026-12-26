@@ -96,7 +96,7 @@ for (const phone of [false, true]) {
   await page.screenshot({ path: `shots/${name}.jpg`, type: "jpeg", quality: 85, fullPage: phone });
   report.push(`${name}: ${(await page.locator("main").innerText()).slice(0, 900)}`);
   await page.getByRole("combobox", { name: /Nội dung/ }).click();
-  await page.getByRole("option", { name: /2x2/ }).click();
+  await page.getByRole("option", { name: /2×2/ }).click();
   await page.getByText("Chưa đủ lượt để đoán").waitFor();
   await page.waitForTimeout(800);
   await page.screenshot({ path: `shots/${name}-thieu-luot.jpg`, type: "jpeg", quality: 85 });
