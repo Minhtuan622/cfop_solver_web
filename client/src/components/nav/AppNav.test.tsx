@@ -72,7 +72,7 @@ describe("AppNav", () => {
 
   it.each([
     ["Giải Rubik", [["Lộ trình", "/learn"], ["Giải khối", "/learn/solve"], ["Ôn tập", "/learn/review"], ["Thư viện công thức", "/learn/catalog"]]],
-    ["Luyện tập", [["Kết quả", "/history"], ["Rubik ảo", "/play"]]],
+    ["Luyện tập", [["Rubik Coach", "/coach"], ["Kết quả", "/history"], ["Rubik ảo", "/play"]]],
     ["Thi đấu", [["Hằng ngày", "/daily"], ["Phòng thi đấu", "/rooms"], ["Xếp hạng", "/competition"], ["Cubing Awards", "/awards"], ["Lịch giải", "/wca"], ["Bảng xếp hạng", "/wca?tab=rankings"], ["Luật & đội ngũ", "/wca?tab=community"]]],
     ["Góc vui", [["Tổng kết năm", "/recap"], ["Ghép tranh", "/mosaic"]]],
     ["Cộng đồng", [["Bảng tin", "/community"], ["Khám phá", "/community/explore"], ["Bạn bè", "/community/friends"], ["Nhóm", "/community/groups"], ["Tin nhắn", "/community/messages"], ["Đã lưu", "/community/saved"], ["Tuỳ chỉnh bố cục", "/community?layout=1"]]],
@@ -96,7 +96,7 @@ describe("AppNav", () => {
     const names = [...bar.querySelectorAll("a, button")].map(node => node.textContent?.trim());
     expect(names).toEqual(["Học", "Thi đấu", "Bấm giờ", "Cộng đồng", "Khác"]);
     await user.click(screen.getByRole("button", { name: "Khác" }));
-    for (const [name, href] of [["Kết quả", "/history"], ["Rubik ảo", "/play"], ["Tổng kết năm", "/recap"]] as const) {
+    for (const [name, href] of [["Rubik Coach", "/coach"], ["Kết quả", "/history"], ["Rubik ảo", "/play"], ["Tổng kết năm", "/recap"]] as const) {
       expect(screen.getByRole("menuitem", { name }).getAttribute("href")).toBe(href);
     }
   });

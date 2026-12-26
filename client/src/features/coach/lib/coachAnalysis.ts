@@ -1,0 +1,195 @@
+import type { SolveHistoryEntry, SplitPhase } from "@/lib/solveHistory";
+import type { SolveSession } from "@/lib/solveSessions";
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+export const COACH_WINDOW_DAYS = 30;
+export const COACH_TREND_DAYS = 7;
+export const COACH_MIN_VALID_SOLVES = 5;
+export const COACH_MIN_PHASE_SAMPLES = 5;
+export const COACH_MIN_TREND_SAMPLES = 5;
+export const COACH_MIN_PENALTY_ATTEMPTS = 10;
+export const COACH_PENALTY_RATE = 0.2;
+
+/**
+ * A heuristic, not a skill standard or measured population benchmark.
+ * Same indicative phase proportions used by the Timer's pace.ts fallback.
+ */
+export const COACH_PHASE_REFERENCE: Readonly<Record<SplitPhase, number>> = {
+  Cross: 0.12,
+  F2L: 0.50,
+  OLL: 0.16,
+  PLL: 0.22,
+};
+export const COACH_FOCUS_RATIO = 1.25;
+
+const PHASES = ["Cross", "F2L", "OLL", "PLL"] as const satisfies readonly SplitPhase[];
+const PHASE_RECOMMENDATION = {
+  Cross: "cross",
+  F2L: "f2l",
+  OLL: "oll",
+  PLL: "pll",
+} as const;
+
+export type CoachRecommendation = "collect" | "penalty" | "measure" | "cross" | "f2l" | "oll" | "pll" | "consistency";
+
+export type CoachAnalysis = {
+  solveCount: number;
+  validCount: number;
+  dnfCount: number;
+  plusTwoCount: number;
+  meanMs: number | null;
+  recentMeanMs: number | null;
+  priorMeanMs: number | null;
+  recentValidCount: number;
+  priorValidCount: number;
+  phaseSampleCount: number;
+  phases: Array<{ phase: SplitPhase; meanMs: number; share: number }>;
+  recommendation: CoachRecommendation;
+  focusPhase: SplitPhase | null;
+};
+
+/**
+ * The app used case IDs as tags before durable practice session IDs.
+ * Only treat exact case-shaped tags as a fallback where session metadata is absent.
+ */
+const PRACTICE_TAG = /^(?:F2L-\d{2}(?:-(?:FL|BR|BL))?|OLL-\d{2}|PLL-(?:Aa|Ab|[EFHYTVZ]|Ga|Gb|Gc|Gd|Ja|Jb|Na|Nb|Ra|Rb|Ua|Ub)|COLL-(?:AS|Sune|Pi|[LUTH])-\d+|OLLCP-\d{2}-\d+|ZBLL[A-Z]+-\d+|1LLL-\d{2}-\d+)$/i;
+
+const isPositiveTime = (value: number) =>
+  Number.isFinite(value) && value > 0 && value <= Number.MAX_SAFE_INTEGER - 2_000;
+
+const mean = (values: readonly number[]) =>
+  values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null;
+
+function isEligibleFullSolve(entry: SolveHistoryEntry, practiceIds: ReadonlySet<string>, knownIds: ReadonlySet<string>) {
+  // Missing eventId is a legacy 3×3 record (the same convention as personalBests).
+  // Explicit invalid IDs are not normalized into 3×3.
+  if (entry.eventId !== undefined && entry.eventId !== "333") return false;
+  // Timer and csTimer record scrambles. Reconstructed video has no persisted
+  // confidence/provenance yet, so it is not evidence for this coaching MVP.
+  if (entry.inputKind !== "scramble" || entry.source === "video" || entry.fmc || entry.multiBlind) return false;
+  if (entry.sessionId !== undefined && typeof entry.sessionId !== "string") return false;
+  if (entry.sessionId?.startsWith("practice:") || (entry.sessionId && practiceIds.has(entry.sessionId))) return false;
+  if ((!entry.sessionId || !knownIds.has(entry.sessionId)) && Array.isArray(entry.tags) && entry.tags.some(tag => typeof tag === "string" && PRACTICE_TAG.test(tag))) return false;
+  return isPositiveTime(entry.elapsedMs) &&
+    (entry.penalty === "none" || entry.penalty === "+2" || entry.penalty === "DNF");
+}
+
+/**
+ * Accept only complete measured phase records. No estimates from total time, and
+ * no penalty-adjusted or DNF phase samples. Zero-length phases (e.g. skips or
+ * missing marks filled by older Smart Cube fallbacks) are ambiguous and cannot
+ * be compared fairly. The cumulative and per-phase times must agree within
+ * rounding tolerance. A short measured stop delay can remain outside the phases.
+ */
+function completePhaseDurations(entry: SolveHistoryEntry): number[] | null {
+  if (entry.penalty !== "none" || entry.phaseSplits?.length !== PHASES.length) return null;
+  const durations: number[] = [];
+  let previous = 0;
+  for (let index = 0; index < PHASES.length; index += 1) {
+    const split = entry.phaseSplits[index];
+    if (!split || split.phase !== PHASES[index]) return null;
+    const { markedAtMs, elapsedMs } = split;
+    if (!isPositiveTime(markedAtMs) || !isPositiveTime(elapsedMs) || markedAtMs <= previous) return null;
+    if (Math.abs(markedAtMs - previous - elapsedMs) > 2) return null;
+    durations.push(elapsedMs);
+    previous = markedAtMs;
+  }
+  // A >500ms or >5% unexplained tail, or mark beyond the solve time
+  // (except for rounding), signals an incomplete or inconsistent sample.
+  if (previous - entry.elapsedMs > 2 || entry.elapsedMs - previous > Math.min(500, entry.elapsedMs * 0.05)) return null;
+  return durations;
+}
+
+/** Pure 30-day coaching aggregation. No storage, network, or derived guesses. */
+export function buildCoachAnalysis(
+  entries: readonly SolveHistoryEntry[],
+  sessions: readonly SolveSession[],
+  now: number = Date.now(),
+): CoachAnalysis {
+  const since = now - COACH_WINDOW_DAYS * DAY_MS;
+  const recentStart = now - COACH_TREND_DAYS * DAY_MS;
+  const priorStart = recentStart - COACH_TREND_DAYS * DAY_MS;
+  // A deleted practice session still identifies past practice solves.
+  const practiceIds = new Set(sessions.filter(session => session.kind === "practice").map(session => session.id));
+  const knownIds = new Set(sessions.map(session => session.id));
+  const deletedIds = new Set(entries.filter(entry => entry.deletedAt !== undefined).map(entry => entry.id));
+  const seen = new Set<string>();
+  const validTimes: number[] = [];
+  const recentTimes: number[] = [];
+  const priorTimes: number[] = [];
+  const phaseTotals = PHASES.map(() => 0);
+  let solveCount = 0;
+  let dnfCount = 0;
+  let plusTwoCount = 0;
+  let phaseSampleCount = 0;
+
+  for (const entry of entries) {
+    if (typeof entry.id !== "string" || !entry.id || deletedIds.has(entry.id) || seen.has(entry.id)) continue;
+    if (!Number.isFinite(now) || !Number.isFinite(entry.createdAt) || entry.createdAt < since || entry.createdAt > now) continue;
+    if (!isEligibleFullSolve(entry, practiceIds, knownIds)) continue;
+    seen.add(entry.id);
+    solveCount += 1;
+    if (entry.penalty === "DNF") {
+      dnfCount += 1;
+      continue;
+    }
+    if (entry.penalty === "+2") plusTwoCount += 1;
+    const effectiveMs = entry.elapsedMs + (entry.penalty === "+2" ? 2_000 : 0);
+    validTimes.push(effectiveMs);
+    if (entry.createdAt >= recentStart) recentTimes.push(effectiveMs);
+    else if (entry.createdAt >= priorStart) priorTimes.push(effectiveMs);
+
+    const durations = completePhaseDurations(entry);
+    if (!durations) continue;
+    phaseSampleCount += 1;
+    for (let index = 0; index < PHASES.length; index += 1) phaseTotals[index] += durations[index];
+  }
+
+  const totalPhaseMs = phaseTotals.reduce((sum, duration) => sum + duration, 0);
+  const phases: CoachAnalysis["phases"] = phaseSampleCount
+    ? PHASES.map((phase, index) => ({
+        phase,
+        meanMs: phaseTotals[index] / phaseSampleCount,
+        share: phaseTotals[index] / totalPhaseMs,
+      }))
+    : [];
+
+  let recommendation: CoachRecommendation = validTimes.length < COACH_MIN_VALID_SOLVES ? "collect" : "measure";
+  let focusPhase: SplitPhase | null = null;
+  // With enough attempts, frequent penalties are actionable even without
+  // splits. This says nothing about the cause of the penalties.
+  if (validTimes.length >= COACH_MIN_VALID_SOLVES &&
+      solveCount >= COACH_MIN_PENALTY_ATTEMPTS &&
+      (dnfCount + plusTwoCount) / solveCount >= COACH_PENALTY_RATE) {
+    recommendation = "penalty";
+  } else if (validTimes.length >= COACH_MIN_VALID_SOLVES && phaseSampleCount >= COACH_MIN_PHASE_SAMPLES) {
+    recommendation = "consistency";
+    let highestRatio = COACH_FOCUS_RATIO;
+    for (const { phase, share } of phases) {
+      // Compare with reference share, not absolute duration (F2L is usually
+      // longest). Deterministic tie-break: the normal CFOP phase order.
+      const ratio = share / COACH_PHASE_REFERENCE[phase];
+      if (ratio >= COACH_FOCUS_RATIO && (focusPhase === null || ratio > highestRatio)) {
+        focusPhase = phase;
+        highestRatio = ratio;
+      }
+    }
+    if (focusPhase) recommendation = PHASE_RECOMMENDATION[focusPhase];
+  }
+
+  return {
+    solveCount,
+    validCount: validTimes.length,
+    dnfCount,
+    plusTwoCount,
+    meanMs: mean(validTimes),
+    recentMeanMs: mean(recentTimes),
+    priorMeanMs: mean(priorTimes),
+    recentValidCount: recentTimes.length,
+    priorValidCount: priorTimes.length,
+    phaseSampleCount,
+    phases,
+    recommendation,
+    focusPhase,
+  };
+}

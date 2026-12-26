@@ -59,6 +59,7 @@ export const SOLVE = dest("/learn/solve", "learn.tabs.solve", exact("/learn/solv
 export const REVIEW = dest("/learn/review", "learn.tabs.review", exact("/learn/review"), BookOpenCheck);
 export const CATALOG = dest("/learn/catalog", "nav.catalog", exact("/learn/catalog"), Layers);
 export const TIMER = dest("/timer", "nav.timer", exact("/timer"), Timer);
+export const COACH = dest("/coach", "nav.coach", exact("/coach"), Target);
 export const HISTORY = dest("/history", "nav.history", exact("/history"), History);
 export const CUBES = dest("/cubes", "nav.cubes", exact("/cubes"), BoxIcon);
 export const VIDEO = dest("/video", "nav.video", exact("/video"), Camera);
@@ -168,7 +169,7 @@ export const NAV_GROUPS: Record<NavStyle, readonly NavGroup[]> = {
   classic: [
     single("timer", TIMER),
     learnGroup("nav.learn"),
-    { id: "practice", labelKey: "nav.group.practice", menuLabelKey: "nav.group.practiceLabel", icon: Timer, items: [HISTORY, CUBES, VIDEO, PLAY] },
+    { id: "practice", labelKey: "nav.group.practice", menuLabelKey: "nav.group.practiceLabel", icon: Timer, items: [COACH, HISTORY, CUBES, VIDEO, PLAY] },
     contestWithWca,
     communityGroup,
     funGroup,
@@ -179,7 +180,7 @@ export const NAV_GROUPS: Record<NavStyle, readonly NavGroup[]> = {
     { ...single("timer", TIMER), highlight: true },
     communityGroup,
     sectioned({ id: "other", labelKey: "nav.group.other", menuLabelKey: "nav.group.otherLabel", icon: Sparkles }, [
-      { labelKey: "nav.group.tools", items: [HISTORY, CUBES, PLAY, VIDEO] },
+      { labelKey: "nav.group.tools", items: [COACH, HISTORY, CUBES, PLAY, VIDEO] },
       { labelKey: "nav.group.fun", items: FUN_ITEMS },
     ]),
   ],
@@ -190,7 +191,7 @@ export const NAV_GROUPS: Record<NavStyle, readonly NavGroup[]> = {
     { id: "compete", labelKey: "nav.group.contest", menuLabelKey: "nav.group.competeLabel", icon: Trophy, items: CONTEST_ITEMS },
     communityGroup,
     { id: "wca", labelKey: "nav.group.wca", menuLabelKey: "nav.group.wca", icon: Globe, items: WCA_ITEMS, active: section("/wca") },
-    { id: "tools", labelKey: "nav.group.tools", menuLabelKey: "nav.group.toolsLabel", icon: SlidersHorizontal, items: [CUBES, PLAY, VIDEO] },
+    { id: "tools", labelKey: "nav.group.tools", menuLabelKey: "nav.group.toolsLabel", icon: SlidersHorizontal, items: [COACH, CUBES, PLAY, VIDEO] },
     funGroup,
   ],
 };
@@ -217,11 +218,11 @@ const PHONE_COMMUNITY = phoneGroup("community", "nav.community", Users, COMMUNIT
 
 /** Các nhóm trang trong sheet "Thêm": mọi trang chưa có ở thanh dưới. */
 export const PHONE_GROUPS: Record<NavStyle, readonly PhoneGroup[]> = {
-  classic: [PHONE_LEARN, phoneGroup("play", "nav.group.practice", Timer, [CUBES, VIDEO, PLAY, ...CONTEST_ITEMS]), PHONE_FUN, PHONE_WCA, PHONE_COMMUNITY],
+  classic: [PHONE_LEARN, phoneGroup("play", "nav.group.practice", Timer, [COACH, CUBES, VIDEO, PLAY, ...CONTEST_ITEMS]), PHONE_FUN, PHONE_WCA, PHONE_COMMUNITY],
   center: [
     PHONE_LEARN,
     phoneGroup("compete", "nav.group.contest", Trophy, CONTEST_ITEMS),
-    phoneGroup("tools", "nav.group.tools", SlidersHorizontal, [HISTORY, CUBES, PLAY, VIDEO]),
+    phoneGroup("tools", "nav.group.tools", SlidersHorizontal, [COACH, HISTORY, CUBES, PLAY, VIDEO]),
     PHONE_FUN,
     PHONE_WCA,
     PHONE_COMMUNITY,
@@ -231,7 +232,7 @@ export const PHONE_GROUPS: Record<NavStyle, readonly PhoneGroup[]> = {
     phoneGroup("compete", "nav.group.contest", Trophy, CONTEST_ITEMS),
     PHONE_COMMUNITY,
     PHONE_WCA,
-    phoneGroup("tools", "nav.group.tools", SlidersHorizontal, [CUBES, PLAY, VIDEO]),
+    phoneGroup("tools", "nav.group.tools", SlidersHorizontal, [COACH, CUBES, PLAY, VIDEO]),
     PHONE_FUN,
   ],
 };

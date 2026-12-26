@@ -3,6 +3,7 @@ import { serverMessageKeys } from "@shared/serverMessages";
 import { words, translate } from "@/lib/i18n";
 // Gộp cả gói chữ của trang Học để các kiểm tra bên dưới phủ hết từ điển.
 import "@/lib/i18n/learnPack";
+import { coachWords } from "./coach";
 import { commonWords } from "./common";
 import { competitionWords } from "./competition";
 import { historyWords } from "./history";
@@ -17,6 +18,7 @@ import { wcaWords } from "./wca";
 
 const namespaces: Record<string, Record<string, [string, string]>> = {
   common: commonWords,
+  coach: coachWords,
   competition: competitionWords,
   history: historyWords,
   info: infoWords,

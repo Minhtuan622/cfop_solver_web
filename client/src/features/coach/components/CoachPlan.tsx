@@ -1,0 +1,46 @@
+import { Link } from "wouter";
+import { buttonClass } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { COACH_PHASE_REFERENCE, type CoachAnalysis } from "../lib/coachAnalysis";
+const resources = {
+  collect: { href: "/timer", label: "coach.openTimer" },
+  measure: { href: "/timer", label: "coach.openTimer" },
+  cross: { href: "/learn/solve", label: "coach.openSolver" },
+  f2l: { href: "/learn/catalog", label: "coach.openCatalog" },
+  oll: { href: "/learn/review?lane=cfop", label: "coach.openReview" },
+  pll: { href: "/learn/review?lane=cfop", label: "coach.openReview" },
+  penalty: { href: "/timer", label: "coach.openTimer" },
+  consistency: { href: "/timer", label: "coach.openTimer" },
+} as const;
+
+export function CoachPlan({ analysis }: { analysis: CoachAnalysis }) {
+  const { t, language } = useLanguage();
+  const { recommendation, focusPhase, phases } = analysis;
+  const focus = focusPhase ? phases.find(phase => phase.phase === focusPhase) : undefined;
+  const percent = (value: number) => new Intl.NumberFormat(language, { style: "percent", maximumFractionDigits: 1 }).format(value);
+  const why = recommendation === "collect" ? t("coach.why.collect", { count: analysis.validCount })
+    : recommendation === "measure" ? t("coach.why.measure", { count: analysis.phaseSampleCount })
+    : recommendation === "penalty" ? t("coach.why.penalty", { count: analysis.dnfCount + analysis.plusTwoCount, total: analysis.solveCount, rate: percent((analysis.dnfCount + analysis.plusTwoCount) / analysis.solveCount) })
+    : focus ? t("coach.why.phase", { phase: focus.phase, share: percent(focus.share), baseline: percent(COACH_PHASE_REFERENCE[focus.phase]) })
+    : t("coach.why.consistency");
+  const resource = resources[recommendation];
+  return (
+    <Card padded className="flex min-w-0 flex-col gap-4 bg-surface">
+      <div>
+        <h2 className="mb-2 text-sm font-semibold text-muted">{t("coach.plan")}</h2>
+        <h3 className="font-display text-2xl font-bold text-ink">{t(`coach.focus.${recommendation}`)}</h3>
+        <p className="mt-2 text-sm leading-relaxed text-muted">{why}</p>
+      </div>
+      <ol className="list-decimal space-y-3 pl-5 text-sm leading-relaxed text-ink">
+        <li>{t(`coach.drill.${recommendation}.1`)}</li>
+        <li>{t(`coach.drill.${recommendation}.2`)}</li>
+      </ol>
+      <div className="flex flex-wrap gap-2">
+        <Link href={resource.href} className={buttonClass("primary")}>{t(resource.label)}</Link>
+        {resource.href !== "/timer" ? <Link href="/timer" className={buttonClass("soft")}>{t("coach.openTimer")}</Link> : null}
+        {(recommendation === "consistency" || recommendation === "penalty") ? <Link href="/history" className={buttonClass("soft")}>{t("coach.openHistory")}</Link> : null}
+      </div>
+    </Card>
+  );
+}

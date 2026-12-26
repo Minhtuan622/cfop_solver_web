@@ -217,6 +217,12 @@ export const ROUTE_SEO: readonly RouteSeo[] = [
     index: true,
   },
   // Trang riêng của từng người: có thẻ tiêu đề nhưng không cho lập chỉ mục.
+  {
+    path: "/coach",
+    title: ["Rubik Coach", "Rubik Coach"],
+    description: ["Kế hoạch luyện tập Rubik 3x3 cá nhân từ lịch sử giải và thống kê CFOP.", "Personal 3x3 Rubik training plans based on solve history and CFOP statistics."],
+    index: false,
+  },
   { path: "/history", title: ["Lịch sử solve", "Solve history"], description: HOME.description, index: false },
   { path: "/profile", title: ["Hồ sơ", "Profile"], description: HOME.description, index: false, prefix: true },
   { path: "/settings", title: ["Cài đặt", "Settings"], description: HOME.description, index: false },

@@ -69,6 +69,7 @@ const CompetitionLeaderboard = lazy(
   () => import("./pages/CompetitionLeaderboard")
 );
 const Settings = lazy(() => import("./pages/Settings"));
+const Coach = lazy(() => import("./pages/Coach"));
 const TimerLab = lazy(() => import("./pages/TimerLab"));
 const WcaCompetitions = lazy(() => import("./pages/WcaCompetitions"));
 const Play = lazy(() => import("./pages/Play"));
@@ -124,6 +125,7 @@ function Router() {
         <Route path="/learn" component={Learn} />
         <Route path="/learn/:tab" component={Learn} />
         <Route path="/timer" component={TimerLab} />
+        <Route path="/coach" component={Coach} />
         <Route path="/study">
           <Redirect to={`/learn/review${window.location.search}`} replace />
         </Route>

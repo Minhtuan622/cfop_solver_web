@@ -27,7 +27,9 @@ describe("applyPageMeta", () => {
   });
 
   it("không cho lập chỉ mục trang riêng của người dùng", () => {
-    applyPageMeta("/history", "vi");
-    expect(document.head.querySelector('meta[name="robots"]')?.getAttribute("content")).toBe("noindex, follow");
+    for (const path of ["/history", "/coach"]) {
+      applyPageMeta(path, "vi");
+      expect(document.head.querySelector('meta[name="robots"]')?.getAttribute("content")).toBe("noindex, follow");
+    }
   });
 });

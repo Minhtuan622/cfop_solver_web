@@ -1,0 +1,55 @@
+# Rubik Coach — định hướng sản phẩm và phạm vi MVP
+
+## Mục tiêu
+
+Biến CFOP Solver Studio từ bộ công cụ rời thành một vòng lặp luyện tập: **đo → hiểu → luyện → đo lại**.
+Người chơi nhận giá trị ngay cả khi chưa có bạn bè hay đối thủ trực tuyến. Coach không cần
+tài khoản, AI trả phí, backend mới hay một thao tác nhập dữ liệu mới để bắt đầu.
+
+## MVP
+
+- Đọc lịch sử 3×3 đầy đủ trong 30 ngày; không trộn lượt luyện riêng, lượt xoá, thể thức khác, dữ liệu video chưa xác minh hoặc dữ liệu sai.
+- Hiển thị số lượt, số lượt hợp lệ, số DNF/+2 và thời gian trung bình; so sánh 7 ngày gần nhất với 7 ngày trước đó. Trung bình tính +2, không tính DNF; không khẳng định xu hướng từ mẫu quá nhỏ.
+- Với dữ liệu giai đoạn Cross/F2L/OLL/PLL đầy đủ và hợp lệ, hiển thị số lượt làm cơ sở, thời gian trung bình và tỷ trọng. Không chia giả thời gian khi không có split.
+- Bài luyện được gợi ý bằng quy tắc minh bạch, không gọi API mô hình ngôn ngữ. Mốc tỷ trọng lấy từ quy ước pace trong Timer làm *tham khảo*, không phải chuẩn WCA hay mục tiêu cứng cho mọi người chơi.
+- Khi thiếu dữ liệu, nói rõ số lượt/split cần bổ sung và hướng dẫn bấm giờ hoặc dùng Smart Cube; nếu có đủ lượt nhưng tỷ lệ +2/DNF cao, đề xuất luyện giảm lỗi ngay cả khi chưa có split. Khi đủ dữ liệu, chỉ đề xuất một trọng tâm và đường dẫn tới các công cụ luyện tập hiện có.
+- Không thay đổi schema, đồng bộ, lịch sử, PB hay cách tính bảng xếp hạng.
+
+## Tiêu chí nghiệm thu
+
+1. Guest vào được Coach, xem trạng thái chưa đủ dữ liệu và có đường dẫn sang Timer.
+2. Một tập lịch sử có lượt thường, +2, DNF, lượt luyện, lượt bị xoá và các thể thức khác cho đúng số liệu; luyện riêng không làm đẹp kết quả.
+3. Dữ liệu split thiếu, sai thứ tự hoặc không nhất quán không phát sinh khuyến nghị về phase.
+4. Khi đủ dữ liệu và một phase có tỷ trọng cao hơn đáng kể so với quy ước pace, Coach giải thích số mẫu, thời gian và tỷ trọng rồi gợi ý bài luyện đúng phase.
+5. Hai ngôn ngữ VI/EN, giao diện co giãn, thao tác bàn phím; trang hoạt động không cần gọi máy chủ.
+6. Unit test, test route/giao diện, TypeScript và production build đạt; CI chạy browser E2E và các kiểm tra chung của dự án.
+
+## Tiếp theo (chưa cam kết phát hành)
+
+- Bổ sung một cách ghi split thủ công hữu dụng cho khối thường, có kiểm tra tổng thời gian và không ảnh hưởng luồng bấm giờ chuẩn.
+- Theo dõi tiến bộ theo tuần, lịch luyện và mục tiêu Sub-20/Sub-15/Sub-10 trên dữ liệu có độ tin cậy đủ cao. Đo lại sau mỗi bài luyện; không cần thêm cơ chế chấm hạng cho bản đầu.
+- Video Reconstruction: đo độ chính xác bằng video thật có ground truth độc lập, kiểm tra nhận diện nước đi và phase, giữ xuất xứ/mức tin cậy của dữ liệu; chỉ dùng kết quả trong Coach khi người dùng đã kiểm tra và dữ liệu đủ tin cậy.
+
+  **Ưu tiên kỹ thuật sau MVP:** chọn một lượt Timer 3×3 đã có scramble/time độc lập,
+  ghép video quay thật với lượt đó, chạy nhận diện biết scramble, yêu cầu xác nhận
+  màu Cross và kiểm tra từng vùng nghi ngờ, rồi bổ sung trace đã sửa vào đúng lượt
+  thay vì tạo thêm bản ghi làm sai PB/Ao5. Nhãn "ước tính" và "đã xác minh" phải
+  khác nhau; chưa xác minh thì chỉ dùng xem lại, không dùng để chẩn đoán.
+  Luồng blind hiện có thể suy ra scramble từ chính các nước nhận diện nên
+  replay về solved không chứng minh rằng nước đi thật đã được nhận đúng.
+  Dữ liệu riêng tư (video/frame) ở thiết bị; nếu thêm trường đồng bộ mới phải có
+  phiên bản tương thích, migration và test.
+
+  **Bộ đo:** dùng tập synthetic hiện có và thêm video tự nguyện có nhãn độc lập
+  (smart cube đồng bộ timestamp hoặc hai người xem kiểm tra), tách tập kiểm chứng
+  theo người chơi/thiết bị, không lấy nhãn làm đầu ra của chế độ blind. Báo cả
+  tỷ lệ thành công và từ chối, exact sequence, độ chính xác phase/case, lỗi
+  timestamp median/p95 và thời gian xử lý. Giữ việc đo synthetic tách khỏi độ
+  chính xác trên video thật; không tuyên bố chất lượng trước khi có dữ liệu.
+  Mục tiêu nghiên cứu ban đầu của tích hợp Coach: phase sai lệch median ≤150 ms,
+  p95 ≤300 ms, case đúng và trace đã được xác minh, sau đó hiệu chỉnh theo dữ liệu thật.
+- Nâng Solver có chọn lọc cho bài luyện cụ thể; Ranked/community sau khi có đủ người dùng quay lại.
+
+## Đo thành công
+
+Thử với nhóm nhỏ người chơi thật: tỷ lệ người mới hoàn thành lượt đầu tiên, tỷ lệ quay lại trong 7 ngày, tỷ lệ mở Coach rồi thực hiện bài luyện, và số người quay lại hằng tuần. Thu thập phản hồi tự nguyện; không gửi lịch sử chi tiết/video cá nhân lên dịch vụ phân tích. Mục tiêu thử nghiệm ban đầu: 10 người dùng thật sự quay lại mỗi tuần.

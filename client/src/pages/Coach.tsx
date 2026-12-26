@@ -1,0 +1,85 @@
+import { useEffect, useMemo, useState } from "react";
+import { Link } from "wouter";
+import { buttonClass } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { PageHeader, pageContainerClass, StatTile } from "@/components/ui/StudioUI";
+import { useLanguage } from "@/contexts/LanguageContext";
+import { CoachPlan, buildCoachAnalysis, COACH_PHASE_REFERENCE, COACH_MIN_TREND_SAMPLES, COACH_MIN_PHASE_SAMPLES } from "@/features/coach";
+import { CFOP_CLOUD_APPLIED_EVENT, CFOP_CLOUD_SYNC_EVENT } from "@/lib/cloudSyncSignal";
+import { formatSolveTime, readSolveHistory, SOLVE_HISTORY_TRIMMED_EVENT } from "@/lib/solveHistory";
+import { SOLVE_HISTORY_RESTORED_EVENT } from "@/lib/solveHistoryEvents";
+import { readStoredSessions } from "@/lib/solveSessions";
+
+const readData = () => ({ entries: readSolveHistory(), sessions: readStoredSessions() });
+const numberOfMs = (ms: number | null) => ms === null ? "—" : formatSolveTime(ms);
+
+/** Local, read-only coaching dashboard. Uses the same history and sync events as the timer. */
+export default function Coach() {
+  const { t, language } = useLanguage();
+  const [data, setData] = useState(readData);
+  useEffect(() => {
+    const refresh = () => setData(readData());
+    const events = [CFOP_CLOUD_APPLIED_EVENT, CFOP_CLOUD_SYNC_EVENT, SOLVE_HISTORY_RESTORED_EVENT, SOLVE_HISTORY_TRIMMED_EVENT, "storage", "focus"];
+    events.forEach(event => window.addEventListener(event, refresh));
+    return () => events.forEach(event => window.removeEventListener(event, refresh));
+  }, []);
+  const analysis = useMemo(() => buildCoachAnalysis(data.entries, data.sessions), [data]);
+  const { solveCount, validCount, meanMs, dnfCount, plusTwoCount, recentMeanMs, priorMeanMs, recentValidCount, priorValidCount, phaseSampleCount, phases } = analysis;
+  const percent = (value: number) => new Intl.NumberFormat(language, { style: "percent", maximumFractionDigits: 1 }).format(value);
+  const count = (value: number) => value.toLocaleString(language);
+  const delta = recentMeanMs !== null && priorMeanMs !== null && recentValidCount >= COACH_MIN_TREND_SAMPLES && priorValidCount >= COACH_MIN_TREND_SAMPLES ? recentMeanMs - priorMeanMs : null;
+  const trend = delta === null ? t("coach.trendLow") : Math.abs(delta) < 10 ? t("coach.trendSame")
+    : t(delta < 0 ? "coach.trendFaster" : "coach.trendSlower", { value: formatSolveTime(Math.abs(delta)) });
+  return (
+    <div className={pageContainerClass("default", "flex flex-col gap-5")}>
+      <PageHeader title={t("coach.title")} description={t("coach.subtitle")} mobileDescription className="mb-1" />
+      <p className="m-0 text-center text-sm text-muted">{t("coach.scope")}</p>
+      <div className="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <CoachPlan analysis={analysis} />
+        <Card padded className="flex min-w-0 flex-col gap-3">
+          <h2 className="text-lg font-semibold text-ink">{t("coach.summary")}</h2>
+          <div className="grid grid-cols-2 gap-3">
+            <StatTile label={t("coach.solves")} value={count(solveCount)} detail={t("coach.valid", { count: count(validCount) })} />
+            <StatTile label={t("coach.mean")} value={numberOfMs(meanMs)} detail={t("coach.meanRule")} />
+            <StatTile label={t("coach.dnf")} value={count(dnfCount)} />
+            <StatTile label={t("coach.plusTwo")} value={count(plusTwoCount)} />
+          </div>
+          <Link href="/history" className={`${buttonClass("outline")} self-start`}>{t("coach.openHistory")}</Link>
+        </Card>
+      </div>
+      <div className="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <Card padded className="flex min-w-0 flex-col gap-3">
+          <h2 className="text-lg font-semibold text-ink">{t("coach.trend")}</h2>
+          <div className="grid grid-cols-2 gap-3">
+            <StatTile label={t("coach.recent")} value={numberOfMs(recentMeanMs)} detail={t("coach.valid", { count: count(recentValidCount) })} />
+            <StatTile label={t("coach.prior")} value={numberOfMs(priorMeanMs)} detail={t("coach.valid", { count: count(priorValidCount) })} />
+          </div>
+          <p className="m-0 text-sm text-muted leading-relaxed">{trend}</p>
+        </Card>
+        <Card padded className="flex min-w-0 flex-col gap-3">
+          <h2 className="text-lg font-semibold text-ink">{t("coach.phaseTitle")}</h2>
+          <p className="m-0 text-sm leading-relaxed text-muted">{t("coach.phaseCoverage", { count: count(phaseSampleCount), valid: count(validCount) })}</p>
+          {phases.length ? (
+            <ul className="m-0 flex list-none flex-col gap-3 p-0">
+              {phases.map(phase => (
+                <li key={phase.phase} className="flex flex-col gap-1">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-sm">
+                    <strong className="text-ink">{phase.phase}</strong>
+                    <span className="tabular-nums text-ink">{numberOfMs(phase.meanMs)} · {percent(phase.share)}</span>
+                    <span className="text-xs text-muted">{t("coach.phaseRef", { value: percent(COACH_PHASE_REFERENCE[phase.phase]) })}</span>
+                  </div>
+                  <div className="h-2 overflow-hidden rounded-full bg-surface-2" aria-hidden="true">
+                    <div className="h-full rounded-full bg-primary" style={{ width: `${Math.max(0, Math.min(1, phase.share)) * 100}%` }} />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : <p className="m-0 text-sm text-muted">{t("coach.phaseNone")}</p>}
+          {phaseSampleCount > 0 && phaseSampleCount < COACH_MIN_PHASE_SAMPLES ? <p className="m-0 text-sm text-muted">{t("coach.phaseLow")}</p> : null}
+          <p className="m-0 text-xs leading-relaxed text-muted">{t("coach.phaseBaseline")}</p>
+        </Card>
+      </div>
+      <p className="m-0 text-center text-xs leading-relaxed text-muted">{t("coach.privacy")}</p>
+    </div>
+  );
+}
