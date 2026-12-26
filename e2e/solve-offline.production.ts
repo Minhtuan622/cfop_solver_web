@@ -9,16 +9,28 @@ test("PWA giải CFOP lần đầu khi offline, chưa từng mở trang giải",
     if (url.pathname.endsWith(".wasm") && url.origin !== new URL(page.url()).origin) externalWasm.push(request.url());
   });
 
-  // Context mới, chỉ mở trang chủ. Không tải hoặc chạy worker trước khi tắt mạng.
+  // Context mới, chỉ mở trang chủ. Không mở trang giải hay chạy solver trước khi tắt mạng.
   await page.goto("/");
-  await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
-  await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+  // Chờ cài xong precache và activation; trang đầu tiên có thể chưa được
+  // service worker kiểm soát (clients.claim không bắt buộc trong lifecycle PWA).
+  await expect.poll(() => page.evaluate(async () => {
+    const registration = await navigator.serviceWorker.getRegistration();
+    return registration?.active?.state ?? "not activated";
+  }), { timeout: 45_000, message: "Production service worker must activate and finish precaching" }).toBe("activated");
+  if (!(await page.evaluate(() => navigator.serviceWorker.controller !== null))) {
+    // Chỉ tải lại trang chủ một lần, vẫn chưa từng giải hoặc mở trang giải.
+    await page.reload();
+  }
+  await expect.poll(() => page.evaluate(() => navigator.serviceWorker.controller !== null), {
+    timeout: 10_000,
+    message: "The home page must be controlled after the service worker activates and a navigation occurs",
+  }).toBe(true);
   const cachedWasm = await page.evaluate(async () => {
     for (const cacheName of await caches.keys()) {
       if (!cacheName.startsWith("workbox-precache")) continue;
       const cache = await caches.open(cacheName);
       const request = (await cache.keys()).find(key => /\/assets\/solver_wasm_bg-[^/]+\.wasm$/.test(new URL(key.url).pathname));
-      if (request) return true;
+      if (request && new URL(request.url).origin === location.origin && (await cache.match(request))?.ok) return true;
     }
     return false;
   });
