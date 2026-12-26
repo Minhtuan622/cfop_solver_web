@@ -137,6 +137,9 @@ export type MilestoneRule =
   | { type: "best"; eventId: string; limitMs: number };
 
 export const EVENT_MILESTONES: Partial<Record<MilestoneKind, MilestoneRule>> = {
+  sub25: { type: "average", eventId: "333", limitMs: 25_000 },
+  sub20: { type: "average", eventId: "333", limitMs: 20_000 },
+  sub15: { type: "average", eventId: "333", limitMs: 15_000 },
   ohBasic: { type: "streak", eventId: "333oh", limitMs: 120_000, need: 5 },
   ohSpeed: { type: "average", eventId: "333oh", limitMs: 60_000 },
   bfBasic: { type: "success", eventId: "333bf", need: 3, window: 10 },

@@ -1246,6 +1246,9 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Ghi ngày bôi trơn, chỉnh lực cho từng con, kèm ghi chú và số lượt đã giải từ lần gần nhất.
 - Sổ khối đồng bộ theo tài khoản và đi kèm file sao lưu; lượt giải cũ giữ nguyên.
 
+## Lộ trình sau sub 30 (26/12)
+- Lộ trình 3×3 có thêm ba chặng 4, 5, 6 với mốc Ao5 dưới 25, 20 và 15 giây đo ở Bấm giờ: đủ PLL và OLL, cross không cần nhìn, look-ahead, chèn slot sau, XCross, keyhole và pseudoslot, Winter Variation, COLL.
+
 ## Giải CLB offline (26/12)
 
 - Trang nhóm có mục Giải CLB: chủ nhóm và quản trị viên tạo giải, chọn nội dung và thể thức (Ao5, Mo3, Bo3), thêm người thi bằng tên (không cần tài khoản).
