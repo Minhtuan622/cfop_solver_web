@@ -1,0 +1,59 @@
+name: tmp shots
+on:
+  push:
+    branches: [tmp/club-comp-shots]
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: cfop
+        ports: ["3306:3306"]
+        options: --health-cmd="mysqladmin ping -h 127.0.0.1 -proot" --health-interval=5s --health-retries=30
+    env:
+      DATABASE_URL: mysql://root:root@127.0.0.1:3306/cfop
+      WCA_EXPORT_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@1.97
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: packages/solver
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-pack@0.15.1
+      - name: Build WASM solver
+        run: node scripts/build-solver.mjs
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm licenses:gen
+      - name: Migration
+        run: |
+          if ! ls drizzle/*group_comps.sql >/dev/null 2>&1; then pnpm exec drizzle-kit generate --name group_comps; fi
+          node scripts/migrate.mjs
+      - name: Shots
+        run: |
+          mkdir -p shots
+          (pnpm dev > dev.log 2>&1 &)
+          npx wait-on -t 180000 http-get://127.0.0.1:3000 || { tail -80 dev.log; exit 1; }
+          node tmp-shots/shots.mjs > shots/report.txt 2>&1 || true
+          tail -80 dev.log > shots/dev.txt
+          cat shots/report.txt
+      - name: Commit shots
+        run: |
+          git config user.name "shots-bot"; git config user.email "shots@users.noreply.github.com"
+          git add drizzle; git add -f shots
+          git commit -m "shots" && git push origin HEAD:tmp/club-comp-shots
