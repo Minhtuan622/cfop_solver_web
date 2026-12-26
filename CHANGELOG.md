@@ -1347,3 +1347,9 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Sửa trường hợp ẩn khung chi tiết trên tablet ngang khiến không thể mở lượt giải hoặc đối chiếu video. Nếu không có khung ghim, chọn lượt mở hộp thoại riêng; khung đang hiển thị vẫn cập nhật trực tiếp.
 - Thêm nút đóng 44×44px có nhãn, hỗ trợ Escape và đưa focus về đúng dòng đã mở, kể cả khi chạm.
 - Kiểm tra điện thoại 320px, tablet dọc/ngang, bố cục máy tính tùy chỉnh, giữ nguyên dữ liệu lịch sử.
+
+## Vòng luyện có ghi nhận trong Rubik Coach (#593, 27/12)
+
+- Bắt đầu bài luyện F2L/OLL/PLL từ Coach, xác nhận thiết lập Timer và ghi 10 lượt case hợp lệ vào phiên luyện riêng; chỉ đếm bản ghi đúng nguồn, case và phiên, không tính việc chỉ mở bài. DNF không tăng tiến độ.
+- Chủ động bắt đầu đo lại 3×3 thường; hiện trung bình khi có ít nhất 5 lượt hợp lệ, so giai đoạn trước/sau khi đủ 5 lượt có mốc nhất quán cùng cách đo ở mỗi bên. Không suy diễn tác động của bài luyện hay mức thành thạo.
+- Giữ lựa chọn vòng trên thiết bị theo chủ dữ liệu, hỗ trợ tiếp tục/kết thúc; yêu cầu thiết lập chỉ dùng một lần, hủy không đổi Timer, không tự bấm giờ hoặc làm mất lượt đang giải. Không đổi dữ liệu đồng bộ, PB/Ao5 hay schema lịch sử.
