@@ -53,8 +53,6 @@ export const MAX_SOLVE_TOMBSTONES = SOLVE_TOMBSTONE_LIMIT;
 const IMPORT_LIMIT = SOLVE_HISTORY_LIMIT;
 /** Khi bộ nhớ trình duyệt đầy, chỉ giữ vết từng nước (để xem lại) ở chừng này lượt mới nhất. */
 const MOVE_TRACES_WHEN_FULL = 200;
-/** Khi bộ nhớ đầy, lượt giải còn sống quan trọng hơn vết xoá cũ: chỉ giữ chừng này vết mới nhất. */
-const TOMBSTONES_WHEN_FULL = 1_000;
 /** Phát ra khi bộ nhớ trình duyệt đầy và phải bỏ bớt lượt cũ nhất; detail là số lượt đã bỏ. */
 export const SOLVE_HISTORY_TRIMMED_EVENT = "cfop-solve-history-trimmed";
 type Imported = Partial<SolveHistoryEntry> & Record<string, unknown>;
@@ -242,20 +240,29 @@ function withoutOldMoveTimes(entries: SolveHistoryEntry[]) {
   });
 }
 
-function write(entries: SolveHistoryEntry[], limit = MAX_ENTRIES) {
-  let live = entries.filter((entry) => !entry.deletedAt).slice(0, limit);
-  let tombstones = entries
-    .filter((entry) => entry.deletedAt)
+/** Không được báo lưu thành công nếu trình duyệt từ chối ghi. */
+export class SolveHistoryStorageError extends Error {
+  constructor() {
+    super("Could not persist solve history");
+    this.name = "SolveHistoryStorageError";
+  }
+}
+
+function write(entries: SolveHistoryEntry[], limit = MAX_ENTRIES, allowTrim = false) {
+  let live = entries.filter(entry => !entry.deletedAt).slice(0, limit);
+  const tombstones = entries
+    .filter(entry => entry.deletedAt)
     .sort((left, right) => (right.deletedAt ?? 0) - (left.deletedAt ?? 0))
     .slice(0, MAX_SOLVE_TOMBSTONES);
-  if (typeof window !== "undefined" && !persist([...live, ...tombstones])) {
-    // Bộ nhớ trình duyệt đầy: bỏ vết từng nước ở các lượt cũ và bớt vết xoá cũ trước, rồi mới bỏ dần lượt cũ nhất.
-    // Lượt mới nhất luôn được giữ.
-    const before = live.length;
+  const before = live.length;
+  if (!persist([...live, ...tombstones])) {
+    // Vết xoá đã lưu phải được giữ nguyên: bỏ đi sẽ làm lượt đã xoá hồi sinh khi gộp với máy khác.
     live = withoutOldMoveTimes(live);
-    if (!persist([...live, ...tombstones])) tombstones = tombstones.slice(0, TOMBSTONES_WHEN_FULL);
-    // Tìm số lượt nhiều nhất còn ghi được (chia đôi): chỉ mất đúng phần cần, không mất cả một phần mười.
     if (!persist([...live, ...tombstones])) {
+      // Chỉ thao tác thêm/nhập được bỏ bớt lượt cũ. Sửa hoặc xoá một lượt không được làm mất lượt khác.
+      // Kiểm tra mức tối thiểu trước: nếu không vừa thì bản cũ vẫn còn nguyên, không báo thành công.
+      if (!allowTrim || live.length === 0 || !persist([live[0], ...tombstones]))
+        throw new SolveHistoryStorageError();
       let fits = 1;
       let tooMany = live.length;
       while (tooMany - fits > 1) {
@@ -264,13 +271,12 @@ function write(entries: SolveHistoryEntry[], limit = MAX_ENTRIES) {
         else tooMany = middle;
       }
       live = live.slice(0, fits);
-      persist([...live, ...tombstones]);
-    }
-    if (live.length < before) {
-      window.dispatchEvent(new CustomEvent(SOLVE_HISTORY_TRIMMED_EVENT, { detail: before - live.length }));
     }
   }
+  if (live.length < before && typeof window !== "undefined")
+    window.dispatchEvent(new CustomEvent(SOLVE_HISTORY_TRIMMED_EVENT, { detail: before - live.length }));
   notifyCfopCloudStateChanged();
+  return live;
 }
 
 export function readStoredSolveHistory(): SolveHistoryEntry[] {
@@ -299,16 +305,15 @@ export function readSolveHistory(): SolveHistoryEntry[] {
 const liveEntries = (entries: SolveHistoryEntry[]) =>
   entries.filter((entry) => !entry.deletedAt);
 export function addSolveHistory(entry: Omit<SolveHistoryEntry, "id" | "createdAt" | "penalty" | "solution" | "note" | "tags" | "phaseSplits" | "moveTimes"> & Partial<Pick<SolveHistoryEntry, "penalty" | "solution" | "moveTimes" | "note" | "tags" | "phaseSplits">>): SolveHistoryEntry {
-  const item = normalize({ ...entry, id: crypto.randomUUID(), createdAt: Date.now() }); write([item, ...readStoredSolveHistory()]); return item;
+  const item = normalize({ ...entry, id: crypto.randomUUID(), createdAt: Date.now() }); return write([item, ...readStoredSolveHistory()], MAX_ENTRIES, true)[0]!;
 }
-export function updateSolveHistory(id: string, patch: Partial<Pick<SolveHistoryEntry, "elapsedMs" | "inspectionMs" | "input" | "moves" | "penalty" | "solution" | "moveTimes" | "note" | "tags" | "phaseSplits" | "multiBlind" | "multiBlindScrambles" | "sessionId" | "cubeId">>): SolveHistoryEntry[] { const next = readStoredSolveHistory().map((entry) => entry.id === id && !entry.deletedAt ? edit(entry, patch) : entry); write(next); return liveEntries(next); }
+export function updateSolveHistory(id: string, patch: Partial<Pick<SolveHistoryEntry, "elapsedMs" | "inspectionMs" | "input" | "moves" | "penalty" | "solution" | "moveTimes" | "note" | "tags" | "phaseSplits" | "multiBlind" | "multiBlindScrambles" | "sessionId" | "cubeId">>): SolveHistoryEntry[] { const next = readStoredSolveHistory().map((entry) => entry.id === id && !entry.deletedAt ? edit(entry, patch) : entry); return write(next); }
 /** Chuyển mọi lượt giải của một phiên sang phiên khác (`undefined` = phiên Mặc định). Không xoá lượt nào. */
 export function reassignSolveSession(fromSessionId: string, toSessionId: string | undefined): SolveHistoryEntry[] {
   const next = readStoredSolveHistory().map((entry) =>
     entry.sessionId === fromSessionId ? edit(entry, { sessionId: toSessionId }) : entry,
   );
-  write(next);
-  return liveEntries(next);
+  return write(next);
 }
 /** Tối đa số tag một lượt giải giữ được (khớp tagsSchema). */
 const MAX_TAGS = 12;
@@ -326,8 +331,7 @@ export function tagSolveHistoryMany(ids: Iterable<string>, tag: string): { entri
     updated += 1;
     return edit(entry, { tags: [...entry.tags, clean] });
   });
-  if (updated) write(next);
-  return { entries: liveEntries(next), updated };
+  return { entries: updated ? write(next) : liveEntries(next), updated };
 }
 /** Đặt cùng một phạt cho nhiều lượt (mỗi lượt có thể một phạt khi hoàn tác), ghi bộ nhớ một lần. */
 export function setSolvePenalties(penalties: ReadonlyMap<string, SolvePenalty>): SolveHistoryEntry[] {
@@ -335,16 +339,14 @@ export function setSolvePenalties(penalties: ReadonlyMap<string, SolvePenalty>):
     const penalty = penalties.get(entry.id);
     return penalty && !entry.deletedAt && entry.penalty !== penalty ? edit(entry, { penalty }) : entry;
   });
-  write(next);
-  return liveEntries(next);
+  return write(next);
 }
 /** Chuyển nhiều lượt sang phiên khác trong một lần ghi (`undefined` = phiên Mặc định). */
 export function setSolveSessions(sessionIds: ReadonlyMap<string, string | undefined>): SolveHistoryEntry[] {
   const next = readStoredSolveHistory().map((entry) =>
     sessionIds.has(entry.id) && !entry.deletedAt && entry.sessionId !== sessionIds.get(entry.id) ? edit(entry, { sessionId: sessionIds.get(entry.id) }) : entry,
   );
-  write(next);
-  return liveEntries(next);
+  return write(next);
 }
 export function deleteSolveHistory(id: string): SolveHistoryEntry[] {
   return deleteSolveHistoryMany([id]);
@@ -354,8 +356,7 @@ export function deleteSolveHistoryMany(ids: Iterable<string>): SolveHistoryEntry
   const next = readStoredSolveHistory().map((entry) =>
     selected.has(entry.id) && !entry.deletedAt ? normalize({ ...entry, deletedAt: Date.now() }) : entry,
   );
-  write(next);
-  return liveEntries(next);
+  return write(next);
 }
 /**
  * Hoàn tác xoá: thêm lại các lượt vừa xoá với id mới, giữ nguyên giờ giải. Dùng id mới vì vết xoá cũ có thể đã lên mây,
@@ -364,16 +365,16 @@ export function deleteSolveHistoryMany(ids: Iterable<string>): SolveHistoryEntry
 export function restoreSolveHistory(removed: readonly SolveHistoryEntry[]): SolveHistoryEntry[] {
   const copies = removed.map(({ deletedAt: _deletedAt, ...entry }) => normalize({ ...entry, id: crypto.randomUUID() }));
   const next = [...copies, ...readStoredSolveHistory()].sort((left, right) => right.createdAt - left.createdAt);
-  write(next);
+  const saved = write(next);
   if (typeof window !== "undefined") window.dispatchEvent(new Event(SOLVE_HISTORY_RESTORED_EVENT));
-  return liveEntries(next);
+  return saved;
 }
 export function importSolveHistory(payload: unknown): SolveHistoryEntry[] {
   const raw = Array.isArray(payload) ? payload : payload && typeof payload === "object" && Array.isArray((payload as { entries?: unknown }).entries) ? (payload as { entries: unknown[] }).entries : null;
   if (!raw) throw new Error("Invalid backup");
   const seen = new Set<string>();
   const entries = raw.filter((item): item is Imported => Boolean(item) && typeof item === "object" && !Array.isArray(item)).map(normalize).filter((item) => { if (seen.has(item.id)) return false; seen.add(item.id); return true; }).sort((a, b) => b.createdAt - a.createdAt);
-  write(entries); return liveEntries(entries).slice(0, MAX_ENTRIES);
+  return write(entries, MAX_ENTRIES, true);
 }
 
 export type CstimerImportSummary = {
@@ -430,11 +431,12 @@ export function importCstimerSolveHistory(
   const all = [...merged, ...existing].sort(
     (a, b) => b.createdAt - a.createdAt,
   );
-  const truncated = Math.max(0, all.length - IMPORT_LIMIT);
-  write([...all.slice(0, IMPORT_LIMIT), ...tombstones], IMPORT_LIMIT);
+  const saved = write([...all.slice(0, IMPORT_LIMIT), ...tombstones], IMPORT_LIMIT, true);
+  const truncated = all.length - saved.length;
+  const importedIds = new Set(merged.map(entry => entry.id));
   return {
     sessions: parsed.sessions,
-    imported: merged.length,
+    imported: saved.filter(entry => importedIds.has(entry.id)).length,
     duplicates,
     skippedSessions: parsed.skippedSessions,
     invalidSolves: parsed.invalidSolves,

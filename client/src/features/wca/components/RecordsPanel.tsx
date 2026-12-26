@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { EmptyState, RefreshIndicator, SkeletonList, StatusFeedback } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
-import { competitiveEntries, readSessions } from "@/lib/solveSessions";
+import { competitiveEntries, readStoredSessions } from "@/lib/solveSessions";
 import { readSolveHistory } from "@/lib/solveHistory";
 import { useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
@@ -22,7 +22,7 @@ export function regionFromScope(scope: string, countries: ReadonlyArray<{ name: 
 /** Current WCA records of one region, every event or one, filtered by event name. */
 export function RecordsPanel({ scope = "world", eventId = "", query = "" }: { scope?: string; eventId?: string; query?: string }) {
   const { language, t } = useLanguage();
-  const [history] = useState(() => competitiveEntries(readSolveHistory(), readSessions()));
+  const [history] = useState(() => competitiveEntries(readSolveHistory(), readStoredSessions()));
   const trpc = useTRPC();
   const recordsQuery = useQuery(trpc.wca.records.queryOptions(undefined, { staleTime: 60 * 60 * 1000, retry: 1 }));
   const data = recordsQuery.data;

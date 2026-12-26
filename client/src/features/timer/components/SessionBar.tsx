@@ -18,10 +18,10 @@ import { DEFAULT_SESSION_ID, MAX_SESSION_NAME, type SolveSession } from "@/lib/s
 
 export type SessionActions = {
   onSelect: (sessionId: string) => void;
-  onCreate: (name: string) => void;
-  onRename: (sessionId: string, name: string) => void;
+  onCreate: (name: string) => boolean;
+  onRename: (sessionId: string, name: string) => boolean;
   /** Gộp mọi lượt của phiên vào phiên đích (`DEFAULT_SESSION_ID` = Mặc định) rồi xoá phiên nguồn. */
-  onMergeInto: (fromSessionId: string, targetSessionId: string) => void;
+  onMergeInto: (fromSessionId: string, targetSessionId: string) => boolean;
 };
 
 /** Chọn phiên của event đang bấm giờ, kèm hộp thoại tạo, đổi tên và gộp/xoá phiên. */
@@ -117,7 +117,7 @@ export function SessionBar({
               onSubmit={event => {
                 event.preventDefault();
                 if (!newName.trim()) return;
-                actions.onCreate(newName);
+                if (!actions.onCreate(newName)) return;
                 setNewName("");
                 setOpen(false);
               }}
@@ -140,8 +140,7 @@ export function SessionBar({
                   onSubmit={event => {
                     event.preventDefault();
                     if (!renameValue.trim()) return;
-                    actions.onRename(current.id, renameValue);
-                    setOpen(false);
+                    if (actions.onRename(current.id, renameValue)) setOpen(false);
                   }}
                 >
                   <label className="text-sm font-medium text-ink" htmlFor="session-rename">
@@ -173,8 +172,7 @@ export function SessionBar({
                       size="md"
                       type="button"
                       onClick={() => {
-                        actions.onMergeInto(current.id, mergeTarget);
-                        setOpen(false);
+                        if (actions.onMergeInto(current.id, mergeTarget)) setOpen(false);
                       }}
                     >
                       {t("timer.session.mergeAndDelete")}

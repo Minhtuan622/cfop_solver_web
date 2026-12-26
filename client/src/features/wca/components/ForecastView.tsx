@@ -6,7 +6,7 @@ import { EmptyState } from "@/components/ui/StudioFeedback";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { useTRPC } from "@/lib/trpc";
 import { readSolveHistory } from "@/lib/solveHistory";
-import { readSessions } from "@/lib/solveSessions";
+import { readStoredSessions } from "@/lib/solveSessions";
 import { useCloudStateVersion } from "@/lib/useCloudStateVersion";
 import { wcaEventName } from "@/lib/wcaEvents";
 import {
@@ -74,7 +74,7 @@ export function ForecastView({
 
   const samples = useMemo(() => {
     const entries = readSolveHistory();
-    const sessions = readSessions();
+    const sessions = readStoredSessions();
     const now = Date.now();
     return new Map(
       forecastEvents(eventIds).map((id): [string, (number | null)[]] => [

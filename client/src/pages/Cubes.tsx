@@ -10,10 +10,10 @@ import { CubeLogDialog, EditCubeDialog } from "@/features/cubes/components/CubeD
 import { CUBE_PUZZLES, readActiveCubeId, writeActiveCubeId } from "@/lib/cubes";
 import { CFOP_CLOUD_APPLIED_EVENT } from "@/lib/cloudSyncSignal";
 import { readSolveHistory } from "@/lib/solveHistory";
-import { readSessions } from "@/lib/solveSessions";
+import { readStoredSessions } from "@/lib/solveSessions";
 import { timerEventLabel } from "@/lib/timerEvents";
 
-const readData = () => ({ entries: readSolveHistory(), sessions: readSessions() });
+const readData = () => ({ entries: readSolveHistory(), sessions: readStoredSessions() });
 
 /** Sổ khối: từng con khối đang chơi, ao trên mỗi con và lịch bôi trơn, chỉnh lực. */
 export default function Cubes() {

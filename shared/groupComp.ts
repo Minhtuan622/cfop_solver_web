@@ -61,6 +61,7 @@ export function sameAttempt(a: CompAttempt | null | undefined, b: CompAttempt | 
 /**
  * Gộp các ô một người ghi vừa sửa vào bản đang lưu. `base` là giờ người đó thấy lúc bắt đầu nhập.
  * Ô họ không đổi thì giữ bản đang lưu. Ô họ đổi mà người khác cũng đã đổi khác đi thì trả null (xung đột).
+ * Giữ các ô ngoài thể thức hiện tại: khi đổi Ao5 sang Mo3/Bo3, các lượt 4–5 có thể được phục hồi khi đổi lại Ao5.
  */
 export function mergeAttempts(count: number, current: CompAttempts, base: CompAttempts, next: CompAttempts): CompAttempts | null {
   const merged: CompAttempts = [];
@@ -72,7 +73,7 @@ export function mergeAttempts(count: number, current: CompAttempts, base: CompAt
     else if (sameAttempt(stored, seen) || sameAttempt(stored, wanted)) merged.push(wanted);
     else return null;
   }
-  return merged;
+  return [...merged, ...current.slice(count)];
 }
 
 const sameName = (name: string) => name.toLocaleLowerCase("vi");

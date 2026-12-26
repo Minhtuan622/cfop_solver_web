@@ -58,6 +58,11 @@ describe("mergeBestMark", () => {
 });
 
 describe("lượt trong phiên luyện thuật toán", () => {
+  it("A09: loại lượt trong phiên luyện thiếu metadata hoặc vừa bị xoá trên thiết bị khác", () => {
+    const timer = [solve("full", 15000), solve("new-drill", 6000, { sessionId: "practice:unassigned" }), solve("prefix-drill", 5000, { sessionId: "practice:remote" }), solve("legacy-drill", 4000, { sessionId: "old-drill" })];
+    expect(computeBests(timer, noFloor, [{ id: "old-drill", kind: "practice", deletedAt: 99 }]).get("333")?.single?.ms).toBe(15000);
+  });
+
   it("không thành kỷ lục, kể cả khi kỷ lục cũ đã lưu từ lượt đó", () => {
     const timer = [
       { id: "full", createdAt: 1, elapsedMs: 15_000, penalty: "none" },

@@ -18,6 +18,16 @@ if (wasm.length !== 1) problems.push(`cần đúng 1 file solver_wasm_bg-*.wasm,
 if (worker.length === 0) problems.push("thiếu chunk solverWorker-*.js");
 if (wasm.length === 1) {
   const bytes = readFileSync(path.join(assets, wasm[0]));
+  // Workbox must actually include the binary, not just emit it in the dist.
+  // Its generated manifest lives in sw.js, and is required for the first offline solve.
+  try {
+    const serviceWorker = readFileSync(path.join(assets, "..", "sw.js"), "utf8");
+    if (!serviceWorker.includes(JSON.stringify(`assets/${wasm[0]}`))) {
+      problems.push(`${wasm[0]} thiếu trong precache manifest của sw.js`);
+    }
+  } catch {
+    problems.push("thiếu sw.js (precache bộ giải)");
+  }
   if (bytes.length < 8 || bytes.readUInt32LE(0) !== 0x6d736100) {
     problems.push(`${wasm[0]} không phải WebAssembly hợp lệ`);
   }

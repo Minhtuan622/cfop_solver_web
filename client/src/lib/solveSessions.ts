@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { practiceSessionIds } from "@shared/personalBests";
+import { isPracticeSessionId, practiceSessionIds, PRACTICE_SESSION_PREFIX, UNASSIGNED_PRACTICE_SESSION_ID } from "@shared/personalBests";
 import { readStoredJson, writeStoredValue } from "./browserStorage";
 import { notifyCfopCloudStateChanged } from "./cloudSyncSignal";
 import { normalizeTimerEventId, type TimerEventId } from "./timerEvents";
@@ -59,11 +59,12 @@ export function readSessions(): SolveSession[] {
   return readStoredSessions().filter(session => !session.deletedAt);
 }
 
-export function writeSessions(sessions: readonly SolveSession[]) {
+export function writeSessions(sessions: readonly SolveSession[]): boolean {
   const live = sessions.filter(session => !session.deletedAt).slice(0, MAX_SESSIONS);
   const tombstones = sessions.filter(session => session.deletedAt).slice(0, MAX_SESSIONS);
-  writeStoredValue(KEY, JSON.stringify([...live, ...tombstones]));
+  if (!writeStoredValue(KEY, JSON.stringify([...live, ...tombstones]))) return false;
   notifyCfopCloudStateChanged();
+  return true;
 }
 
 /** Đưa lại các phiên có trong file sao lưu mà máy này không còn; phiên đang có thì giữ tên hiện tại. */
@@ -77,24 +78,41 @@ export function sessionsForEvent(sessions: readonly SolveSession[], eventId: Tim
   return sessions.filter(session => !session.deletedAt && session.eventId === eventId);
 }
 
+export class SessionCreationError extends Error {
+  constructor(readonly reason: "limit" | "storage") {
+    super(reason === "limit" ? "Session limit reached" : "Could not save the session");
+    this.name = "SessionCreationError";
+  }
+}
+
 export function createSession(input: { name: string; eventId: TimerEventId; kind?: SolveSessionKind }): SolveSession {
-  const session = sessionSchema.parse({ id: crypto.randomUUID(), name: input.name, eventId: input.eventId, kind: input.kind ?? "normal", createdAt: Date.now() }) as SolveSession;
-  writeSessions([...readStoredSessions(), session]);
+  const stored = readStoredSessions();
+  // Không trả một ID không tồn tại (đặc biệt là phiên luyện, vì lượt luyện sẽ thành PB thường).
+  if (stored.filter(session => !session.deletedAt).length >= MAX_SESSIONS) throw new SessionCreationError("limit");
+  const kind = input.kind ?? "normal";
+  const id = `${kind === "practice" ? PRACTICE_SESSION_PREFIX : ""}${crypto.randomUUID()}`;
+  const session = sessionSchema.parse({ id, name: input.name, eventId: input.eventId, kind, createdAt: Date.now() }) as SolveSession;
+  if (!writeSessions([...stored, session])) throw new SessionCreationError("storage");
   return session;
+}
+
+/** Chỉ dùng khi đang ghi một lượt luyện. Nếu metadata vừa biến mất thì giữ dấu phân loại thay vì chuyển vào PB thường. */
+export function practiceSessionIdForSave(sessionId: string | undefined, sessions: readonly SolveSession[]): string {
+  return sessionId && isPracticeSessionId(sessionId, practiceSessionIds(sessions)) ? sessionId : UNASSIGNED_PRACTICE_SESSION_ID;
 }
 
 export function renameSession(id: string, name: string) {
   const trimmed = name.trim().slice(0, MAX_SESSION_NAME);
   if (!trimmed) return readSessions();
   const next = readStoredSessions().map(session => (session.id === id && !session.deletedAt ? { ...session, name: trimmed, updatedAt: Date.now() } : session));
-  writeSessions(next);
+  if (!writeSessions(next)) throw new SessionCreationError("storage");
   return next.filter(session => !session.deletedAt);
 }
 
 /** Xoá phiên (tombstone). Việc chuyển các lượt giải sang phiên khác do `reassignSolveSession` đảm nhiệm. */
 export function removeSession(id: string) {
   const next = readStoredSessions().map(session => (session.id === id && !session.deletedAt ? { ...session, deletedAt: Date.now() } : session));
-  writeSessions(next);
+  if (!writeSessions(next)) throw new SessionCreationError("storage");
   return next.filter(session => !session.deletedAt);
 }
 
@@ -111,7 +129,7 @@ export function filterBySession(entries: readonly SolveHistoryEntry[], sessionId
 /** Các lượt tính vào thống kê chính thức: bỏ lượt thuộc phiên luyện. */
 export function competitiveEntries(entries: readonly SolveHistoryEntry[], sessions: readonly SolveSession[]) {
   const practice = practiceSessionIds(sessions);
-  return entries.filter(entry => !entry.sessionId || !practice.has(entry.sessionId));
+  return entries.filter(entry => !isPracticeSessionId(entry.sessionId, practice));
 }
 
 /** Gộp danh sách phiên giữa hai thiết bị: theo id, tombstone thắng, còn lại lấy bản mới tạo hơn. */

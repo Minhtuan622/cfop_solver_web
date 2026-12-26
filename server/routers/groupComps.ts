@@ -141,15 +141,19 @@ export const groupCompsRouter = router({
     return { success: true } as const;
   }),
 
-  // `base` là giờ người ghi thấy lúc bắt đầu nhập. Bản web cũ không gửi thì phải tải lại, vì không biết họ đã sửa ô nào.
+  // `base` là giờ lúc bắt đầu nhập; `format` là thể thức lúc mở hộp thoại.
+  // Chỉ suy ra Ao5 cho bản web cũ gửi đủ 5 ô; ba ô không phân biệt được Mo3 với Bo3.
   // Nhập giờ tại chỗ bấm liên tục nên chỉ dùng giới hạn ghi chung, không giới hạn thêm.
   saveResult: cfopAccountProcedure
-    .input(z.object({ competitorId: id, eventId: z.string().max(8), attempts: z.array(attempt.nullable()).min(1).max(5), base: z.array(attempt.nullable()).max(5).optional() }))
+    .input(z.object({ competitorId: id, eventId: z.string().max(8), format: z.enum(COMP_FORMATS).optional(), attempts: z.array(attempt.nullable()).min(1).max(5), base: z.array(attempt.nullable()).max(5).optional() }))
     .mutation(async ({ ctx, input }) => {
       const { competitor, comp } = await requireManagedCompetitor(input.competitorId, ctx.cfopAccount.id);
       if (!input.base) throw new TRPCError({ code: "BAD_REQUEST", message: CLIENT_OUTDATED });
       const event = comp.events.find(item => item.eventId === input.eventId);
       if (!event) throw new TRPCError({ code: "BAD_REQUEST", message: EVENT_NOT_IN_COMP });
+      const format = input.format ?? (input.attempts.length === 5 && input.base.length === 5 ? "ao5" : null);
+      if (format !== event.format || input.attempts.length !== attemptCount(event.format) || input.base.length !== attemptCount(event.format))
+        throw new TRPCError({ code: "BAD_REQUEST", message: CLIENT_OUTDATED });
       const slots = (list: typeof input.attempts) => Array.from({ length: attemptCount(event.format) }, (_, index) => {
         const value = list[index] ?? null;
         return value && (value.penalty === "DNF" || value.penalty === "DNS") ? { ms: 0, penalty: value.penalty } : value;
@@ -158,9 +162,11 @@ export const groupCompsRouter = router({
         compId: comp.id,
         competitorId: competitor.id,
         eventId: event.eventId,
+        format,
         attempts: slots(input.attempts),
         base: slots(input.base),
       });
+      if (saved === "stale") throw new TRPCError({ code: "BAD_REQUEST", message: CLIENT_OUTDATED });
       if (!saved) throw new TRPCError({ code: "CONFLICT", message: RESULT_CONFLICT });
       return { success: true } as const;
     }),

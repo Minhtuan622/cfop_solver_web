@@ -109,6 +109,22 @@ describe("FmcPanel", () => {
     expect(screen.getAllByText(/Mo3: /).length).toBeGreaterThan(0);
   });
 
+  it("không kết thúc lượt hoặc ghi Mo3 nếu lưu lịch sử thất bại", () => {
+    const { onSubmit } = setup();
+    onSubmit.mockReturnValueOnce(false);
+    fireEvent.click(screen.getByLabelText(/Mo3/));
+    start();
+    type(ANSWER);
+    const submit = () => fireEvent.click(screen.getByRole("button", { name: /Nộp lời giải|Submit solution/ }));
+    submit();
+    expect(readFmcAttempt()?.notes).toBe(ANSWER);
+    expect(readFmcMo3().results).toEqual([]);
+    submit();
+    expect(onSubmit).toHaveBeenCalledTimes(2);
+    expect(readFmcAttempt()).toBeNull();
+    expect(readFmcMo3().results).toHaveLength(1);
+  });
+
   it("Mo3: bỏ ngang một lượt thì lượt đó tính DNF", () => {
     setup();
     fireEvent.click(screen.getByLabelText(/Mo3/));

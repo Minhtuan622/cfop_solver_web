@@ -111,10 +111,10 @@ Video quay thật **không commit** vào repo (repo public, video có tay và c�
 ```bash
 pnpm video:bench --self-test                                   # kiểm chính bộ chấm, không cần video
 pnpm video:bench --labels tmp/video-synthetic --predictions <thư mục kết quả> --report tmp/bench.json
-pnpm video:bench --labels scripts/video-analysis/kits/kit-v1.json --predictions <thư mục kết quả>
+pnpm video:bench --labels scripts/video-analysis/kits/kit-v1.json --predictions <thư mục kết quả> --enforce-gate
 ```
 
-Kết quả đặt ở `<thư mục>/<id>.json`; lượt thiếu kết quả tính 0 điểm. `--self-test` tạo kết quả giả từ đáp án với
+Kết quả đặt ở `<thư mục>/<id>.json`; lượt thiếu kết quả tính đúng 0 điểm (kể cả đáp án có move tự triệt tiêu); `--enforce-gate` trả mã thoát 1 nếu gate không đạt hoặc thiếu bất kỳ kết quả nào, vẫn ghi báo cáo nếu có `--report`. Mặc định CLI chỉ báo cáo để thử nghiệm. `--self-test` tạo kết quả giả từ đáp án với
 lỗi biết trước. Trên `kit-v1` (05/12/2026): bản sao đúng đạt 100%; khoảng 5% lỗi, đánh dấu hết, cho độ chính xác
 93,2% và 98,2% lỗi được đánh dấu (đạt); khoảng 15% lỗi với một nửa được đánh dấu cho 85,2% và 49,2% (không đạt).
 

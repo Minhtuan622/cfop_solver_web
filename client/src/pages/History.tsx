@@ -19,7 +19,7 @@ import { DeskLayout, type DeskPanel } from "@/components/common/DeskLayout";
 import { recordMarks } from "@/features/history/lib/recordMarks";
 import { statsScope } from "@/features/history/lib/statsScope";
 import { averagesAt, behindBest } from "@/features/history/lib/averagesAt";
-import { deleteSolveHistoryMany, tagSolveHistoryMany, setSolvePenalties, setSolveSessions, restoreSolveHistory, exportSolveHistory, exportCstimerSolveHistory, importSolveHistory, importCstimerSolveHistory, isFmcEntry, readSolveHistory, type SolveHistoryEntry, type SolvePenalty, updateSolveHistory } from "@/lib/solveHistory";
+import { deleteSolveHistoryMany, tagSolveHistoryMany, setSolvePenalties, setSolveSessions, restoreSolveHistory, exportSolveHistory, exportCstimerSolveHistory, importSolveHistory, importCstimerSolveHistory, isFmcEntry, readSolveHistory, type SolveHistoryEntry, type SolvePenalty, updateSolveHistory, SolveHistoryStorageError } from "@/lib/solveHistory";
 import { formatShortSolveTime } from "@/lib/formatShortSolveTime";
 import { EmptyState, IconButton, Switch, pageContainerClass } from "@/components/ui/StudioUI";
 import { Sheet } from "@/components/ui/Sheet";
@@ -242,14 +242,24 @@ export default function History() {
     setFilter(current => ({ ...current, ...patch }));
     setVisibleCount(HISTORY_PAGE_SIZE);
   };
+  const saveHistoryChange = (save: () => SolveHistoryEntry[]) => {
+    try {
+      setEntries(save());
+      return true;
+    } catch (error) {
+      if (!(error instanceof SolveHistoryStorageError)) throw error;
+      toast.error(t("timer.historySaveFailed"));
+      return false;
+    }
+  };
   const updatePenalty = (entry: SolveHistoryEntry, penalty: Exclude<SolvePenalty, "none">) =>
-    setEntries(
+    saveHistoryChange(() =>
       updateSolveHistory(entry.id, {
         penalty: entry.penalty === penalty ? "none" : penalty,
       })
     );
   const removeSolve = (entry: SolveHistoryEntry) => {
-    deleteWithUndo(entry, setEntries, t);
+    if (!deleteWithUndo(entry, setEntries, t)) return;
     setSelectedIds(current => new Set(Array.from(current).filter(id => id !== entry.id)));
   };
   const lastChecked = useRef<string | null>(null);
@@ -314,8 +324,8 @@ export default function History() {
       toast(t("history.bulkSession.none"));
       return;
     }
-    setEntries(setSolveSessions(new Map(Array.from(before.keys(), id => [id, target]))));
-    toastWithUndo(t, t("history.bulkSession.done", { count: before.size }), () => setEntries(setSolveSessions(before)));
+    if (!saveHistoryChange(() => setSolveSessions(new Map(Array.from(before.keys(), id => [id, target]))))) return;
+    toastWithUndo(t, t("history.bulkSession.done", { count: before.size }), () => saveHistoryChange(() => setSolveSessions(before)));
   };
   const applyBulkPenalty = (penalty: SolvePenalty) => {
     // Lượt FMC tính bằng số nước, cộng 2 giây thành cộng 2 nước vào thống kê: bỏ qua khi đặt +2.
@@ -324,8 +334,8 @@ export default function History() {
       toast(t("history.bulkPenalty.none"));
       return;
     }
-    setEntries(setSolvePenalties(new Map(Array.from(before.keys(), id => [id, penalty]))));
-    toastWithUndo(t, t("history.bulkPenalty.done", { count: before.size }), () => setEntries(setSolvePenalties(before)));
+    if (!saveHistoryChange(() => setSolvePenalties(new Map(Array.from(before.keys(), id => [id, penalty]))))) return;
+    toastWithUndo(t, t("history.bulkPenalty.done", { count: before.size }), () => saveHistoryChange(() => setSolvePenalties(before)));
   };
   const [pendingRestore, setPendingRestore] = useState<{ payload: unknown; missing: number } | null>(null);
   const restoreBackup = (payload: unknown) => {
@@ -337,8 +347,8 @@ export default function History() {
       setSelectedIds(new Set());
       setImportError("");
       setCstimerMessage("");
-    } catch {
-      setImportError(t("history.importFailed"));
+    } catch (error) {
+      setImportError(t(error instanceof SolveHistoryStorageError ? "timer.historySaveFailed" : "history.importFailed"));
     }
   };
   const onImport = async (file: File) => {
@@ -369,8 +379,8 @@ export default function History() {
           truncated: summary.truncated,
         }),
       );
-    } catch {
-      setImportError(t("history.cstimerFailed"));
+    } catch (error) {
+      setImportError(t(error instanceof SolveHistoryStorageError ? "timer.historySaveFailed" : "history.cstimerFailed"));
       setCstimerMessage("");
     }
   };
@@ -400,8 +410,8 @@ export default function History() {
             truncated: summary.truncated,
           }),
         );
-      } catch {
-        setImportError(t("history.sharedNotCstimer"));
+      } catch (error) {
+        setImportError(t(error instanceof SolveHistoryStorageError ? "timer.historySaveFailed" : "history.sharedNotCstimer"));
       }
     });
     // Runs once for the visit that arrived from the share sheet.
@@ -827,7 +837,14 @@ export default function History() {
         tags={tags}
         onClose={() => setBulkTagOpen(false)}
         onConfirm={tag => {
-          const result = tagSolveHistoryMany(selectedIds, tag);
+          let result;
+          try {
+            result = tagSolveHistoryMany(selectedIds, tag);
+          } catch (error) {
+            if (!(error instanceof SolveHistoryStorageError)) throw error;
+            toast.error(t("timer.historySaveFailed"));
+            return;
+          }
           setEntries(result.entries);
           const skipped = selectedIds.size - result.updated;
           toast(
@@ -845,9 +862,9 @@ export default function History() {
         confirmLabel={t("history.deleteSelected")}
         onConfirm={() => {
           const removed = entries.filter(entry => selectedIds.has(entry.id));
-          setEntries(deleteSolveHistoryMany(selectedIds));
+          if (!saveHistoryChange(() => deleteSolveHistoryMany(selectedIds))) return;
           if (removed.length) {
-            toastWithUndo(t, t("history.deletedToast", { count: removed.length }), () => setEntries(restoreSolveHistory(removed)));
+            toastWithUndo(t, t("history.deletedToast", { count: removed.length }), () => saveHistoryChange(() => restoreSolveHistory(removed)));
           }
           setSelectedIds(new Set());
           setBulkDeleteOpen(false);

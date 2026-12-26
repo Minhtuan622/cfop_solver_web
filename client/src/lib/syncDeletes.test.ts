@@ -1,13 +1,14 @@
 // @vitest-environment jsdom
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cloudStateInput } from "../../../server/routers/inputs";
-import { applyCfopCloudState, cloudUploadState, createCfopCloudState, mergeCfopCloudStates } from "./cloudSync";
-import { addSolveHistory, deleteSolveHistoryMany, importSolveHistory, readSolveHistory } from "./solveHistory";
+import { applyCfopCloudState, cloudUploadState, createCfopCloudState, keepTrimmedEntries, mergeCfopCloudStates } from "./cloudSync";
+import { addSolveHistory, deleteSolveHistoryMany, importSolveHistory, readSolveHistory, readStoredSolveHistory, SolveHistoryStorageError } from "./solveHistory";
 
 const overTheWire = <T,>(value: T): T => JSON.parse(JSON.stringify(value));
 
 describe("A02: xoá hàng loạt không bị thiết bị khác hồi lại", () => {
   beforeEach(() => localStorage.clear());
+  afterEach(() => vi.restoreAllMocks());
 
   it("B ngoại tuyến, A xoá 250 lượt, B kết nối lại: 0 lượt quay về", () => {
     importSolveHistory(Array.from({ length: 300 }, (_, i) => ({ id: `s${i}`, createdAt: 1_000 + i, elapsedMs: 10_000, inputKind: "scramble" })));
@@ -36,15 +37,43 @@ describe("A02: xoá hàng loạt không bị thiết bị khác hồi lại", ()
     expect(readSolveHistory().map(entry => entry.id)).toEqual([kept.id]);
   });
 
-  it("bộ nhớ đầy thì bớt vết xoá cũ trước, không bỏ lượt còn sống", () => {
+  it("không nhập một bản không đủ dung lượng bằng cách bỏ vết xoá", () => {
     const entries = Array.from({ length: 3_000 }, (_, i) => ({ id: `s${i}`, createdAt: 10_000 - i, elapsedMs: 10_000, deletedAt: i < 10 ? undefined : 20_000 - i }));
     const original = Storage.prototype.setItem;
     const full = vi.spyOn(Storage.prototype, "setItem").mockImplementation(function (this: Storage, key: string, value: string) {
       if (value.length > 100_000) throw new DOMException("full", "QuotaExceededError");
       original.call(this, key, value);
     });
-    importSolveHistory(entries);
+    expect(() => importSolveHistory(entries)).toThrow(SolveHistoryStorageError);
     full.mockRestore();
-    expect(readSolveHistory()).toHaveLength(10);
+    expect(readSolveHistory()).toHaveLength(0);
   });
+  it("quota 65k: 1.500 vết xoá đã lưu phải sống sót khi lần ghi mới bị từ chối", () => {
+    importSolveHistory(Array.from({ length: 1_500 }, (_, index) => ({
+      id: `old-${index}`, createdAt: 1_000 + index, elapsedMs: 15_000, inputKind: "scramble",
+    })));
+    const offlineDevice = overTheWire(createCfopCloudState());
+    deleteSolveHistoryMany(readSolveHistory().map(entry => entry.id));
+    const previous = localStorage.getItem("cfop-solve-history-v1");
+    const original = Storage.prototype.setItem;
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(function (this: Storage, key: string, value: string) {
+      if (key === "cfop-solve-history-v1" && value.length > 65_000)
+        throw new DOMException("full", "QuotaExceededError");
+      return original.call(this, key, value);
+    });
+    expect(() => addSolveHistory({ elapsedMs: 12_000, inspectionMs: 0, input: "R", inputKind: "scramble", moves: 1 })).toThrow(SolveHistoryStorageError);
+    expect(localStorage.getItem("cfop-solve-history-v1")).toBe(previous);
+    expect(readStoredSolveHistory().filter(entry => entry.deletedAt)).toHaveLength(1_500);
+    const cloud = overTheWire(cloudUploadState(createCfopCloudState()));
+    const merged = mergeCfopCloudStates(offlineDevice, cloud);
+    expect(merged.timer.filter(entry => !entry.deletedAt)).toEqual([]);
+    expect(merged.timer.filter(entry => entry.deletedAt)).toHaveLength(1_500);
+  });
+
+  it("bản gộp chứa tombstone vẫn thắng local còn sống khi máy đầy không áp dụng được", () => {
+    const solve = addSolveHistory({ elapsedMs: 10_000, inspectionMs: 0, input: "R", inputKind: "scramble", moves: 1 });
+    const deleted = { ...solve, deletedAt: Date.now() };
+    expect(keepTrimmedEntries([solve], [deleted])).toEqual([deleted]);
+  });
+
 });

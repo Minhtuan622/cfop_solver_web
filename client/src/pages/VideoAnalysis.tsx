@@ -40,7 +40,7 @@ import { SolveAnalysisDialog } from "@/features/timer";
 import { autoReadVideo } from "@/features/video-analysis/engine/autoRead";
 import { CAPTURE_DENIED, CAPTURE_LAGGED, CAPTURE_STALLED, captureReadVideo, captureSupported } from "@/features/video-analysis/engine/captureRead";
 import { downloadFile } from "@/lib/browserDownload";
-import { addSolveHistory, formatSolveTime, type SolveHistoryEntry } from "@/lib/solveHistory";
+import { addSolveHistory, SolveHistoryStorageError, formatSolveTime, type SolveHistoryEntry } from "@/lib/solveHistory";
 
 const EXPORT_SCHEMA = "cfop-video-session";
 const AUTO_NOT_READY = "auto-not-ready";
@@ -215,10 +215,15 @@ export default function VideoAnalysis() {
 
   const save = () => {
     if (!entry) return;
-    const stored = addSolveHistory(entry);
-    setSaved(stored);
-    setAnalysis(stored);
-    setMessage({ tone: "ok", text: t("video.saved") });
+    try {
+      const stored = addSolveHistory(entry);
+      setSaved(stored);
+      setAnalysis(stored);
+      setMessage({ tone: "ok", text: t("video.saved") });
+    } catch (error) {
+      if (!(error instanceof SolveHistoryStorageError)) throw error;
+      setMessage({ tone: "error", text: t("timer.historySaveFailed") });
+    }
   };
   const copyShareLink = async () => {
     const link = `${window.location.origin}${window.location.pathname}${encodeShareHash(session)}`;

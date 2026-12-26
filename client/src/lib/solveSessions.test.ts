@@ -1,7 +1,11 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { addSolveHistory, readSolveHistory, reassignSolveSession } from "./solveHistory";
 import {
   DEFAULT_SESSION_ID,
+  MAX_SESSIONS,
+  SessionCreationError,
+  practiceSessionIdForSave,
+  writeSessions,
   competitiveEntries,
   createSession,
   entrySessionId,
@@ -9,6 +13,7 @@ import {
   mergeSessions,
   normalizeSessions,
   readSessions,
+  readStoredSessions,
   removeSession,
   renameSession,
   sessionsForEvent,
@@ -62,6 +67,51 @@ describe("phiên bấm giờ", () => {
     solve(practice.id);
     const kept = [solve(normal.id), solve()];
     expect(competitiveEntries(readSolveHistory(), readSessions()).map(entry => entry.id).sort()).toEqual(kept.map(entry => entry.id).sort());
+  });
+
+  it("A09: tạo phiên thứ 101 bị từ chối, không trả ID không tồn tại hay làm mất phiên cũ", () => {
+    const sessions = Array.from({ length: MAX_SESSIONS }, (_, i) => ({
+      id: `normal-${i}`, name: `Phiên ${i + 1}`, eventId: "333" as const, kind: "normal" as const, createdAt: i + 1,
+    }));
+    writeSessions(sessions);
+    expect(() => createSession({ name: "Luyện OLL", eventId: "333", kind: "practice" })).toThrow(SessionCreationError);
+    expect(readSessions()).toEqual(sessions);
+    removeSession(sessions[0].id);
+    const practice = createSession({ name: "Luyện OLL", eventId: "333", kind: "practice" });
+    expect(readSessions()).toHaveLength(MAX_SESSIONS);
+    expect(practice.id).toMatch(/^practice:/);
+    expect(readSessions()).toContainEqual(practice);
+  });
+
+  it("A09: khi không ghi được phiên mới thì báo lỗi, phiên cũ không đổi", () => {
+    const first = createSession({ name: "A", eventId: "333" });
+    const original = Storage.prototype.setItem;
+    const spy = vi.spyOn(Storage.prototype, "setItem").mockImplementation(function(this: Storage, key, value) {
+      if (key === "cfop-solve-sessions-v1") throw new DOMException("full", "QuotaExceededError");
+      return original.call(this, key, value);
+    });
+    try {
+      expect(() => createSession({ name: "Luyện OLL", eventId: "333", kind: "practice" })).toThrow(SessionCreationError);
+      expect(readSessions()).toEqual([first]);
+    } finally { spy.mockRestore(); }
+  });
+
+  it("A09: ID phiên luyện vẫn không tính PB khi thiếu metadata hoặc chọn nhầm phiên thường", () => {
+    const practice = createSession({ name: "Luyện OLL", eventId: "333", kind: "practice" });
+    const normal = createSession({ name: "Thường", eventId: "333" });
+    const actual = solve(normal.id);
+    solve(practiceSessionIdForSave(practice.id, []));
+    solve(practiceSessionIdForSave(normal.id, [normal]));
+    solve(practiceSessionIdForSave(undefined, []));
+    expect(competitiveEntries(readSolveHistory(), [])).toEqual([actual]);
+  });
+
+  it("A09: phiên luyện cũ đã xoá vẫn loại lượt cũ khỏi thống kê", () => {
+    writeSessions([{ id: "legacy-drill", name: "Luyện OLL", eventId: "333", kind: "practice", createdAt: 1, deletedAt: 2 }]);
+    solve("legacy-drill");
+    const normal = solve();
+    expect(readSessions()).toEqual([]);
+    expect(competitiveEntries(readSolveHistory(), readStoredSessions())).toEqual([normal]);
   });
 
   it("bỏ dữ liệu phiên hỏng và id trùng với Mặc định", () => {
