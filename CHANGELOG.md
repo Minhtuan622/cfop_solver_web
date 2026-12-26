@@ -1245,3 +1245,6 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Bấm giờ có ô chọn khối đang cầm (điện thoại nằm trong Tùy chọn); lượt giải nhớ khối đã dùng, sửa lại được trong hộp sửa lượt.
 - Ghi ngày bôi trơn, chỉnh lực cho từng con, kèm ghi chú và số lượt đã giải từ lần gần nhất.
 - Sổ khối đồng bộ theo tài khoản và đi kèm file sao lưu; lượt giải cũ giữ nguyên.
+
+## Lộ trình sau sub 30 (26/12)
+- Lộ trình 3×3 có thêm ba chặng 4, 5, 6 với mốc Ao5 dưới 25, 20 và 15 giây đo ở Bấm giờ: đủ PLL và OLL, cross không cần nhìn, look-ahead, chèn slot sau, XCross, keyhole và pseudoslot, Winter Variation, COLL.

@@ -41,7 +41,7 @@ describe("lộ trình học", () => {
   });
 
   it("công thức tầng 3 chỉ chạm tầng trên (các tầng dưới còn nguyên)", () => {
-    for (const lesson of LESSONS.filter(item => item.id === "s2-oll" || item.id === "s2-pll" || item.id.startsWith("s1-top"))) {
+    for (const lesson of LESSONS.filter(item => item.id === "s2-oll" || item.id === "s2-pll" || item.id === "s4-pll" || item.id === "s6-coll" || item.id.startsWith("s1-top"))) {
       for (const alg of lesson.algs ?? []) {
         expect(lowerLayersIntact(before(alg.alg)), `${lesson.id} ${alg.name}`).toBe(true);
       }
@@ -79,6 +79,28 @@ describe("lộ trình học", () => {
     expect([right[19], right[7]]).toEqual(["F", "R"]);
     const left = before(algOf("s1-middle", "Left").alg);
     expect([left[19], left[7]]).toEqual(["F", "L"]);
+  });
+
+  it("công thức sau sub 30 đúng như mô tả", () => {
+    // Chèn slot sau: chỉ slot sau tương ứng bị đụng tới, hai slot trước và cross còn nguyên.
+    const slot = { backRight: [35, 17, 51, 14, 48], backLeft: [33, 53, 42, 50, 39] };
+    for (const [name, mine, other] of [["Back right", slot.backRight, slot.backLeft], ["Back left", slot.backLeft, slot.backRight]] as const) {
+      const state = before(algOf("s5-backslots", name).alg);
+      expect(mine.some(index => state[index] !== SOLVED_FAST_STATE[index])).toBe(true);
+      expect(other.every(index => state[index] === SOLVED_FAST_STATE[index])).toBe(true);
+    }
+    // COLL: cạnh tầng cuối đã vàng sẵn và hình vàng của hai trường hợp H giống nhau.
+    const [h1, h2] = ["COLL H (1)", "COLL H (2)"].map(name => before(algOf("s6-coll", name).alg));
+    for (const state of [h1!, h2!]) expect(upSet(state, [1, 3, 5, 7])).toEqual([1, 3, 5, 7]);
+    expect(upSet(h1!, [0, 2, 6, 8])).toEqual(upSet(h2!, [0, 2, 6, 8]));
+    expect(h1).not.toBe(h2);
+    // Winter Variation: chèn kiểu thường thì F2L xong, cạnh vàng đủ nhưng còn góc chưa vàng.
+    for (const name of ["WV 1", "WV 2"]) {
+      const inserted = applyFastMoves(before(algOf("s6-wv", name).alg), "R U' R'");
+      expect(upSet(inserted, [1, 3, 5, 7])).toEqual([1, 3, 5, 7]);
+      expect(upSet(inserted, [0, 2, 6, 8]).length).toBeLessThan(4);
+      expect([29, 26, 15, 23, 12].every(index => inserted[index] === SOLVED_FAST_STATE[index])).toBe(true);
+    }
   });
 
   it("H-perm đổi trước-sau, Z-perm đổi hai cặp kề nhau", () => {

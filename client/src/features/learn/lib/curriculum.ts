@@ -1,5 +1,5 @@
 /**
- * Lộ trình học Rubik 3×3 từ con số 0: bốn chặng, mỗi chặng có các bài ngắn.
+ * Lộ trình học Rubik 3×3 từ con số 0 tới sub 15: bảy chặng, mỗi chặng có các bài ngắn.
  * Chữ của bài nằm trong `lib/i18n/learn.ts` (khoá `learn.<id bài>.title|summary|step1..N`).
  */
 
@@ -18,7 +18,7 @@ import {
   SQUARE_ONE_LESSONS,
 } from "./curriculumEvents";
 
-export type StageId = 0 | 1 | 2 | 3;
+export type StageId = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
 /** Event có lộ trình riêng: 3×3 (mặc định), các khối NxN, OH, BLD, MBLD, FMC và các puzzle khác. Mã theo event WCA. */
 export type TrackId =
@@ -37,6 +37,9 @@ export type MilestoneKind =
   | "layerByLayer"
   | "transition"
   | "cfop"
+  | "sub25"
+  | "sub20"
+  | "sub15"
   | "lessons"
   | "twoBasic"
   | "twoSpeed"
@@ -90,6 +93,9 @@ export const STAGES: readonly LearnStage[] = [
   { id: 1, milestone: "layerByLayer" },
   { id: 2, milestone: "transition" },
   { id: 3, milestone: "cfop" },
+  { id: 4, milestone: "sub25" },
+  { id: 5, milestone: "sub20" },
+  { id: 6, milestone: "sub15" },
 ];
 
 const SOLVE_TAB: LessonAction = { href: "/learn/solve", labelKey: "learn.action.solve" };
@@ -249,6 +255,60 @@ export const LESSONS: readonly LearnLesson[] = [
   { id: "s3-oll", stage: 3, steps: 3, action: reviewPath("oll") },
   { id: "s3-pll", stage: 3, steps: 3, action: reviewPath("pll") },
   { id: "s3-advanced", stage: 3, steps: 3, action: REVIEW },
+
+  // Chặng 4: xuống dưới 25 giây
+  {
+    id: "s4-pll",
+    stage: 4,
+    steps: 3,
+    algs: [
+      { name: "T-perm", alg: "R U R' U' R' F R2 U' R' U' R U R' F'", noteKey: "learn.alg.tPerm" },
+      { name: "J-perm (b)", alg: "R U R' F' R U R' U' R' F R2 U' R'", noteKey: "learn.alg.jbPerm" },
+    ],
+    action: reviewPath("pll"),
+  },
+  { id: "s4-cross", stage: 4, steps: 3, action: TIMER },
+  { id: "s4-flow", stage: 4, steps: 3, action: TIMER },
+
+  // Chặng 5: xuống dưới 20 giây
+  { id: "s5-lookahead", stage: 5, steps: 4, action: TIMER },
+  {
+    id: "s5-backslots",
+    stage: 5,
+    steps: 3,
+    algs: [
+      { name: "Back right", alg: "R' U' R", noteKey: "learn.alg.backRight" },
+      { name: "Back left", alg: "L U L'", noteKey: "learn.alg.backLeft" },
+    ],
+    action: PLAY,
+  },
+  { id: "s5-oll", stage: 5, steps: 3, action: reviewPath("oll") },
+  { id: "s5-review", stage: 5, steps: 4, action: TIMER },
+
+  // Chặng 6: xuống dưới 15 giây
+  { id: "s6-inspect", stage: 6, steps: 3, action: TIMER },
+  { id: "s6-xcross", stage: 6, steps: 3, action: SOLVE_TAB },
+  { id: "s6-slots", stage: 6, steps: 3, action: PLAY },
+  {
+    id: "s6-wv",
+    stage: 6,
+    steps: 3,
+    algs: [
+      { name: "WV 1", alg: "L' U2 R U R' U2 L", noteKey: "learn.alg.wv" },
+      { name: "WV 2", alg: "R U' R' U' R U R' U R U2 R'", noteKey: "learn.alg.wv" },
+    ],
+    action: REVIEW,
+  },
+  {
+    id: "s6-coll",
+    stage: 6,
+    steps: 3,
+    algs: [
+      { name: "COLL H (1)", alg: "R U R' U R U' R' U R U2 R'", noteKey: "learn.alg.collH" },
+      { name: "COLL H (2)", alg: "R U R' U R U L' U R' U' L", noteKey: "learn.alg.collH" },
+    ],
+    action: REVIEW,
+  },
 ];
 
 // Lộ trình 2×2: chỉ có góc, giữ một góc làm mốc nên chỉ cần R, U, F.
