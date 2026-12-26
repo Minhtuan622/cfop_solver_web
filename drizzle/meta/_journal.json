@@ -442,6 +442,13 @@
       "when": 1798218866917,
       "tag": "0062_cubing_awards",
       "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "5",
+      "when": 1798251237061,
+      "tag": "0063_cubing_award_nominees_2026",
+      "breakpoints": true
     }
   ]
 }

@@ -1222,3 +1222,6 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Khi thêm đề cử, quản trị viên có sẵn gợi ý từ số liệu WCA, bấm một cái là điền xong tên, lý do và đường dẫn hồ sơ WCA.
 - Số liệu được tính trong lúc nhập bản export WCA; bản đang lưu được nhập lại một lần để có mục này.
 - Sửa ô Phá nhiều kỷ lục: trước đó đếm cả những lượt không phải kỷ lục.
+
+## Đề cử Cubing Awards 2026 (#570, 26/12)
+- Mục Bình chọn của Cubing Awards có sẵn đề cử năm 2026 cho các hạng mục (riêng Pyraminx của năm còn trống); bầu từ 1/1 tới 15/1/2027.
