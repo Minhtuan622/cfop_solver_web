@@ -7,9 +7,12 @@ vi.mock("./db", async importOriginal => {
 });
 
 import { appRouter } from "./routers";
+import { queueNotification } from "./services/notifications";
 import * as db from "./db";
-import { closeFinishedAwardYears, improvements, resetClosedAwardYears, topScorers } from "./services/awards";
+import { closeFinishedAwardYears, improvements, resetClosedAwardYears, topScorers, voterBadges } from "./services/awards";
 import { awardYear, currentAwardYear, finishedAwardYears, votingOpen, votingOpensAt } from "../shared/awards";
+
+vi.mock("./services/notifications", async importOriginal => ({ ...(await importOriginal<typeof import("./services/notifications")>()), queueNotification: vi.fn() }));
 
 const mocked = vi.mocked(db);
 /** 3/1/2027 12:00 giờ Việt Nam: đang bầu chọn mùa 2026. */
@@ -23,7 +26,7 @@ function caller(accountId: number | null) {
   } as unknown as TrpcContext);
 }
 
-const old = { createdAt: new Date("2026-01-01T00:00:00Z"), lockedAt: null, activityVisibility: "everyone" };
+const old = { createdAt: new Date("2026-01-01T00:00:00Z"), lockedAt: null, activityVisibility: "everyone", wcaVerifiedAt: null };
 const nominee = { id: 7, year: 2026, category: "cuber", name: "An", note: "", url: "", createdAt: new Date() };
 
 beforeEach(() => {
@@ -43,6 +46,11 @@ beforeEach(() => {
   mocked.awardPeople.mockResolvedValue(new Map());
   mocked.listAwardNominees.mockResolvedValue([]);
   mocked.accountAwardVotes.mockResolvedValue([]);
+  mocked.accountAwards.mockResolvedValue([]);
+  mocked.accountVoteHistory.mockResolvedValue([]);
+  mocked.hasLinkedSignIn.mockResolvedValue(true);
+  mocked.accountDailyDays.mockResolvedValue(0);
+  mocked.listAwardWinners.mockResolvedValue([]);
 });
 
 describe("mùa giải Cubing Awards", () => {
@@ -90,7 +98,49 @@ describe("mùa giải Cubing Awards", () => {
   });
 });
 
+describe("phần thưởng", () => {
+  const after = Date.parse("2027-01-20T00:00:00Z");
+
+  it("báo mỗi người thắng một lần, chỉ khi chính lần này chốt được", async () => {
+    mocked.fastestDailySingles.mockResolvedValue([{ accountId: 4, eventId: "333", value: 8_000 }, { accountId: 4, eventId: "222", value: 2_000 }]);
+    mocked.saveAwardSeason.mockResolvedValue(true);
+    await closeFinishedAwardYears(after);
+    expect(queueNotification).toHaveBeenCalledTimes(1);
+    expect(queueNotification).toHaveBeenCalledWith({ kind: "award", actorId: 4, recipients: [4], refId: 2026, snippet: "Cubing Awards 2026" });
+
+    vi.mocked(queueNotification).mockClear();
+    resetClosedAwardYears();
+    mocked.saveAwardSeason.mockResolvedValue(false);
+    await closeFinishedAwardYears(after);
+    expect(queueNotification).not.toHaveBeenCalled();
+  });
+
+  it("huy hiệu người bầu chỉ tính mùa đã chốt, bầu trúng phải đúng hạng mục", () => {
+    const votes = [{ year: 2026, category: "cuber", name: "An" }, { year: 2026, category: "creator", name: "Bình" }, { year: 2027, category: "cuber", name: "An" }];
+    expect(voterBadges(votes, [{ year: 2026, category: "cuber", name: "An" }], new Set([2026]))).toEqual([
+      { year: 2026, category: "oracle" },
+      { year: 2026, category: "voter" },
+    ]);
+    expect(voterBadges(votes, [{ year: 2026, category: "moment", name: "An" }], new Set([2026]))).toEqual([{ year: 2026, category: "voter" }]);
+    expect(voterBadges(votes, [], new Set())).toEqual([]);
+  });
+});
+
 describe("awards router", () => {
+  it("phải liên kết đăng nhập, WCA hoặc đủ ngày Thử thách ngày mới bỏ phiếu được", async () => {
+    mocked.hasLinkedSignIn.mockResolvedValue(false);
+    mocked.accountDailyDays.mockResolvedValue(2);
+    await expect(caller(1).awards.vote({ category: "cuber", nomineeId: 7 })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    expect((await caller(1).awards.current()).canVote).toBe("unverified");
+    expect(mocked.saveAwardVote).not.toHaveBeenCalled();
+    mocked.accountDailyDays.mockResolvedValue(3);
+    await caller(1).awards.vote({ category: "cuber", nomineeId: 7 });
+    mocked.accountDailyDays.mockResolvedValue(0);
+    mocked.awardAccount.mockResolvedValue({ ...old, wcaVerifiedAt: new Date("2026-06-01T00:00:00Z") });
+    await caller(1).awards.vote({ category: "cuber", nomineeId: 7 });
+    expect(mocked.saveAwardVote).toHaveBeenCalledTimes(2);
+  });
+
   it("ghi phiếu cho mùa đang bầu", async () => {
     await caller(1).awards.vote({ category: "cuber", nomineeId: 7 });
     expect(mocked.saveAwardVote).toHaveBeenCalledWith({ year: 2026, category: "cuber", voterId: 1, nomineeId: 7 });

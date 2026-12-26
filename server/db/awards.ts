@@ -1,5 +1,6 @@
 import { and, asc, count, desc, eq, gte, inArray, isNull, lt, lte, ne, or, sql } from "drizzle-orm";
 import {
+  cfopAccountIdentities,
   cfopAccounts,
   cfopAwardNominees,
   cfopAwardSeasons,
@@ -176,11 +177,43 @@ export async function awardPeople(accountIds: readonly number[]) {
 export async function awardAccount(accountId: number) {
   const db = await requireDb();
   const [row] = await db
-    .select({ createdAt: cfopAccounts.createdAt, lockedAt: cfopAccounts.lockedAt, activityVisibility: cfopAccounts.activityVisibility })
+    .select({
+      createdAt: cfopAccounts.createdAt,
+      lockedAt: cfopAccounts.lockedAt,
+      activityVisibility: cfopAccounts.activityVisibility,
+      wcaVerifiedAt: cfopAccounts.wcaVerifiedAt,
+    })
     .from(cfopAccounts)
     .where(eq(cfopAccounts.id, accountId))
     .limit(1);
   return row ?? null;
+}
+
+/** Tài khoản đã liên kết đăng nhập Google hoặc Facebook chưa. */
+export async function hasLinkedSignIn(accountId: number) {
+  const db = await requireDb();
+  const rows = await db.select({ id: cfopAccountIdentities.id }).from(cfopAccountIdentities).where(eq(cfopAccountIdentities.accountId, accountId)).limit(1);
+  return rows.length > 0;
+}
+
+/** Số ngày một người có chơi Thử thách ngày, tính từ trước tới nay. */
+export async function accountDailyDays(accountId: number) {
+  const db = await requireDb();
+  const [row] = await db
+    .select({ value: sql<number>`count(distinct ${cfopDailyResults.dateKey})` })
+    .from(cfopDailyResults)
+    .where(eq(cfopDailyResults.accountId, accountId));
+  return Number(row?.value ?? 0);
+}
+
+/** Mọi phiếu một người đã bầu, kèm tên đề cử, để biết năm nào có đi bầu và có bầu trúng không. */
+export async function accountVoteHistory(accountId: number) {
+  const db = await requireDb();
+  return db
+    .select({ year: cfopAwardVotes.year, category: cfopAwardVotes.category, name: cfopAwardNominees.name })
+    .from(cfopAwardVotes)
+    .innerJoin(cfopAwardNominees, eq(cfopAwardNominees.id, cfopAwardVotes.nomineeId))
+    .where(eq(cfopAwardVotes.voterId, accountId));
 }
 
 export async function listAwardNominees(year: number) {
@@ -249,7 +282,10 @@ export async function closedAwardSeasons() {
 
 export type AwardWinnerInput = { category: AwardCategory; accountId?: number | null; name?: string | null; value: number; postId?: number | null };
 
-/** Ghi kết quả một năm. Tiến trình khác đã chốt trước (trùng khoá năm) thì giữ nguyên bản đó. */
+/**
+ * Ghi kết quả một năm. Tiến trình khác đã chốt trước (trùng khoá năm) thì giữ nguyên bản đó.
+ * Trả về true khi chính lần này ghi được, để chỉ báo người thắng một lần.
+ */
 export async function saveAwardSeason(year: number, winners: readonly AwardWinnerInput[]) {
   const db = await requireDb();
   try {
@@ -260,10 +296,12 @@ export async function saveAwardSeason(year: number, winners: readonly AwardWinne
           winners.map(winner => ({ year, category: winner.category, accountId: winner.accountId ?? null, name: winner.name ?? null, value: winner.value, postId: winner.postId ?? null }))
         );
     });
+    return true;
   } catch (error) {
     const code = (error as { code?: string }).code;
     const cause = (error as { cause?: { code?: string } }).cause;
     if (code !== "ER_DUP_ENTRY" && cause?.code !== "ER_DUP_ENTRY") throw error;
+    return false;
   }
 }
 

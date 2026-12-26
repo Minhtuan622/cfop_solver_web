@@ -43,8 +43,8 @@ export type DevicePushSender = (device: PushDevice, message: PushMessage) => Pro
  * trước đó chưa có thông báo chưa đọc cùng loại (nhiều lượt thích liền nhau chỉ đẩy một lần).
  */
 export async function deliverNotification(event: NotifyEvent, send: DevicePushSender | null, now = Date.now()) {
-  // Nhắc giờ tập gửi cả người hẹn buổi đó; mọi loại khác không báo cho chính người làm.
-  const candidates = [...new Set(event.recipients)].filter(id => event.kind === "event_reminder" || id !== event.actorId);
+  // Nhắc giờ tập gửi cả người hẹn buổi đó, giải thưởng thì người nhận là chính họ; mọi loại khác không báo cho chính người làm.
+  const candidates = [...new Set(event.recipients)].filter(id => event.kind === "event_reminder" || event.kind === "award" || id !== event.actorId);
   if (candidates.length === 0) return { stored: [], pushed: 0 };
   const toggle = toggleOf(event.kind);
   const [disabled, blocked] = await Promise.all([disabledTogglesFor(candidates), blockedAmong(event.actorId, candidates)]);

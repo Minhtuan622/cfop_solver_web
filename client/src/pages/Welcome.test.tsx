@@ -12,6 +12,7 @@ const dailyEvents: { mine: object | null }[] = [];
 vi.mock("@/lib/trpc", () => ({
   useTRPC: () => ({
     cfopAccount: { me: { queryOptions: () => ({ queryKey: ["me"], queryFn: async () => null }) } },
+    awards: { forAccount: { queryOptions: () => ({ queryKey: ["awards"], queryFn: async () => [], enabled: false }) } },
     daily: { today: { queryOptions: () => ({ queryKey: ["daily"], queryFn: async () => ({ events: dailyEvents }) }) } },
   }),
 }));
