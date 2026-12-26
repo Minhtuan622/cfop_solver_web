@@ -1,3 +1,44 @@
-lượt vừa giải ghi khối: weilong1
-may-tinh: tràn ngang 0px
-dien-thoai: tràn ngang 0px
+[WebServer] ◇ injected env (0) from .env
+[WebServer] ◇ injected env (0) from .env.local
+[WebServer] [trpc] hidden error detail in "alerts.feed": Error: Database is unavailable
+[WebServer]     at requireDb (/home/runner/work/cfop_solver_web/cfop_solver_web/server/db/core.ts:37:18)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+[WebServer]     at async listAlertEvents (/home/runner/work/cfop_solver_web/cfop_solver_web/server/db/alerts.ts:33:14)
+[WebServer] [trpc] hidden error detail in "alerts.feed": Error: Database is unavailable
+[WebServer]     at requireDb (/home/runner/work/cfop_solver_web/cfop_solver_web/server/db/core.ts:37:18)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+[WebServer]     at async listAlertEvents (/home/runner/work/cfop_solver_web/cfop_solver_web/server/db/alerts.ts:33:14)
+[WebServer] [trpc] hidden error detail in "alerts.feed": Error: Database is unavailable
+[WebServer]     at requireDb (/home/runner/work/cfop_solver_web/cfop_solver_web/server/db/core.ts:37:18)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+[WebServer]     at async listAlertEvents (/home/runner/work/cfop_solver_web/cfop_solver_web/server/db/alerts.ts:33:14)
+[WebServer] [trpc] hidden error detail in "alerts.feed": Error: Database is unavailable
+[WebServer]     at requireDb (/home/runner/work/cfop_solver_web/cfop_solver_web/server/db/core.ts:37:18)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+[WebServer]     at async listAlertEvents (/home/runner/work/cfop_solver_web/cfop_solver_web/server/db/alerts.ts:33:14)
+[WebServer] [trpc] hidden error detail in "alerts.feed": Error: Database is unavailable
+[WebServer]     at requireDb (/home/runner/work/cfop_solver_web/cfop_solver_web/server/db/core.ts:37:18)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+[WebServer]     at async listAlertEvents (/home/runner/work/cfop_solver_web/cfop_solver_web/server/db/alerts.ts:33:14)
+
+Running 1 test using 1 worker
+
+[WebServer] [WcaAlerts] Sweep failed: Error: Database is unavailable
+[WebServer]     at requireDb (/home/runner/work/cfop_solver_web/cfop_solver_web/server/db/core.ts:37:18)
+[WebServer]     at async countAlertEvents (/home/runner/work/cfop_solver_web/cfop_solver_web/server/db/alerts.ts:21:14)
+[WebServer]     at async runAlertDetection (/home/runner/work/cfop_solver_web/cfop_solver_web/server/services/wcaAlerts.ts:203:19)
+[WebServer] [trpc] hidden error detail in "alerts.feed": Error: Database is unavailable
+[WebServer]     at requireDb (/home/runner/work/cfop_solver_web/cfop_solver_web/server/db/core.ts:37:18)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+[WebServer]     at async listAlertEvents (/home/runner/work/cfop_solver_web/cfop_solver_web/server/db/alerts.ts:33:14)
+[WebServer] [trpc] hidden error detail in "alerts.feed": Error: Database is unavailable
+[WebServer]     at requireDb (/home/runner/work/cfop_solver_web/cfop_solver_web/server/db/core.ts:37:18)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+[WebServer]     at async listAlertEvents (/home/runner/work/cfop_solver_web/cfop_solver_web/server/db/alerts.ts:33:14)
+[WebServer] [trpc] hidden error detail in "alerts.feed": Error: Database is unavailable
+[WebServer]     at requireDb (/home/runner/work/cfop_solver_web/cfop_solver_web/server/db/core.ts:37:18)
+[WebServer]     at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+[WebServer]     at async listAlertEvents (/home/runner/work/cfop_solver_web/cfop_solver_web/server/db/alerts.ts:33:14)
+  ✓  1 e2e/cubes.spec.ts:3:1 › thêm khối ở Sổ khối, giải ở Bấm giờ thì lượt tính cho khối đó (6.4s)
+
+  1 passed (24.1s)
