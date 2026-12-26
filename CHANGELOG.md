@@ -1258,6 +1258,11 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Nhập giờ tại chỗ (gõ liền số, chọn +2, DNF, DNS), web tự tính trung bình và xếp hạng theo luật WCA; người xem thấy thứ hạng tự cập nhật.
 - Giải ghi rõ là không chính thức, không tính vào WCA.
 
+## Cài đặt local và dự đoán Ao5 (26/12)
+
+- Database local chuyển sang MySQL 8.4 nên cài mới chạy hết migration; volume MariaDB cũ được giữ nguyên, có hướng dẫn chuyển dữ liệu.
+- Tab Dự đoán nói rõ khả năng có average khi hay DNF, số lượt không DNF trong mẫu và cảnh báo khi độ tin cậy thấp.
+
 ## Đồng bộ app điện thoại, ảnh chat, quyền riêng tư (26/12, PR #579)
 
 - App Android/iOS đồng bộ được lịch sử giải dài (trước đây bản nén bị chặn).

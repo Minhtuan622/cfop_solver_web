@@ -80,7 +80,12 @@ export type Forecast = {
   singlePb: number | null;
   averagePb: number | null;
   typicalSingle: number | null;
+  /** Trung vị của riêng những lần thi thử có average; đọc kèm validAverage. */
   typicalAverage: number | null;
+  /** Xác suất có được average; null khi thể thức không tính average. */
+  validAverage: number | null;
+  /** Số lượt không DNF trong mẫu. */
+  validSample: number;
   /** null khi không có psych sheet để so. */
   rank: { high: number; mid: number; low: number; total: number } | null;
 };
@@ -216,8 +221,18 @@ export function simulateForecast(input: ForecastInput): Forecast | null {
       pbAverage === null || !hasAverage ? null : averageBeaten / ITERATIONS,
     typicalSingle: finite(quantile(singles, 0.5)),
     typicalAverage: finite(quantile(averages, 0.5)),
+    validAverage: hasAverage ? averages.length / ITERATIONS : null,
+    validSample: sample.filter(value => value !== null).length,
     rank,
   };
+}
+
+/** Mẫu quá ít lượt tính được, hoặc hơn 30% là DNF. Trượt cutoff không tính. */
+export function lowConfidence(forecast: Forecast, sampleSize: number): boolean {
+  return (
+    forecast.validSample < FORECAST_MIN_SOLVES ||
+    forecast.validSample < sampleSize * 0.7
+  );
 }
 
 /** Không bao giờ ghi 0% hay 100%: ước tính thì không chắc tuyệt đối. */

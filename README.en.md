@@ -73,7 +73,7 @@ Features that **require** DATABASE_URL:
 
 ## Quick start locally
 
-Requires Node.js 22+, pnpm **10.34.5**, Docker Desktop, Git and **Rust** (stable, via [rustup](https://rustup.rs)) with the WebAssembly target and `wasm-pack`. Local database uses MariaDB via Docker Compose — no need to install MySQL/MariaDB directly on macOS or Windows.
+Requires Node.js 22+, pnpm **10.34.5**, Docker Desktop, Git and **Rust** (stable, via [rustup](https://rustup.rs)) with the WebAssembly target and `wasm-pack`. Local database uses MySQL 8.4 via Docker Compose — no need to install MySQL directly on macOS or Windows.
 
 ```bash
 rustup target add wasm32-unknown-unknown
@@ -94,15 +94,17 @@ pnpm dev
 
 `pnpm build:solver` compiles the Rust solver in [`packages/solver`](packages/solver) to `packages/solver/solver-wasm/pkg` (glue JS, `.wasm`, TypeScript types). That folder is **not committed**; re-run the command after changing Rust code. `pnpm check`, `pnpm test`, `pnpm dev` and `pnpm build` all need it (`pnpm dev` and `pnpm build` build it themselves when it is missing and `wasm-pack` is installed).
 
-`pnpm db:setup` starts MariaDB at `127.0.0.1:3307`, creates/updates `.env.local` and applies Drizzle migrations. Start Docker Desktop first. Then open `http://localhost:3000`.
+`pnpm db:setup` starts MySQL at `127.0.0.1:3307`, creates/updates `.env.local` and applies Drizzle migrations. Start Docker Desktop first. Then open `http://localhost:3000`.
 
 Common local database commands:
 
 ```bash
 pnpm db:stop   # stop container, keep data
-pnpm db:logs   # view MariaDB logs
+pnpm db:logs   # view MySQL logs
 pnpm db:reset  # delete volume and recreate database
 ```
+
+Had a local database on MariaDB before? Section 6 of the [development guide](docs/development/project-guide.md) explains how to move its data.
 
 Account, cloud sync, Rooms and WCA flows require `DATABASE_URL`. WCA OAuth, Web Push (VAPID), password-reset email, switching the WCA export import off (`WCA_EXPORT_DISABLED`) and the list of countries whose official scrambles are kept (`WCA_SCRAMBLES_COUNTRIES`, default `VN`) are optional; see [.env.example](.env.example) and section 5.6 of the [development guide](docs/development/project-guide.md) for the full table.
 
