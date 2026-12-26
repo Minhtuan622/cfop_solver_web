@@ -829,3 +829,39 @@ export const cfopAwardWinners = mysqlTable("cfop_award_winners", {
   index("cfop_award_winners_year_idx").on(table.year),
   index("cfop_award_winners_account_idx").on(table.accountId),
 ]);
+
+/** Giải có người đoán podium. Tạo khi có dự đoán đầu tiên; `settledAt` có giá trị khi đã chấm xong hoặc bỏ chấm. */
+export const cfopPodiumContests = mysqlTable("cfop_podium_contests", {
+  id: int("id").autoincrement().primaryKey(),
+  competitionId: varchar("competitionId", { length: 40 }).notNull().unique(),
+  name: varchar("name", { length: 120 }).notNull(),
+  startDate: varchar("startDate", { length: 10 }).notNull(),
+  endDate: varchar("endDate", { length: 10 }).notNull(),
+  // Mốc (ms) khoá dự đoán.
+  lockAt: bigint("lockAt", { mode: "number" }).notNull(),
+  settledAt: bigint("settledAt", { mode: "number" }),
+}, (table) => [index("cfop_podium_contests_open_idx").on(table.settledAt, table.lockAt)]);
+
+/** Dự đoán của một người cho một nội dung. `points` để trống tới khi nội dung đó được chấm. */
+export const cfopPodiumPicks = mysqlTable("cfop_podium_picks", {
+  contestId: int("contestId").notNull().references(() => cfopPodiumContests.id, { onDelete: "cascade" }),
+  eventId: varchar("eventId", { length: 8 }).notNull(),
+  accountId: int("accountId").notNull().references(() => cfopAccounts.id, { onDelete: "cascade" }),
+  // JSON [{name, wcaId}] theo thứ tự hạng 1, 2, 3.
+  picks: varchar("picks", { length: 600 }).notNull(),
+  points: int("points"),
+  perfect: boolean("perfect").default(false).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+}, (table) => [
+  primaryKey({ columns: [table.contestId, table.eventId, table.accountId], name: "cfop_podium_picks_pk" }),
+  index("cfop_podium_picks_account_idx").on(table.accountId),
+]);
+
+/** Podium thật của một nội dung, lấy từ WCA Live hoặc kết quả chính thức. */
+export const cfopPodiumResults = mysqlTable("cfop_podium_results", {
+  contestId: int("contestId").notNull().references(() => cfopPodiumContests.id, { onDelete: "cascade" }),
+  eventId: varchar("eventId", { length: 8 }).notNull(),
+  // JSON [{name, wcaId, position}].
+  podium: varchar("podium", { length: 900 }).notNull(),
+  scoredAt: bigint("scoredAt", { mode: "number" }).notNull(),
+}, (table) => [primaryKey({ columns: [table.contestId, table.eventId], name: "cfop_podium_results_pk" })]);

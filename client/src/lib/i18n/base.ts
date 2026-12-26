@@ -1,6 +1,7 @@
 import { adminWords } from "./admin";
 import { alertsWords } from "./alerts";
 import { awardsWords } from "./awards";
+import { podiumWords } from "./podium";
 import { bugReportWords } from "./bugReport";
 import { dailyWords } from "./daily";
 import { competitionWords } from "./competition";
@@ -39,6 +40,7 @@ export const baseWords: Dictionary = {
   ...commonWords,
   ...alertsWords,
   ...awardsWords,
+  ...podiumWords,
   ...bugReportWords,
   ...shellWords,
   ...welcomeWords,

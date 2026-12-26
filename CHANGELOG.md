@@ -1234,3 +1234,8 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Đề cử thắng bầu chọn có ảnh vinh danh ai cũng tải được.
 - Người đi bầu nhận huy hiệu "Đã bầu" trên trang cá nhân, bầu trúng thêm huy hiệu "Bầu trúng" (hiện sau khi công bố).
 - Bỏ phiếu cần liên kết Google, Facebook, WCA hoặc chơi Thử thách ngày từ 3 ngày (vẫn cần tài khoản đủ 3 ngày).
+
+## Đoán podium giải Việt Nam (26/12)
+- Trang mới Đoán podium (menu Thi đấu): đoán top 3 từng nội dung ở các giải WCA tại Việt Nam, đổi được tới khi vòng đầu tiên bắt đầu.
+- Web tự chấm theo WCA Live khi vòng chung kết nhập xong (không có thì lấy kết quả chính thức): đúng người đúng hạng 3 điểm, sai hạng 1 điểm, trúng trọn cả ba thêm 2 điểm.
+- Bảng xếp hạng người đoán chung và theo giải, danh hiệu trên trang cá nhân, thông báo khi dự đoán được chấm. Không dính tiền hay quà.

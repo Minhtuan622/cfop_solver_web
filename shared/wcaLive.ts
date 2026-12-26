@@ -9,6 +9,8 @@ export type WcaLiveRow = {
   /** null until the competitor has a result in this round. */
   position: number | null;
   name: string;
+  /** Người thi lần đầu chưa có WCA ID. */
+  wcaId?: string;
   countryIso2: string | null;
   attempts: WcaLiveAttempt[];
   average: string | null;
