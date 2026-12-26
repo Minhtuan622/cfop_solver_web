@@ -55,6 +55,10 @@ import {
   usesMeanOfThree,
 } from "@/lib/timerEvents";
 import { parseTimerLink } from "@/lib/timerLink";
+import { clearCoachTimerRequest, readCoachTimerRequest } from "@/lib/coachTimerLink";
+import { CoachTimerSetupDialog } from "@/features/timer/components/CoachTimerSetupDialog";
+import { persistCoachTimerSelection } from "@/features/timer/lib/coachTimerSelection";
+import { readFmcAttempt } from "@/features/timer/lib/fmc";
 import { multiBlindResult } from "@/lib/multiBlind";
 import { solutionEfficiency } from "@/features/timer/lib/timerAnalysis";
 import { wcaTimerComparison } from "@/features/wca/lib/wcaTimerComparison";
@@ -188,7 +192,14 @@ export default function TimerLab() {
     writeStoredValue(RELAY_MODE_KEY, "");
     setRelayId(null);
   }, [linked, relayId]);
-  if (relayId && !linked) return <RelayTimer key={relayId} relayId={relayId} onSelect={select} />;
+  const coachSetup = readCoachTimerRequest(search);
+  if (relayId && !linked) return (
+    <RelayTimer key={relayId} relayId={relayId} onSelect={select} coachSetup={coachSetup}
+      onCoachSwitch={() => {
+        if (readCoachTimerRequest(search) === coachSetup) select("333");
+        else { clearCoachTimerRequest(search); navigate("/timer", { replace: true }); }
+      }} onCoachCancel={() => { clearCoachTimerRequest(search); navigate("/timer", { replace: true }); }} />
+  );
   return <SingleTimer onSelectRelay={select} />;
 }
 
@@ -206,6 +217,7 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
     retry: false,
   }));
   const timerLinkSearch = useSearch();
+  const coachSetup = readCoachTimerRequest(timerLinkSearch);
   const [timerLink] = useState(() =>
     window.location.pathname.startsWith("/timer")
       ? parseTimerLink(window.location.search)
@@ -534,19 +546,24 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
   const showSessionCreationError = (error: unknown) => {
     toast.error(t(error instanceof SessionCreationError && error.reason === "limit" ? "timer.session.limitReached" : "timer.session.storageFailed"));
   };
-  const openPracticeSession = (selection: PracticeSelection, forEvent: TimerEventId): boolean => {
+  const getOrCreatePracticeSession = (selection: PracticeSelection, forEvent: TimerEventId) => {
     const name = t(`timer.practice.kind.${selection}`).replace(/^Luyện |^Practise /, "").replace(/ \(.*\)$/, "");
     const label = `${language === "vi" ? "Luyện" : "Practice"} ${name}`;
     const existing = sessionsForEvent(readSessions(), forEvent).find(session => session.kind === "practice" && session.name === label);
     try {
       const session = existing ?? createSession({ name: label, eventId: forEvent, kind: "practice" });
       if (!existing) setAllSessions(readStoredSessions());
-      chooseSession(session.id, forEvent);
-      return true;
+      return session;
     } catch (error) {
       showSessionCreationError(error);
-      return false;
+      return null;
     }
+  };
+  const openPracticeSession = (selection: PracticeSelection, forEvent: TimerEventId): boolean => {
+    const session = getOrCreatePracticeSession(selection, forEvent);
+    if (!session) return false;
+    chooseSession(session.id, forEvent);
+    return true;
   };
   const choosePractice = (selection: PracticeSelection) => {
     if (selection === "standard") chooseSession(DEFAULT_SESSION_ID);
@@ -631,6 +648,46 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
   const recordSolveRef = useRef<(completion: Parameters<typeof recordSolve>[0], source: SolveSource) => void>(() => {});
   const smartCubeActive =
     isThreeByThree && !isMultiBlind && !isFmc && smartCube.status === "connected";
+  // Never apply a linked setup while a solve/device or an unsaved result is active.
+  const coachSetupBlocked = timerMode === "inspection" || timerMode === "running" ||
+    attemptRef.current !== null || pendingCubeRef.current !== null || pendingMultiBlind !== null || smartCube.status === "connected" || smartCube.status === "connecting" ||
+    bluetooth.status === "connected" || bluetooth.status === "connecting" ||
+    (isFmc && Boolean(readFmcAttempt()));
+  const applyCoachSetup = () => {
+    if (!coachSetup || coachSetupBlocked) return;
+    if (readCoachTimerRequest(timerLinkSearch) !== coachSetup) {
+      clearCoachTimerRequest(timerLinkSearch);
+      navigate("/timer", { replace: true });
+      return;
+    }
+    const selection: PracticeSelection = coachSetup === "remeasure" ? "standard" : coachSetup;
+    const session = selection === "standard" ? null : getOrCreatePracticeSession(selection, "333");
+    if (selection !== "standard" && !session) return;
+    const nextSession = session?.id ?? DEFAULT_SESSION_ID;
+    if (readCoachTimerRequest(timerLinkSearch) !== coachSetup) {
+      clearCoachTimerRequest(timerLinkSearch);
+      navigate("/timer", { replace: true });
+      return;
+    }
+    if (!persistCoachTimerSelection(selection, nextSession)) {
+      toast.error(t("timer.coachSetup.storageFailed"));
+      return;
+    }
+    bleSolveRef.current = null; // no stale device timing carried into the requested setup
+    setEventId("333");
+    setSessionId(nextSession);
+    setPracticeKind(selection);
+    setManualSplitsEnabled(coachSetup === "remeasure");
+    setPendingMultiBlind(null);
+    setMultiBlindScrambles([]);
+    setSelectedMetric(null);
+    setTagFilter("all");
+    setNoteQuery("");
+    setMoreOpen(false);
+    void nextScramble(true, "333", selection);
+    clearCoachTimerRequest(timerLinkSearch);
+    navigate("/timer", { replace: true });
+  };
   const manualSplitsAvailable =
     eventId === "333" && practiceKind === "standard" && !practiceDraw &&
     !activeSessionId.startsWith("practice:") &&
@@ -1440,6 +1497,10 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
               />
             ) : null}
 
+            {coachSetup && timerMode !== "inspection" && timerMode !== "running" ? (
+              <CoachTimerSetupDialog setup={coachSetup} blocked={coachSetupBlocked} onConfirm={applyCoachSetup}
+                onCancel={() => { clearCoachTimerRequest(timerLinkSearch); navigate("/timer", { replace: true }); }} />
+            ) : null}
             {replayDialogs}
           </>
         }

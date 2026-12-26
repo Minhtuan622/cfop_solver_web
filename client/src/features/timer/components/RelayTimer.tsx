@@ -44,9 +44,11 @@ import { BluetoothTimerHero } from "./BluetoothTimerHero";
 import { RelayPicker } from "./RelayPicker";
 import { RelayActions, RelayResultList, relayResultLabel } from "./RelayResults";
 import { RELAY_OPTION, TimerModeSelect } from "./TimerModeSelect";
+import { CoachTimerSetupDialog } from "./CoachTimerSetupDialog";
+import type { CoachTimerSetup } from "@/lib/coachTimerLink";
 
 /** Bấm giờ relay: một đồng hồ cho cả bộ khối, mỗi khối một scramble. */
-export function RelayTimer({ relayId, onSelect }: { relayId: RelayId; onSelect: (value: string) => void }) {
+export function RelayTimer({ relayId, onSelect, coachSetup, onCoachSwitch, onCoachCancel }: { relayId: RelayId; onSelect: (value: string) => void; coachSetup?: CoachTimerSetup | null; onCoachSwitch?: () => void; onCoachCancel?: () => void }) {
   const { language, t } = useLanguage();
   const [, navigate] = useLocation();
   const set = relaySet(relayId);
@@ -313,6 +315,10 @@ export function RelayTimer({ relayId, onSelect }: { relayId: RelayId; onSelect: 
         <Sheet open={historyOpen} onOpenChange={setHistoryOpen} title={`${t("timer.relay.history")} · ${label}`}>
           <RelayResultList relayId={relayId} results={setResultsForSet} onPenalty={changePenalty} onDelete={remove} />
         </Sheet>
+        {coachSetup && !active && onCoachSwitch && onCoachCancel ? (
+          <CoachTimerSetupDialog setup={coachSetup} relay blocked={attempt.current !== null || bluetooth.status === "connected" || bluetooth.status === "connecting"}
+            onConfirm={onCoachSwitch} onCancel={onCoachCancel} />
+        ) : null}
       </div>
     </div>
   );

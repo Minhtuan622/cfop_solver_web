@@ -32,3 +32,8 @@
 ## Chi tiết lượt giải trong Kết quả
 
 Chọn một lượt để xem chi tiết (1 thao tác) hoặc chọn thêm **Đối chiếu video** của lượt đủ điều kiện (2 thao tác kể từ danh sách). Tắt khung chi tiết trong bố cục tablet hoặc desktop chỉ ẩn khung ghim; từng lượt vẫn mở bằng hộp thoại riêng, có nút đóng cố định, Escape và trả focus về chính dòng đã mở. Bố cục có khung hiển thị chi tiết trực tiếp, không tạo bản sao hộp thoại.
+
+## Vòng luyện Coach
+
+- **Coach → Bắt đầu luyện F2L/OLL/PLL → xác nhận thiết lập Timer**. Đích Coach đã có trong thanh điều hướng/danh mục Tìm tính năng; chọn bài luyện và xác nhận thay đổi chế độ là thao tác dữ liệu, không bỏ xác nhận để giảm số lần chạm. Không tự đổi scramble hay chạy đồng hồ.
+- Khi có ít nhất 10 case hợp lệ đã ghi, mở **Bắt đầu đo lại → xác nhận**; theo dõi các lượt 3×3 đầy đủ và mốc đủ bằng chứng trên Coach. Có lối tiếp tục hoặc kết thúc vòng; không tạo dữ liệu giả khi chỉ mở bài.

@@ -3,6 +3,10 @@ import { buttonClass } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { formatNumber, localeOf } from "@/lib/locale";
+import type { SolveHistoryEntry } from "@/lib/solveHistory";
+import type { SolveSession } from "@/lib/solveSessions";
+import { CoachDrillCycleCard } from "./CoachDrillCycle";
+import { coachDrillStorageKey } from "../lib/coachDrillPreference";
 import { COACH_PHASE_REFERENCE, type CoachAnalysis } from "../lib/coachAnalysis";
 const resources = {
   collect: { href: "/timer", label: "coach.openTimer" },
@@ -15,7 +19,7 @@ const resources = {
   consistency: { href: "/timer", label: "coach.openTimer" },
 } as const;
 
-export function CoachPlan({ analysis }: { analysis: CoachAnalysis }) {
+export function CoachPlan({ analysis, entries, sessions, now }: { analysis: CoachAnalysis; entries: readonly SolveHistoryEntry[]; sessions: readonly SolveSession[]; now: number }) {
   const { t, language } = useLanguage();
   const { recommendation, focusPhase, phases } = analysis;
   const focus = focusPhase ? phases.find(phase => phase.phase === focusPhase) : undefined;
@@ -28,6 +32,7 @@ export function CoachPlan({ analysis }: { analysis: CoachAnalysis }) {
     : focus ? t("coach.why.phase", { phase: focus.phase, share: percent(focus.share), baseline: percent(COACH_PHASE_REFERENCE[focus.phase]) })
     : t("coach.why.consistency");
   const resource = resources[recommendation];
+  const storageKey = coachDrillStorageKey();
   return (
     <Card padded className="flex min-w-0 flex-col gap-4 bg-surface">
       <div>
@@ -39,6 +44,7 @@ export function CoachPlan({ analysis }: { analysis: CoachAnalysis }) {
         <li>{t(`coach.drill.${recommendation}.1`)}</li>
         <li>{t(`coach.drill.${recommendation}.2`)}</li>
       </ol>
+      <CoachDrillCycleCard key={storageKey} recommendation={recommendation} entries={entries} sessions={sessions} now={now} storageKey={storageKey} />
       <div className="flex flex-wrap gap-2">
         <Link href={resource.href} className={buttonClass("primary")}>{t(resource.label)}</Link>
         {resource.href !== "/timer" ? <Link href="/timer" className={buttonClass("soft")}>{t("coach.openTimer")}</Link> : null}
