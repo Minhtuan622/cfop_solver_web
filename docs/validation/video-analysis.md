@@ -118,6 +118,42 @@ Kết quả đặt ở `<thư mục>/<id>.json`; lượt thiếu kết quả tí
 lỗi biết trước. Trên `kit-v1` (05/12/2026): bản sao đúng đạt 100%; khoảng 5% lỗi, đánh dấu hết, cho độ chính xác
 93,2% và 98,2% lỗi được đánh dấu (đạt); khoảng 15% lỗi với một nửa được đánh dấu cho 85,2% và 49,2% (không đạt).
 
+## Benchmark đọc mù (không biết scramble)
+
+Trang `/video` hiện dùng chế độ đọc mù mặc định. `engine/blindReconstruct.ts` tìm khối đã giải ở cuối video,
+đặt tên sáu màu theo hướng khối lúc đó rồi tìm move ngược về đầu. Scramble trả về là nghịch đảo của chuỗi move dự đoán,
+**không phải scramble WCA đã được xác minh độc lập**; kiểm chuỗi đó giải chính scramble suy ra không chứng minh nhận diện đúng.
+
+```bash
+pnpm video:recon --dir tmp/video-synthetic --out tmp/video-predictions-blind --blind
+pnpm video:bench --labels tmp/video-synthetic --predictions tmp/video-predictions-blind --blind --enforce-gate --report tmp/blind-report.json
+```
+
+- `video:recon --blind` không truyền scramble hay hướng cầm từ đáp án vào engine. JSON đầu ra ghi scramble suy ra,
+  hướng cầm rỗng trong hệ tương đối cuối video, move/time/confidence thực tế, và metadata riêng của benchmark
+  (`mode=blind`, `frame=solved-end-relative`, `status`, `startMs`, `endMs`, `lostFrames`). Chế độ mặc định
+  `mode=known` vẫn ghi rõ scramble/hướng cầm **được cấp sẵn**, không coi chúng là dự đoán.
+- Khi chấm mù, màu tương đối được đổi tên một lần theo sáu tâm ở trạng thái cuối đã giải của đáp án; không tìm phép xoay
+  nào cho điểm cao nhất và không thay move. Trạng thái 54 sticker ở đầu sau đổi tên phải khớp trạng thái thực từ nhãn.
+  Chuỗi move cũng phải giải khối **bắt đầu từ scramble và hướng cầm độc lập của đáp án**.
+  Việc đúng trạng thái đầu và giải được khối chưa đảm bảo mọi move đúng: vẫn dùng căn chuỗi và gate 90%/80% như trên.
+- `--blind` yêu cầu metadata chế độ mù, tránh chấm nhầm các kết quả legacy từng ghi scramble/hướng cầm đáp án.
+  Báo cáo tách riêng `summary.gate` (move/flag) và `validation.passed` (gồm độ phủ, kiểm độc lập trạng thái mù).
+  `blind.scores` ghi đúng trạng thái đầu/hướng tương đối, việc giải từ đáp án, sai số mốc đầu/cuối khi nhãn có thời gian,
+  và tỷ lệ move có confidence trên ngưỡng. Chẩn đoán từng phase chỉ tính move khớp được gán rõ vào một phase trong đáp án,
+  số move khớp/tổng move, confidence và sai số mốc cuối nếu có nhãn thời gian. Không đo mốc của đoạn tương đương xuyên phase.
+  Đây không phải nhận diện phase/case độc lập và tỷ lệ confidence **không phải** tỷ lệ move đúng.
+- Thiếu file dự đoán, JSON lỗi, lượt không đọc được hoặc bị huỷ đều chấm 0, không loại khỏi mẫu. Lượt ghi `cancelled`
+  trước khi chạy; kể cả `--limit` bỏ qua lượt hoặc Chromium bị gián đoạn cũng không dùng lại kết quả cũ. Dùng thư mục
+  đầu ra riêng cho mỗi đợt thử. `--enforce-gate` trả mã 1 khi bất kỳ kiểm tra nào không đạt, nhưng vẫn ghi báo cáo.
+  Không bật cờ này thì chỉ báo cáo để nghiên cứu và giữ hành vi CLI cũ.
+
+Các test dùng fixture JSON tổng hợp kiểm cả trường hợp hướng cầm xoay, chuỗi move đúng nhưng scramble dự đoán sai,
+chuỗi nghịch đảo sai dù tự giải được, và kết quả thiếu/huỷ. Đây là kiểm **bộ chấm**, chưa phải số liệu chất lượng nhận diện
+trên video thật. Trước khi dùng kết quả để khuyên tập luyện: thu video thật có scramble/hướng cầm, chuỗi move và mốc phase
+được ghi/đối chiếu độc lập (log Smart Cube hoặc người soát khung), giữ video ngoài git; đánh giá trên bộ người quay/thiết bị
+tách riêng, gồm lỗi nhận diện và thời điểm, độ phủ, thời gian xử lý. Không đánh giá TPS, pause hay case yếu từ video chưa kiểm chứng.
+
 ## Việc tiếp theo
 
 - Giai đoạn 1 (PR 1, đã có): trang `/video` dựng lời giải bằng tay từ file video cục bộ (phát chậm, bước khung hình,

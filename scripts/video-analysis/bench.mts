@@ -10,22 +10,23 @@ import {
   scoreReconstruction,
   summarizeScores,
   videoLabelSchema,
-  videoReconstructionSchema,
   type KitItem,
   type ReconstructionScore,
   type VideoLabel,
   type VideoReconstruction,
 } from "../../client/src/features/video-analysis";
+import { benchmarkPredictionSchema, scoreBlindPrediction, type BlindDiagnostics } from "../../client/src/features/video-analysis/lib/benchmarkPrediction";
 import { ROOT } from "./node-solver.mts";
 
 const HELP = `Chấm kết quả dựng lại so với đáp án.
 
-  pnpm video:bench --labels <thư mục đáp án | kit.json> --predictions <thư mục> [--threshold 0.6] [--report out.json] [--enforce-gate]
+  pnpm video:bench --labels <thư mục đáp án | kit.json> --predictions <thư mục> [--threshold 0.6] [--report out.json] [--blind] [--enforce-gate]
   pnpm video:bench --self-test [--labels ...]
 
 Đáp án: thư mục *.json (VideoLabel, ví dụ đầu ra của video:synth) hoặc file kit trong scripts/video-analysis/kits/.
 Kết quả: <thư mục>/<id>.json (VideoReconstruction). Lượt thiếu kết quả bị tính 0 điểm.
---enforce-gate trả mã thoát 1 nếu không đạt gate hoặc thiếu kết quả (vẫn ghi báo cáo).
+--blind chỉ nhận kết quả được đánh dấu đọc mù; không chấp nhận dự đoán legacy không rõ nguồn.
+--enforce-gate trả mã thoát 1 nếu không đạt gate, thiếu/lỗi/huỷ kết quả hoặc kiểm trạng thái mù thất bại (vẫn ghi báo cáo).
 --self-test tạo kết quả giả có lỗi biết trước để kiểm chính bộ chấm (không cần video).
 Điểm quyết định: độ chính xác >= ${RECOGNITION_GATE.accuracy * 100}% và lỗi được đánh dấu >= ${RECOGNITION_GATE.flagRecall * 100}%.`;
 
@@ -36,6 +37,7 @@ const { values } = parseArgs({
     threshold: { type: "string", default: String(DEFAULT_FLAG_THRESHOLD) },
     report: { type: "string" },
     "enforce-gate": { type: "boolean", default: false },
+    blind: { type: "boolean", default: false },
     "self-test": { type: "boolean", default: false },
     help: { type: "boolean", default: false },
   },
@@ -132,21 +134,62 @@ if (values["self-test"]) {
   if (!values.predictions) throw new Error(`--predictions is required.\n\n${HELP}`);
   const predictionsDir = path.resolve(ROOT, values.predictions);
   const missing: string[] = [];
+  const unavailable: Array<{ id: string; reason: string }> = [];
+  const blind: Array<{ id: string; diagnostics: BlindDiagnostics }> = [];
+  let blindCount = 0;
   const scores = labels.map(label => {
     const file = path.join(predictionsDir, `${label.id}.json`);
     if (!existsSync(file)) {
       missing.push(label.id);
       return scoreMissingPrediction(label);
     }
-    const prediction = videoReconstructionSchema.parse(JSON.parse(readFileSync(file, "utf8")));
+    let prediction;
+    try {
+      prediction = benchmarkPredictionSchema.parse(JSON.parse(readFileSync(file, "utf8")));
+    } catch {
+      unavailable.push({ id: label.id, reason: "invalid-prediction" });
+      return scoreMissingPrediction(label);
+    }
+    if (values.blind && prediction.benchmark?.mode !== "blind") {
+      unavailable.push({ id: label.id, reason: "not-blind" });
+      return scoreMissingPrediction(label);
+    }
+    const metadata = prediction.benchmark;
+    if (metadata?.status !== undefined && metadata.status !== "complete") {
+      unavailable.push({ id: label.id, reason: `${metadata.status}: ${metadata.reason ?? "no-result"}` });
+      return scoreMissingPrediction(label);
+    }
+    if (metadata?.mode === "blind") {
+      blindCount += 1;
+      if (metadata.frame !== "solved-end-relative" || metadata.startMs !== prediction.moves[0]?.startMs || metadata.endMs !== prediction.moves.at(-1)?.endMs || !prediction.moves.length) {
+        unavailable.push({ id: label.id, reason: "invalid-blind-metadata" });
+        return scoreMissingPrediction(label);
+      }
+      const result = scoreBlindPrediction(prediction, label, threshold);
+      blind.push({ id: label.id, diagnostics: result.diagnostics });
+      return result.score;
+    }
     return scoreReconstruction(prediction, label, { flagThreshold: threshold });
   });
   const summary = printScores(`Scores (${labels.length} solves)`, scores);
+  const complete = labels.length - missing.length - unavailable.length;
+  const blindStartCorrect = blind.filter(item => item.diagnostics.startStateCorrect).length;
+  const blindSolves = blind.filter(item => item.diagnostics.solvesFromTruth).length;
+  // Recognition gate still scores notation equivalence/move confidence. Independent blind check is stricter:
+  // all complete blind results must match the labelled starting state and solve independently.
+  const blindPassed = blindCount === 0 ? !values.blind : blind.length === blindCount && blindStartCorrect === blindCount && blindSolves === blindCount;
+  const passed = summary.gate.passed && complete === labels.length && blindPassed;
   report.summary = summary;
   report.scores = scores.map(({ ops: _ops, ...rest }) => rest);
   report.missing = missing;
+  report.unavailable = unavailable;
+  report.validation = { passed, complete, total: labels.length, coverage: labels.length ? complete / labels.length : 0, recognitionPassed: summary.gate.passed, blindPassed };
+  report.blind = { count: blindCount, startCorrect: blindStartCorrect, solvesFromTruth: blindSolves, scores: blind };
   if (missing.length) console.log(`missing predictions: ${missing.join(", ")}`);
-  if (values["enforce-gate"] && (!summary.gate.passed || missing.length > 0)) process.exitCode = 1;
+  if (unavailable.length) console.log(`unavailable predictions: ${unavailable.map(item => `${item.id} (${item.reason})`).join(", ")}`);
+  if (blindCount || values.blind) console.log(`blind validation: ${blindPassed ? "PASS" : "FAIL"} · starting state ${blindStartCorrect}/${blindCount} · solves from independent truth ${blindSolves}/${blindCount}`);
+  console.log(`validation: ${passed ? "PASS" : "FAIL"} · coverage ${complete}/${labels.length}`);
+  if (values["enforce-gate"] && !passed) process.exitCode = 1;
 }
 
 if (values.report) {

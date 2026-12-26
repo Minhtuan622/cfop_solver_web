@@ -1311,3 +1311,9 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Bật tùy chọn ghi mốc cho khối thường 3×3, dùng phím S hoặc nút chạm để đánh dấu Cross, F2L và OLL; dừng lượt giải như thường để tính PLL.
 - Chỉ dùng dữ liệu bốn mốc dương và nhất quán, không suy diễn lượt thiếu mốc, bị hủy hoặc bị phạt. Coach đọc được mẫu đã lưu mà không thay đổi PB/Ao5 hay dữ liệu máy chủ.
 - Tắt mặc định; không ảnh hưởng cách bấm giờ thông thường và không bật trong phiên luyện riêng hoặc thể thức khác.
+
+## Đo chất lượng nhận diện video độc lập (27/12)
+
+- Benchmark chế độ đọc mù không nhận scramble/hướng cầm từ đáp án; lưu trạng thái và chuỗi nước đi thực do engine dự đoán, kiểm tra từ trạng thái đầu độc lập.
+- Phân biệt kết quả thiếu, lỗi, hủy và đọc được; chế độ kiểm tra nghiêm trả lỗi nếu không đạt, không loại mẫu thất bại khỏi báo cáo.
+- Bổ sung chẩn đoán độ phủ, phase, confidence và sai lệch thời gian khi có nhãn; chưa dùng dữ liệu video chưa xác minh để đánh giá Coach hoặc tuyên bố độ chính xác trên video thật.
