@@ -1324,7 +1324,7 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Chỉ đánh giá đạt mục tiêu khi có ít nhất 10 lượt giải 3×3 đủ điều kiện, 80% số lượt và trung bình hợp lệ thấp hơn mốc. +2 cộng vào thời gian; DNF là lượt chưa đạt; không tính lượt luyện riêng hoặc video chưa xác minh.
 - Tiêu chí tuần là gợi ý luyện tập, không phải Ao5/PB chính thức. Nút chạm và bàn phím dùng trực tiếp trên trang Coach; không đổi đồng bộ hoặc dữ liệu máy chủ.
 
-## Vùng chạm ổn định và điều hướng đa thiết bị (27/12)
+## Vùng chạm ổn định và điều hướng đa thiết bị (#589, 27/12)
 
 - Nút và tab trên màn hình cảm ứng không còn tự co nhỏ khi chạm; phản hồi màu theo giao diện, giữ focus bàn phím.
 - Giữ mặc định vùng chạm 44px, không ghi đè kích thước lớn hơn đã thiết kế; bổ sung mức tối thiểu cho điều khiển nhỏ ở bài luyện, menu, chat, bảng tin.
