@@ -85,6 +85,7 @@ export default function WcaCompetitionPage() {
                 personal={linked}
                 initial={running ? "schedule" : started ? "results" : "info"}
                 sections={sections}
+                forecast={info.endDate >= today}
                 info={
                   <div className="flex flex-col gap-7">
                     {isCompactHero(info) ? <CompetitionFacts info={info} mine={mine} /> : null}
