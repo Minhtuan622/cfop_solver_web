@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
-import { cleanup, render } from "@testing-library/react";
+import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 type CloudRow = { payload: Record<string, unknown>; revision: number };
 
 let serverRow: CloudRow | null = null;
 let conflictBurst = 0;
+let refetchGate: Promise<void> | undefined;
 const saves: {
   baseVersion: number | null;
   payload: Record<string, unknown>;
@@ -42,15 +43,18 @@ vi.mock("@/lib/trpc", async () => (await import("@/test/trpcMock")).trpcModule({
                 }
               : null,
             isSuccess: true,
-            refetch: async () => ({
-              data: serverRow
-                ? {
-                    payload: serverRow.payload,
-                    updatedAt: new Date(0),
-                    revision: serverRow.revision,
-                  }
-                : null,
-            }),
+            refetch: async () => {
+              await refetchGate;
+              return {
+                data: serverRow
+                  ? {
+                      payload: serverRow.payload,
+                      updatedAt: new Date(0),
+                      revision: serverRow.revision,
+                    }
+                  : null,
+              };
+            },
           }),
         },
         save: {
@@ -91,6 +95,8 @@ vi.mock("@tanstack/react-query", async importOriginal => (await import("@/test/t
 
 import { CfopCloudSync } from "./CfopCloudSync";
 import { LanguageProvider } from "@/contexts/LanguageContext";
+import { adoptAccountData, ownsLocalData } from "@/lib/accountData";
+import { readSolveHistory } from "@/lib/solveHistory";
 import { CFOP_CLOUD_SYNC_EVENT } from "@/lib/cloudSyncSignal";
 
 function payloadWith(ids: string[]) {
@@ -224,5 +230,43 @@ describe("A03: render lại không huỷ lần gửi đang chờ", () => {
     await new Promise(resolve => setTimeout(resolve, 1000));
 
     expect(saves.length).toBe(before + 1);
+  });
+});
+
+describe("D01: đồng bộ không dùng dữ liệu của tài khoản cũ", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    serverRow = null;
+    conflictBurst = 0;
+    saves.length = 0;
+    toasts.length = 0;
+    refetchGate = undefined;
+  });
+  afterEach(() => {
+    refetchGate = undefined;
+    cleanup();
+  });
+
+  it("lần gộp xung đột đang chờ phải dừng khi tài khoản khác nhận bộ nhớ", async () => {
+    render(<LanguageProvider><CfopCloudSync /></LanguageProvider>);
+    serverRow = { payload: payloadWith(["account-7-private"]), revision: 2 };
+    let release!: () => void;
+    refetchGate = new Promise<void>(resolve => { release = resolve; });
+    const before = saves.length;
+    const pending = handlers.save?.onError?.({ data: { code: "CONFLICT" } });
+    expect(adoptAccountData(8)).toBe("switched");
+    await act(async () => { release(); await pending; });
+    expect(ownsLocalData(8)).toBe(true);
+    expect(readSolveHistory()).toEqual([]);
+    expect(saves).toHaveLength(before);
+  });
+
+  it("tự lưu đang hẹn phải dừng khi tài khoản khác nhận bộ nhớ", async () => {
+    render(<LanguageProvider><CfopCloudSync /></LanguageProvider>);
+    const before = saves.length;
+    window.dispatchEvent(new Event(CFOP_CLOUD_SYNC_EVENT));
+    expect(adoptAccountData(8)).toBe("switched");
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    expect(saves).toHaveLength(before);
   });
 });

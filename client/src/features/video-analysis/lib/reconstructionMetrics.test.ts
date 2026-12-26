@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ReconstructedMove, VideoLabel, VideoReconstruction } from "./reconstruction";
-import { RECOGNITION_GATE, scoreReconstruction, summarizeScores } from "./reconstructionMetrics";
+import { RECOGNITION_GATE, scoreMissingPrediction, scoreReconstruction, summarizeScores } from "./reconstructionMetrics";
 
 const LABEL: VideoLabel = {
   version: 1,
@@ -83,5 +83,23 @@ describe("summarizeScores", () => {
     expect(summarizeScores([unflagged]).gate).toEqual({ accuracy: false, flagRecall: false, passed: false });
     expect(summarizeScores([]).gate.passed).toBe(false);
     expect(RECOGNITION_GATE).toEqual({ accuracy: 0.9, flagRecall: 0.8 });
+  });
+});
+
+
+describe("scoreMissingPrediction", () => {
+  it("does not give credit for an absent result, even when truth moves cancel", () => {
+    const label = { ...LABEL, scramble: "", moves: [{ move: "R" }, { move: "R'" }] };
+    // An intentionally supplied empty result can be equivalent; an absent file cannot.
+    expect(scoreReconstruction(prediction([]), label).accuracy).toBe(1);
+    const missing = scoreMissingPrediction(label);
+    expect(missing).toMatchObject({ accuracy: 0, editDistance: 2, exact: false, solves: false, inspectionCorrect: false, flagRecall: 0 });
+    expect(summarizeScores([missing])).toMatchObject({ accuracy: 0, solveRate: 0, exactRate: 0, gate: { passed: false } });
+  });
+
+  it("gives no credit to a missing result even for an empty label", () => {
+    const missing = scoreMissingPrediction({ ...LABEL, scramble: "", moves: [] });
+    expect(missing.accuracy).toBe(0);
+    expect(summarizeScores([missing])).toMatchObject({ accuracy: 0, exactRate: 0, solveRate: 0, gate: { passed: false } });
   });
 });

@@ -6,6 +6,7 @@ import {
   createRecordedLabel,
   DEFAULT_FLAG_THRESHOLD,
   RECOGNITION_GATE,
+  scoreMissingPrediction,
   scoreReconstruction,
   summarizeScores,
   videoLabelSchema,
@@ -19,11 +20,12 @@ import { ROOT } from "./node-solver.mts";
 
 const HELP = `Chấm kết quả dựng lại so với đáp án.
 
-  pnpm video:bench --labels <thư mục đáp án | kit.json> --predictions <thư mục> [--threshold 0.6] [--report out.json]
+  pnpm video:bench --labels <thư mục đáp án | kit.json> --predictions <thư mục> [--threshold 0.6] [--report out.json] [--enforce-gate]
   pnpm video:bench --self-test [--labels ...]
 
 Đáp án: thư mục *.json (VideoLabel, ví dụ đầu ra của video:synth) hoặc file kit trong scripts/video-analysis/kits/.
 Kết quả: <thư mục>/<id>.json (VideoReconstruction). Lượt thiếu kết quả bị tính 0 điểm.
+--enforce-gate trả mã thoát 1 nếu không đạt gate hoặc thiếu kết quả (vẫn ghi báo cáo).
 --self-test tạo kết quả giả có lỗi biết trước để kiểm chính bộ chấm (không cần video).
 Điểm quyết định: độ chính xác >= ${RECOGNITION_GATE.accuracy * 100}% và lỗi được đánh dấu >= ${RECOGNITION_GATE.flagRecall * 100}%.`;
 
@@ -33,6 +35,7 @@ const { values } = parseArgs({
     predictions: { type: "string" },
     threshold: { type: "string", default: String(DEFAULT_FLAG_THRESHOLD) },
     report: { type: "string" },
+    "enforce-gate": { type: "boolean", default: false },
     "self-test": { type: "boolean", default: false },
     help: { type: "boolean", default: false },
   },
@@ -131,18 +134,19 @@ if (values["self-test"]) {
   const missing: string[] = [];
   const scores = labels.map(label => {
     const file = path.join(predictionsDir, `${label.id}.json`);
-    let prediction: VideoReconstruction;
-    if (existsSync(file)) prediction = videoReconstructionSchema.parse(JSON.parse(readFileSync(file, "utf8")));
-    else {
+    if (!existsSync(file)) {
       missing.push(label.id);
-      prediction = { version: 1, scramble: label.scramble, inspection: label.inspection, moves: [], producer: "engine" };
+      return scoreMissingPrediction(label);
     }
+    const prediction = videoReconstructionSchema.parse(JSON.parse(readFileSync(file, "utf8")));
     return scoreReconstruction(prediction, label, { flagThreshold: threshold });
   });
-  report.summary = printScores(`Scores (${labels.length} solves)`, scores);
+  const summary = printScores(`Scores (${labels.length} solves)`, scores);
+  report.summary = summary;
   report.scores = scores.map(({ ops: _ops, ...rest }) => rest);
   report.missing = missing;
   if (missing.length) console.log(`missing predictions: ${missing.join(", ")}`);
+  if (values["enforce-gate"] && (!summary.gate.passed || missing.length > 0)) process.exitCode = 1;
 }
 
 if (values.report) {

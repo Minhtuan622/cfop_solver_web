@@ -221,8 +221,9 @@ function mergeTimer(local: SolveHistoryEntry[], remote: SolveHistoryEntry[], pre
 
 /** Bộ nhớ máy đầy đã phải bỏ bớt lượt cũ: bản gửi lên vẫn giữ các lượt đó, không thì mây cũng mất theo. */
 export function keepTrimmedEntries(local: SolveHistoryEntry[], uploaded: readonly SolveHistoryEntry[]) {
-  const ids = new Set(local.map(entry => entry.id));
-  return capTimerEntries([...local, ...uploaded.filter(entry => !ids.has(entry.id))]);
+  // Nếu bản gộp không ghi được xuống máy, cùng một ID ở local có thể vẫn còn sống.
+  // Dùng quy tắc gộp thông thường, đặc biệt phải để tombstone thắng bản còn sống.
+  return mergeTimer(local, [...uploaded], true);
 }
 
 function mergeLastLayer(local: CfopCloudState["lastLayer"], remote: CfopCloudState["lastLayer"], preferLocal: boolean) {

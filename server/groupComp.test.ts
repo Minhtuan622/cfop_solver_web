@@ -6,6 +6,7 @@ import {
   defaultCompFormat,
   formatAttempt,
   formatCentis,
+  mergeAttempts,
   rankStandings,
   type CompAttempt,
 } from "../shared/groupComp";
@@ -76,6 +77,20 @@ describe("giải CLB offline", () => {
       { name: "C", attempts: [t(40_000), DNF, DNF] },
     ]);
     expect(rows.map(row => [row.name, row.rank])).toEqual([["C", 1], ["B", 2], ["A", 3]]);
+  });
+
+  it("đổi xuống Mo3, giữ lượt 4–5 kể cả khi xoá cả ba lượt hiện tại", () => {
+    const current = [t(10_000), t(11_000), t(12_000), t(13_000), t(14_000)];
+    const edited = mergeAttempts(3, current, current.slice(0, 3), [t(9000), null, null]);
+    expect(edited).toEqual([t(9000), null, null, t(13_000), t(14_000)]);
+    const cleared = mergeAttempts(3, current, current.slice(0, 3), [null, null, null])!;
+    expect(cleared).toEqual([null, null, null, t(13_000), t(14_000)]);
+    expect(compSummary("mo3", cleared).entered).toBe(0);
+    expect(compSummary("ao5", cleared).entered).toBe(2);
+  });
+
+  it("vẫn phát hiện xung đột ô hiện tại khi giữ hai lượt ẩn", () => {
+    expect(mergeAttempts(3, [t(8000), null, null, t(13_000), t(14_000)], [t(10_000), null, null], [t(9000), null, null])).toBeNull();
   });
 
   it("viết thời gian gọn", () => {

@@ -102,8 +102,7 @@ export const roundProcedures = {
             message: "Vừa có scramble mới. Hãy chờ vài giây rồi mở tiếp.",
           });
       }
-      const activeRound = await getCompetitionActiveRound(room.id);
-      if (activeRound) await finishCompetitionRound(activeRound.id);
+      // Tạo scramble trước: nếu thất bại, lượt đang mở vẫn nhận được kết quả.
       const eventId = isTimerEventId(room.eventId)
         ? room.eventId
         : DEFAULT_TIMER_EVENT;
@@ -116,13 +115,14 @@ export const roundProcedures = {
         room.currentRound + 1,
         scrambleBundle[0] ?? "",
         eventId === "333mbf" ? scrambleBundle : undefined
-      ).catch(() => {
+      );
+      if (!round) {
         // Hai người cùng bấm một lúc: chỉ có một lượt mang số thứ tự này.
         throw new TRPCError({
           code: "CONFLICT",
           message: "Scramble mới đã được mở rồi.",
         });
-      });
+      }
       publishCompetitionEvent(room.id, "round");
       return {
         sequence: round.sequence,

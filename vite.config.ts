@@ -156,6 +156,8 @@ const includeManusRuntime =
   process.env.NODE_ENV !== "production" ||
   process.env.MANUS_RUNTIME === "1" ||
   environment.MANUS_RUNTIME === "1";
+export const PWA_PRECACHE_GLOBS = ["**/*.{js,css,html}", "assets/solver_wasm_bg-*.wasm"];
+
 const plugins = [
   react(),
   tailwindcss(),
@@ -228,7 +230,8 @@ const plugins = [
       ],
     },
     workbox: {
-      globPatterns: ["**/*.{js,css,html}"],
+      // Precache the solver binary at PWA install time, without instantiating the worker.
+      globPatterns: PWA_PRECACHE_GLOBS,
       navigateFallback: "/index.html",
       importScripts: ["/push-sw.js"],
       navigateFallbackDenylist: [/^\/api\//],

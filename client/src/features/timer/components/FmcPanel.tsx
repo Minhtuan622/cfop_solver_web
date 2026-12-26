@@ -54,7 +54,7 @@ export function FmcPanel({
   scramble: string;
   loading: boolean;
   entries: readonly SolveHistoryEntry[];
-  onSubmit: (submission: FmcSubmission) => void;
+  onSubmit: (submission: FmcSubmission) => void | boolean;
   onNextScramble: () => void;
 }) {
   const { t } = useLanguage();
@@ -130,8 +130,8 @@ export function FmcPanel({
       return;
     }
     const submission: FmcSubmission = { scramble: attempt.scramble, moves, solution: solution.join(" "), notes: attempt.notes, timeUsedMs };
+    if (onSubmit(submission) === false) return;
     recordMo3(moves);
-    onSubmit(submission);
     setOutcome({ ...submission, validation });
     update(null);
   };

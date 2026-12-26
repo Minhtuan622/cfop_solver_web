@@ -1,8 +1,10 @@
 import { useState } from "react";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { validateEntrySolution } from "@/lib/entrySolution";
 import {
   isFmcEntry,
   updateSolveHistory,
+  SolveHistoryStorageError,
   type SolveHistoryEntry,
   type SolvePenalty,
 } from "@/lib/solveHistory";
@@ -19,6 +21,7 @@ export function useTimerSolveEditor({
   unfinishedMessage: string;
   unsupportedMessage: string;
 }) {
+  const { t } = useLanguage();
   const [editing, setEditing] = useState<SolveHistoryEntry | null>(null);
   const [editSeconds, setEditSeconds] = useState("");
   const [editPenalty, setEditPenalty] = useState<SolvePenalty>("none");
@@ -52,25 +55,31 @@ export function useTimerSolveEditor({
       setSolutionError(validation.error === "unfinished" ? unfinishedMessage : unsupportedMessage);
       return;
     }
-    onSaved(
-      updateSolveHistory(editing.id, {
-        // FMC: thống kê tính theo số nước (nước × 1000). Loại khác: không sửa ô thời gian thì giữ nguyên mili giây.
-        elapsedMs: isFmcEntry(editing)
-          ? validation.moveCount * 1000
-          : editSeconds === baseSeconds(editing.elapsedMs)
-            ? editing.elapsedMs
-            : Math.round(seconds * 1000),
-        penalty: editPenalty,
-        solution: validation.normalized,
-        moves: validation.moveCount,
-        note: editNote.trim(),
-        cubeId: editCubeId || undefined,
-        tags: editTags
-          .split(",")
-          .map(tag => tag.trim())
-          .filter(Boolean),
-      })
-    );
+    try {
+      onSaved(
+        updateSolveHistory(editing.id, {
+          // FMC: thống kê tính theo số nước (nước × 1000). Loại khác: không sửa ô thời gian thì giữ nguyên mili giây.
+          elapsedMs: isFmcEntry(editing)
+            ? validation.moveCount * 1000
+            : editSeconds === baseSeconds(editing.elapsedMs)
+              ? editing.elapsedMs
+              : Math.round(seconds * 1000),
+          penalty: editPenalty,
+          solution: validation.normalized,
+          moves: validation.moveCount,
+          note: editNote.trim(),
+          cubeId: editCubeId || undefined,
+          tags: editTags
+            .split(",")
+            .map(tag => tag.trim())
+            .filter(Boolean),
+        })
+      );
+    } catch (error) {
+      if (!(error instanceof SolveHistoryStorageError)) throw error;
+      setSolutionError(t("timer.historySaveFailed"));
+      return;
+    }
     setSolutionError("");
     setEditing(null);
   };

@@ -21,16 +21,24 @@ export type StoredBests = Map<LeaderboardEventId, EventBests>;
 
 type Solve = { id: string; createdAt: number; eventId: TimerEventId; time: number | null };
 
-/** Id các phiên luyện (OLL, PLL…) còn tồn tại; lượt trong đó không tính vào kỷ lục hay bảng xếp hạng. */
+/** Phiên luyện mới có prefix ổn định: dù thiết bị khác thiếu metadata, lượt đó vẫn không phải PB. */
+export const PRACTICE_SESSION_PREFIX = "practice:";
+export const UNASSIGNED_PRACTICE_SESSION_ID = `${PRACTICE_SESSION_PREFIX}unassigned`;
+
+/** Cả vết xoá phiên luyện cũ cũng bảo vệ lượt luyện từ thiết bị chưa đồng bộ. */
 export function practiceSessionIds(sessions: unknown): Set<string> {
   const ids = new Set<string>();
   if (!Array.isArray(sessions)) return ids;
   for (const raw of sessions) {
     if (!raw || typeof raw !== "object") continue;
     const session = raw as { id?: unknown; kind?: unknown; deletedAt?: unknown };
-    if (typeof session.id === "string" && session.kind === "practice" && !session.deletedAt) ids.add(session.id);
+    if (typeof session.id === "string" && session.kind === "practice") ids.add(session.id);
   }
   return ids;
+}
+
+export function isPracticeSessionId(sessionId: unknown, knownPracticeIds: ReadonlySet<string>): boolean {
+  return typeof sessionId === "string" && (sessionId.startsWith(PRACTICE_SESSION_PREFIX) || knownPracticeIds.has(sessionId));
 }
 
 function asSolve(raw: unknown, belowFloor: (eventId: string, ms: number) => boolean): Solve | null | "deleted" {
@@ -70,7 +78,7 @@ export function computeBests(timer: readonly unknown[], belowFloor: (eventId: st
   const practice = practiceSessionIds(sessions);
   for (const raw of timer) {
     const sessionId = raw && typeof raw === "object" ? (raw as { sessionId?: unknown }).sessionId : undefined;
-    if (typeof sessionId === "string" && practice.has(sessionId)) continue;
+    if (isPracticeSessionId(sessionId, practice)) continue;
     const solve = asSolve(raw, belowFloor);
     if (!solve || solve === "deleted") continue;
     const list = byEvent.get(solve.eventId as LeaderboardEventId) ?? [];

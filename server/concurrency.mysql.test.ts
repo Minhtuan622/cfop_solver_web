@@ -4,7 +4,7 @@ import { drizzle } from "drizzle-orm/mysql2";
 import { migrate } from "drizzle-orm/mysql2/migrator";
 import mysql from "mysql2/promise";
 import { beforeAll, describe, expect, it } from "vitest";
-import { cfopAccounts, cfopGroups } from "../drizzle/schema";
+import { cfopAccounts, cfopGroups, cfopCompetitionRounds } from "../drizzle/schema";
 import type { CompAttempt, CompAttempts } from "../shared/groupComp";
 import * as db from "./db";
 
@@ -41,7 +41,7 @@ describe.skipIf(!url)("ghi đồng thời trên MySQL", () => {
   const stored = async (competitorId: number) =>
     (await db.listCompResults(compId)).find(row => row.competitorId === competitorId)?.attempts;
   const save = (competitorId: number, attempts: CompAttempts, base: CompAttempts = empty) =>
-    db.saveCompResult({ compId, competitorId, eventId: "333", attempts, base });
+    db.saveCompResult({ compId, competitorId, eventId: "333", format: "mo3", attempts, base });
 
   it("hai trọng tài nhập hai ô khác nhau cùng lúc thì giữ cả hai", async () => {
     for (let round = 0; round < ROUNDS; round += 1) {
@@ -67,6 +67,22 @@ describe.skipIf(!url)("ghi đồng thời trên MySQL", () => {
     expect(await stored(id)).toBeUndefined();
   });
 
+  it("đổi Ao5 sang Mo3 rồi sửa và đổi lại Ao5 vẫn giữ lượt 4–5", async () => {
+    const values = { name: "Giải", heldOn: "2026-12-26" };
+    const id = await competitor("format-change");
+    const five = [time(10_000), time(11_000), time(12_000), time(13_000), time(14_000)];
+    const setFormat = (format: "mo3" | "ao5") => db.updateGroupComp(compId, { ...values, events: [{ eventId: "333", format }] });
+    try {
+      await setFormat("ao5");
+      await expect(db.saveCompResult({ compId, competitorId: id, eventId: "333", format: "ao5", attempts: five, base: Array(5).fill(null) })).resolves.toBe(true);
+      await setFormat("mo3");
+      await expect(db.saveCompResult({ compId, competitorId: id, eventId: "333", format: "ao5", attempts: five, base: five })).resolves.toBe("stale");
+      await expect(save(id, empty, five.slice(0, 3))).resolves.toBe(true);
+      await setFormat("ao5");
+      expect(await stored(id)).toEqual([null, null, null, ...five.slice(3)]);
+    } finally { await setFormat("mo3"); }
+  });
+
   it("hai lần thêm người cùng lúc không vượt giới hạn", async () => {
     for (let round = 0; round < ROUNDS; round += 1) {
       const limit = (await db.listCompCompetitors(compId)).length + 1;
@@ -79,6 +95,31 @@ describe.skipIf(!url)("ghi đồng thời trên MySQL", () => {
   async function room(code: string) {
     return db.createCompetitionRoom({ code, name: "Phòng", hostAccountId: accounts[0]!, maxPlayers: 2, format: "ao5", eventId: "333", multiBlindCubes: 2 });
   }
+
+  it("mở lượt đồng thời: chỉ một lượt mới, không đóng nhầm lượt thắng", async () => {
+    const { id, code } = await room(`R${run}`.slice(0, 10).toUpperCase());
+    const initial = await db.startCompetitionRound(id, 1, "R U");
+    expect(initial).not.toBeNull();
+    const outcomes = await Promise.all([
+      db.startCompetitionRound(id, 2, "U R"),
+      db.startCompetitionRound(id, 2, "F U"),
+    ]);
+    expect(outcomes.filter(Boolean)).toHaveLength(1);
+    expect(await db.getCompetitionActiveRound(id)).toMatchObject({ id: outcomes.find(Boolean)?.id, sequence: 2, status: "active" });
+    expect(await db.getCompetitionRound(id, 1)).toMatchObject({ status: "finished" });
+    expect(await db.findCompetitionRoomByCode(code)).toMatchObject({ currentRound: 2, status: "active" });
+  });
+
+  it("lỗi insert lượt mới rollback việc đóng lượt đang mở", async () => {
+    const { id, code } = await room(`F${run}`.slice(0, 10).toUpperCase());
+    const initial = await db.startCompetitionRound(id, 1, "R U");
+    const handle = await db.requireDb();
+    // Tạo lỗi UNIQUE có chủ đích chỉ trong phòng fixture này.
+    await handle.insert(cfopCompetitionRounds).values({ roomId: id, sequence: 2, scramble: "X", status: "finished" });
+    await expect(db.startCompetitionRound(id, 2, "U R")).rejects.toThrow();
+    expect(await db.getCompetitionActiveRound(id)).toMatchObject({ id: initial?.id, sequence: 1, status: "active" });
+    expect(await db.findCompetitionRoomByCode(code)).toMatchObject({ currentRound: 1, status: "active" });
+  });
 
   it("hai người cùng giành chỗ cuối thì chỉ một người vào", async () => {
     for (let round = 0; round < ROUNDS; round += 1) {

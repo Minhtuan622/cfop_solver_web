@@ -1,8 +1,10 @@
 import { useState } from "react";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { validateEntrySolution } from "@/lib/entrySolution";
 import { supportsSolutionInput } from "@/lib/solutionNotation";
 import {
   updateSolveHistory,
+  SolveHistoryStorageError,
   type SolveHistoryEntry,
   type SolvePenalty,
 } from "@/lib/solveHistory";
@@ -15,6 +17,7 @@ export function useSolveEditor({
   onSaved: (entries: SolveHistoryEntry[]) => void;
   invalidSolutionMessage: string;
 }) {
+  const { t } = useLanguage();
   const [editing, setEditing] = useState<SolveHistoryEntry | null>(null);
   const [editSeconds, setEditSeconds] = useState("");
   const [editPenalty, setEditPenalty] = useState<SolvePenalty>("none");
@@ -42,19 +45,25 @@ export function useSolveEditor({
       setSolutionError(invalidSolutionMessage);
       return;
     }
-    onSaved(
-      updateSolveHistory(editing.id, {
-        elapsedMs: Math.round(seconds * 1000),
-        penalty: editPenalty,
-        solution: validation.normalized,
-        moves: validation.moveCount,
-        note: editNote.trim(),
-        tags: editTags
-          .split(",")
-          .map(value => value.trim())
-          .filter(Boolean),
-      })
-    );
+    try {
+      onSaved(
+        updateSolveHistory(editing.id, {
+          elapsedMs: Math.round(seconds * 1000),
+          penalty: editPenalty,
+          solution: validation.normalized,
+          moves: validation.moveCount,
+          note: editNote.trim(),
+          tags: editTags
+            .split(",")
+            .map(value => value.trim())
+            .filter(Boolean),
+        })
+      );
+    } catch (error) {
+      if (!(error instanceof SolveHistoryStorageError)) throw error;
+      setSolutionError(t("timer.historySaveFailed"));
+      return;
+    }
     setEditing(null);
   };
 

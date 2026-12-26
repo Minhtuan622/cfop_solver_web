@@ -4,6 +4,7 @@ import { act, cleanup, render } from "@testing-library/react";
 import { screen } from "@testing-library/dom";
 import { fireEvent } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { toast } from "sonner";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 
 vi.mock("@/components/common/CubeNet", () => ({ CubeNet: () => <div data-testid="cube-net" />, CUBE_COLOR: { U: "#fff", R: "#f00", F: "#0a0", D: "#ff0", L: "#f80", B: "#00f" } }));
@@ -24,6 +25,7 @@ import { addSolveHistory, readSolveHistory } from "@/lib/solveHistory";
 
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
   localStorage.clear();
 });
 
@@ -45,4 +47,21 @@ describe("Timer sau khi đồng bộ cloud", () => {
     expect(readSolveHistory().map(entry => entry.elapsedMs).sort()).toEqual([12_340, 30_000]);
     expect(view.container).toHaveTextContent("30.00");
   });
+  it("báo lỗi khi không lưu được lượt vừa giải, không thay đổi lịch sử", async () => {
+    addSolveHistory({ elapsedMs: 12_340, inspectionMs: 0, input: "R U", inputKind: "scramble", moves: 0, eventId: "333" });
+    const previous = localStorage.getItem("cfop-solve-history-v1");
+    const original = Storage.prototype.setItem;
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(function (this: Storage, key: string, value: string) {
+      if (key === "cfop-solve-history-v1") throw new DOMException("full", "QuotaExceededError");
+      return original.call(this, key, value);
+    });
+    const failure = vi.spyOn(toast, "error");
+    localStorage.setItem("cfop-language", "vi");
+    render(<LanguageProvider><TimerLab /></LanguageProvider>);
+    fireEvent.click(await screen.findByTestId("solve-timer"));
+    expect(failure).toHaveBeenCalledWith(expect.stringContaining("Không lưu được lịch sử"));
+    expect(localStorage.getItem("cfop-solve-history-v1")).toBe(previous);
+    expect(readSolveHistory().map(entry => entry.elapsedMs)).toEqual([12_340]);
+  });
+
 });

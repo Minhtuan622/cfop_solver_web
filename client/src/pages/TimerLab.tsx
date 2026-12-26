@@ -66,6 +66,7 @@ import { randomThreeByThreeScramble } from "@/lib/cubeScramble";
 import { haptic, useWakeLock } from "@/lib/touchFeedback";
 import {
   addSolveHistory,
+  SolveHistoryStorageError,
   updateSolveHistory,
   formatSolveTime,
   isFmcEntry,
@@ -82,10 +83,14 @@ import { AddCubeDialog, CubeSelect, useCubes } from "@/features/cubes";
 import { cubePuzzleOf, readActiveCubeId, writeActiveCubeId } from "@/lib/cubes";
 import {
   DEFAULT_SESSION_ID,
+  SessionCreationError,
   createSession,
+  competitiveEntries,
+  practiceSessionIdForSave,
   entrySessionId,
   filterBySession,
   readSessions,
+  readStoredSessions,
   removeSession,
   renameSession,
   sessionsForEvent,
@@ -229,13 +234,13 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
   const [entries, setEntries] = useState<SolveHistoryEntry[]>(() =>
     readSolveHistory()
   );
-  const [allSessions, setAllSessions] = useState(() => readSessions());
+  const [allSessions, setAllSessions] = useState(() => readStoredSessions());
   // Lượt và phiên trên cloud về sau khi trang đã mở (vừa đăng nhập trên máy mới) thì đọc lại ngay.
   const cloudVersion = useCloudStateVersion();
   useEffect(() => {
     if (cloudVersion === 0) return;
     setEntries(readSolveHistory().slice(0, SOLVE_HISTORY_LIMIT));
-    setAllSessions(readSessions());
+    setAllSessions(readStoredSessions());
   }, [cloudVersion]);
   const [sessionId, setSessionId] = useState(() =>
     readStoredValue(`cfop-timer-session-${normalizeTimerEventId(readStoredValue("cfop-timer-event"))}`) ?? DEFAULT_SESSION_ID
@@ -346,10 +351,12 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
     writeActiveCubeId(cubePuzzle, id);
     setCubePick(value => value + 1);
   };
-  const eventEntries = useMemo(
-    () => filterBySession(filterTimerEventEntries(entries, eventId), activeSessionId, eventSessions),
-    [entries, eventId, activeSessionId, eventSessions]
-  );
+  const eventEntries = useMemo(() => {
+    const inSession = filterBySession(filterTimerEventEntries(entries, eventId), activeSessionId, eventSessions);
+    // Lượt luyện thiếu metadata vẫn còn xem được ở Lịch sử, nhưng không được tính PB của phiên thường.
+    return eventSessions.some(session => session.id === activeSessionId && session.kind === "practice")
+      ? inSession : competitiveEntries(inSession, allSessions);
+  }, [entries, eventId, activeSessionId, eventSessions, allSessions]);
   const sessionCounts = useMemo(() => {
     const counts: Record<string, number> = {};
     for (const entry of filterTimerEventEntries(entries, eventId)) {
@@ -420,8 +427,7 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
   // Linh vật chạy đua: chỉ với đề thường, đề luyện case dễ hơn nên so với kỷ lục là vô nghĩa.
   const pace = useMemo(() => {
     if (!paceRunner || practiceKind !== "standard") return null;
-    const practice = new Set(allSessions.filter(session => session.kind === "practice").map(session => session.id));
-    return paceOf(filterTimerEventEntries(entries, eventId), eventId, practice);
+    return paceOf(competitiveEntries(filterTimerEventEntries(entries, eventId), allSessions), eventId);
   }, [paceRunner, practiceKind, allSessions, entries, eventId]);
   const runner = useMemo(() => {
     if (!paceRunner) return undefined;
@@ -523,22 +529,28 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
     setTimerVersion(value => value + 1);
     setMoreOpen(false);
   };
-  const openPracticeSession = (selection: PracticeSelection, forEvent: TimerEventId) => {
+  const showSessionCreationError = (error: unknown) => {
+    toast.error(t(error instanceof SessionCreationError && error.reason === "limit" ? "timer.session.limitReached" : "timer.session.storageFailed"));
+  };
+  const openPracticeSession = (selection: PracticeSelection, forEvent: TimerEventId): boolean => {
     const name = t(`timer.practice.kind.${selection}`).replace(/^Luyện |^Practise /, "").replace(/ \(.*\)$/, "");
     const label = `${language === "vi" ? "Luyện" : "Practice"} ${name}`;
     const existing = sessionsForEvent(readSessions(), forEvent).find(session => session.kind === "practice" && session.name === label);
-    const session = existing ?? createSession({ name: label, eventId: forEvent, kind: "practice" });
-    if (!existing) setAllSessions(readSessions());
-    chooseSession(session.id, forEvent);
+    try {
+      const session = existing ?? createSession({ name: label, eventId: forEvent, kind: "practice" });
+      if (!existing) setAllSessions(readStoredSessions());
+      chooseSession(session.id, forEvent);
+      return true;
+    } catch (error) {
+      showSessionCreationError(error);
+      return false;
+    }
   };
   const choosePractice = (selection: PracticeSelection) => {
+    if (selection === "standard") chooseSession(DEFAULT_SESSION_ID);
+    else if (!openPracticeSession(selection, eventId)) return;
     setPracticeKind(selection);
     writeStoredValue("cfop-timer-practice", selection);
-    if (selection === "standard") {
-      chooseSession(DEFAULT_SESSION_ID);
-    } else {
-      openPracticeSession(selection, eventId);
-    }
     void nextScramble(true, eventId, selection);
   };
   const selectTimerEvent = (nextEventId: TimerEventId) => {
@@ -546,13 +558,19 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
     writeStoredValue("cfop-timer-event", nextEventId);
     setSessionId(readStoredValue(`cfop-timer-session-${nextEventId}`) ?? DEFAULT_SESSION_ID);
     // Đang luyện case mà đổi giữa 3x3 và OH thì lượt luyện vẫn vào phiên luyện, không lẫn vào phiên thường.
-    if (practiceKind !== "standard" && (nextEventId === "333" || nextEventId === "333oh")) openPracticeSession(practiceKind, nextEventId);
+    let nextPractice = practiceKind;
+    if (practiceKind !== "standard" && (nextEventId === "333" || nextEventId === "333oh") && !openPracticeSession(practiceKind, nextEventId)) {
+      nextPractice = "standard";
+      setPracticeKind(nextPractice);
+      writeStoredValue("cfop-timer-practice", nextPractice);
+      chooseSession(DEFAULT_SESSION_ID, nextEventId);
+    }
     setPendingMultiBlind(null);
     setMultiBlindScrambles([]);
     setSelectedMetric(null);
     setTagFilter("all");
     setNoteQuery("");
-    void nextScramble(true, nextEventId);
+    void nextScramble(true, nextEventId, nextPractice);
   };
   const bluetooth = useBluetoothTimer();
   const bleTimer =
@@ -611,6 +629,15 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
   const recordSolveRef = useRef<(completion: Parameters<typeof recordSolve>[0], source: SolveSource) => void>(() => {});
   const smartCubeActive =
     isThreeByThree && !isMultiBlind && !isFmc && smartCube.status === "connected";
+  const persistNewSolve = (input: Parameters<typeof addSolveHistory>[0]) => {
+    try {
+      return addSolveHistory(input);
+    } catch (error) {
+      if (!(error instanceof SolveHistoryStorageError)) throw error;
+      toast.error(t("timer.historySaveFailed"));
+      return null;
+    }
+  };
   const recordSolve = (
     completion: TimerCompletion & {
       moves?: number;
@@ -627,7 +654,7 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
       return;
     }
     const attempt = (source === "manual" && captured) || { scramble, draw: practiceDraw };
-    const item = addSolveHistory({
+    const item = persistNewSolve({
       elapsedMs: completion.elapsedMs,
       inspectionMs: completion.inspectionMs,
       penalty: completion.automaticPenalty,
@@ -638,26 +665,28 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
       ...(completion.solution
         ? { solution: completion.solution, moveTimes: completion.moveTimes }
         : {}),
-      tags: attempt.draw && practiceKind !== "standard" && practiceEvent ? [practiceTag(attempt.draw)] : [],
+      tags: attempt.draw ? [practiceTag(attempt.draw)] : [],
       eventId,
       source,
       // Đề luyện case ngắn hơn đề thường nên không tính cho ao của con khối.
-      ...(activeCubeId && !(attempt.draw && practiceKind !== "standard" && practiceEvent) ? { cubeId: activeCubeId } : {}),
-      ...(activeSessionId !== DEFAULT_SESSION_ID ? { sessionId: activeSessionId } : {}),
+      ...(activeCubeId && !attempt.draw ? { cubeId: activeCubeId } : {}),
+      ...(attempt.draw ? { sessionId: practiceSessionIdForSave(activeSessionId, allSessions) } : activeSessionId !== DEFAULT_SESSION_ID ? { sessionId: activeSessionId } : {}),
     });
-    const records = detectPersonalRecords(statEntries, item);
+    if (!item) return;
+    // Nếu phiên luyện vừa biến mất, lượt vẫn được giữ trong Lịch sử nhưng không báo PB của phiên mặc định.
+    const records = attempt.draw && item.sessionId !== activeSessionId ? [] : detectPersonalRecords(statEntries, item);
     announceRecords(records);
     // Lượt luyện tập (chỉ cross, chỉ F2L...) có trộn riêng nên không tính là PB thật.
-    shareRecords(eventId, statEntries.length, records, item.tags.length > 0);
+    shareRecords(eventId, statEntries.length, records, Boolean(attempt.draw));
     announceMilestone();
     announceXp(item, entries, t);
-    setEntries(previous => [item, ...previous].slice(0, SOLVE_HISTORY_LIMIT));
+    setEntries(readSolveHistory());
     writePendingScramble(null); // đã giải xong scramble này
     void nextScramble(false);
   };
   recordSolveRef.current = recordSolve;
   const saveFmc = (submission: FmcSubmission) => {
-    const item = addSolveHistory({
+    const item = persistNewSolve({
       // Như csTimer: số nước × 1000 nằm ở elapsedMs để thống kê dùng chung; thời gian thật nằm trong `fmc`.
       elapsedMs: (submission.moves ?? 0) * 1000,
       inspectionMs: 0,
@@ -672,10 +701,12 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
       fmc: { timeUsedMs: submission.timeUsedMs, notes: submission.notes },
       ...(activeSessionId !== DEFAULT_SESSION_ID ? { sessionId: activeSessionId } : {}),
     });
+    if (!item) return false;
     announceRecords(detectPersonalRecords(statEntries, item));
     announceMilestone();
     announceXp(item, entries, t);
-    setEntries(previous => [item, ...previous].slice(0, SOLVE_HISTORY_LIMIT));
+    setEntries(readSolveHistory());
+    return true;
   };
   const saveMultiBlind = () => {
     if (!pendingMultiBlind || !pendingMultiBlind.scrambles.length) return;
@@ -689,7 +720,7 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
       pendingMultiBlind.automaticPenalty === "DNF" || !result.valid
         ? "DNF"
         : pendingMultiBlind.automaticPenalty;
-    const item = addSolveHistory({
+    const item = persistNewSolve({
       elapsedMs: pendingMultiBlind.elapsedMs,
       inspectionMs: pendingMultiBlind.inspectionMs,
       penalty,
@@ -703,10 +734,11 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
       multiBlindScrambles: pendingMultiBlind.scrambles,
       ...(activeSessionId !== DEFAULT_SESSION_ID ? { sessionId: activeSessionId } : {}),
     });
+    if (!item) return;
     announceRecords(detectPersonalRecords(statEntries, item));
     announceMilestone();
     announceXp(item, entries, t);
-    setEntries(previous => [item, ...previous].slice(0, SOLVE_HISTORY_LIMIT));
+    setEntries(readSolveHistory());
     setPendingMultiBlind(null);
     void nextScramble(false);
   };
@@ -732,10 +764,20 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
     setTimerVersion(value => value + 1);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [timerLinkSearch]);
+  const saveHistoryChange = (save: () => SolveHistoryEntry[]) => {
+    try {
+      setEntries(save());
+      return true;
+    } catch (error) {
+      if (!(error instanceof SolveHistoryStorageError)) throw error;
+      toast.error(t("timer.historySaveFailed"));
+      return false;
+    }
+  };
   const recentPenalty = (entry: SolveHistoryEntry, penalty: Exclude<SolvePenalty, "none">) => {
     const next: SolvePenalty = entry.penalty === penalty ? "none" : penalty;
     haptic("penalty", haptics);
-    setEntries(updateSolveHistory(entry.id, { penalty: next }));
+    saveHistoryChange(() => updateSolveHistory(entry.id, { penalty: next }));
   };
   const removeSolve = (entry: SolveHistoryEntry) => {
     haptic("remove", haptics);
@@ -750,7 +792,7 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
       return;
     }
     if (latest.penalty === shortcut.penalty) return;
-    setEntries(updateSolveHistory(latest.id, { penalty: shortcut.penalty }));
+    if (!saveHistoryChange(() => updateSolveHistory(latest.id, { penalty: shortcut.penalty }))) return;
     toast(t("timer.shortcut.applied", { penalty: shortcut.penalty === "none" ? t("timer.shortcut.ok") : shortcut.penalty }));
   });
   // Bộ nhớ trình duyệt đầy nên phải bỏ bớt lượt cũ nhất: báo để người dùng xuất bản lưu nếu cần.
@@ -805,16 +847,29 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
                       setMoreOpen(false);
                     },
                     onCreate: name => {
-                      const created = createSession({ name, eventId });
-                      setAllSessions(readSessions());
-                      chooseSession(created.id);
-                      setMoreOpen(false);
+                      try {
+                        const created = createSession({ name, eventId });
+                        setAllSessions(readStoredSessions());
+                        chooseSession(created.id);
+                        setMoreOpen(false);
+                        return true;
+                      } catch (error) {
+                        showSessionCreationError(error);
+                        return false;
+                      }
                     },
-                    onRename: (id, name) => setAllSessions(renameSession(id, name)),
+                    onRename: (id, name) => {
+                      try { renameSession(id, name); setAllSessions(readStoredSessions()); return true; }
+                      catch (error) { showSessionCreationError(error); return false; }
+                    },
                     onMergeInto: (fromId, targetId) => {
-                      setEntries(reassignSolveSession(fromId, targetId === DEFAULT_SESSION_ID ? undefined : targetId));
-                      setAllSessions(removeSession(fromId));
-                      chooseSession(targetId);
+                      if (!saveHistoryChange(() => reassignSolveSession(fromId, targetId === DEFAULT_SESSION_ID ? undefined : targetId))) return false;
+                      try {
+                        removeSession(fromId);
+                        setAllSessions(readStoredSessions());
+                        chooseSession(targetId);
+                        return true;
+                      } catch (error) { showSessionCreationError(error); return false; }
                     },
                   }}
                 />
