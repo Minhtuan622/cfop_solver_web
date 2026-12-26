@@ -23,3 +23,8 @@
 
 - Điện thoại dọc và tablet dọc giữ bố cục xếp dọc. Điện thoại ngang có chiều rộng từ 640px, chiều cao tối đa 540px và cảm ứng hiển thị hai cột 5:7 (khối gọn, giữ trong tầm mắt khi cuộn; lời giải rộng hơn). Desktop giữ bố cục hai cột.
 - Khi đã có lời giải, mở **Chọn bước lời giải** rồi chọn giai đoạn cần tập (2 thao tác), không phải bấm mũi tên qua nhiều giai đoạn; vẫn hỗ trợ mũi tên trước/sau. Chọn giai đoạn đưa tới nước đầu tiên của bước; không tạo bước giả cho giai đoạn không cần nước. **Xem cả lời giải** hiển thị đầy đủ các giai đoạn, kể cả 0 nước.
+
+## Đối chiếu video cho lượt Timer
+
+- **Kết quả → chọn lượt giải 3×3 thường đủ điều kiện → Đối chiếu video** (3 thao tác qua lối Kết quả trực tiếp). Đây là thao tác theo ngữ cảnh, cần đúng ID của lượt hiện hữu nên không tạo một điểm vào chung với ID giả trong Tìm tính năng. Mở trang Kết quả từ danh mục nếu không có lối trực tiếp; chọn lượt là chọn dữ liệu đầu vào của tác vụ.
+- Chọn tệp và xác nhận hướng cầm là thao tác dữ liệu bắt buộc, không phải điều hướng. Bản xem không xác minh, không thêm lượt, không đổi lịch sử hoặc đưa vào Coach.

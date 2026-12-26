@@ -4,7 +4,8 @@ import { formatDateTime, localeOf } from "@/lib/locale";
 import { toast } from "sonner";
 import { useMemo } from "react";
 import { Copy, Pencil, Play, Trash2, BarChart3 } from "@/components/ui/Icon";
-import { Button } from "@/components/ui/Button";
+import { Link } from "wouter";
+import { Button, buttonClass } from "@/components/ui/Button";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { type SolveHistoryEntry, type SolvePenalty } from "@/lib/solveHistory";
 import { formatShortSolveResult, formatShortSolveTime, formatSeconds } from "@/lib/formatShortSolveTime";
@@ -33,6 +34,7 @@ export function HistorySolveDetail({
   peers = [],
   averages = null,
   behindPb = null,
+  videoPreviewHref = null,
 }: {
   item: SolveHistoryEntry;
   onPenalty: (item: SolveHistoryEntry, penalty: Exclude<SolvePenalty, "none">) => void;
@@ -40,6 +42,7 @@ export function HistorySolveDetail({
   onDelete: (item: SolveHistoryEntry) => void;
   onReplay: (item: SolveHistoryEntry) => void;
   onAnalyze: (item: SolveHistoryEntry) => void;
+  videoPreviewHref?: string | null;
   /** Recent solves of the same list, newest first; used to tell what a normal pause is for this player. */
   peers?: readonly SolveHistoryEntry[];
   /** Ao5 và Ao12 kết thúc ở lượt này; null là không hiện. */
@@ -202,12 +205,17 @@ export function HistorySolveDetail({
         </div>
       ) : null}
 
-      {item.solution.trim() || item.moveTimes ? (
+      {item.solution.trim() || item.moveTimes || videoPreviewHref ? (
         <div className="mt-5 flex flex-wrap gap-2">
           {item.solution.trim() ? (
             <Button variant="primary" size="sm" icon={<Play aria-hidden="true" />} onClick={() => onReplay(item)}>
               {t("history.detail.replay")}
             </Button>
+          ) : null}
+          {videoPreviewHref ? (
+            <Link href={videoPreviewHref} className={cn(buttonClass("soft", "sm"), "coarse:min-h-11")} data-testid="history-video-preview">
+              {t("video.preview.open")}
+            </Link>
           ) : null}
           {item.moveTimes ? (
             <Button variant="soft" size="sm" icon={<BarChart3 aria-hidden="true" />} onClick={() => onAnalyze(item)}>
