@@ -19,6 +19,7 @@ export function HistorySolveRow({
   checked,
   showCheck = true,
   onOpen,
+  opensDialog = false,
   onCheck,
   onPenalty,
   onEdit,
@@ -34,7 +35,8 @@ export function HistorySolveRow({
   checked: boolean;
   /** Điện thoại: ô chọn chỉ hiện khi bật chế độ chọn nhiều lượt. */
   showCheck?: boolean;
-  onOpen: () => void;
+  opensDialog?: boolean;
+  onOpen: (opener: HTMLButtonElement) => void;
   /** range: giữ Shift khi bấm, chọn cả dải từ ô vừa bấm trước đó. */
   onCheck: (range: boolean) => void;
   onPenalty: (item: SolveHistoryEntry, penalty: Exclude<SolvePenalty, "none">) => void;
@@ -60,7 +62,8 @@ export function HistorySolveRow({
       </span>
       <button
         type="button"
-        onClick={onOpen}
+        onClick={event => onOpen(event.currentTarget)}
+        aria-haspopup={opensDialog ? "dialog" : undefined}
         aria-current={active ? "true" : undefined}
         className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1 rounded-panel px-2 py-2.5 text-left focus-visible:ring-4 focus-visible:ring-primary/20"
       >

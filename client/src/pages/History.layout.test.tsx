@@ -29,11 +29,11 @@ vi.mock("@/lib/timerEvents", () => ({ TIMER_EVENTS: [{ id: "333", labelVi: "3×3
 vi.mock("@/lib/solutionNotation", () => ({ hasSolutionPreview: () => false, supportsSolutionInput: () => true, tokenizeSolution: (_: string, s: string) => s.split(/\s+/).filter(Boolean), solutionNotationFor: () => ({ kind: "none" }) }));
 vi.mock("@/lib/solveHistory", () => ({ readSolveHistory: () => entries, effectiveTime: (entry: { elapsedMs: number; penalty: string }) => entry.penalty === "DNF" ? null : entry.elapsedMs, exportSolveHistory: () => entries, importSolveHistory: () => entries, formatSolveResult: (entry: { elapsedMs: number }) => `${entry.elapsedMs / 1000}s`, formatSolveTime: (value: number) => `${value / 1000}s`, updateSolveHistory: () => entries, deleteSolveHistory: () => entries, deleteSolveHistoryMany: () => entries }));
 
-function stubMatchMedia(matches: boolean) {
-  window.matchMedia = ((query: string) => ({ matches, media: query, onchange: null, addEventListener: () => undefined, removeEventListener: () => undefined, addListener: () => undefined, removeListener: () => undefined, dispatchEvent: () => false })) as typeof window.matchMedia;
+function stubMatchMedia(desk: boolean) {
+  window.matchMedia = ((query: string) => ({ matches: query === "(min-width: 1024px)" || (desk && query === "(min-width: 64rem) and (pointer: fine)"), media: query, onchange: null, addEventListener: () => undefined, removeEventListener: () => undefined, addListener: () => undefined, removeListener: () => undefined, dispatchEvent: () => false })) as typeof window.matchMedia;
 }
 
-// Mặc định là màn hình không phải máy tính (có cột chi tiết); ca máy tính tự bật lại.
+// Mặc định là tablet ngang rộng (có cột chi tiết); ca máy tính tự bật pointer fine.
 beforeEach(() => {
   localStorage.clear();
   stubMatchMedia(false);

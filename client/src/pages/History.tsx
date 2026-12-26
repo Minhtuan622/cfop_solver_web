@@ -206,12 +206,19 @@ export default function History() {
     id === "detail" ? true : layoutPrefs.isVisible(id)
   );
   const deskDetail = deskLayout.custom && deskLayout.layout.columns.some(column => column.ids.includes("detail"));
-  const sidebarDetail = (desktop && !desk) || deskDetail;
+  // Opening a row follows the rendered detail panel, not the breakpoint alone.
+  // A wide touch tablet with the panel hidden must still be able to open details.
+  const inlineDetail = desktop && !desk && layoutPrefs.isVisible("detail");
+  const sidebarDetail = inlineDetail || deskDetail;
   const [selectMode, setSelectMode] = useState(false);
   const collapsed = phone && !listOpen;
   const visibleEntries = listed.slice(0, collapsed ? PHONE_PREVIEW_COUNT : visibleCount);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const detailOpener = useRef<HTMLButtonElement | null>(null);
+  useEffect(() => {
+    if (sidebarDetail) setSheetOpen(false);
+  }, [sidebarDetail]);
   const { openReplay, openAnalysis, dialogs: replayDialogs } = useSolveReplay();
   const groups = useMemo(() => groupSolvesByDay(visibleEntries), [visibleEntries]);
   const activeItem =
@@ -229,9 +236,12 @@ export default function History() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [hasSelection]);
-  const openSolve = (item: SolveHistoryEntry) => {
+  const openSolve = (item: SolveHistoryEntry, opener: HTMLButtonElement) => {
     setActiveId(item.id);
-    if (!sidebarDetail) setSheetOpen(true);
+    if (!sidebarDetail) {
+      detailOpener.current = opener;
+      setSheetOpen(true);
+    }
   };
   const groupLabel = (time: number) => {
     const now = Date.now();
@@ -448,8 +458,6 @@ export default function History() {
     );
   };
 
-  const showDetail = layoutPrefs.isVisible("detail");
-
   const detail = activeItem ? (
     <HistorySolveDetail
       item={activeItem}
@@ -624,7 +632,7 @@ export default function History() {
                 <div key="list" className="grid grid-cols-12 items-start gap-4 lg:gap-6">
             <section
               aria-labelledby="history-list-heading"
-              className={showDetail && !desk ? "col-span-12 lg:col-span-8" : "col-span-12"}
+              className={inlineDetail ? "col-span-12 lg:col-span-8" : "col-span-12"}
             >
               <div className="mb-3 flex items-center justify-between gap-2 px-2">
                 <h2 id="history-list-heading" className="m-0 font-display text-xl font-bold tracking-tight text-ink max-sm:text-lg">
@@ -703,7 +711,8 @@ export default function History() {
                             active={activeItem?.id === item.id && (sidebarDetail || sheetOpen)}
                             checked={selectedIds.has(item.id)}
                             showCheck={selectMode}
-                            onOpen={() => openSolve(item)}
+                            opensDialog={!sidebarDetail}
+                            onOpen={opener => openSolve(item, opener)}
                             onCheck={range => toggleSelected(item.id, range)}
                             onPenalty={updatePenalty}
                             onEdit={item => editor.open(item)}
@@ -743,8 +752,8 @@ export default function History() {
               )}
             </section>
 
-            {showDetail && !desk ? (
-            <div className="col-span-12 hidden lg:col-span-4 lg:block">
+            {inlineDetail ? (
+            <div className="col-span-12 lg:col-span-4">
               <div className="sticky top-24 flex flex-col gap-4">
                 <section className="rounded-card bg-surface p-5 sm:p-6" aria-label={t("history.detail.title")}>
                   {detail}
@@ -818,7 +827,13 @@ export default function History() {
         </div>
       )}
       {!sidebarDetail ? (
-        <Sheet open={sheetOpen && Boolean(activeItem)} onOpenChange={setSheetOpen} title={t("history.detail.title")}>
+        <Sheet
+          open={sheetOpen && Boolean(activeItem)}
+          onOpenChange={setSheetOpen}
+          title={t("history.detail.title")}
+          closeLabel={t("history.detail.close")}
+          returnFocusRef={detailOpener}
+        >
           <div className="px-2 pb-2">{detail}</div>
         </Sheet>
       ) : null}

@@ -1,9 +1,11 @@
-import { useRef, type ReactNode } from "react";
+import { useRef, type ReactNode, type RefObject } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { keepOpenOnToast } from "./toastLayer";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { useCloseRequest } from "@/lib/useCloseRequest";
 import { cn } from "@/lib/utils";
+import { Button } from "./Button";
+import { X } from "./Icon";
 
 const PHONE_QUERY = "(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)";
 
@@ -18,6 +20,8 @@ export function Sheet({
   children,
   className,
   quietOpen = false,
+  closeLabel,
+  returnFocusRef,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -26,6 +30,10 @@ export function Sheet({
   className?: string;
   /** Điện thoại: không tự vào ô nhập đầu tiên, để bàn phím không bật lên che danh sách. */
   quietOpen?: boolean;
+  /** Optional explicit close action, permanently visible above scrolling content. */
+  closeLabel?: string;
+  /** Trigger recorded by the caller, including taps which do not move focus. */
+  returnFocusRef?: RefObject<HTMLElement | null>;
 }) {
   const phone = useMediaQuery(PHONE_QUERY);
   useCloseRequest(open, () => onOpenChange(false));
@@ -39,7 +47,7 @@ export function Sheet({
           aria-describedby={undefined}
           onInteractOutside={keepOpenOnToast}
           onOpenAutoFocus={event => {
-            opener.current = document.activeElement as HTMLElement | null;
+            opener.current = returnFocusRef?.current ?? document.activeElement as HTMLElement | null;
             if (!quietOpen || !phone) return;
             event.preventDefault();
             (event.target as HTMLElement).focus();
@@ -59,9 +67,22 @@ export function Sheet({
           )}
         >
           {phone ? <div className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-surface-3" aria-hidden="true" /> : null}
-          <DialogPrimitive.Title className="m-0 px-5 pb-2 pt-3 text-base font-semibold tracking-tight text-ink">
-            {title}
-          </DialogPrimitive.Title>
+          {closeLabel ? (
+            <div className="flex shrink-0 items-center justify-between gap-2 px-5 pb-2 pt-2">
+              <DialogPrimitive.Title className="m-0 min-w-0 text-base font-semibold tracking-tight text-ink">
+                {title}
+              </DialogPrimitive.Title>
+              <DialogPrimitive.Close asChild>
+                <Button variant="ghost" size="plain" className="size-11 shrink-0" aria-label={closeLabel}>
+                  <X aria-hidden="true" className="text-xl" />
+                </Button>
+              </DialogPrimitive.Close>
+            </div>
+          ) : (
+            <DialogPrimitive.Title className="m-0 px-5 pb-2 pt-3 text-base font-semibold tracking-tight text-ink">
+              {title}
+            </DialogPrimitive.Title>
+          )}
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pb-4">{children}</div>
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
