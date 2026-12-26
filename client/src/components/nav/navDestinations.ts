@@ -31,6 +31,7 @@ import {
   MessageCircle,
   Newspaper,
   SlidersHorizontal,
+  Target,
   UsersRound,
 } from "@/components/ui/Icon";
 import type { AccountNavItem } from "@/features/profile/lib/accountNavItems";
@@ -62,6 +63,7 @@ export const CUBES = dest("/cubes", "nav.cubes", exact("/cubes"), BoxIcon);
 export const VIDEO = dest("/video", "nav.video", exact("/video"), Camera);
 export const PLAY = dest("/play", "nav.play", exact("/play"), Play);
 export const AWARDS = dest("/awards", "nav.awards", exact("/awards"), Medal);
+export const PODIUM = dest("/podium", "nav.podium", exact("/podium"), Target);
 export const RECAP = dest("/recap", "nav.recap", exact("/recap"), Sparkles);
 export const MOSAIC = dest("/mosaic", "nav.mosaic", exact("/mosaic"), Grid);
 export const DAILY = dest("/daily", "nav.daily", exact("/daily"), Calendar3);
@@ -142,7 +144,7 @@ const single = (id: string, destination: NavDestination): NavGroup => ({
 });
 
 const LEARN_ITEMS = [LEARN_PATH, SOLVE, REVIEW, CATALOG];
-const CONTEST_ITEMS = [DAILY, ROOMS_IN_MENU, RANKINGS, AWARDS];
+const CONTEST_ITEMS = [DAILY, ROOMS_IN_MENU, RANKINGS, PODIUM, AWARDS];
 const WCA_ITEMS = [WCA, WCA_RANKINGS, WCA_RULES];
 const FUN_ITEMS = [RECAP, MOSAIC];
 

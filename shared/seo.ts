@@ -230,6 +230,15 @@ export const ROUTE_SEO: readonly RouteSeo[] = [
     ],
     index: true,
   },
+  {
+    path: "/podium",
+    title: ["Đoán podium giải rubik ở Việt Nam", "Guess the podium at Vietnamese cubing competitions"],
+    description: [
+      "Đoán top 3 từng nội dung trước giải WCA tại Việt Nam, web tự chấm theo WCA Live và xếp hạng người đoán. Không dính tiền.",
+      "Pick the top 3 before WCA competitions in Vietnam. Scored from WCA Live, with a leaderboard. No money involved.",
+    ],
+    index: true,
+  },
   { path: "/recap", title: ["Tổng kết năm", "Year recap"], description: HOME.description, index: false },
   { path: "/cubes", title: ["Sổ khối", "My cubes"], description: HOME.description, index: false },
   {
