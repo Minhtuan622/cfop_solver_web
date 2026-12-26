@@ -1,0 +1,68 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { TrpcContext } from "./_core/context";
+import type { GroupRole } from "../shared/groups";
+
+vi.mock("./db", async () => {
+  const comps = await vi.importActual<typeof import("./db/groupComps")>("./db/groupComps");
+  const groups = await vi.importActual<typeof import("./db/groups")>("./db/groups");
+  const social = await vi.importActual<typeof import("./db/social")>("./db/social");
+  return Object.fromEntries(
+    Object.entries({ ...social, ...groups, ...comps }).map(([key, value]) => [key, typeof value === "function" ? vi.fn() : value])
+  );
+});
+
+import { appRouter } from "./routers";
+import * as db from "./db";
+
+const mocked = vi.mocked(db);
+
+function caller(accountId: number | null) {
+  return appRouter.createCaller({
+    cfopAccount: accountId === null ? null : { id: accountId },
+    req: { headers: {}, socket: { remoteAddress: `10.4.${accountId ?? 0}.1` } },
+    res: { setHeader: vi.fn() },
+  } as unknown as TrpcContext);
+}
+
+const comp = { id: 7, groupId: 5, name: "Giải CLB", heldOn: "2026-12-27", events: [{ eventId: "333" as const, format: "mo3" as const }] };
+let roles: Record<number, GroupRole>;
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  roles = { 1: "owner", 2: "admin", 3: "member" };
+  mocked.findGroup.mockResolvedValue({ id: 5, name: "CLB", description: "", joinPolicy: "invite", ownerId: 1, memberCount: 3, createdAt: new Date(0) });
+  mocked.groupRole.mockImplementation(async (_groupId, accountId) => roles[accountId] ?? null);
+  mocked.isBlockedEitherWay.mockResolvedValue(false);
+  mocked.findGroupComp.mockResolvedValue(comp);
+  mocked.findCompCompetitor.mockResolvedValue({ id: 11, compId: 7, name: "An" });
+  mocked.listCompCompetitors.mockResolvedValue([{ id: 11, name: "An" }]);
+  mocked.listCompResults.mockResolvedValue([]);
+  mocked.countGroupComps.mockResolvedValue(0);
+});
+
+describe("giải CLB: quyền xem và ghi", () => {
+  it("nhóm cần lời mời thì chỉ thành viên xem được giải", async () => {
+    await expect(caller(null).groupComps.get({ compId: 7 })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(caller(9).groupComps.list({ groupId: 5 })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(caller(3).groupComps.get({ compId: 7 })).resolves.toMatchObject({ canManage: false, competitors: [{ id: 11, name: "An" }] });
+  });
+
+  it("thành viên thường không tạo giải và không nhập giờ được", async () => {
+    await expect(caller(3).groupComps.create({ groupId: 5, name: "Giải", heldOn: "2026-12-27", events: [{ eventId: "333", format: "ao5" }] }))
+      .rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(caller(3).groupComps.saveResult({ competitorId: 11, eventId: "333", attempts: [{ ms: 12_000, penalty: "none" }] }))
+      .rejects.toMatchObject({ code: "FORBIDDEN" });
+    expect(mocked.saveCompResult).not.toHaveBeenCalled();
+  });
+
+  it("quản trị viên nhập giờ, số ô theo thể thức của nội dung", async () => {
+    await caller(2).groupComps.saveResult({ competitorId: 11, eventId: "333", attempts: [{ ms: 999, penalty: "DNF" }] });
+    expect(mocked.saveCompResult).toHaveBeenCalledWith({ compId: 7, competitorId: 11, eventId: "333", attempts: [{ ms: 0, penalty: "DNF" }, null, null] });
+    await expect(caller(2).groupComps.saveResult({ competitorId: 11, eventId: "222", attempts: [null] })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+  });
+
+  it("bỏ qua tên đã có trong giải", async () => {
+    await expect(caller(1).groupComps.addCompetitors({ compId: 7, names: ["an", " Bình ", "bình"] })).resolves.toEqual({ added: 1 });
+    expect(mocked.insertCompCompetitors).toHaveBeenCalledWith(7, ["Bình"]);
+  });
+});

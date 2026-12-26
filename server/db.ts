@@ -10,6 +10,7 @@ export * from "./db/social";
 export * from "./db/feed";
 export * from "./db/personalBests";
 export * from "./db/groups";
+export * from "./db/groupComps";
 export * from "./db/chat";
 export * from "./db/notifications";
 export * from "./db/suggestions";

@@ -1251,3 +1251,9 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 
 ## Dự đoán trước giải (26/12)
 - Trang giải WCA chưa kết thúc có tab Dự đoán: từ lượt bấm giờ 90 ngày gần đây, ước tính khả năng qua cutoff, phá PB và khoảng hạng ở vòng 1; dưới 12 lượt thì không đoán.
+
+## Giải CLB offline (26/12)
+
+- Trang nhóm có mục Giải CLB: chủ nhóm và quản trị viên tạo giải, chọn nội dung và thể thức (Ao5, Mo3, Bo3), thêm người thi bằng tên (không cần tài khoản).
+- Nhập giờ tại chỗ (gõ liền số, chọn +2, DNF, DNS), web tự tính trung bình và xếp hạng theo luật WCA; người xem thấy thứ hạng tự cập nhật.
+- Giải ghi rõ là không chính thức, không tính vào WCA.

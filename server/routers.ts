@@ -12,6 +12,7 @@ import { socialRouter } from "./routers/social";
 import { feedRouter } from "./routers/feed";
 import { friendsRouter } from "./routers/friends";
 import { groupsRouter } from "./routers/groups";
+import { groupCompsRouter } from "./routers/groupComps";
 import { chatRouter } from "./routers/chat";
 import { notificationsRouter } from "./routers/notifications";
 import { adminRouter } from "./routers/admin";
@@ -32,6 +33,7 @@ export const appRouter = router({
   feed: feedRouter,
   friends: friendsRouter,
   groups: groupsRouter,
+  groupComps: groupCompsRouter,
   chat: chatRouter,
   notifications: notificationsRouter,
   admin: adminRouter,
