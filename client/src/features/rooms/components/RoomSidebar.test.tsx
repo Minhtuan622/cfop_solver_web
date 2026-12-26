@@ -26,6 +26,7 @@ const props = () => ({
   integrityFlags: [],
   isSpectator: false,
   messages: [],
+  viewerId: 1,
   chat: "",
   onChatChange: vi.fn(),
   onSend: vi.fn(),

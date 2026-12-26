@@ -2,7 +2,8 @@
  * Ảnh khoe linh vật (1080×1350) để người chơi tự đăng. Chỉ dựng ảnh trên máy: không gửi đi đâu.
  */
 import { exportPalette } from "@/features/timer/lib/exportPalette";
-import { downloadUrl } from "@/lib/browserDownload";
+import { downloadUrl, shareNativeFile } from "@/lib/browserDownload";
+import { isNativeApp } from "@/lib/nativeApp";
 import type { MascotAnimal, MascotSize } from "@/lib/mascot";
 import type { Worn } from "@/lib/wardrobe";
 import { MASCOT_VIEW_BOX, mascotSvg } from "./mascotSvg";
@@ -65,6 +66,11 @@ export async function renderMascotCard(card: MascotCard): Promise<Blob> {
  * Điện thoại: mở bảng chia sẻ của máy kèm ảnh. Máy tính (hoặc trình duyệt không chia sẻ được file): tải ảnh về.
  */
 export async function sendMascotCard(file: File): Promise<"shared" | "saved"> {
+  // Trong app, bảng chia sẻ cũng là chỗ lưu; lỗi thì nơi đó đã báo nên không báo "đã lưu".
+  if (isNativeApp()) {
+    await shareNativeFile(file.name, file);
+    return "shared";
+  }
   const data = { files: [file] };
   if (window.matchMedia?.("(pointer: coarse)").matches && typeof navigator.share === "function" && navigator.canShare?.(data)) {
     try {

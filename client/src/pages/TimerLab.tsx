@@ -1,3 +1,4 @@
+import { isNativeApp } from "@/lib/nativeApp";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { ScrambleMoves } from "@/components/common/ScrambleMoves";
 import { formatNumber, localeOf } from "@/lib/locale";
@@ -765,7 +766,7 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
     };
   }, [t]);
   // Trình duyệt không kết nối được cả hai thì nói một câu, không chiếm hai khối.
-  const deviceBars = smartCube.status === "unsupported" && bluetooth.status === "unsupported" ? (
+  const deviceBars = isNativeApp() ? null : smartCube.status === "unsupported" && bluetooth.status === "unsupported" ? (
     <p className="m-0 px-1 text-xs text-muted">{t("timer.devicesUnsupported")}</p>
   ) : (
     <>
@@ -1081,7 +1082,7 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
         ) : null}
         <OptionsRow icon={<Settings aria-hidden="true" />} label={t("timer.openSettings")} hint={t("timer.openSettingsHint")} onClick={() => navigate("/settings?group=timer")} />
       </OptionsGroup>
-      {!isMultiBlind ? <OptionsGroup title={t("timer.devices")}>{deviceBars}</OptionsGroup> : null}
+      {!isMultiBlind && !isNativeApp() ? <OptionsGroup title={t("timer.devices")}>{deviceBars}</OptionsGroup> : null}
       {!isMultiBlind ? (
         <div className="max-lg:hidden">
         <OptionsGroup title={t("timer.shortcut.title")}>

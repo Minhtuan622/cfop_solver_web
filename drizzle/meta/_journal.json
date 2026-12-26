@@ -463,6 +463,13 @@
       "when": 1798268333229,
       "tag": "0065_group_comps",
       "breakpoints": true
+    },
+    {
+      "idx": 66,
+      "version": "5",
+      "when": 1798274893277,
+      "tag": "0066_room_message_hidden",
+      "breakpoints": true
     }
   ]
 }

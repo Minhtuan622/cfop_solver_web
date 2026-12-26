@@ -101,7 +101,7 @@ export const adminRouter = router({
 
   /** Hiện lại bài, bình luận hay tin nhắn đã ẩn nhầm. */
   unhide: adminProcedure
-    .input(z.object({ targetType: z.enum(["post", "comment", "message"]), targetId: z.number().int().positive() }))
+    .input(z.object({ targetType: z.enum(["post", "comment", "message", "algorithm", "roomMessage"]), targetId: z.number().int().positive() }))
     .use(adminAction)
     .mutation(async ({ input }) => {
       await setHidden(input.targetType, input.targetId, false);

@@ -27,6 +27,12 @@ export const THIRD_PARTY_LICENSES: readonly LicensedPackage[] = [
     "homepage": "https://capacitorjs.com"
   },
   {
+    "name": "@capacitor/filesystem",
+    "license": "MIT",
+    "author": "Outsystems",
+    "homepage": "https://github.com/ionic-team/capacitor-filesystem#readme"
+  },
+  {
     "name": "@capacitor/haptics",
     "license": "MIT",
     "author": "Ionic",
@@ -45,6 +51,12 @@ export const THIRD_PARTY_LICENSES: readonly LicensedPackage[] = [
     "homepage": "https://github.com/ionic-team/capacitor-plugins#readme"
   },
   {
+    "name": "@capacitor/share",
+    "license": "MIT",
+    "author": "Ionic",
+    "homepage": "https://github.com/ionic-team/capacitor-plugins#readme"
+  },
+  {
     "name": "@capacitor/splash-screen",
     "license": "MIT",
     "author": "Ionic",
@@ -55,6 +67,10 @@ export const THIRD_PARTY_LICENSES: readonly LicensedPackage[] = [
     "license": "MIT",
     "author": "Ionic",
     "homepage": "https://github.com/ionic-team/capacitor-plugins#readme"
+  },
+  {
+    "name": "@capacitor/synapse",
+    "license": "ISC"
   },
   {
     "name": "@cubing/lazy-promise",

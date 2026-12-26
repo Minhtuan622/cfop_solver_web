@@ -1,3 +1,4 @@
+import { isNativeApp } from "@/lib/nativeApp";
 import { lazy, Suspense, useEffect } from "react";
 import NotFound from "@/pages/NotFound";
 import { Redirect, Route, Switch, useLocation } from "wouter";
@@ -173,7 +174,7 @@ function Router() {
           <Redirect to="/wca?tab=rankings" replace />
         </Route>
         <Route path="/about" component={About} />
-        <Route path="/donate" component={Donate} />
+        <Route path="/donate">{isNativeApp() ? <Redirect to="/" replace /> : <Donate />}</Route>
         <Route path="/report-bug" component={ReportBug} />
         <Route path="/guide/:group" component={Guide} />
         <Route path="/guide" component={Guide} />

@@ -63,6 +63,8 @@ export const adminWords: Dictionary = {
   "admin.target.comment": ["Bình luận", "Comment"],
   "admin.target.group": ["Nhóm", "Group"],
   "admin.target.message": ["Tin nhắn", "Message"],
+  "admin.target.algorithm": ["Công thức chia sẻ", "Shared algorithm"],
+  "admin.target.roomMessage": ["Chat phòng thi", "Room chat"],
   "admin.reportedBy": ["{name} báo cáo", "Reported by {name}"],
   "admin.reportedByGone": ["Người báo cáo đã xóa tài khoản", "The reporter deleted their account"],
   "admin.gone": ["Nội dung này đã bị xóa.", "This content was deleted."],

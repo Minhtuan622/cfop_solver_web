@@ -1,3 +1,4 @@
+import { isNativeApp } from "@/lib/nativeApp";
 import { ErrorNote } from "@/components/ui/ErrorNote";
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
@@ -59,6 +60,8 @@ export function SmartCubeStateButton({
       setBusy(false);
     }
   };
+
+  if (isNativeApp()) return null;
 
   if (asRow)
     return (

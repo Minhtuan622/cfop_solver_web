@@ -20,7 +20,7 @@ import { useTRPC } from "@/lib/trpc";
 export const REPORT_REASONS = ["spam", "harassment", "inappropriate", "impersonation", "other"] as const;
 type ReportReason = (typeof REPORT_REASONS)[number];
 
-export type ReportTargetType = "account" | "post" | "comment" | "group" | "message";
+export type ReportTargetType = "account" | "post" | "comment" | "group" | "message" | "algorithm" | "roomMessage";
 
 const REPORT_TITLE: Record<ReportTargetType, string> = {
   account: "community.report.title",
@@ -28,21 +28,23 @@ const REPORT_TITLE: Record<ReportTargetType, string> = {
   comment: "community.report.titleComment",
   group: "community.report.titleGroup",
   message: "community.report.titleMessage",
+  algorithm: "community.report.titleAlgorithm",
+  roomMessage: "community.report.titleMessage",
 };
 
 export function ReportDialog({
   open,
   targetType = "account",
   targetId,
-  name,
+  name = "",
   onClose,
 }: {
   open: boolean;
-  /** Báo cáo một người, một bài trên bảng tin, một bình luận, một nhóm hay một tin nhắn. */
+  /** Báo cáo một người, một bài trên bảng tin, một bình luận, một nhóm, một tin nhắn, một công thức chia sẻ hay một câu trong chat phòng thi. */
   targetType?: ReportTargetType;
   targetId: number;
   /** Tên người đứng sau thứ bị báo cáo. */
-  name: string;
+  name?: string;
   onClose: () => void;
 }) {
   const { t } = useLanguage();
@@ -64,7 +66,7 @@ export function ReportDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{t(REPORT_TITLE[targetType], { name })}</DialogTitle>
-          <DialogDescription>{t("community.report.detail", { name })}</DialogDescription>
+          <DialogDescription>{t(targetType === "algorithm" ? "community.report.detailAlgorithm" : "community.report.detail", { name })}</DialogDescription>
         </DialogHeader>
         <form
           className="flex flex-col gap-4"

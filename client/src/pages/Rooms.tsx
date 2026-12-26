@@ -425,6 +425,7 @@ export default function Rooms() {
       integrityFlags={room.integrityFlags}
       isSpectator={room.isSpectator}
       messages={room.messages}
+      viewerId={account.data.id}
       chat={chat}
       onChatChange={setChat}
       onSend={() => send.mutate({ code, content: chat })}

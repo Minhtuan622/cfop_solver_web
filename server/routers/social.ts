@@ -1,4 +1,5 @@
 import { TRPCError } from "@trpc/server";
+import type { ReportTargetType } from "../db/social";
 import { z } from "zod";
 import { PROVINCE_IDS } from "../../shared/provinces";
 import {
@@ -38,7 +39,10 @@ import {
   unblockAccount,
   updateSocialPrivacy,
   findFeedComment,
+  findAlgorithmSubmissionById,
   findChatMessage,
+  findCompetitionMember,
+  findCompetitionMessage,
   canViewConversation,
   findGroup,
   findVisibleFeedPost,
@@ -109,7 +113,20 @@ async function clearNotifications(recipientId: number, actorId: number, kinds: r
 const TARGET_GONE = "Nội dung này không còn nữa.";
 
 /** Người đứng sau thứ bị báo cáo, hoặc null khi nó không còn hay người báo cáo không xem được. */
-async function reportTargetAuthor(targetType: "account" | "post" | "comment" | "group" | "message", targetId: number, viewerId: number) {
+async function reportTargetAuthor(targetType: ReportTargetType, targetId: number, viewerId: number) {
+  if (targetType === "algorithm") {
+    const submission = await findAlgorithmSubmissionById(targetId);
+    // Người gửi đã xóa tài khoản thì công thức vẫn báo cáo được: 0 không trùng tài khoản nào.
+    return submission?.status === "approved" ? submission.accountId ?? 0 : null;
+  }
+  if (targetType === "roomMessage") {
+    // Chỉ người đang ở trong phòng mới đọc được chat của phòng đó.
+    const message = await findCompetitionMessage(targetId);
+    if (!message || message.hiddenAt) return null;
+    const member = await findCompetitionMember(message.roomId, viewerId);
+    if (!member || member.removedAt) return null;
+    return message.accountId;
+  }
   if (targetType === "account") return (await findSocialAccount(targetId)) ? targetId : null;
   if (targetType === "message") {
     // Chỉ báo cáo được tin mình đang đọc được: tin còn hiện, trong cuộc trò chuyện mình ở, của người không chặn nhau với mình.
@@ -331,7 +348,7 @@ export const socialRouter = router({
 
   report: cfopAccountProcedure
     .input(z.object({
-      targetType: z.enum(["account", "post", "comment", "group", "message"]),
+      targetType: z.enum(["account", "post", "comment", "group", "message", "algorithm", "roomMessage"]),
       targetId: z.number().int().positive(),
       reason: z.enum(REPORT_REASONS),
       details: z.string().trim().max(500, "Mô tả tối đa 500 ký tự.").default(""),

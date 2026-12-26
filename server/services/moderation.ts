@@ -1,6 +1,7 @@
 import {
   conversationAudience,
   countOpenReporters,
+  findCompetitionMessage,
   findConversation,
   findSocialAccountForAdmin,
   markReportsAutoHidden,
@@ -11,6 +12,7 @@ import type { ClosedReport, HideableTarget } from "../db/admin";
 import type { ReportTargetType } from "../db/social";
 import type { ReportResolution } from "../../shared/notifications";
 import { publishChatEvent } from "./chatEventBus";
+import { publishCompetitionEvent } from "./competitionEventBus";
 import { isCommunityAdminAccount } from "./communityAdmin";
 import { queueNotification } from "./notifications";
 
@@ -20,12 +22,17 @@ export const AUTO_HIDE_REPORTERS = 3;
 export const AUTO_HIDE_MIN_ACCOUNT_AGE_MS = 24 * 60 * 60 * 1000;
 
 export function isHideableTarget(targetType: ReportTargetType): targetType is HideableTarget {
-  return targetType === "post" || targetType === "comment" || targetType === "message";
+  return targetType === "post" || targetType === "comment" || targetType === "message" || targetType === "algorithm" || targetType === "roomMessage";
 }
 
 /** Ẩn hay hiện lại một thứ; với tin nhắn thì báo cho những ai đang mở cuộc trò chuyện đó để màn hình cập nhật ngay. */
 export async function setHidden(targetType: HideableTarget, targetId: number, hidden: boolean) {
   await setContentHidden(targetType, targetId, hidden);
+  if (targetType === "roomMessage") {
+    const message = await findCompetitionMessage(targetId);
+    if (message) publishCompetitionEvent(message.roomId, "message");
+    return;
+  }
   if (targetType !== "message") return;
   const conversationId = (await reportTargetPreviews([{ targetType, targetId }]))(targetType, targetId).conversationId;
   const conversation = conversationId ? await findConversation(conversationId) : null;
