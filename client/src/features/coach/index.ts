@@ -1,3 +1,4 @@
+export { CoachGoalCard } from "./components/CoachGoalCard";
 export { CoachPlan } from "./components/CoachPlan";
 export {
   buildCoachAnalysis,

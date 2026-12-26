@@ -28,9 +28,21 @@ tài khoản, AI trả phí, backend mới hay một thao tác nhập dữ liệ
 
 - **Ghi mốc thủ công cho khối thường:** ở Bấm giờ 3×3 đầy đủ, mở Tùy chọn → Ghi mốc CFOP thủ công → Bật ghi mốc. Chế độ mặc định tắt và chỉ áp dụng trong lượt truy cập Bấm giờ hiện tại. Nhấn S hoặc chạm nút ghi khi xong Cross, F2L, OLL; dừng như bình thường để ghi PLL. Các mốc phải tăng chặt, đủ ba mốc trước khi dừng, và không bị phạt; mốc sai/thiếu/bỏ vẫn giữ tổng thời gian, không suy diễn. Thời gian ghi thủ công bao gồm thao tác bấm; nếu bỏ qua giai đoạn, bỏ mốc của lượt đó. Coach dùng các mốc đã lưu ở schema hiện có cùng với dữ liệu Smart Cube. Luồng thường, các phiên luyện và nội dung khác không thay đổi.
 
+## Mục tiêu luyện tuần (bổ sung sau MVP)
+
+- Trong Coach chọn Sub-20, Sub-15, Sub-10 hoặc không đặt mục tiêu. Chỉ lưu lựa chọn ở trình duyệt
+  (`cfop-coach-goal-v1`), không gửi cloud, không đổi mục tiêu Ao5 của Hồ sơ hay PB.
+- Dùng cùng bộ lọc lượt 3×3 đầy đủ của Coach; hai cửa sổ 7 ngày liên tiếp. Mỗi lượt tính dưới mốc
+  khi thời gian hiệu lực **nhỏ hơn** mốc (lượt +2 cộng 2 giây, DNF là một lượt không đạt).
+  Trung bình chỉ tính lượt hợp lệ, không biến DNF thành thời gian 0.
+- Chỉ báo đạt mục tiêu luyện tuần khi có ít nhất 10 lượt, ít nhất 80% lượt dưới mốc và trung bình
+  hợp lệ dưới mốc. Chưa đủ 10 lượt thì hiện số mẫu, không tuyên bố đạt hay vẽ thanh tỷ lệ dễ gây
+  hiểu nhầm; chỉ so tỷ lệ hai tuần khi cả hai đủ mẫu. Đây là tiêu chí luyện tập minh bạch,
+  không phải Ao5 WCA hay xác nhận người chơi đã làm chủ một mức tốc độ.
+
 ## Tiếp theo (chưa cam kết phát hành)
 
-- Theo dõi tiến bộ theo tuần, lịch luyện và mục tiêu Sub-20/Sub-15/Sub-10 trên dữ liệu có độ tin cậy đủ cao. Đo lại sau mỗi bài luyện; không cần thêm cơ chế chấm hạng cho bản đầu.
+- Mở rộng lịch luyện và theo dõi tiến bộ dài hạn trên dữ liệu có độ tin cậy đủ cao. Đo lại sau mỗi bài luyện; không cần thêm cơ chế chấm hạng cho bản đầu.
 - Video Reconstruction: đo độ chính xác bằng video thật có ground truth độc lập, kiểm tra nhận diện nước đi và phase, giữ xuất xứ/mức tin cậy của dữ liệu; chỉ dùng kết quả trong Coach khi người dùng đã kiểm tra và dữ liệu đủ tin cậy.
 
   **Ưu tiên kỹ thuật sau MVP:** chọn một lượt Timer 3×3 đã có scramble/time độc lập,

@@ -1317,3 +1317,9 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Benchmark chế độ đọc mù không nhận scramble/hướng cầm từ đáp án; lưu trạng thái và chuỗi nước đi thực do engine dự đoán, kiểm tra từ trạng thái đầu độc lập.
 - Phân biệt kết quả thiếu, lỗi, hủy và đọc được; chế độ kiểm tra nghiêm trả lỗi nếu không đạt, không loại mẫu thất bại khỏi báo cáo.
 - Bổ sung chẩn đoán độ phủ, phase, confidence và sai lệch thời gian khi có nhãn; chưa dùng dữ liệu video chưa xác minh để đánh giá Coach hoặc tuyên bố độ chính xác trên video thật.
+
+## Mục tiêu luyện tuần trong Rubik Coach (27/12)
+
+- Chọn Sub-20, Sub-15 hoặc Sub-10 để theo dõi số lượt dưới mốc, trung bình hợp lệ và tiến bộ trong hai tuần liên tiếp; giữ lựa chọn trên trình duyệt.
+- Chỉ đánh giá đạt mục tiêu khi có ít nhất 10 lượt giải 3×3 đủ điều kiện, 80% số lượt và trung bình hợp lệ thấp hơn mốc. +2 cộng vào thời gian; DNF là lượt chưa đạt; không tính lượt luyện riêng hoặc video chưa xác minh.
+- Tiêu chí tuần là gợi ý luyện tập, không phải Ao5/PB chính thức. Nút chạm và bàn phím dùng trực tiếp trên trang Coach; không đổi đồng bộ hoặc dữ liệu máy chủ.

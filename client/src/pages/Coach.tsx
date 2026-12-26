@@ -4,7 +4,7 @@ import { buttonClass } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { PageHeader, pageContainerClass, StatTile } from "@/components/ui/StudioUI";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { CoachPlan, buildCoachAnalysis, COACH_PHASE_REFERENCE, COACH_MIN_TREND_SAMPLES, COACH_MIN_PHASE_SAMPLES } from "@/features/coach";
+import { CoachGoalCard, CoachPlan, buildCoachAnalysis, COACH_PHASE_REFERENCE, COACH_MIN_TREND_SAMPLES, COACH_MIN_PHASE_SAMPLES } from "@/features/coach";
 import { CFOP_CLOUD_APPLIED_EVENT, CFOP_CLOUD_SYNC_EVENT } from "@/lib/cloudSyncSignal";
 import { formatSolveTime, readSolveHistory, SOLVE_HISTORY_TRIMMED_EVENT } from "@/lib/solveHistory";
 import { SOLVE_HISTORY_RESTORED_EVENT } from "@/lib/solveHistoryEvents";
@@ -24,7 +24,8 @@ export default function Coach() {
     events.forEach(event => window.addEventListener(event, refresh));
     return () => events.forEach(event => window.removeEventListener(event, refresh));
   }, []);
-  const analysis = useMemo(() => buildCoachAnalysis(data.entries, data.sessions), [data]);
+  const now = useMemo(() => Date.now(), [data]);
+  const analysis = useMemo(() => buildCoachAnalysis(data.entries, data.sessions, now), [data, now]);
   const { solveCount, validCount, meanMs, dnfCount, plusTwoCount, recentMeanMs, priorMeanMs, recentValidCount, priorValidCount, phaseSampleCount, phases } = analysis;
   const locale = localeOf(language);
   const percent = (value: number) => formatNumber(value, locale, { style: "percent", maximumFractionDigits: 1 });
@@ -49,15 +50,18 @@ export default function Coach() {
           <Link href="/history" className={`${buttonClass("outline")} self-start`}>{t("coach.openHistory")}</Link>
         </Card>
       </div>
-      <div className="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <Card padded className="flex min-w-0 flex-col gap-3">
-          <h2 className="text-lg font-semibold text-ink">{t("coach.trend")}</h2>
-          <div className="grid grid-cols-2 gap-3">
-            <StatTile label={t("coach.recent")} value={numberOfMs(recentMeanMs)} detail={t("coach.valid", { count: count(recentValidCount) })} />
-            <StatTile label={t("coach.prior")} value={numberOfMs(priorMeanMs)} detail={t("coach.valid", { count: count(priorValidCount) })} />
-          </div>
-          <p className="m-0 text-sm text-muted leading-relaxed">{trend}</p>
-        </Card>
+      <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <div className="flex min-w-0 flex-col gap-5">
+          <CoachGoalCard entries={data.entries} sessions={data.sessions} now={now} />
+          <Card padded className="flex min-w-0 flex-col gap-3">
+            <h2 className="text-lg font-semibold text-ink">{t("coach.trend")}</h2>
+            <div className="grid grid-cols-2 gap-3">
+              <StatTile label={t("coach.recent")} value={numberOfMs(recentMeanMs)} detail={t("coach.valid", { count: count(recentValidCount) })} />
+              <StatTile label={t("coach.prior")} value={numberOfMs(priorMeanMs)} detail={t("coach.valid", { count: count(priorValidCount) })} />
+            </div>
+            <p className="m-0 text-sm text-muted leading-relaxed">{trend}</p>
+          </Card>
+        </div>
         <Card padded className="flex min-w-0 flex-col gap-3">
           <h2 className="text-lg font-semibold text-ink">{t("coach.phaseTitle")}</h2>
           <p className="m-0 text-sm leading-relaxed text-muted">{t("coach.phaseCoverage", { count: count(phaseSampleCount), valid: count(validCount) })}</p>
