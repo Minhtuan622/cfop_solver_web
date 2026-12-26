@@ -27,12 +27,13 @@ import {
   ReportDialog,
   useChatEvents,
 } from "@/features/community";
+import { GroupComps } from "@/features/groupComp";
 import { errorMessage } from "@/lib/apiError";
 import { requestSignIn } from "@/lib/signInRequest";
 import { useTRPC } from "@/lib/trpc";
 import { cn } from "@/lib/utils";
 
-const GROUP_TABS = ["posts", "chat", "ranking", "members"] as const;
+const GROUP_TABS = ["posts", "comps", "chat", "ranking", "members"] as const;
 type GroupTab = (typeof GROUP_TABS)[number];
 
 function isCode(error: unknown, code: string) {
@@ -51,7 +52,12 @@ export default function CommunityGroup() {
   const valid = Number.isInteger(groupId) && groupId > 0;
   // ?tab=: danh sách nhóm mở thẳng xếp hạng hoặc thành viên.
   const linkedTab = new URLSearchParams(useSearch()).get("tab");
-  const [tab, setTab] = useState<GroupTab>(() => GROUP_TABS.find(id => id === linkedTab) ?? "posts");
+  const [tab, setTabState] = useState<GroupTab>(() => GROUP_TABS.find(id => id === linkedTab) ?? "posts");
+  // Ghi mục đang xem vào địa chỉ, để mở một giải rồi bấm quay lại vẫn ở đúng mục.
+  const setTab = (next: GroupTab) => {
+    setTabState(next);
+    setLocation(next === "posts" ? `/community/g/${groupId}` : `/community/g/${groupId}?tab=${next}`, { replace: true });
+  };
   const [dialog, setDialog] = useState<Dialog>(null);
   const account = useQuery(trpc.cfopAccount.me.queryOptions(undefined, { staleTime: 30_000, retry: false }));
   const group = useQuery(trpc.groups.get.queryOptions({ groupId }, { enabled: valid, retry: false, staleTime: 15_000 }));
@@ -218,6 +224,7 @@ export default function CommunityGroup() {
                 <FeedList source={{ kind: "group", groupId }} signedIn={signedIn} />
               </div>
             ) : null}
+            {tab === "comps" ? <GroupComps groupId={groupId} /> : null}
             {tab === "ranking" ? (
               signedIn ? (
                 <>

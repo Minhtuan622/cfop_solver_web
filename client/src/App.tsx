@@ -81,6 +81,7 @@ const Contact = lazy(() => import("./pages/Contact"));
 const Community = lazy(() => import("./pages/Community"));
 const CommunityProfile = lazy(() => import("./pages/CommunityProfile"));
 const CommunityGroup = lazy(() => import("./pages/CommunityGroup"));
+const CommunityGroupComp = lazy(() => import("./pages/CommunityGroupComp"));
 const CommunityChat = lazy(() => import("./pages/CommunityChat"));
 const CommunityPost = lazy(() => import("./pages/CommunityPost"));
 const CommunityTag = lazy(() => import("./pages/CommunityTag"));
@@ -160,6 +161,7 @@ function Router() {
         <Route path="/wca/persons/:wcaId" component={WcaPersonPage} />
         <Route path="/wca" component={WcaCompetitions} />
         <Route path="/community/u/:accountId" component={CommunityProfile} />
+        <Route path="/community/g/:groupId/comps/:compId" component={CommunityGroupComp} />
         <Route path="/community/g/:groupId" component={CommunityGroup} />
         <Route path="/community/chat/:conversationId" component={CommunityChat} />
         <Route path="/community/p/:postId" component={CommunityPost} />

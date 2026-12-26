@@ -1245,3 +1245,9 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Bấm giờ có ô chọn khối đang cầm (điện thoại nằm trong Tùy chọn); lượt giải nhớ khối đã dùng, sửa lại được trong hộp sửa lượt.
 - Ghi ngày bôi trơn, chỉnh lực cho từng con, kèm ghi chú và số lượt đã giải từ lần gần nhất.
 - Sổ khối đồng bộ theo tài khoản và đi kèm file sao lưu; lượt giải cũ giữ nguyên.
+
+## Giải CLB offline (26/12)
+
+- Trang nhóm có mục Giải CLB: chủ nhóm và quản trị viên tạo giải, chọn nội dung và thể thức (Ao5, Mo3, Bo3), thêm người thi bằng tên (không cần tài khoản).
+- Nhập giờ tại chỗ (gõ liền số, chọn +2, DNF, DNS), web tự tính trung bình và xếp hạng theo luật WCA; người xem thấy thứ hạng tự cập nhật.
+- Giải ghi rõ là không chính thức, không tính vào WCA.

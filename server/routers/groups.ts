@@ -143,7 +143,7 @@ async function viewGroup(groupId: number, viewerId: number | null) {
   return { group, role, canRead: group.joinPolicy === "open" || role !== null };
 }
 
-async function requireReadable(groupId: number, viewerId: number | null) {
+export async function requireReadable(groupId: number, viewerId: number | null) {
   const view = await viewGroup(groupId, viewerId);
   if (!view.canRead) throw new TRPCError({ code: "FORBIDDEN", message: MEMBERS_ONLY });
   return view;
