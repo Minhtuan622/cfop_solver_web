@@ -6,3 +6,4 @@
 ◇ injected env (0) from .env.local
 [WcaAlerts] Record and competition alerts enabled.
 Server running on http://localhost:3000/
+[2m7:02:53 AM[22m [36m[1m[vite][22m[39m [90m[2m(client)[22m[39m [optimizer] scanning dependencies...
