@@ -213,11 +213,11 @@ describe("solveHistory: normalization on read", () => {
     expect(stored().filter(entry => entry.deletedAt).map(entry => entry.id).sort()).toEqual(["a", "b"]);
     expect(readSolveHistory()).toHaveLength(1);
 
-    const many = Array.from({ length: 130 }, (_, index) => validEntry({ id: `t${index}`, deletedAt: 1_700_000_000_000 + index }));
+    const many = Array.from({ length: 10_030 }, (_, index) => validEntry({ id: `t${index}`, deletedAt: 1_700_000_000_000 + index }));
     window.localStorage.setItem(KEY, JSON.stringify([validEntry({ id: "live" }), ...many]));
     deleteSolveHistory("live");
     const tombstones = stored().filter(entry => entry.deletedAt);
-    expect(tombstones).toHaveLength(100);
+    expect(tombstones).toHaveLength(10_000);
     expect(tombstones[0].id).toBe("live");
   });
 });

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { beforeEach, describe, expect, it } from "vitest";
-import { adoptAccountData } from "./accountData";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { adoptAccountData, isAccountSwitchBlocked, ownsLocalData } from "./accountData";
 
 const HISTORY = "cfop-solve-history-v1";
 const FOCUS = "cfop-focus-set:oll";
@@ -10,7 +10,7 @@ describe("adoptAccountData", () => {
 
   it("nhận dữ liệu chưa thuộc tài khoản nào", () => {
     localStorage.setItem(HISTORY, "khách");
-    expect(adoptAccountData(1)).toBe(false);
+    expect(adoptAccountData(1)).toBe("kept");
     expect(localStorage.getItem(HISTORY)).toBe("khách");
   });
 
@@ -20,16 +20,61 @@ describe("adoptAccountData", () => {
     localStorage.setItem(FOCUS, "bộ của A");
     localStorage.setItem("cfop-theme", "dark");
 
-    expect(adoptAccountData(2)).toBe(true);
+    expect(adoptAccountData(2)).toBe("switched");
     expect(localStorage.getItem(HISTORY)).toBeNull();
     expect(localStorage.getItem(FOCUS)).toBeNull();
     expect(localStorage.getItem("cfop-theme")).toBe("dark");
     localStorage.setItem(HISTORY, "của B");
 
-    expect(adoptAccountData(1)).toBe(true);
+    expect(adoptAccountData(1)).toBe("switched");
     expect(localStorage.getItem(HISTORY)).toBe("của A");
     expect(localStorage.getItem(FOCUS)).toBe("bộ của A");
     adoptAccountData(2);
     expect(localStorage.getItem(HISTORY)).toBe("của B");
+  });
+});
+
+/** localStorage có trần dung lượng (tính theo ký tự khoá + giá trị), để thử lúc bộ nhớ đầy. */
+function limitStorage(spare: number) {
+  const size = () => Object.keys(localStorage).reduce((sum, key) => sum + key.length + localStorage.getItem(key)!.length, 0);
+  const quota = size() + spare;
+  const original = Storage.prototype.setItem;
+  vi.spyOn(Storage.prototype, "setItem").mockImplementation(function (this: Storage, key: string, value: string) {
+    const current = this.getItem(key);
+    const next = size() - (current === null ? 0 : key.length + current.length) + key.length + value.length;
+    if (next > quota) throw new DOMException("full", "QuotaExceededError");
+    original.call(this, key, value);
+  });
+}
+
+describe("A01: chuyển tài khoản khi bộ nhớ đầy", () => {
+  beforeEach(() => localStorage.clear());
+  afterEach(() => vi.restoreAllMocks());
+
+  it("không cất được thì giữ nguyên chủ cũ và dữ liệu, báo chặn", () => {
+    adoptAccountData(1);
+    localStorage.setItem(HISTORY, "của A".repeat(20));
+    localStorage.setItem(FOCUS, "bộ của A");
+    limitStorage(0);
+
+    expect(adoptAccountData(2)).toBe("blocked");
+    expect(isAccountSwitchBlocked()).toBe(true);
+    expect(ownsLocalData(2)).toBe(false);
+    expect(ownsLocalData(1)).toBe(true);
+    expect(localStorage.getItem(HISTORY)).toBe("của A".repeat(20));
+    expect(localStorage.getItem(FOCUS)).toBe("bộ của A");
+    expect(adoptAccountData(1)).toBe("kept");
+    expect(isAccountSwitchBlocked()).toBe(false);
+  });
+
+  it("lịch sử còn trường rỗng thì thu gọn để lấy chỗ rồi chuyển được", () => {
+    adoptAccountData(1);
+    const entry = (id: number) => ({ id: String(id), elapsedMs: 1000, note: "", tags: [], phaseSplits: [] });
+    localStorage.setItem(HISTORY, JSON.stringify(Array.from({ length: 20 }, (_, id) => entry(id))));
+    limitStorage(0);
+
+    expect(adoptAccountData(2)).toBe("switched");
+    expect(localStorage.getItem(HISTORY)).toBeNull();
+    expect(JSON.parse(localStorage.getItem("cfop-stash:1:cfop-solve-history-v1")!)).toHaveLength(20);
   });
 });

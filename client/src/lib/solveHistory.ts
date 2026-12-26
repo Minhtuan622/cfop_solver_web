@@ -53,6 +53,8 @@ export const MAX_SOLVE_TOMBSTONES = SOLVE_TOMBSTONE_LIMIT;
 const IMPORT_LIMIT = SOLVE_HISTORY_LIMIT;
 /** Khi bộ nhớ trình duyệt đầy, chỉ giữ vết từng nước (để xem lại) ở chừng này lượt mới nhất. */
 const MOVE_TRACES_WHEN_FULL = 200;
+/** Khi bộ nhớ đầy, lượt giải còn sống quan trọng hơn vết xoá cũ: chỉ giữ chừng này vết mới nhất. */
+const TOMBSTONES_WHEN_FULL = 1_000;
 /** Phát ra khi bộ nhớ trình duyệt đầy và phải bỏ bớt lượt cũ nhất; detail là số lượt đã bỏ. */
 export const SOLVE_HISTORY_TRIMMED_EVENT = "cfop-solve-history-trimmed";
 type Imported = Partial<SolveHistoryEntry> & Record<string, unknown>;
@@ -216,8 +218,14 @@ const edit = (entry: SolveHistoryEntry, patch: Partial<SolveHistoryEntry>) => no
 /** Bản đã đọc gần nhất, để mỗi lần đọc không phải kiểm tra lại cả nghìn lượt khi dữ liệu chưa đổi. */
 let cache: { raw: string; entries: SolveHistoryEntry[] } | null = null;
 
+/** Vết xoá chỉ cần để thiết bị khác xoá theo, nên lưu và gửi gọn: cả chục nghìn vết vẫn vừa bộ nhớ. */
+export const compactTombstone = (entry: SolveHistoryEntry) =>
+  entry.deletedAt
+    ? ({ id: entry.id, createdAt: entry.createdAt, deletedAt: entry.deletedAt } as SolveHistoryEntry)
+    : entry;
+
 function persist(entries: SolveHistoryEntry[]) {
-  const raw = JSON.stringify(entries);
+  const raw = JSON.stringify(entries.map(compactTombstone));
   if (!writeStoredValue(KEY, raw)) return false;
   cache = { raw, entries };
   return true;
@@ -236,15 +244,16 @@ function withoutOldMoveTimes(entries: SolveHistoryEntry[]) {
 
 function write(entries: SolveHistoryEntry[], limit = MAX_ENTRIES) {
   let live = entries.filter((entry) => !entry.deletedAt).slice(0, limit);
-  const tombstones = entries
+  let tombstones = entries
     .filter((entry) => entry.deletedAt)
     .sort((left, right) => (right.deletedAt ?? 0) - (left.deletedAt ?? 0))
     .slice(0, MAX_SOLVE_TOMBSTONES);
   if (typeof window !== "undefined" && !persist([...live, ...tombstones])) {
-    // Bộ nhớ trình duyệt đầy: bỏ vết từng nước ở các lượt cũ trước, rồi mới bỏ dần lượt cũ nhất.
+    // Bộ nhớ trình duyệt đầy: bỏ vết từng nước ở các lượt cũ và bớt vết xoá cũ trước, rồi mới bỏ dần lượt cũ nhất.
     // Lượt mới nhất luôn được giữ.
     const before = live.length;
     live = withoutOldMoveTimes(live);
+    if (!persist([...live, ...tombstones])) tombstones = tombstones.slice(0, TOMBSTONES_WHEN_FULL);
     // Tìm số lượt nhiều nhất còn ghi được (chia đôi): chỉ mất đúng phần cần, không mất cả một phần mười.
     if (!persist([...live, ...tombstones])) {
       let fits = 1;

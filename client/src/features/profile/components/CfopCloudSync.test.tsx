@@ -200,3 +200,29 @@ describe("A1: đồng bộ đám mây theo revision của dòng", () => {
     expect(toasts[0]).toMatch(/cloud/i);
   });
 });
+
+describe("A03: render lại không huỷ lần gửi đang chờ", () => {
+  beforeEach(() => {
+    serverRow = null;
+    conflictBurst = 0;
+    saves.length = 0;
+    localStorage.clear();
+  });
+  afterEach(cleanup);
+
+  it("thêm lượt rồi trang render lại trước khi gửi: vẫn gửi", async () => {
+    const tree = () => (
+      <LanguageProvider>
+        <CfopCloudSync />
+      </LanguageProvider>
+    );
+    const view = render(tree());
+    const before = saves.length;
+
+    window.dispatchEvent(new Event(CFOP_CLOUD_SYNC_EVENT));
+    view.rerender(tree());
+    await new Promise(resolve => setTimeout(resolve, 1000));
+
+    expect(saves.length).toBe(before + 1);
+  });
+});

@@ -10,7 +10,7 @@ import {
   parseCfopCloudState,
   keepTrimmedEntries,
 } from "@/lib/cloudSync";
-import { ACCOUNT_OWNER_KEY, adoptAccountData } from "@/lib/accountData";
+import { ACCOUNT_OWNER_KEY, adoptAccountData, ownsLocalData } from "@/lib/accountData";
 import { SOLVE_HISTORY_TRIMMED_EVENT, type SolveHistoryEntry } from "@/lib/solveHistory";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useTRPC } from "@/lib/trpc";
@@ -40,6 +40,11 @@ export function CfopCloudSync() {
   const [readyAccountId, setReadyAccountId] = useState<number | null>(null);
 
   const save = useMutation(trpc.cfopAccount.cloudState.save.mutationOptions({
+    // Mạng chập chờn hay máy chủ lỗi thì gửi lại; lỗi 4xx (xung đột, cần tải lại) xử lý ở onError.
+    retry: (failures, error) => {
+      const status = (error as { data?: { httpStatus?: number } }).data?.httpStatus ?? 500;
+      return status >= 500 && failures < 3;
+    },
     onSuccess: result => {
       revisionRef.current = result.revision;
       conflictAttemptsRef.current = 0;
@@ -71,6 +76,10 @@ export function CfopCloudSync() {
     },
   }));
 
+  // `save` là object mới ở mỗi lần render: để trong deps của hẹn giờ thì render lại là huỷ lần gửi đang chờ.
+  const mutateRef = useRef(save.mutate);
+  mutateRef.current = save.mutate;
+
   useEffect(() => {
     const onTrimmed = () => { trimmedRef.current = true; };
     // Tab khác vừa đổi sang tài khoản khác: trang này đang giữ dữ liệu cũ trong bộ nhớ, tải lại.
@@ -87,7 +96,7 @@ export function CfopCloudSync() {
 
   // Chạy trước mọi lần gộp, kể cả khi chưa tải được dữ liệu mây.
   useEffect(() => {
-    if (accountId && adoptAccountData(accountId)) window.location.reload();
+    if (accountId && adoptAccountData(accountId) === "switched") window.location.reload();
   }, [accountId]);
 
   useEffect(() => {
@@ -96,6 +105,8 @@ export function CfopCloudSync() {
       return;
     }
     if (!remoteQuery.isSuccess || readyAccountId === accountId) return;
+    // Chưa chuyển được dữ liệu sang tài khoản này thì không gộp, không gửi.
+    if (!ownsLocalData(accountId)) return;
     const local = createCfopCloudState();
     const remote = parseCfopCloudState(remoteQuery.data?.payload);
     const merged = mergeCfopCloudStates(local, remote);
@@ -121,7 +132,7 @@ export function CfopCloudSync() {
       const state = createCfopCloudState();
       if (trimmedRef.current) state.timer = keepTrimmedEntries(state.timer, mergedTimerRef.current);
       mergedTimerRef.current = state.timer;
-      save.mutate({ ...cloudUploadState(state), baseVersion: revisionRef.current, accountId });
+      mutateRef.current({ ...cloudUploadState(state), baseVersion: revisionRef.current, accountId });
     };
     const scheduleSave = () => {
       if (timer) window.clearTimeout(timer);
@@ -144,7 +155,7 @@ export function CfopCloudSync() {
       document.removeEventListener("visibilitychange", flushWhenHidden);
       if (timer) window.clearTimeout(timer);
     };
-  }, [accountId, readyAccountId, save]);
+  }, [accountId, readyAccountId]);
 
   return null;
 }

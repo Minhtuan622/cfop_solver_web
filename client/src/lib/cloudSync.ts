@@ -13,7 +13,7 @@ import { readFourByFourParityStudy, readMasteredFourByFourParityCaseKeys, type F
 import { readFiveByFiveL2EStudy, readMasteredFiveByFiveL2ECaseKeys, type FiveByFiveL2EStudyState, writeFiveByFiveL2EStudy, writeMasteredFiveByFiveL2ECaseKeys } from "@/features/fiveByFiveL2E/lib/l2eStudy";
 import { readFtoL3tStudy, readMasteredFtoL3tCaseKeys, type FtoL3tStudyState, writeFtoL3tStudy, writeMasteredFtoL3tCaseKeys } from "@/features/ftoL3t/lib/l3tStudy";
 import { readFto2LookL3tStudy, readMasteredFto2LookL3tCaseKeys, type Fto2LookL3tStudyState, writeFto2LookL3tStudy, writeMasteredFto2LookL3tCaseKeys } from "@/features/fto2LookL3t/lib/l2tStudy";
-import { readStoredSolveHistory, SolveHistoryEntry, importSolveHistory, MAX_SOLVE_TOMBSTONES } from "./solveHistory";
+import { readStoredSolveHistory, SolveHistoryEntry, importSolveHistory, compactTombstone, MAX_SOLVE_TOMBSTONES } from "./solveHistory";
 import { CFOP_CLOUD_APPLIED_EVENT, readCfopCloudChangeAt } from "./cloudSyncSignal";
 import { CLOUD_STATE_TARGET_BYTES, SOLVE_HISTORY_LIMIT } from "@shared/solveHistoryLimits";
 import { mergeWardrobes, parseWardrobe, readWardrobe, writeWardrobe, type Wardrobe } from "./wardrobe";
@@ -95,7 +95,7 @@ export function cloudUploadState(state: CfopCloudState, targetBytes = CLOUD_STAT
       const { moveTimes: _dropped, ...rest } = entry;
       return rest;
     });
-  const tombstones = state.timer.filter(entry => entry.deletedAt);
+  const tombstones = state.timer.filter(entry => entry.deletedAt).map(compactTombstone);
   const compact = { ...state, timer: [...live, ...tombstones].sort(byNewest) };
   if (utf8Length(compact) <= targetBytes) return compact;
   let budget = targetBytes - utf8Length({ ...state, timer: tombstones });
