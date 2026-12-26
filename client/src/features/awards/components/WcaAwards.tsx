@@ -17,7 +17,7 @@ const SHOWN = 3;
 const personHref = (personId: string) => `/wca/persons/${encodeURIComponent(personId)}`;
 
 /** Bảng nhanh nhất từng nội dung: mỗi nội dung một ô, hai dòng single và average. */
-function FastestCard({ category, rows, showFlag }: { category: "wcaFastest" | "wcaWorldFastest"; rows: ExportAwardFastest[]; showFlag?: boolean }) {
+function FastestCard({ category, year, rows, showFlag }: { category: "wcaFastest" | "wcaWorldFastest"; year: number; rows: ExportAwardFastest[]; showFlag?: boolean }) {
   const { language, t } = useLanguage();
   const line = (eventId: string, type: "single" | "average", leaders: ExportAwardEntry[]) => {
     const [first] = leaders;
@@ -34,7 +34,7 @@ function FastestCard({ category, rows, showFlag }: { category: "wcaFastest" | "w
     );
   };
   return (
-    <AwardCard category={category}>
+    <AwardCard category={category} titleParams={{ year }}>
       {rows.length === 0 ? <p className="m-0 text-sm text-muted">{t("awards.web.empty")}</p> : (
         <ul className="m-0 grid list-none gap-2 p-0 sm:grid-cols-2 lg:grid-cols-3">
           {rows.map(row => (
@@ -111,7 +111,7 @@ export function WcaAwards() {
         <>
           <section aria-labelledby="awards-group-wca-vn" className="flex flex-col gap-3">
             <h2 id="awards-group-wca-vn" className="m-0 px-1 font-display text-xl font-bold text-ink">{t("awards.wca.vn")}</h2>
-            <FastestCard category="wcaFastest" rows={data.vn.fastest} />
+            <FastestCard category="wcaFastest" year={data.year} rows={data.vn.fastest} />
             <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-5">
               <LeaderCard category="wcaComps" leaders={data.vn.competitions} detail={count("awards.value.comps")} />
               <LeaderCard category="wcaRecords" leaders={data.vn.records} detail={count("awards.value.records")} />
@@ -129,7 +129,7 @@ export function WcaAwards() {
           </section>
           <section aria-labelledby="awards-group-wca-world" className="flex flex-col gap-3">
             <h2 id="awards-group-wca-world" className="m-0 px-1 font-display text-xl font-bold text-ink">{t("awards.wca.world")}</h2>
-            <FastestCard category="wcaWorldFastest" rows={data.world.fastest} showFlag />
+            <FastestCard category="wcaWorldFastest" year={data.year} rows={data.world.fastest} showFlag />
             <LeaderCard category="wcaWorldRecords" leaders={data.world.records} detail={count("awards.value.records")} showFlag />
           </section>
           <p className="m-0 text-center text-xs text-muted">{t("wcax.rank.source", { date: data.exportDate.slice(0, 10) })}</p>

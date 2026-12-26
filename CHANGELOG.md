@@ -1225,3 +1225,6 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 
 ## Đề cử Cubing Awards 2026 (#570, 26/12)
 - Mục Bình chọn của Cubing Awards có sẵn đề cử năm 2026 cho các hạng mục (riêng Pyraminx của năm còn trống); bầu từ 1/1 tới 15/1/2027.
+
+## Cubing Awards: ghi rõ năm (#571, 26/12)
+- Ô thành tích nhanh nhất của người Việt ở mục WCA ghi rõ năm trên tiêu đề, để không nhầm với kỷ lục mọi thời đại.
