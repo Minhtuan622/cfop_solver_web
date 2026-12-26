@@ -16,4 +16,5 @@
 2. Rà soát các phần con mới với dữ liệu xác định: hỗ trợ deep link và đổi mục khi đang ở cùng trang; không đưa ID giả.
 3. Kiểm thử danh mục/điểm vào cho từng nhóm, các vai trò tài khoản và native. Thêm route ngoại lệ có lý do rõ ràng nếu cần.
 4. Kiểm thử desktop 1440×900, tablet 768×1024 và 1024×768, mobile 320×640 và 390×844, thao tác chuột/cảm ứng và bàn phím (focus trả về nút mở, Escape đóng); đo không tràn ngang, không tự bật bàn phím điện thoại khi chỉ duyệt. Không chặn lối tắt bấm giờ hoặc làm mất lượt giải.
-5. Chạy lint UI/i18n, typecheck, unit test và E2E; CI xác nhận trước khi merge.
+5. Trên thiết bị cảm ứng, giữ vùng chạm 44×44px cả khi ấn (không thu nhỏ bằng scale); control min-height lớn hơn phải được giữ. Khi dùng min-h-* dưới 44px cho control desktop, khai báo coarse:min-h-11 để không giảm vùng chạm. Phản hồi chạm dùng màu highlight theo giao diện, vẫn giữ focus-visible.
+6. Chạy lint UI/i18n, typecheck, unit test và E2E; CI xác nhận trước khi merge.

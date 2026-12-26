@@ -180,7 +180,7 @@ export function FeedImageGallery({ images, author }: { images: FeedImageView[]; 
             <button
               key={image.id}
               type="button"
-              className={cn("block min-h-0 overflow-hidden bg-surface-2", images.length === 3 && index === 0 && "row-span-2")}
+              className={cn("block min-h-0 coarse:min-h-11 overflow-hidden bg-surface-2", images.length === 3 && index === 0 && "row-span-2")}
               onClick={() => setOpen(index)}
               aria-label={t("feed.images.open", { n: index + 1, name: author })}
             >

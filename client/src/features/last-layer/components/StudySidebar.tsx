@@ -113,7 +113,7 @@ export function StudySidebar({
                     aria-pressed={lane === id}
                     onClick={() => onLaneChange(id)}
                     className={cn(
-                      "flex min-h-9 items-center gap-2 rounded-xl px-4 py-1.5 text-left text-sm transition-colors focus-visible:ring-4 focus-visible:ring-primary/20",
+                      "flex min-h-9 coarse:min-h-11 items-center gap-2 rounded-xl px-4 py-1.5 text-left text-sm transition-colors focus-visible:ring-4 focus-visible:ring-primary/20",
                       lane === id ? "bg-primary-soft font-semibold text-primary" : "text-muted hover:bg-surface-2 hover:text-ink"
                     )}
                   >

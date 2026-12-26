@@ -100,7 +100,7 @@ function ComposerForm({ groupId, draftKey, me }: { groupId?: number; draftKey: s
             maxLength={FEED_TEXT_MAX}
             {...draft.fieldProps}
             onFocus={() => setOpened(true)}
-            className={cn("!resize-none", !expanded && "min-h-0")}
+            className={cn("!resize-none", !expanded && "min-h-0 coarse:min-h-11")}
             disabled={create.isPending}
           />
           <TagSuggestions draft={draft.tags} id={`${composerId}-tags`} />
