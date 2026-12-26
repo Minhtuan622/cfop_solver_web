@@ -1,5 +1,7 @@
 # CFOP Solver Studio
 
+Tiếng Việt · [English](README.en.md)
+
 Ứng dụng web mã nguồn mở cho giải, luyện tập, bấm giờ và thi đấu Rubik trực tuyến.
 
 [![CI](https://github.com/Minhtuan622/cfop_solver_web/actions/workflows/ci.yml/badge.svg)](https://github.com/Minhtuan622/cfop_solver_web/actions/workflows/ci.yml)
@@ -8,6 +10,18 @@
 ## Demo
 
 Thử ứng dụng trực tiếp: [cfopsolver.up.railway.app](https://cfopsolver.up.railway.app).
+
+### Thử trong 5 phút (không cần tài khoản)
+
+1. Ở [Trang chủ](https://cfopsolver.up.railway.app/), chọn **Thử giải mẫu CFOP** — không cần Rubik thật. Ứng dụng tính lời giải cho một scramble có sẵn; bấm **Tiếp** trong phần **Làm theo** để xem từng nước. Muốn thử scramble của mình, quay lại bước nhập khối trong bộ giải.
+2. Nếu có Rubik thật, mở [Bấm giờ](https://cfopsolver.up.railway.app/timer) và giải 3×3 thường: giữ phím cách (hoặc chạm giữ đồng hồ), thả khi sẵn sàng (nếu bật inspection, giữ/thả lần nữa sau khi bắt đầu quan sát), rồi nhấn phím cách hoặc chạm lần nữa để dừng. Xem thời gian đã ghi trong [Kết quả](https://cfopsolver.up.railway.app/history). Lịch sử của khách nằm trong trình duyệt này; hãy xuất bản sao lưu trước khi xóa dữ liệu trang web. Xem [chính sách quyền riêng tư](https://cfopsolver.up.railway.app/privacy).
+3. Mở [Rubik Coach](https://cfopsolver.up.railway.app/coach) để xem kế hoạch luyện dựa trên dữ liệu. Bắt đầu với 5 lượt 3×3 đầy đủ hợp lệ; gợi ý riêng theo giai đoạn còn cần ít nhất 5 lượt đủ mốc và không phạt. Coach không suy diễn mốc thiếu hoặc dùng lượt giải từ video.
+
+Dùng **Tìm tính năng** trên thanh điều hướng máy tính/máy tính bảng hoặc **Thêm** trên điện thoại để mở các công cụ khác. Lần đầu ứng dụng dùng ngôn ngữ trình duyệt; có thể chọn **Tiếng Việt** hoặc **English** trong mục ngôn ngữ của menu tài khoản.
+
+### Góp ý khi dùng thử
+
+Gặp lỗi hoặc thao tác chưa tiện? Dùng [Báo lỗi](https://cfopsolver.up.railway.app/report-bug) hoặc [GitHub Issues](https://github.com/Minhtuan622/cfop_solver_web/issues) để báo lỗi, đề xuất tính năng. Mô tả bạn đã làm gì, kết quả thực tế và kết quả mong đợi. Ô tóm tắt và bước tái hiện lỗi bắt đầu trống, thông tin thiết bị chỉ đính kèm khi bạn chọn. Nếu email báo lỗi được cấu hình thì gửi không cần tài khoản; nếu không, form có lựa chọn GitHub hoặc sao chép nội dung. Mở GitHub sẽ gửi văn bản báo lỗi sang đó; issue đã đăng là công khai, nên bỏ thông tin cá nhân, dữ liệu lượt giải riêng tư và video trước khi gửi. Báo cáo lỗ hổng bảo mật qua kênh riêng trong [SECURITY.md](SECURITY.md).
 
 ## Ảnh chụp màn hình
 
@@ -50,7 +64,7 @@ Toàn bộ ứng dụng responsive trên màn hình nhỏ (ảnh dưới đây c
 - **Thử thách hằng ngày:** mỗi ngày (đổi lúc 0 giờ giờ Việt Nam) một scramble chuẩn WCA chung cho 13 event, mỗi tài khoản một lượt chính thức, bảng xếp hạng ngày và tuần, chuỗi ngày liên tiếp, nhắc bằng thông báo đẩy (tuỳ chọn).
 - **Thi đấu:** tài khoản, đồng bộ dữ liệu giữa thiết bị, phòng thi đấu, bảng xếp hạng tuần/tháng.
 - **WCA:** trang `/wca` có lịch giải, **kết quả trực tiếp** của giải đang diễn ra (kèm chế độ toàn màn hình như màn chiếu tại địa điểm), **bảng xếp hạng** thế giới và Việt Nam từ bản export kết quả WCA cùng kỷ lục kèm scramble và lời giải dựng lại, hồ sơ và **so sánh hai người**, trang giải với vòng thi, **scramble chính thức theo vòng**, lịch xuất `.ics`, tra cứu luật; giải bạn đã đăng ký (kèm đếm ngược) nằm ở trang Hồ sơ. Chuông thông báo báo kỷ lục mới và giải sắp diễn ra (kèm Web Push tuỳ chọn).
-- **Dựng lại lời giải từ video:** trang `/video` đọc video quay ca giải 3×3 ngay trong trình duyệt để dựng lại lời giải (tuỳ chọn nhập tay khi đọc tự động không được).
+- **Dựng lại lời giải từ video (thử nghiệm):** trang `/video` ước tính chuỗi nước xoay 3×3 từ video, có thể xem lại/sửa tay. File video cục bộ được xử lý trong trình duyệt; chưa có kiểm chứng độc lập trên video thật. Chế độ đối chiếu với lượt Timer đã ghi chỉ để xem, không sửa lịch sử hay cung cấp dữ liệu cho Coach. Xem [tài liệu kiểm chứng video](docs/validation/video-analysis.md).
 - **Bố cục tuỳ chỉnh:** mỗi trang chính (Bấm giờ, Kết quả, Trang chủ, Hằng ngày, Hồ sơ, Rubik ảo, Lộ trình, Phòng, WCA) có nút **Bố cục** trong menu Tuỳ chọn: chọn preset Tập trung/Cân bằng/Phân tích, bật tắt từng khối và kéo thả sắp xếp; lưu trên máy và đồng bộ theo tài khoản.
 - **Ứng dụng di động:** bản Android/iOS bọc web bằng Capacitor, xem [docs/development/mobile-app.md](docs/development/mobile-app.md).
 - Bộ giải chạy hoàn toàn trong trình duyệt: viết bằng Rust, biên dịch ra
