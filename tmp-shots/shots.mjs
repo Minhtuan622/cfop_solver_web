@@ -93,7 +93,9 @@ for (const phone of [false, true]) {
   await page.getByText("Phá PB single").waitFor({ timeout: 30_000 });
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(1200);
-  await page.screenshot({ path: `shots/${name}.jpg`, type: "jpeg", quality: 85, fullPage: phone });
+  if (phone) await page.getByRole("combobox", { name: /Nội dung/ }).evaluate(el => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 140));
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: `shots/${name}.jpg`, type: "jpeg", quality: 85 });
   report.push(`${name}: ${(await page.locator("main").innerText()).slice(0, 900)}`);
   await page.getByRole("combobox", { name: /Nội dung/ }).click();
   await page.getByRole("option", { name: /2×2/ }).click();
