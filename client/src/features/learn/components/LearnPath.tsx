@@ -76,7 +76,7 @@ function writeOpenLesson(id: string | null) {
   }
 }
 
-/** Tab Lộ trình: bốn chặng, mỗi chặng vài bài ngắn, mốc qua chặng đo bằng dữ liệu Bấm giờ. */
+/** Tab Lộ trình: các chặng theo loại khối, mỗi chặng vài bài ngắn, mốc qua chặng đo bằng dữ liệu Bấm giờ. */
 const LEARN_PRESETS = ["focus", "balanced"] as const;
 const LEARN_LAYOUT_BLOCKS: readonly BlockDef[] = [
   { id: "progress", presets: ["balanced", "analysis"] },
@@ -173,6 +173,7 @@ export function LearnPath() {
               {desk && stages.length > 1 ? (
                 <OptionsChoices<string>
                   title={t("learn.path.stagesLabel")}
+                  columns={stages.length > 4 ? 2 : 1}
                   value={String(activeStage)}
                   options={stages.map(stage => ({ value: String(stage.id), label: t("learn.path.stageLabel", { n: stage.id }) }))}
                   onChange={value => {
