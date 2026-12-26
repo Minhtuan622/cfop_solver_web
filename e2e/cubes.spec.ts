@@ -15,7 +15,7 @@ test("thêm khối ở Sổ khối, giải ở Bấm giờ thì lượt tính ch
   await expect(page.getByText("Bôi trơn hôm nay, đã giải 0 lượt từ đó")).toBeVisible();
 
   await page.goto("/timer");
-  await expect(page.getByLabel("Khối", { exact: true })).toContainText("WeiLong V11");
+  await expect(page.getByLabel("Khối đang cầm")).toContainText("WeiLong V11");
   await page.keyboard.down("Space");
   await page.waitForTimeout(700);
   await page.keyboard.up("Space");

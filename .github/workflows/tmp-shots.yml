@@ -35,7 +35,8 @@ jobs:
           (pnpm exec vite preview --port 4173 --strictPort > preview.log 2>&1 &)
           true
           npx wait-on -t 180000 http://127.0.0.1:4173 || (tail -50 preview.log; exit 1)
-          node tmp-shots/shots.mjs
+          pkill -f "vite preview" || true
+          pnpm exec playwright test e2e/cubes.spec.ts > shots/report.txt 2>&1 || true
           pkill -f "tsx watch" || true
           pkill -f "vite preview" || true
       - name: Commit shots
