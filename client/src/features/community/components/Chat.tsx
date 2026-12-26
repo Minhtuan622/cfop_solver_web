@@ -1411,7 +1411,7 @@ export function ChatThread({
                 if (event.target.value.trim()) typingNotifier.typed();
               }}
               onKeyDown={onKeyDown}
-              className="max-h-32 min-h-10 flex-1 !resize-none"
+              className="max-h-32 min-h-10 coarse:min-h-11 flex-1 !resize-none"
             />
           </div>
           <PendingButton

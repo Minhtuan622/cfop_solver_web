@@ -84,7 +84,7 @@ export function LessonDemo({
             aria-pressed={index === selected}
             onClick={() => choose(index)}
             className={cn(
-              "min-h-9 rounded-full px-3 text-sm font-semibold transition focus-visible:ring-4 focus-visible:ring-primary/20",
+              "min-h-9 coarse:min-h-11 rounded-full px-3 text-sm font-semibold transition focus-visible:ring-4 focus-visible:ring-primary/20",
               index === selected ? "bg-ink text-canvas" : "bg-surface-2 text-ink hover:bg-surface-3"
             )}
           >

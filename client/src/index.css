@@ -610,15 +610,29 @@ input {
   touch-action: manipulation;
 }
 
-@media (pointer: coarse) {
-  button,
-  [role="button"],
-  [role="tab"],
-  [role="menuitem"],
-  [role="menuitemradio"],
-  summary {
-    min-height: 44px;
+/* Chiều cao tối thiểu là mặc định ở layer base, không phải trần: các utility
+ * min-h-12/14/... vẫn được giữ. Khi một control cần nhỏ trên desktop, khai
+ * báo coarse:min-h-11 cùng utility đó để không hạ vùng chạm dưới 44px. */
+@layer base {
+  @media (pointer: coarse) {
+    button,
+    [role="button"],
+    [role="tab"],
+    [role="menuitem"],
+    [role="menuitemradio"],
+    summary,
+    select,
+    textarea,
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+    a[class*="rounded-"] {
+      min-height: 44px;
+    }
   }
+}
+
+@media (pointer: coarse) {
+  /* Giữ quy tắc chiều rộng và cỡ chữ iOS hiện có; không thay đổi bố cục
+   * bàn phím, khối 3D hay quy tắc touch-action. */
   button,
   [role="button"],
   [role="tab"] {
@@ -627,23 +641,17 @@ input {
   select,
   textarea,
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]) {
-    min-height: 44px;
     font-size: max(16px, 1em);
   }
   [role="menuitem"],
   [role="menuitemradio"] {
     padding-block: 0.65rem;
   }
-  /* Link dạng nút (bo tròn) cũng đủ cao để chạm. */
-  a[class*="rounded-"] {
-    min-height: 44px;
-  }
-  /* Phản hồi khi chạm thay cho hover. */
-  button:not(:disabled):active,
-  [role="button"]:active,
-  [role="tab"]:active,
-  [role="menuitem"]:active {
-    transform: scale(0.97);
+  /* Phản hồi chạm theo màu giao diện, không scale/di chuyển vùng bấm: nút
+   * 44px vẫn cao 44px khi đang giữ ngón tay. Giữ nguyên focus-visible và
+   * hiệu ứng riêng của phong cách giao diện đã chọn. */
+  :is(a[href], button, [role="button"], [role="tab"], [role="menuitem"], [role="menuitemradio"], summary):not(:disabled):not([aria-disabled="true"]) {
+    -webkit-tap-highlight-color: color-mix(in srgb, var(--ink) 24%, transparent);
   }
 }
 

@@ -95,9 +95,9 @@ test.describe("ghi mốc trên điện thoại", () => {
       const button = page.getByRole("button", { name: `Xong ${phase}` });
       await expect(button).toBeVisible();
       const box = (await button.boundingBox())!;
-      expect(box.height).toBeGreaterThanOrEqual(44);
+      expect(box.height).toBeGreaterThanOrEqual(48);
       const discard = (await page.getByRole("button", { name: "Bỏ mốc", exact: true }).boundingBox())!;
-      expect(discard.height).toBeGreaterThanOrEqual(44);
+      expect(discard.height).toBeGreaterThanOrEqual(48);
       expect(box.x + box.width <= discard.x || discard.x + discard.width <= box.x ||
         box.y + box.height <= discard.y || discard.y + discard.height <= box.y).toBe(true);
       await page.waitForTimeout(150);

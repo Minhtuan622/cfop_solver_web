@@ -28,7 +28,7 @@ export function MoveChip({
       aria-current={state === "current" ? "step" : undefined}
       className={cn(
         "inline-flex items-center justify-center rounded-full font-mono font-semibold transition-colors focus-visible:ring-4 focus-visible:ring-primary/20",
-        size === "lg" ? "h-11 min-w-11 px-2 text-lg" : "min-h-8 min-w-9 px-3 text-sm",
+        size === "lg" ? "h-11 min-w-11 px-2 text-lg" : "min-h-8 coarse:min-h-11 min-w-9 px-3 text-sm",
         state === "current" && "bg-ink text-canvas",
         state === "done" && "bg-success-soft text-success",
         state === "todo" && (inset ? "bg-surface text-ink hover:bg-surface-3" : "bg-surface-2 text-ink hover:bg-surface-3"),
