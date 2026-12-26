@@ -1341,3 +1341,9 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Từ Kết quả, chọn lượt giải 3×3 thường đủ điều kiện rồi mở Đối chiếu video để chọn file đúng lượt, xác nhận hướng cầm và đọc chuỗi nước với scramble đã ghi.
 - Hiện thời gian Timer riêng với thời gian video ước tính; xem lưới màu dự kiến, tua và sửa nước xoay. Kiểm tra chuỗi giải được scramble không có nghĩa là video hay từng nước đã được xác minh.
 - Bản xem thử chỉ chạy trên thiết bị, không lưu video, không tạo lượt mới, không sửa lịch sử hay bản nháp Video độc lập, không dùng dữ liệu chưa xác minh trong Coach.
+
+## Mở chi tiết lượt giải trên mọi bố cục (#592, 27/12)
+
+- Sửa trường hợp ẩn khung chi tiết trên tablet ngang khiến không thể mở lượt giải hoặc đối chiếu video. Nếu không có khung ghim, chọn lượt mở hộp thoại riêng; khung đang hiển thị vẫn cập nhật trực tiếp.
+- Thêm nút đóng 44×44px có nhãn, hỗ trợ Escape và đưa focus về đúng dòng đã mở, kể cả khi chạm.
+- Kiểm tra điện thoại 320px, tablet dọc/ngang, bố cục máy tính tùy chỉnh, giữ nguyên dữ liệu lịch sử.

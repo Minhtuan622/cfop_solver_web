@@ -28,3 +28,7 @@
 
 - **Kết quả → chọn lượt giải 3×3 thường đủ điều kiện → Đối chiếu video** (3 thao tác qua lối Kết quả trực tiếp). Đây là thao tác theo ngữ cảnh, cần đúng ID của lượt hiện hữu nên không tạo một điểm vào chung với ID giả trong Tìm tính năng. Mở trang Kết quả từ danh mục nếu không có lối trực tiếp; chọn lượt là chọn dữ liệu đầu vào của tác vụ.
 - Chọn tệp và xác nhận hướng cầm là thao tác dữ liệu bắt buộc, không phải điều hướng. Bản xem không xác minh, không thêm lượt, không đổi lịch sử hoặc đưa vào Coach.
+
+## Chi tiết lượt giải trong Kết quả
+
+Chọn một lượt để xem chi tiết (1 thao tác) hoặc chọn thêm **Đối chiếu video** của lượt đủ điều kiện (2 thao tác kể từ danh sách). Tắt khung chi tiết trong bố cục tablet hoặc desktop chỉ ẩn khung ghim; từng lượt vẫn mở bằng hộp thoại riêng, có nút đóng cố định, Escape và trả focus về chính dòng đã mở. Bố cục có khung hiển thị chi tiết trực tiếp, không tạo bản sao hộp thoại.
