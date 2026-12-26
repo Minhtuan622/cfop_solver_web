@@ -1359,3 +1359,8 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Thêm nút Thử giải mẫu CFOP trên trang chủ khi chưa có lượt giải, bài học hoặc chọn lộ trình; không cần Rubik thật, đăng nhập hay nhập dữ liệu.
 - Dùng scramble mẫu cố định với bộ giải WASM thật và mở hướng dẫn từng nước, có thể quay về nhập scramble của mình qua bước hiện có. Không ghi lượt bấm giờ, ghi đè bản tô màu hay thay đổi lộ trình.
 - Kiểm thử tiếng Việt/Anh, màn hình điện thoại/tablet/máy tính, cảm ứng và bàn phím; giữ nguyên lối Giải khối và Bấm giờ thông thường.
+
+## Cache worker ổn định khi cập nhật phiên bản (#595, 27/12)
+
+- Sửa alias worker Cubing có tên cố định nhưng trỏ đến chunk đã đổi theo bản build: HTTP xác thực lại bằng ETag và Workbox dùng revision theo nội dung, tránh tiếp tục sử dụng worker cũ sau cập nhật.
+- Giữ cache dài hạn cho tài nguyên có hash và toàn bộ 324 mục precache, gồm solver WASM; không cắt tính năng ngoại tuyến.
