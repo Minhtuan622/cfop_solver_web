@@ -47,11 +47,11 @@ export function CoachGoalCard({
       <h2 className="text-lg font-semibold text-ink">{t("coach.goal.title")}</h2>
       <p className="m-0 text-sm leading-relaxed text-muted">{t("coach.goal.intro")}</p>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="group" aria-label={t("coach.goal.choose")}>
-        <Button type="button" variant={goal === null ? "selected" : "soft"} className="min-h-11 min-w-0" aria-pressed={goal === null} onClick={() => chooseGoal(null)}>
+        <Button type="button" variant={goal === null ? "selected" : "soft"} className="min-h-12 min-w-0 coarse:min-h-12 transition-none" aria-pressed={goal === null} onClick={() => chooseGoal(null)}>
           {t("coach.goal.none")}
         </Button>
         {COACH_GOAL_TARGETS.map(target => (
-          <Button key={target} type="button" variant={goal === target ? "selected" : "soft"} className="min-h-11 min-w-0" aria-pressed={goal === target} onClick={() => chooseGoal(target)}>
+          <Button key={target} type="button" variant={goal === target ? "selected" : "soft"} className="min-h-12 min-w-0 coarse:min-h-12 transition-none" aria-pressed={goal === target} onClick={() => chooseGoal(target)}>
             {goalLabel(target)}
           </Button>
         ))}
