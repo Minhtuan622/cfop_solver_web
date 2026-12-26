@@ -8,6 +8,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { FeedList, MessageButton, PersonAvatar, ProfileWebStats, RelationshipActions } from "@/features/community";
 import { ProfileIdentity, profileChipClass, WcaPrTiles } from "@/features/profile";
 import { AwardBadges } from "@/features/awards";
+import { PodiumBadges } from "@/features/podium";
 import { errorMessage } from "@/lib/apiError";
 import { requestSignIn } from "@/lib/signInRequest";
 import { useTRPC } from "@/lib/trpc";
@@ -164,6 +165,7 @@ export default function CommunityProfile() {
           ) : null}
         </section>
         {details ? <AwardBadges accountId={person.id} /> : null}
+        {details ? <PodiumBadges accountId={person.id} /> : null}
         {details ? <ProfileWebStats accountId={person.id} /> : null}
         {wca.data ? (
           <section aria-labelledby="community-profile-wca" className="mt-4">

@@ -66,7 +66,7 @@ function CommunityRow({ item, viewerId, inMenu, onNavigate }: { item: Notificati
   const { language } = useLanguage();
   const sentence = notificationSentence(item, language);
   const name = item.actor.displayName;
-  const startsWithName = item.kind !== "report_done" && item.kind !== "award" && sentence.startsWith(name);
+  const startsWithName = item.kind !== "report_done" && item.kind !== "award" && item.kind !== "prediction" && sentence.startsWith(name);
   return (
     <RowShell inMenu={inMenu}>
       <Link
@@ -79,7 +79,7 @@ function CommunityRow({ item, viewerId, inMenu, onNavigate }: { item: Notificati
           <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-primary-soft text-primary">
             <ShieldCheck className="text-lg" />
           </span>
-        ) : item.kind === "award" ? (
+        ) : item.kind === "award" || item.kind === "prediction" ? (
           <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-full bg-primary-soft text-primary">
             <Trophy className="text-lg" />
           </span>

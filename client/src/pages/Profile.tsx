@@ -12,6 +12,7 @@ import { FeedList } from "@/features/community";
 import { ProfileEditDialog, type ProfileDetailsValues } from "@/features/profile/components/ProfileEditDialog";
 import { ProfileHero } from "@/features/profile/components/ProfileHero";
 import { AwardBadges } from "@/features/awards";
+import { PodiumBadges } from "@/features/podium";
 import { ProfileDeleteDialog } from "@/features/profile/components/ProfileDeleteDialog";
 import { clearNativeSession } from "@/lib/nativeApp";
 import { ProfilePasswordDialog } from "@/features/profile/components/ProfilePasswordDialog";
@@ -461,6 +462,7 @@ export default function Profile() {
         />
       </ProfileHero>
       <AwardBadges accountId={account.id} />
+      <PodiumBadges accountId={account.id} />
       {countsNode}
     </>
   );

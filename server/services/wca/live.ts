@@ -34,7 +34,7 @@ const ROUND_QUERY = `query Round($id: ID!) {
     results {
       ranking advancing advancingQuestionable best average singleRecordTag averageRecordTag
       attempts { result }
-      person { name country { iso2 } }
+      person { name wcaId country { iso2 } }
     }
   }
 }`;
@@ -136,6 +136,25 @@ export async function getLiveCompetitionDetail(wcaId: string, caller: WcaCallerK
   );
 }
 
+export type LiveFinalRound = { eventId: string; roundId: string; finished: boolean };
+
+/** Vòng cuối của từng nội dung. `finished` là cờ của WCA Live (đã nhập đủ kết quả), không đoán theo lịch. */
+export function finalRounds(raw: RawLiveCompetition): LiveFinalRound[] {
+  return (raw.competitionEvents ?? []).flatMap(entry => {
+    const eventId = entry.event?.id;
+    const final = [...(entry.rounds ?? [])].sort((left, right) => (right.number ?? 0) - (left.number ?? 0))[0];
+    if (!eventId || !final?.id) return [];
+    return [{ eventId, roundId: final.id, finished: Boolean(final.finished) && !final.active }];
+  });
+}
+
+export async function getLiveFinalRounds(wcaId: string, caller: WcaCallerKey): Promise<LiveFinalRound[]> {
+  const liveId = await resolveWcaLiveCompetitionId(wcaId, ID_TTL_MS, caller);
+  const data = await fetchWcaLive<{ competition?: RawLiveCompetition | null }>(COMPETITION_QUERY, DETAIL_TTL_MS, caller, { id: liveId });
+  if (!data.competition) throw unavailable();
+  return finalRounds(data.competition);
+}
+
 type RawAttempt = { result?: number | null };
 export type RawResult = {
   ranking?: number | null;
@@ -146,7 +165,7 @@ export type RawResult = {
   best?: number | null;
   singleRecordTag?: string | null;
   averageRecordTag?: string | null;
-  person?: { name?: string | null; country?: { iso2?: string | null } | null } | null;
+  person?: { name?: string | null; wcaId?: string | null; country?: { iso2?: string | null } | null } | null;
 };
 
 const DEFAULT_ATTEMPTS: Record<string, number> = { "666": 3, "777": 3, "333bf": 3, "444bf": 3, "555bf": 3, "333fm": 3, "333mbf": 1 };
@@ -167,6 +186,7 @@ export function normalizeLiveResults(eventId: string, results: RawResult[], atte
         {
           position: result.ranking ?? null,
           name,
+          ...(result.person?.wcaId ? { wcaId: result.person.wcaId } : {}),
           countryIso2: result.person?.country?.iso2 ?? null,
           attempts,
           average: formatLiveResult(eventId, result.average, "average"),

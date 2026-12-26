@@ -32,6 +32,7 @@ export const alertsWords: Dictionary = {
   "alerts.community.toggle.group_event": ["Buổi tập mới trong nhóm và lời nhắc trước giờ tập", "New group practice sessions and reminders"],
   "alerts.community.toggle.report_done": ["Kết quả xử lý báo cáo của bạn", "Results of your reports"],
   "alerts.community.toggle.award": ["Bạn đoạt giải Cubing Awards", "You win a Cubing Award"],
+  "alerts.community.toggle.prediction": ["Dự đoán podium được chấm điểm", "Your podium guesses are scored"],
   "alerts.community.saveFailed": ["Chưa lưu được cài đặt. Hãy thử lại.", "Could not save. Please try again."],
   "alerts.push.community": [
     "Bạn đang đăng nhập, nên thông báo đẩy trên thiết bị này có cả thông báo cộng đồng của tài khoản.",

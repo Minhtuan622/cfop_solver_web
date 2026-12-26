@@ -58,6 +58,7 @@ const Replay = lazy(() => import("./pages/Replay"));
 const Daily = lazy(() => import("./pages/Daily"));
 const Recap = lazy(() => import("./pages/Recap"));
 const Awards = lazy(() => import("./pages/Awards"));
+const Podium = lazy(() => import("./pages/Podium"));
 const Mosaic = lazy(() => import("./pages/Mosaic"));
 const Rooms = lazy(() => import("./pages/Rooms"));
 const CompetitionLeaderboard = lazy(
@@ -133,6 +134,7 @@ function Router() {
         <Route path="/profile" component={Profile} />
         <Route path="/daily" component={Daily} />
         <Route path="/awards" component={Awards} />
+        <Route path="/podium" component={Podium} />
         <Route path="/recap" component={Recap} />
         <Route path="/mosaic" component={Mosaic} />
         {/* Thách đấu bằng link trùng với phòng thi đấu nên đã gộp; link cũ đưa về đó. */}

@@ -18,6 +18,10 @@ export const serverMessageKeys: Record<string, string> = {
   "Liên kết Google, Facebook, WCA hoặc chơi Thử thách ngày đủ 3 ngày để bỏ phiếu.": "awards.error.unverified",
   "Đề cử này không còn nữa.": "awards.error.noNominee",
   "Mỗi hạng mục tối đa 20 đề cử.": "awards.error.tooMany",
+  "Chỉ đoán được giải ở Việt Nam.": "podium.error.notVn",
+  "Giải đã bắt đầu nên không đoán được nữa.": "podium.error.locked",
+  "Chỉ chọn được người có tên trong danh sách đăng ký, ba người khác nhau.": "podium.error.pick",
+  "Giải này không có nội dung đó.": "podium.error.event",
 
   "Email này đã có tài khoản CFOP.": "account.error.emailTaken",
   "Không thể xác thực tài khoản Google.": "account.googleError",
