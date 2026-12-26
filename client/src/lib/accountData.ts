@@ -1,12 +1,13 @@
 import { readStoredValue, removeStoredValue, writeStoredValue } from "./browserStorage";
 
 export const ACCOUNT_OWNER_KEY = "cfop-account-owner-v1";
+const HISTORY_KEY = "cfop-solve-history-v1";
 
 const STUDIES = ["4x4parity", "5x5l2e", "bld", "cfop", "fto-2-look-l3t", "fto-l3t", "last-layer", "pyraminx", "roux", "skewb", "sq1", "twobytwo"];
 
 /** Dữ liệu cá nhân đi theo tài khoản. Thêm khoá mới được đồng bộ thì thêm vào đây. */
 export const ACCOUNT_DATA_KEYS = [
-  "cfop-solve-history-v1",
+  HISTORY_KEY,
   "cfop-solve-sessions-v1",
   "cfop-cubes-v1",
   "cfop-relay-results-v1",
@@ -39,24 +40,93 @@ function storedKeys(prefix: string) {
 /** Gỡ khỏi chỗ cũ trước rồi mới ghi chỗ mới, để không cần thêm dung lượng khi bộ nhớ gần đầy. */
 function move(from: string, to: string) {
   const value = readStoredValue(from);
-  if (value === null) return;
+  if (value === null) return true;
   removeStoredValue(from);
-  if (!writeStoredValue(to, value)) writeStoredValue(from, value);
+  if (writeStoredValue(to, value)) return true;
+  writeStoredValue(from, value);
+  return false;
 }
+
+/** Chuyển tất cả hoặc không chuyển gì: một khoá ghi không được thì trả mọi khoá về chỗ cũ. */
+function swapOwner(owner: number, accountId: number) {
+  const done: [string, string][] = [];
+  const attempt = (from: string, to: string) => {
+    if (!move(from, to)) return false;
+    done.push([from, to]);
+    return true;
+  };
+  const outgoing = [...ACCOUNT_DATA_KEYS, ...KEY_PREFIXES.flatMap(storedKeys)];
+  const prefix = stashKey(accountId, "");
+  const moved =
+    outgoing.every(key => attempt(key, stashKey(owner, key))) &&
+    storedKeys(prefix).every(key => attempt(key, key.slice(prefix.length))) &&
+    writeStoredValue(ACCOUNT_OWNER_KEY, String(accountId));
+  if (!moved) for (const [from, to] of done.reverse()) move(to, from);
+  return moved;
+}
+
+/**
+ * Bỏ các trường rỗng trong lịch sử (đọc lại tự điền), để lấy chỗ cho tên khoá dài hơn lúc cất riêng.
+ * Không mất dữ liệu nào.
+ */
+function shrinkHistory() {
+  const raw = readStoredValue(HISTORY_KEY);
+  if (raw === null) return;
+  try {
+    const smaller = JSON.stringify(JSON.parse(raw), (key, value) =>
+      (key === "note" && value === "") || ((key === "tags" || key === "phaseSplits") && Array.isArray(value) && !value.length)
+        ? undefined
+        : value,
+    );
+    if (smaller.length < raw.length) writeStoredValue(HISTORY_KEY, smaller);
+  } catch {
+    // Lịch sử hỏng thì để nguyên.
+  }
+}
+
+let blocked = false;
+const listeners = new Set<() => void>();
+function setBlocked(next: boolean) {
+  if (blocked === next) return;
+  blocked = next;
+  listeners.forEach(listener => listener());
+}
+export const isAccountSwitchBlocked = () => blocked;
+export function subscribeAccountSwitch(listener: () => void) {
+  listeners.add(listener);
+  return () => void listeners.delete(listener);
+}
+
+/** Dữ liệu đang dùng trên máy đã thuộc tài khoản này chưa. */
+export const ownsLocalData = (accountId: number) => Number(readStoredValue(ACCOUNT_OWNER_KEY) ?? 0) === accountId;
 
 /**
  * Máy đang giữ dữ liệu của tài khoản khác thì cất riêng (không xoá) và lấy lại phần của tài khoản đang đăng nhập,
  * để lượt giải của người này không bị gộp vào tài khoản người kia. Dữ liệu chưa thuộc tài khoản nào thì nhận luôn.
- * Trả về true khi đã đổi dữ liệu: trang cần tải lại.
+ * "switched": đã đổi dữ liệu, trang cần tải lại. "blocked": bộ nhớ đầy nên chưa cất được, chủ cũ giữ nguyên;
+ * trang không được hiện hay đồng bộ dữ liệu đó cho tài khoản này.
  */
-export function adoptAccountData(accountId: number): boolean {
+export function adoptAccountData(accountId: number): "kept" | "switched" | "blocked" {
   const owner = Number(readStoredValue(ACCOUNT_OWNER_KEY) ?? 0);
-  if (owner === accountId) return false;
-  if (owner) {
-    for (const key of [...ACCOUNT_DATA_KEYS, ...KEY_PREFIXES.flatMap(storedKeys)]) move(key, stashKey(owner, key));
-    const prefix = stashKey(accountId, "");
-    for (const key of storedKeys(prefix)) move(key, key.slice(prefix.length));
+  if (owner === accountId) {
+    setBlocked(false);
+    return "kept";
   }
-  writeStoredValue(ACCOUNT_OWNER_KEY, String(accountId));
-  return Boolean(owner);
+  if (!owner) {
+    // Chưa ai sở hữu: phải ghi được tên chủ, không thì người đăng nhập sau sẽ nhận nhầm.
+    let claimed = writeStoredValue(ACCOUNT_OWNER_KEY, String(accountId));
+    if (!claimed) {
+      shrinkHistory();
+      claimed = writeStoredValue(ACCOUNT_OWNER_KEY, String(accountId));
+    }
+    setBlocked(!claimed);
+    return claimed ? "kept" : "blocked";
+  }
+  let moved = swapOwner(owner, accountId);
+  if (!moved) {
+    shrinkHistory();
+    moved = swapOwner(owner, accountId);
+  }
+  setBlocked(!moved);
+  return moved ? "switched" : "blocked";
 }

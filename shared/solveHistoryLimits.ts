@@ -5,7 +5,7 @@
  */
 export const SOLVE_HISTORY_LIMIT = 10_000;
 /** Số lượt đã xoá được nhớ lại để thiết bị khác cũng xoá theo khi đồng bộ. */
-export const SOLVE_TOMBSTONE_LIMIT = 100;
+export const SOLVE_TOMBSTONE_LIMIT = SOLVE_HISTORY_LIMIT;
 /** Trần kích thước dữ liệu đồng bộ lưu trên máy chủ (byte, UTF-8). Thân yêu cầu tối đa là 4 MB. */
 export const CLOUD_STATE_MAX_BYTES = 3_800_000;
 /** Bản gửi lên được thu gọn dưới mức này, chừa chỗ cho phần còn lại của trạng thái. */

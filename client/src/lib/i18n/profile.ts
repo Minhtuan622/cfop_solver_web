@@ -70,6 +70,12 @@ export const profileWords: Dictionary = {
   "profile.syncNow": ["Đồng bộ ngay", "Sync now"],
   "profile.syncPending": ["Đang đồng bộ…", "Syncing…"],
   "profile.syncDone": ["Đã đồng bộ thủ công lúc {time}.", "Manually synced at {time}."],
+  "profile.switchBlocked.title": ["Chưa chuyển được tài khoản", "Could not switch accounts"],
+  "profile.switchBlocked.detail": [
+    "Bộ nhớ trình duyệt đã đầy nên chưa cất riêng được dữ liệu của tài khoản trước. Không có gì bị xoá hay đồng bộ. Hãy giải phóng bộ nhớ rồi thử lại, hoặc đăng xuất.",
+    "Browser storage is full, so the previous account's data could not be set aside. Nothing was deleted or synced. Free some storage and try again, or sign out.",
+  ],
+  "profile.switchBlocked.retry": ["Thử lại", "Try again"],
   "profile.syncFailed": ["Không thể đồng bộ dữ liệu lên cloud. Hãy thử lại.", "Could not sync data to the cloud. Please try again."],
   "profile.syncReloadRequired": [
     "Ứng dụng vừa được cập nhật. Hãy tải lại trang để đồng bộ dữ liệu.",

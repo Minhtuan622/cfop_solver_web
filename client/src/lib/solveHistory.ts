@@ -216,8 +216,14 @@ const edit = (entry: SolveHistoryEntry, patch: Partial<SolveHistoryEntry>) => no
 /** Bản đã đọc gần nhất, để mỗi lần đọc không phải kiểm tra lại cả nghìn lượt khi dữ liệu chưa đổi. */
 let cache: { raw: string; entries: SolveHistoryEntry[] } | null = null;
 
+/** Vết xoá chỉ cần để thiết bị khác xoá theo, nên lưu và gửi gọn: cả chục nghìn vết vẫn vừa bộ nhớ. */
+export const compactTombstone = (entry: SolveHistoryEntry) =>
+  entry.deletedAt
+    ? ({ id: entry.id, createdAt: entry.createdAt, deletedAt: entry.deletedAt } as SolveHistoryEntry)
+    : entry;
+
 function persist(entries: SolveHistoryEntry[]) {
-  const raw = JSON.stringify(entries);
+  const raw = JSON.stringify(entries.map(compactTombstone));
   if (!writeStoredValue(KEY, raw)) return false;
   cache = { raw, entries };
   return true;

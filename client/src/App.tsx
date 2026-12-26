@@ -1,6 +1,7 @@
 import { isNativeApp } from "@/lib/nativeApp";
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense, useEffect, useSyncExternalStore } from "react";
 import NotFound from "@/pages/NotFound";
+import { isAccountSwitchBlocked, subscribeAccountSwitch } from "@/lib/accountData";
 import { Redirect, Route, Switch, useLocation } from "wouter";
 import { isLegacyShareSearch } from "@/lib/legacyShareLink";
 import ErrorBoundary from "./components/ui/ErrorBoundary";
@@ -30,6 +31,7 @@ const CfopCloudSync = lazy(() =>
     default: module.CfopCloudSync,
   }))
 );
+const AccountSwitchBlocked = lazy(() => import("./features/profile/components/AccountSwitchBlocked"));
 const ReviewReminderSync = lazy(() =>
   import("./features/settings/components/ReviewReminderSync").then(module => ({
     default: module.ReviewReminderSync,
@@ -217,6 +219,7 @@ function AppShell() {
   const [path] = useLocation();
   const season = useSeason(language);
   const decor = seasonPlacement(path);
+  const switchBlocked = useSyncExternalStore(subscribeAccountSwitch, isAccountSwitchBlocked);
   useEffect(() => {
     // boot/season.ts đã đặt trước khi vẽ; tắt trang trí thì phải gỡ.
     if (!season) {
@@ -228,6 +231,14 @@ function AppShell() {
       delete document.documentElement.dataset.season;
     };
   }, [season]);
+  // Không dựng trang nào: trang đọc thẳng bộ nhớ máy, đang là dữ liệu của tài khoản khác.
+  if (switchBlocked) {
+    return (
+      <Suspense fallback={null}>
+        <AccountSwitchBlocked />
+      </Suspense>
+    );
+  }
   return (
     <div className="relative flex min-h-dvh flex-col overflow-x-clip desk:h-dvh desk:min-h-0">
       <Suspense fallback={null}>
