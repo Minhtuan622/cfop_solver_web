@@ -6,6 +6,8 @@ import { memoryLocation } from "wouter/memory-location";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { LanguageProvider } from "@/contexts/LanguageContext";
 import Welcome from "./Welcome";
+import { parseShareParams } from "@/features/puzzle-solver/lib/shareLink";
+import { lessonsOfTrack } from "@/features/learn/lib/curriculum";
 
 const dailyEvents: { mine: object | null }[] = [];
 
@@ -61,6 +63,30 @@ describe("trang chủ", () => {
     for (const phase of ["Cross", "F2L", "OLL", "PLL"]) expect(screen.getByText(phase)).toBeTruthy();
   });
 
+  it("offers a real pre-scrambled CFOP example without changing the existing solver link or experience", () => {
+    renderWelcome();
+    const link = screen.getByRole("link", { name: "Thử giải mẫu CFOP" });
+    const url = new URL(link.getAttribute("href")!, "http://localhost");
+    expect(url.pathname).toBe("/learn/solve");
+    expect(parseShareParams(url.search)).toEqual({ kind: "cfop", scramble: "R U R' U' L2 D F2 U R2 B' L F'" });
+    expect(screen.getByText(/Không cần Rubik thật/)).toBeTruthy();
+    expect(screen.getByRole("link", { name: /Giải khối/ }).getAttribute("href")).toBe("/learn/solve");
+    expect(localStorage.getItem("cfop-experience-v1")).toBeNull();
+  });
+
+  it("shows the first-time example in English too", () => {
+    localStorage.setItem("cfop-language", "en");
+    renderWelcome();
+    expect(screen.getByRole("link", { name: "Try a sample CFOP solve" })).toBeTruthy();
+    expect(screen.getByText(/No physical cube needed/)).toBeTruthy();
+  });
+
+  it("does not add the sample action when the visitor has completed a lesson", () => {
+    localStorage.setItem("cfop-learn-progress-v1", JSON.stringify({ done: [lessonsOfTrack("333")[0]!.id], quizBest: 0 }));
+    renderWelcome();
+    expect(screen.queryByRole("link", { name: "Thử giải mẫu CFOP" })).toBeNull();
+  });
+
   it("ô Hằng ngày cho biết hôm nay đã giải", async () => {
     dailyEvents.push({ mine: {} });
     renderWelcome();
@@ -73,6 +99,7 @@ describe("trang chủ", () => {
     window.localStorage.setItem("cfop-solve-history-v1", JSON.stringify(solves));
     renderWelcome();
     expect(screen.getByRole("link", { name: /Luyện tiếp/ }).getAttribute("href")).toBe("/timer");
+    expect(screen.queryByRole("link", { name: "Thử giải mẫu CFOP" })).toBeNull();
   });
 
   it("nhớ lựa chọn 'muốn nhanh hơn' và đưa Bấm giờ vào ô giữa", () => {
@@ -84,6 +111,7 @@ describe("trang chủ", () => {
     expect(screen.getByRole("link", { name: /Luyện tiếp/ }).getAttribute("href")).toBe("/timer");
     // Đã chọn rồi thì hai nút không còn chiếm chỗ trên trang, đổi lại trong nút Tùy chọn.
     expect(screen.queryByRole("button", { name: "Mình muốn nhanh hơn" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Thử giải mẫu CFOP" })).toBeNull();
   });
 
   it("đổi thứ tự 8 ô ngoài theo bố cục đã lưu, ô giữa giữ nguyên chỗ", () => {

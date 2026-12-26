@@ -1,6 +1,6 @@
 import { formatDate, localeOf } from "@/lib/locale";
 import { useMemo, useState } from "react";
-import { useLocation } from "wouter";
+import { Link, useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import {
   BookOpenCheck,
@@ -22,7 +22,7 @@ import {
   Trophy,
 } from "@/components/ui/Icon";
 import { useMediaQuery } from "@/lib/useMediaQuery";
-import { Button } from "@/components/ui/Button";
+import { Button, buttonClass } from "@/components/ui/Button";
 import { PageOptions, type PageLayoutOptions } from "@/components/common/PageOptions";
 import { OptionsChoices } from "@/components/common/OptionsSheet";
 import { useLayoutPrefs, type BlockDef } from "@/lib/layoutPrefs";
@@ -47,6 +47,12 @@ import { lessonsOfTrack } from "@/features/learn/lib/curriculum";
 import { cn } from "@/lib/utils";
 import { featureScores, sortByUsage } from "@/lib/featureUsage";
 
+// A non-solved example, computed by the real shared-input solver on demand.
+// Directly open the solver route, avoiding a redirect through the landing page.
+const EXAMPLE_SOLVE_HREF = `/learn/solve?${new URLSearchParams({
+  k: "cfop",
+  s: "R U R' U' L2 D F2 U R2 B' L F'",
+})}`;
 const CENTER_INDEX = 4;
 /** Mặt 4×4 chỉ khi màn đủ rộng và đủ cao để mỗi ô còn to (khoảng 75px); iPhone SE, mini, Safari còn thanh công cụ và điện thoại xoay ngang giữ 3×3. */
 const ROOMY_QUERY = "(min-width: 380px) and (min-height: 720px)";
@@ -200,6 +206,7 @@ export default function Welcome() {
 
   // Hỏi "đang ở đâu" chỉ cần cho người chưa chọn và chưa dùng gì; sau đó câu trả lời đổi được trong nút Tùy chọn.
   const askExperience = !experience && stats.count < 5 && learn.done === 0;
+  const showExample = !experience && stats.count === 0 && learn.done === 0;
   const welcomeLayout: PageLayoutOptions = {
     title: t("welcome.layout.title"),
     preset: layoutPrefs.layout.preset,
@@ -251,6 +258,21 @@ export default function Welcome() {
           <span className={cn("block", mascotBeside)}>{name ? t("welcome.greeting.named", { name }) : t("welcome.greeting")}</span>
           <span className="block text-muted">{t("welcome.greeting.question")}</span>
         </h1>
+        {showExample ? (
+          <div className="mt-3 max-w-md sm:mt-4 short:mt-2">
+            <Link
+              href={EXAMPLE_SOLVE_HREF}
+              className={cn(buttonClass("primary", "md"), "min-h-11 max-w-full !whitespace-normal text-center !leading-snug")}
+              aria-describedby="welcome-example-hint"
+            >
+              <Play aria-hidden="true" className="shrink-0" />
+              {t("welcome.example.cta")}
+            </Link>
+            <p id="welcome-example-hint" className="mb-0 mt-1.5 text-xs text-muted">
+              {t("welcome.example.hint")}
+            </p>
+          </div>
+        ) : null}
       </section>
 
       <div className="mx-auto w-full max-w-[min(100%,calc(100dvh-10rem-var(--season-space,0px)))] max-sm:max-w-[min(100%,max(17rem,calc(100dvh-25rem-var(--season-space,0px))))] sm:portrait:col-span-2 sm:portrait:row-start-2 sm:portrait:max-w-[min(100%,calc(100dvh-16rem-var(--season-space,0px)))] lg:landscape:col-start-2 lg:landscape:row-span-2 lg:landscape:row-start-1 lg:landscape:max-w-[min(100%,calc(100dvh-9rem))] desk:landscape:!max-w-[min(100%,calc(100dvh-11rem-var(--season-space,0px)))] lg:landscape:-rotate-3 lg:landscape:self-center lg:landscape:p-4 motion-reduce:rotate-0 short:col-start-2 short:row-span-2 short:row-start-1 short:max-w-[calc(100dvh-6rem)] short:self-center">

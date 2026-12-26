@@ -37,3 +37,7 @@ Chọn một lượt để xem chi tiết (1 thao tác) hoặc chọn thêm **Đ
 
 - **Coach → Bắt đầu luyện F2L/OLL/PLL → xác nhận thiết lập Timer**. Đích Coach đã có trong thanh điều hướng/danh mục Tìm tính năng; chọn bài luyện và xác nhận thay đổi chế độ là thao tác dữ liệu, không bỏ xác nhận để giảm số lần chạm. Không tự đổi scramble hay chạy đồng hồ.
 - Khi có ít nhất 10 case hợp lệ đã ghi, mở **Bắt đầu đo lại → xác nhận**; theo dõi các lượt 3×3 đầy đủ và mốc đủ bằng chứng trên Coach. Có lối tiếp tục hoặc kết thúc vòng; không tạo dữ liệu giả khi chỉ mở bài.
+
+## Lần đầu mở trang chủ
+
+Người chưa có lượt giải, bài học đã hoàn tất hoặc lựa chọn lộ trình có thể nhấn **Thử giải mẫu CFOP** ngay ở đầu trang (1 thao tác). Liên kết dùng một scramble mẫu hợp lệ với cơ chế chia sẻ có sẵn, chạy bộ giải thật và mở hướng dẫn từng nước; không cần khối Rubik thật, nhập 54 ô hay đăng nhập. Không ghi lượt bấm giờ, không thay đổi lựa chọn lộ trình và không ghi đè bản tô màu đang làm. Các ô Giải khối, Bấm giờ và Lộ trình vẫn giữ nguyên.
