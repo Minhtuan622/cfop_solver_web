@@ -11,6 +11,7 @@ import {
   yearDateRange,
   yearStartsAt,
   type DataAward,
+  type VoterBadge,
 } from "../../shared/awards";
 import {
   awardVoteTally,
@@ -24,6 +25,7 @@ import {
   type AwardScore,
   type AwardWinnerInput,
 } from "../db";
+import { queueNotification } from "./notifications";
 
 /** Chỉ giữ những dòng bằng điểm đầu bảng, và điểm đó phải đạt mức tối thiểu. `rows` đã xếp tốt trước. */
 export function topScorers<T extends { value: number }>(rows: readonly T[], minimum = 0): T[] {
@@ -82,6 +84,31 @@ async function yearWinners(year: number): Promise<AwardWinnerInput[]> {
   return winners;
 }
 
+/** Báo cho từng người thắng giải web trao, mỗi người một thông báo dù đoạt mấy giải. */
+function notifyWinners(year: number, winners: readonly AwardWinnerInput[]) {
+  const accountIds = new Set(winners.flatMap(winner => (winner.accountId ? [winner.accountId] : [])));
+  for (const accountId of accountIds)
+    queueNotification({ kind: "award", actorId: accountId, recipients: [accountId], refId: year, snippet: `Cubing Awards ${year}` });
+}
+
+/**
+ * Huy hiệu người đi bầu, chỉ tính mùa đã chốt: "voter" khi có bỏ phiếu, thêm "oracle" khi có ít nhất
+ * một phiếu trúng người thắng hạng mục đó.
+ */
+export function voterBadges(
+  votes: readonly { year: number; category: string; name: string }[],
+  winners: readonly { year: number; category: string; name: string | null }[],
+  closedYears: ReadonlySet<number>
+) {
+  const won = new Set(winners.map(row => JSON.stringify([row.year, row.category, row.name])));
+  const years = [...new Set(votes.map(vote => vote.year))].filter(year => closedYears.has(year)).sort((left, right) => right - left);
+  return years.flatMap(year => {
+    const right = votes.some(vote => vote.year === year && won.has(JSON.stringify([year, vote.category, vote.name])));
+    const badges: VoterBadge[] = right ? ["oracle", "voter"] : ["voter"];
+    return badges.map(category => ({ year, category }));
+  });
+}
+
 let closing: Promise<void> | null = null;
 const closed = new Set<number>();
 
@@ -95,7 +122,10 @@ export function closeFinishedAwardYears(now: number = Date.now()): Promise<void>
   closing ??= (async () => {
     const done = await closedAwardSeasons();
     for (const year of due) {
-      if (!done.has(year)) await saveAwardSeason(year, await yearWinners(year));
+      if (!done.has(year)) {
+        const winners = await yearWinners(year);
+        if (await saveAwardSeason(year, winners)) notifyWinners(year, winners);
+      }
       closed.add(year);
     }
   })().finally(() => {

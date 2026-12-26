@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { Link } from "wouter";
 import { CUBE_AWARDS, PEOPLE_AWARDS, type VoteAward } from "@shared/awards";
 import { Button } from "@/components/ui/Button";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
@@ -16,7 +17,7 @@ import { AwardCard } from "./AwardCard";
 
 export type Nominee = { id: number; name: string; note: string; url: string };
 export type VoteAwardData = { category: VoteAward; nominees: Nominee[]; mine: number | null };
-export type CanVote = "yes" | "signin" | "tooNew" | "notOpen";
+export type CanVote = "yes" | "signin" | "tooNew" | "unverified" | "notOpen";
 
 const EMPTY = { name: "", note: "", url: "" };
 
@@ -146,7 +147,7 @@ export function VoteAwards({ awards, canVote, isAdmin }: { awards: VoteAwardData
                     size="sm"
                     variant={chosen ? "selected" : "soft"}
                     aria-pressed={chosen}
-                    disabled={busy || canVote === "tooNew"}
+                    disabled={busy || canVote === "tooNew" || canVote === "unverified"}
                     icon={chosen ? <Check aria-hidden="true" /> : undefined}
                     onClick={() => {
                       if (canVote === "signin") requestSignIn();
@@ -185,10 +186,24 @@ export function VoteAwards({ awards, canVote, isAdmin }: { awards: VoteAwardData
   return (
     <div className="flex flex-col gap-4 sm:gap-6">
       <p className="m-0 text-center text-sm text-muted">
-        {t(canVote === "notOpen" ? "awards.vote.notOpen" : canVote === "tooNew" ? "awards.vote.tooNew" : "awards.vote.note")}
+        {t(
+          canVote === "notOpen"
+            ? "awards.vote.notOpen"
+            : canVote === "tooNew"
+              ? "awards.vote.tooNew"
+              : canVote === "unverified"
+                ? "awards.vote.unverified"
+                : "awards.vote.note"
+        )}
       </p>
       {canVote === "signin" ? (
         <Button type="button" variant="primary" className="self-center" onClick={requestSignIn}>{t("awards.vote.signIn")}</Button>
+      ) : null}
+      {canVote === "unverified" ? (
+        <div className="flex flex-wrap justify-center gap-4 text-sm font-semibold">
+          <Link href="/settings?group=account" className="text-primary hover:underline">{t("awards.vote.link.account")}</Link>
+          <Link href="/daily" className="text-primary hover:underline">{t("awards.vote.link.daily")}</Link>
+        </div>
       ) : null}
       {group("people", PEOPLE_AWARDS)}
       {group("cubes", CUBE_AWARDS)}

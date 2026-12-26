@@ -1228,3 +1228,9 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 
 ## Cubing Awards: ghi rõ năm (#571, 26/12)
 - Ô thành tích nhanh nhất của người Việt ở mục WCA ghi rõ năm trên tiêu đề, để không nhầm với kỷ lục mọi thời đại.
+
+## Cubing Awards: phần thưởng và điều kiện bầu (26/12)
+- Người thắng giải web trao nhận thông báo, ảnh chứng nhận để tải về hoặc chia sẻ, và một món đồ riêng cho linh vật: cúp vàng (nhanh nhất), khăn lửa (chăm chỉ), mầm tiến bộ (tiến bộ), vương miện (vua phòng thi), kính gọng vàng (bài viết được yêu thích).
+- Đề cử thắng bầu chọn có ảnh vinh danh ai cũng tải được.
+- Người đi bầu nhận huy hiệu "Đã bầu" trên trang cá nhân, bầu trúng thêm huy hiệu "Bầu trúng" (hiện sau khi công bố).
+- Bỏ phiếu cần liên kết Google, Facebook, WCA hoặc chơi Thử thách ngày từ 3 ngày (vẫn cần tài khoản đủ 3 ngày).

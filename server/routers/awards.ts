@@ -5,6 +5,7 @@ import {
   FASTEST_AWARDS,
   FIRST_AWARD_YEAR,
   MAX_NOMINEES,
+  MIN_VOTER_DAILY_DAYS,
   MIN_VOTER_AGE_DAYS,
   VOTE_AWARDS,
   accountAgeDays,
@@ -17,11 +18,15 @@ import {
 import {
   accountAwardVotes,
   accountAwards,
+  accountDailyDays,
+  accountVoteHistory,
   awardAccount,
   awardPeople,
+  closedAwardSeasons,
   deleteAwardNominee,
   deleteAwardVote,
   findAwardNominee,
+  hasLinkedSignIn,
   insertAwardNominee,
   listAwardNominees,
   listAwardWinners,
@@ -32,7 +37,7 @@ import { readWcaExportSnapshot } from "../db/wcaExport";
 import { exportKeys, type ExportAwards } from "../../shared/wcaExport";
 import { cfopAccountProcedure, publicProcedure, rateLimitMiddleware, router } from "../_core/trpc";
 import { TtlCache } from "../infrastructure/cache";
-import { closeFinishedAwardYears, dataAwardLeaders } from "../services/awards";
+import { closeFinishedAwardYears, dataAwardLeaders, voterBadges } from "../services/awards";
 import { adminProcedure } from "./admin";
 
 const categoryInput = z.enum(VOTE_AWARDS);
@@ -46,6 +51,15 @@ const TOO_NEW = "Tài khoản cần tạo được vài ngày mới bỏ phiếu
 const NOT_OPEN = "Chưa tới đợt bầu chọn.";
 const NO_NOMINEE = "Đề cử này không còn nữa.";
 const TOO_MANY = "Mỗi hạng mục tối đa 20 đề cử.";
+
+const UNVERIFIED = "Liên kết Google, Facebook, WCA hoặc chơi Thử thách ngày đủ 3 ngày để bỏ phiếu.";
+
+/** Chống lập tài khoản ảo: phải liên kết một đăng nhập bên ngoài, hoặc đã chơi Thử thách ngày đủ số ngày. */
+async function verifiedVoter(accountId: number, account: { wcaVerifiedAt: Date | null }) {
+  if (account.wcaVerifiedAt) return true;
+  if (await hasLinkedSignIn(accountId)) return true;
+  return (await accountDailyDays(accountId)) >= MIN_VOTER_DAILY_DAYS;
+}
 
 const voteAction = rateLimitMiddleware("social", () => "");
 
@@ -72,7 +86,9 @@ export const awardsRouter = router({
         ? ("signin" as const)
         : accountAgeDays(viewer.createdAt, Date.now()) < MIN_VOTER_AGE_DAYS
           ? ("tooNew" as const)
-          : ("yes" as const);
+          : !(await verifiedVoter(viewerId!, viewer))
+            ? ("unverified" as const)
+            : ("yes" as const);
     return {
       year,
       opensAt: votingOpensAt(year),
@@ -113,7 +129,11 @@ export const awardsRouter = router({
   /** Danh hiệu của một người, cho trang cá nhân. Đây là thông tin đã công bố ở bảng vinh danh. */
   forAccount: publicProcedure.input(z.object({ accountId: z.number().int().positive() })).query(async ({ input }) => {
     await closeFinishedAwardYears();
-    return accountAwards(input.accountId);
+    const [won, votes] = await Promise.all([accountAwards(input.accountId), accountVoteHistory(input.accountId)]);
+    // Người bị khoá hay đã ẩn hoạt động thì không hiện huy hiệu nào.
+    if (!votes.length || !(await awardPeople([input.accountId])).has(input.accountId)) return won;
+    const [closed, winners] = await Promise.all([closedAwardSeasons(), listAwardWinners(Math.min(...votes.map(vote => vote.year)))]);
+    return [...won, ...voterBadges(votes, winners, closed)];
   }),
 
   vote: cfopAccountProcedure
@@ -125,6 +145,7 @@ export const awardsRouter = router({
       const [voter, nominee] = await Promise.all([awardAccount(ctx.cfopAccount.id), findAwardNominee(input.nomineeId)]);
       if (!nominee || nominee.year !== year || nominee.category !== input.category) throw new TRPCError({ code: "NOT_FOUND", message: NO_NOMINEE });
       if (!voter || accountAgeDays(voter.createdAt, Date.now()) < MIN_VOTER_AGE_DAYS) throw new TRPCError({ code: "FORBIDDEN", message: TOO_NEW });
+      if (!(await verifiedVoter(ctx.cfopAccount.id, voter))) throw new TRPCError({ code: "FORBIDDEN", message: UNVERIFIED });
       await saveAwardVote({ year, category: input.category, voterId: ctx.cfopAccount.id, nomineeId: input.nomineeId });
       return { ok: true };
     }),

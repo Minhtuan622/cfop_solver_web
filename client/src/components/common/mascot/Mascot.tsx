@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/Button";
 import { Share } from "@/components/ui/Icon";
@@ -9,12 +10,16 @@ import { dayKey } from "@/features/timer/lib/dailyDigest";
 import { CFOP_CLOUD_APPLIED_EVENT } from "@/lib/cloudSyncSignal";
 import { formatDate, localeOf } from "@/lib/locale";
 import { siteUrl } from "@/lib/pageMeta";
+import { useTRPC } from "@/lib/trpc";
 import { lunarNewYear, mascotAnimal, MASCOT_SIZE_LEVELS, type MascotAnimal, type MascotState } from "@/lib/mascot";
 import { xpForLevel } from "@/lib/mascotXp";
 import { cn } from "@/lib/utils";
 import {
+  envelopeItemsOwned,
   envelopeLeft,
+  grantPrizes,
   openEnvelope,
+  PRIZE_ITEMS,
   readWardrobe,
   saveWardrobe,
   toggleWear,
@@ -55,6 +60,19 @@ export function Mascot({ animal, state, className }: { animal: MascotAnimal; sta
   const newYear = [thisYear, thisYear + 1].map(lunarNewYear).find(day => day > new Date())!;
   const left = envelopeLeft(wardrobe, dayKey(Date.now()));
   const ready = left && state.gap === 0;
+
+  // Đoạt giải Cubing Awards thì nhận món đồ riêng.
+  const trpc = useTRPC();
+  const account = useQuery(trpc.cfopAccount.me.queryOptions(undefined, { retry: false, staleTime: 30_000 }));
+  const accountId = account.data?.id;
+  const awards = useQuery(trpc.awards.forAccount.queryOptions({ accountId: accountId ?? 0 }, { enabled: Boolean(accountId), retry: false, staleTime: 5 * 60_000 }));
+  useEffect(() => {
+    if (!awards.data?.length) return;
+    const next = grantPrizes(readWardrobe(), awards.data.map(award => award.category));
+    if (!next) return;
+    setWardrobe(next);
+    saveWardrobe(next);
+  }, [awards.data]);
 
   // Đồ mở ở máy khác về sau khi trang đã mở.
   useEffect(() => {
@@ -106,7 +124,7 @@ export function Mascot({ animal, state, className }: { animal: MascotAnimal; sta
     if (!card) return;
     if ((await sendMascotCard(card)) === "saved") toast.success(t("mascot.card.saved"));
   };
-  const owned = WARDROBE_ITEMS.filter(item => wardrobe.owned.includes(item)).sort(
+  const owned = [...WARDROBE_ITEMS, ...PRIZE_ITEMS].filter(item => wardrobe.owned.includes(item)).sort(
     (a, b) => WARDROBE_SLOTS.findIndex(slot => a.startsWith(slot)) - WARDROBE_SLOTS.findIndex(slot => b.startsWith(slot)),
   );
 
@@ -159,8 +177,8 @@ export function Mascot({ animal, state, className }: { animal: MascotAnimal; sta
 
           {owned.length ? (
             <div className="w-full">
-              <p className="m-0 mb-2 text-xs font-semibold text-muted">{t("mascot.wardrobe", { count: owned.length, total: WARDROBE_ITEMS.length })}</p>
-              <div className="grid grid-cols-4 gap-2" role="group" aria-label={t("mascot.wardrobe", { count: owned.length, total: WARDROBE_ITEMS.length })}>
+              <p className="m-0 mb-2 text-xs font-semibold text-muted">{t("mascot.wardrobe", { count: envelopeItemsOwned(wardrobe), total: WARDROBE_ITEMS.length })}</p>
+              <div className="grid grid-cols-4 gap-2" role="group" aria-label={t("mascot.wardrobe", { count: envelopeItemsOwned(wardrobe), total: WARDROBE_ITEMS.length })}>
                 {owned.map(item => {
                   const on = Object.values(wardrobe.worn).includes(item);
                   return (

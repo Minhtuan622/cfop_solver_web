@@ -12,7 +12,7 @@ export function AwardPerson({ person, detail, action }: { person: AwardPersonDat
         <PersonAvatar name={person.displayName} url={person.avatarUrl} />
         <span className="min-w-0">
           <span className="block truncate text-sm font-semibold text-ink">{person.displayName}</span>
-          {detail ? <span className="block truncate text-xs tabular-nums text-muted">{detail}</span> : null}
+          {detail ? <span className="block break-words text-xs tabular-nums text-muted">{detail}</span> : null}
         </span>
       </Link>
       {action ? <div className="flex shrink-0 items-center gap-2">{action}</div> : null}

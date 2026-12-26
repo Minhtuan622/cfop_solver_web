@@ -34,6 +34,11 @@ export const MIN_VOTES = 2;
 /** Tài khoản đủ tuổi này mới được bỏ phiếu, để khỏi lập tài khoản ảo. */
 export const MIN_VOTER_AGE_DAYS = 3;
 export const MAX_NOMINEES = 20;
+/** Chưa liên kết Google, Facebook hay WCA thì phải chơi Thử thách ngày từ từng này ngày mới được bỏ phiếu. */
+export const MIN_VOTER_DAILY_DAYS = 3;
+
+/** Huy hiệu cho người đi bầu: đã bỏ phiếu, và có phiếu trúng người thắng. Không nằm trong bảng vinh danh. */
+export type VoterBadge = "voter" | "oracle";
 
 const DAY_MS = 86_400_000;
 

@@ -14,7 +14,10 @@ export const WARDROBE_ITEMS = [
   "glasses-round", "glasses-shades", "glasses-heart", "glasses-star",
   "scarf-red", "scarf-stripe", "scarf-blue", "scarf-gold",
 ] as const;
-export type WardrobeItem = (typeof WARDROBE_ITEMS)[number];
+/** Đồ chỉ người thắng giải web trao của Cubing Awards mới có; không nằm trong lì xì. */
+export const PRIZE_ITEMS = ["hat-cup", "scarf-flame", "hat-sprout", "hat-champion", "glasses-gold"] as const;
+export type PrizeItem = (typeof PRIZE_ITEMS)[number];
+export type WardrobeItem = (typeof WARDROBE_ITEMS)[number] | PrizeItem;
 export type Worn = Partial<Record<WardrobeSlot, WardrobeItem>>;
 
 export type Wardrobe = {
@@ -27,7 +30,11 @@ export type Wardrobe = {
 
 export const slotOf = (item: WardrobeItem) => item.slice(0, item.indexOf("-")) as WardrobeSlot;
 
-const isItem = (value: unknown): value is WardrobeItem => (WARDROBE_ITEMS as readonly unknown[]).includes(value);
+const ALL_ITEMS: readonly unknown[] = [...WARDROBE_ITEMS, ...PRIZE_ITEMS];
+const isItem = (value: unknown): value is WardrobeItem => ALL_ITEMS.includes(value);
+
+/** Số món lì xì đã có (không tính đồ giải thưởng). */
+export const envelopeItemsOwned = (wardrobe: Wardrobe) => WARDROBE_ITEMS.filter(item => wardrobe.owned.includes(item)).length;
 
 export function parseWardrobe(value: unknown): Wardrobe {
   const raw = (value && typeof value === "object" ? value : {}) as Partial<Record<keyof Wardrobe, unknown>>;
@@ -55,7 +62,7 @@ export function saveWardrobe(wardrobe: Wardrobe) {
   notifyCfopCloudStateChanged();
 }
 
-export const wardrobeFull = (wardrobe: Wardrobe) => wardrobe.owned.length >= WARDROBE_ITEMS.length;
+export const wardrobeFull = (wardrobe: Wardrobe) => envelopeItemsOwned(wardrobe) >= WARDROBE_ITEMS.length;
 
 /** Hôm nay còn bao chưa mở (chưa tính việc đã luyện hay chưa). */
 export const envelopeLeft = (wardrobe: Wardrobe, today: string) => !wardrobeFull(wardrobe) && wardrobe.openedDay < today;
@@ -82,6 +89,26 @@ export function toggleWear(wardrobe: Wardrobe, item: WardrobeItem, now = Date.no
   if (worn[slot] === item) delete worn[slot];
   else worn[slot] = item;
   return { ...wardrobe, worn, updatedAt: now };
+}
+
+/** Món thưởng ứng với một hạng mục đã thắng; hạng mục bầu chọn và huy hiệu người bầu thì không có. */
+export function prizeItemFor(category: string): PrizeItem | null {
+  if (category.startsWith("fastest")) return "hat-cup";
+  if (category === "diligent") return "scarf-flame";
+  if (category === "improved") return "hat-sprout";
+  if (category === "roomWins") return "hat-champion";
+  if (category === "topPost") return "glasses-gold";
+  return null;
+}
+
+/** Nhận món thưởng của các giải đã thắng và mặc luôn món mới. Trả về null khi không có gì mới. */
+export function grantPrizes(wardrobe: Wardrobe, categories: readonly string[], now = Date.now()): Wardrobe | null {
+  const fresh = Array.from(new Set(categories.flatMap(category => prizeItemFor(category) ?? []))).filter(item => !wardrobe.owned.includes(item));
+  if (!fresh.length) return null;
+  const worn = { ...wardrobe.worn };
+  // Nhiều mũ cùng lúc thì đội món của giải đứng trước (nhanh nhất).
+  for (const item of [...fresh].reverse()) worn[slotOf(item)] = item;
+  return { ...wardrobe, owned: [...wardrobe.owned, ...fresh], worn, updatedAt: now };
 }
 
 /** Đồ đã có ở hai máy được gộp lại; đang mặc gì theo bên đổi sau. */

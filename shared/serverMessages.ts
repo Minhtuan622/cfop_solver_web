@@ -15,6 +15,7 @@ export const serverMessageKeys: Record<string, string> = {
 
   "Tài khoản cần tạo được vài ngày mới bỏ phiếu được.": "awards.error.tooNew",
   "Chưa tới đợt bầu chọn.": "awards.error.notOpen",
+  "Liên kết Google, Facebook, WCA hoặc chơi Thử thách ngày đủ 3 ngày để bỏ phiếu.": "awards.error.unverified",
   "Đề cử này không còn nữa.": "awards.error.noNominee",
   "Mỗi hạng mục tối đa 20 đề cử.": "awards.error.tooMany",
 
