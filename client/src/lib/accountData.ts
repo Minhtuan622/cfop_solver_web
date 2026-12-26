@@ -119,8 +119,10 @@ export function adoptAccountData(accountId: number): "kept" | "switched" | "bloc
       shrinkHistory();
       claimed = writeStoredValue(ACCOUNT_OWNER_KEY, String(accountId));
     }
-    setBlocked(!claimed);
-    return claimed ? "kept" : "blocked";
+    // Máy chưa có dữ liệu cá nhân nào thì không có gì để che: không chặn (và vẫn chưa đồng bộ).
+    const hasData = ACCOUNT_DATA_KEYS.some(key => readStoredValue(key) !== null);
+    setBlocked(!claimed && hasData);
+    return claimed || !hasData ? "kept" : "blocked";
   }
   let moved = swapOwner(owner, accountId);
   if (!moved) {

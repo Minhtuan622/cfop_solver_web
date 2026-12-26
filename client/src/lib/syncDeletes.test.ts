@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { cloudStateInput } from "../../../server/routers/inputs";
 import { applyCfopCloudState, cloudUploadState, createCfopCloudState, mergeCfopCloudStates } from "./cloudSync";
 import { addSolveHistory, deleteSolveHistoryMany, importSolveHistory, readSolveHistory } from "./solveHistory";
@@ -34,5 +34,17 @@ describe("A02: xoá hàng loạt không bị thiết bị khác hồi lại", ()
     const stored = JSON.parse(localStorage.getItem("cfop-solve-history-v1")!) as Record<string, unknown>[];
     expect(Object.keys(stored.find(entry => entry.id === gone.id)!).sort()).toEqual(["createdAt", "deletedAt", "id"]);
     expect(readSolveHistory().map(entry => entry.id)).toEqual([kept.id]);
+  });
+
+  it("bộ nhớ đầy thì bớt vết xoá cũ trước, không bỏ lượt còn sống", () => {
+    const entries = Array.from({ length: 3_000 }, (_, i) => ({ id: `s${i}`, createdAt: 10_000 - i, elapsedMs: 10_000, deletedAt: i < 10 ? undefined : 20_000 - i }));
+    const original = Storage.prototype.setItem;
+    const full = vi.spyOn(Storage.prototype, "setItem").mockImplementation(function (this: Storage, key: string, value: string) {
+      if (value.length > 100_000) throw new DOMException("full", "QuotaExceededError");
+      original.call(this, key, value);
+    });
+    importSolveHistory(entries);
+    full.mockRestore();
+    expect(readSolveHistory()).toHaveLength(10);
   });
 });

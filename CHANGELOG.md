@@ -1263,3 +1263,10 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - App Android/iOS đồng bộ được lịch sử giải dài (trước đây bản nén bị chặn).
 - Gửi được ảnh trong chat (trước đây ảnh lớn hơn khoảng 75 KB bị từ chối).
 - Chính sách riêng tư ghi đúng giới hạn lưu trên máy và trên đám mây.
+
+## Sửa mất dữ liệu và đồng bộ (26/12)
+
+- Đổi tài khoản khi bộ nhớ trình duyệt đầy: dữ liệu của tài khoản trước không còn bị gán sang tài khoản mới; chưa tách được thì web dừng lại và báo, không hiện và không đồng bộ.
+- Xoá nhiều lượt rồi đồng bộ với máy khác không còn bị sống lại (nhớ tới 10.000 lượt đã xoá thay vì 100).
+- Lượt vừa thêm không còn bị huỷ gửi lên mây khi trang vẽ lại; máy chủ lỗi tạm thời thì tự gửi lại.
+- Bấm giờ: số dừng hiện ngay cả khi lịch sử có cả chục nghìn lượt.
