@@ -157,6 +157,10 @@ const includeManusRuntime =
   process.env.MANUS_RUNTIME === "1" ||
   environment.MANUS_RUNTIME === "1";
 export const PWA_PRECACHE_GLOBS = ["**/*.{js,css,html}", "assets/solver_wasm_bg-*.wasm"];
+// Vite PWA defaults to treating every assets/ URL as content-hashed. The
+// stable Cubing worker alias emitted above is the exception: it must get a
+// Workbox content revision on each build, like index.html.
+export const PWA_HASHED_ASSET_URLS = /^assets\/(?!search-worker-entry\.js$)/;
 
 const plugins = [
   react(),
@@ -232,6 +236,7 @@ const plugins = [
     workbox: {
       // Precache the solver binary at PWA install time, without instantiating the worker.
       globPatterns: PWA_PRECACHE_GLOBS,
+      dontCacheBustURLsMatching: PWA_HASHED_ASSET_URLS,
       navigateFallback: "/index.html",
       importScripts: ["/push-sw.js"],
       navigateFallbackDenylist: [/^\/api\//],

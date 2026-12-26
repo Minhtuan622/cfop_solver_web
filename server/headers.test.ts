@@ -18,6 +18,8 @@ describe("the production header stack", () => {
     mkdirSync(path.join(publicDir, "assets", "x"), { recursive: true });
     writeFileSync(path.join(publicDir, "assets", "x", "main.a1b2.js"), "console.log(1);" + "x".repeat(2000));
     writeFileSync(path.join(publicDir, "index.html"), "<html></html>");
+    writeFileSync(path.join(publicDir, "assets", "search-worker-entry.js"), 'import "./search-worker-entry-w3-ABC12345.js";');
+    writeFileSync(path.join(publicDir, "assets", "search-worker-entry-w3-ABC12345.js"), "export {};");
     writeFileSync(path.join(publicDir, "robots.txt"), "User-agent: *\n");
 
     const app = express();
@@ -80,6 +82,17 @@ describe("the production header stack", () => {
     );
   });
 
+  it("revalidates the stable Cubing worker alias while keeping hashed workers immutable", async () => {
+    const aliasUrl = `http://127.0.0.1:${port}/assets/search-worker-entry.js`;
+    const response = await fetch(aliasUrl);
+    expect(response.headers.get("cache-control")).toBe("no-cache");
+    const etag = response.headers.get("etag");
+    expect(etag).toBeTruthy();
+    expect((await fetch(aliasUrl, { headers: { "if-none-match": etag!, "cache-control": "max-age=0" } })).status).toBe(304);
+    const hashed = await fetch(`http://127.0.0.1:${port}/assets/search-worker-entry-w3-ABC12345.js`);
+    expect(hashed.headers.get("cache-control")).toBe("public, max-age=31536000, immutable");
+  });
+
   it("sends gzip when the visitor asks for it", async () => {
     const response = await fetch(`http://127.0.0.1:${port}/assets/x/main.a1b2.js`, {
       headers: { "accept-encoding": "gzip" },
@@ -124,6 +137,12 @@ describe("cacheControlForFile", () => {
 
   it("nhận diện file có hash trên đường dẫn tương đối", () => {
     expect(cacheControlForFile("assets/main.a1b2.js")).toBe(immutable);
+  });
+
+  it("trả no-cache riêng cho alias worker không có hash trên cả hai hệ điều hành", () => {
+    expect(cacheControlForFile("/srv/app/dist/public/assets/search-worker-entry.js")).toBe("no-cache");
+    expect(cacheControlForFile("C:\\app\\dist\\public\\assets\\search-worker-entry.js")).toBe("no-cache");
+    expect(cacheControlForFile("assets/search-worker-entry-w3-ABC12345.js")).toBe(immutable);
   });
 
   it("không nhầm thư mục có tên kết thúc bằng 'assets'", () => {
