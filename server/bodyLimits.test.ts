@@ -3,7 +3,8 @@ import type { AddressInfo } from "node:net";
 import express from "express";
 import { createServer, type Server } from "node:http";
 import { gzipSync } from "node:zlib";
-import { DEFAULT_BODY_LIMIT, FEED_BODY_LIMIT, LARGE_BODY_LIMIT, applyBodyLimits, jsonBodyLimit } from "./_core/bodyLimits";
+import { FEED_IMAGE_MAX_BYTES } from "../shared/feed";
+import { CHAT_BODY_LIMIT, DEFAULT_BODY_LIMIT, FEED_BODY_LIMIT, LARGE_BODY_LIMIT, applyBodyLimits, jsonBodyLimit } from "./_core/bodyLimits";
 
 describe("the body limit of a request path", () => {
   it("stays small for every route that carries no user content", () => {
@@ -24,6 +25,13 @@ describe("the body limit of a request path", () => {
     expect(jsonBodyLimit("/api/trpc/feed.create")).toBe(FEED_BODY_LIMIT);
     expect(jsonBodyLimit("/api/trpc/feed.edit")).toBe(FEED_BODY_LIMIT);
     expect(jsonBodyLimit("/api/trpc/feed.comment")).toBe(DEFAULT_BODY_LIMIT);
+  });
+
+  it("leaves room for the photo of a chat message", () => {
+    expect(jsonBodyLimit("/api/trpc/chat.send")).toBe(CHAT_BODY_LIMIT);
+    expect(jsonBodyLimit("/api/trpc/chat.send,chat.markRead")).toBe(CHAT_BODY_LIMIT);
+    expect(jsonBodyLimit("/api/trpc/chat.send,feed.create")).toBe(FEED_BODY_LIMIT);
+    expect(jsonBodyLimit("/api/trpc/chat.edit")).toBe(DEFAULT_BODY_LIMIT);
   });
 
   it("raises the limit when a batched call names one large procedure", () => {
@@ -84,6 +92,17 @@ describe("the body parser of the API", () => {
       body: JSON.stringify({ padding: "y".repeat(5 * 1024 * 1024) }),
     });
     expect(response.status).toBe(413);
+  });
+
+  it("reads a chat message carrying the largest photo the validator accepts", async () => {
+    const dataUrl = `data:image/webp;base64,${Buffer.alloc(FEED_IMAGE_MAX_BYTES, 1).toString("base64")}`;
+    const send = (image: string) => fetch(`http://127.0.0.1:${port}/api/trpc/chat.send`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ json: { conversationId: 1, content: "ữ".repeat(2000), image: { dataUrl: image, width: 1600, height: 1600 } } }),
+    });
+    expect((await send(dataUrl)).status).toBe(200);
+    expect((await send(dataUrl + "A".repeat(200_000))).status).toBe(413);
   });
 
   it("reads a gzip body for cloud sync, and still limits its unzipped size", async () => {

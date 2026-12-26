@@ -22,6 +22,10 @@ describe("nativeCors", () => {
     expect(next).not.toHaveBeenCalled();
     expect(res.status).toHaveBeenCalledWith(204);
   });
+  it("cho phép mọi header app gửi, kể cả khi thân đã nén", () => {
+    const allowed = run("capacitor://localhost", "OPTIONS").headers["Access-Control-Allow-Headers"].split(",");
+    expect(allowed).toEqual(expect.arrayContaining(["authorization", "content-type", "content-encoding", "x-cfop-client", "trpc-accept"]));
+  });
   it("không mở cho origin lạ", () => {
     const { headers, next } = run("https://evil.example");
     expect(headers["Access-Control-Allow-Origin"]).toBeUndefined();
