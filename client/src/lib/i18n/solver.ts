@@ -168,6 +168,7 @@ export const solverWords: Dictionary = {
   "solverWizard.follow.progress": ["Tiến độ lời giải", "Solution progress"],
   "solverWizard.follow.back": ["Lùi", "Back"],
   "solverWizard.follow.next": ["Tiếp", "Next"],
+  "solverWizard.follow.chooseStep": ["Chọn bước lời giải", "Choose solution step"],
   "solverWizard.follow.prevStep": ["Bước trước", "Previous step"],
   "solverWizard.follow.nextStep": ["Bước sau", "Next step"],
   "solverWizard.follow.done": ["Khối đã giải xong", "The cube is solved"],

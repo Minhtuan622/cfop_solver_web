@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/DesignSystem";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { ReactNode } from "react";
+import { cn } from "@/lib/utils";
 import { SolutionPhaseBar, type PhaseSegment } from "./SolutionPhaseBar";
 
 export type SolverSolutionPanelProps = {
@@ -42,6 +43,8 @@ export type SolverSolutionPanelProps = {
   /** Gợi ý khi chưa có lời giải, nếu nút giải mang tên khác "Tìm cách giải". */
   emptyHint?: string;
   hideStepButtons?: boolean;
+  /** Compact, short landscape follow-along only; leave other solution panels unchanged. */
+  compactLandscape?: boolean;
   children: ReactNode;
 };
 
@@ -68,16 +71,17 @@ export function SolverSolutionPanel({
   hideViewSwitch = false,
   emptyHint,
   hideStepButtons = false,
+  compactLandscape = false,
   children,
 }: SolverSolutionPanelProps) {
   const { t } = useLanguage();
 
   return (
-    <Surface className="p-3 sm:p-4 lg:p-6">
-      <div className="relative rounded-panel px-3 pb-3 pt-14 max-sm:px-0 max-sm:pb-0 max-sm:pt-2">
+    <Surface className={cn("p-3 sm:p-4 lg:p-6", compactLandscape && "short:sm:p-2")}>
+      <div className={cn("relative rounded-panel px-3 pb-3 pt-14 max-sm:px-0 max-sm:pb-0 max-sm:pt-2", compactLandscape && "short:sm:px-0 short:sm:pb-0 short:sm:pt-0")}>
         {hasResult ? (
           <div
-            className="absolute left-4 top-3 z-10 flex max-w-[calc(100%-13rem)] flex-wrap max-sm:hidden items-center gap-x-2 rounded-full bg-surface px-3.5 py-1.5 text-sm"
+            className={cn("absolute left-4 top-3 z-10 flex max-w-[calc(100%-13rem)] flex-wrap max-sm:hidden items-center gap-x-2 rounded-full bg-surface px-3.5 py-1.5 text-sm", compactLandscape && "short:sm:hidden")}
             title={typeof subtitle === "string" ? subtitle : undefined}
           >
             {eyebrow ? (
@@ -116,13 +120,13 @@ export function SolverSolutionPanel({
           />
         </PillBar>
         )}
-        <div className="pt-2">{children}</div>
+        <div className={cn("pt-2", compactLandscape && "short:sm:pt-0")}>{children}</div>
       </div>
 
       {hasResult && phases && !hideStepButtons ? <SolutionPhaseBar phases={phases} cursor={cursor} onSeek={onSeek} /> : null}
 
       {hasResult ? (
-        <div className="mt-2 sm:mt-4">
+        <div className={cn("mt-2 sm:mt-4", compactLandscape && "short:sm:mt-1")}>
           <PlaybackButtons
             labels={{
               restart: t("guide.reset"),

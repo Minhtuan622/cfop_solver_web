@@ -774,14 +774,16 @@ export default function Home() {
       </Button>
     </section>
   ) : (
-    <div data-follow className="grid grid-cols-12 items-start gap-6">
-      {/* Máy tính: khung khối 5 phần, lời giải 7 phần để dòng nước đi trải ngang, trang không bị kéo dài. */}
-      <div className="order-1 col-span-12 lg:sticky lg:top-20 desk:!top-2 lg:col-span-5">
+    <div data-follow className="grid grid-cols-12 items-start gap-6 short:sm:gap-3">
+      {/* Hai cột 5:7 trên máy tính và điện thoại ngang đủ rộng: lời giải rộng hơn,
+          khối luôn ở cùng màn hình khi cuộn tới các nước/điều khiển bên phải. */}
+      <div data-follow-stage className="order-1 col-span-12 min-w-0 lg:sticky lg:top-20 desk:!top-2 lg:col-span-5 short:sm:sticky short:sm:!top-2 short:sm:col-span-5">
         <SolverSolutionPanel
           view="3d"
           onViewChange={() => undefined}
           hideViewSwitch
           hideStepButtons={phone}
+          compactLandscape
           title={usesPuzzleEngine ? t(method.labelKey) : solutionTitle}
           subtitle={
             usesPuzzleEngine
@@ -806,7 +808,7 @@ export default function Home() {
           onSeek={next => selectCursor(next, "seek")}
           onPlaybackSpeedChange={setPlaybackSpeed}
           phases={usesPuzzleEngine || !result ? undefined : result.phases}
-          footer={usesPuzzleEngine ? null : <div className="max-sm:hidden">{firstStepsBanner}</div>}
+          footer={usesPuzzleEngine || phone ? null : firstStepsBanner}
         >
           <SolutionStage
             eventId="333"
@@ -823,15 +825,15 @@ export default function Home() {
             compactOnPhone
           />
         </SolverSolutionPanel>
-        {method.engine === "cfop" && lastLayerTelemetry ? (
+        {method.engine === "cfop" && lastLayerTelemetry && !phone ? (
           <div className="max-sm:hidden lg:hidden">
             <LastLayerOutcomeBanner telemetry={lastLayerTelemetry} />
           </div>
         ) : null}
       </div>
-      <div className="order-2 col-span-12 flex flex-col gap-4 lg:col-span-7">
+      <div data-follow-guide className="order-2 col-span-12 flex min-w-0 flex-col gap-4 lg:col-span-7 short:sm:col-span-7 short:sm:gap-2">
         {/* Máy tính: dòng tầng cuối nằm ở cột lời giải để cột khối không dài quá màn hình. */}
-        {method.engine === "cfop" && lastLayerTelemetry ? (
+        {method.engine === "cfop" && lastLayerTelemetry && !phone ? (
           <div className="max-lg:hidden">
             <LastLayerOutcomeBanner telemetry={lastLayerTelemetry} />
           </div>
@@ -847,6 +849,10 @@ export default function Home() {
           onRestart={() => setStep("input")}
           notice={setupNotice}
         >
+          {phone && !usesPuzzleEngine ? firstStepsBanner : null}
+          {phone && method.engine === "cfop" && lastLayerTelemetry ? (
+            <LastLayerOutcomeBanner telemetry={lastLayerTelemetry} />
+          ) : null}
           <SolverDetails summary={t("solverWizard.follow.all")}>
             {usesPuzzleEngine ? (
               <div className="flex flex-col gap-3" data-testid="full-solution">
@@ -871,6 +877,7 @@ export default function Home() {
               </div>
             ) : displayResult ? (
               <CfopReport
+                showAllInitially
                 result={displayResult}
                 setupRotation={setupRotation}
                 crossColor={crossColor}

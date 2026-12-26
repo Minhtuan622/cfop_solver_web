@@ -1329,3 +1329,9 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Nút và tab trên màn hình cảm ứng không còn tự co nhỏ khi chạm; phản hồi màu theo giao diện, giữ focus bàn phím.
 - Giữ mặc định vùng chạm 44px, không ghi đè kích thước lớn hơn đã thiết kế; bổ sung mức tối thiểu cho điều khiển nhỏ ở bài luyện, menu, chat, bảng tin.
 - Kiểm tra lối Tìm tính năng trên điện thoại ngang và tablet có thanh điều hướng trái; bổ sung test vùng chạm cả lúc nhấn và kích thước nút ghi mốc 48px.
+
+## Bố cục làm theo lời giải trên điện thoại ngang (#590, 27/12)
+
+- Khi xoay ngang màn hình cảm ứng đủ rộng, dùng hai cột 5:7 với khối 3D gọn trong tầm nhìn và bảng lời giải rộng hơn; giữ bố cục dọc và máy tính như trước.
+- Mở danh sách bước rồi chọn trực tiếp giai đoạn CFOP có nước xoay (hai thao tác), không cần đi qua từng bước; báo cáo đầy đủ giữ cả giai đoạn 0 nước.
+- Kiểm tra kích thước vùng chạm, tràn ngang, vị trí khối 3D, và giữ tiến độ khi xoay giữa điện thoại dọc/ngang và tablet.

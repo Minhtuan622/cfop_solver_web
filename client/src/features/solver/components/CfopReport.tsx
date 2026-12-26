@@ -44,6 +44,7 @@ export function CfopReport({
   cursor,
   onSelectPhase,
   onSelectMove,
+  showAllInitially = false,
 }: {
   result: SolverResult;
   setupRotation?: string;
@@ -53,9 +54,10 @@ export function CfopReport({
   cursor: number;
   onSelectPhase: (phase: Phase) => void;
   onSelectMove: (moveIndex: number) => void;
+  showAllInitially?: boolean;
 }) {
   const { t } = useLanguage();
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(showAllInitially);
   const stages = result.phases.filter(phase => phase.moves.length > 0).length;
   const hidden = Math.max(0, result.phases.length - COLLAPSED_PHASES);
   const activeIndex = result.phases.findIndex(

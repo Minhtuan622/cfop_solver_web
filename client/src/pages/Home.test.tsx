@@ -187,6 +187,32 @@ describe("the Rubik solver workspace", () => {
     ).toBeTruthy();
   });
 
+  it("shows all seven CFOP stages in the full report including a zero-move phase", async () => {
+    const result = solverResult();
+    let cursor = 0;
+    const names = ["cross", "f2l_FR", "f2l_FL", "f2l_BL", "f2l_BR", "oll", "pll"];
+    result.phases = names.map((name, index) => {
+      const moves = index === 5 ? [] : ["D"];
+      const start = cursor;
+      cursor += moves.length;
+      return { ...result.phases[0]!, name, moves, algorithm: moves.join(" "), start, end: cursor };
+    });
+    result.trace = result.phases.flatMap(phase => phase.moves.map((move, index) => ({
+      index: phase.start + index, phase: phase.name, move, state: SOLVED,
+    })));
+    mocks.solve.mockResolvedValue(result);
+    render(<Home />);
+    goToInput();
+    await waitFor(() => expect(screen.getByRole("button", { name: /Giải khối của tôi/ })).toBeEnabled());
+    fireEvent.click(screen.getByRole("button", { name: /Giải khối của tôi/ }));
+    const summary = await screen.findByText("Xem cả lời giải");
+    fireEvent.click(summary);
+    const report = within(summary.closest("details")!);
+    expect(report.getByRole("button", { name: "6 OLL" })).toBeInTheDocument();
+    expect(report.getByRole("button", { name: "7 PLL" })).toBeInTheDocument();
+    expect(report.getByText("0 nước")).toBeInTheDocument();
+  });
+
   it("sends an unpainted cube back to painting instead of showing an empty stage", async () => {
     mocks.solve.mockResolvedValue({ ...solverResult(), algorithm: "", phases: [], trace: [] });
     render(<Home />);

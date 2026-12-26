@@ -7,6 +7,7 @@ import { OptionsGroup, OptionsSheet } from "@/components/common/OptionsSheet";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { ChevronLeftIcon as ChevronLeft, ChevronRight } from "@/components/ui/Icon";
 import { Button } from "@/components/ui/Button";
+import { Select } from "@/components/ui/Select";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { FollowStep } from "../lib/followSteps";
 import { SolverDetails } from "./SolverDetails";
@@ -54,7 +55,13 @@ export function SolverFollowGuide({
   useEffect(() => {
     const list = moves.current;
     const chip = list?.children[cursor - (steps[activeIndex]?.start ?? 0) - 1] as HTMLElement | undefined;
-    if (list && chip) list.scrollTop = chip.offsetTop - list.offsetTop - chip.offsetHeight;
+    if (!list || !chip || list.scrollHeight <= list.clientHeight) return;
+    // Keep only the list scrolling, never scroll the whole follow-along
+    // workspace when a phase is selected or a move wraps to a new row.
+    const bounds = list.getBoundingClientRect();
+    const current = chip.getBoundingClientRect();
+    if (current.top < bounds.top) list.scrollTop += current.top - bounds.top;
+    else if (current.bottom > bounds.bottom) list.scrollTop += current.bottom - bounds.bottom;
   }, [cursor, activeIndex, steps]);
   const step = steps[activeIndex];
   if (!step) return null;
@@ -64,7 +71,7 @@ export function SolverFollowGuide({
   const next = steps[activeIndex + 1];
 
   return (
-    <section ref={section} className="flex flex-col gap-3 rounded-card bg-surface p-4 sm:gap-4 sm:p-6" aria-label={t("solverWizard.step.follow")}>
+    <section ref={section} className="flex min-w-0 flex-col gap-3 rounded-card bg-surface p-4 sm:gap-4 sm:p-6 short:sm:gap-2 short:sm:p-3" aria-label={t("solverWizard.step.follow")}>
       {/* Điện thoại: nút nằm cùng hàng với "Bước i / n" để thẻ thấp, khối và nút Tiếp cùng một màn hình. */}
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 sm:items-start">
           <p className="mb-1 text-xs font-semibold text-muted">
@@ -76,8 +83,27 @@ export function SolverFollowGuide({
                   count: step.moves.length,
                 })}
           </p>
-          <h2 className="col-span-2 row-start-2 mb-0 text-xl font-semibold tracking-tight text-ink sm:col-span-1">{step.title}</h2>
-        <div className="col-start-2 row-start-1 flex items-center gap-1 sm:row-span-2">
+          {steps.length > 1 ? (
+            <Select
+              aria-label={t("solverWizard.follow.chooseStep")}
+              value={String(activeIndex)}
+              onChange={event => {
+                const chosen = steps[Number(event.target.value)];
+                // Cursor at a phase's start belongs to the prior phase.
+                // Use the first move just like the existing phase arrows.
+                if (chosen) onSeek(chosen.start + 1);
+              }}
+              className="col-span-2 row-start-2 min-w-0 sm:col-span-1 short:sm:col-span-2"
+              buttonClassName="min-h-11 min-w-0 text-base font-semibold [&>span:first-child]:min-w-0 [&>span:first-child]:truncate"
+            >
+              {steps.map((item, index) => (
+                <option key={`${item.key}-${index}`} value={String(index)}>{item.title}</option>
+              ))}
+            </Select>
+          ) : (
+            <h2 className="col-span-2 row-start-2 mb-0 text-xl font-semibold tracking-tight text-ink sm:col-span-1 short:sm:col-span-2">{step.title}</h2>
+          )}
+        <div className="col-start-2 row-start-1 flex items-center gap-1 sm:row-span-2 short:sm:row-span-1">
           {phone ? (
             <RoundButton
               size="sm"
@@ -115,8 +141,8 @@ export function SolverFollowGuide({
       <ProgressBar value={percent} label={t("solverWizard.follow.progress")} className="w-full" />
 
       {/* Điện thoại: các nước và Lùi/Tiếp dính chung ngay trên thanh tab, nút không che mất nước đang làm. */}
-      <div className="flex flex-col gap-3 sm:gap-4 max-sm:sticky max-sm:bottom-tabbar max-sm:z-10 max-sm:-mx-4 max-sm:rounded-b-card max-sm:bg-surface max-sm:px-4 max-sm:py-2">
-        <ol ref={moves} className="m-0 flex list-none flex-wrap gap-2 p-0 max-sm:max-h-[6.25rem] max-sm:overflow-y-auto" data-testid="follow-moves">
+      <div className="flex flex-col gap-3 sm:gap-4 short:sm:gap-2 max-sm:sticky max-sm:bottom-tabbar max-sm:z-10 max-sm:-mx-4 max-sm:rounded-b-card max-sm:bg-surface max-sm:px-4 max-sm:py-2">
+        <ol ref={moves} className="m-0 flex list-none flex-wrap gap-2 p-0 max-sm:max-h-[6.25rem] max-sm:overflow-y-auto short:sm:max-h-[6.25rem] short:sm:overflow-y-auto" data-testid="follow-moves">
           {step.moves.map((move, index) => {
             const position = step.start + index + 1;
             return (
