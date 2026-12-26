@@ -13,7 +13,8 @@ android {
     defaultConfig {
         applicationId "com.minhtuan622.cfopsolver"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 1
+        // CH Play bắt mỗi lần tải lên phải có số lớn hơn lần trước; CI đặt biến này.
+        versionCode((System.getenv("ANDROID_VERSION_CODE") ?: "1").toInteger())
         versionName "1.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {

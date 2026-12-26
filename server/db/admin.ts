@@ -2,6 +2,8 @@ import { and, desc, eq, inArray, isNotNull, isNull, lte, sql } from "drizzle-orm
 import {
   cfopAccountSessions,
   cfopAccounts,
+  cfopCompetitionMessages,
+  cfopAlgorithmSubmissions,
   cfopConversations,
   cfopFeedComments,
   cfopFeedPosts,
@@ -132,12 +134,14 @@ export async function markReportsAutoHidden(targetType: ReportTargetType, target
     .where(and(eq(cfopSocialReports.targetType, targetType), eq(cfopSocialReports.targetId, targetId), eq(cfopSocialReports.status, "open")));
 }
 
-export type HideableTarget = "post" | "comment" | "message";
+export type HideableTarget = "post" | "comment" | "message" | "algorithm" | "roomMessage";
 
 export async function setContentHidden(targetType: HideableTarget, targetId: number, hidden: boolean, now = new Date()) {
   const db = await requireDb();
   const hiddenAt = hidden ? now : null;
   if (targetType === "post") await db.update(cfopFeedPosts).set({ hiddenAt }).where(eq(cfopFeedPosts.id, targetId));
+  else if (targetType === "algorithm") await db.update(cfopAlgorithmSubmissions).set({ status: hidden ? "hidden" : "approved" }).where(eq(cfopAlgorithmSubmissions.id, targetId));
+  else if (targetType === "roomMessage") await db.update(cfopCompetitionMessages).set({ hiddenAt }).where(eq(cfopCompetitionMessages.id, targetId));
   else if (targetType === "message") {
     await db.update(cfopMessages).set({ hiddenAt }).where(eq(cfopMessages.id, targetId));
     if (hidden) {
@@ -187,6 +191,12 @@ export async function reportTargetPreviews(targets: readonly { targetType: strin
   const commentIds = ids("comment");
   const groupIds = ids("group");
   const messageIds = ids("message");
+  const algorithmIds = ids("algorithm");
+  const roomMessageIds = ids("roomMessage");
+  const [algorithms, roomMessages] = await Promise.all([
+    algorithmIds.length ? db.select({ id: cfopAlgorithmSubmissions.id, authorId: cfopAlgorithmSubmissions.accountId, caseId: cfopAlgorithmSubmissions.caseId, algorithm: cfopAlgorithmSubmissions.algorithm, status: cfopAlgorithmSubmissions.status, createdAt: cfopAlgorithmSubmissions.createdAt }).from(cfopAlgorithmSubmissions).where(inArray(cfopAlgorithmSubmissions.id, algorithmIds)) : [],
+    roomMessageIds.length ? db.select({ id: cfopCompetitionMessages.id, authorId: cfopCompetitionMessages.accountId, text: cfopCompetitionMessages.content, hiddenAt: cfopCompetitionMessages.hiddenAt }).from(cfopCompetitionMessages).where(inArray(cfopCompetitionMessages.id, roomMessageIds)) : [],
+  ]);
   const [posts, comments, groups, messages] = await Promise.all([
     postIds.length ? db.select({ id: cfopFeedPosts.id, authorId: cfopFeedPosts.accountId, text: cfopFeedPosts.text, kind: cfopFeedPosts.kind, hiddenAt: cfopFeedPosts.hiddenAt }).from(cfopFeedPosts).where(inArray(cfopFeedPosts.id, postIds)) : [],
     commentIds.length ? db.select({ id: cfopFeedComments.id, authorId: cfopFeedComments.accountId, text: cfopFeedComments.content, postId: cfopFeedComments.postId, hiddenAt: cfopFeedComments.hiddenAt }).from(cfopFeedComments).where(inArray(cfopFeedComments.id, commentIds)) : [],
@@ -209,7 +219,7 @@ export async function reportTargetPreviews(targets: readonly { targetType: strin
         .where(inArray(cfopMessages.id, messageIds))
       : [],
   ]);
-  const authorIds = [...new Set([...accountIds, ...posts, ...comments, ...groups, ...messages].map(row => typeof row === "number" ? row : row.authorId))];
+  const authorIds = [...new Set([...accountIds, ...posts, ...comments, ...groups, ...messages, ...roomMessages].map(row => typeof row === "number" ? row : row.authorId).concat(algorithms.flatMap(row => row.authorId === null ? [] : [row.authorId])))];
   const people = authorIds.length
     ? await db.select({ ...socialPersonSelect, lockedAt: cfopAccounts.lockedAt }).from(cfopAccounts).where(inArray(cfopAccounts.id, authorIds))
     : [];
@@ -220,6 +230,9 @@ export async function reportTargetPreviews(targets: readonly { targetType: strin
     const author = personById.get(id) ?? null;
     byKey.set(`account:${id}`, author ? { author, text: "", hiddenAt: null, postId: null, gone: false } : gone);
   }
+  // Người gửi công thức có thể đã xóa tài khoản: công thức vẫn còn, chỉ không còn tác giả.
+  for (const row of algorithms) byKey.set(`algorithm:${row.id}`, { author: row.authorId === null ? null : personById.get(row.authorId) ?? null, text: `${row.caseId}: ${row.algorithm}`, hiddenAt: row.status === "hidden" ? row.createdAt : null, postId: null, gone: false });
+  for (const row of roomMessages) byKey.set(`roomMessage:${row.id}`, { author: personById.get(row.authorId) ?? null, text: row.text, hiddenAt: row.hiddenAt, postId: null, gone: false });
   for (const row of posts) byKey.set(`post:${row.id}`, { author: personById.get(row.authorId) ?? null, text: row.text, hiddenAt: row.hiddenAt, postId: row.id, gone: false });
   for (const row of comments) byKey.set(`comment:${row.id}`, { author: personById.get(row.authorId) ?? null, text: row.text, hiddenAt: row.hiddenAt, postId: row.postId, gone: false });
   for (const row of messages) {

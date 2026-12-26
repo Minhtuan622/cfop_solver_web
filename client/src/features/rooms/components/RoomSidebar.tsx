@@ -2,6 +2,8 @@ import { formatDateTime, localeOf } from "@/lib/locale";
 import { CopyStandingsButton } from "./CopyStandingsButton";
 import { ChevronDown } from "@/components/ui/Icon";
 import { Button } from "@/components/ui/Button";
+import { useState } from "react";
+import { ReportDialog } from "@/features/community";
 import {
   competitionResultLabel,
   formatDescriptionKey,
@@ -43,6 +45,8 @@ type Props = {
   integrityFlags: RoomIntegrityEntry[];
   isSpectator: boolean;
   messages: RoomMessage[];
+  /** Tài khoản đang xem, để không mời báo cáo chính câu của mình. */
+  viewerId: number;
   chat: string;
   onChatChange: (value: string) => void;
   onSend: () => void;
@@ -74,6 +78,7 @@ export function RoomSidebar({
   integrityFlags,
   isSpectator,
   messages,
+  viewerId,
   chat,
   onChatChange,
   onSend,
@@ -87,6 +92,7 @@ export function RoomSidebar({
   roundLimit,
   title,
 }: Props) {
+  const [reported, setReported] = useState<RoomMessage | null>(null);
   const { language, t } = useLanguage();
   const isMultiBlind = eventId === "333mbf";
   return (
@@ -163,7 +169,14 @@ export function RoomSidebar({
             <div className="mb-4 max-h-56 overflow-y-auto bg-transparent empty:hidden">
               {messages.map(chatItem => (
                 <div key={chatItem.id} className="block px-4 py-3 text-sm px-0">
-                  <strong className="text-sm">{chatItem.displayName}</strong>
+                  <div className="flex items-center justify-between gap-2">
+                    <strong className="min-w-0 truncate text-sm">{chatItem.displayName}</strong>
+                    {chatItem.accountId === viewerId ? null : (
+                      <Button type="button" variant="link" size="xs" className="shrink-0 p-0 text-muted no-underline" onClick={() => setReported(chatItem)}>
+                        {t("community.report.action")}
+                      </Button>
+                    )}
+                  </div>
                   <p className="mb-0 break-words">
                     {translateServerText(chatItem.content, t) ??
                       chatItem.content}
@@ -171,6 +184,9 @@ export function RoomSidebar({
                 </div>
               ))}
             </div>
+            {reported ? (
+              <ReportDialog open targetType="roomMessage" targetId={reported.id} name={reported.displayName} onClose={() => setReported(null)} />
+            ) : null}
             <form
               onSubmit={form => {
                 form.preventDefault();

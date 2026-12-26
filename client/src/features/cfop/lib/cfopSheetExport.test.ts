@@ -5,7 +5,8 @@ const native = vi.hoisted(() => ({ value: false }));
 vi.mock("@/lib/nativeApp", () => ({ isNativeApp: () => native.value }));
 vi.mock("@/lib/pdfWriter", () => ({ buildPdf: () => new Uint8Array([37, 80, 68, 70]) }));
 const download = vi.hoisted(() => vi.fn());
-vi.mock("@/lib/browserDownload", () => ({ downloadFile: download }));
+const share = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/browserDownload", () => ({ downloadFile: download, shareNativeFile: share }));
 
 import { printCanvases, savePdf } from "./cfopSheetExport";
 
@@ -16,11 +17,18 @@ afterEach(() => {
 });
 
 describe("lưu PDF", () => {
-  it("trong app mà không chia sẻ được file thì báo không lưu được, không giả vờ đã tải", async () => {
+  it("trong app thì lưu qua bảng chia sẻ của hệ điều hành", async () => {
     native.value = true;
-    vi.stubGlobal("navigator", { userAgent: "Android", share: undefined });
-    expect(await savePdf([], "a.pdf", "A")).toBe("unavailable");
+    share.mockResolvedValue(true);
+    expect(await savePdf([], "a.pdf", "A")).toBe("shared");
+    expect(share).toHaveBeenCalledWith("a.pdf", expect.any(Blob));
     expect(download).not.toHaveBeenCalled();
+  });
+
+  it("trong app mà không lưu được thì không báo là đã lưu", async () => {
+    native.value = true;
+    share.mockResolvedValue(false);
+    expect(await savePdf([], "a.pdf", "A")).toBe("unavailable");
   });
 
   it("trên trình duyệt máy tính thì tải xuống như thường", async () => {

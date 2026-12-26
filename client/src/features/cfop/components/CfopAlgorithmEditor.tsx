@@ -12,6 +12,7 @@ import { useTRPC } from "@/lib/trpc";
 import { algorithmKey, checkCfopAlgorithm } from "../lib/cfopAlgorithmCheck";
 import type { CfopFamily } from "../lib/cfopCatalogData";
 import { Badge } from "@/components/ui/Badge";
+import { ReportDialog } from "@/features/community";
 
 type Props = {
   caseId: string;
@@ -23,8 +24,9 @@ type Props = {
   onChange: (algorithm: string) => void;
 };
 
-function CommunityAlgorithms({ caseId, current, onUse }: { caseId: string; current: string; onUse: (algorithm: string, submissionId: number) => void }) {
+function CommunityAlgorithms({ caseId, current, canReport, onUse }: { caseId: string; current: string; canReport: boolean; onUse: (algorithm: string, submissionId: number) => void }) {
   const { t } = useLanguage();
+  const [reported, setReported] = useState<number | null>(null);
   const trpc = useTRPC();
   const list = useQuery(trpc.algorithms.list.queryOptions({ caseId }, { staleTime: 30_000, retry: false }));
   const rows = list.data ?? [];
@@ -40,9 +42,15 @@ function CommunityAlgorithms({ caseId, current, onUse }: { caseId: string; curre
             <Button size="xs" variant={active ? "selected" : "soft"} disabled={active} onClick={() => onUse(row.algorithm, row.id)}>
               {active ? t("cfop.algo.inUse") : t("cfop.algo.use")}
             </Button>
+            {canReport ? (
+              <Button size="xs" variant="link" className="p-0 text-muted no-underline" onClick={() => setReported(row.id)}>
+                {t("community.report.action")}
+              </Button>
+            ) : null}
           </li>
         );
       })}
+      {reported !== null ? <li><ReportDialog open targetType="algorithm" targetId={reported} onClose={() => setReported(null)} /></li> : null}
     </ul>
   );
 }
@@ -189,7 +197,7 @@ export function CfopAlgorithmEditor({ caseId, defaultAlgorithm, family, customAl
 
       <div className="flex flex-col gap-2">
         <strong className="text-sm text-ink">{t("cfop.algo.community")}</strong>
-        <CommunityAlgorithms caseId={caseId} current={customAlgorithm || defaultAlgorithm} onUse={useCommunity} />
+        <CommunityAlgorithms caseId={caseId} current={customAlgorithm || defaultAlgorithm} canReport={signedIn} onUse={useCommunity} />
       </div>
     </section>
   );

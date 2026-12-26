@@ -184,7 +184,6 @@ export const studyWords: Dictionary = {
   "cfop.sheet.print": ["In bảng", "Print"],
   "cfop.sheet.pdf": ["Xuất PDF", "Export PDF"],
   "cfop.sheet.pdfSaved": ["Đã tải file PDF.", "PDF downloaded."],
-  "cfop.sheet.pdfUnavailable": ["Máy này chưa cho app lưu file PDF. Bạn mở trang web trên trình duyệt để xuất PDF nhé.", "This device doesn't let the app save PDF files yet. Open the website in your browser to export the PDF."],
   "cfop.sheet.failed": ["Không tạo được bảng, hãy thử lại.", "Could not build the sheet, please try again."],
   "cfop.sheet.nativeHint": ["Trong app, bảng được xuất thành PDF để lưu vào Tệp hoặc gửi đi.", "In the app the sheet is exported as a PDF you can save to Files or send."],
   "cfop.sheet.pageTitle": ["Bảng công thức {family}", "{family} algorithm sheet"],

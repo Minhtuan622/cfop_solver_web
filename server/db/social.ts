@@ -469,7 +469,7 @@ export async function mutualFriendCounts(accountId: number, others: number[]) {
   return new Map(rows.map(row => [row.accountId, Number(row.n)]));
 }
 
-export type ReportTargetType = "account" | "post" | "comment" | "group" | "message";
+export type ReportTargetType = "account" | "post" | "comment" | "group" | "message" | "algorithm" | "roomMessage";
 
 export async function findOpenReport(reporterId: number, targetType: ReportTargetType, targetId: number) {
   const db = await requireDb();

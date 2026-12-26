@@ -31,6 +31,12 @@
 	</array>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>NSCameraUsageDescription</key>
+	<string>The camera is used to scan your cube, record your solves and take profile or post photos.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>The microphone is used only when you record a new video with sound.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Used to save images and videos you export to your photo library.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

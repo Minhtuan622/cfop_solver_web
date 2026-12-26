@@ -1,3 +1,4 @@
+import { isNativeApp } from "@/lib/nativeApp";
 import type { ComponentType } from "react";
 import {
   BookOpenCheck,
@@ -195,7 +196,8 @@ export const NAV_GROUPS: Record<NavStyle, readonly NavGroup[]> = {
 };
 
 /** Các trang thông tin: menu tài khoản (máy tính) và cuối sheet "Thêm" (điện thoại). */
-export const INFO_ITEMS: readonly NavDestination[] = [ABOUT, GUIDE, DONATE, REPORT_BUG, CONTACT, PRIVACY, TERMS, LICENSES, DATA_DELETION];
+// App trên cửa hàng không được mời chuyển tiền ngoài hệ thống thanh toán của cửa hàng, nên bỏ mục Ủng hộ.
+export const INFO_ITEMS: readonly NavDestination[] = [ABOUT, GUIDE, ...(isNativeApp() ? [] : [DONATE]), REPORT_BUG, CONTACT, PRIVACY, TERMS, LICENSES, DATA_DELETION];
 
 /** Các tab luôn hiện ở thanh dưới trên điện thoại (cộng thêm nút "Thêm"). */
 export const PHONE_TABS: Record<NavStyle, readonly NavDestination[]> = {

@@ -55,6 +55,7 @@ export type RoomStanding = {
 
 export type RoomMessage = {
   id: number;
+  accountId: number;
   displayName: string;
   content: string;
 };

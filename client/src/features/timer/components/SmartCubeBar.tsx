@@ -1,3 +1,4 @@
+import { isNativeApp } from "@/lib/nativeApp";
 import { ErrorNote } from "@/components/ui/ErrorNote";
 import { useState } from "react";
 import { Bluetooth, Info } from "@/components/ui/Icon";
@@ -37,6 +38,8 @@ export function SmartCubeBar({
   };
 
   if (status === "unsupported") {
+    // WebView của app không có Web Bluetooth; không nhắc tới tính năng người dùng không bật được.
+    if (isNativeApp()) return null;
     return (
       <div className="mb-3 flex flex-wrap items-center gap-2 rounded-card bg-surface-2 px-4 py-2.5 text-xs text-muted">
         <Info className="text-base text-muted" aria-hidden="true" />

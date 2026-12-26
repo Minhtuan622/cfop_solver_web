@@ -8,8 +8,10 @@ vi.mock("./db", async () => {
   const admin = await vi.importActual<typeof import("./db/admin")>("./db/admin");
   const feed = await vi.importActual<typeof import("./db/feed")>("./db/feed");
   const groups = await vi.importActual<typeof import("./db/groups")>("./db/groups");
+  const algorithms = await vi.importActual<typeof import("./db/algorithms")>("./db/algorithms");
+  const competition = await vi.importActual<typeof import("./db/competition")>("./db/competition");
   const mocked = Object.fromEntries(
-    Object.entries({ ...groups, ...feed, ...admin, ...chat, ...notifications, ...actual }).map(([key, value]) => [key, typeof value === "function" ? vi.fn() : value])
+    Object.entries({ ...algorithms, ...competition, ...groups, ...feed, ...admin, ...chat, ...notifications, ...actual }).map(([key, value]) => [key, typeof value === "function" ? vi.fn() : value])
   );
   return mocked;
 });
@@ -222,6 +224,25 @@ describe("block and report", () => {
     mocked.findChatMessage.mockResolvedValue({ ...message, accountId: 9 });
     await expect(caller(9).social.report({ targetType: "message", targetId: 77, reason: "spam", details: "" })).rejects.toMatchObject({ code: "BAD_REQUEST" });
     expect(mocked.createReport).not.toHaveBeenCalled();
+  });
+
+  it("reports a shared algorithm, even after its author deleted the account, but not a hidden one", async () => {
+    mocked.findAlgorithmSubmissionById.mockResolvedValue({ id: 3, status: "approved", accountId: null } as never);
+    await caller(9).social.report({ targetType: "algorithm", targetId: 3, reason: "spam", details: "" });
+    expect(mocked.createReport).toHaveBeenCalledWith({ reporterId: 9, targetType: "algorithm", targetId: 3, reason: "spam", details: "" });
+    mocked.findAlgorithmSubmissionById.mockResolvedValue({ id: 3, status: "hidden", accountId: 5 } as never);
+    await expect(caller(9).social.report({ targetType: "algorithm", targetId: 3, reason: "spam", details: "" })).rejects.toMatchObject({ code: "NOT_FOUND" });
+  });
+
+  it("reports a room chat line only for someone who is in that room", async () => {
+    mocked.findCompetitionMessage.mockResolvedValue({ id: 8, roomId: 2, accountId: 5, hiddenAt: null } as never);
+    mocked.findCompetitionMember.mockResolvedValue(undefined as never);
+    await expect(caller(9).social.report({ targetType: "roomMessage", targetId: 8, reason: "spam", details: "" })).rejects.toMatchObject({ code: "NOT_FOUND" });
+    mocked.findCompetitionMember.mockResolvedValue({ role: "spectator", removedAt: new Date() } as never);
+    await expect(caller(9).social.report({ targetType: "roomMessage", targetId: 8, reason: "spam", details: "" })).rejects.toMatchObject({ code: "NOT_FOUND" });
+    mocked.findCompetitionMember.mockResolvedValue({ role: "player", removedAt: null } as never);
+    await caller(9).social.report({ targetType: "roomMessage", targetId: 8, reason: "spam", details: "" });
+    expect(mocked.createReport).toHaveBeenCalledWith({ reporterId: 9, targetType: "roomMessage", targetId: 8, reason: "spam", details: "" });
   });
 
   it("auto-hides a comment once enough different people report it", async () => {

@@ -224,8 +224,8 @@ export function notificationSentence(item: Pick<NotificationItem, "kind" | "coun
   }
 }
 
-const REPORT_TARGET_VI: Record<string, string> = { account: "tài khoản", post: "bài viết", comment: "bình luận", group: "nhóm", message: "tin nhắn" };
-const REPORT_TARGET_EN: Record<string, string> = { account: "account", post: "post", comment: "comment", group: "group", message: "message" };
+const REPORT_TARGET_VI: Record<string, string> = { account: "tài khoản", post: "bài viết", comment: "bình luận", group: "nhóm", message: "tin nhắn", algorithm: "công thức", roomMessage: "tin nhắn trong phòng thi" };
+const REPORT_TARGET_EN: Record<string, string> = { account: "account", post: "post", comment: "comment", group: "group", message: "message", algorithm: "algorithm", roomMessage: "room message" };
 
 /** Câu báo kết quả xử lý báo cáo. Không nêu tên quản trị viên nào đã xử lý. */
 function reportDoneSentence(report: { targetType: string; resolution: ReportResolution } | null, en: boolean) {

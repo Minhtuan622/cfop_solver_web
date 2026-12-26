@@ -1,3 +1,4 @@
+import { downloadFile } from "@/lib/browserDownload";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -81,15 +82,7 @@ export function eventIcs(event: { id: number; title: string; place: string; star
 
 function downloadIcs(event: { id: number; title: string; place: string; startsAt: number }, groupName: string, groupId: number) {
   const url = `${window.location.origin}/community/g/${groupId}`;
-  const blob = new Blob([eventIcs(event, groupName, url)], { type: "text/calendar;charset=utf-8" });
-  const href = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = href;
-  link.download = `buoi-tap-${event.id}.ics`;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  window.setTimeout(() => URL.revokeObjectURL(href), 10_000);
+  downloadFile(`buoi-tap-${event.id}.ics`, "text/calendar;charset=utf-8", eventIcs(event, groupName, url));
 }
 
 type EditingEvent = { id: number; title: string; place: string; startsAt: number };

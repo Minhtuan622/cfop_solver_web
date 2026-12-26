@@ -1,19 +1,20 @@
-import { downloadFile } from "@/lib/browserDownload";
+import { downloadFile, shareNativeFile } from "@/lib/browserDownload";
 import { isNativeApp } from "@/lib/nativeApp";
 import { buildPdf, type PdfJpegPage } from "@/lib/pdfWriter";
 
 export type PdfSaveOutcome = "shared" | "downloaded" | "unavailable";
 
 /**
- * Lưu PDF: trên app điện thoại (WebView không tải được blob) và trình duyệt di động dùng bảng chia sẻ của hệ điều hành
+ * Lưu PDF: trên app điện thoại và trình duyệt di động dùng bảng chia sẻ của hệ điều hành
  * (Lưu vào Tệp, gửi qua Zalo, Gmail...); còn lại tải xuống như thường.
  */
 export async function savePdf(pages: readonly PdfJpegPage[], fileName: string, title: string): Promise<PdfSaveOutcome> {
   const bytes = buildPdf(pages, { title });
   const file = new File([bytes as BlobPart], fileName, { type: "application/pdf" });
+  // Trong app, tải xuống và chia sẻ file đều đi qua bảng chia sẻ của hệ điều hành; lỗi thì nơi đó đã báo.
+  if (isNativeApp()) return (await shareNativeFile(fileName, new Blob([file], { type: "application/pdf" }))) ? "shared" : "unavailable";
   const canShareFile = typeof navigator !== "undefined" && typeof navigator.share === "function" && (navigator.canShare?.({ files: [file] }) ?? false);
-  const native = isNativeApp();
-  if (canShareFile && (native || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent))) {
+  if (canShareFile && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
     try {
       await navigator.share({ files: [file], title });
       return "shared";
@@ -22,8 +23,6 @@ export async function savePdf(pages: readonly PdfJpegPage[], fileName: string, t
       if (error instanceof DOMException && error.name === "AbortError") return "shared";
     }
   }
-  // WebView của app không tải được blob, nên tải xuống ở đây sẽ không ra file nào; báo cho người dùng thay vì báo đã lưu.
-  if (native) return "unavailable";
   downloadFile(fileName, "application/pdf", bytes as BlobPart);
   return "downloaded";
 }

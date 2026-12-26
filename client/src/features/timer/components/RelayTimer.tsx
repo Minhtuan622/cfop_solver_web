@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { isNativeApp } from "@/lib/nativeApp";
 import { useLocation } from "wouter";
 import { toast } from "sonner";
 import { OptionsGroup, OptionsRow } from "@/components/common/OptionsSheet";
@@ -213,6 +214,7 @@ export function RelayTimer({ relayId, onSelect }: { relayId: RelayId; onSelect: 
                   />
                   <OptionsRow icon={<Settings aria-hidden="true" />} label={t("timer.openSettings")} hint={t("timer.openSettingsHint")} onClick={() => navigate("/settings?group=timer")} />
                 </OptionsGroup>
+                {isNativeApp() ? null : (
                 <OptionsGroup title={t("timer.devices")}>
                   {bluetooth.status === "unsupported" ? (
                     <p className="m-0 px-1 text-xs text-muted">{t("timer.devicesUnsupported")}</p>
@@ -227,6 +229,7 @@ export function RelayTimer({ relayId, onSelect }: { relayId: RelayId; onSelect: 
                     />
                   )}
                 </OptionsGroup>
+                )}
               </PageOptions>
               <Button
                 variant="ghost"

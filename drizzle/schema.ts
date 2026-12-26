@@ -170,6 +170,8 @@ export const cfopCompetitionMessages = mysqlTable("cfop_competition_messages", {
   roomId: int("roomId").notNull().references(() => cfopCompetitionRooms.id, { onDelete: "cascade" }),
   accountId: int("accountId").notNull().references(() => cfopAccounts.id, { onDelete: "cascade" }),
   content: varchar("content", { length: 500 }).notNull(),
+  /** Quản trị viên ẩn, hoặc đủ người báo cáo: không còn hiện trong phòng. */
+  hiddenAt: timestamp("hiddenAt"),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 }, (table) => [index("cfop_competition_messages_room_created_idx").on(table.roomId, table.createdAt), index("cfop_competition_messages_account_idx").on(table.accountId)]);
 
@@ -338,7 +340,7 @@ export const cfopSocialBlocks = mysqlTable("cfop_social_blocks", {
 ]);
 
 /**
- * Báo cáo người dùng, bình luận, nhóm hay tin nhắn. targetType: "account" | "post" | "comment" | "group" | "message";
+ * Báo cáo người dùng, bình luận, nhóm, tin nhắn, công thức hay chat phòng thi. targetType: "account" | "post" | "comment" | "group" | "message" | "algorithm" | "roomMessage";
  * status: "open" | "dismissed" | "actioned". Người báo bị xóa tài khoản thì báo cáo vẫn giữ (reporterId = null).
  */
 export const cfopSocialReports = mysqlTable("cfop_social_reports", {
