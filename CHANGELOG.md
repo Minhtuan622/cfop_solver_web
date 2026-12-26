@@ -1364,3 +1364,9 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 
 - Sửa alias worker Cubing có tên cố định nhưng trỏ đến chunk đã đổi theo bản build: HTTP xác thực lại bằng ETag và Workbox dùng revision theo nội dung, tránh tiếp tục sử dụng worker cũ sau cập nhật.
 - Giữ cache dài hạn cho tài nguyên có hash và toàn bộ 324 mục precache, gồm solver WASM; không cắt tính năng ngoại tuyến.
+
+## Báo lỗi theo ngữ cảnh, bảo vệ quyền riêng tư (#596, 27/12)
+
+- Khi giải khối hoặc tạo scramble ở Bấm giờ lỗi, mở form báo lỗi trống trong tab mới sau một thao tác, chọn đúng khu vực; không sao chép nội dung lỗi, scramble, lượt giải hoặc đường dẫn đang mở.
+- Mặc định không đính kèm thông tin thiết bị, người dùng tự chọn. Cảnh báo dữ liệu tự điền sẽ được chuyển sang GitHub khi mở và issue công khai khi đăng; không tự gửi.
+- Ổn định kiểm thử bố cục Solver: đo khối và bảng hướng dẫn cùng khung hình khi cuộn; giữ nguyên tiêu chí kích thước, không tràn ngang và không chồng lấn.
