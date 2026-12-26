@@ -18,3 +18,8 @@
 4. Kiểm thử desktop 1440×900, tablet 768×1024 và 1024×768, mobile 320×640 và 390×844, thao tác chuột/cảm ứng và bàn phím (focus trả về nút mở, Escape đóng); đo không tràn ngang, không tự bật bàn phím điện thoại khi chỉ duyệt. Không chặn lối tắt bấm giờ hoặc làm mất lượt giải.
 5. Trên thiết bị cảm ứng, giữ vùng chạm 44×44px cả khi ấn (không thu nhỏ bằng scale); control min-height lớn hơn phải được giữ. Khi dùng min-h-* dưới 44px cho control desktop, khai báo coarse:min-h-11 để không giảm vùng chạm. Phản hồi chạm dùng màu highlight theo giao diện, vẫn giữ focus-visible.
 6. Chạy lint UI/i18n, typecheck, unit test và E2E; CI xác nhận trước khi merge.
+
+## Làm theo lời giải
+
+- Điện thoại dọc và tablet dọc giữ bố cục xếp dọc. Điện thoại ngang có chiều rộng từ 640px, chiều cao tối đa 540px và cảm ứng hiển thị hai cột 5:7 (khối gọn, giữ trong tầm mắt khi cuộn; lời giải rộng hơn). Desktop giữ bố cục hai cột.
+- Khi đã có lời giải, mở **Chọn bước lời giải** rồi chọn giai đoạn cần tập (2 thao tác), không phải bấm mũi tên qua nhiều giai đoạn; vẫn hỗ trợ mũi tên trước/sau. Chọn giai đoạn đưa tới nước đầu tiên của bước; không tạo bước giả cho giai đoạn không cần nước. **Xem cả lời giải** hiển thị đầy đủ các giai đoạn, kể cả 0 nước.

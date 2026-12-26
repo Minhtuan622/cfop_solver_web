@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { cn } from "@/lib/utils";
 import { isSquareOneAlgorithm } from "@/lib/squareOneModel";
 import { CubeAlgorithmReplay } from "@/components/common/CubeAlgorithmReplay";
 import type { PuzzleId } from "@/features/puzzle-3d/lib/puzzleIds";
@@ -43,11 +44,18 @@ export function SolutionStage({
   /** Giữ màu WCA (U trắng, F xanh) cho setup viết theo khung scramble. */
   nativeColors?: boolean;
 }) {
+  // The 320px >=sm preview is useful on tablets, but fills a whole
+  // landscape phone viewport. Only Follow opts into this lower short stage.
+  const stageHeight = cn(
+    "h-64 sm:h-80",
+    compactOnPhone && "h-48 short:sm:!h-36",
+    compactOnDesk && "desk:h-60"
+  );
   const playable = puzzle === "square1" ? isSquareOneAlgorithm(setup) : isPlayableAlgorithm(setup);
   const ready = setup.trim() !== "" && playable;
   if (!ready)
     return (
-      <div className={`mx-auto grid h-64 w-full max-w-xl place-items-center sm:h-80 px-6 text-center text-sm text-muted${compactOnDesk ? " desk:h-60" : ""}`}>
+      <div className={cn("mx-auto grid w-full max-w-xl place-items-center px-6 text-center text-sm text-muted", stageHeight)}>
         {placeholder}
       </div>
     );
@@ -55,7 +63,7 @@ export function SolutionStage({
   const applied = moves.slice(0, forward ? cursor - 1 : cursor).join(" ");
   const step = forward ? (moves[cursor - 1] ?? "") : "";
   return (
-    <div className={`mx-auto w-full max-w-xl sm:h-80 ${compactOnPhone ? "h-48" : "h-64"}${compactOnDesk ? " desk:h-60" : ""}`}>
+    <div className={cn("mx-auto w-full max-w-xl", stageHeight)} data-solution-stage>
       <CubeAlgorithmReplay
         eventId={eventId}
         puzzle={puzzle}
