@@ -4,6 +4,8 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Home from "./Home";
 import type { BldResult } from "@/lib/solverRuntime";
+import { scrambledState } from "@/lib/scrambleOrientation";
+import { readStateDraft, writeStateDraft } from "@/features/solver/lib/stateDraft";
 
 const mocks = vi.hoisted(() => ({
   solve: vi.fn(),
@@ -122,6 +124,7 @@ beforeEach(() => {
     moves: 3,
   });
   localStorage.clear();
+  sessionStorage.clear();
   window.history.replaceState(null, "", "/");
 });
 
@@ -185,6 +188,32 @@ describe("the Rubik solver workspace", () => {
     expect(
       notice.compareDocumentPosition(screen.getByTestId("follow-moves")) & Node.DOCUMENT_POSITION_FOLLOWING
     ).toBeTruthy();
+  });
+
+  it("automatically solves the pre-scrambled guest example and lets the visitor enter their own scramble", async () => {
+    const draft = scrambledState("U R");
+    writeStateDraft(draft);
+    const sample = "R U R' U' L2 D F2 U R2 B' L F'";
+    window.history.replaceState(null, "", "/learn/solve?" + new URLSearchParams({ k: "cfop", s: sample }));
+    render(<Home />);
+    await screen.findByTestId("follow-moves");
+    expect(mocks.solve).toHaveBeenCalledTimes(1);
+    expect(mocks.solve.mock.calls[0]?.slice(0, 2)).toEqual(["state", scrambledState(sample)]);
+    expect(readStateDraft()).toBe(draft);
+
+    const steps = within(screen.getByRole("navigation", { name: "Các bước giải" }));
+    fireEvent.click(steps.getByRole("button", { name: "Nhập khối" }));
+    const input = screen.getByRole("textbox");
+    expect(input).toHaveValue(sample);
+    const ownScramble = "R U R' U'";
+    fireEvent.change(input, { target: { value: ownScramble } });
+    fireEvent.click(screen.getByRole("button", { name: /Giải khối của tôi/ }));
+    await screen.findByTestId("follow-moves");
+    expect(mocks.solve).toHaveBeenCalledTimes(2);
+    expect(mocks.solve.mock.calls[1]?.slice(0, 2)).toEqual(["state", scrambledState(ownScramble)]);
+    expect(readStateDraft()).toBe(draft);
+    expect(localStorage.getItem("cfop-experience-v1")).toBeNull();
+    expect(localStorage.getItem("cfop-solve-history-v1")).toBeNull();
   });
 
   it("shows all seven CFOP stages in the full report including a zero-move phase", async () => {

@@ -11,6 +11,11 @@ export const welcomeWords: Dictionary = {
   ],
   "welcome.cta.solve": ["Giải khối của tôi", "Solve my cube"],
   "welcome.cta.timer": ["Bấm giờ ngay", "Start timing"],
+  "welcome.example.cta": ["Thử giải mẫu CFOP", "Try a sample CFOP solve"],
+  "welcome.example.hint": [
+    "Không cần Rubik thật. Xem lời giải từng bước cho một khối đã xáo sẵn.",
+    "No physical cube needed. See the step-by-step solution for a preset scramble.",
+  ],
   "welcome.path.current": ["Lựa chọn của bạn", "Your choice"],
   "welcome.paths.label": ["Bạn đang ở đâu?", "Where are you?"],
   "welcome.path.new.title": ["Mình mới chơi Rubik", "I am new to cubing"],
