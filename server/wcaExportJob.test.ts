@@ -38,9 +38,9 @@ describe("runWcaExportSync", () => {
     expect([...(d.save.mock.calls[0]![0] as Map<string, unknown>).keys()]).toContain("rank:VN:333:single");
   });
   it("skips an export it already has and one imported less than two days ago", async () => {
-    const same = deps({ readMeta: async () => ({ exportDate: "2026-12-07T00:30:05Z", formatVersion: "v2", ingestedAt: 0, scrambles: true, countryRanks: true, continentRanks: true, awards: true }) });
+    const same = deps({ readMeta: async () => ({ exportDate: "2026-12-07T00:30:05Z", formatVersion: "v2", ingestedAt: 0, scrambles: true, countryRanks: true, continentRanks: true, awards: 2 }) });
     await expect(runWcaExportSync(same)).resolves.toBe("skipped");
-    const recent = deps({ readMeta: async () => ({ exportDate: "older", formatVersion: "v2", ingestedAt: 9 * 24 * 3_600_000, scrambles: true, countryRanks: true, continentRanks: true, awards: true }) });
+    const recent = deps({ readMeta: async () => ({ exportDate: "older", formatVersion: "v2", ingestedAt: 9 * 24 * 3_600_000, scrambles: true, countryRanks: true, continentRanks: true, awards: 2 }) });
     await expect(runWcaExportSync(recent)).resolves.toBe("skipped");
     expect(same.save).not.toHaveBeenCalled();
   });
@@ -56,7 +56,7 @@ describe("runWcaExportSync", () => {
     const meta = async () => ({ exportDate: "2026-12-07T00:30:05Z", formatVersion: "v2", ingestedAt: 9 * 24 * 3_600_000, scrambles: true, countryRanks: true, continentRanks: true });
     const startedAt = 10 * 24 * 3_600_000 - 3_600_000;
     await expect(runWcaExportSync(deps({ readMeta: meta, readAttempt: async () => ({ startedAt }) }))).resolves.toBe("imported");
-    await expect(runWcaExportSync(deps({ readMeta: meta, readAttempt: async () => ({ startedAt, awards: true }) }))).resolves.toBe("skipped");
+    await expect(runWcaExportSync(deps({ readMeta: meta, readAttempt: async () => ({ startedAt, awards: 2 }) }))).resolves.toBe("skipped");
   });
   it("keeps the old data when the download is broken", async () => {
     const d = deps({

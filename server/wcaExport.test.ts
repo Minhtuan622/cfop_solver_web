@@ -76,7 +76,7 @@ describe("TsvReader", () => {
 describe("ingestExportZip", () => {
   it("builds rankings, WR history and Vietnam stats from a streamed zip", async () => {
     const snapshots = await ingestExportZip(chunked(fixtureZip()), "2026-12-07T00:30:05Z", "v2.0.2", 123);
-    expect(snapshots.get(exportKeys.meta)).toEqual({ exportDate: "2026-12-07T00:30:05Z", formatVersion: "v2.0.2", ingestedAt: 123, scrambles: true, countryRanks: true, continentRanks: true, awards: true });
+    expect(snapshots.get(exportKeys.meta)).toEqual({ exportDate: "2026-12-07T00:30:05Z", formatVersion: "v2.0.2", ingestedAt: 123, scrambles: true, countryRanks: true, continentRanks: true, awards: 2 });
 
     const world = snapshots.get(exportKeys.ranking("world", "333", "single")) as { entries: Array<{ name: string; rank: number; countryIso2: string }> };
     expect(world.entries.map(entry => entry.name)).toEqual(["Max Park"]);

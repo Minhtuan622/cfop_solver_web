@@ -1,11 +1,12 @@
 import type { ReactNode } from "react";
 import { Trophy } from "@/components/ui/Icon";
 import { useLanguage } from "@/contexts/LanguageContext";
+import type { WordParams } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { AWARD_ICONS } from "../lib/awardIcons";
 
 /** Thẻ một hạng mục: biểu tượng, tên, điều kiện một dòng và phần nội dung. */
-export function AwardCard({ category, className, children }: { category: string; className?: string; children: ReactNode }) {
+export function AwardCard({ category, className, titleParams, children }: { category: string; className?: string; titleParams?: WordParams; children: ReactNode }) {
   const { t } = useLanguage();
   const AwardIcon = AWARD_ICONS[category] ?? Trophy;
   const headingId = `award-${category}`;
@@ -16,7 +17,7 @@ export function AwardCard({ category, className, children }: { category: string;
           <AwardIcon />
         </span>
         <div className="min-w-0">
-          <h3 id={headingId} className="m-0 text-base font-semibold tracking-tight text-ink">{t(`awards.${category}`)}</h3>
+          <h3 id={headingId} className="m-0 text-base font-semibold tracking-tight text-ink">{t(`awards.${category}`, titleParams)}</h3>
           <p className="m-0 text-xs leading-relaxed text-muted">{t(`awards.${category}.rule`)}</p>
         </div>
       </div>

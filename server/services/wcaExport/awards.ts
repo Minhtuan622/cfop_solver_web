@@ -2,7 +2,7 @@ import { EXPORT_EVENT_IDS, type ExportAwardEntry, type ExportAwardFastest, type 
 
 /** Số người đồng hạng tối đa được giữ cho một hạng mục. */
 const TIE_LIMIT = 10;
-/** "Tiến bộ nhất" chỉ xét người đã có average 3x3 dưới 30 giây trước năm đó, để người mới thi lần đầu không lấn át. */
+/** Giải tiến bộ nhất chỉ xét người đã có average 3x3 dưới 30 giây trước năm đó, để người mới thi lần đầu không lấn át. */
 export const IMPROVED_BASELINE_CENTISECONDS = 3000;
 
 export type AwardResultRow = {
@@ -18,6 +18,11 @@ export type AwardResultRow = {
   round: string;
   pos: number;
 };
+
+/** Các nhãn kỷ lục của WCA. Ô không có kỷ lục trong bản export ghi chữ NULL nên phải so đúng nhãn. */
+const RECORD_TAGS = new Set(["WR", "AfR", "AsR", "ER", "NAR", "OcR", "SAR", "NR"]);
+/** Tăng số này khi cách tính giải đổi, để bản export đang lưu được nhập lại ngay. */
+export const AWARDS_VERSION = 2;
 
 type Leader = { value: number; personIds: Set<string> };
 type Medals = [number, number, number];
@@ -58,7 +63,7 @@ export class AwardsCollector {
     if (!attended) this.competitions.set(this.keep(row.personId), (attended = new Set()));
     if (!attended.has(row.competitionId)) attended.add(this.keep(row.competitionId));
     // Kỷ lục quốc gia trở lên: phá kỷ lục châu lục hay thế giới cũng là phá kỷ lục Việt Nam.
-    const records = (row.singleTag ? 1 : 0) + (row.averageTag ? 1 : 0);
+    const records = (RECORD_TAGS.has(row.singleTag) ? 1 : 0) + (RECORD_TAGS.has(row.averageTag) ? 1 : 0);
     if (records) this.count(this.records, row.personId, records);
     if ((row.round === "f" || row.round === "c") && row.pos >= 1 && row.pos <= 3 && row.best > 0) {
       let medals = this.medals.get(row.personId);

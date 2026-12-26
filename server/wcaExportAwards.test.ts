@@ -5,7 +5,7 @@ import { yearStartsAt } from "../shared/awards";
 import { ingestExportZip } from "./services/wcaExport/ingest";
 
 const tsv = (...rows: string[][]) => strToU8(`${rows.map(row => row.join("\t")).join("\n")}\n`);
-const result = (competition: string, event: string, round: string, pos: number, best: number, average: number, person: string, country: string, single = "", averageTag = "") =>
+const result = (competition: string, event: string, round: string, pos: number, best: number, average: number, person: string, country: string, single = "NULL", averageTag = "NULL") =>
   [competition, event, round, String(pos), String(best), String(average), person, country, single, averageTag];
 
 const zip = zipSync({
@@ -29,7 +29,7 @@ const zip = zipSync({
     ["competition_id", "event_id", "round_type_id", "pos", "best", "average", "person_id", "person_country_id", "regional_single_record", "regional_average_record"],
     result("Hanoi2025", "333", "f", 1, 400, 1000, "2018AAAA01", "VN", "NR"),
     result("Hanoi2025", "333", "1", 9, 900, 3500, "2019CCCC01", "VN"),
-    result("Hanoi2026", "333", "f", 1, 500, 800, "2018AAAA01", "VN", "NR", "NR"),
+    result("Hanoi2026", "333", "f", 1, 500, 800, "2018AAAA01", "VN", "NR", "AsR"),
     result("Hue2026", "333", "f", 1, 700, 900, "2018AAAA01", "VN"),
     result("Hue2026", "333", "f", 2, 500, 950, "2026BBBB01", "VN"),
     result("Hue2026", "333", "1", 5, 800, 1200, "2019CCCC01", "VN"),

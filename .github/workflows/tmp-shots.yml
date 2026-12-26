@@ -19,7 +19,6 @@ jobs:
     env:
       DATABASE_URL: mysql://root:root@127.0.0.1:3306/cfop
       WCA_EXPORT_DISABLED: "1"
-      CFOP_ADMIN_EMAILS: demo+001@cfop-demo.test
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@1.97
@@ -44,7 +43,6 @@ jobs:
       - name: Database
         run: |
           node scripts/migrate.mjs
-          node scripts/seed-demo.mjs seed --accounts 12 --days 6
           node tmp-shots/seed-wca.mjs
       - name: Shots
         run: |
@@ -52,9 +50,7 @@ jobs:
           npx wait-on -t 180000 http://127.0.0.1:3000 || { tail -80 dev.log; exit 1; }
           node tmp-shots/shots.mjs || { tail -80 dev.log; exit 1; }
       - name: Commit shots
-        if: always()
         run: |
           git config user.name "shots-bot"; git config user.email "shots@users.noreply.github.com"
-          mkdir -p shots; tail -100 dev.log > shots/dev.log 2>/dev/null || true
-          git add -f shots
+          git add -f shots-year
           git commit -m "shots" && git push origin HEAD:tmp/awards-shots

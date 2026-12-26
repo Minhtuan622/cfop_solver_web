@@ -1,27 +1,32 @@
 import { createConnection } from "mysql2/promise";
 
-// Số liệu WCA giả cho ảnh chụp, đúng hình dạng mà lúc nhập bản export tạo ra.
-const db = await createConnection(process.env.DATABASE_URL);
-const names = ["Cuber mẫu An", "Cuber mẫu Bình", "Cuber mẫu Chi", "Cuber mẫu Dũng", "Cuber mẫu Giang", "Cuber mẫu Huy", "Cuber mẫu Khánh", "Cuber mẫu Lâm"];
-const entry = (index, value, country = "VN", extra = {}) => ({ personId: `2019MAUA0${index + 1}`, name: names[index], countryIso2: country, value, ...extra });
-const events = [["333", 358, 511], ["222", 88, 146], ["444", 1984, 2410], ["555", 3901, 4388], ["666", 7702, 8120], ["777", 11200, 11830], ["333bf", 1622, 2105], ["333fm", 22, 2567], ["333oh", 712, 941], ["clock", 289, 344], ["minx", 3020, 3401], ["pyram", 112, 204], ["skewb", 121, 233], ["sq1", 501, 702], ["333mbf", 830360000, 0]];
-const fastest = (factor, country) => events.map(([eventId, single, average], index) => ({
-  eventId,
-  single: [entry(index % 8, eventId === "333mbf" ? single : Math.round(single * factor), country(index))],
-  average: average ? [entry((index + 3) % 8, Math.round(average * factor), country(index + 1))] : [],
-}));
-const data = {
+// Số liệu chép từ mục WCA trên web thật ngày 26/12, chỉ để chụp ảnh ô nhanh nhất.
+const p = (personId, name, value, extra = {}) => ({ personId, name, countryIso2: "VN", value, ...extra });
+const HUNG = v => p("2019HUNG16", "Đỗ Quang Hưng", v);
+const row = (eventId, single, average) => ({ eventId, single: single ? [single] : [], average: average ? [average] : [] });
+const payload = {
   year: 2026,
-  exportDate: "2026-12-25T00:00:00Z",
+  exportDate: "2026-12-26T00:00:00Z",
   vn: {
-    fastest: fastest(1, () => "VN"),
-    competitions: [entry(1, 14)],
-    records: [entry(0, 9)],
-    medals: [entry(0, 31, "VN", { medals: [18, 9, 4] })],
-    improved: [entry(5, 4120)],
-    rookie: [entry(7, 874)],
+    fastest: [
+      row("333", HUNG(358), HUNG(559)),
+      row("222", p("2017MINH15", "Nguyễn Khang Minh", 83), p("2022NGUY24", "Khôi Minh Nguyễn", 144)),
+      row("444", HUNG(1746), HUNG(2002)),
+      row("555", HUNG(3195), HUNG(3476)),
+      row("666", HUNG(6077), HUNG(6875)),
+      row("777", HUNG(9375), HUNG(10129)),
+      row("333bf", p("2026ANHN06", "Nguyễn Tuấn Anh", 1899), HUNG(2895)),
+      row("333fm", p("2014QUAN03", "Trần Đăng Quang", 22), p("2014QUAN03", "Trần Đăng Quang", 2333)),
+      row("333oh", p("2022VINH03", "Nguyễn Hoàng Phúc Vinh", 752), p("2022PHUN01", "Nguyễn Hoàng Thiên Phú", 965)),
+    ],
+    competitions: [HUNG(11)],
+    records: [HUNG(12)],
+    medals: [{ ...HUNG(20), medals: [20, 13, 4] }],
+    improved: [p("2025MINH05", "Nguyễn Hà Duệ Minh", 5290)],
+    rookie: [p("2026LINH06", "Phạm Phạm Tùng Linh", 772)],
   },
-  world: { fastest: fastest(0.82, index => ["US", "PL", "CN", "AU"][index % 4]), records: [entry(2, 7, "US")] },
+  world: { fastest: [], records: [] },
 };
-await db.query("INSERT INTO cfop_wca_export (`key`, exportDate, payload, updatedAt) VALUES (?,?,?,?)", ["awards:2026", data.exportDate, JSON.stringify(data), Date.now()]);
+const db = await createConnection(process.env.DATABASE_URL);
+await db.query("REPLACE INTO cfop_wca_export (`key`, exportDate, payload, updatedAt) VALUES (?,?,?,?)", ["awards:2026", payload.exportDate, JSON.stringify(payload), Date.now()]);
 await db.end();
