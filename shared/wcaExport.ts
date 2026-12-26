@@ -25,7 +25,7 @@ export type ExportVnStats = {
   biggestCompetitions: ExportBigCompetition[];
 };
 
-export type ExportMeta = { exportDate: string; formatVersion: string; ingestedAt: number; scrambles?: boolean; countryRanks?: boolean; continentRanks?: boolean; awards?: boolean };
+export type ExportMeta = { exportDate: string; formatVersion: string; ingestedAt: number; scrambles?: boolean; countryRanks?: boolean; continentRanks?: boolean; awards?: number };
 
 /** Một người dẫn đầu trong giải WCA của một năm. `value` là kết quả theo mã hóa của WCA, hoặc số đếm, hoặc phần vạn tiến bộ. */
 export type ExportAwardEntry = { personId: string; name: string; countryIso2: string; value: number; medals?: [number, number, number] };

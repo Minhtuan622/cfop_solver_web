@@ -1221,3 +1221,4 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Trang Cubing Awards có thêm mục WCA, tính từ kết quả thi đấu chính thức trong năm: cuber Việt Nam nhanh nhất từng nội dung, đi giải nhiều nhất, phá nhiều kỷ lục nhất, nhiều huy chương nhất, tiến bộ nhất 3x3, gương mặt mới; thế giới nhanh nhất từng nội dung và phá nhiều kỷ lục thế giới nhất.
 - Khi thêm đề cử, quản trị viên có sẵn gợi ý từ số liệu WCA, bấm một cái là điền xong tên, lý do và đường dẫn hồ sơ WCA.
 - Số liệu được tính trong lúc nhập bản export WCA; bản đang lưu được nhập lại một lần để có mục này.
+- Sửa ô Phá nhiều kỷ lục: trước đó đếm cả những lượt không phải kỷ lục.
