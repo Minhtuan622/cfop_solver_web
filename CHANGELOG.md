@@ -1258,7 +1258,7 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Nhập giờ tại chỗ (gõ liền số, chọn +2, DNF, DNS), web tự tính trung bình và xếp hạng theo luật WCA; người xem thấy thứ hạng tự cập nhật.
 - Giải ghi rõ là không chính thức, không tính vào WCA.
 
-## Đồng bộ app điện thoại, ảnh chat, quyền riêng tư (26/12)
+## Đồng bộ app điện thoại, ảnh chat, quyền riêng tư (26/12, PR #579)
 
 - App Android/iOS đồng bộ được lịch sử giải dài (trước đây bản nén bị chặn).
 - Gửi được ảnh trong chat (trước đây ảnh lớn hơn khoảng 75 KB bị từ chối).
