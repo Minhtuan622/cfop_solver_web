@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { attemptCount } from "@shared/groupComp";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Link, useLocation, useRoute } from "wouter";
@@ -62,7 +63,8 @@ export default function CommunityGroupComp() {
   const current = people.find(person => person.id === picked);
   // Người chưa nhập nội dung này, tính từ người đang mở trở đi rồi vòng lại đầu danh sách.
   const at = people.findIndex(person => person.id === picked);
-  const waiting = [...people.slice(at + 1), ...people.slice(0, Math.max(0, at))].find(person => !person.attempts.some(Boolean));
+  const waiting = event ? [...people.slice(at + 1), ...people.slice(0, Math.max(0, at))]
+    .find(person => !person.attempts.slice(0, attemptCount(event.format)).some(Boolean)) : undefined;
 
   const doDelete = async () => {
     try {

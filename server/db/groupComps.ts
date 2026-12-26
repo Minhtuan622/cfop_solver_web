@@ -3,12 +3,14 @@ import { cfopGroupCompCompetitors, cfopGroupCompResults, cfopGroupComps } from "
 import {
   COMP_FORMATS,
   COMP_PENALTIES,
+  attemptCount,
   isCompEventId,
   mergeAttempts,
   newCompetitorNames,
   type CompAttempt,
   type CompAttempts,
   type CompEvent,
+  type CompFormat,
 } from "../../shared/groupComp";
 import { requireDb } from "./core";
 
@@ -138,15 +140,21 @@ export async function listCompResults(compId: number) {
 
 /**
  * Ghi các lượt của một người ở một nội dung, gộp theo từng ô với bản đang lưu (xem `mergeAttempts`);
- * không còn lượt nào thì xoá dòng. Trả false khi có ô xung đột, lúc đó không ghi gì.
+ * không còn lượt nào thì xoá dòng. Trả false khi có ô xung đột, hoặc "stale" khi thể thức/người thi đã đổi.
  */
-export async function saveCompResult(values: { compId: number; competitorId: number; eventId: string; attempts: CompAttempts; base: CompAttempts }): Promise<boolean> {
+export async function saveCompResult(values: { compId: number; competitorId: number; eventId: string; format: CompFormat; attempts: CompAttempts; base: CompAttempts }): Promise<boolean | "stale"> {
   const db = await requireDb();
-  const { base, attempts: next, ...key } = values;
+  const { base, attempts: next, format, ...key } = values;
   return db.transaction(async tx => {
+    // Cùng thứ tự khoá với sửa giải: không để thể thức đổi sau khi kiểm tra nhưng trước khi ghi.
+    const [comp] = await tx.select({ events: cfopGroupComps.events }).from(cfopGroupComps)
+      .where(eq(cfopGroupComps.id, key.compId)).for("update");
+    if (!comp || toEvents(comp.events).find(event => event.eventId === key.eventId)?.format !== format
+      || next.length !== attemptCount(format) || base.length !== attemptCount(format)) return "stale";
     // Khoá dòng người thi để hai lần lưu cùng lúc xếp hàng, kể cả khi chưa có dòng kết quả nào.
-    await tx.select({ id: cfopGroupCompCompetitors.id }).from(cfopGroupCompCompetitors)
-      .where(eq(cfopGroupCompCompetitors.id, key.competitorId)).for("update");
+    const [competitor] = await tx.select({ id: cfopGroupCompCompetitors.id }).from(cfopGroupCompCompetitors)
+      .where(and(eq(cfopGroupCompCompetitors.id, key.competitorId), eq(cfopGroupCompCompetitors.compId, key.compId))).for("update");
+    if (!competitor) return "stale";
     const where = and(eq(cfopGroupCompResults.competitorId, key.competitorId), eq(cfopGroupCompResults.eventId, key.eventId));
     const [row] = await tx.select({ attempts: cfopGroupCompResults.attempts }).from(cfopGroupCompResults).where(where);
     const merged = mergeAttempts(next.length, row ? toAttempts(row.attempts) : [], base, next);

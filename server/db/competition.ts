@@ -84,9 +84,23 @@ export async function getCompetitionActiveRound(roomId: number) { const db = awa
 export async function getCompetitionRound(roomId: number, sequence: number) { const db = await requireDb(); return (await db.select().from(cfopCompetitionRounds).where(and(eq(cfopCompetitionRounds.roomId, roomId), eq(cfopCompetitionRounds.sequence, sequence))).limit(1))[0] ?? null; }
 
 export async function startCompetitionRound(roomId: number, sequence: number, scramble: string, scrambleBundle?: string[]) {
-  const db = await requireDb(); await db.insert(cfopCompetitionRounds).values({ roomId, sequence, scramble, scrambleBundle: scrambleBundle?.length ? scrambleBundle : null });
-  const round = (await db.select().from(cfopCompetitionRounds).where(and(eq(cfopCompetitionRounds.roomId, roomId), eq(cfopCompetitionRounds.sequence, sequence))).limit(1))[0]; if (!round) throw new Error("Round creation did not return a row");
-  await db.update(cfopCompetitionRooms).set({ status: "active", currentRound: sequence, updatedAt: new Date() }).where(eq(cfopCompetitionRooms.id, roomId)); return round;
+  const db = await requireDb();
+  return db.transaction(async tx => {
+    // Khoá phòng trước, và kiểm tra lại sequence sau thời gian tạo scramble.
+    const [room] = await tx.select({ status: cfopCompetitionRooms.status, currentRound: cfopCompetitionRooms.currentRound })
+      .from(cfopCompetitionRooms).where(eq(cfopCompetitionRooms.id, roomId)).for("update");
+    if (!room || room.status === "finished" || room.currentRound + 1 !== sequence) return null;
+    const now = new Date();
+    await tx.update(cfopCompetitionRounds).set({ status: "finished", completedAt: now })
+      .where(and(eq(cfopCompetitionRounds.roomId, roomId), eq(cfopCompetitionRounds.status, "active")));
+    await tx.insert(cfopCompetitionRounds).values({ roomId, sequence, scramble, scrambleBundle: scrambleBundle?.length ? scrambleBundle : null });
+    const [round] = await tx.select().from(cfopCompetitionRounds)
+      .where(and(eq(cfopCompetitionRounds.roomId, roomId), eq(cfopCompetitionRounds.sequence, sequence))).limit(1);
+    if (!round) throw new Error("Round creation did not return a row");
+    await tx.update(cfopCompetitionRooms).set({ status: "active", currentRound: sequence, updatedAt: now })
+      .where(eq(cfopCompetitionRooms.id, roomId));
+    return round;
+  });
 }
 export async function finishCompetitionRound(roundId: number) { const db = await requireDb(); await db.update(cfopCompetitionRounds).set({ status: "finished", completedAt: new Date() }).where(eq(cfopCompetitionRounds.id, roundId)); }
 export async function finishCompetitionRoom(roomId: number) { const db = await requireDb(); await db.update(cfopCompetitionRooms).set({ status: "finished", updatedAt: new Date() }).where(eq(cfopCompetitionRooms.id, roomId)); }

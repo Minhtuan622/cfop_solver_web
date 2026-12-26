@@ -57,12 +57,24 @@ describe("giải CLB: quyền xem và ghi", () => {
   });
 
   it("quản trị viên nhập giờ, số ô theo thể thức của nội dung", async () => {
-    await caller(2).groupComps.saveResult({ competitorId: 11, eventId: "333", attempts: [{ ms: 999, penalty: "DNF" }], base: [] });
-    expect(mocked.saveCompResult).toHaveBeenCalledWith({ compId: 7, competitorId: 11, eventId: "333", attempts: [{ ms: 0, penalty: "DNF" }, null, null], base: [null, null, null] });
+    await caller(2).groupComps.saveResult({ competitorId: 11, eventId: "333", format: "mo3", attempts: [{ ms: 999, penalty: "DNF" }, null, null], base: [null, null, null] });
+    expect(mocked.saveCompResult).toHaveBeenCalledWith({ compId: 7, competitorId: 11, eventId: "333", format: "mo3", attempts: [{ ms: 0, penalty: "DNF" }, null, null], base: [null, null, null] });
     mocked.saveCompResult.mockResolvedValueOnce(false);
-    await expect(caller(2).groupComps.saveResult({ competitorId: 11, eventId: "333", attempts: [{ ms: 9_000, penalty: "none" }], base: [] })).rejects.toMatchObject({ code: "CONFLICT" });
+    await expect(caller(2).groupComps.saveResult({ competitorId: 11, eventId: "333", format: "mo3", attempts: [{ ms: 9_000, penalty: "none" }, null, null], base: [null, null, null] })).rejects.toMatchObject({ code: "CONFLICT" });
     await expect(caller(2).groupComps.saveResult({ competitorId: 11, eventId: "333", attempts: [null] })).rejects.toMatchObject({ code: "BAD_REQUEST" });
     await expect(caller(2).groupComps.saveResult({ competitorId: 11, eventId: "222", attempts: [null], base: [] })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+  });
+
+
+  it("không ghi khi thể thức thay đổi, kể cả Mo3 và Bo3 đều có ba ô", async () => {
+    const base = [null, null, null];
+    const attempts = [{ ms: 9000, penalty: "none" as const }, null, null];
+    await expect(caller(2).groupComps.saveResult({ competitorId: 11, eventId: "333", format: "bo3", attempts, base })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    await expect(caller(2).groupComps.saveResult({ competitorId: 11, eventId: "333", attempts, base })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    await expect(caller(2).groupComps.saveResult({ competitorId: 11, eventId: "333", format: "mo3", attempts: [...attempts, null, null], base })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    expect(mocked.saveCompResult).not.toHaveBeenCalled();
+    mocked.saveCompResult.mockResolvedValueOnce("stale");
+    await expect(caller(2).groupComps.saveResult({ competitorId: 11, eventId: "333", format: "mo3", attempts, base })).rejects.toMatchObject({ code: "BAD_REQUEST" });
   });
 
   it("thêm người thi vượt giới hạn thì báo lỗi", async () => {

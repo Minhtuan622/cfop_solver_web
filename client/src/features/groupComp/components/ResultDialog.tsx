@@ -35,7 +35,8 @@ export function ResultDialog({ competitor, event, attempts, onClose, onNext }: {
   const { language, t } = useLanguage();
   const trpc = useTRPC();
   const queryClient = useQueryClient();
-  const count = attemptCount(event.format);
+  const [draftFormat] = useState(event.format);
+  const count = attemptCount(draftFormat);
   const [name, setName] = useState(competitor.name);
   const [{ fields, base }, setDraft] = useState(() => ({
     fields: Array.from({ length: count }, (_, index) => attemptField(attempts[index])),
@@ -63,7 +64,7 @@ export function ResultDialog({ competitor, event, attempts, onClose, onNext }: {
 
   const parsed = fields.map(fieldAttempt);
   const valid = parsed.every(value => value !== undefined) && name.trim().length > 0;
-  const summary = compSummary(event.format, parsed.map(value => value ?? null));
+  const summary = compSummary(draftFormat, parsed.map(value => value ?? null));
   const pending = rename.isPending || save.isPending;
   // Đang lưu thì giờ mới về trước khi hộp đóng, nên chỉ cảnh báo lúc rảnh.
   const clashes = pending ? [] : fields.flatMap((field, index) => {
@@ -74,6 +75,10 @@ export function ResultDialog({ competitor, event, attempts, onClose, onNext }: {
 
   const submit = async (next?: () => void) => {
     if (!valid || pending) return;
+    if (draftFormat !== event.format) {
+      setError(t("groupComp.error.outdated"));
+      return;
+    }
     setError("");
     try {
       if (name.trim() !== competitor.name) await rename.mutateAsync({ competitorId: competitor.id, name: name.trim() });
@@ -82,6 +87,7 @@ export function ResultDialog({ competitor, event, attempts, onClose, onNext }: {
         await save.mutateAsync({
           competitorId: competitor.id,
           eventId: event.eventId,
+          format: draftFormat,
           attempts: fields.map((field, index) => (fieldTouched(field, base[index]) ? parsed[index] ?? null : base[index])),
           base: base.map((value, index) => (conflictSeen ? attempts[index] ?? null : value)),
         });
@@ -109,7 +115,7 @@ export function ResultDialog({ competitor, event, attempts, onClose, onNext }: {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>{competitor.name}</DialogTitle>
-            <DialogDescription>{`${timerEventLabel(event.eventId, language)} · ${t(`groupComp.format.${event.format}`)}`}</DialogDescription>
+            <DialogDescription>{`${timerEventLabel(event.eventId, language)} · ${t(`groupComp.format.${draftFormat}`)}`}</DialogDescription>
           </DialogHeader>
           <form
             className="flex min-h-0 flex-1 flex-col gap-4"
@@ -157,9 +163,9 @@ export function ResultDialog({ competitor, event, attempts, onClose, onNext }: {
               ))}
               <p className="m-0 text-xs text-muted">{t("groupComp.result.hint")}</p>
               <p className="m-0 flex flex-wrap gap-x-4 text-sm text-ink" aria-live="polite">
-                {event.format !== "bo3" ? (
+                {draftFormat !== "bo3" ? (
                   <span>
-                    {t(`groupComp.format.${event.format}`)}{" "}
+                    {t(`groupComp.format.${draftFormat}`)}{" "}
                     <b className="tabular-nums">{summary.average === undefined ? "–" : summary.average === null ? "DNF" : formatCentis(summary.average)}</b>
                   </span>
                 ) : null}

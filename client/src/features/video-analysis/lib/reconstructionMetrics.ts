@@ -144,6 +144,29 @@ export function scoreReconstruction(
   };
 }
 
+/** Không có file dự đoán không phải là một dự đoán rỗng hợp lệ. Tính mọi move
+ * bị bỏ sót kể cả đoạn tự triệt tiêu; lượt không có move vẫn chịu một lỗi thiếu kết quả. */
+export function scoreMissingPrediction(label: VideoLabel): ReconstructionScore {
+  const truthMoves = label.moves.length;
+  return {
+    id: label.id,
+    truthMoves,
+    predictedMoves: 0,
+    editDistance: Math.max(1, truthMoves),
+    accuracy: 0,
+    exact: false,
+    flaggedMoves: 0,
+    flaggedErrors: 0,
+    flaggedWithError: 0,
+    flagRecall: 0,
+    flagPrecision: null,
+    timingErrorsMs: [],
+    inspectionCorrect: false,
+    solves: false,
+    ops: label.moves.map((_, truth) => ({ kind: "delete", truth })),
+  };
+}
+
 /** Gộp điểm của cả bộ dữ liệu: độ chính xác tính trên tổng số move, không lấy trung bình từng lượt. */
 export function summarizeScores(scores: readonly ReconstructionScore[]): ScoreSummary {
   const sum = (pick: (score: ReconstructionScore) => number) => scores.reduce((total, score) => total + pick(score), 0);

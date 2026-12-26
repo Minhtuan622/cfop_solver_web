@@ -1282,3 +1282,19 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Xoá nhiều lượt rồi đồng bộ với máy khác không còn bị sống lại (nhớ tới 10.000 lượt đã xoá thay vì 100).
 - Lượt vừa thêm không còn bị huỷ gửi lên mây khi trang vẽ lại; máy chủ lỗi tạm thời thì tự gửi lại.
 - Bấm giờ: số dừng hiện ngay cả khi lịch sử có cả chục nghìn lượt.
+
+## Sửa hồi quy sau audit (#583, 26/12)
+
+- Đổi tài khoản trong lúc đồng bộ gặp xung đột: phản hồi cũ không ghi vào vùng dữ liệu của tài khoản mới.
+- Khi bộ nhớ trình duyệt đầy, không báo lưu thành công nếu chưa ghi được lượt giải; giữ dấu xoá để lượt đã xoá không tự quay lại.
+- Không tạo phiên bấm giờ vượt giới hạn 100; lượt luyện vẫn không được tính thành PB khi thiếu thông tin phiên.
+- Giải CLB giữ các ô 4–5 khi đổi Ao5 sang Mo3/Bo3; cửa sổ nhập kết quả cũ được yêu cầu tải lại thay vì ghi mất dữ liệu.
+- Phòng thi giữ vòng đang mở nếu tạo vòng mới thất bại; việc chuyển vòng được thực hiện trọn vẹn trong một giao dịch.
+- PWA tải sẵn file bộ giải WASM khi cài bộ nhớ đệm, hỗ trợ lần giải đầu tiên khi offline sau khi cache hoàn tất mà không cần khởi tạo bộ giải trước.
+- Công cụ benchmark video tính điểm 0 cho prediction bị thiếu và hỗ trợ chế độ kiểm tra tự động trả mã lỗi khi không đạt ngưỡng.
+
+## Rubik Coach MVP (#584, 26/12)
+
+- Thêm Rubik Coach với thống kê lượt giải 3×3 trong 30 ngày, so sánh 2 tuần, tỷ lệ +2/DNF và kế hoạch luyện tập.
+- Gợi ý ưu tiên giai đoạn CFOP khi có đủ dữ liệu đo, hoặc luyện giảm hình phạt; không suy diễn split từ thời gian tổng.
+- Phân tích trên thiết bị, không yêu cầu API AI, không tính lượt luyện riêng và dữ liệu video chưa xác minh.

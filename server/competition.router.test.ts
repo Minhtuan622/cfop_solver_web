@@ -39,6 +39,7 @@ vi.mock("./services/competition", async (importOriginal) => ({
 }));
 
 import { appRouter } from "./routers";
+import { createCompetitionScrambleBundle } from "./services/competition";
 import { roundStartLimiter } from "./routers/competitionState";
 import { leaderboardCache } from "./routers/competition";
 import { finishCompetitionRoom, setCompetitionRoomHost, leaveCompetitionRoom, finishCompetitionRound, createCompetitionMessage, createCompetitionModerationLog, createCompetitionRematch, createCompetitionRoom, deleteCompetitionRoom, findCompetitionMember, findCompetitionResult, findCompetitionRoomByCode, findLatestCompetitionModerationLog, getCompetitionActiveRound, getCompetitionRound, joinCompetitionRoom, listCompetitionMembers, listCompetitionMembersForRooms, listCompetitionMessages, listCompetitionModerationLogs, listCompetitionResults, listCompetitionResultsForRooms, listFinishedCompetitionRoomsForAccount, listFinishedCompetitionResultsBetween, markCompetitionSpectatorRemoved, startCompetitionRound, submitCompetitionResult, touchCompetitionMember, updateCompetitionMemberRole } from "./db";
@@ -71,6 +72,26 @@ describe("competition router", () => {
     vi.mocked(listCompetitionResults).mockResolvedValue([]);
     vi.mocked(submitCompetitionResult).mockResolvedValue({ id: 5, roundId: 22, accountId: 1, elapsedMs: 10_000, inspectionMs: 0, penalty: "none", submittedAt: new Date() });
     await expect(appRouter.createCaller(ctx).competition.submit({ code: room.code, roundId: 22, elapsedMs: 10_000, inspectionMs: 0, penalty: "none" })).resolves.toEqual({ success: true });
+    expect(submitCompetitionResult).toHaveBeenCalledWith(expect.objectContaining({ roundId: 22, accountId: 1 }));
+  });
+
+  it("lỗi tạo scramble hoặc ghi lượt mới không đóng lượt đang mở", async () => {
+    vi.mocked(findCompetitionRoomByCode).mockResolvedValue({ ...room, status: "active", currentRound: 1 });
+    vi.mocked(listCompetitionMembers).mockResolvedValue([1, 2].map(accountId => ({ accountId, displayName: String(accountId), avatarUrl: "", role: "player", joinedAt: new Date(), lastSeen: new Date() })));
+    vi.mocked(findCompetitionMember).mockResolvedValue({ id: 3, roomId: room.id, accountId: 1, role: "player", joinedAt: new Date() });
+    vi.mocked(getCompetitionActiveRound).mockResolvedValue({ id: 22, roomId: room.id, sequence: 1, scramble: "R U R'", status: "active", startedAt: new Date(), completedAt: null });
+    vi.mocked(findCompetitionResult).mockResolvedValue(null);
+    vi.mocked(listCompetitionResults).mockResolvedValue([]);
+    const caller = appRouter.createCaller(ctx);
+    vi.mocked(createCompetitionScrambleBundle).mockRejectedValueOnce(new Error("scramble unavailable"));
+    await expect(caller.competition.startRound({ code: room.code })).rejects.toThrow("scramble unavailable");
+    expect(startCompetitionRound).not.toHaveBeenCalled();
+    vi.mocked(startCompetitionRound).mockRejectedValueOnce(new Error("database unavailable"));
+    await expect(caller.competition.startRound({ code: room.code })).rejects.toThrow("database unavailable");
+    vi.mocked(startCompetitionRound).mockResolvedValueOnce(null);
+    await expect(caller.competition.startRound({ code: room.code })).rejects.toMatchObject({ code: "CONFLICT" });
+    expect(finishCompetitionRound).not.toHaveBeenCalled();
+    await expect(caller.competition.submit({ code: room.code, roundId: 22, elapsedMs: 10_000, inspectionMs: 0, penalty: "none" })).resolves.toEqual({ success: true });
     expect(submitCompetitionResult).toHaveBeenCalledWith(expect.objectContaining({ roundId: 22, accountId: 1 }));
   });
 

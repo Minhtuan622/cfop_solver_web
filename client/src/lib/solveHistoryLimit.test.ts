@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { addSolveHistory, importSolveHistory, readSolveHistory, readStoredSolveHistory, SOLVE_HISTORY_TRIMMED_EVENT, type SolveHistoryEntry } from "./solveHistory";
+import { addSolveHistory, importSolveHistory, readSolveHistory, readStoredSolveHistory, SOLVE_HISTORY_TRIMMED_EVENT, SolveHistoryStorageError, deleteSolveHistoryMany, type SolveHistoryEntry } from "./solveHistory";
+import { CFOP_CLOUD_SYNC_EVENT } from "./cloudSyncSignal";
 import { SOLVE_HISTORY_LIMIT } from "@shared/solveHistoryLimits";
 
 const KEY = "cfop-solve-history-v1";
@@ -74,6 +75,45 @@ describe("lịch sử giải không còn dừng ở 500 lượt", () => {
     });
     solve();
     expect(readSolveHistory().length).toBeGreaterThan(295);
+  });
+
+  it("không báo đã lưu hay phát sự kiện trim khi bộ nhớ từ chối mọi lần ghi", () => {
+    solve();
+    const before = localStorage.getItem(KEY);
+    const original = Storage.prototype.setItem;
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(function (this: Storage, key: string, value: string) {
+      if (key === KEY) throw new DOMException("full", "QuotaExceededError");
+      return original.call(this, key, value);
+    });
+    const trimmed = vi.fn();
+    const synced = vi.fn();
+    window.addEventListener(SOLVE_HISTORY_TRIMMED_EVENT, trimmed);
+    window.addEventListener(CFOP_CLOUD_SYNC_EVENT, synced);
+    try {
+      expect(solve).toThrow(SolveHistoryStorageError);
+      expect(localStorage.getItem(KEY)).toBe(before);
+      expect(readSolveHistory()).toHaveLength(1);
+      expect(trimmed).not.toHaveBeenCalled();
+      expect(synced).not.toHaveBeenCalled();
+    } finally {
+      window.removeEventListener(SOLVE_HISTORY_TRIMMED_EVENT, trimmed);
+      window.removeEventListener(CFOP_CLOUD_SYNC_EVENT, synced);
+    }
+  });
+
+  it("không được bỏ vết xoá để ghi lượt mới khi thiếu dung lượng", () => {
+    importSolveHistory(Array.from({ length: 1500 }, (_, index) => entry(index)));
+    deleteSolveHistoryMany(readSolveHistory().map(entry => entry.id));
+    const before = localStorage.getItem(KEY)!;
+    const original = Storage.prototype.setItem;
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(function (this: Storage, key: string, value: string) {
+      if (key === KEY && value.length > before.length) throw new DOMException("full", "QuotaExceededError");
+      return original.call(this, key, value);
+    });
+    expect(solve).toThrow(SolveHistoryStorageError);
+    expect(localStorage.getItem(KEY)).toBe(before);
+    expect(readStoredSolveHistory()).toHaveLength(1500);
+    expect(readStoredSolveHistory().every(entry => entry.deletedAt)).toBe(true);
   });
 
   it("đọc lại khi dữ liệu chưa đổi không phải kiểm tra lại từng lượt, nhưng đổi ở tab khác thì đọc mới", () => {

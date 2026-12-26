@@ -727,7 +727,7 @@ mở thêm origin nào.
 
 ### Bộ giải chạy offline
 
-Worker và file `.wasm` (~300 KB) của bộ giải nằm trong `dist/public/assets`, phục vụ cùng ứng dụng, không dùng CDN. Worker chỉ được tạo khi người dùng bấm giải lần đầu, nên trang đầu không tải `.wasm` (`e2e/solver-wasm-lazy.spec.ts`). Service worker của PWA cache mọi file trong `/assets/` theo chiến lược `CacheFirst`, nên sau lần giải đầu tiên bộ giải dùng được khi offline (`e2e/solve-offline.spec.ts`).
+Worker và file `.wasm` (~300 KB) của bộ giải nằm trong `dist/public/assets`, phục vụ cùng ứng dụng, không dùng CDN. Worker chỉ được tạo khi người dùng bấm giải lần đầu (`e2e/solver-wasm-lazy.spec.ts`); PWA tải trước file `.wasm` của bộ giải trong quá trình cài service worker ở nền, không khởi tạo worker hay thực thi WASM. Sau khi service worker cài xong và kiểm soát trang, bộ giải dùng được ngay khi offline, kể cả chưa từng bấm giải. Các asset khác vẫn có runtime cache `CacheFirst`. Kiểm thử bản production bằng `pnpm build` rồi `pnpm exec playwright test --config=playwright.offline.config.ts`; `e2e/solve-offline.spec.ts` kiểm tra thêm lần giải tiếp theo offline.
 
 Đường dẫn `/assets/` không có file trả 404 JSON chứ không rơi vào `index.html` (`server/_core/vite.ts`, `server/assetRoute.test.ts`): một tab cũ xin worker hoặc `.wasm` của bản deploy trước sẽ nhận lỗi rõ ràng thay vì HTML.
 

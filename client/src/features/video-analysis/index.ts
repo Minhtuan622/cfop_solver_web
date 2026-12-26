@@ -20,7 +20,7 @@ export type {
   VideoLabel,
   VideoReconstruction,
 } from "./lib/reconstruction";
-export { DEFAULT_FLAG_THRESHOLD, RECOGNITION_GATE, scoreReconstruction, summarizeScores } from "./lib/reconstructionMetrics";
+export { DEFAULT_FLAG_THRESHOLD, RECOGNITION_GATE, scoreMissingPrediction, scoreReconstruction, summarizeScores } from "./lib/reconstructionMetrics";
 export type { ReconstructionScore, ScoreSummary } from "./lib/reconstructionMetrics";
 export {
   createRandom,
