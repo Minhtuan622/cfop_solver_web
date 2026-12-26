@@ -1239,3 +1239,9 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Trang mới Đoán podium (menu Thi đấu): đoán top 3 từng nội dung ở các giải WCA tại Việt Nam, đổi được tới khi vòng đầu tiên bắt đầu.
 - Web tự chấm theo WCA Live khi vòng chung kết nhập xong (không có thì lấy kết quả chính thức): đúng người đúng hạng 3 điểm, sai hạng 1 điểm, trúng trọn cả ba thêm 2 điểm.
 - Bảng xếp hạng người đoán chung và theo giải, danh hiệu trên trang cá nhân, thông báo khi dự đoán được chấm. Không dính tiền hay quà.
+
+## Sổ khối (#574, 26/12)
+- Trang mới Sổ khối (menu Luyện tập): thêm những con khối đang chơi, xem PB, Ao5, Ao12 riêng cho từng con.
+- Bấm giờ có ô chọn khối đang cầm (điện thoại nằm trong Tùy chọn); lượt giải nhớ khối đã dùng, sửa lại được trong hộp sửa lượt.
+- Ghi ngày bôi trơn, chỉnh lực cho từng con, kèm ghi chú và số lượt đã giải từ lần gần nhất.
+- Sổ khối đồng bộ theo tài khoản và đi kèm file sao lưu; lượt giải cũ giữ nguyên.

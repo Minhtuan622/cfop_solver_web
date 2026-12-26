@@ -26,6 +26,7 @@ export const cloudStateInput = z.object({
   capturedAt: z.number().int().nonnegative(),
   timer: z.array(z.unknown()).max(MAX_CLOUD_TIMER_ENTRIES + MAX_CLOUD_TIMER_TOMBSTONES),
   sessions: z.array(z.unknown()).max(250).optional(),
+  cubes: z.array(z.unknown()).max(80).optional(),
   lastLayer: z.object({ study: z.unknown(), masteredCaseKeys: z.array(z.string().max(120)).max(1800) }),
   appearance: z.object({ style: z.string().max(24), updatedAt: z.number().int().nonnegative() }).optional(),
   wardrobe: z.object({ owned: z.array(z.string().max(24)).max(64), worn: z.record(z.string().max(12), z.string().max(24)), openedDay: z.string().max(10), updatedAt: z.number().int().nonnegative() }).optional(),

@@ -14,6 +14,8 @@ import {
   DialogTitle,
 } from "@/components/ui/StudioDialog";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useCubes } from "@/features/cubes";
+import { cubePuzzleOf } from "@/lib/cubes";
 import { hasSolutionPreview, supportsSolutionInput } from "@/lib/solutionNotation";
 import { normalizeTimerEventId } from "@/lib/timerEvents";
 import { isFmcEntry, type SolvePenalty } from "@/lib/solveHistory";
@@ -32,6 +34,8 @@ export function TimerSolveEditDialog({
   const eventId = normalizeTimerEventId(editing?.eventId);
   const showCube = editing?.inputKind === "scramble" && hasSolutionPreview(eventId);
   const showHints = showCube && (eventId === "333" || eventId === "333oh");
+  const [allCubes] = useCubes();
+  const cubes = allCubes.filter(cube => cube.puzzle === cubePuzzleOf(eventId));
   return (
     <Dialog
       open={Boolean(editor.editing)}
@@ -115,6 +119,21 @@ export function TimerSolveEditDialog({
                 </ErrorNote>
               </div>
             )}
+            {cubes.length ? (
+              <label className="col-span-12">
+                <span className="mb-1.5 block text-sm font-medium text-ink">
+                  {t("cubes.cube")}
+                </span>
+                <Select value={editor.editCubeId} onChange={event => editor.setEditCubeId(event.target.value)}>
+                  <option value="">{t("cubes.none")}</option>
+                  {cubes.map(cube => (
+                    <option key={cube.id} value={cube.id}>
+                      {cube.name}
+                    </option>
+                  ))}
+                </Select>
+              </label>
+            ) : null}
             <label className="col-span-12">
               <span className="mb-1.5 block text-sm font-medium text-ink">
                 {t("timer.note")}

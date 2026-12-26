@@ -14,6 +14,7 @@ import {
   RefreshCw,
   Settings,
   Eye,
+  Plus,
 } from "@/components/ui/Icon";
 import { OptionsChoices, OptionsGroup, OptionsRow } from "@/components/common/OptionsSheet";
 import { Sheet } from "@/components/ui/Sheet";
@@ -76,6 +77,8 @@ import {
   SOLVE_HISTORY_TRIMMED_EVENT,
   formatSolveResult,
 } from "@/lib/solveHistory";
+import { AddCubeDialog, CubeSelect, useCubes } from "@/features/cubes";
+import { cubePuzzleOf, readActiveCubeId, writeActiveCubeId } from "@/lib/cubes";
 import {
   DEFAULT_SESSION_ID,
   createSession,
@@ -329,6 +332,19 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
   // Điện thoại ẩn ô chọn phiên, nên tên phiên đang dùng đi kèm tên khối để biết lượt giải vào đâu.
   const sessionSelectHidden = useMediaQuery("(max-width: 639px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)");
   const activeSessionName = eventSessions.find(session => session.id === activeSessionId && session.id !== DEFAULT_SESSION_ID)?.name;
+  // Sổ khối: khối đang cầm nhớ riêng cho từng loại; MBLD và FMC không gắn khối.
+  const [cubes, reloadCubes] = useCubes();
+  const cubePuzzle = cubePuzzleOf(eventId);
+  const puzzleCubes = useMemo(() => cubes.filter(cube => cube.puzzle === cubePuzzle), [cubes, cubePuzzle]);
+  const [, setCubePick] = useState(0);
+  const activeCubeId = cubePuzzle ? readActiveCubeId(cubePuzzle, puzzleCubes) : "";
+  const activeCubeName = puzzleCubes.find(cube => cube.id === activeCubeId)?.name;
+  const [addingCube, setAddingCube] = useState(false);
+  const chooseCube = (id: string) => {
+    if (!cubePuzzle) return;
+    writeActiveCubeId(cubePuzzle, id);
+    setCubePick(value => value + 1);
+  };
   const eventEntries = useMemo(
     () => filterBySession(filterTimerEventEntries(entries, eventId), activeSessionId, eventSessions),
     [entries, eventId, activeSessionId, eventSessions]
@@ -624,6 +640,8 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
       tags: attempt.draw && practiceKind !== "standard" && practiceEvent ? [practiceTag(attempt.draw)] : [],
       eventId,
       source,
+      // Đề luyện case ngắn hơn đề thường nên không tính cho ao của con khối.
+      ...(activeCubeId && !(attempt.draw && practiceKind !== "standard" && practiceEvent) ? { cubeId: activeCubeId } : {}),
       ...(activeSessionId !== DEFAULT_SESSION_ID ? { sessionId: activeSessionId } : {}),
     });
     const records = detectPersonalRecords(statEntries, item);
@@ -948,6 +966,29 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
       ) : (
         <OptionsGroup title={t("timer.session.label")}>{renderSessionBar("w-full")}</OptionsGroup>
       )}
+      {cubePuzzle ? (
+        <div className="flex flex-col gap-2">
+          {puzzleCubes.length ? (
+            <OptionsChoices
+              title={t("cubes.cube")}
+              value={activeCubeId}
+              options={[{ value: "", label: t("cubes.none") }, ...puzzleCubes.map(cube => ({ value: cube.id, label: cube.name }))]}
+              onChange={id => {
+                chooseCube(id);
+                setMoreOpen(false);
+              }}
+            />
+          ) : null}
+          <OptionsRow
+            icon={<Plus aria-hidden="true" />}
+            label={t("cubes.add")}
+            onClick={() => {
+              setMoreOpen(false);
+              setAddingCube(true);
+            }}
+          />
+        </div>
+      ) : null}
       {practiceEvent ? (
         sessionSelectHidden ? renderPracticeBar(true) : <OptionsGroup title={t("timer.practice.label")}>{practiceBar}</OptionsGroup>
       ) : null}
@@ -1090,9 +1131,10 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
                 <TimerModeSelect
                   value={eventId}
                   onChange={value => (value === RELAY_OPTION ? onSelectRelay(value) : selectTimerEvent(value as TimerEventId))}
-                  suffix={sessionSelectHidden ? activeSessionName : undefined}
+                  suffix={sessionSelectHidden ? [activeSessionName, activeCubeName].filter(Boolean).join(" · ") || undefined : undefined}
                 />
                 {renderSessionBar("max-sm:hidden short:hidden", false)}
+                {puzzleCubes.length ? <CubeSelect className="max-sm:hidden short:hidden" cubes={puzzleCubes} value={activeCubeId} onChange={chooseCube} /> : null}
                 <PageOptions layout={timerLayout} open={moreOpen} onOpenChange={setMoreOpen}>
                   {timerOptions}
                 </PageOptions>
@@ -1307,6 +1349,17 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
               onClose={() => setExpandedMetricCube(null)}
             />
             <TimerSolveEditDialog editor={editor} onDelete={removeSolve} />
+            {cubePuzzle ? (
+              <AddCubeDialog
+                open={addingCube}
+                onOpenChange={setAddingCube}
+                puzzle={cubePuzzle}
+                onAdded={cube => {
+                  writeActiveCubeId(cube.puzzle, cube.id);
+                  reloadCubes();
+                }}
+              />
+            ) : null}
 
             {replayDialogs}
           </>
