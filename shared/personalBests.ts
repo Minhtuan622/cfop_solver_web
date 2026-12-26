@@ -21,6 +21,18 @@ export type StoredBests = Map<LeaderboardEventId, EventBests>;
 
 type Solve = { id: string; createdAt: number; eventId: TimerEventId; time: number | null };
 
+/** Id các phiên luyện (OLL, PLL…) còn tồn tại; lượt trong đó không tính vào kỷ lục hay bảng xếp hạng. */
+export function practiceSessionIds(sessions: unknown): Set<string> {
+  const ids = new Set<string>();
+  if (!Array.isArray(sessions)) return ids;
+  for (const raw of sessions) {
+    if (!raw || typeof raw !== "object") continue;
+    const session = raw as { id?: unknown; kind?: unknown; deletedAt?: unknown };
+    if (typeof session.id === "string" && session.kind === "practice" && !session.deletedAt) ids.add(session.id);
+  }
+  return ids;
+}
+
 function asSolve(raw: unknown, belowFloor: (eventId: string, ms: number) => boolean): Solve | null | "deleted" {
   if (!raw || typeof raw !== "object") return null;
   const entry = raw as Record<string, unknown>;
@@ -53,9 +65,12 @@ export function timerEntryIds(timer: readonly unknown[]) {
 }
 
 /** Kỷ lục single và ao5 của từng nội dung, chỉ tính trên lịch sử đang có. */
-export function computeBests(timer: readonly unknown[], belowFloor: (eventId: string, ms: number) => boolean): StoredBests {
+export function computeBests(timer: readonly unknown[], belowFloor: (eventId: string, ms: number) => boolean, sessions?: unknown): StoredBests {
   const byEvent = new Map<LeaderboardEventId, Solve[]>();
+  const practice = practiceSessionIds(sessions);
   for (const raw of timer) {
+    const sessionId = raw && typeof raw === "object" ? (raw as { sessionId?: unknown }).sessionId : undefined;
+    if (typeof sessionId === "string" && practice.has(sessionId)) continue;
     const solve = asSolve(raw, belowFloor);
     if (!solve || solve === "deleted") continue;
     const list = byEvent.get(solve.eventId as LeaderboardEventId) ?? [];

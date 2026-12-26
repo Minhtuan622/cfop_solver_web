@@ -1,11 +1,13 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   COMP_COMPETITOR_NAME_MAX,
   COMP_PENALTIES,
   attemptCount,
   compSummary,
+  formatAttempt,
   formatCentis,
+  sameAttempt,
   type CompAttempts,
   type CompEvent,
   type CompPenalty,
@@ -20,7 +22,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { errorMessage } from "@/lib/apiError";
 import { timerEventLabel } from "@/lib/timerEvents";
 import { useTRPC } from "@/lib/trpc";
-import { attemptField, fieldAttempt } from "../lib/attemptFields";
+import { attemptField, fieldAttempt, fieldTouched, rebaseFields } from "../lib/attemptFields";
 
 /** Nhập các lượt của một người ở một nội dung. Có onNext thì lưu xong mở luôn người chưa nhập kế tiếp. */
 export function ResultDialog({ competitor, event, attempts, onClose, onNext }: {
@@ -35,7 +37,15 @@ export function ResultDialog({ competitor, event, attempts, onClose, onNext }: {
   const queryClient = useQueryClient();
   const count = attemptCount(event.format);
   const [name, setName] = useState(competitor.name);
-  const [fields, setFields] = useState(() => Array.from({ length: count }, (_, index) => attemptField(attempts[index])));
+  const [{ fields, base }, setDraft] = useState(() => ({
+    fields: Array.from({ length: count }, (_, index) => attemptField(attempts[index])),
+    base: Array.from({ length: count }, (_, index) => attempts[index] ?? null),
+  }));
+  // Sau khi máy chủ báo xung đột, người ghi đã thấy giờ của người kia; lưu lần nữa là cố ý thay.
+  const [conflictSeen, setConflictSeen] = useState(false);
+  useEffect(() => {
+    setDraft(current => rebaseFields(current.fields, current.base, attempts));
+  }, [attempts]);
   const [error, setError] = useState("");
   const [removing, setRemoving] = useState(false);
   const inputs = useRef<(HTMLInputElement | null)[]>([]);
@@ -55,13 +65,34 @@ export function ResultDialog({ competitor, event, attempts, onClose, onNext }: {
   const valid = parsed.every(value => value !== undefined) && name.trim().length > 0;
   const summary = compSummary(event.format, parsed.map(value => value ?? null));
   const pending = rename.isPending || save.isPending;
+  // Đang lưu thì giờ mới về trước khi hộp đóng, nên chỉ cảnh báo lúc rảnh.
+  const clashes = pending ? [] : fields.flatMap((field, index) => {
+    const live = attempts[index] ?? null;
+    const differs = !sameAttempt(live, base[index]) && !sameAttempt(live, parsed[index]);
+    return fieldTouched(field, base[index]) && differs ? [{ index, live }] : [];
+  });
 
   const submit = async (next?: () => void) => {
     if (!valid || pending) return;
     setError("");
     try {
       if (name.trim() !== competitor.name) await rename.mutateAsync({ competitorId: competitor.id, name: name.trim() });
-      await save.mutateAsync({ competitorId: competitor.id, eventId: event.eventId, attempts: parsed.map(value => value ?? null) });
+      // Ô không sửa gửi đúng giờ đã thấy, để máy chủ giữ bản đang lưu của ô đó.
+      try {
+        await save.mutateAsync({
+          competitorId: competitor.id,
+          eventId: event.eventId,
+          attempts: fields.map((field, index) => (fieldTouched(field, base[index]) ? parsed[index] ?? null : base[index])),
+          base: base.map((value, index) => (conflictSeen ? attempts[index] ?? null : value)),
+        });
+      } catch (failure) {
+        // Chỉ xung đột giờ mới tính là đã thấy; trùng tên khi đổi tên cũng là CONFLICT nhưng không liên quan.
+        if ((failure as { data?: { code?: string } } | null)?.data?.code === "CONFLICT") {
+          await refresh();
+          setConflictSeen(true);
+        }
+        throw failure;
+      }
       await refresh();
       (next ?? onClose)();
     } catch {
@@ -70,7 +101,7 @@ export function ResultDialog({ competitor, event, attempts, onClose, onNext }: {
   };
 
   const change = (index: number, patch: Partial<(typeof fields)[number]>) =>
-    setFields(current => current.map((field, at) => (at === index ? { ...field, ...patch } : field)));
+    setDraft(current => ({ ...current, fields: current.fields.map((field, at) => (at === index ? { ...field, ...patch } : field)) }));
 
   return (
     <>
@@ -118,6 +149,11 @@ export function ResultDialog({ competitor, event, attempts, onClose, onNext }: {
                     {COMP_PENALTIES.map(value => <option key={value} value={value}>{value === "none" ? "OK" : value}</option>)}
                   </Select>
                 </div>
+              ))}
+              {clashes.map(({ index, live }) => (
+                <p key={index} role="status" className="m-0 text-sm text-danger">
+                  {t("groupComp.result.clash", { n: index + 1, time: live ? formatAttempt(live) : "–" })}
+                </p>
               ))}
               <p className="m-0 text-xs text-muted">{t("groupComp.result.hint")}</p>
               <p className="m-0 flex flex-wrap gap-x-4 text-sm text-ink" aria-live="polite">

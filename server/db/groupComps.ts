@@ -4,6 +4,8 @@ import {
   COMP_FORMATS,
   COMP_PENALTIES,
   isCompEventId,
+  mergeAttempts,
+  newCompetitorNames,
   type CompAttempt,
   type CompAttempts,
   type CompEvent,
@@ -101,10 +103,21 @@ export async function findCompCompetitor(competitorId: number) {
   return row ?? null;
 }
 
-export async function insertCompCompetitors(compId: number, names: string[]) {
-  if (!names.length) return;
+/**
+ * Thêm người thi, bỏ qua tên đã có. Khoá dòng giải để hai lần thêm cùng lúc không vượt `max`
+ * và không sinh tên trùng. Vượt giới hạn thì không thêm ai và trả null.
+ */
+export async function addCompCompetitors(compId: number, names: string[], max: number): Promise<number | null> {
   const db = await requireDb();
-  await db.insert(cfopGroupCompCompetitors).values(names.map(name => ({ compId, name })));
+  return db.transaction(async tx => {
+    await tx.select({ id: cfopGroupComps.id }).from(cfopGroupComps).where(eq(cfopGroupComps.id, compId)).for("update");
+    const existing = await tx.select({ name: cfopGroupCompCompetitors.name }).from(cfopGroupCompCompetitors)
+      .where(eq(cfopGroupCompCompetitors.compId, compId));
+    const fresh = newCompetitorNames(existing.map(row => row.name), names);
+    if (existing.length + fresh.length > max) return null;
+    if (fresh.length) await tx.insert(cfopGroupCompCompetitors).values(fresh.map(name => ({ compId, name })));
+    return fresh.length;
+  });
 }
 
 export async function renameCompCompetitor(competitorId: number, name: string) {
@@ -123,14 +136,27 @@ export async function listCompResults(compId: number) {
   return rows.map(row => ({ competitorId: row.competitorId, eventId: row.eventId, attempts: toAttempts(row.attempts) }));
 }
 
-/** Ghi các lượt của một người ở một nội dung; không còn lượt nào thì xoá dòng. */
-export async function saveCompResult(values: { compId: number; competitorId: number; eventId: string; attempts: CompAttempts }) {
+/**
+ * Ghi các lượt của một người ở một nội dung, gộp theo từng ô với bản đang lưu (xem `mergeAttempts`);
+ * không còn lượt nào thì xoá dòng. Trả false khi có ô xung đột, lúc đó không ghi gì.
+ */
+export async function saveCompResult(values: { compId: number; competitorId: number; eventId: string; attempts: CompAttempts; base: CompAttempts }): Promise<boolean> {
   const db = await requireDb();
-  if (values.attempts.every(attempt => attempt === null)) {
-    await db.delete(cfopGroupCompResults)
-      .where(and(eq(cfopGroupCompResults.competitorId, values.competitorId), eq(cfopGroupCompResults.eventId, values.eventId)));
-    return;
-  }
-  const attempts = JSON.stringify(values.attempts);
-  await db.insert(cfopGroupCompResults).values({ ...values, attempts }).onDuplicateKeyUpdate({ set: { attempts } });
+  const { base, attempts: next, ...key } = values;
+  return db.transaction(async tx => {
+    // Khoá dòng người thi để hai lần lưu cùng lúc xếp hàng, kể cả khi chưa có dòng kết quả nào.
+    await tx.select({ id: cfopGroupCompCompetitors.id }).from(cfopGroupCompCompetitors)
+      .where(eq(cfopGroupCompCompetitors.id, key.competitorId)).for("update");
+    const where = and(eq(cfopGroupCompResults.competitorId, key.competitorId), eq(cfopGroupCompResults.eventId, key.eventId));
+    const [row] = await tx.select({ attempts: cfopGroupCompResults.attempts }).from(cfopGroupCompResults).where(where);
+    const merged = mergeAttempts(next.length, row ? toAttempts(row.attempts) : [], base, next);
+    if (!merged) return false;
+    if (merged.every(attempt => attempt === null)) {
+      await tx.delete(cfopGroupCompResults).where(where);
+      return true;
+    }
+    const attempts = JSON.stringify(merged);
+    await tx.insert(cfopGroupCompResults).values({ ...key, attempts }).onDuplicateKeyUpdate({ set: { attempts } });
+    return true;
+  });
 }

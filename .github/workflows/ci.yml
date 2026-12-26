@@ -50,6 +50,19 @@ jobs:
   check-test-build:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    # MySQL thật cho các test ghi đồng thời (server/concurrency.mysql.test.ts).
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: ci
+          MYSQL_DATABASE: cfop_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -pci"
+          --health-interval=5s
+          --health-retries=20
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -101,6 +114,8 @@ jobs:
         run: pnpm check
 
       - name: Unit and router tests
+        env:
+          TEST_DATABASE_URL: mysql://root:ci@127.0.0.1:3306/cfop_test
         run: pnpm test --run
 
       - name: Install Chromium for browser tests

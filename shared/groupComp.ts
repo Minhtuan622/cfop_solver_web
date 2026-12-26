@@ -53,6 +53,41 @@ export function attemptCentis(attempt: CompAttempt): number | null {
   return overTenMinutes(toCentis(attempt.ms) + (attempt.penalty === "+2" ? 200 : 0));
 }
 
+export function sameAttempt(a: CompAttempt | null | undefined, b: CompAttempt | null | undefined): boolean {
+  if (!a || !b) return !a && !b;
+  return a.ms === b.ms && a.penalty === b.penalty;
+}
+
+/**
+ * Gộp các ô một người ghi vừa sửa vào bản đang lưu. `base` là giờ người đó thấy lúc bắt đầu nhập.
+ * Ô họ không đổi thì giữ bản đang lưu. Ô họ đổi mà người khác cũng đã đổi khác đi thì trả null (xung đột).
+ */
+export function mergeAttempts(count: number, current: CompAttempts, base: CompAttempts, next: CompAttempts): CompAttempts | null {
+  const merged: CompAttempts = [];
+  for (let index = 0; index < count; index += 1) {
+    const stored = current[index] ?? null;
+    const seen = base[index] ?? null;
+    const wanted = next[index] ?? null;
+    if (sameAttempt(wanted, seen)) merged.push(stored);
+    else if (sameAttempt(stored, seen) || sameAttempt(stored, wanted)) merged.push(wanted);
+    else return null;
+  }
+  return merged;
+}
+
+const sameName = (name: string) => name.toLocaleLowerCase("vi");
+
+/** Những tên chưa có trong giải (không phân biệt hoa thường), bỏ cả tên lặp trong chính danh sách thêm. */
+export function newCompetitorNames(existing: readonly string[], names: readonly string[]): string[] {
+  const taken = new Set(existing.map(sameName));
+  return names.filter(name => {
+    const key = sameName(name);
+    if (taken.has(key)) return false;
+    taken.add(key);
+    return true;
+  });
+}
+
 export type CompSummary = {
   /** Số lượt đã nhập. */
   entered: number;

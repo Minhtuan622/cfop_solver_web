@@ -31,7 +31,32 @@ export async function createCompetitionRematch(sourceRoomId: number, code: strin
 
 export async function findCompetitionRoomByCode(code: string) { const db = await requireDb(); return (await db.select().from(cfopCompetitionRooms).where(eq(cfopCompetitionRooms.code, code)).limit(1))[0] ?? null; }
 export async function findCompetitionMember(roomId: number, accountId: number) { const db = await requireDb(); return (await db.select().from(cfopCompetitionMembers).where(and(eq(cfopCompetitionMembers.roomId, roomId), eq(cfopCompetitionMembers.accountId, accountId))).limit(1))[0] ?? null; }
-export async function joinCompetitionRoom(roomId: number, accountId: number, role: "player" | "spectator" = "player") { const db = await requireDb(); await db.insert(cfopCompetitionMembers).values({ roomId, accountId, role }); return findCompetitionMember(roomId, accountId); }
+export type CompetitionJoinOutcome = "joined" | "member" | "full" | "started" | "finished";
+
+/**
+ * Vào phòng với giới hạn theo vai trò: người thi tính theo `maxPlayers`, khán giả theo `maxSpectators`,
+ * không bên nào chiếm chỗ của bên kia. Khoá dòng phòng để hai người cùng vào không vượt giới hạn.
+ */
+export async function joinCompetitionRoom(roomId: number, accountId: number, role: "player" | "spectator", maxSpectators: number): Promise<CompetitionJoinOutcome> {
+  const db = await requireDb();
+  return db.transaction(async tx => {
+    const [room] = await tx.select({ status: cfopCompetitionRooms.status, format: cfopCompetitionRooms.format, maxPlayers: cfopCompetitionRooms.maxPlayers })
+      .from(cfopCompetitionRooms).where(eq(cfopCompetitionRooms.id, roomId)).for("update");
+    if (!room) return "finished";
+    const members = await tx.select({ accountId: cfopCompetitionMembers.accountId, role: cfopCompetitionMembers.role, removedAt: cfopCompetitionMembers.removedAt })
+      .from(cfopCompetitionMembers).where(eq(cfopCompetitionMembers.roomId, roomId));
+    if (members.some(member => member.accountId === accountId)) return "member";
+    if (role === "player") {
+      // Multiplayer vào được bất cứ lúc nào cho tới khi phòng kết thúc.
+      if (room.format === "free" && room.status === "finished") return "finished";
+      if (room.format !== "free" && room.status !== "waiting") return "started";
+    }
+    const taken = members.filter(member => !member.removedAt && member.role === role).length;
+    if (taken >= (role === "player" ? room.maxPlayers : maxSpectators)) return "full";
+    await tx.insert(cfopCompetitionMembers).values({ roomId, accountId, role });
+    return "joined";
+  });
+}
 export async function leaveCompetitionRoom(roomId: number, accountId: number) { const db = await requireDb(); await db.delete(cfopCompetitionMembers).where(and(eq(cfopCompetitionMembers.roomId, roomId), eq(cfopCompetitionMembers.accountId, accountId))); }
 export async function markCompetitionSpectatorRemoved(roomId: number, accountId: number) { const db = await requireDb(); await db.update(cfopCompetitionMembers).set({ removedAt: new Date(), lastSeen: new Date() }).where(and(eq(cfopCompetitionMembers.roomId, roomId), eq(cfopCompetitionMembers.accountId, accountId))); }
 export async function createCompetitionModerationLog(values: { roomId: number; actorAccountId: number; targetAccountId: number; reason: string }) { const db = await requireDb(); await db.insert(cfopCompetitionModerationLogs).values(values); }

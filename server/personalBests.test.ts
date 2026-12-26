@@ -56,3 +56,17 @@ describe("mergeBestMark", () => {
     expect(mergeBestMark(stored, null, ids)).toBeNull();
   });
 });
+
+describe("lượt trong phiên luyện thuật toán", () => {
+  it("không thành kỷ lục, kể cả khi kỷ lục cũ đã lưu từ lượt đó", () => {
+    const timer = [
+      { id: "full", createdAt: 1, elapsedMs: 15_000, penalty: "none" },
+      { id: "oll", createdAt: 2, elapsedMs: 3_000, penalty: "none", sessionId: "drill" },
+      { id: "normal", createdAt: 3, elapsedMs: 16_000, penalty: "none", sessionId: "home" },
+    ];
+    const sessions = [{ id: "drill", kind: "practice" }, { id: "home", kind: "normal" }];
+    const computed = computeBests(timer, () => false, sessions).get("333")!.single;
+    expect(computed).toEqual({ ms: 15_000, sourceIds: ["full"] });
+    expect(mergeBestMark({ ms: 3_000, sourceIds: ["oll"] }, computed, timerEntryIds(timer))).toEqual(computed);
+  });
+});

@@ -1,0 +1,103 @@
+import path from "node:path";
+import { eq } from "drizzle-orm";
+import { drizzle } from "drizzle-orm/mysql2";
+import { migrate } from "drizzle-orm/mysql2/migrator";
+import mysql from "mysql2/promise";
+import { beforeAll, describe, expect, it } from "vitest";
+import { cfopAccounts, cfopGroups } from "../drizzle/schema";
+import type { CompAttempt, CompAttempts } from "../shared/groupComp";
+import * as db from "./db";
+
+// Cần MySQL thật vì mock không tái hiện được hai giao dịch chạy chen nhau.
+// Chạy: TEST_DATABASE_URL=mysql://root:pw@127.0.0.1:3306/cfop pnpm vitest run server/concurrency.mysql.test.ts
+const url = process.env.TEST_DATABASE_URL;
+const ROUNDS = 10;
+const time = (ms: number): CompAttempt => ({ ms, penalty: "none" });
+const empty: CompAttempts = [null, null, null];
+
+describe.skipIf(!url)("ghi đồng thời trên MySQL", () => {
+  const run = Date.now().toString(36);
+  let accounts: number[] = [];
+  let compId = 0;
+
+  beforeAll(async () => {
+    const connection = await mysql.createConnection({ uri: url!, multipleStatements: true, allowPublicKeyRetrieval: true });
+    await migrate(drizzle(connection), { migrationsFolder: path.resolve(import.meta.dirname, "../drizzle") });
+    await connection.end();
+    process.env.DATABASE_URL = url;
+    const handle = await db.requireDb();
+    for (let index = 0; index < 4; index += 1) {
+      const [result] = await handle.insert(cfopAccounts).values({ email: `c${run}${index}@example.test`, displayName: `Người ${index}`, passwordHash: "x" });
+      accounts.push(Number(result.insertId));
+    }
+    const [group] = await handle.insert(cfopGroups).values({ name: `g${run}`, ownerId: accounts[0]! });
+    compId = await db.insertGroupComp({ groupId: Number(group.insertId), name: "Giải", heldOn: "2026-12-26", events: [{ eventId: "333", format: "mo3" }] });
+  }, 120_000);
+
+  async function competitor(name: string) {
+    await db.addCompCompetitors(compId, [name], 1000);
+    return (await db.listCompCompetitors(compId)).find(row => row.name === name)!.id;
+  }
+  const stored = async (competitorId: number) =>
+    (await db.listCompResults(compId)).find(row => row.competitorId === competitorId)?.attempts;
+  const save = (competitorId: number, attempts: CompAttempts, base: CompAttempts = empty) =>
+    db.saveCompResult({ compId, competitorId, eventId: "333", attempts, base });
+
+  it("hai trọng tài nhập hai ô khác nhau cùng lúc thì giữ cả hai", async () => {
+    for (let round = 0; round < ROUNDS; round += 1) {
+      const id = await competitor(`a${round}`);
+      await expect(Promise.all([save(id, [time(10_000), null, null]), save(id, [null, time(11_000), null])])).resolves.toEqual([true, true]);
+      expect(await stored(id)).toEqual([time(10_000), time(11_000), null]);
+    }
+  });
+
+  it("cùng sửa một ô thì một bên nhận xung đột, không đè âm thầm", async () => {
+    for (let round = 0; round < ROUNDS; round += 1) {
+      const id = await competitor(`b${round}`);
+      const outcomes = await Promise.all([save(id, [time(10_000), null, null]), save(id, [time(11_000), null, null])]);
+      expect([...outcomes].sort()).toEqual([false, true]);
+      expect((await stored(id))?.[0]).toEqual(time(outcomes[0] ? 10_000 : 11_000));
+    }
+  });
+
+  it("xoá giờ của chính mình vẫn được", async () => {
+    const id = await competitor("xoa");
+    await save(id, [time(10_000), null, null]);
+    await expect(save(id, empty, [time(10_000), null, null])).resolves.toBe(true);
+    expect(await stored(id)).toBeUndefined();
+  });
+
+  it("hai lần thêm người cùng lúc không vượt giới hạn", async () => {
+    for (let round = 0; round < ROUNDS; round += 1) {
+      const limit = (await db.listCompCompetitors(compId)).length + 1;
+      const outcomes = await Promise.all([db.addCompCompetitors(compId, [`l${round}x`], limit), db.addCompCompetitors(compId, [`l${round}y`], limit)]);
+      expect(outcomes.filter(value => value === 1)).toHaveLength(1);
+      expect((await db.listCompCompetitors(compId)).length).toBe(limit);
+    }
+  });
+
+  async function room(code: string) {
+    return db.createCompetitionRoom({ code, name: "Phòng", hostAccountId: accounts[0]!, maxPlayers: 2, format: "ao5", eventId: "333", multiBlindCubes: 2 });
+  }
+
+  it("hai người cùng giành chỗ cuối thì chỉ một người vào", async () => {
+    for (let round = 0; round < ROUNDS; round += 1) {
+      const { id } = await room(`P${round}${run}`.slice(0, 10).toUpperCase());
+      const outcomes = await Promise.all([1, 2, 3].map(index => db.joinCompetitionRoom(id, accounts[index]!, "player", 50)));
+      expect([...outcomes].sort()).toEqual(["full", "full", "joined"]);
+      expect((await db.listCompetitionMembers(id)).filter(member => member.role === "player")).toHaveLength(2);
+    }
+  });
+
+  it("khán giả không chiếm chỗ người thi và có giới hạn riêng", async () => {
+    const { id } = await room(`S${run}`.slice(0, 10).toUpperCase());
+    await expect(db.joinCompetitionRoom(id, accounts[1]!, "spectator", 1)).resolves.toBe("joined");
+    await expect(db.joinCompetitionRoom(id, accounts[2]!, "spectator", 1)).resolves.toBe("full");
+    await expect(db.joinCompetitionRoom(id, accounts[2]!, "player", 1)).resolves.toBe("joined");
+    await expect(db.joinCompetitionRoom(id, accounts[2]!, "player", 1)).resolves.toBe("member");
+    const handle = await db.requireDb();
+    const { cfopCompetitionRooms } = await import("../drizzle/schema");
+    await handle.update(cfopCompetitionRooms).set({ status: "active" }).where(eq(cfopCompetitionRooms.id, id));
+    await expect(db.joinCompetitionRoom(id, accounts[3]!, "player", 1)).resolves.toBe("started");
+  });
+});

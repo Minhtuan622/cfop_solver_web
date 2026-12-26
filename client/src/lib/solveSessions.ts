@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { practiceSessionIds } from "@shared/personalBests";
 import { readStoredJson, writeStoredValue } from "./browserStorage";
 import { notifyCfopCloudStateChanged } from "./cloudSyncSignal";
 import { normalizeTimerEventId, type TimerEventId } from "./timerEvents";
@@ -109,7 +110,7 @@ export function filterBySession(entries: readonly SolveHistoryEntry[], sessionId
 
 /** Các lượt tính vào thống kê chính thức: bỏ lượt thuộc phiên luyện. */
 export function competitiveEntries(entries: readonly SolveHistoryEntry[], sessions: readonly SolveSession[]) {
-  const practice = new Set(sessions.filter(session => session.kind === "practice" && !session.deletedAt).map(session => session.id));
+  const practice = practiceSessionIds(sessions);
   return entries.filter(entry => !entry.sessionId || !practice.has(entry.sessionId));
 }
 

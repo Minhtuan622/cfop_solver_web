@@ -38,6 +38,7 @@ beforeEach(() => {
   mocked.listCompCompetitors.mockResolvedValue([{ id: 11, name: "An" }]);
   mocked.listCompResults.mockResolvedValue([]);
   mocked.countGroupComps.mockResolvedValue(0);
+  mocked.saveCompResult.mockResolvedValue(true);
 });
 
 describe("giải CLB: quyền xem và ghi", () => {
@@ -56,13 +57,19 @@ describe("giải CLB: quyền xem và ghi", () => {
   });
 
   it("quản trị viên nhập giờ, số ô theo thể thức của nội dung", async () => {
-    await caller(2).groupComps.saveResult({ competitorId: 11, eventId: "333", attempts: [{ ms: 999, penalty: "DNF" }] });
-    expect(mocked.saveCompResult).toHaveBeenCalledWith({ compId: 7, competitorId: 11, eventId: "333", attempts: [{ ms: 0, penalty: "DNF" }, null, null] });
-    await expect(caller(2).groupComps.saveResult({ competitorId: 11, eventId: "222", attempts: [null] })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    await caller(2).groupComps.saveResult({ competitorId: 11, eventId: "333", attempts: [{ ms: 999, penalty: "DNF" }], base: [] });
+    expect(mocked.saveCompResult).toHaveBeenCalledWith({ compId: 7, competitorId: 11, eventId: "333", attempts: [{ ms: 0, penalty: "DNF" }, null, null], base: [null, null, null] });
+    mocked.saveCompResult.mockResolvedValueOnce(false);
+    await expect(caller(2).groupComps.saveResult({ competitorId: 11, eventId: "333", attempts: [{ ms: 9_000, penalty: "none" }], base: [] })).rejects.toMatchObject({ code: "CONFLICT" });
+    await expect(caller(2).groupComps.saveResult({ competitorId: 11, eventId: "333", attempts: [null] })).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    await expect(caller(2).groupComps.saveResult({ competitorId: 11, eventId: "222", attempts: [null], base: [] })).rejects.toMatchObject({ code: "BAD_REQUEST" });
   });
 
-  it("bỏ qua tên đã có trong giải", async () => {
-    await expect(caller(1).groupComps.addCompetitors({ compId: 7, names: ["an", " Bình ", "bình"] })).resolves.toEqual({ added: 1 });
-    expect(mocked.insertCompCompetitors).toHaveBeenCalledWith(7, ["Bình"]);
+  it("thêm người thi vượt giới hạn thì báo lỗi", async () => {
+    mocked.addCompCompetitors.mockResolvedValueOnce(1);
+    await expect(caller(1).groupComps.addCompetitors({ compId: 7, names: ["an", " Bình "] })).resolves.toEqual({ added: 1 });
+    expect(mocked.addCompCompetitors).toHaveBeenCalledWith(7, ["an", "Bình"], 100);
+    mocked.addCompCompetitors.mockResolvedValueOnce(null);
+    await expect(caller(1).groupComps.addCompetitors({ compId: 7, names: ["Chi"] })).rejects.toMatchObject({ code: "BAD_REQUEST" });
   });
 });
