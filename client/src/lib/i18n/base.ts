@@ -15,6 +15,7 @@ import { privacyWords } from "./privacy";
 import { termsWords } from "./terms";
 import { legalWords } from "./legal";
 import { contactWords } from "./contact";
+import { coachWords } from "./coach";
 import { cubesWords } from "./cubes";
 import { profileWords } from "./profile";
 import { roomsWords } from "./rooms";
@@ -67,6 +68,7 @@ export const baseWords: Dictionary = {
   ...legalWords,
   ...contactWords,
   ...cubesWords,
+  ...coachWords,
   ...learnWords,
   ...toolsWords,
 };
