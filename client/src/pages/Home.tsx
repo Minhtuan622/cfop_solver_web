@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { OptionsGroup, OptionsRow } from "@/components/common/OptionsSheet";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { StatusFeedback, pageGutterClass } from "@/components/ui/StudioUI";
+import { ReportProblemLink } from "@/components/common/ReportProblemLink";
 import { cn } from "@/lib/utils";
 import { SOLVED_STATE } from "@/components/common/CubeNet";
 import { BldReport } from "@/features/bld";
@@ -750,7 +751,7 @@ export default function Home() {
       ) : (
         <>
           {error ? (
-            <StatusFeedback tone="danger" title={t("home.solverFailed")}>
+            <StatusFeedback tone="danger" title={t("home.solverFailed")} action={<ReportProblemLink context="solver" />}>
               {error}
             </StatusFeedback>
           ) : null}

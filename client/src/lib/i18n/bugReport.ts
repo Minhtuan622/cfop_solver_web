@@ -4,6 +4,11 @@ export const bugReportWords: Dictionary = {
   "nav.reportBug": ["Báo lỗi", "Report a bug"],
   "nav.privacy": ["Quyền riêng tư", "Privacy"],
   "report.title": ["Báo lỗi sản phẩm", "Report a bug"],
+  "report.problemLink": ["Báo lỗi này (mở tab mới)", "Report this problem (opens a new tab)"],
+  "report.privacyNote": [
+    "Chỉ ghi nội dung bạn muốn chia sẻ, không đưa thông tin riêng tư, lượt giải riêng hay video. Khi mở GitHub, nội dung đã điền được chuyển sang GitHub; issue sẽ công khai nếu bạn đăng, hãy xem lại trước khi đăng.",
+    "Only include what you want to share, not personal details, private solves or videos. Opening GitHub sends the text you wrote to GitHub; issues are public if you post them, so review before posting.",
+  ],
   "report.subtitle": [
     "Gặp lỗi hoặc thấy điều gì lạ? Mô tả ngắn gọn để mình tái hiện và sửa nhanh hơn.",
     "Hit a bug or something odd? A short description helps us reproduce and fix it faster.",
@@ -32,8 +37,8 @@ export const bugReportWords: Dictionary = {
   "report.expected": ["Bạn mong đợi điều gì (không bắt buộc)", "What you expected (optional)"],
   "report.attachEnv": ["Đính kèm thông tin thiết bị", "Attach device info"],
   "report.attachEnvHint": [
-    "Trang đang mở, ngôn ngữ, giao diện, cỡ màn hình và trình duyệt. Không gồm tài khoản hay dữ liệu giải.",
-    "Current page, language, theme, screen size and browser. No account or solve data.",
+    "Khu vực xảy ra lỗi (nếu có), ngôn ngữ, giao diện, cỡ màn hình và trình duyệt. Không gồm tài khoản hay dữ liệu giải.",
+    "Page where the problem occurred (if known), language, theme, screen size and browser. No account or solve data.",
   ],
   "report.submit": ["Gửi báo lỗi", "Send report"],
   "report.github": ["Gửi trên GitHub", "Send on GitHub"],
@@ -70,7 +75,7 @@ export const bugReportWords: Dictionary = {
   ],
   "report.tips.title": ["Mẹo để báo lỗi hiệu quả", "Tips for a useful report"],
   "report.tips.1": ["Mỗi lỗi một báo cáo riêng.", "One bug per report."],
-  "report.tips.2": ["Ghi rõ scramble hoặc dữ liệu đã nhập nếu lỗi liên quan tới bộ giải.", "Include the scramble or input if the bug involves the solver."],
-  "report.tips.3": ["Lỗi về hiển thị thì tả rõ chỗ nào, muốn kèm ảnh chụp thì gửi qua GitHub.", "For visual bugs, say where it shows; to attach a screenshot, send it on GitHub."],
+  "report.tips.2": ["Nếu lỗi ở bộ giải, dùng một scramble mẫu không chứa dữ liệu riêng tư để giúp tái hiện.", "For solver bugs, use a sample scramble without private data to help reproduce it."],
+  "report.tips.3": ["Lỗi về hiển thị thì tả rõ chỗ nào. Nếu tự đính kèm ảnh lên GitHub, hãy loại bỏ thông tin riêng tư trước.", "For visual bugs, say where it shows. If you choose to attach a screenshot on GitHub, remove private information first."],
   "report.existing": ["Xem các lỗi đã báo", "See reported bugs"],
 };

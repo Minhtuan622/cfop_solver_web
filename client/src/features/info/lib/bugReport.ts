@@ -3,9 +3,23 @@ import { buildBugReportBody, buildBugReportTitle, type BugEnvironment, type BugR
 
 export * from "../../../../../shared/bugReport";
 
-export function readBugEnvironment(language: string): BugEnvironment {
+// Only fixed product areas are carried by contextual links, never a live URL,
+// error string, scramble, solve ID, or other user data.
+const reportContextPages = { solver: "/learn/solve", timer: "/timer" } as const;
+export type ReportContext = keyof typeof reportContextPages;
+
+export function readReportContext(search: string): ReportContext | null {
+  const category = new URLSearchParams(search).get("category");
+  return category === "solver" || category === "timer" ? category : null;
+}
+
+export function reportContextHref(context: ReportContext): string {
+  return `/report-bug?category=${context}`;
+}
+
+export function readBugEnvironment(language: string, context: ReportContext | null = null): BugEnvironment {
   return {
-    page: window.location.pathname,
+    page: context ? reportContextPages[context] : window.location.pathname,
     language,
     theme: document.documentElement.dataset.theme ?? "light",
     viewport: `${window.innerWidth}x${window.innerHeight} @${window.devicePixelRatio || 1}x`,

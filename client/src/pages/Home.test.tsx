@@ -190,6 +190,30 @@ describe("the Rubik solver workspace", () => {
     ).toBeTruthy();
   });
 
+  it("offers a separate blank Solver report on a failed input without sharing the input", async () => {
+    render(<Home />);
+    goToInput();
+    pickView("Ký hiệu scramble");
+    const input = screen.getByRole("textbox");
+    fireEvent.change(input, { target: { value: "Q-private-test" } });
+    fireEvent.click(screen.getByRole("button", { name: /Giải khối của tôi/ }));
+    const link = await screen.findByRole("link", { name: "Báo lỗi này (mở tab mới)" });
+    expect(link).toHaveAttribute("href", "/report-bug?category=solver");
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noopener noreferrer");
+    expect(input).toHaveValue("Q-private-test");
+    expect(mocks.solve).not.toHaveBeenCalled();
+  });
+
+  it("also offers a report on an automatically opened shared solve that fails", async () => {
+    window.history.replaceState(null, "", "/learn/solve?k=cfop&s=Q-private-test");
+    render(<Home />);
+    const link = await screen.findByRole("link", { name: "Báo lỗi này (mở tab mới)" });
+    expect(link).toHaveAttribute("href", "/report-bug?category=solver");
+    expect(link).not.toHaveAttribute("href", expect.stringContaining("private-test"));
+    expect(within(screen.getByRole("navigation", { name: "Các bước giải" })).getByRole("button", { name: "Nhập khối" })).toBeEnabled();
+  });
+
   it("automatically solves the pre-scrambled guest example and lets the visitor enter their own scramble", async () => {
     const draft = scrambledState("U R");
     writeStateDraft(draft);
