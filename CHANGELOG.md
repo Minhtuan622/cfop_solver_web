@@ -1264,3 +1264,9 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Giải CLB: thêm người cùng lúc không còn vượt giới hạn 100.
 - Phòng thi: khán giả không còn chiếm chỗ người thi; hai người cùng giành chỗ cuối chỉ một người vào được.
 - Bảng xếp hạng bạn bè và nhóm không còn tính lượt trong phiên luyện thuật toán thành kỷ lục.
+
+## Đồng bộ app điện thoại, ảnh chat, quyền riêng tư (26/12, PR #579)
+
+- App Android/iOS đồng bộ được lịch sử giải dài (trước đây bản nén bị chặn).
+- Gửi được ảnh trong chat (trước đây ảnh lớn hơn khoảng 75 KB bị từ chối).
+- Chính sách riêng tư ghi đúng giới hạn lưu trên máy và trên đám mây.
