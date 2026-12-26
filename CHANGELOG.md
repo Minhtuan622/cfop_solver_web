@@ -1257,3 +1257,9 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Trang nhóm có mục Giải CLB: chủ nhóm và quản trị viên tạo giải, chọn nội dung và thể thức (Ao5, Mo3, Bo3), thêm người thi bằng tên (không cần tài khoản).
 - Nhập giờ tại chỗ (gõ liền số, chọn +2, DNF, DNS), web tự tính trung bình và xếp hạng theo luật WCA; người xem thấy thứ hạng tự cập nhật.
 - Giải ghi rõ là không chính thức, không tính vào WCA.
+
+## Đồng bộ app điện thoại, ảnh chat, quyền riêng tư (26/12, PR #579)
+
+- App Android/iOS đồng bộ được lịch sử giải dài (trước đây bản nén bị chặn).
+- Gửi được ảnh trong chat (trước đây ảnh lớn hơn khoảng 75 KB bị từ chối).
+- Chính sách riêng tư ghi đúng giới hạn lưu trên máy và trên đám mây.

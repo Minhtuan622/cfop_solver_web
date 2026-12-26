@@ -6,12 +6,12 @@ export const privacyWords: Dictionary = {
     "CFOP Solver Studio thu thập ít dữ liệu nhất có thể. Trang này nói rõ dữ liệu nào được lưu, lưu ở đâu và bạn xóa nó thế nào.",
     "CFOP Solver Studio collects as little data as possible. This page explains what is stored, where, and how you can delete it.",
   ],
-  "privacy.updated": ["Cập nhật lần cuối: 23/12/2026", "Last updated: 23 December 2026"],
+  "privacy.updated": ["Cập nhật lần cuối: 26/12/2026", "Last updated: 26 December 2026"],
 
   "privacy.local.title": ["Dữ liệu chỉ nằm trên thiết bị", "Data that stays on your device"],
   "privacy.local.body": [
-    "Lịch sử solve (tối đa 500 lượt gần nhất), phiên bấm giờ, tiến độ lộ trình, thiết lập và dữ liệu luyện tập được lưu trong bộ nhớ của trình duyệt hoặc ứng dụng (localStorage). Khi bạn không đăng nhập, những dữ liệu này không bao giờ được gửi lên máy chủ. Xóa dữ liệu trình duyệt hoặc gỡ ứng dụng sẽ xóa chúng.",
-    "Your solve history (up to the latest 500 solves), timer sessions, roadmap progress, settings and practice data are kept in the browser or app storage (localStorage). While you are signed out they are never sent to the server. Clearing browser data or uninstalling the app removes them.",
+    "Lịch sử solve (tối đa 10.000 lượt gần nhất, ít hơn nếu bộ nhớ đầy), phiên bấm giờ, tiến độ lộ trình, thiết lập và dữ liệu luyện tập được lưu trong bộ nhớ của trình duyệt hoặc ứng dụng (localStorage). Khi bạn không đăng nhập, những dữ liệu này không bao giờ được gửi lên máy chủ. Xóa dữ liệu trình duyệt hoặc gỡ ứng dụng sẽ xóa chúng.",
+    "Your solve history (up to the latest 10,000 solves, fewer if the storage is full), timer sessions, roadmap progress, settings and practice data are kept in the browser or app storage (localStorage). While you are signed out they are never sent to the server. Clearing browser data or uninstalling the app removes them.",
   ],
 
   "privacy.account.title": ["Dữ liệu khi bạn tạo tài khoản", "Data when you create an account"],
@@ -34,8 +34,8 @@ export const privacyWords: Dictionary = {
 
   "privacy.sync.title": ["Đồng bộ đám mây và thi đấu", "Cloud sync and competition"],
   "privacy.sync.body": [
-    "Khi đã đăng nhập, bản sao lịch sử solve (tối đa 500 lượt), phiên và tiến độ học được lưu kèm tài khoản để dùng trên nhiều thiết bị. Dữ liệu thi đấu (phòng thi, tin nhắn trong phòng, kết quả, thử thách hằng ngày, bảng xếp hạng) cũng gắn với tài khoản và hiển thị tên, ảnh đại diện của bạn cho người chơi khác.",
-    "While you are signed in, a copy of your solve history (up to 500 solves), sessions and study progress is stored with your account so you can use several devices. Competition data (rooms, room messages, results, daily challenges, leaderboards) is also tied to your account and shows your name and profile photo to other players.",
+    "Khi đã đăng nhập, bản sao lịch sử solve, phiên và tiến độ học được lưu kèm tài khoản để dùng trên nhiều thiết bị. Bản đám mây giữ tối đa 10.000 lượt và khoảng 3,5 MB; lịch sử dài hơn mức đó, nhất là khi nhiều lượt có ghi chú, thì lượt cũ nhất không được gửi lên mà chỉ còn trên thiết bị, và dữ liệu từng nước chỉ gửi cho 200 lượt mới nhất. Vì vậy đồng bộ không thay cho sao lưu: muốn giữ toàn bộ lịch sử giải, hãy tự xuất file sao lưu ở trang Kết quả. Dữ liệu thi đấu (phòng thi, tin nhắn trong phòng, kết quả, thử thách hằng ngày, bảng xếp hạng) cũng gắn với tài khoản và hiển thị tên, ảnh đại diện của bạn cho người chơi khác.",
+    "While you are signed in, a copy of your solve history, sessions and study progress is stored with your account so you can use several devices. The cloud copy holds at most 10,000 solves and about 3.5 MB; with a longer history, especially one with many notes, the oldest solves are not uploaded and stay only on your device, and move-by-move data is uploaded for the latest 200 solves only. Sync is therefore not a backup: to keep your whole solve history, export a backup file yourself on the Results page. Competition data (rooms, room messages, results, daily challenges, leaderboards) is also tied to your account and shows your name and profile photo to other players.",
   ],
 
   "privacy.notifications.title": ["Thông báo", "Notifications"],
