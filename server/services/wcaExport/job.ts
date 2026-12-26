@@ -2,6 +2,7 @@ import { totalmem } from "node:os";
 import { Worker } from "node:worker_threads";
 import { readWcaExportSnapshot, replaceWcaExportSnapshots } from "../../db/wcaExport";
 import { exportKeys, type ExportMeta } from "../../../shared/wcaExport";
+import { AWARDS_VERSION } from "./awards";
 import { ingestExportZip } from "./ingest";
 
 const EXPORT_INFO_URL = "https://www.worldcubeassociation.org/api/v0/export/public";
@@ -19,7 +20,7 @@ export type ExportJobDeps = {
   readMeta: () => Promise<ExportMeta | null>;
   save: (snapshots: ReadonlyMap<string, unknown>, exportDate: string, now: number) => Promise<void>;
   now: () => number;
-  readAttempt: () => Promise<{ startedAt: number; awards?: boolean } | null>;
+  readAttempt: () => Promise<{ startedAt: number; awards?: number } | null>;
   recordAttempt: (exportDate: string, now: number) => Promise<void>;
 };
 
@@ -44,8 +45,8 @@ const defaultDeps: ExportJobDeps = {
   readMeta: () => readWcaExportSnapshot<ExportMeta>(exportKeys.meta),
   save: replaceWcaExportSnapshots,
   now: Date.now,
-  readAttempt: () => readWcaExportSnapshot<{ startedAt: number; awards?: boolean }>(exportKeys.attempt),
-  recordAttempt: (exportDate, now) => replaceWcaExportSnapshots(new Map([[exportKeys.attempt, { startedAt: now, awards: true }]]), exportDate, now),
+  readAttempt: () => readWcaExportSnapshot<{ startedAt: number; awards?: number }>(exportKeys.attempt),
+  recordAttempt: (exportDate, now) => replaceWcaExportSnapshots(new Map([[exportKeys.attempt, { startedAt: now, awards: AWARDS_VERSION }]]), exportDate, now),
 };
 
 /** Returns what happened so the caller (and tests) can tell a skip from an import. */
@@ -54,11 +55,11 @@ export async function runWcaExportSync(deps: ExportJobDeps = defaultDeps): Promi
   const exportDate = info.export_date;
   if (!exportDate || !info.tsv_url) throw new Error("WCA export info has no export_date or tsv_url");
   const now = deps.now();
-  if (meta?.scrambles && meta.countryRanks && meta.continentRanks && meta.awards && (meta.exportDate === exportDate || now - meta.ingestedAt < MIN_GAP_MS)) return "skipped";
+  if (meta?.scrambles && meta.countryRanks && meta.continentRanks && meta.awards === AWARDS_VERSION && (meta.exportDate === exportDate || now - meta.ingestedAt < MIN_GAP_MS)) return "skipped";
   const attempt = await deps.readAttempt();
-  // Data stored before the yearly awards existed is re-imported at once; only an attempt made since then is waited out.
-  const shapeChanged = meta !== null && !meta.awards;
-  if (attempt && (!shapeChanged || attempt.awards) && now - attempt.startedAt < RETRY_GAP_MS) return "skipped";
+  // Data stored by an older version of the yearly awards is re-imported at once; only an attempt made by this version is waited out.
+  const shapeChanged = meta !== null && meta.awards !== AWARDS_VERSION;
+  if (attempt && (!shapeChanged || attempt.awards === AWARDS_VERSION) && now - attempt.startedAt < RETRY_GAP_MS) return "skipped";
   await deps.recordAttempt(exportDate, now);
   const snapshots = await ingestExportZip(deps.download(info.tsv_url), exportDate, info.export_version ?? "", now);
   await deps.save(snapshots, exportDate, now);

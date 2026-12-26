@@ -13,7 +13,7 @@ import {
   type ExportWrStep,
 } from "../../../shared/wcaExport";
 import { currentAwardYear } from "../../../shared/awards";
-import { AwardsCollector } from "./awards";
+import { AWARDS_VERSION, AwardsCollector } from "./awards";
 import { TsvReader, findColumn, requireColumns } from "./tsv";
 
 const EVENTS = new Set<string>(EXPORT_EVENT_IDS);
@@ -246,7 +246,7 @@ export class ExportIngest {
     for (const needed of ["persons", "ranks_single", "ranks_average", "results", "competitions"])
       if (!this.filesSeen.has(needed)) throw new Error(`WCA export is missing ${needed}.tsv`);
     const snapshots = new Map<string, unknown>();
-    const meta: ExportMeta = { exportDate, formatVersion, ingestedAt: now, scrambles: true, countryRanks: true, continentRanks: true, awards: true };
+    const meta: ExportMeta = { exportDate, formatVersion, ingestedAt: now, scrambles: true, countryRanks: true, continentRanks: true, awards: AWARDS_VERSION };
     snapshots.set(exportKeys.meta, meta);
 
     for (const type of ["single", "average"] as const) {
