@@ -15,7 +15,7 @@ export function nativeCors(extraOrigins: readonly string[] = []): RequestHandler
     res.setHeader("Access-Control-Allow-Origin", origin);
     res.setHeader("Vary", "Origin");
     res.setHeader("Access-Control-Allow-Methods", "GET,POST,OPTIONS");
-    res.setHeader("Access-Control-Allow-Headers", "authorization,content-type,x-cfop-client,trpc-accept");
+    res.setHeader("Access-Control-Allow-Headers", "authorization,content-type,content-encoding,x-cfop-client,trpc-accept");
     res.setHeader("Access-Control-Expose-Headers", "x-cfop-session-token");
     res.setHeader("Access-Control-Max-Age", "600");
     if (req.method === "OPTIONS") {

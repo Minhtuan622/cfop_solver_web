@@ -12,6 +12,9 @@ const LARGE_BODY_PROCEDURES = ["cfopAccount.cloudState.save", "cfopAccount.backg
 export const FEED_BODY_LIMIT = "5mb";
 const FEED_BODY_PROCEDURES = ["feed.create", "feed.edit"] as const;
 
+/** Tin nhắn chat kèm một ảnh tới 800 KB: ảnh dạng base64 gần 1,1 MB, cộng phần chữ. */
+export const CHAT_BODY_LIMIT = "1200kb";
+
 const TRPC_PROCEDURES_PREFIX = "/api/trpc/";
 
 export const OVERSIZED_BODY_MESSAGE = "Dữ liệu gửi lên quá lớn.";
@@ -21,9 +24,9 @@ export function jsonBodyLimit(path: string | undefined): string {
   const procedures = path.slice(TRPC_PROCEDURES_PREFIX.length).split(",");
   if (procedures.some((procedure) => FEED_BODY_PROCEDURES.includes(procedure as (typeof FEED_BODY_PROCEDURES)[number])))
     return FEED_BODY_LIMIT;
-  return procedures.some((procedure) => LARGE_BODY_PROCEDURES.includes(procedure as (typeof LARGE_BODY_PROCEDURES)[number]))
-    ? LARGE_BODY_LIMIT
-    : DEFAULT_BODY_LIMIT;
+  if (procedures.some((procedure) => LARGE_BODY_PROCEDURES.includes(procedure as (typeof LARGE_BODY_PROCEDURES)[number])))
+    return LARGE_BODY_LIMIT;
+  return procedures.includes("chat.send") ? CHAT_BODY_LIMIT : DEFAULT_BODY_LIMIT;
 }
 
 const limitedJsonParser: RequestHandler = (req, res, next) => {
