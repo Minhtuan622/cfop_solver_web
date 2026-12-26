@@ -1248,3 +1248,6 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 
 ## Lộ trình sau sub 30 (26/12)
 - Lộ trình 3×3 có thêm ba chặng 4, 5, 6 với mốc Ao5 dưới 25, 20 và 15 giây đo ở Bấm giờ: đủ PLL và OLL, cross không cần nhìn, look-ahead, chèn slot sau, XCross, keyhole và pseudoslot, Winter Variation, COLL.
+
+## Dự đoán trước giải (26/12)
+- Trang giải WCA chưa kết thúc có tab Dự đoán: từ lượt bấm giờ 90 ngày gần đây, ước tính khả năng qua cutoff, phá PB và khoảng hạng ở vòng 1; dưới 12 lượt thì không đoán.
