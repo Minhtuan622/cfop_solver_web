@@ -1318,7 +1318,7 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Phân biệt kết quả thiếu, lỗi, hủy và đọc được; chế độ kiểm tra nghiêm trả lỗi nếu không đạt, không loại mẫu thất bại khỏi báo cáo.
 - Bổ sung chẩn đoán độ phủ, phase, confidence và sai lệch thời gian khi có nhãn; chưa dùng dữ liệu video chưa xác minh để đánh giá Coach hoặc tuyên bố độ chính xác trên video thật.
 
-## Mục tiêu luyện tuần trong Rubik Coach (27/12)
+## Mục tiêu luyện tuần trong Rubik Coach (#588, 27/12)
 
 - Chọn Sub-20, Sub-15 hoặc Sub-10 để theo dõi số lượt dưới mốc, trung bình hợp lệ và tiến bộ trong hai tuần liên tiếp; giữ lựa chọn trên trình duyệt.
 - Chỉ đánh giá đạt mục tiêu khi có ít nhất 10 lượt giải 3×3 đủ điều kiện, 80% số lượt và trung bình hợp lệ thấp hơn mốc. +2 cộng vào thời gian; DNF là lượt chưa đạt; không tính lượt luyện riêng hoặc video chưa xác minh.
