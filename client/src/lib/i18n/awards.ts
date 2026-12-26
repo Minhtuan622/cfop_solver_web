@@ -49,7 +49,7 @@ export const awardsWords: Dictionary = {
   "awards.wca.pendingDetail": ["Bảng này hiện sau lần nhập dữ liệu WCA kế tiếp.", "This appears after the next WCA data import."],
   "awards.wca.vn": ["Cuber Việt Nam", "Vietnamese cubers"],
   "awards.wca.world": ["Thế giới", "World"],
-  "awards.wcaFastest": ["Nhanh nhất từng nội dung", "Fastest in each event"],
+  "awards.wcaFastest": ["Nhanh nhất từng nội dung năm {year}", "Fastest in each event in {year}"],
   "awards.wcaFastest.rule": ["Single và average tốt nhất của người Việt tại giải WCA trong năm", "Best single and average by a Vietnamese cuber at WCA competitions this year"],
   "awards.wcaComps": ["Đi giải nhiều nhất", "Most competitions"],
   "awards.wcaComps.rule": ["Dự nhiều giải WCA nhất trong năm", "Most WCA competitions this year"],
