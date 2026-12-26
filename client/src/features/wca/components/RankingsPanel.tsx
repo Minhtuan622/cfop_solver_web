@@ -1,6 +1,6 @@
 import { WcaLoadError } from "@/features/wca/components/WcaLoadError";
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "wouter";
+import { Link, useSearch } from "wouter";
 import { Button } from "@/components/ui/Button";
 import { PersonCircle } from "@/components/ui/Icon";
 import { EmptyState, SkeletonList } from "@/components/ui/StudioUI";
@@ -14,7 +14,7 @@ import { flagEmoji } from "../lib/wcaCalendar";
 import { formatWcaRecordValue } from "../lib/wcaRecords";
 import { holdDays, holdDuration, holdLabel } from "../lib/exportView";
 import { foldText, matchesPerson } from "../lib/textSearch";
-import { RankingsFilters, controlsFor, type RankingsFilterState } from "./RankingsFilters";
+import { RankingsFilters, RANKING_VIEWS, controlsFor, type RankingsFilterState } from "./RankingsFilters";
 import { RecordsPanel } from "./RecordsPanel";
 import { RecentRecordsList } from "./RecentRecordsList";
 import { RecordDetailDialog, type RecordTarget } from "./RecordDetailDialog";
@@ -309,10 +309,29 @@ function GlobalPeopleSearch({ query }: { query: string }) {
 }
 
 
+export function rankingViewFromSearch(search: string): RankingsFilterState["view"] {
+  const requested = new URLSearchParams(search).get("view");
+  return RANKING_VIEWS.find(view => view === requested) ?? "top";
+}
+
 export function RankingsPanel() {
   const { t } = useLanguage();
   const trpc = useTRPC();
-  const [filters, setFilters] = useState<RankingsFilterState>(DEFAULT_FILTERS);
+  const search = useSearch();
+  const requestedView = rankingViewFromSearch(search);
+  const [filters, setFilters] = useState<RankingsFilterState>(() => ({ ...DEFAULT_FILTERS, view: requestedView }));
+  useEffect(() => {
+    setFilters(current => current.view === requestedView ? current : { ...current, view: requestedView });
+  }, [requestedView]);
+  const changeFilters = (patch: Partial<RankingsFilterState>) => {
+    setFilters(current => ({ ...current, ...patch }));
+    if (patch.view) {
+      const url = new URL(window.location.href);
+      if (patch.view === "top") url.searchParams.delete("view");
+      else url.searchParams.set("view", patch.view);
+      window.history.replaceState(window.history.state, "", url);
+    }
+  };
   const meta = useQuery(trpc.wca.exportMeta.queryOptions(undefined, { staleTime: 60 * 60 * 1000, retry: false }));
   const countries = useQuery(trpc.wca.countries.queryOptions(undefined, { staleTime: 24 * 60 * 60 * 1000, retry: 1 }));
   const scopeOptions = useMemo(
@@ -330,7 +349,7 @@ export function RankingsPanel() {
         state={filters}
         scopeOptions={scopeOptions}
         activeCount={activeCount}
-        onChange={patch => setFilters(current => ({ ...current, ...patch }))}
+        onChange={changeFilters}
         onReset={() => setFilters(current => ({ ...DEFAULT_FILTERS, view: current.view }))}
       />
       {/* Máy tính: bảng xếp hạng cuộn trong khung riêng, bộ lọc và nguồn dữ liệu đứng yên, trang vừa một màn hình. */}

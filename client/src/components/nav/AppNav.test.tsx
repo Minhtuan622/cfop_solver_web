@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -27,6 +27,7 @@ vi.mock("@/lib/trpc", async () => (await import("@/test/trpcMock")).trpcModule({
       facebookLogin: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
       wca: {
         loginStatus: { useQuery: () => ({ data: { configured: false } }) },
+        myCompetitions: { useQuery: () => ({ data: { upcoming: [] } }) },
         startLogin: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
       },
       requestPasswordReset: { useMutation: () => ({ mutate: vi.fn(), isPending: false }) },
@@ -38,6 +39,7 @@ vi.mock("@/lib/trpc", async () => (await import("@/test/trpcMock")).trpcModule({
 vi.mock("@tanstack/react-query", async importOriginal => (await import("@/test/trpcMock")).reactQueryModule(await importOriginal<typeof import("@tanstack/react-query")>()));;
 
 import { AppNav } from "./AppNav";
+import { BottomTabBar } from "./BottomTabBar";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { NAV_STYLE_KEY, type TabletNavPosition } from "@/lib/navLayout";
 
@@ -111,6 +113,30 @@ describe("AppNav", () => {
     for (const group of ["Học", "Thi đấu", "Cộng đồng", "WCA", "Công cụ", "Góc vui"]) {
       expect(screen.getByRole("button", { name: group })).toBeTruthy();
     }
+  });
+
+  it.each(["top", "bottom", "left", "right"] as const)("global search is one tap away on %s", async placement => {
+    const user = userEvent.setup();
+    renderNav(placement);
+    const opener = screen.getByRole("button", { name: "Tìm tính năng" });
+    await user.click(opener);
+    const dialog = screen.getByRole("dialog", { name: "Tìm tính năng" });
+    expect(within(dialog).getByRole("searchbox")).toBeTruthy();
+    expect(within(dialog).getByRole("link", { name: "Rubik Coach" }).getAttribute("href")).toBe("/coach");
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog", { name: "Tìm tính năng" })).toBeNull();
+    expect(document.activeElement).toBe(opener);
+  });
+
+  it.each(["classic", "center", "side"] as const)("phone More exposes the same searchable features in %s style", async style => {
+    window.localStorage.setItem(NAV_STYLE_KEY, style);
+    const user = userEvent.setup();
+    render(<ThemeProvider><BottomTabBar /></ThemeProvider>);
+    await user.click(screen.getByRole("button", { name: "Thêm" }));
+    const dialog = screen.getByRole("dialog", { name: "Các mục khác" });
+    expect(within(dialog).getByRole("searchbox")).toBeTruthy();
+    expect(within(dialog).getByRole("link", { name: "Rubik Coach" }).getAttribute("href")).toBe("/coach");
+    expect(within(dialog).getByRole("link", { name: "So sánh hai người" }).getAttribute("href")).toBe("/wca/compare");
   });
 
   it("thanh điều hướng phẳng: nền đặc, không blur, không gradient", () => {

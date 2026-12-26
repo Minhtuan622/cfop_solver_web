@@ -1298,3 +1298,10 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Thêm Rubik Coach với thống kê lượt giải 3×3 trong 30 ngày, so sánh 2 tuần, tỷ lệ +2/DNF và kế hoạch luyện tập.
 - Gợi ý ưu tiên giai đoạn CFOP khi có đủ dữ liệu đo, hoặc luyện giảm hình phạt; không suy diễn split từ thời gian tổng.
 - Phân tích trên thiết bị, không yêu cầu API AI, không tính lượt luyện riêng và dữ liệu video chưa xác minh.
+
+## Tìm tính năng và điều hướng đa thiết bị (#585, 27/12)
+
+- Thêm danh mục tìm tính năng trên máy tính, máy tính bảng và điện thoại, với 71 điểm vào theo quyền và thiết bị, tìm không dấu bằng tiếng Việt hoặc từ khóa tiếng Anh.
+- Mở danh mục rồi chọn tính năng (2 thao tác), hoặc lọc rồi chọn (3 thao tác); đi thẳng đến nhiều nhóm ôn tập, bảng xếp hạng, cài đặt và lịch sử.
+- Giữ nguyên quyền truy cập, xác thực và luồng bấm giờ; kiểm tra giao diện ở năm kích thước màn hình.
+- Sửa hẹn giờ lưu lượt giải sau khi rời trang hoặc ẩn ứng dụng: hủy callback thừa, vẫn giữ lượt giải đã hoàn thành; kiểm thử không giữ listener của đồng hồ cũ.

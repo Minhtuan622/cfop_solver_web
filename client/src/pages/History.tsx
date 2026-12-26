@@ -1,3 +1,4 @@
+import { useSearch } from "wouter";
 import { ErrorNote } from "@/components/ui/ErrorNote";
 import { toastWithUndo } from "@/lib/toastWithUndo";
 import { FilePicker } from "@/components/common/FilePicker";
@@ -183,7 +184,22 @@ export default function History() {
   // Rời trang trước khi kịp ghi thì bỏ, để không ghi nhầm vào mục lịch sử của trang mới.
   useEffect(() => () => window.clearTimeout(paneScrollTimer.current), []);
   // Liên kết "Sao lưu và khôi phục" ở Cài đặt mở sẵn bảng có các nút Nhập / Xuất.
-  const [toolsOpen, setToolsOpen] = useState(() => new URLSearchParams(window.location.search).has("backup"));
+  const historySearch = useSearch();
+  const [toolsOpen, setToolsOpenState] = useState(() => new URLSearchParams(historySearch).has("backup"));
+  useEffect(() => {
+    if (new URLSearchParams(historySearch).has("backup")) setToolsOpenState(true);
+  }, [historySearch]);
+  const setToolsOpen = (open: boolean) => {
+    setToolsOpenState(open);
+    // Remove the consumed intent so selecting the backup shortcut again reopens it.
+    if (!open) {
+      const url = new URL(window.location.href);
+      if (url.searchParams.has("backup")) {
+        url.searchParams.delete("backup");
+        window.history.replaceState(window.history.state, "", url);
+      }
+    }
+  };
   // Trên máy tính, ô Chi tiết chỉ dùng cho bố cục tự do; ẩn/hiện chung không áp vào nó.
   const deskLayout = useDeskLayout("history", HISTORY_DESK_PANELS, HISTORY_DESK_DEFAULT, id =>
     id === "detail" ? true : layoutPrefs.isVisible(id)

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@/lib/trpc", async () => (await import("@/test/trpcMock")).trpcModule({
@@ -32,6 +32,7 @@ describe("Settings page", () => {
   afterEach(() => {
     cleanup();
     window.localStorage.clear();
+    window.history.pushState({}, "", "/");
   });
 
   it("chỉ mở một nhóm cài đặt mỗi lần và giữ đúng một tiêu đề chính", () => {
@@ -51,6 +52,18 @@ describe("Settings page", () => {
     expect(screen.getByRole("tab", { name: "Bấm giờ" }).getAttribute("aria-selected")).toBe("true");
     expect(screen.getByRole("tabpanel").getAttribute("aria-labelledby")).toBe("settings-tab-timer");
     expect(screen.getByRole("switch", { name: /Âm quan sát/ })).toBeTruthy();
+  });
+
+  it("opens a different group from a direct link while already on Settings", () => {
+    window.history.pushState({}, "", "/settings?group=appearance");
+    renderPage();
+    expect(screen.getByRole("tab", { name: "Giao diện" }).getAttribute("aria-selected")).toBe("true");
+    act(() => window.history.pushState({}, "", "/settings?group=timer"));
+    expect(screen.getByRole("tab", { name: "Bấm giờ" }).getAttribute("aria-selected")).toBe("true");
+    fireEvent.click(screen.getByRole("tab", { name: "Học tập" }));
+    expect(new URLSearchParams(window.location.search).get("group")).toBe("study");
+    act(() => window.history.pushState({}, "", "/settings?group=timer"));
+    expect(screen.getByRole("tab", { name: "Bấm giờ" }).getAttribute("aria-selected")).toBe("true");
   });
 
   it("đưa nhóm giao diện ra khỏi nhóm học tập", () => {
