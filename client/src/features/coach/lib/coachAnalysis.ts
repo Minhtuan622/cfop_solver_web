@@ -100,20 +100,42 @@ function completePhaseDurations(entry: SolveHistoryEntry): number[] | null {
   return durations;
 }
 
+/**
+ * Shared eligible attempt selection for Coach views. It keeps DNF attempts so
+ * consistency/penalty metrics never silently remove unsuccessful solves.
+ */
+export function* coachFullSolveAttempts(
+  entries: readonly SolveHistoryEntry[],
+  sessions: readonly SolveSession[],
+  now: number,
+): Generator<SolveHistoryEntry> {
+  const since = now - COACH_WINDOW_DAYS * DAY_MS;
+  // A deleted practice session still identifies past practice solves.
+  const practiceIds = new Set(sessions.filter(session => session.kind === "practice").map(session => session.id));
+  const knownIds = new Set(sessions.map(session => session.id));
+  const deletedIds = new Set(entries.filter(entry => entry.deletedAt !== undefined).map(entry => entry.id));
+  const seen = new Set<string>();
+  for (const entry of entries) {
+    if (typeof entry.id !== "string" || !entry.id || deletedIds.has(entry.id) || seen.has(entry.id)) continue;
+    if (!Number.isFinite(now) || !Number.isFinite(entry.createdAt) || entry.createdAt < since || entry.createdAt > now) continue;
+    if (!isEligibleFullSolve(entry, practiceIds, knownIds)) continue;
+    seen.add(entry.id);
+    yield entry;
+  }
+}
+
+export function coachEffectiveTime(entry: SolveHistoryEntry): number | null {
+  return entry.penalty === "DNF" ? null : entry.elapsedMs + (entry.penalty === "+2" ? 2_000 : 0);
+}
+
 /** Pure 30-day coaching aggregation. No storage, network, or derived guesses. */
 export function buildCoachAnalysis(
   entries: readonly SolveHistoryEntry[],
   sessions: readonly SolveSession[],
   now: number = Date.now(),
 ): CoachAnalysis {
-  const since = now - COACH_WINDOW_DAYS * DAY_MS;
   const recentStart = now - COACH_TREND_DAYS * DAY_MS;
   const priorStart = recentStart - COACH_TREND_DAYS * DAY_MS;
-  // A deleted practice session still identifies past practice solves.
-  const practiceIds = new Set(sessions.filter(session => session.kind === "practice").map(session => session.id));
-  const knownIds = new Set(sessions.map(session => session.id));
-  const deletedIds = new Set(entries.filter(entry => entry.deletedAt !== undefined).map(entry => entry.id));
-  const seen = new Set<string>();
   const validTimes: number[] = [];
   const recentTimes: number[] = [];
   const priorTimes: number[] = [];
@@ -123,18 +145,14 @@ export function buildCoachAnalysis(
   let plusTwoCount = 0;
   let phaseSampleCount = 0;
 
-  for (const entry of entries) {
-    if (typeof entry.id !== "string" || !entry.id || deletedIds.has(entry.id) || seen.has(entry.id)) continue;
-    if (!Number.isFinite(now) || !Number.isFinite(entry.createdAt) || entry.createdAt < since || entry.createdAt > now) continue;
-    if (!isEligibleFullSolve(entry, practiceIds, knownIds)) continue;
-    seen.add(entry.id);
+  for (const entry of coachFullSolveAttempts(entries, sessions, now)) {
     solveCount += 1;
-    if (entry.penalty === "DNF") {
+    const effectiveMs = coachEffectiveTime(entry);
+    if (effectiveMs === null) {
       dnfCount += 1;
       continue;
     }
     if (entry.penalty === "+2") plusTwoCount += 1;
-    const effectiveMs = entry.elapsedMs + (entry.penalty === "+2" ? 2_000 : 0);
     validTimes.push(effectiveMs);
     if (entry.createdAt >= recentStart) recentTimes.push(effectiveMs);
     else if (entry.createdAt >= priorStart) priorTimes.push(effectiveMs);
