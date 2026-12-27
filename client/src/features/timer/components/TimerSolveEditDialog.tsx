@@ -106,6 +106,7 @@ export function TimerSolveEditDialog({
                   </div>
                   {showHints ? (
                     <LiveCaseHints
+                      className="order-first lg:order-none"
                       startState={solutionStartState(editing)}
                       solution={editor.editSolution}
                       onAppend={moves => editor.changeSolution(`${editor.editSolution} ${moves}`.trim())}
