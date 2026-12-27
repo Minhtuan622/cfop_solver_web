@@ -20,7 +20,7 @@ function fixture(id = 1, accountIds: readonly [number, number] = [10, 20], offse
   const finalized = created + 240_000;
   const rounds = ["R U F", "D2 B R'", "F2 U' L"].map((scramble, index) => ({
     id: id * 10 + index + 1, roomId: id, sequence: index + 1, status: "finished", scramble,
-    startedAt: new Date(created + index * 60_000), completedAt: new Date(created + (index + 1) * 60_000),
+    startedAt: new Date(created + index * 32_000), completedAt: new Date(created + index * 32_000 + 31_000),
   }));
   const times = [[10_000, 12_000], [15_000, 13_000], [11_000, 14_000]];
   const results = rounds.flatMap((round, index) => accountIds.map((accountId, player): RankedResultSnapshot => ({
@@ -218,6 +218,22 @@ describe("deterministic, zero-sum season Elo projection", () => {
       reviews: entry.results.map(result => review(result, batchTime)),
     }));
     expect(projectRankedSeason(season, approved).rated).toHaveLength(RANKED_PAIR_DAILY_LIMIT + 1);
+  });
+
+  it("rejects delayed round closure that moves a fourth pair result across UTC midnight", () => {
+    const earlier = Array.from({ length: RANKED_PAIR_DAILY_LIMIT }, (_, index) => fixture(index + 1));
+    const final = fixture(4, [10, 20], DAY - 96_000);
+    expect(assessRankedMatch(final, season)).toMatchObject({ eligible: true, match: { playedAt: START + DAY - 1_000 } });
+    expect(projectRankedSeason(season, [...earlier, final]).unrated).toEqual([{ matchId: "match-4", reason: "pair-limit" }]);
+    // Both submissions and all exact reviews are unchanged. Only the final
+    // closure timestamp shifts two seconds and attempts to manufacture a
+    // new played day. The second result and close must be one atomic write.
+    const delayed = { ...final, rounds: final.rounds.map(round => round.sequence === 3
+      ? { ...round, completedAt: START + DAY + 1_000 } : round) };
+    expect(assessRankedMatch(delayed, season)).toEqual({ eligible: false, reason: "invalid-rounds" });
+    const projected = projectRankedSeason(season, [...earlier, delayed]);
+    expect(projected.rated).toHaveLength(RANKED_PAIR_DAILY_LIMIT);
+    expect(projected.unrated).toEqual([{ matchId: "match-4", reason: "invalid-rounds" }]);
   });
 
   it("does not seed ratings for an incomplete or different-season match", () => {

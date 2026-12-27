@@ -7,6 +7,8 @@ import { CFOP_CLOUD_APPLIED_EVENT } from "@/lib/cloudSyncSignal";
 import { coachDrillStorageKey, writeCoachDrill } from "@/features/coach/lib/coachDrillPreference";
 import { crossPracticeKey, saveCrossPractice, clearCrossPractice } from "@/features/coach/lib/coachCrossPractice";
 import { writeCrossCycle } from "@/features/coach/lib/coachCrossCycle";
+import { F2L_4WAY_CASES } from "@/features/cfop/lib/cfopCatalogData";
+import { drawPractice } from "@/features/timer/lib/practiceScrambles";
 import { f2lEntries } from "@/features/coach/lib/coachF2LInsights.fixtures";
 import type { SolveHistoryEntry } from "@/lib/solveHistory";
 import Coach from "./Coach";
@@ -36,7 +38,8 @@ describe("weekly plan through Coach",()=>{
     act(()=>{ expect(writeCoachDrill(coachDrillStorageKey(),{phase:"f2l",startedAt:NOW,remeasureAt:null})).toBe(true); });
     expect(section().getByText(/Tiếp tục vòng F2L: còn 10 lượt/)).toBeTruthy();
     now+=30000;
-    const practice=Array.from({length:10},(_,i)=>({...solve("practice"+i,NOW+1000+i*1000),sessionId:"practice:f2l",tags:["F2L-01"]}));
+    const draw=drawPractice("f2l",F2L_4WAY_CASES,{exactId:"F2L-01",random:()=>0});
+    const practice=Array.from({length:10},(_,i)=>({...solve("practice"+i,NOW+1000+i*1000),input:draw.scramble,sessionId:"practice:f2l",tags:[draw.caseId]}));
     act(()=>history([...before,...practice.slice(0,3)]));
     expect(section().getByText(/Tiếp tục vòng F2L: còn 7 lượt/)).toBeTruthy();
     expect(section().getByText(/Mục tiêu Sub-15: còn 5 lượt/)).toBeTruthy();

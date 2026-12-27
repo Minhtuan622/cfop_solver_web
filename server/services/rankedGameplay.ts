@@ -18,6 +18,22 @@ const validScramble=(x:string)=>typeof x==="string"&&x.length<=255&&/^(?:[URFDLB
 const key=(roundId:number,accountId:number)=>roundId+":"+accountId;
 function validValues(x:Values){return Number.isSafeInteger(x.elapsedMs)&&x.elapsedMs>=250&&x.elapsedMs<=3_600_000&&Number.isSafeInteger(x.inspectionMs)&&x.inspectionMs>=0&&x.inspectionMs<=60_000&&["none","+2","DNF"].includes(x.penalty);}
 export function canonicalRankedPenalty(ms:number,penalty:Values["penalty"]):Values["penalty"]{return penalty==="DNF"||ms>17_000?"DNF":penalty==="+2"||ms>15_000?"+2":"none";}
+/** A persisted terminal marker must be one that the deadline planner could
+ * actually have issued. SQL timestamps have second precision, so a fractional
+ * opening/season boundary may legitimately be recorded in the preceding part
+ * of that second; the authoritative snapshot clock still must have reached it.
+ */
+function validVoidTime(voided:VoidRecord,prior:number,lastStartedAt:number|null,now:number,seasonEnd:number):boolean {
+ const at=voided.at;
+ if(!time(at)||at%1000!==0||at>now)return false;
+ if(voided.reason==="season-ended")return now>=seasonEnd&&at>=Math.floor(seasonEnd/1000)*1000;
+ if(voided.reason==="round-timeout")return lastStartedAt!==null&&at>=lastStartedAt+P.roundWindowMs&&at<seasonEnd;
+ if(voided.reason==="start-timeout"){
+  const deadline=prior+P.openWindowMs;
+  return deadline<seasonEnd&&now>=deadline&&at>=Math.floor(deadline/1000)*1000&&at<seasonEnd;
+ }
+ return false;
+}
 function valid(s:RankedPlaySnapshot){
  const {ticket:t,room:r,season,now,members,results,voided}=s, rounds=[...s.rounds].sort((a,b)=>a.sequence-b.sequence);
  const start=epoch(season.startsAt),end=epoch(season.endsAt);
@@ -39,8 +55,17 @@ function valid(s:RankedPlaySnapshot){
  }
  const count=(n:number)=>t.accountIds.filter(a=>stored.has(key(n,a))).length;
  const last=rounds.at(-1),active=last?.status==="active"?last:null;
- for(const x of rounds){const n=count(x.id);if(x.status==="active"&&n===2||x.status==="finished"&&n!==2&&!(x===last&&voided?.roundId===x.id)||n===2&&x.completedAt!==null&&(epoch(x.completedAt)>=end||epoch(x.completedAt)>=epoch(x.startedAt)+P.roundWindowMs))return null;}
- if(voided){if(r.status!=="finished"||active||t.finalizedAt!==null||!time(voided.at)||voided.at<prior||voided.at>now||voided.sequence!==r.currentRound||!["start-timeout","round-timeout","season-ended"].includes(voided.reason)||voided.roundId!==null&&(last?.id!==voided.roundId||count(voided.roundId)===2||epoch(last.completedAt)!==voided.at)||voided.roundId===null&&(rounds.length===3||last&&count(last.id)!==2)||voided.reason==="round-timeout"&&voided.roundId===null||voided.reason==="start-timeout"&&voided.roundId!==null)return null;}
+ for(const x of rounds){
+  const n=count(x.id);
+  if(x.status==="active"&&n===2||x.status==="finished"&&n!==2&&!(x===last&&voided?.roundId===x.id))return null;
+  if(n===2){
+   // Two results and closure are one atomic commit. Delayed closure is
+   // corrupt evidence, not a repair-by-guessing instruction.
+   const latest=Math.max(...t.accountIds.map(a=>epoch(stored.get(key(x.id,a))!.submittedAt)));
+   if(x.completedAt===null||epoch(x.completedAt)!==latest||latest>=end||latest>=epoch(x.startedAt)+P.roundWindowMs)return null;
+  }
+ }
+ if(voided){if(r.status!=="finished"||active||t.finalizedAt!==null||voided.at<prior||!validVoidTime(voided,prior,last?epoch(last.startedAt):null,now,end)||voided.sequence!==r.currentRound||voided.roundId!==null&&(last?.id!==voided.roundId||count(voided.roundId)===2||epoch(last.completedAt)!==voided.at)||voided.roundId===null&&(rounds.length===3||last&&count(last.id)!==2)||voided.reason==="round-timeout"&&voided.roundId===null||voided.reason==="start-timeout"&&voided.roundId!==null)return null;}
  else if(r.status==="finished"){if(rounds.length!==3||active||results.length!==6||(t.finalizedAt!==null&&(!time(epoch(t.finalizedAt))||epoch(t.finalizedAt)<prior||epoch(t.finalizedAt)>=end||epoch(t.finalizedAt)>now)))return null;}
  else if(t.finalizedAt!==null||(r.currentRound===0?r.status!=="waiting":r.status!=="active")||rounds.length===3&&!active)return null;
  return {t,r,rounds,stored,count,last,active,end,now,sqlNow:Math.floor(now/1000)*1000,deadline:active?epoch(active.startedAt)+P.roundWindowMs:prior+P.openWindowMs};

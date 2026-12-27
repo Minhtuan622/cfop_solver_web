@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { enginePrediction, scoreBlindPrediction, unavailablePrediction } from "./benchmarkPrediction";
+import { benchmarkTimelineValid, enginePrediction, scoreBlindPrediction, unavailablePrediction } from "./benchmarkPrediction";
 import type { ReconstructedMove, VideoLabel } from "./reconstruction";
 import { invertAlgorithm } from "@/lib/fastCube";
 
@@ -66,4 +66,20 @@ describe("blind benchmark", () => {
     const result = enginePrediction("known", { moves: timed(["D'", "L'", "x"]), lostFrames: 0 }, { scramble: label.scramble, inspection: label.inspection });
     expect(result).toMatchObject({ scramble: "R U", inspection: "z2", benchmark: { mode: "known", frame: "wca", status: "complete" } });
   });
+});
+
+it("rejects impossible benchmark chronology without inventing timing tolerance", () => {
+  const clip = { file: "synthetic.webm", width: 320, height: 180, fps: 30, durationMs: 1000 };
+  const moves = timed(["D'", "L'", "x"]);
+  expect(benchmarkTimelineValid(moves, clip)).toBe(true);
+  const overlapping = moves.map((m, i) => i === 1 ? { ...m, startMs: 200 } : m);
+  expect(benchmarkTimelineValid(overlapping, clip)).toBe(false);
+  const reversed = [{ ...moves[0], startMs: 700, endMs: 800 }, moves[1], moves[2]];
+  expect(benchmarkTimelineValid(reversed, clip)).toBe(false);
+  const result = enginePrediction("blind", { moves: overlapping, scramble: "x' L D", lostFrames: 0 });
+  expect(scoreBlindPrediction(result, { ...label, video: clip }, 0.6).score).toMatchObject({ accuracy: 0, exact: false, solves: false, timingErrorsMs: [] });
+  expect(benchmarkTimelineValid([{ ...moves[0], startMs: 0, endMs: 0 }, { ...moves[1], startMs: 0, endMs: 0 }], clip)).toBe(true);
+  expect(benchmarkTimelineValid([{ ...moves[0], startMs: 2000, endMs: 2033 }], { ...clip, durationMs: 2017 })).toBe(true);
+  expect(benchmarkTimelineValid([{ ...moves[0], startMs: 2000, endMs: 2035 }], { ...clip, durationMs: 2017 })).toBe(false);
+  expect(benchmarkTimelineValid([{ ...moves[0], startMs: 2000, endMs: 2035 }])).toBe(true);
 });

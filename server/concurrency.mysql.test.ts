@@ -4,7 +4,7 @@ import { drizzle } from "drizzle-orm/mysql2";
 import { migrate } from "drizzle-orm/mysql2/migrator";
 import mysql from "mysql2/promise";
 import { beforeAll, describe, expect, it } from "vitest";
-import { cfopAccounts, cfopGroups, cfopCompetitionRounds } from "../drizzle/schema";
+import { cfopAccounts, cfopGroups, cfopCompetitionRounds, cfopWcaCompetitionLinks } from "../drizzle/schema";
 import type { CompAttempt, CompAttempts } from "../shared/groupComp";
 import * as db from "./db";
 
@@ -141,4 +141,75 @@ describe.skipIf(!url)("ghi đồng thời trên MySQL", () => {
     await handle.update(cfopCompetitionRooms).set({ status: "active" }).where(eq(cfopCompetitionRooms.id, id));
     await expect(db.joinCompetitionRoom(id, accounts[3]!, "player", 1)).resolves.toBe("started");
   });
+
+  it("checks both sides of a WCA suggestion against their live identity and preserves a relinked copy", async () => {
+    const handle = await db.requireDb();
+    const [viewer, peer] = accounts;
+    // Synthetic IDs derived from fixture accounts; no WCA request is made.
+    const fakeId = (accountId: number, prefix: string) => prefix + String(accountId).padStart(6, "0").slice(-6);
+    const oldId = fakeId(viewer!, "TEST");
+    const newId = fakeId(viewer!, "MOCK");
+    const peerId = fakeId(peer!, "TEST");
+    const contest = { competitionId: `fixture-${run}`, name: "Local fixture", startDate: "2026-12-01" };
+    const setIdentity = (id: number, wcaId: string | null) =>
+      handle.update(cfopAccounts).set({ wcaId }).where(eq(cfopAccounts.id, id));
+    await setIdentity(viewer!, oldId);
+    await setIdentity(peer!, peerId);
+    await db.saveWcaCompetitionLinks(viewer!, oldId, [contest], 100);
+    await db.saveWcaCompetitionLinks(peer!, peerId, [contest], 100);
+    expect((await db.sharedCompetitionCandidates(viewer!)).get(peer!)).toEqual([contest]);
+
+    // Simulate a pre-existing stale snapshot after a relink or before unlink
+    // cleanup. The old record must be ignored from either direction.
+    await setIdentity(viewer!, newId);
+    expect((await db.sharedCompetitionCandidates(viewer!)).size).toBe(0);
+    expect((await db.sharedCompetitionCandidates(peer!)).has(viewer!)).toBe(false);
+    // Late result for the old ID must not overwrite or recreate the copy.
+    await db.saveWcaCompetitionLinks(viewer!, oldId, [{ ...contest, name: "Stale response" }], 200);
+    expect(await db.findWcaCompetitionSync(viewer!)).toMatchObject({ wcaId: oldId, syncedAt: 100 });
+    await db.clearWcaCompetitionLinks(viewer!);
+    expect(await db.findWcaCompetitionSync(viewer!)).toBeNull();
+
+    await db.saveWcaCompetitionLinks(viewer!, newId, [contest], 300);
+    // Cleanup from an earlier unlink arrives after the new link's sync.
+    await db.clearWcaCompetitionLinks(viewer!);
+    expect(await db.findWcaCompetitionSync(viewer!)).toMatchObject({ wcaId: newId, syncedAt: 300 });
+    expect((await db.sharedCompetitionCandidates(viewer!)).get(peer!)).toEqual([contest]);
+
+    await setIdentity(viewer!, null);
+    await db.clearWcaCompetitionLinks(viewer!);
+    await db.saveWcaCompetitionLinks(viewer!, newId, [contest], 400);
+    expect(await db.findWcaCompetitionSync(viewer!)).toBeNull();
+    expect(await handle.select().from(cfopWcaCompetitionLinks).where(eq(cfopWcaCompetitionLinks.accountId, viewer!))).toEqual([]);
+    expect((await db.sharedCompetitionCandidates(viewer!)).size).toBe(0);
+  });
+
+  it("never repopulates a WCA snapshot when an unlink holds the account row", async () => {
+    const handle = await db.requireDb();
+    const id = accounts[2]!;
+    const wcaId = "TEST" + String(id).padStart(6, "0").slice(-6);
+    const contest = { competitionId: `unlink-${run}`, name: "Local fixture", startDate: "2026-12-01" };
+    await handle.update(cfopAccounts).set({ wcaId }).where(eq(cfopAccounts.id, id));
+    await db.saveWcaCompetitionLinks(id, wcaId, [contest], 100);
+    let release!: () => void;
+    let locked!: () => void;
+    const gate = new Promise<void>(resolve => { release = resolve; });
+    const ready = new Promise<void>(resolve => { locked = resolve; });
+    const unlink = handle.transaction(async tx => {
+      await tx.update(cfopAccounts).set({ wcaId: null }).where(eq(cfopAccounts.id, id));
+      locked();
+      await gate;
+    });
+    // Ensure any unexpected DB error also releases the waiting test.
+    await Promise.race([ready, unlink]);
+    const staleSave = db.saveWcaCompetitionLinks(id, wcaId, [{ ...contest, name: "Stale response" }], 200);
+    release();
+    await Promise.all([unlink, staleSave]);
+    // Once the unlink commits, no delayed save can alter its old sync row.
+    expect(await db.findWcaCompetitionSync(id)).toMatchObject({ wcaId, syncedAt: 100 });
+    await db.clearWcaCompetitionLinks(id);
+    expect(await db.findWcaCompetitionSync(id)).toBeNull();
+    expect(await handle.select().from(cfopWcaCompetitionLinks).where(eq(cfopWcaCompetitionLinks.accountId, id))).toEqual([]);
+  });
+
 });

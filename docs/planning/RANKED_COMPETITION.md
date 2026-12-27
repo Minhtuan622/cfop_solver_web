@@ -52,7 +52,8 @@ export router, không gắn vào `competition.submit` hoặc bảng xếp hạng
    là hòa. Cả sáu kết quả DNF: không tính điểm. Bộ này khác với phòng thường
    Best of 3; không suy ra kết quả từ single nhanh nhất.
 3. Không tính trận thiếu lượt, đóng sớm, người chơi/round sai, nộp trễ sau
-   thời điểm round đóng, số âm/không nguyên, hard floor, penalty thấp hơn
+   thời điểm round đóng, mốc đóng không bằng mốc nộp muộn nhất của hai
+   kết quả (D5 ghi cùng giao dịch), số âm/không nguyên, hard floor, penalty thấp hơn
    quy định inspection hiện có (>15s ít nhất +2, >17s phải DNF). Tái kiểm cờ
    từ mốc thời gian server; thời gian khai báo vượt thời gian quan sát +1s
    (timestamp MySQL hiện có độ chính xác đến giây) giữ lại để xét.
@@ -74,7 +75,8 @@ export router, không gắn vào `competition.submit` hoặc bảng xếp hạng
    đối xứng để tổng Elo không đổi. Không có sàn/bonus thắng streak bí mật.
    Đây là chỉ số kết quả đấu, không đo tuyệt đối năng lực giải Rubik.
 6. Chặn farm cặp: đề xuất tối đa 3 trận được tính rating của cùng cặp tài khoản
-   (không phân biệt thứ tự) trong ngày UTC mà lượt cuối diễn ra. Trận vượt hạn
+   (không phân biệt thứ tự) trong ngày UTC của lần nộp kết quả cuối cùng
+   (phải trùng mốc đóng lượt), không phải ngày xét duyệt. Trận vượt hạn
    vẫn có kết quả nhưng không cộng/trừ Elo, không phải cáo buộc gian lận.
    Hạn này cần thử trên cộng đồng nhỏ; không đủ ngăn tài khoản phụ, cố tình thua,
    hoặc thông đồng. Cần cooldown/đối thủ đa dạng, kiểm tra hành vi, quyền từ chối

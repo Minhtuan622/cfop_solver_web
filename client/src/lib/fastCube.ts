@@ -10,10 +10,14 @@ export function fastMovePermutation(move: string): readonly number[] | undefined
 
 export function parseFastMoves(text: string): string[] {
   return text.replace(/[(),]/g, " ").split(/\s+/).filter(Boolean).map((raw) => {
-    const normalized = raw.replace(/^([URFDLB])w/, (_, face: string) => face.toLowerCase());
-    if (normalized.endsWith("3'")) return normalized.slice(0, -2) + "'";
-    if (normalized.endsWith("3")) return normalized.slice(0, -1) + "'";
-    return normalized;
+    const normalized = raw.replace(/[’′]/g, "'").replace(/^([URFDLB])w/, (_, face: string) => face.toLowerCase());
+    // Numbered aliases are signed quarter-turn counts, not just suffix
+    // substitutions. 3' is three reverse quarters = one forward quarter.
+    const numbered = /^([URFDLBurfdlbMESxyz])([123])('?)$/.exec(normalized);
+    if (!numbered) return normalized;
+    const [, base, count, prime] = numbered;
+    const turns = (4 + (prime ? -Number(count) : Number(count))) % 4;
+    return base + (turns === 2 ? "2" : turns === 3 ? "'" : "");
   });
 }
 

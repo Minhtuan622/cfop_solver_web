@@ -18,6 +18,14 @@ const PHASE_CASE: Record<CoachDrillPhase, RegExp> = {
   pll: /^PLL-(?:Aa|Ab|[EFHYTVZ]|Ga|Gb|Gc|Gd|Ja|Jb|Na|Nb|Ra|Rb|Ua|Ub)$/,
 };
 
+// The exact same default catalog that Timer uses to draw practice scrambles.
+// Index once so the bounded local history scan need not search every case.
+const PHASE_CATALOG = {
+  f2l: new Map(F2L_4WAY_CASES.map(item => [item.id, item])),
+  oll: new Map(OLL_CASES.map(item => [item.id, item])),
+  pll: new Map(PLL_CASES.map(item => [item.id, item])),
+};
+
 export type CoachDrillCycle = {
   phase: CoachDrillPhase;
   startedAt: number;
@@ -61,10 +69,12 @@ function timedPractice(entries: readonly SolveHistoryEntry[], sessions: readonly
     if (!recordedTimerEntry(entry) || !isPracticeSessionId(entry.sessionId, practice) || !Array.isArray(entry.tags)) continue;
     const metadata = entry.sessionId ? knownSession.get(entry.sessionId) : undefined;
     if (metadata && (metadata.kind !== "practice" || metadata.eventId !== "333")) continue;
-    // A practice session AND its actual case tag are needed. A manually tagged
-    // normal solve is not drill evidence; ambiguous multiple case tags are excluded.
+    // A practice session, a unique case tag AND the generated scramble are
+    // required. Retagging an unrelated practice solve cannot unlock remeasure.
     const caseTags = entry.tags.filter(isCoachCaseTag);
-    if (caseTags.length !== 1 || !PHASE_CASE[cycle.phase].test(caseTags[0]) || (exact !== undefined && (caseTags[0] !== exact.id || !matchesGeneratedPracticeScramble(entry.input, exact.algorithm)))) continue;
+    if (caseTags.length !== 1 || !PHASE_CASE[cycle.phase].test(caseTags[0]) || (exact !== undefined && caseTags[0] !== exact.id)) continue;
+    const catalogCase = PHASE_CATALOG[cycle.phase].get(caseTags[0]);
+    if (!catalogCase || !matchesGeneratedPracticeScramble(entry.input, catalogCase.algorithm)) continue;
     seen.add(entry.id);
     attempts += 1;
     if (coachEffectiveTime(entry) !== null) valid += 1;
@@ -77,8 +87,7 @@ function timedPractice(entries: readonly SolveHistoryEntry[], sessions: readonly
  * Not a claim that the player solved the case correctly in the physical cube. */
 export function countCoachExactCasePractice(entries: readonly SolveHistoryEntry[], sessions: readonly SolveSession[], phase: CoachDrillPhase, id: string, now: number) {
   if (!PHASE_CASE[phase].test(id)) return { attempts: 0, valid: 0 };
-  const cases = phase === "f2l" ? F2L_4WAY_CASES : phase === "oll" ? OLL_CASES : PLL_CASES;
-  const exact = cases.find(item => item.id === id);
+  const exact = PHASE_CATALOG[phase].get(id);
   if (!exact) return { attempts: 0, valid: 0 };
   return timedPractice(entries, sessions, { phase, startedAt: now - BASELINE_MS, remeasureAt: null }, now, exact);
 }

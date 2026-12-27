@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { SolveHistoryEntry, SplitPhase } from "@/lib/solveHistory";
 import type { SolveSession } from "@/lib/solveSessions";
+import { F2L_4WAY_CASES, OLL_CASES, PLL_CASES } from "@/features/cfop/lib/cfopCatalogData";
+import { drawPractice } from "@/features/timer/lib/practiceScrambles";
 import { buildCoachDrillProgress, parseCoachDrillCycle, type CoachDrillCycle } from "./coachDrillCycle";
 
 const START = Date.UTC(2026, 11, 27);
@@ -14,7 +16,8 @@ function solve(overrides: Partial<SolveHistoryEntry> = {}): SolveHistoryEntry {
   return { id: `solve-${++id}`, createdAt: START + 1_000, elapsedMs: 10_000, inspectionMs: 0, penalty: "none",
     input: "R U", inputKind: "scramble", moves: 0, solution: "", note: "", tags: [], phaseSplits: [], eventId: "333", source: "manual", ...overrides };
 }
-const practice = (overrides: Partial<SolveHistoryEntry> = {}) => solve({ sessionId: "practice:drill", tags: ["F2L-01"], ...overrides });
+const f2lDraw = drawPractice("f2l", F2L_4WAY_CASES, { exactId: "F2L-01", random: () => 0 });
+const practice = (overrides: Partial<SolveHistoryEntry> = {}) => solve({ sessionId: "practice:drill", input: f2lDraw.scramble, tags: [f2lDraw.caseId], ...overrides });
 const manyPractice = (count: number) => Array.from({ length: count }, () => practice());
 const cycle: CoachDrillCycle = { phase: "f2l", startedAt: START, remeasureAt: null };
 const measuring: CoachDrillCycle = { ...cycle, remeasureAt: START + 10_000 };
@@ -44,9 +47,24 @@ describe("recorded Coach drills", () => {
       practice({ eventId: "333oh" }), practice({ tags: ["OLL-01"] }), practice({ tags: ["F2L-99"] }),
       practice({ tags: ["F2L-01", "PLL-Aa"] }), practice({ tags: [] }), practice({ sessionId: normalSession.id }),
       practice({ sessionId: undefined }), practice({ source: "video" }), practice({ source: undefined }),
-      practice({ elapsedMs: 0 }), practice({ elapsedMs: NaN }), practice({ input: "" }), practice({ inputKind: "state" }),
+      practice({ elapsedMs: 0 }), practice({ elapsedMs: NaN }), practice({ input: "" }), practice({ inputKind: "state" }), practice({ input: "R U" }), practice({ tags: ["F2L-02"] }),
     ], [oldSession, normalSession], cycle, NOW);
     expect(result).toMatchObject({ practiceAttempts: 4, practiceValid: 3, afterValid: 0 });
+  });
+
+  it("requires generated case evidence for every phase; ten unrelated retagged practice solves cannot unlock remeasurement", () => {
+    for (const [phase, cases] of [["f2l", F2L_4WAY_CASES], ["oll", OLL_CASES], ["pll", PLL_CASES]] as const) {
+      const active = { ...measuring, phase };
+      const draw = drawPractice(phase, cases, { random: () => 0.6 });
+      const forged = Array.from({length: 10}, () => practice({ input: "R U", tags: [draw.caseId] }));
+      const post = solve({ createdAt: START + 30_000 });
+      expect(buildCoachDrillProgress([...forged, post], [], active, NOW)).toMatchObject({ practiceAttempts: 0, practiceValid: 0, afterValid: 0 });
+      const real = Array.from({length: 10}, (_, index) => {
+        const generated = drawPractice(phase, cases, { random: () => (index % 4) / 4 });
+        return practice({ input: generated.scramble, tags: [generated.caseId] });
+      });
+      expect(buildCoachDrillProgress([...real, post], [], active, NOW)).toMatchObject({ practiceAttempts: 10, practiceValid: 10, afterValid: 1 });
+    }
   });
 
   it("does not count full solves from before the explicit remeasurement checkpoint or remeasurement if drill evidence is insufficient", () => {

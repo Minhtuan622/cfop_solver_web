@@ -38,6 +38,12 @@ describe("scrambledState", () => {
     expect([18, 21, 24].map(i => state[i]).join("")).not.toBe("FFF");
   });
 
+  it("giữ đúng hướng xoay của ký hiệu 3' trong scramble WCA", () => {
+    expect(scrambledState("R3'")).toBe(scrambledState("R"));
+    expect(scrambledState("R3'")).not.toBe(scrambledState("R'"));
+    expect(scrambledState("R2’ U′")).toBe(scrambledState("R2 U'"));
+  });
+
   it("giữ tâm ở vị trí gốc và khớp scramble rỗng", () => {
     expect(scrambledState("")).toBe(SOLVED_FAST_STATE);
     const state = scrambledState("R U R' F2 D L'");

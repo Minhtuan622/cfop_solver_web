@@ -188,3 +188,5 @@ Thử với nhóm nhỏ người chơi thật: tỷ lệ người mới hoàn th
   lịch sử chi tiết hoặc tự tuyên bố mức cải thiện nhân quả.
 
 **Bằng chứng luyện đúng case:** số lượt 7 ngày của case cụ thể yêu cầu phiên luyện, đúng tag duy nhất và đề trộn trùng chuỗi nghịch đảo công thức catalog cộng một AUF như Timer sinh; sửa tag của case khác không được tính. Không khẳng định kỹ thuật vật lý hay nguyên nhân cải thiện.
+
+Vòng luyện F2L/OLL/PLL cũng dùng cùng điều kiện đối chiếu đề trộn + tag như số liệu case cụ thể; chỉ 10 lượt thực tế khớp catalog và có thời gian hợp lệ mới mở bước đo lại. Không đếm lượt luyện bị đổi tag/mất đề trộn; không sửa hoặc xóa lịch sử cũ.

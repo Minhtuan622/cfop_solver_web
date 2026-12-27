@@ -171,6 +171,9 @@ pnpm video:bench --labels tmp/video-synthetic --predictions tmp/video-prediction
   `reconstruction-error` nghĩa là bước mở/giải mã/tua/chạy engine lỗi; `no-cube` / `no-solved-end` / `no-moves`
   là engine đã chạy nhưng không tạo được bản dựng. `cancelled/not-processed` là lượt chưa xử lý. Xem
   `report.unavailable`, `report.missing` và `report.validation.coverage` để giữ tất cả lượt thất bại trong mẫu.
+- `invalid-prediction-timeline`: move đảo thứ tự, chồng thời gian hoặc vượt điểm cuối clip đều chấm 0 trong cả known/blind.
+  Chấp nhận mốc chạm nhau hoặc tại một thời điểm; không coi đó là bằng chứng thời lượng vật lý. Điểm cuối chỉ nới đến
+  giới hạn lấy mẫu của decoder (số frame làm tròn chia fps, làm tròn lên mili giây).
 - Smoke E2E `video-ingestion.spec.ts` dùng đúng WebM VP9 tổng hợp 320×180, 30fps, 466 frame đã có trong repo,
   metadata từ ffprobe có hash byte cố định. Test thường kiểm hash/metadata/nhãn. Smoke decoder chạy **opt-in**
   vì chưa đo thời gian trên Chromium CI; không chạy trong gate phát hành thông thường. Trên máy có Chromium Playwright

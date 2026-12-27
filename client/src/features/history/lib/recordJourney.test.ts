@@ -17,7 +17,7 @@ describe("hành trình kỷ lục", () => {
     expect(journey.single.map(step => step.value)).toEqual([15000, 14000, 13000, 12000, 11000]);
     expect(journey.single.map(step => step.gain)).toEqual([null, 1000, 1000, 1000, 1000]);
     // ao5 đầu: 15,14,16,13,15 -> 14.667; sau đó 14,16,13,15,12 -> 14; 16,13,15,12,20 -> 14.667 (không phá); 13,15,12,20,11 -> 13.333
-    expect(journey.ao5.map(step => step.value)).toEqual([14667, 14000, 13333]);
+    expect(journey.ao5.map(step => step.value)).toEqual([14670, 14000, 13330]);
   });
 
   it("DNF tính là lượt chậm nhất, hai DNF thì ao5 là DNF", () => {
@@ -26,6 +26,40 @@ describe("hành trình kỷ lục", () => {
     const journey = recordJourney(entries)!;
     expect(journey.single[0].value).toBe(10000);
     expect(journey.ao5.map(step => step.value)).toEqual([13000]);
+  });
+
+  it("does not create phantom records from sub-centisecond differences; +2 and Ao5 match WCA", () => {
+    next = 0;
+    const entries = [
+      solve(10009), solve(8008, { penalty: "+2" }), solve(10007), solve(10006),
+      solve(10005), solve(10004), solve(9999),
+    ];
+    const journey = recordJourney(entries)!;
+    expect(journey.single.map(step => step.value)).toEqual([10000, 9990]);
+    expect(journey.single.map(step => step.gain)).toEqual([null, 10]);
+    expect(journey.ao5.map(step => step.value)).toEqual([10000]);
+  });
+
+  it("counts inspection DNF in Ao5 windows but excludes corrupt, future and tombstoned observations", () => {
+    next = 0;
+    const first = solve(12009);
+    const removed = solve(1000);
+    const entries = [
+      first, { ...first },
+      removed, { ...removed, deletedAt: 0 },
+      solve(0), solve(1), solve(-1), solve(Number.NaN),
+      solve(1000, { createdAt: 99_999_999 }),
+      solve(12009), solve(12009), solve(12009), solve(0, { penalty: "DNF" }),
+      solve(0, { penalty: "DNF" }),
+    ];
+    const journey = recordJourney(entries, 5_000_000)!;
+    expect(journey.single.map(step => step.value)).toEqual([12000]);
+    expect(journey.ao5.map(step => step.value)).toEqual([12000]);
+  });
+
+  it("does not interpret legacy FMC or multi-blind records missing modern metadata as time records", () => {
+    expect(recordJourney([solve(10_000, { eventId: "333fm" })])).toBeNull();
+    expect(recordJourney([solve(10_000, { eventId: "333mbf" })])).toBeNull();
   });
 
   it("không tính khi lẫn nhiều loại Rubik", () => {
