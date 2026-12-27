@@ -477,6 +477,13 @@
       "when": 1798279326490,
       "tag": "0067_recompute_personal_bests",
       "breakpoints": true
+    },
+    {
+      "idx": 68,
+      "version": "5",
+      "when": 1798335718835,
+      "tag": "0068_cubing_award_pyraminx_2026",
+      "breakpoints": true
     }
   ]
 }
