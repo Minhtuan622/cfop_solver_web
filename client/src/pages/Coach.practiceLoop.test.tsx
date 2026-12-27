@@ -70,8 +70,11 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.restoreAllMocks(); window.history.replaceState(null, "", "/"); });
 
 async function complete(expected: number, splits = false) {
+  // The mock completion reports 8s/10s; advance the fake clock by the
+  // same elapsed duration and start strictly after any checkpoint.
+  now += 1;
   fireEvent.click(await screen.findByTestId("loop-start"));
-  now += 1_000;
+  now += splits ? 8_000 : 10_000;
   const stop = await screen.findByTestId("loop-stop");
   expect(stop).toHaveAttribute("data-splits", String(splits));
   fireEvent.click(stop);

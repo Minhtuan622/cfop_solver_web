@@ -58,6 +58,6 @@ export function buildCrossCycleProgress(
   return {
     practiceAttempts: timed.length,
     practiceValid: correct,
-    ...measureCoachPhaseRemeasurement(entries, sessions, "Cross", valid.startedAt, valid.remeasureAt, correct >= COACH_DRILL_COUNT, now, true),
+    ...measureCoachPhaseRemeasurement(entries, sessions, "Cross", valid.startedAt, valid.remeasureAt, correct >= COACH_DRILL_COUNT, now),
   };
 }

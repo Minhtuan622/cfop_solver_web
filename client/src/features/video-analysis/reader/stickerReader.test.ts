@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { SOLVED_FAST_STATE, stateFromScramble } from "@/lib/fastCube";
 import { ColorPalette } from "./colorPalette";
-import { faceletCenter, fitCubePose, projectPoint, type CubePose } from "./cubePose";
-import type { FrameImage } from "./cubeLocator";
+import { faceletCenter, fitCubePose, isSkin, projectPoint, type CubePose } from "./cubePose";
+import { darkMask, type FrameImage } from "./cubeLocator";
 import type { Point } from "./homography";
 import { sampleVisibleStickers, type Rgb } from "./stickerReader";
 import { clusterColors, uniformFaceClusters } from "../engine/colorClusters";
@@ -100,5 +100,91 @@ describe("projected local sticker sampling", () => {
 
     const outside = sampleVisibleStickers(solvedFrame, { ...pose, u0: -400 });
     expect(outside.every(sample => sample.occluded)).toBe(true);
+  });
+});
+
+
+/** Simple reference for the final fit score. Deliberately rebuild each world
+ * point, rotate it independently, and calculate the 3×3 averages directly
+ * instead of using the production caches/integral images. */
+function referenceFitScore(frame: FrameImage, pose: CubePose): number {
+  const dark = darkMask(frame);
+  const skin = Uint8Array.from(dark, (_, pixel) =>
+    Number(isSkin([frame.data[pixel * 4], frame.data[pixel * 4 + 1], frame.data[pixel * 4 + 2]])));
+
+  function projected(x: number, y: number, z: number): Point {
+    const yawX = Math.cos(pose.yaw) * x + Math.sin(pose.yaw) * z;
+    const yawZ = -Math.sin(pose.yaw) * x + Math.cos(pose.yaw) * z;
+    const pitchY = Math.cos(pose.pitch) * y - Math.sin(pose.pitch) * yawZ;
+    const pitchZ = Math.sin(pose.pitch) * y + Math.cos(pose.pitch) * yawZ;
+    const imageX = Math.cos(pose.roll) * yawX - Math.sin(pose.roll) * pitchY;
+    const imageY = Math.sin(pose.roll) * yawX + Math.cos(pose.roll) * pitchY;
+    const scale = pose.focal / Math.max(0.5, pose.depth - pitchZ);
+    return { x: pose.u0 + scale * imageX, y: pose.v0 - scale * imageY };
+  }
+
+  function sample(mask: Uint8Array, point: Point): number {
+    const { width, height } = frame;
+    const x = Math.min(width - 1.001, Math.max(0, point.x));
+    const y = Math.min(height - 1.001, Math.max(0, point.y));
+    const ix = Math.floor(x), iy = Math.floor(y);
+    const tx = x - ix, ty = y - iy;
+    function mean(cx: number, cy: number): number {
+      let sum = 0, count = 0;
+      for (let py = Math.max(0, cy - 1); py <= Math.min(height - 1, cy + 1); py++)
+        for (let px = Math.max(0, cx - 1); px <= Math.min(width - 1, cx + 1); px++) {
+          sum += mask[py * width + px];
+          count++;
+        }
+      // Production blur maps store each local average as Float32.
+      return Math.fround(sum / count);
+    }
+    const top = mean(ix, iy) * (1 - tx) + mean(ix + 1, iy) * tx;
+    const bottom = mean(ix, iy + 1) * (1 - tx) + mean(ix + 1, iy + 1) * tx;
+    return top * (1 - ty) + bottom * ty;
+  }
+
+  let darkLines = 0, lineWeight = 0, darkCentres = 0, centreWeight = 0;
+  for (const { origin, a, b } of FACES) {
+    const at = (u: number, v: number) => projected(...origin.map((o, i) => o + a[i] * u + b[i] * v) as [number, number, number]);
+    for (let grid = 0; grid <= 3; grid++)
+      for (let step = 0; step < 12; step++) {
+        const t = (step + 0.5) / 12;
+        for (const point of [at(t, grid / 3), at(grid / 3, t)]) {
+          const visible = 1 - sample(skin, point);
+          darkLines += visible * sample(dark, point);
+          lineWeight += visible;
+        }
+      }
+    for (let row = 0; row < 3; row++)
+      for (let col = 0; col < 3; col++) {
+        const point = at((col + 0.5) / 3, (row + 0.5) / 3);
+        const visible = 1 - sample(skin, point);
+        darkCentres += visible * sample(dark, point);
+        centreWeight += visible;
+      }
+  }
+  return darkLines / lineWeight - 0.8 * (centreWeight ? darkCentres / centreWeight : 0);
+}
+
+describe("geometry score reference", () => {
+  it.each([
+    { yaw: -37, pitch: 31, depth: 8.6, roll: -4, light: [0.76, 0.88, 0.96], state: SOLVED_FAST_STATE, cover: -1 },
+    { yaw: -63, pitch: 22, depth: 9.2, roll: 8, light: [0.91, 0.75, 0.86], state: scrambled, cover: -1 },
+    { yaw: -49, pitch: 28, depth: 8.8, roll: 6, light: [0.85, 0.93, 0.79], state: scrambled, cover: 0 },
+  ])("matches independently sampled contrast for a varied projected frame", ({ yaw, pitch, depth, roll, light, state, cover }) => {
+    const pose = { ...poseOf(yaw, pitch, depth, roll), u0: 174, v0: 86 };
+    const frame = render(pose, state, light, cover);
+    for (const previous of [null, pose]) {
+      const fit = fitCubePose(frame, { previous, quick: true });
+      expect(fit).not.toBeNull();
+      expect(fit!.score).toBeCloseTo(referenceFitScore(frame, fit!.pose), 12);
+    }
+  });
+
+  it("does not assign a geometric score to a blank frame, even with an earlier pose", () => {
+    const blank = { width: 320, height: 180, data: new Uint8ClampedArray(320 * 180 * 4).fill(180) };
+    expect(fitCubePose(blank)).toBeNull();
+    expect(fitCubePose(blank, { previous: poseOf(-45, 30, 9), quick: true })).toBeNull();
   });
 });

@@ -165,7 +165,6 @@ export function measureCoachPhaseRemeasurement(
   remeasureAt: number | null,
   practiceReady: boolean,
   now: number,
-  excludeStraddling = false,
 ): Omit<CoachDrillProgress, "practiceAttempts" | "practiceValid"> {
   // A missing non-default session may be an older practice session whose
   // metadata is not synced. Require explicit normal 333 identity for this
@@ -177,7 +176,7 @@ export function measureCoachPhaseRemeasurement(
     for (const entry of coachFullSolveAttempts(entries, sessions, now, remeasureAt + 1)) {
       // Timer creation time is the saved result time; subtracting raw duration
       // conservatively excludes attempts that may have been running already.
-      if (!excludeStraddling || entry.createdAt - entry.elapsedMs > remeasureAt) yield entry;
+      if (entry.createdAt - entry.elapsedMs > remeasureAt) yield entry;
     }
   }
   const after = measure(afterEntries(), phase, normalSessions);

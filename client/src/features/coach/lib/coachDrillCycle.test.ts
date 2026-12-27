@@ -63,13 +63,29 @@ describe("recorded Coach drills", () => {
         const generated = drawPractice(phase, cases, { random: () => (index % 4) / 4 });
         return practice({ input: generated.scramble, tags: [generated.caseId] });
       });
-      expect(buildCoachDrillProgress([...real, post], [], active, NOW)).toMatchObject({ practiceAttempts: 10, practiceValid: 10, afterValid: 1 });
+      const straddling = solve({ createdAt: active.remeasureAt! + 1000 });
+      expect(buildCoachDrillProgress([...real, post, straddling], [], active, NOW)).toMatchObject({ practiceAttempts: 10, practiceValid: 10, afterValid: 1 });
     }
+  });
+
+  it("cannot use full solves that began before or exactly at the explicit remeasurement checkpoint", () => {
+    const before = Array.from({ length: 5 }, () => measured(START - DAY, 7000));
+    const straddling = Array.from({ length: 5 }, () => measured(START + 11000, 5000));
+    const exactBoundary = measured(measuring.remeasureAt! + 8000, 5000);
+    const finishedAfter = Array.from({ length: 5 }, () => measured(START + 30000, 5000));
+    const earlier = [...before, ...manyPractice(10), ...straddling, exactBoundary];
+    expect(buildCoachDrillProgress(earlier, [], measuring, NOW)).toMatchObject({
+      practiceValid: 10, beforeValid: 5, afterValid: 0, afterMeanMs: null, phaseComparison: null,
+    });
+    expect(buildCoachDrillProgress([...earlier, ...finishedAfter], [], measuring, NOW)).toMatchObject({
+      afterValid: 5, afterMeanMs: 8000,
+      phaseComparison: { method: "manual", beforeMs: 7000, afterMs: 5000, beforeCount: 5, afterCount: 5 },
+    });
   });
 
   it("does not count full solves from before the explicit remeasurement checkpoint or remeasurement if drill evidence is insufficient", () => {
     const beforeCheckpoint = solve({ createdAt: START + 2_000 });
-    const afterCheckpoint = solve({ createdAt: START + 11_000 });
+    const afterCheckpoint = solve({ createdAt: START + 30_000 });
     expect(buildCoachDrillProgress([...manyPractice(9), beforeCheckpoint, afterCheckpoint], [], measuring, NOW).afterValid).toBe(0);
     expect(buildCoachDrillProgress([...manyPractice(10), beforeCheckpoint, afterCheckpoint], [], cycle, NOW).afterValid).toBe(0);
     const progress = buildCoachDrillProgress([...manyPractice(10), beforeCheckpoint, afterCheckpoint,
@@ -99,16 +115,16 @@ describe("recorded Coach drills", () => {
     const result = buildCoachDrillProgress([
       ...basedOn(START - DAY), ...manyPractice(10),
       practice({ sessionId: mismatchedPractice.id }), practice({ sessionId: conflictingPractice.id }),
-      ...basedOn(START + 11_000),
+      ...basedOn(START + 30_000),
     ], sessions, measuring, NOW);
     expect(result).toMatchObject({ practiceValid: 10, beforeValid: 4, afterValid: 4, beforeMeanMs: null, afterMeanMs: null });
-    const knownFifth = solve({ createdAt: START + 12_000, sessionId: normalSession.id });
-    expect(buildCoachDrillProgress([...manyPractice(10), ...basedOn(START + 11_000), knownFifth], sessions, measuring, NOW)).toMatchObject({ afterValid: 5, afterMeanMs: 10_000 });
+    const knownFifth = solve({ createdAt: START + 31_000, sessionId: normalSession.id });
+    expect(buildCoachDrillProgress([...manyPractice(10), ...basedOn(START + 30_000), knownFifth], sessions, measuring, NOW)).toMatchObject({ afterValid: 5, afterMeanMs: 10_000 });
   });
 
   it("shows only adequate total means and compares phase times within the same measurement method", () => {
     const before = Array.from({ length: 5 }, () => measured(START - DAY, 7_000));
-    const after = Array.from({ length: 5 }, () => measured(START + 11_000, 5_000));
+    const after = Array.from({ length: 5 }, () => measured(START + 30_000, 5_000));
     const evidence = buildCoachDrillProgress([...before, ...manyPractice(10), ...after], [], measuring, NOW);
     expect(evidence).toMatchObject({
       practiceValid: 10, beforeValid: 5, afterValid: 5, beforeMeanMs: 10_000, afterMeanMs: 8_000,
@@ -124,7 +140,7 @@ describe("recorded Coach drills", () => {
 
   it("discards invalid phase evidence and old baseline records rather than claiming progress", () => {
     const old = Array.from({ length: 5 }, () => measured(START - 8 * DAY, 7_000));
-    const after = Array.from({ length: 5 }, () => measured(START + 11_000, 5_000, "manual", { phaseSplits: [] }));
+    const after = Array.from({ length: 5 }, () => measured(START + 30_000, 5_000, "manual", { phaseSplits: [] }));
     expect(buildCoachDrillProgress([...old, ...manyPractice(10), ...after], [], measuring, NOW)).toMatchObject({
       beforeValid: 0, beforeMeanMs: null, afterValid: 5, afterMeanMs: 8_000, phaseComparison: null,
     });
