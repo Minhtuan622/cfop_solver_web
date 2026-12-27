@@ -1,4 +1,5 @@
 import { json, type Express, type RequestHandler } from "express";
+import { rateLimit } from "express-rate-limit";
 import { z } from "zod";
 import { exportKeys, type ExportMeta } from "../../../shared/wcaExport";
 import { compactWcaExportTable, PACKED_PREFIX, readWcaExportSnapshot, upsertWcaExportRows } from "../../db/wcaExport";
@@ -24,12 +25,14 @@ export function registerWcaImportRoutes(app: Express, verifyToken = verifyWorkfl
     res.status(401).json({ message: "Không tìm thấy." });
   };
   const body = json({ limit: "4mb" });
+  // Một lần nhập gửi chừng một trăm lô, nên hạn mức này rộng cho workflow mà vẫn chặn gọi phá.
+  const limiter = rateLimit({ windowMs: 10 * 60_000, limit: 600, standardHeaders: true, legacyHeaders: false, message: { message: "Không tìm thấy." } });
 
-  app.get(WCA_IMPORT_PATH, authorize, async (_req, res) => {
+  app.get(WCA_IMPORT_PATH, limiter, authorize, async (_req, res) => {
     res.json({ meta: await readWcaExportSnapshot<ExportMeta>(exportKeys.meta) });
   });
 
-  app.post(WCA_IMPORT_PATH, authorize, body, async (req, res) => {
+  app.post(WCA_IMPORT_PATH, limiter, authorize, body, async (req, res) => {
     const input = rowsInput.safeParse(req.body);
     if (!input.success) return void res.status(400).json({ message: "Dữ liệu gửi lên quá lớn." });
     await upsertWcaExportRows(input.data.rows, input.data.exportDate, Date.now());
@@ -37,7 +40,7 @@ export function registerWcaImportRoutes(app: Express, verifyToken = verifyWorkfl
   });
 
   // Dòng meta ghi sau cùng: chỉ khi mọi lô đã vào thì lần nhập mới được tính là xong.
-  app.post(`${WCA_IMPORT_PATH}/finish`, authorize, body, async (req, res) => {
+  app.post(`${WCA_IMPORT_PATH}/finish`, limiter, authorize, body, async (req, res) => {
     const input = finishInput.safeParse(req.body);
     if (!input.success) return void res.status(400).json({ message: "Dữ liệu gửi lên quá lớn." });
     const previous = await readWcaExportSnapshot<ExportMeta>(exportKeys.meta);
