@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { algorithmKey, checkCfopAlgorithm, MAX_ALGORITHM_LENGTH, normalizeAlgorithmText } from "./cfopAlgorithmCheck";
 import { CFOP_CASES } from "./cfopCatalogData";
+import { applyFastMoves, invertAlgorithm, isSolvedAnyOrientation, SOLVED_FAST_STATE } from "@/lib/fastCube";
 
 const SUNE = "R U R' U R U2 R'";
 const ANTI_SUNE = "R U2 R' U' R U' R'";
@@ -67,6 +68,30 @@ describe("checkCfopAlgorithm", () => {
     expect(checkCfopAlgorithm(coll, `${coll} M2 U M U2 M' U M2`, "coll").ok).toBe(true);
     expect(checkCfopAlgorithm(coll, `${coll} M2 U M U2 M' U M2`, "ollcp").ok).toBe(true);
     expect(checkCfopAlgorithm(coll, `${coll} ${T_PERM}`, "coll")).toEqual({ ok: false, reason: "wrong" });
+  });
+
+  it("allows a physical last-layer AUF after the submitted PLL changes grip", () => {
+    const algorithm = CFOP_CASES.find(row => row.id === "PLL-F")!.algorithm;
+    const state = applyFastMoves(SOLVED_FAST_STATE, invertAlgorithm(algorithm));
+    for (const rotation of ["", "x", "x2", "x'", "z", "z'"]) {
+      for (const offset of ["U", "U2", "U'"]) {
+        const candidate = [algorithm, offset, rotation].filter(Boolean).join(" ");
+        const end = applyFastMoves(state, candidate);
+        // This is an independently replayed AUF about the original top
+        // color, in the physical hold left by the submitted algorithm.
+        const physicalCorrection = [invertAlgorithm(rotation), invertAlgorithm(offset), rotation].filter(Boolean).join(" ");
+        expect(isSolvedAnyOrientation(applyFastMoves(end, physicalCorrection)), candidate).toBe(true);
+        expect(checkCfopAlgorithm(algorithm, candidate, "pll").ok, candidate).toBe(true);
+      }
+    }
+    // A side-layer disturbance is not an AUF even if the cube is rotated.
+    expect(checkCfopAlgorithm(algorithm, algorithm + " R x", "pll")).toEqual({ ok: false, reason: "wrong" });
+  });
+
+  it("allows rotated COLL corner alignment without accepting a wrong permutation", () => {
+    const coll = "R' U' R U' R' U2 R";
+    expect(checkCfopAlgorithm(coll, coll + " U x", "coll").ok).toBe(true);
+    expect(checkCfopAlgorithm(coll, coll + " " + T_PERM + " x", "coll")).toEqual({ ok: false, reason: "wrong" });
   });
 
   it("PLL vẫn phải giải xong cả khối", () => {

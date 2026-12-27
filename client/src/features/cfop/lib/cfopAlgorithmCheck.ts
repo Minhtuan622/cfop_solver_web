@@ -94,8 +94,14 @@ export function checkCfopAlgorithm(defaultAlgorithm: string, userText: string, f
   const goal = algorithmGoalForFamily(family);
   const caseState = applyFastMoves(SOLVED_FAST_STATE, invertAlgorithm(defaultAlgorithm));
   for (const before of AUF) {
+    const submitted = applyFastMoves(caseState, `${before} ${normalized.algorithm}`);
+    // AUF adjusts the original last layer, not whichever face is written U
+    // after the user changes grip. A legal cube rotation preserves clockwise
+    // turn direction, so retain the suffix but use the current U-color face.
+    const topFace = ["U", "R", "F", "D", "L", "B"].find((_, index) => submitted[index * 9 + 4] === "U");
+    if (!topFace) continue;
     for (const after of AUF) {
-      const result = applyFastMoves(caseState, `${before} ${normalized.algorithm} ${after}`);
+      const result = after ? applyFastMoves(submitted, topFace + after.slice(1)) : submitted;
       if (meetsAlgorithmGoal(result, goal)) return normalized;
     }
   }

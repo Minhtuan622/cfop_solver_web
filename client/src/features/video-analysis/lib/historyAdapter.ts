@@ -3,6 +3,7 @@ import { MAX_RECORDED_MOVES, type SolveHistoryEntry } from "@/lib/solveHistory";
 import { deriveMarks, marksToSplits } from "@/features/timer/lib/solveMarks";
 import { toCenterFixedMoves } from "./frameConvert";
 import { BLOCKING_ISSUES, sessionIssues, type ManualSession } from "./manualSession";
+import { videoMetrics } from "./videoMetrics";
 
 export type VideoSolveDraft = Pick<
   SolveHistoryEntry,
@@ -16,20 +17,22 @@ export type VideoSolveDraft = Pick<
  */
 export function sessionToHistoryEntry(session: ManualSession): VideoSolveDraft | null {
   if (sessionIssues(session).some(issue => BLOCKING_ISSUES.has(issue))) return null;
+  const timing = videoMetrics(session);
+  if (timing.markedDurationMs === null) return null;
   const startMs = session.startMs!;
-  const elapsedMs = Math.round(session.endMs! - startMs);
+  const elapsedMs = Math.round(timing.markedDurationMs);
   const converted = toCenterFixedMoves(session.inspection, session.moves.map(item => item.move));
   if (!converted?.length || converted.length > MAX_RECORDED_MOVES) return null;
   const solution = converted.map(item => item.move);
   if (applyFastMoves(stateFromScramble(session.scramble), solution.join(" ")) !== SOLVED_FAST_STATE) return null;
 
-  let previous = 0;
-  const moveTimes = converted.map(({ source }) => {
-    const raw = Math.round(session.moves[source].endMs - startMs);
-    previous = Math.max(previous, Math.min(elapsedMs, Math.max(0, raw)));
-    return previous;
-  });
-  const marks = deriveMarks(session.scramble, solution);
+  // Preserve the user's valid marked total and solved notation, but do not
+  // turn contradictory source timestamps into measured CFOP evidence by
+  // clipping or forcing order. This matches the video metrics trust boundary.
+  const moveTimes = timing.timingValid
+    ? converted.map(({ source }) => Math.round(session.moves[source].endMs - startMs))
+    : undefined;
+  const marks = moveTimes ? deriveMarks(session.scramble, solution) : null;
   return {
     elapsedMs,
     inspectionMs: 0,
@@ -37,8 +40,8 @@ export function sessionToHistoryEntry(session: ManualSession): VideoSolveDraft |
     inputKind: "scramble",
     moves: solution.length,
     solution: solution.join(" "),
-    moveTimes,
-    phaseSplits: marks ? marksToSplits(marks, moveTimes) : [],
+    ...(moveTimes ? { moveTimes } : {}),
+    phaseSplits: marks && moveTimes ? marksToSplits(marks, moveTimes) : [],
     eventId: "333",
     source: "video",
   };

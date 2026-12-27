@@ -4,7 +4,10 @@ import { addSolveHistory, readSolveHistory } from "@/lib/solveHistory";
 import { analyzeSolve, identifySolveCases } from "@/features/timer/lib/solveAnalysis";
 import { deriveMarks } from "@/features/timer/lib/solveMarks";
 import { sessionToHistoryEntry } from "./historyAdapter";
-import { EMPTY_SESSION, type ManualSession } from "./manualSession";
+import { EMPTY_SESSION, manualSessionSchema, type ManualSession } from "./manualSession";
+import { videoMetrics } from "./videoMetrics";
+import { replayTimingValid } from "./replayCursor";
+import { phaseTrend } from "@/features/history/lib/phaseTrend";
 import { createRecordedLabel, type KitItem } from "./recordingKit";
 
 /** Phiên dựng từ một lượt trong bộ kịch bản: mỗi move cách nhau 300ms, bắt đầu ở 1s. */
@@ -58,13 +61,54 @@ describe("sessionToHistoryEntry", () => {
     expect(entry.moveTimes).toEqual([100, 400, 400, 600, 600, 800]);
   });
 
-  it("clamps times into the marked interval and keeps them in order", () => {
-    const session = sessionFromKit(ITEM);
-    const early = { ...session, startMs: 1500 };
-    const times = sessionToHistoryEntry(early)!.moveTimes!;
-    expect(times.every((time, index) => index === 0 || time >= times[index - 1])).toBe(true);
-    expect(Math.min(...times)).toBeGreaterThanOrEqual(0);
-    expect(Math.max(...times)).toBeLessThanOrEqual(early.endMs! - 1500);
+  it.each(["outside marks", "reversed order", "overlap", "start before mark"] as const)(
+    "keeps the supplied marked total and notation, but no false history timing for %s",
+    kind => {
+      const valid = sessionFromKit(ITEM);
+      const moves = valid.moves.map(move => ({ ...move }));
+      let startMs = valid.startMs!;
+      if (kind === "outside marks") startMs += 500;
+      if (kind === "reversed order") [moves[0].startMs, moves[0].endMs] = [moves[1].endMs + 50, moves[1].endMs + 50];
+      if (kind === "overlap") moves[1].startMs = moves[0].endMs - 100;
+      if (kind === "start before mark") moves[0].startMs = startMs - 100;
+      // Shared/imported JSON can pass individual interval schema validation
+      // while containing contradictory timing across the whole session.
+      const session = manualSessionSchema.parse({ ...valid, startMs, moves });
+      expect(videoMetrics(session).timingValid).toBe(false);
+      if (kind === "reversed order" || kind === "overlap") expect(replayTimingValid(session.moves)).toBe(false);
+      const expected = sessionToHistoryEntry(valid)!;
+      const draft = sessionToHistoryEntry(session)!;
+      expect(draft).toMatchObject({ source: "video", input: expected.input, solution: expected.solution,
+        moves: expected.moves, elapsedMs: Math.round(session.endMs! - startMs), phaseSplits: [] });
+      expect(draft.moveTimes).toBeUndefined();
+      addSolveHistory(draft);
+      const stored = readSolveHistory()[0]!;
+      expect(stored.moveTimes).toBeUndefined();
+      expect(phaseTrend([stored])).toEqual([]);
+    }
+  );
+
+  it("rejects a sub-millisecond imported total instead of saving a zero-ms solve", () => {
+    const valid = sessionFromKit(ITEM);
+    const session = manualSessionSchema.parse({ ...valid, endMs: valid.startMs! + 0.1 });
+    expect(videoMetrics(session).markedDurationMs).toBeNull();
+    expect(sessionToHistoryEntry(session)).toBeNull();
+  });
+
+  it("preserves legitimate adjacent intervals and equal-time manual point groups without timing drift", () => {
+    const session: ManualSession = {
+      ...EMPTY_SESSION, scramble: "R U", inspection: "", startMs: 1000, endMs: 2000,
+      moves: [
+        { move: "U'", startMs: 1000, endMs: 1200, confidence: 1 },
+        { move: "R'", startMs: 1200, endMs: 1600, confidence: 1 },
+      ],
+    };
+    expect(videoMetrics(session).timingValid).toBe(true);
+    expect(sessionToHistoryEntry(session)?.moveTimes).toEqual([200, 600]);
+    const point = { ...session, moves: session.moves.map(move => ({ ...move, startMs: 1500, endMs: 1500 })) };
+    expect(videoMetrics(point).timingValid).toBe(true);
+    expect(sessionToHistoryEntry(point)?.moveTimes).toEqual([500, 500]);
+    expect(sessionToHistoryEntry(point)?.elapsedMs).toBe(1000);
   });
 
   it("derives Cross, F2L, OLL and PLL splits from the moves", () => {
