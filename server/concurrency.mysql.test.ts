@@ -240,6 +240,38 @@ describe.skipIf(!url)("ghi đồng thời trên MySQL", () => {
   });
 
 
+  it("rechecks the live push subscription binding and only removes the matching old registration", async () => {
+    const [owner, active] = accounts;
+    const groupId = await db.createGroup({ ownerId: owner!, name: `push-binding-${run}`, description: "", joinPolicy: "invite" });
+    await db.addGroupMember(groupId, active!);
+    const eventId = await db.insertGroupEvent({ groupId, creatorId: owner!, title: "Synthetic practice", place: "Fixture", startsAt: new Date(Date.now() + 86_400_000) });
+    await db.setGroupEventRsvp(eventId, active!, true);
+    await db.setGroupEventRsvp(eventId, owner!, true);
+    const endpoint = `https://push.invalid/fixture-${run}`;
+    const prefs = { prefs: "{}", tzOffsetMinutes: 0, locale: "en" as const };
+    await db.upsertAlertSubscription({ endpoint, p256dh: "Synthetic", auth: "fixture", accountId: active!, ...prefs });
+    const binding = (await db.findAlertSubscription(endpoint))!;
+    const snapshot = { id: binding.id, endpoint, p256dh: "Synthetic", auth: "fixture", accountId: active! };
+    try {
+      expect(await db.isCurrentAlertSubscriptionBinding(binding.id, active!)).toBe(true);
+      expect(await db.groupEventNotificationRecipients(eventId, [active!, owner!], true, binding.id)).toEqual(new Set([active!]));
+      await db.updateAlertSubscription(endpoint, { ...prefs, accountId: null });
+      expect(await db.isCurrentAlertSubscriptionBinding(binding.id, active!)).toBe(false);
+      expect(await db.groupEventNotificationRecipients(eventId, [active!], true, binding.id)).toEqual(new Set());
+      await db.updateAlertSubscription(endpoint, { ...prefs, accountId: owner! });
+      expect(await db.groupEventNotificationRecipients(eventId, [active!, owner!], true, binding.id)).toEqual(new Set([owner!]));
+      await db.deleteCommunityAlertSubscriptionIfCurrent(snapshot);
+      expect((await db.findAlertSubscription(endpoint))?.accountId).toBe(owner!);
+      // Same account, differently cased credential: SQL comparison must be byte exact.
+      await db.upsertAlertSubscription({ endpoint, p256dh: "synthetic", auth: "fixture", accountId: owner!, ...prefs });
+      await db.deleteCommunityAlertSubscriptionIfCurrent({ ...snapshot, accountId: owner! });
+      expect(await db.isCurrentAlertSubscriptionBinding(binding.id, owner!)).toBe(true);
+      await db.deleteCommunityAlertSubscriptionIfCurrent({ ...snapshot, accountId: owner!, p256dh: "synthetic" });
+      expect(await db.isCurrentAlertSubscriptionBinding(binding.id, owner!)).toBe(false);
+      expect(await db.groupEventNotificationRecipients(eventId, [owner!], true, binding.id)).toEqual(new Set());
+    } finally { await db.deleteAlertSubscription(endpoint); }
+  });
+
   it("serializes event writes with revocation of creator or admin membership", async () => {
     const handle = await db.requireDb();
     const [owner, creator, admin, regular] = accounts;

@@ -16,6 +16,7 @@ function sameInputs(a: readonly unknown[], b: readonly unknown[]) {
 export function useSolveRun(inputs: readonly unknown[], onStop?: () => void) {
   const run = useRef(0);
   const busy = useRef(false);
+  const mounted = useRef(true);
   const latestInputs = useRef(inputs);
   // Keep committed input values, including for a run started in a caller's
   // layout effect before this hook's passive cancellation check.
@@ -48,7 +49,9 @@ export function useSolveRun(inputs: readonly unknown[], onStop?: () => void) {
     setRunning(id);
     // A worker can complete between a genuine input commit and passive
     // cancellation. Its result is already stale at that commit.
-    const current = () => id === run.current && sameInputs(snapshot, latestInputs.current);
+    // Teardown invalidates results at the commit too; the StrictMode-safe
+    // worker stop may be deferred until the next microtask.
+    const current = () => mounted.current && id === run.current && sameInputs(snapshot, latestInputs.current);
     const end = () => {
       if (!current()) return;
       busy.current = false;
@@ -71,8 +74,7 @@ export function useSolveRun(inputs: readonly unknown[], onStop?: () => void) {
     return () => window.clearTimeout(timer);
   }, [running]);
 
-  const mounted = useRef(true);
-  useEffect(() => {
+  useLayoutEffect(() => {
     mounted.current = true;
     return () => {
       mounted.current = false;
