@@ -218,7 +218,7 @@ export function HistoryBento({
           <WeekCompareTile entries={filtered} />
         </Row>
         {subx ? (
-          <Row title={`Sub-${subTarget}`} value={`${percent(subx.recent)}%`}>
+          <Row title={`Sub-${subTarget}`} value={subx.recent.total ? `${percent(subx.recent)}%` : "—"}>
             <SubXTile entries={filtered} onTargetChange={setChosenTarget} />
           </Row>
         ) : null}

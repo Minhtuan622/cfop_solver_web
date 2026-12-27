@@ -1540,3 +1540,7 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 ## Đợt 24: Giữ cờ xem lại khi chia sẻ video (#629, 28/12)
 - Video Analyzer: Liên kết chia sẻ không làm tròn độ tin cậy qua ngưỡng cần xem lại; giữ nguyên cấu trúc gọn, đọc được liên kết cũ, không đổi ngưỡng hoặc thuật toán nhận diện.
 - Cộng đồng: Từ trang giải WCA công khai, mở thảo luận cộng đồng trong bảng tin hashtag hiện có; khách đọc bài đủ quyền, đăng nhập mới viết bài tự nguyện. Xác minh đúng ID giải khi mở, không gộp ID khác hay tự đăng, không phải kênh chính thức của WCA.
+
+## Đợt 25: Bằng chứng Sub-X lịch sử (#630, 28/12)
+- Analytics: Không lấy lượt lỗi 0 ms, dữ liệu tương lai, lượt trùng/đã xóa hoặc điểm/số nước FMC/MBLD làm tỷ lệ Sub-X. DNF hợp lệ vẫn là lượt không đạt; nếu chưa có mẫu hiển thị dấu — thay vì 0% và giữ mục tiêu người dùng đã lưu.
+- Solver: Có thêm một lựa chọn tìm phương án cùng mở đầu nhưng thứ tự F2L khác. Chỉ chạy một lần khi chọn; giữ scramble, màu Cross và cài đặt, xác minh replay/mở đầu và loại phương án trùng, không tự đổi lời giải hoặc lịch sử.

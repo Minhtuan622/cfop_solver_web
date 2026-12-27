@@ -12,6 +12,9 @@ export function SolutionComparison({
   crossColor,
   alternative,
   current,
+  sameOpening = null,
+  canCompareSameOpening = false,
+  onCompareSameOpening,
   loading,
   slow,
   error,
@@ -23,6 +26,9 @@ export function SolutionComparison({
   crossColor: CrossColor;
   alternative: SolverResult | null;
   current: SolverResult;
+  sameOpening?: SolverResult | null;
+  canCompareSameOpening?: boolean;
+  onCompareSameOpening?: () => void;
   loading: boolean;
   slow: boolean;
   error: string;
@@ -34,6 +40,7 @@ export function SolutionComparison({
   const titleId = useId();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const searchRef = useRef<HTMLButtonElement>(null);
+  const sameSearchRef = useRef<HTMLButtonElement>(null);
   const cancelRef = useRef<HTMLButtonElement>(null);
   const restoreSearchFocus = useRef(false);
   // Search replaces an action with a new control. Keep keyboard focus in the panel
@@ -41,17 +48,17 @@ export function SolutionComparison({
   useEffect(() => {
     if (!restoreSearchFocus.current) return;
     const focused = document.activeElement;
-    if (focused !== document.body && focused !== searchRef.current && focused !== cancelRef.current) {
+    if (focused !== document.body && focused !== searchRef.current && focused !== sameSearchRef.current && focused !== cancelRef.current) {
       restoreSearchFocus.current = false;
       return;
     }
     if (loading) cancelRef.current?.focus();
     else {
-      if (alternative) headingRef.current?.focus();
-      else searchRef.current?.focus();
+      if (alternative || sameOpening) headingRef.current?.focus();
+      else (searchRef.current ?? sameSearchRef.current ?? headingRef.current)?.focus();
       restoreSearchFocus.current = false;
     }
-  }, [loading, alternative]);
+  }, [loading, alternative, sameOpening]);
   const duplicate = alternative ? sameSolutionSequence(original, alternative) : false;
   return (
     <section aria-labelledby={titleId} className="flex min-w-0 flex-col gap-3 rounded-card bg-surface p-4 sm:p-6 short:sm:p-3">
@@ -62,7 +69,7 @@ export function SolutionComparison({
           label={t("solverCompare.original")}
           result={original}
           active={current === original}
-          follow={!duplicate && alternative ? () => { if (current !== original) onFollow(original); } : undefined}
+          follow={(!duplicate && alternative) || sameOpening ? () => { if (current !== original) onFollow(original); } : undefined}
         />
         {alternative ? (
           <Candidate
@@ -72,35 +79,40 @@ export function SolutionComparison({
             follow={!duplicate ? () => { if (current !== alternative) onFollow(alternative); } : undefined}
           />
         ) : null}
+        {sameOpening ? (
+          <Candidate label={t("solverCompare.sameOpening")} result={sameOpening} active={current === sameOpening}
+            follow={() => { if (current !== sameOpening) onFollow(sameOpening); }} />
+        ) : null}
       </div>
       <MoveFamilyDetails entries={[
         { label: t("solverCompare.original"), profile: heldMoveFamilyProfile(original, crossColor) },
         ...(alternative ? [{ label: t("solverCompare.alternative"), profile: heldMoveFamilyProfile(alternative, crossColor) }] : []),
+        ...(sameOpening ? [{ label: t("solverCompare.sameOpening"), profile: heldMoveFamilyProfile(sameOpening, crossColor) }] : []),
       ]} />
-      <p role="status" aria-live="polite" className={alternative || loading ? "mb-0 text-sm text-muted" : "sr-only"}>
-        {alternative
-          ? t(duplicate ? "solverCompare.identical" : "solverCompare.ready")
-          : loading ? t(slow ? "otherPuzzles.solvingLong" : "solverCompare.searching") : ""}
+      <p role="status" aria-live="polite" className={alternative || sameOpening || loading ? "mb-0 text-sm text-muted" : "sr-only"}>
+        {loading ? t(slow ? "otherPuzzles.solvingLong" : "solverCompare.searching")
+          : sameOpening || (alternative && !duplicate) ? t("solverCompare.ready")
+          : alternative ? t("solverCompare.identical") : ""}
       </p>
-      {!alternative ? (
+      {loading || !alternative || canCompareSameOpening ? (
         <div className="flex flex-wrap items-center gap-2">
           {loading ? (
-            <>
-              <Button ref={cancelRef} variant="soft" className="min-h-11 whitespace-normal leading-normal" onClick={onCancel}>{t("home.cancelSolver")}</Button>
-            </>
-          ) : (
-            <Button ref={searchRef} variant="soft" className="min-h-11 w-full whitespace-normal leading-normal sm:w-auto" onClick={event => {
+            <Button ref={cancelRef} variant="soft" className="min-h-11 whitespace-normal leading-normal" onClick={onCancel}>{t("home.cancelSolver")}</Button>
+          ) : <>
+            {!alternative ? <Button ref={searchRef} variant="soft" className="min-h-11 w-full whitespace-normal leading-normal sm:w-auto" onClick={event => {
               restoreSearchFocus.current = document.activeElement === event.currentTarget;
               onCompare();
-            }}>
-              {t("solverCompare.search", { opening: alternativeOpening(original).toUpperCase() })}
-            </Button>
-          )}
+            }}>{t("solverCompare.search", { opening: alternativeOpening(original).toUpperCase() })}</Button> : null}
+            {canCompareSameOpening ? <Button ref={sameSearchRef} variant="soft" className="min-h-11 w-full whitespace-normal leading-normal sm:w-auto" onClick={event => {
+              restoreSearchFocus.current = document.activeElement === event.currentTarget;
+              onCompareSameOpening?.();
+            }}>{t("solverCompare.sameOpeningSearch")}</Button> : null}
+          </>}
         </div>
       ) : null}
       {error ? <p role="alert" className="mb-0 text-sm text-danger">{error}</p> : null}
       <p className="mb-0 text-xs leading-relaxed text-muted">{t("solverCompare.metricsHint")}</p>
-      {alternative && !duplicate ? <p className="mb-0 text-xs text-muted">{t("solverCompare.sharing")}</p> : null}
+      {(sameOpening || (alternative && !duplicate)) ? <p className="mb-0 text-xs text-muted">{t("solverCompare.sharing")}</p> : null}
     </section>
   );
 }

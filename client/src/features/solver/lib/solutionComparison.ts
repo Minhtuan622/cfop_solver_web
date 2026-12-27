@@ -190,3 +190,41 @@ export function solutionMeasures(result: SolverResult) {
     openingTurns: opening.filter(move => !rotation(move)).length,
   };
 }
+
+/** Pick a deterministic different first unsolved F2L target in the original cross hold.
+ * Full or near-full F2L openings and missing named evidence offer no extra run. */
+export function sameOpeningSlotOrder(original: SolverResult, crossColor: CrossColor): F2LSlot[] | null {
+  const opening = original.phases[0];
+  const first = original.phases[1];
+  if (!opening || !first?.name.startsWith("f2l_")) return null;
+  const firstSlot = first.name.slice(4) as F2LSlot;
+  const checkpoint = f2lCheckpoint(opening.state_after, crossColor);
+  const slots = Object.keys(SLOT_STICKERS) as F2LSlot[];
+  if (!checkpoint?.cross || !slots.includes(firstSlot) || checkpoint.slots.has(firstSlot)) return null;
+  const different = slots.find(slot => slot !== firstSlot && !checkpoint.slots.has(slot));
+  return different ? [different, ...slots.filter(slot => slot !== different)] : null;
+}
+
+/** A same-opening candidate must preserve the actual opening, not just its requested tier.
+ * Fixed order skips incidental solved slots; every named target must be the next unsolved one. */
+export function isVerifiedSameOpeningCandidate(original: SolverResult, candidate: SolverResult, initialState: string, crossColor: CrossColor,
+  requested: OpeningMode, options: XCrossOptions & { openingFindResult?: boolean; lastLayer?: LastLayerMode }, order: readonly F2LSlot[]): boolean {
+  if (!isVerifiedOpeningCandidate(original, initialState, crossColor, requested, options) ||
+      !isVerifiedOpeningCandidate(candidate, initialState, crossColor, requested, options) || sameSolutionSequence(original, candidate)) return false;
+  const expected = sameOpeningSlotOrder(original, crossColor);
+  if (!expected || expected.join(" ") !== order.join(" ")) return false;
+  const before = original.phases[0]!;
+  const after = candidate.phases[0]!;
+  if (original.opening.achieved !== candidate.opening.achieved || before.name !== after.name || before.state_after !== after.state_after ||
+      parseFastMoves(before.moves.join(" ")).join(" ") !== parseFastMoves(after.moves.join(" ")).join(" ")) return false;
+  if (candidate.phases[1]?.name !== `f2l_${order[0]}` || candidate.phases[1]?.name === original.phases[1]?.name) return false;
+  let checkpoint = f2lCheckpoint(after.state_after, crossColor);
+  for (const phase of candidate.phases.slice(1)) {
+    if (!checkpoint) return false;
+    if (checkpoint.f2l) break;
+    const target = order.find(slot => !checkpoint!.slots.has(slot));
+    if (phase.name !== `f2l_${target}`) return false;
+    checkpoint = f2lCheckpoint(phase.state_after, crossColor);
+  }
+  return checkpoint?.f2l === true;
+}

@@ -49,6 +49,7 @@ fn cfop_options() -> SolveOptions {
         opening_find_result: Some(false),
         direct_node_budget: Some(5000),
         preferred_slot: None,
+        f2l_slot_order: None,
         excluded_slots: Some(Vec::new()),
         time_budget_sec: Some(40.0),
         node_budget: Some(400_000),

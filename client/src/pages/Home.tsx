@@ -5,7 +5,7 @@ import { stateMessage } from "@/features/solver/lib/stateMessage";
 import { SolutionComparison } from "@/features/solver/components/SolutionComparison";
 import { UserSolutionComparison } from "@/features/solver/components/UserSolutionComparison";
 import { RotationFreeNotation } from "@/features/solver/components/RotationFreeNotation";
-import { alternativeOpening, isVerifiedOpeningCandidate } from "@/features/solver/lib/solutionComparison";
+import { alternativeOpening, isVerifiedOpeningCandidate, isVerifiedSameOpeningCandidate, sameOpeningSlotOrder, sameSolutionSequence } from "@/features/solver/lib/solutionComparison";
 import { ViewPicker, viewGroup } from "@/components/common/ViewPicker";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Spinner } from "@/components/ui/Spinner";
@@ -106,6 +106,8 @@ import {
 type ComparisonRun = {
   original: SolverResult;
   alternative: SolverResult | null;
+  sameOpening: SolverResult | null;
+  sameOpeningAttempted: boolean;
   error: string;
   mode: SolverInputMode;
   value: string;
@@ -310,6 +312,8 @@ export default function Home() {
       setComparison(isVerifiedOpeningCandidate(next, initialState, crossColor, opening, { preferredSlot, excludedSlots, openingFindResult, lastLayer }) ? {
         original: next,
         alternative: null,
+        sameOpening: null,
+        sameOpeningAttempted: false,
         error: "",
         mode,
         value: value.trim(),
@@ -350,52 +354,53 @@ export default function Home() {
   // Both solve paths share useSolveRun's cancellation/timeout handling.
   const comparable =
     comparison && result &&
-    (result === comparison.original || result === comparison.alternative) &&
+    (result === comparison.original || result === comparison.alternative || result === comparison.sameOpening) &&
     comparison.mode === mode && comparison.value === value.trim() &&
     comparison.crossColor === crossColor ? comparison : null;
 
-  async function compareSolution() {
-    if (!comparable || comparable.alternative || loading) return;
-    const source = comparable;
-    if (!isVerifiedOpeningCandidate(source.original, source.initialState, source.crossColor, source.requestedOpening, { ...source.slots, openingFindResult: source.openingFindResult, lastLayer: source.lastLayer })) {
+  const sameOpeningOrder = comparable && !comparable.sameOpeningAttempted
+    ? sameOpeningSlotOrder(comparable.original, comparable.crossColor) : null;
+
+  async function compareSolution(sameOpening = false) {
+    if (!comparable || loading || (sameOpening ? !sameOpeningOrder : comparable.alternative)) return;
+    const source = { ...comparable, sameOpeningAttempted: comparable.sameOpeningAttempted || sameOpening };
+    const options = { ...source.slots, openingFindResult: source.openingFindResult, lastLayer: source.lastLayer };
+    if (!isVerifiedOpeningCandidate(source.original, source.initialState, source.crossColor, source.requestedOpening, options)) {
       setComparison({ ...source, error: t("solverCompare.invalid") });
       return;
     }
-    const requested = alternativeOpening(source.original);
+    const requested = sameOpening ? source.requestedOpening : alternativeOpening(source.original);
     const run = begin();
     setComparison({ ...source, error: "" });
     try {
-      const alternate = await solveInBrowser(
-        "state",
-        source.initialState,
-        source.crossColor,
-        requested,
-        source.slots,
-        source.lastLayer,
-        source.openingDepth,
-        source.openingFindResult,
-        source.directNodeBudget
-      );
+      const request = ["state", source.initialState, source.crossColor, requested, source.slots,
+        source.lastLayer, source.openingDepth, source.openingFindResult, source.directNodeBudget] as const;
+      const alternate = sameOpening
+        ? await solveInBrowser(...request, undefined, sameOpeningOrder!)
+        : await solveInBrowser(...request);
       if (!run.current()) return;
-      if (!isVerifiedOpeningCandidate(alternate, source.initialState, source.crossColor, requested, { ...source.slots, openingFindResult: source.openingFindResult, lastLayer: source.lastLayer })) {
-        setComparison({ ...source, error: t("solverCompare.invalid") });
+      const valid = sameOpening
+        ? isVerifiedSameOpeningCandidate(source.original, alternate, source.initialState, source.crossColor, requested, options, sameOpeningOrder!)
+        : isVerifiedOpeningCandidate(alternate, source.initialState, source.crossColor, requested, options);
+      const other = sameOpening ? source.alternative : source.sameOpening;
+      if (!valid) {
+        setComparison({ ...source, error: t(sameOpening ? "solverCompare.sameOpeningUnavailable" : "solverCompare.invalid") });
+      } else if (other && sameSolutionSequence(other, alternate)) {
+        setComparison({ ...source, error: t("solverCompare.identical") });
       } else {
-        setComparison({ ...source, alternative: alternate, error: "" });
+        setComparison({ ...source, ...(sameOpening ? { sameOpening: alternate } : { alternative: alternate }), error: "" });
       }
     } catch (reason) {
       if (!run.current()) return;
-      setComparison({
-        ...source,
-        error: t(reason instanceof SolverTimeoutError ? "home.solverTimeout" : "solverCompare.failed"),
-      });
+      setComparison({ ...source, error: t(reason instanceof SolverTimeoutError ? "home.solverTimeout" : sameOpening ? "solverCompare.sameOpeningUnavailable" : "solverCompare.failed") });
     } finally {
       run.end();
     }
   }
 
   function followCandidate(candidate: SolverResult) {
-    if (!comparable?.alternative || loading ||
-      (candidate !== comparable.original && candidate !== comparable.alternative)) return;
+    if (!comparable || loading || (!comparable.alternative && !comparable.sameOpening) ||
+      (candidate !== comparable.original && candidate !== comparable.alternative && candidate !== comparable.sameOpening)) return;
     setPlaying(false);
     setResult(candidate);
     resetToStart();
@@ -1004,6 +1009,9 @@ export default function Home() {
             original={comparable.original}
             crossColor={comparable.crossColor}
             alternative={comparable.alternative}
+            sameOpening={comparable.sameOpening}
+            canCompareSameOpening={sameOpeningOrder !== null}
+            onCompareSameOpening={() => void compareSolution(true)}
             current={result}
             loading={loading}
             slow={slow}

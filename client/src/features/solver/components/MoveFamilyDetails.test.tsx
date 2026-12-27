@@ -23,6 +23,23 @@ describe("Move family details inside existing comparisons", () => {
     expect(within(summary.parentElement!).getAllByText(/Wide: 1 · Slice: 2 · 180°: 4 · Rotations: 2/)).toHaveLength(2);
     expect(follow).not.toHaveBeenCalled();
   });
+  it("offers a separate explicit same-opening action, keeps cancel available with another candidate, and follows only by choice", () => {
+    const reference = profileFixture(), alternative = structuredClone(reference), sameOpening = structuredClone(reference);
+    const follow = vi.fn(), compare = vi.fn(), compareSame = vi.fn(), cancel = vi.fn();
+    const props = { original: reference, alternative, current: reference, crossColor: "L" as const, slow: false, error: "", onCompare: compare, onCompareSameOpening: compareSame, onCancel: cancel, onFollow: follow };
+    const { rerender } = render(<SolutionComparison {...props} loading={false} canCompareSameOpening />);
+    fireEvent.click(screen.getByRole("button", { name: "Find alternative: different F2L order" }));
+    expect(compareSame).toHaveBeenCalledTimes(1);
+    expect(compare).not.toHaveBeenCalled();
+    rerender(<SolutionComparison {...props} loading={true} canCompareSameOpening={false} />);
+    fireEvent.click(screen.getByRole("button", { name: "Stop" }));
+    expect(cancel).toHaveBeenCalledTimes(1);
+    rerender(<SolutionComparison {...props} loading={false} sameOpening={sameOpening} canCompareSameOpening={false} />);
+    expect(screen.queryByRole("button", { name: "Find alternative: different F2L order" })).toBeNull();
+    expect(follow).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Follow: Same opening, different F2L order" }));
+    expect(follow).toHaveBeenCalledWith(sameOpening);
+  });
   it("shows profiles only after valid same-state user replay and clears on changed input", () => {
     const reference = profileFixture();
     const held = reference.trace.map(step => heldMove(step.move, "L")).join(" ");

@@ -128,7 +128,8 @@ export function solveInBrowser(
   openingDepth = 8,
   openingFindResult = false,
   directNodeBudget = 5000,
-  onProgress?: (progress: SolverProgress) => void
+  onProgress?: (progress: SolverProgress) => void,
+  f2lSlotOrder?: readonly F2LSlot[]
 ): Promise<SolverResult> {
   return getSolverEngine().solve(
     {
@@ -141,6 +142,7 @@ export function solveInBrowser(
       openingFindResult,
       directNodeBudget,
       preferredSlot: xcross.preferredSlot,
+      ...(f2lSlotOrder !== undefined ? { f2lSlotOrder } : {}),
       excludedSlots: xcross.excludedSlots ?? [],
     },
     onProgress
