@@ -1485,3 +1485,6 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 ## Đợt 13: Kiểm tra phương án dự phòng và tuần theo múi giờ (#617, 27/12)
 - Solver: Phân biệt đúng kết quả Cross dự phòng với trạng thái không tìm được opening nâng cao, theo tùy chọn Find result của yêu cầu ban đầu.
 - Analytics: Tuần lịch sử bắt đầu đúng sáng thứ Hai theo múi giờ địa phương, thống nhất với Timer cả ngày đổi giờ mùa hè.
+
+## Đợt 14: Kiểm tra bằng chứng lưới Rubik trong video (#618, 27/12)
+- Video: Bộ theo dõi không còn nhận nhầm vùng tối trơn thành khối Rubik chỉ vì đã tìm thấy khối ở frame trước; kiểm tra tương phản lưới/tâm ô tại bước chấp nhận cuối. Không thay ngưỡng tìm kiếm và chưa khẳng định nhận diện video thực tế.
