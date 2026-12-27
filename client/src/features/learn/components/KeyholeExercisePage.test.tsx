@@ -23,6 +23,7 @@ describe("Keyhole lesson entry and replay", () => {
     expect(screen.getByRole("link", { name: "Về lộ trình học" })).toHaveAttribute("href", "/learn");
     const controls = within(screen.getByRole("group", { name: "Mô phỏng Keyhole" }));
     const moves = within(screen.getByRole("group", { name: "Các nước Keyhole" }));
+    expect(screen.getByRole("table", { name: "Trạng thái thực tế của từng slot" })).toHaveStyle("table-layout: fixed");
     const table = within(screen.getByRole("table", { name: "Trạng thái thực tế của từng slot" }));
     const front = () => table.getByRole("row", { name: /^FR / });
     expect(screen.getByRole("status")).toHaveTextContent("Nước 0 / 5");

@@ -58,7 +58,7 @@ export function KeyholeExercisePage() {
               <dt>{t("learn.keyhole.edgePosition")}</dt>
               <dd className="m-0 font-mono font-semibold">{checkpoint.targetEdge ?? "—"}</dd>
             </dl>
-            <table className="w-full table-fixed text-left text-sm text-ink" aria-label={t("learn.keyhole.slotStatus")}>
+            <table className="w-full text-left text-sm text-ink" style={{ tableLayout: "fixed" }} aria-label={t("learn.keyhole.slotStatus")}>
               <thead>
                 <tr><th scope="col" className="py-1.5">{t("learn.keyhole.slot")}</th><th scope="col" className="break-words py-1.5">{t("learn.keyhole.corner")}</th><th scope="col" className="break-words py-1.5">{t("learn.keyhole.edge")}</th></tr>
               </thead>
