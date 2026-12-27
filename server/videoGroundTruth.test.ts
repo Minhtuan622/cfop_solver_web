@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { annotationSchema, recordingManifestSchema, validateGroundTruth, validateManifest, type FrozenCase, type ProbedVideo, type RecordingAnnotation, type RecordingClip } from "../scripts/video-analysis/groundTruthValidation.mts";
+import { annotationSchema, matchesDecoderTimeline, recordingManifestSchema, validateGroundTruth, validateManifest, type FrozenCase, type ProbedVideo, type RecordingAnnotation, type RecordingClip } from "../scripts/video-analysis/groundTruthValidation.mts";
 
 const clip: RecordingClip = { id: "real-01", kitId: "kit-01", file: "clip.webm", participant: "p01", device: "d01", split: "holdout", consent: true };
 const kit: FrozenCase = { id: "kit-01", scramble: "R U", inspection: "z2" };
@@ -75,4 +75,14 @@ describe("privacy and holdout manifest", () => {
     expect(() => validateManifest({ ...manifest, clips: [clip, { ...other, participant: "p02" }] })).toThrow(/holdout leakage/);
     expect(() => validateManifest({ ...manifest, clips: [clip, { ...other, participant: "p02", device: "d02" }] })).not.toThrow();
   });
+});
+
+
+it("rejects container tails and cumulative frame drift that the uniform decoder cannot sample", () => {
+  expect(matchesDecoderTimeline(video)).toBe(true);
+  expect(matchesDecoderTimeline({ ...video, durationMs: 2015 })).toBe(true);
+  expect(matchesDecoderTimeline({ ...video, durationMs: 2017 })).toBe(false);
+  expect(matchesDecoderTimeline({ ...video, durationMs: 10000 })).toBe(false);
+  expect(matchesDecoderTimeline({ ...video, frameTimesMs: Array.from({ length: 60 }, (_, i) => Math.round(i * 33.5)) })).toBe(false);
+  expect(matchesDecoderTimeline({ fps: 30, durationMs: 15533.333, frameTimesMs: Array.from({ length: 466 }, (_, i) => Math.round(i * 1000 / 30)) })).toBe(true);
 });

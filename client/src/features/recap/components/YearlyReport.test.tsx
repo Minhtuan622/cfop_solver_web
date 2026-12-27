@@ -33,6 +33,9 @@ describe("YearlyReport", () => {
     expect(within(region).getByText(/Kỳ trước/)).toBeTruthy();
     expect(within(region).getAllByText("12s")).toHaveLength(3);
     expect(within(region).getByText(/Cần ít nhất 10 lượt hợp lệ/)).toBeTruthy();
+    const progress = within(region).getByRole("region", { name: "Thay đổi theo từng nội dung" });
+    expect(within(progress).getAllByText("Chưa đủ mẫu hoặc trung vị không dương")).toHaveLength(2);
+    expect(within(progress).getByText(/Chỉ dùng phiên mặc định/)).toBeTruthy();
     const button = within(region).getByRole("button", { name: "Tải báo cáo CSV" });
     expect(downloadFile).not.toHaveBeenCalled();
     button.click();

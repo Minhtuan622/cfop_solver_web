@@ -1,4 +1,5 @@
-import { KEYHOLE_EXERCISE_HREF } from "@/features/learn/lib/keyholeRoute";
+import { CASE_TREND_HREF } from "@/features/timer/lib/caseTrendRoute";
+import { KEYHOLE_EXERCISE_HREF, PSEUDO_EXERCISE_HREF } from "@/features/learn/lib/keyholeRoute";
 import { BarChart3, BookOpenCheck, PersonCircle, Settings, ShieldCheck, Swords, Trophy } from "@/components/ui/Icon";
 import {
   ABOUT, AWARDS, CATALOG, COACH, COMMUNITY_FEED, COMMUNITY_EXPLORE, COMMUNITY_FRIENDS,
@@ -30,6 +31,7 @@ export const FEATURE_FINDER_GROUPS: readonly FinderGroup[] = [
       alias(REVIEW, "on tap practice review flashcard OLL PLL SRS"),
       alias(CATALOG, "thu vien cong thuc algorithm library F2L OLL PLL"),
       target(KEYHOLE_EXERCISE_HREF, "learn.keyhole.title", BookOpenCheck, "keyhole f2l bai tap slot trong muon slot advanced"),
+      target(PSEUDO_EXERCISE_HREF, "learn.pseudo.title", BookOpenCheck, "pseudo f2l pseudoslot hai slot multislot advanced"),
       ...([
         ["lastlayer", "study.laneLastLayer", "ZBLL 1LLL tang cuoi last layer"],
         ["bld", "study.laneBld", "blindfold bit mat 3-style"],
@@ -52,6 +54,7 @@ export const FEATURE_FINDER_GROUPS: readonly FinderGroup[] = [
   {
     id: "practice", labelKey: "nav.group.practice", entries: [
       alias(TIMER, "bam gio timer stopwatch scramble split smart cube"),
+      target(CASE_TREND_HREF, "timer.practiceTrend.title", BarChart3, "xu huong luyen case theo thoi gian timed case practice trend algorithm stats"),
       alias(COACH, "rubik coach huan luyen thong ke ke hoach training progress"),
       alias(HISTORY, "ket qua lich su history solves replay xem lai"),
       target("/history?view=ao5", "history.ao5Estimate.title", BarChart3, "ao5 sub-x sub20 sub15 sub10 sub-20 sub-15 sub-10 du bao tuan uoc tinh forecast weekly goal chance probability thong ke"),

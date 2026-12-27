@@ -6,6 +6,9 @@ import { applyFastMoves, SOLVED_FAST_STATE } from "@/lib/fastCube";
  * insert the FR edge, then undo D. The result is still an unfinished solve.
  */
 export const KEYHOLE_SETUP = "L' U L D R U R' D'";
+// A genuine pseudo pairing: the FL corner is inserted beside the FR edge while
+// D is offset. D' restores both fronts, with the last layer still unsolved.
+export const PSEUDO_SETUP = "R U R' U R U2 R' D R U R' D'";
 export const KEYHOLE_MOVES = ["D", "R", "U'", "R'", "D'"] as const;
 
 const CROSS_STICKERS = [28, 25, 32, 16, 34, 52, 30, 43] as const;
@@ -38,6 +41,7 @@ export type KeyholeCheckpoint = {
   cross: boolean;
   slots: Record<KeyholeSlot, { corner: boolean; edge: boolean }>;
   targetCorner: keyof typeof CORNERS | null;
+  otherCorner: keyof typeof CORNERS | null;
   targetEdge: keyof typeof EDGES | null;
 };
 
@@ -52,12 +56,13 @@ export function inspectKeyholeCheckpoint(state: string): KeyholeCheckpoint {
     cross: matchesSolved(state, CROSS_STICKERS),
     slots: { FR: slot("FR"), FL: slot("FL"), BR: slot("BR"), BL: slot("BL") },
     targetCorner: piecePosition(state, CORNERS, "DRF"),
+    otherCorner: piecePosition(state, CORNERS, "DFL"),
     targetEdge: piecePosition(state, EDGES, "FR"),
   };
 }
 
-export function keyholeCheckpoints(): KeyholeCheckpoint[] {
-  let state = applyFastMoves(SOLVED_FAST_STATE, KEYHOLE_SETUP);
+export function keyholeCheckpoints(pseudo = false): KeyholeCheckpoint[] {
+  let state = applyFastMoves(SOLVED_FAST_STATE, pseudo ? PSEUDO_SETUP : KEYHOLE_SETUP);
   const checkpoints = [inspectKeyholeCheckpoint(state)];
   for (const move of KEYHOLE_MOVES) {
     state = applyFastMoves(state, move);

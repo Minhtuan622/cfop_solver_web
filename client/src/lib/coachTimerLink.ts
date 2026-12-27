@@ -18,12 +18,20 @@ export function parseCoachTimerSetup(search: string): CoachTimerSetup | null {
   return COACH_TIMER_SETUPS.find(setup => setup === values[0]) ?? null;
 }
 
-type PendingSetup = { token: string; setup: CoachTimerSetup; owner: string };
+const CASE_IDS = {
+  f2l: /^F2L-(?:0[1-9]|[1-3]\d|4[01])(?:-(?:FL|BR|BL))?$/,
+  oll: /^OLL-(?:0[1-9]|[1-4]\d|5[0-7])$/,
+  pll: /^PLL-(?:Aa|Ab|[EFHYTVZ]|Ga|Gb|Gc|Gd|Ja|Jb|Na|Nb|Ra|Rb|Ua|Ub)$/,
+};
+export function isCoachTargetCase(setup: CoachTimerSetup, id: unknown): id is string {
+  return setup !== "remeasure" && typeof id === "string" && CASE_IDS[setup].test(id);
+}
+type PendingSetup = { token: string; setup: CoachTimerSetup; owner: string; caseId?: string };
 function readPending(): PendingSetup | null {
   try {
     const raw = JSON.parse(window.sessionStorage.getItem(KEY) ?? "null") as Partial<PendingSetup> | null;
     return raw && typeof raw.token === "string" && typeof raw.owner === "string" &&
-      (COACH_TIMER_SETUPS as readonly unknown[]).includes(raw.setup) ? raw as PendingSetup : null;
+      (COACH_TIMER_SETUPS as readonly unknown[]).includes(raw.setup) && (raw.caseId === undefined || isCoachTargetCase(raw.setup!, raw.caseId)) ? raw as PendingSetup : null;
   } catch { return null; }
 }
 
@@ -31,10 +39,11 @@ function readPending(): PendingSetup | null {
  * A one-use, tab-local setup request from the Coach button. A pasted/stale
  * URL or a request belonging to another local history owner does nothing.
  */
-export function createCoachTimerPath(setup: CoachTimerSetup): string | null {
+export function createCoachTimerPath(setup: CoachTimerSetup, caseId?: string): string | null {
+  if (caseId !== undefined && !isCoachTargetCase(setup, caseId)) return null;
   try {
     const token = crypto.randomUUID();
-    window.sessionStorage.setItem(KEY, JSON.stringify({ token, setup, owner: coachTimerOwner() }));
+    window.sessionStorage.setItem(KEY, JSON.stringify({ token, setup, owner: coachTimerOwner(), ...(caseId ? { caseId } : {}) }));
     return `/timer?${new URLSearchParams({ coach: setup, request: token })}`;
   } catch { return null; }
 }
@@ -47,6 +56,10 @@ export function readCoachTimerRequest(search: string): CoachTimerSetup | null {
     pending.setup === setup && pending.owner === coachTimerOwner() ? setup : null;
 }
 
+/** Exact case is tab-local, never accepted from the URL alone. */
+export function readCoachTimerCase(search: string): string | null {
+  return readCoachTimerRequest(search) ? readPending()?.caseId ?? null : null;
+}
 export function clearCoachTimerRequest(search?: string) {
   const pending = readPending();
   if (!pending) return;

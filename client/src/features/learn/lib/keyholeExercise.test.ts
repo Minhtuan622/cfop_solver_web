@@ -4,7 +4,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import * as wasm from "@solver-wasm/solver_wasm.js";
 import { validateCubeState } from "@/lib/cubeValidation";
 import { isSolvedAnyOrientation } from "@/lib/fastCube";
-import { KEYHOLE_MOVES, KEYHOLE_SETUP, keyholeCheckpoints } from "./keyholeExercise";
+import { KEYHOLE_MOVES, KEYHOLE_SETUP, PSEUDO_SETUP, keyholeCheckpoints } from "./keyholeExercise";
 import { LESSONS } from "./curriculum";
 
 beforeAll(() => {
@@ -64,5 +64,37 @@ describe("verified instructional Keyhole F2L case", () => {
     const lesson = LESSONS.find(item => item.id === "s6-slots");
     expect(lesson?.action).toEqual({ href: "/learn/keyhole?example=fr", labelKey: "learn.keyhole.open" });
     expect(lesson?.algs).toBeUndefined();
+  });
+});
+
+describe("verified pseudo-F2L two-slot case", () => {
+  it("matches independent WASM at all checkpoints and restores both front slots together", () => {
+    const checkpoints = keyholeCheckpoints(true);
+    expect(checkpoints).toHaveLength(6);
+    checkpoints.forEach((checkpoint, cursor) => {
+      expect(checkpoint.state).toBe(wasm.scrambleToStickers([PSEUDO_SETUP, ...KEYHOLE_MOVES.slice(0, cursor)].join(" ")));
+      expect(validateCubeState(checkpoint.state).valid).toBe(true);
+    });
+    const [start, offset, , joined, inserted, restored] = checkpoints;
+    expect(start!.cross).toBe(true);
+    expect(start!.slots).toEqual({
+      FR: { corner: true, edge: false }, FL: { corner: false, edge: true },
+      BR: { corner: true, edge: true }, BL: { corner: true, edge: true },
+    });
+    expect(start!.otherCorner).toBe("UFL");
+    expect(start!.targetEdge).toBe("UF");
+    expect(offset!.cross).toBe(false);
+    expect(joined!.otherCorner).toBe("URF");
+    expect(joined!.targetEdge).toBe("UR");
+    expect(inserted!.otherCorner).toBe("DRF");
+    expect(inserted!.targetCorner).toBe("DBR");
+    expect(inserted!.targetEdge).toBe("FR");
+    expect(inserted!.slots.FR).toEqual({ corner: false, edge: true });
+    expect(inserted!.cross).toBe(false);
+    expect(restored!.cross).toBe(true);
+    expect(restored!.targetCorner).toBe("DRF");
+    expect(restored!.otherCorner).toBe("DFL");
+    expect(Object.values(restored!.slots).every(slot => slot.corner && slot.edge)).toBe(true);
+    expect(isSolvedAnyOrientation(restored!.state)).toBe(false);
   });
 });

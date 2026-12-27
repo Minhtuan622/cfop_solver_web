@@ -45,7 +45,7 @@ function recordedTimerEntry(entry: SolveHistoryEntry) {
     (entry.penalty === "none" || entry.penalty === "+2" || entry.penalty === "DNF");
 }
 
-function timedPractice(entries: readonly SolveHistoryEntry[], sessions: readonly SolveSession[], cycle: CoachDrillCycle, now: number) {
+function timedPractice(entries: readonly SolveHistoryEntry[], sessions: readonly SolveSession[], cycle: CoachDrillCycle, now: number, exactId?: string) {
   const end = cycle.remeasureAt ?? now;
   const practice = practiceSessionIds(sessions);
   const knownSession = new Map(sessions.map(session => [session.id, session]));
@@ -62,12 +62,18 @@ function timedPractice(entries: readonly SolveHistoryEntry[], sessions: readonly
     // A practice session AND its actual case tag are needed. A manually tagged
     // normal solve is not drill evidence; ambiguous multiple case tags are excluded.
     const caseTags = entry.tags.filter(isCoachCaseTag);
-    if (caseTags.length !== 1 || !PHASE_CASE[cycle.phase].test(caseTags[0])) continue;
+    if (caseTags.length !== 1 || !PHASE_CASE[cycle.phase].test(caseTags[0]) || (exactId !== undefined && caseTags[0] !== exactId)) continue;
     seen.add(entry.id);
     attempts += 1;
     if (coachEffectiveTime(entry) !== null) valid += 1;
   }
   return { attempts, valid };
+}
+
+/** Rolling seven-day count of actual, tagged isolated Timer attempts for this case. */
+export function countCoachExactCasePractice(entries: readonly SolveHistoryEntry[], sessions: readonly SolveSession[], phase: CoachDrillPhase, id: string, now: number) {
+  if (!PHASE_CASE[phase].test(id)) return { attempts: 0, valid: 0 };
+  return timedPractice(entries, sessions, { phase, startedAt: now - BASELINE_MS, remeasureAt: null }, now, id);
 }
 
 type PhaseMethod = "manual" | "smartcube";

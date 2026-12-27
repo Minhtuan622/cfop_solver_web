@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { CoachExactCaseButton } from "./CoachExactCaseButton";
 import { CoachF2LInsightsView } from "./CoachF2LInsights";
 import { Link } from "wouter";
 import { Button, buttonClass } from "@/components/ui/Button";
@@ -98,6 +99,7 @@ export function CoachCaseCard({ entries, sessions, now, onInsights }: {
                       className={`${buttonClass("soft")} ${actionClass} shrink-0 self-start`}>
                       {t("coach.case.review", { id: item.id })}
                     </Link>
+                    <CoachExactCaseButton phase={item.family} id={item.id} entries={entries} sessions={sessions} now={now} />
                   </li>
                 ))}
               </ul>
@@ -113,7 +115,7 @@ export function CoachCaseCard({ entries, sessions, now, onInsights }: {
         </>
       )}
       <p className="m-0 text-xs leading-relaxed text-muted">{t("coach.case.scope", { count: count(COACH_CASE_WINDOW) })}</p>
-      <CoachF2LInsightsView result={current?.status === "ready" ? current.result.f2l : undefined} />
+      <CoachF2LInsightsView result={current?.status === "ready" ? current.result.f2l : undefined} entries={entries} sessions={sessions} now={now} />
     </Card>
   );
 }

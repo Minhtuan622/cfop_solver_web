@@ -1,3 +1,4 @@
+import { isCaseTrendView } from "@/features/timer/lib/caseTrendRoute";
 import { isNativeApp } from "@/lib/nativeApp";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import { ScrambleMoves } from "@/components/common/ScrambleMoves";
@@ -56,7 +57,7 @@ import {
   usesMeanOfThree,
 } from "@/lib/timerEvents";
 import { parseTimerLink } from "@/lib/timerLink";
-import { clearCoachTimerRequest, readCoachTimerRequest } from "@/lib/coachTimerLink";
+import { clearCoachTimerRequest, coachTimerOwner, readCoachTimerCase, readCoachTimerRequest } from "@/lib/coachTimerLink";
 import { CoachTimerSetupDialog } from "@/features/timer/components/CoachTimerSetupDialog";
 import { persistCoachTimerSelection } from "@/features/timer/lib/coachTimerSelection";
 import { readFmcAttempt } from "@/features/timer/lib/fmc";
@@ -173,7 +174,15 @@ const TIMER_LAYOUT_BLOCKS: readonly BlockDef[] = [
 ];
 
 /** Bấm giờ từng khối, hoặc relay khi ô chọn đang ở một bộ relay. Hai chế độ dựng riêng nên không lẫn phím tắt hay lịch sử. */
+const PracticeCaseTrendView = lazy(() => import("@/features/timer/components/PracticeCaseTrendView"));
+
 export default function TimerLab() {
+  const search = useSearch();
+  if (isCaseTrendView(search)) return <Suspense fallback={null}><PracticeCaseTrendView /></Suspense>;
+  return <TimerModeScreen />;
+}
+
+function TimerModeScreen() {
   const search = useSearch();
   const [, navigate] = useLocation();
   const [relayId, setRelayId] = useState(() => parseRelayId(readStoredValue(RELAY_MODE_KEY)));
@@ -219,6 +228,9 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
   }));
   const timerLinkSearch = useSearch();
   const coachSetup = readCoachTimerRequest(timerLinkSearch);
+  const coachCase = readCoachTimerCase(timerLinkSearch);
+  const [targetCase, setTargetCase] = useState<{ id: string; owner: string } | null>(null);
+  const activeTargetCase = targetCase?.owner === coachTimerOwner() ? targetCase.id : null;
   const [timerLink] = useState(() =>
     window.location.pathname.startsWith("/timer")
       ? parseTimerLink(window.location.search)
@@ -499,12 +511,13 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
       if (request === scrambleRequest.current) setScrambleLoading(false);
     }
   };
-  const nextScramble = async (clearSaved = true, selectedEvent = eventId, selectedPractice: PracticeSelection = practiceKind) => {
+  const nextScramble = async (clearSaved = true, selectedEvent = eventId, selectedPractice: PracticeSelection = practiceKind, exactId: string | null = activeTargetCase) => {
     if (selectedEvent === "333mbf") {
       await generateMultiBlindScrambles(multiBlindAttempted, clearSaved);
       return;
     }
     const request = ++scrambleRequest.current;
+    const requestOwner = coachTimerOwner();
     setScrambleError("");
     if (clearSaved) setTimerVersion(value => value + 1);
     if (request === scrambleRequest.current && clearSaved) {
@@ -514,8 +527,8 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
     try {
       if (selectedPractice !== "standard" && (selectedEvent === "333" || selectedEvent === "333oh")) {
         const cases = await loadPracticeCases(selectedPractice);
-        const draw = drawPractice(selectedPractice, cases, { avoidId: practiceDraw?.caseId });
-        if (request === scrambleRequest.current) {
+        const draw = drawPractice(selectedPractice, cases, { avoidId: practiceDraw?.caseId, exactId });
+        if (request === scrambleRequest.current && (!exactId || requestOwner === coachTimerOwner())) {
           setScramble(draw.scramble);
           setPracticeDraw(draw);
         }
@@ -536,6 +549,7 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
   };
   // Scramble cũ hoặc tự nhập: bỏ lượt sinh đang chờ và đặt lại đồng hồ.
   const showScramble = (next: string, draw: PracticeDraw | null) => {
+    setTargetCase(null);
     scrambleRequest.current += 1;
     setScramble(next);
     setPracticeDraw(draw);
@@ -571,7 +585,8 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
     else if (!openPracticeSession(selection, eventId)) return;
     setPracticeKind(selection);
     writeStoredValue("cfop-timer-practice", selection);
-    void nextScramble(true, eventId, selection);
+    setTargetCase(null);
+    void nextScramble(true, eventId, selection, null);
   };
   const selectTimerEvent = (nextEventId: TimerEventId) => {
     setEventId(nextEventId);
@@ -590,7 +605,8 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
     setSelectedMetric(null);
     setTagFilter("all");
     setNoteQuery("");
-    void nextScramble(true, nextEventId, nextPractice);
+    setTargetCase(null);
+    void nextScramble(true, nextEventId, nextPractice, null);
   };
   const bluetooth = useBluetoothTimer();
   const bleTimer =
@@ -656,7 +672,7 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
     (isFmc && Boolean(readFmcAttempt()));
   const applyCoachSetup = () => {
     if (!coachSetup || coachSetupBlocked) return;
-    if (readCoachTimerRequest(timerLinkSearch) !== coachSetup) {
+    if (readCoachTimerRequest(timerLinkSearch) !== coachSetup || readCoachTimerCase(timerLinkSearch) !== coachCase) {
       clearCoachTimerRequest(timerLinkSearch);
       navigate("/timer", { replace: true });
       return;
@@ -665,7 +681,7 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
     const session = selection === "standard" ? null : getOrCreatePracticeSession(selection, "333");
     if (selection !== "standard" && !session) return;
     const nextSession = session?.id ?? DEFAULT_SESSION_ID;
-    if (readCoachTimerRequest(timerLinkSearch) !== coachSetup) {
+    if (readCoachTimerRequest(timerLinkSearch) !== coachSetup || readCoachTimerCase(timerLinkSearch) !== coachCase) {
       clearCoachTimerRequest(timerLinkSearch);
       navigate("/timer", { replace: true });
       return;
@@ -685,7 +701,8 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
     setTagFilter("all");
     setNoteQuery("");
     setMoreOpen(false);
-    void nextScramble(true, "333", selection);
+    setTargetCase(coachCase ? { id: coachCase, owner: coachTimerOwner() } : null);
+    void nextScramble(true, "333", selection, coachCase);
     clearCoachTimerRequest(timerLinkSearch);
     navigate("/timer", { replace: true });
   };
@@ -940,7 +957,10 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
                 />
   );
   const renderPracticeBar = (list = false) => (
+    <>
     <PracticeBar list={list} selection={practiceKind} draw={practiceKind === "standard" ? null : practiceDraw} loading={scrambleLoading} onSelect={choosePractice} />
+    {activeTargetCase && <p className="m-0 text-xs text-muted">{t("timer.coachSetup.caseActive", { id: activeTargetCase })}</p>}
+    </>
   );
   const practiceBar = renderPracticeBar();
   const renderAnalytics = (defaultOpen = false, bare = false) => (
@@ -1502,7 +1522,7 @@ function SingleTimer({ onSelectRelay }: { onSelectRelay: (value: string) => void
             ) : null}
 
             {coachSetup && timerMode !== "inspection" && timerMode !== "running" ? (
-              <CoachTimerSetupDialog setup={coachSetup} blocked={coachSetupBlocked} onConfirm={applyCoachSetup}
+              <CoachTimerSetupDialog setup={coachSetup} caseId={coachCase} blocked={coachSetupBlocked} onConfirm={applyCoachSetup}
                 onCancel={() => { clearCoachTimerRequest(timerLinkSearch); navigate("/timer", { replace: true }); }} />
             ) : null}
             {replayDialogs}

@@ -9,7 +9,7 @@ import { readStoredSolveHistory, SOLVE_HISTORY_TRIMMED_EVENT } from "@/lib/solve
 import { SOLVE_HISTORY_RESTORED_EVENT } from "@/lib/solveHistoryEvents";
 import { DEFAULT_SESSION_ID, readStoredSessions } from "@/lib/solveSessions";
 import { TIMER_EVENTS, timerEventLabel, type TimerEventId } from "@/lib/timerEvents";
-import { buildYearReport, isYearReportTimedEvent, yearReportCsv, yearReportSessions, yearReportYears, YEAR_REPORT_MIN_MEDIAN, type YearReportStats } from "../lib/yearlyReport";
+import { buildEventYearProgress, buildYearReport, isYearReportTimedEvent, yearReportCsv, yearReportSessions, yearReportYears, YEAR_REPORT_MIN_MEDIAN, type YearReportStats } from "../lib/yearlyReport";
 
 const readData = () => ({ entries: readStoredSolveHistory(), sessions: readStoredSessions(), now: Date.now() });
 const timedEvents = TIMER_EVENTS.filter(({ id }) => isYearReportTimedEvent(id));
@@ -60,6 +60,7 @@ export function YearlyReport() {
   const sessions = useMemo(() => yearReportSessions(data.sessions, eventId), [data.sessions, eventId]);
   const sessionId = sessions.some(session => session.id === pickedSession) ? pickedSession : DEFAULT_SESSION_ID;
   const report = useMemo(() => buildYearReport(data.entries, data.sessions, year, eventId, sessionId, data.now), [data, year, eventId, sessionId]);
+  const eventProgress = useMemo(() => buildEventYearProgress(data.entries, year, data.now), [data, year]);
   const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
   return (
@@ -106,6 +107,25 @@ export function YearlyReport() {
           <Button type="button" variant="soft" className="mt-3 min-h-11 w-full sm:w-auto" onClick={() =>
             downloadFile(`cfop-yearly-${year}-${eventId}.csv`, "text/csv;charset=utf-8", "\uFEFF" + yearReportCsv(report, timezone))
           }>{t("recap.report.export")}</Button>
+          <section aria-label={t("recap.progress.title")} className="mt-5 min-w-0 pt-4">
+            <h3 className="m-0 text-base font-semibold text-ink">{t("recap.progress.title")}</h3>
+            <p className="m-0 mt-2 text-xs leading-relaxed text-muted">{t("recap.progress.scope", { year, prior: year - 1 })}</p>
+            <p className="m-0 mt-2 text-xs leading-relaxed text-muted">{t("recap.progress.rules", { count: YEAR_REPORT_MIN_MEDIAN })}</p>
+            {eventProgress.length ? (
+              <ul aria-live="polite" className="m-0 mt-3 grid list-none grid-cols-1 gap-2 p-0 sm:grid-cols-2">
+                {eventProgress.map(row => (
+                  <li key={row.eventId} className="min-w-0 rounded-panel bg-surface-2 p-3">
+                    <h4 className="m-0 text-sm font-semibold text-ink">{timerEventLabel(row.eventId, language)}</h4>
+                    <p className="m-0 mt-1 break-words text-sm font-semibold text-ink">{row.medianChangePercent === null
+                      ? t("recap.progress.insufficient")
+                      : t("recap.progress.change", { value: formatNumber(row.medianChangePercent === 0 ? 0 : row.medianChangePercent, localeOf(language), { signDisplay: "exceptZero" }) })}</p>
+                    <p className="m-0 mt-2 text-xs text-muted">{t("recap.progress.sample", { year, valid: row.current.valid, attempts: row.current.attempts, dnf: row.current.dnf })}</p>
+                    <p className="m-0 text-xs text-muted">{t("recap.progress.sample", { year: year - 1, valid: row.previous.valid, attempts: row.previous.attempts, dnf: row.previous.dnf })}</p>
+                  </li>
+                ))}
+              </ul>
+            ) : <p className="m-0 mt-3 text-sm text-muted">{t("recap.progress.empty")}</p>}
+          </section>
         </>
       ) : null}
     </section>

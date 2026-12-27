@@ -6,7 +6,7 @@ import { LESSONS } from "../lib/curriculum";
 import { LessonBody } from "./LessonBody";
 import { KeyholeExercisePage } from "./KeyholeExercisePage";
 
-afterEach(cleanup);
+afterEach(() => { cleanup(); window.history.replaceState({}, "", "/"); });
 
 describe("Keyhole lesson entry and replay", () => {
   it("opens a direct concrete exercise from the existing s6-slots lesson", () => {
@@ -51,4 +51,22 @@ describe("Keyhole lesson entry and replay", () => {
     expect(JSON.stringify(localStorage)).toBe(before);
     expect(JSON.stringify(sessionStorage)).toBe(draft);
   });
+  it("selects the pseudo variant, shows both restored front slots, and resets on switching", () => {
+    window.history.replaceState({}, "", "/learn/keyhole?example=pseudo");
+    render(<KeyholeExercisePage />);
+    expect(screen.getByRole("heading", { name: "Bài tập Pseudo F2L: hai slot" })).toBeInTheDocument();
+    const moves = within(screen.getByRole("group", { name: "Các nước Pseudo F2L" }));
+    fireEvent.click(moves.getByRole("button", { name: "R'" }));
+    expect(screen.getByRole("status")).toHaveTextContent("Nước 4 / 5");
+    expect(screen.getByText("Góc đích DFL đang ở").nextElementSibling).toHaveTextContent("DRF");
+    fireEvent.click(within(screen.getByRole("group", { name: "Mô phỏng Pseudo F2L" })).getByRole("button", { name: "Tiếp" }));
+    const table = within(screen.getByRole("table", { name: "Trạng thái thực tế của từng slot" }));
+    expect(table.getByRole("row", { name: /^FR / })).toHaveTextContent("FRĐúngĐúng");
+    expect(table.getByRole("row", { name: /^FL / })).toHaveTextContent("FLĐúngĐúng");
+    expect(screen.getByText("Đã hoàn thành cả bốn slot F2L; tầng cuối vẫn chưa giải.")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("link", { name: "Mở bài tập Keyhole" }));
+    expect(screen.getByRole("heading", { name: "Bài tập Keyhole F2L" })).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Nước 0 / 5");
+  });
+
 });

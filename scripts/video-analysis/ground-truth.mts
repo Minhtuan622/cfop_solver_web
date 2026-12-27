@@ -3,7 +3,7 @@ import { createReadStream, existsSync, lstatSync, mkdirSync, readFileSync, realp
 import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { parseArgs } from "node:util";
-import { annotationSchema, recordingManifestSchema, validateGroundTruth, validateManifest, type FrozenCase, type ProbedVideo, type RecordingClip } from "./groundTruthValidation.mts";
+import { annotationSchema, matchesDecoderTimeline, recordingManifestSchema, validateGroundTruth, validateManifest, type FrozenCase, type ProbedVideo, type RecordingClip } from "./groundTruthValidation.mts";
 import { ROOT } from "./node-solver.mts";
 
 const HELP = `Prepare and validate local, independently annotated footage. Requires ffprobe (FFmpeg).
@@ -58,6 +58,7 @@ async function probeVideo(file: string): Promise<ProbedVideo> {
   // The existing reader samples a uniform frame cadence. If the source is VFR,
   // normalize locally before annotation so no timestamps from another file mix in.
   if (frameTimesMs.some((time, index) => !Number.isFinite(time) || time > durationMs || (index > 0 && (time <= frameTimesMs[index - 1] || Math.abs(time - frameTimesMs[index - 1] - 1000 / fps) > 2)))) throw new Error(`${path.basename(file)}: non-uniform/malformed timestamps; normalize to constant frame rate before annotating`);
+  if (!matchesDecoderTimeline({ fps, durationMs, frameTimesMs })) throw new Error(`${path.basename(file)}: frame timeline does not match decoder duration/fps; normalize to video-only constant frame rate before annotating`);
   if (await hash(file) !== beforeHash) throw new Error(`${path.basename(file)}: clip changed during metadata review`);
   return { sha256: beforeHash, width: stream.width, height: stream.height, fps, durationMs, frameTimesMs };
 }

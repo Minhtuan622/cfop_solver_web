@@ -64,7 +64,7 @@ bấm, tối đa 512 ký hiệu và 4.096 ký tự; không có worker hay tác v
 | Cross/XCross | Bộ giải và kiểm chứng direct search đã có; UI so sánh mở đầu, tổng nước, xoay khối và fallback. Cần thêm tùy chọn so sánh các mức sâu hơn theo lựa chọn người dùng. |
 | Fingertrick/regrip/rotation | Đếm rotation và ký hiệu nước, có phép viết lại bỏ x/y/z tương đương sticker và công khai phép xoay cuối còn lại. Fingertrick/regrip thực tế cần mô hình tư thế tay/độ thuận tay được kiểm chứng. Không suy ra điểm độ khó hoặc thời gian chỉ từ chuỗi nước. |
 | Theo trình độ / so sánh nghiệm người dùng | Đã nhập và kiểm chứng chuỗi từ cùng trạng thái/cách cầm; so sánh nước, xoay khối, mốc quan sát chính xác. Cần thêm hướng dẫn lựa chọn phương án theo trình độ trên dữ liệu luyện tập đã đo; không tuyên bố nhanh hơn khi chưa đo. |
-| Pseudo F2L / Multislotting / Keyhole | Cần thuật toán và fixture kiểm chứng phase predicate, phân biệt cặp tạm và cặp hoàn chỉnh, kiểm tra replay; không gắn nhãn kỹ thuật khi engine không chứng minh. |
+| Pseudo F2L / Multislotting / Keyhole | Có ví dụ Keyhole và Pseudo F2L hai slot kiểm chứng sticker tại từng mốc. Cần thuật toán và fixture cho tìm kiếm tổng quát, kiểm chứng phase predicate, phân biệt cặp tạm và cặp hoàn chỉnh; không gắn nhãn kỹ thuật khi engine không chứng minh. |
 | Rust/WASM benchmark | Có benchmark, giới hạn node/thời gian và CI sẵn. Giữ bài đo hiện tại; bổ sung mẫu phân bố distinct candidates nếu phát triển nhiều nghiệm cùng opening. |
 
 Thử nghiệm giao diện: dùng cùng một scramble, từ Làm theo tìm phương án trong

@@ -49,3 +49,7 @@ Khi Bộ giải hoặc tạo scramble ở Bấm giờ báo lỗi, nút **Báo l�
 ## Giải của tôi (hồ sơ WCA)
 
 Từ danh mục Tìm tính năng/Thêm hoặc menu tài khoản, **Giải của tôi** mở thẳng mục giải của tài khoản đã đăng nhập (2 thao tác duyệt/chọn, tối đa 3 khi tìm kiếm). Liên kết mở một màn hình chỉ xem riêng trong Hồ sơ, không phụ thuộc khối Giải của tôi có bị ẩn trong bố cục tùy chỉnh hay không. Người chưa liên kết WCA ID thấy hướng dẫn và nút về Hồ sơ để liên kết; chưa đăng nhập vẫn cần đăng nhập. Link #wca-competitions cũ được hỗ trợ. Không thay đổi hay ghi đè bố cục đã lưu.
+
+## Xu hướng luyện case
+
+Danh mục Tìm tính năng/Thêm → lọc **Xu hướng luyện case theo thời gian** → chọn (tối đa 3 thao tác) mở `/timer?view=case-trend` chỉ đọc, không phụ thuộc bố cục hoặc chế độ relay/bấm giờ đã chọn. Dùng lại đúng thẻ dữ liệu luyện case đã có; không dựng đồng hồ, đổi scramble, phiên hay lịch sử. Liên kết có scramble hoặc yêu cầu Coach không bị chuyển thành trang thống kê. Bấm Về Bấm giờ để quay lại chế độ đã chọn.
