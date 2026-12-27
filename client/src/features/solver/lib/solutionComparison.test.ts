@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import * as wasm from "@solver-wasm/solver_wasm.js";
-import { applyFastMoves, invertAlgorithm, SOLVED_FAST_STATE, stateFromScramble } from "@/lib/fastCube";
+import { applyFastMoves, invertAlgorithm, isSolvedAnyOrientation, SOLVED_FAST_STATE, stateFromScramble } from "@/lib/fastCube";
 import { CROSS_TO_D_ROTATION, heldNotationResult, orientForCross, scrambledState } from "@/lib/scrambleOrientation";
 import type { CrossColor, OpeningMode, SolverResult, XCrossOptions } from "@/lib/solverRuntime";
 import { alternativeOpening, isReplayableSolution, isVerifiedOpeningCandidate, sameSolutionSequence, solutionMeasures } from "./solutionComparison";
@@ -32,6 +32,103 @@ function slotClaimFixture(color: CrossColor, label: string, tier: OpeningMode, r
   return {
     initial_state: initial, final_state: state, trace, phases, algorithm: trace.map(step => step.move).join(" "),
     opening: { requested: tier, target: tier, achieved: tier, attempts: [tier], did_fallback: false, fallback_count: 0 },
+    last_layer: { requested: "auto", achieved: "oll_pll", attempts: ["oll_pll"], did_fallback: false, fallback_count: 0 },
+  };
+}
+
+// Independent face-turn scrambles isolate FR and FL. A planar F2L phase
+// can solve two pairs incidentally, but cannot claim the wrong slot or
+// break Cross/previous pairs at its declared boundary.
+function namedF2lFixture(
+  color: CrossColor,
+  scenario: "ordered" | "swapped" | "lost" | "crossLost" | "incidental",
+  partial = false,
+  rotation = ""
+): SolverResult {
+  const a = "R U R'", b = "L' U' L";
+  const grip = CROSS_TO_D_ROTATION[color];
+  const frame = (algorithm: string) => [grip, algorithm, invertAlgorithm(grip)].filter(Boolean).join(" ");
+  const setup = scenario === "lost" || scenario === "crossLost" ? a : [a, b].join(" ");
+  const initial = applyFastMoves(SOLVED_FAST_STATE, frame(setup));
+  const first = scenario === "lost" ? [invertAlgorithm(a), b].join(" ")
+    : scenario === "crossLost" ? [invertAlgorithm(a), "L"].join(" ")
+      : scenario === "incidental" ? [invertAlgorithm(b), invertAlgorithm(a)].join(" ") : invertAlgorithm(b);
+  const second = scenario === "lost" ? invertAlgorithm(b) : scenario === "crossLost" ? "L'" : invertAlgorithm(a);
+  const opening = partial ? "xcross" : "cross";
+  const plan = [
+    { name: partial ? "xcross_BR" : "cross", text: rotation },
+    { name: scenario === "swapped" || scenario === "lost" || scenario === "crossLost" ? "f2l_FR" : "f2l_FL",
+      text: [invertAlgorithm(rotation), frame(first)].filter(Boolean).join(" ") },
+    ...(scenario === "incidental" ? [] : [{ name: scenario === "ordered" ? "f2l_FR" : "f2l_FL", text: frame(second) }]),
+  ];
+  let state = initial;
+  const trace: SolverResult["trace"] = [];
+  const phases = plan.map(({ name, text }) => {
+    const moves = text ? text.split(" ") : [];
+    const start = trace.length;
+    for (const move of moves) {
+      state = applyFastMoves(state, move);
+      trace.push({ index: trace.length + 1, phase: name, move, state });
+    }
+    return { name, moves, algorithm: text, state_after: state, start, end: trace.length, valid_after: true, predicate_after: true, case_id: null };
+  });
+  return {
+    initial_state: initial, final_state: state, trace, phases, algorithm: trace.map(step => step.move).join(" "),
+    opening: { requested: opening, target: opening, achieved: opening, attempts: [opening], did_fallback: false, fallback_count: 0 },
+    last_layer: { requested: "auto", achieved: "oll_pll", attempts: ["oll_pll"], did_fallback: false, fallback_count: 0 },
+  };
+}
+
+const eoUnfinished = "F R U R' U' F'";
+const eoOriented = "R U R' U R U2 R'";
+const f2lUnfinished = "R U R'";
+const lastLayerClaimCases: readonly {
+  label: string; setup: string; plan: readonly (readonly [string, string])[]; valid: boolean;
+}[] = [
+  { label: "OLL solved, PLL skip", setup: eoUnfinished, plan: [["oll", invertAlgorithm(eoUnfinished)], ["pll", ""]], valid: true },
+  { label: "OLL skip, PLL solved", setup: "U", plan: [["oll", ""], ["pll", "U'"]], valid: true },
+  { label: "both legal skips", setup: "", plan: [["oll", ""], ["pll", ""]], valid: true },
+  { label: "rotated OLL boundary", setup: eoUnfinished, plan: [["oll", invertAlgorithm(eoUnfinished) + " y"], ["pll", "y'"]], valid: true },
+  { label: "ZBLL with EO", setup: eoOriented, plan: [["zbll", invertAlgorithm(eoOriented)]], valid: true },
+  { label: "1LLL without EO", setup: eoUnfinished, plan: [["1lll", invertAlgorithm(eoUnfinished)]], valid: true },
+  { label: "false zero-move OLL", setup: eoUnfinished, plan: [["oll", ""], ["pll", invertAlgorithm(eoUnfinished)]], valid: false },
+  { label: "OLL starts before F2L", setup: f2lUnfinished, plan: [["oll", invertAlgorithm(f2lUnfinished)], ["pll", ""]], valid: false },
+  { label: "OLL loses F2L", setup: eoUnfinished, plan: [["oll", invertAlgorithm(eoUnfinished) + " R U R'"], ["finish", invertAlgorithm(f2lUnfinished)]], valid: false },
+  { label: "PLL starts unoriented", setup: eoUnfinished, plan: [["pll", invertAlgorithm(eoUnfinished)]], valid: false },
+  { label: "PLL ends unsolved", setup: "U2", plan: [["oll", ""], ["pll", "U"], ["finish", "U"]], valid: false },
+  { label: "ZBLL starts without EO", setup: eoUnfinished, plan: [["zbll", invertAlgorithm(eoUnfinished)]], valid: false },
+  { label: "ZBLL ends unsolved", setup: "U2", plan: [["zbll", "U"], ["finish", "U"]], valid: false },
+  { label: "1LLL starts before F2L", setup: f2lUnfinished, plan: [["1lll", invertAlgorithm(f2lUnfinished)]], valid: false },
+  { label: "1LLL ends unsolved", setup: "U2", plan: [["1lll", "U"], ["finish", "U"]], valid: false },
+  { label: "generic legacy last layer", setup: eoUnfinished, plan: [["last_layer", invertAlgorithm(eoUnfinished)]], valid: true },
+];
+
+// Every claim fixture is a legal full sticker replay. Only the phase
+// objective changes: a final solved result cannot prove an earlier label.
+function lastLayerClaimFixture(
+  color: CrossColor, setup: string, plan: readonly (readonly [string, string])[],
+  rotation = "", finalRotation = ""
+): SolverResult {
+  const grip = CROSS_TO_D_ROTATION[color];
+  const frame = (algorithm: string) => algorithm ? [grip, algorithm, invertAlgorithm(grip)].filter(Boolean).join(" ") : "";
+  const initial = applyFastMoves(SOLVED_FAST_STATE, frame(setup));
+  const fullPlan = [{ name: "cross", text: rotation }, ...plan.map(([name, text], index) => ({
+    name, text: [index === 0 ? invertAlgorithm(rotation) : "", frame(text), index === plan.length - 1 ? finalRotation : ""].filter(Boolean).join(" "),
+  }))];
+  let state = initial;
+  const trace: SolverResult["trace"] = [];
+  const phases = fullPlan.map(({ name, text }) => {
+    const moves = text ? text.split(" ") : [];
+    const start = trace.length;
+    for (const move of moves) {
+      state = applyFastMoves(state, move);
+      trace.push({ index: trace.length + 1, phase: name, move, state });
+    }
+    return { name, moves, algorithm: text, state_after: state, start, end: trace.length, valid_after: true, predicate_after: true, case_id: null };
+  });
+  return {
+    initial_state: initial, final_state: state, trace, phases, algorithm: trace.map(step => step.move).join(" "),
+    opening: { requested: "cross", target: "cross", achieved: "cross", attempts: ["cross"], did_fallback: false, fallback_count: 0 },
     last_layer: { requested: "auto", achieved: "oll_pll", attempts: ["oll_pll"], did_fallback: false, fallback_count: 0 },
   };
 }
@@ -218,6 +315,71 @@ describe("independent CFOP candidate verification", () => {
       Reflect.deleteProperty(legacy, "last_layer");
       expect(isReplayableSolution(legacy, initial)).toBe(true);
       expect(isVerifiedOpeningCandidate(legacy, initial, "D", "cross", { lastLayer: requested })).toBe(false);
+    }
+  });
+
+  it.each(colors)("checks named F2L objectives, prior pairs and Cross at the phase boundary (%s)", color => {
+    for (const partial of [false, true]) {
+      for (const rotation of ["", "y", "x"]) {
+        for (const scenario of ["ordered", "swapped", "lost", "crossLost", "incidental"] as const) {
+          const result = namedF2lFixture(color, scenario, partial, rotation);
+          expect(result.final_state).toBe(SOLVED_FAST_STATE);
+          // All five cases replay fully and report predicate_after=true.
+          expect(isReplayableSolution(result, result.initial_state)).toBe(true);
+          expect(isVerifiedOpeningCandidate(result, result.initial_state, color, partial ? "xcross" : "cross")).toBe(
+            scenario === "ordered" || scenario === "incidental"
+          );
+        }
+      }
+    }
+    const fallback = namedF2lFixture(color, "ordered");
+    fallback.opening = { requested: "xcross", target: "xcross", achieved: "none", attempts: ["xcross", "cross"], did_fallback: true, fallback_count: 1 };
+    expect(isVerifiedOpeningCandidate(fallback, fallback.initial_state, color, "xcross", { openingFindResult: true })).toBe(true);
+
+    // A generic older F2L phase has no named claim; do not demand a fixed
+    // count or reject legitimate omitted/incidentally solved substeps.
+    const generic = namedF2lFixture(color, "ordered");
+    const first = generic.phases[1]!;
+    first.name = "f2l";
+    for (const step of generic.trace.slice(first.start, first.end)) step.phase = first.name;
+    expect(isVerifiedOpeningCandidate(generic, generic.initial_state, color, "cross")).toBe(true);
+
+    const repeated = namedF2lFixture(color, "ordered");
+    const second = repeated.phases[2]!;
+    second.name = "f2l_FL";
+    for (const step of repeated.trace.slice(second.start, second.end)) step.phase = second.name;
+    expect(isReplayableSolution(repeated, repeated.initial_state)).toBe(true);
+    expect(isVerifiedOpeningCandidate(repeated, repeated.initial_state, color, "cross")).toBe(false);
+  });
+
+  it.each(colors)("verifies explicit last-layer objectives, including skips and rotated boundaries (%s)", color => {
+    for (const fixture of lastLayerClaimCases) {
+      for (const rotation of ["", "x", "y'"]) {
+        for (const finalRotation of ["", "z2"]) {
+          const result = lastLayerClaimFixture(color, fixture.setup, fixture.plan, rotation, finalRotation);
+          expect(isSolvedAnyOrientation(result.final_state), fixture.label).toBe(true);
+          expect(isReplayableSolution(result, result.initial_state), fixture.label).toBe(true);
+          expect(isVerifiedOpeningCandidate(result, result.initial_state, color, "cross"), fixture.label).toBe(fixture.valid);
+        }
+      }
+    }
+  });
+
+  it("accepts real WASM zero-move skips and direct ZBLL/1LLL catalog cases", () => {
+    const solved = wasm.solve(SOLVED_FAST_STATE, { crossColor: "D", opening: "cross", lastLayer: "oll_pll" });
+    expect(solved.phases.find(phase => phase.name === "oll")?.moves).toEqual([]);
+    expect(solved.phases.find(phase => phase.name === "pll")?.moves).toEqual([]);
+    expect(isVerifiedOpeningCandidate(solved, SOLVED_FAST_STATE, "D", "cross", { lastLayer: "oll_pll" })).toBe(true);
+    // The exact inverse of a known Rust catalog case is directly recognized.
+    for (const [mode, algorithm] of [
+      ["zbll", "R U2 R2 F2 U' R2 U' R2 U F2 U R"], // ZBLLAS-001
+      ["1lll", "R U2 R2 F R U R' U' F' U R U R' F R F'"], // 1LLL-01-003
+    ] as const) {
+      const initial = stateFromScramble(invertAlgorithm(algorithm));
+      const result = wasm.solve(initial, { crossColor: "D", opening: "cross", lastLayer: mode });
+      expect(result.last_layer.achieved).toBe(mode);
+      expect(result.phases.at(-1)?.name).toBe(mode);
+      expect(isVerifiedOpeningCandidate(result, initial, "D", "cross", { lastLayer: mode })).toBe(true);
     }
   });
 

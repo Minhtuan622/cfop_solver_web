@@ -5,6 +5,8 @@ import { defaultSubXTarget, percent, subXStats } from "../lib/subX";
 import { recordJourney } from "../lib/recordJourney";
 import { solveHours } from "../lib/solveHours";
 import { practiceCalendar } from "../lib/practiceCalendar";
+import { phaseComposition } from "../lib/phaseComposition";
+import type { SolveSession } from "@/lib/solveSessions";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { effectiveTime, type SolveHistoryEntry } from "@/lib/solveHistory";
 import { formatShortSolveTime, formatSeconds } from "@/lib/formatShortSolveTime";
@@ -60,22 +62,6 @@ function distribution(valid: number[]) {
   return { counts, peak, from: lo + peak * step, to: lo + (peak + 1) * step };
 }
 
-function phaseAverages(entries: SolveHistoryEntry[]) {
-  const sums = new Map<string, { total: number; count: number }>();
-  for (const entry of entries) {
-    for (const split of entry.phaseSplits) {
-      if (split.elapsedMs <= 0) continue;
-      const current = sums.get(split.phase) ?? { total: 0, count: 0 };
-      sums.set(split.phase, { total: current.total + split.elapsedMs, count: current.count + 1 });
-    }
-  }
-  const rows = PHASES.map(phase => {
-    const sum = sums.get(phase.id);
-    return { ...phase, value: sum ? sum.total / sum.count : null };
-  });
-  return rows.some(row => row.value !== null) ? rows : null;
-}
-
 /** Bảng ô bento đầu trang Kết quả: biểu đồ lớn, kỷ lục, so sánh, phân bố, giai đoạn, hôm nay. */
 export function HistoryBento({
   filtered,
@@ -84,10 +70,13 @@ export function HistoryBento({
   narrow = false,
   onShowDay,
   calendarEntries,
+  phaseSessions = [],
 }: {
   filtered: SolveHistoryEntry[];
   /** Lịch luyện tập đếm mọi loại Rubik dù số liệu chỉ tính cho một loại; mặc định là filtered. */
   calendarEntries?: SolveHistoryEntry[];
+  /** Includes tombstones so historical practice sessions remain classified. */
+  phaseSessions?: readonly SolveSession[];
   valid: number[];
   chart: HistoryTrendPoint[];
   /** Nằm trong cột hẹp (bố cục máy tính một màn hình): lưới 6 cột để ô số không bị bóp. */
@@ -103,7 +92,8 @@ export function HistoryBento({
   const before = times.slice(COMPARE_WINDOW, COMPARE_WINDOW * 2).filter((value): value is number => value !== null);
   const delta = recent.length >= 3 && before.length >= 3 ? average(recent) - average(before) : null;
   const dist = distribution(valid);
-  const phases = phaseAverages(filtered.slice(0, 100));
+  const measuredPhases = phaseComposition(filtered.slice(0, 100), phaseSessions);
+  const phases = measuredPhases?.map((row, index) => ({ ...PHASES[index], value: row.value })) ?? null;
   const phaseTotal = phases?.reduce((sum, row) => sum + (row.value ?? 0), 0) ?? 0;
   const today = filtered.filter(entry => isSameDay(entry.createdAt, Date.now()));
   const todayValid = today.map(effectiveTime).filter((value): value is number => value !== null);

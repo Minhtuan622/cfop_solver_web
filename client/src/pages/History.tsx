@@ -496,6 +496,7 @@ function HistoryDashboard() {
       <HistoryBento
         filtered={statsEntries}
         calendarEntries={filtered}
+        phaseSessions={readStoredSessions()}
         valid={valid}
         chart={chart}
         narrow={desk}

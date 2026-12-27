@@ -116,7 +116,7 @@ export const historyWords: Dictionary = {
   "history.bento.peak": ["Hay rơi vào {from}–{to} giây", "Most solves land at {from}–{to}s"],
   "history.bento.needMore": ["Cần ít nhất 5 lượt hợp lệ.", "Needs at least 5 valid solves."],
   "history.bento.phases": ["Trung bình mỗi giai đoạn", "Average per stage"],
-  "history.bento.f2lShare": ["F2L chiếm {percent}% thời gian giải.", "F2L takes {percent}% of the solve."],
+  "history.bento.f2lShare": ["F2L chiếm {percent}% thời gian các giai đoạn có đủ mốc đo.", "F2L accounts for {percent}% of measured complete phase time."],
   "history.bento.solves": ["{count} lượt", "{count} solves"],
   "history.bento.todayBest": ["Tốt nhất {time}", "Best {time}"],
   "history.bento.todayEmpty": ["Chưa giải hôm nay", "No solves yet today"],

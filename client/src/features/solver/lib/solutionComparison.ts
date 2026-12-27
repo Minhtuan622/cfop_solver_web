@@ -66,12 +66,68 @@ const SLOT_STICKERS: Record<F2LSlot, readonly number[]> = {
 };
 const centerOrder = (state: string) => FACES.map((_, index) => state[index * 9 + 4]).join("");
 
+function f2lCheckpoint(state: string, crossColor: CrossColor) {
+  const crossFace = FACES.find((_, index) => state[index * 9 + 4] === crossColor);
+  if (!crossFace) return null;
+  const bottom = orientForCross(state, crossFace);
+  // Rust's CROSS_ROTATIONS define the original front as well as the bottom.
+  // Restore that side orientation even when a phase contains a cube rotation.
+  const expectedCenters = centerOrder(orientForCross(SOLVED_FAST_STATE, crossColor));
+  const held = ["", "y", "y'", "y2"].map(rotation => applyFastMoves(bottom, rotation))
+    .find(candidate => centerOrder(candidate) === expectedCenters);
+  if (!held) return null;
+  const matches = (index: number) => held[index] === held[Math.floor(index / 9) * 9 + 4];
+  const cross = CROSS_STICKERS.every(matches);
+  const slots = new Set((Object.keys(SLOT_STICKERS) as F2LSlot[]).filter(slot => SLOT_STICKERS[slot].every(matches)));
+  const f2l = cross && slots.size === 4;
+  return {
+    cross, slots, f2l,
+    eo: f2l && [1, 3, 5, 7].every(matches),
+    oll: f2l && Array.from({ length: 9 }, (_, index) => index).every(matches),
+    solved: isSolvedAnyOrientation(held),
+  };
+}
+
+/** Rust solve_f2l_with chooses one unsolved target, preserves Cross and
+ * every previously solved (including incidental) slot at each boundary.
+ * Last-layer claims have their own boundary preconditions and goals.
+ * Missing/skipped substeps need not exist; verify only a named claim.
+ */
+function hasValidNamedPhaseObjectives(result: SolverResult, crossColor: CrossColor): boolean {
+  let beforeState = result.phases[0]!.state_after;
+  for (const phase of result.phases.slice(1)) {
+    if (phase.name.startsWith("f2l_")) {
+      const slot = phase.name.slice("f2l_".length) as F2LSlot;
+      if (!Object.hasOwn(SLOT_STICKERS, slot)) return false;
+      const before = f2lCheckpoint(beforeState, crossColor);
+      const after = f2lCheckpoint(phase.state_after, crossColor);
+      if (!before?.cross || !after?.cross || before.slots.has(slot) || !after.slots.has(slot) ||
+        [...before.slots].some(previous => !after.slots.has(previous))) return false;
+    } else if (["oll", "pll", "zbll", "1lll"].includes(phase.name)) {
+      const before = f2lCheckpoint(beforeState, crossColor);
+      const after = f2lCheckpoint(phase.state_after, crossColor);
+      if (!before || !after) return false;
+      // Rust last_layer.rs: OLL preserves F2L and orients the upper layer;
+      // PLL starts oriented and solves; ZBLL requires EO, while 1LLL only
+      // requires F2L. These are boundary predicates, so legal skips pass.
+      if (phase.name === "oll" && (!before.f2l || !after.oll)) return false;
+      if (phase.name === "pll" && (!before.oll || !after.solved)) return false;
+      if (phase.name === "zbll" && (!before.eo || !after.solved)) return false;
+      if (phase.name === "1lll" && (!before.f2l || !after.solved)) return false;
+    }
+    beforeState = phase.state_after;
+  }
+  return true;
+}
+
 /**
  * The comparison displays the engine's requested and achieved opening.
  * Exact replay alone does not prove the label: a solved full sequence can
  * still attach false opening telemetry. Check the original request and the
  * actual first phase's cross and each named pair in the original Cross hold.
- * Incidental extra pairs are allowed and do not violate slot selection.
+ * Also verify each named F2L boundary: its target is newly solved without
+ * losing Cross or previous pairs. Incidental extra pairs remain allowed.
+ * Named last-layer phases must satisfy their declared boundary objectives.
  */
 export function isVerifiedOpeningCandidate(
   result: SolverResult, initialState: string, crossColor: CrossColor, requested: OpeningMode,
@@ -109,19 +165,9 @@ export function isVerifiedOpeningCandidate(
   if (opening.did_fallback !== expectedFallback) return false;
 
   try {
-    const crossFace = FACES.find((_, index) => phase.state_after[index * 9 + 4] === crossColor);
-    if (!crossFace) return false;
-    const bottom = orientForCross(phase.state_after, crossFace);
-    // The Rust frame for a selected color is exactly CROSS_TO_D_ROTATION.
-    // Putting only that color on D leaves four possible side orientations.
-    // Recover the intended front using center identities, so a cube rotation
-    // in the trace cannot turn a physical FR claim into a different slot.
-    const expectedCenters = centerOrder(orientForCross(SOLVED_FAST_STATE, crossColor));
-    const held = ["", "y", "y'", "y2"].map(rotation => applyFastMoves(bottom, rotation))
-      .find(state => centerOrder(state) === expectedCenters);
-    if (!held) return false;
-    const matches = (index: number) => held[index] === held[Math.floor(index / 9) * 9 + 4];
-    return CROSS_STICKERS.every(matches) && slots.every(slot => SLOT_STICKERS[slot].every(matches));
+    const first = f2lCheckpoint(phase.state_after, crossColor);
+    if (!first?.cross) return false;
+    return slots.every(slot => first.slots.has(slot)) && hasValidNamedPhaseObjectives(result, crossColor);
   } catch {
     return false;
   }

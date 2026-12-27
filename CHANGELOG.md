@@ -1499,7 +1499,16 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Video: Tái sử dụng điểm lưới và các phép tính góc xoay chung khi đánh giá tư thế, giữ nguyên phép tính điểm, ngưỡng, kết quả sticker và cơ chế nhận diện; bộ dữ liệu giả lập độc lập cho thấy thời gian tìm tư thế mới giảm, không khẳng định tăng độ chính xác hoặc toàn bộ video nhanh hơn.
 - Coach: Kết quả đo lại sau bài luyện chỉ tính lượt giải bắt đầu sau mốc đo lại cho cả Cross/F2L/OLL/PLL; không lấy lượt đã bắt đầu trước hoặc đúng mốc làm bằng chứng tiến bộ, không thay đổi kết quả giải và số lượt luyện.
 
+## Đợt 17: Kiểm tra quyền nhận thông báo sự kiện khi gửi (#621, 27/12)
+- Cộng đồng: Kiểm tra lại quyền thành viên hoặc RSVP ngay trước từng lượt đẩy thông báo sự kiện đủ điều kiện; nếu sự kiện đã bị xóa, người nhận mất quyền hoặc không thể xác minh, bỏ qua lượt gửi còn chờ. Không thay đổi thông báo thường hoặc giờ yên lặng; không thu hồi thông báo đã được gửi.
+- Solver: Khi so sánh phương án, kiểm tra từng giai đoạn F2L có tên đã giải đúng cặp mới và giữ Cross cùng các cặp đã giải trước đó; vẫn chấp nhận cặp giải thêm hợp lệ, không thay đổi replay thông thường.
+- Analytics: Tính trung bình Cross, F2L, OLL và PLL trên cùng nhóm lượt giải 3×3 có bốn mốc đo đầy đủ, nhất quán; không trộn các số trung bình từ lượt đo thiếu, giữ nguyên dữ liệu gốc.
+
+## Đợt 18: Giữ bằng chứng video khi các mặt bị che khác nhau (#622, 27/12)
+- Video: Không gộp hai quan sát không có sticker đọc được chung thành cùng trạng thái; bộ tìm lời giải cân nhắc cả chuyển động và đứng yên, đánh dấu nước liên quan để người dùng xem lại thay vì tự bỏ hoặc thêm nước. Đã kiểm chứng trên chuỗi dữ liệu giả lập; chưa xác nhận nhận diện video thực tế.
+- Coach: Tính cả lượt DNF hợp lệ được ghi 0 ms trong tỷ lệ đạt mục tiêu và tỷ lệ phạt; không coi đó là thời gian giải hợp lệ, không đổi PB hoặc kết quả đã lưu.
+- Solver: Khi so sánh phương án, xác minh điều kiện đầu và mục tiêu thật của các phase OLL, PLL, ZBLL và 1LLL; giữ skip/fallback/hướng xoay hợp lệ và replay gốc.
+
 ## Đợt chạy vừa gói Free (27/12)
 - Web và cơ sở dữ liệu tốn ít RAM và ổ đĩa hơn: việc nhập bản export WCA chuyển sang GitHub Actions, dữ liệu xếp hạng và lịch sử đồng bộ được lưu nén.
 - Xếp hạng và giải năm từ WCA vẫn tự cập nhật trên gói Free (trước đó sẽ đứng yên).
-
