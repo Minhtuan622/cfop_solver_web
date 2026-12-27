@@ -19,6 +19,9 @@ export async function getDb() {
       const pool = createPool({
         uri: process.env.DATABASE_URL,
         connectionLimit: databasePoolSize(),
+        // Kết nối rảnh được đóng sau 1 phút để MySQL không giữ bộ nhớ cho chúng.
+        maxIdle: Math.min(databasePoolSize(), 3),
+        idleTimeout: 60_000,
         waitForConnections: true,
         enableKeepAlive: true,
         // MySQL 8 dùng caching_sha2_password: sau mỗi lần MySQL khởi động lại (hoặc ngủ rồi

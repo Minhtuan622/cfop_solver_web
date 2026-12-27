@@ -106,6 +106,9 @@ COPY scripts/start.mjs ./scripts/start.mjs
 
 ENV NODE_ENV=production
 ENV PORT=3000
+# Gói Free tính tiền theo RAM: giới hạn heap để Node dọn rác sớm, và bớt vùng cấp phát của glibc.
+ENV NODE_OPTIONS="--max-old-space-size=256 --max-semi-space-size=8"
+ENV MALLOC_ARENA_MAX=2
 EXPOSE 3000
 
 # The web server answers /_app/health with its process status.

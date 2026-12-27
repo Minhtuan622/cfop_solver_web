@@ -16,7 +16,7 @@ import { setVapidDetails } from "web-push";
 import { readVapidConfig, startReminderScheduler } from "../services/pushReminders";
 import { nativePushStatus } from "../services/nativePush";
 import { createAlertSender, startWcaAlertScheduler } from "../services/wcaAlerts";
-import { startWcaExportScheduler } from "../services/wcaExport/job";
+import { registerWcaImportRoutes } from "../services/wcaExport/upload";
 import { startGroupEventReminders } from "../services/groupEvents";
 import { startImageStoreJobs } from "../services/imageStoreJobs";
 import { startPodiumScheduler } from "../services/podium";
@@ -73,6 +73,7 @@ async function startServer() {
   registerCompetitionEventRoutes(app);
   registerChatEventRoutes(app);
   registerFacebookDataDeletionRoute(app);
+  registerWcaImportRoutes(app);
   app.use(
     "/api/trpc",
     createExpressMiddleware({
@@ -112,7 +113,6 @@ async function startServer() {
   startWcaAlertScheduler(vapid || native.android || native.ios ? createAlertSender() : null);
   console.log("[WcaAlerts] Record and competition alerts enabled.");
   startPodiumScheduler();
-  startWcaExportScheduler();
   startGroupEventReminders();
   if (startImageStoreJobs()) console.log("[ImageStore] Feed and chat images are stored in R2.");
   if (startBackupScheduler()) console.log("[Backup] Daily encrypted database backup by email enabled.");

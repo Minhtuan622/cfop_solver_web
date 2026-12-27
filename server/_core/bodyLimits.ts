@@ -29,7 +29,11 @@ export function jsonBodyLimit(path: string | undefined): string {
   return procedures.includes("chat.send") ? CHAT_BODY_LIMIT : DEFAULT_BODY_LIMIT;
 }
 
+/** Route nội bộ tự đọc thân request sau khi đã xác thực. */
+const INTERNAL_PREFIX = "/api/internal/";
+
 const limitedJsonParser: RequestHandler = (req, res, next) => {
+  if (req.path.startsWith(INTERNAL_PREFIX)) return next();
   json({ limit: jsonBodyLimit(req.path) })(req, res, next);
 };
 
