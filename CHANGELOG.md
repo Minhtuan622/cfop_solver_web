@@ -1429,3 +1429,10 @@ Thử mất hoặc sai dữ liệu ở Thử thách ngày và phòng thi.
 - Video: so sánh lời giải ghi nhận với phương án bộ giải từ cùng trạng thái đã xác minh; đọc dữ liệu cục bộ, không sửa PB/lịch sử hoặc tự ghi kết quả.
 - Video: bổ sung kiểm tra hỗ trợ định dạng, metadata, tua có thể hủy; đồng bộ khối 2D/3D với nước đã ghi hoàn tất. Đây là trạng thái dựng lại từ nhật ký, không phải camera trực tiếp nhận biết sticker.
 - Công cụ kiểm định video cục bộ chuẩn hóa dữ liệu, xác minh trạng thái/metadata và hai người đánh giá độc lập; phân biệt mẫu tổng hợp và video thật. Chưa tuyên bố độ chính xác nhận diện video thật khi thiếu dữ liệu và đánh giá.
+
+## Thi đấu và Cộng đồng – đợt 4 (#607, 27/12)
+
+- Xây dựng lõi lập kế hoạch ghép đấu Ranked: ghép người đủ điều kiện theo thời gian chờ và mức Elo tương thích, chấp nhận hai phía, hết hạn/huỷ và chặn trùng. Đây chưa phải hệ thống thi đấu trực tuyến hoạt động.
+- Xây dựng lõi điều phối ba lượt có scramble chung từ máy chủ, mã lượt hiện tại, kiểm tra kết quả và hết thời gian thì hủy không tính Elo; chưa bật ghi điểm thực tế.
+- OLL/PLL: mở thảo luận đúng case từ thư viện/học tập, bài viết chỉ gửi khi người dùng chủ động nhập và xác nhận; quyền hiển thị theo tài khoản hiện tại.
+- Giải CLB: chế độ kết quả chỉ xem, liên kết chính xác nội dung thi đang chọn, người quản lý có thể xem thử rồi trở về màn nhập; quyền xem không thay đổi khi chia sẻ. Liên kết native dùng địa chỉ web thật, không phải localhost.
