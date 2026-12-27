@@ -46,7 +46,8 @@ test("measured final F2L case: confirm, repeat two timed drills, then clear exac
 
   // Explicitly choosing a different family ends the target lock; the next
   // scramble comes from the ordinary random family draw, not the old case.
-  await page.getByRole("combobox", { name: "Chế độ luyện" }).selectOption("oll");
+  await page.getByRole("combobox", { name: "Chế độ luyện" }).click();
+  await page.getByRole("option", { name: "Luyện OLL (57 trường hợp)", exact: true }).click();
   await expect(page.getByText(/Đang luyện riêng F2L-04-BL/)).toHaveCount(0);
   await expect(page.getByTestId("practice-case")).toHaveText(/^OLL /);
   expect(await countHistory(page)).toBe(fixtures.length + 2);
