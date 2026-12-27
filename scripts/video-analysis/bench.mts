@@ -5,7 +5,7 @@ import { createRandom } from "../../client/src/features/video-analysis/lib/synth
 import { createRecordedLabel, type KitItem } from "../../client/src/features/video-analysis/lib/recordingKit";
 import { videoLabelSchema, type VideoLabel, type VideoReconstruction } from "../../client/src/features/video-analysis/lib/reconstruction";
 import { DEFAULT_FLAG_THRESHOLD, RECOGNITION_GATE, scoreMissingPrediction, scoreReconstruction, summarizeScores, type ReconstructionScore } from "../../client/src/features/video-analysis/lib/reconstructionMetrics";
-import { benchmarkPredictionSchema, scoreBlindPrediction, type BlindDiagnostics } from "../../client/src/features/video-analysis/lib/benchmarkPrediction";
+import { benchmarkPredictionSchema, benchmarkTimelineValid, scoreBlindPrediction, type BlindDiagnostics } from "../../client/src/features/video-analysis/lib/benchmarkPrediction";
 import { ROOT } from "./node-solver.mts";
 import { verifyFrozenSplit } from "./frozenSplit.mts";
 
@@ -162,6 +162,10 @@ if (values["self-test"]) {
     const metadata = prediction.benchmark;
     if (metadata?.status !== undefined && metadata.status !== "complete") {
       unavailable.push({ id: label.id, reason: `${metadata.status}: ${metadata.reason ?? "no-result"}` });
+      return scoreMissingPrediction(label);
+    }
+    if (!benchmarkTimelineValid(prediction.moves, label.video)) {
+      unavailable.push({ id: label.id, reason: "invalid-prediction-timeline" });
       return scoreMissingPrediction(label);
     }
     if (metadata?.mode === "blind") {

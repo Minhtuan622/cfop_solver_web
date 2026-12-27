@@ -44,3 +44,30 @@ it("keeps blind gate independent of raw move accuracy and refuses unavailable/le
     rmSync(dir, { recursive: true, force: true });
   }
 }, 30_000);
+
+it.each(["blind", "known"] as const)("rejects impossible timing in %s predictions before scoring", mode => {
+  const dir = mkdtempSync(path.join(tmpdir(), "cfop-video-timeline-"));
+  try {
+    const labels = path.join(dir, "labels.json"), predictions = path.join(dir, "predictions"), report = path.join(dir, "report.json");
+    mkdirSync(predictions);
+    const moves = [{ move: "U'", startMs: 100, endMs: 200, confidence: 1 }, { move: "R'", startMs: 300, endMs: 400, confidence: 1 }];
+    const label = { version: 1, id: "timeline", source: "synthetic", scramble: "R U", inspection: "", moves, phases: [], video: { file: "fixture.webm", width: 320, height: 180, fps: 30, durationMs: 1000 } };
+    writeFileSync(labels, JSON.stringify(label));
+    const run = (predicted: typeof moves) => {
+      const result = mode === "blind"
+        ? enginePrediction("blind", { moves: predicted, scramble: "R U", lostFrames: 0 })
+        : enginePrediction("known", { moves: predicted, lostFrames: 0 }, { scramble: label.scramble, inspection: label.inspection });
+      writeFileSync(path.join(predictions, "timeline.json"), JSON.stringify(result));
+      return spawnSync(process.execPath, ["--import", "tsx", "scripts/video-analysis/bench.mts", "--labels", labels, "--predictions", predictions, "--report", report, "--enforce-gate", ...(mode === "blind" ? ["--blind"] : [])], { cwd: path.resolve(import.meta.dirname, ".."), encoding: "utf8", timeout: 15000 });
+    };
+    expect(run(moves).status).toBe(0);
+    for (const invalid of [
+      [{ ...moves[0], startMs: 700, endMs: 800 }, moves[1]],
+      [{ ...moves[0], endMs: 350 }, moves[1]],
+      [moves[0], { ...moves[1], startMs: 1200, endMs: 1300 }],
+    ]) {
+      expect(run(invalid).status).toBe(1);
+      expect(JSON.parse(readFileSync(report, "utf8"))).toMatchObject({ unavailable: [{ id: "timeline", reason: "invalid-prediction-timeline" }], validation: { passed: false, total: 1, coverage: 0 }, summary: { accuracy: 0, medianTimingErrorMs: null } });
+    }
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+}, 30000);

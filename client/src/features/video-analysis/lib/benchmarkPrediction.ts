@@ -35,6 +35,22 @@ type EngineOutput = {
 
 export type KnownInput = { scramble: string; inspection: string };
 
+/** Temporal evidence must be ordered and within the decoder's sampled clip.
+ * Adjacent and point marks are allowed; they do not prove movement duration. */
+export function benchmarkTimelineValid(moves: readonly VideoReconstruction["moves"][number][], video?: VideoLabel["video"]): boolean {
+  let previousEnd = 0;
+  if (video && (!Number.isFinite(video.fps) || video.fps <= 0 || !Number.isFinite(video.durationMs) || video.durationMs < 0)) return false;
+  const frameCount = video ? Math.round(video.durationMs * video.fps / 1000) : 0;
+  const maxEnd = video ? Math.ceil(Math.max(video.durationMs, frameCount * 1000 / video.fps)) : Infinity;
+  return moves.every(move => {
+    const valid = Number.isFinite(move.startMs) && Number.isFinite(move.endMs)
+      && move.startMs >= previousEnd && move.endMs >= move.startMs && move.endMs <= maxEnd;
+    previousEnd = move.endMs;
+    return valid;
+  });
+}
+
+
 /** Blind: không nhận đáp án vào hàm này. Hướng cầm rỗng là hệ toạ độ tương đối cuối video, không phải dự đoán hướng WCA. */
 export function enginePrediction(mode: "blind", result: EngineOutput): BenchmarkPrediction;
 export function enginePrediction(mode: "known", result: EngineOutput, input: KnownInput): BenchmarkPrediction;
@@ -95,7 +111,7 @@ const errorMs = (actual: number | null, truth?: number) => actual === null || tr
  */
 export function scoreBlindPrediction(prediction: BenchmarkPrediction, label: VideoLabel, flagThreshold: number): { score: ReconstructionScore; diagnostics: BlindDiagnostics } {
   const metadata = prediction.benchmark;
-  const unavailable = metadata?.mode !== "blind" || metadata.frame !== "solved-end-relative" || metadata.status !== "complete" || !prediction.moves.length;
+  const unavailable = metadata?.mode !== "blind" || metadata.frame !== "solved-end-relative" || metadata.status !== "complete" || !prediction.moves.length || !benchmarkTimelineValid(prediction.moves, label.video);
   if (unavailable) return {
     score: scoreMissingPrediction(label),
     diagnostics: { startStateCorrect: false, startOrientationCorrect: false, solvesFromTruth: false, startErrorMs: null, endErrorMs: null, confidentMoveRate: null, phases: [] },

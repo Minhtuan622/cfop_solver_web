@@ -334,6 +334,21 @@ describe("the Rubik solver workspace", () => {
     return within(panel);
   }
 
+  it("builds comparison from the physical scramble when a shared move uses three reverse quarters", async () => {
+    // R3' is R, not R'. The worker and both comparison tools must use the
+    // same state the shared scramble describes, not the opposite turn.
+    const share = new URLSearchParams({ k: "cfop", s: "R3'" });
+    window.history.replaceState(null, "", "/learn/solve?" + share);
+    mocks.solve.mockResolvedValueOnce(comparisonFixture(["L'"]));
+    render(<Home />);
+    await screen.findByRole("region", { name: "So sánh lời giải CFOP" });
+    expect(mocks.solve.mock.calls[0]?.slice(0, 2)).toEqual(["state", scrambledState("R")]);
+    expect(mocks.solve.mock.calls[0]?.[1]).not.toBe(scrambledState("R'"));
+    expect(screen.getByTestId("follow-moves")).toHaveTextContent("L'");
+    const url = document.querySelector("[data-share-url]")?.getAttribute("data-share-url");
+    expect(new URL(url!).searchParams.get("s")).toBe("R3'");
+  });
+
   it("compares on demand without losing the original cursor and switches candidates only explicitly", async () => {
     const compare = await solveForComparison();
     const alt = comparisonFixture(["U", "U'", "L'"], "xcross");

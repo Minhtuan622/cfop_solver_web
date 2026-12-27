@@ -182,6 +182,11 @@ export function assessRankedMatch(snapshot: RankedMatchSnapshot, season: RankedS
   for (const round of orderedRounds) {
     const pair = accountIds.map(accountId => byResult.get(`${round.id}:${accountId}`));
     if (!pair[0] || !pair[1]) return block("incomplete-results");
+    // D5 commits the second submission and round closure atomically at the
+    // same server timestamp. A delayed/altered closure must not manufacture
+    // another played UTC day (and therefore a new pair rating allowance).
+    if (epoch(round.completedAt) !== Math.max(epoch(pair[0].submittedAt), epoch(pair[1].submittedAt)))
+      return block("invalid-rounds");
     for (const result of [pair[0], pair[1]]) {
       const earlier = previous.get(result.accountId) ?? [];
       if (result.integrityFlags !== "" || result.elapsedMs + result.inspectionMs > epoch(result.submittedAt) - epoch(round.startedAt) + RANKED_WALL_TIME_TOLERANCE_MS || competitionIntegrityFlags({

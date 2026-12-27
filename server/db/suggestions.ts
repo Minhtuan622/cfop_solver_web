@@ -29,6 +29,12 @@ export async function saveWcaCompetitionLinks(accountId: number, wcaId: string, 
     .slice(0, WCA_COMPETITION_LINK_LIMIT)
     .map(link => ({ accountId, competitionId: link.competitionId.slice(0, 48), name: link.name.slice(0, 128), startDate: link.startDate.slice(0, 10) }));
   await db.transaction(async tx => {
+    // The HTTP response may be from a link that was removed or changed while
+    // WCA was fetching it. Serialize with account identity updates before
+    // deleting or replacing anything; never recreate a revoked snapshot.
+    const [account] = await tx.select({ wcaId: cfopAccounts.wcaId, lockedAt: cfopAccounts.lockedAt })
+      .from(cfopAccounts).where(eq(cfopAccounts.id, accountId)).for("update");
+    if (!account || account.wcaId !== wcaId || account.lockedAt !== null) return;
     await tx.delete(cfopWcaCompetitionLinks).where(eq(cfopWcaCompetitionLinks.accountId, accountId));
     if (rows.length > 0) await tx.insert(cfopWcaCompetitionLinks).values(rows);
     await tx.insert(cfopWcaCompetitionSyncs).values({ accountId, wcaId, syncedAt: now }).onDuplicateKeyUpdate({ set: { wcaId, syncedAt: now } });
@@ -38,8 +44,17 @@ export async function saveWcaCompetitionLinks(accountId: number, wcaId: string, 
 /** Tài khoản bỏ liên kết WCA thì xoá luôn danh sách giải đã chép. */
 export async function clearWcaCompetitionLinks(accountId: number) {
   const db = await requireDb();
-  await db.delete(cfopWcaCompetitionLinks).where(eq(cfopWcaCompetitionLinks.accountId, accountId));
-  await db.delete(cfopWcaCompetitionSyncs).where(eq(cfopWcaCompetitionSyncs.accountId, accountId));
+  await db.transaction(async tx => {
+    const [account] = await tx.select({ wcaId: cfopAccounts.wcaId })
+      .from(cfopAccounts).where(eq(cfopAccounts.id, accountId)).for("update");
+    if (!account) return; // account deletion cascades to both tables
+    const [sync] = await tx.select({ wcaId: cfopWcaCompetitionSyncs.wcaId })
+      .from(cfopWcaCompetitionSyncs).where(eq(cfopWcaCompetitionSyncs.accountId, accountId));
+    // A delayed unlink cleanup must not erase a fresh copy for a relinked ID.
+    if (account.wcaId && sync?.wcaId === account.wcaId) return;
+    await tx.delete(cfopWcaCompetitionLinks).where(eq(cfopWcaCompetitionLinks.accountId, accountId));
+    await tx.delete(cfopWcaCompetitionSyncs).where(eq(cfopWcaCompetitionSyncs.accountId, accountId));
+  });
 }
 
 export async function dismissSuggestion(accountId: number, targetId: number) {
@@ -68,8 +83,12 @@ export async function suggestionExclusions(accountId: number) {
 /** Người đã thi (hay đăng ký) cùng giải WCA, mỗi người kèm các giải chung, giải mới nhất trước. */
 export async function sharedCompetitionCandidates(accountId: number, limit = 3000) {
   const db = await requireDb();
+  // Check the viewer's snapshot as well as the candidate's. Legacy rows from
+  // an old link cannot become a matching input during a relink or cleanup.
   const mine = db.select({ id: cfopWcaCompetitionLinks.competitionId }).from(cfopWcaCompetitionLinks)
-    .where(eq(cfopWcaCompetitionLinks.accountId, accountId));
+    .innerJoin(cfopWcaCompetitionSyncs, eq(cfopWcaCompetitionSyncs.accountId, cfopWcaCompetitionLinks.accountId))
+    .innerJoin(cfopAccounts, and(eq(cfopAccounts.id, cfopWcaCompetitionLinks.accountId), eq(cfopAccounts.wcaId, cfopWcaCompetitionSyncs.wcaId)))
+    .where(and(eq(cfopWcaCompetitionLinks.accountId, accountId), isNull(cfopAccounts.lockedAt)));
   const rows = await db.select({
     accountId: cfopWcaCompetitionLinks.accountId,
     competitionId: cfopWcaCompetitionLinks.competitionId,
@@ -79,7 +98,7 @@ export async function sharedCompetitionCandidates(accountId: number, limit = 300
     // Chỉ tính danh sách chép từ đúng WCA ID tài khoản đang liên kết: đổi hay bỏ liên kết thì danh sách cũ không còn tác dụng.
     .innerJoin(cfopWcaCompetitionSyncs, eq(cfopWcaCompetitionSyncs.accountId, cfopWcaCompetitionLinks.accountId))
     .innerJoin(cfopAccounts, and(eq(cfopAccounts.id, cfopWcaCompetitionLinks.accountId), eq(cfopAccounts.wcaId, cfopWcaCompetitionSyncs.wcaId)))
-    .where(and(inArray(cfopWcaCompetitionLinks.competitionId, mine), ne(cfopWcaCompetitionLinks.accountId, accountId)))
+    .where(and(inArray(cfopWcaCompetitionLinks.competitionId, mine), ne(cfopWcaCompetitionLinks.accountId, accountId), isNull(cfopAccounts.lockedAt)))
     .orderBy(desc(cfopWcaCompetitionLinks.startDate))
     .limit(limit);
   const byAccount = new Map<number, WcaCompetitionLink[]>();
